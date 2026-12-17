@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Code2Quest</title>
+    <meta name="description" content="A pixel art dungeon crawler built from your own code. Play the demo in your browser, or load a save from the Code2Quest command line tool." />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main>
+      <canvas id="screen" role="img" aria-label="Code2Quest game screen. Use the arrow keys to move, Enter to confirm, Q for a tonic and Escape for the menu."></canvas>
+    </main>
+    <div id="touch" aria-label="On-screen controls">
+      <button data-action="up" aria-label="Up">&#9650;</button>
+      <button data-action="down" aria-label="Down">&#9660;</button>
+      <button data-action="left" aria-label="Left">&#9664;</button>
+      <button data-action="right" aria-label="Right">&#9654;</button>
+      <button data-action="confirm" aria-label="Confirm or wait">A</button>
+      <button data-action="potion" aria-label="Drink a tonic">Q</button>
+      <button data-action="back" aria-label="Menu">Menu</button>
+    </div>
+    <input id="save-file" type="file" accept=".json,application/json" hidden />
+    <footer><a href="https://github.com/tictacguy/Code2Quest">Source on GitHub</a></footer>
+    <noscript>Code2Quest needs JavaScript to run.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

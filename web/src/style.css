@@ -1,0 +1,88 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0d0b14;
+  color: #c2b8c9;
+  font: 14px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#screen {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+footer {
+  display: none;
+  position: fixed;
+  bottom: 4px;
+  right: 8px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+body.on-title footer {
+  display: block;
+}
+
+footer a {
+  color: inherit;
+}
+
+#touch {
+  display: none;
+}
+
+body.touch #touch {
+  display: block;
+}
+
+body.touch footer {
+  display: none;
+}
+
+/* Phones in portrait: the picture sits at the top and the controls get the space below it. */
+@media (orientation: portrait) {
+  body.touch main {
+    align-items: flex-start;
+    padding-top: 64px;
+  }
+}
+
+#touch button {
+  position: fixed;
+  width: 52px;
+  height: 52px;
+  border: 2px solid rgba(194, 184, 201, 0.45);
+  border-radius: 12px;
+  background: rgba(31, 53, 80, 0.45);
+  color: #f4efe6;
+  font: bold 18px system-ui, sans-serif;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#touch button.down {
+  background: rgba(63, 124, 172, 0.7);
+}
+
+#touch [data-action="up"] { left: 64px; bottom: 112px; }
+#touch [data-action="down"] { left: 64px; bottom: 12px; }
+#touch [data-action="left"] { left: 12px; bottom: 62px; }
+#touch [data-action="right"] { left: 116px; bottom: 62px; }
+#touch [data-action="confirm"] { right: 12px; bottom: 74px; border-radius: 50%; }
+#touch [data-action="potion"] { right: 72px; bottom: 24px; border-radius: 50%; }
+#touch [data-action="back"] { right: 16px; top: 16px; width: 48px; height: 40px; font-size: 14px; }
