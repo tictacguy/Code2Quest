@@ -1,0 +1,218 @@
+//! The small condition/action language used by dialogue, maps and quests.
+//!
+//! Content writes them as strings ("flag:met_hal", "give:herb:2", "quest:start:way_home").
+//! They are parsed once at load time, so a typo is a startup error with the file and the text,
+//! never a silent no-op in game. The engine is the only thing that executes actions; nothing
+//! else (in particular the AI) can produce them.
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum QuestPhase {
+    Available,
+    Active,
+    Done,
+    Failed,
+    Expired,
+    Cancelled,
+}
+
+impl QuestPhase {
+    pub fn parse(s: &str) -> Option<QuestPhase> {
+        Some(match s {
+            "available" => QuestPhase::Available,
+            "active" => QuestPhase::Active,
+            "done" => QuestPhase::Done,
+            "failed" => QuestPhase::Failed,
+            "expired" => QuestPhase::Expired,
+            "cancelled" => QuestPhase::Cancelled,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Cond {
+    Flag(String),
+    Quest(String, QuestPhase),
+    Objective(String, String),
+    Item(String, u32),
+    Party(String),
+    Time(String),
+    Gold(u32),
+    Level(u32),
+    Reputation(i32),
+    Trust(String, f32),
+    Chance(f64),
+    Not(Box<Cond>),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Action {
+    Set(String),
+    Clear(String),
+    Give(String, u32),
+    Take(String, u32),
+    Gold(i64),
+    Xp(u32),
+    QuestStart(String),
+    QuestDone(String),
+    QuestFail(String),
+    ObjectiveDone(String, String),
+    Recruit(String),
+    Leave(String),
+    Shop(String),
+    Inn(u32),
+    Heal,
+    Chapel(u32),
+    Battle { enemies: Vec<String>, win_flag: Option<String>, backdrop: Option<String> },
+    Rune(String),
+    Codex(String),
+    Warp(String, i32, i32),
+    Scene(String),
+    Reputation(i32),
+    Trust(String, f32),
+    Remember(String, String),
+    EndChapter,
+}
+
+pub fn parse_cond(text: &str) -> Result<Cond, String> {
+    let t = text.trim();
+    if let Some(rest) = t.strip_prefix('!') {
+        return Ok(Cond::Not(Box::new(parse_cond(rest)?)));
+    }
+    let (head, rest) = t.split_once(':').unwrap_or((t, ""));
+    let bad = || format!("bad condition {text:?}");
+    let num = |s: &str| s.trim().parse::<u32>().map_err(|_| bad());
+    Ok(match head {
+        "flag" if !rest.is_empty() => Cond::Flag(rest.into()),
+        "quest" => {
+            let (id, phase) = rest.split_once('=').ok_or_else(bad)?;
+            Cond::Quest(id.into(), QuestPhase::parse(phase).ok_or_else(bad)?)
+        }
+        "obj" => {
+            let (q, o) = rest.split_once('.').ok_or_else(bad)?;
+            Cond::Objective(q.into(), o.into())
+        }
+        "item" => match rest.split_once(">=") {
+            Some((id, n)) => Cond::Item(id.into(), num(n)?),
+            None if !rest.is_empty() => Cond::Item(rest.into(), 1),
+            None => return Err(bad()),
+        },
+        "party" if !rest.is_empty() => Cond::Party(rest.into()),
+        "time" if matches!(rest, "dawn" | "day" | "dusk" | "night") => Cond::Time(rest.into()),
+        "gold" => Cond::Gold(num(rest.trim_start_matches(">="))?),
+        "level" => Cond::Level(num(rest.trim_start_matches(">="))?),
+        "rep" => Cond::Reputation(rest.trim_start_matches(">=").parse().map_err(|_| bad())?),
+        "trust" => {
+            let (npc, v) = rest.split_once(">=").ok_or_else(bad)?;
+            Cond::Trust(npc.into(), v.parse().map_err(|_| bad())?)
+        }
+        "chance" => Cond::Chance(rest.parse().map_err(|_| bad())?),
+        _ => return Err(bad()),
+    })
+}
+
+pub fn parse_action(text: &str) -> Result<Action, String> {
+    let t = text.trim();
+    let bad = || format!("bad action {text:?}");
+    let parts: Vec<&str> = t.split(':').collect();
+    let count = |i: usize| -> Result<u32, String> {
+        parts.get(i).map(|n| n.parse::<u32>().map_err(|_| bad())).unwrap_or(Ok(1))
+    };
+    let arg = |i: usize| -> Result<String, String> {
+        parts.get(i).filter(|s| !s.is_empty()).map(|s| s.to_string()).ok_or_else(bad)
+    };
+    Ok(match parts[0] {
+        "set" => Action::Set(arg(1)?),
+        "clear" => Action::Clear(arg(1)?),
+        "give" => Action::Give(arg(1)?, count(2)?),
+        "take" => Action::Take(arg(1)?, count(2)?),
+        "gold" => Action::Gold(arg(1)?.trim_start_matches('+').parse().map_err(|_| bad())?),
+        "xp" => Action::Xp(arg(1)?.parse().map_err(|_| bad())?),
+        "quest" => match arg(1)?.as_str() {
+            "start" => Action::QuestStart(arg(2)?),
+            "done" => Action::QuestDone(arg(2)?),
+            "fail" => Action::QuestFail(arg(2)?),
+            _ => return Err(bad()),
+        },
+        "obj" => {
+            let rest = arg(1)?;
+            let (q, o) = rest.split_once('.').ok_or_else(bad)?;
+            Action::ObjectiveDone(q.into(), o.into())
+        }
+        "recruit" => Action::Recruit(arg(1)?),
+        "leave" => Action::Leave(arg(1)?),
+        "shop" => Action::Shop(arg(1)?),
+        "inn" => Action::Inn(arg(1)?.parse().map_err(|_| bad())?),
+        "heal" => Action::Heal,
+        "chapel" => Action::Chapel(arg(1)?.parse().map_err(|_| bad())?),
+        "battle" => {
+            // battle:enemy,enemy[|win_flag][@backdrop]
+            let spec = t.strip_prefix("battle:").ok_or_else(bad)?;
+            let (spec, backdrop) = match spec.split_once('@') {
+                Some((s, b)) => (s, Some(b.to_string())),
+                None => (spec, None),
+            };
+            let (list, flag) = match spec.split_once('|') {
+                Some((l, f)) => (l, Some(f.to_string())),
+                None => (spec, None),
+            };
+            let enemies: Vec<String> = list.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+            if enemies.is_empty() || enemies.len() > 6 {
+                return Err(bad());
+            }
+            Action::Battle { enemies, win_flag: flag, backdrop }
+        }
+        "rune" => Action::Rune(arg(1)?),
+        "codex" => Action::Codex(arg(1)?),
+        "warp" => Action::Warp(
+            arg(1)?,
+            arg(2)?.parse().map_err(|_| bad())?,
+            arg(3)?.parse().map_err(|_| bad())?,
+        ),
+        "scene" => Action::Scene(arg(1)?),
+        "rep" => Action::Reputation(arg(1)?.trim_start_matches('+').parse().map_err(|_| bad())?),
+        "trust" => Action::Trust(arg(1)?, arg(2)?.trim_start_matches('+').parse().map_err(|_| bad())?),
+        "remember" => Action::Remember(arg(1)?, arg(2)?),
+        "end_chapter" => Action::EndChapter,
+        _ => return Err(bad()),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_conditions() {
+        assert_eq!(parse_cond("flag:a").unwrap(), Cond::Flag("a".into()));
+        assert_eq!(parse_cond("!flag:a").unwrap(), Cond::Not(Box::new(Cond::Flag("a".into()))));
+        assert_eq!(parse_cond("quest:q=active").unwrap(), Cond::Quest("q".into(), QuestPhase::Active));
+        assert_eq!(parse_cond("item:herb>=3").unwrap(), Cond::Item("herb".into(), 3));
+        assert_eq!(parse_cond("time:night").unwrap(), Cond::Time("night".into()));
+        assert!(parse_cond("time:noon").is_err());
+        assert!(parse_cond("flagg:a").is_err());
+        assert!(parse_cond("quest:q=maybe").is_err());
+    }
+
+    #[test]
+    fn parses_actions() {
+        assert_eq!(parse_action("give:herb:2").unwrap(), Action::Give("herb".into(), 2));
+        assert_eq!(parse_action("gold:-30").unwrap(), Action::Gold(-30));
+        assert_eq!(parse_action("gold:+30").unwrap(), Action::Gold(30));
+        assert_eq!(
+            parse_action("battle:rat,rat|rats_gone@bd_ruins").unwrap(),
+            Action::Battle {
+                enemies: vec!["rat".into(), "rat".into()],
+                win_flag: Some("rats_gone".into()),
+                backdrop: Some("bd_ruins".into())
+            }
+        );
+        assert_eq!(parse_action("warp:town:3:4").unwrap(), Action::Warp("town".into(), 3, 4));
+        assert!(parse_action("give").is_err());
+        assert!(parse_action("explode:all").is_err());
+        assert!(parse_action("battle:").is_err());
+    }
+}

@@ -1,0 +1,677 @@
+//! Game content: loading every TOML file under `data/` and checking it.
+//!
+//! Content problems are startup errors with the file and a clear message. Nothing is silently
+//! ignored: a missing sprite, an unknown item in a shop, a dialogue that jumps to a node that
+//! does not exist, an action with a typo.
+
+pub mod defs;
+pub mod formulas;
+pub mod script;
+
+use crate::assets::Assets;
+use crate::render::Art;
+pub use defs::*;
+pub use formulas::Formulas;
+use serde::Deserialize;
+use std::collections::{BTreeMap, BTreeSet};
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SceneDef {
+    pub id: String,
+    pub start: String,
+    pub nodes: BTreeMap<String, Node>,
+}
+
+/// A map with its grid resolved to tile indices.
+#[derive(Clone, Debug)]
+pub struct MapData {
+    pub def: MapFile,
+    pub width: i32,
+    pub height: i32,
+    pub tiles: Vec<usize>,
+}
+
+impl MapData {
+    pub fn tile_at(&self, x: i32, y: i32) -> Option<usize> {
+        if x < 0 || y < 0 || x >= self.width || y >= self.height {
+            None
+        } else {
+            Some(self.tiles[(y * self.width + x) as usize])
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Content {
+    pub classes: Vec<ClassDef>,
+    pub skills: BTreeMap<String, SkillDef>,
+    pub runes: Vec<RuneDef>,
+    pub unstable: Vec<UnstableCombo>,
+    pub items: BTreeMap<String, ItemDef>,
+    pub enemies: BTreeMap<String, EnemyDef>,
+    pub encounters: BTreeMap<String, EncounterTable>,
+    pub tiles: Vec<TileDef>,
+    pub tile_index: BTreeMap<String, usize>,
+    pub maps: BTreeMap<String, MapData>,
+    pub npcs: BTreeMap<String, NpcDef>,
+    pub companions: BTreeMap<String, CompanionDef>,
+    pub quests: BTreeMap<String, QuestDef>,
+    pub shops: BTreeMap<String, ShopDef>,
+    pub scenes: BTreeMap<String, SceneDef>,
+    pub backgrounds: Vec<Background>,
+    pub appearances: Vec<Appearance>,
+    pub lore: BTreeMap<String, LoreEntry>,
+    pub formulas: Formulas,
+    pub start: StartDef,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StartDef {
+    pub map: String,
+    pub pos: (i32, i32),
+    pub scene: String,
+    pub gold: u32,
+    pub items: Vec<String>,
+    /// Game time at the start, in minutes since day 1 00:00.
+    pub minute: u32,
+}
+
+#[derive(Deserialize)]
+struct ListFile<T> {
+    #[serde(default = "Vec::new", alias = "class", alias = "skill", alias = "rune", alias = "item", alias = "enemy", alias = "table", alias = "tile", alias = "npc", alias = "companion", alias = "quest", alias = "shop", alias = "scene", alias = "background", alias = "appearance", alias = "entry", alias = "unstable")]
+    entries: Vec<T>,
+}
+
+fn parse_list<T: for<'de> Deserialize<'de>>(path: &str, text: &str, errors: &mut Vec<String>) -> Vec<T> {
+    match toml::from_str::<ListFile<T>>(text) {
+        Ok(f) => f.entries,
+        Err(e) => {
+            errors.push(format!("{path}: {e}"));
+            Vec::new()
+        }
+    }
+}
+
+impl Content {
+    pub fn tile(&self, idx: usize) -> &TileDef {
+        &self.tiles[idx]
+    }
+
+    pub fn class(&self, id: &str) -> Option<&ClassDef> {
+        self.classes.iter().find(|c| c.id == id)
+    }
+
+    pub fn rune(&self, id: &str) -> Option<&RuneDef> {
+        self.runes.iter().find(|r| r.id == id)
+    }
+
+    pub fn item(&self, id: &str) -> &ItemDef {
+        self.items.get(id).unwrap_or_else(|| panic!("unknown item {id} (content was validated)"))
+    }
+
+    pub fn skill(&self, id: &str) -> &SkillDef {
+        self.skills.get(id).unwrap_or_else(|| panic!("unknown skill {id} (content was validated)"))
+    }
+
+    pub fn enemy(&self, id: &str) -> &EnemyDef {
+        self.enemies.get(id).unwrap_or_else(|| panic!("unknown enemy {id} (content was validated)"))
+    }
+
+    pub fn map(&self, id: &str) -> &MapData {
+        self.maps.get(id).unwrap_or_else(|| panic!("unknown map {id} (content was validated)"))
+    }
+
+    /// Load and validate all content. `art` is used to check sprite references.
+    pub fn load(assets: &Assets, art: &Art) -> Result<Content, Vec<String>> {
+        let mut errors = Vec::new();
+        let mut c = Content::default();
+
+        let mut raw_maps = Vec::new();
+        for (path, text) in assets.under("data/", ".toml") {
+            let name = path.trim_start_matches("data/");
+            let folder = name.split('/').next().unwrap_or("");
+            match (folder, name) {
+                (_, "classes.toml") => c.classes.extend(parse_list::<ClassDef>(path, text, &mut errors)),
+                (_, "skills.toml") | (_, "spells.toml") => {
+                    for s in parse_list::<SkillDef>(path, text, &mut errors) {
+                        if c.skills.insert(s.id.clone(), s.clone()).is_some() {
+                            errors.push(format!("{path}: skill {} defined twice", s.id));
+                        }
+                    }
+                }
+                (_, "runes.toml") => {
+                    #[derive(Deserialize)]
+                    #[serde(deny_unknown_fields)]
+                    struct RuneFile {
+                        rune: Vec<RuneDef>,
+                        #[serde(default)]
+                        unstable: Vec<UnstableCombo>,
+                    }
+                    match toml::from_str::<RuneFile>(text) {
+                        Ok(f) => {
+                            c.runes = f.rune;
+                            c.unstable = f.unstable;
+                        }
+                        Err(e) => errors.push(format!("{path}: {e}")),
+                    }
+                }
+                ("items", _) | (_, "items.toml") => {
+                    for i in parse_list::<ItemDef>(path, text, &mut errors) {
+                        if c.items.insert(i.id.clone(), i.clone()).is_some() {
+                            errors.push(format!("{path}: item {} defined twice", i.id));
+                        }
+                    }
+                }
+                ("enemies", _) => {
+                    for e in parse_list::<EnemyDef>(path, text, &mut errors) {
+                        if c.enemies.insert(e.id.clone(), e.clone()).is_some() {
+                            errors.push(format!("{path}: enemy {} defined twice", e.id));
+                        }
+                    }
+                }
+                (_, "encounters.toml") => {
+                    for t in parse_list::<EncounterTable>(path, text, &mut errors) {
+                        c.encounters.insert(t.id.clone(), t);
+                    }
+                }
+                (_, "tiles.toml") => c.tiles.extend(parse_list::<TileDef>(path, text, &mut errors)),
+                ("maps", _) => match toml::from_str::<MapFile>(text) {
+                    Ok(m) => raw_maps.push((path.to_string(), m)),
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
+                ("npcs", _) => {
+                    for n in parse_list::<NpcDef>(path, text, &mut errors) {
+                        if c.npcs.insert(n.id.clone(), n.clone()).is_some() {
+                            errors.push(format!("{path}: npc {} defined twice", n.id));
+                        }
+                    }
+                }
+                (_, "companions.toml") => {
+                    for p in parse_list::<CompanionDef>(path, text, &mut errors) {
+                        c.companions.insert(p.id.clone(), p);
+                    }
+                }
+                ("quests", _) | (_, "quests.toml") => {
+                    for q in parse_list::<QuestDef>(path, text, &mut errors) {
+                        c.quests.insert(q.id.clone(), q);
+                    }
+                }
+                (_, "shops.toml") => {
+                    for s in parse_list::<ShopDef>(path, text, &mut errors) {
+                        c.shops.insert(s.id.clone(), s);
+                    }
+                }
+                ("scenes", _) | (_, "scenes.toml") => {
+                    for s in parse_list::<SceneDef>(path, text, &mut errors) {
+                        if c.scenes.insert(s.id.clone(), s.clone()).is_some() {
+                            errors.push(format!("{path}: scene {} defined twice", s.id));
+                        }
+                    }
+                }
+                (_, "backgrounds.toml") => c.backgrounds = parse_list(path, text, &mut errors),
+                (_, "appearance.toml") => c.appearances = parse_list(path, text, &mut errors),
+                ("lore", _) => {
+                    for l in parse_list::<LoreEntry>(path, text, &mut errors) {
+                        c.lore.insert(l.id.clone(), l);
+                    }
+                }
+                (_, "formulas.toml") => match toml::from_str::<Formulas>(text) {
+                    Ok(f) => c.formulas = f,
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
+                (_, "start.toml") => match toml::from_str::<StartDef>(text) {
+                    Ok(s) => c.start = s,
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
+                _ => errors.push(format!("{path}: not a known content file")),
+            }
+        }
+
+        for (i, t) in c.tiles.iter().enumerate() {
+            if c.tile_index.insert(t.id.clone(), i).is_some() {
+                errors.push(format!("data/tiles.toml: tile {} defined twice", t.id));
+            }
+        }
+        for (path, m) in raw_maps {
+            match resolve_map(&c, m) {
+                Ok(md) => {
+                    if c.maps.insert(md.def.id.clone(), md).is_some() {
+                        errors.push(format!("{path}: map id defined twice"));
+                    }
+                }
+                Err(e) => errors.push(format!("{path}: {e}")),
+            }
+        }
+
+        c.validate(art, &mut errors);
+        if errors.is_empty() { Ok(c) } else { Err(errors) }
+    }
+
+    fn validate(&self, art: &Art, errors: &mut Vec<String>) {
+        let mut err = |e: String| errors.push(e);
+        let sprite = |name: &str| art.sprite(name).is_some();
+
+        let mut class_ids = BTreeSet::new();
+        for cl in &self.classes {
+            if !class_ids.insert(&cl.id) {
+                err(format!("class {} defined twice", cl.id));
+            }
+            for l in &cl.skills {
+                if !self.skills.contains_key(&l.skill) {
+                    err(format!("class {}: unknown skill {}", cl.id, l.skill));
+                }
+            }
+            for r in &cl.runes {
+                if self.rune(r).is_none() {
+                    err(format!("class {}: unknown rune {r}", cl.id));
+                }
+            }
+            for g in &cl.starting_gear {
+                if !self.items.contains_key(g) {
+                    err(format!("class {}: unknown starting gear {g}", cl.id));
+                }
+            }
+        }
+        for s in self.skills.values() {
+            for r in &s.runes {
+                if self.rune(r).is_none() {
+                    err(format!("spell {}: unknown rune {r}", s.id));
+                }
+            }
+        }
+        for u in &self.unstable {
+            for r in &u.runes {
+                if self.rune(r).is_none() {
+                    err(format!("unstable combination: unknown rune {r}"));
+                }
+            }
+        }
+        for i in self.items.values() {
+            match i.kind {
+                ItemKind::Weapon | ItemKind::Armor => {
+                    if i.slot.is_none() || i.class.is_none() {
+                        err(format!("item {}: equipment needs slot and class", i.id));
+                    }
+                }
+                ItemKind::Consumable => {
+                    if i.use_effect.is_none() {
+                        err(format!("item {}: consumable needs a [use] block", i.id));
+                    }
+                }
+                _ => {}
+            }
+        }
+        for e in self.enemies.values() {
+            if !sprite(&e.sprite) {
+                err(format!("enemy {}: no sprite {}", e.id, e.sprite));
+            }
+            for a in &e.actions {
+                if !matches!(a.skill.as_str(), "attack" | "defend" | "flee") && !self.skills.contains_key(&a.skill) {
+                    err(format!("enemy {}: unknown action {}", e.id, a.skill));
+                }
+            }
+            for d in &e.drops {
+                if !self.items.contains_key(&d.item) {
+                    err(format!("enemy {}: unknown drop {}", e.id, d.item));
+                }
+            }
+            if let Some(s) = &e.steal {
+                if !self.items.contains_key(s) {
+                    err(format!("enemy {}: unknown steal item {s}", e.id));
+                }
+            }
+        }
+        for t in self.encounters.values() {
+            for g in &t.groups {
+                for e in &g.enemies {
+                    if !self.enemies.contains_key(e) {
+                        err(format!("encounters {}: unknown enemy {e}", t.id));
+                    }
+                }
+            }
+            if let Some(b) = &t.backdrop {
+                if !sprite(b) {
+                    err(format!("encounters {}: no backdrop sprite {b}", t.id));
+                }
+            }
+        }
+        for t in &self.tiles {
+            if !sprite(&t.sprite) {
+                err(format!("tile {}: no sprite {}", t.id, t.sprite));
+            }
+        }
+        for p in self.companions.values() {
+            if self.class(&p.class).is_none() {
+                err(format!("companion {}: unknown class {}", p.id, p.class));
+            }
+            if !sprite(&p.sprite) {
+                err(format!("companion {}: no sprite {}", p.id, p.sprite));
+            }
+            for g in &p.gear {
+                if !self.items.contains_key(g) {
+                    err(format!("companion {}: unknown gear {g}", p.id));
+                }
+            }
+        }
+        for s in self.shops.values() {
+            for i in &s.items {
+                if !self.items.contains_key(i) {
+                    err(format!("shop {}: unknown item {i}", s.id));
+                }
+            }
+        }
+        for b in &self.backgrounds {
+            if let Some(i) = &b.item {
+                if !self.items.contains_key(i) {
+                    err(format!("background {}: unknown item {i}", b.id));
+                }
+            }
+        }
+        for q in self.quests.values() {
+            for o in &q.objectives {
+                if let Err(e) = self.check_objective(&o.done) {
+                    err(format!("quest {}: {e}", q.id));
+                }
+            }
+            for i in &q.reward.items {
+                if !self.items.contains_key(i) {
+                    err(format!("quest {}: unknown reward {i}", q.id));
+                }
+            }
+            for a in &q.reward.actions {
+                if let Err(e) = self.check_action(a) {
+                    err(format!("quest {}: {e}", q.id));
+                }
+            }
+            for w in &q.fail_when {
+                if let Err(e) = self.check_cond(w) {
+                    err(format!("quest {}: {e}", q.id));
+                }
+            }
+        }
+        for n in self.npcs.values() {
+            if !sprite(&n.sprite) {
+                err(format!("npc {}: no sprite {}", n.id, n.sprite));
+            }
+            if let Some(cid) = &n.companion {
+                if !self.companions.contains_key(cid) {
+                    err(format!("npc {}: unknown companion {cid}", n.id));
+                }
+            }
+            if n.talk.is_empty() {
+                err(format!("npc {}: needs at least one talk entry", n.id));
+            }
+            for t in &n.talk {
+                if !n.nodes.contains_key(&t.node) {
+                    err(format!("npc {}: talk goes to missing node {}", n.id, t.node));
+                }
+                for w in &t.when {
+                    if let Err(e) = self.check_cond(w) {
+                        err(format!("npc {}: {e}", n.id));
+                    }
+                }
+            }
+            for e in self.check_nodes(&n.nodes) {
+                err(format!("npc {}: {e}", n.id));
+            }
+            for s in &n.schedule {
+                if !self.maps.contains_key(&s.map) && !self.maps.is_empty() {
+                    err(format!("npc {}: schedule map {} does not exist", n.id, s.map));
+                }
+            }
+        }
+        for s in self.scenes.values() {
+            if !s.nodes.contains_key(&s.start) {
+                err(format!("scene {}: start node {} missing", s.id, s.start));
+            }
+            for e in self.check_nodes(&s.nodes) {
+                err(format!("scene {}: {e}", s.id));
+            }
+        }
+        for m in self.maps.values() {
+            let id = &m.def.id;
+            let in_bounds = |p: (i32, i32)| p.0 >= 0 && p.1 >= 0 && p.0 < m.width && p.1 < m.height;
+            if let Some(enc) = &m.def.encounters {
+                if !self.encounters.contains_key(enc) {
+                    err(format!("map {id}: unknown encounter table {enc}"));
+                }
+            }
+            if m.def.generator.is_none() {
+                for w in &m.def.warps {
+                    if !in_bounds(w.at) {
+                        err(format!("map {id}: warp at {:?} is outside the map", w.at));
+                    }
+                }
+            }
+            let mut warps: Vec<&Warp> = m.def.warps.iter().collect();
+            if let Some(exit) = &m.def.exit {
+                warps.push(exit);
+            }
+            if let Some(g) = &m.def.generator {
+                warps.push(&g.down);
+                warps.push(&g.up);
+            }
+            for w in warps {
+                match self.maps.get(&w.to) {
+                    None => err(format!("map {id}: warp to unknown map {}", w.to)),
+                    Some(t) => {
+                        if t.def.generator.is_none() {
+                            let ok = t.tile_at(w.pos.0, w.pos.1).map(|ti| self.tiles[ti].walk).unwrap_or(false);
+                            if !ok {
+                                err(format!("map {id}: warp lands on a blocked tile {:?} in {}", w.pos, w.to));
+                            }
+                        }
+                    }
+                }
+                for c in &w.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
+            for p in &m.def.npcs {
+                if !self.npcs.contains_key(&p.npc) {
+                    err(format!("map {id}: unknown npc {}", p.npc));
+                }
+                if !in_bounds(p.at) && m.def.generator.is_none() {
+                    err(format!("map {id}: npc {} outside the map", p.npc));
+                }
+                for c in &p.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
+            for ch in &m.def.chests {
+                if let Some(i) = &ch.item {
+                    if !self.items.contains_key(i) {
+                        err(format!("map {id}: chest {} has unknown item {i}", ch.id));
+                    }
+                }
+            }
+            for t in &m.def.triggers {
+                if !self.scenes.contains_key(&t.scene) {
+                    err(format!("map {id}: trigger {} plays unknown scene {}", t.id, t.scene));
+                }
+                for c in &t.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
+            for p in &m.def.patches {
+                if !self.tile_index.contains_key(&p.tile) {
+                    err(format!("map {id}: patch uses unknown tile {}", p.tile));
+                }
+                for c in &p.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
+            if let Some(g) = &m.def.generator {
+                for i in &g.loot {
+                    if !self.items.contains_key(i) {
+                        err(format!("map {id}: unknown loot {i}"));
+                    }
+                }
+            }
+        }
+        if !self.maps.is_empty() {
+            match self.maps.get(&self.start.map) {
+                None => err(format!("start: unknown map {}", self.start.map)),
+                Some(m) => {
+                    if m.tile_at(self.start.pos.0, self.start.pos.1).map(|t| !self.tiles[t].walk).unwrap_or(true) {
+                        err("start: position is not walkable".into());
+                    }
+                }
+            }
+            if !self.scenes.contains_key(&self.start.scene) {
+                err(format!("start: unknown scene {}", self.start.scene));
+            }
+        }
+        for i in &self.start.items {
+            if !self.items.contains_key(i) {
+                err(format!("start: unknown item {i}"));
+            }
+        }
+        for a in &self.appearances {
+            for (from, to) in &a.recolor {
+                if art.palette.index(*from).is_none() || art.palette.index(*to).is_none() {
+                    err(format!("appearance {}: colour keys must be in the palette", a.id));
+                }
+            }
+        }
+    }
+
+    fn check_nodes(&self, nodes: &BTreeMap<String, Node>) -> Vec<String> {
+        let mut out = Vec::new();
+        for (name, node) in nodes {
+            if node.say.is_empty() && node.choices.is_empty() && node.actions.is_empty() && node.go.is_none() {
+                out.push(format!("node {name} is empty"));
+            }
+            if let Some(g) = &node.go {
+                if !nodes.contains_key(g) {
+                    out.push(format!("node {name} goes to missing node {g}"));
+                }
+            }
+            for a in &node.actions {
+                if let Err(e) = self.check_action(a) {
+                    out.push(format!("node {name}: {e}"));
+                }
+            }
+            for ch in &node.choices {
+                if let Some(g) = &ch.go {
+                    if !nodes.contains_key(g) {
+                        out.push(format!("node {name}: choice goes to missing node {g}"));
+                    }
+                }
+                for a in &ch.actions {
+                    if let Err(e) = self.check_action(a) {
+                        out.push(format!("node {name}: {e}"));
+                    }
+                }
+                for w in &ch.when {
+                    if let Err(e) = self.check_cond(w) {
+                        out.push(format!("node {name}: {e}"));
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    pub fn check_cond(&self, text: &str) -> Result<(), String> {
+        use script::Cond;
+        fn check(c: &Content, cond: &Cond) -> Result<(), String> {
+            match cond {
+                Cond::Not(inner) => check(c, inner),
+                Cond::Quest(q, _) | Cond::Objective(q, _) if !c.quests.contains_key(q) => Err(format!("unknown quest {q}")),
+                Cond::Item(i, _) if !c.items.contains_key(i) => Err(format!("unknown item {i}")),
+                Cond::Party(p) if !c.companions.contains_key(p) => Err(format!("unknown companion {p}")),
+                Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => Err(format!("unknown npc {n}")),
+                _ => Ok(()),
+            }
+        }
+        check(self, &script::parse_cond(text)?)
+    }
+
+    pub fn check_action(&self, text: &str) -> Result<(), String> {
+        use script::Action as A;
+        match script::parse_action(text)? {
+            A::Give(i, _) | A::Take(i, _) if !self.items.contains_key(&i) => Err(format!("unknown item {i}")),
+            A::QuestStart(q) | A::QuestDone(q) | A::QuestFail(q) if !self.quests.contains_key(&q) => Err(format!("unknown quest {q}")),
+            A::ObjectiveDone(q, o) => match self.quests.get(&q) {
+                None => Err(format!("unknown quest {q}")),
+                Some(qd) if !qd.objectives.iter().any(|x| x.id == o) => Err(format!("quest {q} has no objective {o}")),
+                _ => Ok(()),
+            },
+            A::Recruit(p) | A::Leave(p) if !self.companions.contains_key(&p) => Err(format!("unknown companion {p}")),
+            A::Shop(s) if !self.shops.contains_key(&s) => Err(format!("unknown shop {s}")),
+            A::Battle { enemies, .. } => match enemies.iter().find(|e| !self.enemies.contains_key(*e)) {
+                Some(e) => Err(format!("unknown enemy {e}")),
+                None => Ok(()),
+            },
+            A::Rune(r) if self.rune(&r).is_none() => Err(format!("unknown rune {r}")),
+            A::Codex(l) if !self.lore.contains_key(&l) => Err(format!("unknown lore entry {l}")),
+            A::Warp(m, _, _) if !self.maps.contains_key(&m) => Err(format!("unknown map {m}")),
+            A::Scene(s) if !self.scenes.contains_key(&s) => Err(format!("unknown scene {s}")),
+            A::Trust(n, _) | A::Remember(n, _) if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) => {
+                Err(format!("unknown npc {n}"))
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn check_objective(&self, text: &str) -> Result<(), String> {
+        let (kind, id) = text.split_once(':').ok_or_else(|| format!("bad objective {text:?}"))?;
+        let ok = match kind {
+            "flag" => true,
+            "defeat" => self.enemies.contains_key(id),
+            "item" => self.items.contains_key(id),
+            "talk" => self.npcs.contains_key(id),
+            "visit" => self.maps.contains_key(id),
+            "recruit" => self.companions.contains_key(id),
+            _ => return Err(format!("bad objective {text:?}")),
+        };
+        if ok { Ok(()) } else { Err(format!("objective {text:?} refers to something unknown")) }
+    }
+}
+
+fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
+    if let Some(g) = &m.generator {
+        return Ok(MapData {
+            width: g.width,
+            height: g.height,
+            tiles: Vec::new(),
+            def: m,
+        });
+    }
+    let mut legend = BTreeMap::new();
+    for (k, v) in &m.legend {
+        let mut chars = k.chars();
+        let (Some(ch), None) = (chars.next(), chars.next()) else {
+            return Err(format!("legend key {k:?} must be one character"));
+        };
+        let idx = *c.tile_index.get(v).ok_or_else(|| format!("legend {k:?}: unknown tile {v}"))?;
+        legend.insert(ch, idx);
+    }
+    let rows: Vec<&str> = m.grid.lines().filter(|l| !l.trim().is_empty()).map(str::trim_end).collect();
+    let height = rows.len() as i32;
+    let width = rows.first().map(|r| r.chars().count()).unwrap_or(0) as i32;
+    if width == 0 || height == 0 {
+        return Err("grid is empty".into());
+    }
+    let mut tiles = Vec::with_capacity((width * height) as usize);
+    for (y, row) in rows.iter().enumerate() {
+        if row.chars().count() as i32 != width {
+            return Err(format!("grid row {} has {} tiles, expected {width}", y + 1, row.chars().count()));
+        }
+        for (x, ch) in row.chars().enumerate() {
+            tiles.push(*legend.get(&ch).ok_or_else(|| format!("grid ({x},{y}): {ch:?} is not in the legend"))?);
+        }
+    }
+    Ok(MapData { def: m, width, height, tiles })
+}
