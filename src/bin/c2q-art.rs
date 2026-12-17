@@ -1,0 +1,189 @@
+//! Art tool: renders sprites, tiles and whole screens to PNG so they can be checked by eye.
+//!
+//! ```text
+//! c2q-art sheet [--filter PREFIX] [--scale N] [--out DIR]   one contact sheet per .sprite file
+//! c2q-art sprite NAME [--frame F] [--scale N] [--out FILE]   a single sprite frame
+//! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
+//! ```
+//!
+//! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
+//!
+//! A scene file:
+//!
+//! ```text
+//! legend
+//! g grass
+//! t tree
+//! w water:f1
+//! end
+//! grid
+//! gggtt
+//! gwwgg
+//! end
+//! place hero down_0 1 0
+//! ```
+
+use code2quest::assets::Assets;
+use code2quest::render::png;
+use code2quest::render::{Art, Canvas, DrawOpts, Rgb};
+use std::path::PathBuf;
+
+fn arg(args: &[String], name: &str) -> Option<String> {
+    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
+}
+
+fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
+    let mut cx = x;
+    for ch in text.chars() {
+        if let Some(rows) = code2quest::render::font::glyph(ch) {
+            for (ry, row) in rows.iter().enumerate() {
+                for (rx, bit) in row.chars().enumerate() {
+                    if bit == '#' {
+                        c.set(cx + rx as i32, y + ry as i32, color);
+                    }
+                }
+            }
+        }
+        cx += 6;
+    }
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let assets = Assets::load().expect("read content");
+    let art = match Art::load(&assets) {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("error: {e}");
+            std::process::exit(1);
+        }
+    };
+    let scale: usize = arg(&args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(4);
+    match args.first().map(String::as_str) {
+        Some("sheet") => {
+            let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
+            let filter = arg(&args, "--filter").unwrap_or_default();
+            let mut groups: std::collections::BTreeMap<String, Vec<&code2quest::render::Sprite>> = Default::default();
+            for (path, text) in assets.under("assets/sprites/", ".sprite") {
+                let names: Vec<String> = code2quest::render::sprite::parse(path, text, &art.palette)
+                    .unwrap()
+                    .into_iter()
+                    .map(|s| s.name)
+                    .collect();
+                let stem = path.trim_start_matches("assets/sprites/").trim_end_matches(".sprite").replace('/', "-");
+                if !stem.starts_with(&filter) {
+                    continue;
+                }
+                groups.insert(stem, names.iter().filter_map(|n| art.sprite(n)).collect());
+            }
+            let checker = [art.color("stone-2"), art.color("stone-1")];
+            let bg_tile = arg(&args, "--bg").map(|n| art.sprite(&n).unwrap_or_else(|| panic!("no sprite {n}")).clone());
+            for (stem, sprites) in groups {
+                let pad = 4;
+                let label_h = 10;
+                let row_h: Vec<usize> = sprites.iter().map(|s| s.height + label_h + pad).collect();
+                let width = sprites
+                    .iter()
+                    .map(|s| pad + s.frames.len() * (s.width + pad))
+                    .max()
+                    .unwrap_or(16)
+                    .max(120);
+                let height = row_h.iter().sum::<usize>() + pad;
+                let mut canvas = Canvas::new(width, height, checker[0]);
+                if let Some(t) = &bg_tile {
+                    for ty in (0..height).step_by(t.height) {
+                        for tx in (0..width).step_by(t.width) {
+                            canvas.draw_frame(&art.palette, t, &t.frames[0], tx as i32, ty as i32, DrawOpts::default());
+                        }
+                    }
+                } else {
+                    for y in 0..height {
+                        for x in 0..width {
+                            if ((x / 4) + (y / 4)) % 2 == 1 {
+                                canvas.set(x as i32, y as i32, checker[1]);
+                            }
+                        }
+                    }
+                }
+                let mut y = pad as i32;
+                for (s, h) in sprites.iter().zip(row_h) {
+                    label(&mut canvas, pad as i32, y, &s.name, art.color("lemon"));
+                    let mut x = pad as i32;
+                    for f in &s.frames {
+                        canvas.draw_frame(&art.palette, s, f, x, y + label_h as i32, DrawOpts::default());
+                        x += (s.width + pad) as i32;
+                    }
+                    y += h as i32;
+                }
+                let path = out.join(format!("{stem}.png"));
+                png::save(&canvas.scaled(scale), &path).unwrap();
+                println!("{}", path.display());
+            }
+        }
+        Some("sprite") => {
+            let name = args.get(1).expect("sprite NAME");
+            let s = art.sprite(name).unwrap_or_else(|| panic!("no sprite {name}"));
+            let frame = arg(&args, "--frame").unwrap_or_else(|| s.frames[0].name.clone());
+            let mut canvas = Canvas::new(s.width, s.height, art.color("stone-1"));
+            canvas.draw(&art.palette, s, &frame, 0, 0, DrawOpts::default());
+            let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| format!("target/art/{name}-{frame}.png")));
+            png::save(&canvas.scaled(scale), &out).unwrap();
+            println!("{}", out.display());
+        }
+        Some("compose") => {
+            let file = args.get(1).expect("compose SCENE.txt");
+            let text = std::fs::read_to_string(file).expect("read scene");
+            let mut legend = std::collections::HashMap::new();
+            let mut grid: Vec<Vec<char>> = Vec::new();
+            let mut places = Vec::new();
+            let mut mode = "";
+            for line in text.lines() {
+                let t = line.trim_end();
+                if t.trim().is_empty() || t.trim_start().starts_with('#') {
+                    continue;
+                }
+                match (mode, t.trim()) {
+                    (_, "legend") => mode = "legend",
+                    (_, "grid") => mode = "grid",
+                    (_, "end") => mode = "",
+                    ("legend", l) => {
+                        let mut it = l.split_whitespace();
+                        let key = it.next().unwrap().chars().next().unwrap();
+                        legend.insert(key, it.next().expect("legend: KEY sprite[:frame]").to_string());
+                    }
+                    ("grid", l) => grid.push(l.chars().collect()),
+                    (_, l) if l.starts_with("place ") => {
+                        let w: Vec<&str> = l.split_whitespace().collect();
+                        places.push((w[1].to_string(), w[2].to_string(), w[3].parse::<i32>().unwrap(), w[4].parse::<i32>().unwrap()));
+                    }
+                    (_, l) => panic!("scene: unexpected line {l:?}"),
+                }
+            }
+            let rows = grid.len();
+            let cols = grid.iter().map(Vec::len).max().unwrap_or(0);
+            let mut canvas = Canvas::new(cols * 16, rows * 16, art.color("ink"));
+            for (y, row) in grid.iter().enumerate() {
+                for (x, key) in row.iter().enumerate() {
+                    let Some(spec) = legend.get(key) else { continue };
+                    let (name, frame) = spec.split_once(':').unwrap_or((spec, ""));
+                    let s = art.sprite(name).unwrap_or_else(|| panic!("no sprite {name}"));
+                    canvas.draw(&art.palette, s, frame, x as i32 * 16, y as i32 * 16, DrawOpts::default());
+                }
+            }
+            for (name, frame, x, y) in places {
+                let s = art.sprite(&name).unwrap_or_else(|| panic!("no sprite {name}"));
+                let ox = x * 16 + 8 - s.width as i32 / 2;
+                let oy = y * 16 + 16 - s.height as i32;
+                canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
+            }
+            let stem = std::path::Path::new(file).file_stem().unwrap().to_string_lossy().to_string();
+            let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| format!("target/art/scene-{stem}.png")));
+            png::save(&canvas.scaled(scale), &out).unwrap();
+            println!("{}", out.display());
+        }
+        _ => {
+            eprintln!("usage: c2q-art sheet|sprite … (see the source header)");
+            std::process::exit(2);
+        }
+    }
+}
