@@ -1,6 +1,7 @@
 //! Runtime game state: characters, inventory, time, quests, and the rules that change them.
 
 pub mod character;
+pub mod party;
 pub mod state;
 pub mod time;
 

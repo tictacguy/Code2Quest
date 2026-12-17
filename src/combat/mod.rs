@@ -931,11 +931,12 @@ impl Battle {
                     if !self.units[t].alive() {
                         continue;
                     }
-                    let f = &content.formulas;
-                    let wis = f64::from(self.units[actor].spirit);
                     let var = self.roll_variance(content);
                     let spread = if targets.len() > 1 { 0.7 } else { 1.0 };
-                    let amount = ((skill.power + wis * f.heal_mult) * var * spread).round() as i32;
+                    let amount = (content.formulas.heal(skill.power, self.units[actor].spirit)
+                        * var
+                        * spread)
+                        .round() as i32;
                     let u = &mut self.units[t];
                     let healed = amount.min(u.max_hp - u.hp);
                     u.hp += healed;

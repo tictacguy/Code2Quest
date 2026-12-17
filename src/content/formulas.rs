@@ -88,6 +88,11 @@ impl Default for Formulas {
 }
 
 impl Formulas {
+    /// Healing before variance: power + spirit * heal_mult.
+    pub fn heal(&self, power: f64, spirit: i32) -> f64 {
+        power + f64::from(spirit) * self.heal_mult
+    }
+
     /// Total XP needed to reach `level` (level 1 needs 0).
     pub fn xp_for_level(&self, level: u32) -> u64 {
         if level <= 1 {
