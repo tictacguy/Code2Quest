@@ -33,3 +33,25 @@ jobs:
       - run: python -m pip install build twine
       - run: python -m build
       - run: twine check --strict dist/*
+
+  # The CLI writes the save, the game reads it: check both ends agree on the format.
+  save-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: python -m pip install -e .
+      - run: code2quest export . --all-authors -o "$RUNNER_TEMP/save.json"
+      - run: code2quest export . --all-authors --anonymize -o "$RUNNER_TEMP/save-anon.json"
+      - working-directory: web
+        run: |
+          npm ci
+          SAVE_FILE="$RUNNER_TEMP/save.json" npx vitest run src/game/external-save.test.ts
+          SAVE_FILE="$RUNNER_TEMP/save-anon.json" npx vitest run src/game/external-save.test.ts
