@@ -20,6 +20,17 @@
       <button data-action="potion" aria-label="Drink a tonic">Q</button>
       <button data-action="back" aria-label="Menu">Menu</button>
     </div>
+    <section id="crash" hidden role="alertdialog" aria-labelledby="crash-title" aria-describedby="crash-message">
+      <h1 id="crash-title">Something broke</h1>
+      <p id="crash-message"></p>
+      <p>Your progress was saved. Nothing about this error has been sent anywhere.</p>
+      <pre id="crash-details"></pre>
+      <div class="crash-actions">
+        <button id="crash-copy" type="button">Copy details</button>
+        <a id="crash-report" target="_blank" rel="noopener">Report it on GitHub</a>
+        <button id="crash-restart" type="button">Restart the game</button>
+      </div>
+    </section>
     <input id="save-file" type="file" accept=".json,application/json" hidden />
     <footer><a href="https://github.com/tictacguy/Code2Quest">Source on GitHub</a></footer>
     <noscript>Code2Quest needs JavaScript to run.</noscript>

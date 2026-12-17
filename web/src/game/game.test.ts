@@ -225,7 +225,7 @@ describe("run", () => {
     expect(wins(3, 24)).toBeLessThan(10); // a fresh hero needs upgrades
     expect(wins(5, 36)).toBeGreaterThanOrEqual(6); // two of each makes it a fair fight
     expect(wins(8, 54)).toBeGreaterThanOrEqual(16); // fully upgraded should rarely fall
-  });
+  }, 30_000); // 60 simulated runs: usually under a second, but slow cold starts on CI happen
 });
 
 describe("rewards", () => {

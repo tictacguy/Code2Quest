@@ -13,6 +13,8 @@ import {
 import { parseSave, readSaveFile, SaveError, type Save } from "./game/save";
 
 export interface Scene {
+  /** Short name for crash reports (class names are minified in production). */
+  readonly label: string;
   update?(dt: number): void;
   render(ctx: CanvasRenderingContext2D): void;
   handle(action: Action): void;

@@ -58,6 +58,7 @@ function isPath(x: number, y: number): boolean {
 }
 
 export class CampScene implements Scene {
+  readonly label = "camp";
   private hero = { x: 10, y: 7, facing: 1 as 1 | -1 };
   private dialog: Dialog | null = null;
   private t = 0;

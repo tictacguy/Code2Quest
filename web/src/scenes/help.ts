@@ -30,6 +30,7 @@ const PAGES = [
 ];
 
 export class HelpScene implements Scene {
+  readonly label = "help";
   private page = 0;
 
   constructor(

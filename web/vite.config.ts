@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
+import { version } from "./package.json";
 
 // The page talks to nobody but itself. Added at build time only, so the dev server's live reload keeps working.
 const CSP =
@@ -19,4 +20,5 @@ export default defineConfig({
   base: "./",
   build: { target: "es2022", assetsInlineLimit: 0 },
   plugins: [contentSecurityPolicy()],
+  define: { __APP_VERSION__: JSON.stringify(version) },
 });

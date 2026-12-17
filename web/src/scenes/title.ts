@@ -16,6 +16,7 @@ interface Mote {
 }
 
 export class TitleScene implements Scene {
+  readonly label = "title";
   private menu: Dialog;
   private popup: Dialog | null = null;
   private t = 0;

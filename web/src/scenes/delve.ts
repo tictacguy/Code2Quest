@@ -33,6 +33,7 @@ interface Slash {
 const DIRS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export class DelveScene implements Scene {
+  readonly label = "delve";
   private t = 0;
   private anim = 1; // 0..1 progress of the current slide
   private from = new Map<number, { x: number; y: number }>();
