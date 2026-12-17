@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import subprocess
 from datetime import date
 from pathlib import Path
 
@@ -9,6 +11,7 @@ from rich.markup import escape
 from rich.table import Table
 
 from .daily_challenges import daily_challenge
+from .export import build_save, record_test_run
 from .git_integration import GitError, GitStats, author_email, compute_stats, is_git_repo, read_commits
 from .parser import scan_project
 from .progress import DEFAULT_PLAYER, STATE_DIR, init_project, level_for_xp, player_name
@@ -114,6 +117,53 @@ def status(project_path: Path, all_authors: bool):
     console.print(f"Quests: {len(quests)}")
     for quest in quests[:3]:
         console.print(f"  {quest.name} ({quest.tier}, {escape(quest.file)}:{quest.line})")
+
+
+@cli.command()
+@click.argument("paths", nargs=-1, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option(
+    "-o",
+    "--output",
+    default="code2quest-save.json",
+    show_default=True,
+    type=click.Path(dir_okay=False, path_type=Path),
+    help="Where to write the save file.",
+)
+@click.option("--tests", "test_command", help='Run your tests first and record the result, for example --tests "pytest -q".')
+@ALL_AUTHORS
+@click.option("--anonymize", is_flag=True, help="Swap project, folder and function names for made-up ones.")
+def export(paths: tuple[Path, ...], output: Path, test_command: str | None, all_authors: bool, anonymize: bool):
+    """Write a save file to load in the web game. Give several paths to bring several projects."""
+    projects = list(paths) or [Path(".")]
+    today = date.today()
+    if test_command:
+        for project in projects:
+            passed = record_test_run(project, test_command, today)
+            console.print(f"Tests in {escape(str(project))}: {'[green]passed[/]' if passed else '[red]failed[/]'}")
+    try:
+        save = build_save(projects, today, all_authors=all_authors, anonymize=anonymize)
+    except GitError as exc:
+        raise click.ClickException(str(exc)) from exc
+    output.write_text(json.dumps(save, indent=1) + "\n", encoding="utf-8")
+
+    functions = sum(len(f["functions"]) for p in save["projects"] for f in p["folders"])
+    commits = sum(d["commits"] for d in save["activity"])
+    console.print(
+        f"Saved {escape(str(output))}: {len(save['projects'])} project(s), {functions} functions, "
+        f"{commits} commits on {_days(len(save['activity']))}."
+    )
+    console.print("Load it in the game with 'Load my save file'. It never leaves your browser.")
+    if _tracked_by_git(output):
+        console.print("[yellow]This file holds your function names. Add it to .gitignore if the repo is public.[/]")
+
+
+def _tracked_by_git(path: Path) -> bool:
+    """True when the file sits in a git repo and is not ignored, so it could end up in a commit."""
+    folder = path.resolve().parent
+    if not is_git_repo(folder):
+        return False
+    result = subprocess.run(["git", "-C", str(folder), "check-ignore", "-q", path.name], capture_output=True)
+    return result.returncode != 0
 
 
 @cli.command()

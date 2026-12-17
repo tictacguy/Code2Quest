@@ -115,7 +115,8 @@ class _FunctionCollector(ast.NodeVisitor):
     visit_AsyncFunctionDef = _visit_function
 
 
-def iter_python_files(root: Path):
+def iter_files(root: Path):
+    """Every file of the project, skipping hidden folders, virtualenvs and build output."""
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(
             d
@@ -126,8 +127,11 @@ def iter_python_files(root: Path):
             and not Path(dirpath, d, "pyvenv.cfg").exists()
         )
         for filename in sorted(filenames):
-            if filename.endswith(".py"):
-                yield Path(dirpath, filename)
+            yield Path(dirpath, filename)
+
+
+def iter_python_files(root: Path):
+    return (path for path in iter_files(root) if path.suffix == ".py")
 
 
 def scan_project(project_path: str | Path) -> ScanResult:
