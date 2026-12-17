@@ -5,10 +5,16 @@ use crate::game::Character;
 use crate::render::Art;
 
 pub(crate) fn fixture() -> (Content, Art) {
-    let palette = Assets::embedded().get("assets/palette.toml").unwrap().to_string();
+    let palette = Assets::embedded()
+        .get("assets/palette.toml")
+        .unwrap()
+        .to_string();
     let assets = Assets::from_files([
         ("assets/palette.toml", palette.as_str()),
-        ("assets/sprites/t.sprite", "sprite blob\nsize 2 2\nframe idle_0\nKK\nKK\nsprite guy\nsize 2 2\nframe down_0\nKK\nKK\n"),
+        (
+            "assets/sprites/t.sprite",
+            "sprite blob\nsize 2 2\nframe idle_0\nKK\nKK\nsprite guy\nsize 2 2\nframe down_0\nKK\nKK\n",
+        ),
         (
             "data/classes.toml",
             r#"
@@ -192,7 +198,9 @@ fn hero(content: &Content) -> Character {
 
 fn battle(content: &Content, enemies: &[&str], seed: u64) -> Battle {
     let h = hero(content);
-    let runes = ["ignis".to_string(), "vita".to_string()].into_iter().collect();
+    let runes = ["ignis".to_string(), "vita".to_string()]
+        .into_iter()
+        .collect();
     let party = vec![Unit::from_character(&h, content, &runes)];
     let defs: Vec<&EnemyDef> = enemies.iter().map(|e| content.enemy(e)).collect();
     Battle::new(party, &defs, Rng::new(seed))
@@ -229,7 +237,13 @@ fn damage_varies_within_bounds() {
         let mut inv = BTreeMap::new();
         let ev = b.resolve_round(&[(0, Command::Attack(1))], &c, &mut inv);
         for e in ev {
-            if let Ev::Damage { target: 1, amount, crit, .. } = e {
+            if let Ev::Damage {
+                target: 1,
+                amount,
+                crit,
+                ..
+            } = e
+            {
                 let mult = if crit { c.formulas.crit_mult } else { 1.0 };
                 assert!(f64::from(amount) <= (base * (1.0 + v) * mult).round() + 1.0);
                 if !crit {
@@ -252,7 +266,11 @@ fn crits_and_misses_happen() {
         let mut inv = BTreeMap::new();
         for e in b.resolve_round(&[(0, Command::Attack(1))], &c, &mut inv) {
             match e {
-                Ev::Damage { target: 1, crit: true, .. } => crits += 1,
+                Ev::Damage {
+                    target: 1,
+                    crit: true,
+                    ..
+                } => crits += 1,
                 Ev::Miss { target: 1 } => misses += 1,
                 _ => {}
             }
@@ -268,8 +286,22 @@ fn weakness_raises_spell_damage() {
     let mut b = battle(&c, &["blob"], 3);
     b.units[1].hp = 9999;
     let mut inv = BTreeMap::new();
-    let ev = b.resolve_round(&[(0, Command::Skill("ember".into(), Aim::One(1)))], &c, &mut inv);
-    assert!(ev.iter().any(|e| matches!(e, Ev::Damage { target: 1, weak: true, .. })), "{ev:?}");
+    let ev = b.resolve_round(
+        &[(0, Command::Skill("ember".into(), Aim::One(1)))],
+        &c,
+        &mut inv,
+    );
+    assert!(
+        ev.iter().any(|e| matches!(
+            e,
+            Ev::Damage {
+                target: 1,
+                weak: true,
+                ..
+            }
+        )),
+        "{ev:?}"
+    );
     assert!(b.units[0].mp < b.units[0].max_mp);
 }
 
@@ -280,10 +312,22 @@ fn sleep_skips_turns_and_wears_off() {
     b.units[1].hp = 9999;
     let mut inv = BTreeMap::new();
     let ev = b.resolve_round(&[(0, Command::Defend)], &c, &mut inv);
-    assert!(ev.iter().any(|e| matches!(e, Ev::StatusOn { target: 0, status: Status::Sleep })), "{ev:?}");
+    assert!(
+        ev.iter().any(|e| matches!(
+            e,
+            Ev::StatusOn {
+                target: 0,
+                status: Status::Sleep
+            }
+        )),
+        "{ev:?}"
+    );
     assert!(b.units[0].has(Status::Sleep));
     let ev = b.resolve_round(&[(0, Command::Attack(1))], &c, &mut inv);
-    assert!(ev.iter().any(|e| matches!(e, Ev::Note(t) if t.contains("asleep"))));
+    assert!(
+        ev.iter()
+            .any(|e| matches!(e, Ev::Note(t) if t.contains("asleep")))
+    );
 }
 
 #[test]
@@ -292,7 +336,11 @@ fn items_heal_and_are_consumed() {
     let mut b = battle(&c, &["blob"], 11);
     b.units[0].hp = 5;
     let mut inv: BTreeMap<String, u32> = [("herb".to_string(), 1)].into_iter().collect();
-    let ev = b.resolve_round(&[(0, Command::Item("herb".into(), Aim::One(0)))], &c, &mut inv);
+    let ev = b.resolve_round(
+        &[(0, Command::Item("herb".into(), Aim::One(0)))],
+        &c,
+        &mut inv,
+    );
     assert!(ev.iter().any(|e| matches!(e, Ev::Heal { target: 0, .. })));
     assert!(!inv.contains_key("herb"));
 }
@@ -302,10 +350,18 @@ fn smoke_escapes_but_not_from_bosses() {
     let (c, _) = fixture();
     let mut b = battle(&c, &["blob"], 2);
     let mut inv: BTreeMap<String, u32> = [("smoke".to_string(), 2)].into_iter().collect();
-    b.resolve_round(&[(0, Command::Item("smoke".into(), Aim::One(0)))], &c, &mut inv);
+    b.resolve_round(
+        &[(0, Command::Item("smoke".into(), Aim::One(0)))],
+        &c,
+        &mut inv,
+    );
     assert_eq!(b.outcome, Some(Outcome::Fled));
     let mut b = battle(&c, &["boss"], 2);
-    b.resolve_round(&[(0, Command::Item("smoke".into(), Aim::One(0)))], &c, &mut inv);
+    b.resolve_round(
+        &[(0, Command::Item("smoke".into(), Aim::One(0)))],
+        &c,
+        &mut inv,
+    );
     assert_eq!(b.outcome, None);
 }
 
@@ -336,8 +392,14 @@ fn boss_adapts_to_a_favourite_element_and_says_so() {
     let mut inv = BTreeMap::new();
     let mut telegraphed = false;
     for _ in 0..6 {
-        let ev = b.resolve_round(&[(0, Command::Skill("ember".into(), Aim::One(1)))], &c, &mut inv);
-        telegraphed |= ev.iter().any(|e| matches!(e, Ev::Note(t) if t.contains("against fire")));
+        let ev = b.resolve_round(
+            &[(0, Command::Skill("ember".into(), Aim::One(1)))],
+            &c,
+            &mut inv,
+        );
+        telegraphed |= ev
+            .iter()
+            .any(|e| matches!(e, Ev::Note(t) if t.contains("against fire")));
     }
     assert!(telegraphed, "the boss should announce its ward");
     assert!(!b.adapt.log.is_empty());

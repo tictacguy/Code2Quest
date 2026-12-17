@@ -68,7 +68,14 @@ pub enum Attr {
 }
 
 impl Attr {
-    pub const ALL: [Attr; 6] = [Attr::Str, Attr::Dex, Attr::Con, Attr::Int, Attr::Wis, Attr::Luk];
+    pub const ALL: [Attr; 6] = [
+        Attr::Str,
+        Attr::Dex,
+        Attr::Con,
+        Attr::Int,
+        Attr::Wis,
+        Attr::Luk,
+    ];
     pub fn short(self) -> &'static str {
         match self {
             Attr::Str => "STR",
@@ -199,7 +206,14 @@ pub enum Status {
 }
 
 impl Status {
-    pub const ALL: [Status; 6] = [Status::Poison, Status::Burn, Status::Sleep, Status::Silence, Status::Stun, Status::Blind];
+    pub const ALL: [Status; 6] = [
+        Status::Poison,
+        Status::Burn,
+        Status::Sleep,
+        Status::Silence,
+        Status::Stun,
+        Status::Blind,
+    ];
     pub fn label(self) -> &'static str {
         match self {
             Status::Poison => "Poisoned",
@@ -384,7 +398,13 @@ pub enum Slot {
 }
 
 impl Slot {
-    pub const ALL: [Slot; 5] = [Slot::Weapon, Slot::Body, Slot::Head, Slot::Shield, Slot::Accessory];
+    pub const ALL: [Slot; 5] = [
+        Slot::Weapon,
+        Slot::Body,
+        Slot::Head,
+        Slot::Shield,
+        Slot::Accessory,
+    ];
     pub fn label(self) -> &'static str {
         match self {
             Slot::Weapon => "Weapon",

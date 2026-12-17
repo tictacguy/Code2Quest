@@ -1,0 +1,12 @@
+# Game settings. The game writes your choices to settings.toml in its data folder.
+
+# How fast dialogue text appears: slow, normal, fast, instant.
+text_speed = "normal"
+# Pause between battle messages: slow, normal, fast.
+battle_speed = "normal"
+# Map zoom: auto picks large tiles when the terminal is big enough.
+zoom = "auto"        # auto, large, compact
+# Colour output: auto detects the terminal; or truecolor, 256, text.
+display = "auto"
+# Shake and flash effects in battle.
+effects = true

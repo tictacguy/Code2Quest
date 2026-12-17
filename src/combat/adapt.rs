@@ -81,13 +81,24 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
     if b.adapt.cooldown > 0 {
         return out;
     }
-    let bosses: Vec<usize> = (0..b.units.len()).filter(|i| b.units[*i].adaptive && b.units[*i].alive()).collect();
+    let bosses: Vec<usize> = (0..b.units.len())
+        .filter(|i| b.units[*i].adaptive && b.units[*i].alive())
+        .collect();
     for boss in bosses {
         let name = b.units[boss].name.clone();
         // 1. An element the party leans on: ward against it.
-        let favourite = b.adapt.elements.iter().filter(|(_, n)| **n >= WARD_AFTER).max_by_key(|(_, n)| **n).map(|(e, _)| *e);
+        let favourite = b
+            .adapt
+            .elements
+            .iter()
+            .filter(|(_, n)| **n >= WARD_AFTER)
+            .max_by_key(|(_, n)| **n)
+            .map(|(e, _)| *e);
         if let Some(el) = favourite {
-            if !b.units[boss].immune.contains(&el) && !b.units[boss].resist.contains(&el) && !b.adapt.wards(boss, el) {
+            if !b.units[boss].immune.contains(&el)
+                && !b.units[boss].resist.contains(&el)
+                && !b.adapt.wards(boss, el)
+            {
                 b.adapt.wards.insert((boss, el), DURATION);
                 b.adapt.elements.insert(el, 0);
                 b.adapt.cooldown = COOLDOWN;
@@ -98,7 +109,13 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             }
         }
         // 2. A dedicated healer: fix on them for a few rounds.
-        let healer = b.adapt.heals.iter().filter(|(_, n)| **n >= HEALER_AFTER).max_by_key(|(_, n)| **n).map(|(u, _)| *u);
+        let healer = b
+            .adapt
+            .heals
+            .iter()
+            .filter(|(_, n)| **n >= HEALER_AFTER)
+            .max_by_key(|(_, n)| **n)
+            .map(|(u, _)| *u);
         if let Some(h) = healer {
             if b.units[h].alive() {
                 b.adapt.focus.insert(boss, (h, DURATION));
@@ -124,11 +141,17 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
         if b.adapt.physical >= PHYSICAL_AFTER && b.units[boss].stage(BuffStat::Defense) < 1 {
             b.adapt.physical = 0;
             b.adapt.cooldown = COOLDOWN;
-            b.units[boss].stages.insert(BuffStat::Defense, (1, DURATION));
+            b.units[boss]
+                .stages
+                .insert(BuffStat::Defense, (1, DURATION));
             let line = format!("{name} locks its stone tablets together.");
             b.adapt.log.push(line.clone());
             out.push(Ev::Note(line));
-            out.push(Ev::Buff { target: boss, stat: BuffStat::Defense, stages: 1 });
+            out.push(Ev::Buff {
+                target: boss,
+                stat: BuffStat::Defense,
+                stages: 1,
+            });
         }
     }
     out

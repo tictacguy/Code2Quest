@@ -33,11 +33,20 @@ impl EventKind {
     pub fn importance(&self) -> f32 {
         match self {
             EventKind::BossDefeated(_) => 1.0,
-            EventKind::QuestCompleted(_) | EventKind::CompanionJoined(_) | EventKind::CompanionLeft(_) => 0.8,
-            EventKind::RuneDiscovered(_) | EventKind::SecretFound(_) | EventKind::QuestFailed(_) => 0.7,
+            EventKind::QuestCompleted(_)
+            | EventKind::CompanionJoined(_)
+            | EventKind::CompanionLeft(_) => 0.8,
+            EventKind::RuneDiscovered(_)
+            | EventKind::SecretFound(_)
+            | EventKind::QuestFailed(_) => 0.7,
             EventKind::QuestStarted(_) | EventKind::PartyDefeated => 0.5,
-            EventKind::EnemyDefeated { .. } | EventKind::ChestOpened(_) | EventKind::SpellDiscovered(_) => 0.3,
-            EventKind::ItemPurchased { .. } | EventKind::ItemSold { .. } | EventKind::NpcTalked(_) | EventKind::Rested { .. } => 0.15,
+            EventKind::EnemyDefeated { .. }
+            | EventKind::ChestOpened(_)
+            | EventKind::SpellDiscovered(_) => 0.3,
+            EventKind::ItemPurchased { .. }
+            | EventKind::ItemSold { .. }
+            | EventKind::NpcTalked(_)
+            | EventKind::Rested { .. } => 0.15,
             _ => 0.05,
         }
     }

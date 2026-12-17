@@ -120,7 +120,11 @@ mod tests {
             prev = x;
         }
         // Level 10 should take a few hundred XP, not thousands: early levels come quickly.
-        assert!((600..2500).contains(&f.xp_for_level(10)), "{}", f.xp_for_level(10));
+        assert!(
+            (600..2500).contains(&f.xp_for_level(10)),
+            "{}",
+            f.xp_for_level(10)
+        );
     }
 
     #[test]

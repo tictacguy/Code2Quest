@@ -106,7 +106,9 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                 if let Some(done) = current.take() {
                     sprites.push(finish(origin, done)?);
                 }
-                let name = words.next().ok_or_else(|| err(i, "sprite needs a name".into()))?;
+                let name = words
+                    .next()
+                    .ok_or_else(|| err(i, "sprite needs a name".into()))?;
                 current = Some(Sprite {
                     name: name.to_string(),
                     width: 0,
@@ -115,33 +117,42 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                 });
             }
             Some("size") => {
-                let s = current.as_mut().ok_or_else(|| err(i, "size before sprite".into()))?;
+                let s = current
+                    .as_mut()
+                    .ok_or_else(|| err(i, "size before sprite".into()))?;
                 let w: usize = words.next().and_then(|v| v.parse().ok()).unwrap_or(0);
                 let h: usize = words.next().and_then(|v| v.parse().ok()).unwrap_or(0);
-                if !(1..=128).contains(&w) || !(1..=128).contains(&h) {
-                    return Err(err(i, "size must be two numbers from 1 to 128".into()));
+                if !(1..=256).contains(&w) || !(1..=256).contains(&h) {
+                    return Err(err(i, "size must be two numbers from 1 to 256".into()));
                 }
                 s.width = w;
                 s.height = h;
             }
             Some("frame") => {
-                let s = current.as_mut().ok_or_else(|| err(i, "frame before sprite".into()))?;
+                let s = current
+                    .as_mut()
+                    .ok_or_else(|| err(i, "frame before sprite".into()))?;
                 if s.width == 0 {
                     return Err(err(i, format!("{}: size must come before frames", s.name)));
                 }
-                let name = words.next().ok_or_else(|| err(i, "frame needs a name".into()))?;
+                let name = words
+                    .next()
+                    .ok_or_else(|| err(i, "frame needs a name".into()))?;
                 if s.frame(name).is_some() {
                     return Err(err(i, format!("{}: frame {name} is defined twice", s.name)));
                 }
                 if let Some(eq) = words.next() {
                     if eq != "=" {
-                        return Err(err(i, "expected '= mirror <frame>' or '= copy <frame>'".into()));
+                        return Err(err(
+                            i,
+                            "expected '= mirror <frame>' or '= copy <frame>'".into(),
+                        ));
                     }
                     let op = words.next().unwrap_or("");
                     let src_name = words.next().unwrap_or("");
-                    let src = s
-                        .frame(src_name)
-                        .ok_or_else(|| err(i, format!("{}: no earlier frame {src_name:?}", s.name)))?;
+                    let src = s.frame(src_name).ok_or_else(|| {
+                        err(i, format!("{}: no earlier frame {src_name:?}", s.name))
+                    })?;
                     let pixels = match op {
                         "copy" => src.pixels.clone(),
                         "mirror" => {
@@ -166,23 +177,32 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                 for row in 0..s.height {
                     let at = i + 1 + row;
                     let Some(raw) = lines.get(at) else {
-                        return Err(err(at, format!("{}/{name}: expected {} rows", s.name, s.height)));
+                        return Err(err(
+                            at,
+                            format!("{}/{name}: expected {} rows", s.name, s.height),
+                        ));
                     };
                     let raw = raw.trim();
                     let count = raw.chars().count();
                     if count != s.width {
                         return Err(err(
                             at,
-                            format!("{}/{name}: row has {count} pixels, expected {}", s.name, s.width),
+                            format!(
+                                "{}/{name}: row has {count} pixels, expected {}",
+                                s.name, s.width
+                            ),
                         ));
                     }
                     for ch in raw.chars() {
                         if ch == TRANSPARENT {
                             pixels.push(None);
                         } else {
-                            let idx = palette
-                                .index(ch)
-                                .ok_or_else(|| err(at, format!("{}/{name}: {ch:?} is not in the palette", s.name)))?;
+                            let idx = palette.index(ch).ok_or_else(|| {
+                                err(
+                                    at,
+                                    format!("{}/{name}: {ch:?} is not in the palette", s.name),
+                                )
+                            })?;
                             pixels.push(Some(idx));
                         }
                     }
@@ -225,7 +245,10 @@ mod tests {
         let text = "sprite s\nsize 3 2\nframe a\nK..\nKW.\nframe b = mirror a\nframe c = copy a\n";
         let s = &parse("t", text, &palette()).unwrap()[0];
         assert_eq!(s.frames.len(), 3);
-        assert_eq!(s.frame("b").unwrap().pixels, vec![None, None, Some(0), None, Some(1), Some(0)]);
+        assert_eq!(
+            s.frame("b").unwrap().pixels,
+            vec![None, None, Some(0), None, Some(1), Some(0)]
+        );
         assert_eq!(s.frame("c").unwrap().pixels, s.frame("a").unwrap().pixels);
         assert_eq!(s.bounds(s.frame("a").unwrap()), Some((0, 0, 2, 2)));
     }
@@ -233,11 +256,35 @@ mod tests {
     #[test]
     fn reports_bad_rows_keys_and_names() {
         let p = palette();
-        assert!(parse("t", "sprite s\nsize 2 1\nframe a\nKKK\n", &p).unwrap_err().contains("3 pixels"));
-        assert!(parse("t", "sprite s\nsize 2 1\nframe a\nKZ\n", &p).unwrap_err().contains("not in the palette"));
-        assert!(parse("t", "sprite s\nsize 1 1\nframe a\nK\nframe a\nK\n", &p).unwrap_err().contains("twice"));
-        assert!(parse("t", "sprite s\nsize 1 1\n", &p).unwrap_err().contains("no frames"));
-        assert!(parse("t", "sprite s\nsize 1 1\nframe b = mirror a\n", &p).unwrap_err().contains("no earlier frame"));
-        assert!(parse("t", "sprite s\nsize 2 2\nframe a\nKK\n", &p).unwrap_err().contains("expected 2 rows"));
+        assert!(
+            parse("t", "sprite s\nsize 2 1\nframe a\nKKK\n", &p)
+                .unwrap_err()
+                .contains("3 pixels")
+        );
+        assert!(
+            parse("t", "sprite s\nsize 2 1\nframe a\nKZ\n", &p)
+                .unwrap_err()
+                .contains("not in the palette")
+        );
+        assert!(
+            parse("t", "sprite s\nsize 1 1\nframe a\nK\nframe a\nK\n", &p)
+                .unwrap_err()
+                .contains("twice")
+        );
+        assert!(
+            parse("t", "sprite s\nsize 1 1\n", &p)
+                .unwrap_err()
+                .contains("no frames")
+        );
+        assert!(
+            parse("t", "sprite s\nsize 1 1\nframe b = mirror a\n", &p)
+                .unwrap_err()
+                .contains("no earlier frame")
+        );
+        assert!(
+            parse("t", "sprite s\nsize 2 2\nframe a\nKK\n", &p)
+                .unwrap_err()
+                .contains("expected 2 rows")
+        );
     }
 }

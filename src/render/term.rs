@@ -61,13 +61,24 @@ impl Caps {
                     ColorMode::Mono
                 } else if colorterm.contains("truecolor")
                     || colorterm.contains("24bit")
-                    || ["iterm.app", "wezterm", "vscode", "ghostty", "kitty", "alacritty", "warpterminal"]
-                        .contains(&program.as_str())
+                    || [
+                        "iterm.app",
+                        "wezterm",
+                        "vscode",
+                        "ghostty",
+                        "kitty",
+                        "alacritty",
+                        "warpterminal",
+                    ]
+                    .contains(&program.as_str())
                     || term.contains("kitty")
                     || term.contains("direct")
                 {
                     ColorMode::TrueColor
-                } else if term.contains("256") || program == "apple_terminal" || term.starts_with("tmux") {
+                } else if term.contains("256")
+                    || program == "apple_terminal"
+                    || term.starts_with("tmux")
+                {
                     ColorMode::Ansi256
                 } else if get("WT_SESSION").is_some() {
                     ColorMode::TrueColor
@@ -76,9 +87,17 @@ impl Caps {
                 }
             }
         };
-        let locale = format!("{} {} {}", lower("LC_ALL"), lower("LC_CTYPE"), lower("LANG"));
+        let locale = format!(
+            "{} {} {}",
+            lower("LC_ALL"),
+            lower("LC_CTYPE"),
+            lower("LANG")
+        );
         let unicode = !matches!(lower("C2Q_ASCII").as_str(), "1" | "true" | "yes")
-            && (locale.contains("utf-8") || locale.contains("utf8") || cfg!(windows) || get("WT_SESSION").is_some());
+            && (locale.contains("utf-8")
+                || locale.contains("utf8")
+                || cfg!(windows)
+                || get("WT_SESSION").is_some());
         Caps { color, unicode }
     }
 }
@@ -115,7 +134,11 @@ fn basic16(c: Rgb) -> Color {
         let f = |x: u8, y: u8| (i32::from(x) - i32::from(y)).pow(2);
         f(a.0, b.0) + f(a.1, b.1) + f(a.2, b.2)
     };
-    table.iter().min_by_key(|(rgb, _)| d(c, *rgb)).map(|(_, col)| *col).unwrap()
+    table
+        .iter()
+        .min_by_key(|(rgb, _)| d(c, *rgb))
+        .map(|(_, col)| *col)
+        .unwrap()
 }
 
 /// Paint a canvas into a buffer area with half blocks. The canvas should be
@@ -130,9 +153,13 @@ pub fn paint(buf: &mut Buffer, area: Rect, canvas: &Canvas, mode: ColorMode) {
             let pos = (area.x + cx as u16, area.y + cy as u16);
             if let Some(cell) = buf.cell_mut(pos) {
                 if top == bottom {
-                    cell.set_symbol(" ").set_bg(to_color(bottom, mode)).set_fg(to_color(top, mode));
+                    cell.set_symbol(" ")
+                        .set_bg(to_color(bottom, mode))
+                        .set_fg(to_color(top, mode));
                 } else {
-                    cell.set_symbol("▀").set_fg(to_color(top, mode)).set_bg(to_color(bottom, mode));
+                    cell.set_symbol("▀")
+                        .set_fg(to_color(top, mode))
+                        .set_bg(to_color(bottom, mode));
                 }
             }
         }
@@ -144,15 +171,29 @@ mod tests {
     use super::*;
 
     fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
-        move |k| pairs.iter().find(|(n, _)| *n == k).map(|(_, v)| v.to_string())
+        move |k| {
+            pairs
+                .iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| v.to_string())
+        }
     }
 
     #[test]
     fn detects_common_terminals() {
         let tc = Caps::from_env(env(&[("COLORTERM", "truecolor"), ("LANG", "en_US.UTF-8")]));
-        assert_eq!(tc, Caps { color: ColorMode::TrueColor, unicode: true });
+        assert_eq!(
+            tc,
+            Caps {
+                color: ColorMode::TrueColor,
+                unicode: true
+            }
+        );
         assert!(tc.pixels());
-        let apple = Caps::from_env(env(&[("TERM_PROGRAM", "Apple_Terminal"), ("LANG", "it_IT.UTF-8")]));
+        let apple = Caps::from_env(env(&[
+            ("TERM_PROGRAM", "Apple_Terminal"),
+            ("LANG", "it_IT.UTF-8"),
+        ]));
         assert_eq!(apple.color, ColorMode::Ansi256);
         let dumb = Caps::from_env(env(&[("TERM", "dumb")]));
         assert_eq!(dumb.color, ColorMode::Mono);
@@ -163,7 +204,12 @@ mod tests {
 
     #[test]
     fn overrides_win() {
-        let caps = Caps::from_env(env(&[("C2Q_COLOR", "256"), ("COLORTERM", "truecolor"), ("LANG", "C.UTF-8"), ("C2Q_ASCII", "1")]));
+        let caps = Caps::from_env(env(&[
+            ("C2Q_COLOR", "256"),
+            ("COLORTERM", "truecolor"),
+            ("LANG", "C.UTF-8"),
+            ("C2Q_ASCII", "1"),
+        ]));
         assert_eq!(caps.color, ColorMode::Ansi256);
         assert!(!caps.unicode);
     }
@@ -173,7 +219,12 @@ mod tests {
         let mut canvas = Canvas::new(2, 2, Rgb(0, 0, 0));
         canvas.set(0, 0, Rgb(255, 0, 0));
         let mut buf = Buffer::empty(Rect::new(0, 0, 2, 1));
-        paint(&mut buf, Rect::new(0, 0, 2, 1), &canvas, ColorMode::TrueColor);
+        paint(
+            &mut buf,
+            Rect::new(0, 0, 2, 1),
+            &canvas,
+            ColorMode::TrueColor,
+        );
         assert_eq!(buf[(0, 0)].symbol(), "▀");
         assert_eq!(buf[(0, 0)].fg, Color::Rgb(255, 0, 0));
         assert_eq!(buf[(1, 0)].symbol(), " ");

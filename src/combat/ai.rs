@@ -17,7 +17,10 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
 
     let mut candidates: Vec<(f64, Command)> = Vec::new();
     let actions = if me.actions.is_empty() {
-        vec![crate::content::EnemyAction { skill: "attack".into(), weight: 1.0 }]
+        vec![crate::content::EnemyAction {
+            skill: "attack".into(),
+            weight: 1.0,
+        }]
     } else {
         me.actions.clone()
     };
@@ -39,25 +42,39 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
             }
             "flee" => {
                 let alone = friends.len() == 1;
-                let s = if matches!(behavior, Behavior::Opportunistic) && alone && hp_frac < 0.35 { a.weight * 3.0 } else { 0.0 };
+                let s = if matches!(behavior, Behavior::Opportunistic) && alone && hp_frac < 0.35 {
+                    a.weight * 3.0
+                } else {
+                    0.0
+                };
                 candidates.push((s, Command::Escape));
             }
             id => {
-                let Some(skill) = content.skills.get(id) else { continue };
+                let Some(skill) = content.skills.get(id) else {
+                    continue;
+                };
                 if me.mp < skill.mp || (!skill.runes.is_empty() && me.has(Status::Silence)) {
                     continue;
                 }
                 let base = a.weight;
                 match skill.kind {
                     SkillKind::Heal => {
-                        if let Some(&t) = friends.iter().min_by_key(|i| b.units[**i].hp * 100 / b.units[**i].max_hp.max(1)) {
-                            let frac = f64::from(b.units[t].hp) / f64::from(b.units[t].max_hp.max(1));
+                        if let Some(&t) = friends
+                            .iter()
+                            .min_by_key(|i| b.units[**i].hp * 100 / b.units[**i].max_hp.max(1))
+                        {
+                            let frac =
+                                f64::from(b.units[t].hp) / f64::from(b.units[t].max_hp.max(1));
                             if frac < 0.6 {
                                 let mut s = base * (1.6 - frac) * 2.0;
                                 if matches!(behavior, Behavior::Healer | Behavior::Support) {
                                     s *= 2.0;
                                 }
-                                let aim = if skill.target == Target::AllAllies { Aim::AllAllies } else { Aim::One(t) };
+                                let aim = if skill.target == Target::AllAllies {
+                                    Aim::AllAllies
+                                } else {
+                                    Aim::One(t)
+                                };
                                 candidates.push((s, Command::Skill(id.into(), aim)));
                             }
                         }
@@ -65,24 +82,44 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
                     SkillKind::Buff => {
                         let Some(buff) = &skill.buff else { continue };
                         if buff.stages > 0 {
-                            let pool = if skill.target == Target::SelfOnly { vec![actor] } else { friends.clone() };
-                            if let Some(&t) = pool.iter().find(|i| b.units[**i].stage(buff.stat) <= 0) {
+                            let pool = if skill.target == Target::SelfOnly {
+                                vec![actor]
+                            } else {
+                                friends.clone()
+                            };
+                            if let Some(&t) =
+                                pool.iter().find(|i| b.units[**i].stage(buff.stat) <= 0)
+                            {
                                 let mut s = base * 0.8;
-                                if matches!(behavior, Behavior::Support | Behavior::Tactical | Behavior::Defensive) {
+                                if matches!(
+                                    behavior,
+                                    Behavior::Support | Behavior::Tactical | Behavior::Defensive
+                                ) {
                                     s *= 1.8;
                                 }
-                                let aim = if skill.target == Target::AllAllies { Aim::AllAllies } else { Aim::One(t) };
+                                let aim = if skill.target == Target::AllAllies {
+                                    Aim::AllAllies
+                                } else {
+                                    Aim::One(t)
+                                };
                                 candidates.push((s, Command::Skill(id.into(), aim)));
                             }
                         } else {
-                            let strongest = foes.iter().copied().max_by_key(|i| b.units[*i].attack.max(b.units[*i].magic));
+                            let strongest = foes
+                                .iter()
+                                .copied()
+                                .max_by_key(|i| b.units[*i].attack.max(b.units[*i].magic));
                             if let Some(t) = strongest {
                                 if b.units[t].stage(buff.stat) > -2 {
                                     let mut s = base * 0.8;
                                     if matches!(behavior, Behavior::Support | Behavior::Tactical) {
                                         s *= 1.8;
                                     }
-                                    let aim = if skill.target == Target::AllEnemies { Aim::AllEnemies } else { Aim::One(t) };
+                                    let aim = if skill.target == Target::AllEnemies {
+                                        Aim::AllEnemies
+                                    } else {
+                                        Aim::One(t)
+                                    };
                                     candidates.push((s, Command::Skill(id.into(), aim)));
                                 }
                             }
@@ -90,31 +127,59 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
                     }
                     SkillKind::Inflict => {
                         let Some(sc) = &skill.status else { continue };
-                        let fresh: Vec<usize> = foes.iter().copied().filter(|t| !b.units[*t].has(sc.status)).collect();
-                        if let Some(&t) = fresh.iter().max_by_key(|t| (target_score(b, behavior, **t, focus) * 100.0) as i64) {
+                        let fresh: Vec<usize> = foes
+                            .iter()
+                            .copied()
+                            .filter(|t| !b.units[*t].has(sc.status))
+                            .collect();
+                        if let Some(&t) = fresh
+                            .iter()
+                            .max_by_key(|t| (target_score(b, behavior, **t, focus) * 100.0) as i64)
+                        {
                             let mut s = base * 0.9;
-                            if matches!(behavior, Behavior::Tactical | Behavior::Caster | Behavior::Support) {
+                            if matches!(
+                                behavior,
+                                Behavior::Tactical | Behavior::Caster | Behavior::Support
+                            ) {
                                 s *= 1.5;
                             }
-                            let aim = if skill.target == Target::AllEnemies { Aim::AllEnemies } else { Aim::One(t) };
+                            let aim = if skill.target == Target::AllEnemies {
+                                Aim::AllEnemies
+                            } else {
+                                Aim::One(t)
+                            };
                             candidates.push((s, Command::Skill(id.into(), aim)));
                         }
                     }
                     _ => {
                         let mut s = base;
-                        if matches!(behavior, Behavior::Caster) && skill.kind == SkillKind::Magical {
+                        if matches!(behavior, Behavior::Caster) && skill.kind == SkillKind::Magical
+                        {
                             s *= 1.6;
                         }
-                        if matches!(behavior, Behavior::Aggressive) && skill.kind == SkillKind::Physical {
+                        if matches!(behavior, Behavior::Aggressive)
+                            && skill.kind == SkillKind::Physical
+                        {
                             s *= 1.3;
                         }
                         if skill.target == Target::AllEnemies || skill.target == Target::SelfOnly {
-                            let aim = if skill.target == Target::AllEnemies { Aim::AllEnemies } else { Aim::One(actor) };
-                            let mult = if skill.target == Target::AllEnemies { 1.0 + 0.15 * foes.len() as f64 } else { 1.0 };
+                            let aim = if skill.target == Target::AllEnemies {
+                                Aim::AllEnemies
+                            } else {
+                                Aim::One(actor)
+                            };
+                            let mult = if skill.target == Target::AllEnemies {
+                                1.0 + 0.15 * foes.len() as f64
+                            } else {
+                                1.0
+                            };
                             candidates.push((s * mult, Command::Skill(id.into(), aim)));
                         } else {
                             for &t in &foes {
-                                candidates.push((s * target_score(b, behavior, t, focus), Command::Skill(id.into(), Aim::One(t))));
+                                candidates.push((
+                                    s * target_score(b, behavior, t, focus),
+                                    Command::Skill(id.into(), Aim::One(t)),
+                                ));
                             }
                         }
                     }

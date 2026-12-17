@@ -5,7 +5,8 @@ pub mod adapt;
 pub mod ai;
 
 use crate::content::{
-    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, ItemKind, SkillDef, SkillKind, Status, Target,
+    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, ItemKind, SkillDef,
+    SkillKind, Status, Target,
 };
 use crate::game::Character;
 use crate::rng::Rng;
@@ -192,17 +193,51 @@ pub enum Command {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ev {
     /// Someone starts an action (the UI highlights them).
-    Act { actor: usize, text: String },
-    Damage { target: usize, amount: i32, crit: bool, weak: bool, resisted: bool },
-    Heal { target: usize, amount: i32, mp: bool },
-    Miss { target: usize },
-    Immune { target: usize },
-    StatusOn { target: usize, status: Status },
-    StatusOff { target: usize, status: Status },
-    Buff { target: usize, stat: BuffStat, stages: i32 },
-    Fx { target: usize, fx: String },
-    Down { target: usize },
-    Revived { target: usize },
+    Act {
+        actor: usize,
+        text: String,
+    },
+    Damage {
+        target: usize,
+        amount: i32,
+        crit: bool,
+        weak: bool,
+        resisted: bool,
+    },
+    Heal {
+        target: usize,
+        amount: i32,
+        mp: bool,
+    },
+    Miss {
+        target: usize,
+    },
+    Immune {
+        target: usize,
+    },
+    StatusOn {
+        target: usize,
+        status: Status,
+    },
+    StatusOff {
+        target: usize,
+        status: Status,
+    },
+    Buff {
+        target: usize,
+        stat: BuffStat,
+        stages: i32,
+    },
+    Fx {
+        target: usize,
+        fx: String,
+    },
+    Down {
+        target: usize,
+    },
+    Revived {
+        target: usize,
+    },
     Note(String),
     Fled,
     EscapeFailed,
@@ -278,18 +313,30 @@ impl Battle {
     }
 
     pub fn side(&self, side: Side) -> Vec<usize> {
-        (0..self.units.len()).filter(|i| self.units[*i].side == side).collect()
+        (0..self.units.len())
+            .filter(|i| self.units[*i].side == side)
+            .collect()
     }
     pub fn living(&self, side: Side) -> Vec<usize> {
-        self.side(side).into_iter().filter(|i| self.units[*i].alive()).collect()
+        self.side(side)
+            .into_iter()
+            .filter(|i| self.units[*i].alive())
+            .collect()
     }
 
     fn eff(&self, i: usize, stat: BuffStat, base: i32, content: &Content) -> f64 {
         f64::from(base) * content.formulas.stage_factor(self.units[i].stage(stat))
     }
 
-    fn element_mult(&self, target: usize, el: Option<Element>, content: &Content) -> (f64, bool, bool) {
-        let Some(el) = el else { return (1.0, false, false) };
+    fn element_mult(
+        &self,
+        target: usize,
+        el: Option<Element>,
+        content: &Content,
+    ) -> (f64, bool, bool) {
+        let Some(el) = el else {
+            return (1.0, false, false);
+        };
         if el == Element::None {
             return (1.0, false, false);
         }
@@ -335,10 +382,22 @@ impl Battle {
     }
 
     /// Physical damage before randomness; exposed for tests and the help screen.
-    pub fn physical_base(&self, user: usize, target: usize, power: f64, pierce: f64, content: &Content) -> f64 {
+    pub fn physical_base(
+        &self,
+        user: usize,
+        target: usize,
+        power: f64,
+        pierce: f64,
+        content: &Content,
+    ) -> f64 {
         let f = &content.formulas;
         let atk = self.eff(user, BuffStat::Attack, self.units[user].attack, content);
-        let def = self.eff(target, BuffStat::Defense, self.units[target].defense, content) * (1.0 - pierce);
+        let def = self.eff(
+            target,
+            BuffStat::Defense,
+            self.units[target].defense,
+            content,
+        ) * (1.0 - pierce);
         (atk * f.attack_mult * power - def * f.defense_mult).max(0.0)
     }
 
@@ -349,11 +408,22 @@ impl Battle {
         (power + mag * f.magic_mult - spr * f.spirit_mult).max(1.0)
     }
 
-    fn deal(&mut self, target: usize, amount: i32, crit: bool, weak: bool, resisted: bool, ev: &mut Vec<Ev>) {
+    fn deal(
+        &mut self,
+        target: usize,
+        amount: i32,
+        crit: bool,
+        weak: bool,
+        resisted: bool,
+        ev: &mut Vec<Ev>,
+    ) {
         let mut target = target;
         if let Some(c) = self.units[target].covered_by {
             if self.units[c].alive() && c != target {
-                ev.push(Ev::Note(format!("{} steps in front of {}!", self.units[c].name, self.units[target].name)));
+                ev.push(Ev::Note(format!(
+                    "{} steps in front of {}!",
+                    self.units[c].name, self.units[target].name
+                )));
                 target = c;
             }
         }
@@ -363,10 +433,19 @@ impl Battle {
         }
         let t = &mut self.units[target];
         t.hp = (t.hp - amount).max(0);
-        ev.push(Ev::Damage { target, amount, crit, weak, resisted });
+        ev.push(Ev::Damage {
+            target,
+            amount,
+            crit,
+            weak,
+            resisted,
+        });
         if amount > 0 && t.has(Status::Sleep) && self.rng.chance(0.5) {
             self.units[target].statuses.remove(&Status::Sleep);
-            ev.push(Ev::StatusOff { target, status: Status::Sleep });
+            ev.push(Ev::StatusOff {
+                target,
+                status: Status::Sleep,
+            });
         }
         if self.units[target].hp == 0 {
             let t = &mut self.units[target];
@@ -376,7 +455,14 @@ impl Battle {
         }
     }
 
-    fn try_status(&mut self, target: usize, status: Status, chance: f64, turns: u32, ev: &mut Vec<Ev>) {
+    fn try_status(
+        &mut self,
+        target: usize,
+        status: Status,
+        chance: f64,
+        turns: u32,
+        ev: &mut Vec<Ev>,
+    ) {
         let t = &self.units[target];
         if !t.alive() || t.status_immune.contains(&status) {
             ev.push(Ev::Immune { target });
@@ -395,7 +481,11 @@ impl Battle {
 
     fn targets(&self, user: usize, aim: &Aim, target_kind: Target) -> Vec<usize> {
         let mine = self.units[user].side;
-        let other = if mine == Side::Party { Side::Enemy } else { Side::Party };
+        let other = if mine == Side::Party {
+            Side::Enemy
+        } else {
+            Side::Party
+        };
         match (aim, target_kind) {
             (_, Target::SelfOnly) => vec![user],
             (Aim::AllEnemies, _) | (_, Target::AllEnemies) => self.living(other),
@@ -455,7 +545,12 @@ impl Battle {
         for (i, c) in commands {
             match c {
                 Command::Defend => self.units[*i].defending = true,
-                Command::Skill(id, Aim::One(t)) if content.skills.get(id).is_some_and(|s| s.kind == SkillKind::Cover) => {
+                Command::Skill(id, Aim::One(t))
+                    if content
+                        .skills
+                        .get(id)
+                        .is_some_and(|s| s.kind == SkillKind::Cover) =>
+                {
                     if self.units[*i].alive() && self.units[*i].mp >= content.skill(id).mp {
                         self.units[*t].covered_by = Some(*i);
                     }
@@ -479,19 +574,35 @@ impl Battle {
                 continue;
             }
             if self.units[actor].has(Status::Sleep) {
-                ev.push(Ev::Note(format!("{} is fast asleep.", self.units[actor].name)));
+                ev.push(Ev::Note(format!(
+                    "{} is fast asleep.",
+                    self.units[actor].name
+                )));
                 continue;
             }
             if self.units[actor].has(Status::Stun) {
                 ev.push(Ev::Note(format!("{} can't move!", self.units[actor].name)));
                 self.units[actor].statuses.remove(&Status::Stun);
-                ev.push(Ev::StatusOff { target: actor, status: Status::Stun });
+                ev.push(Ev::StatusOff {
+                    target: actor,
+                    status: Status::Stun,
+                });
                 continue;
             }
             let actions = if self.units[actor].side == Side::Party {
-                commands.iter().find(|(i, _)| *i == actor).map(|(_, c)| vec![c.clone()]).unwrap_or_default()
+                commands
+                    .iter()
+                    .find(|(i, _)| *i == actor)
+                    .map(|(_, c)| vec![c.clone()])
+                    .unwrap_or_default()
             } else {
-                let n = if self.units[actor].boss && self.units[actor].hp * 10 < self.units[actor].max_hp * 4 { 2 } else { 1 };
+                let n = if self.units[actor].boss
+                    && self.units[actor].hp * 10 < self.units[actor].max_hp * 4
+                {
+                    2
+                } else {
+                    1
+                };
                 (0..n).map(|_| ai::choose(self, actor, content)).collect()
             };
             for cmd in actions {
@@ -528,14 +639,21 @@ impl Battle {
             if !self.units[i].alive() {
                 continue;
             }
-            for (status, frac) in [(Status::Poison, f.poison_fraction), (Status::Burn, f.burn_fraction)] {
+            for (status, frac) in [
+                (Status::Poison, f.poison_fraction),
+                (Status::Burn, f.burn_fraction),
+            ] {
                 if self.units[i].has(status) && self.units[i].alive() {
                     let dmg = ((f64::from(self.units[i].max_hp) * frac).round() as i32).max(1);
                     let dmg = if self.units[i].boss { dmg.min(12) } else { dmg };
                     ev.push(Ev::Note(format!(
                         "{} {}",
                         self.units[i].name,
-                        if status == Status::Poison { "suffers from poison." } else { "is burning!" }
+                        if status == Status::Poison {
+                            "suffers from poison."
+                        } else {
+                            "is burning!"
+                        }
                     )));
                     self.deal(i, dmg, false, false, false, ev);
                 }
@@ -551,7 +669,10 @@ impl Battle {
             }
             for s in expired {
                 self.units[i].statuses.remove(&s);
-                ev.push(Ev::StatusOff { target: i, status: s });
+                ev.push(Ev::StatusOff {
+                    target: i,
+                    status: s,
+                });
             }
             let mut faded = Vec::new();
             for (stat, (_, turns)) in self.units[i].stages.iter_mut() {
@@ -562,21 +683,38 @@ impl Battle {
             }
             for s in faded {
                 self.units[i].stages.remove(&s);
-                ev.push(Ev::Note(format!("{}'s {} returns to normal.", self.units[i].name, s.label())));
+                ev.push(Ev::Note(format!(
+                    "{}'s {} returns to normal.",
+                    self.units[i].name,
+                    s.label()
+                )));
             }
         }
         self.adapt.tick();
     }
 
-    fn perform(&mut self, actor: usize, cmd: &Command, content: &Content, inventory: &mut BTreeMap<String, u32>, ev: &mut Vec<Ev>) {
+    fn perform(
+        &mut self,
+        actor: usize,
+        cmd: &Command,
+        content: &Content,
+        inventory: &mut BTreeMap<String, u32>,
+        ev: &mut Vec<Ev>,
+    ) {
         let name = self.units[actor].name.clone();
         match cmd {
             Command::Defend => {
-                ev.push(Ev::Act { actor, text: format!("{name} braces for attacks.") });
+                ev.push(Ev::Act {
+                    actor,
+                    text: format!("{name} braces for attacks."),
+                });
                 self.adapt.note_defend(actor, self.units[actor].side);
             }
             Command::Escape => {
-                ev.push(Ev::Act { actor, text: format!("{name} looks for a way out...") });
+                ev.push(Ev::Act {
+                    actor,
+                    text: format!("{name} looks for a way out..."),
+                });
                 if !self.can_escape {
                     ev.push(Ev::Note("There's no escaping this fight!".into()));
                     return;
@@ -584,9 +722,11 @@ impl Battle {
                 let f = &content.formulas;
                 let avg = |s: Side, b: &Battle| {
                     let l = b.living(s);
-                    l.iter().map(|i| f64::from(b.units[*i].speed)).sum::<f64>() / l.len().max(1) as f64
+                    l.iter().map(|i| f64::from(b.units[*i].speed)).sum::<f64>()
+                        / l.len().max(1) as f64
                 };
-                let p = f.escape_base + (avg(Side::Party, self) - avg(Side::Enemy, self)) * f.escape_per_dex
+                let p = f.escape_base
+                    + (avg(Side::Party, self) - avg(Side::Enemy, self)) * f.escape_per_dex
                     + f64::from(self.escape_tries) * f.escape_per_try;
                 self.escape_tries += 1;
                 if self.rng.chance(p.clamp(0.1, 0.95)) {
@@ -598,21 +738,37 @@ impl Battle {
             }
             Command::Attack(t) => {
                 let targets = self.targets(actor, &Aim::One(*t), Target::Enemy);
-                let Some(&target) = targets.first() else { return };
-                ev.push(Ev::Act { actor, text: format!("{name} attacks!") });
-                self.adapt.note_attack(actor, target, self.units[actor].side);
+                let Some(&target) = targets.first() else {
+                    return;
+                };
+                ev.push(Ev::Act {
+                    actor,
+                    text: format!("{name} attacks!"),
+                });
+                self.adapt
+                    .note_attack(actor, target, self.units[actor].side);
                 let el = self.units[actor].attack_element;
                 self.strike(actor, target, 1.0, 1.0, 0.0, 0.0, el, ev, content);
             }
-            Command::Item(item_id, aim) => self.use_item(actor, item_id, aim, content, inventory, ev),
+            Command::Item(item_id, aim) => {
+                self.use_item(actor, item_id, aim, content, inventory, ev)
+            }
             Command::Skill(id, aim) => {
-                let Some(skill) = content.skills.get(id).cloned() else { return };
+                let Some(skill) = content.skills.get(id).cloned() else {
+                    return;
+                };
                 if self.units[actor].mp < skill.mp {
-                    ev.push(Ev::Act { actor, text: format!("{name} tries {} but lacks the MP.", skill.name) });
+                    ev.push(Ev::Act {
+                        actor,
+                        text: format!("{name} tries {} but lacks the MP.", skill.name),
+                    });
                     return;
                 }
                 if !skill.runes.is_empty() && self.units[actor].has(Status::Silence) {
-                    ev.push(Ev::Act { actor, text: format!("{name} can't voice the runes!") });
+                    ev.push(Ev::Act {
+                        actor,
+                        text: format!("{name} can't voice the runes!"),
+                    });
                     return;
                 }
                 self.units[actor].mp -= skill.mp;
@@ -622,14 +778,33 @@ impl Battle {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn strike(&mut self, actor: usize, target: usize, power: f64, accuracy: f64, crit_bonus: f64, pierce: f64, el: Option<Element>, ev: &mut Vec<Ev>, content: &Content) -> bool {
+    fn strike(
+        &mut self,
+        actor: usize,
+        target: usize,
+        power: f64,
+        accuracy: f64,
+        crit_bonus: f64,
+        pierce: f64,
+        el: Option<Element>,
+        ev: &mut Vec<Ev>,
+        content: &Content,
+    ) -> bool {
         let p = self.hit_chance(actor, target, accuracy, content);
         if !self.rng.chance(p) {
             ev.push(Ev::Miss { target });
             return false;
         }
-        let crit = self.rng.chance(self.crit_chance(actor, crit_bonus, content));
-        let base = self.physical_base(actor, target, power, if crit { 0.5_f64.max(pierce) } else { pierce }, content);
+        let crit = self
+            .rng
+            .chance(self.crit_chance(actor, crit_bonus, content));
+        let base = self.physical_base(
+            actor,
+            target,
+            power,
+            if crit { 0.5_f64.max(pierce) } else { pierce },
+            content,
+        );
         let (mult, weak, resisted) = self.element_mult(target, el, content);
         let var = self.roll_variance(content);
         let mut dmg = base * var * mult;
@@ -642,9 +817,15 @@ impl Battle {
             amount = self.rng.below(2) as i32;
         }
         if let Some(e) = el {
-            ev.push(Ev::Fx { target, fx: fx_for(e) });
+            ev.push(Ev::Fx {
+                target,
+                fx: fx_for(e),
+            });
         } else {
-            ev.push(Ev::Fx { target, fx: "fx_slash".into() });
+            ev.push(Ev::Fx {
+                target,
+                fx: "fx_slash".into(),
+            });
         }
         if mult == 0.0 {
             ev.push(Ev::Immune { target });
@@ -653,17 +834,33 @@ impl Battle {
         if self.adapt.pierce_next && self.units[actor].adaptive && self.units[target].defending {
             // The boss announced this last round: guards don't hold against it now.
             self.units[target].defending = false;
-            ev.push(Ev::Note(format!("{}'s guard is broken!", self.units[target].name)));
+            ev.push(Ev::Note(format!(
+                "{}'s guard is broken!",
+                self.units[target].name
+            )));
         }
         self.deal(target, amount, crit, weak, resisted, ev);
         true
     }
 
-    fn use_skill(&mut self, actor: usize, skill: &SkillDef, aim: &Aim, content: &Content, ev: &mut Vec<Ev>) {
+    fn use_skill(
+        &mut self,
+        actor: usize,
+        skill: &SkillDef,
+        aim: &Aim,
+        content: &Content,
+        ev: &mut Vec<Ev>,
+    ) {
         let name = self.units[actor].name.clone();
-        let verb = skill.verb.clone().unwrap_or_else(|| format!("{{user}} uses {}!", skill.name));
+        let verb = skill
+            .verb
+            .clone()
+            .unwrap_or_else(|| format!("{{user}} uses {}!", skill.name));
         let targets = self.targets(actor, aim, skill.target);
-        let first = targets.first().map(|t| self.units[*t].name.clone()).unwrap_or_default();
+        let first = targets
+            .first()
+            .map(|t| self.units[*t].name.clone())
+            .unwrap_or_default();
         ev.push(Ev::Act {
             actor,
             text: verb.replace("{user}", &name).replace("{target}", &first),
@@ -678,7 +875,10 @@ impl Battle {
         }
         for &t in &targets {
             if let Some(fx) = &skill.fx {
-                ev.push(Ev::Fx { target: t, fx: fx.clone() });
+                ev.push(Ev::Fx {
+                    target: t,
+                    fx: fx.clone(),
+                });
             }
             match skill.kind {
                 SkillKind::Physical => {
@@ -690,7 +890,17 @@ impl Battle {
                             break;
                         }
                         let el = skill.element.or(self.units[actor].attack_element);
-                        let hit = self.strike(actor, t, skill.power, skill.accuracy, skill.crit_bonus, skill.pierce, el, ev, content);
+                        let hit = self.strike(
+                            actor,
+                            t,
+                            skill.power,
+                            skill.accuracy,
+                            skill.crit_bonus,
+                            skill.pierce,
+                            el,
+                            ev,
+                            content,
+                        );
                         if hit {
                             if let Some(sc) = &skill.status {
                                 if self.units[t].alive() {
@@ -729,11 +939,18 @@ impl Battle {
                     let u = &mut self.units[t];
                     let healed = amount.min(u.max_hp - u.hp);
                     u.hp += healed;
-                    ev.push(Ev::Heal { target: t, amount: healed, mp: false });
+                    ev.push(Ev::Heal {
+                        target: t,
+                        amount: healed,
+                        mp: false,
+                    });
                     self.adapt.note_heal(actor, side);
                     for s in &skill.cures {
                         if self.units[t].statuses.remove(s).is_some() {
-                            ev.push(Ev::StatusOff { target: t, status: *s });
+                            ev.push(Ev::StatusOff {
+                                target: t,
+                                status: *s,
+                            });
                         }
                     }
                 }
@@ -754,9 +971,17 @@ impl Battle {
                         entry.1 = b.turns;
                         let moved = entry.0 - before;
                         if moved == 0 {
-                            ev.push(Ev::Note(format!("{}'s {} won't go any further.", u.name, b.stat.label())));
+                            ev.push(Ev::Note(format!(
+                                "{}'s {} won't go any further.",
+                                u.name,
+                                b.stat.label()
+                            )));
                         } else {
-                            ev.push(Ev::Buff { target: t, stat: b.stat, stages: moved });
+                            ev.push(Ev::Buff {
+                                target: t,
+                                stat: b.stat,
+                                stages: moved,
+                            });
                         }
                     }
                     if let Some(sc) = &skill.status {
@@ -776,7 +1001,10 @@ impl Battle {
                 SkillKind::Cure => {
                     for s in &skill.cures {
                         if self.units[t].statuses.remove(s).is_some() {
-                            ev.push(Ev::StatusOff { target: t, status: *s });
+                            ev.push(Ev::StatusOff {
+                                target: t,
+                                status: *s,
+                            });
                         }
                     }
                 }
@@ -787,10 +1015,18 @@ impl Battle {
                         Some(item) if self.rng.chance(chance) => {
                             self.units[t].steal = None;
                             self.stolen.push(item.clone());
-                            ev.push(Ev::Note(format!("{name} pinched a {}!", content.item(&item).name)));
+                            ev.push(Ev::Note(format!(
+                                "{name} pinched a {}!",
+                                content.item(&item).name
+                            )));
                         }
-                        Some(_) => ev.push(Ev::Note(format!("{name} couldn't get a grip on anything."))),
-                        None => ev.push(Ev::Note(format!("{} has nothing worth taking.", self.units[t].name))),
+                        Some(_) => {
+                            ev.push(Ev::Note(format!("{name} couldn't get a grip on anything.")))
+                        }
+                        None => ev.push(Ev::Note(format!(
+                            "{} has nothing worth taking.",
+                            self.units[t].name
+                        ))),
                     }
                 }
                 SkillKind::CoinToss => {
@@ -808,33 +1044,60 @@ impl Battle {
         }
     }
 
-    fn use_item(&mut self, actor: usize, item_id: &str, aim: &Aim, content: &Content, inventory: &mut BTreeMap<String, u32>, ev: &mut Vec<Ev>) {
+    fn use_item(
+        &mut self,
+        actor: usize,
+        item_id: &str,
+        aim: &Aim,
+        content: &Content,
+        inventory: &mut BTreeMap<String, u32>,
+        ev: &mut Vec<Ev>,
+    ) {
         let name = self.units[actor].name.clone();
         let have = inventory.get(item_id).copied().unwrap_or(0);
-        let Some(item) = content.items.get(item_id) else { return };
+        let Some(item) = content.items.get(item_id) else {
+            return;
+        };
         if have == 0 {
-            ev.push(Ev::Act { actor, text: format!("{name} reaches for a {}, but there are none left.", item.name) });
+            ev.push(Ev::Act {
+                actor,
+                text: format!(
+                    "{name} reaches for a {}, but there are none left.",
+                    item.name
+                ),
+            });
             return;
         }
-        let Some(u) = item.use_effect.clone() else { return };
+        let Some(u) = item.use_effect.clone() else {
+            return;
+        };
         if have == 1 {
             inventory.remove(item_id);
         } else {
             inventory.insert(item_id.to_string(), have - 1);
         }
-        ev.push(Ev::Act { actor, text: format!("{name} uses a {}.", item.name) });
+        ev.push(Ev::Act {
+            actor,
+            text: format!("{name} uses a {}.", item.name),
+        });
         let side = self.units[actor].side;
         if u.escape {
             if self.can_escape {
                 self.outcome = Some(Outcome::Fled);
                 ev.push(Ev::Fled);
             } else {
-                ev.push(Ev::Note("The smoke clears. There's no escaping this fight!".into()));
+                ev.push(Ev::Note(
+                    "The smoke clears. There's no escaping this fight!".into(),
+                ));
             }
             return;
         }
         let kind = if u.damage > 0 {
-            if u.all { Target::AllEnemies } else { Target::Enemy }
+            if u.all {
+                Target::AllEnemies
+            } else {
+                Target::Enemy
+            }
         } else if u.revive > 0.0 {
             Target::DeadAlly
         } else if u.all {
@@ -848,9 +1111,19 @@ impl Battle {
                 let (mult, weak, resisted) = self.element_mult(t, u.element, content);
                 let var = self.roll_variance(content);
                 if let Some(e) = u.element {
-                    ev.push(Ev::Fx { target: t, fx: fx_for(e) });
+                    ev.push(Ev::Fx {
+                        target: t,
+                        fx: fx_for(e),
+                    });
                 }
-                self.deal(t, (f64::from(u.damage) * var * mult).round() as i32, false, weak, resisted, ev);
+                self.deal(
+                    t,
+                    (f64::from(u.damage) * var * mult).round() as i32,
+                    false,
+                    weak,
+                    resisted,
+                    ev,
+                );
                 continue;
             }
             if u.revive > 0.0 {
@@ -868,19 +1141,33 @@ impl Battle {
                 let x = &mut self.units[t];
                 let h = u.heal_hp.min(x.max_hp - x.hp);
                 x.hp += h;
-                ev.push(Ev::Fx { target: t, fx: "fx_heal".into() });
-                ev.push(Ev::Heal { target: t, amount: h, mp: false });
+                ev.push(Ev::Fx {
+                    target: t,
+                    fx: "fx_heal".into(),
+                });
+                ev.push(Ev::Heal {
+                    target: t,
+                    amount: h,
+                    mp: false,
+                });
                 self.adapt.note_heal(actor, side);
             }
             if u.heal_mp > 0 {
                 let x = &mut self.units[t];
                 let h = u.heal_mp.min(x.max_mp - x.mp);
                 x.mp += h;
-                ev.push(Ev::Heal { target: t, amount: h, mp: true });
+                ev.push(Ev::Heal {
+                    target: t,
+                    amount: h,
+                    mp: true,
+                });
             }
             for s in &u.cures {
                 if self.units[t].statuses.remove(s).is_some() {
-                    ev.push(Ev::StatusOff { target: t, status: *s });
+                    ev.push(Ev::StatusOff {
+                        target: t,
+                        status: *s,
+                    });
                 }
             }
         }
@@ -914,7 +1201,12 @@ impl Battle {
             if let Some(c) = party.iter_mut().find(|c| c.id == u.id) {
                 c.hp = u.hp.max(0);
                 c.mp = u.mp.max(0);
-                c.statuses = u.statuses.keys().copied().filter(|s| s.persists()).collect();
+                c.statuses = u
+                    .statuses
+                    .keys()
+                    .copied()
+                    .filter(|s| s.persists())
+                    .collect();
                 if c.hp == 0 {
                     c.statuses.clear();
                 }
@@ -937,4 +1229,4 @@ pub fn fx_for(e: Element) -> String {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

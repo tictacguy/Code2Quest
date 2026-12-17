@@ -26,7 +26,15 @@ impl DayPhase {
     }
 }
 
-const WEEKDAYS: [&str; 7] = ["Firstday", "Tideday", "Hearthday", "Marketday", "Windday", "Lanternday", "Restday"];
+const WEEKDAYS: [&str; 7] = [
+    "Firstday",
+    "Tideday",
+    "Hearthday",
+    "Marketday",
+    "Windday",
+    "Lanternday",
+    "Restday",
+];
 const SEASONS: [&str; 4] = ["Thaw", "Bloom", "Harvest", "Frost"];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -63,7 +71,11 @@ impl GameTime {
     pub fn advance_to_hour(&mut self, hour: u64) {
         let now = self.0 % MINUTES_PER_DAY;
         let target = hour * 60;
-        let wait = if target > now { target - now } else { MINUTES_PER_DAY - now + target };
+        let wait = if target > now {
+            target - now
+        } else {
+            MINUTES_PER_DAY - now + target
+        };
         self.0 += wait;
     }
     /// How dark the world looks, 0 (noon) to 1 (midnight), in coarse steps.
@@ -79,7 +91,12 @@ impl GameTime {
         format!("{:02}:{:02}", self.hour(), self.minute())
     }
     pub fn long(self) -> String {
-        format!("{}, day {} of {}", self.weekday(), (self.day() - 1) % DAYS_PER_SEASON + 1, self.season())
+        format!(
+            "{}, day {} of {}",
+            self.weekday(),
+            (self.day() - 1) % DAYS_PER_SEASON + 1,
+            self.season()
+        )
     }
 }
 

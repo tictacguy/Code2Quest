@@ -89,7 +89,11 @@ const CH: usize = 12;
 /// characters become lines, text uses the bitmap font.
 pub fn screenshot(buf: &Buffer) -> Canvas {
     let area = buf.area;
-    let mut canvas = Canvas::new(area.width as usize * CW, area.height as usize * CH, SCREEN_BG);
+    let mut canvas = Canvas::new(
+        area.width as usize * CW,
+        area.height as usize * CH,
+        SCREEN_BG,
+    );
     for y in 0..area.height {
         for x in 0..area.width {
             let cell = &buf[(area.x + x, area.y + y)];
@@ -105,7 +109,15 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
             let oy = y as i32 * CH as i32;
             canvas.fill_rect(ox, oy, CW as i32, CH as i32, bg);
             let ch = cell.symbol().chars().next().unwrap_or(' ');
-            draw_cell(&mut canvas, ox, oy, ch, fg, bg, cell.modifier.contains(Modifier::BOLD));
+            draw_cell(
+                &mut canvas,
+                ox,
+                oy,
+                ch,
+                fg,
+                bg,
+                cell.modifier.contains(Modifier::BOLD),
+            );
         }
     }
     canvas
@@ -114,8 +126,10 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
 fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold: bool) {
     let (w, h) = (CW as i32, CH as i32);
     let (mx, my) = (ox + w / 2 - 1, oy + h / 2 - 1);
-    let hline = |c: &mut Canvas, x0: i32, x1: i32, thick: i32| c.fill_rect(x0, my, x1 - x0, thick, fg);
-    let vline = |c: &mut Canvas, y0: i32, y1: i32, thick: i32| c.fill_rect(mx, y0, thick, y1 - y0, fg);
+    let hline =
+        |c: &mut Canvas, x0: i32, x1: i32, thick: i32| c.fill_rect(x0, my, x1 - x0, thick, fg);
+    let vline =
+        |c: &mut Canvas, y0: i32, y1: i32, thick: i32| c.fill_rect(mx, y0, thick, y1 - y0, fg);
     match ch {
         ' ' => {}
         '▀' => c.fill_rect(ox, oy, w, h / 2, fg),
@@ -131,7 +145,11 @@ fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold:
             };
             for yy in 0..h {
                 for xx in 0..w {
-                    let on = if keep == 1 { (xx + yy) % 4 != 0 } else { (xx + 2 * yy) % keep == 0 };
+                    let on = if keep == 1 {
+                        (xx + yy) % 4 != 0
+                    } else {
+                        (xx + 2 * yy) % keep == 0
+                    };
                     if on {
                         c.set(ox + xx, oy + yy, fg);
                     }
@@ -179,7 +197,9 @@ fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold:
             }
         }
         _ => {
-            let rows = glyph(ch).unwrap_or(["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#####", "....."]);
+            let rows = glyph(ch).unwrap_or([
+                "#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#####", ".....",
+            ]);
             let gx = ox + ((CW - GLYPH_W) / 2) as i32;
             let gy = oy + ((CH - GLYPH_H) / 2) as i32;
             for (ry, row) in rows.iter().enumerate() {
@@ -213,7 +233,10 @@ mod tests {
     #[test]
     fn screenshot_maps_half_blocks_to_square_pixels() {
         let mut buf = Buffer::empty(Rect::new(0, 0, 1, 1));
-        buf[(0, 0)].set_symbol("▀").set_fg(Color::Rgb(255, 0, 0)).set_bg(Color::Rgb(0, 0, 255));
+        buf[(0, 0)]
+            .set_symbol("▀")
+            .set_fg(Color::Rgb(255, 0, 0))
+            .set_bg(Color::Rgb(0, 0, 255));
         let shot = screenshot(&buf);
         assert_eq!(shot.get(0, 0), Rgb(255, 0, 0));
         assert_eq!(shot.get(5, 11), Rgb(0, 0, 255));

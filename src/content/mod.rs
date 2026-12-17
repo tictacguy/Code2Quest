@@ -80,11 +80,33 @@ pub struct StartDef {
 
 #[derive(Deserialize)]
 struct ListFile<T> {
-    #[serde(default = "Vec::new", alias = "class", alias = "skill", alias = "rune", alias = "item", alias = "enemy", alias = "table", alias = "tile", alias = "npc", alias = "companion", alias = "quest", alias = "shop", alias = "scene", alias = "background", alias = "appearance", alias = "entry", alias = "unstable")]
+    #[serde(
+        default = "Vec::new",
+        alias = "class",
+        alias = "skill",
+        alias = "rune",
+        alias = "item",
+        alias = "enemy",
+        alias = "table",
+        alias = "tile",
+        alias = "npc",
+        alias = "companion",
+        alias = "quest",
+        alias = "shop",
+        alias = "scene",
+        alias = "background",
+        alias = "appearance",
+        alias = "entry",
+        alias = "unstable"
+    )]
     entries: Vec<T>,
 }
 
-fn parse_list<T: for<'de> Deserialize<'de>>(path: &str, text: &str, errors: &mut Vec<String>) -> Vec<T> {
+fn parse_list<T: for<'de> Deserialize<'de>>(
+    path: &str,
+    text: &str,
+    errors: &mut Vec<String>,
+) -> Vec<T> {
     match toml::from_str::<ListFile<T>>(text) {
         Ok(f) => f.entries,
         Err(e) => {
@@ -108,19 +130,27 @@ impl Content {
     }
 
     pub fn item(&self, id: &str) -> &ItemDef {
-        self.items.get(id).unwrap_or_else(|| panic!("unknown item {id} (content was validated)"))
+        self.items
+            .get(id)
+            .unwrap_or_else(|| panic!("unknown item {id} (content was validated)"))
     }
 
     pub fn skill(&self, id: &str) -> &SkillDef {
-        self.skills.get(id).unwrap_or_else(|| panic!("unknown skill {id} (content was validated)"))
+        self.skills
+            .get(id)
+            .unwrap_or_else(|| panic!("unknown skill {id} (content was validated)"))
     }
 
     pub fn enemy(&self, id: &str) -> &EnemyDef {
-        self.enemies.get(id).unwrap_or_else(|| panic!("unknown enemy {id} (content was validated)"))
+        self.enemies
+            .get(id)
+            .unwrap_or_else(|| panic!("unknown enemy {id} (content was validated)"))
     }
 
     pub fn map(&self, id: &str) -> &MapData {
-        self.maps.get(id).unwrap_or_else(|| panic!("unknown map {id} (content was validated)"))
+        self.maps
+            .get(id)
+            .unwrap_or_else(|| panic!("unknown map {id} (content was validated)"))
     }
 
     /// Load and validate all content. `art` is used to check sprite references.
@@ -133,7 +163,10 @@ impl Content {
             let name = path.trim_start_matches("data/");
             let folder = name.split('/').next().unwrap_or("");
             match (folder, name) {
-                (_, "classes.toml") => c.classes.extend(parse_list::<ClassDef>(path, text, &mut errors)),
+                (_, "classes.toml") => {
+                    c.classes
+                        .extend(parse_list::<ClassDef>(path, text, &mut errors))
+                }
                 (_, "skills.toml") | (_, "spells.toml") => {
                     for s in parse_list::<SkillDef>(path, text, &mut errors) {
                         if c.skills.insert(s.id.clone(), s.clone()).is_some() {
@@ -176,7 +209,9 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
-                (_, "tiles.toml") => c.tiles.extend(parse_list::<TileDef>(path, text, &mut errors)),
+                (_, "tiles.toml") => c
+                    .tiles
+                    .extend(parse_list::<TileDef>(path, text, &mut errors)),
                 ("maps", _) => match toml::from_str::<MapFile>(text) {
                     Ok(m) => raw_maps.push((path.to_string(), m)),
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -246,7 +281,11 @@ impl Content {
         }
 
         c.validate(art, &mut errors);
-        if errors.is_empty() { Ok(c) } else { Err(errors) }
+        if errors.is_empty() {
+            Ok(c)
+        } else {
+            Err(errors)
+        }
     }
 
     fn validate(&self, art: &Art, errors: &mut Vec<String>) {
@@ -308,7 +347,9 @@ impl Content {
                 err(format!("enemy {}: no sprite {}", e.id, e.sprite));
             }
             for a in &e.actions {
-                if !matches!(a.skill.as_str(), "attack" | "defend" | "flee") && !self.skills.contains_key(&a.skill) {
+                if !matches!(a.skill.as_str(), "attack" | "defend" | "flee")
+                    && !self.skills.contains_key(&a.skill)
+                {
                     err(format!("enemy {}: unknown action {}", e.id, a.skill));
                 }
             }
@@ -405,7 +446,10 @@ impl Content {
             }
             for t in &n.talk {
                 if !n.nodes.contains_key(&t.node) {
-                    err(format!("npc {}: talk goes to missing node {}", n.id, t.node));
+                    err(format!(
+                        "npc {}: talk goes to missing node {}",
+                        n.id, t.node
+                    ));
                 }
                 for w in &t.when {
                     if let Err(e) = self.check_cond(w) {
@@ -418,7 +462,10 @@ impl Content {
             }
             for s in &n.schedule {
                 if !self.maps.contains_key(&s.map) && !self.maps.is_empty() {
-                    err(format!("npc {}: schedule map {} does not exist", n.id, s.map));
+                    err(format!(
+                        "npc {}: schedule map {} does not exist",
+                        n.id, s.map
+                    ));
                 }
             }
         }
@@ -458,9 +505,15 @@ impl Content {
                     None => err(format!("map {id}: warp to unknown map {}", w.to)),
                     Some(t) => {
                         if t.def.generator.is_none() {
-                            let ok = t.tile_at(w.pos.0, w.pos.1).map(|ti| self.tiles[ti].walk).unwrap_or(false);
+                            let ok = t
+                                .tile_at(w.pos.0, w.pos.1)
+                                .map(|ti| self.tiles[ti].walk)
+                                .unwrap_or(false);
                             if !ok {
-                                err(format!("map {id}: warp lands on a blocked tile {:?} in {}", w.pos, w.to));
+                                err(format!(
+                                    "map {id}: warp lands on a blocked tile {:?} in {}",
+                                    w.pos, w.to
+                                ));
                             }
                         }
                     }
@@ -493,7 +546,10 @@ impl Content {
             }
             for t in &m.def.triggers {
                 if !self.scenes.contains_key(&t.scene) {
-                    err(format!("map {id}: trigger {} plays unknown scene {}", t.id, t.scene));
+                    err(format!(
+                        "map {id}: trigger {} plays unknown scene {}",
+                        t.id, t.scene
+                    ));
                 }
                 for c in &t.when {
                     if let Err(e) = self.check_cond(c) {
@@ -523,7 +579,10 @@ impl Content {
             match self.maps.get(&self.start.map) {
                 None => err(format!("start: unknown map {}", self.start.map)),
                 Some(m) => {
-                    if m.tile_at(self.start.pos.0, self.start.pos.1).map(|t| !self.tiles[t].walk).unwrap_or(true) {
+                    if m.tile_at(self.start.pos.0, self.start.pos.1)
+                        .map(|t| !self.tiles[t].walk)
+                        .unwrap_or(true)
+                    {
                         err("start: position is not walkable".into());
                     }
                 }
@@ -540,7 +599,10 @@ impl Content {
         for a in &self.appearances {
             for (from, to) in &a.recolor {
                 if art.palette.index(*from).is_none() || art.palette.index(*to).is_none() {
-                    err(format!("appearance {}: colour keys must be in the palette", a.id));
+                    err(format!(
+                        "appearance {}: colour keys must be in the palette",
+                        a.id
+                    ));
                 }
             }
         }
@@ -549,7 +611,11 @@ impl Content {
     fn check_nodes(&self, nodes: &BTreeMap<String, Node>) -> Vec<String> {
         let mut out = Vec::new();
         for (name, node) in nodes {
-            if node.say.is_empty() && node.choices.is_empty() && node.actions.is_empty() && node.go.is_none() {
+            if node.say.is_empty()
+                && node.choices.is_empty()
+                && node.actions.is_empty()
+                && node.go.is_none()
+            {
                 out.push(format!("node {name} is empty"));
             }
             if let Some(g) = &node.go {
@@ -588,10 +654,16 @@ impl Content {
         fn check(c: &Content, cond: &Cond) -> Result<(), String> {
             match cond {
                 Cond::Not(inner) => check(c, inner),
-                Cond::Quest(q, _) | Cond::Objective(q, _) if !c.quests.contains_key(q) => Err(format!("unknown quest {q}")),
+                Cond::Quest(q, _) | Cond::Objective(q, _) if !c.quests.contains_key(q) => {
+                    Err(format!("unknown quest {q}"))
+                }
                 Cond::Item(i, _) if !c.items.contains_key(i) => Err(format!("unknown item {i}")),
-                Cond::Party(p) if !c.companions.contains_key(p) => Err(format!("unknown companion {p}")),
-                Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => Err(format!("unknown npc {n}")),
+                Cond::Party(p) if !c.companions.contains_key(p) => {
+                    Err(format!("unknown companion {p}"))
+                }
+                Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => {
+                    Err(format!("unknown npc {n}"))
+                }
                 _ => Ok(()),
             }
         }
@@ -601,24 +673,38 @@ impl Content {
     pub fn check_action(&self, text: &str) -> Result<(), String> {
         use script::Action as A;
         match script::parse_action(text)? {
-            A::Give(i, _) | A::Take(i, _) if !self.items.contains_key(&i) => Err(format!("unknown item {i}")),
-            A::QuestStart(q) | A::QuestDone(q) | A::QuestFail(q) if !self.quests.contains_key(&q) => Err(format!("unknown quest {q}")),
+            A::Give(i, _) | A::Take(i, _) if !self.items.contains_key(&i) => {
+                Err(format!("unknown item {i}"))
+            }
+            A::QuestStart(q) | A::QuestDone(q) | A::QuestFail(q)
+                if !self.quests.contains_key(&q) =>
+            {
+                Err(format!("unknown quest {q}"))
+            }
             A::ObjectiveDone(q, o) => match self.quests.get(&q) {
                 None => Err(format!("unknown quest {q}")),
-                Some(qd) if !qd.objectives.iter().any(|x| x.id == o) => Err(format!("quest {q} has no objective {o}")),
+                Some(qd) if !qd.objectives.iter().any(|x| x.id == o) => {
+                    Err(format!("quest {q} has no objective {o}"))
+                }
                 _ => Ok(()),
             },
-            A::Recruit(p) | A::Leave(p) if !self.companions.contains_key(&p) => Err(format!("unknown companion {p}")),
+            A::Recruit(p) | A::Leave(p) if !self.companions.contains_key(&p) => {
+                Err(format!("unknown companion {p}"))
+            }
             A::Shop(s) if !self.shops.contains_key(&s) => Err(format!("unknown shop {s}")),
-            A::Battle { enemies, .. } => match enemies.iter().find(|e| !self.enemies.contains_key(*e)) {
-                Some(e) => Err(format!("unknown enemy {e}")),
-                None => Ok(()),
-            },
+            A::Battle { enemies, .. } => {
+                match enemies.iter().find(|e| !self.enemies.contains_key(*e)) {
+                    Some(e) => Err(format!("unknown enemy {e}")),
+                    None => Ok(()),
+                }
+            }
             A::Rune(r) if self.rune(&r).is_none() => Err(format!("unknown rune {r}")),
             A::Codex(l) if !self.lore.contains_key(&l) => Err(format!("unknown lore entry {l}")),
             A::Warp(m, _, _) if !self.maps.contains_key(&m) => Err(format!("unknown map {m}")),
             A::Scene(s) if !self.scenes.contains_key(&s) => Err(format!("unknown scene {s}")),
-            A::Trust(n, _) | A::Remember(n, _) if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) => {
+            A::Trust(n, _) | A::Remember(n, _)
+                if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) =>
+            {
                 Err(format!("unknown npc {n}"))
             }
             _ => Ok(()),
@@ -626,7 +712,9 @@ impl Content {
     }
 
     fn check_objective(&self, text: &str) -> Result<(), String> {
-        let (kind, id) = text.split_once(':').ok_or_else(|| format!("bad objective {text:?}"))?;
+        let (kind, id) = text
+            .split_once(':')
+            .ok_or_else(|| format!("bad objective {text:?}"))?;
         let ok = match kind {
             "flag" => true,
             "defeat" => self.enemies.contains_key(id),
@@ -636,7 +724,11 @@ impl Content {
             "recruit" => self.companions.contains_key(id),
             _ => return Err(format!("bad objective {text:?}")),
         };
-        if ok { Ok(()) } else { Err(format!("objective {text:?} refers to something unknown")) }
+        if ok {
+            Ok(())
+        } else {
+            Err(format!("objective {text:?} refers to something unknown"))
+        }
     }
 }
 
@@ -655,10 +747,18 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
         let (Some(ch), None) = (chars.next(), chars.next()) else {
             return Err(format!("legend key {k:?} must be one character"));
         };
-        let idx = *c.tile_index.get(v).ok_or_else(|| format!("legend {k:?}: unknown tile {v}"))?;
+        let idx = *c
+            .tile_index
+            .get(v)
+            .ok_or_else(|| format!("legend {k:?}: unknown tile {v}"))?;
         legend.insert(ch, idx);
     }
-    let rows: Vec<&str> = m.grid.lines().filter(|l| !l.trim().is_empty()).map(str::trim_end).collect();
+    let rows: Vec<&str> = m
+        .grid
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(str::trim_end)
+        .collect();
     let height = rows.len() as i32;
     let width = rows.first().map(|r| r.chars().count()).unwrap_or(0) as i32;
     if width == 0 || height == 0 {
@@ -667,11 +767,24 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
     let mut tiles = Vec::with_capacity((width * height) as usize);
     for (y, row) in rows.iter().enumerate() {
         if row.chars().count() as i32 != width {
-            return Err(format!("grid row {} has {} tiles, expected {width}", y + 1, row.chars().count()));
+            return Err(format!(
+                "grid row {} has {} tiles, expected {width}",
+                y + 1,
+                row.chars().count()
+            ));
         }
         for (x, ch) in row.chars().enumerate() {
-            tiles.push(*legend.get(&ch).ok_or_else(|| format!("grid ({x},{y}): {ch:?} is not in the legend"))?);
+            tiles.push(
+                *legend
+                    .get(&ch)
+                    .ok_or_else(|| format!("grid ({x},{y}): {ch:?} is not in the legend"))?,
+            );
         }
     }
-    Ok(MapData { def: m, width, height, tiles })
+    Ok(MapData {
+        def: m,
+        width,
+        height,
+        tiles,
+    })
 }

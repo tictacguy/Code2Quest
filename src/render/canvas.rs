@@ -56,7 +56,15 @@ impl Canvas {
         }
     }
 
-    pub fn draw_frame(&mut self, palette: &Palette, sprite: &Sprite, frame: &Frame, x: i32, y: i32, opts: DrawOpts) {
+    pub fn draw_frame(
+        &mut self,
+        palette: &Palette,
+        sprite: &Sprite,
+        frame: &Frame,
+        x: i32,
+        y: i32,
+        opts: DrawOpts,
+    ) {
         for sy in 0..sprite.height {
             let py = y + sy as i32;
             if py < 0 || py >= self.height as i32 {
@@ -88,7 +96,15 @@ impl Canvas {
         }
     }
 
-    pub fn draw(&mut self, palette: &Palette, sprite: &Sprite, frame: &str, x: i32, y: i32, opts: DrawOpts) {
+    pub fn draw(
+        &mut self,
+        palette: &Palette,
+        sprite: &Sprite,
+        frame: &str,
+        x: i32,
+        y: i32,
+        opts: DrawOpts,
+    ) {
         let f = sprite.frame_or_first(frame);
         self.draw_frame(palette, sprite, f, x, y, opts);
     }
@@ -185,7 +201,17 @@ mod tests {
         c.draw(&pal, s, "a", 0, 0, DrawOpts::default());
         assert_eq!(c.pixels, vec![Rgb(255, 255, 255), bg, bg]);
         let mut c = Canvas::new(3, 1, bg);
-        c.draw(&pal, s, "a", 0, 0, DrawOpts { flip: true, ..Default::default() });
+        c.draw(
+            &pal,
+            s,
+            "a",
+            0,
+            0,
+            DrawOpts {
+                flip: true,
+                ..Default::default()
+            },
+        );
         assert_eq!(c.pixels, vec![bg, Rgb(255, 255, 255), bg]);
         let mut c = Canvas::new(3, 1, bg);
         c.draw(&pal, s, "a", -5, 0, DrawOpts::default());

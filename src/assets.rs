@@ -35,7 +35,11 @@ impl Assets {
     }
 
     pub fn from_dir(root: PathBuf) -> std::io::Result<Self> {
-        fn walk(root: &PathBuf, dir: PathBuf, files: &mut BTreeMap<String, String>) -> std::io::Result<()> {
+        fn walk(
+            root: &PathBuf,
+            dir: PathBuf,
+            files: &mut BTreeMap<String, String>,
+        ) -> std::io::Result<()> {
             for entry in std::fs::read_dir(&dir)? {
                 let path = entry?.path();
                 if path.is_dir() {
@@ -72,7 +76,10 @@ impl Assets {
         T: Into<String>,
     {
         Assets {
-            files: files.into_iter().map(|(p, t)| (p.into(), t.into())).collect(),
+            files: files
+                .into_iter()
+                .map(|(p, t)| (p.into(), t.into()))
+                .collect(),
         }
     }
 
@@ -81,7 +88,11 @@ impl Assets {
     }
 
     /// Files under a folder prefix with a given extension, in path order.
-    pub fn under<'a>(&'a self, prefix: &'a str, ext: &'a str) -> impl Iterator<Item = (&'a str, &'a str)> + 'a {
+    pub fn under<'a>(
+        &'a self,
+        prefix: &'a str,
+        ext: &'a str,
+    ) -> impl Iterator<Item = (&'a str, &'a str)> + 'a {
         self.files
             .iter()
             .filter(move |(p, _)| p.starts_with(prefix) && p.ends_with(ext))

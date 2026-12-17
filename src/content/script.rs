@@ -66,7 +66,11 @@ pub enum Action {
     Inn(u32),
     Heal,
     Chapel(u32),
-    Battle { enemies: Vec<String>, win_flag: Option<String>, backdrop: Option<String> },
+    Battle {
+        enemies: Vec<String>,
+        win_flag: Option<String>,
+        backdrop: Option<String>,
+    },
     Rune(String),
     Codex(String),
     Warp(String, i32, i32),
@@ -119,10 +123,17 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
     let bad = || format!("bad action {text:?}");
     let parts: Vec<&str> = t.split(':').collect();
     let count = |i: usize| -> Result<u32, String> {
-        parts.get(i).map(|n| n.parse::<u32>().map_err(|_| bad())).unwrap_or(Ok(1))
+        parts
+            .get(i)
+            .map(|n| n.parse::<u32>().map_err(|_| bad()))
+            .unwrap_or(Ok(1))
     };
     let arg = |i: usize| -> Result<String, String> {
-        parts.get(i).filter(|s| !s.is_empty()).map(|s| s.to_string()).ok_or_else(bad)
+        parts
+            .get(i)
+            .filter(|s| !s.is_empty())
+            .map(|s| s.to_string())
+            .ok_or_else(bad)
     };
     Ok(match parts[0] {
         "set" => Action::Set(arg(1)?),
@@ -159,11 +170,19 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
                 Some((l, f)) => (l, Some(f.to_string())),
                 None => (spec, None),
             };
-            let enemies: Vec<String> = list.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+            let enemies: Vec<String> = list
+                .split(',')
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect();
             if enemies.is_empty() || enemies.len() > 6 {
                 return Err(bad());
             }
-            Action::Battle { enemies, win_flag: flag, backdrop }
+            Action::Battle {
+                enemies,
+                win_flag: flag,
+                backdrop,
+            }
         }
         "rune" => Action::Rune(arg(1)?),
         "codex" => Action::Codex(arg(1)?),
@@ -174,7 +193,10 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
         ),
         "scene" => Action::Scene(arg(1)?),
         "rep" => Action::Reputation(arg(1)?.trim_start_matches('+').parse().map_err(|_| bad())?),
-        "trust" => Action::Trust(arg(1)?, arg(2)?.trim_start_matches('+').parse().map_err(|_| bad())?),
+        "trust" => Action::Trust(
+            arg(1)?,
+            arg(2)?.trim_start_matches('+').parse().map_err(|_| bad())?,
+        ),
         "remember" => Action::Remember(arg(1)?, arg(2)?),
         "end_chapter" => Action::EndChapter,
         _ => return Err(bad()),
@@ -188,10 +210,22 @@ mod tests {
     #[test]
     fn parses_conditions() {
         assert_eq!(parse_cond("flag:a").unwrap(), Cond::Flag("a".into()));
-        assert_eq!(parse_cond("!flag:a").unwrap(), Cond::Not(Box::new(Cond::Flag("a".into()))));
-        assert_eq!(parse_cond("quest:q=active").unwrap(), Cond::Quest("q".into(), QuestPhase::Active));
-        assert_eq!(parse_cond("item:herb>=3").unwrap(), Cond::Item("herb".into(), 3));
-        assert_eq!(parse_cond("time:night").unwrap(), Cond::Time("night".into()));
+        assert_eq!(
+            parse_cond("!flag:a").unwrap(),
+            Cond::Not(Box::new(Cond::Flag("a".into())))
+        );
+        assert_eq!(
+            parse_cond("quest:q=active").unwrap(),
+            Cond::Quest("q".into(), QuestPhase::Active)
+        );
+        assert_eq!(
+            parse_cond("item:herb>=3").unwrap(),
+            Cond::Item("herb".into(), 3)
+        );
+        assert_eq!(
+            parse_cond("time:night").unwrap(),
+            Cond::Time("night".into())
+        );
         assert!(parse_cond("time:noon").is_err());
         assert!(parse_cond("flagg:a").is_err());
         assert!(parse_cond("quest:q=maybe").is_err());
@@ -199,7 +233,10 @@ mod tests {
 
     #[test]
     fn parses_actions() {
-        assert_eq!(parse_action("give:herb:2").unwrap(), Action::Give("herb".into(), 2));
+        assert_eq!(
+            parse_action("give:herb:2").unwrap(),
+            Action::Give("herb".into(), 2)
+        );
         assert_eq!(parse_action("gold:-30").unwrap(), Action::Gold(-30));
         assert_eq!(parse_action("gold:+30").unwrap(), Action::Gold(30));
         assert_eq!(
@@ -210,7 +247,10 @@ mod tests {
                 backdrop: Some("bd_ruins".into())
             }
         );
-        assert_eq!(parse_action("warp:town:3:4").unwrap(), Action::Warp("town".into(), 3, 4));
+        assert_eq!(
+            parse_action("warp:town:3:4").unwrap(),
+            Action::Warp("town".into(), 3, 4)
+        );
         assert!(parse_action("give").is_err());
         assert!(parse_action("explode:all").is_err());
         assert!(parse_action("battle:").is_err());

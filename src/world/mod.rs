@@ -50,7 +50,10 @@ impl WorldState {
     }
 
     pub fn trust_of(&self, npc: &str) -> f32 {
-        self.npcs.get(npc).map(|n| n.toward_player.trust).unwrap_or(0.0)
+        self.npcs
+            .get(npc)
+            .map(|n| n.toward_player.trust)
+            .unwrap_or(0.0)
     }
 
     pub fn adjust_trust(&mut self, npc: &str, delta: f32) {

@@ -19,7 +19,11 @@ impl Rgb {
     pub fn lerp(self, other: Rgb, t: f32) -> Rgb {
         let t = t.clamp(0.0, 1.0);
         let mix = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round() as u8;
-        Rgb(mix(self.0, other.0), mix(self.1, other.1), mix(self.2, other.2))
+        Rgb(
+            mix(self.0, other.0),
+            mix(self.1, other.1),
+            mix(self.2, other.2),
+        )
     }
 
     pub fn luma(self) -> f32 {
@@ -62,14 +66,22 @@ impl Palette {
         for entry in file.color {
             let mut chars = entry.key.chars();
             let (Some(key), None) = (chars.next(), chars.next()) else {
-                return Err(format!("palette: key {:?} must be one character", entry.key));
+                return Err(format!(
+                    "palette: key {:?} must be one character",
+                    entry.key
+                ));
             };
             if key == TRANSPARENT || key.is_whitespace() {
                 return Err(format!("palette: key {key:?} is reserved"));
             }
-            let rgb = Rgb::parse(&entry.hex)
-                .ok_or_else(|| format!("palette: {} has a bad colour {:?}", entry.name, entry.hex))?;
-            if palette.keys.insert(key, palette.colors.len() as u8).is_some() {
+            let rgb = Rgb::parse(&entry.hex).ok_or_else(|| {
+                format!("palette: {} has a bad colour {:?}", entry.name, entry.hex)
+            })?;
+            if palette
+                .keys
+                .insert(key, palette.colors.len() as u8)
+                .is_some()
+            {
                 return Err(format!("palette: key {key:?} is used twice"));
             }
             palette.colors.push(rgb);
@@ -83,12 +95,16 @@ impl Palette {
     }
 
     pub fn by_name(&self, name: &str) -> Option<Rgb> {
-        self.names.iter().position(|n| n == name).map(|i| self.colors[i])
+        self.names
+            .iter()
+            .position(|n| n == name)
+            .map(|i| self.colors[i])
     }
 
     /// Colour by name; panics on a typo, so use it only with names from this crate.
     pub fn named(&self, name: &str) -> Rgb {
-        self.by_name(name).unwrap_or_else(|| panic!("palette has no colour named {name}"))
+        self.by_name(name)
+            .unwrap_or_else(|| panic!("palette has no colour named {name}"))
     }
 
     pub fn key_of(&self, index: u8) -> char {
@@ -140,7 +156,11 @@ mod tests {
     #[test]
     fn game_palette_is_valid() {
         let p = game_palette();
-        assert!((28..=40).contains(&p.colors.len()), "about 32 colours, got {}", p.colors.len());
+        assert!(
+            (28..=40).contains(&p.colors.len()),
+            "about 32 colours, got {}",
+            p.colors.len()
+        );
         assert_eq!(p.index('K'), Some(0));
         assert!(p.by_name("rune").is_some());
     }

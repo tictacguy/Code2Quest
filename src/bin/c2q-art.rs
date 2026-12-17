@@ -29,7 +29,9 @@ use code2quest::render::{Art, Canvas, DrawOpts, Rgb};
 use std::path::PathBuf;
 
 fn arg(args: &[String], name: &str) -> Option<String> {
-    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
+    args.iter()
+        .position(|a| a == name)
+        .and_then(|i| args.get(i + 1).cloned())
 }
 
 fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
@@ -58,26 +60,37 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let scale: usize = arg(&args, "--scale").and_then(|s| s.parse().ok()).unwrap_or(4);
+    let scale: usize = arg(&args, "--scale")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(4);
     match args.first().map(String::as_str) {
         Some("sheet") => {
             let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
             let filter = arg(&args, "--filter").unwrap_or_default();
-            let mut groups: std::collections::BTreeMap<String, Vec<&code2quest::render::Sprite>> = Default::default();
+            let mut groups: std::collections::BTreeMap<String, Vec<&code2quest::render::Sprite>> =
+                Default::default();
             for (path, text) in assets.under("assets/sprites/", ".sprite") {
-                let names: Vec<String> = code2quest::render::sprite::parse(path, text, &art.palette)
-                    .unwrap()
-                    .into_iter()
-                    .map(|s| s.name)
-                    .collect();
-                let stem = path.trim_start_matches("assets/sprites/").trim_end_matches(".sprite").replace('/', "-");
+                let names: Vec<String> =
+                    code2quest::render::sprite::parse(path, text, &art.palette)
+                        .unwrap()
+                        .into_iter()
+                        .map(|s| s.name)
+                        .collect();
+                let stem = path
+                    .trim_start_matches("assets/sprites/")
+                    .trim_end_matches(".sprite")
+                    .replace('/', "-");
                 if !stem.starts_with(&filter) {
                     continue;
                 }
                 groups.insert(stem, names.iter().filter_map(|n| art.sprite(n)).collect());
             }
             let checker = [art.color("stone-2"), art.color("stone-1")];
-            let bg_tile = arg(&args, "--bg").map(|n| art.sprite(&n).unwrap_or_else(|| panic!("no sprite {n}")).clone());
+            let bg_tile = arg(&args, "--bg").map(|n| {
+                art.sprite(&n)
+                    .unwrap_or_else(|| panic!("no sprite {n}"))
+                    .clone()
+            });
             for (stem, sprites) in groups {
                 let pad = 4;
                 let label_h = 10;
@@ -93,7 +106,14 @@ fn main() {
                 if let Some(t) = &bg_tile {
                     for ty in (0..height).step_by(t.height) {
                         for tx in (0..width).step_by(t.width) {
-                            canvas.draw_frame(&art.palette, t, &t.frames[0], tx as i32, ty as i32, DrawOpts::default());
+                            canvas.draw_frame(
+                                &art.palette,
+                                t,
+                                &t.frames[0],
+                                tx as i32,
+                                ty as i32,
+                                DrawOpts::default(),
+                            );
                         }
                     }
                 } else {
@@ -110,7 +130,14 @@ fn main() {
                     label(&mut canvas, pad as i32, y, &s.name, art.color("lemon"));
                     let mut x = pad as i32;
                     for f in &s.frames {
-                        canvas.draw_frame(&art.palette, s, f, x, y + label_h as i32, DrawOpts::default());
+                        canvas.draw_frame(
+                            &art.palette,
+                            s,
+                            f,
+                            x,
+                            y + label_h as i32,
+                            DrawOpts::default(),
+                        );
                         x += (s.width + pad) as i32;
                     }
                     y += h as i32;
@@ -122,11 +149,15 @@ fn main() {
         }
         Some("sprite") => {
             let name = args.get(1).expect("sprite NAME");
-            let s = art.sprite(name).unwrap_or_else(|| panic!("no sprite {name}"));
+            let s = art
+                .sprite(name)
+                .unwrap_or_else(|| panic!("no sprite {name}"));
             let frame = arg(&args, "--frame").unwrap_or_else(|| s.frames[0].name.clone());
             let mut canvas = Canvas::new(s.width, s.height, art.color("stone-1"));
             canvas.draw(&art.palette, s, &frame, 0, 0, DrawOpts::default());
-            let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| format!("target/art/{name}-{frame}.png")));
+            let out = PathBuf::from(
+                arg(&args, "--out").unwrap_or_else(|| format!("target/art/{name}-{frame}.png")),
+            );
             png::save(&canvas.scaled(scale), &out).unwrap();
             println!("{}", out.display());
         }
@@ -149,12 +180,20 @@ fn main() {
                     ("legend", l) => {
                         let mut it = l.split_whitespace();
                         let key = it.next().unwrap().chars().next().unwrap();
-                        legend.insert(key, it.next().expect("legend: KEY sprite[:frame]").to_string());
+                        legend.insert(
+                            key,
+                            it.next().expect("legend: KEY sprite[:frame]").to_string(),
+                        );
                     }
                     ("grid", l) => grid.push(l.chars().collect()),
                     (_, l) if l.starts_with("place ") => {
                         let w: Vec<&str> = l.split_whitespace().collect();
-                        places.push((w[1].to_string(), w[2].to_string(), w[3].parse::<i32>().unwrap(), w[4].parse::<i32>().unwrap()));
+                        places.push((
+                            w[1].to_string(),
+                            w[2].to_string(),
+                            w[3].parse::<i32>().unwrap(),
+                            w[4].parse::<i32>().unwrap(),
+                        ));
                     }
                     (_, l) => panic!("scene: unexpected line {l:?}"),
                 }
@@ -164,20 +203,39 @@ fn main() {
             let mut canvas = Canvas::new(cols * 16, rows * 16, art.color("ink"));
             for (y, row) in grid.iter().enumerate() {
                 for (x, key) in row.iter().enumerate() {
-                    let Some(spec) = legend.get(key) else { continue };
+                    let Some(spec) = legend.get(key) else {
+                        continue;
+                    };
                     let (name, frame) = spec.split_once(':').unwrap_or((spec, ""));
-                    let s = art.sprite(name).unwrap_or_else(|| panic!("no sprite {name}"));
-                    canvas.draw(&art.palette, s, frame, x as i32 * 16, y as i32 * 16, DrawOpts::default());
+                    let s = art
+                        .sprite(name)
+                        .unwrap_or_else(|| panic!("no sprite {name}"));
+                    canvas.draw(
+                        &art.palette,
+                        s,
+                        frame,
+                        x as i32 * 16,
+                        y as i32 * 16,
+                        DrawOpts::default(),
+                    );
                 }
             }
             for (name, frame, x, y) in places {
-                let s = art.sprite(&name).unwrap_or_else(|| panic!("no sprite {name}"));
+                let s = art
+                    .sprite(&name)
+                    .unwrap_or_else(|| panic!("no sprite {name}"));
                 let ox = x * 16 + 8 - s.width as i32 / 2;
                 let oy = y * 16 + 16 - s.height as i32;
                 canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
             }
-            let stem = std::path::Path::new(file).file_stem().unwrap().to_string_lossy().to_string();
-            let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| format!("target/art/scene-{stem}.png")));
+            let stem = std::path::Path::new(file)
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .to_string();
+            let out = PathBuf::from(
+                arg(&args, "--out").unwrap_or_else(|| format!("target/art/scene-{stem}.png")),
+            );
             png::save(&canvas.scaled(scale), &out).unwrap();
             println!("{}", out.display());
         }

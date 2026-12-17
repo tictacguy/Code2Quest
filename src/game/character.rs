@@ -81,7 +81,14 @@ pub struct LevelUp {
 }
 
 impl Character {
-    pub fn new(id: &str, name: &str, class: &ClassDef, sprite: &str, base: Stats, content: &Content) -> Character {
+    pub fn new(
+        id: &str,
+        name: &str,
+        class: &ClassDef,
+        sprite: &str,
+        base: Stats,
+        content: &Content,
+    ) -> Character {
         let mut c = Character {
             id: id.into(),
             name: name.into(),
@@ -95,7 +102,12 @@ impl Character {
             mp: 0,
             equipment: Equipment::default(),
             statuses: Vec::new(),
-            skills: class.skills.iter().filter(|l| l.level <= 1).map(|l| l.skill.clone()).collect(),
+            skills: class
+                .skills
+                .iter()
+                .filter(|l| l.level <= 1)
+                .map(|l| l.skill.clone())
+                .collect(),
         };
         for g in &class.starting_gear {
             if let Some(slot) = content.items.get(g).and_then(|i| i.slot) {
@@ -130,7 +142,8 @@ impl Character {
             }
         }
         let lv = (self.level.max(1) - 1) as f32;
-        let max_hp = (class.hp.base + class.hp.per_level * lv) as f64 + f64::from(stats.con) * f.hp_per_con;
+        let max_hp =
+            (class.hp.base + class.hp.per_level * lv) as f64 + f64::from(stats.con) * f.hp_per_con;
         let caster = class.mp.base > 0.0 || class.mp.per_level > 0.0;
         let max_mp = if caster {
             (class.mp.base + class.mp.per_level * lv) as f64
@@ -187,7 +200,11 @@ impl Character {
             for attr in Attr::ALL {
                 let g = class.growth.get(attr);
                 let whole = g.floor();
-                let extra = if rng.chance(f64::from(g - whole)) { 1 } else { 0 };
+                let extra = if rng.chance(f64::from(g - whole)) {
+                    1
+                } else {
+                    0
+                };
                 let n = whole as i32 + extra;
                 *gains.get_mut(attr) += n;
                 *self.base.get_mut(attr) += n;
@@ -246,7 +263,11 @@ impl Character {
 
     /// Spells this character can cast now: class rune access, runes the party has found,
     /// and level.
-    pub fn spells<'a>(&self, content: &'a Content, known_runes: &std::collections::BTreeSet<String>) -> Vec<&'a crate::content::SkillDef> {
+    pub fn spells<'a>(
+        &self,
+        content: &'a Content,
+        known_runes: &std::collections::BTreeSet<String>,
+    ) -> Vec<&'a crate::content::SkillDef> {
         let class = self.class_def(content);
         let mut list: Vec<_> = content
             .skills
@@ -254,7 +275,9 @@ impl Character {
             .filter(|s| {
                 !s.runes.is_empty()
                     && s.level <= self.level
-                    && s.runes.iter().all(|r| class.runes.contains(r) && known_runes.contains(r))
+                    && s.runes
+                        .iter()
+                        .all(|r| class.runes.contains(r) && known_runes.contains(r))
             })
             .collect();
         list.sort_by_key(|s| (s.level, s.mp, s.id.clone()));

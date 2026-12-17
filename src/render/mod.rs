@@ -22,7 +22,11 @@ pub struct Art {
 
 impl Art {
     pub fn load(assets: &Assets) -> Result<Art, String> {
-        let palette = Palette::parse(assets.get("assets/palette.toml").ok_or("assets/palette.toml is missing")?)?;
+        let palette = Palette::parse(
+            assets
+                .get("assets/palette.toml")
+                .ok_or("assets/palette.toml is missing")?,
+        )?;
         let mut sprites = SpriteBook::default();
         for (path, text) in assets.under("assets/sprites/", ".sprite") {
             sprites.add_file(path, text, &palette)?;

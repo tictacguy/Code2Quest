@@ -112,7 +112,11 @@ pub enum Request {
     Shop(String),
     Inn(u32),
     Chapel(u32),
-    Battle { enemies: Vec<String>, win_flag: Option<String>, backdrop: Option<String> },
+    Battle {
+        enemies: Vec<String>,
+        win_flag: Option<String>,
+        backdrop: Option<String>,
+    },
     Warp(String, i32, i32),
     Scene(String),
     EndChapter,
@@ -184,11 +188,17 @@ impl GameState {
 
     /// Active party members in formation order.
     pub fn active_members(&self) -> Vec<&Character> {
-        self.active.iter().filter_map(|id| self.member(id)).collect()
+        self.active
+            .iter()
+            .filter_map(|id| self.member(id))
+            .collect()
     }
 
     pub fn reserve(&self) -> Vec<&Character> {
-        self.party.iter().filter(|c| !self.active.contains(&c.id)).collect()
+        self.party
+            .iter()
+            .filter(|c| !self.active.contains(&c.id))
+            .collect()
     }
 
     pub fn count(&self, item: &str) -> u32 {
@@ -219,7 +229,10 @@ impl GameState {
     }
 
     pub fn quest_phase(&self, id: &str) -> QuestPhase {
-        self.quests.get(id).and_then(|q| q.phase).unwrap_or(QuestPhase::Available)
+        self.quests
+            .get(id)
+            .and_then(|q| q.phase)
+            .unwrap_or(QuestPhase::Available)
     }
 
     pub fn check(&self, text: &str, content: &Content) -> bool {
@@ -262,7 +275,12 @@ impl GameState {
         let Some(o) = def.objectives.iter().find(|o| o.id == obj) else {
             return false;
         };
-        let progress = self.quests.get(quest).and_then(|q| q.progress.get(obj)).copied().unwrap_or(0);
+        let progress = self
+            .quests
+            .get(quest)
+            .and_then(|q| q.progress.get(obj))
+            .copied()
+            .unwrap_or(0);
         if progress >= o.count {
             return true;
         }
@@ -336,8 +354,17 @@ impl GameState {
                 }
             }
             Action::ObjectiveDone(q, o) => {
-                let need = content.quests[q].objectives.iter().find(|x| x.id == *o).map(|x| x.count).unwrap_or(1);
-                self.quests.entry(q.clone()).or_default().progress.insert(o.clone(), need);
+                let need = content.quests[q]
+                    .objectives
+                    .iter()
+                    .find(|x| x.id == *o)
+                    .map(|x| x.count)
+                    .unwrap_or(1);
+                self.quests
+                    .entry(q.clone())
+                    .or_default()
+                    .progress
+                    .insert(o.clone(), need);
             }
             Action::Recruit(id) => self.recruit(id, content),
             Action::Leave(id) => {
@@ -357,7 +384,11 @@ impl GameState {
                 }
                 self.say("Everyone is rested and whole again.");
             }
-            Action::Battle { enemies, win_flag, backdrop } => {
+            Action::Battle {
+                enemies,
+                win_flag,
+                backdrop,
+            } => {
                 return Some(Request::Battle {
                     enemies: enemies.clone(),
                     win_flag: win_flag.clone(),
@@ -367,7 +398,10 @@ impl GameState {
             Action::Rune(r) => {
                 if self.runes.insert(r.clone()) {
                     let rune = content.rune(r).expect("validated rune");
-                    self.say(format!("You learned the rune {} ({}).", rune.name, rune.meaning));
+                    self.say(format!(
+                        "You learned the rune {} ({}).",
+                        rune.name, rune.meaning
+                    ));
                     self.emit(EventKind::RuneDiscovered(r.clone()));
                 }
             }
@@ -394,7 +428,10 @@ impl GameState {
         // Every living active member earns the full amount, so a small party is not punished
         // and new companions catch up.
         let ids: Vec<String> = self.active.clone();
-        let living: Vec<String> = ids.into_iter().filter(|id| self.member(id).is_some_and(|c| c.alive())).collect();
+        let living: Vec<String> = ids
+            .into_iter()
+            .filter(|id| self.member(id).is_some_and(|c| c.alive()))
+            .collect();
         if living.is_empty() {
             return;
         }
@@ -402,7 +439,9 @@ impl GameState {
         let mut rng = self.rng.clone();
         let mut lines = Vec::new();
         for id in &living {
-            let Some(c) = self.party.iter_mut().find(|c| &c.id == id) else { continue };
+            let Some(c) = self.party.iter_mut().find(|c| &c.id == id) else {
+                continue;
+            };
             for up in c.gain_xp(each, content, &mut rng) {
                 lines.push(format!("{} reached level {}!", c.name, up.level));
                 for s in &up.skills {
@@ -475,7 +514,9 @@ impl GameState {
             self.active.push(id.to_string());
             self.say(format!("{name} joined the party!"));
         } else {
-            self.say(format!("{name} joined you and waits in reserve. Change the formation from the Party menu."));
+            self.say(format!(
+                "{name} joined you and waits in reserve. Change the formation from the Party menu."
+            ));
         }
         self.emit(EventKind::CompanionJoined(id.to_string()));
     }
@@ -495,10 +536,19 @@ impl GameState {
         for q in active {
             for o in &content.quests[&q].objectives {
                 if o.done == target {
-                    let p = self.quests.get_mut(&q).unwrap().progress.entry(o.id.clone()).or_insert(0);
+                    let p = self
+                        .quests
+                        .get_mut(&q)
+                        .unwrap()
+                        .progress
+                        .entry(o.id.clone())
+                        .or_insert(0);
                     if *p < o.count {
                         *p += 1;
-                        let line = format!("{}: {} ({}/{})", content.quests[&q].title, o.text, *p, o.count);
+                        let line = format!(
+                            "{}: {} ({}/{})",
+                            content.quests[&q].title, o.text, *p, o.count
+                        );
                         self.say(line);
                     }
                 }
@@ -518,7 +568,11 @@ impl GameState {
         for q in active {
             for o in &content.quests[&q].objectives {
                 if o.done == target {
-                    self.quests.get_mut(&q).unwrap().progress.insert(o.id.clone(), o.count);
+                    self.quests
+                        .get_mut(&q)
+                        .unwrap()
+                        .progress
+                        .insert(o.id.clone(), o.count);
                 }
             }
         }
@@ -527,7 +581,11 @@ impl GameState {
     /// Quests whose required objectives are all met (the giver still has to be told).
     pub fn quest_ready(&self, q: &str, content: &Content) -> bool {
         self.quest_phase(q) == QuestPhase::Active
-            && content.quests[q].objectives.iter().filter(|o| !o.optional).all(|o| self.objective_done(q, &o.id, content))
+            && content.quests[q]
+                .objectives
+                .iter()
+                .filter(|o| !o.optional)
+                .all(|o| self.objective_done(q, &o.id, content))
     }
 
     /// Fail or expire quests whose conditions say so. Called after each event batch.
@@ -546,7 +604,9 @@ impl GameState {
             }
             if def.deadline_days > 0 {
                 let started = self.quests[&q].started;
-                if self.time.0 > started + u64::from(def.deadline_days) * super::time::MINUTES_PER_DAY {
+                if self.time.0
+                    > started + u64::from(def.deadline_days) * super::time::MINUTES_PER_DAY
+                {
                     self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Expired);
                     self.say(format!("Quest expired: {}", def.title));
                     self.emit(EventKind::QuestFailed(q.clone()));
