@@ -1,0 +1,35 @@
+# A dungeon room: wall tops, faces with torches, a sealed door, pillars, stairs and a pedestal.
+legend
+W dwall
+F dwall_face
+X dwall_cracked
+T torch:f0
+t torch:f1
+D sealed_door
+O sealed_door_open
+. dfloor
+m dfloor_moss
+c dfloor_cracked
+P pillar
+R rune_pillar:f1
+r rune_pillar:f0
+v stairs_down
+^ stairs_up
+u rubble
+b bones
+A pedestal
+g rune_plate:f1
+G rune_plate:f0
+end
+grid
+WWWWWWWWWWWWWW
+WWFTFFXFDFFtFW
+WW.....m.....W
+WWP.........PW
+WW....c......W
+WW.m.g...G..^W
+WWu....A....bW
+WW...........W
+WWP...r.R...PW
+WW...m....c.vW
+WWWWWWWFOFWWWW

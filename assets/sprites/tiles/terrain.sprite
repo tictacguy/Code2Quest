@@ -1,0 +1,378 @@
+# Terrain tiles, 16x16. Ground tiles tile seamlessly; props sit on grass.
+
+sprite grass
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hHhhHhhhhhhhhhhh
+hGhHGhhhhhhhhhhh
+hhGGhhhhhhhhhhhh
+hhhhhhhhhhHhHhhh
+hhhhhhhhhhhGhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhHhhHhhhhhh
+hhhhhhGhHGhhhhhh
+hhhhhhhGGhhhhhhh
+hhhhhhhhhhhhhHhH
+hhhhhhhhhhhhhhGh
+hhhhhhhhhhhhhhhh
+
+sprite grass_flowers
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhWhhhhhhhhhhhh
+hhWLWhhhhhhhhhhh
+hhhGhhhhhhHhHhhh
+hhhhhhhhhhhGhhhh
+hhhhhhhhhhhhhWhh
+hhhhhhhhhhhhWLWh
+hhhhhhhhhhhhhGhh
+hhhhhhhhvhhhhhhh
+hhhhhhhvLvhhhhhh
+hhhhhhhhGhhhhHhH
+hhhhOhhhhhhhhhGh
+HhHhGhhhhhhhhhhh
+hGhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+sprite grass_tall
+size 16 16
+frame base
+HhhhHhhhhhhhhhhh
+hhHhhHhhhhhhhhhh
+hHhhGhhhhhhhhhhh
+GhGhGhhhHhhhHhhh
+gGgGGghhhhHhhHhh
+hhhhhhhhhHhhGhhh
+hhhhhhhhGhGhGhhh
+hhhhhhhhgGgGGghh
+hhhhHhhhHhhhhhhh
+hhhhhhHhhHhhhhhh
+hhhhhHhhGhhhhhhh
+HhhhGhGhGhhhHhhh
+hHhhgGgGGghhhhHh
+GhhhhhhhhhhhhHhh
+GhhhhhhhhhhhGhGh
+GghhhhhhhhhhgGgG
+
+sprite path
+size 16 16
+frame base
+nnnnnnnnnnnnnnnn
+nnnnnnnnnSnnnnnn
+nnnnSnnnnnnnnnnn
+nnnSnUnnnnnnnnnn
+nnnnUnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnUUnnn
+nUUnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnSnnnnnnnn
+nnnnnnSnUnnnnnnn
+nnnnnnnUnnnnnSnn
+nnnnnnnnnnnnnUnn
+nnnnnnnnnnnnnnnn
+
+sprite sand
+size 16 16
+frame base
+SSSSSSSSSSSSSSSS
+SSSSSSSSSWnnSSSS
+SSSSSSSSSSSSSSSS
+SSWnnnSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSWnnnnSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSWnSS
+SWnnSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+
+sprite water
+size 16 16
+frame f0
+cccccccccccccccc
+cccccccccccccccc
+ccCCCCcccccccccc
+cCccccBccccccccc
+cccccccccccccccc
+cccccccccccccccc
+cccccccccccCCccc
+ccccccccccCccBcc
+cccccccccccccccc
+cccccccccccccccc
+cccccCCCCccccccc
+ccccCccccBcccccc
+cccccccccccccccc
+cccccccccccccCCc
+ccccccccccccCccB
+cccccccccccccccc
+frame f1
+cccccccccccccccc
+cccccccccccccccc
+cccCCCCccccccccc
+ccCccccBcccccccc
+cccccccccccccccc
+cccccccccccccccc
+ccccccccccccCCcc
+cccccccccccCccBc
+cccccccccccccccc
+cccccccccccccccc
+ccccccCCCCcccccc
+cccccCccccBccccc
+cccccccccccccccc
+ccccccccccccccCC
+BccccccccccccCcc
+cccccccccccccccc
+
+sprite bridge_h
+size 16 16
+frame base
+cccccccccccccccc
+cccccccccccccccc
+nnnnnnnnnnnnnnnn
+UUUyUUUUUUUyUUUU
+nnUunnnUunnUunnu
+nUUunnUUunUUunUu
+nnUunnUUunnUunnu
+nnUunnnUunnUunUu
+nUUunnnUunnUunnu
+nnUunnUUunnUuUnu
+nnnnnnnnnnnnnnnn
+UUUyUUUUUUUyUUUU
+uuuuuuuuuuuuuuuu
+BBBBBBBBBBBBBBBB
+cccccccccccccccc
+cccccccccccccccc
+
+sprite bridge_v
+size 16 16
+frame base
+ccnUnnnnnnnUuBcc
+ccnUnUnnUnnUuBcc
+ccnUUUUUUUnUuBcc
+ccnyuuuuuunyuBcc
+ccnUnnnnnnnUuBcc
+ccnUnnnnnnnUuBcc
+ccnUnUUnnUnUuBcc
+ccnUUUUUUUnUuBcc
+ccnUuuuuuunUuBcc
+ccnUnnnnnnnUuBcc
+ccnUnUnnnnnUuBcc
+ccnyUUUUUUnyuBcc
+ccnUuuuuuunUuBcc
+ccnUnnnnnUnUuBcc
+ccnUnUnUnnnUuBcc
+ccnUuuuuuunUuBcc
+
+sprite tree
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhGGGGGGhhhhh
+hhGGGhhhhhhGGhHh
+hhGhhHHhhhhhGGhh
+hGhHHHhhhhhhGGgh
+hGhHHhhhhhhGGGgh
+GhhhhhhhhhGGGGgg
+GhhhhhhhhGGGGgGg
+gGGhhhhhGGGGGGgg
+hgGGGhGGGGGGgGgh
+hggGGGGGGGgGgggh
+hhgggGgGGGgggghh
+hhhhggguUggghhhh
+HhHhhguUUuGGhhhh
+hGhhhGuUUuGGGhhh
+hhhhhhGGGGGhhhhh
+
+sprite forest
+size 16 16
+frame base
+ggggGhhhhhhGGGgg
+ggggGGhhhhGGGggg
+gggGhgGGhGGGGggg
+ggGhHHggGGGggggg
+gGhHHhhhgggggggg
+gGhHhhhhhGGggggg
+GGhhhhhhGGGgGGGG
+hGGhhhhGGGgghhhh
+hhgGGhGGGGghHHhh
+hhGggGGGgghHHhhh
+hGGggggggGhHhhhh
+GGGggggGGGGGhhhh
+GGggggGhhhhhGGhG
+GGgggGhHHhhhhGgG
+ggggGhHHhhhhhGgG
+ggggGhHhhhhhGGgg
+
+sprite pine
+size 16 16
+frame base
+hhhhhhhghhhhhhhh
+hHhHhhgHghhhhhhh
+hhGhhhHhGghhHhHh
+hhhhhgHhGghhhGhh
+hhhhhHhhGGghhhhh
+hhhhgHhhGGghhhhh
+hhhgHhhhGGgghhhh
+hhhhgHhGGgghhhhh
+hhhgHhhGGGgghhhh
+hhgHhhhGGGGgghhh
+hhghhhGGGGgggghh
+hhhggGGGggggghhh
+hhhhhhhuUhhhhhhh
+HhHhhhGuUuGGhhhh
+hGhhhhGGGGGGhhhh
+hhhhhhhhhhhhhhhh
+
+sprite mountain
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhh1hhhhhhhhh
+hhGhh1W1hhhhHhHh
+hhhhhWW51hhhhGhh
+hhhh1W5421hhhhhh
+hhhh1454321hhhhh
+hhh14443221h1hhh
+hhh143432211W1hh
+hh1443332211541h
+hh1433322214321h
+h14433322143221h
+h14333222433221h
+1433332243222211
+1333222233222211
+G11111111111111G
+hGGGGGGGGGGGGGGh
+
+sprite hill
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhhhhhh
+hhGhhhhhhhhhHhHh
+hhhggggghhhhhGhh
+hhgGhhGGgghhhhhh
+hgGhhGGGGGghhhhh
+hgGhGGGgggggghhh
+gGGGGgHHHhhhhggh
+gGGGgHHHhhhhhhGg
+gGGgHHhhhhhhhGGg
+gggHHhhhhhhhGGGg
+hgghhhhhhhhGGGGg
+hhhhgGhhhhGGGGgg
+HhHhggGGGGGGGggh
+hGhhhhgggggggghh
+hhhhhhhhGGGGGhhh
+
+sprite rock
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhhhhhh
+hhGhhhhhhhhhHhHh
+hhhhhhhhhhhhhGhh
+hhhhhhhhhhhhhhhh
+hhhhhh1111hhhhhh
+hhhh11443211hhhh
+hhh1445443221hhh
+hhh1444333221hhh
+hh14443332221hhh
+hh14333322211hhh
+hh13332222211Ghh
+hhh111111111GGhh
+HhHhGGGGGGGGGhhh
+hGhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+sprite bush
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhhhhhh
+hhGhhhhhhhhhHhHh
+hhhhhhhhhhhhhGhh
+hhhhhhhhhhhhhhhh
+hhhhhhgghgghhhhh
+hhhhhgHhgHhghhhh
+hhhggHhhhhhGghhh
+hhgHhhHhhhGhGghh
+hhgHhhhhhGhGGghh
+hgGhhhGhhhGGGghh
+hgGGhhhhGGGGgghh
+hhgGGGGGGGGgghhh
+HhHggggggggGGhhh
+hGhhhGGGGGGhhhhh
+hhhhhhhhhhhhhhhh
+
+sprite cliff
+size 16 16
+frame base
+hhhhHhhhhhhhhHhh
+hHhhhhhhhHhhhhhh
+GGGGGGGGGGGGGGGG
+4444444444444444
+3343433334433433
+3332332333233323
+3332233323322332
+3322232233322232
+2322223222232222
+2321222122221222
+2221222122212222
+2221122112211222
+1221112111211221
+1111111111111111
+GGgGGGGgGGGGGgGG
+hhhhhhhhhhhhhhhh
+
+sprite field
+size 16 16
+frame base
+UUUUUUUUUUUUUUUU
+UHhUUHhUUHhUUHhU
+HhGUHhGUHhGUHhGU
+GGguGGguGGguGGgu
+uuuuuuuuuuuuuuuu
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUHhUUHhUUHhUUH
+UUHhGUHhGUHhGUHh
+uUGGguGGguGGguGG
+uuuuuuuuuuuuuuuu
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+
+sprite swamp
+size 16 16
+frame base
+tttttttttttttttt
+ttGhhGtttttHtHtt
+tGhHhGGttttGtGtt
+tgGGGGgttttGgGtt
+ttggggtttttttttt
+tttttttttttttttt
+ttttttTTtttttttt
+Tttttttttttttttt
+ttttttttttGhGttt
+tttttttttGhhGGtt
+ttthtHtttgGGGgtt
+tttGtGttttgggttt
+tttGgGgttttttttt
+tttttttttttttttt
+tttttttttttttTtt
+tttttttttttttttt

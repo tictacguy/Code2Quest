@@ -1,0 +1,141 @@
+# World map icons, 16x16, each on its own grass background.
+
+sprite ow_village
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHKKKKKKKKhhhhhh
+hKOOooRRRrKhHhHh
+KOoRRRRRRrrKhGhh
+KKKKKKKKKKKKhhhh
+hK5WW55444Khhhhh
+hKWLY5uu44KKKKKh
+hK5YY5uu4KCccBBK
+hK555KuuKCcBBBbK
+hKKKKKKKKKKKKKKK
+hhGGGGGGKWLY5u4K
+hhhhhhhhK5YY5u4K
+hhhhhhhhK5555u4K
+HhHhhhhhKKKKKKKK
+hGhhhhhhhGGGGGGG
+hhhhhhhhhhhhhhhh
+
+sprite ow_ruins
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hKKKKKKKKKhhhhhh
+hK55444332KhHhHh
+hKKKKKKK1KhhhGhh
+hhK4532Khhhhhhhh
+hhK4532Khhhhhhhh
+hhK4hG2KhhhhKKhh
+hhKhGG2KhhhK43Kh
+hhK4532KhhK4532K
+hhK4532KhhK4532K
+hhK4532KhhK4532K
+hKK4532KKhKhG32K
+K5544433KK55443K
+KKKKKKKKKKKKKKKK
+hGGGGGGGGGGGGGGh
+hhhhhhhhhhhhhhhh
+
+sprite ow_cave
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhhhhhh
+hhGhhKKKKKhhHhHh
+hhhhK44433KhhGhh
+hhhK4544332Khhhh
+hhK454433322Khhh
+hhK44KKKKK32Khhh
+hK454KKKKKK21Khh
+hK44KKKKKKKK21Kh
+K454KKKKKKKK221K
+K443KKKKKKKK3211
+K433KKKKKKKK2211
+hKKKKKKKKKKKKKKh
+HhGGGGGGGGGGGGhh
+hGhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+sprite ow_shrine
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhKKhhhhhhh
+hhGhhhKLYKhhHhHh
+hhhhhKLYYyKhhGhh
+hhhhKLYYYYyKhhhh
+hhhKYYYYYYyyKhhh
+hhhKKKKKKKKKKhhh
+hhhhK5K5TK5Khhhh
+hhhhK4K4TK4Khhhh
+hhhhK4KTTT4Khhhh
+hhhhK3K3TK3Khhhh
+hhhKKKKKKKKKKhhh
+hhK5544444333Khh
+HhKKKKKKKKKKKKGh
+hGhGGGGGGGGGGGhh
+hhhhhhhhhhhhhhhh
+
+sprite ow_signpost
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhhhhhh
+hhGhKKKKKKKKKhHh
+hhhKnnnnnnnUUKhh
+hhhKnUUnUnUUuKhh
+hhhKnnnnnnnUuKhh
+hhhhKKKKKKKKKKhh
+hhhhhhhKnKhhhhhh
+hhhhhhhKnUKhhhhh
+hhhhhhhKnUKhhhhh
+hhhhhhhKnUKhhhhh
+hhhhhhhKnUKhhhhh
+hhhhhhKKUuKKhhhh
+HhHhhhhGGGGGhhhh
+hGhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+sprite ow_tower
+size 16 16
+frame base
+hhhhhhhKKhhhhhhh
+hHhHhhKvPKhhhhhh
+hhGhhhKvPKhhHhHh
+hhhhhKvPPpKhhGhh
+hhhhhKvPPpKhhhhh
+hhhhKvPPPPpKhhhh
+hhhKvPPPPPppKhhh
+hhhKKKKKKKKKKhhh
+hhhhK544332Khhhh
+hhhhK54LY32Khhhh
+hhhhK54YY32Khhhh
+hhhhK544332Khhhh
+hhhhK433222Khhhh
+HhHhK54KK32Khhhh
+hGhKK54uU32KKhhh
+hhhKKKKKKKKKKGGh
+
+sprite ow_harbor
+size 16 16
+frame base
+hhhhhhhhhhhhhhhh
+hHhHhhhhhhhKhhhh
+hhKKKKKhhhKWKhHh
+hKOoRRrKhhKWWKhh
+KoRRRRrrKhKW54Kh
+KKKKKKKKKhKW554K
+hK5WW4KhhhKKuKKK
+hK5uu4KhhhhKuhhh
+hKKuuKKSSKnnnnnK
+hSSnUSSccKUUUUKh
+SccnUccccCKKKKcS
+SccnUcCccccccccS
+ScCnUccccccCcccS
+SccuucccccccccBS
+hSSSSSSSSSSSSSSh
+hhhhhhhhhhhhhhhh

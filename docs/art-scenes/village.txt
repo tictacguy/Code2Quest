@@ -1,0 +1,52 @@
+# Thornwick village square: inn, weapon shop, item shop, armorer's house.
+legend
+, grass
+c cobble
+R roof_red
+r roof_red_edge
+B roof_blue
+b roof_blue_edge
+S wall_stone
+W wall_wood
+D door
+O window
+w well
+f fountain
+l lamp
+s statue
+- fence_h
+| fence_v
+h hedge
+F flowerbed
+1 sign_inn
+2 sign_weapons
+3 sign_armor
+4 sign_items
+T tree
+~ water
+= dock
+x crate
+o barrel
+C chest_closed
+end
+grid
+T,,RRRRRR,,,cc,,,,,,,,TT
+,,,RRRRRR,,,cc,,BBBB,,,,
+,,,rrrrrr,,,cc,,bbbb,,,,
+,,,SOSSOS,,,cc,,WOWW,,,,
+FF,SSDSOS,,,cc,,WWDW,FFF
+,,1cccccclccccclcccc2,,,
+hhccccccccccccccccccchhh
+,,cccccccccccclcccccc,,,
+,,ccccwccccfccccscccc,,,
+--ccccccclccccccccccc---
+,,ccccccccccccccccccc,,,
+|,,,,,,,,,,ccc,BBBBBhhhh
+|,RRRRRFF,,ccc,bbbbb,,,,
+|,rrrrr,F,,ccc,SOSOS,FF,
+|,WOWDW,,,,ccc,SDSOS,,,,
+,4cccccccccccccccccc3,,,
+,,,,,,,,cccccccc,,,,~~=~
+TT,,,,,,,,,ccC,,,,,,~~=~
+end
+place hero down_0 11 10

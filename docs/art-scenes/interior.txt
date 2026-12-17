@@ -1,0 +1,33 @@
+# Thornwick inn, the common room: counter, shelves, tables, beds, hearth, rug, barrels.
+legend
+W wall_wood
+O window
+H hearth:f0
+f floor_wood
+n shelf
+k bookshelf
+b barrel
+x crate
+p pot
+B bed
+m counter
+t table
+c chair
+r rug
+d door
+s wall_stone
+end
+grid
+WWWWWWWWWWWWWWWW
+WOWWWWWHWWWWWOWW
+nkbbfffffffpBfBf
+fffffffrrrffffff
+mmmfffrrrrrffxff
+ffffffrrrrrfffff
+fctcffrrrrrfctcf
+ffffffffffffffff
+fctcffffffffctcp
+bfffffffffffffxx
+WWWWWWWdWWWWWWWW
+end
+place hero up_0 7 8
