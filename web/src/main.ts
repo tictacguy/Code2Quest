@@ -37,6 +37,14 @@ window.addEventListener("drop", (e) => {
 
 let crashed = false;
 
+function safeNames(): string[] {
+  try {
+    return app.privateNames();
+  } catch {
+    return [];
+  }
+}
+
 /** Stops the game and shows what went wrong, instead of leaving a frozen picture. */
 function crash(error: unknown): void {
   if (crashed) return;
@@ -47,7 +55,7 @@ function crash(error: unknown): void {
     version: __APP_VERSION__,
     scene: app.scene?.label ?? "none",
     userAgent: navigator.userAgent,
-  });
+  }, safeNames());
   const el = (id: string) => document.getElementById(id)!;
   el("crash-message").textContent = report.message;
   el("crash-details").textContent = report.details;

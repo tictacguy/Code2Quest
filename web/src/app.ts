@@ -80,6 +80,18 @@ export class App {
     }
   }
 
+  /** Every name the current save holds, so crash reports can leave them out. */
+  privateNames(): string[] {
+    const s = this.save;
+    return [
+      s.player.name,
+      ...s.projects.flatMap((p) => [
+        p.name,
+        ...p.folders.flatMap((f) => [f.path, ...f.path.split("/"), ...f.functions.flatMap((fn) => [fn.name, fn.file])]),
+      ]),
+    ].filter(Boolean);
+  }
+
   persist(): void {
     saveProfile(this.store, this.profile);
   }

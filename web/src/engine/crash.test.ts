@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crashReport, issueLink } from "./crash";
+import { crashReport, issueLink, redact } from "./crash";
 
 const context = { version: "0.1.0", scene: "DelveScene", userAgent: "TestBrowser/1.0" };
 
@@ -25,5 +25,26 @@ describe("crash report", () => {
     expect(link.startsWith("https://github.com/tictacguy/Code2Quest/issues/new?")).toBe(true);
     expect(link.length).toBeLessThan(8000);
     expect(new URL(link).searchParams.get("title")).toMatch(/^Crash: Error: y+$/);
+  });
+});
+
+describe("privacy of crash reports", () => {
+  it("redacts every name from the save, longest first", () => {
+    expect(redact("parse_config failed in lantern/core", ["lantern", "lantern/core", "parse_config"])).toBe(
+      "[redacted] failed in [redacted]",
+    );
+  });
+
+  it("keeps save data out of the details and the issue link", () => {
+    const err = new Error("Cannot read 'x' of resolve_links in lantern/core/links.py for Wren");
+    err.stack = `Error: ${err.message}\n    at frame (main.js:1:1)`;
+    const names = ["Wren", "lantern", "lantern/core", "resolve_links", "lantern/core/links.py"];
+    const report = crashReport(err, context, names);
+    const link = decodeURIComponent(issueLink(report));
+    for (const name of names) {
+      expect(report.details).not.toContain(name);
+      expect(link).not.toContain(name);
+    }
+    expect(report.details).toContain("main.js:1:1");
   });
 });
