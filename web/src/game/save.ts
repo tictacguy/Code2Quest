@@ -34,13 +34,21 @@ export interface ActivityDay {
 
 export interface Save {
   format: "code2quest-save";
-  version: 1;
+  version: number;
   generated: string; // YYYY-MM-DD
   source: "cli" | "github" | "demo";
   player: { name: string };
   projects: SaveProject[];
   activity: ActivityDay[];
 }
+
+import { migrate, NewerVersionError, type Migrations } from "./migrate";
+
+/** The save format this game writes and reads. The CLI must write the same number. */
+export const SAVE_VERSION = 1;
+
+/** Upgrades from older save versions, keyed by the version they upgrade from. None yet. */
+export const SAVE_MIGRATIONS: Migrations = {};
 
 export const MAX_SAVE_BYTES = 5 * 1024 * 1024;
 const MAX_PROJECTS = 50;
@@ -93,10 +101,17 @@ function day(value: unknown, where: string): string {
   return d;
 }
 
-export function parseSave(input: unknown): Save {
-  const root = obj(input, "The save");
+export function parseSave(input: unknown, migrations: Migrations = SAVE_MIGRATIONS, latest = SAVE_VERSION): Save {
+  let root = obj(input, "The save");
   if (root.format !== "code2quest-save") throw new SaveError("This is not a Code2Quest save file");
-  if (root.version !== 1) throw new SaveError(`Save version ${String(root.version)} is not supported`);
+  try {
+    root = migrate(root, typeof root.version === "number" ? root.version : NaN, latest, migrations);
+  } catch (err) {
+    if (err instanceof NewerVersionError) {
+      throw new SaveError("This save was made by a newer Code2Quest. Reload the page to get the latest game.");
+    }
+    throw new SaveError(`Save version ${String(root.version)} is not supported`);
+  }
   const source = root.source;
   if (source !== "cli" && source !== "github" && source !== "demo") throw new SaveError("Unknown save source");
 
@@ -141,7 +156,7 @@ export function parseSave(input: unknown): Save {
   const player = obj(root.player ?? { name: "Tinker" }, "player");
   return {
     format: "code2quest-save",
-    version: 1,
+    version: SAVE_VERSION,
     generated: day(root.generated, "generated"),
     source,
     player: { name: text(player.name ?? "Tinker", "player.name").slice(0, 24) },

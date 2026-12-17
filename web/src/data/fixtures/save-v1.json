@@ -1,0 +1,27 @@
+{
+ "format": "code2quest-save",
+ "version": 1,
+ "generated": "2026-12-17",
+ "source": "cli",
+ "player": {"name": "Fixture"},
+ "projects": [
+  {
+   "name": "kettle",
+   "languages": {"Python": 4},
+   "folders": [
+    {"path": "kettle", "files": 2, "functions": [
+     {"name": "boil", "file": "kettle/core.py", "complexity": 7},
+     {"name": "Kettle.pour", "file": "kettle/core.py", "complexity": 3},
+     {"name": "whistle", "file": "kettle/sound.py", "complexity": 12}
+    ]},
+    {"path": "tests", "files": 1, "functions": [
+     {"name": "test_boil", "file": "tests/test_core.py", "complexity": 1}
+    ]}
+   ]
+  }
+ ],
+ "activity": [
+  {"day": "2026-12-15", "commits": 2, "files": 3, "tests_passed": 1, "tests_failed": 0, "prs_merged": 0, "issues_closed": 0},
+  {"day": "2026-12-16", "commits": 4, "files": 6, "tests_passed": 0, "tests_failed": 1, "prs_merged": 0, "issues_closed": 0}
+ ]
+}

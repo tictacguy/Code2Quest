@@ -11,6 +11,7 @@ import {
   claimLedger,
   emberLevel,
   heroStats,
+  isFromNewerGame,
   MAX_UPGRADE,
   pendingLedger,
   profileId,
@@ -74,7 +75,12 @@ export class CampScene implements Scene {
       this.things.set(`0,${y}`, "tree");
       this.things.set(`${COLS - 1},${y}`, "tree");
     }
-    if (pendingLedger(app.profile, app.save).days > 0) {
+    if (isFromNewerGame(app.profile)) {
+      this.dialog = this.message(
+        "Progress from a newer version",
+        "This browser holds progress saved by a newer Code2Quest. Reload the page to get it back. Until then, nothing you do here is saved.",
+      );
+    } else if (pendingLedger(app.profile, app.save).days > 0) {
       this.dialog = this.message(
         `Welcome, ${app.save.player.name}`,
         "The ledger by the path is glowing: there is work of yours waiting to be claimed. Walk into it.",

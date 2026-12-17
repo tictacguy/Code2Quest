@@ -1,7 +1,13 @@
+import { migrate, type Migrations } from "./migrate";
 import type { ActivityDay, Save } from "./save";
+
+/** Version of the profile kept in local storage. Entries written before versions existed count as 1. */
+export const PROFILE_VERSION = 1;
+export const PROFILE_MIGRATIONS: Migrations = {};
 
 /** What the player has built up in the game. Kept in localStorage, one per save identity. */
 export interface Profile {
+  version: number;
   id: string;
   sparks: number;
   blade: number; // attack upgrades bought at the anvil
@@ -19,7 +25,7 @@ const BASE_HP = 24;
 const BASE_ATK = 3;
 
 export function newProfile(id: string): Profile {
-  return { id, sparks: 0, blade: 0, ward: 0, tonics: 0, credited: [], runs: 0, wins: 0, bestFloor: 0 };
+  return { version: PROFILE_VERSION, id, sparks: 0, blade: 0, ward: 0, tonics: 0, credited: [], runs: 0, wins: 0, bestFloor: 0 };
 }
 
 export function profileId(save: Save): string {
@@ -117,35 +123,62 @@ export interface Store {
   setItem(key: string, value: string): void;
 }
 
-export function loadProfile(store: Store, id: string): Profile {
+/** True when this profile was written by a newer game: it is shown but never written back. */
+export function isFromNewerGame(profile: Profile): boolean {
+  return profile.version > PROFILE_VERSION;
+}
+
+function storedVersion(raw: string | null): number {
   try {
-    const raw = store.getItem(`${STORAGE_PREFIX}profile:${id}`);
-    if (raw) {
-      const data = JSON.parse(raw) as Partial<Profile>;
-      const base = newProfile(id);
-      const num = (v: unknown, max: number) =>
-        typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(Math.floor(v), max)) : 0;
-      return {
-        ...base,
-        sparks: num(data.sparks, 1e9),
-        blade: num(data.blade, MAX_UPGRADE),
-        ward: num(data.ward, MAX_UPGRADE),
-        tonics: num(data.tonics, MAX_BANKED_TONICS),
-        credited: Array.isArray(data.credited) ? data.credited.filter((d): d is string => typeof d === "string") : [],
-        runs: num(data.runs, 1e9),
-        wins: num(data.wins, 1e9),
-        bestFloor: num(data.bestFloor, 99),
-      };
-    }
+    const v = raw ? (JSON.parse(raw) as { version?: unknown }).version : undefined;
+    return typeof v === "number" ? v : 1;
   } catch {
-    // A broken entry starts over rather than locking the player out.
+    return 1;
   }
-  return newProfile(id);
+}
+
+export function loadProfile(store: Store, id: string): Profile {
+  const key = `${STORAGE_PREFIX}profile:${id}`;
+  let raw: string | null = null;
+  try {
+    raw = store.getItem(key);
+    if (!raw) return newProfile(id);
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new Error("not an object");
+    const version = storedVersion(raw);
+    if (version > PROFILE_VERSION) return { ...newProfile(id), version };
+    const data = migrate(parsed as Record<string, unknown>, version, PROFILE_VERSION, PROFILE_MIGRATIONS) as Partial<Profile>;
+    const num = (v: unknown, max: number) =>
+      typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(Math.floor(v), max)) : 0;
+    return {
+      ...newProfile(id),
+      sparks: num(data.sparks, 1e9),
+      blade: num(data.blade, MAX_UPGRADE),
+      ward: num(data.ward, MAX_UPGRADE),
+      tonics: num(data.tonics, MAX_BANKED_TONICS),
+      credited: Array.isArray(data.credited) ? data.credited.filter((d): d is string => typeof d === "string") : [],
+      runs: num(data.runs, 1e9),
+      wins: num(data.wins, 1e9),
+      bestFloor: num(data.bestFloor, 99),
+    };
+  } catch {
+    // Unreadable: keep a copy of what was there before starting over, so nothing is lost for good.
+    try {
+      if (raw) store.setItem(`${STORAGE_PREFIX}profile-backup:${id}`, raw);
+    } catch {
+      // storage unavailable
+    }
+    return newProfile(id);
+  }
 }
 
 export function saveProfile(store: Store, profile: Profile): void {
+  if (isFromNewerGame(profile)) return;
   try {
-    store.setItem(`${STORAGE_PREFIX}profile:${profile.id}`, JSON.stringify(profile));
+    const key = `${STORAGE_PREFIX}profile:${profile.id}`;
+    // Another tab may have been updated to a newer game in the meantime: never downgrade its data.
+    if (storedVersion(store.getItem(key)) > PROFILE_VERSION) return;
+    store.setItem(key, JSON.stringify(profile));
   } catch {
     // Storage full or disabled (private mode): the game still plays, it just won't remember.
   }
