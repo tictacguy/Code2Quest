@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from "vite";
 
 // The page talks to nobody but itself. Added at build time only, so the dev server's live reload keeps working.
@@ -19,4 +20,6 @@ export default defineConfig({
   base: "./",
   build: { target: "es2022", assetsInlineLimit: 0 },
   plugins: [contentSecurityPolicy()],
+  // Unit tests only; the browser tests in e2e/ run with Playwright.
+  test: { include: ["src/**/*.test.ts"] },
 });
