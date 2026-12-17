@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "code2quest"
 version = "0.1.0"
 description = "Transform Python code into an epic coding adventure!"
-authors = [{name = "Your Name", email = "your@email.com"}]
+authors = [{name = "Tommaso Bredariol"}]
 readme = "README.md"
 requires-python = ">=3.8"
 classifiers = [
