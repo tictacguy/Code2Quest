@@ -1,0 +1,532 @@
+{
+ "format": "code2quest-save",
+ "version": 1,
+ "generated": "2026-12-16",
+ "source": "demo",
+ "player": {
+  "name": "Wren"
+ },
+ "projects": [
+  {
+   "name": "lantern",
+   "languages": {
+    "Python": 31,
+    "Markdown": 6
+   },
+   "folders": [
+    {
+     "path": "lantern/cli",
+     "files": 2,
+     "functions": [
+      {
+       "name": "main",
+       "file": "lantern/cli/utils.py",
+       "complexity": 3
+      },
+      {
+       "name": "parse_args",
+       "file": "lantern/cli/__init__.py",
+       "complexity": 4
+      },
+      {
+       "name": "print_banner",
+       "file": "lantern/cli/__init__.py",
+       "complexity": 1
+      },
+      {
+       "name": "resolve_config_path",
+       "file": "lantern/cli/__init__.py",
+       "complexity": 3
+      },
+      {
+       "name": "run_watch_mode",
+       "file": "lantern/cli/utils.py",
+       "complexity": 5
+      }
+     ]
+    },
+    {
+     "path": "lantern/content",
+     "files": 3,
+     "functions": [
+      {
+       "name": "load_page",
+       "file": "lantern/content/__init__.py",
+       "complexity": 1
+      },
+      {
+       "name": "parse_front_matter",
+       "file": "lantern/content/content.py",
+       "complexity": 7
+      },
+      {
+       "name": "slugify",
+       "file": "lantern/content/utils.py",
+       "complexity": 2
+      },
+      {
+       "name": "read_markdown",
+       "file": "lantern/content/content.py",
+       "complexity": 2
+      },
+      {
+       "name": "collect_tags",
+       "file": "lantern/content/__init__.py",
+       "complexity": 1
+      },
+      {
+       "name": "sort_by_date",
+       "file": "lantern/content/__init__.py",
+       "complexity": 4
+      },
+      {
+       "name": "excerpt",
+       "file": "lantern/content/__init__.py",
+       "complexity": 7
+      },
+      {
+       "name": "find_drafts",
+       "file": "lantern/content/__init__.py",
+       "complexity": 4
+      }
+     ]
+    },
+    {
+     "path": "lantern/render",
+     "files": 4,
+     "functions": [
+      {
+       "name": "render_page",
+       "file": "lantern/render/utils.py",
+       "complexity": 10
+      },
+      {
+       "name": "render_index",
+       "file": "lantern/render/render.py",
+       "complexity": 6
+      },
+      {
+       "name": "apply_theme",
+       "file": "lantern/render/__init__.py",
+       "complexity": 4
+      },
+      {
+       "name": "inline_assets",
+       "file": "lantern/render/main.py",
+       "complexity": 11
+      },
+      {
+       "name": "minify_html",
+       "file": "lantern/render/utils.py",
+       "complexity": 10
+      },
+      {
+       "name": "build_feed",
+       "file": "lantern/render/utils.py",
+       "complexity": 3
+      },
+      {
+       "name": "render_tag_pages",
+       "file": "lantern/render/__init__.py",
+       "complexity": 7
+      },
+      {
+       "name": "pick_template",
+       "file": "lantern/render/__init__.py",
+       "complexity": 10
+      }
+     ]
+    },
+    {
+     "path": "lantern/core",
+     "files": 4,
+     "functions": [
+      {
+       "name": "build_site",
+       "file": "lantern/core/__init__.py",
+       "complexity": 12
+      },
+      {
+       "name": "merge_config",
+       "file": "lantern/core/core.py",
+       "complexity": 10
+      },
+      {
+       "name": "walk_sources",
+       "file": "lantern/core/main.py",
+       "complexity": 15
+      },
+      {
+       "name": "diff_outputs",
+       "file": "lantern/core/core.py",
+       "complexity": 10
+      },
+      {
+       "name": "cache_lookup",
+       "file": "lantern/core/main.py",
+       "complexity": 8
+      },
+      {
+       "name": "schedule_jobs",
+       "file": "lantern/core/utils.py",
+       "complexity": 6
+      },
+      {
+       "name": "watch_changes",
+       "file": "lantern/core/utils.py",
+       "complexity": 14
+      },
+      {
+       "name": "resolve_links",
+       "file": "lantern/core/links.py",
+       "complexity": 23
+      }
+     ]
+    },
+    {
+     "path": "tests",
+     "files": 3,
+     "functions": [
+      {
+       "name": "test_slugify",
+       "file": "tests/main.py",
+       "complexity": 1
+      },
+      {
+       "name": "test_front_matter",
+       "file": "tests/tests.py",
+       "complexity": 3
+      },
+      {
+       "name": "test_build_site",
+       "file": "tests/tests.py",
+       "complexity": 2
+      },
+      {
+       "name": "test_links",
+       "file": "tests/__init__.py",
+       "complexity": 2
+      },
+      {
+       "name": "make_fixture",
+       "file": "tests/tests.py",
+       "complexity": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tidepool",
+   "languages": {
+    "Python": 9
+   },
+   "folders": [
+    {
+     "path": "tidepool",
+     "files": 4,
+     "functions": [
+      {
+       "name": "fetch_tides",
+       "file": "tidepool/api.py",
+       "complexity": 6
+      },
+      {
+       "name": "parse_station",
+       "file": "tidepool/api.py",
+       "complexity": 4
+      },
+      {
+       "name": "next_low_tide",
+       "file": "tidepool/predict.py",
+       "complexity": 9
+      },
+      {
+       "name": "plot_week",
+       "file": "tidepool/plot.py",
+       "complexity": 5
+      },
+      {
+       "name": "to_local_time",
+       "file": "tidepool/util.py",
+       "complexity": 2
+      },
+      {
+       "name": "cache_response",
+       "file": "tidepool/util.py",
+       "complexity": 3
+      },
+      {
+       "name": "harmonic_sum",
+       "file": "tidepool/predict.py",
+       "complexity": 14
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "activity": [
+  {
+   "day": "2026-11-12",
+   "commits": 3,
+   "files": 6,
+   "tests_passed": 18,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-11-13",
+   "commits": 7,
+   "files": 21,
+   "tests_passed": 12,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-15",
+   "commits": 4,
+   "files": 4,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-16",
+   "commits": 4,
+   "files": 12,
+   "tests_passed": 31,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-11-17",
+   "commits": 2,
+   "files": 2,
+   "tests_passed": 18,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-11-18",
+   "commits": 4,
+   "files": 16,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-19",
+   "commits": 4,
+   "files": 12,
+   "tests_passed": 31,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-20",
+   "commits": 2,
+   "files": 2,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-11-21",
+   "commits": 3,
+   "files": 3,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-22",
+   "commits": 5,
+   "files": 5,
+   "tests_passed": 18,
+   "tests_failed": 2,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-23",
+   "commits": 4,
+   "files": 4,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-11-24",
+   "commits": 1,
+   "files": 1,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-25",
+   "commits": 1,
+   "files": 2,
+   "tests_passed": 24,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-26",
+   "commits": 4,
+   "files": 4,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-27",
+   "commits": 1,
+   "files": 2,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-11-30",
+   "commits": 5,
+   "files": 15,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-01",
+   "commits": 6,
+   "files": 6,
+   "tests_passed": 31,
+   "tests_failed": 2,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-02",
+   "commits": 5,
+   "files": 15,
+   "tests_passed": 31,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-03",
+   "commits": 7,
+   "files": 14,
+   "tests_passed": 18,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-04",
+   "commits": 1,
+   "files": 1,
+   "tests_passed": 12,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-06",
+   "commits": 3,
+   "files": 9,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-12-07",
+   "commits": 5,
+   "files": 5,
+   "tests_passed": 18,
+   "tests_failed": 2,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-12-08",
+   "commits": 4,
+   "files": 8,
+   "tests_passed": 18,
+   "tests_failed": 2,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-09",
+   "commits": 6,
+   "files": 24,
+   "tests_passed": 18,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-10",
+   "commits": 2,
+   "files": 2,
+   "tests_passed": 0,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-11",
+   "commits": 5,
+   "files": 20,
+   "tests_passed": 31,
+   "tests_failed": 1,
+   "prs_merged": 0,
+   "issues_closed": 1
+  },
+  {
+   "day": "2026-12-13",
+   "commits": 5,
+   "files": 10,
+   "tests_passed": 18,
+   "tests_failed": 1,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-14",
+   "commits": 3,
+   "files": 6,
+   "tests_passed": 24,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  },
+  {
+   "day": "2026-12-16",
+   "commits": 4,
+   "files": 16,
+   "tests_passed": 24,
+   "tests_failed": 0,
+   "prs_merged": 0,
+   "issues_closed": 0
+  }
+ ]
+}
