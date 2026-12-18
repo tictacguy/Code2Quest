@@ -29,8 +29,11 @@ pub fn dir_frame(dir: Dir, step: bool) -> String {
     format!("{}_{}", dir.name(), if step { 1 } else { 0 })
 }
 
-/// Whether the map is drawn with 16 px tiles (else 8 px).
+/// Whether the map is drawn with 16 px tiles (else 8 px). The browser always shows them.
 pub fn large_tiles(app: &App, area: Rect) -> bool {
+    if app.surface.images() {
+        return true;
+    }
     match app.ctx.settings.zoom.as_str() {
         "large" => true,
         "compact" => false,
@@ -58,7 +61,8 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     };
     if app.ctx.caps.pixels() {
         let canvas = map_canvas(app, s, map_area);
-        paint(buf, map_area, &canvas, app.ctx.caps.color);
+        app.surface
+            .paint(buf, map_area, &canvas, app.ctx.caps.color);
     } else {
         draw_ascii(app, s, buf, map_area);
     }
@@ -93,15 +97,16 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
-/// Render the visible part of the map into a canvas the size of `area` in pixels.
+/// Render the visible part of the map into a canvas of `app.surface.size(area)` pixels.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
     let large = large_tiles(app, area);
     // Work at 16 px per tile and halve at the end for the compact zoom.
     let scale = if large { 1 } else { 2 };
-    let cw = area.width as i32 * scale;
-    let ch = area.height as i32 * 2 * scale;
+    let (w, h) = app.surface.size(area);
+    let cw = w * scale;
+    let ch = h * scale;
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
@@ -192,6 +197,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     }
     let hero = g.hero();
     let alt = walking.is_some() && g.steps % 2 == 1;
+    // Roofs and treetops in front of the hero hide it, as they would anything else.
     items.push(person(
         &hero.sprite,
         recolor_map(art, &hero.recolor),
@@ -293,6 +299,62 @@ fn draw_ascii(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 }
 
+/// Rows of the sidebar's minimap: only with pixels and when the panel has room to spare
+/// after the party, the goal and a few messages.
+fn minimap_rows(app: &App, s: &Session, inner: Rect, used: u16) -> u16 {
+    if !app.ctx.caps.pixels() {
+        return 0;
+    }
+    let free = inner.height.saturating_sub(used + 1 + 6);
+    // Two tiles per row; no taller than the map or a third of the panel.
+    let want = (s.field.height as u16)
+        .div_ceil(2)
+        .min(inner.height / 3)
+        .min(14);
+    if free >= want && want >= 4 { want } else { 0 }
+}
+
+/// One pixel per tile around the party: the ground's colour, people in yellow, chests in
+/// gold and the hero blinking white.
+fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
+    let content = &app.ctx.content;
+    let f = &s.field;
+    let g = &s.g;
+    let (w, h) = (rect.width as i32, rect.height as i32 * 2);
+    let mut c = Canvas::new(w as usize, h as usize, INK);
+    // Centre on the hero, or the whole map when it fits.
+    let start = |pos: i32, size: i32, view: i32| {
+        if size <= view {
+            -(view - size) / 2
+        } else {
+            (pos - view / 2).clamp(0, size - view)
+        }
+    };
+    let (ox, oy) = (start(g.x, f.width, w), start(g.y, f.height, h));
+    for y in 0..h {
+        for x in 0..w {
+            let (tx, ty) = (ox + x, oy + y);
+            let Some(idx) = f.tile(tx, ty) else {
+                continue;
+            };
+            let mut col = app.ctx.art.color(&content.tile(idx).color);
+            if f.chest_at(tx, ty)
+                .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
+            {
+                col = ui::GOLD;
+            }
+            if f.npc_at(tx, ty).is_some() {
+                col = ui::LEMON;
+            }
+            c.set(x, y, col);
+        }
+    }
+    if (app.frame / 15).is_multiple_of(2) {
+        c.set(g.x - ox, g.y - oy, Rgb(255, 255, 255));
+    }
+    paint(buf, rect, &c, app.ctx.caps.color);
+}
+
 fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let content = &app.ctx.content;
@@ -339,8 +401,21 @@ fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         lines.push(Line::styled(obj, t.text()));
         lines.push(Line::from(""));
     }
+    // A map of the area around the party fills a tall panel, above the help line.
     let used = lines.len() as u16;
-    let room = inner.height.saturating_sub(used + 1) as usize;
+    let map_rows = minimap_rows(app, s, inner, used);
+    if map_rows > 0 {
+        let rect = Rect::new(
+            inner.x,
+            inner.bottom().saturating_sub(map_rows + 2),
+            inner.width,
+            map_rows,
+        );
+        minimap(app, s, buf, rect);
+    }
+    let room = inner
+        .height
+        .saturating_sub(used + 1 + map_rows + u16::from(map_rows > 0)) as usize;
     if room > 0 {
         let recent: Vec<&String> = s.log.iter().rev().take(room).collect();
         for m in recent.into_iter().rev() {

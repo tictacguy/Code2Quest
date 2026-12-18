@@ -744,7 +744,16 @@ pub struct Chest {
 #[serde(deny_unknown_fields)]
 pub struct Sign {
     pub at: (i32, i32),
+    /// Shown when there is no scene to play. May be empty if `scene` is set.
+    #[serde(default)]
     pub text: Vec<String>,
+    /// Dialogue node in `data/scenes/` played on Confirm instead of the text, while `when`
+    /// holds. Works on blocked tiles too (walls, shelves), since it is read from the tile in
+    /// front of the party.
+    #[serde(default)]
+    pub scene: Option<String>,
+    #[serde(default)]
+    pub when: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1124,4 +1133,37 @@ pub struct WorldEventDef {
     pub prices: f64,
     /// What people say about it, as the end of "Have you heard? ...".
     pub news: String,
+}
+
+/// A chapter of the story, from `data/chapters.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterDef {
+    pub number: u32,
+    pub name: String,
+    /// Shown when the chapter begins (not for chapter 1, which `start.toml` opens).
+    #[serde(default)]
+    pub opening: Option<ChapterOpening>,
+    pub ending: ChapterCard,
+    /// Conditions that mean the chapter is over, for saves made before chapters were
+    /// tracked. Checked once when a game is loaded.
+    #[serde(default)]
+    pub done_when: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterCard {
+    pub title: String,
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterOpening {
+    pub title: String,
+    pub lines: Vec<String>,
+    /// Played after the card closes (a warp, the first words of the chapter).
+    #[serde(default)]
+    pub scene: Option<String>,
 }

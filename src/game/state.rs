@@ -96,6 +96,11 @@ pub struct GameState {
     pub encounter_meter: f64,
     pub last_inn: (String, i32, i32),
     pub play_seconds: u64,
+    /// The chapter being played, from 1.
+    pub chapter: u32,
+    /// The last chapter whose opening has been shown. Chapter 1 opens with `start.toml`, so
+    /// this starts at 1; it lags behind `chapter` while the next chapter is not written yet.
+    pub chapter_opened: u32,
     #[serde(default)]
     pub world: WorldState,
     /// Events produced since the systems last looked; not saved.
@@ -119,7 +124,8 @@ pub enum Request {
     },
     Warp(String, i32, i32),
     Scene(String),
-    EndChapter,
+    /// This chapter just ended; show its closing card.
+    EndChapter(u32),
 }
 
 impl GameState {
@@ -148,6 +154,8 @@ impl GameState {
             encounter_meter: 0.0,
             last_inn: (s.map.clone(), s.pos.0, s.pos.1),
             play_seconds: 0,
+            chapter: 1,
+            chapter_opened: 1,
             world: WorldState::new(seed, content),
             pending: Vec::new(),
             messages: Vec::new(),
@@ -239,6 +247,17 @@ impl GameState {
         match parse_cond(text) {
             Ok(c) => self.eval(&c, content),
             Err(_) => false,
+        }
+    }
+
+    /// Move past chapters this game has already finished by their `done_when`. Saves from
+    /// before chapters were tracked load as chapter 1 even when its ending was played.
+    pub fn catch_up_chapters(&mut self, content: &Content) {
+        while let Some(ch) = content.chapter(self.chapter)
+            && !ch.done_when.is_empty()
+            && self.check_all(&ch.done_when, content)
+        {
+            self.chapter += 1;
         }
     }
 
@@ -467,7 +486,16 @@ impl GameState {
                 let map = self.map.clone();
                 self.world.remember_player(npc, what, minute, &map);
             }
-            Action::EndChapter => return Some(Request::EndChapter),
+            Action::EndChapter(n) => {
+                // Ending the same chapter twice (a replayed scene) does nothing.
+                if *n == self.chapter {
+                    self.chapter += 1;
+                    return Some(Request::EndChapter(*n));
+                }
+                if *n > self.chapter {
+                    tracing::warn!("end_chapter:{n} while playing chapter {}", self.chapter);
+                }
+            }
         }
         None
     }

@@ -73,4 +73,4 @@ say = [[
   "Near the bottom of the page is a mark you know. A boat. Three waves stacked like a ladder: the AQUA every Saltmere hull carries.",
   "Beside it, an arrow. It points east.",
 ]]
-do = ["end_chapter"]
+do = ["end_chapter:1"]
