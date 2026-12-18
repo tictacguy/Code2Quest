@@ -33,14 +33,29 @@ body {
   text-align: center;
 }
 
-#status[hidden], #full[hidden] {
+#status[hidden], #tools[hidden] {
   display: none;
 }
 
-#full {
+#tools {
   position: fixed;
   top: 6px;
   right: 6px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+#tools.awake {
+  opacity: 0.75;
+}
+
+#tools:hover, #tools:focus-within {
+  opacity: 1;
+}
+
+#tools button {
   padding: 3px 8px;
   border: 1px solid #555;
   border-radius: 4px;
@@ -48,15 +63,5 @@ body {
   color: #ccc;
   font: inherit;
   font-size: 12px;
-  opacity: 0;
-  transition: opacity 0.3s;
   cursor: pointer;
-}
-
-#full.awake {
-  opacity: 0.7;
-}
-
-#full:hover, #full:focus-visible {
-  opacity: 1;
 }
