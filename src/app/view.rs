@@ -90,6 +90,7 @@ pub fn person_item(
         frame,
         recolor,
         shadow: Some((x + TILE / 2, feet - 1, (w * 5 / 16).max(3))),
+        scenery: false,
     }
 }
 
@@ -212,6 +213,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 frame: "base".into(),
                 recolor: Vec::new(),
                 shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
+                scenery: false,
             });
         }
     }
@@ -262,7 +264,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
-    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
+    super::mapdraw::paint_items(&mut c, art, painter.palette(), &mut items, cam_x, cam_y);
 
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
@@ -338,6 +340,7 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
     let g = &s.g;
     let (w, h) = (rect.width as i32, rect.height as i32 * 2);
     let mut c = Canvas::new(w as usize, h as usize, INK);
+    let scene = app.ctx.art.scene_palette(f.biome.as_deref());
     // Centre on the hero, or the whole map when it fits.
     let start = |pos: i32, size: i32, view: i32| {
         if size <= view {
@@ -353,7 +356,7 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
             let Some(idx) = f.tile(tx, ty) else {
                 continue;
             };
-            let mut col = app.ctx.art.color(&content.tile(idx).color);
+            let mut col = scene.named(&content.tile(idx).color);
             if f.chest_at(tx, ty)
                 .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
             {
@@ -581,6 +584,7 @@ mod tests {
         }
         Art {
             palette,
+            biomes: Default::default(),
             sprites: book,
             title: None,
         }

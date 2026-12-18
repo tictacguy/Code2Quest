@@ -833,33 +833,45 @@ impl BattleUi {
         let party = self.b.side(Side::Party);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let (horizon, ground) = stage(ch);
-        // Enemies share the left of the field; when they crowd, every other one steps back.
-        let region = cw - 40;
+        let size = |i: usize, or: (i32, i32)| {
+            art.sprite(&self.b.units[i].sprite)
+                .map_or(or, |s| (s.width as i32, s.height as i32))
+        };
+        // The party stands in a slanting file on the right, the leader furthest back and
+        // leftmost. Each member has a band of its own, wide enough that stepping forward to
+        // act (10 pixels) never reaches the next one.
+        let pn = party.len().max(1) as i32;
+        let widest = party
+            .iter()
+            .map(|i| size(*i, (16, 16)).0)
+            .max()
+            .unwrap_or(16);
+        let band = widest + 12;
+        let file = band * (pn - 1) + widest + 4;
+        // Enemies share the rest of the field; when they crowd, every other one steps back.
+        let region = cw - file - 4;
         let n = enemies.len().max(1) as i32;
         let slot = region / n;
         for (k, i) in enemies.iter().enumerate() {
-            let (w, h) = art
-                .sprite(&self.b.units[*i].sprite)
-                .map(|s| (s.width as i32, s.height as i32))
-                .unwrap_or((32, 32));
+            let (w, h) = size(*i, (32, 32));
             let cx = 4 + slot * k as i32 + slot / 2;
             // Crowded lines stand in two ranks: every other enemy a clear step back.
             let back = slot < w && k % 2 == 1;
             let feet = if back { ground - 16 } else { ground - 3 };
             out[*i] = (cx - w / 2, feet - h, w, h);
         }
-        // The party stands in a slanting file on the right, the leader furthest back.
-        let pn = party.len().max(1) as i32;
         let depth = ground - horizon - 3;
         for (k, i) in party.iter().enumerate() {
             let k = k as i32;
+            let (w, h) = size(*i, (16, 16));
             let feet = if pn == 1 {
                 ground
             } else {
                 horizon + 3 + depth * k / (pn - 1)
             };
-            let x = cw - 26 + if k % 2 == 1 { 10 } else { 0 };
-            out[*i] = (x, feet - 16, 16, 16);
+            // Centred in its band; the front member's band ends 4 pixels from the edge.
+            let x = cw - file + band * k + (widest - w) / 2;
+            out[*i] = (x, feet - h, w, h);
         }
         out
     }

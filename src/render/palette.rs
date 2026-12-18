@@ -52,6 +52,15 @@ pub struct Palette {
 
 pub const TRANSPARENT: char = '.';
 
+/// A biome: the base palette with some colours changed. Maps that choose it draw their tiles
+/// with it; people and the interface keep the base.
+#[derive(Clone, Debug)]
+pub struct Biome {
+    pub palette: Palette,
+    /// The keys it recolours, in file order.
+    pub keys: Vec<char>,
+}
+
 impl Palette {
     pub fn parse(text: &str) -> Result<Palette, String> {
         let file: PaletteFile = toml::from_str(text).map_err(|e| format!("palette: {e}"))?;
@@ -88,6 +97,30 @@ impl Palette {
             palette.names.push(entry.name);
         }
         Ok(palette)
+    }
+
+    /// A biome from a file in the palette's own format that lists only the keys it recolours.
+    /// Keys, indices and names stay those of this palette, so every sprite works with it.
+    pub fn biome(&self, text: &str) -> Result<Biome, String> {
+        let file: PaletteFile = toml::from_str(text).map_err(|e| e.to_string())?;
+        let mut palette = self.clone();
+        let mut keys = Vec::new();
+        for entry in file.color {
+            let mut chars = entry.key.chars();
+            let (Some(key), None) = (chars.next(), chars.next()) else {
+                return Err(format!("key {:?} must be one character", entry.key));
+            };
+            let i = self
+                .index(key)
+                .ok_or_else(|| format!("key {key:?} is not in the base palette"))?;
+            if keys.contains(&key) {
+                return Err(format!("key {key:?} is used twice"));
+            }
+            palette.colors[i as usize] = Rgb::parse(&entry.hex)
+                .ok_or_else(|| format!("{} has a bad colour {:?}", entry.name, entry.hex))?;
+            keys.push(key);
+        }
+        Ok(Biome { palette, keys })
     }
 
     pub fn index(&self, key: char) -> Option<u8> {
@@ -144,5 +177,29 @@ mod tests {
         assert!(Palette::parse("[[color]]\nkey='a'\nname='x'\nhex='000000'").is_err());
         let dup = "[[color]]\nkey='a'\nname='x'\nhex='#000000'\n[[color]]\nkey='a'\nname='y'\nhex='#ffffff'";
         assert!(Palette::parse(dup).is_err());
+    }
+
+    #[test]
+    fn a_biome_recolours_keys_of_the_base() {
+        let base = Palette::parse(
+            "[[color]]\nkey='K'\nname='ink'\nhex='#000000'\n[[color]]\nkey='g'\nname='foliage-1'\nhex='#00ff00'",
+        )
+        .unwrap();
+        let b = base
+            .biome("[[color]]\nkey='g'\nname='autumn-foliage-1'\nhex='#aa6600'")
+            .unwrap();
+        assert_eq!(b.keys, vec!['g']);
+        assert_eq!(
+            b.palette.index('g'),
+            base.index('g'),
+            "same keys, same indices"
+        );
+        assert_eq!(b.palette.named("foliage-1"), Rgb(0xaa, 0x66, 0x00));
+        assert_eq!(b.palette.named("ink"), base.named("ink"), "the rest stays");
+        let one = |k: &str, hex: &str| format!("[[color]]\nkey='{k}'\nname='x'\nhex='{hex}'\n");
+        let err = |t: &str| base.biome(t).unwrap_err();
+        assert!(err(&one("q", "#ffffff")).contains("not in the base"));
+        assert!(err(&one("g", "ffffff")).contains("bad colour"));
+        assert!(err(&(one("g", "#ffffff") + &one("g", "#000000"))).contains("twice"));
     }
 }

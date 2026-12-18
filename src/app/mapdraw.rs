@@ -13,7 +13,7 @@
 
 use crate::content::{Autotile, Content, Layer, TileDef};
 use crate::field::Field;
-use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
+use crate::render::{Art, Canvas, DrawOpts, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
 pub const TILE: i32 = 16;
@@ -57,6 +57,8 @@ struct Kind<'a> {
 
 pub struct Painter<'a> {
     art: &'a Art,
+    /// The map's biome palette, or the base: everything a painter draws is scenery.
+    palette: &'a Palette,
     content: &'a Content,
     field: &'a Field,
     kinds: Vec<Kind<'a>>,
@@ -68,6 +70,7 @@ pub struct Painter<'a> {
 
 impl<'a> Painter<'a> {
     pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
+        let palette = art.scene_palette(field.biome.as_deref());
         let mut names: Vec<String> = Vec::new();
         let kinds = content
             .tiles
@@ -87,19 +90,25 @@ impl<'a> Painter<'a> {
                     terrain,
                     edge: def
                         .edge
-                        .and_then(|k| art.palette.index(k))
-                        .map(|i| art.palette.colors[i as usize]),
+                        .and_then(|k| palette.index(k))
+                        .map(|i| palette.colors[i as usize]),
                 }
             })
             .collect();
         Painter {
             art,
+            palette,
             content,
             field,
             kinds,
             grounds: (0, 0, 0, Vec::new()),
             frame,
         }
+    }
+
+    /// The palette scenery is drawn with on this map.
+    pub fn palette(&self) -> &'a Palette {
+        self.palette
     }
 
     fn kind(&self, idx: usize) -> &Kind<'a> {
@@ -201,7 +210,7 @@ impl<'a> Painter<'a> {
         let x = wx.rem_euclid(sp.width as i32) as usize;
         let y = wy.rem_euclid(sp.height as i32) as usize;
         f.pixels[y * sp.width + x]
-            .map(|i| self.art.palette.colors[i as usize])
+            .map(|i| self.palette.colors[i as usize])
             .unwrap_or(INK)
     }
 
@@ -270,7 +279,7 @@ impl<'a> Painter<'a> {
                 .fold(0.0f32, f32::max);
             let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
             let band = 0.11 + 0.04 * t.sin();
-            let pal = &self.art.palette;
+            let pal = self.palette;
             if near > 0.5 - band * 0.45 {
                 col = pal.named("cream");
             } else if near > 0.5 - band {
@@ -326,7 +335,7 @@ impl<'a> Painter<'a> {
                     let ox = (h >> 8) as i32 % room_x;
                     let oy = (h >> 16) as i32 % room_y;
                     c.draw(
-                        &self.art.palette,
+                        self.palette,
                         sp,
                         "base",
                         tx * TILE + ox - cam_x,
@@ -400,7 +409,7 @@ impl<'a> Painter<'a> {
     }
 
     fn draw_named(&self, c: &mut Canvas, sp: &Sprite, frame: &str, x: i32, y: i32) {
-        c.draw(&self.art.palette, sp, frame, x, y, DrawOpts::default());
+        c.draw(self.palette, sp, frame, x, y, DrawOpts::default());
     }
 
     /// Roofs, walls with their doors and windows, fences, and the shadows of buildings.
@@ -537,6 +546,7 @@ impl<'a> Painter<'a> {
                     frame,
                     recolor: Vec::new(),
                     shadow: None,
+                    scenery: true,
                 });
                 // A chimney near the right end of each roof's top row.
                 if let Some(ch) = chimney
@@ -554,6 +564,7 @@ impl<'a> Painter<'a> {
                         frame: "base".into(),
                         recolor: Vec::new(),
                         shadow: None,
+                        scenery: true,
                     });
                 }
             }
@@ -604,6 +615,7 @@ impl<'a> Painter<'a> {
                             (w * 2 / 5).clamp(4, 12),
                         )
                     }),
+                    scenery: true,
                 });
             }
         }
@@ -622,10 +634,20 @@ pub struct Item {
     pub recolor: Vec<(u8, u8)>,
     /// A soft oval shadow: centre x, centre y and half width, in world pixels.
     pub shadow: Option<(i32, i32, i32)>,
+    /// Part of the map (from tiles.toml), drawn in the map's biome; people and chests are not.
+    pub scenery: bool,
 }
 
-/// Draw shadows, then everything sorted so nearer things overlap farther ones.
-pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, cam_y: i32) {
+/// Draw shadows, then everything sorted so nearer things overlap farther ones. Scenery takes
+/// `scene`, the map's biome palette; the rest the base.
+pub fn paint_items(
+    c: &mut Canvas,
+    art: &Art,
+    scene: &Palette,
+    items: &mut [Item],
+    cam_x: i32,
+    cam_y: i32,
+) {
     for it in items.iter() {
         if let Some((sx, sy, rx)) = it.shadow {
             let ry = 2.5f32;
@@ -653,7 +675,7 @@ pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, ca
                 ..Default::default()
             };
             c.draw(
-                &art.palette,
+                if it.scenery { scene } else { &art.palette },
                 sp,
                 &it.frame,
                 it.x - cam_x,

@@ -155,6 +155,27 @@ def window():
     return [('base', [list(r) for r in rows])]
 
 
+def door():
+    """A door for a person of 16x18: 12x20 with its frame, teal planks like the shutters, two
+    iron bands and a brass handle, on a stone step. Anchored at the bottom of the wall tile, it
+    rises 8 pixels into the wall row above."""
+    plank, band = '.mUdVVQVVQVVQUm.', '.mU3222222222Um.'
+    rows = ['................'] * 2 + [
+        '.mmmmmmmmmmmmmm.',
+        '.mnnnnnnnnnnnnm.',
+        '.mUUUUUUUUUUUUm.',
+        '.mUmmmmmmmmmmUm.',
+        plank, plank, band, plank, plank, plank, plank, plank,
+        '.mUdVVQVVQVYQUm.',
+        plank, band, plank, plank, plank,
+        '.mUQQQQQQQQQQUm.',
+        '.m444444444444m.',
+        'm45555555555554m',
+        'm33333333333333m',
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
 def chimney():
     rows = ["................"] * 3 + [
         "...mmmmmmmmmm...",
@@ -506,6 +527,7 @@ def sprites():
         (STRUCTURES, sprite_text('roof_blue', 16, 16, roof('slate'), 'Slate roof, fish scales: frames tl t tr / l c r / bl b br.')),
         (STRUCTURES, sprite_text('wall_wood', 16, 16, wall(), 'Whitewashed wall under the eave on a stone footing: frames l c r.')),
         (STRUCTURES, sprite_text('window', 16, 16, window())),
+        (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade')),

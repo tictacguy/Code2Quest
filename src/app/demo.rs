@@ -20,13 +20,8 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
         .find(|k| k.id == "warrior")
         .unwrap_or(&c.classes[0]);
     let mut hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
-    hero.recolor = c
-        .appearances
-        .iter()
-        .filter(|a| a.part == "hair")
-        .nth(1)
-        .map(|a| a.recolor.clone())
-        .unwrap_or_default();
+    // A new hero's look, as the creator starts it, with the second hair colour.
+    hero.recolor = c.look(|part| usize::from(part == "hair"));
     let mut g = GameState::new(42, hero, c);
     let ids: Vec<String> = c.companions.keys().cloned().collect();
     for id in ids {
