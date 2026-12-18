@@ -6,18 +6,26 @@
 //! u8  kind = 1
 //! u8  flags          bit 0: full frame (the grid was resized or the client is new)
 //! u8  scale          device pixels per cell pixel
-//! u8  0
+//! u8  images         how many images this frame shows, bottom first
 //! u16 cols, u16 rows
 //! u32 ack            the last key event the game has handled (for latency)
 //! u16 glyphs         new glyph shapes, each: u16 id, 12 bytes (one per pixel row, bit 5 = left)
-//! then runs to the end of the message, each:
+//! images x:
+//!     u16 x, y, w, h     the cells it lies under
+//!     u16 width, height  in art pixels
+//!     u8  zoom           device pixels per art pixel
+//!     u8  0
+//!     u16 bands          changed rows, each: u16 first row, u16 count, count x width x (r g b)
+//! then runs of cells to the end of the message, each:
 //!     u32 first cell (row * cols + col), u16 count,
 //!     count x (u16 glyph, u8 fg r g b, u8 bg r g b)
 //! ```
 //!
 //! Cells are 6x12 pixels. A glyph is the set of pixels that take the foreground colour, drawn
 //! by `render::png`, so the browser shows exactly what the PNG screenshots show and never
-//! uses a font of its own.
+//! uses a font of its own. Glyph `HOLE_GLYPH` is a transparent cell: the image under it shows.
+//! Pixel art comes as images at full resolution (see `render::surface`), so it does not depend
+//! on the size of the text.
 //!
 //! **Browser to server**, small JSON text messages: `{"t":"down"|"repeat"|"up","k":key,"m":mods,
 //! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent,
@@ -26,6 +34,7 @@
 use crate::app::MIN_SIZE;
 use crate::render::Rgb;
 use crate::render::png::{CH, CW, cell_colors, cell_mask, cell_shape};
+use crate::render::surface::{HOLE, Layer};
 use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::collections::HashMap;
@@ -67,6 +76,9 @@ pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
     (cols, rows, scale as u8)
 }
 
+/// The glyph id of a cell that lets the image under it show.
+pub const HOLE_GLYPH: u16 = u16::MAX;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Cell {
     glyph: u16,
@@ -89,6 +101,8 @@ pub struct Encoder {
     shown: Vec<Cell>,
     /// The ack in the last frame sent.
     acked: u32,
+    /// The images the browser shows now.
+    images: Vec<Layer>,
 }
 
 impl Encoder {
@@ -107,6 +121,7 @@ impl Encoder {
             self.rows = rows;
             self.scale = scale;
             self.shown.clear();
+            self.images.clear();
         }
     }
 
@@ -120,9 +135,9 @@ impl Encoder {
         id
     }
 
-    /// The message for `buf` (which must be `cols` x `rows`), or None if neither the cells nor
-    /// the ack changed.
-    pub fn frame(&mut self, buf: &Buffer, ack: u32) -> Option<Vec<u8>> {
+    /// The message for `buf` (which must be `cols` x `rows`) and the images under it, or None
+    /// if neither the cells, the images nor the ack changed.
+    pub fn frame(&mut self, buf: &Buffer, images: &[Layer], ack: u32) -> Option<Vec<u8>> {
         let (cols, rows) = (self.cols as usize, self.rows as usize);
         if cols == 0 || buf.area.width as usize != cols || buf.area.height as usize != rows {
             return None;
@@ -130,6 +145,14 @@ impl Encoder {
         let full = self.shown.len() != cols * rows;
         let mut now = Vec::with_capacity(cols * rows);
         for cell in &buf.content {
+            if cell.symbol() == HOLE {
+                now.push(Cell {
+                    glyph: HOLE_GLYPH,
+                    fg: Rgb(0, 0, 0),
+                    bg: Rgb(0, 0, 0),
+                });
+                continue;
+            }
             let (ch, bold) = cell_shape(cell);
             let glyph = self.glyph(ch, bold);
             let (mut fg, bg) = cell_colors(cell);
@@ -150,15 +173,16 @@ impl Encoder {
                 _ => runs.push((i, 1)),
             }
         }
+        let images = &images[..images.len().min(u8::MAX as usize)];
         // A key handled with nothing to show still gets its ack back, in a header alone.
-        if runs.is_empty() && ack == self.acked {
+        if runs.is_empty() && ack == self.acked && images == self.images.as_slice() {
             return None;
         }
         self.acked = ack;
         let new_glyphs = self.masks.len() - self.known;
         let cells: usize = runs.iter().map(|r| r.1).sum();
         let mut out = Vec::with_capacity(14 + new_glyphs * 14 + runs.len() * 6 + cells * 8);
-        out.extend([1, u8::from(full), self.scale, 0]);
+        out.extend([1, u8::from(full), self.scale, images.len() as u8]);
         out.extend(self.cols.to_le_bytes());
         out.extend(self.rows.to_le_bytes());
         out.extend(ack.to_le_bytes());
@@ -168,6 +192,10 @@ impl Encoder {
             out.extend(self.masks[id]);
         }
         self.known = self.masks.len();
+        for (i, img) in images.iter().enumerate() {
+            encode_image(&mut out, img, self.images.get(i));
+        }
+        self.images = images.to_vec();
         for (start, len) in runs {
             // A run never crosses 65535 cells; split it if it would.
             let mut s = start;
@@ -185,6 +213,50 @@ impl Encoder {
         }
         self.shown = now;
         Some(out)
+    }
+}
+
+/// Row `y` of a canvas, cut to `w` pixels.
+fn row(c: &crate::render::Canvas, y: usize, w: usize) -> &[Rgb] {
+    &c.pixels[y * c.width..y * c.width + w]
+}
+
+/// One image: where it goes, then the bands of rows that differ from `before` (all of them
+/// when its place or size changed).
+fn encode_image(out: &mut Vec<u8>, img: &Layer, before: Option<&Layer>) {
+    let c = &img.canvas;
+    // Anything past these sizes does not fit the header; the surface never makes one.
+    let (w, h) = (
+        c.width.min(u16::MAX as usize),
+        c.height.min(u16::MAX as usize),
+    );
+    let a = img.area;
+    for v in [a.x, a.y, a.width, a.height, w as u16, h as u16] {
+        out.extend(v.to_le_bytes());
+    }
+    out.extend([img.zoom.min(255) as u8, 0]);
+    let same_place = before.is_some_and(|b| {
+        b.area == img.area && b.zoom == img.zoom && (b.canvas.width, b.canvas.height) == (w, h)
+    });
+    let mut bands: Vec<(usize, usize)> = Vec::new();
+    for y in 0..h {
+        if same_place && before.is_some_and(|b| row(&b.canvas, y, w) == row(c, y, w)) {
+            continue;
+        }
+        match bands.last_mut() {
+            Some((start, len)) if *start + *len == y => *len += 1,
+            _ => bands.push((y, 1)),
+        }
+    }
+    out.extend((bands.len() as u16).to_le_bytes());
+    for (start, len) in bands {
+        out.extend((start as u16).to_le_bytes());
+        out.extend((len as u16).to_le_bytes());
+        for y in start..start + len {
+            for p in row(c, y, w) {
+                out.extend([p.0, p.1, p.2]);
+            }
+        }
     }
 }
 
@@ -327,6 +399,53 @@ mod tests {
     }
 
     #[test]
+    fn images_go_whole_then_by_changed_rows_and_holes_are_cells() {
+        use crate::render::Canvas;
+        use crate::render::surface::HOLE;
+        let mut e = Encoder::new();
+        e.resize(4, 2, 1);
+        let mut b = buf(4, 2);
+        b[(0, 0)].set_symbol(HOLE);
+        let mut c = Canvas::new(3, 4, Rgb(10, 20, 30));
+        let layer = |c: &Canvas| Layer {
+            area: Rect::new(0, 0, 2, 2),
+            zoom: 4,
+            canvas: c.clone(),
+        };
+        let first = e.frame(&b, &[layer(&c)], 0).unwrap();
+        assert_eq!(first[3], 1, "one image");
+        // After the header and the new glyphs: place, size, zoom, then one band of all rows.
+        let u16_at = |m: &[u8], i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
+        let img = &first[14 + usize::from(u16_at(&first, 12)) * (2 + CH)..];
+        assert_eq!((u16_at(img, 8), u16_at(img, 10), img[12]), (3, 4, 4));
+        assert_eq!(
+            (u16_at(img, 14), u16_at(img, 16), u16_at(img, 18)),
+            (1, 0, 4)
+        );
+        assert_eq!(&img[20..23], &[10, 20, 30]);
+        let cells = &img[20 + 3 * 4 * 3..];
+        // The first cell run starts at cell 0 with the hole glyph.
+        assert_eq!(u16_at(cells, 6), HOLE_GLYPH);
+        // Unchanged: nothing to send.
+        assert_eq!(e.frame(&b, &[layer(&c)], 0), None);
+        // One row changes: only that band goes.
+        c.set(1, 2, Rgb(1, 1, 1));
+        let next = e.frame(&b, &[layer(&c)], 0).unwrap();
+        let img = &next[14..];
+        assert_eq!(
+            (u16_at(img, 14), u16_at(img, 16), u16_at(img, 18)),
+            (1, 2, 1)
+        );
+        assert_eq!(
+            next.len(),
+            14 + 20 + 3 * 3,
+            "one row of three pixels, no cells"
+        );
+        // The image goes away: the count says so.
+        assert_eq!(e.frame(&b, &[], 0).unwrap()[3], 0);
+    }
+
+    #[test]
     fn grids_scale_by_whole_numbers_and_follow_the_page_zoom() {
         // A 1440x813 page on a 2x screen, windowed and full screen: text one step larger
         // than one cell pixel per CSS pixel, with room for the map and the panel.
@@ -362,19 +481,19 @@ mod tests {
         e.resize(4, 2, 2);
         let mut b = buf(4, 2);
         b[(1, 0)].set_symbol("A").set_fg(Color::Rgb(255, 0, 0));
-        let first = e.frame(&b, 7).unwrap();
+        let first = e.frame(&b, &[], 7).unwrap();
         let (kind, flags, cols, rows, ack, glyphs) = header(&first);
         assert_eq!((kind, flags, cols, rows, ack), (1, 1, 4, 2, 7));
         assert_eq!(glyphs, 2, "space and A");
         assert_eq!(first.len(), 14 + 2 * 14 + 6 + 8 * 8);
-        assert_eq!(e.frame(&b, 7), None, "nothing changed");
+        assert_eq!(e.frame(&b, &[], 7), None, "nothing changed");
         assert_eq!(
-            e.frame(&b, 8).map(|m| m.len()),
+            e.frame(&b, &[], 8).map(|m| m.len()),
             Some(14),
             "only the new ack"
         );
         b[(3, 1)].set_symbol("▀").set_fg(Color::Rgb(1, 2, 3));
-        let next = e.frame(&b, 9).unwrap();
+        let next = e.frame(&b, &[], 9).unwrap();
         let (_, flags, _, _, _, glyphs) = header(&next);
         assert_eq!((flags, glyphs), (0, 1));
         // One run of one cell: the last one.
@@ -389,19 +508,19 @@ mod tests {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
         let mut b = buf(2, 1);
-        e.frame(&b, 0).unwrap();
+        e.frame(&b, &[], 0).unwrap();
         b[(0, 0)].set_fg(Color::Rgb(9, 9, 9));
-        assert_eq!(e.frame(&b, 0), None, "a space shows no foreground");
+        assert_eq!(e.frame(&b, &[], 0), None, "a space shows no foreground");
     }
 
     #[test]
     fn a_resize_sends_a_full_frame() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
-        e.frame(&buf(2, 1), 0).unwrap();
+        e.frame(&buf(2, 1), &[], 0).unwrap();
         e.resize(3, 1, 1);
-        assert_eq!(e.frame(&buf(2, 1), 0), None, "wrong size is refused");
-        let m = e.frame(&buf(3, 1), 0).unwrap();
+        assert_eq!(e.frame(&buf(2, 1), &[], 0), None, "wrong size is refused");
+        let m = e.frame(&buf(3, 1), &[], 0).unwrap();
         assert_eq!(header(&m).1, 1);
     }
 

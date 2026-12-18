@@ -6,6 +6,7 @@ pub mod font;
 pub mod palette;
 pub mod png;
 pub mod sprite;
+pub mod surface;
 pub mod term;
 pub mod title;
 
