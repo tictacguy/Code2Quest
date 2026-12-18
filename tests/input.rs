@@ -1,7 +1,7 @@
 //! Holding a direction: the walk must follow the key, not the keyboard's repeat rate, and stop
 //! when the key goes up. Synthetic key events drive the real game in the village.
 
-use code2quest::app::{App, Ctx, STEP_FRAMES, bench};
+use code2quest::app::{App, Ctx, REPEAT_WINDOW, STEP_FRAMES, bench};
 use code2quest::game::state::Dir;
 use code2quest::render::term::{Caps, ColorMode};
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -116,8 +116,35 @@ fn losing_focus_forgets_held_keys() {
     app.key(key('d', KeyEventKind::Press));
     ticks(&mut app, STEP_FRAMES);
     // What the game loop does on FocusLost.
-    app.held.clear();
+    app.keys_lost();
     let before = steps(&app);
     ticks(&mut app, 3 * STEP_FRAMES);
     assert!(steps(&app) - before <= 1);
+}
+
+#[test]
+fn without_releases_a_steady_repeat_counts_as_held_for_a_short_window() {
+    // Terminals without the kitty protocol send repeats as presses, about every 33 ms here.
+    let mut app = village(false);
+    let start = steps(&app);
+    // A tap is one step, and so is a second tap well after it.
+    app.key(key('d', KeyEventKind::Press));
+    ticks(&mut app, 3 * STEP_FRAMES);
+    assert_eq!(steps(&app) - start, 1);
+    assert_eq!(app.held_dir(), None);
+    // Held: a press, then repeats every frame.
+    let before = steps(&app);
+    for _ in 0..(4 * STEP_FRAMES) {
+        app.key(key('d', KeyEventKind::Press));
+        app.tick();
+    }
+    assert_eq!(app.held_dir(), Some(Dir::Right));
+    let walked = steps(&app) - before;
+    assert!(walked >= 4, "walked {walked}");
+    // Let go: the window runs out and the walk stops within a step.
+    ticks(&mut app, REPEAT_WINDOW as u32 + 1);
+    assert_eq!(app.held_dir(), None);
+    let stopped = steps(&app);
+    ticks(&mut app, 3 * STEP_FRAMES);
+    assert!(steps(&app) - stopped <= 1);
 }

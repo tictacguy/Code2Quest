@@ -2,7 +2,7 @@
   <img src="docs/images/logo.png" alt="Code2Quest: The Eternal Codex" width="512">
 </p>
 
-Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your terminal. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
+Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser or in your terminal. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
 
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
 
@@ -17,11 +17,19 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 | ![Thornwick by day](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
 | ![A battle against three gnawers](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
 
-Every image above is the game itself, rendered to PNG by its own art tool.
+Every image above is the game itself, rendered to PNG by its own art tool. Below, the same village in the browser:
+
+<p align="center">
+  <img src="docs/images/browser.png" alt="The village of Saltmere in a browser window: houses, a large tree, a lamp post and the party sidebar" width="720">
+</p>
+
+<p align="center">
+  <img src="docs/images/browser-walk.gif" alt="Walking around Saltmere in the browser" width="720">
+</p>
 
 ## Features
 
-- **Pixel art in the terminal.** Two pixels per character cell, true colour when available, 256 colours or a plain text mode otherwise. Maps blend grass, paths, sand and water at the pixel level, houses autotile, and nights are lit by lamps, windows and your lantern.
+- **Pixel art in the browser or the terminal.** The browser shows the game sharp at any size; the terminal draws two pixels per character cell, in true colour when available, 256 colours or a plain text mode otherwise. Maps blend grass, paths, sand and water at the pixel level, houses autotile, and nights are lit by lamps, windows and your lantern.
 - **A classic party RPG.** Eight classes, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The Archive Warden notices your habits and adapts, and tells you when it does.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
@@ -32,13 +40,23 @@ Every image above is the game itself, rendered to PNG by its own art tool.
 
 ## Getting started
 
-You need [Rust](https://rustup.rs) 1.91 or newer. The game fits any terminal, but it looks best at 120x40 or larger with true colour.
+You need [Rust](https://rustup.rs) 1.91 or newer.
 
 ```sh
 git clone https://github.com/tictacguy/Code2Quest.git
 cd Code2Quest
 cargo run --release
 ```
+
+The game opens in your default browser. It still runs in the terminal you started it from, which shows its address; keep that window open while you play. Quit from the game's menu to save and stop.
+
+- `cargo run --release -- --terminal` plays in the terminal instead (see [Terminals](#terminals)).
+- `--no-browser` only prints the address, to open it in the browser you like; `--port N` picks the port (7473, or a free one, by default).
+- Use the browser's zoom (Cmd or Ctrl with + and -) to make the game bigger or smaller, and the **Full screen** button (or a double-click) for the largest view, where the map shows its finest tiles.
+
+### Browser mode and privacy
+
+The page is served by the game itself, only to this computer (`127.0.0.1`), and only shows what the game sends. The game, your saves, your settings and any AI provider keys stay in the program; the browser never receives them. Each run creates a new random key that the page needs before it can connect: it is part of the address the game opens and prints, never written to the log, and removed from the address bar once the page has loaded. Other websites open in your browser cannot connect to the game.
 
 ### Controls
 
@@ -66,11 +84,11 @@ The game finds it on `http://localhost:11434`. Open **AI Configuration** from th
 
 ### Terminals
 
-Any terminal works. The pixels are sharpest in one that draws block characters itself instead of taking them from the font, for example Ghostty, kitty, WezTerm or Alacritty. In the VS Code terminal keep `terminal.integrated.gpuAcceleration` on `auto` or `on`: with `off` the font draws the blocks and the picture shows thin stripes and rows shifted by a pixel.
+With `--terminal`, any terminal works. It needs at least 80x24 characters (smaller windows show a notice, and Enter plays anyway) and looks best at 120x40 or larger with true colour. The pixels are sharpest in one that draws block characters itself instead of taking them from the font, for example Ghostty, kitty, WezTerm or Alacritty. In the VS Code terminal keep `terminal.integrated.gpuAcceleration` on `auto` or `on`: with `off` the font draws the blocks and the picture shows thin stripes and rows shifted by a pixel.
 
-Holding a direction walks smoothly in terminals with the kitty keyboard protocol (kitty, WezTerm, Ghostty, Alacritty and recent VS Code, for example). Elsewhere walking follows the key repeat; on macOS letter keys may not repeat in some apps, so use the arrow keys there.
+Holding a direction walks smoothly in terminals with the kitty keyboard protocol (kitty, WezTerm, Ghostty, Alacritty and recent VS Code, for example). Elsewhere walking follows the key repeat, and keeps going between repeats while they keep coming; on macOS letter keys may not repeat in some apps, so use the arrow keys there. In the browser holding a key always works.
 
-`code2quest --bench` walks around the village for ten seconds and reports frame times for your terminal.
+`code2quest --bench` walks around the village for ten seconds and reports frame times for your terminal. In browser mode the log in the data folder records frame times and sizes for each session.
 
 ### Where your saves are
 
@@ -78,7 +96,7 @@ Holding a direction walks smoothly in terminals with the kitty keyboard protocol
 - Linux: `~/.local/share/code2quest` (or `$XDG_DATA_HOME/code2quest`)
 - Windows: `%APPDATA%\code2quest`
 
-Set `C2Q_HOME` to use another folder. `C2Q_COLOR=truecolor|256|16|mono` and `C2Q_ASCII=1` force a display mode.
+Set `C2Q_HOME` to use another folder. In the terminal, `C2Q_COLOR=truecolor|256|16|mono` and `C2Q_ASCII=1` force a display mode.
 
 ## AI providers
 

@@ -82,8 +82,48 @@ pub fn ratatui_rgb(c: Color, default: Rgb) -> Rgb {
 }
 
 /// Cell size in screenshot pixels. 6x12 makes a half-block pixel square (6x6).
-const CW: usize = 6;
-const CH: usize = 12;
+pub const CW: usize = 6;
+pub const CH: usize = 12;
+
+/// The colours a cell shows: foreground and background after reverse and dim.
+pub fn cell_colors(cell: &ratatui::buffer::Cell) -> (Rgb, Rgb) {
+    let mut fg = ratatui_rgb(cell.fg, SCREEN_FG);
+    let mut bg = ratatui_rgb(cell.bg, SCREEN_BG);
+    if cell.modifier.contains(Modifier::REVERSED) {
+        std::mem::swap(&mut fg, &mut bg);
+    }
+    if cell.modifier.contains(Modifier::DIM) {
+        fg = fg.lerp(bg, 0.45);
+    }
+    (fg, bg)
+}
+
+/// The first character of a cell and whether it is bold: what decides its shape.
+pub fn cell_shape(cell: &ratatui::buffer::Cell) -> (char, bool) {
+    (
+        cell.symbol().chars().next().unwrap_or(' '),
+        cell.modifier.contains(Modifier::BOLD),
+    )
+}
+
+/// Which of a cell's 6x12 pixels take the foreground colour, one row per entry and one
+/// bit per column (bit 5 is the leftmost). The same drawing as `screenshot`, so the browser
+/// shows exactly what the screenshots do.
+pub fn cell_mask(ch: char, bold: bool) -> [u8; CH] {
+    const ON: Rgb = Rgb(255, 255, 255);
+    const OFF: Rgb = Rgb(0, 0, 0);
+    let mut c = Canvas::new(CW, CH, OFF);
+    draw_cell(&mut c, 0, 0, ch, ON, OFF, bold);
+    let mut rows = [0u8; CH];
+    for (y, row) in rows.iter_mut().enumerate() {
+        for x in 0..CW {
+            if c.get(x, y) == ON {
+                *row |= 1 << (CW - 1 - x);
+            }
+        }
+    }
+    rows
+}
 
 /// Render a terminal buffer as an image: half blocks become square pixels, box-drawing
 /// characters become lines, text uses the bitmap font.
@@ -97,27 +137,12 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
     for y in 0..area.height {
         for x in 0..area.width {
             let cell = &buf[(area.x + x, area.y + y)];
-            let mut fg = ratatui_rgb(cell.fg, SCREEN_FG);
-            let mut bg = ratatui_rgb(cell.bg, SCREEN_BG);
-            if cell.modifier.contains(Modifier::REVERSED) {
-                std::mem::swap(&mut fg, &mut bg);
-            }
-            if cell.modifier.contains(Modifier::DIM) {
-                fg = fg.lerp(bg, 0.45);
-            }
+            let (fg, bg) = cell_colors(cell);
             let ox = x as i32 * CW as i32;
             let oy = y as i32 * CH as i32;
             canvas.fill_rect(ox, oy, CW as i32, CH as i32, bg);
-            let ch = cell.symbol().chars().next().unwrap_or(' ');
-            draw_cell(
-                &mut canvas,
-                ox,
-                oy,
-                ch,
-                fg,
-                bg,
-                cell.modifier.contains(Modifier::BOLD),
-            );
+            let (ch, bold) = cell_shape(cell);
+            draw_cell(&mut canvas, ox, oy, ch, fg, bg, bold);
         }
     }
     canvas
@@ -228,6 +253,17 @@ mod tests {
         let mut out = Vec::new();
         encode(&canvas, &mut out).unwrap();
         assert_eq!(&out[..8], b"\x89PNG\r\n\x1a\n");
+    }
+
+    #[test]
+    fn masks_match_the_screenshot_drawing() {
+        assert_eq!(cell_mask(' ', false), [0; CH]);
+        let top = cell_mask('▀', false);
+        assert!(top[..CH / 2].iter().all(|r| *r == 0b111111));
+        assert!(top[CH / 2..].iter().all(|r| *r == 0));
+        let a = cell_mask('A', false);
+        assert!(a.iter().any(|r| *r != 0));
+        assert_ne!(a, cell_mask('A', true), "bold is wider");
     }
 
     #[test]

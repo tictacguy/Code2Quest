@@ -148,10 +148,12 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
         _ => {
             let g = demo_game(&app.ctx);
             app.begin(g, None);
-            app.tick();
             // Windows opened below go on top of the map, so the map must be on the stack.
+            // (The game does this after the title's key handler; ticking with an empty stack
+            // would end the game.)
             let q = std::mem::take(&mut app.queue);
             app.stack.extend(q);
+            app.tick();
             let town = first_map(&app.ctx, crate::content::MapKind::Town);
             let field = first_map(&app.ctx, crate::content::MapKind::Overworld);
             let dungeon = first_map(&app.ctx, crate::content::MapKind::Dungeon);
