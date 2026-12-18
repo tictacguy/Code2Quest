@@ -1,8 +1,8 @@
 //! The title screen as data: `assets/title.toml` lists the layers of the night scene, the
 //! intro and the logo. The format is described at the top of that file. This module reads
-//! and checks it; nothing here draws.
+//! and checks it, and draws it at a given moment.
 
-use super::Art;
+use super::{Art, Canvas, DrawOpts, Sprite};
 use serde::Deserialize;
 
 pub const PATH: &str = "assets/title.toml";
@@ -143,6 +143,93 @@ impl TitleDef {
             &self.logo.sprite
         } else {
             &self.logo.small
+        }
+    }
+}
+
+/// The frame shown `t` ms into a cycle of `frames` (all of the sprite's when empty), each
+/// `frame_ms` long, the first held `pause_ms` longer.
+fn frame_at<'a>(sp: &'a Sprite, frames: &'a [String], frame_ms: u32, pause_ms: u32, t: u64) -> &'a str {
+    let names: Vec<&str> = if frames.is_empty() {
+        sp.frames.iter().map(|f| f.name.as_str()).collect()
+    } else {
+        frames.iter().map(String::as_str).collect()
+    };
+    let first = names.first().copied().unwrap_or("base");
+    if frame_ms == 0 || names.len() < 2 {
+        return first;
+    }
+    let cycle = u64::from(pause_ms) + u64::from(frame_ms) * names.len() as u64;
+    let pos = t % cycle;
+    if pos < u64::from(pause_ms) {
+        return first;
+    }
+    let i = ((pos - u64::from(pause_ms)) / u64::from(frame_ms)) as usize;
+    names[i.min(names.len() - 1)]
+}
+
+impl TitleDef {
+    /// Draw the scene `t` ms after the title opened, on a canvas of any size: the stage is
+    /// centred and stands on the bottom edge, repeating layers fill the width, and the sky's
+    /// top colour fills whatever is above the stage. `still` (reduced animations) keeps
+    /// every layer on its first frame, with no drift and no intro.
+    pub fn draw(&self, art: &Art, c: &mut Canvas, t: u64, still: bool) {
+        let (cw, ch) = (c.width as i32, c.height as i32);
+        let (sx, sy) = ((cw - STAGE_W) / 2, ch - STAGE_H);
+        let t = if still { 0 } else { t };
+        // The camera comes down from the sky, easing out.
+        let rise = if still || self.intro.ms == 0 {
+            0.0
+        } else {
+            let p = (t as f32 / self.intro.ms as f32).min(1.0);
+            self.intro.rise as f32 * (1.0 - p).powi(3)
+        };
+        // Above the stage: the colour at the top of the first layer.
+        if let Some(first) = self.layers.first()
+            && let Some(sp) = art.sprite(&first.sprite)
+            && let Some(Some(i)) = sp.frames[0].pixels.first()
+        {
+            c.fill_rect(0, 0, cw, sy.max(0) + 1, art.palette.colors[*i as usize]);
+        }
+        for l in &self.layers {
+            let Some(sp) = art.sprite(&l.sprite) else {
+                continue;
+            };
+            let frame = if still {
+                l.frames.first().map_or(sp.frames[0].name.as_str(), String::as_str)
+            } else {
+                frame_at(sp, &l.frames, l.frame_ms, l.pause_ms, t)
+            };
+            let y = sy + l.y + (rise * l.parallax) as i32;
+            if l.repeat_x {
+                let sw = sp.width as i32;
+                let moved = (l.drift * t as f32 / 1000.0).floor() as i32;
+                let mut x = (sx + l.x + moved).rem_euclid(sw) - sw;
+                while x < cw {
+                    c.draw(&art.palette, sp, frame, x, y, DrawOpts::default());
+                    x += sw;
+                }
+            } else {
+                c.draw(&art.palette, sp, frame, sx + l.x, y, DrawOpts::default());
+            }
+        }
+        let name = self.logo_for(art, ch);
+        if let Some(sp) = art.sprite(name) {
+            let lo = &self.logo;
+            let frame = if still {
+                "base"
+            } else {
+                frame_at(sp, &lo.frames, lo.frame_ms, lo.pause_ms, t)
+            };
+            let frame = if sp.frame(frame).is_some() { frame } else { sp.frames[0].name.as_str() };
+            c.draw(
+                &art.palette,
+                sp,
+                frame,
+                (cw - sp.width as i32) / 2,
+                lo.y,
+                DrawOpts::default(),
+            );
         }
     }
 }

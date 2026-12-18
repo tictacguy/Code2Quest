@@ -128,7 +128,7 @@ impl Title {
         );
         if app.ctx.caps.pixels() && art_area.height >= 8 {
             let c = title_canvas(app, art_area, self.age);
-            paint(buf, art_area, &c, app.ctx.caps.color);
+            app.surface.paint(buf, art_area, &c, app.ctx.caps.color);
         } else {
             let lines = vec![
                 Line::from(""),
@@ -175,13 +175,22 @@ impl Title {
 /// The title art: the night scene with the wordmark over its sky.
 fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
     let art = &app.ctx.art;
-    let w = area.width as i32;
-    let h = area.height as i32 * 2;
+    let (w, h) = app.surface.size(area);
     // Pixel for pixel when there is room for the logo and a good strip of the scene; on small
-    // terminals everything is drawn twice as large and halved.
-    let scale = if w >= 100 && h >= 44 { 1 } else { 2 };
+    // terminals everything is drawn twice as large and halved. The browser always has room:
+    // it shows the art at full resolution.
+    let scale = if app.surface.images() || (w >= 100 && h >= 44) {
+        1
+    } else {
+        2
+    };
     let (cw, ch) = (w * scale, h * scale);
-    let mut c = Canvas::new(cw as usize, ch as usize, INK);
+    let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
+    if let Some(def) = &art.title {
+        // The layered scene, at the game's 30 frames a second.
+        def.draw(art, &mut c, age * 1000 / 30, !app.ctx.settings.effects);
+        return if scale == 2 { c.half() } else { c };
+    }
     if let Some(scene) = art.sprite("title_scene") {
         let frame = scene.frame_or_first("base");
         let (sw, sh) = (scene.width as i32, scene.height as i32);
