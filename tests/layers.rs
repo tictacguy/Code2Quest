@@ -1,25 +1,20 @@
 //! Map layers: what a character walks on is drawn under the character.
 
 use code2quest::app::mapdraw::Painter;
-use code2quest::app::{App, Ctx, bench};
+use code2quest::app::{App, Ctx, demo};
 use code2quest::content::Layer;
-use code2quest::render::term::{Caps, ColorMode};
 
 fn app() -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    bench::village(Ctx::boot(caps, None).expect("content loads"))
+    demo::village(Ctx::boot(None).expect("content loads"))
 }
 
 #[test]
 fn walkable_tiles_over_water_are_floors() {
     let app = app();
     let c = &app.ctx.content;
-    let wet = ["water", "swamp"];
+    let wet = |id: &str| id == "swamp" || c.tiles.iter().any(|t| t.id == id && t.water);
     for t in &c.tiles {
-        let over_water = t.ground.as_deref().is_some_and(|g| wet.contains(&g));
+        let over_water = t.ground.as_deref().is_some_and(wet);
         if t.walk && over_water {
             assert_eq!(
                 t.layer,

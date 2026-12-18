@@ -1,17 +1,15 @@
-//! Drawing the exploration screen: the map as pixel art (or as text on simple terminals), the
-//! party and NPCs, day and night light, and the sidebar.
+//! Drawing the exploration screen: the map as pixel art, the party and NPCs, day and night
+//! light, and the sidebar.
 
 use super::mapdraw::Item;
 use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::render::Light;
-use crate::render::term::paint;
-use crate::render::{Art, Canvas, DrawOpts, Rgb};
+use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
 use crate::ui::{self, INK, NIGHT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
@@ -29,25 +27,77 @@ pub fn dir_frame(dir: Dir, step: bool) -> String {
     format!("{}_{}", dir.name(), if step { 1 } else { 0 })
 }
 
-/// Whether the map is drawn with 16 px tiles (else 8 px). The browser always shows them.
-pub fn large_tiles(app: &App, area: Rect) -> bool {
-    if app.surface.images() {
-        return true;
-    }
-    match app.ctx.settings.zoom.as_str() {
-        "large" => true,
-        "compact" => false,
-        _ => area.width >= 13 * 16 && area.height * 2 >= 9 * 16,
+/// How a person is moving, for picking a frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Motion {
+    /// Standing. `bob` shows the step frame for a moment (people with only two frames per
+    /// direction); `beat` counts the idle animation's beats.
+    Still { bob: bool, beat: u64 },
+    /// Walking. `step` is the two-frame pose (the step frame on every other tile); `quarter`
+    /// is the place in a two-tile cycle, 0 to 3, for people with four frames per direction.
+    Walk { step: bool, quarter: u32 },
+}
+
+/// The frame a person shows. Every person has `<dir>_0` and `<dir>_1`; `<dir>_2` and `<dir>_3`
+/// (a four-frame walk, `_3` falling back to `_1`) and `<dir>_idle_0` and `<dir>_idle_1` (an
+/// idle animation) are optional, and without them the person moves as before.
+pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
+    let d = dir.name();
+    let has = |f: &str| sp.is_some_and(|s| s.frame(f).is_some());
+    match motion {
+        Motion::Walk { quarter, .. } if has(&format!("{d}_2")) => {
+            let q = quarter % 4;
+            let want = format!("{d}_{q}");
+            if has(&want) {
+                want
+            } else {
+                format!("{d}_{}", q % 2)
+            }
+        }
+        Motion::Walk { step, .. } => dir_frame(dir, step),
+        Motion::Still { beat, .. } if has(&format!("{d}_idle_0")) => {
+            let second = format!("{d}_idle_1");
+            if beat % 2 == 1 && has(&second) {
+                second
+            } else {
+                format!("{d}_idle_0")
+            }
+        }
+        Motion::Still { bob, .. } => dir_frame(dir, bob),
     }
 }
 
-pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
-    let Some(s) = app.session.as_ref() else {
-        return;
-    };
-    let t = &app.ctx.theme;
-    let wide = area.width >= 100 && area.height >= 20;
-    let (map_area, side) = if wide {
+/// A person whose tile has its top left at world pixel (`x`, `y`), step offset included. The
+/// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
+/// size: a taller one reaches up into the tile above and a wider one spills over both sides,
+/// without taking more room on the map. It is sorted by its feet like everything else.
+pub fn person_item(
+    art: &Art,
+    sprite: &str,
+    recolor: Vec<(u8, u8)>,
+    (x, y): (i32, i32),
+    frame: String,
+) -> Item {
+    let (w, h) = art
+        .sprite(sprite)
+        .map_or((TILE, TILE), |s| (s.width as i32, s.height as i32));
+    let feet = y + TILE;
+    Item {
+        feet,
+        x: x + TILE / 2 - w / 2,
+        y: feet - h,
+        sprite: sprite.to_string(),
+        frame,
+        recolor,
+        shadow: Some((x + TILE / 2, feet - 1, (w * 5 / 16).max(3))),
+    }
+}
+
+/// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
+/// under the map instead. Windows opened over the map stay inside the map, so the sidebar
+/// keeps showing whole.
+pub fn layout(area: Rect) -> (Rect, Option<Rect>) {
+    if area.width >= 100 && area.height >= 20 {
         let sw = 32;
         (
             Rect::new(area.x, area.y, area.width - sw, area.height),
@@ -58,14 +108,17 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
             Rect::new(area.x, area.y, area.width, area.height.saturating_sub(2)),
             None,
         )
-    };
-    if app.ctx.caps.pixels() {
-        let canvas = map_canvas(app, s, map_area);
-        app.surface
-            .paint(buf, map_area, &canvas, app.ctx.caps.color);
-    } else {
-        draw_ascii(app, s, buf, map_area);
     }
+}
+
+pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
+    let Some(s) = app.session.as_ref() else {
+        return;
+    };
+    let t = &app.ctx.theme;
+    let (map_area, side) = layout(area);
+    let canvas = map_canvas(app, s, map_area);
+    app.surface.paint(buf, map_area, &canvas);
     match side {
         Some(r) => sidebar(app, s, buf, r),
         None => {
@@ -101,19 +154,10 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
-    let large = large_tiles(app, area);
-    // Work at 16 px per tile and halve at the end for the compact zoom.
-    let scale = if large { 1 } else { 2 };
-    let (w, h) = app.surface.size(area);
-    let cw = w * scale;
-    let ch = h * scale;
+    let (cw, ch) = app.surface.size(area);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
-    // The compact zoom halves the canvas in 2x2 blocks. Keeping the camera and everything
-    // that moves on even pixels makes every block cover the same art pixels from frame to
-    // frame; otherwise outlines and sprites change shape as the camera scrolls.
-    let snap = |v: i32| if large { v } else { v - v.rem_euclid(2) };
 
     // Player pixel position, including a step in progress.
     let (mut px, mut py) = (g.x * TILE, g.y * TILE);
@@ -124,19 +168,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         px += ox;
         py += oy;
     }
-    let (px, py) = (snap(px), snap(py));
     let map_w = f.width * TILE;
     let map_h = f.height * TILE;
-    let cam_x = snap(if map_w <= cw {
+    let cam_x = if map_w <= cw {
         -(cw - map_w) / 2
     } else {
         (px + TILE / 2 - cw / 2).clamp(0, map_w - cw)
-    });
-    let cam_y = snap(if map_h <= ch {
+    };
+    let cam_y = if map_h <= ch {
         -(ch - map_h) / 2
     } else {
         (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
-    });
+    };
 
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
@@ -150,8 +193,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     painter.paint_floor(&mut c, cam_x, cam_y, win);
     painter.paint_structures(&mut c, cam_x, cam_y, win);
 
-    // Objects, chests and people, sorted by their feet so nearer ones overlap.
+    // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
+    items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
         if chest.hidden && !opened {
@@ -171,39 +215,52 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             });
         }
     }
-    let person = |sprite: &str, recolor: Vec<(u8, u8)>, x: i32, y: i32, frame: String| Item {
-        feet: y + TILE,
-        x,
-        y,
-        sprite: sprite.to_string(),
-        frame,
-        recolor,
-        shadow: Some((x + TILE / 2, y + TILE - 1, 5)),
-    };
     for n in &f.npcs {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
         let (ox, oy) = step_offset(n.facing, n.step_anim, 6);
-        let stepping = n.step_anim > 0 && n.step_anim < 4;
-        let idle_bob = n.wander == 0 && (app.frame / 24 + n.home.0 as u64).is_multiple_of(4);
-        items.push(person(
+        let beat = app.frame / 24 + n.home.0 as u64;
+        let motion = if n.step_anim > 0 {
+            // The tile's parity changes with every step, so it tells the two steps of a cycle
+            // apart; the second half of a step is the step frame.
+            let second_half = n.step_anim < 4;
+            Motion::Walk {
+                step: second_half,
+                quarter: 2 * (n.x + n.y).rem_euclid(2) as u32 + u32::from(second_half),
+            }
+        } else {
+            Motion::Still {
+                bob: n.wander == 0 && beat.is_multiple_of(4),
+                beat,
+            }
+        };
+        items.push(person_item(
+            art,
             &def.sprite,
             recolor_map(art, &def.recolor),
-            snap(n.x * TILE + ox),
-            snap(n.y * TILE + oy),
-            dir_frame(n.facing, stepping || idle_bob),
+            (n.x * TILE + ox, n.y * TILE + oy),
+            person_frame(art.sprite(&def.sprite), n.facing, motion),
         ));
     }
     let hero = g.hero();
-    let alt = walking.is_some() && g.steps % 2 == 1;
+    let motion = match walking {
+        Some(w) => Motion::Walk {
+            step: g.steps % 2 == 1,
+            quarter: 2 * (g.steps % 2) as u32 + u32::from(w.frame * 2 >= STEP_FRAMES),
+        },
+        None => Motion::Still {
+            bob: false,
+            beat: app.frame / 24,
+        },
+    };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
-    items.push(person(
+    items.push(person_item(
+        art,
         &hero.sprite,
         recolor_map(art, &hero.recolor),
-        px,
-        py,
-        dir_frame(g.facing, alt),
+        (px, py),
+        person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
     super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
 
@@ -246,65 +303,24 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         lights.push(lantern(64.0));
         c.lit(INK, 0.6, &lights);
     }
-    if large { c } else { c.half() }
-}
-
-fn draw_ascii(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
-    let content = &app.ctx.content;
-    let t = &app.ctx.theme;
-    let f = &s.field;
-    let g = &s.g;
-    // Two columns per tile keeps the map roughly square.
-    let cols = (area.width / 2) as i32;
-    let rows = area.height as i32;
-    let cam_x = (g.x - cols / 2).clamp(0, (f.width - cols).max(0));
-    let cam_y = (g.y - rows / 2).clamp(0, (f.height - rows).max(0));
-    for ry in 0..rows {
-        for rx in 0..cols {
-            let (tx, ty) = (cam_x + rx, cam_y + ry);
-            let Some(idx) = f.tile(tx, ty) else {
-                continue;
-            };
-            let def = content.tile(idx);
-            let mut glyph = def.glyph.to_string();
-            let mut color = app.ctx.art.color(&def.color);
-            if let Some(ch) = f.chest_at(tx, ty)
-                && (!ch.hidden || g.chests.contains(&ch.id))
-            {
-                glyph = "=".into();
-                color = ui::LEMON;
+    // Indoors there is nothing past the walls: the room sits in black.
+    if f.kind == MapKind::Interior {
+        let black = crate::render::Rgb(0, 0, 0);
+        for y in 0..c.height as i32 {
+            for x in 0..c.width as i32 {
+                let (wx, wy) = (x + cam_x, y + cam_y);
+                if wx < 0 || wy < 0 || wx >= map_w || wy >= map_h {
+                    c.set(x, y, black);
+                }
             }
-            if let Some(n) = f.npc_at(tx, ty) {
-                let name = content
-                    .npcs
-                    .get(&f.npcs[n].npc)
-                    .map(|d| d.name.chars().next().unwrap_or('N'))
-                    .unwrap_or('N');
-                glyph = name.to_string();
-                color = ui::LEMON;
-            }
-            if (tx, ty) == (g.x, g.y) {
-                glyph = "@".into();
-                color = Rgb(255, 255, 255);
-            }
-            let style = if t.mode == crate::render::term::ColorMode::Mono {
-                Style::default()
-            } else {
-                Style::default().fg(t.color(color))
-            };
-            let x = area.x + (rx * 2) as u16;
-            let y = area.y + ry as u16;
-            buf.set_string(x, y, &glyph, style);
         }
     }
+    c
 }
 
-/// Rows of the sidebar's minimap: only with pixels and when the panel has room to spare
-/// after the party, the goal and a few messages.
-fn minimap_rows(app: &App, s: &Session, inner: Rect, used: u16) -> u16 {
-    if !app.ctx.caps.pixels() {
-        return 0;
-    }
+/// Rows of the sidebar's minimap: only when the panel has room to spare after the party,
+/// the goal and a few messages.
+fn minimap_rows(s: &Session, inner: Rect, used: u16) -> u16 {
     let free = inner.height.saturating_sub(used + 1 + 6);
     // Two tiles per row; no taller than the map or a third of the panel.
     let want = (s.field.height as u16)
@@ -352,7 +368,7 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
     if (app.frame / 15).is_multiple_of(2) {
         c.set(g.x - ox, g.y - oy, Rgb(255, 255, 255));
     }
-    paint(buf, rect, &c, app.ctx.caps.color);
+    app.surface.paint_small(buf, rect, &c);
 }
 
 fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
@@ -403,7 +419,7 @@ fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
     // A map of the area around the party fills a tall panel, above the help line.
     let used = lines.len() as u16;
-    let map_rows = minimap_rows(app, s, inner, used);
+    let map_rows = minimap_rows(s, inner, used);
     if map_rows > 0 {
         let rect = Rect::new(
             inner.x,
@@ -514,4 +530,134 @@ pub fn sprite_canvas(
         },
     );
     Some(c)
+}
+
+/// A face for dialogue: the top of the front-facing frame, as tall as the sprite is wide (the
+/// whole of a 16 x 16 sprite, head and shoulders of a taller one), on `bg`. A missing sprite
+/// gives an empty 16 x 16 square.
+pub fn portrait_canvas(art: &Art, sprite: &str, recolor: &[(char, char)], bg: Rgb) -> Canvas {
+    let Some(sp) = art.sprite(sprite) else {
+        return Canvas::new(16, 16, bg);
+    };
+    let mut c = Canvas::new(sp.width, sp.width.min(sp.height), bg);
+    let map = recolor_map(art, recolor);
+    c.draw(
+        &art.palette,
+        sp,
+        "down_0",
+        0,
+        0,
+        DrawOpts {
+            recolor: Some(&map),
+            ..Default::default()
+        },
+    );
+    c
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render::{Palette, SpriteBook};
+
+    /// A sprite of `w` x `h` with the given frames, all filled with ink.
+    fn sprite_text(name: &str, w: usize, h: usize, frames: &[&str]) -> String {
+        let mut t = format!("sprite {name}\nsize {w} {h}\n");
+        for f in frames {
+            t.push_str(&format!("frame {f}\n"));
+            for _ in 0..h {
+                t.push_str(&"K".repeat(w));
+                t.push('\n');
+            }
+        }
+        t
+    }
+
+    fn art(sprites: &[String]) -> Art {
+        let palette = Palette::parse("[[color]]\nkey='K'\nname='ink'\nhex='#000000'").unwrap();
+        let mut book = SpriteBook::default();
+        for (i, s) in sprites.iter().enumerate() {
+            book.add_file(&format!("t{i}"), s, &palette).unwrap();
+        }
+        Art {
+            palette,
+            sprites: book,
+            title: None,
+        }
+    }
+
+    #[test]
+    fn people_stand_on_their_tile_whatever_their_size() {
+        let a = art(&[
+            sprite_text("small", 16, 16, &["down_0"]),
+            sprite_text("tall", 24, 26, &["down_0"]),
+            sprite_text("big", 32, 48, &["down_0"]),
+        ]);
+        // The tile at (2, 3): top left (32, 48), bottom edge at 64, centre x 40.
+        let at = (32, 48);
+        let small = person_item(&a, "small", Vec::new(), at, "down_0".into());
+        assert_eq!((small.x, small.y, small.feet), (32, 48, 64), "as before");
+        assert_eq!(small.shadow, Some((40, 63, 5)));
+        let tall = person_item(&a, "tall", Vec::new(), at, "down_0".into());
+        assert_eq!((tall.x, tall.y, tall.feet), (28, 38, 64));
+        let big = person_item(&a, "big", Vec::new(), at, "down_0".into());
+        assert_eq!((big.x, big.y, big.feet), (24, 16, 64));
+        assert_eq!(big.shadow, Some((40, 63, 10)));
+        // Sorted by the feet: a tall person one row down is drawn over a short one above.
+        let below = person_item(&a, "big", Vec::new(), (32, 64), "down_0".into());
+        assert!(below.feet > small.feet);
+    }
+
+    #[test]
+    fn optional_frames_fall_back_to_the_two_frame_walk() {
+        let a = art(&[
+            sprite_text("two", 16, 16, &["down_0", "down_1"]),
+            sprite_text("four", 16, 16, &["down_0", "down_1", "down_2", "down_3"]),
+            sprite_text("three", 16, 16, &["down_0", "down_1", "down_2"]),
+            sprite_text(
+                "idle",
+                16,
+                16,
+                &["down_0", "down_1", "down_idle_0", "down_idle_1"],
+            ),
+        ]);
+        let walk = |step, quarter| Motion::Walk { step, quarter };
+        let still = |bob, beat| Motion::Still { bob, beat };
+        let f = |name: &str, m| person_frame(a.sprite(name), Dir::Down, m);
+        // Two frames: exactly as before, whatever the quarter.
+        assert_eq!(f("two", walk(false, 3)), "down_0");
+        assert_eq!(f("two", walk(true, 0)), "down_1");
+        assert_eq!(f("two", still(true, 1)), "down_1");
+        assert_eq!(f("two", still(false, 1)), "down_0");
+        // Four frames: one per quarter of the cycle.
+        for q in 0..4 {
+            assert_eq!(f("four", walk(q % 2 == 1, q)), format!("down_{q}"));
+        }
+        // A missing third step frame falls back to the first.
+        assert_eq!(f("three", walk(true, 3)), "down_1");
+        // Idle frames take over from the bob.
+        assert_eq!(f("idle", still(true, 0)), "down_idle_0");
+        assert_eq!(f("idle", still(false, 1)), "down_idle_1");
+        // An unknown sprite still names a frame.
+        assert_eq!(f("missing", walk(true, 2)), "down_1");
+    }
+
+    #[test]
+    fn portraits_are_the_top_of_the_front_frame() {
+        let bg = Rgb(9, 9, 9);
+        let a = art(&[
+            sprite_text("small", 16, 16, &["down_0"]),
+            sprite_text("tall", 24, 26, &["down_0"]),
+            sprite_text("big", 32, 48, &["down_0"]),
+        ]);
+        let size = |n| {
+            let c = portrait_canvas(&a, n, &[], bg);
+            (c.width, c.height, c.get(0, 0))
+        };
+        let ink = Rgb(0, 0, 0);
+        assert_eq!(size("small"), (16, 16, ink));
+        assert_eq!(size("tall"), (24, 24, ink));
+        assert_eq!(size("big"), (32, 32, ink));
+        assert_eq!(size("missing"), (16, 16, bg));
+    }
 }

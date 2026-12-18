@@ -7,12 +7,18 @@
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Code2Quest: a turn-based fantasy RPG with pixel art, played in your browser.">
 <title>Code2Quest</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <link rel="stylesheet" href="app.css">
 <script src="app.js" defer></script>
 </head>
 <body data-mode="online">
 <div id="stage"><canvas id="screen" aria-label="Code2Quest game screen"></canvas></div>
 <p id="status" role="status">Loading the game...</p>
+<div id="desktop-only" hidden>
+<p><strong>Code2Quest is played with a keyboard on a computer.</strong></p>
+<p>Open this page on your desktop or laptop to play.</p>
+<p>The code, and how to play it on your own computer, are at <a href="https://github.com/tictacguy/Code2Quest" rel="noopener">github.com/tictacguy/Code2Quest</a>.</p>
+</div>
 <div id="banner" role="note">
 <p>This online version can't save your progress. To keep your game, play it on your computer: install Rust, then run <code>git clone https://github.com/tictacguy/Code2Quest</code>, <code>cd Code2Quest</code> and <code>cargo run --release</code>.</p>
 <button id="banner-close" type="button" tabindex="-1" aria-label="Close this note" title="Close">X</button>

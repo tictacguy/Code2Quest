@@ -1,8 +1,7 @@
 //! Browser mode end to end: the real server on a free port, the real game loop, and a
 //! WebSocket client standing in for the page. Everything stays on 127.0.0.1.
 
-use code2quest::app::{Ctx, bench};
-use code2quest::render::term::{Caps, ColorMode};
+use code2quest::app::{Ctx, demo};
 use code2quest::web;
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -21,11 +20,7 @@ struct Game {
 }
 
 fn start() -> Game {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    let app = bench::village(Ctx::boot(caps, None).expect("content loads"));
+    let app = demo::village(Ctx::boot(None).expect("content loads"));
     let server = web::server::Server::bind(Some(0)).expect("a free port");
     let port = server.port;
     let url = server.url();
@@ -241,11 +236,7 @@ fn a_stop_from_the_terminal_saves_the_game_and_tells_the_page() {
     let dir = std::env::temp_dir().join(format!("c2q-web-stop-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    let app = bench::village(Ctx::boot(caps, Some(dir.clone())).expect("content loads"));
+    let app = demo::village(Ctx::boot(Some(dir.clone())).expect("content loads"));
     let server = web::server::Server::bind(Some(0)).unwrap();
     let port = server.port;
     let token = server.url().split("#t=").nth(1).unwrap().to_string();

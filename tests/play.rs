@@ -6,7 +6,6 @@ use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
-use code2quest::render::term::{Caps, ColorMode};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
@@ -28,11 +27,7 @@ impl Drop for TempDir {
 }
 
 fn boot(dir: &TempDir) -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    App::new(Ctx::boot(caps, Some(dir.0.clone())).expect("content loads"))
+    App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"))
 }
 
 fn top(app: &App) -> &'static str {
@@ -549,4 +544,42 @@ fn rs_files(dir: &std::path::Path) -> Vec<PathBuf> {
         }
     }
     out
+}
+
+#[test]
+fn windows_over_the_map_leave_the_sidebar_whole() {
+    let dir = TempDir::new("sidebar");
+    let mut app = new_game(&dir);
+    for _ in 0..10 {
+        if top(&app) == "explore" {
+            break;
+        }
+        app.press(Act::Confirm);
+        ticks(&mut app, 12);
+    }
+    assert_eq!(top(&app), "explore");
+    // 160 columns: a 128-column map and a 32-column sidebar.
+    let (w, h) = (160, 45);
+    let side = |buf: &ratatui::buffer::Buffer| {
+        let mut s = String::new();
+        for y in 0..h {
+            for x in w - 32..w {
+                s.push_str(buf[(x, y)].symbol());
+            }
+            s.push('\n');
+        }
+        s
+    };
+    let bare = side(&demo::render(&app, w, h));
+    assert!(bare.contains("HP"), "the sidebar shows the party:\n{bare}");
+    for (act, name) in [(Act::Menu, "menu"), (Act::Help, "help")] {
+        app.press(act);
+        ticks(&mut app, 12);
+        assert_ne!(top(&app), "explore", "{name} opens a window");
+        let shown = demo::render(&app, w, h);
+        assert_eq!(side(&shown), bare, "the {name} window covers the sidebar");
+        app.press(Act::Cancel);
+        ticks(&mut app, 12);
+        assert_eq!(top(&app), "explore");
+    }
 }

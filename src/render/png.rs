@@ -1,5 +1,5 @@
-//! PNG output: pixel canvases (sprites, tiles, the logo) and whole terminal buffers
-//! (screenshots). This is how the art is checked by eye, and how README images are made.
+//! PNG output: pixel canvases (sprites, tiles, the logo) and whole screens as the browser
+//! shows them (screenshots). This is how the art is checked by eye, and how README images are made.
 
 use super::canvas::Canvas;
 use super::font::{GLYPH_H, GLYPH_W, glyph};
@@ -81,7 +81,7 @@ pub fn ratatui_rgb(c: Color, default: Rgb) -> Rgb {
     }
 }
 
-/// Cell size in screenshot pixels. 6x12 makes a half-block pixel square (6x6).
+/// Cell size in pixels at scale 1. 6x12 makes half a cell square (6x6).
 pub const CW: usize = 6;
 pub const CH: usize = 12;
 
@@ -131,8 +131,9 @@ pub fn drawable(ch: char) -> bool {
     ch == ' ' || cell_mask(ch) != cell_mask('\u{E0FF}')
 }
 
-/// Render a terminal buffer as an image: half blocks become square pixels, box-drawing
-/// characters become lines, text uses the bitmap font.
+/// Render the cell grid as an image at scale 1: block characters become pixels, box-drawing
+/// characters become lines, text uses the bitmap font. Art images are added by
+/// `browser_shot`.
 pub fn screenshot(buf: &Buffer) -> Canvas {
     let area = buf.area;
     let mut canvas = Canvas::new(

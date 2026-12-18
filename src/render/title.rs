@@ -1,8 +1,8 @@
 //! The title screen as data: `assets/title.toml` lists the layers of the night scene, the
 //! intro and the logo. The format is described at the top of that file. This module reads
-//! and checks it; nothing here draws.
+//! and checks it, and draws it at a given moment.
 
-use super::Art;
+use super::{Art, Canvas, DrawOpts, Sprite};
 use serde::Deserialize;
 
 pub const PATH: &str = "assets/title.toml";
@@ -143,6 +143,117 @@ impl TitleDef {
             &self.logo.sprite
         } else {
             &self.logo.small
+        }
+    }
+}
+
+impl TitleDef {
+    /// Top of a logo `logo_h` px tall: on tall canvases it comes down to end where the calm
+    /// rows end, so it stays with the scene instead of floating at the top; never above `y`.
+    fn logo_y(&self, logo_h: i32, canvas_h: i32) -> i32 {
+        self.logo
+            .y
+            .max(canvas_h - STAGE_H + self.stage.calm - logo_h)
+    }
+}
+
+/// The frame shown `t` ms into a cycle of `frames` (all of the sprite's when empty), each
+/// `frame_ms` long, the first held `pause_ms` longer.
+fn frame_at<'a>(
+    sp: &'a Sprite,
+    frames: &'a [String],
+    frame_ms: u32,
+    pause_ms: u32,
+    t: u64,
+) -> &'a str {
+    let names: Vec<&str> = if frames.is_empty() {
+        sp.frames.iter().map(|f| f.name.as_str()).collect()
+    } else {
+        frames.iter().map(String::as_str).collect()
+    };
+    let first = names.first().copied().unwrap_or("base");
+    if frame_ms == 0 || names.len() < 2 {
+        return first;
+    }
+    let cycle = u64::from(pause_ms) + u64::from(frame_ms) * names.len() as u64;
+    let pos = t % cycle;
+    if pos < u64::from(pause_ms) {
+        return first;
+    }
+    let i = ((pos - u64::from(pause_ms)) / u64::from(frame_ms)) as usize;
+    names[i.min(names.len() - 1)]
+}
+
+impl TitleDef {
+    /// Draw the scene `t` ms after the title opened, on a canvas of any size: the stage is
+    /// centred and stands on the bottom edge, repeating layers fill the width, and the sky's
+    /// top colour fills whatever is above the stage. The logo sits just above the end of the
+    /// calm rows, never higher than `y` from the top. `still` (reduced animations) keeps
+    /// every layer on its first frame, with no drift and no intro.
+    pub fn draw(&self, art: &Art, c: &mut Canvas, t: u64, still: bool) {
+        let (cw, ch) = (c.width as i32, c.height as i32);
+        let (sx, sy) = ((cw - STAGE_W) / 2, ch - STAGE_H);
+        let t = if still { 0 } else { t };
+        // The camera comes down from the sky, easing out.
+        let rise = if still || self.intro.ms == 0 {
+            0.0
+        } else {
+            let p = (t as f32 / self.intro.ms as f32).min(1.0);
+            self.intro.rise as f32 * (1.0 - p).powi(3)
+        };
+        // Above the stage: the colour at the top of the first layer.
+        if let Some(first) = self.layers.first()
+            && let Some(sp) = art.sprite(&first.sprite)
+            && let Some(Some(i)) = sp.frames[0].pixels.first()
+        {
+            c.fill_rect(0, 0, cw, sy.max(0) + 1, art.palette.colors[*i as usize]);
+        }
+        for l in &self.layers {
+            let Some(sp) = art.sprite(&l.sprite) else {
+                continue;
+            };
+            let frame = if still {
+                l.frames
+                    .first()
+                    .map_or(sp.frames[0].name.as_str(), String::as_str)
+            } else {
+                frame_at(sp, &l.frames, l.frame_ms, l.pause_ms, t)
+            };
+            let y = sy + l.y + (rise * l.parallax) as i32;
+            if l.repeat_x {
+                let sw = sp.width as i32;
+                let moved = (l.drift * t as f32 / 1000.0).floor() as i32;
+                let mut x = (sx + l.x + moved).rem_euclid(sw) - sw;
+                while x < cw {
+                    c.draw(&art.palette, sp, frame, x, y, DrawOpts::default());
+                    x += sw;
+                }
+            } else {
+                c.draw(&art.palette, sp, frame, sx + l.x, y, DrawOpts::default());
+            }
+        }
+        let name = self.logo_for(art, ch);
+        if let Some(sp) = art.sprite(name) {
+            let lo = &self.logo;
+            let frame = if still {
+                "base"
+            } else {
+                frame_at(sp, &lo.frames, lo.frame_ms, lo.pause_ms, t)
+            };
+            let frame = if sp.frame(frame).is_some() {
+                frame
+            } else {
+                sp.frames[0].name.as_str()
+            };
+            let y = self.logo_y(sp.height as i32, ch);
+            c.draw(
+                &art.palette,
+                sp,
+                frame,
+                (cw - sp.width as i32) / 2,
+                y,
+                DrawOpts::default(),
+            );
         }
     }
 }
@@ -313,6 +424,38 @@ frame_ms = 80
     }
 
     #[test]
+    fn frames_cycle_with_a_pause_on_the_first() {
+        let a = art();
+        let sky = a.sprite("t_sky").unwrap();
+        let both = vec!["f0".to_string(), "f1".to_string()];
+        // 700 ms per frame, the first held 6 s longer: a cycle of 7.4 s.
+        assert_eq!(frame_at(sky, &both, 700, 6000, 0), "f0");
+        assert_eq!(frame_at(sky, &both, 700, 6000, 6650), "f0");
+        assert_eq!(frame_at(sky, &both, 700, 6000, 6750), "f1");
+        assert_eq!(frame_at(sky, &both, 700, 6000, 7450), "f0");
+        // No time per frame, or no list, keeps the first frame of the sprite.
+        assert_eq!(frame_at(sky, &both, 0, 0, 5000), "f0");
+        assert_eq!(frame_at(sky, &[], 100, 0, 150), "f1");
+    }
+
+    #[test]
+    fn draws_on_any_canvas_and_holds_still_when_asked() {
+        let a = art();
+        let t = TitleDef::parse(GOOD).unwrap();
+        for (w, h) in [(1, 1), (40, 20), (256, 112), (500, 300)] {
+            let mut c = Canvas::new(w, h, crate::ui::INK);
+            t.draw(&a, &mut c, 1234, false);
+        }
+        // Reduced animations: the same picture at any time, the intro already done.
+        let shot = |ms| {
+            let mut c = Canvas::new(300, 200, crate::ui::INK);
+            t.draw(&a, &mut c, ms, true);
+            c
+        };
+        assert!(shot(0) == shot(99_999));
+    }
+
+    #[test]
     fn the_big_logo_needs_room_above_the_stage() {
         let t = TitleDef::parse(GOOD).unwrap();
         let a = art();
@@ -321,5 +464,16 @@ frame_ms = 80
         assert_eq!(t.logo_for(&a, 117), "t_logo_small");
         assert_eq!(t.logo_for(&a, 300), "t_logo");
         assert_eq!(t.logo_for(&a, 60), "t_logo_small");
+    }
+
+    #[test]
+    fn the_logo_rests_on_the_calm_rows_of_a_tall_canvas() {
+        let t = TitleDef::parse(GOOD).unwrap();
+        // Just tall enough: the logo is at y and ends at the calm rows.
+        assert_eq!(t.logo_y(48, 118), 2);
+        // Taller: it comes down with the stage, still ending at the calm rows.
+        assert_eq!(t.logo_y(48, 300), 300 - 112 + 44 - 48);
+        // Too short for it: it never goes above y.
+        assert_eq!(t.logo_y(48, 60), 2);
     }
 }

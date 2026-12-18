@@ -83,6 +83,36 @@ body {
   cursor: pointer;
 }
 
+/* Online on a phone or tablet: the game needs a keyboard. */
+#desktop-only {
+  box-sizing: border-box;
+  max-width: min(520px, 90vw);
+  padding: 20px 24px;
+  border: 1px solid #6b5a2e;
+  border-radius: 8px;
+  background: rgba(20, 16, 10, 0.94);
+  color: #f1e4c2;
+  font-size: 17px;
+  text-align: center;
+}
+
+#desktop-only[hidden] {
+  display: none;
+}
+
+#desktop-only p {
+  margin: 0 0 10px;
+}
+
+#desktop-only p:last-child {
+  margin: 0;
+  font-size: 15px;
+}
+
+#desktop-only a {
+  color: #f6d27a;
+}
+
 /* Online only: the note that this version does not save. */
 #banner {
   position: fixed;

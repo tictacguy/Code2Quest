@@ -5,7 +5,7 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::game::Character;
+use code2quest::game::{Character, DayPhase, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -726,4 +726,131 @@ fn the_rootmother_is_hard_but_possible_after_the_chapter() {
         "rootmother win rate {:.0}%",
         rate * 100.0
     );
+}
+
+/// One way to close a quest in dialogue: who, behind which conditions, through which nodes.
+struct Ending {
+    npc: String,
+    when: Vec<String>,
+    nodes: BTreeSet<String>,
+    closing: String,
+}
+
+/// Every action a dialogue node can run, its own and its choices'.
+fn node_actions(n: &code2quest::content::Node) -> impl Iterator<Item = Action> + '_ {
+    n.actions
+        .iter()
+        .chain(n.choices.iter().flat_map(|ch| ch.actions.iter()))
+        .filter_map(|a| parse_action(a).ok())
+}
+
+/// A quest that can be closed in more than one place (the player picks who to give the thing
+/// to) must close exactly once: every way in needs the quest to be active, the ways must rule
+/// each other out, and the rewards are paid only by the node that closes the quest.
+#[test]
+fn quests_with_several_endings_close_once() {
+    let c = content();
+    // The nodes reachable from a talk entry through `go` and choices.
+    let reachable = |npc: &code2quest::content::NpcDef, start: &str| {
+        let mut seen = BTreeSet::from([start.to_string()]);
+        let mut queue = VecDeque::from([start.to_string()]);
+        while let Some(id) = queue.pop_front() {
+            let Some(n) = npc.nodes.get(&id) else {
+                continue;
+            };
+            let next =
+                n.go.iter()
+                    .chain(n.choices.iter().filter_map(|ch| ch.go.as_ref()));
+            for g in next {
+                if seen.insert(g.clone()) {
+                    queue.push_back(g.clone());
+                }
+            }
+        }
+        seen
+    };
+    let closes = |n: &code2quest::content::Node, q: &str| {
+        node_actions(n).any(|a| matches!(a, Action::QuestDone(ref x) if x == q))
+    };
+    let mut endings: BTreeMap<String, Vec<Ending>> = BTreeMap::new();
+    for (npc_id, npc) in &c.npcs {
+        for entry in &npc.talk {
+            let nodes = reachable(npc, &entry.node);
+            for id in &nodes {
+                for a in node_actions(&npc.nodes[id]) {
+                    if let Action::QuestDone(q) = a {
+                        endings.entry(q).or_default().push(Ending {
+                            npc: npc_id.clone(),
+                            when: entry.when.clone(),
+                            nodes: nodes.clone(),
+                            closing: id.clone(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    let mut problems = Vec::new();
+    for (q, ways) in &endings {
+        let distinct: BTreeSet<(&String, &String)> =
+            ways.iter().map(|e| (&e.npc, &e.closing)).collect();
+        if distinct.len() < 2 {
+            continue;
+        }
+        let active = format!("quest:{q}=active");
+        for e in ways {
+            if !e.when.contains(&active) {
+                problems.push(format!(
+                    "{q}: {}/{} can be reached without {active}",
+                    e.npc, e.closing
+                ));
+            }
+            // Gold and items are paid only where the quest closes, so only once.
+            for id in &e.nodes {
+                let n = &c.npcs[&e.npc].nodes[id];
+                let pays = node_actions(n).any(|a| matches!(a, Action::Gold(_) | Action::Give(..)));
+                if pays && !closes(n, q) {
+                    problems.push(format!("{q}: {}/{id} pays before the quest closes", e.npc));
+                }
+            }
+        }
+        // Every pair of ways into different endings must contradict each other on some
+        // condition, so that after one choice the other way is shut.
+        for (i, a) in ways.iter().enumerate() {
+            for b in &ways[i + 1..] {
+                if (&a.npc, &a.closing) == (&b.npc, &b.closing) {
+                    continue;
+                }
+                let excludes = a.when.iter().any(|x| {
+                    b.when.contains(&format!("!{x}"))
+                        || x.strip_prefix('!')
+                            .is_some_and(|y| b.when.iter().any(|z| z == y))
+                });
+                if !excludes {
+                    problems.push(format!(
+                        "{q}: {}/{} and {}/{} can both be reached",
+                        a.npc, a.closing, b.npc, b.closing
+                    ));
+                }
+            }
+        }
+        // The quest's own reward must not pay gold or items on top of the endings.
+        let r = &c.quests[q].reward;
+        if r.gold > 0 || !r.items.is_empty() {
+            problems.push(format!(
+                "{q}: pays gold or items in the quest and in the endings"
+            ));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[test]
+fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
+    // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
+    // calendar opens in Bloom, not Thaw.
+    let t = GameTime(content().start.minute as u64);
+    assert_eq!(t.season(), "Bloom");
+    assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
+    assert_eq!(t.phase(), DayPhase::Dawn);
 }

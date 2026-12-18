@@ -121,8 +121,36 @@ impl Field {
                     .map(|s| (s.map.as_str(), s.at))
             })
         };
+        // Story spots: a placement with a condition that holds puts that NPC there, on every
+        // map and whatever their schedule says. The first one in map order wins.
+        let mut story: std::collections::BTreeMap<&str, &crate::content::Placement> =
+            std::collections::BTreeMap::new();
+        for (map_id, md) in &content.maps {
+            for p in md.def.npcs.iter().filter(|p| !p.when.is_empty()) {
+                if !g.check_all(&p.when, content) {
+                    continue;
+                }
+                match story.get(p.npc.as_str()) {
+                    None => {
+                        story.insert(&p.npc, p);
+                    }
+                    Some(first) if !std::ptr::eq(*first, p) => tracing::warn!(
+                        "{} has two story spots at once; {map_id} {:?} is ignored",
+                        p.npc,
+                        p.at
+                    ),
+                    Some(_) => {}
+                }
+            }
+        }
         let mut placements: Vec<crate::content::Placement> = Vec::new();
         for p in &m.def.npcs {
+            if let Some(spot) = story.get(p.npc.as_str()) {
+                if std::ptr::eq(*spot, p) {
+                    placements.push(p.clone());
+                }
+                continue;
+            }
             match scheduled(&p.npc) {
                 Some((map, _)) if map != self.map_id => {}
                 Some((_, at)) => placements.push(crate::content::Placement {
@@ -136,6 +164,7 @@ impl Field {
         for d in content.npcs.values() {
             if let Some((map, at)) = scheduled(&d.id)
                 && map == self.map_id
+                && !story.contains_key(d.id.as_str())
                 && !placements.iter().any(|p| p.npc == d.id)
             {
                 placements.push(crate::content::Placement {
@@ -352,8 +381,11 @@ impl Field {
             let (nx, ny) = (self.npcs[i].x + dx, self.npcs[i].y + dy);
             let home = self.npcs[i].home;
             let wander = self.npcs[i].wander;
-            let free = self.tile(nx, ny).is_some_and(|t| content.tile(t).walk)
-                && (nx - home.0).abs() <= wander
+            // People in the village keep to the ground: a roof hides whoever walks under it.
+            let free = self.tile(nx, ny).is_some_and(|t| {
+                let d = content.tile(t);
+                d.walk && d.autotile != Some(crate::content::Autotile::Roof)
+            }) && (nx - home.0).abs() <= wander
                 && (ny - home.1).abs() <= wander
                 && (nx, ny) != player
                 && self.npc_at(nx, ny).is_none()

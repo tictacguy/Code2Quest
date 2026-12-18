@@ -9,7 +9,6 @@ use code2quest::game::GameState;
 use code2quest::game::state::Dir;
 use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
-use code2quest::render::term::{Caps, ColorMode};
 
 const MAP: &str = "data/maps/hal_house.toml";
 const CHAPTERS: &str = "data/chapters.toml";
@@ -87,12 +86,8 @@ fn content(with_two: bool) -> Content {
 fn app(content: Content) -> App {
     let a = Assets::embedded();
     let art = Art::load(&a).unwrap();
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    App::new(Ctx::new(art, content, caps, Settings::default(), keys))
+    App::new(Ctx::new(art, content, Settings::default(), keys))
 }
 
 /// Start playing `g`, as loading a save does.
