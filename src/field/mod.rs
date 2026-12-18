@@ -249,11 +249,12 @@ impl Field {
     }
 
     pub fn walkable(&self, x: i32, y: i32, content: &Content, g: &GameState) -> bool {
-        let Some(t) = self.tile(x, y) else {
-            return false;
-        };
-        content.tile(t).walk
-            && self.npc_at(x, y).is_none()
+        content.walk_at(|x, y| self.tile(x, y), x, y) && self.free(x, y, g)
+    }
+
+    /// Nobody and no visible chest stands at (`x`, `y`).
+    fn free(&self, x: i32, y: i32, g: &GameState) -> bool {
+        self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
                 .is_none_or(|c| c.hidden && !g.chests.contains(&c.id))
@@ -300,7 +301,15 @@ impl Field {
             }
             return Step::Blocked;
         }
-        if !self.walkable(nx, ny, content, g) {
+        // A game saved when every roof row could be walked may stand deeper under one: it
+        // walks on any walkable tile until it is out.
+        let deep = !content.walk_at(|x, y| self.tile(x, y), g.x, g.y);
+        let open = if deep {
+            self.tile(nx, ny).is_some_and(|t| content.tile(t).walk) && self.free(nx, ny, g)
+        } else {
+            self.walkable(nx, ny, content, g)
+        };
+        if !open {
             return Step::Blocked;
         }
         if let Some(w) = self.warp_at(nx, ny, content) {
