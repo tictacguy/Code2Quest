@@ -131,7 +131,7 @@ Maps are drawn in four layers: ground, floors, structures, then objects and char
 
 Ground tiles are textures. Where two kinds of ground meet, the engine draws an organic, slightly irregular border on its own (no hand-made edge tiles needed), so:
 
-- A ground sprite is 16x16 and **must tile with itself and with all its own variants** in every direction. Nothing may touch an edge unless it continues on the opposite edge.
+- A ground sprite is 16, 32, 48 or 64 pixels a side and **must tile with itself and with all its own variants** in every direction. A 64x64 texture is sampled by world pixel, so no 16x16 grid shows. Nothing may touch an edge unless it continues on the opposite edge.
 - Variants are frames `v0 v1 v2 v3` (as many as listed). The engine picks one per tile, so large areas never repeat. Variants share the same base colours and density; they differ in small details.
 - No outlines, no shading that implies a tile border, no light/dark gradient across the tile.
 - Water and swamp are animated: frames `f0 f1 f2`, each seamless. Keep motion small (a few highlight clusters drifting by 1 to 2 pixels). The engine adds foam where water meets land.
