@@ -392,6 +392,30 @@ fn new_game(dir: &TempDir) -> App {
     app
 }
 
+#[test]
+fn continue_is_offered_only_when_there_is_a_save() {
+    let dir = TempDir::new("continue");
+    let app = boot(&dir);
+    let fresh = title::Title::entries(&app);
+    assert_eq!(
+        fresh,
+        [
+            "New Game",
+            "Load Game",
+            "Settings",
+            "AI Configuration",
+            "Credits",
+            "Exit"
+        ]
+    );
+    drop(app);
+    let mut app = new_game(&dir);
+    code2quest::app::menu::save_to(&mut app, 1);
+    drop(app);
+    let app = boot(&dir);
+    assert_eq!(title::Title::entries(&app)[..2], ["New Game", "Continue"]);
+}
+
 fn with_fake(app: &mut App, line: &'static str, delay_ms: u64, wait_s: u64) {
     // Each stand-in has its own model name, so one's cached answers never serve another.
     let cfg = AiConfig {

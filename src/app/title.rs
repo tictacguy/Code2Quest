@@ -40,7 +40,8 @@ impl Title {
         }
     }
 
-    fn entries(app: &App) -> Vec<&'static str> {
+    /// The main menu as shown: Continue only when a save exists.
+    pub fn entries(app: &App) -> Vec<&'static str> {
         let has_save = app
             .ctx
             .store

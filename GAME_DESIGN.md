@@ -18,6 +18,10 @@ Chapter 1 is about finding out what happened and earning a place in the Vale:
 
 Quests: The Sunken Archive and The Lantern Stone (main story), Thorns in the Barley, The Tidewright's Pages, A Remedy for Rook, The Fallen Crate and Wolves at the Fold.
 
+## Main menu
+
+The main menu follows section 23 of the spec: New Game, Continue, Load Game, Settings, AI Configuration, Credits, Exit. **Continue** appears only when a save exists; it loads the most recent one and the cursor starts on it. On a first run there is nothing to continue, so the menu starts at New Game.
+
 ## The hero and the party
 
 The player picks a name, a look, a background (Dockhand, Netmender, Lamplighter, Beachcomber, Storyteller) and a class. Four companions can join: Oswin (warrior), Ilka (thief), Maelis (priest) and Corvin (mage). Each has a short biography, a personality, likes and dislikes.
