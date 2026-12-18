@@ -448,12 +448,12 @@ sprite = "cobble"
 walk = true
 encounter = 0
 glyph = "."
-color = "stone-4"
+color = "plaster-1"
 layer = "ground"
 priority = 3
 blend = true
-edge = "2"
-decals = [["crack_a", 0.12], ["moss", 0.1], ["pebbles_b", 0.08]]
+edge = "e"
+decals = [["moss", 0.1], ["pebbles_b", 0.08]]
 
 [[tile]]
 id = "floor_wood"
