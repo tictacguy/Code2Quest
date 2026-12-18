@@ -30,6 +30,8 @@
 //! preview) a scene can also work in pixels: `canvas W H` sets the size, `at NAME FRAME X Y`
 //! draws a sprite with its top left at X,Y, and `backdrop NAME FRAME X Y` draws an opaque
 //! sprite whose border pixels continue to the canvas edges, as the title screen does.
+//! `tile NAME FRAME Y [X]` repeats a sprite side by side across the whole width, starting
+//! at X (default 0). Pixel lines are drawn in file order, after the grid.
 
 use code2quest::assets::Assets;
 use code2quest::render::png;
@@ -183,7 +185,8 @@ fn main() {
             let mut places = Vec::new();
             let mut size = None;
             let mut backdrop = None;
-            let mut ats = Vec::new();
+            // Pixel placements in file order: (repeat sideways, name, frame, x, y).
+            let mut ats: Vec<(bool, String, String, i32, i32)> = Vec::new();
             let mut mode = "";
             for line in text.lines() {
                 let t = line.trim_end();
@@ -220,6 +223,16 @@ fn main() {
                             .collect();
                         size = Some((w[0], w[1]));
                     }
+                    (_, l) if l.starts_with("tile ") => {
+                        let w: Vec<&str> = l.split_whitespace().collect();
+                        ats.push((
+                            true,
+                            w[1].to_string(),
+                            w[2].to_string(),
+                            w.get(4).map_or(0, |x| x.parse().expect("X")),
+                            w[3].parse().expect("Y"),
+                        ));
+                    }
                     (_, l) if l.starts_with("at ") || l.starts_with("backdrop ") => {
                         let w: Vec<&str> = l.split_whitespace().collect();
                         let spec = (
@@ -229,7 +242,7 @@ fn main() {
                             w[4].parse::<i32>().expect("Y"),
                         );
                         if w[0] == "at" {
-                            ats.push(spec);
+                            ats.push((false, spec.0, spec.1, spec.2, spec.3));
                         } else {
                             backdrop = Some(spec);
                         }
@@ -293,11 +306,16 @@ fn main() {
                 let oy = y * 16 + 16 - s.height as i32;
                 canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
             }
-            for (name, frame, x, y) in ats {
+            for (repeat, name, frame, x, y) in ats {
                 let s = art
                     .sprite(&name)
                     .unwrap_or_else(|| panic!("no sprite {name}"));
-                canvas.draw(&art.palette, s, &frame, x, y, DrawOpts::default());
+                let sw = s.width as i32;
+                let first = if repeat { x.rem_euclid(sw) - sw } else { x };
+                let last = if repeat { cw as i32 } else { x + 1 };
+                for ox in (first..last).step_by(sw.max(1) as usize) {
+                    canvas.draw(&art.palette, s, &frame, ox, y, DrawOpts::default());
+                }
             }
             let stem = std::path::Path::new(file)
                 .file_stem()

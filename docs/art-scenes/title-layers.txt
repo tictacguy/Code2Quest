@@ -1,0 +1,16 @@
+# The layered title scene, still (first frames), on a 256x128 canvas: the
+# 256x112 stage stands on the bottom edge (stage y + 16). Positions match
+# assets/title.toml.
+canvas 256 128
+tile title_sky f0 16
+at title_moon base 162 71
+tile title_clouds_far base 74
+tile title_far base 89
+tile title_clouds_near base 78 40
+tile title_sea f0 97
+at title_glints f0 164 108
+at title_island f0 66 76
+at title_beam beam_0 14 72
+at title_rune f0 141 72
+at title_cliff f0 16 84
+at logo base 64 6
