@@ -125,7 +125,7 @@ C2Q_LIVE_OLLAMA=1 cargo test --lib live_ollama -- --ignored --nocapture
 C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ignored --nocapture
 ```
 
-`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes one call (its budget allows 3) of at most 300 output tokens and prints how many it made. On 2026-12-18 an earlier key was refused (HTTP 403). With the current key authentication passes; the one call made with a 200-token cap came back without a text block, since `minimax.minimax-m2.5` reasons before answering. The test now asks for 300 tokens and the error names Bedrock's `stopReason`. It has not been run again yet.
+`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes one call (its budget allows 3) of at most 300 output tokens and prints how many it made. It passed on 2026-12-18 with `minimax.minimax-m2.5` in `eu-west-2`: one call, a validated line back in about 1.5 s. An earlier run with a 200-token cap got no text block, since that model reasons before answering, which is why the test asks for 300 tokens and the error names Bedrock's `stopReason`.
 
 ## Where the project departs from the spec
 
