@@ -143,6 +143,27 @@ impl Content {
         self.tile(t).walk && !(roof(t) && tile_at(x, y - 1).is_some_and(roof))
     }
 
+    /// The hero's recolour for a look: for each appearance part, in file order, the option
+    /// `pick(part)` chooses among that part's options (0 is the default).
+    pub fn look(&self, pick: impl Fn(&str) -> usize) -> Vec<(char, char)> {
+        let mut parts: Vec<&str> = Vec::new();
+        for a in &self.appearances {
+            if !parts.contains(&a.part.as_str()) {
+                parts.push(&a.part);
+            }
+        }
+        parts
+            .into_iter()
+            .filter_map(|part| {
+                self.appearances
+                    .iter()
+                    .filter(|a| a.part == part)
+                    .nth(pick(part))
+            })
+            .flat_map(|a| a.recolor.iter().copied())
+            .collect()
+    }
+
     pub fn class(&self, id: &str) -> Option<&ClassDef> {
         self.classes.iter().find(|c| c.id == id)
     }

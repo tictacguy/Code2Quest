@@ -375,13 +375,12 @@ impl Create {
     }
 
     fn recolor(&self, app: &App) -> Vec<(char, char)> {
-        let mut out = Vec::new();
-        for (part, i) in &self.parts {
-            if let Some(a) = Self::options(app, part).get(*i) {
-                out.extend(a.recolor.iter().copied());
-            }
-        }
-        out
+        app.ctx.content.look(|part| {
+            self.parts
+                .iter()
+                .find(|(p, _)| p == part)
+                .map_or(0, |(_, i)| *i)
+        })
     }
 
     fn spent(&self) -> i32 {
