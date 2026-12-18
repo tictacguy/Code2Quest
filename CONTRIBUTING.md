@@ -25,6 +25,8 @@ cargo test
 
 CI runs the same three steps. Keep pull requests focused on one change and explain why in the description.
 
+If the change shows on screen, add screenshots of it in the browser (`tools/web/build-site.sh`, then open `target/site`). Maintainers keep theirs on the `screenshots` branch, which shares no history with `main`, in a folder named after the pull request's branch, and link them from the description. Keep them small (compressed PNG, GIFs under 4 MB) and free of personal details such as local paths or file names.
+
 ## Where things go
 
 - Game rules belong in `src/game/` and `src/combat/`, never in screens. See `ARCHITECTURE.md`.

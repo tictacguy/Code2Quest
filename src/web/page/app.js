@@ -57,6 +57,17 @@
   let seq = 0;
   const sentAt = new Map();
 
+  function touchOnly() {
+    const media = (q) => window.matchMedia(q).matches;
+    if (media("(any-pointer: fine)")) {
+      return false;
+    }
+    if (media("(pointer: coarse)") && media("(hover: none)")) {
+      return true;
+    }
+    return /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+  }
+
   function show(text) {
     status.textContent = text;
     status.hidden = !text;
@@ -66,6 +77,18 @@
   if (window.top !== window.self) {
     show("Code2Quest only runs in its own tab.");
     tools.hidden = true;
+    return;
+  }
+
+  // Online, phones and tablets get a note instead of the game, before anything is
+  // downloaded: it needs a keyboard. A touch screen with no mouse or trackpad is the signal,
+  // whatever the window size; the browser's name only helps when it reports no pointer.
+  // A tablet with a trackpad (any-pointer: fine) can play.
+  if (online && touchOnly()) {
+    show("");
+    tools.hidden = true;
+    document.getElementById("banner").hidden = true;
+    document.getElementById("desktop-only").hidden = false;
     return;
   }
 
