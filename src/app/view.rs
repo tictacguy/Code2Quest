@@ -91,6 +91,7 @@ pub fn person_item(
         recolor,
         shadow: Some((x + TILE / 2, feet - 1, (w * 5 / 16).max(3))),
         scenery: false,
+        lit: false,
     }
 }
 
@@ -151,6 +152,14 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
+/// Night outdoors: the scenery takes its night colours, with no veil over it.
+fn night_outdoors(s: &Session) -> bool {
+    let f = &s.field;
+    s.g.time.phase() == DayPhase::Night
+        && matches!(f.kind, MapKind::Overworld | MapKind::Town)
+        && !f.dark
+}
+
 /// Render the visible part of the map into a canvas of `app.surface.size(area)` pixels.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
@@ -187,11 +196,22 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let x1 = (cam_x + cw).div_euclid(TILE);
     let y1 = (cam_y + ch).div_euclid(TILE);
     let win = (x0, y0, x1, y1);
-    let mut painter = super::mapdraw::Painter::new(art, content, f, app.frame);
+    let night = night_outdoors(s);
+    let view = super::night::View {
+        cam_x,
+        cam_y,
+        win,
+        frame: app.frame,
+    };
+    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, night);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
     painter.paint_decals(&mut c, cam_x, cam_y, win);
     painter.paint_floor(&mut c, cam_x, cam_y, win);
+    if night {
+        super::night::moonlight(&mut c, cam_x, cam_y);
+        super::night::sparkles(&mut c, f, content, view);
+    }
     painter.paint_structures(&mut c, cam_x, cam_y, win);
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
@@ -214,6 +234,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 recolor: Vec::new(),
                 shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
                 scenery: false,
+                lit: false,
             });
         }
     }
@@ -264,7 +285,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
-    super::mapdraw::paint_items(&mut c, art, painter.palette(), &mut items, cam_x, cam_y);
+    let pals = painter.palettes(art.people_palette(night));
+    super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
+    if night {
+        super::night::fireflies(&mut c, f, content, view);
+    }
 
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
@@ -292,14 +317,13 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     if f.dark {
         lights.push(lantern(44.0));
         c.lit(INK, 0.9, &lights);
+    } else if night {
+        // Only fixed sources give light: no lantern follows the party.
+        c.glow(&lights, ui::LEMON, 0.35);
     } else if matches!(f.kind, MapKind::Overworld | MapKind::Town) {
         let dark = g.time.darkness();
         if dark > 0.0 {
             c.lit(NIGHT, dark * 0.8, &lights);
-            if g.time.phase() == DayPhase::Night {
-                lights.push(lantern(56.0));
-                c.lit(INK, 0.5, &lights);
-            }
         }
     } else if f.kind == MapKind::Dungeon {
         lights.push(lantern(64.0));
@@ -340,7 +364,10 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
     let g = &s.g;
     let (w, h) = (rect.width as i32, rect.height as i32 * 2);
     let mut c = Canvas::new(w as usize, h as usize, INK);
-    let scene = app.ctx.art.scene_palette(f.biome.as_deref());
+    let (scene, _) = app
+        .ctx
+        .art
+        .scene_palettes(f.biome.as_deref(), night_outdoors(s));
     // Centre on the hero, or the whole map when it fits.
     let start = |pos: i32, size: i32, view: i32| {
         if size <= view {
@@ -583,8 +610,10 @@ mod tests {
             book.add_file(&format!("t{i}"), s, &palette).unwrap();
         }
         Art {
+            night_people: palette.clone(),
             palette,
             biomes: Default::default(),
+            night_scenes: Default::default(),
             sprites: book,
             title: None,
         }

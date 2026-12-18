@@ -189,6 +189,42 @@ impl Canvas {
         }
     }
 
+    /// Warm pools of light around fixed sources, with nothing darkened elsewhere: the night
+    /// outdoors. Light falls off in four steps from each source's radius, as in `lit`.
+    pub fn glow(&mut self, lights: &[Light], warm: Rgb, strength: f32) {
+        let (w, h) = (self.width as i32, self.height as i32);
+        let mut best = vec![0.0f32; self.pixels.len()];
+        for l in lights {
+            let reach = l.radius + 18.0;
+            let (x0, x1) = ((l.x as f32 - reach) as i32, (l.x as f32 + reach) as i32);
+            let (y0, y1) = ((l.y as f32 - reach) as i32, (l.y as f32 + reach) as i32);
+            for y in y0.max(0)..=y1.min(h - 1) {
+                for x in x0.max(0)..=x1.min(w - 1) {
+                    let (dx, dy) = ((x - l.x) as f32, (y - l.y) as f32);
+                    let d = (dx * dx + dy * dy).sqrt();
+                    let b = if d <= l.radius {
+                        1.0
+                    } else {
+                        1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0
+                    };
+                    let i = (y * w + x) as usize;
+                    best[i] = best[i].max(b);
+                }
+            }
+        }
+        for (p, b) in self.pixels.iter_mut().zip(best) {
+            if b > 0.0 {
+                // Lighten toward the warm colour: a pool on the ground, brightest at its heart.
+                let lit = Rgb(
+                    p.0.saturating_add(((warm.0 as f32 - p.0 as f32).max(0.0) * 0.5) as u8),
+                    p.1.saturating_add(((warm.1 as f32 - p.1 as f32).max(0.0) * 0.4) as u8),
+                    p.2,
+                );
+                *p = p.lerp(lit, strength * b);
+            }
+        }
+    }
+
     /// Half-size copy for compact layouts. Each 2x2 block keeps its most common colour, and
     /// on a tie the darkest one, so outlines survive.
     pub fn half(&self) -> Canvas {

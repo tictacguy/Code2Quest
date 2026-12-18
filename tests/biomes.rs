@@ -137,10 +137,12 @@ fn scenery_takes_the_biome_and_people_keep_the_base() {
         recolor: Vec::new(),
         shadow: None,
         scenery,
+        lit: false,
     };
     let draw = |scenery| {
         let mut c = Canvas::new(64, 64, Rgb(0, 0, 0));
-        paint_items(&mut c, &art, painted.palette(), &mut [item(scenery)], 0, 0);
+        let pals = painted.palettes(&art.palette);
+        paint_items(&mut c, &art, pals, &mut [item(scenery)], 0, 0);
         (0..64)
             .flat_map(|y| (0..64).map(move |x| (x, y)))
             .map(|(x, y)| c.get(x, y))

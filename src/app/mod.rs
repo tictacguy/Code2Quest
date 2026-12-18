@@ -12,6 +12,7 @@ pub mod demo;
 pub mod explore;
 pub mod mapdraw;
 pub mod menu;
+pub mod night;
 pub mod settings;
 pub mod talk;
 pub mod title;
