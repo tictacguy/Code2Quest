@@ -144,6 +144,33 @@ pub struct Walk {
 
 pub const STEP_FRAMES: u32 = 5;
 
+/// The smallest screen, in cells, that every layout is made for.
+pub const MIN_SIZE: (u16, u16) = (80, 24);
+
+/// What a terminal smaller than `MIN_SIZE` shows until it grows or the player goes on anyway.
+pub fn render_too_small(buf: &mut Buffer, area: Rect) {
+    let text = vec![
+        Line::from(format!(
+            "This window is {} x {}. Code2Quest is made for at least {} x {}.",
+            area.width, area.height, MIN_SIZE.0, MIN_SIZE.1
+        )),
+        Line::from(""),
+        Line::from("Make the window bigger, or press Enter to play anyway."),
+    ];
+    buf.reset();
+    let h = 5.min(area.height);
+    let rect = Rect::new(
+        area.x,
+        area.y + area.height.saturating_sub(h) / 2,
+        area.width,
+        h,
+    );
+    Paragraph::new(text)
+        .centered()
+        .wrap(Wrap { trim: true })
+        .render(rect, buf);
+}
+
 /// One game in progress.
 pub struct Session {
     pub g: GameState,
@@ -446,7 +473,14 @@ pub struct App {
     /// releases. Walking follows the last one directly instead of waiting for the keyboard's
     /// repeat, which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
+    /// Without reported releases: the direction pressed last, the frame of that press and how
+    /// many presses of it came in a row, each within `REPEAT_WINDOW` of the one before.
+    repeat: Option<(Act, u64, u32)>,
 }
+
+/// Frames (200 ms) within which a terminal's key repeat counts as the key still being down,
+/// for terminals that never report releases.
+pub const REPEAT_WINDOW: u64 = 6;
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
@@ -465,6 +499,7 @@ impl App {
             ai_warm: false,
             releases: false,
             held: Vec::new(),
+            repeat: None,
         }
     }
 
@@ -488,6 +523,17 @@ impl App {
             self.held.retain(|h| *h != a);
             self.held.push(a);
         }
+        if let Some(a) = act
+            && !self.releases
+            && explore::dir_of(act).is_some()
+        {
+            // Such terminals send the keyboard's repeats as more presses.
+            let run = match self.repeat {
+                Some((p, f, n)) if p == a && self.frame - f <= REPEAT_WINDOW => n + 1,
+                _ => 1,
+            };
+            self.repeat = Some((a, self.frame, run));
+        }
         self.with_top(|m, app| m.key(app, act, &key));
     }
 
@@ -508,9 +554,25 @@ impl App {
         }
     }
 
-    /// The direction being held, if the terminal reports releases.
+    /// The direction being held. With reported releases that is the last key still down;
+    /// otherwise a key whose repeats keep coming (a press and two repeats, the last one less
+    /// than `REPEAT_WINDOW` ago), so the walk does not pause between them.
     pub fn held_dir(&self) -> Option<Dir> {
-        explore::dir_of(self.held.last().copied())
+        if self.releases {
+            return explore::dir_of(self.held.last().copied());
+        }
+        match self.repeat {
+            Some((a, f, n)) if n >= 3 && self.frame - f <= REPEAT_WINDOW => {
+                explore::dir_of(Some(a))
+            }
+            _ => None,
+        }
+    }
+
+    /// The window lost the focus: a key let go elsewhere never reports its release.
+    pub fn keys_lost(&mut self) {
+        self.held.clear();
+        self.repeat = None;
     }
 
     /// Press a game action (scripted input for tests and screenshots).

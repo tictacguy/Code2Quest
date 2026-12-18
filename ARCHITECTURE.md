@@ -1,6 +1,6 @@
 # Architecture
 
-Code2Quest is a single Rust binary. It draws pixel art in the terminal, keeps the whole game in one process and saves to one SQLite file. A local language model can add flavour text, but the game is complete without it and never waits for it.
+Code2Quest is a single Rust binary. It draws pixel art in the browser or in the terminal, keeps the whole game in one process and saves to one SQLite file. A local language model can add flavour text, but the game is complete without it and never waits for it.
 
 This file explains how the pieces fit, where the project departs from the recommendations in the design spec, and why.
 
@@ -8,7 +8,8 @@ This file explains how the pieces fit, where the project departs from the recomm
 
 ```text
 src/
-  main.rs          entry point: --check, --version, terminal setup, the frame loop
+  main.rs          entry point: options, browser or terminal mode, the terminal frame loop
+  web/             browser mode: the local server, the frame and key protocol, the page
   app/             screens (title, explore, talk, town, battle, menus, AI settings) and the
                    painter that turns the app state into a pixel canvas
   render/          palette, text sprites, pixel canvas, lights, half-block painter, PNG export
@@ -39,13 +40,13 @@ config/            default settings, keybindings and AI settings
 - **Events, not calls across systems.** A system that changes state emits a `GameEvent`. Once per frame the app hands the events to quests, NPC memory, reputation and the chronicle. Events are facts, never requests.
 - **Determinism.** Every random decision goes through `rng::Rng` (xoshiro256** seeded through SplitMix64). Its state is saved with the game, so a seed plus an ordered list of actions always gives the same result. Changing the algorithm is a save migration.
 - **Content is data.** Classes, skills, spells, items, enemies, maps, NPCs, dialogue, quests and tiles are TOML under `data/`. `content::load` checks every cross-reference at startup (a shop selling an item that does not exist, a dialogue jumping to a missing node, a tile pointing at a missing sprite frame) and fails with the file and a clear message. `code2quest --check` runs only that step.
-- **Drawing is a pure function of state.** The same code renders to the terminal, to Ratatui's test backend and to PNG.
+- **Drawing is a pure function of state.** The same code renders to the terminal, to the browser, to Ratatui's test backend and to PNG.
 
 ## The frame loop
 
-`main.rs` runs at 30 frames per second. Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
+Both modes run at 30 frames per second (`web::play` in the browser, `main.rs` in the terminal). Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
 
-**Holding a direction.** Where the terminal supports the kitty keyboard protocol (checked at start with a query that every terminal answers), the game asks for key press, repeat and release events. `App::held` then lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Losing focus clears it. Other terminals keep the older behaviour: each key repeat queues the next step. That cannot help when the system sends no repeats at all, as macOS does for held letter keys in some apps ("press and hold"); the arrow keys still repeat there.
+**Holding a direction.** The browser always reports key releases, so there `App::held` is always used. Where the terminal supports the kitty keyboard protocol (checked at start with a query that every terminal answers), the game asks for key press, repeat and release events. `App::held` then lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Losing focus clears it. Other terminals send repeats as more presses: each one queues the next step, and once a press has been followed by two repeats the direction counts as held until no repeat has come for 200 ms (`REPEAT_WINDOW`), so the walk does not pause between repeats. A single tap is still one step. That cannot help when the system sends no repeats at all, as macOS does for held letter keys in some apps ("press and hold"); the arrow keys still repeat there.
 
 ## Rendering
 
@@ -136,6 +137,27 @@ C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ig
 
 `live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes one call (its budget allows 3) of at most 300 output tokens and prints how many it made. It passed on 2026-12-18 with `minimax.minimax-m2.5` in `eu-west-2`: one call, a validated line back in about 1.5 s. An earlier run with a 200-token cap got no text block, since that model reasons before answering, which is why the test asks for 300 tokens and the error names Bedrock's `stopReason`.
 
+## Browser mode
+
+`code2quest` with no options starts a small server on `127.0.0.1` and opens the default browser on it (`open`, `xdg-open` or `start`). The game still runs in the Rust process exactly as in the terminal; the browser is only a screen and a keyboard. `--terminal` keeps the terminal mode.
+
+**Frames.** Every tick the app renders into a Ratatui `Buffer` of the grid the page asked for, and `web::proto::Encoder` sends only what changed: runs of cells, each a glyph id and two RGB colours, in one binary WebSocket message. A glyph is the 6x12 pixel mask that `render::png` draws for a character (the same 5x8 bitmap font, block and box drawing as the PNG screenshots), sent once per session. The page writes cells straight into an `ImageData` the size of the grid in pixels and shows it scaled by a whole number with `image-rendering: pixelated`, so the picture is the PNG export, sharp at any size, and never depends on a font. The grid follows the window: one cell pixel per CSS pixel by default, at least 80x24 cells, so the browser's zoom and full screen change how much of the map fits and whether the large tiles are used. A frame whose cells did not change but which acknowledges a new key is sent as a 14-byte header; the page uses that sequence number to measure input latency.
+
+**Keys.** The page sends `keydown` (with its repeat flag), `keyup` and `blur` as small JSON messages, so held keys, releases and lost focus work as in a terminal with the kitty protocol. Browser shortcuts (Cmd, Ctrl other than Ctrl+C) stay with the browser.
+
+**Pacing.** The loop ticks only while a page is connected and has said its size. Before each frame it flushes the socket; if the browser has not taken the last frame yet, the frame is skipped and the next diff covers both. The log records frames, bytes per frame and render plus encode time for each session.
+
+**Security.** Any site open in the same browser could try to reach a server on `127.0.0.1`, so the server:
+
+- listens on `127.0.0.1` only and answers only requests whose `Host` is `127.0.0.1:port` or `localhost:port` (no DNS rebinding);
+- serves three fixed files (`/`, `/app.js`, `/app.css`), which hold no data, with a strict content security policy (`default-src 'none'`, scripts and styles from the server only, WebSocket only to itself, no framing), `no-store`, `nosniff` and no referrer; everything else is a 404, and there is no route that reads files, runs commands or touches settings;
+- accepts the WebSocket only with the right `Origin` and this run's 128-bit random token, sent as the subprotocol `c2q.<token>` and compared in constant time; the token reaches the page in the address fragment, which browsers never send to a server, is printed once for the player and never logged, and the page moves it to `sessionStorage` and removes it from the address bar with `history.replaceState`;
+- keeps one connection: a newer page with the token replaces the old one, which shows why;
+- caps messages from the page at 1 KiB and reads at most 64 per frame;
+- never sends saves, settings or provider keys; the page only receives cells.
+
+**Dependencies.** The server is `std::net` with one thread per incoming request (at most 16) and the game loop owning the WebSocket in non-blocking mode. `tungstenite` 0.30 (without default features: no TLS, no client connector) does the WebSocket handshake and framing, `httparse` reads request heads, and `getrandom` makes the token. All three are pinned to exact versions. Together they add about a dozen small crates (`sha1`, `rand`, `http`, `bytes` and their helpers) and no async runtime. An HTTP framework would have brought Tokio and many more crates for three static files and one socket.
+
 ## Where the project departs from the spec
 
 Section 27 of the spec recommends Tokio, Reqwest and SQLx. The project uses something smaller on purpose.
@@ -156,6 +178,7 @@ Two classes from section 4.2 have different names: **Merchant** is the **Peddler
 - `tests/play.rs` drives the real app with key presses: a new game through the prologue to the first town, a battle, saving and loading, and a conversation where a slow fake model times out and the written line is used.
 - `tests/input.rs` holds and releases direction keys with synthetic events and checks the walk follows the key: no repeats needed, no extra tile after the release, the newest direction wins.
 - `tests/layers.rs` checks that every walkable tile over water is a floor and that floors are never sorted with people.
+- `tests/web.rs` starts the real server and game loop on a free port and connects as the page would: the first frame is full, keys are acknowledged and send small diffs, a second page replaces the first, Ctrl+C ends the game with a goodbye; it also checks the headers and that a missing or wrong token, another origin or another host are refused.
 - `tests/sandbox.rs` runs the game with `HOME` and the platform data variables pointing at a temporary folder and fails if anything is written outside it.
 
-CI runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` with `C2Q_AI=off`. It holds no secrets and makes no model calls.
+Everything stays on `127.0.0.1`. CI runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` with `C2Q_AI=off`. It holds no secrets and makes no model calls.

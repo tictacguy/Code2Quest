@@ -17,12 +17,13 @@ use crate::ui::INK;
 
 pub const TILE: i32 = 16;
 
-/// A stable pseudo-random number for a place and a purpose.
-pub fn mix(a: i64, b: i64, salt: u64) -> u64 {
+/// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
+/// inputs always give the same number, so decorations stay put between frames.
+pub fn mix(a: i64, b: i64, seed: u64) -> u64 {
     let mut z = (a as u64)
         .wrapping_mul(0x9E37_79B9_7F4A_7C15)
         .wrapping_add((b as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F))
-        .wrapping_add(salt.wrapping_mul(0x1656_67B1_9E37_79F9));
+        .wrapping_add(seed.wrapping_mul(0x1656_67B1_9E37_79F9));
     z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
     z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
     z ^ (z >> 31)

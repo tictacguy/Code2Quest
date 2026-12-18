@@ -16,4 +16,5 @@ pub mod persistence;
 pub mod render;
 pub mod rng;
 pub mod ui;
+pub mod web;
 pub mod world;

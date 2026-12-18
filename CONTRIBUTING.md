@@ -7,7 +7,8 @@ Thanks for your interest. Code2Quest is a small project, so issues and pull requ
 You need Rust 1.91 or newer.
 
 ```sh
-cargo run --release          # play
+cargo run --release          # play in the browser
+cargo run --release -- --terminal  # play in the terminal
 cargo run -- --check         # load and check every content file, then exit
 cargo test                   # all tests; no network, no model
 ```

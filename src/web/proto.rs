@@ -1,0 +1,450 @@
+//! What goes over the WebSocket.
+//!
+//! **Server to browser**, binary, little endian. One message per frame:
+//!
+//! ```text
+//! u8  kind = 1
+//! u8  flags          bit 0: full frame (the grid was resized or the client is new)
+//! u8  scale          device pixels per cell pixel
+//! u8  0
+//! u16 cols, u16 rows
+//! u32 ack            the last key event the game has handled (for latency)
+//! u16 glyphs         new glyph shapes, each: u16 id, 12 bytes (one per pixel row, bit 5 = left)
+//! then runs to the end of the message, each:
+//!     u32 first cell (row * cols + col), u16 count,
+//!     count x (u16 glyph, u8 fg r g b, u8 bg r g b)
+//! ```
+//!
+//! Cells are 6x12 pixels. A glyph is the set of pixels that take the foreground colour, drawn
+//! by `render::png`, so the browser shows exactly what the PNG screenshots show and never
+//! uses a font of its own.
+//!
+//! **Browser to server**, small JSON text messages: `{"t":"down"|"repeat"|"up","k":key,"m":mods,
+//! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent}` and
+//! `{"t":"blur"}`.
+
+use crate::app::MIN_SIZE;
+use crate::render::Rgb;
+use crate::render::png::{CH, CW, cell_colors, cell_mask, cell_shape};
+use ratatui::buffer::Buffer;
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
+use std::collections::HashMap;
+
+/// Device pixels per cell pixel the game aims for, per device pixel of the page (the
+/// browser's `devicePixelRatio`), in percent: one cell pixel per CSS pixel, so the art keeps
+/// its detail and the large map tiles fit in a full-screen window. The page's zoom (Cmd or
+/// Ctrl with + and -) changes the ratio, so it makes the game bigger or smaller.
+const ZOOM_PCT: u32 = 100;
+/// Bounds that keep a frame and the game's layout sensible whatever the window says.
+const MIN_COLS: u16 = MIN_SIZE.0;
+const MIN_ROWS: u16 = MIN_SIZE.1;
+const MAX_COLS: u16 = 480;
+const MAX_ROWS: u16 = 180;
+
+/// Grid size and integer scale for a window of `w` x `h` device pixels at a device pixel
+/// ratio of `ratio_pct` percent: the scale nearest to the aimed zoom that still leaves the
+/// smallest grid, then as many cells as fit.
+pub fn grid_for(w: u32, h: u32, ratio_pct: u32) -> (u16, u16, u8) {
+    let (cw, ch) = (CW as u32, CH as u32);
+    let want = (ratio_pct * ZOOM_PCT + 5_000) / 10_000;
+    let fits = (w / (cw * MIN_COLS as u32)).min(h / (ch * MIN_ROWS as u32));
+    let least = w
+        .div_ceil(cw * MAX_COLS as u32)
+        .max(h.div_ceil(ch * MAX_ROWS as u32));
+    let scale = want.min(fits).max(least).clamp(1, 8);
+    let cols = (w / (cw * scale)).clamp(MIN_COLS.into(), MAX_COLS.into()) as u16;
+    let rows = (h / (ch * scale)).clamp(MIN_ROWS.into(), MAX_ROWS.into()) as u16;
+    (cols, rows, scale as u8)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct Cell {
+    glyph: u16,
+    fg: Rgb,
+    bg: Rgb,
+}
+
+/// Turns rendered buffers into frame messages, sending only what changed.
+#[derive(Default)]
+pub struct Encoder {
+    cols: u16,
+    rows: u16,
+    scale: u8,
+    /// Glyph ids by character and boldness, and whether each glyph draws anything.
+    ids: HashMap<(char, bool), u16>,
+    masks: Vec<[u8; CH]>,
+    /// Glyphs the browser already has.
+    known: usize,
+    /// What the browser shows now; empty until the first frame.
+    shown: Vec<Cell>,
+    /// The ack in the last frame sent.
+    acked: u32,
+}
+
+impl Encoder {
+    pub fn new() -> Encoder {
+        Encoder::default()
+    }
+
+    pub fn size(&self) -> Option<(u16, u16)> {
+        (self.cols > 0).then_some((self.cols, self.rows))
+    }
+
+    /// A new window size: the next frame is a full one.
+    pub fn resize(&mut self, cols: u16, rows: u16, scale: u8) {
+        if (cols, rows, scale) != (self.cols, self.rows, self.scale) {
+            self.cols = cols;
+            self.rows = rows;
+            self.scale = scale;
+            self.shown.clear();
+        }
+    }
+
+    fn glyph(&mut self, ch: char, bold: bool) -> u16 {
+        if let Some(id) = self.ids.get(&(ch, bold)) {
+            return *id;
+        }
+        let id = self.masks.len() as u16;
+        self.masks.push(cell_mask(ch, bold));
+        self.ids.insert((ch, bold), id);
+        id
+    }
+
+    /// The message for `buf` (which must be `cols` x `rows`), or None if neither the cells nor
+    /// the ack changed.
+    pub fn frame(&mut self, buf: &Buffer, ack: u32) -> Option<Vec<u8>> {
+        let (cols, rows) = (self.cols as usize, self.rows as usize);
+        if cols == 0 || buf.area.width as usize != cols || buf.area.height as usize != rows {
+            return None;
+        }
+        let full = self.shown.len() != cols * rows;
+        let mut now = Vec::with_capacity(cols * rows);
+        for cell in &buf.content {
+            let (ch, bold) = cell_shape(cell);
+            let glyph = self.glyph(ch, bold);
+            let (mut fg, bg) = cell_colors(cell);
+            if self.masks[glyph as usize] == [0; CH] {
+                // Nothing shows the foreground: keep it out of the comparison.
+                fg = bg;
+            }
+            now.push(Cell { glyph, fg, bg });
+        }
+        // Runs of changed cells. Short gaps are sent along: a run header costs about as much.
+        let mut runs: Vec<(usize, usize)> = Vec::new();
+        for (i, c) in now.iter().enumerate() {
+            if !full && self.shown[i] == *c {
+                continue;
+            }
+            match runs.last_mut() {
+                Some((start, len)) if i - (*start + *len) <= 1 => *len = i + 1 - *start,
+                _ => runs.push((i, 1)),
+            }
+        }
+        // A key handled with nothing to show still gets its ack back, in a header alone.
+        if runs.is_empty() && ack == self.acked {
+            return None;
+        }
+        self.acked = ack;
+        let new_glyphs = self.masks.len() - self.known;
+        let cells: usize = runs.iter().map(|r| r.1).sum();
+        let mut out = Vec::with_capacity(14 + new_glyphs * 14 + runs.len() * 6 + cells * 8);
+        out.extend([1, u8::from(full), self.scale, 0]);
+        out.extend(self.cols.to_le_bytes());
+        out.extend(self.rows.to_le_bytes());
+        out.extend(ack.to_le_bytes());
+        out.extend((new_glyphs as u16).to_le_bytes());
+        for id in self.known..self.masks.len() {
+            out.extend((id as u16).to_le_bytes());
+            out.extend(self.masks[id]);
+        }
+        self.known = self.masks.len();
+        for (start, len) in runs {
+            // A run never crosses 65535 cells; split it if it would.
+            let mut s = start;
+            let end = start + len;
+            while s < end {
+                let n = (end - s).min(u16::MAX as usize);
+                out.extend((s as u32).to_le_bytes());
+                out.extend((n as u16).to_le_bytes());
+                for c in &now[s..s + n] {
+                    out.extend(c.glyph.to_le_bytes());
+                    out.extend([c.fg.0, c.fg.1, c.fg.2, c.bg.0, c.bg.1, c.bg.2]);
+                }
+                s += n;
+            }
+        }
+        self.shown = now;
+        Some(out)
+    }
+}
+
+/// A message from the browser.
+#[derive(Debug, PartialEq)]
+pub enum Input {
+    Key {
+        event: KeyEvent,
+        seq: u32,
+    },
+    /// The window in device pixels, and the device pixel ratio in percent.
+    Size {
+        w: u32,
+        h: u32,
+        ratio: u32,
+    },
+    Blur,
+}
+
+#[derive(serde::Deserialize)]
+struct Raw {
+    t: String,
+    #[serde(default)]
+    k: String,
+    #[serde(default)]
+    m: u8,
+    #[serde(default)]
+    s: u32,
+    #[serde(default)]
+    w: u32,
+    #[serde(default)]
+    h: u32,
+    #[serde(default)]
+    z: u32,
+}
+
+/// The longest message the browser has a reason to send.
+pub const MAX_INPUT: usize = 256;
+
+/// Parse a message from the browser. Anything unexpected is ignored.
+pub fn parse_input(text: &str) -> Option<Input> {
+    if text.len() > MAX_INPUT {
+        return None;
+    }
+    let raw: Raw = serde_json::from_str(text).ok()?;
+    let kind = match raw.t.as_str() {
+        "down" => KeyEventKind::Press,
+        "repeat" => KeyEventKind::Repeat,
+        "up" => KeyEventKind::Release,
+        "size" => {
+            let ratio = if raw.z == 0 { 100 } else { raw.z };
+            return (raw.w > 0
+                && raw.h > 0
+                && raw.w <= 16384
+                && raw.h <= 16384
+                && (25..=1000).contains(&ratio))
+            .then_some(Input::Size {
+                w: raw.w,
+                h: raw.h,
+                ratio,
+            });
+        }
+        "blur" => return Some(Input::Blur),
+        _ => return None,
+    };
+    let code = key_code(&raw.k)?;
+    let mut mods = KeyModifiers::NONE;
+    if raw.m & 1 != 0 {
+        mods |= KeyModifiers::SHIFT;
+    }
+    if raw.m & 2 != 0 {
+        mods |= KeyModifiers::CONTROL;
+    }
+    if raw.m & 4 != 0 {
+        mods |= KeyModifiers::ALT;
+    }
+    Some(Input::Key {
+        event: KeyEvent::new_with_kind(code, mods, kind),
+        seq: raw.s,
+    })
+}
+
+/// A browser `KeyboardEvent.key` as the key the game knows.
+fn key_code(k: &str) -> Option<KeyCode> {
+    Some(match k {
+        "ArrowUp" => KeyCode::Up,
+        "ArrowDown" => KeyCode::Down,
+        "ArrowLeft" => KeyCode::Left,
+        "ArrowRight" => KeyCode::Right,
+        "Enter" => KeyCode::Enter,
+        "Escape" => KeyCode::Esc,
+        "Backspace" => KeyCode::Backspace,
+        "Tab" => KeyCode::Tab,
+        "PageUp" => KeyCode::PageUp,
+        "PageDown" => KeyCode::PageDown,
+        "Home" => KeyCode::Home,
+        "End" => KeyCode::End,
+        "Delete" => KeyCode::Delete,
+        _ => {
+            if let Some(n) = k.strip_prefix('F').and_then(|n| n.parse::<u8>().ok())
+                && (1..=12).contains(&n)
+            {
+                return Some(KeyCode::F(n));
+            }
+            let mut chars = k.chars();
+            match (chars.next(), chars.next()) {
+                (Some(c), None) if !c.is_control() => KeyCode::Char(c),
+                _ => return None,
+            }
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ratatui::layout::Rect;
+    use ratatui::style::Color;
+
+    fn buf(cols: u16, rows: u16) -> Buffer {
+        Buffer::empty(Rect::new(0, 0, cols, rows))
+    }
+
+    fn header(m: &[u8]) -> (u8, u8, u16, u16, u32, u16) {
+        let u16_at = |i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
+        (
+            m[0],
+            m[1],
+            u16_at(4),
+            u16_at(6),
+            u32::from_le_bytes([m[8], m[9], m[10], m[11]]),
+            u16_at(12),
+        )
+    }
+
+    #[test]
+    fn grids_scale_by_whole_numbers_and_follow_the_page_zoom() {
+        // A 1440x820 page on a 2x screen: 2 device pixels per cell pixel.
+        assert_eq!(grid_for(2880, 1640, 200), (240, 68, 2));
+        // The same screen in full screen has room for the large map tiles.
+        assert_eq!(grid_for(2880, 1800, 200), (240, 75, 2));
+        // A 1920x950 page on a 1x screen, then zoomed in to 150%: 1.5 rounds to 2.
+        assert_eq!(grid_for(1920, 950, 100), (320, 79, 1));
+        assert_eq!(grid_for(1920, 950, 150), (160, 39, 2));
+        // A small window keeps the smallest grid the game is made for, at a smaller scale
+        // if need be; a tiny one gets that grid anyway and the page shrinks it to fit.
+        assert_eq!(grid_for(1000, 600, 200), (83, 25, 2));
+        assert_eq!(
+            grid_for(300, 100, 100),
+            (80, 24, 1),
+            "never below the minimum"
+        );
+        // A huge window at 1x is scaled up rather than sent as a vast grid.
+        let (c, r, s) = grid_for(7680, 4320, 100);
+        assert!(c <= MAX_COLS && r <= MAX_ROWS && s >= 3, "{c}x{r} at {s}");
+        let (c, r, _) = grid_for(16384, 16384, 25);
+        assert!(c <= MAX_COLS && r <= MAX_ROWS);
+    }
+
+    #[test]
+    fn first_frame_is_full_then_only_changes_are_sent() {
+        let mut e = Encoder::new();
+        e.resize(4, 2, 2);
+        let mut b = buf(4, 2);
+        b[(1, 0)].set_symbol("A").set_fg(Color::Rgb(255, 0, 0));
+        let first = e.frame(&b, 7).unwrap();
+        let (kind, flags, cols, rows, ack, glyphs) = header(&first);
+        assert_eq!((kind, flags, cols, rows, ack), (1, 1, 4, 2, 7));
+        assert_eq!(glyphs, 2, "space and A");
+        assert_eq!(first.len(), 14 + 2 * 14 + 6 + 8 * 8);
+        assert_eq!(e.frame(&b, 7), None, "nothing changed");
+        assert_eq!(
+            e.frame(&b, 8).map(|m| m.len()),
+            Some(14),
+            "only the new ack"
+        );
+        b[(3, 1)].set_symbol("▀").set_fg(Color::Rgb(1, 2, 3));
+        let next = e.frame(&b, 9).unwrap();
+        let (_, flags, _, _, _, glyphs) = header(&next);
+        assert_eq!((flags, glyphs), (0, 1));
+        // One run of one cell: the last one.
+        let run = &next[14 + 14..];
+        assert_eq!(u32::from_le_bytes([run[0], run[1], run[2], run[3]]), 7);
+        assert_eq!(u16::from_le_bytes([run[4], run[5]]), 1);
+        assert_eq!(run.len(), 6 + 8);
+    }
+
+    #[test]
+    fn invisible_foregrounds_do_not_count_as_changes() {
+        let mut e = Encoder::new();
+        e.resize(2, 1, 1);
+        let mut b = buf(2, 1);
+        e.frame(&b, 0).unwrap();
+        b[(0, 0)].set_fg(Color::Rgb(9, 9, 9));
+        assert_eq!(e.frame(&b, 0), None, "a space shows no foreground");
+    }
+
+    #[test]
+    fn a_resize_sends_a_full_frame() {
+        let mut e = Encoder::new();
+        e.resize(2, 1, 1);
+        e.frame(&buf(2, 1), 0).unwrap();
+        e.resize(3, 1, 1);
+        assert_eq!(e.frame(&buf(2, 1), 0), None, "wrong size is refused");
+        let m = e.frame(&buf(3, 1), 0).unwrap();
+        assert_eq!(header(&m).1, 1);
+    }
+
+    #[test]
+    fn keys_sizes_and_junk() {
+        let key = |t: &str| parse_input(t);
+        assert_eq!(
+            key(r#"{"t":"down","k":"ArrowUp","s":3}"#),
+            Some(Input::Key {
+                event: KeyEvent::new_with_kind(
+                    KeyCode::Up,
+                    KeyModifiers::NONE,
+                    KeyEventKind::Press
+                ),
+                seq: 3
+            })
+        );
+        assert!(matches!(
+            key(r#"{"t":"up","k":"d"}"#),
+            Some(Input::Key { event, .. }) if event.kind == KeyEventKind::Release && event.code == KeyCode::Char('d')
+        ));
+        assert!(matches!(
+            key(r#"{"t":"repeat","k":"S","m":1}"#),
+            Some(Input::Key { event, .. }) if event.kind == KeyEventKind::Repeat && event.modifiers == KeyModifiers::SHIFT
+        ));
+        assert!(matches!(
+            key(r#"{"t":"down","k":"c","m":2}"#),
+            Some(Input::Key { event, .. }) if crate::input::is_force_quit(&event)
+        ));
+        assert_eq!(
+            key(r#"{"t":"down","k":"F1"}"#)
+                .map(|i| matches!(i, Input::Key { event, .. } if event.code == KeyCode::F(1))),
+            Some(true)
+        );
+        assert_eq!(
+            key(r#"{"t":"size","w":1280,"h":800,"z":200}"#),
+            Some(Input::Size {
+                w: 1280,
+                h: 800,
+                ratio: 200
+            })
+        );
+        assert_eq!(
+            key(r#"{"t":"size","w":1280,"h":800}"#),
+            Some(Input::Size {
+                w: 1280,
+                h: 800,
+                ratio: 100
+            }),
+            "a page that does not say has a ratio of 1"
+        );
+        assert_eq!(key(r#"{"t":"blur"}"#), Some(Input::Blur));
+        for junk in [
+            "",
+            "not json",
+            r#"{"t":"down","k":"Shift"}"#,
+            r#"{"t":"down","k":"F13"}"#,
+            r#"{"t":"size","w":0,"h":5}"#,
+            r#"{"t":"size","w":99999,"h":5}"#,
+            r#"{"t":"size","w":800,"h":600,"z":5000}"#,
+            r#"{"t":"exec","k":"rm"}"#,
+        ] {
+            assert_eq!(key(junk), None, "{junk}");
+        }
+        let long = format!(r#"{{"t":"down","k":"a","pad":"{}"}}"#, "x".repeat(300));
+        assert_eq!(key(&long), None);
+    }
+}
