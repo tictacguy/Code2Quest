@@ -2,20 +2,20 @@
 
     python3 tools/art/art.py write [GROUP...]   write the generated sprites into assets/
     python3 tools/art/art.py check [GROUP...]   fail if assets/ differs from the generators
-    python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   the eight classes, enlarged
+    python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects, classes. Standard library only.
+Groups: terrain, objects, people. Standard library only.
 """
 import os
 import sys
 
 import common
-import hero
 import objects
+import people
 import terrain
 
-GROUPS = {'terrain': terrain, 'objects': objects, 'classes': hero}
+GROUPS = {'terrain': terrain, 'objects': objects, 'people': people}
 
 
 def generated(groups):
@@ -30,18 +30,34 @@ def generated(groups):
     return out
 
 
-def preview_hero(dest, scale, view='down'):
-    """The eight classes on grass, enlarged, two rows of four."""
-    figs = list(hero.figures(view).values())
+def default_look():
+    """The recolour pairs of the first appearance option of each part: the look a new hero has."""
+    import tomllib
+    with open(os.path.join(common.ROOT, 'data', 'appearance.toml'), 'rb') as fh:
+        options = tomllib.load(fh)['appearance']
+    first = {}
+    for a in options:
+        first.setdefault(a['part'], a)
+    return {f: t for a in first.values() for f, t in a['recolor']}
+
+
+def preview_people(dest, scale):
+    """Every person, one row each: front standing and stepping, back, side, the other side and the
+    breath. The hero's sprites wear the default look."""
+    look = default_look()
+    cols = ['down_0', 'down_1', 'up_0', 'left_0', 'left_1', 'right_0', 'down_idle_1']
     pal = dict(common.load_palette(), bg=(0x86, 0xb5, 0x52))
-    w, h = 24 + 4, 26 + 4
-    sheet = [['bg'] * (w * 4 + 4) for _ in range(h * 2 + 2)]
-    for i, g in enumerate(figs):
-        ox, oy = 3 + (i % 4) * w, 2 + (i // 4) * h
-        for y, row in enumerate(g):
-            for x, c in enumerate(row):
-                if c != '.':
-                    sheet[oy + y][ox + x] = c
+    w, h = people.W + 1, people.H + 1
+    names = list(people.CAST)
+    sheet = [['bg'] * (w * len(cols) + 1) for _ in range(h * len(names) + 1)]
+    for j, name in enumerate(names):
+        fr = people.frames(people.CAST[name])
+        for i, col in enumerate(cols):
+            g = people.mirror(fr['left_0']) if col == 'right_0' else fr[col]
+            for y, row in enumerate(g):
+                for x, c in enumerate(row):
+                    if c != '.':
+                        sheet[1 + j * h + y][1 + i * w + x] = look.get(c, c) if name.startswith('hero') else c
     common.write_png(dest, sheet, pal, scale)
 
 
@@ -67,13 +83,13 @@ def battle(out):
     """The vale battle field in its three layers, the unit shadows, and the whole scene with
     the demo party from behind and three enemies."""
     import battlefield
-    import hero
     pal = common.load_palette()
     os.makedirs(out, exist_ok=True)
     back, ground = battlefield.back(), battlefield.ground()
     fronts = [battlefield.front(0), battlefield.front(1)]
     sh = battlefield.shadows()
-    backs = hero.figures('up')
+    backs = {cid: people.frames(people.CAST[f'hero_{cid}'])['up_0']
+             for cid in ('warrior', 'mage', 'thief', 'priest', 'merchant', 'martial_artist', 'ranger', 'paladin')}
     scene = [r[:] for r in ground]
     enemy = first_frame('assets/sprites/monsters/vale.sprite', 'bramblehog')
     for fx in (146, 192, 238):
@@ -83,7 +99,7 @@ def battle(out):
         common.stamp(scene, fx - 16, 116 - 32, enemy)
     for cid, (fx, fy) in (('warrior', (100, 190)), ('mage', (152, 184)), ('thief', (204, 186)), ('priest', (256, 192))):
         common.stamp(scene, fx - 8, fy - 3, [''.join(r) for r in sh['shadow_party']])
-        common.stamp(scene, fx - 12, fy - 26, [''.join(r) for r in backs[cid]])
+        common.stamp(scene, fx - people.W // 2, fy - people.H + 1, backs[cid])
     layers = [('back', back), ('ground', ground), ('front', fronts[0]), ('front-f1', fronts[1]),
               ('together', common.overlay(ground, fronts[0])), ('with-units', common.overlay(scene, fronts[0])),
               ('with-units-f1', common.overlay(scene, fronts[1]))]
@@ -103,7 +119,7 @@ def battle(out):
     for cid, g in backs.items():
         common.write_png(os.path.join(out, 'backs', f'{cid}.png'), g, pal)
         common.write_png(os.path.join(out, 'backs', f'{cid}@8.png'), g, pal, 8)
-        text += common.sprite_text(f'hero_{cid}', 24, 26, [('up_0', g)]) + '\n'
+        text += common.sprite_text(f'hero_{cid}', people.W, people.H, [('up_0', g)]) + '\n'
     open(os.path.join(out, 'backs', 'backs.sprite.txt'), 'w').write(text)
     print('wrote', out)
 
@@ -117,11 +133,11 @@ def main(argv):
         battle(rest[0])
         return 0
     if cmd == 'preview':
-        if rest[:1] != ['hero'] or len(rest) < 2:
+        if rest[:1] != ['people'] or len(rest) < 2:
             print(__doc__)
             return 2
-        scale = int(rest[rest.index('--scale') + 1]) if '--scale' in rest else 8
-        preview_hero(rest[1], scale, 'up' if '--back' in rest else 'down')
+        scale = int(rest[rest.index('--scale') + 1]) if '--scale' in rest else 4
+        preview_people(rest[1], scale)
         return 0
     groups = rest or list(GROUPS)
     bad = [g for g in groups if g not in GROUPS]

@@ -13,13 +13,13 @@ Run from the root of the repository:
 ```
 python3 tools/art/art.py write [GROUP...]    # write the generated sprites into assets/
 python3 tools/art/art.py check [GROUP...]    # exit 1 if assets/ differs from the generators
-python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   # the eight classes, enlarged
+python3 tools/art/art.py preview people OUT.png [--scale N]   # every person: front, back, side, step
 python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, unit shadows, target ring
 ```
 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
-trees, animals, washing line, boat, flower pot) and `classes` (the hero's game sprite per class,
-in `assets/sprites/characters/classes.sprite`). With no group, all of them.
+trees, animals, washing line, boat, flower pot) and `people` (the hero, the hero by class, the
+companions and the villagers, in `assets/sprites/characters/`). With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -33,8 +33,8 @@ are left alone.
 - `terrain.py`: 64x64 ground textures that tile without a visible grid.
 - `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
   it goes into.
-- `hero.py`: the hero as layered parts, 24x26: front and back views of every class, and the
-  Warrior's full game sprite (walk, idle, side view).
+- `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
+  bodies and legs, and the cast (`CAST`) that dresses them.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
@@ -44,25 +44,24 @@ Write a function that returns a grid (a list of rows, `.` for transparent), then
 `sprites()` in the right module: the target file and `sprite_text(name, w, h, frames, comment)`.
 Run `write`, look at it with `c2q-art sprite NAME`, then `check`.
 
-## Adding a class or a pose
+## Adding a person
 
-In `hero.py` a figure is a stack of parts. Each part is a set of spans on the left half,
-mirrored to the right, with a depth (`z`) and a colour ramp from `RAMPS`:
+In `people.py` a person is a head, a body and legs drawn from templates with placeholder letters
+(`h H I` hair, `k s S` skin, `c C D` cloth, `p P` trousers, `f F` boots, `g G` belt, `o O x` a
+hood), plus overlays: pixels in sprite coordinates for a hat, a weapon or a pack, in front of the
+body (`z >= 0`) or behind it (`z < 0`), per view.
 
 ```python
-f = Fig(24, 26)
-legs(f)                                              # shared lower body
-f.spans('robe', 5, 'cloth', [(y, 8, 11) for y in range(10, 22)])
-head(f)                                              # neck, face, hair
-finish(f)                                            # inner lines, eyes
-return f.outer()                                     # outer outline
+'baker': {
+    'head': 'bun', 'body': 'robe',                      # short, long, bun, hood; tunic, robe, bare
+    'keys': {'c': 'x', 'C': 'w', 'D': 'W'},             # placeholder -> palette key
+    'over': [(1, 'down', rows_at(8, 17, ['wWWw', 'wwww']))],
+},
 ```
 
-`f.fill()` takes any list of pixels for things that are not mirrored (a weapon, a bag). Inner
-lines appear where a part with a higher `z` touches one with a lower `z`; list pairs that should
-not get a line in `finish(f, extra)`. Add the new function to `CLASSES`.
-
-A pose is the same figure with parts moved: write it as a function of the frame (for example the
-legs' spans for each step of the walk) and give it a frame name the engine knows (`down_0`..`down_3`,
-`down_idle_0`, `attack`, `hurt`, `ko`). Hair, skin and cloth keep the hero's recolour keys
-(`u U n`, `k s S`, `b B c`), so the player's choices still apply.
+Add the name to `FILES` (the `.sprite` file it goes in), run `write`, then look at it with
+`preview people`. Every person gets the same frames: `down`, `up`, `left` `_0` `_1` `_3`,
+`right` mirrored, and the idle breath. For the hero and the classes, keep `u U n` for hair,
+`k s S` for skin and `b B c` for the player's colour only (`HERO` sets wood and boots to `r y`),
+so the player's choices recolour nothing else. Villagers that `data/npcs/` recolours keep the
+keys listed in `docs/ART_GUIDE.md`.

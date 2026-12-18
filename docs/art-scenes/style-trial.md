@@ -39,36 +39,9 @@ with the part. Their recolour rules are unchanged.
 
 ## The hero by class
 
-The hero shows the class the player picked: silhouette, clothes, colours and a weapon that stays
-visible while walking. Each class is 24x26, about a tile and a half tall with the body one tile
-wide, as in 16-bit JRPGs on 16-pixel tiles. Only the weapon reaches outside.
-
-- Warrior: steel pauldrons and chest plate, a strap across the chest, a greatsword on the back.
-- Mage: hood and long robe in the player's colour, a staff with a rune crystal.
-- Priest: white robe with a stole, a mace, a thin circlet.
-- Thief: a scarf up to the eyes, a dark cowl, two daggers.
-- Merchant: a tall pack with a rolled blanket, a purse.
-- Martial artist: a headband with tails, wrapped fists, no armour.
-- Ranger: green cloak and hood, a bow and a quiver on the back.
-- Paladin: light plate, a shield with a gold diamond, a sword at the hip.
-
-The figures are built from layered parts (hair, face, armour, cloth, weapon), with a dark line
-where a front part meets a back one and light from the top left. Hair (`u U n`), skin (`k s S`)
-and cloth (`b B c`) keep the hero's recolour keys, so the appearance choices still apply.
-
-Each class has a game sprite in `assets/sprites/characters/classes.sprite`: `hero_warrior`,
-`hero_mage`, `hero_priest`, `hero_thief`, `hero_merchant`, `hero_martial_artist`, `hero_ranger`
-and `hero_paladin`. They share one set of frames:
-
-- `down`, `up` and `left` frames `_0` (standing), `_1` and `_3` (one foot up, the other arm
-  forward); `_2` is left to the engine, which uses `_0`. `right` mirrors `left`.
-- `{dir}_idle_0` and `_1`: the upper body drops a pixel as the hero breathes out.
-- Walking, legs, arms, hands and the hem of a robe move on each side separately, so every
-  class walks the same way and the weapon stays where it is.
-- Seen from the side, the Warrior's sword hangs on the back with its hilt over the shoulder;
-  the mage and the priest hold the staff or the mace in front, the ranger shows the quiver.
-
-A class uses its sprite once `sprite = "hero_<class>"` is set for it in `data/classes.toml`.
+The first class sprites here were 24x26, a tile and a half tall. Next to the village they looked
+too tall, so every person was redrawn at the world's scale: see `world-scale.md`. The images
+`hero-classes*.png` and `warrior-in-game.png` show the earlier size.
 
 ## The palette
 
