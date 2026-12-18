@@ -562,7 +562,7 @@ mod tests {
             let css_row = CH as u32 * u32::from(scale) * 100 / ratio;
             assert!(css_row >= 18, "{w}x{h}: rows of {css_row} CSS px");
         }
-        // The window in Tommaso's report: 94 rows before, now 47.
+        // The nearly square window from the bug report: 94 rows before, now 47.
         assert_eq!(grid_for(2702, 2276, 200, 0), (112, 47, 4));
     }
 

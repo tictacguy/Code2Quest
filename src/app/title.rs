@@ -529,7 +529,12 @@ impl Create {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
         buf.set_style(area, t.base());
-        let rect = ui::centered(area, 96, 28);
+        // Three quarters of the screen, so the hero and the choices are large wherever it runs.
+        let rect = ui::centered(
+            area,
+            96.max(area.width * 3 / 4),
+            28.max(area.height * 3 / 4),
+        );
         let steps = ["Name", "Look", "Class", "Origin", "Talents", "Begin"];
         let idx = [
             Step::Name,
@@ -562,11 +567,19 @@ impl Create {
         buf.set_line(inner.x, inner.y, &Line::from(crumbs), inner.width);
 
         // Preview on the left: the hero of the chosen class walking on the spot and turning.
-        let left = Rect::new(inner.x + 1, inner.y + 2, 34, inner.height.saturating_sub(2));
-        let right = Rect::new(
-            inner.x + 37,
+        // The preview takes two fifths of the window and as much of its height as the three
+        // summary lines leave; the hero is drawn at the largest whole zoom that fits.
+        let left_w = (inner.width * 2 / 5).max(34);
+        let left = Rect::new(
+            inner.x + 1,
             inner.y + 2,
-            inner.width.saturating_sub(38),
+            left_w,
+            inner.height.saturating_sub(2),
+        );
+        let right = Rect::new(
+            inner.x + left_w + 3,
+            inner.y + 2,
+            inner.width.saturating_sub(left_w + 4),
             inner.height.saturating_sub(3),
         );
         let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
@@ -578,9 +591,16 @@ impl Create {
             quarter: beat % 4,
         };
         let frame = view::person_frame(app.ctx.art.sprite(sprite), dir, motion);
+        let figure = Rect::new(
+            left.x,
+            left.y,
+            left.width.saturating_sub(2),
+            left.height.saturating_sub(5).max(1),
+        );
+        // The summary goes right under the hero, wherever the zoom left its feet.
+        let mut sy = left.y + 17;
         if let Some(c) = view::sprite_canvas(app, sprite, &frame, &self.recolor(app), PANEL) {
-            app.surface
-                .paint_fit(buf, Rect::new(left.x, left.y, 32, 16.min(left.height)), &c);
+            sy = app.surface.paint_fit(buf, figure, &c).bottom() + 1;
         }
         let class = &content.classes[self.class];
         let base = self.base(app);
@@ -591,7 +611,6 @@ impl Create {
         if let Some(bg) = content.backgrounds.get(self.background) {
             summary.push(Line::styled(bg.name.clone(), t.dim()));
         }
-        let sy = left.y + 17;
         Paragraph::new(summary).render(
             Rect::new(
                 left.x,

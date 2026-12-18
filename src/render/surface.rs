@@ -148,13 +148,14 @@ impl Surface {
     /// Show `canvas` whole from the top left of `area`, at the largest whole zoom that fits
     /// (at least 1, cut to the area if even that does not fit): portraits and figures whose
     /// size depends on the art. Only the cells it covers become holes; the canvas is padded to
-    /// whole cells with its top left colour, so draw it on its own background.
-    pub fn paint_fit(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) {
+    /// whole cells with its top left colour, so draw it on its own background. Returns the cells
+    /// it covers (empty when there is nothing to show).
+    pub fn paint_fit(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) -> Rect {
         let (cw, ch) = self.cell;
         let (aw, ah) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
         let (w, h) = (canvas.width as u32, canvas.height as u32);
         if w == 0 || h == 0 || aw == 0 || ah == 0 {
-            return;
+            return Rect::new(area.x, area.y, 0, 0);
         }
         let zoom = (aw / w).min(ah / h).max(1);
         let cols = (w * zoom).div_ceil(cw).min(u32::from(area.width));
@@ -167,6 +168,7 @@ impl Surface {
         padded.blit(canvas, 0, 0);
         let area = Rect::new(area.x, area.y, cols as u16, rows as u16);
         self.push(buf, area, zoom, padded);
+        area
     }
 }
 
