@@ -17,6 +17,7 @@ body {
    numbers. The art lies under the text; the text has holes where the art shows. */
 #stage {
   position: relative;
+  z-index: 0;
   background: #000;
 }
 
@@ -36,6 +37,7 @@ body {
 
 #status {
   position: fixed;
+  z-index: 2;
   top: 40%;
   left: 50%;
   transform: translateX(-50%);
@@ -53,6 +55,7 @@ body {
 
 #tools {
   position: fixed;
+  z-index: 2;
   top: 6px;
   right: 6px;
   display: flex;
@@ -77,5 +80,81 @@ body {
   color: #ccc;
   font: inherit;
   font-size: 12px;
+  cursor: pointer;
+}
+
+/* Online on a phone or tablet: the game needs a keyboard. */
+#desktop-only {
+  box-sizing: border-box;
+  max-width: min(520px, 90vw);
+  padding: 20px 24px;
+  border: 1px solid #6b5a2e;
+  border-radius: 8px;
+  background: rgba(20, 16, 10, 0.94);
+  color: #f1e4c2;
+  font-size: 17px;
+  text-align: center;
+}
+
+#desktop-only[hidden] {
+  display: none;
+}
+
+#desktop-only p {
+  margin: 0 0 10px;
+}
+
+#desktop-only p:last-child {
+  margin: 0;
+  font-size: 15px;
+}
+
+#desktop-only a {
+  color: #f6d27a;
+}
+
+/* Online only: the note that this version does not save. */
+#banner {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: min(760px, 92vw);
+  padding: 10px 12px 10px 16px;
+  border: 1px solid #6b5a2e;
+  border-radius: 6px;
+  background: rgba(20, 16, 10, 0.94);
+  color: #f1e4c2;
+  font-size: 14px;
+}
+
+#banner[hidden] {
+  display: none;
+}
+
+#banner p {
+  margin: 0;
+}
+
+#banner code {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+#banner button {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid #6b5a2e;
+  border-radius: 4px;
+  background: transparent;
+  color: #f1e4c2;
+  font: inherit;
   cursor: pointer;
 }

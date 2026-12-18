@@ -17,9 +17,9 @@ fn app() -> App {
 fn walkable_tiles_over_water_are_floors() {
     let app = app();
     let c = &app.ctx.content;
-    let wet = ["water", "swamp"];
+    let wet = |id: &str| id == "swamp" || c.tiles.iter().any(|t| t.id == id && t.water);
     for t in &c.tiles {
-        let over_water = t.ground.as_deref().is_some_and(|g| wet.contains(&g));
+        let over_water = t.ground.as_deref().is_some_and(wet);
         if t.walk && over_water {
             assert_eq!(
                 t.layer,

@@ -134,6 +134,81 @@ fn every_map_is_reachable_from_the_start() {
 }
 
 #[test]
+fn every_chest_can_be_reached_on_foot() {
+    let c = content();
+    // Where the party can arrive on each hand-made map: the start, warps, exits, stairs and
+    // scripted warps from anywhere.
+    let mut arrivals: BTreeMap<String, Vec<(i32, i32)>> = BTreeMap::new();
+    arrivals
+        .entry(c.start.map.clone())
+        .or_default()
+        .push(c.start.pos);
+    for m in c.maps.values() {
+        let d = &m.def;
+        let mut warps: Vec<&code2quest::content::Warp> = d.warps.iter().collect();
+        warps.extend(d.exit.iter());
+        if let Some(g) = &d.generator {
+            warps.push(&g.up);
+            warps.push(&g.down);
+        }
+        for w in warps {
+            arrivals.entry(w.to.clone()).or_default().push(w.pos);
+        }
+    }
+    for a in all_actions(&c) {
+        if let Ok(Action::Warp(m, x, y) | Action::Respawn(m, x, y)) = parse_action(&a) {
+            arrivals.entry(m).or_default().push((x, y));
+        }
+    }
+    let mut problems = Vec::new();
+    for (id, m) in &c.maps {
+        if m.def.generator.is_some() || m.def.chests.is_empty() {
+            continue;
+        }
+        // A tile counts as open if it is walkable now or once some patch has changed it.
+        let open = |x: i32, y: i32| {
+            m.tile_at(x, y).is_some_and(|t| c.tile(t).walk)
+                || m.def
+                    .patches
+                    .iter()
+                    .any(|p| p.at == (x, y) && c.tile(c.tile_index[&p.tile]).walk)
+        };
+        let chests: BTreeSet<(i32, i32)> = m
+            .def
+            .chests
+            .iter()
+            .filter(|ch| !ch.hidden)
+            .map(|ch| ch.at)
+            .collect();
+        let starts = arrivals.get(id).cloned().unwrap_or_default();
+        let mut seen: BTreeSet<(i32, i32)> = starts.iter().copied().collect();
+        let mut queue: VecDeque<(i32, i32)> = starts.into_iter().collect();
+        while let Some((x, y)) = queue.pop_front() {
+            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                let n = (x + dx, y + dy);
+                if open(n.0, n.1) && !chests.contains(&n) && seen.insert(n) {
+                    queue.push_back(n);
+                }
+            }
+        }
+        for ch in &m.def.chests {
+            let (x, y) = ch.at;
+            let beside = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+                .iter()
+                .any(|(dx, dy)| seen.contains(&(x + dx, y + dy)));
+            if !beside {
+                problems.push(format!("{id}: chest {} at {:?}", ch.id, ch.at));
+            }
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "chests nobody can reach:\n{}",
+        problems.join("\n")
+    );
+}
+
+#[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
     let actions: Vec<Action> = all_actions(&c)

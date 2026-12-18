@@ -697,6 +697,11 @@ impl Content {
                 err(format!("start: unknown item {i}"));
             }
         }
+        if let Some(t) = &art.title {
+            for e in t.check(art) {
+                err(e);
+            }
+        }
         for (i, ch) in self.chapters.iter().enumerate() {
             let n = ch.number;
             if n as usize != i + 1 {

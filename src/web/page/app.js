@@ -1,20 +1,23 @@
-// Code2Quest in the browser: this page only draws the frames the game sends and sends back
-// the keys. The game itself, its saves and its settings stay in the program on this computer.
+// Code2Quest in the browser: this page only draws the frames the game gives it and hands
+// back the keys. On a computer the game runs in the program that served this page, with its
+// saves and settings, and talks over a WebSocket. Online (`data-mode="online"`) the game runs
+// in this page as WebAssembly and saves nothing.
 "use strict";
 
 (() => {
   const CW = 6;
   const CH = 12;
   const TOKEN_KEY = "c2q.token";
+  const online = document.body.dataset.mode === "online";
 
   // The token arrives once in the address fragment (never sent to a server), moves to this
   // tab's session storage and leaves the address bar, so it is not kept in history.
-  const fromUrl = /^#t=([0-9a-f]{32})$/.exec(location.hash);
+  const fromUrl = online ? null : /^#t=([0-9a-f]{32})$/.exec(location.hash);
   if (fromUrl) {
     sessionStorage.setItem(TOKEN_KEY, fromUrl[1]);
     history.replaceState(null, "", location.pathname);
   }
-  const token = sessionStorage.getItem(TOKEN_KEY);
+  const token = online ? null : sessionStorage.getItem(TOKEN_KEY);
 
   const HOLE = 0xffff;
   const stage = document.getElementById("stage");
@@ -54,20 +57,69 @@
   let seq = 0;
   const sentAt = new Map();
 
+  function touchOnly() {
+    const media = (q) => window.matchMedia(q).matches;
+    if (media("(any-pointer: fine)")) {
+      return false;
+    }
+    if (media("(pointer: coarse)") && media("(hover: none)")) {
+      return true;
+    }
+    return /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+  }
+
   function show(text) {
     status.textContent = text;
     status.hidden = !text;
   }
 
-  if (!token) {
+  // Shown inside another site's frame, the page would take keys meant for that site.
+  if (window.top !== window.self) {
+    show("Code2Quest only runs in its own tab.");
+    tools.hidden = true;
+    return;
+  }
+
+  // Online, phones and tablets get a note instead of the game, before anything is
+  // downloaded: it needs a keyboard. A touch screen with no mouse or trackpad is the signal,
+  // whatever the window size; the browser's name only helps when it reports no pointer.
+  // A tablet with a trackpad (any-pointer: fine) can play.
+  if (online && touchOnly()) {
+    show("");
+    tools.hidden = true;
+    document.getElementById("banner").hidden = true;
+    document.getElementById("desktop-only").hidden = false;
+    return;
+  }
+
+  if (!online && !token) {
     show("Open the address printed in the terminal where Code2Quest is running.");
     tools.hidden = true;
     return;
   }
 
+  // The game online: the WebAssembly module and its exports, once loaded.
+  let game = null;
+  const encoder = new TextEncoder();
+
+  function ready() {
+    return online ? game !== null && !ended : ws !== null && ws.readyState === WebSocket.OPEN;
+  }
+
   function send(msg) {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(msg));
+    if (!ready()) {
+      return;
+    }
+    const text = JSON.stringify(msg);
+    if (online) {
+      const bytes = encoder.encode(text);
+      if (bytes.length > 256) {
+        return;
+      }
+      new Uint8Array(game.memory.buffer, game.c2q_inbox(), bytes.length).set(bytes);
+      game.c2q_input(bytes.length);
+    } else {
+      ws.send(text);
     }
   }
 
@@ -90,7 +142,7 @@
     show(adjust === 0 ? "Text size: automatic" : `Text size: ${adjust > 0 ? "+" : ""}${adjust}`);
     clearTimeout(sizeNote);
     sizeNote = setTimeout(() => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
+      if (ready()) {
         show("");
       }
     }, 1200);
@@ -302,7 +354,72 @@
       }
     };
   }
-  connect();
+  // Online: load the game, then tick it at its own rate (30 times a second) and draw what it
+  // returns, at most once per screen refresh.
+  const TICK_MS = 1000 / 30;
+  async function start() {
+    show("Loading the game...");
+    try {
+      const imports = { env: { c2q_now_ms: () => Date.now() } };
+      const { instance } = await WebAssembly.instantiateStreaming(fetch("code2quest.wasm"), imports);
+      const g = instance.exports;
+      if (g.c2q_start() !== 1) {
+        throw new Error("the game content did not load");
+      }
+      game = g;
+    } catch (e) {
+      show(`The game could not start in this browser (${e.message}).`);
+      return;
+    }
+    show("");
+    stats.firstFrame = null;
+    sendSize();
+    let last = performance.now();
+    let owed = 0;
+    const step = (now) => {
+      if (ended) {
+        return;
+      }
+      owed = Math.min(owed + (now - last), TICK_MS * 4);
+      last = now;
+      let ticked = false;
+      while (owed >= TICK_MS) {
+        owed -= TICK_MS;
+        ticked = true;
+        if (game.c2q_tick() === 1) {
+          ended = true;
+          show("The game has ended. Reload the page to play again.");
+          return;
+        }
+      }
+      if (ticked) {
+        const n = game.c2q_frame();
+        if (n > 0) {
+          frame(game.memory.buffer.slice(game.c2q_frame_ptr(), game.c2q_frame_ptr() + n));
+          if (stats.firstFrame === null) {
+            stats.firstFrame = performance.now();
+          }
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  if (online) {
+    start();
+  } else {
+    connect();
+  }
+
+  // Online, a note that this version does not save, on every visit until closed.
+  const banner = document.getElementById("banner");
+  if (banner) {
+    document.getElementById("banner-close").addEventListener("click", (e) => {
+      e.currentTarget.blur();
+      banner.hidden = true;
+    });
+  }
 
   // Keys go to the game with their kind, so a key held down walks until it comes back up.
   const NAMED = new Set([
@@ -327,7 +444,7 @@
       return;
     }
     e.preventDefault();
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
+    if (!ready()) {
       return;
     }
     seq = (seq + 1) >>> 0;

@@ -137,9 +137,7 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
         "create" => {
             let c = super::title::Create::new(&app);
             app.stack = vec![Mode::Create(Box::new(c))];
-            let enter = ratatui::crossterm::event::KeyEvent::from(
-                ratatui::crossterm::event::KeyCode::Enter,
-            );
+            let enter = crate::key::KeyEvent::from(crate::key::KeyCode::Enter);
             app.key(enter);
             app.press(Act::Confirm);
             app.press(Act::Down);
