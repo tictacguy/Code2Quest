@@ -10,6 +10,8 @@ This file explains how the pieces fit, where the project departs from the recomm
 src/
   main.rs          entry point: options, browser or terminal mode, the terminal frame loop
   web/             browser mode: the local server, the frame and key protocol, the page
+                   (index.html for the local server, online.html for the online version)
+  key.rs, clock.rs key events and wall-clock time, the same on every platform
   app/             screens (title, explore, talk, town, battle, menus, AI settings) and the
                    painter that turns the app state into a pixel canvas
   render/          palette, text sprites, pixel canvas, lights, half-block painter, PNG export
@@ -22,11 +24,13 @@ src/
   field/           the map the party stands on: tiles, NPCs, chests, warps, encounters
   dungeon/         procedural floors
   combat/          turn-based battles, enemy tactics, adaptive bosses
-  persistence/     SQLite saves, migrations, the data folder
+  persistence/     SQLite saves, migrations, the data folder; offline.rs stands in online
   ai/              optional model: providers, orchestrator, prompts and answer checks
   events.rs        facts about what happened, handed to the systems that care
   rng.rs           the one deterministic random generator
   bin/c2q-art.rs   developer tool: renders sprites, tiles and screens to PNG
+wasm/              the online version: the game compiled to WebAssembly (crate c2q-web)
+tools/web/         builds the online site and plays it in headless Chrome
 assets/            palette and text sprites (embedded at build time)
 data/              all game content as TOML (embedded at build time)
 config/            default settings, keybindings and AI settings
@@ -163,6 +167,16 @@ C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ig
 - never sends saves, settings or provider keys; the page only receives cells.
 
 **Dependencies.** The server is `std::net` with one thread per incoming request (at most 16) and the game loop owning the WebSocket in non-blocking mode. `tungstenite` 0.30 (without default features: no TLS, no client connector) does the WebSocket handshake and framing, `httparse` reads request heads, and `getrandom` makes the token. All three are pinned to exact versions. Together they add about a dozen small crates (`sha1`, `rand`, `http`, `bytes` and their helpers) and no async runtime. An HTTP framework would have brought Tokio and many more crates for three static files and one socket.
+
+## Online version
+
+The same game runs in the browser without a server: `wasm/` builds the library for `wasm32-unknown-unknown` (profile `web`: size-optimized, LTO, abort on panic) and exports six plain functions (`c2q_start`, `c2q_inbox`, `c2q_input`, `c2q_tick`, `c2q_frame`, `c2q_frame_ptr`). There is no generated glue: `online.html` loads `app.js`, which instantiates the module with one import (`env.c2q_now_ms`, the clock), writes key and size messages into the inbox as JSON, ticks the game 30 times a second from `requestAnimationFrame` and draws the frames with the same decoder as the local mode. `web::Screen` holds what both modes share: reading those messages and encoding frames.
+
+What the browser cannot do is left out at compile time, not switched off at run time. Native-only dependencies (`rusqlite`, `ureq`, `crossterm`, `tungstenite`, `httparse`, `getrandom`, `signal-hook`, `tracing-subscriber`) sit under `cfg(not(target_arch = "wasm32"))`, the terminal and the local server are not built, saves go to `persistence::offline` (nothing is written and the title says so), and there is no AI provider, so the game runs with the AI off.
+
+The page's content security policy is `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'`, with no inline script or style. GitHub Pages cannot send headers, so the policy is a `<meta>` tag and framing is refused by the script: inside a frame the page says so and never loads the game. A note on every visit says that this version does not save and how to play locally; it closes with its X.
+
+`tools/web/build-site.sh` assembles `target/site`, and `tools/web/smoke.py` serves it on `127.0.0.1`, plays a few keys in headless Chrome and fails on any console error, blocked resource or failed request, which includes every policy violation. CI runs both on each pull request; `.github/workflows/pages.yml` runs them on `main` and publishes the site.
 
 ## Where the project departs from the spec
 

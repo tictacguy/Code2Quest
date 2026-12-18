@@ -32,3 +32,19 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal --component clippy --target wasm32-unknown-unknown
+          rustup default 1.91.1
+      - run: cargo clippy -p c2q-web --target wasm32-unknown-unknown --locked -- -D warnings
+      - run: tools/web/build-site.sh
+      - name: Play the online version in headless Chrome
+        run: python3 tools/web/smoke.py
