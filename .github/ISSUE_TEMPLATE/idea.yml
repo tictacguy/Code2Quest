@@ -1,6 +1,6 @@
 name: Idea
 description: A suggestion for the game.
-labels: ["idea"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
