@@ -27,11 +27,12 @@ pub enum Page {
     Codex,
     Bestiary,
     People,
+    World,
     Map,
     Save,
 }
 
-const MAIN: [(&str, Option<Page>); 14] = [
+const MAIN: [(&str, Option<Page>); 15] = [
     ("Items", Some(Page::Items)),
     ("Equipment", Some(Page::Equip)),
     ("Skills", Some(Page::Skills)),
@@ -41,6 +42,7 @@ const MAIN: [(&str, Option<Page>); 14] = [
     ("Codex", Some(Page::Codex)),
     ("Bestiary", Some(Page::Bestiary)),
     ("People", Some(Page::People)),
+    ("World", Some(Page::World)),
     ("Map", Some(Page::Map)),
     ("Save", Some(Page::Save)),
     ("Settings", None),
@@ -249,6 +251,7 @@ impl Menu {
             Page::Codex => codex(app).len(),
             Page::Bestiary => bestiary(app).len(),
             Page::People => people(app).len(),
+            Page::World => app.ctx.content.factions.len(),
             Page::Save => 5,
             _ => 0,
         }
@@ -424,6 +427,7 @@ impl Menu {
             Page::Codex => "Codex",
             Page::Bestiary => "Bestiary",
             Page::People => "People",
+            Page::World => "World",
             Page::Map => "Map",
             Page::Save => "Save",
         };
@@ -446,6 +450,7 @@ impl Menu {
             Page::Codex => self.draw_codex(app, buf, body),
             Page::Bestiary => self.draw_bestiary(app, buf, body),
             Page::People => self.draw_people(app, buf, body),
+            Page::World => self.draw_world(app, buf, body),
             Page::Map => self.draw_map(app, buf, body),
             Page::Save => self.draw_save(app, buf, body),
         }
@@ -1091,6 +1096,62 @@ impl Menu {
             .render(text_area, buf);
     }
 
+    /// Factions, how they fare and how they see the party, and what is going on.
+    fn draw_world(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        let t = &app.ctx.theme;
+        let content = &app.ctx.content;
+        let w = &app.session.as_ref().unwrap().g.world;
+        let (l, r) = Self::split(area, 30);
+        let rows: Vec<(String, String, bool)> = content
+            .factions
+            .values()
+            .map(|f| {
+                let cond = w.faction(&f.id).map_or("", |s| s.condition());
+                (f.name.clone(), cond.to_string(), true)
+            })
+            .collect();
+        self.list(app, buf, l, &rows, self.cursor);
+        let mut lines = Vec::new();
+        if let Some(f) = content.factions.values().nth(self.cursor) {
+            let st = w.faction(&f.id).cloned().unwrap_or_default();
+            lines.push(Line::from(vec![
+                Span::styled(f.name.clone(), t.title()),
+                Span::styled(format!("   {}, led by {}", f.kind, f.leader), t.dim()),
+            ]));
+            lines.push(Line::styled(f.goal.clone(), t.text()));
+            lines.push(Line::default());
+            for (label, v) in [("Stores  ", st.resources), ("Strength", st.strength)] {
+                lines.push(Line::from(vec![
+                    Span::styled(format!("{label} "), t.dim()),
+                    t.gauge(v, 100, 12, t.accent()),
+                ]));
+            }
+            lines.push(Line::from(vec![
+                Span::styled("Toward you ", t.dim()),
+                Span::styled(st.regard(), t.gold()),
+            ]));
+        }
+        lines.push(Line::default());
+        lines.push(Line::styled("News", t.title()));
+        let news = w.active_events(content);
+        if news.is_empty() {
+            lines.push(Line::styled("Nothing out of the ordinary.", t.dim()));
+        }
+        for e in news {
+            let who = content
+                .factions
+                .get(&e.faction)
+                .map_or("", |f| f.name.as_str());
+            lines.push(Line::from(vec![
+                Span::styled(e.title.clone(), t.text()),
+                Span::styled(format!("  ({who})"), t.dim()),
+            ]));
+        }
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: true })
+            .render(r, buf);
+    }
+
     fn draw_people(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
@@ -1497,12 +1558,13 @@ pub struct SettingsUi {
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: [&str; 6] = [
+const SETTINGS_ROWS: [&str; 7] = [
     "Text speed",
     "Battle speed",
     "Map zoom",
     "Display",
     "Effects",
+    "World while away",
     "AI",
 ];
 
@@ -1520,7 +1582,7 @@ impl SettingsUi {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == 5 => {
+            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == 6 => {
                 app.queue
                     .push(Mode::AiSettings(super::aisettings::AiSettings::new(
                         self.full_screen,
@@ -1534,7 +1596,15 @@ impl SettingsUi {
                     1 => s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d),
                     2 => s.zoom = settings::cycle(&s.zoom, &ZOOMS, d),
                     3 => s.display = settings::cycle(&s.display, &DISPLAYS, d),
-                    _ => s.effects = !s.effects,
+                    4 => s.effects = !s.effects,
+                    _ => {
+                        let i = settings::DAYS_AWAY
+                            .iter()
+                            .position(|v| *v == s.days_away)
+                            .unwrap_or(0) as i32;
+                        let n = settings::DAYS_AWAY.len() as i32;
+                        s.days_away = settings::DAYS_AWAY[(i + d).rem_euclid(n) as usize];
+                    }
                 }
                 app.ctx.set_settings(s);
             }
@@ -1549,7 +1619,7 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, 12);
+        let rect = ui::centered(area, 60, 13);
         let inner = t.frame(buf, rect, "Settings");
         let values = [
             s.text_speed.clone(),
@@ -1557,6 +1627,11 @@ impl SettingsUi {
             s.zoom.clone(),
             s.display.clone(),
             if s.effects { "on".into() } else { "off".into() },
+            match s.days_away {
+                0 => "off".into(),
+                1 => "up to 1 day".into(),
+                n => format!("up to {n} days"),
+            },
             app.ai.status(),
         ];
         for (k, (label, value)) in SETTINGS_ROWS.iter().zip(values).enumerate() {
@@ -1577,10 +1652,10 @@ impl SettingsUi {
             detected.label(),
             if detected.unicode { "" } else { ", no Unicode" }
         );
-        buf.set_stringn(inner.x, inner.y + 7, info, inner.width as usize, t.dim());
+        buf.set_stringn(inner.x, inner.y + 8, info, inner.width as usize, t.dim());
         buf.set_stringn(
             inner.x,
-            inner.y + 9,
+            inner.y + 10,
             "Left/Right to change. Saved automatically.",
             inner.width as usize,
             t.dim(),

@@ -314,8 +314,8 @@ impl Shop {
             return;
         };
         let result = match self.tab {
-            Tab::Buy => s.g.buy(item, self.qty, content),
-            Tab::Sell => s.g.sell(item, self.qty, content),
+            Tab::Buy => s.g.buy(&self.id, item, self.qty, content),
+            Tab::Sell => s.g.sell(&self.id, item, self.qty, content),
         };
         if result.is_ok() && self.tab == Tab::Sell {
             self.qty = 1;
@@ -333,10 +333,16 @@ impl Shop {
         let Some(shop) = content.shops.get(&self.id) else {
             return;
         };
+        let prices = s.g.shop_prices(&self.id, content);
+        let title = match prices.buy {
+            b if b > 1.02 => format!("{} (prices up)", shop.name),
+            b if b < 0.98 => format!("{} (prices down)", shop.name),
+            _ => shop.name.clone(),
+        };
         let w = area.width.min(84);
         let h = area.height.min(22);
         let rect = ui::centered(area, w, h);
-        let inner = t.frame(buf, rect, &shop.name);
+        let inner = t.frame(buf, rect, &title);
         let rows = self.rows(app);
         let list_h = inner.height.saturating_sub(6);
         let header = Line::from(vec![
@@ -370,9 +376,9 @@ impl Shop {
         {
             let d = content.item(item);
             let price = if self.tab == Tab::Buy {
-                d.price
+                prices.buy_price(d.price)
             } else {
-                d.price / 2
+                prices.sell_price(d.price)
             };
             // Who could wear it: a letter per member, dim if they can't.
             let mut marks: Vec<Span> = Vec::new();
@@ -438,9 +444,9 @@ impl Shop {
                     self.qty,
                     if self.tab == Tab::Buy { "Total" } else { "Get" },
                     if self.tab == Tab::Buy {
-                        d.price * self.qty
+                        prices.buy_price(d.price) * self.qty
                     } else {
-                        d.price / 2 * self.qty
+                        prices.sell_price(d.price) * self.qty
                     },
                     app.ctx.keys.label(Act::Menu)
                 ),

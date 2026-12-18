@@ -5,6 +5,7 @@ use super::mapdraw::Item;
 use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
+use crate::render::Light;
 use crate::render::term::paint;
 use crate::render::{Art, Canvas, DrawOpts, Rgb};
 use crate::ui::{self, INK, NIGHT};
@@ -194,20 +195,44 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     ));
     super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
 
-    // Light: dark maps get a lantern circle around the party; outdoors follows the clock.
+    // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
+    // follows the clock, and after dark lamps and windows glow.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);
+    let warm = Some(ui::LEMON);
+    let mut lights: Vec<Light> = Vec::new();
+    for ty in (y0 - 2)..=(y1 + 2) {
+        for tx in (x0 - 2)..=(x1 + 2) {
+            if let Some(r) = f.tile(tx, ty).and_then(|i| content.tile(i).glow) {
+                lights.push(Light {
+                    x: tx * TILE + TILE / 2 - cam_x,
+                    y: ty * TILE + TILE / 2 - cam_y,
+                    radius: f32::from(r),
+                    warm,
+                });
+            }
+        }
+    }
+    let lantern = |r: f32| Light {
+        x: lx,
+        y: ly,
+        radius: r,
+        warm: None,
+    };
     if f.dark {
-        c.darken_outside(lx, ly, 44.0, 0.9, INK);
+        lights.push(lantern(44.0));
+        c.lit(INK, 0.9, &lights);
     } else if matches!(f.kind, MapKind::Overworld | MapKind::Town) {
         let dark = g.time.darkness();
         if dark > 0.0 {
-            c.tint(NIGHT, dark * 0.55);
+            c.lit(NIGHT, dark * 0.55, &lights);
             if g.time.phase() == DayPhase::Night {
-                c.darken_outside(lx, ly, 56.0, 0.35, INK);
+                lights.push(lantern(56.0));
+                c.lit(INK, 0.35, &lights);
             }
         }
     } else if f.kind == MapKind::Dungeon {
-        c.darken_outside(lx, ly, 64.0, 0.6, INK);
+        lights.push(lantern(64.0));
+        c.lit(INK, 0.6, &lights);
     }
     if large { c } else { c.half() }
 }

@@ -280,17 +280,18 @@ impl GameState {
         format!("You wake up where you last rested. {lost} gold is gone.")
     }
 
-    /// Buy `qty` of an item at its list price; returns how many were bought.
-    pub fn buy(&mut self, item: &str, qty: u32, content: &Content) -> Outcome {
+    /// Buy `qty` of an item at the shop's price; returns how many were bought.
+    pub fn buy(&mut self, shop: &str, item: &str, qty: u32, content: &Content) -> Outcome {
         let def = content.item(item);
-        if self.gold < def.price * qty {
+        let each = self.shop_prices(shop, content).buy_price(def.price);
+        if self.gold < each * qty {
             return Err("You can't afford that.".into());
         }
         let fit = self.add_item(item, qty);
         if fit == 0 {
             return Err("Your bag can't hold any more of those.".into());
         }
-        let price = def.price * fit;
+        let price = each * fit;
         self.gold -= price;
         self.emit(EventKind::ItemPurchased {
             item: item.to_string(),
@@ -299,8 +300,9 @@ impl GameState {
         Ok(format!("Bought {} x{fit}. Thank you kindly!", def.name))
     }
 
-    /// Sell up to `qty` for half the list price. Key items and collectibles can't be sold.
-    pub fn sell(&mut self, item: &str, qty: u32, content: &Content) -> Outcome {
+    /// Sell up to `qty` for what the shop pays (about half the list price). Key items and
+    /// collectibles can't be sold.
+    pub fn sell(&mut self, shop: &str, item: &str, qty: u32, content: &Content) -> Outcome {
         let def = content.item(item);
         if def.price == 0 || matches!(def.kind, ItemKind::Key | ItemKind::Collectible) {
             return Err(format!("Nobody here would buy the {}.", def.name));
@@ -310,7 +312,7 @@ impl GameState {
             return Err("You don't have any.".into());
         }
         self.take_item(item, n);
-        let price = def.price / 2 * n;
+        let price = self.shop_prices(shop, content).sell_price(def.price) * n;
         self.gold = self.gold.saturating_add(price);
         self.emit(EventKind::ItemSold {
             item: item.to_string(),

@@ -261,11 +261,56 @@ impl GameState {
             Cond::Level(n) => self.hero().level >= *n,
             Cond::Reputation(n) => self.world.reputation >= *n,
             Cond::Trust(npc, v) => self.world.trust_of(npc) >= *v,
+            Cond::Faction(f, stat, v) => self.world.faction(f).is_some_and(|st| {
+                *v <= match stat {
+                    crate::content::script::FactionStat::Resources => st.resources,
+                    crate::content::script::FactionStat::Strength => st.strength,
+                }
+            }),
+            Cond::Standing(f, v) => self.world.faction(f).is_some_and(|st| st.standing >= *v),
+            Cond::Event(e) => self.world.event_active(e),
             Cond::Chance(p) => {
                 let h = crate::rng::hash_str(&format!("{}:{}", self.time.0, self.steps));
                 (h % 1000) as f64 / 1000.0 < *p
             }
         }
+    }
+
+    /// Run the world for every game day that began since it last ran (at most a week, so a
+    /// long jump stays bounded): memories fade, gossip spreads, factions make and trade, and a
+    /// regional event may start. Returns what the party hears about, for the log.
+    pub fn pass_days(&mut self, content: &Content) -> Vec<String> {
+        let today = self.time.day();
+        let mut news = Vec::new();
+        let first = (self.world.day + 1).max(today.saturating_sub(6));
+        for day in first..=today {
+            self.world.daily(day, self.seed, content);
+            self.world.simulate_factions(day, content);
+            let eligible: Vec<&str> = content
+                .world_events
+                .iter()
+                .filter(|e| self.check_all(&e.when, content))
+                .map(|e| e.id.as_str())
+                .collect();
+            let minute = (day - 1) * crate::game::time::MINUTES_PER_DAY;
+            if let Some(e) = self
+                .world
+                .roll_events(day, self.seed, content, &eligible, minute)
+            {
+                news.push(format!("News: {}.", e.title));
+            }
+        }
+        news
+    }
+
+    /// Price multipliers in a shop, from its keeper's faction.
+    pub fn shop_prices(&self, shop: &str, content: &Content) -> crate::world::Prices {
+        let faction = content
+            .shops
+            .get(shop)
+            .and_then(|s| content.npcs.get(&s.keeper))
+            .and_then(|n| n.faction.as_deref());
+        self.world.prices(faction, content)
     }
 
     pub fn objective_done(&self, quest: &str, obj: &str, content: &Content) -> bool {
@@ -415,6 +460,8 @@ impl GameState {
             Action::Scene(s) => return Some(Request::Scene(s.clone())),
             Action::Reputation(n) => self.world.reputation += n,
             Action::Trust(npc, d) => self.world.adjust_trust(npc, *d),
+            Action::Standing(f, d) => self.world.adjust_standing(f, *d),
+            Action::EndEvent(e) => self.world.events.retain(|a| a.id != *e),
             Action::Remember(npc, what) => {
                 let minute = self.time.0;
                 let map = self.map.clone();
@@ -457,11 +504,17 @@ impl GameState {
     }
 
     pub fn start_quest(&mut self, q: &str, content: &Content) {
-        if matches!(self.quest_phase(q), QuestPhase::Available) {
+        let again = content.quests[q].repeatable
+            && matches!(
+                self.quest_phase(q),
+                QuestPhase::Done | QuestPhase::Failed | QuestPhase::Expired
+            );
+        if again || matches!(self.quest_phase(q), QuestPhase::Available) {
             let started = self.time.0;
             let st = self.quests.entry(q.to_string()).or_default();
             st.phase = Some(QuestPhase::Active);
             st.started = started;
+            st.progress.clear();
             self.say(format!("New quest: {}", content.quests[q].title));
             self.emit(EventKind::QuestStarted(q.to_string()));
         }

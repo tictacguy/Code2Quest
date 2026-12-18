@@ -9,7 +9,7 @@ pub mod sprite;
 pub mod term;
 
 use crate::assets::Assets;
-pub use canvas::{Canvas, DrawOpts};
+pub use canvas::{Canvas, DrawOpts, Light};
 pub use palette::{Palette, Rgb};
 pub use sprite::{Sprite, SpriteBook};
 

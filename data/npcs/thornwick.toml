@@ -11,7 +11,7 @@ sprite = "elder"
 species = "Human"
 age = 71
 occupation = "Village elder, keeper of maps"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.5, greed = 0.1, compassion = 0.8, curiosity = 0.9, honesty = 0.9, ambition = 0.2, loyalty = 0.8, aggression = 0.1, sociability = 0.6, caution = 0.7 }
 knows = [
   "The Sunken Archive lies north of the river and its door answers only to LUX.",
@@ -97,7 +97,7 @@ sprite = "oswin"
 species = "Human"
 age = 53
 occupation = "Sergeant of the Thornwick militia"
-faction = "Thornwick"
+faction = "thornwick"
 companion = "oswin"
 personality = { courage = 0.8, greed = 0.2, compassion = 0.7, curiosity = 0.3, honesty = 0.9, ambition = 0.2, loyalty = 0.95, aggression = 0.5, sociability = 0.5, caution = 0.6 }
 knows = ["Bramblehogs are wrecking the barley.", "The moss stone east of the watchtower has not moved in twenty years."]
@@ -161,7 +161,7 @@ sprite = "farmer"
 species = "Human"
 age = 47
 occupation = "Barley farmer"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.4, compassion = 0.6, sociability = 0.4, caution = 0.6, honesty = 0.8 }
 knows = ["Wisps come up the ditches at night.", "It will rain on Lanternday."]
 schedule = [
@@ -169,10 +169,30 @@ schedule = [
   { time = "night", map = "thornwick", at = [27, 20], activity = "watching for wisps" },
 ]
 talk = [
+  { when = ["quest:bounty_blight=active", "item:bitterroot>=2"], node = "blight_done" },
+  { when = ["quest:bounty_blight=active"], node = "blight_progress" },
+  { when = ["event:barley_blight"], node = "blight_offer" },
   { when = ["quest:thorns_barley=done", "!flag:dunstan_gift"], node = "gift" },
   { when = ["time:night"], node = "night" },
   { node = "day" },
 ]
+
+[npc.nodes.blight_offer]
+say = [[
+  "See that grey on the stems? Blight. It'll take the whole east field in a week.",
+  "Bitterroot paste stops it, my gran swore by it. Two roots would do. Pell sells them, or they grow wild by the river.",
+]]
+choices = [
+  { text = "I'll bring two.", go = "blight_progress", do = ["quest:start:bounty_blight"] },
+  { text = "Sorry, I can't.", go = "day" },
+]
+
+[npc.nodes.blight_progress]
+say = [["Two bitterroots. Quick as you can, before it reaches the west field."]]
+
+[npc.nodes.blight_done]
+say = [["That's the stuff. Smells like a boot, works like a charm. Here, for your trouble."]]
+do = ["quest:done:bounty_blight"]
 
 [npc.nodes.gift]
 say = [["Oswin says you two ran off a whole sounder of hogs. Here, take these. Grown them by the ditch myself."]]
@@ -201,16 +221,36 @@ recolor = [["Y", "R"], ["L", "o"], ["y", "r"], ["P", "U"], ["p", "u"], ["v", "n"
 species = "Human"
 age = 39
 occupation = "Shepherd"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.6, compassion = 0.5, sociability = 0.3, caution = 0.5, aggression = 0.5 }
 knows = ["Thornwolves keep to the woods' edges and the hollow wood."]
 talk = [
+  { when = ["quest:bounty_pack=active", "obj:bounty_pack.pack"], node = "bounty_done" },
+  { when = ["quest:bounty_pack=active"], node = "bounty_progress" },
+  { when = ["event:wolf_pack", "quest:wolves_fold=done"], node = "bounty_offer" },
   { when = ["quest:wolves_fold=active", "obj:wolves_fold.wolves"], node = "done" },
   { when = ["quest:wolves_fold=active"], node = "progress" },
   { when = ["quest:wolves_fold=done"], node = "after" },
   { when = ["level:3"], node = "offer" },
   { node = "busy" },
 ]
+
+[npc.nodes.bounty_offer]
+say = [[
+  "They're back. Not the same wolves, you saw to those. A new pack, bigger, up on the high pasture.",
+  "I can pay this time. Eighty gold if you break them up before they find the fold.",
+]]
+choices = [
+  { text = "Consider it done.", go = "bounty_progress", do = ["quest:start:bounty_pack"] },
+  { text = "Not this time.", go = "busy" },
+]
+
+[npc.nodes.bounty_progress]
+say = [["Three of the pack should do it. The rest will run for the hills."]]
+
+[npc.nodes.bounty_done]
+say = [["Quiet up there tonight. I can hear the bells again. Here, as promised."]]
+do = ["quest:done:bounty_pack"]
 
 [npc.nodes.busy]
 say = [
@@ -251,7 +291,7 @@ sprite = "child"
 species = "Human"
 age = 9
 occupation = "Explorer (self-appointed)"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9, honesty = 0.6 }
 knows = ["There is a gap in the hedge behind the chapel.", "The stranger fell out of the sky into Dunstan's barley."]
 schedule = [{ time = "day", map = "thornwick", at = [19, 12], activity = "playing by the well" }]
@@ -302,17 +342,37 @@ sprite = "guard"
 species = "Human"
 age = 41
 occupation = "Gate guard (day)"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.6, compassion = 0.7, honesty = 0.8, caution = 0.6, loyalty = 0.8 }
 knows = ["His son has the cellar cough.", "Fenn's poultice needs gloomcap caps."]
 schedule = [{ time = "day", map = "thornwick", at = [15, 24], activity = "guarding the gate" }]
 goals = [{ id = "son", description = "Get medicine for his son", priority = 0.9, done_when = ["quest:rook_remedy=done"] }]
 talk = [
+  { when = ["quest:bounty_raiders=active", "obj:bounty_raiders.raiders"], node = "bounty_done" },
+  { when = ["quest:bounty_raiders=active"], node = "bounty_progress" },
+  { when = ["event:mudscrap_raid", "level:3"], node = "bounty_offer" },
   { when = ["quest:rook_remedy=active", "item:gloomcap_cap>=3"], node = "done" },
   { when = ["quest:rook_remedy=active"], node = "progress" },
   { when = ["quest:rook_remedy=done"], node = "after" },
   { node = "first" },
 ]
+
+[npc.nodes.bounty_offer]
+say = [[
+  "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
+  "The militia's me, Oswin and a pitchfork. There's ninety gold in it if you thin them out on the road to the Warren.",
+]]
+choices = [
+  { text = "I'll deal with them.", go = "bounty_progress", do = ["quest:start:bounty_raiders"] },
+  { text = "Not now.", go = "no" },
+]
+
+[npc.nodes.bounty_progress]
+say = [["Four of them ought to teach the rest. They come up the east road at dusk."]]
+
+[npc.nodes.bounty_done]
+say = [["Four? They'll think twice before they come back. Here, the village put this together."]]
+do = ["quest:done:bounty_raiders"]
 
 [npc.nodes.first]
 say = [[
@@ -352,7 +412,7 @@ recolor = [["G", "B"], ["g", "b"], ["h", "c"]]
 species = "Human"
 age = 26
 occupation = "Gate guard (night)"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["The Rootmother of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
@@ -375,7 +435,7 @@ recolor = [["Y", "3"], ["L", "4"], ["y", "2"], ["P", "G"], ["p", "g"], ["v", "h"
 species = "Human"
 age = 64
 occupation = "Retired ferrywoman"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.5, compassion = 0.8, curiosity = 0.6, sociability = 0.3, honesty = 0.9, loyalty = 0.9 }
 knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning forty years ago.", "His journal pages are scattered over the Vale."]
 schedule = [{ time = "day", map = "thornwick", at = [10, 20], activity = "sitting by the pond" }]
@@ -426,7 +486,6 @@ sprite = "bard"
 species = "Human"
 age = 28
 occupation = "Travelling bard"
-faction = "None"
 personality = { courage = 0.5, greed = 0.4, curiosity = 0.9, sociability = 1.0, honesty = 0.6, ambition = 0.7 }
 knows = [
   "The moss stone east of the watchtower moves for the strong, or for whoever speaks TERRA.",
@@ -498,7 +557,7 @@ sprite = "villager_f"
 species = "Human"
 age = 33
 occupation = "Weaver"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { sociability = 0.8, curiosity = 0.6, compassion = 0.6 }
 knows = ["The statue in the square is a scribe from the Archive."]
 talk = [
@@ -523,7 +582,7 @@ sprite = "villager_m"
 species = "Human"
 age = 58
 occupation = "Retired miller"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { sociability = 0.9, caution = 0.3, honesty = 0.5, curiosity = 0.4 }
 knows = ["The old garrison closed twenty years ago."]
 talk = [
@@ -552,7 +611,7 @@ sprite = "innkeeper"
 species = "Human"
 age = 50
 occupation = "Innkeeper of the Barley & Bell"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { compassion = 0.8, sociability = 0.9, greed = 0.4, honesty = 0.8 }
 knows = ["The east road to the coast is closed while the river runs high."]
 talk = [{ node = "inn" }]
@@ -572,7 +631,7 @@ sprite = "merchant"
 species = "Human"
 age = 44
 occupation = "Shopkeeper, provisions"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { greed = 0.6, sociability = 0.7, honesty = 0.7, caution = 0.6 }
 knows = ["A crate fell off his cart near the river bridge."]
 talk = [
@@ -616,7 +675,7 @@ recolor = [["2", "1"], ["3", "2"], ["W", "3"]]
 species = "Human"
 age = 49
 occupation = "Smith"
-faction = "Thornwick"
+faction = "thornwick"
 personality = { courage = 0.6, greed = 0.5, sociability = 0.4, honesty = 0.9, caution = 0.5 }
 knows = ["Rust sentinels in the Archive are old garrison-style armour driven by runes."]
 talk = [{ node = "forge" }]
@@ -653,7 +712,7 @@ sprite = "maelis"
 species = "Human"
 age = 36
 occupation = "Keeper of the Chapel of the Lantern"
-faction = "Chapel of the Lantern"
+faction = "chapel"
 companion = "maelis"
 personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
 knows = ["Mudscraps stole the Lantern Stone three nights ago.", "The Archive door answers to LUX."]
@@ -697,7 +756,7 @@ recolor = [["1", "y"], ["2", "Y"], ["3", "L"]]
 species = "Human"
 age = 22
 occupation = "Chapel acolyte and healer"
-faction = "Chapel of the Lantern"
+faction = "chapel"
 personality = { compassion = 0.9, courage = 0.3, sociability = 0.6, caution = 0.8, honesty = 1.0 }
 knows = ["A poultice of gloomcap caps draws out the cellar cough."]
 talk = [
@@ -725,7 +784,7 @@ sprite = "corvin"
 species = "Human"
 age = 31
 occupation = "Scholar of the runes"
-faction = "The Collegium"
+faction = "collegium"
 companion = "corvin"
 personality = { courage = 0.4, greed = 0.3, compassion = 0.6, curiosity = 1.0, honesty = 0.7, ambition = 0.8, loyalty = 0.6, aggression = 0.2, sociability = 0.6, caution = 0.5 }
 knows = ["The Archive door is a LUX lock.", "The door's shadow script is written in UMBRA."]
@@ -763,7 +822,6 @@ recolor = [["B", "P"], ["C", "v"], ["c", "p"]]
 species = "Human"
 age = 57
 occupation = "Travelling merchant"
-faction = "None"
 personality = { greed = 0.8, sociability = 0.9, courage = 0.5, honesty = 0.5, curiosity = 0.7 }
 knows = ["Word travels fast when an old door starts to glow."]
 talk = [{ node = "wares" }]

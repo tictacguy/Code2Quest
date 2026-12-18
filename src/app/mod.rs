@@ -547,11 +547,10 @@ impl App {
             remarks = s.g.world.observe(&events, content, &present, &party);
             s.g.update_quests(content);
         }
-        let day = s.g.time.day();
-        let new_day = day > s.g.world.day;
+        let new_day = s.g.time.day() > s.g.world.day;
         if new_day {
-            let seed = s.g.seed;
-            s.g.world.daily(day, seed, content);
+            let news = s.g.pass_days(content);
+            remarks.extend(news);
         }
         // What the optional model is asked to add: feelings about finished quests, tales of
         // new chronicle entries, and (each day) summaries of what people remember.

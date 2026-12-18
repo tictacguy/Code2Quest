@@ -9,8 +9,8 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 
-pub const SCREENS: [&str; 9] = [
-    "title", "create", "village", "dialogue", "field", "dungeon", "battle", "boss", "menu",
+pub const SCREENS: [&str; 10] = [
+    "title", "create", "village", "night", "dialogue", "field", "dungeon", "battle", "boss", "menu",
 ];
 
 /// A mid-game party: the hero with every companion, some gear and items, a quest running.
@@ -167,6 +167,14 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                             // Let the typewriter finish the line.
                             ticks(&mut app, 90);
                         }
+                    }
+                }
+                "night" => {
+                    if let Some(m) = town {
+                        place(&mut app, &m);
+                    }
+                    if let Some(s) = app.session.as_mut() {
+                        s.g.time.advance_to_hour(22);
                     }
                 }
                 "field" => {

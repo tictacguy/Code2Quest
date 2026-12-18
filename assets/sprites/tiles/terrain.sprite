@@ -1,24 +1,732 @@
-# Terrain tiles, 16x16. Ground tiles tile seamlessly; props sit on grass.
+# Terrain, layered maps.
+# Ground textures are 16x16 and tile with themselves and their variants (v0..v3)
+# or animate (f0 f1 f2). Objects are transparent and anchored bottom-centre;
+# the engine draws the ground under them and their shadow.
 
+# short meadow grass, 4 variants
 sprite grass
 size 16 16
-frame base
+frame v0
+hGhGhhhhhhhhhhhh
+hhGhhhhhhhhhhhhh
+hhhhhhhhGhhhhhhh
+hhhhhhGhGhhhhhhh
+hhhhhhhGhhhhhhhh
 hhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhh
-hHhhHhhhhhhhhhhh
-hGhHGhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhGhGhhhhhhhhhh
+hhhhGhhhhhhhhhhh
+hhhhhhhhhGhhGhhh
+hhhhhhhhhhGGhhhh
+hhhhhhhhhhhhHhhG
+hhhhhhhhhhhhhGGh
+hhhhhhhhhhhhhhGh
+hhhhhhhhhhhhhhhh
+frame v1
+hhhhhhhhhhhhhhhh
+hhhhhhhHhGhhhhhh
+hhhhhhhhGhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhGhhhh
+hGhGhhhhhGhGhhhh
+hhGhhhhhhhGhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hHhhGhhhhhhhhhhh
 hhGGhhhhhhhhhhhh
-hhhhhhhhhhHhHhhh
+hhhGhhhhhhhhhhhh
+hhhhhhhhhhhhHhhh
+hhhhhhhhhhhGGGhh
+hhhhhhhhhhhhGhhh
+hhhhhhhhhhhhhhhh
+frame v2
+hhhhGhhhhGhhGhhh
+hhGhGhhhhhGGhhhh
+hhhGhhhhhhhhhhhh
+HhGhhhhhhhhhhhhh
+hGhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhHhhhhhhhh
+hhhhhhGGGhhhhhhh
+hhhhhhhGhhhhhhhh
+hhhhhhhhhhHhGhhh
 hhhhhhhhhhhGhhhh
 hhhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhh
+frame v3
+GhhGhhhhhhHhhGhh
+hGGhhhhhhhhGGhhh
+hhhhhhhhhhhhGhhh
 hhhhhhhhhhhhhhhh
-hhhhhhHhhHhhhhhh
-hhhhhhGhHGhhhhhh
-hhhhhhhGGhhhhhhh
-hhhhhhhhhhhhhHhH
-hhhhhhhhhhhhhhGh
 hhhhhhhhhhhhhhhh
+hhhhHhhGhhhhhhhh
+hhhhhGGhhhhhhhhh
+hhhhhhGhhhhhhhhh
+hhhhhhhhGhGhGhGh
+hhhhhhhhhGhhhGhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+hhhhhhhhhhhhhhhh
+
+# tall grass where monsters lurk, 2 variants
+sprite grass_tall
+size 16 16
+frame v0
+GGGGGGHGGGGGGGGG
+GGGGHGhGhGGGGGGG
+GGGGhHhGhGGGGGGG
+GGGHhhhhhGGGGGGG
+gGGhhhhhGGGGHGGG
+GgGgghhgGGHGhGhG
+GGGGggggGGhHhGhG
+GGHGGGGGGHhhhhhG
+HGhGHGGGGhhhhhGG
+hGhHhGgGGgghhgGG
+hHhhhGGgGGggggGG
+hhhhhhGGHGGGGGGG
+gghhggGHhGGGHGhG
+GgggggGhhhGGhHhG
+GGGGGGggggGGhhhG
+GGGGGGGGGGGGgggG
+frame v1
+GGGGGGgGgGGGHGGG
+GGGGGGGgGGHGhGHG
+GGGGGHGGGGhGhHhG
+GGGHGhGhGGhHhhhG
+GGGhHhGhGGhhhhhh
+GGHhhhhhgGgghhgg
+GGhhhhhGGgGggggG
+GGgghhgGGGGGGGGG
+GGGggggGGGGGGGHG
+GGGGGGGGGGHGGHhG
+GGGGGGGGHGhGhhhh
+GGGHGGGGhHhGhggg
+GGHhGGGHhhhhhGGG
+gGhhhGGhhhhhGGGG
+GggggGGgghhgGGGG
+GGGGGGGGggggGGGG
+
+# packed earth, 3 variants
+sprite path
+size 16 16
+frame v0
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnuUnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnunnnnnn
+nnnnnnnnnUnnnnnn
+nnnuUnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnSnnnnn
+nnnnnUnnnnUnnnnn
+nnnnnuUnnnnnnnnn
+frame v1
+nnnnnnnnnnnnnnnn
+SUnnnnnnnnnUnnnn
+nnnnnnnnnnnuUnnn
+nnnnnnnnnnnnnnnn
+nnnnunnnnnnnnnnn
+nnnnUnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnUnnnnn
+nnnnnnnnnnuUnnnn
+nnnUUnnnnnnnnnnn
+nnUuUUnnnnnnnnnn
+nUUUUUnnnnnnnnnn
+nnUUnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+frame v2
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnunnnnn
+nnnnnnnnnnUnnnnn
+nnnnUnnnnnnnnnnn
+nnnnuUnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnUnnnnn
+nnnnnnnnnnuUnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnuUnnnnnnnUnn
+nnnnnnnnnnnnnuUn
+nnnnnnnnnnnnnnnn
+
+# pale sand, 3 variants
+sprite sand
+size 16 16
+frame v0
+SSkSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSnnSSSSSSSSSSS
+SSSSSnnSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SnSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSWSSS
+SSSSSSSSSSSSSSSS
+SnnSSSSSSSSSSSSS
+SSSnnSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+frame v1
+SSSSSSSSSSnnSSSS
+SSSSSSSSSSSSnnSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSnnSSSSSSSSSSS
+SSSSSnnSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSnnSS
+SSSSSSSSSSSSSSnn
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSkSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSWSSSSSSSSSSSSS
+frame v2
+SSSSSSSSSSnnnSSS
+SSSSSSSSSSSSSnSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSkSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSnSSSSSSSSSSS
+SSSSSSSSSSSWSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSkSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+
+# barley rows, run horizontally and line up across tiles
+sprite field
+size 16 16
+frame v0
+uLLuuLLuuuLuuLLu
+LLLYLLLYuLLYLLLL
+LLYYLLYYyLYYLLLY
+LYYyLYYyyYYyLYYY
+YYyyYYyyyYyyYYyy
+yyyyyyyyyyyyyyyy
+uyuuyuuyuuuyuuyu
+UUUUUUUUUUUUUUUU
+LLuuuLuuLLuuLLuu
+LLYuLLYLLLLLLLYL
+LYYyLYYLLLYLLYYL
+YYyyYYyLYYYLYYyL
+YyyyYyyYYyyYYyyY
+yyyyyyyyyyyyyyyy
+uuyuuuyuuyuuyuuy
+UUUUUUUUUUUUUUUU
+
+# deep water, 3-frame loop, every frame seamless
+sprite water
+size 16 16
+frame f0
+BBBBBBBBBBBBBBBB
+BBccBBBBBBBBBBBB
+BcBBcBBcBBbbbBBB
+BBBBBccBBBBBBbBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBccBBBBB
+BBBBBBBBcBBcBBcB
+BBBBBBBBBBBBccBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBbbB
+BBBBBBBBBBBBbBBB
+BBBBBBccBBBBBBBB
+BBBBBcBBccBBBBBB
+BBBBBBBBBBBBBBBB
+frame f1
+BBBBBBBBBBBBBBBB
+BBBCcBBBBBBBBBBB
+BBcBBcBBcBbbbBBB
+BBBBBBccBBBBBbBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBCcBBBB
+BBBBBBBBBcBBcBBc
+BBBBBBBBBBBBBccB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBbbB
+BBBBBBBBBBBBbBBB
+BBBBccBBBBBBBBBB
+BBBcBBccBBBBBBBB
+BBBBBBBBBBBBBBBB
+frame f2
+BBBBBBBBBBBBBBBB
+BBBBccBBBBBBBBBB
+BBBcBBcBBcbbbBBB
+BBBBBBBccBBBBbBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBccBBBBBB
+BBBBBBBcBBcBBcBB
+BBBBBBBBBBBccBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBbbB
+BBBBBBBBBBBBbBBB
+BBBBBccBBBBBBBBB
+BBBBcBBccBBBBBBB
+BBBBBBBBBBBBBBBB
+
+# murky marsh water, 3-frame loop
+sprite swamp
+size 16 16
+frame f0
+tttttttttttttttt
+tttttggggttttTtt
+tttgggggggggtttt
+ttggggggggggtttt
+tttgggggggggtttt
+ttttggggggthGttt
+tttttttttttGGGtt
+tttTtttttttttttt
+tttttttttttttttt
+ttttttttttgggttt
+tttttttttgggggtt
+tgggtttttgggggtt
+tggggttttgggggtt
+tggthGGttttgggtt
+tttGGGtttttttttt
+tttttttttttttttt
+frame f1
+tttttttttttttttt
+tttttggggttttTTt
+tttgggggggggtttt
+ttggggggggggtttt
+tttgggggggggtttt
+ttttggggggttthGt
+ttttttttttttGGGt
+tTTttttttttttttt
+tttttttttttttttt
+ttttttttttgggttt
+tttttttttgggggtt
+tgggtttttgggggtt
+tggggttttgggggtt
+tggthGGttttgggtt
+ttttGGGttttttttt
+tttttttttttttttt
+frame f2
+tttttttttttttttt
+tttttggggtttttTt
+tttgggggggggtttt
+ttggggggggggtttt
+tttgggggggggtttt
+ttttggggggtthGtt
+tttttttttttttGGt
+ttTttttttttttttt
+tttttttttttttttt
+ttttttttttgggttt
+tttttttttgggggtt
+tgggtttttgggggtt
+tggggttttgggggtt
+tgghGGtttttgggtt
+ttttGGGttttttttt
+tttttttttttttttt
+
+# a round shrub with a few berries
+sprite bush
+size 16 16
+frame base
+................
+......gggg......
+....ggHHHhK.....
+...gHHHHhhGK....
+..ggHHHhhhGGKg..
+.gHhhhhhhGGGghK.
+gHHhhhhhGGGgoGK.
+ghhhGohhhhggRGGK
+ghhhhRhhhhGgGGGg
+GhhhhhhhhGGghGgg
+GhhhhhhGGGRghGgK
+KhhGGGGGGGggGGgK
+gGGRGGGGggggGggK
+gggggggggggggggK
+.KKggggggggggKK.
+...KKKKKKKKKK...
+
+# a boulder
+sprite rock
+size 16 16
+frame base
+................
+................
+................
+................
+................
+......KKKKK.....
+....KK45554KK...
+...K445555443K..
+..K34455554322K.
+..K33445543322K.
+.K2334443232221K
+.K2333332322211K
+.K2233322221111K
+.K1222222211111K
+..KK111111111KK.
+....KKKKKKKKK...
+
+# a cut tree stump
+sprite stump
+size 16 16
+frame base
+................
+................
+................
+................
+................
+....KKKKKKKK....
+...KUnnnnnnUK...
+..KUSSnnnnnnUK..
+..KUSnUUUUnnuK..
+..KUnnnnnnnnuK..
+..KuUUUUUUUuuKH.
+..KnUUuUUUuUuhK.
+..KnUuUUUuUuuK..
+.KnnUuUUUuUuuuK.
+KnUuKKnUUuKKuuuK
+.KKK..KKKK..KKK.
+
+# a wall of rock, repeats horizontally
+sprite cliff
+size 16 16
+frame base
+5554551545555415
+4444221444442214
+4432214433333221
+4443214433333321
+1444214433333322
+1443221443333322
+1443321444333332
+4433322144433321
+4433322144333221
+4433332144333214
+4433333214432214
+4333332214432214
+3322222133322221
+3322222133222221
+1111111111111111
+KKKKKKKKKKKKKKKK
+
+# overworld peak
+sprite mountain
+size 32 32
+frame base
+................................
+.............K..................
+............K4K.................
+...........KWW4K................
+...........KWW4K................
+..........KW554K................
+..........KW5544K......K........
+.........K555544K.....K4K.......
+.........K5555344K...K554K......
+.........K5555343K..K5554K......
+........K555452333K.K5554K......
+........K454442322KK555544K.....
+.......K444434422223354424K.....
+.......K344434422222334422K.....
+.......K3443444222123344222K....
+......K33343444222123334222K....
+......K33344444422213334222K....
+.....K2232344444222132344222K...
+....K44232344444222232344222K...
+....K44223344444222233333111K...
+...K4442233344342222333331111K..
+...K4442233344341222333331111K..
+..K34442233333441222333231111K..
+..K334422333334441223332331111K.
+..K333422332334442223323331111K.
+.K3333442332334442223333331111K.
+.K3324442323334442222333331111K.
+K33333442333333442222333331111K.
+K333334423333334422223333311111K
+2222223311222222331112222211111K
+2222223311222222331112222211111K
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+
+# a grassy rounded hill
+sprite hill
+size 32 24
+frame base
+................................
+................................
+................................
+..........ggggg.................
+........ggHHhhhKg...............
+.......gHHHHHGhGhK..............
+......gHHHHHHHGhhhK.............
+.....gHHHHHHHHhhhhhK............
+....gHHhHhHHHHHhhhhGK...........
+...gHHHHhHHHHHhhhhhGGKgg........
+..gHHHHHHHHHHHhhGhGGGGGhKg......
+..gHHHHHHHHHHhhhhGhGGgGghhK.....
+.ghHHHHHHHHHhhhhhhGGGGgGhhGK....
+.ghHHHHHHHGhGhhhhhGGGGgGhhGGK...
+.ghHhHhHHHhGhhhhhGGGGGgGhhGGGK..
+ghhhHhHHhhhhhhhhhGGGGGggGgGgGK..
+ghhhhhhhhhhhhhhhGGGGGGggGGgGGgK.
+ghhhhhhhhhhhhhgGgGGGGgggGGGGGgK.
+ghhhhhhhhhhhhhGgGGGGGggggGGGGgK.
+ghhhhhGhGhhhhGGGGGGggggggGgGgggK
+ghhhhhhGhhhhGGGGGGGGgggggGGggggK
+ghhhhhhhhhGGGGGGGGGgggggggGggggK
+gGhhhhhhGGGGGGGGGGgggggggggggggK
+.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+
+# wooden bridge, crossing left to right
+sprite bridge_h
+size 16 16
+frame base
+................
+................
+KKKKKKKKKKKKKKKK
+nnnUnnnnnnnUnnnn
+UUUuUUUUUUUuUUUU
+uuuuuuuuuuuuuuuu
+UUUuUUUuUUUuUUUu
+nUUuyUUunUUuyUUu
+nuUunUUunUUunUUu
+nUUunUUunuUunUUu
+nUUunUUunUUunUUu
+uuuuuuuuuuuuuuuu
+nnnUnnnnnnnUnnnn
+UUUuUUUUUUUuUUUU
+KKKKKKKKKKKKKKKK
+................
+
+# wooden bridge, crossing top to bottom
+sprite bridge_v
+size 16 16
+frame base
+..KnUuUnnnnnUK..
+..KnUuUUuUUnUK..
+..KnUuUUUUUnUK..
+..KUuuuuuuuUuK..
+..KnUuUynnnnUK..
+..KnUuUUUUUnUK..
+..KnUuUUUUUnUK..
+..KnUuuuuuunUK..
+..KnUuUnnnnnUK..
+..KnUuUUuUUnUK..
+..KnUuUUUUUnUK..
+..KUuuuuuuuUuK..
+..KnUuUynnnnUK..
+..KnUuUUUUUnUK..
+..KnUuUUUUUnUK..
+..KnUuuuuuunUK..
+
+# broadleaf tree, round crown
+sprite tree_a
+size 32 40
+frame base
+................................
+............gg..gggg............
+...........gHHKghhhhK...........
+..........gHHHHHHhhhGK..........
+.........gHHHHHHHhhhhGK.........
+........gHHHHHHHHhhhhGGK........
+........gHHHHHHHhhhhhGGK........
+........gHHHHHHhhhhhGGGKgg......
+....gggghhhHHHHHhhhhGGHHhhKg....
+...gHHHHHhHHHHHHHhhhhGHHhhhGK...
+..gHHHHHHHHHHHHHhhhhhGGHhhhGK...
+..gHHHHHhHHHHHHHhhhhGGGhhhhGGK..
+.ghHHHhhhHHHHHhhhhhhGGGhhhGGGgK.
+.ghhhhhhhhhhhhhhhhhGGGGghGGGGggK
+.ghhhhhhhhhhhhhhhhGGGGggGGGGGggK
+.gGhhhhGhhhhhhhhGGGGGGgggGGGggK.
+.gGGGGGGhhhhhhhGGGGGhgghhGggggK.
+.gGGGGGhhhhhGGGGGGhHhhhhhGGgggK.
+.gGGhhhhhhhhGgGGGhhhhhhhhGGggK..
+..KhhhhhhhhGGGghhhGhhhhhGGGgK...
+..ghhhhhhhGhhhhhhhGGhhhGGGGgK...
+..ghhhhhhGGhhhhhhhGGhhGGGGggK...
+..gGhhhGGGhhhhhhhGGGgGGGGGgggK..
+...KGGGGGGhhhhhhGGGGggGGGggggK..
+...gGGGGGGGhhhGGGGGgggGggggggK..
+...ggGGGggGGGGGGGGggggggggggK...
+...gggggggGGGGGGGggggggggggK....
+....KggggggGGGggggggggggggK.....
+.....KKKKgKgggggggggKgggKK......
+.........K.KggggggggKKKK........
+............KKgggggK............
+.............gnUuuuK............
+.............gnUuuuK............
+.............gnuUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+............gnUUUUuuK...........
+...........gnUUUuUUuuK..........
+............KKKKKKKKK...........
+
+# spreading oak, wide lumpy crown
+sprite tree_b
+size 32 40
+frame base
+................................
+................................
+................................
+................................
+................................
+.............g.....gggg.........
+........ggggghK.gggHHhhK........
+.......gHHHHHhhgHHHHHhhhK.......
+.......gHHHHHhhhhHHHHhhhKg......
+......gHHHHHHHHHhhhHhhhGGgK.....
+......gHHHHHHHHHhhhGhhGGGGK.....
+.....gghhhHHHHHhhhhGhGGGGgKg....
+..gggHHhhhHHHHhhhhGGgGGhghhhK...
+.gHHHHhhhGhhhhhhhGGGggHHHhhhGK..
+.gHHHHhhhGhhhhhhGGGGggHHHhhhGK..
+.ghhhhhhGGhhhhGGGGGggghhhhhGGgK.
+.ghhhhhhGGhGGGGGGgggghhhhhGGGggK
+.ghhhhHHhhhGGGGGgggghHhhhGGGGggK
+.gGGhhhhhhhGGggggghhHhhhhGGgggK.
+.gGGhhhhhhGGGggggghhhhhhGGGhGgK.
+.ghhhhGhhGGGgggggghhhhhGhhhhGGK.
+.ghhhhGgGGGGgggggghhhGGGhhhhGGK.
+.ghhhGGggGUuggggggGGGnuGhhhGGggK
+.gGGGGgggggnUugggggnUuGGGGGGgggK
+ggGGGgggggggnUugggnUuggGGGGgggK.
+.KggggggggggKnUugnUugggggggggK..
+..KKKggggggK.KnUUUuKKKggggggK...
+.....KKKKKK..gnUUuuK..KKKKKK....
+.............gnUuuuK............
+.............gnUuuuK............
+.............gnuUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+.............gnUUuuK............
+............gnUUUUuuK...........
+...........gnUUUuUUuuK..........
+............KKKKKKKKK...........
+
+# conifer, four broad tiers
+sprite pine_a
+size 24 40
+frame base
+..........ghgK..........
+..........gGgK..........
+.........gHGggK.........
+.........ghGGgK.........
+........gHhGGggK........
+........ghhGGggK........
+........ghGGGggK........
+.......gHhGGGgggK.......
+.......ghhGGGgggK.......
+.......ghhGgGggggK......
+.......gGGggggggK.......
+.......ghhGGGgggK.......
+......gHhhGGGggggK......
+......ghhhGGGggggK......
+.....gHhhGGGGGggggK.....
+....gHhhhGGGGGgggggK....
+...gHhKKhGggGGggggK.....
+....KK.gGGggggggKK......
+......gHhhGGGggggK......
+.....gHhhGGGGgggggK.....
+.....ghhhGGGGGggggK.....
+....gHhhhGGGGGgggggK....
+...gHhhhGGGGGGggggggK...
+..gHhhhhGGGGGGgggggggK..
+.gHhhKKgGGGggggggKKKggK.
+..KKK.gGGGgggggggK..KK..
+.....gHhhGGGGgggggK.....
+.....ghhhGGGGGggggK.....
+....gHhhhGGGGGgggggK....
+...gHhhhGGGGGGggggggK...
+..gHhhhhGGGGGGgggggggK..
+.gHhhhhGGGGGGGGgggggggK.
+.ghhhKKKGGGuuuGggKKKgggK
+..KKK...KKnUuuKKK...KKK.
+.........gnUuuK.........
+.........gnUuuK.........
+.........gnuuuK.........
+........gnUUUuuK........
+.......gnUUUuUuuK.......
+........KKKKKKKK........
+
+# conifer, slender, six tiers
+sprite pine_b
+size 24 40
+frame base
+..........ghgK..........
+..........ghgK..........
+..........gGgK..........
+.........gHGggK.........
+.........ghGGgK.........
+........gHhGGggK........
+........ghhGGggK........
+.......gHhGgGgK.........
+........KGGggggK........
+........ghhGGggK........
+.......gHhGGGgggK.......
+.......ghhGGGgggK.......
+.......ghhGgGgKKgK......
+........gGGggggKK.......
+.......gHhGGGgggK.......
+.......ghhGGGgggK.......
+......gHhhGGGggggK......
+.......KhGGgGGggggK.....
+.......gGGggggggKK......
+.......ghhGGGgggK.......
+......gHhhGGGggggK......
+.....gHhhGGGGGggggK.....
+....gHKKhGGgGGggggK.....
+.....K.gGGggggggKK......
+......gHhhGGGggggK......
+.....gHhhGGGGgggggK.....
+....gHhhhGGGGGgggggK....
+...gHhKKGGggGGggggK.....
+....KK.gGGggggggKK......
+......gHhhGGGggggK......
+.....gHhhGGGGgggggK.....
+....gHhhhGGGGGgggggK....
+...gHhhhGGGGGGggggggK...
+...ghhKKGGuuGGKKggKKgK..
+....KK..KKnUuuK.KK..K...
+.........gnUuuK.........
+.........gnUuuK.........
+........gnUuUuuK........
+.......gnUUUuUuuK.......
+........KKKKKKKK........
+
+# Legacy single-tile sprites, still referenced by the current maps.
 
 sprite grass_flowers
 size 16 16
@@ -39,143 +747,6 @@ hhhhOhhhhhhhhhGh
 HhHhGhhhhhhhhhhh
 hGhhhhhhhhhhhhhh
 hhhhhhhhhhhhhhhh
-
-sprite grass_tall
-size 16 16
-frame base
-HhhhHhhhhhhhhhhh
-hhHhhHhhhhhhhhhh
-hHhhGhhhhhhhhhhh
-GhGhGhhhHhhhHhhh
-gGgGGghhhhHhhHhh
-hhhhhhhhhHhhGhhh
-hhhhhhhhGhGhGhhh
-hhhhhhhhgGgGGghh
-hhhhHhhhHhhhhhhh
-hhhhhhHhhHhhhhhh
-hhhhhHhhGhhhhhhh
-HhhhGhGhGhhhHhhh
-hHhhgGgGGghhhhHh
-GhhhhhhhhhhhhHhh
-GhhhhhhhhhhhGhGh
-GghhhhhhhhhhgGgG
-
-sprite path
-size 16 16
-frame base
-nnnnnnnnnnnnnnnn
-nnnnnnnnnSnnnnnn
-nnnnSnnnnnnnnnnn
-nnnSnUnnnnnnnnnn
-nnnnUnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnUUnnn
-nUUnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
-nnnnnnnSnnnnnnnn
-nnnnnnSnUnnnnnnn
-nnnnnnnUnnnnnSnn
-nnnnnnnnnnnnnUnn
-nnnnnnnnnnnnnnnn
-
-sprite sand
-size 16 16
-frame base
-SSSSSSSSSSSSSSSS
-SSSSSSSSSWnnSSSS
-SSSSSSSSSSSSSSSS
-SSWnnnSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSWnnnnSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSWnSS
-SWnnSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-SSSSSSSSSSSSSSSS
-
-sprite water
-size 16 16
-frame f0
-cccccccccccccccc
-cccccccccccccccc
-ccCCCCcccccccccc
-cCccccBccccccccc
-cccccccccccccccc
-cccccccccccccccc
-cccccccccccCCccc
-ccccccccccCccBcc
-cccccccccccccccc
-cccccccccccccccc
-cccccCCCCccccccc
-ccccCccccBcccccc
-cccccccccccccccc
-cccccccccccccCCc
-ccccccccccccCccB
-cccccccccccccccc
-frame f1
-cccccccccccccccc
-cccccccccccccccc
-cccCCCCccccccccc
-ccCccccBcccccccc
-cccccccccccccccc
-cccccccccccccccc
-ccccccccccccCCcc
-cccccccccccCccBc
-cccccccccccccccc
-cccccccccccccccc
-ccccccCCCCcccccc
-cccccCccccBccccc
-cccccccccccccccc
-ccccccccccccccCC
-BccccccccccccCcc
-cccccccccccccccc
-
-sprite bridge_h
-size 16 16
-frame base
-cccccccccccccccc
-cccccccccccccccc
-nnnnnnnnnnnnnnnn
-UUUyUUUUUUUyUUUU
-nnUunnnUunnUunnu
-nUUunnUUunUUunUu
-nnUunnUUunnUunnu
-nnUunnnUunnUunUu
-nUUunnnUunnUunnu
-nnUunnUUunnUuUnu
-nnnnnnnnnnnnnnnn
-UUUyUUUUUUUyUUUU
-uuuuuuuuuuuuuuuu
-BBBBBBBBBBBBBBBB
-cccccccccccccccc
-cccccccccccccccc
-
-sprite bridge_v
-size 16 16
-frame base
-ccnUnnnnnnnUuBcc
-ccnUnUnnUnnUuBcc
-ccnUUUUUUUnUuBcc
-ccnyuuuuuunyuBcc
-ccnUnnnnnnnUuBcc
-ccnUnnnnnnnUuBcc
-ccnUnUUnnUnUuBcc
-ccnUUUUUUUnUuBcc
-ccnUuuuuuunUuBcc
-ccnUnnnnnnnUuBcc
-ccnUnUnnnnnUuBcc
-ccnyUUUUUUnyuBcc
-ccnUuuuuuunUuBcc
-ccnUnnnnnUnUuBcc
-ccnUnUnUnnnUuBcc
-ccnUuuuuuunUuBcc
 
 sprite tree
 size 16 16
@@ -236,143 +807,3 @@ hhhhhhhuUhhhhhhh
 HhHhhhGuUuGGhhhh
 hGhhhhGGGGGGhhhh
 hhhhhhhhhhhhhhhh
-
-sprite mountain
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hHhHhh1hhhhhhhhh
-hhGhh1W1hhhhHhHh
-hhhhhWW51hhhhGhh
-hhhh1W5421hhhhhh
-hhhh1454321hhhhh
-hhh14443221h1hhh
-hhh143432211W1hh
-hh1443332211541h
-hh1433322214321h
-h14433322143221h
-h14333222433221h
-1433332243222211
-1333222233222211
-G11111111111111G
-hGGGGGGGGGGGGGGh
-
-sprite hill
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hHhHhhhhhhhhhhhh
-hhGhhhhhhhhhHhHh
-hhhggggghhhhhGhh
-hhgGhhGGgghhhhhh
-hgGhhGGGGGghhhhh
-hgGhGGGgggggghhh
-gGGGGgHHHhhhhggh
-gGGGgHHHhhhhhhGg
-gGGgHHhhhhhhhGGg
-gggHHhhhhhhhGGGg
-hgghhhhhhhhGGGGg
-hhhhgGhhhhGGGGgg
-HhHhggGGGGGGGggh
-hGhhhhgggggggghh
-hhhhhhhhGGGGGhhh
-
-sprite rock
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hHhHhhhhhhhhhhhh
-hhGhhhhhhhhhHhHh
-hhhhhhhhhhhhhGhh
-hhhhhhhhhhhhhhhh
-hhhhhh1111hhhhhh
-hhhh11443211hhhh
-hhh1445443221hhh
-hhh1444333221hhh
-hh14443332221hhh
-hh14333322211hhh
-hh13332222211Ghh
-hhh111111111GGhh
-HhHhGGGGGGGGGhhh
-hGhhhhhhhhhhhhhh
-hhhhhhhhhhhhhhhh
-
-sprite bush
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hHhHhhhhhhhhhhhh
-hhGhhhhhhhhhHhHh
-hhhhhhhhhhhhhGhh
-hhhhhhhhhhhhhhhh
-hhhhhhgghgghhhhh
-hhhhhgHhgHhghhhh
-hhhggHhhhhhGghhh
-hhgHhhHhhhGhGghh
-hhgHhhhhhGhGGghh
-hgGhhhGhhhGGGghh
-hgGGhhhhGGGGgghh
-hhgGGGGGGGGgghhh
-HhHggggggggGGhhh
-hGhhhGGGGGGhhhhh
-hhhhhhhhhhhhhhhh
-
-sprite cliff
-size 16 16
-frame base
-hhhhHhhhhhhhhHhh
-hHhhhhhhhHhhhhhh
-GGGGGGGGGGGGGGGG
-4444444444444444
-3343433334433433
-3332332333233323
-3332233323322332
-3322232233322232
-2322223222232222
-2321222122221222
-2221222122212222
-2221122112211222
-1221112111211221
-1111111111111111
-GGgGGGGgGGGGGgGG
-hhhhhhhhhhhhhhhh
-
-sprite field
-size 16 16
-frame base
-UUUUUUUUUUUUUUUU
-UHhUUHhUUHhUUHhU
-HhGUHhGUHhGUHhGU
-GGguGGguGGguGGgu
-uuuuuuuuuuuuuuuu
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-UUUHhUUHhUUHhUUH
-UUHhGUHhGUHhGUHh
-uUGGguGGguGGguGG
-uuuuuuuuuuuuuuuu
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-
-sprite swamp
-size 16 16
-frame base
-tttttttttttttttt
-ttGhhGtttttHtHtt
-tGhHhGGttttGtGtt
-tgGGGGgttttGgGtt
-ttggggtttttttttt
-tttttttttttttttt
-ttttttTTtttttttt
-Tttttttttttttttt
-ttttttttttGhGttt
-tttttttttGhhGGtt
-ttthtHtttgGGGgtt
-tttGtGttttgggttt
-tttGgGgttttttttt
-tttttttttttttttt
-tttttttttttttTtt
-tttttttttttttttt

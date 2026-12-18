@@ -13,6 +13,8 @@ pub struct Settings {
     pub zoom: String,
     pub display: String,
     pub effects: bool,
+    /// At most this many game days pass while the game is closed (0 turns it off).
+    pub days_away: u32,
 }
 
 pub const DEFAULTS: &str = include_str!("../../config/default.toml");
@@ -25,6 +27,7 @@ impl Default for Settings {
             zoom: "auto".into(),
             display: "auto".into(),
             effects: true,
+            days_away: 3,
         }
     }
 }
@@ -34,6 +37,9 @@ pub const TEXT_SPEEDS: [&str; 4] = ["slow", "normal", "fast", "instant"];
 pub const BATTLE_SPEEDS: [&str; 3] = ["slow", "normal", "fast"];
 pub const ZOOMS: [&str; 3] = ["auto", "large", "compact"];
 pub const DISPLAYS: [&str; 4] = ["auto", "truecolor", "256", "text"];
+pub const DAYS_AWAY: [u32; 4] = [0, 1, 3, 7];
+/// Real time away that counts as one game day of the world moving on.
+pub const AWAY_SECONDS_PER_DAY: u64 = 8 * 3600;
 
 impl Settings {
     pub fn load(dir: Option<&Path>) -> Settings {
@@ -73,7 +79,16 @@ impl Settings {
         pick(&mut self.battle_speed, &BATTLE_SPEEDS, "normal");
         pick(&mut self.zoom, &ZOOMS, "auto");
         pick(&mut self.display, &DISPLAYS, "auto");
+        if !DAYS_AWAY.contains(&self.days_away) {
+            self.days_away = 3;
+        }
         self
+    }
+
+    /// Game days the world moves on after `seconds` of real time away: one per eight hours,
+    /// never more than the player allows.
+    pub fn days_for(&self, seconds: u64) -> u64 {
+        (seconds / AWAY_SECONDS_PER_DAY).min(u64::from(self.days_away))
     }
 
     /// Characters revealed per frame in dialogue.
@@ -145,5 +160,15 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(cycle("fast", &TEXT_SPEEDS, 1), "instant");
         assert_eq!(cycle("slow", &TEXT_SPEEDS, -1), "instant");
+        // Offline progression is bounded by the setting.
+        let s = Settings::default();
+        assert_eq!(s.days_for(7 * 3600), 0);
+        assert_eq!(s.days_for(17 * 3600), 2);
+        assert_eq!(s.days_for(400 * 24 * 3600), 3);
+        let off = Settings {
+            days_away: 0,
+            ..Settings::default()
+        };
+        assert_eq!(off.days_for(400 * 24 * 3600), 0);
     }
 }

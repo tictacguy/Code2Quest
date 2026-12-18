@@ -44,8 +44,20 @@ pub enum Cond {
     Level(u32),
     Reputation(i32),
     Trust(String, f32),
+    /// `faction:mudscrap.strength>=30`
+    Faction(String, FactionStat, i32),
+    /// `standing:thornwick>=10`: how the faction regards the party.
+    Standing(String, i32),
+    /// `event:wolf_pack`: a regional event is going on.
+    Event(String),
     Chance(f64),
     Not(Box<Cond>),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FactionStat {
+    Resources,
+    Strength,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -79,6 +91,10 @@ pub enum Action {
     Scene(String),
     Reputation(i32),
     Trust(String, f32),
+    /// `standing:thornwick:+3`
+    Standing(String, i32),
+    /// `end_event:wolf_pack`: the party put an end to a regional event.
+    EndEvent(String),
     Remember(String, String),
     EndChapter,
 }
@@ -115,6 +131,21 @@ pub fn parse_cond(text: &str) -> Result<Cond, String> {
             let (npc, v) = rest.split_once(">=").ok_or_else(bad)?;
             Cond::Trust(npc.into(), v.parse().map_err(|_| bad())?)
         }
+        "faction" => {
+            let (what, v) = rest.split_once(">=").ok_or_else(bad)?;
+            let (id, stat) = what.split_once('.').ok_or_else(bad)?;
+            let stat = match stat {
+                "resources" => FactionStat::Resources,
+                "strength" => FactionStat::Strength,
+                _ => return Err(bad()),
+            };
+            Cond::Faction(id.into(), stat, v.parse().map_err(|_| bad())?)
+        }
+        "standing" => {
+            let (id, v) = rest.split_once(">=").ok_or_else(bad)?;
+            Cond::Standing(id.into(), v.parse().map_err(|_| bad())?)
+        }
+        "event" if !rest.is_empty() => Cond::Event(rest.into()),
         "chance" => Cond::Chance(rest.parse().map_err(|_| bad())?),
         _ => return Err(bad()),
     })
@@ -204,6 +235,11 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(1)?,
             arg(2)?.trim_start_matches('+').parse().map_err(|_| bad())?,
         ),
+        "standing" => Action::Standing(
+            arg(1)?,
+            arg(2)?.trim_start_matches('+').parse().map_err(|_| bad())?,
+        ),
+        "end_event" => Action::EndEvent(arg(1)?),
         "remember" => Action::Remember(arg(1)?, arg(2)?),
         "end_chapter" => Action::EndChapter,
         _ => return Err(bad()),
@@ -233,6 +269,19 @@ mod tests {
             parse_cond("time:night").unwrap(),
             Cond::Time("night".into())
         );
+        assert_eq!(
+            parse_cond("faction:mudscrap.strength>=30").unwrap(),
+            Cond::Faction("mudscrap".into(), FactionStat::Strength, 30)
+        );
+        assert_eq!(
+            parse_cond("standing:thornwick>=-5").unwrap(),
+            Cond::Standing("thornwick".into(), -5)
+        );
+        assert_eq!(
+            parse_cond("event:wolf_pack").unwrap(),
+            Cond::Event("wolf_pack".into())
+        );
+        assert!(parse_cond("faction:mudscrap.gold>=3").is_err());
         assert!(parse_cond("time:noon").is_err());
         assert!(parse_cond("flagg:a").is_err());
         assert!(parse_cond("quest:q=maybe").is_err());
@@ -257,6 +306,10 @@ mod tests {
         assert_eq!(
             parse_action("warp:town:3:4").unwrap(),
             Action::Warp("town".into(), 3, 4)
+        );
+        assert_eq!(
+            parse_action("standing:chapel:+3").unwrap(),
+            Action::Standing("chapel".into(), 3)
         );
         assert!(parse_action("give").is_err());
         assert!(parse_action("explode:all").is_err());

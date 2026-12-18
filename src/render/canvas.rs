@@ -11,6 +11,15 @@ pub struct Canvas {
     pub pixels: Vec<Rgb>,
 }
 
+/// A light source for `Canvas::lit`, in canvas pixels.
+#[derive(Clone, Copy, Debug)]
+pub struct Light {
+    pub x: i32,
+    pub y: i32,
+    pub radius: f32,
+    pub warm: Option<Rgb>,
+}
+
 /// How to draw a sprite.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct DrawOpts<'a> {
@@ -141,6 +150,41 @@ impl Canvas {
                     let i = y * self.width + x;
                     self.pixels[i] = self.pixels[i].lerp(shade, amount * band);
                 }
+            }
+        }
+    }
+
+    /// Darken toward a colour everywhere except near lights. Light falls off in four steps
+    /// (no smooth gradients, to keep the pixel-art look); lights with a warm colour also tint
+    /// what they reach a little.
+    pub fn lit(&mut self, toward: Rgb, amount: f32, lights: &[Light]) {
+        if amount <= 0.0 {
+            return;
+        }
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let mut best = 0.0f32;
+                let mut warm: Option<(Rgb, f32)> = None;
+                for l in lights {
+                    let dx = x as f32 - l.x as f32;
+                    let dy = y as f32 - l.y as f32;
+                    let d = (dx * dx + dy * dy).sqrt();
+                    let b = if d <= l.radius {
+                        1.0
+                    } else {
+                        1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0
+                    };
+                    if b > best {
+                        best = b;
+                        warm = l.warm.map(|c| (c, b));
+                    }
+                }
+                let i = y * self.width + x;
+                let mut p = self.pixels[i].lerp(toward, amount * (1.0 - best));
+                if let Some((c, b)) = warm {
+                    p = p.lerp(c, 0.14 * b);
+                }
+                self.pixels[i] = p;
             }
         }
     }

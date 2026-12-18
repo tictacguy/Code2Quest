@@ -10,3 +10,7 @@ zoom = "auto"        # auto, large, compact
 display = "auto"
 # Shake and flash effects in battle.
 effects = true
+# While the game is closed the world moves on: one game day per eight hours away, at most
+# this many days (0, 1, 3 or 7; 0 turns it off). Gossip spreads, factions trade and
+# regional events come and go; the party itself does not change.
+days_away = 3

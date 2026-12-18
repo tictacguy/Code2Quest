@@ -21,7 +21,7 @@ decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white"
 
 [[tile]]
 id = "grass_flowers"
-sprite = "grass_flowers"
+sprite = "grass"
 walk = true
 encounter = 1.0
 glyph = ","
@@ -109,7 +109,8 @@ shadow = false
 
 [[tile]]
 id = "tree"
-sprite = "tree"
+sprite = "tree_a"
+alt = ["tree_b"]
 walk = false
 encounter = 0.0
 glyph = "T"
@@ -119,7 +120,8 @@ layer = "object"
 
 [[tile]]
 id = "forest"
-sprite = "forest"
+sprite = "tree_a"
+alt = ["tree_b", "pine_a"]
 walk = true
 encounter = 1.5
 glyph = "&"
@@ -130,7 +132,8 @@ jitter = true
 
 [[tile]]
 id = "pine"
-sprite = "pine"
+sprite = "pine_a"
+alt = ["pine_b"]
 walk = false
 encounter = 0.0
 glyph = "A"
@@ -350,6 +353,7 @@ glyph = "O"
 color = "rune"
 tall = true
 layer = "object"
+glow = 22
 
 [[tile]]
 id = "torch"
@@ -362,6 +366,7 @@ tall = true
 layer = "object"
 ground = "dwall_face"
 shadow = false
+glow = 30
 
 [[tile]]
 id = "stairs_down"
@@ -567,6 +572,7 @@ color = "sky"
 tall = true
 layer = "structure"
 autotile = "overlay"
+glow = 16
 
 [[tile]]
 id = "counter"
@@ -708,6 +714,7 @@ glyph = "!"
 color = "gold"
 tall = true
 layer = "object"
+glow = 30
 
 [[tile]]
 id = "hearth"
@@ -718,6 +725,7 @@ glyph = "&"
 color = "flame"
 layer = "structure"
 autotile = "overlay"
+glow = 28
 
 [[tile]]
 id = "fountain"

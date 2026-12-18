@@ -6,6 +6,10 @@
 //! reads it through conditions (`trust:`, `rep>=`) and through remarks NPCs make about their
 //! memories.
 
+mod factions;
+
+pub use factions::{ActiveEvent, FactionState, Prices};
+
 use crate::content::{Content, Personality};
 use crate::events::{EventKind, GameEvent};
 use crate::rng::Rng;
@@ -94,14 +98,19 @@ pub struct WorldState {
     pub chronicle: Vec<Chronicle>,
     /// Last game day the daily step ran.
     pub day: u64,
+    pub factions: BTreeMap<String, FactionState>,
+    /// Regional events going on.
+    pub events: Vec<ActiveEvent>,
 }
 
 const MAX_MEMORIES: usize = 24;
 const MAX_CHRONICLE: usize = 120;
 
 impl WorldState {
-    pub fn new(_seed: u64, _content: &Content) -> WorldState {
-        WorldState::default()
+    pub fn new(_seed: u64, content: &Content) -> WorldState {
+        let mut w = WorldState::default();
+        w.ensure_factions(content);
+        w
     }
 
     pub fn trust_of(&self, npc: &str) -> f32 {
@@ -185,6 +194,7 @@ impl WorldState {
         for ev in events {
             let imp = ev.kind.importance();
             let deed = deed(&ev.kind, content);
+            self.faction_deeds(&ev.kind, content);
             match &ev.kind {
                 EventKind::QuestCompleted(q) => {
                     self.reputation += 2;
@@ -306,8 +316,14 @@ impl WorldState {
             for m in &mut n.memories {
                 m.importance *= 0.97;
             }
-            n.memories
-                .retain(|m| m.importance >= 0.12 || m.category == "player" && m.importance >= 0.08);
+            // News goes stale after a few days; the rest fades with importance.
+            n.memories.retain(|m| {
+                if m.category == "news" {
+                    crate::game::GameTime(m.minute).day() + 4 > day
+                } else {
+                    m.importance >= 0.12 || m.category == "player" && m.importance >= 0.08
+                }
+            });
         }
         // Gossip: each talker passes their freshest important story to one neighbour.
         let ids: Vec<String> = self.npcs.keys().cloned().collect();
@@ -352,11 +368,33 @@ impl WorldState {
         }
     }
 
-    /// Something an NPC brings up about the player, once per memory.
+    /// Something an NPC brings up, once per memory: what they remember about the player, or
+    /// else the latest news.
     pub fn remark(&mut self, npc: &str, content: &Content) -> Option<String> {
         let def = content.npcs.get(npc)?;
         let n = self.npcs.get_mut(npc)?;
         let warmth = n.toward_player.friendship + n.toward_player.trust * 0.5;
+        let about_player = n
+            .memories
+            .iter()
+            .any(|m| m.category == "player" && !m.mentioned && m.importance >= 0.5);
+        if !about_player {
+            let news = n
+                .memories
+                .iter_mut()
+                .filter(|m| m.category == "news" && !m.mentioned)
+                .max_by_key(|m| m.minute)?;
+            news.mentioned = true;
+            let mut text = news.text.clone();
+            if let Some(first) = text.get(..1) {
+                text = first.to_uppercase() + &text[1..];
+            }
+            return Some(if news.source == "rumor" {
+                format!("Have you heard? They say {}.", news.text)
+            } else {
+                format!("Have you heard? {text}.")
+            });
+        }
         let m = n
             .memories
             .iter_mut()

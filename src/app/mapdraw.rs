@@ -13,7 +13,6 @@ use crate::content::{Autotile, Content, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
 use crate::ui::INK;
-use std::collections::HashMap;
 
 pub const TILE: i32 = 16;
 
@@ -58,8 +57,9 @@ pub struct Painter<'a> {
     content: &'a Content,
     field: &'a Field,
     kinds: Vec<Kind<'a>>,
-    /// Ground tile under each map tile, for the tiles in view (plus a margin).
-    grounds: HashMap<(i32, i32), Option<usize>>,
+    /// Ground tile under each map tile, for the tiles in view (plus a margin): origin, width
+    /// and the tiles row by row.
+    grounds: (i32, i32, i32, Vec<Option<usize>>),
     frame: u64,
 }
 
@@ -94,7 +94,7 @@ impl<'a> Painter<'a> {
             content,
             field,
             kinds,
-            grounds: HashMap::new(),
+            grounds: (0, 0, 0, Vec::new()),
             frame,
         }
     }
@@ -113,12 +113,14 @@ impl<'a> Painter<'a> {
 
     /// Work out the ground under every tile of a window.
     pub fn prepare(&mut self, x0: i32, y0: i32, x1: i32, y1: i32) {
-        for ty in (y0 - 2)..=(y1 + 2) {
-            for tx in (x0 - 2)..=(x1 + 2) {
-                let g = self.infer_ground(tx, ty);
-                self.grounds.insert((tx, ty), g);
+        let (ox, oy, w) = (x0 - 2, y0 - 2, x1 - x0 + 5);
+        let mut v = Vec::with_capacity((w * (y1 - y0 + 5)) as usize);
+        for ty in oy..=(y1 + 2) {
+            for tx in ox..=(x1 + 2) {
+                v.push(self.infer_ground(tx, ty));
             }
         }
+        self.grounds = (ox, oy, w, v);
     }
 
     fn infer_ground(&self, tx: i32, ty: i32) -> Option<usize> {
@@ -163,10 +165,16 @@ impl<'a> Painter<'a> {
     }
 
     fn ground(&self, tx: i32, ty: i32) -> Option<usize> {
-        match self.grounds.get(&(tx, ty)) {
-            Some(g) => *g,
-            None => self.infer_ground(tx, ty),
+        let (ox, oy, w, v) = &self.grounds;
+        let (dx, dy) = (tx - ox, ty - oy);
+        if dx >= 0
+            && dy >= 0
+            && dx < *w
+            && let Some(g) = v.get((dy * w + dx) as usize)
+        {
+            return *g;
         }
+        self.infer_ground(tx, ty)
     }
 
     /// A frame for a tile: animation frames by time, variants by place.

@@ -123,7 +123,8 @@ fn unjson<T: for<'de> Deserialize<'de>>(s: &str) -> Result<T, SaveError> {
     serde_json::from_str(s).map_err(|e| SaveError::Data(e.to_string()))
 }
 
-fn now() -> u64 {
+/// Seconds since the Unix epoch.
+pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs())

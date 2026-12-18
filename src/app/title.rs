@@ -181,8 +181,18 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
         // scene's own border pixels continue, so wide and tall terminals look intentional.
         let sx = (cw - sw) / 2;
         let sy = ch - sh;
+        // The edge columns are dithered, so they continue in pairs to keep the checker.
+        let edge = |x: i32| {
+            if x < 0 {
+                x.rem_euclid(2)
+            } else if x >= sw {
+                sw - 2 + (x - sw).rem_euclid(2)
+            } else {
+                x
+            }
+        };
         let px = |x: i32, y: i32| {
-            frame.pixels[(y.clamp(0, sh - 1) * sw + x.clamp(0, sw - 1)) as usize]
+            frame.pixels[(y.clamp(0, sh - 1) * sw + edge(x)) as usize]
                 .map(|i| art.palette.colors[i as usize])
                 .unwrap_or(INK)
         };
@@ -192,8 +202,8 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
             }
         }
     }
-    // The big logo only where it leaves most of the scene in view.
-    let name = if h >= 88 { "logo" } else { "logo_small" };
+    // The big logo only when the whole scene fits below it, so it never hides the moon.
+    let name = if ch >= 114 { "logo" } else { "logo_small" };
     if let Some(l) = art.sprite(name).or_else(|| art.sprite("logo")) {
         let lx = (cw - l.width as i32) / 2;
         // The logo floats gently.
@@ -208,10 +218,24 @@ pub fn load(app: &mut App, slot: i64) -> Result<(), String> {
     let Some(store) = app.ctx.store.as_ref() else {
         return Err("Saving is not available.".into());
     };
+    let saved_at = store
+        .list()
+        .ok()
+        .and_then(|l| l.into_iter().find(|s| s.slot == slot))
+        .map(|s| s.saved_at);
     match store.load(slot) {
-        Ok(Some(g)) => {
+        Ok(Some(mut g)) => {
+            // The world moved on while the game was closed, within the player's limit. The
+            // days themselves run in the next world step, like any other night.
+            let away = saved_at.map_or(0, |t| crate::persistence::now().saturating_sub(t));
+            let days = app.ctx.settings.days_for(away);
+            g.time.advance(days * crate::game::time::MINUTES_PER_DAY);
             app.begin(g, None);
-            app.toast("Welcome back.");
+            app.toast(match days {
+                0 => "Welcome back.".to_string(),
+                1 => "Welcome back. A day has passed in the Vale.".to_string(),
+                n => format!("Welcome back. {n} days have passed in the Vale."),
+            });
             Ok(())
         }
         Ok(None) => Err("That slot is empty.".into()),

@@ -308,7 +308,9 @@ impl Field {
             return None;
         }
         let night = matches!(g.time.phase(), crate::game::DayPhase::Night);
-        let rate = t.encounter * if night { 1.3 } else { 1.0 };
+        let rate = t.encounter
+            * if night { 1.3 } else { 1.0 }
+            * g.world.encounter_factor(&self.map_id, content);
         g.encounter_meter += rate;
         // No battle in the first few steps after the last one, then a rising chance.
         let grace = (f64::from(table.steps) * 0.35).max(3.0);

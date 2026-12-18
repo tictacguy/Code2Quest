@@ -62,6 +62,9 @@ pub struct Content {
     pub backgrounds: Vec<Background>,
     pub appearances: Vec<Appearance>,
     pub lore: BTreeMap<String, LoreEntry>,
+    pub factions: BTreeMap<String, FactionDef>,
+    /// Regional events, in the order they are tried each day.
+    pub world_events: Vec<WorldEventDef>,
     pub formulas: Formulas,
     pub start: StartDef,
 }
@@ -97,7 +100,9 @@ struct ListFile<T> {
         alias = "background",
         alias = "appearance",
         alias = "entry",
-        alias = "unstable"
+        alias = "unstable",
+        alias = "faction",
+        alias = "event"
     )]
     entries: Vec<T>,
 }
@@ -252,6 +257,14 @@ impl Content {
                         c.lore.insert(l.id.clone(), l);
                     }
                 }
+                (_, "factions.toml") => {
+                    for f in parse_list::<FactionDef>(path, text, &mut errors) {
+                        if c.factions.insert(f.id.clone(), f.clone()).is_some() {
+                            errors.push(format!("{path}: faction {} defined twice", f.id));
+                        }
+                    }
+                }
+                (_, "events.toml") => c.world_events = parse_list(path, text, &mut errors),
                 (_, "formulas.toml") => match toml::from_str::<Formulas>(text) {
                     Ok(f) => c.formulas = f,
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -441,6 +454,11 @@ impl Content {
             {
                 err(format!("npc {}: unknown companion {cid}", n.id));
             }
+            if let Some(f) = &n.faction
+                && !self.factions.contains_key(f)
+            {
+                err(format!("npc {}: unknown faction {f}", n.id));
+            }
             if n.talk.is_empty() {
                 err(format!("npc {}: needs at least one talk entry", n.id));
             }
@@ -596,6 +614,7 @@ impl Content {
                 err(format!("start: unknown item {i}"));
             }
         }
+        self.validate_world(&mut err);
         for a in &self.appearances {
             for (from, to) in &a.recolor {
                 if art.palette.index(*from).is_none() || art.palette.index(*to).is_none() {
@@ -606,6 +625,79 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Factions and regional events.
+    fn validate_world(&self, err: &mut impl FnMut(String)) {
+        let in_range = |v: i32| (0..=100).contains(&v);
+        let mut owner: BTreeMap<&str, &str> = BTreeMap::new();
+        for f in self.factions.values() {
+            if !in_range(f.resources) || !in_range(f.strength) {
+                err(format!(
+                    "faction {}: resources and strength run from 0 to 100",
+                    f.id
+                ));
+            }
+            for m in &f.territory {
+                if !self.maps.contains_key(m) {
+                    err(format!("faction {}: unknown map {m}", f.id));
+                }
+                if let Some(o) = owner.insert(m, &f.id) {
+                    err(format!("faction {}: map {m} already belongs to {o}", f.id));
+                }
+            }
+            for (other, v) in &f.relations {
+                if !self.factions.contains_key(other) || other == &f.id {
+                    err(format!("faction {}: bad relation to {other}", f.id));
+                }
+                if !(-100..=100).contains(v) {
+                    err(format!("faction {}: relations run from -100 to 100", f.id));
+                }
+            }
+            for e in f.foes.iter().chain(&f.leader_enemy) {
+                if !self.enemies.contains_key(e) {
+                    err(format!("faction {}: unknown enemy {e}", f.id));
+                }
+            }
+        }
+        let mut ids = BTreeSet::new();
+        for e in &self.world_events {
+            if !ids.insert(&e.id) {
+                err(format!("event {} defined twice", e.id));
+            }
+            if !self.factions.contains_key(&e.faction) {
+                err(format!("event {}: unknown faction {}", e.id, e.faction));
+            }
+            for f in e.resources.keys().chain(e.strength.keys()) {
+                if !self.factions.contains_key(f) {
+                    err(format!("event {}: unknown faction {f}", e.id));
+                }
+            }
+            if !(0.0..=1.0).contains(&e.chance) || e.days == 0 {
+                err(format!(
+                    "event {}: chance runs from 0 to 1 and days from 1",
+                    e.id
+                ));
+            }
+            if !(0.5..=2.0).contains(&e.encounters) || !(0.5..=2.0).contains(&e.prices) {
+                err(format!(
+                    "event {}: encounters and prices run from 0.5 to 2",
+                    e.id
+                ));
+            }
+            for w in &e.when {
+                if let Err(x) = self.check_cond(w) {
+                    err(format!("event {}: {x}", e.id));
+                }
+            }
+        }
+    }
+
+    /// The faction holding a map, if any.
+    pub fn faction_of_map(&self, map: &str) -> Option<&FactionDef> {
+        self.factions
+            .values()
+            .find(|f| f.territory.iter().any(|m| m == map))
     }
 
     fn check_nodes(&self, nodes: &BTreeMap<String, Node>) -> Vec<String> {
@@ -664,6 +756,12 @@ impl Content {
                 Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => {
                     Err(format!("unknown npc {n}"))
                 }
+                Cond::Faction(f, _, _) | Cond::Standing(f, _) if !c.factions.contains_key(f) => {
+                    Err(format!("unknown faction {f}"))
+                }
+                Cond::Event(e) if !c.world_events.iter().any(|w| &w.id == e) => {
+                    Err(format!("unknown event {e}"))
+                }
                 _ => Ok(()),
             }
         }
@@ -704,6 +802,12 @@ impl Content {
                 Err(format!("unknown map {m}"))
             }
             A::Scene(s) if !self.scenes.contains_key(&s) => Err(format!("unknown scene {s}")),
+            A::Standing(f, _) if !self.factions.contains_key(&f) => {
+                Err(format!("unknown faction {f}"))
+            }
+            A::EndEvent(e) if !self.world_events.iter().any(|w| w.id == e) => {
+                Err(format!("unknown event {e}"))
+            }
             A::Trust(n, _) | A::Remember(n, _)
                 if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) =>
             {

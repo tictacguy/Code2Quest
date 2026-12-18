@@ -10,7 +10,7 @@ recolor = [["Y", "4"], ["L", "5"], ["y", "3"], ["P", "B"], ["p", "b"], ["v", "c"
 species = "Human"
 age = 78
 occupation = "Retired net-mender, keeper of the family charms"
-faction = "Saltmere"
+faction = "saltmere"
 personality = { courage = 0.7, compassion = 0.9, honesty = 0.8, sociability = 0.6, caution = 0.6, curiosity = 0.5 }
 knows = ["The sea glowed like this once before, the morning Jonas Merrow vanished.", "The three charms every Saltmere child learns: IGNIS, AQUA, VITA."]
 talk = [
@@ -59,7 +59,7 @@ recolor = [["1", "u"], ["2", "U"], ["3", "n"]]
 species = "Human"
 age = 34
 occupation = "Fisher"
-faction = "Saltmere"
+faction = "saltmere"
 personality = { courage = 0.4, sociability = 0.8, caution = 0.7, honesty = 0.8 }
 knows = ["The nets came up full of light this morning."]
 talk = [
@@ -87,7 +87,7 @@ recolor = [["R", "B"], ["O", "C"], ["o", "c"]]
 species = "Human"
 age = 7
 occupation = "Professional nuisance"
-faction = "Saltmere"
+faction = "saltmere"
 personality = { courage = 0.9, curiosity = 1.0, caution = 0.1, sociability = 0.9 }
 knows = ["The water is singing."]
 talk = [{ node = "sing" }]

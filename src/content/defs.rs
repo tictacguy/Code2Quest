@@ -661,6 +661,9 @@ pub struct TileDef {
     /// Roofs: the bottom row, the eave over the wall.
     #[serde(default)]
     pub eave: bool,
+    /// Gives off light after dark and in dungeons: the radius in pixels.
+    #[serde(default)]
+    pub glow: Option<u8>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -1009,6 +1012,9 @@ pub struct QuestDef {
     /// Game days after acceptance before it expires (0 = never).
     #[serde(default)]
     pub deadline_days: u32,
+    /// Can be taken again once finished, failed or expired (bounties).
+    #[serde(default)]
+    pub repeatable: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1057,4 +1063,62 @@ pub struct LoreEntry {
 
 fn confirmed() -> String {
     "confirmed".into()
+}
+
+/// A faction: who they are, where they live and how they start. Their state over time is
+/// simulated in `world::factions`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FactionDef {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub leader: String,
+    /// The enemy whose defeat breaks the faction up.
+    #[serde(default)]
+    pub leader_enemy: Option<String>,
+    /// Maps it holds. A map belongs to at most one faction.
+    #[serde(default)]
+    pub territory: Vec<String>,
+    pub goal: String,
+    /// Starting stores and strength, 0 to 100.
+    pub resources: i32,
+    pub strength: i32,
+    /// Stores gained and used each day.
+    #[serde(default)]
+    pub production: i32,
+    #[serde(default)]
+    pub upkeep: i32,
+    /// How it regards other factions, -100 to 100. Friends of 40 or more trade.
+    #[serde(default)]
+    pub relations: BTreeMap<String, i32>,
+    /// Bosses whose defeat it is grateful for.
+    #[serde(default)]
+    pub foes: Vec<String>,
+}
+
+/// Something that can happen to a faction on a given day.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorldEventDef {
+    pub id: String,
+    pub title: String,
+    pub faction: String,
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Chance per day while the conditions hold.
+    pub chance: f64,
+    pub days: u32,
+    /// One-off changes when it starts, per faction.
+    #[serde(default)]
+    pub resources: BTreeMap<String, i32>,
+    #[serde(default)]
+    pub strength: BTreeMap<String, i32>,
+    /// While it lasts, on the faction's land and in its shops.
+    #[serde(default = "one")]
+    pub encounters: f64,
+    #[serde(default = "one")]
+    pub prices: f64,
+    /// What people say about it, as the end of "Have you heard? ...".
+    pub news: String,
 }
