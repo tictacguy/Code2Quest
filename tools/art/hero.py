@@ -10,15 +10,60 @@ RAMPS = {
 }
 
 
+LEG_PARTS = {'legs', 'boots'}
+ARM_PARTS = {'arm', 'sleeve'}
+HAND_PARTS = {'glove', 'hand', 'fist'}
+HEM_PARTS = {'robe'}
+
+
+def posed(name, rows, up):
+    """One side of a mirrored part, moved for a walk frame. `up`: this side's foot is raised
+    (its arm swings back, the hand a pixel lower); otherwise the arm swings forward."""
+    if name in LEG_PARTS:
+        out = [(y - 2, a, b) for (y, a, b) in rows] if up else rows
+        if up and name == 'boots':                    # the raised foot: a narrower sole
+            low = max(y for (y, a, b) in out)
+            out = [(y, a + 1 if y == low else a, b) for (y, a, b) in out]
+        return out
+    if name in ARM_PARTS:
+        low = max(y for (y, a, b) in rows)
+        if up:                                        # the arm swings back: a pixel longer
+            return rows + [(low + 1, a, b) for (y, a, b) in rows if y == low]
+        return [r for r in rows if r[0] != low]       # forward: a pixel shorter
+    if name in HAND_PARTS:
+        return [(y + (1 if up else -1), a, b) for (y, a, b) in rows]
+    if name in HEM_PARTS and up:                      # the hem follows the raised knee
+        low = max(y for (y, a, b) in rows)
+        return [(y, a + 1 if y >= 23 else a, b) for (y, a, b) in rows if y != low or b - a < 2] + \
+            [(low, a + 2, b) for (y, a, b) in rows if y == low and b - a >= 2]
+    return rows
+
+
 class Fig:
-    def __init__(s, w, h):
+    def __init__(s, w, h, step=0, back=False):
+        """step 0: standing; 1: the left foot up (the right one seen from the back); 3: the
+        other foot."""
         s.w, s.h = w, h
+        s.step, s.back = step, back
         s.key = [['.'] * w for _ in range(h)]
         s.z = [[-1] * w for _ in range(h)]
         s.part = [[None] * w for _ in range(h)]
 
     def spans(s, name, z, ramp, rows, sym=True, light=0.0, flat=None, box=None):
         """rows: [(y, x0, x1)] on the left half; mirrored if sym."""
+        if sym and s.step and name in LEG_PARTS | ARM_PARTS | HAND_PARTS | HEM_PARTS:
+            # each side moves on its own, under the light of the standing figure
+            cells = [(x, y) for (y, a, b) in rows for x in range(a, b + 1)]
+            cells += [(s.w - 1 - x, y) for (x, y) in cells]
+            xs = [c[0] for c in cells]; ys = [c[1] for c in cells]
+            box = box or (min(xs), max(xs), min(ys), max(ys))
+            left_up = (s.step == 1) != s.back
+            for side, up in (('l', left_up), ('r', not left_up)):
+                moved = posed(name, rows, up)
+                if side == 'r':
+                    moved = [(y, s.w - 1 - b, s.w - 1 - a) for (y, a, b) in moved]
+                s.spans(name, z, ramp, moved, sym=False, light=light, flat=flat, box=box)
+            return
         cells = []
         for (y, x0, x1) in rows:
             for x in range(x0, x1 + 1):
@@ -209,8 +254,8 @@ def finish(f, extra=()):
         f.px(x, y, 'K')
 
 
-def mage():
-    f = Fig(24, 26)
+def mage(step=0):
+    f = Fig(24, 26, step)
     # staff in the left hand (viewer's left), a rune crystal on top
     f.fill('staff', 0, 'wood', [(3, y) for y in range(5, 26)])
     f.fill('orb', 1, 'crystal', [(2, 2), (3, 2), (4, 2), (2, 3), (3, 3), (4, 3), (3, 1), (3, 4)], light=.3)
@@ -229,8 +274,8 @@ def mage():
     return f.outer()
 
 
-def priest():
-    f = Fig(24, 26)
+def priest(step=0):
+    f = Fig(24, 26, step)
     # mace in the right hand
     f.fill('staff', 0, 'wood', [(20, y) for y in range(13, 20)])
     f.fill('orb', 1, 'steel', [(19, 10), (20, 10), (21, 10), (19, 11), (20, 11), (21, 11), (19, 12), (20, 12), (21, 12),
@@ -248,8 +293,8 @@ def priest():
     return f.outer()
 
 
-def thief():
-    f = Fig(24, 26)
+def thief(step=0):
+    f = Fig(24, 26, step)
     legs(f, boots='dark', trousers='dark')
     f.spans('torso', 6, 'leather', [(y, 9, 11) for y in range(10, 16)], light=.2)
     f.spans('tunic', 6, 'cloth', [(15, 9, 11), (17, 9, 11), (18, 9, 11)], light=.1)
@@ -269,8 +314,8 @@ def thief():
     return f.outer()
 
 
-def peddler():
-    f = Fig(24, 26)
+def peddler(step=0):
+    f = Fig(24, 26, step)
     # a tall pack on the back, a rolled blanket on top
     f.spans('pack', 0, 'pack', [(y, 2, 11) for y in range(4, 16)], light=.2)
     f.spans('roll', 1, 'cloth', [(1, 3, 11), (2, 2, 11), (3, 2, 11)], light=.2)
@@ -293,8 +338,8 @@ def peddler():
     return f.outer()
 
 
-def brawler():
-    f = Fig(24, 26)
+def brawler(step=0):
+    f = Fig(24, 26, step)
     f.spans('legs', 3, 'white', [(y, 8, 10) for y in range(18, 23)], light=-.1)
     f.spans('boots', 4, 'dark', [(23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
     f.spans('torso', 6, 'cloth', [(y, 9, 11) for y in range(11, 16)], light=.2)
@@ -314,8 +359,8 @@ def brawler():
     return f.outer()
 
 
-def ranger():
-    f = Fig(24, 26)
+def ranger(step=0):
+    f = Fig(24, 26, step)
     # bow on the back, from the right shoulder to the left hip; a quiver of arrows
     bow = line(19, 2, 21, 8) + line(21, 8, 21, 14) + line(21, 14, 18, 20)
     f.fill('bow', 0, 'wood', bow + [(x - 1, y) for (x, y) in bow], light=.2)
@@ -337,8 +382,8 @@ def ranger():
     return f.outer()
 
 
-def paladin():
-    f = Fig(24, 26)
+def paladin(step=0):
+    f = Fig(24, 26, step)
     f.spans('legs', 3, 'steel', [(y, 9, 10) for y in range(19, 23)], light=.3)
     f.spans('boots', 4, 'steel', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
     f.spans('skirt', 5, 'cloth', [(17, 8, 11), (18, 8, 11), (19, 8, 11), (20, 9, 11)], light=.1)
@@ -407,8 +452,8 @@ def warrior_back(step=0):
     return f.outer()
 
 
-def mage_back():
-    f = Fig(24, 26)
+def mage_back(step=0):
+    f = Fig(24, 26, step, back=True)
     f.fill('staff', 0, 'wood', [(20, y) for y in range(5, 26)])
     f.fill('orb', 1, 'crystal', [(19, 2), (20, 2), (21, 2), (19, 3), (20, 3), (21, 3), (20, 1), (20, 4)], light=.3)
     f.spans('robe', 5, 'cloth', [(y, 8, 11) for y in range(10, 22)] + [(22, 7, 11), (23, 7, 11), (24, 6, 11), (25, 6, 11)], light=0)
@@ -424,8 +469,8 @@ def mage_back():
     return f.outer()
 
 
-def priest_back():
-    f = Fig(24, 26)
+def priest_back(step=0):
+    f = Fig(24, 26, step, back=True)
     f.fill('staff', 0, 'wood', [(3, y) for y in range(13, 20)])
     f.fill('orb', 1, 'steel', [(2, 10), (3, 10), (4, 10), (2, 11), (3, 11), (4, 11), (2, 12), (3, 12), (4, 12),
                                (3, 9), (1, 11), (5, 11)], light=.3)
@@ -442,8 +487,8 @@ def priest_back():
     return f.outer()
 
 
-def thief_back():
-    f = Fig(24, 26)
+def thief_back(step=0):
+    f = Fig(24, 26, step, back=True)
     legs(f, boots='dark', trousers='dark')
     f.spans('torso', 6, 'leather', [(y, 9, 11) for y in range(10, 16)], light=.1)
     f.spans('tunic', 6, 'cloth', [(17, 9, 11), (18, 9, 11)], light=.1)
@@ -460,8 +505,8 @@ def thief_back():
     return f.outer()
 
 
-def peddler_back():
-    f = Fig(24, 26)
+def peddler_back(step=0):
+    f = Fig(24, 26, step, back=True)
     legs(f)
     f.spans('skirt', 5, 'leather', [(17, 8, 11), (18, 8, 11), (19, 8, 11)], light=.2)
     f.spans('torso', 6, 'leather', [(y, 9, 11) for y in range(10, 17)], light=.2)
@@ -477,8 +522,8 @@ def peddler_back():
     return f.outer()
 
 
-def brawler_back():
-    f = Fig(24, 26)
+def brawler_back(step=0):
+    f = Fig(24, 26, step, back=True)
     f.spans('legs', 3, 'white', [(y, 8, 10) for y in range(18, 23)], light=-.1)
     f.spans('boots', 4, 'dark', [(23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
     f.spans('torso', 6, 'cloth', [(y, 9, 11) for y in range(10, 16)], light=.1)
@@ -497,8 +542,8 @@ def brawler_back():
     return f.outer()
 
 
-def ranger_back():
-    f = Fig(24, 26)
+def ranger_back(step=0):
+    f = Fig(24, 26, step, back=True)
     legs(f)
     f.spans('cloak', 8, 'green', [(10, 6, 11), (11, 5, 11)] + [(y, 6, 11) for y in range(12, 21)] + [(21, 7, 11)],
             light=.1)
@@ -515,8 +560,8 @@ def ranger_back():
     return f.outer()
 
 
-def paladin_back():
-    f = Fig(24, 26)
+def paladin_back(step=0):
+    f = Fig(24, 26, step, back=True)
     f.spans('legs', 3, 'steel', [(y, 9, 10) for y in range(19, 23)], light=.3)
     f.spans('boots', 4, 'steel', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
     f.spans('torso', 6, 'steel', [(y, 9, 11) for y in range(10, 16)], light=.3)
@@ -563,7 +608,7 @@ def side_legs(f, step, legs=('trousers', 'leather')):
     f.spans('boots', 4, legs[1], near[1], sym=False, light=.2)
 
 
-def side_arm(f, step, arms=('mail', 'leather')):
+def side_arm(f, step, arms=('mail', 'leather'), names=('arm', 'glove')):
     """The near arm, swinging against the near leg."""
     arm = {0: [(y, 11, 12) for y in range(13, 17)],
            1: [(13, 11, 12), (14, 12, 13), (15, 12, 13), (16, 13, 14)],
@@ -571,8 +616,8 @@ def side_arm(f, step, arms=('mail', 'leather')):
     glove = {0: [(17, 11, 12), (18, 11, 12), (19, 11, 12)],
              1: [(17, 13, 15), (18, 13, 15)],
              3: [(17, 8, 10), (18, 8, 10)]}[step]
-    f.spans('arm', 8, arms[0], arm, sym=False)
-    f.spans('glove', 9, arms[1], glove, sym=False, light=.2)
+    f.spans(names[0], 8, arms[0], arm, sym=False)
+    f.spans(names[1], 9, arms[1], glove, sym=False, light=.2)
 
 
 SIDE_FACE = [(4, 6, 10), (5, 5, 11), (6, 5, 11), (7, 5, 11), (8, 6, 11), (9, 7, 10)]
@@ -582,17 +627,17 @@ SIDE_FRINGE = [(4, 5), (5, 4), (5, 6), (4, 8), (5, 9)]
 SIDE_SPIKES = [(9, 0), (12, 0), (16, 1), (18, 3), (19, 5), (19, 7), (3, 3)]
 
 
-def side_head(f):
+def side_head(f, spikes=True):
     f.spans('neck', 11, 'neck', [(10, 8, 9)], sym=False, light=-.6)
     f.spans('face', 12, 'skin', SIDE_FACE, sym=False, light=.35)
     f.spans('hair', 13, 'hair', SIDE_HAIR, sym=False, light=.15)
-    for p in SIDE_FRINGE + SIDE_SPIKES:
+    for p in SIDE_FRINGE + (SIDE_SPIKES if spikes else []):
         f.fill('hair', 13, 'hair', [p], light=.1)
     f.fill('ear', 14, 'skin', [(12, 6), (12, 7)], light=-.2)
 
 
-def finish_side(f):
-    f.lines(skip=SKIP | {('face', 'ear'), ('hair', 'ear'), ('farleg', 'farboot'), ('torso', 'belt')})
+def finish_side(f, extra=()):
+    f.lines(skip=SKIP | {('face', 'ear'), ('hair', 'ear'), ('farleg', 'farboot'), ('torso', 'belt')} | set(extra))
     for y in range(f.h):
         for x in range(f.w):
             if f.part[y][x] == 'hair' and any(0 <= y + dy < f.h and 0 <= x + dx < f.w and f.part[y + dy][x + dx] == 'face'
@@ -626,6 +671,162 @@ def warrior_side(step=0):
     return f.outer()
 
 
+def side_robe(f, step, ramp, light=.1):
+    """A long robe in profile; the hem swings with the stride."""
+    hem = {0: [(22, 7, 15), (23, 7, 15), (24, 6, 16), (25, 6, 16)],
+           1: [(22, 6, 15), (23, 5, 15), (24, 4, 15), (25, 4, 14)],
+           3: [(22, 7, 16), (23, 7, 17), (24, 7, 17), (25, 8, 18)]}[step]
+    f.spans('robe', 5, ramp, [(y, 8, 14) for y in range(10, 22)] + hem, sym=False, light=light)
+
+
+def mage_side(step=0):
+    f = Fig(24, 26)
+    # the staff held out in front, the rune crystal on top
+    f.fill('staff', 10, 'wood', [(3, y) for y in range(5, 26)])
+    f.fill('orb', 15, 'crystal', [(2, 2), (3, 2), (4, 2), (2, 3), (3, 3), (4, 3), (3, 1), (3, 4)], light=.3)
+    side_robe(f, step, 'cloth')
+    f.spans('belt', 7, 'gold', [(16, 8, 14)], sym=False, light=.2)
+    f.spans('sleeve', 8, 'cloth', [(11, 10, 13), (12, 9, 12), (13, 8, 11), (14, 6, 10), (15, 5, 8)], sym=False, light=.2)
+    f.spans('hand', 12, 'skin', [(15, 3, 4), (16, 3, 4)], sym=False, light=.3)
+    side_head(f, spikes=False)
+    f.spans('hood', 14, 'cloth', [(0, 8, 14), (1, 6, 16), (2, 5, 17), (3, 4, 17), (4, 4, 5), (4, 11, 17), (5, 12, 18),
+                                  (6, 13, 18), (7, 13, 18), (8, 12, 18), (9, 12, 17), (10, 11, 16)], sym=False, light=.2)
+    f.fill('hood', 14, 'cloth', [(15, 0), (16, 0), (18, 1)], light=.2)
+    finish_side(f, [('hood', 'hair'), ('hood', 'ear')])
+    f.px(3, 2, 'C')
+    return f.outer()
+
+
+def priest_side(step=0):
+    f = Fig(24, 26)
+    side_robe(f, step, 'white', light=.2)
+    f.spans('stole', 6, 'cloth', [(y, 8, 8) for y in range(10, 23)], sym=False, light=.1)
+    f.spans('belt', 7, 'gold', [(16, 8, 14)], sym=False, light=.2)
+    # the mace held up in front, like the mage's staff
+    f.fill('staff', 10, 'wood', [(3, y) for y in range(11, 19)])
+    f.fill('orb', 15, 'steel', [(2, 8), (3, 8), (4, 8), (2, 9), (3, 9), (4, 9), (2, 10), (3, 10), (4, 10), (3, 7), (1, 9), (5, 9)],
+           light=.3)
+    f.spans('sleeve', 8, 'white', [(11, 10, 13), (12, 9, 12), (13, 8, 11), (14, 6, 10), (15, 5, 8)], sym=False, light=.3)
+    f.spans('hand', 12, 'skin', [(15, 3, 4), (16, 3, 4)], sym=False, light=.3)
+    side_head(f, spikes=False)
+    finish_side(f, [('robe', 'stole'), ('stole', 'belt')])
+    f.px(8, 12, 'Y')                                     # the sun on the stole
+    for x in range(4, 18):
+        if f.part[3][x] == 'hair' and f.key[3][x] != 'K':
+            f.px(x, 3, 'Y')                              # the circlet
+    return f.outer()
+
+
+def thief_side(step=0):
+    f = Fig(24, 26)
+    f.fill('blade', 4, 'steel', [(16, 17), (16, 18), (16, 19)], light=.3)       # the far dagger
+    f.fill('guard', 4, 'gold', [(15, 16), (16, 16), (17, 16)])
+    side_legs(f, step, legs=('dark', 'dark'))
+    f.spans('tunic', 5, 'cloth', [(17, 8, 14), (18, 8, 14)], sym=False, light=.1)
+    f.spans('torso', 6, 'leather', [(y, 8, 14) for y in range(10, 16)], sym=False, light=.2)
+    f.spans('belt', 7, 'dark', [(16, 8, 14)], sym=False, light=.1)
+    side_arm(f, step, arms=('dark', 'leather'), names=('sleeve', 'hand'))
+    f.fill('blade', 10, 'steel', [(7, 17), (7, 18), (7, 19)], light=.3)         # the near dagger
+    f.fill('guard', 10, 'gold', [(6, 16), (7, 16), (8, 16)])
+    side_head(f)
+    f.spans('scarf', 14, 'cloth', [(8, 5, 11), (9, 6, 11), (10, 8, 12)], sym=False, light=.2)
+    f.spans('cowl', 13, 'dark', [(10, 13, 14), (11, 12, 15), (12, 13, 15)], sym=False, light=.3)
+    f.fill('scarf', 14, 'cloth', [(13, 11), (14, 12), (15, 13)], light=0)       # its tail behind
+    finish_side(f, [('torso', 'cowl'), ('face', 'scarf')])
+    return f.outer()
+
+
+def peddler_side(step=0):
+    f = Fig(24, 26)
+    side_legs(f, step)
+    f.spans('skirt', 5, 'leather', [(17, 7, 14), (18, 7, 14), (19, 7, 14)], sym=False, light=.2)
+    f.spans('torso', 6, 'leather', [(y, 8, 14) for y in range(10, 16)], sym=False, light=.3)
+    f.spans('tunic', 6, 'white', [(y, 8, 9) for y in range(10, 15)], sym=False, light=.2)
+    f.spans('belt', 7, 'dark', [(16, 7, 14)], sym=False, light=.1)
+    f.fill('purse', 10, 'gold2', [(6, 17), (7, 17), (6, 18), (7, 18), (6, 19)], light=.3)
+    side_arm(f, step, arms=('cloth', 'skin'), names=('sleeve', 'hand'))
+    # the tall pack on the back, a rolled blanket on top
+    f.spans('pack', 12, 'pack', [(y, 15, 21) for y in range(4, 18)], sym=False, light=.2)
+    f.spans('roll', 13, 'cloth', [(1, 15, 21), (2, 14, 22), (3, 14, 22)], sym=False, light=.2)
+    side_head(f, spikes=False)
+    finish_side(f)
+    for y in range(10, 16):
+        if f.part[y][13] == 'torso':
+            f.px(13, y, 'r')                             # the strap
+    for y in (7, 11, 15):
+        f.px(21, y, 'Y')                                 # buckles
+    return f.outer()
+
+
+def brawler_side(step=0):
+    f = Fig(24, 26)
+    side_legs(f, step, legs=('white', 'dark'))
+    f.spans('torso', 6, 'cloth', [(y, 8, 14) for y in range(11, 16)], sym=False, light=.2)
+    f.spans('chest', 7, 'skin', [(10, 8, 10), (11, 8, 9)], sym=False, light=.3)
+    f.spans('belt', 7, 'dark', [(16, 7, 15), (17, 7, 15)], sym=False, light=.1)
+    f.fill('belt', 7, 'dark', [(16, 18), (17, 19)], light=0)                    # the sash end
+    side_arm(f, step, arms=('skin', 'bandage'), names=('arm', 'fist'))
+    side_head(f)
+    f.spans('band', 14, 'cloth', [(4, 4, 17)], sym=False, light=.1)
+    f.fill('band', 14, 'cloth', [(18, 4), (19, 5), (20, 5), (21, 6), (20, 6), (22, 7)], light=0)
+    finish_side(f, [('arm', 'chest')])
+    for y in range(f.h):
+        for x in range(f.w):
+            if f.part[y][x] == 'arm' and f.key[y][x] != 'K':
+                f.key[y][x] = 'S' if (x + y) % 3 else 's'
+    return f.outer()
+
+
+def ranger_side(step=0):
+    f = Fig(24, 26)
+    # the bow and the quiver on the back, the cloak behind
+    bow = line(18, 2, 20, 9) + line(20, 9, 19, 15) + line(19, 15, 16, 20)
+    f.fill('bow', 0, 'wood', bow, light=.2)
+    f.fill('string', 0, 'white', line(18, 3, 16, 19), light=.2)
+    f.fill('quiver', 1, 'leather', [(x, y) for y in range(3, 12) for x in (16, 17)], light=.2)
+    for x in (15, 16, 17, 18):
+        f.px(x, 2, 'W' if x % 2 else 'R', z=1, name='quiver')
+    f.spans('cape', 2, 'green', [(y, 12, 16) for y in range(10, 21)] + [(21, 13, 17)], sym=False, light=0)
+    side_legs(f, step)
+    f.spans('tunic', 6, 'cloth', [(y, 8, 13) for y in range(10, 20)], sym=False, light=.1)
+    f.spans('belt', 7, 'leather', [(16, 8, 13)], sym=False, light=.1)
+    side_arm(f, step, arms=('green', 'leather'), names=('sleeve', 'hand'))
+    side_head(f, spikes=False)
+    f.spans('hood', 14, 'green', [(9, 12, 16), (10, 11, 16)], sym=False, light=.2)
+    finish_side(f, [('cape', 'hood'), ('bow', 'string'), ('quiver', 'cape')])
+    f.px(11, 11, 'Y')                                    # cloak clasp
+    return f.outer()
+
+
+def paladin_side(step=0):
+    f = Fig(24, 26)
+    f.spans('cape', 0, 'cloth', [(y, 13, 16) for y in range(11, 22)] + [(22, 14, 16)], sym=False, light=0)
+    f.fill('guard', 1, 'gold', [(15, 16), (16, 16), (17, 16)])                  # the sword at the far hip
+    f.fill('blade', 1, 'steel', [(16, 17), (16, 18), (16, 19), (16, 20), (16, 21)], light=.4)
+    side_legs(f, step, legs=('steel', 'steel'))
+    f.spans('skirt', 5, 'cloth', [(17, 7, 13), (18, 7, 13), (19, 7, 14), (20, 8, 14)], sym=False, light=.1)
+    f.spans('torso', 6, 'steel', [(y, 8, 13) for y in range(10, 16)], sym=False, light=.4)
+    f.spans('belt', 7, 'gold', [(16, 8, 13)], sym=False, light=.2)
+    f.spans('pauldron', 10, 'steel', [(10, 10, 12), (11, 9, 13), (12, 10, 13)], sym=False, light=.45)
+    # the shield on the near arm, held still
+    shield = [(x, y) for y in range(12, 22) for x in range(5, 11)
+              if not (y >= 19 and (x - 5 < y - 18 or 10 - x < y - 18))]
+    f.fill('shield', 12, 'cloth', shield, light=.2)
+    side_head(f)
+    finish_side(f, [('cape', 'torso')])
+    for (x, y) in shield:
+        if (x in (5, 10) or y == 12) and f.key[y][x] != 'K':
+            f.px(x, y, 'Y')
+    for (x, y) in [(7, 14), (8, 14), (6, 15), (9, 15), (6, 16), (9, 16), (7, 17), (8, 17)]:
+        f.px(x, y, 'Y')
+    f.px(7, 15, 'L'); f.px(8, 16, 'y')
+    return f.outer()
+
+
+SIDES = {'mage': mage_side, 'priest': priest_side, 'thief': thief_side, 'merchant': peddler_side,
+         'martial_artist': brawler_side, 'ranger': ranger_side, 'paladin': paladin_side}
+
+
 def breathe(g):
     """The idle frame: everything above the waist one pixel lower, as the hero breathes out."""
     out = [r[:] for r in g]
@@ -644,15 +845,25 @@ def warrior_frames():
     return out
 
 
+def class_frames(cid):
+    """Every frame of a class's game sprite, the same set as the Warrior's."""
+    if cid == 'warrior':
+        return warrior_frames()
+    out = {}
+    for d, make in (('down', CLASSES[cid]), ('up', BACKS[cid]), ('left', SIDES[cid])):
+        out[f'{d}_0'], out[f'{d}_1'], out[f'{d}_3'] = make(0), make(1), make(3)
+        out[f'{d}_idle_0'], out[f'{d}_idle_1'] = out[f'{d}_0'], breathe(out[f'{d}_0'])
+    return out
+
+
 CLASS_FILE = 'assets/sprites/characters/classes.sprite'
-CLASS_FRAMES = {'warrior': warrior_frames}
 
 
 def sprites():
     """The class sprites for the game, 24x26; right is the mirror of left."""
     out = []
-    for cid, make in CLASS_FRAMES.items():
-        frames = make()
+    for cid in CLASSES:
+        frames = class_frames(cid)
         text = sprite_text(f'hero_{cid}', 24, 26, list(frames.items()),
                            f'The {cid.replace("_", " ")}: walk in four steps (_2 is _0), idle breathing.\n'
                            'Hair u U n, skin k s S and cloth b B c take the player\'s colours.')

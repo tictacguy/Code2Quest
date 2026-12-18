@@ -11,6 +11,7 @@ A new look tried on one scene, the Saltmere square, and a hero sprite for each c
   `style-trial/hero-classes-on-map.png`
 - The Warrior's game sprite, every frame: `style-trial/hero-warrior-frames.png`, and in Thornwick:
   `style-trial/warrior-in-game.png`
+- All eight game sprites, standing, walking and breathing: `style-trial/hero-classes-frames.png`
 
 ## What changed on the map
 
@@ -54,15 +55,19 @@ The figures are built from layered parts (hair, face, armour, cloth, weapon), wi
 where a front part meets a back one and light from the top left. Hair (`u U n`), skin (`k s S`)
 and cloth (`b B c`) keep the hero's recolour keys, so the appearance choices still apply.
 
-The Warrior is the first game sprite, `hero_warrior` in
-`assets/sprites/characters/classes.sprite`:
+Each class has a game sprite in `assets/sprites/characters/classes.sprite`: `hero_warrior`,
+`hero_mage`, `hero_priest`, `hero_thief`, `hero_merchant`, `hero_martial_artist`, `hero_ranger`
+and `hero_paladin`. They share one set of frames:
 
 - `down`, `up` and `left` frames `_0` (standing), `_1` and `_3` (one foot up, the other arm
   forward); `_2` is left to the engine, which uses `_0`. `right` mirrors `left`.
 - `{dir}_idle_0` and `_1`: the upper body drops a pixel as the hero breathes out.
-- Seen from the side, the sword hangs on the back with its hilt over the shoulder.
+- Walking, legs, arms, hands and the hem of a robe move on each side separately, so every
+  class walks the same way and the weapon stays where it is.
+- Seen from the side, the Warrior's sword hangs on the back with its hilt over the shoulder;
+  the mage and the priest hold the staff or the mace in front, the ranger shows the quiver.
 
-The other classes have front and back views so far; their game sprites follow.
+A class uses its sprite once `sprite = "hero_<class>"` is set for it in `data/classes.toml`.
 
 ## The palette
 
