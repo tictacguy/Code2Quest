@@ -67,6 +67,8 @@ pub struct Content {
     pub world_events: Vec<WorldEventDef>,
     pub formulas: Formulas,
     pub start: StartDef,
+    /// Chapters in order, numbered from 1.
+    pub chapters: Vec<ChapterDef>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -102,7 +104,8 @@ struct ListFile<T> {
         alias = "entry",
         alias = "unstable",
         alias = "faction",
-        alias = "event"
+        alias = "event",
+        alias = "chapter"
     )]
     entries: Vec<T>,
 }
@@ -150,6 +153,10 @@ impl Content {
         self.enemies
             .get(id)
             .unwrap_or_else(|| panic!("unknown enemy {id} (content was validated)"))
+    }
+
+    pub fn chapter(&self, number: u32) -> Option<&ChapterDef> {
+        self.chapters.iter().find(|c| c.number == number)
     }
 
     pub fn map(&self, id: &str) -> &MapData {
@@ -265,6 +272,7 @@ impl Content {
                     }
                 }
                 (_, "events.toml") => c.world_events = parse_list(path, text, &mut errors),
+                (_, "chapters.toml") => c.chapters = parse_list(path, text, &mut errors),
                 (_, "formulas.toml") => match toml::from_str::<Formulas>(text) {
                     Ok(f) => c.formulas = f,
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -614,6 +622,29 @@ impl Content {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
             }
+            for s in &m.def.signs {
+                let at = s.at;
+                if !in_bounds(at) && m.def.generator.is_none() {
+                    err(format!("map {id}: sign at {at:?} is outside the map"));
+                }
+                match &s.scene {
+                    Some(sc) if !self.scenes.contains_key(sc) => {
+                        err(format!("map {id}: sign at {at:?} plays unknown scene {sc}"))
+                    }
+                    None if s.text.is_empty() => {
+                        err(format!("map {id}: sign at {at:?} needs a scene or a text"))
+                    }
+                    None if !s.when.is_empty() => err(format!(
+                        "map {id}: sign at {at:?} has a condition but no scene to play"
+                    )),
+                    _ => {}
+                }
+                for c in &s.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
             for t in &m.def.triggers {
                 if !self.scenes.contains_key(&t.scene) {
                     err(format!(
@@ -664,6 +695,28 @@ impl Content {
         for i in &self.start.items {
             if !self.items.contains_key(i) {
                 err(format!("start: unknown item {i}"));
+            }
+        }
+        for (i, ch) in self.chapters.iter().enumerate() {
+            let n = ch.number;
+            if n as usize != i + 1 {
+                err(format!(
+                    "chapters: chapter {n} is number {} in the list; number them 1, 2, 3... in order",
+                    i + 1
+                ));
+            }
+            if n == 1 && ch.opening.is_some() {
+                err("chapters: chapter 1 has no opening; start.toml opens the game".into());
+            }
+            if let Some(sc) = ch.opening.as_ref().and_then(|o| o.scene.as_ref())
+                && !self.scenes.contains_key(sc)
+            {
+                err(format!("chapters: chapter {n} plays unknown scene {sc}"));
+            }
+            for c in &ch.done_when {
+                if let Err(e) = self.check_cond(c) {
+                    err(format!("chapters: chapter {n}: {e}"));
+                }
             }
         }
         self.validate_world(&mut err);
@@ -854,6 +907,9 @@ impl Content {
                 Err(format!("unknown map {m}"))
             }
             A::Scene(s) if !self.scenes.contains_key(&s) => Err(format!("unknown scene {s}")),
+            A::EndChapter(n) if self.chapter(n).is_none() => Err(format!(
+                "end_chapter:{n}: no chapter {n} in data/chapters.toml"
+            )),
             A::Standing(f, _) if !self.factions.contains_key(&f) => {
                 Err(format!("unknown faction {f}"))
             }

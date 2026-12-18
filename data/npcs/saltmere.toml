@@ -21,7 +21,7 @@ talk = [
 [npc.nodes.greet]
 say = [[
   "There you are. Look at the water, {hero}. It has been glowing since before the gulls woke up.",
-  "When I was a girl the sea did this once, and the next morning Jonas Merrow was gone. Never mind. Old stories.",
+  "Forty years ago the sea did this once, and that was the morning Jonas Merrow went out and never came back. Never mind. Old stories.",
   "Hold out your hands. I want you to have the three charms properly, not the way your cousins mumble them.",
   "IGNIS for the hearth. AQUA for the boat. VITA for when you hurt yourself being brave. Say them like you mean them.",
 ]]

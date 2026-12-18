@@ -57,6 +57,11 @@ const MIGRATIONS: &[&str] = &[
     CREATE TABLE world_state (slot INTEGER PRIMARY KEY, data TEXT NOT NULL);
     CREATE TABLE ai_cache (key TEXT PRIMARY KEY, value TEXT NOT NULL, created INTEGER NOT NULL);
     "#,
+    // 1 -> 2: the chapter, shown in the list of saves. Older saves are in chapter 1 until
+    // `GameState::catch_up_chapters` says otherwise.
+    r#"
+    ALTER TABLE saves ADD COLUMN chapter INTEGER NOT NULL DEFAULT 1;
+    "#,
 ];
 
 pub fn schema_version() -> i64 {
@@ -76,6 +81,15 @@ struct Core {
     steps: u64,
     encounter_meter: f64,
     last_inn: (String, i32, i32),
+    #[serde(default = "first_chapter")]
+    chapter: u32,
+    #[serde(default = "first_chapter")]
+    chapter_opened: u32,
+}
+
+/// Saves written before chapters were tracked.
+fn first_chapter() -> u32 {
+    1
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -87,6 +101,7 @@ pub struct SlotInfo {
     pub play_seconds: u64,
     pub game_minute: u64,
     pub saved_at: u64,
+    pub chapter: u32,
 }
 
 #[derive(Debug)]
@@ -241,7 +256,7 @@ impl Store {
     pub fn list(&self) -> Result<Vec<SlotInfo>, SaveError> {
         let mut stmt = self
             .conn
-            .prepare("SELECT slot, hero, level, location, play_seconds, game_minute, saved_at FROM saves ORDER BY slot")?;
+            .prepare("SELECT slot, hero, level, location, play_seconds, game_minute, saved_at, chapter FROM saves ORDER BY slot")?;
         let rows = stmt.query_map([], |r| {
             Ok(SlotInfo {
                 slot: r.get(0)?,
@@ -251,6 +266,7 @@ impl Store {
                 play_seconds: r.get::<_, i64>(4)? as u64,
                 game_minute: r.get::<_, i64>(5)? as u64,
                 saved_at: r.get::<_, i64>(6)? as u64,
+                chapter: r.get::<_, i64>(7)? as u32,
             })
         })?;
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
@@ -361,9 +377,9 @@ fn clear_slot(tx: &Transaction, slot: i64) -> Result<(), SaveError> {
 fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Result<(), SaveError> {
     clear_slot(tx, slot)?;
     tx.execute(
-        "INSERT INTO saves (slot, hero, level, location, play_seconds, game_minute, saved_at, state_version, seed)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
-         ON CONFLICT(slot) DO UPDATE SET hero=?2, level=?3, location=?4, play_seconds=?5, game_minute=?6, saved_at=?7, state_version=?8, seed=?9",
+        "INSERT INTO saves (slot, hero, level, location, play_seconds, game_minute, saved_at, state_version, seed, chapter)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+         ON CONFLICT(slot) DO UPDATE SET hero=?2, level=?3, location=?4, play_seconds=?5, game_minute=?6, saved_at=?7, state_version=?8, seed=?9, chapter=?10",
         params![
             slot,
             g.hero().name,
@@ -373,7 +389,8 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
             g.time.0 as i64,
             now() as i64,
             g.version,
-            g.seed as i64
+            g.seed as i64,
+            g.chapter
         ],
     )?;
     let core = Core {
@@ -387,6 +404,8 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
         steps: g.steps,
         encounter_meter: g.encounter_meter,
         last_inn: g.last_inn.clone(),
+        chapter: g.chapter,
+        chapter_opened: g.chapter_opened,
     };
     tx.execute(
         "INSERT INTO simulation_state (slot, core) VALUES (?1, ?2)",
@@ -650,6 +669,8 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         encounter_meter: core.encounter_meter,
         last_inn: core.last_inn,
         play_seconds: play_seconds as u64,
+        chapter: core.chapter,
+        chapter_opened: core.chapter_opened,
         world,
         pending: Vec::new(),
         messages: Vec::new(),

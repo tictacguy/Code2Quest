@@ -16,13 +16,28 @@
   }
   const token = sessionStorage.getItem(TOKEN_KEY);
 
+  const HOLE = 0xffff;
+  const stage = document.getElementById("stage");
   const canvas = document.getElementById("screen");
-  const ctx = canvas.getContext("2d", { alpha: false });
+  const ctx = canvas.getContext("2d");
+  // The art under the text, one canvas per image, bottom first.
+  const layers = [];
   const status = document.getElementById("status");
   const full = document.getElementById("full");
+  const tools = document.getElementById("tools");
+
+  // Text size steps from the automatic size (A- and A+), kept in this browser.
+  const SIZE_KEY = "c2q.size";
+  const MAX_ADJUST = 4;
+  let adjust = Number.parseInt(localStorage.getItem(SIZE_KEY) || "0", 10);
+  if (!Number.isInteger(adjust) || Math.abs(adjust) > MAX_ADJUST) {
+    adjust = 0;
+  }
 
   // Measurements, read by the automated browser checks.
-  const stats = { frames: 0, bytes: 0, lastLatency: null, cols: 0, rows: 0, scale: 0 };
+  const stats = {
+    frames: 0, bytes: 0, lastLatency: null, cols: 0, rows: 0, scale: 0, images: 0,
+  };
   window.__c2q = stats;
 
   const glyphs = [];
@@ -46,7 +61,7 @@
 
   if (!token) {
     show("Open the address printed in the terminal where Code2Quest is running.");
-    full.hidden = true;
+    tools.hidden = true;
     return;
   }
 
@@ -63,18 +78,95 @@
       w: Math.round(innerWidth * dpr),
       h: Math.round(innerHeight * dpr),
       z: Math.round(dpr * 100),
+      a: adjust,
     });
   }
 
-  // Show the canvas at a whole number of device pixels per art pixel, shrinking it only if
-  // the window is smaller than the smallest grid.
+  let sizeNote = null;
+  function setAdjust(next) {
+    adjust = Math.max(-MAX_ADJUST, Math.min(MAX_ADJUST, next));
+    localStorage.setItem(SIZE_KEY, String(adjust));
+    sendSize();
+    show(adjust === 0 ? "Text size: automatic" : `Text size: ${adjust > 0 ? "+" : ""}${adjust}`);
+    clearTimeout(sizeNote);
+    sizeNote = setTimeout(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        show("");
+      }
+    }, 1200);
+  }
+
+  // Show the screen at a whole number of device pixels per pixel, shrinking it only if the
+  // window is smaller than the smallest grid. Images are placed in fractions of the screen,
+  // so they follow.
   function fit() {
     const dpr = window.devicePixelRatio || 1;
     const w = (canvas.width * scale) / dpr;
     const h = (canvas.height * scale) / dpr;
     const shrink = Math.min(1, innerWidth / w, innerHeight / h);
-    canvas.style.width = `${w * shrink}px`;
-    canvas.style.height = `${h * shrink}px`;
+    stage.style.width = `${w * shrink}px`;
+    stage.style.height = `${h * shrink}px`;
+  }
+
+  // An image under the cells x, y, w, h: centred in them at `zoom` device pixels per pixel.
+  function place(layer, x, y, w, h, pw, ph, zoom) {
+    const W = cols * CW * scale;
+    const H = rows * CH * scale;
+    const left = x * CW * scale + (w * CW * scale - pw * zoom) / 2;
+    const top = y * CH * scale + (h * CH * scale - ph * zoom) / 2;
+    const s = layer.canvas.style;
+    s.left = `${(100 * left) / W}%`;
+    s.top = `${(100 * top) / H}%`;
+    s.width = `${(100 * pw * zoom) / W}%`;
+    s.height = `${(100 * ph * zoom) / H}%`;
+  }
+
+  // Read one image from the message at `o`; returns the offset after it.
+  function readImage(v, o, i) {
+    const x = v.getUint16(o, true), y = v.getUint16(o + 2, true);
+    const w = v.getUint16(o + 4, true), h = v.getUint16(o + 6, true);
+    const pw = v.getUint16(o + 8, true), ph = v.getUint16(o + 10, true);
+    const zoom = v.getUint8(o + 12);
+    let bands = v.getUint16(o + 14, true);
+    o += 16;
+    let layer = layers[i];
+    if (!layer) {
+      const c = document.createElement("canvas");
+      c.setAttribute("aria-hidden", "true");
+      stage.insertBefore(c, canvas);
+      layer = { canvas: c, ctx: c.getContext("2d", { alpha: false }), image: null, key: "" };
+      layers[i] = layer;
+    }
+    layer.canvas.hidden = false;
+    const key = [x, y, w, h, pw, ph, zoom, cols, rows, scale].join(",");
+    if (layer.key !== key || !layer.image) {
+      layer.key = key;
+      layer.canvas.width = pw;
+      layer.canvas.height = ph;
+      layer.image = layer.ctx.createImageData(pw, ph);
+      place(layer, x, y, w, h, pw, ph, zoom);
+    }
+    const px = layer.image.data;
+    let top = Infinity, bottom = -1;
+    for (; bands > 0 && o + 4 <= v.byteLength; bands--) {
+      const first = v.getUint16(o, true);
+      const count = v.getUint16(o + 2, true);
+      o += 4;
+      const n = Math.min(count * pw, (v.byteLength - o) / 3) | 0;
+      let p = first * pw * 4;
+      for (let k = 0; k < n && p < px.length; k++, o += 3, p += 4) {
+        px[p] = v.getUint8(o);
+        px[p + 1] = v.getUint8(o + 1);
+        px[p + 2] = v.getUint8(o + 2);
+        px[p + 3] = 255;
+      }
+      top = Math.min(top, first);
+      bottom = Math.max(bottom, first + count);
+    }
+    if (bottom > top) {
+      layer.ctx.putImageData(layer.image, 0, 0, 0, top, pw, bottom - top);
+    }
+    return o;
   }
 
   function frame(buf) {
@@ -86,6 +178,7 @@
     const r = v.getUint16(6, true);
     const sc = v.getUint8(2);
     const ack = v.getUint32(8, true);
+    const images = v.getUint8(3);
     let o = 14;
     for (let n = v.getUint16(12, true); n > 0; n--) {
       glyphs[v.getUint16(o, true)] = new Uint8Array(buf.slice(o + 2, o + 2 + CH));
@@ -103,6 +196,13 @@
       stats.scale = scale;
       fit();
     }
+    for (let i = 0; i < images; i++) {
+      o = readImage(v, o, i);
+    }
+    for (let i = images; i < layers.length; i++) {
+      layers[i].canvas.hidden = true;
+    }
+    stats.images = images;
     const px = image.data;
     const width = cols * CW;
     while (o + 6 <= v.byteLength) {
@@ -111,8 +211,9 @@
       o += 6;
       for (let i = 0; i < count && o + 8 <= v.byteLength; i++, o += 8) {
         const cell = start + i;
-        const g = glyphs[v.getUint16(o, true)];
-        if (!g || cell >= cols * rows) {
+        const id = v.getUint16(o, true);
+        const g = glyphs[id];
+        if (cell >= cols * rows || (!g && id !== HOLE)) {
           continue;
         }
         const fr = v.getUint8(o + 2), fg = v.getUint8(o + 3), fb = v.getUint8(o + 4);
@@ -120,6 +221,15 @@
         const row = (cell / cols) | 0;
         const x0 = (cell - row * cols) * CW;
         const y0 = row * CH;
+        if (id === HOLE) {
+          // Transparent: the image under this cell shows.
+          for (let y = 0; y < CH; y++) {
+            px.fill(0, ((y0 + y) * width + x0) * 4, ((y0 + y) * width + x0 + CW) * 4);
+          }
+          dirtyTop = Math.min(dirtyTop, row);
+          dirtyBottom = Math.max(dirtyBottom, row);
+          continue;
+        }
         for (let y = 0; y < CH; y++) {
           const bits = g[y];
           let p = ((y0 + y) * width + x0) * 4;
@@ -201,6 +311,14 @@
   ]);
 
   function key(type, e) {
+    // Cmd or Ctrl with + and - change the text size instead of the browser's zoom.
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && ["+", "=", "-", "_", "0"].includes(e.key)) {
+      e.preventDefault();
+      if (type === "down") {
+        setAdjust(e.key === "0" ? 0 : adjust + (e.key === "-" || e.key === "_" ? -1 : 1));
+      }
+      return;
+    }
     // Command shortcuts and browser keys (reload, tabs, zoom) stay the browser's.
     if (e.metaKey || e.isComposing || (e.ctrlKey && e.key.toLowerCase() !== "c")) {
       return;
@@ -249,19 +367,27 @@
   // The button shows while the mouse moves and fades away so it never covers the game.
   let idle = null;
   const wake = () => {
-    full.classList.add("awake");
+    tools.classList.add("awake");
     clearTimeout(idle);
-    idle = setTimeout(() => full.classList.remove("awake"), 2500);
+    idle = setTimeout(() => tools.classList.remove("awake"), 2500);
   };
   addEventListener("mousemove", wake);
   wake();
+  for (const [id, step] of [["smaller", -1], ["larger", 1]]) {
+    const b = document.getElementById(id);
+    b.addEventListener("click", () => {
+      b.blur();
+      setAdjust(adjust + step);
+    });
+  }
   full.addEventListener("click", () => {
     full.blur();
     toggleFullscreen();
   });
   canvas.addEventListener("dblclick", toggleFullscreen);
   const fullChanged = () => {
-    full.hidden = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    full.textContent = on ? "Exit full screen" : "Full screen";
   };
   document.addEventListener("fullscreenchange", fullChanged);
   document.addEventListener("webkitfullscreenchange", fullChanged);
