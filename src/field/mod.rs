@@ -381,8 +381,11 @@ impl Field {
             let (nx, ny) = (self.npcs[i].x + dx, self.npcs[i].y + dy);
             let home = self.npcs[i].home;
             let wander = self.npcs[i].wander;
-            let free = self.tile(nx, ny).is_some_and(|t| content.tile(t).walk)
-                && (nx - home.0).abs() <= wander
+            // People in the village keep to the ground: a roof hides whoever walks under it.
+            let free = self.tile(nx, ny).is_some_and(|t| {
+                let d = content.tile(t);
+                d.walk && d.autotile != Some(crate::content::Autotile::Roof)
+            }) && (nx - home.0).abs() <= wander
                 && (ny - home.1).abs() <= wander
                 && (nx, ny) != player
                 && self.npc_at(nx, ny).is_none()

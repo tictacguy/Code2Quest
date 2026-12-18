@@ -4,17 +4,26 @@ version = "0.1.0"
 edition = "2024"
 default-run = "code2quest"
 license = "MIT"
-description = "A turn-based fantasy RPG with pixel art, played in the terminal."
+description = "A turn-based fantasy RPG with pixel art, played in your browser or in your terminal."
 repository = "https://github.com/tictacguy/Code2Quest"
 rust-version = "1.91"
 
 [dependencies]
 png = "0.18.1"
-ratatui = "0.30.2"
-rusqlite = { version = "0.44.0", features = ["bundled", "backup"] }
+# Panels and text are laid out in a grid of cells; nothing here needs a terminal.
+ratatui = { version = "0.30.2", default-features = false, features = ["std", "all-widgets", "layout-cache", "macros", "underline-color"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 toml = "1.2.3"
+tracing = "0.1.45"
+
+# Playing on a computer: the terminal, saves, the AI providers and the local browser server.
+# None of this goes into the online version (`wasm/`).
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ratatui = "0.30.2"
+rusqlite = { version = "0.44.0", features = ["bundled", "backup"] }
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std", "ansi"] }
+ureq = { version = "3.6.0", features = ["json"] }
 # Browser mode: a local WebSocket server. Only the server handshake is used, no TLS.
 tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
 getrandom = "=0.3.4"
@@ -24,6 +33,16 @@ httparse = "=1.10.1"
 # crossterm; only its safe flag API is used.
 [target.'cfg(unix)'.dependencies]
 signal-hook = { version = "=0.3.18", default-features = false }
-tracing = "0.1.45"
-tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "std", "ansi"] }
-ureq = { version = "3.6.0", features = ["json"] }
+
+[workspace]
+members = ["wasm"]
+exclude = [".worktrees"]
+
+# The online build: small rather than fast to compile.
+[profile.web]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

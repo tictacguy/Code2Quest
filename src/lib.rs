@@ -5,6 +5,7 @@
 pub mod ai;
 pub mod app;
 pub mod assets;
+pub mod clock;
 pub mod combat;
 pub mod content;
 pub mod dungeon;
@@ -12,6 +13,7 @@ pub mod events;
 pub mod field;
 pub mod game;
 pub mod input;
+pub mod key;
 pub mod persistence;
 pub mod render;
 pub mod rng;

@@ -41,13 +41,11 @@ pub fn large_tiles(app: &App, area: Rect) -> bool {
     }
 }
 
-pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
-    let Some(s) = app.session.as_ref() else {
-        return;
-    };
-    let t = &app.ctx.theme;
-    let wide = area.width >= 100 && area.height >= 20;
-    let (map_area, side) = if wide {
+/// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
+/// under the map instead. Windows opened over the map stay inside the map, so the sidebar
+/// keeps showing whole.
+pub fn layout(area: Rect) -> (Rect, Option<Rect>) {
+    if area.width >= 100 && area.height >= 20 {
         let sw = 32;
         (
             Rect::new(area.x, area.y, area.width - sw, area.height),
@@ -58,7 +56,15 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
             Rect::new(area.x, area.y, area.width, area.height.saturating_sub(2)),
             None,
         )
+    }
+}
+
+pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
+    let Some(s) = app.session.as_ref() else {
+        return;
     };
+    let t = &app.ctx.theme;
+    let (map_area, side) = layout(area);
     if app.ctx.caps.pixels() {
         let canvas = map_canvas(app, s, map_area);
         app.surface
@@ -150,8 +156,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     painter.paint_floor(&mut c, cam_x, cam_y, win);
     painter.paint_structures(&mut c, cam_x, cam_y, win);
 
-    // Objects, chests and people, sorted by their feet so nearer ones overlap.
+    // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
+    items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
         if chest.hidden && !opened {
@@ -245,6 +252,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     } else if f.kind == MapKind::Dungeon {
         lights.push(lantern(64.0));
         c.lit(INK, 0.6, &lights);
+    }
+    // Indoors there is nothing past the walls: the room sits in black.
+    if f.kind == MapKind::Interior {
+        let black = crate::render::Rgb(0, 0, 0);
+        for y in 0..c.height as i32 {
+            for x in 0..c.width as i32 {
+                let (wx, wy) = (x + cam_x, y + cam_y);
+                if wx < 0 || wy < 0 || wx >= map_w || wy >= map_h {
+                    c.set(x, y, black);
+                }
+            }
+        }
     }
     if large { c } else { c.half() }
 }

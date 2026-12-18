@@ -8,6 +8,7 @@ pub mod png;
 pub mod sprite;
 pub mod surface;
 pub mod term;
+pub mod title;
 
 use crate::assets::Assets;
 pub use canvas::{Canvas, DrawOpts, Light};
@@ -19,6 +20,9 @@ pub use sprite::{Sprite, SpriteBook};
 pub struct Art {
     pub palette: Palette,
     pub sprites: SpriteBook,
+    /// The layered title scene, when `assets/title.toml` exists. Checked against the
+    /// sprites by `Content::load`.
+    pub title: Option<title::TitleDef>,
 }
 
 impl Art {
@@ -32,7 +36,15 @@ impl Art {
         for (path, text) in assets.under("assets/sprites/", ".sprite") {
             sprites.add_file(path, text, &palette)?;
         }
-        Ok(Art { palette, sprites })
+        let title = match assets.get(title::PATH) {
+            Some(text) => Some(title::TitleDef::parse(text)?),
+            None => None,
+        };
+        Ok(Art {
+            palette,
+            sprites,
+            title,
+        })
     }
 
     pub fn sprite(&self, name: &str) -> Option<&Sprite> {

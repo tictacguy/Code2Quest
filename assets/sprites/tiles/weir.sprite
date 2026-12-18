@@ -1,0 +1,195 @@
+# Weir dungeon tiles for chapter 2, stage 1. Original art.
+
+# top of the weir wall, wet: puddles in the hollows, moss in the joints
+sprite dwall_wet
+size 16 16
+frame base
+1222211K1t22211K
+2111111K2111111K
+1111111K11bb111K
+1111111K1bBcb11K
+1111111K11bb111K
+KKKKKKKKKKKKKKKK
+211K1222211K1222
+1t1K2111111K2111
+111K1111111K1g11
+1t1K1111111K1gG1
+KKKKKKKKKKKKKKKK
+12211K122222211K
+21111K211111111K
+11111K11111b111K
+1g111K111111111K
+KKKKKKKKKKKKKKKK
+
+# front face of the weir wall: wet runs, moss, a tally of notches
+sprite dwall_wet_face
+size 16 16
+frame base
+4444G44444444G44
+3333gG33333333g3
+2222222222222222
+4443K444444443K4
+3332K3333333t2K3
+3t32K3333333t2K3
+2t22K2222222t2K2
+KKKKKKKKKKKKKKKK
+44444444444K4444
+31313131311K3t33
+3131311331tK3t33
+21121122222K2t22
+KKKKKKKKKKKKKKKK
+2t222t22222222t2
+1t111t11111111t1
+1111111111111111
+
+# weir floor: the same flagstones as dfloor, with puddles and damp joints
+sprite dfloor_wet
+size 16 16
+frame v0
+2333322123333221
+3222222132222221
+222222211bbbb121
+22222221b33bbbb1
+2222221bbbbbbBb1
+222222211bbb1121
+2222222122222221
+1111111111111111
+3221233332212333
+2211322222213222
+2221222222212122
+1111222222211111
+321bbb2222212333
+21b33b2222213222
+221bb12222212222
+1111111111111111
+frame v1
+2333322123333221
+3222222132222221
+221bbb1122222221
+21b33bb122222221
+221bbb1122222221
+2222222122222221
+2222222122222221
+1111111111111111
+3221233332212333
+2221312222213222
+2221221222212222
+11112222222g1111
+3221222222212333
+2221222222g13222
+2221222222G12222
+1111111111111111
+frame v2
+2333322123333221
+3222222132221bbb
+222222212221b33b
+2222222122221bb1
+2222222122222221
+2222222122222221
+2222222122222221
+1111111111111111
+3221233332212333
+2221bbb122213222
+221b33bb12212222
+1111bbb122211111
+3221222222212333
+2221222222213222
+2221222222212222
+1111111111111111
+
+# dark channel water inside the weir, 3-frame loop
+sprite dwater
+size 16 16
+frame f0
+bbbbbbbbbbbbbbbb
+bbttbbbbbbbbbbbb
+btbbtbbbbbbBBbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbttbbbbb
+bbbbbbbbtbbtbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbBbbbbbbbbbbbb
+bbbbbbbbbbbbbbtb
+bbbbbbbbbbbbbtbt
+bbbbbbttbbbbbbbb
+bbbbbtbbtbbbbbbb
+bbbbbbbbbbbbbbbb
+frame f1
+bbbbbbbbbbbbbbbb
+bbbttbbbbbbbbbbb
+bbtbbtbbbbbbBBbb
+bbbbbbbbbbbbbbbb
+bbbbBbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbttbbbb
+bbbbbbbbbtbbtbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbcbbbb
+bbbbBbbbbbbbbbbb
+bbbbbbbbbbbbbbbt
+tbbbbbbbbbbbbbtb
+bbbbbbbttbbbbbbb
+bbbbbbtbbtbbbbbb
+bbbbbbbbbbbbbbbb
+frame f2
+bbbbbbbbbbbbbbbb
+bbbbttbbbbbbbbbb
+bbbtbbtbbbbbbBBb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbttbbb
+bbbbbbbbbbtbbtbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbBbbbb
+bbbbbBbbbbbbbbbb
+tbbbbbbbbbbbbbbb
+btbbbbbbbbbbbbbt
+bbbbbbbbttbbbbbb
+bbbbbbbtbbtbbbbb
+bbbbbbbbbbbbbbbb
+
+# a sluice gate of oak planks and iron bands in the weir wall, shut; water seeps under it
+sprite sluice_closed
+size 16 16
+frame base
+4444444444444444
+3333333333333333
+22KKKKKKKKKKKK22
+4K3KKKKKKKKKK3K4
+3K3KunUunUunK3K3
+3K3KunUunUunK3K3
+2K3K32333323K3K2
+KK3K4K3333K4K3KK
+4K3KunUunUunK3K4
+3K3KunUunUunK3K3
+3K3KunUunUunK3K3
+2K3K32333323K3K2
+KK3KunUunUunK3KK
+2K3KcnUunUcnK3K2
+1KKKKKKKKKKKKKK1
+1111c111111c1111
+
+# the same gate wound up into its frame: a dark wet passage underneath
+sprite sluice_open
+size 16 16
+frame base
+4444444444444444
+3333333333333333
+22KKKKKKKKKKKK22
+4K3KunUunUunK3K4
+3K3K32333323K3K3
+3K3KcKKKKKKcK3K3
+2K3KKKKKKKKKK3K2
+KK3KKKcKKKKKK3KK
+4K3KKKKKKKKKK3K4
+3K3KKKKKKKcKK3K3
+3K3KKKKKKKKKK3K2
+2K3KKKKKKKKKK3K2
+KK3K11111111K3KK
+2K3Kb2B3332bK3K2
+1K3Kb222222bK3K1
+1111111111111111
