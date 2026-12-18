@@ -5,7 +5,6 @@ use code2quest::app::{Ctx, demo};
 use code2quest::assets::Assets;
 use code2quest::render::png::drawable;
 use code2quest::render::surface::HOLE;
-use code2quest::render::term::{Caps, ColorMode};
 use std::path::Path;
 
 fn missing(text: &str) -> Vec<char> {
@@ -96,13 +95,9 @@ fn text_in_the_data_uses_only_drawable_characters() {
 
 #[test]
 fn every_demo_screen_draws_only_drawable_characters() {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let mut problems = Vec::new();
     for name in demo::SCREENS {
-        let app = demo::screen(Ctx::boot(caps, None).expect("boot"), name);
+        let app = demo::screen(Ctx::boot(None).expect("boot"), name);
         let buf = demo::render(&app, 160, 48);
         for cell in buf.content() {
             let sym = cell.symbol();

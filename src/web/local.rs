@@ -43,7 +43,6 @@ pub fn open_browser(url: &str) -> io::Result<()> {
 /// `stop` (Ctrl+C in the terminal, for example) saves the game and ends it as if the player
 /// had quit.
 pub fn play(mut app: App, server: &Server, stop: &AtomicBool) -> io::Result<()> {
-    app.releases = true;
     let frame = Duration::from_millis(1000 / FPS);
     let mut link: Option<Link> = None;
     let mut next = Instant::now();

@@ -6,7 +6,6 @@ use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::input::Keymap;
 use code2quest::render::Art;
-use code2quest::render::term::{Caps, ColorMode};
 
 /// Day 1 of Bloom, the second season, at 05:00.
 const BLOOM_1: u32 = 28 * 1440 + 300;
@@ -16,12 +15,8 @@ fn app(minute: u32) -> App {
     let art = Art::load(&a).unwrap();
     let mut content = Content::load(&a, &art).unwrap();
     content.start.minute = minute;
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    App::new(Ctx::new(art, content, caps, Settings::default(), keys))
+    App::new(Ctx::new(art, content, Settings::default(), keys))
 }
 
 #[test]

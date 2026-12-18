@@ -782,12 +782,8 @@ impl BattleUi {
             area.height.saturating_sub(panel_h),
         );
         let panel = Rect::new(area.x, scene.bottom(), area.width, panel_h.min(area.height));
-        if app.ctx.caps.pixels() {
-            let c = self.scene_canvas(app, scene);
-            app.surface.paint(buf, scene, &c, app.ctx.caps.color);
-        } else {
-            self.scene_text(app, buf, scene);
-        }
+        let c = self.scene_canvas(app, scene);
+        app.surface.paint(buf, scene, &c);
         let party_w = 44.min(area.width / 2);
         let left = Rect::new(panel.x, panel.y, panel.width - party_w, panel.height);
         let right = Rect::new(panel.right() - party_w, panel.y, party_w, panel.height);
@@ -1034,23 +1030,6 @@ impl BattleUi {
             );
         }
         if scale == 2 { c.half() } else { c }
-    }
-
-    fn scene_text(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        let target = self.targeted();
-        let mut lines = vec![Line::from("")];
-        for i in self.b.side(Side::Enemy) {
-            if self.gone[i] {
-                continue;
-            }
-            let mark = if target == Some(i) { t.cursor() } else { " " };
-            lines.push(Line::from(vec![
-                Span::styled(format!("  {mark} "), t.accent()),
-                Span::styled(self.name(i), t.title()),
-            ]));
-        }
-        Paragraph::new(lines).style(t.base()).render(area, buf);
     }
 
     fn draw_party(&self, app: &App, buf: &mut Buffer, area: Rect) {

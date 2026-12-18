@@ -6,7 +6,6 @@ use crate::content::{Attr, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
-use crate::render::term::paint;
 use crate::render::{Canvas, DrawOpts};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -126,9 +125,9 @@ impl Title {
             area.width,
             area.height.saturating_sub(menu_h + 2),
         );
-        if app.ctx.caps.pixels() && art_area.height >= 8 {
+        if art_area.height >= 8 {
             let c = title_canvas(app, art_area, self.age);
-            app.surface.paint(buf, art_area, &c, app.ctx.caps.color);
+            app.surface.paint(buf, art_area, &c);
         } else {
             let lines = vec![
                 Line::from(""),
@@ -175,27 +174,19 @@ impl Title {
 /// The title art: the night scene with the wordmark over its sky.
 fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
     let art = &app.ctx.art;
-    let (w, h) = app.surface.size(area);
-    // Pixel for pixel when there is room for the logo and a good strip of the scene; on small
-    // terminals everything is drawn twice as large and halved. The browser always has room:
-    // it shows the art at full resolution.
-    let scale = if app.surface.images() || (w >= 100 && h >= 44) {
-        1
-    } else {
-        2
-    };
-    let (cw, ch) = (w * scale, h * scale);
+    // Pixel for pixel: the browser shows the art at full resolution.
+    let (cw, ch) = app.surface.size(area);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     if let Some(def) = &art.title {
         // The layered scene, at the game's 30 frames a second.
         def.draw(art, &mut c, age * 1000 / 30, !app.ctx.settings.effects);
-        return if scale == 2 { c.half() } else { c };
+        return c;
     }
     if let Some(scene) = art.sprite("title_scene") {
         let frame = scene.frame_or_first("base");
         let (sw, sh) = (scene.width as i32, scene.height as i32);
         // Centred and cropped at the sides, standing on the bottom; beyond its edges the
-        // scene's own border pixels continue, so wide and tall terminals look intentional.
+        // scene's own border pixels continue, so wide and tall screens look intentional.
         let sx = (cw - sw) / 2;
         let sy = ch - sh;
         // The edge columns are dithered, so they continue in pairs to keep the checker.
@@ -227,7 +218,7 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
         let bob = if (age / 30).is_multiple_of(2) { 0 } else { 1 };
         c.draw(&art.palette, l, "base", lx, 2 + bob, DrawOpts::default());
     }
-    if scale == 2 { c.half() } else { c }
+    c
 }
 
 /// Load a slot and start playing it.
@@ -570,19 +561,16 @@ impl Create {
             inner.width.saturating_sub(38),
             inner.height.saturating_sub(3),
         );
-        if app.ctx.caps.pixels() {
-            let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
-            let dir = dirs[((self.age / 45) % 4) as usize];
-            let frame = view::dir_frame(dir, (self.age / 12) % 2 == 1);
-            if let Some(c) = view::sprite_canvas(app, "hero", &frame, &self.recolor(app), PANEL) {
-                let big = c.scaled(2);
-                paint(
-                    buf,
-                    Rect::new(left.x, left.y, 32, 16.min(left.height)),
-                    &big,
-                    app.ctx.caps.color,
-                );
-            }
+        let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
+        let dir = dirs[((self.age / 45) % 4) as usize];
+        let frame = view::dir_frame(dir, (self.age / 12) % 2 == 1);
+        if let Some(c) = view::sprite_canvas(app, "hero", &frame, &self.recolor(app), PANEL) {
+            let big = c.scaled(2);
+            app.surface.paint_small(
+                buf,
+                Rect::new(left.x, left.y, 32, 16.min(left.height)),
+                &big,
+            );
         }
         let class = &content.classes[self.class];
         let base = self.base(app);
@@ -593,11 +581,7 @@ impl Create {
         if let Some(bg) = content.backgrounds.get(self.background) {
             summary.push(Line::styled(bg.name.clone(), t.dim()));
         }
-        let sy = if app.ctx.caps.pixels() {
-            left.y + 17
-        } else {
-            left.y
-        };
+        let sy = left.y + 17;
         Paragraph::new(summary).render(
             Rect::new(
                 left.x,
@@ -633,14 +617,8 @@ impl Create {
                     let opts = Self::options(app, part);
                     let name = opts.get(*i).map(|a| a.name.clone()).unwrap_or_default();
                     let mut l = t.row(format!("{:<10}", capital(part)), k == self.cursor, true);
-                    l.spans.push(Span::styled(
-                        format!(
-                            "{} {name} {}",
-                            if t.ascii { "<" } else { "◂" },
-                            if t.ascii { ">" } else { "▸" }
-                        ),
-                        t.accent(),
-                    ));
+                    l.spans
+                        .push(Span::styled(format!("◂ {name} ▸"), t.accent()));
                     lines.push(l);
                 }
                 lines.push(Line::from(""));

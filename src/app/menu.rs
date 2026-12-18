@@ -1,13 +1,12 @@
 //! The pause menu and its pages, plus the settings screen. Every change goes through a
 //! `GameState` method; the menu only chooses and shows the result.
 
-use super::settings::{self, BATTLE_SPEEDS, DISPLAYS, TEXT_SPEEDS, ZOOMS};
+use super::settings::{self, BATTLE_SPEEDS, TEXT_SPEEDS};
 use super::town::{Prompt, PromptKind};
 use super::{App, Flow, Mode, view};
 use crate::content::script::QuestPhase;
 use crate::content::{ItemKind, SkillKind, Slot, Target};
 use crate::input::Act;
-use crate::render::term::paint;
 use crate::render::{Canvas, Rgb};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -628,21 +627,15 @@ impl Menu {
         let c = &s.g.party[self.member];
         let class = c.class_def(content);
         let mut x = area.x;
-        if app.ctx.caps.pixels()
-            && let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL)
-        {
-            paint(
-                buf,
-                Rect::new(area.x, area.y, 16, 8),
-                &canvas,
-                app.ctx.caps.color,
-            );
+        if let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL) {
+            app.surface
+                .paint_small(buf, Rect::new(area.x, area.y, 16, 8), &canvas);
             x += 18;
         }
         let line = Line::from(vec![
-            Span::styled(if t.ascii { "< " } else { "◂ " }, t.accent()),
+            Span::styled("◂ ", t.accent()),
             Span::styled(c.name.clone(), t.title()),
-            Span::styled(if t.ascii { " >" } else { " ▸" }, t.accent()),
+            Span::styled(" ▸", t.accent()),
             Span::styled(format!("   {} Lv {}", class.name, c.level), t.dim()),
         ]);
         buf.set_line(x, area.y, &line, area.width - (x - area.x));
@@ -670,7 +663,7 @@ impl Menu {
             t.text(),
         )]);
         buf.set_line(x, area.y + 2, &line3, area.width - (x - area.x));
-        let top = if app.ctx.caps.pixels() { 9 } else { 4 };
+        let top = 9;
         Rect::new(
             area.x,
             area.y + top,
@@ -954,13 +947,7 @@ impl Menu {
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
                 let have = s.g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
-                let mark = if done {
-                    if t.ascii { "[x]" } else { "✓" }
-                } else if t.ascii {
-                    "[ ]"
-                } else {
-                    "·"
-                };
+                let mark = if done { "✓" } else { "·" };
                 let count = if o.count > 1 {
                     format!(" ({}/{})", have.min(o.count), o.count)
                 } else {
@@ -1031,21 +1018,15 @@ impl Menu {
         let def = content.enemy(id);
         let entry = &s.g.bestiary[id];
         let mut text_area = r;
-        if app.ctx.caps.pixels()
-            && let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, PANEL)
-        {
+        if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, PANEL) {
             let c = if c.height as u16 / 2 > r.height / 2 {
                 c.half()
             } else {
                 c
             };
             let rows = (c.height as u16).div_ceil(2);
-            paint(
-                buf,
-                Rect::new(r.x, r.y, c.width as u16, rows),
-                &c,
-                app.ctx.caps.color,
-            );
+            app.surface
+                .paint_small(buf, Rect::new(r.x, r.y, c.width as u16, rows), &c);
             text_area = Rect::new(
                 r.x,
                 r.y + rows + 1,
@@ -1285,10 +1266,6 @@ impl Menu {
             area.width,
             area.height.saturating_sub(1),
         );
-        if !app.ctx.caps.pixels() {
-            buf.set_string(area.x, area.y, "The map needs a colour terminal.", t.dim());
-            return;
-        }
         // One pixel block per tile, scaled up to fit.
         let k = ((area.width as i32 / f.width.max(1))
             .min(area.height as i32 * 2 / f.height.max(1)))
@@ -1306,7 +1283,7 @@ impl Menu {
         if (app.frame / 10).is_multiple_of(2) {
             c.fill_rect(ox + s.g.x * k, oy + s.g.y * k, k, k, Rgb(0xfb, 0xf6, 0xe9));
         }
-        paint(buf, area, &c, app.ctx.caps.color);
+        app.surface.paint_small(buf, area, &c);
     }
 
     fn draw_save(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -1559,11 +1536,9 @@ pub struct SettingsUi {
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: [&str; 7] = [
+const SETTINGS_ROWS: [&str; 5] = [
     "Text speed",
     "Battle speed",
-    "Map zoom",
-    "Display",
     "Effects",
     "World while away",
     "AI",
@@ -1583,7 +1558,9 @@ impl SettingsUi {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == 6 => {
+            Some(Act::Left | Act::Right | Act::Confirm)
+                if self.cursor == SETTINGS_ROWS.len() - 1 =>
+            {
                 app.queue
                     .push(Mode::AiSettings(super::aisettings::AiSettings::new(
                         self.full_screen,
@@ -1595,9 +1572,7 @@ impl SettingsUi {
                 match self.cursor {
                     0 => s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d),
                     1 => s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d),
-                    2 => s.zoom = settings::cycle(&s.zoom, &ZOOMS, d),
-                    3 => s.display = settings::cycle(&s.display, &DISPLAYS, d),
-                    4 => s.effects = !s.effects,
+                    2 => s.effects = !s.effects,
                     _ => {
                         let i = settings::DAYS_AWAY
                             .iter()
@@ -1620,13 +1595,11 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, 13);
+        let rect = ui::centered(area, 60, 9);
         let inner = t.frame(buf, rect, "Settings");
         let values = [
             s.text_speed.clone(),
             s.battle_speed.clone(),
-            s.zoom.clone(),
-            s.display.clone(),
             if s.effects { "on".into() } else { "off".into() },
             match s.days_away {
                 0 => "off".into(),
@@ -1637,26 +1610,13 @@ impl SettingsUi {
         ];
         for (k, (label, value)) in SETTINGS_ROWS.iter().zip(values).enumerate() {
             let mut line = t.row(format!("{label:<16}"), k == self.cursor, true);
-            line.spans.push(Span::styled(
-                format!(
-                    "{} {value} {}",
-                    if t.ascii { "<" } else { "◂" },
-                    if t.ascii { ">" } else { "▸" }
-                ),
-                t.accent(),
-            ));
+            line.spans
+                .push(Span::styled(format!("◂ {value} ▸"), t.accent()));
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
-        let detected = app.ctx.detected;
-        let info = format!(
-            "Terminal: {}{}",
-            detected.label(),
-            if detected.unicode { "" } else { ", no Unicode" }
-        );
-        buf.set_stringn(inner.x, inner.y + 8, info, inner.width as usize, t.dim());
         buf.set_stringn(
             inner.x,
-            inner.y + 10,
+            inner.y + 6,
             "Left/Right to change. Saved automatically.",
             inner.width as usize,
             t.dim(),

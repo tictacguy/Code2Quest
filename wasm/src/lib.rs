@@ -7,7 +7,6 @@
 //! a message into the buffer `c2q_inbox` returns and reads a frame from `c2q_frame_ptr`.
 
 use code2quest::app::{App, Ctx};
-use code2quest::render::term::{Caps, ColorMode};
 use code2quest::web::Screen;
 use code2quest::web::proto::{MAX_INPUT, parse_input};
 use std::cell::RefCell;
@@ -33,17 +32,11 @@ fn with_game<T>(default: T, f: impl FnOnce(&mut Game) -> T) -> T {
 /// Load the content and show the title screen. Returns 1, or 0 if the content does not load.
 #[unsafe(no_mangle)]
 pub extern "C" fn c2q_start() -> u32 {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    let Ok(mut ctx) = Ctx::boot(caps, None) else {
+    let Ok(mut ctx) = Ctx::boot(None) else {
         return 0;
     };
     ctx.store_error = Some(SAVING_OFF.into());
-    let mut app = App::new(ctx);
-    // The page reports releases, so held keys can be trusted.
-    app.releases = true;
+    let app = App::new(ctx);
     GAME.with(|g| {
         *g.borrow_mut() = Some(Game {
             app,
