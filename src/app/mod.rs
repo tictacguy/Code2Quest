@@ -5,6 +5,7 @@
 //! returned requests into new screens. Drawing is a pure function of the app state, so the same
 //! code renders to the terminal and to the test backend used for screenshots.
 
+pub mod ai;
 pub mod battle;
 pub mod demo;
 pub mod explore;
@@ -400,6 +401,10 @@ pub struct App {
     pub quit: bool,
     pub toast: Option<(String, u64)>,
     started: std::time::Instant,
+    /// The optional model, and the text it has written.
+    pub ai: ai::AiHost,
+    /// Ask again for summaries and tales (after loading a game).
+    ai_warm: bool,
 }
 
 impl App {
@@ -415,6 +420,8 @@ impl App {
             quit: false,
             toast: None,
             started: std::time::Instant::now(),
+            ai: ai::AiHost::offline(),
+            ai_warm: false,
         }
     }
 
@@ -444,6 +451,7 @@ impl App {
         }
         self.with_top(|m, app| m.tick(app));
         self.world_step();
+        self.ai_step();
         if self
             .toast
             .as_ref()
@@ -511,6 +519,7 @@ impl App {
         };
         let events = std::mem::take(&mut s.g.pending);
         let mut remarks = Vec::new();
+        let chronicled = s.g.world.chronicle.len();
         if !events.is_empty() {
             let present: Vec<String> = s.field.npcs.iter().map(|n| n.npc.clone()).collect();
             let party: Vec<String> = s.g.active.iter().skip(1).cloned().collect();
@@ -518,10 +527,37 @@ impl App {
             s.g.update_quests(content);
         }
         let day = s.g.time.day();
-        if day > s.g.world.day {
+        let new_day = day > s.g.world.day;
+        if new_day {
             let seed = s.g.seed;
             s.g.world.daily(day, seed, content);
         }
+        // What the optional model is asked to add: feelings about finished quests, tales of
+        // new chronicle entries, and (each day) summaries of what people remember.
+        let finished: Vec<String> = events
+            .iter()
+            .filter_map(|e| match &e.kind {
+                crate::events::EventKind::QuestCompleted(q) => content.quests.get(q),
+                _ => None,
+            })
+            .map(|q| q.giver.clone())
+            .filter(|g| content.npcs.contains_key(g))
+            .collect();
+        let warm = std::mem::take(&mut self.ai_warm);
+        let tales_from = if warm {
+            s.g.world.chronicle.len().saturating_sub(6)
+        } else {
+            chronicled
+        };
+        self.ai_reactions(&finished);
+        self.ai_tales(tales_from);
+        if new_day || warm {
+            self.ai_summaries();
+        }
+        let content = &self.ctx.content;
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
         let phase = s.g.time.phase();
         if phase != s.phase {
             s.phase = phase;
@@ -530,6 +566,112 @@ impl App {
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {
             self.toast(r);
+        }
+    }
+
+    /// Answers from the model that are shown right away.
+    fn ai_step(&mut self) {
+        let done = self.ai.poll(self.ctx.store.as_ref());
+        for (purpose, result) in done {
+            if let ai::Purpose::Reaction { npc } = purpose {
+                let line = self.reaction_line(&npc, result.ok());
+                if let Some(s) = self.session.as_mut() {
+                    s.log.push_back(line.clone());
+                }
+                self.toast(line);
+            }
+        }
+    }
+
+    /// "Hal is grateful: ..." from the model's answer, or from their character alone.
+    fn reaction_line(&self, npc: &str, answer: Option<String>) -> String {
+        let Some(d) = self.ctx.content.npcs.get(npc) else {
+            return String::new();
+        };
+        match answer.as_deref().and_then(|a| a.split_once('|')) {
+            Some((word, reason)) => format!("{} is {word}: \"{reason}\"", d.name),
+            None => format!(
+                "{} is {}.",
+                d.name,
+                crate::ai::tasks::fallback_reaction(&d.personality)
+            ),
+        }
+    }
+
+    fn ai_reactions(&mut self, npcs: &[String]) {
+        for npc in npcs {
+            let prompt = self.session.as_ref().and_then(|s| {
+                let event = "the traveller finished the task they asked for";
+                crate::ai::tasks::reaction(&s.g, &self.ctx.content, npc, event)
+            });
+            let asked = match prompt {
+                Some(p) if self.ai.cfg.tasks.npc_reaction => self.ai.ask(
+                    self.ctx.store.as_ref(),
+                    "reaction",
+                    crate::ai::orchestrator::PRIORITY_EVENT,
+                    p,
+                    crate::ai::tasks::valid_reaction,
+                    ai::Purpose::Reaction { npc: npc.clone() },
+                ),
+                _ => None,
+            };
+            if asked.is_none() {
+                let line = self.reaction_line(npc, None);
+                if let Some(s) = self.session.as_mut() {
+                    s.log.push_back(line.clone());
+                }
+                self.toast(line);
+            }
+        }
+    }
+
+    fn ai_tales(&mut self, from: usize) {
+        if !self.ai.cfg.tasks.event_narration || !self.ai.ready() {
+            return;
+        }
+        let Some(s) = self.session.as_ref() else {
+            return;
+        };
+        for c in s.g.world.chronicle.iter().skip(from) {
+            let entry = ai::entry_key(c);
+            if self.ai.tales.contains_key(&entry) {
+                continue;
+            }
+            let place = self.ctx.content.map(&c.map).def.name.clone();
+            let p = crate::ai::tasks::narrate(&s.g, &c.text, &place);
+            self.ai.ask(
+                self.ctx.store.as_ref(),
+                "tale",
+                crate::ai::orchestrator::PRIORITY_BACKGROUND,
+                p,
+                crate::ai::tasks::valid_narration,
+                ai::Purpose::Tale { entry },
+            );
+        }
+    }
+
+    fn ai_summaries(&mut self) {
+        if !self.ai.cfg.tasks.memory_consolidation || !self.ai.ready() {
+            return;
+        }
+        let Some(s) = self.session.as_ref() else {
+            return;
+        };
+        for (npc, st) in &s.g.world.npcs {
+            let memories = summary_source(st);
+            if memories.len() < 3 {
+                continue;
+            }
+            if let Some(p) = crate::ai::tasks::consolidate(&self.ctx.content, npc, &memories) {
+                self.ai.ask(
+                    self.ctx.store.as_ref(),
+                    "summary",
+                    crate::ai::orchestrator::PRIORITY_MEMORY,
+                    p,
+                    crate::ai::tasks::valid_summary,
+                    ai::Purpose::Summary { npc: npc.clone() },
+                );
+            }
         }
     }
 
@@ -544,6 +686,9 @@ impl App {
 
     /// Start a game: the map and its opening scene.
     pub fn begin(&mut self, g: GameState, opening: Option<String>) {
+        self.ai.summaries.clear();
+        self.ai.tales.clear();
+        self.ai_warm = true;
         let s = Session::new(g, &self.ctx.content);
         self.session = Some(s);
         self.stack.clear();
@@ -693,4 +838,22 @@ impl App {
                 .push(Mode::Talk(Box::new(talk::Talk::lines(lines))));
         }
     }
+}
+
+/// The memories a summary is made from: the most important things someone knows about the
+/// hero, oldest first, at most six.
+pub fn summary_source(st: &crate::world::NpcState) -> Vec<(u64, String)> {
+    let mut m: Vec<_> = st
+        .memories
+        .iter()
+        .filter(|m| m.category == "player")
+        .collect();
+    m.sort_by(|a, b| {
+        b.importance
+            .partial_cmp(&a.importance)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+    m.truncate(6);
+    m.sort_by_key(|m| m.id);
+    m.into_iter().map(|m| (m.id, m.text.clone())).collect()
 }

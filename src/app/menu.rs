@@ -1127,7 +1127,13 @@ impl Menu {
                 .iter()
                 .rev()
                 .take(r.height as usize)
-                .map(|c| Line::styled(c.text.clone(), t.text()))
+                .flat_map(|c| {
+                    let mut l = vec![Line::styled(c.text.clone(), t.text())];
+                    if let Some(tale) = app.ai.tales.get(&super::ai::entry_key(c)) {
+                        l.push(Line::styled(format!("  {tale}"), t.dim()));
+                    }
+                    l
+                })
                 .collect();
             Paragraph::new(lines)
                 .wrap(Wrap { trim: true })
@@ -1165,6 +1171,23 @@ impl Menu {
             lines.push(bar("Approval", rel.affection));
         }
         lines.push(Line::styled(format!("Talked {} times", st.talks), t.dim()));
+        let source = super::summary_source(st);
+        if !source.is_empty() {
+            let name = content
+                .npcs
+                .get(id)
+                .map(|n| n.name.clone())
+                .or_else(|| content.companions.get(id).map(|c| c.name.clone()))
+                .unwrap_or_default();
+            let summary = app
+                .ai
+                .summaries
+                .get(id)
+                .cloned()
+                .unwrap_or_else(|| crate::ai::tasks::fallback_summary(&name, &source));
+            lines.push(Line::from(""));
+            lines.push(Line::styled(summary, t.text()));
+        }
         let mems: Vec<&crate::world::Memory> = st
             .memories
             .iter()

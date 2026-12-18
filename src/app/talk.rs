@@ -34,6 +34,19 @@ enum Beat {
     Actions(Vec<String>),
     Choices(Vec<Choice>),
     Go(String),
+    /// Wait a little for the model; show its answer, or the written fallback instead.
+    Ai(AiBeat),
+}
+
+#[derive(Clone, Debug)]
+struct AiBeat {
+    ticket: crate::ai::Ticket,
+    /// Who says the answer (a single line), or `None` for banter, whose lines name speakers.
+    speaker: Option<Speaker>,
+    /// The two companions of a banter, by id.
+    pair: Vec<String>,
+    fallback: Vec<Beat>,
+    frames: u32,
 }
 
 pub struct Talk {
@@ -45,6 +58,8 @@ pub struct Talk {
     cursor: usize,
     /// Waiting for a screen opened by an action to close.
     resume: bool,
+    /// Waiting for the model.
+    waiting: Option<AiBeat>,
 }
 
 impl Talk {
@@ -57,6 +72,7 @@ impl Talk {
             choices: Vec::new(),
             cursor: 0,
             resume: false,
+            waiting: None,
         }
     }
 
@@ -87,12 +103,148 @@ impl Talk {
             }
         }
         t.enter(app, &node);
+        if chatter && app.ai.cfg.tasks.npc_dialogue {
+            t.ask_line(app, npc);
+        }
         if let Some(line) = remark {
             let speaker = t.speaker(app, None);
             t.beats.push_front(Beat::Line(speaker, line));
         }
         t.advance(app);
         Some(t)
+    }
+
+    /// Ask the model for one more line of small talk, to follow the written ones. The written
+    /// lines are read meanwhile; if the answer is late or wrong, the talk simply ends.
+    fn ask_line(&mut self, app: &mut App, npc: &str) {
+        let said: Vec<String> = self
+            .beats
+            .iter()
+            .filter_map(|b| match b {
+                Beat::Line(_, l) => Some(l.clone()),
+                _ => None,
+            })
+            .collect();
+        let Some(s) = app.session.as_ref() else {
+            return;
+        };
+        let place = s.field.name.clone();
+        let Some(prompt) = crate::ai::tasks::npc_line(&s.g, &app.ctx.content, npc, &place, &said)
+        else {
+            return;
+        };
+        let Some(ticket) = app.ai.ask(
+            app.ctx.store.as_ref(),
+            "line",
+            crate::ai::orchestrator::PRIORITY_PLAYER,
+            prompt,
+            crate::ai::tasks::valid_line,
+            super::ai::Purpose::Talk,
+        ) else {
+            return;
+        };
+        let at = self
+            .beats
+            .iter()
+            .rposition(|b| matches!(b, Beat::Line(..)))
+            .map(|i| i + 1)
+            .unwrap_or(0);
+        let speaker = self.speaker(app, None);
+        let frames = app.ai.cfg.dialogue_wait_seconds as u32 * super::FPS as u32;
+        self.beats.insert(
+            at,
+            Beat::Ai(AiBeat {
+                ticket,
+                speaker,
+                pair: Vec::new(),
+                fallback: Vec::new(),
+                frames,
+            }),
+        );
+    }
+
+    /// Two companions talking at the inn after the given line: the model's exchange if it
+    /// comes in time, written banter otherwise.
+    pub fn banter(app: &mut App, first: Vec<String>, a: &str, b: &str) -> Talk {
+        let mut t = Talk::empty(Src::Plain);
+        t.beats = first.into_iter().map(|l| Beat::Line(None, l)).collect();
+        let (Some(sa), Some(sb)) = (t.speaker(app, Some(a)), t.speaker(app, Some(b))) else {
+            t.next_line();
+            return t;
+        };
+        let day = app.session.as_ref().map(|s| s.g.time.day()).unwrap_or(1);
+        let fallback: Vec<Beat> = crate::ai::tasks::fallback_banter(&sa.name, &sb.name, day)
+            .into_iter()
+            .map(|(who, text)| {
+                let sp = if who == sa.name { &sa } else { &sb };
+                Beat::Line(Some(sp.clone()), text)
+            })
+            .collect();
+        let prompt = app
+            .session
+            .as_ref()
+            .and_then(|s| crate::ai::tasks::banter(&s.g, &app.ctx.content, a, b));
+        let ticket = match prompt {
+            Some(p) if app.ai.cfg.tasks.party_interactions => app.ai.ask(
+                app.ctx.store.as_ref(),
+                "banter",
+                crate::ai::orchestrator::PRIORITY_COMPANION,
+                p,
+                crate::ai::tasks::valid_banter,
+                super::ai::Purpose::Talk,
+            ),
+            _ => None,
+        };
+        match ticket {
+            Some(ticket) => t.beats.push_back(Beat::Ai(AiBeat {
+                ticket,
+                speaker: None,
+                pair: vec![a.to_string(), b.to_string()],
+                fallback,
+                frames: app.ai.cfg.dialogue_wait_seconds as u32 * super::FPS as u32,
+            })),
+            None => t.beats.extend(fallback),
+        }
+        t.advance(app);
+        t
+    }
+
+    /// The model's answer as beats: one line, or banter lines "Name: text".
+    fn answer_beats(&self, app: &App, w: &AiBeat, text: &str) -> Vec<Beat> {
+        if w.pair.is_empty() {
+            return vec![Beat::Line(w.speaker.clone(), text.to_string())];
+        }
+        let speakers: Vec<Speaker> = w
+            .pair
+            .iter()
+            .filter_map(|id| self.speaker(app, Some(id)))
+            .collect();
+        text.lines()
+            .filter_map(|l| {
+                let (who, said) = l.split_once(": ")?;
+                // Only the two companions may speak; anything else is dropped.
+                let sp = speakers.iter().find(|s| s.name == who)?;
+                Some(Beat::Line(Some(sp.clone()), said.to_string()))
+            })
+            .collect()
+    }
+
+    /// Stop waiting: the answer's beats, or the fallback.
+    fn resolve_wait(&mut self, app: &mut App, answer: Option<String>) {
+        let Some(w) = self.waiting.take() else {
+            return;
+        };
+        let mut beats = answer
+            .map(|a| self.answer_beats(app, &w, &a))
+            .unwrap_or_default();
+        if beats.is_empty() {
+            app.ai.forget(w.ticket);
+            beats = w.fallback.clone();
+        }
+        for b in beats.into_iter().rev() {
+            self.beats.push_front(b);
+        }
+        self.advance(app);
     }
 
     pub fn scene(app: &mut App, id: &str) -> Talk {
@@ -243,12 +395,33 @@ impl Talk {
                     }
                 }
                 Beat::Go(id) => self.enter(app, &id),
+                Beat::Ai(w) => {
+                    if let Some(r) = app.ai.take(w.ticket) {
+                        // Already there (a cached answer): no waiting at all.
+                        self.waiting = Some(w);
+                        self.resolve_wait(app, r.ok());
+                        return;
+                    }
+                    self.line = Some((w.speaker.clone(), "...".into()));
+                    self.shown = 3;
+                    self.waiting = Some(w);
+                    return;
+                }
             }
         }
     }
 
+    /// Waiting for the model's answer.
+    pub fn waiting(&self) -> bool {
+        self.waiting.is_some()
+    }
+
     fn finished(&self) -> bool {
-        self.line.is_none() && self.choices.is_empty() && self.beats.is_empty() && !self.resume
+        self.line.is_none()
+            && self.choices.is_empty()
+            && self.beats.is_empty()
+            && !self.resume
+            && self.waiting.is_none()
     }
 
     fn line_len(&self) -> usize {
@@ -279,7 +452,10 @@ impl Talk {
                 _ => {}
             }
         } else if matches!(act, Some(Act::Confirm | Act::Cancel)) {
-            if self.shown < self.line_len() {
+            if self.waiting.is_some() {
+                // Nobody has to wait for the model.
+                self.resolve_wait(app, None);
+            } else if self.shown < self.line_len() {
                 self.shown = self.line_len();
             } else if self.choices.is_empty() {
                 self.advance(app);
@@ -296,6 +472,23 @@ impl Talk {
         if self.resume {
             self.resume = false;
             self.advance(app);
+        }
+        if let Some(w) = self.waiting.as_mut() {
+            let ticket = w.ticket;
+            w.frames = w.frames.saturating_sub(1);
+            let late = w.frames == 0;
+            match app.ai.take(ticket) {
+                Some(r) => self.resolve_wait(app, r.ok()),
+                None if late => self.resolve_wait(app, None),
+                None => {
+                    // A quiet "thinking" pulse while waiting.
+                    if let Some((_, l)) = self.line.as_mut() {
+                        *l = ".".repeat(1 + (app.frame / 10 % 3) as usize);
+                        self.shown = l.len();
+                    }
+                    return Flow::Stay;
+                }
+            }
         }
         self.shown = (self.shown + app.ctx.settings.chars_per_frame()).min(self.line_len());
         if self.finished() {

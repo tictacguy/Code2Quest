@@ -80,7 +80,7 @@ status = { status = "sleep", chance = 0.5, turns = 3 }
 description = "A light jab with a dosed needle. May put the target to sleep."
 verb = "{user} flicks a needle at {target}!"
 
-# --- Merchant ------------------------------------------------------------------------------
+# --- Peddler -------------------------------------------------------------------------------
 
 [[skill]]
 id = "token_toss"

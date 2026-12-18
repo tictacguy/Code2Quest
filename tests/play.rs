@@ -1,7 +1,8 @@
 //! Plays the opening of the game through the real interface, the way a player would: keys
 //! in, frames ticked, no shortcuts into the game state. Then saves, quits and loads again.
 
-use code2quest::app::{App, Ctx, Mode, title};
+use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
+use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::render::term::{Caps, ColorMode};
@@ -200,7 +201,17 @@ fn enter(app: &mut App, to: &str) {
         for &(x, y) in &warps {
             goals.extend([(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)]);
         }
-        assert!(walk_to(app, &goals), "cannot reach the way to {to}");
+        if !walk_to(app, &goals) {
+            let s = app.session.as_ref().unwrap();
+            let npcs: Vec<_> = s.field.npcs.iter().map(|n| (&n.npc, n.x, n.y)).collect();
+            panic!(
+                "cannot reach the way to {to} from {:?} on {}; path: {:?}; npcs {npcs:?}; top {}",
+                (s.g.x, s.g.y),
+                s.g.map,
+                first_step(app, &goals).map(|d| format!("{d:?}")),
+                top(app)
+            );
+        }
         let (x, y) = pos(app);
         if let Some(d) = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
             .into_iter()
@@ -249,8 +260,16 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert!(walk_to(&mut app, &[(8, 13)]), "the shore path is reachable");
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
-    assert_eq!(s.g.map, "vale");
+    assert_eq!(
+        s.g.map,
+        "vale",
+        "at {:?}, flags {:?}",
+        (s.g.x, s.g.y),
+        s.g.flags
+    );
     assert!(flag(&app, "left_saltmere"));
+    // Saltmere is out of reach from here on, so a defeat must not wake the party there.
+    assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "vale");
     assert!(
         flag(&app, "woke_in_vale"),
         "the waking scene played after the warp"
@@ -328,4 +347,181 @@ fn a_battle_is_fought_and_won_from_the_menus() {
         g.bestiary.contains_key("bramblehog"),
         "the bestiary remembers the enemy"
     );
+}
+
+/// A stand-in model: answers every request with the same line after a delay.
+struct Fake {
+    line: &'static str,
+    delay: std::time::Duration,
+}
+
+impl Provider for Fake {
+    fn label(&self) -> String {
+        "fake".into()
+    }
+    fn health(&self) -> Result<Health, AiError> {
+        Ok(Health {
+            version: Some("test".into()),
+            models: vec!["fake".into()],
+            model_ok: true,
+        })
+    }
+    fn generate(&self, _: &Prompt) -> Result<String, AiError> {
+        std::thread::sleep(self.delay);
+        Ok(format!(
+            "{{\"dialogue\": \"{}\", \"emotion\": \"happy\"}}",
+            self.line
+        ))
+    }
+}
+
+fn new_game(dir: &TempDir) -> App {
+    let mut app = boot(dir);
+    let c = title::Create::new(&app);
+    app.stack = vec![Mode::Create(Box::new(c))];
+    app.key(KeyEvent::from(KeyCode::Enter));
+    for _ in 0..40 {
+        if top(&app) != "create" {
+            break;
+        }
+        app.press(Act::Confirm);
+        ticks(&mut app, 2);
+    }
+    settle(&mut app);
+    app
+}
+
+fn with_fake(app: &mut App, line: &'static str, delay_ms: u64, wait_s: u64) {
+    // Each stand-in has its own model name, so one's cached answers never serve another.
+    let cfg = AiConfig {
+        dialogue_wait_seconds: wait_s,
+        model: format!("fake-{delay_ms}"),
+        ..AiConfig::default()
+    };
+    let fake = Fake {
+        line,
+        delay: std::time::Duration::from_millis(delay_ms),
+    };
+    app.ai = AiHost::with_provider(cfg, Box::new(fake));
+    let t = std::time::Instant::now();
+    while !app.ai.ready() {
+        assert!(t.elapsed().as_secs() < 5, "fake model never ready");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+}
+
+/// Read a conversation to its end, returning every screen's text along the way.
+fn read_through(app: &mut App, max_frames: u32) -> String {
+    let mut seen = String::new();
+    for _ in 0..max_frames {
+        if top(app) != "talk" {
+            break;
+        }
+        seen.push_str(&demo::text(&demo::render(app, 120, 40)));
+        app.press(Act::Confirm);
+        ticks(app, 3);
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    seen
+}
+
+#[test]
+fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
+    let dir = TempDir::new("ai");
+    let mut app = new_game(&dir);
+    // Pim only ever makes small talk, so the model is asked for one more line.
+    with_fake(&mut app, "The gulls taught me that one.", 0, 5);
+    talk_to_open(&mut app, "pim");
+    let seen = read_through(&mut app, 400);
+    assert!(
+        seen.contains("The gulls taught me"),
+        "the model's line is shown"
+    );
+
+    // A model slower than the wait: the talk ends on its own with the written lines.
+    with_fake(&mut app, "Too late to be heard.", 5_000, 1);
+    talk_to_open(&mut app, "pim");
+    let start = std::time::Instant::now();
+    // Written lines are read with a key; the wait for the model is never touched, so the
+    // window has to give up on its own after one second (30 frames).
+    let (mut frames, mut waited) = (0, 0);
+    while top(&app) == "talk" && frames < 600 {
+        let waiting = matches!(app.stack.last(), Some(Mode::Talk(t)) if t.waiting());
+        if waiting {
+            waited += 1;
+        } else if frames % 20 == 0 {
+            app.press(Act::Confirm);
+        }
+        app.tick();
+        frames += 1;
+    }
+    assert!(
+        start.elapsed().as_secs() < 3,
+        "ticks never block on the model"
+    );
+    assert!((25..=35).contains(&waited), "waited {waited} frames");
+    assert_eq!(top(&app), "explore");
+}
+
+/// Walk to someone and open the conversation, leaving it open.
+fn talk_to_open(app: &mut App, npc: &str) {
+    for _ in 0..20 {
+        settle(app);
+        let n = {
+            let s = app.session.as_ref().unwrap();
+            s.field
+                .npcs
+                .iter()
+                .find(|n| n.npc == npc)
+                .map(|n| (n.x, n.y))
+        };
+        let (nx, ny) = n.unwrap_or_else(|| panic!("{npc} is not here"));
+        let beside = [(nx, ny + 1), (nx, ny - 1), (nx - 1, ny), (nx + 1, ny)];
+        if walk_to(app, &beside) {
+            let (x, y) = pos(app);
+            if let Some(d) = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+                .into_iter()
+                .find(|d| (x + d.delta().0, y + d.delta().1) == (nx, ny))
+            {
+                app.press(act_for(d));
+                ticks(app, 2);
+                app.press(Act::Confirm);
+                ticks(app, 1);
+                if top(app) == "talk" {
+                    return;
+                }
+            }
+        }
+        ticks(app, 30);
+    }
+    panic!("could not reach {npc}");
+}
+
+#[test]
+fn only_the_program_entry_decides_where_the_game_folder_is() {
+    // Library code always gets its folder passed in; only main.rs asks the system.
+    let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut callers = Vec::new();
+    for f in rs_files(&src) {
+        if f.extension().is_some_and(|e| e == "rs")
+            && !f.ends_with("persistence/paths.rs")
+            && std::fs::read_to_string(&f).unwrap().contains("data_dir()")
+        {
+            callers.push(f.strip_prefix(&src).unwrap().display().to_string());
+        }
+    }
+    assert_eq!(callers, vec!["main.rs".to_string()]);
+}
+
+fn rs_files(dir: &std::path::Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            out.extend(rs_files(&p));
+        } else {
+            out.push(p);
+        }
+    }
+    out
 }

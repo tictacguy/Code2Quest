@@ -361,6 +361,22 @@ fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         inner.width as usize,
         t.dim(),
     );
+    // A small mark when the optional model is in use (bright) or wanted but away (dim).
+    let ai = match app.ai.orch.mode() {
+        crate::ai::Mode::Offline => None,
+        crate::ai::Mode::Ready { .. } => Some(t.good()),
+        _ => Some(t.dim()),
+    };
+    if let Some(style) = ai
+        && inner.width > 24
+    {
+        buf.set_string(
+            inner.right() - 2,
+            inner.bottom().saturating_sub(1),
+            "AI",
+            style,
+        );
+    }
 }
 
 /// The first unfinished objective of the most recent active quest.

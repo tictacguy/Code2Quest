@@ -100,6 +100,7 @@ fn run(ctx: Ctx) -> std::io::Result<()> {
     // ratatui::init installs a panic hook that restores the terminal before the message.
     let mut terminal = ratatui::try_init()?;
     let mut app = App::new(ctx);
+    app.ai = code2quest::app::ai::AiHost::start(app.ctx.dir.as_deref());
     let frame = Duration::from_millis(1000 / FPS);
     let mut next = Instant::now();
     let result = (|| -> std::io::Result<()> {

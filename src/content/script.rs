@@ -74,6 +74,8 @@ pub enum Action {
     Rune(String),
     Codex(String),
     Warp(String, i32, i32),
+    /// Where the party wakes after a defeat, until they next rest at an inn.
+    Respawn(String, i32, i32),
     Scene(String),
     Reputation(i32),
     Trust(String, f32),
@@ -187,6 +189,11 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
         "rune" => Action::Rune(arg(1)?),
         "codex" => Action::Codex(arg(1)?),
         "warp" => Action::Warp(
+            arg(1)?,
+            arg(2)?.parse().map_err(|_| bad())?,
+            arg(3)?.parse().map_err(|_| bad())?,
+        ),
+        "respawn" => Action::Respawn(
             arg(1)?,
             arg(2)?.parse().map_err(|_| bad())?,
             arg(3)?.parse().map_err(|_| bad())?,

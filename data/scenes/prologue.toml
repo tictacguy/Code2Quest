@@ -45,7 +45,7 @@ say = [[
   "The light reaches the dock. It does not burn. It feels like being picked up by a very large, very gentle hand.",
   "Saltmere spins away beneath you, small and grey and dear, and then there is only light.",
 ]]
-do = ["set:left_saltmere", "codex:rune_surge", "warp:vale:26:16", "scene:waking"]
+do = ["set:left_saltmere", "codex:rune_surge", "respawn:vale:26:16", "warp:vale:26:16", "scene:waking"]
 
 [[scene]]
 id = "waking"

@@ -129,7 +129,32 @@ impl Prompt {
                 if ok {
                     app.autosave(true);
                 }
-                Flow::Swap(Mode::Talk(Box::new(Talk::lines(vec![line]))))
+                // Two companions in the party talk over supper.
+                let pair: Vec<String> = app
+                    .session
+                    .as_ref()
+                    .map(|s| {
+                        let mut c: Vec<String> =
+                            s.g.active
+                                .iter()
+                                .filter(|id| app.ctx.content.companions.contains_key(*id))
+                                .cloned()
+                                .collect();
+                        if !c.is_empty() {
+                            let n = c.len();
+                            c.rotate_left((s.g.time.day() as usize) % n);
+                        }
+                        c
+                    })
+                    .unwrap_or_default();
+                let talk = match (ok, pair.as_slice()) {
+                    (true, [a, b, ..]) => {
+                        let (a, b) = (a.clone(), b.clone());
+                        Talk::banter(app, vec![line], &a, &b)
+                    }
+                    _ => Talk::lines(vec![line]),
+                };
+                Flow::Swap(Mode::Talk(Box::new(talk)))
             }
             PromptKind::Chapel(price) => {
                 let Some(s) = app.session.as_mut() else {

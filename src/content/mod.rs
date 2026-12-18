@@ -700,7 +700,9 @@ impl Content {
             }
             A::Rune(r) if self.rune(&r).is_none() => Err(format!("unknown rune {r}")),
             A::Codex(l) if !self.lore.contains_key(&l) => Err(format!("unknown lore entry {l}")),
-            A::Warp(m, _, _) if !self.maps.contains_key(&m) => Err(format!("unknown map {m}")),
+            A::Warp(m, _, _) | A::Respawn(m, _, _) if !self.maps.contains_key(&m) => {
+                Err(format!("unknown map {m}"))
+            }
             A::Scene(s) if !self.scenes.contains_key(&s) => Err(format!("unknown scene {s}")),
             A::Trust(n, _) | A::Remember(n, _)
                 if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) =>
