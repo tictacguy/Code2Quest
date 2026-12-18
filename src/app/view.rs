@@ -224,10 +224,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     } else if matches!(f.kind, MapKind::Overworld | MapKind::Town) {
         let dark = g.time.darkness();
         if dark > 0.0 {
-            c.lit(NIGHT, dark * 0.55, &lights);
+            c.lit(NIGHT, dark * 0.8, &lights);
             if g.time.phase() == DayPhase::Night {
                 lights.push(lantern(56.0));
-                c.lit(INK, 0.35, &lights);
+                c.lit(INK, 0.5, &lights);
             }
         }
     } else if f.kind == MapKind::Dungeon {

@@ -66,13 +66,17 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: `grass`, `grass_flowers`, `grass_tall` (where monsters lurk), `path`, `sand`, `water` (f0 f1), `bridge_h`, `bridge_v`, `tree` (one tree on grass), `forest` (dense canopy, tiles seamlessly), `pine`, `mountain`, `hill`, `rock`, `bush`, `cliff`, `field` (crops), `swamp`.
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+
+`decals.sprite`: the small ground details listed under "Maps in layers".
 
 `overworld.sprite`: map icons on a grass background, as on a classic world map: `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`.
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
-`town.sprite`: `cobble`, `floor_wood`, `floor_stone`, `rug`, `wall_stone`, `wall_wood`, `roof_red`, `roof_blue`, `roof_red_edge`, `roof_blue_edge` (bottom row of a roof with eaves), `door`, `window`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `barrel`, `crate`, `pot`, `well`, `fence_h`, `fence_v`, `hedge`, `flowerbed`, `lamp` (f0 f1), `hearth` (f0 f1), `fountain` (f0 f1), `statue` (a hooded stone figure holding a book), `altar`, `pew`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `chest_closed`, `chest_open`, `dock`.
+`town.sprite`: ground `cobble` (v0-v3), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue`, `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
+
+`structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence` (see "Structures" below).
 
 ### Characters, 16x16 (`assets/sprites/characters/`)
 

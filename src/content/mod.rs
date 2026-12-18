@@ -395,6 +395,52 @@ impl Content {
             if !sprite(&t.sprite) {
                 err(format!("tile {}: no sprite {}", t.id, t.sprite));
             }
+            for a in &t.alt {
+                if !sprite(a) {
+                    err(format!("tile {}: no sprite {a}", t.id));
+                }
+            }
+            for (d, chance) in &t.decals {
+                if !sprite(d) {
+                    err(format!("tile {}: no decal sprite {d}", t.id));
+                }
+                if !(0.0..=1.0).contains(chance) {
+                    err(format!("tile {}: decal chance {chance} is not 0..1", t.id));
+                }
+            }
+            if let Some(g) = &t.ground {
+                match self.tiles.iter().find(|x| x.id == *g) {
+                    Some(x) if x.layer == Layer::Ground => {}
+                    Some(_) => err(format!("tile {}: ground {g} is not a ground tile", t.id)),
+                    None => err(format!("tile {}: unknown ground {g}", t.id)),
+                }
+            }
+            // The frames each kind of autotiling looks up.
+            let needs: &[&str] = match t.autotile {
+                Some(Autotile::Roof) => &["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"],
+                Some(Autotile::Wall) => &["l", "c", "r"],
+                Some(Autotile::Fence) => &["post", "n", "e", "s", "w"],
+                _ => &[],
+            };
+            if let Some(sp) = art.sprite(&t.sprite) {
+                for f in needs {
+                    if sp.frame(f).is_none() {
+                        err(format!(
+                            "tile {}: sprite {} has no frame {f}",
+                            t.id, t.sprite
+                        ));
+                    }
+                }
+                if t.layer == Layer::Ground && (sp.width != 16 || sp.height != 16) {
+                    err(format!("tile {}: ground sprites are 16x16", t.id));
+                }
+            }
+            if t.autotile.is_some() != (t.layer == Layer::Structure) {
+                err(format!(
+                    "tile {}: structures and only structures autotile",
+                    t.id
+                ));
+            }
         }
         for p in self.companions.values() {
             if self.class(&p.class).is_none() {

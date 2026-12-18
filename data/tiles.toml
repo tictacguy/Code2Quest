@@ -530,7 +530,7 @@ autotile = "roof"
 
 [[tile]]
 id = "roof_red_edge"
-sprite = "roof_red_edge"
+sprite = "roof_red"
 walk = false
 encounter = 0.0
 glyph = "-"
@@ -542,7 +542,7 @@ eave = true
 
 [[tile]]
 id = "roof_blue_edge"
-sprite = "roof_blue_edge"
+sprite = "roof_blue"
 walk = false
 encounter = 0.0
 glyph = "-"
@@ -667,7 +667,7 @@ layer = "object"
 
 [[tile]]
 id = "fence_h"
-sprite = "fence_h"
+sprite = "fence"
 walk = false
 encounter = 0.0
 glyph = "-"
@@ -677,7 +677,7 @@ autotile = "fence"
 
 [[tile]]
 id = "fence_v"
-sprite = "fence_v"
+sprite = "fence"
 walk = false
 encounter = 0.0
 glyph = "|"

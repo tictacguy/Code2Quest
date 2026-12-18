@@ -44,7 +44,12 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
         g.add_item(&item.id, 3);
     }
     g.gold = 340;
-    if let Some(q) = c.quests.keys().next() {
+    if let Some(q) = c
+        .quests
+        .keys()
+        .find(|q| *q == "fallen_crate")
+        .or(c.quests.keys().next())
+    {
         g.start_quest(q, c);
     }
     for r in c.runes.iter().take(4) {

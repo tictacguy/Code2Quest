@@ -16,7 +16,8 @@ src/
   input.rs         keys to actions, configurable through keybindings.toml
   content/         loads and checks every TOML file under data/
   game/            the authoritative game state: party, characters, inventory, quests, time
-  world/           NPC memories, trust, gossip, reputation, companion approval, chronicle
+  world/           NPC memories, trust, gossip, reputation, companion approval, chronicle,
+                   factions, regional events and prices
   field/           the map the party stands on: tiles, NPCs, chests, warps, encounters
   dungeon/         procedural floors
   combat/          turn-based battles, enemy tactics, adaptive bosses
@@ -57,6 +58,14 @@ Maps are drawn in three layers (the contract is in `docs/ART_GUIDE.md`, "Maps in
 3. **Structures** (roofs, walls, fences) autotile from their neighbours: roof corners and edges, a chimney, walls with doors and windows on top, and short shadows on the ground next to them.
 
 Light is a second pass over the finished canvas. Dark maps and night outdoors darken everything towards ink, then add back warm light around each light source (lamps, windows, hearths, torches, the party's lantern) with a soft four-step falloff.
+
+## The daily step
+
+Most of the living world runs once per game day, in `GameState::pass_days`. For each day that began since it last ran (at most seven, so a long jump stays bounded) it lets memories fade and gossip spread, runs one day of the faction simulation, and tries to start one regional event whose conditions hold. Each step draws from its own random stream derived from the seed and the day, so the same seed and the same days give the same world, whatever else happened in between.
+
+Offline progression uses the same step. Loading a save advances the clock by one game day per eight hours of real time away, up to the player's limit, and the next frame catches up day by day. Only the number of days depends on the real clock.
+
+Prices are a pure function of the world: `WorldState::prices` combines the keeper's faction stores, the events going on and the party's standing, and both the shop screen and `GameState::buy`/`sell` use it, so what you see is what you pay.
 
 ## Saves
 

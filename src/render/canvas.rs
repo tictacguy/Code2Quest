@@ -182,7 +182,7 @@ impl Canvas {
                 let i = y * self.width + x;
                 let mut p = self.pixels[i].lerp(toward, amount * (1.0 - best));
                 if let Some((c, b)) = warm {
-                    p = p.lerp(c, 0.14 * b);
+                    p = p.lerp(c, 0.2 * b);
                 }
                 self.pixels[i] = p;
             }

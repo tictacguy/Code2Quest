@@ -1,833 +1,839 @@
-# Thornwick town tiles, 16x16. Every tile is fully opaque.
-# Light from the top left. Furniture sits on floor_wood, outdoor props on cobble or grass.
+# Thornwick town art for layered maps.
+# Ground (cobble, floor_wood, floor_stone): seamless textures with variant frames v0 v1 ...
+# Objects: transparent, anchored bottom-centre; the engine draws ground and shadow under them.
+# Light from the top left.
 
+# Village cobbles: calm, low-contrast rounded stones set in dark earth joints.
+# v0-v3 share their border stones, so any variant tiles with any other.
 sprite cobble
 size 16 16
-frame base
-4444442444222222
-3333332433444424
-3333332243333324
-3333322222433224
-4333324442222222
-2243224334422442
-4222222243224334
-3424444222243333
-3224333442243333
-2222433334243332
-4442433332222222
-3332243222442244
-3334222244334243
-3333422433333224
-3333224333333424
-2222222222243322
+frame v0
+21u3333333u22222
+2u43333333u11222
+1u22233322uuu111
+uuuuu222uu44uuuu
+4333uuuu333333u3
+333333u3333333u2
+233333u3333332uu
+u23333u333332uuu
+uu2333u22222u443
+3uu332uuuuuu3333
+33u22u3322uu2333
+22uuu222222uu222
+uuuuu1122222uuuu
+222uuuu11221u332
+221u44uuu11u2222
+22u33333uuu22222
+frame v1
+21u3333333u22222
+2u43333332u11222
+1u2222222uuuu111
+uuuuuuuuu333uuuu
+4333uu33333333u3
+33333u23333332u2
+23333uu333332uuu
+u23333u33332u44u
+uu2333u2222u3333
+3uu332uuuuuu3333
+33u22u3322uu2333
+22uuu222222uu222
+uuuuu1122222uuuu
+222uuuu11221u332
+221u44uuu11u2222
+22u33333uuu22222
+frame v2
+21u3333333u22222
+2u43333332u11222
+1u2222222uuuu111
+uuuuuuuuu443uuuu
+4333uu33333333u3
+33333u23333332u2
+23333uu333332uuu
+u23333u33332u44u
+uu2333u2222u3333
+3uu332uuuuuu3333
+33u22u3322uu2333
+22uuu222222uu222
+uuuuu1122222uuuu
+222uuuu11221u332
+221u44uuu11u2222
+22u33333uuu22222
+frame v3
+21u3333333u22222
+2u43333333u11222
+1u22233222uuu111
+uuuuu22uuu33uuuu
+4333uuu2222222u3
+33333u22222221u2
+23333u1222221uuu
+u2333uu22221u44u
+uu2333u1111u3333
+3uu332uuuuuu3333
+33u22u3322uu2333
+22uuu222222uu222
+uuuuu1122222uuuu
+222uuuu11221u332
+221u44uuu11u2222
+22u33333uuu22222
 
+# Wooden floor: planks run horizontally, joints staggered. v0 v1 tile together.
 sprite floor_wood
 size 16 16
-frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UUUUUuUUUUUUUUUU
+frame v0
+nnnnUuSnnnnnnnnn
+nnnnUunnUUUnnnnn
+nnnnUunnnnnnnnnn
 uuuuuuuuuuuuuuuu
-nnUUUUUUUUUUUunn
-UUUUUUUUUUUUUuUU
-UUUUUUUUUUUyyuUU
+nnnnnnnnnnnUuSnn
+nnnnnnnnnnnUunnn
+nnnnnnnnnnnUunnn
 uuuuuuuuuuuuuuuu
-UUunnnnUUUUUUUUU
-UUuUUUyyUUUUUUUU
-UUuUUUUUUUUUUUUU
+nUuSnnnnnnnnnnnn
+nUunnnnnnnnnnnnn
+nUunnnnnnnnnUUUn
 uuuuuuuuuuuuuuuu
-UUUUUUUUUunnnnUU
-UUUUUUUUUuUUUUyy
-UUUUUUUUUuUUUUUU
+nnnnnnnnUuSnnnnn
+nnnnnnnnUunnnnnn
+nnnnnnnnUunnnnnn
+uuuuuuuuuuuuuuuu
+frame v1
+nnnnnnnnnUuSnnnn
+nnnnnnnnnUunnnnn
+nnUUUnnnnUunnnnn
+uuuuuuuuuuuuuuuu
+nnnUuSnnnnnnnnnn
+nnnUunnnnnnnnnnn
+nnnUunuUnnnnnnnn
+uuuuuuuuuuuuuuuu
+nnnnnnnnnnnnUuSn
+nnnnnnnnnnnnUunn
+nnnnnnnnnnnnUunn
+uuuuuuuuuuuuuuuu
+nnnnnUuSnnnnnnnn
+nnnnnUunUUUnnnnn
+nnnnnUunnnnnnnnn
 uuuuuuuuuuuuuuuu
 
+# Flagstone floor. v0 v1 tile together.
 sprite floor_stone
 size 16 16
-frame base
-5555554244444432
-4444444233333332
-4444444233333332
-4443344233333332
-4444444233323332
-4444444233333332
-4444444233333332
+frame v0
+5555555324444422
+4444444323333322
+4444444323333322
+4444444323333322
+4443344323333322
+4444434323333322
+4444444323333322
+3333333322222222
 2222222222222222
-4444443255555542
-3333333244444442
-3333333244444442
-3333333244444442
-3333333244443442
-3333333244444442
-3333333244444442
+4442255555553244
+3332244444443233
+3332244444443233
+3332244444443233
+3332244444443233
+2222233333333222
 2222222222222222
-
-sprite rug
-size 16 16
-frame base
-YrRRRRRRrRRRRRRr
-rRRRRRRrRrRRRRRR
-RRRRRRrRRRrRRRRR
-RRRRRrRRRRRrRRRR
-RRRRrRRRRRRRrRRR
-RRRrRRRRRRRRRrRR
-RRrRRRRRRRRRRRrR
-RrRRRRRRYRRRRRRr
-rRRRRRRYLYRRRRRR
-RrRRRRRRYRRRRRRr
-RRrRRRRRRRRRRRrR
-RRRrRRRRRRRRRrRR
-RRRRrRRRRRRRrRRR
-RRRRRrRRRRRrRRRR
-RRRRRRrRRRrRRRRR
-rRRRRRRrRrRRRRRR
-
-sprite wall_stone
-size 16 16
-frame base
-5552555555525555
-4432444444324444
-3332333333323333
+frame v1
+4444444225555532
+3333333224444432
+3333333224444432
+3333333224444432
+3333333224444432
+3333333224444432
+3333333224444432
+2222222223333332
 2222222222222222
-5555555255555552
-4444443244444432
-3333333233333332
-2222222222222222
-5255555552555555
-3244444432444444
-3233333332333333
-2222222222222222
-5555525555555255
-4444324444443244
-3333323333333233
+5553244444442255
+4443233233332244
+4443233322332244
+4443233333232244
+4443233333332244
+3333222222222233
 2222222222222222
 
-sprite wall_wood
+# ---- Legacy opaque building tiles, still used by the maps until the engine switches
+# to structures.sprite. Do not edit; they will be removed.
+
+sprite barrel
 size 16 16
 frame base
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUuuuuu
-nUUunUUunUUunnnu
-nUUunUUunUUunUUu
-nUUuuuuunUUunUUu
-nUUunnnunUUunUUu
-nUUunUUunUUunUUu
-nUUunUUunUUunUUu
+.....KKKKKK.....
+....KnnnnnnK....
+...KnUUuUUUnK...
+...KnUuUUuUuK...
+...KSnnnnnnUK...
+..K3444443332K..
+..KnSnUnnUnUuK..
+..KnSnUnnUnUuK..
+..KnSnUnnUnUuK..
+..K3444443332K..
+..KnSnUnnUnUuK..
+..KnSnUnnUnUuK..
+..KnSnUnnUnUuK..
+...K34443332K...
+...KUUUuuuuuK...
+....KKKKKKKK....
 
-sprite roof_red
+sprite crate
 size 16 16
 frame base
-RoooooRrRoooooRr
-oRRRRRRroRRRRRRr
-RRRRRRRrRRRRRRRr
-rRRRRRrrrRRRRRrr
-ooRrRoooooRrRooo
-RRRroRRRRRRroRRR
-RRRrRRRRRRRrRRRR
-RRrrrRRRRRrrrRRR
-RoooooRrRoooooRr
-oRRRRRRroRRRRRRr
-RRRRRRRrRRRRRRRr
-rRRRRRrrrRRRRRrr
-ooRrRoooooRrRooo
-RRRroRRRRRRroRRR
-RRRrRRRRRRRrRRRR
-RRrrrRRRRRrrrRRR
+..KKKKKKKKKKKK..
+.KnnnnnnnnnnnUK.
+.KnSSnSSSSnSSUK.
+.KnnnnnnnnnnnUK.
+.KnnnnnnnnnnnuK.
+.KnUuUUUUUUnnuK.
+.KnUuUUUUUnnUuK.
+.KnUuUUUUnnuUuK.
+.KnUuUUUnnUuUuK.
+.KnUuUUnnUUuUuK.
+.KnUuUnnUUUuUuK.
+.KnUunnUUUUuUuK.
+.KnUnnUUUUUuUuK.
+.KnnnUUUUUUuUuK.
+.KUUUUUUUUUUUuK.
+..KKKKKKKKKKKK..
 
-sprite roof_blue
+# Two crates stacked.
+sprite crates
+size 16 24
+frame base
+................
+...KKKKKKKK.....
+..KnnnnnnnUK....
+..KnSSnSSSUK....
+..KnnnnnnnuK....
+..KnUuUUnnuK....
+..KnUuUnnUuK....
+..KnUunnUUuK....
+..KnnnUUUUuKKK..
+.KKUUUUUUUuKnUK.
+.KnKKKKKKKKSSUK.
+.KnnnnnnnnnnnUK.
+.KnnnnnnnnnnnuK.
+.KnUuUUUUUUnnuK.
+.KnUuUUUUUnnUuK.
+.KnUuUUUUnnuUuK.
+.KnUuUUUnnUuUuK.
+.KnUuUUnnUUuUuK.
+.KnUuUnnUUUuUuK.
+.KnUunnUUUUuUuK.
+.KnUnnUUUUUuUuK.
+.KnnnUUUUUUuUuK.
+.KUUUUUUUUUUUuK.
+..KKKKKKKKKKKK..
+
+sprite pot
 size 16 16
 frame base
-BcccccBbBcccccBb
-cBBBBBBbcBBBBBBb
-BBBBBBBbBBBBBBBb
-bBBBBBbbbBBBBBbb
-ccBbBcccccBbBccc
-BBBbcBBBBBBbcBBB
-BBBbBBBBBBBbBBBB
-BBbbbBBBBBbbbBBB
-BcccccBbBcccccBb
-cBBBBBBbcBBBBBBb
-BBBBBBBbBBBBBBBb
-bBBBBBbbbBBBBBbb
-ccBbBcccccBbBccc
-BBBbcBBBBBBbcBBB
-BBBbBBBBBBBbBBBB
-BBbbbBBBBBbbbBBB
+................
+.....KKKKKK.....
+....KnnnnnnK....
+...KnuuuuuunK...
+...KSnnnnnnUK...
+....KUnnnUuK....
+...KnSnnnnUuK...
+..KnSSnnnnnUuK..
+..KyYyyyyyyyyK..
+..KnSnnnnnnUuK..
+..KUnnnnnUUuuK..
+..KUUnnnUUUuuK..
+...KUUUUUUuuK...
+...KuUUUUuuuK...
+....KuuuuuuK....
+.....KKKKKK.....
 
-sprite roof_red_edge
+# Stone well with a little roof, a winch and a bucket.
+sprite well
+size 24 28
+frame base
+.......KKKKKKKKKK.......
+......KOOOOOOOOOOK......
+.....KooRoooRoooRoK.....
+....KrRRRrRRRrRRRrRK....
+...KRoooRoooRoooRoooK...
+..KRRrRRRrRRRrRRRrRRRK..
+.KooooooooooooooooooooK.
+.KrrrrrrrrrrrrrrrrrrrrK.
+..KuuKKKKKKKKKKKKKKuuK..
+...KnUKKKSnnnnUKKKnUKK..
+...KnUnnnSUnUnUnnnnU32K.
+...KnUuuunUnUnuuuunUK3K.
+...KnUKKKUuuuuUKKKnU42K.
+...KnUK..KKnKKK..KnUKK..
+...KnUK..KKnKK...KnUK...
+...KnUK.K32223K..KnUK...
+...KnUKKKnnnnUKKKKnUKK..
+..KK44555SnnUu55554443K.
+.K45511113332211111543K.
+K4551bBBcnUUuubbbbb1544K
+K455bbbbbbbbbbbbbbbbb54K
+K4555555555555555544433K
+K5444435444443544443332K
+K4333324333332433332222K
+K2222222222222222222221K
+K4435444443544444354322K
+K2222222222222222222221K
+.KKKKKKKKKKKKKKKKKKKKKK.
+
+# Street lamp, the flame flickers.
+sprite lamp
+size 16 32
+frame f0
+................
+................
+.......KK.......
+......K32K......
+.....K3322K.....
+....K333222K....
+....KKKKKKKK....
+.....K2LL2K.....
+.....KLYOLK.....
+.....KLOOYK.....
+.....KLYYLK.....
+.....K2LL2K.....
+....KKKKKKKK....
+.....K3322K.....
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+.....K3322K.....
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+.....K3322K.....
+....K333222K....
+....K322221K....
+....KKKKKKKK....
+frame f1
+................
+................
+.......KK.......
+......K32K......
+.....K3322K.....
+....K333222K....
+....KKKKKKKK....
+.....K2LL2K.....
+.....KLOYLK.....
+.....KYOOLK.....
+.....KLYLLK.....
+.....K2LL2K.....
+....KKKKKKKK....
+.....K3322K.....
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+.....K3322K.....
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+......K32K......
+.....K3322K.....
+....K333222K....
+....K322221K....
+....KKKKKKKK....
+
+# The hooded stone figure holding a book, on a plinth.
+sprite statue
+size 16 28
+frame base
+.......KK.......
+......K44K......
+.....K4543K.....
+....K455433K....
+....K451113K....
+...K44511132K...
+...K45112132K...
+...K45511332K...
+..K4455443332K..
+.K445544333322K.
+.K445543333322K.
+.K4WWWW55WWWW2K.
+.K4W44W55W44W2K.
+.K433332233332K.
+..K4543334322K..
+..K4543334322K..
+.K454433343222K.
+.K454433343322K.
+.K444433333222K.
+K55555555555544K
+K44444444444433K
+.K433333333322K.
+.K432222222322K.
+.K432333333422K.
+.K434444444422K.
+K55444444444443K
+K32222222222221K
+.KKKKKKKKKKKKKK.
+
+sprite fountain
+size 32 32
+frame f0
+................................
+...............CC...............
+.............CKWC.C.............
+............C..CWK.C............
+...............CC...............
+...........C...CC...C...........
+...............CC...............
+..........C....CC....C..........
+............KKKKKKKK............
+..........KK55555544KK..........
+.........K45BCCcBBBB43K.........
+.........K4455555544443K........
+..........KK33333322KKK.........
+...........KKK3322KK............
+......KCKKK55K4332K5KKKKC.......
+....KK5555544K4332K444443KK.....
+..KK5544444bbK4332Kb4444333KK...
+.K5544bbbbbBBK4332KBbbbbb3333K..
+K544bbBBBBBBBK4332KccBBBBbb333K.
+K44bBBccBBBBBK4332KBBBBBccBb33K.
+K444BBBBCBBBBK4332KBBBCBBBB333K.
+K2444BBBBccBcKKKKKKcBccBBB3332K.
+K4224444BBBBccBBBBBBBBB4333222K.
+K24422444444444444444333322222K.
+K52244222224444444442222222222K.
+K45222244332222222223332222222K.
+K24255222223233333232222222222K.
+.K224455524222222222424222222K..
+..KK22444234444244443232222KK...
+....KK2222233332333322222KK.....
+......KKKKK222222222KKKKK.......
+...........KKKKKKKKK............
+frame f1
+................................
+.............C.CC.C.............
+..............KWC...............
+...........C...CWK..C...........
+...........C...CC...C...........
+...............CC...............
+..........C....CC....C..........
+...............CC...............
+............KKKKKKKK............
+..........KK55555544KK..........
+.........K45BCCcBBBB43K.........
+.........K4455555544443K........
+..........KK33333322KKK.........
+.......C...KKK3322KK....C.......
+......KKKKK55K4332K5KKKKK.......
+....KK5555544K4332K444443CK.....
+..KK5544444bbK4332Kb4444333KK...
+.K5544bbbbbBBK4332KBbbbbb3333K..
+K544bbBBBBBBBK4332KcBBBBBbb333K.
+K44bBBBccBBBBK4332KBCBBccBBb33K.
+K444BBBBBBBBBK4332KBBBBBBBB333K.
+K2444BBBccCBcKKKKKKcBBccBB3332K.
+K4224444BBBBBccBBBBBBBB4333222K.
+K24422444444444444444333322222K.
+K52244222224444444442222222222K.
+K45222244332222222223332222222K.
+K24255222223233333232222222222K.
+.K224455524222222222424222222K..
+..KK22444234444244443232222KK...
+....KK2222233332333322222KK.....
+......KKKKK222222222KKKKK.......
+...........KKKKKKKKK............
+
+sprite flowerbed
 size 16 16
 frame base
-RoooooRrRoooooRr
-oRRRRRRroRRRRRRr
-RRRRRRRrRRRRRRRr
-rRRRRRrrrRRRRRrr
-ooRrRoooooRrRooo
-RRRroRRRRRRroRRR
-RRRrRRRRRRRrRRRR
-RRrrrRRRRRrrrRRR
-RoooooRrRoooooRr
-oRRRRRRroRRRRRRr
-RRRRRRRrRRRRRRRr
-rRRRRRrrrRRRRRrr
-rrrrrrrrrrrrrrrr
-nnnnnnnnnnnnnnnn
-UUUUUUUUUUUUUUUU
-1111111111111111
+................
+.....K.....K....
+....KoK...KLK...
+..KKoOoK.KLWLK..
+.KhKKoGKKhKLKvK.
+KhHhKGhKhHhKvPvK
+KGhGhGHhGhGhKvhK
+KGGhGGhGGhGGhGGK
+SnnnnnnnnnnnnnnU
+nUUUUUUUUUUUUUUu
+nUuUUUuUUUUuUUUu
+nUUUUUUUUUUUUUUu
+UuuuuuuuuuuuuuuU
+KKKKKKKKKKKKKKKK
+................
+................
 
-sprite roof_blue_edge
+sprite hedge
 size 16 16
 frame base
-BcccccBbBcccccBb
-cBBBBBBbcBBBBBBb
-BBBBBBBbBBBBBBBb
-bBBBBBbbbBBBBBbb
-ccBbBcccccBbBccc
-BBBbcBBBBBBbcBBB
-BBBbBBBBBBBbBBBB
-BBbbbBBBBBbbbBBB
-BcccccBbBcccccBb
-cBBBBBBbcBBBBBBb
-BBBBBBBbBBBBBBBb
-bBBBBBbbbBBBBBbb
-bbbbbbbbbbbbbbbb
-nnnnnnnnnnnnnnnn
-UUUUUUUUUUUUUUUU
-1111111111111111
+................
+................
+.....KKKKKK.....
+...KKhhhhhhKK...
+..KhhHHhhhhhhK..
+.KhHHhhhGhhhhGK.
+KhHhhhhGhhhGhGGK
+KhhhhGhhhhGhhGGK
+KhhhGhhhhGGhGGgK
+KGhhhhhGhhhhGGgK
+KGhhGhhhhhGGGggK
+KGGhhhGhhhGGgggK
+KGGGhGGGhGGggggK
+KgGGGGGGGGggggK.
+.KgggggggggggK..
+..KKKKKKKKKKK...
 
-sprite door
+sprite bench
 size 16 16
 frame base
-uUUUUUUUUUUUUUUu
-unnnnnnnnnnnnnnu
-uUUUUUUUUUUUUUuu
-unUuKKKKKKKKuUUu
-unUKghhGGgGGKUUu
-unUKhGGgGGgGKUUu
-unUKYYYyGGgGKUUu
-unUKhyyyGGgGKUUu
-unUKhGGgGGgGKUUu
-unUKhGGgGGgGKUUu
-unUKhGGgGGLYKUUu
-unUKhGGgGGyYKUUu
-unUKYYYyGGgGKUUu
-unUKhyyyGGgGKUUu
-unUKhGGgGGgGKUUu
-u4433333333332uu
+................
+................
+................
+..KKKKKKKKKKKK..
+.KnnnnnnnnnnnUK.
+.KUUUUUUUUUUUuK.
+.KnnnnnnnnnnnUK.
+.KUUUUUUUUUUUuK.
+.KuKuKKKKKKuKuK.
+KSnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+.KuUKKKKKKKUuKK.
+.KuUK.....KUuK..
+.KuUK.....KUuK..
+.KuuK.....KuuK..
+..KK.......KK...
 
-sprite window
+sprite signpost
+size 16 20
+frame base
+.......KK.......
+......KnUK......
+....KKSnUuKKKK..
+...KnnnnnnnnnnK.
+...KnUUUUUUUUUnK
+...KnUUUUUUUUUK.
+...KuuuuuuuuuuK.
+..KKKKKnUKKKKK..
+.KnnnnnnnnnnK...
+KnUUUUUUUUUUK...
+.KUUUUUUUUUuK...
+.KuuuuuuuuuuK...
+..KKKKKnUKKK....
+......KnUK......
+......KnUK......
+......KnUK......
+......KnUK......
+.....KnnUuK.....
+.....KUUuuK.....
+......KKKK......
+
+sprite chest_closed
 size 16 16
 frame base
-uUUUUUUUUUUUUUUu
-unnnnnnnnnnnnnnu
-uUUUUUUUUUUUUUuu
-KhGgKKKKKKKKKhGg
-KhGgKCCbBKcBKhGg
-KhGgKCbBBKBBKhGg
-KhGgKbBBBKBBKhGg
-KhGgKKKKKKKKKhGg
-KhGgKcBBBKBbKhGg
-KhGgKBBBbKbbKhGg
-KhGgKBBbbKbbKhGg
-KhGgSnnnnnnnnUGg
-KhgoRuUUUUUUhRog
-KuRoRhOGRoGhoRUu
-KunUnnnnnnnnnnUu
-KuUUUUUUUUUUUUuu
+................
+................
+................
+...KKKKKKKKKK...
+..KnnnnnnnnnnK..
+.KnSSSSySSSSSnK.
+.KnSnnnynnnnnUK.
+.KnnnnnynnnnnUK.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUYLYyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
 
+sprite chest_open
+size 16 16
+frame base
+................
+...KKKKKKKKKK...
+..KnnnnnnnnnnK..
+.KnUUUUyUUUUUuK.
+.KnuuuuyuuuuuuK.
+.KYYYYYYYYYYYyK.
+.KY1111111111yK.
+.KY1111111111yK.
+.KYYYYYYYYYYYyK.
+.KUuUUUYYUUUuuK.
+.KUUUUY1YyUUUuK.
+.KUUUUUyyUUUuuK.
+.KnUUUUyUUUUUuK.
+.KnUUUUyUUUUUuK.
+.KuuuuuyuuuuuuK.
+..KKKKKKKKKKKK..
+
+# Interior furniture. counter, shelf and pew join seamlessly in a row.
 sprite counter
 size 16 16
 frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
+................
+................
 KKKKKKKKKKKKKKKK
-SnnnnnnnnnnnnnnS
+SSSSSSSSSSSSSSSS
 nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
+nnnSnnnnnnnnSnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-nUUUUUUunUUUUUUu
-nUUUUUUunUUUUUUu
-nUUUUUUunUUUUUUu
-nUUUUUUunUUUUUUu
-nUUUUUUunUUUUUUu
+UnnnnnuUUnnnnnuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UuuuuuuUUuuuuuuU
+UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
 KKKKKKKKKKKKKKKK
-uuuuuuuuuuuuuuuu
 
 sprite shelf
 size 16 16
 frame base
 KKKKKKKKKKKKKKKK
-KSnnnnnnnnnnnnUK
-KnuyuuuuuuuyuuUK
-KnuouuW5uuuCuuUK
-KnoRruW54uCcBuUK
-KnRRruW44ucBBuUK
-KnnnnnnnnnnnnnUK
-KnuuhuuuuuuuuuUK
-KnuhGhuunuuuRuUK
-KnuGhGunSnuRoRUK
-KnuuGuUnnURrRrUK
-KnnnnnnnnnnnnnUK
-KnUUUUUUUUUUUUuK
-KnUUUUUUUUUUUUuK
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+UuKnKBKrKKKKyuKU
+UuSnBcrRK4yKYyKU
+UunnBcRRK45KyyKU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+Uuuuuuuuuuuuuuuu
+UunUK4KKKKKkUuKU
+Uunu44KKKsskkUuU
+UunU5432KkssUuuU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
 KKKKKKKKKKKKKKKK
-uuuuuuuuuuuuuuuu
 
 sprite bookshelf
-size 16 16
+size 16 24
 frame base
-KKKKKKKKKKKKKKKK
-KSnnnnnnnnnnnnUK
-KnuucBuuuuuPpuUK
-KnRrcBhGYyuPpuUK
-KnRrcBhGYyuPpuUK
-KnRrcBhGYyuPpuUK
+.KKKKKKKKKKKKKK.
+KnnnnnnnnnnnnnnK
+KnSSSSSSSSSSSSUK
+KUuuuuuuuuuuuuUK
+KUuRBBhGyrPPhuUK
+KUuRBcGhyRPvhuUK
+KUuRBcGhyRPvhuUK
+KUuRBBGGyrPPhuUK
 KnnnnnnnnnnnnnUK
-KnuuuYyuuPpuuuUK
-KnhGuYyRrPpcBuUK
-KnhGnnyRrPpcBuUK
-KnhGUUyRrPpcBuUK
+KUuuuuuuuuuuuuUK
+KUuyyPBGrrhcBuUK
+KUuYyPcGRRhcBuUK
+KUuYyvcGRRhcBuUK
+KUuyyPBGrrhBBuUK
 KnnnnnnnnnnnnnUK
-KnUUUUUUUUUUUUuK
-KnUUUUUUUUUUUUuK
-KKKKKKKKKKKKKKKK
-uuuuuuuuuuuuuuuu
+KUuuuuuuuuuuuuUK
+KUuGhrRyKKWW4uUK
+KUuGHrRyyKW5KuUK
+KUuGHrRyYKW5KuUK
+KUuGhrRyyKW5KuUK
+KnnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuKKKKKKKKKKuuK
+.KK..........KK.
 
 sprite bed
 size 16 16
 frame base
-UUKKKKKKKKKKKKUU
-UyKSnnnnnnnnUKuU
-UUKUUUUUUUUUuKuU
-uuKWWWWWWWW54Kuu
-nnKWWWWWWW554KUn
-UUK5555554444KuU
-UUKW5WWWWW5W4KuU
-uuKCcccccccccKuu
-UUKCcBBBBBBBBKuU
-UUKcBBBBBBBBBKuU
-UUKcBBBBBBBBbKuU
-uuKcBBBBBBBBbKuu
-UUKcBBBBBBBbbKuU
-UUKBbbbbbbbbbKuy
-UUKnUUUUUUUUuKuU
-uuKKKKKKKKKKKKuu
+..KK........KK..
+.KSnKKKKKKKKSnK.
+.KnUnnnnnnnnnUK.
+.KnUUUUUUUUUUuK.
+.KnuuuuuuuuuuuK.
+.Kn5WWWWWWW54uK.
+.Kn4555555544uK.
+.KnWWWWWWWWW5uK.
+.KnRooRRooRRRuK.
+.KnRooRRooRRruK.
+.KnRRooRRooRruK.
+.KnRRooRRooRruK.
+.KnrrrrrrrrrruK.
+.KnnnnnnnnnnnUK.
+.KUUUUUUUUUUUuK.
+..KKKKKKKKKKKK..
 
 sprite table
 size 16 16
 frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UKKKKKKKKKKKKKKU
-uKSSnnnnnnnnnUKu
-nKSnnnnnnLnnnUKU
-UKnnnnnnnWnnnUKu
-UKnnnnnnyYynnUKu
-uKnnnnnnnUUUnUKu
-UKUUUUUUUUUUUUKu
-UKuuuuuuuuuuuuKu
-UKKKKKKKKKKKKKKu
-uuKnKuuuuuuKUKuu
-UUKUKuUUUunKuKuU
-UUKKKuUUUuUKKKuy
-UUUuuuUUUuUUuuuU
-uuuuuuuuuuuuuuuu
+................
+................
+................
+................
+.KKKKKKKKKKKKKK.
+KSnnnnnnnnnnnnUK
+KnnnnnnnnnnnnnUK
+KnnnSnnnnnnnnnUK
+KnnnnnnnnnnnnnuK
+KUUUUUUUUUUUUUuK
+KuuuuuuuuuuuuuuK
+KUuKKKKKKKKKKUuK
+KUuK........KUuK
+KUuK........KUuK
+KUuK........KuuK
+KuuK........KuuK
 
 sprite chair
 size 16 16
 frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UUUUKKKKKKKKUUUU
-uuuuKSnnnnUKuuuu
-nnUUKUUUUUuKuunn
-UUUUKnKuuKUKuuUU
-UUUUKnKuUKUKuuUU
-uuuKKKKKKKKKKuuu
-UUuKSnnnnnnUKuUU
-UUuKnnnnnnnUKuUU
-UUuKUUUUUUUuKuUU
-uuuKKKKKKKKKKuuu
-UUUUKnKuuKuKUUUU
-UUUUKUKuUKuKuUyy
-UUUUKKKuUKKKuUUU
-uuuuuuuuuuuuuuuu
+................
+................
+................
+.....KKKKKK.....
+....KnnnnnUK....
+....KnUUUUuK....
+....KnUnnUuK....
+....KnUUUUuK....
+....KnUKKUuK....
+...KSnnnnnnUK...
+...KUUUUUUUuK...
+...KuUKKKKuuK...
+...KuUK..KuuK...
+...KuUK..KuuK...
+...KuuK..KuuK...
+....KK....KK....
 
-sprite barrel
-size 16 16
-frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UUUUKKKKKKKKUUUU
-uuuKUnnnnnnUKuuu
-nnKunUUUUUUnuKnn
-UUKyYYYYYYYyyKuU
-UUKSnnUUUUUUuKuU
-uuKnnUUUUUUUuKuu
-UUKnnUUUUUUUuKuU
-UUKnnUUUUUUUuKuU
-UUKyYYYYYYYyyKuU
-uuKnnUUUUUUUuKuu
-UUUKnUUUUUUuKUuU
-UUUUKKKKKKKKuuyy
-UUUUUuuuuuuuuUUU
-uuuuuuuuuuuuuuuu
-
-sprite crate
-size 16 16
-frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UUKKKKKKKKKKKKUU
-uuKSnnnnnnnnUKuu
-nnKnUUUUUUUUuKUn
-UUKnUnUUUUUnuKuU
-UUKnUUnUUUnUuKuU
-uuKnUUUnUnUUuKuu
-UUKnUUUUnUUUuKuU
-UUKnUUUnUnUUuKuU
-UUKnUUnUUUnUuKuU
-uuKnUnUUUUUnuKuu
-UUKnUUUUUUUUuKuU
-UUKUuuuuuuuuuKuy
-UUKKKKKKKKKKKKuU
-uuuuuuuuuuuuuuuu
-
-sprite pot
-size 16 16
-frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
-UUUUUuUUUUUUUUUU
-uuuuKKKKKKKKuuuu
-nnUUKSnnnnUKuunn
-UUUUUKuuuuKuuuUU
-UUUUKnnnnUUKyuUU
-uuuKSnnnnnUuKuuu
-UUuKoRRRRRrrKuUU
-UUuKnnnnnnUuKuUU
-UUuKnnnnnUUuKuUU
-uuuuKnnUUUuKuuuu
-UUUUUKUuuuKUUnUU
-UUUUUUKKKKuuUUyy
-UUUUUUUuuuuUUUUU
-uuuuuuuuuuuuuuuu
-
-sprite well
-size 16 16
-frame base
-4444442444222222
-3333332433KKKK24
-333333KKKK4UUK14
-333KKK555KKKKK14
-43K555555KnYUuK2
-2K5551111KnUUuK1
-K5511bbbbbKKKK4K
-K44bbbbbbbbbb44K
-K444bccbbbbb442K
-K444444bb444422K
-K33332444421111K
-K44343332332212K
-K44343332332212K
-K33332222221111K
-3K444323333122K3
-22KK43233331KK11
-
-sprite fence_h
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hhhhhhhhhHhHhhhh
-hHhHhhKKKKGGhhhh
-hhGGhhKSnKhhhhhh
-KKKKKKKnUKKKKKKK
-nnnnnnKnUKnnnnnn
-UUUUUUKnUKUUUUUU
-KKKKKKKnUKKKKKKK
-GhGGGGKnUKGGGGGG
-KKKKKKKnUKKKKKKK
-nnnnnnKnUKnnnnnn
-UUUUUUKnUKUUUUUU
-KKKKKKKnUKKKKKKK
-GGGGGGKuuKgGGGGG
-hhhhhhKKKKhhhhhH
-hhhhhhGGhGhhhhhh
-
-sprite fence_v
-size 16 16
-frame base
-hhhhhhKnUKGhhhhh
-hhhhhhKnUKGHhhhh
-hHhHhhKnUKgGhhhh
-hhGGhKKKKKKGhhhh
-hhhhhKSnnUKGhHhH
-hhhhhKnUUuKGhhGG
-hhhhhKnUUuKGhhhh
-hhhhhKnUUuKGHhhh
-hHhhhKuuuuKGhhhh
-hhhhhKKKKKKGHhHh
-hhhhhhKnUKGhhGGh
-hhHhHhKnUKGhhhhh
-hhhGGhKnUKhhhhhh
-hhhhhhKnUKghhhhh
-hhhhhhKnUKGhhhhH
-hhhhhhKnUKGhhhhh
-
-sprite hedge
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hhhggghhhHhgghhh
-hHgHHhghhhgHhghh
-hgHhhhhgggHhhhgg
-gHhhhhGhHhhhhGGh
-hhhhGGGhhhhhGGhh
-hhGGGgGHhhGGGgGh
-GGGggGHhhhGGggGG
-GHhGGGhhhGGGGgHh
-hhhhGGGGGGgGGhhh
-hhGGGgGGGgggGGGh
-GGGggggGGgggggGG
-gGgggggggggggggg
-gggggggggggggggg
-GGGGGGGGGGGGGGGh
-hhhhhhhhHhhhhhhh
-
-sprite flowerbed
-size 16 16
-frame base
-hhhhhhhhhhhhhhhh
-hhhRhhhhhHWHhhhh
-hHRoRhhhhW5Whhhh
-hhGRGhhhhhWGhYhh
-hhGGGhvhhhGGYLYH
-hhhGhvPvhhhGGYGG
-hhhhhhvGhhhhGGhh
-hWhhhHGGhhRhHhhh
-W5WhhhGGhRoRhhhh
-hWGhhYhhhhRGHhvh
-hGGhYLYhhhGGhvPv
-hhGhHYGhhhhhhhvG
-hhhGGGGhHWHhhhGG
-hhhRhhhhW5Whhhhh
-hhRoRhhhhWGhhhhH
-hhhRGhhhHGGhhhhh
-
-sprite lamp
-size 16 16
-frame f0
-444444KKKK222222
-33333K2221K44424
-3333K322211K3324
-33333KLLLYK22224
-43333KLWOYK12222
-22432KLOOYK12442
-42222KYYYyK14334
-3424K322211K3333
-322432K32K132333
-222243K32K143332
-444243K31K122222
-333224K31K342244
-333422K31K234243
-33334K3221K33224
-3333K332211K3424
-2222211111132322
-frame f1
-444444KKKK222222
-33333K2221K44424
-3333K322211K3324
-33333KLLYYK22224
-43333KLOWYK12222
-22432KOOYyK12442
-42222KYYYyK14334
-3424K322211K3333
-322432K32K132333
-222243K32K143332
-444243K31K122222
-333224K31K342244
-333422K31K234243
-33334K3221K33224
-3333K332211K3424
-2222211111132322
-
+# Stone hearth with a mantel, the fire flickers.
 sprite hearth
-size 16 16
+size 16 24
 frame f0
-KKKKKKKKKKKKKKKK
-SnnnnnnnnnnnnnnU
-UUUUUUUUUUUUUUUu
-K54434K44K43442K
-K43KKKKKKKKKK32K
-K4K1111111111K2K
-K3K1111111111K2K
-K4K11111o1111K2K
-K4K1111oO1o11K2K
-K3K11o1OLo111K2K
-K4K11oOLLOo11K2K
-K4K1oOLLLOo11K2K
-K4K1UnuUnuuo1K2K
-K3K1uuuuuuu11K2K
-K44332323222222K
-KKKKKKKKKKKKKKKK
+..KKKKKKKKKKKK..
+.K544354443543K.
+.K433243332432K.
+.K222222222222K.
+.K544435443543K.
+.K433324332432K.
+.K222222222222K.
+.K544354443543K.
+KSnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuuuuuuuuuuuuuK
+K54KKKKKKKKKK43K
+K43K11111111K32K
+K44K1111o111K43K
+K54K11o1Oo11K43K
+K43K1oOOLo11K32K
+K44K1oOLYOo1K43K
+K54KoOLYLOoOK43K
+K43KUunUUnuuK32K
+K44KuUuuUuuuK43K
+K54KKKKKKKKKK43K
+K44544354443543K
+K33222332223322K
+.KKKKKKKKKKKKKK.
 frame f1
-KKKKKKKKKKKKKKKK
-SnnnnnnnnnnnnnnU
-UUUUUUUUUUUUUUUu
-K54434K44K43442K
-K43KKKKKKKKKK32K
-K4K1111111111K2K
-K3K1111111111K2K
-K4K11111111o1K2K
-K4K11o1111oO1K2K
-K3K11oo1oOO11K2K
-K4K1oOLoOLo11K2K
-K4K1oOLLLLOo1K2K
-K4K1UnuUnuuo1K2K
-K3K1uuuuuuu11K2K
-K44332323222222K
-KKKKKKKKKKKKKKKK
-
-sprite fountain
-size 16 16
-frame f0
-4444442444222222
-3333332433444424
-333333C24C333324
-33333C2WW2C33224
-4333C2CWWC2C2222
-224321KWCK321442
-422CKKK54KKKC334
-3KK555K43K444KK3
-K5555KK43KK4444K
-K55BBK5443KBB44K
-44BBcBKKKKBcBB42
-344cCCBBBBcBB441
-344444BBBc444221
-3333322222221111
-K44343332333212K
-2K434333233321K1
-frame f1
-4444442444222222
-3333332433444424
-33333C2243C33324
-333332CWWC423224
-433C32CWWC12C222
-224312KCWK322342
-422KKKK54KKKK334
-3KC555K43K444CK3
-K5555KK43KK4444K
-K55BBK5443KBB44K
-44BcBBKKKKcBBB42
-344BBBBBBcCCB441
-344444BBcB444221
-3333322222221111
-K44343332333212K
-2K434333233321K1
-
-sprite statue
-size 16 16
-frame base
-444444KKKK222222
-33333K5543K44424
-3333K554433K3324
-3333K54K11K3K224
-4333K54K11K3K122
-224K554KKKK32K42
-42K5KKKKKKKKK2K4
-34K4KWW5K5WWK2K2
-32K4K5W545W4K2K2
-22K4KKKKKKKKK2K1
-44K44433333222K1
-33K44433332222K3
-3KKKKKKKKKKKKKK2
-3K555444444443K3
-3K433333333222K3
-2KKKKKKKKKKKKKK1
+..KKKKKKKKKKKK..
+.K544354443543K.
+.K433243332432K.
+.K222222222222K.
+.K544435443543K.
+.K433324332432K.
+.K222222222222K.
+.K544354443543K.
+KSnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuuuuuuuuuuuuuK
+K54KKKKKKKKKK43K
+K43K11111111K32K
+K44K111o1111K43K
+K54K1o11oO11K43K
+K43K1oOLO1o1K32K
+K44K1OLYLOo1K43K
+K54KoOYLYOOoK43K
+K43KUunUUnuuK32K
+K44KuUuuUuuuK43K
+K54KKKKKKKKKK43K
+K44544354443543K
+K33222332223322K
+.KKKKKKKKKKKKKK.
 
 sprite altar
 size 16 16
 frame base
-UUUUUunnnnUUUUUU
-UyOUUuUUUUUUUOUU
-UKLKUuUUUUUUKLKU
-uKWKuKKuuKKuKWKu
-nKWKKWWKKWWKKWKn
-UK5KK5W55W4KK4KU
-KKKKKKKKKKKKKKKK
-KWWWWWWWWWWWWW5K
-KWWWWWWWWWWWW55K
-KYYYYYYYYYYYYYyK
-K5WK44444443K45K
-K5WK43333332K45K
-K5WK43333322K45K
-KyyK22222222KyyK
-KKKKKKKKKKKKKKKK
-uuuuuuuuuuuuuuuu
+................
+...L........L...
+..KOK......KOK..
+..KWK.KKKK.KWK..
+.KyYyKW44WKyYyK.
+.K555555555554K.
+.K4444YRRY4443K.
+.K4322YRRY2232K.
+.K4322YLLY2232K.
+.K4322YRRY2232K.
+.K4333YRRY3332K.
+.K4333yYYy3332K.
+.K433333333332K.
+K54444444444443K
+K32222222222221K
+.KKKKKKKKKKKKKK.
 
 sprite pew
 size 16 16
 frame base
-UUUUUunnnnUUUUUU
-UyyUUuUUUUUUUUUU
+................
 KKKKKKKKKKKKKKKK
-KSnnnnnnnnnnnnUK
-KnUUUUUUUUUUUUuK
-KnuuuuuuuuuuuuuK
-KKKKKKKKKKKKKKKK
-KSnnnnnnnnnnnnUK
-KnnnnnnnnnnnnnUK
-KUUUUUUUUUUUUUuK
-KKKKKKKKKKKKKKKK
-KnKuuuuuuuuuuKuK
-KUKuUUUUUunnnKuK
-KKKuUUUUUuUUUKKK
-UuuuUUUUUuUUUUuu
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UuUUUUUUUuUUUUUU
+UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
+SnnnnnnnnnnnnnnS
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KUuKKKKKKKKUuKKK
+KUuK......KUuK..
+KuuK......KuuK..
+.KK........KK...
+................
+................
 
-sprite sign_inn
+# Red carpet, tiles in every direction.
+sprite rug
 size 16 16
 frame base
-4444442444222222
-3KKKKKKKKKKKKKK4
-3KSnnnWWWWnnnUK3
-3KnnnKWW5WKnnUK3
-4KnnnKYLYyKKnUK1
-2KnnnKYLYyKnKUK1
-4KnnnKYLYyKKnUK3
-3KnnnKyyyyKnnUK2
-3KnnnnKKKKnnnUK2
-2KUUUUUUUUUUUuK1
-4KKKKKKnUKKKKKK1
-332113KnUK331133
-333422KnUK234243
-333342KnUK233224
-33332KKuuKK33424
-2222221111133322
+RRRRRRRYRRRRRRRR
+RRRRRRYrYRRRRRRR
+RRRRRYrRrYRRRRRR
+RRRRYrRoRrYRRRRR
+RRRYrRoyoRrYRRRR
+RRYrRoyYyoRrYRRR
+RYrRoyYLYyoRrYRR
+YrRoyYLoLYyoRrYR
+RYrRoyYLYyoRrYRR
+RRYrRoyYyoRrYRRR
+RRRYrRoyoRrYRRRR
+RRRRYrRoRrYRRRRR
+RRRRRYrRrYRRRRRR
+RRRRRRYrYRRRRRRR
+RRRRRRRYRRRRRRRR
+RRRRRRRRRRRRRRRR
 
-sprite sign_weapons
-size 16 16
-frame base
-4444442444222222
-3KKKKKKKKKKKKKK4
-3KSnnnnnnnK5nUK3
-3KnnnnnnnK5KnUK3
-4KnnnnnnK5KnnUK1
-2KnnnKnK5KnnnUK1
-4KnnnnKYKnnnnUK3
-3KnnnnyKKnnnnUK2
-3KnnnynnnnnnnUK2
-2KUUUUUUUUUUUuK1
-4KKKKKKnUKKKKKK1
-332113KnUK331133
-333422KnUK234243
-333342KnUK233224
-33332KKuuKK33424
-2222221111133322
-
-sprite sign_armor
-size 16 16
-frame base
-4444442444222222
-3KKKKKKKKKKKKKK4
-3KSnKKKKKKKKnUK3
-3KnnKCcBBBbKnUK3
-4KnnKcBYYBbKnUK1
-2KnnKcBYYBbKnUK1
-4KnnnKBBBbKnnUK3
-3KnnnnKBbKnnnUK2
-3KnnnnnKKnnnnUK2
-2KUUUUUUUUUUUuK1
-4KKKKKKnUKKKKKK1
-332113KnUK331133
-333422KnUK234243
-333342KnUK233224
-33332KKuuKK33424
-2222221111133322
-
-sprite sign_items
-size 16 16
-frame base
-4444442444222222
-3KKKKKKKKKKKKKK4
-3KSnnnnKKnnnnUK3
-3KnnnnnyynnnnUK3
-4KnnnnK5KnnnnUK1
-2KnnnKoORKnnnUK1
-4KnnnKoRRKnnnUK3
-3KnnnKRRrKnnnUK2
-3KnnnnKKKnnnnUK2
-2KUUUUUUUUUUUuK1
-4KKKKKKnUKKKKKK1
-332113KnUK331133
-333422KnUK234243
-333342KnUK233224
-33332KKuuKK33424
-2222221111133322
-
-sprite chest_closed
-size 16 16
-frame base
-4444442444222222
-3333332433444424
-3333332243333324
-333KKKKKKKKKK224
-43KSnnynnnnUuK22
-22KnUUyUUUUUuK32
-42KyYYyYYYYYyK24
-34KKKKKLKKKKKK23
-32KnUUYLYUUUuK23
-22KnUUyYyUUUuK22
-44KnUUUyUUUUuK12
-33KyYYYYYYYYyK34
-33KUuuuuuuuuuK33
-33KKKKKKKKKKKK14
-3332113222222314
-2222222222243322
-
-sprite chest_open
-size 16 16
-frame base
-4444442444222222
-333KKKKKKKKKK424
-33KyYYYYYYYYyK24
-33KUnnnnnnnnUK14
-43KUUUUUUUUUuK12
-22KKKKKKKKKKKK32
-42KnnnnnnnnnUK24
-34KnKKKKKKKKuK23
-32KnK1u1uu1KuK23
-22KyYYYYYYYYyK22
-44KnUUyLyUUUuK12
-33KnUUUyUUUUuK34
-33KyYYYYYYYYyK33
-33KKKKKKKKKKKK14
-3332113222222314
-2222222222243322
-
+# Walkable planks over water, opaque, tiles in every direction.
 sprite dock
 size 16 16
 frame base
-nSnnnnSnnnnunnnn
-nnnnnnnnn2nun2nn
-UUUUUUUUUUUuUUUU
-uuuuuuuuuuuuuuuu
-nSnnunSnnnnSnnnn
-nn2nun2nnnnnnnnn
-UUUUuUUUUUUUUUUU
-uuuuuuuuuuuuuuuu
-nSnnnnSnnnnSnnun
-2nnnnnnnnnnn2nun
-UUUUUUUUUUUUUUuU
-uuuuuuuuuuuuuuuu
-nSnnnnSunnnSnnnn
-nnnnn2nun2nnnnnn
-UUUUUUUuUUUUUUUU
-uuuuuuuuuuuuuuuu
+nnUuSnnUunnnUunn
+nUUunnUUunUnUunU
+nUUunUUUunUUUunU
+nUUunUUUuuuuuunU
+uuuunUUUunnnUunU
+SnUunUUUunUUUunU
+nUUunUUUunUUUuuu
+nUUunUUUunUUUunn
+nUUuuuuuunUUUunU
+nUUunnnUunUUUunU
+nUUunUUUunUUUunU
+nUUunUUUunUuuunU
+nUUunUUUunUnnunU
+uuuunUUUunUUUunU
+nnUunUUUunUUUunU
+nUUunUUUunUUUunU

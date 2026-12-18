@@ -1,16 +1,17 @@
 # A small piece of world map: mountains, forest, a river with bridges, a lake and the map icons.
+# Flat composition for checking sprites side by side; `c2q-art screen` shows maps as the game draws them, in layers.
 legend
 . grass
-, grass_flowers
+, grass
 " grass_tall
 = path
 s sand
 w water:f0
 b bridge_h
 B bridge_v
-t tree
-F forest
-p pine
+t tree_a
+F tree_b
+p pine_a
 M mountain
 h hill
 r rock

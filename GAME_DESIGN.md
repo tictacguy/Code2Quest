@@ -57,6 +57,11 @@ Magic is written, not learned from a list. There are twelve First Runes (IGNIS, 
 - **Trust and reputation.** Each NPC has a trust value; the party has a standing in each place. Dialogue can depend on both.
 - **Companions.** Companions approve or disapprove of choices according to their personality and comment on them. They talk among themselves after a rest.
 - **Chronicle.** Important deeds are written in the chronicle, which the player can read in the menu.
+- **Factions.** Thornwick, the Chapel of the Lantern, the Collegium, Saltmere and the Mudscrap warband each have a leader, a goal, land, stores and strength. Every day they make and use stores, friends trade, and strength follows stores. Each one regards the party in its own way: finishing a quest for one of its people raises that standing, failing lowers it. Defeat a warband's leader and the warband breaks up for good. The World page in the menu shows how each faction is doing and what it thinks of you.
+- **Regional events.** Each day at most one event may start, from `data/events.toml`: a raid on the barley stores, a wolf pack on the pasture, a blight, a trader's caravan, a vigil at the chapel. Events change faction stores, make battles more frequent on that land and move prices. Two people hear the news first; gossip does the rest, and people bring it up when you talk to them.
+- **Economy.** Shops price goods by their keeper's faction: low stores make goods dear, full stores make them cheap, events push prices up or down, and good standing gets you a discount. Travelling traders keep list prices. The shop window says when prices are up or down.
+- **Bounties.** Some events come with a bounty, offered by the person they affect while the event lasts: break up the raiders, scatter the pack, bring bitterroot for the blight. Finishing a bounty ends the event early and raises your standing. Bounties come back when their event does.
+- **While you are away.** When you load a save, the valley moves on by one game day for every eight hours of real time, up to a limit you choose in Settings (off, 1, 3 or 7 days, default 3). Gossip spreads, factions trade and events come and go; your party does not change.
 
 ## The optional model
 
@@ -70,22 +75,24 @@ With a local model running (Ollama with `qwen2.5:3b` by default), NPCs get extra
 | 1. Playable classic RPG | Done: creation, Chapter 1 maps, towns, shops, inns, chapels, battles, levels, gear, dungeons, save and load. |
 | 2. World and NPCs | Done: personalities, schedules, memories, trust, gossip, reputation, companion approval, chronicle. |
 | 3. Local model | Done: Ollama provider, orchestrator, five tasks, validation, cache, fallbacks, settings screen. |
-| 4. Living world | Partly done. See below. |
+| 4. Living world | Mostly done. See below. |
 | 5. Advanced systems | Partly done. See below. |
 | 6. Complete world | Not started: only Chapter 1 exists. |
 | 7. Polish and release | Not started. |
 
 ### Phase 4, living world
 
-Done: NPC schedules, persistent memories, information spreading through gossip, relationships that change with events, world history in the chronicle, legends told by the model when it is available.
+Done: NPC schedules, persistent memories, information spreading through gossip, relationships that change with events, a daily faction simulation (stores, strength, trade, standing, a warband that breaks up when its leader falls), regional events with consequences, prices that follow them, world history in the chronicle, legends told by the model when it is available, and bounded offline progression.
 
-To do: faction simulation, regional events, offline simulation (the world moving on while the game is closed).
+To do: diplomacy between factions (alliances, wars, changes of leadership, factions splitting or taking land), caravans and trade routes between towns, and a world larger than one valley to simulate at regional and background level.
 
 ### Phase 5, advanced systems
 
 Done: rune combinations, rune discovery through the story, procedural dungeon floors that persist (same seed, same floor, opened chests stay open), adaptive bosses, a bestiary that fills in as you fight, companion approval and banter.
 
-To do: dynamic quests generated from the world state, sentient artifacts, deeper companion autonomy (companions acting on their own goals).
+Also done: bounties, quests that the world raises through its events and that can end them.
+
+To do: quests generated from scratch out of the world state, sentient artifacts, deeper companion autonomy (companions acting on their own goals).
 
 ## Not in the game, on purpose
 
