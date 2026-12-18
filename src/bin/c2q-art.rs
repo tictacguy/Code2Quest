@@ -6,6 +6,7 @@
 //! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
 //! c2q-art screen NAME|all [--size WxH] [--text] [--out DIR]    real game screens
 //!               [--browser S]   as the browser draws them, cells of 6S x 12S pixels
+//!               [--ticks N]     after N frames (1/30 s each) of animation
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           the --bench walk, frame by frame
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! ```
@@ -460,6 +461,13 @@ fn screens(args: &[String]) {
         let dark = night(args, &mut app);
         // `--browser S`: draw as the browser does, with cells of 6S x 12S pixels and the art
         // as full-resolution images.
+        // `--ticks N`: let the screen run N frames first (animations, the title's intro).
+        for _ in 0..arg(args, "--ticks")
+            .and_then(|s| s.parse::<u32>().ok())
+            .unwrap_or(0)
+        {
+            app.tick();
+        }
         let browser = arg(args, "--browser").and_then(|s| s.parse::<usize>().ok());
         if let Some(s) = browser {
             app.surface

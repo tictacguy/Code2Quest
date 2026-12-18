@@ -29,7 +29,8 @@
 #
 # [logo]
 #   sprite    the big logo; small = the one for short canvases.
-#   y         distance from the top of the canvas (px, default 2).
+#   y         the highest the logo goes, from the top of the canvas (px, default 2).
+#             On taller canvases it comes down to end where the calm rows end.
 #   frames, frame_ms, pause_ms   as for layers.
 #   The big logo is used when it fits above the stage plus its calm rows,
 #   otherwise the small one.
