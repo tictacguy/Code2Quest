@@ -412,7 +412,12 @@ fn walk(args: &[String]) {
     });
     for i in 0..frames {
         let buf = demo::render(&app, w, h);
-        let shot = png::browser_shot(&buf, &app.surface.take_layers(), scale);
+        let shot = png::browser_shot(
+            &buf,
+            &app.surface.take_layers(),
+            &app.surface.take_veils(),
+            scale,
+        );
         png::save(&shot, &out.join(format!("{i:03}.png"))).expect("write png");
         match hold {
             Some(act) => {
@@ -463,7 +468,12 @@ fn screens(args: &[String]) {
         }
         let scale = browser_scale(args, &mut app);
         let buf = demo::render(&app, w, h);
-        let shot = png::browser_shot(&buf, &app.surface.take_layers(), scale);
+        let shot = png::browser_shot(
+            &buf,
+            &app.surface.take_layers(),
+            &app.surface.take_veils(),
+            scale,
+        );
         let suffix = if dark { "-night" } else { "" };
         let file = out.join(format!("{name}{suffix}.png"));
         png::save(&shot, &file).expect("write png");

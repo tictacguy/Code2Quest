@@ -1,6 +1,7 @@
 //! Where pixel art ends up. The cells only carry the text: art is sent as images at full
 //! resolution, shown under the text grid at a whole number of device pixels per art pixel,
-//! and the cells it covers are left as holes the image shows through.
+//! and the cells it covers are left as holes the image shows through. Text can also lie over
+//! the art on a veil: a background the art shows through, dimmed.
 
 use super::canvas::Canvas;
 use super::png::{CH, CW};
@@ -10,6 +11,9 @@ use std::cell::RefCell;
 
 /// The symbol of a cell that shows the image beneath it.
 pub const HOLE: &str = "\u{E000}";
+
+/// How opaque a veiled cell's background is, out of 255: the art under it shows, dimmed.
+pub const VEIL_ALPHA: u8 = 184;
 
 /// The least art, in pixels, an image area shows across and down: twenty 16 px tiles by
 /// twelve. The zoom is the largest whole number that still leaves this much.
@@ -29,6 +33,7 @@ pub struct Surface {
     /// Device pixels per cell, across and down.
     cell: (u32, u32),
     layers: RefCell<Vec<Layer>>,
+    veils: RefCell<Vec<Rect>>,
 }
 
 impl Default for Surface {
@@ -37,6 +42,7 @@ impl Default for Surface {
         Surface {
             cell: (CW as u32 * 2, CH as u32 * 2),
             layers: RefCell::default(),
+            veils: RefCell::default(),
         }
     }
 }
@@ -108,6 +114,36 @@ impl Surface {
     pub fn take_layers(&self) -> Vec<Layer> {
         std::mem::take(&mut self.layers.borrow_mut())
     }
+
+    /// Let the art under the cells of `area` show through their background, dimmed
+    /// (`VEIL_ALPHA`). Their text stays solid. Holes under it stay holes.
+    pub fn veil(&self, area: Rect) {
+        if !area.is_empty() {
+            self.veils.borrow_mut().push(area);
+        }
+    }
+
+    /// The veiled areas since the last call.
+    pub fn take_veils(&self) -> Vec<Rect> {
+        std::mem::take(&mut self.veils.borrow_mut())
+    }
+
+    /// A full-screen scene `art_h` pixels tall that must cover `area` like `object-fit: cover`:
+    /// the smallest whole zoom at which it fills the height, and the canvas to draw at it.
+    /// The canvas reaches a cell past every edge, so it also fills the strip the page leaves
+    /// around the grid; the browser centres it, and what lies past the window is not seen.
+    pub fn cover(&self, area: Rect, art_h: u32) -> (u32, (i32, i32)) {
+        let (cw, ch) = self.cell;
+        let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
+        let zoom = h.div_ceil(art_h.max(1)).max(1);
+        let size = |px: u32, cell: u32| (px + 2 * cell).div_ceil(zoom) as i32;
+        (zoom, (size(w, cw), size(h, ch)))
+    }
+
+    /// Show `canvas` in `area` at `zoom` device pixels per art pixel, centred on it.
+    pub fn paint_at(&self, buf: &mut Buffer, area: Rect, zoom: u32, canvas: &Canvas) {
+        self.push(buf, area, zoom.max(1), canvas.clone());
+    }
 }
 
 #[cfg(test)]
@@ -127,6 +163,31 @@ mod tests {
         assert_eq!(s.size(area), (339, 228));
         // Tiny areas still get one device pixel per art pixel.
         assert_eq!(s.zoom(Rect::new(0, 0, 2, 2)), 1);
+    }
+
+    #[test]
+    fn a_cover_fills_the_height_and_spills_a_cell_past_each_edge() {
+        let mut s = Surface::default();
+        s.set_cell_size((12, 24));
+        // 1920 x 1080: zoom 5 shows exactly 216 rows of art.
+        let (z, (w, h)) = s.cover(Rect::new(0, 0, 160, 45), 216);
+        assert_eq!(z, 5);
+        assert_eq!((w, h), ((1920 + 24) / 5 + 1, (1080 + 48) / 5 + 1));
+        // 1440 x 900: zoom 5 again, cut to 180 rows; never a smaller zoom that leaves a gap.
+        let (z, _) = s.cover(Rect::new(0, 0, 120, 37), 216);
+        assert_eq!(z, 5);
+        assert!(888 / z <= 216);
+        // A tiny area still draws.
+        assert_eq!(s.cover(Rect::new(0, 0, 1, 1), 216).0, 1);
+    }
+
+    #[test]
+    fn veils_are_kept_until_taken() {
+        let s = Surface::default();
+        s.veil(Rect::new(1, 2, 3, 4));
+        s.veil(Rect::new(0, 0, 0, 4));
+        assert_eq!(s.take_veils(), vec![Rect::new(1, 2, 3, 4)]);
+        assert!(s.take_veils().is_empty());
     }
 
     #[test]

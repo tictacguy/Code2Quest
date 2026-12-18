@@ -6,29 +6,20 @@ use super::{Art, Canvas, DrawOpts, Sprite};
 use serde::Deserialize;
 
 pub const PATH: &str = "assets/title.toml";
-/// The scene is drawn on a stage of this size, centred horizontally and standing on the
-/// bottom edge of the canvas.
+/// The scene is drawn on a stage of this size, centred on the canvas. The title fills the
+/// screen like `object-fit: cover`: the canvas is about as tall as the stage, cut at the top
+/// and bottom on wide screens, and its sides are filled by the layers that repeat.
 pub const STAGE_W: i32 = 256;
-pub const STAGE_H: i32 = 112;
+pub const STAGE_H: i32 = 216;
 
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TitleDef {
     #[serde(default)]
-    pub stage: Stage,
-    #[serde(default)]
     pub intro: Intro,
     #[serde(default, rename = "layer")]
     pub layers: Vec<Layer>,
     pub logo: Logo,
-}
-
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Stage {
-    /// Rows at the top of the stage where the logo may go.
-    #[serde(default)]
-    pub calm: i32,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -96,9 +87,6 @@ impl TitleDef {
         let mut errors = Vec::new();
         let mut err = |what: &str, msg: String| errors.push(format!("{PATH}: {what}: {msg}"));
         let range = |v: i64, lo: i64, hi: i64| (lo..=hi).contains(&v);
-        if !range(self.stage.calm.into(), 0, STAGE_H.into()) {
-            err("stage", format!("calm must be 0 to {STAGE_H}"));
-        }
         if !range(self.intro.rise.into(), 0, 128) {
             err("intro", "rise must be 0 to 128".into());
         }
@@ -132,28 +120,17 @@ impl TitleDef {
         errors
     }
 
-    /// The logo sprite for a canvas this many pixels high: the big one when it fits above the
-    /// stage and its calm rows, otherwise the small one.
-    pub fn logo_for<'a>(&'a self, art: &Art, canvas_h: i32) -> &'a str {
-        let stage_top = canvas_h - STAGE_H;
-        let big_h = art
+    /// The logo sprite for a canvas this many pixels wide: the big one when it fits with a
+    /// few pixels to spare, otherwise the small one.
+    pub fn logo_for<'a>(&'a self, art: &Art, canvas_w: i32) -> &'a str {
+        let big_w = art
             .sprite(&self.logo.sprite)
-            .map_or(i32::MAX, |s| s.height as i32);
-        if self.logo.y + big_h <= stage_top + self.stage.calm {
+            .map_or(i32::MAX, |s| s.width as i32);
+        if big_w + 8 <= canvas_w {
             &self.logo.sprite
         } else {
             &self.logo.small
         }
-    }
-}
-
-impl TitleDef {
-    /// Top of a logo `logo_h` px tall: on tall canvases it comes down to end where the calm
-    /// rows end, so it stays with the scene instead of floating at the top; never above `y`.
-    fn logo_y(&self, logo_h: i32, canvas_h: i32) -> i32 {
-        self.logo
-            .y
-            .max(canvas_h - STAGE_H + self.stage.calm - logo_h)
     }
 }
 
@@ -186,13 +163,13 @@ fn frame_at<'a>(
 
 impl TitleDef {
     /// Draw the scene `t` ms after the title opened, on a canvas of any size: the stage is
-    /// centred and stands on the bottom edge, repeating layers fill the width, and the sky's
-    /// top colour fills whatever is above the stage. The logo sits just above the end of the
-    /// calm rows, never higher than `y` from the top. `still` (reduced animations) keeps
-    /// every layer on its first frame, with no drift and no intro.
+    /// centred both ways, repeating layers fill the width, and the sky's top colour fills
+    /// whatever is above the stage. The logo is at `y` on the stage, never closer than 2 px
+    /// to the top of the canvas. `still` (reduced animations) keeps every layer on its first
+    /// frame, with no drift and no intro.
     pub fn draw(&self, art: &Art, c: &mut Canvas, t: u64, still: bool) {
         let (cw, ch) = (c.width as i32, c.height as i32);
-        let (sx, sy) = ((cw - STAGE_W) / 2, ch - STAGE_H);
+        let (sx, sy) = ((cw - STAGE_W) / 2, (ch - STAGE_H) / 2);
         let t = if still { 0 } else { t };
         // The camera comes down from the sky, easing out.
         let rise = if still || self.intro.ms == 0 {
@@ -232,7 +209,7 @@ impl TitleDef {
                 c.draw(&art.palette, sp, frame, sx + l.x, y, DrawOpts::default());
             }
         }
-        let name = self.logo_for(art, ch);
+        let name = self.logo_for(art, cw);
         if let Some(sp) = art.sprite(name) {
             let lo = &self.logo;
             let frame = if still {
@@ -245,7 +222,7 @@ impl TitleDef {
             } else {
                 sp.frames[0].name.as_str()
             };
-            let y = self.logo_y(sp.height as i32, ch);
+            let y = (sy + self.logo.y).max(2);
             c.draw(
                 &art.palette,
                 sp,
@@ -324,9 +301,6 @@ frame base
     }
 
     const GOOD: &str = r#"
-[stage]
-calm = 44
-
 [intro]
 rise = 48
 ms = 2000
@@ -365,10 +339,7 @@ frame_ms = 80
             (0, 0, false, 0.0, 1.0)
         );
         assert!(l.frames.is_empty() && l.frame_ms == 0 && l.pause_ms == 0);
-        assert_eq!(
-            (minimal.logo.y, minimal.stage.calm, minimal.intro.rise),
-            (2, 0, 0)
-        );
+        assert_eq!((minimal.logo.y, minimal.intro.rise), (2, 0));
         assert!(minimal.check(&art()).is_empty());
     }
 
@@ -419,7 +390,7 @@ frame_ms = 80
             let e = errors(&GOOD.replace(from, to));
             assert!(e.iter().any(|m| m.contains(want)), "{to}: {e:?}");
         }
-        let unknown = TitleDef::parse(&GOOD.replace("calm = 44", "calm = 44\nanchor = 1"));
+        let unknown = TitleDef::parse(&GOOD.replace("rise = 48", "rise = 48\nanchor = 1"));
         assert!(unknown.unwrap_err().contains("unknown field"));
     }
 
@@ -456,24 +427,32 @@ frame_ms = 80
     }
 
     #[test]
-    fn the_big_logo_needs_room_above_the_stage() {
+    fn the_big_logo_needs_the_width() {
         let t = TitleDef::parse(GOOD).unwrap();
         let a = art();
-        // The big logo (48 px at y 2) fits when 2 + 48 <= canvas - 112 + 44.
-        assert_eq!(t.logo_for(&a, 118), "t_logo");
-        assert_eq!(t.logo_for(&a, 117), "t_logo_small");
-        assert_eq!(t.logo_for(&a, 300), "t_logo");
-        assert_eq!(t.logo_for(&a, 60), "t_logo_small");
+        // The big logo is 4 px wide: it needs 8 more.
+        assert_eq!(t.logo_for(&a, 12), "t_logo");
+        assert_eq!(t.logo_for(&a, 11), "t_logo_small");
     }
 
     #[test]
-    fn the_logo_rests_on_the_calm_rows_of_a_tall_canvas() {
-        let t = TitleDef::parse(GOOD).unwrap();
-        // Just tall enough: the logo is at y and ends at the calm rows.
-        assert_eq!(t.logo_y(48, 118), 2);
-        // Taller: it comes down with the stage, still ending at the calm rows.
-        assert_eq!(t.logo_y(48, 300), 300 - 112 + 44 - 48);
-        // Too short for it: it never goes above y.
-        assert_eq!(t.logo_y(48, 60), 2);
+    fn the_stage_is_centred_and_the_logo_stays_on_the_canvas() {
+        let a = art();
+        // No layers, so the only ink is the logo's.
+        let t = TitleDef::parse("[logo]\nsprite = \"t_logo\"\nsmall = \"t_logo_small\"\ny = 30\n")
+            .unwrap();
+        let top_of_logo = |h: usize| {
+            let mut c = Canvas::new(40, h, crate::render::Rgb(1, 1, 1));
+            t.draw(&a, &mut c, 0, true);
+            (0..h)
+                .find(|&y| c.get(20, y) == a.palette.colors[0])
+                .unwrap()
+        };
+        // A canvas as tall as the stage shows the logo at its y.
+        assert_eq!(top_of_logo(STAGE_H as usize), 30);
+        // Shorter: the stage is cut evenly at both ends and the logo moves up with it.
+        assert_eq!(top_of_logo(STAGE_H as usize - 40), 10);
+        // Much shorter: never closer than 2 px to the top.
+        assert_eq!(top_of_logo(STAGE_H as usize - 100), 2);
     }
 }
