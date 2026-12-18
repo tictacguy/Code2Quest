@@ -453,6 +453,13 @@ impl Card {
 /// Who made the game: the second line of both credits, under the name.
 pub const CREATOR: &str = "Created by Tommaso G. Bredariol";
 
+/// How the game is made, true for the build that shows it.
+const BUILT: &str = "Built in Rust. Text panels drawn with Ratatui.";
+#[cfg(target_arch = "wasm32")]
+const HOW: &str = "This online version runs in your browser as WebAssembly.";
+#[cfg(not(target_arch = "wasm32"))]
+const HOW: &str = "Saves kept with SQLite. Optional dialogue by a local model.";
+
 /// Credits from the title screen.
 pub fn title_credits() -> Vec<String> {
     vec![
@@ -462,8 +469,8 @@ pub fn title_credits() -> Vec<String> {
         "Story, design, code and pixel art made for this project.".into(),
         "No assets from other games.".into(),
         "".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
-        "Optional dialogue by a local model through Ollama.".into(),
+        BUILT.into(),
+        HOW.into(),
         "".into(),
         "Free software under the MIT licence.".into(),
     ]
@@ -475,7 +482,7 @@ fn credits() -> Vec<String> {
         CREATOR.into(),
         "".into(),
         "Design, code, writing and pixel art made for this project.".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
+        BUILT.into(),
         "".into(),
         "The road home goes on. Your journey continues in the Vale:".into(),
         "some doors there are still closed, and something old".into(),
