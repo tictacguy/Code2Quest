@@ -18,7 +18,7 @@ grid = '''
 ~~s..:,,,,,,,,,,:.Wss~
 ~~ss.::::::::::::.ss~~
 ~~~sgsss:sss0xssss~~~~
-~~~~~~~sdssUssssq~~~~~
+~~~~~~~sDssUssssq~~~~~
 ~~~~~~~~d~~~~~~~~~~~~~
 ~~~~~~~~d~~~~~~~~~~~~~
 '''
@@ -32,6 +32,7 @@ grid = '''
 "B" = "roof_blue"
 "b" = "roof_blue_edge"
 "c" = "cat"
+"D" = "dock_shore"
 "d" = "dock"
 "g" = "gull"
 "h" = "hen"

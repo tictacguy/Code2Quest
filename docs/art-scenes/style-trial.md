@@ -6,7 +6,8 @@ them (`c2q-art walk --map saltmere --at 10,6 --frames 1 --size 160x45 --browser 
 - `style-trial/saltmere-before.png`, `style-trial/saltmere-after.png`, side by side in
   `style-trial/saltmere-before-after.png`
 - at night (`--night`): `style-trial/saltmere-after-night.png`
-- in the terminal (half blocks): `style-trial/saltmere-after-terminal.png`
+- fixes after review (trees on their trunks, the dock leaving the beach):
+  `style-trial/fix-trees-before-after.png`, `style-trial/fix-dock-before-after.png`
 - one palette per biome: `style-trial/biome-palettes.png`
 
 ## What changed
@@ -19,8 +20,11 @@ them (`c2q-art walk --map saltmere --at 10,6 --frames 1 --size 160x45 --browser 
   near black.
 - Roofs: clay barrel tiles and teal slate in staggered courses, with a ridge and an eave.
   Whitewashed walls on a stone footing, shutters, a flower box under the window.
-- Round trees built from puffs, lit from the top left, violet underneath; one has lemons.
+- Round trees built from puffs, lit from the top left, violet underneath; one has lemons. The
+  trunk runs up into the crown, so the crown sits on it.
 - The lamp is a wooden post with a paper lantern, the only East Asian touch.
+- Docks: `dock_shore` is the first plank, on sand instead of water, so no water shows where the
+  dock leaves the beach.
 - More life: hens, a sleeping cat, a gull, a crab, a washing line, flower pots, a rowboat. The
   animals and the washing have two frames (`f0`, `f1`).
 

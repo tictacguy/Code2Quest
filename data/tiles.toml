@@ -834,6 +834,17 @@ color = "oak"
 layer = "floor"
 ground = "water"
 
+# The first plank of a dock, where it leaves the beach: sand under it, not water.
+[[tile]]
+id = "dock_shore"
+sprite = "dock"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "sand"
+
 # Animals and small life: objects with two frames that play in turn.
 [[tile]]
 id = "hen"
