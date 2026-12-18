@@ -131,6 +131,18 @@ impl Content {
         &self.tiles[idx]
     }
 
+    /// Whether the party can stand at (`x`, `y`) of a grid whose tiles `tile_at` gives. That is
+    /// the tile's `walk`, except under a roof: only its top row (no roof above it) can be
+    /// walked, as the way behind the house, and the rows below block, so a house is as deep
+    /// as it looks. The one rule for the game and the reachability tests.
+    pub fn walk_at(&self, tile_at: impl Fn(i32, i32) -> Option<usize>, x: i32, y: i32) -> bool {
+        let Some(t) = tile_at(x, y) else {
+            return false;
+        };
+        let roof = |t: usize| self.tile(t).autotile == Some(Autotile::Roof);
+        self.tile(t).walk && !(roof(t) && tile_at(x, y - 1).is_some_and(roof))
+    }
+
     pub fn class(&self, id: &str) -> Option<&ClassDef> {
         self.classes.iter().find(|c| c.id == id)
     }
@@ -598,10 +610,7 @@ impl Content {
                     None => err(format!("map {id}: warp to unknown map {}", w.to)),
                     Some(t) => {
                         if t.def.generator.is_none() {
-                            let ok = t
-                                .tile_at(w.pos.0, w.pos.1)
-                                .map(|ti| self.tiles[ti].walk)
-                                .unwrap_or(false);
+                            let ok = self.walk_at(|x, y| t.tile_at(x, y), w.pos.0, w.pos.1);
                             if !ok {
                                 err(format!(
                                     "map {id}: warp lands on a blocked tile {:?} in {}",
@@ -695,10 +704,7 @@ impl Content {
             match self.maps.get(&self.start.map) {
                 None => err(format!("start: unknown map {}", self.start.map)),
                 Some(m) => {
-                    if m.tile_at(self.start.pos.0, self.start.pos.1)
-                        .map(|t| !self.tiles[t].walk)
-                        .unwrap_or(true)
-                    {
+                    if !self.walk_at(|x, y| m.tile_at(x, y), self.start.pos.0, self.start.pos.1) {
                         err("start: position is not walkable".into());
                     }
                 }

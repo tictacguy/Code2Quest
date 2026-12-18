@@ -1,5 +1,6 @@
-//! Roofs are scenery the party can walk under: only walls, doors and windows stop it. These
-//! checks keep every map honest about that, so the hero can always get behind a house.
+//! Only the top row of a roof can be walked, as the way behind a house; the rows below block, so
+//! a house is as deep as it looks. `Content::walk_at` is that rule, for the game and for these
+//! checks, which keep every map honest about it: the hero can always get behind a house.
 
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, parse_action};
@@ -70,7 +71,7 @@ fn arrivals(c: &Content) -> BTreeMap<String, Vec<(i32, i32)>> {
 
 /// Tiles reachable on foot from the given places.
 fn reachable(c: &Content, m: &MapData, from: &[(i32, i32)]) -> BTreeSet<(i32, i32)> {
-    let open = |x: i32, y: i32| m.tile_at(x, y).is_some_and(|t| c.tile(t).walk);
+    let open = |x: i32, y: i32| c.walk_at(|x, y| m.tile_at(x, y), x, y);
     let mut seen: BTreeSet<(i32, i32)> =
         from.iter().copied().filter(|&(x, y)| open(x, y)).collect();
     let mut queue: VecDeque<(i32, i32)> = seen.iter().copied().collect();
@@ -112,8 +113,9 @@ fn houses(c: &Content, m: &MapData) -> Vec<BTreeSet<(i32, i32)>> {
 }
 
 #[test]
-fn roofs_can_be_walked_under() {
+fn only_the_top_row_of_a_roof_can_be_walked() {
     let c = content();
+    // The rule needs roof tiles to be walkable in the first place.
     let blocked: Vec<&str> = c
         .tiles
         .iter()
@@ -121,6 +123,22 @@ fn roofs_can_be_walked_under() {
         .map(|t| t.id.as_str())
         .collect();
     assert!(blocked.is_empty(), "roof tiles that block: {blocked:?}");
+    let (mut top, mut lower) = (0, 0);
+    for m in c.maps.values().filter(|m| m.def.generator.is_none()) {
+        for house in houses(&c, m) {
+            for &(x, y) in &house {
+                let walk = c.walk_at(|x, y| m.tile_at(x, y), x, y);
+                if house.contains(&(x, y - 1)) {
+                    lower += 1;
+                    assert!(!walk, "({x}, {y}) is under the top row of a roof");
+                } else {
+                    top += 1;
+                    assert!(walk, "({x}, {y}) is the top row of a roof");
+                }
+            }
+        }
+    }
+    assert!(top > 0 && lower > 0, "no roofs deep enough to test");
 }
 
 #[test]
@@ -138,9 +156,10 @@ fn the_party_can_get_behind_every_house() {
         for house in houses(&c, m) {
             checked += 1;
             let &(x, y) = house.first().unwrap();
+            // The roof's top row is the way behind the house.
             if !house.iter().any(|t| seen.contains(t)) {
                 problems.push(format!(
-                    "{id}: the roof at ({x}, {y}) cannot be reached on foot"
+                    "{id}: the top of the roof at ({x}, {y}) cannot be reached on foot"
                 ));
             }
             // The row just above the roof is the way behind the house: at least one tile of
@@ -162,4 +181,36 @@ fn the_party_can_get_behind_every_house() {
         "no houses found: the check would prove nothing"
     );
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[test]
+fn the_party_walks_out_from_under_a_roof_and_not_back_in() {
+    use code2quest::app::{Ctx, STEP_FRAMES, demo};
+    use code2quest::input::Act;
+    let c = content();
+    // A tile two rows under the top of a roof in Thornwick, where an older save may stand.
+    let m = &c.maps["thornwick"];
+    let (x, y) = houses(&c, m)
+        .into_iter()
+        .flatten()
+        .find(|&(x, y)| is_roof(&c, m, x, y - 1) && is_roof(&c, m, x, y - 2))
+        .expect("a roof three rows deep");
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    app.warp("thornwick", x, y);
+    let pos = |app: &code2quest::app::App| {
+        let g = &app.session.as_ref().unwrap().g;
+        (g.x, g.y)
+    };
+    let step = |app: &mut code2quest::app::App, act| {
+        app.press(act);
+        for _ in 0..STEP_FRAMES + 1 {
+            app.tick();
+        }
+    };
+    step(&mut app, Act::Up);
+    assert_eq!(pos(&app), (x, y - 1), "stuck under the roof");
+    step(&mut app, Act::Up);
+    assert_eq!(pos(&app), (x, y - 2), "out on the top row");
+    step(&mut app, Act::Down);
+    assert_eq!(pos(&app), (x, y - 2), "the rows below the top block again");
 }
