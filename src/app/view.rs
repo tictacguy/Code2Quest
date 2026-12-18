@@ -11,7 +11,7 @@ use crate::ui::{self, INK, NIGHT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Paragraph, Widget, Wrap};
+use ratatui::widgets::{Paragraph, Widget};
 
 pub const TILE: i32 = 16;
 
@@ -121,7 +121,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let canvas = map_canvas(app, s, map_area);
     app.surface.paint(buf, map_area, &canvas);
     match side {
-        Some(r) => sidebar(app, s, buf, r),
+        Some(r) => super::sidebar::draw(app, s, buf, r),
         None => {
             let line = Rect::new(area.x, area.bottom().saturating_sub(2), area.width, 2);
             let g = &s.g;
@@ -318,160 +318,6 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         }
     }
     c
-}
-
-/// Rows of the sidebar's minimap: only when the panel has room to spare after the party,
-/// the goal and a few messages.
-fn minimap_rows(s: &Session, inner: Rect, used: u16) -> u16 {
-    let free = inner.height.saturating_sub(used + 1 + 6);
-    // Two tiles per row; no taller than the map or a third of the panel.
-    let want = (s.field.height as u16)
-        .div_ceil(2)
-        .min(inner.height / 3)
-        .min(14);
-    if free >= want && want >= 4 { want } else { 0 }
-}
-
-/// One pixel per tile around the party: the ground's colour, people in yellow, chests in
-/// gold and the hero blinking white.
-fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
-    let content = &app.ctx.content;
-    let f = &s.field;
-    let g = &s.g;
-    let (w, h) = (rect.width as i32, rect.height as i32 * 2);
-    let mut c = Canvas::new(w as usize, h as usize, INK);
-    let scene = app.ctx.art.scene_palette(f.biome.as_deref());
-    // Centre on the hero, or the whole map when it fits.
-    let start = |pos: i32, size: i32, view: i32| {
-        if size <= view {
-            -(view - size) / 2
-        } else {
-            (pos - view / 2).clamp(0, size - view)
-        }
-    };
-    let (ox, oy) = (start(g.x, f.width, w), start(g.y, f.height, h));
-    for y in 0..h {
-        for x in 0..w {
-            let (tx, ty) = (ox + x, oy + y);
-            let Some(idx) = f.tile(tx, ty) else {
-                continue;
-            };
-            let mut col = scene.named(&content.tile(idx).color);
-            if f.chest_at(tx, ty)
-                .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
-            {
-                col = ui::GOLD;
-            }
-            if f.npc_at(tx, ty).is_some() {
-                col = ui::LEMON;
-            }
-            c.set(x, y, col);
-        }
-    }
-    if (app.frame / 15).is_multiple_of(2) {
-        c.set(g.x - ox, g.y - oy, Rgb(255, 255, 255));
-    }
-    app.surface.paint_small(buf, rect, &c);
-}
-
-fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
-    let t = &app.ctx.theme;
-    let content = &app.ctx.content;
-    let g = &s.g;
-    let inner = t.frame(buf, area, &s.field.name);
-    let mut lines: Vec<Line> = vec![
-        Line::from(vec![
-            Span::styled(g.time.clock(), t.text()),
-            Span::styled(format!("  {}", g.time.phase().label()), t.dim()),
-        ]),
-        Line::styled(g.time.long(), t.dim()),
-        Line::from(vec![
-            Span::styled("Gold ", t.dim()),
-            Span::styled(g.gold.to_string(), t.gold()),
-        ]),
-        Line::from(""),
-    ];
-    for c in g.active_members() {
-        let d = c.derive(content);
-        lines.push(Line::from(vec![
-            Span::styled(format!("{:<10}", c.name), t.title()),
-            Span::styled(format!("Lv{:>2}", c.level), t.dim()),
-        ]));
-        lines.push(Line::from(vec![
-            Span::styled("HP ", t.dim()),
-            t.gauge(c.hp, d.max_hp, 8, t.hp_style(c.hp, d.max_hp)),
-            Span::styled(format!(" {:>3}/{:<3}", c.hp, d.max_hp), t.text()),
-        ]));
-        if d.max_mp > 0 {
-            lines.push(Line::from(vec![
-                Span::styled("MP ", t.dim()),
-                t.gauge(c.mp, d.max_mp, 8, t.mp()),
-                Span::styled(format!(" {:>3}/{:<3}", c.mp, d.max_mp), t.text()),
-            ]));
-        }
-        if !c.statuses.is_empty() {
-            let st: Vec<&str> = c.statuses.iter().map(|s| s.short()).collect();
-            lines.push(Line::styled(st.join(" "), t.bad()));
-        }
-    }
-    lines.push(Line::from(""));
-    if let Some((q, obj)) = current_goal(app, s) {
-        lines.push(Line::styled(q, t.accent()));
-        lines.push(Line::styled(obj, t.text()));
-        lines.push(Line::from(""));
-    }
-    // A map of the area around the party fills a tall panel, above the help line.
-    let used = lines.len() as u16;
-    let map_rows = minimap_rows(s, inner, used);
-    if map_rows > 0 {
-        let rect = Rect::new(
-            inner.x,
-            inner.bottom().saturating_sub(map_rows + 2),
-            inner.width,
-            map_rows,
-        );
-        minimap(app, s, buf, rect);
-    }
-    let room = inner
-        .height
-        .saturating_sub(used + 1 + map_rows + u16::from(map_rows > 0)) as usize;
-    if room > 0 {
-        let recent: Vec<&String> = s.log.iter().rev().take(room).collect();
-        for m in recent.into_iter().rev() {
-            lines.push(Line::styled(m.clone(), t.dim()));
-        }
-    }
-    Paragraph::new(lines)
-        .wrap(Wrap { trim: true })
-        .render(inner, buf);
-    let help = format!(
-        "{} menu  {} help",
-        app.ctx.keys.label(crate::input::Act::Menu),
-        app.ctx.keys.label(crate::input::Act::Help)
-    );
-    buf.set_stringn(
-        inner.x,
-        inner.bottom().saturating_sub(1),
-        help,
-        inner.width as usize,
-        t.dim(),
-    );
-    // A small mark when the optional model is in use (bright) or wanted but away (dim).
-    let ai = match app.ai.orch.mode() {
-        crate::ai::Mode::Offline => None,
-        crate::ai::Mode::Ready { .. } => Some(t.good()),
-        _ => Some(t.dim()),
-    };
-    if let Some(style) = ai
-        && inner.width > 24
-    {
-        buf.set_string(
-            inner.right() - 2,
-            inner.bottom().saturating_sub(1),
-            "AI",
-            style,
-        );
-    }
 }
 
 /// The first unfinished objective of the most recent active quest.

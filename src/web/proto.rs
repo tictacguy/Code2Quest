@@ -5,6 +5,7 @@
 //! ```text
 //! u8  kind = 1
 //! u8  flags          bit 0: full frame (the grid was resized or the client is new)
+//!                    bit 1: the clickable areas follow the images
 //! u8  scale          device pixels per cell pixel
 //! u8  images         how many images this frame shows, bottom first
 //! u16 cols, u16 rows
@@ -16,6 +17,9 @@
 //!     u8  zoom           device pixels per art pixel
 //!     u8  0
 //!     u16 bands          changed rows, each: u16 first row, u16 count, count x width x (r g b)
+//! if flags bit 1, the areas that can be clicked now, replacing the ones before (a full frame
+//! without it leaves none):
+//!     u8  count, count x (u16 x, y, w, h) in cells
 //! then runs of cells to the end of the message, each:
 //!     u32 first cell (row * cols + col), u16 count,
 //!     count x (u16 glyph, u8 fg r g b, u8 bg r g b)
@@ -32,7 +36,8 @@
 //!
 //! **Browser to server**, small JSON text messages: `{"t":"down"|"repeat"|"up","k":key,"m":mods,
 //! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent,
-//! "a":text_size_steps}` and `{"t":"blur"}`.
+//! "a":text_size_steps}`, `{"t":"blur"}` and `{"t":"click","x":col,"y":row}` (sent only for
+//! a click on an area the last frame said can be clicked).
 
 use crate::app::MIN_SIZE;
 use crate::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -115,6 +120,8 @@ pub struct Encoder {
     acked: u32,
     /// The images the browser shows now.
     images: Vec<Layer>,
+    /// The clickable areas the browser knows.
+    hits: Vec<Rect>,
 }
 
 impl Encoder {
@@ -134,6 +141,7 @@ impl Encoder {
             self.scale = scale;
             self.shown.clear();
             self.images.clear();
+            self.hits.clear();
         }
     }
 
@@ -155,13 +163,15 @@ impl Encoder {
         id
     }
 
-    /// The message for `buf` (which must be `cols` x `rows`), the images under it and the
-    /// veiled areas, or None if neither the cells, the images nor the ack changed.
+    /// The message for `buf` (which must be `cols` x `rows`), the images under it, the
+    /// veiled areas and the areas that can be clicked, or None if neither the cells, the
+    /// images, the clickable areas nor the ack changed.
     pub fn frame(
         &mut self,
         buf: &Buffer,
         images: &[Layer],
         veils: &[Rect],
+        hits: &[Rect],
         ack: u32,
     ) -> Option<Vec<u8>> {
         let (cols, rows) = (self.cols as usize, self.rows as usize);
@@ -205,15 +215,19 @@ impl Encoder {
             }
         }
         let images = &images[..images.len().min(u8::MAX as usize)];
+        let hits = &hits[..hits.len().min(u8::MAX as usize)];
+        // A full frame clears the page's areas, like `resize` clears ours.
+        let new_hits = hits != self.hits.as_slice();
         // A key handled with nothing to show still gets its ack back, in a header alone.
-        if runs.is_empty() && ack == self.acked && images == self.images.as_slice() {
+        if runs.is_empty() && ack == self.acked && images == self.images.as_slice() && !new_hits {
             return None;
         }
         self.acked = ack;
         let new_glyphs = self.masks.len() - self.known;
         let cells: usize = runs.iter().map(|r| r.1).sum();
         let mut out = Vec::with_capacity(14 + new_glyphs * 14 + runs.len() * 6 + cells * 8);
-        out.extend([1, u8::from(full), self.scale, images.len() as u8]);
+        let flags = u8::from(full) | (u8::from(new_hits) << 1);
+        out.extend([1, flags, self.scale, images.len() as u8]);
         out.extend(self.cols.to_le_bytes());
         out.extend(self.rows.to_le_bytes());
         out.extend(ack.to_le_bytes());
@@ -227,6 +241,15 @@ impl Encoder {
             encode_image(&mut out, img, self.images.get(i));
         }
         self.images = images.to_vec();
+        if new_hits {
+            out.push(hits.len() as u8);
+            for r in hits {
+                for v in [r.x, r.y, r.width, r.height] {
+                    out.extend(v.to_le_bytes());
+                }
+            }
+            self.hits = hits.to_vec();
+        }
         for (start, len) in runs {
             // A run never crosses 65535 cells; split it if it would.
             let mut s = start;
@@ -307,6 +330,11 @@ pub enum Input {
         adjust: i8,
     },
     Blur,
+    /// A click on the cell at column `x`, row `y`.
+    Click {
+        x: u16,
+        y: u16,
+    },
 }
 
 #[derive(serde::Deserialize)]
@@ -326,6 +354,10 @@ struct Raw {
     z: u32,
     #[serde(default)]
     a: i8,
+    #[serde(default)]
+    x: u16,
+    #[serde(default)]
+    y: u16,
 }
 
 /// The longest message the browser has a reason to send.
@@ -357,6 +389,7 @@ pub fn parse_input(text: &str) -> Option<Input> {
                 });
         }
         "blur" => return Some(Input::Blur),
+        "click" => return Some(Input::Click { x: raw.x, y: raw.y }),
         _ => return None,
     };
     let code = key_code(&raw.k)?;
@@ -443,7 +476,7 @@ mod tests {
             zoom: 4,
             canvas: c.clone(),
         };
-        let first = e.frame(&b, &[layer(&c)], &[], 0).unwrap();
+        let first = e.frame(&b, &[layer(&c)], &[], &[], 0).unwrap();
         assert_eq!(first[3], 1, "one image");
         // After the header and the new glyphs: place, size, zoom, then one band of all rows.
         let u16_at = |m: &[u8], i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
@@ -458,10 +491,10 @@ mod tests {
         // The first cell run starts at cell 0 with the hole glyph.
         assert_eq!(u16_at(cells, 6), HOLE_GLYPH);
         // Unchanged: nothing to send.
-        assert_eq!(e.frame(&b, &[layer(&c)], &[], 0), None);
+        assert_eq!(e.frame(&b, &[layer(&c)], &[], &[], 0), None);
         // One row changes: only that band goes.
         c.set(1, 2, Rgb(1, 1, 1));
-        let next = e.frame(&b, &[layer(&c)], &[], 0).unwrap();
+        let next = e.frame(&b, &[layer(&c)], &[], &[], 0).unwrap();
         let img = &next[14..];
         assert_eq!(
             (u16_at(img, 14), u16_at(img, 16), u16_at(img, 18)),
@@ -473,7 +506,7 @@ mod tests {
             "one row of three pixels, no cells"
         );
         // The image goes away: the count says so.
-        assert_eq!(e.frame(&b, &[], &[], 0).unwrap()[3], 0);
+        assert_eq!(e.frame(&b, &[], &[], &[], 0).unwrap()[3], 0);
     }
 
     #[test]
@@ -485,7 +518,7 @@ mod tests {
         b[(0, 0)].set_symbol("A");
         b[(1, 0)].set_symbol(HOLE);
         b[(2, 0)].set_symbol("B");
-        let m = e.frame(&b, &[], &[Rect::new(0, 0, 2, 1)], 0).unwrap();
+        let m = e.frame(&b, &[], &[Rect::new(0, 0, 2, 1)], &[], 0).unwrap();
         let u16_at = |i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
         let cells = 14 + usize::from(u16_at(12)) * (2 + CH) + 6;
         let ids: Vec<u16> = (0..3).map(|k| u16_at(cells + k * 8)).collect();
@@ -493,7 +526,7 @@ mod tests {
         assert_eq!(ids[1], HOLE_GLYPH, "a hole under a veil is still a hole");
         assert_eq!(ids[2] & VEIL_BIT, 0, "B is outside it");
         // The same cells without the veil are a change.
-        assert!(e.frame(&b, &[], &[], 0).is_some());
+        assert!(e.frame(&b, &[], &[], &[], 0).is_some());
     }
 
     #[test]
@@ -572,19 +605,19 @@ mod tests {
         e.resize(4, 2, 2);
         let mut b = buf(4, 2);
         b[(1, 0)].set_symbol("A").set_fg(Color::Rgb(255, 0, 0));
-        let first = e.frame(&b, &[], &[], 7).unwrap();
+        let first = e.frame(&b, &[], &[], &[], 7).unwrap();
         let (kind, flags, cols, rows, ack, glyphs) = header(&first);
         assert_eq!((kind, flags, cols, rows, ack), (1, 1, 4, 2, 7));
         assert_eq!(glyphs, 2, "space and A");
         assert_eq!(first.len(), 14 + 2 * 14 + 6 + 8 * 8);
-        assert_eq!(e.frame(&b, &[], &[], 7), None, "nothing changed");
+        assert_eq!(e.frame(&b, &[], &[], &[], 7), None, "nothing changed");
         assert_eq!(
-            e.frame(&b, &[], &[], 8).map(|m| m.len()),
+            e.frame(&b, &[], &[], &[], 8).map(|m| m.len()),
             Some(14),
             "only the new ack"
         );
         b[(3, 1)].set_symbol("▀").set_fg(Color::Rgb(1, 2, 3));
-        let next = e.frame(&b, &[], &[], 9).unwrap();
+        let next = e.frame(&b, &[], &[], &[], 9).unwrap();
         let (_, flags, _, _, _, glyphs) = header(&next);
         assert_eq!((flags, glyphs), (0, 1));
         // One run of one cell: the last one.
@@ -595,14 +628,45 @@ mod tests {
     }
 
     #[test]
+    fn clickable_areas_are_sent_when_they_change() {
+        let mut e = Encoder::new();
+        e.resize(4, 2, 1);
+        let b = buf(4, 2);
+        let areas = [Rect::new(1, 0, 2, 1), Rect::new(0, 1, 4, 1)];
+        // The first frame: the cells, then the areas after the (no) images.
+        let first = e.frame(&b, &[], &[], &areas, 0).unwrap();
+        assert_eq!(header(&first).1, 0b11, "full, with areas");
+        let glyphs = header(&first).5;
+        let at = 14 + usize::from(glyphs) * 14;
+        assert_eq!(first[at], 2);
+        let words: Vec<u16> = first[at + 1..at + 17]
+            .chunks(2)
+            .map(|w| u16::from_le_bytes([w[0], w[1]]))
+            .collect();
+        assert_eq!(words, [1, 0, 2, 1, 0, 1, 4, 1]);
+        // The same areas again: nothing to send.
+        assert_eq!(e.frame(&b, &[], &[], &areas, 0), None);
+        // None any more: a frame that says so, with no cells.
+        let gone = e.frame(&b, &[], &[], &[], 0).unwrap();
+        assert_eq!((header(&gone).1, gone.len()), (0b10, 14 + 1));
+        // After a resize the page has dropped its areas, so they are sent again.
+        e.resize(5, 2, 1);
+        e.frame(&buf(5, 2), &[], &[], &[], 0).unwrap();
+        assert_eq!(
+            header(&e.frame(&buf(5, 2), &[], &[], &areas, 0).unwrap()).1,
+            0b10
+        );
+    }
+
+    #[test]
     fn invisible_foregrounds_do_not_count_as_changes() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
         let mut b = buf(2, 1);
-        e.frame(&b, &[], &[], 0).unwrap();
+        e.frame(&b, &[], &[], &[], 0).unwrap();
         b[(0, 0)].set_fg(Color::Rgb(9, 9, 9));
         assert_eq!(
-            e.frame(&b, &[], &[], 0),
+            e.frame(&b, &[], &[], &[], 0),
             None,
             "a space shows no foreground"
         );
@@ -612,14 +676,14 @@ mod tests {
     fn a_resize_sends_a_full_frame() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
-        e.frame(&buf(2, 1), &[], &[], 0).unwrap();
+        e.frame(&buf(2, 1), &[], &[], &[], 0).unwrap();
         e.resize(3, 1, 1);
         assert_eq!(
-            e.frame(&buf(2, 1), &[], &[], 0),
+            e.frame(&buf(2, 1), &[], &[], &[], 0),
             None,
             "wrong size is refused"
         );
-        let m = e.frame(&buf(3, 1), &[], &[], 0).unwrap();
+        let m = e.frame(&buf(3, 1), &[], &[], &[], 0).unwrap();
         assert_eq!(header(&m).1, 1);
     }
 
@@ -674,6 +738,15 @@ mod tests {
             "a page that does not say has a ratio of 1"
         );
         assert_eq!(key(r#"{"t":"blur"}"#), Some(Input::Blur));
+        assert_eq!(
+            key(r#"{"t":"click","x":140,"y":41}"#),
+            Some(Input::Click { x: 140, y: 41 })
+        );
+        assert_eq!(
+            key(r#"{"t":"click","x":-1,"y":2}"#),
+            None,
+            "no negative cells"
+        );
         for junk in [
             "",
             "not json",

@@ -51,6 +51,8 @@
   let cols = 0;
   let rows = 0;
   let scale = 1;
+  // The areas that can be clicked, in cells: [x, y, w, h] each.
+  let hits = [];
   let image = null;
   // Rows changed since the last paint.
   let dirtyTop = Infinity;
@@ -235,6 +237,7 @@
     const sc = v.getUint8(2);
     const ack = v.getUint32(8, true);
     const images = v.getUint8(3);
+    const flags = v.getUint8(1);
     let o = 14;
     for (let n = v.getUint16(12, true); n > 0; n--) {
       glyphs[v.getUint16(o, true)] = new Uint8Array(buf.slice(o + 2, o + 2 + CH));
@@ -257,6 +260,16 @@
     }
     for (let i = images; i < layers.length; i++) {
       layers[i].canvas.hidden = true;
+    }
+    if (flags & 1) {
+      hits = [];
+    }
+    if (flags & 2 && o < v.byteLength) {
+      hits = [];
+      for (let n = v.getUint8(o++); n > 0 && o + 8 <= v.byteLength; n--, o += 8) {
+        hits.push([0, 2, 4, 6].map((k) => v.getUint16(o + k, true)));
+      }
+      canvas.style.cursor = "";
     }
     stats.images = images;
     const px = image.data;
@@ -507,7 +520,39 @@
     full.blur();
     toggleFullscreen();
   });
-  canvas.addEventListener("dblclick", toggleFullscreen);
+  // The cell under the mouse, and the clickable area there if there is one.
+  function cellAt(e) {
+    const r = canvas.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) {
+      return null;
+    }
+    const x = Math.floor(((e.clientX - r.left) * cols) / r.width);
+    const y = Math.floor(((e.clientY - r.top) * rows) / r.height);
+    return { x, y };
+  }
+  function hitAt(e) {
+    const c = cellAt(e);
+    return c && hits.some(([x, y, w, h]) => c.x >= x && c.x < x + w && c.y >= y && c.y < y + h)
+      ? c
+      : null;
+  }
+  canvas.addEventListener("mousemove", (e) => {
+    canvas.style.cursor = hitAt(e) ? "pointer" : "";
+  });
+  // A click on a button of the game does what its key does. Only those clicks are sent.
+  canvas.addEventListener("click", (e) => {
+    const c = hitAt(e);
+    if (c) {
+      send({ t: "click", x: c.x, y: c.y });
+    }
+  });
+  // A double click toggles full screen, except on a button: two quick clicks there are two
+  // presses of it.
+  canvas.addEventListener("dblclick", (e) => {
+    if (!hitAt(e)) {
+      toggleFullscreen();
+    }
+  });
   const fullChanged = () => {
     const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     full.textContent = on ? "Exit full screen" : "Full screen";
