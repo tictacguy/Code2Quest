@@ -108,3 +108,39 @@ def replace_block(text, block):
         sep = '\n' if text[m.end():m.end() + 1] not in ('', '\n') else ''
         return text[:m.start()] + block + sep + text[m.end():]
     return text.rstrip('\n') + '\n\n' + block
+
+
+def load_palette():
+    """{key: (r, g, b)} from assets/palette.toml."""
+    import tomllib
+    with open(os.path.join(ROOT, 'assets', 'palette.toml'), 'rb') as fh:
+        cols = tomllib.load(fh)['color']
+    return {c['key']: tuple(int(c['hex'][i:i + 2], 16) for i in (1, 3, 5)) for c in cols}
+
+
+def write_png(path, g, pal, scale=1):
+    """A key grid as an RGBA PNG ('.' transparent), each pixel scale x scale. Standard library only."""
+    import struct
+    import zlib
+    h, w = len(g), len(g[0])
+    raw = bytearray()
+    for row in g:
+        line = bytearray()
+        for c in row:
+            px = bytes((0, 0, 0, 0)) if c == '.' else bytes(pal[c]) + b'\xff'
+            line += px * scale
+        for _ in range(scale):
+            raw += b'\x00' + line
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+    with open(path, 'wb') as fh:
+        fh.write(b'\x89PNG\r\n\x1a\n')
+        fh.write(chunk(b'IHDR', struct.pack('>IIBBBBB', w * scale, h * scale, 8, 6, 0, 0, 0)))
+        fh.write(chunk(b'IDAT', zlib.compress(bytes(raw), 9)))
+        fh.write(chunk(b'IEND', b''))
+
+
+def overlay(base, top):
+    """Draw one key grid over another ('.' in top lets the base show)."""
+    return [[t if t != '.' else b for b, t in zip(rb, rt)] for rb, rt in zip(base, top)]

@@ -1,7 +1,7 @@
 """The hero by class: 24x26 figures built from layered parts (hair, face, armour, cloth, weapon).
 A dark line goes where a front part meets a back one, light comes from the top left, and the
 outer outline is drawn last. Hair (u U n), skin (k s S) and the player's colour (b B c) keep the
-hero's recolour keys. Front view (down_0) only for now."""
+hero's recolour keys. Front (down_0) and back (up_0) views for now."""
 from common import bayer
 
 RAMPS = {
@@ -325,9 +325,191 @@ def paladin():
 
 
 
+# ---------- back views (up_0): what is carried on the back now covers the body, and sides swap ----------
+HAIR_BACK = [(1, 9, 11), (2, 7, 11), (3, 6, 11), (4, 5, 11), (5, 5, 11), (6, 5, 11), (7, 5, 11), (8, 6, 11),
+             (9, 7, 11)]
+
+
+def head_back(f, spikes=True):
+    f.spans('neck', 11, 'neck', [(10, 10, 11)], light=-.6)
+    f.spans('hair', 13, 'hair', HAIR_BACK, light=.2)
+    for p in (SPIKES if spikes else []):
+        f.fill('hair', 13, 'hair', [p], light=.1)
+    for (x, y) in [(8, 4), (11, 3), (14, 5), (10, 7), (15, 7)]:     # a few strands
+        f.fill('hair', 13, 'hair', [(x, y)], flat='u')
+
+
+def finish_back(f, extra=()):
+    f.lines(skip=SKIP | set(extra))
+    for y in range(f.h):
+        for x in range(f.w):
+            if f.part[y][x] == 'arm' and f.key[y][x] != 'K':
+                f.key[y][x] = '3' if (x + y) % 2 else '2'
+
+
+def warrior_back():
+    f = Fig(24, 26)
+    f.spans('legs', 3, 'trousers', [(y, 9, 10) for y in range(19, 23)])
+    f.spans('boots', 4, 'leather', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    f.spans('skirt', 5, 'cloth', [(17, 8, 11), (18, 8, 11), (19, 8, 11), (20, 8, 11)], light=.1)
+    f.spans('torso', 6, 'steel', [(y, 9, 11) for y in range(10, 16)], light=0)
+    f.spans('belt', 7, 'leather', [(16, 9, 11)], light=.1)
+    f.spans('arm', 8, 'mail', [(y, 6, 7) for y in range(12, 18)])
+    f.spans('glove', 9, 'leather', [(17, 6, 7), (18, 6, 7), (19, 6, 7)], light=.2)
+    f.spans('pauldron', 10, 'steel', [(10, 5, 7), (11, 5, 7), (12, 5, 7), (13, 6, 7)], light=.25)
+    head_back(f)
+    blade = []
+    for (x, y) in line(6, 8, 19, 23):
+        blade += [(x, y), (x + 1, y)]
+    f.fill('blade', 12, 'steel', blade, light=.3)
+    gd = line(8, 8, 2, 6)
+    f.fill('guard', 14, 'gold', gd + [(x, y + 1) for (x, y) in gd])
+    f.fill('grip', 14, 'grip', line(5, 6, 3, 2) + [(x - 1, y) for (x, y) in line(5, 6, 3, 2)])
+    f.fill('pommel', 14, 'gold', [(2, 0), (3, 0), (2, 1), (3, 1)], light=.3)
+    finish_back(f)
+    return f.outer()
+
+
+def mage_back():
+    f = Fig(24, 26)
+    f.fill('staff', 0, 'wood', [(20, y) for y in range(5, 26)])
+    f.fill('orb', 1, 'crystal', [(19, 2), (20, 2), (21, 2), (19, 3), (20, 3), (21, 3), (20, 1), (20, 4)], light=.3)
+    f.spans('robe', 5, 'cloth', [(y, 8, 11) for y in range(10, 22)] + [(22, 7, 11), (23, 7, 11), (24, 6, 11), (25, 6, 11)], light=0)
+    f.spans('belt', 7, 'gold', [(16, 9, 11)], light=.2)
+    f.spans('sleeve', 8, 'cloth', [(11, 6, 7), (12, 5, 7), (13, 5, 7), (14, 5, 7), (15, 4, 7), (16, 4, 7)], light=.2)
+    f.spans('hand', 9, 'skin', [(17, 5, 6)], light=.3)
+    f.spans('hood', 14, 'cloth', [(0, 9, 11), (1, 7, 11), (2, 6, 11), (3, 5, 11), (4, 5, 11), (5, 4, 11), (6, 4, 11),
+                                  (7, 4, 11), (8, 4, 11), (9, 5, 11), (10, 6, 11), (11, 8, 11), (12, 9, 11), (13, 10, 11)],
+            light=.1)
+    f.fill('hood', 14, 'cloth', [(11, 0), (12, 0)], light=.2)
+    finish_back(f)
+    f.px(20, 2, 'C')
+    return f.outer()
+
+
+def priest_back():
+    f = Fig(24, 26)
+    f.fill('staff', 0, 'wood', [(3, y) for y in range(13, 20)])
+    f.fill('orb', 1, 'steel', [(2, 10), (3, 10), (4, 10), (2, 11), (3, 11), (4, 11), (2, 12), (3, 12), (4, 12),
+                               (3, 9), (1, 11), (5, 11)], light=.3)
+    f.spans('robe', 5, 'white', [(y, 8, 11) for y in range(10, 22)] + [(22, 7, 11), (23, 7, 11), (24, 7, 11), (25, 7, 11)], light=.1)
+    f.spans('belt', 7, 'gold', [(16, 9, 11)], light=.2)
+    f.spans('sleeve', 8, 'white', [(11, 6, 7), (12, 6, 7), (13, 5, 7), (14, 5, 7), (15, 5, 7), (16, 5, 7)], light=.3)
+    f.spans('hand', 9, 'skin', [(17, 6, 6)], light=.3)
+    head_back(f, spikes=False)
+    f.spans('hood', 12, 'cloth', [(10, 8, 11), (11, 9, 11)], light=.1)       # the stole falls over the shoulders
+    finish_back(f)
+    for x in range(5, 19):
+        if f.part[3][x] == 'hair' and f.key[3][x] != 'K':
+            f.px(x, 3, 'Y')                                                     # the circlet, seen from behind
+    return f.outer()
+
+
+def thief_back():
+    f = Fig(24, 26)
+    legs(f, boots='dark', trousers='dark')
+    f.spans('torso', 6, 'leather', [(y, 9, 11) for y in range(10, 16)], light=.1)
+    f.spans('tunic', 6, 'cloth', [(17, 9, 11), (18, 9, 11)], light=.1)
+    f.spans('belt', 7, 'dark', [(16, 9, 11)], light=.1)
+    f.spans('sleeve', 8, 'dark', [(y, 7, 7) for y in range(12, 17)], light=.2)
+    f.spans('hand', 9, 'leather', [(17, 7, 7)], light=.2)
+    for x0 in (6, 17):
+        f.fill('blade', 10, 'steel', [(x0, 17), (x0, 18), (x0, 19)], light=.3)
+        f.fill('guard', 10, 'gold', [(x0 - 1, 16), (x0, 16), (x0 + 1, 16)])
+    head_back(f)
+    f.spans('cowl', 14, 'dark', [(9, 7, 11), (10, 6, 11), (11, 6, 11), (12, 7, 9)], light=.2)
+    f.fill('scarf', 15, 'cloth', [(11, 8), (12, 8), (10, 9), (13, 9), (12, 10), (13, 11), (12, 12), (13, 13)], light=.1)
+    finish_back(f, [('torso', 'cowl')])
+    return f.outer()
+
+
+def peddler_back():
+    f = Fig(24, 26)
+    legs(f)
+    f.spans('skirt', 5, 'leather', [(17, 8, 11), (18, 8, 11), (19, 8, 11)], light=.2)
+    f.spans('torso', 6, 'leather', [(y, 9, 11) for y in range(10, 17)], light=.2)
+    f.spans('sleeve', 8, 'cloth', [(y, 7, 7) for y in range(11, 16)] + [(11, 6, 6)], light=.2)
+    f.spans('hand', 9, 'skin', [(16, 7, 7)], light=.3)
+    head_back(f, spikes=False)
+    f.spans('pack', 14, 'wood', [(y, 5, 11) for y in range(7, 19)], light=.3)
+    f.spans('roll', 15, 'cloth', [(5, 5, 11), (6, 4, 11)], light=.2)
+    f.spans('flap', 15, 'leather', [(8, 7, 11), (9, 7, 11), (10, 8, 11)], light=.2)
+    finish_back(f, [('pack', 'flap')])
+    for y in (12, 16):
+        f.px(11, y, 'Y'); f.px(12, y, 'Y')
+    return f.outer()
+
+
+def brawler_back():
+    f = Fig(24, 26)
+    f.spans('legs', 3, 'white', [(y, 8, 10) for y in range(18, 23)], light=-.1)
+    f.spans('boots', 4, 'dark', [(23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    f.spans('torso', 6, 'cloth', [(y, 9, 11) for y in range(10, 16)], light=.1)
+    f.spans('belt', 7, 'dark', [(16, 8, 11), (17, 8, 11)], light=.1)
+    f.fill('belt', 7, 'dark', [(13, 18), (14, 19), (13, 20)], light=0)                # the sash knot hangs
+    f.spans('arm', 8, 'skin', [(10, 7, 8), (11, 6, 8), (12, 6, 7), (13, 6, 7), (14, 6, 7), (15, 6, 7)], light=.3)
+    f.spans('fist', 9, 'bandage', [(16, 5, 7), (17, 5, 7), (18, 5, 7)], light=.2)
+    head_back(f)
+    f.spans('band', 14, 'cloth', [(4, 5, 11)], light=.1)
+    f.fill('band', 14, 'cloth', [(11, 5), (12, 5), (11, 6), (12, 7), (13, 8), (11, 7), (10, 8), (10, 9)], light=0)
+    finish_back(f)
+    for y in range(f.h):
+        for x in range(f.w):
+            if f.part[y][x] == 'arm' and f.key[y][x] != 'K':
+                f.key[y][x] = 's' if x > 11 else 'S'
+    return f.outer()
+
+
+def ranger_back():
+    f = Fig(24, 26)
+    legs(f)
+    f.spans('cloak', 8, 'green', [(10, 6, 11), (11, 5, 11)] + [(y, 6, 11) for y in range(12, 21)] + [(21, 7, 11)],
+            light=.1)
+    f.spans('hand', 9, 'leather', [(18, 5, 5)], light=.2)
+    head_back(f, spikes=False)
+    f.spans('hood', 12, 'green', [(9, 7, 11), (10, 8, 11)], light=0)
+    bow = line(4, 2, 2, 8) + line(2, 8, 2, 14) + line(2, 14, 5, 20)
+    f.fill('bow', 13, 'wood', bow + [(x + 1, y) for (x, y) in bow], light=.2)
+    f.fill('string', 12, 'white', [(5, y) for y in range(3, 20)], light=.2)
+    f.fill('quiver', 14, 'leather', [(x, y) for y in range(3, 13) for x in (17, 18)], light=.2)
+    for x in (16, 17, 18, 19):
+        f.px(x, 2, 'W' if x % 2 else 'R', z=14, name='quiver')
+    finish_back(f, [('cloak', 'hood'), ('bow', 'string')])
+    return f.outer()
+
+
+def paladin_back():
+    f = Fig(24, 26)
+    f.spans('legs', 3, 'steel', [(y, 9, 10) for y in range(19, 23)], light=.3)
+    f.spans('boots', 4, 'steel', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    f.spans('torso', 6, 'steel', [(y, 9, 11) for y in range(10, 16)], light=.3)
+    f.spans('arm', 8, 'steel', [(y, 7, 7) for y in range(12, 17)], light=.4)
+    f.fill('blade', 9, 'steel', [(17, y) for y in range(17, 24)], light=.4)
+    f.fill('guard', 9, 'gold', [(16, 16), (17, 16), (18, 16)])
+    f.spans('cape', 9, 'cloth', [(y, 8, 11) for y in range(11, 22)] + [(22, 9, 11)], light=0)
+    f.spans('pauldron', 10, 'steel', [(10, 5, 8), (11, 5, 8), (12, 6, 8)], light=.45)
+    shield = [(x, y) for y in range(12, 22) for x in range(3, 9)
+              if not ((y >= 19 and (x - 3 < y - 18 or 8 - x < y - 18)))]
+    f.fill('shield', 12, 'leather', shield, light=.2)
+    head_back(f)
+    finish_back(f, [('cape', 'torso')])
+    for (x, y) in shield:
+        if (x in (3, 8) or y == 12) and f.key[y][x] != 'K':
+            f.px(x, y, '3')                                                    # the steel rim, from behind
+    for y in (14, 18):
+        for x in range(4, 8):
+            f.px(x, y, 'r')                                                    # the straps
+    return f.outer()
+
+
 CLASSES = {'warrior': warrior, 'mage': mage, 'priest': priest, 'thief': thief, 'merchant': peddler,
            'martial_artist': brawler, 'ranger': ranger, 'paladin': paladin}
 
 
-def figures():
-    return {cid: make() for cid, make in CLASSES.items()}
+BACKS = {'warrior': warrior_back, 'mage': mage_back, 'priest': priest_back, 'thief': thief_back,
+         'merchant': peddler_back, 'martial_artist': brawler_back, 'ranger': ranger_back, 'paladin': paladin_back}
+
+
+def figures(view='down'):
+    table = CLASSES if view == 'down' else BACKS
+    return {cid: make() for cid, make in table.items()}
