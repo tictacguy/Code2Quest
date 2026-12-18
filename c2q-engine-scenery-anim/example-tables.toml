@@ -1,0 +1,20 @@
+shadow = false
+
+# Example only, not part of the PR.
+[anim.hen]
+ticks = [26, 7]
+
+[anim.gull]
+ticks = [11, 11]
+
+[anim.crab]
+ticks = [30, 5]
+
+[anim.cat]
+ticks = [70, 18]
+
+[anim.washing]
+ticks = [17, 13]
+
+[anim.water]
+ticks = 20
