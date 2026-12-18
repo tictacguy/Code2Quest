@@ -809,6 +809,7 @@ impl App {
     /// Start a game: the map and its opening scene.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
         g.catch_up_chapters(&self.ctx.content);
+        g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();
         self.ai_warm = true;
