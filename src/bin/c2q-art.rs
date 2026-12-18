@@ -16,6 +16,10 @@
 //!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
 //!
+//! `--biome ID` draws in the colours of `assets/palettes/ID.toml`. On `sheet`, `sprite` and
+//! `compose` every sprite takes them; on `screen` and `walk` every map is given that biome,
+//! so its scenery takes them and people keep the base palette, as in the game.
+//!
 //! A scene file:
 //!
 //! ```text
@@ -62,6 +66,38 @@ fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
     true
 }
 
+/// `--biome ID`: the biome to draw with, which must have a file in `assets/palettes/`.
+fn biome(args: &[String], art: &Art) -> Option<String> {
+    let id = arg(args, "--biome")?;
+    if !art.biomes.contains_key(&id) {
+        let known: Vec<&str> = art.biomes.keys().map(String::as_str).collect();
+        eprintln!(
+            "error: no biome {id} (assets/palettes/{id}.toml); there are: {}",
+            if known.is_empty() {
+                "none".to_string()
+            } else {
+                known.join(", ")
+            }
+        );
+        std::process::exit(1);
+    }
+    Some(id)
+}
+
+/// The game's context, with every map given the `--biome` if there is one.
+fn boot(args: &[String]) -> code2quest::app::Ctx {
+    let mut ctx = code2quest::app::Ctx::boot(None).unwrap_or_else(|e| {
+        eprintln!("{}", e.join("\n"));
+        std::process::exit(1);
+    });
+    if let Some(id) = biome(args, &ctx.art) {
+        for m in ctx.content.maps.values_mut() {
+            m.def.biome = Some(id.clone());
+        }
+    }
+    ctx
+}
+
 fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
     let mut cx = x;
     for ch in text.chars() {
@@ -88,6 +124,7 @@ fn main() {
             std::process::exit(1);
         }
     };
+    let palette = art.scene_palette(biome(&args, &art).as_deref());
     let scale: usize = arg(&args, "--scale")
         .and_then(|s| s.parse().ok())
         .unwrap_or(4);
@@ -141,7 +178,7 @@ fn main() {
                     for ty in (0..height).step_by(t.height) {
                         for tx in (0..width).step_by(t.width) {
                             canvas.draw_frame(
-                                &art.palette,
+                                palette,
                                 t,
                                 &t.frames[0],
                                 tx as i32,
@@ -165,7 +202,7 @@ fn main() {
                     let mut x = pad as i32;
                     for f in &s.frames {
                         canvas.draw_frame(
-                            &art.palette,
+                            palette,
                             s,
                             f,
                             x,
@@ -188,7 +225,7 @@ fn main() {
                 .unwrap_or_else(|| panic!("no sprite {name}"));
             let frame = arg(&args, "--frame").unwrap_or_else(|| s.frames[0].name.clone());
             let mut canvas = Canvas::new(s.width, s.height, art.color("stone-1"));
-            canvas.draw(&art.palette, s, &frame, 0, 0, DrawOpts::default());
+            canvas.draw(palette, s, &frame, 0, 0, DrawOpts::default());
             let out = PathBuf::from(
                 arg(&args, "--out").unwrap_or_else(|| format!("target/art/{name}-{frame}.png")),
             );
@@ -292,7 +329,7 @@ fn main() {
                     for x in 0..cw as i32 {
                         let i = ((y - by).clamp(0, sh - 1) * sw + edge(x - bx)) as usize;
                         if let Some(p) = f.pixels[i] {
-                            canvas.set(x, y, art.palette.colors[p as usize]);
+                            canvas.set(x, y, palette.colors[p as usize]);
                         }
                     }
                 }
@@ -307,7 +344,7 @@ fn main() {
                         .sprite(name)
                         .unwrap_or_else(|| panic!("no sprite {name}"));
                     canvas.draw(
-                        &art.palette,
+                        palette,
                         s,
                         frame,
                         x as i32 * 16,
@@ -322,7 +359,7 @@ fn main() {
                     .unwrap_or_else(|| panic!("no sprite {name}"));
                 let ox = x * 16 + 8 - s.width as i32 / 2;
                 let oy = y * 16 + 16 - s.height as i32;
-                canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
+                canvas.draw(palette, s, &frame, ox, oy, DrawOpts::default());
             }
             for (repeat, name, frame, x, y) in ats {
                 let s = art
@@ -332,7 +369,7 @@ fn main() {
                 let first = if repeat { x.rem_euclid(sw) - sw } else { x };
                 let last = if repeat { cw as i32 } else { x + 1 };
                 for ox in (first..last).step_by(sw.max(1) as usize) {
-                    canvas.draw(&art.palette, s, &frame, ox, y, DrawOpts::default());
+                    canvas.draw(palette, s, &frame, ox, y, DrawOpts::default());
                 }
             }
             let stem = std::path::Path::new(file)
@@ -368,7 +405,7 @@ fn browser_scale(args: &[String], app: &mut code2quest::app::App) -> usize {
 /// it. With `--map ID --at X,Y --hold DIR` the hero starts there instead and holds one
 /// direction.
 fn walk(args: &[String]) {
-    use code2quest::app::{Ctx, demo};
+    use code2quest::app::demo;
     use code2quest::input::Act;
     let (w, h) = arg(args, "--size")
         .and_then(|s| {
@@ -379,11 +416,7 @@ fn walk(args: &[String]) {
     let frames: u32 = arg(args, "--frames")
         .and_then(|s| s.parse().ok())
         .unwrap_or(60);
-    let ctx = Ctx::boot(None).unwrap_or_else(|e| {
-        eprintln!("{}", e.join("\n"));
-        std::process::exit(1);
-    });
-    let mut app = demo::village(ctx);
+    let mut app = demo::village(boot(args));
     let mut walker = demo::Walker::default();
     let scale = browser_scale(args, &mut app);
     let default_out = if night(args, &mut app) {
@@ -434,7 +467,7 @@ fn walk(args: &[String]) {
 
 /// Render real game screens as the browser shows them and save them as PNG (and text).
 fn screens(args: &[String]) {
-    use code2quest::app::{Ctx, demo};
+    use code2quest::app::demo;
     let which = args.get(1).cloned().unwrap_or_else(|| "all".into());
     let (w, h) = arg(args, "--size")
         .and_then(|s| {
@@ -450,14 +483,7 @@ fn screens(args: &[String]) {
         vec![which.as_str()]
     };
     for name in names {
-        let ctx = match Ctx::boot(None) {
-            Ok(c) => c,
-            Err(e) => {
-                eprintln!("{}", e.join("\n"));
-                std::process::exit(1);
-            }
-        };
-        let mut app = demo::screen(ctx, name);
+        let mut app = demo::screen(boot(args), name);
         let dark = night(args, &mut app);
         // `--ticks N`: let the screen run N frames first (animations, the title's intro).
         for _ in 0..arg(args, "--ticks")

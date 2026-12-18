@@ -19,7 +19,7 @@ A new look tried on one scene, the Saltmere square, and a hero sprite for each c
 - Ground is one 64x64 texture per terrain instead of 16x16 tiles, so no grid shows. Grass has
   sunlit and shaded patches with a dither between them and small tufts; the path has pebbles;
   sand is pale with wind ripples; the sea is teal with deeper patches and small waves that drift.
-- Outlines and shadows lean to indigo and violet (`summer-ink`, `summer-shade`) instead of
+- Outlines and shadows lean to indigo and violet (`line-ink`, `line-shade`) instead of
   near black.
 - Roofs: clay barrel tiles and teal slate in staggered courses, with a ridge and an eave.
   Whitewashed walls on a stone footing, shutters, a flower box under the window.
@@ -45,8 +45,10 @@ too tall, so every person was redrawn at the world's scale: see `world-scale.md`
 
 ## The palette
 
-Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
-with `summer-`) and `blush`. Wood, flame, gold and skin are shared with the rest of the game.
+Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`) and `blush`.
+Wood, flame, gold and skin are shared with the rest of the game. The 23 were first named
+`summer-*`; they are now the scenery materials (`line`, `foliage`, `water`, `sand`, `soil`,
+`clay`, `slate`, `plaster`) that biomes recolour, see the palette section of `docs/ART_GUIDE.md`.
 
 Rules for every zone:
 

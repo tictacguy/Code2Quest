@@ -155,6 +155,27 @@ def window():
     return [('base', [list(r) for r in rows])]
 
 
+def door():
+    """A door for a person of 16x18: 12x20 with its frame, teal planks like the shutters, two
+    iron bands and a brass handle, on a stone step. Anchored at the bottom of the wall tile, it
+    rises 8 pixels into the wall row above."""
+    plank, band = '.mUdVVQVVQVVQUm.', '.mU3222222222Um.'
+    rows = ['................'] * 2 + [
+        '.mmmmmmmmmmmmmm.',
+        '.mnnnnnnnnnnnnm.',
+        '.mUUUUUUUUUUUUm.',
+        '.mUmmmmmmmmmmUm.',
+        plank, plank, band, plank, plank, plank, plank, plank,
+        '.mUdVVQVVQVYQUm.',
+        plank, band, plank, plank, plank,
+        '.mUQQQQQQQQQQUm.',
+        '.m444444444444m.',
+        'm45555555555554m',
+        'm33333333333333m',
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
 def chimney():
     rows = ["................"] * 3 + [
         "...mmmmmmmmmm...",
@@ -287,6 +308,9 @@ def tree(seed, fruit):
 
 
 # ---------- animals, two frames each ----------
+# Bodies use base keys (cream, stone, red, flame, ember, gold, tan), not the scenery
+# materials, so a biome that recolours roofs or plaster leaves the hens alone. Only the
+# lines (m, l) follow the biome, as on every tile.
 HEN0 = [
     "................",
     "................",
@@ -294,15 +318,15 @@ HEN0 = [
     "................",
     "................",
     "........mm......",
-    ".......mNNm.....",
-    "......mwwwm.....",
-    "......mwmwYm....",
-    ".mm...mwwwYYm...",
-    "mwxm..mwwwm.....",
-    "mwwxmmwwwxm.....",
-    ".mwwwwwwwxm.....",
-    ".mxwwwwwxxm.....",
-    "..mxxxxxxm......",
+    ".......mRRm.....",
+    "......mWWWm.....",
+    "......mWmWYm....",
+    ".mm...mWWWYYm...",
+    "mW4m..mWWWm.....",
+    "mWW4mmWWW4m.....",
+    ".mWWWWWWW4m.....",
+    ".m4WWWWW44m.....",
+    "..m444444m......",
     "....mY.mY.......",
 ]
 HEN1 = [
@@ -315,12 +339,12 @@ HEN1 = [
     "................",
     "................",
     ".mm.............",
-    "mwxm............",
-    "mwwxmmmmmm......",
-    ".mwwwwwwwwmm....",
-    ".mxwwwwwwwNNm...",
-    "..mxxxxwwmwmYm..",
-    "....mxxmmwwmYYm.",
+    "mW4m............",
+    "mWW4mmmmmm......",
+    ".mWWWWWWWWmm....",
+    ".m4WWWWWWWRRm...",
+    "..m4444WWmWmYm..",
+    "....m44mmWWmYYm.",
     "....mY.mY.mm....",
 ]
 CAT0 = [
@@ -334,15 +358,15 @@ CAT0 = [
     "................",
     "................",
     "..mm.mm.........",
-    ".mnqmnqm........",
-    ".mqqqqqmmmmmm...",
-    ".mmqmqqqnqnqqm..",
-    ".mqqqqqnqnqqqnm.",
-    "..mnnqqqqqqqnnm.",
+    ".mnOmnOm........",
+    ".mOOOOOmmmmmm...",
+    ".mmOmOOOnOnOOm..",
+    ".mOOOOOnOnOOOnm.",
+    "..mnnOOOOOOOnnm.",
     "...mmmmmmmmmmm..",
 ]
 CAT1 = [r for r in CAT0]
-CAT1 = CAT1[:13] + [".mqqqqqnqnqqqnmm", "..mnnqqqqqqqnnmn", "...mmmmmmmmmmmm."]
+CAT1 = CAT1[:13] + [".mOOOOOnOnOOOnmm", "..mnnOOOOOOOnnmn", "...mmmmmmmmmmmm."]
 CRAB0 = [
     "................",
     "................",
@@ -354,20 +378,20 @@ CRAB0 = [
     "................",
     "................",
     "...mm......mm...",
-    "..mqNm....mNqm..",
-    "..mNm.mmmm.mNm..",
-    "...mmmqqqqmmm...",
-    "....mNmNNmNm....",
-    "...mNmNNNNmNm...",
+    "..mOom....moOm..",
+    "..mom.mmmm.mom..",
+    "...mmmOOOOmmm...",
+    "....momoomom....",
+    "...momoooomom...",
     "...m.mmmmmm.m...",
 ]
 CRAB1 = CRAB0[:9] + [
     "................",
     "..mm........mm..",
-    ".mqNm.mmmm.mNqm.",
-    "..mmmmqqqqmmmm..",
-    "....mNmNNmNm....",
-    "...mNmNNNNmNm...",
+    ".mOom.mmmm.moOm.",
+    "..mmmmOOOOmmmm..",
+    "....momoomom....",
+    "...momoooomom...",
     "....m.mmmm.m....",
 ]
 GULL0 = [
@@ -378,25 +402,25 @@ GULL0 = [
     "................",
     "................",
     "........mmm.....",
-    ".......mwwwm....",
-    ".......mwmwYYm..",
-    "...mmmmmwwwmm...",
-    "..mllll4wwwm....",
-    ".mll44wwwwxm....",
-    "..mmllwwwxm.....",
-    "....mmmxxm......",
+    ".......mWWWm....",
+    ".......mWmWYYm..",
+    "...mmmmmWWWmm...",
+    "..mllll4WWWm....",
+    ".mll44WWWW4m....",
+    "..mmllWWW4m.....",
+    "....mmm44m......",
     ".......mYm......",
     "......mYYm......",
 ]
 GULL1 = GULL0[:6] + [
     "................",
     "........mmm.....",
-    ".......mwwwm....",
-    "...mmmmmwmwYYm..",
-    "..mllll4wwwmm...",
-    ".mll44wwwwxm....",
-    "..mmllwwwxm.....",
-    "....mmmxxm......",
+    ".......mWWWm....",
+    "...mmmmmWmWYYm..",
+    "..mllll4WWWmm...",
+    ".mll44WWWW4m....",
+    "..mmllWWW4m.....",
+    "....mmm44m......",
     ".......mYm......",
     "......mYYm......",
 ]
@@ -506,6 +530,7 @@ def sprites():
         (STRUCTURES, sprite_text('roof_blue', 16, 16, roof('slate'), 'Slate roof, fish scales: frames tl t tr / l c r / bl b br.')),
         (STRUCTURES, sprite_text('wall_wood', 16, 16, wall(), 'Whitewashed wall under the eave on a stone footing: frames l c r.')),
         (STRUCTURES, sprite_text('window', 16, 16, window())),
+        (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade')),

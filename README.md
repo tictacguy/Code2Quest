@@ -7,30 +7,27 @@ Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
 
 <p align="center">
-  <img src="docs/images/title.png" alt="Title screen: an island with a lighthouse at night and a column of rune light rising from the sea" width="720">
+  <a href="https://tictacguy.github.io/Code2Quest/"><b>Play online</b></a> in a desktop browser, with the keyboard. Nothing to install.
+</p>
+
+<p align="center">
+  <img src="docs/images/title.png" alt="Title screen: the logo over a night sky with northern lights, a lighthouse island and a column of rune light rising from the sea, and a cloaked traveller watching from a rock" width="720">
 </p>
 
 ## What it looks like
 
 | | |
 |---|---|
+| ![Saltmere, the harbour town, in summer](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look](docs/images/creator.png) |
 | ![Thornwick by day](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
 | ![A battle against three gnawers](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
 
-Every image above is the game itself, rendered to PNG by its own art tool. Below, the same village in the browser:
-
-<p align="center">
-  <img src="docs/images/browser.png" alt="The village of Saltmere in a browser window: houses, a large tree, a lamp post and the party sidebar" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/images/browser-walk.gif" alt="Walking around Saltmere in the browser" width="720">
-</p>
+Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
 ## Features
 
-- **Pixel art in the browser.** The game stays sharp at any size. Maps blend grass, paths, sand and water at the pixel level, houses autotile, and nights are lit by lamps, windows and your lantern.
-- **A classic party RPG.** Eight classes, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The Archive Warden notices your habits and adapts, and tells you when it does.
+- **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, and nights are lit by lamps, windows and your lantern.
+- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The Archive Warden notices your habits and adapts, and tells you when it does.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.

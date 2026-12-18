@@ -8,10 +8,10 @@ music = "saltmere"
 
 grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~
-~~~~ssssssssssssss~~~~
-~~~ss..RRRR..BBBB.ss~~
-~~ss...rrrr..bbbb..ss~
-~~s...u#o##.c#o##u..s~
+~~~~sssRRRRssBBBBs~~~~
+~~~ss..rrrr..bbbb.ss~~
+~~ss...####..####..ss~
+~~s...u#o+#.c#+o#u..s~
 ~~s..::::::::::::...s~
 ~~s..:,,TT,,,,,,:.h.s~
 ~~s.h:,,TT,,,L,,:...s~
@@ -25,6 +25,7 @@ grid = '''
 
 [legend]
 "#" = "wall_wood"
+"+" = "door_shut"
 "," = "grass_flowers"
 "." = "grass"
 "0" = "barrel"
