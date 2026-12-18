@@ -29,28 +29,6 @@ impl Default for Tasks {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Bedrock {
-    pub region: String,
-    pub model: String,
-    pub api_key_env: String,
-    /// Only for tests against a local fake server; real calls always use HTTPS.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub endpoint: Option<String>,
-}
-
-impl Default for Bedrock {
-    fn default() -> Self {
-        Bedrock {
-            region: "eu-west-2".into(),
-            model: "minimax.minimax-m2.5".into(),
-            api_key_env: "C2Q_BEDROCK_API_KEY".into(),
-            endpoint: None,
-        }
-    }
-}
-
 /// Any server speaking the OpenAI chat completions API: OpenAI, OpenRouter, LM Studio, vLLM,
 /// the llama.cpp server and others.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -80,7 +58,7 @@ impl Default for OpenAi {
 }
 
 /// The providers, in the order the settings screen offers them.
-pub const PROVIDERS: [&str; 3] = ["ollama", "openai", "bedrock"];
+pub const PROVIDERS: [&str; 2] = ["ollama", "openai"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -105,7 +83,6 @@ pub struct AiConfig {
     /// Calls a cloud provider may make per run of the game.
     pub max_cloud_calls: u32,
     pub openai: OpenAi,
-    pub bedrock: Bedrock,
 }
 
 impl Default for AiConfig {
@@ -128,7 +105,6 @@ impl Default for AiConfig {
             cloud_consent: false,
             max_cloud_calls: 200,
             openai: OpenAi::default(),
-            bedrock: Bedrock::default(),
         }
     }
 }
@@ -144,7 +120,23 @@ impl AiConfig {
             }
         }
         cfg.apply_env(|k| std::env::var(k).ok());
-        cfg.clamped()
+        cfg.known_provider().clamped()
+    }
+
+    /// A provider this version does not offer, such as one an older version had, leaves the
+    /// game working: AI goes off with local Ollama chosen, and any cloud OK is forgotten.
+    /// Settings for it in `ai.toml` are ignored and dropped at the next save.
+    pub fn known_provider(mut self) -> AiConfig {
+        if self.provider != "off" && !PROVIDERS.contains(&self.provider.as_str()) {
+            tracing::warn!(
+                "ai.toml: provider {:?} is not offered any more; AI is off, with local Ollama chosen",
+                self.provider
+            );
+            self.provider = "ollama".into();
+            self.enabled = false;
+            self.cloud_consent = false;
+        }
+        self
     }
 
     pub fn apply_env(&mut self, get: impl Fn(&str) -> Option<String>) {
@@ -158,14 +150,12 @@ impl AiConfig {
         if let Some(v) = get("C2Q_AI_MODEL") {
             match self.provider.as_str() {
                 "openai" => self.openai.model = v,
-                "bedrock" => self.bedrock.model = v,
                 _ => self.model = v,
             }
         }
         if let Some(v) = get("C2Q_AI_URL") {
             match self.provider.as_str() {
                 "openai" => self.openai.base_url = v,
-                "bedrock" => {}
                 _ => self.base_url = v,
             }
         }
@@ -205,12 +195,6 @@ impl AiConfig {
     pub fn endpoint(&self) -> String {
         match self.provider.as_str() {
             "openai" => self.openai.base_url.clone(),
-            "bedrock" => self.bedrock.endpoint.clone().unwrap_or_else(|| {
-                format!(
-                    "https://bedrock-runtime.{}.amazonaws.com",
-                    self.bedrock.region
-                )
-            }),
             _ => self.base_url.clone(),
         }
     }
@@ -219,7 +203,6 @@ impl AiConfig {
     pub fn model_name(&self) -> &str {
         match self.provider.as_str() {
             "openai" => &self.openai.model,
-            "bedrock" => &self.bedrock.model,
             _ => &self.model,
         }
     }
@@ -228,7 +211,6 @@ impl AiConfig {
     pub fn key_env(&self) -> Option<&str> {
         match self.provider.as_str() {
             "openai" => Some(&self.openai.api_key_env),
-            "bedrock" => Some(&self.bedrock.api_key_env),
             _ => None,
         }
     }
@@ -323,7 +305,6 @@ mod tests {
         }
         c.openai.base_url = "http://127.0.0.1.example.com/v1".into();
         assert!(c.leaves_machine(), "a look-alike host is not loopback");
-        c.provider = "bedrock".into();
         assert!(c.needs_consent());
         c.cloud_consent = true;
         assert!(!c.needs_consent());
@@ -337,6 +318,42 @@ mod tests {
             c.needs_consent(),
             "a remote Ollama is off this computer too"
         );
+    }
+
+    /// Amazon Bedrock was a provider until 2026-12. A player's `ai.toml` that still chooses
+    /// it loads, with AI off and nothing sent anywhere, and the next save forgets it.
+    #[test]
+    fn a_provider_no_longer_offered_turns_ai_off() {
+        let old = r#"
+enabled = true
+provider = "bedrock"
+cloud_consent = true
+max_output_tokens = 200
+
+[bedrock]
+region = "eu-west-2"
+model = "some.model-v1:0"
+api_key_env = "C2Q_BEDROCK_API_KEY"
+"#;
+        let dir = std::env::temp_dir().join(format!("c2q-ai-old-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("ai.toml"), old).unwrap();
+        let c = AiConfig::load(Some(&dir));
+        assert_eq!(c.provider, "ollama");
+        assert!(!c.enabled && !c.active(), "AI is off");
+        assert!(!c.cloud_consent, "the old OK is forgotten");
+        assert!(!c.leaves_machine());
+        assert_eq!(
+            c.max_output_tokens, 200,
+            "the rest of the file still counts"
+        );
+        c.save(Some(&dir));
+        let saved = std::fs::read_to_string(dir.join("ai.toml")).unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(!saved.contains("bedrock"), "{saved}");
+        let mut off = AiConfig::default();
+        off.provider = "off".into();
+        assert_eq!(off.clone().known_provider(), off, "off stays off");
     }
 
     #[test]

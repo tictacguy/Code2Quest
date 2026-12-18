@@ -104,7 +104,6 @@ The model is optional and the default is always a local Ollama. A cloud provider
 |---|---|---|
 | Ollama (default) | endpoint and model, `http://localhost:11434` and `qwen2.5:3b` | none |
 | OpenAI-compatible | base URL and model. Works with OpenAI, OpenRouter, LM Studio, vLLM, the llama.cpp server and other servers with the chat completions API | `C2Q_OPENAI_API_KEY`, optional for local servers |
-| Amazon Bedrock | region and model, Converse API | `C2Q_BEDROCK_API_KEY`, a Bedrock API key |
 
 Some examples of base URLs: `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `http://localhost:1234/v1` (LM Studio), `http://localhost:8000/v1` (vLLM), `http://localhost:8080/v1` (llama.cpp).
 
