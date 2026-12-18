@@ -9,6 +9,7 @@ pub mod proto;
 pub mod server;
 
 use crate::app::{App, FPS};
+use crate::render::png::{CH, CW};
 use proto::{Encoder, Input, grid_for, parse_input};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -183,6 +184,9 @@ impl Link {
                 }) => {
                     let (cols, rows, scale) = grid_for(w, h, ratio, adjust);
                     self.enc.resize(cols, rows, scale);
+                    let s = u32::from(scale);
+                    app.surface
+                        .set_cell_size(Some((CW as u32 * s, CH as u32 * s)));
                 }
                 Some(Input::Blur) => app.keys_lost(),
                 None => {}
@@ -215,7 +219,8 @@ impl Link {
             self.buf.reset();
         }
         app.render(&mut self.buf, area);
-        let msg = self.enc.frame(&self.buf, self.ack);
+        let images = app.surface.take_layers();
+        let msg = self.enc.frame(&self.buf, &images, self.ack);
         let took = start.elapsed();
         self.stats.busy += took;
         self.stats.worst = self.stats.worst.max(took);

@@ -1,0 +1,26 @@
+# Chapters of the story, in order and numbered from 1.
+#
+# A scene ends a chapter with `end_chapter:N`. The game then shows the chapter's `ending`
+# card and moves on to chapter N + 1. When that chapter is written, its `opening` card is
+# shown as soon as the party is back on the map, followed by the opening `scene` if there is
+# one. When it is not written yet, the credits close the game; its opening will appear the
+# first time the save is played after it is added. Chapter 1 has no opening: start.toml
+# opens the game.
+#
+# `done_when` lists conditions that mean the chapter is already over. It is only for saves
+# made before chapters were tracked, which load as chapter 1.
+
+[[chapter]]
+number = 1
+name = "The Eternal Codex"
+done_when = ["flag:leaf_taken"]
+
+[chapter.ending]
+title = "End of Chapter One"
+lines = [
+  "The First Codex Leaf is yours.",
+  "",
+  "Its pages shift under your fingers, and for a moment",
+  "you can smell the salt of Saltmere. The way home",
+  "is long, but now it has a direction.",
+]

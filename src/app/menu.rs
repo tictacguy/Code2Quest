@@ -1367,7 +1367,7 @@ impl Menu {
 
 pub fn slot_label(i: &crate::persistence::SlotInfo) -> String {
     format!(
-        "{} {:<10} Lv{:<3} {:<18} {}",
+        "{} {:<10} Lv{:<3} Ch{:<2} {:<18} {}",
         if i.slot == 0 {
             "Auto  ".to_string()
         } else {
@@ -1375,6 +1375,7 @@ pub fn slot_label(i: &crate::persistence::SlotInfo) -> String {
         },
         i.hero,
         i.level,
+        i.chapter,
         i.location.chars().take(18).collect::<String>(),
         play_time(i.play_seconds)
     )

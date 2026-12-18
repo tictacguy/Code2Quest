@@ -96,7 +96,8 @@ pub enum Action {
     /// `end_event:wolf_pack`: the party put an end to a regional event.
     EndEvent(String),
     Remember(String, String),
-    EndChapter,
+    /// `end_chapter:1`: the chapter with this number ends.
+    EndChapter(u32),
 }
 
 pub fn parse_cond(text: &str) -> Result<Cond, String> {
@@ -241,7 +242,14 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
         ),
         "end_event" => Action::EndEvent(arg(1)?),
         "remember" => Action::Remember(arg(1)?, arg(2)?),
-        "end_chapter" => Action::EndChapter,
+        "end_chapter" => match parts.get(1) {
+            Some(n) => Action::EndChapter(n.parse().map_err(|_| bad())?),
+            None => {
+                return Err(format!(
+                    "{text:?} needs the chapter it ends, as in end_chapter:1"
+                ));
+            }
+        },
         _ => return Err(bad()),
     })
 }
@@ -294,6 +302,15 @@ mod tests {
             Action::Give("herb".into(), 2)
         );
         assert_eq!(parse_action("gold:-30").unwrap(), Action::Gold(-30));
+        assert_eq!(
+            parse_action("end_chapter:2").unwrap(),
+            Action::EndChapter(2)
+        );
+        assert!(
+            parse_action("end_chapter")
+                .unwrap_err()
+                .contains("end_chapter:1")
+        );
         assert_eq!(parse_action("gold:+30").unwrap(), Action::Gold(30));
         assert_eq!(
             parse_action("battle:rat,rat|rats_gone@bd_ruins").unwrap(),

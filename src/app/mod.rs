@@ -320,6 +320,7 @@ pub enum CardKind {
     Help,
     Defeat,
     ChapterEnd,
+    ChapterStart,
     Credits,
 }
 
@@ -327,7 +328,7 @@ impl CardKind {
     fn full_screen(self) -> bool {
         matches!(
             self,
-            CardKind::Defeat | CardKind::ChapterEnd | CardKind::Credits
+            CardKind::Defeat | CardKind::ChapterEnd | CardKind::ChapterStart | CardKind::Credits
         )
     }
 }
@@ -370,11 +371,31 @@ impl Card {
                     .push(Mode::Talk(Box::new(talk::Talk::lines(msgs))));
                 Flow::Close
             }
-            CardKind::ChapterEnd => Flow::Swap(Mode::Card(Card::new(
-                CardKind::Credits,
-                "Credits",
-                credits(),
-            ))),
+            // The next chapter opens from the map (see `App::open_chapter`); the credits
+            // close the last chapter written so far.
+            CardKind::ChapterEnd => {
+                let next = app.session.as_ref().map(|s| s.g.chapter);
+                if next.and_then(|n| app.ctx.content.chapter(n)).is_some() {
+                    Flow::Close
+                } else {
+                    Flow::Swap(Mode::Card(Card::new(
+                        CardKind::Credits,
+                        "Credits",
+                        credits(),
+                    )))
+                }
+            }
+            CardKind::ChapterStart => {
+                let scene = app.session.as_ref().and_then(|s| {
+                    let ch = app.ctx.content.chapter(s.g.chapter)?;
+                    ch.opening.as_ref()?.scene.clone()
+                });
+                if let Some(id) = scene {
+                    let t = talk::Talk::scene(app, &id);
+                    app.queue.push(Mode::Talk(Box::new(t)));
+                }
+                Flow::Close
+            }
             _ => Flow::Close,
         }
     }
@@ -476,6 +497,8 @@ pub struct App {
     /// Without reported releases: the direction pressed last, the frame of that press and how
     /// many presses of it came in a row, each within `REPEAT_WINDOW` of the one before.
     repeat: Option<(Act, u64, u32)>,
+    /// Where pixel art goes: half blocks in the terminal, images in the browser.
+    pub surface: crate::render::surface::Surface,
 }
 
 /// Frames (200 ms) within which a terminal's key repeat counts as the key still being down,
@@ -500,6 +523,7 @@ impl App {
             releases: false,
             held: Vec::new(),
             repeat: None,
+            surface: crate::render::surface::Surface::cells(),
         }
     }
 
@@ -589,6 +613,7 @@ impl App {
             }
         }
         self.with_top(|m, app| m.tick(app));
+        self.open_chapter();
         self.world_step();
         self.ai_step();
         if self
@@ -663,6 +688,32 @@ impl App {
             );
             let inner = t.frame(buf, rect, "");
             buf.set_stringn(inner.x, inner.y, text, inner.width as usize, t.gold());
+        }
+    }
+
+    /// Show the opening of the chapter being played once the party is back on the map, if it
+    /// has not been shown yet. A chapter added to the game after a save finished the one
+    /// before it opens the first time that save is played.
+    fn open_chapter(&mut self) {
+        if !matches!(self.stack.last(), Some(Mode::Explore)) {
+            return;
+        }
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        if s.walk.is_some() || s.g.chapter <= s.g.chapter_opened {
+            return;
+        }
+        let Some(ch) = self.ctx.content.chapter(s.g.chapter) else {
+            return;
+        };
+        s.g.chapter_opened = s.g.chapter;
+        if let Some(o) = &ch.opening {
+            self.stack.push(Mode::Card(Card::new(
+                CardKind::ChapterStart,
+                o.title.clone(),
+                o.lines.clone(),
+            )));
         }
     }
 
@@ -839,7 +890,8 @@ impl App {
     }
 
     /// Start a game: the map and its opening scene.
-    pub fn begin(&mut self, g: GameState, opening: Option<String>) {
+    pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
+        g.catch_up_chapters(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();
         self.ai_warm = true;
@@ -905,19 +957,17 @@ impl App {
                     self.queue.push(Mode::Talk(Box::new(t)));
                     blocking = true;
                 }
-                Request::EndChapter => {
-                    self.queue.push(Mode::Card(Card::new(
-                        CardKind::ChapterEnd,
-                        "End of Chapter One",
-                        vec![
-                            "The First Codex Leaf is yours.".into(),
-                            "".into(),
-                            "Its pages shift under your fingers, and for a moment".into(),
-                            "you can smell the salt of Saltmere. The way home".into(),
-                            "is long, but now it has a direction.".into(),
-                        ],
-                    )));
-                    blocking = true;
+                Request::EndChapter(n) => {
+                    // `--check` makes sure the chapter exists.
+                    if let Some(ch) = self.ctx.content.chapter(n) {
+                        let end = &ch.ending;
+                        self.queue.push(Mode::Card(Card::new(
+                            CardKind::ChapterEnd,
+                            end.title.clone(),
+                            end.lines.clone(),
+                        )));
+                        blocking = true;
+                    }
                 }
             }
         }

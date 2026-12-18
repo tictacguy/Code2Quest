@@ -6,7 +6,6 @@ use super::{App, Card, CardKind, Flow, Mode};
 use crate::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
 use crate::input::Act;
-use crate::render::term::paint;
 use crate::render::{Canvas, DrawOpts, Rgb};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
@@ -785,7 +784,7 @@ impl BattleUi {
         let panel = Rect::new(area.x, scene.bottom(), area.width, panel_h.min(area.height));
         if app.ctx.caps.pixels() {
             let c = self.scene_canvas(app, scene);
-            paint(buf, scene, &c, app.ctx.caps.color);
+            app.surface.paint(buf, scene, &c, app.ctx.caps.color);
         } else {
             self.scene_text(app, buf, scene);
         }
@@ -878,8 +877,7 @@ impl BattleUi {
             .map(|s| s.height as i32)
             .max()
             .unwrap_or(32);
-        let w = area.width as i32;
-        let h = area.height as i32 * 2;
+        let (w, h) = app.surface.size(area);
         let scale = if h >= tallest + 14 { 1 } else { 2 };
         let (cw, ch) = (w * scale, h * scale);
         let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
