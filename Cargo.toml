@@ -2,6 +2,11 @@
 name = "code2quest"
 version = "0.1.0"
 edition = "2024"
+default-run = "code2quest"
+license = "MIT"
+description = "A turn-based fantasy RPG with pixel art, played in the terminal."
+repository = "https://github.com/tictacguy/Code2Quest"
+rust-version = "1.91"
 
 [dependencies]
 png = "0.18.1"
