@@ -57,7 +57,7 @@ pub fn sparkles(c: &mut Canvas, field: &Field, content: &Content, view: View) {
                 continue;
             }
             let h = mix(tx as i64, ty as i64, 91);
-            if h % 3 != 0 {
+            if !h.is_multiple_of(3) {
                 continue;
             }
             let step = (frame / 5 + (h >> 8)) % 18;
@@ -98,14 +98,14 @@ pub fn fireflies(c: &mut Canvas, field: &Field, content: &Content, view: View) {
                 continue;
             }
             let h = mix(tx as i64, ty as i64, 57);
-            if h % 6 != 0 {
+            if !h.is_multiple_of(6) {
                 continue;
             }
             let beat = (frame / 3 + (h >> 8)) % 36;
             if beat >= 20 {
                 continue;
             }
-            let glow = if beat < 3 || beat >= 17 { 0.5 } else { 1.0 };
+            let glow = if (3..17).contains(&beat) { 1.0 } else { 0.5 };
             let (a, b) = ((h >> 16) % 628, (h >> 32) % 628);
             let x = tx * TILE + 8 + (5.0 * (t * 0.031 + a as f32 / 100.0).sin()) as i32 - cam_x;
             let y = ty * TILE + 2 + (3.0 * (t * 0.023 + b as f32 / 100.0).sin()) as i32 - cam_y;
