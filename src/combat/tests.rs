@@ -435,3 +435,71 @@ fn a_monster_that_runs_leaves_alone_and_drops_nothing() {
     let spoils = b.spoils();
     assert_eq!(spoils.defeated.len(), 1, "the runner is not counted");
 }
+
+fn turns(ev: &[Ev]) -> Vec<usize> {
+    ev.iter()
+        .filter_map(|e| match e {
+            Ev::Turn { actor } => Some(*actor),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_upcoming_order_is_the_order_the_round_follows() {
+    let (c, _) = fixture();
+    let mut orders = BTreeSet::new();
+    let mut rerolled = false;
+    for seed in 0..30 {
+        let mut b = battle(&c, &["blob", "blob", "blob"], seed);
+        for u in &mut b.units {
+            u.hp = 9999;
+        }
+        let mut inv = BTreeMap::new();
+        let first = b.upcoming(&c);
+        for _ in 0..5 {
+            let plan = b.upcoming(&c);
+            rerolled |= plan != first;
+            assert_eq!(plan.len(), 4, "everyone alive is in it");
+            let ev = b.resolve_round(&[(0, Command::Defend)], &c, &mut inv);
+            assert_eq!(turns(&ev), plan, "seed {seed}");
+            orders.insert(plan);
+        }
+    }
+    assert!(orders.len() > 1, "the order is rolled, not fixed");
+    assert!(rerolled, "and rolled again for every round");
+}
+
+#[test]
+fn a_sleeper_still_takes_its_turn() {
+    let (c, _) = fixture();
+    let mut b = battle(&c, &["blob"], 3);
+    b.units[1].hp = 9999;
+    b.units[1].statuses.insert(Status::Sleep, 3);
+    let mut inv = BTreeMap::new();
+    let ev = b.resolve_round(&[(0, Command::Defend)], &c, &mut inv);
+    let at = ev
+        .iter()
+        .position(|e| matches!(e, Ev::Turn { actor: 1 }))
+        .expect("the sleeper's turn comes");
+    assert!(
+        matches!(&ev[at + 1], Ev::Note(t) if t.contains("asleep")),
+        "{ev:?}"
+    );
+}
+
+#[test]
+fn the_forecast_follows_effective_speed() {
+    let (c, _) = fixture();
+    let mut b = battle(&c, &["blob", "blob"], 1);
+    b.units[0].speed = 5;
+    b.units[1].speed = 9;
+    b.units[2].speed = 5;
+    assert_eq!(b.forecast(&c), vec![1, 0, 2], "ties go by index");
+    b.units[2].stages.insert(BuffStat::Speed, (2, 3));
+    let f = b.forecast(&c);
+    let pos = |i| f.iter().position(|x| *x == i).unwrap();
+    assert!(pos(2) < pos(0), "a Speed buff moves it up: {f:?}");
+    b.units[1].hp = 0;
+    assert!(!b.forecast(&c).contains(&1), "the fallen are left out");
+}
