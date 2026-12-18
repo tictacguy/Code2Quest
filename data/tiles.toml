@@ -833,3 +833,127 @@ glyph = "="
 color = "oak"
 layer = "floor"
 ground = "water"
+
+# Chapter 2, stage 1: the river and the weir.
+
+[[tile]]
+id = "rapids"
+sprite = "rapids"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "ice"
+water = true
+layer = "ground"
+priority = 1
+blend = true
+
+[[tile]]
+id = "waterfall_top"
+sprite = "waterfall_top"
+walk = false
+encounter = 0.0
+glyph = "^"
+color = "ice"
+water = true
+layer = "ground"
+
+[[tile]]
+id = "waterfall"
+sprite = "waterfall"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "ice"
+water = true
+layer = "ground"
+
+[[tile]]
+id = "plank_float"
+sprite = "plank_float"
+walk = true
+encounter = 0
+glyph = "="
+color = "tan"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "barge"
+sprite = "barge"
+walk = false
+encounter = 0.0
+glyph = "B"
+color = "oak"
+layer = "object"
+ground = "water"
+shadow = false
+
+[[tile]]
+id = "ow_weir"
+sprite = "ow_weir"
+walk = true
+encounter = 0
+glyph = "W"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "dwall_wet"
+sprite = "dwall_wet"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-1"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "dwall_wet_face"
+sprite = "dwall_wet_face"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "stone-3"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "dfloor_wet"
+sprite = "dfloor_wet"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "dwater"
+sprite = "dwater"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "night"
+water = true
+layer = "ground"
+
+[[tile]]
+id = "sluice_closed"
+sprite = "sluice_closed"
+walk = false
+encounter = 0.0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "sluice_open"
+sprite = "sluice_open"
+walk = true
+encounter = 0
+glyph = "/"
+color = "oak"
+layer = "object"
+shadow = false
