@@ -155,3 +155,102 @@ hex = "#c98463"
 key = "S"
 name = "skin-light"
 hex = "#f2c6a0"
+[[color]]
+key = "6"
+name = "blush"
+hex = "#e8907e"
+
+# Summer, the islands (Saltmere). A zone palette: warm light, teal sea, yellow-green grass,
+# shadows that lean to blue and violet instead of black. See docs/art-scenes/style-trial.md.
+[[color]]
+key = "m"
+name = "summer-ink"
+hex = "#2a2c46"
+[[color]]
+key = "l"
+name = "summer-shade"
+hex = "#535a8a"
+[[color]]
+key = "i"
+name = "summer-pine"
+hex = "#2f5d4e"
+[[color]]
+key = "I"
+name = "summer-leaf"
+hex = "#4f8c4f"
+[[color]]
+key = "j"
+name = "summer-meadow"
+hex = "#86b552"
+[[color]]
+key = "J"
+name = "summer-sun"
+hex = "#c4d86a"
+[[color]]
+key = "a"
+name = "summer-deep"
+hex = "#1f5f78"
+[[color]]
+key = "A"
+name = "summer-sea"
+hex = "#2b8a97"
+[[color]]
+key = "d"
+name = "summer-shallow"
+hex = "#4fb7ac"
+[[color]]
+key = "D"
+name = "summer-spray"
+hex = "#a6e3d0"
+[[color]]
+key = "e"
+name = "summer-dune"
+hex = "#bfa274"
+[[color]]
+key = "E"
+name = "summer-sand"
+hex = "#e2cf98"
+[[color]]
+key = "f"
+name = "summer-shell"
+hex = "#f4e7bf"
+[[color]]
+key = "z"
+name = "summer-loam"
+hex = "#85654a"
+[[color]]
+key = "X"
+name = "summer-path"
+hex = "#b38f63"
+[[color]]
+key = "Z"
+name = "summer-dust"
+hex = "#d4b585"
+[[color]]
+key = "M"
+name = "summer-clay-dark"
+hex = "#8e4a3e"
+[[color]]
+key = "N"
+name = "summer-clay"
+hex = "#c56b4f"
+[[color]]
+key = "q"
+name = "summer-clay-lit"
+hex = "#e8996b"
+[[color]]
+key = "Q"
+name = "summer-slate-dark"
+hex = "#2d5568"
+[[color]]
+key = "V"
+name = "summer-slate"
+hex = "#3f8189"
+[[color]]
+key = "w"
+name = "summer-plaster"
+hex = "#f1e6cc"
+[[color]]
+key = "x"
+name = "summer-plaster-shade"
+hex = "#c7b597"
