@@ -507,7 +507,7 @@ autotile = "wall"
 [[tile]]
 id = "roof_red"
 sprite = "roof_red"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "^"
 color = "red"
@@ -518,7 +518,7 @@ autotile = "roof"
 [[tile]]
 id = "roof_blue"
 sprite = "roof_blue"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "^"
 color = "deep"
@@ -529,7 +529,7 @@ autotile = "roof"
 [[tile]]
 id = "roof_red_edge"
 sprite = "roof_red"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "-"
 color = "wine"
@@ -541,7 +541,7 @@ eave = true
 [[tile]]
 id = "roof_blue_edge"
 sprite = "roof_blue"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "-"
 color = "night"

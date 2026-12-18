@@ -150,8 +150,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     painter.paint_floor(&mut c, cam_x, cam_y, win);
     painter.paint_structures(&mut c, cam_x, cam_y, win);
 
-    // Objects, chests and people, sorted by their feet so nearer ones overlap.
+    // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
+    items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
         if chest.hidden && !opened {
@@ -245,6 +246,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     } else if f.kind == MapKind::Dungeon {
         lights.push(lantern(64.0));
         c.lit(INK, 0.6, &lights);
+    }
+    // Indoors there is nothing past the walls: the room sits in black.
+    if f.kind == MapKind::Interior {
+        let black = crate::render::Rgb(0, 0, 0);
+        for y in 0..c.height as i32 {
+            for x in 0..c.width as i32 {
+                let (wx, wy) = (x + cam_x, y + cam_y);
+                if wx < 0 || wy < 0 || wx >= map_w || wy >= map_h {
+                    c.set(x, y, black);
+                }
+            }
+        }
     }
     if large { c } else { c.half() }
 }
