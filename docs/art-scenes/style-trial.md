@@ -68,6 +68,11 @@ reuse the same pieces. Hair, skin and cloth keep the hero's recolour keys.
 `style-trial/hero-warrior-24x26.png`: about a tile and a half tall, like the 16x24 villagers,
 but 24 wide so the pauldrons and the sword hilt still read.
 
+Proportions as in 16-bit JRPGs on 16-pixel tiles: about a tile and a half tall, the body about
+one tile wide, the head about a third of the height, and only the weapon reaching outside.
+`style-trial/hero-warrior-genre.png` shows the 24x26 Warrior narrowed that way, next to the
+wider one.
+
 ## The palette
 
 Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
