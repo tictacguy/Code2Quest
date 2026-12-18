@@ -1,0 +1,93 @@
+"""Shared helpers for the summer style trial: periodic noise, Bayer dither, sprite text."""
+import math, random
+
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def bayer(x, y):
+    return (BAYER[y % 4][x % 4] + 0.5) / 16
+
+
+class PNoise:
+    """Value noise that wraps with period P (in pixels), cells of size S."""
+
+    def __init__(self, P, S, seed):
+        self.P, self.S = P, S
+        self.n = P // S
+        r = random.Random(seed)
+        self.v = [[r.random() for _ in range(self.n)] for _ in range(self.n)]
+
+    def __call__(self, x, y):
+        fx, fy = x / self.S, y / self.S
+        ix, iy = math.floor(fx), math.floor(fy)
+        tx, ty = fx - ix, fy - iy
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        n = self.n
+        a = self.v[iy % n][ix % n]
+        b = self.v[iy % n][(ix + 1) % n]
+        c = self.v[(iy + 1) % n][ix % n]
+        d = self.v[(iy + 1) % n][(ix + 1) % n]
+        return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+
+
+def fbm(P, seed, scales=((16, .55), (8, .3), (4, .15))):
+    ns = [(PNoise(P, s, seed + i), w) for i, (s, w) in enumerate(scales)]
+    return lambda x, y: sum(n(x, y) * w for n, w in ns)
+
+
+def ramp_pick(v, x, y, stops, keys, dither=0.035):
+    """stops ascending thresholds, keys has len(stops)+1. Dithers near each threshold."""
+    v = v + (bayer(x, y) - 0.5) * 2 * dither
+    for i, s in enumerate(stops):
+        if v < s:
+            return keys[i]
+    return keys[-1]
+
+
+def grid(w, h, c='.'):
+    return [[c] * w for _ in range(h)]
+
+
+def frame_text(name, g):
+    return f"frame {name}\n" + "\n".join("".join(r) for r in g) + "\n"
+
+
+def sprite_text(name, w, h, frames, comment=None):
+    s = ''
+    if comment:
+        s += ''.join(f"# {l}\n" for l in comment.split('\n'))
+    s += f"sprite {name}\nsize {w} {h}\n"
+    for fn, g in frames:
+        assert len(g) == h and all(len(r) == w for r in g), (name, fn)
+        s += frame_text(fn, g)
+    return s
+
+
+def stamp(g, x, y, rows, wrap=False):
+    """Draw text rows ('.' transparent) at x,y."""
+    H, W = len(g), len(g[0])
+    for dy, row in enumerate(rows):
+        for dx, c in enumerate(row):
+            if c == '.':
+                continue
+            px, py = x + dx, y + dy
+            if wrap:
+                px, py = px % W, py % H
+            if 0 <= px < W and 0 <= py < H:
+                g[py][px] = c
+
+
+def outline(g, key, inside=None):
+    """Put `key` on transparent pixels touching a filled one (4-neighbour)."""
+    H, W = len(g), len(g[0])
+    out = [r[:] for r in g]
+    for y in range(H):
+        for x in range(W):
+            if g[y][x] != '.':
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < W and 0 <= ny < H and g[ny][nx] not in ('.',):
+                    out[y][x] = key
+                    break
+    return out

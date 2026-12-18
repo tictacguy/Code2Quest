@@ -73,6 +73,19 @@ one tile wide, the head about a third of the height, and only the weapon reachin
 `style-trial/hero-warrior-genre.png` shows the 24x26 Warrior narrowed that way, next to the
 wider one.
 
+### All eight classes
+
+The other seven classes use the same parts, front view only for now, no animation:
+`style-trial/hero-classes.png` (enlarged) and `style-trial/hero-classes-on-map.png` (on the
+square). Mage: hood and long robe in the player's colour, a staff with a rune crystal. Priest:
+white robe with a stole, a mace, a thin circlet. Thief: a scarf up to the eyes, a dark cowl,
+two daggers. Peddler: a tall pack with a rolled blanket, a purse. Brawler: a headband with
+tails, wrapped fists, no armour. Ranger: green cloak and hood, a bow and a quiver on the back.
+Paladin: light plate, a shield with a gold diamond, a sword at the hip.
+
+The generators (Python, no dependencies beyond Pillow for the previews) are in
+`style-trial/gen/`.
+
 ## The palette
 
 Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
