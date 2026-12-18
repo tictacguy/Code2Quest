@@ -2,6 +2,7 @@
 //!
 //! See ARCHITECTURE.md for how the modules fit together.
 
+pub mod ai;
 pub mod app;
 pub mod assets;
 pub mod combat;

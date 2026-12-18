@@ -1,0 +1,37 @@
+# AI settings. Code2Quest is a complete game without AI: a local model only adds extra
+# lines of NPC small talk, short reflections and chronicle tales. The game writes your
+# choices to ai.toml in its data folder. Environment variables override this file:
+# C2Q_AI=on|off, C2Q_AI_PROVIDER, C2Q_AI_MODEL, C2Q_AI_URL.
+
+enabled = true
+# ollama (local, the default), off. "bedrock" exists only for the developers' live tests.
+provider = "ollama"
+base_url = "http://localhost:11434"
+model = "qwen2.5:3b"
+# A request that takes longer is dropped and the written fallback is used.
+timeout_seconds = 25
+connect_timeout_seconds = 2
+max_retries = 1
+max_concurrent_requests = 1
+# Requests waiting for the model; when full, the least important one is dropped.
+queue_capacity = 8
+temperature = 0.7
+max_output_tokens = 150
+context_budget = 2048
+# How long a conversation waits for a generated line before moving on.
+dialogue_wait_seconds = 6
+
+[tasks]
+npc_dialogue = true
+npc_reaction = true
+memory_consolidation = true
+event_narration = true
+party_interactions = true
+
+[bedrock]
+region = "eu-west-2"
+model = "minimax.minimax-m2.5"
+# Name of the environment variable that holds the API key (never the key itself).
+api_key_env = "C2Q_BEDROCK_API_KEY"
+# Hard limit of calls per run of the game or of the test suite.
+max_calls = 50
