@@ -128,7 +128,7 @@ pub fn cell_mask(ch: char) -> [u8; CH] {
 
 /// Whether the bitmap font can draw `ch`; anything else would show as an empty box.
 pub fn drawable(ch: char) -> bool {
-    ch == ' ' || cell_mask(ch, false) != cell_mask('\u{E0FF}', false)
+    ch == ' ' || cell_mask(ch) != cell_mask('\u{E0FF}')
 }
 
 /// Render a terminal buffer as an image: half blocks become square pixels, box-drawing
