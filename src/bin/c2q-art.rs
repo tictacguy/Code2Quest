@@ -45,12 +45,16 @@ fn arg(args: &[String], name: &str) -> Option<String> {
 }
 
 /// `--night`: move the game clock to 22:00, so maps are drawn dark with their lights.
+/// True only when there was a game to darken (the title and character creation have none).
 fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
-    let on = args.iter().any(|a| a == "--night");
-    if on && let Some(s) = app.session.as_mut() {
-        s.g.time.advance_to_hour(22);
+    if !args.iter().any(|a| a == "--night") {
+        return false;
     }
-    on
+    let Some(s) = app.session.as_mut() else {
+        return false;
+    };
+    s.g.time.advance_to_hour(22);
+    true
 }
 
 fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
