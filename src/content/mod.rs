@@ -614,6 +614,29 @@ impl Content {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
             }
+            for s in &m.def.signs {
+                let at = s.at;
+                if !in_bounds(at) && m.def.generator.is_none() {
+                    err(format!("map {id}: sign at {at:?} is outside the map"));
+                }
+                match &s.scene {
+                    Some(sc) if !self.scenes.contains_key(sc) => {
+                        err(format!("map {id}: sign at {at:?} plays unknown scene {sc}"))
+                    }
+                    None if s.text.is_empty() => {
+                        err(format!("map {id}: sign at {at:?} needs a scene or a text"))
+                    }
+                    None if !s.when.is_empty() => err(format!(
+                        "map {id}: sign at {at:?} has a condition but no scene to play"
+                    )),
+                    _ => {}
+                }
+                for c in &s.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: {e}"));
+                    }
+                }
+            }
             for t in &m.def.triggers {
                 if !self.scenes.contains_key(&t.scene) {
                     err(format!(
