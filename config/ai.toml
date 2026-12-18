@@ -7,7 +7,7 @@
 # environment variable that holds its key.
 
 enabled = true
-# ollama (local, the default), openai (any OpenAI-compatible server), bedrock, off.
+# ollama (local, the default), openai (any OpenAI-compatible server), off.
 provider = "ollama"
 base_url = "http://localhost:11434"
 model = "qwen2.5:3b"
@@ -48,9 +48,3 @@ api_key_env = "C2Q_OPENAI_API_KEY"
 # Ask for a JSON object; dropped automatically if the server does not support it.
 json_mode = true
 stream = false
-
-# Amazon Bedrock (Converse API) with a Bedrock API key.
-[bedrock]
-region = "eu-west-2"
-model = "minimax.minimax-m2.5"
-api_key_env = "C2Q_BEDROCK_API_KEY"
