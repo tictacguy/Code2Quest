@@ -1,10 +1,13 @@
-# AI settings. Code2Quest is a complete game without AI: a local model only adds extra
-# lines of NPC small talk, short reflections and chronicle tales. The game writes your
-# choices to ai.toml in its data folder. Environment variables override this file:
+# AI settings. Code2Quest is a complete game without AI: a model only adds extra lines of
+# NPC small talk, short reflections and chronicle tales. The game writes your choices to
+# ai.toml in its data folder. Environment variables override this file:
 # C2Q_AI=on|off, C2Q_AI_PROVIDER, C2Q_AI_MODEL, C2Q_AI_URL.
+#
+# API keys are never stored here or anywhere else by the game: each cloud provider names the
+# environment variable that holds its key.
 
 enabled = true
-# ollama (local, the default), off. "bedrock" exists only for the developers' live tests.
+# ollama (local, the default), openai (any OpenAI-compatible server), bedrock, off.
 provider = "ollama"
 base_url = "http://localhost:11434"
 model = "qwen2.5:3b"
@@ -21,6 +24,12 @@ context_budget = 2048
 # How long a conversation waits for a generated line before moving on.
 dialogue_wait_seconds = 6
 
+# A provider whose address is not on this computer sends what NPCs know about you and the
+# scene to that server. It only starts after you agree in AI Configuration, which sets this.
+cloud_consent = false
+# Most calls a cloud provider may make in one run of the game.
+max_cloud_calls = 200
+
 [tasks]
 npc_dialogue = true
 npc_reaction = true
@@ -28,10 +37,20 @@ memory_consolidation = true
 event_narration = true
 party_interactions = true
 
+# OpenAI, OpenRouter, LM Studio, vLLM, the llama.cpp server and other servers with the same API.
+[openai]
+base_url = "https://api.openai.com/v1"
+# Pick one in AI Configuration once the server answers, or write its name here.
+model = ""
+# Name of the environment variable that holds the API key (never the key itself). Local
+# servers usually need none.
+api_key_env = "C2Q_OPENAI_API_KEY"
+# Ask for a JSON object; dropped automatically if the server does not support it.
+json_mode = true
+stream = false
+
+# Amazon Bedrock (Converse API) with a Bedrock API key.
 [bedrock]
 region = "eu-west-2"
 model = "minimax.minimax-m2.5"
-# Name of the environment variable that holds the API key (never the key itself).
 api_key_env = "C2Q_BEDROCK_API_KEY"
-# Hard limit of calls per run of the game or of the test suite.
-max_calls = 50

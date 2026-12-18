@@ -1,7 +1,9 @@
 //! The only door to the model. Game code submits tasks and polls for results each frame;
 //! nothing ever waits. Requests go into a bounded priority queue served by a few worker
 //! threads; identical requests are merged; answers are validated (with a retry) before they
-//! come back, and every failure turns into an error the caller replaces with written text.
+//! come back; rate limits and passing server errors get a short, limited backoff; every
+//! failure turns into an error the caller replaces with written text. This is the same for
+//! every provider, local or cloud.
 
 use super::provider::{AiError, Health, Prompt, Provider};
 use std::collections::HashMap;
@@ -11,6 +13,8 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 pub type Ticket = u64;
+/// Longest wait before retrying a busy server, whatever it asks for.
+const MAX_BACKOFF: Duration = Duration::from_secs(4);
 /// Checks a raw answer and returns the cleaned text to keep.
 pub type Validator = fn(&str) -> Result<String, String>;
 
@@ -65,6 +69,8 @@ struct Shared {
     mode: Mutex<Mode>,
     health: Mutex<Option<Health>>,
     last_check: Mutex<Option<Instant>>,
+    /// Set when only a settings change can help (refused key, spent budget).
+    stuck: AtomicBool,
 }
 
 pub struct Orchestrator {
@@ -91,6 +97,7 @@ impl Orchestrator {
                 mode: Mutex::new(Mode::Offline),
                 health: Mutex::new(None),
                 last_check: Mutex::new(None),
+                stuck: AtomicBool::new(false),
             }),
             provider: None,
             results,
@@ -101,6 +108,14 @@ impl Orchestrator {
             retries: 0,
             stats: Stats::default(),
         }
+    }
+
+    /// AI wanted but not allowed to start (for example a cloud provider the player has not
+    /// agreed to yet). Behaves like `offline` but shows why.
+    pub fn refused(reason: String) -> Orchestrator {
+        let o = Orchestrator::offline();
+        *o.shared.mode.lock().unwrap() = Mode::Fallback(reason);
+        o
     }
 
     /// Start workers for a provider and check its health in the background.
@@ -206,7 +221,9 @@ impl Orchestrator {
                     .lock()
                     .unwrap()
                     .is_none_or(|t| t.elapsed() > Duration::from_secs(60));
-                if stale {
+                // A refused key or a spent budget only changes when the player changes the
+                // settings, so don't keep knocking.
+                if stale && !self.shared.stuck.load(Ordering::SeqCst) {
                     self.check();
                 }
                 return Err(AiError::Disabled);
@@ -268,8 +285,11 @@ impl Orchestrator {
                 Err(AiError::Busy) => {}
                 Err(e) => {
                     self.stats.failed += 1;
-                    if matches!(e, AiError::Unreachable(_) | AiError::ModelMissing(_)) {
+                    if e.blocking() {
                         *self.shared.mode.lock().unwrap() = Mode::Fallback(e.to_string());
+                    }
+                    if matches!(e, AiError::Budget | AiError::Http(401 | 403)) {
+                        self.shared.stuck.store(true, Ordering::SeqCst);
                     }
                 }
             }
@@ -316,6 +336,19 @@ fn worker(shared: Arc<Shared>, provider: Arc<dyn Provider>, tx: Sender<Done>, re
             match r {
                 Err(AiError::Invalid(ref why)) if attempt < retries => {
                     tracing::debug!("AI answer rejected ({why}), retrying");
+                    attempt += 1;
+                }
+                Err(ref e) if e.transient() && attempt < retries => {
+                    let wait = match e {
+                        AiError::RateLimited(Some(secs)) => Duration::from_secs(*secs),
+                        _ => Duration::from_millis(250 << attempt),
+                    }
+                    .min(MAX_BACKOFF);
+                    tracing::debug!("AI server busy ({e}), retrying in {wait:?}");
+                    std::thread::sleep(wait);
+                    if shared.stop.load(Ordering::SeqCst) {
+                        break Err(AiError::Busy);
+                    }
                     attempt += 1;
                 }
                 other => break other,
