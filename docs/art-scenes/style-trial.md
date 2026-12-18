@@ -43,6 +43,16 @@ test. Still 16x16, because the engine places people by the top of their tile:
 - Corvin keeps his round glasses and grows his grey hair to the shoulders; the village woman has
   her hair up and an apron. The recolour rules of each sprite are unchanged.
 
+### 16x24 (the direction chosen)
+
+The next step makes people 16x24: a big head (12 rows), a body with readable arms and legs,
+eyes as small dark dots (one pixel wide, two tall, no white), a clean dark outline and simple
+two or three tone shading. Wren, Corvin and the village woman are drawn this way in
+`style-trial/characters-16x24.sprite.txt` (the same sprite format; not loaded by the game yet,
+since the engine still places people as 16x16). Sheet: `style-trial/characters-16x24.png`;
+a mock-up on the Saltmere map: `style-trial/characters-16x24-on-map.png`. The 16x16 sprites in
+the game keep dot eyes until the engine places people by their feet.
+
 ## The palette
 
 Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
