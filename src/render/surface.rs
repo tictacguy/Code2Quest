@@ -143,6 +143,7 @@ impl Surface {
     /// Show `canvas` in `area` at `zoom` device pixels per art pixel, centred on it.
     pub fn paint_at(&self, buf: &mut Buffer, area: Rect, zoom: u32, canvas: &Canvas) {
         self.push(buf, area, zoom.max(1), canvas.clone());
+    }
 
     /// Show `canvas` whole from the top left of `area`, at the largest whole zoom that fits
     /// (at least 1, cut to the area if even that does not fit): portraits and figures whose
