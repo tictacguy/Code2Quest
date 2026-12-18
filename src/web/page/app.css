@@ -13,11 +13,25 @@ body {
   color: #eee;
 }
 
-/* Cells are drawn at one canvas pixel per art pixel and scaled up by whole numbers. */
-#screen {
+/* Text cells and art images are drawn at one canvas pixel per pixel and scaled up by whole
+   numbers. The art lies under the text; the text has holes where the art shows. */
+#stage {
+  position: relative;
+  background: #000;
+}
+
+#stage canvas {
+  position: absolute;
   display: block;
   image-rendering: crisp-edges;
   image-rendering: pixelated;
+}
+
+#screen {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
 #status {
@@ -33,7 +47,7 @@ body {
   text-align: center;
 }
 
-#status[hidden], #tools[hidden] {
+#status[hidden], #tools[hidden], #stage canvas[hidden] {
   display: none;
 }
 

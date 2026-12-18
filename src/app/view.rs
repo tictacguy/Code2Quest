@@ -29,8 +29,11 @@ pub fn dir_frame(dir: Dir, step: bool) -> String {
     format!("{}_{}", dir.name(), if step { 1 } else { 0 })
 }
 
-/// Whether the map is drawn with 16 px tiles (else 8 px).
+/// Whether the map is drawn with 16 px tiles (else 8 px). The browser always shows them.
 pub fn large_tiles(app: &App, area: Rect) -> bool {
+    if app.surface.images() {
+        return true;
+    }
     match app.ctx.settings.zoom.as_str() {
         "large" => true,
         "compact" => false,
@@ -58,7 +61,8 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     };
     if app.ctx.caps.pixels() {
         let canvas = map_canvas(app, s, map_area);
-        paint(buf, map_area, &canvas, app.ctx.caps.color);
+        app.surface
+            .paint(buf, map_area, &canvas, app.ctx.caps.color);
     } else {
         draw_ascii(app, s, buf, map_area);
     }
@@ -93,15 +97,16 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
-/// Render the visible part of the map into a canvas the size of `area` in pixels.
+/// Render the visible part of the map into a canvas of `app.surface.size(area)` pixels.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
     let large = large_tiles(app, area);
     // Work at 16 px per tile and halve at the end for the compact zoom.
     let scale = if large { 1 } else { 2 };
-    let cw = area.width as i32 * scale;
-    let ch = area.height as i32 * 2 * scale;
+    let (w, h) = app.surface.size(area);
+    let cw = w * scale;
+    let ch = h * scale;
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
@@ -163,7 +168,6 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 frame: "base".into(),
                 recolor: Vec::new(),
                 shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
-                ghost: false,
             });
         }
     }
@@ -175,7 +179,6 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         frame,
         recolor,
         shadow: Some((x + TILE / 2, y + TILE - 1, 5)),
-        ghost: false,
     };
     for n in &f.npcs {
         let Some(def) = content.npcs.get(&n.npc) else {
@@ -194,19 +197,15 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     }
     let hero = g.hero();
     let alt = walking.is_some() && g.steps % 2 == 1;
-    // The hero shows through trees and anything else drawn in front.
-    items.push(Item {
-        ghost: true,
-        ..person(
-            &hero.sprite,
-            recolor_map(art, &hero.recolor),
-            px,
-            py,
-            dir_frame(g.facing, alt),
-        )
-    });
-    let ghost_size = if large { 1 } else { 2 };
-    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y, ghost_size);
+    // Roofs and treetops in front of the hero hide it, as they would anything else.
+    items.push(person(
+        &hero.sprite,
+        recolor_map(art, &hero.recolor),
+        px,
+        py,
+        dir_frame(g.facing, alt),
+    ));
+    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
 
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
