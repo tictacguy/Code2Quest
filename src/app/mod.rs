@@ -476,6 +476,8 @@ pub struct App {
     /// Without reported releases: the direction pressed last, the frame of that press and how
     /// many presses of it came in a row, each within `REPEAT_WINDOW` of the one before.
     repeat: Option<(Act, u64, u32)>,
+    /// Where pixel art goes: half blocks in the terminal, images in the browser.
+    pub surface: crate::render::surface::Surface,
 }
 
 /// Frames (200 ms) within which a terminal's key repeat counts as the key still being down,
@@ -500,6 +502,7 @@ impl App {
             releases: false,
             held: Vec::new(),
             repeat: None,
+            surface: crate::render::surface::Surface::cells(),
         }
     }
 
