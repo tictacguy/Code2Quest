@@ -148,6 +148,35 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
     canvas
 }
 
+/// The buffer as the browser shows it: cells of `CW * scale` x `CH * scale` pixels, with the
+/// art images (from `Surface::take_layers`, drawn for that cell size) in the cells left as
+/// holes for them.
+pub fn browser_shot(
+    buf: &Buffer,
+    layers: &[crate::render::surface::Layer],
+    scale: usize,
+) -> Canvas {
+    let mut out = screenshot(buf).scaled(scale.max(1));
+    let (cw, ch) = ((CW * scale.max(1)) as i32, (CH * scale.max(1)) as i32);
+    for layer in layers {
+        let z = layer.zoom.max(1) as i32;
+        let (ox, oy) = (i32::from(layer.area.x) * cw, i32::from(layer.area.y) * ch);
+        for y in 0..(layer.canvas.height as i32 * z) {
+            for x in 0..(layer.canvas.width as i32 * z) {
+                let (px, py) = (ox + x, oy + y);
+                let cell = ((px / cw) as u16, (py / ch) as u16);
+                let hole = buf
+                    .cell(cell)
+                    .is_some_and(|c| c.symbol() == crate::render::surface::HOLE);
+                if hole {
+                    out.set(px, py, layer.canvas.get((x / z) as usize, (y / z) as usize));
+                }
+            }
+        }
+    }
+    out
+}
+
 fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold: bool) {
     let (w, h) = (CW as i32, CH as i32);
     let (mx, my) = (ox + w / 2 - 1, oy + h / 2 - 1);

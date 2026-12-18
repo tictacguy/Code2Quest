@@ -878,8 +878,27 @@ impl BattleUi {
             .max()
             .unwrap_or(32);
         let (w, h) = app.surface.size(area);
+        if app.surface.images() {
+            // The scene is drawn small and enlarged by a whole number, so it fills the
+            // screen at no more than SCENE_H art pixels high: figures stay sharp and big.
+            let mut k = ((h + SCENE_H - 1) / SCENE_H).max(1);
+            while k > 1 && h / k < tallest + 14 {
+                k -= 1;
+            }
+            let small = self.draw_scene(app, w / k, h / k);
+            let mut c = Canvas::new(w.max(1) as usize, h.max(1) as usize, INK);
+            let big = small.scaled(k as usize);
+            c.blit(&big, (w - big.width as i32) / 2, h - big.height as i32);
+            return c;
+        }
         let scale = if h >= tallest + 14 { 1 } else { 2 };
-        let (cw, ch) = (w * scale, h * scale);
+        let c = self.draw_scene(app, w * scale, h * scale);
+        if scale == 2 { c.half() } else { c }
+    }
+
+    /// The battle scene on a canvas of `cw` x `ch` art pixels.
+    fn draw_scene(&self, app: &App, cw: i32, ch: i32) -> Canvas {
+        let art = &app.ctx.art;
         let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
 
         // Backdrop: tiled across and lifted, so its own ground texture can be repeated
@@ -893,10 +912,17 @@ impl BattleUi {
                     .map(|i| art.palette.colors[i as usize])
                     .unwrap_or(INK)
             };
+            // The sky above: the most common colour of the backdrop's top row. Repeating the
+            // row itself would draw every star or cloud in it as a line up the screen.
+            let top: Vec<Rgb> = (0..bw).map(|sx| px(sx, 0)).collect();
+            let sky = *top
+                .iter()
+                .max_by_key(|c| top.iter().filter(|d| d == c).count())
+                .unwrap_or(&INK);
             for x in 0..cw {
                 let sx = (x as usize) % bw;
                 for y in 0..by.max(0) {
-                    c.set(x, y, px(sx, 0));
+                    c.set(x, y, sky);
                 }
                 // Ground rows: a band of the backdrop's lowest rows, repeated.
                 for y in (by + bh - 2)..ch {
@@ -1033,7 +1059,7 @@ impl BattleUi {
                 INK,
             );
         }
-        if scale == 2 { c.half() } else { c }
+        c
     }
 
     fn scene_text(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -1247,6 +1273,10 @@ fn join_names(names: &[String]) -> String {
         ),
     }
 }
+
+/// The most art pixels high the scene is in the browser, before it is enlarged. Backdrops
+/// this tall (less the ground below them) fill it without any sky added above.
+const SCENE_H: i32 = 128;
 
 /// Extra ground below the backdrop, in canvas pixels.
 fn ground_extra(ch: i32) -> i32 {
