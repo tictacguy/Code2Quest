@@ -1,13 +1,10 @@
-"""Summer ground textures, 64x64, seamless, no tile grid. Writes out/<name>.txt"""
-import math, random, sys
-from lib import *
+"""Summer ground textures, 64x64, seamless, no tile grid."""
+import math
+import random
+
+from common import PNoise, bayer, fbm, grid, ramp_pick, sprite_text
 
 P = 64
-OUT = 'out'
-
-
-def save(name, text):
-    open(f'{OUT}/{name}.txt', 'w').write(text)
 
 
 # ---------- grass ----------
@@ -150,10 +147,14 @@ def water():
     return frames
 
 
-if __name__ == '__main__':
-    save('grass', sprite_text('grass', P, P, [('base', grass())],
-         'summer meadow grass, one 64x64 texture so no tile grid shows'))
-    save('path', sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64'))
-    save('sand', sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64'))
-    save('water', sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop'))
-    print('ok')
+TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+
+
+def sprites():
+    return [
+        (TERRAIN, sprite_text('grass', P, P, [('base', grass())],
+                              'summer meadow grass, one 64x64 texture so no tile grid shows')),
+        (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
+        (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
+        (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+    ]

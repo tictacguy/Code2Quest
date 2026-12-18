@@ -1,12 +1,8 @@
-"""Summer style trial: structures, objects, trees, animals. Writes out/<name>.txt"""
-import math, random
-from lib import *
+"""Summer structures, objects, trees and animals."""
+import math
+import random
 
-OUT = 'out'
-
-
-def save(name, text):
-    open(f'{OUT}/{name}.txt', 'w').write(text)
+from common import bayer, grid, outline, sprite_text, stamp
 
 
 # ---------- roofs: 9 frames, tl t tr / l c r / bl b br ----------
@@ -498,23 +494,27 @@ def flowerpot():
     return [('base', [list(r) for r in rows])]
 
 
-if __name__ == '__main__':
-    save('roof_red', sprite_text('roof_red', 16, 16, roof('clay'),
-         'Clay roof: frames tl t tr / l c r / bl b br. Ridge on top, eave at the bottom.'))
-    save('roof_blue', sprite_text('roof_blue', 16, 16, roof('slate'),
-         'Slate roof, fish scales: frames tl t tr / l c r / bl b br.'))
-    save('wall_wood', sprite_text('wall_wood', 16, 16, wall(),
-         'Whitewashed wall under the eave on a stone footing: frames l c r.'))
-    save('window', sprite_text('window', 16, 16, window()))
-    save('chimney', sprite_text('chimney', 16, 24, chimney()))
-    save('lamp', sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm'))
-    save('tree_a', sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade'))
-    save('tree_b', sprite_text('tree_b', 32, 40, tree(2, True)))
-    save('hen', sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each'))
-    save('cat', sprite_text('cat', 16, 16, anim(CAT0, CAT1)))
-    save('crab', sprite_text('crab', 16, 16, anim(CRAB0, CRAB1)))
-    save('gull', sprite_text('gull', 16, 16, anim(GULL0, GULL1)))
-    save('washing', sprite_text('washing', 32, 24, washing(), 'washing line between two posts'))
-    save('boat', sprite_text('boat', 32, 12, boat()))
-    save('flowerpot', sprite_text('flowerpot', 16, 16, flowerpot()))
-    print('ok')
+STRUCTURES = 'assets/sprites/tiles/structures.sprite'
+TOWN = 'assets/sprites/tiles/town.sprite'
+TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+ANIMALS = 'assets/sprites/tiles/animals.sprite'
+
+
+def sprites():
+    return [
+        (STRUCTURES, sprite_text('roof_red', 16, 16, roof('clay'), 'Clay roof: frames tl t tr / l c r / bl b br. Ridge on top, eave at the bottom.')),
+        (STRUCTURES, sprite_text('roof_blue', 16, 16, roof('slate'), 'Slate roof, fish scales: frames tl t tr / l c r / bl b br.')),
+        (STRUCTURES, sprite_text('wall_wood', 16, 16, wall(), 'Whitewashed wall under the eave on a stone footing: frames l c r.')),
+        (STRUCTURES, sprite_text('window', 16, 16, window())),
+        (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
+        (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
+        (TERRAIN, sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade')),
+        (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, True))),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
+        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1))),
+        (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
+        (TOWN, sprite_text('boat', 32, 12, boat())),
+        (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
+    ]

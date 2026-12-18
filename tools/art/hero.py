@@ -1,7 +1,135 @@
-"""All eight classes, front view, 24x26, body one tile wide. Same layered parts as the Warrior.
-Player colour (cloth b B c), hair (u U n) and skin (k s S) recolour as on the hero."""
-import sys
-from parts import Fig, line, RAMPS
+"""The hero by class: 24x26 figures built from layered parts (hair, face, armour, cloth, weapon).
+A dark line goes where a front part meets a back one, light comes from the top left, and the
+outer outline is drawn last. Hair (u U n), skin (k s S) and the player's colour (b B c) keep the
+hero's recolour keys. Front view (down_0) only for now."""
+from common import bayer
+
+RAMPS = {
+    'hair': 'uUUUn', 'skin': 'sSSSS', 'neck': 'k', 'steel': '2334', 'cloth': 'bBBBc', 'leather': 'ryyy',
+    'trousers': '12', 'mail': '234', 'gold': 'yYY', 'grip': 'r',
+}
+
+
+class Fig:
+    def __init__(s, w, h):
+        s.w, s.h = w, h
+        s.key = [['.'] * w for _ in range(h)]
+        s.z = [[-1] * w for _ in range(h)]
+        s.part = [[None] * w for _ in range(h)]
+
+    def spans(s, name, z, ramp, rows, sym=True, light=0.0, flat=None):
+        """rows: [(y, x0, x1)] on the left half; mirrored if sym."""
+        cells = []
+        for (y, x0, x1) in rows:
+            for x in range(x0, x1 + 1):
+                cells.append((x, y))
+                if sym:
+                    cells.append((s.w - 1 - x, y))
+        s.fill(name, z, ramp, cells, light, flat)
+
+    def fill(s, name, z, ramp, cells, light=0.0, flat=None):
+        if not cells:
+            return
+        xs = [c[0] for c in cells]; ys = [c[1] for c in cells]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        r = RAMPS[ramp]
+        for (x, y) in cells:
+            if not (0 <= x < s.w and 0 <= y < s.h) or z < s.z[y][x]:
+                continue
+            fx = (x - x0) / max(1, x1 - x0); fy = (y - y0) / max(1, y1 - y0)
+            v = 1 - 0.65 * fx - 0.35 * fy + light + (bayer(x, y) - .5) * .25
+            i = max(0, min(len(r) - 1, int(v * len(r))))
+            s.key[y][x] = flat if flat else r[i]
+            s.z[y][x] = z
+            s.part[y][x] = name
+
+    def px(s, x, y, c, z=99, name='detail'):
+        if 0 <= x < s.w and 0 <= y < s.h:
+            s.key[y][x] = c; s.z[y][x] = z; s.part[y][x] = name
+
+    def lines(s, skip=()):
+        """K on the back pixel wherever two parts meet."""
+        out = [r[:] for r in s.key]
+        for y in range(s.h):
+            for x in range(s.w):
+                a = s.part[y][x]
+                if a is None or a == 'detail':
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < s.w and 0 <= ny < s.h:
+                        b = s.part[ny][nx]
+                        if b and b != a and b != 'detail' and s.z[ny][nx] > s.z[y][x] \
+                                and (a, b) not in skip and (b, a) not in skip:
+                            out[y][x] = 'K'
+                            break
+        s.key = out
+
+    def outer(s):
+        out = [r[:] for r in s.key]
+        for y in range(s.h):
+            for x in range(s.w):
+                if s.key[y][x] != '.':
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < s.w and 0 <= ny < s.h and s.key[ny][nx] != '.':
+                        out[y][x] = 'K'
+                        break
+        s.key = out
+        return s.key
+
+
+def line(x0, y0, x1, y1):
+    n = max(abs(x1 - x0), abs(y1 - y0))
+    return [(round(x0 + (x1 - x0) * t / n), round(y0 + (y1 - y0) * t / n)) for t in range(n + 1)]
+
+
+def warrior():
+    f = Fig(24, 26)
+    blade = []
+    for (x, y) in line(17, 8, 3, 23):
+        blade += [(x, y), (x + 1, y)]
+    f.fill('blade', 0, 'steel', blade, light=.2)
+    gd = line(15, 8, 21, 6)
+    f.fill('guard', 1, 'gold', gd + [(x, y + 1) for (x, y) in gd])
+    f.fill('grip', 1, 'grip', line(18, 6, 20, 2) + [(x + 1, y) for (x, y) in line(18, 6, 20, 2)])
+    f.fill('pommel', 2, 'gold', [(20, 0), (21, 0), (20, 1), (21, 1)], light=.3)
+    f.spans('legs', 3, 'trousers', [(y, 9, 10) for y in range(19, 23)])
+    f.spans('boots', 4, 'leather', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    f.spans('skirt', 5, 'cloth', [(17, 8, 11), (18, 8, 11), (19, 8, 11), (20, 8, 10)], light=.1)
+    f.spans('torso', 6, 'steel', [(10, 9, 11), (11, 9, 11), (12, 9, 11), (13, 9, 11), (14, 9, 11)], light=.15)
+    f.spans('tunic', 6, 'cloth', [(15, 9, 11)], light=.1)
+    f.spans('belt', 7, 'leather', [(16, 9, 11)], light=.1)
+    f.spans('arm', 8, 'mail', [(y, 6, 7) for y in range(12, 18)])
+    f.spans('glove', 9, 'leather', [(17, 6, 7), (18, 6, 7), (19, 6, 7)], light=.2)
+    f.spans('pauldron', 10, 'steel', [(10, 5, 7), (11, 5, 7), (12, 5, 7), (13, 6, 7)], light=.25)
+    f.spans('neck', 11, 'neck', [(10, 11, 11)], light=-.6)
+    f.spans('face', 12, 'skin', [(5, 8, 11), (6, 7, 11), (7, 7, 11), (8, 8, 11), (9, 9, 11)], light=.35)
+    f.spans('hair', 13, 'hair', [(1, 9, 11), (2, 7, 11), (3, 6, 11), (4, 5, 11), (5, 5, 7), (6, 5, 6),
+                                 (7, 5, 6), (8, 6, 6)], light=.1)
+    for (x, y) in [(10, 0), (13, 0), (8, 1), (15, 1), (5, 3), (18, 3), (4, 5), (19, 5), (5, 7), (18, 7)]:
+        f.fill('hair', 13, 'hair', [(x, y)], light=.1)
+    for (x, y) in [(9, 5), (10, 5), (12, 5), (13, 5), (15, 5)]:
+        f.fill('hair', 13, 'hair', [(x, y)], light=.1)
+    f.lines(skip={('face', 'neck'), ('face', 'hair'), ('torso', 'tunic'), ('tunic', 'belt'), ('blade', 'guard'),
+                  ('guard', 'grip'), ('grip', 'pommel'), ('legs', 'boots')})
+    for y in range(f.h):
+        for x in range(f.w):
+            if f.part[y][x] == 'hair' and any(0 <= y + dy < f.h and 0 <= x + dx < f.w and f.part[y + dy][x + dx] == 'face'
+                                              for dx, dy in ((1, 0), (-1, 0), (0, 1))):
+                f.key[y][x] = 'u'
+            if f.part[y][x] == 'arm' and f.key[y][x] != 'K':
+                f.key[y][x] = '3' if (x + y) % 2 else '2'
+    for (x, y) in [(9, 6), (9, 7), (14, 6), (14, 7)]:
+        f.px(x, y, 'K')
+    f.px(11, 16, 'Y'); f.px(12, 16, 'Y')
+    for (x, y) in line(16, 10, 8, 15):
+        if f.part[y][x] in ('torso', 'tunic'):
+            f.px(x, y, 'y')
+    f.px(11, 11, '5'); f.px(10, 12, '5'); f.px(6, 10, '5'); f.px(5, 11, '5')
+    return f.outer()
+
 
 RAMPS.update({'white': '345WW', 'green': 'gGGh', 'wood': 'ryyy', 'crystal': 'tTCC', 'bandage': '45WW',
               'dark': '1122', 'pack': 'ryyY', 'gold2': 'yYYL'})
@@ -196,34 +324,10 @@ def paladin():
     return f.outer()
 
 
-if __name__ == '__main__':
-    import parts, tomllib
-    from PIL import Image, ImageDraw, ImageFont
-    PAL = {c['key']: c['hex'] for c in tomllib.load(open(sys.argv[1], 'rb'))['color']}
-    figs = [('Warrior', parts.warrior_slim()), ('Mage', mage()), ('Priest', priest()), ('Thief', thief()),
-            ('Peddler', peddler()), ('Brawler', brawler()), ('Ranger', ranger()), ('Paladin', paladin())]
-    for n, g in figs:
-        open(f'class_{n.lower()}.txt', 'w').write('\n'.join(''.join(r) for r in g) + '\n')
-    S = 8; cw = 24 * S + 16
-    img = Image.new('RGB', (cw * 4 + 16, (26 * S + 44) * 2 + 10), '#86b552')
-    d = ImageDraw.Draw(img)
-    font = ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', 20)
-    for i, (n, g) in enumerate(figs):
-        ox, oy = 12 + (i % 4) * cw, 8 + (i // 4) * (26 * S + 44)
-        d.text((ox, oy), n, fill='#14101c', font=font)
-        for y, r in enumerate(g):
-            for x, c in enumerate(r):
-                if c != '.':
-                    d.rectangle([ox + x * S, oy + 30 + y * S, ox + x * S + S - 1, oy + 30 + y * S + S - 1], fill=PAL[c])
-    img.save('classes.png'); print(img.size)
-    base = Image.open('/private/tmp/claude-501/s/843566171967/scratchpad/style/d6/000.png').convert('RGB')
-    im = base.crop((300, 380, 1300, 720)).copy(); d = ImageDraw.Draw(im, 'RGBA')
-    for i, (n, g) in enumerate(figs):
-        fx, fy = 150 + i * 100, 300 - (i % 2) * 30
-        d.ellipse([fx - 30, fy - 8, fx + 30, fy + 6], fill=(20, 16, 28, 80))
-        for y, r in enumerate(g):
-            for x, c in enumerate(r):
-                if c != '.':
-                    X = fx - 48 + x * 4; Y = fy - 104 + y * 4
-                    d.rectangle([X, Y, X + 3, Y + 3], fill=PAL[c])
-    im.save('classes-scene.png'); print(im.size)
+
+CLASSES = {'warrior': warrior, 'mage': mage, 'priest': priest, 'thief': thief, 'merchant': peddler,
+           'martial_artist': brawler, 'ranger': ranger, 'paladin': paladin}
+
+
+def figures():
+    return {cid: make() for cid, make in CLASSES.items()}

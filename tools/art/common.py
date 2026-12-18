@@ -1,5 +1,10 @@
-"""Shared helpers for the summer style trial: periodic noise, Bayer dither, sprite text."""
-import math, random
+"""Shared helpers: periodic noise, Bayer dither, sprite text, and writing blocks into .sprite files."""
+import math
+import os
+import random
+import re
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -91,3 +96,15 @@ def outline(g, key, inside=None):
                     out[y][x] = key
                     break
     return out
+
+
+def replace_block(text, block):
+    """Put a sprite block (with its comment lines) in place of the one with the same name, or append it."""
+    block = block.rstrip('\n') + '\n'
+    name = re.search(r'^sprite (\S+)$', block, re.M).group(1)
+    pat = re.compile(r'(?:^#[^\n]*\n)*^sprite ' + re.escape(name) + r'\n(?:(?!#|sprite )[^\n]*\n)*', re.M)
+    m = pat.search(text)
+    if m:
+        sep = '\n' if text[m.end():m.end() + 1] not in ('', '\n') else ''
+        return text[:m.start()] + block + sep + text[m.end():]
+    return text.rstrip('\n') + '\n\n' + block

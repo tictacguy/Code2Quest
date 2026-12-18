@@ -83,8 +83,8 @@ two daggers. Peddler: a tall pack with a rolled blanket, a purse. Brawler: a hea
 tails, wrapped fists, no armour. Ranger: green cloak and hood, a bow and a quiver on the back.
 Paladin: light plate, a shield with a gold diamond, a sword at the hip.
 
-The generators (Python, no dependencies beyond Pillow for the previews) are in
-`style-trial/gen/`.
+The generators are in `tools/art/` (see its README): `python3 tools/art/art.py check` confirms
+that the sprites in `assets/` match them.
 
 ## The palette
 
