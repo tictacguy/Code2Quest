@@ -226,54 +226,54 @@ sprite pot
 size 16 16
 frame base
 ................
-.....KKKKKK.....
-....KnnnnnnK....
-...KnuuuuuunK...
-...KSnnnnnnUK...
-....KUnnnUuK....
-...KnSnnnnUuK...
-..KnSSnnnnnUuK..
-..KyYyyyyyyyyK..
-..KnSnnnnnnUuK..
-..KUnnnnnUUuuK..
-..KUUnnnUUUuuK..
-...KUUUUUUuuK...
-...KuUUUUuuuK...
-....KuuuuuuK....
-.....KKKKKK.....
+.....mmmmmm.....
+....mnnnnnnm....
+...mnuuuuuunm...
+...mSnnnnnnUm...
+....mUnnnUum....
+...mnSnnnnUum...
+..mnSSnnnnnUum..
+..myYyyyyyyyym..
+..mnSnnnnnnUum..
+..mUnnnnnUUuum..
+..mUUnnnUUUuum..
+...mUUUUUUuum...
+...muUUUUuuum...
+....muuuuuum....
+.....mmmmmm.....
 
 # Stone well with a little roof, a winch and a bucket.
 sprite well
 size 24 28
 frame base
-.......KKKKKKKKKK.......
-......KOOOOOOOOOOK......
-.....KooRoooRoooRoK.....
-....KrRRRrRRRrRRRrRK....
-...KRoooRoooRoooRoooK...
-..KRRrRRRrRRRrRRRrRRRK..
-.KooooooooooooooooooooK.
-.KrrrrrrrrrrrrrrrrrrrrK.
-..KuuKKKKKKKKKKKKKKuuK..
-...KnUKKKSnnnnUKKKnUKK..
-...KnUnnnSUnUnUnnnnU32K.
-...KnUuuunUnUnuuuunUK3K.
-...KnUKKKUuuuuUKKKnU42K.
-...KnUK..KKnKKK..KnUKK..
-...KnUK..KKnKK...KnUK...
-...KnUK.K32223K..KnUK...
-...KnUKKKnnnnUKKKKnUKK..
-..KK44555SnnUu55554443K.
-.K45511113332211111543K.
-K4551bBBcnUUuubbbbb1544K
-K455bbbbbbbbbbbbbbbbb54K
-K4555555555555555544433K
-K5444435444443544443332K
-K4333324333332433332222K
-K2222222222222222222221K
-K4435444443544444354322K
-K2222222222222222222221K
-.KKKKKKKKKKKKKKKKKKKKKK.
+.......mmmmmmmmmm.......
+......mqqqqqqqqqqm......
+.....mqqNqqqNqqqNqm.....
+....mMNNNMNNNMNNNMNm....
+...mNqqqNqqqNqqqNqqqm...
+..mNNMNNNMNNNMNNNMNNNm..
+.mqqqqqqqqqqqqqqqqqqqqm.
+.mMMMMMMMMMMMMMMMMMMMMm.
+..muummmmmmmmmmmmmmuum..
+...mnUmmmSnnnnUmmmnUmm..
+...mnUnnnSUnUnUnnnnU32m.
+...mnUuuunUnUnuuuunUm3m.
+...mnUmmmUuuuuUmmmnU42m.
+...mnUm..mmnmmm..mnUmm..
+...mnUm..mmnmm...mnUm...
+...mnUm.m32223m..mnUm...
+...mnUmmmnnnnUmmmmnUmm..
+..mm44555SnnUu55554443m.
+.m45511113332211111543m.
+m4551aAAdnUUuuaaaaa1544m
+m455aaaaaaaaaaaaaaaaa54m
+m4555555555555555544433m
+m5444435444443544443332m
+m4333324333332433332222m
+m2222222222222222222221m
+m4435444443544444354322m
+m2222222222222222222221m
+.mmmmmmmmmmmmmmmmmmmmmm.
 
 # lantern post: a paper lantern on a wooden arm
 sprite lamp
@@ -316,34 +316,34 @@ frame base
 sprite statue
 size 16 28
 frame base
-.......KK.......
-......K44K......
-.....K4543K.....
-....K455433K....
-....K451113K....
-...K44511132K...
-...K45112132K...
-...K45511332K...
-..K4455443332K..
-.K445544333322K.
-.K445543333322K.
-.K4WWWW55WWWW2K.
-.K4W44W55W44W2K.
-.K433332233332K.
-..K4543334322K..
-..K4543334322K..
-.K454433343222K.
-.K454433343322K.
-.K444433333222K.
-K55555555555544K
-K44444444444433K
-.K433333333322K.
-.K432222222322K.
-.K432333333422K.
-.K434444444422K.
-K55444444444443K
-K32222222222221K
-.KKKKKKKKKKKKKK.
+.......mm.......
+......m44m......
+.....m4543m.....
+....m455433m....
+....m451113m....
+...m44511132m...
+...m45112132m...
+...m45511332m...
+..m4455443332m..
+.m445544333322m.
+.m445543333322m.
+.m4WWWW55WWWW2m.
+.m4W44W55W44W2m.
+.m433332233332m.
+..m4543334322m..
+..m4543334322m..
+.m454433343222m.
+.m454433343322m.
+.m444433333222m.
+m55555555555544m
+m44444444444433m
+.m433333333322m.
+.m432222222322m.
+.m432333333422m.
+.m434444444422m.
+m55444444444443m
+m32222222222221m
+.mmmmmmmmmmmmmm.
 
 sprite fountain
 size 32 32
@@ -418,19 +418,19 @@ sprite flowerbed
 size 16 16
 frame base
 ................
-.....K.....K....
-....KoK...KLK...
-..KKoOoK.KLWLK..
-.KhKKoGKKhKLKvK.
-KhHhKGhKhHhKvPvK
-KGhGhGHhGhGhKvhK
-KGGhGGhGGhGGhGGK
+.....m.....m....
+....mom...mLm...
+..mmoOom.mLWLm..
+.mjmmoImmjmLmvm.
+mjJjmIjmjJjmvPvm
+mIjIjIJjIjIjmvjm
+mIIjIIjIIjIIjIIm
 SnnnnnnnnnnnnnnU
 nUUUUUUUUUUUUUUu
 nUuUUUuUUUUuUUUu
 nUUUUUUUUUUUUUUu
 UuuuuuuuuuuuuuuU
-KKKKKKKKKKKKKKKK
+mmmmmmmmmmmmmmmm
 ................
 ................
 
@@ -439,20 +439,20 @@ size 16 16
 frame base
 ................
 ................
-.....KKKKKK.....
-...KKhhhhhhKK...
-..KhhHHhhhhhhK..
-.KhHHhhhGhhhhGK.
-KhHhhhhGhhhGhGGK
-KhhhhGhhhhGhhGGK
-KhhhGhhhhGGhGGgK
-KGhhhhhGhhhhGGgK
-KGhhGhhhhhGGGggK
-KGGhhhGhhhGGgggK
-KGGGhGGGhGGggggK
-KgGGGGGGGGggggK.
-.KgggggggggggK..
-..KKKKKKKKKKK...
+.....mmmmmm.....
+...mmjjjjjjmm...
+..mjjJJjjjjjjm..
+.mjJJjjjIjjjjIm.
+mjJjjjjIjjjIjIIm
+mjjjjIjjjjIjjIIm
+mjjjIjjjjIIjIIim
+mIjjjjjIjjjjIIim
+mIjjIjjjjjIIIiim
+mIIjjjIjjjIIiiim
+mIIIjIIIjIIiiiim
+miIIIIIIIIiiiim.
+.miiiiiiiiiiim..
+..mmmmmmmmmmm...
 
 sprite bench
 size 16 16
