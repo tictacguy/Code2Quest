@@ -453,26 +453,34 @@ frame r
 333333322333332K
 131111111131111K
 
-# Wall overlays, transparent where the wall shows.
+# Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.
 sprite door
-size 16 16
+size 16 24
 frame base
 ................
-..KKKKKKKKKKKK..
-..KnnnnnnnnnUK..
-..KUuuuuuuuuuK..
-..KnuuuuuuuuuK..
-..KnnnUnnUnUuK..
-..Kn32222222uK..
-..KnnnUnnUnUuK..
-..KnnnUnnUnUuK..
-..KnnnUnnUYUuK..
-..KnnnUnnUnUuK..
-..Kn32222222uK..
-..KnnnUnnUnUuK..
-..KnuuuuuuuuuK..
-.K455555555554K.
-.K333333333332K.
+................
+.mmmmmmmmmmmmmm.
+.mnnnnnnnnnnnnm.
+.mUUUUUUUUUUUUm.
+.mUmmmmmmmmmmUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mU3222222222Um.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVYQUm.
+.mUdVVQVVQVVQUm.
+.mU3222222222Um.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUdVVQVVQVVQUm.
+.mUQQQQQQQQQQUm.
+.m444444444444m.
+m45555555555554m
+m33333333333333m
 
 sprite window
 size 16 16
