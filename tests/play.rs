@@ -5,8 +5,8 @@ use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
 use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
+use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::render::term::{Caps, ColorMode};
-use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 

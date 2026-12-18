@@ -32,11 +32,11 @@
 //! "a":text_size_steps}` and `{"t":"blur"}`.
 
 use crate::app::MIN_SIZE;
+use crate::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use crate::render::Rgb;
 use crate::render::png::{CH, CW, cell_colors, cell_mask, cell_shape};
 use crate::render::surface::{HOLE, Layer};
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::collections::HashMap;
 
 /// The automatic size aims for text a little larger than the page's own: the largest whole

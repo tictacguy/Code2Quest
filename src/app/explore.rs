@@ -6,7 +6,7 @@ use crate::content::MapKind;
 use crate::field::{Step, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind};
+use crate::key::{KeyCode, KeyEvent, KeyEventKind};
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
