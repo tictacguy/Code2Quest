@@ -550,3 +550,41 @@ fn rs_files(dir: &std::path::Path) -> Vec<PathBuf> {
     }
     out
 }
+
+#[test]
+fn windows_over_the_map_leave_the_sidebar_whole() {
+    let dir = TempDir::new("sidebar");
+    let mut app = new_game(&dir);
+    for _ in 0..10 {
+        if top(&app) == "explore" {
+            break;
+        }
+        app.press(Act::Confirm);
+        ticks(&mut app, 12);
+    }
+    assert_eq!(top(&app), "explore");
+    // 160 columns: a 128-column map and a 32-column sidebar.
+    let (w, h) = (160, 45);
+    let side = |buf: &ratatui::buffer::Buffer| {
+        let mut s = String::new();
+        for y in 0..h {
+            for x in w - 32..w {
+                s.push_str(buf[(x, y)].symbol());
+            }
+            s.push('\n');
+        }
+        s
+    };
+    let bare = side(&demo::render(&app, w, h));
+    assert!(bare.contains("HP"), "the sidebar shows the party:\n{bare}");
+    for (act, name) in [(Act::Menu, "menu"), (Act::Help, "help")] {
+        app.press(act);
+        ticks(&mut app, 12);
+        assert_ne!(top(&app), "explore", "{name} opens a window");
+        let shown = demo::render(&app, w, h);
+        assert_eq!(side(&shown), bare, "the {name} window covers the sidebar");
+        app.press(Act::Cancel);
+        ticks(&mut app, 12);
+        assert_eq!(top(&app), "explore");
+    }
+}
