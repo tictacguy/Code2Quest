@@ -163,6 +163,9 @@ impl GameState {
         for i in &s.items {
             g.add_item(i, 1);
         }
+        // The world has lived up to the day before the start: the first frame runs the
+        // starting day only, whatever day of the calendar the story begins on.
+        g.world.day = g.time.day() - 1;
         g
     }
 
