@@ -42,7 +42,7 @@
 # effects (the lighthouse beam, glows) are dithered in the sprites themselves.
 
 [stage]
-calm = 40
+calm = 44
 
 [intro]
 rise = 48
@@ -55,10 +55,33 @@ parallax = 0.2
 frame_ms = 700
 
 [[layer]]
-sprite = "title_moon"
-x = 162
-y = 55
+sprite = "title_aurora"
+repeat_x = true
+drift = -1.5
+parallax = 0.25
+frame_ms = 600
+
+[[layer]]
+sprite = "title_stars_rune"
+x = 10
+y = 4
+parallax = 0.25
+frame_ms = 900
+
+[[layer]]
+sprite = "title_meteor"
+x = 184
+y = 2
 parallax = 0.3
+frame_ms = 60
+pause_ms = 8000
+
+[[layer]]
+sprite = "title_moon"
+x = 174
+y = 28
+parallax = 0.3
+frame_ms = 1500
 
 [[layer]]
 sprite = "title_clouds_far"
@@ -82,6 +105,14 @@ drift = -5.0
 parallax = 0.6
 
 [[layer]]
+sprite = "title_gulls"
+y = 36
+repeat_x = true
+drift = -9.0
+parallax = 0.6
+frame_ms = 140
+
+[[layer]]
 sprite = "title_sea"
 y = 81
 repeat_x = true
@@ -90,7 +121,7 @@ frame_ms = 450
 
 [[layer]]
 sprite = "title_glints"
-x = 164
+x = 182
 y = 92
 parallax = 0.8
 frame_ms = 350
@@ -114,11 +145,24 @@ y = 56
 frame_ms = 220
 
 [[layer]]
+sprite = "title_sparks"
+x = 60
+y = 40
+frame_ms = 160
+
+[[layer]]
 sprite = "title_cliff"
 x = 16
 y = 68
 parallax = 1.4
-frame_ms = 600
+frame_ms = 220
+
+[[layer]]
+sprite = "title_surf"
+x = 14
+y = 84
+parallax = 1.2
+frame_ms = 300
 
 [logo]
 sprite = "logo"
