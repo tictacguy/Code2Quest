@@ -4,5 +4,6 @@ pos = [11, 5]
 scene = "intro"
 gold = 40
 items = ["herb", "herb", "herb"]
-# Day 1, 05:00 (dawn).
-minute = 300
+# Day 1 of Bloom, 05:00 (dawn): the barley is up and the harvest is ahead.
+# Bloom is the second season of the calendar, so this is day 29 counted from the start.
+minute = 40620
