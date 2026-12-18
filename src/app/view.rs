@@ -41,13 +41,11 @@ pub fn large_tiles(app: &App, area: Rect) -> bool {
     }
 }
 
-pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
-    let Some(s) = app.session.as_ref() else {
-        return;
-    };
-    let t = &app.ctx.theme;
-    let wide = area.width >= 100 && area.height >= 20;
-    let (map_area, side) = if wide {
+/// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
+/// under the map instead. Windows opened over the map stay inside the map, so the sidebar
+/// keeps showing whole.
+pub fn layout(area: Rect) -> (Rect, Option<Rect>) {
+    if area.width >= 100 && area.height >= 20 {
         let sw = 32;
         (
             Rect::new(area.x, area.y, area.width - sw, area.height),
@@ -58,7 +56,15 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
             Rect::new(area.x, area.y, area.width, area.height.saturating_sub(2)),
             None,
         )
+    }
+}
+
+pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
+    let Some(s) = app.session.as_ref() else {
+        return;
     };
+    let t = &app.ctx.theme;
+    let (map_area, side) = layout(area);
     if app.ctx.caps.pixels() {
         let canvas = map_canvas(app, s, map_area);
         app.surface
