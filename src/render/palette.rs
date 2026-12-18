@@ -116,34 +116,6 @@ impl Palette {
     }
 }
 
-/// Nearest colour in the xterm 256-colour set (indices 16..=255), for terminals without true
-/// colour.
-pub fn to_ansi256(c: Rgb) -> u8 {
-    const LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
-    let near = |v: u8| -> usize {
-        LEVELS
-            .iter()
-            .enumerate()
-            .min_by_key(|(_, l)| (i32::from(**l) - i32::from(v)).abs())
-            .map(|(i, _)| i)
-            .unwrap()
-    };
-    let (ri, gi, bi) = (near(c.0), near(c.1), near(c.2));
-    let cube = Rgb(LEVELS[ri], LEVELS[gi], LEVELS[bi]);
-    let gray_level = ((c.luma() - 8.0) / 10.0).round().clamp(0.0, 23.0) as u8;
-    let gv = 8 + 10 * gray_level;
-    let gray = Rgb(gv, gv, gv);
-    let dist = |a: Rgb, b: Rgb| {
-        let d = |x: u8, y: u8| (i32::from(x) - i32::from(y)).pow(2);
-        d(a.0, b.0) + d(a.1, b.1) + d(a.2, b.2)
-    };
-    if dist(c, gray) < dist(c, cube) {
-        232 + gray_level
-    } else {
-        16 + 36 * ri as u8 + 6 * gi as u8 + bi as u8
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -172,12 +144,5 @@ mod tests {
         assert!(Palette::parse("[[color]]\nkey='a'\nname='x'\nhex='000000'").is_err());
         let dup = "[[color]]\nkey='a'\nname='x'\nhex='#000000'\n[[color]]\nkey='a'\nname='y'\nhex='#ffffff'";
         assert!(Palette::parse(dup).is_err());
-    }
-
-    #[test]
-    fn ansi256_maps_extremes() {
-        assert_eq!(to_ansi256(Rgb(255, 0, 0)), 196);
-        assert_eq!(to_ansi256(Rgb(0, 0, 0)), 16);
-        assert!(to_ansi256(Rgb(128, 128, 128)) >= 232);
     }
 }

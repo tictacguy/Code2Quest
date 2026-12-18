@@ -1,5 +1,5 @@
-//! A 5x8 bitmap font (5x7 plus one descender row), used only to turn terminal buffers into
-//! PNG screenshots. The game itself prints text with the terminal's own font.
+//! A 5x8 bitmap font (5x7 plus one descender row). It draws every character of the cell grid,
+//! in the browser and in PNG screenshots alike.
 
 pub const GLYPH_W: usize = 5;
 pub const GLYPH_H: usize = 8;

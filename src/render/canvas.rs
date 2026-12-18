@@ -1,5 +1,5 @@
-//! An RGB pixel buffer. Scenes draw tiles and sprites here, then the terminal backend turns
-//! pairs of rows into half-block cells (or the PNG exporter writes it out).
+//! An RGB pixel buffer. Scenes draw tiles and sprites here, then it goes to the browser as an
+//! image under the text (or the PNG exporter writes it out).
 
 use super::palette::{Palette, Rgb};
 use super::sprite::{Frame, Sprite};

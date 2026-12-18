@@ -1,4 +1,4 @@
-//! Rendering: palette, text sprites, pixel canvas, terminal painter and PNG export.
+//! Rendering: palette, text sprites, pixel canvas, image surface and PNG export.
 //! Nothing here knows about game rules.
 
 pub mod canvas;
@@ -7,7 +7,6 @@ pub mod palette;
 pub mod png;
 pub mod sprite;
 pub mod surface;
-pub mod term;
 pub mod title;
 
 use crate::assets::Assets;

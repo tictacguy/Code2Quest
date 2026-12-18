@@ -6,7 +6,6 @@ use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
-use code2quest::render::term::{Caps, ColorMode};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
@@ -28,11 +27,7 @@ impl Drop for TempDir {
 }
 
 fn boot(dir: &TempDir) -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    App::new(Ctx::boot(caps, Some(dir.0.clone())).expect("content loads"))
+    App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"))
 }
 
 fn top(app: &App) -> &'static str {

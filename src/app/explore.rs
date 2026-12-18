@@ -6,7 +6,7 @@ use crate::content::MapKind;
 use crate::field::{Step, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
-use crate::key::{KeyCode, KeyEvent, KeyEventKind};
+use crate::key::{KeyEvent, KeyEventKind};
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
@@ -24,9 +24,8 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         return Flow::Close;
     }
     let dir = dir_of(act);
-    // With key releases reported, the held key drives walking; its repeats would only queue
-    // steps that outlast the key.
-    if dir.is_some() && app.releases && key.kind == KeyEventKind::Repeat {
+    // The held key drives walking; its repeats would only queue steps that outlast the key.
+    if dir.is_some() && key.kind == KeyEventKind::Repeat {
         return Flow::Stay;
     }
     if let Some(d) = dir {
@@ -66,12 +65,6 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
             .push(Mode::Menu(Box::new(menu::Menu::open(app, p))));
         return Flow::Stay;
     }
-    // Zoom without a menu trip.
-    if let KeyCode::Char(c @ ('+' | '-')) = key.code {
-        let mut s = app.ctx.settings.clone();
-        s.zoom = if c == '+' { "large" } else { "compact" }.into();
-        app.ctx.set_settings(s);
-    }
     Flow::Stay
 }
 
@@ -94,7 +87,6 @@ pub fn help_card(app: &App) -> Card {
             row(Act::Codex, "codex"),
             row(Act::Bestiary, "bestiary"),
             row(Act::Save, "save"),
-            "+ / -      zoom".into(),
             "Ctrl+C     save and quit".into(),
         ],
     )
@@ -143,7 +135,7 @@ pub fn tick(app: &mut App) -> Flow {
     s.walk = None;
     after_step(app, then);
     // Keep walking while a direction is held: a key pressed during the step, or the key
-    // still down when the terminal reports releases.
+    // still down.
     let s = app.session.as_mut().unwrap();
     let next = s.queued.take().or_else(|| app.held_dir());
     if let Some(d) = next

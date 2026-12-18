@@ -8,7 +8,6 @@ You need Rust 1.91 or newer.
 
 ```sh
 cargo run --release          # play in the browser
-cargo run --release -- --terminal  # play in the terminal
 cargo run -- --check         # load and check every content file, then exit
 cargo test                   # all tests; no network, no model
 ```
