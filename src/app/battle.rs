@@ -863,7 +863,7 @@ impl BattleUi {
         let enemies = self.b.side(Side::Enemy);
         let party = self.b.side(Side::Party);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let (horizon, ground) = stage(ch);
+        let (_, ground) = stage(ch);
         // Enemies share the left of the field; when they crowd, every other one steps back.
         // The right holds the party and their names.
         let region = cw - 64;
@@ -880,22 +880,16 @@ impl BattleUi {
             let feet = if back { ground - 16 } else { ground - 3 };
             out[*i] = (cx - w / 2, feet - h, w, h);
         }
-        // The party stands in a slanting file on the right, the leader furthest back.
-        let pn = party.len().max(1) as i32;
-        let depth = ground - horizon - 3;
-        for (k, i) in party.iter().enumerate() {
-            let (w, h) = art
-                .sprite(&self.b.units[*i].sprite)
-                .map(|s| (s.width as i32, s.height as i32))
-                .unwrap_or((16, 16));
-            let k = k as i32;
-            let feet = if pn == 1 {
-                ground
-            } else {
-                horizon + 3 + depth * k / (pn - 1)
-            };
-            let x = cw - 34 + if k % 2 == 1 { 12 } else { 0 };
-            out[*i] = (x, feet - h, w, h);
+        let sizes: Vec<(i32, i32)> = party
+            .iter()
+            .map(|i| {
+                art.sprite(&self.b.units[*i].sprite)
+                    .map(|s| (s.width as i32, s.height as i32))
+                    .unwrap_or((16, 16))
+            })
+            .collect();
+        for (i, spot) in party.iter().zip(party_file(&sizes, cw, ch)) {
+            out[*i] = spot;
         }
         out
     }
@@ -911,8 +905,10 @@ impl BattleUi {
             .unwrap_or(32)
     }
 
-    /// Name tags beside the party in the scene, as text so they are as sharp as the panels.
-    /// The one choosing or acting is in gold; the fallen are dim.
+    /// Name tags for the party in the scene, as text so they are as sharp as the panels. They
+    /// stand in one column left of the whole file, each level with its member's feet, so they
+    /// never cover a figure or each other. The one choosing or acting is in gold; the fallen
+    /// are dim.
     fn name_tags(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let (w, h) = app.surface.size(area);
@@ -923,29 +919,29 @@ impl BattleUi {
         let (sw, sh) = (w / k, h / k);
         let (ox, oy) = ((w - sw * k) / 2, h - sh * k);
         let pos = self.layout(app, sw, sh);
-        for i in self.b.side(Side::Party) {
-            let (x, y, _, fig_h) = pos[i];
-            let busy = (self.phase == Phase::Command && self.actor() == Some(i))
-                || (self.phase == Phase::Play && self.acting == Some(i));
-            // The figure steps forward while it chooses or acts; its name goes with it.
-            let x = if busy { x - 10 } else { x };
+        let party = self.b.side(Side::Party);
+        let file: Vec<_> = party.iter().map(|i| pos[*i]).collect();
+        let right = i32::from(area.x) + (ox + tag_edge(&file) * k) * i32::from(area.width) / w;
+        let mut last_row = i32::MIN;
+        for (n, i) in party.iter().enumerate() {
+            let (_, y, _, fig_h) = file[n];
+            let busy = (self.phase == Phase::Command && self.actor() == Some(*i))
+                || (self.phase == Phase::Play && self.acting == Some(*i));
             let style = if busy {
                 t.title()
-            } else if self.shown_hp[i] <= 0 {
+            } else if self.shown_hp[*i] <= 0 {
                 t.dim()
             } else {
                 t.text()
             };
-            let tag = format!(" {} ", self.name(i));
-            let col = i32::from(area.x) + (ox + x * k) * i32::from(area.width) / w;
-            let row = i32::from(area.y) + (oy + (y + fig_h / 2) * k) * i32::from(area.height) / h;
-            let start = col - tag.chars().count() as i32;
-            if start < i32::from(area.x)
-                || row < i32::from(area.y)
-                || row >= i32::from(area.bottom())
-            {
+            let tag = format!(" {} ", self.name(*i));
+            let feet = oy + (y + fig_h - 3) * k;
+            let row = (i32::from(area.y) + feet * i32::from(area.height) / h).max(last_row + 1);
+            let start = right - tag.chars().count() as i32;
+            if start < i32::from(area.x) || row >= i32::from(area.bottom()) {
                 continue;
             }
+            last_row = row;
             buf.set_string(start as u16, row as u16, &tag, t.base().patch(style));
         }
     }
@@ -1059,7 +1055,7 @@ impl BattleUi {
                 "left_0".into()
             };
             if u.side == Side::Party && (acting || choosing) {
-                x -= 10;
+                x -= STEP;
             }
             if u.side == Side::Party {
                 x += shake;
@@ -1223,10 +1219,16 @@ impl BattleUi {
             return;
         }
         let Some(actor) = self.actor() else { return };
-        let cmd_w = 16.min(area.width);
+        let names: Vec<String> = self
+            .b
+            .side(Side::Party)
+            .into_iter()
+            .map(|i| self.name(i))
+            .collect();
+        let cmd_w = command_width(&names).min(area.width);
         let cmd_rect = Rect::new(area.x, area.y, cmd_w, area.height);
         let rest = Rect::new(area.x + cmd_w, area.y, area.width - cmd_w, area.height);
-        let name = format!("{}'s turn", self.name(actor));
+        let name = turn_title(&self.name(actor));
         let inner = t.frame(buf, cmd_rect, &name);
         let top = self.menu.command();
         for (i, c) in COMMANDS.iter().enumerate() {
@@ -1352,6 +1354,54 @@ fn join_names(names: &[String]) -> String {
 /// this tall (less the ground below them) fill it without any sky added above.
 const SCENE_H: i32 = 128;
 
+/// The title of the command box for whoever is choosing.
+fn turn_title(name: &str) -> String {
+    format!("{name}'s turn")
+}
+
+/// The command box is wide enough for the commands and for the longest "<name>'s turn" title,
+/// with its corners and a space on each side.
+fn command_width(names: &[String]) -> u16 {
+    let longest = names
+        .iter()
+        .map(|n| turn_title(n).chars().count())
+        .max()
+        .unwrap_or(0);
+    (longest + 4).max(14) as u16
+}
+
+/// How far a party member steps forward while choosing or acting, in art pixels.
+const STEP: i32 = 10;
+
+/// Where the party stands on a `cw` x `ch` scene: a slanting file on the right, the leader
+/// furthest back, every other member a little to the right. Feet stand on the file whatever
+/// the figure's size. Returns (x, y, w, h) for each member, in order.
+fn party_file(sizes: &[(i32, i32)], cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
+    let (horizon, ground) = stage(ch);
+    let n = sizes.len().max(1) as i32;
+    let depth = ground - horizon - 3;
+    sizes
+        .iter()
+        .enumerate()
+        .map(|(k, &(w, h))| {
+            let k = k as i32;
+            let feet = if n == 1 {
+                ground
+            } else {
+                horizon + 3 + depth * k / (n - 1)
+            };
+            let x = cw - 34 + if k % 2 == 1 { 12 } else { 0 };
+            (x, feet - h, w, h)
+        })
+        .collect()
+}
+
+/// The right edge of the name tag column: clear of every figure, also one that has stepped
+/// forward.
+fn tag_edge(file: &[(i32, i32, i32, i32)]) -> i32 {
+    file.iter().map(|f| f.0).min().unwrap_or(0) - STEP - 2
+}
+
 /// How many times the scene is enlarged on a canvas `h` art pixels high: as much as keeps it
 /// within SCENE_H, but never so much that the tallest enemy no longer fits.
 fn scene_zoom(h: i32, tallest: i32) -> i32 {
@@ -1398,6 +1448,39 @@ mod tests {
         };
         assert_eq!(target(items).command(), 2);
         assert_eq!(COMMAND_HELP.len(), COMMANDS.len());
+    }
+
+    #[test]
+    fn the_command_box_fits_the_longest_turn_title() {
+        let names: Vec<String> = ["Wren", "Corvin", "Ilka", "Maelis"]
+            .map(String::from)
+            .into();
+        // "Maelis's turn" is 13 characters: corners and a space each side make 17.
+        assert_eq!(command_width(&names), 17);
+        let long = vec!["Bartholomew".to_string()];
+        assert!(command_width(&long) as usize >= turn_title("Bartholomew").chars().count() + 4);
+        assert_eq!(command_width(&[]), 14);
+    }
+
+    #[test]
+    fn name_tags_never_cover_a_figure_or_each_other() {
+        for (cw, ch) in [(160, 72), (192, 89), (256, 120)] {
+            for n in 1..=4 {
+                for (w, h) in [(16, 16), (16, 24), (32, 48)] {
+                    let file = party_file(&vec![(w, h); n], cw, ch);
+                    let edge = tag_edge(&file);
+                    for (x, ..) in &file {
+                        assert!(edge < x - STEP, "{n} members of {w}x{h} on {cw}x{ch}");
+                    }
+                    let feet: Vec<i32> = file.iter().map(|f| f.1 + f.3).collect();
+                    assert!(
+                        feet.windows(2).all(|p| p[0] < p[1]),
+                        "feet in order: {feet:?}"
+                    );
+                    assert!(feet.iter().all(|&f| f <= ch), "on the scene: {feet:?}");
+                }
+            }
+        }
     }
 
     #[test]
