@@ -4,8 +4,7 @@ Small Python scripts that draw some of the game's sprites from code: ground text
 objects, animals, and the hero by class. The output is ordinary `.sprite` text, committed in
 `assets/`, so the game never needs Python.
 
-Requirements: Python 3.11 or newer, standard library only. `preview` also needs Pillow
-(tested with Pillow 12.3 on Python 3.14). Nothing here touches the network.
+Requirements: Python 3.11 or newer, standard library only. Nothing here touches the network.
 
 ## Commands
 

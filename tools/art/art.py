@@ -2,10 +2,10 @@
 
     python3 tools/art/art.py write [GROUP...]   write the generated sprites into assets/
     python3 tools/art/art.py check [GROUP...]   fail if assets/ differs from the generators
-    python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   the eight classes (needs Pillow)
+    python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   the eight classes, enlarged
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects, classes. Standard library only, except the preview.
+Groups: terrain, objects, classes. Standard library only.
 """
 import os
 import sys
@@ -31,22 +31,18 @@ def generated(groups):
 
 
 def preview_hero(dest, scale, view='down'):
-    import tomllib
-    from PIL import Image, ImageDraw
-    import hero
-    pal = {c['key']: c['hex'] for c in tomllib.load(open(os.path.join(common.ROOT, 'assets/palette.toml'), 'rb'))['color']}
-    figs = hero.figures(view)
-    w = 24 * scale + 16
-    img = Image.new('RGB', (w * 4 + 16, (26 * scale + 16) * 2 + 8), '#86b552')
-    d = ImageDraw.Draw(img)
-    for i, g in enumerate(figs.values()):
-        ox, oy = 12 + (i % 4) * w, 8 + (i // 4) * (26 * scale + 16)
+    """The eight classes on grass, enlarged, two rows of four."""
+    figs = list(hero.figures(view).values())
+    pal = dict(common.load_palette(), bg=(0x86, 0xb5, 0x52))
+    w, h = 24 + 4, 26 + 4
+    sheet = [['bg'] * (w * 4 + 4) for _ in range(h * 2 + 2)]
+    for i, g in enumerate(figs):
+        ox, oy = 3 + (i % 4) * w, 2 + (i // 4) * h
         for y, row in enumerate(g):
             for x, c in enumerate(row):
                 if c != '.':
-                    d.rectangle([ox + x * scale, oy + y * scale, ox + x * scale + scale - 1, oy + y * scale + scale - 1],
-                                fill=pal[c])
-    img.save(dest)
+                    sheet[oy + y][ox + x] = c
+    common.write_png(dest, sheet, pal, scale)
 
 
 def first_frame(path, name):
