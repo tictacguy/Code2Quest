@@ -11,7 +11,8 @@ A new look tried on one scene, the Saltmere square, and a hero sprite for each c
   `style-trial/hero-classes-on-map.png`
 - The Warrior's game sprite, every frame: `style-trial/hero-warrior-frames.png`, and in Thornwick:
   `style-trial/warrior-in-game.png`
-- All eight game sprites, standing, walking and breathing: `style-trial/hero-classes-frames.png`
+- All eight game sprites, standing, walking and breathing: `style-trial/hero-classes-frames.png`,
+  and walking about the square: `style-trial/classes-walking-on-map.png`
 
 ## What changed on the map
 
