@@ -439,11 +439,19 @@ impl Content {
                         ));
                     }
                 }
-                if t.layer == Layer::Ground && (sp.width != 16 || sp.height != 16) {
-                    err(format!("tile {}: ground sprites are 16x16", t.id));
+                // Ground and floor textures wrap by world pixel, so any multiple of 16 up to 64.
+                let wraps = |n: usize| n.is_multiple_of(16) && (16..=64).contains(&n);
+                if t.layer == Layer::Ground && !(wraps(sp.width) && wraps(sp.height)) {
+                    err(format!(
+                        "tile {}: ground sprites are 16, 32, 48 or 64 pixels a side",
+                        t.id
+                    ));
                 }
-                if t.layer == Layer::Floor && (sp.width != 16 || sp.height != 16) {
-                    err(format!("tile {}: floor sprites are 16x16", t.id));
+                if t.layer == Layer::Floor && !(wraps(sp.width) && wraps(sp.height)) {
+                    err(format!(
+                        "tile {}: floor sprites are 16, 32, 48 or 64 pixels a side",
+                        t.id
+                    ));
                 }
             }
             if t.layer == Layer::Floor && !t.walk {

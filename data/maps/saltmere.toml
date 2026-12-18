@@ -11,14 +11,14 @@ grid = '''
 ~~~~ssssssssssssss~~~~
 ~~~ss..RRRR..BBBB.ss~~
 ~~ss...rrrr..bbbb..ss~
-~~s....#o##..#o##...s~
+~~s...u#o##.c#o##u..s~
 ~~s..::::::::::::...s~
-~~s..:,,TT,,,,,,:...s~
-~~s..:,,TT,,,L,,:...s~
-~~s..:,,,,,,,,,,:..ss~
+~~s..:,,TT,,,,,,:.h.s~
+~~s.h:,,TT,,,L,,:...s~
+~~s..:,,,,,,,,,,:.Wss~
 ~~ss.::::::::::::.ss~~
-~~~sssss:sss0xssss~~~~
-~~~~~~~sdssssssss~~~~~
+~~~sgsss:sss0xssss~~~~
+~~~~~~~sdssUssssq~~~~~
 ~~~~~~~~d~~~~~~~~~~~~~
 ~~~~~~~~d~~~~~~~~~~~~~
 '''
@@ -30,14 +30,21 @@ grid = '''
 "0" = "barrel"
 ":" = "path"
 "B" = "roof_blue"
-"L" = "lamp"
-"R" = "roof_red"
-"T" = "tree"
 "b" = "roof_blue_edge"
+"c" = "cat"
 "d" = "dock"
+"g" = "gull"
+"h" = "hen"
+"L" = "lamp"
 "o" = "window"
+"q" = "crab"
+"R" = "roof_red"
 "r" = "roof_red_edge"
 "s" = "sand"
+"T" = "tree"
+"U" = "boat"
+"u" = "flowerpot"
+"W" = "washing"
 "x" = "crate"
 "~" = "water"
 

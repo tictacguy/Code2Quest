@@ -8,6 +8,7 @@
 //!               [--browser S]   as the browser draws them, cells of 6S x 12S pixels
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           the --bench walk, frame by frame
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
+//!               [--browser S]   as the browser draws them, like `screen`
 //! ```
 //!
 //! `--night` on `screen` and `walk` sets the clock to 22:00 first, as the `night` screen does.
@@ -384,9 +385,19 @@ fn walk(args: &[String]) {
         app.held = vec![act];
         act
     });
+    // `--browser S`: as on `screen`, cells of 6S x 12S pixels and the art at full resolution.
+    let browser = arg(args, "--browser").and_then(|s| s.parse::<usize>().ok());
+    if let Some(s) = browser {
+        app.surface
+            .set_cell_size(Some(((png::CW * s) as u32, (png::CH * s) as u32)));
+    }
     for i in 0..frames {
         let buf = demo::render(&app, w, h);
-        png::save(&png::screenshot(&buf), &out.join(format!("{i:03}.png"))).expect("write png");
+        let shot = match browser {
+            Some(s) => png::browser_shot(&buf, &app.surface.take_layers(), s),
+            None => png::screenshot(&buf),
+        };
+        png::save(&shot, &out.join(format!("{i:03}.png"))).expect("write png");
         match hold {
             Some(act) => {
                 if i == 0 {

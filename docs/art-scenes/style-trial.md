@@ -1,0 +1,69 @@
+# Style trial: Saltmere in summer
+
+A test of a new look on one scene, the Saltmere square. Before and after, as the browser draws
+them (`c2q-art walk --map saltmere --at 10,6 --frames 1 --size 160x45 --browser 2`):
+
+- `style-trial/saltmere-before.png`, `style-trial/saltmere-after.png`, side by side in
+  `style-trial/saltmere-before-after.png`
+- at night (`--night`): `style-trial/saltmere-after-night.png`
+- in the terminal (half blocks): `style-trial/saltmere-after-terminal.png`
+- one palette per biome: `style-trial/biome-palettes.png`
+
+## What changed
+
+- Ground is one 64x64 texture per terrain instead of 16x16 tiles, so no grid shows. Grass has
+  sunlit and shaded patches with a Bayer dither between them and small tufts; the path has
+  pebbles; sand is pale with wind ripples; the sea is teal with deeper patches, a faint web of
+  light and small waves that drift.
+- Outlines and shadows lean to indigo and violet (`summer-ink`, `summer-shade`) instead of
+  near black.
+- Roofs: clay barrel tiles and teal slate in staggered courses, with a ridge and an eave.
+  Whitewashed walls on a stone footing, shutters, a flower box under the window.
+- Round trees built from puffs, lit from the top left, violet underneath; one has lemons.
+- The lamp is a wooden post with a paper lantern, the only East Asian touch.
+- More life: hens, a sleeping cat, a gull, a crab, a washing line, flower pots, a rowboat. The
+  animals and the washing have two frames (`f0`, `f1`).
+
+## The palette
+
+Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
+with `summer-`). Wood, flame, gold and skin are shared with the rest of the game.
+
+Rules for every zone:
+
+1. 12 to 24 colours, all chosen for that zone, no more than four steps per material.
+2. One dark for outlines and one shade colour, both tinted (indigo, violet, blue), never black.
+3. Few saturated colours: they go to small things the eye should find (fruit, flowers, lantern,
+   roofs).
+4. Light from the top left. Every ramp has a lit step, and shade turns cool.
+5. Ground: big, soft patches of two or three tones with a dither between them, then small marks
+   (tufts, pebbles, ripples). Each texture tiles at 64.
+6. It has to hold up under the night tint and the weather: the lightest step is never pure
+   white, and the darkest steps differ in hue, not just in value.
+
+How it extends (see `biome-palettes.png`):
+
+- Spring, hills and farmland: fresh greens, pink blossom, blue water, grey blue slate (16).
+- Autumn, forest and marsh: moss, ochre, amber, rust, dark bark, a dull green marsh water (13).
+- Winter, mountains and the north: snow in blue greys, dark pine, cold rock, one warm window
+  light (12).
+- Ruins and crypts: cold stone, moss, teal magic light and a violet rune colour (12).
+
+## Proposed zones and seasons
+
+| Season | Zones |
+|---|---|
+| Summer | Saltmere and the islands, the coast, harbours |
+| Spring | hills, farmland, villages of the vale, the river and the weir |
+| Autumn | forests, marshes |
+| Winter | mountains, the north |
+| Ruins palette | ruins, crypts, dungeons, the sealed places |
+
+## Open points for the engine
+
+- The palette test expects 28 to 40 colours; with summer there are 56, and all five zones would
+  be about 100. Sprites store colours as `u8`, so it fits, but a better long-term shape is one
+  palette per zone that the map picks, with the same keys remapped, so a sprite drawn once works
+  everywhere.
+- Ground and floor sprites can now be 16, 32, 48 or 64 pixels a side (only on this branch).
+- Characters still use the old near-black outline.

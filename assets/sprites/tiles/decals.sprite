@@ -5,28 +5,28 @@
 sprite tuft_a
 size 6 4
 frame base
-.H..H.
-.hGhG.
-HhGhGh
-.GGG..
+.J..J.
+.jIjI.
+JjIjIj
+.III..
 
 # wide grass tuft
 sprite tuft_b
 size 7 5
 frame base
-..H....
-H.h.H..
-h.hhG.H
-hhGhhGh
-.GGGGG.
+..J....
+J.j.J..
+j.jjI.J
+jjIjjIj
+.IIIII.
 
 # tiny grass tuft
 sprite tuft_c
 size 4 3
 frame base
-H.H.
-hGhG
-.GG.
+J.J.
+jIjI
+.II.
 
 # daisies
 sprite flowers_white
@@ -35,9 +35,9 @@ frame base
 .W.....
 WLW..W.
 .W..WLW
-.G...W.
-GhG..G.
-...GhG.
+.I...W.
+IjI..I.
+...IjI.
 
 # buttercups
 sprite flowers_yellow
@@ -46,9 +46,9 @@ frame base
 ..L....
 .LYL.L.
 ..L.LYL
-.hG..L.
-..G.hG.
-.....G.
+.jI..L.
+..I.jI.
+.....I.
 
 # violets
 sprite flowers_violet
@@ -57,9 +57,9 @@ frame base
 .v.....
 vPv..v.
 .v..vPv
-.G...v.
-GhG..G.
-....hG.
+.I...v.
+IjI..I.
+....jI.
 
 # poppies
 sprite flowers_red
@@ -68,38 +68,38 @@ frame base
 .o.....
 oRo..o.
 .o..oOo
-.G...o.
-hG...G.
-....Gh.
+.I...o.
+jI...I.
+....Ij.
 
 # clover leaves
 sprite clover
 size 7 5
 frame base
-.Hh.hH.
-HhGHhG.
-.GhhG..
-.hGGh..
-..G....
+.Jj.jJ.
+JjIJjI.
+.IjjI..
+.jIIj..
+..I....
 
 # pebbles
 sprite pebbles_a
 size 6 4
 frame base
-.54...
-4432..
-.21.43
-....21
+.fZ...
+ZZXz..
+.zl.ZX
+....zl
 
 # pebbles
 sprite pebbles_b
 size 6 5
 frame base
-..54..
-.4432.
-..21..
-5.....
-2.....
+..fZ..
+.ZZXz.
+..zl..
+f.....
+z.....
 
 # dry earth crack
 sprite crack_a
@@ -126,10 +126,10 @@ uuu...
 sprite moss
 size 7 4
 frame base
-..hH...
-.hGhhG.
-GhGGhGG
-.GgGGg.
+..jJ...
+.jIjjI.
+IjIIjII
+.IiIIi.
 
 # fallen leaf
 sprite leaf
@@ -153,9 +153,9 @@ RRWRo
 sprite shell
 size 5 3
 frame base
-.WSW.
-WSnSn
-.nUn.
+.fqf.
+fqNqN
+.NMN.
 
 # rain puddle
 sprite puddle
