@@ -141,6 +141,36 @@ fn only_the_top_row_of_a_roof_can_be_walked() {
     assert!(top > 0 && lower > 0, "no roofs deep enough to test");
 }
 
+/// What keeps the party from getting behind each house of a map, given the tiles it can reach.
+fn behind_problems(c: &Content, id: &str, m: &MapData, seen: &BTreeSet<(i32, i32)>) -> Vec<String> {
+    let mut problems = Vec::new();
+    for house in houses(c, m) {
+        let &(x, y) = house.first().unwrap();
+        // The roof's top row is the way behind the house.
+        if !house.iter().any(|t| seen.contains(t)) {
+            problems.push(format!(
+                "{id}: the top of the roof at ({x}, {y}) cannot be reached on foot"
+            ));
+        }
+        // The row just above the roof is the way behind the house: at least one tile of it
+        // must be reachable, unless the house stands against the top of the map or against
+        // water, where the roof's top row is the way along. A wall or trees there close it.
+        let top = house.iter().map(|t| t.1).min().unwrap();
+        let (left, right) = (
+            house.iter().map(|t| t.0).min().unwrap(),
+            house.iter().map(|t| t.0).max().unwrap(),
+        );
+        let against_water =
+            (left..=right).all(|x| m.tile_at(x, top - 1).is_some_and(|t| c.tile(t).water));
+        if top > 0 && !against_water && !(left..=right).any(|x| seen.contains(&(x, top - 1))) {
+            problems.push(format!(
+                "{id}: nothing reachable behind the house whose roof starts at ({left}, {top})"
+            ));
+        }
+    }
+    problems
+}
+
 #[test]
 fn the_party_can_get_behind_every_house() {
     let c = content();
@@ -153,34 +183,71 @@ fn the_party_can_get_behind_every_house() {
         }
         let from = arrivals.get(id).cloned().unwrap_or_default();
         let seen = reachable(&c, m, &from);
-        for house in houses(&c, m) {
-            checked += 1;
-            let &(x, y) = house.first().unwrap();
-            // The roof's top row is the way behind the house.
-            if !house.iter().any(|t| seen.contains(t)) {
-                problems.push(format!(
-                    "{id}: the top of the roof at ({x}, {y}) cannot be reached on foot"
-                ));
-            }
-            // The row just above the roof is the way behind the house: at least one tile of
-            // it must be reachable, unless the house stands against the top of the map.
-            let top = house.iter().map(|t| t.1).min().unwrap();
-            let (left, right) = (
-                house.iter().map(|t| t.0).min().unwrap(),
-                house.iter().map(|t| t.0).max().unwrap(),
-            );
-            if top > 0 && !(left..=right).any(|x| seen.contains(&(x, top - 1))) {
-                problems.push(format!(
-                    "{id}: nothing reachable behind the house whose roof starts at ({left}, {top})"
-                ));
-            }
-        }
+        checked += houses(&c, m).len();
+        problems.extend(behind_problems(&c, id, m, &seen));
     }
     assert!(
         checked > 0,
         "no houses found: the check would prove nothing"
     );
     assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// The real content plus a 10 x 6 test town: a house whose roof starts on row 1, with `top` on
+/// row 0 above it (`end` above its last column), `around` on the rest of row 0, and grass round
+/// the house. Returns what keeps the party from getting behind it.
+fn shore(top: &str, end: &str, around: &str) -> Vec<String> {
+    let map = format!(
+        r#"
+id = "shore"
+name = "Shore"
+kind = "town"
+region = "Test"
+grid = '''
+UUURRREUUU
+GGG^^^^GGG
+GGG^^^^GGG
+GGGHHHHGGG
+GGGGGGGGGG
+GGGGGGGGGG
+'''
+
+[legend]
+"G" = "grass"
+"^" = "roof_red"
+"H" = "wall_wood"
+"R" = "{top}"
+"E" = "{end}"
+"U" = "{around}"
+"#
+    );
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain([("data/maps/shore.toml".to_string(), map)])
+        .collect::<Vec<(String, String)>>();
+    let assets = Assets::from_files(files);
+    let art = Art::load(&assets).expect("art loads");
+    let c = Content::load(&assets, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let m = &c.maps["shore"];
+    let seen = reachable(&c, m, &[(0, 5)]);
+    assert!(seen.contains(&(3, 1)), "the top of the roof is reachable");
+    behind_problems(&c, "shore", m, &seen)
+}
+
+#[test]
+fn a_house_with_its_back_to_the_sea_is_fine() {
+    assert_eq!(shore("water", "water", "water"), Vec::<String>::new());
+    assert_eq!(shore("water", "water", "tree"), Vec::<String>::new());
+}
+
+#[test]
+fn a_house_closed_behind_by_trees_or_a_wall_is_not() {
+    let problem = "shore: nothing reachable behind the house whose roof starts at (3, 1)";
+    assert_eq!(shore("tree", "tree", "water"), [problem]);
+    assert_eq!(shore("wall_wood", "wall_wood", "water"), [problem]);
+    // Water above only part of the roof is not the sea along the house.
+    assert_eq!(shore("water", "tree", "water"), [problem]);
 }
 
 #[test]
