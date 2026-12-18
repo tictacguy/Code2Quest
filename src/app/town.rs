@@ -9,6 +9,8 @@ use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
+const WAIT: &str = "Wait for evening";
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum PromptKind {
     Inn(u32),
@@ -25,6 +27,17 @@ pub struct Prompt {
     pub kind: PromptKind,
 }
 
+fn wait_for_evening(app: &mut App) -> Flow {
+    let content = &app.ctx.content;
+    let Some(s) = app.session.as_mut() else {
+        return Flow::Close;
+    };
+    s.g.time.advance_to_hour(19);
+    s.field.refresh(&s.g, content);
+    let line = "You sit by the fire until the windows go dark.".to_string();
+    Flow::Swap(Mode::Talk(Box::new(Talk::lines(vec![line]))))
+}
+
 impl Prompt {
     pub fn yes_no(kind: PromptKind, title: &str, text: Vec<String>, yes: &str) -> Prompt {
         Prompt {
@@ -38,7 +51,7 @@ impl Prompt {
 
     pub fn inn(app: &App, price: u32) -> Prompt {
         let gold = app.session.as_ref().map(|s| s.g.gold).unwrap_or(0);
-        Prompt::yes_no(
+        let mut p = Prompt::yes_no(
             PromptKind::Inn(price),
             "Inn",
             vec![
@@ -46,7 +59,16 @@ impl Prompt {
                 format!("You have {gold} gold."),
             ],
             "Stay the night",
-        )
+        );
+        // Some things only stir after dark; the common room is free to sit in until then.
+        if app
+            .session
+            .as_ref()
+            .is_some_and(|s| (5..19).contains(&s.g.time.hour()))
+        {
+            p.options.insert(1, WAIT.into());
+        }
+        p
     }
 
     pub fn chapel(app: &App, price: u32) -> Prompt {
@@ -74,6 +96,9 @@ impl Prompt {
             Some(Act::Down | Act::Right) => self.cursor = (self.cursor + 1) % self.options.len(),
             Some(Act::Cancel) => return Flow::Close,
             Some(Act::Confirm) => {
+                if self.options[self.cursor] == WAIT {
+                    return wait_for_evening(app);
+                }
                 if self.cursor != 0 {
                     return Flow::Close;
                 }

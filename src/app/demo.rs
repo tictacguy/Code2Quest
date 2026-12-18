@@ -62,18 +62,19 @@ fn first_map(ctx: &Ctx, kind: crate::content::MapKind) -> Option<String> {
         .values()
         .filter(|m| m.def.kind == kind)
         .collect();
-    // Generated floors first (dungeons), then the busiest map.
+    // Generated floors first (dungeons), then the largest map.
     maps.sort_by_key(|m| {
         (
             m.def.generator.is_none(),
-            std::cmp::Reverse(m.def.npcs.len()),
+            std::cmp::Reverse(m.width * m.height),
             m.def.id.clone(),
         )
     });
     maps.first().map(|m| m.def.id.clone())
 }
 
-/// Put the party on a map near its middle, on a walkable tile.
+/// Put the party on a map where a screenshot has the most to show: the walkable tile whose
+/// surroundings hold the most kinds of tile and the most people, nearest the middle on ties.
 fn place(app: &mut App, map: &str) {
     let content = &app.ctx.content;
     let Some(s) = app.session.as_mut() else {
@@ -83,16 +84,34 @@ fn place(app: &mut App, map: &str) {
     s.field = crate::field::Field::enter(map, &s.g, content);
     let f = &s.field;
     let (cx, cy) = (f.width / 2, f.height / 2);
+    let (rx, ry) = (5, 4);
     let mut best = (s.g.x, s.g.y);
-    let mut best_d = i32::MAX;
+    let mut best_key = (i32::MIN, i32::MIN);
     for y in 0..f.height {
         for x in 0..f.width {
-            if f.walkable(x, y, content, &s.g) {
-                let d = (x - cx).abs() + (y - cy).abs();
-                if d < best_d {
-                    best_d = d;
-                    best = (x, y);
+            if !f.walkable(x, y, content, &s.g) {
+                continue;
+            }
+            let mut kinds = std::collections::BTreeSet::new();
+            for ty in (y - ry)..=(y + ry) {
+                for tx in (x - rx)..=(x + rx) {
+                    if let Some(t) = f.tile(tx, ty) {
+                        kinds.insert(t);
+                    }
                 }
+            }
+            let people = f
+                .npcs
+                .iter()
+                .filter(|n| (n.x - x).abs() <= rx && (n.y - y).abs() <= ry)
+                .count() as i32;
+            let key = (
+                kinds.len() as i32 + 2 * people,
+                -((x - cx).abs() + (y - cy).abs()),
+            );
+            if key > best_key {
+                best_key = key;
+                best = (x, y);
             }
         }
     }
@@ -125,6 +144,9 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
             let g = demo_game(&app.ctx);
             app.begin(g, None);
             app.tick();
+            // Windows opened below go on top of the map, so the map must be on the stack.
+            let q = std::mem::take(&mut app.queue);
+            app.stack.extend(q);
             let town = first_map(&app.ctx, crate::content::MapKind::Town);
             let field = first_map(&app.ctx, crate::content::MapKind::Overworld);
             let dungeon = first_map(&app.ctx, crate::content::MapKind::Dungeon);
@@ -142,6 +164,8 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                             && let Some(t) = Talk::npc(&mut app, &n)
                         {
                             app.stack.push(Mode::Talk(Box::new(t)));
+                            // Let the typewriter finish the line.
+                            ticks(&mut app, 90);
                         }
                     }
                 }

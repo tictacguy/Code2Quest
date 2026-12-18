@@ -836,27 +836,33 @@ impl BattleUi {
         let enemies = self.b.side(Side::Enemy);
         let party = self.b.side(Side::Party);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let ground = ch - ch / 8;
-        let region = (cw as f32 * 0.64) as i32;
+        let (horizon, ground) = stage(ch);
+        // Enemies share the left of the field; when they crowd, every other one steps back.
+        let region = cw - 36;
         let n = enemies.len().max(1) as i32;
+        let slot = region / n;
         for (k, i) in enemies.iter().enumerate() {
             let (w, h) = art
                 .sprite(&self.b.units[*i].sprite)
                 .map(|s| (s.width as i32, s.height as i32))
                 .unwrap_or((32, 32));
-            let slot = region / n;
-            let cx = 6 + slot * k as i32 + slot / 2;
-            // Stagger rows a little when the line is crowded.
-            let lift = if n > 3 && k % 2 == 1 { 6 } else { 0 };
-            out[*i] = (cx - w / 2, ground - h - lift, w, h);
+            let cx = 4 + slot * k as i32 + slot / 2;
+            let back = slot < w && k % 2 == 1;
+            let feet = if back { ground - 9 } else { ground - 3 };
+            out[*i] = (cx - w / 2, feet - h, w, h);
         }
+        // The party stands in a slanting file on the right, the leader furthest back.
         let pn = party.len().max(1) as i32;
-        let top = ch / 5;
-        let span = (ground - top - 16).max(16);
+        let depth = ground - horizon - 3;
         for (k, i) in party.iter().enumerate() {
-            let x = (cw as f32 * 0.74) as i32 + k as i32 * 7;
-            let y = top + span * k as i32 / pn.max(1) + span / (2 * pn) - 8;
-            out[*i] = (x, y.max(1), 16, 16);
+            let k = k as i32;
+            let feet = if pn == 1 {
+                ground
+            } else {
+                horizon + 3 + depth * k / (pn - 1)
+            };
+            let x = cw - 26 + if k % 2 == 1 { 10 } else { 0 };
+            out[*i] = (x, feet - 16, 16, 16);
         }
         out
     }
@@ -877,29 +883,43 @@ impl BattleUi {
         let (cw, ch) = (w * scale, h * scale);
         let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
 
-        // Backdrop: tiled across, its ground line near the bottom; sky and ground extend it.
+        // Backdrop: tiled across and lifted, so its own ground texture can be repeated
+        // below it into a field deep enough to stand a party on. The sky extends above.
         if let Some(bd) = art.sprite(&self.backdrop) {
             let frame = bd.frame_or_first("base");
-            let by = (ch - ch / 8 - bd.height as i32 + 8).max(0);
+            let (bw, bh) = (bd.width, bd.height as i32);
+            let by = ch - bh - ground_extra(ch);
+            let px = |sx: usize, sy: i32| {
+                frame.pixels[sy as usize * bw + sx]
+                    .map(|i| art.palette.colors[i as usize])
+                    .unwrap_or(INK)
+            };
             for x in 0..cw {
-                let sx = (x as usize) % bd.width;
-                let top = frame.pixels[sx]
-                    .map(|i| art.palette.colors[i as usize])
-                    .unwrap_or(INK);
-                let bottom = frame.pixels[(bd.height - 1) * bd.width + sx]
-                    .map(|i| art.palette.colors[i as usize])
-                    .unwrap_or(INK);
-                for y in 0..by {
-                    c.set(x, y, top);
+                let sx = (x as usize) % bw;
+                for y in 0..by.max(0) {
+                    c.set(x, y, px(sx, 0));
                 }
-                for y in (by + bd.height as i32)..ch {
-                    c.set(x, y, bottom);
+                // Ground rows: a band of the backdrop's lowest rows, repeated.
+                for y in (by + bh - 2)..ch {
+                    let sy = if y >= ch - 2 {
+                        bh - (ch - y)
+                    } else {
+                        bh - 9 + (y - (by + bh - 2)).rem_euclid(7)
+                    };
+                    c.set(x, y, px(sx, sy));
                 }
             }
             let mut x = 0;
             while x < cw {
                 c.draw_frame(&art.palette, bd, frame, x, by, DrawOpts::default());
-                x += bd.width as i32;
+                x += bw as i32;
+            }
+            // Redraw the repeated band over the backdrop's own last rows.
+            for x in 0..cw {
+                let sx = (x as usize) % bw;
+                for y in (by + bh - 2)..(ch - 2) {
+                    c.set(x, y, px(sx, bh - 9 + (y - (by + bh - 2)).rem_euclid(7)));
+                }
             }
         }
 
@@ -911,7 +931,11 @@ impl BattleUi {
         } else {
             0
         };
-        for (i, u) in self.b.units.iter().enumerate() {
+        // Far things first, so nearer figures overlap them.
+        let mut order: Vec<usize> = (0..self.b.units.len()).collect();
+        order.sort_by_key(|&i| pos[i].1 + pos[i].3);
+        for i in order {
+            let u = &self.b.units[i];
             let Some(sp) = art.sprite(&u.sprite) else {
                 continue;
             };
@@ -1220,4 +1244,14 @@ fn join_names(names: &[String]) -> String {
             names[names.len() - 1]
         ),
     }
+}
+
+/// Extra ground below the backdrop, in canvas pixels.
+fn ground_extra(ch: i32) -> i32 {
+    (ch / 3).clamp(8, 24)
+}
+
+/// The far edge of the walkable field and the line the nearest figures stand on.
+fn stage(ch: i32) -> (i32, i32) {
+    (ch - 9 - ground_extra(ch), ch - 2)
 }
