@@ -8,6 +8,7 @@
 pub mod ai;
 pub mod aisettings;
 pub mod battle;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod bench;
 pub mod demo;
 pub mod explore;
@@ -23,6 +24,7 @@ use crate::content::Content;
 use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
+use crate::key::KeyEvent;
 use crate::persistence::Store;
 use crate::render::Art;
 use crate::render::term::Caps;
@@ -30,7 +32,6 @@ use crate::rng::Rng;
 use crate::ui::Theme;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::KeyEvent;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Widget, Wrap};
@@ -42,6 +43,7 @@ use std::path::PathBuf;
 pub const FPS: u64 = 30;
 
 /// A terminal the game draws on.
+#[cfg(not(target_arch = "wasm32"))]
 pub type Term<W> = ratatui::Terminal<ratatui::backend::CrosstermBackend<W>>;
 
 /// Room for one full frame: a 250x80 screen of true-colour half blocks is about 800 KiB.
@@ -483,7 +485,8 @@ pub struct App {
     pub frame: u64,
     pub quit: bool,
     pub toast: Option<(String, u64)>,
-    started: std::time::Instant,
+    /// When the app started, in milliseconds since the Unix epoch.
+    started: u64,
     /// The optional model, and the text it has written.
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
@@ -517,7 +520,7 @@ impl App {
             frame: 0,
             quit: false,
             toast: None,
-            started: std::time::Instant::now(),
+            started: crate::clock::unix_ms(),
             ai: ai::AiHost::offline(),
             ai_warm: false,
             releases: false,
@@ -528,7 +531,7 @@ impl App {
     }
 
     pub fn key(&mut self, key: KeyEvent) {
-        use ratatui::crossterm::event::KeyEventKind;
+        use crate::key::KeyEventKind;
         if key.kind == KeyEventKind::Release {
             self.release(key);
             return;
@@ -562,7 +565,7 @@ impl App {
 
     /// A key went up. Only terminals with the kitty keyboard protocol say so.
     fn release(&mut self, mut key: KeyEvent) {
-        key.kind = ratatui::crossterm::event::KeyEventKind::Press;
+        key.kind = crate::key::KeyEventKind::Press;
         let Some(act) = self.ctx.keys.action(&key) else {
             return;
         };
@@ -600,7 +603,7 @@ impl App {
 
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
-        let key = KeyEvent::from(ratatui::crossterm::event::KeyCode::Null);
+        let key = KeyEvent::from(crate::key::KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
@@ -656,6 +659,7 @@ impl App {
     /// sent as one write inside a synchronized update (DEC mode 2026), so the terminal never
     /// shows half of the old frame and half of the new one. Terminals without the mode ignore
     /// it.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn draw_to<W: std::io::Write>(&self, term: &mut Term<W>) -> std::io::Result<()> {
         use ratatui::crossterm::{QueueableCommand, terminal};
         term.backend_mut()
@@ -1016,7 +1020,7 @@ impl App {
     }
 
     pub fn autosave(&mut self, force: bool) {
-        let now = self.started.elapsed().as_secs();
+        let now = crate::clock::unix_ms().saturating_sub(self.started) / 1000;
         let Some(s) = self.session.as_mut() else {
             return;
         };

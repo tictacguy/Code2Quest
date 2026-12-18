@@ -297,11 +297,11 @@ fn run(ctx: Ctx) -> std::io::Result<()> {
                     Event::Key(k) if small => {
                         if k.kind == KeyEventKind::Press && k.code == KeyCode::Enter {
                             small_ok = true;
-                        } else if is_force_quit(&k) {
-                            app.key(k);
+                        } else if is_force_quit(&k.into()) {
+                            app.key(k.into());
                         }
                     }
-                    Event::Key(k) => app.key(k),
+                    Event::Key(k) => app.key(k.into()),
                     // A key let go in another window never reports its release.
                     Event::FocusLost => app.keys_lost(),
                     Event::Resize(..) => terminal.autoresize()?,

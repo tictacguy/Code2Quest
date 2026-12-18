@@ -3,8 +3,8 @@
 
 use code2quest::app::{App, Ctx, REPEAT_WINDOW, STEP_FRAMES, bench};
 use code2quest::game::state::Dir;
+use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use code2quest::render::term::{Caps, ColorMode};
-use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 fn village(releases: bool) -> App {
     let caps = Caps {

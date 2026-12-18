@@ -40,6 +40,12 @@ Every image above is the game itself, rendered to PNG by its own art tool. Below
 
 ## Getting started
 
+### Play online
+
+Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. The online version can't save, so a game lasts until you close the tab, and the optional AI is off there. To keep your progress, play on your computer as described below.
+
+### Play on your computer
+
 You need [Rust](https://rustup.rs) 1.91 or newer.
 
 ```sh
@@ -138,7 +144,11 @@ Chapter 1 is complete and playable from the prologue to the Sunken Archive: five
 cargo test                                   # everything, offline
 cargo run -- --check                         # check all game content
 cargo run --bin c2q-art -- screen all        # render every screen to PNG
+tools/web/build-site.sh                      # build the online version into target/site
+python3 tools/web/smoke.py                   # play it in headless Chrome and check for errors
 ```
+
+Building the online version needs the WebAssembly target once: `rustup target add wasm32-unknown-unknown`.
 
 ## License
 

@@ -5,11 +5,11 @@ use super::{App, Ctx, Flow, Mode, view};
 use crate::content::{Attr, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
+use crate::key::{KeyCode, KeyEvent};
 use crate::render::term::paint;
 use crate::render::{Canvas, DrawOpts};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
-use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
@@ -48,18 +48,25 @@ impl Title {
             .as_ref()
             .and_then(|s| s.latest().ok().flatten())
             .is_some();
-        // The order of the spec's main menu; Continue only when there is something to continue.
+        // The order of the spec's main menu; Continue only when there is something to continue,
+        // Load only where games are saved. The online version has no AI yet and no way out of
+        // the page but closing it.
+        let online = cfg!(target_arch = "wasm32");
         let mut v = vec!["New Game"];
         if has_save {
             v.push("Continue");
         }
-        v.extend([
-            "Load Game",
-            "Settings",
-            "AI Configuration",
-            "Credits",
-            "Exit",
-        ]);
+        if app.ctx.store.is_some() {
+            v.push("Load Game");
+        }
+        v.push("Settings");
+        if !online {
+            v.push("AI Configuration");
+        }
+        v.push("Credits");
+        if !online {
+            v.push("Exit");
+        }
         v
     }
 
@@ -493,10 +500,10 @@ impl Create {
         let base = self.base(app);
         let mut hero = Character::new("hero", &self.name, &class, "hero", base, content);
         hero.recolor = self.recolor(app);
-        let seed = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos() as u64)
-            .unwrap_or(7);
+        let seed = crate::clock::unix_ms()
+            .wrapping_mul(1_000_003)
+            .wrapping_add(app.frame)
+            .max(7);
         let mut g = GameState::new(seed, hero, content);
         if let Some(item) = content
             .backgrounds
