@@ -9,7 +9,8 @@ The game moves to the browser, gets a new look, and can be played online.
 - **Play online.** Open [tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/) in a desktop browser and play with the keyboard, with nothing to install. Phones and tablets get a short note instead of a game they couldn't control.
 - **Sharp pixel art.** Maps, people and monsters are drawn at full resolution at any size. You walk behind houses and trees, only the top row of a roof can be walked on, and interiors have a dark border around the room.
 - **A new title screen** that fills the window: a layered scene of the island and the lighthouse, with the menu on it.
-- **Saltmere in summer.** The harbour town has a new, warmer style, and people can now be taller than one tile.
+- **Saltmere in summer.** The harbour town has a new, warmer style.
+- **People to scale.** Everyone, from the party to the villagers, is drawn at one size that fits the world, with a soft pastel palette. Saltmere's houses have taller walls, and doors are a little taller than a person.
 - **Every class looks the part.** The hero wears the sprite of the chosen class, in the creator and on the map, and still takes the hair, skin and clothing colours you pick.
 - **Readable on every screen.** The text keeps about the same size relative to the screen, from a laptop to a large display or a nearly square window. The character creator takes most of the screen.
 - **A clear start.** The story and the world's calendar begin together, on the first day of Bloom.
