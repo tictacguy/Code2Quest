@@ -108,6 +108,30 @@ impl Surface {
     pub fn take_layers(&self) -> Vec<Layer> {
         std::mem::take(&mut self.layers.borrow_mut())
     }
+
+    /// Show `canvas` whole from the top left of `area`, at the largest whole zoom that fits
+    /// (at least 1, cut to the area if even that does not fit): portraits and figures whose
+    /// size depends on the art. Only the cells it covers become holes; the canvas is padded to
+    /// whole cells with its top left colour, so draw it on its own background.
+    pub fn paint_fit(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) {
+        let (cw, ch) = self.cell;
+        let (aw, ah) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
+        let (w, h) = (canvas.width as u32, canvas.height as u32);
+        if w == 0 || h == 0 || aw == 0 || ah == 0 {
+            return;
+        }
+        let zoom = (aw / w).min(ah / h).max(1);
+        let cols = (w * zoom).div_ceil(cw).min(u32::from(area.width));
+        let rows = (h * zoom).div_ceil(ch).min(u32::from(area.height));
+        let mut padded = Canvas::new(
+            (cols * cw).div_ceil(zoom) as usize,
+            (rows * ch).div_ceil(zoom) as usize,
+            canvas.get(0, 0),
+        );
+        padded.blit(canvas, 0, 0);
+        let area = Rect::new(area.x, area.y, cols as u16, rows as u16);
+        self.push(buf, area, zoom, padded);
+    }
 }
 
 #[cfg(test)]
@@ -170,5 +194,39 @@ mod tests {
         let layers = s.take_layers();
         assert_eq!(layers[0].area, Rect::new(0, 0, 3, 2));
         assert_eq!((layers[0].canvas.width, layers[0].canvas.height), (3, 4));
+    }
+
+    #[test]
+    fn fitted_art_takes_the_largest_whole_zoom() {
+        let mut s = Surface::default();
+        s.set_cell_size((12, 24));
+        let mut buf = Buffer::empty(Rect::new(0, 0, 40, 20));
+        // A 16 x 16 portrait in 16 x 8 cells: zoom 12, the same as `paint_small`.
+        let area = Rect::new(1, 1, 16, 8);
+        s.paint_fit(&mut buf, area, &Canvas::new(16, 16, Rgb(1, 1, 1)));
+        let l = s.take_layers();
+        assert_eq!((l[0].zoom, l[0].area), (12, area));
+        assert_eq!((l[0].canvas.width, l[0].canvas.height), (16, 16));
+        // A 24 x 24 portrait in the same box: zoom 8, still the whole box.
+        s.paint_fit(&mut buf, area, &Canvas::new(24, 24, Rgb(1, 1, 1)));
+        let l = s.take_layers();
+        assert_eq!((l[0].zoom, l[0].area), (8, area));
+        assert_eq!((l[0].canvas.width, l[0].canvas.height), (24, 24));
+        // 20 x 20 at zoom 9 is 180 x 180: 15 x 8 cells, padded to 20 x 22 art pixels.
+        let mut buf = Buffer::empty(Rect::new(0, 0, 40, 20));
+        s.paint_fit(&mut buf, area, &Canvas::new(20, 20, Rgb(1, 1, 1)));
+        let l = s.take_layers();
+        assert_eq!((l[0].zoom, l[0].area), (9, Rect::new(1, 1, 15, 8)));
+        assert_eq!((l[0].canvas.width, l[0].canvas.height), (20, 22));
+        assert_eq!(buf[(15, 8)].symbol(), HOLE);
+        assert_eq!(buf[(16, 8)].symbol(), " ", "right of the art is left alone");
+        // Too big even at zoom 1: cut to the area.
+        s.paint_fit(
+            &mut buf,
+            Rect::new(0, 0, 2, 1),
+            &Canvas::new(100, 100, Rgb(1, 1, 1)),
+        );
+        let l = s.take_layers();
+        assert_eq!((l[0].zoom, l[0].area), (1, Rect::new(0, 0, 2, 1)));
     }
 }

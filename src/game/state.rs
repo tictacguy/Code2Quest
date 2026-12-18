@@ -264,6 +264,19 @@ impl GameState {
         }
     }
 
+    /// Dress a hero saved in the generic sprite in its class's own, once the class has one.
+    /// Appearance choices are recolours, so they carry over.
+    pub fn wear_class_sprite(&mut self, content: &Content) {
+        let Some(hero) = self.party.first_mut() else {
+            return;
+        };
+        if hero.sprite == crate::content::HERO_SPRITE
+            && let Some(class) = content.class(&hero.class)
+        {
+            hero.sprite = class.hero_sprite().to_string();
+        }
+    }
+
     pub fn check_all(&self, conds: &[String], content: &Content) -> bool {
         conds.iter().all(|c| self.check(c, content))
     }

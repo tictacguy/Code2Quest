@@ -498,7 +498,8 @@ impl Create {
         let content = &app.ctx.content;
         let class = content.classes[self.class].clone();
         let base = self.base(app);
-        let mut hero = Character::new("hero", &self.name, &class, "hero", base, content);
+        let sprite = class.hero_sprite().to_string();
+        let mut hero = Character::new("hero", &self.name, &class, &sprite, base, content);
         hero.recolor = self.recolor(app);
         let seed = crate::clock::unix_ms()
             .wrapping_mul(1_000_003)
@@ -553,7 +554,7 @@ impl Create {
         }
         buf.set_line(inner.x, inner.y, &Line::from(crumbs), inner.width);
 
-        // Preview on the left: the hero turning around.
+        // Preview on the left: the hero of the chosen class walking on the spot and turning.
         let left = Rect::new(inner.x + 1, inner.y + 2, 34, inner.height.saturating_sub(2));
         let right = Rect::new(
             inner.x + 37,
@@ -563,14 +564,16 @@ impl Create {
         );
         let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
         let dir = dirs[((self.age / 45) % 4) as usize];
-        let frame = view::dir_frame(dir, (self.age / 12) % 2 == 1);
-        if let Some(c) = view::sprite_canvas(app, "hero", &frame, &self.recolor(app), PANEL) {
-            let big = c.scaled(2);
-            app.surface.paint_small(
-                buf,
-                Rect::new(left.x, left.y, 32, 16.min(left.height)),
-                &big,
-            );
+        let sprite = content.classes[self.class].hero_sprite();
+        let beat = (self.age / 12) as u32;
+        let motion = view::Motion::Walk {
+            step: beat % 2 == 1,
+            quarter: beat % 4,
+        };
+        let frame = view::person_frame(app.ctx.art.sprite(sprite), dir, motion);
+        if let Some(c) = view::sprite_canvas(app, sprite, &frame, &self.recolor(app), PANEL) {
+            app.surface
+                .paint_fit(buf, Rect::new(left.x, left.y, 32, 16.min(left.height)), &c);
         }
         let class = &content.classes[self.class];
         let base = self.base(app);

@@ -1,4 +1,4 @@
-//! The game palette: about thirty colours, each with a one-character key used in sprite grids.
+//! The game palette: up to 64 colours, each with a one-character key used in sprite grids.
 
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -129,8 +129,8 @@ mod tests {
     fn game_palette_is_valid() {
         let p = game_palette();
         assert!(
-            (28..=40).contains(&p.colors.len()),
-            "about 32 colours, got {}",
+            (28..=64).contains(&p.colors.len()),
+            "between 28 and 64 colours, got {}",
             p.colors.len()
         );
         assert_eq!(p.index('K'), Some(0));

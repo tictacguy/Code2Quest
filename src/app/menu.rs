@@ -629,7 +629,7 @@ impl Menu {
         let mut x = area.x;
         if let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL) {
             app.surface
-                .paint_small(buf, Rect::new(area.x, area.y, 16, 8), &canvas);
+                .paint_fit(buf, Rect::new(area.x, area.y, 16, 8), &canvas);
             x += 18;
         }
         let line = Line::from(vec![

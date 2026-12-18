@@ -6,7 +6,7 @@ use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::render::Light;
-use crate::render::{Art, Canvas, DrawOpts, Rgb};
+use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
 use crate::ui::{self, INK, NIGHT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -25,6 +25,72 @@ pub fn recolor_map(art: &Art, pairs: &[(char, char)]) -> Vec<(u8, u8)> {
 
 pub fn dir_frame(dir: Dir, step: bool) -> String {
     format!("{}_{}", dir.name(), if step { 1 } else { 0 })
+}
+
+/// How a person is moving, for picking a frame.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Motion {
+    /// Standing. `bob` shows the step frame for a moment (people with only two frames per
+    /// direction); `beat` counts the idle animation's beats.
+    Still { bob: bool, beat: u64 },
+    /// Walking. `step` is the two-frame pose (the step frame on every other tile); `quarter`
+    /// is the place in a two-tile cycle, 0 to 3, for people with four frames per direction.
+    Walk { step: bool, quarter: u32 },
+}
+
+/// The frame a person shows. Every person has `<dir>_0` and `<dir>_1`; `<dir>_2` and `<dir>_3`
+/// (a four-frame walk, `_3` falling back to `_1`) and `<dir>_idle_0` and `<dir>_idle_1` (an
+/// idle animation) are optional, and without them the person moves as before.
+pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
+    let d = dir.name();
+    let has = |f: &str| sp.is_some_and(|s| s.frame(f).is_some());
+    match motion {
+        Motion::Walk { quarter, .. } if has(&format!("{d}_2")) => {
+            let q = quarter % 4;
+            let want = format!("{d}_{q}");
+            if has(&want) {
+                want
+            } else {
+                format!("{d}_{}", q % 2)
+            }
+        }
+        Motion::Walk { step, .. } => dir_frame(dir, step),
+        Motion::Still { beat, .. } if has(&format!("{d}_idle_0")) => {
+            let second = format!("{d}_idle_1");
+            if beat % 2 == 1 && has(&second) {
+                second
+            } else {
+                format!("{d}_idle_0")
+            }
+        }
+        Motion::Still { bob, .. } => dir_frame(dir, bob),
+    }
+}
+
+/// A person whose tile has its top left at world pixel (`x`, `y`), step offset included. The
+/// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
+/// size: a taller one reaches up into the tile above and a wider one spills over both sides,
+/// without taking more room on the map. It is sorted by its feet like everything else.
+pub fn person_item(
+    art: &Art,
+    sprite: &str,
+    recolor: Vec<(u8, u8)>,
+    (x, y): (i32, i32),
+    frame: String,
+) -> Item {
+    let (w, h) = art
+        .sprite(sprite)
+        .map_or((TILE, TILE), |s| (s.width as i32, s.height as i32));
+    let feet = y + TILE;
+    Item {
+        feet,
+        x: x + TILE / 2 - w / 2,
+        y: feet - h,
+        sprite: sprite.to_string(),
+        frame,
+        recolor,
+        shadow: Some((x + TILE / 2, feet - 1, (w * 5 / 16).max(3))),
+    }
 }
 
 /// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
@@ -149,39 +215,52 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             });
         }
     }
-    let person = |sprite: &str, recolor: Vec<(u8, u8)>, x: i32, y: i32, frame: String| Item {
-        feet: y + TILE,
-        x,
-        y,
-        sprite: sprite.to_string(),
-        frame,
-        recolor,
-        shadow: Some((x + TILE / 2, y + TILE - 1, 5)),
-    };
     for n in &f.npcs {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
         let (ox, oy) = step_offset(n.facing, n.step_anim, 6);
-        let stepping = n.step_anim > 0 && n.step_anim < 4;
-        let idle_bob = n.wander == 0 && (app.frame / 24 + n.home.0 as u64).is_multiple_of(4);
-        items.push(person(
+        let beat = app.frame / 24 + n.home.0 as u64;
+        let motion = if n.step_anim > 0 {
+            // The tile's parity changes with every step, so it tells the two steps of a cycle
+            // apart; the second half of a step is the step frame.
+            let second_half = n.step_anim < 4;
+            Motion::Walk {
+                step: second_half,
+                quarter: 2 * (n.x + n.y).rem_euclid(2) as u32 + u32::from(second_half),
+            }
+        } else {
+            Motion::Still {
+                bob: n.wander == 0 && beat.is_multiple_of(4),
+                beat,
+            }
+        };
+        items.push(person_item(
+            art,
             &def.sprite,
             recolor_map(art, &def.recolor),
-            n.x * TILE + ox,
-            n.y * TILE + oy,
-            dir_frame(n.facing, stepping || idle_bob),
+            (n.x * TILE + ox, n.y * TILE + oy),
+            person_frame(art.sprite(&def.sprite), n.facing, motion),
         ));
     }
     let hero = g.hero();
-    let alt = walking.is_some() && g.steps % 2 == 1;
+    let motion = match walking {
+        Some(w) => Motion::Walk {
+            step: g.steps % 2 == 1,
+            quarter: 2 * (g.steps % 2) as u32 + u32::from(w.frame * 2 >= STEP_FRAMES),
+        },
+        None => Motion::Still {
+            bob: false,
+            beat: app.frame / 24,
+        },
+    };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
-    items.push(person(
+    items.push(person_item(
+        art,
         &hero.sprite,
         recolor_map(art, &hero.recolor),
-        px,
-        py,
-        dir_frame(g.facing, alt),
+        (px, py),
+        person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
     super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
 
@@ -451,4 +530,134 @@ pub fn sprite_canvas(
         },
     );
     Some(c)
+}
+
+/// A face for dialogue: the top of the front-facing frame, as tall as the sprite is wide (the
+/// whole of a 16 x 16 sprite, head and shoulders of a taller one), on `bg`. A missing sprite
+/// gives an empty 16 x 16 square.
+pub fn portrait_canvas(art: &Art, sprite: &str, recolor: &[(char, char)], bg: Rgb) -> Canvas {
+    let Some(sp) = art.sprite(sprite) else {
+        return Canvas::new(16, 16, bg);
+    };
+    let mut c = Canvas::new(sp.width, sp.width.min(sp.height), bg);
+    let map = recolor_map(art, recolor);
+    c.draw(
+        &art.palette,
+        sp,
+        "down_0",
+        0,
+        0,
+        DrawOpts {
+            recolor: Some(&map),
+            ..Default::default()
+        },
+    );
+    c
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render::{Palette, SpriteBook};
+
+    /// A sprite of `w` x `h` with the given frames, all filled with ink.
+    fn sprite_text(name: &str, w: usize, h: usize, frames: &[&str]) -> String {
+        let mut t = format!("sprite {name}\nsize {w} {h}\n");
+        for f in frames {
+            t.push_str(&format!("frame {f}\n"));
+            for _ in 0..h {
+                t.push_str(&"K".repeat(w));
+                t.push('\n');
+            }
+        }
+        t
+    }
+
+    fn art(sprites: &[String]) -> Art {
+        let palette = Palette::parse("[[color]]\nkey='K'\nname='ink'\nhex='#000000'").unwrap();
+        let mut book = SpriteBook::default();
+        for (i, s) in sprites.iter().enumerate() {
+            book.add_file(&format!("t{i}"), s, &palette).unwrap();
+        }
+        Art {
+            palette,
+            sprites: book,
+            title: None,
+        }
+    }
+
+    #[test]
+    fn people_stand_on_their_tile_whatever_their_size() {
+        let a = art(&[
+            sprite_text("small", 16, 16, &["down_0"]),
+            sprite_text("tall", 24, 26, &["down_0"]),
+            sprite_text("big", 32, 48, &["down_0"]),
+        ]);
+        // The tile at (2, 3): top left (32, 48), bottom edge at 64, centre x 40.
+        let at = (32, 48);
+        let small = person_item(&a, "small", Vec::new(), at, "down_0".into());
+        assert_eq!((small.x, small.y, small.feet), (32, 48, 64), "as before");
+        assert_eq!(small.shadow, Some((40, 63, 5)));
+        let tall = person_item(&a, "tall", Vec::new(), at, "down_0".into());
+        assert_eq!((tall.x, tall.y, tall.feet), (28, 38, 64));
+        let big = person_item(&a, "big", Vec::new(), at, "down_0".into());
+        assert_eq!((big.x, big.y, big.feet), (24, 16, 64));
+        assert_eq!(big.shadow, Some((40, 63, 10)));
+        // Sorted by the feet: a tall person one row down is drawn over a short one above.
+        let below = person_item(&a, "big", Vec::new(), (32, 64), "down_0".into());
+        assert!(below.feet > small.feet);
+    }
+
+    #[test]
+    fn optional_frames_fall_back_to_the_two_frame_walk() {
+        let a = art(&[
+            sprite_text("two", 16, 16, &["down_0", "down_1"]),
+            sprite_text("four", 16, 16, &["down_0", "down_1", "down_2", "down_3"]),
+            sprite_text("three", 16, 16, &["down_0", "down_1", "down_2"]),
+            sprite_text(
+                "idle",
+                16,
+                16,
+                &["down_0", "down_1", "down_idle_0", "down_idle_1"],
+            ),
+        ]);
+        let walk = |step, quarter| Motion::Walk { step, quarter };
+        let still = |bob, beat| Motion::Still { bob, beat };
+        let f = |name: &str, m| person_frame(a.sprite(name), Dir::Down, m);
+        // Two frames: exactly as before, whatever the quarter.
+        assert_eq!(f("two", walk(false, 3)), "down_0");
+        assert_eq!(f("two", walk(true, 0)), "down_1");
+        assert_eq!(f("two", still(true, 1)), "down_1");
+        assert_eq!(f("two", still(false, 1)), "down_0");
+        // Four frames: one per quarter of the cycle.
+        for q in 0..4 {
+            assert_eq!(f("four", walk(q % 2 == 1, q)), format!("down_{q}"));
+        }
+        // A missing third step frame falls back to the first.
+        assert_eq!(f("three", walk(true, 3)), "down_1");
+        // Idle frames take over from the bob.
+        assert_eq!(f("idle", still(true, 0)), "down_idle_0");
+        assert_eq!(f("idle", still(false, 1)), "down_idle_1");
+        // An unknown sprite still names a frame.
+        assert_eq!(f("missing", walk(true, 2)), "down_1");
+    }
+
+    #[test]
+    fn portraits_are_the_top_of_the_front_frame() {
+        let bg = Rgb(9, 9, 9);
+        let a = art(&[
+            sprite_text("small", 16, 16, &["down_0"]),
+            sprite_text("tall", 24, 26, &["down_0"]),
+            sprite_text("big", 32, 48, &["down_0"]),
+        ]);
+        let size = |n| {
+            let c = portrait_canvas(&a, n, &[], bg);
+            (c.width, c.height, c.get(0, 0))
+        };
+        let ink = Rgb(0, 0, 0);
+        assert_eq!(size("small"), (16, 16, ink));
+        assert_eq!(size("tall"), (24, 24, ink));
+        assert_eq!(size("big"), (32, 32, ink));
+        assert_eq!(size("missing"), (16, 16, bg));
+    }
 }
