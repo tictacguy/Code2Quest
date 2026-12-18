@@ -1266,6 +1266,7 @@ impl Menu {
             area.width,
             area.height.saturating_sub(1),
         );
+        let scene = app.ctx.art.scene_palette(f.biome.as_deref());
         // One pixel block per tile, scaled up to fit.
         let k = ((area.width as i32 / f.width.max(1))
             .min(area.height as i32 * 2 / f.height.max(1)))
@@ -1276,7 +1277,7 @@ impl Menu {
         for y in 0..f.height {
             for x in 0..f.width {
                 let Some(idx) = f.tile(x, y) else { continue };
-                let col = app.ctx.art.color(&content.tile(idx).color);
+                let col = scene.named(&content.tile(idx).color);
                 c.fill_rect(ox + x * k, oy + y * k, k, k, col);
             }
         }
