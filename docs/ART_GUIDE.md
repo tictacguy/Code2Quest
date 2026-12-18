@@ -114,6 +114,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for small terminals.
+- `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
 - `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
