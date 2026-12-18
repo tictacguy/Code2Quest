@@ -20,8 +20,8 @@
 //! uses a font of its own.
 //!
 //! **Browser to server**, small JSON text messages: `{"t":"down"|"repeat"|"up","k":key,"m":mods,
-//! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent}` and
-//! `{"t":"blur"}`.
+//! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent,
+//! "a":text_size_steps}` and `{"t":"blur"}`.
 
 use crate::app::MIN_SIZE;
 use crate::render::Rgb;
@@ -30,28 +30,38 @@ use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use std::collections::HashMap;
 
-/// Device pixels per cell pixel the game aims for, per device pixel of the page (the
-/// browser's `devicePixelRatio`), in percent: one cell pixel per CSS pixel, so the art keeps
-/// its detail and the large map tiles fit in a full-screen window. The page's zoom (Cmd or
-/// Ctrl with + and -) changes the ratio, so it makes the game bigger or smaller.
-const ZOOM_PCT: u32 = 100;
+/// The automatic size aims for text a little larger than the page's own: the largest whole
+/// scale, from one cell pixel per CSS pixel up, that still leaves this grid, which has room
+/// for the map and the side panel. Smaller windows keep one cell pixel per CSS pixel.
+const AIM_COLS: u32 = 160;
+const AIM_ROWS: u32 = 36;
 /// Bounds that keep a frame and the game's layout sensible whatever the window says.
 const MIN_COLS: u16 = MIN_SIZE.0;
 const MIN_ROWS: u16 = MIN_SIZE.1;
 const MAX_COLS: u16 = 480;
 const MAX_ROWS: u16 = 180;
+/// How many steps the player can make the text smaller or larger than the automatic size.
+pub const MAX_ADJUST: i8 = 4;
 
-/// Grid size and integer scale for a window of `w` x `h` device pixels at a device pixel
-/// ratio of `ratio_pct` percent: the scale nearest to the aimed zoom that still leaves the
-/// smallest grid, then as many cells as fit.
-pub fn grid_for(w: u32, h: u32, ratio_pct: u32) -> (u16, u16, u8) {
+/// Grid size and integer scale (device pixels per cell pixel) for a window of `w` x `h`
+/// device pixels at a device pixel ratio of `ratio_pct` percent, made `adjust` steps larger
+/// or smaller than the automatic size (the page's A- and A+). The grid never drops below
+/// `MIN_SIZE` nor grows past the largest one.
+pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
     let (cw, ch) = (CW as u32, CH as u32);
-    let want = (ratio_pct * ZOOM_PCT + 5_000) / 10_000;
-    let fits = (w / (cw * MIN_COLS as u32)).min(h / (ch * MIN_ROWS as u32));
+    let crisp = ((ratio_pct + 50) / 100).max(1);
+    let auto = (crisp..=8)
+        .rev()
+        .find(|&s| w / (cw * s) >= AIM_COLS && h / (ch * s) >= AIM_ROWS)
+        .unwrap_or(crisp);
+    let fits = (w / (cw * MIN_COLS as u32))
+        .min(h / (ch * MIN_ROWS as u32))
+        .max(1);
     let least = w
         .div_ceil(cw * MAX_COLS as u32)
         .max(h.div_ceil(ch * MAX_ROWS as u32));
-    let scale = want.min(fits).max(least).clamp(1, 8);
+    let wanted = (auto as i32 + i32::from(adjust)).max(1) as u32;
+    let scale = wanted.min(fits).max(least).clamp(1, 8);
     let cols = (w / (cw * scale)).clamp(MIN_COLS.into(), MAX_COLS.into()) as u16;
     let rows = (h / (ch * scale)).clamp(MIN_ROWS.into(), MAX_ROWS.into()) as u16;
     (cols, rows, scale as u8)
@@ -185,11 +195,13 @@ pub enum Input {
         event: KeyEvent,
         seq: u32,
     },
-    /// The window in device pixels, and the device pixel ratio in percent.
+    /// The window in device pixels, the device pixel ratio in percent and the player's text
+    /// size steps (A- and A+).
     Size {
         w: u32,
         h: u32,
         ratio: u32,
+        adjust: i8,
     },
     Blur,
 }
@@ -209,6 +221,8 @@ struct Raw {
     h: u32,
     #[serde(default)]
     z: u32,
+    #[serde(default)]
+    a: i8,
 }
 
 /// The longest message the browser has a reason to send.
@@ -230,12 +244,14 @@ pub fn parse_input(text: &str) -> Option<Input> {
                 && raw.h > 0
                 && raw.w <= 16384
                 && raw.h <= 16384
-                && (25..=1000).contains(&ratio))
-            .then_some(Input::Size {
-                w: raw.w,
-                h: raw.h,
-                ratio,
-            });
+                && (25..=1000).contains(&ratio)
+                && raw.a.abs() <= MAX_ADJUST)
+                .then_some(Input::Size {
+                    w: raw.w,
+                    h: raw.h,
+                    ratio,
+                    adjust: raw.a,
+                });
         }
         "blur" => return Some(Input::Blur),
         _ => return None,
@@ -312,25 +328,31 @@ mod tests {
 
     #[test]
     fn grids_scale_by_whole_numbers_and_follow_the_page_zoom() {
-        // A 1440x820 page on a 2x screen: 2 device pixels per cell pixel.
-        assert_eq!(grid_for(2880, 1640, 200), (240, 68, 2));
-        // The same screen in full screen has room for the large map tiles.
-        assert_eq!(grid_for(2880, 1800, 200), (240, 75, 2));
-        // A 1920x950 page on a 1x screen, then zoomed in to 150%: 1.5 rounds to 2.
-        assert_eq!(grid_for(1920, 950, 100), (320, 79, 1));
-        assert_eq!(grid_for(1920, 950, 150), (160, 39, 2));
+        // A 1440x813 page on a 2x screen, windowed and full screen: text one step larger
+        // than one cell pixel per CSS pixel, with room for the map and the panel.
+        assert_eq!(grid_for(2880, 1626, 200, 0), (160, 45, 3));
+        assert_eq!(grid_for(2880, 1800, 200, 0), (160, 50, 3));
+        // A- gives the finest map (its large tiles); A+ larger text.
+        assert_eq!(grid_for(2880, 1800, 200, -1), (240, 75, 2));
+        assert_eq!(grid_for(2880, 1800, 200, 1), (120, 37, 4));
+        // A 1920x993 page on a 1x screen.
+        assert_eq!(grid_for(1920, 993, 100, 0), (160, 41, 2));
+        assert_eq!(grid_for(1920, 993, 100, -1), (320, 82, 1));
+        // Never smaller than one device pixel per cell pixel, never past the smallest grid.
+        assert_eq!(grid_for(1920, 993, 100, -4), (320, 82, 1));
+        assert_eq!(grid_for(1920, 993, 100, 4), (106, 27, 3));
         // A small window keeps the smallest grid the game is made for, at a smaller scale
         // if need be; a tiny one gets that grid anyway and the page shrinks it to fit.
-        assert_eq!(grid_for(1000, 600, 200), (83, 25, 2));
+        assert_eq!(grid_for(1000, 600, 200, 0), (83, 25, 2));
         assert_eq!(
-            grid_for(300, 100, 100),
+            grid_for(300, 100, 100, 0),
             (80, 24, 1),
             "never below the minimum"
         );
         // A huge window at 1x is scaled up rather than sent as a vast grid.
-        let (c, r, s) = grid_for(7680, 4320, 100);
+        let (c, r, s) = grid_for(7680, 4320, 100, -4);
         assert!(c <= MAX_COLS && r <= MAX_ROWS && s >= 3, "{c}x{r} at {s}");
-        let (c, r, _) = grid_for(16384, 16384, 25);
+        let (c, r, _) = grid_for(16384, 16384, 25, 0);
         assert!(c <= MAX_COLS && r <= MAX_ROWS);
     }
 
@@ -419,7 +441,8 @@ mod tests {
             Some(Input::Size {
                 w: 1280,
                 h: 800,
-                ratio: 200
+                ratio: 200,
+                adjust: 0
             })
         );
         assert_eq!(
@@ -427,7 +450,8 @@ mod tests {
             Some(Input::Size {
                 w: 1280,
                 h: 800,
-                ratio: 100
+                ratio: 100,
+                adjust: 0
             }),
             "a page that does not say has a ratio of 1"
         );
@@ -440,6 +464,7 @@ mod tests {
             r#"{"t":"size","w":0,"h":5}"#,
             r#"{"t":"size","w":99999,"h":5}"#,
             r#"{"t":"size","w":800,"h":600,"z":5000}"#,
+            r#"{"t":"size","w":800,"h":600,"a":9}"#,
             r#"{"t":"exec","k":"rm"}"#,
         ] {
             assert_eq!(key(junk), None, "{junk}");

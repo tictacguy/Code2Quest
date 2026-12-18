@@ -6,6 +6,8 @@ use code2quest::render::term::{Caps, ColorMode};
 use code2quest::web;
 use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tungstenite::client::IntoClientRequest;
 use tungstenite::http::HeaderValue;
@@ -29,7 +31,7 @@ fn start() -> Game {
     let url = server.url();
     let token = url.split("#t=").nth(1).unwrap().to_string();
     assert_eq!(url, format!("http://127.0.0.1:{port}/#t={token}"));
-    let thread = std::thread::spawn(move || web::play(app, &server));
+    let thread = std::thread::spawn(move || web::play(app, &server, &AtomicBool::new(false)));
     Game {
         port,
         token,
@@ -192,8 +194,8 @@ fn the_game_streams_frames_takes_keys_and_says_goodbye() {
     assert_eq!(
         (cols, rows),
         (
-            web::proto::grid_for(1920, 1080, 100).0,
-            web::proto::grid_for(1920, 1080, 100).1
+            web::proto::grid_for(1920, 1080, 100, 0).0,
+            web::proto::grid_for(1920, 1080, 100, 0).1
         )
     );
     assert_eq!(flags & 1, 1, "the first frame is full");
@@ -231,4 +233,42 @@ fn the_game_streams_frames_takes_keys_and_says_goodbye() {
         .unwrap();
     assert_eq!(close_code(&mut b), (CloseCode::Normal, "quit".into()));
     g.thread.join().unwrap().expect("the game ends cleanly");
+}
+
+#[test]
+fn a_stop_from_the_terminal_saves_the_game_and_tells_the_page() {
+    // What Ctrl+C in the terminal does: the signal raises the flag, the loop saves and quits.
+    let dir = std::env::temp_dir().join(format!("c2q-web-stop-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = Caps {
+        color: ColorMode::TrueColor,
+        unicode: true,
+    };
+    let app = bench::village(Ctx::boot(caps, Some(dir.clone())).expect("content loads"));
+    let server = web::server::Server::bind(Some(0)).unwrap();
+    let port = server.port;
+    let token = server.url().split("#t=").nth(1).unwrap().to_string();
+    let stop = Arc::new(AtomicBool::new(false));
+    let flag = stop.clone();
+    let thread = std::thread::spawn(move || web::play(app, &server, &flag));
+    let g = Game {
+        port,
+        token,
+        thread,
+    };
+    let mut page = good(&g);
+    page.send(Message::text(r#"{"t":"size","w":800,"h":600}"#))
+        .unwrap();
+    next_frame(&mut page);
+    let store = code2quest::persistence::Store::open(&dir).unwrap();
+    assert!(store.load(0).unwrap().is_none(), "nothing saved yet");
+    stop.store(true, Ordering::SeqCst);
+    assert_eq!(close_code(&mut page), (CloseCode::Normal, "quit".into()));
+    g.thread.join().unwrap().expect("the game ends cleanly");
+    assert!(
+        store.load(0).unwrap().is_some(),
+        "the autosave slot was written"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
 }

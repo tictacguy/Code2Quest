@@ -510,8 +510,7 @@ impl App {
             return;
         }
         if is_force_quit(&key) {
-            self.autosave(true);
-            self.quit = true;
+            self.save_and_quit();
             return;
         }
         let act = self.ctx.keys.action(&key);
@@ -960,6 +959,12 @@ impl App {
     }
 
     /// Write the autosave slot. `force` ignores the time gap.
+    /// Save the game in progress, if any, and stop: Ctrl+C, or a signal to the process.
+    pub fn save_and_quit(&mut self) {
+        self.autosave(true);
+        self.quit = true;
+    }
+
     pub fn autosave(&mut self, force: bool) {
         let now = self.started.elapsed().as_secs();
         let Some(s) = self.session.as_mut() else {
