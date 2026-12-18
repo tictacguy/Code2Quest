@@ -30,8 +30,8 @@ fn assets(sprite: &str, sprite_file: &str) -> Assets {
             let t = if p == "data/classes.toml" {
                 ["warrior", "mage"].iter().fold(t.to_string(), |t, id| {
                     t.replacen(
-                        &format!("id = \"{id}\"\n"),
-                        &format!("id = \"{id}\"\nsprite = \"{sprite}\"\n"),
+                        &format!("sprite = \"hero_{id}\"\n"),
+                        &format!("sprite = \"{sprite}\"\n"),
                         1,
                     )
                 })
