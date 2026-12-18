@@ -48,34 +48,71 @@ def preview_hero(dest, scale, view='down'):
     img.save(dest)
 
 
+def first_frame(path, name):
+    """The first frame of a sprite in a .sprite file, as rows."""
+    rows, inside, size = [], False, None
+    for line in open(os.path.join(common.ROOT, path)):
+        line = line.rstrip('\n')
+        if line == f'sprite {name}':
+            inside = True
+        elif inside and line.startswith('size '):
+            size = int(line.split()[2])
+        elif inside and line.startswith('frame ') and rows:
+            break
+        elif inside and size and not line.startswith(('#', 'frame ')):
+            rows.append(line)
+            if len(rows) == size:
+                break
+    return rows
+
+
+def battle(out):
+    """The vale battle field in its three layers, the unit shadows, and the whole scene with
+    the demo party from behind and three enemies."""
+    import battlefield
+    import hero
+    pal = common.load_palette()
+    os.makedirs(out, exist_ok=True)
+    back, ground = battlefield.back(), battlefield.ground()
+    fronts = [battlefield.front(0), battlefield.front(1)]
+    sh = battlefield.shadows()
+    backs = hero.figures('up')
+    scene = [r[:] for r in ground]
+    enemy = first_frame('assets/sprites/monsters/vale.sprite', 'bramblehog')
+    for fx in (146, 192, 238):
+        common.stamp(scene, fx - 12, 116 - 4, [''.join(r) for r in sh['shadow_enemy']])
+        common.stamp(scene, fx - 16, 116 - 32, enemy)
+    for cid, (fx, fy) in (('warrior', (100, 190)), ('mage', (152, 184)), ('thief', (204, 186)), ('priest', (256, 192))):
+        common.stamp(scene, fx - 8, fy - 3, [''.join(r) for r in sh['shadow_party']])
+        common.stamp(scene, fx - 12, fy - 26, [''.join(r) for r in backs[cid]])
+    layers = [('back', back), ('ground', ground), ('front', fronts[0]), ('front-f1', fronts[1]),
+              ('together', common.overlay(ground, fronts[0])), ('with-units', common.overlay(scene, fronts[0])),
+              ('with-units-f1', common.overlay(scene, fronts[1]))]
+    for name, g in layers:
+        common.write_png(os.path.join(out, f'{name}.png'), g, pal)
+        common.write_png(os.path.join(out, f'{name}@5.png'), g, pal, 5)
+    text = ''
+    for name, g in sh.items():
+        common.write_png(os.path.join(out, f'{name}@8.png'), g, pal, 8)
+        text += common.sprite_text(name, len(g[0]), len(g), [('base', g)]) + '\n'
+    open(os.path.join(out, 'shadows.sprite.txt'), 'w').write(text)
+    os.makedirs(os.path.join(out, 'backs'), exist_ok=True)
+    text = ''
+    for cid, g in backs.items():
+        common.write_png(os.path.join(out, 'backs', f'{cid}.png'), g, pal)
+        common.write_png(os.path.join(out, 'backs', f'{cid}@8.png'), g, pal, 8)
+        text += common.sprite_text(f'hero_{cid}', 24, 26, [('up_0', g)]) + '\n'
+    open(os.path.join(out, 'backs', 'backs.sprite.txt'), 'w').write(text)
+    print('wrote', out)
+
+
 def main(argv):
     if not argv:
         print(__doc__)
         return 2
     cmd, rest = argv[0], argv[1:]
     if cmd == 'battle' and len(rest) == 1:
-        import battlefield
-        pal = common.load_palette()
-        os.makedirs(rest[0], exist_ok=True)
-        field, front = battlefield.ground(), battlefield.foreground()
-        # the demo party seen from behind, feet where the layout puts them
-        import hero
-        backs = hero.figures('up')
-        party = [r[:] for r in field]
-        for cid, (fx, fy) in (('warrior', (100, 190)), ('mage', (152, 184)), ('thief', (204, 186)), ('priest', (256, 192))):
-            common.stamp(party, fx - 12, fy - 26, [''.join(r) for r in backs[cid]])
-        for name, g in (('field', field), ('foreground', front), ('together', common.overlay(field, front)),
-                        ('with-party', common.overlay(party, front))):
-            common.write_png(os.path.join(rest[0], f'{name}.png'), g, pal)
-            common.write_png(os.path.join(rest[0], f'{name}@5.png'), g, pal, 5)
-        os.makedirs(os.path.join(rest[0], 'backs'), exist_ok=True)
-        text = ''
-        for cid, g in backs.items():
-            common.write_png(os.path.join(rest[0], 'backs', f'{cid}.png'), g, pal)
-            common.write_png(os.path.join(rest[0], 'backs', f'{cid}@8.png'), g, pal, 8)
-            text += common.sprite_text(f'hero_{cid}', 24, 26, [('up_0', g)]) + '\n'
-        open(os.path.join(rest[0], 'backs', 'backs.sprite.txt'), 'w').write(text)
-        print('wrote', rest[0])
+        battle(rest[0])
         return 0
     if cmd == 'preview':
         if rest[:1] != ['hero'] or len(rest) < 2:

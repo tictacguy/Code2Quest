@@ -1,0 +1,19 @@
+sprite shadow_party
+size 16 5
+frame base
+....l.lllll.l...
+...lllllllllll..
+..lllllllllllll.
+...lllllllllll..
+....l.lllll.l...
+
+sprite shadow_enemy
+size 24 6
+frame base
+........lllllll.l.......
+...l.lllllllllllllll.l..
+..lllllllllllllllllllll.
+...lllllllllllllllllll..
+....lllllllllllllllll...
+.........l.l.l.l.l......
+
