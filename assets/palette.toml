@@ -155,6 +155,10 @@ hex = "#c98463"
 key = "S"
 name = "skin-light"
 hex = "#f2c6a0"
+[[color]]
+key = "6"
+name = "blush"
+hex = "#e8907e"
 
 # Summer, the islands (Saltmere). A zone palette: warm light, teal sea, yellow-green grass,
 # shadows that lean to blue and violet instead of black. See docs/art-scenes/style-trial.md.

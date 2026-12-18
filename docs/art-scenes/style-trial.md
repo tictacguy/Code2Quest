@@ -9,6 +9,8 @@ them (`c2q-art walk --map saltmere --at 10,6 --frames 1 --size 160x45 --browser 
 - fixes after review (trees on their trunks, the dock leaving the beach):
   `style-trial/fix-trees-before-after.png`, `style-trial/fix-dock-before-after.png`
 - one palette per biome: `style-trial/biome-palettes.png`
+- characters (Wren, Corvin, the village woman): `style-trial/characters-before-after.png`,
+  and on the map `style-trial/characters-in-game.png`
 
 ## What changed
 
@@ -27,6 +29,19 @@ them (`c2q-art walk --map saltmere --at 10,6 --frames 1 --size 160x45 --browser 
   dock leaves the beach.
 - More life: hens, a sleeping cat, a gull, a crab, a washing line, flower pots, a rowboat. The
   animals and the washing have two frames (`f0`, `f1`).
+
+## Characters
+
+Wren, Corvin and the village woman (`villager_f`, Gran Ottilie in Saltmere) are redrawn as a
+test. Still 16x16, because the engine places people by the top of their tile:
+
+- A big head, 9 rows of 16, 12 pixels wide; the body takes the other 7.
+- Eyes two pixels tall with a highlight and a coloured iris, pink cheeks (`blush`), a small mouth.
+- No near-black outline: each part is outlined in its own darkest shade (hair, cloth, skin), so
+  a recolour changes the outline with the part. Only the pupils stay ink.
+- Walk frames step with alternate feet; the side view swings a hand.
+- Corvin keeps his round glasses and grows his grey hair to the shoulders; the village woman has
+  her hair up and an apron. The recolour rules of each sprite are unchanged.
 
 ## The palette
 
@@ -70,4 +85,5 @@ How it extends (see `biome-palettes.png`):
   palette per zone that the map picks, with the same keys remapped, so a sprite drawn once works
   everywhere.
 - Ground and floor sprites can now be 16, 32, 48 or 64 pixels a side (only on this branch).
-- Characters still use the old near-black outline.
+- Characters taller than 16 (16x24 is common in 16-bit JRPGs) would need people anchored by
+  their feet, as objects already are.
