@@ -160,97 +160,100 @@ key = "6"
 name = "blush"
 hex = "#e8907e"
 
-# Summer, the islands (Saltmere). A zone palette: warm light, teal sea, yellow-green grass,
-# shadows that lean to blue and violet instead of black. See docs/art-scenes/style-trial.md.
+# Materials of the scenery. Tiles are drawn on these keys, and a biome file in
+# assets/palettes/ may give them other colours on its maps; people and the interface
+# always keep the colours here. Each material is a ramp from dark to light, and the
+# values here are the summer look of the islands (docs/art-scenes/style-trial.md):
+# warm light, teal sea, yellow-green grass, lines and shadows that lean to indigo.
 [[color]]
 key = "m"
-name = "summer-ink"
+name = "line-ink"
 hex = "#2a2c46"
 [[color]]
 key = "l"
-name = "summer-shade"
+name = "line-shade"
 hex = "#535a8a"
 [[color]]
 key = "i"
-name = "summer-pine"
+name = "foliage-1"
 hex = "#2f5d4e"
 [[color]]
 key = "I"
-name = "summer-leaf"
+name = "foliage-2"
 hex = "#4f8c4f"
 [[color]]
 key = "j"
-name = "summer-meadow"
+name = "foliage-3"
 hex = "#86b552"
 [[color]]
 key = "J"
-name = "summer-sun"
+name = "foliage-4"
 hex = "#c4d86a"
 [[color]]
 key = "a"
-name = "summer-deep"
+name = "water-1"
 hex = "#1f5f78"
 [[color]]
 key = "A"
-name = "summer-sea"
+name = "water-2"
 hex = "#2b8a97"
 [[color]]
 key = "d"
-name = "summer-shallow"
+name = "water-3"
 hex = "#4fb7ac"
 [[color]]
 key = "D"
-name = "summer-spray"
+name = "water-4"
 hex = "#a6e3d0"
 [[color]]
 key = "e"
-name = "summer-dune"
+name = "sand-1"
 hex = "#bfa274"
 [[color]]
 key = "E"
-name = "summer-sand"
+name = "sand-2"
 hex = "#e2cf98"
 [[color]]
 key = "f"
-name = "summer-shell"
+name = "sand-3"
 hex = "#f4e7bf"
 [[color]]
 key = "z"
-name = "summer-loam"
+name = "soil-1"
 hex = "#85654a"
 [[color]]
 key = "X"
-name = "summer-path"
+name = "soil-2"
 hex = "#b38f63"
 [[color]]
 key = "Z"
-name = "summer-dust"
+name = "soil-3"
 hex = "#d4b585"
 [[color]]
 key = "M"
-name = "summer-clay-dark"
+name = "clay-1"
 hex = "#8e4a3e"
 [[color]]
 key = "N"
-name = "summer-clay"
+name = "clay-2"
 hex = "#c56b4f"
 [[color]]
 key = "q"
-name = "summer-clay-lit"
+name = "clay-3"
 hex = "#e8996b"
 [[color]]
 key = "Q"
-name = "summer-slate-dark"
+name = "slate-1"
 hex = "#2d5568"
 [[color]]
 key = "V"
-name = "summer-slate"
+name = "slate-2"
 hex = "#3f8189"
 [[color]]
 key = "w"
-name = "summer-plaster"
+name = "plaster-2"
 hex = "#f1e6cc"
 [[color]]
 key = "x"
-name = "summer-plaster-shade"
+name = "plaster-1"
 hex = "#c7b597"

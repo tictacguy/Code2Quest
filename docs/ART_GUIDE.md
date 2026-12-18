@@ -24,6 +24,33 @@ Only the colours in `assets/palette.toml` (one character per colour, `.` is tran
 | brown | `u U n` | wood, leather, earth, hair |
 | skin | `k s S` | skin shadow, skin, skin light |
 
+### Scenery materials and biomes
+
+Tiles are drawn once, on material keys, and a map's biome decides what colour those keys take
+on that map (`biome = "autumn"` in the map file, colours in `assets/palettes/autumn.toml`).
+People, chests and the interface always keep the base colours. The values in `palette.toml`
+are the summer look of the islands.
+
+| Material | Keys | Use |
+|---|---|---|
+| line | `m l` (`line-ink`, `line-shade`) | outlines and shade of scenery, tinted, never black |
+| foliage | `i I j J` (`foliage-1..4`) | grass, leaves, hedges |
+| water | `a A d D` (`water-1..4`) | sea and lakes, deep to spray |
+| sand | `e E f` (`sand-1..3`) | beaches, dunes |
+| soil | `z X Z` (`soil-1..3`) | paths, bare earth |
+| clay | `M N q` (`clay-1..3`) | clay roof tiles, pots |
+| slate | `Q V` (`slate-1..2`) | slate roofs |
+| plaster | `x w` (`plaster-1..2`) | whitewashed walls |
+
+A biome may also recolour `stone-1..5` (walls, rocks) and `umber oak tan` (wood), since on
+tiles they mean the same material everywhere. By convention it leaves alone `K`, `W`, the
+flower and accent colours (`r R o O y Y L P v`), skin (`k s S`) and `blush`: those belong to
+people and small details. For the same reason animals are drawn on base keys, not on
+materials, so a hen does not change colour with the roofs. Only their lines (`m l`) follow
+the biome.
+
+To see a biome, add `--biome ID` to any `c2q-art` command.
+
 ## Rules
 
 1. **Light comes from the top left.** Highlights on upper left edges, shadows on lower right.
