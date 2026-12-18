@@ -41,6 +41,7 @@ config/            default settings, keybindings and AI settings
 - **Determinism.** Every random decision goes through `rng::Rng` (xoshiro256** seeded through SplitMix64). Its state is saved with the game, so a seed plus an ordered list of actions always gives the same result. Changing the algorithm is a save migration.
 - **Content is data.** Classes, skills, spells, items, enemies, maps, NPCs, dialogue, quests and tiles are TOML under `data/`. `content::load` checks every cross-reference at startup (a shop selling an item that does not exist, a dialogue jumping to a missing node, a tile pointing at a missing sprite frame) and fails with the file and a clear message. `code2quest --check` runs only that step.
 - **Things to examine.** A map's `[[signs]]` entry has `at`, and `text`, `scene` (a dialogue node) and `when` (conditions), each optional. Confirm in front of the tile plays the scene while `when` holds, also on tiles that block the way such as walls and shelves; otherwise it shows `text`, or nothing if there is none. A scene turns itself off by setting a flag that `when` tests (`set:x` and `!flag:x`). `--check` refuses a sign outside the map, with an unknown scene, with neither scene nor text, or with `when` but no scene.
+- **Chapters.** `data/chapters.toml` lists the chapters from 1, each with an `ending` card, an optional `opening` card and scene (not for chapter 1, which `start.toml` opens) and `done_when` conditions. A scene ends a chapter with `end_chapter:N`: `GameState` moves to chapter N + 1 (ending the same chapter twice does nothing) and the app shows the ending card, then the credits if chapter N + 1 is not written yet. The game remembers which chapter it last opened, so the next opening plays once the party is back on the map, also when that chapter is added after the save finished the one before. Saves made before chapters were tracked load as chapter 1 and move on while the chapter's `done_when` holds.
 - **Drawing is a pure function of state.** The same code renders to the terminal, to the browser, to Ratatui's test backend and to PNG.
 
 ## The frame loop
@@ -83,7 +84,7 @@ Prices are a pure function of the world: `WorldState::prices` combines the keepe
 All slots live in one SQLite database in the data folder (`~/Library/Application Support/code2quest` on macOS, `$XDG_DATA_HOME/code2quest` or `~/.local/share/code2quest` on Linux, `%APPDATA%\code2quest` on Windows, or `C2Q_HOME`). Slot 0 is the autosave.
 
 - Each save is one transaction that replaces the slot's rows. The database uses WAL journaling with full sync, so a crash or a killed terminal leaves the old save or the new one, never a mix.
-- The schema is versioned with `PRAGMA user_version` and upgraded by ordered migrations in a transaction. A test loads a fixture written by the first schema.
+- The schema is versioned with `PRAGMA user_version` and upgraded by ordered migrations in a transaction. A test loads a fixture written by the first schema. Version 2 added the chapter to the list of saves.
 - The data folder is resolved in one place, `persistence::paths::data_dir`, called only from `main.rs`. A test fails if the game writes anywhere else while the test suite runs.
 
 ## The optional model

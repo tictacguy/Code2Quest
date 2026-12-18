@@ -1134,3 +1134,36 @@ pub struct WorldEventDef {
     /// What people say about it, as the end of "Have you heard? ...".
     pub news: String,
 }
+
+/// A chapter of the story, from `data/chapters.toml`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterDef {
+    pub number: u32,
+    pub name: String,
+    /// Shown when the chapter begins (not for chapter 1, which `start.toml` opens).
+    #[serde(default)]
+    pub opening: Option<ChapterOpening>,
+    pub ending: ChapterCard,
+    /// Conditions that mean the chapter is over, for saves made before chapters were
+    /// tracked. Checked once when a game is loaded.
+    #[serde(default)]
+    pub done_when: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterCard {
+    pub title: String,
+    pub lines: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ChapterOpening {
+    pub title: String,
+    pub lines: Vec<String>,
+    /// Played after the card closes (a warp, the first words of the chapter).
+    #[serde(default)]
+    pub scene: Option<String>,
+}
