@@ -21,6 +21,9 @@
 //!     count x (u16 glyph, u8 fg r g b, u8 bg r g b)
 //! ```
 //!
+//! A glyph id with `VEIL_BIT` set is that glyph on a veil: its background lets the images
+//! under it show through, at `VEIL_ALPHA` out of 255 opaque. The text itself stays solid.
+//!
 //! Cells are 6x12 pixels. A glyph is the set of pixels that take the foreground colour, drawn
 //! by `render::png`, so the browser shows exactly what the PNG screenshots show and never
 //! uses a font of its own. Glyph `HOLE_GLYPH` is a transparent cell: the image under it shows.
@@ -37,6 +40,7 @@ use crate::render::Rgb;
 use crate::render::png::{CH, CW, cell_char, cell_colors, cell_mask};
 use crate::render::surface::{HOLE, Layer};
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use std::collections::HashMap;
 
 /// The automatic size aims for text a little larger than the page's own: the largest whole
@@ -78,6 +82,10 @@ pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
 
 /// The glyph id of a cell that lets the image under it show.
 pub const HOLE_GLYPH: u16 = u16::MAX;
+/// Set on a glyph id when the cell lies on a veil. Glyph ids stay far below it.
+pub const VEIL_BIT: u16 = 0x8000;
+/// A character outside the font: it draws as the font's empty box.
+const MISSING: char = '\u{E0FF}';
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Cell {
@@ -125,26 +133,40 @@ impl Encoder {
         }
     }
 
+    /// The id of `ch`'s glyph, adding it if new. Characters the font cannot draw all share
+    /// the id of its empty box, so ids stay few (the font's size) and far below `VEIL_BIT`.
     fn glyph(&mut self, ch: char) -> u16 {
         if let Some(id) = self.ids.get(&ch) {
             return *id;
         }
+        let mask = cell_mask(ch);
+        if ch != MISSING && mask == cell_mask(MISSING) {
+            let id = self.glyph(MISSING);
+            self.ids.insert(ch, id);
+            return id;
+        }
         let id = self.masks.len() as u16;
-        self.masks.push(cell_mask(ch));
+        self.masks.push(mask);
         self.ids.insert(ch, id);
         id
     }
 
-    /// The message for `buf` (which must be `cols` x `rows`) and the images under it, or None
-    /// if neither the cells, the images nor the ack changed.
-    pub fn frame(&mut self, buf: &Buffer, images: &[Layer], ack: u32) -> Option<Vec<u8>> {
+    /// The message for `buf` (which must be `cols` x `rows`), the images under it and the
+    /// veiled areas, or None if neither the cells, the images nor the ack changed.
+    pub fn frame(
+        &mut self,
+        buf: &Buffer,
+        images: &[Layer],
+        veils: &[Rect],
+        ack: u32,
+    ) -> Option<Vec<u8>> {
         let (cols, rows) = (self.cols as usize, self.rows as usize);
         if cols == 0 || buf.area.width as usize != cols || buf.area.height as usize != rows {
             return None;
         }
         let full = self.shown.len() != cols * rows;
         let mut now = Vec::with_capacity(cols * rows);
-        for cell in &buf.content {
+        for (i, cell) in buf.content.iter().enumerate() {
             if cell.symbol() == HOLE {
                 now.push(Cell {
                     glyph: HOLE_GLYPH,
@@ -159,6 +181,12 @@ impl Encoder {
                 // Nothing shows the foreground: keep it out of the comparison.
                 fg = bg;
             }
+            let (x, y) = (
+                buf.area.x + (i % cols) as u16,
+                buf.area.y + (i / cols) as u16,
+            );
+            let veiled = veils.iter().any(|v| v.contains((x, y).into()));
+            let glyph = if veiled { glyph | VEIL_BIT } else { glyph };
             now.push(Cell { glyph, fg, bg });
         }
         // Runs of changed cells. Short gaps are sent along: a run header costs about as much.
@@ -411,7 +439,7 @@ mod tests {
             zoom: 4,
             canvas: c.clone(),
         };
-        let first = e.frame(&b, &[layer(&c)], 0).unwrap();
+        let first = e.frame(&b, &[layer(&c)], &[], 0).unwrap();
         assert_eq!(first[3], 1, "one image");
         // After the header and the new glyphs: place, size, zoom, then one band of all rows.
         let u16_at = |m: &[u8], i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
@@ -426,10 +454,10 @@ mod tests {
         // The first cell run starts at cell 0 with the hole glyph.
         assert_eq!(u16_at(cells, 6), HOLE_GLYPH);
         // Unchanged: nothing to send.
-        assert_eq!(e.frame(&b, &[layer(&c)], 0), None);
+        assert_eq!(e.frame(&b, &[layer(&c)], &[], 0), None);
         // One row changes: only that band goes.
         c.set(1, 2, Rgb(1, 1, 1));
-        let next = e.frame(&b, &[layer(&c)], 0).unwrap();
+        let next = e.frame(&b, &[layer(&c)], &[], 0).unwrap();
         let img = &next[14..];
         assert_eq!(
             (u16_at(img, 14), u16_at(img, 16), u16_at(img, 18)),
@@ -441,7 +469,37 @@ mod tests {
             "one row of three pixels, no cells"
         );
         // The image goes away: the count says so.
-        assert_eq!(e.frame(&b, &[], 0).unwrap()[3], 0);
+        assert_eq!(e.frame(&b, &[], &[], 0).unwrap()[3], 0);
+    }
+
+    #[test]
+    fn veiled_cells_carry_the_veil_bit_and_holes_stay_holes() {
+        use crate::render::surface::HOLE;
+        let mut e = Encoder::new();
+        e.resize(3, 1, 1);
+        let mut b = buf(3, 1);
+        b[(0, 0)].set_symbol("A");
+        b[(1, 0)].set_symbol(HOLE);
+        b[(2, 0)].set_symbol("B");
+        let m = e.frame(&b, &[], &[Rect::new(0, 0, 2, 1)], 0).unwrap();
+        let u16_at = |i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
+        let cells = 14 + usize::from(u16_at(12)) * (2 + CH) + 6;
+        let ids: Vec<u16> = (0..3).map(|k| u16_at(cells + k * 8)).collect();
+        assert_eq!(ids[0] & VEIL_BIT, VEIL_BIT, "A lies on the veil");
+        assert_eq!(ids[1], HOLE_GLYPH, "a hole under a veil is still a hole");
+        assert_eq!(ids[2] & VEIL_BIT, 0, "B is outside it");
+        // The same cells without the veil are a change.
+        assert!(e.frame(&b, &[], &[], 0).is_some());
+    }
+
+    #[test]
+    fn characters_outside_the_font_share_one_glyph() {
+        let mut e = Encoder::new();
+        let a = e.glyph('\u{4E00}');
+        let b = e.glyph('\u{1F600}');
+        assert_eq!(a, b);
+        assert_ne!(e.glyph('A'), a);
+        assert_eq!(e.masks.len(), 2);
     }
 
     #[test]
@@ -480,19 +538,19 @@ mod tests {
         e.resize(4, 2, 2);
         let mut b = buf(4, 2);
         b[(1, 0)].set_symbol("A").set_fg(Color::Rgb(255, 0, 0));
-        let first = e.frame(&b, &[], 7).unwrap();
+        let first = e.frame(&b, &[], &[], 7).unwrap();
         let (kind, flags, cols, rows, ack, glyphs) = header(&first);
         assert_eq!((kind, flags, cols, rows, ack), (1, 1, 4, 2, 7));
         assert_eq!(glyphs, 2, "space and A");
         assert_eq!(first.len(), 14 + 2 * 14 + 6 + 8 * 8);
-        assert_eq!(e.frame(&b, &[], 7), None, "nothing changed");
+        assert_eq!(e.frame(&b, &[], &[], 7), None, "nothing changed");
         assert_eq!(
-            e.frame(&b, &[], 8).map(|m| m.len()),
+            e.frame(&b, &[], &[], 8).map(|m| m.len()),
             Some(14),
             "only the new ack"
         );
         b[(3, 1)].set_symbol("▀").set_fg(Color::Rgb(1, 2, 3));
-        let next = e.frame(&b, &[], 9).unwrap();
+        let next = e.frame(&b, &[], &[], 9).unwrap();
         let (_, flags, _, _, _, glyphs) = header(&next);
         assert_eq!((flags, glyphs), (0, 1));
         // One run of one cell: the last one.
@@ -507,19 +565,27 @@ mod tests {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
         let mut b = buf(2, 1);
-        e.frame(&b, &[], 0).unwrap();
+        e.frame(&b, &[], &[], 0).unwrap();
         b[(0, 0)].set_fg(Color::Rgb(9, 9, 9));
-        assert_eq!(e.frame(&b, &[], 0), None, "a space shows no foreground");
+        assert_eq!(
+            e.frame(&b, &[], &[], 0),
+            None,
+            "a space shows no foreground"
+        );
     }
 
     #[test]
     fn a_resize_sends_a_full_frame() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
-        e.frame(&buf(2, 1), &[], 0).unwrap();
+        e.frame(&buf(2, 1), &[], &[], 0).unwrap();
         e.resize(3, 1, 1);
-        assert_eq!(e.frame(&buf(2, 1), &[], 0), None, "wrong size is refused");
-        let m = e.frame(&buf(3, 1), &[], 0).unwrap();
+        assert_eq!(
+            e.frame(&buf(2, 1), &[], &[], 0),
+            None,
+            "wrong size is refused"
+        );
+        let m = e.frame(&buf(3, 1), &[], &[], 0).unwrap();
         assert_eq!(header(&m).1, 1);
     }
 

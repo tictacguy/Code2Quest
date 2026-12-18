@@ -11,12 +11,12 @@ sprite = "grass"
 walk = true
 encounter = 1.0
 glyph = "."
-color = "leaf"
+color = "summer-meadow"
 layer = "ground"
 terrain = "grass"
 priority = 4
 blend = true
-edge = "G"
+edge = "I"
 decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
 
 [[tile]]
@@ -25,12 +25,12 @@ sprite = "grass"
 walk = true
 encounter = 1.0
 glyph = ","
-color = "sprout"
+color = "summer-sun"
 layer = "ground"
 terrain = "grass"
 priority = 4
 blend = true
-edge = "G"
+edge = "I"
 decals = [["flowers_yellow", 0.6], ["flowers_white", 0.5], ["flowers_violet", 0.4], ["flowers_red", 0.25]]
 
 [[tile]]
@@ -43,7 +43,7 @@ color = "grass"
 layer = "ground"
 priority = 5
 blend = true
-edge = "G"
+edge = "I"
 decals = [["tuft_c", 0.4]]
 
 [[tile]]
@@ -52,11 +52,11 @@ sprite = "path"
 walk = true
 encounter = 0.3
 glyph = ":"
-color = "tan"
+color = "summer-path"
 layer = "ground"
 priority = 3
 blend = true
-edge = "u"
+edge = "z"
 decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
 
 [[tile]]
@@ -65,11 +65,11 @@ sprite = "sand"
 walk = true
 encounter = 0.6
 glyph = "."
-color = "lemon"
+color = "summer-sand"
 layer = "ground"
 priority = 2
 blend = true
-edge = "n"
+edge = "e"
 decals = [["shell", 0.12], ["pebbles_b", 0.1]]
 
 [[tile]]
@@ -78,7 +78,7 @@ sprite = "water"
 walk = false
 encounter = 0.0
 glyph = "~"
-color = "deep"
+color = "summer-sea"
 water = true
 layer = "ground"
 priority = 0
@@ -112,7 +112,7 @@ alt = ["tree_b"]
 walk = false
 encounter = 0.0
 glyph = "T"
-color = "leaf"
+color = "summer-leaf"
 tall = true
 layer = "object"
 
@@ -499,7 +499,7 @@ sprite = "wall_wood"
 walk = false
 encounter = 0.0
 glyph = "#"
-color = "oak"
+color = "summer-plaster"
 tall = true
 layer = "structure"
 autotile = "wall"
@@ -510,7 +510,7 @@ sprite = "roof_red"
 walk = true
 encounter = 0.0
 glyph = "^"
-color = "red"
+color = "summer-clay"
 tall = true
 layer = "structure"
 autotile = "roof"
@@ -521,7 +521,7 @@ sprite = "roof_blue"
 walk = true
 encounter = 0.0
 glyph = "^"
-color = "deep"
+color = "summer-slate"
 tall = true
 layer = "structure"
 autotile = "roof"
@@ -532,7 +532,7 @@ sprite = "roof_red"
 walk = true
 encounter = 0.0
 glyph = "-"
-color = "wine"
+color = "summer-clay-dark"
 tall = true
 layer = "structure"
 autotile = "roof"
@@ -544,7 +544,7 @@ sprite = "roof_blue"
 walk = true
 encounter = 0.0
 glyph = "-"
-color = "night"
+color = "summer-slate-dark"
 tall = true
 layer = "structure"
 autotile = "roof"
@@ -833,6 +833,82 @@ glyph = "="
 color = "oak"
 layer = "floor"
 ground = "water"
+
+# The first plank of a dock, where it leaves the beach: sand under it, not water.
+[[tile]]
+id = "dock_shore"
+sprite = "dock"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "sand"
+
+# Animals and small life: objects with two frames that play in turn.
+[[tile]]
+id = "hen"
+sprite = "hen"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "summer-plaster"
+layer = "object"
+
+[[tile]]
+id = "cat"
+sprite = "cat"
+walk = false
+encounter = 0.0
+glyph = "c"
+color = "summer-clay-lit"
+layer = "object"
+
+[[tile]]
+id = "crab"
+sprite = "crab"
+walk = false
+encounter = 0.0
+glyph = "q"
+color = "summer-clay"
+layer = "object"
+
+[[tile]]
+id = "gull"
+sprite = "gull"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "summer-plaster"
+layer = "object"
+
+[[tile]]
+id = "washing"
+sprite = "washing"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "summer-plaster"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "boat"
+sprite = "boat"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "summer-clay"
+layer = "object"
+
+[[tile]]
+id = "flowerpot"
+sprite = "flowerpot"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "summer-clay"
+layer = "object"
 
 # Chapter 2, stage 1: the river and the weir.
 
