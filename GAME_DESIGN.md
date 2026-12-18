@@ -43,7 +43,7 @@ Merchant and Martial Artist were renamed so the cast reads as its own and not as
 
 Turn-based, front view. The player picks a command for each member (attack, skill, rune magic, item, defend, flee), then the round plays out in order of speed with a little randomness. Enemies have elements, resistances and simple tactics weighed by their temperament: healers patch up the most hurt ally, supporters strengthen the group, a lone and badly hurt opportunist runs. Enemies that run take their loot with them.
 
-Bosses adapt. During a fight they count what the party keeps doing (one element, one healer, a lot of defending) and may adopt one counter at a time, with a duration and a cooldown. Every change is announced in the battle log so the player can read it and change plan.
+Bosses marked as adaptive (in Chapter 1, the Archive Warden) change their tactics. During a fight they count what the party keeps doing (one element, one healer, a lot of defending) and may adopt one counter at a time, with a duration and a cooldown. Every change is announced in the battle log so the player can read it and change plan.
 
 ## Rune magic
 
@@ -88,7 +88,7 @@ To do: diplomacy between factions (alliances, wars, changes of leadership, facti
 
 ### Phase 5, advanced systems
 
-Done: rune combinations, rune discovery through the story, procedural dungeon floors that persist (same seed, same floor, opened chests stay open), adaptive bosses, a bestiary that fills in as you fight, companion approval and banter.
+Done: rune combinations, rune discovery through the story, procedural dungeon floors that persist (same seed, same floor, opened chests stay open), an adaptive boss (the system takes any boss marked `adaptive`), a bestiary that fills in as you fight, companion approval and banter.
 
 Also done: bounties, quests that the world raises through its events and that can end them.
 
