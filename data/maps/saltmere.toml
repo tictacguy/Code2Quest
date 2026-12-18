@@ -68,3 +68,17 @@ id = "surge"
 at = [[8, 13]]
 when = ["flag:gran_blessing"]
 scene = "the_surge"
+
+[[chests]]
+id = "saltmere_pim_stash"
+at = [19, 3]
+item = "lucky_shell"
+hidden = true
+
+[[signs]]
+at = [13, 7]
+text = ["The harbour lamp. IGNIS is cut into its iron cap, worn bright by a hundred years of lamplighters' thumbs.", "Below it, smaller, someone has scratched a second rune and then tried to file it away: a lantern with an eye in the flame."]
+
+[[signs]]
+at = [13, 10]
+text = ["A crate of salted cod waiting for the boats. Stencilled on the side: three waves stacked like a ladder.", "AQUA. Every hull in Saltmere carries it, and so does everything that goes aboard one."]
