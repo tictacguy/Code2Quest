@@ -6,19 +6,29 @@ use crate::content::MapKind;
 use crate::field::{Step, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
-use ratatui::crossterm::event::{KeyCode, KeyEvent};
+use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyEventKind};
 
-pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
-    if app.session.is_none() {
-        return Flow::Close;
-    }
-    let dir = match act {
+/// The walking direction of an action, if it is one.
+pub fn dir_of(act: Option<Act>) -> Option<Dir> {
+    match act {
         Some(Act::Up) => Some(Dir::Up),
         Some(Act::Down) => Some(Dir::Down),
         Some(Act::Left) => Some(Dir::Left),
         Some(Act::Right) => Some(Dir::Right),
         _ => None,
-    };
+    }
+}
+
+pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
+    if app.session.is_none() {
+        return Flow::Close;
+    }
+    let dir = dir_of(act);
+    // With key releases reported, the held key drives walking; its repeats would only queue
+    // steps that outlast the key.
+    if dir.is_some() && app.releases && key.kind == KeyEventKind::Repeat {
+        return Flow::Stay;
+    }
     if let Some(d) = dir {
         let s = app.session.as_mut().unwrap();
         if s.walk.is_some() {
@@ -132,9 +142,11 @@ pub fn tick(app: &mut App) -> Flow {
     let then = w.then.take();
     s.walk = None;
     after_step(app, then);
-    // Keep walking while a direction is held.
+    // Keep walking while a direction is held: a key pressed during the step, or the key
+    // still down when the terminal reports releases.
     let s = app.session.as_mut().unwrap();
-    if let Some(d) = s.queued.take()
+    let next = s.queued.take().or_else(|| app.held_dir());
+    if let Some(d) = next
         && app.queue.is_empty()
     {
         try_move(app, d);

@@ -434,6 +434,12 @@ impl Content {
                 if t.layer == Layer::Ground && (sp.width != 16 || sp.height != 16) {
                     err(format!("tile {}: ground sprites are 16x16", t.id));
                 }
+                if t.layer == Layer::Floor && (sp.width != 16 || sp.height != 16) {
+                    err(format!("tile {}: floor sprites are 16x16", t.id));
+                }
+            }
+            if t.layer == Layer::Floor && !t.walk {
+                err(format!("tile {}: a floor is walked on (walk = true)", t.id));
             }
             if t.autotile.is_some() != (t.layer == Layer::Structure) {
                 err(format!(

@@ -92,9 +92,8 @@ walk = true
 encounter = 0.2
 glyph = "="
 color = "oak"
-layer = "object"
+layer = "floor"
 ground = "water"
-shadow = false
 
 [[tile]]
 id = "bridge_v"
@@ -103,9 +102,8 @@ walk = true
 encounter = 0.2
 glyph = "H"
 color = "oak"
-layer = "object"
+layer = "floor"
 ground = "water"
-shadow = false
 
 [[tile]]
 id = "tree"
@@ -833,6 +831,5 @@ walk = true
 encounter = 0
 glyph = "="
 color = "oak"
-layer = "object"
+layer = "floor"
 ground = "water"
-shadow = false

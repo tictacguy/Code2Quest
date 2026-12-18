@@ -153,9 +153,12 @@ pub fn paint(buf: &mut Buffer, area: Rect, canvas: &Canvas, mode: ColorMode) {
             let pos = (area.x + cx as u16, area.y + cy as u16);
             if let Some(cell) = buf.cell_mut(pos) {
                 if top == bottom {
+                    // Only the background shows. A neutral foreground spares the terminal a
+                    // colour change it would never see (about a tenth of the bytes of a
+                    // scrolling frame).
                     cell.set_symbol(" ")
                         .set_bg(to_color(bottom, mode))
-                        .set_fg(to_color(top, mode));
+                        .set_fg(Color::Reset);
                 } else {
                     cell.set_symbol("▀")
                         .set_fg(to_color(top, mode))

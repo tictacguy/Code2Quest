@@ -5,6 +5,8 @@
 //! c2q-art sprite NAME [--frame F] [--scale N] [--out FILE]   a single sprite frame
 //! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
 //! c2q-art screen NAME|all [--size WxH] [--text] [--out DIR]    real game screens
+//! c2q-art walk [--size WxH] [--frames N] [--out DIR]           the --bench walk, frame by frame
+//!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! ```
 //!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
@@ -67,6 +69,9 @@ fn main() {
     match args.first().map(String::as_str) {
         Some("screen") => {
             screens(&args);
+        }
+        Some("walk") => {
+            walk(&args);
         }
         Some("sheet") => {
             let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
@@ -248,6 +253,68 @@ fn main() {
             std::process::exit(2);
         }
     }
+}
+
+/// `walk`: the scripted walk of `code2quest --bench`, one PNG per frame, as an ideal
+/// terminal would show it. With `--map ID --at X,Y --hold DIR` the hero starts there instead
+/// and holds one direction.
+fn walk(args: &[String]) {
+    use code2quest::app::{Ctx, bench, demo};
+    use code2quest::input::Act;
+    use code2quest::render::term::{Caps, ColorMode};
+    let (w, h) = arg(args, "--size")
+        .and_then(|s| {
+            let (a, b) = s.split_once('x')?;
+            Some((a.parse().ok()?, b.parse().ok()?))
+        })
+        .unwrap_or((120u16, 40u16));
+    let frames: u32 = arg(args, "--frames")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(60);
+    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/walk".into()));
+    std::fs::create_dir_all(&out).expect("create output folder");
+    let caps = Caps {
+        color: ColorMode::TrueColor,
+        unicode: true,
+    };
+    let ctx = Ctx::boot(caps, None).unwrap_or_else(|e| {
+        eprintln!("{}", e.join("\n"));
+        std::process::exit(1);
+    });
+    let mut app = bench::village(ctx);
+    let mut walker = bench::Walker::default();
+    let hold = arg(args, "--map").map(|map| {
+        let (x, y) = arg(args, "--at")
+            .and_then(|s| {
+                let (a, b) = s.split_once(',')?;
+                Some((a.parse().ok()?, b.parse().ok()?))
+            })
+            .expect("--at X,Y");
+        app.warp(&map, x, y);
+        let act = match arg(args, "--hold").as_deref() {
+            Some("up") => Act::Up,
+            Some("left") => Act::Left,
+            Some("right") => Act::Right,
+            _ => Act::Down,
+        };
+        app.releases = true;
+        app.held = vec![act];
+        act
+    });
+    for i in 0..frames {
+        let buf = demo::render(&app, w, h);
+        png::save(&png::screenshot(&buf), &out.join(format!("{i:03}.png"))).expect("write png");
+        match hold {
+            Some(act) => {
+                if i == 0 {
+                    app.press(act);
+                }
+                app.tick();
+            }
+            None => walker.step(&mut app),
+        }
+    }
+    println!("{} frames in {}", frames, out.display());
 }
 
 /// Render real game screens through the test backend and save them as PNG (and text).

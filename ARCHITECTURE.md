@@ -45,17 +45,26 @@ config/            default settings, keybindings and AI settings
 
 `main.rs` runs at 30 frames per second. Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
 
+**Holding a direction.** Where the terminal supports the kitty keyboard protocol (checked at start with a query that every terminal answers), the game asks for key press, repeat and release events. `App::held` then lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Losing focus clears it. Other terminals keep the older behaviour: each key repeat queues the next step. That cannot help when the system sends no repeats at all, as macOS does for held letter keys in some apps ("press and hold"); the arrow keys still repeat there.
+
 ## Rendering
 
 Scenes draw into an RGB `Canvas`. The terminal painter shows two vertical pixels per cell with the upper half block `▀` (foreground for the top pixel, background for the bottom one). With 256 colours each pixel is quantized to the xterm palette; terminals without Unicode or with 16 colours get an ASCII renderer that draws each tile as a character. `C2Q_COLOR` and `C2Q_ASCII` force a mode.
 
+**Writing frames.** Ratatui only sends the cells that changed, but a scrolling map changes almost all of them: about 25 KiB per frame at 160x50 when walking, almost all of it colour codes. Each frame is built in a 1 MiB buffer and leaves in one write, inside a synchronized update (DEC mode 2026), so a terminal that supports it shows whole frames only and one that does not still gets the frame in one piece. Standard output alone would cut it into 1 KiB writes. Cells where both pixels match are written as a space with a background and a neutral foreground.
+
+**Compact zoom.** On smaller terminals the map is drawn at 16 pixels per tile and halved (each 2x2 block keeps its most common colour). The camera and everything that moves are kept on even pixels, so each block always covers the same art pixels and outlines do not change shape while the camera scrolls.
+
+**Measuring.** `code2quest --bench [seconds]` walks the scripted route of `app::bench` in the real terminal at the game's frame rate and prints frame times, bytes and writes per frame. `c2q-art walk` records the same walk, or one held direction from any spot, as PNG frames.
+
 Sprites are text files in `assets/sprites/`: a grid of palette letters per frame. There are no binary images in the repository except the screenshots under `docs/`.
 
-Maps are drawn in three layers (the contract is in `docs/ART_GUIDE.md`, "Maps in layers"):
+Maps are drawn in four layers (the contract is in `docs/ART_GUIDE.md`, "Maps in layers"):
 
 1. **Ground**, pixel by pixel on a dual grid. At each pixel the four nearest tile centres are blended with a little value noise, and the terrain with the higher priority wins where its weight is above one half. That gives organic borders between grass, path, sand, swamp and water, with a thin rim on the higher terrain and animated foam on the water. Variants are picked by a hash of the tile position, so a field never repeats visibly and never flickers.
-2. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests.
+2. **Floors** (bridges, docks) lie flat on the ground and are walked on. They are drawn before anything that stands, so a character crossing them is never hidden by the next plank.
 3. **Structures** (roofs, walls, fences) autotile from their neighbours: roof corners and edges, a chimney, walls with doors and windows on top, and short shadows on the ground next to them.
+4. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests.
 
 Light is a second pass over the finished canvas. Dark maps and night outdoors darken everything towards ink, then add back warm light around each light source (lamps, windows, hearths, torches, the party's lantern) with a soft four-step falloff.
 
@@ -145,6 +154,8 @@ Two classes from section 4.2 have different names: **Merchant** is the **Peddler
 - Unit tests sit next to the code (`combat/tests.rs`, `ai/tests.rs`, `persistence/tests.rs` and others): formulas, battle resolution, adaptive bosses, dungeon reachability, save round trips and migrations, the orchestrator queue, prompt injection and answer validation.
 - `tests/content.rs` loads all real content and checks it.
 - `tests/play.rs` drives the real app with key presses: a new game through the prologue to the first town, a battle, saving and loading, and a conversation where a slow fake model times out and the written line is used.
+- `tests/input.rs` holds and releases direction keys with synthetic events and checks the walk follows the key: no repeats needed, no extra tile after the release, the newest direction wins.
+- `tests/layers.rs` checks that every walkable tile over water is a floor and that floors are never sorted with people.
 - `tests/sandbox.rs` runs the game with `HOME` and the platform data variables pointing at a temporary folder and fails if anything is written outside it.
 
 CI runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` with `C2Q_AI=off`. It holds no secrets and makes no model calls.
