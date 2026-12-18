@@ -43,11 +43,14 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use std::collections::HashMap;
 
-/// The automatic size aims for text a little larger than the page's own: the largest whole
-/// scale, from one cell pixel per CSS pixel up, that still leaves this grid, which has room
-/// for the map and the side panel. Smaller windows keep one cell pixel per CSS pixel.
-const AIM_COLS: u32 = 160;
-const AIM_ROWS: u32 = 36;
+/// The automatic size keeps about the same number of text rows on every screen, so text and
+/// windows take the same share of a laptop and of a 4K monitor: of the whole scales that
+/// leave at least `AIM_MIN_ROWS` rows and `AIM_MIN_COLS` columns (room for the map and the
+/// side panel), the one whose rows come closest to `AIM_ROWS`, the larger on a tie. Never
+/// below one cell pixel per CSS pixel.
+const AIM_ROWS: u32 = 45;
+const AIM_MIN_ROWS: u32 = 34;
+const AIM_MIN_COLS: u32 = 100;
 /// Bounds that keep a frame and the game's layout sensible whatever the window says.
 const MIN_COLS: u16 = MIN_SIZE.0;
 const MIN_ROWS: u16 = MIN_SIZE.1;
@@ -63,10 +66,11 @@ pub const MAX_ADJUST: i8 = 4;
 pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
     let (cw, ch) = (CW as u32, CH as u32);
     let crisp = ((ratio_pct + 50) / 100).max(1);
-    let auto = (crisp..=8)
-        .rev()
-        .find(|&s| w / (cw * s) >= AIM_COLS && h / (ch * s) >= AIM_ROWS)
-        .unwrap_or(crisp);
+    let auto = (1..=8)
+        .filter(|&s| h / (ch * s) >= AIM_MIN_ROWS && w / (cw * s) >= AIM_MIN_COLS)
+        .min_by_key(|&s| ((h / (ch * s)).abs_diff(AIM_ROWS), std::cmp::Reverse(s)))
+        .unwrap_or(crisp)
+        .max(crisp);
     let fits = (w / (cw * MIN_COLS as u32))
         .min(h / (ch * MIN_ROWS as u32))
         .max(1);
@@ -530,6 +534,36 @@ mod tests {
         assert!(c <= MAX_COLS && r <= MAX_ROWS && s >= 3, "{c}x{r} at {s}");
         let (c, r, _) = grid_for(16384, 16384, 25, 0);
         assert!(c <= MAX_COLS && r <= MAX_ROWS);
+    }
+
+    #[test]
+    fn text_takes_the_same_share_of_every_screen() {
+        // (device width, height, pixel ratio %): laptops, 1080p, 1440p, 4K at 1x and 2x, a
+        // 4652x2738 display and a nearly square window on it.
+        let screens = [
+            (1440, 900, 100),
+            (2880, 1800, 200),
+            (1920, 1080, 100),
+            (3840, 2160, 200),
+            (2560, 1440, 100),
+            (5120, 2880, 200),
+            (3840, 2160, 100),
+            (7680, 4320, 200),
+            (4652, 2738, 200),
+            (2702, 2276, 200),
+        ];
+        for (w, h, ratio) in screens {
+            let (cols, rows, scale) = grid_for(w, h, ratio, 0);
+            // About 45 rows everywhere, so a row is the same share of the screen's height.
+            assert!((36..=50).contains(&rows), "{w}x{h}: {rows} rows");
+            // Room for the map and the side panel.
+            assert!(cols >= 100, "{w}x{h}: {cols} columns");
+            // Text at least 18 CSS pixels a row.
+            let css_row = CH as u32 * u32::from(scale) * 100 / ratio;
+            assert!(css_row >= 18, "{w}x{h}: rows of {css_row} CSS px");
+        }
+        // The window in Tommaso's report: 94 rows before, now 47.
+        assert_eq!(grid_for(2702, 2276, 200, 0), (112, 47, 4));
     }
 
     #[test]
