@@ -64,6 +64,10 @@ colour on the tabard, dot eyes. The sprite is built from layered parts (hair, fa
 cloth, weapon) with dark lines where a front part meets a back one, so other classes and poses
 reuse the same pieces. Hair, skin and cloth keep the hero's recolour keys.
 
+24x32 came out as tall as the street lamp, so a shorter 24x26 follows, next to the 24x32 in
+`style-trial/hero-warrior-24x26.png`: about a tile and a half tall, like the 16x24 villagers,
+but 24 wide so the pauldrons and the sword hilt still read.
+
 ## The palette
 
 Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
