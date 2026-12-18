@@ -95,25 +95,26 @@ pub fn cell_colors(cell: &ratatui::buffer::Cell) -> (Rgb, Rgb) {
     if cell.modifier.contains(Modifier::DIM) {
         fg = fg.lerp(bg, 0.45);
     }
+    if cell.modifier.contains(Modifier::BOLD) {
+        fg = fg.lerp(Rgb(0xff, 0xff, 0xff), 0.18);
+    }
     (fg, bg)
 }
 
-/// The first character of a cell and whether it is bold: what decides its shape.
-pub fn cell_shape(cell: &ratatui::buffer::Cell) -> (char, bool) {
-    (
-        cell.symbol().chars().next().unwrap_or(' '),
-        cell.modifier.contains(Modifier::BOLD),
-    )
+/// The first character of a cell: what decides its shape. Bold shows as a brighter colour
+/// (see `cell_colors`), not a heavier shape.
+pub fn cell_char(cell: &ratatui::buffer::Cell) -> char {
+    cell.symbol().chars().next().unwrap_or(' ')
 }
 
 /// Which of a cell's 6x12 pixels take the foreground colour, one row per entry and one
 /// bit per column (bit 5 is the leftmost). The same drawing as `screenshot`, so the browser
 /// shows exactly what the screenshots do.
-pub fn cell_mask(ch: char, bold: bool) -> [u8; CH] {
+pub fn cell_mask(ch: char) -> [u8; CH] {
     const ON: Rgb = Rgb(255, 255, 255);
     const OFF: Rgb = Rgb(0, 0, 0);
     let mut c = Canvas::new(CW, CH, OFF);
-    draw_cell(&mut c, 0, 0, ch, ON, OFF, bold);
+    draw_cell(&mut c, 0, 0, ch, ON, OFF);
     let mut rows = [0u8; CH];
     for (y, row) in rows.iter_mut().enumerate() {
         for x in 0..CW {
@@ -123,6 +124,11 @@ pub fn cell_mask(ch: char, bold: bool) -> [u8; CH] {
         }
     }
     rows
+}
+
+/// Whether the bitmap font can draw `ch`; anything else would show as an empty box.
+pub fn drawable(ch: char) -> bool {
+    ch == ' ' || cell_mask(ch) != cell_mask('\u{E0FF}')
 }
 
 /// Render a terminal buffer as an image: half blocks become square pixels, box-drawing
@@ -141,8 +147,7 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
             let ox = x as i32 * CW as i32;
             let oy = y as i32 * CH as i32;
             canvas.fill_rect(ox, oy, CW as i32, CH as i32, bg);
-            let (ch, bold) = cell_shape(cell);
-            draw_cell(&mut canvas, ox, oy, ch, fg, bg, bold);
+            draw_cell(&mut canvas, ox, oy, cell_char(cell), fg, bg);
         }
     }
     canvas
@@ -177,7 +182,7 @@ pub fn browser_shot(
     out
 }
 
-fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold: bool) {
+fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb) {
     let (w, h) = (CW as i32, CH as i32);
     let (mx, my) = (ox + w / 2 - 1, oy + h / 2 - 1);
     let hline =
@@ -260,9 +265,6 @@ fn draw_cell(c: &mut Canvas, ox: i32, oy: i32, ch: char, fg: Rgb, bg: Rgb, bold:
                 for (rx, bit) in row.chars().enumerate() {
                     if bit == '#' {
                         c.set(gx + rx as i32, gy + ry as i32, fg);
-                        if bold {
-                            c.set(gx + rx as i32 + 1, gy + ry as i32, fg);
-                        }
                     }
                 }
             }
@@ -286,13 +288,12 @@ mod tests {
 
     #[test]
     fn masks_match_the_screenshot_drawing() {
-        assert_eq!(cell_mask(' ', false), [0; CH]);
-        let top = cell_mask('▀', false);
+        assert_eq!(cell_mask(' '), [0; CH]);
+        let top = cell_mask('▀');
         assert!(top[..CH / 2].iter().all(|r| *r == 0b111111));
         assert!(top[CH / 2..].iter().all(|r| *r == 0));
-        let a = cell_mask('A', false);
+        let a = cell_mask('A');
         assert!(a.iter().any(|r| *r != 0));
-        assert_ne!(a, cell_mask('A', true), "bold is wider");
     }
 
     #[test]

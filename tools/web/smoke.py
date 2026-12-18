@@ -1,6 +1,8 @@
 """Smoke test for the online version: serve the built site on 127.0.0.1, open it in headless
 Chrome, play a few keys and fail on any console error, failed request or blocked resource
-(Content Security Policy violations land in the console too).
+(Content Security Policy violations land in the console too). Then open it again as a phone
+with a touch screen: the note that the game needs a computer must show, and the game must not
+be downloaded.
 
 Usage: python3 tools/web/smoke.py [SITE_DIR]   (default target/site; build it first with
 tools/web/build-site.sh). Set CHROME to the browser binary if it is not found on its own.
@@ -178,6 +180,35 @@ def main():
             problems.append(f"status line says: {status}")
         print(f"first frame {first:.0f} ms, {js('window.__fps'):.0f} frames a second, stats {stats}"
               if first else f"stats {stats}")
+
+        # As a phone: touch only, no mouse. The browser's name stays a desktop one, so the
+        # touch screen alone has to be enough.
+        mark = len(events)
+        call("Emulation.setTouchEmulationEnabled", enabled=True, maxTouchPoints=5)
+        call("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=3,
+             mobile=True)
+        call("Network.setCacheDisabled", cacheDisabled=True)
+        call("Page.navigate", url=url)
+        note = False
+        for _ in range(100):
+            time.sleep(0.05)
+            note = js("document.readyState === 'complete' && "
+                      "!document.getElementById('desktop-only').hidden")
+            if note:
+                break
+        time.sleep(1)
+        if not note:
+            problems.append("on a phone, the note that the game needs a computer is not shown")
+        if js("document.getElementById('banner').hidden") is not True:
+            problems.append("on a phone, the note about saving is shown")
+        if js("'firstFrame' in window.__c2q"):
+            problems.append("on a phone, the game started")
+        fetched = [e["params"]["request"]["url"] for e in events[mark:]
+                   if e.get("method") == "Network.requestWillBeSent"
+                   and e["params"]["request"]["url"].endswith(".wasm")]
+        if fetched:
+            problems.append("on a phone, the game was downloaded")
+        print("phone: note shown" if note else "phone: no note")
 
         for e in events:
             method, p = e.get("method"), e.get("params", {})

@@ -42,7 +42,7 @@ Every image above is the game itself, rendered to PNG by its own art tool. Below
 
 ### Play online
 
-Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. The online version can't save, so a game lasts until you close the tab, and the optional AI is off there. To keep your progress, play on your computer as described below.
+Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. The online version can't save, so a game lasts until you close the tab, and the optional AI is off there. To keep your progress, play on your computer as described below.
 
 ### Play on your computer
 
