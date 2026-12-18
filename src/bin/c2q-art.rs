@@ -9,6 +9,8 @@
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! ```
 //!
+//! `--night` on `screen` and `walk` sets the clock to 22:00 first, as the `night` screen does.
+//!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
 //!
 //! A scene file:
@@ -35,6 +37,15 @@ fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter()
         .position(|a| a == name)
         .and_then(|i| args.get(i + 1).cloned())
+}
+
+/// `--night`: move the game clock to 22:00, so maps are drawn dark with their lights.
+fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
+    let on = args.iter().any(|a| a == "--night");
+    if on && let Some(s) = app.session.as_mut() {
+        s.g.time.advance_to_hour(22);
+    }
+    on
 }
 
 fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
@@ -271,8 +282,6 @@ fn walk(args: &[String]) {
     let frames: u32 = arg(args, "--frames")
         .and_then(|s| s.parse().ok())
         .unwrap_or(60);
-    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/walk".into()));
-    std::fs::create_dir_all(&out).expect("create output folder");
     let caps = Caps {
         color: ColorMode::TrueColor,
         unicode: true,
@@ -283,6 +292,13 @@ fn walk(args: &[String]) {
     });
     let mut app = bench::village(ctx);
     let mut walker = bench::Walker::default();
+    let default_out = if night(args, &mut app) {
+        "target/art/walk-night"
+    } else {
+        "target/art/walk"
+    };
+    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| default_out.into()));
+    std::fs::create_dir_all(&out).expect("create output folder");
     let hold = arg(args, "--map").map(|map| {
         let (x, y) = arg(args, "--at")
             .and_then(|s| {
@@ -355,9 +371,15 @@ fn screens(args: &[String]) {
                 std::process::exit(1);
             }
         };
-        let app = demo::screen(ctx, name);
+        let mut app = demo::screen(ctx, name);
+        let dark = night(args, &mut app);
         let buf = demo::render(&app, w, h);
-        let suffix = if text { "-text" } else { "" };
+        let suffix = match (dark, text) {
+            (true, true) => "-night-text",
+            (true, false) => "-night",
+            (false, true) => "-text",
+            (false, false) => "",
+        };
         let file = out.join(format!("{name}{suffix}.png"));
         png::save(&png::screenshot(&buf), &file).expect("write png");
         std::fs::write(out.join(format!("{name}{suffix}.txt")), demo::text(&buf))
