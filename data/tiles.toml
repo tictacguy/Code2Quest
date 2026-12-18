@@ -560,6 +560,17 @@ color = "oak"
 layer = "structure"
 autotile = "overlay"
 
+# A door that is only a door: drawn like `door`, but not an entrance, so no one walks into it.
+[[tile]]
+id = "door_shut"
+sprite = "door"
+walk = false
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
 [[tile]]
 id = "window"
 sprite = "window"
