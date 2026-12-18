@@ -5,6 +5,7 @@
 //! c2q-art sprite NAME [--frame F] [--scale N] [--out FILE]   a single sprite frame
 //! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
 //! c2q-art screen NAME|all [--size WxH] [--text] [--out DIR]    real game screens
+//!               [--browser S]   as the browser draws them, cells of 6S x 12S pixels
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           the --bench walk, frame by frame
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! ```
@@ -439,7 +440,18 @@ fn screens(args: &[String]) {
         };
         let mut app = demo::screen(ctx, name);
         let dark = night(args, &mut app);
+        // `--browser S`: draw as the browser does, with cells of 6S x 12S pixels and the art
+        // as full-resolution images.
+        let browser = arg(args, "--browser").and_then(|s| s.parse::<usize>().ok());
+        if let Some(s) = browser {
+            app.surface
+                .set_cell_size(Some(((png::CW * s) as u32, (png::CH * s) as u32)));
+        }
         let buf = demo::render(&app, w, h);
+        let shot = match browser {
+            Some(s) => png::browser_shot(&buf, &app.surface.take_layers(), s),
+            None => png::screenshot(&buf),
+        };
         let suffix = match (dark, text) {
             (true, true) => "-night-text",
             (true, false) => "-night",
@@ -447,7 +459,7 @@ fn screens(args: &[String]) {
             (false, false) => "",
         };
         let file = out.join(format!("{name}{suffix}.png"));
-        png::save(&png::screenshot(&buf), &file).expect("write png");
+        png::save(&shot, &file).expect("write png");
         std::fs::write(out.join(format!("{name}{suffix}.txt")), demo::text(&buf))
             .expect("write text");
         println!("{}", file.display());

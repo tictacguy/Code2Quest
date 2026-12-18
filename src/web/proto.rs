@@ -34,7 +34,7 @@
 use crate::app::MIN_SIZE;
 use crate::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use crate::render::Rgb;
-use crate::render::png::{CH, CW, cell_colors, cell_mask, cell_shape};
+use crate::render::png::{CH, CW, cell_char, cell_colors, cell_mask};
 use crate::render::surface::{HOLE, Layer};
 use ratatui::buffer::Buffer;
 use std::collections::HashMap;
@@ -92,8 +92,8 @@ pub struct Encoder {
     cols: u16,
     rows: u16,
     scale: u8,
-    /// Glyph ids by character and boldness, and whether each glyph draws anything.
-    ids: HashMap<(char, bool), u16>,
+    /// Glyph ids by character.
+    ids: HashMap<char, u16>,
     masks: Vec<[u8; CH]>,
     /// Glyphs the browser already has.
     known: usize,
@@ -125,13 +125,13 @@ impl Encoder {
         }
     }
 
-    fn glyph(&mut self, ch: char, bold: bool) -> u16 {
-        if let Some(id) = self.ids.get(&(ch, bold)) {
+    fn glyph(&mut self, ch: char) -> u16 {
+        if let Some(id) = self.ids.get(&ch) {
             return *id;
         }
         let id = self.masks.len() as u16;
-        self.masks.push(cell_mask(ch, bold));
-        self.ids.insert((ch, bold), id);
+        self.masks.push(cell_mask(ch));
+        self.ids.insert(ch, id);
         id
     }
 
@@ -153,8 +153,7 @@ impl Encoder {
                 });
                 continue;
             }
-            let (ch, bold) = cell_shape(cell);
-            let glyph = self.glyph(ch, bold);
+            let glyph = self.glyph(cell_char(cell));
             let (mut fg, bg) = cell_colors(cell);
             if self.masks[glyph as usize] == [0; CH] {
                 // Nothing shows the foreground: keep it out of the comparison.
