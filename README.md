@@ -27,7 +27,7 @@ Every image above is the game itself, rendered to PNG by its own art tool.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.
 - **Generated dungeons** that keep their layout: same seed, same floors, and opened chests stay open.
-- **Optional local AI.** With [Ollama](https://ollama.com) running, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
+- **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
 
 ## Getting started
@@ -62,7 +62,7 @@ Install [Ollama](https://ollama.com), then:
 ollama pull qwen2.5:3b
 ```
 
-The game finds it on `http://localhost:11434`. Open **AI Configuration** from the main menu to turn it on or off, pick another model, change how long a conversation waits for a line, or switch single features off. Without a model the game uses its written lines and plays the same.
+The game finds it on `http://localhost:11434`. Open **AI Configuration** from the main menu to turn it on or off, pick another model, change how long a conversation waits for a line, or switch single features off. Without a model the game uses its written lines and plays the same. Other providers are described in [AI providers](#ai-providers).
 
 ### Where your saves are
 
@@ -71,6 +71,30 @@ The game finds it on `http://localhost:11434`. Open **AI Configuration** from th
 - Windows: `%APPDATA%\code2quest`
 
 Set `C2Q_HOME` to use another folder. `C2Q_COLOR=truecolor|256|16|mono` and `C2Q_ASCII=1` force a display mode.
+
+## AI providers
+
+The model is optional and the default is always a local Ollama. A cloud provider is only used after you pick it in **AI Configuration** and agree to a warning.
+
+| Provider | Setting | Key |
+|---|---|---|
+| Ollama (default) | endpoint and model, `http://localhost:11434` and `qwen2.5:3b` | none |
+| OpenAI-compatible | base URL and model. Works with OpenAI, OpenRouter, LM Studio, vLLM, the llama.cpp server and other servers with the chat completions API | `C2Q_OPENAI_API_KEY`, optional for local servers |
+| Amazon Bedrock | region and model, Converse API | `C2Q_BEDROCK_API_KEY`, a Bedrock API key |
+
+Some examples of base URLs: `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `http://localhost:1234/v1` (LM Studio), `http://localhost:8000/v1` (vLLM), `http://localhost:8080/v1` (llama.cpp).
+
+**Keys.** Keys are read only from environment variables, when the game starts:
+
+```sh
+C2Q_OPENAI_API_KEY=... cargo run --release
+```
+
+They are never written to `ai.toml`, saves, the answer cache or logs, and the settings screen only shows whether a key is present. Keeping them in the system keychain is not supported yet; the environment is the only source.
+
+**Privacy.** With a provider that is not on your computer, the context of each request leaves it: who is speaking, what they remember, recent events and your choices. Save files are never sent. The game asks before it uses such a provider, and asks again if you change the provider or its address. A server on `localhost` needs no confirmation. Each provider's own terms and prices apply.
+
+**Limits.** Answers are capped at 300 tokens for cloud providers, and a run makes at most `max_cloud_calls` cloud calls (200 by default, in `ai.toml`). Rate limits and server errors are retried with a short wait (`max_retries` times, once by default), a refused key turns AI off for the session, and every answer goes through the same checks as a local one. On an OpenAI-compatible server the game asks for JSON mode and turns it off by itself if the server does not support it; streaming can be switched on in the settings.
 
 ## Status
 

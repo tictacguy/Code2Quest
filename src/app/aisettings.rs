@@ -1,8 +1,13 @@
-//! AI Configuration: switch the optional model on or off, pick an installed model, set the
-//! endpoint and limits, test the connection and see whether the game is using the model or
+//! AI Configuration: switch the optional model on or off, choose a provider and a model, set
+//! the endpoint and limits, test the connection and see whether the game is using the model or
 //! its written text. Every change is saved to `ai.toml` in the game folder at once.
+//!
+//! Choosing a provider off this computer asks for the player's OK first, and the OK is
+//! forgotten as soon as the provider or its address changes. Keys are never typed here: the
+//! screen only says whether the environment variable is set.
 
 use super::{App, Flow};
+use crate::ai::config::{PROVIDERS, host_of};
 use crate::ai::{AiConfig, Mode as AiMode};
 use crate::input::Act;
 use crate::ui;
@@ -10,6 +15,7 @@ use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
+use ratatui::widgets::{Clear, Paragraph, Widget, Wrap};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Row {
@@ -17,6 +23,8 @@ enum Row {
     Provider,
     Model,
     Endpoint,
+    Key,
+    Format,
     Tokens,
     Creativity,
     Wait,
@@ -29,22 +37,30 @@ enum Row {
     Defaults,
 }
 
-const ROWS: [Row; 14] = [
-    Row::Enabled,
-    Row::Provider,
-    Row::Model,
-    Row::Endpoint,
-    Row::Tokens,
-    Row::Creativity,
-    Row::Wait,
-    Row::Dialogue,
-    Row::Reactions,
-    Row::Memories,
-    Row::Tales,
-    Row::Banter,
-    Row::Test,
-    Row::Defaults,
-];
+/// The rows for a provider: the key row only where a key is used, the answer format only for
+/// OpenAI-compatible servers.
+fn rows(cfg: &AiConfig) -> Vec<Row> {
+    let mut r = vec![Row::Enabled, Row::Provider, Row::Model, Row::Endpoint];
+    if cfg.key_env().is_some() {
+        r.push(Row::Key);
+    }
+    if cfg.provider == "openai" {
+        r.push(Row::Format);
+    }
+    r.extend([
+        Row::Tokens,
+        Row::Creativity,
+        Row::Wait,
+        Row::Dialogue,
+        Row::Reactions,
+        Row::Memories,
+        Row::Tales,
+        Row::Banter,
+        Row::Test,
+        Row::Defaults,
+    ]);
+    r
+}
 
 const TOKENS: [u32; 5] = [60, 100, 150, 200, 300];
 const CREATIVITY: [(f32, &str); 4] = [
@@ -54,12 +70,22 @@ const CREATIVITY: [(f32, &str); 4] = [
     (0.9, "playful"),
 ];
 const WAITS: [u64; 4] = [2, 4, 6, 10];
+/// (json_mode, stream) for the OpenAI-compatible answer format.
+const FORMATS: [(bool, bool); 4] = [(true, false), (true, true), (false, false), (false, true)];
+
+#[derive(Clone, Copy, PartialEq)]
+enum Field {
+    Model,
+    Endpoint,
+}
 
 pub struct AiSettings {
     cursor: usize,
     pub full_screen: bool,
-    /// Editing the endpoint: the text so far.
-    editing: Option<String>,
+    /// Editing a text field: which one and the text so far.
+    editing: Option<(Field, String)>,
+    /// Showing the cloud warning and waiting for the player's answer.
+    asking: bool,
     note: String,
 }
 
@@ -68,46 +94,117 @@ fn step<T: PartialEq + Copy>(list: &[T], now: T, d: i32) -> T {
     list[(i + d).rem_euclid(list.len() as i32) as usize]
 }
 
+fn provider_name(p: &str) -> &'static str {
+    match p {
+        "openai" => "OpenAI-compatible",
+        "bedrock" => "Amazon Bedrock",
+        _ => "Ollama (local)",
+    }
+}
+
 impl AiSettings {
     pub fn new(full_screen: bool) -> AiSettings {
         AiSettings {
             cursor: 0,
             full_screen,
             editing: None,
+            asking: false,
             note: String::new(),
         }
     }
 
-    fn apply(app: &mut App, cfg: AiConfig) {
+    /// Save and restart. The OK for cloud use only holds for the provider and address it was
+    /// given for; a provider that needs it again stays off and the warning is shown.
+    fn apply(&mut self, app: &mut App, mut cfg: AiConfig) {
+        let old = &app.ai.cfg;
+        if cfg.provider != old.provider || cfg.endpoint() != old.endpoint() || !cfg.leaves_machine()
+        {
+            cfg.cloud_consent = false;
+        }
+        self.asking = cfg.needs_consent();
         let dir = app.ctx.dir.clone();
         app.ai.reconfigure(cfg, dir.as_deref());
     }
 
-    pub fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
-        if let Some(text) = self.editing.as_mut() {
-            match key.code {
-                KeyCode::Char(c) if !c.is_control() && text.len() < 120 => text.push(c),
-                KeyCode::Backspace => {
-                    text.pop();
-                }
-                KeyCode::Enter => {
-                    let url = text.trim().to_string();
-                    self.editing = None;
-                    if url.starts_with("http://") || url.starts_with("https://") {
-                        let mut cfg = app.ai.cfg.clone();
-                        cfg.base_url = url;
-                        Self::apply(app, cfg);
-                        self.note = "Endpoint saved; checking...".into();
-                    } else {
-                        self.note = "An endpoint starts with http:// or https://".into();
+    fn edit_text(&mut self, app: &mut App, key: &KeyEvent) {
+        let Some((field, text)) = self.editing.as_mut() else {
+            return;
+        };
+        match key.code {
+            KeyCode::Char(c) if !c.is_control() && text.len() < 160 => text.push(c),
+            KeyCode::Backspace => {
+                text.pop();
+            }
+            KeyCode::Esc => self.editing = None,
+            KeyCode::Enter => {
+                let field = *field;
+                let value = text.trim().to_string();
+                self.editing = None;
+                let mut cfg = app.ai.cfg.clone();
+                match (field, cfg.provider.as_str()) {
+                    (Field::Model, _) if value.is_empty() => {
+                        self.note = "A model name can't be empty.".into();
+                        return;
+                    }
+                    (Field::Model, "openai") => cfg.openai.model = value,
+                    (Field::Model, "bedrock") => cfg.bedrock.model = value,
+                    (Field::Model, _) => cfg.model = value,
+                    (Field::Endpoint, "bedrock") => {
+                        let ok = !value.is_empty()
+                            && value
+                                .chars()
+                                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+                        if !ok {
+                            self.note = "A region looks like eu-west-2.".into();
+                            return;
+                        }
+                        cfg.bedrock.region = value;
+                    }
+                    (Field::Endpoint, provider) => {
+                        if !(value.starts_with("http://") || value.starts_with("https://")) {
+                            self.note = "An endpoint starts with http:// or https://".into();
+                            return;
+                        }
+                        if provider == "openai" {
+                            cfg.openai.base_url = value;
+                        } else {
+                            cfg.base_url = value;
+                        }
                     }
                 }
-                KeyCode::Esc => self.editing = None,
+                self.note = "Saved; checking...".into();
+                self.apply(app, cfg);
+            }
+            _ => {}
+        }
+    }
+
+    pub fn key(&mut self, app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
+        if self.asking {
+            match act {
+                Some(Act::Confirm) => {
+                    let mut cfg = app.ai.cfg.clone();
+                    cfg.cloud_consent = true;
+                    self.asking = false;
+                    let dir = app.ctx.dir.clone();
+                    app.ai.reconfigure(cfg, dir.as_deref());
+                    self.note = "Cloud AI on; checking...".into();
+                }
+                Some(Act::Cancel | Act::Menu) => {
+                    self.asking = false;
+                    self.note = "Cloud AI stays off; the game uses its written text.".into();
+                }
                 _ => {}
             }
             return Flow::Stay;
         }
-        let n = ROWS.len();
+        if self.editing.is_some() {
+            self.edit_text(app, key);
+            return Flow::Stay;
+        }
+        let rows = rows(&app.ai.cfg);
+        let n = rows.len();
+        self.cursor = self.cursor.min(n - 1);
         let d = match act {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => {
@@ -124,34 +221,52 @@ impl AiSettings {
         };
         let mut cfg = app.ai.cfg.clone();
         self.note.clear();
-        match ROWS[self.cursor] {
+        match rows[self.cursor] {
             Row::Enabled => cfg.enabled = !cfg.enabled,
             Row::Provider => {
-                cfg.provider = if cfg.provider == "ollama" {
-                    "bedrock".into()
-                } else {
-                    "ollama".into()
-                };
+                cfg.provider = step(&PROVIDERS, cfg.provider.as_str(), d).to_string();
             }
             Row::Model => {
                 let mut models = app.ai.orch.models();
-                if models.is_empty() {
-                    self.note = "No model list yet: test the connection first.".into();
+                if act == Some(Act::Confirm) || models.is_empty() {
+                    self.editing = Some((Field::Model, cfg.model_name().to_string()));
                     return Flow::Stay;
                 }
                 models.sort();
-                let i = models.iter().position(|m| *m == cfg.model);
-                let next = match i {
+                let next = match models.iter().position(|m| m == cfg.model_name()) {
                     Some(i) => (i as i32 + d).rem_euclid(models.len() as i32) as usize,
                     None => 0,
                 };
-                cfg.model = models[next].clone();
+                let m = models[next].clone();
+                match cfg.provider.as_str() {
+                    "openai" => cfg.openai.model = m,
+                    "bedrock" => cfg.bedrock.model = m,
+                    _ => cfg.model = m,
+                }
             }
             Row::Endpoint => {
                 if act == Some(Act::Confirm) {
-                    self.editing = Some(cfg.base_url.clone());
+                    let now = if cfg.provider == "bedrock" {
+                        cfg.bedrock.region.clone()
+                    } else {
+                        cfg.endpoint()
+                    };
+                    self.editing = Some((Field::Endpoint, now));
                 }
                 return Flow::Stay;
+            }
+            Row::Key => {
+                if act == Some(Act::Confirm) {
+                    self.note = format!(
+                        "Keys are read from {} when the game starts; they are never saved.",
+                        cfg.key_env().unwrap_or_default()
+                    );
+                }
+                return Flow::Stay;
+            }
+            Row::Format => {
+                let now = (cfg.openai.json_mode, cfg.openai.stream);
+                (cfg.openai.json_mode, cfg.openai.stream) = step(&FORMATS, now, d);
             }
             Row::Tokens => cfg.max_output_tokens = step(&TOKENS, cfg.max_output_tokens, d),
             Row::Creativity => {
@@ -175,8 +290,12 @@ impl AiSettings {
             Row::Banter => cfg.tasks.party_interactions = !cfg.tasks.party_interactions,
             Row::Test => {
                 if act == Some(Act::Confirm) {
-                    app.ai.orch.check();
-                    self.note = "Checking the connection...".into();
+                    if cfg.needs_consent() {
+                        self.asking = true;
+                    } else {
+                        app.ai.orch.check();
+                        self.note = "Checking the connection...".into();
+                    }
                 }
                 return Flow::Stay;
             }
@@ -189,7 +308,7 @@ impl AiSettings {
                 }
             }
         }
-        Self::apply(app, cfg);
+        self.apply(app, cfg);
         Flow::Stay
     }
 
@@ -199,7 +318,8 @@ impl AiSettings {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 66, ROWS.len() as u16 + 9);
+        let rows = rows(cfg);
+        let rect = ui::centered(area, 66, rows.len() as u16 + 8);
         let inner = t.frame(buf, rect, "AI Configuration");
         let on = |b: bool| if b { "on" } else { "off" }.to_string();
         let creativity = CREATIVITY
@@ -211,31 +331,53 @@ impl AiSettings {
             })
             .map(|c| c.1)
             .unwrap_or("lively");
-        for (k, row) in ROWS.iter().enumerate() {
+        let editing = |f: Field| match &self.editing {
+            Some((field, text)) if *field == f => Some(format!("{text}_")),
+            _ => None,
+        };
+        for (k, row) in rows.iter().enumerate() {
             let (label, value) = match row {
                 Row::Enabled => ("AI", on(cfg.enabled)),
-                Row::Provider => (
-                    "Provider",
-                    if cfg.provider == "bedrock" {
-                        "Bedrock (paid, needs a key)".into()
-                    } else {
-                        "Ollama (local)".into()
-                    },
-                ),
+                Row::Provider => ("Provider", provider_name(&cfg.provider).into()),
                 Row::Model => (
                     "Model",
-                    if cfg.provider == "bedrock" {
-                        cfg.bedrock.model.clone()
-                    } else {
-                        cfg.model.clone()
-                    },
+                    editing(Field::Model).unwrap_or_else(|| match cfg.model_name() {
+                        "" => "(none yet: Enter to type one)".into(),
+                        m => m.into(),
+                    }),
+                ),
+                Row::Endpoint if cfg.provider == "bedrock" => (
+                    "Region",
+                    editing(Field::Endpoint).unwrap_or_else(|| cfg.bedrock.region.clone()),
                 ),
                 Row::Endpoint => (
                     "Endpoint",
-                    match &self.editing {
-                        Some(text) => format!("{text}_"),
-                        None => cfg.base_url.clone(),
-                    },
+                    editing(Field::Endpoint).unwrap_or_else(|| cfg.endpoint()),
+                ),
+                Row::Key => {
+                    let var = cfg.key_env().unwrap_or_default();
+                    let state = match (cfg.has_key(), cfg.provider.as_str()) {
+                        (true, _) => "present",
+                        (false, "openai") => "missing (fine for local servers)",
+                        (false, _) => "missing",
+                    };
+                    ("API key", format!("{state}, from {var}"))
+                }
+                Row::Format => (
+                    "Answer format",
+                    format!(
+                        "{}, {}",
+                        if cfg.openai.json_mode {
+                            "JSON mode"
+                        } else {
+                            "plain text"
+                        },
+                        if cfg.openai.stream {
+                            "streamed"
+                        } else {
+                            "all at once"
+                        }
+                    ),
                 ),
                 Row::Tokens => (
                     "Longest answer",
@@ -257,10 +399,13 @@ impl AiSettings {
             }
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
-        let y = inner.y + ROWS.len() as u16 + 1;
+        let y = inner.y + rows.len() as u16 + 1;
         let (status, style) = match app.ai.orch.mode() {
             AiMode::Offline => ("Off: the game uses its written text.".to_string(), t.dim()),
             AiMode::Checking => ("Checking the model...".to_string(), t.dim()),
+            AiMode::Ready { label } if cfg.leaves_machine() => {
+                (format!("Cloud AI: {label} is answering."), t.good())
+            }
             AiMode::Ready { label } => (format!("AI mode: {label} is answering."), t.good()),
             AiMode::Fallback(why) => (format!("Fallback mode (written text): {why}"), t.bad()),
         };
@@ -275,9 +420,9 @@ impl AiSettings {
             buf.set_stringn(inner.x, y + 2, &self.note, inner.width as usize, t.text());
         }
         let help = if self.editing.is_some() {
-            "Type the address, Enter to save, Esc to cancel."
+            "Type, Enter to save, Esc to cancel."
         } else {
-            "Left/Right to change, Enter on an action. Saved automatically."
+            "Left/Right to change, Enter to type or run. Saved automatically."
         };
         buf.set_line(
             inner.x,
@@ -285,5 +430,41 @@ impl AiSettings {
             &Line::styled(help, t.dim()),
             inner.width,
         );
+        if self.asking {
+            self.draw_warning(app, buf, area);
+        }
+    }
+
+    /// The warning shown before a provider off this computer may be used.
+    fn draw_warning(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        let t = &app.ctx.theme;
+        let cfg = &app.ai.cfg;
+        let endpoint = cfg.endpoint();
+        let host = host_of(&endpoint);
+        let rect = ui::centered(area, 60, 15);
+        Clear.render(rect, buf);
+        buf.set_style(rect, t.base());
+        let inner = t.frame(buf, rect, "Cloud AI");
+        let lines = vec![
+            Line::styled(
+                format!("{} at {host}", provider_name(&cfg.provider)),
+                t.gold(),
+            ),
+            Line::default(),
+            Line::styled(
+                "To write a line, the game sends this server the context of the \
+                 conversation: who is speaking, what they remember, recent events and your \
+                 choices. That text leaves this computer, and the provider's own terms and \
+                 prices apply. Save files are never sent, and the key only goes to this server.",
+                t.text(),
+            ),
+            Line::default(),
+            Line::styled("Local Ollama keeps everything on this computer.", t.dim()),
+            Line::default(),
+            Line::styled("Enter: use it   Esc: not now", t.accent()),
+        ];
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: true })
+            .render(inner, buf);
     }
 }

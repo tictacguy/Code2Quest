@@ -104,11 +104,14 @@ impl AiHost {
     }
 
     fn model_label(&self) -> String {
-        if self.cfg.provider == "bedrock" {
-            format!("bedrock:{}", self.cfg.bedrock.model)
-        } else {
-            format!("{}:{}", self.cfg.provider, self.cfg.model)
-        }
+        // The same model name on two servers may be two different models, so the cache
+        // keeps them apart. Keys never take part in this label.
+        format!(
+            "{}:{}:{}",
+            self.cfg.provider,
+            self.cfg.endpoint(),
+            self.cfg.model_name()
+        )
     }
 
     /// Ask for something. A cached answer comes back at once; otherwise the request is

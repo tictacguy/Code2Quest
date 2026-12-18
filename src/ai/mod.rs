@@ -1,5 +1,5 @@
-//! Optional AI: a local model (Ollama by default) adds small talk, reactions, memory
-//! summaries, chronicle tales and companion banter. The game never needs it and never waits
+//! Optional AI: a model (local Ollama by default, or a cloud provider the player chooses)
+//! adds small talk, reactions, memory summaries, chronicle tales and companion banter. The game never needs it and never waits
 //! for it, and the model never changes game state: its checked text is only shown.
 
 pub mod config;
@@ -14,8 +14,12 @@ pub use provider::{AiError, Prompt, Provider};
 use std::sync::Arc;
 use std::sync::atomic::AtomicU32;
 
-/// Start the orchestrator the configuration asks for (offline if AI is off or not set up).
+/// Start the orchestrator the configuration asks for: offline if AI is off, waiting for the
+/// player's OK if the provider is off this computer and they have not agreed yet.
 pub fn start(cfg: &AiConfig, calls: Arc<AtomicU32>) -> Orchestrator {
+    if cfg.needs_consent() {
+        return Orchestrator::refused("a cloud provider needs your OK in AI Configuration".into());
+    }
     match provider::from_config(cfg, calls) {
         Some(p) => Orchestrator::start(
             p,

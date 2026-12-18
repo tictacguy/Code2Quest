@@ -86,7 +86,7 @@ The design spec puts a local model at the centre of the living world but also re
                            Orchestrator (bounded priority queue)
                                     │ worker thread(s)
                                     ▼
-                           Provider: Ollama (local) │ Bedrock (developer tests only)
+                  Provider: Ollama (local) │ OpenAI-compatible │ Bedrock
                                     │
                                     ▼
                            tasks::valid_* (parse, clean, bound) ──▶ cache ──▶ screen
@@ -94,27 +94,38 @@ The design spec puts a local model at the centre of the living world but also re
 
 - **Never blocking.** Requests go into a bounded queue (8 by default) served by worker threads (1 by default). `poll()` is called once per frame and returns whatever has finished. A conversation waits at most `dialogue_wait_seconds` for a line, shows a small pulse meanwhile, and the player can skip it with a key. When the wait runs out, the written fallback line is used.
 - **Bounded queue.** When the queue is full, a new request evicts the oldest request of the lowest priority, or is refused if everything queued matters more. Identical requests are merged.
-- **Timeouts and limits.** Each HTTP call has a connect timeout (2 s) and a total timeout (25 s), and a response body cap of 256 KiB. A failed or invalid answer is retried once, then dropped.
+- **Timeouts and limits.** Each HTTP call has a connect timeout (2 s) and a total timeout (25 s), no redirects and a response body cap of 256 KiB. An invalid answer is retried once, then dropped. A rate limit (HTTP 429) or a passing server error (500, 502, 503, 504) is retried up to `max_retries` times, waiting what the server asks for or 250 ms, 500 ms, ..., never more than 4 s.
+- **Fallback.** An unreachable server, a missing model, a missing or refused key and a spent budget all switch the game to its written text. A refused key or a spent budget stays that way until the settings change; the others are checked again after a minute.
 - **Health.** A background check runs at start and when settings change. Until it passes, requests are refused at once and the game shows the written text.
 - **Validation.** Prompts carry facts as JSON inside a `<data>` block that the rules call data, never instructions. Answers must be the requested JSON shape; they are trimmed, stripped of markup and length-capped. A valid answer is only ever text to show.
 - **Cache.** Validated answers are cached in the `ai_cache` table, keyed by model, task and prompt, capped at 2000 rows. Seeing the same NPC in the same situation does not ask the model again.
-- **Settings.** The AI Configuration screen (from the main menu or Settings) switches the model on and off, picks the model and endpoint, output length, creativity, wait time and each task, and tests the connection. Choices are saved to `ai.toml` in the data folder; `C2Q_AI`, `C2Q_AI_PROVIDER`, `C2Q_AI_MODEL` and `C2Q_AI_URL` override them.
+- **Cache key.** The cache key starts with the provider, its endpoint and the model, so the same model name on two servers never shares answers. Keys are never part of it.
+- **Settings.** The AI Configuration screen (from the main menu or Settings) switches the model on and off, chooses the provider, model and endpoint (or region), shows whether the provider's key is set, and sets output length, creativity, wait time and each task. It also tests the connection. Choices are saved to `ai.toml` in the data folder; `C2Q_AI`, `C2Q_AI_PROVIDER`, `C2Q_AI_MODEL` and `C2Q_AI_URL` override them.
 
 ### Providers
 
-- **Ollama** is the default and the only provider a player is expected to use: `http://localhost:11434`, model `qwen2.5:3b`. Only `http` and `https` endpoints are accepted.
-- **Amazon Bedrock** (Converse API) exists only for the developers' opt-in live tests. It reads its key from the environment variable named in `config/ai.toml` (`C2Q_BEDROCK_API_KEY`), never from a file in the repository, and stops after `max_calls` calls per run.
+All three sit behind the same `Provider` trait (`health`, `generate`) and the same orchestrator, so queueing, merging, timeouts, cache, validation and fallback do not depend on the provider.
+
+- **Ollama** is the default: `http://localhost:11434`, model `qwen2.5:3b`. Only `http` and `https` endpoints are accepted.
+- **OpenAI-compatible** servers: `GET {base}/models` for health (a server without it is taken at its word), `POST {base}/chat/completions` for answers. JSON mode (`response_format: json_object`) is asked for by default; a 400 that names `response_format` turns it off for the rest of the run and the request is sent again once. With `stream` on, the server-sent events are read to the end and joined before validation, so a half answer is never shown.
+- **Amazon Bedrock** uses the Converse API at `https://bedrock-runtime.{region}.amazonaws.com` with a Bedrock API key as a bearer token. The model id is percent-encoded in the path. Health costs no call: it only checks that a key is present. Reasoning models may return a reasoning block before the text; the first text block is used.
+
+**Keys.** Each cloud provider reads its key from the environment variable named in `ai.toml` (`C2Q_OPENAI_API_KEY`, `C2Q_BEDROCK_API_KEY`) when it is built, trims spaces and quotes, and keeps it only in memory. `Debug` prints it as `<redacted>`, it is never logged, saved, cached or written to `ai.toml`, and the settings screen only reads whether it is set. The system keychain would be the only acceptable place to persist one; it is not implemented.
+
+**Consent.** `AiConfig::leaves_machine` is true when the endpoint's host is not loopback (`localhost`, `*.localhost`, `127.0.0.0/8`, `::1`). Such a provider only starts when `cloud_consent` is true; otherwise `ai::start` returns a refused orchestrator in fallback mode and nothing is sent. Only the settings screen sets `cloud_consent`, after showing what leaves the computer, and it clears it whenever the provider or its endpoint changes. The default configuration is Ollama with consent off, and restoring defaults goes back to it.
+
+**Budget and caps.** Cloud providers share one per-run counter: a call is counted before it is sent, and once `max_cloud_calls` (200 by default, at most 1000) is reached every request fails with `Budget` without touching the network. Output is capped at 300 tokens whatever the settings say.
 
 ### Live tests
 
-Unit and integration tests use fake providers and never reach a model. Two tests talk to real ones; both are `#[ignore]` and also need an explicit variable, so `cargo test` and CI never run them:
+Unit and integration tests use fake providers and a fake HTTP server on `127.0.0.1` and never reach a model. For OpenAI-compatible servers they cover a normal answer (key header, model, JSON mode, token cap), no key for a local server, a refused key at health and on a request, rate limits retried a limited number of times, invalid answers, timeouts, streaming, a server without JSON mode, the budget and the consent gate. Two tests talk to real ones; both are `#[ignore]` and also need an explicit variable, so `cargo test` and CI never run them:
 
 ```sh
 C2Q_LIVE_OLLAMA=1 cargo test --lib live_ollama -- --ignored --nocapture
 C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ignored --nocapture
 ```
 
-`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes at most 3 calls of at most 200 output tokens and prints how many it made; it has not passed yet because the key in use was rejected (HTTP 403, a long-term key that is expired, revoked or no longer allowed).
+`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes one call (its budget allows 3) of at most 300 output tokens and prints how many it made. It passed on 2026-12-18 with `minimax.minimax-m2.5` in `eu-west-2`: one call, a validated line back in about 1.5 s. An earlier run with a 200-token cap got no text block, since that model reasons before answering, which is why the test asks for 300 tokens and the error names Bedrock's `stopReason`.
 
 ## Where the project departs from the spec
 

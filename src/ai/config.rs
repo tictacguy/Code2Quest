@@ -1,5 +1,6 @@
 //! AI configuration: `config/ai.toml` defaults, the player's `ai.toml`, then environment
-//! variables. No secret is ever stored here: Bedrock only names the variable holding its key.
+//! variables. No secret is ever stored here: cloud providers only name the environment
+//! variable that holds their key, and the game reads it when it starts the provider.
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -34,7 +35,6 @@ pub struct Bedrock {
     pub region: String,
     pub model: String,
     pub api_key_env: String,
-    pub max_calls: u32,
     /// Only for tests against a local fake server; real calls always use HTTPS.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub endpoint: Option<String>,
@@ -46,11 +46,41 @@ impl Default for Bedrock {
             region: "eu-west-2".into(),
             model: "minimax.minimax-m2.5".into(),
             api_key_env: "C2Q_BEDROCK_API_KEY".into(),
-            max_calls: 50,
             endpoint: None,
         }
     }
 }
+
+/// Any server speaking the OpenAI chat completions API: OpenAI, OpenRouter, LM Studio, vLLM,
+/// the llama.cpp server and others.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OpenAi {
+    /// Up to and including the version, e.g. `https://api.openai.com/v1`.
+    pub base_url: String,
+    /// Empty until the player picks one.
+    pub model: String,
+    pub api_key_env: String,
+    /// Ask for a JSON object when the server supports it (dropped automatically if not).
+    pub json_mode: bool,
+    /// Read the answer as a stream of server-sent events.
+    pub stream: bool,
+}
+
+impl Default for OpenAi {
+    fn default() -> Self {
+        OpenAi {
+            base_url: "https://api.openai.com/v1".into(),
+            model: String::new(),
+            api_key_env: "C2Q_OPENAI_API_KEY".into(),
+            json_mode: true,
+            stream: false,
+        }
+    }
+}
+
+/// The providers, in the order the settings screen offers them.
+pub const PROVIDERS: [&str; 3] = ["ollama", "openai", "bedrock"];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -69,6 +99,12 @@ pub struct AiConfig {
     pub context_budget: u32,
     pub dialogue_wait_seconds: u64,
     pub tasks: Tasks,
+    /// The player agreed that conversation context may leave this computer. Set only from the
+    /// AI Configuration screen, after the warning, and cleared when going back to local.
+    pub cloud_consent: bool,
+    /// Calls a cloud provider may make per run of the game.
+    pub max_cloud_calls: u32,
+    pub openai: OpenAi,
     pub bedrock: Bedrock,
 }
 
@@ -89,6 +125,9 @@ impl Default for AiConfig {
             context_budget: 2048,
             dialogue_wait_seconds: 6,
             tasks: Tasks::default(),
+            cloud_consent: false,
+            max_cloud_calls: 200,
+            openai: OpenAi::default(),
             bedrock: Bedrock::default(),
         }
     }
@@ -115,11 +154,20 @@ impl AiConfig {
         if let Some(v) = get("C2Q_AI_PROVIDER") {
             self.provider = v;
         }
+        // Model and address apply to whichever provider is chosen.
         if let Some(v) = get("C2Q_AI_MODEL") {
-            self.model = v;
+            match self.provider.as_str() {
+                "openai" => self.openai.model = v,
+                "bedrock" => self.bedrock.model = v,
+                _ => self.model = v,
+            }
         }
         if let Some(v) = get("C2Q_AI_URL") {
-            self.base_url = v;
+            match self.provider.as_str() {
+                "openai" => self.openai.base_url = v,
+                "bedrock" => {}
+                _ => self.base_url = v,
+            }
         }
     }
 
@@ -134,7 +182,7 @@ impl AiConfig {
         self.max_output_tokens = self.max_output_tokens.clamp(16, 512);
         self.context_budget = self.context_budget.clamp(512, 32768);
         self.dialogue_wait_seconds = self.dialogue_wait_seconds.clamp(1, 30);
-        self.bedrock.max_calls = self.bedrock.max_calls.min(50);
+        self.max_cloud_calls = self.max_cloud_calls.clamp(1, 1000);
         self
     }
 
@@ -152,6 +200,76 @@ impl AiConfig {
     pub fn active(&self) -> bool {
         self.enabled && self.provider != "off"
     }
+
+    /// Where requests go for the chosen provider.
+    pub fn endpoint(&self) -> String {
+        match self.provider.as_str() {
+            "openai" => self.openai.base_url.clone(),
+            "bedrock" => self.bedrock.endpoint.clone().unwrap_or_else(|| {
+                format!(
+                    "https://bedrock-runtime.{}.amazonaws.com",
+                    self.bedrock.region
+                )
+            }),
+            _ => self.base_url.clone(),
+        }
+    }
+
+    /// The chosen provider's model.
+    pub fn model_name(&self) -> &str {
+        match self.provider.as_str() {
+            "openai" => &self.openai.model,
+            "bedrock" => &self.bedrock.model,
+            _ => &self.model,
+        }
+    }
+
+    /// The environment variable holding the chosen provider's key, if it uses one.
+    pub fn key_env(&self) -> Option<&str> {
+        match self.provider.as_str() {
+            "openai" => Some(&self.openai.api_key_env),
+            "bedrock" => Some(&self.bedrock.api_key_env),
+            _ => None,
+        }
+    }
+
+    /// Whether the chosen provider's key is set (the value itself is never shown or kept).
+    pub fn has_key(&self) -> bool {
+        self.key_env()
+            .and_then(|k| std::env::var(k).ok())
+            .and_then(|v| super::provider::clean_key(&v))
+            .is_some()
+    }
+
+    /// Whether requests would leave this computer: any endpoint that is not loopback.
+    pub fn leaves_machine(&self) -> bool {
+        self.active() && !is_loopback(&self.endpoint())
+    }
+
+    /// Whether the player has to agree before the provider starts.
+    pub fn needs_consent(&self) -> bool {
+        self.leaves_machine() && !self.cloud_consent
+    }
+}
+
+/// The host part of a URL, without scheme, credentials, port or path.
+pub fn host_of(url: &str) -> &str {
+    let rest = url.split_once("://").map_or(url, |(_, r)| r);
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = authority.rsplit_once('@').map_or(authority, |(_, h)| h);
+    if let Some(v6) = host.strip_prefix('[') {
+        return v6.split(']').next().unwrap_or("");
+    }
+    host.split(':').next().unwrap_or("")
+}
+
+fn is_loopback(url: &str) -> bool {
+    let h = host_of(url).to_ascii_lowercase();
+    h == "localhost"
+        || h.ends_with(".localhost")
+        || h == "::1"
+        || h.parse::<std::net::Ipv4Addr>()
+            .is_ok_and(|ip| ip.is_loopback())
 }
 
 #[cfg(test)]
@@ -173,9 +291,63 @@ mod tests {
         assert_eq!(c.model, "tiny:1b");
         let mut wild = AiConfig::default();
         wild.max_output_tokens = 100_000;
-        wild.bedrock.max_calls = 999;
+        wild.max_cloud_calls = 99_999;
         let wild = wild.clamped();
         assert_eq!(wild.max_output_tokens, 512);
-        assert_eq!(wild.bedrock.max_calls, 50);
+        assert_eq!(wild.max_cloud_calls, 1000);
+        let mut o = AiConfig::default();
+        o.provider = "openai".into();
+        o.apply_env(|k| (k == "C2Q_AI_MODEL").then(|| "some-model".to_string()));
+        assert_eq!(o.openai.model, "some-model");
+        assert_eq!(o.model, "qwen2.5:3b", "the local model is left alone");
+    }
+
+    #[test]
+    fn only_endpoints_off_this_computer_need_consent() {
+        assert_eq!(
+            host_of("https://user:pw@api.example.com:8443/v1?x"),
+            "api.example.com"
+        );
+        assert_eq!(host_of("http://[::1]:8080/v1"), "::1");
+        let mut c = AiConfig::default();
+        assert!(!c.leaves_machine(), "local Ollama is the default");
+        c.provider = "openai".into();
+        assert!(c.needs_consent(), "api.openai.com is off this computer");
+        for local in [
+            "http://localhost:1234/v1",
+            "http://127.0.0.1:8000/v1",
+            "http://[::1]:8080/v1",
+        ] {
+            c.openai.base_url = local.into();
+            assert!(!c.leaves_machine(), "{local}");
+        }
+        c.openai.base_url = "http://127.0.0.1.example.com/v1".into();
+        assert!(c.leaves_machine(), "a look-alike host is not loopback");
+        c.provider = "bedrock".into();
+        assert!(c.needs_consent());
+        c.cloud_consent = true;
+        assert!(!c.needs_consent());
+        c.enabled = false;
+        assert!(!c.leaves_machine(), "AI off sends nothing anywhere");
+        c.enabled = true;
+        c.provider = "ollama".into();
+        c.cloud_consent = false;
+        c.base_url = "http://192.168.1.20:11434".into();
+        assert!(
+            c.needs_consent(),
+            "a remote Ollama is off this computer too"
+        );
+    }
+
+    #[test]
+    fn saved_settings_never_hold_a_key() {
+        let mut c = AiConfig::default();
+        c.provider = "openai".into();
+        c.cloud_consent = true;
+        let text = toml::to_string(&c).unwrap();
+        assert!(text.contains("api_key_env = \"C2Q_OPENAI_API_KEY\""));
+        assert!(!text.to_lowercase().contains("api_key ="), "{text}");
+        let back: AiConfig = toml::from_str(&text).unwrap();
+        assert_eq!(back, c);
     }
 }
