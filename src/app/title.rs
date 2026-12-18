@@ -6,6 +6,7 @@ use crate::content::{Attr, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
+use crate::render::title::STAGE_H;
 use crate::render::{Canvas, DrawOpts};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -118,69 +119,75 @@ impl Title {
         let t = &app.ctx.theme;
         buf.set_style(area, t.base());
         let entries = Self::entries(app);
-        let menu_h = entries.len() as u16 + 2;
-        let art_area = Rect::new(
-            area.x,
-            area.y,
-            area.width,
-            area.height.saturating_sub(menu_h + 2),
-        );
-        if art_area.height >= 8 {
-            let c = title_canvas(app, art_area, self.age);
-            app.surface.paint(buf, art_area, &c);
-        } else {
-            let lines = vec![
-                Line::from(""),
-                Line::styled("C O D E 2 Q U E S T", t.title()).centered(),
-                Line::styled("The Eternal Codex", t.accent()).centered(),
-            ];
-            Paragraph::new(lines).render(art_area, buf);
-        }
+        // The scene fills the whole screen; the menu lies over it on a veil.
+        let (zoom, c) = title_canvas(app, area, self.age);
+        app.surface.paint_at(buf, area, zoom, &c);
+        let rows = entries.len() as u16 + u16::from(!self.note.is_empty());
+        // As wide as its longest line, the note included, with two cells each side.
+        let widest = entries
+            .iter()
+            .map(|e| e.chars().count() + 2)
+            .chain([self.note.chars().count()])
+            .max()
+            .unwrap_or(0);
+        let w = (widest as u16 + 4).max(24).min(area.width);
+        let h = (rows + 2).min(area.height);
         let menu = Rect::new(
-            area.x + area.width.saturating_sub(24) / 2,
-            art_area.bottom(),
-            24.min(area.width),
-            menu_h.min(area.height),
+            area.x + (area.width - w) / 2,
+            area.bottom().saturating_sub(h + 1).max(area.y),
+            w,
+            h,
         );
-        let inner = t.frame(buf, menu, "");
+        veiled(app, buf, menu);
         for (i, e) in entries.iter().enumerate() {
             buf.set_line(
-                inner.x,
-                inner.y + i as u16,
+                menu.x + 2,
+                menu.y + 1 + i as u16,
                 &t.row(*e, i == self.cursor.min(entries.len() - 1), true),
-                inner.width,
+                menu.width.saturating_sub(4),
             );
         }
         if !self.note.is_empty() {
             buf.set_stringn(
-                area.x + 1,
-                area.bottom().saturating_sub(1),
+                menu.x + 2,
+                menu.y + 1 + entries.len() as u16,
                 &self.note,
-                area.width as usize - 1,
+                usize::from(menu.width.saturating_sub(4)),
                 t.gold(),
             );
-        } else {
-            let v = format!("v{}", env!("CARGO_PKG_VERSION"));
-            buf.set_string(
-                area.right().saturating_sub(v.len() as u16 + 1),
-                area.bottom().saturating_sub(1),
-                v,
-                t.dim(),
-            );
         }
+        let v = format!(" v{} ", env!("CARGO_PKG_VERSION"));
+        let tag = Rect::new(
+            area.right().saturating_sub(v.len() as u16),
+            area.bottom().saturating_sub(1),
+            (v.len() as u16).min(area.width),
+            1.min(area.height),
+        );
+        veiled(app, buf, tag);
+        buf.set_stringn(tag.x, tag.y, v, usize::from(tag.width), t.dim());
     }
 }
 
-/// The title art: the night scene with the wordmark over its sky.
-fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
+/// Blank cells over the art, on a veil: the art shows through their background, dimmed.
+fn veiled(app: &App, buf: &mut Buffer, area: Rect) {
+    let area = area.intersection(buf.area);
+    for pos in area.positions() {
+        buf[pos].reset();
+    }
+    buf.set_style(area, app.ctx.theme.base());
+    app.surface.veil(area);
+}
+
+/// The title art, the night scene with the wordmark over its sky, and its zoom: it covers
+/// the whole of `area`, cut at the edges, at full resolution.
+fn title_canvas(app: &App, area: Rect, age: u64) -> (u32, Canvas) {
     let art = &app.ctx.art;
-    // Pixel for pixel: the browser shows the art at full resolution.
-    let (cw, ch) = app.surface.size(area);
+    let (zoom, (cw, ch)) = app.surface.cover(area, STAGE_H as u32);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     if let Some(def) = &art.title {
         // The layered scene, at the game's 30 frames a second.
         def.draw(art, &mut c, age * 1000 / 30, !app.ctx.settings.effects);
-        return c;
+        return (zoom, c);
     }
     if let Some(scene) = art.sprite("title_scene") {
         let frame = scene.frame_or_first("base");
@@ -218,7 +225,7 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
         let bob = if (age / 30).is_multiple_of(2) { 0 } else { 1 };
         c.draw(&art.palette, l, "base", lx, 2 + bob, DrawOpts::default());
     }
-    c
+    (zoom, c)
 }
 
 /// Load a slot and start playing it.
