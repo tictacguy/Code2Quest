@@ -6,6 +6,7 @@ be downloaded.
 
 Usage: python3 tools/web/smoke.py [SITE_DIR]   (default target/site; build it first with
 tools/web/build-site.sh). Set CHROME to the browser binary if it is not found on its own.
+       python3 tools/web/smoke.py --url URL    checks a published copy instead.
 Only the Python standard library is used, and nothing leaves this machine.
 """
 
@@ -83,7 +84,11 @@ class Socket:
 
 
 def main():
-    site = sys.argv[1] if len(sys.argv) > 1 else "target/site"
+    args = sys.argv[1:]
+    published = None
+    if args[:1] == ["--url"] and len(args) > 1:
+        published, args = args[1], args[2:]
+    site = args[0] if args else "target/site"
 
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
@@ -92,7 +97,7 @@ def main():
     handler = functools.partial(Quiet, directory=site)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    url = published or f"http://127.0.0.1:{server.server_address[1]}/"
 
     profile = tempfile.mkdtemp(prefix="c2q-smoke-")
     port = 9400 + os.getpid() % 500
