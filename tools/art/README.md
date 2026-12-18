@@ -5,7 +5,7 @@ objects, animals, and the hero by class. The output is ordinary `.sprite` text, 
 `assets/`, so the game never needs Python.
 
 Requirements: Python 3.11 or newer, standard library only. `preview` also needs Pillow
-(tested with Pillow 11). Nothing here touches the network.
+(tested with Pillow 12.3 on Python 3.14). Nothing here touches the network.
 
 ## Commands
 
