@@ -110,7 +110,44 @@ impl Field {
             }
         }
         let mut npcs = Vec::new();
+        let phase = g.time.phase().label();
+        // Where a scheduled NPC is right now: (map, spot), or None if they have no plan for
+        // this time of day (then their placement holds).
+        let scheduled = |id: &str| {
+            content.npcs.get(id).and_then(|d| {
+                d.schedule
+                    .iter()
+                    .find(|s| s.time == phase)
+                    .map(|s| (s.map.as_str(), s.at))
+            })
+        };
+        let mut placements: Vec<crate::content::Placement> = Vec::new();
         for p in &m.def.npcs {
+            match scheduled(&p.npc) {
+                Some((map, _)) if map != self.map_id => {}
+                Some((_, at)) => placements.push(crate::content::Placement {
+                    at,
+                    wander: p.wander.min(1),
+                    ..p.clone()
+                }),
+                None => placements.push(p.clone()),
+            }
+        }
+        for d in content.npcs.values() {
+            if let Some((map, at)) = scheduled(&d.id)
+                && map == self.map_id
+                && !placements.iter().any(|p| p.npc == d.id)
+            {
+                placements.push(crate::content::Placement {
+                    npc: d.id.clone(),
+                    at,
+                    when: Vec::new(),
+                    wander: 1,
+                    facing: None,
+                });
+            }
+        }
+        for p in &placements {
             if !g.check_all(&p.when, content) {
                 continue;
             }
@@ -122,7 +159,12 @@ impl Field {
             {
                 continue;
             }
-            let kept = self.npcs.iter().find(|n| n.npc == p.npc).cloned();
+            // Keep where they wandered to, unless their schedule moved them.
+            let kept = self
+                .npcs
+                .iter()
+                .find(|n| n.npc == p.npc && n.home == p.at)
+                .cloned();
             npcs.push(kept.unwrap_or(NpcInst {
                 npc: p.npc.clone(),
                 x: p.at.0,

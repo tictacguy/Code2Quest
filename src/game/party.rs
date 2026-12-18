@@ -2,8 +2,9 @@
 //! formation, inns, chapels and what happens after a wipe. The menus call these; they never
 //! change the state themselves.
 
-use super::state::{GameState, PARTY_SIZE};
+use super::state::{GameState, PARTY_SIZE, Request};
 use crate::content::{Content, ItemKind, SkillKind, Slot, Status, Target};
+use crate::events::EventKind;
 
 /// What the menu should say after an action.
 pub type Outcome = Result<String, String>;
@@ -224,6 +225,7 @@ impl GameState {
             c.restore(content);
         }
         self.time.advance_to_hour(6);
+        self.emit(EventKind::Rested { map: at.0.clone() });
         self.last_inn = at;
         Ok("You sleep soundly. Everyone wakes rested and whole.".into())
     }
@@ -265,6 +267,7 @@ impl GameState {
     pub fn wake_after_defeat(&mut self, content: &Content) -> String {
         let lost = self.gold / 2;
         self.gold -= lost;
+        self.emit(EventKind::PartyDefeated);
         for c in &mut self.party {
             c.restore(content);
         }
@@ -275,6 +278,68 @@ impl GameState {
         self.encounter_meter = 0.0;
         self.time.advance(8 * 60);
         format!("You wake up where you last rested. {lost} gold is gone.")
+    }
+
+    /// Buy `qty` of an item at its list price; returns how many were bought.
+    pub fn buy(&mut self, item: &str, qty: u32, content: &Content) -> Outcome {
+        let def = content.item(item);
+        if self.gold < def.price * qty {
+            return Err("You can't afford that.".into());
+        }
+        let fit = self.add_item(item, qty);
+        if fit == 0 {
+            return Err("Your bag can't hold any more of those.".into());
+        }
+        let price = def.price * fit;
+        self.gold -= price;
+        self.emit(EventKind::ItemPurchased {
+            item: item.to_string(),
+            price,
+        });
+        Ok(format!("Bought {} x{fit}. Thank you kindly!", def.name))
+    }
+
+    /// Sell up to `qty` for half the list price. Key items and collectibles can't be sold.
+    pub fn sell(&mut self, item: &str, qty: u32, content: &Content) -> Outcome {
+        let def = content.item(item);
+        if def.price == 0 || matches!(def.kind, ItemKind::Key | ItemKind::Collectible) {
+            return Err(format!("Nobody here would buy the {}.", def.name));
+        }
+        let n = qty.min(self.count(item));
+        if n == 0 {
+            return Err("You don't have any.".into());
+        }
+        self.take_item(item, n);
+        let price = def.price / 2 * n;
+        self.gold = self.gold.saturating_add(price);
+        self.emit(EventKind::ItemSold {
+            item: item.to_string(),
+            price,
+        });
+        Ok(format!("Sold {} x{n} for {price} gold.", def.name))
+    }
+
+    /// Open a chest once: its item and gold go to the party. Returns the requests of the
+    /// resulting actions (none today) for symmetry with other actions.
+    pub fn open_chest(
+        &mut self,
+        id: &str,
+        item: Option<&str>,
+        gold: u32,
+        content: &Content,
+    ) -> Option<Vec<Request>> {
+        if !self.chests.insert(id.to_string()) {
+            return None;
+        }
+        let mut actions = Vec::new();
+        if let Some(i) = item {
+            actions.push(format!("give:{i}"));
+        }
+        if gold > 0 {
+            actions.push(format!("gold:{gold}"));
+        }
+        self.emit(EventKind::ChestOpened(id.to_string()));
+        Some(self.apply_all(&actions, content))
     }
 
     /// Count a sighting for the bestiary.

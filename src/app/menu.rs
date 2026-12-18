@@ -26,11 +26,12 @@ pub enum Page {
     Quests,
     Codex,
     Bestiary,
+    People,
     Map,
     Save,
 }
 
-const MAIN: [(&str, Option<Page>); 13] = [
+const MAIN: [(&str, Option<Page>); 14] = [
     ("Items", Some(Page::Items)),
     ("Equipment", Some(Page::Equip)),
     ("Skills", Some(Page::Skills)),
@@ -39,6 +40,7 @@ const MAIN: [(&str, Option<Page>); 13] = [
     ("Quests", Some(Page::Quests)),
     ("Codex", Some(Page::Codex)),
     ("Bestiary", Some(Page::Bestiary)),
+    ("People", Some(Page::People)),
     ("Map", Some(Page::Map)),
     ("Save", Some(Page::Save)),
     ("Settings", None),
@@ -246,6 +248,7 @@ impl Menu {
             Page::Quests => quests(app).len(),
             Page::Codex => codex(app).len(),
             Page::Bestiary => bestiary(app).len(),
+            Page::People => people(app).len(),
             Page::Save => 5,
             _ => 0,
         }
@@ -420,6 +423,7 @@ impl Menu {
             Page::Quests => "Quests",
             Page::Codex => "Codex",
             Page::Bestiary => "Bestiary",
+            Page::People => "People",
             Page::Map => "Map",
             Page::Save => "Save",
         };
@@ -441,6 +445,7 @@ impl Menu {
             Page::Quests => self.draw_quests(app, buf, body),
             Page::Codex => self.draw_codex(app, buf, body),
             Page::Bestiary => self.draw_bestiary(app, buf, body),
+            Page::People => self.draw_people(app, buf, body),
             Page::Map => self.draw_map(app, buf, body),
             Page::Save => self.draw_save(app, buf, body),
         }
@@ -1086,6 +1091,104 @@ impl Menu {
             .render(text_area, buf);
     }
 
+    fn draw_people(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        let t = &app.ctx.theme;
+        let content = &app.ctx.content;
+        let s = app.session.as_ref().unwrap();
+        let w = &s.g.world;
+        let list = people(app);
+        let (l, r) = Self::split(area, 30);
+        let rows: Vec<(String, String, bool)> = list
+            .iter()
+            .map(|id| {
+                let name = content
+                    .npcs
+                    .get(id)
+                    .map(|n| n.name.clone())
+                    .or_else(|| content.companions.get(id).map(|c| c.name.clone()))
+                    .unwrap_or_else(|| id.clone());
+                (name, w.npcs[id].toward_player.describe().into(), true)
+            })
+            .collect();
+        let header = Line::from(vec![
+            Span::styled("Standing: ", t.dim()),
+            Span::styled(w.standing(), t.gold()),
+            Span::styled(format!(" ({})", w.reputation), t.dim()),
+        ]);
+        buf.set_line(l.x, l.y, &header, l.width);
+        let l = Rect::new(l.x, l.y + 2, l.width, l.height.saturating_sub(2));
+        if rows.is_empty() {
+            buf.set_string(l.x + 2, l.y, "You haven't met anyone yet.", t.dim());
+        }
+        self.list(app, buf, l, &rows, self.cursor);
+        let Some(id) = list.get(self.cursor) else {
+            let lines: Vec<Line> = w
+                .chronicle
+                .iter()
+                .rev()
+                .take(r.height as usize)
+                .map(|c| Line::styled(c.text.clone(), t.text()))
+                .collect();
+            Paragraph::new(lines)
+                .wrap(Wrap { trim: true })
+                .render(r, buf);
+            return;
+        };
+        let st = &w.npcs[id];
+        let mut lines = Vec::new();
+        if let Some(n) = content.npcs.get(id) {
+            lines.push(Line::from(vec![
+                Span::styled(n.name.clone(), t.title()),
+                Span::styled(format!("   {}, {}", n.occupation, n.age), t.dim()),
+            ]));
+        } else if let Some(c) = content.companions.get(id) {
+            lines.push(Line::styled(c.name.clone(), t.title()));
+            lines.push(Line::styled(c.bio.clone(), t.dim()));
+        }
+        let rel = &st.toward_player;
+        let bar = |label: &str, v: f32| {
+            Line::from(vec![
+                Span::styled(format!("{label:<11}"), t.dim()),
+                t.gauge(
+                    ((v + 1.0) * 50.0) as i32,
+                    100,
+                    10,
+                    if v >= 0.0 { t.good() } else { t.bad() },
+                ),
+            ])
+        };
+        lines.push(Line::from(""));
+        lines.push(bar("Friendship", rel.friendship));
+        lines.push(bar("Trust", rel.trust));
+        lines.push(bar("Respect", rel.respect));
+        if content.companions.contains_key(id) {
+            lines.push(bar("Approval", rel.affection));
+        }
+        lines.push(Line::styled(format!("Talked {} times", st.talks), t.dim()));
+        let mems: Vec<&crate::world::Memory> = st
+            .memories
+            .iter()
+            .filter(|m| m.category == "player")
+            .rev()
+            .take(4)
+            .collect();
+        if !mems.is_empty() {
+            lines.push(Line::from(""));
+            lines.push(Line::styled("Remembers that you...", t.accent()));
+            for m in mems {
+                let how = if m.source == "rumor" {
+                    " (heard it)"
+                } else {
+                    ""
+                };
+                lines.push(Line::styled(format!("  {}{how}", m.text), t.text()));
+            }
+        }
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: true })
+            .render(r, buf);
+    }
+
     fn draw_map(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
@@ -1334,6 +1437,24 @@ fn codex(app: &App) -> Vec<(String, String, String)> {
         }
     }
     out
+}
+
+/// People met (and companions), most talked-to first.
+fn people(app: &App) -> Vec<String> {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let mut list: Vec<(&String, u32)> =
+        s.g.world
+            .npcs
+            .iter()
+            .filter(|(id, n)| {
+                (n.met || content.companions.contains_key(*id))
+                    && (content.npcs.contains_key(*id) || content.companions.contains_key(*id))
+            })
+            .map(|(id, n)| (id, n.talks))
+            .collect();
+    list.sort_by_key(|(id, talks)| (std::cmp::Reverse(*talks), (*id).clone()));
+    list.into_iter().map(|(id, _)| id.clone()).collect()
 }
 
 fn bestiary(app: &App) -> Vec<String> {

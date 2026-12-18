@@ -721,6 +721,7 @@ impl BattleUi {
             Some(Outcome::Fled) => {
                 if let Some(s) = app.session.as_mut() {
                     self.b.write_back(&mut s.g.party);
+                    s.g.emit(crate::events::EventKind::BattleFled);
                 }
                 self.phase = Phase::Won;
                 self.result = vec!["You got away safely.".into()];

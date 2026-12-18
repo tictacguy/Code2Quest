@@ -263,35 +263,14 @@ impl Shop {
         let Some(s) = app.session.as_mut() else {
             return;
         };
-        let def = content.item(item);
-        match self.tab {
-            Tab::Buy => {
-                let cost = def.price * self.qty;
-                if s.g.gold < cost {
-                    self.note = "You can't afford that.".into();
-                    return;
-                }
-                let fit = s.g.add_item(item, self.qty);
-                if fit == 0 {
-                    self.note = "Your bag can't hold any more of those.".into();
-                    return;
-                }
-                s.g.gold -= def.price * fit;
-                self.note = format!("Bought {} x{fit}. Thank you kindly!", def.name);
-            }
-            Tab::Sell => {
-                let have = s.g.count(item);
-                let n = self.qty.min(have);
-                if n == 0 {
-                    return;
-                }
-                s.g.take_item(item, n);
-                let gain = def.price / 2 * n;
-                s.g.gold += gain;
-                self.note = format!("Sold {} x{n} for {gain} gold.", def.name);
-                self.qty = 1;
-            }
+        let result = match self.tab {
+            Tab::Buy => s.g.buy(item, self.qty, content),
+            Tab::Sell => s.g.sell(item, self.qty, content),
+        };
+        if result.is_ok() && self.tab == Tab::Sell {
+            self.qty = 1;
         }
+        self.note = result.unwrap_or_else(|e| e);
         s.g.update_quests(content);
     }
 

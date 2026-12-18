@@ -75,11 +75,22 @@ impl Talk {
         let def = content.npcs.get(npc)?;
         let entry = def.talk.iter().find(|e| s.g.check_all(&e.when, content))?;
         let node = entry.node.clone();
+        // Small talk is where people bring up what they remember about you.
+        let chatter = entry.when.is_empty();
         let mut t = Talk::empty(Src::Npc(npc.to_string()));
+        let mut remark = None;
         if let Some(s) = app.session.as_mut() {
-            s.g.note("talk", npc, &app.ctx.content);
+            s.g.note("talk", npc, content);
+            s.g.emit(crate::events::EventKind::NpcTalked(npc.to_string()));
+            if chatter {
+                remark = s.g.world.remark(npc, content);
+            }
         }
         t.enter(app, &node);
+        if let Some(line) = remark {
+            let speaker = t.speaker(app, None);
+            t.beats.push_front(Beat::Line(speaker, line));
+        }
         t.advance(app);
         Some(t)
     }

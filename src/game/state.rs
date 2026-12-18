@@ -526,6 +526,15 @@ impl GameState {
         let e = self.bestiary.entry(enemy.to_string()).or_default();
         e.defeated += 1;
         e.regions.insert(region.to_string());
+        let count = e.defeated;
+        if content.enemies.get(enemy).is_some_and(|d| d.boss) {
+            self.emit(EventKind::BossDefeated(enemy.to_string()));
+        } else {
+            self.emit(EventKind::EnemyDefeated {
+                enemy: enemy.to_string(),
+                count,
+            });
+        }
         let target = format!("defeat:{enemy}");
         let active: Vec<String> = self
             .quests

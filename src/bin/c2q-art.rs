@@ -4,6 +4,7 @@
 //! c2q-art sheet [--filter PREFIX] [--scale N] [--out DIR]   one contact sheet per .sprite file
 //! c2q-art sprite NAME [--frame F] [--scale N] [--out FILE]   a single sprite frame
 //! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
+//! c2q-art screen NAME|all [--size WxH] [--text] [--out DIR]    real game screens
 //! ```
 //!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
@@ -64,6 +65,9 @@ fn main() {
         .and_then(|s| s.parse().ok())
         .unwrap_or(4);
     match args.first().map(String::as_str) {
+        Some("screen") => {
+            screens(&args);
+        }
         Some("sheet") => {
             let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
             let filter = arg(&args, "--filter").unwrap_or_default();
@@ -243,5 +247,54 @@ fn main() {
             eprintln!("usage: c2q-art sheet|sprite … (see the source header)");
             std::process::exit(2);
         }
+    }
+}
+
+/// Render real game screens through the test backend and save them as PNG (and text).
+fn screens(args: &[String]) {
+    use code2quest::app::{Ctx, demo};
+    use code2quest::render::term::{Caps, ColorMode};
+    let which = args.get(1).cloned().unwrap_or_else(|| "all".into());
+    let (w, h) = arg(args, "--size")
+        .and_then(|s| {
+            let (a, b) = s.split_once('x')?;
+            Some((a.parse().ok()?, b.parse().ok()?))
+        })
+        .unwrap_or((160u16, 48u16));
+    let text = args.iter().any(|a| a == "--text");
+    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/screens".into()));
+    std::fs::create_dir_all(&out).expect("create output folder");
+    let caps = if text {
+        Caps {
+            color: ColorMode::Basic16,
+            unicode: false,
+        }
+    } else {
+        Caps {
+            color: ColorMode::TrueColor,
+            unicode: true,
+        }
+    };
+    let names: Vec<&str> = if which == "all" {
+        demo::SCREENS.to_vec()
+    } else {
+        vec![which.as_str()]
+    };
+    for name in names {
+        let ctx = match Ctx::boot(caps, None) {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("{}", e.join("\n"));
+                std::process::exit(1);
+            }
+        };
+        let app = demo::screen(ctx, name);
+        let buf = demo::render(&app, w, h);
+        let suffix = if text { "-text" } else { "" };
+        let file = out.join(format!("{name}{suffix}.png"));
+        png::save(&png::screenshot(&buf), &file).expect("write png");
+        std::fs::write(out.join(format!("{name}{suffix}.txt")), demo::text(&buf))
+            .expect("write text");
+        println!("{}", file.display());
     }
 }

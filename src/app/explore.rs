@@ -234,24 +234,18 @@ fn interact(app: &mut App) {
             }
             return;
         }
-        s.g.chests.insert(chest.id.clone());
         let mut lines = Vec::new();
         if chest.hidden {
             lines.push("You find something tucked away here!".to_string());
         } else {
             lines.push("You open the chest.".to_string());
         }
-        let mut actions = Vec::new();
-        if let Some(i) = &chest.item {
-            actions.push(format!("give:{i}"));
-        }
-        if chest.gold > 0 {
-            actions.push(format!("gold:{}", chest.gold));
-        }
-        if actions.is_empty() {
+        if chest.item.is_none() && chest.gold == 0 {
             lines.push("It's empty.".into());
         }
-        let reqs = s.g.apply_all(&actions, content);
+        let reqs =
+            s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+                .unwrap_or_default();
         s.g.update_quests(content);
         lines.extend(s.take_messages());
         app.run_requests(reqs);

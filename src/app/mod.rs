@@ -6,6 +6,7 @@
 //! code renders to the terminal and to the test backend used for screenshots.
 
 pub mod battle;
+pub mod demo;
 pub mod explore;
 pub mod menu;
 pub mod settings;
@@ -138,12 +139,15 @@ pub struct Session {
     pub ui_rng: Rng,
     pub frames: u64,
     pub last_autosave: u64,
+    /// Time of day the map was last laid out for (NPC schedules).
+    pub phase: crate::game::DayPhase,
 }
 
 impl Session {
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
+        let phase = g.time.phase();
         Session {
             g,
             field,
@@ -153,6 +157,7 @@ impl Session {
             ui_rng,
             frames: 0,
             last_autosave: 0,
+            phase,
         }
     }
 
@@ -438,6 +443,7 @@ impl App {
             }
         }
         self.with_top(|m, app| m.tick(app));
+        self.world_step();
         if self
             .toast
             .as_ref()
@@ -494,6 +500,36 @@ impl App {
             );
             let inner = t.frame(buf, rect, "");
             buf.set_stringn(inner.x, inner.y, text, inner.width as usize, t.gold());
+        }
+    }
+
+    /// Let the world react to what just happened (memories, reputation, gossip, schedules).
+    fn world_step(&mut self) {
+        let content = &self.ctx.content;
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        let events = std::mem::take(&mut s.g.pending);
+        let mut remarks = Vec::new();
+        if !events.is_empty() {
+            let present: Vec<String> = s.field.npcs.iter().map(|n| n.npc.clone()).collect();
+            let party: Vec<String> = s.g.active.iter().skip(1).cloned().collect();
+            remarks = s.g.world.observe(&events, content, &present, &party);
+            s.g.update_quests(content);
+        }
+        let day = s.g.time.day();
+        if day > s.g.world.day {
+            let seed = s.g.seed;
+            s.g.world.daily(day, seed, content);
+        }
+        let phase = s.g.time.phase();
+        if phase != s.phase {
+            s.phase = phase;
+            s.field.refresh(&s.g, content);
+        }
+        s.log.extend(remarks.iter().cloned());
+        if let Some(r) = remarks.pop() {
+            self.toast(r);
         }
     }
 
