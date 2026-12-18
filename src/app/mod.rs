@@ -372,8 +372,14 @@ impl Card {
         if self.kind.full_screen() {
             lines.push(Line::from(""));
         }
-        for l in &self.lines {
-            lines.push(Line::styled(l.clone(), t.text()).centered());
+        for (i, l) in self.lines.iter().enumerate() {
+            // The credits open with the game's name and its creator, in the title colour.
+            let style = if self.kind == CardKind::Credits && i < 2 {
+                t.title()
+            } else {
+                t.text()
+            };
+            lines.push(Line::styled(l.clone(), style).centered());
         }
         if self.kind.full_screen() {
             lines.push(Line::from(""));
@@ -385,16 +391,27 @@ impl Card {
     }
 }
 
+/// Who made the game: the second line of both credits, under the name.
+pub const CREATOR: &str = "Created by Tommaso G. Bredariol";
+
+/// How the game is made, true for the build that shows it.
+const BUILT: &str = "Built in Rust. Text panels drawn with Ratatui.";
+#[cfg(target_arch = "wasm32")]
+const HOW: &str = "This online version runs in your browser as WebAssembly.";
+#[cfg(not(target_arch = "wasm32"))]
+const HOW: &str = "Saves kept with SQLite. Optional dialogue by a local model.";
+
 /// Credits from the title screen.
 pub fn title_credits() -> Vec<String> {
     vec![
         "Code2Quest: The Eternal Codex".into(),
+        CREATOR.into(),
         "".into(),
         "Story, design, code and pixel art made for this project.".into(),
         "No assets from other games.".into(),
         "".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
-        "Optional dialogue by a local model through Ollama.".into(),
+        BUILT.into(),
+        HOW.into(),
         "".into(),
         "Free software under the MIT licence.".into(),
     ]
@@ -403,9 +420,10 @@ pub fn title_credits() -> Vec<String> {
 fn credits() -> Vec<String> {
     vec![
         "Code2Quest: The Eternal Codex".into(),
+        CREATOR.into(),
         "".into(),
         "Design, code, writing and pixel art made for this project.".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
+        BUILT.into(),
         "".into(),
         "The road home goes on. Your journey continues in the Vale:".into(),
         "some doors there are still closed, and something old".into(),
@@ -965,4 +983,21 @@ pub fn summary_source(st: &crate::world::NpcState) -> Vec<(u64, String)> {
     m.truncate(6);
     m.sort_by_key(|m| m.id);
     m.into_iter().map(|m| (m.id, m.text.clone())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn both_credits_name_the_creator_under_the_title() {
+        for lines in [title_credits(), credits()] {
+            assert_eq!(lines[1], CREATOR);
+            let all = lines.join(" ").to_lowercase();
+            assert!(
+                !all.contains("claude") && !all.contains("generated"),
+                "{all}"
+            );
+        }
+    }
 }

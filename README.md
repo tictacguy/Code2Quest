@@ -141,6 +141,14 @@ python3 tools/web/smoke.py                   # play it in headless Chrome and ch
 
 Building the online version needs the WebAssembly target once: `rustup target add wasm32-unknown-unknown`.
 
+## Make your own version
+
+The code and the content are open, and you are welcome to build on them: fork the repository, change the world in `data/` and the art in `assets/`, and publish your version on GitHub Pages with the workflow that comes with it. [CONTRIBUTING.md](CONTRIBUTING.md#make-your-own-version) explains each step.
+
+Forks may use the code and content under their licenses but must not present themselves as the official game. Change the name, or say clearly that it is an unofficial fork of Code2Quest.
+
+The official game is made by Tommaso G. Bredariol. Bug reports and ideas are welcome through the [issue forms](https://github.com/tictacguy/Code2Quest/issues/new/choose); its story, characters and art are not open to outside changes.
+
 ## License
 
-MIT. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md).
+The code is MIT, see [LICENSE](LICENSE). The content (`data/`, `assets/`, the logo and pictures, the story) is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), see [LICENSE-CONTENT](LICENSE-CONTENT). Credits are in [CREDITS.md](CREDITS.md).
