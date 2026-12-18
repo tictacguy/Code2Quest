@@ -68,7 +68,7 @@ pub struct Painter<'a> {
     /// and the tiles row by row.
     grounds: (i32, i32, i32, Vec<Option<usize>>),
     frame: u64,
-    /// Dusk to dawn: animations play their night frames.
+    /// Dusk, night and dawn: animations play their night frames.
     night: bool,
 }
 
@@ -112,7 +112,7 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// Draw the night frames of animations, as the clock does from dusk to dawn.
+    /// Draw the night frames of animations: from dusk to dawn, when lamps and windows are lit.
     pub fn at_night(mut self, night: bool) -> Self {
         self.night = night;
         self

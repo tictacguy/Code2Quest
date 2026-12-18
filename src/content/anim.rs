@@ -11,6 +11,9 @@
 //! night_ticks = 10              # their ticks (default: `ticks`)
 //! ```
 //!
+//! Night frames play whenever the street lamps and windows are lit: at dusk, at night and at
+//! dawn, the hours the clock darkens the outdoors.
+//!
 //! Ground and floor sprites always move together, since their textures run across tiles.
 //! A sprite without a table keeps the old rule: frames named `f…` play in step, half a second
 //! each, and other frames are variants chosen by place.
