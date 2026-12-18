@@ -129,6 +129,18 @@ fn damaged_file_is_restored_from_backup() {
 #[test]
 fn frozen_v1_save_still_loads() {
     // tests/fixtures/saves_v1.sql was written by schema version 1 and must keep loading.
+    let store = v1_store();
+    let g = store.load(1).unwrap().expect("slot 1");
+    assert_eq!(g.hero().name, "Ada");
+    assert_eq!(g.gold, 123);
+    assert!(g.flags.contains("met_hal"));
+    // Chapters came with schema version 2: an older save is in chapter 1, opened.
+    assert_eq!((g.chapter, g.chapter_opened), (1, 1));
+    assert_eq!(store.list().unwrap()[0].chapter, 1);
+}
+
+/// The frozen v1 save, migrated to the current schema.
+fn v1_store() -> Store {
     let sql = include_str!("../../tests/fixtures/saves_v1.sql");
     let conn = Connection::open_in_memory().unwrap();
     conn.execute_batch(sql).unwrap();
@@ -140,10 +152,57 @@ fn frozen_v1_save_still_loads() {
         last_backup: 0,
     };
     store.migrate().unwrap();
-    let g = store.load(1).unwrap().expect("slot 1");
-    assert_eq!(g.hero().name, "Ada");
-    assert_eq!(g.gold, 123);
-    assert!(g.flags.contains("met_hal"));
+    store
+}
+
+#[test]
+fn a_v1_save_past_the_end_of_chapter_one_moves_to_chapter_two() {
+    let store = v1_store();
+    // The same save, as if the chapter's last scene had been played before it was written.
+    store
+        .conn()
+        .execute(
+            "INSERT INTO flags (slot, flag) VALUES (1, 'leaf_taken')",
+            [],
+        )
+        .unwrap();
+    let mut g = store.load(1).unwrap().unwrap();
+    let mut c = content();
+    c.chapters = vec![crate::content::ChapterDef {
+        number: 1,
+        name: "One".into(),
+        opening: None,
+        ending: crate::content::ChapterCard {
+            title: "End".into(),
+            lines: Vec::new(),
+        },
+        done_when: vec!["flag:leaf_taken".into()],
+    }];
+    g.catch_up_chapters(&c);
+    assert_eq!(
+        (g.chapter, g.chapter_opened),
+        (2, 1),
+        "chapter 2, not opened yet"
+    );
+    // A save still inside chapter 1 stays there.
+    let mut h = v1_store().load(1).unwrap().unwrap();
+    h.catch_up_chapters(&c);
+    assert_eq!(h.chapter, 1);
+}
+
+#[test]
+fn chapter_round_trips_and_shows_in_the_list() {
+    let c = content();
+    let mut store = Store::memory().unwrap();
+    let mut g = sample(&c);
+    g.chapter = 3;
+    g.chapter_opened = 2;
+    store.save(2, &g, "Gullmouth").unwrap();
+    let back = store.load(2).unwrap().unwrap();
+    assert_eq!((back.chapter, back.chapter_opened), (3, 2));
+    let info = store.list().unwrap();
+    assert_eq!(info[0].chapter, 3);
+    assert!(crate::app::menu::slot_label(&info[0]).contains("Ch3"));
 }
 
 #[test]
@@ -154,16 +213,25 @@ fn ai_cache_is_bounded_and_upserts() {
     assert_eq!(store.cache_get("k").unwrap().as_deref(), Some("v2"));
 }
 
-/// Writes the v1 fixture. Run once when the schema version changes:
-/// `cargo test write_v1_fixture -- --ignored`.
+/// Writes a frozen fixture for the current schema version, `tests/fixtures/saves_vN.sql`,
+/// when a new version should get one: `cargo test write_fixture -- --ignored`. Fixtures
+/// already written stay as they are.
 #[test]
 #[ignore]
-fn write_v1_fixture() {
+fn write_fixture() {
     let c = content();
     let mut store = Store::memory().unwrap();
     store.save(1, &sample(&c), "Thornwick").unwrap();
-    let mut out = String::from("-- Frozen save database, schema version 1. Do not edit.\n");
-    out.push_str(MIGRATIONS[0]);
+    let v = schema_version();
+    let path = format!("tests/fixtures/saves_v{v}.sql");
+    assert!(
+        !std::path::Path::new(&path).exists(),
+        "{path} is frozen; delete it by hand only if it was never released"
+    );
+    let mut out = format!("-- Frozen save database, schema version {v}. Do not edit.\n");
+    for m in MIGRATIONS {
+        out.push_str(m);
+    }
     out.push('\n');
     for table in std::iter::once("saves").chain(SLOT_TABLES.iter().copied()) {
         let mut st = store
@@ -198,5 +266,5 @@ fn write_v1_fixture() {
         }
     }
     std::fs::create_dir_all("tests/fixtures").unwrap();
-    std::fs::write("tests/fixtures/saves_v1.sql", out).unwrap();
+    std::fs::write(path, out).unwrap();
 }
