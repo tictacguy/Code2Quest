@@ -13,7 +13,7 @@
 
 use crate::content::{Autotile, Content, Layer, TileDef};
 use crate::field::Field;
-use crate::render::{Art, Canvas, DrawOpts, Palette, Rgb, Sprite};
+use crate::render::{Art, Canvas, Daylight, DrawOpts, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
 pub const TILE: i32 = 16;
@@ -59,7 +59,7 @@ pub struct Painter<'a> {
     art: &'a Art,
     /// The map's biome palette, or the base: everything a painter draws is scenery.
     palette: &'a Palette,
-    /// The same for tiles that give light: at night they keep their warm colours.
+    /// The same for tiles that give light: after dark they keep their warm colours.
     lit: &'a Palette,
     content: &'a Content,
     field: &'a Field,
@@ -72,19 +72,19 @@ pub struct Painter<'a> {
 
 impl<'a> Painter<'a> {
     pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
-        Self::new_at(art, content, field, frame, false)
+        Self::new_at(art, content, field, frame, Daylight::Day)
     }
 
-    /// A painter for the night outdoors when `night` is set: the scenery takes the night
-    /// palette of the map's biome.
+    /// A painter for a time of day outdoors: after dark the scenery takes the twilight or
+    /// night colours of the map's biome.
     pub fn new_at(
         art: &'a Art,
         content: &'a Content,
         field: &'a Field,
         frame: u64,
-        night: bool,
+        light: Daylight,
     ) -> Self {
-        let (palette, lit) = art.scene_palettes(field.biome.as_deref(), night);
+        let (palette, lit) = art.scene_palettes(field.biome.as_deref(), light);
         let mut names: Vec<String> = Vec::new();
         let kinds = content
             .tiles
@@ -669,14 +669,14 @@ pub struct Item {
     pub shadow: Option<(i32, i32, i32)>,
     /// Part of the map (from tiles.toml), drawn in the map's biome; people and chests are not.
     pub scenery: bool,
-    /// Scenery that gives light: keeps its warm colours at night.
+    /// Scenery that gives light: keeps its warm colours after dark.
     pub lit: bool,
 }
 
 /// The palettes items are drawn with.
 #[derive(Clone, Copy)]
 pub struct Palettes<'p> {
-    /// Scenery: the map's biome, at night its night colours.
+    /// Scenery: the map's biome, after dark its twilight or night colours.
     pub scene: &'p Palette,
     /// Scenery that gives light.
     pub lit: &'p Palette,

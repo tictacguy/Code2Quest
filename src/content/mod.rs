@@ -792,8 +792,9 @@ impl Content {
         }
     }
 
-    /// Biome colours no tile shows: a key a biome recolours that no tile sprite, alternative,
-    /// decal or edge uses. People never take biome colours, so only tiles count.
+    /// Biome and night colours no tile shows: a key a biome or a night recolours that no tile
+    /// sprite, alternative, decal or edge uses. People never take those colours, so only tiles
+    /// count.
     fn biome_warnings(&self, art: &Art) -> Vec<String> {
         let mut used = BTreeSet::new();
         for t in &self.tiles {
@@ -814,6 +815,14 @@ impl Content {
             for k in &b.keys {
                 if art.palette.index(*k).is_some_and(|i| !used.contains(&i)) {
                     out.push(format!("biome {id}: no tile uses key {k:?}"));
+                }
+            }
+        }
+        for (id, keys) in &art.nights {
+            for (i, _) in keys {
+                if !used.contains(i) {
+                    let k = art.palette.key_of(*i);
+                    out.push(format!("night {id}: no tile uses key {k:?}"));
                 }
             }
         }

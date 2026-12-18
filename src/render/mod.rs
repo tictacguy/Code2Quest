@@ -12,6 +12,7 @@ pub mod title;
 
 use crate::assets::Assets;
 pub use canvas::{Canvas, DrawOpts, Light};
+pub use night::Daylight;
 pub use palette::{Biome, Palette, Rgb};
 pub use sprite::{Sprite, SpriteBook};
 use std::collections::BTreeMap;
@@ -25,10 +26,13 @@ pub struct Art {
     pub palette: Palette,
     /// By id: `assets/palettes/<id>.toml`.
     pub biomes: BTreeMap<String, Biome>,
-    /// Scenery at night outdoors: the base palette's under `""`, each biome's under its id.
-    pub night_scenes: BTreeMap<String, night::Night>,
-    /// People, chests and the hero at night outdoors.
-    pub night_people: Palette,
+    /// The keys each night file in `assets/night/` changes, by file id (a biome, or
+    /// `default`).
+    pub nights: BTreeMap<String, night::NightKeys>,
+    /// Scenery after dark outdoors: the base palette's under `""`, each biome's under its id.
+    pub after_dark: BTreeMap<String, night::AfterDark>,
+    /// People, chests and the hero at twilight and at night outdoors.
+    pub people_after_dark: (Palette, Palette),
     pub sprites: SpriteBook,
     /// The layered title scene, when `assets/title.toml` exists. Checked against the
     /// sprites by `Content::load`.
@@ -48,28 +52,24 @@ impl Art {
             let biome = palette.biome(text).map_err(|e| format!("{path}: {e}"))?;
             biomes.insert(id.to_string(), biome);
         }
-        // Hand-picked night colours go on top of the computed ones, for every biome alike.
-        let fixed: Vec<(u8, Rgb)> = match assets.get(night::PATH) {
-            Some(text) => {
-                let n = palette
-                    .biome(text)
-                    .map_err(|e| format!("{}: {e}", night::PATH))?;
-                n.keys
-                    .iter()
-                    .map(|k| {
-                        let i = palette.index(*k).expect("checked by biome()");
-                        (i, n.palette.colors[i as usize])
-                    })
-                    .collect()
-            }
-            None => Vec::new(),
+        let ids: Vec<&str> = biomes.keys().map(String::as_str).collect();
+        let nights = night::load(&palette, assets.under(night::DIR, ".toml"), &ids)?;
+        // Each map palette takes its own night, or the default one.
+        let keys_for = |id: &str| {
+            nights
+                .get(id)
+                .or(nights.get(night::DEFAULT))
+                .map_or(&[][..], |k| &k[..])
         };
-        let mut night_scenes = BTreeMap::new();
-        night_scenes.insert(String::new(), night::night(&palette, &fixed));
+        let mut after_dark = BTreeMap::new();
+        after_dark.insert(
+            String::new(),
+            night::after_dark(&palette, keys_for(night::DEFAULT)),
+        );
         for (id, b) in &biomes {
-            night_scenes.insert(id.clone(), night::night(&b.palette, &fixed));
+            after_dark.insert(id.clone(), night::after_dark(&b.palette, keys_for(id)));
         }
-        let night_people = night::people(&palette);
+        let people_after_dark = night::people(&palette);
         let mut sprites = SpriteBook::default();
         for (path, text) in assets.under("assets/sprites/", ".sprite") {
             sprites.add_file(path, text, &palette)?;
@@ -81,8 +81,9 @@ impl Art {
         Ok(Art {
             palette,
             biomes,
-            night_scenes,
-            night_people,
+            nights,
+            after_dark,
+            people_after_dark,
             sprites,
             title,
         })
@@ -103,25 +104,29 @@ impl Art {
             .map_or(&self.palette, |b| &b.palette)
     }
 
-    /// The palettes for a map's scenery and for its tiles that give light, at night outdoors
-    /// or not.
-    pub fn scene_palettes(&self, biome: Option<&str>, night: bool) -> (&Palette, &Palette) {
-        if !night {
-            let p = self.scene_palette(biome);
-            return (p, p);
-        }
-        let n = biome
-            .and_then(|b| self.night_scenes.get(b))
-            .unwrap_or(&self.night_scenes[""]);
-        (&n.scene, &n.lit)
+    /// The palettes for a map's scenery and for its tiles that give light, at a time of day
+    /// outdoors (indoors and underground it is always `Day`).
+    pub fn scene_palettes(&self, biome: Option<&str>, light: Daylight) -> (&Palette, &Palette) {
+        let dark = biome
+            .and_then(|b| self.after_dark.get(b))
+            .or(self.after_dark.get(""));
+        let scene = match (light, dark) {
+            (Daylight::Twilight, Some(d)) => &d.twilight,
+            (Daylight::Night, Some(d)) => &d.night,
+            _ => {
+                let p = self.scene_palette(biome);
+                return (p, p);
+            }
+        };
+        (&scene.scene, &scene.lit)
     }
 
     /// The palette for people, chests and the hero.
-    pub fn people_palette(&self, night: bool) -> &Palette {
-        if night {
-            &self.night_people
-        } else {
-            &self.palette
+    pub fn people_palette(&self, light: Daylight) -> &Palette {
+        match light {
+            Daylight::Day => &self.palette,
+            Daylight::Twilight => &self.people_after_dark.0,
+            Daylight::Night => &self.people_after_dark.1,
         }
     }
 }

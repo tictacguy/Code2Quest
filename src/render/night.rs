@@ -1,45 +1,118 @@
-//! Night outdoors: no dark veil over the screen. The scenery takes night colours from
-//! `assets/night.toml` (the biome format: only the keys it lists change, on top of the map's
-//! own palette), so it shifts toward blue, teal and indigo and stays readable. The tiles that
-//! give light (windows, lamps, hearths, torches) keep the day's gold, lemon and flame, so the
-//! night palette may dim those elsewhere. People take a light cool tint, so they do not look
-//! lit by the sun.
+//! After dark outdoors there is no veil over the screen: the scenery changes colour. A night
+//! file in `assets/night/` lists the keys that change, in the biome format, and goes on top of
+//! the map's own palette (its biome's, or the base): `<biome>.toml` for maps of that biome,
+//! `default.toml` for the base palette and for any biome without a night of its own. Keys a
+//! night does not list keep their day colour.
+//!
+//! - At night the scenery takes those colours. Dusk and dawn sit halfway between day and night.
+//! - Tiles that give light (windows, lamps, hearths, torches) keep the day's gold, lemon and
+//!   flame, since their light is drawn with them; so a night may dim those everywhere else.
+//! - People and chests take a light cool tint, so they do not look lit by the sun.
 
 use super::palette::{Palette, Rgb};
+use std::collections::BTreeMap;
 
-/// Where the night colours live.
-pub const PATH: &str = "assets/night.toml";
+/// Where night files live: `<biome>.toml`, and `default.toml` for everything else.
+pub const DIR: &str = "assets/night/";
+pub const DEFAULT: &str = "default";
 
-/// The colours a light draws its glow with: tiles that give light keep them at night.
+/// The colours lights are drawn with: tiles that give light keep them after dark.
 const LIGHTS: &[&str] = &["gold", "lemon", "flame"];
 
-/// A map's scenery at night, and the same for tiles that give light.
+/// The cool colour people are tinted toward after dark.
+const COOL: Rgb = Rgb(0x28, 0x32, 0x6e);
+
+/// How far toward night the clock is, outdoors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Daylight {
+    Day,
+    /// Dusk and dawn: halfway.
+    Twilight,
+    Night,
+}
+
+/// The palettes scenery is drawn with at one time of day.
 #[derive(Clone, Debug)]
-pub struct Night {
+pub struct Scene {
     pub scene: Palette,
+    /// For tiles that give light.
     pub lit: Palette,
 }
 
-/// `day` with the night colours `fixed` (palette indices and colours) on top.
-pub fn night(day: &Palette, fixed: &[(u8, Rgb)]) -> Night {
-    let mut scene = day.clone();
-    for &(i, c) in fixed {
-        scene.colors[i as usize] = c;
-    }
-    let mut lit = scene.clone();
-    for (i, name) in day.names.iter().enumerate() {
-        if LIGHTS.contains(&name.as_str()) {
-            lit.colors[i] = day.colors[i];
-        }
-    }
-    Night { scene, lit }
+/// A map palette's twilight and night.
+#[derive(Clone, Debug)]
+pub struct AfterDark {
+    pub twilight: Scene,
+    pub night: Scene,
 }
 
-/// People at night: a light cool tint over every colour.
-pub fn people(day: &Palette) -> Palette {
-    let mut p = day.clone();
-    for c in &mut p.colors {
-        *c = c.lerp(Rgb(0x28, 0x32, 0x6e), 0.22);
+/// The night's colours, as palette indices and colours.
+pub type NightKeys = Vec<(u8, Rgb)>;
+
+/// `day` after dark, with `keys` on top for the night and halfway for twilight.
+pub fn after_dark(day: &Palette, keys: &[(u8, Rgb)]) -> AfterDark {
+    let mut night = day.clone();
+    for &(i, c) in keys {
+        night.colors[i as usize] = c;
     }
-    p
+    let mut twilight = day.clone();
+    for (t, n) in twilight.colors.iter_mut().zip(&night.colors) {
+        *t = t.lerp(*n, 0.5);
+    }
+    let lit = |p: &Palette| {
+        let mut lit = p.clone();
+        for (i, name) in day.names.iter().enumerate() {
+            if LIGHTS.contains(&name.as_str()) {
+                lit.colors[i] = day.colors[i];
+            }
+        }
+        Scene {
+            lit,
+            scene: p.clone(),
+        }
+    };
+    AfterDark {
+        twilight: lit(&twilight),
+        night: lit(&night),
+    }
+}
+
+/// People's palettes for twilight and night: a light cool tint, half as much at twilight.
+pub fn people(day: &Palette) -> (Palette, Palette) {
+    let tint = |amount: f32| {
+        let mut p = day.clone();
+        for c in &mut p.colors {
+            *c = c.lerp(COOL, amount);
+        }
+        p
+    };
+    (tint(0.11), tint(0.22))
+}
+
+/// Read the night files: their keys by file id. `base` checks the keys; `biomes` the ids.
+pub fn load<'a>(
+    base: &Palette,
+    files: impl Iterator<Item = (&'a str, &'a str)>,
+    biomes: &[&str],
+) -> Result<BTreeMap<String, NightKeys>, String> {
+    let mut out = BTreeMap::new();
+    for (path, text) in files {
+        let id = path[DIR.len()..].trim_end_matches(".toml");
+        if id != DEFAULT && !biomes.contains(&id) {
+            return Err(format!(
+                "{path}: no biome {id} (night files are named after a biome in assets/palettes/, or default)"
+            ));
+        }
+        let night = base.biome(text).map_err(|e| format!("{path}: {e}"))?;
+        let keys = night
+            .keys
+            .iter()
+            .map(|k| {
+                let i = base.index(*k).expect("checked by biome()");
+                (i, night.palette.colors[i as usize])
+            })
+            .collect();
+        out.insert(id.to_string(), keys);
+    }
+    Ok(out)
 }

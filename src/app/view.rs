@@ -6,8 +6,8 @@ use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::render::Light;
-use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
-use crate::ui::{self, INK, NIGHT};
+use crate::render::{Art, Canvas, Daylight, DrawOpts, Rgb, Sprite};
+use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -152,12 +152,19 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
-/// Night outdoors: the scenery takes its night colours, with no veil over it.
-fn night_outdoors(s: &Session) -> bool {
+/// The time of day as the map shows it. Outdoors the scenery takes its twilight colours at
+/// dusk and dawn and its night colours at night, with no veil over it. Indoors, underground
+/// and on dark maps it is always day: those have their own light.
+pub fn daylight(s: &Session) -> Daylight {
     let f = &s.field;
-    s.g.time.phase() == DayPhase::Night
-        && matches!(f.kind, MapKind::Overworld | MapKind::Town)
-        && !f.dark
+    if !matches!(f.kind, MapKind::Overworld | MapKind::Town) || f.dark {
+        return Daylight::Day;
+    }
+    match s.g.time.phase() {
+        DayPhase::Day => Daylight::Day,
+        DayPhase::Dawn | DayPhase::Dusk => Daylight::Twilight,
+        DayPhase::Night => Daylight::Night,
+    }
 }
 
 /// Render the visible part of the map into a canvas of `app.surface.size(area)` pixels.
@@ -196,14 +203,15 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let x1 = (cam_x + cw).div_euclid(TILE);
     let y1 = (cam_y + ch).div_euclid(TILE);
     let win = (x0, y0, x1, y1);
-    let night = night_outdoors(s);
+    let light = daylight(s);
+    let night = light == Daylight::Night;
     let view = super::night::View {
         cam_x,
         cam_y,
         win,
         frame: app.frame,
     };
-    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, night);
+    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, light);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
     painter.paint_decals(&mut c, cam_x, cam_y, win);
@@ -285,7 +293,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
-    let pals = painter.palettes(art.people_palette(night));
+    let pals = painter.palettes(art.people_palette(light));
     super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
     if night {
         super::night::fireflies(&mut c, f, content, view);
@@ -317,14 +325,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     if f.dark {
         lights.push(lantern(44.0));
         c.lit(INK, 0.9, &lights);
-    } else if night {
-        // Only fixed sources give light: no lantern follows the party.
-        c.glow(&lights, Rgb(0xb0, 0x78, 0x30), 0.55);
-    } else if matches!(f.kind, MapKind::Overworld | MapKind::Town) {
-        let dark = g.time.darkness();
-        if dark > 0.0 {
-            c.lit(NIGHT, dark * 0.8, &lights);
-        }
+    } else if light != Daylight::Day {
+        // Outdoors after dark only fixed sources give light: no lantern follows the party.
+        let strength = if night { 0.6 } else { 0.35 };
+        c.glow(&lights, art.color("lemon"), art.color("flame"), strength);
     } else if f.kind == MapKind::Dungeon {
         lights.push(lantern(64.0));
         c.lit(INK, 0.6, &lights);
@@ -364,10 +368,7 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
     let g = &s.g;
     let (w, h) = (rect.width as i32, rect.height as i32 * 2);
     let mut c = Canvas::new(w as usize, h as usize, INK);
-    let (scene, _) = app
-        .ctx
-        .art
-        .scene_palettes(f.biome.as_deref(), night_outdoors(s));
+    let (scene, _) = app.ctx.art.scene_palettes(f.biome.as_deref(), daylight(s));
     // Centre on the hero, or the whole map when it fits.
     let start = |pos: i32, size: i32, view: i32| {
         if size <= view {
@@ -610,10 +611,11 @@ mod tests {
             book.add_file(&format!("t{i}"), s, &palette).unwrap();
         }
         Art {
-            night_people: palette.clone(),
+            people_after_dark: (palette.clone(), palette.clone()),
             palette,
             biomes: Default::default(),
-            night_scenes: Default::default(),
+            nights: Default::default(),
+            after_dark: Default::default(),
             sprites: book,
             title: None,
         }

@@ -189,10 +189,18 @@ impl Canvas {
         }
     }
 
-    /// Warm pools of light around fixed sources, with nothing darkened elsewhere: the night
-    /// outdoors. Each pool fades smoothly from its source out to well past its radius, and
-    /// pools that overlap add up.
-    pub fn glow(&mut self, lights: &[Light], warm: Rgb, strength: f32) {
+    /// Warm pools of light around fixed sources, with nothing darkened elsewhere: outdoors
+    /// after dark. Each pool fades from its source out to well past its radius in three steps,
+    /// `outer` at the rim to `inner` at the heart, with a dithered border between steps so
+    /// there is no hard edge. Pools that overlap add up. It only lightens.
+    pub fn glow(&mut self, lights: &[Light], inner: Rgb, outer: Rgb, strength: f32) {
+        // A 4x4 ordered dither: which pixels of a border take the next step up.
+        const BAYER: [[f32; 4]; 4] = [
+            [0.0, 8.0, 2.0, 10.0],
+            [12.0, 4.0, 14.0, 6.0],
+            [3.0, 11.0, 1.0, 9.0],
+            [15.0, 7.0, 13.0, 5.0],
+        ];
         let (w, h) = (self.width as i32, self.height as i32);
         let mut sum = vec![0.0f32; self.pixels.len()];
         for l in lights {
@@ -210,17 +218,27 @@ impl Canvas {
                 }
             }
         }
-        // Screen blend toward the warm colour: lightens and warms, never darkens.
+        // Screen blend: lightens and warms, never darkens.
         let screen = |a: u8, b: u8| 255 - ((255 - u16::from(a)) * (255 - u16::from(b)) / 255) as u8;
-        for (p, b) in self.pixels.iter_mut().zip(sum) {
-            if b > 0.0 {
-                let lit = Rgb(
-                    screen(p.0, warm.0),
-                    screen(p.1, warm.1),
-                    screen(p.2, warm.2),
-                );
-                *p = p.lerp(lit, strength * b.min(1.0));
+        for (i, b) in sum.into_iter().enumerate() {
+            if b <= 0.0 {
+                continue;
             }
+            let (x, y) = (i % self.width, i / self.width);
+            let d = (BAYER[y % 4][x % 4] + 0.5) / 16.0;
+            let step = (b.min(1.0) * 3.0 + d - 0.5).floor().clamp(0.0, 3.0);
+            if step == 0.0 {
+                continue;
+            }
+            let k = step / 3.0;
+            let warm = outer.lerp(inner, k);
+            let p = self.pixels[i];
+            let lit = Rgb(
+                screen(p.0, warm.0),
+                screen(p.1, warm.1),
+                screen(p.2, warm.2),
+            );
+            self.pixels[i] = p.lerp(lit, strength * k);
         }
     }
 
