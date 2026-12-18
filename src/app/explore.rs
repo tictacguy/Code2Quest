@@ -233,8 +233,20 @@ fn interact(app: &mut App) {
     // Signs.
     let map = content.map(&s.field.map_id);
     if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)) {
+        // Something to examine plays its scene while its condition holds, and is otherwise
+        // read like any sign (or, with nothing written, gives no answer at all).
+        let scene = sign
+            .scene
+            .clone()
+            .filter(|_| s.g.check_all(&sign.when, content));
         let lines = sign.text.clone();
-        app.show_lines(lines);
+        match scene {
+            Some(id) => {
+                let talk = Talk::scene(app, &id);
+                app.queue.push(Mode::Talk(Box::new(talk)));
+            }
+            None => app.show_lines(lines),
+        }
         return;
     }
 
