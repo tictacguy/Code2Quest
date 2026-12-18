@@ -53,6 +53,17 @@ since the engine still places people as 16x16). Sheet: `style-trial/characters-1
 a mock-up on the Saltmere map: `style-trial/characters-16x24-on-map.png`. The 16x16 sprites in
 the game keep dot eyes until the engine places people by their feet.
 
+### The hero by class
+
+The hero should show the class the player picked: silhouette, clothes, colours and a weapon that
+stays visible while walking. First a Warrior, down view, at two sizes on the Saltmere square:
+`style-trial/hero-warrior-sizes.png` (16x24 and 24x32), and the 24x32 one alone, enlarged:
+`style-trial/hero-warrior-24x32.png`. Steel pauldrons and chest plate, a strap across the chest,
+a greatsword on the back (hilt over the right shoulder, tip past the left knee), the player's
+colour on the tabard, dot eyes. The sprite is built from layered parts (hair, face, armour,
+cloth, weapon) with dark lines where a front part meets a back one, so other classes and poses
+reuse the same pieces. Hair, skin and cloth keep the hero's recolour keys.
+
 ## The palette
 
 Summer adds 23 colours (keys `m l i I j J a A d D e E f z X Z M N q Q V w x`, names starting
