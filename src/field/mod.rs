@@ -46,6 +46,8 @@ pub struct Field {
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
+    /// The map's biome, for its scenery here and the battles fought on it.
+    pub biome: Option<String>,
 }
 
 pub enum Step {
@@ -80,6 +82,7 @@ impl Field {
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
+            biome: m.def.biome.clone(),
         };
         field.refresh(g, content);
         field

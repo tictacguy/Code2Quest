@@ -832,6 +832,9 @@ pub struct MapFile {
     pub dark: bool,
     #[serde(default)]
     pub inn_return: Option<(i32, i32)>,
+    /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
+    #[serde(default)]
+    pub biome: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

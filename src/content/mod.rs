@@ -317,6 +317,7 @@ impl Content {
 
         c.validate(art, &mut errors);
         c.warnings = c.appearance_warnings(art);
+        c.warnings.extend(c.biome_warnings(art));
         if errors.is_empty() {
             Ok(c)
         } else {
@@ -466,19 +467,15 @@ impl Content {
                         ));
                     }
                 }
-                // Ground and floor textures wrap by world pixel, so any multiple of 16 up to 64.
-                let wraps = |n: usize| n.is_multiple_of(16) && (16..=64).contains(&n);
-                if t.layer == Layer::Ground && !(wraps(sp.width) && wraps(sp.height)) {
-                    err(format!(
-                        "tile {}: ground sprites are 16, 32, 48 or 64 pixels a side",
-                        t.id
-                    ));
-                }
-                if t.layer == Layer::Floor && !(wraps(sp.width) && wraps(sp.height)) {
-                    err(format!(
-                        "tile {}: floor sprites are 16, 32, 48 or 64 pixels a side",
-                        t.id
-                    ));
+                // Ground and floor textures wrap by world pixel, so any multiple of 16 up to 128.
+                let wraps = |n: usize| n.is_multiple_of(16) && (16..=128).contains(&n);
+                for (layer, what) in [(Layer::Ground, "ground"), (Layer::Floor, "floor")] {
+                    if t.layer == layer && !(wraps(sp.width) && wraps(sp.height)) {
+                        err(format!(
+                            "tile {}: {what} sprites are a multiple of 16 pixels a side, up to 128",
+                            t.id
+                        ));
+                    }
                 }
             }
             if t.layer == Layer::Floor && !t.walk {
@@ -597,6 +594,14 @@ impl Content {
                 && !self.encounters.contains_key(enc)
             {
                 err(format!("map {id}: unknown encounter table {enc}"));
+            }
+            if let Some(b) = &m.def.biome
+                && !art.biomes.contains_key(b)
+            {
+                err(format!(
+                    "map {id}: unknown biome {b} (no {}{b}.toml)",
+                    crate::render::BIOMES
+                ));
             }
             if m.def.generator.is_none() {
                 for w in &m.def.warps {
@@ -764,6 +769,34 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Biome colours no tile shows: a key a biome recolours that no tile sprite, alternative,
+    /// decal or edge uses. People never take biome colours, so only tiles count.
+    fn biome_warnings(&self, art: &Art) -> Vec<String> {
+        let mut used = BTreeSet::new();
+        for t in &self.tiles {
+            let names = std::iter::once(&t.sprite)
+                .chain(&t.alt)
+                .chain(t.decals.iter().map(|(d, _)| d));
+            for sp in names.filter_map(|n| art.sprite(n)) {
+                used.extend(
+                    sp.frames
+                        .iter()
+                        .flat_map(|f| f.pixels.iter().flatten().copied()),
+                );
+            }
+            used.extend(t.edge.and_then(|k| art.palette.index(k)));
+        }
+        let mut out = Vec::new();
+        for (id, b) in &art.biomes {
+            for k in &b.keys {
+                if art.palette.index(*k).is_some_and(|i| !used.contains(&i)) {
+                    out.push(format!("biome {id}: no tile uses key {k:?}"));
+                }
+            }
+        }
+        out
     }
 
     /// Appearance choices that would change nothing on a class's hero sprite: none of the
