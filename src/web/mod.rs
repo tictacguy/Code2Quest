@@ -81,6 +81,7 @@ impl Screen {
         }
         app.render(&mut self.buf, area);
         let images = app.surface.take_layers();
-        self.enc.frame(&self.buf, &images, self.ack)
+        let veils = app.surface.take_veils();
+        self.enc.frame(&self.buf, &images, &veils, self.ack)
     }
 }

@@ -20,6 +20,10 @@
   const token = online ? null : sessionStorage.getItem(TOKEN_KEY);
 
   const HOLE = 0xffff;
+  // A glyph id with this bit lies on a veil: its background lets the art show through, at
+  // VEIL_ALPHA out of 255 (the same numbers as src/web/proto.rs and src/render/surface.rs).
+  const VEIL_BIT = 0x8000;
+  const VEIL_ALPHA = 184;
   const stage = document.getElementById("stage");
   const canvas = document.getElementById("screen");
   const ctx = canvas.getContext("2d");
@@ -264,7 +268,9 @@
       for (let i = 0; i < count && o + 8 <= v.byteLength; i++, o += 8) {
         const cell = start + i;
         const id = v.getUint16(o, true);
-        const g = glyphs[id];
+        const veiled = id !== HOLE && (id & VEIL_BIT) !== 0;
+        const g = glyphs[id & ~VEIL_BIT];
+        const back = veiled ? VEIL_ALPHA : 255;
         if (cell >= cols * rows || (!g && id !== HOLE)) {
           continue;
         }
@@ -290,7 +296,7 @@
             px[p] = on ? fr : br;
             px[p + 1] = on ? fg : bg;
             px[p + 2] = on ? fb : bb;
-            px[p + 3] = 255;
+            px[p + 3] = on ? 255 : back;
           }
         }
         dirtyTop = Math.min(dirtyTop, row);

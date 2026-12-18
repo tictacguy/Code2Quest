@@ -19,7 +19,7 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
         .iter()
         .find(|k| k.id == "warrior")
         .unwrap_or(&c.classes[0]);
-    let mut hero = Character::new("hero", "Wren", class, "hero", class.base, c);
+    let mut hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
     hero.recolor = c
         .appearances
         .iter()
