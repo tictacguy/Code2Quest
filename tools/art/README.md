@@ -14,11 +14,13 @@ Run from the root of the repository:
 ```
 python3 tools/art/art.py write [GROUP...]    # write the generated sprites into assets/
 python3 tools/art/art.py check [GROUP...]    # exit 1 if assets/ differs from the generators
-python3 tools/art/art.py preview hero OUT.png [--scale N]   # the eight classes, enlarged
+python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   # the eight classes, enlarged
+python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, unit shadows, target ring
 ```
 
-Groups: `terrain` (grass, path, sand, water) and `objects` (roofs, walls, window, chimney,
-lamp, trees, animals, washing line, boat, flower pot). With no group, all of them.
+Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
+trees, animals, washing line, boat, flower pot) and `classes` (the hero's game sprite per class,
+in `assets/sprites/characters/classes.sprite`). With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -32,7 +34,9 @@ are left alone.
 - `terrain.py`: 64x64 ground textures that tile without a visible grid.
 - `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
   it goes into.
-- `hero.py`: the hero as layered parts, 24x26, front view; one function per class.
+- `hero.py`: the hero as layered parts, 24x26: front and back views of every class, and the
+  Warrior's full game sprite (walk, idle, side view).
+- `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
 ## Adding a sprite
