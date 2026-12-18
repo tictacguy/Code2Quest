@@ -68,4 +68,4 @@ Measured on main at 20b9eb2, 2026-12-18.
 | C9 | Companion moments | Oswin, Ilka, Maelis, Corvin: 1 each | 0 |
 | C10 | Reward balance | boss tests yes; chest reachability and value checks no | tests to add |
 
-Gaps by area: Saltmere needs a secret and a piece of lore. Thornwick needs one more secret, one more piece of lore and two more NPCs who react to progress. The Vale needs one more secret and a visible map event. The Warren needs two secrets and a piece of lore off the main path. The Archive needs lore to find and one more rare find. The Vale and Thornwick count the Hollow Wood and the interiors as part of them.
+Gaps by area: Saltmere needs a secret and a piece of lore. Thornwick needs one more piece of lore and one more NPC who reacts to progress (12 of 16 makes 75%). The Vale needs one more secret and a visible map event. The Warren needs two secrets and a piece of lore off the main path. The Archive needs lore to find and one more rare find. The Vale and Thornwick count the Hollow Wood and the interiors as part of them.
