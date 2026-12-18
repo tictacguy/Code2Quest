@@ -160,7 +160,7 @@ target = "enemy"
 power = 0.8
 mp = 3
 status = { status = "poison", chance = 0.6 }
-description = "An arrow dipped in bitterroot sap. May poison the target."
+description = "An arrow dipped in marsh nightshade. May poison the target."
 verb = "{user} looses a green-tipped arrow!"
 
 [[skill]]

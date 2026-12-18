@@ -57,7 +57,7 @@ price = 40
 id = "tidewright_page_1"
 name = "Tidewright's Page I"
 kind = "collectible"
-description = "The first page. 'Third week off Saltmere. The storm took the mast and left the sky full of runes. I woke on grass. Grass! I have never been so far from salt.'"
+description = "The first page. 'The sea off Saltmere lit up at dawn and the sky filled with runes. Then I woke on grass. Grass! I have never been so far from salt.'"
 
 [[item]]
 id = "tidewright_page_2"
