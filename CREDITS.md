@@ -1,6 +1,6 @@
 # Credits
 
-Code2Quest: The Eternal Codex is made by Tommaso Bredariol and released under the MIT license.
+Code2Quest: The Eternal Codex is made by Tommaso G. Bredariol. The code is released under the MIT license (LICENSE) and the content, meaning data, art, logo and story, under CC BY-SA 4.0 (LICENSE-CONTENT).
 
 ## Art, writing and music
 

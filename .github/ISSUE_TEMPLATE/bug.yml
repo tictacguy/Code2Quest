@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the game does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. A short, exact report helps more than a long one.
+  - type: dropdown
+    id: version
+    attributes:
+      label: Where did you play?
+      options:
+        - Online (tictacguy.github.io/Code2Quest)
+        - On my computer (cargo run)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: "Firefox 133 on Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What you did, one step per line, from a point we can reach (a new game, a map, a quest).
+      placeholder: |
+        1. New game as a Warrior
+        2. Walk to the dock in Saltmere
+        3. Press Enter next to the boat
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: A screenshot helps. Please leave out anything personal.
+    validations:
+      required: true

@@ -1,0 +1,17 @@
+name: Idea
+description: A suggestion for the game.
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. The story, the characters and the art of the official game are decided by its author, so yours may be taken in another direction, or not at all.
+
+        If you want to tell your own story or draw your own art, you can: see [Make your own version](https://github.com/tictacguy/Code2Quest/blob/main/CONTRIBUTING.md#make-your-own-version).
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What you would like, and what it would add to the game.
+    validations:
+      required: true
