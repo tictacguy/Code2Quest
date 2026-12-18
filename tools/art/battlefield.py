@@ -411,5 +411,23 @@ def unit_shadow(w, h):
     return g
 
 
+def target_ring(frame):
+    """A warm ring on the ground under the chosen target, 28x8; the two frames swap the dither
+    and brighten the front, so it pulses."""
+    w, h = 28, 8
+    g = grid(w, h)
+    cx, cy = w / 2, h / 2
+    for y in range(h):
+        for x in range(w):
+            d = math.hypot((x + .5 - cx) / (w / 2), (y + .5 - cy) / (h / 2))
+            if 0.62 < d < 1:
+                front = y >= h / 2
+                if d > 0.8:
+                    g[y][x] = 'Y' if front or (x + y + frame) % 2 else '.'
+                elif (x + y + frame) % 2 == 0:
+                    g[y][x] = ('L' if frame else 'Y') if front else 'O'
+    return g
+
+
 def shadows():
     return {'shadow_party': unit_shadow(16, 5), 'shadow_enemy': unit_shadow(24, 6)}

@@ -2,7 +2,7 @@
 A dark line goes where a front part meets a back one, light comes from the top left, and the
 outer outline is drawn last. Hair (u U n), skin (k s S) and the player's colour (b B c) keep the
 hero's recolour keys. Front (down_0) and back (up_0) views for now."""
-from common import bayer
+from common import bayer, sprite_text
 
 RAMPS = {
     'hair': 'uUUUn', 'skin': 'sSSSS', 'neck': 'k', 'steel': '2334', 'cloth': 'bBBBc', 'leather': 'ryyy',
@@ -85,7 +85,48 @@ def line(x0, y0, x1, y1):
     return [(round(x0 + (x1 - x0) * t / n), round(y0 + (y1 - y0) * t / n)) for t in range(n + 1)]
 
 
-def warrior():
+def mirror_rows(rows):
+    """Spans of the left half moved to the right half."""
+    return [(y, 23 - x1, 23 - x0) for (y, x0, x1) in rows]
+
+
+LEG = [(y, 9, 10) for y in range(19, 23)]
+BOOT = [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)]
+ARM = [(y, 6, 7) for y in range(12, 18)]
+GLOVE = [(17, 6, 7), (18, 6, 7), (19, 6, 7)]
+
+
+def lift(rows, dy, floor=None):
+    """Rows moved up by dy, cut at `floor` (rows at or below it dropped)."""
+    return [(y - dy, a, b) for (y, a, b) in rows if floor is None or y - dy < floor]
+
+
+def walk_limbs(f, step, legs=('trousers', 'leather'), arms=('mail', 'leather'), back=False):
+    """Legs and arms for a walk frame. step 0: standing; 1: the left foot up, the right arm
+    forward; 3: the other way. Seen from the back the sides swap, so the same step reads as the
+    same moment of the walk."""
+    up_left = step == 1
+    up_right = step == 3
+    if back:
+        up_left, up_right = up_right, up_left
+    for side, up in (('l', up_left), ('r', up_right)):
+        put = (lambda r: r) if side == 'l' else mirror_rows
+        leg = lift(LEG, 2, 22) if up else LEG
+        # the raised foot is seen from above a little: its sole is narrower
+        boot = [(y, a + (1 if y == 23 else 0), b) for (y, a, b) in lift(BOOT, 2)] if up else BOOT
+        f.spans('legs', 3, legs[0], put(leg), sym=False)
+        f.spans('boots', 4, legs[1], put(boot), sym=False, light=.2)
+        # the arm on the side of the raised foot swings back (it goes down a pixel, it is
+        # longer), the other one forward (shorter)
+        swing = 0 if step == 0 else (-1 if up else 1)
+        arm = [(y, a, b) for (y, a, b) in ARM if y < 18 - swing]
+        glove = [(y - swing, a, b) for (y, a, b) in GLOVE]
+        if arms:
+            f.spans('arm', 8, arms[0], put(arm), sym=False)
+            f.spans('glove', 9, arms[1], put(glove), sym=False, light=.2)
+
+
+def warrior(step=0):
     f = Fig(24, 26)
     blade = []
     for (x, y) in line(17, 8, 3, 23):
@@ -95,14 +136,11 @@ def warrior():
     f.fill('guard', 1, 'gold', gd + [(x, y + 1) for (x, y) in gd])
     f.fill('grip', 1, 'grip', line(18, 6, 20, 2) + [(x + 1, y) for (x, y) in line(18, 6, 20, 2)])
     f.fill('pommel', 2, 'gold', [(20, 0), (21, 0), (20, 1), (21, 1)], light=.3)
-    f.spans('legs', 3, 'trousers', [(y, 9, 10) for y in range(19, 23)])
-    f.spans('boots', 4, 'leather', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    walk_limbs(f, step)
     f.spans('skirt', 5, 'cloth', [(17, 8, 11), (18, 8, 11), (19, 8, 11), (20, 8, 10)], light=.1)
     f.spans('torso', 6, 'steel', [(10, 9, 11), (11, 9, 11), (12, 9, 11), (13, 9, 11), (14, 9, 11)], light=.15)
     f.spans('tunic', 6, 'cloth', [(15, 9, 11)], light=.1)
     f.spans('belt', 7, 'leather', [(16, 9, 11)], light=.1)
-    f.spans('arm', 8, 'mail', [(y, 6, 7) for y in range(12, 18)])
-    f.spans('glove', 9, 'leather', [(17, 6, 7), (18, 6, 7), (19, 6, 7)], light=.2)
     f.spans('pauldron', 10, 'steel', [(10, 5, 7), (11, 5, 7), (12, 5, 7), (13, 6, 7)], light=.25)
     f.spans('neck', 11, 'neck', [(10, 11, 11)], light=-.6)
     f.spans('face', 12, 'skin', [(5, 8, 11), (6, 7, 11), (7, 7, 11), (8, 8, 11), (9, 9, 11)], light=.35)
@@ -347,15 +385,12 @@ def finish_back(f, extra=()):
                 f.key[y][x] = '3' if (x + y) % 2 else '2'
 
 
-def warrior_back():
+def warrior_back(step=0):
     f = Fig(24, 26)
-    f.spans('legs', 3, 'trousers', [(y, 9, 10) for y in range(19, 23)])
-    f.spans('boots', 4, 'leather', [(22, 9, 10), (23, 8, 10), (24, 8, 10), (25, 7, 10)], light=.2)
+    walk_limbs(f, step, back=True)
     f.spans('skirt', 5, 'cloth', [(17, 8, 11), (18, 8, 11), (19, 8, 11), (20, 8, 11)], light=.1)
     f.spans('torso', 6, 'steel', [(y, 9, 11) for y in range(10, 16)], light=0)
     f.spans('belt', 7, 'leather', [(16, 9, 11)], light=.1)
-    f.spans('arm', 8, 'mail', [(y, 6, 7) for y in range(12, 18)])
-    f.spans('glove', 9, 'leather', [(17, 6, 7), (18, 6, 7), (19, 6, 7)], light=.2)
     f.spans('pauldron', 10, 'steel', [(10, 5, 7), (11, 5, 7), (12, 5, 7), (13, 6, 7)], light=.25)
     head_back(f)
     blade = []
@@ -508,6 +543,122 @@ CLASSES = {'warrior': warrior, 'mage': mage, 'priest': priest, 'thief': thief, '
 
 BACKS = {'warrior': warrior_back, 'mage': mage_back, 'priest': priest_back, 'thief': thief_back,
          'merchant': peddler_back, 'martial_artist': brawler_back, 'ranger': ranger_back, 'paladin': paladin_back}
+
+
+# ---------- seen from the side, facing left (right is the mirror) ----------
+
+def side_legs(f, step, legs=('trousers', 'leather')):
+    """Two legs in profile. step 0: together; 1: the near leg forward, the far one back;
+    3: the other way round. The far leg is drawn darker and behind."""
+    stand = ([(y, 9, 10) for y in range(19, 23)], [(22, 9, 10), (23, 8, 10), (24, 7, 10), (25, 6, 10)])
+    stand_far = ([(y, 12, 13) for y in range(19, 23)], [(22, 12, 13), (23, 12, 13), (24, 11, 13), (25, 10, 13)])
+    front = ([(19, 9, 10), (20, 8, 9), (21, 7, 8), (22, 6, 7)], [(22, 6, 7), (23, 5, 7), (24, 4, 7), (25, 3, 7)])
+    rear = ([(19, 12, 13), (20, 13, 14), (21, 14, 15), (22, 14, 15)], [(22, 14, 16), (23, 14, 16), (24, 13, 16), (25, 13, 15)])
+    near, far = {0: (stand, stand_far), 1: (front, rear), 3: (rear, front)}[step]
+    f.spans('farleg', 1, legs[0], far[0], sym=False, light=-.35)
+    f.spans('farboot', 2, legs[1], far[1], sym=False, flat='y')
+    f.spans('legs', 3, legs[0], near[0], sym=False)
+    f.spans('boots', 4, legs[1], near[1], sym=False, light=.2)
+
+
+def side_arm(f, step, arms=('mail', 'leather')):
+    """The near arm, swinging against the near leg."""
+    arm = {0: [(y, 11, 12) for y in range(13, 17)],
+           1: [(13, 11, 12), (14, 12, 13), (15, 12, 13), (16, 13, 14)],
+           3: [(13, 11, 12), (14, 10, 11), (15, 10, 11), (16, 9, 10)]}[step]
+    glove = {0: [(17, 11, 12), (18, 11, 12), (19, 11, 12)],
+             1: [(17, 13, 15), (18, 13, 15)],
+             3: [(17, 8, 10), (18, 8, 10)]}[step]
+    f.spans('arm', 8, arms[0], arm, sym=False)
+    f.spans('glove', 9, arms[1], glove, sym=False, light=.2)
+
+
+SIDE_FACE = [(4, 6, 10), (5, 5, 11), (6, 5, 11), (7, 5, 11), (8, 6, 11), (9, 7, 10)]
+SIDE_HAIR = [(0, 8, 14), (1, 6, 16), (2, 5, 17), (3, 4, 17), (4, 4, 17), (5, 11, 18), (6, 12, 18),
+             (7, 12, 18), (8, 12, 17), (9, 12, 16)]
+SIDE_FRINGE = [(4, 5), (5, 4), (5, 6), (4, 8), (5, 9)]
+SIDE_SPIKES = [(9, 0), (12, 0), (16, 1), (18, 3), (19, 5), (19, 7), (3, 3)]
+
+
+def side_head(f):
+    f.spans('neck', 11, 'neck', [(10, 8, 9)], sym=False, light=-.6)
+    f.spans('face', 12, 'skin', SIDE_FACE, sym=False, light=.35)
+    f.spans('hair', 13, 'hair', SIDE_HAIR, sym=False, light=.15)
+    for p in SIDE_FRINGE + SIDE_SPIKES:
+        f.fill('hair', 13, 'hair', [p], light=.1)
+    f.fill('ear', 14, 'skin', [(12, 6), (12, 7)], light=-.2)
+
+
+def finish_side(f):
+    f.lines(skip=SKIP | {('face', 'ear'), ('hair', 'ear'), ('farleg', 'farboot'), ('torso', 'belt')})
+    for y in range(f.h):
+        for x in range(f.w):
+            if f.part[y][x] == 'hair' and any(0 <= y + dy < f.h and 0 <= x + dx < f.w and f.part[y + dy][x + dx] == 'face'
+                                              for dx, dy in ((1, 0), (-1, 0), (0, 1))):
+                f.key[y][x] = 'u'
+            if f.part[y][x] == 'arm' and f.key[y][x] != 'K':
+                f.key[y][x] = '3' if (x + y) % 2 else '2'
+    f.px(7, 6, 'K')
+    f.px(7, 7, 'K')
+    f.px(12, 7, 'k')
+
+
+def warrior_side(step=0):
+    f = Fig(24, 26)
+    # the sword on the back: the hilt stands up behind the head, the blade runs down the back
+    f.fill('blade', 0, 'steel', [(x, y) for (x, y) in line(17, 7, 16, 21)] + [(x + 1, y) for (x, y) in line(17, 7, 16, 21)],
+           light=.3)
+    f.fill('guard', 15, 'gold', [(15, 6), (16, 6), (17, 6), (18, 6), (19, 6)])
+    f.fill('grip', 15, 'grip', [(18, 3), (18, 4), (18, 5), (19, 3), (19, 4), (19, 5)])
+    f.fill('pommel', 15, 'gold', [(19, 1), (20, 1), (19, 2), (20, 2)], light=.3)
+    side_legs(f, step)
+    f.spans('skirt', 5, 'cloth', [(17, 7, 14), (18, 7, 14), (19, 7, 15), (20, 7, 15)], sym=False, light=.1)
+    f.spans('torso', 6, 'steel', [(y, 8, 14) for y in range(10, 15)], sym=False, light=.15)
+    f.spans('tunic', 6, 'cloth', [(15, 8, 14)], sym=False, light=.1)
+    f.spans('belt', 7, 'leather', [(16, 8, 14)], sym=False, light=.1)
+    side_arm(f, step)
+    f.spans('pauldron', 10, 'steel', [(10, 11, 13), (11, 10, 14), (12, 10, 14), (13, 11, 13)], sym=False, light=.3)
+    side_head(f)
+    finish_side(f)
+    f.px(8, 16, 'Y')
+    return f.outer()
+
+
+def breathe(g):
+    """The idle frame: everything above the waist one pixel lower, as the hero breathes out."""
+    out = [r[:] for r in g]
+    for y in range(17, 0, -1):
+        out[y] = g[y - 1][:]
+    out[0] = ['.'] * len(g[0])
+    return out
+
+
+def warrior_frames():
+    """Every frame of the Warrior's game sprite, by name. _2 is left out: the engine uses _0."""
+    out = {}
+    for d, make in (('down', warrior), ('up', warrior_back), ('left', warrior_side)):
+        out[f'{d}_0'], out[f'{d}_1'], out[f'{d}_3'] = make(0), make(1), make(3)
+        out[f'{d}_idle_0'], out[f'{d}_idle_1'] = out[f'{d}_0'], breathe(out[f'{d}_0'])
+    return out
+
+
+CLASS_FILE = 'assets/sprites/characters/classes.sprite'
+CLASS_FRAMES = {'warrior': warrior_frames}
+
+
+def sprites():
+    """The class sprites for the game, 24x26; right is the mirror of left."""
+    out = []
+    for cid, make in CLASS_FRAMES.items():
+        frames = make()
+        text = sprite_text(f'hero_{cid}', 24, 26, list(frames.items()),
+                           f'The {cid.replace("_", " ")}: walk in four steps (_2 is _0), idle breathing.\n'
+                           'Hair u U n, skin k s S and cloth b B c take the player\'s colours.')
+        for name in frames:
+            if name.startswith('left_'):
+                text += f'frame right_{name[5:]} = mirror {name}\n'
+        out.append((CLASS_FILE, text))
+    return out
 
 
 def figures(view='down'):

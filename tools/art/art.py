@@ -5,16 +5,17 @@
     python3 tools/art/art.py preview hero OUT.png [--scale N] [--back]   the eight classes (needs Pillow)
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects. Standard library only, except the preview.
+Groups: terrain, objects, classes. Standard library only, except the preview.
 """
 import os
 import sys
 
 import common
+import hero
 import objects
 import terrain
 
-GROUPS = {'terrain': terrain, 'objects': objects}
+GROUPS = {'terrain': terrain, 'objects': objects, 'classes': hero}
 
 
 def generated(groups):
@@ -25,7 +26,7 @@ def generated(groups):
             path = os.path.join(common.ROOT, rel)
             if rel not in out:
                 out[rel] = open(path).read() if os.path.exists(path) else ''
-            out[rel] = common.replace_block(out[rel], block)
+            out[rel] = common.replace_block(out[rel], block).lstrip('\n')
     return out
 
 
@@ -80,6 +81,8 @@ def battle(out):
     scene = [r[:] for r in ground]
     enemy = first_frame('assets/sprites/monsters/vale.sprite', 'bramblehog')
     for fx in (146, 192, 238):
+        if fx == 192:                                   # the chosen target
+            common.stamp(scene, fx - 14, 116 - 5, [''.join(r) for r in battlefield.target_ring(0)])
         common.stamp(scene, fx - 12, 116 - 4, [''.join(r) for r in sh['shadow_enemy']])
         common.stamp(scene, fx - 16, 116 - 32, enemy)
     for cid, (fx, fy) in (('warrior', (100, 190)), ('mage', (152, 184)), ('thief', (204, 186)), ('priest', (256, 192))):
@@ -95,6 +98,9 @@ def battle(out):
     for name, g in sh.items():
         common.write_png(os.path.join(out, f'{name}@8.png'), g, pal, 8)
         text += common.sprite_text(name, len(g[0]), len(g), [('base', g)]) + '\n'
+    rings = [battlefield.target_ring(0), battlefield.target_ring(1)]
+    common.write_png(os.path.join(out, 'target_ring@8.png'), rings[0] + [['.'] * 28] + rings[1], pal, 8)
+    text += common.sprite_text('target_ring', 28, 8, [('f0', rings[0]), ('f1', rings[1])]) + '\n'
     open(os.path.join(out, 'shadows.sprite.txt'), 'w').write(text)
     os.makedirs(os.path.join(out, 'backs'), exist_ok=True)
     text = ''
