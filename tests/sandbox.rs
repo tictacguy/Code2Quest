@@ -4,8 +4,8 @@
 
 use code2quest::app::{App, Ctx, Mode, title};
 use code2quest::input::Act;
+use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::render::term::{Caps, ColorMode};
-use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 

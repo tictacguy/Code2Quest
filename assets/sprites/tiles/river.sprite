@@ -1,0 +1,208 @@
+# River tiles for chapter 2, stage 1. Original art.
+
+# white water racing through a narrow gorge, 3-frame loop
+sprite rapids
+size 16 16
+frame f0
+cCWWCCCCcBBBBBBB
+CWWWCCWWCcBBBBBc
+WWWCccCWWcBccCCC
+cccccBccccccCWWC
+BBccBBBBBcccCWWc
+BBBBBbbbBBBccccB
+BBBBBBbBBBBBBBBB
+BBBBcBBBBBBBBBcc
+cBBcCCccccBBBBcc
+cccCWWCccCCccccC
+CcccCCccCWWWCccC
+CcBBBcccCWWWCccC
+cBBBBBcccCWCcccc
+BBbbBBcBBBcccBBB
+BBBBBccBBBBBBBBB
+BcccccccBBBBBBbb
+frame f1
+BBBBBBBBBBBBBBcB
+BBBcccBBBBbbBBBB
+BBcCWCcBBBBBBBBB
+cCCWWCcBBcBBBBBc
+WWWWWCcccCCcBBcW
+WWcccccccCWCccWW
+WcBBBccBccCWCCWW
+cBBbBBBBBBcWWCcc
+BBBBBBBBBBcCCcBB
+BBBBBBBBBBBcBBBB
+BccBBccccBBBBBBB
+cccccCWWCcBBBBBB
+ccCCCCWWWcccCCcc
+ccCCccCWWCCCWWcc
+BccccBBcCCCCCCcc
+BBBBBBBccccccccB
+frame f2
+CcccCWCccCCCccCC
+cccBcccBBcCWCccc
+ccBBBBBBBBcccBBc
+ccBBBBBBBBBBBBBB
+ccBBBBcBBbbBBBBB
+ccccccccBBBBBBBB
+cCWCccCccBBccccc
+CWWCcccCCCCCCCCc
+CCCcBBcCWWCCWWWC
+cBBBBBBcCCCCCWWC
+BbBBBBBBccccCCCB
+bbBBBBBBBBBBBcBB
+bBBccBBBBBBBBBBB
+BBcCCCccccBBbbBB
+cccCWWWCCCcBBBBc
+CCcCWWWWCCccBccW
+
+# where the river tips over the edge; sits on top of a waterfall column
+sprite waterfall_top
+size 16 16
+frame f0
+BBBBBBBBBBBBBBBB
+BBBcBBBBBBBBBccB
+BBccBBBBBcBBBBBB
+BBBBBBBccBBBBBBB
+BcBBBBBBBBBBcBBB
+cCcBBBBcCcBBBBcC
+CWCCccCCWCCcCCWC
+WWWCWWCWWWCWWWWW
+CCWWCCCWCCWWCCWC
+BCCCcBBCCcBBcCCc
+cCWCcccCCBBbBCWB
+cCWCcBcWWcBBcCWc
+cWWCcBcCCcBBcCWc
+cCCCBBcCCccBccWc
+BCWWcBcCCcBBcCWc
+cCWCcBBCCBBBBCWc
+frame f1
+BBBBBBBBBBBBBBBB
+BBcBBBBBBBBBccBB
+BccBBBBBcBBBBBBB
+BBBBBBccBBBBBBBB
+cBBBBBBBBBBcBBBB
+cCcBBBBcCcBBBBcC
+CWCCccCCWCCcCCWC
+WWWCWWCWWCCWWWWW
+CCWWCCCWCCWWCCWC
+cCCCcbBCWBBBcCWc
+cWWCcBcCCcBBBCCB
+cCWCcBcCCcBccCWc
+cCWWBBccCccBcCWc
+cCWCcBcCCcBBcWWc
+BCCCcBBCCcBBcCCc
+cCWCcccCCBBbBCWB
+frame f2
+BBBBBBBBBBBBBBBB
+BcBBBBBBBBBccBBB
+ccBBBBBcBBBBBBBB
+BBBBBccBBBBBBBBB
+BBBBBBBBBBcBBBBc
+cCcBBBBcCcBBBBcC
+CWCCccCCWCCcCCWC
+WWWCWWCWWWCWWCWW
+CCWWCCCWCCWWCCWC
+BCWWcBcCCcBBcCWc
+cCWCcBBCCBBBBCWc
+cCWCcccCccBccCCB
+ccWCcBcCCcbBcWWc
+cCWCBBcWCcBBcCWc
+BCWccBcCCcBBcCWc
+cCCCcbBCWBBBcCWc
+
+# a curtain of falling water; repeats down a column and sideways
+sprite waterfall
+size 16 16
+frame f0
+cCWCcccCccBccCCB
+ccWCcBcCCcbBcWWc
+cCWCBBcWCcBBcCWc
+BCWccBcCCcBBcCWc
+cCCCcbBCWBBBcCWc
+cWWCcBcCCcBBBCCB
+cCWCcBcCCcBccCWc
+cCWWBBccCccBcCWc
+cCWCcBcCCcBBcWWc
+BCCCcBBCCcBBcCCc
+cCWCcccCCBBbBCWB
+cCWCcBcWWcBBcCWc
+cWWCcBcCCcBBcCWc
+cCCCBBcCCccBccWc
+BCWWcBcCCcBBcCWc
+cCWCcBBCCBBBBCWc
+frame f1
+cCWCcBcWWcBBcCWc
+cWWCcBcCCcBBcCWc
+cCCCBBcCCccBccWc
+BCWWcBcCCcBBcCWc
+cCWCcBBCCBBBBCWc
+cCWCcccCccBccCCB
+ccWCcBcCCcbBcWWc
+cCWCBBcWCcBBcCWc
+BCWccBcCCcBBcCWc
+cCCCcbBCWBBBcCWc
+cWWCcBcCCcBBBCCB
+cCWCcBcCCcBccCWc
+cCWWBBccCccBcCWc
+cCWCcBcCCcBBcWWc
+BCCCcBBCCcBBcCCc
+cCWCcccCCBBbBCWB
+frame f2
+cWWCcBcCCcBBBCCB
+cCWCcBcCCcBccCWc
+cCWWBBccCccBcCWc
+cCWCcBcCCcBBcWWc
+BCCCcBBCCcBBcCCc
+cCWCcccCCBBbBCWB
+cCWCcBcWWcBBcCWc
+cWWCcBcCCcBBcCWc
+cCCCBBcCCccBccWc
+BCWWcBcCCcBBcCWc
+cCWCcBBCCBBBBCWc
+cCWCcccCccBccCCB
+ccWCcBcCCcbBcWWc
+cCWCBBcWCcBBcCWc
+BCWccBcCCcBBcCWc
+cCCCcbBCWBBBcCWc
+
+# a floating walkway: planks lashed across two ropes, water between them
+sprite plank_float
+size 16 16
+frame base
+.nnnnnnnnnnnnn..
+nUUyUUUUUUUyUUu.
+uuuyuuuuuuuyuuu.
+...y.......y....
+..nnnnnnnnnnnnn.
+.nUyUUUUuUUyUUUu
+.uuyuuuuuuuyuuuu
+...y.......y....
+nnnnnnnnnnnnnn..
+UUUyUUUUUUUyUUu.
+uuuyuuuuuuuyuuu.
+...y.......y....
+.nnnnnnnnnnnnnn.
+nUUyUUUuUUUyUUUu
+uuuyuuuuuuuyuuuu
+...y.......y....
+
+# a flat river barge seen from above: deck planks, crates at the stern, rope at the bow
+sprite barge
+size 32 16
+frame base
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..
+.KUuuuuuuuuuuuuuuuuuuuuuuuuuuUK.
+KUuunUnnnnnnnnnnnnUnnnnnnnnnuuUK
+KuunnnnnnnnnnnUnnnnnKKKKKnnUnuuK
+KunnnnnKKKUnnnnnnnnnKnnnKnnnnnuK
+KuUUUUKLyLKUUUUUUUUUKnUnKUUUUUuK
+KuUnnnKyKyKnnnnUnnnnKUuUKKKKKnuK
+KunnnnKLyLKUnnnnnnnnKKKKKnnnKnuK
+KuUUUUUKKKUUUUUUUUUUUUUUKnUnKUuK
+KunUnnnnnnnnnnnnUnnnnnnnKUuUKUuK
+KunnnnnnnnnnUnnnnnnnnnnnKKKKKnuK
+KuuUUUUUUUUUUUUUUUUUUUUUUUUUUuuK
+KuuuUnnnnnnnnnnnnUnnnnnnnnnnuuuK
+.KuuuuuuuuuuuuuuuuuuuuuuuuuuuuK.
+..KuuuuuuuuuuuuuuuuuuuuuuuuuuK..
+...KKKKKKKKKKKKKKKKKKKKKKKKKK...
