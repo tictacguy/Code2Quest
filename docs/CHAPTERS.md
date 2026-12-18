@@ -69,3 +69,36 @@ Measured on main at 20b9eb2, 2026-12-18.
 | C10 | Reward balance | boss fight tests 3 of 3 (Pot-King at level 5-6, Archive Warden at 9, Rootmother at 12); chest reachability and value checks no | tests to add |
 
 Gaps by area: Saltmere needs a secret and a piece of lore. Thornwick needs one more piece of lore and one more NPC who reacts to progress (12 of 16 makes 75%). The Vale needs one more secret and a visible map event. The Warren needs two secrets and a piece of lore off the main path. The Archive needs lore to find and one more rare find. The Vale and Thornwick count the Hollow Wood and the interiors as part of them.
+
+## Biomes and seasons
+
+Every region keeps its own climate all year. The calendar (Thaw, Bloom, Harvest, Frost) is only a calendar: it never changes how a map looks. A new map takes the climate of the region it belongs to, and a new region picks one from the list below.
+
+### Maps today
+
+| Map | Biome | Season and look |
+|---|---|---|
+| saltmere | Fishing island | Summer: pale sand, turquoise sea, low dawn light |
+| thornwick | Country village | Late spring: tall barley turning gold, hedges in flower |
+| inn, shop, chapel, hal_house | Village interiors | Neutral, warm lamp and hearth light |
+| vale | Hills and farmland | Late spring on the fields and pasture; the woods and marsh towards the Hollow may lean towards autumn |
+| rootmother_hollow | Old wood and marsh | Autumn all year: rust leaves, moss, low mist |
+| warren | Goblin burrow | Neutral and earthy, moss |
+| archive_gate | Ruin in the open, north of the river | Early autumn: grey stone, red ivy |
+| archive_1, archive_2, archive_3, archive_vault | Ruins and crypts | Cold, moss, still water, teal and gold rune light |
+| narrows | Gorge in the eastern mountains | Winter on the heights: snow on the peaks, late autumn on the valley floor, falls that never freeze |
+| tallyweir_1, tallyweir_2, tallyweir_3 | Scribes' dam | Wet stone, cold, green light |
+| hermit_cave | Cave behind the falls | Neutral, old smoke, cold |
+
+The story runs from the summer sea in the west to the spring farmland, north and east to the autumn wood and the ruins, and into the first winter in the Narrows. Chapter 2 comes down to the summer sea again, in the east.
+
+### Biomes for later chapters
+
+| Biome | Chapter | Look |
+|---|---|---|
+| Salt coast and Gullmouth | 2 | Summer sea, white salt pans, wooden piers, a teal fog bank offshore |
+| The Brinecut | 2 | Salt caves: white and pink crystal, dripping water, damp cold |
+| The Ninefathom Light | 2 | Half-drowned lighthouse, barnacles and weed; a lantern room where the light and the dust hang still |
+| Northern highlands | 3 | Deep winter: snow-heavy pines, a frozen lake, the third archive under the ice |
+| The turning wood | 3 | A wood tied to MUTATIO where the season changes from one stretch to the next |
+| The hot south (optional) | later | Red canyons, volcanic ground and hot springs, tied to IGNIS |
