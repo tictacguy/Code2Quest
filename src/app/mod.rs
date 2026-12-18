@@ -697,8 +697,13 @@ impl App {
         let t = &self.ctx.theme;
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
+        // Windows over the field open over the map, never over the sidebar.
+        let mut room = area;
         for m in &self.stack[start..] {
-            m.draw(self, buf, area);
+            m.draw(self, buf, room);
+            if matches!(m, Mode::Explore) {
+                room = view::layout(area).0;
+            }
         }
         if let Some((text, _)) = &self.toast {
             let w = (text.chars().count() as u16 + 4).min(area.width);

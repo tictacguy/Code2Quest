@@ -1,0 +1,58 @@
+# Favicon for the web version: the rune-teal 2 of the logo on a plum tile. Original art.
+# Render: c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png
+#         c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png
+sprite favicon
+size 32 32
+frame base
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+KKPPPPPPPPPPPPPPPPPPPPPPPPPPPPKK
+KPpppppppppppppppppppppppppppppK
+KPpppppppppppppppppppppppppppppK
+KPppppppKKKKKKKKKKKKKKKppppppppK
+KPpppppKKCCCCCCCCCCCCTKKpppppppK
+KPpppppKCTWWTTTTTTTTTTTKKppppppK
+KPpppppKCTTTTTTTTTTTTTtbKKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKTtttttttttTTTTtbbKpppppK
+KPpppppKKbbbbbbbbbCTTTtbbKpppppK
+KPppppppKKbbbbbbbbCTTTtbbKpppppK
+KPpppppKKKKKKKKKKKCTTTtbbKpppppK
+KPpppppKCCCCCCCCCCTTTTtbbKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKCTTTTttttttttttbbKpppppK
+KPpppppKCTTTtbbbbbbbbbbbbKpppppK
+KPpppppKCTTTtbbbbbbbbbbbbKpppppK
+KPpppppKCTTTtbbKKKKKKKKKKKpppppK
+KPpppppKCTTTTCCCCCCCCCTKKppppppK
+KPpppppKCTTTTTTTTTTTTTtbKKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKCTTTTTTTTTTTTTtbbKpppppK
+KPpppppKTttttttttttttttbbKpppppK
+KPpppppKKbbbbbbbbbbbbbbbbKpppppK
+KPppppppKKbbbbbbbbbbbbbbbKpppppK
+KPpppppppKKKKKKKKKKKKKKKKKpppppK
+KPpppppppppppppppppppppppppppppK
+KKppppppppppppppppppppppppppppKK
+KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK
+
+sprite favicon_small
+size 16 16
+frame base
+KKKKKKKKKKKKKKKK
+KPPPKKKKKKKKPPPK
+KPpKKWCCCCTKKppK
+KPpKCTTTTTTTKKpK
+KPpKTttttTTtbKpK
+KPpKKbbbbCTtbKpK
+KPpKCCCCCTTtbKpK
+KPpKCTTTTTTtbKpK
+KPpKCTTtttttbKpK
+KPpKCTtbbbbbbKpK
+KPpKCTTCCCCTKKpK
+KPpKCTTTTTTtbKpK
+KPpKTtttttttbKpK
+KPpKKbbbbbbbbKpK
+KPppKKKKKKKKKKpK
+KKKKKKKKKKKKKKKK
