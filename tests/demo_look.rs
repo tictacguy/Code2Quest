@@ -7,17 +7,14 @@ use code2quest::content::Content;
 use code2quest::input::Keymap;
 use code2quest::render::Art;
 
-/// The real content, with the default tunic made red.
+/// The real content, with the default tunic (Sea Blue) made red: its whole `recolor` line
+/// is replaced, whatever colours it has today.
 fn red_by_default() -> Assets {
     let files = Assets::embedded()
         .under("", "")
         .map(|(p, t)| {
             let t = if p == "data/appearance.toml" {
-                t.replacen(
-                    "id = \"tunic_blue\"\nname = \"Sea Blue\"\npart = \"tunic\"\nrecolor = []",
-                    "id = \"tunic_blue\"\nname = \"Sea Blue\"\npart = \"tunic\"\nrecolor = [[\"b\", \"r\"]]",
-                    1,
-                )
+                make_red(t)
             } else {
                 t.to_string()
             };
@@ -25,6 +22,27 @@ fn red_by_default() -> Assets {
         })
         .collect::<Vec<(String, String)>>();
     Assets::from_files(files)
+}
+
+fn make_red(text: &str) -> String {
+    let start = text
+        .find("id = \"tunic_blue\"")
+        .expect("appearance.toml has the tunic_blue entry");
+    let end = text[start..]
+        .find("[[appearance]]")
+        .map_or(text.len(), |e| start + e);
+    let line = text[start..end]
+        .lines()
+        .find(|l| l.starts_with("recolor"))
+        .expect("tunic_blue has a recolor line");
+    let at = start + text[start..end].find(line).unwrap();
+    let red = format!(
+        "{}recolor = [[\"b\", \"r\"]]{}",
+        &text[..at],
+        &text[at + line.len()..]
+    );
+    assert_ne!(red, text, "the default tunic was changed");
+    red
 }
 
 #[test]
