@@ -27,8 +27,14 @@ impl Title {
             .clone()
             .or_else(|| ctx.store.as_ref().and_then(|s| s.recovered.clone()))
             .unwrap_or_default();
+        // With a save, the cursor starts on Continue.
+        let has_save = ctx
+            .store
+            .as_ref()
+            .and_then(|s| s.latest().ok().flatten())
+            .is_some();
         Title {
-            cursor: 0,
+            cursor: usize::from(has_save),
             age: 0,
             note,
         }
@@ -41,11 +47,18 @@ impl Title {
             .as_ref()
             .and_then(|s| s.latest().ok().flatten())
             .is_some();
-        let mut v = Vec::new();
+        // The order of the spec's main menu; Continue only when there is something to continue.
+        let mut v = vec!["New Game"];
         if has_save {
             v.push("Continue");
         }
-        v.extend(["New Game", "Load Game", "Settings", "Quit"]);
+        v.extend([
+            "Load Game",
+            "Settings",
+            "AI Configuration",
+            "Credits",
+            "Exit",
+        ]);
         v
     }
 
@@ -79,6 +92,14 @@ impl Title {
                     note: String::new(),
                 })),
                 "Settings" => app.queue.push(Mode::Settings(SettingsUi::new(true))),
+                "AI Configuration" => app
+                    .queue
+                    .push(Mode::AiSettings(super::aisettings::AiSettings::new(true))),
+                "Credits" => app.queue.push(Mode::Card(super::Card::new(
+                    super::CardKind::Credits,
+                    "Credits",
+                    super::title_credits(),
+                ))),
                 _ => app.quit = true,
             },
             _ => {}
@@ -148,37 +169,32 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
     let art = &app.ctx.art;
     let w = area.width as i32;
     let h = area.height as i32 * 2;
-    let big = w >= 132 && h >= 68;
-    let scale = if big { 1 } else { 2 };
+    // Pixel for pixel when there is room for the logo and a good strip of the scene; on small
+    // terminals everything is drawn twice as large and halved.
+    let scale = if w >= 100 && h >= 44 { 1 } else { 2 };
     let (cw, ch) = (w * scale, h * scale);
     let mut c = Canvas::new(cw as usize, ch as usize, INK);
     if let Some(scene) = art.sprite("title_scene") {
         let frame = scene.frame_or_first("base");
-        // Fill the sides with the scene's edge colours so wide terminals look intentional.
-        let sx = (cw - scene.width as i32) / 2;
-        let sy = (ch - scene.height as i32).max(0);
-        for y in 0..scene.height {
-            let left = frame.pixels[y * scene.width]
+        let (sw, sh) = (scene.width as i32, scene.height as i32);
+        // Centred and cropped at the sides, standing on the bottom; beyond its edges the
+        // scene's own border pixels continue, so wide and tall terminals look intentional.
+        let sx = (cw - sw) / 2;
+        let sy = ch - sh;
+        let px = |x: i32, y: i32| {
+            frame.pixels[(y.clamp(0, sh - 1) * sw + x.clamp(0, sw - 1)) as usize]
                 .map(|i| art.palette.colors[i as usize])
-                .unwrap_or(INK);
-            let right = frame.pixels[y * scene.width + scene.width - 1]
-                .map(|i| art.palette.colors[i as usize])
-                .unwrap_or(INK);
-            for x in 0..sx.max(0) {
-                c.set(x, sy + y as i32, left);
-            }
-            for x in (sx + scene.width as i32)..cw {
-                c.set(x, sy + y as i32, right);
+                .unwrap_or(INK)
+        };
+        for y in 0..ch {
+            for x in 0..cw {
+                c.set(x, y, px(x - sx, y - sy));
             }
         }
-        let top = frame.pixels[0]
-            .map(|i| art.palette.colors[i as usize])
-            .unwrap_or(INK);
-        c.fill_rect(0, 0, cw, sy, top);
-        c.draw_frame(&art.palette, scene, frame, sx, sy, DrawOpts::default());
     }
-    let logo = art.sprite("logo");
-    if let Some(l) = logo {
+    // The big logo only where it leaves most of the scene in view.
+    let name = if h >= 88 { "logo" } else { "logo_small" };
+    if let Some(l) = art.sprite(name).or_else(|| art.sprite("logo")) {
         let lx = (cw - l.width as i32) / 2;
         // The logo floats gently.
         let bob = if (age / 30).is_multiple_of(2) { 0 } else { 1 };

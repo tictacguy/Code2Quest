@@ -1497,12 +1497,13 @@ pub struct SettingsUi {
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: [&str; 5] = [
+const SETTINGS_ROWS: [&str; 6] = [
     "Text speed",
     "Battle speed",
     "Map zoom",
     "Display",
     "Effects",
+    "AI",
 ];
 
 impl SettingsUi {
@@ -1519,6 +1520,12 @@ impl SettingsUi {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
+            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == 5 => {
+                app.queue
+                    .push(Mode::AiSettings(super::aisettings::AiSettings::new(
+                        self.full_screen,
+                    )));
+            }
             Some(Act::Left | Act::Right | Act::Confirm) => {
                 let d = if act == Some(Act::Left) { -1 } else { 1 };
                 let mut s = app.ctx.settings.clone();
@@ -1542,7 +1549,7 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 56, 11);
+        let rect = ui::centered(area, 60, 12);
         let inner = t.frame(buf, rect, "Settings");
         let values = [
             s.text_speed.clone(),
@@ -1550,6 +1557,7 @@ impl SettingsUi {
             s.zoom.clone(),
             s.display.clone(),
             if s.effects { "on".into() } else { "off".into() },
+            app.ai.status(),
         ];
         for (k, (label, value)) in SETTINGS_ROWS.iter().zip(values).enumerate() {
             let mut line = t.row(format!("{label:<16}"), k == self.cursor, true);
@@ -1569,10 +1577,10 @@ impl SettingsUi {
             detected.label(),
             if detected.unicode { "" } else { ", no Unicode" }
         );
-        buf.set_stringn(inner.x, inner.y + 6, info, inner.width as usize, t.dim());
+        buf.set_stringn(inner.x, inner.y + 7, info, inner.width as usize, t.dim());
         buf.set_stringn(
             inner.x,
-            inner.y + 8,
+            inner.y + 9,
             "Left/Right to change. Saved automatically.",
             inner.width as usize,
             t.dim(),

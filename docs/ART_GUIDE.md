@@ -104,3 +104,75 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for small terminals.
 - `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+
+## Maps in layers
+
+Maps are drawn in three layers. The engine reads `layer` and the other fields below from `data/tiles.toml`; the art only has to follow the names, sizes, frames and anchors here.
+
+### Ground
+
+Ground tiles are textures. Where two kinds of ground meet, the engine draws an organic, slightly irregular border on its own (no hand-made edge tiles needed), so:
+
+- A ground sprite is 16x16 and **must tile with itself and with all its own variants** in every direction. Nothing may touch an edge unless it continues on the opposite edge.
+- Variants are frames `v0 v1 v2 v3` (as many as listed). The engine picks one per tile, so large areas never repeat. Variants share the same base colours and density; they differ in small details.
+- No outlines, no shading that implies a tile border, no light/dark gradient across the tile.
+- Water and swamp are animated: frames `f0 f1 f2`, each seamless. Keep motion small (a few highlight clusters drifting by 1 to 2 pixels). The engine adds foam where water meets land.
+
+| Sprite | Frames | Notes |
+|---|---|---|
+| `grass` | v0 v1 v2 v3 | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
+| `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
+| `path` | v0 v1 v2 | packed earth, `U n` with `u` specks |
+| `sand` | v0 v1 v2 | pale sand, `n L` with `Y` grains |
+| `cobble` | v0 v1 v2 v3 | rounded village cobbles in warm grey, irregular sizes, dark joints, not a grid |
+| `field` | v0 | crop rows (barley), rows run horizontally and line up across tiles |
+| `floor_wood` | v0 v1 | planks running horizontally, joints staggered |
+| `floor_stone` | v0 v1 | large flagstones |
+| `dfloor` | v0 v1 v2 | dungeon floor (keep the current look, add variants) |
+| `water` | f0 f1 f2 | deep blue water |
+| `swamp` | f0 f1 f2 | murky green-brown water |
+
+**Decals** (`decals.sprite`, transparent, at most 8x8): small details the engine scatters on ground, never across a border. `tuft_a tuft_b tuft_c`, `flowers_white flowers_yellow flowers_violet flowers_red`, `clover`, `pebbles_a pebbles_b`, `crack_a crack_b`, `moss`, `leaf`, `mushroom`, `shell`, `puddle`, `lily`, `reeds`. One frame `base` each.
+
+### Objects
+
+Objects stand on the ground and are drawn with transparency (`.` around them). The engine puts the right ground underneath (whatever surrounds the tile), a soft shadow at the base, and sorts objects and characters by their feet so a character can walk behind a tree.
+
+- **Anchor:** the sprite's bottom row sits on the bottom row of its tile, centred horizontally. Objects can be wider or taller than 16 pixels and overlap the tiles around them (a tree's crown hangs over the tile above).
+- The shadow is drawn by the engine: do not paint a shadow on the ground around an object.
+- Outline objects like characters (rule 2).
+
+| Sprite | Size | Notes |
+|---|---|---|
+| `tree_a`, `tree_b` | 32x40 | broadleaf trees, round full crowns, visible trunk base 4 to 6 px wide |
+| `pine_a`, `pine_b` | 24x40 | conifers |
+| `bush` | 16x16 | |
+| `rock` | 16x16 | |
+| `stump` | 16x16 | |
+| `mountain` | 32x32 | overworld peak |
+| `hill` | 32x24 | |
+| `cliff` | 16x16 | rock face (a wall of rock) |
+| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor` | up to 32x32 | overworld landmarks |
+| `barrel`, `crate`, `pot` | 16x16 | |
+| `crates` | 16x24 | stacked crates |
+| `well` | 24x28 | stone well with a little roof and a bucket |
+| `lamp` | 16x32 | street lamp, frames `f0 f1` (flame flickers) |
+| `statue` | 16x28 | the hooded stone figure holding a book |
+| `fountain` | 32x32 | frames `f0 f1` |
+| `flowerbed`, `hedge` | 16x16 | |
+| `bench` | 16x16 | |
+| `signpost` | 16x20 | |
+| `bridge_h`, `bridge_v`, `dock` | 16x16 | walkable wood over water: drawn without a shadow, opaque where the planks are |
+| interior: `counter`, `shelf`, `table`, `chair`, `bed`, `altar`, `pew`, `rug` | 16x16 | |
+| interior: `bookshelf` | 16x24 | |
+| interior: `hearth` | 16x24 | frames `f0 f1` |
+
+### Structures
+
+Buildings are made of pieces the engine joins by looking at the neighbours (autotiling).
+
+- **Roofs** `roof_red`, `roof_blue`: 16x16 frames `tl t tr l c r bl b br`. In a map a roof is a block of tiles; the top row uses `tl t tr`, the inner rows `l c r`, the bottom row (the eave that hangs over the wall) `bl b br`. Seen from the front and above: a pitched roof with volume. The ridge is along the top edge, slopes darken toward the eave, shingle rows are visible, the side edges show the roof's thickness, the eave casts a dark band at its very bottom. `t`, `c` and `b` must repeat horizontally without seams; `l` and `c` vertically too.
+- **Chimney** `chimney`: 16x24, drawn by the engine on some top-row roof tiles, its bottom 8 rows over the roof.
+- **Walls** `wall_wood`, `wall_stone`: 16x16 frames `l c r`. The front face of a house under the eave: a darker band at the top (eave shadow), a foundation course of stones at the bottom, timber framing on wood walls. `c` repeats horizontally.
+- **Wall overlays** `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`: 16x16, transparent where the wall shows through. The engine draws the wall piece first, then the overlay. A door has a frame and a stone step; a window has a frame, shutters and warm light; a sign hangs from a bracket.
+- **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile.

@@ -623,6 +623,66 @@ pub struct TileDef {
     pub tall: bool,
     #[serde(default)]
     pub counter: bool,
+
+    // How the tile is drawn (see "Maps in layers" in docs/ART_GUIDE.md).
+    #[serde(default)]
+    pub layer: Layer,
+    /// Ground: the blend group (default: the tile's own id). Tiles of one terrain never show
+    /// a border between them.
+    #[serde(default)]
+    pub terrain: Option<String>,
+    /// Ground: higher terrains spread over lower ones where they meet.
+    #[serde(default)]
+    pub priority: i32,
+    /// Ground: meets other blending ground with an organic border (off: a straight edge).
+    #[serde(default)]
+    pub blend: bool,
+    /// Ground: palette key of the thin rim where this terrain lies over a lower one.
+    #[serde(default)]
+    pub edge: Option<char>,
+    /// Ground: small details scattered on it, with the chance per tile.
+    #[serde(default)]
+    pub decals: Vec<(String, f32)>,
+    /// Objects and structures: the ground drawn underneath (default: from the neighbours).
+    #[serde(default)]
+    pub ground: Option<String>,
+    /// Objects: other sprites to pick from, so a forest is not one tree repeated.
+    #[serde(default)]
+    pub alt: Vec<String>,
+    /// Objects: nudge each one a little, for a natural look in dense groups.
+    #[serde(default)]
+    pub jitter: bool,
+    /// Objects: a soft shadow at the base (default: when the tile blocks the way).
+    #[serde(default)]
+    pub shadow: Option<bool>,
+    /// Structures: how pieces join their neighbours.
+    #[serde(default)]
+    pub autotile: Option<Autotile>,
+    /// Roofs: the bottom row, the eave over the wall.
+    #[serde(default)]
+    pub eave: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Layer {
+    #[default]
+    Ground,
+    Object,
+    Structure,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Autotile {
+    /// Frames tl t tr / l c r / bl b br.
+    Roof,
+    /// Frames l c r.
+    Wall,
+    /// Drawn over the wall piece of its neighbours (doors, windows, signs).
+    Overlay,
+    /// Frames post n e s w.
+    Fence,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]

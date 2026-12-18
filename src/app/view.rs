@@ -1,6 +1,7 @@
 //! Drawing the exploration screen: the map as pixel art (or as text on simple terminals), the
 //! party and NPCs, day and night light, and the sidebar.
 
+use super::mapdraw::Item;
 use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
@@ -126,35 +127,19 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
     };
 
-    let anim = if (app.frame / 16).is_multiple_of(2) {
-        "f0"
-    } else {
-        "f1"
-    };
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
     let x1 = (cam_x + cw).div_euclid(TILE);
     let y1 = (cam_y + ch).div_euclid(TILE);
-    let plain = DrawOpts::default();
-    for ty in y0..=y1 {
-        for tx in x0..=x1 {
-            let Some(idx) = f.tile(tx, ty) else {
-                continue;
-            };
-            let def = content.tile(idx);
-            if let Some(sp) = art.sprite(&def.sprite) {
-                c.draw(
-                    &art.palette,
-                    sp,
-                    anim,
-                    tx * TILE - cam_x,
-                    ty * TILE - cam_y,
-                    plain,
-                );
-            }
-        }
-    }
-    // Chests: closed until opened; hidden ones only show once found.
+    let win = (x0, y0, x1, y1);
+    let mut painter = super::mapdraw::Painter::new(art, content, f, app.frame);
+    painter.prepare(x0, y0, x1, y1);
+    painter.paint_ground(&mut c, cam_x, cam_y);
+    painter.paint_decals(&mut c, cam_x, cam_y, win);
+    painter.paint_structures(&mut c, cam_x, cam_y, win);
+
+    // Objects, chests and people, sorted by their feet so nearer ones overlap.
+    let mut items = painter.objects(win);
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
         if chest.hidden && !opened {
@@ -162,26 +147,27 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         }
         let name = if opened { "chest_open" } else { "chest_closed" };
         if let Some(sp) = art.sprite(name) {
-            c.draw(
-                &art.palette,
-                sp,
-                "base",
-                chest.at.0 * TILE - cam_x,
-                chest.at.1 * TILE - cam_y,
-                plain,
-            );
+            let feet = chest.at.1 * TILE + TILE;
+            items.push(Item {
+                feet,
+                x: chest.at.0 * TILE + TILE / 2 - sp.width as i32 / 2,
+                y: feet - sp.height as i32,
+                sprite: name.into(),
+                frame: "base".into(),
+                recolor: Vec::new(),
+                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
+            });
         }
     }
-
-    // People, drawn top to bottom so nearer ones overlap.
-    struct Figure {
-        sprite: String,
-        recolor: Vec<(u8, u8)>,
-        x: i32,
-        y: i32,
-        frame: String,
-    }
-    let mut figures: Vec<Figure> = Vec::new();
+    let person = |sprite: &str, recolor: Vec<(u8, u8)>, x: i32, y: i32, frame: String| Item {
+        feet: y + TILE,
+        x,
+        y,
+        sprite: sprite.to_string(),
+        frame,
+        recolor,
+        shadow: Some((x + TILE / 2, y + TILE - 1, 5)),
+    };
     for n in &f.npcs {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
@@ -189,40 +175,24 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         let (ox, oy) = step_offset(n.facing, n.step_anim, 6);
         let stepping = n.step_anim > 0 && n.step_anim < 4;
         let idle_bob = n.wander == 0 && (app.frame / 24 + n.home.0 as u64).is_multiple_of(4);
-        figures.push(Figure {
-            sprite: def.sprite.clone(),
-            recolor: recolor_map(art, &def.recolor),
-            x: n.x * TILE + ox,
-            y: n.y * TILE + oy,
-            frame: dir_frame(n.facing, stepping || idle_bob),
-        });
+        items.push(person(
+            &def.sprite,
+            recolor_map(art, &def.recolor),
+            n.x * TILE + ox,
+            n.y * TILE + oy,
+            dir_frame(n.facing, stepping || idle_bob),
+        ));
     }
     let hero = g.hero();
     let alt = walking.is_some() && g.steps % 2 == 1;
-    figures.push(Figure {
-        sprite: hero.sprite.clone(),
-        recolor: recolor_map(art, &hero.recolor),
-        x: px,
-        y: py,
-        frame: dir_frame(g.facing, alt),
-    });
-    figures.sort_by_key(|fig| fig.y);
-    for fig in &figures {
-        if let Some(sp) = art.sprite(&fig.sprite) {
-            let opts = DrawOpts {
-                recolor: Some(&fig.recolor),
-                ..Default::default()
-            };
-            c.draw(
-                &art.palette,
-                sp,
-                &fig.frame,
-                fig.x - cam_x,
-                fig.y - cam_y,
-                opts,
-            );
-        }
-    }
+    items.push(person(
+        &hero.sprite,
+        recolor_map(art, &hero.recolor),
+        px,
+        py,
+        dir_frame(g.facing, alt),
+    ));
+    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
 
     // Light: dark maps get a lantern circle around the party; outdoors follows the clock.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);

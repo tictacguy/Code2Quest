@@ -48,6 +48,7 @@ fn top(app: &App) -> &'static str {
         Some(Mode::Battle(_)) => "battle",
         Some(Mode::Card(_)) => "card",
         Some(Mode::Settings(_)) => "settings",
+        Some(Mode::AiSettings(_)) => "ai settings",
         None => "none",
     }
 }

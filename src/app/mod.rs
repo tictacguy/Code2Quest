@@ -6,9 +6,11 @@
 //! code renders to the terminal and to the test backend used for screenshots.
 
 pub mod ai;
+pub mod aisettings;
 pub mod battle;
 pub mod demo;
 pub mod explore;
+pub mod mapdraw;
 pub mod menu;
 pub mod settings;
 pub mod talk;
@@ -198,6 +200,7 @@ pub enum Mode {
     Battle(Box<battle::BattleUi>),
     Card(Card),
     Settings(menu::SettingsUi),
+    AiSettings(aisettings::AiSettings),
 }
 
 impl Mode {
@@ -208,6 +211,7 @@ impl Mode {
             Mode::Card(c) => c.kind.full_screen(),
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
+            Mode::AiSettings(s) => s.full_screen,
             _ => false,
         }
     }
@@ -225,6 +229,7 @@ impl Mode {
             Mode::Battle(b) => b.key(app, act),
             Mode::Card(c) => c.key(app, act),
             Mode::Settings(s) => s.key(app, act),
+            Mode::AiSettings(s) => s.key(app, act, key),
         }
     }
 
@@ -262,6 +267,7 @@ impl Mode {
             Mode::Battle(b) => b.draw(app, buf, area),
             Mode::Card(c) => c.draw(app, buf, area),
             Mode::Settings(s) => s.draw(app, buf, area),
+            Mode::AiSettings(s) => s.draw(app, buf, area),
         }
     }
 }
@@ -372,6 +378,21 @@ impl Card {
             .wrap(Wrap { trim: false })
             .render(inner, buf);
     }
+}
+
+/// Credits from the title screen.
+pub fn title_credits() -> Vec<String> {
+    vec![
+        "Code2Quest: The Eternal Codex".into(),
+        "".into(),
+        "Story, design, code and pixel art made for this project.".into(),
+        "No assets from other games.".into(),
+        "".into(),
+        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
+        "Optional dialogue by a local model through Ollama.".into(),
+        "".into(),
+        "Free software under the MIT licence.".into(),
+    ]
 }
 
 fn credits() -> Vec<String> {

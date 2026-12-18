@@ -838,7 +838,7 @@ impl BattleUi {
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let (horizon, ground) = stage(ch);
         // Enemies share the left of the field; when they crowd, every other one steps back.
-        let region = cw - 36;
+        let region = cw - 40;
         let n = enemies.len().max(1) as i32;
         let slot = region / n;
         for (k, i) in enemies.iter().enumerate() {
@@ -847,8 +847,9 @@ impl BattleUi {
                 .map(|s| (s.width as i32, s.height as i32))
                 .unwrap_or((32, 32));
             let cx = 4 + slot * k as i32 + slot / 2;
+            // Crowded lines stand in two ranks: every other enemy a clear step back.
             let back = slot < w && k % 2 == 1;
-            let feet = if back { ground - 9 } else { ground - 3 };
+            let feet = if back { ground - 16 } else { ground - 3 };
             out[*i] = (cx - w / 2, feet - h, w, h);
         }
         // The party stands in a slanting file on the right, the leader furthest back.
@@ -978,6 +979,9 @@ impl BattleUi {
                 blend = Some((Rgb(0xfb, 0xf6, 0xe9), 0.35));
             } else if u.side == Side::Party && self.shown_hp[i] <= 0 {
                 blend = Some((INK, 0.55));
+            } else if u.side == Side::Enemy && pos[i].1 + pos[i].3 < stage(ch).1 - 10 {
+                // The back rank sits a little in the haze.
+                blend = Some((INK, 0.18));
             } else if u.has(Status::Sleep) || u.has(Status::Stun) {
                 blend = Some((ui::VIOLET, 0.25));
             } else if u.has(Status::Poison) {

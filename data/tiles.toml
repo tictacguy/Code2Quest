@@ -2,6 +2,8 @@
 # walk: can the party step on it. encounter: battle rate multiplier on this tile (1.0 = normal).
 # glyph and color are for the ASCII renderer (color is a palette name).
 # tall: drawn as an obstacle that blocks sight. counter: you can talk across it.
+# layer, terrain, priority, blend, edge, decals, ground, alt, jitter, shadow, autotile, eave:
+# how the tile is drawn; see "Maps in layers" in docs/ART_GUIDE.md.
 
 [[tile]]
 id = "grass"
@@ -10,6 +12,12 @@ walk = true
 encounter = 1.0
 glyph = "."
 color = "leaf"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "G"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
 
 [[tile]]
 id = "grass_flowers"
@@ -18,6 +26,12 @@ walk = true
 encounter = 1.0
 glyph = ","
 color = "sprout"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "G"
+decals = [["flowers_yellow", 0.6], ["flowers_white", 0.5], ["flowers_violet", 0.4], ["flowers_red", 0.25]]
 
 [[tile]]
 id = "grass_tall"
@@ -26,6 +40,11 @@ walk = true
 encounter = 2.0
 glyph = "\""
 color = "grass"
+layer = "ground"
+priority = 5
+blend = true
+edge = "G"
+decals = [["tuft_c", 0.4]]
 
 [[tile]]
 id = "path"
@@ -34,6 +53,11 @@ walk = true
 encounter = 0.3
 glyph = ":"
 color = "tan"
+layer = "ground"
+priority = 3
+blend = true
+edge = "u"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
 
 [[tile]]
 id = "sand"
@@ -42,6 +66,11 @@ walk = true
 encounter = 0.6
 glyph = "."
 color = "lemon"
+layer = "ground"
+priority = 2
+blend = true
+edge = "n"
+decals = [["shell", 0.12], ["pebbles_b", 0.1]]
 
 [[tile]]
 id = "water"
@@ -51,6 +80,10 @@ encounter = 0.0
 glyph = "~"
 color = "deep"
 water = true
+layer = "ground"
+priority = 0
+blend = true
+decals = [["lily", 0.03]]
 
 [[tile]]
 id = "bridge_h"
@@ -59,6 +92,9 @@ walk = true
 encounter = 0.2
 glyph = "="
 color = "oak"
+layer = "object"
+ground = "water"
+shadow = false
 
 [[tile]]
 id = "bridge_v"
@@ -67,6 +103,9 @@ walk = true
 encounter = 0.2
 glyph = "H"
 color = "oak"
+layer = "object"
+ground = "water"
+shadow = false
 
 [[tile]]
 id = "tree"
@@ -76,6 +115,7 @@ encounter = 0.0
 glyph = "T"
 color = "leaf"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "forest"
@@ -85,6 +125,8 @@ encounter = 1.5
 glyph = "&"
 color = "pine"
 tall = true
+layer = "object"
+jitter = true
 
 [[tile]]
 id = "pine"
@@ -94,6 +136,7 @@ encounter = 0.0
 glyph = "A"
 color = "pine"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "mountain"
@@ -103,6 +146,7 @@ encounter = 0.0
 glyph = "^"
 color = "stone-3"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "hill"
@@ -111,6 +155,7 @@ walk = true
 encounter = 1.2
 glyph = "n"
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "rock"
@@ -119,6 +164,7 @@ walk = false
 encounter = 0.0
 glyph = "o"
 color = "stone-3"
+layer = "object"
 
 [[tile]]
 id = "bush"
@@ -127,6 +173,7 @@ walk = false
 encounter = 0.0
 glyph = "*"
 color = "leaf"
+layer = "object"
 
 [[tile]]
 id = "cliff"
@@ -136,6 +183,8 @@ encounter = 0.0
 glyph = "#"
 color = "stone-2"
 tall = true
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "field"
@@ -144,6 +193,8 @@ walk = true
 encounter = 1.3
 glyph = "%"
 color = "gold"
+layer = "ground"
+priority = 3
 
 [[tile]]
 id = "swamp"
@@ -152,6 +203,11 @@ walk = true
 encounter = 1.6
 glyph = ","
 color = "lagoon"
+layer = "ground"
+priority = 1
+blend = true
+edge = "t"
+decals = [["reeds", 0.3], ["lily", 0.2]]
 
 [[tile]]
 id = "ow_village"
@@ -160,6 +216,7 @@ walk = true
 encounter = 0
 glyph = "V"
 color = "gold"
+layer = "object"
 
 [[tile]]
 id = "ow_ruins"
@@ -168,6 +225,7 @@ walk = true
 encounter = 0
 glyph = "R"
 color = "stone-4"
+layer = "object"
 
 [[tile]]
 id = "ow_cave"
@@ -176,6 +234,7 @@ walk = true
 encounter = 0
 glyph = "C"
 color = "stone-3"
+layer = "object"
 
 [[tile]]
 id = "ow_shrine"
@@ -184,6 +243,7 @@ walk = true
 encounter = 0
 glyph = "S"
 color = "rune"
+layer = "object"
 
 [[tile]]
 id = "ow_signpost"
@@ -192,6 +252,7 @@ walk = false
 encounter = 0.0
 glyph = "i"
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "ow_tower"
@@ -201,6 +262,7 @@ encounter = 0.0
 glyph = "I"
 color = "stone-4"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "ow_harbor"
@@ -209,6 +271,7 @@ walk = true
 encounter = 0
 glyph = "D"
 color = "sky"
+layer = "object"
 
 [[tile]]
 id = "dfloor"
@@ -217,6 +280,8 @@ walk = true
 encounter = 1.0
 glyph = "."
 color = "stone-3"
+layer = "ground"
+decals = [["crack_b", 0.08], ["moss", 0.06]]
 
 [[tile]]
 id = "dfloor_moss"
@@ -225,6 +290,7 @@ walk = true
 encounter = 1.0
 glyph = ","
 color = "leaf"
+layer = "ground"
 
 [[tile]]
 id = "dfloor_cracked"
@@ -233,6 +299,7 @@ walk = true
 encounter = 1.0
 glyph = "."
 color = "stone-2"
+layer = "ground"
 
 [[tile]]
 id = "dwall"
@@ -242,6 +309,7 @@ encounter = 0.0
 glyph = "#"
 color = "stone-2"
 tall = true
+layer = "ground"
 
 [[tile]]
 id = "dwall_face"
@@ -251,6 +319,7 @@ encounter = 0.0
 glyph = "="
 color = "stone-3"
 tall = true
+layer = "ground"
 
 [[tile]]
 id = "dwall_cracked"
@@ -260,6 +329,7 @@ encounter = 0.0
 glyph = "="
 color = "stone-3"
 tall = true
+layer = "ground"
 
 [[tile]]
 id = "pillar"
@@ -269,6 +339,7 @@ encounter = 0.0
 glyph = "O"
 color = "stone-4"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "rune_pillar"
@@ -278,6 +349,7 @@ encounter = 0.0
 glyph = "O"
 color = "rune"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "torch"
@@ -287,6 +359,9 @@ encounter = 0.0
 glyph = "!"
 color = "flame"
 tall = true
+layer = "object"
+ground = "dwall_face"
+shadow = false
 
 [[tile]]
 id = "stairs_down"
@@ -295,6 +370,7 @@ walk = true
 encounter = 0
 glyph = ">"
 color = "stone-5"
+layer = "ground"
 
 [[tile]]
 id = "stairs_up"
@@ -303,6 +379,7 @@ walk = true
 encounter = 0
 glyph = "<"
 color = "stone-5"
+layer = "ground"
 
 [[tile]]
 id = "rubble"
@@ -311,6 +388,7 @@ walk = false
 encounter = 0.0
 glyph = "%"
 color = "stone-3"
+layer = "object"
 
 [[tile]]
 id = "bones"
@@ -319,6 +397,8 @@ walk = false
 encounter = 0.0
 glyph = ";"
 color = "stone-5"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "sealed_door"
@@ -328,6 +408,8 @@ encounter = 0.0
 glyph = "+"
 color = "violet"
 tall = true
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "sealed_door_open"
@@ -336,6 +418,8 @@ walk = true
 encounter = 0
 glyph = "/"
 color = "rune"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "pedestal"
@@ -344,6 +428,7 @@ walk = false
 encounter = 0.0
 glyph = "Y"
 color = "rune"
+layer = "object"
 
 [[tile]]
 id = "rune_plate"
@@ -352,6 +437,7 @@ walk = true
 encounter = 0
 glyph = "*"
 color = "rune"
+layer = "ground"
 
 [[tile]]
 id = "cobble"
@@ -360,6 +446,11 @@ walk = true
 encounter = 0
 glyph = "."
 color = "stone-4"
+layer = "ground"
+priority = 3
+blend = true
+edge = "2"
+decals = [["crack_a", 0.12], ["moss", 0.1], ["pebbles_b", 0.08]]
 
 [[tile]]
 id = "floor_wood"
@@ -368,6 +459,7 @@ walk = true
 encounter = 0
 glyph = "."
 color = "oak"
+layer = "ground"
 
 [[tile]]
 id = "floor_stone"
@@ -376,6 +468,7 @@ walk = true
 encounter = 0
 glyph = "."
 color = "stone-4"
+layer = "ground"
 
 [[tile]]
 id = "rug"
@@ -384,6 +477,7 @@ walk = true
 encounter = 0
 glyph = "_"
 color = "red"
+layer = "ground"
 
 [[tile]]
 id = "wall_stone"
@@ -393,6 +487,8 @@ encounter = 0.0
 glyph = "#"
 color = "stone-3"
 tall = true
+layer = "structure"
+autotile = "wall"
 
 [[tile]]
 id = "wall_wood"
@@ -402,6 +498,8 @@ encounter = 0.0
 glyph = "#"
 color = "oak"
 tall = true
+layer = "structure"
+autotile = "wall"
 
 [[tile]]
 id = "roof_red"
@@ -411,6 +509,8 @@ encounter = 0.0
 glyph = "^"
 color = "red"
 tall = true
+layer = "structure"
+autotile = "roof"
 
 [[tile]]
 id = "roof_blue"
@@ -420,6 +520,8 @@ encounter = 0.0
 glyph = "^"
 color = "deep"
 tall = true
+layer = "structure"
+autotile = "roof"
 
 [[tile]]
 id = "roof_red_edge"
@@ -429,6 +531,9 @@ encounter = 0.0
 glyph = "-"
 color = "wine"
 tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
 
 [[tile]]
 id = "roof_blue_edge"
@@ -438,6 +543,9 @@ encounter = 0.0
 glyph = "-"
 color = "night"
 tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
 
 [[tile]]
 id = "door"
@@ -446,6 +554,8 @@ walk = true
 encounter = 0
 glyph = "+"
 color = "oak"
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "window"
@@ -455,6 +565,8 @@ encounter = 0.0
 glyph = "o"
 color = "sky"
 tall = true
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "counter"
@@ -464,6 +576,7 @@ encounter = 0.0
 glyph = "="
 color = "tan"
 counter = true
+layer = "object"
 
 [[tile]]
 id = "shelf"
@@ -472,6 +585,7 @@ walk = false
 encounter = 0.0
 glyph = "["
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "bookshelf"
@@ -480,6 +594,7 @@ walk = false
 encounter = 0.0
 glyph = "["
 color = "violet"
+layer = "object"
 
 [[tile]]
 id = "bed"
@@ -488,6 +603,7 @@ walk = false
 encounter = 0.0
 glyph = "b"
 color = "cream"
+layer = "object"
 
 [[tile]]
 id = "table"
@@ -496,6 +612,7 @@ walk = false
 encounter = 0.0
 glyph = "n"
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "chair"
@@ -504,6 +621,7 @@ walk = false
 encounter = 0.0
 glyph = "h"
 color = "tan"
+layer = "object"
 
 [[tile]]
 id = "barrel"
@@ -512,6 +630,7 @@ walk = false
 encounter = 0.0
 glyph = "0"
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "crate"
@@ -520,6 +639,7 @@ walk = false
 encounter = 0.0
 glyph = "x"
 color = "tan"
+layer = "object"
 
 [[tile]]
 id = "pot"
@@ -528,6 +648,7 @@ walk = false
 encounter = 0.0
 glyph = "u"
 color = "tan"
+layer = "object"
 
 [[tile]]
 id = "well"
@@ -536,6 +657,7 @@ walk = false
 encounter = 0.0
 glyph = "O"
 color = "stone-4"
+layer = "object"
 
 [[tile]]
 id = "fence_h"
@@ -544,6 +666,8 @@ walk = false
 encounter = 0.0
 glyph = "-"
 color = "oak"
+layer = "structure"
+autotile = "fence"
 
 [[tile]]
 id = "fence_v"
@@ -552,6 +676,8 @@ walk = false
 encounter = 0.0
 glyph = "|"
 color = "oak"
+layer = "structure"
+autotile = "fence"
 
 [[tile]]
 id = "hedge"
@@ -561,6 +687,7 @@ encounter = 0.0
 glyph = "*"
 color = "pine"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "flowerbed"
@@ -569,6 +696,8 @@ walk = false
 encounter = 0.0
 glyph = "*"
 color = "red"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "lamp"
@@ -578,6 +707,7 @@ encounter = 0.0
 glyph = "!"
 color = "gold"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "hearth"
@@ -586,6 +716,8 @@ walk = false
 encounter = 0.0
 glyph = "&"
 color = "flame"
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "fountain"
@@ -594,6 +726,7 @@ walk = false
 encounter = 0.0
 glyph = "O"
 color = "sky"
+layer = "object"
 
 [[tile]]
 id = "statue"
@@ -603,6 +736,7 @@ encounter = 0.0
 glyph = "&"
 color = "stone-4"
 tall = true
+layer = "object"
 
 [[tile]]
 id = "altar"
@@ -611,6 +745,7 @@ walk = false
 encounter = 0.0
 glyph = "="
 color = "gold"
+layer = "object"
 
 [[tile]]
 id = "pew"
@@ -619,6 +754,7 @@ walk = false
 encounter = 0.0
 glyph = "="
 color = "oak"
+layer = "object"
 
 [[tile]]
 id = "sign_inn"
@@ -628,6 +764,8 @@ encounter = 0.0
 glyph = "I"
 color = "gold"
 tall = true
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "sign_weapons"
@@ -637,6 +775,8 @@ encounter = 0.0
 glyph = "W"
 color = "gold"
 tall = true
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "sign_armor"
@@ -646,6 +786,8 @@ encounter = 0.0
 glyph = "A"
 color = "gold"
 tall = true
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "sign_items"
@@ -655,6 +797,8 @@ encounter = 0.0
 glyph = "$"
 color = "gold"
 tall = true
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "chest_closed"
@@ -663,6 +807,7 @@ walk = false
 encounter = 0.0
 glyph = "="
 color = "gold"
+layer = "object"
 
 [[tile]]
 id = "chest_open"
@@ -671,6 +816,7 @@ walk = false
 encounter = 0.0
 glyph = "_"
 color = "bronze"
+layer = "object"
 
 [[tile]]
 id = "dock"
@@ -679,3 +825,6 @@ walk = true
 encounter = 0
 glyph = "="
 color = "oak"
+layer = "object"
+ground = "water"
+shadow = false

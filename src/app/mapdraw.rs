@@ -1,0 +1,585 @@
+//! Maps drawn in layers (the contract is "Maps in layers" in docs/ART_GUIDE.md):
+//!
+//! 1. Ground, pixel by pixel. Where two kinds of ground meet, the border is decided per pixel
+//!    from the four nearest tile centres plus a little noise, so it is organic and stays
+//!    close to the tile edge. Higher terrains lie over lower ones with a thin rim; water gets
+//!    lapping foam. Variants and small decals break up large areas.
+//! 2. Structures (roofs, walls, doors, fences), joined to their neighbours, and the shadows
+//!    buildings cast.
+//! 3. Objects and people together, sorted by where their feet are, each object with a soft
+//!    shadow at its base.
+
+use crate::content::{Autotile, Content, Layer, TileDef};
+use crate::field::Field;
+use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
+use crate::ui::INK;
+use std::collections::HashMap;
+
+pub const TILE: i32 = 16;
+
+/// A stable pseudo-random number for a place and a purpose.
+pub fn mix(a: i64, b: i64, salt: u64) -> u64 {
+    let mut z = (a as u64)
+        .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        .wrapping_add((b as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F))
+        .wrapping_add(salt.wrapping_mul(0x1656_67B1_9E37_79F9));
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn unit(h: u64) -> f32 {
+    (h >> 40) as f32 / (1u64 << 24) as f32
+}
+
+/// Smooth value noise in -1..1 on a 4-pixel lattice.
+fn noise(x: i32, y: i32) -> f32 {
+    let (ix, iy) = (x.div_euclid(4), y.div_euclid(4));
+    let fx = (x.rem_euclid(4) as f32 + 0.5) / 4.0;
+    let fy = (y.rem_euclid(4) as f32 + 0.5) / 4.0;
+    let s = |t: f32| t * t * (3.0 - 2.0 * t);
+    let (sx, sy) = (s(fx), s(fy));
+    let n = |a: i32, b: i32| unit(mix(a as i64, b as i64, 7));
+    let top = n(ix, iy) * (1.0 - sx) + n(ix + 1, iy) * sx;
+    let bottom = n(ix, iy + 1) * (1.0 - sx) + n(ix + 1, iy + 1) * sx;
+    (top * (1.0 - sy) + bottom * sy) * 2.0 - 1.0
+}
+
+/// What the renderer needs to know about each tile kind, looked up once per frame.
+struct Kind<'a> {
+    def: &'a TileDef,
+    sprite: Option<&'a Sprite>,
+    terrain: usize,
+    edge: Option<Rgb>,
+}
+
+pub struct Painter<'a> {
+    art: &'a Art,
+    content: &'a Content,
+    field: &'a Field,
+    kinds: Vec<Kind<'a>>,
+    /// Ground tile under each map tile, for the tiles in view (plus a margin).
+    grounds: HashMap<(i32, i32), Option<usize>>,
+    frame: u64,
+}
+
+impl<'a> Painter<'a> {
+    pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
+        let mut names: Vec<String> = Vec::new();
+        let kinds = content
+            .tiles
+            .iter()
+            .map(|def| {
+                let name = def.terrain.clone().unwrap_or_else(|| def.id.clone());
+                let terrain = match names.iter().position(|n| *n == name) {
+                    Some(i) => i,
+                    None => {
+                        names.push(name);
+                        names.len() - 1
+                    }
+                };
+                Kind {
+                    def,
+                    sprite: art.sprite(&def.sprite),
+                    terrain,
+                    edge: def
+                        .edge
+                        .and_then(|k| art.palette.index(k))
+                        .map(|i| art.palette.colors[i as usize]),
+                }
+            })
+            .collect();
+        Painter {
+            art,
+            content,
+            field,
+            kinds,
+            grounds: HashMap::new(),
+            frame,
+        }
+    }
+
+    fn kind(&self, idx: usize) -> &Kind<'a> {
+        &self.kinds[idx]
+    }
+
+    fn tile(&self, tx: i32, ty: i32) -> Option<usize> {
+        self.field.tile(tx, ty)
+    }
+
+    fn layer(&self, tx: i32, ty: i32) -> Option<Layer> {
+        self.tile(tx, ty).map(|i| self.kind(i).def.layer)
+    }
+
+    /// Work out the ground under every tile of a window.
+    pub fn prepare(&mut self, x0: i32, y0: i32, x1: i32, y1: i32) {
+        for ty in (y0 - 2)..=(y1 + 2) {
+            for tx in (x0 - 2)..=(x1 + 2) {
+                let g = self.infer_ground(tx, ty);
+                self.grounds.insert((tx, ty), g);
+            }
+        }
+    }
+
+    fn infer_ground(&self, tx: i32, ty: i32) -> Option<usize> {
+        // Off the map, continue the nearest edge tile.
+        let cx = tx.clamp(0, self.field.width - 1);
+        let cy = ty.clamp(0, self.field.height - 1);
+        let idx = self.tile(cx, cy)?;
+        let d = self.kind(idx).def;
+        if d.layer == Layer::Ground {
+            return Some(idx);
+        }
+        if let Some(id) = &d.ground {
+            return self.content.tile_index.get(id).copied();
+        }
+        // Whatever ground surrounds it most; the nearest ring that has any wins.
+        for r in 1i32..=3 {
+            let mut count: Vec<(usize, i32)> = Vec::new();
+            for dy in -r..=r {
+                for dx in -r..=r {
+                    if dx.abs().max(dy.abs()) != r {
+                        continue;
+                    }
+                    let (nx, ny) = (cx + dx, cy + dy);
+                    if let Some(n) = self.tile(nx, ny)
+                        && self.kind(n).def.layer == Layer::Ground
+                    {
+                        match count.iter_mut().find(|c| c.0 == n) {
+                            Some(c) => c.1 += 1,
+                            None => count.push((n, 1)),
+                        }
+                    }
+                }
+            }
+            if let Some(best) = count
+                .into_iter()
+                .max_by_key(|(n, c)| (*c, self.kind(*n).def.priority, std::cmp::Reverse(*n)))
+            {
+                return Some(best.0);
+            }
+        }
+        None
+    }
+
+    fn ground(&self, tx: i32, ty: i32) -> Option<usize> {
+        match self.grounds.get(&(tx, ty)) {
+            Some(g) => *g,
+            None => self.infer_ground(tx, ty),
+        }
+    }
+
+    /// A frame for a tile: animation frames by time, variants by place.
+    fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
+        let n = sp.frames.len();
+        if n == 1 {
+            return &sp.frames[0];
+        }
+        if sp.frames[0].name.starts_with('f') {
+            // Slow and gentle: each frame holds for half a second.
+            return &sp.frames[(self.frame / 15) as usize % n];
+        }
+        &sp.frames[mix(tx as i64, ty as i64, 11) as usize % n]
+    }
+
+    fn texel(&self, idx: usize, tx: i32, ty: i32, wx: i32, wy: i32) -> Rgb {
+        let Some(sp) = self.kind(idx).sprite else {
+            return INK;
+        };
+        let f = self.pick(sp, tx, ty);
+        let x = wx.rem_euclid(sp.width as i32) as usize;
+        let y = wy.rem_euclid(sp.height as i32) as usize;
+        f.pixels[y * sp.width + x]
+            .map(|i| self.art.palette.colors[i as usize])
+            .unwrap_or(INK)
+    }
+
+    /// The colour of the ground at a world pixel.
+    pub fn ground_px(&self, wx: i32, wy: i32) -> Rgb {
+        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let Some(own) = self.ground(tx, ty) else {
+            return INK;
+        };
+        if !self.kind(own).def.blend {
+            return self.texel(own, tx, ty, wx, wy);
+        }
+        // The four tile centres around this pixel, weighted by closeness.
+        let (gx, gy) = (wx - TILE / 2, wy - TILE / 2);
+        let (cx, cy) = (gx.div_euclid(TILE), gy.div_euclid(TILE));
+        let fx = (gx.rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
+        let fy = (gy.rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
+        let corners = [
+            (cx, cy, (1.0 - fx) * (1.0 - fy)),
+            (cx + 1, cy, fx * (1.0 - fy)),
+            (cx, cy + 1, (1.0 - fx) * fy),
+            (cx + 1, cy + 1, fx * fy),
+        ];
+        let own_t = self.kind(own).terrain;
+        // (terrain, weight, a tile of that terrain)
+        let mut groups: [(usize, f32, usize); 4] = [(usize::MAX, 0.0, 0); 4];
+        let mut n = 0;
+        for (x, y, w) in corners {
+            let t = self
+                .ground(x, y)
+                .filter(|t| self.kind(*t).def.blend)
+                .unwrap_or(own);
+            let terr = self.kind(t).terrain;
+            match groups[..n].iter_mut().find(|g| g.0 == terr) {
+                Some(g) => g.1 += w,
+                None => {
+                    groups[n] = (terr, w, if terr == own_t { own } else { t });
+                    n += 1;
+                }
+            }
+        }
+        if n == 1 {
+            return self.texel(own, tx, ty, wx, wy);
+        }
+        let groups = &mut groups[..n];
+        groups.sort_by_key(|g| std::cmp::Reverse(self.kind(g.2).def.priority));
+        let nz = noise(wx, wy) * 0.2;
+        for g in &groups[..n - 1] {
+            let v = g.1 + nz;
+            if v > 0.5 {
+                if v < 0.58
+                    && let Some(e) = self.kind(g.2).edge
+                {
+                    return e;
+                }
+                return self.texel(g.2, tx, ty, wx, wy);
+            }
+        }
+        let low = groups[n - 1];
+        let mut col = self.texel(low.2, tx, ty, wx, wy);
+        if self.kind(low.2).def.water {
+            // Foam laps at the shore, coming and going.
+            let near = groups[..n - 1]
+                .iter()
+                .map(|g| g.1 + nz)
+                .fold(0.0f32, f32::max);
+            let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
+            let band = 0.11 + 0.04 * t.sin();
+            let pal = &self.art.palette;
+            if near > 0.5 - band * 0.45 {
+                col = pal.named("cream");
+            } else if near > 0.5 - band {
+                col = pal.named("ice");
+            }
+        }
+        col
+    }
+
+    /// Ground for the whole canvas.
+    pub fn paint_ground(&self, c: &mut Canvas, cam_x: i32, cam_y: i32) {
+        for y in 0..c.height as i32 {
+            for x in 0..c.width as i32 {
+                let col = self.ground_px(x + cam_x, y + cam_y);
+                c.set(x, y, col);
+            }
+        }
+    }
+
+    /// Small details on ground tiles away from any border.
+    pub fn paint_decals(&self, c: &mut Canvas, cam_x: i32, cam_y: i32, win: (i32, i32, i32, i32)) {
+        let (x0, y0, x1, y1) = win;
+        for ty in y0..=y1 {
+            for tx in x0..=x1 {
+                let Some(idx) = self.tile(tx, ty) else {
+                    continue;
+                };
+                let k = self.kind(idx);
+                if k.def.layer != Layer::Ground || k.def.decals.is_empty() {
+                    continue;
+                }
+                let same = [(0, -1), (1, 0), (0, 1), (-1, 0)].iter().all(|(dx, dy)| {
+                    self.ground(tx + dx, ty + dy)
+                        .is_some_and(|g| self.kind(g).terrain == k.terrain)
+                });
+                if !same {
+                    continue;
+                }
+                let mut placed = 0;
+                for (i, (name, chance)) in k.def.decals.iter().enumerate() {
+                    if placed == 2 {
+                        break;
+                    }
+                    let h = mix(tx as i64, ty as i64, 100 + i as u64);
+                    if unit(h) >= *chance {
+                        continue;
+                    }
+                    let Some(sp) = self.art.sprite(name) else {
+                        continue;
+                    };
+                    let room_x = (TILE - sp.width as i32).max(1);
+                    let room_y = (TILE - sp.height as i32).max(1);
+                    let ox = (h >> 8) as i32 % room_x;
+                    let oy = (h >> 16) as i32 % room_y;
+                    c.draw(
+                        &self.art.palette,
+                        sp,
+                        "base",
+                        tx * TILE + ox - cam_x,
+                        ty * TILE + oy - cam_y,
+                        DrawOpts::default(),
+                    );
+                    placed += 1;
+                }
+            }
+        }
+    }
+
+    fn structure(&self, tx: i32, ty: i32) -> Option<(Autotile, usize)> {
+        let i = self.tile(tx, ty)?;
+        let d = self.kind(i).def;
+        (d.layer == Layer::Structure)
+            .then_some(d.autotile)
+            .flatten()
+            .map(|a| (a, i))
+    }
+
+    fn wallish(&self, tx: i32, ty: i32) -> bool {
+        matches!(
+            self.structure(tx, ty),
+            Some((Autotile::Wall | Autotile::Overlay, _))
+        )
+    }
+
+    /// The wall sprite an overlay sits on: the nearest wall to its left or right.
+    fn wall_under(&self, tx: i32, ty: i32) -> Option<usize> {
+        for d in 1..=4 {
+            for x in [tx - d, tx + d] {
+                if let Some((Autotile::Wall, i)) = self.structure(x, ty) {
+                    return Some(i);
+                }
+            }
+        }
+        None
+    }
+
+    fn draw_named(&self, c: &mut Canvas, sp: &Sprite, frame: &str, x: i32, y: i32) {
+        c.draw(&self.art.palette, sp, frame, x, y, DrawOpts::default());
+    }
+
+    /// Roofs, walls with their doors and windows, fences, and the shadows of buildings.
+    pub fn paint_structures(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        win: (i32, i32, i32, i32),
+    ) {
+        let (x0, y0, x1, y1) = win;
+        // Shadows first, on the ground beside and below buildings (light from the top left).
+        for ty in y0..=y1 {
+            for tx in x0..=x1 {
+                if self.layer(tx, ty) == Some(Layer::Structure) {
+                    continue;
+                }
+                let px = tx * TILE - cam_x;
+                let py = ty * TILE - cam_y;
+                let left = matches!(
+                    self.structure(tx - 1, ty),
+                    Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
+                );
+                let above = self.wallish(tx, ty - 1);
+                for dy in 0..TILE {
+                    for dx in 0..TILE {
+                        let shade = (left && dx < 4 - dy / 8) || (above && dy < 3);
+                        if shade {
+                            let (x, y) = (px + dx, py + dy);
+                            if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height
+                            {
+                                let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
+                                c.set(x, y, col);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut chimneys = Vec::new();
+        for ty in y0..=y1 {
+            for tx in x0..=x1 {
+                let Some((auto, idx)) = self.structure(tx, ty) else {
+                    continue;
+                };
+                let k = self.kind(idx);
+                let Some(sp) = k.sprite else {
+                    continue;
+                };
+                let (px, py) = (tx * TILE - cam_x, ty * TILE - cam_y);
+                match auto {
+                    Autotile::Roof => {
+                        let same = |x: i32, y: i32| {
+                            self.tile(x, y)
+                                .is_some_and(|i| self.kind(i).def.sprite == k.def.sprite)
+                        };
+                        let (l, r, u) = (same(tx - 1, ty), same(tx + 1, ty), same(tx, ty - 1));
+                        let col = match (l, r) {
+                            (false, _) => "l",
+                            (true, false) => "r",
+                            _ => "c",
+                        };
+                        let frame = if k.def.eave {
+                            format!("b{col}").replace("bc", "b")
+                        } else if !u {
+                            format!("t{col}").replace("tc", "t")
+                        } else {
+                            col.to_string()
+                        };
+                        self.draw_named(c, sp, &frame, px, py);
+                        // A chimney near the right end of each roof's top row.
+                        if !u && !k.def.eave && l && r && !same(tx + 2, ty) {
+                            chimneys.push((px, py));
+                        }
+                    }
+                    Autotile::Wall => {
+                        let frame = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
+                            (false, _) => "l",
+                            (true, false) => "r",
+                            _ => "c",
+                        };
+                        self.draw_named(c, sp, frame, px, py);
+                    }
+                    Autotile::Overlay => {
+                        if let Some(w) = self.wall_under(tx, ty)
+                            && let Some(ws) = self.kind(w).sprite
+                        {
+                            self.draw_named(c, ws, "c", px, py);
+                        }
+                        // Anchored at the bottom: a hearth's chimney breast rises above it.
+                        let f = self.pick(sp, tx, ty).name.clone();
+                        self.draw_named(c, sp, &f, px, py + TILE - sp.height as i32);
+                    }
+                    Autotile::Fence => {
+                        let fence = |x: i32, y: i32| {
+                            matches!(self.structure(x, y), Some((Autotile::Fence, _)))
+                        };
+                        for (dir, dx, dy) in [("n", 0, -1), ("w", -1, 0), ("e", 1, 0), ("s", 0, 1)]
+                        {
+                            if fence(tx + dx, ty + dy) {
+                                self.draw_named(c, sp, dir, px, py);
+                            }
+                        }
+                        self.draw_named(c, sp, "post", px, py);
+                    }
+                }
+            }
+        }
+        if let Some(ch) = self.art.sprite("chimney") {
+            for (x, y) in chimneys {
+                self.draw_named(c, ch, "base", x, y - (ch.height as i32 - TILE / 2));
+            }
+        }
+    }
+
+    /// Objects in a window, with where they stand, ready to be sorted with people.
+    pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
+        let (x0, y0, x1, y1) = win;
+        let mut out = Vec::new();
+        // Tall objects reach into view from below and from the sides.
+        for ty in (y0 - 1)..=(y1 + 3) {
+            for tx in (x0 - 2)..=(x1 + 2) {
+                let Some(idx) = self.tile(tx, ty) else {
+                    continue;
+                };
+                let d = self.kind(idx).def;
+                if d.layer != Layer::Object {
+                    continue;
+                }
+                let h = mix(tx as i64, ty as i64, 31);
+                let name = if d.alt.is_empty() {
+                    &d.sprite
+                } else {
+                    let all = d.alt.len() + 1;
+                    match (h % all as u64) as usize {
+                        0 => &d.sprite,
+                        i => &d.alt[i - 1],
+                    }
+                };
+                let Some(sp) = self.art.sprite(name) else {
+                    continue;
+                };
+                let (jx, jy) = if d.jitter {
+                    ((h >> 8) as i32 % 5 - 2, (h >> 16) as i32 % 3 - 1)
+                } else {
+                    (0, 0)
+                };
+                let feet = ty * TILE + TILE + jy;
+                out.push(Item {
+                    feet,
+                    x: tx * TILE + TILE / 2 - sp.width as i32 / 2 + jx,
+                    y: feet - sp.height as i32,
+                    sprite: name.clone(),
+                    frame: self.pick(sp, tx, ty).name.clone(),
+                    recolor: Vec::new(),
+                    shadow: d.shadow.unwrap_or(!d.walk).then(|| {
+                        let w = sp
+                            .bounds(self.pick(sp, tx, ty))
+                            .map(|b| b.2 as i32)
+                            .unwrap_or(12);
+                        (
+                            tx * TILE + TILE / 2 + jx,
+                            feet - 2,
+                            (w * 2 / 5).clamp(4, 12),
+                        )
+                    }),
+                });
+            }
+        }
+        out
+    }
+}
+
+/// Something standing on the map: an object, a chest or a person.
+pub struct Item {
+    /// World y of the bottom of the sprite, for sorting.
+    pub feet: i32,
+    pub x: i32,
+    pub y: i32,
+    pub sprite: String,
+    pub frame: String,
+    pub recolor: Vec<(u8, u8)>,
+    /// A soft oval shadow: centre x, centre y and half width, in world pixels.
+    pub shadow: Option<(i32, i32, i32)>,
+}
+
+/// Draw shadows, then everything sorted so nearer things overlap farther ones.
+pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, cam_y: i32) {
+    for it in items.iter() {
+        if let Some((sx, sy, rx)) = it.shadow {
+            let ry = 2.5f32;
+            for dy in -3..=3 {
+                for dx in -rx..=rx {
+                    let e = (dx as f32 / rx as f32).powi(2) + (dy as f32 / ry).powi(2);
+                    if e > 1.0 {
+                        continue;
+                    }
+                    let (x, y) = (sx + dx - cam_x, sy + dy - cam_y);
+                    if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height {
+                        let amt = if e > 0.6 { 0.2 } else { 0.35 };
+                        let col = c.get(x as usize, y as usize).lerp(INK, amt);
+                        c.set(x, y, col);
+                    }
+                }
+            }
+        }
+    }
+    items.sort_by_key(|it| it.feet);
+    for it in items.iter() {
+        if let Some(sp) = art.sprite(&it.sprite) {
+            let opts = DrawOpts {
+                recolor: (!it.recolor.is_empty()).then_some(&it.recolor[..]),
+                ..Default::default()
+            };
+            c.draw(
+                &art.palette,
+                sp,
+                &it.frame,
+                it.x - cam_x,
+                it.y - cam_y,
+                opts,
+            );
+        }
+    }
+}
