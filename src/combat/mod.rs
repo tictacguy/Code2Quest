@@ -192,6 +192,10 @@ pub enum Command {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ev {
+    /// Someone's turn starts, also when they then sleep or can't move: a timeline moves on.
+    Turn {
+        actor: usize,
+    },
     /// Someone starts an action (the UI highlights them).
     Act {
         actor: usize,
@@ -274,6 +278,11 @@ pub struct Battle {
     pub outcome: Option<Outcome>,
     pub adapt: adapt::Tracker,
     pub stolen: Vec<String>,
+    /// The dice of the coming round's turn order: one roll per unit alive when they were
+    /// thrown, in index order. They are thrown when the battle starts and right after each
+    /// round, the same draws at the same point of the rng sequence as throwing them when the
+    /// round starts, so the order can be shown while the party chooses.
+    rolls: Vec<(usize, f64)>,
 }
 
 fn letter_names(enemies: &[&EnemyDef]) -> Vec<String> {
@@ -304,7 +313,7 @@ impl Battle {
             units.push(Unit::from_enemy(e, n));
         }
         let can_escape = !enemies.iter().any(|e| e.boss);
-        Battle {
+        let mut b = Battle {
             units,
             round: 0,
             rng,
@@ -313,7 +322,10 @@ impl Battle {
             outcome: None,
             adapt: adapt::Tracker::default(),
             stolen: Vec::new(),
-        }
+            rolls: Vec::new(),
+        };
+        b.roll();
+        b
     }
 
     pub fn side(&self, side: Side) -> Vec<usize> {
@@ -515,16 +527,45 @@ impl Battle {
         }
     }
 
-    fn turn_order(&mut self, content: &Content) -> Vec<usize> {
-        let mut order: Vec<(f64, usize)> = Vec::new();
+    fn roll(&mut self) {
+        self.rolls.clear();
         for i in 0..self.units.len() {
-            if !self.units[i].alive() {
-                continue;
+            if self.units[i].alive() {
+                let r = self.rng.unit();
+                self.rolls.push((i, r));
             }
-            let spd = self.eff(i, BuffStat::Speed, self.units[i].speed, content);
-            let roll = self.rng.unit() * (spd / 3.0 + 3.0);
-            order.push((spd + roll, i));
         }
+    }
+
+    fn speed(&self, i: usize, content: &Content) -> f64 {
+        self.eff(i, BuffStat::Speed, self.units[i].speed, content)
+    }
+
+    /// Who acts in the coming round, first to last: effective Speed plus a roll of up to
+    /// Speed/3 + 3, thrown already. This is the order `resolve_round` follows, so a timeline
+    /// can show it while the party chooses; once the round is resolved it gives the next one.
+    pub fn upcoming(&self, content: &Content) -> Vec<usize> {
+        let mut order: Vec<(f64, usize)> = self
+            .rolls
+            .iter()
+            .filter(|(i, _)| self.units[*i].alive())
+            .map(|&(i, r)| {
+                let spd = self.speed(i, content);
+                (spd + r * (spd / 3.0 + 3.0), i)
+            })
+            .collect();
+        order.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap().then(a.1.cmp(&b.1)));
+        order.into_iter().map(|(_, i)| i).collect()
+    }
+
+    /// A guess at the round after the coming one, without dice: the living by effective
+    /// Speed, ties by index. The real roll can swap units whose Speed is close, so a
+    /// timeline should show it as a forecast.
+    pub fn forecast(&self, content: &Content) -> Vec<usize> {
+        let mut order: Vec<(f64, usize)> = (0..self.units.len())
+            .filter(|i| self.units[*i].alive())
+            .map(|i| (self.speed(i, content), i))
+            .collect();
         order.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap().then(a.1.cmp(&b.1)));
         order.into_iter().map(|(_, i)| i).collect()
     }
@@ -570,7 +611,7 @@ impl Battle {
         };
         ev.extend(adaptation);
 
-        let order = self.turn_order(content);
+        let order = self.upcoming(content);
         for actor in order {
             if self.outcome.is_some() {
                 break;
@@ -578,6 +619,7 @@ impl Battle {
             if !self.units[actor].alive() {
                 continue;
             }
+            ev.push(Ev::Turn { actor });
             if self.units[actor].has(Status::Sleep) {
                 ev.push(Ev::Note(format!(
                     "{} is fast asleep.",
@@ -621,6 +663,9 @@ impl Battle {
         if self.outcome.is_none() {
             self.end_of_round(content, &mut ev);
             self.check_end(&mut ev);
+        }
+        if self.outcome.is_none() {
+            self.roll();
         }
         ev
     }

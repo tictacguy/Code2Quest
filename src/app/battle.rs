@@ -560,6 +560,7 @@ impl BattleUi {
         };
         self.wait = delay;
         match ev {
+            Ev::Turn { .. } => self.wait = 0,
             Ev::Act { actor, text } => {
                 self.acting = Some(actor);
                 self.shown_mp[actor] = self.b.units[actor].mp;
