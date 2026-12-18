@@ -95,7 +95,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `party.sprite`: `oswin` (warrior, fifties, broad, grey beard, dented steel cuirass and a red militia sash), `ilka` (thief, young, short, green hood, lots of pouches), `maelis` (priest, tall, cream and gold robe, a small hand lantern), `corvin` (mage, lanky scholar, plum coat, round spectacles, a satchel of books).
 
-`npcs.sprite`: `elder`, `villager_m`, `villager_f`, `child`, `guard` (spear, Thornwick colours: green and bronze), `merchant`, `innkeeper` (apron), `farmer` (straw hat), `bard` (lute).
+`npcs.sprite`: `elder`, `villager_m`, `villager_f`, `child`, `guard` (spear, Thornwick colours: green and bronze), `merchant`, `innkeeper` (apron), `farmer` (straw hat), `bard` (lute), `nell` (the old ferrywoman of chapter 2: grey bun, teal shawl, a long barge pole), `tallyman` (the keeper of the weir: oak cap, moss-green oilskin, a belt of notched tally sticks).
 
 ### Monsters (`assets/sprites/monsters/`)
 
@@ -118,7 +118,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for small terminals.
-- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot). And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
