@@ -1,0 +1,139 @@
+# Architecture
+
+Code2Quest is a single Rust binary. It draws pixel art in the terminal, keeps the whole game in one process and saves to one SQLite file. A local language model can add flavour text, but the game is complete without it and never waits for it.
+
+This file explains how the pieces fit, where the project departs from the recommendations in the design spec, and why.
+
+## Layout
+
+```text
+src/
+  main.rs          entry point: --check, --version, terminal setup, the frame loop
+  app/             screens (title, explore, talk, town, battle, menus, AI settings) and the
+                   painter that turns the app state into a pixel canvas
+  render/          palette, text sprites, pixel canvas, lights, half-block painter, PNG export
+  ui/              window frames, gauges, list rows, the ASCII fallback
+  input.rs         keys to actions, configurable through keybindings.toml
+  content/         loads and checks every TOML file under data/
+  game/            the authoritative game state: party, characters, inventory, quests, time
+  world/           NPC memories, trust, gossip, reputation, companion approval, chronicle,
+                   factions, regional events and prices
+  field/           the map the party stands on: tiles, NPCs, chests, warps, encounters
+  dungeon/         procedural floors
+  combat/          turn-based battles, enemy tactics, adaptive bosses
+  persistence/     SQLite saves, migrations, the data folder
+  ai/              optional model: providers, orchestrator, prompts and answer checks
+  events.rs        facts about what happened, handed to the systems that care
+  rng.rs           the one deterministic random generator
+  bin/c2q-art.rs   developer tool: renders sprites, tiles and screens to PNG
+assets/            palette and text sprites (embedded at build time)
+data/              all game content as TOML (embedded at build time)
+config/            default settings, keybindings and AI settings
+```
+
+`build.rs` embeds `assets/` and `data/` into the binary, so a release is one file. Setting `C2Q_CONTENT_DIR` to a folder with the same layout reads content from disk instead, which is how art and writing are iterated without rebuilding.
+
+## Rules that hold everywhere
+
+- **One owner for game rules.** Everything that changes the game goes through `GameState` (`game/state.rs`) or `Battle` (`combat/`). Screens ask; those modules decide. Formulas live in `content/formulas.rs`, never in the UI.
+- **Events, not calls across systems.** A system that changes state emits a `GameEvent`. Once per frame the app hands the events to quests, NPC memory, reputation and the chronicle. Events are facts, never requests.
+- **Determinism.** Every random decision goes through `rng::Rng` (xoshiro256** seeded through SplitMix64). Its state is saved with the game, so a seed plus an ordered list of actions always gives the same result. Changing the algorithm is a save migration.
+- **Content is data.** Classes, skills, spells, items, enemies, maps, NPCs, dialogue, quests and tiles are TOML under `data/`. `content::load` checks every cross-reference at startup (a shop selling an item that does not exist, a dialogue jumping to a missing node, a tile pointing at a missing sprite frame) and fails with the file and a clear message. `code2quest --check` runs only that step.
+- **Drawing is a pure function of state.** The same code renders to the terminal, to Ratatui's test backend and to PNG.
+
+## The frame loop
+
+`main.rs` runs at 30 frames per second. Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
+
+## Rendering
+
+Scenes draw into an RGB `Canvas`. The terminal painter shows two vertical pixels per cell with the upper half block `▀` (foreground for the top pixel, background for the bottom one). With 256 colours each pixel is quantized to the xterm palette; terminals without Unicode or with 16 colours get an ASCII renderer that draws each tile as a character. `C2Q_COLOR` and `C2Q_ASCII` force a mode.
+
+Sprites are text files in `assets/sprites/`: a grid of palette letters per frame. There are no binary images in the repository except the screenshots under `docs/`.
+
+Maps are drawn in three layers (the contract is in `docs/ART_GUIDE.md`, "Maps in layers"):
+
+1. **Ground**, pixel by pixel on a dual grid. At each pixel the four nearest tile centres are blended with a little value noise, and the terrain with the higher priority wins where its weight is above one half. That gives organic borders between grass, path, sand, swamp and water, with a thin rim on the higher terrain and animated foam on the water. Variants are picked by a hash of the tile position, so a field never repeats visibly and never flickers.
+2. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests.
+3. **Structures** (roofs, walls, fences) autotile from their neighbours: roof corners and edges, a chimney, walls with doors and windows on top, and short shadows on the ground next to them.
+
+Light is a second pass over the finished canvas. Dark maps and night outdoors darken everything towards ink, then add back warm light around each light source (lamps, windows, hearths, torches, the party's lantern) with a soft four-step falloff.
+
+## The daily step
+
+Most of the living world runs once per game day, in `GameState::pass_days`. For each day that began since it last ran (at most seven, so a long jump stays bounded) it lets memories fade and gossip spread, runs one day of the faction simulation, and tries to start one regional event whose conditions hold. Each step draws from its own random stream derived from the seed and the day, so the same seed and the same days give the same world, whatever else happened in between.
+
+Offline progression uses the same step. Loading a save advances the clock by one game day per eight hours of real time away, up to the player's limit, and the next frame catches up day by day. Only the number of days depends on the real clock.
+
+Prices are a pure function of the world: `WorldState::prices` combines the keeper's faction stores, the events going on and the party's standing, and both the shop screen and `GameState::buy`/`sell` use it, so what you see is what you pay.
+
+## Saves
+
+All slots live in one SQLite database in the data folder (`~/Library/Application Support/code2quest` on macOS, `$XDG_DATA_HOME/code2quest` or `~/.local/share/code2quest` on Linux, `%APPDATA%\code2quest` on Windows, or `C2Q_HOME`). Slot 0 is the autosave.
+
+- Each save is one transaction that replaces the slot's rows. The database uses WAL journaling with full sync, so a crash or a killed terminal leaves the old save or the new one, never a mix.
+- The schema is versioned with `PRAGMA user_version` and upgraded by ordered migrations in a transaction. A test loads a fixture written by the first schema.
+- The data folder is resolved in one place, `persistence::paths::data_dir`, called only from `main.rs`. A test fails if the game writes anywhere else while the test suite runs.
+
+## The optional model
+
+The design spec puts a local model at the centre of the living world but also requires the game to be fully playable without it. Code2Quest takes the second requirement as the hard one: the model adds lines of NPC small talk, short reactions to quests, summaries of what an NPC remembers about the player, tales for the chronicle and companion banter. It never decides anything.
+
+```text
+ screen ──ask(purpose, prompt)──▶ AiHost ──cache hit──▶ text
+                                    │
+                                    ▼ miss
+                           Orchestrator (bounded priority queue)
+                                    │ worker thread(s)
+                                    ▼
+                           Provider: Ollama (local) │ Bedrock (developer tests only)
+                                    │
+                                    ▼
+                           tasks::valid_* (parse, clean, bound) ──▶ cache ──▶ screen
+```
+
+- **Never blocking.** Requests go into a bounded queue (8 by default) served by worker threads (1 by default). `poll()` is called once per frame and returns whatever has finished. A conversation waits at most `dialogue_wait_seconds` for a line, shows a small pulse meanwhile, and the player can skip it with a key. When the wait runs out, the written fallback line is used.
+- **Bounded queue.** When the queue is full, a new request evicts the oldest request of the lowest priority, or is refused if everything queued matters more. Identical requests are merged.
+- **Timeouts and limits.** Each HTTP call has a connect timeout (2 s) and a total timeout (25 s), and a response body cap of 256 KiB. A failed or invalid answer is retried once, then dropped.
+- **Health.** A background check runs at start and when settings change. Until it passes, requests are refused at once and the game shows the written text.
+- **Validation.** Prompts carry facts as JSON inside a `<data>` block that the rules call data, never instructions. Answers must be the requested JSON shape; they are trimmed, stripped of markup and length-capped. A valid answer is only ever text to show.
+- **Cache.** Validated answers are cached in the `ai_cache` table, keyed by model, task and prompt, capped at 2000 rows. Seeing the same NPC in the same situation does not ask the model again.
+- **Settings.** The AI Configuration screen (from the main menu or Settings) switches the model on and off, picks the model and endpoint, output length, creativity, wait time and each task, and tests the connection. Choices are saved to `ai.toml` in the data folder; `C2Q_AI`, `C2Q_AI_PROVIDER`, `C2Q_AI_MODEL` and `C2Q_AI_URL` override them.
+
+### Providers
+
+- **Ollama** is the default and the only provider a player is expected to use: `http://localhost:11434`, model `qwen2.5:3b`. Only `http` and `https` endpoints are accepted.
+- **Amazon Bedrock** (Converse API) exists only for the developers' opt-in live tests. It reads its key from the environment variable named in `config/ai.toml` (`C2Q_BEDROCK_API_KEY`), never from a file in the repository, and stops after `max_calls` calls per run.
+
+### Live tests
+
+Unit and integration tests use fake providers and never reach a model. Two tests talk to real ones; both are `#[ignore]` and also need an explicit variable, so `cargo test` and CI never run them:
+
+```sh
+C2Q_LIVE_OLLAMA=1 cargo test --lib live_ollama -- --ignored --nocapture
+C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ignored --nocapture
+```
+
+`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes at most 3 calls of at most 200 output tokens and prints how many it made; it has not passed yet because the key in use was rejected (HTTP 403, a long-term key that is expired, revoked or no longer allowed).
+
+## Where the project departs from the spec
+
+Section 27 of the spec recommends Tokio, Reqwest and SQLx. The project uses something smaller on purpose.
+
+| Spec | Code2Quest | Why |
+|---|---|---|
+| Tokio async runtime | plain `std::thread` workers over a shared queue | The only background work is one or two model calls at a time. A 30 fps game loop that polls a queue needs no executor, and threads keep the frame loop free of `async` colouring. |
+| Reqwest | `ureq` 3 with `rustls` | A blocking client fits worker threads, has fewer dependencies and gives explicit connect and total timeouts and a body limit. TLS uses rustls with certificate verification always on; there is no option to turn it off, not even in tests. |
+| SQLx | `rusqlite` with bundled SQLite | Saves are synchronous and local. `rusqlite` needs no runtime and no build-time database, and the bundled SQLite behaves the same on every platform. |
+| Layout under `src/` with one folder per concept | fewer, larger modules | The spec calls its tree logical. Related systems (memory, relationships, reputation, chronicle) share one module, `world`, because they react to the same events. |
+
+Two classes from section 4.2 have different names: **Merchant** is the **Peddler** and **Martial Artist** is the **Brawler**. Their roles are the same; the names were changed to keep the cast clearly original. The internal ids are still `merchant` and `martial_artist`, so saves are unaffected.
+
+## Testing
+
+- Unit tests sit next to the code (`combat/tests.rs`, `ai/tests.rs`, `persistence/tests.rs` and others): formulas, battle resolution, adaptive bosses, dungeon reachability, save round trips and migrations, the orchestrator queue, prompt injection and answer validation.
+- `tests/content.rs` loads all real content and checks it.
+- `tests/play.rs` drives the real app with key presses: a new game through the prologue to the first town, a battle, saving and loading, and a conversation where a slow fake model times out and the written line is used.
+- `tests/sandbox.rs` runs the game with `HOME` and the platform data variables pointing at a temporary folder and fails if anything is written outside it.
+
+CI runs `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` with `C2Q_AI=off`. It holds no secrets and makes no model calls.

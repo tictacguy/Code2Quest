@@ -1,0 +1,834 @@
+# The people of Thornwick. Talk: the first entry whose conditions pass is played.
+# Schedules, goals and `knows` feed the living-world simulation (Phase 2); placement on the maps
+# (with time conditions) decides where they stand today.
+
+# --- Elder Hal ------------------------------------------------------------------------------
+
+[[npc]]
+id = "hal"
+name = "Elder Hal"
+sprite = "elder"
+species = "Human"
+age = 71
+occupation = "Village elder, keeper of maps"
+faction = "thornwick"
+personality = { courage = 0.5, greed = 0.1, compassion = 0.8, curiosity = 0.9, honesty = 0.9, ambition = 0.2, loyalty = 0.8, aggression = 0.1, sociability = 0.6, caution = 0.7 }
+knows = [
+  "The Sunken Archive lies north of the river and its door answers only to LUX.",
+  "The chapel keeps the Lantern Stone, which holds LUX.",
+  "His father mapped the Vale with a sailor from Saltmere forty years ago.",
+]
+schedule = [
+  { time = "dawn", map = "hal_house", at = [5, 3], activity = "making tea" },
+  { time = "day", map = "hal_house", at = [5, 3], activity = "reading maps" },
+  { time = "night", map = "hal_house", at = [5, 3], activity = "asleep in his chair" },
+]
+goals = [{ id = "archive", description = "See the Archive opened again before he dies", priority = 0.7, done_when = ["flag:archive_open"] }]
+talk = [
+  { when = ["quest:sunken_archive=done"], node = "after" },
+  { when = ["flag:archive_open"], node = "door_open" },
+  { when = ["flag:lantern_returned"], node = "lantern" },
+  { when = ["flag:met_hal", "!quest:thorns_barley=done"], node = "reminder_oswin" },
+  { when = ["flag:met_hal"], node = "reminder" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Come in, come in. Kit said a stranger fell out of the sky into Dunstan's barley. I expected you to be taller.",
+  "From Saltmere? By the sea? Sit down. My father had a friend from Saltmere, forty years ago. He arrived the same way you did, they say: a light, a sky full of runes, and then grass.",
+  "Here is what I know. North of the river lies the Sunken Archive. The scribes who built it wrote down everything they learned about the runes, and about the roads between places.",
+  "If anything in this world can show you the way home, it is down there. But the door answers only to LUX, the rune of light.",
+  "Our chapel keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
+]]
+do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
+choices = [
+  { text = "How did the other sailor get home?", go = "jonas" },
+  { text = "Thank you. I'll find Maelis.", go = "bye" },
+]
+
+[npc.nodes.jonas]
+say = [[
+  "Jonas? Nobody knows if he did. He left east one spring with a satchel of maps and a grin, and never wrote back.",
+  "Nell at the pond knew him better than anyone. She ran the ferry in those days. Ask her, if she is in a talking mood.",
+]]
+go = "bye"
+
+[npc.nodes.bye]
+say = [["Mind the bramblehogs on the way. And come back and tell an old man what you find."]]
+
+[npc.nodes.reminder_oswin]
+say = [
+  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. The chapel is the stone building north-east of the square.", "And find Oswin by the fields. Two blades are better than one, and his is the only one we have."],
+  ["You'll want company out there. Oswin is by the barley, glaring at hedges. Help him and he'll help you."],
+]
+
+[npc.nodes.reminder]
+say = [
+  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. Start at the chapel."],
+  ["Maps everywhere, and not one of them shows Saltmere. I've looked. I'm sorry."],
+  ["Take a homing thread from Pell before you go anywhere dark. Old advice, still good."],
+]
+
+[npc.nodes.lantern]
+say = [[
+  "Maelis has her stone back. The chapel bell rang at noon for the first time in a week.",
+  "Then the road is open. North, over the bridge, to the ruins on the hill. If that scholar is still camped by the door, he will be unbearable about it.",
+]]
+
+[npc.nodes.door_open]
+say = [[
+  "It opened? For you? Forty years I've waited to hear that.",
+  "Go carefully. The scribes sank that place for a reason. Whatever kept their books safe may not know the difference between a thief and a guest.",
+]]
+
+[npc.nodes.after]
+say = [
+  ["The First Leaf. I held a copy of a copy of a sketch of it once, and my hands shook. You carried the real one up out of the dark.", "When you go east, and you will, the Vale will miss you. Until then, this is your home too."],
+  ["They say the ferry will run again when the river calms. East is the coast. The coast has ships. One step at a time, traveller."],
+]
+
+# --- Oswin (companion) ----------------------------------------------------------------------
+
+[[npc]]
+id = "oswin"
+name = "Oswin"
+sprite = "oswin"
+species = "Human"
+age = 53
+occupation = "Sergeant of the Thornwick militia"
+faction = "thornwick"
+companion = "oswin"
+personality = { courage = 0.8, greed = 0.2, compassion = 0.7, curiosity = 0.3, honesty = 0.9, ambition = 0.2, loyalty = 0.95, aggression = 0.5, sociability = 0.5, caution = 0.6 }
+knows = ["Bramblehogs are wrecking the barley.", "The moss stone east of the watchtower has not moved in twenty years."]
+schedule = [
+  { time = "day", map = "thornwick", at = [22, 20], activity = "watching the fields" },
+  { time = "night", map = "thornwick", at = [22, 20], activity = "watching the fields, grumpily" },
+]
+goals = [{ id = "barley", description = "Save the barley harvest", priority = 0.8, done_when = ["quest:thorns_barley=done"] }]
+talk = [
+  { when = ["obj:thorns_barley.hogs", "quest:thorns_barley=active"], node = "done" },
+  { when = ["quest:thorns_barley=active"], node = "progress" },
+  { when = ["flag:met_oswin"], node = "again" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Mind the fence. If you're the one who fell out of the sky, you landed in Dunstan's barley, and the bramblehogs finished what you started.",
+  "Oswin. Sergeant of the Thornwick militia, which is me, a bell and a very old list of names.",
+  "Those hogs are tearing up the fields faster than I can chase them, and my knee is not what it was. Thin them out with me: three of them, out in the Vale.",
+]]
+do = ["set:met_oswin"]
+choices = [
+  { text = "I'll do it.", go = "accept", do = ["quest:start:thorns_barley"] },
+  { text = "Not right now.", go = "decline" },
+]
+
+[npc.nodes.again]
+say = [["Back again? The hogs haven't gone anywhere. Three of them, out in the Vale. Are you in?"]]
+choices = [
+  { text = "I'm in.", go = "accept", do = ["quest:start:thorns_barley"] },
+  { text = "Not yet.", go = "decline" },
+]
+
+[npc.nodes.accept]
+say = [["Good. They like the tall grass and the fields east of the bridge road. Herbs, if you've got them: bramblehogs kick like mules.", "Come back when three of them are done. I'll have a proposal for you."]]
+
+[npc.nodes.decline]
+say = [["Suit yourself. The hogs aren't going anywhere. Neither am I."]]
+
+[npc.nodes.progress]
+say = [
+  ["Three hogs. Tall grass, fields, anywhere with barley in it. Go on, I'll hold the fence."],
+  ["If one charges, step aside. If you can't step aside, hit it on the nose. That's the whole of my training."],
+]
+
+[npc.nodes.done]
+say = [[
+  "Three! I heard the squealing from here. You fight like someone with somewhere to be.",
+  "Hal told me why you're here. The Archive, the Lantern Stone, all of it. You'll not get far alone, and I've been standing by this fence too long.",
+  "So. If you'll have an old sergeant with a bad knee, I'll come along.",
+]]
+do = ["quest:done:thorns_barley", "recruit:oswin", "trust:oswin:+0.2", "remember:oswin:helped_with_the_hogs"]
+
+# --- Dunstan the farmer ---------------------------------------------------------------------
+
+[[npc]]
+id = "dunstan"
+name = "Dunstan"
+sprite = "farmer"
+species = "Human"
+age = 47
+occupation = "Barley farmer"
+faction = "thornwick"
+personality = { courage = 0.4, compassion = 0.6, sociability = 0.4, caution = 0.6, honesty = 0.8 }
+knows = ["Wisps come up the ditches at night.", "It will rain on Lanternday."]
+schedule = [
+  { time = "day", map = "thornwick", at = [27, 20], activity = "working the field" },
+  { time = "night", map = "thornwick", at = [27, 20], activity = "watching for wisps" },
+]
+talk = [
+  { when = ["quest:bounty_blight=active", "item:bitterroot>=2"], node = "blight_done" },
+  { when = ["quest:bounty_blight=active"], node = "blight_progress" },
+  { when = ["event:barley_blight"], node = "blight_offer" },
+  { when = ["quest:thorns_barley=done", "!flag:dunstan_gift"], node = "gift" },
+  { when = ["time:night"], node = "night" },
+  { node = "day" },
+]
+
+[npc.nodes.blight_offer]
+say = [[
+  "See that grey on the stems? Blight. It'll take the whole east field in a week.",
+  "Bitterroot paste stops it, my gran swore by it. Two roots would do. Pell sells them, or they grow wild by the river.",
+]]
+choices = [
+  { text = "I'll bring two.", go = "blight_progress", do = ["quest:start:bounty_blight"] },
+  { text = "Sorry, I can't.", go = "day" },
+]
+
+[npc.nodes.blight_progress]
+say = [["Two bitterroots. Quick as you can, before it reaches the west field."]]
+
+[npc.nodes.blight_done]
+say = [["That's the stuff. Smells like a boot, works like a charm. Here, for your trouble."]]
+do = ["quest:done:bounty_blight"]
+
+[npc.nodes.gift]
+say = [["Oswin says you two ran off a whole sounder of hogs. Here, take these. Grown them by the ditch myself."]]
+do = ["give:herb:3", "set:dunstan_gift", "rep:+1"]
+
+[npc.nodes.night]
+say = [
+  ["Should be home. Can't sleep with the wisps about. They come up the ditch like lanterns nobody's carrying."],
+  ["Wisps don't like water, my gran said. Don't know how she found that out."],
+]
+
+[npc.nodes.day]
+say = [
+  ["You're the one who fell in my barley. No harm done, it was already flattened. Hogs."],
+  ["Rain on Lanternday, they say. Barley likes rain. I like barley."],
+  ["Mind where you step. That's next year's bread."],
+]
+
+# --- Hesper the shepherd --------------------------------------------------------------------
+
+[[npc]]
+id = "hesper"
+name = "Hesper"
+sprite = "villager_f"
+recolor = [["Y", "R"], ["L", "o"], ["y", "r"], ["P", "U"], ["p", "u"], ["v", "n"]]
+species = "Human"
+age = 39
+occupation = "Shepherd"
+faction = "thornwick"
+personality = { courage = 0.6, compassion = 0.5, sociability = 0.3, caution = 0.5, aggression = 0.5 }
+knows = ["Thornwolves keep to the woods' edges and the hollow wood."]
+talk = [
+  { when = ["quest:bounty_pack=active", "obj:bounty_pack.pack"], node = "bounty_done" },
+  { when = ["quest:bounty_pack=active"], node = "bounty_progress" },
+  { when = ["event:wolf_pack", "quest:wolves_fold=done"], node = "bounty_offer" },
+  { when = ["quest:wolves_fold=active", "obj:wolves_fold.wolves"], node = "done" },
+  { when = ["quest:wolves_fold=active"], node = "progress" },
+  { when = ["quest:wolves_fold=done"], node = "after" },
+  { when = ["level:3"], node = "offer" },
+  { node = "busy" },
+]
+
+[npc.nodes.bounty_offer]
+say = [[
+  "They're back. Not the same wolves, you saw to those. A new pack, bigger, up on the high pasture.",
+  "I can pay this time. Eighty gold if you break them up before they find the fold.",
+]]
+choices = [
+  { text = "Consider it done.", go = "bounty_progress", do = ["quest:start:bounty_pack"] },
+  { text = "Not this time.", go = "busy" },
+]
+
+[npc.nodes.bounty_progress]
+say = [["Three of the pack should do it. The rest will run for the hills."]]
+
+[npc.nodes.bounty_done]
+say = [["Quiet up there tonight. I can hear the bells again. Here, as promised."]]
+do = ["quest:done:bounty_pack"]
+
+[npc.nodes.busy]
+say = [
+  ["Not now, love. Got wolves on my mind."],
+  ["Four ewes this month. Four. If you see a wolf with bark for fur, give it my regards with something sharp."],
+]
+
+[npc.nodes.offer]
+say = [[
+  "You look like you can swing that. Good.",
+  "Thornwolves have taken four of my ewes this month. They come out of the woods at the edges of the Vale, grey as old bark, thorns down their backs.",
+  "Three of them. That's all I ask. The flock can sleep and so can I.",
+]]
+choices = [
+  { text = "Leave it to me.", go = "accept", do = ["quest:start:wolves_fold"] },
+  { text = "I can't right now.", go = "busy" },
+]
+
+[npc.nodes.accept]
+say = [["Thank you. They're rare in the open Vale, thicker in the woods. And there's the hollow wood past the moss stone, if anyone could get in there."]]
+
+[npc.nodes.progress]
+say = [["Three thornwolves. The woods' edges, north and east. Don't let them howl: a howling wolf bites harder."]]
+
+[npc.nodes.done]
+say = [["You did it? Three of them? Oh, come here.", "I've no gold to speak of, but I've a little, and I braided this charm for my husband before he decided he didn't need it. Take it. It keeps poison off."]]
+do = ["quest:done:wolves_fold"]
+
+[npc.nodes.after]
+say = [["The sheep are fat and stupid again. I've never been happier to say it."]]
+
+# --- Kit -----------------------------------------------------------------------------------
+
+[[npc]]
+id = "kit"
+name = "Kit"
+sprite = "child"
+species = "Human"
+age = 9
+occupation = "Explorer (self-appointed)"
+faction = "thornwick"
+personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9, honesty = 0.6 }
+knows = ["There is a gap in the hedge behind the chapel.", "The stranger fell out of the sky into Dunstan's barley."]
+schedule = [{ time = "day", map = "thornwick", at = [19, 12], activity = "playing by the well" }]
+talk = [
+  { when = ["flag:hedge_gap"], node = "after" },
+  { when = ["flag:met_kit"], node = "deal" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Are you the sky person? Did it hurt? Can you do it again? Can I watch?",
+  "I know all the secrets in Thornwick. ALL of them. But secrets cost something.",
+  "A copperbeak feather. They're shiny and Mum won't let me climb the tower to get one.",
+]]
+do = ["set:met_kit"]
+
+[npc.nodes.deal]
+say = [["Did you bring a copperbeak feather? Secrets aren't free, you know."]]
+choices = [
+  { text = "Here's a copper feather.", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
+  { text = "Not yet.", go = "later" },
+]
+
+[npc.nodes.secret]
+say = [[
+  "It's SO shiny. Okay. Okay. Listen.",
+  "Behind the chapel there's a hedge with a gap in it. You have to wiggle. I made it bigger for you just now.",
+  "There's an old pot back there with something in it. I'm not allowed to touch it. You are, probably.",
+]]
+do = ["set:hedge_gap"]
+
+[npc.nodes.later]
+say = [["Copperbeaks sit on fence posts and on the old tower. They peck. A lot."]]
+
+[npc.nodes.after]
+say = [
+  ["Did you find it? Don't tell anyone. It's our secret now."],
+  ["When I grow up I'm going to fall out of the sky too."],
+]
+
+# --- Rook and Wynne, the gate guards --------------------------------------------------------
+
+[[npc]]
+id = "rook"
+name = "Rook"
+sprite = "guard"
+species = "Human"
+age = 41
+occupation = "Gate guard (day)"
+faction = "thornwick"
+personality = { courage = 0.6, compassion = 0.7, honesty = 0.8, caution = 0.6, loyalty = 0.8 }
+knows = ["His son has the cellar cough.", "Fenn's poultice needs gloomcap caps."]
+schedule = [{ time = "day", map = "thornwick", at = [15, 24], activity = "guarding the gate" }]
+goals = [{ id = "son", description = "Get medicine for his son", priority = 0.9, done_when = ["quest:rook_remedy=done"] }]
+talk = [
+  { when = ["quest:bounty_raiders=active", "obj:bounty_raiders.raiders"], node = "bounty_done" },
+  { when = ["quest:bounty_raiders=active"], node = "bounty_progress" },
+  { when = ["event:mudscrap_raid", "level:3"], node = "bounty_offer" },
+  { when = ["quest:rook_remedy=active", "item:gloomcap_cap>=3"], node = "done" },
+  { when = ["quest:rook_remedy=active"], node = "progress" },
+  { when = ["quest:rook_remedy=done"], node = "after" },
+  { node = "first" },
+]
+
+[npc.nodes.bounty_offer]
+say = [[
+  "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
+  "The militia's me, Oswin and a pitchfork. There's ninety gold in it if you thin them out on the road to the Warren.",
+]]
+choices = [
+  { text = "I'll deal with them.", go = "bounty_progress", do = ["quest:start:bounty_raiders"] },
+  { text = "Not now.", go = "no" },
+]
+
+[npc.nodes.bounty_progress]
+say = [["Four of them ought to teach the rest. They come up the east road at dusk."]]
+
+[npc.nodes.bounty_done]
+say = [["Four? They'll think twice before they come back. Here, the village put this together."]]
+do = ["quest:done:bounty_raiders"]
+
+[npc.nodes.first]
+say = [[
+  "Halt. Well, no. Carry on. I'm only supposed to say that to goblins.",
+  "Sorry. Long week. My boy's got the cellar cough, and Brother Fenn says he can make a poultice if he gets three gloomcap caps.",
+  "I can't leave the gate, and nobody else will go near a gloomcap. They put you to sleep, you know.",
+]]
+choices = [
+  { text = "I'll find some caps.", go = "accept", do = ["quest:start:rook_remedy"] },
+  { text = "Sorry, not now.", go = "no" },
+]
+
+[npc.nodes.accept]
+say = [["You're a good sort. Gloomcaps grow in damp shade: the Vale has a few, and I hear the goblin warren is full of them."]]
+
+[npc.nodes.no]
+say = [["No, of course. Mind how you go."]]
+
+[npc.nodes.progress]
+say = [["Three gloomcap caps. If one breathes on you and you feel sleepy, hit it before you lie down."]]
+
+[npc.nodes.done]
+say = [["Three caps! Fenn will have the poultice done by supper. My boy thanks you. I thank you. Here, this cap's too small for me anyway."]]
+do = ["quest:done:rook_remedy", "trust:rook:+0.3"]
+
+[npc.nodes.after]
+say = [
+  ["The boy's coughing less already. Thank you, really."],
+  ["Gate's quiet. Quiet is good."],
+]
+
+[[npc]]
+id = "wynne"
+name = "Wynne"
+sprite = "guard"
+recolor = [["G", "B"], ["g", "b"], ["h", "c"]]
+species = "Human"
+age = 26
+occupation = "Gate guard (night)"
+faction = "thornwick"
+personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
+knows = ["The Rootmother of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
+schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
+talk = [{ node = "watch" }]
+
+[npc.nodes.watch]
+say = [
+  ["Night watch. The wisps don't come past the lamps, but I'd stay in if I were you."],
+  ["My nan says there's a stump spirit in the hollow wood that only wakes after dark. Nobody's been in that wood since the moss stone rolled across the path."],
+  ["Mire wisps hate water. Splash one and it sulks. Then it burns you. But it sulks first."],
+]
+
+# --- Nell, the old ferrywoman ---------------------------------------------------------------
+
+[[npc]]
+id = "nell"
+name = "Nell"
+sprite = "villager_f"
+recolor = [["Y", "3"], ["L", "4"], ["y", "2"], ["P", "G"], ["p", "g"], ["v", "h"]]
+species = "Human"
+age = 64
+occupation = "Retired ferrywoman"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.8, curiosity = 0.6, sociability = 0.3, honesty = 0.9, loyalty = 0.9 }
+knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning forty years ago.", "His journal pages are scattered over the Vale."]
+schedule = [{ time = "day", map = "thornwick", at = [10, 20], activity = "sitting by the pond" }]
+goals = [{ id = "pages", description = "Read the end of Jonas's journal", priority = 0.6, done_when = ["quest:tidewright_pages=done"] }]
+talk = [
+  { when = ["quest:tidewright_pages=done"], node = "after" },
+  { when = ["quest:tidewright_pages=active", "item:tidewright_page_1", "item:tidewright_page_2", "item:tidewright_page_3", "item:tidewright_page_4", "item:tidewright_page_5", "item:tidewright_page_6"], node = "complete" },
+  { when = ["quest:tidewright_pages=active"], node = "progress" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "You've got the sea in your voice. Saltmere? I thought so.",
+  "Forty years ago a boy from Saltmere fell into the Vale just like you did. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+  "He wrote everything down. When he left, the pages ended up all over the Vale. He hid them, or he lost them; with Jonas it was hard to tell. I kept one.",
+  "Take it. If you find the others, bring them to me. I'd like to read the end before I get to mine.",
+]]
+do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
+
+[npc.nodes.progress]
+say = [
+  ["He went everywhere. The north woods, the goblin warren, the Archive. And Hal's father had his maps. Hal never throws anything away."],
+  ["He talked about a stump in the hollow wood that spoke to him at night. I thought he was teasing me. Jonas teased everyone."],
+  ["How many have you found? Take your time. I've waited forty years."],
+]
+
+[npc.nodes.complete]
+say = [[
+  "All six. Oh. Oh, Jonas.",
+  "'If I am not back, give this to whoever comes from the sea next.' He knew. The fool knew someone would come.",
+  "Keep the pages. They're yours more than mine now. But take this too. It was his. He left it with me the morning he went east, and said he'd be back for it.",
+]]
+do = ["quest:done:tidewright_pages", "trust:nell:+0.5"]
+
+[npc.nodes.after]
+say = [
+  ["I read them in my head every night. He wrote like he talked: too fast and full of hope."],
+  ["When you get home, look out to sea for me. Tell him Nell said he's late."],
+]
+
+# --- Tamsin the bard ------------------------------------------------------------------------
+
+[[npc]]
+id = "tamsin"
+name = "Tamsin"
+sprite = "bard"
+species = "Human"
+age = 28
+occupation = "Travelling bard"
+personality = { courage = 0.5, greed = 0.4, curiosity = 0.9, sociability = 1.0, honesty = 0.6, ambition = 0.7 }
+knows = [
+  "The moss stone east of the watchtower moves for the strong, or for whoever speaks TERRA.",
+  "The Archive hides rooms behind cracked walls.",
+  "The goblin warren has a crawlway that comes out near its entrance.",
+]
+schedule = [
+  { time = "day", map = "thornwick", at = [13, 11], activity = "busking by the statue" },
+  { time = "night", map = "inn", at = [9, 7], activity = "playing for the room" },
+]
+talk = [
+  { when = ["time:night"], node = "night" },
+  { node = "day" },
+]
+
+[npc.nodes.day]
+say = [
+  ["A traveller! Stop, stay, listen. Or at least drop a coin, the lute's getting hungry."],
+  ["Morning! I'm working on a song about you. So far it rhymes 'sky' with 'why'. Help me out."],
+]
+choices = [
+  { text = "Play something.", go = "songs" },
+  { text = "Heard any rumours?", go = "rumours" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.night]
+say = [
+  ["Pull up a stool! The night crowd's thin but they tip in tonic."],
+  ["Evening, sky-faller. You look like someone who's been somewhere. Tell me everything. Or let me sing instead."],
+]
+choices = [
+  { text = "Play something.", go = "songs" },
+  { text = "Heard any rumours?", go = "rumours" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.songs]
+say = [
+  ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and pray the hogs don't get there the fastest.'"],
+  ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
+  ["Tamsin strums something bright:", "'Oh the Tidewright came on a wave of light, / and he drew our Vale by day and night, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
+  ["Tamsin grins and plays a jig:", "'The Pot-King sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
+]
+go = "after_song"
+
+[npc.nodes.after_song]
+say = [["Thank you, thank you. Coins in the hat, compliments in the ear."]]
+
+[npc.nodes.rumours]
+say = [
+  ["They say the moss stone past the watchtower moves for the strong. Or for anyone who knows how to ask it in the right language. Earth, I'd guess."],
+  ["Old Hal's father kept the Tidewright's maps, and Hal's house has more books than walls. If I were looking for something old, I'd look at his shelves."],
+  ["The Archive? The scribes loved secret rooms. Look for walls with a hairline crack. They're never just cracks."],
+  ["A goblin told me, before he bit me, that the warren has a crawlway out the back. That's the kind of goblin information I trust."],
+  ["The hollow wood only wakes after dark. That's not a metaphor. That's the problem."],
+]
+go = "bye"
+
+[npc.nodes.bye]
+say = [["Safe roads, sky-faller."]]
+
+# --- Villagers ------------------------------------------------------------------------------
+
+[[npc]]
+id = "villager_ada"
+name = "Ada"
+sprite = "villager_f"
+species = "Human"
+age = 33
+occupation = "Weaver"
+faction = "thornwick"
+personality = { sociability = 0.8, curiosity = 0.6, compassion = 0.6 }
+knows = ["The statue in the square is a scribe from the Archive."]
+talk = [
+  { when = ["flag:lantern_returned"], node = "bell" },
+  { node = "chat" },
+]
+
+[npc.nodes.chat]
+say = [
+  ["The statue in the square is one of the old scribes. We leave barley at her feet at harvest. Nobody remembers why. It just feels rude not to."],
+  ["You've got a funny way of talking. Nice funny. Like the wind's in it."],
+  ["If you want a decent coat, Brannock does good leather, but haggle. He likes it."],
+]
+
+[npc.nodes.bell]
+say = [["The chapel bell rang at noon for the first time in a week! Maelis must have her stone back. You had something to do with that, didn't you?"]]
+
+[[npc]]
+id = "villager_bram"
+name = "Bram"
+sprite = "villager_m"
+species = "Human"
+age = 58
+occupation = "Retired miller"
+faction = "thornwick"
+personality = { sociability = 0.9, caution = 0.3, honesty = 0.5, curiosity = 0.4 }
+knows = ["The old garrison closed twenty years ago."]
+talk = [
+  { when = ["time:night"], node = "night" },
+  { node = "day" },
+]
+
+[npc.nodes.day]
+say = [
+  ["When I was young the garrison had forty soldiers. Now it's Oswin. To be fair, Oswin's worth about forty."],
+  ["Mudscraps took my good kettle. My GOOD kettle. If you see a goblin wearing a kettle, it's mine."],
+]
+
+[npc.nodes.night]
+say = [
+  ["Another round? No? More for me, then."],
+  ["Tamsin's song about the Pot-King is unfair to goblins. Funny, though."],
+]
+
+# --- Shopkeepers and the inn ----------------------------------------------------------------
+
+[[npc]]
+id = "marta"
+name = "Marta"
+sprite = "innkeeper"
+species = "Human"
+age = 50
+occupation = "Innkeeper of the Barley & Bell"
+faction = "thornwick"
+personality = { compassion = 0.8, sociability = 0.9, greed = 0.4, honesty = 0.8 }
+knows = ["The east road to the coast is closed while the river runs high."]
+talk = [{ node = "inn" }]
+
+[npc.nodes.inn]
+say = [
+  ["Welcome to the Barley & Bell. A bed's twelve gold, and that includes broth. Rest up?"],
+  ["Back again! Twelve gold for a bed and a bowl. You look like you need both."],
+  ["Mind the step, it's older than me. A bed for the night?"],
+]
+do = ["inn:12"]
+
+[[npc]]
+id = "pell"
+name = "Pell"
+sprite = "merchant"
+species = "Human"
+age = 44
+occupation = "Shopkeeper, provisions"
+faction = "thornwick"
+personality = { greed = 0.6, sociability = 0.7, honesty = 0.7, caution = 0.6 }
+knows = ["A crate fell off his cart near the river bridge."]
+talk = [
+  { when = ["quest:fallen_crate=active", "item:pells_crate"], node = "crate_back" },
+  { node = "shop" },
+]
+
+[npc.nodes.shop]
+say = [
+  ["Herbs, tonics, remedies and a few things I won't explain. What'll it be?"],
+  ["Welcome, welcome. Everything's fresh except the things that are supposed to be old."],
+]
+choices = [
+  { text = "Let me see your goods.", go = "open" },
+  { text = "You look worried.", when = ["quest:fallen_crate=available"], go = "crate" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.open]
+do = ["shop:pell_provisions"]
+
+[npc.nodes.crate]
+say = [[
+  "Worried? Me? Well. A crate fell off my cart on the way back from the bridge, and by the time I noticed I was halfway home.",
+  "It's got my good bottles in it. Somewhere on the south bank, east of the bridge. If you find it, I'll make it worth your while.",
+]]
+do = ["quest:start:fallen_crate"]
+
+[npc.nodes.crate_back]
+say = [["My crate! And nothing broken. You're a saint. Here, take these, and something for your trouble."]]
+do = ["quest:done:fallen_crate"]
+
+[npc.nodes.bye]
+say = [["Come back soon. Bring money."]]
+
+[[npc]]
+id = "brannock"
+name = "Brannock"
+sprite = "villager_m"
+recolor = [["2", "1"], ["3", "2"], ["W", "3"]]
+species = "Human"
+age = 49
+occupation = "Smith"
+faction = "thornwick"
+personality = { courage = 0.6, greed = 0.5, sociability = 0.4, honesty = 0.9, caution = 0.5 }
+knows = ["Rust sentinels in the Archive are old garrison-style armour driven by runes."]
+talk = [{ node = "forge" }]
+
+[npc.nodes.forge]
+say = [
+  ["Steel, leather and wood, all honest work. Mind the anvil."],
+  ["You want a blade, I've got blades. You want a speech, go see Hal."],
+]
+choices = [
+  { text = "Show me your work.", go = "open" },
+  { text = "What do you know about the Archive?", go = "archive" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.open]
+do = ["shop:brannock_forge"]
+
+[npc.nodes.archive]
+say = [[
+  "My grandad said there's armour down there that walks by itself. Old work, older than the garrison. Good steel, gone to rust.",
+  "Water's what beats rust. Remember that if one of them comes at you.",
+]]
+
+[npc.nodes.bye]
+say = [["Keep your edge dry."]]
+
+# --- The chapel -----------------------------------------------------------------------------
+
+[[npc]]
+id = "maelis"
+name = "Maelis"
+sprite = "maelis"
+species = "Human"
+age = 36
+occupation = "Keeper of the Chapel of the Lantern"
+faction = "chapel"
+companion = "maelis"
+personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
+knows = ["Mudscraps stole the Lantern Stone three nights ago.", "The Archive door answers to LUX."]
+schedule = [{ time = "day", map = "chapel", at = [5, 3], activity = "tending the altar" }]
+goals = [{ id = "stone", description = "Recover the Lantern Stone", priority = 0.9, done_when = ["flag:lantern_returned"] }]
+talk = [
+  { when = ["item:lantern_stone"], node = "returned" },
+  { when = ["quest:lantern_stone=active"], node = "progress" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Welcome to the Chapel of the Lantern. If you need healing, Brother Fenn will see to you.",
+  "You're the traveller from the sea. Hal sent you about the stone, didn't he. I wish I had better news.",
+  "Three nights ago mudscraps came through the window and took the Lantern Stone from the altar. Nine years I've kept it. Nine years, and three goblins with a sack.",
+  "Their warren is under the south hills, past the wayside shrine. I can't leave the chapel unguarded again. But if you bring the stone back, I will open that door with you myself.",
+]]
+do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
+
+[npc.nodes.progress]
+say = [
+  ["The warren is under the south hills, past the wayside shrine. Mudscraps hate wind and anyone who isn't a mudscrap."],
+  ["Please be careful. A stone can be found again. A person cannot."],
+]
+
+[npc.nodes.returned]
+say = [[
+  "That light. You found it. You actually found it.",
+  "Give it here a moment. See the rune inside? That's LUX. Look at it, really look, and say it with me.",
+  "There. Now it knows you, and you know it.",
+  "Fenn can mind the chapel. I've kept this stone safe for nine years; I'm not letting it out of my sight now. I'm coming with you.",
+]]
+do = ["quest:done:lantern_stone", "take:lantern_stone", "rune:lux", "set:lantern_returned", "recruit:maelis", "trust:maelis:+0.3"]
+
+[[npc]]
+id = "fenn"
+name = "Brother Fenn"
+sprite = "villager_m"
+recolor = [["1", "y"], ["2", "Y"], ["3", "L"]]
+species = "Human"
+age = 22
+occupation = "Chapel acolyte and healer"
+faction = "chapel"
+personality = { compassion = 0.9, courage = 0.3, sociability = 0.6, caution = 0.8, honesty = 1.0 }
+knows = ["A poultice of gloomcap caps draws out the cellar cough."]
+talk = [
+  { when = ["quest:rook_remedy=active"], node = "rook" },
+  { node = "heal" },
+]
+
+[npc.nodes.heal]
+say = [
+  ["Peace, traveller. The chapel mends what the road breaks. A small offering, if you can spare it."],
+  ["Hurt? Poisoned? Worse? Sit. Let's see what VITA can do."],
+]
+do = ["chapel:2"]
+
+[npc.nodes.rook]
+say = [["Rook's boy? Yes, three gloomcap caps and I'll do the rest. Give them to Rook; he'll want to bring them himself."]]
+go = "heal"
+
+# --- The Archive gate -----------------------------------------------------------------------
+
+[[npc]]
+id = "corvin"
+name = "Corvin"
+sprite = "corvin"
+species = "Human"
+age = 31
+occupation = "Scholar of the runes"
+faction = "collegium"
+companion = "corvin"
+personality = { courage = 0.4, greed = 0.3, compassion = 0.6, curiosity = 1.0, honesty = 0.7, ambition = 0.8, loyalty = 0.6, aggression = 0.2, sociability = 0.6, caution = 0.5 }
+knows = ["The Archive door is a LUX lock.", "The door's shadow script is written in UMBRA."]
+schedule = [{ time = "day", map = "archive_gate", at = [11, 5], activity = "studying the door" }]
+goals = [{ id = "door", description = "Get through the Archive door", priority = 1.0, done_when = ["flag:archive_open"] }]
+talk = [
+  { when = ["flag:lantern_returned"], node = "ready" },
+  { when = ["flag:met_corvin"], node = "waiting" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Oh! A person. Not a goblin. Hello! Corvin, of the Collegium at, well, it doesn't matter, it's very far away.",
+  "I've been studying this door. It's a LUX lock. Beautiful work. The scribes made it so only someone carrying true light could open it.",
+  "I have a theory about where that light is kept: the chapel in Thornwick has a stone with LUX inside it. I am told it was stolen, which is, frankly, typical of my luck.",
+]]
+do = ["set:met_corvin"]
+
+[npc.nodes.waiting]
+say = [
+  ["LUX. The door wants LUX. I have tried candles, a mirror and a very rude song. Nothing."],
+  ["If you find the Lantern Stone, come straight here. Please. I've been eating cold beans for a month."],
+  ["Did you know the courtyard was once a reading garden? There are planting beds under the moss. Probably. I'm extrapolating."],
+]
+
+[npc.nodes.ready]
+say = [["Is that... the stone is glowing! Stand in front of the door. Go on, go on!"]]
+
+[[npc]]
+id = "quill"
+name = "Quill"
+sprite = "merchant"
+recolor = [["B", "P"], ["C", "v"], ["c", "p"]]
+species = "Human"
+age = 57
+occupation = "Travelling merchant"
+personality = { greed = 0.8, sociability = 0.9, courage = 0.5, honesty = 0.5, curiosity = 0.7 }
+knows = ["Word travels fast when an old door starts to glow."]
+talk = [{ node = "wares" }]
+
+[npc.nodes.wares]
+say = [
+  ["Word travels fast when an old door starts to glow. Quill's Travelling Wares, at your service. Fine goods for brave fools, which I say with love."],
+  ["Back for more? Everything here came a long way, and so did I."],
+]
+do = ["shop:quill_wares"]

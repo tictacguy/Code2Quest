@@ -1,0 +1,39 @@
+# Main story quests of Chapter 1.
+
+[[quest]]
+id = "sunken_archive"
+title = "The Sunken Archive"
+kind = "main"
+giver = "hal"
+description = "Elder Hal believes the Sunken Archive north of the river holds the First Codex Leaf, which may show the way back to Saltmere. Its door answers only to the rune LUX."
+objectives = [
+  { id = "light", text = "Find a way to wake the Archive door", done = "flag:lantern_returned" },
+  { id = "door", text = "Open the black door", done = "flag:archive_open" },
+  { id = "warden", text = "Defeat the Archive Warden", done = "flag:warden_down" },
+  { id = "leaf", text = "Take the First Codex Leaf", done = "item:first_codex_leaf" },
+]
+reward = { xp = 100, gold = 200 }
+
+[[quest]]
+id = "lantern_stone"
+title = "The Lantern Stone"
+kind = "main"
+giver = "maelis"
+description = "Mudscrap goblins stole the Lantern Stone from the chapel. Maelis believes they took it to their warren under the south hills."
+objectives = [
+  { id = "warren", text = "Find the Mudscrap Warren", done = "visit:warren" },
+  { id = "king", text = "Face whoever leads the mudscraps", done = "flag:king_down" },
+  { id = "stone", text = "Recover the Lantern Stone", done = "item:lantern_stone" },
+]
+reward = { xp = 60, gold = 80 }
+
+[[quest]]
+id = "thorns_barley"
+title = "Thorns in the Barley"
+kind = "companion"
+giver = "oswin"
+description = "Bramblehogs are tearing up the barley around Thornwick. Oswin wants three of them gone before the harvest."
+objectives = [
+  { id = "hogs", text = "Defeat bramblehogs in the Vale", done = "defeat:bramblehog", count = 3 },
+]
+reward = { xp = 20, gold = 40, items = ["herb", "herb"] }

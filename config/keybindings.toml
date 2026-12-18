@@ -1,0 +1,21 @@
+# Key bindings. Each action lists one or more keys: letters, digits, or
+# up, down, left, right, enter, esc, space, backspace, tab, pageup, pagedown, f1.
+# Letters are case-sensitive: S (save) is a capital so that s can walk.
+# Copy this file to the game's data folder as keybindings.toml to change it.
+
+up = ["up", "w"]
+down = ["down", "s"]
+left = ["left", "a"]
+right = ["right", "d"]
+confirm = ["enter", "space", "z"]
+cancel = ["esc", "x", "backspace"]
+menu = ["tab"]
+inventory = ["i"]
+character = ["c"]
+party = ["p"]
+map = ["m"]
+journal = ["j"]
+codex = ["k"]
+bestiary = ["b"]
+save = ["S"]
+help = ["h", "?", "f1"]

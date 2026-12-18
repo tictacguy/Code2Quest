@@ -1,0 +1,41 @@
+# A small piece of world map: mountains, forest, a river with bridges, a lake and the map icons.
+# Flat composition for checking sprites side by side; `c2q-art screen` shows maps as the game draws them, in layers.
+legend
+. grass
+, grass
+" grass_tall
+= path
+s sand
+w water:f0
+b bridge_h
+B bridge_v
+t tree_a
+F tree_b
+p pine_a
+M mountain
+h hill
+r rock
+u bush
+C cliff
+f field
+m swamp
+1 ow_village
+2 ow_ruins
+3 ow_cave
+4 ow_shrine
+5 ow_signpost
+6 ow_tower
+7 ow_harbor
+end
+grid
+MMMMMhhpp..wwFFFFF
+M3MMhh.pp..wwFF2FF
+MMMhh.t.,5.wwFFFFF
+h.=========bb====4
+..=..,.""..ww.t..F
+."=."""...wwwww.r.
+f1=,.....wwwwwws..
+ff=....uwwwwwww7..
+wwBwwwwwwwwwwwwss.
+mm=..CCCCCwwwwwww.
+mm6......wwwwwww..

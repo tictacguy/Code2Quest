@@ -1,0 +1,41 @@
+# Elder Hal's house, full of maps and books.
+
+id = "hal_house"
+name = "Elder Hal's House"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [5, 16] }
+
+grid = '''
+###########
+#BBBo#BB&B#
+#.........#
+#.n.....b.#
+#.h.....b.#
+#.........#
+#....._...#
+######_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"." = "floor_wood"
+"B" = "bookshelf"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair"
+"n" = "table"
+"o" = "window"
+
+[[npcs]]
+npc = "hal"
+at = [5, 3]
+facing = "down"
+
+[[chests]]
+id = "hal_bookshelf"
+at = [2, 1]
+item = "tidewright_page_5"
+hidden = true

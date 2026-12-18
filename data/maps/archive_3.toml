@@ -1,0 +1,24 @@
+# Sunken Archive, Deep Index. Generated from the seed of the save: every playthrough has its own layout.
+
+id = "archive_3"
+name = "Sunken Archive, Deep Index"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "archive"
+encounters = "archive"
+dark = true
+grid = ""
+
+[legend]
+
+[generator]
+width = 40
+height = 26
+rooms = [5, 8]
+theme = "archive"
+chests = 3
+loot = ["tonic", "lantern_dew", "kindling_feather", "iron_helm", "studded_leather"]
+secret = "ember_brand"
+lore = "The deepest catalogue. Every drawer is labelled in a script you almost understand."
+up = { at = [0, 0], to = "archive_2", pos = [-2, -2] }
+down = { at = [0, 0], to = "archive_vault", pos = [7, 11] }

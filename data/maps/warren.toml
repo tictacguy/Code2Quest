@@ -1,0 +1,122 @@
+# The Mudscrap Warren under the south hills. Hand-made, not generated.
+
+id = "warren"
+name = "Mudscrap Warren"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "cave"
+encounters = "warren"
+dark = true
+exit = { at = [0, 0], to = "vale", pos = [8, 28] }
+
+grid = '''
+##########===!======##########
+##########.c....,...##########
+##########.,....,...##########
+###=!=####......,...##########
+###...########..######=====!##
+###.c.########..######.....,##
+##=!+====#====..====##,.....##
+##...,.,.#.;...,,.c.##....c.##
+##.,...,.=,.........==,..*.,##
+##........,.,.....c.,...c...##
+##..........c...,...##......##
+##.......#...,.....;##.....;##
+##%......#####..########!.!###
+####c#########..########...###
+####.#########..########...###
+####.######==!,.===#####..%###
+####.=!!===.,..,...###########
+####.,....%..,c.c,.###########
+###########.,.,c...###########
+###########.......%###########
+##############..##############
+##############..##############
+'''
+
+[legend]
+"!" = "torch"
+"#" = "dwall"
+"%" = "rubble"
+"*" = "rune_plate"
+"+" = "sealed_door"
+"," = "dfloor_moss"
+"." = "dfloor"
+";" = "bones"
+"=" = "dwall_face"
+"c" = "dfloor_cracked"
+
+[[npcs]]
+npc = "ilka"
+at = [4, 4]
+when = ["!flag:ilka_freed"]
+facing = "down"
+
+[[chests]]
+id = "warren_stone"
+at = [12, 2]
+item = "lantern_stone"
+
+[[chests]]
+id = "warren_page3"
+at = [17, 2]
+item = "tidewright_page_3"
+
+[[chests]]
+id = "warren_hoard"
+at = [15, 1]
+gold = 120
+
+[[chests]]
+id = "warren_sting"
+at = [27, 6]
+item = "stingblade"
+
+[[chests]]
+id = "warren_lid"
+at = [22, 11]
+item = "pot_lid"
+
+[[chests]]
+id = "warren_smoke"
+at = [2, 8]
+item = "smoke_pouch"
+
+[[chests]]
+id = "warren_niche"
+at = [25, 15]
+gold = 60
+
+[[triggers]]
+id = "ilka_cell"
+at = [[4, 7]]
+when = ["!flag:ilka_freed"]
+scene = "ilka_cell"
+
+[[triggers]]
+id = "carving"
+at = [[25, 8]]
+scene = "terra_carving"
+
+[[triggers]]
+id = "king"
+at = [[14, 6], [15, 6]]
+when = ["!flag:king_down"]
+scene = "king_battle"
+repeat = true
+
+[[triggers]]
+id = "brooch"
+at = [[14, 4], [15, 4]]
+when = ["flag:king_down", "party:ilka"]
+scene = "ilka_brooch"
+
+[[patches]]
+at = [4, 6]
+tile = "sealed_door_open"
+when = ["flag:ilka_freed"]
+
+[[patches]]
+at = [10, 17]
+tile = "dfloor"
+when = ["flag:ilka_freed"]

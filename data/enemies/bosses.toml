@@ -1,0 +1,96 @@
+# Bosses. You cannot run from them, and below 40% HP they act twice a round.
+# adaptive = true: the boss reads the party's habits and adopts one announced counter at a time
+# (see src/combat/adapt.rs).
+
+[[enemy]]
+id = "mudscrap_king"
+name = "Pot-King Grubb"
+sprite = "mudscrap"
+recolor = [["3", "Y"], ["4", "L"], ["2", "y"]]
+level = 7
+hp = 180
+attack = 25
+defense = 10
+magic = 0
+spirit = 6
+speed = 9
+luck = 10
+xp = 70
+gold = 90
+weak = ["wind"]
+status_immune = ["sleep"]
+behavior = "aggressive"
+boss = true
+actions = [{ skill = "attack", weight = 2 }, { skill = "pot_bash", weight = 2 }, { skill = "kings_rally", weight = 1 }]
+drops = [{ item = "tonic", chance = 1.0 }]
+steal = "fire_flask"
+species = "Goblin"
+habitat = "The hoard room of the Mudscrap Warren"
+diet = "The best of every sack"
+description = "The self-crowned king of the Mudscraps, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
+
+[[enemy]]
+id = "archive_warden"
+name = "Archive Warden"
+sprite = "archive_warden"
+level = 10
+hp = 480
+attack = 36
+defense = 16
+magic = 22
+spirit = 14
+speed = 9
+luck = 6
+xp = 300
+gold = 250
+weak = ["water"]
+resist = ["fire", "light"]
+status_immune = ["poison", "sleep", "blind", "silence"]
+behavior = "tactical"
+boss = true
+adaptive = true
+actions = [
+  { skill = "attack", weight = 2 },
+  { skill = "tablet_slam", weight = 2 },
+  { skill = "glyph_beam", weight = 2 },
+  { skill = "tablet_quake", weight = 1 },
+  { skill = "seal_of_silence", weight = 1 },
+]
+drops = [{ item = "kindling_feather", chance = 1.0 }]
+species = "Construct"
+habitat = "The vault at the bottom of the Sunken Archive"
+diet = "None"
+description = "A tower of stone tablets bound with bronze, built to guard the First Codex Leaf. Its single rune eye reads whoever stands before it. It learns, a little, from every fight."
+
+[[enemy]]
+id = "rootmother"
+name = "Rootmother"
+sprite = "rootmother"
+level = 13
+hp = 950
+mp = 40
+attack = 44
+defense = 20
+magic = 26
+spirit = 20
+speed = 8
+luck = 8
+xp = 600
+gold = 400
+weak = ["fire"]
+resist = ["earth", "water"]
+status_immune = ["poison", "sleep"]
+behavior = "healer"
+boss = true
+actions = [
+  { skill = "attack", weight = 2 },
+  { skill = "root_grasp", weight = 2 },
+  { skill = "spore_bloom", weight = 1 },
+  { skill = "hollow_wail", weight = 1 },
+  { skill = "sap_mend", weight = 1 },
+]
+drops = [{ item = "tonic", chance = 1.0 }]
+species = "Spirit"
+habitat = "The hollow wood, at night"
+diet = "Rain, rot and time"
+description = "The oldest thing in the Vale: a hollow stump spirit with moss for hair and lanterns for eyes. She is not cruel. She is testing whether you are worth what she knows."

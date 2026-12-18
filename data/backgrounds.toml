@@ -1,0 +1,35 @@
+# Hero backgrounds: who you were on Saltmere before the surge. A small stat bonus and a keepsake.
+
+[[background]]
+id = "dockhand"
+name = "Dockhand"
+description = "You hauled nets and barrels on the Saltmere quay since you could walk. Strong back, thick skin."
+bonus = { str = 2, con = 1 }
+item = "herb"
+
+[[background]]
+id = "netmender"
+name = "Netmender"
+description = "You sat with the old women and mended nets by lamplight. Quick fingers, quicker wits."
+bonus = { dex = 2, luk = 1 }
+item = "bitterroot"
+
+[[background]]
+id = "lamplighter"
+name = "Lamplighter"
+description = "You kept the harbour lamps burning through every storm. You know the runes painted on them by heart."
+bonus = { wis = 2, int = 1 }
+item = "lantern_dew"
+
+[[background]]
+id = "beachcomber"
+name = "Beachcomber"
+description = "You spent your days walking the tideline for whatever the sea gave up. Mostly shells. Sometimes better."
+bonus = { luk = 2, dex = 1 }
+item = "lucky_shell"
+
+[[background]]
+id = "storyteller"
+name = "Storyteller"
+description = "Every evening someone asked you for a tale, and you always had one. You listen closely; it shows."
+bonus = { int = 1, wis = 1, luk = 1 }

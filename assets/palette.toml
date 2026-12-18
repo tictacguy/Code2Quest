@@ -1,0 +1,157 @@
+# The Eternal Codex palette. Every sprite and tile uses only these colours.
+#
+# Each entry is one character used in sprite grids. "." is always transparent.
+# Ramps go from dark to light. Light comes from the top left: highlights on the
+# upper left edges, shadows on the lower right. Outlines use K, or the darkest
+# colour of the ramp for softer inner lines.
+
+[[color]]
+key = "K"
+name = "ink"
+hex = "#14101c"
+
+# Neutral stone ramp, slightly cool.
+[[color]]
+key = "1"
+name = "stone-1"
+hex = "#2e2a3b"
+[[color]]
+key = "2"
+name = "stone-2"
+hex = "#4d4960"
+[[color]]
+key = "3"
+name = "stone-3"
+hex = "#7c7891"
+[[color]]
+key = "4"
+name = "stone-4"
+hex = "#b4b0c2"
+[[color]]
+key = "5"
+name = "stone-5"
+hex = "#e2dfe8"
+[[color]]
+key = "W"
+name = "cream"
+hex = "#fbf6e9"
+
+# Reds into fire orange.
+[[color]]
+key = "r"
+name = "wine"
+hex = "#5a1a2b"
+[[color]]
+key = "R"
+name = "red"
+hex = "#a3273a"
+[[color]]
+key = "o"
+name = "ember"
+hex = "#e0573a"
+[[color]]
+key = "O"
+name = "flame"
+hex = "#f7a05b"
+
+# Gold.
+[[color]]
+key = "y"
+name = "bronze"
+hex = "#7a4a17"
+[[color]]
+key = "Y"
+name = "gold"
+hex = "#d69a2a"
+[[color]]
+key = "L"
+name = "lemon"
+hex = "#f7e07a"
+
+# Greens.
+[[color]]
+key = "g"
+name = "pine"
+hex = "#173a2c"
+[[color]]
+key = "G"
+name = "leaf"
+hex = "#2f6b3a"
+[[color]]
+key = "h"
+name = "grass"
+hex = "#5aa043"
+[[color]]
+key = "H"
+name = "sprout"
+hex = "#a6d65a"
+
+# Blues.
+[[color]]
+key = "b"
+name = "night"
+hex = "#17224a"
+[[color]]
+key = "B"
+name = "deep"
+hex = "#2b4f9a"
+[[color]]
+key = "c"
+name = "sky"
+hex = "#4c8fd6"
+[[color]]
+key = "C"
+name = "ice"
+hex = "#9fd4f0"
+
+# Teal, for rune light and magic.
+[[color]]
+key = "t"
+name = "lagoon"
+hex = "#1c5c5e"
+[[color]]
+key = "T"
+name = "rune"
+hex = "#47b8a6"
+
+# Purples.
+[[color]]
+key = "p"
+name = "plum"
+hex = "#351c4d"
+[[color]]
+key = "P"
+name = "violet"
+hex = "#6a3a8f"
+[[color]]
+key = "v"
+name = "lilac"
+hex = "#b57ad6"
+
+# Browns, for wood and leather.
+[[color]]
+key = "u"
+name = "umber"
+hex = "#3b2418"
+[[color]]
+key = "U"
+name = "oak"
+hex = "#6e4428"
+[[color]]
+key = "n"
+name = "tan"
+hex = "#b07a47"
+
+# Skin.
+[[color]]
+key = "k"
+name = "skin-shadow"
+hex = "#7a4636"
+[[color]]
+key = "s"
+name = "skin"
+hex = "#c98463"
+[[color]]
+key = "S"
+name = "skin-light"
+hex = "#f2c6a0"

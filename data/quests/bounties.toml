@@ -1,0 +1,42 @@
+# Bounties: quests the world itself raises. Each is offered in dialogue only while its
+# regional event is going on (see data/events.toml), can be taken again the next time the
+# event comes round, and ends the event when it is done.
+
+[[quest]]
+id = "bounty_raiders"
+title = "Bounty: The Barley Raiders"
+kind = "bounty"
+giver = "rook"
+repeatable = true
+deadline_days = 4
+description = "Mudscraps raided Thornwick's barley stores. Rook wants the raiding party broken up before they come back for the rest."
+objectives = [
+  { id = "raiders", text = "Defeat mudscraps", done = "defeat:mudscrap", count = 4 },
+]
+reward = { xp = 40, gold = 90, do = ["standing:thornwick:+3", "end_event:mudscrap_raid"] }
+
+[[quest]]
+id = "bounty_pack"
+title = "Bounty: The Pack on the Pasture"
+kind = "bounty"
+giver = "hesper"
+repeatable = true
+deadline_days = 4
+description = "A new thornwolf pack has come down to the high pasture. Hesper will pay to see it scattered."
+objectives = [
+  { id = "pack", text = "Defeat thornwolves", done = "defeat:thornwolf", count = 3 },
+]
+reward = { xp = 45, gold = 80, do = ["standing:thornwick:+2", "end_event:wolf_pack"] }
+
+[[quest]]
+id = "bounty_blight"
+title = "Bounty: Grey Blight"
+kind = "bounty"
+giver = "dunstan"
+repeatable = true
+deadline_days = 5
+description = "Grey blight is spreading through the east barley. Dunstan says bitterroot paste on the stems stops it, if he gets it soon."
+objectives = [
+  { id = "root", text = "Bring bitterroot", done = "item:bitterroot", count = 2 },
+]
+reward = { xp = 20, gold = 40, do = ["take:bitterroot:2", "standing:thornwick:+2", "end_event:barley_blight"] }

@@ -1,0 +1,838 @@
+# Tiles. One entry per tile sprite in assets/sprites/tiles/.
+# walk: can the party step on it. encounter: battle rate multiplier on this tile (1.0 = normal).
+# glyph and color are for the ASCII renderer (color is a palette name).
+# tall: drawn as an obstacle that blocks sight. counter: you can talk across it.
+# layer, terrain, priority, blend, edge, decals, ground, alt, jitter, shadow, autotile, eave:
+# how the tile is drawn; see "Maps in layers" in docs/ART_GUIDE.md.
+
+[[tile]]
+id = "grass"
+sprite = "grass"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "leaf"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "G"
+decals = [["tuft_a", 0.35], ["tuft_b", 0.25], ["clover", 0.12], ["flowers_white", 0.08], ["pebbles_a", 0.05]]
+
+[[tile]]
+id = "grass_flowers"
+sprite = "grass"
+walk = true
+encounter = 1.0
+glyph = ","
+color = "sprout"
+layer = "ground"
+terrain = "grass"
+priority = 4
+blend = true
+edge = "G"
+decals = [["flowers_yellow", 0.6], ["flowers_white", 0.5], ["flowers_violet", 0.4], ["flowers_red", 0.25]]
+
+[[tile]]
+id = "grass_tall"
+sprite = "grass_tall"
+walk = true
+encounter = 2.0
+glyph = "\""
+color = "grass"
+layer = "ground"
+priority = 5
+blend = true
+edge = "G"
+decals = [["tuft_c", 0.4]]
+
+[[tile]]
+id = "path"
+sprite = "path"
+walk = true
+encounter = 0.3
+glyph = ":"
+color = "tan"
+layer = "ground"
+priority = 3
+blend = true
+edge = "u"
+decals = [["pebbles_a", 0.25], ["pebbles_b", 0.15], ["leaf", 0.06], ["puddle", 0.04]]
+
+[[tile]]
+id = "sand"
+sprite = "sand"
+walk = true
+encounter = 0.6
+glyph = "."
+color = "lemon"
+layer = "ground"
+priority = 2
+blend = true
+edge = "n"
+decals = [["shell", 0.12], ["pebbles_b", 0.1]]
+
+[[tile]]
+id = "water"
+sprite = "water"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "deep"
+water = true
+layer = "ground"
+priority = 0
+blend = true
+decals = [["lily", 0.03]]
+
+[[tile]]
+id = "bridge_h"
+sprite = "bridge_h"
+walk = true
+encounter = 0.2
+glyph = "="
+color = "oak"
+layer = "object"
+ground = "water"
+shadow = false
+
+[[tile]]
+id = "bridge_v"
+sprite = "bridge_v"
+walk = true
+encounter = 0.2
+glyph = "H"
+color = "oak"
+layer = "object"
+ground = "water"
+shadow = false
+
+[[tile]]
+id = "tree"
+sprite = "tree_a"
+alt = ["tree_b"]
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "leaf"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "forest"
+sprite = "tree_a"
+alt = ["tree_b", "pine_a"]
+walk = true
+encounter = 1.5
+glyph = "&"
+color = "pine"
+tall = true
+layer = "object"
+jitter = true
+
+[[tile]]
+id = "pine"
+sprite = "pine_a"
+alt = ["pine_b"]
+walk = false
+encounter = 0.0
+glyph = "A"
+color = "pine"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "mountain"
+sprite = "mountain"
+walk = false
+encounter = 0.0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "hill"
+sprite = "hill"
+walk = true
+encounter = 1.2
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "rock"
+sprite = "rock"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "bush"
+sprite = "bush"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "leaf"
+layer = "object"
+
+[[tile]]
+id = "cliff"
+sprite = "cliff"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "field"
+sprite = "field"
+walk = true
+encounter = 1.3
+glyph = "%"
+color = "gold"
+layer = "ground"
+priority = 3
+
+[[tile]]
+id = "swamp"
+sprite = "swamp"
+walk = true
+encounter = 1.6
+glyph = ","
+color = "lagoon"
+layer = "ground"
+priority = 1
+blend = true
+edge = "t"
+decals = [["reeds", 0.3], ["lily", 0.2]]
+
+[[tile]]
+id = "ow_village"
+sprite = "ow_village"
+walk = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+
+[[tile]]
+id = "ow_ruins"
+sprite = "ow_ruins"
+walk = true
+encounter = 0
+glyph = "R"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "ow_cave"
+sprite = "ow_cave"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "ow_shrine"
+sprite = "ow_shrine"
+walk = true
+encounter = 0
+glyph = "S"
+color = "rune"
+layer = "object"
+
+[[tile]]
+id = "ow_signpost"
+sprite = "ow_signpost"
+walk = false
+encounter = 0.0
+glyph = "i"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "ow_tower"
+sprite = "ow_tower"
+walk = false
+encounter = 0.0
+glyph = "I"
+color = "stone-4"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "ow_harbor"
+sprite = "ow_harbor"
+walk = true
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "dfloor"
+sprite = "dfloor"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+decals = [["crack_b", 0.08], ["moss", 0.06]]
+
+[[tile]]
+id = "dfloor_moss"
+sprite = "dfloor_moss"
+walk = true
+encounter = 1.0
+glyph = ","
+color = "leaf"
+layer = "ground"
+
+[[tile]]
+id = "dfloor_cracked"
+sprite = "dfloor_cracked"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "dwall"
+sprite = "dwall"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "dwall_face"
+sprite = "dwall_face"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "stone-3"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "dwall_cracked"
+sprite = "dwall_cracked"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "stone-3"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "pillar"
+sprite = "pillar"
+walk = false
+encounter = 0.0
+glyph = "O"
+color = "stone-4"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "rune_pillar"
+sprite = "rune_pillar"
+walk = false
+encounter = 0.0
+glyph = "O"
+color = "rune"
+tall = true
+layer = "object"
+glow = 22
+
+[[tile]]
+id = "torch"
+sprite = "torch"
+walk = false
+encounter = 0.0
+glyph = "!"
+color = "flame"
+tall = true
+layer = "object"
+ground = "dwall_face"
+shadow = false
+glow = 30
+
+[[tile]]
+id = "stairs_down"
+sprite = "stairs_down"
+walk = true
+encounter = 0
+glyph = ">"
+color = "stone-5"
+layer = "ground"
+
+[[tile]]
+id = "stairs_up"
+sprite = "stairs_up"
+walk = true
+encounter = 0
+glyph = "<"
+color = "stone-5"
+layer = "ground"
+
+[[tile]]
+id = "rubble"
+sprite = "rubble"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "bones"
+sprite = "bones"
+walk = false
+encounter = 0.0
+glyph = ";"
+color = "stone-5"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "sealed_door"
+sprite = "sealed_door"
+walk = false
+encounter = 0.0
+glyph = "+"
+color = "violet"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "sealed_door_open"
+sprite = "sealed_door_open"
+walk = true
+encounter = 0
+glyph = "/"
+color = "rune"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "pedestal"
+sprite = "pedestal"
+walk = false
+encounter = 0.0
+glyph = "Y"
+color = "rune"
+layer = "object"
+
+[[tile]]
+id = "rune_plate"
+sprite = "rune_plate"
+walk = true
+encounter = 0
+glyph = "*"
+color = "rune"
+layer = "ground"
+
+[[tile]]
+id = "cobble"
+sprite = "cobble"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-4"
+layer = "ground"
+priority = 3
+blend = true
+edge = "2"
+decals = [["crack_a", 0.12], ["moss", 0.1], ["pebbles_b", 0.08]]
+
+[[tile]]
+id = "floor_wood"
+sprite = "floor_wood"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "floor_stone"
+sprite = "floor_stone"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-4"
+layer = "ground"
+
+[[tile]]
+id = "rug"
+sprite = "rug"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "wall_stone"
+sprite = "wall_stone"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_wood"
+sprite = "wall_wood"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "roof_red"
+sprite = "roof_red"
+walk = false
+encounter = 0.0
+glyph = "^"
+color = "red"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_blue"
+sprite = "roof_blue"
+walk = false
+encounter = 0.0
+glyph = "^"
+color = "deep"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_red_edge"
+sprite = "roof_red"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "wine"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_blue_edge"
+sprite = "roof_blue"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "night"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "door"
+sprite = "door"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "window"
+sprite = "window"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "counter"
+sprite = "counter"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "shelf"
+sprite = "shelf"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "bookshelf"
+sprite = "bookshelf"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "violet"
+layer = "object"
+
+[[tile]]
+id = "bed"
+sprite = "bed"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "table"
+sprite = "table"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "chair"
+sprite = "chair"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "barrel"
+sprite = "barrel"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "crate"
+sprite = "crate"
+walk = false
+encounter = 0.0
+glyph = "x"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "pot"
+sprite = "pot"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "well"
+sprite = "well"
+walk = false
+encounter = 0.0
+glyph = "O"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "fence_h"
+sprite = "fence"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "oak"
+layer = "structure"
+autotile = "fence"
+
+[[tile]]
+id = "fence_v"
+sprite = "fence"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "oak"
+layer = "structure"
+autotile = "fence"
+
+[[tile]]
+id = "hedge"
+sprite = "hedge"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "pine"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "flowerbed"
+sprite = "flowerbed"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "red"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lamp"
+sprite = "lamp"
+walk = false
+encounter = 0.0
+glyph = "!"
+color = "gold"
+tall = true
+layer = "object"
+glow = 30
+
+[[tile]]
+id = "hearth"
+sprite = "hearth"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "structure"
+autotile = "overlay"
+glow = 28
+
+[[tile]]
+id = "fountain"
+sprite = "fountain"
+walk = false
+encounter = 0.0
+glyph = "O"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "statue"
+sprite = "statue"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-4"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "altar"
+sprite = "altar"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "gold"
+layer = "object"
+
+[[tile]]
+id = "pew"
+sprite = "pew"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "sign_inn"
+sprite = "sign_inn"
+walk = false
+encounter = 0.0
+glyph = "I"
+color = "gold"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "sign_weapons"
+sprite = "sign_weapons"
+walk = false
+encounter = 0.0
+glyph = "W"
+color = "gold"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "sign_armor"
+sprite = "sign_armor"
+walk = false
+encounter = 0.0
+glyph = "A"
+color = "gold"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "sign_items"
+sprite = "sign_items"
+walk = false
+encounter = 0.0
+glyph = "$"
+color = "gold"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "chest_closed"
+sprite = "chest_closed"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "gold"
+layer = "object"
+
+[[tile]]
+id = "chest_open"
+sprite = "chest_open"
+walk = false
+encounter = 0.0
+glyph = "_"
+color = "bronze"
+layer = "object"
+
+[[tile]]
+id = "dock"
+sprite = "dock"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+ground = "water"
+shadow = false

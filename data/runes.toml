@@ -1,0 +1,106 @@
+# The First Runes. Each is a law of the world written down by people who are long gone.
+# Spells in spells.toml are woven from these; [[unstable]] lists pairings that do not hold.
+
+[[rune]]
+id = "ignis"
+name = "IGNIS"
+meaning = "Fire"
+element = "fire"
+lore = "The first rune children on Saltmere learn, drawn in the ash of the hearth: a flame with a closed eye. It means heat that wants to spread."
+
+[[rune]]
+id = "aqua"
+name = "AQUA"
+meaning = "Water"
+element = "water"
+lore = "Three waves stacked like a ladder. Fishers paint it on their hulls, mostly for luck, partly because it works."
+
+[[rune]]
+id = "ventus"
+name = "VENTUS"
+meaning = "Wind"
+element = "wind"
+lore = "An open spiral. The old primers say it is the only rune that never sits still on the page."
+
+[[rune]]
+id = "terra"
+name = "TERRA"
+meaning = "Earth"
+element = "earth"
+lore = "A square with a root under it. Builders in the Vale still cut it into foundation stones without knowing why."
+
+[[rune]]
+id = "vita"
+name = "VITA"
+meaning = "Life"
+element = "none"
+lore = "A seed splitting open. Every healer knows it. Few know it was written first as a warning, not a blessing."
+
+[[rune]]
+id = "mort"
+name = "MORT"
+meaning = "Death"
+element = "dark"
+lore = "A line that stops. The archives that mention it are always incomplete, as if the page itself gave up."
+
+[[rune]]
+id = "lux"
+name = "LUX"
+meaning = "Light"
+element = "light"
+lore = "A lantern with an eye in the flame. The Sunken Archive was built to answer to it, and to nothing else."
+
+[[rune]]
+id = "umbra"
+name = "UMBRA"
+meaning = "Darkness"
+element = "dark"
+lore = "The lantern turned upside down. Not evil, the old scribes insist, only the room where light rests."
+
+[[rune]]
+id = "fortis"
+name = "FORTIS"
+meaning = "Strength"
+element = "none"
+lore = "A pillar with a crossbar. It does nothing alone; it makes every other rune hold its shape for longer."
+
+[[rune]]
+id = "mutatio"
+name = "MUTATIO"
+meaning = "Change"
+element = "none"
+lore = "Two shapes halfway into each other. Rumoured, sketched, never confirmed."
+
+[[rune]]
+id = "tempus"
+name = "TEMPUS"
+meaning = "Time"
+element = "none"
+lore = "An hourglass with no sand in it. The first Codex leaf names it, then the writing slides off the edge."
+
+[[rune]]
+id = "anima"
+name = "ANIMA"
+meaning = "Soul"
+element = "none"
+lore = "A small flame inside a ring. The oldest living things remember it, and sometimes give it away."
+
+[[unstable]]
+runes = ["ignis", "aqua"]
+outcome = "fizzle"
+text = "IGNIS and AQUA cancel out in a hiss of steam. Nothing happens except a damp sleeve."
+
+[[unstable]]
+runes = ["lux", "umbra"]
+outcome = "backlash"
+text = "LUX and UMBRA pull in opposite directions and snap back at the caster. A headache, and a lesson."
+
+[[unstable]]
+runes = ["vita", "mort"]
+outcome = "refused"
+text = "The runes will not sit side by side. The ink runs off the page."
+
+[[unstable]]
+runes = ["terra", "ventus"]
+outcome = "partial"
+text = "A gust full of grit. It stings, but it is not a spell anyone would put in a book."

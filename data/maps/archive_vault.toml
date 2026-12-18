@@ -1,0 +1,60 @@
+# The vault under the Sunken Archive, where the Warden keeps the First Codex Leaf.
+
+id = "archive_vault"
+name = "Archive Vault"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "boss"
+
+grid = '''
+###############
+##=!=======!=##
+##.....Y.....##
+##...........##
+##.P.*...*.P.##
+##...........##
+##.....*.....##
+##...........##
+##.O.......O.##
+##...........##
+##...........##
+##*..........##
+#######<#######
+###############
+'''
+
+[legend]
+"!" = "torch"
+"#" = "dwall"
+"*" = "rune_plate"
+"." = "dfloor"
+"<" = "stairs_up"
+"=" = "dwall_face"
+"O" = "pillar"
+"P" = "rune_pillar"
+"Y" = "pedestal"
+
+[[warps]]
+at = [7, 12]
+to = "archive_3"
+pos = [-2, -2]
+
+[[warps]]
+at = [2, 11]
+to = "archive_gate"
+pos = [8, 4]
+when = ["flag:warden_down"]
+blocked = "The rune plate is cold and dark."
+
+[[triggers]]
+id = "warden"
+at = [[2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [11, 7], [12, 7]]
+when = ["!flag:warden_down"]
+scene = "warden_battle"
+repeat = true
+
+[[triggers]]
+id = "leaf"
+at = [[7, 3]]
+when = ["flag:warden_down"]
+scene = "first_leaf"

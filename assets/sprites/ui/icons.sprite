@@ -1,0 +1,121 @@
+# 8x8 interface icons. Original art.
+
+sprite icon_coin
+size 8 8
+frame base
+..KKKK..
+.KLLLYK.
+KLLYyLYK
+KLYYyLyK
+KLYYyLyK
+KYYYyLyK
+.KYyyyK.
+..KKKK..
+
+sprite icon_heart
+size 8 8
+frame base
+........
+.KK.KK..
+KOoKRRK.
+KoRRRRK.
+KRRRRrK.
+.KRRrK..
+..KrK...
+...K....
+
+sprite icon_page
+size 8 8
+frame base
+.KKKKK..
+.KWWW5K.
+.KWWW55K
+.KW444WK
+.KWWWWWK
+.KW444WK
+.KWWWW5K
+.KKKKKKK
+
+sprite icon_rune
+size 8 8
+frame base
+...KK...
+..KCTK..
+.KCTTtK.
+KCTWWTtK
+KTTWWttK
+.KTTttK.
+..KttK..
+...KK...
+
+sprite icon_chest
+size 8 8
+frame base
+.KKKKKK.
+KnnnnnnK
+KUUUUUuK
+KKKYLKKK
+KnnYyUuK
+KUUUUUuK
+KuuuuuuK
+.KKKKKK.
+
+sprite icon_poison
+size 8 8
+frame base
+...K....
+..KvK...
+..KvPK..
+.KvPPPK.
+KvPvPPPK
+KPPPPPpK
+.KPPppK.
+..KKKK..
+
+sprite icon_sleep
+size 8 8
+frame base
+..KKKK..
+.KWCCK..
+KWCKK.K.
+KWCK.KWK
+KCCK..K.
+KcCKK...
+.KccCK..
+..KKKK..
+
+sprite icon_silence
+size 8 8
+frame base
+.KKKKKK.
+KWWWWRRK
+KW5WRR5K
+KW5RR55K
+KWRR555K
+.KRKKKK.
+.KK.....
+........
+
+sprite icon_stun
+size 8 8
+frame base
+...K..K.
+..KLKKLK
+.KKLKKK.
+KLLWLLK.
+.KKLKK..
+..KYK.K.
+...K.KYK
+......K.
+
+sprite icon_burn
+size 8 8
+frame base
+...K....
+..KOK...
+..KOOK.K
+.KOLOKOK
+.KOLLOOK
+KoOLLLoK
+KRoOOooK
+.KKKKKK.

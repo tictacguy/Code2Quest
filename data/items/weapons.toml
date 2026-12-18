@@ -1,0 +1,206 @@
+# Weapons. class = weapon kind; a character's class decides which kinds they can wield.
+
+[[item]]
+id = "copper_dagger"
+name = "Copper Dagger"
+kind = "weapon"
+description = "A short copper blade with a leather grip. Quick and easy to hide."
+price = 60
+slot = "weapon"
+class = "dagger"
+attack = 5
+crit = 0.03
+
+[[item]]
+id = "short_sword"
+name = "Short Sword"
+kind = "weapon"
+description = "Plain iron, honest weight. Every militia recruit in the Vale starts with one."
+price = 90
+slot = "weapon"
+class = "sword"
+attack = 6
+
+[[item]]
+id = "militia_blade"
+name = "Militia Blade"
+kind = "weapon"
+description = "A Thornwick militia sword, notched from twenty years of practice and a few real fights."
+price = 180
+slot = "weapon"
+class = "sword"
+attack = 9
+
+[[item]]
+id = "bronze_sword"
+name = "Bronze Sword"
+kind = "weapon"
+description = "Brannock's own casting. Holds an edge better than it has any right to."
+price = 320
+slot = "weapon"
+class = "sword"
+attack = 11
+
+[[item]]
+id = "militia_saber"
+name = "Captain's Saber"
+kind = "weapon"
+description = "A curved officer's blade from the old garrison days. Balanced like a dancer."
+price = 700
+slot = "weapon"
+class = "sword"
+attack = 15
+
+[[item]]
+id = "ember_brand"
+name = "Ember Brand"
+kind = "weapon"
+description = "A sword from the Archive's armoury. Its fuller is inlaid with IGNIS and it is always warm."
+price = 950
+slot = "weapon"
+class = "sword"
+attack = 16
+element = "fire"
+
+[[item]]
+id = "hand_axe"
+name = "Hand Axe"
+kind = "weapon"
+description = "A woodcutter's axe with a war-length handle. Bites deep, swings wide."
+price = 260
+slot = "weapon"
+class = "axe"
+attack = 10
+crit = 0.04
+accuracy = -0.04
+
+[[item]]
+id = "ash_spear"
+name = "Ash Spear"
+kind = "weapon"
+description = "An ash shaft with an iron leaf head. Keeps trouble at arm's length."
+price = 200
+slot = "weapon"
+class = "spear"
+attack = 8
+
+[[item]]
+id = "thorn_spear"
+name = "Thornwood Spear"
+kind = "weapon"
+description = "Thornwood is harder than oak and grows its own barbs. Few smiths can work it."
+price = 520
+slot = "weapon"
+class = "spear"
+attack = 13
+accuracy = 0.03
+
+[[item]]
+id = "oak_mace"
+name = "Oak Mace"
+kind = "weapon"
+description = "A knob of oak bound in iron. Chapel guards carried these, back when chapels had guards."
+price = 110
+slot = "weapon"
+class = "mace"
+attack = 7
+
+[[item]]
+id = "flanged_mace"
+name = "Flanged Mace"
+kind = "weapon"
+description = "Six iron flanges that make armour very unhappy."
+price = 540
+slot = "weapon"
+class = "mace"
+attack = 13
+
+[[item]]
+id = "ash_staff"
+name = "Ash Staff"
+kind = "weapon"
+description = "A walking staff cut from a young ash. Runes come easier through living wood."
+price = 50
+slot = "weapon"
+class = "staff"
+attack = 2
+magic = 3
+
+[[item]]
+id = "scholar_staff"
+name = "Scholar's Staff"
+kind = "weapon"
+description = "A reading-room staff with a brass ferrule and a small lens set in the head."
+price = 240
+slot = "weapon"
+class = "staff"
+attack = 3
+magic = 5
+
+[[item]]
+id = "rune_rod"
+name = "Rune Rod"
+kind = "weapon"
+description = "A rod of dark wood with the twelve runes carved around it, most of them worn smooth."
+price = 700
+slot = "weapon"
+class = "staff"
+attack = 4
+magic = 9
+bonus = { int = 1 }
+
+[[item]]
+id = "willow_bow"
+name = "Willow Bow"
+kind = "weapon"
+description = "A light hunting bow. Forgiving, even in cold hands."
+price = 120
+slot = "weapon"
+class = "bow"
+attack = 6
+accuracy = 0.05
+
+[[item]]
+id = "yew_bow"
+name = "Yew Longbow"
+kind = "weapon"
+description = "Taller than its owner and twice as patient."
+price = 580
+slot = "weapon"
+class = "bow"
+attack = 12
+crit = 0.03
+accuracy = 0.05
+
+[[item]]
+id = "wrap_gloves"
+name = "Wrap Gloves"
+kind = "weapon"
+description = "Linen wraps with a lead strip sewn across the knuckles."
+price = 70
+slot = "weapon"
+class = "fist"
+attack = 5
+crit = 0.05
+
+[[item]]
+id = "iron_knuckles"
+name = "Iron Knuckles"
+kind = "weapon"
+description = "Riveted iron over leather. Every punch lands like a door slamming."
+price = 560
+slot = "weapon"
+class = "fist"
+attack = 12
+crit = 0.06
+
+[[item]]
+id = "stingblade"
+name = "Stingblade"
+kind = "weapon"
+description = "A slim goblin-forged knife, needle sharp. Somebody's prized possession, once."
+price = 420
+slot = "weapon"
+class = "dagger"
+attack = 10
+crit = 0.08

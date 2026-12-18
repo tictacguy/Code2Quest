@@ -1,0 +1,24 @@
+# Sunken Archive, Flooded Stacks. Generated from the seed of the save: every playthrough has its own layout.
+
+id = "archive_2"
+name = "Sunken Archive, Flooded Stacks"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "archive"
+encounters = "archive"
+dark = true
+grid = ""
+
+[legend]
+
+[generator]
+width = 40
+height = 26
+rooms = [5, 8]
+theme = "archive"
+chests = 3
+loot = ["tonic", "lantern_dew", "honey_lozenge", "fire_flask", "feathered_cap", "smelling_salts"]
+secret = "tidewright_page_4"
+lore = "Water stands ankle deep between the stacks. The walls are covered in writing, and some of it is new."
+up = { at = [0, 0], to = "archive_1", pos = [-2, -2] }
+down = { at = [0, 0], to = "archive_3", pos = [-1, -1] }

@@ -1,0 +1,190 @@
+# Decals: small ground details the engine scatters over ground tiles.
+# Transparent, at most 8x8, one frame `base`, no outlines.
+
+# small grass tuft
+sprite tuft_a
+size 6 4
+frame base
+.H..H.
+.hGhG.
+HhGhGh
+.GGG..
+
+# wide grass tuft
+sprite tuft_b
+size 7 5
+frame base
+..H....
+H.h.H..
+h.hhG.H
+hhGhhGh
+.GGGGG.
+
+# tiny grass tuft
+sprite tuft_c
+size 4 3
+frame base
+H.H.
+hGhG
+.GG.
+
+# daisies
+sprite flowers_white
+size 7 6
+frame base
+.W.....
+WLW..W.
+.W..WLW
+.G...W.
+GhG..G.
+...GhG.
+
+# buttercups
+sprite flowers_yellow
+size 7 6
+frame base
+..L....
+.LYL.L.
+..L.LYL
+.hG..L.
+..G.hG.
+.....G.
+
+# violets
+sprite flowers_violet
+size 7 6
+frame base
+.v.....
+vPv..v.
+.v..vPv
+.G...v.
+GhG..G.
+....hG.
+
+# poppies
+sprite flowers_red
+size 7 6
+frame base
+.o.....
+oRo..o.
+.o..oOo
+.G...o.
+hG...G.
+....Gh.
+
+# clover leaves
+sprite clover
+size 7 5
+frame base
+.Hh.hH.
+HhGHhG.
+.GhhG..
+.hGGh..
+..G....
+
+# pebbles
+sprite pebbles_a
+size 6 4
+frame base
+.54...
+4432..
+.21.43
+....21
+
+# pebbles
+sprite pebbles_b
+size 6 5
+frame base
+..54..
+.4432.
+..21..
+5.....
+2.....
+
+# dry earth crack
+sprite crack_a
+size 6 6
+frame base
+u.....
+.u....
+.uu...
+...uu.
+...u.u
+..u...
+
+# dry earth crack
+sprite crack_b
+size 6 5
+frame base
+....u.
+...u..
+uuu...
+...uu.
+.....u
+
+# moss patch
+sprite moss
+size 7 4
+frame base
+..hH...
+.hGhhG.
+GhGGhGG
+.GgGGg.
+
+# fallen leaf
+sprite leaf
+size 4 4
+frame base
+..OO
+.OoO
+yOo.
+.y..
+
+# small red mushroom
+sprite mushroom
+size 5 4
+frame base
+.RWR.
+RRWRo
+.KSK.
+..Sk.
+
+# seashell
+sprite shell
+size 5 3
+frame base
+.WSW.
+WSnSn
+.nUn.
+
+# rain puddle
+sprite puddle
+size 8 4
+frame base
+..BBBB..
+.BCccBB.
+BccBBBcB
+.BBBBBB.
+
+# lily pad with a flower
+sprite lily
+size 6 5
+frame base
+..Gh..
+.GhhHv
+GhhhvW
+GhhG.v
+.gGG..
+
+# cattail reeds
+sprite reeds
+size 6 8
+frame base
+.n....
+.U..n.
+.U..U.
+.u.hU.
+.h.hu.
+.hGh.H
+HhGhGh
+GhGGhG

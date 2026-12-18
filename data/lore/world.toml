@@ -1,0 +1,78 @@
+# Codex entries. certainty: confirmed, observation, rumor, incomplete.
+
+[[entry]]
+id = "first_runes"
+section = "Runes"
+title = "The First Runes"
+text = "Long before any kingdom, someone noticed that the world keeps rules, and wrote them down as twelve signs. Fire spreads. Water finds the low place. Life splits open. The signs are the First Runes, and speaking one asks the world to keep its own rule a little harder, here, now. Nobody knows who wrote them. The Archive was built by people who wanted to find out."
+
+[[entry]]
+id = "saltmere"
+section = "Places"
+title = "Saltmere"
+text = "A fishing island of grey stone and bright boats, far to the west across open sea. Everyone paints AQUA on their hull and IGNIS over their hearth, and grandmothers teach VITA to children with grazed knees. You were born there. You do not know which way it is from here."
+
+[[entry]]
+id = "rune_surge"
+section = "Events"
+title = "The Rune Surge"
+text = "At dawn, a column of teal light rose from the sea off Saltmere and the sky filled with runes. You were on the dock. The light took you, and you woke in a barley field in a valley that has never seen the sea. Elder Hal says the old books speak of surges like this, when the runes stir in their sleep."
+certainty = "observation"
+
+[[entry]]
+id = "thornwick"
+section = "Places"
+title = "Thornwick"
+text = "A village of barley, hedges and slow talk at the heart of the Vale. It grew up around a chapel that once served the Archive's scribes. The statue in the square is one of them, and the barley at its feet is a habit nobody can explain."
+
+[[entry]]
+id = "sunken_archive"
+section = "Places"
+title = "The Sunken Archive"
+text = "A library sunk into the hills north of the river, built by scribes who studied the First Runes. They say it was sunk on purpose, to keep its books from those who would misuse them. Its door answers only to LUX."
+
+[[entry]]
+id = "lantern_stone"
+section = "Artifacts"
+title = "The Lantern Stone"
+text = "A crystal with the rune LUX caught inside it like a fly in amber, kept in Thornwick's chapel for as long as there has been a chapel. Maelis says it is the key the scribes left behind for whoever would one day need the Archive again."
+
+[[entry]]
+id = "tidewright"
+section = "People"
+title = "The Tidewright"
+text = "Forty years ago a sailor from Saltmere, Jonas Merrow, washed up in the Vale after a surge just like yours. The villagers called him the Tidewright. He mapped the Vale, explored the Warren and the Archive, and left one morning for the eastern coast. He never wrote back. His pages show that the road home exists."
+
+[[entry]]
+id = "mudscraps"
+section = "Peoples"
+title = "The Mudscraps"
+text = "Goblins of the south hills, small, greedy and surprisingly organised. They believe anything that shines belongs to them. Their warren was carved long before they moved in; the old walls still carry runes under the goblin scrawl."
+
+[[entry]]
+id = "first_leaf"
+section = "Codex"
+title = "The First Codex Leaf"
+text = "The first leaf of the Eternal Codex, the book the scribes were writing about the runes. It names all twelve and how they bind to one another. Near the bottom it describes a map of 'roads that run under the roads', and a mark you have seen before, painted on every boat in Saltmere harbour. The rest of the page slides out of focus. Other leaves were scattered to other archives. Find them, and the way home is written in them."
+certainty = "incomplete"
+
+[[entry]]
+id = "rootmother"
+section = "People"
+title = "The Rootmother"
+text = "The spirit of the oldest stump in the hollow wood. She sleeps by day and wakes at dusk, and she remembers the scribes, the Tidewright and the first barley. She gives ANIMA, the rune of the soul, only to those who can stand before her."
+certainty = "rumor"
+
+[[entry]]
+id = "lost_runes"
+section = "Runes"
+title = "MORT, TEMPUS, MUTATIO"
+text = "Three runes the Vale has no record of finding. The First Leaf names them and Corvin has sketches from his college, but no one here has held them. They must be somewhere further along the road."
+certainty = "incomplete"
+
+[[entry]]
+id = "warden"
+section = "Bestiary notes"
+title = "The Archive Warden"
+text = "A guardian built from the Archive's own tablets. It reads its opponents, and when a party leans on one trick it shifts to meet it: warding against a favoured element, hunting the healer, breaking a guard that is always raised. Change tactics often. It always gives a sign before it adapts."
+certainty = "observation"

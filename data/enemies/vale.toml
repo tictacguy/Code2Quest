@@ -1,0 +1,220 @@
+# Creatures of Thornwick Vale, the Mudscrap Warren and the Sunken Archive.
+# Bestiary text (species, habitat, diet, description) shows once an enemy has been seen.
+
+[[enemy]]
+id = "bramblehog"
+name = "Bramblehog"
+sprite = "bramblehog"
+level = 1
+hp = 16
+attack = 11
+defense = 4
+magic = 0
+spirit = 2
+speed = 4
+luck = 3
+xp = 5
+gold = 6
+weak = ["fire"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "thorn_charge", weight = 1 }]
+drops = [{ item = "herb", chance = 0.15 }]
+species = "Beast"
+habitat = "Barley fields and hedgerows of the Vale"
+diet = "Barley, roots, anything left in a sack"
+description = "A wild boar whose bristles have grown into a living bramble. Farmers hate them; the brambles keep growing after the hog is gone, which is how the hedgerows got so thick."
+
+[[enemy]]
+id = "gnawer"
+name = "Gnawer"
+sprite = "gnawer"
+level = 1
+hp = 12
+attack = 10
+defense = 2
+magic = 0
+spirit = 2
+speed = 7
+luck = 6
+xp = 4
+gold = 5
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 2 }, { skill = "gnaw", weight = 1 }]
+drops = [{ item = "bitterroot", chance = 0.2 }]
+species = "Vermin"
+habitat = "Cellars, granaries, goblin burrows"
+diet = "Grain, rope, candles, boots"
+description = "A cellar rat grown to the size of a sheepdog. Its ears are notched from fights with its own kind. The bite festers if you leave it."
+
+[[enemy]]
+id = "copperbeak"
+name = "Copperbeak"
+sprite = "copperbeak"
+level = 2
+hp = 15
+attack = 12
+defense = 3
+magic = 0
+spirit = 3
+speed = 10
+luck = 5
+xp = 7
+gold = 8
+weak = ["water"]
+resist = ["wind"]
+behavior = "ambusher"
+actions = [{ skill = "attack", weight = 2 }, { skill = "peck_flurry", weight = 1 }]
+drops = [{ item = "copper_feather", chance = 0.35 }]
+species = "Bird"
+habitat = "Open meadow, fence posts, the old watchtower"
+diet = "Beetles, shiny things"
+description = "A heavy blue bird with a beak of real copper. It goes green in the rain, which may be why copperbeaks hate getting wet."
+
+[[enemy]]
+id = "gloomcap"
+name = "Gloomcap"
+sprite = "gloomcap"
+level = 3
+hp = 22
+attack = 11
+defense = 5
+magic = 6
+spirit = 5
+speed = 3
+luck = 4
+xp = 9
+gold = 9
+weak = ["fire"]
+resist = ["earth"]
+status_immune = ["poison"]
+behavior = "support"
+actions = [{ skill = "attack", weight = 2 }, { skill = "spore_puff", weight = 1 }]
+drops = [{ item = "gloomcap_cap", chance = 0.5 }, { item = "herb", chance = 0.15 }]
+species = "Fungus"
+habitat = "Damp shade, cellars, the Archive's flooded halls"
+diet = "Rot, and the dreams of whatever falls asleep nearby"
+description = "A mushroom that got up and walked, and seems tired of it. Its spores send you to sleep. Chapel healers boil the caps into a poultice that draws out poison."
+
+[[enemy]]
+id = "mire_wisp"
+name = "Mire Wisp"
+sprite = "mire_wisp"
+level = 4
+hp = 18
+mp = 20
+attack = 6
+defense = 8
+magic = 12
+spirit = 10
+speed = 9
+luck = 6
+xp = 14
+gold = 12
+weak = ["water"]
+resist = ["fire"]
+immune = ["dark"]
+behavior = "caster"
+night_only = true
+actions = [{ skill = "wisp_flicker", weight = 3 }, { skill = "wisp_glare", weight = 1 }, { skill = "attack", weight = 1 }]
+drops = [{ item = "lantern_dew", chance = 0.15 }]
+species = "Spirit"
+habitat = "The Vale after dark, marsh edges"
+diet = "Lamp oil, warmth, loneliness"
+description = "A drifting green flame with a sad little face. Vale folk say a wisp is a lantern that was left burning when nobody came home. They only come out at night."
+
+[[enemy]]
+id = "thornwolf"
+name = "Thornwolf"
+sprite = "thornwolf"
+level = 4
+hp = 30
+attack = 16
+defense = 6
+magic = 0
+spirit = 4
+speed = 11
+luck = 5
+xp = 15
+gold = 10
+weak = ["fire"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "thorn_bite", weight = 2 }, { skill = "pack_howl", weight = 1 }]
+drops = [{ item = "thorn_pelt", chance = 0.35 }]
+species = "Beast"
+habitat = "Woodland edges, the hollow wood"
+diet = "Sheep, when the shepherd is not looking"
+description = "A lean grey wolf whose fur has hardened into bark, with a crown of thorns down its spine. Packs hunt by howling each other brave."
+
+[[enemy]]
+id = "mudscrap"
+name = "Mudscrap"
+sprite = "mudscrap"
+level = 4
+hp = 24
+attack = 14
+defense = 7
+magic = 0
+spirit = 4
+speed = 8
+luck = 9
+xp = 12
+gold = 18
+weak = ["wind"]
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 2 }, { skill = "pot_bash", weight = 2 }]
+drops = [{ item = "herb", chance = 0.25 }, { item = "smoke_pouch", chance = 0.1 }]
+steal = "smoke_pouch"
+species = "Goblin"
+habitat = "The Mudscrap Warren under the south hills"
+diet = "Whatever was in the sack"
+description = "A small scavenger goblin in a cooking-pot helmet, dragging a sack of stolen odds and ends. Mudscraps believe that anything shiny is theirs by right, and anything not shiny is lunch."
+
+[[enemy]]
+id = "rust_sentinel"
+name = "Rust Sentinel"
+sprite = "rust_sentinel"
+level = 6
+hp = 40
+attack = 20
+defense = 14
+magic = 0
+spirit = 6
+speed = 5
+luck = 3
+xp = 22
+gold = 20
+weak = ["water"]
+resist = ["wind", "dark"]
+status_immune = ["poison", "sleep"]
+behavior = "defensive"
+actions = [{ skill = "attack", weight = 2 }, { skill = "rust_slash", weight = 2 }, { skill = "sentinel_brace", weight = 1 }, { skill = "defend", weight = 1 }]
+drops = [{ item = "rusted_cog", chance = 0.3 }, { item = "tonic", chance = 0.08 }]
+species = "Construct"
+habitat = "The Sunken Archive"
+diet = "None"
+description = "A suit of old armour with nobody inside, moved by a teal rune burning in its chest. It still walks the patrol it was given centuries ago, and does not like visitors."
+
+[[enemy]]
+id = "inkling"
+name = "Inkling"
+sprite = "inkling"
+level = 6
+hp = 30
+mp = 30
+attack = 12
+defense = 6
+magic = 16
+spirit = 12
+speed = 10
+luck = 6
+xp = 20
+gold = 16
+weak = ["light"]
+resist = ["dark"]
+behavior = "tactical"
+actions = [{ skill = "ink_lash", weight = 2 }, { skill = "ink_splash", weight = 1 }, { skill = "attack", weight = 1 }]
+drops = [{ item = "ink_quill", chance = 0.3 }, { item = "lantern_dew", chance = 0.12 }]
+species = "Spirit"
+habitat = "The Archive's reading rooms"
+diet = "Unread words"
+description = "Spilled ink that stood up, grew too many eyes and started reading. Inklings are what happens to a library nobody visits. They hate light."

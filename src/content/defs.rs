@@ -1,0 +1,1124 @@
+//! Content definitions, read from the TOML files under `data/`. These are authoritative
+//! design data: identity, numbers, text. Runtime state lives in `game`.
+
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Stats {
+    #[serde(default)]
+    pub str: i32,
+    #[serde(default)]
+    pub dex: i32,
+    #[serde(default)]
+    pub con: i32,
+    #[serde(default)]
+    pub int: i32,
+    #[serde(default)]
+    pub wis: i32,
+    #[serde(default)]
+    pub luk: i32,
+}
+
+impl std::ops::Add for Stats {
+    type Output = Stats;
+    fn add(self, o: Stats) -> Stats {
+        Stats {
+            str: self.str + o.str,
+            dex: self.dex + o.dex,
+            con: self.con + o.con,
+            int: self.int + o.int,
+            wis: self.wis + o.wis,
+            luk: self.luk + o.luk,
+        }
+    }
+}
+
+impl Stats {
+    pub fn get(&self, attr: Attr) -> i32 {
+        match attr {
+            Attr::Str => self.str,
+            Attr::Dex => self.dex,
+            Attr::Con => self.con,
+            Attr::Int => self.int,
+            Attr::Wis => self.wis,
+            Attr::Luk => self.luk,
+        }
+    }
+
+    pub fn get_mut(&mut self, attr: Attr) -> &mut i32 {
+        match attr {
+            Attr::Str => &mut self.str,
+            Attr::Dex => &mut self.dex,
+            Attr::Con => &mut self.con,
+            Attr::Int => &mut self.int,
+            Attr::Wis => &mut self.wis,
+            Attr::Luk => &mut self.luk,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Attr {
+    Str,
+    Dex,
+    Con,
+    Int,
+    Wis,
+    Luk,
+}
+
+impl Attr {
+    pub const ALL: [Attr; 6] = [
+        Attr::Str,
+        Attr::Dex,
+        Attr::Con,
+        Attr::Int,
+        Attr::Wis,
+        Attr::Luk,
+    ];
+    pub fn short(self) -> &'static str {
+        match self {
+            Attr::Str => "STR",
+            Attr::Dex => "DEX",
+            Attr::Con => "CON",
+            Attr::Int => "INT",
+            Attr::Wis => "WIS",
+            Attr::Luk => "LUK",
+        }
+    }
+    pub fn long(self) -> &'static str {
+        match self {
+            Attr::Str => "Strength",
+            Attr::Dex => "Dexterity",
+            Attr::Con => "Constitution",
+            Attr::Int => "Intelligence",
+            Attr::Wis => "Wisdom",
+            Attr::Luk => "Luck",
+        }
+    }
+}
+
+/// Fractional growth per level, e.g. 1.5 = one point every level and another every other level.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Growth {
+    #[serde(default)]
+    pub str: f32,
+    #[serde(default)]
+    pub dex: f32,
+    #[serde(default)]
+    pub con: f32,
+    #[serde(default)]
+    pub int: f32,
+    #[serde(default)]
+    pub wis: f32,
+    #[serde(default)]
+    pub luk: f32,
+}
+
+impl Growth {
+    pub fn get(&self, attr: Attr) -> f32 {
+        match attr {
+            Attr::Str => self.str,
+            Attr::Dex => self.dex,
+            Attr::Con => self.con,
+            Attr::Int => self.int,
+            Attr::Wis => self.wis,
+            Attr::Luk => self.luk,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Pool {
+    pub base: f32,
+    pub per_level: f32,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LearnAt {
+    pub level: u32,
+    pub skill: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ClassDef {
+    pub id: String,
+    pub name: String,
+    pub role: String,
+    pub description: String,
+    pub base: Stats,
+    pub growth: Growth,
+    pub hp: Pool,
+    pub mp: Pool,
+    /// Weapon kinds this class can wield.
+    pub weapons: Vec<String>,
+    /// Armour weights this class can wear: cloth, light, heavy, shield.
+    pub armor: Vec<String>,
+    /// Runes this class can channel into spells.
+    #[serde(default)]
+    pub runes: Vec<String>,
+    #[serde(default)]
+    pub skills: Vec<LearnAt>,
+    /// Starting equipment item ids.
+    #[serde(default)]
+    pub starting_gear: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Element {
+    None,
+    Fire,
+    Water,
+    Wind,
+    Earth,
+    Light,
+    Dark,
+}
+
+impl Element {
+    pub fn label(self) -> &'static str {
+        match self {
+            Element::None => "none",
+            Element::Fire => "fire",
+            Element::Water => "water",
+            Element::Wind => "wind",
+            Element::Earth => "earth",
+            Element::Light => "light",
+            Element::Dark => "dark",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Status {
+    Poison,
+    Burn,
+    Sleep,
+    Silence,
+    Stun,
+    Blind,
+}
+
+impl Status {
+    pub const ALL: [Status; 6] = [
+        Status::Poison,
+        Status::Burn,
+        Status::Sleep,
+        Status::Silence,
+        Status::Stun,
+        Status::Blind,
+    ];
+    pub fn label(self) -> &'static str {
+        match self {
+            Status::Poison => "Poisoned",
+            Status::Burn => "Burning",
+            Status::Sleep => "Asleep",
+            Status::Silence => "Silenced",
+            Status::Stun => "Stunned",
+            Status::Blind => "Blinded",
+        }
+    }
+    pub fn short(self) -> &'static str {
+        match self {
+            Status::Poison => "PSN",
+            Status::Burn => "BRN",
+            Status::Sleep => "SLP",
+            Status::Silence => "SIL",
+            Status::Stun => "STN",
+            Status::Blind => "BLD",
+        }
+    }
+    /// Poison stays after battle until cured; the others wear off.
+    pub fn persists(self) -> bool {
+        matches!(self, Status::Poison)
+    }
+}
+
+/// Battle stats that buffs and debuffs move in stages (-2..=2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BuffStat {
+    Attack,
+    Defense,
+    Magic,
+    Speed,
+}
+
+impl BuffStat {
+    pub fn label(self) -> &'static str {
+        match self {
+            BuffStat::Attack => "attack",
+            BuffStat::Defense => "defence",
+            BuffStat::Magic => "magic",
+            BuffStat::Speed => "speed",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Target {
+    Enemy,
+    AllEnemies,
+    Ally,
+    AllAllies,
+    SelfOnly,
+    DeadAlly,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SkillKind {
+    /// Weapon-based damage, scaled by `power`.
+    Physical,
+    /// Spell damage from INT.
+    Magical,
+    /// Restore HP from WIS.
+    Heal,
+    /// Bring a fallen ally back with a share of HP.
+    Revive,
+    /// Change stat stages.
+    Buff,
+    /// Inflict a status, no damage.
+    Inflict,
+    /// Remove statuses.
+    Cure,
+    /// Take an item from an enemy.
+    Steal,
+    /// Throw gold for damage.
+    CoinToss,
+    /// Protect an ally: take hits aimed at them this round.
+    Cover,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StatusChance {
+    pub status: Status,
+    pub chance: f64,
+    #[serde(default = "default_turns")]
+    pub turns: u32,
+}
+
+fn default_turns() -> u32 {
+    3
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BuffSpec {
+    pub stat: BuffStat,
+    /// Stage change, negative for debuffs.
+    pub stages: i32,
+    #[serde(default = "default_turns")]
+    pub turns: u32,
+}
+
+/// A skill or a spell. Spells list the runes they are woven from.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SkillDef {
+    pub id: String,
+    pub name: String,
+    pub kind: SkillKind,
+    pub target: Target,
+    #[serde(default)]
+    pub element: Option<Element>,
+    #[serde(default)]
+    pub power: f64,
+    #[serde(default)]
+    pub mp: i32,
+    /// Hit chance multiplier (1.0 = normal).
+    #[serde(default = "one")]
+    pub accuracy: f64,
+    #[serde(default)]
+    pub hits: Option<(u32, u32)>,
+    #[serde(default)]
+    pub crit_bonus: f64,
+    /// Fraction of defence ignored.
+    #[serde(default)]
+    pub pierce: f64,
+    #[serde(default)]
+    pub status: Option<StatusChance>,
+    #[serde(default)]
+    pub buff: Option<BuffSpec>,
+    #[serde(default)]
+    pub cures: Vec<Status>,
+    /// Rune sequence for spells.
+    #[serde(default)]
+    pub runes: Vec<String>,
+    /// Minimum level to cast a spell (skills are learned per class instead).
+    #[serde(default)]
+    pub level: u32,
+    pub description: String,
+    /// Line shown in the battle log; {user} and {target} are filled in.
+    #[serde(default)]
+    pub verb: Option<String>,
+    #[serde(default)]
+    pub fx: Option<String>,
+}
+
+fn one() -> f64 {
+    1.0
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RuneDef {
+    pub id: String,
+    pub name: String,
+    pub meaning: String,
+    pub element: Element,
+    pub lore: String,
+}
+
+/// A rune pairing that doesn't make a stable spell: what happens when someone tries it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnstableCombo {
+    pub runes: Vec<String>,
+    pub outcome: String,
+    pub text: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Slot {
+    Weapon,
+    Body,
+    Head,
+    Shield,
+    Accessory,
+}
+
+impl Slot {
+    pub const ALL: [Slot; 5] = [
+        Slot::Weapon,
+        Slot::Body,
+        Slot::Head,
+        Slot::Shield,
+        Slot::Accessory,
+    ];
+    pub fn label(self) -> &'static str {
+        match self {
+            Slot::Weapon => "Weapon",
+            Slot::Body => "Body",
+            Slot::Head => "Head",
+            Slot::Shield => "Shield",
+            Slot::Accessory => "Charm",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ItemKind {
+    Weapon,
+    Armor,
+    Consumable,
+    Key,
+    Collectible,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemUse {
+    #[serde(default)]
+    pub heal_hp: i32,
+    #[serde(default)]
+    pub heal_mp: i32,
+    #[serde(default)]
+    pub cures: Vec<Status>,
+    #[serde(default)]
+    pub revive: f64,
+    /// Damage to one enemy (battle only).
+    #[serde(default)]
+    pub damage: i32,
+    #[serde(default)]
+    pub element: Option<Element>,
+    #[serde(default)]
+    pub all: bool,
+    /// Escape from battle for sure.
+    #[serde(default)]
+    pub escape: bool,
+    /// Return to the last inn visited (field only).
+    #[serde(default)]
+    pub warp_home: bool,
+    #[serde(default)]
+    pub battle_only: bool,
+    #[serde(default)]
+    pub field_only: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemDef {
+    pub id: String,
+    pub name: String,
+    pub kind: ItemKind,
+    pub description: String,
+    #[serde(default)]
+    pub price: u32,
+    #[serde(default)]
+    pub slot: Option<Slot>,
+    /// Weapon kind (sword, dagger…) or armour weight (cloth, light, heavy, shield).
+    #[serde(default)]
+    pub class: Option<String>,
+    #[serde(default)]
+    pub attack: i32,
+    #[serde(default)]
+    pub defense: i32,
+    #[serde(default)]
+    pub magic: i32,
+    #[serde(default)]
+    pub bonus: Stats,
+    #[serde(default)]
+    pub crit: f64,
+    #[serde(default)]
+    pub accuracy: f64,
+    #[serde(default)]
+    pub element: Option<Element>,
+    #[serde(default)]
+    pub resist: Vec<Element>,
+    #[serde(default)]
+    pub ward: Vec<Status>,
+    /// Attribute minimums to equip it.
+    #[serde(default)]
+    pub requires: Stats,
+    #[serde(default)]
+    pub regen: i32,
+    #[serde(default, rename = "use")]
+    pub use_effect: Option<ItemUse>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Behavior {
+    Aggressive,
+    Defensive,
+    Support,
+    Healer,
+    Caster,
+    Ambusher,
+    Opportunistic,
+    Tactical,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnemyAction {
+    /// A skill id, or "attack" / "defend" / "flee".
+    pub skill: String,
+    #[serde(default = "one")]
+    pub weight: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Drop {
+    pub item: String,
+    pub chance: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnemyDef {
+    pub id: String,
+    pub name: String,
+    pub sprite: String,
+    #[serde(default)]
+    pub recolor: Vec<(char, char)>,
+    pub level: u32,
+    pub hp: i32,
+    #[serde(default)]
+    pub mp: i32,
+    pub attack: i32,
+    pub defense: i32,
+    pub magic: i32,
+    pub spirit: i32,
+    pub speed: i32,
+    #[serde(default = "five")]
+    pub luck: i32,
+    pub xp: u32,
+    pub gold: u32,
+    #[serde(default)]
+    pub weak: Vec<Element>,
+    #[serde(default)]
+    pub resist: Vec<Element>,
+    #[serde(default)]
+    pub immune: Vec<Element>,
+    #[serde(default)]
+    pub status_immune: Vec<Status>,
+    #[serde(default)]
+    pub attack_element: Option<Element>,
+    pub behavior: Behavior,
+    #[serde(default)]
+    pub actions: Vec<EnemyAction>,
+    #[serde(default)]
+    pub drops: Vec<Drop>,
+    #[serde(default)]
+    pub steal: Option<String>,
+    #[serde(default)]
+    pub boss: bool,
+    /// Adaptive tactics profile for bosses (see combat::adapt).
+    #[serde(default)]
+    pub adaptive: bool,
+    pub species: String,
+    pub habitat: String,
+    pub description: String,
+    #[serde(default)]
+    pub diet: String,
+    #[serde(default)]
+    pub night_only: bool,
+}
+
+fn five() -> i32 {
+    5
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EncounterGroup {
+    pub enemies: Vec<String>,
+    #[serde(default = "one")]
+    pub weight: f64,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EncounterTable {
+    pub id: String,
+    /// Average steps between battles.
+    pub steps: u32,
+    pub groups: Vec<EncounterGroup>,
+    #[serde(default)]
+    pub backdrop: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TileDef {
+    pub id: String,
+    pub sprite: String,
+    #[serde(default)]
+    pub walk: bool,
+    /// Encounter rate multiplier on this tile (tall grass > path).
+    #[serde(default = "one")]
+    pub encounter: f64,
+    pub glyph: char,
+    pub color: String,
+    #[serde(default)]
+    pub water: bool,
+    /// Blocks sight for the ASCII renderer and lighting; purely cosmetic.
+    #[serde(default)]
+    pub tall: bool,
+    #[serde(default)]
+    pub counter: bool,
+
+    // How the tile is drawn (see "Maps in layers" in docs/ART_GUIDE.md).
+    #[serde(default)]
+    pub layer: Layer,
+    /// Ground: the blend group (default: the tile's own id). Tiles of one terrain never show
+    /// a border between them.
+    #[serde(default)]
+    pub terrain: Option<String>,
+    /// Ground: higher terrains spread over lower ones where they meet.
+    #[serde(default)]
+    pub priority: i32,
+    /// Ground: meets other blending ground with an organic border (off: a straight edge).
+    #[serde(default)]
+    pub blend: bool,
+    /// Ground: palette key of the thin rim where this terrain lies over a lower one.
+    #[serde(default)]
+    pub edge: Option<char>,
+    /// Ground: small details scattered on it, with the chance per tile.
+    #[serde(default)]
+    pub decals: Vec<(String, f32)>,
+    /// Objects and structures: the ground drawn underneath (default: from the neighbours).
+    #[serde(default)]
+    pub ground: Option<String>,
+    /// Objects: other sprites to pick from, so a forest is not one tree repeated.
+    #[serde(default)]
+    pub alt: Vec<String>,
+    /// Objects: nudge each one a little, for a natural look in dense groups.
+    #[serde(default)]
+    pub jitter: bool,
+    /// Objects: a soft shadow at the base (default: when the tile blocks the way).
+    #[serde(default)]
+    pub shadow: Option<bool>,
+    /// Structures: how pieces join their neighbours.
+    #[serde(default)]
+    pub autotile: Option<Autotile>,
+    /// Roofs: the bottom row, the eave over the wall.
+    #[serde(default)]
+    pub eave: bool,
+    /// Gives off light after dark and in dungeons: the radius in pixels.
+    #[serde(default)]
+    pub glow: Option<u8>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Layer {
+    #[default]
+    Ground,
+    Object,
+    Structure,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Autotile {
+    /// Frames tl t tr / l c r / bl b br.
+    Roof,
+    /// Frames l c r.
+    Wall,
+    /// Drawn over the wall piece of its neighbours (doors, windows, signs).
+    Overlay,
+    /// Frames post n e s w.
+    Fence,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MapKind {
+    Town,
+    Interior,
+    Overworld,
+    Dungeon,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Warp {
+    pub at: (i32, i32),
+    pub to: String,
+    pub pos: (i32, i32),
+    #[serde(default)]
+    pub when: Vec<String>,
+    #[serde(default)]
+    pub blocked: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Placement {
+    pub npc: String,
+    pub at: (i32, i32),
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Wander within this many tiles of `at`.
+    #[serde(default)]
+    pub wander: i32,
+    #[serde(default)]
+    pub facing: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Chest {
+    pub id: String,
+    pub at: (i32, i32),
+    #[serde(default)]
+    pub item: Option<String>,
+    #[serde(default)]
+    pub gold: u32,
+    /// Hidden chests use the tile underneath and only show once found.
+    #[serde(default)]
+    pub hidden: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sign {
+    pub at: (i32, i32),
+    pub text: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Trigger {
+    pub id: String,
+    pub at: Vec<(i32, i32)>,
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Dialogue node in `data/scenes.toml` to play.
+    pub scene: String,
+    /// Plays every time instead of once.
+    #[serde(default)]
+    pub repeat: bool,
+}
+
+/// A tile changed by a flag: secret passages, opened doors.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Patch {
+    pub at: (i32, i32),
+    pub tile: String,
+    pub when: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MapFile {
+    pub id: String,
+    pub name: String,
+    pub kind: MapKind,
+    pub region: String,
+    #[serde(default)]
+    pub music: Option<String>,
+    pub legend: BTreeMap<String, String>,
+    pub grid: String,
+    #[serde(default)]
+    pub encounters: Option<String>,
+    #[serde(default)]
+    pub warps: Vec<Warp>,
+    #[serde(default)]
+    pub npcs: Vec<Placement>,
+    #[serde(default)]
+    pub chests: Vec<Chest>,
+    #[serde(default)]
+    pub signs: Vec<Sign>,
+    #[serde(default)]
+    pub triggers: Vec<Trigger>,
+    #[serde(default)]
+    pub patches: Vec<Patch>,
+    /// Where you appear when you walk off the edge (towns go back to the overworld).
+    #[serde(default)]
+    pub exit: Option<Warp>,
+    /// Procedural dungeon floors use a generator instead of `grid`.
+    #[serde(default)]
+    pub generator: Option<DungeonSpec>,
+    #[serde(default)]
+    pub dark: bool,
+    #[serde(default)]
+    pub inn_return: Option<(i32, i32)>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DungeonSpec {
+    pub width: i32,
+    pub height: i32,
+    pub rooms: (u32, u32),
+    pub theme: String,
+    /// Where the down stairs lead; the up stairs lead to `up`.
+    pub down: Warp,
+    pub up: Warp,
+    #[serde(default)]
+    pub chests: u32,
+    /// Loot table for generated chests.
+    #[serde(default)]
+    pub loot: Vec<String>,
+    #[serde(default)]
+    pub secret: Option<String>,
+    pub lore: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Personality {
+    #[serde(default = "half")]
+    pub courage: f32,
+    #[serde(default = "half")]
+    pub greed: f32,
+    #[serde(default = "half")]
+    pub compassion: f32,
+    #[serde(default = "half")]
+    pub curiosity: f32,
+    #[serde(default = "half")]
+    pub honesty: f32,
+    #[serde(default = "half")]
+    pub ambition: f32,
+    #[serde(default = "half")]
+    pub loyalty: f32,
+    #[serde(default = "half")]
+    pub aggression: f32,
+    #[serde(default = "half")]
+    pub sociability: f32,
+    #[serde(default = "half")]
+    pub caution: f32,
+}
+
+fn half() -> f32 {
+    0.5
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Choice {
+    pub text: String,
+    #[serde(default)]
+    pub go: Option<String>,
+    #[serde(default, rename = "do")]
+    pub actions: Vec<String>,
+    #[serde(default)]
+    pub when: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Node {
+    /// One of these is picked each time (variation); each is a list of lines.
+    #[serde(default)]
+    pub say: Vec<Vec<String>>,
+    #[serde(default)]
+    pub choices: Vec<Choice>,
+    #[serde(default, rename = "do")]
+    pub actions: Vec<String>,
+    #[serde(default)]
+    pub go: Option<String>,
+    /// Who speaks, for scenes with several speakers ("" = narrator).
+    #[serde(default)]
+    pub speaker: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalkEntry {
+    #[serde(default)]
+    pub when: Vec<String>,
+    pub node: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScheduleSlot {
+    /// Time of day: dawn, day, dusk, night.
+    pub time: String,
+    pub map: String,
+    pub at: (i32, i32),
+    pub activity: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct GoalDef {
+    pub id: String,
+    pub description: String,
+    #[serde(default = "half")]
+    pub priority: f32,
+    #[serde(default)]
+    pub requires: Vec<String>,
+    #[serde(default)]
+    pub done_when: Vec<String>,
+    #[serde(default)]
+    pub fail_when: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct NpcDef {
+    pub id: String,
+    pub name: String,
+    pub sprite: String,
+    #[serde(default)]
+    pub recolor: Vec<(char, char)>,
+    pub species: String,
+    pub age: u32,
+    pub occupation: String,
+    #[serde(default)]
+    pub faction: Option<String>,
+    #[serde(default)]
+    pub personality: Personality,
+    #[serde(default)]
+    pub schedule: Vec<ScheduleSlot>,
+    #[serde(default)]
+    pub goals: Vec<GoalDef>,
+    /// Short notes the dialogue engine and the AI may use; facts this NPC knows.
+    #[serde(default)]
+    pub knows: Vec<String>,
+    pub talk: Vec<TalkEntry>,
+    pub nodes: BTreeMap<String, Node>,
+    /// A recruitable companion: which party member they become.
+    #[serde(default)]
+    pub companion: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CompanionDef {
+    pub id: String,
+    pub name: String,
+    pub class: String,
+    pub sprite: String,
+    pub level: u32,
+    pub stats: Stats,
+    pub gear: Vec<String>,
+    pub bio: String,
+    #[serde(default)]
+    pub personality: Personality,
+    /// What they like and dislike, for comments and approval.
+    #[serde(default)]
+    pub likes: Vec<String>,
+    #[serde(default)]
+    pub dislikes: Vec<String>,
+    #[serde(default)]
+    pub quest: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Objective {
+    pub id: String,
+    pub text: String,
+    /// flag:X, defeat:ENEMY, item:ITEM, talk:NPC, visit:MAP
+    pub done: String,
+    #[serde(default = "one_u32")]
+    pub count: u32,
+    #[serde(default)]
+    pub optional: bool,
+}
+
+fn one_u32() -> u32 {
+    1
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Reward {
+    #[serde(default)]
+    pub xp: u32,
+    #[serde(default)]
+    pub gold: u32,
+    #[serde(default)]
+    pub items: Vec<String>,
+    #[serde(default, rename = "do")]
+    pub actions: Vec<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct QuestDef {
+    pub id: String,
+    pub title: String,
+    pub kind: String,
+    pub giver: String,
+    pub description: String,
+    pub objectives: Vec<Objective>,
+    #[serde(default)]
+    pub reward: Reward,
+    #[serde(default)]
+    pub fail_when: Vec<String>,
+    /// Game days after acceptance before it expires (0 = never).
+    #[serde(default)]
+    pub deadline_days: u32,
+    /// Can be taken again once finished, failed or expired (bounties).
+    #[serde(default)]
+    pub repeatable: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShopDef {
+    pub id: String,
+    pub name: String,
+    pub keeper: String,
+    pub items: Vec<String>,
+    #[serde(default)]
+    pub greeting: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Background {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub bonus: Stats,
+    #[serde(default)]
+    pub item: Option<String>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Appearance {
+    pub id: String,
+    pub name: String,
+    /// Pairs (from, to) of palette keys.
+    pub recolor: Vec<(char, char)>,
+    pub part: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LoreEntry {
+    pub id: String,
+    pub section: String,
+    pub title: String,
+    pub text: String,
+    /// confirmed, observation, rumor, incomplete
+    #[serde(default = "confirmed")]
+    pub certainty: String,
+}
+
+fn confirmed() -> String {
+    "confirmed".into()
+}
+
+/// A faction: who they are, where they live and how they start. Their state over time is
+/// simulated in `world::factions`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FactionDef {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub leader: String,
+    /// The enemy whose defeat breaks the faction up.
+    #[serde(default)]
+    pub leader_enemy: Option<String>,
+    /// Maps it holds. A map belongs to at most one faction.
+    #[serde(default)]
+    pub territory: Vec<String>,
+    pub goal: String,
+    /// Starting stores and strength, 0 to 100.
+    pub resources: i32,
+    pub strength: i32,
+    /// Stores gained and used each day.
+    #[serde(default)]
+    pub production: i32,
+    #[serde(default)]
+    pub upkeep: i32,
+    /// How it regards other factions, -100 to 100. Friends of 40 or more trade.
+    #[serde(default)]
+    pub relations: BTreeMap<String, i32>,
+    /// Bosses whose defeat it is grateful for.
+    #[serde(default)]
+    pub foes: Vec<String>,
+}
+
+/// Something that can happen to a faction on a given day.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorldEventDef {
+    pub id: String,
+    pub title: String,
+    pub faction: String,
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Chance per day while the conditions hold.
+    pub chance: f64,
+    pub days: u32,
+    /// One-off changes when it starts, per faction.
+    #[serde(default)]
+    pub resources: BTreeMap<String, i32>,
+    #[serde(default)]
+    pub strength: BTreeMap<String, i32>,
+    /// While it lasts, on the faction's land and in its shops.
+    #[serde(default = "one")]
+    pub encounters: f64,
+    #[serde(default = "one")]
+    pub prices: f64,
+    /// What people say about it, as the end of "Have you heard? ...".
+    pub news: String,
+}

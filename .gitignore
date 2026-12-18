@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+# Local saves, logs and secrets never go in the repo.
+*.db
+*.db-wal
+*.db-shm
+*.log
+.env*
+!.env.example
+.DS_Store

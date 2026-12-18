@@ -1,0 +1,80 @@
+# Regional events. Each game day at most one new event may start: those whose conditions hold
+# are tried in this order, each with its own chance. An event changes the stores or strength
+# of factions once when it starts, and while it lasts it can make battles more frequent on
+# the faction's land (`encounters`) and goods dearer or cheaper in its shops (`prices`).
+# Its `news` reaches two of the faction's people, and gossip carries it further. Some events
+# come with a bounty (data/quests/bounties.toml) that the party can take to end them early.
+
+[[event]]
+id = "mudscrap_raid"
+title = "Mudscraps raided the barley stores"
+faction = "thornwick"
+when = ["faction:mudscrap.strength>=30"]
+chance = 0.14
+days = 3
+resources = { thornwick = -10, mudscrap = 6 }
+encounters = 1.3
+prices = 1.15
+news = "Mudscraps got into the barley stores last night and carried off half a cart"
+
+[[event]]
+id = "wolf_pack"
+title = "A thornwolf pack on the high pasture"
+faction = "thornwick"
+chance = 0.08
+days = 3
+resources = { thornwick = -4 }
+encounters = 1.4
+news = "a pack of thornwolves has been seen on the high pasture"
+
+[[event]]
+id = "barley_blight"
+title = "Grey blight in the barley"
+faction = "thornwick"
+when = ["faction:thornwick.resources>=40"]
+chance = 0.04
+days = 4
+resources = { thornwick = -12 }
+prices = 1.2
+news = "a grey blight is creeping through the east barley"
+
+[[event]]
+id = "caravan"
+title = "A trader's caravan came up the valley road"
+faction = "thornwick"
+chance = 0.10
+days = 2
+resources = { thornwick = 8 }
+prices = 0.9
+news = "a trader's caravan came up the valley road with salt, cloth and lamp oil"
+
+[[event]]
+id = "lantern_vigil"
+title = "A night vigil at the Chapel of the Lantern"
+faction = "chapel"
+chance = 0.06
+days = 1
+resources = { chapel = 3 }
+strength = { chapel = 2 }
+news = "the chapel is keeping a vigil tonight, and everyone is welcome"
+
+[[event]]
+id = "archive_tremor"
+title = "A tremor in the Sunken Archive"
+faction = "collegium"
+when = ["flag:archive_open"]
+chance = 0.05
+days = 2
+strength = { collegium = -5 }
+encounters = 1.25
+news = "the ground shook near the Archive gate and the water in the wells went cloudy"
+
+[[event]]
+id = "warband_gathers"
+title = "The Mudscraps are gathering"
+faction = "mudscrap"
+when = ["faction:mudscrap.resources>=40"]
+chance = 0.08
+days = 3
+strength = { mudscrap = 8 }
+news = "smoke has been rising from the Warren every night this week"

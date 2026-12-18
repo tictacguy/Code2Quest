@@ -1,0 +1,67 @@
+# The sunken courtyard in front of the Archive door.
+
+id = "archive_gate"
+name = "Sunken Archive Gate"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "ruins"
+exit = { at = [0, 0], to = "vale", pos = [21, 6] }
+
+grid = '''
+##################
+##################
+##======+=======##
+##....P,,.P.....##
+##.,.....,...,..##
+##..O......,,O..##
+##.............,##
+##.........,..,.##
+##.,...,.,......##
+##.,O,,..,,..O..##
+##..............##
+##.,..,..,......##
+##,,............##
+########.,########
+'''
+
+[legend]
+"#" = "dwall"
+"+" = "sealed_door"
+"," = "dfloor_moss"
+"." = "dfloor"
+"=" = "dwall_face"
+"O" = "pillar"
+"P" = "rune_pillar"
+
+[[warps]]
+at = [8, 2]
+to = "archive_1"
+pos = [-1, -1]
+when = ["flag:archive_open"]
+blocked = "The black door does not move."
+
+[[npcs]]
+npc = "corvin"
+at = [11, 5]
+facing = "up"
+
+[[npcs]]
+npc = "quill"
+at = [4, 11]
+when = ["flag:lantern_returned"]
+facing = "right"
+
+[[signs]]
+at = [8, 2]
+text = ["A door of black stone, three times your height. A lantern is carved in the middle of it, the flame shaped like an eye.", "No handle, no keyhole, no hinge. Only the carved lantern, waiting for something."]
+
+[[triggers]]
+id = "door"
+at = [[8, 3]]
+when = ["flag:lantern_returned", "!flag:archive_open"]
+scene = "archive_door"
+
+[[patches]]
+at = [8, 2]
+tile = "sealed_door_open"
+when = ["flag:archive_open"]

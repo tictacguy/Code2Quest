@@ -1,0 +1,109 @@
+# Scenes in the Vale: the ferry, the wayside shrine, the moss stone, the hollow wood.
+
+[[scene]]
+id = "ferry_closed"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The ferry landing. A flat-bottomed boat is tied to the post, half full of rainwater.",
+  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS. EAST ROAD TO THE COAST: ASK AT THE INN.",
+  "The river runs fast and brown. Whatever lies east will have to wait.",
+]]
+
+[[scene]]
+id = "wayshrine"
+start = "a"
+
+[scene.nodes.a]
+say = [["A little wayside shrine: a stone lantern carved with VITA, and a bowl of clean rainwater."]]
+choices = [
+  { text = "Rest a moment.", go = "rest", do = ["heal"] },
+  { text = "Move on.", go = "leave" },
+]
+
+[scene.nodes.rest]
+say = [
+  ["You splash your face and sit a while in the quiet. Everyone gets up feeling whole."],
+  ["Someone has left a handful of barley at the base of the lantern. You rest, and the ache goes out of your legs."],
+]
+
+[scene.nodes.leave]
+say = [["You touch the lantern for luck and walk on."]]
+
+[[scene]]
+id = "mossy_boulder"
+start = "a"
+
+[scene.nodes.a]
+say = [["A boulder blocks the gap in the rocks, furred with moss. Behind it, a narrow path runs into dark woods."]]
+choices = [
+  { text = "Ask Oswin to shift it.", when = ["party:oswin"], go = "oswin" },
+  { text = "Speak TERRA to it.", when = ["flag:knows_terra"], go = "terra" },
+  { text = "Push it.", go = "push" },
+  { text = "Leave it.", go = "leave" },
+]
+
+[scene.nodes.oswin]
+speaker = "oswin"
+say = [["Stand back. And if my knee goes, you're carrying me home."]]
+go = "moved"
+
+[scene.nodes.terra]
+say = [["You lay a hand on the cold moss and say TERRA, quietly, as if asking a favour.", "The stone sinks a hand's width into the earth, then rolls aside, as though it had only been waiting to be asked."]]
+do = ["set:boulder_moved"]
+
+[scene.nodes.moved]
+say = [["Oswin sets his shoulder to the stone. It grinds, rocks, and rolls aside with a sound like an old door opening."]]
+do = ["set:boulder_moved", "trust:oswin:+0.1"]
+
+[scene.nodes.push]
+say = [["You push until your arms shake. The boulder does not care at all. Someone stronger might manage it, or someone who knows how to ask."]]
+
+[scene.nodes.leave]
+say = [["You leave the stone to its moss."]]
+
+[[scene]]
+id = "rootmother_sleeps"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "In the middle of the clearing stands an enormous hollow stump, wider than a cottage and hung with moss.",
+  "Two knots high on the trunk look a great deal like closed eyes. The whole stump is breathing, very slowly.",
+  "Whatever lives here is asleep. Perhaps it wakes when the light goes.",
+]]
+
+[[scene]]
+id = "rootmother_wakes"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The clearing is dark. The stump's eyes are open: two lanterns of old gold.",
+  "\"Another one from the sea,\" says a voice like roots cracking in frost. \"The last one brought me a song. What do you bring?\"",
+]]
+choices = [
+  { text = "We've come to learn.", go = "fight" },
+  { text = "Nothing. We're leaving.", go = "leave" },
+]
+
+[scene.nodes.fight]
+say = [["\"Then learn.\"", "The ground heaves."]]
+do = ["battle:rootmother|rootmother_down@bd_night"]
+
+[scene.nodes.leave]
+say = [["\"Then leave.\" The golden eyes close, slowly, like a door you did not knock on."]]
+
+[[scene]]
+id = "rootmother_gift"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The Rootmother settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
+  "\"Good. You fight like he did. Badly at first, then all at once.\"",
+  "A knot of root unwinds from her side and drops into your hands, still warm, still beating. With it falls a sheet of paper, damp and soft as cloth.",
+  "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",
+]]
+do = ["give:rootheart", "give:tidewright_page_6", "rune:anima", "codex:rootmother"]

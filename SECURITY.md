@@ -8,17 +8,19 @@ You should get a first answer within a week. Once a fix is out, the report is cr
 
 ## Scope
 
-- The `code2quest` command line tool: reading your project and git history, and writing the save file.
-- The web game at https://tictacguy.github.io/Code2Quest/, in particular how it reads save files and what it stores in the browser.
+- The `code2quest` game binary: reading content, saves and settings, and talking to a model server.
 - The GitHub Actions workflows in this repository.
 
 Issues in third-party dependencies are best reported upstream. Tell us too if they affect Code2Quest.
 
 ## Design notes
 
-- The CLI makes no network calls. The save file holds counts and names, never source code, commit messages or email addresses.
-- The game is a static page with a strict Content-Security-Policy. Save files are read in the browser and treated as untrusted input: every field is checked and capped. Nothing is uploaded and there is no telemetry.
+- The game makes no network calls unless the optional model is on. By default it talks only to a local Ollama server at `http://localhost:11434`. There is no telemetry.
+- Model answers are untrusted input. They are parsed as JSON, cleaned, length-capped and only ever shown as text; they never change game state. Facts sent to the model sit in a data block the prompt treats as data, not instructions.
+- HTTP uses rustls with certificate verification always on, explicit connect and total timeouts and a cap on response size.
+- Saves are a local SQLite file written in transactions. Settings files are checked on load; a broken one falls back to defaults with a warning.
+- Keys for optional providers are read from environment variables, never from files in the repository.
 
 ## Supported versions
 
-Only the latest release of the CLI and the live version of the game get security fixes.
+Only the latest release gets security fixes.

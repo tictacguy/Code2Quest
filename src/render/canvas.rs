@@ -1,0 +1,272 @@
+//! An RGB pixel buffer. Scenes draw tiles and sprites here, then the terminal backend turns
+//! pairs of rows into half-block cells (or the PNG exporter writes it out).
+
+use super::palette::{Palette, Rgb};
+use super::sprite::{Frame, Sprite};
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Canvas {
+    pub width: usize,
+    pub height: usize,
+    pub pixels: Vec<Rgb>,
+}
+
+/// A light source for `Canvas::lit`, in canvas pixels.
+#[derive(Clone, Copy, Debug)]
+pub struct Light {
+    pub x: i32,
+    pub y: i32,
+    pub radius: f32,
+    pub warm: Option<Rgb>,
+}
+
+/// How to draw a sprite.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct DrawOpts<'a> {
+    pub flip: bool,
+    /// Every opaque pixel in this colour (hit flash, silhouette).
+    pub flash: Option<Rgb>,
+    /// Palette remap: index -> index (appearance variants).
+    pub recolor: Option<&'a [(u8, u8)]>,
+    /// Blend opaque pixels toward a colour by an amount 0..1.
+    pub blend: Option<(Rgb, f32)>,
+    /// Draw only every other pixel in a checker pattern (fading, ghosts).
+    pub dither: bool,
+}
+
+impl Canvas {
+    pub fn new(width: usize, height: usize, fill: Rgb) -> Canvas {
+        Canvas {
+            width,
+            height,
+            pixels: vec![fill; width * height],
+        }
+    }
+
+    pub fn get(&self, x: usize, y: usize) -> Rgb {
+        self.pixels[y * self.width + x]
+    }
+
+    pub fn set(&mut self, x: i32, y: i32, c: Rgb) {
+        if x >= 0 && y >= 0 && (x as usize) < self.width && (y as usize) < self.height {
+            self.pixels[y as usize * self.width + x as usize] = c;
+        }
+    }
+
+    pub fn fill(&mut self, c: Rgb) {
+        self.pixels.fill(c);
+    }
+
+    pub fn fill_rect(&mut self, x: i32, y: i32, w: i32, h: i32, c: Rgb) {
+        for yy in y.max(0)..(y + h).min(self.height as i32) {
+            for xx in x.max(0)..(x + w).min(self.width as i32) {
+                self.pixels[yy as usize * self.width + xx as usize] = c;
+            }
+        }
+    }
+
+    pub fn draw_frame(
+        &mut self,
+        palette: &Palette,
+        sprite: &Sprite,
+        frame: &Frame,
+        x: i32,
+        y: i32,
+        opts: DrawOpts,
+    ) {
+        for sy in 0..sprite.height {
+            let py = y + sy as i32;
+            if py < 0 || py >= self.height as i32 {
+                continue;
+            }
+            for sx in 0..sprite.width {
+                let px = x + sx as i32;
+                if px < 0 || px >= self.width as i32 {
+                    continue;
+                }
+                if opts.dither && (px + py) % 2 == 0 {
+                    continue;
+                }
+                let src_x = if opts.flip { sprite.width - 1 - sx } else { sx };
+                let Some(mut idx) = frame.pixels[sy * sprite.width + src_x] else {
+                    continue;
+                };
+                if let Some(map) = opts.recolor
+                    && let Some((_, to)) = map.iter().find(|(from, _)| *from == idx)
+                {
+                    idx = *to;
+                }
+                let mut c = opts.flash.unwrap_or(palette.colors[idx as usize]);
+                if let Some((toward, t)) = opts.blend {
+                    c = c.lerp(toward, t);
+                }
+                self.pixels[py as usize * self.width + px as usize] = c;
+            }
+        }
+    }
+
+    pub fn draw(
+        &mut self,
+        palette: &Palette,
+        sprite: &Sprite,
+        frame: &str,
+        x: i32,
+        y: i32,
+        opts: DrawOpts,
+    ) {
+        let f = sprite.frame_or_first(frame);
+        self.draw_frame(palette, sprite, f, x, y, opts);
+    }
+
+    /// Copy another canvas onto this one.
+    pub fn blit(&mut self, src: &Canvas, x: i32, y: i32) {
+        for sy in 0..src.height {
+            for sx in 0..src.width {
+                self.set(x + sx as i32, y + sy as i32, src.get(sx, sy));
+            }
+        }
+    }
+
+    /// Blend every pixel toward a colour (night, dusk, fades).
+    pub fn tint(&mut self, toward: Rgb, amount: f32) {
+        if amount <= 0.0 {
+            return;
+        }
+        for p in &mut self.pixels {
+            *p = p.lerp(toward, amount);
+        }
+    }
+
+    /// Multiply toward darkness keeping hue: used for lighting at night with a warm light radius.
+    pub fn darken_outside(&mut self, cx: i32, cy: i32, radius: f32, amount: f32, shade: Rgb) {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let dx = x as f32 - cx as f32;
+                let dy = y as f32 - cy as f32;
+                let d = (dx * dx + dy * dy).sqrt();
+                // Stepped falloff in 4 bands keeps the pixel-art look (no smooth gradients).
+                let band = ((d - radius) / 6.0).clamp(0.0, 4.0).floor() / 4.0;
+                if band > 0.0 {
+                    let i = y * self.width + x;
+                    self.pixels[i] = self.pixels[i].lerp(shade, amount * band);
+                }
+            }
+        }
+    }
+
+    /// Darken toward a colour everywhere except near lights. Light falls off in four steps
+    /// (no smooth gradients, to keep the pixel-art look); lights with a warm colour also tint
+    /// what they reach a little.
+    pub fn lit(&mut self, toward: Rgb, amount: f32, lights: &[Light]) {
+        if amount <= 0.0 {
+            return;
+        }
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let mut best = 0.0f32;
+                let mut warm: Option<(Rgb, f32)> = None;
+                for l in lights {
+                    let dx = x as f32 - l.x as f32;
+                    let dy = y as f32 - l.y as f32;
+                    let d = (dx * dx + dy * dy).sqrt();
+                    let b = if d <= l.radius {
+                        1.0
+                    } else {
+                        1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0
+                    };
+                    if b > best {
+                        best = b;
+                        warm = l.warm.map(|c| (c, b));
+                    }
+                }
+                let i = y * self.width + x;
+                let mut p = self.pixels[i].lerp(toward, amount * (1.0 - best));
+                if let Some((c, b)) = warm {
+                    p = p.lerp(c, 0.2 * b);
+                }
+                self.pixels[i] = p;
+            }
+        }
+    }
+
+    /// Half-size copy for compact layouts. Each 2x2 block keeps its most common colour, and
+    /// on a tie the darkest one, so outlines survive.
+    pub fn half(&self) -> Canvas {
+        let w = self.width / 2;
+        let h = self.height / 2;
+        let mut out = Canvas::new(w.max(1), h.max(1), Rgb(0, 0, 0));
+        for y in 0..h {
+            for x in 0..w {
+                let block = [
+                    self.get(2 * x, 2 * y),
+                    self.get(2 * x + 1, 2 * y),
+                    self.get(2 * x, 2 * y + 1),
+                    self.get(2 * x + 1, 2 * y + 1),
+                ];
+                let mut best = block[0];
+                let mut best_n = 0;
+                for c in block {
+                    let n = block.iter().filter(|o| **o == c).count();
+                    if n > best_n || (n == best_n && c.luma() < best.luma()) {
+                        best = c;
+                        best_n = n;
+                    }
+                }
+                out.pixels[y * w + x] = best;
+            }
+        }
+        out
+    }
+
+    /// Integer upscale, used by the PNG exporter.
+    pub fn scaled(&self, factor: usize) -> Canvas {
+        let f = factor.max(1);
+        let mut out = Canvas::new(self.width * f, self.height * f, Rgb(0, 0, 0));
+        for y in 0..out.height {
+            for x in 0..out.width {
+                out.pixels[y * out.width + x] = self.get(x / f, y / f);
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::render::sprite;
+
+    #[test]
+    fn draws_with_transparency_flip_and_clip() {
+        let pal = Palette::parse("[[color]]\nkey='K'\nname='ink'\nhex='#000000'\n[[color]]\nkey='W'\nname='w'\nhex='#ffffff'").unwrap();
+        let s = &sprite::parse("t", "sprite s\nsize 2 1\nframe a\nW.\n", &pal).unwrap()[0];
+        let bg = Rgb(9, 9, 9);
+        let mut c = Canvas::new(3, 1, bg);
+        c.draw(&pal, s, "a", 0, 0, DrawOpts::default());
+        assert_eq!(c.pixels, vec![Rgb(255, 255, 255), bg, bg]);
+        let mut c = Canvas::new(3, 1, bg);
+        c.draw(
+            &pal,
+            s,
+            "a",
+            0,
+            0,
+            DrawOpts {
+                flip: true,
+                ..Default::default()
+            },
+        );
+        assert_eq!(c.pixels, vec![bg, Rgb(255, 255, 255), bg]);
+        let mut c = Canvas::new(3, 1, bg);
+        c.draw(&pal, s, "a", -5, 0, DrawOpts::default());
+        assert_eq!(c.pixels, vec![bg, bg, bg]);
+    }
+
+    #[test]
+    fn half_keeps_dark_outlines_on_ties() {
+        let mut c = Canvas::new(2, 2, Rgb(200, 200, 200));
+        c.set(0, 0, Rgb(0, 0, 0));
+        c.set(1, 1, Rgb(0, 0, 0));
+        assert_eq!(c.half().pixels, vec![Rgb(0, 0, 0)]);
+    }
+}

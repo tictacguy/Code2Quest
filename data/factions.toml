@@ -1,0 +1,74 @@
+# Factions of Chapter 1. Their state (stores, strength and how they see the party) is
+# simulated once per game day by `world::factions`, deterministically from the seed.
+#
+# resources and strength run from 0 to 100. Low stores make goods dear in the faction's
+# shops, full stores make them cheap. A faction whose `leader_enemy` is defeated breaks up.
+
+[[faction]]
+id = "thornwick"
+name = "Thornwick"
+kind = "Village"
+leader = "Elder Hal"
+territory = ["thornwick", "vale", "inn", "shop", "hal_house", "rootmother_hollow"]
+goal = "Bring the barley in and keep the flocks safe through the year."
+resources = 55
+strength = 25
+production = 3
+upkeep = 3
+relations = { chapel = 70, collegium = 20, saltmere = 10, mudscrap = -70 }
+foes = ["mudscrap_king", "rootmother"]
+
+[[faction]]
+id = "chapel"
+name = "Chapel of the Lantern"
+kind = "Order"
+leader = "Maelis"
+territory = ["chapel"]
+goal = "Keep the lantern lit and the sick on their feet."
+resources = 45
+strength = 10
+production = 2
+upkeep = 2
+relations = { thornwick = 70, collegium = 40 }
+foes = ["archive_warden"]
+
+[[faction]]
+id = "collegium"
+name = "The Collegium"
+kind = "Academy"
+leader = "the Provost, far away"
+territory = ["archive_gate", "archive_1", "archive_2", "archive_3", "archive_vault"]
+goal = "Recover what the Sunken Archive still holds before it is lost."
+resources = 70
+strength = 40
+production = 2
+upkeep = 2
+relations = { thornwick = 20, chapel = 40 }
+foes = ["archive_warden"]
+
+[[faction]]
+id = "saltmere"
+name = "Saltmere"
+kind = "Island"
+leader = "the harbour council"
+territory = ["saltmere"]
+goal = "Fish, mend and wait for the ones the light took."
+resources = 50
+strength = 20
+production = 2
+upkeep = 2
+relations = { thornwick = 10 }
+
+[[faction]]
+id = "mudscrap"
+name = "The Mudscraps"
+kind = "Goblin warband"
+leader = "Pot-King Grubb"
+leader_enemy = "mudscrap_king"
+territory = ["warren"]
+goal = "Take whatever is shiny, edible or left out overnight."
+resources = 35
+strength = 45
+production = 1
+upkeep = 2
+relations = { thornwick = -70 }

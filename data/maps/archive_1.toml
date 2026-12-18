@@ -1,0 +1,24 @@
+# Sunken Archive, Reading Rooms. Generated from the seed of the save: every playthrough has its own layout.
+
+id = "archive_1"
+name = "Sunken Archive, Reading Rooms"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "archive"
+encounters = "archive"
+dark = true
+grid = ""
+
+[legend]
+
+[generator]
+width = 40
+height = 26
+rooms = [5, 8]
+theme = "archive"
+chests = 3
+loot = ["herb", "tonic", "lantern_dew", "bitterroot", "clear_drops", "fire_flask"]
+secret = "kindling_feather"
+lore = "Dust, silence and shelves of swollen books. Something moves between the stacks."
+up = { at = [0, 0], to = "archive_gate", pos = [8, 3] }
+down = { at = [0, 0], to = "archive_2", pos = [-1, -1] }

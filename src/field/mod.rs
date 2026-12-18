@@ -1,0 +1,380 @@
+//! The map the party is standing on: effective tiles (with patches and generated floors),
+//! NPCs, chests, walking rules, warps and random encounters. No drawing here.
+
+use crate::content::{Content, MapKind, Warp};
+use crate::dungeon::{self, Floor};
+use crate::game::{Dir, GameState};
+use crate::rng::Rng;
+
+/// Warp target meaning "the up stairs of that generated floor".
+pub const AT_UP_STAIRS: (i32, i32) = (-1, -1);
+/// Warp target meaning "the down stairs of that generated floor".
+pub const AT_DOWN_STAIRS: (i32, i32) = (-2, -2);
+
+#[derive(Clone, Debug)]
+pub struct NpcInst {
+    pub npc: String,
+    pub x: i32,
+    pub y: i32,
+    pub home: (i32, i32),
+    pub wander: i32,
+    pub facing: Dir,
+    pub cooldown: u32,
+    pub step_anim: u32,
+}
+
+#[derive(Clone, Debug)]
+pub struct FieldChest {
+    pub id: String,
+    pub at: (i32, i32),
+    pub item: Option<String>,
+    pub gold: u32,
+    pub hidden: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct Field {
+    pub map_id: String,
+    pub name: String,
+    pub region: String,
+    pub kind: MapKind,
+    pub width: i32,
+    pub height: i32,
+    pub tiles: Vec<usize>,
+    pub npcs: Vec<NpcInst>,
+    pub chests: Vec<FieldChest>,
+    pub floor: Option<Floor>,
+    pub encounters: Option<String>,
+    pub dark: bool,
+}
+
+pub enum Step {
+    Blocked,
+    Moved,
+    Warp(String, i32, i32),
+    Exit(String, i32, i32),
+    WarpRefused(String),
+}
+
+impl Field {
+    pub fn enter(map_id: &str, g: &GameState, content: &Content) -> Field {
+        let m = content.map(map_id);
+        let (width, height, tiles, floor) = match &m.def.generator {
+            Some(spec) => {
+                let f =
+                    dungeon::generate(spec, map_id, dungeon::floor_seed(g.seed, map_id), content);
+                (f.width, f.height, f.tiles.clone(), Some(f))
+            }
+            None => (m.width, m.height, m.tiles.clone(), None),
+        };
+        let mut field = Field {
+            map_id: map_id.to_string(),
+            name: m.def.name.clone(),
+            region: m.def.region.clone(),
+            kind: m.def.kind,
+            width,
+            height,
+            tiles,
+            npcs: Vec::new(),
+            chests: Vec::new(),
+            floor,
+            encounters: m.def.encounters.clone(),
+            dark: m.def.dark,
+        };
+        field.refresh(g, content);
+        field
+    }
+
+    /// Re-apply flag-dependent parts: patches, NPC presence, chests. Keeps NPC positions of
+    /// those who stay.
+    pub fn refresh(&mut self, g: &GameState, content: &Content) {
+        let m = content.map(&self.map_id);
+        if let Some(f) = &self.floor {
+            self.tiles = f.tiles.clone();
+            if let Some((x, y)) = f.secret_wall
+                && g.flags.contains(&secret_flag(&self.map_id))
+            {
+                self.tiles[(y * self.width + x) as usize] = content.tile_index["dfloor_cracked"];
+            }
+        } else {
+            self.tiles = m.tiles.clone();
+        }
+        for p in &m.def.patches {
+            if g.check_all(&p.when, content)
+                && p.at.0 >= 0
+                && p.at.1 >= 0
+                && p.at.0 < self.width
+                && p.at.1 < self.height
+            {
+                self.tiles[(p.at.1 * self.width + p.at.0) as usize] = content.tile_index[&p.tile];
+            }
+        }
+        let mut npcs = Vec::new();
+        let phase = g.time.phase().label();
+        // Where a scheduled NPC is right now: (map, spot), or None if they have no plan for
+        // this time of day (then their placement holds).
+        let scheduled = |id: &str| {
+            content.npcs.get(id).and_then(|d| {
+                d.schedule
+                    .iter()
+                    .find(|s| s.time == phase)
+                    .map(|s| (s.map.as_str(), s.at))
+            })
+        };
+        let mut placements: Vec<crate::content::Placement> = Vec::new();
+        for p in &m.def.npcs {
+            match scheduled(&p.npc) {
+                Some((map, _)) if map != self.map_id => {}
+                Some((_, at)) => placements.push(crate::content::Placement {
+                    at,
+                    wander: p.wander.min(1),
+                    ..p.clone()
+                }),
+                None => placements.push(p.clone()),
+            }
+        }
+        for d in content.npcs.values() {
+            if let Some((map, at)) = scheduled(&d.id)
+                && map == self.map_id
+                && !placements.iter().any(|p| p.npc == d.id)
+            {
+                placements.push(crate::content::Placement {
+                    npc: d.id.clone(),
+                    at,
+                    when: Vec::new(),
+                    wander: 1,
+                    facing: None,
+                });
+            }
+        }
+        for p in &placements {
+            if !g.check_all(&p.when, content) {
+                continue;
+            }
+            // Companions already in the party don't stand around in town.
+            if content.npcs[&p.npc]
+                .companion
+                .as_ref()
+                .is_some_and(|c| g.member(c).is_some())
+            {
+                continue;
+            }
+            // Keep where they wandered to, unless their schedule moved them.
+            let kept = self
+                .npcs
+                .iter()
+                .find(|n| n.npc == p.npc && n.home == p.at)
+                .cloned();
+            npcs.push(kept.unwrap_or(NpcInst {
+                npc: p.npc.clone(),
+                x: p.at.0,
+                y: p.at.1,
+                home: p.at,
+                wander: p.wander,
+                facing: match p.facing.as_deref() {
+                    Some("up") => Dir::Up,
+                    Some("left") => Dir::Left,
+                    Some("right") => Dir::Right,
+                    _ => Dir::Down,
+                },
+                cooldown: 20,
+                step_anim: 0,
+            }));
+        }
+        self.npcs = npcs;
+        let mut chests: Vec<FieldChest> = m
+            .def
+            .chests
+            .iter()
+            .map(|c| FieldChest {
+                id: c.id.clone(),
+                at: c.at,
+                item: c.item.clone(),
+                gold: c.gold,
+                hidden: c.hidden,
+            })
+            .collect();
+        if let Some(f) = &self.floor {
+            chests.extend(f.chests.iter().map(|c| FieldChest {
+                id: c.id.clone(),
+                at: c.at,
+                item: c.item.clone(),
+                gold: c.gold,
+                hidden: false,
+            }));
+        }
+        self.chests = chests;
+    }
+
+    pub fn tile(&self, x: i32, y: i32) -> Option<usize> {
+        (x >= 0 && y >= 0 && x < self.width && y < self.height)
+            .then(|| self.tiles[(y * self.width + x) as usize])
+    }
+
+    pub fn npc_at(&self, x: i32, y: i32) -> Option<usize> {
+        self.npcs.iter().position(|n| n.x == x && n.y == y)
+    }
+
+    pub fn chest_at(&self, x: i32, y: i32) -> Option<&FieldChest> {
+        self.chests.iter().find(|c| c.at == (x, y))
+    }
+
+    pub fn walkable(&self, x: i32, y: i32, content: &Content, g: &GameState) -> bool {
+        let Some(t) = self.tile(x, y) else {
+            return false;
+        };
+        content.tile(t).walk
+            && self.npc_at(x, y).is_none()
+            && self
+                .chest_at(x, y)
+                .is_none_or(|c| c.hidden && !g.chests.contains(&c.id))
+    }
+
+    pub fn up_stairs(&self) -> Option<(i32, i32)> {
+        self.floor.as_ref().map(|f| f.up)
+    }
+    pub fn down_stairs(&self) -> Option<(i32, i32)> {
+        self.floor.as_ref().map(|f| f.down)
+    }
+
+    /// Resolve a warp target that may point at generated stairs, given the target field.
+    pub fn resolve_pos(&self, pos: (i32, i32)) -> (i32, i32) {
+        let near = |p: (i32, i32)| {
+            // Arrive next to the stairs, not on them, so you don't bounce straight back.
+            for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
+                let (x, y) = (p.0 + dx, p.1 + dy);
+                if self
+                    .floor
+                    .as_ref()
+                    .is_some_and(|f| f.cell(x, y) == dungeon::Cell::Floor)
+                {
+                    return (x, y);
+                }
+            }
+            p
+        };
+        match pos {
+            AT_UP_STAIRS => self.up_stairs().map(near).unwrap_or((1, 1)),
+            AT_DOWN_STAIRS => self.down_stairs().map(near).unwrap_or((1, 1)),
+            p => p,
+        }
+    }
+
+    /// Try to step from the party's position in a direction.
+    pub fn step(&self, g: &GameState, dir: Dir, content: &Content) -> Step {
+        let (dx, dy) = dir.delta();
+        let (nx, ny) = (g.x + dx, g.y + dy);
+        let m = content.map(&self.map_id);
+        if self.tile(nx, ny).is_none() {
+            if let Some(exit) = &m.def.exit {
+                return Step::Exit(exit.to.clone(), exit.pos.0, exit.pos.1);
+            }
+            return Step::Blocked;
+        }
+        if !self.walkable(nx, ny, content, g) {
+            return Step::Blocked;
+        }
+        if let Some(w) = self.warp_at(nx, ny, content) {
+            if !g.check_all(&w.when, content) {
+                return Step::WarpRefused(
+                    w.blocked
+                        .clone()
+                        .unwrap_or_else(|| "The way is shut.".into()),
+                );
+            }
+            return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
+        }
+        Step::Moved
+    }
+
+    fn warp_at(&self, x: i32, y: i32, content: &Content) -> Option<Warp> {
+        let m = content.map(&self.map_id);
+        if let (Some(f), Some(spec)) = (&self.floor, &m.def.generator) {
+            if (x, y) == f.up {
+                return Some(spec.up.clone());
+            }
+            if (x, y) == f.down {
+                return Some(spec.down.clone());
+            }
+        }
+        m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
+    }
+
+    /// Advance the encounter meter after a step; true if a battle starts here.
+    pub fn roll_encounter(&self, g: &mut GameState, content: &Content) -> Option<Vec<String>> {
+        let table = content.encounters.get(self.encounters.as_ref()?)?;
+        let t = content.tile(self.tile(g.x, g.y)?);
+        if t.encounter <= 0.0 {
+            return None;
+        }
+        let night = matches!(g.time.phase(), crate::game::DayPhase::Night);
+        let rate = t.encounter
+            * if night { 1.3 } else { 1.0 }
+            * g.world.encounter_factor(&self.map_id, content);
+        g.encounter_meter += rate;
+        // No battle in the first few steps after the last one, then a rising chance.
+        let grace = (f64::from(table.steps) * 0.35).max(3.0);
+        if g.encounter_meter < grace {
+            return None;
+        }
+        let p = (1.0 / f64::from(table.steps.max(1))) * rate * 1.6;
+        if !g.rng.chance(p) {
+            return None;
+        }
+        g.encounter_meter = 0.0;
+        let groups: Vec<&crate::content::EncounterGroup> = table
+            .groups
+            .iter()
+            .filter(|gr| night || gr.enemies.iter().all(|e| !content.enemy(e).night_only))
+            .collect();
+        let weights: Vec<f64> = groups.iter().map(|gr| gr.weight).collect();
+        let pick = g.rng.weighted(&weights)?;
+        Some(groups[pick].enemies.clone())
+    }
+
+    /// Let NPCs wander a little. Deterministic with the given random stream.
+    pub fn tick_npcs(&mut self, rng: &mut Rng, player: (i32, i32), content: &Content) {
+        for i in 0..self.npcs.len() {
+            let n = &mut self.npcs[i];
+            if n.step_anim > 0 {
+                n.step_anim -= 1;
+            }
+            if n.wander == 0 {
+                continue;
+            }
+            if n.cooldown > 0 {
+                n.cooldown -= 1;
+                continue;
+            }
+            n.cooldown = 25 + rng.below(50);
+            let dir = [Dir::Down, Dir::Up, Dir::Left, Dir::Right][rng.below(4) as usize];
+            let (dx, dy) = dir.delta();
+            let (nx, ny) = (self.npcs[i].x + dx, self.npcs[i].y + dy);
+            let home = self.npcs[i].home;
+            let wander = self.npcs[i].wander;
+            let free = self.tile(nx, ny).is_some_and(|t| content.tile(t).walk)
+                && (nx - home.0).abs() <= wander
+                && (ny - home.1).abs() <= wander
+                && (nx, ny) != player
+                && self.npc_at(nx, ny).is_none()
+                && self.chest_at(nx, ny).is_none()
+                && !content
+                    .map(&self.map_id)
+                    .def
+                    .warps
+                    .iter()
+                    .any(|w| w.at == (nx, ny));
+            let n = &mut self.npcs[i];
+            n.facing = dir;
+            if free {
+                n.x = nx;
+                n.y = ny;
+                n.step_anim = 6;
+            }
+        }
+    }
+}
+
+pub fn secret_flag(map_id: &str) -> String {
+    format!("secret:{map_id}")
+}

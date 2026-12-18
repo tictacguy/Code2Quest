@@ -1,0 +1,51 @@
+# The Barley & Bell, Thornwick's inn.
+
+id = "inn"
+name = "The Barley & Bell"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+inn_return = [9, 4]
+exit = { at = [0, 0], to = "thornwick", pos = [5, 7] }
+
+grid = '''
+##############
+#o##[[##[[##o#
+#............#
+#.====....b..#
+#.........b..#
+#.nh..nh.....#
+#..........&.#
+#0x..........#
+#......_.....#
+#######_######
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"." = "floor_wood"
+"0" = "barrel"
+"=" = "counter"
+"[" = "shelf"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair"
+"n" = "table"
+"o" = "window"
+"x" = "crate"
+
+[[npcs]]
+npc = "marta"
+at = [3, 2]
+facing = "down"
+
+[[npcs]]
+npc = "tamsin"
+at = [9, 7]
+when = ["time:night"]
+
+[[npcs]]
+npc = "villager_bram"
+at = [5, 6]
+when = ["time:night"]

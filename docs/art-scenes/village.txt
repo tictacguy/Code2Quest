@@ -1,0 +1,53 @@
+# Thornwick village square: inn, weapon shop, item shop, armorer's house.
+# Flat composition for checking sprites side by side; `c2q-art screen` shows maps as the game draws them, in layers.
+legend
+, grass
+c cobble
+R roof_red:c
+r roof_red:b
+B roof_blue:c
+b roof_blue:b
+S wall_stone:c
+W wall_wood:c
+D door
+O window
+w well
+f fountain
+l lamp
+s statue
+- fence:post
+| fence:post
+h hedge
+F flowerbed
+1 sign_inn
+2 sign_weapons
+3 sign_armor
+4 sign_items
+T tree_a
+~ water
+= dock
+x crate
+o barrel
+C chest_closed
+end
+grid
+T,,RRRRRR,,,cc,,,,,,,,TT
+,,,RRRRRR,,,cc,,BBBB,,,,
+,,,rrrrrr,,,cc,,bbbb,,,,
+,,,SOSSOS,,,cc,,WOWW,,,,
+FF,SSDSOS,,,cc,,WWDW,FFF
+,,1cccccclccccclcccc2,,,
+hhccccccccccccccccccchhh
+,,cccccccccccclcccccc,,,
+,,ccccwccccfccccscccc,,,
+--ccccccclccccccccccc---
+,,ccccccccccccccccccc,,,
+|,,,,,,,,,,ccc,BBBBBhhhh
+|,RRRRRFF,,ccc,bbbbb,,,,
+|,rrrrr,F,,ccc,SOSOS,FF,
+|,WOWDW,,,,ccc,SDSOS,,,,
+,4cccccccccccccccccc3,,,
+,,,,,,,,cccccccc,,,,~~=~
+TT,,,,,,,,,ccC,,,,,,~~=~
+end
+place hero down_0 11 10

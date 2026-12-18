@@ -1,0 +1,279 @@
+# Spells are skills woven from runes. A character can cast a spell when their class can
+# channel every rune in it, the party has found those runes, and they have reached `level`.
+# Several spells use runes that are not found in Chapter 1 (MORT, TEMPUS, MUTATIO): they are
+# here so later chapters only need to hand out the rune.
+
+# --- One rune ------------------------------------------------------------------------------
+
+[[skill]]
+id = "ember_weave"
+name = "Ember Weave"
+kind = "magical"
+target = "enemy"
+element = "fire"
+power = 6
+mp = 3
+runes = ["ignis"]
+level = 1
+description = "IGNIS, spoken once. A knot of fire thrown at one enemy."
+verb = "{user} traces IGNIS and flings a knot of fire!"
+fx = "fx_fire"
+
+[[skill]]
+id = "tide_lash"
+name = "Tide Lash"
+kind = "magical"
+target = "enemy"
+element = "water"
+power = 6
+mp = 3
+runes = ["aqua"]
+level = 1
+description = "AQUA pulled from the air into a whip of cold water."
+verb = "{user} traces AQUA and a whip of seawater cracks across {target}!"
+fx = "fx_water"
+
+[[skill]]
+id = "gale_thread"
+name = "Gale Thread"
+kind = "magical"
+target = "enemy"
+element = "wind"
+power = 7
+mp = 3
+runes = ["ventus"]
+level = 2
+description = "VENTUS spun thin and sharp. Cuts like a wire."
+verb = "{user} traces VENTUS and a thread of wind slices at {target}!"
+fx = "fx_wind"
+
+[[skill]]
+id = "quarry_spike"
+name = "Quarry Spike"
+kind = "magical"
+target = "enemy"
+element = "earth"
+power = 9
+mp = 4
+runes = ["terra"]
+level = 3
+description = "TERRA asks the ground for a single sharp stone."
+verb = "{user} traces TERRA and a spike of stone bursts up under {target}!"
+fx = "fx_earth"
+
+[[skill]]
+id = "mending_word"
+name = "Mending Word"
+kind = "heal"
+target = "ally"
+power = 14
+mp = 3
+runes = ["vita"]
+level = 1
+cures = []
+description = "VITA, said softly. Closes wounds on one ally."
+verb = "{user} speaks VITA over {target}."
+fx = "fx_heal"
+
+[[skill]]
+id = "lantern_glare"
+name = "Lantern Glare"
+kind = "magical"
+target = "enemy"
+element = "light"
+power = 10
+mp = 4
+runes = ["lux"]
+level = 1
+status = { status = "blind", chance = 0.2, turns = 2 }
+description = "LUX in its plainest form: a blinding flash. Searing to creatures of the dark."
+verb = "{user} raises a hand and LUX blazes out!"
+fx = "fx_light"
+
+[[skill]]
+id = "velvet_hush"
+name = "Velvet Hush"
+kind = "inflict"
+target = "enemy"
+mp = 3
+runes = ["umbra"]
+level = 2
+status = { status = "sleep", chance = 0.6, turns = 3 }
+description = "UMBRA as a soft dark cloth over the eyes. May put one enemy to sleep."
+verb = "{user} draws UMBRA like a curtain over {target}..."
+fx = "fx_dark"
+
+[[skill]]
+id = "iron_sinew"
+name = "Iron Sinew"
+kind = "buff"
+target = "ally"
+mp = 3
+runes = ["fortis"]
+level = 1
+buff = { stat = "attack", stages = 1, turns = 4 }
+description = "FORTIS pressed into an ally's arms. Raises attack."
+verb = "{user} presses FORTIS into {target}'s arms."
+fx = "fx_buff"
+
+[[skill]]
+id = "grave_whisper"
+name = "Grave Whisper"
+kind = "magical"
+target = "enemy"
+element = "dark"
+power = 12
+mp = 5
+runes = ["mort"]
+level = 5
+description = "MORT, murmured. The target feels very old for a moment."
+verb = "{user} whispers MORT and {target} shudders."
+fx = "fx_dark"
+
+[[skill]]
+id = "slack_hours"
+name = "Slack Hours"
+kind = "buff"
+target = "enemy"
+mp = 4
+runes = ["tempus"]
+level = 4
+buff = { stat = "speed", stages = -1, turns = 4 }
+description = "TEMPUS loosened around one enemy. They move as if through honey."
+verb = "{user} loosens TEMPUS around {target}."
+fx = "fx_debuff"
+
+# --- Two runes -----------------------------------------------------------------------------
+
+[[skill]]
+id = "clean_light"
+name = "Clean Light"
+kind = "cure"
+target = "ally"
+mp = 3
+runes = ["vita", "lux"]
+level = 3
+cures = ["poison", "blind", "silence", "sleep"]
+description = "VITA and LUX together wash away poison, blindness, silence and sleep."
+verb = "{user} pours clean light over {target}."
+fx = "fx_light"
+
+[[skill]]
+id = "soften_stone"
+name = "Soften Stone"
+kind = "buff"
+target = "enemy"
+mp = 3
+runes = ["terra", "umbra"]
+level = 4
+buff = { stat = "defense", stages = -1, turns = 4 }
+description = "TERRA shadowed by UMBRA. Armour and hide go soft and brittle."
+verb = "{user} weaves TERRA under UMBRA; {target}'s hide turns chalky."
+fx = "fx_debuff"
+
+[[skill]]
+id = "forge_flame"
+name = "Forge Flame"
+kind = "magical"
+target = "enemy"
+element = "fire"
+power = 17
+mp = 6
+runes = ["ignis", "fortis"]
+level = 5
+description = "IGNIS hardened by FORTIS. A white-hot blast at one enemy."
+verb = "{user} binds IGNIS with FORTIS. White fire roars at {target}!"
+fx = "fx_fire"
+
+[[skill]]
+id = "lantern_bulwark"
+name = "Lantern Bulwark"
+kind = "buff"
+target = "all_allies"
+mp = 6
+runes = ["lux", "fortis"]
+level = 5
+buff = { stat = "defense", stages = 1, turns = 4 }
+description = "A wall of steady light around the party. Raises defence."
+verb = "{user} lifts LUX and FORTIS together; light settles around everyone like armour."
+fx = "fx_buff"
+
+[[skill]]
+id = "wildfire_gust"
+name = "Wildfire Gust"
+kind = "magical"
+target = "all_enemies"
+element = "fire"
+power = 11
+mp = 7
+runes = ["ignis", "ventus"]
+level = 6
+description = "VENTUS carries IGNIS across every enemy."
+verb = "{user} lets VENTUS take IGNIS. Fire sweeps the field!"
+fx = "fx_fire"
+
+[[skill]]
+id = "rain_of_mending"
+name = "Rain of Mending"
+kind = "heal"
+target = "all_allies"
+power = 12
+mp = 8
+runes = ["vita", "aqua"]
+level = 6
+description = "VITA carried on AQUA. A warm rain that heals the whole party."
+verb = "{user} calls a warm rain of VITA over the party."
+fx = "fx_heal"
+
+[[skill]]
+id = "squall_knot"
+name = "Squall Knot"
+kind = "magical"
+target = "all_enemies"
+element = "water"
+power = 12
+mp = 8
+runes = ["aqua", "ventus"]
+level = 7
+description = "AQUA and VENTUS tied into a small, furious storm."
+verb = "{user} ties AQUA to VENTUS. A squall bursts over the enemies!"
+fx = "fx_water"
+
+[[skill]]
+id = "second_breath"
+name = "Second Breath"
+kind = "revive"
+target = "dead_ally"
+power = 0.5
+mp = 10
+runes = ["vita", "anima"]
+level = 5
+description = "VITA calls, ANIMA answers. Brings a fallen ally back with half their health."
+verb = "{user} calls {target} back with VITA and ANIMA..."
+fx = "fx_heal"
+
+[[skill]]
+id = "quickened_hour"
+name = "Quickened Hour"
+kind = "buff"
+target = "all_allies"
+mp = 7
+runes = ["tempus", "ventus"]
+level = 8
+buff = { stat = "speed", stages = 1, turns = 4 }
+description = "TEMPUS tightened, VENTUS at the back. The party moves before thought."
+verb = "{user} tightens TEMPUS. The air hums."
+fx = "fx_buff"
+
+[[skill]]
+id = "reshape"
+name = "Reshape"
+kind = "buff"
+target = "enemy"
+mp = 6
+runes = ["mutatio", "terra"]
+level = 8
+buff = { stat = "attack", stages = -2, turns = 3 }
+description = "MUTATIO bends TERRA: claws soften to clay. Sharply lowers attack."
+verb = "{user} bends MUTATIO through TERRA; {target}'s claws go soft."
+fx = "fx_debuff"
