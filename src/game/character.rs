@@ -133,7 +133,7 @@ impl Character {
         let (mut atk, mut def, mut mag, mut crit, mut acc) = (0, 0, 0, 0.0, 0.0);
         for id in self.equipment.items() {
             if let Some(item) = content.items.get(id) {
-                stats = stats.add(item.bonus);
+                stats = stats + item.bonus;
                 atk += item.attack;
                 def += item.defense;
                 mag += item.magic;

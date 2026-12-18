@@ -418,14 +418,15 @@ impl Battle {
         ev: &mut Vec<Ev>,
     ) {
         let mut target = target;
-        if let Some(c) = self.units[target].covered_by {
-            if self.units[c].alive() && c != target {
-                ev.push(Ev::Note(format!(
-                    "{} steps in front of {}!",
-                    self.units[c].name, self.units[target].name
-                )));
-                target = c;
-            }
+        if let Some(c) = self.units[target].covered_by
+            && self.units[c].alive()
+            && c != target
+        {
+            ev.push(Ev::Note(format!(
+                "{} steps in front of {}!",
+                self.units[c].name, self.units[target].name
+            )));
+            target = c;
         }
         let mut amount = amount.max(0);
         if self.units[target].defending {
@@ -901,12 +902,11 @@ impl Battle {
                             ev,
                             content,
                         );
-                        if hit {
-                            if let Some(sc) = &skill.status {
-                                if self.units[t].alive() {
-                                    self.try_status(t, sc.status, sc.chance, sc.turns, ev);
-                                }
-                            }
+                        if hit
+                            && let Some(sc) = &skill.status
+                            && self.units[t].alive()
+                        {
+                            self.try_status(t, sc.status, sc.chance, sc.turns, ev);
                         }
                     }
                 }
@@ -921,10 +921,10 @@ impl Battle {
                         let amount = (base * var * mult * spread).round().max(1.0) as i32;
                         self.deal(t, amount, false, weak, resisted, ev);
                     }
-                    if let Some(sc) = &skill.status {
-                        if self.units[t].alive() {
-                            self.try_status(t, sc.status, sc.chance, sc.turns, ev);
-                        }
+                    if let Some(sc) = &skill.status
+                        && self.units[t].alive()
+                    {
+                        self.try_status(t, sc.status, sc.chance, sc.turns, ev);
                     }
                 }
                 SkillKind::Heal => {
@@ -1192,7 +1192,7 @@ impl Battle {
                 }
             }
         }
-        s.items.extend(self.stolen.drain(..));
+        s.items.append(&mut self.stolen);
         s
     }
 

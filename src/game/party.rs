@@ -85,7 +85,10 @@ impl GameState {
         content: &Content,
     ) -> Outcome {
         let s = content.skill(skill);
-        if !matches!(s.kind, SkillKind::Heal | SkillKind::Revive | SkillKind::Cure) {
+        if !matches!(
+            s.kind,
+            SkillKind::Heal | SkillKind::Revive | SkillKind::Cure
+        ) {
             return Err(format!("{} can only be used in battle.", s.name));
         }
         let Some(c) = self.member(caster) else {
@@ -340,7 +343,8 @@ mod tests {
         let (mut g, content) = game();
         let before = g.party[0].equipment.get(Slot::Weapon).map(str::to_string);
         g.add_item("sword", 1);
-        g.equip("hero", Slot::Weapon, Some("sword"), &content).unwrap();
+        g.equip("hero", Slot::Weapon, Some("sword"), &content)
+            .unwrap();
         assert_eq!(g.party[0].equipment.get(Slot::Weapon), Some("sword"));
         if let Some(b) = before {
             assert_eq!(g.count(&b), 1);
@@ -349,7 +353,10 @@ mod tests {
         g.equip("hero", Slot::Weapon, None, &content).unwrap();
         assert_eq!(g.count("sword"), in_bag + 1);
         assert_eq!(g.party[0].equipment.get(Slot::Weapon), None);
-        assert!(g.equip("hero", Slot::Body, Some("sword"), &content).is_err());
+        assert!(
+            g.equip("hero", Slot::Body, Some("sword"), &content)
+                .is_err()
+        );
     }
 
     #[test]

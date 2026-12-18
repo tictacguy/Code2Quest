@@ -2,6 +2,7 @@
 //!
 //! See ARCHITECTURE.md for how the modules fit together.
 
+pub mod app;
 pub mod assets;
 pub mod combat;
 pub mod content;
@@ -13,4 +14,5 @@ pub mod input;
 pub mod persistence;
 pub mod render;
 pub mod rng;
+pub mod ui;
 pub mod world;

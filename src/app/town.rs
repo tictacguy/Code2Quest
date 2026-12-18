@@ -1,0 +1,426 @@
+//! Shops, the inn and the chapel, plus the small yes/no prompts the game asks.
+
+use super::{App, Flow, Mode, talk::Talk};
+use crate::content::{ItemKind, Slot};
+use crate::input::Act;
+use crate::ui;
+use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Paragraph, Widget, Wrap};
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum PromptKind {
+    Inn(u32),
+    Chapel(u32),
+    Overwrite(i64),
+    QuitTitle,
+}
+
+pub struct Prompt {
+    pub title: String,
+    pub text: Vec<String>,
+    pub options: Vec<String>,
+    pub cursor: usize,
+    pub kind: PromptKind,
+}
+
+impl Prompt {
+    pub fn yes_no(kind: PromptKind, title: &str, text: Vec<String>, yes: &str) -> Prompt {
+        Prompt {
+            title: title.into(),
+            text,
+            options: vec![yes.into(), "No".into()],
+            cursor: 0,
+            kind,
+        }
+    }
+
+    pub fn inn(app: &App, price: u32) -> Prompt {
+        let gold = app.session.as_ref().map(|s| s.g.gold).unwrap_or(0);
+        Prompt::yes_no(
+            PromptKind::Inn(price),
+            "Inn",
+            vec![
+                format!("A room for the night is {price} gold."),
+                format!("You have {gold} gold."),
+            ],
+            "Stay the night",
+        )
+    }
+
+    pub fn chapel(app: &App, price: u32) -> Prompt {
+        let cost = app
+            .session
+            .as_ref()
+            .map(|s| s.g.chapel_cost(price))
+            .unwrap_or(0);
+        let text = if cost == 0 {
+            vec!["Nobody in your party needs tending today.".into()]
+        } else {
+            vec![
+                "The fallen can be brought back, and poison drawn out.".into(),
+                format!("The offering is {cost} gold."),
+            ]
+        };
+        Prompt::yes_no(PromptKind::Chapel(price), "Chapel", text, "Ask for healing")
+    }
+
+    pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+        match act {
+            Some(Act::Up | Act::Left) => {
+                self.cursor = (self.cursor + self.options.len() - 1) % self.options.len()
+            }
+            Some(Act::Down | Act::Right) => self.cursor = (self.cursor + 1) % self.options.len(),
+            Some(Act::Cancel) => return Flow::Close,
+            Some(Act::Confirm) => {
+                if self.cursor != 0 {
+                    return Flow::Close;
+                }
+                return self.accept(app);
+            }
+            _ => {}
+        }
+        Flow::Stay
+    }
+
+    fn accept(&mut self, app: &mut App) -> Flow {
+        let content = &app.ctx.content;
+        match self.kind.clone() {
+            PromptKind::Inn(price) => {
+                let Some(s) = app.session.as_mut() else {
+                    return Flow::Close;
+                };
+                let ret = content
+                    .map(&s.field.map_id)
+                    .def
+                    .inn_return
+                    .unwrap_or((s.g.x, s.g.y));
+                let at = (s.field.map_id.clone(), ret.0, ret.1);
+                let msg = s.g.rest(price, at, content);
+                let ok = msg.is_ok();
+                s.field.refresh(&s.g, content);
+                let line = msg.unwrap_or_else(|e| e);
+                if ok {
+                    app.autosave(true);
+                }
+                Flow::Swap(Mode::Talk(Box::new(Talk::lines(vec![line]))))
+            }
+            PromptKind::Chapel(price) => {
+                let Some(s) = app.session.as_mut() else {
+                    return Flow::Close;
+                };
+                let line = s.g.chapel(price, content).unwrap_or_else(|e| e);
+                Flow::Swap(Mode::Talk(Box::new(Talk::lines(vec![line]))))
+            }
+            PromptKind::Overwrite(slot) => {
+                super::menu::save_to(app, slot);
+                Flow::Close
+            }
+            PromptKind::QuitTitle => {
+                app.autosave(true);
+                app.to_title();
+                Flow::Close
+            }
+        }
+    }
+
+    pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        let t = &app.ctx.theme;
+        let w = self
+            .text
+            .iter()
+            .map(|l| l.chars().count())
+            .chain(self.options.iter().map(|o| o.chars().count() + 4))
+            .max()
+            .unwrap_or(20) as u16
+            + 6;
+        let h = (self.text.len() + self.options.len()) as u16 + 4;
+        let rect = ui::centered(area, w.min(area.width), h);
+        let inner = t.frame(buf, rect, &self.title);
+        let mut lines: Vec<Line> = self
+            .text
+            .iter()
+            .map(|l| Line::styled(l.clone(), t.text()))
+            .collect();
+        lines.push(Line::from(""));
+        for (i, o) in self.options.iter().enumerate() {
+            lines.push(t.row(o.clone(), i == self.cursor, true));
+        }
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: false })
+            .render(inner, buf);
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Tab {
+    Buy,
+    Sell,
+}
+
+pub struct Shop {
+    id: String,
+    tab: Tab,
+    cursor: usize,
+    qty: u32,
+    note: String,
+}
+
+impl Shop {
+    pub fn new(app: &App, id: &str) -> Shop {
+        let greeting = app
+            .ctx
+            .content
+            .shops
+            .get(id)
+            .map(|s| s.greeting.clone())
+            .unwrap_or_default();
+        Shop {
+            id: id.into(),
+            tab: Tab::Buy,
+            cursor: 0,
+            qty: 1,
+            note: greeting,
+        }
+    }
+
+    fn rows(&self, app: &App) -> Vec<String> {
+        let content = &app.ctx.content;
+        match self.tab {
+            Tab::Buy => content
+                .shops
+                .get(&self.id)
+                .map(|s| s.items.clone())
+                .unwrap_or_default(),
+            Tab::Sell => app
+                .session
+                .as_ref()
+                .map(|s| {
+                    s.g.inventory
+                        .keys()
+                        .filter(|i| {
+                            let d = content.item(i);
+                            d.price > 0 && !matches!(d.kind, ItemKind::Key | ItemKind::Collectible)
+                        })
+                        .cloned()
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }
+    }
+
+    pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+        let rows = self.rows(app);
+        match act {
+            Some(Act::Cancel) => return Flow::Close,
+            Some(Act::Up) if !rows.is_empty() => {
+                self.cursor = (self.cursor + rows.len() - 1) % rows.len();
+                self.qty = 1;
+            }
+            Some(Act::Down) if !rows.is_empty() => {
+                self.cursor = (self.cursor + 1) % rows.len();
+                self.qty = 1;
+            }
+            Some(Act::Right) => self.qty = (self.qty + 1).min(99),
+            Some(Act::Left) => {
+                if self.qty > 1 {
+                    self.qty -= 1;
+                } else {
+                    self.tab = if self.tab == Tab::Buy {
+                        Tab::Sell
+                    } else {
+                        Tab::Buy
+                    };
+                    self.cursor = 0;
+                }
+            }
+            Some(Act::Menu) => {
+                self.tab = if self.tab == Tab::Buy {
+                    Tab::Sell
+                } else {
+                    Tab::Buy
+                };
+                self.cursor = 0;
+                self.qty = 1;
+            }
+            Some(Act::Confirm) => {
+                if let Some(item) = rows.get(self.cursor) {
+                    self.trade(app, item);
+                }
+            }
+            _ => {}
+        }
+        let n = self.rows(app).len();
+        if self.cursor >= n {
+            self.cursor = n.saturating_sub(1);
+        }
+        Flow::Stay
+    }
+
+    fn trade(&mut self, app: &mut App, item: &str) {
+        let content = &app.ctx.content;
+        let Some(s) = app.session.as_mut() else {
+            return;
+        };
+        let def = content.item(item);
+        match self.tab {
+            Tab::Buy => {
+                let cost = def.price * self.qty;
+                if s.g.gold < cost {
+                    self.note = "You can't afford that.".into();
+                    return;
+                }
+                let fit = s.g.add_item(item, self.qty);
+                if fit == 0 {
+                    self.note = "Your bag can't hold any more of those.".into();
+                    return;
+                }
+                s.g.gold -= def.price * fit;
+                self.note = format!("Bought {} x{fit}. Thank you kindly!", def.name);
+            }
+            Tab::Sell => {
+                let have = s.g.count(item);
+                let n = self.qty.min(have);
+                if n == 0 {
+                    return;
+                }
+                s.g.take_item(item, n);
+                let gain = def.price / 2 * n;
+                s.g.gold += gain;
+                self.note = format!("Sold {} x{n} for {gain} gold.", def.name);
+                self.qty = 1;
+            }
+        }
+        s.g.update_quests(content);
+    }
+
+    pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        let t = &app.ctx.theme;
+        let content = &app.ctx.content;
+        let Some(s) = app.session.as_ref() else {
+            return;
+        };
+        let Some(shop) = content.shops.get(&self.id) else {
+            return;
+        };
+        let w = area.width.min(84);
+        let h = area.height.min(22);
+        let rect = ui::centered(area, w, h);
+        let inner = t.frame(buf, rect, &shop.name);
+        let rows = self.rows(app);
+        let list_h = inner.height.saturating_sub(6);
+        let header = Line::from(vec![
+            Span::styled(
+                " Buy ",
+                if self.tab == Tab::Buy {
+                    t.selected()
+                } else {
+                    t.dim()
+                },
+            ),
+            Span::styled(
+                " Sell ",
+                if self.tab == Tab::Sell {
+                    t.selected()
+                } else {
+                    t.dim()
+                },
+            ),
+            Span::styled(format!("   Gold {}", s.g.gold), t.gold()),
+        ]);
+        buf.set_line(inner.x, inner.y, &header, inner.width);
+        let start = ui::scroll(self.cursor, list_h as usize);
+        let members = s.g.active_members();
+        for (row, (i, item)) in rows
+            .iter()
+            .enumerate()
+            .skip(start)
+            .take(list_h as usize)
+            .enumerate()
+        {
+            let d = content.item(item);
+            let price = if self.tab == Tab::Buy {
+                d.price
+            } else {
+                d.price / 2
+            };
+            // Who could wear it: a letter per member, dim if they can't.
+            let mut marks: Vec<Span> = Vec::new();
+            if d.slot.is_some() {
+                for m in &members {
+                    let ok = m.cannot_equip(item, content).is_none();
+                    let ch = m.name.chars().next().unwrap_or('?').to_string();
+                    marks.push(Span::styled(ch, if ok { t.accent() } else { t.dim() }));
+                }
+            }
+            let sel = i == self.cursor;
+            let mut line = t.row(format!("{:<22}", d.name), sel, true);
+            line.spans
+                .push(Span::styled(format!("{price:>6}g "), t.gold()));
+            line.spans.push(Span::styled(
+                format!(" own {:>2}  ", s.g.count(item)),
+                t.dim(),
+            ));
+            line.spans.extend(marks);
+            buf.set_line(inner.x, inner.y + 2 + row as u16, &line, inner.width);
+        }
+        if rows.is_empty() {
+            buf.set_string(inner.x + 2, inner.y + 2, "Nothing to trade.", t.dim());
+        }
+        // Details of the selected item.
+        let foot = Rect::new(inner.x, inner.bottom().saturating_sub(4), inner.width, 4);
+        let mut lines = Vec::new();
+        if let Some(item) = rows.get(self.cursor) {
+            let d = content.item(item);
+            let mut stats = Vec::new();
+            if d.attack != 0 {
+                stats.push(format!("ATK {:+}", d.attack));
+            }
+            if d.defense != 0 {
+                stats.push(format!("DEF {:+}", d.defense));
+            }
+            if d.magic != 0 {
+                stats.push(format!("MAG {:+}", d.magic));
+            }
+            if let (Some(slot), Some(m)) = (d.slot, members.first())
+                && (slot == Slot::Weapon || d.defense != 0)
+            {
+                let cur = m
+                    .equipment
+                    .get(slot)
+                    .map(|c| content.item(c))
+                    .map(|c| (c.attack, c.defense))
+                    .unwrap_or((0, 0));
+                let delta = if slot == Slot::Weapon {
+                    d.attack - cur.0
+                } else {
+                    d.defense - cur.1
+                };
+                stats.push(format!("({} {delta:+})", m.name));
+            }
+            lines.push(Line::styled(d.description.clone(), t.text()));
+            if !stats.is_empty() {
+                lines.push(Line::styled(stats.join("  "), t.accent()));
+            }
+            lines.push(Line::styled(
+                format!(
+                    "Quantity {}   {} {}   {} switch",
+                    self.qty,
+                    if self.tab == Tab::Buy { "Total" } else { "Get" },
+                    if self.tab == Tab::Buy {
+                        d.price * self.qty
+                    } else {
+                        d.price / 2 * self.qty
+                    },
+                    app.ctx.keys.label(Act::Menu)
+                ),
+                t.dim(),
+            ));
+        }
+        lines.push(Line::styled(self.note.clone(), t.gold()));
+        Paragraph::new(lines)
+            .wrap(Wrap { trim: true })
+            .render(foot, buf);
+    }
+}

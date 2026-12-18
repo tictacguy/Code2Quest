@@ -621,6 +621,6 @@ impl GameState {
 
     /// Bonus stats from the chosen background are folded into base stats at creation.
     pub fn hero_base(class_base: Stats, background: Stats, extra: Stats) -> Stats {
-        class_base.add(background).add(extra)
+        class_base + background + extra
     }
 }

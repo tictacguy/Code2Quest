@@ -94,19 +94,18 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             .filter(|(_, n)| **n >= WARD_AFTER)
             .max_by_key(|(_, n)| **n)
             .map(|(e, _)| *e);
-        if let Some(el) = favourite {
-            if !b.units[boss].immune.contains(&el)
-                && !b.units[boss].resist.contains(&el)
-                && !b.adapt.wards(boss, el)
-            {
-                b.adapt.wards.insert((boss, el), DURATION);
-                b.adapt.elements.insert(el, 0);
-                b.adapt.cooldown = COOLDOWN;
-                let line = format!("{name}'s glyphs flare and harden against {}!", el.label());
-                b.adapt.log.push(line.clone());
-                out.push(Ev::Note(line));
-                continue;
-            }
+        if let Some(el) = favourite
+            && !b.units[boss].immune.contains(&el)
+            && !b.units[boss].resist.contains(&el)
+            && !b.adapt.wards(boss, el)
+        {
+            b.adapt.wards.insert((boss, el), DURATION);
+            b.adapt.elements.insert(el, 0);
+            b.adapt.cooldown = COOLDOWN;
+            let line = format!("{name}'s glyphs flare and harden against {}!", el.label());
+            b.adapt.log.push(line.clone());
+            out.push(Ev::Note(line));
+            continue;
         }
         // 2. A dedicated healer: fix on them for a few rounds.
         let healer = b
@@ -116,16 +115,16 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             .filter(|(_, n)| **n >= HEALER_AFTER)
             .max_by_key(|(_, n)| **n)
             .map(|(u, _)| *u);
-        if let Some(h) = healer {
-            if b.units[h].alive() {
-                b.adapt.focus.insert(boss, (h, DURATION));
-                b.adapt.heals.insert(h, 0);
-                b.adapt.cooldown = COOLDOWN;
-                let line = format!("{name}'s eye turns toward {}.", b.units[h].name);
-                b.adapt.log.push(line.clone());
-                out.push(Ev::Note(line));
-                continue;
-            }
+        if let Some(h) = healer
+            && b.units[h].alive()
+        {
+            b.adapt.focus.insert(boss, (h, DURATION));
+            b.adapt.heals.insert(h, 0);
+            b.adapt.cooldown = COOLDOWN;
+            let line = format!("{name}'s eye turns toward {}.", b.units[h].name);
+            b.adapt.log.push(line.clone());
+            out.push(Ev::Note(line));
+            continue;
         }
         // 3. Turtling: the next strikes pierce guards.
         if b.adapt.defends >= DEFEND_AFTER {

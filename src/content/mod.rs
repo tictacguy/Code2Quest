@@ -358,10 +358,10 @@ impl Content {
                     err(format!("enemy {}: unknown drop {}", e.id, d.item));
                 }
             }
-            if let Some(s) = &e.steal {
-                if !self.items.contains_key(s) {
-                    err(format!("enemy {}: unknown steal item {s}", e.id));
-                }
+            if let Some(s) = &e.steal
+                && !self.items.contains_key(s)
+            {
+                err(format!("enemy {}: unknown steal item {s}", e.id));
             }
         }
         for t in self.encounters.values() {
@@ -372,10 +372,10 @@ impl Content {
                     }
                 }
             }
-            if let Some(b) = &t.backdrop {
-                if !sprite(b) {
-                    err(format!("encounters {}: no backdrop sprite {b}", t.id));
-                }
+            if let Some(b) = &t.backdrop
+                && !sprite(b)
+            {
+                err(format!("encounters {}: no backdrop sprite {b}", t.id));
             }
         }
         for t in &self.tiles {
@@ -404,10 +404,10 @@ impl Content {
             }
         }
         for b in &self.backgrounds {
-            if let Some(i) = &b.item {
-                if !self.items.contains_key(i) {
-                    err(format!("background {}: unknown item {i}", b.id));
-                }
+            if let Some(i) = &b.item
+                && !self.items.contains_key(i)
+            {
+                err(format!("background {}: unknown item {i}", b.id));
             }
         }
         for q in self.quests.values() {
@@ -436,10 +436,10 @@ impl Content {
             if !sprite(&n.sprite) {
                 err(format!("npc {}: no sprite {}", n.id, n.sprite));
             }
-            if let Some(cid) = &n.companion {
-                if !self.companions.contains_key(cid) {
-                    err(format!("npc {}: unknown companion {cid}", n.id));
-                }
+            if let Some(cid) = &n.companion
+                && !self.companions.contains_key(cid)
+            {
+                err(format!("npc {}: unknown companion {cid}", n.id));
             }
             if n.talk.is_empty() {
                 err(format!("npc {}: needs at least one talk entry", n.id));
@@ -480,10 +480,10 @@ impl Content {
         for m in self.maps.values() {
             let id = &m.def.id;
             let in_bounds = |p: (i32, i32)| p.0 >= 0 && p.1 >= 0 && p.0 < m.width && p.1 < m.height;
-            if let Some(enc) = &m.def.encounters {
-                if !self.encounters.contains_key(enc) {
-                    err(format!("map {id}: unknown encounter table {enc}"));
-                }
+            if let Some(enc) = &m.def.encounters
+                && !self.encounters.contains_key(enc)
+            {
+                err(format!("map {id}: unknown encounter table {enc}"));
             }
             if m.def.generator.is_none() {
                 for w in &m.def.warps {
@@ -538,10 +538,10 @@ impl Content {
                 }
             }
             for ch in &m.def.chests {
-                if let Some(i) = &ch.item {
-                    if !self.items.contains_key(i) {
-                        err(format!("map {id}: chest {} has unknown item {i}", ch.id));
-                    }
+                if let Some(i) = &ch.item
+                    && !self.items.contains_key(i)
+                {
+                    err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
             }
             for t in &m.def.triggers {
@@ -618,10 +618,10 @@ impl Content {
             {
                 out.push(format!("node {name} is empty"));
             }
-            if let Some(g) = &node.go {
-                if !nodes.contains_key(g) {
-                    out.push(format!("node {name} goes to missing node {g}"));
-                }
+            if let Some(g) = &node.go
+                && !nodes.contains_key(g)
+            {
+                out.push(format!("node {name} goes to missing node {g}"));
             }
             for a in &node.actions {
                 if let Err(e) = self.check_action(a) {
@@ -629,10 +629,10 @@ impl Content {
                 }
             }
             for ch in &node.choices {
-                if let Some(g) = &ch.go {
-                    if !nodes.contains_key(g) {
-                        out.push(format!("node {name}: choice goes to missing node {g}"));
-                    }
+                if let Some(g) = &ch.go
+                    && !nodes.contains_key(g)
+                {
+                    out.push(format!("node {name}: choice goes to missing node {g}"));
                 }
                 for a in &ch.actions {
                     if let Err(e) = self.check_action(a) {

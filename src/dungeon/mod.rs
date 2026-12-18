@@ -238,9 +238,7 @@ fn try_generate(
         .skip(1)
         .max_by_key(|r| dist[idx(r.center().0, r.center().1)].unwrap_or(0))?;
     f.down = (far_room.x + far_room.w - 2, far_room.y + far_room.h - 2);
-    if dist[idx(f.down.0, f.down.1)].is_none() {
-        return None;
-    }
+    dist[idx(f.down.0, f.down.1)]?;
 
     // Chests in rooms other than the first, never on stairs or in corridors' mouths.
     let mut used = vec![f.up, f.down];
@@ -264,18 +262,18 @@ fn try_generate(
     }
 
     // Secret room: a small chamber reached through one cracked wall next to a room.
-    if spec.secret.is_some() {
-        if let Some((wall, room)) = find_secret_spot(&f, rng) {
-            carve_room(&mut f, &room);
-            f.secret_wall = Some(wall);
-            let at = (room.x + room.w / 2, room.y + room.h / 2);
-            f.chests.push(GenChest {
-                id: format!("{map_id}:secret"),
-                at,
-                item: spec.secret.clone(),
-                gold: 0,
-            });
-        }
+    if spec.secret.is_some()
+        && let Some((wall, room)) = find_secret_spot(&f, rng)
+    {
+        carve_room(&mut f, &room);
+        f.secret_wall = Some(wall);
+        let at = (room.x + room.w / 2, room.y + room.h / 2);
+        f.chests.push(GenChest {
+            id: format!("{map_id}:secret"),
+            at,
+            item: spec.secret.clone(),
+            gold: 0,
+        });
     }
     paint(&mut f, rng, content);
     Some(f)

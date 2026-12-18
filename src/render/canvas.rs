@@ -82,10 +82,10 @@ impl Canvas {
                 let Some(mut idx) = frame.pixels[sy * sprite.width + src_x] else {
                     continue;
                 };
-                if let Some(map) = opts.recolor {
-                    if let Some((_, to)) = map.iter().find(|(from, _)| *from == idx) {
-                        idx = *to;
-                    }
+                if let Some(map) = opts.recolor
+                    && let Some((_, to)) = map.iter().find(|(from, _)| *from == idx)
+                {
+                    idx = *to;
                 }
                 let mut c = opts.flash.unwrap_or(palette.colors[idx as usize]);
                 if let Some((toward, t)) = opts.blend {

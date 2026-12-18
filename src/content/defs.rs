@@ -21,8 +21,9 @@ pub struct Stats {
     pub luk: i32,
 }
 
-impl Stats {
-    pub fn add(self, o: Stats) -> Stats {
+impl std::ops::Add for Stats {
+    type Output = Stats;
+    fn add(self, o: Stats) -> Stats {
         Stats {
             str: self.str + o.str,
             dex: self.dex + o.dex,
@@ -32,7 +33,9 @@ impl Stats {
             luk: self.luk + o.luk,
         }
     }
+}
 
+impl Stats {
     pub fn get(&self, attr: Attr) -> i32 {
         match attr {
             Attr::Str => self.str,

@@ -91,11 +91,10 @@ impl Field {
         let m = content.map(&self.map_id);
         if let Some(f) = &self.floor {
             self.tiles = f.tiles.clone();
-            if let Some((x, y)) = f.secret_wall {
-                if g.flags.contains(&secret_flag(&self.map_id)) {
-                    self.tiles[(y * self.width + x) as usize] =
-                        content.tile_index["dfloor_cracked"];
-                }
+            if let Some((x, y)) = f.secret_wall
+                && g.flags.contains(&secret_flag(&self.map_id))
+            {
+                self.tiles[(y * self.width + x) as usize] = content.tile_index["dfloor_cracked"];
             }
         } else {
             self.tiles = m.tiles.clone();

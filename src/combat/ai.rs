@@ -109,19 +109,19 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
                                 .iter()
                                 .copied()
                                 .max_by_key(|i| b.units[*i].attack.max(b.units[*i].magic));
-                            if let Some(t) = strongest {
-                                if b.units[t].stage(buff.stat) > -2 {
-                                    let mut s = base * 0.8;
-                                    if matches!(behavior, Behavior::Support | Behavior::Tactical) {
-                                        s *= 1.8;
-                                    }
-                                    let aim = if skill.target == Target::AllEnemies {
-                                        Aim::AllEnemies
-                                    } else {
-                                        Aim::One(t)
-                                    };
-                                    candidates.push((s, Command::Skill(id.into(), aim)));
+                            if let Some(t) = strongest
+                                && b.units[t].stage(buff.stat) > -2
+                            {
+                                let mut s = base * 0.8;
+                                if matches!(behavior, Behavior::Support | Behavior::Tactical) {
+                                    s *= 1.8;
                                 }
+                                let aim = if skill.target == Target::AllEnemies {
+                                    Aim::AllEnemies
+                                } else {
+                                    Aim::One(t)
+                                };
+                                candidates.push((s, Command::Skill(id.into(), aim)));
                             }
                         }
                     }
