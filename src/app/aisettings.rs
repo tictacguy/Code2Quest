@@ -97,7 +97,6 @@ fn step<T: PartialEq + Copy>(list: &[T], now: T, d: i32) -> T {
 fn provider_name(p: &str) -> &'static str {
     match p {
         "openai" => "OpenAI-compatible",
-        "bedrock" => "Amazon Bedrock",
         _ => "Ollama (local)",
     }
 }
@@ -147,19 +146,7 @@ impl AiSettings {
                         return;
                     }
                     (Field::Model, "openai") => cfg.openai.model = value,
-                    (Field::Model, "bedrock") => cfg.bedrock.model = value,
                     (Field::Model, _) => cfg.model = value,
-                    (Field::Endpoint, "bedrock") => {
-                        let ok = !value.is_empty()
-                            && value
-                                .chars()
-                                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
-                        if !ok {
-                            self.note = "A region looks like eu-west-2.".into();
-                            return;
-                        }
-                        cfg.bedrock.region = value;
-                    }
                     (Field::Endpoint, provider) => {
                         if !(value.starts_with("http://") || value.starts_with("https://")) {
                             self.note = "An endpoint starts with http:// or https://".into();
@@ -240,18 +227,12 @@ impl AiSettings {
                 let m = models[next].clone();
                 match cfg.provider.as_str() {
                     "openai" => cfg.openai.model = m,
-                    "bedrock" => cfg.bedrock.model = m,
                     _ => cfg.model = m,
                 }
             }
             Row::Endpoint => {
                 if act == Some(Act::Confirm) {
-                    let now = if cfg.provider == "bedrock" {
-                        cfg.bedrock.region.clone()
-                    } else {
-                        cfg.endpoint()
-                    };
-                    self.editing = Some((Field::Endpoint, now));
+                    self.editing = Some((Field::Endpoint, cfg.endpoint()));
                 }
                 return Flow::Stay;
             }
@@ -346,20 +327,16 @@ impl AiSettings {
                         m => m.into(),
                     }),
                 ),
-                Row::Endpoint if cfg.provider == "bedrock" => (
-                    "Region",
-                    editing(Field::Endpoint).unwrap_or_else(|| cfg.bedrock.region.clone()),
-                ),
                 Row::Endpoint => (
                     "Endpoint",
                     editing(Field::Endpoint).unwrap_or_else(|| cfg.endpoint()),
                 ),
                 Row::Key => {
                     let var = cfg.key_env().unwrap_or_default();
-                    let state = match (cfg.has_key(), cfg.provider.as_str()) {
-                        (true, _) => "present",
-                        (false, "openai") => "missing (fine for local servers)",
-                        (false, _) => "missing",
+                    let state = if cfg.has_key() {
+                        "present"
+                    } else {
+                        "missing (fine for local servers)"
                     };
                     ("API key", format!("{state}, from {var}"))
                 }

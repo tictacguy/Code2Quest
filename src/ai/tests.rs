@@ -6,7 +6,7 @@
 
 use super::config::AiConfig;
 use super::orchestrator::{Mode, Orchestrator, PRIORITY_BACKGROUND, PRIORITY_PLAYER};
-use super::provider::{AiError, BedrockConverse, Ollama, OpenAiCompatible, Prompt, Provider};
+use super::provider::{AiError, Ollama, OpenAiCompatible, Prompt, Provider};
 use super::tasks;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
@@ -346,70 +346,6 @@ fn ai_off_never_touches_the_network() {
     assert_eq!(
         o.submit("k", PRIORITY_PLAYER, prompt(), tasks::valid_line),
         Err(AiError::Disabled)
-    );
-}
-
-#[test]
-fn bedrock_sends_the_key_caps_tokens_and_keeps_a_budget() {
-    let f = fake(Arc::new(|r: &Seen| {
-        if r.path.ends_with("/converse") {
-            (
-                200,
-                r#"{"output":{"message":{"role":"assistant","content":[{"reasoningContent":{}},{"text":"{\"dialogue\":\"Hello.\"}"}]}}}"#.into(),
-                0,
-            )
-        } else {
-            (404, "{}".into(), 0)
-        }
-    }));
-    let mut c = AiConfig::default();
-    c.provider = "bedrock".into();
-    c.bedrock.endpoint = Some(f.url.clone());
-    c.max_cloud_calls = 2;
-    let calls = Arc::new(AtomicU32::new(0));
-    let b = BedrockConverse::with_key(&c, Some("test-key".into()), calls.clone());
-    assert!(!format!("{b:?}").contains("test-key"), "key never printed");
-    let mut p = prompt();
-    p.max_tokens = 500;
-    assert_eq!(b.generate(&p).unwrap(), "{\"dialogue\":\"Hello.\"}");
-    b.generate(&p).unwrap();
-    assert_eq!(b.generate(&p), Err(AiError::Budget));
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
-    let seen = f.seen.lock().unwrap();
-    assert_eq!(seen.len(), 2, "the refused call never left the machine");
-    assert!(seen[0].headers.iter().any(|h| h == "authorization: Bearer test-key" || h == "Authorization: Bearer test-key"));
-    let body: serde_json::Value = serde_json::from_str(&seen[0].body).unwrap();
-    assert_eq!(body["inferenceConfig"]["maxTokens"], 300);
-    assert_eq!(seen[0].path, "/model/minimax.minimax-m2.5/converse");
-}
-
-#[test]
-fn bedrock_without_a_key_falls_back_and_calls_nothing() {
-    let f = fake(Arc::new(|_: &Seen| (200, "{}".into(), 0)));
-    let mut c = AiConfig::default();
-    c.provider = "bedrock".into();
-    c.bedrock.endpoint = Some(f.url.clone());
-    let b = BedrockConverse::with_key(&c, None, Arc::new(AtomicU32::new(0)));
-    let o = Orchestrator::start(Box::new(b), 1, 4, 1);
-    let Mode::Fallback(why) = wait_mode(&o) else {
-        panic!("{:?}", o.mode())
-    };
-    assert!(why.contains("C2Q_BEDROCK_API_KEY"), "{why}");
-    assert!(f.seen.lock().unwrap().is_empty());
-}
-
-#[test]
-fn bedrock_model_ids_are_escaped_in_the_path() {
-    let f = fake(Arc::new(|_: &Seen| (500, "{}".into(), 0)));
-    let mut c = AiConfig::default();
-    c.provider = "bedrock".into();
-    c.bedrock.endpoint = Some(f.url.clone());
-    c.bedrock.model = "vendor.model-v1:0".into();
-    let b = BedrockConverse::with_key(&c, Some("k".into()), Arc::new(AtomicU32::new(0)));
-    let _ = b.generate(&prompt());
-    assert_eq!(
-        f.seen.lock().unwrap()[0].path,
-        "/model/vendor.model-v1%3A0/converse"
     );
 }
 
@@ -762,31 +698,4 @@ fn live_ollama() {
     }
     println!("ollama: {:?} in {:?}", done[0].result, done[0].elapsed);
     assert!(done[0].result.is_ok());
-}
-
-/// Live: Amazon Bedrock, opt-in for Code2Quest testing only. Needs
-/// `C2Q_LIVE_BEDROCK=1` and the key in `C2Q_BEDROCK_API_KEY`. One call of at most 300 output
-/// tokens (the budget allows 3); prints how many calls were made.
-#[test]
-#[ignore]
-fn live_bedrock() {
-    if std::env::var("C2Q_LIVE_BEDROCK").as_deref() != Ok("1") {
-        return;
-    }
-    let mut c = AiConfig::default();
-    c.provider = "bedrock".into();
-    c.timeout_seconds = 60;
-    c.max_cloud_calls = 3;
-    let calls = Arc::new(AtomicU32::new(0));
-    let b = BedrockConverse::new(&c, calls.clone());
-    b.health().expect("C2Q_BEDROCK_API_KEY is not set");
-    let mut p = prompt();
-    p.system = "Answer with one JSON object and nothing else.".into();
-    p.user = "Task: greet a traveller in one short sentence as a village elder.\nAnswer with JSON exactly like: {\"dialogue\": \"...\"}".into();
-    p.max_tokens = 300;
-    let raw = b.generate(&p);
-    println!("bedrock calls made: {}", calls.load(Ordering::SeqCst));
-    let raw = raw.expect("bedrock answered");
-    println!("bedrock validated: {:?}", tasks::valid_line(&raw));
-    assert!(calls.load(Ordering::SeqCst) <= 3);
 }

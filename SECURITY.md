@@ -16,7 +16,7 @@ Issues in third-party dependencies are best reported upstream. Tell us too if th
 
 ## Design notes
 
-- The game makes no network calls unless the optional model is on. By default it talks only to a local Ollama server at `http://localhost:11434`. A cloud provider (OpenAI-compatible or Amazon Bedrock) is only used after the player picks it and agrees to a warning that conversation context leaves the computer. There is no telemetry.
+- The game makes no network calls unless the optional model is on. By default it talks only to a local Ollama server at `http://localhost:11434`. A cloud provider (any OpenAI-compatible server) is only used after the player picks it and agrees to a warning that conversation context leaves the computer. There is no telemetry.
 - Model answers are untrusted input. They are parsed as JSON, cleaned, length-capped and only ever shown as text; they never change game state. Facts sent to the model sit in a data block the prompt treats as data, not instructions.
 - HTTP uses rustls with certificate verification always on, explicit connect and total timeouts and a cap on response size.
 - Saves are a local SQLite file written in transactions. Settings files are checked on load; a broken one falls back to defaults with a warning.

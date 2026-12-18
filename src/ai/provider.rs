@@ -1,5 +1,5 @@
-//! Model providers behind one small interface: Ollama (local, the default), any server with
-//! the OpenAI chat completions API, and Amazon Bedrock's Converse API.
+//! Model providers behind one small interface: Ollama (local, the default) and any server
+//! with the OpenAI chat completions API.
 //!
 //! HTTP goes through `ureq` with explicit connect and total timeouts, no redirects and a cap
 //! on the response size. TLS uses rustls with certificate verification always on. Keys come
