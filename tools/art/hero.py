@@ -17,7 +17,7 @@ class Fig:
         s.z = [[-1] * w for _ in range(h)]
         s.part = [[None] * w for _ in range(h)]
 
-    def spans(s, name, z, ramp, rows, sym=True, light=0.0, flat=None):
+    def spans(s, name, z, ramp, rows, sym=True, light=0.0, flat=None, box=None):
         """rows: [(y, x0, x1)] on the left half; mirrored if sym."""
         cells = []
         for (y, x0, x1) in rows:
@@ -25,13 +25,15 @@ class Fig:
                 cells.append((x, y))
                 if sym:
                     cells.append((s.w - 1 - x, y))
-        s.fill(name, z, ramp, cells, light, flat)
+        s.fill(name, z, ramp, cells, light, flat, box)
 
-    def fill(s, name, z, ramp, cells, light=0.0, flat=None):
+    def fill(s, name, z, ramp, cells, light=0.0, flat=None, box=None):
+        """Shade the cells from the top left of their bounding box, or of `box` (x0, x1, y0, y1)
+        when two calls must share one light, as the two legs of a walk frame do."""
         if not cells:
             return
         xs = [c[0] for c in cells]; ys = [c[1] for c in cells]
-        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        x0, x1, y0, y1 = box or (min(xs), max(xs), min(ys), max(ys))
         r = RAMPS[ramp]
         for (x, y) in cells:
             if not (0 <= x < s.w and 0 <= y < s.h) or z < s.z[y][x]:
@@ -114,16 +116,16 @@ def walk_limbs(f, step, legs=('trousers', 'leather'), arms=('mail', 'leather'), 
         leg = lift(LEG, 2, 22) if up else LEG
         # the raised foot is seen from above a little: its sole is narrower
         boot = [(y, a + (1 if y == 23 else 0), b) for (y, a, b) in lift(BOOT, 2)] if up else BOOT
-        f.spans('legs', 3, legs[0], put(leg), sym=False)
-        f.spans('boots', 4, legs[1], put(boot), sym=False, light=.2)
+        f.spans('legs', 3, legs[0], put(leg), sym=False, box=(9, 14, 19, 22))
+        f.spans('boots', 4, legs[1], put(boot), sym=False, light=.2, box=(7, 16, 22, 25))
         # the arm on the side of the raised foot swings back (it goes down a pixel, it is
         # longer), the other one forward (shorter)
         swing = 0 if step == 0 else (-1 if up else 1)
         arm = [(y, a, b) for (y, a, b) in ARM if y < 18 - swing]
         glove = [(y - swing, a, b) for (y, a, b) in GLOVE]
         if arms:
-            f.spans('arm', 8, arms[0], put(arm), sym=False)
-            f.spans('glove', 9, arms[1], put(glove), sym=False, light=.2)
+            f.spans('arm', 8, arms[0], put(arm), sym=False, box=(6, 17, 12, 17))
+            f.spans('glove', 9, arms[1], put(glove), sym=False, light=.2, box=(6, 17, 17, 19))
 
 
 def warrior(step=0):
