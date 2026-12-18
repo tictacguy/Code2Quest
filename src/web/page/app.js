@@ -20,6 +20,15 @@
   const ctx = canvas.getContext("2d", { alpha: false });
   const status = document.getElementById("status");
   const full = document.getElementById("full");
+  const tools = document.getElementById("tools");
+
+  // Text size steps from the automatic size (A- and A+), kept in this browser.
+  const SIZE_KEY = "c2q.size";
+  const MAX_ADJUST = 4;
+  let adjust = Number.parseInt(localStorage.getItem(SIZE_KEY) || "0", 10);
+  if (!Number.isInteger(adjust) || Math.abs(adjust) > MAX_ADJUST) {
+    adjust = 0;
+  }
 
   // Measurements, read by the automated browser checks.
   const stats = { frames: 0, bytes: 0, lastLatency: null, cols: 0, rows: 0, scale: 0 };
@@ -46,7 +55,7 @@
 
   if (!token) {
     show("Open the address printed in the terminal where Code2Quest is running.");
-    full.hidden = true;
+    tools.hidden = true;
     return;
   }
 
@@ -63,7 +72,22 @@
       w: Math.round(innerWidth * dpr),
       h: Math.round(innerHeight * dpr),
       z: Math.round(dpr * 100),
+      a: adjust,
     });
+  }
+
+  let sizeNote = null;
+  function setAdjust(next) {
+    adjust = Math.max(-MAX_ADJUST, Math.min(MAX_ADJUST, next));
+    localStorage.setItem(SIZE_KEY, String(adjust));
+    sendSize();
+    show(adjust === 0 ? "Text size: automatic" : `Text size: ${adjust > 0 ? "+" : ""}${adjust}`);
+    clearTimeout(sizeNote);
+    sizeNote = setTimeout(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        show("");
+      }
+    }, 1200);
   }
 
   // Show the canvas at a whole number of device pixels per art pixel, shrinking it only if
@@ -201,6 +225,14 @@
   ]);
 
   function key(type, e) {
+    // Cmd or Ctrl with + and - change the text size instead of the browser's zoom.
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && ["+", "=", "-", "_", "0"].includes(e.key)) {
+      e.preventDefault();
+      if (type === "down") {
+        setAdjust(e.key === "0" ? 0 : adjust + (e.key === "-" || e.key === "_" ? -1 : 1));
+      }
+      return;
+    }
     // Command shortcuts and browser keys (reload, tabs, zoom) stay the browser's.
     if (e.metaKey || e.isComposing || (e.ctrlKey && e.key.toLowerCase() !== "c")) {
       return;
@@ -249,19 +281,27 @@
   // The button shows while the mouse moves and fades away so it never covers the game.
   let idle = null;
   const wake = () => {
-    full.classList.add("awake");
+    tools.classList.add("awake");
     clearTimeout(idle);
-    idle = setTimeout(() => full.classList.remove("awake"), 2500);
+    idle = setTimeout(() => tools.classList.remove("awake"), 2500);
   };
   addEventListener("mousemove", wake);
   wake();
+  for (const [id, step] of [["smaller", -1], ["larger", 1]]) {
+    const b = document.getElementById(id);
+    b.addEventListener("click", () => {
+      b.blur();
+      setAdjust(adjust + step);
+    });
+  }
   full.addEventListener("click", () => {
     full.blur();
     toggleFullscreen();
   });
   canvas.addEventListener("dblclick", toggleFullscreen);
   const fullChanged = () => {
-    full.hidden = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    full.textContent = on ? "Exit full screen" : "Full screen";
   };
   document.addEventListener("fullscreenchange", fullChanged);
   document.addEventListener("webkitfullscreenchange", fullChanged);

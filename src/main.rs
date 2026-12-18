@@ -135,6 +135,25 @@ fn main() {
     }
 }
 
+/// A flag raised by Ctrl+C, closing the terminal (SIGHUP) or a shutdown (SIGTERM), so the
+/// game can save before it stops. A second Ctrl+C while saving ends the program at once.
+fn stop_flag() -> std::sync::Arc<std::sync::atomic::AtomicBool> {
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    #[cfg(unix)]
+    {
+        use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
+        use signal_hook::flag;
+        for sig in [SIGINT, SIGTERM, SIGHUP] {
+            // Registered first, so it sees the flag as it was before this signal.
+            let _ = flag::register_conditional_shutdown(sig, 130, stop.clone());
+            if let Err(e) = flag::register(sig, stop.clone()) {
+                tracing::warn!("cannot watch signal {sig}: {e}");
+            }
+        }
+    }
+    stop
+}
+
 fn usage(problem: &str) -> ! {
     eprintln!("{problem}\n\n{HELP}");
     std::process::exit(2);
@@ -156,13 +175,14 @@ fn browser(ctx: Ctx, port: Option<u16>, open: bool) -> std::io::Result<()> {
         println!("Open the address above in your browser.");
     }
     println!(
-        "Keep this window open while you play. Quit from the game to save and stop, \
-         or press Ctrl+C here to stop at once."
+        "Keep this window open while you play. To stop, quit from the game or press \
+         Ctrl+C here: either way the game is saved first."
     );
+    let stop = stop_flag();
     let mut app = App::new(ctx);
     app.ai = code2quest::app::ai::AiHost::start(app.ctx.dir.as_deref());
-    web::play(app, &server)?;
-    println!("Goodbye.");
+    web::play(app, &server, &stop)?;
+    println!("Saved. Goodbye.");
     tracing::info!("bye");
     Ok(())
 }
@@ -243,6 +263,8 @@ fn run(ctx: Ctx) -> std::io::Result<()> {
     let mut app = App::new(ctx);
     app.releases = releases;
     app.ai = code2quest::app::ai::AiHost::start(app.ctx.dir.as_deref());
+    // In raw mode Ctrl+C arrives as a key; this catches a closed terminal or a shutdown.
+    let stop = stop_flag();
     let frame = Duration::from_millis(1000 / FPS);
     let mut next = Instant::now();
     // Below the minimum size the game waits behind a notice until the window grows or the
@@ -250,6 +272,10 @@ fn run(ctx: Ctx) -> std::io::Result<()> {
     let mut small_ok = false;
     let result = (|| -> std::io::Result<()> {
         while !app.quit {
+            if stop.load(std::sync::atomic::Ordering::SeqCst) {
+                app.save_and_quit();
+                break;
+            }
             let size = terminal.size()?;
             let small = !small_ok && (size.width < MIN_SIZE.0 || size.height < MIN_SIZE.1);
             if small {

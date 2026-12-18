@@ -32,6 +32,9 @@ pub struct DrawOpts<'a> {
     pub blend: Option<(Rgb, f32)>,
     /// Draw only every other pixel in a checker pattern (fading, ghosts).
     pub dither: bool,
+    /// Size of the checker squares in pixels (0 or 1: single pixels). A canvas that is halved
+    /// later needs 2, so each 2x2 block keeps one side of the pattern.
+    pub dither_size: i32,
 }
 
 impl Canvas {
@@ -84,8 +87,11 @@ impl Canvas {
                 if px < 0 || px >= self.width as i32 {
                     continue;
                 }
-                if opts.dither && (px + py) % 2 == 0 {
-                    continue;
+                if opts.dither {
+                    let s = opts.dither_size.max(1);
+                    if (px.div_euclid(s) + py.div_euclid(s)) % 2 == 0 {
+                        continue;
+                    }
                 }
                 let src_x = if opts.flip { sprite.width - 1 - sx } else { sx };
                 let Some(mut idx) = frame.pixels[sy * sprite.width + src_x] else {

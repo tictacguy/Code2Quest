@@ -19,6 +19,7 @@ Issues in third-party dependencies are best reported upstream. Tell us too if th
 - Model answers are untrusted input. They are parsed as JSON, cleaned, length-capped and only ever shown as text; they never change game state. Facts sent to the model sit in a data block the prompt treats as data, not instructions.
 - HTTP uses rustls with certificate verification always on, explicit connect and total timeouts and a cap on response size.
 - Saves are a local SQLite file written in transactions. Settings files are checked on load; a broken one falls back to defaults with a warning.
+- Browser mode serves the game only on `127.0.0.1`, checks `Host` and `Origin`, and needs a random 128-bit token per run for the WebSocket (details in ARCHITECTURE.md, "Browser mode"). Known limit: to open the browser, the address with the token is passed for a moment as an argument to `open`, `xdg-open` or `start`, where another user of the same computer could see it in the process list. On a single-user computer this does not matter; on a shared one, start with `--no-browser` and open the printed address yourself.
 - Keys for cloud providers are read only from environment variables. They are never written to settings, saves, the answer cache or logs, and are redacted from debug output.
 
 ## Supported versions

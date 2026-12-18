@@ -744,7 +744,16 @@ pub struct Chest {
 #[serde(deny_unknown_fields)]
 pub struct Sign {
     pub at: (i32, i32),
+    /// Shown when there is no scene to play. May be empty if `scene` is set.
+    #[serde(default)]
     pub text: Vec<String>,
+    /// Dialogue node in `data/scenes/` played on Confirm instead of the text, while `when`
+    /// holds. Works on blocked tiles too (walls, shelves), since it is read from the tile in
+    /// front of the party.
+    #[serde(default)]
+    pub scene: Option<String>,
+    #[serde(default)]
+    pub when: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

@@ -14,6 +14,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use server::{Server, Socket};
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use tungstenite::Message;
 use tungstenite::protocol::CloseFrame;
@@ -45,13 +46,20 @@ pub fn open_browser(url: &str) -> io::Result<()> {
     Ok(())
 }
 
-/// Play until the game quits, serving frames to whichever browser connected last.
-pub fn play(mut app: App, server: &Server) -> io::Result<()> {
+/// Play until the game quits, serving frames to whichever browser connected last. Setting
+/// `stop` (Ctrl+C in the terminal, for example) saves the game and ends it as if the player
+/// had quit.
+pub fn play(mut app: App, server: &Server, stop: &AtomicBool) -> io::Result<()> {
     app.releases = true;
     let frame = Duration::from_millis(1000 / FPS);
     let mut link: Option<Link> = None;
     let mut next = Instant::now();
     while !app.quit {
+        if stop.load(Ordering::SeqCst) {
+            tracing::info!("web: asked to stop; saving");
+            app.save_and_quit();
+            break;
+        }
         if link.is_none() {
             // Nothing to show: wait for a browser without spinning.
             match server.conns.recv_timeout(Duration::from_millis(250)) {
@@ -167,8 +175,13 @@ impl Link {
                     app.key(event);
                     self.ack = seq;
                 }
-                Some(Input::Size { w, h, ratio }) => {
-                    let (cols, rows, scale) = grid_for(w, h, ratio);
+                Some(Input::Size {
+                    w,
+                    h,
+                    ratio,
+                    adjust,
+                }) => {
+                    let (cols, rows, scale) = grid_for(w, h, ratio, adjust);
                     self.enc.resize(cols, rows, scale);
                 }
                 Some(Input::Blur) => app.keys_lost(),

@@ -558,6 +558,7 @@ impl<'a> Painter<'a> {
                             (w * 2 / 5).clamp(4, 12),
                         )
                     }),
+                    ghost: false,
                 });
             }
         }
@@ -566,6 +567,7 @@ impl<'a> Painter<'a> {
 }
 
 /// Something standing on the map: an object, a chest or a person.
+#[derive(Clone)]
 pub struct Item {
     /// World y of the bottom of the sprite, for sorting.
     pub feet: i32,
@@ -576,10 +578,21 @@ pub struct Item {
     pub recolor: Vec<(u8, u8)>,
     /// A soft oval shadow: centre x, centre y and half width, in world pixels.
     pub shadow: Option<(i32, i32, i32)>,
+    /// Shows through whatever is drawn over it, as a checker pattern (the hero behind a tree).
+    pub ghost: bool,
 }
 
-/// Draw shadows, then everything sorted so nearer things overlap farther ones.
-pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, cam_y: i32) {
+/// Draw shadows, then everything sorted so nearer things overlap farther ones. Ghost items
+/// are drawn again at the end in a checker of `ghost_size` pixel squares: where nothing
+/// covers them that changes nothing, where something does they show through it.
+pub fn paint_items(
+    c: &mut Canvas,
+    art: &Art,
+    items: &mut [Item],
+    cam_x: i32,
+    cam_y: i32,
+    ghost_size: i32,
+) {
     for it in items.iter() {
         if let Some((sx, sy, rx)) = it.shadow {
             let ry = 2.5f32;
@@ -614,6 +627,119 @@ pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, ca
                 it.y - cam_y,
                 opts,
             );
+        }
+    }
+    for it in items.iter().filter(|it| it.ghost) {
+        if let Some(sp) = art.sprite(&it.sprite) {
+            let opts = DrawOpts {
+                recolor: (!it.recolor.is_empty()).then_some(&it.recolor[..]),
+                dither: true,
+                dither_size: ghost_size,
+                ..Default::default()
+            };
+            c.draw(
+                &art.palette,
+                sp,
+                &it.frame,
+                it.x - cam_x,
+                it.y - cam_y,
+                opts,
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::Ctx;
+    use crate::render::term::{Caps, ColorMode};
+
+    fn item(sprite: &str, frame: &str, x: i32, feet: i32, h: i32, ghost: bool) -> Item {
+        Item {
+            feet,
+            x,
+            y: feet - h,
+            sprite: sprite.into(),
+            frame: frame.into(),
+            recolor: Vec::new(),
+            shadow: None,
+            ghost,
+        }
+    }
+
+    /// Pixels of `hero_only` that are not background and match `c`.
+    fn hero_pixels(c: &Canvas, hero_only: &Canvas) -> (usize, usize) {
+        let mut shown = 0;
+        let mut total = 0;
+        for y in 0..c.height {
+            for x in 0..c.width {
+                let h = hero_only.get(x, y);
+                if h != INK {
+                    total += 1;
+                    shown += usize::from(c.get(x, y) == h);
+                }
+            }
+        }
+        (shown, total)
+    }
+
+    #[test]
+    fn the_hero_shows_through_a_tree_in_front() {
+        let caps = Caps {
+            color: ColorMode::TrueColor,
+            unicode: true,
+        };
+        let ctx = Ctx::boot(caps, None).expect("content loads");
+        let art = &ctx.art;
+        let hero_h = art.sprite("hero").unwrap().height as i32;
+        let tree = art.sprite("tree_a").unwrap();
+        let tree_frame = tree.frames[0].name.clone();
+        for ghost_size in [1, 2] {
+            let hero = |ghost| item("hero", "down_0", 16, 32, hero_h, ghost);
+            // A tree one tile lower, so it is drawn after the hero and covers it.
+            let tree_item = item(
+                "tree_a",
+                &tree_frame,
+                16 + 8 - tree.width as i32 / 2,
+                48,
+                tree.height as i32,
+                false,
+            );
+            let mut alone = Canvas::new(64, 64, INK);
+            paint_items(&mut alone, art, &mut [hero(false)], 0, 0, ghost_size);
+            let mut hidden = Canvas::new(64, 64, INK);
+            paint_items(
+                &mut hidden,
+                art,
+                &mut [hero(false), tree_item.clone()],
+                0,
+                0,
+                ghost_size,
+            );
+            let mut ghosted = Canvas::new(64, 64, INK);
+            paint_items(
+                &mut ghosted,
+                art,
+                &mut [hero(true), tree_item.clone()],
+                0,
+                0,
+                ghost_size,
+            );
+            let (seen_hidden, total) = hero_pixels(&hidden, &alone);
+            let (seen_ghost, _) = hero_pixels(&ghosted, &alone);
+            let covered = total - seen_hidden;
+            assert!(covered > total / 2, "the tree covers most of the hero");
+            // About half of the covered pixels come back, in squares of `ghost_size`.
+            let back = seen_ghost - seen_hidden;
+            assert!(
+                back * 10 >= covered * 4 && back * 10 <= covered * 6,
+                "size {ghost_size}: {back} of {covered} covered pixels show"
+            );
+            // Nothing changes where the hero is not covered.
+            let mut lone_ghost = Canvas::new(64, 64, INK);
+            paint_items(&mut lone_ghost, art, &mut [hero(true)], 0, 0, ghost_size);
+            assert_eq!(hero_pixels(&lone_ghost, &alone), (total, total));
         }
     }
 }

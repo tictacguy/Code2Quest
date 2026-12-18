@@ -163,6 +163,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 frame: "base".into(),
                 recolor: Vec::new(),
                 shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
+                ghost: false,
             });
         }
     }
@@ -174,6 +175,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         frame,
         recolor,
         shadow: Some((x + TILE / 2, y + TILE - 1, 5)),
+        ghost: false,
     };
     for n in &f.npcs {
         let Some(def) = content.npcs.get(&n.npc) else {
@@ -192,14 +194,19 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     }
     let hero = g.hero();
     let alt = walking.is_some() && g.steps % 2 == 1;
-    items.push(person(
-        &hero.sprite,
-        recolor_map(art, &hero.recolor),
-        px,
-        py,
-        dir_frame(g.facing, alt),
-    ));
-    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y);
+    // The hero shows through trees and anything else drawn in front.
+    items.push(Item {
+        ghost: true,
+        ..person(
+            &hero.sprite,
+            recolor_map(art, &hero.recolor),
+            px,
+            py,
+            dir_frame(g.facing, alt),
+        )
+    });
+    let ghost_size = if large { 1 } else { 2 };
+    super::mapdraw::paint_items(&mut c, art, &mut items, cam_x, cam_y, ghost_size);
 
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
@@ -293,6 +300,62 @@ fn draw_ascii(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
 }
 
+/// Rows of the sidebar's minimap: only with pixels and when the panel has room to spare
+/// after the party, the goal and a few messages.
+fn minimap_rows(app: &App, s: &Session, inner: Rect, used: u16) -> u16 {
+    if !app.ctx.caps.pixels() {
+        return 0;
+    }
+    let free = inner.height.saturating_sub(used + 1 + 6);
+    // Two tiles per row; no taller than the map or a third of the panel.
+    let want = (s.field.height as u16)
+        .div_ceil(2)
+        .min(inner.height / 3)
+        .min(14);
+    if free >= want && want >= 4 { want } else { 0 }
+}
+
+/// One pixel per tile around the party: the ground's colour, people in yellow, chests in
+/// gold and the hero blinking white.
+fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
+    let content = &app.ctx.content;
+    let f = &s.field;
+    let g = &s.g;
+    let (w, h) = (rect.width as i32, rect.height as i32 * 2);
+    let mut c = Canvas::new(w as usize, h as usize, INK);
+    // Centre on the hero, or the whole map when it fits.
+    let start = |pos: i32, size: i32, view: i32| {
+        if size <= view {
+            -(view - size) / 2
+        } else {
+            (pos - view / 2).clamp(0, size - view)
+        }
+    };
+    let (ox, oy) = (start(g.x, f.width, w), start(g.y, f.height, h));
+    for y in 0..h {
+        for x in 0..w {
+            let (tx, ty) = (ox + x, oy + y);
+            let Some(idx) = f.tile(tx, ty) else {
+                continue;
+            };
+            let mut col = app.ctx.art.color(&content.tile(idx).color);
+            if f.chest_at(tx, ty)
+                .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
+            {
+                col = ui::GOLD;
+            }
+            if f.npc_at(tx, ty).is_some() {
+                col = ui::LEMON;
+            }
+            c.set(x, y, col);
+        }
+    }
+    if (app.frame / 15).is_multiple_of(2) {
+        c.set(g.x - ox, g.y - oy, Rgb(255, 255, 255));
+    }
+    paint(buf, rect, &c, app.ctx.caps.color);
+}
+
 fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let content = &app.ctx.content;
@@ -339,8 +402,21 @@ fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         lines.push(Line::styled(obj, t.text()));
         lines.push(Line::from(""));
     }
+    // A map of the area around the party fills a tall panel, above the help line.
     let used = lines.len() as u16;
-    let room = inner.height.saturating_sub(used + 1) as usize;
+    let map_rows = minimap_rows(app, s, inner, used);
+    if map_rows > 0 {
+        let rect = Rect::new(
+            inner.x,
+            inner.bottom().saturating_sub(map_rows + 2),
+            inner.width,
+            map_rows,
+        );
+        minimap(app, s, buf, rect);
+    }
+    let room = inner
+        .height
+        .saturating_sub(used + 1 + map_rows + u16::from(map_rows > 0)) as usize;
     if room > 0 {
         let recent: Vec<&String> = s.log.iter().rev().take(room).collect();
         for m in recent.into_iter().rev() {

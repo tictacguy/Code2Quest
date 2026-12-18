@@ -100,7 +100,7 @@ occupation = "Sergeant of the Thornwick militia"
 faction = "thornwick"
 companion = "oswin"
 personality = { courage = 0.8, greed = 0.2, compassion = 0.7, curiosity = 0.3, honesty = 0.9, ambition = 0.2, loyalty = 0.95, aggression = 0.5, sociability = 0.5, caution = 0.6 }
-knows = ["Bramblehogs are wrecking the barley.", "The moss stone east of the watchtower has not moved in twenty years."]
+knows = ["Bramblehogs are wrecking the barley.", "The moss stone south of the watchtower has not moved in twenty years."]
 schedule = [
   { time = "day", map = "thornwick", at = [22, 20], activity = "watching the fields" },
   { time = "night", map = "thornwick", at = [22, 20], activity = "watching the fields, grumpily" },
@@ -386,7 +386,7 @@ choices = [
 ]
 
 [npc.nodes.accept]
-say = [["You're a good sort. Gloomcaps grow in damp shade: the Vale has a few, and I hear the goblin warren is full of them."]]
+say = [["You're a good sort. Gloomcaps grow in damp shade: the Vale has a few, and I hear there are more down in the goblin warren."]]
 
 [npc.nodes.no]
 say = [["No, of course. Mind how you go."]]
@@ -488,7 +488,7 @@ age = 28
 occupation = "Travelling bard"
 personality = { courage = 0.5, greed = 0.4, curiosity = 0.9, sociability = 1.0, honesty = 0.6, ambition = 0.7 }
 knows = [
-  "The moss stone east of the watchtower moves for the strong, or for whoever speaks TERRA.",
+  "The moss stone south of the watchtower moves for the strong, or for whoever speaks TERRA.",
   "The Archive hides rooms behind cracked walls.",
   "The goblin warren has a crawlway that comes out near its entrance.",
 ]
@@ -621,6 +621,7 @@ say = [
   ["Welcome to the Barley & Bell. A bed's twelve gold, and that includes broth. Rest up?"],
   ["Back again! Twelve gold for a bed and a bowl. You look like you need both."],
   ["Mind the step, it's older than me. A bed for the night?"],
+  ["The coast road? It starts at the ferry, and the ferry won't run till the river drops. Nell ran it once; she'll know when.", "Meanwhile, a bed's twelve gold, broth included."],
 ]
 do = ["inn:12"]
 

@@ -56,9 +56,16 @@ Build once with `cargo build --bin c2q-art`, then (no rebuild needed while editi
 ```sh
 C2Q_CONTENT_DIR=. target/debug/c2q-art sheet --filter characters --bg grass   # contact sheet per file
 C2Q_CONTENT_DIR=. target/debug/c2q-art compose docs/art-scenes/village.txt     # tiles and sprites together
+C2Q_CONTENT_DIR=. target/debug/c2q-art screen village --night                 # a real screen at 22:00, lights on
 ```
 
 PNGs go to `target/art/`. Look at them, fix, repeat. `cargo test` checks that every file parses and that the sprites below exist with the right sizes and frames.
+
+The repository's social preview (`docs/images/social-preview.png`, 1280x640) is a scene too. After changing the logo or the title scene, render it again:
+
+```sh
+C2Q_CONTENT_DIR=. target/debug/c2q-art compose docs/art-scenes/social-preview.txt --scale 5 --out docs/images/social-preview.png
+```
 
 ## What the game needs
 
