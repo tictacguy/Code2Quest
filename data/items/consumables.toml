@@ -1,0 +1,89 @@
+# Things you use up. heal_hp/heal_mp restore, cures removes statuses, revive brings a fallen ally back.
+
+[[item]]
+id = "herb"
+name = "Meadow Herb"
+kind = "consumable"
+description = "A bundle of healing herbs from the Vale. Restores about 30 HP."
+price = 8
+use = { heal_hp = 30 }
+
+[[item]]
+id = "tonic"
+name = "Barley Tonic"
+kind = "consumable"
+description = "Thick, sweet and brewed at the Thornwick inn. Restores about 80 HP."
+price = 35
+use = { heal_hp = 80 }
+
+[[item]]
+id = "lantern_dew"
+name = "Lantern Dew"
+kind = "consumable"
+description = "Dew gathered at dawn under a lit lantern. Restores 20 MP."
+price = 60
+use = { heal_mp = 20 }
+
+[[item]]
+id = "bitterroot"
+name = "Bitterroot"
+kind = "consumable"
+description = "Chew it and pull a face. Cures poison."
+price = 10
+use = { cures = ["poison"] }
+
+[[item]]
+id = "clear_drops"
+name = "Clear Drops"
+kind = "consumable"
+description = "Eyewash from the chapel garden. Cures blindness."
+price = 12
+use = { cures = ["blind"] }
+
+[[item]]
+id = "smelling_salts"
+name = "Smelling Salts"
+kind = "consumable"
+description = "One sniff wakes the dead. Well, the sleeping. Cures sleep and stun."
+price = 15
+use = { cures = ["sleep", "stun"] }
+
+[[item]]
+id = "honey_lozenge"
+name = "Honey Lozenge"
+kind = "consumable"
+description = "Soothes the throat so the runes come out right. Cures silence."
+price = 15
+use = { cures = ["silence"] }
+
+[[item]]
+id = "smoke_pouch"
+name = "Smoke Pouch"
+kind = "consumable"
+description = "Throw it down and run. Escape from any battle that can be escaped."
+price = 25
+use = { escape = true, battle_only = true }
+
+[[item]]
+id = "fire_flask"
+name = "Fire Flask"
+kind = "consumable"
+description = "Lamp oil and a rag in a clay bottle. Deals fire damage to one enemy."
+price = 40
+use = { damage = 28, element = "fire", battle_only = true }
+
+[[item]]
+id = "kindling_feather"
+name = "Kindling Feather"
+kind = "consumable"
+description = "A red feather that is warm to the touch. Brings a fallen ally back with some of their health."
+price = 260
+use = { revive = 0.4 }
+
+[[item]]
+id = "homing_thread"
+name = "Homing Thread"
+kind = "consumable"
+description = "Tie it to your finger and think of a bed. Returns the party to the last inn they rested at."
+price = 60
+use = { warp_home = true, field_only = true }

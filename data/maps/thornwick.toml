@@ -1,0 +1,176 @@
+# Thornwick, the village at the heart of the Vale.
+
+id = "thornwick"
+name = "Thornwick"
+kind = "town"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "vale", pos = [21, 18] }
+
+grid = '''
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T........,......,.....,........*.T
+T......................BBBBBBBB.uT
+T.RRRRRRRR..BBBBBBBB...BBBBBBBB..T
+T.RRRRRRRR..BBBBBBBB..,BBBBBBBB..T
+T.rrrrrrrr..bbbbbbbb...bbbbbbbb..T
+T,#o#+I#o#..#$#+#wo#...WoW+WWoW..T
+T...,:.,..0x,..:...,x0..k.:..k,**T
+T.::::::::::::::::::::::::::::::.T
+T........,L::::::::::::L.........T
+T.**.......:&::::::::::..........T
+T....,.....::::::::::::.......**.T
+T.RRRRRRR..::::::::::::BBBBBB,.,.T
+T.RRRRRRR..::::::::::O:BBBBBB....T
+T.rrrrrrr.*.....::..,..bbbbbb....T
+T.#o#+#o#.*.....::.kk,.#o##o#..,.T
+T....:::::::::::::..,..::::::....T
+T..,............::...............T
+T,s~~sss........::,....|--------|T
+T.~~~~~~s..,.k..::.....|ffffffff|T
+T.~~~~~~s......L::L....|ffffffff|T
+T.~~~~~~dd:::::::::::::.ffffffff|T
+T.~~~~~~s...,...::.....|ffffffff|T
+T.ssssss........::.....|--------|T
+T...............::........,......T
+TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
+'''
+
+[legend]
+"#" = "wall_wood"
+"$" = "sign_items"
+"&" = "statue"
+"*" = "hedge"
+"+" = "door"
+"," = "grass_flowers"
+"-" = "fence_h"
+"." = "grass"
+"0" = "barrel"
+":" = "cobble"
+"B" = "roof_blue"
+"I" = "sign_inn"
+"L" = "lamp"
+"O" = "well"
+"R" = "roof_red"
+"T" = "tree"
+"W" = "wall_stone"
+"b" = "roof_blue_edge"
+"d" = "dock"
+"f" = "field"
+"k" = "flowerbed"
+"o" = "window"
+"r" = "roof_red_edge"
+"s" = "sand"
+"u" = "pot"
+"w" = "sign_weapons"
+"x" = "crate"
+"|" = "fence_v"
+"~" = "water"
+
+[[warps]]
+at = [5, 6]
+to = "inn"
+pos = [7, 8]
+
+[[warps]]
+at = [15, 6]
+to = "shop"
+pos = [7, 7]
+
+[[warps]]
+at = [26, 6]
+to = "chapel"
+pos = [6, 10]
+
+[[warps]]
+at = [5, 15]
+to = "hal_house"
+pos = [5, 6]
+
+[[npcs]]
+npc = "oswin"
+at = [22, 20]
+facing = "left"
+
+[[npcs]]
+npc = "dunstan"
+at = [27, 20]
+wander = 2
+
+[[npcs]]
+npc = "hesper"
+at = [25, 17]
+wander = 1
+
+[[npcs]]
+npc = "kit"
+at = [19, 12]
+when = ["!time:night"]
+wander = 2
+
+[[npcs]]
+npc = "rook"
+at = [15, 24]
+when = ["!time:night"]
+facing = "up"
+
+[[npcs]]
+npc = "wynne"
+at = [18, 24]
+when = ["time:night"]
+facing = "up"
+
+[[npcs]]
+npc = "nell"
+at = [10, 20]
+facing = "left"
+
+[[npcs]]
+npc = "tamsin"
+at = [13, 11]
+when = ["!time:night"]
+wander = 1
+
+[[npcs]]
+npc = "villager_ada"
+at = [8, 9]
+when = ["!time:night"]
+wander = 3
+
+[[npcs]]
+npc = "villager_bram"
+at = [20, 17]
+when = ["!time:night"]
+wander = 2
+
+[[chests]]
+id = "thornwick_nook"
+at = [32, 2]
+item = "fire_flask"
+gold = 40
+hidden = true
+
+[[signs]]
+at = [6, 6]
+text = ["THE BARLEY & BELL. Beds, broth, and the best tonic in the Vale."]
+
+[[signs]]
+at = [13, 6]
+text = ["PELL'S PROVISIONS. Herbs, remedies, oddments."]
+
+[[signs]]
+at = [17, 6]
+text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
+
+[[signs]]
+at = [12, 10]
+text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
+
+[[signs]]
+at = [21, 13]
+text = ["The village well. The rope is new; the bucket is not."]
+
+[[patches]]
+at = [31, 7]
+tile = "grass"
+when = ["flag:hedge_gap"]

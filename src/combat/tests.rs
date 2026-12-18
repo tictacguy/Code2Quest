@@ -417,3 +417,21 @@ fn level_up_grows_stats_and_teaches_skills() {
     assert!(h.derive(&c).max_hp > before);
     assert!(h.skills.contains(&"cleave".to_string()));
 }
+
+#[test]
+fn a_monster_that_runs_leaves_alone_and_drops_nothing() {
+    let (c, _) = fixture();
+    let mut b = battle(&c, &["blob", "blob"], 4);
+    let runner = b.side(Side::Enemy)[0];
+    let mut inv = BTreeMap::new();
+    let mut ev = Vec::new();
+    b.perform(runner, &Command::Escape, &c, &mut inv, &mut ev);
+    assert!(matches!(ev[..], [Ev::RanAway { actor }] if actor == runner));
+    assert_eq!(b.outcome, None, "the fight goes on");
+    let other = b.side(Side::Enemy)[1];
+    b.units[other].hp = 0;
+    b.check_end(&mut ev);
+    assert_eq!(b.outcome, Some(Outcome::Won));
+    let spoils = b.spoils();
+    assert_eq!(spoils.defeated.len(), 1, "the runner is not counted");
+}

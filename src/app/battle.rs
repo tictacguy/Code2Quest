@@ -696,6 +696,10 @@ impl BattleUi {
                 self.say(format!("{} is back on their feet!", self.name(target)));
             }
             Ev::Note(text) => self.say(text),
+            Ev::RanAway { actor } => {
+                self.fading.push((actor, 14));
+                self.say(format!("{} runs away!", self.name(actor)));
+            }
             Ev::Fled => self.say("You slip away!"),
             Ev::EscapeFailed => self.say("There's no way out yet!"),
             Ev::Won | Ev::Lost => self.wait = 4,

@@ -1,0 +1,99 @@
+# Hero appearance options. Each recolours one part of the hero sprite: pairs of palette keys
+# (from, to). Hair uses u U n, the tunic b B c, skin k s S. The first option of each part is
+# the default look.
+
+[[appearance]]
+id = "hair_brown"
+name = "Brown"
+part = "hair"
+recolor = []
+
+[[appearance]]
+id = "hair_black"
+name = "Black"
+part = "hair"
+recolor = [["u", "K"], ["U", "1"], ["n", "2"]]
+
+[[appearance]]
+id = "hair_auburn"
+name = "Auburn"
+part = "hair"
+recolor = [["u", "r"], ["U", "R"], ["n", "o"]]
+
+[[appearance]]
+id = "hair_blonde"
+name = "Straw"
+part = "hair"
+recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]
+
+[[appearance]]
+id = "hair_silver"
+name = "Silver"
+part = "hair"
+recolor = [["u", "2"], ["U", "4"], ["n", "5"]]
+
+[[appearance]]
+id = "hair_plum"
+name = "Plum"
+part = "hair"
+recolor = [["u", "p"], ["U", "P"], ["n", "v"]]
+
+[[appearance]]
+id = "tunic_blue"
+name = "Sea Blue"
+part = "tunic"
+recolor = []
+
+[[appearance]]
+id = "tunic_red"
+name = "Harbour Red"
+part = "tunic"
+recolor = [["b", "r"], ["B", "R"], ["c", "o"]]
+
+[[appearance]]
+id = "tunic_green"
+name = "Kelp Green"
+part = "tunic"
+recolor = [["b", "g"], ["B", "G"], ["c", "h"]]
+
+[[appearance]]
+id = "tunic_teal"
+name = "Rune Teal"
+part = "tunic"
+recolor = [["b", "t"], ["B", "T"], ["c", "C"]]
+
+[[appearance]]
+id = "tunic_plum"
+name = "Dusk Plum"
+part = "tunic"
+recolor = [["b", "p"], ["B", "P"], ["c", "v"]]
+
+[[appearance]]
+id = "tunic_brown"
+name = "Sailcloth Brown"
+part = "tunic"
+recolor = [["b", "u"], ["B", "U"], ["c", "n"]]
+
+[[appearance]]
+id = "skin_warm"
+name = "Warm"
+part = "skin"
+recolor = []
+
+[[appearance]]
+id = "skin_fair"
+name = "Fair"
+part = "skin"
+recolor = [["k", "s"], ["s", "S"], ["S", "W"]]
+
+[[appearance]]
+id = "skin_olive"
+name = "Olive"
+part = "skin"
+recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
+
+[[appearance]]
+id = "skin_deep"
+name = "Deep"
+part = "skin"
+recolor = [["k", "u"], ["s", "k"], ["S", "U"]]

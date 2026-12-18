@@ -1,0 +1,140 @@
+# Thornwick Vale, the overworld of Chapter 1.
+
+id = "vale"
+name = "Thornwick Vale"
+kind = "overworld"
+region = "Thornwick Vale"
+music = "vale"
+encounters = "vale"
+
+grid = '''
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^..^^^^^^.^^.^^,..^^.^.^^^.^..&&^,^...^^^
+^^,.&&&.""""..T.....nn...,....A.&&&&&.....^^
+^^^&&&&&"""".......nnnn....""AAA&&&&&....^^^
+^^&&&.&&&"""..."...nnRnn..""""A&&&&&&&....^^
+^^^&&&&&&""..."""..nn:nn.""""""&&&&&&.....^^
+^^&&&&&&&.A,."""""...:..,"""""""&&&&&&&&..^^
+^^^&&&&&.AAA."""""...:.,.""""""".&&..&&&&.^^
+^^,.&&&...A.T..""....:....""""".,...&&&&&.^^
+^^^.....,............:...,.""".....,&&&&.,^^
+^^~~~~~~~~~~~~~~~~~~~H~~~~~~~~~~~~~~~~~~~~^^
+^^~~~~~~~~~~~~~~~~~~~H~~~~~~~~~~~~~~~~~~~^^^
+^^..AsDs.,.....,.....:........b...."...AA^^^
+^^^...:",.....w......:.,,....,.T.""""AAAA.^^
+^^,."":""...wwwwwT.,.:T..ffffffff""""AAAA^^^
+^^^""":"""..wbwww....:.,,ffffffff."""AAAA^^^
+^^.""":"""..wwww...,,V:::ffffffff.,"...A.^^^
+^^^."":"""...www...,,:...ffffffff.......T.^^
+^^.."":"".T.........,:...ffffffff...n.....^^
+^^...":T,..T.........:........,....nnn,...^^
+^^^...:.T......,.....:i.............I..,..^^
+^^^...::::::::S::::::::::::::::::::.:.....^^
+^^&&....:..T....,........T.....T....:.....^^
+^^&&&&..:n,."""..T.,T........""^^^^^o^^^^^^^
+^^&&&^nn:n,^""""........,.b.,""^"&&":&&"&&^^
+^^&&&.nn:nn""""".........&&&"""^&&&&:&&&&&^^
+^^.&&.nnCnn."""".,.......&&&&""^"&&"::::&&^^
+^^^...^n:.^.""".........&&&&&."^&"&&&&"C"&^^
+^^^^..^...T.^..^^..^.^^T^^&^..^^^^^^^^^:^&^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+'''
+
+[legend]
+"\"" = "grass_tall"
+"&" = "forest"
+"," = "grass_flowers"
+"." = "grass"
+":" = "path"
+"A" = "pine"
+"C" = "ow_cave"
+"D" = "ow_harbor"
+"H" = "bridge_v"
+"I" = "ow_tower"
+"R" = "ow_ruins"
+"S" = "ow_shrine"
+"T" = "tree"
+"V" = "ow_village"
+"^" = "mountain"
+"b" = "bush"
+"f" = "field"
+"i" = "ow_signpost"
+"n" = "hill"
+"o" = "rock"
+"s" = "sand"
+"w" = "swamp"
+"~" = "water"
+
+[[warps]]
+at = [21, 17]
+to = "thornwick"
+pos = [16, 23]
+
+[[warps]]
+at = [21, 5]
+to = "archive_gate"
+pos = [8, 12]
+
+[[warps]]
+at = [8, 27]
+to = "warren"
+pos = [14, 19]
+
+[[warps]]
+at = [39, 28]
+to = "rootmother_hollow"
+pos = [7, 10]
+
+[[chests]]
+id = "vale_page2"
+at = [5, 5]
+item = "tidewright_page_2"
+
+[[chests]]
+id = "vale_crate"
+at = [24, 13]
+item = "pells_crate"
+
+[[chests]]
+id = "vale_tower_cache"
+at = [37, 22]
+gold = 45
+
+[[chests]]
+id = "vale_secret_tonic"
+at = [33, 26]
+item = "tonic"
+
+[[signs]]
+at = [22, 21]
+text = ["North: Thornwick, the river bridge and the old ruins.", "West: the ferry landing and the south hills. Mind the goblins.", "East: the watchtower. Nothing past it but mountains."]
+
+[[signs]]
+at = [36, 21]
+text = ["The old watchtower. Half the stairs are gone and copperbeaks nest at the top.", "Someone has scratched words into the door frame: THE MOSS STONE MOVES IF YOU ASK IT NICELY. Under that, in another hand: OR IF YOU ARE STRONG."]
+
+[[triggers]]
+id = "ferry"
+at = [[6, 13]]
+scene = "ferry_closed"
+repeat = true
+
+[[triggers]]
+id = "shrine"
+at = [[14, 22]]
+scene = "wayshrine"
+repeat = true
+
+[[triggers]]
+id = "boulder"
+at = [[36, 23]]
+when = ["!flag:boulder_moved"]
+scene = "mossy_boulder"
+repeat = true
+
+[[patches]]
+at = [36, 24]
+tile = "path"
+when = ["flag:boulder_moved"]

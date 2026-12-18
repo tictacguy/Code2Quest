@@ -1,0 +1,43 @@
+# The Chapel of the Lantern.
+
+id = "chapel"
+name = "Chapel of the Lantern"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [26, 7] }
+
+grid = '''
+WWWWWWWWWWWWW
+WoWWWWWWWWWoW
+WL....A....LW
+W...........W
+W..===.===..W
+W...........W
+W..===.===..W
+W...........W
+W..===.===..W
+Wu.........uW
+W.....__....W
+WWWWWW_WWWWWW
+'''
+
+[legend]
+"." = "floor_wood"
+"=" = "pew"
+"A" = "altar"
+"L" = "lamp"
+"W" = "wall_stone"
+"_" = "rug"
+"o" = "window"
+"u" = "pot"
+
+[[npcs]]
+npc = "maelis"
+at = [5, 3]
+facing = "down"
+
+[[npcs]]
+npc = "fenn"
+at = [9, 3]
+facing = "down"

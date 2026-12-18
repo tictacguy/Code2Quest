@@ -239,6 +239,10 @@ pub enum Ev {
         target: usize,
     },
     Note(String),
+    /// An enemy ran off on its own.
+    RanAway {
+        actor: usize,
+    },
     Fled,
     EscapeFailed,
     Won,
@@ -710,6 +714,12 @@ impl Battle {
                     text: format!("{name} braces for attacks."),
                 });
                 self.adapt.note_defend(actor, self.units[actor].side);
+            }
+            Command::Escape if self.units[actor].side == Side::Enemy => {
+                // A monster that runs leaves the fight alone; the battle goes on, and it
+                // gives no spoils.
+                self.units[actor].fled = true;
+                ev.push(Ev::RanAway { actor });
             }
             Command::Escape => {
                 ev.push(Ev::Act {

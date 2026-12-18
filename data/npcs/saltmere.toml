@@ -1,0 +1,100 @@
+# Saltmere, the prologue. The hero's grandmother and two neighbours.
+# Talk: the first entry whose conditions pass is played. Each `say` variant is a list of lines,
+# one dialogue box each; one variant is picked at random.
+
+[[npc]]
+id = "gran_ottilie"
+name = "Gran Ottilie"
+sprite = "villager_f"
+recolor = [["Y", "4"], ["L", "5"], ["y", "3"], ["P", "B"], ["p", "b"], ["v", "c"]]
+species = "Human"
+age = 78
+occupation = "Retired net-mender, keeper of the family charms"
+faction = "Saltmere"
+personality = { courage = 0.7, compassion = 0.9, honesty = 0.8, sociability = 0.6, caution = 0.6, curiosity = 0.5 }
+knows = ["The sea glowed like this once before, the morning Jonas Merrow vanished.", "The three charms every Saltmere child learns: IGNIS, AQUA, VITA."]
+talk = [
+  { when = ["flag:gran_blessing"], node = "after" },
+  { node = "greet" },
+]
+
+[npc.nodes.greet]
+say = [[
+  "There you are. Look at the water, {hero}. It has been glowing since before the gulls woke up.",
+  "When I was a girl the sea did this once, and the next morning Jonas Merrow was gone. Never mind. Old stories.",
+  "Hold out your hands. I want you to have the three charms properly, not the way your cousins mumble them.",
+  "IGNIS for the hearth. AQUA for the boat. VITA for when you hurt yourself being brave. Say them like you mean them.",
+]]
+do = ["rune:ignis", "rune:aqua", "rune:vita", "set:gran_blessing", "codex:first_runes", "codex:saltmere"]
+choices = [
+  { text = "Thank you, Gran.", go = "farewell" },
+  { text = "Who was Jonas Merrow?", go = "jonas" },
+]
+
+[npc.nodes.jonas]
+say = [[
+  "My mother's cousin. A sailor. The island called him the Tidewright, because he read the tides like other people read letters.",
+  "He went out on a glowing morning like this one and never came back. Some say he drowned. My mother always said he just went somewhere else.",
+]]
+go = "farewell"
+
+[npc.nodes.farewell]
+say = [[
+  "Now go and help Tobin with the nets. He is at the dock, pretending he isn't scared of the light.",
+  "And {hero}. Come home for supper.",
+]]
+
+[npc.nodes.after]
+say = [
+  ["Go on, the boats won't wait. And keep your hands warm."],
+  ["I'll have the kettle on when you're back."],
+  ["Don't stand there looking at me like that. Off you go."],
+]
+
+[[npc]]
+id = "tobin"
+name = "Tobin"
+sprite = "villager_m"
+recolor = [["1", "u"], ["2", "U"], ["3", "n"]]
+species = "Human"
+age = 34
+occupation = "Fisher"
+faction = "Saltmere"
+personality = { courage = 0.4, sociability = 0.8, caution = 0.7, honesty = 0.8 }
+knows = ["The nets came up full of light this morning."]
+talk = [
+  { when = ["flag:gran_blessing"], node = "ready" },
+  { node = "nets" },
+]
+
+[npc.nodes.nets]
+say = [
+  ["The nets came up tangled with light. Real light, I mean. It comes off on your hands.", "Your gran wants you before we go out. She was asking for you by the path."],
+  ["I've fished these waters twenty years and never seen the sea glow. Go and see your gran. I'll get the boat ready."],
+]
+
+[npc.nodes.ready]
+say = [
+  ["Gran gave you the charms? Then you're as ready as anyone. The boat's at the end of the dock."],
+  ["End of the dock, {hero}. If the sea wants to glow, it can glow while we work."],
+]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+sprite = "child"
+recolor = [["R", "B"], ["O", "C"], ["o", "c"]]
+species = "Human"
+age = 7
+occupation = "Professional nuisance"
+faction = "Saltmere"
+personality = { courage = 0.9, curiosity = 1.0, caution = 0.1, sociability = 0.9 }
+knows = ["The water is singing."]
+talk = [{ node = "sing" }]
+
+[npc.nodes.sing]
+say = [
+  ["The water is singing! Can you hear it? It goes ooooooo."],
+  ["I put my hand in and it came out sparkly. Gran says not to lick it. I licked it."],
+  ["Are the fish glowing too? Can I have a glowing fish?"],
+]

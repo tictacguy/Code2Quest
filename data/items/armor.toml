@@ -1,0 +1,200 @@
+# Armour, shields, headgear and charms. class = armour weight (cloth, light, heavy, shield) or any.
+
+[[item]]
+id = "travel_clothes"
+name = "Travel Clothes"
+kind = "armor"
+description = "A wool shirt, a good coat and sturdy trousers. Better than nothing, not by much."
+price = 20
+slot = "body"
+class = "cloth"
+defense = 2
+
+[[item]]
+id = "quilted_robe"
+name = "Quilted Robe"
+kind = "armor"
+description = "Layers of quilted linen. Turns a knife, mostly. Keeps the mind clear."
+price = 150
+slot = "body"
+class = "cloth"
+defense = 5
+bonus = { wis = 1 }
+
+[[item]]
+id = "lantern_robe"
+name = "Lantern Robe"
+kind = "armor"
+description = "A chapel robe stitched with LUX in gold thread. Light never quite leaves its wearer's eyes."
+price = 620
+slot = "body"
+class = "cloth"
+defense = 9
+ward = ["blind"]
+bonus = { wis = 2 }
+
+[[item]]
+id = "leather_jerkin"
+name = "Leather Jerkin"
+kind = "armor"
+description = "Boiled leather over a padded shirt. The adventurer's first real armour."
+price = 160
+slot = "body"
+class = "light"
+defense = 6
+
+[[item]]
+id = "studded_leather"
+name = "Studded Leather"
+kind = "armor"
+description = "Leather with iron studs over the vital spots."
+price = 440
+slot = "body"
+class = "light"
+defense = 10
+
+[[item]]
+id = "chain_shirt"
+name = "Chain Shirt"
+kind = "armor"
+description = "Riveted rings to the hip. Heavy, loud and very reassuring."
+price = 480
+slot = "body"
+class = "heavy"
+defense = 12
+requires = { str = 8 }
+
+[[item]]
+id = "scale_mail"
+name = "Scale Mail"
+kind = "armor"
+description = "Overlapping steel scales on a leather coat. Rattles like rain."
+price = 920
+slot = "body"
+class = "heavy"
+defense = 16
+requires = { str = 10 }
+
+[[item]]
+id = "wool_hood"
+name = "Wool Hood"
+kind = "armor"
+description = "A warm hood. Some say a hood brings luck; it certainly keeps the rain off."
+price = 40
+slot = "head"
+class = "cloth"
+defense = 1
+bonus = { luk = 1 }
+
+[[item]]
+id = "leather_cap"
+name = "Leather Cap"
+kind = "armor"
+description = "A hardened leather cap."
+price = 60
+slot = "head"
+class = "light"
+defense = 2
+
+[[item]]
+id = "feathered_cap"
+name = "Feathered Cap"
+kind = "armor"
+description = "A ranger's cap with a copperbeak feather. Sharpens the eye."
+price = 300
+slot = "head"
+class = "light"
+defense = 4
+bonus = { dex = 1 }
+
+[[item]]
+id = "iron_helm"
+name = "Iron Helm"
+kind = "armor"
+description = "A round iron helm with a nose guard."
+price = 320
+slot = "head"
+class = "heavy"
+defense = 5
+
+[[item]]
+id = "pot_lid"
+name = "Kettle Lid"
+kind = "armor"
+description = "A goblin's idea of a shield. It still has soup on it."
+price = 5
+slot = "shield"
+class = "shield"
+defense = 1
+
+[[item]]
+id = "wooden_buckler"
+name = "Wooden Buckler"
+kind = "armor"
+description = "A small round shield of planks and rawhide."
+price = 70
+slot = "shield"
+class = "shield"
+defense = 3
+
+[[item]]
+id = "iron_shield"
+name = "Iron Shield"
+kind = "armor"
+description = "A kite shield faced with iron. Heavy enough to lean on."
+price = 360
+slot = "shield"
+class = "shield"
+defense = 6
+
+[[item]]
+id = "lucky_shell"
+name = "Lucky Shell"
+kind = "armor"
+description = "A spiral shell from the Saltmere shallows, worn on a cord. Island children all have one."
+price = 50
+slot = "accessory"
+class = "any"
+bonus = { luk = 3 }
+
+[[item]]
+id = "copper_charm"
+name = "Copper Charm"
+kind = "armor"
+description = "A copper disc stamped with FORTIS. Village smiths sell them by the dozen."
+price = 120
+slot = "accessory"
+class = "any"
+defense = 2
+
+[[item]]
+id = "bitter_charm"
+name = "Bitterroot Charm"
+kind = "armor"
+description = "A braid of dried bitterroot. Wards off poison, and most friends."
+price = 200
+slot = "accessory"
+class = "any"
+ward = ["poison"]
+
+[[item]]
+id = "tidewright_compass"
+name = "Tidewright's Compass"
+kind = "armor"
+description = "A brass sea compass with a cracked glass. Its needle points neither north nor home, but somewhere between."
+slot = "accessory"
+class = "any"
+defense = 1
+accuracy = 0.05
+bonus = { dex = 2, luk = 3 }
+
+[[item]]
+id = "rootheart"
+name = "Rootheart"
+kind = "armor"
+description = "A knot of living root that beats, very slowly, like a heart. Mends its bearer as they walk."
+slot = "accessory"
+class = "any"
+defense = 3
+regen = 2
+bonus = { con = 3, wis = 3 }

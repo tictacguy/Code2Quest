@@ -1,0 +1,91 @@
+# Scenes in the Mudscrap Warren.
+
+[[scene]]
+id = "ilka_cell"
+start = "a"
+
+[scene.nodes.a]
+speaker = "ilka"
+say = [["Oi! You! You're not a goblin. You're not a goblin, are you?"]]
+choices = [
+  { text = "I'm not a goblin.", go = "b" },
+  { text = "Depends who's asking.", go = "b2" },
+]
+
+[scene.nodes.b]
+speaker = "ilka"
+say = [["Great. Brilliant. Then lift that latch, would you? It's on your side. They always put it on the outside. Very rude."]]
+go = "c"
+
+[scene.nodes.b2]
+speaker = "ilka"
+say = [["Ha. Funny. A goblin wouldn't be funny. Lift the latch, funny person, it's on your side."]]
+go = "c"
+
+[scene.nodes.c]
+say = [["The latch is an iron bar wedged through two rings. It lifts easily. The cell door swings open with a groan."]]
+do = ["set:ilka_freed", "codex:mudscraps"]
+go = "d"
+
+[scene.nodes.d]
+speaker = "ilka"
+say = [[
+  "Ilka. Thanks. I came down here for my mother's brooch. The Pot-King has it. Now I'm coming for the Pot-King.",
+  "You're after something too, I can tell. Nobody comes down here for the smell.",
+  "There's a crawlway behind this cell that comes out by the entrance. I just kicked the rubble loose. Saves time if we need to run. Which we might.",
+]]
+choices = [
+  { text = "Come with us.", go = "join" },
+  { text = "Stay safe. Go home.", go = "stubborn" },
+]
+
+[scene.nodes.join]
+speaker = "ilka"
+say = [["Ha! Fine. But I'm keeping anything shiny I find. Within reason. Mostly."]]
+do = ["recruit:ilka", "trust:ilka:+0.2"]
+
+[scene.nodes.stubborn]
+speaker = "ilka"
+say = [["Home is where the brooch is. And the brooch is up there. I'm coming whether you like it or not."]]
+do = ["recruit:ilka"]
+
+[[scene]]
+id = "terra_carving"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "Under the goblin scribbles the wall is covered in much older carving: neat rows of signs, worn but clear.",
+  "One sign repeats again and again around a square stone plate in the floor: a square with a root beneath it.",
+  "You trace it with a finger. The plate hums under your boots. TERRA.",
+]]
+do = ["rune:terra", "set:knows_terra"]
+
+[[scene]]
+id = "king_battle"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The passage opens into a room piled with stolen things: pots, boots, candlesticks, a cartwheel, half a cheese, somebody's good kettle.",
+  "On a throne of sacks sits a goblin twice the size of the others, wearing a golden stew pot for a crown.",
+  "\"SHINIES!\" bellows the Pot-King. \"More shinies, walking right in! GET THEM!\"",
+]]
+do = ["battle:mudscrap_king,mudscrap,mudscrap|king_down@bd_ruins"]
+
+[[scene]]
+id = "ilka_brooch"
+start = "a"
+
+[scene.nodes.a]
+say = [["The Pot-King's sacks split open. Among the spoons and buttons, something small and silver catches the light."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "ilka"
+say = [[
+  "There. That's it. That's hers.",
+  "It's not worth much. Bit of silver, bit of glass. It was hers, that's all.",
+  "Thanks. Really. I won't say it again, so remember it.",
+]]
+do = ["trust:ilka:+0.3", "remember:ilka:found_the_brooch"]

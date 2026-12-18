@@ -1,0 +1,8 @@
+# Where a new game begins: Saltmere at dawn, the morning of the rune surge.
+map = "saltmere"
+pos = [8, 5]
+scene = "intro"
+gold = 40
+items = ["herb", "herb", "herb"]
+# Day 1, 05:00 (dawn).
+minute = 300

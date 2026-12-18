@@ -1,0 +1,60 @@
+# A clearing in the hollow wood, behind the moss stone. Something old sleeps here by day.
+
+id = "rootmother_hollow"
+name = "The Hollow Wood"
+kind = "overworld"
+region = "Thornwick Vale"
+music = "hollow"
+encounters = "hollow"
+exit = { at = [0, 0], to = "vale", pos = [39, 29] }
+
+grid = '''
+TTTTTTTTTTTTTTTT
+TAAww,.."".,.AAT
+Twwwww.."..".".T
+Twwwww.....".".T
+Twwww..T..".",AT
+TAww..,.."...".T
+T.".".,:.".."..T
+T.."."":"...w""T
+T.."."":.".www.T
+T..."".:,"."w".T
+TA..,.":.,,.,"AT
+TTTTTTT::TTTTTTT
+'''
+
+[legend]
+"\"" = "grass_tall"
+"," = "grass_flowers"
+"." = "grass"
+":" = "path"
+"A" = "pine"
+"T" = "tree"
+"w" = "swamp"
+
+[[triggers]]
+id = "night"
+at = [[6, 4], [8, 4], [7, 5], [7, 3]]
+when = ["!flag:rootmother_down", "time:night"]
+scene = "rootmother_wakes"
+repeat = true
+
+[[triggers]]
+id = "dusk"
+at = [[6, 4], [8, 4], [7, 5], [7, 3]]
+when = ["!flag:rootmother_down", "time:dusk"]
+scene = "rootmother_wakes"
+repeat = true
+
+[[triggers]]
+id = "asleep"
+at = [[6, 4], [8, 4], [7, 5], [7, 3]]
+when = ["!flag:rootmother_down", "!time:night", "!time:dusk"]
+scene = "rootmother_sleeps"
+repeat = true
+
+[[triggers]]
+id = "gift"
+at = [[6, 4], [8, 4], [7, 5], [7, 3]]
+when = ["flag:rootmother_down"]
+scene = "rootmother_gift"

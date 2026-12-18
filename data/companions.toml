@@ -1,0 +1,54 @@
+# Companions. `stats` are their level 1 attributes; they join at `level` with average growth.
+# Personality, likes and dislikes feed their comments and, later, approval (Phase 2).
+
+[[companion]]
+id = "oswin"
+name = "Oswin"
+class = "warrior"
+sprite = "oswin"
+level = 3
+stats = { str = 10, dex = 4, con = 10, int = 3, wis = 4, luk = 3 }
+gear = ["militia_blade", "leather_jerkin", "leather_cap", "wooden_buckler"]
+bio = "Fifty-three, sergeant of a militia that is mostly him. Served at the garrison before it closed, came home to Thornwick and never quite stopped standing guard. Grumbles about his knee, never about the work."
+personality = { courage = 0.8, greed = 0.2, compassion = 0.7, curiosity = 0.3, honesty = 0.9, ambition = 0.2, loyalty = 0.95, aggression = 0.5, sociability = 0.5, caution = 0.6 }
+likes = ["protecting villagers", "honest work", "a hot meal", "keeping promises"]
+dislikes = ["stealing", "boasting", "leaving people behind", "wet boots"]
+
+[[companion]]
+id = "ilka"
+name = "Ilka"
+class = "thief"
+sprite = "ilka"
+level = 5
+stats = { str = 6, dex = 11, con = 5, int = 5, wis = 4, luk = 10 }
+gear = ["copper_dagger", "leather_jerkin", "wool_hood"]
+bio = "Nineteen, quick, and certain she was robbed first. Went into the Mudscrap Warren to take back her late mother's brooch and got locked in a goblin cell for her trouble. Pockets everywhere; something in most of them."
+personality = { courage = 0.6, greed = 0.6, compassion = 0.5, curiosity = 0.8, honesty = 0.4, ambition = 0.6, loyalty = 0.6, aggression = 0.4, sociability = 0.7, caution = 0.4 }
+likes = ["shiny things", "clever plans", "people who keep their word", "being right"]
+dislikes = ["cages", "being called a thief", "sermons", "mudscraps"]
+
+[[companion]]
+id = "maelis"
+name = "Maelis"
+class = "priest"
+sprite = "maelis"
+level = 5
+stats = { str = 4, dex = 5, con = 6, int = 6, wis = 11, luk = 5 }
+gear = ["oak_mace", "quilted_robe", "wool_hood"]
+bio = "Keeper of the Chapel of the Lantern. Calm, precise, a little stern, and kinder than she lets on. The Lantern Stone has been in her care for nine years; losing it frightened her more than she will admit."
+personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
+likes = ["helping the hurt", "quiet mornings", "old books", "honesty"]
+dislikes = ["cruelty", "waste", "people who mock the runes", "loud boasting"]
+
+[[companion]]
+id = "corvin"
+name = "Corvin"
+class = "mage"
+sprite = "corvin"
+level = 7
+stats = { str = 3, dex = 5, con = 4, int = 11, wis = 7, luk = 6 }
+gear = ["scholar_staff", "quilted_robe"]
+bio = "A scholar from a far-off college who came to the Vale with a satchel of books and a theory about the Archive door. Has been camped in front of it for a month. Talks too much, listens better than you would expect."
+personality = { courage = 0.4, greed = 0.3, compassion = 0.6, curiosity = 1.0, honesty = 0.7, ambition = 0.8, loyalty = 0.6, aggression = 0.2, sociability = 0.6, caution = 0.5 }
+likes = ["new runes", "being proven right", "tea", "footnotes"]
+dislikes = ["burned books", "being interrupted", "heights", "superstition"]

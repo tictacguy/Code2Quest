@@ -1,0 +1,50 @@
+# Side quests of Chapter 1.
+
+[[quest]]
+id = "tidewright_pages"
+title = "The Tidewright's Pages"
+kind = "collect"
+giver = "nell"
+description = "Nell kept one page of the Tidewright's journal for forty years. The rest are scattered across the Vale. Bring her all six."
+objectives = [
+  { id = "p1", text = "Page I", done = "item:tidewright_page_1" },
+  { id = "p2", text = "Page II", done = "item:tidewright_page_2" },
+  { id = "p3", text = "Page III", done = "item:tidewright_page_3" },
+  { id = "p4", text = "Page IV", done = "item:tidewright_page_4" },
+  { id = "p5", text = "Page V", done = "item:tidewright_page_5" },
+  { id = "p6", text = "Page VI", done = "item:tidewright_page_6" },
+]
+reward = { xp = 120, items = ["tidewright_compass"], do = ["codex:tidewright"] }
+
+[[quest]]
+id = "rook_remedy"
+title = "A Remedy for Rook"
+kind = "fetch"
+giver = "rook"
+description = "Rook's son has the cellar cough. Brother Fenn can make a poultice, but he needs three gloomcap caps."
+objectives = [
+  { id = "caps", text = "Gather gloomcap caps", done = "item:gloomcap_cap", count = 3 },
+]
+reward = { xp = 25, gold = 50, items = ["leather_cap"], do = ["take:gloomcap_cap:3", "rep:+2"] }
+
+[[quest]]
+id = "fallen_crate"
+title = "The Fallen Crate"
+kind = "fetch"
+giver = "pell"
+description = "A crate fell off Pell's cart near the river bridge. Pell would like it back before somebody else finds it."
+objectives = [
+  { id = "crate", text = "Find Pell's crate near the bridge", done = "item:pells_crate" },
+]
+reward = { xp = 15, gold = 60, items = ["tonic", "tonic"], do = ["take:pells_crate", "rep:+1"] }
+
+[[quest]]
+id = "wolves_fold"
+title = "Wolves at the Fold"
+kind = "hunt"
+giver = "hesper"
+description = "Thornwolves have been taking Hesper's sheep. She wants three of them dealt with."
+objectives = [
+  { id = "wolves", text = "Defeat thornwolves", done = "defeat:thornwolf", count = 3 },
+]
+reward = { xp = 50, gold = 100, items = ["bitter_charm"], do = ["rep:+2"] }

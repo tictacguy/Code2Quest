@@ -1,0 +1,22 @@
+# Shops. Prices come from the items; selling pays formulas.sell_ratio of the price.
+
+[[shop]]
+id = "pell_provisions"
+name = "Pell's Provisions"
+keeper = "pell"
+greeting = "Herbs, tonics, remedies, and a few things I won't explain. What'll it be?"
+items = ["herb", "tonic", "bitterroot", "clear_drops", "smelling_salts", "honey_lozenge", "smoke_pouch", "fire_flask", "homing_thread", "lantern_dew", "copper_charm"]
+
+[[shop]]
+id = "brannock_forge"
+name = "Brannock's Forge"
+keeper = "brannock"
+greeting = "Steel, leather and wood, all honest work. Mind the anvil."
+items = ["copper_dagger", "short_sword", "bronze_sword", "hand_axe", "ash_spear", "oak_mace", "ash_staff", "willow_bow", "wrap_gloves", "travel_clothes", "quilted_robe", "leather_jerkin", "chain_shirt", "wool_hood", "leather_cap", "wooden_buckler"]
+
+[[shop]]
+id = "quill_wares"
+name = "Quill's Travelling Wares"
+keeper = "quill"
+greeting = "Fine goods for brave fools, which I say with love. Everything here came a long way."
+items = ["tonic", "lantern_dew", "kindling_feather", "smelling_salts", "honey_lozenge", "militia_saber", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "studded_leather", "scale_mail", "lantern_robe", "feathered_cap", "iron_helm", "iron_shield"]

@@ -1,0 +1,59 @@
+# Random encounter tables. `steps` is the average number of steps between battles on a normal
+# tile; tall grass and forest make battles more frequent, paths less. Groups marked with
+# night-only enemies are skipped during the day.
+
+[[table]]
+id = "vale"
+steps = 22
+backdrop = "bd_vale"
+groups = [
+  { enemies = ["bramblehog"], weight = 4 },
+  { enemies = ["gnawer"], weight = 3 },
+  { enemies = ["bramblehog", "gnawer"], weight = 2 },
+  { enemies = ["copperbeak"], weight = 2 },
+  { enemies = ["gnawer", "gnawer"], weight = 1.5 },
+  { enemies = ["gloomcap"], weight = 1.5 },
+  { enemies = ["copperbeak", "bramblehog"], weight = 1 },
+  { enemies = ["bramblehog", "bramblehog"], weight = 1 },
+  { enemies = ["thornwolf"], weight = 0.8 },
+  { enemies = ["mire_wisp"], weight = 2.5 },
+  { enemies = ["mire_wisp", "gnawer"], weight = 1.5 },
+]
+
+[[table]]
+id = "warren"
+steps = 18
+backdrop = "bd_ruins"
+groups = [
+  { enemies = ["mudscrap"], weight = 3 },
+  { enemies = ["mudscrap", "gnawer"], weight = 3 },
+  { enemies = ["gnawer", "gnawer", "gnawer"], weight = 1.5 },
+  { enemies = ["mudscrap", "mudscrap"], weight = 2 },
+  { enemies = ["gloomcap", "mudscrap"], weight = 1 },
+]
+
+[[table]]
+id = "archive"
+steps = 20
+backdrop = "bd_ruins"
+groups = [
+  { enemies = ["rust_sentinel"], weight = 2 },
+  { enemies = ["inkling"], weight = 2 },
+  { enemies = ["inkling", "inkling"], weight = 1.5 },
+  { enemies = ["rust_sentinel", "inkling"], weight = 2 },
+  { enemies = ["gloomcap", "inkling"], weight = 1 },
+  { enemies = ["rust_sentinel", "rust_sentinel"], weight = 1 },
+  { enemies = ["inkling", "inkling", "gloomcap"], weight = 0.8 },
+]
+
+[[table]]
+id = "hollow"
+steps = 16
+backdrop = "bd_forest"
+groups = [
+  { enemies = ["thornwolf"], weight = 3 },
+  { enemies = ["thornwolf", "thornwolf"], weight = 2 },
+  { enemies = ["gloomcap", "gloomcap"], weight = 2 },
+  { enemies = ["copperbeak", "thornwolf"], weight = 1 },
+  { enemies = ["mire_wisp", "mire_wisp"], weight = 1.5 },
+]

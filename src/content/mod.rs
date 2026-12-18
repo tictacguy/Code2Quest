@@ -568,7 +568,7 @@ impl Content {
                 }
             }
             if let Some(g) = &m.def.generator {
-                for i in &g.loot {
+                for i in g.loot.iter().chain(&g.secret) {
                     if !self.items.contains_key(i) {
                         err(format!("map {id}: unknown loot {i}"));
                     }

@@ -1,0 +1,90 @@
+# Key items (never sold), quest materials and collectibles.
+
+[[item]]
+id = "lantern_stone"
+name = "Lantern Stone"
+kind = "key"
+description = "A fist-sized crystal with a lantern rune inside it, glowing faintly. It hums when you hold it near old stone."
+
+[[item]]
+id = "first_codex_leaf"
+name = "First Codex Leaf"
+kind = "key"
+description = "A leaf of something thinner than paper and stronger than metal. The writing on it moves when you look away."
+
+[[item]]
+id = "pells_crate"
+name = "Pell's Crate"
+kind = "key"
+description = "A small crate stamped PELL - THORNWICK. Something inside clinks."
+
+[[item]]
+id = "gloomcap_cap"
+name = "Gloomcap Cap"
+kind = "collectible"
+description = "A drooping purple mushroom cap. Smells of cellars. Brother Fenn says it draws out poison."
+price = 4
+
+[[item]]
+id = "copper_feather"
+name = "Copper Feather"
+kind = "collectible"
+description = "A copperbeak feather. Fletchers pay for these."
+price = 16
+
+[[item]]
+id = "thorn_pelt"
+name = "Thorn Pelt"
+kind = "collectible"
+description = "A thornwolf's bark-like pelt. Tanners in the Vale make boots of it."
+price = 24
+
+[[item]]
+id = "rusted_cog"
+name = "Rusted Cog"
+kind = "collectible"
+description = "A cog from inside a rust sentinel. Brannock pays for old metal."
+price = 30
+
+[[item]]
+id = "ink_quill"
+name = "Inkling Quill"
+kind = "collectible"
+description = "A broken quill left behind when an inkling dissolves. The ink in it is still wet."
+price = 40
+
+[[item]]
+id = "tidewright_page_1"
+name = "Tidewright's Page I"
+kind = "collectible"
+description = "The first page. 'Third week off Saltmere. The storm took the mast and left the sky full of runes. I woke on grass. Grass! I have never been so far from salt.'"
+
+[[item]]
+id = "tidewright_page_2"
+name = "Tidewright's Page II"
+kind = "collectible"
+description = "'The people here call it the Vale. They are kind, they are slow, and they have never heard of the sea. I am drawing a map. I will draw my way home.'"
+
+[[item]]
+id = "tidewright_page_3"
+name = "Tidewright's Page III"
+kind = "collectible"
+description = "'Went under the hill after the goblins who took my compass. Got it back. Lost my dignity. There are old carvings down there, older than the goblins.'"
+
+[[item]]
+id = "tidewright_page_4"
+name = "Tidewright's Page IV"
+kind = "collectible"
+description = "'The Archive. A library that sank on purpose, they say, to keep its books out of the wrong hands. The door read my lantern and let me in.'"
+
+[[item]]
+id = "tidewright_page_5"
+name = "Tidewright's Page V"
+kind = "collectible"
+description = "'Hal's father let me copy his maps. The road east goes to the coast, the coast goes to ships, ships go home. It is simple. Why does it feel so far?'"
+
+[[item]]
+id = "tidewright_page_6"
+name = "Tidewright's Page VI"
+kind = "collectible"
+description = "'The stump spirit in the hollow wood showed me how the roads of the world are knotted together. If I am not back, give this to whoever comes from the sea next. J. M.'"

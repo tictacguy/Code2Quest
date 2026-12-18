@@ -1,0 +1,61 @@
+# Prologue scenes on Saltmere and the arrival in the Vale.
+# In scenes a node without `speaker` is narration. Requests (warp, scene, battle...) run in order
+# when the scene ends.
+
+[[scene]]
+id = "intro"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "Saltmere. A grey stone island far out in the western sea, where the wind smells of salt and tar.",
+  "This morning the sea is glowing. A pale teal light runs under the waves, and the gulls will not land.",
+  "Your grandmother has been waiting for you by the path since before dawn. The boats go out at first light.",
+]]
+
+[[scene]]
+id = "not_yet"
+start = "a"
+
+[scene.nodes.a]
+say = [
+  ["The dock creaks under your feet. Gran is still waiting by the path. You can't go out without saying goodbye."],
+  ["Tobin waves from the boat, then points back up the path. Gran first."],
+]
+
+[[scene]]
+id = "the_surge"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "You reach the end of the dock. Tobin's boat bobs below, nets piled in the bow.",
+  "Then the sea goes quiet. All of it, at once. Not a wave, not a gull.",
+  "A column of teal light rises from the water a mile out, straight up into the clouds. The sky fills with shapes. Runes, hundreds of them, turning slowly like leaves on a pond.",
+]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "tobin"
+say = [["{hero}! Get back from the edge!"]]
+go = "c"
+
+[scene.nodes.c]
+say = [[
+  "The light reaches the dock. It does not burn. It feels like being picked up by a very large, very gentle hand.",
+  "Saltmere spins away beneath you, small and grey and dear, and then there is only light.",
+]]
+do = ["set:left_saltmere", "codex:rune_surge", "warp:vale:26:16", "scene:waking"]
+
+[[scene]]
+id = "waking"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "Grass. Warm earth. The smell of barley.",
+  "You open your eyes to a wide blue sky with no gulls in it. Somewhere close an insect buzzes. There is no sound of the sea at all.",
+  "Your pack is still on your back. Your hands still tingle with the three runes Gran gave you.",
+  "To the west, past the field, smoke rises from the chimneys of a village.",
+]]
+do = ["set:woke_in_vale"]

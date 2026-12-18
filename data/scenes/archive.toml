@@ -1,0 +1,76 @@
+# Scenes at and under the Sunken Archive, and the end of Chapter 1.
+
+[[scene]]
+id = "archive_door"
+start = "a"
+
+[scene.nodes.a]
+speaker = "corvin"
+say = [["Is that it? Is that the Lantern Stone? It's glowing. It's glowing at the door!"]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "maelis"
+say = [["Stand back, scholar."]]
+go = "c"
+
+[scene.nodes.c]
+say = [[
+  "Maelis lifts the stone. LUX burns inside it like a small, patient sun.",
+  "The carved lantern on the door answers. Light runs along the lines of the carving, then along cracks you never knew were lines.",
+  "With a long breath of cold, old air, the black door swings inward.",
+]]
+do = ["set:archive_open", "codex:sunken_archive"]
+go = "d"
+
+[scene.nodes.d]
+speaker = "corvin"
+say = [[
+  "A month. A month of cold beans. And it just opens.",
+  "I'm coming with you. Don't argue: you'll need someone who can read the signs down there, and I've already read every book that mentions it.",
+  "And while we're at it. The shadow script round the door frame is UMBRA. Look. See how the letters lean away from the light? Say it.",
+]]
+do = ["recruit:corvin", "rune:umbra", "trust:corvin:+0.2"]
+go = "e"
+
+[scene.nodes.e]
+say = [["Beyond the door, stone stairs lead down into the dark. The air smells of wet paper."]]
+
+[[scene]]
+id = "warden_battle"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The vault is round and high, lit by runes that crawl slowly over the pillars.",
+  "At the far end, on a pedestal, something pale lies under a column of light: a single leaf.",
+  "Between you and it, the tablets stacked against the walls begin to move.",
+]]
+go = "b"
+
+[scene.nodes.b]
+say = [[
+  "Stone slides over stone. The tablets rise and lock together into a shape taller than a house, bound in bronze, with one great rune eye that opens and looks straight at you.",
+  "WHO READS?",
+]]
+do = ["battle:archive_warden|warden_down@bd_ruins", "codex:warden"]
+
+[[scene]]
+id = "first_leaf"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The Warden's tablets lie scattered across the floor, their glyphs gone dim.",
+  "On the pedestal the leaf waits. It is thinner than paper and heavier than it looks. Writing moves across it like light on water.",
+  "As your fingers touch it, a rune slides off the page and into your hand: a pillar with a crossbar. FORTIS.",
+]]
+do = ["give:first_codex_leaf", "rune:fortis", "codex:first_leaf", "codex:lost_runes", "set:leaf_taken", "quest:done:sunken_archive"]
+go = "b"
+
+[scene.nodes.b]
+say = [[
+  "Near the bottom of the page is a mark you know. A boat. Three waves stacked like a ladder: the AQUA every Saltmere hull carries.",
+  "Beside it, an arrow. It points east.",
+]]
+do = ["end_chapter"]

@@ -1,0 +1,39 @@
+# The shared shop: Pell's provisions on the left, Brannock's forge on the right.
+
+id = "shop"
+name = "Pell's Provisions & Brannock's Forge"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [15, 7] }
+
+grid = '''
+##############
+#[[[[##[[[[[[#
+#............#
+#.====..====.#
+#............#
+#0x.......x0.#
+#............#
+#......_.....#
+#######_######
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"0" = "barrel"
+"=" = "counter"
+"[" = "shelf"
+"_" = "rug"
+"x" = "crate"
+
+[[npcs]]
+npc = "pell"
+at = [3, 2]
+facing = "down"
+
+[[npcs]]
+npc = "brannock"
+at = [10, 2]
+facing = "down"

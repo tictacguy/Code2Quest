@@ -1,0 +1,654 @@
+//! Checks on the real game content in `data/`: it loads, every place can be reached, every quest
+//! can be finished, and the fights are winnable without being trivial.
+
+use code2quest::assets::Assets;
+use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
+use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
+use code2quest::content::{Content, SkillKind, Slot, Target};
+use code2quest::game::Character;
+use code2quest::render::Art;
+use code2quest::rng::Rng;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
+
+fn content() -> Content {
+    let assets = Assets::embedded();
+    let art = Art::load(&assets).expect("art loads");
+    match Content::load(&assets, &art) {
+        Ok(c) => c,
+        Err(errors) => panic!("{} content errors:\n{}", errors.len(), errors.join("\n")),
+    }
+}
+
+/// Every action string in dialogue, scenes and quest rewards.
+fn all_actions(c: &Content) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut nodes = |n: &code2quest::content::Node| {
+        out.extend(n.actions.iter().cloned());
+        for ch in &n.choices {
+            out.extend(ch.actions.iter().cloned());
+        }
+    };
+    for npc in c.npcs.values() {
+        npc.nodes.values().for_each(&mut nodes);
+    }
+    for s in c.scenes.values() {
+        s.nodes.values().for_each(&mut nodes);
+    }
+    for q in c.quests.values() {
+        out.extend(q.reward.actions.iter().cloned());
+    }
+    out
+}
+
+/// Every condition string in the content.
+fn all_conditions(c: &Content) -> Vec<String> {
+    let mut out = Vec::new();
+    for npc in c.npcs.values() {
+        for t in &npc.talk {
+            out.extend(t.when.iter().cloned());
+        }
+        for n in npc.nodes.values() {
+            for ch in &n.choices {
+                out.extend(ch.when.iter().cloned());
+            }
+        }
+    }
+    for s in c.scenes.values() {
+        for n in s.nodes.values() {
+            for ch in &n.choices {
+                out.extend(ch.when.iter().cloned());
+            }
+        }
+    }
+    for m in c.maps.values() {
+        let d = &m.def;
+        d.warps
+            .iter()
+            .for_each(|w| out.extend(w.when.iter().cloned()));
+        d.npcs
+            .iter()
+            .for_each(|p| out.extend(p.when.iter().cloned()));
+        d.triggers
+            .iter()
+            .for_each(|t| out.extend(t.when.iter().cloned()));
+        d.patches
+            .iter()
+            .for_each(|p| out.extend(p.when.iter().cloned()));
+    }
+    out
+}
+
+#[test]
+fn embedded_content_loads_without_errors() {
+    let c = content();
+    assert_eq!(c.classes.len(), 8, "eight classes");
+    assert_eq!(c.runes.len(), 12, "twelve runes");
+    assert!(c.maps.len() >= 12);
+}
+
+#[test]
+fn every_map_is_reachable_from_the_start() {
+    let c = content();
+    let mut edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (id, m) in &c.maps {
+        let e = edges.entry(id.clone()).or_default();
+        for w in &m.def.warps {
+            e.insert(w.to.clone());
+        }
+        if let Some(x) = &m.def.exit {
+            e.insert(x.to.clone());
+        }
+        if let Some(g) = &m.def.generator {
+            e.insert(g.up.to.clone());
+            e.insert(g.down.to.clone());
+        }
+    }
+    // Scripted warps can happen anywhere: treat them as reachable from every map.
+    let scripted: Vec<String> = all_actions(&c)
+        .iter()
+        .filter_map(|a| match parse_action(a) {
+            Ok(Action::Warp(m, _, _)) => Some(m),
+            _ => None,
+        })
+        .collect();
+    let mut seen = BTreeSet::from([c.start.map.clone()]);
+    let mut queue = VecDeque::from([c.start.map.clone()]);
+    while let Some(m) = queue.pop_front() {
+        let next = edges[&m].iter().chain(scripted.iter());
+        for n in next {
+            if seen.insert(n.clone()) {
+                queue.push_back(n.clone());
+            }
+        }
+    }
+    let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
+    assert!(missing.is_empty(), "unreachable maps: {missing:?}");
+    // Every NPC stands somewhere.
+    let placed: BTreeSet<&String> = c
+        .maps
+        .values()
+        .flat_map(|m| m.def.npcs.iter().map(|p| &p.npc))
+        .collect();
+    let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
+    assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");
+}
+
+#[test]
+fn quests_and_flags_refer_to_things_that_can_happen() {
+    let c = content();
+    let actions: Vec<Action> = all_actions(&c)
+        .iter()
+        .map(|a| parse_action(a).unwrap())
+        .collect();
+    // Flags that something can set.
+    let mut settable: BTreeSet<String> = BTreeSet::new();
+    // Enemies that can be fought.
+    let mut fightable: BTreeSet<String> = c
+        .encounters
+        .values()
+        .flat_map(|t| t.groups.iter().flat_map(|g| g.enemies.iter().cloned()))
+        .collect();
+    // Items that can be obtained.
+    let mut obtainable: BTreeSet<String> = BTreeSet::new();
+    let mut recruitable = BTreeSet::new();
+    for a in &actions {
+        match a {
+            Action::Set(f) => {
+                settable.insert(f.clone());
+            }
+            Action::Battle {
+                enemies, win_flag, ..
+            } => {
+                fightable.extend(enemies.iter().cloned());
+                settable.extend(win_flag.iter().cloned());
+            }
+            Action::Give(i, _) => {
+                obtainable.insert(i.clone());
+            }
+            Action::Recruit(p) => {
+                recruitable.insert(p.clone());
+            }
+            _ => {}
+        }
+    }
+    for m in c.maps.values() {
+        obtainable.extend(m.def.chests.iter().filter_map(|ch| ch.item.clone()));
+        if let Some(g) = &m.def.generator {
+            obtainable.extend(g.loot.iter().cloned());
+            obtainable.extend(g.secret.iter().cloned());
+        }
+    }
+    for s in c.shops.values() {
+        obtainable.extend(s.items.iter().cloned());
+    }
+    for e in c.enemies.values() {
+        obtainable.extend(e.drops.iter().map(|d| d.item.clone()));
+        obtainable.extend(e.steal.iter().cloned());
+    }
+    for q in c.quests.values() {
+        obtainable.extend(q.reward.items.iter().cloned());
+    }
+
+    let mut problems = Vec::new();
+    for q in c.quests.values() {
+        let started = actions
+            .iter()
+            .any(|a| matches!(a, Action::QuestStart(x) if x == &q.id));
+        let finished = actions
+            .iter()
+            .any(|a| matches!(a, Action::QuestDone(x) if x == &q.id));
+        if !started || !finished {
+            problems.push(format!(
+                "quest {} is never {}",
+                q.id,
+                if started { "finished" } else { "started" }
+            ));
+        }
+        for o in &q.objectives {
+            let (kind, id) = o.done.split_once(':').unwrap();
+            let ok = match kind {
+                "flag" => settable.contains(id),
+                "defeat" => fightable.contains(id),
+                "item" => obtainable.contains(id),
+                "recruit" => recruitable.contains(id),
+                "visit" => c.maps.contains_key(id),
+                "talk" => c
+                    .maps
+                    .values()
+                    .any(|m| m.def.npcs.iter().any(|p| p.npc == id)),
+                _ => false,
+            };
+            if !ok {
+                problems.push(format!("quest {}: objective {} can't happen", q.id, o.done));
+            }
+        }
+    }
+    // Every flag a condition looks at can be set by something (engine flags excepted).
+    fn flags_in(cond: &Cond, out: &mut Vec<String>) {
+        match cond {
+            Cond::Flag(f) => out.push(f.clone()),
+            Cond::Not(inner) => flags_in(inner, out),
+            _ => {}
+        }
+    }
+    let mut read = Vec::new();
+    for text in all_conditions(&c) {
+        flags_in(&parse_cond(&text).unwrap(), &mut read);
+    }
+    for f in read {
+        if !settable.contains(&f) && !f.starts_with("secret:") && !f.starts_with("trigger:") {
+            problems.push(format!("flag {f} is checked but never set"));
+        }
+    }
+    for p in c.companions.keys() {
+        if !recruitable.contains(p) {
+            problems.push(format!("companion {p} can never join"));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+// --- Balance ---------------------------------------------------------------------------------
+
+const CHAPTER_RUNES: [&str; 7] = ["ignis", "aqua", "vita", "ventus", "terra", "lux", "umbra"];
+
+fn make(
+    c: &Content,
+    id: &str,
+    class: &str,
+    stats_from: Option<&str>,
+    level: u32,
+    gear: &[&str],
+    seed: u64,
+) -> Character {
+    let class_def = c.class(class).unwrap();
+    let base = match stats_from {
+        Some(comp) => c.companions[comp].stats,
+        None => class_def.base,
+    };
+    let mut ch = Character::new(id, id, class_def, "hero", base, c);
+    if !gear.is_empty() {
+        ch.equipment = Default::default();
+        for g in gear {
+            let slot: Slot = c.items[*g].slot.unwrap();
+            ch.equipment.set(slot, Some(g.to_string()));
+        }
+    }
+    let mut rng = Rng::derive(seed, id);
+    ch.gain_xp(c.formulas.xp_for_level(level), c, &mut rng);
+    ch.restore(c);
+    ch
+}
+
+/// A plain, sensible player: revive, heal the hurt, cast the best damage spell, else hit the
+/// weakest enemy.
+fn choose(b: &Battle, i: usize, c: &Content, inv: &BTreeMap<String, u32>) -> Command {
+    let u = &b.units[i];
+    let allies = b.side(Side::Party);
+    let foes = b.living(Side::Enemy);
+    let silenced = u.has(code2quest::content::Status::Silence);
+    let usable = |s: &str| {
+        let sk = c.skill(s);
+        u.mp >= sk.mp && (!silenced || sk.runes.is_empty())
+    };
+    if let Some(&dead) = allies.iter().find(|a| !b.units[**a].alive()) {
+        if let Some(s) = u
+            .skills
+            .iter()
+            .find(|s| c.skill(s).kind == SkillKind::Revive && usable(s))
+        {
+            return Command::Skill(s.clone(), Aim::One(dead));
+        }
+        if inv.get("kindling_feather").copied().unwrap_or(0) > 0 {
+            return Command::Item("kindling_feather".into(), Aim::One(dead));
+        }
+    }
+    let frac = |a: usize| f64::from(b.units[a].hp) / f64::from(b.units[a].max_hp.max(1));
+    let living_allies: Vec<usize> = b.living(Side::Party);
+    let hurt = living_allies
+        .iter()
+        .copied()
+        .min_by(|a, z| frac(*a).partial_cmp(&frac(*z)).unwrap());
+    if let Some(h) = hurt.filter(|h| frac(*h) < 0.5) {
+        let heal = u
+            .skills
+            .iter()
+            .filter(|s| c.skill(s).kind == SkillKind::Heal && usable(s))
+            .max_by(|a, z| c.skill(a).power.partial_cmp(&c.skill(z).power).unwrap());
+        if let Some(s) = heal {
+            let aim = if c.skill(s).target == Target::AllAllies {
+                Aim::AllAllies
+            } else {
+                Aim::One(h)
+            };
+            return Command::Skill(s.clone(), aim);
+        }
+        if h == i && frac(i) < 0.35 {
+            for item in ["tonic", "herb"] {
+                if inv.get(item).copied().unwrap_or(0) > 0 {
+                    return Command::Item(item.into(), Aim::One(i));
+                }
+            }
+        }
+    }
+    // Against a boss, a fighter with a cover skill shields the most fragile caster.
+    if foes.iter().any(|f| b.units[*f].boss)
+        && let Some(s) = u
+            .skills
+            .iter()
+            .find(|s| c.skill(s).kind == SkillKind::Cover && usable(s))
+        && let Some(&soft) = living_allies
+            .iter()
+            .filter(|a| **a != i && frac(**a) < 0.6)
+            .max_by_key(|a| b.units[**a].magic - b.units[**a].defense)
+    {
+        return Command::Skill(s.clone(), Aim::One(soft));
+    }
+    let Some(&weakest) = foes.iter().min_by_key(|f| b.units[**f].hp) else {
+        return Command::Defend;
+    };
+    // Best spell by a rough expected damage.
+    let mut best: Option<(f64, String, Aim)> = None;
+    for s in &u.skills {
+        let sk = c.skill(s);
+        if sk.kind != SkillKind::Magical || !usable(s) {
+            continue;
+        }
+        for &t in &foes {
+            let e = &b.units[t];
+            let mut mult = 1.0;
+            if let Some(el) = sk.element {
+                if e.immune.contains(&el) {
+                    mult = 0.0;
+                } else if e.resist.contains(&el) {
+                    mult = 0.5;
+                } else if e.weak.contains(&el) {
+                    mult = 1.5;
+                }
+            }
+            let (dmg, aim) = if sk.target == Target::AllEnemies {
+                (
+                    (sk.power + f64::from(u.magic) * 0.55) * mult * 0.75 * foes.len() as f64,
+                    Aim::AllEnemies,
+                )
+            } else {
+                ((sk.power + f64::from(u.magic) * 0.55) * mult, Aim::One(t))
+            };
+            if best.as_ref().is_none_or(|(d, _, _)| dmg > *d) {
+                best = Some((dmg, s.clone(), aim));
+            }
+        }
+    }
+    if let Some((dmg, s, aim)) = best
+        && dmg > f64::from(u.attack) * 0.5
+    {
+        return Command::Skill(s, aim);
+    }
+    Command::Attack(weakest)
+}
+
+fn fight(
+    c: &Content,
+    runes: &[&str],
+    party: &[Character],
+    enemies: &[&str],
+    inventory: &BTreeMap<String, u32>,
+    seed: u64,
+) -> Outcome {
+    let runes: BTreeSet<String> = runes.iter().map(|s| s.to_string()).collect();
+    let units: Vec<Unit> = party
+        .iter()
+        .map(|p| Unit::from_character(p, c, &runes))
+        .collect();
+    let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
+    let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
+    let mut inv = inventory.clone();
+    for _ in 0..80 {
+        let cmds: Vec<(usize, Command)> = b
+            .living(Side::Party)
+            .into_iter()
+            .map(|i| (i, choose(&b, i, c, &inv)))
+            .collect();
+        b.resolve_round(&cmds, c, &mut inv);
+        if let Some(o) = b.outcome {
+            return o;
+        }
+    }
+    Outcome::Lost
+}
+
+fn win_rate(
+    c: &Content,
+    runes: &[&str],
+    party: impl Fn(u64) -> Vec<Character>,
+    enemies: &[&str],
+    inv: &BTreeMap<String, u32>,
+    runs: u64,
+) -> f64 {
+    let wins = (0..runs)
+        .filter(|s| fight(c, runes, &party(*s), enemies, inv, *s) == Outcome::Won)
+        .count();
+    wins as f64 / runs as f64
+}
+
+#[test]
+fn a_new_hero_of_any_class_beats_a_bramblehog() {
+    let c = content();
+    let inv: BTreeMap<String, u32> = c.start.items.iter().fold(BTreeMap::new(), |mut m, i| {
+        *m.entry(i.clone()).or_insert(0) += 1;
+        m
+    });
+    for class in &c.classes {
+        let rate = win_rate(
+            &c,
+            &CHAPTER_RUNES,
+            |s| vec![make(&c, "hero", &class.id, None, 1, &[], s)],
+            &["bramblehog"],
+            &inv,
+            100,
+        );
+        println!("level 1 {} vs bramblehog: {:.0}%", class.id, rate * 100.0);
+        assert!(rate >= 0.9, "{} wins only {:.0}%", class.id, rate * 100.0);
+    }
+}
+
+#[test]
+fn the_archive_warden_is_a_fair_fight_at_level_nine() {
+    let c = content();
+    let party = |s: u64| {
+        vec![
+            make(
+                &c,
+                "oswin",
+                "warrior",
+                Some("oswin"),
+                9,
+                &["bronze_sword", "chain_shirt", "iron_helm", "wooden_buckler"],
+                s,
+            ),
+            make(
+                &c,
+                "maelis",
+                "priest",
+                Some("maelis"),
+                9,
+                &["oak_mace", "quilted_robe", "wool_hood"],
+                s,
+            ),
+            make(
+                &c,
+                "ilka",
+                "thief",
+                Some("ilka"),
+                9,
+                &["stingblade", "leather_jerkin", "leather_cap"],
+                s,
+            ),
+            make(
+                &c,
+                "corvin",
+                "mage",
+                Some("corvin"),
+                9,
+                &["scholar_staff", "quilted_robe", "wool_hood"],
+                s,
+            ),
+        ]
+    };
+    let inv = BTreeMap::from([
+        ("tonic".to_string(), 5),
+        ("herb".to_string(), 5),
+        ("kindling_feather".to_string(), 1),
+    ]);
+    let rate = win_rate(&c, &CHAPTER_RUNES, party, &["archive_warden"], &inv, 60);
+    println!("level 9 party vs Archive Warden: {:.0}%", rate * 100.0);
+    assert!(
+        (0.5..=0.95).contains(&rate),
+        "warden win rate {:.0}%",
+        rate * 100.0
+    );
+}
+
+#[test]
+fn the_pot_king_is_beatable_with_three() {
+    let c = content();
+    let party = |s: u64| {
+        vec![
+            make(
+                &c,
+                "hero",
+                "warrior",
+                None,
+                6,
+                &[
+                    "bronze_sword",
+                    "leather_jerkin",
+                    "leather_cap",
+                    "wooden_buckler",
+                ],
+                s,
+            ),
+            make(
+                &c,
+                "oswin",
+                "warrior",
+                Some("oswin"),
+                6,
+                &[
+                    "militia_blade",
+                    "leather_jerkin",
+                    "leather_cap",
+                    "wooden_buckler",
+                ],
+                s,
+            ),
+            make(
+                &c,
+                "ilka",
+                "thief",
+                Some("ilka"),
+                5,
+                &["copper_dagger", "leather_jerkin", "wool_hood"],
+                s,
+            ),
+        ]
+    };
+    let inv = BTreeMap::from([("tonic".to_string(), 2), ("herb".to_string(), 6)]);
+    let rate = win_rate(
+        &c,
+        &["ignis", "aqua", "vita", "ventus", "terra"],
+        party,
+        &["mudscrap_king", "mudscrap", "mudscrap"],
+        &inv,
+        60,
+    );
+    println!("level 5-6 trio vs Pot-King: {:.0}%", rate * 100.0);
+    assert!(
+        (0.5..=0.98).contains(&rate),
+        "pot-king win rate {:.0}%",
+        rate * 100.0
+    );
+}
+
+#[test]
+fn a_new_hero_survives_a_pair_with_starting_herbs() {
+    let c = content();
+    let inv: BTreeMap<String, u32> = c.start.items.iter().fold(BTreeMap::new(), |mut m, i| {
+        *m.entry(i.clone()).or_insert(0) += 1;
+        m
+    });
+    for class in &c.classes {
+        let rate = win_rate(
+            &c,
+            &CHAPTER_RUNES,
+            |s| vec![make(&c, "hero", &class.id, None, 1, &[], s)],
+            &["bramblehog", "gnawer"],
+            &inv,
+            100,
+        );
+        println!(
+            "level 1 {} vs bramblehog + gnawer: {:.0}%",
+            class.id,
+            rate * 100.0
+        );
+        assert!(rate >= 0.6, "{} wins only {:.0}%", class.id, rate * 100.0);
+    }
+}
+
+#[test]
+fn the_rootmother_is_hard_but_possible_after_the_chapter() {
+    let c = content();
+    let party = |s: u64| {
+        vec![
+            make(
+                &c,
+                "oswin",
+                "warrior",
+                Some("oswin"),
+                12,
+                &["militia_saber", "scale_mail", "iron_helm", "iron_shield"],
+                s,
+            ),
+            make(
+                &c,
+                "maelis",
+                "priest",
+                Some("maelis"),
+                12,
+                &["flanged_mace", "lantern_robe", "wool_hood"],
+                s,
+            ),
+            make(
+                &c,
+                "ilka",
+                "thief",
+                Some("ilka"),
+                12,
+                &["stingblade", "studded_leather", "feathered_cap"],
+                s,
+            ),
+            make(
+                &c,
+                "corvin",
+                "mage",
+                Some("corvin"),
+                12,
+                &["rune_rod", "quilted_robe", "wool_hood"],
+                s,
+            ),
+        ]
+    };
+    let inv = BTreeMap::from([
+        ("tonic".to_string(), 6),
+        ("lantern_dew".to_string(), 2),
+        ("kindling_feather".to_string(), 2),
+    ]);
+    let after: Vec<&str> = CHAPTER_RUNES.iter().copied().chain(["fortis"]).collect();
+    let rate = win_rate(&c, &after, party, &["rootmother"], &inv, 60);
+    println!("level 12 party vs Rootmother: {:.0}%", rate * 100.0);
+    assert!(
+        (0.3..=0.95).contains(&rate),
+        "rootmother win rate {:.0}%",
+        rate * 100.0
+    );
+}

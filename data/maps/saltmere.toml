@@ -1,0 +1,70 @@
+# Saltmere, the hero's island. Only seen in the prologue.
+
+id = "saltmere"
+name = "Saltmere"
+kind = "town"
+region = "Saltmere Isle"
+music = "saltmere"
+
+grid = '''
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~ssssssssssssss~~~~
+~~~ss..RRRR..BBBB.ss~~
+~~ss...rrrr..bbbb..ss~
+~~s....#o##..#o##...s~
+~~s..::::::::::::...s~
+~~s..:,,TT,,,,,,:...s~
+~~s..:,,TT,,,L,,:...s~
+~~s..:,,,,,,,,,,:..ss~
+~~ss.::::::::::::.ss~~
+~~~sssss:sss0x.sss~~~~
+~~~~~~~sdss~~~~~~~~~~~
+~~~~~~~~d~~~~~~~~~~~~~
+~~~~~~~~d~~~~~~~~~~~~~
+'''
+
+[legend]
+"#" = "wall_wood"
+"," = "grass_flowers"
+"." = "grass"
+"0" = "barrel"
+":" = "path"
+"B" = "roof_blue"
+"L" = "lamp"
+"R" = "roof_red"
+"T" = "tree"
+"b" = "roof_blue_edge"
+"d" = "dock"
+"o" = "window"
+"r" = "roof_red_edge"
+"s" = "sand"
+"x" = "crate"
+"~" = "water"
+
+[[npcs]]
+npc = "gran_ottilie"
+at = [15, 5]
+facing = "down"
+
+[[npcs]]
+npc = "tobin"
+at = [15, 10]
+facing = "left"
+
+[[npcs]]
+npc = "pim"
+at = [10, 8]
+wander = 2
+
+[[triggers]]
+id = "not_yet"
+at = [[8, 11]]
+when = ["!flag:gran_blessing"]
+scene = "not_yet"
+repeat = true
+
+[[triggers]]
+id = "surge"
+at = [[8, 13]]
+when = ["flag:gran_blessing"]
+scene = "the_surge"
