@@ -77,11 +77,15 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
-`overworld.sprite`: map icons on a grass background, as on a classic world map: `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`.
+`overworld.sprite`: map icons on a grass background, as on a classic world map: `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir`.
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
 `town.sprite`: ground `cobble` (v0-v3), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue`, `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
+
+`river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
+
+`weir.sprite` (chapter 2): `dwall_wet` and `dwall_wet_face` (the weir's wet wall, top and face, with a keeper's tally scratched into the face), `dfloor_wet` (v0-v2, flagstones with puddles), `dwater` (f0-f2, dark channel water), `sluice_closed` and `sluice_open` (an oak and iron gate in the wall, used like `sealed_door`).
 
 `structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence` (see "Structures" below).
 
@@ -91,7 +95,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `party.sprite`: `oswin` (warrior, fifties, broad, grey beard, dented steel cuirass and a red militia sash), `ilka` (thief, young, short, green hood, lots of pouches), `maelis` (priest, tall, cream and gold robe, a small hand lantern), `corvin` (mage, lanky scholar, plum coat, round spectacles, a satchel of books).
 
-`npcs.sprite`: `elder`, `villager_m`, `villager_f`, `child`, `guard` (spear, Thornwick colours: green and bronze), `merchant`, `innkeeper` (apron), `farmer` (straw hat), `bard` (lute).
+`npcs.sprite`: `elder`, `villager_m`, `villager_f`, `child`, `guard` (spear, Thornwick colours: green and bronze), `merchant`, `innkeeper` (apron), `farmer` (straw hat), `bard` (lute), `nell` (the old ferrywoman of chapter 2: grey bun, teal shawl, a long barge pole), `tallyman` (the keeper of the weir: oak cap, moss-green oilskin, a belt of notched tally sticks).
 
 ### Monsters (`assets/sprites/monsters/`)
 
@@ -114,7 +118,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for small terminals.
-- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
@@ -147,7 +151,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 
 ### Floors
 
-Floors lie flat on the ground and are walked on: `bridge_h`, `bridge_v` and `dock` (16x16, walkable wood over water, opaque where the planks are). The engine draws them after the ground and before structures, objects and characters, so a character on a bridge is always on top of it. They get no shadow. A floor tile must have `walk = true`; its `ground` (usually water) is drawn underneath.
+Floors lie flat on the ground and are walked on: `bridge_h`, `bridge_v`, `dock` and `plank_float` (16x16, walkable wood over water, opaque where the planks are). The engine draws them after the ground and before structures, objects and characters, so a character on a bridge is always on top of it. They get no shadow. A floor tile must have `walk = true`; its `ground` (usually water) is drawn underneath.
 
 ### Objects
 
@@ -167,7 +171,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | `mountain` | 32x32 | overworld peak |
 | `hill` | 32x24 | |
 | `cliff` | 16x16 | rock face (a wall of rock) |
-| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor` | up to 32x32 | overworld landmarks |
+| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir` | up to 32x32 | overworld landmarks |
 | `barrel`, `crate`, `pot` | 16x16 | |
 | `crates` | 16x24 | stacked crates |
 | `well` | 24x28 | stone well with a little roof and a bucket |
