@@ -18,6 +18,9 @@
 use super::palette::{Palette, TRANSPARENT};
 use std::collections::BTreeMap;
 
+/// The widest and tallest a sprite can be: room for a whole battle backdrop (384x216).
+pub const MAX_SIZE: usize = 512;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Frame {
     pub name: String,
@@ -41,6 +44,12 @@ impl Sprite {
     /// The named frame, or the first one.
     pub fn frame_or_first(&self, name: &str) -> &Frame {
         self.frame(name).unwrap_or(&self.frames[0])
+    }
+
+    /// The name of the first of `names` this sprite has: an optional frame followed by the
+    /// ones to fall back on.
+    pub fn first_of<'a>(&self, names: &[&'a str]) -> Option<&'a str> {
+        names.iter().copied().find(|n| self.frame(n).is_some())
     }
 
     pub fn pixel(&self, frame: &Frame, x: usize, y: usize) -> Option<u8> {
@@ -122,8 +131,11 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                     .ok_or_else(|| err(i, "size before sprite".into()))?;
                 let w: usize = words.next().and_then(|v| v.parse().ok()).unwrap_or(0);
                 let h: usize = words.next().and_then(|v| v.parse().ok()).unwrap_or(0);
-                if !(1..=256).contains(&w) || !(1..=256).contains(&h) {
-                    return Err(err(i, "size must be two numbers from 1 to 256".into()));
+                if !(1..=MAX_SIZE).contains(&w) || !(1..=MAX_SIZE).contains(&h) {
+                    return Err(err(
+                        i,
+                        format!("size must be two numbers from 1 to {MAX_SIZE}"),
+                    ));
                 }
                 s.width = w;
                 s.height = h;
@@ -286,5 +298,22 @@ mod tests {
                 .unwrap_err()
                 .contains("expected 2 rows")
         );
+        assert!(
+            parse("t", "sprite s\nsize 513 1\nframe a\n", &p)
+                .unwrap_err()
+                .contains("1 to 512")
+        );
+    }
+
+    #[test]
+    fn big_sprites_and_fallback_frames() {
+        let p = palette();
+        let row = "K".repeat(384);
+        let text = format!("sprite field\nsize 384 2\nframe base\n{row}\n{row}\n");
+        let s = &parse("t", &text, &p).unwrap()[0];
+        assert_eq!((s.width, s.height), (384, 2));
+        assert_eq!(s.first_of(&["attack", "base"]), Some("base"));
+        assert_eq!(s.first_of(&["base", "attack"]), Some("base"));
+        assert_eq!(s.first_of(&["attack", "hurt"]), None);
     }
 }

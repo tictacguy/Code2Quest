@@ -169,6 +169,24 @@ pub struct ClassDef {
     /// Starting equipment item ids.
     #[serde(default)]
     pub starting_gear: Vec<String>,
+    /// The hero's sprite in this class; `hero` when not set.
+    #[serde(default)]
+    pub sprite: Option<String>,
+}
+
+/// The hero's sprite for a class without one of its own.
+pub const HERO_SPRITE: &str = "hero";
+
+/// The frames every person sprite needs: standing and stepping, facing each way.
+pub const PERSON_FRAMES: [&str; 8] = [
+    "down_0", "down_1", "up_0", "up_1", "left_0", "left_1", "right_0", "right_1",
+];
+
+impl ClassDef {
+    /// The sprite a hero of this class wears.
+    pub fn hero_sprite(&self) -> &str {
+        self.sprite.as_deref().unwrap_or(HERO_SPRITE)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

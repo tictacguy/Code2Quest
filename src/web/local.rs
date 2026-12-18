@@ -98,7 +98,7 @@ pub fn play(mut app: App, server: &Server, stop: &AtomicBool) -> io::Result<()> 
     Ok(())
 }
 
-/// What the loop measures, for the log and `--bench`-style comparisons.
+/// What the loop measures, for the log.
 #[derive(Default)]
 pub struct Stats {
     pub frames: u64,
