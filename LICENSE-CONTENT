@@ -1,0 +1,41 @@
+Code2Quest: The Eternal Codex, game content
+Copyright (c) 2025-2026 Tommaso G. Bredariol
+
+The game's content is licensed under the Creative Commons Attribution-ShareAlike 4.0
+International license (CC BY-SA 4.0). The full legal text is at
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+The code is licensed separately, under the MIT license in LICENSE.
+
+
+WHICH FILES ARE CONTENT
+
+CC BY-SA 4.0 (this file):
+  data/                 the world, maps, characters, dialogue, quests, lore, items,
+                        enemies, chapters and every other game data file
+  assets/               sprites, tiles, backdrops, the palette and the title scene
+  docs/images/          the logo, the favicon, screenshots and other pictures
+  docs/art-scenes/      art references and scene notes
+  docs/CHAPTERS.md      the story plan
+  GAME_DESIGN.md        the game's design and story
+  The logo, and the story wherever its text appears.
+
+MIT (LICENSE):
+  src/, wasm/, tests/, tools/, .github/ and the build files (Cargo.toml, Cargo.lock).
+  Text that is part of the code, such as interface labels, comes with the code.
+
+
+WHAT THIS MEANS IN PRACTICE
+
+You may copy, change and share the content, also commercially, as long as you:
+  - credit it: "Content from Code2Quest by Tommaso G. Bredariol, CC BY-SA 4.0",
+    with a link to https://github.com/tictacguy/Code2Quest;
+  - say if you changed it;
+  - share what you make from it under CC BY-SA 4.0 too.
+
+
+THE NAME
+
+Forks may use the code and content under their licenses but must not present
+themselves as the official game. Change the name, or say clearly that it is an
+unofficial fork of Code2Quest.
