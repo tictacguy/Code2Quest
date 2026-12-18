@@ -45,6 +45,9 @@ fn main() {
                         c.items.len(),
                         ctx.art.sprites.sprites.len()
                     );
+                    for w in &c.warnings {
+                        println!("warning: {w}");
+                    }
                 }
                 Err(errors) => {
                     for e in &errors {

@@ -5,8 +5,7 @@
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
-use crate::render::Canvas;
-use crate::ui::{self, INK};
+use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -517,9 +516,10 @@ impl Talk {
         {
             let pw = if tall { 16 } else { 8 };
             if inner.width > pw + 20 {
-                let portrait = portrait(app, sprite, &sp.recolor, !tall);
+                let portrait =
+                    super::view::portrait_canvas(&app.ctx.art, sprite, &sp.recolor, ui::PANEL);
                 let prect = Rect::new(inner.x + 1, inner.y, pw, inner.height.min(pw / 2));
-                app.surface.paint_small(buf, prect, &portrait);
+                app.surface.paint_fit(buf, prect, &portrait);
                 text_area = Rect::new(
                     inner.x + pw + 3,
                     inner.y,
@@ -567,20 +567,4 @@ impl Talk {
         }
         let _ = Span::raw("");
     }
-}
-
-/// The speaker's face: the top of their front-facing frame on a dark panel.
-fn portrait(app: &App, sprite: &str, recolor: &[(char, char)], small: bool) -> Canvas {
-    let art = &app.ctx.art;
-    let mut c = Canvas::new(16, 16, ui::PANEL);
-    if let Some(sp) = art.sprite(sprite) {
-        let map = super::view::recolor_map(art, recolor);
-        let opts = crate::render::DrawOpts {
-            recolor: Some(&map),
-            ..Default::default()
-        };
-        c.draw(&art.palette, sp, "down_0", 0, 0, opts);
-    }
-    let _ = INK;
-    if small { c.half() } else { c }
 }

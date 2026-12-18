@@ -69,6 +69,8 @@ pub struct Content {
     pub start: StartDef,
     /// Chapters in order, numbered from 1.
     pub chapters: Vec<ChapterDef>,
+    /// Problems that do not stop the game, printed by `--check`.
+    pub warnings: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -302,6 +304,7 @@ impl Content {
         }
 
         c.validate(art, &mut errors);
+        c.warnings = c.appearance_warnings(art);
         if errors.is_empty() {
             Ok(c)
         } else {
@@ -326,6 +329,18 @@ impl Content {
             for r in &cl.runes {
                 if self.rune(r).is_none() {
                     err(format!("class {}: unknown rune {r}", cl.id));
+                }
+            }
+            if let Some(name) = &cl.sprite {
+                match art.sprite(name) {
+                    None => err(format!("class {}: no sprite {name}", cl.id)),
+                    Some(sp) => {
+                        for f in PERSON_FRAMES {
+                            if sp.frame(f).is_none() {
+                                err(format!("class {}: sprite {name} has no frame {f}", cl.id));
+                            }
+                        }
+                    }
                 }
             }
             for g in &cl.starting_gear {
@@ -735,6 +750,39 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Appearance choices that would change nothing on a class's hero sprite: none of the
+    /// colours they replace are in it. Every hero sprite should use the same palette keys for
+    /// hair, skin and clothes.
+    fn appearance_warnings(&self, art: &Art) -> Vec<String> {
+        let mut out = Vec::new();
+        for cl in &self.classes {
+            let name = cl.hero_sprite();
+            let Some(sp) = art.sprite(name) else {
+                continue;
+            };
+            let used: BTreeSet<u8> = sp
+                .frames
+                .iter()
+                .flat_map(|f| f.pixels.iter().flatten().copied())
+                .collect();
+            for a in &self.appearances {
+                let shown = a
+                    .recolor
+                    .iter()
+                    .any(|(from, _)| art.palette.index(*from).is_some_and(|i| used.contains(&i)));
+                if !a.recolor.is_empty() && !shown {
+                    let keys: String = a.recolor.iter().map(|(from, _)| *from).collect();
+                    out.push(format!(
+                        "class {}: sprite {name} has none of the colours {keys:?} that {} {} \
+                         replaces, so that choice changes nothing",
+                        cl.id, a.part, a.id
+                    ));
+                }
+            }
+        }
+        out
     }
 
     /// Factions and regional events.
