@@ -689,6 +689,11 @@ impl Content {
                 err(format!("start: unknown item {i}"));
             }
         }
+        if let Some(t) = &art.title {
+            for e in t.check(art) {
+                err(e);
+            }
+        }
         self.validate_world(&mut err);
         for a in &self.appearances {
             for (from, to) in &a.recolor {
