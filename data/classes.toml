@@ -2,10 +2,12 @@
 # average gain per level (fractions are rolled). HP and MP: base + per_level * (level - 1),
 # plus CON for HP and WIS + INT for MP (see formulas.toml).
 # `runes` are the runes this class can weave into spells once the party has found them.
+# `sprite` is how the hero looks in this class (assets/sprites/characters/classes.sprite).
 
 [[class]]
 id = "warrior"
 name = "Warrior"
+sprite = "hero_warrior"
 role = "Front line"
 description = "Trained to stand where the blows land. Heavy armour, every blade and haft, and a few hard-won battlefield tricks."
 base = { str = 9, dex = 5, con = 9, int = 2, wis = 3, luk = 4 }
@@ -26,6 +28,7 @@ starting_gear = ["short_sword", "travel_clothes", "wooden_buckler"]
 [[class]]
 id = "mage"
 name = "Mage"
+sprite = "hero_mage"
 role = "Rune weaver"
 description = "Reads the old runes and pulls them into the world as fire, water and wind. Fragile, and worth protecting."
 base = { str = 3, dex = 6, con = 4, int = 10, wis = 6, luk = 5 }
@@ -41,6 +44,7 @@ starting_gear = ["ash_staff", "travel_clothes"]
 [[class]]
 id = "priest"
 name = "Priest"
+sprite = "hero_priest"
 role = "Healer"
 description = "Keeps the party standing. Speaks the runes of life and light, and swings a mace when words run out."
 base = { str = 5, dex = 4, con = 6, int = 5, wis = 10, luk = 5 }
@@ -56,6 +60,7 @@ starting_gear = ["oak_mace", "travel_clothes"]
 [[class]]
 id = "thief"
 name = "Thief"
+sprite = "hero_thief"
 role = "Quick hands"
 description = "Fast, lucky and light on their feet. Strikes first, lifts what enemies carry, and slips out of trouble."
 base = { str = 6, dex = 10, con = 5, int = 4, wis = 4, luk = 9 }
@@ -75,6 +80,7 @@ starting_gear = ["copper_dagger", "travel_clothes"]
 [[class]]
 id = "merchant"
 name = "Peddler"
+sprite = "hero_merchant"
 role = "Fortune's friend"
 description = "A trader who knows the worth of everything, including a well-thrown purse. Lucky, sturdy enough, never broke for long."
 base = { str = 6, dex = 6, con = 6, int = 6, wis = 5, luk = 10 }
@@ -94,6 +100,7 @@ starting_gear = ["copper_dagger", "travel_clothes"]
 [[class]]
 id = "martial_artist"
 name = "Brawler"
+sprite = "hero_martial_artist"
 role = "Bare-handed striker"
 description = "Fists, feet and breath. Hits several times a turn and can stagger a foe, but wears no heavy armour."
 base = { str = 8, dex = 9, con = 7, int = 3, wis = 5, luk = 6 }
@@ -113,6 +120,7 @@ starting_gear = ["wrap_gloves", "travel_clothes"]
 [[class]]
 id = "ranger"
 name = "Ranger"
+sprite = "hero_ranger"
 role = "Archer and scout"
 description = "At home in the wild. Bows that find the gaps, arrows tipped with venom, and a little earth and wind magic."
 base = { str = 7, dex = 9, con = 6, int = 5, wis = 6, luk = 6 }
@@ -132,6 +140,7 @@ starting_gear = ["willow_bow", "travel_clothes"]
 [[class]]
 id = "paladin"
 name = "Paladin"
+sprite = "hero_paladin"
 role = "Shield of the faithful"
 description = "A sworn guardian. Shields allies with their own body, wears heavy steel, and knows the runes of light and life."
 base = { str = 8, dex = 4, con = 9, int = 3, wis = 7, luk = 4 }

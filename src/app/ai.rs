@@ -26,7 +26,7 @@ pub enum Purpose {
 pub struct AiHost {
     pub cfg: AiConfig,
     pub orch: Orchestrator,
-    /// Paid calls made this run (Bedrock only).
+    /// Calls made this run to an OpenAI-compatible server, against `max_cloud_calls`.
     pub calls: Arc<AtomicU32>,
     waiting: HashMap<Ticket, (String, Vec<Purpose>)>,
     /// Answers for dialogue windows, collected with `take`.

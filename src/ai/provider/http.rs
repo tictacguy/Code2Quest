@@ -60,19 +60,6 @@ fn key_from_env(var: &str) -> Option<String> {
     clean_key(&raw)
 }
 
-/// Percent-encode a URL path segment (model ids may hold `:` or, as ARNs, `/`).
-fn path_segment(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for b in s.bytes() {
-        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {
-            out.push(b as char);
-        } else {
-            out.push_str(&format!("%{b:02X}"));
-        }
-    }
-    out
-}
-
 /// A per-run budget shared by every cloud call. Counted before calling, so a failed call
 /// still uses budget and a refused one never leaves the machine.
 fn spend(calls: &AtomicU32, max: u32) -> Result<(), AiError> {
@@ -193,121 +180,6 @@ impl Provider for Ollama {
             .and_then(Value::as_str)
             .map(str::to_string)
             .ok_or_else(|| AiError::Invalid("no message in the answer".into()))
-    }
-}
-
-/// Amazon Bedrock's Converse API with a Bedrock API key (bearer token). Every call counts
-/// against the per-run cloud budget and output is capped.
-pub struct BedrockConverse {
-    url: String,
-    model: String,
-    key: Option<String>,
-    key_env: String,
-    agent: ureq::Agent,
-    calls: Arc<AtomicU32>,
-    max_calls: u32,
-}
-
-impl std::fmt::Debug for BedrockConverse {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("BedrockConverse")
-            .field("model", &self.model)
-            .field("key", &self.key.as_ref().map(|_| "<redacted>"))
-            .finish()
-    }
-}
-
-impl BedrockConverse {
-    /// Reads the key from the configured environment variable.
-    pub fn new(cfg: &AiConfig, calls: Arc<AtomicU32>) -> BedrockConverse {
-        Self::with_key(cfg, key_from_env(&cfg.bedrock.api_key_env), calls)
-    }
-
-    /// Build with a key already in hand (tests pass it directly instead of through the
-    /// environment).
-    pub fn with_key(cfg: &AiConfig, key: Option<String>, calls: Arc<AtomicU32>) -> BedrockConverse {
-        let b = &cfg.bedrock;
-        let base = cfg.endpoint().trim_end_matches('/').to_string();
-        // Real calls always use HTTPS; only a test endpoint on this computer may not.
-        let https_only = b.endpoint.is_none() || base.starts_with("https://");
-        BedrockConverse {
-            url: format!("{base}/model/{}/converse", path_segment(&b.model)),
-            model: b.model.clone(),
-            key,
-            key_env: b.api_key_env.clone(),
-            agent: agent(
-                cfg.connect_timeout_seconds.max(3),
-                cfg.timeout_seconds,
-                https_only,
-            ),
-            calls,
-            max_calls: cfg.max_cloud_calls,
-        }
-    }
-
-    pub fn calls(&self) -> u32 {
-        self.calls.load(Ordering::SeqCst)
-    }
-}
-
-impl Provider for BedrockConverse {
-    fn label(&self) -> String {
-        format!("Bedrock, {}", self.model)
-    }
-
-    /// No call is spent on health: the provider is ready if it has a key.
-    fn health(&self) -> Result<Health, AiError> {
-        if self.key.is_none() {
-            return Err(AiError::Setup(format!("no API key in {}", self.key_env)));
-        }
-        Ok(Health {
-            version: None,
-            models: vec![self.model.clone()],
-            model_ok: true,
-        })
-    }
-
-    fn generate(&self, p: &Prompt) -> Result<String, AiError> {
-        let Some(key) = &self.key else {
-            return Err(AiError::Setup(format!("no API key in {}", self.key_env)));
-        };
-        spend(&self.calls, self.max_calls)?;
-        let body = json!({
-            "system": [{"text": p.system}],
-            "messages": [{"role": "user", "content": [{"text": p.user}]}],
-            "inferenceConfig": {
-                "maxTokens": p.max_tokens.min(CLOUD_MAX_TOKENS),
-                "temperature": p.temperature,
-            },
-        });
-        let mut r = self
-            .agent
-            .post(&self.url)
-            .header("Authorization", &format!("Bearer {key}"))
-            .send_json(&body)
-            .map_err(map_err)?;
-        let status = r.status().as_u16();
-        if status == 429 {
-            return Err(AiError::RateLimited(retry_after(&r)));
-        }
-        let v = read_json(&mut r)?;
-        if status != 200 {
-            return Err(AiError::Http(status));
-        }
-        // Reasoning models may put a reasoning block first; take the first text block.
-        v.pointer("/output/message/content")
-            .and_then(Value::as_array)
-            .and_then(|blocks| {
-                blocks
-                    .iter()
-                    .find_map(|b| b.get("text").and_then(Value::as_str))
-            })
-            .map(str::to_string)
-            .ok_or_else(|| {
-                // Reasoning models can spend the whole budget thinking and never answer.
-                let stop = v.get("stopReason").and_then(Value::as_str).unwrap_or("?");
-                AiError::Invalid(format!("no text in the answer (stopped: {stop})"))
-            })
     }
 }
 
@@ -501,7 +373,6 @@ pub fn from_config(cfg: &AiConfig, calls: Arc<AtomicU32>) -> Option<Box<dyn Prov
     match cfg.provider.as_str() {
         "ollama" => Some(Box::new(Ollama::new(cfg))),
         "openai" => Some(Box::new(OpenAiCompatible::new(cfg, calls))),
-        "bedrock" => Some(Box::new(BedrockConverse::new(cfg, calls))),
         _ => None,
     }
 }
