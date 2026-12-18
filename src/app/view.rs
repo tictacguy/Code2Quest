@@ -319,7 +319,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         c.lit(INK, 0.9, &lights);
     } else if night {
         // Only fixed sources give light: no lantern follows the party.
-        c.glow(&lights, ui::LEMON, 0.35);
+        c.glow(&lights, Rgb(0xb0, 0x78, 0x30), 0.55);
     } else if matches!(f.kind, MapKind::Overworld | MapKind::Town) {
         let dark = g.time.darkness();
         if dark > 0.0 {

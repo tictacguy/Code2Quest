@@ -190,37 +190,36 @@ impl Canvas {
     }
 
     /// Warm pools of light around fixed sources, with nothing darkened elsewhere: the night
-    /// outdoors. Light falls off in four steps from each source's radius, as in `lit`.
+    /// outdoors. Each pool fades smoothly from its source out to well past its radius, and
+    /// pools that overlap add up.
     pub fn glow(&mut self, lights: &[Light], warm: Rgb, strength: f32) {
         let (w, h) = (self.width as i32, self.height as i32);
-        let mut best = vec![0.0f32; self.pixels.len()];
+        let mut sum = vec![0.0f32; self.pixels.len()];
         for l in lights {
-            let reach = l.radius + 18.0;
+            let reach = l.radius * 1.6 + 8.0;
             let (x0, x1) = ((l.x as f32 - reach) as i32, (l.x as f32 + reach) as i32);
             let (y0, y1) = ((l.y as f32 - reach) as i32, (l.y as f32 + reach) as i32);
             for y in y0.max(0)..=y1.min(h - 1) {
                 for x in x0.max(0)..=x1.min(w - 1) {
                     let (dx, dy) = ((x - l.x) as f32, (y - l.y) as f32);
-                    let d = (dx * dx + dy * dy).sqrt();
-                    let b = if d <= l.radius {
-                        1.0
-                    } else {
-                        1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0
-                    };
-                    let i = (y * w + x) as usize;
-                    best[i] = best[i].max(b);
+                    let t = 1.0 - (dx * dx + dy * dy).sqrt() / reach;
+                    if t > 0.0 {
+                        let i = (y * w + x) as usize;
+                        sum[i] += t * t * (3.0 - 2.0 * t);
+                    }
                 }
             }
         }
-        for (p, b) in self.pixels.iter_mut().zip(best) {
+        // Screen blend toward the warm colour: lightens and warms, never darkens.
+        let screen = |a: u8, b: u8| 255 - ((255 - u16::from(a)) * (255 - u16::from(b)) / 255) as u8;
+        for (p, b) in self.pixels.iter_mut().zip(sum) {
             if b > 0.0 {
-                // Lighten toward the warm colour: a pool on the ground, brightest at its heart.
                 let lit = Rgb(
-                    p.0.saturating_add(((warm.0 as f32 - p.0 as f32).max(0.0) * 0.5) as u8),
-                    p.1.saturating_add(((warm.1 as f32 - p.1 as f32).max(0.0) * 0.4) as u8),
-                    p.2,
+                    screen(p.0, warm.0),
+                    screen(p.1, warm.1),
+                    screen(p.2, warm.2),
                 );
-                *p = p.lerp(lit, strength * b);
+                *p = p.lerp(lit, strength * b.min(1.0));
             }
         }
     }
