@@ -671,6 +671,9 @@ pub struct TileDef {
 pub enum Layer {
     #[default]
     Ground,
+    /// Flat and walked on (bridges, docks): drawn over the ground and under everything that
+    /// stands, so a character crossing it is never hidden by it.
+    Floor,
     Object,
     Structure,
 }

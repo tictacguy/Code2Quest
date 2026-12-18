@@ -105,6 +105,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
+    // The compact zoom halves the canvas in 2x2 blocks. Keeping the camera and everything
+    // that moves on even pixels makes every block cover the same art pixels from frame to
+    // frame; otherwise outlines and sprites change shape as the camera scrolls.
+    let snap = |v: i32| if large { v } else { v - v.rem_euclid(2) };
 
     // Player pixel position, including a step in progress.
     let (mut px, mut py) = (g.x * TILE, g.y * TILE);
@@ -115,18 +119,19 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         px += ox;
         py += oy;
     }
+    let (px, py) = (snap(px), snap(py));
     let map_w = f.width * TILE;
     let map_h = f.height * TILE;
-    let cam_x = if map_w <= cw {
+    let cam_x = snap(if map_w <= cw {
         -(cw - map_w) / 2
     } else {
         (px + TILE / 2 - cw / 2).clamp(0, map_w - cw)
-    };
-    let cam_y = if map_h <= ch {
+    });
+    let cam_y = snap(if map_h <= ch {
         -(ch - map_h) / 2
     } else {
         (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
-    };
+    });
 
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
@@ -137,6 +142,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
     painter.paint_decals(&mut c, cam_x, cam_y, win);
+    painter.paint_floor(&mut c, cam_x, cam_y, win);
     painter.paint_structures(&mut c, cam_x, cam_y, win);
 
     // Objects, chests and people, sorted by their feet so nearer ones overlap.
@@ -179,8 +185,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         items.push(person(
             &def.sprite,
             recolor_map(art, &def.recolor),
-            n.x * TILE + ox,
-            n.y * TILE + oy,
+            snap(n.x * TILE + ox),
+            snap(n.y * TILE + oy),
             dir_frame(n.facing, stepping || idle_bob),
         ));
     }

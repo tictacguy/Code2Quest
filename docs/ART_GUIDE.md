@@ -111,7 +111,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ## Maps in layers
 
-Maps are drawn in three layers. The engine reads `layer` and the other fields below from `data/tiles.toml`; the art only has to follow the names, sizes, frames and anchors here.
+Maps are drawn in four layers: ground, floors, structures, then objects and characters. The engine reads `layer` and the other fields below from `data/tiles.toml`; the art only has to follow the names, sizes, frames and anchors here.
 
 ### Ground
 
@@ -137,6 +137,10 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 | `swamp` | f0 f1 f2 | murky green-brown water |
 
 **Decals** (`decals.sprite`, transparent, at most 8x8): small details the engine scatters on ground, never across a border. `tuft_a tuft_b tuft_c`, `flowers_white flowers_yellow flowers_violet flowers_red`, `clover`, `pebbles_a pebbles_b`, `crack_a crack_b`, `moss`, `leaf`, `mushroom`, `shell`, `puddle`, `lily`, `reeds`. One frame `base` each.
+
+### Floors
+
+Floors lie flat on the ground and are walked on: `bridge_h`, `bridge_v` and `dock` (16x16, walkable wood over water, opaque where the planks are). The engine draws them after the ground and before structures, objects and characters, so a character on a bridge is always on top of it. They get no shadow. A floor tile must have `walk = true`; its `ground` (usually water) is drawn underneath.
 
 ### Objects
 
@@ -166,7 +170,6 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | `flowerbed`, `hedge` | 16x16 | |
 | `bench` | 16x16 | |
 | `signpost` | 16x20 | |
-| `bridge_h`, `bridge_v`, `dock` | 16x16 | walkable wood over water: drawn without a shadow, opaque where the planks are |
 | interior: `counter`, `shelf`, `table`, `chair`, `bed`, `altar`, `pew`, `rug` | 16x16 | |
 | interior: `bookshelf` | 16x24 | |
 | interior: `hearth` | 16x24 | frames `f0 f1` |

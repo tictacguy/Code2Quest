@@ -8,6 +8,7 @@
 pub mod ai;
 pub mod aisettings;
 pub mod battle;
+pub mod bench;
 pub mod demo;
 pub mod explore;
 pub mod mapdraw;
@@ -39,6 +40,19 @@ use std::path::PathBuf;
 
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
+
+/// A terminal the game draws on.
+pub type Term<W> = ratatui::Terminal<ratatui::backend::CrosstermBackend<W>>;
+
+/// Room for one full frame: a 250x80 screen of true-colour half blocks is about 800 KiB.
+const FRAME_BUFFER: usize = 1 << 20;
+
+/// Wrap the terminal's output so each frame leaves in one piece. Without it, standard
+/// output's small line buffer sends a frame as hundreds of short writes, and the terminal
+/// may draw in between.
+pub fn frame_writer<W: std::io::Write>(out: W) -> std::io::BufWriter<W> {
+    std::io::BufWriter::with_capacity(FRAME_BUFFER, out)
+}
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
 
@@ -426,6 +440,12 @@ pub struct App {
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
     ai_warm: bool,
+    /// The terminal reports key releases (kitty keyboard protocol), so `held` can be trusted.
+    pub releases: bool,
+    /// Direction keys held down right now, most recent last, when the terminal reports
+    /// releases. Walking follows the last one directly instead of waiting for the keyboard's
+    /// repeat, which some systems never send (macOS press-and-hold on letter keys).
+    pub held: Vec<Act>,
 }
 
 impl App {
@@ -443,17 +463,54 @@ impl App {
             started: std::time::Instant::now(),
             ai: ai::AiHost::offline(),
             ai_warm: false,
+            releases: false,
+            held: Vec::new(),
         }
     }
 
     pub fn key(&mut self, key: KeyEvent) {
+        use ratatui::crossterm::event::KeyEventKind;
+        if key.kind == KeyEventKind::Release {
+            self.release(key);
+            return;
+        }
         if is_force_quit(&key) {
             self.autosave(true);
             self.quit = true;
             return;
         }
         let act = self.ctx.keys.action(&key);
+        if let Some(a) = act
+            && self.releases
+            && key.kind == KeyEventKind::Press
+            && explore::dir_of(act).is_some()
+        {
+            self.held.retain(|h| *h != a);
+            self.held.push(a);
+        }
         self.with_top(|m, app| m.key(app, act, &key));
+    }
+
+    /// A key went up. Only terminals with the kitty keyboard protocol say so.
+    fn release(&mut self, mut key: KeyEvent) {
+        key.kind = ratatui::crossterm::event::KeyEventKind::Press;
+        let Some(act) = self.ctx.keys.action(&key) else {
+            return;
+        };
+        if self.held.contains(&act) {
+            self.held.retain(|h| *h != act);
+            // A step queued by this key must not outlast it.
+            if let Some(s) = self.session.as_mut()
+                && s.queued == explore::dir_of(Some(act))
+            {
+                s.queued = None;
+            }
+        }
+    }
+
+    /// The direction being held, if the terminal reports releases.
+    pub fn held_dir(&self) -> Option<Dir> {
+        explore::dir_of(self.held.last().copied())
     }
 
     /// Press a game action (scripted input for tests and screenshots).
@@ -505,6 +562,22 @@ impl App {
         if self.stack.is_empty() {
             self.quit = true;
         }
+    }
+
+    /// Draw one frame on a real terminal. Every frame goes through here.
+    ///
+    /// The frame is built in a buffer big enough for a full screen (see `frame_writer`) and
+    /// sent as one write inside a synchronized update (DEC mode 2026), so the terminal never
+    /// shows half of the old frame and half of the new one. Terminals without the mode ignore
+    /// it.
+    pub fn draw_to<W: std::io::Write>(&self, term: &mut Term<W>) -> std::io::Result<()> {
+        use ratatui::crossterm::{QueueableCommand, terminal};
+        term.backend_mut()
+            .queue(terminal::BeginSynchronizedUpdate)?;
+        term.draw(|f| self.draw(f))?;
+        let out = term.backend_mut();
+        out.queue(terminal::EndSynchronizedUpdate)?;
+        std::io::Write::flush(out)
     }
 
     pub fn draw(&self, f: &mut Frame) {

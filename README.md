@@ -64,6 +64,14 @@ ollama pull qwen2.5:3b
 
 The game finds it on `http://localhost:11434`. Open **AI Configuration** from the main menu to turn it on or off, pick another model, change how long a conversation waits for a line, or switch single features off. Without a model the game uses its written lines and plays the same. Other providers are described in [AI providers](#ai-providers).
 
+### Terminals
+
+Any terminal works. The pixels are sharpest in one that draws block characters itself instead of taking them from the font, for example Ghostty, kitty, WezTerm or Alacritty. In the VS Code terminal keep `terminal.integrated.gpuAcceleration` on `auto` or `on`: with `off` the font draws the blocks and the picture shows thin stripes and rows shifted by a pixel.
+
+Holding a direction walks smoothly in terminals with the kitty keyboard protocol (kitty, WezTerm, Ghostty, Alacritty and recent VS Code, for example). Elsewhere walking follows the key repeat; on macOS letter keys may not repeat in some apps, so use the arrow keys there.
+
+`code2quest --bench` walks around the village for ten seconds and reports frame times for your terminal.
+
 ### Where your saves are
 
 - macOS: `~/Library/Application Support/code2quest`

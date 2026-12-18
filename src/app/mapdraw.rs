@@ -4,9 +4,10 @@
 //!    from the four nearest tile centres plus a little noise, so it is organic and stays
 //!    close to the tile edge. Higher terrains lie over lower ones with a thin rim; water gets
 //!    lapping foam. Variants and small decals break up large areas.
-//! 2. Structures (roofs, walls, doors, fences), joined to their neighbours, and the shadows
+//! 2. Floors walked on (bridges, docks), flat on the ground and under everything else.
+//! 3. Structures (roofs, walls, doors, fences), joined to their neighbours, and the shadows
 //!    buildings cast.
-//! 3. Objects and people together, sorted by where their feet are, each object with a soft
+//! 4. Objects and people together, sorted by where their feet are, each object with a soft
 //!    shadow at its base.
 
 use crate::content::{Autotile, Content, Layer, TileDef};
@@ -364,6 +365,38 @@ impl<'a> Painter<'a> {
         None
     }
 
+    /// The sprite of a tile at a place: its own, or one of its alternatives.
+    fn sprite_name<'d>(&self, d: &'d TileDef, tx: i32, ty: i32) -> &'d str {
+        if d.alt.is_empty() {
+            return &d.sprite;
+        }
+        let all = d.alt.len() + 1;
+        match (mix(tx as i64, ty as i64, 31) % all as u64) as usize {
+            0 => &d.sprite,
+            i => &d.alt[i - 1],
+        }
+    }
+
+    /// Bridges and docks, after the ground and before anything that stands on them.
+    pub fn paint_floor(&self, c: &mut Canvas, cam_x: i32, cam_y: i32, win: (i32, i32, i32, i32)) {
+        let (x0, y0, x1, y1) = win;
+        for ty in y0..=y1 {
+            for tx in x0..=x1 {
+                let Some(idx) = self.tile(tx, ty) else {
+                    continue;
+                };
+                let d = self.kind(idx).def;
+                if d.layer != Layer::Floor {
+                    continue;
+                }
+                if let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) {
+                    let frame = &self.pick(sp, tx, ty).name;
+                    self.draw_named(c, sp, frame, tx * TILE - cam_x, ty * TILE - cam_y);
+                }
+            }
+        }
+    }
+
     fn draw_named(&self, c: &mut Canvas, sp: &Sprite, frame: &str, x: i32, y: i32) {
         c.draw(&self.art.palette, sp, frame, x, y, DrawOpts::default());
     }
@@ -496,15 +529,7 @@ impl<'a> Painter<'a> {
                     continue;
                 }
                 let h = mix(tx as i64, ty as i64, 31);
-                let name = if d.alt.is_empty() {
-                    &d.sprite
-                } else {
-                    let all = d.alt.len() + 1;
-                    match (h % all as u64) as usize {
-                        0 => &d.sprite,
-                        i => &d.alt[i - 1],
-                    }
-                };
+                let name = self.sprite_name(d, tx, ty);
                 let Some(sp) = self.art.sprite(name) else {
                     continue;
                 };
@@ -518,7 +543,7 @@ impl<'a> Painter<'a> {
                     feet,
                     x: tx * TILE + TILE / 2 - sp.width as i32 / 2 + jx,
                     y: feet - sp.height as i32,
-                    sprite: name.clone(),
+                    sprite: name.to_string(),
                     frame: self.pick(sp, tx, ty).name.clone(),
                     recolor: Vec::new(),
                     shadow: d.shadow.unwrap_or(!d.walk).then(|| {
