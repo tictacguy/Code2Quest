@@ -5,7 +5,6 @@
 use code2quest::app::{App, Ctx, Mode, title};
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
-use code2quest::render::term::{Caps, ColorMode};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -50,11 +49,7 @@ fn nothing_is_written_outside_the_game_folder() {
     }
 
     // The library: boot, create a hero, play a little, change settings, save, back up.
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    let mut app = App::new(Ctx::boot(caps, Some(game.clone())).unwrap());
+    let mut app = App::new(Ctx::boot(Some(game.clone())).unwrap());
     app.ai = code2quest::app::ai::AiHost::start(app.ctx.dir.as_deref());
     let c = title::Create::new(&app);
     app.stack = vec![Mode::Create(Box::new(c))];

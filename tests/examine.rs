@@ -8,7 +8,6 @@ use code2quest::content::Content;
 use code2quest::game::state::Dir;
 use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
-use code2quest::render::term::{Caps, ColorMode};
 
 const MAP: &str = "data/maps/hal_house.toml";
 
@@ -64,12 +63,8 @@ fn app() -> App {
     let a = assets(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]);
     let art = Art::load(&a).expect("art loads");
     let content = Content::load(&a, &art).expect("content loads");
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    let ctx = Ctx::new(art, content, caps, Settings::default(), keys);
+    let ctx = Ctx::new(art, content, Settings::default(), keys);
     let mut app = App::new(ctx);
     let g = demo::demo_game(&app.ctx);
     app.begin(g, None);

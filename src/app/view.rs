@@ -1,17 +1,15 @@
-//! Drawing the exploration screen: the map as pixel art (or as text on simple terminals), the
-//! party and NPCs, day and night light, and the sidebar.
+//! Drawing the exploration screen: the map as pixel art, the party and NPCs, day and night
+//! light, and the sidebar.
 
 use super::mapdraw::Item;
 use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::render::Light;
-use crate::render::term::paint;
 use crate::render::{Art, Canvas, DrawOpts, Rgb};
 use crate::ui::{self, INK, NIGHT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
@@ -27,18 +25,6 @@ pub fn recolor_map(art: &Art, pairs: &[(char, char)]) -> Vec<(u8, u8)> {
 
 pub fn dir_frame(dir: Dir, step: bool) -> String {
     format!("{}_{}", dir.name(), if step { 1 } else { 0 })
-}
-
-/// Whether the map is drawn with 16 px tiles (else 8 px). The browser always shows them.
-pub fn large_tiles(app: &App, area: Rect) -> bool {
-    if app.surface.images() {
-        return true;
-    }
-    match app.ctx.settings.zoom.as_str() {
-        "large" => true,
-        "compact" => false,
-        _ => area.width >= 13 * 16 && area.height * 2 >= 9 * 16,
-    }
 }
 
 /// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
@@ -65,13 +51,8 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     };
     let t = &app.ctx.theme;
     let (map_area, side) = layout(area);
-    if app.ctx.caps.pixels() {
-        let canvas = map_canvas(app, s, map_area);
-        app.surface
-            .paint(buf, map_area, &canvas, app.ctx.caps.color);
-    } else {
-        draw_ascii(app, s, buf, map_area);
-    }
+    let canvas = map_canvas(app, s, map_area);
+    app.surface.paint(buf, map_area, &canvas);
     match side {
         Some(r) => sidebar(app, s, buf, r),
         None => {
@@ -107,19 +88,10 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
-    let large = large_tiles(app, area);
-    // Work at 16 px per tile and halve at the end for the compact zoom.
-    let scale = if large { 1 } else { 2 };
-    let (w, h) = app.surface.size(area);
-    let cw = w * scale;
-    let ch = h * scale;
+    let (cw, ch) = app.surface.size(area);
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
-    // The compact zoom halves the canvas in 2x2 blocks. Keeping the camera and everything
-    // that moves on even pixels makes every block cover the same art pixels from frame to
-    // frame; otherwise outlines and sprites change shape as the camera scrolls.
-    let snap = |v: i32| if large { v } else { v - v.rem_euclid(2) };
 
     // Player pixel position, including a step in progress.
     let (mut px, mut py) = (g.x * TILE, g.y * TILE);
@@ -130,19 +102,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         px += ox;
         py += oy;
     }
-    let (px, py) = (snap(px), snap(py));
     let map_w = f.width * TILE;
     let map_h = f.height * TILE;
-    let cam_x = snap(if map_w <= cw {
+    let cam_x = if map_w <= cw {
         -(cw - map_w) / 2
     } else {
         (px + TILE / 2 - cw / 2).clamp(0, map_w - cw)
-    });
-    let cam_y = snap(if map_h <= ch {
+    };
+    let cam_y = if map_h <= ch {
         -(ch - map_h) / 2
     } else {
         (py + TILE / 2 - ch / 2).clamp(0, map_h - ch)
-    });
+    };
 
     let x0 = cam_x.div_euclid(TILE);
     let y0 = cam_y.div_euclid(TILE);
@@ -197,8 +168,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         items.push(person(
             &def.sprite,
             recolor_map(art, &def.recolor),
-            snap(n.x * TILE + ox),
-            snap(n.y * TILE + oy),
+            n.x * TILE + ox,
+            n.y * TILE + oy,
             dir_frame(n.facing, stepping || idle_bob),
         ));
     }
@@ -265,65 +236,12 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             }
         }
     }
-    if large { c } else { c.half() }
+    c
 }
 
-fn draw_ascii(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
-    let content = &app.ctx.content;
-    let t = &app.ctx.theme;
-    let f = &s.field;
-    let g = &s.g;
-    // Two columns per tile keeps the map roughly square.
-    let cols = (area.width / 2) as i32;
-    let rows = area.height as i32;
-    let cam_x = (g.x - cols / 2).clamp(0, (f.width - cols).max(0));
-    let cam_y = (g.y - rows / 2).clamp(0, (f.height - rows).max(0));
-    for ry in 0..rows {
-        for rx in 0..cols {
-            let (tx, ty) = (cam_x + rx, cam_y + ry);
-            let Some(idx) = f.tile(tx, ty) else {
-                continue;
-            };
-            let def = content.tile(idx);
-            let mut glyph = def.glyph.to_string();
-            let mut color = app.ctx.art.color(&def.color);
-            if let Some(ch) = f.chest_at(tx, ty)
-                && (!ch.hidden || g.chests.contains(&ch.id))
-            {
-                glyph = "=".into();
-                color = ui::LEMON;
-            }
-            if let Some(n) = f.npc_at(tx, ty) {
-                let name = content
-                    .npcs
-                    .get(&f.npcs[n].npc)
-                    .map(|d| d.name.chars().next().unwrap_or('N'))
-                    .unwrap_or('N');
-                glyph = name.to_string();
-                color = ui::LEMON;
-            }
-            if (tx, ty) == (g.x, g.y) {
-                glyph = "@".into();
-                color = Rgb(255, 255, 255);
-            }
-            let style = if t.mode == crate::render::term::ColorMode::Mono {
-                Style::default()
-            } else {
-                Style::default().fg(t.color(color))
-            };
-            let x = area.x + (rx * 2) as u16;
-            let y = area.y + ry as u16;
-            buf.set_string(x, y, &glyph, style);
-        }
-    }
-}
-
-/// Rows of the sidebar's minimap: only with pixels and when the panel has room to spare
-/// after the party, the goal and a few messages.
-fn minimap_rows(app: &App, s: &Session, inner: Rect, used: u16) -> u16 {
-    if !app.ctx.caps.pixels() {
-        return 0;
-    }
+/// Rows of the sidebar's minimap: only when the panel has room to spare after the party,
+/// the goal and a few messages.
+fn minimap_rows(s: &Session, inner: Rect, used: u16) -> u16 {
     let free = inner.height.saturating_sub(used + 1 + 6);
     // Two tiles per row; no taller than the map or a third of the panel.
     let want = (s.field.height as u16)
@@ -371,7 +289,7 @@ fn minimap(app: &App, s: &Session, buf: &mut Buffer, rect: Rect) {
     if (app.frame / 15).is_multiple_of(2) {
         c.set(g.x - ox, g.y - oy, Rgb(255, 255, 255));
     }
-    paint(buf, rect, &c, app.ctx.caps.color);
+    app.surface.paint_small(buf, rect, &c);
 }
 
 fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
@@ -422,7 +340,7 @@ fn sidebar(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     }
     // A map of the area around the party fills a tall panel, above the help line.
     let used = lines.len() as u16;
-    let map_rows = minimap_rows(app, s, inner, used);
+    let map_rows = minimap_rows(s, inner, used);
     if map_rows > 0 {
         let rect = Rect::new(
             inner.x,

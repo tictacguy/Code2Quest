@@ -3,13 +3,11 @@
 //! The top mode gets the keys and the frame ticks; modes below it stay as they were. Screens
 //! never change game rules themselves: they call `GameState` and `Battle` methods and turn the
 //! returned requests into new screens. Drawing is a pure function of the app state, so the same
-//! code renders to the terminal and to the test backend used for screenshots.
+//! code renders to the browser and to the test backend used for screenshots.
 
 pub mod ai;
 pub mod aisettings;
 pub mod battle;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod bench;
 pub mod demo;
 pub mod explore;
 pub mod mapdraw;
@@ -27,7 +25,6 @@ use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
 use crate::persistence::Store;
 use crate::render::Art;
-use crate::render::term::Caps;
 use crate::rng::Rng;
 use crate::ui::Theme;
 use ratatui::Frame;
@@ -42,19 +39,6 @@ use std::path::PathBuf;
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
 
-/// A terminal the game draws on.
-#[cfg(not(target_arch = "wasm32"))]
-pub type Term<W> = ratatui::Terminal<ratatui::backend::CrosstermBackend<W>>;
-
-/// Room for one full frame: a 250x80 screen of true-colour half blocks is about 800 KiB.
-const FRAME_BUFFER: usize = 1 << 20;
-
-/// Wrap the terminal's output so each frame leaves in one piece. Without it, standard
-/// output's small line buffer sends a frame as hundreds of short writes, and the terminal
-/// may draw in between.
-pub fn frame_writer<W: std::io::Write>(out: W) -> std::io::BufWriter<W> {
-    std::io::BufWriter::with_capacity(FRAME_BUFFER, out)
-}
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
 
@@ -62,8 +46,6 @@ const AUTOSAVE_GAP: u64 = 90;
 pub struct Ctx {
     pub art: Art,
     pub content: Content,
-    pub detected: Caps,
-    pub caps: Caps,
     pub theme: Theme,
     pub keys: Keymap,
     pub settings: Settings,
@@ -74,23 +56,11 @@ pub struct Ctx {
 }
 
 impl Ctx {
-    pub fn new(
-        art: Art,
-        content: Content,
-        detected: Caps,
-        settings: Settings,
-        keys: Keymap,
-    ) -> Ctx {
-        let caps = settings.apply(detected);
+    pub fn new(art: Art, content: Content, settings: Settings, keys: Keymap) -> Ctx {
         Ctx {
             art,
             content,
-            detected,
-            caps,
-            theme: Theme {
-                mode: caps.color,
-                ascii: !caps.unicode,
-            },
+            theme: Theme,
             keys,
             settings,
             store: None,
@@ -101,7 +71,7 @@ impl Ctx {
 
     /// Load assets and content, then settings, keys and saves from the data folder (or none,
     /// for tests and screenshots).
-    pub fn boot(detected: Caps, dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
+    pub fn boot(dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
         let assets = crate::assets::Assets::load().map_err(|e| vec![format!("content: {e}")])?;
         let art = Art::load(&assets).map_err(|e| vec![e])?;
         let content = Content::load(&assets, &art)?;
@@ -110,7 +80,7 @@ impl Ctx {
             Some(d) => Keymap::load(d),
             None => Keymap::parse(Keymap::default_text()).map_err(|e| vec![e])?,
         };
-        let mut ctx = Ctx::new(art, content, detected, settings, keys);
+        let mut ctx = Ctx::new(art, content, settings, keys);
         if let Some(d) = &dir {
             match Store::open(d) {
                 Ok(store) => ctx.store = Some(store),
@@ -125,11 +95,6 @@ impl Ctx {
     }
 
     pub fn set_settings(&mut self, s: Settings) {
-        self.caps = s.apply(self.detected);
-        self.theme = Theme {
-            mode: self.caps.color,
-            ascii: !self.caps.unicode,
-        };
         s.save(self.dir.as_deref());
         self.settings = s;
     }
@@ -148,30 +113,6 @@ pub const STEP_FRAMES: u32 = 5;
 
 /// The smallest screen, in cells, that every layout is made for.
 pub const MIN_SIZE: (u16, u16) = (80, 24);
-
-/// What a terminal smaller than `MIN_SIZE` shows until it grows or the player goes on anyway.
-pub fn render_too_small(buf: &mut Buffer, area: Rect) {
-    let text = vec![
-        Line::from(format!(
-            "This window is {} x {}. Code2Quest is made for at least {} x {}.",
-            area.width, area.height, MIN_SIZE.0, MIN_SIZE.1
-        )),
-        Line::from(""),
-        Line::from("Make the window bigger, or press Enter to play anyway."),
-    ];
-    buf.reset();
-    let h = 5.min(area.height);
-    let rect = Rect::new(
-        area.x,
-        area.y + area.height.saturating_sub(h) / 2,
-        area.width,
-        h,
-    );
-    Paragraph::new(text)
-        .centered()
-        .wrap(Wrap { trim: true })
-        .render(rect, buf);
-}
 
 /// One game in progress.
 pub struct Session {
@@ -509,22 +450,13 @@ pub struct App {
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
     ai_warm: bool,
-    /// The terminal reports key releases (kitty keyboard protocol), so `held` can be trusted.
-    pub releases: bool,
-    /// Direction keys held down right now, most recent last, when the terminal reports
-    /// releases. Walking follows the last one directly instead of waiting for the keyboard's
-    /// repeat, which some systems never send (macOS press-and-hold on letter keys).
+    /// Direction keys held down right now, most recent last. The page reports releases, so
+    /// walking follows the last one directly instead of waiting for the keyboard's repeat,
+    /// which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
-    /// Without reported releases: the direction pressed last, the frame of that press and how
-    /// many presses of it came in a row, each within `REPEAT_WINDOW` of the one before.
-    repeat: Option<(Act, u64, u32)>,
-    /// Where pixel art goes: half blocks in the terminal, images in the browser.
+    /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
 }
-
-/// Frames (200 ms) within which a terminal's key repeat counts as the key still being down,
-/// for terminals that never report releases.
-pub const REPEAT_WINDOW: u64 = 6;
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
@@ -541,10 +473,8 @@ impl App {
             started: crate::clock::unix_ms(),
             ai: ai::AiHost::offline(),
             ai_warm: false,
-            releases: false,
             held: Vec::new(),
-            repeat: None,
-            surface: crate::render::surface::Surface::cells(),
+            surface: crate::render::surface::Surface::default(),
         }
     }
 
@@ -560,28 +490,16 @@ impl App {
         }
         let act = self.ctx.keys.action(&key);
         if let Some(a) = act
-            && self.releases
             && key.kind == KeyEventKind::Press
             && explore::dir_of(act).is_some()
         {
             self.held.retain(|h| *h != a);
             self.held.push(a);
         }
-        if let Some(a) = act
-            && !self.releases
-            && explore::dir_of(act).is_some()
-        {
-            // Such terminals send the keyboard's repeats as more presses.
-            let run = match self.repeat {
-                Some((p, f, n)) if p == a && self.frame - f <= REPEAT_WINDOW => n + 1,
-                _ => 1,
-            };
-            self.repeat = Some((a, self.frame, run));
-        }
         self.with_top(|m, app| m.key(app, act, &key));
     }
 
-    /// A key went up. Only terminals with the kitty keyboard protocol say so.
+    /// A key went up.
     fn release(&mut self, mut key: KeyEvent) {
         key.kind = crate::key::KeyEventKind::Press;
         let Some(act) = self.ctx.keys.action(&key) else {
@@ -598,25 +516,14 @@ impl App {
         }
     }
 
-    /// The direction being held. With reported releases that is the last key still down;
-    /// otherwise a key whose repeats keep coming (a press and two repeats, the last one less
-    /// than `REPEAT_WINDOW` ago), so the walk does not pause between them.
+    /// The direction being held: the last direction key still down.
     pub fn held_dir(&self) -> Option<Dir> {
-        if self.releases {
-            return explore::dir_of(self.held.last().copied());
-        }
-        match self.repeat {
-            Some((a, f, n)) if n >= 3 && self.frame - f <= REPEAT_WINDOW => {
-                explore::dir_of(Some(a))
-            }
-            _ => None,
-        }
+        explore::dir_of(self.held.last().copied())
     }
 
     /// The window lost the focus: a key let go elsewhere never reports its release.
     pub fn keys_lost(&mut self) {
         self.held.clear();
-        self.repeat = None;
     }
 
     /// Press a game action (scripted input for tests and screenshots).
@@ -669,23 +576,6 @@ impl App {
         if self.stack.is_empty() {
             self.quit = true;
         }
-    }
-
-    /// Draw one frame on a real terminal. Every frame goes through here.
-    ///
-    /// The frame is built in a buffer big enough for a full screen (see `frame_writer`) and
-    /// sent as one write inside a synchronized update (DEC mode 2026), so the terminal never
-    /// shows half of the old frame and half of the new one. Terminals without the mode ignore
-    /// it.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn draw_to<W: std::io::Write>(&self, term: &mut Term<W>) -> std::io::Result<()> {
-        use ratatui::crossterm::{QueueableCommand, terminal};
-        term.backend_mut()
-            .queue(terminal::BeginSynchronizedUpdate)?;
-        term.draw(|f| self.draw(f))?;
-        let out = term.backend_mut();
-        out.queue(terminal::EndSynchronizedUpdate)?;
-        std::io::Write::flush(out)
     }
 
     pub fn draw(&self, f: &mut Frame) {

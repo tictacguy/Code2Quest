@@ -1,13 +1,11 @@
 //! Scripted screens for screenshots and layout tests. They drive the real `App` with the
-//! real content and render through Ratatui's test backend, so what they show is exactly what
-//! the terminal would show.
+//! real content and render into a plain cell buffer, the same one the browser gets.
 
 use super::{App, Ctx, Mode, menu, talk::Talk};
 use crate::game::{Character, GameState};
 use crate::input::Act;
-use ratatui::Terminal;
-use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 
 pub const SCREENS: [&str; 10] = [
     "title", "create", "village", "night", "dialogue", "field", "dungeon", "battle", "boss", "menu",
@@ -241,10 +239,10 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
 
 /// Render the app into a buffer of the given size.
 pub fn render(app: &App, width: u16, height: u16) -> Buffer {
-    let backend = TestBackend::new(width, height);
-    let mut term = Terminal::new(backend).expect("test backend");
-    term.draw(|f| app.draw(f)).expect("draw");
-    term.backend().buffer().clone()
+    let area = Rect::new(0, 0, width, height);
+    let mut buf = Buffer::empty(area);
+    app.render(&mut buf, area);
+    buf
 }
 
 /// The buffer as plain text, one line per row (for layout snapshots).
@@ -260,4 +258,49 @@ pub fn text(buf: &Buffer) -> String {
         out.push('\n');
     }
     out
+}
+
+/// The scripted walk: a loop around the village square.
+const ROUTE: [(Act, u32); 4] = [
+    (Act::Right, 6),
+    (Act::Down, 3),
+    (Act::Left, 6),
+    (Act::Up, 3),
+];
+
+/// The village with the demo party, ready for `Walker`.
+pub fn village(ctx: Ctx) -> App {
+    screen(ctx, "village")
+}
+
+/// Holds a direction the way a keyboard does: a repeat every other frame, and the next
+/// direction of the route after one tile's worth of frames.
+#[derive(Default)]
+pub struct Walker {
+    frame: u32,
+}
+
+impl Walker {
+    /// Feed this frame's input and advance the game by one frame.
+    pub fn step(&mut self, app: &mut App) {
+        let tile = (self.frame / super::STEP_FRAMES) as usize;
+        let mut k = tile;
+        let act = ROUTE
+            .iter()
+            .cycle()
+            .find_map(|(a, n)| {
+                if k < *n as usize {
+                    Some(*a)
+                } else {
+                    k -= *n as usize;
+                    None
+                }
+            })
+            .unwrap_or(Act::Right);
+        if self.frame.is_multiple_of(2) {
+            app.press(act);
+        }
+        self.frame += 1;
+        app.tick();
+    }
 }

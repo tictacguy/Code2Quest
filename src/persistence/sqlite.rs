@@ -2,7 +2,7 @@
 //!
 //! One database file holds every slot (0 is the autosave). Each save is a single transaction
 //! that replaces the slot's rows, with WAL journaling and full sync, so a crash or a killed
-//! terminal leaves either the old save or the new one, never a mix. The schema is versioned
+//! process leaves either the old save or the new one, never a mix. The schema is versioned
 //! with `PRAGMA user_version` and upgraded by the migrations below, in a transaction. Backups
 //! are copies of the whole file made with SQLite's online backup API; if the file fails its
 //! integrity check at startup, the newest good backup is restored and the damaged file is kept

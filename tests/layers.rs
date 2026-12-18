@@ -1,16 +1,11 @@
 //! Map layers: what a character walks on is drawn under the character.
 
 use code2quest::app::mapdraw::Painter;
-use code2quest::app::{App, Ctx, bench};
+use code2quest::app::{App, Ctx, demo};
 use code2quest::content::Layer;
-use code2quest::render::term::{Caps, ColorMode};
 
 fn app() -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    bench::village(Ctx::boot(caps, None).expect("content loads"))
+    demo::village(Ctx::boot(None).expect("content loads"))
 }
 
 #[test]

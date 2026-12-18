@@ -9,7 +9,6 @@ use code2quest::field::Field;
 use code2quest::game::{GameState, GameTime};
 use code2quest::input::Keymap;
 use code2quest::render::Art;
-use code2quest::render::term::{Caps, ColorMode};
 
 /// Elder Hal's schedule keeps him at home at dawn, by day and at night.
 const AT_THE_WELL: &str = r#"
@@ -44,12 +43,8 @@ fn content(extra: &[(&str, &str)]) -> Content {
 /// A game at 10:00 on the first day, when Hal's schedule says he is at home.
 fn game(content: Content) -> (App, GameState) {
     let art = Art::load(&Assets::embedded()).unwrap();
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
-    let app = App::new(Ctx::new(art, content, caps, Settings::default(), keys));
+    let app = App::new(Ctx::new(art, content, Settings::default(), keys));
     let mut g = demo::demo_game(&app.ctx);
     g.time = GameTime(10 * 60);
     (app, g)

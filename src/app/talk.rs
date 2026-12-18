@@ -6,7 +6,6 @@ use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
 use crate::render::Canvas;
-use crate::render::term::paint;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -514,13 +513,13 @@ impl Talk {
         let inner = t.frame(buf, rect, title);
         let mut text_area = inner;
         if let Some(sp) = &speaker
-            && let (Some(sprite), true) = (&sp.sprite, app.ctx.caps.pixels())
+            && let Some(sprite) = &sp.sprite
         {
             let pw = if tall { 16 } else { 8 };
             if inner.width > pw + 20 {
                 let portrait = portrait(app, sprite, &sp.recolor, !tall);
                 let prect = Rect::new(inner.x + 1, inner.y, pw, inner.height.min(pw / 2));
-                paint(buf, prect, &portrait, app.ctx.caps.color);
+                app.surface.paint_small(buf, prect, &portrait);
                 text_area = Rect::new(
                     inner.x + pw + 3,
                     inner.y,
@@ -536,7 +535,7 @@ impl Talk {
                 && self.choices.is_empty()
                 && (app.frame / 12).is_multiple_of(2)
             {
-                p.push(Line::styled(if t.ascii { "v" } else { "▾" }, t.accent()).right_aligned());
+                p.push(Line::styled("▾", t.accent()).right_aligned());
             }
             Paragraph::new(p)
                 .wrap(Wrap { trim: true })

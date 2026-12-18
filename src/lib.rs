@@ -1,4 +1,4 @@
-//! Code2Quest: The Eternal Codex. A turn-based fantasy RPG that runs in the terminal.
+//! Code2Quest: The Eternal Codex. A turn-based fantasy RPG that runs in the browser.
 //!
 //! See ARCHITECTURE.md for how the modules fit together.
 
