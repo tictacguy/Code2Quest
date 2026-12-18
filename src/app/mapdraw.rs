@@ -5,10 +5,11 @@
 //!    close to the tile edge. Higher terrains lie over lower ones with a thin rim; water gets
 //!    lapping foam. Variants and small decals break up large areas.
 //! 2. Floors walked on (bridges, docks), flat on the ground and under everything else.
-//! 3. Structures (roofs, walls, doors, fences), joined to their neighbours, and the shadows
+//! 3. Structures (walls, doors, fences), joined to their neighbours, and the shadows
 //!    buildings cast.
-//! 4. Objects and people together, sorted by where their feet are, each object with a soft
-//!    shadow at its base.
+//! 4. Objects, roofs and people together, sorted by where their feet are, each object with a
+//!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
+//!    behind a house is hidden by it.
 
 use crate::content::{Autotile, Content, Layer, TileDef};
 use crate::field::Field;
@@ -439,7 +440,6 @@ impl<'a> Painter<'a> {
                 }
             }
         }
-        let mut chimneys = Vec::new();
         for ty in y0..=y1 {
             for tx in x0..=x1 {
                 let Some((auto, idx)) = self.structure(tx, ty) else {
@@ -451,30 +451,8 @@ impl<'a> Painter<'a> {
                 };
                 let (px, py) = (tx * TILE - cam_x, ty * TILE - cam_y);
                 match auto {
-                    Autotile::Roof => {
-                        let same = |x: i32, y: i32| {
-                            self.tile(x, y)
-                                .is_some_and(|i| self.kind(i).def.sprite == k.def.sprite)
-                        };
-                        let (l, r, u) = (same(tx - 1, ty), same(tx + 1, ty), same(tx, ty - 1));
-                        let col = match (l, r) {
-                            (false, _) => "l",
-                            (true, false) => "r",
-                            _ => "c",
-                        };
-                        let frame = if k.def.eave {
-                            format!("b{col}").replace("bc", "b")
-                        } else if !u {
-                            format!("t{col}").replace("tc", "t")
-                        } else {
-                            col.to_string()
-                        };
-                        self.draw_named(c, sp, &frame, px, py);
-                        // A chimney near the right end of each roof's top row.
-                        if !u && !k.def.eave && l && r && !same(tx + 2, ty) {
-                            chimneys.push((px, py));
-                        }
-                    }
+                    // Roofs stand in front of people: see `roofs`.
+                    Autotile::Roof => {}
                     Autotile::Wall => {
                         let frame = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
                             (false, _) => "l",
@@ -508,11 +486,79 @@ impl<'a> Painter<'a> {
                 }
             }
         }
-        if let Some(ch) = self.art.sprite("chimney") {
-            for (x, y) in chimneys {
-                self.draw_named(c, ch, "base", x, y - (ch.height as i32 - TILE / 2));
+    }
+
+    /// Roof tiles and their chimneys, as items to sort with people. A roof stands at the
+    /// bottom of its building (the row below the lowest wall), so anyone north of the walls
+    /// is behind it and anyone in front of the house is drawn over it.
+    pub fn roofs(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
+        let (x0, y0, x1, y1) = win;
+        let mut out = Vec::new();
+        let chimney = self.art.sprite("chimney");
+        for ty in y0..=(y1 + 1) {
+            for tx in x0..=x1 {
+                let Some((Autotile::Roof, idx)) = self.structure(tx, ty) else {
+                    continue;
+                };
+                let k = self.kind(idx);
+                let Some(sp) = k.sprite else {
+                    continue;
+                };
+                let same = |x: i32, y: i32| {
+                    self.tile(x, y)
+                        .is_some_and(|i| self.kind(i).def.sprite == k.def.sprite)
+                };
+                let (l, r, u) = (same(tx - 1, ty), same(tx + 1, ty), same(tx, ty - 1));
+                let col = match (l, r) {
+                    (false, _) => "l",
+                    (true, false) => "r",
+                    _ => "c",
+                };
+                let frame = if k.def.eave {
+                    format!("b{col}").replace("bc", "b")
+                } else if !u {
+                    format!("t{col}").replace("tc", "t")
+                } else {
+                    col.to_string()
+                };
+                let mut base = ty + 1;
+                while matches!(
+                    self.structure(tx, base),
+                    Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
+                ) {
+                    base += 1;
+                }
+                let feet = base * TILE;
+                out.push(Item {
+                    feet,
+                    x: tx * TILE,
+                    y: ty * TILE,
+                    sprite: sp.name.clone(),
+                    frame,
+                    recolor: Vec::new(),
+                    shadow: None,
+                });
+                // A chimney near the right end of each roof's top row.
+                if let Some(ch) = chimney
+                    && !u
+                    && !k.def.eave
+                    && l
+                    && r
+                    && !same(tx + 2, ty)
+                {
+                    out.push(Item {
+                        feet,
+                        x: tx * TILE,
+                        y: ty * TILE - (ch.height as i32 - TILE / 2),
+                        sprite: ch.name.clone(),
+                        frame: "base".into(),
+                        recolor: Vec::new(),
+                        shadow: None,
+                    });
+                }
             }
         }
+        out
     }
 
     /// Objects in a window, with where they stand, ready to be sorted with people.
