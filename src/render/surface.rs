@@ -47,16 +47,6 @@ impl Default for Surface {
     }
 }
 
-impl Default for Surface {
-    /// Cells of the bitmap font at scale 2, until the page says its size.
-    fn default() -> Surface {
-        Surface {
-            cell: (CW as u32 * 2, CH as u32 * 2),
-            layers: RefCell::default(),
-        }
-    }
-}
-
 impl Surface {
     /// Cells of `w` x `h` device pixels; a zero size is ignored.
     pub fn set_cell_size(&mut self, (w, h): (u32, u32)) {
