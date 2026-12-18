@@ -1,0 +1,6 @@
+# GitHub social preview: the title art without the menu.
+# 256x128 pixels, rendered at scale 5 to 1280x640:
+#   c2q-art compose docs/art-scenes/social-preview.txt --scale 5 --out docs/images/social-preview.png
+canvas 256 128
+backdrop title_scene base 48 64
+at logo base 64 8

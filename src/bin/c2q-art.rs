@@ -27,6 +27,11 @@
 //! end
 //! place hero down_0 1 0
 //! ```
+//!
+//! `place` puts a sprite on a tile, standing on its bottom edge. For posters (the social
+//! preview) a scene can also work in pixels: `canvas W H` sets the size, `at NAME FRAME X Y`
+//! draws a sprite with its top left at X,Y, and `backdrop NAME FRAME X Y` draws an opaque
+//! sprite whose border pixels continue to the canvas edges, as the title screen does.
 
 use code2quest::assets::Assets;
 use code2quest::render::png;
@@ -187,6 +192,9 @@ fn main() {
             let mut legend = std::collections::HashMap::new();
             let mut grid: Vec<Vec<char>> = Vec::new();
             let mut places = Vec::new();
+            let mut size = None;
+            let mut backdrop = None;
+            let mut ats = Vec::new();
             let mut mode = "";
             for line in text.lines() {
                 let t = line.trim_end();
@@ -215,12 +223,60 @@ fn main() {
                             w[4].parse::<i32>().unwrap(),
                         ));
                     }
+                    (_, l) if l.starts_with("canvas ") => {
+                        let w: Vec<usize> = l
+                            .split_whitespace()
+                            .skip(1)
+                            .map(|n| n.parse().expect("canvas W H"))
+                            .collect();
+                        size = Some((w[0], w[1]));
+                    }
+                    (_, l) if l.starts_with("at ") || l.starts_with("backdrop ") => {
+                        let w: Vec<&str> = l.split_whitespace().collect();
+                        let spec = (
+                            w[1].to_string(),
+                            w[2].to_string(),
+                            w[3].parse::<i32>().expect("X"),
+                            w[4].parse::<i32>().expect("Y"),
+                        );
+                        if w[0] == "at" {
+                            ats.push(spec);
+                        } else {
+                            backdrop = Some(spec);
+                        }
+                    }
                     (_, l) => panic!("scene: unexpected line {l:?}"),
                 }
             }
             let rows = grid.len();
             let cols = grid.iter().map(Vec::len).max().unwrap_or(0);
-            let mut canvas = Canvas::new(cols * 16, rows * 16, art.color("ink"));
+            let (cw, ch) = size.unwrap_or((cols * 16, rows * 16));
+            let mut canvas = Canvas::new(cw, ch, art.color("ink"));
+            if let Some((name, frame, bx, by)) = &backdrop {
+                let s = art
+                    .sprite(name)
+                    .unwrap_or_else(|| panic!("no sprite {name}"));
+                let f = s.frame_or_first(frame);
+                let (sw, sh) = (s.width as i32, s.height as i32);
+                // Edge columns are often dithered, so they continue in pairs to keep the checker.
+                let edge = |x: i32| {
+                    if x < 0 {
+                        x.rem_euclid(2)
+                    } else if x >= sw {
+                        sw - 2 + (x - sw).rem_euclid(2)
+                    } else {
+                        x
+                    }
+                };
+                for y in 0..ch as i32 {
+                    for x in 0..cw as i32 {
+                        let i = ((y - by).clamp(0, sh - 1) * sw + edge(x - bx)) as usize;
+                        if let Some(p) = f.pixels[i] {
+                            canvas.set(x, y, art.palette.colors[p as usize]);
+                        }
+                    }
+                }
+            }
             for (y, row) in grid.iter().enumerate() {
                 for (x, key) in row.iter().enumerate() {
                     let Some(spec) = legend.get(key) else {
@@ -247,6 +303,12 @@ fn main() {
                 let ox = x * 16 + 8 - s.width as i32 / 2;
                 let oy = y * 16 + 16 - s.height as i32;
                 canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
+            }
+            for (name, frame, x, y) in ats {
+                let s = art
+                    .sprite(&name)
+                    .unwrap_or_else(|| panic!("no sprite {name}"));
+                canvas.draw(&art.palette, s, &frame, x, y, DrawOpts::default());
             }
             let stem = std::path::Path::new(file)
                 .file_stem()

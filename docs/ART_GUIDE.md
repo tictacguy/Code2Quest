@@ -60,6 +60,12 @@ C2Q_CONTENT_DIR=. target/debug/c2q-art compose docs/art-scenes/village.txt     #
 
 PNGs go to `target/art/`. Look at them, fix, repeat. `cargo test` checks that every file parses and that the sprites below exist with the right sizes and frames.
 
+The repository's social preview (`docs/images/social-preview.png`, 1280x640) is a scene too. After changing the logo or the title scene, render it again:
+
+```sh
+C2Q_CONTENT_DIR=. target/debug/c2q-art compose docs/art-scenes/social-preview.txt --scale 5 --out docs/images/social-preview.png
+```
+
 ## What the game needs
 
 Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (right frames can mirror left ones). Animated tiles use `f0 f1`; static tiles have one frame named `base`. Monsters use `idle_0 idle_1` (a subtle breathing or hovering motion) and optionally `act` (attacking pose).
