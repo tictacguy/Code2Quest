@@ -928,6 +928,42 @@ color = "cream"
 layer = "object"
 
 [[tile]]
+id = "dog"
+sprite = "dog"
+walk = false
+encounter = 0.0
+glyph = "d"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "crow"
+sprite = "crow"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "butterflies"
+sprite = "butterflies"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "fish"
+sprite = "fish"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "cream"
+layer = "object"
+
+[[tile]]
 id = "washing"
 sprite = "washing"
 walk = false
@@ -1257,7 +1293,55 @@ night_ticks = [40, 20]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
 
+# Animals keep their own pace: long rests between small moves, and each one starts at its own
+# point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs stay up.
+[anim.hen]
+frames = ["f0", "f2", "f0", "f1", "f0", "f1", "f0", "f3"]
+ticks = [70, 30, 25, 10, 8, 10, 40, 12]
+night = ["n0", "n1"]
+night_ticks = [55, 55]
+
+[anim.cat]
+frames = ["f0", "f2", "f0", "f1", "f0", "f3", "f0", "f1"]
+ticks = [100, 6, 70, 20, 60, 10, 30, 20]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.crab]
+frames = ["f0", "f1", "f0", "f2", "f0", "f3", "f0", "f1"]
+ticks = [45, 14, 25, 8, 35, 8, 20, 14]
+
+[anim.gull]
+frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
+ticks = [60, 12, 45, 24, 55, 10, 30, 12]
+night = ["n0", "n1"]
+night_ticks = [75, 75]
+
 # Sheep graze at their own pace: head up a while, then down to the grass.
 [anim.sheep]
 frames = ["f0", "f1"]
 ticks = [90, 45]
+
+# Vale animals. The dog and the crow sleep from dusk to dawn; butterflies are gone at night.
+# A fish shows only a ripple most of the time and leaps now and then, each at its own moment.
+[anim.dog]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
+ticks = [80, 8, 8, 8, 60, 40, 50, 24]
+night = ["n0", "n1"]
+night_ticks = [65, 65]
+
+[anim.crow]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
+ticks = [50, 10, 20, 10, 45, 30, 35, 8]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.butterflies]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [5, 5, 5, 5]
+night = ["n0"]
+night_ticks = [60]
+
+[anim.fish]
+frames = ["f0", "f1", "f2", "f3", "f4"]
+ticks = [150, 5, 6, 5, 10]
