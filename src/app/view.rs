@@ -565,17 +565,19 @@ mod tests {
     }
 
     #[test]
-    fn a_slow_step_slides_the_same_distance_every_frame() {
-        let frames = super::super::step_frames(MapKind::Overworld);
-        let offsets: Vec<i32> = (0..=frames)
-            .map(|frame| step_offset(Dir::Right, frames - frame, frames).0)
-            .collect();
-        assert_eq!(offsets.first(), Some(&-TILE));
-        assert_eq!(offsets.last(), Some(&0));
-        let moves: Vec<i32> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
-        assert!(
-            moves.iter().all(|&m| m == TILE / frames as i32),
-            "uneven slide: {offsets:?}"
-        );
+    fn a_step_slides_the_same_distance_every_frame() {
+        for kind in [MapKind::Overworld, MapKind::Town] {
+            let frames = super::super::step_frames(kind);
+            let offsets: Vec<i32> = (0..=frames)
+                .map(|frame| step_offset(Dir::Right, frames - frame, frames).0)
+                .collect();
+            assert_eq!(offsets.first(), Some(&-TILE));
+            assert_eq!(offsets.last(), Some(&0));
+            let moves: Vec<i32> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
+            assert!(
+                moves.iter().all(|&m| m == TILE / frames as i32),
+                "uneven slide on {kind:?}: {offsets:?}"
+            );
+        }
     }
 }

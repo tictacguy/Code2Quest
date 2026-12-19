@@ -199,12 +199,16 @@ pub struct Walk {
     pub then: Option<(String, i32, i32)>,
 }
 
-/// Frames one step takes. Out on the open land, where distances are long, the party walks
-/// slower; in towns, interiors and dungeons a step is quick.
+/// Frames a step takes out on the open land, where distances are long: 0.27 s.
+pub const OVERWORLD_STEP_FRAMES: u32 = 8;
+/// Frames a step takes in towns, interiors and dungeons: 0.13 s.
+pub const PLACE_STEP_FRAMES: u32 = 4;
+
+/// Frames one step takes on a map of this kind.
 pub fn step_frames(kind: crate::content::MapKind) -> u32 {
     match kind {
-        crate::content::MapKind::Overworld => 8,
-        _ => 5,
+        crate::content::MapKind::Overworld => OVERWORLD_STEP_FRAMES,
+        _ => PLACE_STEP_FRAMES,
     }
 }
 

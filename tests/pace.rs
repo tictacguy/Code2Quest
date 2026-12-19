@@ -1,7 +1,8 @@
-//! The walking pace: slower out on the open land than in towns, with no pause between steps
-//! when a direction is held and no delay when the party turns where it stands.
+//! The walking pace: slower out on the open land than in towns, interiors and dungeons,
+//! with no pause between steps when a direction is held and no delay when the party turns
+//! where it stands.
 
-use code2quest::app::{App, Ctx, demo};
+use code2quest::app::{App, Ctx, OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES, demo};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -56,11 +57,35 @@ fn one_step(map: &str) -> u32 {
 }
 
 #[test]
-fn a_step_is_slower_in_the_vale_than_in_town() {
-    let vale = one_step("vale");
-    let town = one_step("thornwick");
-    assert_eq!(vale, 8, "a step in the Vale");
-    assert_eq!(town, 5, "a step in Thornwick");
+fn a_step_is_slower_in_the_vale_than_in_town_and_indoors() {
+    assert_eq!((OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES), (8, 4));
+    assert_eq!(
+        one_step("vale"),
+        OVERWORLD_STEP_FRAMES,
+        "a step in the Vale"
+    );
+    assert_eq!(
+        one_step("thornwick"),
+        PLACE_STEP_FRAMES,
+        "a step in Thornwick"
+    );
+    assert_eq!(one_step("inn"), PLACE_STEP_FRAMES, "a step in the inn");
+}
+
+#[test]
+fn a_held_key_walks_town_without_a_pause_between_steps() {
+    let mut app = on_row("thornwick", 6);
+    let x0 = x(&app);
+    app.key(KeyEvent::new_with_kind(
+        KeyCode::Char('d'),
+        KeyModifiers::NONE,
+        KeyEventKind::Press,
+    ));
+    for i in 0..4 * PLACE_STEP_FRAMES {
+        assert!(walking(&app), "standing still on frame {i}");
+        app.tick();
+    }
+    assert_eq!(x(&app) - x0, 5, "one tile per step, back to back");
 }
 
 #[test]
