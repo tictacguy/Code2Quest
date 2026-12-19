@@ -35,6 +35,8 @@ are left alone.
 - `common.py`: periodic noise, Bayer dithering, sprite text, and `replace_block`, which swaps a
   sprite block (and the comment lines above it) inside a `.sprite` file.
 - `terrain.py`: 64x64 ground textures that tile without a visible grid.
+- `items.py`: the 16x16 item icons in `assets/sprites/ui/items.sprite`, a frame per item id and
+  one per kind (group `items`).
 - `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
   it goes into.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
