@@ -5,7 +5,7 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::game::{Character, DayPhase, GameTime};
+use code2quest::game::{Character, DayPhase, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -462,6 +462,38 @@ fn choose(b: &Battle, i: usize, c: &Content, inv: &BTreeMap<String, u32>) -> Com
     Command::Attack(weakest)
 }
 
+/// Play a battle to the end with `choose`, spending from `inv`. A battle that runs past 80
+/// rounds counts as lost.
+fn battle(
+    c: &Content,
+    runes: &[&str],
+    party: &[Character],
+    enemies: &[&str],
+    inv: &mut BTreeMap<String, u32>,
+    seed: u64,
+) -> Battle {
+    let runes: BTreeSet<String> = runes.iter().map(|s| s.to_string()).collect();
+    let units: Vec<Unit> = party
+        .iter()
+        .map(|p| Unit::from_character(p, c, &runes))
+        .collect();
+    let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
+    let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
+    for _ in 0..80 {
+        let cmds: Vec<(usize, Command)> = b
+            .living(Side::Party)
+            .into_iter()
+            .map(|i| (i, choose(&b, i, c, inv)))
+            .collect();
+        b.resolve_round(&cmds, c, inv);
+        if b.outcome.is_some() {
+            return b;
+        }
+    }
+    b.outcome = Some(Outcome::Lost);
+    b
+}
+
 fn fight(
     c: &Content,
     runes: &[&str],
@@ -470,26 +502,10 @@ fn fight(
     inventory: &BTreeMap<String, u32>,
     seed: u64,
 ) -> Outcome {
-    let runes: BTreeSet<String> = runes.iter().map(|s| s.to_string()).collect();
-    let units: Vec<Unit> = party
-        .iter()
-        .map(|p| Unit::from_character(p, c, &runes))
-        .collect();
-    let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
-    let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
     let mut inv = inventory.clone();
-    for _ in 0..80 {
-        let cmds: Vec<(usize, Command)> = b
-            .living(Side::Party)
-            .into_iter()
-            .map(|i| (i, choose(&b, i, c, &inv)))
-            .collect();
-        b.resolve_round(&cmds, c, &mut inv);
-        if let Some(o) = b.outcome {
-            return o;
-        }
-    }
-    Outcome::Lost
+    battle(c, runes, party, enemies, &mut inv, seed)
+        .outcome
+        .unwrap_or(Outcome::Lost)
 }
 
 fn win_rate(
@@ -979,4 +995,177 @@ fn old_greymane_is_a_real_fight_on_the_high_pasture() {
         "greymane win rate {:.0}%",
         rate * 100.0
     );
+}
+
+/// The zones of the open Vale: encounter table, lowest level of the zone, party size by then.
+const VALE_ZONES: [(&str, u32, usize); 6] = [
+    ("vale_hills", 3, 2),
+    ("vale_heath", 4, 2),
+    ("vale_marsh", 5, 3),
+    ("vale_ruins", 6, 4),
+    ("vale_pasture", 8, 4),
+    ("vale_hollow_road", 10, 4),
+];
+
+/// The groups of a table that a crossing meets: everything but the named pack leader.
+fn zone_groups<'a>(c: &'a Content, table: &str) -> Vec<(Vec<&'a str>, f64)> {
+    c.encounters[table]
+        .groups
+        .iter()
+        .filter(|g| !g.enemies.iter().any(|e| e == "greymane"))
+        .map(|g| (g.enemies.iter().map(String::as_str).collect(), g.weight))
+        .collect()
+}
+
+/// Does anyone in the party fall in the first round?
+fn falls_in_the_first_round(c: &Content, party: &[Character], foes: &[&str], seed: u64) -> bool {
+    let runes: BTreeSet<String> = CHAPTER_RUNES.iter().map(|s| s.to_string()).collect();
+    let units: Vec<Unit> = party
+        .iter()
+        .map(|p| Unit::from_character(p, c, &runes))
+        .collect();
+    let defs: Vec<&code2quest::content::EnemyDef> = foes.iter().map(|e| c.enemy(e)).collect();
+    let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
+    let mut inv = BTreeMap::new();
+    let cmds: Vec<(usize, Command)> = b
+        .living(Side::Party)
+        .into_iter()
+        .map(|i| (i, choose(&b, i, c, &inv)))
+        .collect();
+    b.resolve_round(&cmds, c, &mut inv);
+    b.side(Side::Party).iter().any(|i| !b.units[*i].alive())
+}
+
+/// The kit a party carries out of town into a zone with no inn.
+fn crossing_kit() -> BTreeMap<String, u32> {
+    BTreeMap::from([("herb".to_string(), 6), ("tonic".to_string(), 2)])
+}
+
+/// How a crossing of a zone with no inn went.
+struct Crossing {
+    made_it: bool,
+    /// Herbs and tonics used, in battle and between battles.
+    kit_used: u32,
+    /// HP and MP left at the end, as a share of the party's full HP and MP.
+    left: f64,
+}
+
+/// Walk across a zone: `battles` fights in a row from its table, at its lowest level, with
+/// the crossing kit. Between fights the party does what a player would: heal with spells while
+/// the healer keeps enough MP for one more, then herbs on anyone under 40%, then a tonic on
+/// anyone under 25%. Poison carries over, the fallen stay down unless someone can revive them,
+/// and everyone alive earns the experience.
+fn cross(c: &Content, table: &str, level: u32, size: usize, battles: usize, s: u64) -> Crossing {
+    let mut members = zone_party(c, level, size, s).into_iter();
+    let mut g = GameState::new(s, members.next().unwrap(), c);
+    for m in members {
+        g.active.push(m.id.clone());
+        g.party.push(m);
+    }
+    g.inventory = crossing_kit();
+    let kit: u32 = g.inventory.values().sum();
+    let groups = zone_groups(c, table);
+    let weights: Vec<f64> = groups.iter().map(|(_, w)| *w).collect();
+    let mut pick = Rng::derive(s, "crossing");
+    for n in 0..battles {
+        let foes = &groups[pick.weighted(&weights).unwrap()].0;
+        let mut inv = std::mem::take(&mut g.inventory);
+        let mut b = battle(c, &CHAPTER_RUNES, &g.party, foes, &mut inv, s * 31 + n as u64);
+        g.inventory = inv;
+        if b.outcome != Some(Outcome::Won) {
+            return Crossing { made_it: false, kit_used: kit, left: 0.0 };
+        }
+        b.write_back(&mut g.party);
+        let xp = b.spoils().xp;
+        g.award_xp(u64::from(xp), c);
+        tend(&mut g, c);
+    }
+    let (mut now, mut full) = (0, 0);
+    for m in &g.party {
+        let d = m.derive(c);
+        now += m.hp + m.mp;
+        full += d.max_hp + d.max_mp;
+    }
+    Crossing {
+        made_it: true,
+        kit_used: kit - g.inventory.values().sum::<u32>(),
+        left: f64::from(now) / f64::from(full.max(1)),
+    }
+}
+
+/// Between two fights: revive, heal with spells, then with the kit.
+fn tend(g: &mut GameState, c: &Content) {
+    let ids: Vec<String> = g.party.iter().map(|m| m.id.clone()).collect();
+    let frac = |g: &GameState, id: &str| {
+        let m = g.member(id).unwrap();
+        f64::from(m.hp) / f64::from(m.derive(c).max_hp.max(1))
+    };
+    for caster in &ids {
+        let skills = g.member(caster).unwrap().skills.clone();
+        for kind in [SkillKind::Revive, SkillKind::Heal] {
+            let Some(s) = skills
+                .iter()
+                .filter(|s| c.skill(s).kind == kind)
+                .min_by_key(|s| c.skill(s).mp)
+            else {
+                continue;
+            };
+            let cost = c.skill(s).mp;
+            for t in &ids {
+                let wants = match kind {
+                    SkillKind::Revive => !g.member(t).unwrap().alive(),
+                    _ => g.member(t).unwrap().alive() && frac(g, t) < 0.5,
+                };
+                let spare = g.member(caster).unwrap().mp >= 2 * cost;
+                if wants && spare {
+                    let _ = g.cast_field(caster, s, t, c);
+                }
+            }
+        }
+    }
+    for t in &ids {
+        if !g.member(t).unwrap().alive() {
+            continue;
+        }
+        while frac(g, t) < 0.4 && g.use_item("herb", t, c).is_ok() {}
+        if frac(g, t) < 0.25 {
+            let _ = g.use_item("tonic", t, c);
+        }
+    }
+}
+
+#[test]
+#[ignore]
+fn probe_vale_zones() {
+    let c = content();
+    let inv = crossing_kit();
+    for (table, level, size) in VALE_ZONES {
+        for (foes, w) in zone_groups(&c, table) {
+            let at = |l: u32| {
+                win_rate(&c, &CHAPTER_RUNES, |s| zone_party(&c, l, size, s), &foes, &inv, 60)
+            };
+            let ko = (0..60u64)
+                .filter(|s| falls_in_the_first_round(&c, &zone_party(&c, level, size, *s), &foes, *s))
+                .count() as f64
+                / 60.0;
+            println!(
+                "{table} L{level} x{size} {foes:?} w{w}: -1 {:.0}% min {:.0}% +1 {:.0}% ko1 {:.0}%",
+                at(level - 1) * 100.0,
+                at(level) * 100.0,
+                at(level + 1) * 100.0,
+                ko * 100.0
+            );
+        }
+        let runs: Vec<Crossing> = (0..80).map(|s| cross(&c, table, level, size, 5, s)).collect();
+        let ok: Vec<&Crossing> = runs.iter().filter(|r| r.made_it).collect();
+        let drained = ok.iter().filter(|r| r.kit_used >= 4 || r.left < 0.6).count();
+        println!(
+            "== {table}: crossing {:.0}%, drained {}/{}, mean kit used {:.1}, mean left {:.0}%",
+            ok.len() as f64 / 80.0 * 100.0,
+            drained,
+            ok.len(),
+            ok.iter().map(|r| r.kit_used as f64).sum::<f64>() / ok.len().max(1) as f64,
+            ok.iter().map(|r| r.left).sum::<f64>() / ok.len().max(1) as f64 * 100.0
+        );
+    }
 }

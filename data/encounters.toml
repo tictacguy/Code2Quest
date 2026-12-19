@@ -4,7 +4,7 @@
 
 [[table]]
 id = "vale"
-steps = 22
+steps = 18
 backdrop = "bd_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
@@ -62,7 +62,7 @@ groups = [
 
 [[table]]
 id = "vale_hills"
-steps = 20
+steps = 16
 backdrop = "bd_hills"
 groups = [
   { enemies = ["burrowtusk"], weight = 3 },
@@ -75,7 +75,7 @@ groups = [
 
 [[table]]
 id = "vale_heath"
-steps = 20
+steps = 16
 backdrop = "bd_vale"
 groups = [
   { enemies = ["thornwolf"], weight = 3 },
@@ -87,7 +87,7 @@ groups = [
 
 [[table]]
 id = "vale_marsh"
-steps = 18
+steps = 14
 backdrop = "bd_marsh"
 groups = [
   { enemies = ["stiltwader"], weight = 3 },
@@ -99,7 +99,7 @@ groups = [
 
 [[table]]
 id = "vale_ruins"
-steps = 20
+steps = 15
 backdrop = "bd_ruins"
 groups = [
   { enemies = ["mossback"], weight = 3 },
@@ -111,7 +111,7 @@ groups = [
 
 [[table]]
 id = "vale_pasture"
-steps = 20
+steps = 15
 backdrop = "bd_pasture"
 groups = [
   { enemies = ["crag_ram"], weight = 3 },
@@ -124,7 +124,7 @@ groups = [
 
 [[table]]
 id = "vale_hollow_road"
-steps = 16
+steps = 13
 backdrop = "bd_forest"
 groups = [
   { enemies = ["barkstag"], weight = 3 },

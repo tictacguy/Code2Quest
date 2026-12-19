@@ -1,0 +1,7 @@
+# Battle and growth numbers. Anything left out keeps the engine's default
+# (src/content/formulas.rs).
+
+# Running away. The first try never drops below escape_min, however fast the enemies, and every
+# failed try adds escape_per_try, so a party that keeps trying gets out.
+escape_min = 0.35
+escape_per_try = 0.25
