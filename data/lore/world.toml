@@ -59,7 +59,7 @@ certainty = "incomplete"
 [[entry]]
 id = "rootmother"
 section = "People"
-title = "The Rootmother"
+title = "Vaedris, Lantern of the Deep Roots"
 text = "The spirit of the oldest stump in the hollow wood. She sleeps by day and wakes at dusk, and she remembers the scribes, the Tidewright and the first barley. She gives ANIMA, the rune of the soul, only to those who can stand before her."
 certainty = "rumor"
 
@@ -73,6 +73,6 @@ certainty = "incomplete"
 [[entry]]
 id = "warden"
 section = "Bestiary notes"
-title = "The Archive Warden"
+title = "Orrimund, Keeper of the First Leaf"
 text = "A guardian built from the Archive's own tablets. It reads its opponents, and when a party leans on one trick it shifts to meet it: warding against a favoured element, hunting the healer, breaking a guard that is always raised. Change tactics often. It always gives a sign before it adapts."
 certainty = "observation"

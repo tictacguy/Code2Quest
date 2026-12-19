@@ -101,7 +101,7 @@ start = "a"
 
 [scene.nodes.a]
 say = [[
-  "The Rootmother settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
+  "Vaedris settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
   "\"Good. You fight like he did. Badly at first, then all at once.\"",
   "A knot of root unwinds from her side and drops into your hands, still warm, still beating. With it falls a sheet of paper, damp and soft as cloth.",
   "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",
