@@ -21,8 +21,8 @@ news = "una carovana di mercanti è salita per la strada della valle con sale, s
 
 [[event]]
 id = "lantern_vigil"
-title = "Veglia notturna alla Cappella della Lanterna"
-news = "stanotte la cappella tiene una veglia, e sono tutti i benvenuti"
+title = "Lampade accese tutta la notte alla Fonte"
+news = "stanotte alla Fonte restano accese tutte le lampade e i bagni aperti, e sono tutti i benvenuti"
 
 [[event]]
 id = "archive_tremor"
