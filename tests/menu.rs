@@ -158,3 +158,47 @@ fn the_art_pictures_every_item_and_every_kind() {
         assert!(items.frame(kind).is_some(), "a picture for {kind}");
     }
 }
+
+#[test]
+fn the_world_behind_the_menu_and_the_shop_darkens_and_the_side_panel_does_not() {
+    use code2quest::app::{DIM_BEHIND, town};
+    use code2quest::render::{Rgb, png};
+    let mut app = village();
+    app.surface.set_cell_size((png::CW as u32, png::CH as u32));
+    let shot = |app: &App| {
+        let buf = demo::render(app, 227, 64);
+        png::browser_shot(
+            &buf,
+            &app.surface.take_layers(),
+            &app.surface.take_veils(),
+            1,
+        )
+    };
+    let before = shot(&app);
+    // The map's top left corner lies outside both windows; the side panel is on the right.
+    let (map, side) = ((2, 2), (before.width - 40, 300));
+    let dark = |c: Rgb| c.lerp(Rgb(0, 0, 0), DIM_BEHIND);
+    app.press(Act::Menu);
+    let open = shot(&app);
+    assert_eq!(
+        open.get(map.0, map.1),
+        dark(before.get(map.0, map.1)),
+        "the map behind the menu"
+    );
+    assert_eq!(
+        open.get(side.0, side.1),
+        before.get(side.0, side.1),
+        "the side panel"
+    );
+    app.press(Act::Cancel);
+    assert!(menu(&app).is_none(), "the menu is closed");
+    let sh = town::Shop::new(&app, "brannock_forge");
+    app.stack.push(Mode::Shop(Box::new(sh)));
+    let shop = shot(&app);
+    assert_eq!(
+        shop.get(map.0, map.1),
+        dark(before.get(map.0, map.1)),
+        "the map behind the shop"
+    );
+    assert_eq!(shop.get(side.0, side.1), before.get(side.0, side.1));
+}

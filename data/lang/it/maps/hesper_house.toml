@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/hesper_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "hesper_house"
+name = "Casa di Hesper"
+region = "Valle di Thornwick"

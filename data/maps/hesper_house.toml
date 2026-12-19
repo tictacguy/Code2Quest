@@ -1,0 +1,37 @@
+# Hesper's house: a hearth, a cupboard, a table and two beds.
+
+id = "hesper_house"
+name = "Hesper's House"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [46, 21] }
+
+grid = '''
+#########
+#o#C#&#o#
+#.......#
+#b.123.T#
+#b.789.h#
+#P.....x#
+####_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"." = "floor_wood"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"C" = "cupboard"
+"P" = "plant"
+"T" = "table_set"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair"
+"o" = "window"
+"x" = "crate"

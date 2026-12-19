@@ -1,12 +1,15 @@
 //! Things to examine: a sign with a scene plays it on Confirm while its condition holds,
-//! also on a tile that blocks the way, and is read as plain text afterwards. `--check`
-//! refuses signs that would do nothing or point at a missing scene.
+//! also on a tile that blocks the way, and is read as plain text afterwards. With no sign
+//! at the spot, the kind of tile may have its own text in `data/examine.toml`. `--check`
+//! refuses signs that would do nothing or point at a missing scene, and texts for tiles
+//! that do not exist.
 
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::game::state::Dir;
 use code2quest::input::{Act, Keymap};
+use code2quest::lang::Lang;
 use code2quest::render::Art;
 
 const MAP: &str = "data/maps/hal_house.toml";
@@ -60,9 +63,13 @@ fn load(extra: &[(&str, &str)]) -> Result<Content, Vec<String>> {
 }
 
 fn app() -> App {
+    app_in(Lang::En)
+}
+
+fn app_in(lang: Lang) -> App {
     let a = assets(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]);
     let art = Art::load(&a).expect("art loads");
-    let content = Content::load(&a, &art).expect("content loads");
+    let content = Content::load_lang(&a, &art, lang).expect("content loads");
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
     let ctx = Ctx::new(art, content, Settings::default(), keys);
     let mut app = App::new(ctx);
@@ -179,4 +186,90 @@ fn check_refuses_signs_that_cannot_work() {
         );
     }
     load(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]).expect("valid signs pass");
+}
+
+/// The start of the first line written for bookshelves, as the content gives it (the
+/// text box may wrap the rest).
+fn shelf_line(app: &App) -> String {
+    let lines = app.ctx.content.examine.get("bookshelf");
+    let first = lines
+        .and_then(|l| l.first())
+        .expect("bookshelves have a text");
+    first.chars().take(20).collect()
+}
+
+#[test]
+fn a_shelf_with_no_sign_says_what_its_kind_says() {
+    for lang in [Lang::En, Lang::It] {
+        let mut app = app_in(lang);
+        let want = shelf_line(&app);
+        // (3, 1) is a plain bookshelf; (6, 1) has a sign, which comes first.
+        face_shelf(&mut app, 3);
+        app.press(Act::Confirm);
+        assert_eq!(top(&app), "talk", "{lang:?}: the shelf answers");
+        let text = screen_text(&mut app);
+        assert!(text.contains(&want), "{lang:?}: {want:?} in {text}");
+        close_talk(&mut app);
+
+        face_shelf(&mut app, 6);
+        app.press(Act::Confirm);
+        let text = screen_text(&mut app);
+        assert!(!text.contains(&want), "{lang:?}: the sign comes first");
+        close_talk(&mut app);
+    }
+    let it = app_in(Lang::It);
+    assert_ne!(
+        shelf_line(&app()),
+        shelf_line(&it),
+        "the Italian is its own"
+    );
+}
+
+#[test]
+fn a_hidden_chest_once_emptied_is_a_shelf_again() {
+    let mut app = app();
+    let want = shelf_line(&app);
+    face_shelf(&mut app, 2);
+    app.press(Act::Confirm);
+    let text = screen_text(&mut app);
+    assert!(text.contains("tucked away"), "{text}");
+    close_talk(&mut app);
+    app.press(Act::Confirm);
+    let text = screen_text(&mut app);
+    assert!(text.contains(&want), "{text}");
+    close_talk(&mut app);
+}
+
+#[test]
+fn check_refuses_texts_for_tiles_that_are_not_there() {
+    let cases = [
+        (
+            "data/examine.toml",
+            "[tiles.no_such_tile]\ntext = [\"Hm.\"]\n",
+            "no_such_tile is not a tile",
+        ),
+        (
+            "data/examine.toml",
+            "[tiles.sand]\ntext = []\n",
+            "needs its text",
+        ),
+        (
+            "data/lang/it/examine.toml",
+            "[tiles.sand]\ntext = [\"Sabbia.\"]\n",
+            "not in the English file",
+        ),
+    ];
+    for (path, text, want) in cases {
+        let a = assets(&[(path, text)]);
+        let art = Art::load(&a).expect("art loads");
+        let errors = Content::load_lang(&a, &art, Lang::It)
+            .err()
+            .unwrap_or_default();
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.contains("examine") && e.contains(want)),
+            "{text:?} in {path} should fail with {want:?}, got {errors:?}"
+        );
+    }
 }
