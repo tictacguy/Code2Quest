@@ -8,7 +8,7 @@
 //! integrity check at startup, the newest good backup is restored and the damaged file is kept
 //! aside for inspection.
 
-use super::{SlotInfo, now};
+use super::{Recovered, SlotInfo, now};
 use crate::content::script::QuestPhase;
 use crate::game::state::{BestiaryEntry, QuestState, SAVE_VERSION};
 use crate::game::{Character, Dir, GameState, GameTime};
@@ -128,7 +128,7 @@ pub struct Store {
     conn: Connection,
     path: Option<PathBuf>,
     /// Set when a damaged file was replaced by a backup at open time.
-    pub recovered: Option<String>,
+    pub recovered: Option<Recovered>,
     last_backup: u64,
 }
 
@@ -145,18 +145,19 @@ impl Store {
             let _ = std::fs::remove_file(dir.join("saves.db-shm"));
             if let Some(b) = Self::backups(dir).into_iter().next_back() {
                 std::fs::copy(&b, &path).map_err(|e| SaveError::Data(e.to_string()))?;
-                recovered = Some(format!(
-                    "The save file was damaged. It was moved to {} and the backup from {} was restored.",
-                    aside.display(),
-                    b.file_name()
-                        .map(|n| n.to_string_lossy().to_string())
-                        .unwrap_or_default()
-                ));
+                recovered = Some(Recovered {
+                    aside: aside.display().to_string(),
+                    backup: Some(
+                        b.file_name()
+                            .map(|n| n.to_string_lossy().to_string())
+                            .unwrap_or_default(),
+                    ),
+                });
             } else {
-                recovered = Some(format!(
-                    "The save file was damaged and moved to {}. No backup was available.",
-                    aside.display()
-                ));
+                recovered = Some(Recovered {
+                    aside: aside.display().to_string(),
+                    backup: None,
+                });
             }
         }
         let conn = Connection::open(&path)?;

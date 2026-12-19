@@ -382,7 +382,9 @@
       const imports = { env: { c2q_now_ms: () => Date.now() } };
       const { instance } = await WebAssembly.instantiateStreaming(fetch("code2quest.wasm"), imports);
       const g = instance.exports;
-      if (g.c2q_start() !== 1) {
+      const tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      const italian = tag.toLowerCase().startsWith("it") ? 1 : 0;
+      if (g.c2q_start(italian) !== 1) {
         throw new Error("the game content did not load");
       }
       game = g;

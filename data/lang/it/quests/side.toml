@@ -1,0 +1,37 @@
+# Italiano, sopra data/quests/side.toml. Solo id e testi: il resto viene dal file inglese.
+[[quest]]
+id = "tidewright_pages"
+title = "Le pagine del Leggimaree"
+description = "Nell ha conservato per quarant'anni una pagina del diario del Leggimaree. Le altre sono sparse per la Valle. Portagliele tutte e sei."
+objectives = [
+  { id = "p1", text = "Pagina I" },
+  { id = "p2", text = "Pagina II" },
+  { id = "p3", text = "Pagina III" },
+  { id = "p4", text = "Pagina IV" },
+  { id = "p5", text = "Pagina V" },
+  { id = "p6", text = "Pagina VI" },
+]
+
+[[quest]]
+id = "rook_remedy"
+title = "Un rimedio per Rook"
+description = "Il figlio di Rook ha la tosse da cantina. Fratello Fenn può preparare un impiastro, ma gli servono tre cappelli di cupofungo."
+objectives = [
+  { id = "caps", text = "Raccogli cappelli di cupofungo" },
+]
+
+[[quest]]
+id = "fallen_crate"
+title = "La cassa caduta"
+description = "Una cassa è caduta dal carro di Pell vicino al ponte sul fiume. Pell vorrebbe riaverla prima che la trovi qualcun altro."
+objectives = [
+  { id = "crate", text = "Trova la cassa di Pell vicino al ponte" },
+]
+
+[[quest]]
+id = "wolves_fold"
+title = "Lupi all'ovile"
+description = "I lupi spinosi continuano a portarsi via le pecore di Hesper. Vuole che qualcuno ne sistemi tre."
+objectives = [
+  { id = "wolves", text = "Sconfiggi i lupi spinosi" },
+]

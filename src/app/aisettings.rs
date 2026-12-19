@@ -11,6 +11,7 @@ use crate::ai::config::{PROVIDERS, host_of};
 use crate::ai::{AiConfig, Mode as AiMode};
 use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
+use crate::lang::{tr, trf};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -69,6 +70,15 @@ const CREATIVITY: [(f32, &str); 4] = [
     (0.7, "lively"),
     (0.9, "playful"),
 ];
+/// A creativity setting as the player reads it.
+fn creativity_name(id: &str) -> &'static str {
+    match id {
+        "steady" => tr("steady"),
+        "measured" => tr("measured"),
+        "playful" => tr("playful"),
+        _ => tr("lively"),
+    }
+}
 const WAITS: [u64; 4] = [2, 4, 6, 10];
 /// (json_mode, stream) for the OpenAI-compatible answer format.
 const FORMATS: [(bool, bool); 4] = [(true, false), (true, true), (false, false), (false, true)];
@@ -96,8 +106,8 @@ fn step<T: PartialEq + Copy>(list: &[T], now: T, d: i32) -> T {
 
 fn provider_name(p: &str) -> &'static str {
     match p {
-        "openai" => "OpenAI-compatible",
-        _ => "Ollama (local)",
+        "openai" => tr("OpenAI-compatible"),
+        _ => tr("Ollama (local)"),
     }
 }
 
@@ -142,14 +152,14 @@ impl AiSettings {
                 let mut cfg = app.ai.cfg.clone();
                 match (field, cfg.provider.as_str()) {
                     (Field::Model, _) if value.is_empty() => {
-                        self.note = "A model name can't be empty.".into();
+                        self.note = tr("A model name can't be empty.").into();
                         return;
                     }
                     (Field::Model, "openai") => cfg.openai.model = value,
                     (Field::Model, _) => cfg.model = value,
                     (Field::Endpoint, provider) => {
                         if !(value.starts_with("http://") || value.starts_with("https://")) {
-                            self.note = "An endpoint starts with http:// or https://".into();
+                            self.note = tr("An endpoint starts with http:// or https://").into();
                             return;
                         }
                         if provider == "openai" {
@@ -159,7 +169,7 @@ impl AiSettings {
                         }
                     }
                 }
-                self.note = "Saved; checking...".into();
+                self.note = tr("Saved; checking...").into();
                 self.apply(app, cfg);
             }
             _ => {}
@@ -175,11 +185,11 @@ impl AiSettings {
                     self.asking = false;
                     let dir = app.ctx.dir.clone();
                     app.ai.reconfigure(cfg, dir.as_deref());
-                    self.note = "Cloud AI on; checking...".into();
+                    self.note = tr("Cloud AI on; checking...").into();
                 }
                 Some(Act::Cancel | Act::Menu) => {
                     self.asking = false;
-                    self.note = "Cloud AI stays off; the game uses its written text.".into();
+                    self.note = tr("Cloud AI stays off; the game uses its written text.").into();
                 }
                 _ => {}
             }
@@ -238,9 +248,9 @@ impl AiSettings {
             }
             Row::Key => {
                 if act == Some(Act::Confirm) {
-                    self.note = format!(
-                        "Keys are read from {} when the game starts; they are never saved.",
-                        cfg.key_env().unwrap_or_default()
+                    self.note = trf(
+                        "Keys are read from {var} when the game starts; they are never saved.",
+                        &[("var", cfg.key_env().unwrap_or_default())],
                     );
                 }
                 return Flow::Stay;
@@ -275,7 +285,7 @@ impl AiSettings {
                         self.asking = true;
                     } else {
                         app.ai.orch.check();
-                        self.note = "Checking the connection...".into();
+                        self.note = tr("Checking the connection...").into();
                     }
                 }
                 return Flow::Stay;
@@ -283,7 +293,7 @@ impl AiSettings {
             Row::Defaults => {
                 if act == Some(Act::Confirm) {
                     cfg = toml::from_str(crate::ai::config::DEFAULTS).unwrap_or_default();
-                    self.note = "Defaults restored.".into();
+                    self.note = tr("Defaults restored.").into();
                 } else {
                     return Flow::Stay;
                 }
@@ -301,8 +311,8 @@ impl AiSettings {
         }
         let rows = rows(cfg);
         let rect = ui::centered(area, 66, rows.len() as u16 + 8);
-        let inner = t.frame(buf, rect, "AI Configuration");
-        let on = |b: bool| if b { "on" } else { "off" }.to_string();
+        let inner = t.frame(buf, rect, tr("AI Configuration"));
+        let on = |b: bool| if b { tr("on") } else { tr("off") }.to_string();
         let creativity = CREATIVITY
             .iter()
             .min_by(|a, b| {
@@ -310,67 +320,83 @@ impl AiSettings {
                     .abs()
                     .total_cmp(&(b.0 - cfg.temperature).abs())
             })
-            .map(|c| c.1)
-            .unwrap_or("lively");
+            .map(|c| creativity_name(c.1))
+            .unwrap_or(tr("lively"));
         let editing = |f: Field| match &self.editing {
             Some((field, text)) if *field == f => Some(format!("{text}_")),
             _ => None,
         };
-        for (k, row) in rows.iter().enumerate() {
-            let (label, value) = match row {
-                Row::Enabled => ("AI", on(cfg.enabled)),
-                Row::Provider => ("Provider", provider_name(&cfg.provider).into()),
+        let items: Vec<(&str, String)> = rows
+            .iter()
+            .map(|row| match row {
+                Row::Enabled => (tr("AI"), on(cfg.enabled)),
+                Row::Provider => (tr("Provider"), provider_name(&cfg.provider).into()),
                 Row::Model => (
-                    "Model",
+                    tr("Model"),
                     editing(Field::Model).unwrap_or_else(|| match cfg.model_name() {
-                        "" => "(none yet: Enter to type one)".into(),
+                        "" => tr("(none yet: Enter to type one)").into(),
                         m => m.into(),
                     }),
                 ),
                 Row::Endpoint => (
-                    "Endpoint",
+                    tr("Endpoint"),
                     editing(Field::Endpoint).unwrap_or_else(|| cfg.endpoint()),
                 ),
                 Row::Key => {
                     let var = cfg.key_env().unwrap_or_default();
                     let state = if cfg.has_key() {
-                        "present"
+                        tr("present")
                     } else {
-                        "missing (fine for local servers)"
+                        tr("missing (fine for local servers)")
                     };
-                    ("API key", format!("{state}, from {var}"))
+                    (
+                        tr("API key"),
+                        trf("{state}, from {var}", &[("state", state), ("var", var)]),
+                    )
                 }
                 Row::Format => (
-                    "Answer format",
+                    tr("Answer format"),
                     format!(
                         "{}, {}",
                         if cfg.openai.json_mode {
-                            "JSON mode"
+                            tr("JSON mode")
                         } else {
-                            "plain text"
+                            tr("plain text")
                         },
                         if cfg.openai.stream {
-                            "streamed"
+                            tr("streamed")
                         } else {
-                            "all at once"
+                            tr("all at once")
                         }
                     ),
                 ),
                 Row::Tokens => (
-                    "Longest answer",
-                    format!("{} tokens", cfg.max_output_tokens),
+                    tr("Longest answer"),
+                    trf("{n} tokens", &[("n", &cfg.max_output_tokens.to_string())]),
                 ),
-                Row::Creativity => ("Creativity", creativity.into()),
-                Row::Wait => ("Wait for lines", format!("{} s", cfg.dialogue_wait_seconds)),
-                Row::Dialogue => ("Small talk", on(cfg.tasks.npc_dialogue)),
-                Row::Reactions => ("Reactions", on(cfg.tasks.npc_reaction)),
-                Row::Memories => ("Memory summaries", on(cfg.tasks.memory_consolidation)),
-                Row::Tales => ("Chronicle tales", on(cfg.tasks.event_narration)),
-                Row::Banter => ("Companion banter", on(cfg.tasks.party_interactions)),
-                Row::Test => ("Test connection", String::new()),
-                Row::Defaults => ("Restore defaults", String::new()),
-            };
-            let mut line = t.row(format!("{label:<18}"), k == self.cursor, true);
+                Row::Creativity => (tr("Creativity"), creativity.into()),
+                Row::Wait => (
+                    tr("Wait for lines"),
+                    format!("{} s", cfg.dialogue_wait_seconds),
+                ),
+                Row::Dialogue => (tr("Small talk"), on(cfg.tasks.npc_dialogue)),
+                Row::Reactions => (tr("Reactions"), on(cfg.tasks.npc_reaction)),
+                Row::Memories => (tr("Memory summaries"), on(cfg.tasks.memory_consolidation)),
+                Row::Tales => (tr("Chronicle tales"), on(cfg.tasks.event_narration)),
+                Row::Banter => (tr("Companion banter"), on(cfg.tasks.party_interactions)),
+                Row::Test => (tr("Test connection"), String::new()),
+                Row::Defaults => (tr("Restore defaults"), String::new()),
+            })
+            .collect();
+        // Values line up after the longest label in the language of the moment.
+        let w = items
+            .iter()
+            .map(|(l, _)| l.chars().count() + 2)
+            .max()
+            .unwrap_or(0)
+            .max(18);
+        for (k, (label, value)) in items.into_iter().enumerate() {
+            let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
             if !value.is_empty() {
                 line.spans.push(Span::styled(value, t.accent()));
             }
@@ -378,28 +404,43 @@ impl AiSettings {
         }
         let y = inner.y + rows.len() as u16 + 1;
         let (status, style) = match app.ai.orch.mode() {
-            AiMode::Offline => ("Off: the game uses its written text.".to_string(), t.dim()),
-            AiMode::Checking => ("Checking the model...".to_string(), t.dim()),
-            AiMode::Ready { label } if cfg.leaves_machine() => {
-                (format!("Cloud AI: {label} is answering."), t.good())
-            }
-            AiMode::Ready { label } => (format!("AI mode: {label} is answering."), t.good()),
-            AiMode::Fallback(why) => (format!("Fallback mode (written text): {why}"), t.bad()),
+            AiMode::Offline => (
+                tr("Off: the game uses its written text.").to_string(),
+                t.dim(),
+            ),
+            AiMode::Checking => (tr("Checking the model...").to_string(), t.dim()),
+            AiMode::Ready { label } if cfg.leaves_machine() => (
+                trf("Cloud AI: {label} is answering.", &[("label", &label)]),
+                t.good(),
+            ),
+            AiMode::Ready { label } => (
+                trf("AI mode: {label} is answering.", &[("label", &label)]),
+                t.good(),
+            ),
+            AiMode::Fallback(why) => (
+                trf("Fallback mode (written text): {why}", &[("why", &why)]),
+                t.bad(),
+            ),
         };
         buf.set_stringn(inner.x, y, status, inner.width as usize, style);
         let st = &app.ai.orch.stats;
-        let stats = format!(
-            "Requests {}  answered {}  cached {}  failed {}",
-            st.requests, st.completed, st.cache_hits, st.failed
+        let stats = trf(
+            "Requests {requests}  answered {answered}  cached {cached}  failed {failed}",
+            &[
+                ("requests", &st.requests.to_string()),
+                ("answered", &st.completed.to_string()),
+                ("cached", &st.cache_hits.to_string()),
+                ("failed", &st.failed.to_string()),
+            ],
         );
         buf.set_stringn(inner.x, y + 1, stats, inner.width as usize, t.dim());
         if !self.note.is_empty() {
             buf.set_stringn(inner.x, y + 2, &self.note, inner.width as usize, t.text());
         }
         let help = if self.editing.is_some() {
-            "Type, Enter to save, Esc to cancel."
+            tr("Type, Enter to save, Esc to cancel.")
         } else {
-            "Left/Right to change, Enter to type or run. Saved automatically."
+            tr("Left/Right to change, Enter to type or run. Saved automatically.")
         };
         buf.set_line(
             inner.x,
@@ -421,24 +462,29 @@ impl AiSettings {
         let rect = ui::centered(area, 60, 15);
         Clear.render(rect, buf);
         buf.set_style(rect, t.base());
-        let inner = t.frame(buf, rect, "Cloud AI");
+        let inner = t.frame(buf, rect, tr("Cloud AI"));
         let lines = vec![
             Line::styled(
-                format!("{} at {host}", provider_name(&cfg.provider)),
+                trf(
+                    "{provider} at {host}",
+                    &[("provider", provider_name(&cfg.provider)), ("host", host)],
+                ),
                 t.gold(),
             ),
             Line::default(),
             Line::styled(
-                "To write a line, the game sends this server the context of the \
-                 conversation: who is speaking, what they remember, recent events and your \
-                 choices. That text leaves this computer, and the provider's own terms and \
-                 prices apply. Save files are never sent, and the key only goes to this server.",
+                tr(
+                    "To write a line, the game sends this server the context of the conversation: who is speaking, what they remember, recent events and your choices. That text leaves this computer, and the provider's own terms and prices apply. Save files are never sent, and the key only goes to this server.",
+                ),
                 t.text(),
             ),
             Line::default(),
-            Line::styled("Local Ollama keeps everything on this computer.", t.dim()),
+            Line::styled(
+                tr("Local Ollama keeps everything on this computer."),
+                t.dim(),
+            ),
             Line::default(),
-            Line::styled("Enter: use it   Esc: not now", t.accent()),
+            Line::styled(tr("Enter: use it   Esc: not now"), t.accent()),
         ];
         Paragraph::new(lines)
             .wrap(Wrap { trim: true })

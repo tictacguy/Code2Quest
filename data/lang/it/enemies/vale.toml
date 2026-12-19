@@ -1,0 +1,72 @@
+# Italiano, sopra data/enemies/vale.toml. Solo id e testi: il resto viene dal file inglese.
+[[enemy]]
+id = "bramblehog"
+name = "Rovospino"
+species = "Bestia"
+habitat = "Campi d'orzo e siepi della Valle"
+diet = "Orzo, radici, qualunque cosa resti in un sacco"
+description = "Un cinghiale le cui setole sono diventate un rovo vivo. I contadini lo odiano: i rovi continuano a crescere anche quando la bestia non c'è più, ed è per questo che le siepi sono così fitte."
+
+[[enemy]]
+id = "gnawer"
+name = "Rosicchione"
+species = "Parassita"
+habitat = "Cantine, granai, tane di goblin"
+diet = "Grano, corde, candele, stivali"
+description = "Un ratto da cantina grosso come un cane da pastore, con le orecchie sbrecciate dalle zuffe con i suoi simili. Se non curi il suo morso, fa infezione."
+
+[[enemy]]
+id = "copperbeak"
+name = "Beccorame"
+species = "Uccello"
+habitat = "Prati aperti, pali dei recinti, la vecchia torre di guardia"
+diet = "Scarabei, cose luccicanti"
+description = "Un uccellaccio blu e pesante con un becco di rame vero. Con la pioggia diventa verde, e forse è per questo che i beccorame odiano bagnarsi."
+
+[[enemy]]
+id = "gloomcap"
+name = "Cupofungo"
+species = "Fungo"
+habitat = "Ombra umida, cantine, le sale allagate dell'Archivio"
+diet = "Marciume, e i sogni di chiunque si addormenti lì vicino"
+description = "Un fungo che si è alzato e si è messo a camminare, e sembra già stufo. Le sue spore fanno addormentare. I guaritori della Cappella ne bollono i cappelli per farne un impiastro che estrae il veleno."
+
+[[enemy]]
+id = "mire_wisp"
+name = "Fuoco fatuo della palude"
+species = "Spirito"
+habitat = "La Valle dopo il tramonto, i margini della palude"
+diet = "Olio da lampada, calore, solitudine"
+description = "Una fiamma verde che fluttua, con un faccino triste. Nella Valle dicono che un fuoco fatuo sia una lanterna lasciata accesa per qualcuno che non è mai tornato a casa. Escono solo di notte."
+
+[[enemy]]
+id = "thornwolf"
+name = "Lupo spinoso"
+species = "Bestia"
+habitat = "Margini dei boschi, il Bosco Cavo"
+diet = "Pecore, quando il pastore non guarda"
+description = "Un lupo grigio e magro con il pelo indurito come corteccia e una cresta di spine lungo la schiena. I branchi cacciano ululando per farsi coraggio a vicenda."
+
+[[enemy]]
+id = "mudscrap"
+name = "Fangorotto"
+species = "Goblin"
+habitat = "I Cunicoli dei Fangorotti, sotto le colline a sud"
+diet = "Qualunque cosa ci fosse nel sacco"
+description = "Un piccolo goblin spazzino con una pentola per elmo, che si trascina dietro un sacco di cianfrusaglie rubate. Per i Fangorotti tutto ciò che luccica spetta a loro di diritto, e tutto ciò che non luccica è il pranzo."
+
+[[enemy]]
+id = "rust_sentinel"
+name = "Sentinella arrugginita"
+species = "Costrutto"
+habitat = "L'Archivio Sommerso"
+diet = "Nessuna"
+description = "Una vecchia armatura vuota, mossa da una runa verde acqua che le arde nel petto. Percorre ancora la ronda che le fu assegnata secoli fa, e non ama le visite."
+
+[[enemy]]
+id = "inkling"
+name = "Inchiostrino"
+species = "Spirito"
+habitat = "Le sale di lettura dell'Archivio"
+diet = "Parole mai lette"
+description = "Inchiostro versato che si è alzato in piedi, si è fatto troppi occhi e ha cominciato a leggere. Gli inchiostrini sono ciò che diventa una biblioteca che nessuno visita. Odiano la luce."

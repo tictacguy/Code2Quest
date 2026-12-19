@@ -1,0 +1,35 @@
+# Italiano, sopra data/factions.toml. Solo id e testi: il resto viene dal file inglese.
+[[faction]]
+id = "thornwick"
+name = "Thornwick"
+label = "Villaggio"
+leader = "Anziano Hal"
+goal = "Portare a casa l'orzo e tenere al sicuro le greggi tutto l'anno."
+
+[[faction]]
+id = "chapel"
+name = "Cappella della Lanterna"
+label = "Ordine"
+leader = "Maelis"
+goal = "Tenere accesa la lanterna e in piedi i malati."
+
+[[faction]]
+id = "collegium"
+name = "Il Collegium"
+label = "Accademia"
+leader = "il Rettore, molto lontano da qui"
+goal = "Recuperare ciò che l'Archivio Sommerso custodisce ancora, prima che vada perduto."
+
+[[faction]]
+id = "saltmere"
+name = "Saltmere"
+label = "Isola"
+leader = "il consiglio del porto"
+goal = "Pescare, rammendare e aspettare quelli che la luce si è presa."
+
+[[faction]]
+id = "mudscrap"
+name = "I Fangorotti"
+label = "Banda di goblin"
+leader = "Re Pentolone Grubb"
+goal = "Prendere tutto ciò che luccica, che si mangia o che resta fuori la notte."

@@ -1,7 +1,7 @@
 //! No saves: the online version runs in a browser tab and keeps nothing. The game never
 //! opens a `Store` there, so these only exist for the code that would use one.
 
-use super::SlotInfo;
+use super::{Recovered, SlotInfo};
 use crate::game::GameState;
 use std::path::PathBuf;
 
@@ -17,7 +17,7 @@ impl std::fmt::Display for SaveError {
 }
 
 pub struct Store {
-    pub recovered: Option<String>,
+    pub recovered: Option<Recovered>,
 }
 
 impl Store {

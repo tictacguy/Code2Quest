@@ -7,9 +7,11 @@
 pub mod anim;
 pub mod defs;
 pub mod formulas;
+pub mod overlay;
 pub mod script;
 
 use crate::assets::Assets;
+use crate::lang::Lang;
 use crate::render::Art;
 pub use anim::Anim;
 pub use defs::*;
@@ -75,6 +77,10 @@ pub struct Content {
     pub chapters: Vec<ChapterDef>,
     /// Problems that do not stop the game, printed by `--check`.
     pub warnings: Vec<String>,
+    /// The language the text was loaded in.
+    pub lang: Lang,
+    /// Texts the player reads that are still in English in this language.
+    pub untranslated: usize,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -124,6 +130,43 @@ struct ListFile<T> {
         alias = "chapter"
     )]
     entries: Vec<T>,
+}
+
+/// The English file at `path` with its translation laid over it, as text to read; `None` to
+/// read the English as it is. Counts the texts left in English.
+fn translate(
+    path: &str,
+    english: &str,
+    over: Option<&str>,
+    prefix: &str,
+    untranslated: &mut usize,
+    errors: &mut Vec<String>,
+) -> Option<String> {
+    // A file that does not parse is reported when it is read.
+    let mut base: toml::Value = toml::from_str(english).ok()?;
+    let total = overlay::count_texts(&base);
+    let Some(over) = over else {
+        *untranslated += total;
+        return None;
+    };
+    let over_path = format!("{prefix}{}", path.trim_start_matches("data/"));
+    let over: toml::Value = match toml::from_str(over) {
+        Ok(v) => v,
+        Err(e) => {
+            errors.push(format!("{over_path}: {e}"));
+            *untranslated += total;
+            return None;
+        }
+    };
+    let done = overlay::apply(&mut base, over, &over_path, errors);
+    *untranslated += total.saturating_sub(done);
+    match toml::to_string(&base) {
+        Ok(text) => Some(text),
+        Err(e) => {
+            errors.push(format!("{over_path}: {e}"));
+            None
+        }
+    }
 }
 
 fn parse_list<T: for<'de> Deserialize<'de>>(
@@ -214,15 +257,54 @@ impl Content {
             .unwrap_or_else(|| panic!("unknown map {id} (content was validated)"))
     }
 
-    /// Load and validate all content. `art` is used to check sprite references.
+    /// Load and validate all content, in English. `art` is used to check sprite references.
     pub fn load(assets: &Assets, art: &Art) -> Result<Content, Vec<String>> {
+        Self::load_lang(assets, art, Lang::En)
+    }
+
+    /// Load and validate all content with its text in `lang`: each file under
+    /// `data/lang/<code>/` is laid over its English file first (see [`overlay`]).
+    pub fn load_lang(assets: &Assets, art: &Art, lang: Lang) -> Result<Content, Vec<String>> {
         let mut errors = Vec::new();
-        let mut c = Content::default();
+        let mut c = Content {
+            lang,
+            ..Content::default()
+        };
+        let prefix = format!("data/lang/{}/", lang.code());
+        if lang != Lang::En {
+            for (path, _) in assets.under(&prefix, ".toml") {
+                let rel = &path[prefix.len()..];
+                if rel != "ui.toml" && assets.get(&format!("data/{rel}")).is_none() {
+                    errors.push(format!("{path}: there is no data/{rel} to translate"));
+                }
+            }
+        }
 
         let mut raw_maps = Vec::new();
         let mut anims = BTreeMap::new();
         for (path, text) in assets.under("data/", ".toml") {
+            if path.starts_with("data/lang/") {
+                continue;
+            }
             let name = path.trim_start_matches("data/");
+            let translated;
+            let text = match lang {
+                Lang::En => text,
+                _ => match translate(
+                    path,
+                    text,
+                    assets.get(&format!("{prefix}{name}")),
+                    &prefix,
+                    &mut c.untranslated,
+                    &mut errors,
+                ) {
+                    Some(t) => {
+                        translated = t;
+                        translated.as_str()
+                    }
+                    None => text,
+                },
+            };
             let folder = name.split('/').next().unwrap_or("");
             match (folder, name) {
                 (_, "classes.toml") => {

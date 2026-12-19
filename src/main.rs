@@ -48,6 +48,13 @@ fn main() {
                     for w in &c.warnings {
                         println!("warning: {w}");
                     }
+                    if let Err(errors) = check_translations(&ctx) {
+                        for e in &errors {
+                            eprintln!("{e}");
+                        }
+                        eprintln!("{} translation error(s)", errors.len());
+                        std::process::exit(1);
+                    }
                 }
                 Err(errors) => {
                     for e in &errors {
@@ -80,7 +87,7 @@ fn main() {
         eprintln!("cannot create the data folder {}: {e}", dir.display());
     }
     init_log(&dir);
-    let ctx = match Ctx::boot(Some(dir)) {
+    let mut ctx = match Ctx::boot(Some(dir)) {
         Ok(ctx) => ctx,
         Err(errors) => {
             for e in &errors {
@@ -89,6 +96,7 @@ fn main() {
             std::process::exit(1);
         }
     };
+    ctx.set_system_lang(code2quest::lang::Lang::system());
     if let Err(e) = browser(ctx, port, open) {
         eprintln!("code2quest: {e}");
         std::process::exit(1);
@@ -160,4 +168,33 @@ fn init_log(dir: &std::path::Path) {
         .with_ansi(false)
         .with_max_level(tracing::Level::INFO)
         .try_init();
+}
+
+/// Load the content in every other language too, and say how much is left in English.
+fn check_translations(ctx: &Ctx) -> Result<(), Vec<String>> {
+    use code2quest::lang::{self, Lang};
+    let assets = code2quest::assets::Assets::load().map_err(|e| vec![format!("content: {e}")])?;
+    let mut errors = Vec::new();
+    for l in Lang::ALL.into_iter().filter(|l| *l != Lang::En) {
+        let path = lang::ui_path(l);
+        if let Some(text) = assets.get(&path)
+            && let Err(e) = lang::Strings::parse(text)
+        {
+            errors.push(format!("{path}: {e}"));
+        }
+        match code2quest::content::Content::load_lang(&assets, &ctx.art, l) {
+            Ok(c) if c.untranslated > 0 => println!(
+                "warning: {}: {} texts still in English",
+                l.code(),
+                c.untranslated
+            ),
+            Ok(_) => println!("{}: every text translated", l.code()),
+            Err(e) => errors.extend(e),
+        }
+    }
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors)
+    }
 }

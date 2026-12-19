@@ -1,0 +1,95 @@
+# Italiano, sopra data/items/armor.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "travel_clothes"
+name = "Abiti da viaggio"
+description = "Una camicia di lana, un buon cappotto e pantaloni robusti. Meglio di niente, ma non di molto."
+
+[[item]]
+id = "quilted_robe"
+name = "Tunica imbottita"
+description = "Strati di lino trapuntato. Ferma un coltello, quasi sempre. Mantiene la mente lucida."
+
+[[item]]
+id = "lantern_robe"
+name = "Tunica della Lanterna"
+description = "Una tunica della cappella con LUX ricamato in filo d'oro. La luce non lascia mai del tutto gli occhi di chi la indossa."
+
+[[item]]
+id = "leather_jerkin"
+name = "Giubba di cuoio"
+description = "Cuoio bollito sopra una camicia imbottita. La prima vera armatura di ogni avventuriero."
+
+[[item]]
+id = "studded_leather"
+name = "Cuoio borchiato"
+description = "Cuoio con borchie di ferro sui punti vitali."
+
+[[item]]
+id = "chain_shirt"
+name = "Camicia di maglia"
+description = "Anelli rivettati fino ai fianchi. Pesante, rumorosa e molto rassicurante."
+
+[[item]]
+id = "scale_mail"
+name = "Corazza a scaglie"
+description = "Scaglie d'acciaio sovrapposte su una giacca di cuoio. Tintinna come la pioggia."
+
+[[item]]
+id = "wool_hood"
+name = "Cappuccio di lana"
+description = "Un cappuccio caldo. C'è chi dice che porti fortuna; di sicuro tiene lontana la pioggia."
+
+[[item]]
+id = "leather_cap"
+name = "Berretto di cuoio"
+description = "Un berretto di cuoio indurito."
+
+[[item]]
+id = "feathered_cap"
+name = "Berretto piumato"
+description = "Un berretto da ramingo con una piuma di beccorame. Aguzza la vista."
+
+[[item]]
+id = "iron_helm"
+name = "Elmo di ferro"
+description = "Un elmo di ferro tondo con il paranaso."
+
+[[item]]
+id = "pot_lid"
+name = "Coperchio di pentola"
+description = "L'idea di scudo di un goblin. C'è ancora attaccata la zuppa."
+
+[[item]]
+id = "wooden_buckler"
+name = "Brocchiere di legno"
+description = "Un piccolo scudo tondo di assi e cuoio grezzo."
+
+[[item]]
+id = "iron_shield"
+name = "Scudo di ferro"
+description = "Uno scudo a goccia rivestito di ferro. Abbastanza pesante da appoggiarcisi."
+
+[[item]]
+id = "lucky_shell"
+name = "Conchiglia fortunata"
+description = "Una conchiglia a spirale delle secche di Saltmere, appesa a un cordino. Ce l'hanno tutti i bambini dell'isola."
+
+[[item]]
+id = "copper_charm"
+name = "Amuleto di rame"
+description = "Un disco di rame con impresso FORTIS. I fabbri di villaggio li vendono a dozzine."
+
+[[item]]
+id = "bitter_charm"
+name = "Amuleto di radicamara"
+description = "Una treccia di radicamara essiccata. Tiene lontano il veleno, e quasi tutti gli amici."
+
+[[item]]
+id = "tidewright_compass"
+name = "Bussola del Leggimaree"
+description = "Una bussola marina d'ottone con il vetro incrinato. L'ago non punta né a nord né verso casa, ma da qualche parte nel mezzo."
+
+[[item]]
+id = "rootheart"
+name = "Cuoreradice"
+description = "Un nodo di radice viva che batte, molto piano, come un cuore. Cura chi lo porta mentre cammina."

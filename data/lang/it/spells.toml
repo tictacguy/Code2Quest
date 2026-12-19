@@ -1,0 +1,120 @@
+# Italiano, sopra data/spells.toml. Solo id e testi: il resto viene dal file inglese.
+[[skill]]
+id = "ember_weave"
+name = "Trama di brace"
+description = "Una sola parola, IGNIS. Un nodo di fuoco scagliato contro un nemico."
+verb = "{user} traccia IGNIS e scaglia un nodo di fuoco!"
+
+[[skill]]
+id = "tide_lash"
+name = "Frusta di marea"
+description = "AQUA tira fuori dall'aria una frusta d'acqua fredda."
+verb = "{user} traccia AQUA e una frusta d'acqua di mare schiocca su {target}!"
+
+[[skill]]
+id = "gale_thread"
+name = "Filo di burrasca"
+description = "Un filo sottile e affilato tessuto con VENTUS. Taglia come il fil di ferro."
+verb = "{user} traccia VENTUS e un filo di vento sferza {target}!"
+
+[[skill]]
+id = "quarry_spike"
+name = "Spuntone di cava"
+description = "Con TERRA si chiede al terreno una sola pietra aguzza."
+verb = "{user} traccia TERRA e uno spuntone di pietra erompe sotto {target}!"
+
+[[skill]]
+id = "mending_word"
+name = "Parola che risana"
+description = "VITA, a bassa voce. Chiude le ferite di un alleato."
+verb = "{user} pronuncia VITA su {target}."
+
+[[skill]]
+id = "lantern_glare"
+name = "Bagliore di lanterna"
+description = "LUX nella sua forma più semplice: un lampo accecante. Brucia le creature dell'oscurità."
+verb = "{user} alza una mano e LUX divampa!"
+
+[[skill]]
+id = "velvet_hush"
+name = "Silenzio di velluto"
+description = "UMBRA come un panno scuro e morbido sugli occhi. Può addormentare un nemico."
+verb = "{user} stende UMBRA come una tenda su {target}..."
+
+[[skill]]
+id = "iron_sinew"
+name = "Nervi di ferro"
+description = "Infonde FORTIS nelle braccia di un alleato. Aumenta l'attacco."
+verb = "{user} infonde FORTIS nelle braccia di {target}."
+
+[[skill]]
+id = "grave_whisper"
+name = "Sussurro di tomba"
+description = "MORT, a mezza voce. Per un attimo il bersaglio sente addosso il peso degli anni."
+verb = "{user} sussurra MORT e {target} rabbrividisce."
+
+[[skill]]
+id = "slack_hours"
+name = "Ore lente"
+description = "Allenta TEMPUS intorno a un nemico, che si muove come nel miele."
+verb = "{user} allenta TEMPUS intorno a {target}."
+
+[[skill]]
+id = "clean_light"
+name = "Luce pulita"
+description = "VITA e LUX insieme lavano via veleno, cecità, silenzio e sonno."
+verb = "{user} versa luce pulita su {target}."
+
+[[skill]]
+id = "soften_stone"
+name = "Pietra molle"
+description = "TERRA all'ombra di UMBRA. Armature e pelli diventano molli e fragili."
+verb = "{user} intreccia TERRA sotto UMBRA; la pelle di {target} si fa gessosa."
+
+[[skill]]
+id = "forge_flame"
+name = "Fiamma di forgia"
+description = "IGNIS con la tempra di FORTIS. Un getto di fuoco incandescente contro un nemico."
+verb = "{user} lega IGNIS con FORTIS. Un fuoco bianco ruggisce contro {target}!"
+
+[[skill]]
+id = "lantern_bulwark"
+name = "Baluardo di lanterna"
+description = "Un muro di luce ferma intorno al gruppo. Aumenta la difesa."
+verb = "{user} solleva insieme LUX e FORTIS; la luce si posa su tutti come un'armatura."
+
+[[skill]]
+id = "wildfire_gust"
+name = "Raffica d'incendio"
+description = "VENTUS porta IGNIS su tutti i nemici."
+verb = "{user} affida IGNIS a VENTUS. Il fuoco spazza il campo!"
+
+[[skill]]
+id = "rain_of_mending"
+name = "Pioggia che risana"
+description = "AQUA porta con sé VITA. Una pioggia tiepida che cura tutto il gruppo."
+verb = "{user} chiama una pioggia tiepida di VITA sul gruppo."
+
+[[skill]]
+id = "squall_knot"
+name = "Nodo di tempesta"
+description = "AQUA e VENTUS annodati in una piccola tempesta furiosa."
+verb = "{user} lega AQUA a VENTUS. Una burrasca si abbatte sui nemici!"
+
+[[skill]]
+id = "second_breath"
+name = "Secondo respiro"
+description = "VITA chiama, ANIMA risponde. Riporta in battaglia un alleato a terra con metà della salute."
+verb = "{user} richiama {target} con VITA e ANIMA..."
+
+[[skill]]
+id = "quickened_hour"
+name = "Ora svelta"
+description = "Si stringe TEMPUS, con VENTUS alle spalle. Il gruppo si muove prima del pensiero."
+verb = "{user} stringe TEMPUS. L'aria vibra."
+
+[[skill]]
+id = "reshape"
+name = "Rimodella"
+description = "MUTATIO piega TERRA: gli artigli diventano argilla. Riduce di molto l'attacco."
+verb = "{user} piega TERRA con MUTATIO; gli artigli di {target} si ammorbidiscono."

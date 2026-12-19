@@ -85,3 +85,28 @@ fn messages_fill_spare_rows_wrapped() {
         "the message wraps instead of being cut:\n{side}"
     );
 }
+
+#[test]
+fn the_date_fits_the_panel_in_every_language() {
+    use code2quest::game::time::{DAYS_PER_SEASON, GameTime, MINUTES_PER_DAY};
+    let mut app = village();
+    for code in ["en", "it"] {
+        let mut s = app.ctx.settings.clone();
+        s.language = code.into();
+        app.ctx.set_settings(s);
+        // The last week of each season: every weekday with every season, two-digit days.
+        let days = (0..4).flat_map(|s| {
+            (DAYS_PER_SEASON - 7..DAYS_PER_SEASON).map(move |d| s * DAYS_PER_SEASON + d)
+        });
+        for day in days {
+            let session = app.session.as_mut().unwrap();
+            session.g.time = GameTime(day * MINUTES_PER_DAY + 10 * 60);
+            let date = session.g.time.short();
+            let shown = text(&app, 160, 45);
+            assert!(
+                shown.lines().any(|l| l.contains(&date)),
+                "{code}: {date:?} does not fit the panel"
+            );
+        }
+    }
+}

@@ -1,0 +1,9 @@
+# Italiano, sopra data/maps/archive_vault.toml. Solo id e testi: il resto viene dal file inglese.
+id = "archive_vault"
+name = "Cripta dell'Archivio"
+region = "Valle di Thornwick"
+
+[[warps]]
+
+[[warps]]
+blocked = "La piastra runica è fredda e spenta."

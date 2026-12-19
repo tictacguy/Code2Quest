@@ -12,6 +12,7 @@
 
 use super::WorldState;
 use crate::content::{Content, FactionDef, WorldEventDef};
+use crate::lang::tr;
 use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -51,22 +52,22 @@ impl FactionState {
     /// One word for the menu.
     pub fn condition(&self) -> &'static str {
         match self.resources {
-            _ if self.broken => "scattered",
-            r if r < 25 => "struggling",
-            r if r > 75 => "thriving",
-            _ => "steady",
+            _ if self.broken => tr("scattered"),
+            r if r < 25 => tr("struggling"),
+            r if r > 75 => tr("thriving"),
+            _ => tr("steady"),
         }
     }
 
     /// How the faction regards the party, in a word.
     pub fn regard(&self) -> &'static str {
         match self.standing {
-            s if s >= 20 => "honoured",
-            s if s >= 10 => "friendly",
-            s if s >= 5 => "welcoming",
-            s if s > -5 => "neutral",
-            s if s > -20 => "wary",
-            _ => "hostile",
+            s if s >= 20 => tr("honoured"),
+            s if s >= 10 => tr("friendly"),
+            s if s >= 5 => tr("welcoming"),
+            s if s > -5 => tr("neutral"),
+            s if s > -20 => tr("wary"),
+            _ => tr("hostile"),
         }
     }
 }

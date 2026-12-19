@@ -25,6 +25,7 @@ use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
+use crate::lang::{self, Lang, tr, trf};
 use crate::persistence::Store;
 use crate::render::Art;
 use crate::rng::Rng;
@@ -44,6 +45,24 @@ pub const FPS: u64 = 30;
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
 
+/// Why the game cannot save. The text is made when it is shown, in the language of the moment.
+#[derive(Clone, Debug)]
+pub enum SavingOff {
+    /// The online version keeps nothing.
+    Online,
+    /// The save folder could not be opened.
+    Broken(String),
+}
+
+impl SavingOff {
+    pub fn text(&self) -> String {
+        match self {
+            SavingOff::Online => tr("Saving is off in the online version.").to_string(),
+            SavingOff::Broken(e) => trf("Saving is off: {error}", &[("error", e)]),
+        }
+    }
+}
+
 /// Everything loaded once at startup.
 pub struct Ctx {
     pub art: Art,
@@ -53,13 +72,24 @@ pub struct Ctx {
     pub settings: Settings,
     pub store: Option<Store>,
     /// Why saving is unavailable, shown on the title screen.
-    pub store_error: Option<String>,
+    pub store_error: Option<SavingOff>,
     pub dir: Option<PathBuf>,
+    /// The language the content and the interface are in now.
+    pub lang: Lang,
+    /// The system's or the browser's language, used when the setting is `auto`.
+    pub system_lang: Lang,
+    /// The interface text of `lang`.
+    pub strings: &'static lang::Strings,
 }
 
 impl Ctx {
     pub fn new(art: Art, content: Content, settings: Settings, keys: Keymap) -> Ctx {
-        Ctx {
+        let lang = content.lang;
+        let strings = match lang {
+            Lang::En => lang::english(),
+            _ => lang::strings(lang, &Self::assets()),
+        };
+        let ctx = Ctx {
             art,
             content,
             theme: Theme,
@@ -68,7 +98,19 @@ impl Ctx {
             store: None,
             store_error: None,
             dir: None,
-        }
+            lang,
+            system_lang: Lang::En,
+            strings,
+        };
+        ctx.enter_lang();
+        ctx
+    }
+
+    fn assets() -> crate::assets::Assets {
+        crate::assets::Assets::load().unwrap_or_else(|e| {
+            tracing::warn!("content folder: {e}; using the built-in content");
+            crate::assets::Assets::embedded()
+        })
     }
 
     /// Load assets and content, then settings, keys and saves from the data folder (or none,
@@ -76,8 +118,9 @@ impl Ctx {
     pub fn boot(dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
         let assets = crate::assets::Assets::load().map_err(|e| vec![format!("content: {e}")])?;
         let art = Art::load(&assets).map_err(|e| vec![e])?;
-        let content = Content::load(&assets, &art)?;
         let settings = Settings::load(dir.as_deref());
+        // The system's language is told later (`set_system_lang`), so `auto` starts in English.
+        let content = Content::load_lang(&assets, &art, settings.lang(Lang::En))?;
         let keys = match &dir {
             Some(d) => Keymap::load(d),
             None => Keymap::parse(Keymap::default_text()).map_err(|e| vec![e])?,
@@ -88,7 +131,7 @@ impl Ctx {
                 Ok(store) => ctx.store = Some(store),
                 Err(e) => {
                     tracing::error!("saves unavailable: {e}");
-                    ctx.store_error = Some(format!("Saving is off: {e}"));
+                    ctx.store_error = Some(SavingOff::Broken(e.to_string()));
                 }
             }
         }
@@ -99,6 +142,42 @@ impl Ctx {
     pub fn set_settings(&mut self, s: Settings) {
         s.save(self.dir.as_deref());
         self.settings = s;
+        self.apply_language();
+    }
+
+    /// Use this thread for the game in `lang`: `tr` answers in it.
+    pub fn enter_lang(&self) {
+        lang::enter(self.lang, self.strings);
+    }
+
+    /// The system's or the browser's language; it counts when the setting is `auto`.
+    pub fn set_system_lang(&mut self, l: Lang) {
+        self.system_lang = l;
+        self.apply_language();
+    }
+
+    /// Switch content and interface to the language the settings ask for, if it changed.
+    /// Content that does not load in it (a broken translation) leaves the language as it is.
+    pub fn apply_language(&mut self) {
+        let want = self.settings.lang(self.system_lang);
+        if want == self.lang {
+            return;
+        }
+        let assets = Self::assets();
+        match Content::load_lang(&assets, &self.art, want) {
+            Ok(content) => {
+                self.content = content;
+                self.strings = lang::strings(want, &assets);
+                self.lang = want;
+            }
+            Err(errors) => {
+                for e in errors.iter().take(5) {
+                    tracing::error!("{e}");
+                }
+                tracing::error!("the game stays in {}", self.lang.name());
+            }
+        }
+        self.enter_lang();
     }
 }
 
@@ -325,7 +404,7 @@ impl Card {
                 } else {
                     Flow::Swap(Mode::Card(Card::new(
                         CardKind::Credits,
-                        "Credits",
+                        tr("Credits"),
                         credits(),
                     )))
                 }
@@ -385,7 +464,7 @@ impl Card {
         }
         if self.kind.full_screen() {
             lines.push(Line::from(""));
-            lines.push(Line::styled("Press Enter", t.dim()).centered());
+            lines.push(Line::styled(tr("Press Enter"), t.dim()).centered());
         }
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
@@ -394,44 +473,57 @@ impl Card {
 }
 
 /// Who made the game: the second line of both credits, under the name.
-pub const CREATOR: &str = "Created by Tommaso G. Bredariol";
+pub fn creator() -> String {
+    trf("Created by {name}", &[("name", "Tommaso G. Bredariol")])
+}
 
 /// How the game is made, true for the build that shows it.
-const BUILT: &str = "Built in Rust. Text panels drawn with Ratatui.";
+fn built() -> &'static str {
+    tr("Built in Rust. Text panels drawn with Ratatui.")
+}
 #[cfg(target_arch = "wasm32")]
-const HOW: &str = "This online version runs in your browser as WebAssembly.";
+fn how() -> &'static str {
+    tr("This online version runs in your browser as WebAssembly.")
+}
 #[cfg(not(target_arch = "wasm32"))]
-const HOW: &str = "Saves kept with SQLite. Optional dialogue by a local model.";
+fn how() -> &'static str {
+    tr("Saves kept with SQLite. Optional dialogue by a local model.")
+}
+
+/// The game's name, as on the title.
+fn game_name() -> &'static str {
+    tr("Code2Quest: The Eternal Codex")
+}
 
 /// Credits from the title screen.
 pub fn title_credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
-        CREATOR.into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Story, design, code and pixel art made for this project.".into(),
-        "No assets from other games.".into(),
+        tr("Story, design, code and pixel art made for this project.").into(),
+        tr("No assets from other games.").into(),
         "".into(),
-        BUILT.into(),
-        HOW.into(),
+        built().into(),
+        how().into(),
         "".into(),
-        "Free software under the MIT licence.".into(),
+        tr("Free software under the MIT licence.").into(),
     ]
 }
 
 fn credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
-        CREATOR.into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Design, code, writing and pixel art made for this project.".into(),
-        BUILT.into(),
+        tr("Design, code, writing and pixel art made for this project.").into(),
+        built().into(),
         "".into(),
-        "The road home goes on. Your journey continues in the Vale:".into(),
-        "some doors there are still closed, and something old".into(),
-        "sleeps under the roots.".into(),
+        tr("The road home goes on. Your journey continues in the Vale:").into(),
+        tr("some doors there are still closed, and something old").into(),
+        tr("sleeps under the roots.").into(),
         "".into(),
-        "Thank you for playing.".into(),
+        tr("Thank you for playing.").into(),
     ]
 }
 
@@ -464,6 +556,7 @@ pub struct App {
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
+        ctx.enter_lang();
         let title = title::Title::new(&ctx);
         App {
             ctx,
@@ -485,6 +578,7 @@ impl App {
 
     pub fn key(&mut self, key: KeyEvent) {
         use crate::key::KeyEventKind;
+        self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
             self.release(key);
             return;
@@ -547,11 +641,13 @@ impl App {
 
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
+        self.ctx.enter_lang();
         let key = KeyEvent::from(crate::key::KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
     pub fn tick(&mut self) {
+        self.ctx.enter_lang();
         self.frame += 1;
         if let Some(s) = self.session.as_mut() {
             s.frames += 1;
@@ -603,6 +699,7 @@ impl App {
     }
 
     pub fn render(&self, buf: &mut Buffer, area: Rect) {
+        self.ctx.enter_lang();
         let t = &self.ctx.theme;
         self.hits.borrow_mut().clear();
         buf.set_style(area, t.base());
@@ -731,11 +828,16 @@ impl App {
             return String::new();
         };
         match answer.as_deref().and_then(|a| a.split_once('|')) {
-            Some((word, reason)) => format!("{} is {word}: \"{reason}\"", d.name),
-            None => format!(
-                "{} is {}.",
-                d.name,
-                crate::ai::tasks::fallback_reaction(&d.personality)
+            Some((word, reason)) => trf(
+                "{name} is {word}: \"{reason}\"",
+                &[("name", &d.name), ("word", word), ("reason", reason)],
+            ),
+            None => trf(
+                "{name} is {word}.",
+                &[
+                    ("name", &d.name),
+                    ("word", crate::ai::tasks::fallback_reaction(&d.personality)),
+                ],
             ),
         }
     }
@@ -974,7 +1076,10 @@ impl App {
             }
             Err(e) => {
                 tracing::error!("autosave failed: {e}");
-                self.toast(format!("Autosave failed: {e}"));
+                self.toast(trf(
+                    "Autosave failed: {error}",
+                    &[("error", &e.to_string())],
+                ));
             }
         }
     }
@@ -1013,7 +1118,7 @@ mod tests {
     #[test]
     fn both_credits_name_the_creator_under_the_title() {
         for lines in [title_credits(), credits()] {
-            assert_eq!(lines[1], CREATOR);
+            assert_eq!(lines[1], creator());
             let all = lines.join(" ").to_lowercase();
             assert!(
                 !all.contains("claude") && !all.contains("generated"),

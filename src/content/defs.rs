@@ -1,6 +1,7 @@
 //! Content definitions, read from the TOML files under `data/`. These are authoritative
 //! design data: identity, numbers, text. Runtime state lives in `game`.
 
+use crate::lang::tr;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -81,22 +82,22 @@ impl Attr {
     ];
     pub fn short(self) -> &'static str {
         match self {
-            Attr::Str => "STR",
-            Attr::Dex => "DEX",
-            Attr::Con => "CON",
-            Attr::Int => "INT",
-            Attr::Wis => "WIS",
-            Attr::Luk => "LUK",
+            Attr::Str => tr("STR"),
+            Attr::Dex => tr("DEX"),
+            Attr::Con => tr("CON"),
+            Attr::Int => tr("INT"),
+            Attr::Wis => tr("WIS"),
+            Attr::Luk => tr("LUK"),
         }
     }
     pub fn long(self) -> &'static str {
         match self {
-            Attr::Str => "Strength",
-            Attr::Dex => "Dexterity",
-            Attr::Con => "Constitution",
-            Attr::Int => "Intelligence",
-            Attr::Wis => "Wisdom",
-            Attr::Luk => "Luck",
+            Attr::Str => tr("Strength"),
+            Attr::Dex => tr("Dexterity"),
+            Attr::Con => tr("Constitution"),
+            Attr::Int => tr("Intelligence"),
+            Attr::Wis => tr("Wisdom"),
+            Attr::Luk => tr("Luck"),
         }
     }
 }
@@ -204,13 +205,13 @@ pub enum Element {
 impl Element {
     pub fn label(self) -> &'static str {
         match self {
-            Element::None => "none",
-            Element::Fire => "fire",
-            Element::Water => "water",
-            Element::Wind => "wind",
-            Element::Earth => "earth",
-            Element::Light => "light",
-            Element::Dark => "dark",
+            Element::None => tr("none"),
+            Element::Fire => tr("fire"),
+            Element::Water => tr("water"),
+            Element::Wind => tr("wind"),
+            Element::Earth => tr("earth"),
+            Element::Light => tr("light"),
+            Element::Dark => tr("dark"),
         }
     }
 }
@@ -237,22 +238,22 @@ impl Status {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Status::Poison => "Poisoned",
-            Status::Burn => "Burning",
-            Status::Sleep => "Asleep",
-            Status::Silence => "Silenced",
-            Status::Stun => "Stunned",
-            Status::Blind => "Blinded",
+            Status::Poison => tr("Poisoned"),
+            Status::Burn => tr("Burning"),
+            Status::Sleep => tr("Asleep"),
+            Status::Silence => tr("Silenced"),
+            Status::Stun => tr("Stunned"),
+            Status::Blind => tr("Blinded"),
         }
     }
     pub fn short(self) -> &'static str {
         match self {
-            Status::Poison => "PSN",
-            Status::Burn => "BRN",
-            Status::Sleep => "SLP",
-            Status::Silence => "SIL",
-            Status::Stun => "STN",
-            Status::Blind => "BLD",
+            Status::Poison => tr("PSN"),
+            Status::Burn => tr("BRN"),
+            Status::Sleep => tr("SLP"),
+            Status::Silence => tr("SIL"),
+            Status::Stun => tr("STN"),
+            Status::Blind => tr("BLD"),
         }
     }
     /// Poison stays after battle until cured; the others wear off.
@@ -274,10 +275,10 @@ pub enum BuffStat {
 impl BuffStat {
     pub fn label(self) -> &'static str {
         match self {
-            BuffStat::Attack => "attack",
-            BuffStat::Defense => "defence",
-            BuffStat::Magic => "magic",
-            BuffStat::Speed => "speed",
+            BuffStat::Attack => tr("attack"),
+            BuffStat::Defense => tr("defence"),
+            BuffStat::Magic => tr("magic"),
+            BuffStat::Speed => tr("speed"),
         }
     }
 }
@@ -428,11 +429,11 @@ impl Slot {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Slot::Weapon => "Weapon",
-            Slot::Body => "Body",
-            Slot::Head => "Head",
-            Slot::Shield => "Shield",
-            Slot::Accessory => "Charm",
+            Slot::Weapon => tr("Weapon"),
+            Slot::Body => tr("Body"),
+            Slot::Head => tr("Head"),
+            Slot::Shield => tr("Shield"),
+            Slot::Accessory => tr("Charm"),
         }
     }
 }
@@ -1105,7 +1106,10 @@ fn confirmed() -> String {
 pub struct FactionDef {
     pub id: String,
     pub name: String,
+    /// What sort of group it is, as an id (`village`, `warband`, ...).
     pub kind: String,
+    /// How the game describes it: "Goblin warband".
+    pub label: String,
     pub leader: String,
     /// The enemy whose defeat breaks the faction up.
     #[serde(default)]

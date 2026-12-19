@@ -7,6 +7,7 @@ use crate::field::{Step, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
 use crate::key::{KeyEvent, KeyEventKind};
+use crate::lang::tr;
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
@@ -73,21 +74,21 @@ pub fn help_card(app: &App) -> Card {
     let row = |a: Act, what: &str| format!("{:<10} {what}", k.label(a));
     Card::new(
         CardKind::Help,
-        "Keys",
+        tr("Keys"),
         vec![
-            "Arrows or WASD  walk".into(),
-            row(Act::Confirm, "talk, open, confirm"),
-            row(Act::Cancel, "back"),
-            row(Act::Menu, "menu"),
-            row(Act::Inventory, "items"),
-            row(Act::Character, "status"),
-            row(Act::Party, "formation"),
-            row(Act::Map, "map"),
-            row(Act::Journal, "quests"),
-            row(Act::Codex, "codex"),
-            row(Act::Bestiary, "bestiary"),
-            row(Act::Save, "save"),
-            "Ctrl+C     save and quit".into(),
+            tr("Arrows or WASD  walk").into(),
+            row(Act::Confirm, tr("talk, open, confirm")),
+            row(Act::Cancel, tr("back")),
+            row(Act::Menu, tr("menu")),
+            row(Act::Inventory, tr("items")),
+            row(Act::Character, tr("status")),
+            row(Act::Party, tr("formation")),
+            row(Act::Map, tr("map")),
+            row(Act::Journal, tr("quests")),
+            row(Act::Codex, tr("codex")),
+            row(Act::Bestiary, tr("bestiary")),
+            row(Act::Save, tr("save")),
+            format!("{:<10} {}", "Ctrl+C", tr("save and quit")),
         ],
     )
 }
@@ -246,18 +247,18 @@ fn interact(app: &mut App) {
     if let Some(chest) = s.field.chest_at(fx, fy).cloned() {
         if s.g.chests.contains(&chest.id) {
             if !chest.hidden {
-                app.show_lines(vec!["The chest is empty.".into()]);
+                app.show_lines(vec![tr("The chest is empty.").into()]);
             }
             return;
         }
         let mut lines = Vec::new();
         if chest.hidden {
-            lines.push("You find something tucked away here!".to_string());
+            lines.push(tr("You find something tucked away here!").to_string());
         } else {
-            lines.push("You open the chest.".to_string());
+            lines.push(tr("You open the chest.").to_string());
         }
         if chest.item.is_none() && chest.gold == 0 {
-            lines.push("It's empty.".into());
+            lines.push(tr("It's empty.").into());
         }
         let reqs =
             s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
@@ -277,8 +278,8 @@ fn interact(app: &mut App) {
         if s.g.flags.insert(flag) {
             s.field.refresh(&s.g, content);
             app.show_lines(vec![
-                "The cracked stone gives way under your hand.".into(),
-                "A narrow passage opens in the wall!".into(),
+                tr("The cracked stone gives way under your hand.").into(),
+                tr("A narrow passage opens in the wall!").into(),
             ]);
         }
     }

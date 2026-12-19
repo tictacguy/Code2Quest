@@ -1,0 +1,24 @@
+# Italiano, sopra data/enemies/bosses.toml. Solo id e testi: il resto viene dal file inglese.
+[[enemy]]
+id = "mudscrap_king"
+name = "Re Pentolone Grubb"
+species = "Goblin"
+habitat = "La sala del tesoro dei Cunicoli dei Fangorotti"
+diet = "Il meglio di ogni sacco"
+description = "Il re autoproclamato dei Fangorotti, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
+
+[[enemy]]
+id = "archive_warden"
+name = "Guardiano dell'Archivio"
+species = "Costrutto"
+habitat = "La cripta in fondo all'Archivio Sommerso"
+diet = "Nessuna"
+description = "Una torre di tavolette di pietra legate col bronzo, costruita per custodire il Primo Foglio del Codice. Il suo unico occhio runico legge chiunque gli stia davanti. Da ogni scontro impara qualcosa, poco alla volta."
+
+[[enemy]]
+id = "rootmother"
+name = "Madreradice"
+species = "Spirito"
+habitat = "Il Bosco Cavo, di notte"
+diet = "Pioggia, marciume e tempo"
+description = "La cosa più antica della Valle: lo spirito di un ceppo cavo, con il muschio per capelli e lanterne per occhi. Non è crudele. Vuole capire se meriti ciò che sa."

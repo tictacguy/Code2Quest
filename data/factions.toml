@@ -7,7 +7,8 @@
 [[faction]]
 id = "thornwick"
 name = "Thornwick"
-kind = "Village"
+kind = "village"
+label = "Village"
 leader = "Elder Hal"
 territory = ["thornwick", "vale", "inn", "shop", "hal_house", "rootmother_hollow"]
 goal = "Bring the barley in and keep the flocks safe through the year."
@@ -21,7 +22,8 @@ foes = ["mudscrap_king", "rootmother"]
 [[faction]]
 id = "chapel"
 name = "Chapel of the Lantern"
-kind = "Order"
+kind = "order"
+label = "Order"
 leader = "Maelis"
 territory = ["chapel"]
 goal = "Keep the lantern lit and the sick on their feet."
@@ -35,7 +37,8 @@ foes = ["archive_warden"]
 [[faction]]
 id = "collegium"
 name = "The Collegium"
-kind = "Academy"
+kind = "academy"
+label = "Academy"
 leader = "the Provost, far away"
 territory = ["archive_gate", "archive_1", "archive_2", "archive_3", "archive_vault"]
 goal = "Recover what the Sunken Archive still holds before it is lost."
@@ -49,7 +52,8 @@ foes = ["archive_warden"]
 [[faction]]
 id = "saltmere"
 name = "Saltmere"
-kind = "Island"
+kind = "island"
+label = "Island"
 leader = "the harbour council"
 territory = ["saltmere"]
 goal = "Fish, mend and wait for the ones the light took."
@@ -62,7 +66,8 @@ relations = { thornwick = 10 }
 [[faction]]
 id = "mudscrap"
 name = "The Mudscraps"
-kind = "Goblin warband"
+kind = "warband"
+label = "Goblin warband"
 leader = "Pot-King Grubb"
 leader_enemy = "mudscrap_king"
 territory = ["warren"]

@@ -13,6 +13,7 @@ use super::view::{current_goal, recolor_map, sky};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
+use crate::lang::{tr, trf};
 use crate::render::font;
 use crate::render::png::{CH, CW};
 use crate::render::{Canvas, DrawOpts, Rgb};
@@ -47,12 +48,14 @@ const MAP_MIN: u16 = 5;
 const GOAL_LINES: usize = 3;
 
 /// The buttons, in order: the action, its icon and its name.
-const BUTTONS: [(Act, Icon, &str); 4] = [
-    (Act::Menu, Icon::Bag, "Menu"),
-    (Act::Map, Icon::Map, "Map"),
-    (Act::Journal, Icon::Book, "Journal"),
-    (Act::Help, Icon::Help, "Help"),
-];
+fn buttons() -> [(Act, Icon, &'static str); 4] {
+    [
+        (Act::Menu, Icon::Bag, tr("Menu")),
+        (Act::Map, Icon::Map, tr("Map")),
+        (Act::Journal, Icon::Book, tr("Journal")),
+        (Act::Help, Icon::Help, tr("Help")),
+    ]
+}
 
 fn style(fg: Rgb) -> Style {
     Style::default().fg(Color::Rgb(fg.0, fg.1, fg.2))
@@ -262,7 +265,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     buf.set_string(
         x0 + 5 + clock.chars().count() as u16,
         y,
-        cap(phase.label()),
+        phase.name(),
         style(DIM),
     );
     let gold = g.gold.to_string();
@@ -273,11 +276,17 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         Rect::new(gx.saturating_sub(3), y, 2, 1),
         &Icon::Coin.canvas(CARD),
     );
-    buf.set_stringn(x0 + 1, y + 1, g.time.long(), usize::from(w) - 2, style(DIM));
+    buf.set_stringn(
+        x0 + 1,
+        y + 1,
+        g.time.short(),
+        usize::from(w) - 2,
+        style(DIM),
+    );
     y += 3;
 
     // The party.
-    title(buf, y, "Party");
+    title(buf, y, tr("Party"));
     y += u16::from(plan.titles);
     let content = &app.ctx.content;
     let art = &app.ctx.art;
@@ -321,7 +330,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         let tx = x0 + 6;
         let name_style = style(if i == 0 { LEMON } else { TEXT });
         buf.set_string(tx, y, &c.name, name_style);
-        let lv = format!("Lv {}", c.level);
+        let lv = trf("Lv {level}", &[("level", &c.level.to_string())]);
         let lx = (x0 + w).saturating_sub(1 + lv.chars().count() as u16);
         buf.set_string(lx, y, &lv, style(DIM));
         if !c.statuses.is_empty() {
@@ -357,7 +366,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     if let (Some((quest, _)), Some(lines)) = (&goal, &goal_lines)
         && y < bottom
     {
-        title(buf, y, "Quest");
+        title(buf, y, tr("Quest"));
         y += u16::from(plan.titles);
         let rows = 1 + lines.len() as u16;
         card(buf, y, rows, CARD);
@@ -378,7 +387,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     let button_rows = if plan.big_buttons { 6 } else { 1 };
     let by = bottom.saturating_sub(button_rows);
     if by >= y {
-        for (k, (act, icon, label)) in BUTTONS.into_iter().enumerate() {
+        for (k, (act, icon, label)) in buttons().into_iter().enumerate() {
             let key = cap(&app.ctx.keys.label(act));
             let r = if plan.big_buttons {
                 let half = w / 2;
@@ -425,7 +434,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     let map_rows = if map_rows >= MAP_MIN { map_rows } else { 0 };
     let map_top = by.saturating_sub(1 + map_rows);
     if map_rows > 0 {
-        title(buf, map_top - t_rows, "Map");
+        title(buf, map_top - t_rows, tr("Map"));
         let rect = Rect::new(x0, map_top, w, map_rows);
         surface.paint_fine(buf, rect, &minimap(app, s, rect));
     }
@@ -463,7 +472,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         buf.set_string(
             area.right().saturating_sub(5),
             area.bottom() - 1,
-            " AI ",
+            format!(" {} ", tr("AI")),
             st,
         );
     }

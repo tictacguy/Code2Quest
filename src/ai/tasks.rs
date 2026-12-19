@@ -8,6 +8,7 @@
 use super::provider::Prompt;
 use crate::content::{Content, Personality};
 use crate::game::GameState;
+use crate::lang::{tr, trf};
 use crate::rng::hash_str;
 use serde_json::{Value, json};
 
@@ -27,8 +28,17 @@ fn prompt(task: &str, data: Value, format: &str, max_tokens: u32, temperature: f
         "<data>\n{}\n</data>\nTask: {task}\nAnswer with JSON exactly like: {format}",
         serde_json::to_string_pretty(&data).unwrap_or_default()
     );
+    // The model writes in the language the game is in; the cache key follows, so a line
+    // written in one language is never shown in the other.
+    let system = match crate::lang::current() {
+        crate::lang::Lang::It => format!(
+            "{RULES} Write in natural Italian instead of English, and keep the names of people \
+             and places as they are."
+        ),
+        _ => RULES.into(),
+    };
     Prompt {
-        system: RULES.into(),
+        system,
         user,
         max_tokens,
         temperature,
@@ -351,24 +361,30 @@ pub fn valid_banter(raw: &str) -> Result<String, String> {
 /// How someone feels about good news, from their character.
 pub fn fallback_reaction(p: &Personality) -> &'static str {
     if p.compassion > 0.65 {
-        "grateful"
+        tr("grateful")
     } else if p.caution > 0.65 {
-        "relieved"
+        tr("relieved")
     } else if p.ambition > 0.65 {
-        "impressed"
+        tr("impressed")
     } else if p.sociability > 0.65 {
-        "delighted"
+        tr("delighted")
     } else {
-        "pleased"
+        tr("pleased")
     }
 }
 
 /// A one-line summary built from the memories themselves.
 pub fn fallback_summary(name: &str, memories: &[(u64, String)]) -> String {
     match memories {
-        [] => format!("{name} hardly knows you."),
-        [(_, one)] => format!("{name} knows that you {one}."),
-        [(_, a), (_, b), ..] => format!("{name} knows that you {a}, and that you {b}."),
+        [] => trf("{name} hardly knows you.", &[("name", name)]),
+        [(_, one)] => trf(
+            "{name} knows that you {deed}.",
+            &[("name", name), ("deed", one)],
+        ),
+        [(_, a), (_, b), ..] => trf(
+            "{name} knows that you {deed}, and that you {other}.",
+            &[("name", name), ("deed", a), ("other", b)],
+        ),
     }
 }
 
@@ -376,24 +392,24 @@ pub fn fallback_summary(name: &str, memories: &[(u64, String)]) -> String {
 pub fn fallback_banter(a: &str, b: &str, day: u64) -> Vec<(String, String)> {
     let pool: [[&str; 2]; 5] = [
         [
-            "My boots have opinions about this road.",
-            "Your boots should take it up with the road, then.",
+            tr("My boots have opinions about this road."),
+            tr("Your boots should take it up with the road, then."),
         ],
         [
-            "Do you ever wonder what's at the bottom of the Archive?",
-            "Dust, mostly. And whatever keeps the dust company.",
+            tr("Do you ever wonder what's at the bottom of the Archive?"),
+            tr("Dust, mostly. And whatever keeps the dust company."),
         ],
         [
-            "A warm bed. I'd almost forgotten what one feels like.",
-            "Don't get used to it. We leave at first light.",
+            tr("A warm bed. I'd almost forgotten what one feels like."),
+            tr("Don't get used to it. We leave at first light."),
         ],
         [
-            "You fought well today.",
-            "So did you. Don't tell anyone I said so.",
+            tr("You fought well today."),
+            tr("So did you. Don't tell anyone I said so."),
         ],
         [
-            "The innkeeper's stew is better than it has any right to be.",
-            "That's the hunger talking. Still, I'll have seconds.",
+            tr("The innkeeper's stew is better than it has any right to be."),
+            tr("That's the hunger talking. Still, I'll have seconds."),
         ],
     ];
     let pair = pool[(day as usize) % pool.len()];
@@ -444,6 +460,16 @@ mod tests {
             "grateful|You helped."
         );
         assert!(valid_reaction(r#"{"reaction":"very happy indeed","reason":"x"}"#).is_err());
+    }
+
+    #[test]
+    fn the_model_writes_in_the_game_language() {
+        let ask = || prompt("Do the task.", json!({}), "{}", 50, 0.5).system;
+        assert!(!ask().contains("Italian"));
+        crate::lang::enter(crate::lang::Lang::It, crate::lang::english());
+        let it = ask();
+        crate::lang::enter(crate::lang::Lang::En, crate::lang::english());
+        assert!(it.contains("natural Italian"));
     }
 
     #[test]

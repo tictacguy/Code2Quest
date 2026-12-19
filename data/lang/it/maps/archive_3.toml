@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/archive_3.toml. Solo id e testi: il resto viene dal file inglese.
+id = "archive_3"
+name = "Archivio Sommerso, Indice profondo"
+region = "Valle di Thornwick"
+
+[generator]
+lore = "Il catalogo più profondo. Ogni cassetto porta un'etichetta in una scrittura che quasi riesci a capire."

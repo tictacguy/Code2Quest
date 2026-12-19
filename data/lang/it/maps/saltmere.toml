@@ -1,0 +1,16 @@
+# Italiano, sopra data/maps/saltmere.toml. Solo id e testi: il resto viene dal file inglese.
+id = "saltmere"
+name = "Saltmere"
+region = "Isola di Saltmere"
+
+[[signs]]
+text = [
+  "Il lampione del porto. Sul cappello di ferro è incisa IGNIS, lucidata da cent'anni di pollici di accendilumi.",
+  "Più sotto, in piccolo, qualcuno ha graffiato una seconda runa e poi ha cercato di cancellarla con la lima: una lanterna con un occhio nella fiamma.",
+]
+
+[[signs]]
+text = [
+  "Una cassa di merluzzo salato in attesa delle barche. Sul fianco, dipinte con lo stampino: tre onde impilate come una scala.",
+  "AQUA. Ce l'ha ogni scafo di Saltmere, e anche tutto ciò che ci sale a bordo.",
+]

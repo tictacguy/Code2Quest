@@ -1,0 +1,13 @@
+# Italiano, sopra data/maps/archive_gate.toml. Solo id e testi: il resto viene dal file inglese.
+id = "archive_gate"
+name = "Porta dell'Archivio Sommerso"
+region = "Valle di Thornwick"
+
+[[warps]]
+blocked = "La porta nera non si muove."
+
+[[signs]]
+text = [
+  "Una porta di pietra nera, alta tre volte te. Al centro è scolpita una lanterna, con la fiamma a forma di occhio.",
+  "Niente maniglia, niente serratura, niente cardini. Solo la lanterna scolpita, in attesa di qualcosa.",
+]

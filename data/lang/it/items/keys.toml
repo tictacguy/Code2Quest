@@ -1,0 +1,70 @@
+# Italiano, sopra data/items/keys.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "lantern_stone"
+name = "Pietra della Lanterna"
+description = "Un cristallo grande come un pugno, con dentro la runa LUX che brilla appena. Vibra se lo avvicini a una pietra antica."
+
+[[item]]
+id = "first_codex_leaf"
+name = "Primo Foglio del Codice"
+description = "Un foglio di qualcosa più sottile della carta e più forte del metallo. La scrittura si muove quando distogli lo sguardo."
+
+[[item]]
+id = "pells_crate"
+name = "Cassa di Pell"
+description = "Una cassetta con il marchio PELL - THORNWICK. Dentro qualcosa tintinna."
+
+[[item]]
+id = "gloomcap_cap"
+name = "Cappello di Cupofungo"
+description = "Un cappello di fungo viola e floscio. Sa di cantina. Fratello Fenn dice che estrae il veleno."
+
+[[item]]
+id = "copper_feather"
+name = "Piuma di rame"
+description = "Una piuma di beccorame. I fabbricanti di frecce le pagano bene."
+
+[[item]]
+id = "thorn_pelt"
+name = "Pelle spinosa"
+description = "La pelle di un lupo spinoso, dura come corteccia. I conciatori della Valle ci fanno stivali."
+
+[[item]]
+id = "rusted_cog"
+name = "Ingranaggio arrugginito"
+description = "Un ingranaggio preso dalle viscere di una sentinella arrugginita. Brannock paga per il ferro vecchio."
+
+[[item]]
+id = "ink_quill"
+name = "Penna d'Inchiostrino"
+description = "Una penna spezzata che resta quando un inchiostrino si dissolve. L'inchiostro è ancora fresco."
+
+[[item]]
+id = "tidewright_page_1"
+name = "Pagina del Leggimaree I"
+description = "La prima pagina. 'All'alba il mare di Saltmere si è illuminato e il cielo si è riempito di rune. Poi mi sono svegliato sull'erba. Sull'erba! Non sono mai stato così lontano dal sale.'"
+
+[[item]]
+id = "tidewright_page_2"
+name = "Pagina del Leggimaree II"
+description = "'Qui la chiamano la Valle. La gente è gentile, lenta, e non ha mai sentito parlare del mare. Sto disegnando una mappa. Disegnerò la strada per tornare a casa.'"
+
+[[item]]
+id = "tidewright_page_3"
+name = "Pagina del Leggimaree III"
+description = "'Sono sceso sotto la collina dietro ai goblin che mi hanno rubato la bussola. L'ho ripresa. Ci ho perso la dignità. Laggiù ci sono antiche incisioni, più vecchie dei goblin.'"
+
+[[item]]
+id = "tidewright_page_4"
+name = "Pagina del Leggimaree IV"
+description = "'L'Archivio. Una biblioteca affondata apposta, dicono, per tenere i suoi libri lontani dalle mani sbagliate. La porta ha letto la mia lanterna e mi ha fatto entrare.'"
+
+[[item]]
+id = "tidewright_page_5"
+name = "Pagina del Leggimaree V"
+description = "'Il padre di Hal mi ha lasciato copiare le sue mappe. La strada a est porta alla costa, la costa alle navi, le navi a casa. È semplice. Perché allora sembra così lontano?'"
+
+[[item]]
+id = "tidewright_page_6"
+name = "Pagina del Leggimaree VI"
+description = "'Lo spirito del ceppo nel Bosco Cavo mi ha mostrato come le strade del mondo sono annodate tra loro. Se non torno, date questa pagina al prossimo che arriva dal mare. J. M.'"

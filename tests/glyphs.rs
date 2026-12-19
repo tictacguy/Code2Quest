@@ -73,7 +73,10 @@ fn text_in_the_data_uses_only_drawable_characters() {
     let assets = Assets::embedded();
     let mut problems = Vec::new();
     let mut checked = 0;
+    let mut translations = 0;
+    // The translations under data/lang/ are data too.
     for (path, text) in assets.under("data/", ".toml") {
+        translations += usize::from(path.starts_with("data/lang/"));
         let value: toml::Value = toml::from_str(text).expect("data parses");
         let mut all = Vec::new();
         strings(&value, &mut all);
@@ -86,6 +89,7 @@ fn text_in_the_data_uses_only_drawable_characters() {
         }
     }
     assert!(checked > 1000, "only {checked} strings found");
+    assert!(translations > 0, "no translation checked");
     assert!(
         problems.is_empty(),
         "characters the font cannot draw:\n{}",

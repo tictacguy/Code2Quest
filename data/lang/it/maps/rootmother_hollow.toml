@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/rootmother_hollow.toml. Solo id e testi: il resto viene dal file inglese.
+id = "rootmother_hollow"
+name = "Il Bosco Cavo"
+region = "Valle di Thornwick"

@@ -1,0 +1,55 @@
+# Italiano, sopra data/items/consumables.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "herb"
+name = "Erba di prato"
+description = "Un mazzetto di erbe medicinali della Valle. Ripristina circa 30 PV."
+
+[[item]]
+id = "tonic"
+name = "Tonico d'orzo"
+description = "Denso e dolce, preparato alla locanda di Thornwick. Ripristina circa 80 PV."
+
+[[item]]
+id = "lantern_dew"
+name = "Rugiada della Lanterna"
+description = "Rugiada raccolta all'alba sotto una lanterna accesa. Ripristina 20 PM."
+
+[[item]]
+id = "bitterroot"
+name = "Radicamara"
+description = "La mastichi e fai una smorfia. Cura il veleno."
+
+[[item]]
+id = "clear_drops"
+name = "Gocce chiare"
+description = "Collirio dell'orto della cappella. Cura la cecità."
+
+[[item]]
+id = "smelling_salts"
+name = "Sali da fiuto"
+description = "Una sniffata e svegli i morti. Be', chi dorme. Curano sonno e stordimento."
+
+[[item]]
+id = "honey_lozenge"
+name = "Pastiglia al miele"
+description = "Addolcisce la gola, così le rune escono come si deve. Cura il silenzio."
+
+[[item]]
+id = "smoke_pouch"
+name = "Sacchetto di fumo"
+description = "Buttalo a terra e scappa. Funziona in ogni battaglia, tranne quelle senza via di scampo."
+
+[[item]]
+id = "fire_flask"
+name = "Fiasca di fuoco"
+description = "Olio da lampada e uno straccio in una bottiglia di coccio. Infligge danni da fuoco a un nemico."
+
+[[item]]
+id = "kindling_feather"
+name = "Piuma d'esca"
+description = "Una piuma rossa, calda al tatto. Rianima un membro del gruppo a terra con parte dei suoi PV."
+
+[[item]]
+id = "homing_thread"
+name = "Filo del ritorno"
+description = "Legatelo al dito e pensa a un letto. Riporta il gruppo all'ultima locanda in cui ha riposato."

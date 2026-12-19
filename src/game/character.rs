@@ -1,6 +1,7 @@
 //! Party members: attributes, equipment, derived battle stats, levels.
 
 use crate::content::{Attr, ClassDef, Content, ItemKind, Slot, Stats, Status};
+use crate::lang::{tr, trf};
 use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -242,20 +243,29 @@ impl Character {
         match item.kind {
             ItemKind::Weapon => {
                 if !class.weapons.iter().any(|w| w == kind) {
-                    return Some(format!("{}s can't use a {kind}", class.name));
+                    return Some(trf(
+                        "{class}s can't use a {kind}",
+                        &[("class", &class.name), ("kind", gear_word(kind))],
+                    ));
                 }
             }
             ItemKind::Armor => {
                 if kind != "any" && !class.armor.iter().any(|a| a == kind) {
-                    return Some(format!("{}s don't wear {kind} gear", class.name));
+                    return Some(trf(
+                        "{class}s don't wear {kind}",
+                        &[("class", &class.name), ("kind", gear_word(kind))],
+                    ));
                 }
             }
-            _ => return Some("That isn't equipment".into()),
+            _ => return Some(tr("That isn't equipment").into()),
         }
         for attr in Attr::ALL {
             let need = item.requires.get(attr);
             if need > 0 && self.base.get(attr) < need {
-                return Some(format!("Needs {} {need}", attr.short()));
+                return Some(trf(
+                    "Needs {attr} {n}",
+                    &[("attr", attr.short()), ("n", &need.to_string())],
+                ));
             }
         }
         None
@@ -282,5 +292,23 @@ impl Character {
             .collect();
         list.sort_by_key(|s| (s.level, s.mp, s.id.clone()));
         list
+    }
+}
+/// A kind of weapon or armour (`sword`, `heavy`) as the player reads it.
+fn gear_word(kind: &str) -> &str {
+    match kind {
+        "axe" => tr("axe"),
+        "bow" => tr("bow"),
+        "dagger" => tr("dagger"),
+        "fist" => tr("fist"),
+        "mace" => tr("mace"),
+        "spear" => tr("spear"),
+        "staff" => tr("staff"),
+        "sword" => tr("sword"),
+        "cloth" => tr("cloth"),
+        "light" => tr("light armour"),
+        "heavy" => tr("heavy armour"),
+        "shield" => tr("shields"),
+        _ => kind,
     }
 }

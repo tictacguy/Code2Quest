@@ -27,6 +27,7 @@ src/
   persistence/     SQLite saves, migrations, the data folder; offline.rs stands in online
   ai/              optional model: providers, orchestrator, prompts and answer checks
   events.rs        facts about what happened, handed to the systems that care
+  lang.rs          languages: the one in use and the interface text in it
   rng.rs           the one deterministic random generator
   bin/c2q-art.rs   developer tool: renders sprites, tiles and screens to PNG
 wasm/              the online version: the game compiled to WebAssembly (crate c2q-web)
@@ -78,6 +79,17 @@ The scene is drawn in the biome first; outdoors at dusk, night and dawn the colo
 A battle can read the biome of the map it starts on from `Field::biome`, and get the colours with `Art::scene_palette`.
 
 Outdoors, the time of day is a change of colour, not a veil. Dusk, night and dawn each have files in `assets/dusk/`, `assets/night/` and `assets/dawn/` (`<biome>.toml`, or `default.toml` for the base palette and any biome without its own) that list the keys that change, in the biome format, and go on top of the map's day palette: first the biome, then the hour. Keys a file does not list keep their day colour, and an hour with no file at all looks like the day. Dusk holds from 18:00 to 19:00 and dawn from 5:00 to 6:00, and the colours move minute by minute between day, dusk, night and dawn, so nothing jumps (`render::sky`). Tiles that give light (windows, lamps, hearths, torches) keep the day's gold, lemon and flame, so those files may change them elsewhere, and from dusk to dawn each of them casts an amber pool that fades out in three dithered steps, strongest at night. A file may also tint people and chests (`people = { hex, amount }`); at night they take a light cool tint unless the night file says otherwise. Moonlight, fireflies and sparkles on water are drawn at night only (`app::night`). Dark maps and dungeons still darken towards ink, with warm light around each source and around the party's lantern, in a four-step falloff.
+
+## Languages
+
+The game is written in English and can also be played in Italian, chosen in the settings (`auto` follows the system's language on a computer and the browser's online). Data and code are translated separately:
+
+- **Data.** `data/lang/it/` mirrors `data/` with only ids and text: `data/lang/it/npcs/thornwick.toml` translates `data/npcs/thornwick.toml`. `Content::load_lang` lays each translation over its English file before reading it (`content::overlay`): tables match by key, lists of tables by `id` or else by position, and a string or a list of strings replaces the English. Only the keys in `overlay::TEXT_KEYS` can be translated, ids never change and `{placeholders}` must stay, so a translation cannot alter how the game plays. Whatever is missing stays in English, and `--check` loads every language and says how many texts are left.
+- **Code.** A sentence in the code goes through `lang::tr("New Game")`, or `lang::trf` when it has `{placeholders}`, written with the literal at the call so the tests can find it. The English is its own key in `data/lang/it/ui.toml`. A test fails when a sentence in the code has no Italian there, or when that file translates a sentence the code no longer asks for; `C2Q_LANG_KEYS=file cargo test --test lang` writes the ones still missing.
+
+The language in use belongs to the thread that runs the game: `App` sets it each time it ticks, draws or takes a key. Changing it in the settings reloads the content in the new language at once and renames the map on screen; the game in progress keeps going, since it refers to content by id. Messages, memories and the chronicle are kept as written, in the language of the moment. When the language is Italian, the optional model is asked to write in Italian too.
+
+The rules never read a text: they compare ids (a shop's `keeper`, a faction's `kind`, the map an enemy was beaten on), and a word shown to the player comes from an id at the moment it is drawn (`Status::label`, `Element::label`, why saving is off). `logic_does_not_depend_on_language` in `tests/lang.rs` holds to this: it disguises every text of the data, plays the same battle, purchases, talks and ten days of the world in both languages, and compares the two game states.
 
 ## The daily step
 

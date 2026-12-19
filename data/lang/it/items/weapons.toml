@@ -1,0 +1,95 @@
+# Italiano, sopra data/items/weapons.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "copper_dagger"
+name = "Pugnale di rame"
+description = "Una corta lama di rame con l'impugnatura di cuoio. Rapido e facile da nascondere."
+
+[[item]]
+id = "short_sword"
+name = "Spada corta"
+description = "Ferro semplice, peso onesto. Ogni recluta della milizia della Valle comincia con una di queste."
+
+[[item]]
+id = "militia_blade"
+name = "Lama della milizia"
+description = "Una spada della milizia di Thornwick, intaccata da vent'anni di addestramento e qualche scontro vero."
+
+[[item]]
+id = "bronze_sword"
+name = "Spada di bronzo"
+description = "Fusa da Brannock in persona. Tiene il filo molto meglio di quanto ci si aspetterebbe."
+
+[[item]]
+id = "militia_saber"
+name = "Sciabola del capitano"
+description = "Una lama ricurva da ufficiale, dei vecchi tempi della guarnigione. Bilanciata come una ballerina."
+
+[[item]]
+id = "ember_brand"
+name = "Lama di brace"
+description = "Una spada dell'armeria dell'Archivio. Ha IGNIS intarsiato nella scanalatura ed è sempre calda."
+
+[[item]]
+id = "hand_axe"
+name = "Accetta"
+description = "Un'ascia da boscaiolo con un manico lungo da guerra. Morde a fondo e colpisce largo."
+
+[[item]]
+id = "ash_spear"
+name = "Lancia di frassino"
+description = "Un'asta di frassino con una punta di ferro a foglia. Tiene i guai a distanza di braccio."
+
+[[item]]
+id = "thorn_spear"
+name = "Lancia di spinolegno"
+description = "Lo spinolegno è più duro della quercia e si fa crescere le spine da solo. Pochi fabbri sanno lavorarlo."
+
+[[item]]
+id = "oak_mace"
+name = "Mazza di quercia"
+description = "Un pomo di quercia cerchiato di ferro. Le guardie della cappella le portavano, quando le cappelle avevano le guardie."
+
+[[item]]
+id = "flanged_mace"
+name = "Mazza flangiata"
+description = "Sei flange di ferro che rendono le armature molto infelici."
+
+[[item]]
+id = "ash_staff"
+name = "Bastone di frassino"
+description = "Un bastone da cammino tagliato da un giovane frassino. Le rune scorrono meglio nel legno vivo."
+
+[[item]]
+id = "scholar_staff"
+name = "Bastone dello studioso"
+description = "Un bastone da sala di lettura con il puntale d'ottone e una piccola lente incastonata in cima."
+
+[[item]]
+id = "rune_rod"
+name = "Verga runica"
+description = "Una verga di legno scuro con le dodici rune incise tutt'intorno, quasi tutte consumate dall'uso."
+
+[[item]]
+id = "willow_bow"
+name = "Arco di salice"
+description = "Un arco da caccia leggero. Perdona gli errori, anche con le mani gelate."
+
+[[item]]
+id = "yew_bow"
+name = "Arco lungo di tasso"
+description = "Più alto di chi lo impugna e paziente il doppio."
+
+[[item]]
+id = "wrap_gloves"
+name = "Fasce da pugno"
+description = "Bende di lino con una striscia di piombo cucita sulle nocche."
+
+[[item]]
+id = "iron_knuckles"
+name = "Tirapugni di ferro"
+description = "Ferro rivettato sopra il cuoio. Ogni pugno arriva come una porta sbattuta."
+
+[[item]]
+id = "stingblade"
+name = "Lama pungente"
+description = "Un coltello sottile forgiato dai goblin, affilato come un ago. Un tempo era il tesoro di qualcuno."

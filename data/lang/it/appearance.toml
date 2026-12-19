@@ -1,0 +1,65 @@
+# Italiano, sopra data/appearance.toml. I nomi si leggono dopo "Capelli", "Pelle" e "Tunica" e si accordano con loro.
+
+[[appearance]]
+id = "hair_brown"
+name = "Castani"
+
+[[appearance]]
+id = "hair_black"
+name = "Neri"
+
+[[appearance]]
+id = "hair_auburn"
+name = "Ramati"
+
+[[appearance]]
+id = "hair_blonde"
+name = "Color paglia"
+
+[[appearance]]
+id = "hair_silver"
+name = "Argento"
+
+[[appearance]]
+id = "hair_plum"
+name = "Prugna"
+
+[[appearance]]
+id = "tunic_blue"
+name = "Blu mare"
+
+[[appearance]]
+id = "tunic_red"
+name = "Rosso porto"
+
+[[appearance]]
+id = "tunic_green"
+name = "Verde alga"
+
+[[appearance]]
+id = "tunic_teal"
+name = "Turchese runa"
+
+[[appearance]]
+id = "tunic_plum"
+name = "Prugna sera"
+
+[[appearance]]
+id = "tunic_brown"
+name = "Marrone vela"
+
+[[appearance]]
+id = "skin_warm"
+name = "Ambrata"
+
+[[appearance]]
+id = "skin_fair"
+name = "Chiara"
+
+[[appearance]]
+id = "skin_olive"
+name = "Olivastra"
+
+[[appearance]]
+id = "skin_deep"
+name = "Scura"

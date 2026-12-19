@@ -88,6 +88,13 @@ impl Field {
         field
     }
 
+    /// Take the map's name and region again, after the language changed.
+    pub fn retitle(&mut self, content: &Content) {
+        let m = content.map(&self.map_id);
+        self.name = m.def.name.clone();
+        self.region = m.def.region.clone();
+    }
+
     /// Re-apply flag-dependent parts: patches, NPC presence, chests. Keeps NPC positions of
     /// those who stay.
     pub fn refresh(&mut self, g: &GameState, content: &Content) {
@@ -320,7 +327,7 @@ impl Field {
                 return Step::WarpRefused(
                     w.blocked
                         .clone()
-                        .unwrap_or_else(|| "The way is shut.".into()),
+                        .unwrap_or_else(|| crate::lang::tr("The way is shut.").into()),
                 );
             }
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
