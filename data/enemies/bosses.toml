@@ -5,7 +5,7 @@
 [[enemy]]
 id = "mudscrap_king"
 name = "Skarrow"
-sprite = "mudscrap"
+sprite = "mudscrap_king"
 recolor = [["3", "Y"], ["4", "L"], ["2", "y"]]
 level = 7
 hp = 180

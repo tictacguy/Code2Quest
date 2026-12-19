@@ -144,12 +144,21 @@ fn the_table_is_checked() {
 }
 
 #[test]
-fn escape_min_is_checked() {
-    let errs = content(&[("data/formulas.toml", "escape_min = 1.5\n")]).expect_err("too high");
-    assert!(
-        errs.iter().any(|e| e.contains("escape_min 1.5")),
-        "{errs:?}"
-    );
+fn the_escape_bounds_are_checked() {
+    for (text, what) in [
+        ("escape_min = 1.5\n", "escape_min 1.5"),
+        ("escape_min = -0.1\n", "escape_min -0.1"),
+        ("escape_max = 1.2\n", "escape_max 1.2"),
+        (
+            "escape_min = 0.6\nescape_max = 0.5\n",
+            "escape_min 0.6 and escape_max 0.5",
+        ),
+    ] {
+        let errs = content(&[("data/formulas.toml", text)]).expect_err(text);
+        assert!(errs.iter().any(|e| e.contains(what)), "{text}: {errs:?}");
+    }
+    content(&[("data/formulas.toml", "escape_min = 0.2\nescape_max = 1.0\n")])
+        .expect("a sure escape is allowed");
 }
 
 #[test]
