@@ -175,6 +175,32 @@ pub fn centered(area: Rect, w: u16, h: u16) -> Rect {
     )
 }
 
+/// `text` in at most `room` characters: whole when it fits, else cut and ended with "…". The
+/// cut falls between words when that keeps at least half the room.
+pub fn ellipsize(text: &str, room: usize) -> String {
+    if text.chars().count() <= room {
+        return text.to_string();
+    }
+    if room == 0 {
+        return String::new();
+    }
+    let head: Vec<char> = text.chars().take(room - 1).collect();
+    let ends_a_word = text.chars().nth(room - 1).is_some_and(char::is_whitespace);
+    let cut = if ends_a_word {
+        head.len()
+    } else {
+        head.iter()
+            .rposition(|c| c.is_whitespace())
+            .filter(|&i| i >= room / 2)
+            .unwrap_or(head.len())
+    };
+    let kept: String = head[..cut].iter().collect();
+    format!(
+        "{}…",
+        kept.trim_end_matches(|c: char| c.is_whitespace() || ",;:-".contains(c))
+    )
+}
+
 /// First index to show so that `cursor` stays visible in a list of `rows` rows.
 pub fn scroll(cursor: usize, rows: usize) -> usize {
     if rows == 0 {
@@ -227,6 +253,32 @@ pub fn fill(text: &str, hero: &str, gold: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_text_too_long_ends_in_an_ellipsis_between_words() {
+        let gate = "Porta dell'Archivio Sommerso";
+        assert_eq!(ellipsize(gate, 40), gate, "it fits");
+        assert_eq!(ellipsize(gate, 28), gate, "exactly");
+        assert_eq!(ellipsize(gate, 26), "Porta dell'Archivio…");
+        assert_eq!(
+            ellipsize(gate, 21),
+            "Porta dell'Archivio…",
+            "a word ends at the cut"
+        );
+        assert_eq!(ellipsize(gate, 9), "Porta…");
+        // Back to the last space would keep less than half the room: the word is cut instead.
+        assert_eq!(ellipsize(gate, 15), "Porta dell'Arc…");
+        assert_eq!(
+            ellipsize("Sunken Archive, Deep Index", 18),
+            "Sunken Archive…"
+        );
+        assert_eq!(ellipsize("Rootmotherhollow", 8), "Rootmot…");
+        assert_eq!(ellipsize("Ab", 1), "…");
+        assert_eq!(ellipsize("Ab", 0), "");
+        for room in 0..30 {
+            assert!(ellipsize(gate, room).chars().count() <= room, "{room}");
+        }
+    }
 
     #[test]
     fn helpers() {

@@ -110,3 +110,41 @@ fn the_date_fits_the_panel_in_every_language() {
         }
     }
 }
+
+#[test]
+fn a_place_name_too_long_for_the_panel_ends_in_an_ellipsis_between_words() {
+    // On 80x24 the name stands in full on the status line; the panel's top edge is shorter.
+    let mut app = village();
+    let mut s = app.ctx.settings.clone();
+    s.language = "it".into();
+    app.ctx.set_settings(s);
+    app.warp("archive_gate", 8, 12);
+    let full = "Porta dell'Archivio Sommerso";
+    assert_eq!(app.session.as_ref().unwrap().field.name, full);
+    let mut cut = 0;
+    for (w, h) in [(80, 24), (120, 34), (160, 45), (227, 64)] {
+        let shown = text(&app, w, h);
+        let line = shown
+            .lines()
+            .find(|l| l.contains("Porta"))
+            .unwrap_or_else(|| panic!("{w}x{h}: no place name in\n{shown}"));
+        let from = line.find("Porta").unwrap();
+        let name = line[from..]
+            .split(['─', '│'])
+            .next()
+            .and_then(|l| l.split("  ").next())
+            .unwrap()
+            .trim_end();
+        if name != full {
+            cut += 1;
+            let kept = name
+                .strip_suffix('…')
+                .unwrap_or_else(|| panic!("{w}x{h}: {name:?} is cut without an ellipsis"));
+            assert!(
+                full.starts_with(&format!("{kept} ")),
+                "{w}x{h}: {name:?} is cut in the middle of a word"
+            );
+        }
+    }
+    assert!(cut > 0, "the name is too long somewhere");
+}
