@@ -499,6 +499,56 @@ def boat():
     return [('base', [list(r) for r in rows])]
 
 
+STONE = ['1', '2', '3', '4', '5']
+
+
+def statue():
+    """The scribe on Thornwick's square, 32x48, two tiles wide: a hooded scribe holding an open
+    book over a stepped plinth with a worn plaque, a sprig of barley at its feet. Returned as the
+    left and right halves, one sprite per tile."""
+    from shapes import layered
+
+    def box(s, x0, y0, x1, y1, face, top, side):
+        s.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], None, flat=face)
+        s.line(x0, y0, x1 - 1, y0, top)
+        s.line(x1 - 1, y0 + 1, x1 - 1, y1 - 1, side)
+
+    def plinth(s):
+        box(s, 1, 44, 31, 48, '3', '5', '2')                                  # bottom step
+        box(s, 5, 37, 27, 44, '3', '5', '2')                                  # the block
+        s.poly([(10, 39), (22, 39), (22, 42), (10, 42)], None, flat='2')     # the worn plaque
+        s.line(11, 40, 20, 40, '1')
+
+    def robe(s):
+        s.poly([(10, 14), (22, 14), (25, 37), (7, 37)], ['2', '3', '4', '5'], bias=-.1)
+        for x0, x1 in ((11, 10), (14, 13.5), (18, 18.5), (21, 22)):
+            s.line(x0, 28, x1, 36, '2')                                     # folds below the book
+
+    def hood(s):
+        s.poly([(16, 0.5), (21, 6), (11, 6)], ['2', '3', '4'], bias=.2)       # the point of the hood
+        s.ellipse(16, 8.5, 5.5, 5.5, ['2', '3', '4', '5'], bias=.05)
+        s.ellipse(16, 10, 2.8, 3.2, ['1', '1', '1'])                        # the dark under the hood
+
+    def sleeves(s):
+        s.poly([(9, 15), (13, 15), (12, 24), (7, 24)], ['2', '3', '4'], bias=.1)
+        s.poly([(19, 15), (23, 15), (25, 24), (20, 24)], ['2', '3', '4'], bias=-.1)
+
+    def book(s):
+        s.poly([(6, 20), (16, 22), (26, 20), (26, 27), (16, 29), (6, 27)], None, flat='2')   # covers
+        s.poly([(7, 20.5), (15.5, 22.4), (15.5, 27.6), (7, 26)], None, flat='W')            # lit page
+        s.poly([(16.5, 22.4), (25, 20.5), (25, 26), (16.5, 27.6)], None, flat='5')          # far page
+        for y in (23, 24.8):
+            s.line(9, y, 13.5, y + 1, '4')                                  # lines of writing
+            s.line(18.5, y + 1, 23, y, '4')
+
+    def barley(s):
+        s.line(27, 36, 28.5, 32, 'y')
+        s.rows(28, 30, ['L', 'Y', 'Y'])
+
+    g = layered(32, 48, [plinth, robe, hood, sleeves, book, barley], ink='m').g
+    return [('base', [r[:16] for r in g])], [('base', [r[16:] for r in g])]
+
+
 def flowerpot():
     rows = [
         "................",
@@ -547,4 +597,7 @@ def sprites():
         (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
         (TOWN, sprite_text('boat', 32, 12, boat())),
         (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
+        (TOWN, sprite_text('statue_l', 16, 48, statue()[0],
+                           "The scribe on Thornwick's square, 32x48 over two tiles: statue_l on the left tile, statue_r on the right.")),
+        (TOWN, sprite_text('statue_r', 16, 48, statue()[1])),
     ]

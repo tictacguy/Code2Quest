@@ -61,7 +61,7 @@ start = "a"
 
 [scene.nodes.a]
 say = [[
-  "The Warden's tablets lie scattered across the floor, their glyphs gone dim.",
+  "Orrimund's tablets lie scattered across the floor, their glyphs gone dim.",
   "On the pedestal the leaf waits. It is thinner than paper and heavier than it looks. Writing moves across it like light on water.",
   "As your fingers touch it, a rune slides off the page and into your hand: a pillar with a crossbar. FORTIS.",
 ]]
