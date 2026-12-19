@@ -384,19 +384,23 @@
   const decoder = new TextDecoder();
   let kept = null;
 
-  // Hand `text` to the game: what it brought (slots, 0 or more), or -1 for something that is
-  // not a cassette and -2 for one too big; those change nothing.
-  function restore(text) {
+  // Write `text` where the game reads a cassette and return its length, or -2 when it is too
+  // big to be one.
+  function handOver(text) {
     const bytes = encoder.encode(text);
-    if (bytes.length > MAX_CASSETTE) {
-      return -2;
-    }
-    const at = game.c2q_reserve(bytes.length);
+    const at = bytes.length > MAX_CASSETTE ? 0 : game.c2q_reserve(bytes.length);
     if (at === 0) {
       return -2;
     }
     new Uint8Array(game.memory.buffer, at, bytes.length).set(bytes);
-    return game.c2q_restore(bytes.length);
+    return bytes.length;
+  }
+
+  // The browser's own cassette, when the game starts: how many slots it brought, or -1 for
+  // something that is not a cassette and -2 for one too big; those change nothing.
+  function restore(text) {
+    const len = handOver(text);
+    return len < 0 ? len : game.c2q_restore(len);
   }
 
   function keepSaves() {
@@ -438,14 +442,37 @@
       game.c2q_imported(-2);
       return;
     }
-    let n = -1;
+    let text = null;
     try {
-      n = restore(await file.text());
+      text = await file.text();
     } catch {
-      n = -1;
+      game.c2q_imported(-1);
+      return;
     }
-    game.c2q_imported(n);
+    // The game reads the file and tells the player what it took and what it left out.
+    const len = handOver(text);
+    if (len < 0) {
+      game.c2q_imported(len);
+    } else {
+      game.c2q_import(len);
+    }
   });
+
+  // Closing or leaving the tab writes the game down in the autosave slot first, where the
+  // game allows saving (not in a battle or a conversation). Local storage is synchronous, so
+  // it is written before the page goes.
+  function saveOnLeave() {
+    if (game && !ended) {
+      game.c2q_autosave();
+      keepSaves();
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      saveOnLeave();
+    }
+  });
+  addEventListener("pagehide", saveOnLeave);
 
   // What the player asked of the page from the game's settings. Called right after the key
   // or click, so the browser lets the page open the file picker.
