@@ -21,7 +21,7 @@ text = "All'alba una colonna di luce verde acqua si levò dal mare al largo di S
 id = "thornwick"
 section = "Luoghi"
 title = "Thornwick"
-text = "Un villaggio di orzo, siepi e chiacchiere senza fretta, nel cuore della Valle. È cresciuto attorno a una cappella che un tempo serviva gli scribi dell'Archivio. La statua in piazza raffigura uno di loro, e l'orzo ai suoi piedi è un'usanza che nessuno sa spiegare."
+text = "Un villaggio di orzo, siepi e chiacchiere senza fretta, nel cuore della Valle. È cresciuto attorno a una sorgente calda che gli scribi dell'Archivio cinsero di pietra per scaldarsi le mani: oggi è la Fonte. La statua in piazza raffigura uno di loro, e l'orzo ai suoi piedi è un'usanza che nessuno sa spiegare."
 
 [[entry]]
 id = "sunken_archive"
@@ -33,7 +33,7 @@ text = "Una biblioteca sprofondata nelle colline a nord del fiume, costruita dag
 id = "lantern_stone"
 section = "Manufatti"
 title = "La Pietra della Lanterna"
-text = "Un cristallo che racchiude la runa LUX come una mosca nell'ambra, custodito nella cappella di Thornwick da quando esiste la cappella. Maelis dice che è la chiave lasciata dagli scribi per chi un giorno avrebbe di nuovo avuto bisogno dell'Archivio."
+text = "Un cristallo che racchiude la runa LUX come una mosca nell'ambra, custodito alla Fonte di Thornwick da quando esistono i bagni. Maelis dice che è la chiave lasciata dagli scribi per chi un giorno avrebbe di nuovo avuto bisogno dell'Archivio."
 
 [[entry]]
 id = "tidewright"
@@ -56,7 +56,7 @@ text = "Il primo foglio del Codice Eterno, il libro che gli scribi stavano scriv
 [[entry]]
 id = "rootmother"
 section = "Persone"
-title = "La Madreradice"
+title = "Vaedris, Lanterna delle Radici Profonde"
 text = "Lo spirito del ceppo più antico del Bosco Cavo. Dorme di giorno e si sveglia al tramonto, e ricorda gli scribi, il Leggimaree e il primo orzo. Concede ANIMA, la runa dell'anima, solo a chi riesce a tenerle testa."
 
 [[entry]]
@@ -68,5 +68,5 @@ text = "Tre rune che, a quanto risulta, nella Valle non sono mai state trovate. 
 [[entry]]
 id = "warden"
 section = "Note del bestiario"
-title = "Il Guardiano dell'Archivio"
+title = "Orrimund, Custode del Primo Foglio"
 text = "Un guardiano costruito con le tavolette stesse dell'Archivio. Studia i suoi avversari, e quando un gruppo si affida sempre allo stesso trucco cambia per contrastarlo: si protegge dall'elemento preferito, dà la caccia al guaritore, spezza una difesa sempre alzata. Cambia spesso tattica. Prima di adattarsi dà sempre un segnale."

@@ -25,7 +25,7 @@ bonus = { wis = 1 }
 id = "lantern_robe"
 name = "Lantern Robe"
 kind = "armor"
-description = "A chapel robe stitched with LUX in gold thread. Light never quite leaves its wearer's eyes."
+description = "A bath keeper's robe stitched with LUX in gold thread. Light never quite leaves its wearer's eyes."
 price = 620
 slot = "body"
 class = "cloth"

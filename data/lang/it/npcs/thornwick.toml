@@ -6,7 +6,7 @@ species = "Umano"
 occupation = "Anziano del villaggio, custode delle mappe"
 knows = [
   "L'Archivio Sommerso si trova a nord del fiume e la sua porta risponde solo a LUX.",
-  "La cappella custodisce la Pietra della Lanterna, che contiene LUX.",
+  "La Fonte custodisce la Pietra della Lanterna, che contiene LUX.",
   "Suo padre ha mappato la Valle con un marinaio di Saltmere, quarant'anni fa.",
 ]
 schedule = [
@@ -25,7 +25,7 @@ say = [
     "Da Saltmere? Sul mare? Siediti. Mio padre aveva un amico di Saltmere, quarant'anni fa. Dicono che arrivò proprio come te: una luce, un cielo pieno di rune, e poi l'erba.",
     "Ecco quello che so. A nord del fiume c'è l'Archivio Sommerso. Gli scribi che lo costruirono scrissero tutto ciò che sapevano sulle rune, e sulle strade che uniscono i luoghi.",
     "Se in questo mondo c'è qualcosa che può mostrarti la via di casa, è laggiù. Ma la porta risponde solo a LUX, la runa della luce.",
-    "La nostra cappella custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+    "La nostra Fonte custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
   ],
 ]
 choices = [
@@ -51,7 +51,7 @@ say = [
 [npc.nodes.reminder_oswin]
 say = [
   [
-    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. La cappella è l'edificio di pietra a nord-est della piazza.",
+    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. La Fonte è l'edificio di pietra a nord-est della piazza, quello col vapore alle finestre.",
     "E cerca Oswin vicino ai campi. Due lame sono meglio di una, e la sua è l'unica che abbiamo.",
   ],
   [
@@ -62,7 +62,7 @@ say = [
 [npc.nodes.reminder]
 say = [
   [
-    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. Comincia dalla cappella.",
+    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. Comincia dalla Fonte.",
   ],
   [
     "Mappe dappertutto, e nemmeno una che mostri Saltmere. Ho controllato. Mi dispiace.",
@@ -75,7 +75,7 @@ say = [
 [npc.nodes.lantern]
 say = [
   [
-    "Maelis ha riavuto la sua pietra. A mezzogiorno la campana della cappella ha suonato per la prima volta da una settimana.",
+    "Maelis ha riavuto la sua pietra. A mezzogiorno la campana della Fonte ha suonato per la prima volta da una settimana.",
     "Allora la strada è aperta. A nord, oltre il ponte, fino alle rovine sulla collina. Se quello studioso è ancora accampato davanti alla porta, diventerà insopportabile.",
   ],
 ]
@@ -335,7 +335,7 @@ name = "Kit"
 species = "Umano"
 occupation = "Esplorazione (incarico autoassegnato)"
 knows = [
-  "C'è un buco nella siepe dietro la cappella.",
+  "C'è un buco nella siepe dietro la Fonte.",
   "La persona straniera è caduta dal cielo nell'orzo di Dunstan.",
 ]
 schedule = [
@@ -366,7 +366,7 @@ choices = [
 say = [
   [
     "È TROPPO luccicante. Va bene. Va bene. Ascolta.",
-    "Dietro la cappella c'è una siepe con un buco. Bisogna strisciare un po'. L'ho appena allargato apposta per te.",
+    "Dietro la Fonte c'è una siepe con un buco. Bisogna strisciare un po'. L'ho appena allargato apposta per te.",
     "Lì dietro c'è un vecchio vaso con dentro qualcosa. Io non posso toccarlo. Tu sì, credo.",
   ],
 ]
@@ -434,7 +434,7 @@ say = [
 say = [
   [
     "Alt! Cioè, no. Prosegui pure. Dovrei dirlo solo ai goblin.",
-    "Scusa. È stata una settimana lunga. Il mio ragazzo ha la tosse da cantina, e Fratello Fenn dice che può fargli un impiastro se gli procurano tre cappelli di cupofungo.",
+    "Scusa. È stata una settimana lunga. Il mio ragazzo ha la tosse da cantina, e Fenn, alla Fonte, dice che può fargli un impiastro se gli procurano tre cappelli di cupofungo.",
     "Io non posso lasciare la porta, e nessun altro si avvicina ai cupofunghi. Ti fanno addormentare, sai.",
   ],
 ]
@@ -487,7 +487,7 @@ name = "Wynne"
 species = "Umano"
 occupation = "Guardia della porta (notte)"
 knows = [
-  "La Madreradice del Bosco Cavo si sveglia solo dopo il tramonto.",
+  "Vaedris del Bosco Cavo si sveglia solo dopo il tramonto.",
   "I fuochi fatui non superano le lanterne.",
 ]
 schedule = [
@@ -614,7 +614,7 @@ choices = [
 say = [
   [
     "Tamsin pizzica una melodia lenta:",
-    "'Orzo alto, orzo biondo, / pane ai bimbi e birra al nonno tondo, / semina al Disgelo e mieti al Raccolto, / e prega che un rovospino non l'abbia già colto.'",
+    "'Orzo alto, orzo biondo, / pane ai bimbi e birra al nonno tondo, / semina al Disgelo e mieti al Raccolto, / e speriamo che un rovospino non l'abbia già colto.'",
   ],
   [
     "Tamsin canta piano:",
@@ -626,7 +626,7 @@ say = [
   ],
   [
     "Tamsin sorride e attacca una giga:",
-    "'Re Pentolone siede su un trono di sacchetti, / con un mestolo per spada e la corona a pezzetti, / ti ruba gli stivali, ti ruba il campanone, / e se canti bene, ti ruba pure la canzone.'",
+    "'Re Skarrow siede su un trono di sacchetti, / con un mestolo per spada e la corona a pezzetti, / ti ruba gli stivali, ti ruba il campanone, / e se canti bene, ti ruba pure la canzone.'",
   ],
 ]
 
@@ -686,7 +686,7 @@ say = [
 [npc.nodes.bell]
 say = [
   [
-    "La campana della cappella ha suonato a mezzogiorno, per la prima volta in una settimana! Maelis deve aver riavuto la sua pietra. C'entri qualcosa tu, vero?",
+    "La campana della Fonte ha suonato a mezzogiorno, per la prima volta in una settimana! Maelis deve aver riavuto la sua pietra. C'entri qualcosa tu, vero?",
   ],
 ]
 
@@ -700,7 +700,7 @@ knows = ["La vecchia guarnigione ha chiuso vent'anni fa."]
 [npc.nodes.kettle]
 say = [
   [
-    "Dicono che hai buttato giù Re Pentolone dai suoi sacchi. Hai visto un paiolo là dentro? Di rame, ammaccato sul lato sinistro, col manico aggiustato col fil di ferro?",
+    "Dicono che hai buttato giù Skarrow dai suoi sacchi. Hai visto un paiolo là dentro? Di rame, ammaccato sul lato sinistro, col manico aggiustato col fil di ferro?",
     "No? Pazienza. Ne comprerò uno nuovo. Non lo farò, ma lo dirò.",
   ],
   [
@@ -724,7 +724,7 @@ say = [
     "Un altro giro? No? Allora ce n'è di più per me.",
   ],
   [
-    "La canzone di Tamsin su Re Pentolone è ingiusta coi goblin. Però fa ridere.",
+    "La canzone di Tamsin su Skarrow è ingiusta coi goblin. Però fa ridere.",
   ],
 ]
 
@@ -743,7 +743,7 @@ say = [
     "Ecco chi ha fatto un giro sotto la collina e ne ha riportato un libro più vecchio del villaggio. Siediti. Dodici monete d'oro, e il brodo lo offro io.",
   ],
   [
-    "Mezza sala vuole offrirti da bere e l'altra metà vuole sentire del Guardiano. Prima un letto? Dodici monete d'oro.",
+    "Mezza sala vuole offrirti da bere e l'altra metà vuole sentire di Orrimund. Prima un letto? Dodici monete d'oro.",
   ],
 ]
 
@@ -800,7 +800,7 @@ say = [
     "Ah. Sei tu. La bottega è aperta, la bottega è sempre aperta. Cosa ti serve?",
   ],
   [
-    "Fenn mi ringrazia per l'olio ogni volta che passo davanti alla cappella. Ogni volta. Compri qualcosa?",
+    "Fenn mi ringrazia per l'olio ogni volta che passo davanti alla Fonte. Ogni volta. Compri qualcosa?",
   ],
 ]
 choices = [
@@ -818,12 +818,12 @@ say = [
 [npc.nodes.crate_look]
 say = [
   [
-    "Il coperchio è scivolato. Nella paglia ci sono sei bottiglie d'olio per lampade, e su ognuna è impressa una piccola lanterna: il marchio della cappella.",
+    "Il coperchio è scivolato. Nella paglia ci sono sei bottiglie d'olio per lampade, e su ognuna è impressa una piccola lanterna: il marchio della Fonte.",
   ],
 ]
 choices = [
   { text = "Ecco qua." },
-  { text = "Queste bottiglie sono della cappella." },
+  { text = "Queste bottiglie sono della Fonte." },
 ]
 
 [npc.nodes.crate_paid]
@@ -836,9 +836,9 @@ say = [
 [npc.nodes.crate_chapel]
 say = [
   [
-    "Della cappella? Le ho comprate da un calderaio sulla strada del ponte, in modo onesto e regolare. A poco, bada. A pochissimo.",
-    "Oh. Oh, quei ladruncoli. I Fangorotti si sono presi l'olio della cappella insieme alla Pietra, vero?",
-    "E va bene. Portala a Fenn. Non voglio che si dica che Pell rivende alla cappella il suo stesso olio.",
+    "Della Fonte? Le ho comprate da un calderaio sulla strada del ponte, in modo onesto e regolare. A poco, bada. A pochissimo.",
+    "Oh. Oh, quei ladruncoli. I Fangorotti si sono presi l'olio della Fonte insieme alla Pietra, vero?",
+    "E va bene. Portala a Fenn. Non voglio che si dica che Pell rivende alla Fonte il suo stesso olio.",
   ],
 ]
 
@@ -892,13 +892,13 @@ say = [
 id = "maelis"
 name = "Maelis"
 species = "Umano"
-occupation = "Custode della Cappella della Lanterna"
+occupation = "Custode della Fonte"
 knows = [
   "I Fangorotti hanno rubato la Pietra della Lanterna tre notti fa.",
   "La porta dell'Archivio risponde a LUX.",
 ]
 schedule = [
-  { activity = "si prende cura dell'altare" },
+  { activity = "si prende cura della sorgente" },
 ]
 goals = [
   { id = "stone", description = "Recuperare la Pietra della Lanterna" },
@@ -907,10 +907,10 @@ goals = [
 [npc.nodes.first]
 say = [
   [
-    "Benvenuti nella Cappella della Lanterna. Se hai bisogno di cure, ci penserà Fratello Fenn.",
+    "Benvenuti alla Fonte. Se hai bisogno di cure, ci penserà Fenn.",
     "Vieni dal mare, vero? Ti manda Hal, per la pietra. Vorrei avere notizie migliori.",
-    "Tre notti fa i Fangorotti sono entrati dalla finestra e hanno preso la Pietra della Lanterna dall'altare. Nove anni l'ho custodita. Nove anni, e sono bastati tre goblin con un sacco.",
-    "I loro cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. Non posso lasciare di nuovo la cappella incustodita. Ma se mi riporti la pietra, quella porta la aprirò con te, di persona.",
+    "Tre notti fa i Fangorotti sono entrati dalla finestra e hanno preso la Pietra della Lanterna dalla nicchia sopra la vasca. Nove anni l'ho custodita. Nove anni, e sono bastati tre goblin con un sacco.",
+    "I loro cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. Non posso lasciare di nuovo la Fonte incustodita. Ma se mi riporti la pietra, quella porta la aprirò con te, di persona.",
   ],
 ]
 
@@ -930,21 +930,21 @@ say = [
     "Quella luce. L'hai trovata. L'hai trovata davvero.",
     "Dammela un momento. Vedi la runa là dentro? È LUX. Guardala, guardala davvero, e pronunciala con me.",
     "Ecco. Ora lei conosce te, e tu conosci lei.",
-    "Fenn può badare alla cappella. Ho custodito questa pietra per nove anni: non la perdo di vista proprio adesso. Vengo con te.",
+    "Fenn può badare alla Fonte. Ho custodito questa pietra per nove anni: non la perdo di vista proprio adesso. Vengo con te.",
   ],
 ]
 
 [[npc]]
 id = "fenn"
-name = "Fratello Fenn"
+name = "Fenn"
 species = "Umano"
-occupation = "Accolito e guaritore della cappella"
+occupation = "Inserviente dei bagni e guaritore"
 knows = ["Un impiastro di cappelli di Cupofungo fa passare la tosse da cantina."]
 
 [npc.nodes.heal]
 say = [
   [
-    "Pace, viandante. La cappella risana ciò che la strada spezza. Una piccola offerta, se puoi permettertela.",
+    "Siediti, viandante, e lascia lavorare l'acqua. La Fonte rimette a posto quello che la strada rompe. Qualche moneta, se puoi.",
   ],
   [
     "Ferite? Veleno? Di peggio? Siediti. Vediamo cosa può fare VITA.",
@@ -954,8 +954,8 @@ say = [
 [npc.nodes.oil]
 say = [
   [
-    "Olio per lampade, con sopra la nostra lanterna? I Fangorotti se l'erano portato via la stessa notte della Pietra. Da allora bruciamo sego, e tutta la cappella puzza di montone.",
-    "Grazie. Maelis vorrà sapere chi l'ha riportato a casa. Prendi queste: rugiada raccolta sotto la lampada dell'altare, la migliore che abbiamo.",
+    "Olio per lampade, con sopra la nostra lanterna? I Fangorotti se l'erano portato via la stessa notte della Pietra. Da allora bruciamo sego, e tutti i bagni puzzano di montone.",
+    "Grazie. Maelis vorrà sapere chi l'ha riportato a casa. Prendi queste: rugiada raccolta sotto la lampada della vasca, la migliore che abbiamo.",
   ],
 ]
 
@@ -987,7 +987,7 @@ say = [
   [
     "Oh! Una persona. Non un goblin. Salve! Corvin, del Collegium di... be', non importa, è lontanissimo.",
     "Sto studiando questa porta. È una serratura LUX. Un lavoro splendido. Gli scribi l'hanno costruita in modo che solo chi porta una vera luce possa aprirla.",
-    "Ho una teoria su dove sia custodita quella luce: la cappella di Thornwick ha una pietra con dentro LUX. Mi dicono che è stata rubata, il che, francamente, è tipico della mia fortuna.",
+    "Ho una teoria su dove sia custodita quella luce: la Fonte di Thornwick ha una pietra con dentro LUX. Mi dicono che è stata rubata, il che, francamente, è tipico della mia fortuna.",
   ],
 ]
 

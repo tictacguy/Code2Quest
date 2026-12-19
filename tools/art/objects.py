@@ -429,8 +429,214 @@ GULL1 = GULL0[:6] + [
 ]
 
 
-def anim(a, b):
-    return [('f0', [list(r) for r in a]), ('f1', [list(r) for r in b])]
+# ---------- Vale animals: a dog, a crow, butterflies, a fish that jumps ----------
+E = '................'
+
+DOG0 = [E] * 4 + [
+    "................",
+    "..mm............",
+    ".mUnm...........",
+    "mnnmnnm.........",
+    "unnnnSm.....mm..",
+    ".mmSSnmmmmmmnUm.",
+    "...mSSnnnnnnnUm.",
+    "...mSnnnnnnnUm..",
+    "...mnnUUUUnnUm..",
+    "...mnmnm.mnmnm..",
+    "...mnmnm.mnmnm..",
+    "...mmmmm.mmmmm..",
+]
+# tail wag: the tip swings down
+DOG1 = DOG0[:8] + [
+    "unnnnSm.........",
+    ".mmSSnmmmmmmnmm.",
+    "...mSSnnnnnnnUUm",
+] + DOG0[11:]
+# head up, ear pricked, mouth open (panting)
+DOG2 = DOG0[:5] + [
+    ".mm.............",
+    "mUnm............",
+    "mnmnnm..........",
+    "unnnnm......mm..",
+    "mrmSSnmmmmmmnUm.",
+] + DOG0[10:]
+# scratching: a back leg up at the ear
+DOG3 = DOG0[:12] + [
+    "...mnnUUUUnnnUm.",
+    "...mnmnm.mnmmUm.",
+    "...mnmnm.mnm.mm.",
+    "...mmmmm.mmm....",
+]
+DOG_SLEEP = [E] * 10 + [
+    "....mmmmmmmmm...",
+    ".mmmnnnnnnnnnUm.",
+    "mUnnmnnnnnnnnUm.",
+    "mmnnnnnnnnnnUUm.",
+    "unnSSmmnnnnnnUm.",
+    ".mmmmmmmmmmmmmm.",
+]
+
+CROW0 = [E] * 6 + [
+    ".....mmm........",
+    "....m1111m......",
+    "..mm14111m......",
+    ".m33m11111mm....",
+    "..mmm111111lmm..",
+    "....m1111111llm.",
+    ".....m11111llm..",
+    "......mm1mmmmm..",
+    ".......m2m......",
+    "......m22m......",
+]
+# pecking: the head down at the ground
+CROW1 = [E] * 9 + [
+    "......mmmmmm....",
+    ".....m1111111mm.",
+    "...mm11111111llm",
+    ".mm14m1111111lm.",
+    "m33mmmm1111mmm..",
+    ".m....m2m.......",
+    "......m22m......",
+]
+# looking back over the shoulder
+CROW2 = [E] * 6 + [
+    ".....mmm........",
+    "....m1111m......",
+    "....m11141mm....",
+    "....m1111m33m...",
+] + CROW0[10:]
+# a hop: the whole bird a pixel up, feet tucked
+CROW3 = CROW0[1:14] + [
+    ".......mmm......",
+    "................",
+    "................",
+]
+CROW_SLEEP = [E] * 10 + [
+    ".....mmmmm......",
+    "....m11111mm....",
+    "...m1111111llm..",
+    "....m11111llmm..",
+    ".....mm1mmmm....",
+    "......m22m......",
+]
+
+def flutter(spots):
+    """Two butterflies over a flower patch, one lemon and one cream: (x, y, wings open, keys)."""
+    g = [list(E) for _ in range(16)]
+    for (x, y, open_, c, d) in spots:
+        wing = [c + c + 'm' + c + c, '.' + d + 'm' + d + '.'] if open_ else ['.' + c + '.' + c + '.', '..m..']
+        for j, row in enumerate(wing):
+            for i, ch in enumerate(row):
+                if ch != '.':
+                    g[y + j][x + i] = ch
+    return [''.join(r) for r in g]
+
+
+FLY0 = flutter([(2, 5, True, 'L', 'Y'), (9, 8, False, 'W', '5')])
+FLY1 = flutter([(2, 4, False, 'L', 'Y'), (9, 9, True, 'W', '5')])
+FLY2 = flutter([(3, 6, True, 'L', 'Y'), (8, 7, True, 'W', '5')])
+FLY3 = flutter([(3, 5, False, 'L', 'Y'), (8, 8, False, 'W', '5')])
+NOFLY = [E] * 16
+
+# a fish that jumps out of the water now and then
+RIPPLE = [E] * 11 + ["................", "......CC........", ".....C..C.......", "......CC........", "................"]
+FISH_UP = [E] * 7 + [
+    "......m.........",
+    ".....m5m........",
+    ".....m4m........",
+    "....m545m.......",
+    ".....m4m........",
+    "....mmcmm.......",
+    "....C.C.C.......",
+    ".....CCC........",
+    "................",
+]
+FISH_TOP = [E] * 6 + [
+    "................",
+    "........mmm.....",
+    "......mm5W5m....",
+    "...mmm44455m....",
+    "..m4mmmm44m.....",
+    "...m....mm......",
+    "................",
+    "................",
+    "......C.........",
+    "................",
+]
+FISH_DOWN = [E] * 8 + [
+    "........mm......",
+    "........m5m.....",
+    ".......m454m....",
+    "........m4m.....",
+    ".........mcm....",
+    "......CC.CCC.C..",
+    ".......CCCCC....",
+    "................",
+]
+SPLASH = [E] * 10 + [
+    "..C.......C.....",
+    "....C...C.......",
+    ".....CCC........",
+    "....C...C.......",
+    "................",
+    "................",
+]
+
+
+def anim(*frames, night=()):
+    """Day frames f0 f1 f2 ..., then night frames n0 n1 ... (asleep, from dusk to dawn)."""
+    out = [(f'f{i}', [list(r) for r in f]) for i, f in enumerate(frames)]
+    return out + [(f'n{i}', [list(r) for r in f]) for i, f in enumerate(night)]
+
+
+def breathe(rows, widest):
+    """An animal asleep breathing in: everything above row `widest` rises a pixel."""
+    return rows[1:widest + 1] + [rows[widest]] + rows[widest + 1:]
+
+
+def shift(rows, dx):
+    """The same pose a pixel to the side (a crab's sidestep)."""
+    if dx > 0:
+        return ['.' * dx + r[:-dx] for r in rows]
+    return [r[-dx:] + '.' * -dx for r in rows]
+
+
+# ---------- more poses: a hen looking up and scratching, a cat blinking and twitching an ear, a
+# gull flapping and calling; hens, cats and gulls asleep at night ----------
+HEN2 = HEN0[:4] + HEN0[5:10] + HEN0[9:]               # the neck stretched, head up
+HEN3 = HEN0[:15] + ["..mYm..mY......."]               # a foot scratching back
+HEN_SLEEP = ["................"] * 10 + [
+    ".mm......mm.....",
+    "mW4m...mmRRm....",
+    "mWW4mmmWWWWWm...",
+    ".mWWWWWWWWmWYm..",
+    ".m4WWWWWW44WYm..",
+    "..mm44444444mm..",
+]
+CAT2 = CAT0[:12] + [".mnOnOOOnOnOOm.."] + CAT0[13:]   # a blink
+CAT3 = CAT0[:9] + ["..mm............", ".mnOmmmm........"] + CAT0[11:]   # an ear flicks back
+CAT_SLEEP = CAT0[:12] + [".mnOnOOOnOnOOm..", CAT0[13], "..mnnOOOOOOOnnmm", "...mmmmmmmmmmmnm"]   # eyes shut, tail curled round
+CRAB2 = shift(CRAB0, 1)
+CRAB3 = shift(CRAB0, -1)
+GULL2 = GULL0[:6] + [
+    "..m.....mmm.....",
+    ".mlm...mWWWm....",
+    ".mllm..mWmWYYm..",
+    "..mllmmmWWWmm...",
+    "...ml44WWWWm....",
+    "....m4WWWW4m....",
+    "...mmmWWW4m.....",
+] + GULL0[13:]                                        # wings up
+GULL3 = GULL0[:8] + [".......mWmWYYYm.", "...mmmmmWWWmmYm."] + GULL0[10:]   # calling
+GULL_SLEEP = ["................"] * 10 + [
+    "...mmmmmmm......",
+    "..mllll4WWm.....",
+    ".mll44WWWWWm....",
+    "..mmllWWWmWm....",
+    "....mm44mmm.....",
+    "......mYYm......",
+]
+
 
 
 # ---------- washing line, flapping ----------
@@ -499,6 +705,56 @@ def boat():
     return [('base', [list(r) for r in rows])]
 
 
+STONE = ['1', '2', '3', '4', '5']
+
+
+def statue():
+    """The scribe on Thornwick's square, 32x48, two tiles wide: a hooded scribe holding an open
+    book over a stepped plinth with a worn plaque, a sprig of barley at its feet. Returned as the
+    left and right halves, one sprite per tile."""
+    from shapes import layered
+
+    def box(s, x0, y0, x1, y1, face, top, side):
+        s.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], None, flat=face)
+        s.line(x0, y0, x1 - 1, y0, top)
+        s.line(x1 - 1, y0 + 1, x1 - 1, y1 - 1, side)
+
+    def plinth(s):
+        box(s, 1, 44, 31, 48, '3', '5', '2')                                  # bottom step
+        box(s, 5, 37, 27, 44, '3', '5', '2')                                  # the block
+        s.poly([(10, 39), (22, 39), (22, 42), (10, 42)], None, flat='2')     # the worn plaque
+        s.line(11, 40, 20, 40, '1')
+
+    def robe(s):
+        s.poly([(10, 14), (22, 14), (25, 37), (7, 37)], ['2', '3', '4', '5'], bias=-.1)
+        for x0, x1 in ((11, 10), (14, 13.5), (18, 18.5), (21, 22)):
+            s.line(x0, 28, x1, 36, '2')                                     # folds below the book
+
+    def hood(s):
+        s.poly([(16, 0.5), (21, 6), (11, 6)], ['2', '3', '4'], bias=.2)       # the point of the hood
+        s.ellipse(16, 8.5, 5.5, 5.5, ['2', '3', '4', '5'], bias=.05)
+        s.ellipse(16, 10, 2.8, 3.2, ['1', '1', '1'])                        # the dark under the hood
+
+    def sleeves(s):
+        s.poly([(9, 15), (13, 15), (12, 24), (7, 24)], ['2', '3', '4'], bias=.1)
+        s.poly([(19, 15), (23, 15), (25, 24), (20, 24)], ['2', '3', '4'], bias=-.1)
+
+    def book(s):
+        s.poly([(6, 20), (16, 22), (26, 20), (26, 27), (16, 29), (6, 27)], None, flat='2')   # covers
+        s.poly([(7, 20.5), (15.5, 22.4), (15.5, 27.6), (7, 26)], None, flat='W')            # lit page
+        s.poly([(16.5, 22.4), (25, 20.5), (25, 26), (16.5, 27.6)], None, flat='5')          # far page
+        for y in (23, 24.8):
+            s.line(9, y, 13.5, y + 1, '4')                                  # lines of writing
+            s.line(18.5, y + 1, 23, y, '4')
+
+    def barley(s):
+        s.line(27, 36, 28.5, 32, 'y')
+        s.rows(28, 30, ['L', 'Y', 'Y'])
+
+    g = layered(32, 48, [plinth, robe, hood, sleeves, book, barley], ink='m').g
+    return [('base', [r[:16] for r in g])], [('base', [r[16:] for r in g])]
+
+
 def flowerpot():
     rows = [
         "................",
@@ -540,11 +796,20 @@ def sprites():
         (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
         (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
-        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
-        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
-        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
-        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1))),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables)')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3))),
+        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))))),
+        (ANIMALS, sprite_text('dog', 16, 16, anim(DOG0, DOG1, DOG2, DOG3, night=(DOG_SLEEP, breathe(DOG_SLEEP, 13))),
+                              'vale animals: a dog (f1 wags, f2 pants, f3 scratches), a crow (f1 pecks, f2 looks back,\n'
+                              'f3 hops), butterflies (gone at night), a fish that leaps from the water (f0 a ripple).')),
+        (ANIMALS, sprite_text('crow', 16, 16, anim(CROW0, CROW1, CROW2, CROW3, night=(CROW_SLEEP, breathe(CROW_SLEEP, 12))))),
+        (ANIMALS, sprite_text('butterflies', 16, 16, anim(FLY0, FLY1, FLY2, FLY3, night=(NOFLY,)))),
+        (ANIMALS, sprite_text('fish', 16, 16, anim(RIPPLE, FISH_UP, FISH_TOP, FISH_DOWN, SPLASH))),
         (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
         (TOWN, sprite_text('boat', 32, 12, boat())),
         (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
+        (TOWN, sprite_text('statue_l', 16, 48, statue()[0],
+                           "The scribe on Thornwick's square, 32x48 over two tiles: statue_l on the left tile, statue_r on the right.")),
+        (TOWN, sprite_text('statue_r', 16, 48, statue()[1])),
     ]

@@ -7,7 +7,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 - **I nomi descrittivi si traducono**: titoli (Elder, Brother, Gran), luoghi che descrivono qualcosa (Sunken Archive, Hollow Wood), oggetti, nemici, abilità e incantesimi.
 - **Le rune non si traducono mai**: IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS e ANIMA restano in maiuscolo come sono.
 - **Al giocatore si dà del tu.** I PNG anziani o formali possono dare del voi a più persone, mai del lei.
-- **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba di prato"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Cappella della Lanterna").
+- **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Valle di Thornwick").
 - Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ".
 - I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. Nei dialoghi l'eroe non ha genere: si evitano aggettivi e participi riferiti al giocatore ("sei arrivato") e si gira la frase ("ce l'hai fatta", "eccoti qui").
 
@@ -73,7 +73,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Sunken Archive, Flooded Stacks | Archivio Sommerso, Scaffali allagati |
 | Sunken Archive, Deep Index | Archivio Sommerso, Indice profondo |
 | Archive Vault | Cripta dell'Archivio |
-| Chapel of the Lantern | Cappella della Lanterna |
+| The Warmwell | La Fonte |
 | Elder Hal's House | Casa dell'anziano Hal |
 | The Barley & Bell (locanda) | L'Orzo e la Campana |
 | Pell's Provisions & Brannock's Forge | Provviste di Pell e Forgia di Brannock |
@@ -88,16 +88,16 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Inglese | Italiano | Nota |
 |---|---|---|
 | Elder Hal | Anziano Hal | |
-| Brother Fenn | Fratello Fenn | |
+| Fenn | Fenn | |
 | Gran Ottilie | Nonna Ottilie | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Tobin, Pim, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
-| Chapel of the Lantern (fazione) | Cappella della Lanterna | |
+| The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |
 | The Mudscraps / a Mudscrap | i Fangorotti / un Fangorotto | goblin; fango + rottami |
-| Rootmother | Madreradice | spirito del bosco |
-| Archive Warden | Guardiano dell'Archivio | |
-| Pot-King Grubb | Re Pentolone Grubb | |
+| Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
+| Orrimund, Keeper of the First Leaf | Orrimund, Custode del Primo Foglio | prima "Archive Warden" / "Guardiano dell'Archivio" |
+| Skarrow, King of Scrap | Skarrow, Re dei Rottami | prima "Pot-King Grubb" / "Re Pentolone Grubb" |
 | Village, Order, Academy, Island, Goblin warband (tipo di fazione) | Villaggio, Ordine, Accademia, Isola, Banda di goblin | campo `label` |
 
 ## Classi
@@ -105,9 +105,9 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 |---|---|
 | Warrior | Guerriero |
 | Mage | Mago |
-| Priest | Sacerdote |
+| Healer | Guaritore |
 | Thief | Ladro |
-| Peddler | Ambulante |
+| Peddler | Mercante |
 | Brawler | Lottatore |
 | Ranger | Ramingo |
 | Paladin | Paladino |
@@ -117,8 +117,8 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Inglese | Italiano |
 |---|---|
 | Dockhand | Portuale |
-| Netmender | Aggiustareti |
-| Lamplighter | Accendilumi |
+| Netmender | Retaio |
+| Lamplighter | Lampionaio |
 | Beachcomber | Frugaspiagge |
 | Storyteller | Cantastorie |
 
@@ -141,7 +141,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Gnawer | Rosicchione |
 | Copperbeak | Beccorame |
 | Gloomcap | Cupofungo |
-| Mire Wisp | Fuoco fatuo della palude |
+| Mire Wisp | Fuoco fatuo |
 | Thornwolf | Lupo spinoso |
 | Mudscrap | Fangorotto |
 | Rust Sentinel | Sentinella arrugginita |
@@ -151,16 +151,16 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 ### Consumabili
 | Inglese | Italiano |
 |---|---|
-| Meadow Herb | Erba di prato |
+| Meadow Herb | Erba buona |
 | Barley Tonic | Tonico d'orzo |
 | Lantern Dew | Rugiada della Lanterna |
 | Bitterroot | Radicamara |
-| Clear Drops | Gocce chiare |
+| Clear Drops | Collirio |
 | Smelling Salts | Sali da fiuto |
-| Honey Lozenge | Pastiglia al miele |
+| Honey Lozenge | Caramella al miele |
 | Smoke Pouch | Sacchetto di fumo |
-| Fire Flask | Fiasca di fuoco |
-| Kindling Feather | Piuma d'esca |
+| Fire Flask | Fiasca incendiaria |
+| Kindling Feather | Piuma ardente |
 | Homing Thread | Filo del ritorno |
 
 ### Oggetti chiave
@@ -169,7 +169,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Pell's Crate | Cassa di Pell |
 | Gloomcap Cap | Cappello di Cupofungo |
 | Copper Feather | Piuma di rame |
-| Thorn Pelt | Pelle spinosa |
+| Thorn Pelt | Pelliccia spinosa |
 | Rusted Cog | Ingranaggio arrugginito |
 | Inkling Quill | Penna d'Inchiostrino |
 | Gilded Bristle (in arrivo) | Setola dorata |
@@ -185,27 +185,27 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Ember Brand | Lama di brace |
 | Hand Axe | Accetta |
 | Ash Spear | Lancia di frassino |
-| Thornwood Spear | Lancia di spinolegno |
+| Thornwood Spear | Lancia di biancospino |
 | Oak Mace | Mazza di quercia |
-| Flanged Mace | Mazza flangiata |
+| Flanged Mace | Mazza ferrata |
 | Ash Staff | Bastone di frassino |
-| Scholar's Staff | Bastone dello studioso |
+| Scholar's Staff | Bastone del dotto |
 | Rune Rod | Verga runica |
 | Willow Bow | Arco di salice |
 | Yew Longbow | Arco lungo di tasso |
 | Wrap Gloves | Fasce da pugno |
-| Iron Knuckles | Tirapugni di ferro |
-| Stingblade | Lama pungente |
+| Iron Knuckles | Tirapugni |
+| Stingblade | Pungiglione |
 
 ### Armature e accessori
 | Inglese | Italiano |
 |---|---|
 | Travel Clothes | Abiti da viaggio |
-| Quilted Robe | Tunica imbottita |
-| Lantern Robe | Tunica della Lanterna |
+| Quilted Robe | Veste imbottita |
+| Lantern Robe | Veste della Lanterna |
 | Leather Jerkin | Giubba di cuoio |
-| Studded Leather | Cuoio borchiato |
-| Chain Shirt | Camicia di maglia |
+| Studded Leather | Corpetto borchiato |
+| Chain Shirt | Cotta di maglia |
 | Scale Mail | Corazza a scaglie |
 | Wool Hood | Cappuccio di lana |
 | Leather Cap | Berretto di cuoio |
@@ -218,27 +218,27 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Copper Charm | Amuleto di rame |
 | Bitterroot Charm | Amuleto di radicamara |
 | Tidewright's Compass | Bussola del Leggimaree |
-| Rootheart | Cuoreradice |
+| Rootheart | Cuor di radice |
 
 ## Abilità (classi)
 | Inglese | Italiano |
 |---|---|
-| Heavy Swing | Fendente pesante |
-| Guard Ally | Proteggi alleato |
-| Battle Roar | Ruggito di battaglia |
+| Heavy Swing | Gran fendente |
+| Guard Ally | Fare scudo |
+| Battle Roar | Grido di guerra |
 | Sunder | Spaccaguardia |
 | Pilfer | Sgraffigna |
 | Twin Strike | Doppio colpo |
 | Sleeping Needle | Ago del sonno |
-| Token Toss | Lancio di gettoni |
+| Token Toss | Pioggia di spiccioli |
 | Brisk Bargain | Affare lampo |
-| Flurry | Raffica di pugni |
+| Flurry | Gragnola |
 | Inner Focus | Concentrazione |
-| Rising Palm | Palmo ascendente |
+| Rising Palm | Montante |
 | Aimed Shot | Tiro mirato |
 | Venom Arrow | Freccia velenosa |
-| Volley | Pioggia di frecce |
-| Shield Bash | Colpo di scudo |
+| Volley | Nugolo di frecce |
+| Shield Bash | Scudata |
 
 ## Abilità dei nemici
 | Inglese | Italiano |
@@ -257,10 +257,10 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Brace | In guardia |
 | Ink Splash | Schizzo d'inchiostro |
 | Ink Lash | Frustata d'inchiostro |
-| Root Grasp | Presa di radici |
+| Root Grasp | Stretta di radici |
 | Spore Bloom | Fioritura di spore |
-| Sap Mend | Linfa che risana |
-| Hollow Wail | Lamento cavo |
+| Sap Mend | Linfa nuova |
+| Hollow Wail | Lamento del bosco |
 | Glyph Beam | Raggio di glifi |
 | Tablet Quake | Scossa di tavolette |
 | Tablet Slam | Colpo di tavoletta |
@@ -269,26 +269,26 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 ## Incantesimi (rune intrecciate)
 | Inglese | Italiano |
 |---|---|
-| Ember Weave | Trama di brace |
-| Tide Lash | Frusta di marea |
-| Gale Thread | Filo di burrasca |
-| Quarry Spike | Spuntone di cava |
-| Mending Word | Parola che risana |
-| Lantern Glare | Bagliore di lanterna |
-| Velvet Hush | Silenzio di velluto |
-| Iron Sinew | Nervi di ferro |
-| Grave Whisper | Sussurro di tomba |
-| Slack Hours | Ore lente |
-| Clean Light | Luce pulita |
-| Soften Stone | Pietra molle |
-| Forge Flame | Fiamma di forgia |
-| Lantern Bulwark | Baluardo di lanterna |
-| Wildfire Gust | Raffica d'incendio |
-| Rain of Mending | Pioggia che risana |
-| Squall Knot | Nodo di tempesta |
-| Second Breath | Secondo respiro |
-| Quickened Hour | Ora svelta |
-| Reshape | Rimodella |
+| Ember Weave | Favilla |
+| Tide Lash | Risacca |
+| Gale Thread | Refolo |
+| Quarry Spike | Scheggia |
+| Mending Word | Sollievo |
+| Lantern Glare | Lampo |
+| Velvet Hush | Ninnananna |
+| Iron Sinew | Tempra |
+| Grave Whisper | Soffio funebre |
+| Slack Hours | Torpore |
+| Clean Light | Schiarita |
+| Soften Stone | Sgretolo |
+| Forge Flame | Fucina |
+| Lantern Bulwark | Baluardo |
+| Wildfire Gust | Vampata |
+| Rain of Mending | Pioggia buona |
+| Squall Knot | Groppo |
+| Second Breath | Secondo fiato |
+| Quickened Hour | Passo lesto |
+| Reshape | Mutaforma |
 
 ## Missioni
 | Inglese | Italiano |
@@ -312,7 +312,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | A thornwolf pack on the high pasture | Un branco di lupi spinosi sul pascolo alto |
 | Grey blight in the barley | Ruggine grigia nell'orzo |
 | A trader's caravan came up the valley road | Una carovana di mercanti è salita per la strada della valle |
-| A night vigil at the Chapel of the Lantern | Veglia notturna alla Cappella della Lanterna |
+| Lamps all night at the Warmwell | Lampade accese tutta la notte alla Fonte |
 | A tremor in the Sunken Archive | Una scossa nell'Archivio Sommerso |
 | The Mudscraps are gathering | I Fangorotti si radunano |
 
@@ -337,13 +337,13 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Stiltwader | Trampoliere | mostro nuovo, palude |
 | Mossback | Dorsomuschio | mostro nuovo, rovine |
 | Crag Ram | Montone delle rupi | mostro nuovo, pascolo |
-| Old Greymane | Vecchia Criniera | capobranco dei lupi spinosi, raro |
+| Ulfrath, of Thirty Winters | Ulfrath, dei Trenta Inverni | capobranco dei lupi spinosi, raro; prima "Old Greymane" / "Vecchia Criniera" |
 | Barkstag | Cervo di corteccia | mostro nuovo, Bosco Cavo |
-| Tusk Heave / Dig In | Zannata dal basso / Rintanarsi | abilità dello Zannascava |
+| Tusk Heave / Dig In | Zannata / Rintanarsi | abilità dello Zannascava |
 | Spear Beak / Wing Cloak / Mud Fling | Becco a lancia / Mantello d'ali / Schizzo di fango | abilità del Trampoliere |
 | Moss Slam / Shell Tuck | Schianto di muschio / Dentro il guscio | abilità del Dorsomuschio |
-| Ram Charge | Carica del montone | |
-| Old Wound | Vecchia ferita | abilità della Vecchia Criniera |
+| Ram Charge | Cornata | |
+| Old Wound | Vecchia ferita | abilità di Ulfrath |
 | Antler Sweep / Bark Mend | Spazzata di corna / Corteccia nuova | abilità del Cervo di corteccia |
 
 ## Capitolo 2 (proposta, non ancora in main)
@@ -355,13 +355,14 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Cave Behind the Falls | Grotta dietro la cascata |
 | The Tallymen | I Contatori |
 | Ambrose Tull | invariato |
-| Weirmaw | Fauci della Chiusa |
+| Gorvelith, the Sluice-Maw | Gorvelith, le Fauci della Chiusa | boss del capitolo 2; prima "Weirmaw" |
 | Reedstalker, Slickwhisker, Shellgrind, Silt Lurker, Glass Eel | Insidiacanne, Baffolucido, Macinaguscio, Insidia del limo, Anguilla di vetro |
 | Tally Stone, Glass Scale, Kingfisher Bow, Weirkeeper's Gauntlets, Weirmaw Scale, Tallyman's Charm | Pietra di conto, Scaglia di vetro, Arco del martin pescatore, Guanti del guardiano della chiusa, Scaglia delle Fauci, Amuleto del contatore |
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
 ## Scelte fissate (2026-12-19)
-1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Re Pentolone Grubb".
+1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
+5. **Boss e mostri rari con nome** (Tommaso, 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.

@@ -496,7 +496,7 @@ kind = "physical"
 target = "enemy"
 power = 1.7
 accuracy = 0.8
-status = { status = "stun", chance = 0.25, turns = 1 }
+status = { status = "stun", chance = 0.15, turns = 1 }
 description = "A run-up, lowered horns, and the sound of a door being kicked in."
 verb = "{user} lowers its horns and charges {target}!"
 

@@ -9,7 +9,7 @@ description = "Elder Hal believes the Sunken Archive north of the river holds th
 objectives = [
   { id = "light", text = "Find a way to wake the Archive door", done = "flag:lantern_returned" },
   { id = "door", text = "Open the black door", done = "flag:archive_open" },
-  { id = "warden", text = "Defeat the Archive Warden", done = "flag:warden_down" },
+  { id = "warden", text = "Defeat Orrimund, Keeper of the First Leaf", done = "flag:warden_down" },
   { id = "leaf", text = "Take the First Codex Leaf", done = "item:first_codex_leaf" },
 ]
 reward = { xp = 100, gold = 200 }
@@ -19,7 +19,7 @@ id = "lantern_stone"
 title = "The Lantern Stone"
 kind = "main"
 giver = "maelis"
-description = "Mudscrap goblins stole the Lantern Stone from the chapel. Maelis believes they took it to their warren under the south hills."
+description = "Mudscrap goblins stole the Lantern Stone from the Warmwell. Maelis believes they took it to their warren under the south hills."
 objectives = [
   { id = "warren", text = "Find the Mudscrap Warren", done = "visit:warren" },
   { id = "king", text = "Face whoever leads the mudscraps", done = "flag:king_down" },

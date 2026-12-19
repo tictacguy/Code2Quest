@@ -27,7 +27,7 @@ lore = "Un quadrato con una radice sotto. Nella Valle i costruttori la incidono 
 id = "vita"
 name = "VITA"
 meaning = "Vita"
-lore = "Un seme che si schiude. Ogni guaritore la conosce. Pochi sanno che all'inizio fu scritta come un avvertimento, non come una benedizione."
+lore = "Un seme che si schiude. Ogni guaritore la conosce. Pochi sanno che all'inizio fu scritta come un avvertimento, non come un dono."
 
 [[rune]]
 id = "mort"

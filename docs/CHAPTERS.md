@@ -59,14 +59,14 @@ Measured on main at 20b9eb2, 2026-12-18.
 |---|---|---|---|
 | C1 | Side quests | 5 + 3 bounties = 6 | 0 |
 | C2 | With a choice | 0 | 2 |
-| C3 | Optional boss | 1 (Rootmother) | 0 |
+| C3 | Optional boss | 1 (Vaedris) | 0 |
 | C4 | Rare enemy | 0 | 1 |
 | C5 | Activities | 0 | 2 |
 | C6 | Tiered collectibles | 0 (the six pages pay only at the end) | 1 |
-| C7 | Codex entries | 12, of which 1 only from optional content (Rootmother) | 3 from exploring |
+| C7 | Codex entries | 12, of which 1 only from optional content (Vaedris) | 3 from exploring |
 | C8 | Map events | 0 | 3 |
 | C9 | Companion moments | Oswin, Ilka, Maelis, Corvin: 1 each | 0 |
-| C10 | Reward balance | boss fight tests 3 of 3 (Pot-King at level 5-6, Archive Warden at 9, Rootmother at 12); chest reachability and value checks no | tests to add |
+| C10 | Reward balance | boss fight tests 3 of 3 (Skarrow at level 5-6, Orrimund at 9, Vaedris at 12); chest reachability and value checks no | tests to add |
 
 Gaps by area: Saltmere needs a secret and a piece of lore. Thornwick needs one more piece of lore and one more NPC who reacts to progress (12 of 16 makes 75%). The Vale needs one more secret and a visible map event. The Warren needs two secrets and a piece of lore off the main path. The Archive needs lore to find and one more rare find. The Vale and Thornwick count the Hollow Wood and the interiors as part of them.
 
