@@ -34,7 +34,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Bounty | taglia | "Taglia: ..." |
 | Day, Dawn, Dusk, Night | giorno, alba, tramonto, notte | |
 | Thaw, Bloom, Harvest, Frost | Disgelo, Fioritura, Raccolto, Gelo | le quattro stagioni del calendario |
-| Firstday... | i giorni della settimana restano da vedere con la lista dell'interfaccia | |
+| Firstday, Tideday, Hearthday, Marketday, Windday, Lanternday, Restday | Primodì, Maredì, Focolaredì, Mercatodì, Ventodì, Lanternadì, Riposodì | nei dialoghi senza articolo: "Lanternadì pioverà" |
 
 ## Elementi e stati
 | Inglese | Italiano |
