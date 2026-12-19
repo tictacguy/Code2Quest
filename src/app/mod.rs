@@ -199,8 +199,9 @@ pub struct Walk {
     pub then: Option<(String, i32, i32)>,
 }
 
-/// Frames a step takes out on the open land, where distances are long: 0.27 s.
-pub const OVERWORLD_STEP_FRAMES: u32 = 8;
+/// Frames a step takes out on the open land, where distances are long: 0.53 s, one art
+/// pixel a tick.
+pub const OVERWORLD_STEP_FRAMES: u32 = 16;
 /// Frames a step takes in towns, interiors and dungeons: 0.13 s.
 pub const PLACE_STEP_FRAMES: u32 = 4;
 

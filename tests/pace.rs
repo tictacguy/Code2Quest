@@ -58,7 +58,7 @@ fn one_step(map: &str) -> u32 {
 
 #[test]
 fn a_step_is_slower_in_the_vale_than_in_town_and_indoors() {
-    assert_eq!((OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES), (8, 4));
+    assert_eq!((OVERWORLD_STEP_FRAMES, PLACE_STEP_FRAMES), (16, 4));
     assert_eq!(
         one_step("vale"),
         OVERWORLD_STEP_FRAMES,
