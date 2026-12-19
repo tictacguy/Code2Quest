@@ -892,7 +892,7 @@ impl BattleUi {
     }
 
     /// The party is seen from behind, in front: every member has a sprite from behind.
-    fn from_behind(&self) -> bool {
+    fn seen_from_behind(&self) -> bool {
         self.b
             .side(Side::Party)
             .iter()
@@ -907,7 +907,7 @@ impl BattleUi {
 
     /// Where each unit stands on the scene canvas (top-left), and its size.
     fn layout(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
-        if self.from_behind() {
+        if self.seen_from_behind() {
             return self.layout_from_behind(app, cw, ch);
         }
         let art = &app.ctx.art;
@@ -1011,7 +1011,7 @@ impl BattleUi {
         let scale = if h >= tallest + 14 { 1 } else { 2 };
         let (cw, ch) = (w * scale, h * scale);
         let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
-        let behind = self.from_behind();
+        let behind = self.seen_from_behind();
 
         // Backdrop: tiled across and lifted, so its own ground texture can be repeated
         // below it into a field deep enough to stand a party on. The sky extends above.
@@ -1554,7 +1554,7 @@ mod tests {
     #[test]
     fn from_behind_the_party_stands_in_front_and_the_enemies_across_the_field() {
         let (app, b) = battle(true, 3);
-        assert!(b.from_behind());
+        assert!(b.seen_from_behind());
         // The scene's canvas at 1366x768 and 1920x1080, and a small terminal.
         for (cw, ch) in [(454, 224), (480, 222), (200, 110)] {
             let pos = b.layout(&app, cw, ch);
@@ -1583,7 +1583,7 @@ mod tests {
     }
 
     #[test]
-    fn a_crowd_stands_in_two_ranks_from_behind() {
+    fn a_crowd_stands_in_two_ranks_seen_from_behind() {
         // Five in the room a small screen leaves them.
         let (app, b) = battle(true, 5);
         let pos = b.layout(&app, 200, 110);
@@ -1599,7 +1599,7 @@ mod tests {
     #[test]
     fn without_sprites_from_behind_the_party_stands_on_the_right_as_before() {
         let (app, b) = battle(false, 3);
-        assert!(!b.from_behind());
+        assert!(!b.seen_from_behind());
         let pos = b.layout(&app, 454, 224);
         let leftmost =
             b.b.side(Side::Party)
