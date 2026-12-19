@@ -94,6 +94,15 @@ impl Surface {
         self.push(buf, area, zoom, cut);
     }
 
+    /// Show `canvas` centred on the cells of `area`, one art pixel to a pixel of the text
+    /// font: a canvas of `area.width * CW` x `area.height * CH` covers its cells exactly, and
+    /// art drawn on rows 2 to 8 of a cell lines up with the capitals and digits of its text.
+    /// For the interface's own small art: icons, bars and portraits.
+    pub fn paint_fine(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) {
+        let zoom = (self.cell.0 / CW as u32).max(1);
+        self.push(buf, area, zoom, canvas.clone());
+    }
+
     fn push(&self, buf: &mut Buffer, area: Rect, zoom: u32, canvas: Canvas) {
         let area = area.intersection(buf.area);
         if area.is_empty() {

@@ -14,6 +14,7 @@ pub mod mapdraw;
 pub mod menu;
 pub mod night;
 pub mod settings;
+mod sidebar;
 pub mod talk;
 pub mod title;
 pub mod town;
@@ -457,6 +458,8 @@ pub struct App {
     pub held: Vec<Act>,
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
+    /// What can be clicked on the screen last drawn, and the action a click there presses.
+    pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
 }
 
 impl App {
@@ -476,6 +479,7 @@ impl App {
             ai_warm: false,
             held: Vec::new(),
             surface: crate::render::surface::Surface::default(),
+            hits: std::cell::RefCell::default(),
         }
     }
 
@@ -525,6 +529,20 @@ impl App {
     /// The window lost the focus: a key let go elsewhere never reports its release.
     pub fn keys_lost(&mut self) {
         self.held.clear();
+    }
+
+    /// A click on cell (`x`, `y`): whatever can be clicked there on the screen last drawn
+    /// does what its key does. Anywhere else a click does nothing.
+    pub fn click(&mut self, x: u16, y: u16) {
+        let act = self
+            .hits
+            .borrow()
+            .iter()
+            .find(|(r, _)| r.contains((x, y).into()))
+            .map(|(_, a)| *a);
+        if let Some(a) = act {
+            self.press(a);
+        }
     }
 
     /// Press a game action (scripted input for tests and screenshots).
@@ -586,6 +604,7 @@ impl App {
 
     pub fn render(&self, buf: &mut Buffer, area: Rect) {
         let t = &self.ctx.theme;
+        self.hits.borrow_mut().clear();
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.

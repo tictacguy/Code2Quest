@@ -2,6 +2,8 @@
 //! gauges, list rows and small text helpers. Screens in `app` build on these so every window
 //! looks the same.
 
+pub mod icons;
+
 use crate::render::font;
 use crate::render::{Canvas, Rgb};
 use ratatui::buffer::Buffer;

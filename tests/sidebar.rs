@@ -1,0 +1,87 @@
+//! The side panel: its buttons answer a click as their keys do, a click anywhere else does
+//! nothing, and on every screen size it keeps the party and the buttons whole.
+
+use code2quest::app::{App, Ctx, Mode, demo};
+use code2quest::input::Act;
+use ratatui::layout::Rect;
+
+fn village() -> App {
+    demo::village(Ctx::boot(None).expect("content loads"))
+}
+
+fn hits(app: &App, w: u16, h: u16) -> Vec<(Rect, Act)> {
+    demo::render(app, w, h);
+    app.hits.borrow().clone()
+}
+
+fn text(app: &App, w: u16, h: u16) -> String {
+    demo::text(&demo::render(app, w, h))
+}
+
+#[test]
+fn the_buttons_answer_a_click_like_their_keys() {
+    let mut app = village();
+    let hits = hits(&app, 160, 45);
+    let acts: Vec<Act> = hits.iter().map(|h| h.1).collect();
+    assert_eq!(acts, [Act::Menu, Act::Map, Act::Journal, Act::Help]);
+    for (r, _) in &hits {
+        assert!(
+            r.x >= 128 && r.right() <= 160,
+            "the buttons are in the panel: {r:?}"
+        );
+    }
+    // A click on the map does nothing.
+    app.click(40, 20);
+    assert!(matches!(app.stack.last(), Some(Mode::Explore)));
+    // A click on Menu opens the menu, as Tab does.
+    let (menu, _) = hits[0];
+    app.click(menu.x + 1, menu.y + 1);
+    assert!(
+        matches!(app.stack.last(), Some(Mode::Menu(_))),
+        "the menu opens"
+    );
+}
+
+#[test]
+fn the_panel_fits_every_height() {
+    let app = village();
+    for h in [24, 30, 34, 45, 59] {
+        let shown = text(&app, 160, h);
+        let side: String = shown
+            .lines()
+            .map(|l| l.chars().skip(128).collect::<String>() + "\n")
+            .collect();
+        for name in ["Wren", "Corvin", "Ilka", "Maelis"] {
+            assert!(side.contains(name), "{h} rows: {name} is missing\n{side}");
+        }
+        let buttons = hits(&app, 160, h);
+        assert_eq!(buttons.len(), 4, "{h} rows: four buttons\n{side}");
+        for (r, _) in buttons {
+            assert!(r.bottom() < h, "{h} rows: a button below the frame: {r:?}");
+        }
+    }
+}
+
+#[test]
+fn messages_fill_spare_rows_wrapped() {
+    let mut app = village();
+    let long = "News: grey blight in the barley north of the mill, and the farmers are worried.";
+    app.session.as_mut().unwrap().log.push_back(long.into());
+    // A tall screen leaves rows between the quest and the map.
+    let side: String = text(&app, 160, 59)
+        .lines()
+        .map(|l| {
+            l.chars()
+                .skip(129)
+                .collect::<String>()
+                .trim_end()
+                .to_string()
+                + "\n"
+        })
+        .collect();
+    assert!(side.contains("News: grey blight in the"), "{side}");
+    assert!(
+        side.contains("worried."),
+        "the message wraps instead of being cut:\n{side}"
+    );
+}
