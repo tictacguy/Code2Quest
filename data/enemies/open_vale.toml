@@ -1,0 +1,148 @@
+# Creatures of the open Vale: one new kind for each zone past the village fields. Stats are
+# fixed per zone, so the further from Thornwick, the harder the fight.
+
+[[enemy]]
+id = "burrowtusk"
+name = "Burrowtusk"
+sprite = "burrowtusk"
+level = 4
+hp = 50
+attack = 18
+defense = 9
+magic = 0
+spirit = 4
+speed = 5
+luck = 4
+xp = 14
+gold = 14
+weak = ["water"]
+resist = ["earth"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "tusk_heave", weight = 2 }, { skill = "dig_in", weight = 1 }]
+drops = [{ item = "bitterroot", chance = 0.2 }, { item = "herb", chance = 0.1 }]
+species = "Beast"
+habitat = "The south hills, wherever the soil is soft"
+diet = "Roots, grubs, other people's turnips"
+description = "A hill boar with tusks worn flat from digging. It spends most of its life underground and comes up in a hurry, usually under your feet."
+
+[[enemy]]
+id = "stiltwader"
+name = "Stiltwader"
+sprite = "stiltwader"
+level = 6
+hp = 52
+attack = 23
+defense = 8
+magic = 4
+spirit = 8
+speed = 14
+luck = 8
+xp = 18
+gold = 15
+weak = ["wind"]
+resist = ["water"]
+behavior = "tactical"
+actions = [{ skill = "spear_beak", weight = 3 }, { skill = "wing_cloak", weight = 1 }, { skill = "mud_fling", weight = 1 }]
+drops = [{ item = "clear_drops", chance = 0.12 }]
+species = "Bird"
+habitat = "The mill marsh, both banks"
+diet = "Frogs, eels, the odd careless finger"
+description = "A grey marsh heron as tall as a man. It stands so still in the reeds that travellers take it for a post. When it does move, it folds its wings round itself like a cloak and strikes from inside them."
+
+[[enemy]]
+id = "mossback"
+name = "Mossback"
+sprite = "mossback"
+level = 8
+hp = 160
+attack = 30
+defense = 30
+magic = 0
+spirit = 10
+speed = 2
+luck = 3
+xp = 28
+gold = 22
+weak = ["fire"]
+resist = ["earth", "water"]
+status_immune = ["sleep"]
+behavior = "defensive"
+actions = [{ skill = "attack", weight = 2 }, { skill = "moss_slam", weight = 2 }, { skill = "shell_tuck", weight = 1 }]
+drops = [{ item = "tonic", chance = 0.1 }]
+species = "Beast"
+habitat = "The ruins north of the river"
+diet = "Lichen, slowly"
+description = "A tortoise the size of a cart, with a shell so thick with moss that it is mistaken for a boulder. Old stones in the ruins have shifted because a Mossback leaned on them. Fire is the only thing it hurries from."
+
+[[enemy]]
+id = "crag_ram"
+name = "Crag Ram"
+sprite = "crag_ram"
+level = 9
+hp = 140
+attack = 40
+defense = 16
+magic = 0
+spirit = 6
+speed = 10
+luck = 5
+xp = 36
+gold = 24
+weak = ["wind"]
+resist = ["earth"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 2 }, { skill = "ram_charge", weight = 2 }]
+drops = [{ item = "herb", chance = 0.2 }]
+species = "Beast"
+habitat = "The high pasture and the crags above it"
+diet = "Thistle, thyme, the herder's hat"
+description = "A mountain ram with horns like coiled rope. Crag Rams settle every argument the same way, and the wolves of the high pasture have learnt to walk round them."
+
+[[enemy]]
+id = "greymane"
+name = "Old Greymane"
+sprite = "greymane"
+level = 12
+hp = 660
+attack = 54
+defense = 18
+magic = 0
+spirit = 12
+speed = 14
+luck = 10
+xp = 260
+gold = 150
+weak = ["fire"]
+status_immune = ["sleep", "stun"]
+behavior = "tactical"
+actions = [{ skill = "attack", weight = 2 }, { skill = "greymane_rend", weight = 2 }, { skill = "thorn_bite", weight = 2 }, { skill = "pack_howl", weight = 1 }]
+drops = [{ item = "kindling_feather", chance = 0.5 }, { item = "tonic", chance = 0.5 }]
+species = "Beast"
+habitat = "The high pasture, rarely seen"
+diet = "Whatever the pack brings him first"
+description = "The old leader of the thornwolves, grey from muzzle to tail, with one ear torn away. Herders on the high pasture say he has been old for thirty years. He does not hunt often now. When he does, the pack goes quiet."
+
+[[enemy]]
+id = "barkstag"
+name = "Barkstag"
+sprite = "barkstag"
+level = 11
+hp = 200
+mp = 30
+attack = 46
+defense = 22
+magic = 18
+spirit = 14
+speed = 12
+luck = 6
+xp = 52
+gold = 32
+weak = ["fire"]
+resist = ["earth", "water"]
+behavior = "tactical"
+actions = [{ skill = "attack", weight = 2 }, { skill = "antler_sweep", weight = 2 }, { skill = "bark_mend", weight = 1 }]
+drops = [{ item = "lantern_dew", chance = 0.12 }]
+species = "Beast"
+habitat = "The road to the Hollow Wood, after dark"
+diet = "Moss, bark, moonlight, they say"
+description = "A stag whose antlers have grown into living branches and whose hide has turned to bark. Barkstags walk out of the Hollow Wood at night and stand very still at its edge, as if guarding the way in."
