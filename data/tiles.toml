@@ -1182,3 +1182,27 @@ night_ticks = [40, 20]
 [anim.glowstones]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
+
+# Animals keep their own pace: long rests between small moves, and each one starts at its own
+# point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs stay up.
+[anim.hen]
+frames = ["f0", "f2", "f0", "f1", "f0", "f1", "f0", "f3"]
+ticks = [70, 30, 25, 10, 8, 10, 40, 12]
+night = ["n0", "n1"]
+night_ticks = [55, 55]
+
+[anim.cat]
+frames = ["f0", "f2", "f0", "f1", "f0", "f3", "f0", "f1"]
+ticks = [100, 6, 70, 20, 60, 10, 30, 20]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.crab]
+frames = ["f0", "f1", "f0", "f2", "f0", "f3", "f0", "f1"]
+ticks = [45, 14, 25, 8, 35, 8, 20, 14]
+
+[anim.gull]
+frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
+ticks = [60, 12, 45, 24, 55, 10, 30, 12]
+night = ["n0", "n1"]
+night_ticks = [75, 75]

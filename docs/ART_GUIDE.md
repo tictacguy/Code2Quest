@@ -50,6 +50,11 @@ people and small details. For the same reason animals are drawn on base keys, no
 materials, so a hen does not change colour with the roofs. Only their lines (`m l`) follow
 the biome.
 
+Animals (`animals.sprite`: `hen`, `cat`, `crab`, `gull`) have several poses by day, `f0` to
+`f3`, and the hen, the cat and the gull two frames asleep, `n0 n1`, for the night. Their
+`[anim]` tables in `data/tiles.toml` set the order and the pauses; each animal starts at its
+own point, so no two move in step.
+
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
 Biomes in use: `spring` (Thornwick). Tiles are moving onto the materials zone by zone. A tile

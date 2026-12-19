@@ -428,8 +428,60 @@ GULL1 = GULL0[:6] + [
 ]
 
 
-def anim(a, b):
-    return [('f0', [list(r) for r in a]), ('f1', [list(r) for r in b])]
+def anim(*frames, night=()):
+    """Day frames f0 f1 f2 ..., then night frames n0 n1 ... (asleep, from dusk to dawn)."""
+    out = [(f'f{i}', [list(r) for r in f]) for i, f in enumerate(frames)]
+    return out + [(f'n{i}', [list(r) for r in f]) for i, f in enumerate(night)]
+
+
+def breathe(rows, widest):
+    """An animal asleep breathing in: everything above row `widest` rises a pixel."""
+    return rows[1:widest + 1] + [rows[widest]] + rows[widest + 1:]
+
+
+def shift(rows, dx):
+    """The same pose a pixel to the side (a crab's sidestep)."""
+    if dx > 0:
+        return ['.' * dx + r[:-dx] for r in rows]
+    return [r[-dx:] + '.' * -dx for r in rows]
+
+
+# ---------- more poses: a hen looking up and scratching, a cat blinking and twitching an ear, a
+# gull flapping and calling; hens, cats and gulls asleep at night ----------
+HEN2 = HEN0[:4] + HEN0[5:10] + HEN0[9:]               # the neck stretched, head up
+HEN3 = HEN0[:15] + ["..mYm..mY......."]               # a foot scratching back
+HEN_SLEEP = ["................"] * 10 + [
+    ".mm......mm.....",
+    "mW4m...mmRRm....",
+    "mWW4mmmWWWWWm...",
+    ".mWWWWWWWWmWYm..",
+    ".m4WWWWWW44WYm..",
+    "..mm44444444mm..",
+]
+CAT2 = CAT0[:12] + [".mnOnOOOnOnOOm.."] + CAT0[13:]   # a blink
+CAT3 = CAT0[:9] + ["..mm............", ".mnOmmmm........"] + CAT0[11:]   # an ear flicks back
+CAT_SLEEP = CAT0[:12] + [".mnOnOOOnOnOOm..", CAT0[13], "..mnnOOOOOOOnnmm", "...mmmmmmmmmmmnm"]   # eyes shut, tail curled round
+CRAB2 = shift(CRAB0, 1)
+CRAB3 = shift(CRAB0, -1)
+GULL2 = GULL0[:6] + [
+    "..m.....mmm.....",
+    ".mlm...mWWWm....",
+    ".mllm..mWmWYYm..",
+    "..mllmmmWWWmm...",
+    "...ml44WWWWm....",
+    "....m4WWWW4m....",
+    "...mmmWWW4m.....",
+] + GULL0[13:]                                        # wings up
+GULL3 = GULL0[:8] + [".......mWmWYYYm.", "...mmmmmWWWmmYm."] + GULL0[10:]   # calling
+GULL_SLEEP = ["................"] * 10 + [
+    "...mmmmmmm......",
+    "..mllll4WWm.....",
+    ".mll44WWWWWm....",
+    "..mmllWWWmWm....",
+    "....mm44mmm.....",
+    "......mYYm......",
+]
+
 
 
 # ---------- washing line, flapping ----------
@@ -537,10 +589,10 @@ def sprites():
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade')),
         (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, True))),
-        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
-        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
-        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
-        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1))),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables)')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3))),
+        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))))),
         (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
         (TOWN, sprite_text('boat', 32, 12, boat())),
         (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
