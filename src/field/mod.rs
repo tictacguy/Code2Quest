@@ -1,7 +1,7 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, EncounterTable, MapKind, Warp, Zone};
+use crate::content::{Content, EncounterTable, Lever, MapKind, Secret, Warp, Zone};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -109,14 +109,26 @@ impl Field {
         } else {
             self.tiles = m.tiles.clone();
         }
+        let inside =
+            |at: (i32, i32)| at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height;
+        let mut set = |at: (i32, i32), tile: &str| {
+            if inside(at) {
+                self.tiles[(at.1 * self.width + at.0) as usize] = content.tile_index[tile];
+            }
+        };
         for p in &m.def.patches {
-            if g.check_all(&p.when, content)
-                && p.at.0 >= 0
-                && p.at.1 >= 0
-                && p.at.0 < self.width
-                && p.at.1 < self.height
-            {
-                self.tiles[(p.at.1 * self.width + p.at.0) as usize] = content.tile_index[&p.tile];
+            if g.check_all(&p.when, content) {
+                set(p.at, &p.tile);
+            }
+        }
+        if self.floor.is_none() {
+            for sc in &m.def.secrets {
+                if g.flags.contains(&found_flag(&self.map_id, &sc.id)) {
+                    set(sc.at, &sc.tile);
+                }
+            }
+            for l in &m.def.levers {
+                set(l.at, l.tile(g.flags.contains(&l.flag)));
             }
         }
         let mut npcs = Vec::new();
@@ -348,12 +360,46 @@ impl Field {
         m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
     }
 
+    /// The lever at a tile, on a drawn map.
+    pub fn lever_at<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Lever> {
+        match self.floor {
+            Some(_) => None,
+            None => content
+                .map(&self.map_id)
+                .def
+                .levers
+                .iter()
+                .find(|l| l.at == (x, y)),
+        }
+    }
+
+    /// The secret at a tile, on a drawn map.
+    pub fn secret_at<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Secret> {
+        match self.floor {
+            Some(_) => None,
+            None => content
+                .map(&self.map_id)
+                .def
+                .secrets
+                .iter()
+                .find(|s| s.at == (x, y)),
+        }
+    }
+
+    /// The zones of this map: none on a generated floor.
+    pub fn zones<'c>(&self, content: &'c Content) -> &'c [Zone] {
+        match self.floor {
+            Some(_) => &[],
+            None => &content.map(&self.map_id).def.zones,
+        }
+    }
+
     /// The zone at a tile, on a drawn map.
     pub fn zone<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Zone> {
-        self.floor
-            .is_none()
-            .then(|| content.map(&self.map_id).zone_at(x, y))
-            .flatten()
+        match self.floor {
+            Some(_) => None,
+            None => content.map(&self.map_id).zone_at(x, y),
+        }
     }
 
     /// The encounter table at a tile: its zone's, or the map's.
@@ -513,6 +559,12 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     notes
 }
 
+/// The flag of the cracked wall on a generated floor.
 pub fn secret_flag(map_id: &str) -> String {
     format!("secret:{map_id}")
+}
+
+/// The flag of a secret found on a drawn map.
+pub fn found_flag(map_id: &str, secret: &str) -> String {
+    format!("secret:{map_id}:{secret}")
 }

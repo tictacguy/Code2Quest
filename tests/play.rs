@@ -114,10 +114,15 @@ fn act_for(d: Dir) -> Act {
 }
 
 /// Walk to one of the goal tiles with the arrow keys. Returns false if there is no way.
+/// The goals are tiles of the map the walk starts on: when a warp or a scene takes the party
+/// to another map on the way, the walk is over and returns true, and the caller checks where
+/// the party went.
 fn walk_to(app: &mut App, goals: &[(i32, i32)]) -> bool {
+    settle(app);
+    let map = app.session.as_ref().unwrap().g.map.clone();
     for _ in 0..400 {
         settle(app);
-        if goals.contains(&pos(app)) {
+        if goals.contains(&pos(app)) || app.session.as_ref().unwrap().g.map != map {
             return true;
         }
         let Some(d) = first_step(app, goals) else {

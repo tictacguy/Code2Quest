@@ -3,8 +3,9 @@
 //! portraits, the map) lies on the text cells at one art pixel per pixel of the font, so an
 //! icon or a bar is centred on the text beside it.
 //!
-//! From the top: a card with the time and the gold, the party (a portrait, the name and the
-//! level, then HP and MP as bars with their values), the quest, the map and the buttons at the
+//! From the top: a card with the time and the gold, in a zone a card with its name and the
+//! level of its monsters, the party (a portrait, the name and the level, then HP and MP as
+//! bars with their values), the quest, the map and the buttons at the
 //! bottom. A short panel first makes the buttons one row, then drops the section titles, then
 //! gives each member two rows; the map shows only when there is room left, and spare rows
 //! show the latest messages.
@@ -46,6 +47,67 @@ const MAP_MAX: u16 = 14;
 const MAP_MIN: u16 = 5;
 /// Lines of the quest's objective at most.
 const GOAL_LINES: usize = 3;
+/// Rows of the zone's card, the gap below it included.
+const ZONE_ROWS: u16 = 3;
+
+/// How the battles of a zone compare with the party. The panel says it in words as well as
+/// in colour.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Danger {
+    /// At or below the party's level.
+    Easy,
+    /// One or two levels above.
+    Risky,
+    /// Three or more above.
+    Deadly,
+}
+
+impl Danger {
+    fn of(zone: u32, party: u32) -> Danger {
+        match zone.saturating_sub(party) {
+            0 => Danger::Easy,
+            1 | 2 => Danger::Risky,
+            _ => Danger::Deadly,
+        }
+    }
+
+    fn color(self) -> Rgb {
+        match self {
+            Danger::Easy => GREEN,
+            Danger::Risky => AMBER,
+            Danger::Deadly => RED,
+        }
+    }
+
+    fn word(self) -> &'static str {
+        match self {
+            Danger::Easy => tr("easy"),
+            Danger::Risky => tr("risky"),
+            Danger::Deadly => tr("dangerous"),
+        }
+    }
+}
+
+/// The party's level, as zones are measured against it: the mean of the members in the
+/// line-up, rounded.
+fn party_level(g: &crate::game::GameState) -> u32 {
+    let members = g.active_members();
+    let n = members.len().max(1) as u32;
+    let sum: u32 = members.iter().map(|c| c.level).sum();
+    (sum + n / 2) / n
+}
+
+/// The level of a zone's battles and how they compare with the party; None for a zone
+/// without them.
+fn zone_danger(
+    zone: &crate::content::Zone,
+    content: &crate::content::Content,
+    party: u32,
+) -> Option<(u32, Danger)> {
+    let table = content.encounters.get(zone.encounters.as_ref()?)?;
+    let level = table.level(&content.enemies);
+    Some((level, Danger::of(level, party)))
+}
 
 /// The buttons, in order: the action, its icon and its name.
 fn buttons() -> [(Act, Icon, &'static str); 4] {
@@ -234,8 +296,11 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         l.truncate(GOAL_LINES);
         l
     });
+    let content = &app.ctx.content;
+    let zone = s.field.zone(content, g.x, g.y);
+    let zone_rows = if zone.is_some() { ZONE_ROWS } else { 0 };
     let plan = Plan::fit(
-        inner.height,
+        inner.height.saturating_sub(zone_rows),
         members.len() as u16,
         goal_lines.as_ref().map(|l| l.len() as u16),
     );
@@ -285,10 +350,34 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     );
     y += 3;
 
+    // The zone: its name, then the level of its monsters and what that means for this party,
+    // in words and in colour.
+    if let Some(z) = zone {
+        card(buf, y, 2, CARD);
+        surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Map.canvas(CARD));
+        buf.set_stringn(x0 + 4, y, &z.name, usize::from(w) - 5, style(TEXT));
+        match zone_danger(z, content, party_level(g)) {
+            Some((level, danger)) => {
+                let lv = trf("Monsters Lv {level}", &[("level", &level.to_string())]);
+                buf.set_stringn(x0 + 4, y + 1, &lv, usize::from(w) - 5, style(DIM));
+                let word = danger.word();
+                let wx = (x0 + w).saturating_sub(2 + word.chars().count() as u16);
+                let after = x0 + 5 + lv.chars().count() as u16;
+                if wx >= after {
+                    buf.set_string(wx, y + 1, word, style(danger.color()));
+                }
+            }
+            None => {
+                let calm = tr("No monsters here");
+                buf.set_stringn(x0 + 4, y + 1, calm, usize::from(w) - 5, style(GREEN));
+            }
+        }
+        y += ZONE_ROWS;
+    }
+
     // The party.
     title(buf, y, tr("Party"));
     y += u16::from(plan.titles);
-    let content = &app.ctx.content;
     let art = &app.ctx.art;
     for (i, c) in members.iter().enumerate() {
         let rows = plan.member;
@@ -523,6 +612,23 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
     let (px, py) = (fx + 3, fy + 3);
     let look = app.ctx.art.look(f.biome.as_deref(), sky(s));
     let scene = &look.scene;
+    // Zones harder than the party are tinted, so danger shows before the party walks in.
+    let party = party_level(g);
+    let dangers: Vec<(&str, Option<Danger>)> = f
+        .zones(content)
+        .iter()
+        .map(|z| {
+            let d = zone_danger(z, content, party).map(|(_, d)| d);
+            (z.id.as_str(), d)
+        })
+        .collect();
+    let danger_at = |x: i32, y: i32| {
+        let z = f.zone(content, x, y)?;
+        dangers
+            .iter()
+            .find(|(id, _)| *id == z.id)
+            .and_then(|(_, d)| *d)
+    };
     for ty in 0..vh {
         for tx in 0..vw {
             let (mx, my) = (ox + tx, oy + ty);
@@ -530,6 +636,11 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
                 continue;
             };
             let mut col = scene.named(&content.tile(idx).color);
+            match danger_at(mx, my) {
+                Some(Danger::Risky) => col = col.lerp(AMBER, 0.3),
+                Some(Danger::Deadly) => col = col.lerp(RED, 0.45),
+                _ => {}
+            }
             if f.chest_at(mx, my)
                 .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
             {
@@ -567,6 +678,20 @@ mod tests {
         assert!(!short.big_buttons && short.titles);
         assert_eq!(Plan::fit(24, 4, Some(2)).member, 3);
         assert_eq!(Plan::fit(20, 4, Some(2)).member, 2);
+    }
+
+    #[test]
+    fn danger_follows_the_gap_between_zone_and_party() {
+        assert_eq!(Danger::of(3, 5), Danger::Easy);
+        assert_eq!(Danger::of(5, 5), Danger::Easy);
+        assert_eq!(Danger::of(6, 5), Danger::Risky);
+        assert_eq!(Danger::of(7, 5), Danger::Risky);
+        assert_eq!(Danger::of(8, 5), Danger::Deadly);
+        // Each says it in words too, not only in colour.
+        let words: std::collections::BTreeSet<&str> = [Danger::Easy, Danger::Risky, Danger::Deadly]
+            .map(Danger::word)
+            .into();
+        assert_eq!(words.len(), 3);
     }
 
     #[test]

@@ -57,3 +57,79 @@ groups = [
   { enemies = ["copperbeak", "thornwolf"], weight = 1 },
   { enemies = ["mire_wisp", "mire_wisp"], weight = 1.5 },
 ]
+
+# --- The open Vale, one table per zone. "vale" above is the village fields around Thornwick.
+
+[[table]]
+id = "vale_hills"
+steps = 20
+backdrop = "bd_hills"
+groups = [
+  { enemies = ["burrowtusk"], weight = 3 },
+  { enemies = ["burrowtusk", "gnawer"], weight = 2 },
+  { enemies = ["mudscrap"], weight = 2 },
+  { enemies = ["mudscrap", "gnawer"], weight = 1.5 },
+  { enemies = ["gloomcap", "bramblehog"], weight = 1.5 },
+  { enemies = ["burrowtusk", "burrowtusk"], weight = 1 },
+]
+
+[[table]]
+id = "vale_heath"
+steps = 20
+backdrop = "bd_vale"
+groups = [
+  { enemies = ["thornwolf"], weight = 3 },
+  { enemies = ["thornwolf", "copperbeak"], weight = 2.5 },
+  { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1 },
+  { enemies = ["copperbeak", "copperbeak"], weight = 1 },
+  { enemies = ["mire_wisp", "mire_wisp"], weight = 2 },
+]
+
+[[table]]
+id = "vale_marsh"
+steps = 18
+backdrop = "bd_marsh"
+groups = [
+  { enemies = ["stiltwader"], weight = 3 },
+  { enemies = ["stiltwader", "gloomcap"], weight = 2 },
+  { enemies = ["gloomcap", "gloomcap"], weight = 1.5 },
+  { enemies = ["stiltwader", "stiltwader"], weight = 1 },
+  { enemies = ["mire_wisp", "stiltwader"], weight = 2 },
+]
+
+[[table]]
+id = "vale_ruins"
+steps = 20
+backdrop = "bd_ruins"
+groups = [
+  { enemies = ["mossback"], weight = 3 },
+  { enemies = ["rust_sentinel"], weight = 2 },
+  { enemies = ["inkling", "inkling"], weight = 1.5 },
+  { enemies = ["mossback", "inkling"], weight = 1.5 },
+  { enemies = ["rust_sentinel", "inkling"], weight = 1 },
+]
+
+[[table]]
+id = "vale_pasture"
+steps = 20
+backdrop = "bd_pasture"
+groups = [
+  { enemies = ["crag_ram"], weight = 3 },
+  { enemies = ["thornwolf", "thornwolf"], weight = 1.5 },
+  { enemies = ["crag_ram", "thornwolf"], weight = 2 },
+  { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 1 },
+  { enemies = ["crag_ram", "crag_ram"], weight = 1 },
+  { enemies = ["greymane"], weight = 0.15 },
+]
+
+[[table]]
+id = "vale_hollow_road"
+steps = 16
+backdrop = "bd_forest"
+groups = [
+  { enemies = ["barkstag"], weight = 3 },
+  { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 2 },
+  { enemies = ["barkstag", "thornwolf"], weight = 2 },
+  { enemies = ["mire_wisp", "mire_wisp", "mire_wisp"], weight = 1.5 },
+  { enemies = ["barkstag", "mire_wisp"], weight = 1 },
+]

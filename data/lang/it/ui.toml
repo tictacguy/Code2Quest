@@ -106,6 +106,11 @@
 "MP" = "PM"
 "Lv" = "Liv"
 "Lv {level}" = "Liv {level}"
+"Monsters Lv {level}" = "Mostri Liv {level}"
+"No monsters here" = "Qui niente mostri"
+"easy" = "facile"
+"risky" = "rischiosa"
+"dangerous" = "pericolosa"
 "ATK" = "ATT"
 "DEF" = "DIF"
 "MAG" = "MAG"
@@ -417,6 +422,10 @@
 "It's empty." = "È vuoto."
 "The cracked stone gives way under your hand." = "La pietra incrinata cede sotto la tua mano."
 "A narrow passage opens in the wall!" = "Nel muro si apre un passaggio stretto!"
+"You pull the lever." = "Tiri la leva."
+"You push the lever back." = "Riporti indietro la leva."
+"The lever will not move." = "La leva non si muove."
+"The lever will not move back." = "La leva non torna più indietro."
 
 # People and factions
 "hostile" = "ostile"

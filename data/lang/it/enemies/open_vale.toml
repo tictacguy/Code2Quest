@@ -1,0 +1,49 @@
+# Italiano, sopra data/enemies/open_vale.toml. Solo id e testi: il resto viene dal file inglese.
+
+[[enemy]]
+id = "burrowtusk"
+name = "Zannascava"
+species = "Bestia"
+habitat = "Le colline del sud, dovunque la terra sia morbida"
+diet = "Radici, larve, le rape degli altri"
+description = "Un cinghiale di collina con le zanne consumate a forza di scavare. Passa quasi tutta la vita sottoterra e risale di colpo, di solito proprio sotto i tuoi piedi."
+
+[[enemy]]
+id = "stiltwader"
+name = "Trampoliere"
+species = "Uccello"
+habitat = "La palude del mulino, su tutte e due le rive"
+diet = "Rane, anguille, qualche dito distratto"
+description = "Un airone grigio di palude alto come un uomo. Sta così immobile tra le canne che i viandanti lo scambiano per un palo. Quando si muove, si avvolge nelle ali come in un mantello e colpisce da lì dentro."
+
+[[enemy]]
+id = "mossback"
+name = "Dorsomuschio"
+species = "Bestia"
+habitat = "Le rovine a nord del fiume"
+diet = "Licheni, con calma"
+description = "Una tartaruga grande come un carro, con il guscio così coperto di muschio che la si scambia per un masso. Certe pietre delle rovine si sono spostate perché un Dorsomuschio ci si è appoggiato. Il fuoco è l'unica cosa da cui si sbriga a scappare."
+
+[[enemy]]
+id = "crag_ram"
+name = "Montone delle rupi"
+species = "Bestia"
+habitat = "Il pascolo alto e le rupi sopra di esso"
+diet = "Cardi, timo, il cappello del pastore"
+description = "Un montone di montagna con le corna arrotolate come una fune. I montoni delle rupi chiudono ogni discussione allo stesso modo, e i lupi del pascolo alto hanno imparato a girargli intorno."
+
+[[enemy]]
+id = "greymane"
+name = "Vecchia Criniera"
+species = "Bestia"
+habitat = "Il pascolo alto, di rado"
+diet = "Quello che il branco gli porta per primo"
+description = "Il vecchio capo dei lupi spinosi, grigio dal muso alla coda, con un orecchio strappato. I pastori del pascolo alto dicono che è vecchio da trent'anni. Ormai caccia di rado. Quando lo fa, il branco tace."
+
+[[enemy]]
+id = "barkstag"
+name = "Cervo di corteccia"
+species = "Bestia"
+habitat = "La strada per il Bosco Cavo, col buio"
+diet = "Muschio, corteccia, chiaro di luna, si dice"
+description = "Un cervo con le corna diventate rami vivi e il pelo diventato corteccia. I cervi di corteccia escono dal Bosco Cavo di notte e restano immobili al suo margine, come a fare la guardia all'ingresso."

@@ -262,3 +262,74 @@ fn a_zone_name_can_be_translated() {
         .collect();
     assert_eq!(names, ["Colline di prova", "Quiet Green"]);
 }
+
+/// The screen as text, one string per row.
+fn rows(app: &App, w: u16, h: u16) -> Vec<String> {
+    let buf = code2quest::app::demo::render(app, w, h);
+    (0..h)
+        .map(|y| (0..w).map(|x| buf[(x, y)].symbol().to_string()).collect())
+        .collect()
+}
+
+#[test]
+fn the_panel_names_the_zone_and_the_level_of_its_monsters() {
+    // The longest zone name the Vale will have, in both languages, at the two screen sizes
+    // the online version gets at 1366x768 and 1920x1080.
+    let zones = r#"
+
+[[zones]]
+id = "ruins"
+name = "Ruins over the River"
+encounters = "test_hills"
+area = [[0, 0, 43, 31]]
+"#;
+    let a = files(&[
+        ("data/maps/vale.toml", zones.to_string()),
+        ("data/encounters.toml", HILLS.to_string()),
+        (
+            "data/lang/it/maps/vale.toml",
+            "\n[[zones]]\nid = \"ruins\"\nname = \"Rovine oltre il fiume\"\n".into(),
+        ),
+    ]);
+    let art = Art::load(&a).unwrap();
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let (_, wild) = two_places();
+    for (lang, name, level, word) in [
+        (
+            code2quest::lang::Lang::En,
+            "Ruins over the River",
+            "Monsters Lv 6",
+            "risky",
+        ),
+        (
+            code2quest::lang::Lang::It,
+            "Rovine oltre il fiume",
+            "Mostri Liv 6",
+            "rischiosa",
+        ),
+    ] {
+        let c = Content::load_lang(&a, &art, lang).unwrap();
+        let mut ctx = Ctx::new(art.clone(), c.clone(), Settings::default(), keys.clone());
+        ctx.set_system_lang(lang);
+        let mut app = App::new(ctx);
+        // A party of level 4 meets level 6: two above, risky.
+        let mut g = game(&c, wild.0, wild.1);
+        g.party[0].level = 4;
+        app.begin(g, None);
+        let pending = std::mem::take(&mut app.queue);
+        app.stack.extend(pending);
+        app.stack.truncate(1);
+        for (w, h) in [(227, 64), (160, 45)] {
+            let screen = rows(&app, w, h);
+            let side = |r: &String| r.chars().skip(usize::from(w) - 32).collect::<String>();
+            let at = screen
+                .iter()
+                .position(|r| side(r).contains(name))
+                .unwrap_or_else(|| panic!("{name} missing at {w}x{h}:\n{}", screen.join("\n")));
+            let next = side(&screen[at + 1]);
+            assert!(next.contains(level) && next.contains(word), "{next:?}");
+            // Nothing runs into the frame on the right.
+            assert!(side(&screen[at]).ends_with("│"), "{:?}", side(&screen[at]));
+        }
+    }
+}

@@ -781,6 +781,63 @@ pub struct Chest {
     pub hidden: bool,
 }
 
+/// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and
+/// conditions that name the flag do the rest (a gate, a sluice). Its own tile follows: `off`
+/// while the flag is clear, `on` while it is set.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Lever {
+    pub at: (i32, i32),
+    pub flag: String,
+    #[serde(default = "lever_off")]
+    pub off: String,
+    #[serde(default = "lever_on")]
+    pub on: String,
+    /// Once pulled it stays: it cannot be pushed back.
+    #[serde(default)]
+    pub once: bool,
+    /// Conditions to move it at all (a key, a quest); `blocked` says why not.
+    #[serde(default)]
+    pub when: Vec<String>,
+    #[serde(default)]
+    pub blocked: Vec<String>,
+    /// Shown when it is pulled, and when it is pushed back. Empty: a line of the game's own.
+    #[serde(default)]
+    pub text: Vec<String>,
+    #[serde(default)]
+    pub text_off: Vec<String>,
+}
+
+fn lever_off() -> String {
+    "lever_up".into()
+}
+
+fn lever_on() -> String {
+    "lever_down".into()
+}
+
+impl Lever {
+    pub fn tile(&self, on: bool) -> &str {
+        if on { &self.on } else { &self.off }
+    }
+}
+
+/// A hidden passage on a drawn map: examining the tile at `at` (a wall, a bush) while `when`
+/// holds finds it, which sets the flag `secret:<map>:<id>` and turns the tile into `tile` for
+/// good. Bound by id, so it stays found when the map is redrawn.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Secret {
+    pub id: String,
+    pub at: (i32, i32),
+    pub tile: String,
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Shown when it is found. Empty: the lines of a cracked wall in the dungeons.
+    #[serde(default)]
+    pub text: Vec<String>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Sign {
@@ -845,6 +902,12 @@ pub struct MapFile {
     pub triggers: Vec<Trigger>,
     #[serde(default)]
     pub patches: Vec<Patch>,
+    /// Levers the party can pull, each setting a flag (see `Lever`).
+    #[serde(default)]
+    pub levers: Vec<Lever>,
+    /// Hidden passages found by examining a tile (see `Secret`).
+    #[serde(default)]
+    pub secrets: Vec<Secret>,
     /// Where you appear when you walk off the edge (towns go back to the overworld).
     #[serde(default)]
     pub exit: Option<Warp>,
@@ -1098,15 +1161,72 @@ pub struct QuestDef {
     pub repeatable: bool,
 }
 
+/// A shop. In `items` an entry is an item id, or `{ item = "…", when = [...] }` for one that
+/// is only on sale once its conditions hold (better steel after a chapter, say).
 #[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(from = "ShopFile")]
 pub struct ShopDef {
     pub id: String,
     pub name: String,
     pub keeper: String,
+    /// Every item it can sell, in order.
     pub items: Vec<String>,
-    #[serde(default)]
+    /// The conditions of the items that wait for them.
+    pub when: BTreeMap<String, Vec<String>>,
     pub greeting: String,
+}
+
+impl ShopDef {
+    /// The items on sale now, by `check`, which tells whether a list of conditions holds.
+    pub fn stock(&self, check: impl Fn(&[String]) -> bool) -> Vec<String> {
+        self.items
+            .iter()
+            .filter(|i| self.when.get(*i).is_none_or(|w| check(w)))
+            .cloned()
+            .collect()
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShopFile {
+    id: String,
+    name: String,
+    keeper: String,
+    items: Vec<ShopEntry>,
+    #[serde(default)]
+    greeting: String,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum ShopEntry {
+    Item(String),
+    Gated { item: String, when: Vec<String> },
+}
+
+impl From<ShopFile> for ShopDef {
+    fn from(f: ShopFile) -> ShopDef {
+        let mut items = Vec::new();
+        let mut when = BTreeMap::new();
+        for e in f.items {
+            match e {
+                ShopEntry::Item(i) => items.push(i),
+                ShopEntry::Gated { item, when: w } => {
+                    when.insert(item.clone(), w);
+                    items.push(item);
+                }
+            }
+        }
+        ShopDef {
+            id: f.id,
+            name: f.name,
+            keeper: f.keeper,
+            items,
+            when,
+            greeting: f.greeting,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
