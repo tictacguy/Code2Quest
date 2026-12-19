@@ -3,7 +3,7 @@
 //! room on another map.
 
 use code2quest::app::town::Prompt;
-use code2quest::app::{App, Ctx, Mode, Session, Settings, demo};
+use code2quest::app::{App, Ctx, FADE_OUT_FRAMES, Mode, Session, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::game::{GameState, GameTime};
@@ -140,9 +140,10 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
 fn stairs_lead_between_two_interiors() {
     let c = content(&[("data/maps/inn.toml", "", STAIRS_UP)]);
     let mut app = play(c, "inn", 11, 2, 10);
+    // A step, then the fade to black before the other floor.
     let walk = |app: &mut App, act| {
         app.press(act);
-        for _ in 0..8 {
+        for _ in 0..8 + FADE_OUT_FRAMES {
             app.tick();
         }
     };
@@ -152,7 +153,7 @@ fn stairs_lead_between_two_interiors() {
         (g.map.clone(), g.x, g.y)
     };
     assert_eq!(at(&app), ("inn_upstairs".into(), 2, 1), "up the stairs");
-    assert!(app.revealing().is_some(), "with the transition");
+    assert!(app.darkness().is_some(), "coming out of black");
     walk(&mut app, Act::Left);
     assert_eq!(at(&app), ("inn".into(), 11, 2), "and back down");
 }

@@ -573,10 +573,15 @@
       if (ended) {
         return;
       }
-      owed = Math.min(owed + (now - last), TICK_MS * 4);
+      const gap = now - last;
+      owed = Math.min(owed + gap, TICK_MS * 4);
       last = now;
       let ticked = false;
-      while (owed >= TICK_MS) {
+      // Tick on the refresh nearest to when a tick falls due, not the first one after it. At
+      // 60 Hz a tick is due exactly every second refresh, and the jitter of the timestamps
+      // would otherwise keep one tick on screen for one refresh and the next for three.
+      const slack = Math.min(gap, TICK_MS) / 2;
+      while (owed >= TICK_MS - slack) {
         owed -= TICK_MS;
         ticked = true;
         if (game.c2q_tick() === 1) {

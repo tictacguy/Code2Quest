@@ -2,7 +2,7 @@
 //! browser and that Export and Import move as a file. A cassette is never trusted.
 
 use code2quest::app::demo::demo_game;
-use code2quest::app::{App, Ctx, Mode, Settings};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Settings};
 use code2quest::game::GameState;
 use code2quest::game::state::SAVE_VERSION;
 use code2quest::lang::Lang;
@@ -325,8 +325,9 @@ fn leaving_the_page_saves_only_where_the_menu_could() {
     assert_eq!(slot0(&app), saved);
     app.stack.truncate(1);
     app.start_battle(vec!["gnawer".into()], None, None);
-    let pending = std::mem::take(&mut app.queue);
-    app.stack.extend(pending);
+    for _ in 0..BATTLE_FADE_OUT_FRAMES {
+        app.tick();
+    }
     assert!(matches!(app.stack.last(), Some(Mode::Battle(_))));
     app.save_on_leave();
     assert_eq!(slot0(&app), saved);
