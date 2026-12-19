@@ -528,7 +528,7 @@ CAST = {
     },
     'corvin': {
         'head': 'tail', 'body': 'robe',
-        'keys': {'h': 'm', 'H': '1', 'I': '2', 'c': 'p', 'C': 'P', 'D': 'v'},
+        'keys': {'h': '1', 'H': '2', 'I': '4', 'c': 'p', 'C': 'P', 'D': 'v'},
         'over': [(1, 'down', {(6, 9): 'm', (7, 9): 'C', (8, 9): 'm', (9, 9): 'm', (10, 9): 'm', (11, 9): 'm',
                               (12, 9): 'C', (13, 9): 'm'}),
                  (1, 'left', {(4, 9): 'm', (5, 9): 'C', (6, 9): 'm', (7, 9): 'm'})],
@@ -541,17 +541,17 @@ CAST = {
         + held(16, 12, 20, 'uU', top=['UU'], hand='s')[:1] + [(1, 'up', pole(3, 12, 20, 'uU', top=['UU']))],
     },
     'villager_m': {
-        'keys': {'h': '1', 'H': '2', 'I': '3', 'c': 'u', 'C': 'U', 'D': 'n', 'p': 'z', 'P': 'X'},
+        'keys': {'c': 'M', 'C': 'N', 'D': 'q', 'p': 'z', 'P': 'X'},
         'over': [(1, 'down', rows_at(8, 13, ['4WW4', '4WW4', '4WW4'])), (1, 'left', {(8, 13): 'W', (8, 14): 'W'})],
     },
     'villager_f': {
         'head': 'bun', 'body': 'robe',
-        'keys': {'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'},
+        'keys': {'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'},
         'over': [(1, 'down', rows_at(8, 17, ['wWWw', 'wWWw', 'wwww']))],
     },
     'child': {
         'small': True,
-        'keys': {'h': 'R', 'H': 'o', 'I': 'O', 'c': 'y', 'C': 'Y', 'D': 'L', 'p': 'u', 'P': 'U', 'g': 'u', 'G': 'U'},
+        'keys': {'c': 'y', 'C': 'Y', 'D': 'L', 'p': 'z', 'P': 'X', 'g': 'z', 'G': 'X'},
     },
     'guard': {
         'keys': {'c': 'g', 'C': 'G', 'D': 'h'},
@@ -571,7 +571,7 @@ CAST = {
     },
     'innkeeper': {
         'head': 'kerchief', 'body': 'robe',
-        'keys': {'c': 'r', 'C': 'M', 'D': 'N', 'g': 'w', 'G': 'W', 'o': 'y', 'O': 'Y', 'x': 'L'},
+        'keys': {'c': 'r', 'C': 'M', 'D': 'N', 'g': 'w', 'G': 'W', 'o': 'g', 'O': 'G', 'x': 'h'},
         'over': [(1, 'down', rows_at(7, 14, ['wWWWWw', 'wWWWWw', '......', 'wWWWWw', 'wWWWWw', 'wwwwww']))],
     },
     'farmer': {
@@ -596,9 +596,25 @@ CAST = {
         'keys': {'c': 'i', 'C': 'I', 'D': 'j', 'g': 'n', 'G': 'W'},
         'over': [(1, v, rows_at(3, 4, ['...UnnnnU.....', '..UnnnnnnnnU..', '.UnnnnnnnnnnU.', 'uuuuuuuuuuuuuu']))
                  for v in VIEWS]
-        + [(1, 'down', {(7, 17): 'n', (9, 17): 'W', (11, 17): 'n', (7, 18): 'n', (11, 18): 'n'})],
+        + [(1, 'down', {(7, 17): 'n', (9, 17): 'W', (11, 17): 'n', (7, 18): 'n', (11, 18): 'n'}),
+           (1, 'down', merge(rows_at(6, 9, ['mWm..mWm']), {(9, 9): 'm', (10, 9): 'm'})),   # spectacles
+           (1, 'left', merge(rows_at(3, 9, ['mWm']), {(6, 9): 'm', (7, 9): 'm'}))],
     },
 }
+
+# The villagers anyone can be: the same body under other heads. Hair is u U n and skin k s S, as
+# on the hero, so a recolour from data/appearance.toml gives them any colour; the name picks
+# the head (villager_m_b, villager_f_c, child_b, ...).
+BEARD = [(1, 'down', rows_at(6, 11, ['u....u', 'uUUUUu', '.uUUu.', '..uu..'])),
+         (1, 'left', rows_at(2, 11, ['uUUu', '.uUU', '..u.']))]
+VARIANTS = {
+    'villager_m': [('b', 'curly', []), ('c', 'bald', BEARD), ('d', 'spiky', [])],
+    'villager_f': [('b', 'long', []), ('c', 'braid', []), ('d', 'bob', [])],
+    'child': [('b', 'pigtails', []), ('c', 'curly', [])],
+}
+for _base, _heads in VARIANTS.items():
+    for _suffix, _head, _extra in _heads:
+        CAST[f'{_base}_{_suffix}'] = dict(CAST[_base], head=_head, over=CAST[_base].get('over', []) + _extra)
 
 
 FILES = {
@@ -606,7 +622,8 @@ FILES = {
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
-                                              'innkeeper', 'farmer', 'bard', 'nell', 'tallyman'],
+                                              'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs],
 }
 
 
