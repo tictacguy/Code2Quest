@@ -6,6 +6,7 @@
 
 [[class]]
 id = "warrior"
+hair = "hair_black"
 name = "Warrior"
 sprite = "hero_warrior"
 role = "Front line"
@@ -27,6 +28,7 @@ starting_gear = ["short_sword", "travel_clothes", "wooden_buckler"]
 
 [[class]]
 id = "mage"
+hair = "hair_plum"
 name = "Mage"
 sprite = "hero_mage"
 role = "Rune weaver"
@@ -43,6 +45,7 @@ starting_gear = ["ash_staff", "travel_clothes"]
 
 [[class]]
 id = "priest"
+hair = "hair_silver"
 name = "Healer"
 sprite = "hero_priest"
 role = "Mender"
@@ -59,6 +62,7 @@ starting_gear = ["oak_mace", "travel_clothes"]
 
 [[class]]
 id = "thief"
+hair = "hair_black"
 name = "Thief"
 sprite = "hero_thief"
 role = "Quick hands"
@@ -79,6 +83,7 @@ starting_gear = ["copper_dagger", "travel_clothes"]
 
 [[class]]
 id = "merchant"
+hair = "hair_auburn"
 name = "Peddler"
 sprite = "hero_merchant"
 role = "Fortune's friend"
@@ -99,6 +104,7 @@ starting_gear = ["copper_dagger", "travel_clothes"]
 
 [[class]]
 id = "martial_artist"
+hair = "hair_brown"
 name = "Brawler"
 sprite = "hero_martial_artist"
 role = "Bare-handed striker"
@@ -119,6 +125,7 @@ starting_gear = ["wrap_gloves", "travel_clothes"]
 
 [[class]]
 id = "ranger"
+hair = "hair_auburn"
 name = "Ranger"
 sprite = "hero_ranger"
 role = "Archer and scout"
@@ -139,6 +146,7 @@ starting_gear = ["willow_bow", "travel_clothes"]
 
 [[class]]
 id = "paladin"
+hair = "hair_blonde"
 name = "Paladin"
 sprite = "hero_paladin"
 role = "Shield of the faithful"
