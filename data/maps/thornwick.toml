@@ -10,34 +10,35 @@ exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-Tmme.....,..me..,..mm.,........**TFmmYmTTGTTFTTYTT
-T......................BBBBBBBB.uTmmmmmeFTTYmmmTTT
-T.RRRRRRRR..BBBBBBBB...BBBBBBBB..Tmpmmmmm.tmmmmFTT
-T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..TSSSSSSS..mmpmmGT
-T.########..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
+TTTeTTTTT,TTTeTT,mTTTTTT..TT...**TFTTYTTTGTTFTTYTT
+TTT.eTTmm..T..e....TTmmBBBBBBBB.uTmmTmmeFTTYmmmTTT
+TTRRRRRRRR.mBBBBBBBBm..BBBBBBBB..Tmpmmmmm.tmmmmFTT
+TTrrrrrrrr..bbbbbbbb..,bbbbbbbb..TSSSSSSS..mmpmmGT
+TT########..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
 T,#o#+I#o#..#$#+#wo#...WoW+WWoW..TPPPPPPPmm.mmmmTT
 T...,:.,.c0x,..:...,x0..k.:..k,**TPvPnPvP...e.mmYT
-T.::::::::::::::::::::::::::::::..:::::::::::....T
-T........,L::::::::::::L........m......:.....,..mT
-Tm**.......::::::::::::.........e.p....:.QQQQQQQmT
-Te...,.....::::::::::::.......**.......:.qqqqqqqeT
+Te::::::::::::::::::::::::::::::..:::::::::::..mTT
+TTm......,L::::::::::::L........m......:.....,..mT
+TT**.......::::::::::::.........e.p....:.QQQQQQQTT
+TT.K.,.....::::::::::::.......**.......:.qqqqqqqTT
 T.RRRRRRR..:::::&%:::::BBBBBB,.,...,...:.PPPPPPPFT
 T.rrrrrrr..::::::::::O:bbbbbb..........:.PvPnPvPmT
-T.#######.*.....::..,..######..........:....:...FT
-T.#o#+#o#.*.....::.kk,.#o+#o#..,...,...........mTT
-Tm...:::::::::::::..,..::::::....::::::::::::....T
-Tme,............::................QQQQQQQ..:QQQQQT
-T.ss~~s.........::,....---------..qqqqqqq..:qqqqqT
+Te#######.*.....::..,..######..........:....:...FT
+TT#o#+#o#.*.....::.kk,.#o+#o#..,...,...........mTT
+Tm...:::::::::::::..,..::::::....::::::::::::..mTT
+TTe,............::................QQQQQQQ..:QQQQQT
+Tess~~s.........::,....---------..qqqqqqq..:qqqqqT
 Ts~~~~~s...,.k..::.....|fffffff|..PPPPPPP..:PPPPPT
 Ts~~hhhss......L::L....fffffffff.gPvP+PvP..:PvnvPT
-T.s~dddD:::::::::::::::.fffffffff....:.....::::.mT
-T.s~jjjss...,...::.......fffffff.H.=====!H.e...mFT
-T..s~~ss........::.........fff..e..!a.aa!.mmm.mYTT
-Tmesss..........::..mme...,mm.emm..=====!.mFmmmTTT
-TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TKs~dddD:::::::::::::::.fffffffff....:====!::::.TT
+TTs~jjjssm..,...::.......fffffff.H.eH.!aaa!e...mFT
+TT.s~~sseTTT.T..::.......Tefff..eT.Tm.====!mT.mYTT
+TTTsssm.TTTTTT..::..TmT.TTTTTmemTTTTTm.Tm.mFTTmTTT
+TTTTTTTTTTTTTTKK::KKTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 '''
 
 [legend]
+"K" = "bush"
 "!" = "sheep_pen_v"
 "=" = "sheep_pen_h"
 "F" = "forest"
@@ -150,7 +151,7 @@ wander = 2
 
 [[npcs]]
 npc = "hesper"
-at = [42, 23]
+at = [43, 22]
 when = ["!time:night"]
 wander = 1
 
