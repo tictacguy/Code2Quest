@@ -32,7 +32,7 @@ fn clear_road(app: &mut App, len: i32) {
     let at = (0..f.height)
         .flat_map(|y| (0..f.width).map(move |x| (x, y)))
         .find(|&(x, y)| (x..=x + len).all(|tx| clear(tx, y, 1)) && clear(x + 1, y + 1, 0))
-        .expect("a clear cobble road");
+        .expect("no clear cobble road on the demo map: the input tests need one");
     s.g.x = at.0;
     s.g.y = at.1;
 }
