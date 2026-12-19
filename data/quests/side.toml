@@ -21,7 +21,7 @@ id = "rook_remedy"
 title = "A Remedy for Rook"
 kind = "fetch"
 giver = "rook"
-description = "Rook's son has the cellar cough. Brother Fenn can make a poultice, but he needs three gloomcap caps."
+description = "Rook's son has the cellar cough. Fenn at the Warmwell can make a poultice, but he needs three gloomcap caps."
 objectives = [
   { id = "caps", text = "Gather gloomcap caps", done = "item:gloomcap_cap", count = 3 },
 ]

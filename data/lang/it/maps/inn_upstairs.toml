@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/inn_upstairs.toml. Solo id e testi: il resto viene dal file inglese.
+id = "inn_upstairs"
+name = "L'Orzo e la Campana, piano di sopra"
+region = "Valle di Thornwick"

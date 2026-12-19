@@ -306,7 +306,7 @@ impl GameState {
             }
             c.statuses.retain(|s| *s != Status::Poison);
         }
-        Ok(tr("Warm light fills the chapel. Everyone stands whole again.").into())
+        Ok(tr("The hot spring does its work. Everyone stands whole again.").into())
     }
 
     /// After the whole party falls: wake at the last inn with half the gold.

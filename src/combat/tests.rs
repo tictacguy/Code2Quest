@@ -368,6 +368,31 @@ fn escape_min_keeps_a_way_out_from_fast_enemies() {
 }
 
 #[test]
+fn escape_max_keeps_a_slow_enemy_from_letting_everyone_go() {
+    let (mut c, _) = fixture();
+    // First tries out of 200 battles against an enemy far slower than the party.
+    let fled = |c: &Content| {
+        (0..200)
+            .filter(|&seed| {
+                let mut b = battle(c, &["blob"], seed);
+                b.units[1].speed = 0;
+                b.units[0].speed = 500;
+                let mut inv = BTreeMap::new();
+                b.resolve_round(&[(0, Command::Escape)], c, &mut inv);
+                b.outcome == Some(Outcome::Fled)
+            })
+            .count()
+    };
+    let at_default = fled(&c);
+    assert!((180..=199).contains(&at_default), "95%: {at_default}");
+    c.formulas.escape_max = 0.5;
+    let capped = fled(&c);
+    assert!((75..=125).contains(&capped), "50%: {capped}");
+    c.formulas.escape_max = 1.0;
+    assert_eq!(fled(&c), 200, "sure at 1");
+}
+
+#[test]
 fn smoke_escapes_but_not_from_bosses() {
     let (c, _) = fixture();
     let mut b = battle(&c, &["blob"], 2);
