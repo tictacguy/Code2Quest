@@ -13,19 +13,19 @@ hex = "#54465c"
 [[color]]
 key = "i"
 name = "foliage-1"
-hex = "#313d31"
+hex = "#3a3b3c"
 [[color]]
 key = "I"
 name = "foliage-2"
-hex = "#4e6737"
+hex = "#505d42"
 [[color]]
 key = "j"
 name = "foliage-3"
-hex = "#868a3e"
+hex = "#7c7c48"
 [[color]]
 key = "J"
 name = "foliage-4"
-hex = "#c3a057"
+hex = "#b69961"
 [[color]]
 key = "a"
 name = "water-1"
@@ -45,27 +45,27 @@ hex = "#a58786"
 [[color]]
 key = "e"
 name = "sand-1"
-hex = "#a7704f"
+hex = "#956e5c"
 [[color]]
 key = "E"
 name = "sand-2"
-hex = "#c88d64"
+hex = "#b58c71"
 [[color]]
 key = "f"
 name = "sand-3"
-hex = "#d99c81"
+hex = "#ca9e8c"
 [[color]]
 key = "z"
 name = "soil-1"
-hex = "#794737"
+hex = "#6c4a46"
 [[color]]
 key = "X"
 name = "soil-2"
-hex = "#965e42"
+hex = "#855e51"
 [[color]]
 key = "Z"
 name = "soil-3"
-hex = "#ba7c5a"
+hex = "#a67b67"
 [[color]]
 key = "M"
 name = "clay-1"
@@ -89,11 +89,11 @@ hex = "#62556d"
 [[color]]
 key = "x"
 name = "plaster-1"
-hex = "#bb866a"
+hex = "#ab8574"
 [[color]]
 key = "w"
 name = "plaster-2"
-hex = "#d89d7c"
+hex = "#c89e88"
 [[color]]
 key = "1"
 name = "stone-1"
@@ -174,3 +174,20 @@ hex = "#bf6b1f"
 key = "L"
 name = "lemon"
 hex = "#df9b4d"
+# Tree crowns and bushes take the same colours as the foliage.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#3a3b3c"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#505d42"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#7c7c48"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#b69961"

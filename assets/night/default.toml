@@ -179,3 +179,22 @@ hex = "#8a7a58"
 key = "L"
 name = "lemon"
 hex = "#b0a27a"
+
+# Tree crowns and bushes go dusky rose and violet, apart from the teal grass, so trees read
+# as shapes against the ground at night.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#2e2444"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#553a5e"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#7e5470"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#a87884"

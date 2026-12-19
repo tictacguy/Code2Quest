@@ -257,3 +257,22 @@ hex = "#f1e6cc"
 key = "x"
 name = "plaster-1"
 hex = "#c7b597"
+
+# Tree crowns. The same greens as foliage in the base palette, but a key of their own, so a
+# biome or the night can turn the trees red or dusky without touching the grass.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#2f5d4e"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#4f8c4f"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#86b552"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#c4d86a"
