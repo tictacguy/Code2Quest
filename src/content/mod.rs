@@ -44,6 +44,11 @@ impl MapData {
             Some(self.tiles[(y * self.width + x) as usize])
         }
     }
+
+    /// The zone at a tile: the last one listed that covers it.
+    pub fn zone_at(&self, x: i32, y: i32) -> Option<&Zone> {
+        self.def.zones.iter().rev().find(|z| z.contains(x, y))
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -774,6 +779,38 @@ impl Content {
                 && !self.encounters.contains_key(enc)
             {
                 err(format!("map {id}: unknown encounter table {enc}"));
+            }
+            if m.def.generator.is_some() && !m.def.zones.is_empty() {
+                err(format!("map {id}: a generated floor has no zones"));
+            }
+            let mut zone_ids = BTreeSet::new();
+            for z in &m.def.zones {
+                if !zone_ids.insert(&z.id) {
+                    err(format!("map {id}: zone {} appears twice", z.id));
+                }
+                if z.name.trim().is_empty() {
+                    err(format!("map {id}: zone {} has no name", z.id));
+                }
+                if let Some(enc) = &z.encounters
+                    && !self.encounters.contains_key(enc)
+                {
+                    err(format!(
+                        "map {id}: zone {}: unknown encounter table {enc}",
+                        z.id
+                    ));
+                }
+                if z.area.is_empty() {
+                    err(format!("map {id}: zone {} covers nothing", z.id));
+                }
+                for &[x0, y0, x1, y1] in &z.area {
+                    if x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1)) {
+                        err(format!(
+                            "map {id}: zone {}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
+                             inside the map, top-left corner first",
+                            z.id
+                        ));
+                    }
+                }
             }
             if let Some(b) = &m.def.biome
                 && !art.biomes.contains_key(b)

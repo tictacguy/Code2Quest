@@ -1,7 +1,7 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, MapKind, Warp};
+use crate::content::{Content, EncounterTable, MapKind, Warp, Zone};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -348,9 +348,26 @@ impl Field {
         m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
     }
 
+    /// The zone at a tile, on a drawn map.
+    pub fn zone<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Zone> {
+        self.floor
+            .is_none()
+            .then(|| content.map(&self.map_id).zone_at(x, y))
+            .flatten()
+    }
+
+    /// The encounter table at a tile: its zone's, or the map's.
+    pub fn table<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c EncounterTable> {
+        let id = match self.zone(content, x, y) {
+            Some(z) => z.encounters.as_ref()?,
+            None => self.encounters.as_ref()?,
+        };
+        content.encounters.get(id)
+    }
+
     /// Advance the encounter meter after a step; true if a battle starts here.
     pub fn roll_encounter(&self, g: &mut GameState, content: &Content) -> Option<Vec<String>> {
-        let table = content.encounters.get(self.encounters.as_ref()?)?;
+        let table = self.table(content, g.x, g.y)?;
         let t = content.tile(self.tile(g.x, g.y)?);
         if t.encounter <= 0.0 {
             return None;
