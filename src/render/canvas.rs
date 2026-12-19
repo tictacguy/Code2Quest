@@ -223,7 +223,7 @@ impl Canvas {
         // stands in: the glow never darkens.
         let screen = |a: u8, b: u8| 255 - ((255 - u16::from(a)) * (255 - u16::from(b)) / 255) as u8;
         let tint = |p: Rgb, warm: Rgb, k: f32| {
-            let s = p.luma() * (1.0 + 0.6 * k) / warm.luma().max(1.0);
+            let s = p.luma() * (1.2 + 0.5 * k) / warm.luma().max(1.0);
             let c = |w: u8| (f32::from(w) * s).round().min(255.0) as u8;
             let lit = Rgb(c(warm.0), c(warm.1), c(warm.2));
             if lit.luma() >= p.luma() {
@@ -249,7 +249,7 @@ impl Canvas {
             let k = step / 3.0;
             let warm = outer.lerp(inner, k);
             let p = self.pixels[i];
-            self.pixels[i] = p.lerp(tint(p, warm, k), strength * k);
+            self.pixels[i] = p.lerp(tint(p, warm, k), strength * (0.45 + 0.55 * k));
         }
     }
 
