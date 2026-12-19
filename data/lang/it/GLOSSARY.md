@@ -121,6 +121,17 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Beachcomber | Frugaspiagge |
 | Storyteller | Cantastorie |
 
+## Specie del bestiario
+| Inglese | Italiano |
+|---|---|
+| Beast | Bestia |
+| Bird | Uccello |
+| Construct | Costrutto |
+| Fungus | Fungo |
+| Goblin | Goblin |
+| Spirit | Spirito |
+| Vermin | Parassita |
+
 ## Nemici
 | Inglese | Italiano |
 |---|---|
@@ -217,7 +228,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Pilfer | Sgraffigna |
 | Twin Strike | Doppio colpo |
 | Sleeping Needle | Ago del sonno |
-| Token Toss | Lancio di monete |
+| Token Toss | Lancio di gettoni |
 | Brisk Bargain | Affare lampo |
 | Flurry | Raffica di pugni |
 | Inner Focus | Concentrazione |

@@ -1,0 +1,72 @@
+# Italiano, sopra data/runes.toml. Solo id e testi: il resto viene dal file inglese.
+[[rune]]
+id = "ignis"
+name = "IGNIS"
+lore = "La prima runa che imparano i bambini di Saltmere, tracciata nella cenere del focolare: una fiamma con un occhio chiuso. Significa calore che vuole propagarsi."
+
+[[rune]]
+id = "aqua"
+name = "AQUA"
+lore = "Tre onde impilate come i pioli di una scala. I pescatori la dipingono sugli scafi, soprattutto per fortuna, un po' perché funziona."
+
+[[rune]]
+id = "ventus"
+name = "VENTUS"
+lore = "Una spirale aperta. I vecchi abbecedari dicono che è l'unica runa che non sta mai ferma sulla pagina."
+
+[[rune]]
+id = "terra"
+name = "TERRA"
+lore = "Un quadrato con una radice sotto. Nella Valle i costruttori la incidono ancora sulle pietre di fondazione, senza sapere perché."
+
+[[rune]]
+id = "vita"
+name = "VITA"
+lore = "Un seme che si schiude. Ogni guaritore la conosce. Pochi sanno che all'inizio fu scritta come un avvertimento, non come una benedizione."
+
+[[rune]]
+id = "mort"
+name = "MORT"
+lore = "Una linea che si interrompe. Gli archivi che la nominano sono sempre incompleti, come se la pagina stessa si fosse arresa."
+
+[[rune]]
+id = "lux"
+name = "LUX"
+lore = "Una lanterna con un occhio nella fiamma. L'Archivio Sommerso fu costruito per rispondere a lei, e a nient'altro."
+
+[[rune]]
+id = "umbra"
+name = "UMBRA"
+lore = "La lanterna capovolta. Non è malvagia, insistono i vecchi scribi: è solo la stanza dove la luce riposa."
+
+[[rune]]
+id = "fortis"
+name = "FORTIS"
+lore = "Un pilastro con una traversa. Da sola non fa nulla; fa sì che ogni altra runa mantenga la sua forma più a lungo."
+
+[[rune]]
+id = "mutatio"
+name = "MUTATIO"
+lore = "Due forme compenetrate a metà. Se ne parla, la si abbozza, nessuno l'ha mai confermata."
+
+[[rune]]
+id = "tempus"
+name = "TEMPUS"
+lore = "Una clessidra senza sabbia. Il Primo Foglio del Codice la nomina, poi la scrittura scivola oltre il bordo."
+
+[[rune]]
+id = "anima"
+name = "ANIMA"
+lore = "Una piccola fiamma dentro un anello. Gli esseri viventi più antichi la ricordano, e a volte la donano."
+
+[[unstable]]
+text = "IGNIS e AQUA si annullano in uno sbuffo di vapore. Non succede nulla, a parte una manica bagnata."
+
+[[unstable]]
+text = "LUX e UMBRA tirano in direzioni opposte e si ritorcono contro chi le lancia. Un mal di testa, e una lezione."
+
+[[unstable]]
+text = "Le rune non vogliono stare fianco a fianco. L'inchiostro cola giù dalla pagina."
+
+[[unstable]]
+text = "Una folata piena di sabbia. Punge, ma non è un incantesimo che qualcuno metterebbe in un libro."

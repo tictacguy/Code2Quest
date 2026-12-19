@@ -1,0 +1,25 @@
+# Italiano, sopra data/backgrounds.toml. Solo id e testi: il resto viene dal file inglese.
+[[background]]
+id = "dockhand"
+name = "Portuale"
+description = "Da quando sai camminare trascini reti e barili sul molo di Saltmere. Schiena forte, pelle dura."
+
+[[background]]
+id = "netmender"
+name = "Aggiustareti"
+description = "Sedevi con le vecchie a rammendare reti alla luce della lampada. Dita svelte, testa ancora più svelta."
+
+[[background]]
+id = "lamplighter"
+name = "Accendilumi"
+description = "Hai tenuto accese le lanterne del porto in ogni tempesta. Conosci a memoria le rune dipinte sopra."
+
+[[background]]
+id = "beachcomber"
+name = "Frugaspiagge"
+description = "Passavi le giornate lungo la battigia a cercare quello che il mare restituiva. Perlopiù conchiglie. A volte di meglio."
+
+[[background]]
+id = "storyteller"
+name = "Cantastorie"
+description = "Ogni sera qualcuno ti chiedeva una storia, e tu ne avevi sempre una. Sai ascoltare con attenzione, e si vede."

@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/hal_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "hal_house"
+name = "Casa dell'anziano Hal"
+region = "Valle di Thornwick"
