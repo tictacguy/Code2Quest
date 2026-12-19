@@ -402,7 +402,7 @@ impl Shop {
                 }
             }
             let sel = i == self.cursor;
-            let mut line = t.row(format!("{:<22}", d.name), sel, true);
+            let mut line = t.row(format!("   {:<22}", d.name), sel, true);
             line.spans
                 .push(Span::styled(format!("{price:>6}{} ", tr("g")), t.gold()));
             line.spans.push(Span::styled(
@@ -410,7 +410,13 @@ impl Shop {
                 t.dim(),
             ));
             line.spans.extend(marks);
-            buf.set_line(inner.x, inner.y + 2 + row as u16, &line, inner.width);
+            let y = inner.y + 2 + row as u16;
+            buf.set_line(inner.x, y, &line, inner.width);
+            app.surface.paint_fine(
+                buf,
+                Rect::new(inner.x + 2, y, 2, 1),
+                &super::menu::item_cell(app, item, ui::PANEL),
+            );
         }
         if rows.is_empty() {
             buf.set_string(inner.x + 2, inner.y + 2, tr("Nothing to trade."), t.dim());

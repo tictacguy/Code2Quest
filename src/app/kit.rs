@@ -121,14 +121,33 @@ pub fn key_cap(name: &str, bg: Rgb) -> Canvas {
     c
 }
 
+/// Text in the game's font at `scale` pixels to a font pixel, its top left at (`x`, `y`):
+/// for titles drawn as art.
+pub fn big_text(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb, scale: i32) {
+    for (i, ch) in text.chars().enumerate() {
+        let Some(rows) = font::glyph(ch) else {
+            continue;
+        };
+        let gx = x + i as i32 * CW as i32 * scale;
+        for (ry, row) in rows.iter().enumerate() {
+            for (rx, b) in row.chars().enumerate() {
+                if b == '#' {
+                    c.fill_rect(
+                        gx + rx as i32 * scale,
+                        y + ry as i32 * scale,
+                        scale,
+                        scale,
+                        color,
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// A party member's head and shoulders in a 24x24 frame on the sea colour, its corners
 /// cut to `bg`.
-pub fn portrait(
-    art: &Art,
-    sprite: &str,
-    recolor: &[(char, char)],
-    bg: Rgb,
-) -> Canvas {
+pub fn portrait(art: &Art, sprite: &str, recolor: &[(char, char)], bg: Rgb) -> Canvas {
     let mut face = Canvas::new(24, 24, SEA);
     if let Some(sp) = art.sprite(sprite) {
         let map = recolor_map(art, recolor);

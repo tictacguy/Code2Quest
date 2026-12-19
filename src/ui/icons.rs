@@ -10,7 +10,7 @@ use crate::render::{Canvas, Rgb};
 const LINE: Rgb = Rgb(0x2a, 0x2c, 0x46);
 
 /// The colour of each letter in an icon; `.` is the background.
-fn ink(k: char) -> Option<Rgb> {
+pub fn ink(k: char) -> Option<Rgb> {
     Some(match k {
         'm' => LINE,
         'Y' => LEMON,

@@ -1,6 +1,10 @@
 //! The pause menu and its pages, plus the settings screen. Every change goes through a
 //! `GameState` method; the menu only chooses and shows the result.
 
+use super::kit::{
+    AMBER, CARD, CARD_HI, EDGE, LINE, SEA, bar, big_text, cap, hp_color, key_cap, on, portrait,
+    style, wrap,
+};
 use super::settings::{self, BATTLE_SPEEDS, TEXT_SPEEDS};
 use super::town::{Prompt, PromptKind};
 use super::{App, Flow, Mode, view};
@@ -8,16 +12,20 @@ use crate::content::script::QuestPhase;
 use crate::content::{ItemKind, SkillKind, Slot, Target};
 use crate::input::Act;
 use crate::lang::{Lang, tr, trf};
+use crate::render::png::{CH, CW};
 use crate::render::{Canvas, Rgb};
-use crate::ui::{self, INK, PANEL};
+use crate::ui::icons::{Icon, ink as icon_ink};
+use crate::ui::{self, DIM, GOLD, GREEN, INK, LEMON, PANEL, RED, RUNE, SKY, TEXT, VIOLET};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, BorderType, Borders, Clear};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
+/// A page of the menu. The list on the left shows them all in three groups; the page of the
+/// entry chosen there shows on the right.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
-    Main,
     Items,
     Equip,
     Skills,
@@ -30,29 +38,144 @@ pub enum Page {
     World,
     Map,
     Save,
+    Settings,
+    Keys,
+    Quit,
 }
 
-/// The main menu: what each entry is (the English word), its label and its page.
-const MAIN_LEN: usize = 15;
+/// The pages in the order of the list, and where each group starts.
+const PAGES: [Page; 15] = [
+    Page::Items,
+    Page::Equip,
+    Page::Skills,
+    Page::Status,
+    Page::Formation,
+    Page::Quests,
+    Page::Codex,
+    Page::Bestiary,
+    Page::People,
+    Page::World,
+    Page::Map,
+    Page::Save,
+    Page::Settings,
+    Page::Keys,
+    Page::Quit,
+];
+const GROUP_STARTS: [usize; 3] = [0, 5, 11];
 
-fn main_entries() -> [(&'static str, &'static str, Option<Page>); MAIN_LEN] {
-    [
-        ("Items", tr("Items"), Some(Page::Items)),
-        ("Equipment", tr("Equipment"), Some(Page::Equip)),
-        ("Skills", tr("Skills"), Some(Page::Skills)),
-        ("Status", tr("Status"), Some(Page::Status)),
-        ("Formation", tr("Formation"), Some(Page::Formation)),
-        ("Quests", tr("Quests"), Some(Page::Quests)),
-        ("Codex", tr("Codex"), Some(Page::Codex)),
-        ("Bestiary", tr("Bestiary"), Some(Page::Bestiary)),
-        ("People", tr("People"), Some(Page::People)),
-        ("World", tr("World"), Some(Page::World)),
-        ("Map", tr("Map"), Some(Page::Map)),
-        ("Save", tr("Save"), Some(Page::Save)),
-        ("Settings", tr("Settings"), None),
-        ("Keys", tr("Keys"), None),
-        ("Quit to title", tr("Quit to title"), None),
-    ]
+fn group_title(k: usize) -> &'static str {
+    match k {
+        0 => tr("Party"),
+        1 => tr("Journal"),
+        _ => tr("Game"),
+    }
+}
+
+impl Page {
+    fn label(self) -> &'static str {
+        match self {
+            Page::Items => tr("Items"),
+            Page::Equip => tr("Equipment"),
+            Page::Skills => tr("Skills"),
+            Page::Status => tr("Status"),
+            Page::Formation => tr("Formation"),
+            Page::Quests => tr("Quests"),
+            Page::Codex => tr("Codex"),
+            Page::Bestiary => tr("Bestiary"),
+            Page::People => tr("People"),
+            Page::World => tr("World"),
+            Page::Map => tr("Map"),
+            Page::Save => tr("Save"),
+            Page::Settings => tr("Settings"),
+            Page::Keys => tr("Keys"),
+            Page::Quit => tr("Quit to title"),
+        }
+    }
+
+    /// One line under the page's title: what the page is for.
+    fn subtitle(self) -> &'static str {
+        match self {
+            Page::Items => tr("What the party carries. Choose one to use it, or to read about it."),
+            Page::Equip => tr("What each companion wears and wields."),
+            Page::Skills => {
+                tr("What each companion has learned. Healing works outside battle too.")
+            }
+            Page::Status => tr("Who your companions are and how they have grown."),
+            Page::Formation => tr("Who walks in front, and who waits in reserve."),
+            Page::Quests => tr("What you have taken on, and how it ended."),
+            Page::Codex => tr("What you have read and heard on your way."),
+            Page::Bestiary => tr("The creatures you have met, and what fighting them taught you."),
+            Page::People => tr("The people you have met, and how things stand with them."),
+            Page::World => tr("The powers of the land, and where you stand with each."),
+            Page::Map => tr("Where you are, and what lies around you."),
+            Page::Save => tr("Choose a slot. Saving over a full slot asks first."),
+            Page::Settings => {
+                tr("Changes are saved at once, and they stay the same in every save.")
+            }
+            Page::Keys => tr("What each key does."),
+            Page::Quit => tr("Back to the title screen."),
+        }
+    }
+
+    fn icon(self) -> Icon {
+        match self {
+            Page::Items => Icon::Bag,
+            Page::Equip => Icon::Sword,
+            Page::Skills => Icon::Spark,
+            Page::Status => Icon::Person,
+            Page::Formation => Icon::Flag,
+            Page::Quests => Icon::Scroll,
+            Page::Codex => Icon::Book,
+            Page::Bestiary => Icon::Paw,
+            Page::People => Icon::People,
+            Page::World => Icon::Globe,
+            Page::Map => Icon::Map,
+            Page::Save => Icon::Quill,
+            Page::Settings => Icon::Gear,
+            Page::Keys => Icon::Keycap,
+            Page::Quit => Icon::Door,
+        }
+    }
+
+    /// The key that opens the page straight from the map, if there is one.
+    fn shortcut(self) -> Option<Act> {
+        match self {
+            Page::Items => Some(Act::Inventory),
+            Page::Status => Some(Act::Character),
+            Page::Formation => Some(Act::Party),
+            Page::Quests => Some(Act::Journal),
+            Page::Codex => Some(Act::Codex),
+            Page::Bestiary => Some(Act::Bestiary),
+            Page::Map => Some(Act::Map),
+            Page::Save => Some(Act::Save),
+            Page::Keys => Some(Act::Help),
+            _ => None,
+        }
+    }
+
+    /// Whether the page has something to choose, so Enter on the list moves into it.
+    fn interactive(self) -> bool {
+        !matches!(self, Page::Map | Page::Keys | Page::Quit)
+    }
+}
+
+/// The tabs of the Items page: what each shows.
+const ITEM_TABS: usize = 3;
+
+fn item_tab(kind: ItemKind) -> usize {
+    match kind {
+        ItemKind::Consumable => 0,
+        ItemKind::Weapon | ItemKind::Armor => 1,
+        ItemKind::Key | ItemKind::Collectible => 2,
+    }
+}
+
+fn item_tab_label(tab: usize) -> &'static str {
+    match tab {
+        0 => tr("Consumables"),
+        1 => tr("Gear"),
+        _ => tr("Key items"),
+    }
 }
 
 /// A second choice inside a page (who gets the herb, which piece of gear).
@@ -82,29 +205,51 @@ enum Use {
 
 pub struct Menu {
     page: Page,
-    main_cursor: usize,
+    /// Whether the keys move along the list of pages rather than inside the page.
+    nav: bool,
     cursor: usize,
     member: usize,
+    /// The Items page's tab.
+    tab: usize,
     sub: Sub,
     note: String,
-    /// Opened with a shortcut: Esc closes instead of going back to the main list.
+    /// Opened with a shortcut: Esc closes instead of going back to the list.
     direct: bool,
+    settings: SettingsUi,
 }
 
 impl Menu {
+    /// The menu, its list in hand, on its first page.
+    pub fn main(app: &App) -> Menu {
+        let mut m = Menu::open(app, Page::Items);
+        m.nav = true;
+        m.direct = false;
+        m
+    }
+
+    /// The menu open on `page`, from its shortcut: the keys work inside the page.
     pub fn open(_app: &App, page: Page) -> Menu {
         Menu {
             page,
-            main_cursor: main_entries()
-                .iter()
-                .position(|(_, _, p)| *p == Some(page))
-                .unwrap_or(0),
+            nav: !page.interactive(),
             cursor: 0,
             member: 0,
+            tab: 0,
             sub: Sub::None,
             note: String::new(),
-            direct: page != Page::Main,
+            direct: true,
+            settings: SettingsUi::new(false),
         }
+    }
+
+    /// The page shown.
+    pub fn page(&self) -> Page {
+        self.page
+    }
+
+    /// Whether the keys move along the list of pages, not inside the page.
+    pub fn on_list(&self) -> bool {
+        self.nav
     }
 
     fn back(&mut self) -> Flow {
@@ -112,11 +257,54 @@ impl Menu {
             self.sub = Sub::None;
             return Flow::Stay;
         }
-        if self.page == Page::Main || self.direct {
+        if self.nav || self.direct {
             return Flow::Close;
         }
-        self.page = Page::Main;
+        self.nav = true;
         self.note.clear();
+        Flow::Stay
+    }
+
+    /// Show `page`, its list at the top.
+    fn show(&mut self, page: Page) {
+        self.page = page;
+        self.cursor = 0;
+        self.tab = 0;
+        self.note.clear();
+        self.settings = SettingsUi::new(false);
+    }
+
+    fn nav_key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+        let at = PAGES.iter().position(|p| *p == self.page).unwrap_or(0);
+        let n = PAGES.len();
+        match act {
+            Some(Act::Cancel | Act::Menu) => return Flow::Close,
+            Some(Act::Up) => self.show(PAGES[(at + n - 1) % n]),
+            Some(Act::Down) => self.show(PAGES[(at + 1) % n]),
+            Some(Act::Confirm | Act::Right) => match self.page {
+                Page::Quit if act == Some(Act::Confirm) => {
+                    app.queue.push(Mode::Prompt(Prompt::yes_no(
+                        PromptKind::QuitTitle,
+                        tr("Quit"),
+                        vec![
+                            tr("Return to the title screen?").into(),
+                            tr("The game is saved to the autosave slot first.").into(),
+                        ],
+                        tr("Quit to title"),
+                    )))
+                }
+                p if p.interactive() => self.nav = false,
+                _ => {}
+            },
+            Some(a) => {
+                // A page's own key jumps to it.
+                if let Some(p) = PAGES.iter().find(|p| p.shortcut() == Some(a)) {
+                    self.show(*p);
+                    self.nav = !p.interactive();
+                }
+            }
+            None => {}
+        }
         Flow::Stay
     }
 
@@ -124,11 +312,18 @@ impl Menu {
         if app.session.is_none() {
             return Flow::Close;
         }
+        if self.nav {
+            return self.nav_key(app, act);
+        }
         if matches!(act, Some(Act::Cancel)) {
             return self.back();
         }
         if matches!(act, Some(Act::Menu)) && self.sub == Sub::None {
             return Flow::Close;
+        }
+        if self.page == Page::Settings {
+            self.settings.key(app, act);
+            return Flow::Stay;
         }
         // Sub-choices first.
         match self.sub.clone() {
@@ -193,33 +388,6 @@ impl Menu {
         }
         let party_n = app.session.as_ref().unwrap().g.party.len();
         match self.page {
-            Page::Main => match act {
-                Some(Act::Up) => self.main_cursor = (self.main_cursor + MAIN_LEN - 1) % MAIN_LEN,
-                Some(Act::Down) => self.main_cursor = (self.main_cursor + 1) % MAIN_LEN,
-                Some(Act::Confirm) => {
-                    let (label, _, page) = main_entries()[self.main_cursor];
-                    if let Some(p) = page {
-                        self.page = p;
-                        self.cursor = 0;
-                        self.note.clear();
-                    } else {
-                        match label {
-                            "Settings" => app.queue.push(Mode::Settings(SettingsUi::new(false))),
-                            "Keys" => app.queue.push(Mode::Card(super::explore::help_card(app))),
-                            _ => app.queue.push(Mode::Prompt(Prompt::yes_no(
-                                PromptKind::QuitTitle,
-                                tr("Quit"),
-                                vec![
-                                    tr("Return to the title screen?").into(),
-                                    tr("The game is saved to the autosave slot first.").into(),
-                                ],
-                                tr("Quit to title"),
-                            ))),
-                        }
-                    }
-                }
-                _ => {}
-            },
             Page::Equip | Page::Skills | Page::Status
                 if matches!(act, Some(Act::Left | Act::Right)) =>
             {
@@ -229,6 +397,16 @@ impl Menu {
                     1
                 };
                 self.member = (self.member + d) % party_n;
+                self.cursor = 0;
+                self.note.clear();
+            }
+            Page::Items if matches!(act, Some(Act::Left | Act::Right)) => {
+                let d = if act == Some(Act::Left) {
+                    ITEM_TABS - 1
+                } else {
+                    1
+                };
+                self.tab = (self.tab + d) % ITEM_TABS;
                 self.cursor = 0;
                 self.note.clear();
             }
@@ -249,7 +427,7 @@ impl Menu {
     fn rows(&self, app: &App) -> usize {
         let s = app.session.as_ref().unwrap();
         match self.page {
-            Page::Items => items(app).len(),
+            Page::Items => tab_items(app, self.tab).len(),
             Page::Equip => Slot::ALL.len(),
             Page::Skills => skills(app, self.member).len(),
             Page::Formation => s.g.party.len(),
@@ -267,7 +445,7 @@ impl Menu {
         let content = &app.ctx.content;
         match self.page {
             Page::Items => {
-                let list = items(app);
+                let list = tab_items(app, self.tab);
                 let Some(id) = list.get(self.cursor) else {
                     return Flow::Stay;
                 };
@@ -423,34 +601,40 @@ impl Menu {
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let w = area.width.min(100);
-        let h = area.height.min(32);
-        let rect = ui::centered(area, w, h);
-        let title = match self.page {
-            Page::Main => tr("Menu"),
-            Page::Items => tr("Items"),
-            Page::Equip => tr("Equipment"),
-            Page::Skills => tr("Skills"),
-            Page::Status => tr("Status"),
-            Page::Formation => tr("Formation"),
-            Page::Quests => tr("Quests"),
-            Page::Codex => tr("Codex"),
-            Page::Bestiary => tr("Bestiary"),
-            Page::People => tr("People"),
-            Page::World => tr("World"),
-            Page::Map => tr("Map"),
-            Page::Save => tr("Save"),
-        };
-        let inner = t.frame(buf, rect, title);
-        let body = Rect::new(
-            inner.x,
-            inner.y,
-            inner.width,
-            inner.height.saturating_sub(1),
+        let frame = ui::centered(area, area.width.min(FRAME_W), area.height.min(FRAME_H));
+        Clear.render(frame, buf);
+        buf.set_style(frame, on(TEXT, PANEL));
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Plain)
+            .border_style(style(GOLD))
+            .style(on(TEXT, PANEL))
+            .render(frame, buf);
+        // The title on the top edge, after the bag, like the place on the side panel.
+        app.surface.paint_fine(
+            buf,
+            Rect::new(frame.x + 1, frame.y, 2, 1),
+            &Icon::Bag.canvas(PANEL),
         );
-        let foot = Rect::new(inner.x, inner.bottom().saturating_sub(1), inner.width, 1);
+        buf.set_string(
+            frame.x + 3,
+            frame.y,
+            format!(" {} ", tr("Menu")),
+            style(LEMON),
+        );
+        let shape = Shape::of(frame);
+        let foot = Rect::new(shape.page.x, shape.foot_y, shape.page.width, 1);
+        // The line between the list and the page, and the one over the keys.
+        for y in shape.page.y..shape.foot_y.saturating_sub(1) {
+            buf.set_string(shape.divider, y, "│", style(EDGE));
+        }
+        let rule_y = shape.foot_y.saturating_sub(1);
+        for x in shape.inner.x..shape.inner.right() {
+            buf.set_string(x, rule_y, "─", style(EDGE));
+        }
+        self.draw_nav(app, buf, &shape);
+        let body = self.draw_header(app, buf, &shape);
         match self.page {
-            Page::Main => self.draw_main(app, buf, body),
             Page::Items => self.draw_items(app, buf, body),
             Page::Equip => self.draw_equip(app, buf, body),
             Page::Skills => self.draw_skills(app, buf, body),
@@ -463,36 +647,229 @@ impl Menu {
             Page::World => self.draw_world(app, buf, body),
             Page::Map => self.draw_map(app, buf, body),
             Page::Save => self.draw_save(app, buf, body),
-        }
-        let hint = if self.note.is_empty() {
-            match self.page {
-                Page::Equip | Page::Skills | Page::Status => {
-                    tr("Left/Right: party member   Esc: back").to_string()
-                }
-                _ => tr("Enter: choose   Esc: back").to_string(),
+            Page::Settings => self.settings.draw_page(app, buf, body, !self.nav),
+            Page::Keys => draw_keys(app, buf, body),
+            Page::Quit => {
+                buf.set_stringn(
+                    body.x,
+                    body.y,
+                    tr("The game is saved to the autosave slot first."),
+                    usize::from(body.width),
+                    t.text(),
+                );
             }
+        }
+        if self.note.is_empty() {
+            hints(app, buf, foot, &self.hints(app));
         } else {
-            self.note.clone()
-        };
-        buf.set_stringn(
-            foot.x,
-            foot.y,
-            hint,
-            foot.width as usize,
-            if self.note.is_empty() {
-                t.dim()
-            } else {
-                t.gold()
-            },
-        );
-        if let Sub::Target { cursor, .. } = &self.sub {
-            self.draw_target(app, buf, rect, *cursor);
+            buf.set_stringn(
+                foot.x,
+                foot.y,
+                &self.note,
+                usize::from(foot.width),
+                t.gold(),
+            );
+        }
+        // On the Items page the party to choose from is on the item's card.
+        if let Sub::Target { cursor, .. } = &self.sub
+            && self.page != Page::Items
+        {
+            self.draw_target(app, buf, frame, *cursor);
         }
         if let Sub::Gear {
             options, cursor, ..
         } = &self.sub
         {
-            self.draw_gear(app, buf, rect, options, *cursor);
+            self.draw_gear(app, buf, frame, options, *cursor);
+        }
+    }
+
+    /// The keys that work now, for the bar along the bottom.
+    fn hints(&self, app: &App) -> Vec<(Vec<String>, &'static str)> {
+        let k = &app.ctx.keys;
+        let enter = vec![cap(&k.label(Act::Confirm))];
+        let esc = vec![cap(&k.label(Act::Cancel))];
+        let sides = vec!["◂".to_string(), "▸".to_string()];
+        if self.nav {
+            let mut v = Vec::new();
+            match self.page {
+                Page::Quit => v.push((enter, tr("Quit to title"))),
+                p if p.interactive() => v.push((enter, tr("Open"))),
+                _ => {}
+            }
+            v.push((esc, tr("Close")));
+            return v;
+        }
+        let back = (esc, tr("Back"));
+        match self.page {
+            Page::Items => vec![(enter, tr("Use")), (sides, tr("Tab")), back],
+            Page::Equip => vec![(enter, tr("Change")), (sides, tr("Party member")), back],
+            Page::Skills => vec![(enter, tr("Use")), (sides, tr("Party member")), back],
+            Page::Status => vec![(sides, tr("Party member")), back],
+            Page::Formation => vec![(enter, tr("Pick")), back],
+            Page::Save => vec![(enter, tr("Save here")), back],
+            Page::Settings => vec![(sides, tr("Change")), back],
+            _ => vec![back],
+        }
+    }
+
+    /// The list of pages in three groups, and the journey so far under it.
+    fn draw_nav(&self, app: &App, buf: &mut Buffer, shape: &Shape) {
+        let rail = shape.rail;
+        let surface = &app.surface;
+        // Where the whole list does not fit, the group titles go and the list scrolls to
+        // keep the chosen page in view.
+        let groups = GROUP_STARTS.len() as u16;
+        let full = groups * (1 + shape.gap) + PAGES.len() as u16 * shape.step;
+        let titled = full <= rail.height;
+        let at = PAGES.iter().position(|p| *p == self.page).unwrap_or(0);
+        let skip = if titled {
+            0
+        } else {
+            ui::scroll(at, usize::from(rail.height))
+        };
+        let mut y = rail.y;
+        for (g, &start) in GROUP_STARTS.iter().enumerate() {
+            let end = GROUP_STARTS.get(g + 1).copied().unwrap_or(PAGES.len());
+            if y >= rail.bottom() {
+                break;
+            }
+            if titled {
+                buf.set_string(rail.x, y, group_title(g), style(GOLD));
+                y += 1;
+            }
+            for &p in PAGES.iter().take(end).skip(start.max(skip)) {
+                if y >= rail.bottom() {
+                    break;
+                }
+                let here = p == self.page;
+                let bg = if here { CARD_HI } else { PANEL };
+                let row = Rect::new(rail.x, y, rail.width, 1);
+                buf.set_style(row, on(TEXT, bg));
+                // The gold mark of the chosen entry, then its icon.
+                let mut c = Canvas::new(3 * CW, CH, bg);
+                if here {
+                    c.fill_rect(0, 0, 2, CH as i32, if self.nav { GOLD } else { EDGE });
+                }
+                p.icon().draw(&mut c, 4, 0);
+                surface.paint_fine(buf, Rect::new(rail.x, y, 3, 1), &c);
+                let label_w = rail.width.saturating_sub(5);
+                buf.set_stringn(
+                    rail.x + 4,
+                    y,
+                    p.label(),
+                    usize::from(label_w),
+                    style(if here { LEMON } else { TEXT }),
+                );
+                if shape.caps
+                    && let Some(a) = p.shortcut()
+                {
+                    let key = cap(&app.ctx.keys.label(a));
+                    let w = key.chars().count() as u16 + 1;
+                    if w <= 5 {
+                        let x = rail.right() - 1 - w;
+                        surface.paint_fine(buf, Rect::new(x, y, w, 1), &key_cap(&key, bg));
+                    }
+                }
+                y += if titled { shape.step } else { 1 };
+            }
+            if titled {
+                y += shape.gap;
+            }
+        }
+        if shape.journey {
+            self.draw_journey(
+                app,
+                buf,
+                Rect::new(rail.x, rail.bottom() - 9, rail.width, 9),
+            );
+        }
+    }
+
+    /// Gold, time played, runes found and pages gathered, on a card.
+    fn draw_journey(&self, app: &App, buf: &mut Buffer, r: Rect) {
+        let content = &app.ctx.content;
+        let s = app.session.as_ref().unwrap();
+        let g = &s.g;
+        buf.set_string(r.x, r.y, tr("Journey"), style(GOLD));
+        let card = Rect::new(r.x, r.y + 1, r.width, r.height - 1);
+        buf.set_style(card, on(TEXT, CARD));
+        let pages: u32 = content
+            .items
+            .values()
+            .filter(|i| i.kind == ItemKind::Collectible)
+            .map(|i| g.count(&i.id))
+            .sum();
+        let facts = [
+            (Icon::Coin, tr("Gold"), g.gold.to_string(), LEMON),
+            (Icon::Clock, tr("Played"), play_time(g.play_seconds), TEXT),
+            (
+                Icon::Rune,
+                tr("Runes"),
+                format!("{} / {}", g.runes.len(), content.runes.len()),
+                RUNE,
+            ),
+            (
+                Icon::Page,
+                tr("Tidewright's Pages"),
+                pages.to_string(),
+                TEXT,
+            ),
+        ];
+        for (k, (icon, label, value, col)) in facts.into_iter().enumerate() {
+            let y = card.y + 2 * k as u16;
+            app.surface
+                .paint_fine(buf, Rect::new(card.x + 1, y, 2, 1), &icon.canvas(CARD));
+            let vw = value.chars().count() as u16;
+            let room = card.width.saturating_sub(vw + 6);
+            buf.set_stringn(card.x + 4, y, label, usize::from(room), on(DIM, CARD));
+            buf.set_string(card.right() - 1 - vw, y, &value, on(col, CARD));
+        }
+    }
+
+    /// The page's icon and title, large when there is room, the line saying what the page
+    /// is for and a rule under them. Returns the rest of the page.
+    fn draw_header(&self, app: &App, buf: &mut Buffer, shape: &Shape) -> Rect {
+        let p = shape.page;
+        let title = self.page.label();
+        if shape.big_header {
+            let cols = ((30 + 12 * title.chars().count()) as u16).div_ceil(CW as u16);
+            let cols = cols.min(p.width);
+            let mut c = Canvas::new(usize::from(cols) * CW, 2 * CH, PANEL);
+            // The icon at twice its size, then the title at twice the font.
+            let rows = self.page.icon().rows();
+            for (j, row) in rows.iter().enumerate() {
+                for (i, k) in row.chars().enumerate() {
+                    if let Some(col) = icon_ink(k) {
+                        c.fill_rect(i as i32 * 2, 1 + j as i32 * 2, 2, 2, col);
+                    }
+                }
+            }
+            big_text(&mut c, 30, 3, title, LEMON, 2);
+            app.surface
+                .paint_fine(buf, Rect::new(p.x, p.y, cols, 2), &c);
+            buf.set_stringn(
+                p.x,
+                p.y + 2,
+                self.page.subtitle(),
+                usize::from(p.width),
+                style(DIM),
+            );
+            for x in p.x..p.right() {
+                buf.set_string(x, p.y + 3, "─", style(EDGE));
+            }
+            Rect::new(p.x, p.y + 5, p.width, p.height.saturating_sub(5))
+        } else {
+            app.surface.paint_fine(
+                buf,
+                Rect::new(p.x, p.y, 2, 1),
+                &self.page.icon().canvas(PANEL),
+            );
+            buf.set_stringn(p.x + 3, p.y, title, usize::from(p.width) - 3, style(LEMON));
+            for x in p.x..p.right() {
+                buf.set_string(x, p.y + 1, "─", style(EDGE));
+            }
+            Rect::new(p.x, p.y + 2, p.width, p.height.saturating_sub(2))
         }
     }
 
@@ -501,14 +878,15 @@ impl Menu {
         (
             Rect::new(area.x, area.y, left, area.height),
             Rect::new(
-                area.x + left + 1,
+                area.x + left + 2,
                 area.y,
-                area.width - left - 1,
+                area.width.saturating_sub(left + 2),
                 area.height,
             ),
         )
     }
 
+    /// A page's list, a row every other line when there is room, the chosen one as a band.
     fn list(
         &self,
         app: &App,
@@ -517,12 +895,12 @@ impl Menu {
         rows: &[(String, String, bool)],
         cursor: usize,
     ) {
-        let t = &app.ctx.theme;
-        let n = area.height as usize;
+        let step = if area.height >= 16 { 2 } else { 1 };
+        let n = usize::from(area.height.div_ceil(step));
         let start = ui::scroll(cursor, n);
         for (k, (label, right, ok)) in rows.iter().enumerate().skip(start).take(n) {
             let width = area.width as usize;
-            let room = width.saturating_sub(right.chars().count() + 3);
+            let room = width.saturating_sub(right.chars().count() + 6);
             // A label too long for its room ends in "…" and keeps a space before the right
             // column, so the two never run together.
             let gap = usize::from(!right.is_empty());
@@ -532,194 +910,389 @@ impl Menu {
                 let keep = room.saturating_sub(gap + 1);
                 label.chars().take(keep).chain(['…']).collect()
             };
-            let mut line = t.row(format!("{shown:<room$}"), k == cursor, *ok);
-            line.spans.push(Span::styled(right.clone(), t.dim()));
-            buf.set_line(area.x, area.y + (k - start) as u16, &line, area.width);
+            let y = area.y + (k - start) as u16 * step;
+            self.list_row(
+                app,
+                buf,
+                Rect::new(area.x, y, area.width, 1),
+                k == cursor && !self.nav,
+                None,
+                &shown,
+                right,
+                if *ok { TEXT } else { DIM },
+            );
         }
-    }
-
-    fn draw_main(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        let content = &app.ctx.content;
-        let s = app.session.as_ref().unwrap();
-        let (l, r) = Self::split(area, 20);
-        let rows: Vec<(String, String, bool)> = main_entries()
-            .iter()
-            .map(|(_, n, _)| (n.to_string(), String::new(), true))
-            .collect();
-        self.list(app, buf, l, &rows, self.main_cursor);
-        let mut lines = vec![];
-        for c in s.g.active_members() {
-            let d = c.derive(content);
-            let class = c.class_def(content);
-            lines.push(Line::from(vec![
-                Span::styled(format!("{:<10}", c.name), t.title()),
-                Span::styled(format!("{:<14}", class.name), t.dim()),
-                Span::styled(format!("{} {}", tr("Lv"), c.level), t.text()),
-            ]));
-            lines.push(Line::from(vec![
-                Span::styled(format!("  {} ", tr("HP")), t.dim()),
-                t.gauge(c.hp, d.max_hp, 10, t.hp_style(c.hp, d.max_hp)),
-                Span::styled(format!(" {}/{}", c.hp, d.max_hp), t.text()),
-                Span::styled(
-                    if d.max_mp > 0 {
-                        format!("   {} {}/{}", tr("MP"), c.mp, d.max_mp)
-                    } else {
-                        String::new()
-                    },
-                    t.mp(),
-                ),
-            ]));
-        }
-        let reserve = s.g.reserve();
-        if !reserve.is_empty() {
-            let names: Vec<&str> = reserve.iter().map(|c| c.name.as_str()).collect();
-            lines.push(Line::styled(
-                trf("Reserve: {names}", &[("names", &names.join(", "))]),
-                t.dim(),
-            ));
-        }
-        lines.push(Line::from(""));
-        lines.push(Line::from(vec![
-            Span::styled(format!("{} ", tr("Gold")), t.dim()),
-            Span::styled(s.g.gold.to_string(), t.gold()),
-            Span::styled(format!("   {} ", tr("Played")), t.dim()),
-            Span::styled(play_time(s.g.play_seconds), t.text()),
-        ]));
-        lines.push(Line::styled(
-            format!("{}  {}", s.g.time.long(), s.g.time.clock()),
-            t.dim(),
-        ));
-        lines.push(Line::from(vec![
-            Span::styled(format!("{} ", tr("Runes")), t.dim()),
-            Span::styled(s.g.runes.len().to_string(), t.accent()),
-            Span::styled(format!("   {} ", tr("Tidewright's Pages")), t.dim()),
-            Span::styled(
-                content
-                    .items
-                    .values()
-                    .filter(|i| i.kind == ItemKind::Collectible)
-                    .map(|i| s.g.count(&i.id))
-                    .sum::<u32>()
-                    .to_string(),
-                t.gold(),
-            ),
-        ]));
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(r, buf);
     }
 
     fn draw_items(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
-        let list = items(app);
-        let (l, r) = Self::split(area, 34);
-        let rows: Vec<(String, String, bool)> = list
-            .iter()
-            .map(|i| {
-                let d = content.item(i);
-                (
-                    d.name.clone(),
-                    format!("x{}", s.g.count(i)),
-                    d.kind == ItemKind::Consumable,
-                )
-            })
-            .collect();
-        if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("The bag is empty."), t.dim());
+        let all = items(app);
+        // The tabs, each with how many kinds of thing it holds.
+        let mut x = area.x;
+        for tab in 0..ITEM_TABS {
+            let label = item_tab_label(tab);
+            let n = all
+                .iter()
+                .filter(|i| item_tab(content.item(i).kind) == tab)
+                .count()
+                .to_string();
+            let w = (label.chars().count() + n.len() + 3) as u16;
+            if x + w > area.right() {
+                break;
+            }
+            let here = tab == self.tab;
+            let bg = if here { CARD_HI } else { PANEL };
+            buf.set_style(Rect::new(x, area.y, w, 1), on(TEXT, bg));
+            buf.set_string(x + 1, area.y, label, on(if here { LEMON } else { DIM }, bg));
+            buf.set_string(
+                x + 2 + label.chars().count() as u16,
+                area.y,
+                &n,
+                on(if here { TEXT } else { DIM }, bg),
+            );
+            if here {
+                // A gold line under the chosen tab.
+                let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
+                line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
+                app.surface
+                    .paint_fine(buf, Rect::new(x, area.y + 1, w, 1), &line);
+            }
+            x += w + 1;
         }
-        self.list(app, buf, l, &rows, self.cursor);
+        let list = tab_items(app, self.tab);
+        let list_w = (area.width * 9 / 20).clamp(30, 58).min(area.width);
+        let rows = Rect::new(area.x, area.y + 3, list_w, area.height.saturating_sub(3));
+        let step: u16 = if rows.height >= 2 * list.len() as u16 {
+            2
+        } else {
+            1
+        };
+        if list.is_empty() {
+            buf.set_string(rows.x + 1, rows.y, tr("Nothing here yet."), style(DIM));
+        }
+        let shown = usize::from(rows.height / step);
+        let start = ui::scroll(self.cursor, shown.max(1));
+        for (k, id) in list.iter().enumerate().skip(start).take(shown) {
+            let y = rows.y + (k - start) as u16 * step;
+            let here = k == self.cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
+            buf.set_style(Rect::new(rows.x, y, rows.width, 1), on(TEXT, bg));
+            let mut c = Canvas::new(3 * CW, CH * usize::from(step), PANEL);
+            c.fill_rect(0, 0, 3 * CW as i32, CH as i32, bg);
+            if here {
+                c.fill_rect(0, 0, 2, CH as i32, GOLD);
+            }
+            c.blit(&item_icon(app, id, bg), 2, -2);
+            app.surface
+                .paint_fine(buf, Rect::new(rows.x, y, 3, step), &c);
+            let d = content.item(id);
+            let q = format!("x{}", s.g.count(id));
+            let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
+            buf.set_stringn(
+                rows.x + 4,
+                y,
+                &d.name,
+                room,
+                on(if here { LEMON } else { TEXT }, bg),
+            );
+            buf.set_string(
+                rows.right() - 1 - q.len() as u16,
+                y,
+                &q,
+                on(if here { TEXT } else { DIM }, bg),
+            );
+        }
+        // The chosen item on a card.
+        let card_x = rows.right() + 3;
+        if card_x + 20 > area.right() {
+            return;
+        }
+        // Below the tabs where they run past the list.
+        let top = if x > card_x { rows.y } else { area.y };
+        let card = Rect::new(card_x, top, area.right() - card_x, area.bottom() - top);
         if let Some(id) = list.get(self.cursor) {
-            item_details(app, buf, r, id);
+            self.item_card(app, buf, card, id);
         }
     }
 
-    fn member_header(&self, app: &App, buf: &mut Buffer, area: Rect) -> Rect {
-        let t = &app.ctx.theme;
+    /// The item's picture, name, what it is and does, and for something to use on a member
+    /// the party with what it would do for each.
+    fn item_card(&self, app: &App, buf: &mut Buffer, card: Rect, id: &str) {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
-        let c = &s.g.party[self.member];
-        let class = c.class_def(content);
-        let mut x = area.x;
-        if let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL) {
-            app.surface
-                .paint_fit(buf, Rect::new(area.x, area.y, 16, 8), &canvas);
-            x += 18;
+        let d = content.item(id);
+        buf.set_style(card, on(TEXT, CARD));
+        // The picture at twice its size in a small frame.
+        let mut pic = Canvas::new(7 * CW, 3 * CH, CARD);
+        pic.fill_rect(0, 0, 36, 36, LINE);
+        pic.fill_rect(1, 1, 34, 34, CARD_HI);
+        let icon = item_icon(app, id, CARD_HI);
+        for y in 0..icon.height {
+            for x in 0..icon.width {
+                pic.fill_rect(2 + 2 * x as i32, 2 + 2 * y as i32, 2, 2, icon.get(x, y));
+            }
         }
-        let line = Line::from(vec![
-            Span::styled("◂ ", t.accent()),
-            Span::styled(c.name.clone(), t.title()),
-            Span::styled(" ▸", t.accent()),
-            Span::styled(
-                format!("   {} {} {}", class.name, tr("Lv"), c.level),
-                t.dim(),
-            ),
-        ]);
-        buf.set_line(x, area.y, &line, area.width - (x - area.x));
-        let d = c.derive(content);
-        let line2 = Line::from(vec![
-            Span::styled(
-                format!("{} {}/{}  ", tr("HP"), c.hp, d.max_hp),
-                t.hp_style(c.hp, d.max_hp),
-            ),
-            Span::styled(
-                if d.max_mp > 0 {
-                    format!("{} {}/{}", tr("MP"), c.mp, d.max_mp)
+        app.surface
+            .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
+        let tx = card.x + 10;
+        let tw = usize::from(card.right().saturating_sub(tx + 1));
+        buf.set_stringn(tx, card.y + 1, &d.name, tw, on(LEMON, CARD));
+        buf.set_stringn(tx, card.y + 2, item_kind_line(d), tw, on(DIM, CARD));
+        if d.price > 0 {
+            app.surface.paint_fine(
+                buf,
+                Rect::new(tx, card.y + 3, 2, 1),
+                &Icon::Coin.canvas(CARD),
+            );
+            buf.set_stringn(
+                tx + 3,
+                card.y + 3,
+                trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]),
+                tw.saturating_sub(3),
+                on(DIM, CARD),
+            );
+        }
+        let width = usize::from(card.width.saturating_sub(4));
+        let mut y = card.y + 5;
+        for l in wrap(&d.description, width) {
+            if y >= card.bottom() {
+                return;
+            }
+            buf.set_string(card.x + 2, y, &l, on(TEXT, CARD));
+            y += 1;
+        }
+        y += 1;
+        let Some(u) = d
+            .use_effect
+            .as_ref()
+            .filter(|_| d.kind == ItemKind::Consumable)
+        else {
+            // Gear: what it adds.
+            let mut stats = Vec::new();
+            for (n, v) in [
+                (tr("ATK"), d.attack),
+                (tr("DEF"), d.defense),
+                (tr("MAG"), d.magic),
+            ] {
+                if v != 0 {
+                    stats.push(format!("{n} {v:+}"));
+                }
+            }
+            for a in crate::content::Attr::ALL {
+                let v = d.bonus.get(a);
+                if v != 0 {
+                    stats.push(format!("{} {v:+}", a.short()));
+                }
+            }
+            if !stats.is_empty() && y < card.bottom() {
+                buf.set_stringn(card.x + 2, y, stats.join("  "), width, on(RUNE, CARD));
+                y += 1;
+            }
+            if !d.resist.is_empty() && y < card.bottom() {
+                let r: Vec<&str> = d.resist.iter().map(|e| e.label()).collect();
+                let text = trf("Resists {elements}", &[("elements", &r.join(", "))]);
+                buf.set_stringn(card.x + 2, y, text, width, on(SEA, CARD));
+            }
+            return;
+        };
+        let when = if u.battle_only || u.damage > 0 || u.escape {
+            tr("Only in battle.")
+        } else if u.field_only || u.warp_home {
+            tr("Only while exploring.")
+        } else {
+            tr("Works in battle and while exploring.")
+        };
+        if y >= card.bottom() {
+            return;
+        }
+        buf.set_stringn(card.x + 2, y, when, width, on(RUNE, CARD));
+        y += 1;
+        let on_members = !(u.battle_only || u.damage > 0 || u.escape || u.warp_home);
+        if !on_members || y + 1 >= card.bottom() {
+            return;
+        }
+        buf.set_string(card.x + 2, y, tr("Use on"), on(GOLD, CARD));
+        y += 2;
+        let picking = match &self.sub {
+            Sub::Target { cursor, .. } => Some(*cursor),
+            _ => None,
+        };
+        for (k, c) in s.g.active_members().iter().enumerate() {
+            if y + 2 > card.bottom() {
+                break;
+            }
+            let here = picking == Some(k) || (u.all && picking.is_some());
+            let bg = if here { CARD_HI } else { CARD };
+            let band = Rect::new(card.x + 1, y, card.width.saturating_sub(2), 2);
+            buf.set_style(band, on(TEXT, bg));
+            let mut face = Canvas::new(4 * CW, 2 * CH, bg);
+            if here {
+                face.fill_rect(0, 0, 2, 2 * CH as i32, GOLD);
+            }
+            face.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 2, 0);
+            app.surface
+                .paint_fine(buf, Rect::new(band.x, y, 4, 2), &face);
+            let dd = c.derive(content);
+            let gain = if c.hp > 0 || u.revive > 0.0 {
+                (u.heal_hp.max(if c.hp == 0 {
+                    (f64::from(dd.max_hp) * u.revive) as i32
                 } else {
-                    String::new()
-                },
-                t.mp(),
-            ),
-        ]);
-        buf.set_line(x, area.y + 1, &line2, area.width - (x - area.x));
-        let line3 = Line::from(vec![Span::styled(
-            format!(
-                "{} {}  {} {}  {} {}  {} {}  {} {}",
-                tr("ATK"),
-                d.attack,
-                tr("DEF"),
-                d.defense,
-                tr("MAG"),
-                d.magic,
-                tr("SPI"),
-                d.spirit,
-                tr("SPD"),
-                d.speed
-            ),
-            t.text(),
-        )]);
-        buf.set_line(x, area.y + 2, &line3, area.width - (x - area.x));
-        let top = 9;
-        Rect::new(
-            area.x,
-            area.y + top,
-            area.width,
-            area.height.saturating_sub(top),
-        )
+                    0
+                }))
+                .min(dd.max_hp - c.hp)
+                .max(0)
+            } else {
+                0
+            };
+            buf.set_string(
+                band.x + 5,
+                y,
+                &c.name,
+                on(if here { LEMON } else { TEXT }, bg),
+            );
+            if here && gain > 0 {
+                let g = format!("+{gain}");
+                buf.set_string(band.right() - 1 - g.len() as u16, y, &g, on(GREEN, bg));
+            }
+            app.surface.paint_fine(
+                buf,
+                Rect::new(band.x + 5, y + 1, 2, 1),
+                &Icon::Heart.canvas(bg),
+            );
+            let v = format!("{}/{}", c.hp, dd.max_hp);
+            let bar_cols = band.width.saturating_sub(10 + v.len() as u16 + 2);
+            let hp = if here { c.hp + gain } else { c.hp };
+            app.surface.paint_fine(
+                buf,
+                Rect::new(band.x + 8, y + 1, bar_cols, 1),
+                &bar(bar_cols, hp, dd.max_hp, hp_color(hp, dd.max_hp), bg),
+            );
+            buf.set_string(band.right() - 1 - v.len() as u16, y + 1, &v, on(TEXT, bg));
+            y += 3;
+        }
+    }
+
+    /// The party as tabs along the top of the page, a portrait and the name and class on
+    /// each, the shown member lit. Returns the page under them.
+    fn party_tabs(&self, app: &App, buf: &mut Buffer, area: Rect) -> Rect {
+        let content = &app.ctx.content;
+        let s = app.session.as_ref().unwrap();
+        let mut x = area.x;
+        for (k, c) in s.g.party.iter().enumerate() {
+            let class = &c.class_def(content).name;
+            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            if x + w > area.right() || area.height < 3 {
+                break;
+            }
+            let here = k == self.member;
+            let bg = if here { CARD_HI } else { CARD };
+            buf.set_style(Rect::new(x, area.y, w, 2), on(TEXT, bg));
+            app.surface
+                .paint_fine(buf, Rect::new(x + 1, area.y, 4, 2), &face_tile(app, c, bg));
+            buf.set_string(
+                x + 5,
+                area.y,
+                &c.name,
+                on(if here { LEMON } else { TEXT }, bg),
+            );
+            buf.set_string(x + 5, area.y + 1, class, on(DIM, bg));
+            if here {
+                let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
+                line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
+                app.surface
+                    .paint_fine(buf, Rect::new(x, area.y + 2, w, 1), &line);
+            }
+            x += w + 1;
+        }
+        let top = 4.min(area.height);
+        Rect::new(area.x, area.y + top, area.width, area.height - top)
+    }
+
+    /// A row of a list in the page: a band when chosen, with the gold mark, `pic` (two or
+    /// three cells) and the label, and `right` at the end.
+    #[allow(clippy::too_many_arguments)]
+    fn list_row(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        r: Rect,
+        here: bool,
+        pic: Option<Canvas>,
+        label: &str,
+        right: &str,
+        fg: Rgb,
+    ) {
+        let bg = if here { CARD_HI } else { PANEL };
+        buf.set_style(r, on(TEXT, bg));
+        let mut c = Canvas::new(3 * CW, CH, bg);
+        if here {
+            c.fill_rect(0, 0, 2, CH as i32, GOLD);
+        }
+        if let Some(p) = &pic {
+            c.blit(p, 2, 0);
+        }
+        app.surface.paint_fine(buf, Rect::new(r.x, r.y, 3, 1), &c);
+        let rw = right.chars().count() as u16;
+        let room = usize::from(r.width.saturating_sub(rw + 5));
+        buf.set_stringn(
+            r.x + 4,
+            r.y,
+            label,
+            room,
+            on(if here { LEMON } else { fg }, bg),
+        );
+        buf.set_string(
+            r.right().saturating_sub(1 + rw),
+            r.y,
+            right,
+            on(if here { TEXT } else { DIM }, bg),
+        );
     }
 
     fn draw_equip(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
-        let rest = self.member_header(app, buf, area);
+        let rest = self.party_tabs(app, buf, area);
         let c = &s.g.party[self.member];
-        let rows: Vec<(String, String, bool)> = Slot::ALL
-            .iter()
-            .map(|slot| {
-                let name = c
-                    .equipment
-                    .get(*slot)
-                    .map(|i| content.item(i).name.clone())
-                    .unwrap_or_else(|| tr("(nothing)").into());
-                (format!("{:<8}{name}", slot.label()), String::new(), true)
-            })
-            .collect();
-        let (l, r) = Self::split(rest, 40);
-        self.list(app, buf, l, &rows, self.cursor);
-        if let Some(i) = c.equipment.get(Slot::ALL[self.cursor]) {
-            item_details(app, buf, r, i);
+        let list_w = (rest.width * 9 / 20).clamp(30, 58).min(rest.width);
+        for (k, slot) in Slot::ALL.iter().enumerate() {
+            let y = rest.y + 2 * k as u16;
+            if y >= rest.bottom() {
+                break;
+            }
+            let here = k == self.cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
+            let item = c.equipment.get(*slot);
+            let pic = match item {
+                Some(i) => item_cell(app, i, bg),
+                None => slot_icon(*slot).canvas(bg),
+            };
+            let name = item
+                .map(|i| content.item(i).name.clone())
+                .unwrap_or_else(|| tr("(nothing)").into());
+            let label = format!("{:<8}{name}", slot.label());
+            self.list_row(
+                app,
+                buf,
+                Rect::new(rest.x, y, list_w, 1),
+                here,
+                Some(pic),
+                &label,
+                "",
+                if item.is_some() { TEXT } else { DIM },
+            );
+        }
+        let card_x = rest.x + list_w + 3;
+        if card_x + 20 <= rest.right()
+            && let Some(i) = c.equipment.get(Slot::ALL[self.cursor])
+        {
+            self.item_card(
+                app,
+                buf,
+                Rect::new(card_x, rest.y, rest.right() - card_x, rest.height),
+                i,
+            );
         }
     }
 
@@ -787,110 +1360,382 @@ impl Menu {
     }
 
     fn draw_skills(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
         let content = &app.ctx.content;
-        let rest = self.member_header(app, buf, area);
+        let rest = self.party_tabs(app, buf, area);
         let list = skills(app, self.member);
-        let (l, r) = Self::split(rest, 36);
-        let rows: Vec<(String, String, bool)> = list
-            .iter()
-            .map(|id| {
-                let s = content.skill(id);
-                let field = matches!(
-                    s.kind,
-                    SkillKind::Heal | SkillKind::Revive | SkillKind::Cure
-                );
-                (
-                    s.name.clone(),
-                    if s.mp > 0 {
-                        format!("{} {}", s.mp, tr("MP"))
-                    } else {
-                        String::new()
-                    },
-                    field,
-                )
-            })
-            .collect();
-        if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("No skills yet."), t.dim());
+        let list_w = (rest.width * 9 / 20).clamp(30, 58).min(rest.width);
+        if list.is_empty() {
+            buf.set_string(rest.x + 4, rest.y, tr("No skills yet."), on(DIM, PANEL));
         }
-        self.list(app, buf, l, &rows, self.cursor);
-        if let Some(id) = list.get(self.cursor) {
-            let s = content.skill(id);
-            let mut lines = vec![
-                Line::styled(s.name.clone(), t.title()),
-                Line::styled(s.description.clone(), t.text()),
-            ];
-            if !s.runes.is_empty() {
-                let names: Vec<String> = s
-                    .runes
-                    .iter()
-                    .filter_map(|r| content.rune(r))
-                    .map(|r| r.name.clone())
-                    .collect();
-                lines.push(Line::styled(
-                    trf("Runes: {runes}", &[("runes", &names.join(" + "))]),
-                    t.accent(),
-                ));
+        let top = self
+            .cursor
+            .saturating_sub(usize::from(rest.height / 2).saturating_sub(1));
+        for (k, id) in list.iter().enumerate().skip(top) {
+            let y = rest.y + 2 * (k - top) as u16;
+            if y >= rest.bottom() {
+                break;
             }
-            if let Some(e) = s.element
-                && e != crate::content::Element::None
-            {
-                lines.push(Line::styled(
-                    trf("Element: {element}", &[("element", e.label())]),
-                    t.magic(),
-                ));
+            let sk = content.skill(id);
+            let here = k == self.cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
+            let mp = if sk.mp > 0 {
+                format!("{} {}", sk.mp, tr("MP"))
+            } else {
+                String::new()
+            };
+            self.list_row(
+                app,
+                buf,
+                Rect::new(rest.x, y, list_w, 1),
+                here,
+                Some(Icon::Spark.canvas(bg)),
+                &sk.name,
+                &mp,
+                TEXT,
+            );
+        }
+        let card_x = rest.x + list_w + 3;
+        let Some(id) = list.get(self.cursor) else {
+            return;
+        };
+        if card_x + 20 > rest.right() {
+            return;
+        }
+        let card = Rect::new(card_x, rest.y, rest.right() - card_x, rest.height);
+        let sk = content.skill(id);
+        buf.set_style(card, on(TEXT, CARD));
+        let width = usize::from(card.width.saturating_sub(4));
+        buf.set_stringn(card.x + 2, card.y + 1, &sk.name, width, on(LEMON, CARD));
+        let field = matches!(
+            sk.kind,
+            SkillKind::Heal | SkillKind::Revive | SkillKind::Cure
+        );
+        let kind = if field {
+            tr("Works in battle and while exploring.")
+        } else {
+            tr("Only in battle.")
+        };
+        buf.set_stringn(card.x + 2, card.y + 2, kind, width, on(DIM, CARD));
+        let mut y = card.y + 4;
+        let mut lines: Vec<(String, Rgb)> = wrap(&sk.description, width)
+            .into_iter()
+            .map(|l| (l, TEXT))
+            .collect();
+        lines.push((String::new(), TEXT));
+        if sk.mp > 0 {
+            lines.push((trf("Costs {n} MP", &[("n", &sk.mp.to_string())]), SEA));
+        }
+        if !sk.runes.is_empty() {
+            let names: Vec<String> = sk
+                .runes
+                .iter()
+                .filter_map(|r| content.rune(r))
+                .map(|r| r.name.clone())
+                .collect();
+            lines.push((
+                trf("Runes: {runes}", &[("runes", &names.join(" + "))]),
+                RUNE,
+            ));
+        }
+        if let Some(e) = sk.element
+            && e != crate::content::Element::None
+        {
+            lines.push((trf("Element: {element}", &[("element", e.label())]), AMBER));
+        }
+        for (l, fg) in lines {
+            if y >= card.bottom() {
+                break;
             }
-            Paragraph::new(lines)
-                .wrap(Wrap { trim: true })
-                .render(r, buf);
+            buf.set_stringn(card.x + 2, y, l, width, on(fg, CARD));
+            y += 1;
         }
     }
 
     fn draw_status(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
         let content = &app.ctx.content;
+        let art = &app.ctx.art;
         let s = app.session.as_ref().unwrap();
-        let rest = self.member_header(app, buf, area);
+        let put = |buf: &mut Buffer, x: u16, y: u16, text: &str, st| {
+            if y < area.bottom() && x < area.right() {
+                buf.set_stringn(x, y, text, usize::from(area.right() - x), st);
+            }
+        };
+        // The party as tabs, a portrait and the name and class on each.
+        let mut x = area.x;
+        for (k, c) in s.g.party.iter().enumerate() {
+            let class = &c.class_def(content).name;
+            let w = 5 + c.name.chars().count().max(class.chars().count()) as u16 + 2;
+            if x + w > area.right() {
+                break;
+            }
+            let here = k == self.member;
+            let bg = if here { CARD_HI } else { CARD };
+            buf.set_style(Rect::new(x, area.y, w, 2), on(TEXT, bg));
+            app.surface
+                .paint_fine(buf, Rect::new(x + 1, area.y, 4, 2), &face_tile(app, c, bg));
+            put(
+                buf,
+                x + 5,
+                area.y,
+                &c.name,
+                on(if here { LEMON } else { TEXT }, bg),
+            );
+            put(buf, x + 5, area.y + 1, class, on(DIM, bg));
+            if here {
+                let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
+                line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
+                app.surface
+                    .paint_fine(buf, Rect::new(x, area.y + 2, w, 1), &line);
+            }
+            x += w + 1;
+        }
         let c = &s.g.party[self.member];
         let d = c.derive(content);
         let class = c.class_def(content);
-        let mut lines = vec![
-            Line::styled(class.description.clone(), t.dim()),
-            Line::from(""),
-        ];
-        for a in crate::content::Attr::ALL {
-            lines.push(Line::from(vec![
-                Span::styled(format!("{:<14}", a.long()), t.dim()),
-                Span::styled(format!("{:>3}", d.stats.get(a)), t.text()),
-            ]));
+        let top = area.y + 4;
+        let left_w = (area.width * 2 / 5).clamp(36, 50).min(area.width);
+        let left = Rect::new(area.x, top, left_w, area.bottom().saturating_sub(top));
+        buf.set_style(left, on(TEXT, CARD));
+        // The figure, three times its size.
+        let mut fig = Canvas::new(11 * CW, 6 * CH, CARD);
+        fig.fill_rect(0, 0, 64, 72, LINE);
+        fig.fill_rect(1, 1, 62, 70, SEA);
+        if let Some(sp) = art.sprite(&c.sprite) {
+            let map = super::view::recolor_map(art, &c.recolor);
+            let mut small = Canvas::new(sp.width, sp.height, SEA);
+            small.draw(
+                &art.palette,
+                sp,
+                "down_0",
+                0,
+                0,
+                crate::render::DrawOpts {
+                    recolor: Some(&map),
+                    ..Default::default()
+                },
+            );
+            let ox = (62 - 3 * sp.width as i32) / 2 + 1;
+            let oy = (70 - 3 * sp.height as i32) / 2 + 1;
+            for y in 0..small.height {
+                for x in 0..small.width {
+                    fig.fill_rect(ox + 3 * x as i32, oy + 3 * y as i32, 3, 3, small.get(x, y));
+                }
+            }
         }
-        lines.push(Line::from(""));
-        lines.push(Line::from(vec![
-            Span::styled(format!("{:<14}", tr("Experience")), t.dim()),
-            Span::styled(c.xp.to_string(), t.text()),
-            Span::styled(
-                c.xp_to_next(content)
-                    .map(|n| format!("   {}", trf("next level in {n}", &[("n", &n.to_string())])))
-                    .unwrap_or_else(|| format!("   {}", tr("(highest level)"))),
-                t.dim(),
+        app.surface
+            .paint_fine(buf, Rect::new(left.x + 2, top + 1, 11, 6), &fig);
+        let tx = left.x + 14;
+        put(buf, tx, top + 1, &c.name, on(LEMON, CARD));
+        let place = if s.g.active.contains(&c.id) {
+            tr("In the line-up")
+        } else {
+            tr("In reserve")
+        };
+        put(
+            buf,
+            tx,
+            top + 2,
+            &format!("{} · {place}", class.name),
+            on(DIM, CARD),
+        );
+        put(
+            buf,
+            tx,
+            top + 4,
+            &trf("Level {n}", &[("n", &c.level.to_string())]),
+            on(TEXT, CARD),
+        );
+        // HP, MP and experience as bars.
+        let f = &content.formulas;
+        let (from, to) = (f.xp_for_level(c.level), f.xp_for_level(c.level + 1));
+        let xp_in = c.xp.saturating_sub(from) as i32;
+        let xp_span = to.saturating_sub(from).max(1) as i32;
+        let bars = [
+            (
+                Icon::Heart,
+                tr("HP"),
+                c.hp,
+                d.max_hp,
+                hp_color(c.hp, d.max_hp),
+                format!("{}/{}", c.hp, d.max_hp),
             ),
-        ]));
-        lines.push(Line::from(vec![
-            Span::styled(format!("{:<14}", tr("Critical")), t.dim()),
-            Span::styled(format!("{:.0}%", d.crit * 100.0), t.text()),
-        ]));
-        if !c.statuses.is_empty() {
-            let st: Vec<&str> = c.statuses.iter().map(|s| s.label()).collect();
-            lines.push(Line::styled(st.join(", "), t.bad()));
+            (
+                Icon::Drop,
+                tr("MP"),
+                c.mp,
+                d.max_mp,
+                SKY,
+                format!("{}/{}", c.mp, d.max_mp),
+            ),
+            (
+                Icon::Star,
+                tr("XP"),
+                xp_in,
+                xp_span,
+                VIOLET,
+                c.xp.to_string(),
+            ),
+        ];
+        let mut y = top + 8;
+        for (icon, label, cur, max, col, value) in bars {
+            if y >= left.bottom() || max <= 0 {
+                y += 2;
+                continue;
+            }
+            app.surface
+                .paint_fine(buf, Rect::new(left.x + 2, y, 2, 1), &icon.canvas(CARD));
+            put(buf, left.x + 5, y, label, on(DIM, CARD));
+            let vw = value.chars().count() as u16;
+            let cols = left.width.saturating_sub(12 + vw + 2);
+            app.surface.paint_fine(
+                buf,
+                Rect::new(left.x + 9, y, cols, 1),
+                &bar(cols, cur, max, col, CARD),
+            );
+            put(
+                buf,
+                left.right() - 2 - vw,
+                y,
+                &value,
+                on(if icon == Icon::Heart { TEXT } else { col }, CARD),
+            );
+            y += 2;
         }
+        let next = c
+            .xp_to_next(content)
+            .map(|n| trf("Next level in {n}", &[("n", &n.to_string())]))
+            .unwrap_or_else(|| tr("The highest level.").to_string());
+        put(buf, left.x + 9, y - 1, &next, on(DIM, CARD));
+        y += 2;
+        let width = usize::from(left.width.saturating_sub(4));
+        let section = |buf: &mut Buffer, y: &mut u16, title: &str, text: &str, st| {
+            put(buf, left.x + 2, *y, title, on(GOLD, CARD));
+            *y += 1;
+            for l in wrap(text, width) {
+                put(buf, left.x + 2, *y, &l, st);
+                *y += 1;
+            }
+            *y += 1;
+        };
+        section(
+            buf,
+            &mut y,
+            tr("The class"),
+            &class.description,
+            on(TEXT, CARD),
+        );
         if let Some(comp) = content.companions.get(&c.id) {
-            lines.push(Line::from(""));
-            lines.push(Line::styled(comp.bio.clone(), t.text()));
+            section(buf, &mut y, tr("Their story"), &comp.bio, on(TEXT, CARD));
         }
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(rest, buf);
+        let effects: Vec<&str> = c.statuses.iter().map(|s| s.label()).collect();
+        if effects.is_empty() {
+            section(
+                buf,
+                &mut y,
+                tr("Status effects"),
+                tr("None."),
+                on(DIM, CARD),
+            );
+        } else {
+            section(
+                buf,
+                &mut y,
+                tr("Status effects"),
+                &effects.join(", "),
+                on(RED, CARD),
+            );
+        }
+
+        // Right: attributes, the numbers of battle, and the gear.
+        let gx = left.right() + 2;
+        if gx + 30 > area.right() {
+            return;
+        }
+        let right = Rect::new(gx, top, area.right() - gx, left.height);
+        put(buf, gx, top, tr("Attributes"), style(GOLD));
+        buf.set_style(
+            Rect::new(gx, top + 1, right.width, 7).intersection(area),
+            on(TEXT, CARD),
+        );
+        let half = right.width / 2;
+        for (k, a) in crate::content::Attr::ALL.iter().enumerate() {
+            let cx = gx + 1 + (k as u16 / 3) * half;
+            let ry = top + 2 + (k as u16 % 3) * 2;
+            let v = d.stats.get(*a);
+            put(buf, cx, ry, a.long(), on(TEXT, CARD));
+            put(buf, cx + 15, ry, &format!("{v:>2}"), on(LEMON, CARD));
+            let cols = half.saturating_sub(21);
+            if ry < area.bottom() && cols > 2 {
+                app.surface.paint_fine(
+                    buf,
+                    Rect::new(cx + 18, ry, cols, 1),
+                    &bar(cols, v, 25, GOLD, CARD),
+                );
+            }
+        }
+        let fy = top + 9;
+        put(buf, gx, fy, tr("In battle"), style(GOLD));
+        let fight = [
+            (tr("Attack"), d.attack.to_string()),
+            (tr("Defence"), d.defense.to_string()),
+            (tr("Magic"), d.magic.to_string()),
+            (tr("Spirit"), d.spirit.to_string()),
+            (tr("Speed"), d.speed.to_string()),
+            (tr("Critical hit"), format!("{:.0}%", d.crit * 100.0)),
+        ];
+        let third = right.width / 3;
+        for (k, (label, value)) in fight.iter().enumerate() {
+            let cx = gx + (k as u16 % 3) * third;
+            let ry = fy + 1 + (k as u16 / 3) * 3;
+            if ry + 1 < area.bottom() {
+                buf.set_style(
+                    Rect::new(cx, ry, third.saturating_sub(1), 2),
+                    on(TEXT, CARD),
+                );
+            }
+            put(buf, cx + 1, ry, label, on(DIM, CARD));
+            put(buf, cx + 1, ry + 1, value, on(TEXT, CARD));
+        }
+        let ey = fy + 8;
+        put(buf, gx, ey, tr("Equipment"), style(GOLD));
+        for (k, slot) in Slot::ALL.iter().enumerate() {
+            let ry = ey + 1 + k as u16 * 2;
+            if ry >= area.bottom() {
+                break;
+            }
+            buf.set_style(Rect::new(gx, ry, right.width, 1), on(TEXT, CARD));
+            let item = c.equipment.get(*slot);
+            let pic = match item {
+                Some(i) => {
+                    let mut p = Canvas::new(3 * CW, CH, CARD);
+                    p.blit(&item_icon(app, i, CARD), 1, -2);
+                    p
+                }
+                None => slot_icon(*slot).canvas(CARD),
+            };
+            let pw = if item.is_some() { 3 } else { 2 };
+            app.surface
+                .paint_fine(buf, Rect::new(gx + 1, ry, pw, 1), &pic);
+            put(buf, gx + 5, ry, slot.label(), on(DIM, CARD));
+            match item {
+                Some(i) => {
+                    let def = content.item(i);
+                    put(buf, gx + 16, ry, &def.name, on(TEXT, CARD));
+                    let plus = def.attack + def.defense + def.magic;
+                    if plus != 0 {
+                        let v = format!("{plus:+}");
+                        put(
+                            buf,
+                            right.right() - 1 - v.len() as u16,
+                            ry,
+                            &v,
+                            on(GREEN, CARD),
+                        );
+                    }
+                }
+                None => put(buf, gx + 16, ry, tr("none"), on(DIM, CARD)),
+            }
+        }
     }
 
     fn draw_formation(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -922,6 +1767,7 @@ impl Menu {
             })
             .collect();
         let (l, r) = Self::split(area, 40);
+        let r = card(buf, r);
         self.list(app, buf, l, &rows, self.cursor);
         let lines = vec![
             Line::styled(tr("Pick one member, then another to swap them."), t.text()),
@@ -943,6 +1789,7 @@ impl Menu {
         let s = app.session.as_ref().unwrap();
         let list = quests(app);
         let (l, r) = Self::split(area, 34);
+        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = list
             .iter()
             .map(|(id, phase)| {
@@ -1009,6 +1856,7 @@ impl Menu {
         let t = &app.ctx.theme;
         let list = codex(app);
         let (l, r) = Self::split(area, 32);
+        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = list
             .iter()
             .map(|(title, section, _)| (title.clone(), section.clone(), true))
@@ -1034,6 +1882,7 @@ impl Menu {
         let s = app.session.as_ref().unwrap();
         let list = bestiary(app);
         let (l, r) = Self::split(area, 28);
+        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = list
             .iter()
             .map(|id| {
@@ -1055,7 +1904,7 @@ impl Menu {
         let def = content.enemy(id);
         let entry = &s.g.bestiary[id];
         let mut text_area = r;
-        if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, PANEL) {
+        if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, CARD) {
             let c = if c.height as u16 / 2 > r.height / 2 {
                 c.half()
             } else {
@@ -1129,6 +1978,7 @@ impl Menu {
         let content = &app.ctx.content;
         let w = &app.session.as_ref().unwrap().g.world;
         let (l, r) = Self::split(area, 30);
+        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = content
             .factions
             .values()
@@ -1197,6 +2047,7 @@ impl Menu {
         let w = &s.g.world;
         let list = people(app);
         let (l, r) = Self::split(area, 30);
+        let r = card(buf, r);
         let rows: Vec<(String, String, bool)> = list
             .iter()
             .map(|id| {
@@ -1355,31 +2206,144 @@ impl Menu {
     }
 
     fn draw_save(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
         let infos = app
             .ctx
             .store
             .as_ref()
             .and_then(|s| s.list().ok())
             .unwrap_or_default();
-        let mut rows = Vec::new();
+        // Cards of five rows when there is room, else of three.
+        let card_h: u16 = if area.height >= 40 { 5 } else { 3 };
+        let mut y = area.y;
+        buf.set_string(area.x, y, tr("Saved by the game"), style(GOLD));
+        y += 1;
+        let auto = infos.iter().find(|i| i.slot == 0);
+        self.slot_card(
+            app,
+            buf,
+            Rect::new(area.x, y, area.width, card_h),
+            tr("Auto"),
+            auto,
+            false,
+        );
+        y += card_h + 1;
+        buf.set_string(area.x, y, tr("Your slots"), style(GOLD));
+        y += 1;
         for slot in 1..=5 {
-            let label = match infos.iter().find(|i| i.slot == slot) {
-                Some(i) => slot_label(i),
-                None => trf("Slot {n}   (empty)", &[("n", &slot.to_string())]),
-            };
-            rows.push((label, String::new(), true));
+            if y + card_h > area.bottom() {
+                break;
+            }
+            let info = infos.iter().find(|i| i.slot == slot);
+            let here = !self.nav && self.cursor + 1 == slot as usize;
+            self.slot_card(
+                app,
+                buf,
+                Rect::new(area.x, y, area.width, card_h),
+                &slot.to_string(),
+                info,
+                here,
+            );
+            y += card_h + 1;
         }
-        self.list(app, buf, area, &rows, self.cursor);
-        if let Some(a) = infos.iter().find(|i| i.slot == 0) {
+        if cfg!(target_arch = "wasm32") && y < area.bottom() {
+            let ny = area.bottom() - 1;
+            app.surface
+                .paint_fine(buf, Rect::new(area.x, ny, 2, 1), &Icon::Help.canvas(PANEL));
             buf.set_stringn(
-                area.x + 2,
-                area.y + 6,
-                trf("Autosave: {slot}", &[("slot", &slot_label(a))]),
-                area.width as usize,
-                t.dim(),
+                area.x + 3,
+                ny,
+                tr("In the browser your saves stay on this device. To keep a copy, export them from Settings."),
+                usize::from(area.width.saturating_sub(3)),
+                style(DIM),
             );
         }
+    }
+
+    /// One save on a card: its number, who and where, the chapter, the time played and when
+    /// it was saved. An empty slot is an outline.
+    #[allow(clippy::too_many_arguments)]
+    fn slot_card(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        r: Rect,
+        name: &str,
+        info: Option<&crate::persistence::SlotInfo>,
+        here: bool,
+    ) {
+        let r = r.intersection(buf.area);
+        if r.height == 0 {
+            return;
+        }
+        let bg = if here { CARD_HI } else { CARD };
+        match info {
+            Some(_) => buf.set_style(r, on(TEXT, bg)),
+            None => Block::default()
+                .borders(Borders::ALL)
+                .border_style(style(if here { GOLD } else { EDGE }))
+                .style(on(TEXT, PANEL))
+                .render(r, buf),
+        }
+        let bg = if info.is_some() { bg } else { PANEL };
+        if here {
+            let mut mark = Canvas::new(CW, usize::from(r.height) * CH, bg);
+            mark.fill_rect(0, 0, 2, i32::from(r.height) * CH as i32, GOLD);
+            app.surface
+                .paint_fine(buf, Rect::new(r.x, r.y, 1, r.height), &mark);
+        }
+        // The number in a small box.
+        let mid = r.y + r.height / 2;
+        let bh = if r.height >= 5 { 3 } else { 1 };
+        let boxr = Rect::new(r.x + 2, mid - bh / 2, 6, bh);
+        buf.set_style(boxr, on(TEXT, LINE));
+        let nw = name.chars().count() as u16;
+        buf.set_string(
+            boxr.x + (6u16.saturating_sub(nw)) / 2,
+            mid,
+            name,
+            on(if info.is_some() { LEMON } else { DIM }, LINE),
+        );
+        let x = r.x + 10;
+        let Some(i) = info else {
+            buf.set_string(x, mid, tr("Empty"), on(DIM, bg));
+            return;
+        };
+        let top = if r.height >= 5 { r.y + 1 } else { r.y };
+        buf.set_string(
+            x,
+            top,
+            format!("{}   {} {}", i.hero, tr("Lv"), i.level),
+            on(if here { LEMON } else { TEXT }, bg),
+        );
+        app.surface
+            .paint_fine(buf, Rect::new(x, top + 1, 2, 1), &Icon::Pin.canvas(bg));
+        let right_w = 26;
+        let room = usize::from(r.width.saturating_sub(10 + 3 + right_w + 2));
+        buf.set_stringn(x + 3, top + 1, &i.location, room, on(TEXT, bg));
+        let chapter = match app.ctx.content.chapter(i.chapter) {
+            Some(c) if i.chapter > 0 => format!(
+                "{} · {}",
+                trf("Chapter {n}", &[("n", &i.chapter.to_string())]),
+                c.name
+            ),
+            _ => tr("Prologue").to_string(),
+        };
+        buf.set_stringn(x, top + 2, &chapter, room + 3, on(DIM, bg));
+        let rx = r.right().saturating_sub(right_w);
+        app.surface
+            .paint_fine(buf, Rect::new(rx, top, 2, 1), &Icon::Clock.canvas(bg));
+        buf.set_string(
+            rx + 3,
+            top,
+            trf("Played {time}", &[("time", &play_time(i.play_seconds))]),
+            on(TEXT, bg),
+        );
+        buf.set_string(
+            rx + 3,
+            top + 1,
+            saved_ago(crate::persistence::now().saturating_sub(i.saved_at)),
+            on(DIM, bg),
+        );
     }
 
     fn draw_target(&self, app: &App, buf: &mut Buffer, rect: Rect, cursor: usize) {
@@ -1407,6 +2371,232 @@ impl Menu {
             }
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
+    }
+}
+
+/// The menu at its fullest, in cells: what the approved layout was drawn for.
+const FRAME_W: u16 = 166;
+const FRAME_H: u16 = 56;
+/// A chosen option among others.
+const PILL: Rgb = Rgb(0x45, 0x3a, 0x60);
+
+/// Where the parts of the menu go inside its frame, and how much of the list fits.
+struct Shape {
+    inner: Rect,
+    /// The list of pages, and the journey under it.
+    rail: Rect,
+    divider: u16,
+    page: Rect,
+    /// The row of keys along the bottom.
+    foot_y: u16,
+    /// Rows from one entry of the list to the next, and between groups.
+    step: u16,
+    gap: u16,
+    /// Room for the keys beside the entries, the journey and the large title.
+    caps: bool,
+    journey: bool,
+    big_header: bool,
+}
+
+impl Shape {
+    fn of(frame: Rect) -> Shape {
+        let inner = Rect::new(
+            frame.x + 1,
+            frame.y + 1,
+            frame.width.saturating_sub(2),
+            frame.height.saturating_sub(2),
+        );
+        let rail_w = if inner.width >= 140 {
+            31
+        } else if inner.width >= 100 {
+            24
+        } else {
+            20
+        };
+        let foot_y = inner.bottom().saturating_sub(1);
+        let top = inner.y + 1;
+        let bottom = foot_y.saturating_sub(2).max(top);
+        let rail = Rect::new(inner.x + 1, top, rail_w, bottom - top);
+        let divider = rail.right() + 1;
+        let page_x = divider + 2;
+        let page = Rect::new(
+            page_x,
+            top,
+            inner.right().saturating_sub(1).saturating_sub(page_x),
+            bottom - top,
+        );
+        let groups = GROUP_STARTS.len() as u16;
+        let entries = PAGES.len() as u16;
+        let journey_rows = 10;
+        let (step, gap, journey) = if rail.height >= groups + 2 * entries + 2 + journey_rows {
+            (2, 1, true)
+        } else if rail.height >= groups + entries + 2 + journey_rows {
+            (1, 1, true)
+        } else if rail.height >= groups + entries + 2 {
+            (1, 1, false)
+        } else {
+            (1, 0, false)
+        };
+        Shape {
+            inner,
+            rail,
+            divider,
+            page,
+            foot_y,
+            step,
+            gap,
+            caps: rail_w >= 24,
+            journey,
+            big_header: page.height >= 30 && page.width >= 60,
+        }
+    }
+}
+
+/// Keys as key caps, each followed by what it does, along `r`.
+fn hints(app: &App, buf: &mut Buffer, r: Rect, items: &[(Vec<String>, &str)]) {
+    let mut x = r.x;
+    for (keys, label) in items {
+        for k in keys {
+            let w = k.chars().count() as u16 + 1;
+            if x + w > r.right() {
+                return;
+            }
+            app.surface
+                .paint_fine(buf, Rect::new(x, r.y, w, 1), &key_cap(k, PANEL));
+            x += w + 1;
+        }
+        let lw = label.chars().count() as u16;
+        if x + lw > r.right() {
+            return;
+        }
+        buf.set_string(x, r.y, *label, style(DIM));
+        x += lw + 4;
+    }
+}
+
+/// The keys and what they do, as the help card lists them.
+fn draw_keys(app: &App, buf: &mut Buffer, area: Rect) {
+    let card = super::explore::help_card(app);
+    for (k, line) in card.lines.iter().enumerate().take(usize::from(area.height)) {
+        buf.set_stringn(
+            area.x,
+            area.y + k as u16,
+            line,
+            usize::from(area.width),
+            style(TEXT),
+        );
+    }
+}
+
+/// The items in the bag that the Items page's tab `tab` shows.
+fn tab_items(app: &App, tab: usize) -> Vec<String> {
+    let content = &app.ctx.content;
+    items(app)
+        .into_iter()
+        .filter(|i| item_tab(content.item(i).kind) == tab)
+        .collect()
+}
+
+/// What an item is, in a few words: its kind and, for something to use, what it does.
+fn item_kind_line(d: &crate::content::ItemDef) -> String {
+    let kind = match d.kind {
+        ItemKind::Consumable => tr("Consumable"),
+        ItemKind::Weapon | ItemKind::Armor => d.slot.map_or(tr("Gear"), |s| s.label()),
+        ItemKind::Key => tr("Key item"),
+        ItemKind::Collectible => tr("Keepsake"),
+    };
+    let Some(u) = d
+        .use_effect
+        .as_ref()
+        .filter(|_| d.kind == ItemKind::Consumable)
+    else {
+        return kind.to_string();
+    };
+    let does = if u.damage > 0 {
+        tr("hurts an enemy")
+    } else if u.escape {
+        tr("ends a battle")
+    } else if u.warp_home {
+        tr("takes the party back to the inn")
+    } else if u.all {
+        tr("helps the whole party")
+    } else {
+        tr("helps one ally")
+    };
+    format!("{kind} · {does}")
+}
+
+/// An item's picture in two cells of one row: the middle 12 pixels of its 16, for a list
+/// with a row a line.
+pub fn item_cell(app: &App, id: &str, bg: Rgb) -> Canvas {
+    let mut p = Canvas::new(CW * 2, CH, bg);
+    p.blit(&item_icon(app, id, bg), -2, -2);
+    p
+}
+
+/// An item's picture, 16 pixels square: its own frame of the `items` sprite, else the frame
+/// for its kind (`type_weapon`, `type_consumable`, ...), else the bag.
+pub fn item_icon(app: &App, id: &str, bg: Rgb) -> Canvas {
+    let mut c = Canvas::new(16, 16, bg);
+    let art = &app.ctx.art;
+    let d = app.ctx.content.item(id);
+    let kind = match (d.kind, d.slot) {
+        (_, Some(Slot::Weapon)) => "type_weapon",
+        (_, Some(Slot::Body)) => "type_body",
+        (_, Some(Slot::Head)) => "type_head",
+        (_, Some(Slot::Shield)) => "type_shield",
+        (_, Some(Slot::Accessory)) => "type_accessory",
+        (ItemKind::Consumable, None) => "type_consumable",
+        (ItemKind::Key, None) => "type_key",
+        (ItemKind::Collectible, None) => "type_collectible",
+        _ => "type_gear",
+    };
+    let frame = art.sprite("items").and_then(|sp| {
+        [id, kind]
+            .into_iter()
+            .find(|f| sp.frame(f).is_some())
+            .map(|f| (sp, f))
+    });
+    match frame {
+        Some((sp, f)) => c.draw(
+            &art.palette,
+            sp,
+            f,
+            (16 - sp.width as i32) / 2,
+            (16 - sp.height as i32) / 2,
+            crate::render::DrawOpts::default(),
+        ),
+        None => Icon::Bag.draw(&mut c, -1, 2),
+    }
+    c
+}
+
+/// A member's head and shoulders, on a tile of four cells by two.
+fn face_tile(app: &App, c: &crate::game::Character, bg: Rgb) -> Canvas {
+    let mut t = Canvas::new(4 * CW, 2 * CH, bg);
+    t.blit(&portrait(&app.ctx.art, &c.sprite, &c.recolor, bg), 0, 0);
+    t
+}
+
+/// The small icon of an empty equipment slot.
+fn slot_icon(slot: Slot) -> Icon {
+    match slot {
+        Slot::Weapon => Icon::Sword,
+        Slot::Body | Slot::Head => Icon::Person,
+        Slot::Shield => Icon::Flag,
+        Slot::Accessory => Icon::Rune,
+    }
+}
+
+/// How long ago a save was made, in words.
+fn saved_ago(secs: u64) -> String {
+    let n = |v: u64| v.to_string();
+    match secs {
+        0..60 => tr("just now").to_string(),
+        60..3600 => trf("{n} min ago", &[("n", &n(secs / 60))]),
+        3600..86_400 => trf("{n} h ago", &[("n", &n(secs / 3600))]),
+        86_400..172_800 => tr("a day ago").to_string(),
+        _ => trf("{n} days ago", &[("n", &n(secs / 86_400))]),
     }
 }
 
@@ -1450,48 +2640,15 @@ pub fn save_to(app: &mut App, slot: i64) {
     }
 }
 
-fn item_details(app: &App, buf: &mut Buffer, area: Rect, id: &str) {
-    let t = &app.ctx.theme;
-    let d = app.ctx.content.item(id);
-    let mut lines = vec![
-        Line::styled(d.name.clone(), t.title()),
-        Line::styled(d.description.clone(), t.text()),
-    ];
-    let mut stats = Vec::new();
-    for (n, v) in [
-        (tr("ATK"), d.attack),
-        (tr("DEF"), d.defense),
-        (tr("MAG"), d.magic),
-    ] {
-        if v != 0 {
-            stats.push(format!("{n} {v:+}"));
-        }
-    }
-    for a in crate::content::Attr::ALL {
-        let v = d.bonus.get(a);
-        if v != 0 {
-            stats.push(format!("{} {v:+}", a.short()));
-        }
-    }
-    if !stats.is_empty() {
-        lines.push(Line::styled(stats.join("  "), t.accent()));
-    }
-    if !d.resist.is_empty() {
-        let r: Vec<&str> = d.resist.iter().map(|e| e.label()).collect();
-        lines.push(Line::styled(
-            trf("Resists {elements}", &[("elements", &r.join(", "))]),
-            t.good(),
-        ));
-    }
-    if d.price > 0 {
-        lines.push(Line::styled(
-            trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]),
-            t.dim(),
-        ));
-    }
-    Paragraph::new(lines)
-        .wrap(Wrap { trim: true })
-        .render(area, buf);
+/// The page's details as a card beside its list: fills `r` and gives the room inside.
+fn card(buf: &mut Buffer, r: Rect) -> Rect {
+    buf.set_style(r, on(TEXT, CARD));
+    Rect::new(
+        r.x + 2,
+        r.y + 1,
+        r.width.saturating_sub(4),
+        r.height.saturating_sub(2),
+    )
 }
 
 fn items(app: &App) -> Vec<String> {
@@ -1663,6 +2820,28 @@ fn settings_rows() -> &'static [Row] {
 }
 
 impl Row {
+    /// What the setting does, in a line or two.
+    fn help(self) -> &'static str {
+        match self {
+            Row::TextSpeed => tr(
+                "How fast the words of a conversation appear. Enter always shows the rest of a line at once.",
+            ),
+            Row::BattleSpeed => tr("How long each move of a battle stays on screen."),
+            Row::Effects => {
+                tr("Fades between scenes, flashes and shaking. Off makes every change immediate.")
+            }
+            Row::Away => tr("How many days the world moves on, at most, while the game is closed."),
+            Row::Language => tr("The game's language. Auto follows your system or browser."),
+            Row::Ai => tr(
+                "An optional language model that gives people their own words. Enter to set it up.",
+            ),
+            Row::Export => {
+                tr("Every save in a file, to keep a copy or to play in another browser.")
+            }
+            Row::Import => tr("Saves from a file exported before."),
+        }
+    }
+
     fn label(self) -> &'static str {
         match self {
             Row::TextSpeed => tr("Text speed"),
@@ -1749,12 +2928,57 @@ impl SettingsUi {
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let s = &app.ctx.settings;
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, settings_rows().len() as u16 + 4);
+        let rect = ui::centered(area, area.width.min(96), area.height.min(34));
         let inner = t.frame(buf, rect, tr("Settings"));
+        let inner = Rect::new(
+            inner.x + 1,
+            inner.y + 1,
+            inner.width.saturating_sub(2),
+            inner.height.saturating_sub(1),
+        );
+        self.draw_page(app, buf, inner, true);
+    }
+
+    /// The settings in their groups: choices side by side, values between arrows, buttons;
+    /// under them, what the chosen setting does. `focused`: the keys are on this page.
+    pub fn draw_page(&self, app: &App, buf: &mut Buffer, area: Rect, focused: bool) {
+        let s = &app.ctx.settings;
+        let rows = settings_rows();
+        let groups: Vec<(&str, Vec<Row>)> = [
+            (
+                tr("Game"),
+                vec![Row::TextSpeed, Row::BattleSpeed, Row::Effects],
+            ),
+            (tr("World"), vec![Row::Away]),
+            (tr("Language"), vec![Row::Language, Row::Ai]),
+            (tr("Saves"), vec![Row::Export, Row::Import]),
+        ]
+        .into_iter()
+        .map(|(g, rs)| {
+            (
+                g,
+                rs.into_iter()
+                    .filter(|r| rows.contains(r))
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .filter(|(_, rs)| !rs.is_empty())
+        .collect();
+        let tall = groups.len() * 2 + rows.len() * 2 + 4;
+        let step: u16 = if usize::from(area.height) >= tall {
+            2
+        } else {
+            1
+        };
+        let label_w = rows
+            .iter()
+            .map(|r| r.label().chars().count())
+            .max()
+            .unwrap_or(0) as u16;
+        let val_x = area.x + 2 + (label_w + 4).max(24).min(area.width / 2);
         let language = match Lang::parse(&s.language) {
             Some(l) => l.name().to_string(),
             None => trf(
@@ -1762,40 +2986,116 @@ impl SettingsUi {
                 &[("language", app.ctx.system_lang.name())],
             ),
         };
-        let rows = settings_rows();
-        let w = rows
-            .iter()
-            .map(|r| r.label().chars().count())
-            .max()
-            .unwrap_or(0)
-            + 2;
-        for (k, row) in rows.iter().enumerate() {
-            let value = match row {
-                Row::TextSpeed => speed_name(&s.text_speed).to_string(),
-                Row::BattleSpeed => speed_name(&s.battle_speed).to_string(),
-                Row::Effects => if s.effects { tr("on") } else { tr("off") }.to_string(),
-                Row::Away => match s.days_away {
-                    0 => tr("off").to_string(),
-                    1 => tr("up to 1 day").to_string(),
-                    n => trf("up to {n} days", &[("n", &n.to_string())]),
-                },
-                Row::Language => language.clone(),
-                Row::Ai => app.ai.status(),
-                Row::Export => tr("to a file").to_string(),
-                Row::Import => tr("from a file").to_string(),
-            };
-            let label = row.label();
-            let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
-            line.spans
-                .push(Span::styled(format!("◂ {value} ▸"), t.accent()));
-            buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
+        let mut y = area.y;
+        for (title, group) in &groups {
+            if y >= area.bottom() {
+                return;
+            }
+            buf.set_string(area.x, y, *title, style(GOLD));
+            y += 1;
+            let card =
+                Rect::new(area.x, y, area.width, group.len() as u16 * step).intersection(area);
+            buf.set_style(card, on(TEXT, CARD));
+            for row in group {
+                if y >= area.bottom() {
+                    return;
+                }
+                let k = rows.iter().position(|r| r == row).unwrap_or(0);
+                let here = focused && k == self.cursor;
+                let bg = if here { CARD_HI } else { CARD };
+                if here {
+                    buf.set_style(Rect::new(area.x, y, area.width, 1), on(TEXT, bg));
+                    let mut mark = Canvas::new(CW, CH, bg);
+                    mark.fill_rect(0, 0, 2, CH as i32, GOLD);
+                    app.surface
+                        .paint_fine(buf, Rect::new(area.x, y, 1, 1), &mark);
+                }
+                buf.set_string(
+                    area.x + 2,
+                    y,
+                    row.label(),
+                    on(if here { LEMON } else { TEXT }, bg),
+                );
+                let choices = |buf: &mut Buffer, opts: &[(&str, bool)]| {
+                    let mut x = val_x;
+                    for (name, on_it) in opts {
+                        let text = format!(" {name} ");
+                        let w = text.chars().count() as u16;
+                        if x + w > area.right() {
+                            break;
+                        }
+                        let st = if *on_it {
+                            on(LEMON, PILL)
+                        } else {
+                            on(DIM, LINE)
+                        };
+                        buf.set_string(x, y, &text, st);
+                        x += w + 1;
+                    }
+                };
+                let arrows = |buf: &mut Buffer, value: &str| {
+                    buf.set_stringn(
+                        val_x,
+                        y,
+                        format!("◂ {value} ▸"),
+                        usize::from(area.right().saturating_sub(val_x)),
+                        on(RUNE, bg),
+                    );
+                };
+                match row {
+                    Row::TextSpeed => choices(
+                        buf,
+                        &TEXT_SPEEDS.map(|v| (speed_name(v), v == s.text_speed)),
+                    ),
+                    Row::BattleSpeed => choices(
+                        buf,
+                        &BATTLE_SPEEDS.map(|v| (speed_name(v), v == s.battle_speed)),
+                    ),
+                    Row::Effects => choices(buf, &[(tr("on"), s.effects), (tr("off"), !s.effects)]),
+                    Row::Away => arrows(
+                        buf,
+                        &match s.days_away {
+                            0 => tr("off").to_string(),
+                            1 => tr("up to 1 day").to_string(),
+                            n => trf("up to {n} days", &[("n", &n.to_string())]),
+                        },
+                    ),
+                    Row::Language => arrows(buf, &language),
+                    Row::Ai => arrows(buf, &app.ai.status()),
+                    Row::Export | Row::Import => {
+                        let text = if *row == Row::Export {
+                            tr("to a file")
+                        } else {
+                            tr("from a file")
+                        };
+                        let w = text.chars().count() as u16 + 5;
+                        buf.set_style(Rect::new(val_x, y, w, 1), on(TEXT, PILL));
+                        app.surface.paint_fine(
+                            buf,
+                            Rect::new(val_x, y, 2, 1),
+                            &Icon::Scroll.canvas(PILL),
+                        );
+                        buf.set_string(val_x + 3, y, text, on(TEXT, PILL));
+                    }
+                }
+                y += step;
+            }
+            y += 1;
         }
-        buf.set_stringn(
-            inner.x,
-            inner.y + rows.len() as u16 + 1,
-            tr("Left/Right to change. Saved automatically."),
-            inner.width as usize,
-            t.dim(),
-        );
+        // What the chosen setting does.
+        let help = rows[self.cursor.min(rows.len() - 1)].help();
+        let lines = wrap(help, usize::from(area.width.saturating_sub(6)));
+        let box_h = lines.len() as u16 + 2;
+        if focused && y + box_h <= area.bottom() {
+            buf.set_style(Rect::new(area.x, y, area.width, box_h), on(TEXT, CARD));
+            app.surface.paint_fine(
+                buf,
+                Rect::new(area.x + 1, y + 1, 2, 1),
+                &Icon::Help.canvas(CARD),
+            );
+            for (k, l) in lines.iter().enumerate() {
+                buf.set_string(area.x + 4, y + 1 + k as u16, l, on(TEXT, CARD));
+            }
+        }
     }
 }
