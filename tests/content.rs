@@ -913,48 +913,43 @@ fn zone_party(c: &Content, level: u32, size: usize, s: u64) -> Vec<Character> {
 #[test]
 fn every_open_vale_zone_is_fair_at_its_lowest_level() {
     let c = content();
-    // table, lowest level of the zone, party size by then
-    let zones = [
-        ("vale_hills", 3, 2),
-        ("vale_heath", 4, 2),
-        ("vale_marsh", 5, 3),
-        ("vale_ruins", 6, 4),
-        ("vale_pasture", 8, 4),
-        ("vale_hollow_road", 10, 4),
-    ];
-    let inv = BTreeMap::from([("herb".to_string(), 6), ("tonic".to_string(), 2)]);
-    for (table, level, size) in zones {
-        let t = &c.encounters[table];
-        for g in t
-            .groups
-            .iter()
-            .filter(|g| !g.enemies.iter().any(|e| e == "greymane"))
-        {
-            let foes: Vec<&str> = g.enemies.iter().map(String::as_str).collect();
-            let rate = win_rate(
-                &c,
-                &CHAPTER_RUNES,
-                |s| zone_party(&c, level, size, s),
-                &foes,
-                &inv,
-                40,
-            );
-            println!(
-                "{table} level {level} x{size} vs {foes:?}: {:.0}%",
-                rate * 100.0
-            );
+    let inv = crossing_kit();
+    for (table, level, size) in VALE_ZONES {
+        for (foes, _) in zone_groups(&c, table) {
+            for (l, at_least) in [(level, 0.9), (level + 1, 0.9)] {
+                let rate = win_rate(
+                    &c,
+                    &CHAPTER_RUNES,
+                    |s| zone_party(&c, l, size, s),
+                    &foes,
+                    &inv,
+                    60,
+                );
+                assert!(
+                    rate >= at_least,
+                    "{table}: {foes:?} at level {l} won only {:.0}%",
+                    rate * 100.0
+                );
+            }
+            // Nobody should be knocked out before the party can act, most of the time.
+            let falls = (0..60u64)
+                .filter(|s| {
+                    falls_in_the_first_round(&c, &zone_party(&c, level, size, *s), &foes, *s)
+                })
+                .count();
             assert!(
-                rate >= 0.75,
-                "{table}: {foes:?} won only {:.0}%",
-                rate * 100.0
+                falls <= 9,
+                "{table}: {foes:?} knocks someone out in the first round {falls} times in 60"
             );
         }
     }
-    // Going too far too soon should hurt: a party from the zone before loses to the new kind.
+    // Going too far too soon should hurt: a party from an earlier zone loses to the new kind.
+    // The rams are measured against the marsh party; the ruins party is only one level short,
+    // and the crossing test covers that.
     let too_soon: [(&[&str], u32, usize); 3] = [
         (&["burrowtusk", "burrowtusk"], 1, 1),
         (&["stiltwader", "stiltwader"], 3, 2),
-        (&["crag_ram", "crag_ram"], 6, 4),
+        (&["crag_ram", "crag_ram"], 5, 3),
     ];
     for (foes, level, size) in too_soon {
         let rate = win_rate(
@@ -1070,10 +1065,21 @@ fn cross(c: &Content, table: &str, level: u32, size: usize, battles: usize, s: u
     for n in 0..battles {
         let foes = &groups[pick.weighted(&weights).unwrap()].0;
         let mut inv = std::mem::take(&mut g.inventory);
-        let mut b = battle(c, &CHAPTER_RUNES, &g.party, foes, &mut inv, s * 31 + n as u64);
+        let mut b = battle(
+            c,
+            &CHAPTER_RUNES,
+            &g.party,
+            foes,
+            &mut inv,
+            s * 31 + n as u64,
+        );
         g.inventory = inv;
         if b.outcome != Some(Outcome::Won) {
-            return Crossing { made_it: false, kit_used: kit, left: 0.0 };
+            return Crossing {
+                made_it: false,
+                kit_used: kit,
+                left: 0.0,
+            };
         }
         b.write_back(&mut g.party);
         let xp = b.spoils().xp;
@@ -1135,37 +1141,62 @@ fn tend(g: &mut GameState, c: &Content) {
 }
 
 #[test]
-#[ignore]
-fn probe_vale_zones() {
+fn crossing_a_vale_zone_wears_the_party_down_without_stopping_it() {
+    // Five fights in a row at the zone's lowest level, with no inn on the way: most parties
+    // make it, most of them arrive tired, and one level early is clearly riskier.
     let c = content();
-    let inv = crossing_kit();
     for (table, level, size) in VALE_ZONES {
-        for (foes, w) in zone_groups(&c, table) {
-            let at = |l: u32| {
-                win_rate(&c, &CHAPTER_RUNES, |s| zone_party(&c, l, size, s), &foes, &inv, 60)
-            };
-            let ko = (0..60u64)
-                .filter(|s| falls_in_the_first_round(&c, &zone_party(&c, level, size, *s), &foes, *s))
-                .count() as f64
-                / 60.0;
-            println!(
-                "{table} L{level} x{size} {foes:?} w{w}: -1 {:.0}% min {:.0}% +1 {:.0}% ko1 {:.0}%",
-                at(level - 1) * 100.0,
-                at(level) * 100.0,
-                at(level + 1) * 100.0,
-                ko * 100.0
-            );
-        }
-        let runs: Vec<Crossing> = (0..80).map(|s| cross(&c, table, level, size, 5, s)).collect();
-        let ok: Vec<&Crossing> = runs.iter().filter(|r| r.made_it).collect();
-        let drained = ok.iter().filter(|r| r.kit_used >= 4 || r.left < 0.6).count();
+        let runs: Vec<Crossing> = (0..200)
+            .map(|s| cross(&c, table, level, size, 5, s))
+            .collect();
+        let made: Vec<&Crossing> = runs.iter().filter(|r| r.made_it).collect();
+        let rate = made.len() as f64 / 200.0;
+        let tired = made
+            .iter()
+            .filter(|r| r.kit_used >= 4 || r.left < 0.6)
+            .count();
+        let early = (0..200)
+            .filter(|s| cross(&c, table, level - 1, size, 5, *s).made_it)
+            .count() as f64
+            / 200.0;
         println!(
-            "== {table}: crossing {:.0}%, drained {}/{}, mean kit used {:.1}, mean left {:.0}%",
-            ok.len() as f64 / 80.0 * 100.0,
-            drained,
-            ok.len(),
-            ok.iter().map(|r| r.kit_used as f64).sum::<f64>() / ok.len().max(1) as f64,
-            ok.iter().map(|r| r.left).sum::<f64>() / ok.len().max(1) as f64 * 100.0
+            "{table}: {:.0}% make it, {tired} of {} tired; one level early {:.0}%",
+            rate * 100.0,
+            made.len(),
+            early * 100.0
+        );
+        assert!(
+            (0.75..=0.97).contains(&rate),
+            "{table}: {:.0}% of crossings make it",
+            rate * 100.0
+        );
+        assert!(
+            tired * 2 >= made.len(),
+            "{table}: only {tired} of {} crossings leave the party tired",
+            made.len()
+        );
+        assert!(
+            early < rate && early <= 0.9,
+            "{table}: one level early {:.0}%, at the right level {:.0}%",
+            early * 100.0,
+            rate * 100.0
         );
     }
+}
+
+#[test]
+fn a_paid_camp_never_traps_the_party() {
+    // The cheapest camp in the open Vale costs 20. The homing thread must cost less, and be on
+    // sale in Thornwick from the start, so a party that cannot pay can always get home.
+    let c = content();
+    let cheapest_camp = 20;
+    assert!(c.items["homing_thread"].price < cheapest_camp);
+    let pell = &c.shops["pell_provisions"];
+    assert!(pell.items.iter().any(|i| i == "homing_thread"));
+    assert!(
+        !pell.when.contains_key("homing_thread"),
+        "the homing thread waits for nothing"
+    );
+    // And running away stays possible against anything: at least a third of first tries.
+    assert!(c.formulas.escape_min >= 0.35);
 }
