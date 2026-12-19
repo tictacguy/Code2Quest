@@ -1,6 +1,12 @@
-# Places: a banner at the entrance, with its frame, emblem and name.
-# Every map of a place says `place = "<id>"`; walking between maps of the same place shows no new
-# banner. Maps with no place (the open Vale) show none.
+# Places with a banner. A map joins one with `place = "<id>"`; arriving from a map of another
+# place, or of none, shows the place's banner once the scene is out of black.
+#
+# [thornwick]
+# name = "Thornwick"
+# frame = "village"      # the board: village, dungeon, castle or wild (banners.sprite)
+# emblem = "thornwick"   # a 32x32 frame of emblems.sprite
+#
+# The Italian goes in data/lang/it/places.toml, with the name only.
 
 [thornwick]
 name = "Thornwick"
