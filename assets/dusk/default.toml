@@ -1,0 +1,178 @@
+# Dusk for the base palette, and every biome without a dusk of its own.
+# Warm light from a low sun: orange and peach on the lit side, plum in the shade, water
+# taking some violet from the sky. Darker than day, lighter than night. Same format as a
+# biome: only the keys that change, applied after the biome.
+# People and chests take a light coral tint.
+people = { hex = "#e07a5a", amount = 0.10 }
+[[color]]
+key = "m"
+name = "line-ink"
+hex = "#2f1f35"
+[[color]]
+key = "l"
+name = "line-shade"
+hex = "#4d3b56"
+[[color]]
+key = "i"
+name = "foliage-1"
+hex = "#323c37"
+[[color]]
+key = "I"
+name = "foliage-2"
+hex = "#4d5d36"
+[[color]]
+key = "j"
+name = "foliage-3"
+hex = "#7f7d37"
+[[color]]
+key = "J"
+name = "foliage-4"
+hex = "#b69645"
+[[color]]
+key = "a"
+name = "water-1"
+hex = "#353c56"
+[[color]]
+key = "A"
+name = "water-2"
+hex = "#3d5363"
+[[color]]
+key = "d"
+name = "water-3"
+hex = "#576d6d"
+[[color]]
+key = "D"
+name = "water-4"
+hex = "#92867b"
+[[color]]
+key = "e"
+name = "sand-1"
+hex = "#ac7049"
+[[color]]
+key = "E"
+name = "sand-2"
+hex = "#cd8f5e"
+[[color]]
+key = "f"
+name = "sand-3"
+hex = "#dc9e72"
+[[color]]
+key = "z"
+name = "soil-1"
+hex = "#754332"
+[[color]]
+key = "X"
+name = "soil-2"
+hex = "#a0623f"
+[[color]]
+key = "Z"
+name = "soil-3"
+hex = "#c07e53"
+[[color]]
+key = "M"
+name = "clay-1"
+hex = "#78312c"
+[[color]]
+key = "N"
+name = "clay-2"
+hex = "#aa4833"
+[[color]]
+key = "q"
+name = "clay-3"
+hex = "#cd6a43"
+[[color]]
+key = "Q"
+name = "slate-1"
+hex = "#303744"
+[[color]]
+key = "V"
+name = "slate-2"
+hex = "#405656"
+[[color]]
+key = "x"
+name = "plaster-1"
+hex = "#b57e5d"
+[[color]]
+key = "w"
+name = "plaster-2"
+hex = "#da9d79"
+[[color]]
+key = "1"
+name = "stone-1"
+hex = "#321e31"
+[[color]]
+key = "2"
+name = "stone-2"
+hex = "#473040"
+[[color]]
+key = "3"
+name = "stone-3"
+hex = "#70515a"
+[[color]]
+key = "4"
+name = "stone-4"
+hex = "#a57a75"
+[[color]]
+key = "5"
+name = "stone-5"
+hex = "#ce9989"
+[[color]]
+key = "u"
+name = "umber"
+hex = "#3a1a20"
+[[color]]
+key = "U"
+name = "oak"
+hex = "#5f2d23"
+[[color]]
+key = "n"
+name = "tan"
+hex = "#9b5330"
+[[color]]
+key = "g"
+name = "pine"
+hex = "#232629"
+[[color]]
+key = "G"
+name = "leaf"
+hex = "#32452c"
+[[color]]
+key = "h"
+name = "grass"
+hex = "#576c2f"
+[[color]]
+key = "H"
+name = "sprout"
+hex = "#9d953c"
+[[color]]
+key = "b"
+name = "night"
+hex = "#322146"
+[[color]]
+key = "B"
+name = "deep"
+hex = "#3a3462"
+[[color]]
+key = "c"
+name = "sky"
+hex = "#51577d"
+[[color]]
+key = "C"
+name = "ice"
+hex = "#8d7e88"
+[[color]]
+key = "t"
+name = "lagoon"
+hex = "#333a4c"
+[[color]]
+key = "y"
+name = "bronze"
+hex = "#693119"
+[[color]]
+key = "Y"
+name = "gold"
+hex = "#bf6b1f"
+[[color]]
+key = "L"
+name = "lemon"
+hex = "#df9b4d"

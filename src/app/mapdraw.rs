@@ -13,7 +13,7 @@
 
 use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
-use crate::render::{Art, Canvas, Daylight, DrawOpts, Palette, Rgb, Sprite};
+use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
 pub const TILE: i32 = 16;
@@ -76,19 +76,29 @@ pub struct Painter<'a> {
 
 impl<'a> Painter<'a> {
     pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
-        Self::new_at(art, content, field, frame, Daylight::Day)
+        let palette = art.scene_palette(field.biome.as_deref());
+        Self::with(art, content, field, frame, palette, palette)
     }
 
-    /// A painter for a time of day outdoors: after dark the scenery takes the twilight or
-    /// night colours of the map's biome.
+    /// A painter for a moment outdoors: the scenery and its lights take `look`'s colours.
     pub fn new_at(
         art: &'a Art,
         content: &'a Content,
         field: &'a Field,
         frame: u64,
-        light: Daylight,
+        look: &'a Look,
     ) -> Self {
-        let (palette, lit) = art.scene_palettes(field.biome.as_deref(), light);
+        Self::with(art, content, field, frame, &look.scene, &look.lit)
+    }
+
+    fn with(
+        art: &'a Art,
+        content: &'a Content,
+        field: &'a Field,
+        frame: u64,
+        palette: &'a Palette,
+        lit: &'a Palette,
+    ) -> Self {
         let mut names: Vec<String> = Vec::new();
         let kinds = content
             .tiles

@@ -920,11 +920,11 @@ impl Content {
                 }
             }
         }
-        for (id, keys) in &art.nights {
-            for (i, _) in keys {
+        for ((hour, id), tone) in &art.tones {
+            for (i, _) in &tone.keys {
                 if !used.contains(i) {
                     let k = art.palette.key_of(*i);
-                    out.push(format!("night {id}: no tile uses key {k:?}"));
+                    out.push(format!("{} {id}: no tile uses key {k:?}", hour.name()));
                 }
             }
         }
