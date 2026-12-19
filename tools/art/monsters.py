@@ -1,5 +1,5 @@
-"""Monsters of the open world, drawn from code: five 32x32 beasts of the downs, the marsh and
-the pastures, and greymane, the 48x48 pack leader. Each has the frames every monster has:
+"""Monsters of the open world and the river, drawn from code at 32x32 (the bosses are in
+bosses.py). Each has the frames every monster has:
 idle_0, idle_1 (a one-pixel breath) and act. Flat shading in bands, ink outlines (K)."""
 import math
 
@@ -7,7 +7,6 @@ from common import sprite_text
 from shapes import Canvas, layered
 
 OPENWORLD = 'assets/sprites/monsters/openworld.sprite'
-BOSSES = 'assets/sprites/monsters/bosses.sprite'
 RIVER = 'assets/sprites/monsters/river.sprite'
 
 
@@ -381,94 +380,6 @@ def glass_eel(dy, act):
     return c
 
 
-# ---------- Weirmaw: the weir's guardian, a giant stone-scaled eel facing the party (64x64) ----------
-SCALE = ['1', '2', '3', '4']
-POST = ['444444', '333333', '211111', '433322', '433322', '433322', '211111', '422233', '422233', '422233']
-FOAM = 'BccWcCcBWccCWcBcCWccBcWCcc'
-
-
-def sluice(c):
-    """The broken sluice: two stone posts with moss on top, the split boards, the churning water."""
-    for x0 in (8, 50):
-        c.rows(x0 - 1, 20, ['.K..K..', 'KgKKgKK'])
-        for y in range(22, 63):
-            c.rows(x0, y, [POST[(y - 22) % len(POST)]])
-    for y in range(30, 62):                                    # the boards, broken at the top
-        for x in list(range(14, 19)) + list(range(45, 50)):
-            if y > 30 + (x * 7) % 5:
-                c.put(x, y, 'u' if x in (17, 46) else 'U' if x in (18, 45) else 'n')
-    for y in range(46, 63):                                    # the water, between the posts
-        for x in range(14, 50):
-            if y >= 46 + (x * 5 + 3) % 3:
-                c.put(x, y, FOAM[(x * 3 + y * 7) % len(FOAM)])
-
-
-def weirmaw(dy, act):
-    hy = 17 + dy + (2 if act else 0)
-
-    def nx(y):
-        """The neck's centre at height y: it leans out of the water and swings back under the head."""
-        t = (54 - y) / 32
-        return 32 + math.sin(t * math.pi) * 4
-
-    def neck(s):
-        for k in range(60):
-            t = k / 59
-            y = 56 - t * 34 + dy * t
-            s.ellipse(nx(y), y, 9.5 - t * 3, 3, SCALE, bias=-.05)
-        for row, y in enumerate(range(28 + dy, 54, 4)):           # rows of stone scales, as arcs
-            w = 9.5 - (56 - y) / 34 * 3
-            for x in range(int(nx(y) - w + 2 + (row % 2) * 2), int(nx(y) + w - 2), 4):
-                s.rows(x, y, ['.33', '1..', '.11'][:1] + ['1.1'])
-        for x, y in ((-4, 33), (3, 38), (-5, 45), (4, 49)):      # lichen
-            s.rows(int(nx(y) + x), y + dy, ['Gh', 'hg'])
-        for k in range(10):                                      # the old chain across the body
-            y = 47 - k * 1.1 + dy
-            s.put(nx(y) - 7 + k * 1.6, y, 'y' if k % 2 else 'U')
-
-    def head(s):
-        for k, x in enumerate((20, 26, 32, 38, 44)):             # a crest of stone spines
-            h = 9 - abs(k - 2) * 2
-            s.poly([(x - 2, hy - 6), (x + 2, hy - 6), (x + (k - 2) * 1.5, hy - 6 - h)], ['1', '2', '3'], bias=.1)
-        s.ellipse(32, hy + 5, 13, 5, SCALE, bias=-.3)             # the heavy lower jaw
-        s.ellipse(32, hy, 17, 9, SCALE, bias=.1)                  # the broad, flat head
-        s.ellipse(32, hy - 3, 10, 3.5, ['2', '3', '4'], bias=.3)  # the brow ridge
-        for side in (-1, 1):
-            ex = 32 + side * 9
-            s.rows(int(ex) - 1, int(hy - 2), ['oOo', 'OKO'])       # small hot eyes
-            s.line(ex - 3, hy - 4, ex + 3, hy - 4 + side * 0, '1')
-        for x, y in ((18, hy + 1), (45, hy), (24, hy - 6)):
-            s.rows(x, int(y), ['Gh'])
-        top = int(hy + 3)
-        if not act:
-            # the mouth shut on its teeth: a row of bars like the dam's grate
-            s.line(19, top, 45, top, 'K')
-            for x in range(20, 45, 2):
-                s.line(x, top - 1, x, top + 1, '5')
-        else:
-            # the jaws apart: grate teeth above and below, the dark throat between
-            s.ellipse(32, top + 3, 12, 5, ['r', 'r', 'R'], bias=-.3)
-            for x in range(21, 44, 2):
-                s.line(x, top - 1, x, top + 1, '5')
-                s.line(x, top + 6, x, top + 8, '5')
-            for x, y in ((14, 12), (50, 10), (11, 20), (53, 19), (18, 4), (46, 3)):
-                s.rows(x, y, ['C', 'c'])                       # spray flung off the head
-
-    c = Canvas(64, 64)
-    sluice(c)
-    c.outline()
-    top = layered(64, 64, [neck, head])
-    for y in range(64):
-        for x in range(64):
-            if top.g[y][x] != '.' and not (y >= 52 and 14 <= x < 50 and top.g[y][x] in 'K1234'):
-                c.g[y][x] = top.g[y][x]
-    for y in range(52, 63):                                    # the water closes round the neck again
-        for x in range(14, 50):
-            if (x * 5 + y) % 4 == 0 and c.g[y][x] in '1234':
-                c.g[y][x] = FOAM[(x + y) % len(FOAM)]
-    return c
-
-
 # ---------- Mossback: a great tortoise whose shell is a mossy hillock ----------
 MOSS = ['g', 'G', 'h']
 
@@ -553,81 +464,6 @@ def barkstag(dy, act):
     return c
 
 
-# ---------- greymane: the old pack leader, facing the party, a silver ruff, scars (48x48) ----------
-FUR = ['1', '2', '3']
-FAR = ['1', '1', '2']
-RUFF = ['3', '4', '5']
-BARK = ['u', 'U', 'k']
-
-
-def leg(s, x0, y0, x1, y1, ramp, w=3, knee=None):
-    pts = [(x0, y0), knee, (x1, y1)] if knee else [(x0, y0), (x1, y1)]
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        n = int(max(abs(bx - ax), abs(by - ay)) * 2) + 1
-        for k in range(n + 1):
-            t = k / n
-            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            for d in range(w):
-                s.put(x - w / 2 + d + .5, y, ramp[1] if d < w - 1 else ramp[0])
-            s.put(x - w / 2 + .5, y, ramp[2])
-    # paw
-    s.rows(int(x1 - w / 2 - .5), int(y1), [ramp[1] * (w + 1), 'K' * (w + 1)])
-
-
-def greymane(dy, act):
-    """Facing the party, ready to spring: one mass of shoulder behind the lowered head, a crest of
-    bark-hard spines along the line of the back, a pale ruff under the jaw, short heavy forelegs
-    planted a little apart. A long muzzle comes at you with the black nose at its tip and the
-    teeth bared under it. One blind eye under a scar. In act the head drops and the jaws open."""
-    hd = 3 if act else 0       # the head drops and the jaws open when it lunges
-    cx, cy = 24, 18 + dy + hd
-
-    def back(s):
-        s.ellipse(24, 24 + dy, 17, 11, FAR, bias=-.1)             # the shoulders, one mass, in shadow
-        s.ellipse(24, 33 + dy, 12, 6, FAR, bias=-.2)              # the chest below them
-        for k in range(11):                                       # spines along the line of the back
-            t = k / 10
-            x = 8 + t * 32
-            top = 24 + dy - 11 * (1 - ((x - 24) / 17) ** 2) ** .5
-            h = 3 + (k % 2) * 2.5 + 1.5 * (1 - abs(t - .5) * 2)
-            s.poly([(x - 1.8, top + 2.5), (x + 1.8, top + 2.5), (x + (x - 24) * .15, top - h)], BARK, bias=.15)
-        s.line(33, 20 + dy, 36, 26 + dy, 'r')                     # old scars on the shoulder
-        s.line(36, 19 + dy, 38, 24 + dy, 'r')
-
-    def forelegs(s):
-        leg(s, 17, 34 + dy, 15, 45, FUR, w=6)
-        leg(s, 31, 34 + dy, 33, 45, FUR, w=6)
-
-    def ruff(s):
-        s.ellipse(24, 34 + dy, 9.5, 4.5, RUFF, bias=.05)
-        for x in (17.5, 21, 24.5, 28, 31):
-            s.poly([(x - 2, 36 + dy), (x + 2, 36 + dy), (x, 41 + dy - abs(x - 24) * .3)], RUFF, bias=0)
-
-    def head(s):
-        s.poly([(cx - 7.5, cy - 2), (cx - 7, cy - 13), (cx - 2, cy - 5)], FUR, bias=.25)    # tall pointed ears
-        s.poly([(cx + 2, cy - 5), (cx + 7, cy - 13), (cx + 7.5, cy - 2)], FUR, bias=.05)
-        s.poly([(cx - 6, cy - 4), (cx - 6, cy - 10), (cx - 3.5, cy - 5)], None, flat='k')
-        s.poly([(cx + 3.5, cy - 5), (cx + 6, cy - 10), (cx + 6, cy - 4)], None, flat='k')
-        s.ellipse(cx, cy, 8.5, 6.5, FUR, bias=.2)                                       # skull
-        s.line(cx - 7, cy - 3, cx - 2, cy - .5, '1')                                    # brows drawn down
-        s.line(cx + 2, cy - .5, cx + 7, cy - 3, '1')
-        s.rows(cx - 6, int(cy - 1), ['OOK'])                                            # amber eye
-        s.rows(cx + 3, int(cy - 1), ['555'])                                            # the blind eye
-        s.line(cx + 4, cy - 5, cx + 6, cy + 2, 'r')                                     # and its scar
-
-    def muzzle(s):
-        # a wedge down the middle of the face toward the party, the nose at its tip
-        s.poly([(cx - 5, cy + 1), (cx + 5, cy + 1), (cx + 4, cy + 10), (cx - 4, cy + 10)], ['2', '3', '4'], bias=.15)
-        s.line(cx - .5, cy + 1, cx - .5, cy + 3, '4')                                   # the lit bridge
-        s.rows(cx - 3, int(cy + 4), ['.KKKK.', 'K3KKKK', 'KKKKKK', '.KKKK.'])           # the black nose
-        if act:
-            s.rows(cx - 5, int(cy + 10), ['KWKWKWKWKWK', 'KrrrrrrrrrK', 'KrrRRRRRrrK', 'KWKWKWKWKWK', '.KKKKKKKKK.'])
-        else:
-            s.rows(cx - 4, int(cy + 10), ['KWrrrrWK', 'KWKWKWKK', '.KKKKKK.'])         # lips back off the fangs
-
-    return layered(48, 48, [back, forelegs, ruff, head, muzzle])
-
-
 # ---------- Stone scribe: the scribe statue come alive, guardian of the shrine's riddle ----------
 STONE_ROBE = ['2', '3', '4', '5']
 
@@ -701,9 +537,4 @@ def sprites():
         (RIVER, sprite_text('glass_eel', 32, 32, three(glass_eel),
                             'A clear eel: its bones show and a pale light burns inside. Seen only at night.\n'
                             'It rises from its coil to face the party; in act it rears and bares its teeth.')),
-        (RIVER, sprite_text('weirmaw', 64, 64, three(weirmaw),
-                            "The weir's guardian: a giant eel with stone scales bursting out of a broken sluice,\n"
-                            'facing the party. Teeth like the dam\'s grate, lichen and an old chain on the body. 64x64.')),
-        (BOSSES, sprite_text('greymane', 48, 48, three(greymane),
-                             'greymane 48x48: the old pack leader facing the party, ready to spring: a crest of bark-hard spines,\nthe head low, the teeth bared, one blind eye.')),
     ]
