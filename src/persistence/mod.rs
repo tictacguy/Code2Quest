@@ -1,6 +1,8 @@
 //! Saving and loading games. On a computer saves live in a SQLite file (see `sqlite`). The
-//! online version in the browser does not save (see `offline`): it says so on the title screen.
+//! online version keeps them in memory (see `offline`), and the page keeps them in the
+//! browser as one JSON text, the cassette (see `cassette`).
 
+pub mod cassette;
 pub mod paths;
 
 #[cfg(target_arch = "wasm32")]
