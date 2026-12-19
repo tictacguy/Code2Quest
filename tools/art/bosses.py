@@ -3,12 +3,13 @@
 Every boss has the frames the battle asks for: idle_0 and idle_1 (a breath), act_0 and act_1
 (the attack, wind-up and strike), hit (the recoil), and final_0 and final_1 for the last phase,
 when its life drops under a third. Each is one draw(pose, t) with pose in idle, act, hit, final
-and t the beat (0 or 1). Arenas are bd_<boss id>: 64x40, repeated across the screen, one frame
-named base. Flat shading in bands, ink outlines (K), light from the top left."""
+and t the beat (0 or 1). Arenas are bd_<boss id>: a 64x40 scene made 104 high like every
+battle backdrop (see wilds.tall), repeated across the screen, one frame named base. Flat shading in bands, ink outlines (K), light from the top left."""
 import math
 
 from common import sprite_text
 from shapes import Canvas, layered
+from wilds import OY, TALL, tall
 
 BOSSES = 'assets/sprites/monsters/bosses.sprite'
 RIVER = 'assets/sprites/monsters/river.sprite'
@@ -795,6 +796,81 @@ def bd_weirmaw():
     return c
 
 
+# ---------- the arenas made 104 high: what lies above each scene ----------
+def above_warren(c):
+    """The cave goes up into the dark: earth with lumps, a second level of props, hanging roots."""
+    for y in range(OY):
+        for x in range(W):
+            k = 'K' if y < 6 or (y < 12 and (x + y) % 2) else 'u'
+            if k == 'u' and ((x * 5 + y * 3) % 13 == 0 or (x * 11 + y * 7) % 29 == 0):
+                k = 'U'
+            c.put(x, y, k)
+    for x0 in (0, 32):
+        for y in range(22, OY):
+            c.put(x0 + 2, y, 'n')
+            c.put(x0 + 3, y, 'U')
+        c.line(x0, 22, x0 + 31, 21, 'U', w=2)
+        c.line(x0, 21, x0 + 31, 20, 'n')
+    for (x, y0, n) in ((12, 12, 7), (27, 14, 5), (45, 12, 9), (58, 13, 4)):
+        for k in range(n):
+            c.put(x + (k % 3 == 2), y0 + k, 'U')
+    for (x, y) in ((16, 34), (48, 30)):                            # more pans hung on the upper props
+        c.ellipse(x, y + 2, 2.5, 2.5, ['2', '3', '4'])
+        c.line(x, y - 2, x, y, '2')
+
+
+def above_archive(c):
+    """The hall rises into a vault of dark stone, ribbed, with rune light in the seams."""
+    for y in range(OY):
+        for x in range(W):
+            c.put(x, y, '2' if (y % 6 == 0 or (x + (y // 6) * 8) % 16 == 0) else '1')
+    for x0 in (0, 32):
+        c.ellipse(x0 + 16, OY + 4, 17, 30, ['2', '3'], mask=lambda x, y: y < OY)
+        c.ellipse(x0 + 16, OY + 4, 14, 27, ['1', '1'], mask=lambda x, y: y < OY)
+        for y in range(8, OY):
+            for x in (x0 + 1, x0 + 31):
+                c.put(x, y, '3')
+    for (x, y) in ((8, 20), (24, 12), (40, 26), (56, 16), (16, 36), (48, 40)):
+        c.put(x, y, 'T')
+
+
+def above_hollow(c):
+    """The roots climb out of sight in the dark of the Hollow Wood, lanterns hung high among them."""
+    for y in range(OY):
+        for x in range(W):
+            c.put(x, y, 'b' if y < 20 or (x + y) % 2 else 'g')
+    for (x0, lean, w) in ((4, 3, 4), (15, -2, 5), (27, 4, 3), (38, -3, 5), (50, 2, 4), (60, -1, 3)):
+        for y in range(0, OY):
+            x = x0 + lean * math.sin((y - OY) / 9)
+            for d in range(w):
+                c.put(x + d, y, 'u' if d == w - 1 else 'U' if d else 'n')
+    for (x, y) in ((22, 26), (52, 34)):
+        c.line(x, y - 4, x, y - 1, '3')
+        c.rows(x - 1, y, ['yYy', 'YLY', 'yWy', '.y.'])
+    for (x, y) in ((10, 10), (34, 18), (46, 6), (60, 28), (6, 38), (30, 42)):
+        c.put(x, y, 'L')
+
+
+def above_dusk(c):
+    """Night coming down over the high pasture: indigo to plum, the first stars."""
+    for y in range(OY):
+        for x in range(W):
+            k1, k2 = ('b', None) if y < 18 else ('b', 'p') if y < 30 else ('p', None)
+            c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
+    for (x, y) in ((5, 8), (17, 3), (29, 14), (41, 6), (53, 11), (61, 2), (11, 22), (36, 26), (58, 34), (24, 38)):
+        c.put(x, y, 'W' if (x + y) % 3 else 'C')
+
+
+def tall_arena(name):
+    arena = {'mudscrap_king': bd_mudscrap_king, 'archive_warden': bd_archive_warden, 'rootmother': bd_rootmother,
+             'greymane': bd_greymane, 'weirmaw': bd_weirmaw}[name]()
+    if name == 'weirmaw':
+        return tall(arena, [('b', None), ('b', 'B'), ('B', None), ('B', None)], [(8, 30, 8), (40, 38, 6)])
+    above = {'mudscrap_king': above_warren, 'archive_warden': above_archive, 'rootmother': above_hollow,
+             'greymane': above_dusk}[name]
+    return tall(arena, above=above)
+
+
 CAST = [
     (BOSSES, 'mudscrap_king', mudscrap_king, bd_mudscrap_king,
      'Skarrow, King of Scrap, 96x96: a fat mudscrap under a golden stew pot, a red curtain for a cloak,\n'
@@ -816,6 +892,6 @@ def sprites():
     for path, name, draw, arena, note in CAST:
         out.append((path, sprite_text(name, N, N, frames(draw),
                                       note + '\nFrames: idle_0 idle_1, act_0 act_1, hit, final_0 final_1 (under a third of life).')))
-        out.append((BACKDROPS, sprite_text(f'bd_{name}', W, H, [('base', arena().g)],
+        out.append((BACKDROPS, sprite_text(f'bd_{name}', W, TALL, [('base', tall_arena(name).g)],
                                            f'the arena of {name}: ' + arena.__doc__.split(':', 1)[1].strip().split('.')[0])))
     return out
