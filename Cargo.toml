@@ -45,3 +45,11 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+# Day-to-day builds and tests: backtraces keep file and line, without the full debug info
+# that makes the target folder grow by gigabytes. Dependencies carry none.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
