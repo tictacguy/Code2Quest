@@ -10,6 +10,29 @@
   const TOKEN_KEY = "c2q.token";
   const online = document.body.dataset.mode === "online";
 
+  // Online, the saves and settings are one JSON text, the cassette, kept in this browser's
+  // local storage (see below).
+  const SAVES_KEY = "c2q.saves";
+
+  // The page's own notes follow the language of the game: the one chosen in this browser's
+  // saved settings, or else the browser's own.
+  function pageItalian() {
+    let chosen = null;
+    try {
+      const settings = JSON.parse(localStorage.getItem(SAVES_KEY) || "{}").settings;
+      chosen = settings && settings.language;
+    } catch {
+      chosen = null;
+    }
+    if (chosen === "it" || chosen === "en") {
+      return chosen === "it";
+    }
+    const tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    return tag.toLowerCase().startsWith("it");
+  }
+  const italianNotes = online && pageItalian();
+  const say = (en, it) => (italianNotes ? it : en);
+
   // The token arrives once in the address fragment (never sent to a server), moves to this
   // tab's session storage and leaves the address bar, so it is not kept in history.
   const fromUrl = online ? null : /^#t=([0-9a-f]{32})$/.exec(location.hash);
@@ -74,9 +97,11 @@
     return /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
   }
 
+  // A note that must stay on screen; clearing the status brings it back.
+  let standing = "";
   function show(text) {
-    status.textContent = text;
-    status.hidden = !text;
+    status.textContent = text || standing;
+    status.hidden = !status.textContent;
   }
 
   // Shown inside another site's frame, the page would take keys meant for that site.
@@ -374,15 +399,16 @@
       }
     };
   }
-  // Online, the saves and settings are one JSON text, the cassette, kept in this browser's
-  // local storage. The game reads it when it starts and hands out a new one when something
+  // The cassette: the game reads it when it starts and hands out a new one when something
   // changed; the player can export it to a file and import one from the settings.
-  const SAVES_KEY = "c2q.saves";
   // A cassette the game could not read when it started, kept aside instead of written over.
   const UNREADABLE_KEY = "c2q.saves.unreadable";
   const MAX_CASSETTE = 5 * 1024 * 1024;
   const decoder = new TextDecoder();
   let kept = null;
+  // True when the browser holds a cassette the game cannot read and there was no room to set
+  // it aside: it is left in place, and this visit saves only to exported files.
+  let frozen = false;
 
   // Write `text` where the game reads a cassette and return its length, or -2 when it is too
   // big to be one.
@@ -410,10 +436,16 @@
     }
     const at = game.c2q_out_ptr();
     kept = decoder.decode(new Uint8Array(game.memory.buffer, at, n));
+    if (frozen) {
+      return;
+    }
     try {
       localStorage.setItem(SAVES_KEY, kept);
     } catch {
-      show("This browser has no room left to save. Export your saves from the settings to keep them.");
+      show(say(
+        "This browser has no room left to save. Export your saves from the settings to keep them.",
+        "Questo browser non ha più spazio per salvare. Esporta i salvataggi dalle Impostazioni per tenerli."
+      ));
     }
   }
 
@@ -489,6 +521,7 @@
   const TICK_MS = 1000 / 30;
   async function start() {
     show("Loading the game...");
+    let note = "";
     try {
       const imports = { env: { c2q_now_ms: () => Date.now() } };
       const { instance } = await WebAssembly.instantiateStreaming(fetch("code2quest.wasm"), imports);
@@ -514,7 +547,12 @@
           try {
             localStorage.setItem(UNREADABLE_KEY, stored);
           } catch {
-            // Nothing more to do: it stays under its own key until the next save.
+            // No room for the copy: leave the original where it is and save nothing here.
+            frozen = true;
+            note = say(
+              "The saves in this browser could not be read, and there is no room to keep a copy. They are left untouched, so this visit does not save here: export your game from the settings to keep it.",
+              "I salvataggi di questo browser non si possono leggere e non c'è spazio per tenerne una copia. Restano intatti, quindi questa visita non salva qui: esporta la partita dalle Impostazioni per tenerla."
+            );
           }
         }
       }
@@ -522,6 +560,7 @@
       show(`The game could not start in this browser (${e.message}).`);
       return;
     }
+    standing = note;
     show("");
     stats.firstFrame = null;
     sendSize();
@@ -567,6 +606,14 @@
   // Online, a note on where the saves are kept, on every visit until closed.
   const banner = document.getElementById("banner");
   if (banner) {
+    for (const p of banner.querySelectorAll("p[lang]")) {
+      p.hidden = (p.lang === "it") !== italianNotes;
+    }
+    if (italianNotes) {
+      const close = document.getElementById("banner-close");
+      close.setAttribute("aria-label", "Chiudi la nota");
+      close.title = "Chiudi";
+    }
     document.getElementById("banner-close").addEventListener("click", (e) => {
       e.currentTarget.blur();
       banner.hidden = true;
