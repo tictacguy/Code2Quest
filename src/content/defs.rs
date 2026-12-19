@@ -623,6 +623,28 @@ pub struct EncounterTable {
     pub backdrop: Option<String>,
 }
 
+impl EncounterTable {
+    /// The party level its battles are meant for: the strongest enemy of each daytime group,
+    /// averaged over how often the groups come, rounded. Night-only groups are left out, as
+    /// they are a risk taken on purpose.
+    pub fn level(&self, enemies: &BTreeMap<String, EnemyDef>) -> u32 {
+        let (mut sum, mut weight) = (0.0, 0.0);
+        for g in &self.groups {
+            let defs: Vec<&EnemyDef> = g.enemies.iter().filter_map(|e| enemies.get(e)).collect();
+            if defs.is_empty() || defs.iter().any(|e| e.night_only) {
+                continue;
+            }
+            let top = defs.iter().map(|e| e.level).max().unwrap_or(1);
+            sum += f64::from(top) * g.weight;
+            weight += g.weight;
+        }
+        if weight <= 0.0 {
+            return 1;
+        }
+        ((sum / weight).round() as u32).max(1)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TileDef {
@@ -836,6 +858,31 @@ pub struct MapFile {
     /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
     #[serde(default)]
     pub biome: Option<String>,
+    /// Named parts of a drawn map, each with its own battles. A later zone lies over an
+    /// earlier one; outside every zone the map's `encounters` hold.
+    #[serde(default)]
+    pub zones: Vec<Zone>,
+}
+
+/// A named part of a map: a meadow, a marsh, the foot of the hills.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Zone {
+    pub id: String,
+    pub name: String,
+    /// Its encounter table, whose `backdrop` the battles here use. None: no battles here.
+    #[serde(default)]
+    pub encounters: Option<String>,
+    /// The rectangles it covers, each `[x0, y0, x1, y1]` with both corners inside.
+    pub area: Vec<[i32; 4]>,
+}
+
+impl Zone {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        self.area
+            .iter()
+            .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
