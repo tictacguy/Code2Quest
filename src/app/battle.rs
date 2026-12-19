@@ -143,14 +143,20 @@ impl BattleUi {
             .field
             .table(content, g.x, g.y)
             .and_then(|t| t.backdrop.clone());
-        let backdrop = backdrop.or(table_bd).unwrap_or_else(|| {
+        // A boss fights in its own arena, `bd_<its sprite>`, by day and by night.
+        let arena = defs
+            .iter()
+            .filter(|d| d.boss)
+            .map(|d| format!("bd_{}", d.sprite))
+            .find(|id| app.ctx.art.sprite(id).is_some());
+        let backdrop = backdrop.or(arena.clone()).or(table_bd).unwrap_or_else(|| {
             match s.field.kind {
                 crate::content::MapKind::Dungeon => "bd_ruins",
                 _ => "bd_vale",
             }
             .into()
         });
-        let backdrop = if night {
+        let backdrop = if night && arena.as_ref() != Some(&backdrop) {
             night_backdrop(backdrop, &app.ctx.art)
         } else {
             backdrop
@@ -992,8 +998,14 @@ impl BattleUi {
             let (w, h) = art
                 .sprite(&self.b.units[*i].sprite)
                 .map_or((32, 32), |s| (s.width as i32, s.height as i32));
-            let cx = left + slot * k as i32 + slot / 2;
-            let back = slot < w && k % 2 == 1;
+            // One alone (a boss) stands in the middle of the scene, clear of the party.
+            let cx = if n == 1 {
+                (cw / 2).max(left + w / 2)
+            } else {
+                left + slot * k as i32 + slot / 2
+            };
+            // Four or more, or too many for one line, stand in two ranks.
+            let back = (n >= 4 || slot < w) && k % 2 == 1;
             let feet = if back { front - 16 } else { front };
             out[*i] = (cx - w / 2, feet - h, w, h);
         }
@@ -1151,12 +1163,21 @@ impl BattleUi {
                     format!("idle_{}", (self.age / 20 + i as u64) % 2)
                 }
             } else if u.side == Side::Enemy {
-                if acting {
+                // Art with more frames (the bosses) recoils when struck, swings in two steps,
+                // and shows its last stand below 35% of its health.
+                let has = |f: &str| sp.frame(f).is_some();
+                let beat = (self.age / 20 + i as u64) % 2;
+                let struck = self.flash.iter().any(|f| f.0 == i);
+                if struck && has("hit") {
+                    "hit".into()
+                } else if acting && has("act_0") && has("act_1") {
+                    format!("act_{}", (self.age / 8) % 2)
+                } else if acting {
                     "act".to_string()
-                } else if (self.age / 20 + i as u64).is_multiple_of(2) {
-                    "idle_0".into()
+                } else if self.shown_hp[i] * 100 < u.max_hp * 35 && has("final_0") {
+                    format!("final_{}", if has("final_1") { beat } else { 0 })
                 } else {
-                    "idle_1".into()
+                    format!("idle_{beat}")
                 }
             } else if self.shown_hp[i] <= 0 {
                 "down_0".into()
@@ -1742,6 +1763,23 @@ mod tests {
         let foes = vec!["gnawer".to_string(); n];
         let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
         (app, b)
+    }
+
+    #[test]
+    fn a_boss_fights_in_its_own_arena_in_the_middle_of_the_scene() {
+        let (mut app, _) = battle(true, 1);
+        let b = BattleUi::new(&mut app, &["rootmother".to_string()], None, None).unwrap();
+        assert_eq!(b.backdrop(), "bd_rootmother");
+        let (cw, ch) = (454, 224);
+        let pos = b.layout(&app, cw, ch);
+        let boss = pos[b.b.side(Side::Enemy)[0]];
+        assert!(
+            (boss.0 + boss.2 / 2 - cw / 2).abs() <= 1,
+            "centred: {boss:?}"
+        );
+        for i in b.b.side(Side::Party) {
+            assert!(!overlap(pos[i], boss), "clear of the party");
+        }
     }
 
     fn overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> bool {
