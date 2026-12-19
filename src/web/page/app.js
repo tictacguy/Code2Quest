@@ -1,7 +1,7 @@
 // Code2Quest in the browser: this page only draws the frames the game gives it and hands
 // back the keys. On a computer the game runs in the program that served this page, with its
 // saves and settings, and talks over a WebSocket. Online (`data-mode="online"`) the game runs
-// in this page as WebAssembly and saves nothing.
+// in this page as WebAssembly, and its saves and settings stay in this browser.
 "use strict";
 
 (() => {
@@ -124,6 +124,7 @@
       }
       new Uint8Array(game.memory.buffer, game.c2q_inbox(), bytes.length).set(bytes);
       game.c2q_input(bytes.length);
+      answer(game.c2q_request());
     } else {
       ws.send(text);
     }
@@ -373,6 +374,89 @@
       }
     };
   }
+  // Online, the saves and settings are one JSON text, the cassette, kept in this browser's
+  // local storage. The game reads it when it starts and hands out a new one when something
+  // changed; the player can export it to a file and import one from the settings.
+  const SAVES_KEY = "c2q.saves";
+  // A cassette the game could not read when it started, kept aside instead of written over.
+  const UNREADABLE_KEY = "c2q.saves.unreadable";
+  const MAX_CASSETTE = 5 * 1024 * 1024;
+  const decoder = new TextDecoder();
+  let kept = null;
+
+  // Hand `text` to the game: what it brought (slots, 0 or more), or -1 for something that is
+  // not a cassette and -2 for one too big; those change nothing.
+  function restore(text) {
+    const bytes = encoder.encode(text);
+    if (bytes.length > MAX_CASSETTE) {
+      return -2;
+    }
+    const at = game.c2q_reserve(bytes.length);
+    if (at === 0) {
+      return -2;
+    }
+    new Uint8Array(game.memory.buffer, at, bytes.length).set(bytes);
+    return game.c2q_restore(bytes.length);
+  }
+
+  function keepSaves() {
+    const n = game.c2q_saved();
+    if (n === 0) {
+      return;
+    }
+    const at = game.c2q_out_ptr();
+    kept = decoder.decode(new Uint8Array(game.memory.buffer, at, n));
+    try {
+      localStorage.setItem(SAVES_KEY, kept);
+    } catch {
+      show("This browser has no room left to save. Export your saves from the settings to keep them.");
+    }
+  }
+
+  function exportSaves() {
+    if (!kept) {
+      return;
+    }
+    const day = new Date().toISOString().slice(0, 10);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([kept], { type: "application/json" }));
+    a.download = `code2quest-saves-${day}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".json,application/json";
+  picker.addEventListener("change", async () => {
+    const file = picker.files && picker.files[0];
+    picker.value = "";
+    if (!file || !game) {
+      return;
+    }
+    if (file.size > MAX_CASSETTE) {
+      game.c2q_imported(-2);
+      return;
+    }
+    let n = -1;
+    try {
+      n = restore(await file.text());
+    } catch {
+      n = -1;
+    }
+    game.c2q_imported(n);
+  });
+
+  // What the player asked of the page from the game's settings. Called right after the key
+  // or click, so the browser lets the page open the file picker.
+  function answer(ask) {
+    if (ask === 1) {
+      exportSaves();
+    } else if (ask === 2) {
+      picker.click();
+    }
+  }
+
   // Online: load the game, then tick it at its own rate (30 times a second) and draw what it
   // returns, at most once per screen refresh.
   const TICK_MS = 1000 / 30;
@@ -388,6 +472,25 @@
         throw new Error("the game content did not load");
       }
       game = g;
+      let stored = null;
+      try {
+        stored = localStorage.getItem(SAVES_KEY);
+      } catch {
+        stored = null;
+      }
+      if (stored) {
+        kept = stored;
+        if (restore(stored) < 0) {
+          // Keep it aside, so the next save does not write over a game that may still be
+          // read by a later version.
+          kept = null;
+          try {
+            localStorage.setItem(UNREADABLE_KEY, stored);
+          } catch {
+            // Nothing more to do: it stays under its own key until the next save.
+          }
+        }
+      }
     } catch (e) {
       show(`The game could not start in this browser (${e.message}).`);
       return;
@@ -414,6 +517,7 @@
         }
       }
       if (ticked) {
+        keepSaves();
         const n = game.c2q_frame();
         if (n > 0) {
           frame(game.memory.buffer.slice(game.c2q_frame_ptr(), game.c2q_frame_ptr() + n));
@@ -433,7 +537,7 @@
     connect();
   }
 
-  // Online, a note that this version does not save, on every visit until closed.
+  // Online, a note on where the saves are kept, on every visit until closed.
   const banner = document.getElementById("banner");
   if (banner) {
     document.getElementById("banner-close").addEventListener("click", (e) => {
