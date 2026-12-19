@@ -4,6 +4,7 @@ id = "thornwick"
 name = "Thornwick"
 kind = "town"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 biome = "spring"
 exit = { at = [0, 0], to = "vale", pos = [21, 18] }

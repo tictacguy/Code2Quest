@@ -92,6 +92,8 @@ fn top(app: &App) -> &'static str {
 /// Stand at `x, y` facing up, at the shelves.
 fn face_shelf(app: &mut App, x: i32) {
     app.warp("hal_house", x, 2);
+    // Arriving in Thornwick hangs out its banner, which the first key would take away.
+    app.session.as_mut().unwrap().banner = None;
     let s = app.session.as_mut().unwrap();
     s.g.facing = Dir::Up;
     assert_eq!((s.g.x, s.g.y), (x, 2), "standing below the shelf");

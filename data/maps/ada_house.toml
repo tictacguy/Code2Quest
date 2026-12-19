@@ -4,6 +4,7 @@ id = "ada_house"
 name = "Ada and Kit's House"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [37, 8] }
 

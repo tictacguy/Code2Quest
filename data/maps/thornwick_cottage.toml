@@ -4,6 +4,7 @@ id = "thornwick_cottage"
 name = "Cottage"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [25, 16] }
 
