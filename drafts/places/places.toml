@@ -1,0 +1,28 @@
+# Places: a banner at the entrance, with its frame, emblem and name.
+# Every map of a place says `place = "<id>"`; walking between maps of the same place shows no new
+# banner. Maps with no place (the open Vale) show none.
+
+[thornwick]
+name = "Thornwick"
+frame = "village"
+emblem = "thornwick"
+
+[sunken_archive]
+name = "Sunken Archive"
+frame = "dungeon"
+emblem = "sunken_archive"
+
+[warren]
+name = "Mudscrap Warren"
+frame = "dungeon"
+emblem = "warren"
+
+[hollow_wood]
+name = "The Hollow Wood"
+frame = "wild"
+emblem = "hollow_wood"
+
+[saltmere]
+name = "Saltmere"
+frame = "village"
+emblem = "saltmere"
