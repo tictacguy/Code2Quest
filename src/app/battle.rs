@@ -976,13 +976,10 @@ impl BattleUi {
         out
     }
 
-    /// The battle seen from behind the party: the party in front at the bottom left, a
-    /// little staggered, and the enemies across the field to the right, in two ranks when
-    /// they crowd.
     /// A boss fight seen from behind: the party in a line at the bottom middle, and each
-    /// enemy above it, a boss at a whole zoom that makes it about a third of the scene wide.
-    /// The zoom drops while the boss would touch the top edge, reach more than a quarter of
-    /// the way down the party in front of it, or not fit across; it is never below 1.
+    /// enemy above it with its feet just behind their heads. A boss takes the largest whole
+    /// zoom that keeps it at most 55% of the scene wide, clear of the top edge and within
+    /// its share of the width; never below 1.
     fn layout_boss(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
         const GAP: i32 = 5;
         const ROOM_ABOVE: i32 = 2;
@@ -1016,21 +1013,19 @@ impl BattleUi {
                 .sprite(&self.b.units[*i].sprite)
                 .map_or((32, 32), |s| (s.width as i32, s.height as i32));
             let cx = 4 + slot * k as i32 + slot / 2;
-            let fits = |z: i32| {
-                let bottom = party_top + tallest / 4;
-                bottom - h * z >= ROOM_ABOVE && w * z <= slot
-            };
-            let aim = ((cw as f32 / 3.0) / w.max(1) as f32).round().max(1.0) as i32;
-            let z = (1..=aim).rev().find(|&z| fits(z)).unwrap_or(1);
-            // On the line the enemies stand on, lower if it is too tall for that.
-            let (horizon, ground) = stage(ch, true);
-            let front = horizon + (ground - horizon) * 3 / 5;
-            let bottom = front.max(ROOM_ABOVE + h * z).min(party_top + tallest / 4);
+            // Feet a quarter of the way down the party's heads, behind them.
+            let bottom = party_top + tallest / 4;
+            let fits = |z: i32| bottom - h * z >= ROOM_ABOVE && w * z <= slot;
+            let most = (cw * 55 / 100 / w.max(1)).max(1);
+            let z = (1..=most).rev().find(|&z| fits(z)).unwrap_or(1);
             out[*i] = (cx - w * z / 2, bottom - h * z, w * z, h * z);
         }
         out
     }
 
+    /// The battle seen from behind the party: the party in front at the bottom left, a
+    /// little staggered, and the enemies across the field to the right, in two ranks when
+    /// they crowd.
     fn layout_from_behind(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
@@ -1860,8 +1855,8 @@ mod tests {
             );
             let party_top = party.iter().map(|i| pos[*i].1).min().unwrap();
             assert!(
-                boss.1 + boss.3 <= party_top + 10,
-                "{cw}x{ch}: above the party"
+                (boss.1 + boss.3 - party_top).abs() <= 10,
+                "{cw}x{ch}: feet just behind the party's heads"
             );
             if big {
                 assert!(
