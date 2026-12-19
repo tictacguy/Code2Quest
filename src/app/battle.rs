@@ -94,6 +94,9 @@ pub struct BattleUi {
     /// Each unit's sprite from behind (`back_<class>`), for party members whose class has
     /// one. When the whole party has them, the battle is laid out with the party in front.
     backs: Vec<Option<String>>,
+    /// A boss is among the enemies: seen from behind, the party stands in a line at the
+    /// bottom middle and the boss, enlarged, above it.
+    boss_fight: bool,
 }
 
 impl BattleUi {
@@ -143,6 +146,7 @@ impl BattleUi {
             .field
             .table(content, g.x, g.y)
             .and_then(|t| t.backdrop.clone());
+        let boss_fight = defs.iter().any(|d| d.boss);
         // A boss fights in its own arena, `bd_<its sprite>`, by day and by night.
         let arena = defs
             .iter()
@@ -203,6 +207,7 @@ impl BattleUi {
             age: 0,
             resolve_pending: false,
             backs,
+            boss_fight,
         };
         ui.say(intro);
         Some(ui)
@@ -917,7 +922,11 @@ impl BattleUi {
     /// Where each unit stands on the scene canvas (top-left), and its size.
     fn layout(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
         if self.seen_from_behind() {
-            return self.layout_from_behind(app, cw, ch);
+            return if self.boss_fight {
+                self.layout_boss(app, cw, ch)
+            } else {
+                self.layout_from_behind(app, cw, ch)
+            };
         }
         let art = &app.ctx.art;
         let enemies = self.b.side(Side::Enemy);
@@ -970,6 +979,58 @@ impl BattleUi {
     /// The battle seen from behind the party: the party in front at the bottom left, a
     /// little staggered, and the enemies across the field to the right, in two ranks when
     /// they crowd.
+    /// A boss fight seen from behind: the party in a line at the bottom middle, and each
+    /// enemy above it, a boss at a whole zoom that makes it about a third of the scene wide.
+    /// The zoom drops while the boss would touch the top edge, reach more than a quarter of
+    /// the way down the party in front of it, or not fit across; it is never below 1.
+    fn layout_boss(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
+        const GAP: i32 = 5;
+        const ROOM_ABOVE: i32 = 2;
+        let art = &app.ctx.art;
+        let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
+        let party = self.b.side(Side::Party);
+        let sizes: Vec<(i32, i32)> = party
+            .iter()
+            .map(|i| {
+                self.backs[*i]
+                    .as_deref()
+                    .and_then(|b| art.sprite(b))
+                    .map_or((24, 40), |s| (s.width as i32, s.height as i32))
+            })
+            .collect();
+        let line = sizes.iter().map(|s| s.0).sum::<i32>() + GAP * (sizes.len() as i32 - 1).max(0);
+        let tallest = sizes.iter().map(|s| s.1).max().unwrap_or(40);
+        // The nearest row dips just below the edge, as the front member does otherwise.
+        let feet = ch + 3;
+        let mut x = (cw - line) / 2;
+        for (i, (w, h)) in party.iter().zip(&sizes) {
+            out[*i] = (x, feet - h, *w, *h);
+            x += w + GAP;
+        }
+        let party_top = feet - tallest;
+        let enemies = self.b.side(Side::Enemy);
+        let n = enemies.len().max(1) as i32;
+        let slot = (cw - 8) / n;
+        for (k, i) in enemies.iter().enumerate() {
+            let (w, h) = art
+                .sprite(&self.b.units[*i].sprite)
+                .map_or((32, 32), |s| (s.width as i32, s.height as i32));
+            let cx = 4 + slot * k as i32 + slot / 2;
+            let fits = |z: i32| {
+                let bottom = party_top + tallest / 4;
+                bottom - h * z >= ROOM_ABOVE && w * z <= slot
+            };
+            let aim = ((cw as f32 / 3.0) / w.max(1) as f32).round().max(1.0) as i32;
+            let z = (1..=aim).rev().find(|&z| fits(z)).unwrap_or(1);
+            // On the line the enemies stand on, lower if it is too tall for that.
+            let (horizon, ground) = stage(ch, true);
+            let front = horizon + (ground - horizon) * 3 / 5;
+            let bottom = front.max(ROOM_ABOVE + h * z).min(party_top + tallest / 4);
+            out[*i] = (cx - w * z / 2, bottom - h * z, w * z, h * z);
+        }
+        out
+    }
+
     fn layout_from_behind(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
@@ -1230,6 +1291,8 @@ impl BattleUi {
                 blend,
                 dither: fading.is_some_and(|f| f % 4 < 2)
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
+                // An enlarged boss: its place is drawn at a whole multiple of its size.
+                zoom: (pos[i].2 / sp.width.max(1) as i32).max(1) as u32,
                 ..Default::default()
             };
             c.draw(&art.palette, sp, &frame, x, y, opts);
@@ -1247,7 +1310,8 @@ impl BattleUi {
                 }
                 if acting || choosing {
                     // An arrow over whoever acts, on either side.
-                    let (mx, my) = (x + w / 2, y - 9 + i32::from(pulse));
+                    // Kept on the canvas over a boss that reaches the top.
+                    let (mx, my) = (x + w / 2, (y - 9).max(1) + i32::from(pulse));
                     for (dy, half) in [(0, 3), (1, 2), (2, 1), (3, 0)] {
                         for dx in -half..=half {
                             c.set(mx + dx, my + dy, ui::GOLD);
@@ -1287,7 +1351,7 @@ impl BattleUi {
             ui::canvas_text(
                 &mut c,
                 x + w / 2 - tw / 2,
-                y - 2 - rise,
+                (y - 2 - rise).max(1),
                 &p.text,
                 p.color,
                 INK,
@@ -1766,19 +1830,45 @@ mod tests {
     }
 
     #[test]
-    fn a_boss_fights_in_its_own_arena_in_the_middle_of_the_scene() {
+    fn a_boss_fights_in_its_own_arena_above_the_party_in_the_middle() {
         let (mut app, _) = battle(true, 1);
         let b = BattleUi::new(&mut app, &["rootmother".to_string()], None, None).unwrap();
         assert_eq!(b.backdrop(), "bd_rootmother");
-        let (cw, ch) = (454, 224);
-        let pos = b.layout(&app, cw, ch);
-        let boss = pos[b.b.side(Side::Enemy)[0]];
-        assert!(
-            (boss.0 + boss.2 / 2 - cw / 2).abs() <= 1,
-            "centred: {boss:?}"
-        );
-        for i in b.b.side(Side::Party) {
-            assert!(!overlap(pos[i], boss), "clear of the party");
+        // 1366x768, 1920x1080, 1080x1350 and 80x24 in the browser.
+        for (cw, ch, big) in [
+            (454, 224, true),
+            (480, 222, true),
+            (360, 416, true),
+            (480, 204, false),
+        ] {
+            let pos = b.layout(&app, cw, ch);
+            let party = b.b.side(Side::Party);
+            let left = party.iter().map(|i| pos[*i].0).min().unwrap();
+            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
+            assert!(
+                ((left + right) / 2 - cw / 2).abs() <= 3,
+                "{cw}x{ch}: party centred"
+            );
+            let boss = pos[b.b.side(Side::Enemy)[0]];
+            assert!(
+                (boss.0 + boss.2 / 2 - cw / 2).abs() <= 3,
+                "{cw}x{ch}: boss centred"
+            );
+            assert!(
+                boss.0 >= 0 && boss.1 >= 0 && boss.0 + boss.2 <= cw,
+                "{cw}x{ch}: on screen"
+            );
+            let party_top = party.iter().map(|i| pos[*i].1).min().unwrap();
+            assert!(
+                boss.1 + boss.3 <= party_top + 10,
+                "{cw}x{ch}: above the party"
+            );
+            if big {
+                assert!(
+                    boss.2 * 4 >= cw,
+                    "{cw}x{ch}: a quarter of the width or more"
+                );
+            }
         }
     }
 
