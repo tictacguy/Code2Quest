@@ -175,7 +175,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         Rect::new(area.x + 1, area.y, 2, 1),
         &Icon::Pin.canvas(PANEL),
     );
-    let name: String = s.field.name.chars().take(usize::from(w) - 4).collect();
+    let name = crate::ui::ellipsize(&s.field.name, usize::from(w) - 4);
     buf.set_string(area.x + 3, area.y, format!(" {name} "), t.title());
 
     let members = g.active_members();
@@ -244,7 +244,8 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     if let Some(z) = zone {
         card(buf, y, 2, CARD);
         surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Map.canvas(CARD));
-        buf.set_stringn(x0 + 4, y, &z.name, usize::from(w) - 5, style(TEXT));
+        let zone_name = crate::ui::ellipsize(&z.name, usize::from(w) - 5);
+        buf.set_string(x0 + 4, y, zone_name, style(TEXT));
         match zone_danger(z, content, party_level(g)) {
             Some((level, danger)) => {
                 let lv = trf("Monsters Lv {level}", &[("level", &level.to_string())]);
@@ -285,13 +286,14 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         // Name, statuses and level.
         let tx = x0 + 6;
         let name_style = style(if i == 0 { LEMON } else { TEXT });
-        buf.set_string(tx, y, &c.name, name_style);
         let lv = trf("Lv {level}", &[("level", &c.level.to_string())]);
         let lx = (x0 + w).saturating_sub(1 + lv.chars().count() as u16);
+        let name = crate::ui::ellipsize(&c.name, usize::from(lx.saturating_sub(tx + 1)));
+        buf.set_string(tx, y, &name, name_style);
         buf.set_string(lx, y, &lv, style(DIM));
         if !c.statuses.is_empty() {
             let st: Vec<&str> = c.statuses.iter().map(|s| s.short()).collect();
-            let sx = tx + c.name.chars().count() as u16 + 1;
+            let sx = tx + name.chars().count() as u16 + 1;
             let room = usize::from(lx.saturating_sub(sx + 1));
             buf.set_stringn(sx, y, st.join(" "), room, style(RED));
         }
@@ -328,7 +330,8 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         card(buf, y, rows, CARD);
         if y < bottom {
             surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Scroll.canvas(CARD));
-            buf.set_stringn(x0 + 4, y, quest, usize::from(w) - 5, style(RUNE));
+            let quest = crate::ui::ellipsize(quest, usize::from(w) - 5);
+            buf.set_string(x0 + 4, y, quest, style(RUNE));
         }
         for (k, l) in lines.iter().enumerate() {
             let ly = y + 1 + k as u16;
