@@ -1068,3 +1068,117 @@ glyph = "/"
 color = "oak"
 layer = "object"
 shadow = false
+
+# The open world: rune stones and glowstones shine with their own pixels from dusk to dawn
+# (their anim tables), with no pool of light; the lever and the mill sluice come in two tiles,
+# one per state, swapped by the game like the weir's sluice.
+
+[[tile]]
+id = "rune_stone_a"
+sprite = "rune_stone_a"
+walk = false
+encounter = 0.0
+glyph = "I"
+color = "stone-3"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "rune_stone_b"
+sprite = "rune_stone_b"
+walk = false
+encounter = 0.0
+glyph = "I"
+color = "stone-3"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "glowstones"
+sprite = "glowstones"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-4"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lever_up"
+sprite = "lever_up"
+walk = false
+encounter = 0.0
+glyph = "/"
+color = "stone-3"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "lever_down"
+sprite = "lever_down"
+walk = false
+encounter = 0.0
+glyph = "\\"
+color = "stone-3"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "mill_sluice_closed"
+sprite = "mill_sluice_closed"
+walk = false
+encounter = 0.0
+glyph = "+"
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "mill_sluice_open"
+sprite = "mill_sluice_open"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "quarry_block"
+sprite = "quarry_block"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "quarry_rubble"
+sprite = "quarry_rubble"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "scribe_statue"
+sprite = "scribe_statue"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-4"
+tall = true
+layer = "object"
+
+[anim.rune_stone_a]
+night = ["n0", "n1"]
+night_ticks = [40, 20]
+
+[anim.rune_stone_b]
+night = ["n0", "n1"]
+night_ticks = [40, 20]
+
+[anim.glowstones]
+night = ["n0", "n1"]
+night_ticks = [30, 30]
