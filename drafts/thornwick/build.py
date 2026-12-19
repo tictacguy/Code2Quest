@@ -68,14 +68,33 @@ for (x, y), ch in soft.items():
     assert grid[y][x] in ".,", (x, y, grid[y][x])
     grid[y] = grid[y][:x] + ch + grid[y][x + 1:]
 
+# Nell's dock, ART's long version: a planked jetty on row 21 with a rail on the north side
+# and mooring rope on the south. The pond keeps its sandy shore: making all of x2-6, y19-23
+# water would put water straight against the grass on the west side.
+before = {(x, y): grid[y][x] for x in range(1, 10) for y in range(18, 25)}
+pond = {(x, 21): "d" for x in range(4, 7)}
+pond.update({(x, 20): "h" for x in range(4, 7)})
+pond.update({(x, 22): "j" for x in range(4, 7)})
+pond.update({(7, 21): "D", (8, 21): ":", (9, 21): ":", (7, 20): "s", (7, 22): "s"})
+for (x, y), ch in pond.items():
+    assert (x, y) not in locked
+    grid[y] = grid[y][:x] + ch + grid[y][x + 1:]
+for k in sorted(before):
+    if before[k] != grid[k[1]][k[0]]:
+        print("pond", k, before[k], "->", grid[k[1]][k[0]], file=sys.stderr)
+
 legend_new = {
     "F": "forest", "G": "forest_b", "Y": "pine", "y": "pine_b", "e": "fern", "t": "thicket",
     "m": "forest_floor", "p": "woodpile", "=": "sheep_pen_h", "!": "sheep_pen_v",
     "Q": "roof_thatch", "q": "roof_thatch_edge", "S": "roof_slate", "z": "roof_slate_edge",
     "P": "wall_plaster", "v": "window_flowers", "n": "door_round",
+    "h": "dock_rail", "j": "dock_rope",
 }
 for k in legend_new:
     assert f'"{k}" =' not in text, k
+# The old jetty letters now draw ART's planks running east to west.
+text = text.replace('"d" = "dock"\n', '"d" = "dock_h"\n').replace('"D" = "dock_shore"\n', '"D" = "dock_h_shore"\n')
+assert '"d" = "dock_h"' in text and '"D" = "dock_h_shore"' in text
 new_grid = "\n".join(grid)
 out = re.sub(r"grid = '''\n.*?'''", lambda m: "grid = '''\n" + new_grid + "\n'''", text, flags=re.S)
 leg = "".join(f'"{k}" = "{v}"\n' for k, v in sorted(legend_new.items()))

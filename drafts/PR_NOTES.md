@@ -40,3 +40,9 @@
 - Ponte della Valle (21,10)-(21,13) da rifare con le tile di ART (parapetti, pali, spalle); passaggio largo 1 come oggi. Da confermare con Tommaso; se intendeva il pontile di Nell (8,21)-(9,21), cambia solo la posizione.
 - Immagini prima/dopo: Thornwick intero e zona del ponte, anche in ~/Desktop/Code2Quest-storia/content/ (AAAA-MM-GG_branch_nome.png).
 - Porte: door_round per paglia e ardesia, door per la fattoria (37,20).
+
+## Nell's dock (agreed 2026-12-19)
+ART's long jetty on row 21: dock_h x4-6, dock_h_shore (7,21), cobble from (8,21); dock_rail x4-6 on
+row 20, dock_rope x4-6 on row 22, sand at (7,20) and (7,22). The pond keeps its sandy west shore.
+Nell (10,20) and the schedule test spots stay reachable. Needs ART's dock tiles in main; render
+before/after images once they land.

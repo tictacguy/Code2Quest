@@ -29,9 +29,9 @@ Tm...:::::::::::::..,..::::::....::::::::::::....T
 Tme,............::................QQQQQQQ..:QQQQQT
 T.ss~~s.........::,....---------..qqqqqqq..:qqqqqT
 Ts~~~~~s...,.k..::.....|fffffff|..PPPPPPP..:PPPPPT
-Ts~~~~~~s......L::L....fffffffff..PvP+PvP..:PvnvPT
-T.s~~~~~dD:::::::::::::.fffffffff....:.....::::.mT
-T.s~~~~~s...,...::.......fffffff...=====!..e...mFT
+Ts~~hhhss......L::L....fffffffff..PvP+PvP..:PvnvPT
+T.s~dddD:::::::::::::::.fffffffff....:.....::::.mT
+T.s~jjjss...,...::.......fffffff...=====!..e...mFT
 T..s~~ss........::.........fff..e..!....!.mmm.mYTT
 Tmesss..........::..mme...,mm.emm..=====!.mFmmmTTT
 TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
@@ -47,6 +47,8 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 "S" = "roof_slate"
 "Y" = "pine"
 "e" = "fern"
+"h" = "dock_rail"
+"j" = "dock_rope"
 "m" = "forest_floor"
 "n" = "door_round"
 "p" = "woodpile"
@@ -74,8 +76,8 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 "T" = "tree"
 "W" = "wall_stone"
 "b" = "roof_blue_edge"
-"d" = "dock"
-"D" = "dock_shore"
+"d" = "dock_h"
+"D" = "dock_h_shore"
 "f" = "field"
 "k" = "flowerbed"
 "o" = "window"
