@@ -188,7 +188,6 @@ fn check_refuses_signs_that_cannot_work() {
     load(&[(MAP, SIGNS), ("data/scenes/test.toml", SCENE)]).expect("valid signs pass");
 }
 
-/// The first line written for bookshelves, as the content gives it.
 /// The start of the first line written for bookshelves, as the content gives it (the
 /// text box may wrap the rest).
 fn shelf_line(app: &App) -> String {
