@@ -571,7 +571,7 @@ fn windows_over_the_map_leave_the_sidebar_whole() {
         s
     };
     let bare = side(&demo::render(&app, w, h));
-    assert!(bare.contains("HP"), "the sidebar shows the party:\n{bare}");
+    assert!(bare.contains("Lv"), "the sidebar shows the party:\n{bare}");
     for (act, name) in [(Act::Menu, "menu"), (Act::Help, "help")] {
         app.press(act);
         ticks(&mut app, 12);
