@@ -896,6 +896,21 @@ impl Content {
                     }
                 }
             }
+            if let Some(r) = &m.def.inn_return {
+                let (to, x, y) = r.place(id);
+                match self.maps.get(&to) {
+                    None => err(format!("map {id}: inn_return on unknown map {to}")),
+                    Some(t) => {
+                        if t.def.generator.is_some() || !self.walk_at(|x, y| t.tile_at(x, y), x, y)
+                        {
+                            err(format!(
+                                "map {id}: inn_return lands on a blocked tile {:?} in {to}",
+                                (x, y)
+                            ));
+                        }
+                    }
+                }
+            }
             let mut warps: Vec<&Warp> = m.def.warps.iter().collect();
             if let Some(exit) = &m.def.exit {
                 warps.push(exit);

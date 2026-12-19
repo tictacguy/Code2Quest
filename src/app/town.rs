@@ -96,7 +96,7 @@ impl Prompt {
         };
         Prompt::yes_no(
             PromptKind::Chapel(price),
-            tr("Chapel"),
+            tr("Baths"),
             text,
             tr("Ask for healing"),
         )
@@ -130,12 +130,11 @@ impl Prompt {
                 let Some(s) = app.session.as_mut() else {
                     return Flow::Close;
                 };
-                let ret = content
-                    .map(&s.field.map_id)
-                    .def
-                    .inn_return
-                    .unwrap_or((s.g.x, s.g.y));
-                let at = (s.field.map_id.clone(), ret.0, ret.1);
+                let here = &s.field.map_id;
+                let at = match &content.map(here).def.inn_return {
+                    Some(r) => r.place(here),
+                    None => (here.clone(), s.g.x, s.g.y),
+                };
                 let msg = s.g.rest(price, at, content);
                 let ok = msg.is_ok();
                 s.field.refresh(&s.g, content);

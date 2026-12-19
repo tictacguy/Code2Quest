@@ -270,12 +270,25 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 beat,
             }
         };
+        let sprite = art.sprite(&def.sprite);
+        let frame = match sprite.and_then(|sp| sp.first_of(&["sleep"])) {
+            Some(f) if n.asleep => f.to_string(),
+            _ if n.asleep => person_frame(
+                sprite,
+                n.facing,
+                Motion::Still {
+                    bob: false,
+                    beat: 0,
+                },
+            ),
+            _ => person_frame(sprite, n.facing, motion),
+        };
         items.push(person_item(
             art,
             &def.sprite,
             recolor_map(art, &def.recolor),
             (n.x * TILE + ox, n.y * TILE + oy),
-            person_frame(art.sprite(&def.sprite), n.facing, motion),
+            frame,
         ));
     }
     let hero = g.hero();

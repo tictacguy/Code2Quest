@@ -6,7 +6,7 @@ use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
 use crate::key::{KeyEvent, KeyEventKind};
-use crate::lang::tr;
+use crate::lang::{tr, trf};
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
@@ -207,6 +207,14 @@ fn interact(app: &mut App) {
         npc = s.field.npc_at(fx + dx, fy + dy);
     }
     if let Some(i) = npc {
+        if s.field.npcs[i].asleep {
+            let name = content
+                .npcs
+                .get(&s.field.npcs[i].npc)
+                .map_or("", |d| d.name.as_str());
+            app.show_lines(vec![trf("{name} is fast asleep.", &[("name", name)])]);
+            return;
+        }
         let facing = s.g.facing.opposite();
         s.field.npcs[i].facing = facing;
         s.field.npcs[i].cooldown = 90;
