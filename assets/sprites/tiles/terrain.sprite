@@ -1030,3 +1030,167 @@ m779800090000099998888898987777m
 ............mnnUUuum............
 ...........mnUUUUUuum...........
 ..........mnUumnUumuUm..........
+
+# Floor of the wood: loam and moss, fallen leaves and twigs, 64x64.
+sprite forest_floor
+size 64 64
+frame base
+zzzzziiiiiizzXiiiiiiiiiiiiiIiIIIIIIIiiiiiiiiiizziiiiiizizzzzzXzz
+zzzziziiiiiiiiiiiiiiiiiiiiIiIIIIIIIIIiIiiiiiiiiziiiiiuizizzzzZzz
+zzzzziziiiiiiiiiiiiziiiiiiiIiIIIIjIIiIiiiiiiiiiiiiiuuizizizzzzzz
+zzzziiiiiiiiiiiiiiiziiiiiiiiIXXIIIIIIiIiiiiiiiiiiuuiiXiiizizizzz
+zzzzziziiiiiiiiiiiiiiiziiiiiiIXIiIiIiiiiiziiiiiiiiiiXXiizizzzzzz
+XzzXXziiiiiiiiiiiiiiiiziiiiiIiIIIIIIIizzXXXiiiiiXXiiiiiiiiizizzz
+ZzzzziziiiiiiiiiiiiiiiiiiiiiiIiIiIiIiIiziiiiiizziiiiiiiiiizizzzZ
+zzzziziiiiiiiiiiiiiiiiiziiiiIiIiIIIiIiIuuiiiiiiziiiiiiiiiiizizzz
+zzzzziziziiiiiiiiiiiiiiziiiiiiiIiIiIiuuiiiiiiiiiiiiiiiiiiiiizzzz
+zziziziiiiiiiiiiiiiiiiiiiiiiiiIiIiIiIiIiiiiiiiXiiiiiiiiiiiiiiziz
+ziziziziiiiiiiiiiiiiiiiiiiiiiIiIiIiIiIiiiiiiiiziiiiiXziiiiiiiizX
+iiiiiiiiiiiiiiiiiiiiiiiiiiiiIiIIIIIIIIIiIiiiiiiiiiiiiiiiiiiiiiZZ
+iiiXiiiiiiiiiiiiiiiiiiiiiiiiiIIIIIIIIIiIiiXiiiiiiiiiiiiiiiiiiiii
+iiiziiiiiXiiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIXXiiiiiiiuiiiiiiiiiiiii
+iiXiiiiiuuiiiiiiXXiiiiiiiiiiiIIIIIIIIIIIIIiiiiziuuiiiiiiiiiiiiii
+iiXiiiiiizuiiiiiiXiiiiiiiXiiIIzXIIIzIIIIIIIiIiuuiiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiziIiIXXIIIzIIIIIIIIiiiiiiiiiiiiiiiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiiXiIIIIIjIIIIIIIIIiIXiiizXiiiiXXiiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiXXjIjIIIIIIIIIIIIiIzziiiiiiiiiiiiiiiiii
+iziiiiiiuuiiiiXiiiiiiiiiiiIXXIIIIIIIIIIIIjIiIiiuuiiiiiiiiiiiiiii
+XXiiiiiiiiuiXXziiiiiiiiiiiiIXIIIIIIIIIIIiIiiiiiiiuiiiiiXXiiiiiii
+iiiiiiiiiiiiiziiiiiiiiiiiiIIIIIzIIIIIIIIIiIiiiiiiizziiiiziiiiiii
+iiiiiiiiiiiiiiiiiiiiiiiiiIiXIIzXZIIIIIIIiiiiiiiiiiiiiiiiziziXiii
+iiiiiiiiiiiiiiiiiiiiiziiIiIXIIIIIIIIIIIiIiiiiiiiiiiiiiiziziXXiii
+iiiiiiiiiiXiiiiiziiiiziiiIjIIIIIIIIIIziIiiiiiiiiiiiiiizizzziziii
+iiiiiiiiiiXiiiizziiiiiIiIIIIIIIIIIIIzzIiIiiiiiiiiiiiiiizzziziiii
+iiiiiiiiiiiiiiiiiiiiiiiIiIIIIIIIIIIIIIIIiiiiiiiiiiiiiizizzziziii
+iiiiiiiiiiiiiiiiiiiiIiIzIIIIIIIIjIIIIIIIIiiiiiiiiiiiiiiiiziziiii
+iiiiiiiiiiiiiiiiiiiiiIXXIIIIIIIIIIIIIIIIiiiiiiiiiiiiiiiiziziziii
+iiiiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIIIIIIIIIiIiiiiiiiiiiiiiiiiiiiii
+iiziiiiiiiiiiiiiiiiIiIIIIIIIIIIIIjIIIIIIIIiiiiiiiiiiiiiiiiiiiiXX
+iiiiiiiiiiiiiiiiiiIiIIIIIIIIIIIIjIIIIIIIIIIiiiiiziiiiiiiiiiiiiiz
+ziziziziiiiiiiiiiiiIiIIIIIIIIIIIIIIIIIIIzXiiiiiXXiiizziiiiiiiiii
+iiiiiziiiiiiiiiiiiIiIIIIIIIIIIIIIIIIIIIIIjIiiiiiiizziziiiiiiiiii
+ziziziziiiiiiiiiziiIIIIIIIIIIIIIIIIIIIIIIIiiiiiiiiiXiiiiiiiiiizi
+iziziziiiiiiiiiXXiIiIIIIIIIIIIIIIIIIIIIIIIIiiiiiiiiiiiiiiiiiiiiz
+zzzzzzziziiiiiiiiiiIiIIIIIIIIIzIIIIIIIIIIIiiiiiiiiiiiiiiiiiizizz
+zzzzzziiiiiiiiiiiiIIIIIIIIIIIIzIIIIIIIIIIzziiiiiiiiiiiiiiiiiiziz
+XzzzzzziiiiiiiiiiiiIIIIIIIIIIIIIIIIIIIIIIIiiiiiiiiiiiiiiiiiiuuzX
+XzzzzziziiiiiiiiiiIiIIIIIIIIIIIIIIIIIIIIIiiiiiXiiiiiiiiiiiiiizuz
+zzzzzzziziiiiiiiiiiIiIIIIIIIIIIIIIIIIIIIiiiiiXXiiiiiiiiiiiiizzzX
+zzzzXXiziiiiiiiiiiIiIIIjIIIIIIIIIIIIIIIIIiiiiXXiiiiiiiiiiiiiizXX
+zzzzzXziziiiiiiiXiiiiIIIIIIIIIIIIIIIIIIIiIiiiiXiiiiiiiiiiizizzzz
+zzzzzziziiiiiiiXXXziIIIIIIIIIIIIIIXzIIIIIiiiiuuiiiiiiiiiiiizizzz
+zzzzzzziziiiiiiiiiziiiiIiIIzIIIIiIIIiIiIiiiuuiiiiiziziiizizizzzz
+zuuzzziiiiiiiiiiiiiiIiIiIIIzIIIIIiIIIIIIIiiiiiiiiiiXXiiiizizzzzz
+zzzuuiziiiiXXiiiiiiiiziiiIiIiIiIiIiIiIiIiiiiiiiiiiuizizizizzzzzz
+zzzzuuiiiiiiziiiiiiiIziiIiIzziIiIizzIIIiIiiiiiiiuuiziiizizizizXX
+zzzzziuuiiiiiiiiiiiiiiiiiiiiXiiiiiiiiiiIiiiiiiuuzizizizizizzzzzz
+zzzziziiuiiiiiiiiiiiiiiiiiIiIiIiiiIiIiIiiziiiiiiiziiiziiizizzzzz
+zzzzXiziiiiiiiiiiiiiiiiiizXiiIiiiiiiizziXXiiiiiiiiziziXXzizzzzzz
+izizZiiiiiiiiiiiiiiiXiiiIiIiIiIiIiIiIiXiiiiiiiiiiiiiiiiiiiizizzz
+zzziziiiiiiiiuuiiiiXXiijiIiIiIiIiIiIiiiiiiiiiiiiizzizizizizizzXz
+zziziiiiiiiiiiiuiiiiiiIiIIIIIIIIIIIIIiIiiiiiiiiiiiziiiiiiziziziz
+zzziziiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIiIiiiiiiiiiiiiuiiizizizizizz
+izXXiiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIIIiIiiiiiiiiiuuiiiiiiiiizXziz
+zzzXziiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIiIiiiiiiiiuuiiiiiiiizuuZZzzz
+zziziiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIIIiIiiiiiiiiiiiiiiiiiiziuuziz
+zzziziiiiiiiiiiiiiiiiiiIIIIIIIIIIIIIIIiiiiiiiiiiiiiiiizizizzzuzz
+iziziiiiiiizziiiiiiiiiIiIIIIIIIIIzzIIIIiiiiiiiiiiiiiiiiXXzizizzz
+zzzzziiiiiiiziiiiiiiiiiiiIiIIIIjIIIIiIiiiiiiiiiiiiiiiiXXzzzzzzzz
+zziziziiiiiiiiiiiiiiiiiiIiIIIIIIIIIIIiIiiiiiiiiiiiiiiiiiizizzzzz
+zzzzziiiiiiiiiiiiiiiiiiiiIiIIIIIIIIIiIiiiiiiiiiiiiiizzzizizzzzzz
+zzzziiiiiiiizziiiiiiiiiiIiIiIIIIIIIIIiIiiiiiiiiiiiiiizizizizzzzz
+
+# a dark, wide oak for the edge of the wood
+sprite tree_c
+size 32 40
+frame base
+................................
+.............mmmmmm.............
+............m000909m............
+...........m00090999m...........
+..........m0909999898m..........
+......mmmm000909989888mmmm......
+.....m00009099998888887099m.....
+....m0000009999898888779099m....
+...m009099998988887877798988m...
+..m00909999998888787777998988m..
+.m0099998788888877777779888878m.
+.m0909989778888787777778888787m.
+.m9989888878787777777788787777m.
+.m9998988887877777777888878777m.
+.m7988887877777777778878777777m.
+.m7788878777777777788887777777m.
+.m0778777777777887887777777779m.
+m000778777777798887777777777988m
+m099977777777000909777777778887m
+09999877777000090999977777988887
+99998800990090999999880099887777
+99980009000009099998888909988777
+79800099909099998988887999888777
+m880099900090998988888879888877m
+m790998999998988888877778888777m
+.m0998980999989888878777888777m.
+.m9988889989888888777777787777m.
+.m7898877998988887777777877777m.
+..m7lll7lll7lll7lll7lll7lll7lm..
+..ml7l7l7l7l7l7l7l7l7l7l7l7l7m..
+...ml7lll7lll7lll7lll7lll7llm...
+....mm7l7l7l7l7l7l7l7l7l7lmm....
+......mmmmm7lll7lll7lmmmmm......
+...........mml7l7l7mm...........
+.............mnUUum.............
+.............mnUUum.............
+.............mnUUum.............
+............mnnUUuum............
+...........mnUUUUUuum...........
+..........mnUumnUumuUm..........
+
+# a fern at the foot of the trees
+sprite fern
+size 16 16
+frame base
+................
+................
+................
+................
+.....ii..ii.....
+....iijiijii....
+...iIijiijiIi...
+....iIijjiIi....
+....iIijjiIi....
+.iiiIIijjiIIiii.
+ijjjIIijjijjjjji
+iiiijIjjjjjjiiii
+iIIiiIjjjjiiiIIi
+.iIIIIjjjjjjIji.
+ijiIjIIjjjjjjiji
+jiiiIIIiiiiiiiij
+
+# brambles too thick to walk through
+sprite thicket
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+....mmmm.mmmm...
+...m9998m9998m..
+..m99998999UU8m.
+.m99998999U88U7m
+.m9988899888887m
+.m8888888888877m
+m98888788887R77m
+m9987R778777r77m
+m9997r778777787m
+m99998UU8UU9988m
+99998U87UURU8887
+99888999U8rU8887
+888R999988888877
+889r998R88887777
+m888888r8877777m
+.m788887777777m.
+..mmm777777mmm..
+.....mmmmmm.....
