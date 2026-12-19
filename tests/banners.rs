@@ -46,6 +46,16 @@ fn assets(extra: &[(&str, &str)]) -> Assets {
         .map(|(p, t)| (p.to_string(), t.to_string()))
         .collect();
     files.extend(sprites());
+    // Only Thornwick and its inn belong to a place here, whatever the real maps say.
+    for (path, text) in files.iter_mut() {
+        if path.starts_with("data/maps/") {
+            *text = text
+                .lines()
+                .filter(|l| !l.starts_with("place = "))
+                .map(|l| format!("{l}\n"))
+                .collect();
+        }
+    }
     for map in ["thornwick", "inn"] {
         let path = format!("data/maps/{map}.toml");
         let f = files.iter_mut().find(|(p, _)| *p == path).unwrap();
