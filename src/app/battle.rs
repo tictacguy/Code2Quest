@@ -901,9 +901,11 @@ impl BattleUi {
 
     /// Screen art pixels per scene pixel when the party is seen from behind: the backdrop
     /// and every figure share it, so they keep their sizes to each other. 1 up to a scene
-    /// 400 pixels tall (1366x768 and 1920x1080 both give about 224), more above.
-    fn behind_zoom(h: i32) -> i32 {
-        (h / 200).max(1)
+    /// 400 pixels tall (1366x768 and 1920x1080 both give about 224) or 720 wide, more only
+    /// when there is room both ways, so a tall narrow window keeps the field wide enough
+    /// for a line of enemies.
+    fn behind_zoom(w: i32, h: i32) -> i32 {
+        (h / 200).min(w / 360).max(1)
     }
 
     /// Where each unit stands on the scene canvas (top-left), and its size.
@@ -1011,7 +1013,7 @@ impl BattleUi {
         let (w, h) = app.surface.size(area);
         let behind = self.seen_from_behind();
         let scale = if h >= tallest + 14 { 1 } else { 2 };
-        let zoom = Self::behind_zoom(h);
+        let zoom = Self::behind_zoom(w, h);
         let (cw, ch) = if behind {
             (w / zoom, h / zoom)
         } else {
@@ -1045,7 +1047,7 @@ impl BattleUi {
                 let sx = (x as usize) % bw;
                 for y in 0..by.max(0) {
                     let sky = px(sx, 0);
-                    c.set(x, y, if behind { deep_sky(sky, x, y, by) } else { sky });
+                    c.set(x, y, deep_sky(sky, x, y, by));
                 }
                 // Ground rows: a band of the backdrop's lowest rows, repeated.
                 for y in (by + bh - 2)..ch {
@@ -1074,6 +1076,8 @@ impl BattleUi {
                 }
             }
         }
+
+        unflatten_sky(&mut c, stage(ch, behind).0);
 
         let pos = self.layout(app, cw, ch);
         let target = self.targeted();
@@ -1251,18 +1255,20 @@ impl BattleUi {
                 INK,
             );
         }
-        if behind {
-            if zoom == 1 {
-                return c;
-            }
+        let horizon = stage(ch, behind).0;
+        let mut out = if behind && zoom > 1 {
             let mut out = Canvas::new(w.max(1) as usize, h.max(1) as usize, INK);
             out.blit(&c.scaled(zoom as usize), 0, 0);
             out
-        } else if scale == 2 {
+        } else if !behind && scale == 2 {
             c.half()
         } else {
             c
-        }
+        };
+        // Halving evens out the dots: break up again whatever sky came out flat.
+        let sky = horizon * out.height as i32 / ch.max(1);
+        unflatten_sky(&mut out, sky);
+        out
     }
 
     fn draw_party(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -1523,10 +1529,91 @@ fn ellipse(
     }
 }
 
-/// The sky above a backdrop seen from behind: its own top colour at the horizon, darkening
+const BAYER: [[i32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+
+/// No row of sky stands flat. Each run of rows above `horizon` that are all one colour (a
+/// band of the backdrop's own sky, or the top of the gradient) is broken up by an ordered
+/// dither toward the colour above it, or below it, nearer the edge it is closer to: thickest
+/// at the edges, thinnest in the middle, never none.
+fn unflatten_sky(c: &mut Canvas, horizon: i32) {
+    let rows = (horizon.max(0) as usize).min(c.height);
+    if c.width < 2 {
+        return;
+    }
+    let flat: Vec<Option<Rgb>> = (0..rows)
+        .map(|y| {
+            let first = c.get(0, y);
+            (0..c.width).all(|x| c.get(x, y) == first).then_some(first)
+        })
+        .collect();
+    // A colour a little off `c`: darker toward the night, or lighter if it is that already.
+    let near = |c: Rgb, by: f32| {
+        let darker = c.lerp(Rgb(0x0c, 0x10, 0x26), by);
+        if darker != c {
+            darker
+        } else {
+            c.lerp(Rgb(0x3a, 0x44, 0x70), by)
+        }
+    };
+    // The neighbours as they were, before any band took dots from them.
+    let orig = c.clone();
+    let mut y0 = 0;
+    while y0 < rows {
+        let Some(colour) = flat[y0] else {
+            y0 += 1;
+            continue;
+        };
+        let mut y1 = y0 + 1;
+        while y1 < rows && flat[y1] == Some(colour) {
+            y1 += 1;
+        }
+        let band = (y1 - y0) as f32;
+        let above: Vec<Rgb> = (0..c.width)
+            .map(|x| {
+                if y0 > 0 {
+                    orig.get(x, y0 - 1)
+                } else {
+                    near(colour, 0.2)
+                }
+            })
+            .collect();
+        let below: Vec<Rgb> = (0..c.width)
+            .map(|x| {
+                if y1 < c.height {
+                    orig.get(x, y1)
+                } else {
+                    near(colour, 0.2)
+                }
+            })
+            .collect();
+        for y in y0..y1 {
+            let p = (y - y0) as f32 / band.max(1.0);
+            let (toward, amount) = if p < 0.5 {
+                (&above, 0.5 - p)
+            } else {
+                (&below, p - 0.5 + 1.0 / band.max(1.0))
+            };
+            // At least one dot in every four, whichever row of the pattern this is.
+            let least = BAYER[y % 4].iter().min().copied().unwrap_or(0) + 1;
+            let level = ((amount * 16.0) as i32).max(least);
+            for x in 0..c.width {
+                let other = if toward[x] == colour {
+                    near(colour, 0.12)
+                } else {
+                    toward[x]
+                };
+                if BAYER[y % 4][x % 4] < level {
+                    c.set(x as i32, y as i32, other);
+                }
+            }
+        }
+        y0 = y1;
+    }
+}
+
+/// The sky above a backdrop: its own top colour where it ends, darkening
 /// upwards in four steps blended by a 4x4 ordered dither.
 fn deep_sky(base: Rgb, x: i32, y: i32, horizon: i32) -> Rgb {
-    const BAYER: [[i32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
     let up = 64 * (horizon - y).max(0) / horizon.max(1);
     let step =
         up / 16 + i32::from(up % 16 > BAYER[y.rem_euclid(4) as usize][x.rem_euclid(4) as usize]);
@@ -1542,37 +1629,14 @@ mod tests {
     use crate::input::Keymap;
     use crate::render::Art;
 
-    /// The demo party in a battle with `n` gnawers, with plain sprites from behind for every
-    /// class when `backs` holds.
+    /// The demo party in a battle with `n` gnawers, seen from behind with the art's own
+    /// backs when `backs` holds, else from the side as without them.
     fn battle(backs: bool, n: usize) -> (App, BattleUi) {
-        let mut files: Vec<(String, String)> = Assets::embedded()
+        let files: Vec<(String, String)> = Assets::embedded()
             .under("", "")
+            .filter(|(_, t)| backs || !t.contains("\nsprite back_"))
             .map(|(p, t)| (p.to_string(), t.to_string()))
             .collect();
-        if backs {
-            let classes = [
-                "warrior",
-                "mage",
-                "priest",
-                "thief",
-                "merchant",
-                "martial_artist",
-            ];
-            let rows = "m".repeat(24) + "\n";
-            let text: String = classes
-                .iter()
-                .chain(&["ranger", "paladin"])
-                .map(|c| {
-                    let frame = |f: &str| format!("frame {f}\n{}", rows.repeat(40));
-                    format!(
-                        "sprite back_{c}\nsize 24 40\n{}{}",
-                        frame("idle_0"),
-                        frame("idle_1")
-                    )
-                })
-                .collect();
-            files.push(("assets/sprites/characters/backs_test.sprite".into(), text));
-        }
         let a = Assets::from_files(files);
         let art = Art::load(&a).unwrap();
         let content = Content::load(&a, &art).unwrap();
@@ -1634,6 +1698,36 @@ mod tests {
                         !same_rank || !overlap(pos[*i], pos[*j]),
                         "enemies overlap on {cw}x{ch}"
                     );
+                }
+            }
+        }
+    }
+
+    /// The sky never stands flat: by day and by night, from behind and from the side, on
+    /// wide, tall and small screens, every row of the scene above the horizon has more than
+    /// one colour, up to the top edge.
+    #[test]
+    fn no_row_of_sky_is_a_single_colour() {
+        // Cells for 1366x768, 1920x1080, a tall 1080x1350 window, and 80x24.
+        let screens = [(227, 64), (320, 90), (180, 112), (80, 24)];
+        for backs in [true, false] {
+            for hour in [12, 23] {
+                let (mut app, _) = battle(backs, 3);
+                app.session.as_mut().unwrap().g.time = crate::game::GameTime(hour * 60);
+                let foes = vec!["gnawer".to_string(); 3];
+                let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
+                app.surface.set_cell_size((6, 12));
+                for (w, h) in screens {
+                    let c = b.scene_canvas(&app, Rect::new(0, 0, w, h));
+                    let horizon = stage(c.height as i32, b.seen_from_behind()).0;
+                    for y in 0..horizon.max(0) as usize {
+                        let first = c.get(0, y);
+                        let flat = (0..c.width).all(|x| c.get(x, y) == first);
+                        assert!(
+                            !flat,
+                            "row {y} flat at {w}x{h}, hour {hour}, from behind {backs}"
+                        );
+                    }
                 }
             }
         }
