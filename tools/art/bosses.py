@@ -6,6 +6,7 @@ when its life drops under a third. Each is one draw(pose, t) with pose in idle, 
 and t the beat (0 or 1). Arenas are bd_<boss id>: a 64x40 scene made 104 high like every
 battle backdrop (see wilds.tall), repeated across the screen, one frame named base. Flat shading in bands, ink outlines (K), light from the top left."""
 import math
+import random
 
 from common import sprite_text
 from shapes import Canvas, layered
@@ -582,13 +583,13 @@ W, H = 64, 40
 TAU = 2 * math.pi
 
 
-def wave(x, parts):
-    return sum(a * math.sin(TAU * k * x / W + p) for k, a, p in parts)
+def wave(x, parts, w=W):
+    return sum(a * math.sin(TAU * k * x / w + p) for k, a, p in parts)
 
 
 def band(c, y0, y1, k1, k2=None):
     for y in range(y0, y1):
-        for x in range(W):
+        for x in range(c.w):
             c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
 
 
@@ -718,43 +719,55 @@ def bd_rootmother():
     return c
 
 
+DUSK_W = 256     # the high pasture is one screen wide, so its rocks and peaks do not repeat on screen
+
+
 def bd_greymane():
     """The high pasture at dusk: a violet sky going amber at the horizon, the first stars, the far
     downs dark against it, grey rocks and long grass where the pack leader waits."""
-    c = Canvas(W, H)
+    w = DUSK_W
+    rnd = random.Random(7)
+    c = Canvas(w, H)
     for y, (k1, k2) in enumerate([('p', None)] * 4 + [('p', 'P')] * 3 + [('P', None)] * 4 + [('P', 'R')] * 2
                                  + [('R', 'o')] * 2 + [('o', 'O')] * 2 + [('O', None)] * 3):
         band(c, y, y + 1, k1, k2)
-    for (x, y) in ((6, 2), (22, 5), (40, 1), (55, 4), (31, 8), (61, 9)):
+    for _ in range(24):
+        x, y = rnd.randrange(w), rnd.randrange(10)
         c.put(x, y, 'v' if y > 5 else 'W')
-    for x in range(W):                                             # far downs, dark on the light
-        h = round(17 + wave(x, [(1, 2.2, .4), (2, 1.3, 1.6), (4, .5, .2)]))
-        for y in range(h, 26):
+    far = [(3, 2.2, .4), (5, 1.3, 1.6), (11, .7, .2), (1, 1.5, 2.6)]
+    for x in range(w):                                             # far downs and a few peaks, dark on the light
+        peak = sum(max(0, 6 - abs(x - px) * .45) for px in (52, 168, 214))
+        h = round(17 + wave(x, far, w) - peak)
+        for y in range(max(0, h), 26):
             c.put(x, y, 'b')
-    for x in range(W):
-        h = round(23 + wave(x, [(1, 1.6, 2.2), (3, 1.0, .3)]))
+    for x in range(w):
+        h = round(23 + wave(x, [(4, 1.6, 2.2), (9, 1.0, .3), (17, .4, 1)], w))
         for y in range(h, 30):
             c.put(x, y, 'g')
         c.put(x, h, 'G')
-    rocks = Canvas(W, H)
-    for pts in ([(4, 31), (7, 24), (13, 22), (17, 26), (18, 31)], [(40, 31), (43, 26), (48, 25), (51, 31)]):
+    rocks = Canvas(w, H)
+    for pts in ([(4, 31), (7, 24), (13, 22), (17, 26), (18, 31)], [(20, 31), (22, 28), (25, 31)],
+                [(70, 31), (73, 26), (78, 25), (81, 31)],
+                [(130, 31), (133, 22), (139, 19), (146, 21), (150, 26), (152, 31)], [(154, 31), (156, 28), (160, 31)],
+                [(200, 31), (202, 27), (206, 27), (208, 31)], [(236, 31), (240, 25), (247, 24), (251, 31)]):
         rocks.poly(pts, ['1', '2', '3'], lx=-.2, ly=-.4, bias=-.25)
+    rocks.line(140, 21, 141, 29, '1')
     rocks.outline('K')
     for y in range(H):
-        for x in range(W):
+        for x in range(w):
             if rocks.g[y][x] != '.':
                 c.g[y][x] = rocks.g[y][x]
     band(c, 30, H, 'G')
-    for x in range(W):                                             # long grass, lit amber at the tips
+    for x in range(w):                                             # long grass, lit amber at the tips
         for k in range(3):
-            if (x * 7 + k * 5) % 3 == 0:
-                hgt = 3 + (x * 5 + k) % 4
+            if rnd.random() < .18:
+                hgt = 3 + rnd.randrange(4)
                 y0 = 30 + k * 3
                 c.line(x, y0 + hgt, x, y0, 'h')
-                c.put(x, y0, 'o' if (x + k) % 2 else 'O')
+                c.put(x, y0, 'o' if rnd.random() < .5 else 'O')
     for y in range(31, H):
-        for x in range(W):
-            if (x * 11 + y * 7) % 13 == 0:
+        for x in range(w):
+            if rnd.random() < .08:
                 c.put(x, y, 'g')
     return c
 
@@ -853,12 +866,14 @@ def above_hollow(c):
 
 def above_dusk(c):
     """Night coming down over the high pasture: indigo to plum, the first stars."""
+    rnd = random.Random(11)
     for y in range(OY):
-        for x in range(W):
+        for x in range(c.w):
             k1, k2 = ('b', None) if y < 18 else ('b', 'p') if y < 30 else ('p', None)
             c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
-    for (x, y) in ((5, 8), (17, 3), (29, 14), (41, 6), (53, 11), (61, 2), (11, 22), (36, 26), (58, 34), (24, 38)):
-        c.put(x, y, 'W' if (x + y) % 3 else 'C')
+    for _ in range(c.w // 6):
+        x, y = rnd.randrange(c.w), rnd.randrange(OY - 2)
+        c.put(x, y, 'W' if rnd.random() < .6 else 'C')
 
 
 def tall_arena(name):
@@ -892,6 +907,7 @@ def sprites():
     for path, name, draw, arena, note in CAST:
         out.append((path, sprite_text(name, N, N, frames(draw),
                                       note + '\nFrames: idle_0 idle_1, act_0 act_1, hit, final_0 final_1 (under a third of life).')))
-        out.append((BACKDROPS, sprite_text(f'bd_{name}', W, TALL, [('base', tall_arena(name).g)],
+        bd = tall_arena(name)
+        out.append((BACKDROPS, sprite_text(f'bd_{name}', bd.w, TALL, [('base', bd.g)],
                                            f'the arena of {name}: ' + arena.__doc__.split(':', 1)[1].strip().split('.')[0])))
     return out
