@@ -329,7 +329,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Tally Stone, Glass Scale, Kingfisher Bow, Weirkeeper's Gauntlets, Weirmaw Scale, Tallyman's Charm | Pietra di conto, Scaglia di vetro, Arco del martin pescatore, Guanti del guardiano della chiusa, Scaglia delle Fauci, Amuleto del contatore |
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
-## Decisioni di Tommaso (2026-12-19)
+## Scelte fissate (2026-12-19)
 1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Re Pentolone Grubb".
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
