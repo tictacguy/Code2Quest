@@ -20,8 +20,9 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
-monsters and Old Greymane) and `wilds` (the open world's scenery tiles and battle backdrops, by
-day and by night). With no group, all of them.
+monsters and Old Greymane), `wilds` (the open world's scenery tiles and battle backdrops, by
+day and by night) and `banners` (place banners and emblems, in `assets/sprites/ui/`). With no
+group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -44,6 +45,8 @@ are left alone.
 - `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
   statue, with night frames where they shine; the marsh mill, the dry stone wall, reeds and
   sheep; and the backdrops of the downs, the marsh and the pastures, by day and by night.
+- `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
+  the place emblems.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
