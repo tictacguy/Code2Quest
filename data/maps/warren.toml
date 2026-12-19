@@ -4,6 +4,7 @@ id = "warren"
 name = "Mudscrap Warren"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "warren"
 music = "cave"
 encounters = "warren"
 dark = true

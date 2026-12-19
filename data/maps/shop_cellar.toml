@@ -4,6 +4,7 @@ id = "shop_cellar"
 name = "Pell's Cellar"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 
 grid = '''

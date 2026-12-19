@@ -4,6 +4,7 @@ id = "inn"
 name = "The Barley & Bell"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 inn_return = [9, 4]
 exit = { at = [0, 0], to = "thornwick", pos = [5, 7] }

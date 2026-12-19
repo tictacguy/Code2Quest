@@ -4,6 +4,7 @@ id = "rootmother_hollow"
 name = "The Hollow Wood"
 kind = "overworld"
 region = "Thornwick Vale"
+place = "hollow_wood"
 music = "hollow"
 encounters = "hollow"
 exit = { at = [0, 0], to = "vale", pos = [39, 29] }

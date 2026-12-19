@@ -7,3 +7,28 @@
 # emblem = "thornwick"   # a 32x32 frame of emblems.sprite
 #
 # The Italian goes in data/lang/it/places.toml, with the name only.
+
+[thornwick]
+name = "Thornwick"
+frame = "village"
+emblem = "thornwick"
+
+[sunken_archive]
+name = "Sunken Archive"
+frame = "dungeon"
+emblem = "sunken_archive"
+
+[warren]
+name = "Mudscrap Warren"
+frame = "dungeon"
+emblem = "warren"
+
+[hollow_wood]
+name = "The Hollow Wood"
+frame = "wild"
+emblem = "hollow_wood"
+
+[saltmere]
+name = "Saltmere"
+frame = "village"
+emblem = "saltmere"

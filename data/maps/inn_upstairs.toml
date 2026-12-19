@@ -4,6 +4,7 @@ id = "inn_upstairs"
 name = "Barley & Bell, upstairs"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 
 grid = '''

@@ -4,6 +4,7 @@ id = "archive_1"
 name = "Sunken Archive, Reading Rooms"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "sunken_archive"
 music = "archive"
 encounters = "archive"
 dark = true

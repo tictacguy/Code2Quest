@@ -4,6 +4,7 @@ id = "farm"
 name = "Dunstan's Farmhouse"
 kind = "interior"
 region = "Thornwick Vale"
+place = "thornwick"
 music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [37, 21] }
 
