@@ -1,0 +1,39 @@
+# A farmhouse: a stone kitchen with a long table, the beds by the far wall.
+
+id = "farm"
+name = "Farmhouse"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+
+grid = '''
+############
+#o#C#&#C#o##
+#0,,,,,,.bb#
+#,h,T,h,...#
+#x,,,,,,123#
+#xx.....789#
+#00..P.....#
+#####_######
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"," = "floor_stone"
+"." = "floor_wood"
+"0" = "barrel"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"C" = "cupboard"
+"P" = "plant"
+"T" = "table_set"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair"
+"o" = "window"
+"x" = "crate"

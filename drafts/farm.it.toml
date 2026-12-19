@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/farm.toml. Solo id e testi: il resto viene dal file inglese.
+id = "farm"
+name = "Fattoria"
+region = "Valle di Thornwick"
