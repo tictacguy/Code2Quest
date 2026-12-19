@@ -18,18 +18,19 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 
 | | |
 |---|---|
-| ![Saltmere, the harbour town, in summer](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look](docs/images/creator.png) |
-| ![Thornwick by day](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
-| ![A battle against three gnawers](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
+| ![Arriving in Saltmere, the harbour town, under its sign](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look and hair](docs/images/creator.png) |
+| ![Thornwick by day: the square with its statue and well, and the villagers about](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
+| ![A battle against three gnawers, seen from behind the party](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
 
 Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
 ## Features
 
 - **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
-- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The guardian of the old archive notices your habits and adapts, and tells you when it does.
+- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops and inns, and turn-based battles seen from behind the party, with bosses in arenas of their own. The guardian of the old archive notices your habits and adapts, and tells you when it does.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
+- **A village with a day of its own.** People take short walks, stay at their work and go home to sleep at night, and almost anything you face has something to say when you look at it.
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.
 - **Generated dungeons** that keep their layout: same seed, same floors, and opened chests stay open.
 - **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
