@@ -4,7 +4,7 @@
 
 [[enemy]]
 id = "mudscrap_king"
-name = "Pot-King Grubb"
+name = "Skarrow"
 sprite = "mudscrap"
 recolor = [["3", "Y"], ["4", "L"], ["2", "y"]]
 level = 7
@@ -27,11 +27,11 @@ steal = "fire_flask"
 species = "Goblin"
 habitat = "The hoard room of the Mudscrap Warren"
 diet = "The best of every sack"
-description = "The self-crowned king of the Mudscraps, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
+description = "Skarrow, King of Scrap: the self-crowned king of the Mudscraps, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
 
 [[enemy]]
 id = "archive_warden"
-name = "Archive Warden"
+name = "Orrimund"
 sprite = "archive_warden"
 level = 10
 hp = 480
@@ -60,11 +60,11 @@ drops = [{ item = "kindling_feather", chance = 1.0 }]
 species = "Construct"
 habitat = "The vault at the bottom of the Sunken Archive"
 diet = "None"
-description = "A tower of stone tablets bound with bronze, built to guard the First Codex Leaf. Its single rune eye reads whoever stands before it. It learns, a little, from every fight."
+description = "Orrimund, Keeper of the First Leaf: a tower of stone tablets bound with bronze, built to guard the First Codex Leaf. Its single rune eye reads whoever stands before it. It learns, a little, from every fight."
 
 [[enemy]]
 id = "rootmother"
-name = "Rootmother"
+name = "Vaedris"
 sprite = "rootmother"
 level = 13
 hp = 950
@@ -93,4 +93,4 @@ drops = [{ item = "tonic", chance = 1.0 }]
 species = "Spirit"
 habitat = "The hollow wood, at night"
 diet = "Rain, rot and time"
-description = "The oldest thing in the Vale: a hollow stump spirit with moss for hair and lanterns for eyes. She is not cruel. She is testing whether you are worth what she knows."
+description = "Vaedris, Lantern of the Deep Roots, the oldest thing in the Vale: a hollow stump spirit with moss for hair and lanterns for eyes. She is not cruel. She is testing whether you are worth what she knows."

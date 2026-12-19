@@ -41,6 +41,8 @@ use std::path::PathBuf;
 
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
+/// Real seconds a game day lasts while the party is on the map: 22 minutes.
+pub const DAY_SECONDS: u64 = 22 * 60;
 
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
@@ -199,6 +201,9 @@ pub struct Walk {
 
 pub const STEP_FRAMES: u32 = 5;
 
+/// Frames a new scene takes to come out of black: 0.3 s.
+pub const REVEAL_FRAMES: u32 = 9;
+
 /// The smallest screen, in cells, that every layout is made for.
 pub const MIN_SIZE: (u16, u16) = (80, 24);
 
@@ -216,9 +221,23 @@ pub struct Session {
     pub last_autosave: u64,
     /// Time of day the map was last laid out for (NPC schedules).
     pub phase: crate::game::DayPhase,
+    /// The part of a game minute already played on the map, in `DAY_SECONDS * FPS` parts
+    /// of a day; not saved.
+    pub clock: u64,
 }
 
 impl Session {
+    /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
+    /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
+    /// hidden; walking adds nothing of its own.
+    pub fn run_clock(&mut self) {
+        const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
+        self.clock += crate::game::time::MINUTES_PER_DAY;
+        let minutes = self.clock / DAY_FRAMES;
+        self.clock %= DAY_FRAMES;
+        self.g.time.advance(minutes);
+    }
+
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
@@ -233,6 +252,7 @@ impl Session {
             frames: 0,
             last_autosave: 0,
             phase,
+            clock: 0,
         }
     }
 
@@ -561,6 +581,9 @@ pub struct App {
     pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
     /// What the page should do next, online; it takes it when it reads it.
     pub page_ask: Option<PageAsk>,
+    /// The frame a new scene (another map, a battle, the map after it) started coming out
+    /// of black on.
+    reveal: Option<u64>,
 }
 
 impl App {
@@ -583,6 +606,7 @@ impl App {
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
             page_ask: None,
+            reveal: None,
         }
     }
 
@@ -734,7 +758,12 @@ impl App {
             self.quit = true;
             return;
         };
+        let battle = matches!(top, Mode::Battle(_));
         let flow = f(&mut top, self);
+        if battle && !matches!(flow, Flow::Stay) {
+            // Back from a battle: the map comes out of black like a new scene.
+            self.begin_reveal();
+        }
         let reset = std::mem::take(&mut self.reset);
         if reset {
             self.stack.retain(|m| matches!(m, Mode::Explore));
@@ -1078,6 +1107,27 @@ impl App {
         blocking
     }
 
+    /// A new scene is on: show it coming out of black, unless effects are off. Only the
+    /// drawing waits; the game and the keys go on at once.
+    fn begin_reveal(&mut self) {
+        if self.ctx.settings.effects {
+            self.reveal = Some(self.frame);
+        }
+    }
+
+    /// How far the scene has come out of black, out of `REVEAL_FRAMES`, while it is coming.
+    pub fn revealing(&self) -> Option<u32> {
+        let since = self.frame - self.reveal?;
+        (since < u64::from(REVEAL_FRAMES)).then_some(since as u32)
+    }
+
+    /// Draw the scene's part of a transition over its canvas.
+    pub fn reveal_scene(&self, c: &mut crate::render::Canvas) {
+        if let Some(shown) = self.revealing() {
+            c.reveal(shown, REVEAL_FRAMES, crate::ui::INK);
+        }
+    }
+
     pub fn start_battle(
         &mut self,
         enemies: Vec<String>,
@@ -1086,6 +1136,7 @@ impl App {
     ) {
         if let Some(b) = battle::BattleUi::new(self, &enemies, win_flag, backdrop) {
             self.queue.push(Mode::Battle(Box::new(b)));
+            self.begin_reveal();
         }
     }
 
@@ -1109,6 +1160,7 @@ impl App {
         s.g.note("visit", map, content);
         if changed {
             self.autosave(false);
+            self.begin_reveal();
         }
     }
 

@@ -120,7 +120,8 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     };
     let t = &app.ctx.theme;
     let (map_area, side) = layout(area);
-    let canvas = map_canvas(app, s, map_area);
+    let mut canvas = map_canvas(app, s, map_area);
+    app.reveal_scene(&mut canvas);
     app.surface.paint(buf, map_area, &canvas);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),

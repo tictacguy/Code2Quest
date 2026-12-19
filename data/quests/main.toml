@@ -9,7 +9,7 @@ description = "Elder Hal believes the Sunken Archive north of the river holds th
 objectives = [
   { id = "light", text = "Find a way to wake the Archive door", done = "flag:lantern_returned" },
   { id = "door", text = "Open the black door", done = "flag:archive_open" },
-  { id = "warden", text = "Defeat the Archive Warden", done = "flag:warden_down" },
+  { id = "warden", text = "Defeat Orrimund, Keeper of the First Leaf", done = "flag:warden_down" },
   { id = "leaf", text = "Take the First Codex Leaf", done = "item:first_codex_leaf" },
 ]
 reward = { xp = 100, gold = 200 }

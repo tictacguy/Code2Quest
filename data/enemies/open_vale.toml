@@ -100,7 +100,7 @@ description = "A mountain ram with horns like coiled rope. Crag Rams settle ever
 
 [[enemy]]
 id = "greymane"
-name = "Old Greymane"
+name = "Ulfrath"
 sprite = "greymane"
 level = 12
 hp = 660
@@ -120,7 +120,7 @@ drops = [{ item = "kindling_feather", chance = 0.5 }, { item = "tonic", chance =
 species = "Beast"
 habitat = "The high pasture, rarely seen"
 diet = "Whatever the pack brings him first"
-description = "The old leader of the thornwolves, grey from muzzle to tail, with one ear torn away. Herders on the high pasture say he has been old for thirty years. He does not hunt often now. When he does, the pack goes quiet."
+description = "Ulfrath, of Thirty Winters: the old leader of the thornwolves, grey from muzzle to tail, with one ear torn away. Herders on the high pasture say he has been old for thirty years. He does not hunt often now. When he does, the pack goes quiet."
 
 [[enemy]]
 id = "barkstag"

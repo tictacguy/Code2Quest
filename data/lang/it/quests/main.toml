@@ -6,7 +6,7 @@ description = "L'anziano Hal crede che l'Archivio Sommerso, a nord del fiume, cu
 objectives = [
   { id = "light", text = "Trova un modo per risvegliare la porta dell'Archivio" },
   { id = "door", text = "Apri la porta nera" },
-  { id = "warden", text = "Sconfiggi il Guardiano dell'Archivio" },
+  { id = "warden", text = "Sconfiggi Orrimund, Custode del Primo Foglio" },
   { id = "leaf", text = "Prendi il Primo Foglio del Codice" },
 ]
 
