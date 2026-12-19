@@ -55,7 +55,7 @@ Magic is written, not learned from a list. There are twelve First Runes (IGNIS, 
 
 ## The living world
 
-- **Time.** Days have dawn, day, dusk and night, a seven-day week and four seasons. Nights are dark, lit by lamps, windows and the party's lantern, and NPCs follow daily schedules.
+- **Time.** Days have dawn, day, dusk and night, a seven-day week and four seasons. Nights outdoors take cool night colours, lit by lamps and windows; in caves and ruins the party's lantern lights the way, and NPCs follow daily schedules.
 - **Memory.** NPCs remember what the player did that concerns them, when and where. Important memories decide how they greet you and what they say about you.
 - **Gossip.** Each day, news spreads from NPCs who know something to those they talk to, so a deed in one corner of the village reaches the inn a day later.
 - **Trust and reputation.** Each NPC has a trust value; the party has a standing in each place. Dialogue can depend on both.
