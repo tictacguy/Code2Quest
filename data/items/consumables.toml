@@ -36,7 +36,7 @@ use = { cures = ["poison"] }
 id = "clear_drops"
 name = "Clear Drops"
 kind = "consumable"
-description = "Eyewash from the chapel garden. Cures blindness."
+description = "Eyewash from the Warmwell's herb garden. Cures blindness."
 price = 12
 use = { cures = ["blind"] }
 

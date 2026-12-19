@@ -29,11 +29,11 @@ name = "Cupofungo"
 species = "Fungo"
 habitat = "Ombra umida, cantine, le sale allagate dell'Archivio"
 diet = "Marciume, e i sogni di chiunque si addormenti lì vicino"
-description = "Un fungo che si è alzato e si è messo a camminare, e sembra già stufo. Le sue spore fanno addormentare. I guaritori della Cappella ne bollono i cappelli per farne un impiastro che estrae il veleno."
+description = "Un fungo che si è alzato e si è messo a camminare, e sembra già stufo. Le sue spore fanno addormentare. I guaritori della Fonte ne bollono i cappelli per farne un impiastro che estrae il veleno."
 
 [[enemy]]
 id = "mire_wisp"
-name = "Fuoco fatuo della palude"
+name = "Fuoco fatuo"
 species = "Spirito"
 habitat = "La Valle dopo il tramonto, i margini della palude"
 diet = "Olio da lampada, calore, solitudine"

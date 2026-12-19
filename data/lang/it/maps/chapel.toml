@@ -1,10 +1,10 @@
 # Italiano, sopra data/maps/chapel.toml. Solo id e testi: il resto viene dal file inglese.
 id = "chapel"
-name = "Cappella della Lanterna"
+name = "La Fonte"
 region = "Valle di Thornwick"
 
 [[signs]]
 text = [
   "Una pietra consumata incastonata nel muro, più antica del resto. Le lettere sono nella grafia ordinata degli scribi: CUSTODISCI LA LUCE PER CHI VIENE A LEGGERE.",
-  "Sotto, più recente e molto più rozza: E PER TUTTI GLI ALTRI. I primi custodi della cappella non erano d'accordo con gli scribi su tutto.",
+  "Sotto, più recente e molto più rozza: E PER TUTTI GLI ALTRI. I primi custodi dei bagni non erano d'accordo con gli scribi su tutto.",
 ]
