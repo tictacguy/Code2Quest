@@ -246,7 +246,8 @@ def lamp():
 # ---------- trees: round puffs, cool violet shade ----------
 # The crown is drawn on the canopy keys (7 8 9 0), so biomes and the night can colour
 # trees apart from the grass.
-def tree(seed, fruit):
+def tree(seed, fruit=None, count=9):
+    """fruit: the two keys of each fruit, lit side first, or None."""
     W, H = 32, 40
     r = random.Random(seed)
     g = grid(W, H)
@@ -292,12 +293,12 @@ def tree(seed, fruit):
         if y > 27 and ny > .2 and g[y][x] in '78':
             g[y][x] = 'l' if bayer(x, y) < .6 else '7'
     if fruit:
-        for _ in range(9):
+        for _ in range(count):
             pts = list(owner.items())
             (x, y), (i, nx, ny, d) = r.choice(pts)
             if d < .8 and 0 < x < W - 1 and y < 29:
-                g[y][x] = 'L'
-                g[y][x + 1] = 'Y'
+                g[y][x] = fruit[0]
+                g[y][x + 1] = fruit[1]
                 if y + 1 < H:
                     g[y + 1][x] = 'Y'
     else:
@@ -535,8 +536,10 @@ def sprites():
         (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
-        (TERRAIN, sprite_text('tree_a', 32, 40, tree(1, False), 'round summer trees with violet shade')),
-        (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, True))),
+        (TERRAIN, sprite_text('tree_a', 32, 40, tree(1), 'round summer trees with violet shade')),
+        (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
+        (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
+                              'an apple tree for the orchards, the same crown hung with red apples')),
         (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
         (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
         (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
