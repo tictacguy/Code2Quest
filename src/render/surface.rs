@@ -130,6 +130,16 @@ impl Surface {
         self.layers.borrow_mut().push(Layer { area, zoom, canvas });
     }
 
+    /// Darken every image painted so far that lies wholly inside `area`, by `amount` toward
+    /// black (0 leaves them, 1 makes them black): the world behind a window over it.
+    pub fn dim(&self, area: Rect, amount: f32) {
+        for layer in self.layers.borrow_mut().iter_mut() {
+            if area.intersection(layer.area) == layer.area {
+                layer.canvas.tint(crate::render::Rgb(0, 0, 0), amount);
+            }
+        }
+    }
+
     /// The images painted since the last call, bottom first.
     pub fn take_layers(&self) -> Vec<Layer> {
         std::mem::take(&mut self.layers.borrow_mut())

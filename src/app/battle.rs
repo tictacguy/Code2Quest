@@ -131,12 +131,14 @@ impl BattleUi {
             g.saw_enemy(e);
         }
         let art = &app.ctx.art;
+        // Each member's own sprite from behind, `back_<id>`, else their class's.
         let backs: Vec<Option<String>> = party
             .iter()
             .map(|u| {
                 let class = &g.party.iter().find(|c| c.id == u.id)?.class;
-                let id = format!("back_{class}");
-                art.sprite(&id).is_some().then_some(id)
+                [format!("back_{}", u.id), format!("back_{class}")]
+                    .into_iter()
+                    .find(|id| art.sprite(id).is_some())
             })
             .collect();
         let seed = g.rng.next_u64();
@@ -1807,11 +1809,19 @@ mod tests {
     /// The demo party in a battle with `n` gnawers, seen from behind with the art's own
     /// backs when `backs` holds, else from the side as without them.
     fn battle(backs: bool, n: usize) -> (App, BattleUi) {
-        let files: Vec<(String, String)> = Assets::embedded()
+        battle_with(backs, n, None)
+    }
+
+    /// As `battle`, with one more sprite file in the art.
+    fn battle_with(backs: bool, n: usize, extra: Option<String>) -> (App, BattleUi) {
+        let mut files: Vec<(String, String)> = Assets::embedded()
             .under("", "")
             .filter(|(_, t)| backs || !t.contains("\nsprite back_"))
             .map(|(p, t)| (p.to_string(), t.to_string()))
             .collect();
+        if let Some(sprite) = extra {
+            files.push(("assets/sprites/extra.sprite".into(), sprite));
+        }
         let a = Assets::from_files(files);
         let art = Art::load(&a).unwrap();
         let content = Content::load(&a, &art).unwrap();
@@ -1864,6 +1874,42 @@ mod tests {
                     "{cw}x{ch}: a quarter of the width or more"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn a_member_with_their_own_back_uses_it_and_the_rest_their_class() {
+        let class = |b: &BattleUi, app: &App, id: &str| {
+            let g = &app.session.as_ref().unwrap().g;
+            let c = g.party.iter().find(|c| c.id == id).unwrap();
+            let k = b.b.units.iter().position(|u| u.id == id).unwrap();
+            (b.backs[k].clone(), format!("back_{}", c.class))
+        };
+        // Today's art: every member from behind as their class.
+        let (app, b) = battle(true, 1);
+        for u in b.b.side(Side::Party) {
+            let id = b.b.units[u].id.clone();
+            let (back, of_class) = class(&b, &app, &id);
+            assert_eq!(back, Some(of_class), "{id}");
+        }
+        // With a `back_ilka` in the art, Ilka's back is that one; the others keep their class's.
+        let rows = format!("{}\n", "W".repeat(24)).repeat(40);
+        let sprite =
+            format!("sprite back_ilka\nsize 24 40\nframe idle_0\n{rows}frame idle_1\n{rows}");
+        let (app, b) = battle_with(true, 1, Some(sprite));
+        assert!(
+            b.b.units.iter().any(|u| u.id == "ilka"),
+            "Ilka is in the party"
+        );
+        for u in b.b.side(Side::Party) {
+            let id = b.b.units[u].id.clone();
+            let (back, of_class) = class(&b, &app, &id);
+            let want = if id == "ilka" {
+                "back_ilka".to_string()
+            } else {
+                of_class
+            };
+            assert_eq!(back, Some(want), "{id}");
         }
     }
 

@@ -89,6 +89,9 @@ pub struct Content {
     pub lang: Lang,
     /// Texts the player reads that are still in English in this language.
     pub untranslated: usize,
+    /// What the party reads on examining a kind of tile, by tile id, from
+    /// `data/examine.toml`. A sign at the very spot comes first.
+    pub examine: BTreeMap<String, Vec<String>>,
 }
 
 /// The maps' layout. When a map is redrawn so that old positions no longer mean the same
@@ -411,6 +414,26 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
+                (_, "examine.toml") => {
+                    /// `[tiles.<id>]` with the `text` to show for that kind of tile.
+                    #[derive(Deserialize)]
+                    #[serde(deny_unknown_fields)]
+                    struct ExamineFile {
+                        #[serde(default)]
+                        tiles: BTreeMap<String, Examine>,
+                    }
+                    #[derive(Deserialize)]
+                    #[serde(deny_unknown_fields)]
+                    struct Examine {
+                        text: Vec<String>,
+                    }
+                    match toml::from_str::<ExamineFile>(text) {
+                        Ok(f) => {
+                            c.examine = f.tiles.into_iter().map(|(k, v)| (k, v.text)).collect();
+                        }
+                        Err(e) => errors.push(format!("{path}: {e}")),
+                    }
+                }
                 (_, "tiles.toml") => match toml::from_str::<TilesFile>(text) {
                     Ok(f) => {
                         c.tiles.extend(f.tile);
@@ -512,6 +535,16 @@ impl Content {
 
     fn validate(&self, art: &Art, errors: &mut Vec<String>) {
         let mut err = |e: String| errors.push(e);
+        for (id, text) in &self.examine {
+            if !self.tiles.iter().any(|t| &t.id == id) {
+                err(format!("data/examine.toml: {id} is not a tile"));
+            }
+            if text.is_empty() || text.iter().any(|l| l.trim().is_empty()) {
+                err(format!(
+                    "data/examine.toml: {id} needs its text, with no empty line"
+                ));
+            }
+        }
         let sprite = |name: &str| art.sprite(name).is_some();
 
         let mut class_ids = BTreeSet::new();
