@@ -199,7 +199,14 @@ pub struct Walk {
     pub then: Option<(String, i32, i32)>,
 }
 
-pub const STEP_FRAMES: u32 = 5;
+/// Frames one step takes. Out on the open land, where distances are long, the party walks
+/// slower; in towns, interiors and dungeons a step is quick.
+pub fn step_frames(kind: crate::content::MapKind) -> u32 {
+    match kind {
+        crate::content::MapKind::Overworld => 8,
+        _ => 5,
+    }
+}
 
 /// Frames a new scene takes to come out of black: 0.3 s.
 pub const REVEAL_FRAMES: u32 = 9;
@@ -227,6 +234,11 @@ pub struct Session {
 }
 
 impl Session {
+    /// Frames one step takes on the map the party is on.
+    pub fn step_frames(&self) -> u32 {
+        step_frames(self.field.kind)
+    }
+
     /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
     /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
     /// hidden; walking adds nothing of its own.
