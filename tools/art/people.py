@@ -605,8 +605,8 @@ CAST = {
 # The villagers anyone can be: the same body under other heads. Hair is u U n and skin k s S, as
 # on the hero, so a recolour from data/appearance.toml gives them any colour; the name picks
 # the head (villager_m_b, villager_f_c, child_b, ...).
-BEARD = [(1, 'down', rows_at(6, 11, ['u....u', 'uUUUUu', '.uUUu.', '..uu..'])),
-         (1, 'left', rows_at(2, 11, ['uUUu', '.uUU', '..u.']))]
+BEARD = [(1, 'down', merge(rows_at(6, 12, ['uUUUUu', '.uUUu.', '..uu..']), rows_at(6, 8, ['uu....uu']))),
+         (1, 'left', merge(rows_at(2, 12, ['uUUu', '.uUU', '..u.']), rows_at(4, 8, ['uu'])))]   # and brows
 VARIANTS = {
     'villager_m': [('b', 'curly', []), ('c', 'bald', BEARD), ('d', 'spiky', [])],
     'villager_f': [('b', 'long', []), ('c', 'braid', []), ('d', 'bob', [])],
