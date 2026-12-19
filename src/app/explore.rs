@@ -127,8 +127,9 @@ pub fn tick(app: &mut App) -> Flow {
         return Flow::Close;
     };
     s.run_clock();
-    let player = (s.g.x, s.g.y);
-    s.field.tick_npcs(&mut s.ui_rng, player, content);
+    let mut player = vec![(s.g.x, s.g.y)];
+    player.extend(s.walk.as_ref().map(|w| w.from));
+    s.field.tick_npcs(&mut s.ui_rng, &player, content);
     let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
