@@ -52,7 +52,11 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
             interact(app);
             return Flow::Stay;
         }
-        Some(Act::Menu | Act::Cancel) => Some(menu::Page::Main),
+        Some(Act::Menu | Act::Cancel) => {
+            let m = menu::Menu::main(app);
+            app.queue.push(Mode::Menu(Box::new(m)));
+            return Flow::Stay;
+        }
         Some(Act::Inventory) => Some(menu::Page::Items),
         Some(Act::Character) => Some(menu::Page::Status),
         Some(Act::Party) => Some(menu::Page::Formation),
@@ -140,8 +144,9 @@ pub fn tick(app: &mut App) -> Flow {
             s.banner = None;
         }
     }
-    let player = (s.g.x, s.g.y);
-    s.field.tick_npcs(&mut s.ui_rng, player, content);
+    let mut player = vec![(s.g.x, s.g.y)];
+    player.extend(s.walk.as_ref().map(|w| w.from));
+    s.field.tick_npcs(&mut s.ui_rng, &player, content);
     let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
@@ -264,12 +269,15 @@ fn interact(app: &mut App) {
         return;
     }
 
-    // Chests.
-    if let Some(chest) = s.field.chest_at(fx, fy).cloned() {
+    // Chests. Once found, a hidden one is just what it was hidden in.
+    if let Some(chest) = s
+        .field
+        .chest_at(fx, fy)
+        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
+        .cloned()
+    {
         if s.g.chests.contains(&chest.id) {
-            if !chest.hidden {
-                app.show_lines(vec![tr("The chest is empty.").into()]);
-            }
+            app.show_lines(vec![tr("The chest is empty.").into()]);
             return;
         }
         let mut lines = Vec::new();
@@ -356,6 +364,16 @@ fn interact(app: &mut App) {
                 tr("The cracked stone gives way under your hand.").into(),
                 tr("A narrow passage opens in the wall!").into(),
             ]);
+            return;
         }
+    }
+
+    // Last, what there is to say about this kind of tile, if anything.
+    if let Some(lines) = s
+        .field
+        .tile(fx, fy)
+        .and_then(|t| content.examine.get(&content.tile(t).id))
+    {
+        app.show_lines(lines.clone());
     }
 }

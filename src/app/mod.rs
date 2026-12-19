@@ -11,6 +11,7 @@ pub mod banner;
 pub mod battle;
 pub mod demo;
 pub mod explore;
+mod kit;
 pub mod mapdraw;
 pub mod menu;
 pub mod night;
@@ -47,6 +48,9 @@ pub const DAY_SECONDS: u64 = 22 * 60;
 
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
+
+/// How far the world behind the menu and the shop darkens toward black.
+pub const DIM_BEHIND: f32 = 0.45;
 
 /// Why the game cannot save. The text is made when it is shown, in the language of the moment.
 #[derive(Clone, Debug)]
@@ -850,19 +854,25 @@ impl App {
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.
         let mut room = area;
-        for m in &self.stack[start..] {
+        for (k, m) in self.stack[start..].iter().enumerate() {
+            if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_)) {
+                // The world behind the menu and the shop sinks back.
+                self.surface.dim(room, DIM_BEHIND);
+                crate::ui::dim_cells(buf, room, DIM_BEHIND);
+            }
             m.draw(self, buf, room);
             if matches!(m, Mode::Explore) {
                 room = view::layout(area).0;
             }
         }
+        // A note at the top of the scene, clear of the panel beside it.
         if let Some((text, _)) = &self.toast {
-            let w = (text.chars().count() as u16 + 4).min(area.width);
+            let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
-                area.right().saturating_sub(w),
-                area.y,
+                room.x + (room.width - w) / 2,
+                room.y + u16::from(room.height > 12),
                 w,
-                3.min(area.height),
+                3.min(room.height),
             );
             let inner = t.frame(buf, rect, "");
             buf.set_stringn(inner.x, inner.y, text, inner.width as usize, t.gold());
