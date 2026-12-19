@@ -353,17 +353,14 @@ def sleep(down):
     bottom = max(y for y, r in enumerate(lying) if r.strip('.'))
     left = min(len(r) - len(r.lstrip('.')) for r in lying[top:bottom + 1])
     body = [r[left:left + W].ljust(W, '.') for r in lying[top:bottom + 1]]
-    out = []
-    for i in range(2):
-        rows = ['.' * W] * (H - 1 - len(body)) + body + ['.' * W]
-        rows = [list(r) for r in rows]
-        y0 = max(0, H - 1 - len(body) - 4 - i)
-        for dy, r in enumerate(ZZ):
-            for dx, c in enumerate(r):
-                if c != '.' and y0 + dy >= 0 and rows[y0 + dy][11 + i + dx] == '.':
-                    rows[y0 + dy][11 + i + dx] = c
-        out.append([''.join(r) for r in rows])
-    return out
+    rows = ['.' * W] * (H - 1 - len(body)) + body + ['.' * W]
+    rows = [list(r) for r in rows]
+    y0 = max(0, H - 1 - len(body) - 4)
+    for dy, r in enumerate(ZZ):
+        for dx, c in enumerate(r):
+            if c != '.' and y0 + dy >= 0 and rows[y0 + dy][11 + dx] == '.':
+                rows[y0 + dy][11 + dx] = c
+    return [''.join(r) for r in rows]
 
 
 # ---- overlay helpers: pixel dicts in sprite coordinates -------------------------------------
@@ -620,10 +617,10 @@ def sprites():
         for name in names:
             fr = frames(CAST[name])
             if name in SLEEPERS:
-                fr['sleep_0'], fr['sleep_1'] = sleep(fr['down_0'])
+                fr['sleep'] = sleep(fr['down_0'])
             text = sprite_text(name, W, H, list(fr.items()),
                                f'{name}: walk in four steps (_2 is _0), idle breathing' +
-                               (', asleep on its back (sleep_0, sleep_1).' if name in SLEEPERS else '.') +
+                               (', asleep on its back (sleep).' if name in SLEEPERS else '.') +
                                ('\nHair u U n, skin k s S and cloth b B c take the player\'s colours.'
                                 if name.startswith('hero') else ''))
             for f in fr:

@@ -38,7 +38,7 @@ are left alone.
   it goes into.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
   bodies and legs, and the cast (`CAST`) that dresses them. Companions and villagers also lie
-  asleep (`sleep_0`, `sleep_1`).
+  asleep (`sleep`).
 - `interior.py`: indoor furniture in `town.sprite`: counters, shelves, stairs between floors, a
   bed with a sleeper, the warm bath and carpets laid in 3x3 blocks.
 - `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
