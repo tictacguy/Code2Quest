@@ -687,9 +687,23 @@ impl Content {
             }
         }
         for s in self.shops.values() {
+            let mut seen = BTreeSet::new();
             for i in &s.items {
                 if !self.items.contains_key(i) {
                     err(format!("shop {}: unknown item {i}", s.id));
+                }
+                if !seen.insert(i) {
+                    err(format!("shop {}: {i} is listed twice", s.id));
+                }
+            }
+            for (i, conds) in &s.when {
+                if conds.is_empty() {
+                    err(format!("shop {}: {i}: an empty when", s.id));
+                }
+                for c in conds {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("shop {}: {i}: {e}", s.id));
+                    }
                 }
             }
         }
