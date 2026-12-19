@@ -25,7 +25,7 @@ gear = ["copper_dagger", "leather_jerkin", "wool_hood"]
 bio = "Nineteen, quick, and certain she was robbed first. Went into the Mudscrap Warren to take back her late mother's brooch and got locked in a goblin cell for her trouble. Pockets everywhere; something in most of them."
 personality = { courage = 0.6, greed = 0.6, compassion = 0.5, curiosity = 0.8, honesty = 0.4, ambition = 0.6, loyalty = 0.6, aggression = 0.4, sociability = 0.7, caution = 0.4 }
 likes = ["shiny things", "clever plans", "people who keep their word", "being right"]
-dislikes = ["cages", "being called a thief", "sermons", "mudscraps"]
+dislikes = ["cages", "being called a thief", "lectures", "mudscraps"]
 
 [[companion]]
 id = "maelis"
@@ -35,7 +35,7 @@ sprite = "maelis"
 level = 5
 stats = { str = 4, dex = 5, con = 6, int = 6, wis = 11, luk = 5 }
 gear = ["oak_mace", "quilted_robe", "wool_hood"]
-bio = "Keeper of the Chapel of the Lantern. Calm, precise, a little stern, and kinder than she lets on. The Lantern Stone has been in her care for nine years; losing it frightened her more than she will admit."
+bio = "Keeper of the Warmwell, the bathhouse over Thornwick's hot spring. Calm, precise, a little stern, and kinder than she lets on. The Lantern Stone has been in her care for nine years; losing it frightened her more than she will admit."
 personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
 likes = ["helping the hurt", "quiet mornings", "old books", "honesty"]
 dislikes = ["cruelty", "waste", "people who mock the runes", "loud boasting"]

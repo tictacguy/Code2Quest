@@ -1,19 +1,19 @@
 # Italiano, sopra data/skills.toml. Solo id e testi: il resto viene dal file inglese.
 [[skill]]
 id = "heavy_swing"
-name = "Fendente pesante"
+name = "Gran fendente"
 description = "Un colpo lento, con tutto il corpo. Fa molto più male, ma manca più spesso."
 verb = "{user} carica un fendente pesante!"
 
 [[skill]]
 id = "guard_ally"
-name = "Proteggi alleato"
+name = "Fare scudo"
 description = "Mettiti davanti a un compagno e incassa al suo posto i colpi di questo turno."
 verb = "{user} si mette a difesa di {target}."
 
 [[skill]]
 id = "battle_roar"
-name = "Ruggito di battaglia"
+name = "Grido di guerra"
 description = "Un grido che dà coraggio a tutto il gruppo. Aumenta l'attacco di tutti."
 verb = "{user} lancia un ruggito che accende il sangue di tutti!"
 
@@ -43,9 +43,9 @@ verb = "{user} lancia un ago contro {target}!"
 
 [[skill]]
 id = "token_toss"
-name = "Lancio di gettoni"
-description = "Scaglia una manciata di gettoni zavorrati. Il danno cresce con la fortuna e ignora l'armatura."
-verb = "{user} scaglia una manciata di gettoni d'ottone contro {target}!"
+name = "Pioggia di spiccioli"
+description = "Tira una manciata di monete zavorrate. Il danno cresce con la fortuna e ignora l'armatura."
+verb = "{user} tira una manciata di spiccioli d'ottone contro {target}!"
 
 [[skill]]
 id = "brisk_bargain"
@@ -55,7 +55,7 @@ verb = "{user} batte le mani due volte. \"Il tempo è denaro, amici!\""
 
 [[skill]]
 id = "flurry"
-name = "Raffica di pugni"
+name = "Gragnola"
 description = "Una scarica di pugni brevi. Due o tre colpi."
 verb = "{user} scatena una raffica di colpi!"
 
@@ -67,7 +67,7 @@ verb = "{user} respira a fondo e non muove un muscolo."
 
 [[skill]]
 id = "rising_palm"
-name = "Palmo ascendente"
+name = "Montante"
 description = "Un colpo di palmo dal basso contro la mascella. Può stordire il bersaglio."
 verb = "{user} sferra un palmo dal basso sotto il mento di {target}!"
 
@@ -85,13 +85,13 @@ verb = "{user} scocca una freccia dalla punta verde!"
 
 [[skill]]
 id = "volley"
-name = "Pioggia di frecce"
+name = "Nugolo di frecce"
 description = "Frecce scagliate verso il cielo, che piovono su tutti i nemici."
 verb = "{user} fa piovere frecce su tutto il campo!"
 
 [[skill]]
 id = "shield_bash"
-name = "Colpo di scudo"
+name = "Scudata"
 description = "Spingi lo scudo in avanti con forza. Può stordire."
 verb = "{user} sbatte lo scudo contro {target}!"
 
@@ -181,7 +181,7 @@ verb = "{user} sferza con un nastro di lettere che si contorcono!"
 
 [[skill]]
 id = "root_grasp"
-name = "Presa di radici"
+name = "Stretta di radici"
 description = "Le radici sbucano dal terreno e stritolano."
 verb = "Le radici squarciano la terra intorno a {target}!"
 
@@ -193,13 +193,13 @@ verb = "I capelli di muschio di {user} esplodono in una fioritura gialla..."
 
 [[skill]]
 id = "sap_mend"
-name = "Linfa che risana"
+name = "Linfa nuova"
 description = "Una linfa dorata sgorga e chiude le vecchie ferite."
 verb = "Una linfa dorata cola lungo la corteccia di {user}."
 
 [[skill]]
 id = "hollow_wail"
-name = "Lamento cavo"
+name = "Lamento del bosco"
 description = "Un suono dal cuore del ceppo, più antico della foresta."
 verb = "{user} apre il nodo che ha per bocca e urla!"
 
@@ -229,7 +229,7 @@ verb = "Un glifo di silenzio si allarga sul pavimento..."
 
 [[skill]]
 id = "tusk_heave"
-name = "Zannata dal basso"
+name = "Zannata"
 description = "Dal basso, zanne in avanti, con mezza collina dietro."
 verb = "{user} sbuca sotto {target}, zanne in avanti!"
 
@@ -271,7 +271,7 @@ verb = "{user} si ritira nel guscio."
 
 [[skill]]
 id = "ram_charge"
-name = "Carica del montone"
+name = "Cornata"
 description = "Una rincorsa, le corna basse, e il rumore di una porta sfondata."
 verb = "{user} abbassa le corna e carica {target}!"
 

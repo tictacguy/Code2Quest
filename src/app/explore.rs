@@ -1,12 +1,12 @@
 //! Walking around: steps with a short animation, talking, opening chests, reading signs,
 //! finding secret walls, map triggers, warps and random encounters.
 
-use super::{App, Card, CardKind, Flow, Mode, STEP_FRAMES, Walk, menu, talk::Talk};
+use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
 use crate::key::{KeyEvent, KeyEventKind};
-use crate::lang::tr;
+use crate::lang::{tr, trf};
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
@@ -100,7 +100,7 @@ fn try_move(app: &mut App, dir: Dir) {
         Step::Blocked => {}
         Step::Moved => start_walk(s, dir, None),
         Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y))),
-        Step::Exit(m, x, y) => app.warp(&m, x, y),
+        Step::Exit(m, x, y) => app.walk_to(&m, x, y),
         Step::WarpRefused(text) => app.show_lines(vec![text]),
     }
 }
@@ -125,11 +125,12 @@ pub fn tick(app: &mut App) -> Flow {
     s.run_clock();
     let player = (s.g.x, s.g.y);
     s.field.tick_npcs(&mut s.ui_rng, player, content);
+    let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
     };
     w.frame += 1;
-    if w.frame < STEP_FRAMES {
+    if w.frame < frames {
         return Flow::Stay;
     }
     let then = w.then.take();
@@ -141,6 +142,7 @@ pub fn tick(app: &mut App) -> Flow {
     let next = s.queued.take().or_else(|| app.held_dir());
     if let Some(d) = next
         && app.queue.is_empty()
+        && !app.closing()
     {
         try_move(app, d);
     }
@@ -151,7 +153,7 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
     if let Some((m, x, y)) = then {
-        app.warp(&m, x, y);
+        app.walk_to(&m, x, y);
         return;
     }
     // Map triggers.
@@ -207,6 +209,14 @@ fn interact(app: &mut App) {
         npc = s.field.npc_at(fx + dx, fy + dy);
     }
     if let Some(i) = npc {
+        if s.field.npcs[i].asleep {
+            let name = content
+                .npcs
+                .get(&s.field.npcs[i].npc)
+                .map_or("", |d| d.name.as_str());
+            app.show_lines(vec![trf("{name} is fast asleep.", &[("name", name)])]);
+            return;
+        }
         let facing = s.g.facing.opposite();
         s.field.npcs[i].facing = facing;
         s.field.npcs[i].cooldown = 90;

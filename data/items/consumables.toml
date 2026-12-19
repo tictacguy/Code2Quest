@@ -5,7 +5,7 @@ id = "herb"
 name = "Meadow Herb"
 kind = "consumable"
 description = "A bundle of healing herbs from the Vale. Restores about 30 HP."
-price = 8
+price = 10
 use = { heal_hp = 30 }
 
 [[item]]
@@ -36,7 +36,7 @@ use = { cures = ["poison"] }
 id = "clear_drops"
 name = "Clear Drops"
 kind = "consumable"
-description = "Eyewash from the chapel garden. Cures blindness."
+description = "Eyewash from the Warmwell's herb garden. Cures blindness."
 price = 12
 use = { cures = ["blind"] }
 
@@ -85,5 +85,5 @@ id = "homing_thread"
 name = "Homing Thread"
 kind = "consumable"
 description = "Tie it to your finger and think of a bed. Returns the party to the last inn they rested at."
-price = 60
+price = 15
 use = { warp_home = true, field_only = true }

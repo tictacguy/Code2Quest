@@ -22,7 +22,7 @@ description = "A small crate stamped PELL - THORNWICK. Something inside clinks."
 id = "gloomcap_cap"
 name = "Gloomcap Cap"
 kind = "collectible"
-description = "A drooping purple mushroom cap. Smells of cellars. Brother Fenn says it draws out poison."
+description = "A drooping purple mushroom cap. Smells of cellars. Fenn at the Warmwell says it draws out poison."
 price = 4
 
 [[item]]

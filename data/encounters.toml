@@ -4,7 +4,7 @@
 
 [[table]]
 id = "vale"
-steps = 22
+steps = 18
 backdrop = "bd_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
@@ -62,69 +62,69 @@ groups = [
 
 [[table]]
 id = "vale_hills"
-steps = 20
+steps = 16
 backdrop = "bd_hills"
 groups = [
-  { enemies = ["burrowtusk"], weight = 3 },
-  { enemies = ["burrowtusk", "gnawer"], weight = 2 },
-  { enemies = ["mudscrap"], weight = 2 },
-  { enemies = ["mudscrap", "gnawer"], weight = 1.5 },
-  { enemies = ["gloomcap", "bramblehog"], weight = 1.5 },
-  { enemies = ["burrowtusk", "burrowtusk"], weight = 1 },
+  { enemies = ["burrowtusk", "gnawer", "gnawer"], weight = 3 },
+  { enemies = ["burrowtusk", "burrowtusk"], weight = 2 },
+  { enemies = ["mudscrap", "mudscrap"], weight = 2 },
+  { enemies = ["mudscrap", "gnawer", "gnawer"], weight = 1.5 },
+  { enemies = ["gloomcap", "bramblehog", "bramblehog"], weight = 1.5 },
+  { enemies = ["burrowtusk", "mudscrap", "gnawer"], weight = 1 },
 ]
 
 [[table]]
 id = "vale_heath"
-steps = 20
+steps = 16
 backdrop = "bd_vale"
 groups = [
-  { enemies = ["thornwolf"], weight = 3 },
-  { enemies = ["thornwolf", "copperbeak"], weight = 2.5 },
-  { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1 },
-  { enemies = ["copperbeak", "copperbeak"], weight = 1 },
-  { enemies = ["mire_wisp", "mire_wisp"], weight = 2 },
+  { enemies = ["thornwolf", "copperbeak"], weight = 3 },
+  { enemies = ["thornwolf", "thornwolf", "copperbeak"], weight = 2.5 },
+  { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1.5 },
+  { enemies = ["thornwolf", "copperbeak", "copperbeak"], weight = 1 },
+  { enemies = ["mire_wisp", "mire_wisp", "copperbeak"], weight = 2 },
 ]
 
 [[table]]
 id = "vale_marsh"
-steps = 18
+steps = 14
 backdrop = "bd_marsh"
 groups = [
   { enemies = ["stiltwader"], weight = 3 },
   { enemies = ["stiltwader", "gloomcap"], weight = 2 },
   { enemies = ["gloomcap", "gloomcap"], weight = 1.5 },
-  { enemies = ["stiltwader", "stiltwader"], weight = 1 },
+  { enemies = ["stiltwader", "stiltwader"], weight = 0.5 },
   { enemies = ["mire_wisp", "stiltwader"], weight = 2 },
 ]
 
 [[table]]
 id = "vale_ruins"
-steps = 20
+steps = 15
 backdrop = "bd_ruins"
 groups = [
-  { enemies = ["mossback"], weight = 3 },
-  { enemies = ["rust_sentinel"], weight = 2 },
-  { enemies = ["inkling", "inkling"], weight = 1.5 },
-  { enemies = ["mossback", "inkling"], weight = 1.5 },
-  { enemies = ["rust_sentinel", "inkling"], weight = 1 },
+  { enemies = ["mossback", "inkling"], weight = 3 },
+  { enemies = ["rust_sentinel", "inkling"], weight = 2 },
+  { enemies = ["inkling", "inkling", "inkling"], weight = 1.5 },
+  { enemies = ["mossback"], weight = 1.5 },
+  { enemies = ["rust_sentinel"], weight = 1 },
 ]
 
 [[table]]
 id = "vale_pasture"
-steps = 20
+steps = 15
 backdrop = "bd_pasture"
 groups = [
   { enemies = ["crag_ram"], weight = 3 },
   { enemies = ["thornwolf", "thornwolf"], weight = 1.5 },
   { enemies = ["crag_ram", "thornwolf"], weight = 2 },
-  { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 1 },
-  { enemies = ["crag_ram", "crag_ram"], weight = 1 },
+  { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 1.5 },
+  { enemies = ["crag_ram", "crag_ram"], weight = 0.75 },
   { enemies = ["greymane"], weight = 0.15 },
 ]
 
 [[table]]
 id = "vale_hollow_road"
-steps = 16
+steps = 13
 backdrop = "bd_forest"
 groups = [
   { enemies = ["barkstag"], weight = 3 },

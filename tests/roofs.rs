@@ -252,7 +252,7 @@ fn a_house_closed_behind_by_trees_or_a_wall_is_not() {
 
 #[test]
 fn the_party_walks_out_from_under_a_roof_and_not_back_in() {
-    use code2quest::app::{Ctx, STEP_FRAMES, demo};
+    use code2quest::app::{Ctx, demo};
     use code2quest::input::Act;
     let c = content();
     // A tile two rows under the top of a roof in Thornwick, where an older save may stand.
@@ -270,7 +270,8 @@ fn the_party_walks_out_from_under_a_roof_and_not_back_in() {
     };
     let step = |app: &mut code2quest::app::App, act| {
         app.press(act);
-        for _ in 0..STEP_FRAMES + 1 {
+        let frames = app.session.as_ref().unwrap().step_frames();
+        for _ in 0..frames + 1 {
             app.tick();
         }
     };

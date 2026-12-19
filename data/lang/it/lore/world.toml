@@ -21,7 +21,7 @@ text = "All'alba una colonna di luce verde acqua si levò dal mare al largo di S
 id = "thornwick"
 section = "Luoghi"
 title = "Thornwick"
-text = "Un villaggio di orzo, siepi e chiacchiere senza fretta, nel cuore della Valle. È cresciuto attorno a una cappella che un tempo serviva gli scribi dell'Archivio. La statua in piazza raffigura uno di loro, e l'orzo ai suoi piedi è un'usanza che nessuno sa spiegare."
+text = "Un villaggio di orzo, siepi e chiacchiere senza fretta, nel cuore della Valle. È cresciuto attorno a una sorgente calda che gli scribi dell'Archivio cinsero di pietra per scaldarsi le mani: oggi è la Fonte. La statua in piazza raffigura uno di loro, e l'orzo ai suoi piedi è un'usanza che nessuno sa spiegare."
 
 [[entry]]
 id = "sunken_archive"
@@ -33,7 +33,7 @@ text = "Una biblioteca sprofondata nelle colline a nord del fiume, costruita dag
 id = "lantern_stone"
 section = "Manufatti"
 title = "La Pietra della Lanterna"
-text = "Un cristallo che racchiude la runa LUX come una mosca nell'ambra, custodito nella cappella di Thornwick da quando esiste la cappella. Maelis dice che è la chiave lasciata dagli scribi per chi un giorno avrebbe di nuovo avuto bisogno dell'Archivio."
+text = "Un cristallo che racchiude la runa LUX come una mosca nell'ambra, custodito alla Fonte di Thornwick da quando esistono i bagni. Maelis dice che è la chiave lasciata dagli scribi per chi un giorno avrebbe di nuovo avuto bisogno dell'Archivio."
 
 [[entry]]
 id = "tidewright"
