@@ -18,8 +18,10 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 ```
 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
-trees, animals, washing line, boat, flower pot) and `people` (the hero, the hero by class, the
-companions and the villagers, in `assets/sprites/characters/`). With no group, all of them.
+trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
+companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
+monsters and Old Greymane) and `wilds` (the open world's scenery tiles and battle backdrops, by
+day and by night). With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -35,6 +37,12 @@ are left alone.
   it goes into.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
   bodies and legs, and the cast (`CAST`) that dresses them.
+- `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
+  and outlines, and `layered`, which inks each part on its own sheet before stacking them.
+- `monsters.py`: the open world's monsters, three frames each (`idle_0`, `idle_1`, `act`).
+- `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
+  statue, with night frames where they shine; and the backdrops of the downs, the marsh and the
+  pastures, by day and by night.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
