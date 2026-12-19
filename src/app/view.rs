@@ -2,7 +2,7 @@
 //! light, and the sidebar.
 
 use super::mapdraw::Item;
-use super::{App, STEP_FRAMES, Session};
+use super::{App, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::lang::{tr, trf};
@@ -180,9 +180,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // Player pixel position, including a step in progress.
     let (mut px, mut py) = (g.x * TILE, g.y * TILE);
     let walking = s.walk.as_ref();
+    let frames = s.step_frames();
     if let Some(w) = walking {
-        let left = STEP_FRAMES.saturating_sub(w.frame);
-        let (ox, oy) = step_offset(g.facing, left, STEP_FRAMES);
+        let left = frames.saturating_sub(w.frame);
+        let (ox, oy) = step_offset(g.facing, left, frames);
         px += ox;
         py += oy;
     }
@@ -281,7 +282,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let motion = match walking {
         Some(w) => Motion::Walk {
             step: g.steps % 2 == 1,
-            quarter: 2 * (g.steps % 2) as u32 + u32::from(w.frame * 2 >= STEP_FRAMES),
+            quarter: 2 * (g.steps % 2) as u32 + u32::from(w.frame * 2 >= frames),
         },
         None => Motion::Still {
             bob: false,
@@ -547,5 +548,20 @@ mod tests {
         assert_eq!(size("tall"), (24, 24, ink));
         assert_eq!(size("big"), (32, 32, ink));
         assert_eq!(size("missing"), (16, 16, bg));
+    }
+
+    #[test]
+    fn a_slow_step_slides_the_same_distance_every_frame() {
+        let frames = super::super::step_frames(MapKind::Overworld);
+        let offsets: Vec<i32> = (0..=frames)
+            .map(|frame| step_offset(Dir::Right, frames - frame, frames).0)
+            .collect();
+        assert_eq!(offsets.first(), Some(&-TILE));
+        assert_eq!(offsets.last(), Some(&0));
+        let moves: Vec<i32> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(
+            moves.iter().all(|&m| m == TILE / frames as i32),
+            "uneven slide: {offsets:?}"
+        );
     }
 }

@@ -197,7 +197,14 @@ pub struct Walk {
     pub then: Option<(String, i32, i32)>,
 }
 
-pub const STEP_FRAMES: u32 = 5;
+/// Frames one step takes. Out on the open land, where distances are long, the party walks
+/// slower; in towns, interiors and dungeons a step is quick.
+pub fn step_frames(kind: crate::content::MapKind) -> u32 {
+    match kind {
+        crate::content::MapKind::Overworld => 8,
+        _ => 5,
+    }
+}
 
 /// The smallest screen, in cells, that every layout is made for.
 pub const MIN_SIZE: (u16, u16) = (80, 24);
@@ -219,6 +226,11 @@ pub struct Session {
 }
 
 impl Session {
+    /// Frames one step takes on the map the party is on.
+    pub fn step_frames(&self) -> u32 {
+        step_frames(self.field.kind)
+    }
+
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");

@@ -1,7 +1,7 @@
 //! Walking around: steps with a short animation, talking, opening chests, reading signs,
 //! finding secret walls, map triggers, warps and random encounters.
 
-use super::{App, Card, CardKind, Flow, Mode, STEP_FRAMES, Walk, menu, talk::Talk};
+use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::content::MapKind;
 use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
@@ -125,11 +125,12 @@ pub fn tick(app: &mut App) -> Flow {
     };
     let player = (s.g.x, s.g.y);
     s.field.tick_npcs(&mut s.ui_rng, player, content);
+    let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
     };
     w.frame += 1;
-    if w.frame < STEP_FRAMES {
+    if w.frame < frames {
         return Flow::Stay;
     }
     let then = w.then.take();
