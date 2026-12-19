@@ -10,3 +10,6 @@ text = ["A heavy anvil, its face worn bright by years of hammering."]
 
 [tiles.bookshelf]
 text = ["Rows of worn books. None of the titles mean much to you."]
+
+[tiles.rock]
+text = ["A grey boulder, warm from the sun and spotted with lichen."]

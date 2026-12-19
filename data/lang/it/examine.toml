@@ -8,3 +8,6 @@ text = ["Un'incudine pesante, la faccia lucidata da anni di martellate."]
 
 [tiles.bookshelf]
 text = ["File di libri consumati. Nessun titolo ti dice granché."]
+
+[tiles.rock]
+text = ["Un masso grigio, caldo di sole e chiazzato di licheni."]
