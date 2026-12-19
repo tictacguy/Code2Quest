@@ -563,19 +563,26 @@ OY = 46           # the 40-row scene sits this far down; above it the sky goes o
 BAND = 95         # rows BAND..BAND+6 repeat downward under the party; the last two are the border
 
 
-def tall(scene, sky_keys, clouds):
-    """A 64x40 scene made 104 high: more sky on top (sky_keys from the top down, the first row a
-    single colour, the last the colour of the scene's first row), the scene moved down OY rows,
-    then the ground: a 7-row band of the scene's own ground cycled down to row 101, so rows 95-101
-    tile with themselves, and the scene's bottom line as the border."""
+def tall(scene, sky_keys=(), clouds=(), above=None):
+    """A 40-row scene made 104 high: more sky on top (sky_keys from the top down, the first row a
+    single colour, the last the colour of the scene's first row), or, for a room or a cave,
+    whatever above(c) paints over rows 0..OY-1; then the scene moved down OY rows, then the
+    ground: the scene's own ground scattered down to row 101 in a pattern that repeats every 7
+    rows from BAND, so rows 95-101 tile with themselves, and the scene's bottom line as the
+    border. Any width."""
+    W = scene.w
     c = Canvas(W, TALL)
-    n = len(sky_keys)
-    for y in range(OY):
-        k1, k2 = sky_keys[min(n - 1, y * n // OY)]
-        for x in range(W):
-            c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
+    if above:
+        above(c)
+    else:
+        n = len(sky_keys)
+        for y in range(OY):
+            k1, k2 = sky_keys[min(n - 1, y * n // OY)]
+            for x in range(W):
+                c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
     for (x, y, w) in clouds:
         cloud(c, x, y, w)
+    top = sky_line(scene) if not above else [0] * W
     top = sky_line(scene)
     for y in range(H - 1):
         for x in range(W):
@@ -669,7 +676,7 @@ def night(day, sky_rows, stars_seed):
 def sky_line(day):
     """Per column, the first row that is not sky."""
     out = []
-    for x in range(W):
+    for x in range(day.w):
         y = 0
         while y < day.h and day.g[y][x] in SKYKEYS:
             y += 1
