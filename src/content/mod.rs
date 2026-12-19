@@ -826,6 +826,61 @@ impl Content {
                     }
                 }
             }
+            if m.def.generator.is_some() && !(m.def.levers.is_empty() && m.def.secrets.is_empty()) {
+                err(format!(
+                    "map {id}: a generated floor has its own cracked wall, no levers or secrets"
+                ));
+            }
+            // Levers and secrets each want a tile of their own: Confirm finds one thing there.
+            let mut taken: BTreeSet<(i32, i32)> = m.def.signs.iter().map(|x| x.at).collect();
+            taken.extend(m.def.chests.iter().map(|c| c.at));
+            let mut claim = |what: String, at: (i32, i32)| {
+                if !in_bounds(at) {
+                    err(format!("map {id}: {what} at {at:?} is outside the map"));
+                } else if !taken.insert(at) {
+                    err(format!(
+                        "map {id}: {what} at {at:?} shares its tile with something else"
+                    ));
+                }
+            };
+            for l in &m.def.levers {
+                claim(format!("lever {}", l.flag), l.at);
+            }
+            for sc in &m.def.secrets {
+                claim(format!("secret {}", sc.id), sc.at);
+            }
+            let mut secret_ids = BTreeSet::new();
+            for l in &m.def.levers {
+                if l.flag.trim().is_empty() {
+                    err(format!("map {id}: a lever at {:?} has no flag", l.at));
+                }
+                for t in [&l.off, &l.on] {
+                    if !self.tile_index.contains_key(t) {
+                        err(format!("map {id}: lever {}: unknown tile {t}", l.flag));
+                    }
+                }
+                for c in &l.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: lever {}: {e}", l.flag));
+                    }
+                }
+            }
+            for sc in &m.def.secrets {
+                if !secret_ids.insert(&sc.id) {
+                    err(format!("map {id}: secret {} appears twice", sc.id));
+                }
+                if !self.tile_index.contains_key(&sc.tile) {
+                    err(format!(
+                        "map {id}: secret {}: unknown tile {}",
+                        sc.id, sc.tile
+                    ));
+                }
+                for c in &sc.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: secret {}: {e}", sc.id));
+                    }
+                }
+            }
             if let Some(b) = &m.def.biome
                 && !art.biomes.contains_key(b)
             {

@@ -3,7 +3,7 @@
 
 use super::{App, Card, CardKind, Flow, Mode, STEP_FRAMES, Walk, menu, talk::Talk};
 use crate::content::MapKind;
-use crate::field::{Step, secret_flag};
+use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
 use crate::key::{KeyEvent, KeyEventKind};
@@ -266,6 +266,60 @@ fn interact(app: &mut App) {
         s.g.update_quests(content);
         lines.extend(s.take_messages());
         app.run_requests(reqs);
+        app.show_lines(lines);
+        return;
+    }
+
+    // A lever: pulled, it sets its flag; pushed back, it clears it.
+    if let Some(lever) = s.field.lever_at(content, fx, fy) {
+        let on = s.g.flags.contains(&lever.flag);
+        let lines = if on && lever.once {
+            vec![tr("The lever will not move back.").to_string()]
+        } else if !s.g.check_all(&lever.when, content) {
+            if lever.blocked.is_empty() {
+                vec![tr("The lever will not move.").to_string()]
+            } else {
+                lever.blocked.clone()
+            }
+        } else {
+            let text = if on { &lever.text_off } else { &lever.text };
+            let mut lines = if !text.is_empty() {
+                text.clone()
+            } else if on {
+                vec![tr("You push the lever back.").to_string()]
+            } else {
+                vec![tr("You pull the lever.").to_string()]
+            };
+            if on {
+                s.g.flags.remove(&lever.flag);
+            } else {
+                s.g.flags.insert(lever.flag.clone());
+            }
+            s.g.update_quests(content);
+            s.field.refresh(&s.g, content);
+            lines.extend(s.take_messages());
+            lines
+        };
+        app.show_lines(lines);
+        return;
+    }
+
+    // A hidden passage on a drawn map, while it can be found.
+    if let Some(secret) = s.field.secret_at(content, fx, fy)
+        && s.g.check_all(&secret.when, content)
+        && s.g.flags.insert(found_flag(&s.field.map_id, &secret.id))
+    {
+        let mut lines = if secret.text.is_empty() {
+            vec![
+                tr("The cracked stone gives way under your hand.").to_string(),
+                tr("A narrow passage opens in the wall!").to_string(),
+            ]
+        } else {
+            secret.text.clone()
+        };
+        s.g.update_quests(content);
+        s.field.refresh(&s.g, content);
+        lines.extend(s.take_messages());
         app.show_lines(lines);
         return;
     }
