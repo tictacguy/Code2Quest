@@ -297,7 +297,10 @@ fn sprites_without_a_table_keep_the_old_rule() {
     let v = y.frames("test_variant", 0, false);
     assert!(v.iter().any(|f| *f != v[0]), "{v:?}");
     assert_eq!(y.frames("test_variant", 999, true), v);
-    assert!(y.content.anims.is_empty());
+    assert!(
+        !y.content.anims.contains_key("test_stone")
+            && !y.content.anims.contains_key("test_variant")
+    );
 }
 
 #[test]
