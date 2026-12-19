@@ -12,9 +12,9 @@ Chapter 1 is about finding out what happened and earning a place in the Vale:
 
 - **Saltmere**, the prologue: the dock, the surge.
 - **Thornwick**, the village: Elder Hal, the inn (The Barley & Bell), Pell's Provisions and Brannock's Forge, the Chapel of the Lantern.
-- **Thornwick Vale**, the overworld, with the Hollow Wood and its Rootmother.
-- **Mudscrap Warren**, a goblin den ruled by Pot-King Grubb, where Ilka is held.
-- **The Sunken Archive**, three generated floors and a vault, guarded by the Archive Warden.
+- **Thornwick Vale**, the overworld, with the Hollow Wood and Vaedris, Lantern of the Deep Roots.
+- **Mudscrap Warren**, a goblin den ruled by Skarrow, King of Scrap, where Ilka is held.
+- **The Sunken Archive**, three generated floors and a vault, guarded by Orrimund, Keeper of the First Leaf.
 
 Quests: The Sunken Archive and The Lantern Stone (main story), Thorns in the Barley, The Tidewright's Pages, A Remedy for Rook, The Fallen Crate and Wolves at the Fold.
 
@@ -47,7 +47,7 @@ Merchant and Martial Artist were renamed so the cast reads as its own and not as
 
 Turn-based, front view. The player picks a command for each member (attack, skill, rune magic, item, defend, flee), then the round plays out in order of speed with a little randomness. Enemies have elements, resistances and simple tactics weighed by their temperament: healers patch up the most hurt ally, supporters strengthen the group, a lone and badly hurt opportunist runs. Enemies that run take their loot with them.
 
-Bosses marked as adaptive (in Chapter 1, the Archive Warden) change their tactics. During a fight they count what the party keeps doing (one element, one healer, a lot of defending) and may adopt one counter at a time, with a duration and a cooldown. Every change is announced in the battle log so the player can read it and change plan.
+Bosses marked as adaptive (in Chapter 1, Orrimund) change their tactics. During a fight they count what the party keeps doing (one element, one healer, a lot of defending) and may adopt one counter at a time, with a duration and a cooldown. Every change is announced in the battle log so the player can read it and change plan.
 
 ## Rune magic
 

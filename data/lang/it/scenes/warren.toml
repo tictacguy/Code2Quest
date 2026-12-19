@@ -37,7 +37,7 @@ say = [
 [scene.nodes.d]
 say = [
   [
-    "Ilka. Grazie. Sono scesa quaggiù per la spilla di mia madre. Ce l'ha Re Pentolone. E adesso vado a prendermi Re Pentolone.",
+    "Ilka. Grazie. Sono scesa quaggiù per la spilla di mia madre. Ce l'ha Skarrow. E adesso vado a prendermi Skarrow.",
     "Anche tu cerchi qualcosa, si vede. Nessuno viene quaggiù per il profumo.",
     "Dietro questa cella c'è un cunicolo che sbuca vicino all'ingresso. Ho appena sgombrato i detriti a calci. Ci fa risparmiare tempo se dobbiamo scappare. E può darsi.",
   ],
@@ -81,7 +81,7 @@ say = [
   [
     "Il passaggio si apre su una stanza piena di refurtiva: pentole, stivali, candelieri, una ruota di carro, mezza forma di formaggio, il bollitore buono di qualcuno.",
     "Su un trono di sacchi siede un goblin grosso il doppio degli altri, con una pentola da stufato dorata in testa come corona.",
-    "\"LUCCICHINI!\" urla Re Pentolone. \"Altri luccichini che entrano da soli! PRENDETELI!\"",
+    "\"LUCCICHINI!\" urla Skarrow. \"Altri luccichini che entrano da soli! PRENDETELI!\"",
   ],
 ]
 
@@ -91,7 +91,7 @@ id = "ilka_brooch"
 [scene.nodes.a]
 say = [
   [
-    "I sacchi di Re Pentolone si squarciano. Tra cucchiai e bottoni, qualcosa di piccolo e argentato cattura la luce.",
+    "I sacchi di Skarrow si squarciano. Tra cucchiai e bottoni, qualcosa di piccolo e argentato cattura la luce.",
   ],
 ]
 
