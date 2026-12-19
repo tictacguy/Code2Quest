@@ -406,7 +406,7 @@ impl Shop {
             let sel = i == self.cursor;
             let mut line = t.row(format!("{:<22}", d.name), sel, true);
             line.spans
-                .push(Span::styled(format!("{price:>6}g "), t.gold()));
+                .push(Span::styled(format!("{price:>6}{} ", tr("g")), t.gold()));
             line.spans.push(Span::styled(
                 format!(" {} {:>2}  ", tr("own"), s.g.count(item)),
                 t.dim(),

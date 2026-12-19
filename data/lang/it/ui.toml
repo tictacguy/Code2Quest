@@ -372,9 +372,10 @@
 "Sell" = "Vendi"
 "Gold" = "Oro"
 "own" = "hai"
+"g" = "mo"
 "Nothing to trade." = "Niente da scambiare."
-"Quantity {qty}   Total {gold}   {key} switch" = "Quantità {qty}   Totale {gold}   {key} cambia"
-"Quantity {qty}   Get {gold}   {key} switch" = "Quantità {qty}   Ricavo {gold}   {key} cambia"
+"Quantity {qty}   Total {gold}   {key} switch" = "Quantità {qty}   Totale {gold}   {key} compra/vendi"
+"Quantity {qty}   Get {gold}   {key} switch" = "Quantità {qty}   Ricavo {gold}   {key} compra/vendi"
 
 # Story messages
 "News: {news}." = "Notizie: {news}."

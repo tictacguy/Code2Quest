@@ -133,7 +133,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
                 Line::from(vec![
                     Span::styled(format!(" {} ", s.field.name), t.title()),
                     Span::styled(format!(" {} ", g.time.clock()), t.dim()),
-                    Span::styled(format!(" {}g ", g.gold), t.gold()),
+                    Span::styled(format!(" {}{} ", g.gold, tr("g")), t.gold()),
                     Span::styled(
                         format!(" {} {}/{} ", tr("HP"), hero.hp, d.max_hp),
                         t.hp_style(hero.hp, d.max_hp),
