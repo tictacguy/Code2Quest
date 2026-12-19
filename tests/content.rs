@@ -1200,3 +1200,53 @@ fn a_paid_camp_never_traps_the_party() {
     // And running away stays possible against anything: at least a third of first tries.
     assert!(c.formulas.escape_min >= 0.35);
 }
+
+/// Every string value in a TOML document, wherever it sits.
+fn toml_strings(v: &toml::Value, out: &mut Vec<String>) {
+    match v {
+        toml::Value::String(s) => out.push(s.clone()),
+        toml::Value::Array(a) => a.iter().for_each(|x| toml_strings(x, out)),
+        toml::Value::Table(t) => t.values().for_each(|x| toml_strings(x, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn the_bosses_go_by_their_chosen_names_in_both_languages() {
+    // Tommaso chose new names on 2026-12-19. Ids, flags and sprites keep the old words, so
+    // only what a player reads is checked, in English and in the Italian overlays.
+    let old = [
+        "Pot-King",
+        "Grubb",
+        "Archive Warden",
+        "Rootmother",
+        "Greymane",
+        "Pentolone",
+        "Guardiano dell'Archivio",
+        "Madreradice",
+        "Vecchia Criniera",
+    ];
+    let assets = Assets::embedded();
+    let mut files = 0;
+    for (path, text) in assets.under("data/", ".toml") {
+        files += 1;
+        let doc: toml::Value = toml::from_str(text).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let mut strings = Vec::new();
+        toml_strings(&doc, &mut strings);
+        for s in strings {
+            for name in old {
+                assert!(!s.contains(name), "{path} still says {name:?}: {s}");
+            }
+        }
+    }
+    assert!(files > 50, "the data files were found ({files})");
+    let c = content();
+    for (id, name) in [
+        ("mudscrap_king", "Skarrow"),
+        ("archive_warden", "Orrimund"),
+        ("rootmother", "Vaedris"),
+        ("greymane", "Ulfrath"),
+    ] {
+        assert_eq!(c.enemy(id).name, name);
+    }
+}

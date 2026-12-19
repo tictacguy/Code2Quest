@@ -414,7 +414,7 @@ age = 26
 occupation = "Gate guard (night)"
 faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
-knows = ["The Rootmother of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
+knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
 talk = [{ node = "watch" }]
 
@@ -528,7 +528,7 @@ say = [
   ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and pray the hogs don't get there the fastest.'"],
   ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
   ["Tamsin strums something bright:", "'Oh the Tidewright came on a wave of light, / and he drew our Vale by day and night, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
-  ["Tamsin grins and plays a jig:", "'The Pot-King sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
+  ["Tamsin grins and plays a jig:", "'King Skarrow sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
 ]
 go = "after_song"
 
@@ -593,7 +593,7 @@ talk = [
 
 [npc.nodes.kettle]
 say = [
-  ["They say you knocked the Pot-King off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
+  ["They say you knocked Skarrow off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
   ["Mudscraps quiet as mice since you paid their king a visit. Mice that owe me a kettle."],
 ]
 
@@ -606,7 +606,7 @@ say = [
 [npc.nodes.night]
 say = [
   ["Another round? No? More for me, then."],
-  ["Tamsin's song about the Pot-King is unfair to goblins. Funny, though."],
+  ["Tamsin's song about Skarrow is unfair to goblins. Funny, though."],
 ]
 
 # --- Shopkeepers and the inn ----------------------------------------------------------------
@@ -629,7 +629,7 @@ talk = [
 [npc.nodes.inn_hero]
 say = [
   ["Here's the one who went under the hill and came back with a book older than the village. Sit. Twelve gold, and the broth's on me."],
-  ["Half the room wants to buy you a drink and the other half wants to hear about the Warden. A bed first? Twelve gold."],
+  ["Half the room wants to buy you a drink and the other half wants to hear about Orrimund. A bed first? Twelve gold."],
 ]
 do = ["inn:12"]
 

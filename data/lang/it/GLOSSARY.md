@@ -95,9 +95,9 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Chapel of the Lantern (fazione) | Cappella della Lanterna | |
 | The Collegium | il Collegium | latino, come le rune |
 | The Mudscraps / a Mudscrap | i Fangorotti / un Fangorotto | goblin; fango + rottami |
-| Rootmother | Madreradice | spirito del bosco |
-| Archive Warden | Guardiano dell'Archivio | |
-| Pot-King Grubb | Re Pentolone Grubb | |
+| Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
+| Orrimund, Keeper of the First Leaf | Orrimund, Custode del Primo Foglio | prima "Archive Warden" / "Guardiano dell'Archivio" |
+| Skarrow, King of Scrap | Skarrow, Re dei Rottami | prima "Pot-King Grubb" / "Re Pentolone Grubb" |
 | Village, Order, Academy, Island, Goblin warband (tipo di fazione) | Villaggio, Ordine, Accademia, Isola, Banda di goblin | campo `label` |
 
 ## Classi
@@ -337,13 +337,13 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Stiltwader | Trampoliere | mostro nuovo, palude |
 | Mossback | Dorsomuschio | mostro nuovo, rovine |
 | Crag Ram | Montone delle rupi | mostro nuovo, pascolo |
-| Old Greymane | Vecchia Criniera | capobranco dei lupi spinosi, raro |
+| Ulfrath, of Thirty Winters | Ulfrath, dei Trenta Inverni | capobranco dei lupi spinosi, raro; prima "Old Greymane" / "Vecchia Criniera" |
 | Barkstag | Cervo di corteccia | mostro nuovo, Bosco Cavo |
 | Tusk Heave / Dig In | Zannata dal basso / Rintanarsi | abilità dello Zannascava |
 | Spear Beak / Wing Cloak / Mud Fling | Becco a lancia / Mantello d'ali / Schizzo di fango | abilità del Trampoliere |
 | Moss Slam / Shell Tuck | Schianto di muschio / Dentro il guscio | abilità del Dorsomuschio |
 | Ram Charge | Carica del montone | |
-| Old Wound | Vecchia ferita | abilità della Vecchia Criniera |
+| Old Wound | Vecchia ferita | abilità di Ulfrath |
 | Antler Sweep / Bark Mend | Spazzata di corna / Corteccia nuova | abilità del Cervo di corteccia |
 
 ## Capitolo 2 (proposta, non ancora in main)
@@ -355,13 +355,14 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Cave Behind the Falls | Grotta dietro la cascata |
 | The Tallymen | I Contatori |
 | Ambrose Tull | invariato |
-| Weirmaw | Fauci della Chiusa |
+| Gorvelith, the Sluice-Maw | Gorvelith, le Fauci della Chiusa | boss del capitolo 2; prima "Weirmaw" |
 | Reedstalker, Slickwhisker, Shellgrind, Silt Lurker, Glass Eel | Insidiacanne, Baffolucido, Macinaguscio, Insidia del limo, Anguilla di vetro |
 | Tally Stone, Glass Scale, Kingfisher Bow, Weirkeeper's Gauntlets, Weirmaw Scale, Tallyman's Charm | Pietra di conto, Scaglia di vetro, Arco del martin pescatore, Guanti del guardiano della chiusa, Scaglia delle Fauci, Amuleto del contatore |
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
 ## Scelte fissate (2026-12-19)
-1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Re Pentolone Grubb".
+1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
+5. **Boss e mostri rari con nome** (Tommaso, 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.
