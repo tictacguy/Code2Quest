@@ -98,6 +98,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Rootmother | Madreradice | spirito del bosco |
 | Archive Warden | Guardiano dell'Archivio | |
 | Pot-King Grubb | Re Pentolone Grubb | |
+| Village, Order, Academy, Island, Goblin warband (tipo di fazione) | Villaggio, Ordine, Accademia, Isola, Banda di goblin | campo `label` |
 
 ## Classi
 | Inglese | Italiano |
