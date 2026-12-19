@@ -7,6 +7,7 @@
 
 pub mod ai;
 pub mod aisettings;
+pub mod banner;
 pub mod battle;
 pub mod demo;
 pub mod explore;
@@ -260,6 +261,8 @@ pub struct Session {
     /// The part of a game minute already played on the map, in `DAY_SECONDS * FPS` parts
     /// of a day; not saved.
     pub clock: u64,
+    /// The banner of the place just arrived in, while it shows.
+    pub banner: Option<banner::Banner>,
 }
 
 impl Session {
@@ -294,6 +297,7 @@ impl Session {
             last_autosave: 0,
             phase,
             clock: 0,
+            banner: None,
         }
     }
 
@@ -1265,6 +1269,15 @@ impl App {
             return;
         };
         let changed = s.g.map != map;
+        // Arriving in another place hangs out its banner; the rooms of one place share it.
+        let place = |m: &str| content.maps.get(m).and_then(|d| d.def.place.clone());
+        if changed {
+            let (from, to) = (place(&s.g.map), place(map));
+            s.banner = match to {
+                Some(p) if from.as_ref() != Some(&p) => Some(banner::Banner::new(&p)),
+                _ => None,
+            };
+        }
         s.g.map = map.to_string();
         if changed || s.field.map_id != map {
             s.field = Field::enter(map, &s.g, content);
