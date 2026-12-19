@@ -1631,17 +1631,50 @@ pub struct SettingsUi {
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: usize = 6;
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Row {
+    TextSpeed,
+    BattleSpeed,
+    Effects,
+    Away,
+    Language,
+    Ai,
+    Export,
+    Import,
+}
 
-fn settings_labels() -> [&'static str; SETTINGS_ROWS] {
-    [
-        tr("Text speed"),
-        tr("Battle speed"),
-        tr("Effects"),
-        tr("World while away"),
-        tr("Language"),
-        tr("AI"),
-    ]
+/// The rows of the settings screen. The online version has no AI yet, and its saves go in and
+/// out of the browser as files.
+fn settings_rows() -> &'static [Row] {
+    use Row::*;
+    if cfg!(target_arch = "wasm32") {
+        &[
+            TextSpeed,
+            BattleSpeed,
+            Effects,
+            Away,
+            Language,
+            Export,
+            Import,
+        ]
+    } else {
+        &[TextSpeed, BattleSpeed, Effects, Away, Language, Ai]
+    }
+}
+
+impl Row {
+    fn label(self) -> &'static str {
+        match self {
+            Row::TextSpeed => tr("Text speed"),
+            Row::BattleSpeed => tr("Battle speed"),
+            Row::Effects => tr("Effects"),
+            Row::Away => tr("World while away"),
+            Row::Language => tr("Language"),
+            Row::Ai => tr("AI"),
+            Row::Export => tr("Export saves"),
+            Row::Import => tr("Import saves"),
+        }
+    }
 }
 
 impl SettingsUi {
@@ -1653,26 +1686,27 @@ impl SettingsUi {
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
-        let n = SETTINGS_ROWS;
+        let rows = settings_rows();
+        let n = rows.len();
         match act {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == SETTINGS_ROWS - 1 => {
-                app.queue
-                    .push(Mode::AiSettings(super::aisettings::AiSettings::new(
-                        self.full_screen,
-                    )));
-            }
             Some(Act::Left | Act::Right | Act::Confirm) => {
                 let d = if act == Some(Act::Left) { -1 } else { 1 };
                 let mut s = app.ctx.settings.clone();
-                match self.cursor {
-                    0 => s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d),
-                    1 => s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d),
-                    2 => s.effects = !s.effects,
-                    4 => s.language = settings::cycle(&s.language, &settings::LANGUAGES, d),
-                    _ => {
+                match rows[self.cursor] {
+                    Row::TextSpeed => {
+                        s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d)
+                    }
+                    Row::BattleSpeed => {
+                        s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d)
+                    }
+                    Row::Effects => s.effects = !s.effects,
+                    Row::Language => {
+                        s.language = settings::cycle(&s.language, &settings::LANGUAGES, d)
+                    }
+                    Row::Away => {
                         let i = settings::DAYS_AWAY
                             .iter()
                             .position(|v| *v == s.days_away)
@@ -1680,12 +1714,33 @@ impl SettingsUi {
                         let n = settings::DAYS_AWAY.len() as i32;
                         s.days_away = settings::DAYS_AWAY[(i + d).rem_euclid(n) as usize];
                     }
+                    Row::Ai => {
+                        app.queue
+                            .push(Mode::AiSettings(super::aisettings::AiSettings::new(
+                                self.full_screen,
+                            )));
+                        return Flow::Stay;
+                    }
+                    Row::Export => {
+                        let any = app
+                            .ctx
+                            .store
+                            .as_ref()
+                            .and_then(|st| st.latest().ok().flatten())
+                            .is_some();
+                        if any {
+                            app.page_ask = Some(super::PageAsk::Export);
+                        } else {
+                            app.toast(tr("No saves to export yet."));
+                        }
+                        return Flow::Stay;
+                    }
+                    Row::Import => {
+                        app.page_ask = Some(super::PageAsk::Import);
+                        return Flow::Stay;
+                    }
                 }
-                app.ctx.set_settings(s);
-                // The map's name is kept on the field; take it in the new language.
-                if let Some(session) = app.session.as_mut() {
-                    session.field.retitle(&app.ctx.content);
-                }
+                app.set_settings(s);
             }
             _ => {}
         }
@@ -1698,7 +1753,7 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, 10);
+        let rect = ui::centered(area, 60, settings_rows().len() as u16 + 4);
         let inner = t.frame(buf, rect, tr("Settings"));
         let language = match Lang::parse(&s.language) {
             Some(l) => l.name().to_string(),
@@ -1707,21 +1762,29 @@ impl SettingsUi {
                 &[("language", app.ctx.system_lang.name())],
             ),
         };
-        let values = [
-            speed_name(&s.text_speed).to_string(),
-            speed_name(&s.battle_speed).to_string(),
-            if s.effects { tr("on") } else { tr("off") }.to_string(),
-            match s.days_away {
-                0 => tr("off").to_string(),
-                1 => tr("up to 1 day").to_string(),
-                n => trf("up to {n} days", &[("n", &n.to_string())]),
-            },
-            language,
-            app.ai.status(),
-        ];
-        let labels = settings_labels();
-        let w = labels.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 2;
-        for (k, (label, value)) in labels.iter().zip(values).enumerate() {
+        let rows = settings_rows();
+        let w = rows
+            .iter()
+            .map(|r| r.label().chars().count())
+            .max()
+            .unwrap_or(0)
+            + 2;
+        for (k, row) in rows.iter().enumerate() {
+            let value = match row {
+                Row::TextSpeed => speed_name(&s.text_speed).to_string(),
+                Row::BattleSpeed => speed_name(&s.battle_speed).to_string(),
+                Row::Effects => if s.effects { tr("on") } else { tr("off") }.to_string(),
+                Row::Away => match s.days_away {
+                    0 => tr("off").to_string(),
+                    1 => tr("up to 1 day").to_string(),
+                    n => trf("up to {n} days", &[("n", &n.to_string())]),
+                },
+                Row::Language => language.clone(),
+                Row::Ai => app.ai.status(),
+                Row::Export => tr("to a file").to_string(),
+                Row::Import => tr("from a file").to_string(),
+            };
+            let label = row.label();
             let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
             line.spans
                 .push(Span::styled(format!("◂ {value} ▸"), t.accent()));
@@ -1729,7 +1792,7 @@ impl SettingsUi {
         }
         buf.set_stringn(
             inner.x,
-            inner.y + SETTINGS_ROWS as u16 + 1,
+            inner.y + rows.len() as u16 + 1,
             tr("Left/Right to change. Saved automatically."),
             inner.width as usize,
             t.dim(),

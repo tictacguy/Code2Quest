@@ -24,7 +24,7 @@ src/
   field/           the map the party stands on: tiles, NPCs, chests, warps, encounters
   dungeon/         procedural floors
   combat/          turn-based battles, enemy tactics, adaptive bosses
-  persistence/     SQLite saves, migrations, the data folder; offline.rs stands in online
+  persistence/     SQLite saves, migrations, the data folder; online, offline.rs and the cassette
   ai/              optional model: providers, orchestrator, prompts and answer checks
   events.rs        facts about what happened, handed to the systems that care
   lang.rs          languages: the one in use and the interface text in it
@@ -108,6 +108,7 @@ All slots live in one SQLite database in the data folder (`~/Library/Application
 - The game state carries its own version, `SAVE_VERSION`, and a game refuses a save newer than itself instead of loading it wrongly. Version 2 records the maps' layout each save was made on.
 - A loaded game always stands somewhere real (`field::settle`). When maps are redrawn, `data/save_moves.toml` raises `layout` and lists where a party saved inside a rectangle of the old map lands, so older saves move with it, their last inn too. A position on a map that is gone or on a tile that cannot be walked goes to the last inn, and failing that to the start. Flags and opened chests are kept by id, so they survive both.
 - The data folder is resolved in one place, `persistence::paths::data_dir`, called only from `main.rs`. A test fails if the game writes anywhere else while the test suite runs.
+- Online the slots live in memory (`persistence::offline`) and the page keeps them in the browser's `localStorage` as one JSON text, the cassette (`persistence::cassette`): its own version (`c2q`, apart from `SAVE_VERSION`), every setting, and slots 0 to 5 with the whole game state. Export and Import, in the game's settings, move the same text as a file. A cassette is never trusted: a text over 5 MiB is not read, a slot that does not read, comes from a newer game or names a class, skill, item or enemy the content lacks is left out while the others load, settings are taken one at a time, and the list of saves is made from the games, not from the file. A slot left out of the browser's own cassette is written back as it was, so opening an older page does not lose a newer game.
 
 ## The optional model
 
@@ -190,9 +191,9 @@ C2Q_LIVE_OLLAMA=1 cargo test --lib live_ollama -- --ignored --nocapture
 
 ## Online version
 
-The same game runs in the browser without a server: `wasm/` builds the library for `wasm32-unknown-unknown` (profile `web`: size-optimized, LTO, abort on panic) and exports six plain functions (`c2q_start`, `c2q_inbox`, `c2q_input`, `c2q_tick`, `c2q_frame`, `c2q_frame_ptr`). There is no generated glue: `online.html` loads `app.js`, which instantiates the module with one import (`env.c2q_now_ms`, the clock), writes key, click and size messages into the inbox as JSON, ticks the game 30 times a second from `requestAnimationFrame` and draws the frames with the same decoder as the local mode. `web::Screen` holds what both modes share: reading those messages and encoding frames.
+The same game runs in the browser without a server: `wasm/` builds the library for `wasm32-unknown-unknown` (profile `web`: size-optimized, LTO, abort on panic) and exports plain functions: `c2q_start`, `c2q_inbox`, `c2q_input`, `c2q_tick`, `c2q_frame` and `c2q_frame_ptr` to play, and `c2q_reserve`, `c2q_restore`, `c2q_saved`, `c2q_out_ptr`, `c2q_request` and `c2q_imported` for the saves (see Saves). There is no generated glue: `online.html` loads `app.js`, which instantiates the module with one import (`env.c2q_now_ms`, the clock), writes key, click and size messages into the inbox as JSON, ticks the game 30 times a second from `requestAnimationFrame` and draws the frames with the same decoder as the local mode. `web::Screen` holds what both modes share: reading those messages and encoding frames.
 
-What the browser cannot do is left out at compile time, not switched off at run time. Native-only dependencies (`rusqlite`, `ureq`, `tungstenite`, `httparse`, `getrandom`, `signal-hook`, `tracing-subscriber`) sit under `cfg(not(target_arch = "wasm32"))`, the local server is not built, saves go to `persistence::offline` (nothing is written and the title says so), and there is no AI provider, so the game runs with the AI off.
+What the browser cannot do is left out at compile time, not switched off at run time. Native-only dependencies (`rusqlite`, `ureq`, `tungstenite`, `httparse`, `getrandom`, `signal-hook`, `tracing-subscriber`) sit under `cfg(not(target_arch = "wasm32"))`, the local server is not built, saves go to `persistence::offline` and the page keeps them, and there is no AI provider, so the game runs with the AI off.
 
 The page's content security policy is `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'`, with no inline script or style. GitHub Pages cannot send headers, so the policy is a `<meta>` tag and framing is refused by the script: inside a frame the page says so and never loads the game. A note on every visit says that this version does not save and how to play locally; it closes with its X.
 

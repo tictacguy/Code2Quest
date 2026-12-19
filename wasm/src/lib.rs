@@ -1,13 +1,18 @@
 //! Code2Quest in a browser tab, for the online version. The page (`site/app.js`) calls these
 //! functions: it hands over messages in the same JSON as the local server gets, ticks the
-//! game, and draws the frame messages it gets back with the same code. Nothing is saved and
-//! nothing leaves the page.
+//! game, and draws the frame messages it gets back with the same code. Saves and settings
+//! stay in the browser: the page keeps them as one JSON text, the cassette
+//! (`persistence::cassette`), hands it back with `c2q_restore` when it starts and writes it
+//! down again whenever `c2q_saved` gives a new one. Nothing leaves the page unless the player
+//! exports the saves.
 //!
 //! The interface is plain WebAssembly exports, with no generated JavaScript: the page writes
 //! a message into the buffer `c2q_inbox` returns and reads a frame from `c2q_frame_ptr`.
 
-use code2quest::app::{App, Ctx, SavingOff};
+use code2quest::app::{App, Ctx, Settings};
 use code2quest::lang::Lang;
+use code2quest::persistence::Store;
+use code2quest::persistence::cassette::{MAX_CASSETTE, Shelf};
 use code2quest::web::Screen;
 use code2quest::web::proto::{MAX_INPUT, parse_input};
 use std::cell::RefCell;
@@ -17,6 +22,9 @@ struct Game {
     screen: Screen,
     inbox: Vec<u8>,
     frame: Vec<u8>,
+    /// The last cassette handed out by `c2q_saved`, and the settings written in it.
+    out: Vec<u8>,
+    written: Settings,
 }
 
 thread_local! {
@@ -36,7 +44,8 @@ pub extern "C" fn c2q_start(italian: u32) -> u32 {
         return 0;
     };
     ctx.set_system_lang(if italian == 1 { Lang::It } else { Lang::En });
-    ctx.store_error = Some(SavingOff::Online);
+    ctx.store = Some(Store::default());
+    let written = ctx.settings.clone();
     let app = App::new(ctx);
     GAME.with(|g| {
         *g.borrow_mut() = Some(Game {
@@ -44,9 +53,99 @@ pub extern "C" fn c2q_start(italian: u32) -> u32 {
             screen: Screen::new(),
             inbox: vec![0; MAX_INPUT],
             frame: Vec::new(),
+            out: Vec::new(),
+            written,
         })
     });
     1
+}
+
+/// Make room in the inbox for a cassette of `len` bytes, and return where to write it; null
+/// for a text longer than `MAX_CASSETTE` (5 MiB), which is not read.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_reserve(len: u32) -> *mut u8 {
+    with_game(std::ptr::null_mut(), |g| {
+        let len = len as usize;
+        if len > MAX_CASSETTE {
+            return std::ptr::null_mut();
+        }
+        if g.inbox.len() < len {
+            g.inbox.resize(len, 0);
+        }
+        g.inbox.as_mut_ptr()
+    })
+}
+
+/// Take the saves and settings of the cassette of `len` bytes in the inbox: the browser's
+/// own, right after `c2q_start` and before anything can save, or a file the player imports.
+/// Its slots go over the ones with the same number. Returns how many slots it brought, -2 for
+/// a text over `MAX_CASSETTE`, or -1 for one that is not a cassette; those change nothing.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_restore(len: u32) -> i32 {
+    with_game(-1, |g| {
+        let len = len as usize;
+        if len > MAX_CASSETTE {
+            return -2;
+        }
+        if len > g.inbox.len() {
+            return -1;
+        }
+        let Ok(text) = std::str::from_utf8(&g.inbox[..len]) else {
+            return -1;
+        };
+        let app = &mut g.app;
+        let Ok(restored) = Shelf::read(text, &app.ctx.content) else {
+            return -1;
+        };
+        let n = match app.ctx.store.as_mut() {
+            Some(store) => store.shelf.merge(restored.shelf),
+            None => 0,
+        };
+        if let Some(over) = restored.settings {
+            let s = app.ctx.settings.merged(&over);
+            app.set_settings(s);
+        }
+        app.saves_arrived();
+        n as i32
+    })
+}
+
+/// Tell the player how an import went: what `c2q_restore` returned, or -2 for a file the page
+/// found too big to read.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_imported(n: i32) {
+    with_game((), |g| g.app.imported(n))
+}
+
+/// What the player asked of the page, read after each input: 0 nothing, 1 export the saves,
+/// 2 import a file. Reading it clears it.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_request() -> u32 {
+    with_game(0, |g| g.app.page_ask.take().map_or(0, |a| a as u32))
+}
+
+/// After a tick: when the saves or the settings changed since the last call, the length of
+/// the new cassette at `c2q_out_ptr`, for the page to keep; otherwise 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_saved() -> u32 {
+    with_game(0, |g| {
+        let ctx = &mut g.app.ctx;
+        let Some(store) = ctx.store.as_mut() else {
+            return 0;
+        };
+        let changed = store.shelf.take_dirty() | (ctx.settings != g.written);
+        if !changed {
+            return 0;
+        }
+        g.written = ctx.settings.clone();
+        g.out = store.shelf.write(&ctx.settings).into_bytes();
+        g.out.len() as u32
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_out_ptr() -> *const u8 {
+    with_game(std::ptr::null(), |g| g.out.as_ptr())
 }
 
 /// Where the page writes a message of up to `MAX_INPUT` bytes before calling `c2q_input`.

@@ -67,6 +67,25 @@ impl Settings {
         }
     }
 
+    /// These settings with the ones in `over` (a cassette's, see `persistence::cassette`),
+    /// taken one at a time: a field of the wrong type or an unknown one is passed over, and a
+    /// value that is not offered becomes the default, as in `settings.toml`.
+    pub fn merged(&self, over: &serde_json::Map<String, serde_json::Value>) -> Settings {
+        let mut out = self.clone();
+        for (key, value) in over {
+            let Ok(serde_json::Value::Object(mut fields)) = serde_json::to_value(&out) else {
+                break;
+            };
+            if let Some(field) = fields.get_mut(key) {
+                *field = value.clone();
+                if let Ok(s) = serde_json::from_value(serde_json::Value::Object(fields)) {
+                    out = s;
+                }
+            }
+        }
+        out.sanitized()
+    }
+
     fn sanitized(mut self) -> Settings {
         fn pick(v: &mut String, allowed: &[&str], default: &str) {
             if !allowed.contains(&v.as_str()) {
