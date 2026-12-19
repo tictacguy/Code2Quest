@@ -63,8 +63,8 @@ those colours in every biome.
 
 | State | Tiles |
 |---|---|
-| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`, `bush`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s`; the open world's `rune_stone_a`, `rune_stone_b`, `glowstones`, `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue` |
-| On base keys by choice | `field` (wheat stays golden), the animals (see above) |
+| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`, `bush`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s`; the open world's `rune_stone_a`, `rune_stone_b`, `glowstones`, `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`, `ow_mill`, `drystone_h`, `drystone_v`, `apple_tree` |
+| On base keys by choice | `field` (wheat stays golden), `reeds` (the greens of `grass_tall`, so the two join), the animals (see above) with `sheep` |
 | The Vale and the overworld, to do | `grass_tall`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
 | The weir, to do | `ow_weir`, `dwall_wet`, `dwall_wet_face`, `dfloor_wet`, `dwater`, `sluice_closed`, `sluice_open` |
 | Dungeons, to do | `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall`, `dwall_face`, `dwall_cracked`, `pillar`, `rune_pillar`, `torch`, `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal`, `rune_plate` |
@@ -121,7 +121,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
@@ -134,6 +134,8 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
 `weir.sprite` (chapter 2): `dwall_wet` and `dwall_wet_face` (the weir's wet wall, top and face, with a keeper's tally scratched into the face), `dfloor_wet` (v0-v2, flagstones with puddles), `dwater` (f0-f2, dark channel water), `sluice_closed` and `sluice_open` (an oak and iron gate in the wall, used like `sealed_door`).
+
+`wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
 `structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence` (see "Structures" below).
 
@@ -200,6 +202,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 |---|---|---|
 | `grass` | v0 v1 v2 v3 | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
 | `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
+| `reed_bed` | v0 v1 | the `reeds` tile: marsh grass on the greens of `grass_tall`, clumps of thin reeds with a shadow at the foot, some with a brown cattail |
 | `path` | v0 v1 v2 | packed earth, `U n` with `u` specks |
 | `sand` | v0 v1 v2 | pale sand, `n L` with `Y` grains |
 | `cobble` | one 64x64 texture | light, warm village cobbles of irregular size, joints only a step darker than the stones, a few light grey stones; calm enough that people read on it |
@@ -226,7 +229,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 
 | Sprite | Size | Notes |
 |---|---|---|
-| `tree_a`, `tree_b` | 32x40 | broadleaf trees, round full crowns, visible trunk base 4 to 6 px wide |
+| `tree_a`, `tree_b`, `tree_apple` | 32x40 | broadleaf trees, round full crowns, visible trunk base 4 to 6 px wide; `tree_apple` is the orchard tree, hung with red apples |
 | `pine_a`, `pine_b` | 24x40 | conifers |
 | `bush` | 16x16 | |
 | `rock` | 16x16 | |
@@ -234,7 +237,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | `mountain` | 32x32 | overworld peak |
 | `hill` | 32x24 | |
 | `cliff` | 16x16 | rock face (a wall of rock) |
-| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir` | up to 32x32 | overworld landmarks |
+| `ow_village`, `ow_ruins`, `ow_cave`, `ow_shrine`, `ow_signpost`, `ow_tower`, `ow_harbor`, `ow_weir`, `ow_mill` | up to 32x32 | overworld landmarks |
 | `barrel`, `crate`, `pot` | 16x16 | |
 | `crates` | 16x24 | stacked crates |
 | `well` | 24x28 | stone well with a little roof and a bucket |
@@ -258,3 +261,4 @@ Buildings are made of pieces the engine joins by looking at the neighbours (auto
 - **Walls** `wall_wood`, `wall_stone`: 16x16 frames `l c r`. The front face of a house under the eave: a darker band at the top (eave shadow), a foundation course of stones at the bottom, timber framing on wood walls. `c` repeats horizontally.
 - **Wall overlays** `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`: 16x16 (the door 16x24), transparent where the wall shows through. The engine draws the wall piece first, then the overlay, standing on the bottom of the tile, so the door rises 8 pixels into the wall row above. A door has a frame and a stone step; `door_shut` uses the same sprite but is not an entrance; a window has a frame, shutters and warm light; a sign hangs from a bracket.
 - **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile.
+- **Dry stone walls** `drystone` (tiles `drystone_h` and `drystone_v`): fence pieces, so they join each other and fences. Seen from the front, `e` and `w` are three courses of field stone, a cap with moss over two courses (rows 4 to 12), inked above and below; `n` and `s` are the top of the cap stones between two inked sides, for a wall that runs away from the viewer. Stones are laid by pixel inside the tile, so a run shows no seam. The post has no ink of its own: drawn on every piece, it would cut a run into blocks.

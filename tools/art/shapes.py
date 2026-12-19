@@ -100,14 +100,14 @@ def inside(pts, x, y):
     return c
 
 
-def layered(w, h, parts):
+def layered(w, h, parts, ink='K'):
     """Draw each part on its own sheet, ink its outline, then stack the sheets back to front, so
     a near leg or a head gets a line where it crosses the body."""
     c = Canvas(w, h)
     for part in parts:
         s = Canvas(w, h)
         part(s)
-        s.outline()
+        s.outline(ink)
         for y in range(h):
             for x in range(w):
                 if s.g[y][x] != '.':

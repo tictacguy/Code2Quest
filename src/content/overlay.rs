@@ -38,6 +38,7 @@ pub const TEXT_KEYS: &[&str] = &[
     "species",
     "label",
     "meaning",
+    "text_off",
 ];
 
 /// A string, or a non-empty list of them (lists nest, as in dialogue pages).
