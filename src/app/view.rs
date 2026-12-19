@@ -5,6 +5,7 @@ use super::mapdraw::Item;
 use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
+use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
 use crate::ui::{self, INK, NIGHT};
@@ -133,7 +134,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
                     Span::styled(format!(" {} ", g.time.clock()), t.dim()),
                     Span::styled(format!(" {}g ", g.gold), t.gold()),
                     Span::styled(
-                        format!(" HP {}/{} ", hero.hp, d.max_hp),
+                        format!(" {} {}/{} ", tr("HP"), hero.hp, d.max_hp),
                         t.hp_style(hero.hp, d.max_hp),
                     ),
                 ]),
@@ -343,7 +344,12 @@ pub fn current_goal(app: &App, s: &Session) -> Option<(String, String)> {
                 o.text.clone()
             }
         })
-        .unwrap_or_else(|| format!("Report back to {}.", giver_name(app, &def.giver)));
+        .unwrap_or_else(|| {
+            trf(
+                "Report back to {giver}.",
+                &[("giver", &giver_name(app, &def.giver))],
+            )
+        });
     Some((def.title.clone(), obj))
 }
 

@@ -24,7 +24,7 @@ use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
-use crate::lang::{self, Lang};
+use crate::lang::{self, Lang, tr, trf};
 use crate::persistence::Store;
 use crate::render::Art;
 use crate::rng::Rng;
@@ -44,6 +44,24 @@ pub const FPS: u64 = 30;
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
 
+/// Why the game cannot save. The text is made when it is shown, in the language of the moment.
+#[derive(Clone, Debug)]
+pub enum SavingOff {
+    /// The online version keeps nothing.
+    Online,
+    /// The save folder could not be opened.
+    Broken(String),
+}
+
+impl SavingOff {
+    pub fn text(&self) -> String {
+        match self {
+            SavingOff::Online => tr("Saving is off in the online version.").to_string(),
+            SavingOff::Broken(e) => trf("Saving is off: {error}", &[("error", e)]),
+        }
+    }
+}
+
 /// Everything loaded once at startup.
 pub struct Ctx {
     pub art: Art,
@@ -53,7 +71,7 @@ pub struct Ctx {
     pub settings: Settings,
     pub store: Option<Store>,
     /// Why saving is unavailable, shown on the title screen.
-    pub store_error: Option<String>,
+    pub store_error: Option<SavingOff>,
     pub dir: Option<PathBuf>,
     /// The language the content and the interface are in now.
     pub lang: Lang,
@@ -112,7 +130,7 @@ impl Ctx {
                 Ok(store) => ctx.store = Some(store),
                 Err(e) => {
                     tracing::error!("saves unavailable: {e}");
-                    ctx.store_error = Some(format!("Saving is off: {e}"));
+                    ctx.store_error = Some(SavingOff::Broken(e.to_string()));
                 }
             }
         }
@@ -385,7 +403,7 @@ impl Card {
                 } else {
                     Flow::Swap(Mode::Card(Card::new(
                         CardKind::Credits,
-                        "Credits",
+                        tr("Credits"),
                         credits(),
                     )))
                 }
@@ -445,7 +463,7 @@ impl Card {
         }
         if self.kind.full_screen() {
             lines.push(Line::from(""));
-            lines.push(Line::styled("Press Enter", t.dim()).centered());
+            lines.push(Line::styled(tr("Press Enter"), t.dim()).centered());
         }
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
@@ -454,44 +472,57 @@ impl Card {
 }
 
 /// Who made the game: the second line of both credits, under the name.
-pub const CREATOR: &str = "Created by Tommaso G. Bredariol";
+pub fn creator() -> String {
+    trf("Created by {name}", &[("name", "Tommaso G. Bredariol")])
+}
 
 /// How the game is made, true for the build that shows it.
-const BUILT: &str = "Built in Rust. Text panels drawn with Ratatui.";
+fn built() -> &'static str {
+    tr("Built in Rust. Text panels drawn with Ratatui.")
+}
 #[cfg(target_arch = "wasm32")]
-const HOW: &str = "This online version runs in your browser as WebAssembly.";
+fn how() -> &'static str {
+    tr("This online version runs in your browser as WebAssembly.")
+}
 #[cfg(not(target_arch = "wasm32"))]
-const HOW: &str = "Saves kept with SQLite. Optional dialogue by a local model.";
+fn how() -> &'static str {
+    tr("Saves kept with SQLite. Optional dialogue by a local model.")
+}
+
+/// The game's name, as on the title.
+fn game_name() -> &'static str {
+    tr("Code2Quest: The Eternal Codex")
+}
 
 /// Credits from the title screen.
 pub fn title_credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
-        CREATOR.into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Story, design, code and pixel art made for this project.".into(),
-        "No assets from other games.".into(),
+        tr("Story, design, code and pixel art made for this project.").into(),
+        tr("No assets from other games.").into(),
         "".into(),
-        BUILT.into(),
-        HOW.into(),
+        built().into(),
+        how().into(),
         "".into(),
-        "Free software under the MIT licence.".into(),
+        tr("Free software under the MIT licence.").into(),
     ]
 }
 
 fn credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
-        CREATOR.into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Design, code, writing and pixel art made for this project.".into(),
-        BUILT.into(),
+        tr("Design, code, writing and pixel art made for this project.").into(),
+        built().into(),
         "".into(),
-        "The road home goes on. Your journey continues in the Vale:".into(),
-        "some doors there are still closed, and something old".into(),
-        "sleeps under the roots.".into(),
+        tr("The road home goes on. Your journey continues in the Vale:").into(),
+        tr("some doors there are still closed, and something old").into(),
+        tr("sleeps under the roots.").into(),
         "".into(),
-        "Thank you for playing.".into(),
+        tr("Thank you for playing.").into(),
     ]
 }
 
@@ -796,11 +827,16 @@ impl App {
             return String::new();
         };
         match answer.as_deref().and_then(|a| a.split_once('|')) {
-            Some((word, reason)) => format!("{} is {word}: \"{reason}\"", d.name),
-            None => format!(
-                "{} is {}.",
-                d.name,
-                crate::ai::tasks::fallback_reaction(&d.personality)
+            Some((word, reason)) => trf(
+                "{name} is {word}: \"{reason}\"",
+                &[("name", &d.name), ("word", word), ("reason", reason)],
+            ),
+            None => trf(
+                "{name} is {word}.",
+                &[
+                    ("name", &d.name),
+                    ("word", crate::ai::tasks::fallback_reaction(&d.personality)),
+                ],
             ),
         }
     }
@@ -1039,7 +1075,10 @@ impl App {
             }
             Err(e) => {
                 tracing::error!("autosave failed: {e}");
-                self.toast(format!("Autosave failed: {e}"));
+                self.toast(trf(
+                    "Autosave failed: {error}",
+                    &[("error", &e.to_string())],
+                ));
             }
         }
     }
@@ -1078,7 +1117,7 @@ mod tests {
     #[test]
     fn both_credits_name_the_creator_under_the_title() {
         for lines in [title_credits(), credits()] {
-            assert_eq!(lines[1], CREATOR);
+            assert_eq!(lines[1], creator());
             let all = lines.join(" ").to_lowercase();
             assert!(
                 !all.contains("claude") && !all.contains("generated"),

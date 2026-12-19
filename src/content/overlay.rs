@@ -36,6 +36,8 @@ pub const TEXT_KEYS: &[&str] = &[
     "blocked",
     "section",
     "species",
+    "label",
+    "meaning",
 ];
 
 /// A string, or a non-empty list of them (lists nest, as in dialogue pages).

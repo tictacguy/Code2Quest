@@ -23,11 +23,6 @@ pub struct Title {
 
 impl Title {
     pub fn new(ctx: &Ctx) -> Title {
-        let note = ctx
-            .store_error
-            .clone()
-            .or_else(|| ctx.store.as_ref().and_then(|s| s.recovered.clone()))
-            .unwrap_or_default();
         // With a save, the cursor starts on Continue.
         let has_save = ctx
             .store
@@ -37,7 +32,7 @@ impl Title {
         Title {
             cursor: usize::from(has_save),
             age: 0,
-            note,
+            note: String::new(),
         }
     }
 
@@ -123,12 +118,29 @@ impl Title {
         // The scene fills the whole screen; the menu lies over it on a veil.
         let (zoom, c) = title_canvas(app, area, self.age);
         app.surface.paint_at(buf, area, zoom, &c);
-        let rows = entries.len() as u16 + u16::from(!self.note.is_empty());
+        // A failed load says why; otherwise the store says why saving is off or what it repaired.
+        let note = if self.note.is_empty() {
+            app.ctx
+                .store_error
+                .as_ref()
+                .map(|e| e.text())
+                .or_else(|| {
+                    app.ctx
+                        .store
+                        .as_ref()
+                        .and_then(|s| s.recovered.as_ref())
+                        .map(|r| r.text())
+                })
+                .unwrap_or_default()
+        } else {
+            self.note.clone()
+        };
+        let rows = entries.len() as u16 + u16::from(!note.is_empty());
         // As wide as its longest line, the note included, with two cells each side.
         let widest = entries
             .iter()
             .map(|e| label(e).chars().count() + 2)
-            .chain([self.note.chars().count()])
+            .chain([note.chars().count()])
             .max()
             .unwrap_or(0);
         let w = (widest as u16 + 4).max(24).min(area.width);
@@ -148,11 +160,11 @@ impl Title {
                 menu.width.saturating_sub(4),
             );
         }
-        if !self.note.is_empty() {
+        if !note.is_empty() {
             buf.set_stringn(
                 menu.x + 2,
                 menu.y + 1 + entries.len() as u16,
-                &self.note,
+                &note,
                 usize::from(menu.width.saturating_sub(4)),
                 t.gold(),
             );
@@ -668,7 +680,7 @@ impl Create {
                 for (k, (part, i)) in self.parts.iter().enumerate() {
                     let opts = Self::options(app, part);
                     let name = opts.get(*i).map(|a| a.name.clone()).unwrap_or_default();
-                    let mut l = t.row(format!("{:<10}", capital(part)), k == self.cursor, true);
+                    let mut l = t.row(format!("{:<10}", part_name(part)), k == self.cursor, true);
                     l.spans
                         .push(Span::styled(format!("◂ {name} ▸"), t.accent()));
                     lines.push(l);
@@ -688,15 +700,11 @@ impl Create {
                 lines.push(Line::from(""));
                 lines.push(Line::styled(class.description.clone(), t.text()));
                 lines.push(Line::styled(
-                    format!(
-                        "STR {}  DEX {}  CON {}  INT {}  WIS {}  LUK {}",
-                        class.base.str,
-                        class.base.dex,
-                        class.base.con,
-                        class.base.int,
-                        class.base.wis,
-                        class.base.luk
-                    ),
+                    Attr::ALL
+                        .iter()
+                        .map(|a| format!("{} {}", a.short(), class.base.get(*a)))
+                        .collect::<Vec<_>>()
+                        .join("  "),
                     t.accent(),
                 ));
                 if !class.runes.is_empty() {
@@ -797,10 +805,18 @@ impl Create {
     }
 }
 
-fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    match c.next() {
-        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
-        None => String::new(),
+/// A part of the look (`hair`) as the player reads it.
+fn part_name(part: &str) -> String {
+    match part {
+        "hair" => tr("Hair").to_string(),
+        "skin" => tr("Skin").to_string(),
+        "tunic" => tr("Tunic").to_string(),
+        _ => {
+            let mut c = part.chars();
+            match c.next() {
+                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+                None => String::new(),
+            }
+        }
     }
 }

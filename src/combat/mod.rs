@@ -9,6 +9,7 @@ use crate::content::{
     SkillKind, Status, Target,
 };
 use crate::game::Character;
+use crate::lang::{tr, trf};
 use crate::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -438,9 +439,12 @@ impl Battle {
             && self.units[c].alive()
             && c != target
         {
-            ev.push(Ev::Note(format!(
-                "{} steps in front of {}!",
-                self.units[c].name, self.units[target].name
+            ev.push(Ev::Note(trf(
+                "{name} steps in front of {target}!",
+                &[
+                    ("name", &self.units[c].name),
+                    ("target", &self.units[target].name),
+                ],
             )));
             target = c;
         }
@@ -621,14 +625,17 @@ impl Battle {
             }
             ev.push(Ev::Turn { actor });
             if self.units[actor].has(Status::Sleep) {
-                ev.push(Ev::Note(format!(
-                    "{} is fast asleep.",
-                    self.units[actor].name
+                ev.push(Ev::Note(trf(
+                    "{name} is fast asleep.",
+                    &[("name", &self.units[actor].name)],
                 )));
                 continue;
             }
             if self.units[actor].has(Status::Stun) {
-                ev.push(Ev::Note(format!("{} can't move!", self.units[actor].name)));
+                ev.push(Ev::Note(trf(
+                    "{name} can't move!",
+                    &[("name", &self.units[actor].name)],
+                )));
                 self.units[actor].statuses.remove(&Status::Stun);
                 ev.push(Ev::StatusOff {
                     target: actor,
@@ -696,15 +703,12 @@ impl Battle {
                 if self.units[i].has(status) && self.units[i].alive() {
                     let dmg = ((f64::from(self.units[i].max_hp) * frac).round() as i32).max(1);
                     let dmg = if self.units[i].boss { dmg.min(12) } else { dmg };
-                    ev.push(Ev::Note(format!(
-                        "{} {}",
-                        self.units[i].name,
-                        if status == Status::Poison {
-                            "suffers from poison."
-                        } else {
-                            "is burning!"
-                        }
-                    )));
+                    let who = [("name", self.units[i].name.as_str())];
+                    ev.push(Ev::Note(if status == Status::Poison {
+                        trf("{name} suffers from poison.", &who)
+                    } else {
+                        trf("{name} is burning!", &who)
+                    }));
                     self.deal(i, dmg, false, false, false, ev);
                 }
             }
@@ -733,10 +737,9 @@ impl Battle {
             }
             for s in faded {
                 self.units[i].stages.remove(&s);
-                ev.push(Ev::Note(format!(
-                    "{}'s {} returns to normal.",
-                    self.units[i].name,
-                    s.label()
+                ev.push(Ev::Note(trf(
+                    "{name}'s {stat} returns to normal.",
+                    &[("name", &self.units[i].name), ("stat", s.label())],
                 )));
             }
         }
@@ -756,7 +759,7 @@ impl Battle {
             Command::Defend => {
                 ev.push(Ev::Act {
                     actor,
-                    text: format!("{name} braces for attacks."),
+                    text: trf("{name} braces for attacks.", &[("name", &name)]),
                 });
                 self.adapt.note_defend(actor, self.units[actor].side);
             }
@@ -769,10 +772,10 @@ impl Battle {
             Command::Escape => {
                 ev.push(Ev::Act {
                     actor,
-                    text: format!("{name} looks for a way out..."),
+                    text: trf("{name} looks for a way out...", &[("name", &name)]),
                 });
                 if !self.can_escape {
-                    ev.push(Ev::Note("There's no escaping this fight!".into()));
+                    ev.push(Ev::Note(tr("There's no escaping this fight!").into()));
                     return;
                 }
                 let f = &content.formulas;
@@ -799,7 +802,7 @@ impl Battle {
                 };
                 ev.push(Ev::Act {
                     actor,
-                    text: format!("{name} attacks!"),
+                    text: trf("{name} attacks!", &[("name", &name)]),
                 });
                 self.adapt
                     .note_attack(actor, target, self.units[actor].side);
@@ -816,14 +819,17 @@ impl Battle {
                 if self.units[actor].mp < skill.mp {
                     ev.push(Ev::Act {
                         actor,
-                        text: format!("{name} tries {} but lacks the MP.", skill.name),
+                        text: trf(
+                            "{name} tries {skill} but lacks the MP.",
+                            &[("name", &name), ("skill", &skill.name)],
+                        ),
                     });
                     return;
                 }
                 if !skill.runes.is_empty() && self.units[actor].has(Status::Silence) {
                     ev.push(Ev::Act {
                         actor,
-                        text: format!("{name} can't voice the runes!"),
+                        text: trf("{name} can't voice the runes!", &[("name", &name)]),
                     });
                     return;
                 }
@@ -890,9 +896,9 @@ impl Battle {
         if self.adapt.pierce_next && self.units[actor].adaptive && self.units[target].defending {
             // The boss announced this last round: guards don't hold against it now.
             self.units[target].defending = false;
-            ev.push(Ev::Note(format!(
-                "{}'s guard is broken!",
-                self.units[target].name
+            ev.push(Ev::Note(trf(
+                "{name}'s guard is broken!",
+                &[("name", &self.units[target].name)],
             )));
         }
         self.deal(target, amount, crit, weak, resisted, ev);
@@ -911,7 +917,7 @@ impl Battle {
         let verb = skill
             .verb
             .clone()
-            .unwrap_or_else(|| format!("{{user}} uses {}!", skill.name));
+            .unwrap_or_else(|| trf("{user} uses {skill}!", &[("skill", &skill.name)]));
         let targets = self.targets(actor, aim, skill.target);
         let first = targets
             .first()
@@ -922,7 +928,7 @@ impl Battle {
             text: verb.replace("{user}", &name).replace("{target}", &first),
         });
         if targets.is_empty() {
-            ev.push(Ev::Note("But there's no one to target.".into()));
+            ev.push(Ev::Note(tr("But there's no one to target.").into()));
             return;
         }
         let side = self.units[actor].side;
@@ -1027,10 +1033,9 @@ impl Battle {
                         entry.1 = b.turns;
                         let moved = entry.0 - before;
                         if moved == 0 {
-                            ev.push(Ev::Note(format!(
-                                "{}'s {} won't go any further.",
-                                u.name,
-                                b.stat.label()
+                            ev.push(Ev::Note(trf(
+                                "{name}'s {stat} won't go any further.",
+                                &[("name", &u.name), ("stat", b.stat.label())],
                             )));
                         } else {
                             ev.push(Ev::Buff {
@@ -1071,17 +1076,18 @@ impl Battle {
                         Some(item) if self.rng.chance(chance) => {
                             self.units[t].steal = None;
                             self.stolen.push(item.clone());
-                            ev.push(Ev::Note(format!(
-                                "{name} pinched a {}!",
-                                content.item(&item).name
+                            ev.push(Ev::Note(trf(
+                                "{name} pinched a {item}!",
+                                &[("name", &name), ("item", &content.item(&item).name)],
                             )));
                         }
-                        Some(_) => {
-                            ev.push(Ev::Note(format!("{name} couldn't get a grip on anything.")))
-                        }
-                        None => ev.push(Ev::Note(format!(
-                            "{} has nothing worth taking.",
-                            self.units[t].name
+                        Some(_) => ev.push(Ev::Note(trf(
+                            "{name} couldn't get a grip on anything.",
+                            &[("name", &name)],
+                        ))),
+                        None => ev.push(Ev::Note(trf(
+                            "{name} has nothing worth taking.",
+                            &[("name", &self.units[t].name)],
                         ))),
                     }
                 }
@@ -1094,7 +1100,10 @@ impl Battle {
                     self.deal(t, amount, false, false, false, ev);
                 }
                 SkillKind::Cover => {
-                    ev.push(Ev::Note(format!("{name} guards {}.", self.units[t].name)));
+                    ev.push(Ev::Note(trf(
+                        "{name} guards {target}.",
+                        &[("name", &name), ("target", &self.units[t].name)],
+                    )));
                 }
             }
         }
@@ -1117,9 +1126,9 @@ impl Battle {
         if have == 0 {
             ev.push(Ev::Act {
                 actor,
-                text: format!(
-                    "{name} reaches for a {}, but there are none left.",
-                    item.name
+                text: trf(
+                    "{name} reaches for a {item}, but there are none left.",
+                    &[("name", &name), ("item", &item.name)],
                 ),
             });
             return;
@@ -1134,7 +1143,10 @@ impl Battle {
         }
         ev.push(Ev::Act {
             actor,
-            text: format!("{name} uses a {}.", item.name),
+            text: trf(
+                "{name} uses a {item}.",
+                &[("name", &name), ("item", &item.name)],
+            ),
         });
         let side = self.units[actor].side;
         if u.escape {
@@ -1143,7 +1155,7 @@ impl Battle {
                 ev.push(Ev::Fled);
             } else {
                 ev.push(Ev::Note(
-                    "The smoke clears. There's no escaping this fight!".into(),
+                    tr("The smoke clears. There's no escaping this fight!").into(),
                 ));
             }
             return;

@@ -26,6 +26,30 @@ pub struct SlotInfo {
     pub chapter: u32,
 }
 
+/// A damaged save file found at open time: where it was moved, and the backup put in its place.
+/// The message is made when it is shown, in the language of the moment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recovered {
+    pub aside: String,
+    pub backup: Option<String>,
+}
+
+impl Recovered {
+    pub fn text(&self) -> String {
+        use crate::lang::trf;
+        match &self.backup {
+            Some(b) => trf(
+                "The save file was damaged. It was moved to {aside} and the backup from {backup} was restored.",
+                &[("aside", &self.aside), ("backup", b)],
+            ),
+            None => trf(
+                "The save file was damaged and moved to {aside}. No backup was available.",
+                &[("aside", &self.aside)],
+            ),
+        }
+    }
+}
+
 /// Seconds since the Unix epoch.
 pub fn now() -> u64 {
     crate::clock::unix_secs()

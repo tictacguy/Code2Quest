@@ -109,7 +109,7 @@ impl Keymap {
             .find(|(a, _)| *a == act)
             .and_then(|(_, k)| k.first().cloned())
             .map(|k| match k.as_str() {
-                "enter" => "Enter".into(),
+                "enter" => crate::lang::tr("Enter").into(),
                 "esc" => "Esc".into(),
                 other => other.to_string(),
             })

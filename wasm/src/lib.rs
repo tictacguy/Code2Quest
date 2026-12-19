@@ -6,14 +6,11 @@
 //! The interface is plain WebAssembly exports, with no generated JavaScript: the page writes
 //! a message into the buffer `c2q_inbox` returns and reads a frame from `c2q_frame_ptr`.
 
-use code2quest::app::{App, Ctx};
+use code2quest::app::{App, Ctx, SavingOff};
 use code2quest::lang::Lang;
 use code2quest::web::Screen;
 use code2quest::web::proto::{MAX_INPUT, parse_input};
 use std::cell::RefCell;
-
-/// What the title screen says instead of offering Continue and Load.
-const SAVING_OFF: &str = "Saving is off in the online version.";
 
 struct Game {
     app: App,
@@ -39,7 +36,7 @@ pub extern "C" fn c2q_start(italian: u32) -> u32 {
         return 0;
     };
     ctx.set_system_lang(if italian == 1 { Lang::It } else { Lang::En });
-    ctx.store_error = Some(SAVING_OFF.into());
+    ctx.store_error = Some(SavingOff::Online);
     let app = App::new(ctx);
     GAME.with(|g| {
         *g.borrow_mut() = Some(Game {

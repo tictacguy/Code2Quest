@@ -17,6 +17,17 @@ pub enum DayPhase {
 }
 
 impl DayPhase {
+    /// The part of the day as the player reads it.
+    pub fn name(self) -> &'static str {
+        match self {
+            DayPhase::Dawn => tr("Dawn"),
+            DayPhase::Day => tr("Day"),
+            DayPhase::Dusk => tr("Dusk"),
+            DayPhase::Night => tr("Night"),
+        }
+    }
+
+    /// The id that conditions and the AI use.
     pub fn label(self) -> &'static str {
         match self {
             DayPhase::Dawn => "dawn",

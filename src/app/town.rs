@@ -3,13 +3,12 @@
 use super::{App, Flow, Mode, talk::Talk};
 use crate::content::{ItemKind, Slot};
 use crate::input::Act;
+use crate::lang::{tr, trf};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
-
-const WAIT: &str = "Wait for evening";
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PromptKind {
@@ -25,6 +24,8 @@ pub struct Prompt {
     pub options: Vec<String>,
     pub cursor: usize,
     pub kind: PromptKind,
+    /// The option that waits for evening at the inn, if offered.
+    wait: Option<usize>,
 }
 
 fn wait_for_evening(app: &mut App) -> Flow {
@@ -34,7 +35,7 @@ fn wait_for_evening(app: &mut App) -> Flow {
     };
     s.g.time.advance_to_hour(19);
     s.field.refresh(&s.g, content);
-    let line = "You sit by the fire until the windows go dark.".to_string();
+    let line = tr("You sit by the fire until the windows go dark.").to_string();
     Flow::Swap(Mode::Talk(Box::new(Talk::lines(vec![line]))))
 }
 
@@ -43,9 +44,10 @@ impl Prompt {
         Prompt {
             title: title.into(),
             text,
-            options: vec![yes.into(), crate::lang::tr("No").into()],
+            options: vec![yes.into(), tr("No").into()],
             cursor: 0,
             kind,
+            wait: None,
         }
     }
 
@@ -53,12 +55,15 @@ impl Prompt {
         let gold = app.session.as_ref().map(|s| s.g.gold).unwrap_or(0);
         let mut p = Prompt::yes_no(
             PromptKind::Inn(price),
-            "Inn",
+            tr("Inn"),
             vec![
-                format!("A room for the night is {price} gold."),
-                format!("You have {gold} gold."),
+                trf(
+                    "A room for the night is {price} gold.",
+                    &[("price", &price.to_string())],
+                ),
+                trf("You have {gold} gold.", &[("gold", &gold.to_string())]),
             ],
-            "Stay the night",
+            tr("Stay the night"),
         );
         // Some things only stir after dark; the common room is free to sit in until then.
         if app
@@ -66,7 +71,8 @@ impl Prompt {
             .as_ref()
             .is_some_and(|s| (5..19).contains(&s.g.time.hour()))
         {
-            p.options.insert(1, WAIT.into());
+            p.options.insert(1, tr("Wait for evening").into());
+            p.wait = Some(1);
         }
         p
     }
@@ -78,14 +84,22 @@ impl Prompt {
             .map(|s| s.g.chapel_cost(price))
             .unwrap_or(0);
         let text = if cost == 0 {
-            vec!["Nobody in your party needs tending today.".into()]
+            vec![tr("Nobody in your party needs tending today.").into()]
         } else {
             vec![
-                "The fallen can be brought back, and poison drawn out.".into(),
-                format!("The offering is {cost} gold."),
+                tr("The fallen can be brought back, and poison drawn out.").into(),
+                trf(
+                    "The offering is {cost} gold.",
+                    &[("cost", &cost.to_string())],
+                ),
             ]
         };
-        Prompt::yes_no(PromptKind::Chapel(price), "Chapel", text, "Ask for healing")
+        Prompt::yes_no(
+            PromptKind::Chapel(price),
+            tr("Chapel"),
+            text,
+            tr("Ask for healing"),
+        )
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
@@ -96,7 +110,7 @@ impl Prompt {
             Some(Act::Down | Act::Right) => self.cursor = (self.cursor + 1) % self.options.len(),
             Some(Act::Cancel) => return Flow::Close,
             Some(Act::Confirm) => {
-                if self.options[self.cursor] == WAIT {
+                if self.wait == Some(self.cursor) {
                     return wait_for_evening(app);
                 }
                 if self.cursor != 0 {
@@ -335,8 +349,8 @@ impl Shop {
         };
         let prices = s.g.shop_prices(&self.id, content);
         let title = match prices.buy {
-            b if b > 1.02 => format!("{} (prices up)", shop.name),
-            b if b < 0.98 => format!("{} (prices down)", shop.name),
+            b if b > 1.02 => trf("{shop} (prices up)", &[("shop", &shop.name)]),
+            b if b < 0.98 => trf("{shop} (prices down)", &[("shop", &shop.name)]),
             _ => shop.name.clone(),
         };
         let w = area.width.min(84);
@@ -347,7 +361,7 @@ impl Shop {
         let list_h = inner.height.saturating_sub(6);
         let header = Line::from(vec![
             Span::styled(
-                " Buy ",
+                format!(" {} ", tr("Buy")),
                 if self.tab == Tab::Buy {
                     t.selected()
                 } else {
@@ -355,14 +369,14 @@ impl Shop {
                 },
             ),
             Span::styled(
-                " Sell ",
+                format!(" {} ", tr("Sell")),
                 if self.tab == Tab::Sell {
                     t.selected()
                 } else {
                     t.dim()
                 },
             ),
-            Span::styled(format!("   Gold {}", s.g.gold), t.gold()),
+            Span::styled(format!("   {} {}", tr("Gold"), s.g.gold), t.gold()),
         ]);
         buf.set_line(inner.x, inner.y, &header, inner.width);
         let start = ui::scroll(self.cursor, list_h as usize);
@@ -394,14 +408,14 @@ impl Shop {
             line.spans
                 .push(Span::styled(format!("{price:>6}g "), t.gold()));
             line.spans.push(Span::styled(
-                format!(" own {:>2}  ", s.g.count(item)),
+                format!(" {} {:>2}  ", tr("own"), s.g.count(item)),
                 t.dim(),
             ));
             line.spans.extend(marks);
             buf.set_line(inner.x, inner.y + 2 + row as u16, &line, inner.width);
         }
         if rows.is_empty() {
-            buf.set_string(inner.x + 2, inner.y + 2, "Nothing to trade.", t.dim());
+            buf.set_string(inner.x + 2, inner.y + 2, tr("Nothing to trade."), t.dim());
         }
         // Details of the selected item.
         let foot = Rect::new(inner.x, inner.bottom().saturating_sub(4), inner.width, 4);
@@ -410,13 +424,13 @@ impl Shop {
             let d = content.item(item);
             let mut stats = Vec::new();
             if d.attack != 0 {
-                stats.push(format!("ATK {:+}", d.attack));
+                stats.push(format!("{} {:+}", tr("ATK"), d.attack));
             }
             if d.defense != 0 {
-                stats.push(format!("DEF {:+}", d.defense));
+                stats.push(format!("{} {:+}", tr("DEF"), d.defense));
             }
             if d.magic != 0 {
-                stats.push(format!("MAG {:+}", d.magic));
+                stats.push(format!("{} {:+}", tr("MAG"), d.magic));
             }
             if let (Some(slot), Some(m)) = (d.slot, members.first())
                 && (slot == Slot::Weapon || d.defense != 0)
@@ -439,17 +453,28 @@ impl Shop {
                 lines.push(Line::styled(stats.join("  "), t.accent()));
             }
             lines.push(Line::styled(
-                format!(
-                    "Quantity {}   {} {}   {} switch",
-                    self.qty,
-                    if self.tab == Tab::Buy { "Total" } else { "Get" },
+                {
+                    let args = [
+                        ("qty", self.qty.to_string()),
+                        (
+                            "gold",
+                            if self.tab == Tab::Buy {
+                                prices.buy_price(d.price) * self.qty
+                            } else {
+                                prices.sell_price(d.price) * self.qty
+                            }
+                            .to_string(),
+                        ),
+                        ("key", app.ctx.keys.label(Act::Menu)),
+                    ];
+                    let args: Vec<(&str, &str)> =
+                        args.iter().map(|(k, v)| (*k, v.as_str())).collect();
                     if self.tab == Tab::Buy {
-                        prices.buy_price(d.price) * self.qty
+                        trf("Quantity {qty}   Total {gold}   {key} switch", &args)
                     } else {
-                        prices.sell_price(d.price) * self.qty
-                    },
-                    app.ctx.keys.label(Act::Menu)
-                ),
+                        trf("Quantity {qty}   Get {gold}   {key} switch", &args)
+                    }
+                },
                 t.dim(),
             ));
         }

@@ -282,7 +282,7 @@ fn ui_keys() -> Vec<String> {
 }
 
 #[test]
-fn every_translated_sentence_is_in_the_code() {
+fn every_interface_sentence_has_its_italian() {
     let keys = ui_keys();
     assert!(keys.len() > 50, "only {} sentences found", keys.len());
     let assets = Assets::embedded();
@@ -297,13 +297,20 @@ fn every_translated_sentence_is_in_the_code() {
         }
     }
     assert!(problems.is_empty(), "{}", problems.join("\n"));
-    // `C2Q_LANG_KEYS=file cargo test --test lang` writes the sentences still to translate.
+    // New interface text comes with its Italian. `C2Q_LANG_KEYS=file cargo test --test lang`
+    // writes the sentences still to translate.
+    let todo: Vec<String> = keys
+        .into_iter()
+        .filter(|k| table.get(k).is_none())
+        .map(|k| format!("{k:?} = \"\""))
+        .collect();
     if let Some(out) = std::env::var_os("C2Q_LANG_KEYS") {
-        let todo: Vec<String> = keys
-            .into_iter()
-            .filter(|k| table.get(k).is_none())
-            .map(|k| format!("{k:?} = \"\""))
-            .collect();
         std::fs::write(out, todo.join("\n") + "\n").unwrap();
     }
+    assert!(
+        todo.is_empty(),
+        "{} sentences have no Italian in data/lang/it/ui.toml:\n{}",
+        todo.len(),
+        todo.join("\n")
+    );
 }
