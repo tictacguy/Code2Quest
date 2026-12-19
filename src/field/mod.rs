@@ -348,12 +348,20 @@ impl Field {
         m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
     }
 
+    /// The zones of this map: none on a generated floor.
+    pub fn zones<'c>(&self, content: &'c Content) -> &'c [Zone] {
+        match self.floor {
+            Some(_) => &[],
+            None => &content.map(&self.map_id).def.zones,
+        }
+    }
+
     /// The zone at a tile, on a drawn map.
     pub fn zone<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Zone> {
-        self.floor
-            .is_none()
-            .then(|| content.map(&self.map_id).zone_at(x, y))
-            .flatten()
+        match self.floor {
+            Some(_) => None,
+            None => content.map(&self.map_id).zone_at(x, y),
+        }
     }
 
     /// The encounter table at a tile: its zone's, or the map's.

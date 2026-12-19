@@ -414,3 +414,119 @@ status = { status = "silence", chance = 0.35, turns = 3 }
 description = "A glyph that eats spoken words."
 verb = "A glyph of silence spreads across the floor..."
 fx = "fx_dark"
+
+# --- Creatures of the open Vale
+
+[[skill]]
+id = "tusk_heave"
+name = "Tusk Heave"
+kind = "physical"
+target = "enemy"
+element = "earth"
+power = 1.4
+accuracy = 0.9
+description = "Up from below, tusks first, with half the hill behind them."
+verb = "{user} bursts up under {target}, tusks first!"
+
+[[skill]]
+id = "dig_in"
+name = "Dig In"
+kind = "buff"
+target = "self_only"
+buff = { stat = "defense", stages = 1, turns = 3 }
+description = "Half buried in the turf, it is hard to get a blade into."
+verb = "{user} digs itself into the earth."
+fx = "fx_buff"
+
+[[skill]]
+id = "spear_beak"
+name = "Spear Beak"
+kind = "physical"
+target = "enemy"
+power = 1.6
+accuracy = 0.8
+crit_bonus = 0.15
+description = "One strike from out of the reeds, aimed for the gap in your guard."
+verb = "{user} strikes at {target} from behind its wings!"
+
+[[skill]]
+id = "wing_cloak"
+name = "Wing Cloak"
+kind = "buff"
+target = "self_only"
+buff = { stat = "defense", stages = 2, turns = 2 }
+description = "It folds its wings around itself. Blows slide off the feathers."
+verb = "{user} wraps itself in its wings."
+fx = "fx_buff"
+
+[[skill]]
+id = "mud_fling"
+name = "Mud Fling"
+kind = "inflict"
+target = "enemy"
+status = { status = "blind", chance = 0.4, turns = 3 }
+description = "A flick of the beak, a face full of marsh."
+verb = "{user} flicks marsh mud into {target}'s eyes!"
+
+[[skill]]
+id = "moss_slam"
+name = "Moss Slam"
+kind = "physical"
+target = "enemy"
+element = "earth"
+power = 1.3
+accuracy = 0.85
+description = "The whole shell comes down. It is slow, and it is very heavy."
+verb = "{user} rears up and drops its shell on {target}!"
+
+[[skill]]
+id = "shell_tuck"
+name = "Shell Tuck"
+kind = "buff"
+target = "self_only"
+buff = { stat = "defense", stages = 2, turns = 3 }
+description = "Head and legs in. Now it really is a boulder."
+verb = "{user} pulls itself into its shell."
+fx = "fx_buff"
+
+[[skill]]
+id = "ram_charge"
+name = "Ram Charge"
+kind = "physical"
+target = "enemy"
+power = 1.7
+accuracy = 0.8
+status = { status = "stun", chance = 0.25, turns = 1 }
+description = "A run-up, lowered horns, and the sound of a door being kicked in."
+verb = "{user} lowers its horns and charges {target}!"
+
+[[skill]]
+id = "greymane_rend"
+name = "Old Wound"
+kind = "physical"
+target = "all_enemies"
+power = 0.8
+accuracy = 0.9
+description = "A sweep of the claws that knows exactly where people flinch."
+verb = "{user} tears through the whole party!"
+
+[[skill]]
+id = "antler_sweep"
+name = "Antler Sweep"
+kind = "physical"
+target = "all_enemies"
+power = 0.8
+accuracy = 0.9
+description = "A swing of the branching antlers that catches everyone in reach."
+verb = "{user} swings its branching antlers through the party!"
+
+[[skill]]
+id = "bark_mend"
+name = "Bark Mend"
+kind = "heal"
+target = "self_only"
+power = 40
+mp = 6
+description = "New bark grows over the wound, and it is as if it was never there."
+verb = "{user} stands still as new bark closes over its wounds."
+fx = "fx_heal"
