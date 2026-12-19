@@ -380,8 +380,6 @@
 "own" = "hai"
 "g" = "mo"
 "Nothing to trade." = "Niente da scambiare."
-"Quantity {qty}   Total {gold}   {key} switch" = "Quantità {qty}   Totale {gold}   {key} compra/vendi"
-"Quantity {qty}   Get {gold}   {key} switch" = "Quantità {qty}   Ricavo {gold}   {key} compra/vendi"
 
 # Story messages
 "News: {news}." = "Notizie: {news}."
@@ -643,3 +641,12 @@
 "An optional language model that gives people their own words. Enter to set it up." = "Un modello linguistico facoltativo che dà alle persone parole loro. Invio per configurarlo."
 "Every save in a file, to keep a copy or to play in another browser." = "Tutti i salvataggi in un file, per tenerne una copia o per giocare in un altro browser."
 "Saves from a file exported before." = "Salvataggi da un file esportato in precedenza."
+"How many" = "Quanti"
+"Buy or sell" = "Compra o vendi"
+"Leave" = "Esci"
+"{n} gold each" = "{n} monete d'oro l'uno"
+"Pays {n} gold" = "Paga {n} monete d'oro"
+"Against what they wear now" = "Rispetto a ciò che indossano ora"
+"cannot use it" = "non può usarlo"
+"no change" = "nessun cambio"
+"{qty} for {gold} gold" = "{qty} per {gold} monete d'oro"

@@ -602,26 +602,7 @@ impl Menu {
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let frame = ui::centered(area, area.width.min(FRAME_W), area.height.min(FRAME_H));
-        Clear.render(frame, buf);
-        buf.set_style(frame, on(TEXT, PANEL));
-        Block::default()
-            .borders(Borders::ALL)
-            .border_type(BorderType::Plain)
-            .border_style(style(GOLD))
-            .style(on(TEXT, PANEL))
-            .render(frame, buf);
-        // The title on the top edge, after the bag, like the place on the side panel.
-        app.surface.paint_fine(
-            buf,
-            Rect::new(frame.x + 1, frame.y, 2, 1),
-            &Icon::Bag.canvas(PANEL),
-        );
-        buf.set_string(
-            frame.x + 3,
-            frame.y,
-            format!(" {} ", tr("Menu")),
-            style(LEMON),
-        );
+        window(app, buf, frame, Icon::Bag, tr("Menu"));
         let shape = Shape::of(frame);
         let foot = Rect::new(shape.page.x, shape.foot_y, shape.page.width, 1);
         // The line between the list and the page, and the one over the keys.
@@ -963,29 +944,17 @@ impl Menu {
         let list = tab_items(app, self.tab);
         let list_w = (area.width * 9 / 20).clamp(30, 58).min(area.width);
         let rows = Rect::new(area.x, area.y + 3, list_w, area.height.saturating_sub(3));
-        let step: u16 = if rows.height >= 2 * list.len() as u16 {
-            2
-        } else {
-            1
-        };
         if list.is_empty() {
             buf.set_string(rows.x + 1, rows.y, tr("Nothing here yet."), style(DIM));
         }
+        let step = item_step(list.len(), rows.height);
         let shown = usize::from(rows.height / step);
         let start = ui::scroll(self.cursor, shown.max(1));
         for (k, id) in list.iter().enumerate().skip(start).take(shown) {
             let y = rows.y + (k - start) as u16 * step;
             let here = k == self.cursor && !self.nav;
-            let bg = if here { CARD_HI } else { PANEL };
-            buf.set_style(Rect::new(rows.x, y, rows.width, 1), on(TEXT, bg));
-            let mut c = Canvas::new(3 * CW, CH * usize::from(step), PANEL);
-            c.fill_rect(0, 0, 3 * CW as i32, CH as i32, bg);
-            if here {
-                c.fill_rect(0, 0, 2, CH as i32, GOLD);
-            }
-            c.blit(&item_icon(app, id, bg), 2, -2);
-            app.surface
-                .paint_fine(buf, Rect::new(rows.x, y, 3, step), &c);
+            let band = Rect::new(rows.x, y, rows.width, 2);
+            let bg = item_band(app, buf, band, here, &item_icon(app, id, CARD_HI));
             let d = content.item(id);
             let q = format!("x{}", s.g.count(id));
             let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
@@ -996,6 +965,7 @@ impl Menu {
                 room,
                 on(if here { LEMON } else { TEXT }, bg),
             );
+            buf.set_stringn(rows.x + 4, y + 1, item_kind_line(d), room, on(DIM, bg));
             buf.set_string(
                 rows.right() - 1 - q.len() as u16,
                 y,
@@ -1022,37 +992,9 @@ impl Menu {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let d = content.item(id);
-        buf.set_style(card, on(TEXT, CARD));
-        // The picture at twice its size in a small frame.
-        let mut pic = Canvas::new(7 * CW, 3 * CH, CARD);
-        pic.fill_rect(0, 0, 36, 36, LINE);
-        pic.fill_rect(1, 1, 34, 34, CARD_HI);
-        let icon = item_icon(app, id, CARD_HI);
-        for y in 0..icon.height {
-            for x in 0..icon.width {
-                pic.fill_rect(2 + 2 * x as i32, 2 + 2 * y as i32, 2, 2, icon.get(x, y));
-            }
-        }
-        app.surface
-            .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
-        let tx = card.x + 10;
-        let tw = usize::from(card.right().saturating_sub(tx + 1));
-        buf.set_stringn(tx, card.y + 1, &d.name, tw, on(LEMON, CARD));
-        buf.set_stringn(tx, card.y + 2, item_kind_line(d), tw, on(DIM, CARD));
-        if d.price > 0 {
-            app.surface.paint_fine(
-                buf,
-                Rect::new(tx, card.y + 3, 2, 1),
-                &Icon::Coin.canvas(CARD),
-            );
-            buf.set_stringn(
-                tx + 3,
-                card.y + 3,
-                trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]),
-                tw.saturating_sub(3),
-                on(DIM, CARD),
-            );
-        }
+        let worth =
+            (d.price > 0).then(|| trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]));
+        item_head(app, buf, card, id, worth.as_deref());
         let width = usize::from(card.width.saturating_sub(4));
         let mut y = card.y + 5;
         for l in wrap(&d.description, width) {
@@ -1256,32 +1198,33 @@ impl Menu {
         let rest = self.party_tabs(app, buf, area);
         let c = &s.g.party[self.member];
         let list_w = (rest.width * 9 / 20).clamp(30, 58).min(rest.width);
-        for (k, slot) in Slot::ALL.iter().enumerate() {
-            let y = rest.y + 2 * k as u16;
-            if y >= rest.bottom() {
-                break;
-            }
+        let step = item_step(Slot::ALL.len(), rest.height);
+        let shown = usize::from(rest.height / step).max(1);
+        let start = ui::scroll(self.cursor, shown);
+        for (k, slot) in Slot::ALL.iter().enumerate().skip(start).take(shown) {
+            let y = rest.y + step * (k - start) as u16;
             let here = k == self.cursor && !self.nav;
-            let bg = if here { CARD_HI } else { PANEL };
             let item = c.equipment.get(*slot);
             let pic = match item {
-                Some(i) => item_cell(app, i, bg),
-                None => slot_icon(*slot).canvas(bg),
+                Some(i) => item_icon(app, i, CARD_HI),
+                None => {
+                    let mut p = Canvas::new(16, 16, CARD_HI);
+                    slot_icon(*slot).draw(&mut p, 2, 2);
+                    p
+                }
             };
+            let bg = item_band(app, buf, Rect::new(rest.x, y, list_w, 2), here, &pic);
             let name = item
                 .map(|i| content.item(i).name.clone())
                 .unwrap_or_else(|| tr("(nothing)").into());
-            let label = format!("{:<8}{name}", slot.label());
-            self.list_row(
-                app,
-                buf,
-                Rect::new(rest.x, y, list_w, 1),
-                here,
-                Some(pic),
-                &label,
-                "",
-                if item.is_some() { TEXT } else { DIM },
-            );
+            let room = usize::from(list_w.saturating_sub(5));
+            let fg = match (here, item.is_some()) {
+                (true, _) => LEMON,
+                (false, true) => TEXT,
+                (false, false) => DIM,
+            };
+            buf.set_stringn(rest.x + 4, y, name, room, on(fg, bg));
+            buf.set_stringn(rest.x + 4, y + 1, slot.label(), room, on(DIM, bg));
         }
         let card_x = rest.x + list_w + 3;
         if card_x + 20 <= rest.right()
@@ -2453,7 +2396,7 @@ impl Shape {
 }
 
 /// Keys as key caps, each followed by what it does, along `r`.
-fn hints(app: &App, buf: &mut Buffer, r: Rect, items: &[(Vec<String>, &str)]) {
+pub(super) fn hints(app: &App, buf: &mut Buffer, r: Rect, items: &[(Vec<String>, &str)]) {
     let mut x = r.x;
     for (keys, label) in items {
         for k in keys {
@@ -2498,7 +2441,91 @@ fn tab_items(app: &App, tab: usize) -> Vec<String> {
 }
 
 /// What an item is, in a few words: its kind and, for something to use, what it does.
-fn item_kind_line(d: &crate::content::ItemDef) -> String {
+/// A window in the menu's style: the plain gold frame on the panel, `icon` and `title` on
+/// its top edge, like the place on the side panel.
+pub(super) fn window(app: &App, buf: &mut Buffer, frame: Rect, icon: Icon, title: &str) {
+    Clear.render(frame, buf);
+    buf.set_style(frame, on(TEXT, PANEL));
+    Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(style(GOLD))
+        .style(on(TEXT, PANEL))
+        .render(frame, buf);
+    app.surface.paint_fine(
+        buf,
+        Rect::new(frame.x + 1, frame.y, 2, 1),
+        &icon.canvas(PANEL),
+    );
+    buf.set_string(frame.x + 3, frame.y, format!(" {title} "), style(LEMON));
+}
+
+/// Lines from one item of a list to the next: three, a gap between them, when all of
+/// `n` fit in `height`, else two.
+pub(super) fn item_step(n: usize, height: u16) -> u16 {
+    if n * 3 <= usize::from(height) { 3 } else { 2 }
+}
+
+/// A row of an item list, two lines high: a band when chosen, with the gold mark, and the
+/// 16x16 picture whole, the text from four cells in. `pic` is drawn on CARD_HI, which
+/// gives way to the band's colour. Gives that colour, for the text.
+pub(super) fn item_band(app: &App, buf: &mut Buffer, r: Rect, here: bool, pic: &Canvas) -> Rgb {
+    let bg = if here { CARD_HI } else { PANEL };
+    buf.set_style(r, on(TEXT, bg));
+    let mut c = Canvas::new(3 * CW, 2 * CH, bg);
+    if here {
+        c.fill_rect(0, 0, 2, 2 * CH as i32, GOLD);
+    }
+    for y in 0..pic.height {
+        for x in 0..pic.width {
+            let px = pic.get(x, y);
+            if px != CARD_HI {
+                c.fill_rect(2 + x as i32, 4 + y as i32, 1, 1, px);
+            }
+        }
+    }
+    app.surface
+        .paint_fine(buf, Rect::new(r.x, r.y, 3, r.height.min(2)), &c);
+    bg
+}
+
+/// The top of an item's card: the card's ground, the picture at twice its size in a small
+/// frame, the name, what it is, and `third` after a coin when given.
+pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third: Option<&str>) {
+    let d = app.ctx.content.item(id);
+    buf.set_style(card, on(TEXT, CARD));
+    let mut pic = Canvas::new(7 * CW, 3 * CH, CARD);
+    pic.fill_rect(0, 0, 36, 36, LINE);
+    pic.fill_rect(1, 1, 34, 34, CARD_HI);
+    let icon = item_icon(app, id, CARD_HI);
+    for y in 0..icon.height {
+        for x in 0..icon.width {
+            pic.fill_rect(2 + 2 * x as i32, 2 + 2 * y as i32, 2, 2, icon.get(x, y));
+        }
+    }
+    app.surface
+        .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
+    let tx = card.x + 10;
+    let tw = usize::from(card.right().saturating_sub(tx + 1));
+    buf.set_stringn(tx, card.y + 1, &d.name, tw, on(LEMON, CARD));
+    buf.set_stringn(tx, card.y + 2, item_kind_line(d), tw, on(DIM, CARD));
+    if let Some(text) = third {
+        app.surface.paint_fine(
+            buf,
+            Rect::new(tx, card.y + 3, 2, 1),
+            &Icon::Coin.canvas(CARD),
+        );
+        buf.set_stringn(
+            tx + 3,
+            card.y + 3,
+            text,
+            tw.saturating_sub(3),
+            on(DIM, CARD),
+        );
+    }
+}
+
+pub(super) fn item_kind_line(d: &crate::content::ItemDef) -> String {
     let kind = match d.kind {
         ItemKind::Consumable => tr("Consumable"),
         ItemKind::Weapon | ItemKind::Armor => d.slot.map_or(tr("Gear"), |s| s.label()),
@@ -2524,14 +2551,6 @@ fn item_kind_line(d: &crate::content::ItemDef) -> String {
         tr("helps one ally")
     };
     format!("{kind} · {does}")
-}
-
-/// An item's picture in two cells of one row: the middle 12 pixels of its 16, for a list
-/// with a row a line.
-pub fn item_cell(app: &App, id: &str, bg: Rgb) -> Canvas {
-    let mut p = Canvas::new(CW * 2, CH, bg);
-    p.blit(&item_icon(app, id, bg), -2, -2);
-    p
 }
 
 /// An item's picture, 16 pixels square: its own frame of the `items` sprite, else the frame

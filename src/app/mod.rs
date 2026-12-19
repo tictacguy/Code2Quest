@@ -853,13 +853,14 @@ impl App {
                 room = view::layout(area).0;
             }
         }
+        // A note at the top of the scene, clear of the panel beside it.
         if let Some((text, _)) = &self.toast {
-            let w = (text.chars().count() as u16 + 4).min(area.width);
+            let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
-                area.right().saturating_sub(w),
-                area.y,
+                room.x + (room.width - w) / 2,
+                room.y + u16::from(room.height > 12),
                 w,
-                3.min(area.height),
+                3.min(room.height),
             );
             let inner = t.frame(buf, rect, "");
             buf.set_stringn(inner.x, inner.y, text, inner.width as usize, t.gold());

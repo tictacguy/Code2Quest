@@ -1,13 +1,18 @@
 //! Shops, the inn and the chapel, plus the small yes/no prompts the game asks.
 
+use super::kit::{CARD, CARD_HI, EDGE, LINE, SEA, cap, on, style, wrap};
+use super::menu;
 use super::{App, Flow, Mode, talk::Talk};
-use crate::content::{ItemKind, Slot};
+use crate::content::ItemKind;
 use crate::input::Act;
 use crate::lang::{tr, trf};
-use crate::ui;
+use crate::render::png::{CH, CW};
+use crate::render::{Canvas, Rgb};
+use crate::ui::icons::Icon;
+use crate::ui::{self, DIM, GOLD, GREEN, LEMON, PANEL, RED, RUNE, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::text::{Line, Span};
+use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -337,7 +342,6 @@ impl Shop {
     }
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
         let content = &app.ctx.content;
         let Some(s) = app.session.as_ref() else {
             return;
@@ -351,140 +355,236 @@ impl Shop {
             b if b < 0.98 => trf("{shop} (prices down)", &[("shop", &shop.name)]),
             _ => shop.name.clone(),
         };
-        let w = area.width.min(84);
-        let h = area.height.min(22);
-        let rect = ui::centered(area, w, h);
-        let inner = t.frame(buf, rect, &title);
+        let frame = ui::centered(area, area.width.min(128), area.height.min(40));
+        menu::window(app, buf, frame, Icon::Coin, &title);
+        let inner = Rect::new(
+            frame.x + 2,
+            frame.y + 1,
+            frame.width.saturating_sub(4),
+            frame.height.saturating_sub(2),
+        );
+        if inner.height < 8 || inner.width < 30 {
+            return;
+        }
+        // Buy and Sell as tabs, the gold on the right.
+        let mut x = inner.x;
+        for (tab, label) in [(Tab::Buy, tr("Buy")), (Tab::Sell, tr("Sell"))] {
+            let w = label.chars().count() as u16 + 2;
+            let here = tab == self.tab;
+            let bg = if here { CARD_HI } else { PANEL };
+            buf.set_style(Rect::new(x, inner.y, w, 1), on(TEXT, bg));
+            buf.set_string(
+                x + 1,
+                inner.y,
+                label,
+                on(if here { LEMON } else { DIM }, bg),
+            );
+            if here {
+                let mut line = Canvas::new(usize::from(w) * CW, CH, PANEL);
+                line.fill_rect(0, 0, i32::from(w) * CW as i32, 2, GOLD);
+                app.surface
+                    .paint_fine(buf, Rect::new(x, inner.y + 1, w, 1), &line);
+            }
+            x += w + 1;
+        }
+        let gold = s.g.gold.to_string();
+        let gx = inner.right().saturating_sub(gold.len() as u16 + 3);
+        app.surface
+            .paint_fine(buf, Rect::new(gx, inner.y, 2, 1), &Icon::Coin.canvas(PANEL));
+        buf.set_string(gx + 3, inner.y, &gold, style(GOLD));
+        // The keys along the bottom, under a rule.
+        let foot_y = inner.bottom() - 1;
+        for x in inner.x..inner.right() {
+            buf.set_string(x, foot_y - 1, "─", style(EDGE));
+        }
+        let k = &app.ctx.keys;
+        let deal = if self.tab == Tab::Buy {
+            tr("Buy")
+        } else {
+            tr("Sell")
+        };
+        menu::hints(
+            app,
+            buf,
+            Rect::new(inner.x, foot_y, inner.width, 1),
+            &[
+                (vec![cap(&k.label(Act::Confirm))], deal),
+                (vec!["◂".into(), "▸".into()], tr("How many")),
+                (vec![cap(&k.label(Act::Menu))], tr("Buy or sell")),
+                (vec![cap(&k.label(Act::Cancel))], tr("Leave")),
+            ],
+        );
+        // The list, two lines an item.
         let rows = self.rows(app);
-        let list_h = inner.height.saturating_sub(6);
-        let header = Line::from(vec![
-            Span::styled(
-                format!(" {} ", tr("Buy")),
-                if self.tab == Tab::Buy {
-                    t.selected()
-                } else {
-                    t.dim()
-                },
-            ),
-            Span::styled(
-                format!(" {} ", tr("Sell")),
-                if self.tab == Tab::Sell {
-                    t.selected()
-                } else {
-                    t.dim()
-                },
-            ),
-            Span::styled(format!("   {} {}", tr("Gold"), s.g.gold), t.gold()),
-        ]);
-        buf.set_line(inner.x, inner.y, &header, inner.width);
-        let start = ui::scroll(self.cursor, list_h as usize);
         let members = s.g.active_members();
-        for (row, (i, item)) in rows
-            .iter()
-            .enumerate()
-            .skip(start)
-            .take(list_h as usize)
-            .enumerate()
-        {
+        let list_w = (inner.width * 9 / 20).clamp(30, 58).min(inner.width);
+        let list = Rect::new(
+            inner.x,
+            inner.y + 3,
+            list_w,
+            (foot_y - 1).saturating_sub(inner.y + 4),
+        );
+        if rows.is_empty() {
+            buf.set_string(list.x + 1, list.y, tr("Nothing to trade."), style(DIM));
+        }
+        let step = menu::item_step(rows.len(), list.height);
+        let shown = usize::from(list.height / step).max(1);
+        let start = ui::scroll(self.cursor, shown);
+        for (k, item) in rows.iter().enumerate().skip(start).take(shown) {
+            let y = list.y + step * (k - start) as u16;
+            let here = k == self.cursor;
+            let pic = menu::item_icon(app, item, CARD_HI);
+            let bg = menu::item_band(app, buf, Rect::new(list.x, y, list.width, 2), here, &pic);
             let d = content.item(item);
             let price = if self.tab == Tab::Buy {
                 prices.buy_price(d.price)
             } else {
                 prices.sell_price(d.price)
             };
+            let price = format!("{price}{}", tr("g"));
+            let room = usize::from(list.width.saturating_sub(price.len() as u16 + 6));
+            buf.set_stringn(
+                list.x + 4,
+                y,
+                &d.name,
+                room,
+                on(if here { LEMON } else { TEXT }, bg),
+            );
+            buf.set_string(
+                list.right() - 1 - price.len() as u16,
+                y,
+                &price,
+                on(GOLD, bg),
+            );
+            let own = format!("{} {}", tr("own"), s.g.count(item));
+            buf.set_string(list.x + 4, y + 1, &own, on(DIM, bg));
             // Who could wear it: a letter per member, dim if they can't.
-            let mut marks: Vec<Span> = Vec::new();
             if d.slot.is_some() {
+                let mut mx = list.right().saturating_sub(1 + members.len() as u16);
                 for m in &members {
                     let ok = m.cannot_equip(item, content).is_none();
                     let ch = m.name.chars().next().unwrap_or('?').to_string();
-                    marks.push(Span::styled(ch, if ok { t.accent() } else { t.dim() }));
+                    buf.set_string(mx, y + 1, ch, on(if ok { SEA } else { LINE }, bg));
+                    mx += 1;
                 }
             }
-            let sel = i == self.cursor;
-            let mut line = t.row(format!("   {:<22}", d.name), sel, true);
-            line.spans
-                .push(Span::styled(format!("{price:>6}{} ", tr("g")), t.gold()));
-            line.spans.push(Span::styled(
-                format!(" {} {:>2}  ", tr("own"), s.g.count(item)),
-                t.dim(),
-            ));
-            line.spans.extend(marks);
-            let y = inner.y + 2 + row as u16;
-            buf.set_line(inner.x, y, &line, inner.width);
-            app.surface.paint_fine(
-                buf,
-                Rect::new(inner.x + 2, y, 2, 1),
-                &super::menu::item_cell(app, item, ui::PANEL),
-            );
         }
-        if rows.is_empty() {
-            buf.set_string(inner.x + 2, inner.y + 2, tr("Nothing to trade."), t.dim());
+        // The chosen item on a card.
+        let card_x = list.right() + 3;
+        if card_x + 24 > inner.right() {
+            return;
         }
-        // Details of the selected item.
-        let foot = Rect::new(inner.x, inner.bottom().saturating_sub(4), inner.width, 4);
-        let mut lines = Vec::new();
-        if let Some(item) = rows.get(self.cursor) {
-            let d = content.item(item);
-            let mut stats = Vec::new();
-            if d.attack != 0 {
-                stats.push(format!("{} {:+}", tr("ATK"), d.attack));
+        let card = Rect::new(
+            card_x,
+            inner.y + 3,
+            inner.right() - card_x,
+            (foot_y - 1).saturating_sub(inner.y + 4),
+        );
+        let Some(item) = rows.get(self.cursor) else {
+            return;
+        };
+        let d = content.item(item);
+        let (each, total) = if self.tab == Tab::Buy {
+            let p = prices.buy_price(d.price);
+            (trf("{n} gold each", &[("n", &p.to_string())]), p * self.qty)
+        } else {
+            let p = prices.sell_price(d.price);
+            (trf("Pays {n} gold", &[("n", &p.to_string())]), p * self.qty)
+        };
+        menu::item_head(app, buf, card, item, Some(&each));
+        let width = usize::from(card.width.saturating_sub(4));
+        let mut lines: Vec<(String, Rgb)> = wrap(&d.description, width)
+            .into_iter()
+            .map(|l| (l, TEXT))
+            .collect();
+        let mut stats = Vec::new();
+        for (n, v) in [
+            (tr("ATK"), d.attack),
+            (tr("DEF"), d.defense),
+            (tr("MAG"), d.magic),
+        ] {
+            if v != 0 {
+                stats.push(format!("{n} {v:+}"));
             }
-            if d.defense != 0 {
-                stats.push(format!("{} {:+}", tr("DEF"), d.defense));
+        }
+        if !stats.is_empty() {
+            lines.push((String::new(), TEXT));
+            lines.push((stats.join("  "), RUNE));
+        }
+        let mut y = card.y + 5;
+        for (l, fg) in lines {
+            if y >= card.bottom() {
+                break;
             }
-            if d.magic != 0 {
-                stats.push(format!("{} {:+}", tr("MAG"), d.magic));
-            }
-            if let (Some(slot), Some(m)) = (d.slot, members.first())
-                && (slot == Slot::Weapon || d.defense != 0)
+            buf.set_stringn(card.x + 2, y, l, width, on(fg, CARD));
+            y += 1;
+        }
+        // For gear, what it would change for each member against what they wear now.
+        if let Some(slot) = d.slot
+            && y + 3 < card.bottom().saturating_sub(3)
+        {
+            y += 1;
             {
-                let cur = m
-                    .equipment
-                    .get(slot)
-                    .map(|c| content.item(c))
-                    .map(|c| (c.attack, c.defense))
-                    .unwrap_or((0, 0));
-                let delta = if slot == Slot::Weapon {
-                    d.attack - cur.0
+                buf.set_string(
+                    card.x + 2,
+                    y,
+                    tr("Against what they wear now"),
+                    on(GOLD, CARD),
+                );
+                y += 1;
+            }
+            for m in &members {
+                if y >= card.bottom().saturating_sub(3) {
+                    break;
+                }
+                buf.set_stringn(card.x + 2, y, &m.name, 10, on(TEXT, CARD));
+                let mut x = card.x + 13;
+                if m.cannot_equip(item, content).is_some() {
+                    buf.set_string(x, y, tr("cannot use it"), on(DIM, CARD));
                 } else {
-                    d.defense - cur.1
-                };
-                stats.push(format!("({} {delta:+})", m.name));
-            }
-            lines.push(Line::styled(d.description.clone(), t.text()));
-            if !stats.is_empty() {
-                lines.push(Line::styled(stats.join("  "), t.accent()));
-            }
-            lines.push(Line::styled(
-                {
-                    let args = [
-                        ("qty", self.qty.to_string()),
-                        (
-                            "gold",
-                            if self.tab == Tab::Buy {
-                                prices.buy_price(d.price) * self.qty
-                            } else {
-                                prices.sell_price(d.price) * self.qty
-                            }
-                            .to_string(),
-                        ),
-                        ("key", app.ctx.keys.label(Act::Menu)),
-                    ];
-                    let args: Vec<(&str, &str)> =
-                        args.iter().map(|(k, v)| (*k, v.as_str())).collect();
-                    if self.tab == Tab::Buy {
-                        trf("Quantity {qty}   Total {gold}   {key} switch", &args)
-                    } else {
-                        trf("Quantity {qty}   Get {gold}   {key} switch", &args)
+                    let now = m.derive(content);
+                    let mut probe = (*m).clone();
+                    probe.equipment.set(slot, Some(item.clone()));
+                    let then = probe.derive(content);
+                    let mut any = false;
+                    for (n, a, b) in [
+                        (tr("ATK"), now.attack, then.attack),
+                        (tr("DEF"), now.defense, then.defense),
+                        (tr("MAG"), now.magic, then.magic),
+                        (tr("SPD"), now.speed, then.speed),
+                    ] {
+                        if a == b {
+                            continue;
+                        }
+                        any = true;
+                        let text = format!("{n} {:+}", b - a);
+                        let w = text.chars().count() as u16;
+                        if x + w > card.right() - 1 {
+                            break;
+                        }
+                        buf.set_string(x, y, &text, on(if b > a { GREEN } else { RED }, CARD));
+                        x += w + 2;
                     }
-                },
-                t.dim(),
-            ));
+                    if !any {
+                        buf.set_string(x, y, tr("no change"), on(DIM, CARD));
+                    }
+                }
+                y += 1;
+            }
         }
-        lines.push(Line::styled(self.note.clone(), t.gold()));
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(foot, buf);
+        // How many, what it comes to, and the keeper's last word at the bottom.
+        let bottom = card.bottom();
+        let deal_line = trf(
+            "{qty} for {gold} gold",
+            &[("qty", &self.qty.to_string()), ("gold", &total.to_string())],
+        );
+        let note: Vec<String> = wrap(&self.note, width).into_iter().take(2).collect();
+        let deal_y = bottom.saturating_sub(note.len() as u16 + 2);
+        if deal_y > y {
+            buf.set_stringn(card.x + 2, deal_y, deal_line, width, on(TEXT, CARD));
+            for (k, l) in note.iter().enumerate() {
+                buf.set_stringn(card.x + 2, deal_y + 2 + k as u16, l, width, on(LEMON, CARD));
+            }
+        }
     }
 }
