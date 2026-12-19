@@ -1281,6 +1281,292 @@ color = "foliage-2"
 tall = true
 layer = "object"
 
+# Interior furniture (tools/art/interior.py).
+[[tile]]
+id = "counter_l"
+sprite = "counter_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "counter_r"
+sprite = "counter_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "shelf_bottles"
+sprite = "shelf_bottles"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "shelf_tools"
+sprite = "shelf_tools"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "cupboard"
+sprite = "cupboard"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "plant"
+sprite = "plant"
+walk = false
+encounter = 0.0
+glyph = "P"
+color = "foliage-3"
+layer = "object"
+
+[[tile]]
+id = "table_set"
+sprite = "table_set"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk"
+sprite = "desk"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "anvil"
+sprite = "anvil"
+walk = false
+encounter = 0.0
+glyph = "A"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bed_asleep"
+sprite = "bed_asleep"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+
+[[tile]]
+id = "bench"
+sprite = "bench"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "towel_rack"
+sprite = "towel_rack"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "lectern"
+sprite = "lectern"
+walk = false
+encounter = 0.0
+glyph = "l"
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "stairs_wood_up"
+sprite = "stairs_wood_up"
+walk = true
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "stairs_wood_down"
+sprite = "stairs_wood_down"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "niche_lantern"
+sprite = "niche_lantern"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "sky"
+tall = true
+autotile = "overlay"
+glow = 24
+layer = "structure"
+
+[[tile]]
+id = "bath_tl"
+sprite = "bath_tl"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_t"
+sprite = "bath_t"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_tr"
+sprite = "bath_tr"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_bl"
+sprite = "bath_bl"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_b"
+sprite = "bath_b"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_br"
+sprite = "bath_br"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "carpet_nw"
+sprite = "carpet_nw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_n"
+sprite = "carpet_n"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_ne"
+sprite = "carpet_ne"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_w"
+sprite = "carpet_w"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_c"
+sprite = "carpet_c"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_e"
+sprite = "carpet_e"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_sw"
+sprite = "carpet_sw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_s"
+sprite = "carpet_s"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_se"
+sprite = "carpet_se"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -1345,3 +1631,8 @@ night_ticks = [60]
 [anim.fish]
 frames = ["f0", "f1", "f2", "f3", "f4"]
 ticks = [150, 5, 6, 5, 10]
+
+# A sleeper breathes under the quilt.
+[anim.bed_asleep]
+frames = ["f0", "f1"]
+ticks = [70, 70]

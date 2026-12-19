@@ -964,3 +964,915 @@ mmmmmmmmm55m....
 333333333333332m
 333333333333332m
 333333333333332m
+
+# Interior furniture from tools/art/interior.py: counter ends, shelves with goods, a cupboard,
+# a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the
+# Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.
+sprite counter_l
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmmm
+mSSSSSSSSSSSSSSS
+mSnnnnnnnnnnnnnn
+mSnSnnnnnnnnSnnn
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+mnnnnnuUUnnnnnuU
+mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
+muuuuuuUUuuuuuuU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+
+sprite counter_r
+size 16 16
+frame base
+................
+................
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSum
+nnnnnnnnnnnnnnum
+nnnSnnnnnnnnSnum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+UnnnnnuUUnnnnnum
+UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
+UuuuuuuUUuuuuuum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmmmmm
+
+sprite shelf_bottles
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+UuGuuuRuuuhuuBuU
+UmGmumRmumhmmBmU
+UGhGmRoRmhHhmBcU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+UuWWuuWWuuuWWuuU
+UunnmunnmuunnmuU
+UuUUuuUUuuuUUuuU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+mmmmmmmmmmmmmmmm
+
+sprite shelf_tools
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+Uu44uu3u3uu45uuU
+Uuunuuu3uuunuuuU
+Uuunuu3u3uunuuuU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+Uu4u4u3u3u5u5uuU
+Uu4u4u3u3u5u5uuU
+Uuu44uu33uu55uuU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UuuuuuuuuuuuuuuU
+mmmmmmmmmmmmmmmm
+
+sprite cupboard
+size 16 24
+frame base
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnSSSSSSSSSSSSUm
+mUuuuuuuuuuuuuUm
+mUu5W5u5W5u5W5Um
+mUuW4WuW4WuW4WUm
+mUu5W5u5W5u5W5Um
+mnnnnnnnnnnnnnUm
+mUuuuuuuuuuuuuUm
+mUuWWuuWWuuNNuUm
+mUuWWuuWWuNqqNUm
+mUu55uu55uMNNMUm
+mnnnnnnnnnnnnnUm
+mUnnnnnmmnnnnnUm
+mUnUUUUmmUUUUnUm
+mUnUUYUmmUYUUnUm
+mUnUUUUmmUUUUnUm
+mUnUUUUmmUUUUnUm
+mUnUUUUmmUUUUnUm
+mUuuuuummuuuuuUm
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUum........mUum
+.mm..........mm.
+
+sprite plant
+size 16 24
+frame base
+......m..m......
+.....mjmmIm.....
+..m.mIjmIjm.m...
+.mJmmjIjjImmIm..
+.mIJmIjIjImIjm..
+..mIJmjIjmJjm.m.
+.m.mIjmIjIjImmJm
+mJmmmIjIjjIjmJIm
+mIJJmIjIIjImIjm.
+.mmIJmjIjIjJIm..
+...mmIjIjIjmm...
+..mJmmIjjImmJm..
+..mIJJmIImJJIm..
+...mmmmIImmmm...
+....mmmmmmmm....
+....mqNNNNMm....
+....mNqNNNMm....
+....mNNNNNMm....
+....mNNNNNMm....
+.....mNNNMm.....
+.....mNNNMm.....
+.....mMMMMm.....
+......mmmm......
+................
+
+sprite table_set
+size 16 16
+frame base
+................
+................
+................
+........mmmm....
+.mmmmmmmmWWmmmm.
+mSm5W5mnmnnYYyUm
+mnmWqWmnmnnyYyUm
+mnnmmmnnmmmmnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........mUum
+mUum........muum
+muum........muum
+
+sprite desk
+size 16 16
+frame base
+................
+..........O.....
+..........L.....
+.........mWm....
+.mmmmmmmmmWmmmm.
+mmmmmmmmnm4ZZXUm
+mmWWmWWmnnnXZzUm
+mmW5m5WmnnnnnnUm
+mmmmmmmmnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........mUum
+mUum........muum
+muum........muum
+
+sprite anvil
+size 16 16
+frame base
+................
+................
+................
+................
+................
+..mmmmmmmmmmm...
+.m5555555555mm..
+mm44444444443m..
+.mmm4333332mm...
+...m433332m.....
+...m322222m.....
+..mUnnnnnnUm....
+..mUnUUUUnum....
+..mUUUUUUUum....
+..muUUUUUuum....
+..mmmmmmmmmm....
+
+sprite lectern
+size 16 16
+frame base
+................
+................
+..mmmmmmmmmmmm..
+.mWWWWWmWWWWWWm.
+.mW555WmW555W5m.
+.mWWWWWmWWWWWWm.
+..mmmmmmmmmmmm..
+..mnnnnnnnnnnm..
+...mUUUUUUUum...
+.....mnUUum.....
+.....mnUUum.....
+.....mnUUum.....
+.....mnUUum.....
+...mmnnUUuumm...
+..mnnnnUUuuuum..
+..mmmmmmmmmmmm..
+
+sprite stairs_wood_up
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+m1111111111111um
+mXXXXXXXXXXXXXum
+mzzzzzzzzzzzzzum
+m2222222222222um
+mXXXXXXXXXXXXXum
+mzzzzzzzzzzzzzum
+m3333333333333um
+mXZZZZZZZZZZZXum
+mzzzzzzzzzzzzzum
+mZZZZZZZZZZZZZum
+mXZZZZZZZZZZZXum
+mzzzzzzzzzzzzzum
+mZZZZZZZZZZZZZXm
+mXXXXXXXXXXXXXXm
+mmmmmmmmmmmmmmmm
+
+sprite stairs_wood_down
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+mZZZZZZZZZZZZZXm
+mXXXXXXXXXXXXXzm
+mm1mmmmmmmmmmm1m
+m1ZZZZZZZZZZZXzm
+m1zzzzzzzzzzzzzm
+m11XXXXXXXXXXzzm
+m11zzzzzzzzzzz1m
+m111XXXXXXXXz11m
+m111zzzzzzzz111m
+m1111XXXXXXz111m
+m1111zzzzzz1111m
+m11111mmmmm1111m
+m11111111111111m
+m11111111111111m
+mmmmmmmmmmmmmmmm
+
+sprite bed_asleep
+size 16 16
+frame f0
+..mm........mm..
+.mSnmmmmmmmmSnm.
+.mnUnnnnnnnnnUm.
+.mnUUUUUUUUUUum.
+.mnuuummmmuuuum.
+.mn5WmUUUUm54um.
+.mn45mUkkUm44um.
+.mnWWWmmmmWW5um.
+.mnRmmmmmmmmRum.
+.mnRooRRooRRrum.
+.mnRRooRRooRrum.
+.mnRRooRRooRrum.
+.mnrrrrrrrrrrum.
+.mnnnnnnnnnnnUm.
+.mUUUUUUUUUUUum.
+..mmmmmmmmmmmm..
+frame f1
+..mm........mm..
+.mSnmmmmmmmmSnW.
+.mnUnnnnnnnnnUm.
+.mnUUUUUUUUUUum.
+.mnuuummmmuuuum.
+.mn5WmUUUUm54um.
+.mn45mUkkUm44um.
+.mnWmmmmmmmm5um.
+.mnmRoRRoRRomum.
+.mnRooRRooRRrum.
+.mnRRooRRooRrum.
+.mnRRooRRooRrum.
+.mnrrrrrrrrrrum.
+.mnnnnnnnnnnnUm.
+.mUUUUUUUUUUUum.
+..mmmmmmmmmmmm..
+
+sprite towel_rack
+size 16 16
+frame base
+................
+................
+..mm........mm..
+..mnmmmmmmmmnm..
+..mnWWWWcWWWnm..
+..mnW5WWcW5Wnm..
+..mnWWWWcWWWnm..
+..mnmmmmmmmmnm..
+..mnqqqqNqqqnm..
+..mnqNqqNqNqnm..
+..mnqqqqNqqqnm..
+..mnmmmmmmmmnm..
+..mnm......mnm..
+..mnm......mnm..
+.mUnUm....mUnUm.
+.mmmmm....mmmmm.
+
+sprite niche_lantern
+size 16 16
+frame base
+....mmmmmmmm....
+...m11111111m...
+..m1111111111m..
+..m1111DD1111m..
+..m111DTTD111m..
+..m11DTDDTD11m..
+..m11DTDDTD11m..
+..m111DTTD111m..
+..m1111DD1111m..
+..m4444444444m..
+..m5555555555m..
+..mmmmmmmmmmmm..
+................
+................
+................
+................
+
+sprite bath_tl
+size 16 24
+frame f0
+................
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....5..5....5...
+................
+mmmWmmmmmWmWmmmm
+m424444444444444
+m2W22222W2222W22
+m42AAAAAAdAADAAA
+m42AAAdAAAAAAAAd
+m42dAAAAAAAAdAAA
+m42AAAAAAdAAAAAA
+m42AAAdAAAAAAAAd
+m42DAAAAAAAAdAAA
+m42AAAADAdAAAAAA
+m42AAAdAAAADAAAd
+m42dAAAAAAAAdAAD
+m42AAAAAAdAAAAAA
+m42AAAdAAAAAAAAd
+m42dAAAAAAAAdAAA
+m42AAAAAAdAAAAAA
+frame f1
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....W..W....W...
+mmmmmmmmmmmmmmmm
+m42W44444W4W4444
+m222222222222222
+m42AAAAdAAAAAAAA
+m42AdAAAAAAAAdAA
+m42AAAAAAAdAAAAA
+m42AAADdAAAAAAAA
+m42AdAAAAADAAdAA
+m42AAAAAAAdAAADA
+m42AAAAdAAAAAAAA
+m42AdAAAAAAAAdAA
+m42AAAAAAAdAAAAA
+m42AAAAdAAAAAAAA
+m42AdDAAAAAAAdAA
+m42AAAAAADdAAAAA
+m42AAAAdAAAAADAA
+frame f2
+..5.....5....5..
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..W.....W....W..
+................
+mmmmWmmWmmmmWmmm
+m424444444444444
+m222222222222222
+m42AADAAAAAAAAdA
+m42AAAAAADAdAAAA
+m42AAAAAdAAAADAA
+m42AAdAAAAAAAAdA
+m42AAAAAAAAdAAAA
+m42AAAAAdAAAAAAA
+m42AAdAAAAAAAAdA
+m42ADAAAAAAdAAAA
+m42AAAAADAAAAAAA
+m42AAdAAAAAADAdA
+m42AAAAAAAAdAAAA
+m42AAAAAdAAAAAAA
+m42AAdAAAAAAAAdA
+
+sprite bath_t
+size 16 24
+frame f0
+................
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....5..5....5...
+................
+mmmWmmmmmWmWmmmm
+4444444444444444
+22W22222W2222W22
+dAAAAAAAAdAADAAA
+AAAAAAdAAAAAAAAd
+AAAdAAAAAAAAdAAA
+dAAAAAAAAdAAAAAA
+AAAAAAdAAAAAAAAd
+AAADAAAAAAAAdAAA
+dAAAAAADAdAAAAAA
+AAAAAAdAAAADAAAd
+AAAdAAAAAAAAdAAD
+dAAAAAAAAdAAAAAA
+AAAAAAdAAAAAAAAd
+AAAdAAAAAAAAdAAA
+dADAAAAAAdAAAAAA
+frame f1
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....W..W....W...
+mmmmmmmmmmmmmmmm
+444W44444W4W4444
+2222222222222222
+AAAAAAAdAAAAAAAA
+AAAAdAAAAAAAAdAA
+AdDAAAAAAAdAAAAA
+AAAAAADdAAAAAAAA
+AAAAdAAAAADAAdAA
+AdAAAAAAAAdAAADA
+AAAAAAAdAAAAAAAA
+AAAAdAAAAAAAAdAA
+AdAAAAAAAAdAAAAA
+ADAAAAAdAAAAAAAA
+AAAAdDAAAAAAAdAA
+AdAAAAAAADdAAAAA
+AAAAAAAdAAAAADAA
+frame f2
+..5.....5....5..
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..W.....W....W..
+................
+mmmmWmmWmmmmWmmm
+4444444444444444
+2222222222222222
+AAAAADAAAAAAAAdA
+AAdAAAAAADAdAAAA
+AAAAAAAAdAAAADAA
+AAAAAdAAAAAAAAdA
+AAdAAAAAAAAdAAAA
+AAAAAAAAdAAAAAAA
+DAAAAdAAAAAAAAdA
+AAdADAAAAAAdAAAA
+AAAAAAAADAAAAAAA
+AAAAAdAAAAAADAdA
+AAdAAAAAAAAdAAAA
+AAAAAAAAdAAAAAAA
+AAAAAdAAAAAAAAdA
+
+sprite bath_tr
+size 16 24
+frame f0
+................
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....5..5....5...
+................
+mmmWmmmmmWmWmmmm
+444444444444424m
+22W22222W2222W2m
+dAAAAAAAAdAAD24m
+AAAAAAdAAAAAA24m
+AAAdAAAAAAAAd24m
+dAAAAAAAAdAAA24m
+AAAAAAdAAAAAA24m
+AAADAAAAAAAAd24m
+dAAAAAADAdAAA24m
+AAAAAAdAAAADA24m
+AAAdAAAAAAAAd24m
+dAAAAAAAAdAAA24m
+AAAAAAdAAAAAA24m
+AAAdAAAAAAAAd24m
+dADAAAAAAdAAA24m
+frame f1
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..5.....5....5..
+................
+....W..W....W...
+mmmmmmmmmmmmmmmm
+444W44444W4W424m
+222222222222222m
+AAAAAAAdAAAAA24m
+AAAAdAAAAAAAA24m
+AdDAAAAAAAdAA24m
+AAAAAADdAAAAA24m
+AAAAdAAAAADAA24m
+AdAAAAAAAAdAA24m
+AAAAAAAdAAAAA24m
+AAAAdAAAAAAAA24m
+AdAAAAAAAAdAA24m
+ADAAAAAdAAAAA24m
+AAAAdDAAAAAAA24m
+AdAAAAAAADdAA24m
+AAAAAAAdAAAAA24m
+frame f2
+..5.....5....5..
+................
+....5..5....5...
+................
+...5.....5.5....
+................
+..W.....W....W..
+................
+mmmmWmmWmmmmWmmm
+444444444444424m
+222222222222222m
+AAAAADAAAAAAA24m
+AAdAAAAAADAdA24m
+AAAAAAAAdAAAA24m
+AAAAAdAAAAAAA24m
+AAdAAAAAAAAdA24m
+AAAAAAAAdAAAA24m
+DAAAAdAAAAAAA24m
+AAdADAAAAAAdA24m
+AAAAAAAADAAAA24m
+AAAAAdAAAAAAD24m
+AAdAAAAAAAAdA24m
+AAAAAAAAdAAAA24m
+AAAAAdAAAAAAA24m
+
+sprite bath_bl
+size 16 16
+frame f0
+m42AAAAAAdAAAAAA
+m42ADAdAAAAAAAAd
+m42dAAAADAAAdAAA
+m42AAAAAAdAADAAA
+m42AAAdAAAAAAAAd
+m42dAAAAAAAAdAAA
+m42AAAAAAdAAAAAA
+m42AAAdAAAAAAAAd
+m42DAAAAAAAAdAAA
+m42AAAADAdAAAAAA
+m42AAAdAAAADAAAd
+m42dAAAAAAAAdAAD
+m42AAAAAAdAAAAAA
+m222222222222222
+m424444444444444
+mmmmmmmmmmmmmmmm
+frame f1
+m42AAAAdAAADAAAA
+m42AdAAAAAAAAdAD
+m42AAAAAAAdAAAAA
+m42AAAAdAAAAAAAA
+m42AdAAAAAAAAdAA
+m42AAAAAAAdAAAAA
+m42AAADdAAAAAAAA
+m42AdAAAAADAAdAA
+m42AAAAAAAdAAADA
+m42AAAAdAAAAAAAA
+m42AdAAAAAAAAdAA
+m42AAAAAAAdAAAAA
+m42AAAAdAAAAAAAA
+m222222222222222
+m424444444444444
+mmmmmmmmmmmmmmmm
+frame f2
+m42AAdAAAAAAAAdA
+m42AAAAAAAAdAAAA
+m42AAAAAdAAAAAAA
+m42AADAAAAAAAAdA
+m42AAAAAADAdAAAA
+m42AAAAAdAAAADAA
+m42AAdAAAAAAAAdA
+m42AAAAAAAAdAAAA
+m42AAAAAdAAAAAAA
+m42AAdAAAAAAAAdA
+m42ADAAAAAAdAAAA
+m42AAAAADAAAAAAA
+m42AAdAAAAAADAdA
+m222222222222222
+m424444444444444
+mmmmmmmmmmmmmmmm
+
+sprite bath_b
+size 16 16
+frame f0
+DAAAAAAAAdAAAAAA
+AAAADAdAAAAAAAAd
+AAAdAAAADAAAdAAA
+dAAAAAAAAdAADAAA
+AAAAAAdaAAAAAAAd
+AAAdAAaDaAAAdAAA
+dAAAAaDADaAAAAAA
+AAAAAaDADaAAAAAd
+AAADAAaaaAAAdAAA
+dAAAAAADAdAAAAAA
+AAAAAAdAAAADAAAd
+AAAdAAAAAAAAdAAD
+dAAAAAAAAdAAAAAA
+2222222222222222
+4444444444444444
+mmmmmmmmmmmmmmmm
+frame f1
+AAAAAAAdAAADAAAA
+AAAAdAAAAAAAAdAD
+AdAAAAAAAAdAAAAA
+AAAAAAAdAAAAAAAA
+AAAAdAAaAAAAAdAA
+AdDAAAaDaAdAAAAA
+AAAAAaDdDaAAAAAA
+AAAAdaDADaDAAdAA
+AdAAAAaaaAdAAADA
+AAAAAAAdAAAAAAAA
+AAAAdAAAAAAAAdAA
+AdAAAAAAAAdAAAAA
+ADAAAAAdAAAAAAAA
+2222222222222222
+4444444444444444
+mmmmmmmmmmmmmmmm
+frame f2
+AAAAAdAAAAAAAAdA
+AAdAAAAAAAAdAAAA
+ADAAAAAAdAAAAAAA
+AAAAADAAAAAAAAdA
+AAdAAAAaADAdAAAA
+AAAAAAaDaAAAADAA
+AAAAAaDADaAAAAdA
+AAdAAaDADaAdAAAA
+AAAAAAaaaAAAAAAA
+DAAAAdAAAAAAAAdA
+AAdADAAAAAAdAAAA
+AAAAAAAADAAAAAAA
+AAAAAdAAAAAADAdA
+2222222222222222
+4444444444444444
+mmmmmmmmmmmmmmmm
+
+sprite bath_br
+size 16 16
+frame f0
+DAAAAAAAAdAAA24m
+AAAADAdAAAAAA24m
+AAAdAAAADAAAd24m
+dAAAAAAAAdAAD24m
+AAAAAAdAAAAAA24m
+AAAdAAAAAAAAd24m
+dAAAAAAAAdAAA24m
+AAAAAAdAAAAAA24m
+AAADAAAAAAAAd24m
+dAAAAAADAdAAA24m
+AAAAAAdAAAADA24m
+AAAdAAAAAAAAd24m
+dAAAAAAAAdAAA24m
+222222222222222m
+444444444444424m
+mmmmmmmmmmmmmmmm
+frame f1
+AAAAAAAdAAADA24m
+AAAAdAAAAAAAA24m
+AdAAAAAAAAdAA24m
+AAAAAAAdAAAAA24m
+AAAAdAAAAAAAA24m
+AdDAAAAAAAdAA24m
+AAAAAADdAAAAA24m
+AAAAdAAAAADAA24m
+AdAAAAAAAAdAA24m
+AAAAAAAdAAAAA24m
+AAAAdAAAAAAAA24m
+AdAAAAAAAAdAA24m
+ADAAAAAdAAAAA24m
+222222222222222m
+444444444444424m
+mmmmmmmmmmmmmmmm
+frame f2
+AAAAAdAAAAAAA24m
+AAdAAAAAAAAdA24m
+ADAAAAAAdAAAA24m
+AAAAADAAAAAAA24m
+AAdAAAAAADAdA24m
+AAAAAAAAdAAAA24m
+AAAAAdAAAAAAA24m
+AAdAAAAAAAAdA24m
+AAAAAAAAdAAAA24m
+DAAAAdAAAAAAA24m
+AAdADAAAAAAdA24m
+AAAAAAAADAAAA24m
+AAAAAdAAAAAAD24m
+222222222222222m
+444444444444424m
+mmmmmmmmmmmmmmmm
+
+sprite carpet_nw
+size 16 16
+frame base
+MMMMMMMMMMMMMMMM
+Mqqqqqqqqqqqqqqq
+MqMMMMMMMMMMMMMM
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNMqMNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+
+sprite carpet_n
+size 16 16
+frame base
+MMMMMMMMMMMMMMMM
+qqqqqqqqqqqqqqqq
+MMMMMMMMMMMMMMMM
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNMqMNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+
+sprite carpet_ne
+size 16 16
+frame base
+MMMMMMMMMMMMMMMM
+qqqqqqqqqqqqqqqM
+MMMMMMMMMMMMMMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNMqMNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+
+sprite carpet_w
+size 16 16
+frame base
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNMqMNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+
+sprite carpet_c
+size 16 16
+frame base
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNMqMNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+
+sprite carpet_e
+size 16 16
+frame base
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNMqMNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+
+sprite carpet_sw
+size 16 16
+frame base
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNMqMNNNNNNN
+MqMNNNNMNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMNNNNNNNNNNNNN
+MqMMMMMMMMMMMMMM
+Mqqqqqqqqqqqqqqq
+MMMMMMMMMMMMMMMM
+
+sprite carpet_s
+size 16 16
+frame base
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNMqMNNNNNNN
+NNNNNNNMNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+NNNNNNNNNNNNNNNN
+MMMMMMMMMMMMMMMM
+qqqqqqqqqqqqqqqq
+MMMMMMMMMMMMMMMM
+
+sprite carpet_se
+size 16 16
+frame base
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNMqMNNNNMqM
+NNNNNNNMNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+NNNNNNNNNNNNNMqM
+MMMMMMMMMMMMMMqM
+qqqqqqqqqqqqqqqM
+MMMMMMMMMMMMMMMM

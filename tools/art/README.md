@@ -21,8 +21,8 @@ Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, c
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
 monsters and `greymane`), `wilds` (the open world's scenery tiles and battle backdrops, by
-day and by night) and `backs` (the party from behind, for battles before a boss). With no group,
-all of them.
+day and by night), `backs` (the party from behind, for battles before a boss) and `interior`
+(furniture, stairs, the warm bath and carpets for the houses). With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -37,7 +37,10 @@ are left alone.
 - `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
   it goes into.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
-  bodies and legs, and the cast (`CAST`) that dresses them.
+  bodies and legs, and the cast (`CAST`) that dresses them. Companions and villagers also lie
+  asleep (`sleep`).
+- `interior.py`: indoor furniture in `town.sprite`: counters, shelves, stairs between floors, a
+  bed with a sleeper, the warm bath and carpets laid in 3x3 blocks.
 - `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
   and outlines, and `layered`, which inks each part on its own sheet (in `K` or the ink you
   give) before stacking them.
