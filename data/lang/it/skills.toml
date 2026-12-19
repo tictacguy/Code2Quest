@@ -226,3 +226,69 @@ id = "seal_of_silence"
 name = "Sigillo del silenzio"
 description = "Un glifo che divora le parole dette."
 verb = "Un glifo di silenzio si allarga sul pavimento..."
+
+[[skill]]
+id = "tusk_heave"
+name = "Zannata dal basso"
+description = "Dal basso, zanne in avanti, con mezza collina dietro."
+verb = "{user} sbuca sotto {target}, zanne in avanti!"
+
+[[skill]]
+id = "dig_in"
+name = "Rintanarsi"
+description = "Mezzo sepolto nella zolla, è difficile infilarci una lama."
+verb = "{user} si interra."
+
+[[skill]]
+id = "spear_beak"
+name = "Becco a lancia"
+description = "Un solo colpo da dietro le canne, mirato al punto scoperto della guardia."
+verb = "{user} colpisce {target} da dietro le ali!"
+
+[[skill]]
+id = "wing_cloak"
+name = "Mantello d'ali"
+description = "Si avvolge nelle ali. I colpi scivolano sulle piume."
+verb = "{user} si avvolge nelle ali."
+
+[[skill]]
+id = "mud_fling"
+name = "Schizzo di fango"
+description = "Un colpo di becco, e una faccia piena di palude."
+verb = "{user} schizza fango di palude negli occhi di {target}!"
+
+[[skill]]
+id = "moss_slam"
+name = "Schianto di muschio"
+description = "Scende tutto il guscio. È lento, ed è pesantissimo."
+verb = "{user} si impenna e lascia cadere il guscio su {target}!"
+
+[[skill]]
+id = "shell_tuck"
+name = "Dentro il guscio"
+description = "Testa e zampe dentro. Adesso è davvero un masso."
+verb = "{user} si ritira nel guscio."
+
+[[skill]]
+id = "ram_charge"
+name = "Carica del montone"
+description = "Una rincorsa, le corna basse, e il rumore di una porta sfondata."
+verb = "{user} abbassa le corna e carica {target}!"
+
+[[skill]]
+id = "greymane_rend"
+name = "Vecchia ferita"
+description = "Una zampata che sa esattamente dove la gente sussulta."
+verb = "{user} squarcia tutto il gruppo!"
+
+[[skill]]
+id = "antler_sweep"
+name = "Spazzata di corna"
+description = "Un colpo delle corna ramificate che prende chiunque sia a portata."
+verb = "{user} fa roteare le corna ramificate in mezzo al gruppo!"
+
+[[skill]]
+id = "bark_mend"
+name = "Corteccia nuova"
+description = "Nuova corteccia cresce sulla ferita, ed è come se non ci fosse mai stata."
+verb = "{user} resta immobile mentre nuova corteccia chiude le sue ferite."

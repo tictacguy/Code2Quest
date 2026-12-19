@@ -339,6 +339,12 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Crag Ram | Montone delle rupi | mostro nuovo, pascolo |
 | Old Greymane | Vecchia Criniera | capobranco dei lupi spinosi, raro |
 | Barkstag | Cervo di corteccia | mostro nuovo, Bosco Cavo |
+| Tusk Heave / Dig In | Zannata dal basso / Rintanarsi | abilità dello Zannascava |
+| Spear Beak / Wing Cloak / Mud Fling | Becco a lancia / Mantello d'ali / Schizzo di fango | abilità del Trampoliere |
+| Moss Slam / Shell Tuck | Schianto di muschio / Dentro il guscio | abilità del Dorsomuschio |
+| Ram Charge | Carica del montone | |
+| Old Wound | Vecchia ferita | abilità della Vecchia Criniera |
+| Antler Sweep / Bark Mend | Spazzata di corna / Corteccia nuova | abilità del Cervo di corteccia |
 
 ## Capitolo 2 (proposta, non ancora in main)
 | Inglese | Italiano |
