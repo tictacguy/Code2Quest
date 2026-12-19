@@ -195,7 +195,7 @@ sprite = "bush"
 walk = false
 encounter = 0.0
 glyph = "*"
-color = "leaf"
+color = "canopy-2"
 layer = "object"
 
 [[tile]]

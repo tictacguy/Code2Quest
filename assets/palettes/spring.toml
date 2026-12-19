@@ -101,3 +101,21 @@ hex = "#cdc2ae"
 key = "w"
 name = "plaster-2"
 hex = "#efe6d2"
+
+# Tree crowns: the same fresh greens as the foliage.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#2e5f43"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#4f9a52"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#8cc65e"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#d3e88a"

@@ -2,6 +2,7 @@
 # Gold and peach on the lit side, cool blue in the shade, pale blue on the water. Lighter
 # and cooler than dusk, so the two times read apart. Same format as a biome: only the keys
 # that change, applied after the biome.
+# Blue slate roofs keep some of their blue under the gold light.
 # People and chests take a faint peach tint.
 people = { hex = "#f0b080", amount = 0.06 }
 [[color]]
@@ -83,11 +84,11 @@ hex = "#e19057"
 [[color]]
 key = "Q"
 name = "slate-1"
-hex = "#3d535d"
+hex = "#39576e"
 [[color]]
 key = "V"
 name = "slate-2"
-hex = "#507368"
+hex = "#4d7c7e"
 [[color]]
 key = "x"
 name = "plaster-1"
@@ -176,3 +177,20 @@ hex = "#cf8d36"
 key = "L"
 name = "lemon"
 hex = "#f4c35f"
+# Tree crowns and bushes take the same colours as the foliage.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#3e5751"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#5d7b4b"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#929e49"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#ccbb56"

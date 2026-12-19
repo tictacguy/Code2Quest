@@ -81,11 +81,11 @@ hex = "#d98c5e"
 [[color]]
 key = "Q"
 name = "slate-1"
-hex = "#4a5064"
+hex = "#475177"
 [[color]]
 key = "V"
 name = "slate-2"
-hex = "#75767c"
+hex = "#737a98"
 [[color]]
 key = "x"
 name = "plaster-1"
@@ -174,3 +174,20 @@ hex = "#cf8d36"
 key = "L"
 name = "lemon"
 hex = "#f4c35f"
+# Tree crowns and bushes take the same colours as the foliage.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#3e594c"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#5f864b"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#9bab4f"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#dbc766"

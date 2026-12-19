@@ -244,6 +244,8 @@ def lamp():
 
 
 # ---------- trees: round puffs, cool violet shade ----------
+# The crown is drawn on the canopy keys (7 8 9 0), so biomes and the night can colour
+# trees apart from the grass.
 def tree(seed, fruit):
     W, H = 32, 40
     r = random.Random(seed)
@@ -275,20 +277,20 @@ def tree(seed, fruit):
         light = -nx * .55 - ny * .8           # light from the top left
         v = light + (bayer(x, y) - .5) * .35
         if d > .86 and ny > .1:
-            c = 'i'                            # lower rim of each puff
+            c = '7'                            # lower rim of each puff
         elif v > .45:
-            c = 'J'
+            c = '0'
         elif v > .05:
-            c = 'j'
+            c = '9'
         elif v > -.4:
-            c = 'I'
+            c = '8'
         else:
-            c = 'i'
+            c = '7'
         g[y][x] = c
     # canopy underside goes violet: shade on the bottom puffs
     for (x, y), (i, nx, ny, d) in owner.items():
-        if y > 27 and ny > .2 and g[y][x] in 'iI':
-            g[y][x] = 'l' if bayer(x, y) < .6 else 'i'
+        if y > 27 and ny > .2 and g[y][x] in '78':
+            g[y][x] = 'l' if bayer(x, y) < .6 else '7'
     if fruit:
         for _ in range(9):
             pts = list(owner.items())

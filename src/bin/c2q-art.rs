@@ -12,7 +12,8 @@
 //!
 //! `screen` and `walk` draw as the browser does: cells of 6S x 12S pixels with the art as
 //! full-resolution images under them, S set by `--browser S` (2 by default). `--night` sets
-//! the clock to 22:00 first, as the `night` screen does.
+//! the clock to 22:00 first, as the `night` screen does; `--hour H` sets it to any hour, such
+//! as 18 for dusk or 5 for dawn.
 //!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
 //!
@@ -55,17 +56,23 @@ fn arg(args: &[String], name: &str) -> Option<String> {
         .and_then(|i| args.get(i + 1).cloned())
 }
 
-/// `--night`: move the game clock to 22:00, so outdoor maps take their night colours and
-/// dark maps their lantern. True only when there was a game to change (the title and
-/// character creation have none).
+/// `--night` or `--hour H`: move the game clock to 22:00 or to hour H, so outdoor maps take
+/// the colours of that hour and dark maps their lantern. True only when there was a game to
+/// change (the title and character creation have none).
 fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
-    if !args.iter().any(|a| a == "--night") {
-        return false;
-    }
+    let hour = match arg(args, "--hour") {
+        Some(h) => h
+            .parse::<u64>()
+            .ok()
+            .filter(|h| *h < 24)
+            .expect("--hour 0..23"),
+        None if args.iter().any(|a| a == "--night") => 22,
+        None => return false,
+    };
     let Some(s) = app.session.as_mut() else {
         return false;
     };
-    s.g.time.advance_to_hour(22);
+    s.g.time.advance_to_hour(hour);
     true
 }
 
