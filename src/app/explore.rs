@@ -45,7 +45,11 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
             interact(app);
             return Flow::Stay;
         }
-        Some(Act::Menu | Act::Cancel) => Some(menu::Page::Main),
+        Some(Act::Menu | Act::Cancel) => {
+            let m = menu::Menu::main(app);
+            app.queue.push(Mode::Menu(Box::new(m)));
+            return Flow::Stay;
+        }
         Some(Act::Inventory) => Some(menu::Page::Items),
         Some(Act::Character) => Some(menu::Page::Status),
         Some(Act::Party) => Some(menu::Page::Formation),
