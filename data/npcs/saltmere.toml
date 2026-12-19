@@ -5,8 +5,8 @@
 [[npc]]
 id = "gran_ottilie"
 name = "Gran Ottilie"
-sprite = "villager_f"
-recolor = [["Y", "4"], ["L", "5"], ["y", "3"], ["P", "B"], ["p", "b"], ["v", "c"]]
+sprite = "villager_f_d"
+recolor = [["u", "3"], ["U", "4"], ["n", "5"], ["P", "B"], ["p", "b"], ["v", "c"]]
 species = "Human"
 age = 78
 occupation = "Retired net-mender, keeper of the family charms"
@@ -55,7 +55,7 @@ say = [
 id = "tobin"
 name = "Tobin"
 sprite = "villager_m"
-recolor = [["1", "u"], ["2", "U"], ["3", "n"]]
+recolor = []
 species = "Human"
 age = 34
 occupation = "Fisher"
@@ -82,8 +82,8 @@ say = [
 [[npc]]
 id = "pim"
 name = "Pim"
-sprite = "child"
-recolor = [["R", "B"], ["O", "C"], ["o", "c"]]
+sprite = "child_c"
+recolor = [["u", "b"], ["U", "B"], ["n", "C"]]
 species = "Human"
 age = 7
 occupation = "Professional nuisance"

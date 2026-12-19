@@ -216,8 +216,8 @@ say = [
 [[npc]]
 id = "hesper"
 name = "Hesper"
-sprite = "villager_f"
-recolor = [["Y", "R"], ["L", "o"], ["y", "r"], ["P", "U"], ["p", "u"], ["v", "n"]]
+sprite = "villager_f_c"
+recolor = [["u", "r"], ["U", "R"], ["n", "o"], ["P", "U"], ["p", "u"], ["v", "n"]]
 species = "Human"
 age = 39
 occupation = "Shepherd"
@@ -288,7 +288,8 @@ say = [["The sheep are fat and stupid again. I've never been happier to say it."
 [[npc]]
 id = "kit"
 name = "Kit"
-sprite = "child"
+sprite = "child_b"
+recolor = [["u", "r"], ["U", "R"], ["n", "o"]]
 species = "Human"
 age = 9
 occupation = "Explorer (self-appointed)"
@@ -437,8 +438,8 @@ say = [
 [[npc]]
 id = "nell"
 name = "Nell"
-sprite = "villager_f"
-recolor = [["Y", "3"], ["L", "4"], ["y", "2"], ["P", "G"], ["p", "g"], ["v", "h"]]
+sprite = "nell"
+recolor = []
 species = "Human"
 age = 64
 occupation = "Retired ferrywoman"
@@ -563,7 +564,8 @@ say = [["Safe roads, sky-faller."]]
 [[npc]]
 id = "villager_ada"
 name = "Ada"
-sprite = "villager_f"
+sprite = "villager_f_b"
+recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]
 species = "Human"
 age = 33
 occupation = "Weaver"
@@ -589,7 +591,8 @@ say = [["The Warmwell's bell rang at noon for the first time in a week! Maelis m
 [[npc]]
 id = "villager_bram"
 name = "Bram"
-sprite = "villager_m"
+sprite = "villager_m_d"
+recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
 species = "Human"
 age = 58
 occupation = "Retired miller"
@@ -730,8 +733,8 @@ say = [["Come back soon. Bring money."]]
 [[npc]]
 id = "brannock"
 name = "Brannock"
-sprite = "villager_m"
-recolor = [["2", "1"], ["3", "2"], ["W", "3"]]
+sprite = "villager_m_c"
+recolor = [["u", "m"], ["U", "1"], ["n", "2"], ["W", "3"]]
 species = "Human"
 age = 49
 occupation = "Smith"
@@ -811,8 +814,8 @@ do = ["quest:done:lantern_stone", "take:lantern_stone", "rune:lux", "set:lantern
 [[npc]]
 id = "fenn"
 name = "Fenn"
-sprite = "villager_m"
-recolor = [["1", "y"], ["2", "Y"], ["3", "L"]]
+sprite = "villager_m_b"
+recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]
 species = "Human"
 age = 22
 occupation = "Bath attendant and healer"

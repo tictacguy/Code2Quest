@@ -11,6 +11,7 @@ palette keys and adds overlays (a hat, a weapon, a pack). The outer outline is d
 `m`, the indigo of the island's outlines, so no person carries a pure black line. Hair (u U n),
 skin (k s S) and the player's colour (b B c) keep the hero's recolour keys."""
 from common import sprite_text
+from heads import STYLES, tidy
 
 W, H = 20, 22
 X0, HEAD_Y, BODY_Y = 2, 3, 13
@@ -179,6 +180,9 @@ HEADS = {
     },
 }
 
+HEADS.update(STYLES)
+HEADS = {k: {v: tidy(rows, v) for v, rows in views.items()} for k, views in HEADS.items()}
+
 BODIES = {
     'tunic': {
         'down': [
@@ -269,7 +273,7 @@ def leg_rows(kind, view, step):
     return table[(view, 0)]
 
 
-BASE = {'h': 'u', 'H': 'U', 'I': 'n', 'k': 'k', 's': 's', 'S': 'S', 'r': '6', 'e': LINE, '#': LINE,
+BASE = {'h': 'u', 'H': 'U', 'I': 'n', 'k': 'k', 's': 's', 'S': 'S', 'r': '6', 'e': LINE, '!': 'F', '#': LINE,
         'c': 'b', 'C': 'B', 'D': 'c', 'p': '2', 'P': '3', 'f': 'u', 'F': 'U', 'g': 'y', 'G': 'Y',
         'o': 'b', 'O': 'B', 'x': 'c'}
 VIEWS = ('down', 'up', 'left')
@@ -346,7 +350,7 @@ def sleep(down):
     g = [list(r) for r in down]
     for y in range(H - 1):
         for x in range(1, W - 1):
-            if g[y][x] == LINE and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
+            if g[y][x] in (LINE, 'F') and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
                 g[y][x] = g[y][x - 1]
     lying = [''.join(r) for r in zip(*g)][::-1]
     top = next(y for y, r in enumerate(lying) if r.strip('.'))
@@ -437,22 +441,22 @@ NPC_PACK = pack('nU', 'MNq')
 
 CAST = {
     'hero': {
-        'keys': HERO,
+        'head': 'spiky', 'keys': HERO,
         'over': [(1, v, {(9, 2): 'U', (10, 2): 'u'}) for v in VIEWS],
     },
     'hero_warrior': {
-        'keys': dict(HERO, **STEEL),
+        'head': 'buzz', 'keys': dict(HERO, **STEEL),
         'over': [(-1, 'down', SWORD_BACK), (1, 'up', flip(SWORD_BACK)),
                  (-1, 'left', blade(line(16, 3, 12, 20), 'Yrr' + 'Y' + '45454545454543'))]
         + [(1, v, merge(rows_at(9, 13, ['Bc', 'bB', 'bB']), band(17, 6, 13, 'B'))) for v in ('down', 'up')]
         + [(1, 'left', merge(band(17, 7, 12, 'B'), {(8, 13): 'B', (8, 14): 'b'}))],
     },
     'hero_mage': {
-        'head': 'hood', 'body': 'robe', 'keys': HERO,
+        'head': 'hood_long', 'body': 'robe', 'keys': HERO,
         'over': held(2, 5, 20, 'ry', top=['.T.', 'TCT', '.T.']),
     },
     'hero_priest': {
-        'body': 'robe', 'keys': dict(HERO, c='4', C='5', D='W', g='Y', G='L'),
+        'head': 'bob', 'body': 'robe', 'keys': dict(HERO, c='4', C='5', D='W', g='Y', G='L'),
         'over': [(1, 'down', merge(band(7, 4, 15, 'Y'), {(9, 7): 'c', (10, 7): 'c'},
                                    rows_at(9, 13, ['Bc', 'Bc', 'BB', '..', 'Bc', 'bB', 'bB']))),
                  (1, 'up', band(7, 4, 15, 'Y')), (1, 'left', band(7, 3, 9, 'Y'))]
@@ -461,19 +465,19 @@ CAST = {
            (-1, 'left', pole(13, 12, 18, 'ry', top=['.3.', '354', '.3.']))],
     },
     'hero_thief': {
-        'head': 'hood', 'keys': dict(HERO, o='2', O='l', x='3', c='2', C='l', D='3', g='b', G='B', p='1', P='2'),
+        'head': 'hood_fringe', 'keys': dict(HERO, o='2', O='l', x='3', c='2', C='l', D='3', g='b', G='B', p='1', P='2'),
         'over': [(1, 'down', merge(rows_at(6, 11, ['BBBBBBBB', '.bBBBBc.']), {(4, 17): '4', (4, 18): '5',
                                                                               (15, 17): '4', (15, 18): '5'})),
                  (1, 'left', merge(rows_at(2, 11, ['BBBBBb', '.bBBb.']), {(8, 17): '4', (8, 18): '5'})),
                  (1, 'up', {(4, 17): '4', (15, 17): '4'})],
     },
     'hero_merchant': {
-        'keys': HERO,
+        'head': 'bandana', 'keys': dict(HERO, o='t', O='T', x='D'),
         'over': [(-1, 'down', HERO_PACK[0]), (1, 'up', HERO_PACK[1]), (-1, 'left', HERO_PACK[2]),
                  (1, 'down', {(13, 17): 'Y', (12, 17): 'y'})],
     },
     'hero_martial_artist': {
-        'body': 'bare', 'keys': dict(HERO, p='x', P='w'),
+        'head': 'topknot', 'body': 'bare', 'keys': dict(HERO, p='x', P='w'),
         'over': [(1, 'down', merge(band(7, 3, 16, 'B'), {(17, 7): 'b', (17, 8): 'B', (18, 9): 'b',
                                                          (4, 16): 'W', (5, 16): 'W', (14, 16): 'W', (15, 16): 'W'})),
                  (1, 'up', merge(band(7, 3, 16, 'B'), {(9, 8): 'b', (10, 8): 'B', (9, 9): 'B', (10, 10): 'b',
@@ -481,7 +485,7 @@ CAST = {
                  (1, 'left', merge(band(7, 2, 16, 'B'), {(17, 7): 'b', (17, 8): 'B', (18, 9): 'b', (8, 16): 'W'}))],
     },
     'hero_ranger': {
-        'head': 'hood', 'keys': dict(HERO, o='i', O='I', x='j'),
+        'head': 'hood_braid', 'keys': dict(HERO, o='i', O='I', x='j'),
         'over': [(-1, 'down', merge(blade([(4, 4), (3, 5), (2, 6)] + [(2, y) for y in range(7, 17)] +
                                           [(3, 17), (4, 18)], 'y'),
                                     {(15, 2): 'q', (16, 2): 'w', (15, 3): 'y', (16, 3): 'r', (16, 4): 'y'})),
@@ -491,7 +495,7 @@ CAST = {
                  (-1, 'left', merge(rows_at(13, 1, ['qw', 'wq', 'yr', 'yr', 'yr', 'yr', 'yr', 'yr', 'yr', 'rr'])))],
     },
     'hero_paladin': {
-        'keys': dict(HERO, c='3', C='4', D='5'),
+        'head': 'combed', 'keys': dict(HERO, c='3', C='4', D='5'),
         'over': [(2, 'down', rows_at(1, 12, ['bBBBBc', 'BBBYBc', 'BBYLYc', 'BBBYBc', 'bBBBBc', '.bBBc.', '..bc..'])),
                  (1, 'down', merge({(16, 14): 'r', (15, 15): 'Y', (16, 15): 'Y', (17, 15): 'Y'},
                                    {(16, y): '4' for y in range(16, 20)}, rows_at(9, 13, ['Yy', 'bB']),
@@ -504,28 +508,28 @@ CAST = {
     },
     # companions
     'oswin': {
-        'keys': dict(STEEL, h='2', H='3', I='4', g='R', G='o'),
-        'over': [(1, 'down', merge(rows_at(6, 11, ['3....3', '344443', '.3443.', '..33..']),
+        'head': 'bald', 'keys': dict(STEEL, h='u', H='U', I='n', g='R', G='o'),
+        'over': [(1, 'down', merge(rows_at(6, 11, ['u....u', 'uUUUUu', '.uUUu.', '..uu..']),
                                    blade(line(5, 13, 14, 17), 'R'))),
                  (1, 'up', blade(line(14, 13, 5, 17), 'R')),
-                 (1, 'left', rows_at(2, 11, ['3443', '.344', '..3.']))],
+                 (1, 'left', rows_at(2, 11, ['uUUu', '.uUU', '..u.']))],
     },
     'ilka': {
-        'head': 'hood', 'small': True,
-        'keys': {'o': 'i', 'O': 'I', 'x': 'j', 'c': 'u', 'C': 'U', 'D': 'n', 'g': 'y', 'G': 'Y'},
+        'head': 'hood_braids', 'small': True,
+        'keys': {'o': 'i', 'O': 'I', 'x': 'j', 'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'u', 'C': 'U', 'D': 'n', 'g': 'y', 'G': 'Y'},
         'over': [(1, 'down', {(6, 16): 'Y', (9, 16): 'Y', (12, 16): 'Y', (15, 17): '4'}),
                  (1, 'left', {(9, 16): 'Y', (11, 16): 'Y'})],
     },
     'maelis': {
-        'head': 'long', 'body': 'robe',
-        'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 'x', 'C': 'w', 'D': 'W', 'g': 'Y', 'G': 'L'},
+        'head': 'braid', 'body': 'robe',
+        'keys': {'h': 'r', 'H': 'R', 'I': 'o', 'c': 'x', 'C': 'w', 'D': 'W', 'g': 'Y', 'G': 'L'},
         'over': [(1, 'down', rows_at(15, 15, ['.u.', 'yOy', 'yLy', '.y.'])),
                  (1, 'up', rows_at(2, 15, ['.u.', 'yOy', 'yLy', '.y.'])),
                  (1, 'left', rows_at(6, 15, ['.u.', 'yOy', 'yLy', '.y.']))],
     },
     'corvin': {
-        'head': 'long', 'body': 'robe',
-        'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'p', 'C': 'P', 'D': 'v'},
+        'head': 'tail', 'body': 'robe',
+        'keys': {'h': '1', 'H': '2', 'I': '4', 'c': 'p', 'C': 'P', 'D': 'v'},
         'over': [(1, 'down', {(6, 9): 'm', (7, 9): 'C', (8, 9): 'm', (9, 9): 'm', (10, 9): 'm', (11, 9): 'm',
                               (12, 9): 'C', (13, 9): 'm'}),
                  (1, 'left', {(4, 9): 'm', (5, 9): 'C', (6, 9): 'm', (7, 9): 'm'})],
@@ -538,17 +542,17 @@ CAST = {
         + held(16, 12, 20, 'uU', top=['UU'], hand='s')[:1] + [(1, 'up', pole(3, 12, 20, 'uU', top=['UU']))],
     },
     'villager_m': {
-        'keys': {'h': '1', 'H': '2', 'I': '3', 'c': 'u', 'C': 'U', 'D': 'n', 'p': 'z', 'P': 'X'},
+        'keys': {'c': 'M', 'C': 'N', 'D': 'q', 'p': 'z', 'P': 'X'},
         'over': [(1, 'down', rows_at(8, 13, ['4WW4', '4WW4', '4WW4'])), (1, 'left', {(8, 13): 'W', (8, 14): 'W'})],
     },
     'villager_f': {
         'head': 'bun', 'body': 'robe',
-        'keys': {'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'},
+        'keys': {'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'},
         'over': [(1, 'down', rows_at(8, 17, ['wWWw', 'wWWw', 'wwww']))],
     },
     'child': {
         'small': True,
-        'keys': {'h': 'R', 'H': 'o', 'I': 'O', 'c': 'y', 'C': 'Y', 'D': 'L', 'p': 'u', 'P': 'U', 'g': 'u', 'G': 'U'},
+        'keys': {'c': 'y', 'C': 'Y', 'D': 'L', 'p': 'z', 'P': 'X', 'g': 'z', 'G': 'X'},
     },
     'guard': {
         'keys': {'c': 'g', 'C': 'G', 'D': 'h'},
@@ -567,8 +571,8 @@ CAST = {
            (1, 'down', rows_at(7, 11, ['uUUUUu'])), (1, 'left', rows_at(2, 11, ['uUU']))],
     },
     'innkeeper': {
-        'head': 'bun', 'body': 'robe',
-        'keys': {'c': 'r', 'C': 'M', 'D': 'N', 'g': 'w', 'G': 'W'},
+        'head': 'kerchief', 'body': 'robe',
+        'keys': {'c': 'r', 'C': 'M', 'D': 'N', 'g': 'w', 'G': 'W', 'o': 'g', 'O': 'G', 'x': 'h'},
         'over': [(1, 'down', rows_at(7, 14, ['wWWWWw', 'wWWWWw', '......', 'wWWWWw', 'wWWWWw', 'wwwwww']))],
     },
     'farmer': {
@@ -593,9 +597,25 @@ CAST = {
         'keys': {'c': 'i', 'C': 'I', 'D': 'j', 'g': 'n', 'G': 'W'},
         'over': [(1, v, rows_at(3, 4, ['...UnnnnU.....', '..UnnnnnnnnU..', '.UnnnnnnnnnnU.', 'uuuuuuuuuuuuuu']))
                  for v in VIEWS]
-        + [(1, 'down', {(7, 17): 'n', (9, 17): 'W', (11, 17): 'n', (7, 18): 'n', (11, 18): 'n'})],
+        + [(1, 'down', {(7, 17): 'n', (9, 17): 'W', (11, 17): 'n', (7, 18): 'n', (11, 18): 'n'}),
+           (1, 'down', merge(rows_at(6, 9, ['mWm..mWm']), {(9, 9): 'm', (10, 9): 'm'})),   # spectacles
+           (1, 'left', merge(rows_at(3, 9, ['mWm']), {(6, 9): 'm', (7, 9): 'm'}))],
     },
 }
+
+# The villagers anyone can be: the same body under other heads. Hair is u U n and skin k s S, as
+# on the hero, so a recolour from data/appearance.toml gives them any colour; the name picks
+# the head (villager_m_b, villager_f_c, child_b, ...).
+BEARD = [(1, 'down', merge(rows_at(6, 12, ['uUUUUu', '.uUUu.', '..uu..']), rows_at(6, 8, ['uu....uu']))),
+         (1, 'left', merge(rows_at(2, 12, ['uUUu', '.uUU', '..u.']), rows_at(4, 8, ['uu'])))]   # and brows
+VARIANTS = {
+    'villager_m': [('b', 'curly', []), ('c', 'bald', BEARD), ('d', 'spiky', [])],
+    'villager_f': [('b', 'long', []), ('c', 'braid', []), ('d', 'bob', [])],
+    'child': [('b', 'pigtails', []), ('c', 'curly', [])],
+}
+for _base, _heads in VARIANTS.items():
+    for _suffix, _head, _extra in _heads:
+        CAST[f'{_base}_{_suffix}'] = dict(CAST[_base], head=_head, over=CAST[_base].get('over', []) + _extra)
 
 
 FILES = {
@@ -603,7 +623,8 @@ FILES = {
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
-                                              'innkeeper', 'farmer', 'bard', 'nell', 'tallyman'],
+                                              'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs],
 }
 
 

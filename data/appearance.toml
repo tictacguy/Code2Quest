@@ -84,7 +84,7 @@ recolor = []
 id = "skin_fair"
 name = "Fair"
 part = "skin"
-recolor = [["k", "s"], ["s", "S"], ["S", "W"]]
+recolor = [["k", "s"], ["s", "q"], ["S", "w"]]
 
 [[appearance]]
 id = "skin_olive"
@@ -96,4 +96,4 @@ recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
 id = "skin_deep"
 name = "Deep"
 part = "skin"
-recolor = [["k", "u"], ["s", "k"], ["S", "U"]]
+recolor = [["k", "u"], ["s", "k"], ["S", "U"], ["F", "W"]]
