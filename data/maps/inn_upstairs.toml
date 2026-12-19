@@ -1,0 +1,40 @@
+# The rooms over the Barley & Bell: the party's room on the left, Tamsin's on the right.
+
+id = "inn_upstairs"
+name = "Barley & Bell, upstairs"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+
+grid = '''
+##############
+#o#o#o##o##o##
+#bb.bb.#bZ.P.#
+#......#.h.t.#
+#.123..#.....#
+#.789........#
+#P....>.....P#
+##############
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+">" = "stairs_wood_down"
+"P" = "plant"
+"Z" = "bed_asleep"
+"b" = "bed"
+"h" = "chair"
+"o" = "window"
+"t" = "table"
+
+[[warps]]
+at = [6, 6]
+to = "inn"
+pos = [6, 2]
