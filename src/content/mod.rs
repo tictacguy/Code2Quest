@@ -1032,10 +1032,10 @@ impl Content {
                 err(format!("start: unknown item {i}"));
             }
         }
-        if !(0.0..=0.95).contains(&self.formulas.escape_min) {
+        let (lo, hi) = (self.formulas.escape_min, self.formulas.escape_max);
+        if !(0.0 <= lo && lo <= hi && hi <= 1.0) {
             err(format!(
-                "formulas: escape_min {} is not between 0 and 0.95",
-                self.formulas.escape_min
+                "formulas: escape_min {lo} and escape_max {hi} must keep 0 <= min <= max <= 1"
             ));
         }
         if self.layout.layout < 1 {
