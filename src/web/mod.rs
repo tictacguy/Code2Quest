@@ -1,5 +1,5 @@
 //! The game in a browser page. The page only shows the frames it is given and hands back the
-//! keys; the game itself runs in Rust. On a computer it runs in this process and a local
+//! keys and clicks; the game itself runs in Rust. On a computer it runs in this process and a local
 //! server carries frames and keys over a WebSocket (`local`, `server`). Online it runs in the
 //! page itself, compiled to WebAssembly, and the page calls it directly. Both go through the
 //! same `Screen` and the same messages (`proto`).
@@ -66,6 +66,7 @@ impl Screen {
                 app.surface.set_cell_size((CW as u32 * s, CH as u32 * s));
             }
             Input::Blur => app.keys_lost(),
+            Input::Click { x, y } => app.click(x, y),
         }
     }
 
@@ -82,6 +83,7 @@ impl Screen {
         app.render(&mut self.buf, area);
         let images = app.surface.take_layers();
         let veils = app.surface.take_veils();
-        self.enc.frame(&self.buf, &images, &veils, self.ack)
+        let hits: Vec<Rect> = app.hits.borrow().iter().map(|(r, _)| *r).collect();
+        self.enc.frame(&self.buf, &images, &veils, &hits, self.ack)
     }
 }

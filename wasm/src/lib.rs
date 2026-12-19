@@ -58,7 +58,8 @@ pub extern "C" fn c2q_inbox() -> *mut u8 {
     with_game(std::ptr::null_mut(), |g| g.inbox.as_mut_ptr())
 }
 
-/// Act on the message of `len` bytes in the inbox: a key, the window size or a lost focus.
+/// Act on the message of `len` bytes in the inbox: a key, a click, the window size or a lost
+/// focus.
 #[unsafe(no_mangle)]
 pub extern "C" fn c2q_input(len: u32) {
     with_game((), |g| {
