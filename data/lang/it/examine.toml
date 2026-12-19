@@ -1,0 +1,10 @@
+# Italiano, sopra data/examine.toml. Solo id e testi: il resto viene dal file inglese.
+
+[tiles.well]
+text = ["Un pozzo profondo di pietra. L'acqua sa di ferro."]
+
+[tiles.anvil]
+text = ["Un'incudine pesante, la faccia lucidata da anni di martellate."]
+
+[tiles.bookshelf]
+text = ["File di libri consumati. Nessun titolo ti dice granché."]

@@ -1,0 +1,12 @@
+# What the party reads on examining a kind of tile: face it and press Enter.
+# One table per tile id, with its lines in order. A sign on the map at that very
+# spot comes first (see [[signs]] in the maps). Tiles not listed say nothing.
+
+[tiles.well]
+text = ["A deep stone well. The water smells of iron."]
+
+[tiles.anvil]
+text = ["A heavy anvil, its face worn bright by years of hammering."]
+
+[tiles.bookshelf]
+text = ["Rows of worn books. None of the titles mean much to you."]
