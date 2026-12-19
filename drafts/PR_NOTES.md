@@ -35,3 +35,8 @@
 - Simulatore del percorso della storia: passi sulla Vale grande tra le tappe (Thornwick, Oswin, Cunicoli, Archivio), incontri = passi/steps per tile, PE delle tabelle, compagni che entrano.
 - Misure: livello d'arrivo ai Cunicoli e all'Archivio; il minimo del dungeon a +1/+2; battaglie e minuti per colmare (X s a battaglia); prezzo dell'equipaggiamento migliore rispetto all'oro di quelle battaglie; traversata al livello d'arrivo <= 50%.
 - Avvisi: un PNG o un cartello; [[zones]] su tutta la mappa per i Cunicoli e archive_gate (livello consigliato già calcolato dal motore). Da chiarire con ENGINE per i piani generati.
+
+## PR Thornwick + notte (0.1.2), da ricordare
+- Ponte della Valle (21,10)-(21,13) da rifare con le tile di ART (parapetti, pali, spalle); passaggio largo 1 come oggi. Da confermare con Tommaso; se intendeva il pontile di Nell (8,21)-(9,21), cambia solo la posizione.
+- Immagini prima/dopo: Thornwick intero e zona del ponte, anche in ~/Desktop/Code2Quest-storia/content/ (AAAA-MM-GG_branch_nome.png).
+- Porte: door_round per paglia e ardesia, door per la fattoria (37,20).
