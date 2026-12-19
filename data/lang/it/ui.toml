@@ -82,7 +82,8 @@
 "Left/Right to change. Saved automatically." = "Sinistra/Destra per cambiare. Si salva da sé."
 
 # Calendar
-"{weekday}, day {day} of {season}" = "{weekday} {day} {season}"
+"{weekday}, day {day} of {season}" = "{weekday}, giorno {day} di {season}"
+"{weekday} {day} {season}" = "{weekday} {day} {season}"
 "Firstday" = "Primodì"
 "Tideday" = "Maredì"
 "Hearthday" = "Focolaredì"

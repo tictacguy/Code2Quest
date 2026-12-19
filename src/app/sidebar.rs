@@ -276,7 +276,13 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         Rect::new(gx.saturating_sub(3), y, 2, 1),
         &Icon::Coin.canvas(CARD),
     );
-    buf.set_stringn(x0 + 1, y + 1, g.time.long(), usize::from(w) - 2, style(DIM));
+    buf.set_stringn(
+        x0 + 1,
+        y + 1,
+        g.time.short(),
+        usize::from(w) - 2,
+        style(DIM),
+    );
     y += 3;
 
     // The party.

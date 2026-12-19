@@ -20,6 +20,8 @@
 //! `compose` every sprite takes them; on `screen` and `walk` every map is given that biome,
 //! so its scenery takes them and people keep the base palette, as in the game.
 //!
+//! `--lang en|it` on `screen` and `walk` shows the game in that language (English by default).
+//!
 //! A scene file:
 //!
 //! ```text
@@ -84,12 +86,21 @@ fn biome(args: &[String], art: &Art) -> Option<String> {
     Some(id)
 }
 
-/// The game's context, with every map given the `--biome` if there is one.
+/// The game's context in the `--lang` asked for, with every map given the `--biome` if there
+/// is one.
 fn boot(args: &[String]) -> code2quest::app::Ctx {
     let mut ctx = code2quest::app::Ctx::boot(None).unwrap_or_else(|e| {
         eprintln!("{}", e.join("\n"));
         std::process::exit(1);
     });
+    let code = arg(args, "--lang").unwrap_or_else(|| "en".into());
+    if code2quest::lang::Lang::parse(&code).is_none() {
+        eprintln!("--lang: en or it");
+        std::process::exit(1);
+    }
+    let mut settings = ctx.settings.clone();
+    settings.language = code;
+    ctx.set_settings(settings);
     if let Some(id) = biome(args, &ctx.art) {
         for m in ctx.content.maps.values_mut() {
             m.def.biome = Some(id.clone());

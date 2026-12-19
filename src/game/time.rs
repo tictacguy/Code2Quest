@@ -118,6 +118,18 @@ impl GameTime {
             ],
         )
     }
+
+    /// The date in a few words, for the side panel: "Firstday 1 Bloom".
+    pub fn short(self) -> String {
+        trf(
+            "{weekday} {day} {season}",
+            &[
+                ("weekday", self.weekday()),
+                ("day", &((self.day() - 1) % DAYS_PER_SEASON + 1).to_string()),
+                ("season", self.season()),
+            ],
+        )
+    }
 }
 
 #[cfg(test)]

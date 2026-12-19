@@ -1,5 +1,6 @@
 //! Languages: Italian laid over the English data, the interface text, the language setting.
-//! The translations here are small fixtures added to the real data, never shipped.
+//! The translations here are small fixtures laid over the English data alone (the shipped
+//! translations are set aside, except the interface text), never shipped.
 
 use code2quest::app::{App, Ctx, demo};
 use code2quest::assets::Assets;
@@ -9,11 +10,12 @@ use code2quest::lang::{self, Lang, Strings, fill, placeholders, tr, trf};
 use code2quest::render::Art;
 use std::path::Path;
 
-/// The real content plus extra files.
+/// The English content, the interface text and extra files.
 fn with(extra: &[(&str, &str)]) -> (Assets, Art) {
     let base = Assets::embedded();
     let mut files: Vec<(String, String)> = base
         .under("", "")
+        .filter(|(p, _)| !p.starts_with("data/lang/") || p.ends_with("/ui.toml"))
         .map(|(p, t)| (p.to_string(), t.to_string()))
         .collect();
     for (p, t) in extra {
@@ -313,4 +315,263 @@ fn every_interface_sentence_has_its_italian() {
         todo.len(),
         todo.join("\n")
     );
+}
+
+/// A translation of every text in the data that only disguises it: "IT:" in front and the case
+/// of every letter turned over, placeholders kept ("Shopkeeper" becomes "IT:sHOPKEEPER"). Laid
+/// over the English, it changes every name, title and line the game shows, and any rule that
+/// compares or searches them stops matching.
+fn marked() -> Vec<(String, String)> {
+    use code2quest::content::overlay::TEXT_KEYS;
+    use toml::Value;
+    fn is_code(s: &str) -> bool {
+        !s.is_empty()
+            && s.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+    fn is_text(v: &Value) -> bool {
+        match v {
+            Value::String(_) => true,
+            Value::Array(a) => !a.is_empty() && a.iter().all(is_text),
+            _ => false,
+        }
+    }
+    fn flip(s: &str) -> String {
+        let mut out = String::new();
+        let mut hole = false;
+        for c in s.chars() {
+            hole = (hole || c == '{') && c != '}';
+            out.push(match c {
+                _ if hole => c,
+                'a'..='z' => c.to_ascii_uppercase(),
+                'A'..='Z' => c.to_ascii_lowercase(),
+                _ => c,
+            });
+        }
+        out
+    }
+    fn mark(v: &Value) -> Value {
+        match v {
+            Value::String(s) if !is_code(s) => Value::String(format!("IT:{}", flip(s))),
+            Value::Array(a) => Value::Array(a.iter().map(mark).collect()),
+            other => other.clone(),
+        }
+    }
+    fn texts(t: &toml::Table) -> toml::Table {
+        let mut out = toml::Table::new();
+        for (k, v) in t {
+            let m = match v {
+                Value::Table(inner) => Some(Value::Table(texts(inner))),
+                Value::Array(a) if !a.is_empty() && a.iter().all(Value::is_table) => {
+                    Some(Value::Array(
+                        a.iter()
+                            .map(|e| Value::Table(texts(e.as_table().unwrap())))
+                            .collect(),
+                    ))
+                }
+                v if TEXT_KEYS.contains(&k.as_str()) && is_text(v) => Some(mark(v)),
+                _ => None,
+            };
+            let empty = match &m {
+                Some(Value::Table(t)) => t.is_empty(),
+                Some(Value::Array(a)) => {
+                    a.iter().all(|e| e.as_table().is_some_and(|t| t.is_empty()))
+                }
+                _ => m.is_none(),
+            };
+            if !empty {
+                out.insert(k.clone(), m.unwrap());
+            }
+        }
+        if !out.is_empty()
+            && let Some(id) = t.get("id")
+        {
+            out.insert("id".into(), id.clone());
+        }
+        out
+    }
+    let assets = Assets::embedded();
+    let mut files = Vec::new();
+    for (path, text) in assets.under("data/", ".toml") {
+        if path.starts_with("data/lang/") {
+            continue;
+        }
+        let value: toml::Table = toml::from_str(text).expect("data parses");
+        let over = texts(&value);
+        if !over.is_empty() {
+            let rel = path.trim_start_matches("data/");
+            files.push((
+                format!("data/lang/it/{rel}"),
+                toml::to_string(&over).unwrap(),
+            ));
+        }
+    }
+    files
+}
+
+/// Play the same game: a battle with the demo party, purchases and sales in every shop with
+/// its keeper standing by, a talk with everyone in the village, ten days of the world. Returns
+/// the state, without what is only there to be read.
+fn play(content: Content, art: Art) -> serde_json::Value {
+    use code2quest::app::{Mode, Settings, talk::Talk};
+    use code2quest::field::Field;
+    use code2quest::input::Keymap;
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let ctx = Ctx::new(art, content, Settings::default(), keys);
+    let mut app = demo::screen(ctx, "battle");
+    // Read, confirm and fight until the map has the player again.
+    let drive = |app: &mut App| {
+        for f in 0..20_000 {
+            match app.stack.last() {
+                Some(Mode::Explore) => return,
+                Some(Mode::Shop(_) | Mode::Menu(_)) => app.press(Act::Cancel),
+                _ if f % 3 == 0 => app.press(Act::Confirm),
+                _ => {}
+            }
+            app.tick();
+        }
+        panic!("the game never came back to the map");
+    };
+    drive(&mut app);
+    let shops: Vec<(String, String, String)> = app
+        .ctx
+        .content
+        .shops
+        .values()
+        .map(|s| (s.id.clone(), s.keeper.clone(), s.items[0].clone()))
+        .collect();
+    let mut traded = 0;
+    for (shop, keeper, item) in shops {
+        let content = &app.ctx.content;
+        let s = app.session.as_mut().unwrap();
+        let map = content
+            .maps
+            .keys()
+            .find(|m| {
+                Field::enter(m, &s.g, content)
+                    .npcs
+                    .iter()
+                    .any(|n| n.npc == keeper)
+            })
+            .cloned();
+        // A travelling keeper may be away today.
+        let Some(map) = map else { continue };
+        traded += 1;
+        s.g.map = map.clone();
+        s.field = Field::enter(&map, &s.g, content);
+        let _ = s.g.buy(&shop, &item, 2, content);
+        let _ = s.g.sell(&shop, &item, 1, content);
+        app.tick();
+    }
+    assert!(traded >= 2, "only {traded} shops had their keeper in");
+    let town = "thornwick";
+    {
+        let content = &app.ctx.content;
+        let s = app.session.as_mut().unwrap();
+        s.g.map = town.into();
+        s.field = Field::enter(town, &s.g, content);
+    }
+    let people: Vec<String> = app
+        .session
+        .as_ref()
+        .unwrap()
+        .field
+        .npcs
+        .iter()
+        .map(|n| n.npc.clone())
+        .collect();
+    for npc in people {
+        if let Some(t) = Talk::npc(&mut app, &npc) {
+            app.stack.push(Mode::Talk(Box::new(t)));
+            drive(&mut app);
+        }
+    }
+    for _ in 0..10 {
+        app.session.as_mut().unwrap().g.time.advance(24 * 60);
+        app.tick();
+        drive(&mut app);
+    }
+    let g = &app.session.as_ref().unwrap().g;
+    let mut v = serde_json::to_value(g).unwrap();
+    // Messages, memories, the chronicle and the companions' names are text in the language of
+    // the moment.
+    v["messages"] = serde_json::Value::Null;
+    for c in v["party"].as_array_mut().unwrap() {
+        c["name"] = serde_json::Value::Null;
+    }
+    for n in v["world"]["npcs"].as_object_mut().unwrap().values_mut() {
+        for m in n["memories"].as_array_mut().unwrap() {
+            m["text"] = serde_json::Value::Null;
+        }
+    }
+    for c in v["world"]["chronicle"].as_array_mut().unwrap() {
+        c["text"] = serde_json::Value::Null;
+    }
+    v
+}
+
+#[test]
+fn logic_does_not_depend_on_language() {
+    let marked = marked();
+    assert!(marked.len() > 20, "only {} files marked", marked.len());
+    let extra: Vec<(&str, &str)> = marked
+        .iter()
+        .map(|(p, t)| (p.as_str(), t.as_str()))
+        .collect();
+    let (assets, art) = with(&extra);
+    let it = Content::load_lang(&assets, &art, Lang::It).expect("the marked translation loads");
+    assert_eq!(it.untranslated, 0, "every text is marked");
+    let en = Content::load_lang(&assets, &art, Lang::En).unwrap();
+    let english = play(en, art.clone());
+    let italian = play(it, art.clone());
+    // And the Italian that ships, interface text included.
+    let shipped = Content::load_lang(&Assets::embedded(), &art, Lang::It).unwrap();
+    let shipped = play(shipped, art);
+    lang::enter(Lang::En, lang::english());
+    assert!(
+        english["bestiary"]
+            .as_object()
+            .is_some_and(|b| !b.is_empty()),
+        "a battle was fought"
+    );
+    let mut differ = Vec::new();
+    diff(&english, &italian, "", &mut differ);
+    diff(&english, &shipped, "(shipped)", &mut differ);
+    assert!(
+        differ.is_empty(),
+        "the game went differently in Italian:\n{}",
+        differ.join("\n")
+    );
+}
+
+/// Where two states part: flags, gold, inventory, friendship, factions, bestiary, anything.
+fn diff(a: &serde_json::Value, b: &serde_json::Value, at: &str, out: &mut Vec<String>) {
+    use serde_json::Value;
+    match (a, b) {
+        (Value::Object(x), Value::Object(y)) => {
+            for k in x.keys().chain(y.keys().filter(|k| !x.contains_key(*k))) {
+                let null = Value::Null;
+                diff(
+                    x.get(k).unwrap_or(&null),
+                    y.get(k).unwrap_or(&null),
+                    &format!("{at}.{k}"),
+                    out,
+                );
+            }
+        }
+        (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+            for (i, (p, q)) in x.iter().zip(y).enumerate() {
+                diff(p, q, &format!("{at}[{i}]"), out);
+            }
+        }
+        _ if a != b => out.push(format!("{at}: {a} in English, {b} in Italian")),
+        _ => {}
+    }
+}
+
+#[test]
+fn notes_beside_the_translations_are_not_data() {
+    let c = italian(&[("data/lang/it/GLOSSARY.md", "# Glossario\n\n| HP | PV |\n")])
+        .expect("a glossary next to the translations is fine");
+    assert_eq!(c.lang, Lang::It);
 }
