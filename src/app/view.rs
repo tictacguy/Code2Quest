@@ -4,6 +4,7 @@
 use super::mapdraw::Item;
 use super::{App, Session};
 use crate::content::MapKind;
+use crate::field::NPC_STEP_FRAMES;
 use crate::game::{DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
@@ -121,7 +122,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let (map_area, side) = layout(area);
     let mut canvas = map_canvas(app, s, map_area);
-    app.reveal_scene(&mut canvas);
+    app.fade_scene(&mut canvas);
     app.surface.paint(buf, map_area, &canvas);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
@@ -255,12 +256,12 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
-        let (ox, oy) = step_offset(n.facing, n.step_anim, 6);
+        let (ox, oy) = step_offset(n.facing, n.step_anim, NPC_STEP_FRAMES);
         let beat = app.frame / 24 + n.home.0 as u64;
         let motion = if n.step_anim > 0 {
             // The tile's parity changes with every step, so it tells the two steps of a cycle
             // apart; the second half of a step is the step frame.
-            let second_half = n.step_anim < 4;
+            let second_half = n.step_anim <= NPC_STEP_FRAMES / 2;
             Motion::Walk {
                 step: second_half,
                 quarter: 2 * (n.x + n.y).rem_euclid(2) as u32 + u32::from(second_half),
@@ -565,17 +566,19 @@ mod tests {
     }
 
     #[test]
-    fn a_slow_step_slides_the_same_distance_every_frame() {
-        let frames = super::super::step_frames(MapKind::Overworld);
-        let offsets: Vec<i32> = (0..=frames)
-            .map(|frame| step_offset(Dir::Right, frames - frame, frames).0)
-            .collect();
-        assert_eq!(offsets.first(), Some(&-TILE));
-        assert_eq!(offsets.last(), Some(&0));
-        let moves: Vec<i32> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
-        assert!(
-            moves.iter().all(|&m| m == TILE / frames as i32),
-            "uneven slide: {offsets:?}"
-        );
+    fn a_step_slides_the_same_distance_every_frame() {
+        for kind in [MapKind::Overworld, MapKind::Town] {
+            let frames = super::super::step_frames(kind);
+            let offsets: Vec<i32> = (0..=frames)
+                .map(|frame| step_offset(Dir::Right, frames - frame, frames).0)
+                .collect();
+            assert_eq!(offsets.first(), Some(&-TILE));
+            assert_eq!(offsets.last(), Some(&0));
+            let moves: Vec<i32> = offsets.windows(2).map(|w| w[1] - w[0]).collect();
+            assert!(
+                moves.iter().all(|&m| m == TILE / frames as i32),
+                "uneven slide on {kind:?}: {offsets:?}"
+            );
+        }
     }
 }

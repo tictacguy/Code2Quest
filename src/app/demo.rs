@@ -209,6 +209,10 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                             .unwrap_or_default()
                     };
                     app.start_battle(enemies, None, None);
+                    // Past the map going dark; with effects off the battle is queued.
+                    while app.closing() {
+                        app.tick();
+                    }
                     let q = std::mem::take(&mut app.queue);
                     app.stack.extend(q);
                     ticks(&mut app, 30);
@@ -219,7 +223,7 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                     if let Some(m) = town {
                         place(&mut app, &m);
                     }
-                    let m = menu::Menu::open(&app, menu::Page::Main);
+                    let m = menu::Menu::main(&app);
                     app.stack.push(Mode::Menu(Box::new(m)));
                 }
                 _ => {}

@@ -50,7 +50,7 @@ decals = [["tuft_c", 0.4]]
 id = "path"
 sprite = "path"
 walk = true
-encounter = 0.3
+encounter = 0.5
 glyph = ":"
 color = "soil-2"
 layer = "ground"
@@ -928,6 +928,42 @@ color = "cream"
 layer = "object"
 
 [[tile]]
+id = "dog"
+sprite = "dog"
+walk = false
+encounter = 0.0
+glyph = "d"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "crow"
+sprite = "crow"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "butterflies"
+sprite = "butterflies"
+walk = true
+encounter = 0.0
+glyph = "*"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "fish"
+sprite = "fish"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "cream"
+layer = "object"
+
+[[tile]]
 id = "washing"
 sprite = "washing"
 walk = false
@@ -1245,6 +1281,505 @@ color = "foliage-2"
 tall = true
 layer = "object"
 
+# Thornwick: the edge of the wood. forest_floor is ground that blends with grass on its own;
+# the trees, ferns and brambles on it make the edge ragged.
+[[tile]]
+id = "forest_floor"
+sprite = "forest_floor"
+walk = true
+encounter = 1.2
+glyph = ";"
+color = "foliage-1"
+layer = "ground"
+priority = 6
+blend = true
+edge = "i"
+decals = [["leaf", 0.25], ["moss", 0.15], ["mushroom", 0.06], ["tuft_b", 0.1]]
+
+[[tile]]
+id = "forest_b"
+sprite = "tree_c"
+alt = ["tree_a"]
+walk = true
+encounter = 1.5
+glyph = "&"
+color = "canopy-1"
+tall = true
+layer = "object"
+jitter = true
+
+[[tile]]
+id = "pine_b"
+sprite = "pine_b"
+alt = ["pine_a"]
+walk = true
+encounter = 1.5
+glyph = "A"
+color = "pine"
+tall = true
+layer = "object"
+jitter = true
+
+[[tile]]
+id = "fern"
+sprite = "fern"
+walk = true
+encounter = 1.3
+glyph = "\""
+color = "foliage-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "thicket"
+sprite = "thicket"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "canopy-1"
+tall = true
+layer = "object"
+
+# Thornwick's cottages: thatch and grey slate, plaster between timbers.
+[[tile]]
+id = "roof_thatch"
+sprite = "roof_thatch"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "soil-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_thatch_edge"
+sprite = "roof_thatch"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "soil-1"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_slate"
+sprite = "roof_slate"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_slate_edge"
+sprite = "roof_slate"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "stone-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "wall_plaster"
+sprite = "wall_plaster"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "window_flowers"
+sprite = "window_flowers"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "door_round"
+sprite = "door_round"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "woodpile"
+sprite = "woodpile"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+# The shepherd's pen: woven hurdles that join like fences.
+[[tile]]
+id = "sheep_pen_h"
+sprite = "sheep_pen"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
+[[tile]]
+id = "sheep_pen_v"
+sprite = "sheep_pen"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
+# Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
+# bank, a rail on the water north of it and roped piles on the water south of it.
+[[tile]]
+id = "dock_h"
+sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "dock_h_shore"
+sprite = "dock_h_shore"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "dock_rail"
+sprite = "dock_rail"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "oak"
+layer = "structure"
+autotile = "fence"
+ground = "water"
+
+[[tile]]
+id = "dock_rope"
+sprite = "dock_rope"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "tan"
+layer = "structure"
+autotile = "fence"
+ground = "water"
+
+# Interior furniture (tools/art/interior.py).
+[[tile]]
+id = "counter_l"
+sprite = "counter_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "counter_r"
+sprite = "counter_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "shelf_bottles"
+sprite = "shelf_bottles"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "shelf_tools"
+sprite = "shelf_tools"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "cupboard"
+sprite = "cupboard"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "plant"
+sprite = "plant"
+walk = false
+encounter = 0.0
+glyph = "P"
+color = "foliage-3"
+layer = "object"
+
+[[tile]]
+id = "table_set"
+sprite = "table_set"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "desk"
+sprite = "desk"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "anvil"
+sprite = "anvil"
+walk = false
+encounter = 0.0
+glyph = "A"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bed_asleep"
+sprite = "bed_asleep"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+
+[[tile]]
+id = "bench"
+sprite = "bench"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "towel_rack"
+sprite = "towel_rack"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "lectern"
+sprite = "lectern"
+walk = false
+encounter = 0.0
+glyph = "l"
+color = "tan"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "stairs_wood_up"
+sprite = "stairs_wood_up"
+walk = true
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "stairs_wood_down"
+sprite = "stairs_wood_down"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "niche_lantern"
+sprite = "niche_lantern"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "sky"
+tall = true
+autotile = "overlay"
+glow = 24
+layer = "structure"
+
+[[tile]]
+id = "bath_tl"
+sprite = "bath_tl"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_t"
+sprite = "bath_t"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_tr"
+sprite = "bath_tr"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_bl"
+sprite = "bath_bl"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_b"
+sprite = "bath_b"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bath_br"
+sprite = "bath_br"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "carpet_nw"
+sprite = "carpet_nw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_n"
+sprite = "carpet_n"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_ne"
+sprite = "carpet_ne"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_w"
+sprite = "carpet_w"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_c"
+sprite = "carpet_c"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_e"
+sprite = "carpet_e"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_sw"
+sprite = "carpet_sw"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_s"
+sprite = "carpet_s"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
+[[tile]]
+id = "carpet_se"
+sprite = "carpet_se"
+walk = true
+encounter = 0.0
+glyph = "_"
+color = "red"
+layer = "ground"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -1257,7 +1792,60 @@ night_ticks = [40, 20]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
 
+# Animals keep their own pace: long rests between small moves, and each one starts at its own
+# point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs stay up.
+[anim.hen]
+frames = ["f0", "f2", "f0", "f1", "f0", "f1", "f0", "f3"]
+ticks = [70, 30, 25, 10, 8, 10, 40, 12]
+night = ["n0", "n1"]
+night_ticks = [55, 55]
+
+[anim.cat]
+frames = ["f0", "f2", "f0", "f1", "f0", "f3", "f0", "f1"]
+ticks = [100, 6, 70, 20, 60, 10, 30, 20]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.crab]
+frames = ["f0", "f1", "f0", "f2", "f0", "f3", "f0", "f1"]
+ticks = [45, 14, 25, 8, 35, 8, 20, 14]
+
+[anim.gull]
+frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
+ticks = [60, 12, 45, 24, 55, 10, 30, 12]
+night = ["n0", "n1"]
+night_ticks = [75, 75]
+
 # Sheep graze at their own pace: head up a while, then down to the grass.
 [anim.sheep]
 frames = ["f0", "f1"]
 ticks = [90, 45]
+
+# Vale animals. The dog and the crow sleep from dusk to dawn; butterflies are gone at night.
+# A fish shows only a ripple most of the time and leaps now and then, each at its own moment.
+[anim.dog]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
+ticks = [80, 8, 8, 8, 60, 40, 50, 24]
+night = ["n0", "n1"]
+night_ticks = [65, 65]
+
+[anim.crow]
+frames = ["f0", "f1", "f0", "f1", "f0", "f2", "f0", "f3"]
+ticks = [50, 10, 20, 10, 45, 30, 35, 8]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
+
+[anim.butterflies]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [5, 5, 5, 5]
+night = ["n0"]
+night_ticks = [60]
+
+[anim.fish]
+frames = ["f0", "f1", "f2", "f3", "f4"]
+ticks = [150, 5, 6, 5, 10]
+
+# A sleeper breathes under the quilt.
+[anim.bed_asleep]
+frames = ["f0", "f1"]
+ticks = [70, 70]

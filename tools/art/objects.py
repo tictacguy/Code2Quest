@@ -20,6 +20,29 @@ def roof(kind):
             if col == 1:
                 return lit
             return mid if not (row == 0 and col == 2) else lit
+    elif kind == 'thatch':   # bundled straw: courses with a shaded lip, grooves between straws
+        lit, mid, dark = 'Z', 'X', 'z'
+
+        def tex(x, y):
+            row, course = y % 4, y // 4
+            h = (x * 7 + course * 11 + (x * x) % 5) % 6
+            if row == 3:
+                return dark if h < 4 else mid
+            if row == 0:
+                return lit if h < 3 else mid
+            return dark if h == 5 else (lit if h == 0 and row == 1 else mid)
+    elif kind == 'grey':     # grey slates, staggered, a joint and a lit corner on each
+        lit, mid, dark = '4', '3', '2'
+
+        def tex(x, y):
+            row = y % 4
+            col = (x + (2 if (y // 4) % 2 else 0)) % 4
+            pale = (x // 4 * 5 + y // 4 * 3) % 7 == 0
+            if row == 3 or col == 0:
+                return dark
+            if row == 0 and col == 1:
+                return '5' if pale else lit
+            return lit if pale else mid
     else:                # fish-scale slate
         lit, mid, dark = 'd', 'V', 'Q'
 
@@ -51,7 +74,7 @@ def roof(kind):
                         elif y == 3:
                             c = dark
                         elif y == 4:
-                            c = 'm' if kind == 'clay' else dark
+                            c = 'm' if kind in ('clay', 'thatch') else dark
                     # eave: tile ends, a lip, and the dark underside
                     if vr == 2:
                         if y == 12:
@@ -62,15 +85,23 @@ def roof(kind):
                             c = 'm'
                         elif y == 15:
                             c = 'm'
-                    # verge boards on the sides
-                    if hc == 0:
+                    # verge boards on the sides (thatch rolls over the gable instead)
+                    if kind == 'thatch' and hc != 1:
+                        edge = x if hc == 0 else 15 - x
+                        if edge == 0 or (vr == 2 and y >= 14):
+                            c = 'm'
+                        elif edge == 1:
+                            c = dark if hc == 2 else mid
+                        elif edge == 2 and hc == 2:
+                            c = dark if (x + y) % 2 else c
+                    elif hc == 0:
                         if x == 0:
                             c = 'm'
                         elif x == 1:
                             c = 'n' if vr != 2 or y < 14 else 'm'
                         elif x == 2:
                             c = 'U' if vr != 2 or y < 14 else 'm'
-                    if hc == 2:
+                    elif hc == 2:
                         if x == 15:
                             c = 'm'
                         elif x == 14:
@@ -246,8 +277,13 @@ def lamp():
 # ---------- trees: round puffs, cool violet shade ----------
 # The crown is drawn on the canopy keys (7 8 9 0), so biomes and the night can colour
 # trees apart from the grass.
-def tree(seed, fruit=None, count=9):
-    """fruit: the two keys of each fruit, lit side first, or None."""
+ROUND = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9, 6),
+         (10, 25, 6), (22, 25, 6), (16, 25, 7)]
+
+
+def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True):
+    """fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
+    (x, y, radius) circles, back to front. shade darkens the whole crown a little."""
     W, H = 32, 40
     r = random.Random(seed)
     g = grid(W, H)
@@ -264,8 +300,6 @@ def tree(seed, fruit=None, count=9):
     ]
     stamp(g, 10, H - len(trunk), trunk)
     # canopy: back to front puffs
-    puffs = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9, 6),
-             (10, 25, 6), (22, 25, 6), (16, 25, 7)]
     owner = {}
     for i, (cx, cy, rad) in enumerate(puffs):
         for y in range(H):
@@ -276,7 +310,7 @@ def tree(seed, fruit=None, count=9):
                     owner[(x, y)] = (i, dx / rad, dy / rad, d / rad)
     for (x, y), (i, nx, ny, d) in owner.items():
         light = -nx * .55 - ny * .8           # light from the top left
-        v = light + (bayer(x, y) - .5) * .35
+        v = light + (bayer(x, y) - .5) * .35 - shade
         if d > .86 and ny > .1:
             c = '7'                            # lower rim of each puff
         elif v > .45:
@@ -301,7 +335,7 @@ def tree(seed, fruit=None, count=9):
                 g[y][x + 1] = fruit[1]
                 if y + 1 < H:
                     g[y + 1][x] = 'Y'
-    else:
+    elif blossoms:
         for _ in range(6):   # little white blossoms
             (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
             if d < .8 and y < 29:
@@ -429,8 +463,214 @@ GULL1 = GULL0[:6] + [
 ]
 
 
-def anim(a, b):
-    return [('f0', [list(r) for r in a]), ('f1', [list(r) for r in b])]
+# ---------- Vale animals: a dog, a crow, butterflies, a fish that jumps ----------
+E = '................'
+
+DOG0 = [E] * 4 + [
+    "................",
+    "..mm............",
+    ".mUnm...........",
+    "mnnmnnm.........",
+    "unnnnSm.....mm..",
+    ".mmSSnmmmmmmnUm.",
+    "...mSSnnnnnnnUm.",
+    "...mSnnnnnnnUm..",
+    "...mnnUUUUnnUm..",
+    "...mnmnm.mnmnm..",
+    "...mnmnm.mnmnm..",
+    "...mmmmm.mmmmm..",
+]
+# tail wag: the tip swings down
+DOG1 = DOG0[:8] + [
+    "unnnnSm.........",
+    ".mmSSnmmmmmmnmm.",
+    "...mSSnnnnnnnUUm",
+] + DOG0[11:]
+# head up, ear pricked, mouth open (panting)
+DOG2 = DOG0[:5] + [
+    ".mm.............",
+    "mUnm............",
+    "mnmnnm..........",
+    "unnnnm......mm..",
+    "mrmSSnmmmmmmnUm.",
+] + DOG0[10:]
+# scratching: a back leg up at the ear
+DOG3 = DOG0[:12] + [
+    "...mnnUUUUnnnUm.",
+    "...mnmnm.mnmmUm.",
+    "...mnmnm.mnm.mm.",
+    "...mmmmm.mmm....",
+]
+DOG_SLEEP = [E] * 10 + [
+    "....mmmmmmmmm...",
+    ".mmmnnnnnnnnnUm.",
+    "mUnnmnnnnnnnnUm.",
+    "mmnnnnnnnnnnUUm.",
+    "unnSSmmnnnnnnUm.",
+    ".mmmmmmmmmmmmmm.",
+]
+
+CROW0 = [E] * 6 + [
+    ".....mmm........",
+    "....m1111m......",
+    "..mm14111m......",
+    ".m33m11111mm....",
+    "..mmm111111lmm..",
+    "....m1111111llm.",
+    ".....m11111llm..",
+    "......mm1mmmmm..",
+    ".......m2m......",
+    "......m22m......",
+]
+# pecking: the head down at the ground
+CROW1 = [E] * 9 + [
+    "......mmmmmm....",
+    ".....m1111111mm.",
+    "...mm11111111llm",
+    ".mm14m1111111lm.",
+    "m33mmmm1111mmm..",
+    ".m....m2m.......",
+    "......m22m......",
+]
+# looking back over the shoulder
+CROW2 = [E] * 6 + [
+    ".....mmm........",
+    "....m1111m......",
+    "....m11141mm....",
+    "....m1111m33m...",
+] + CROW0[10:]
+# a hop: the whole bird a pixel up, feet tucked
+CROW3 = CROW0[1:14] + [
+    ".......mmm......",
+    "................",
+    "................",
+]
+CROW_SLEEP = [E] * 10 + [
+    ".....mmmmm......",
+    "....m11111mm....",
+    "...m1111111llm..",
+    "....m11111llmm..",
+    ".....mm1mmmm....",
+    "......m22m......",
+]
+
+def flutter(spots):
+    """Two butterflies over a flower patch, one lemon and one cream: (x, y, wings open, keys)."""
+    g = [list(E) for _ in range(16)]
+    for (x, y, open_, c, d) in spots:
+        wing = [c + c + 'm' + c + c, '.' + d + 'm' + d + '.'] if open_ else ['.' + c + '.' + c + '.', '..m..']
+        for j, row in enumerate(wing):
+            for i, ch in enumerate(row):
+                if ch != '.':
+                    g[y + j][x + i] = ch
+    return [''.join(r) for r in g]
+
+
+FLY0 = flutter([(2, 5, True, 'L', 'Y'), (9, 8, False, 'W', '5')])
+FLY1 = flutter([(2, 4, False, 'L', 'Y'), (9, 9, True, 'W', '5')])
+FLY2 = flutter([(3, 6, True, 'L', 'Y'), (8, 7, True, 'W', '5')])
+FLY3 = flutter([(3, 5, False, 'L', 'Y'), (8, 8, False, 'W', '5')])
+NOFLY = [E] * 16
+
+# a fish that jumps out of the water now and then
+RIPPLE = [E] * 11 + ["................", "......CC........", ".....C..C.......", "......CC........", "................"]
+FISH_UP = [E] * 7 + [
+    "......m.........",
+    ".....m5m........",
+    ".....m4m........",
+    "....m545m.......",
+    ".....m4m........",
+    "....mmcmm.......",
+    "....C.C.C.......",
+    ".....CCC........",
+    "................",
+]
+FISH_TOP = [E] * 6 + [
+    "................",
+    "........mmm.....",
+    "......mm5W5m....",
+    "...mmm44455m....",
+    "..m4mmmm44m.....",
+    "...m....mm......",
+    "................",
+    "................",
+    "......C.........",
+    "................",
+]
+FISH_DOWN = [E] * 8 + [
+    "........mm......",
+    "........m5m.....",
+    ".......m454m....",
+    "........m4m.....",
+    ".........mcm....",
+    "......CC.CCC.C..",
+    ".......CCCCC....",
+    "................",
+]
+SPLASH = [E] * 10 + [
+    "..C.......C.....",
+    "....C...C.......",
+    ".....CCC........",
+    "....C...C.......",
+    "................",
+    "................",
+]
+
+
+def anim(*frames, night=()):
+    """Day frames f0 f1 f2 ..., then night frames n0 n1 ... (asleep, from dusk to dawn)."""
+    out = [(f'f{i}', [list(r) for r in f]) for i, f in enumerate(frames)]
+    return out + [(f'n{i}', [list(r) for r in f]) for i, f in enumerate(night)]
+
+
+def breathe(rows, widest):
+    """An animal asleep breathing in: everything above row `widest` rises a pixel."""
+    return rows[1:widest + 1] + [rows[widest]] + rows[widest + 1:]
+
+
+def shift(rows, dx):
+    """The same pose a pixel to the side (a crab's sidestep)."""
+    if dx > 0:
+        return ['.' * dx + r[:-dx] for r in rows]
+    return [r[-dx:] + '.' * -dx for r in rows]
+
+
+# ---------- more poses: a hen looking up and scratching, a cat blinking and twitching an ear, a
+# gull flapping and calling; hens, cats and gulls asleep at night ----------
+HEN2 = HEN0[:4] + HEN0[5:10] + HEN0[9:]               # the neck stretched, head up
+HEN3 = HEN0[:15] + ["..mYm..mY......."]               # a foot scratching back
+HEN_SLEEP = ["................"] * 10 + [
+    ".mm......mm.....",
+    "mW4m...mmRRm....",
+    "mWW4mmmWWWWWm...",
+    ".mWWWWWWWWmWYm..",
+    ".m4WWWWWW44WYm..",
+    "..mm44444444mm..",
+]
+CAT2 = CAT0[:12] + [".mnOnOOOnOnOOm.."] + CAT0[13:]   # a blink
+CAT3 = CAT0[:9] + ["..mm............", ".mnOmmmm........"] + CAT0[11:]   # an ear flicks back
+CAT_SLEEP = CAT0[:12] + [".mnOnOOOnOnOOm..", CAT0[13], "..mnnOOOOOOOnnmm", "...mmmmmmmmmmmnm"]   # eyes shut, tail curled round
+CRAB2 = shift(CRAB0, 1)
+CRAB3 = shift(CRAB0, -1)
+GULL2 = GULL0[:6] + [
+    "..m.....mmm.....",
+    ".mlm...mWWWm....",
+    ".mllm..mWmWYYm..",
+    "..mllmmmWWWmm...",
+    "...ml44WWWWm....",
+    "....m4WWWW4m....",
+    "...mmmWWW4m.....",
+] + GULL0[13:]                                        # wings up
+GULL3 = GULL0[:8] + [".......mWmWYYYm.", "...mmmmmWWWmmYm."] + GULL0[10:]   # calling
+GULL_SLEEP = ["................"] * 10 + [
+    "...mmmmmmm......",
+    "..mllll4WWm.....",
+    ".mll44WWWWWm....",
+    "..mmllWWWmWm....",
+    "....mm44mmm.....",
+    "......mYYm......",
+]
+
 
 
 # ---------- washing line, flapping ----------
@@ -590,10 +830,16 @@ def sprites():
         (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
         (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
-        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
-        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
-        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
-        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1))),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables)')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3))),
+        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))))),
+        (ANIMALS, sprite_text('dog', 16, 16, anim(DOG0, DOG1, DOG2, DOG3, night=(DOG_SLEEP, breathe(DOG_SLEEP, 13))),
+                              'vale animals: a dog (f1 wags, f2 pants, f3 scratches), a crow (f1 pecks, f2 looks back,\n'
+                              'f3 hops), butterflies (gone at night), a fish that leaps from the water (f0 a ripple).')),
+        (ANIMALS, sprite_text('crow', 16, 16, anim(CROW0, CROW1, CROW2, CROW3, night=(CROW_SLEEP, breathe(CROW_SLEEP, 12))))),
+        (ANIMALS, sprite_text('butterflies', 16, 16, anim(FLY0, FLY1, FLY2, FLY3, night=(NOFLY,)))),
+        (ANIMALS, sprite_text('fish', 16, 16, anim(RIPPLE, FISH_UP, FISH_TOP, FISH_DOWN, SPLASH))),
         (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
         (TOWN, sprite_text('boat', 32, 12, boat())),
         (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
