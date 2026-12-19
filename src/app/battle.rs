@@ -94,6 +94,11 @@ pub struct BattleUi {
 }
 
 impl BattleUi {
+    /// The picture behind the battle.
+    pub fn backdrop(&self) -> &str {
+        &self.backdrop
+    }
+
     pub fn new(
         app: &mut App,
         enemies: &[String],
@@ -124,20 +129,17 @@ impl BattleUi {
         let night = g.time.phase() == crate::game::DayPhase::Night;
         let table_bd = s
             .field
-            .encounters
-            .as_ref()
-            .and_then(|t| content.encounters.get(t))
+            .table(content, g.x, g.y)
             .and_then(|t| t.backdrop.clone());
         let backdrop = backdrop.or(table_bd).unwrap_or_else(|| {
             match s.field.kind {
                 crate::content::MapKind::Dungeon => "bd_ruins",
-                _ if night => "bd_night",
                 _ => "bd_vale",
             }
             .into()
         });
-        let backdrop = if night && backdrop == "bd_vale" {
-            "bd_night".into()
+        let backdrop = if night {
+            night_backdrop(backdrop, &app.ctx.art)
         } else {
             backdrop
         };
@@ -1296,6 +1298,19 @@ fn join_names(names: &[String]) -> String {
                 ("last", &names[names.len() - 1]),
             ],
         ),
+    }
+}
+
+/// The backdrop of a battle at night: `<name>_night` when the art has one. The Vale's own
+/// night picture is still called `bd_night`.
+fn night_backdrop(day: String, art: &crate::render::Art) -> String {
+    let night = format!("{day}_night");
+    if art.sprite(&night).is_some() {
+        night
+    } else if day == "bd_vale" {
+        "bd_night".into()
+    } else {
+        day
     }
 }
 
