@@ -1,7 +1,7 @@
-# The Chapel of the Lantern.
+# The Warmwell: Thornwick's bathhouse, built over a hot spring, with VITA cut into the basin.
 
 id = "chapel"
-name = "Chapel of the Lantern"
+name = "The Warmwell"
 kind = "interior"
 region = "Thornwick Vale"
 music = "town"
@@ -44,4 +44,4 @@ facing = "down"
 
 [[signs]]
 at = [3, 1]
-text = ["A worn stone set into the wall, older than the rest of it. The letters are in the scribes' neat hand: KEEP THE LIGHT FOR THOSE WHO COME TO READ.", "Underneath, newer and much cruder: AND FOR EVERYONE ELSE. The first keepers of the chapel did not agree with the scribes about everything."]
+text = ["A worn stone set into the wall, older than the rest of it. The letters are in the scribes' neat hand: KEEP THE LIGHT FOR THOSE WHO COME TO READ.", "Underneath, newer and much cruder: AND FOR EVERYONE ELSE. The first keepers of the baths did not agree with the scribes about everything."]

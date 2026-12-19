@@ -741,6 +741,24 @@ pub enum MapKind {
     Dungeon,
 }
 
+/// An inn's waking spot: on the inn's own map, or on another one.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(untagged)]
+pub enum InnReturn {
+    Here((i32, i32)),
+    Map { map: String, at: (i32, i32) },
+}
+
+impl InnReturn {
+    /// The map and spot, for an inn on map `here`.
+    pub fn place(&self, here: &str) -> (String, i32, i32) {
+        match self {
+            InnReturn::Here((x, y)) => (here.to_string(), *x, *y),
+            InnReturn::Map { map, at } => (map.clone(), at.0, at.1),
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Warp {
@@ -916,8 +934,10 @@ pub struct MapFile {
     pub generator: Option<DungeonSpec>,
     #[serde(default)]
     pub dark: bool,
+    /// Where the party wakes after a defeat once it has slept at this inn: a spot here, or
+    /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]
-    pub inn_return: Option<(i32, i32)>,
+    pub inn_return: Option<InnReturn>,
     /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
     #[serde(default)]
     pub biome: Option<String>,
@@ -1042,6 +1062,19 @@ pub struct ScheduleSlot {
     pub map: String,
     pub at: (i32, i32),
     pub activity: String,
+    /// How they spend the slot at their spot: standing (the default) or asleep.
+    #[serde(default)]
+    pub pose: Pose,
+}
+
+/// How a scheduled NPC spends their time at their spot.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Pose {
+    #[default]
+    Stand,
+    /// In bed: they keep still, show their `sleep` frame if they have one, and do not talk.
+    Sleep,
 }
 
 #[derive(Clone, Debug, Deserialize)]
