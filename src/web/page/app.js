@@ -171,7 +171,10 @@
     adjust = Math.max(-MAX_ADJUST, Math.min(MAX_ADJUST, next));
     localStorage.setItem(SIZE_KEY, String(adjust));
     sendSize();
-    show(adjust === 0 ? "Text size: automatic" : `Text size: ${adjust > 0 ? "+" : ""}${adjust}`);
+    const step = `${adjust > 0 ? "+" : ""}${adjust}`;
+    show(adjust === 0
+      ? say("Text size: automatic", "Dimensione del testo: automatica")
+      : say(`Text size: ${step}`, `Dimensione del testo: ${step}`));
     clearTimeout(sizeNote);
     sizeNote = setTimeout(() => {
       if (ready()) {
@@ -610,6 +613,17 @@
       p.hidden = (p.lang === "it") !== italianNotes;
     }
     if (italianNotes) {
+      const label = (id, title, aria) => {
+        const b = document.getElementById(id);
+        b.title = title;
+        if (aria) {
+          b.setAttribute("aria-label", aria);
+        }
+      };
+      label("smaller", "Testo più piccolo (Cmd o Ctrl e -)", "Testo più piccolo");
+      label("larger", "Testo più grande (Cmd o Ctrl e +; 0 per la dimensione automatica)", "Testo più grande");
+      label("full", "Schermo intero (funziona anche il doppio clic)");
+      full.textContent = "Schermo intero";
       const close = document.getElementById("banner-close");
       close.setAttribute("aria-label", "Chiudi la nota");
       close.title = "Chiudi";
@@ -735,7 +749,9 @@
   });
   const fullChanged = () => {
     const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    full.textContent = on ? "Exit full screen" : "Full screen";
+    full.textContent = on
+      ? say("Exit full screen", "Esci da schermo intero")
+      : say("Full screen", "Schermo intero");
   };
   document.addEventListener("fullscreenchange", fullChanged);
   document.addEventListener("webkitfullscreenchange", fullChanged);
