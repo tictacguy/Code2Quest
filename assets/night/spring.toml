@@ -47,7 +47,7 @@ hex = "#7ad8f2"
 [[color]]
 key = "e"
 name = "sand-1"
-hex = "#646ca2"
+hex = "#585d8e"
 [[color]]
 key = "E"
 name = "sand-2"
@@ -88,14 +88,16 @@ hex = "#2a3156"
 key = "V"
 name = "slate-2"
 hex = "#465486"
+# Thornwick's cobbles are mostly plaster-1 with sand-1 joints. At night they sit at a
+# mid tone, darker than the walls, which are mostly plaster-2.
 [[color]]
 key = "x"
 name = "plaster-1"
-hex = "#9896bf"
+hex = "#7a7ca6"
 [[color]]
 key = "w"
 name = "plaster-2"
-hex = "#cdc9e6"
+hex = "#b9b6d8"
 [[color]]
 key = "1"
 name = "stone-1"
