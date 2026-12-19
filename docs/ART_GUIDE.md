@@ -35,6 +35,7 @@ are the summer look of the islands.
 |---|---|---|
 | line | `m l` (`line-ink`, `line-shade`) | outlines and shade of scenery, tinted, never black |
 | foliage | `i I j J` (`foliage-1..4`) | grass, leaves, hedges |
+| canopy | `7 8 9 0` (`canopy-1..4`) | tree crowns and bushes (`tree_a`, `tree_b`, `bush`); the same greens as foliage in summer, apart so autumn and the night can turn trees red or dusky while the grass stays |
 | water | `a A d D` (`water-1..4`) | sea and lakes, deep to spray |
 | sand | `e E f` (`sand-1..3`) | beaches, dunes |
 | soil | `z X Z` (`soil-1..3`) | paths, bare earth |
@@ -57,9 +58,9 @@ those colours in every biome.
 
 | State | Tiles |
 |---|---|
-| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s` |
+| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`, `bush`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s` |
 | On base keys by choice | `field` (wheat stays golden), the animals (see above) |
-| The Vale and the overworld, to do | `grass_tall`, `bush`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
+| The Vale and the overworld, to do | `grass_tall`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
 | The weir, to do | `ow_weir`, `dwall_wet`, `dwall_wet_face`, `dfloor_wet`, `dwater`, `sluice_closed`, `sluice_open` |
 | Dungeons, to do | `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall`, `dwall_face`, `dwall_cracked`, `pillar`, `rune_pillar`, `torch`, `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal`, `rune_plate` |
 | Interiors (no biome, outline only) | `floor_wood`, `floor_stone`, `rug`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth`, `altar`, `pew` |
