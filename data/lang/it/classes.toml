@@ -25,7 +25,7 @@ description = "Velocità, fortuna e passo leggero. Colpisce prima di tutti, sfil
 
 [[class]]
 id = "merchant"
-name = "Ambulante"
+name = "Mercante"
 role = "Amico della fortuna"
 description = "Chi commercia e conosce il valore di tutto, compresa una borsa ben lanciata. Ha fortuna, la pelle dura quanto basta e non resta mai al verde a lungo."
 

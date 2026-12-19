@@ -1,7 +1,7 @@
 # Italiano, sopra data/items/consumables.toml. Solo id e testi: il resto viene dal file inglese.
 [[item]]
 id = "herb"
-name = "Erba di prato"
+name = "Erba buona"
 description = "Un mazzetto di erbe medicinali della Valle. Ripristina circa 30 PV."
 
 [[item]]
@@ -21,7 +21,7 @@ description = "La mastichi e fai una smorfia. Cura il veleno."
 
 [[item]]
 id = "clear_drops"
-name = "Gocce chiare"
+name = "Collirio"
 description = "Collirio dell'orto della cappella. Cura la cecità."
 
 [[item]]
@@ -31,7 +31,7 @@ description = "Una sniffata e svegli i morti. Be', chi dorme. Curano sonno e sto
 
 [[item]]
 id = "honey_lozenge"
-name = "Pastiglia al miele"
+name = "Caramella al miele"
 description = "Addolcisce la gola, così le rune escono come si deve. Cura il silenzio."
 
 [[item]]
@@ -41,12 +41,12 @@ description = "Buttalo a terra e scappa. Funziona in ogni battaglia, tranne quel
 
 [[item]]
 id = "fire_flask"
-name = "Fiasca di fuoco"
+name = "Fiasca incendiaria"
 description = "Olio da lampada e uno straccio in una bottiglia di coccio. Infligge danni da fuoco a un nemico."
 
 [[item]]
 id = "kindling_feather"
-name = "Piuma d'esca"
+name = "Piuma ardente"
 description = "Una piuma rossa, calda al tatto. Rianima un membro del gruppo a terra con parte dei suoi PV."
 
 [[item]]

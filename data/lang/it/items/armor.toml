@@ -6,12 +6,12 @@ description = "Una camicia di lana, un buon cappotto e pantaloni robusti. Meglio
 
 [[item]]
 id = "quilted_robe"
-name = "Tunica imbottita"
+name = "Veste imbottita"
 description = "Strati di lino trapuntato. Ferma un coltello, quasi sempre. Mantiene la mente lucida."
 
 [[item]]
 id = "lantern_robe"
-name = "Tunica della Lanterna"
+name = "Veste della Lanterna"
 description = "Una tunica della cappella con LUX ricamato in filo d'oro. La luce non lascia mai del tutto gli occhi di chi la indossa."
 
 [[item]]
@@ -21,12 +21,12 @@ description = "Cuoio bollito sopra una camicia imbottita. La prima vera armatura
 
 [[item]]
 id = "studded_leather"
-name = "Cuoio borchiato"
+name = "Corpetto borchiato"
 description = "Cuoio con borchie di ferro sui punti vitali."
 
 [[item]]
 id = "chain_shirt"
-name = "Camicia di maglia"
+name = "Cotta di maglia"
 description = "Anelli rivettati fino ai fianchi. Pesante, rumorosa e molto rassicurante."
 
 [[item]]
@@ -91,5 +91,5 @@ description = "Una bussola marina d'ottone con il vetro incrinato. L'ago non pun
 
 [[item]]
 id = "rootheart"
-name = "Cuoreradice"
+name = "Cuor di radice"
 description = "Un nodo di radice viva che batte, molto piano, come un cuore. Cura chi lo porta mentre cammina."

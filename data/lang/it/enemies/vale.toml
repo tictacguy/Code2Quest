@@ -33,7 +33,7 @@ description = "Un fungo che si è alzato e si è messo a camminare, e sembra gi�
 
 [[enemy]]
 id = "mire_wisp"
-name = "Fuoco fatuo della palude"
+name = "Fuoco fatuo"
 species = "Spirito"
 habitat = "La Valle dopo il tramonto, i margini della palude"
 diet = "Olio da lampada, calore, solitudine"

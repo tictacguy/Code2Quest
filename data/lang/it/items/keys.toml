@@ -26,7 +26,7 @@ description = "Una piuma di beccorame. I fabbricanti di frecce le pagano bene."
 
 [[item]]
 id = "thorn_pelt"
-name = "Pelle spinosa"
+name = "Pelliccia spinosa"
 description = "La pelle di un lupo spinoso, dura come corteccia. I conciatori della Valle ci fanno stivali."
 
 [[item]]

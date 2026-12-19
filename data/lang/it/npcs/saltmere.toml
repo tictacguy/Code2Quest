@@ -3,7 +3,7 @@
 id = "gran_ottilie"
 name = "Nonna Ottilie"
 species = "Umano"
-occupation = "Ex aggiustareti, custode degli incanti di famiglia"
+occupation = "Ex retaia, custode degli incanti di famiglia"
 knows = [
   "Il mare ha brillato così una volta sola, la mattina in cui Jonas Merrow è scomparso.",
   "I tre incanti che ogni bambino di Saltmere impara: IGNIS, AQUA, VITA.",
