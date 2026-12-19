@@ -168,11 +168,15 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `gnawer`: a cellar rat the size of a dog, notched ears, yellow teeth.
 - `thornwolf`: a lean wolf with bark-like fur and thorn spikes along the spine.
 - `mudscrap`: a small scavenger goblin in a pot helmet, carrying a sack of stolen trinkets.
-- `rootmother` (48x48): a secret boss, an ancient hollow stump spirit with moss hair and glowing eyes.
-- `archive_warden` (64x64): the region boss. A towering construct of stone tablets and bronze, a single teal rune eye, carved with glyphs; `idle_0 idle_1 act`.
-- `greymane` (48x48): the old pack leader of the downs, facing the party. A dark grey wolf with a narrow, deep chest, front legs planted close together and the haunches showing behind, a silver ruff round the jaw and throat, one amber eye and one blind eye under a scar; in `act` the head drops and the jaws open.
+- The five bosses are 96x96 and face the party, drawn by `tools/art/bosses.py` into `bosses.sprite` (and `weirmaw` into `river.sprite`). Frames: `idle_0 idle_1` (a breath), `act_0 act_1` (wind-up and strike), `hit` (the recoil), `final_0 final_1` (the last phase, under a third of life) and `act`, a copy of `act_1` for the battle screen, which asks for a single `act`.
+- `mudscrap_king` (Skarrow): the goblins' king, a bucket for a crown, a pitchfork and a red cape, a stolen gem on his chest.
+- `archive_warden` (Orrimund): the region boss. A construct of stone tablets and bronze bands, a teal rune eye in the head and in the chest, orbiting stones.
+- `rootmother` (Vaedris): a secret boss, an ancient hollow stump spirit with moss hair, glowing eyes and branch arms.
+- `greymane` (Ulfrath): the old pack leader of the downs, a grey wolf about to spring, a crest of bark-hard spines, a pale ruff, scars.
+- `weirmaw`: a giant stone-scaled eel bursting out of the weir's broken sluice.
+- Each boss has an arena, `bd_<id>` in `backdrops.sprite`, 104 high like every battle backdrop: 64 wide, or 256 for Ulfrath's high pasture at dusk so nothing repeats on screen. The battle screen does not use them yet.
 
-The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (`greymane` too), with flat shading in bands:
+The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py`, with flat shading in bands:
 
 - `crag_ram`: a ram of the high downs with heavy curled horns and a fleece like a cloud.
 - `burrowtusk`: a badger-faced boar half out of its burrow, shovel tusks, earth flying in `act`.
