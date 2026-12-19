@@ -4,7 +4,7 @@
 //! `default.toml` for the base palette and for any biome without a night of its own. Keys a
 //! night does not list keep their day colour.
 //!
-//! - At night the scenery takes those colours. Dusk and dawn sit halfway between day and night.
+//! - At night the scenery takes those colours. Dusk and dawn sit two thirds of the way from day to night.
 //! - Tiles that give light (windows, lamps, hearths, torches) keep the day's gold, lemon and
 //!   flame, since their light is drawn with them; so a night may dim those everywhere else.
 //! - People and chests take a light cool tint, so they do not look lit by the sun.
@@ -26,7 +26,7 @@ const COOL: Rgb = Rgb(0x28, 0x32, 0x6e);
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Daylight {
     Day,
-    /// Dusk and dawn: halfway.
+    /// Dusk and dawn: two thirds of the way to night.
     Twilight,
     Night,
 }
@@ -49,7 +49,11 @@ pub struct AfterDark {
 /// The night's colours, as palette indices and colours.
 pub type NightKeys = Vec<(u8, Rgb)>;
 
-/// `day` after dark, with `keys` on top for the night and halfway for twilight.
+/// How far dusk and dawn go from day towards night.
+pub const TWILIGHT: f32 = 0.65;
+
+/// `day` after dark, with `keys` on top for the night and [`TWILIGHT`] of the way there for
+/// dusk and dawn.
 pub fn after_dark(day: &Palette, keys: &[(u8, Rgb)]) -> AfterDark {
     let mut night = day.clone();
     for &(i, c) in keys {
@@ -57,7 +61,7 @@ pub fn after_dark(day: &Palette, keys: &[(u8, Rgb)]) -> AfterDark {
     }
     let mut twilight = day.clone();
     for (t, n) in twilight.colors.iter_mut().zip(&night.colors) {
-        *t = t.lerp(*n, 0.5);
+        *t = t.lerp(*n, TWILIGHT);
     }
     let lit = |p: &Palette| {
         let mut lit = p.clone();

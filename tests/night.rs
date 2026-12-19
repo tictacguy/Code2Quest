@@ -1,7 +1,7 @@
 //! After dark outdoors the scenery changes colour instead of going under a veil: a night file
-//! in `assets/night/` goes on top of the map's biome, dusk and dawn sit halfway, tiles that
-//! give light keep their warm colours, people take a light cool tint, and no light follows
-//! the party.
+//! in `assets/night/` goes on top of the map's biome, dusk and dawn sit two thirds of the way
+//! there, tiles that give light keep their warm colours, people take a light cool tint, and no
+//! light follows the party.
 
 use code2quest::app::mapdraw::Painter;
 use code2quest::app::{Ctx, demo, view};
@@ -32,7 +32,7 @@ fn rgb(hex: &str) -> Rgb {
 }
 
 #[test]
-fn a_night_goes_on_top_of_its_biome_and_twilight_is_halfway() {
+fn a_night_goes_on_top_of_its_biome_and_twilight_is_most_of_the_way() {
     let a = assets(&[
         // Two biomes that both recolour `j`; only `moor` has a night of its own.
         ("assets/palettes/moor.toml", colour('j', "#ff00ff")),
@@ -55,10 +55,10 @@ fn a_night_goes_on_top_of_its_biome_and_twilight_is_halfway() {
     assert_eq!(at(Some("fen"), Daylight::Night, 'j'), rgb("#00ff00"));
     // The base palette takes the default.
     assert_eq!(at(None, Daylight::Night, 'h'), rgb("#ff0000"));
-    // Dusk and dawn: halfway between day and night.
+    // Dusk and dawn: two thirds of the way from day to night.
     assert_eq!(
         at(Some("moor"), Daylight::Twilight, 'h'),
-        day_h.lerp(rgb("#0000ff"), 0.5)
+        day_h.lerp(rgb("#0000ff"), 0.65)
     );
     assert_eq!(at(Some("moor"), Daylight::Day, 'h'), day_h);
 }
@@ -239,4 +239,27 @@ fn lamps_only_lighten_in_a_few_soft_steps() {
     shades.sort_by_key(|p| (p.0, p.1, p.2));
     shades.dedup();
     assert_eq!(shades.len(), 4, "the ground and three steps: {shades:?}");
+}
+
+#[test]
+fn a_lamp_on_a_pale_path_turns_it_amber_not_white() {
+    use code2quest::render::Light;
+    let path = Rgb(0xc0, 0xb8, 0xd8);
+    let mut c = Canvas::new(200, 200, path);
+    let lamp = Light {
+        x: 100,
+        y: 100,
+        radius: 30.0,
+        warm: None,
+    };
+    c.glow(&[lamp], Rgb(0xf7, 0xe0, 0x7a), Rgb(0xf7, 0xa0, 0x5b), 0.6);
+    let heart = c.get(100, 100);
+    assert!(
+        heart.luma() > path.luma(),
+        "brighter at the heart: {heart:?}"
+    );
+    assert!(
+        heart.0 > heart.2 && heart.2 < path.2,
+        "warm, with less blue than the path: {heart:?}"
+    );
 }

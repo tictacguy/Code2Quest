@@ -218,8 +218,24 @@ impl Canvas {
                 }
             }
         }
-        // Screen blend: lightens and warms, never darkens.
+        // The light takes the lamp's hue and a little more brightness than the pixel had, so
+        // a pale path turns amber instead of white. Where that would clip, a screen blend
+        // stands in: the glow never darkens.
         let screen = |a: u8, b: u8| 255 - ((255 - u16::from(a)) * (255 - u16::from(b)) / 255) as u8;
+        let tint = |p: Rgb, warm: Rgb, k: f32| {
+            let s = p.luma() * (1.0 + 0.6 * k) / warm.luma().max(1.0);
+            let c = |w: u8| (f32::from(w) * s).round().min(255.0) as u8;
+            let lit = Rgb(c(warm.0), c(warm.1), c(warm.2));
+            if lit.luma() >= p.luma() {
+                lit
+            } else {
+                Rgb(
+                    screen(p.0, warm.0),
+                    screen(p.1, warm.1),
+                    screen(p.2, warm.2),
+                )
+            }
+        };
         for (i, b) in sum.into_iter().enumerate() {
             if b <= 0.0 {
                 continue;
@@ -233,12 +249,7 @@ impl Canvas {
             let k = step / 3.0;
             let warm = outer.lerp(inner, k);
             let p = self.pixels[i];
-            let lit = Rgb(
-                screen(p.0, warm.0),
-                screen(p.1, warm.1),
-                screen(p.2, warm.2),
-            );
-            self.pixels[i] = p.lerp(lit, strength * k);
+            self.pixels[i] = p.lerp(tint(p, warm, k), strength * k);
         }
     }
 
