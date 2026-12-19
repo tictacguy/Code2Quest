@@ -34,11 +34,11 @@ description = "Un montone di montagna con le corna arrotolate come una fune. I m
 
 [[enemy]]
 id = "greymane"
-name = "Vecchia Criniera"
+name = "Ulfrath"
 species = "Bestia"
 habitat = "Il pascolo alto, di rado"
 diet = "Quello che il branco gli porta per primo"
-description = "Il vecchio capo dei lupi spinosi, grigio dal muso alla coda, con un orecchio strappato. I pastori del pascolo alto dicono che è vecchio da trent'anni. Ormai caccia di rado. Quando lo fa, il branco tace."
+description = "Ulfrath, dei Trenta Inverni: il vecchio capo dei lupi spinosi, grigio dal muso alla coda, con un orecchio strappato. I pastori del pascolo alto dicono che è vecchio da trent'anni. Ormai caccia di rado. Quando lo fa, il branco tace."
 
 [[enemy]]
 id = "barkstag"

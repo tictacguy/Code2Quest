@@ -770,8 +770,18 @@ color = "sky"
 layer = "object"
 
 [[tile]]
-id = "statue"
-sprite = "statue"
+id = "statue_l"
+sprite = "statue_l"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-4"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "statue_r"
+sprite = "statue_r"
 walk = false
 encounter = 0.0
 glyph = "&"
