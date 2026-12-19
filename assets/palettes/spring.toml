@@ -1,0 +1,103 @@
+# Spring: hills, farmland and the Vale. Fresh greens, blue water, grey blue slate.
+# Recolours only scenery keys (see "Scenery materials and biomes" in docs/ART_GUIDE.md).
+
+# Lines and shade, a little bluer than summer.
+[[color]]
+key = "m"
+name = "line-ink"
+hex = "#2b2d3f"
+[[color]]
+key = "l"
+name = "line-shade"
+hex = "#5b6a95"
+# Fresh greens.
+[[color]]
+key = "i"
+name = "foliage-1"
+hex = "#2e5f43"
+[[color]]
+key = "I"
+name = "foliage-2"
+hex = "#4f9a52"
+[[color]]
+key = "j"
+name = "foliage-3"
+hex = "#8cc65e"
+[[color]]
+key = "J"
+name = "foliage-4"
+hex = "#d3e88a"
+# Clear blue water.
+[[color]]
+key = "a"
+name = "water-1"
+hex = "#25557e"
+[[color]]
+key = "A"
+name = "water-2"
+hex = "#3f86b0"
+[[color]]
+key = "d"
+name = "water-3"
+hex = "#7cc0d8"
+[[color]]
+key = "D"
+name = "water-4"
+hex = "#c6e7ef"
+# Paler, cooler sand.
+[[color]]
+key = "e"
+name = "sand-1"
+hex = "#b9a27e"
+[[color]]
+key = "E"
+name = "sand-2"
+hex = "#dccca4"
+[[color]]
+key = "f"
+name = "sand-3"
+hex = "#f1e4da"
+# Soil.
+[[color]]
+key = "z"
+name = "soil-1"
+hex = "#8a6a52"
+[[color]]
+key = "X"
+name = "soil-2"
+hex = "#a88a68"
+[[color]]
+key = "Z"
+name = "soil-3"
+hex = "#cdb391"
+# Clay roofs, a little softer.
+[[color]]
+key = "M"
+name = "clay-1"
+hex = "#84474a"
+[[color]]
+key = "N"
+name = "clay-2"
+hex = "#b3645a"
+[[color]]
+key = "q"
+name = "clay-3"
+hex = "#df9479"
+# Grey blue slate.
+[[color]]
+key = "Q"
+name = "slate-1"
+hex = "#3f4f78"
+[[color]]
+key = "V"
+name = "slate-2"
+hex = "#6a7fb3"
+# Plaster.
+[[color]]
+key = "x"
+name = "plaster-1"
+hex = "#cdc2ae"
+[[color]]
+key = "w"
+name = "plaster-2"
+hex = "#efe6d2"
