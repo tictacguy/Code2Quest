@@ -252,11 +252,10 @@ impl Shop {
     fn rows(&self, app: &App) -> Vec<String> {
         let content = &app.ctx.content;
         match self.tab {
-            Tab::Buy => content
-                .shops
-                .get(&self.id)
-                .map(|s| s.items.clone())
-                .unwrap_or_default(),
+            Tab::Buy => match (content.shops.get(&self.id), app.session.as_ref()) {
+                (Some(shop), Some(s)) => shop.stock(|w| s.g.check_all(w, content)),
+                _ => Vec::new(),
+            },
             Tab::Sell => app
                 .session
                 .as_ref()

@@ -1098,15 +1098,72 @@ pub struct QuestDef {
     pub repeatable: bool,
 }
 
+/// A shop. In `items` an entry is an item id, or `{ item = "…", when = [...] }` for one that
+/// is only on sale once its conditions hold (better steel after a chapter, say).
 #[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(from = "ShopFile")]
 pub struct ShopDef {
     pub id: String,
     pub name: String,
     pub keeper: String,
+    /// Every item it can sell, in order.
     pub items: Vec<String>,
-    #[serde(default)]
+    /// The conditions of the items that wait for them.
+    pub when: BTreeMap<String, Vec<String>>,
     pub greeting: String,
+}
+
+impl ShopDef {
+    /// The items on sale now, by `check`, which tells whether a list of conditions holds.
+    pub fn stock(&self, check: impl Fn(&[String]) -> bool) -> Vec<String> {
+        self.items
+            .iter()
+            .filter(|i| self.when.get(*i).is_none_or(|w| check(w)))
+            .cloned()
+            .collect()
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShopFile {
+    id: String,
+    name: String,
+    keeper: String,
+    items: Vec<ShopEntry>,
+    #[serde(default)]
+    greeting: String,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum ShopEntry {
+    Item(String),
+    Gated { item: String, when: Vec<String> },
+}
+
+impl From<ShopFile> for ShopDef {
+    fn from(f: ShopFile) -> ShopDef {
+        let mut items = Vec::new();
+        let mut when = BTreeMap::new();
+        for e in f.items {
+            match e {
+                ShopEntry::Item(i) => items.push(i),
+                ShopEntry::Gated { item, when: w } => {
+                    when.insert(item.clone(), w);
+                    items.push(item);
+                }
+            }
+        }
+        ShopDef {
+            id: f.id,
+            name: f.name,
+            keeper: f.keeper,
+            items,
+            when,
+            greeting: f.greeting,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
