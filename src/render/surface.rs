@@ -72,6 +72,17 @@ impl Surface {
         )
     }
 
+    /// `size` rounded up: drawn at this size, a canvas painted over `area` covers all of it,
+    /// running less than an art pixel past its edges.
+    pub fn size_covering(&self, area: Rect) -> (i32, i32) {
+        let (cw, ch) = self.cell;
+        let z = self.zoom(area);
+        (
+            (u32::from(area.width) * cw).div_ceil(z) as i32,
+            (u32::from(area.height) * ch).div_ceil(z) as i32,
+        )
+    }
+
     /// Show `canvas`, drawn at `size(area)`, in `area`.
     pub fn paint(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) {
         self.push(buf, area, self.zoom(area), canvas.clone());

@@ -1010,12 +1010,13 @@ impl BattleUi {
             .map(|s| s.height as i32)
             .max()
             .unwrap_or(32);
-        let (w, h) = app.surface.size(area);
+        // Rounded up, so the scene reaches every edge of its area.
+        let (w, h) = app.surface.size_covering(area);
         let behind = self.seen_from_behind();
         let scale = if h >= tallest + 14 { 1 } else { 2 };
         let zoom = Self::behind_zoom(w, h);
         let (cw, ch) = if behind {
-            (w / zoom, h / zoom)
+            ((w + zoom - 1) / zoom, (h + zoom - 1) / zoom)
         } else {
             (w * scale, h * scale)
         };
@@ -1045,10 +1046,6 @@ impl BattleUi {
             };
             for x in 0..cw {
                 let sx = (x as usize) % bw;
-                for y in 0..by.max(0) {
-                    let sky = px(sx, 0);
-                    c.set(x, y, deep_sky(sky, x, y, by));
-                }
                 // Ground rows: a band of the backdrop's lowest rows, repeated.
                 for y in (by + bh - 2)..ch {
                     let sy = if y >= ch - 2 {
@@ -1064,6 +1061,26 @@ impl BattleUi {
             while x < cw {
                 c.draw_frame(&art.palette, bd, frame, x, by, DrawOpts::default());
                 x += bw as i32;
+            }
+            // Sky above the backdrop. A dark band across the art's top is the sky deepening
+            // upwards: it moves to the top of the screen and the sky below it, the light
+            // colour under the band, rises into it in a dithered gradient. The art's lone
+            // dots in that light sky (stars) carry on all the way up.
+            if by > 0 {
+                let band = sky_band(&px, bw, bh);
+                let top = by + band.map_or(0, |b| b.rows);
+                for x in 0..cw {
+                    let sx = (x as usize) % bw;
+                    let (light, dark) = match band {
+                        Some(b) => (b.light, b.dark),
+                        None => (px(sx, 0), px(sx, 0).lerp(NIGHT_SKY, 0.64)),
+                    };
+                    for y in 0..top {
+                        let dot = band.and_then(|b| b.star(&px, bw, bh, x, top - 1 - y));
+                        let sky = deep_sky(light, dark, x, y, top);
+                        c.set(x, y, dot.unwrap_or(sky));
+                    }
+                }
             }
             // Redraw the repeated band over the backdrop's own last rows.
             for x in 0..cw {
@@ -1548,7 +1565,7 @@ fn unflatten_sky(c: &mut Canvas, horizon: i32) {
         .collect();
     // A colour a little off `c`: darker toward the night, or lighter if it is that already.
     let near = |c: Rgb, by: f32| {
-        let darker = c.lerp(Rgb(0x0c, 0x10, 0x26), by);
+        let darker = c.lerp(NIGHT_SKY, by);
         if darker != c {
             darker
         } else {
@@ -1611,13 +1628,91 @@ fn unflatten_sky(c: &mut Canvas, horizon: i32) {
     }
 }
 
-/// The sky above a backdrop: its own top colour where it ends, darkening
-/// upwards in four steps blended by a 4x4 ordered dither.
-fn deep_sky(base: Rgb, x: i32, y: i32, horizon: i32) -> Rgb {
-    let up = 64 * (horizon - y).max(0) / horizon.max(1);
+/// The deep blue a sky darkens toward when its art gives no darker colour of its own.
+const NIGHT_SKY: Rgb = Rgb(0x0c, 0x10, 0x26);
+
+/// The sky above a backdrop, from `light` where it meets the art (row `top`) to `dark` at
+/// the top of the screen, in eight steps blended by a 4x4 ordered dither.
+fn deep_sky(light: Rgb, dark: Rgb, x: i32, y: i32, top: i32) -> Rgb {
+    const STEPS: i32 = 8;
+    let up = 16 * STEPS * (top - y).max(0) / top.max(1);
     let step =
         up / 16 + i32::from(up % 16 > BAYER[y.rem_euclid(4) as usize][x.rem_euclid(4) as usize]);
-    base.lerp(Rgb(0x0c, 0x10, 0x26), step.min(4) as f32 * 0.16)
+    light.lerp(dark, step.min(STEPS) as f32 / STEPS as f32)
+}
+
+/// A band of one dark colour across the top of a backdrop, over a lighter sky.
+#[derive(Clone, Copy)]
+struct SkyBand {
+    /// Rows from the top through the last one still a quarter or more `dark`.
+    rows: i32,
+    dark: Rgb,
+    /// The most common colour of the first row below the band.
+    light: Rgb,
+}
+
+impl SkyBand {
+    /// Rows of the light sky under the band that repeat upwards, for their stars.
+    const REPEAT: i32 = 16;
+
+    /// The art's star to show `up` rows above the band's lower edge in column `x`, if the
+    /// repeated light sky has one there: a single bright pixel with plain sky on its four sides.
+    /// Each repeat is shifted across by its own amount, so the stars do not line up.
+    fn star(
+        &self,
+        px: &dyn Fn(usize, i32) -> Rgb,
+        bw: usize,
+        bh: i32,
+        x: i32,
+        up: i32,
+    ) -> Option<Rgb> {
+        let repeat = Self::REPEAT.min(bh - self.rows - 1);
+        if repeat < 3 {
+            return None;
+        }
+        let k = up.div_euclid(repeat) as u32;
+        let shift = (k.wrapping_mul(2_654_435_761) >> 16) as i32;
+        let sx = (x + shift).rem_euclid(bw as i32);
+        let sy = self.rows + 1 + up.rem_euclid(repeat - 2);
+        let at = |dx: i32, dy: i32| px((sx + dx).rem_euclid(bw as i32) as usize, sy + dy);
+        let dot = at(0, 0);
+        let sum = |c: Rgb| u32::from(c.0) + u32::from(c.1) + u32::from(c.2);
+        // Bright, so a star: not a fleck of haze or of a hilltop's dither.
+        (sum(dot) >= sum(self.light) + 300
+            && [(-1, 0), (1, 0), (0, -1), (0, 1)]
+                .iter()
+                .all(|&(dx, dy)| at(dx, dy) == self.light))
+        .then_some(dot)
+    }
+}
+
+/// The dark band across the top of a backdrop, if it has one: a top row nearly all one colour,
+/// over a sky that is lighter, within the art's top third.
+fn sky_band(px: &dyn Fn(usize, i32) -> Rgb, bw: usize, bh: i32) -> Option<SkyBand> {
+    let share = |y: i32, colour: Rgb| (0..bw).filter(|&x| px(x, y) == colour).count();
+    // The most common colour of a row.
+    let common = |y: i32| {
+        let mut counts: Vec<(Rgb, usize)> = Vec::new();
+        for x in 0..bw {
+            let c = px(x, y);
+            match counts.iter_mut().find(|(k, _)| *k == c) {
+                Some((_, n)) => *n += 1,
+                None => counts.push((c, 1)),
+            }
+        }
+        counts.into_iter().max_by_key(|(_, n)| *n).map(|(c, _)| c)
+    };
+    let dark = common(0)?;
+    if share(0, dark) * 10 < bw * 9 {
+        return None;
+    }
+    let rows = (0..bh).find(|&y| share(y, dark) * 4 < bw)?;
+    if rows == 0 || rows > bh / 3 {
+        return None;
+    }
+    let light = common(rows)?;
+    let sum = |c: Rgb| u32::from(c.0) + u32::from(c.1) + u32::from(c.2);
+    (sum(light) > sum(dark)).then_some(SkyBand { rows, dark, light })
 }
 
 #[cfg(test)]
