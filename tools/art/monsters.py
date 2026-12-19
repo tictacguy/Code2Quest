@@ -1,5 +1,5 @@
-"""Monsters of the open world, drawn from code: five 32x32 beasts of the downs, the marsh and
-the pastures, and Old Greymane, the 48x48 pack leader. Each has the frames every monster has:
+"""Monsters of the open world and the river, drawn from code at 32x32 (the bosses are in
+bosses.py). Each has the frames every monster has:
 idle_0, idle_1 (a one-pixel breath) and act. Flat shading in bands, ink outlines (K)."""
 import math
 
@@ -7,7 +7,7 @@ from common import sprite_text
 from shapes import Canvas, layered
 
 OPENWORLD = 'assets/sprites/monsters/openworld.sprite'
-BOSSES = 'assets/sprites/monsters/bosses.sprite'
+RIVER = 'assets/sprites/monsters/river.sprite'
 
 
 def three(draw):
@@ -168,39 +168,216 @@ def stiltwader(dy, act):
             if abs(x - 16) > 2:
                 s.line(x, y, x - .5, y + 2, 'b')
 
-    # the neck: idle, a tight S above the mantle; act, uncoiled and reaching down-left
+    # facing the party. Idle: the neck a short S above the mantle, the head looking straight at
+    # you with the beak pointing down at you. Act: the neck uncoils toward the party, so the head
+    # comes down and closer (bigger) and the beak opens.
     if not act:
-        P = [(17, 12 + dy), (22, 8 + dy), (12, 6 + dy), (16, 2.5 + dy)]
-        head, beak_to = (16.5, 2.8 + dy), (6, 6 + dy)
+        P = [(16, 13 + dy), (12.5, 10 + dy), (19.5, 8 + dy), (16, 6 + dy)]
+        hx, hy, hr = 16, 5 + dy, 3.2
     else:
-        P = [(16, 12), (17, 5), (10, 3), (8, 8)]
-        head, beak_to = (8, 8.5), (0, 16)
+        P = [(16, 13), (11, 9), (21, 7), (16, 5)]
+        hx, hy, hr = 16, 5, 4
 
     def neck(s):
         for k in range(40):
             t = k / 39
             x, y = bez(*P, t)
-            w = 1.6 - .4 * t
+            w = 1.7 - .4 * t
             s.ellipse(x, y, w, w, NECK, bias=.3)
 
     def headpart(s):
-        hx, hy = head
-        s.ellipse(hx, hy, 2.4, 1.9, NECK, bias=.4)
-        # black crest plume trailing back
-        s.line(hx + 1, hy - 1, hx + 5, hy - 2, 'K')
-        s.line(hx + 3, hy - 1, hx + 6, hy, 'K')
-        # spear beak: gold, two pixels at the base, a fine point
-        bx, by = beak_to
-        n = 24
-        for k in range(n + 1):
-            t = k / n
-            x, y = hx - 1.5 + (bx - hx + 1.5) * t, hy + .5 + (by - hy - .5) * t
-            s.put(x, y, 'Y')
-            if t < .6:
-                s.put(x, y + 1, 'y')
-        s.put(hx - .5, hy - .5, 'R')
+        # black crest plumes flaring up behind the head
+        s.line(hx, hy - hr + .5, hx + 3, hy - hr - 3, 'K')
+        s.line(hx + 1, hy - hr + .5, hx + 5, hy - hr - 1.5, 'K')
+        s.ellipse(hx, hy, hr, hr * .85, NECK, bias=.4)
+        e = 1 if act else 0
+        s.line(hx + 1 + e, hy - 1.5, hx + hr - .5, hy - hr + .5, '1')   # the dark stripe to the crest
+        s.put(hx - 2 - e, hy - .5, 'K')                   # an eye each side of the beak
+        s.put(hx + 1 + e, hy - .5, 'K')
+        y = int(hy + 1)
+        if not act:
+            # the spear beak seen end on: wide at the base, a point that drops toward you
+            s.rows(int(hx) - 1, y, ['YY', 'YY', 'Yy', 'Yy', 'Yy', '.y'])
+        else:
+            # thrust at the party, the beak wide open
+            s.rows(int(hx) - 2, y, ['.YY.', 'YrrY', 'YrrY', 'YrRy', 'YrRy', 'Y..y', 'Y..y', 'y..y'])
 
     return layered(32, 32, [legs, water, mantle, neck, headpart])
+
+
+# ---------- Reedstalker: a lean heron of the river reeds, turned three quarters to the party ----------
+PLUME = ['u', 'U', 'n']
+BREAST = ['n', 'L', 'W']
+BILL = ['2', '3', '4']
+
+
+def spear(s, x0, y0, x1, y1, lo='3', hi='4'):
+    """A long bill from (x0, y0) to a point at (x1, y1): two pixels thick for the first half."""
+    n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+    for k in range(n + 1):
+        t = k / n
+        x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+        s.put(x, y, hi)
+        if t < .55:
+            s.put(x, y + 1, lo)
+
+
+def reeds(c):
+    """Cattails either side, drawn on the finished canvas so they stay unlined."""
+    for x, top in ((4, 22), (6, 19), (25, 24), (27, 21), (29, 23)):
+        c.put(x, top, 'n')
+        c.put(x, top + 1, 'n')
+        for y in range(top + 2, 32):
+            c.put(x, y, 'h' if y < top + 5 else 'G')
+
+
+def reedstalker(dy, act):
+    def legs(s):
+        for x in (14, 18):
+            s.line(x, 24 + dy, x, 30, 'n')
+            s.line(x - 1, 31, x + 1, 31, 'y')
+
+    def body(s):
+        s.ellipse(16, 19 + dy, 4.6, 7, PLUME, bias=-.05)           # folded wings, narrow
+        s.ellipse(15.5, 18 + dy, 2.3, 5.5, BREAST, bias=.15)       # the pale streaked breast
+        for y in range(15, 23, 2):
+            s.put(15, y + dy, 'n')
+            s.put(17, y + 1 + dy, 'n')
+        s.poly([(13, 24 + dy), (19, 24 + dy), (16, 28 + dy)], PLUME, bias=-.3)   # tail between the legs
+
+    if not act:
+        P = [(16, 13 + dy), (13.5, 10 + dy), (18.5, 8 + dy), (15.5, 5.5 + dy)]
+        hx, hy, hr = 15.5, 4.5 + dy, 2.5
+        tip = (hx - 7, hy + 6)
+    else:
+        P = [(16, 14), (17, 9), (13, 8), (11, 9)]
+        hx, hy, hr = 10.5, 9, 3
+        tip = (1, 18)
+
+    def neck(s):
+        for k in range(30):
+            t = k / 29
+            x, y = bez(*P, t)
+            s.ellipse(x, y, 1.4, 1.4, BREAST, bias=.3)
+        for k in range(2, 28, 4):
+            x, y = bez(*P, k / 29)
+            s.put(x, y, 'n')
+
+    def head(s):
+        s.line(hx + 1, hy - hr + .5, hx + 4, hy - hr - 2.5, 'G')      # the green crest plumes
+        s.line(hx + 2, hy - hr + 1, hx + 5, hy - hr - 1, 'g')
+        s.ellipse(hx, hy, hr, hr * .85, ['5', 'W', 'W'], bias=.3)
+        s.line(hx - 1.5, hy - 1.5, hx + 1.5, hy - 1.5, '1')            # the dark cap
+        s.put(hx - 1.5, hy - .5, 'K')                                  # both eyes show
+        s.put(hx + 1, hy - .5, 'K')
+        if act:
+            spear(s, hx - 1.5, hy + .5, tip[0], tip[1] - 2)            # the bill opens to strike
+            spear(s, hx - .5, hy + 1.5, tip[0] + 2, tip[1], lo='2', hi='3')
+        else:
+            spear(s, hx - 1, hy + .5, *tip)
+
+    c = layered(32, 32, [legs, body, neck, head])
+    reeds(c)
+    return c
+
+
+# ---------- Shellgrind: a river turtle with a shell of polished stone, facing the party ----------
+SHELL = ['2', '3', '4', '5']
+SKIN = ['g', 'G', 'h']
+
+
+def shellgrind(dy, act):
+    def shell(s):
+        s.ellipse(16, 17 + dy, 13, 9, SHELL, bias=-.2)
+        for x in (9.5, 16, 22.5):                                     # the seams between plates
+            k = (x - 16) * .35
+            s.line(x, 9.5 + dy, x + k, 22 + dy, '2')
+        s.line(4, 18 + dy, 28, 18 + dy, '2')
+        for x, y in ((7, 13), (12, 11), (18, 11), (24, 13)):         # polished highlights
+            s.put(x, y + dy, '5')
+
+    def rim(s):
+        # moss hanging off the front rim, in tufts
+        for x in range(4, 29):
+            d = 1 if x % 3 == 0 else 0
+            s.line(x, 22 + dy, x, 23 + dy + d, 'h' if x % 2 else 'G')
+
+    def legs(s):
+        for side in (-1, 1):
+            x = 16 + side * 10.5
+            s.ellipse(x, 25.5, 3.2, 3.8, SKIN, bias=.1)               # stubby front legs
+            s.rows(int(x) - 2, 29, ['K.K.K'])                         # claws
+
+    hy = 24.5 + dy + (1.5 if act else 0)
+    hr = 4 if not act else 4.8
+
+    def head(s):
+        s.ellipse(16, hy, hr + .5, hr, SKIN, bias=.35)
+        e = 3 if not act else 3.5
+        s.rows(int(16 - e), int(hy - 1), ['YK'])                       # amber eyes, set wide
+        s.rows(int(15 + e), int(hy - 1), ['KY'])
+        s.line(16 - e - .5, hy - 2, 16 - e + 1, hy - 2, 'g')          # heavy brows
+        s.line(15 + e - 1, hy - 2, 15 + e + .5, hy - 2, 'g')
+        if act:
+            s.rows(13, int(hy + 1), ['KYYYYK', 'KrrrrK', 'KrRRrK', '.KYYK.'])   # the beak gapes
+        else:
+            s.rows(14, int(hy + 1), ['YYYY', 'yYYy', '.yy.'])                  # the hooked beak, shut
+
+    return layered(32, 32, [shell, rim, legs, head])
+
+
+# ---------- Glass eel: a clear eel rising from its coil, its bones and a pale light showing ----------
+GLASS = ['c', 'C', 'C']
+
+
+def eel_path(dy, act):
+    """Points (x, y, r) along the eel from the tail tip to the neck: a coil lying on the water,
+    then the body rising to the head."""
+    pts = []
+    for k in range(90):                                   # a full coil, seen a little from above:
+        t = k / 89                                        # round the back first, then the front
+        a = math.pi * (.35 + 1.65 * t)
+        pts.append((16 + math.cos(a) * 9, 25 - math.sin(a) * 3.4, .7 + 1.3 * t))
+    top = (16, 9 + dy) if not act else (16, 7)
+    lean = 0 if not act else -3
+    for k in range(1, 50):
+        t = k / 49
+        x, y = bez((24.5, 23.5), (27, 16 + dy), (8 + lean, 15), top, t)
+        pts.append((x, y, 2.1 - .3 * t))
+    return pts
+
+
+def glass_eel(dy, act):
+    c = Canvas(32, 32)
+    pts = eel_path(dy, act)
+    for x, y, r in pts:
+        c.ellipse(x, y, r + .4, r + .4, GLASS, bias=.1)
+    for i, (x, y, r) in enumerate(pts):                   # see-through: the core is empty...
+        if r > 1.2:
+            c.ellipse(x, y, r - .9, r - .9, ['.'] * 3)
+    for i, (x, y, r) in enumerate(pts):                   # ...but for the spine and its ribs
+        if i % 3:
+            c.put(x, y, '5' if i % 2 else 'W')
+        elif r > 1.4:
+            c.put(x - 1, y, '4')
+            c.put(x + 1, y, '4')
+    lx, ly, _ = pts[len(pts) - 22]                        # the pale light inside, mid-body
+    for x, y in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+        c.put(lx + x, ly + y, 'T')
+    hx, hy = pts[-1][0], pts[-1][1] - 1.5
+    hr = 3.6 if not act else 4.4
+    c.ellipse(hx, hy, hr, hr * .8, ['c', 'C', '5'], bias=.3)
+    e = 2 if not act else 2.5
+    c.put(hx - e, hy - .5, 'T')                            # glowing eyes
+    c.put(hx + e - 1, hy - .5, 'T')
+    if act:
+        c.rows(int(hx) - 2, int(hy + 1), ['bWbWb', 'bbbbb', '.WbW.'])   # needle teeth, jaws apart
+        for x, y in ((6, 6), (26, 5), (4, 12), (28, 11), (9, 2), (23, 1)):
+            c.put(x, y, 'C')                               # drops flung off as it rears
+    else:
+        c.line(hx - 1, hy + 1.5, hx, hy + 1.5, 'b')
+    c.outline('b')
+    return c
 
 
 # ---------- Mossback: a great tortoise whose shell is a mossy hillock ----------
@@ -287,95 +464,6 @@ def barkstag(dy, act):
     return c
 
 
-# ---------- Old Greymane: the old pack leader, long and low, a silver ruff, scars (48x48) ----------
-FUR = ['1', '2', '3']
-FAR = ['1', '1', '2']
-RUFF = ['3', '4', '5']
-
-
-def leg(s, x0, y0, x1, y1, ramp, w=3, knee=None):
-    pts = [(x0, y0), knee, (x1, y1)] if knee else [(x0, y0), (x1, y1)]
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        n = int(max(abs(bx - ax), abs(by - ay)) * 2) + 1
-        for k in range(n + 1):
-            t = k / n
-            x, y = ax + (bx - ax) * t, ay + (by - ay) * t
-            for d in range(w):
-                s.put(x - w / 2 + d + .5, y, ramp[1] if d < w - 1 else ramp[0])
-            s.put(x - w / 2 + .5, y, ramp[2])
-    # paw
-    s.rows(int(x1 - w / 2 - .5), int(y1), [ramp[1] * (w + 1), 'K' * (w + 1)])
-
-
-def greymane(dy, act):
-    hd = 3 if act else 0       # head drops and pushes forward when it lunges
-    hx = -2 if act else 0
-
-    def far_legs(s):
-        leg(s, 23, 27 + dy, 23, 40, FAR, knee=(24, 34))
-        leg(s, 35, 28 + dy, 36, 40, FAR, knee=(37, 33))
-
-    def tail(s):
-        # a heavy brush, held low and out behind
-        for k in range(14):
-            t = k / 13
-            x = 41 + t * 5
-            y = 23 + dy + t * 9 + t * t * 2
-            r = 2.4 + t * 1.4 - t * t * 1.9
-            s.ellipse(x, y, r, r + .3, FUR if t < .75 else ['2', '3', '4'], bias=-.05)
-
-    def body(s):
-        s.ellipse(30, 27 + dy, 12, 5.6, FUR, bias=-.2)       # long low trunk
-        s.ellipse(37.5, 26 + dy, 5.6, 5.8, FUR, bias=-.1)        # haunch
-        s.ellipse(21, 23 + dy, 7.5, 7.8, FUR, bias=.05)        # hunched shoulders, high
-        # a pale line down the spine and two old scars on the flank
-        for x in range(16, 42):
-            y = round(15.6 + dy + (x - 21) ** 2 * .018 + (4 if x > 26 else 0) * min(1, (x - 26) / 6))
-            if s.get(x, y + 1) != '.':
-                s.put(x, y + 1, '3')
-        s.line(29, 24 + dy, 32, 28 + dy, 'r')
-        s.line(32, 24 + dy, 34, 27 + dy, 'r')
-
-    def near_legs(s):
-        leg(s, 17, 27 + dy, 15, 40, FUR, w=4, knee=(17, 34))
-        leg(s, 39.5, 28 + dy, 39.5, 40, FUR, w=4, knee=(42.5, 33))
-
-    def ruff(s):
-        # silver ruff round the neck only: short, shaggy, under the jaw
-        s.ellipse(15.5 + hx, 23 + dy + hd * .5, 4.6, 7.4, RUFF, bias=.25)
-        for (x, y) in ((17, 16.5), (19.5, 18.5)):
-            s.poly([(x - 1.5 + hx, y + 2 + dy), (x + 1.5 + hx, y + 2 + dy), (x + 1 + hx, y - 1.5 + dy)], RUFF, bias=.3)
-        for (x, y) in ((12, 30), (14.5, 31.5), (17, 31)):
-            s.poly([(x - 1.5 + hx, y - 2 + dy), (x + 1.5 + hx, y - 2 + dy), (x + hx, y + 1.5 + dy)], RUFF, bias=.1)
-
-    def head(s):
-        cx, cy = 11 + hx, 22 + dy + hd
-        s.ellipse(cx, cy, 5.2, 4.4, FUR, bias=.1)
-        # ears laid back
-        s.poly([(cx - 1, cy - 3), (cx + 1.5, cy - 9), (cx + 2.5, cy - 3)], None, flat='2')
-        s.poly([(cx + 2, cy - 3), (cx + 5.5, cy - 8), (cx + 5, cy - 6.5), (cx + 6, cy - 5.5), (cx + 5, cy - 2)], None, flat='1')
-        s.put(cx + 1.5, cy - 6, 'k')
-        s.put(cx + 1.5, cy - 5, 'k')
-        # long snout reaching forward and a little down
-        s.poly([(cx - 3, cy - 1.5), (cx - 11, cy + 2), (cx - 11, cy + 4), (cx - 2, cy + 4)], FUR, bias=.2)
-        s.put(cx - 11, cy + 2, 'K')
-        s.put(cx - 11, cy + 3, 'K')
-        # brow ridge, amber eye, and the blind far eye under a scar
-        s.line(cx - 4, cy - 2, cx - 1, cy - 1.5, '1')
-        s.rows(int(cx - 3), int(cy - 1), ['OO'])
-        s.put(cx - 2, cy - 1, 'K')
-        s.put(cx + 2, cy - 1, '5')
-        s.line(cx + 1.5, cy - 3, cx + 2.5, cy, 'r')
-        # mouth
-        if act:
-            s.rows(int(cx - 10), int(cy + 4), ['KWKWKWKWK', 'KrrrrrrrK', '.KWKWKWK.'])
-        else:
-            s.line(cx - 10, cy + 4, cx - 3, cy + 4, '1')
-            s.put(cx - 8, cy + 4, 'W')
-
-    return layered(48, 48, [far_legs, tail, body, near_legs, ruff, head])
-
-
 # ---------- Stone scribe: the scribe statue come alive, guardian of the shrine's riddle ----------
 STONE_ROBE = ['2', '3', '4', '5']
 
@@ -432,7 +520,7 @@ def sprites():
         (OPENWORLD, sprite_text('burrowtusk', 32, 32, three(inked(burrowtusk)),
                                 'burrowtusk: a badger-faced boar that digs with shovel tusks.')),
         (OPENWORLD, sprite_text('stiltwader', 32, 32, three(stiltwader),
-                                'stiltwader: a marsh heron under a mantle of wings; the neck uncoils to strike.')),
+                                'stiltwader: a marsh heron under a mantle of wings, facing the party; the neck uncoils to strike.')),
         (OPENWORLD, sprite_text('mossback', 32, 32, three(mossback),
                                 'mossback: a great tortoise whose shell is a mossy hillock.')),
         (OPENWORLD, sprite_text('barkstag', 32, 32, three(inked(barkstag)),
@@ -440,6 +528,13 @@ def sprites():
         (OPENWORLD, sprite_text('stone_scribe', 32, 32, three(stone_scribe),
                                 'stone_scribe: the scribe statue come alive, an empty hood, rune light in its cracks;\n'
                                 'it holds its stone book like a shield and slams it open in act.')),
-        (BOSSES, sprite_text('greymane', 48, 48, three(greymane),
-                             'Old Greymane 48x48: the old pack leader, long and low, scarred, a silver ruff.')),
+        (RIVER, sprite_text('reedstalker', 32, 32, three(reedstalker),
+                            'A tall, lean heron with a spear of a beak and reed-coloured plumes, turned three\n'
+                            'quarters to the party; in act the neck strikes and the bill opens.')),
+        (RIVER, sprite_text('shellgrind', 32, 32, three(shellgrind),
+                            'A river turtle with a shell of polished stone and moss along its rim, facing the\n'
+                            'party; in act the head pushes out and the beak gapes.')),
+        (RIVER, sprite_text('glass_eel', 32, 32, three(glass_eel),
+                            'A clear eel: its bones show and a pale light burns inside. Seen only at night.\n'
+                            'It rises from its coil to face the party; in act it rears and bares its teeth.')),
     ]

@@ -20,8 +20,11 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
-monsters and Old Greymane), `wilds` (the open world's scenery tiles and battle backdrops, by
-day and by night) and `banners` (place banners and emblems, in `assets/sprites/ui/`). With no
+monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (the open world's
+scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
+battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
+houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty) and `banners`
+(place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
@@ -34,10 +37,15 @@ are left alone.
 - `common.py`: periodic noise, Bayer dithering, sprite text, and `replace_block`, which swaps a
   sprite block (and the comment lines above it) inside a `.sprite` file.
 - `terrain.py`: 64x64 ground textures that tile without a visible grid.
+- `items.py`: the 16x16 item icons in `assets/sprites/ui/items.sprite`, a frame per item id and
+  one per kind (group `items`).
 - `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
   it goes into.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
-  bodies and legs, and the cast (`CAST`) that dresses them.
+  bodies and legs, and the cast (`CAST`) that dresses them. Companions and villagers also lie
+  asleep (`sleep`).
+- `interior.py`: indoor furniture in `town.sprite`: counters, shelves, stairs between floors, a
+  bed with a sleeper, the warm bath and carpets laid in 3x3 blocks.
 - `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
   and outlines, and `layered`, which inks each part on its own sheet (in `K` or the ink you
   give) before stacking them.
@@ -45,6 +53,9 @@ are left alone.
 - `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
   statue, with night frames where they shine; the marsh mill, the dry stone wall, reeds and
   sheep; and the backdrops of the downs, the marsh and the pastures, by day and by night.
+- `thornwick.py`: Thornwick's edge of the wood (`forest_floor`, the oak `tree_c`, `fern`,
+  `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
+  flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
 - `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
   the place emblems.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.

@@ -335,6 +335,34 @@ def frames(person):
     return out
 
 
+SKIN = set('Sskn')
+ZZ = ['WWWW.', '.mWmm', '.W.m.', 'WWWW.', '.mmmm']  # a z with its shadow
+
+
+def sleep(down):
+    """Asleep on the ground: the front view with its eyes shut, laid on its back with the head
+    to the left (a tall hat may push the soles off the right edge), and a z that rises above
+    the face."""
+    g = [list(r) for r in down]
+    for y in range(H - 1):
+        for x in range(1, W - 1):
+            if g[y][x] == LINE and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
+                g[y][x] = g[y][x - 1]
+    lying = [''.join(r) for r in zip(*g)][::-1]
+    top = next(y for y, r in enumerate(lying) if r.strip('.'))
+    bottom = max(y for y, r in enumerate(lying) if r.strip('.'))
+    left = min(len(r) - len(r.lstrip('.')) for r in lying[top:bottom + 1])
+    body = [r[left:left + W].ljust(W, '.') for r in lying[top:bottom + 1]]
+    rows = ['.' * W] * (H - 1 - len(body)) + body + ['.' * W]
+    rows = [list(r) for r in rows]
+    y0 = max(0, H - 1 - len(body) - 4)
+    for dy, r in enumerate(ZZ):
+        for dx, c in enumerate(r):
+            if c != '.' and y0 + dy >= 0 and rows[y0 + dy][11 + dx] == '.':
+                rows[y0 + dy][11 + dx] = c
+    return [''.join(r) for r in rows]
+
+
 # ---- overlay helpers: pixel dicts in sprite coordinates -------------------------------------
 
 def rows_at(x0, y0, rows):
@@ -579,14 +607,20 @@ FILES = {
 }
 
 
+SLEEPERS = FILES['assets/sprites/characters/party.sprite'] + FILES['assets/sprites/characters/npcs.sprite']
+
+
 def sprites():
     """Every person, 20x22, feet on the bottom row but one; right is the mirror of left."""
     out = []
     for path, names in FILES.items():
         for name in names:
             fr = frames(CAST[name])
+            if name in SLEEPERS:
+                fr['sleep'] = sleep(fr['down_0'])
             text = sprite_text(name, W, H, list(fr.items()),
-                               f'{name}: walk in four steps (_2 is _0), idle breathing.' +
+                               f'{name}: walk in four steps (_2 is _0), idle breathing' +
+                               (', asleep on its back (sleep).' if name in SLEEPERS else '.') +
                                ('\nHair u U n, skin k s S and cloth b B c take the player\'s colours.'
                                 if name.startswith('hero') else ''))
             for f in fr:

@@ -21,7 +21,8 @@ const SCREENS: [(u32, u32, u32); 11] = [
     (1280, 1024, 100),
 ];
 
-/// Width and height, in cells, of the window whose top border carries `title`.
+/// Width and height, in cells, of the window whose top border carries `title`, with round
+/// corners or square ones.
 fn window(buf: &Buffer, title: &str) -> (u16, u16) {
     let (w, h) = (buf.area.width, buf.area.height);
     let sym = |x: u16, y: u16| buf[(x, y)].symbol();
@@ -29,9 +30,16 @@ fn window(buf: &Buffer, title: &str) -> (u16, u16) {
         let row: String = (0..w).map(|x| sym(x, y)).collect();
         let Some(at) = row.find(title) else { continue };
         let at = row[..at].chars().count() as u16;
-        let left = (0..at).rev().find(|&x| sym(x, y) == "╭").expect("a corner");
-        let right = (at..w).find(|&x| sym(x, y) == "╮").expect("a corner");
-        let bottom = (y..h).find(|&b| sym(left, b) == "╰").expect("a corner");
+        let left = (0..at)
+            .rev()
+            .find(|&x| matches!(sym(x, y), "╭" | "┌"))
+            .expect("a corner");
+        let right = (at..w)
+            .find(|&x| matches!(sym(x, y), "╮" | "┐"))
+            .expect("a corner");
+        let bottom = (y..h)
+            .find(|&b| matches!(sym(left, b), "╰" | "└"))
+            .expect("a corner");
         return (right - left + 1, bottom - y + 1);
     }
     panic!("no window titled {title}");

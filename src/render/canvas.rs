@@ -32,6 +32,8 @@ pub struct DrawOpts<'a> {
     pub blend: Option<(Rgb, f32)>,
     /// Draw only every other pixel in a checker pattern (fading, ghosts).
     pub dither: bool,
+    /// Canvas pixels per sprite pixel, across and down; 0 counts as 1.
+    pub zoom: u32,
 }
 
 impl Canvas {
@@ -74,19 +76,22 @@ impl Canvas {
         y: i32,
         opts: DrawOpts,
     ) {
-        for sy in 0..sprite.height {
-            let py = y + sy as i32;
+        let z = opts.zoom.max(1) as usize;
+        for oy in 0..sprite.height * z {
+            let py = y + oy as i32;
             if py < 0 || py >= self.height as i32 {
                 continue;
             }
-            for sx in 0..sprite.width {
-                let px = x + sx as i32;
+            let sy = oy / z;
+            for ox in 0..sprite.width * z {
+                let px = x + ox as i32;
                 if px < 0 || px >= self.width as i32 {
                     continue;
                 }
                 if opts.dither && (px + py) % 2 == 0 {
                     continue;
                 }
+                let sx = ox / z;
                 let src_x = if opts.flip { sprite.width - 1 - sx } else { sx };
                 let Some(mut idx) = frame.pixels[sy * sprite.width + src_x] else {
                     continue;
@@ -123,23 +128,6 @@ impl Canvas {
         for sy in 0..src.height {
             for sx in 0..src.width {
                 self.set(x + sx as i32, y + sy as i32, src.get(sx, sy));
-            }
-        }
-    }
-
-    /// A scene coming out of `ink`, `shown` of `steps` of the way: each pixel appears at its
-    /// own step of a 4x4 ordered (Bayer) pattern, so the picture fills in as an even grain
-    /// rather than a blur. At 0 everything is `ink`; at `steps` nothing is.
-    pub fn reveal(&mut self, shown: u32, steps: u32, ink: Rgb) {
-        const BAYER: [[u32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-        if shown >= steps {
-            return;
-        }
-        let open = 16 * shown / steps.max(1);
-        let w = self.width;
-        for (i, p) in self.pixels.iter_mut().enumerate() {
-            if BAYER[(i / w) % 4][(i % w) % 4] >= open {
-                *p = ink;
             }
         }
     }
