@@ -1030,6 +1030,17 @@ impl BattleUi {
                     .map(|i| art.palette.colors[i as usize])
                     .unwrap_or(INK)
             };
+            // Seen from behind, each repeat of the ground band is shifted by its own amount
+            // (a hash of the repeat), so the grass does not line up in columns.
+            let band_x = |x: i32, y: i32| {
+                let shift = if behind {
+                    let k = (y - (by + bh - 2)).div_euclid(7) as u32;
+                    (k.wrapping_mul(2_654_435_761) >> 16) as i32
+                } else {
+                    0
+                };
+                (x + shift).rem_euclid(bw as i32) as usize
+            };
             for x in 0..cw {
                 let sx = (x as usize) % bw;
                 for y in 0..by.max(0) {
@@ -1043,6 +1054,7 @@ impl BattleUi {
                     } else {
                         bh - 9 + (y - (by + bh - 2)).rem_euclid(7)
                     };
+                    let sx = if y >= ch - 2 { sx } else { band_x(x, y) };
                     c.set(x, y, px(sx, sy));
                 }
             }
@@ -1053,9 +1065,12 @@ impl BattleUi {
             }
             // Redraw the repeated band over the backdrop's own last rows.
             for x in 0..cw {
-                let sx = (x as usize) % bw;
                 for y in (by + bh - 2)..(ch - 2) {
-                    c.set(x, y, px(sx, bh - 9 + (y - (by + bh - 2)).rem_euclid(7)));
+                    c.set(
+                        x,
+                        y,
+                        px(band_x(x, y), bh - 9 + (y - (by + bh - 2)).rem_euclid(7)),
+                    );
                 }
             }
         }
