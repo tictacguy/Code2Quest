@@ -899,10 +899,11 @@ impl BattleUi {
             .all(|i| self.backs[*i].is_some())
     }
 
-    /// Canvas pixels per sprite pixel for the party seen from behind: twice their size on a
-    /// scene at least 200 pixels tall.
-    fn back_zoom(ch: i32) -> i32 {
-        if ch >= 200 { 2 } else { 1 }
+    /// Screen art pixels per scene pixel when the party is seen from behind: the backdrop
+    /// and every figure share it, so they keep their sizes to each other. 1 up to a scene
+    /// 400 pixels tall (1366x768 and 1920x1080 both give about 224), more above.
+    fn behind_zoom(h: i32) -> i32 {
+        (h / 200).max(1)
     }
 
     /// Where each unit stands on the scene canvas (top-left), and its size.
@@ -965,7 +966,6 @@ impl BattleUi {
         let art = &app.ctx.art;
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let (horizon, ground) = stage(ch, true);
-        let z = Self::back_zoom(ch);
         let party = self.b.side(Side::Party);
         let mut right = 4;
         for (k, i) in party.iter().enumerate() {
@@ -973,18 +973,19 @@ impl BattleUi {
                 .as_deref()
                 .and_then(|b| art.sprite(b))
                 .map_or((24, 40), |s| (s.width as i32, s.height as i32));
-            let (w, h) = (w * z, h * z);
-            // Feet a little below the edge, every other member a step further back.
-            let feet = ch + 4 * z - (k as i32 % 2) * 5 * z;
-            let x = 4 + k as i32 * (w * 3 / 4);
+            // A diagonal from the front at the bottom left, each a clear 5 pixels from the
+            // last and a little further back; the nearest dips just below the edge.
+            let k = k as i32;
+            let feet = ch + 3 - k * 5;
+            let x = right + if k == 0 { 0 } else { 5 };
             out[*i] = (x, feet - h, w, h);
-            right = right.max(x + w);
+            right = x + w;
         }
         let enemies = self.b.side(Side::Enemy);
         let n = enemies.len().max(1) as i32;
         let left = right + 8;
         let slot = (cw - 4 - left).max(1) / n;
-        let front = horizon + (ground - horizon) * 2 / 3;
+        let front = horizon + (ground - horizon) * 3 / 5;
         for (k, i) in enemies.iter().enumerate() {
             let (w, h) = art
                 .sprite(&self.b.units[*i].sprite)
@@ -1008,10 +1009,15 @@ impl BattleUi {
             .max()
             .unwrap_or(32);
         let (w, h) = app.surface.size(area);
-        let scale = if h >= tallest + 14 { 1 } else { 2 };
-        let (cw, ch) = (w * scale, h * scale);
-        let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
         let behind = self.seen_from_behind();
+        let scale = if h >= tallest + 14 { 1 } else { 2 };
+        let zoom = Self::behind_zoom(h);
+        let (cw, ch) = if behind {
+            (w / zoom, h / zoom)
+        } else {
+            (w * scale, h * scale)
+        };
+        let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
 
         // Backdrop: tiled across and lifted, so its own ground texture can be repeated
         // below it into a field deep enough to stand a party on. The sky extends above.
@@ -1027,7 +1033,8 @@ impl BattleUi {
             for x in 0..cw {
                 let sx = (x as usize) % bw;
                 for y in 0..by.max(0) {
-                    c.set(x, y, px(sx, 0));
+                    let sky = px(sx, 0);
+                    c.set(x, y, if behind { deep_sky(sky, x, y, by) } else { sky });
                 }
                 // Ground rows: a band of the backdrop's lowest rows, repeated.
                 for y in (by + bh - 2)..ch {
@@ -1166,11 +1173,6 @@ impl BattleUi {
                 blend,
                 dither: fading.is_some_and(|f| f % 4 < 2)
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
-                zoom: if back.is_some() {
-                    Self::back_zoom(ch) as u32
-                } else {
-                    1
-                },
                 ..Default::default()
             };
             c.draw(&art.palette, sp, &frame, x, y, opts);
@@ -1234,7 +1236,18 @@ impl BattleUi {
                 INK,
             );
         }
-        if scale == 2 { c.half() } else { c }
+        if behind {
+            if zoom == 1 {
+                return c;
+            }
+            let mut out = Canvas::new(w.max(1) as usize, h.max(1) as usize, INK);
+            out.blit(&c.scaled(zoom as usize), 0, 0);
+            out
+        } else if scale == 2 {
+            c.half()
+        } else {
+            c
+        }
     }
 
     fn draw_party(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -1464,8 +1477,8 @@ fn night_backdrop(day: String, art: &crate::render::Art) -> String {
 /// Extra ground below the backdrop, in canvas pixels.
 fn ground_extra(ch: i32, behind: bool) -> i32 {
     if behind {
-        // Seen from behind, the field runs deep: the party stands in front of it.
-        (ch * 2 / 5).max(24)
+        // Seen from behind, the field runs deep: the horizon two fifths of the way down.
+        (ch * 3 / 5 - 9).max(24)
     } else {
         (ch / 3).clamp(8, 24)
     }
@@ -1493,6 +1506,16 @@ fn ellipse(
             }
         }
     }
+}
+
+/// The sky above a backdrop seen from behind: its own top colour at the horizon, darkening
+/// upwards in four steps blended by a 4x4 ordered dither.
+fn deep_sky(base: Rgb, x: i32, y: i32, horizon: i32) -> Rgb {
+    const BAYER: [[i32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+    let up = 64 * (horizon - y).max(0) / horizon.max(1);
+    let step =
+        up / 16 + i32::from(up % 16 > BAYER[y.rem_euclid(4) as usize][x.rem_euclid(4) as usize]);
+    base.lerp(Rgb(0x0c, 0x10, 0x26), step.min(4) as f32 * 0.16)
 }
 
 #[cfg(test)]
@@ -1555,31 +1578,56 @@ mod tests {
     fn from_behind_the_party_stands_in_front_and_the_enemies_across_the_field() {
         let (app, b) = battle(true, 3);
         assert!(b.seen_from_behind());
-        // The scene's canvas at 1366x768 and 1920x1080, and a small terminal.
+        // The scene at 1366x768 and 1920x1080 (about 454x224 and 480x222 either way), and a
+        // small terminal: one scale for everything, the sprites' own.
         for (cw, ch) in [(454, 224), (480, 222), (200, 110)] {
             let pos = b.layout(&app, cw, ch);
             let party = b.b.side(Side::Party);
             let enemies = b.b.side(Side::Enemy);
-            let z = if ch >= 200 { 2 } else { 1 };
-            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
-            for i in &party {
+            for (k, i) in party.iter().enumerate() {
                 let (x, y, w, h) = pos[*i];
-                assert_eq!((w, h), (24 * z, 40 * z), "drawn at {z}x on {cw}x{ch}");
-                assert!(x >= 0 && y > 0, "the party fits on {cw}x{ch}");
+                assert_eq!((w, h), (24, 40), "at its own size on {cw}x{ch}");
+                assert!(
+                    x >= 0 && y > 0 && y + h <= ch + 4,
+                    "the party fits on {cw}x{ch}"
+                );
+                if k > 0 {
+                    let prev = pos[party[k - 1]];
+                    assert!(x - (prev.0 + prev.2) >= 4, "members apart on {cw}x{ch}");
+                    assert!(y < prev.1, "each a little further back on {cw}x{ch}");
+                }
             }
-            assert!(right <= cw / 2, "the party keeps to the left on {cw}x{ch}");
+            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
+            if cw >= 400 {
+                assert!(
+                    right * 100 <= cw * 35,
+                    "the party keeps to the left: {right}/{cw}"
+                );
+            }
             for (k, i) in enemies.iter().enumerate() {
                 let (x, y, w, h) = pos[*i];
                 assert!(
                     x > right && x + w <= cw,
                     "enemy {k} on the field, {cw}x{ch}"
                 );
-                assert!(y >= stage(ch, true).0 - h, "enemy {k} stands on the ground");
+                assert!(y + h > stage(ch, true).0, "enemy {k} stands on the ground");
+                assert!(h < 40, "smaller than the party");
+                // In one rank nobody overlaps; a crowd's back rank may peek out behind.
                 for j in &enemies[k + 1..] {
-                    assert!(!overlap(pos[*i], pos[*j]), "enemies overlap on {cw}x{ch}");
+                    let same_rank = pos[*i].1 + pos[*i].3 == pos[*j].1 + pos[*j].3;
+                    assert!(
+                        !same_rank || !overlap(pos[*i], pos[*j]),
+                        "enemies overlap on {cw}x{ch}"
+                    );
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_horizon_lies_two_fifths_down_from_behind() {
+        assert_eq!(stage(224, true).0, 90);
+        assert_eq!(stage(222, true).0, 89);
     }
 
     #[test]
