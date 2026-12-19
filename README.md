@@ -33,6 +33,7 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.
 - **Generated dungeons** that keep their layout: same seed, same floors, and opened chests stay open.
 - **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
+- **English and Italian.** The game starts in your browser's or system's language and can be switched in Settings at any time. The Italian text lives in `data/lang/it`, laid over the English data, and the tests check that nothing is left out.
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
 
 ## Getting started
