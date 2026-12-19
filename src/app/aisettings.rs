@@ -326,8 +326,9 @@ impl AiSettings {
             Some((field, text)) if *field == f => Some(format!("{text}_")),
             _ => None,
         };
-        for (k, row) in rows.iter().enumerate() {
-            let (label, value) = match row {
+        let items: Vec<(&str, String)> = rows
+            .iter()
+            .map(|row| match row {
                 Row::Enabled => (tr("AI"), on(cfg.enabled)),
                 Row::Provider => (tr("Provider"), provider_name(&cfg.provider).into()),
                 Row::Model => (
@@ -385,8 +386,17 @@ impl AiSettings {
                 Row::Banter => (tr("Companion banter"), on(cfg.tasks.party_interactions)),
                 Row::Test => (tr("Test connection"), String::new()),
                 Row::Defaults => (tr("Restore defaults"), String::new()),
-            };
-            let mut line = t.row(format!("{label:<18}"), k == self.cursor, true);
+            })
+            .collect();
+        // Values line up after the longest label in the language of the moment.
+        let w = items
+            .iter()
+            .map(|(l, _)| l.chars().count() + 2)
+            .max()
+            .unwrap_or(0)
+            .max(18);
+        for (k, (label, value)) in items.into_iter().enumerate() {
+            let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
             if !value.is_empty() {
                 line.spans.push(Span::styled(value, t.accent()));
             }

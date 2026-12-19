@@ -523,11 +523,16 @@ impl Menu {
         for (k, (label, right, ok)) in rows.iter().enumerate().skip(start).take(n) {
             let width = area.width as usize;
             let room = width.saturating_sub(right.chars().count() + 3);
-            let mut line = t.row(
-                format!("{:<room$}", label.chars().take(room).collect::<String>()),
-                k == cursor,
-                *ok,
-            );
+            // A label too long for its room ends in "…" and keeps a space before the right
+            // column, so the two never run together.
+            let gap = usize::from(!right.is_empty());
+            let shown: String = if label.chars().count() + gap <= room {
+                label.clone()
+            } else {
+                let keep = room.saturating_sub(gap + 1);
+                label.chars().take(keep).chain(['…']).collect()
+            };
+            let mut line = t.row(format!("{shown:<room$}"), k == cursor, *ok);
             line.spans.push(Span::styled(right.clone(), t.dim()));
             buf.set_line(area.x, area.y + (k - start) as u16, &line, area.width);
         }
@@ -1246,9 +1251,16 @@ impl Menu {
             lines.push(Line::styled(c.bio.clone(), t.dim()));
         }
         let rel = &st.toward_player;
+        // The labels line up after the longest one in the language of the moment.
+        let w = [tr("Friendship"), tr("Trust"), tr("Respect"), tr("Approval")]
+            .iter()
+            .map(|l| l.chars().count())
+            .max()
+            .unwrap_or(0)
+            + 1;
         let bar = |label: &str, v: f32| {
             Line::from(vec![
-                Span::styled(format!("{label:<11}"), t.dim()),
+                Span::styled(format!("{label:<w$}"), t.dim()),
                 t.gauge(
                     ((v + 1.0) * 50.0) as i32,
                     100,

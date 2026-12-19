@@ -1200,6 +1200,20 @@ impl BattleUi {
                 let rows = inner.height.saturating_sub(1) as usize;
                 let start = ui::scroll(*cursor, rows);
                 let u = &self.b.units[actor];
+                // Names line up on the longest one, so long translations keep a gap.
+                let w = entries
+                    .iter()
+                    .map(|id| {
+                        if *skills {
+                            content.skill(id).name.chars().count()
+                        } else {
+                            content.item(id).name.chars().count()
+                        }
+                    })
+                    .max()
+                    .unwrap_or(0)
+                    .max(19)
+                    + 1;
                 for (k, id) in entries.iter().enumerate().skip(start).take(rows) {
                     let (label, right, ok) = if *skills {
                         let s = content.skill(id);
@@ -1219,7 +1233,7 @@ impl BattleUi {
                             true,
                         )
                     };
-                    let mut line = t.row(format!("{label:<20}"), k == *cursor, ok);
+                    let mut line = t.row(format!("{label:<w$}"), k == *cursor, ok);
                     line.spans.push(Span::styled(right, t.mp()));
                     buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
                 }

@@ -540,7 +540,7 @@
 "Fallback mode (written text): {why}" = "Modalità di riserva (testi scritti): {why}"
 "Requests {requests}  answered {answered}  cached {cached}  failed {failed}" = "Richieste {requests}  risposte {answered}  in cache {cached}  fallite {failed}"
 "Type, Enter to save, Esc to cancel." = "Scrivi, Invio per salvare, Esc per annullare."
-"Left/Right to change, Enter to type or run. Saved automatically." = "Sinistra/Destra per cambiare, Invio per scrivere o avviare. Si salva in automatico."
+"Left/Right to change, Enter to type or run. Saved automatically." = "Sinistra/Destra cambia, Invio scrive o avvia. Si salva da solo."
 "Cloud AI" = "IA nel cloud"
 "{provider} at {host}" = "{provider} su {host}"
 "To write a line, the game sends this server the context of the conversation: who is speaking, what they remember, recent events and your choices. That text leaves this computer, and the provider's own terms and prices apply. Save files are never sent, and the key only goes to this server." = "Per scrivere una battuta, il gioco manda a questo server il contesto della conversazione: chi parla, cosa ricorda, gli ultimi eventi e le tue scelte. Quel testo esce da questo computer, e valgono i termini e i prezzi del fornitore. I salvataggi non vengono mai inviati, e la chiave va solo a questo server."
