@@ -169,6 +169,12 @@ hex = "#e8907e"
 key = "m"
 name = "line-ink"
 hex = "#2a2c46"
+
+# The upper pixel of an eye: the same ink as m, on its own key so a skin recolour can light it.
+[[color]]
+key = "F"
+name = "eye"
+hex = "#2a2c46"
 [[color]]
 key = "l"
 name = "line-shade"
