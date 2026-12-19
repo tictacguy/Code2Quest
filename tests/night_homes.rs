@@ -152,6 +152,7 @@ fn stairs_lead_between_two_interiors() {
         (g.map.clone(), g.x, g.y)
     };
     assert_eq!(at(&app), ("inn_upstairs".into(), 2, 1), "up the stairs");
+    assert!(app.revealing().is_some(), "with the transition");
     walk(&mut app, Act::Left);
     assert_eq!(at(&app), ("inn".into(), 11, 2), "and back down");
 }
