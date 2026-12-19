@@ -168,11 +168,15 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `gnawer`: a cellar rat the size of a dog, notched ears, yellow teeth.
 - `thornwolf`: a lean wolf with bark-like fur and thorn spikes along the spine.
 - `mudscrap`: a small scavenger goblin in a pot helmet, carrying a sack of stolen trinkets.
-- `rootmother` (48x48): a secret boss, an ancient hollow stump spirit with moss hair and glowing eyes.
-- `archive_warden` (64x64): the region boss. A towering construct of stone tablets and bronze, a single teal rune eye, carved with glyphs; `idle_0 idle_1 act`.
-- `greymane` (48x48): the old pack leader of the downs, facing the party. A dark grey wolf with a narrow, deep chest, front legs planted close together and the haunches showing behind, a silver ruff round the jaw and throat, one amber eye and one blind eye under a scar; in `act` the head drops and the jaws open.
+- The five bosses are 96x96 and face the party, drawn by `tools/art/bosses.py` into `bosses.sprite` (and `weirmaw` into `river.sprite`). Frames: `idle_0 idle_1` (a breath), `act_0 act_1` (wind-up and strike), `hit` (the recoil), `final_0 final_1` (the last phase, under a third of life) and `act`, a copy of `act_1` for the battle screen, which asks for a single `act`.
+- `mudscrap_king` (Skarrow): the goblins' king, a bucket for a crown, a pitchfork and a red cape, a stolen gem on his chest.
+- `archive_warden` (Orrimund): the region boss. A construct of stone tablets and bronze bands, a teal rune eye in the head and in the chest, orbiting stones.
+- `rootmother` (Vaedris): a secret boss, an ancient hollow stump spirit with moss hair, glowing eyes and branch arms.
+- `greymane` (Ulfrath): the old pack leader of the downs, a grey wolf about to spring, a crest of bark-hard spines, a pale ruff, scars.
+- `weirmaw`: a giant stone-scaled eel bursting out of the weir's broken sluice.
+- Each boss has an arena, `bd_<id>` in `backdrops.sprite`, 104 high like every battle backdrop: 64 wide, or 256 for Ulfrath's high pasture at dusk so nothing repeats on screen. The battle screen does not use them yet.
 
-The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (`greymane` too), with flat shading in bands:
+The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py`, with flat shading in bands:
 
 - `crag_ram`: a ram of the high downs with heavy curled horns and a fleece like a cloud.
 - `burrowtusk`: a badger-faced boar half out of its burrow, shovel tusks, earth flying in `act`.
@@ -185,9 +189,10 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
+- `items.sprite`: one sprite `items`, 16x16, with a frame per item id in `data/items` (a sword for `short_sword`, a flask for `fire_flask`) and a frame per kind for an item without its own: `type_weapon`, `type_body`, `type_head`, `type_shield`, `type_accessory`, `type_consumable`, `type_key`, `type_collectible`. Outline `m` like the interface icons. `tools/art/items.py` draws them; a new item needs a frame there.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for narrow screens.
 - `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
-- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). The open world adds `bd_hills` (the high downs, a far standing stone), `bd_marsh` (still water, reeds, a dark tree line) and `bd_pasture` (a fence across a meadow, a far windmill), each with a `_night` twin: the same land in night colours under stars and a moon. `tools/art/wilds.py` draws all six. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- `backdrops.sprite`: battle backdrops, 104 high, that tile horizontally: `bd_vale` (meadow under a day sky, 128 wide), `bd_forest` (128), `bd_ruins` (dim stone hall with rune light, 128), `bd_night` (stars, a crescent moon, a quiet aurora, 256), `bd_river` (a narrow gorge over a river, shingle underfoot, 256), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light, 256). A backdrop made of repeating motifs is 128 wide; one with something that must appear only once (a moon, a waterfall, a gate) is 256, the widest a sprite can be. From the top: sky (the first row a single colour, since the engine continues it upward), the place on the horizon, then the ground. The engine lifts the backdrop to fit, so up to about 28 top rows can be off screen: keep what matters between rows 30 and 95. The last 9 rows are the ground band the engine repeats: rows 95-101 must tile vertically with themselves, 102-103 are the bottom border. Keep the ground plain where the monsters and the party stand. The open world adds `bd_hills` (the high downs, a far standing stone), `bd_marsh` (still water, reeds, a dark tree line) and `bd_pasture` (a fence with a gate, sheep, one far windmill), 256 wide, each with a `_night` twin: the same land under stars, with no moon, since a backdrop repeats across the screen. `tools/art/wilds.py` draws those six: a 40-row scene under a taller sky, with its own ground carried down into the band. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
