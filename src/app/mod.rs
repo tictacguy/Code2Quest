@@ -48,6 +48,9 @@ pub const DAY_SECONDS: u64 = 22 * 60;
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
 
+/// How far the world behind the menu and the shop darkens toward black.
+pub const DIM_BEHIND: f32 = 0.45;
+
 /// Why the game cannot save. The text is made when it is shown, in the language of the moment.
 #[derive(Clone, Debug)]
 pub enum SavingOff {
@@ -847,7 +850,12 @@ impl App {
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.
         let mut room = area;
-        for m in &self.stack[start..] {
+        for (k, m) in self.stack[start..].iter().enumerate() {
+            if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_)) {
+                // The world behind the menu and the shop sinks back.
+                self.surface.dim(room, DIM_BEHIND);
+                crate::ui::dim_cells(buf, room, DIM_BEHIND);
+            }
             m.draw(self, buf, room);
             if matches!(m, Mode::Explore) {
                 room = view::layout(area).0;
