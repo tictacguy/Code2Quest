@@ -174,7 +174,11 @@ pub struct Looks {
 impl Looks {
     /// `day` through the day, with `tone` giving each hour's file (the biome's own, or the
     /// default). `people` is the palette people are drawn with by day.
-    pub fn new<'t>(day: &Palette, people: &Palette, tone: impl Fn(Hour) -> Option<&'t Tone>) -> Looks {
+    pub fn new<'t>(
+        day: &Palette,
+        people: &Palette,
+        tone: impl Fn(Hour) -> Option<&'t Tone>,
+    ) -> Looks {
         let look = |h: Hour| {
             let file = tone(h);
             let mut scene = day.clone();

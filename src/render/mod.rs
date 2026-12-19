@@ -12,8 +12,8 @@ pub mod title;
 
 use crate::assets::Assets;
 pub use canvas::{Canvas, DrawOpts, Light};
-pub use sky::{Hour, Look, Sky};
 pub use palette::{Biome, Palette, Rgb};
+pub use sky::{Hour, Look, Sky};
 pub use sprite::{Sprite, SpriteBook};
 use std::collections::BTreeMap;
 
@@ -105,10 +105,7 @@ impl Art {
 
     /// How a map looks outdoors at a moment: its scenery, its lights and its people.
     pub fn look(&self, biome: Option<&str>, sky: Sky) -> Look {
-        match biome
-            .and_then(|b| self.skies.get(b))
-            .or(self.skies.get(""))
-        {
+        match biome.and_then(|b| self.skies.get(b)).or(self.skies.get("")) {
             Some(looks) => looks.at(sky),
             None => Look::day(self.scene_palette(biome), &self.palette),
         }

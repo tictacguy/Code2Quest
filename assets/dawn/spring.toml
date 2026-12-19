@@ -1,5 +1,7 @@
 # Dawn for the spring biome (Thornwick, the Vale): the same light as the base dawn, on
 # spring's colours. Same format as a biome, applied after it.
+# People and chests take a faint peach tint.
+people = { hex = "#f0b080", amount = 0.06 }
 [[color]]
 key = "m"
 name = "line-ink"

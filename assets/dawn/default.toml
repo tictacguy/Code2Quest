@@ -2,6 +2,8 @@
 # Gold and peach on the lit side, cool blue in the shade, pale blue on the water. Lighter
 # and cooler than dusk, so the two times read apart. Same format as a biome: only the keys
 # that change, applied after the biome.
+# People and chests take a faint peach tint.
+people = { hex = "#f0b080", amount = 0.06 }
 [[color]]
 key = "m"
 name = "line-ink"

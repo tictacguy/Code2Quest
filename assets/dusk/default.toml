@@ -2,6 +2,8 @@
 # Warm light from a low sun: orange and peach on the lit side, plum in the shade, water
 # taking some violet from the sky. Darker than day, lighter than night. Same format as a
 # biome: only the keys that change, applied after the biome.
+# People and chests take a light coral tint.
+people = { hex = "#e07a5a", amount = 0.10 }
 [[color]]
 key = "m"
 name = "line-ink"
