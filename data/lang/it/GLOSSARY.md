@@ -317,8 +317,8 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Tally Stone, Glass Scale, Kingfisher Bow, Weirkeeper's Gauntlets, Weirmaw Scale, Tallyman's Charm | Pietra di conto, Scaglia di vetro, Arco del martin pescatore, Guanti del guardiano della chiusa, Scaglia delle Fauci, Amuleto del contatore |
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
-## Da decidere con Tommaso
-1. **Mudscraps**: tradurli in "Fangorotti" (proposta) o lasciarli "Mudscrap" come nome proprio.
-2. **Tidewright**: "il Leggimaree" (proposta, rende il gioco di parole) o lasciarlo in inglese.
-3. **HP/MP**: PV/PM (proposta, come nei JRPG tradotti) o lasciare HP/MP.
-4. **Classi al maschile** come etichetta (proposta) o forme doppie (Guerriero/a), che allungano i menu.
+## Decisioni di Tommaso (2026-12-19)
+1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Re Pentolone Grubb".
+2. **Tidewright**: "il Leggimaree".
+3. **HP/MP**: PV e PM.
+4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
