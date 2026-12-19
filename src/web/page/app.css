@@ -113,11 +113,12 @@ body {
   color: #f6d27a;
 }
 
-/* Online only: the note that this version does not save. */
+/* Online only: the note on where the saves are kept, at the top, over the sky, where it
+   hides no menu. */
 #banner {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  top: 12px;
   transform: translateX(-50%);
   z-index: 3;
   display: flex;

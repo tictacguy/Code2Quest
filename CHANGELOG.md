@@ -7,6 +7,8 @@ What changed in each version, as a player sees it.
 - **English and Italian.** The game starts in your browser's or system's language, and Settings has a Language row to switch at any time. Every line of the story, the menus and the battles is translated.
 - **Evening, night and morning.** Outdoors the colours change through the day: warm at dusk, cool at night with amber pools under lamps and windows, golden at dawn. Each hour moves into the next minute by minute. Your lantern now lights only the dark places.
 - **A new side panel** on the right, with the time, the party's bars and portraits, the current quest, a framed map and buttons you can click.
+- **Save online.** The online version keeps your saves and settings in the browser you play in, and saves the moment you close the tab. Export saves and Import saves in Settings move them to a file and back, to keep a copy or carry a game to another computer.
+- **Older saves keep working.** If a map changes between versions, a saved party is moved to the matching place, and a save that stands somewhere gone or blocked starts at the last inn instead of stopping the game.
 - **Thornwick in spring**, with lighter cobbles, a wheat field in waving rows held by a fence, and a round pond. The bridge over the Vale river rests on both banks.
 
 ## 0.1.1 (2026-12-18)
