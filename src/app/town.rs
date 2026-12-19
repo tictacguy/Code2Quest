@@ -43,7 +43,7 @@ impl Prompt {
         Prompt {
             title: title.into(),
             text,
-            options: vec![yes.into(), "No".into()],
+            options: vec![yes.into(), crate::lang::tr("No").into()],
             cursor: 0,
             kind,
         }

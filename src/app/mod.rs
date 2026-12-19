@@ -23,6 +23,7 @@ use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
+use crate::lang::{self, Lang};
 use crate::persistence::Store;
 use crate::render::Art;
 use crate::rng::Rng;
@@ -53,11 +54,22 @@ pub struct Ctx {
     /// Why saving is unavailable, shown on the title screen.
     pub store_error: Option<String>,
     pub dir: Option<PathBuf>,
+    /// The language the content and the interface are in now.
+    pub lang: Lang,
+    /// The system's or the browser's language, used when the setting is `auto`.
+    pub system_lang: Lang,
+    /// The interface text of `lang`.
+    pub strings: &'static lang::Strings,
 }
 
 impl Ctx {
     pub fn new(art: Art, content: Content, settings: Settings, keys: Keymap) -> Ctx {
-        Ctx {
+        let lang = content.lang;
+        let strings = match lang {
+            Lang::En => lang::english(),
+            _ => lang::strings(lang, &Self::assets()),
+        };
+        let ctx = Ctx {
             art,
             content,
             theme: Theme,
@@ -66,7 +78,19 @@ impl Ctx {
             store: None,
             store_error: None,
             dir: None,
-        }
+            lang,
+            system_lang: Lang::En,
+            strings,
+        };
+        ctx.enter_lang();
+        ctx
+    }
+
+    fn assets() -> crate::assets::Assets {
+        crate::assets::Assets::load().unwrap_or_else(|e| {
+            tracing::warn!("content folder: {e}; using the built-in content");
+            crate::assets::Assets::embedded()
+        })
     }
 
     /// Load assets and content, then settings, keys and saves from the data folder (or none,
@@ -74,8 +98,9 @@ impl Ctx {
     pub fn boot(dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
         let assets = crate::assets::Assets::load().map_err(|e| vec![format!("content: {e}")])?;
         let art = Art::load(&assets).map_err(|e| vec![e])?;
-        let content = Content::load(&assets, &art)?;
         let settings = Settings::load(dir.as_deref());
+        // The system's language is told later (`set_system_lang`), so `auto` starts in English.
+        let content = Content::load_lang(&assets, &art, settings.lang(Lang::En))?;
         let keys = match &dir {
             Some(d) => Keymap::load(d),
             None => Keymap::parse(Keymap::default_text()).map_err(|e| vec![e])?,
@@ -97,6 +122,42 @@ impl Ctx {
     pub fn set_settings(&mut self, s: Settings) {
         s.save(self.dir.as_deref());
         self.settings = s;
+        self.apply_language();
+    }
+
+    /// Use this thread for the game in `lang`: `tr` answers in it.
+    pub fn enter_lang(&self) {
+        lang::enter(self.lang, self.strings);
+    }
+
+    /// The system's or the browser's language; it counts when the setting is `auto`.
+    pub fn set_system_lang(&mut self, l: Lang) {
+        self.system_lang = l;
+        self.apply_language();
+    }
+
+    /// Switch content and interface to the language the settings ask for, if it changed.
+    /// Content that does not load in it (a broken translation) leaves the language as it is.
+    pub fn apply_language(&mut self) {
+        let want = self.settings.lang(self.system_lang);
+        if want == self.lang {
+            return;
+        }
+        let assets = Self::assets();
+        match Content::load_lang(&assets, &self.art, want) {
+            Ok(content) => {
+                self.content = content;
+                self.strings = lang::strings(want, &assets);
+                self.lang = want;
+            }
+            Err(errors) => {
+                for e in errors.iter().take(5) {
+                    tracing::error!("{e}");
+                }
+                tracing::error!("the game stays in {}", self.lang.name());
+            }
+        }
+        self.enter_lang();
     }
 }
 
@@ -460,6 +521,7 @@ pub struct App {
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
+        ctx.enter_lang();
         let title = title::Title::new(&ctx);
         App {
             ctx,
@@ -480,6 +542,7 @@ impl App {
 
     pub fn key(&mut self, key: KeyEvent) {
         use crate::key::KeyEventKind;
+        self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
             self.release(key);
             return;
@@ -528,11 +591,13 @@ impl App {
 
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
+        self.ctx.enter_lang();
         let key = KeyEvent::from(crate::key::KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
     pub fn tick(&mut self) {
+        self.ctx.enter_lang();
         self.frame += 1;
         if let Some(s) = self.session.as_mut() {
             s.frames += 1;
@@ -584,6 +649,7 @@ impl App {
     }
 
     pub fn render(&self, buf: &mut Buffer, area: Rect) {
+        self.ctx.enter_lang();
         let t = &self.ctx.theme;
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);

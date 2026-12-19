@@ -14,6 +14,7 @@ pub mod field;
 pub mod game;
 pub mod input;
 pub mod key;
+pub mod lang;
 pub mod persistence;
 pub mod render;
 pub mod rng;

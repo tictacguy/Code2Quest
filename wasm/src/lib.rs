@@ -7,6 +7,7 @@
 //! a message into the buffer `c2q_inbox` returns and reads a frame from `c2q_frame_ptr`.
 
 use code2quest::app::{App, Ctx};
+use code2quest::lang::Lang;
 use code2quest::web::Screen;
 use code2quest::web::proto::{MAX_INPUT, parse_input};
 use std::cell::RefCell;
@@ -29,12 +30,15 @@ fn with_game<T>(default: T, f: impl FnOnce(&mut Game) -> T) -> T {
     GAME.with(|g| g.borrow_mut().as_mut().map(f).unwrap_or(default))
 }
 
-/// Load the content and show the title screen. Returns 1, or 0 if the content does not load.
+/// Load the content and show the title screen. `italian` is 1 when the browser's language is
+/// Italian: the game starts in it, and the player can change it in the settings for the rest
+/// of the visit. Returns 1, or 0 if the content does not load.
 #[unsafe(no_mangle)]
-pub extern "C" fn c2q_start() -> u32 {
+pub extern "C" fn c2q_start(italian: u32) -> u32 {
     let Ok(mut ctx) = Ctx::boot(None) else {
         return 0;
     };
+    ctx.set_system_lang(if italian == 1 { Lang::It } else { Lang::En });
     ctx.store_error = Some(SAVING_OFF.into());
     let app = App::new(ctx);
     GAME.with(|g| {

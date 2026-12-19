@@ -1,6 +1,7 @@
 //! Player settings, stored as `settings.toml` in the data folder. Defaults come from
 //! `config/default.toml`.
 
+use crate::lang::Lang;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -12,6 +13,8 @@ pub struct Settings {
     pub effects: bool,
     /// At most this many game days pass while the game is closed (0 turns it off).
     pub days_away: u32,
+    /// `auto` (the system's or browser's language), or a language code (`en`, `it`).
+    pub language: String,
 }
 
 pub const DEFAULTS: &str = include_str!("../../config/default.toml");
@@ -23,6 +26,7 @@ impl Default for Settings {
             battle_speed: "normal".into(),
             effects: true,
             days_away: 3,
+            language: "auto".into(),
         }
     }
 }
@@ -31,6 +35,7 @@ impl Default for Settings {
 pub const TEXT_SPEEDS: [&str; 4] = ["slow", "normal", "fast", "instant"];
 pub const BATTLE_SPEEDS: [&str; 3] = ["slow", "normal", "fast"];
 pub const DAYS_AWAY: [u32; 4] = [0, 1, 3, 7];
+pub const LANGUAGES: [&str; 3] = ["auto", "en", "it"];
 /// Real time away that counts as one game day of the world moving on.
 pub const AWAY_SECONDS_PER_DAY: u64 = 8 * 3600;
 
@@ -70,6 +75,7 @@ impl Settings {
         }
         pick(&mut self.text_speed, &TEXT_SPEEDS, "normal");
         pick(&mut self.battle_speed, &BATTLE_SPEEDS, "normal");
+        pick(&mut self.language, &LANGUAGES, "auto");
         if !DAYS_AWAY.contains(&self.days_away) {
             self.days_away = 3;
         }
@@ -80,6 +86,11 @@ impl Settings {
     /// never more than the player allows.
     pub fn days_for(&self, seconds: u64) -> u64 {
         (seconds / AWAY_SECONDS_PER_DAY).min(u64::from(self.days_away))
+    }
+
+    /// The language chosen, or `system` when the choice is `auto`.
+    pub fn lang(&self, system: Lang) -> Lang {
+        Lang::parse(&self.language).unwrap_or(system)
     }
 
     /// Characters revealed per frame in dialogue.

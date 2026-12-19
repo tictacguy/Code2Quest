@@ -27,8 +27,17 @@ fn prompt(task: &str, data: Value, format: &str, max_tokens: u32, temperature: f
         "<data>\n{}\n</data>\nTask: {task}\nAnswer with JSON exactly like: {format}",
         serde_json::to_string_pretty(&data).unwrap_or_default()
     );
+    // The model writes in the language the game is in; the cache key follows, so a line
+    // written in one language is never shown in the other.
+    let system = match crate::lang::current() {
+        crate::lang::Lang::It => format!(
+            "{RULES} Write in natural Italian instead of English, and keep the names of people \
+             and places as they are."
+        ),
+        _ => RULES.into(),
+    };
     Prompt {
-        system: RULES.into(),
+        system,
         user,
         max_tokens,
         temperature,
@@ -444,6 +453,16 @@ mod tests {
             "grateful|You helped."
         );
         assert!(valid_reaction(r#"{"reaction":"very happy indeed","reason":"x"}"#).is_err());
+    }
+
+    #[test]
+    fn the_model_writes_in_the_game_language() {
+        let ask = || prompt("Do the task.", json!({}), "{}", 50, 0.5).system;
+        assert!(!ask().contains("Italian"));
+        crate::lang::enter(crate::lang::Lang::It, crate::lang::english());
+        let it = ask();
+        crate::lang::enter(crate::lang::Lang::En, crate::lang::english());
+        assert!(it.contains("natural Italian"));
     }
 
     #[test]

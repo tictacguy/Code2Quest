@@ -27,6 +27,7 @@ src/
   persistence/     SQLite saves, migrations, the data folder; offline.rs stands in online
   ai/              optional model: providers, orchestrator, prompts and answer checks
   events.rs        facts about what happened, handed to the systems that care
+  lang.rs          languages: the one in use and the interface text in it
   rng.rs           the one deterministic random generator
   bin/c2q-art.rs   developer tool: renders sprites, tiles and screens to PNG
 wasm/              the online version: the game compiled to WebAssembly (crate c2q-web)
@@ -72,6 +73,15 @@ Maps are drawn in four layers (the contract is in `docs/ART_GUIDE.md`, "Maps in 
 4. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests. Roofs and treetops in front of the hero hide it, as they hide anything else: that is what gives the map its depth. Roof tiles are walkable and join the sort standing at the foot of their walls, so the party can walk behind a house and disappear under its roof; only walls, doors and windows block. Wandering NPCs stay off roofs. `tests/roofs.rs` checks that every roof can be reached on foot and that the row behind every house can too. Indoors, everything outside the room is black.
 
 Light is a second pass over the finished canvas. Dark maps and night outdoors darken everything towards ink, then add back warm light around each light source (lamps, windows, hearths, torches, the party's lantern) with a soft four-step falloff.
+
+## Languages
+
+The game is written in English and can also be played in Italian, chosen in the settings (`auto` follows the system's language on a computer and the browser's online). Data and code are translated separately:
+
+- **Data.** `data/lang/it/` mirrors `data/` with only ids and text: `data/lang/it/npcs/thornwick.toml` translates `data/npcs/thornwick.toml`. `Content::load_lang` lays each translation over its English file before reading it (`content::overlay`): tables match by key, lists of tables by `id` or else by position, and a string or a list of strings replaces the English. Only the keys in `overlay::TEXT_KEYS` can be translated, ids never change and `{placeholders}` must stay, so a translation cannot alter how the game plays. Whatever is missing stays in English, and `--check` loads every language and says how many texts are left.
+- **Code.** A sentence in the code goes through `lang::tr("New Game")`, or `lang::trf` when it has `{placeholders}`. The English is its own key in `data/lang/it/ui.toml`. A test fails when that file translates a sentence the code no longer asks for, and `C2Q_LANG_KEYS=file cargo test --test lang` writes the ones still missing.
+
+The language in use belongs to the thread that runs the game: `App` sets it each time it ticks, draws or takes a key. Changing it in the settings reloads the content in the new language at once; the game in progress keeps going, since it refers to content by id. When the language is Italian, the optional model is asked to write in Italian too.
 
 ## The daily step
 

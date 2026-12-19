@@ -7,6 +7,7 @@ use super::{App, Flow, Mode, view};
 use crate::content::script::QuestPhase;
 use crate::content::{ItemKind, SkillKind, Slot, Target};
 use crate::input::Act;
+use crate::lang::{Lang, tr, trf};
 use crate::render::{Canvas, Rgb};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -31,23 +32,28 @@ pub enum Page {
     Save,
 }
 
-const MAIN: [(&str, Option<Page>); 15] = [
-    ("Items", Some(Page::Items)),
-    ("Equipment", Some(Page::Equip)),
-    ("Skills", Some(Page::Skills)),
-    ("Status", Some(Page::Status)),
-    ("Formation", Some(Page::Formation)),
-    ("Quests", Some(Page::Quests)),
-    ("Codex", Some(Page::Codex)),
-    ("Bestiary", Some(Page::Bestiary)),
-    ("People", Some(Page::People)),
-    ("World", Some(Page::World)),
-    ("Map", Some(Page::Map)),
-    ("Save", Some(Page::Save)),
-    ("Settings", None),
-    ("Keys", None),
-    ("Quit to title", None),
-];
+/// The main menu: what each entry is (the English word), its label and its page.
+const MAIN_LEN: usize = 15;
+
+fn main_entries() -> [(&'static str, &'static str, Option<Page>); MAIN_LEN] {
+    [
+        ("Items", tr("Items"), Some(Page::Items)),
+        ("Equipment", tr("Equipment"), Some(Page::Equip)),
+        ("Skills", tr("Skills"), Some(Page::Skills)),
+        ("Status", tr("Status"), Some(Page::Status)),
+        ("Formation", tr("Formation"), Some(Page::Formation)),
+        ("Quests", tr("Quests"), Some(Page::Quests)),
+        ("Codex", tr("Codex"), Some(Page::Codex)),
+        ("Bestiary", tr("Bestiary"), Some(Page::Bestiary)),
+        ("People", tr("People"), Some(Page::People)),
+        ("World", tr("World"), Some(Page::World)),
+        ("Map", tr("Map"), Some(Page::Map)),
+        ("Save", tr("Save"), Some(Page::Save)),
+        ("Settings", tr("Settings"), None),
+        ("Keys", tr("Keys"), None),
+        ("Quit to title", tr("Quit to title"), None),
+    ]
+}
 
 /// A second choice inside a page (who gets the herb, which piece of gear).
 #[derive(Clone, Debug, PartialEq)]
@@ -89,7 +95,10 @@ impl Menu {
     pub fn open(_app: &App, page: Page) -> Menu {
         Menu {
             page,
-            main_cursor: MAIN.iter().position(|(_, p)| *p == Some(page)).unwrap_or(0),
+            main_cursor: main_entries()
+                .iter()
+                .position(|(_, _, p)| *p == Some(page))
+                .unwrap_or(0),
             cursor: 0,
             member: 0,
             sub: Sub::None,
@@ -185,12 +194,10 @@ impl Menu {
         let party_n = app.session.as_ref().unwrap().g.party.len();
         match self.page {
             Page::Main => match act {
-                Some(Act::Up) => {
-                    self.main_cursor = (self.main_cursor + MAIN.len() - 1) % MAIN.len()
-                }
-                Some(Act::Down) => self.main_cursor = (self.main_cursor + 1) % MAIN.len(),
+                Some(Act::Up) => self.main_cursor = (self.main_cursor + MAIN_LEN - 1) % MAIN_LEN,
+                Some(Act::Down) => self.main_cursor = (self.main_cursor + 1) % MAIN_LEN,
                 Some(Act::Confirm) => {
-                    let (label, page) = MAIN[self.main_cursor];
+                    let (label, _, page) = main_entries()[self.main_cursor];
                     if let Some(p) = page {
                         self.page = p;
                         self.cursor = 0;
@@ -201,12 +208,12 @@ impl Menu {
                             "Keys" => app.queue.push(Mode::Card(super::explore::help_card(app))),
                             _ => app.queue.push(Mode::Prompt(Prompt::yes_no(
                                 PromptKind::QuitTitle,
-                                "Quit",
+                                tr("Quit"),
                                 vec![
-                                    "Return to the title screen?".into(),
-                                    "The game is saved to the autosave slot first.".into(),
+                                    tr("Return to the title screen?").into(),
+                                    tr("The game is saved to the autosave slot first.").into(),
                                 ],
-                                "Quit to title",
+                                tr("Quit to title"),
                             ))),
                         }
                     }
@@ -416,19 +423,19 @@ impl Menu {
         let h = area.height.min(32);
         let rect = ui::centered(area, w, h);
         let title = match self.page {
-            Page::Main => "Menu",
-            Page::Items => "Items",
-            Page::Equip => "Equipment",
-            Page::Skills => "Skills",
-            Page::Status => "Status",
-            Page::Formation => "Formation",
-            Page::Quests => "Quests",
-            Page::Codex => "Codex",
-            Page::Bestiary => "Bestiary",
-            Page::People => "People",
-            Page::World => "World",
-            Page::Map => "Map",
-            Page::Save => "Save",
+            Page::Main => tr("Menu"),
+            Page::Items => tr("Items"),
+            Page::Equip => tr("Equipment"),
+            Page::Skills => tr("Skills"),
+            Page::Status => tr("Status"),
+            Page::Formation => tr("Formation"),
+            Page::Quests => tr("Quests"),
+            Page::Codex => tr("Codex"),
+            Page::Bestiary => tr("Bestiary"),
+            Page::People => tr("People"),
+            Page::World => tr("World"),
+            Page::Map => tr("Map"),
+            Page::Save => tr("Save"),
         };
         let inner = t.frame(buf, rect, title);
         let body = Rect::new(
@@ -456,9 +463,9 @@ impl Menu {
         let hint = if self.note.is_empty() {
             match self.page {
                 Page::Equip | Page::Skills | Page::Status => {
-                    "Left/Right: party member   Esc: back".to_string()
+                    tr("Left/Right: party member   Esc: back").to_string()
                 }
-                _ => "Enter: choose   Esc: back".to_string(),
+                _ => tr("Enter: choose   Esc: back").to_string(),
             }
         } else {
             self.note.clone()
@@ -527,9 +534,9 @@ impl Menu {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let (l, r) = Self::split(area, 20);
-        let rows: Vec<(String, String, bool)> = MAIN
+        let rows: Vec<(String, String, bool)> = main_entries()
             .iter()
-            .map(|(n, _)| (n.to_string(), String::new(), true))
+            .map(|(_, n, _)| (n.to_string(), String::new(), true))
             .collect();
         self.list(app, buf, l, &rows, self.main_cursor);
         let mut lines = vec![];
@@ -1531,19 +1538,34 @@ fn bestiary(app: &App) -> Vec<String> {
         .collect()
 }
 
+/// A speed setting as the player reads it.
+fn speed_name(speed: &str) -> &'static str {
+    match speed {
+        "slow" => tr("slow"),
+        "fast" => tr("fast"),
+        "instant" => tr("instant"),
+        _ => tr("normal"),
+    }
+}
+
 /// The settings screen.
 pub struct SettingsUi {
     cursor: usize,
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: [&str; 5] = [
-    "Text speed",
-    "Battle speed",
-    "Effects",
-    "World while away",
-    "AI",
-];
+const SETTINGS_ROWS: usize = 6;
+
+fn settings_labels() -> [&'static str; SETTINGS_ROWS] {
+    [
+        tr("Text speed"),
+        tr("Battle speed"),
+        tr("Effects"),
+        tr("World while away"),
+        tr("Language"),
+        tr("AI"),
+    ]
+}
 
 impl SettingsUi {
     pub fn new(full_screen: bool) -> SettingsUi {
@@ -1554,14 +1576,12 @@ impl SettingsUi {
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
-        let n = SETTINGS_ROWS.len();
+        let n = SETTINGS_ROWS;
         match act {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm)
-                if self.cursor == SETTINGS_ROWS.len() - 1 =>
-            {
+            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == SETTINGS_ROWS - 1 => {
                 app.queue
                     .push(Mode::AiSettings(super::aisettings::AiSettings::new(
                         self.full_screen,
@@ -1574,6 +1594,7 @@ impl SettingsUi {
                     0 => s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d),
                     1 => s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d),
                     2 => s.effects = !s.effects,
+                    4 => s.language = settings::cycle(&s.language, &settings::LANGUAGES, d),
                     _ => {
                         let i = settings::DAYS_AWAY
                             .iter()
@@ -1596,29 +1617,39 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, 9);
-        let inner = t.frame(buf, rect, "Settings");
+        let rect = ui::centered(area, 60, 10);
+        let inner = t.frame(buf, rect, tr("Settings"));
+        let language = match Lang::parse(&s.language) {
+            Some(l) => l.name().to_string(),
+            None => trf(
+                "Auto ({language})",
+                &[("language", app.ctx.system_lang.name())],
+            ),
+        };
         let values = [
-            s.text_speed.clone(),
-            s.battle_speed.clone(),
-            if s.effects { "on".into() } else { "off".into() },
+            speed_name(&s.text_speed).to_string(),
+            speed_name(&s.battle_speed).to_string(),
+            if s.effects { tr("on") } else { tr("off") }.to_string(),
             match s.days_away {
-                0 => "off".into(),
-                1 => "up to 1 day".into(),
-                n => format!("up to {n} days"),
+                0 => tr("off").to_string(),
+                1 => tr("up to 1 day").to_string(),
+                n => trf("up to {n} days", &[("n", &n.to_string())]),
             },
+            language,
             app.ai.status(),
         ];
-        for (k, (label, value)) in SETTINGS_ROWS.iter().zip(values).enumerate() {
-            let mut line = t.row(format!("{label:<16}"), k == self.cursor, true);
+        let labels = settings_labels();
+        let w = labels.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 2;
+        for (k, (label, value)) in labels.iter().zip(values).enumerate() {
+            let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
             line.spans
                 .push(Span::styled(format!("◂ {value} ▸"), t.accent()));
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
         buf.set_stringn(
             inner.x,
-            inner.y + 6,
-            "Left/Right to change. Saved automatically.",
+            inner.y + SETTINGS_ROWS as u16 + 1,
+            tr("Left/Right to change. Saved automatically."),
             inner.width as usize,
             t.dim(),
         );
