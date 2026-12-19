@@ -23,7 +23,7 @@ certainty = "observation"
 id = "thornwick"
 section = "Places"
 title = "Thornwick"
-text = "A village of barley, hedges and slow talk at the heart of the Vale. It grew up around a chapel that once served the Archive's scribes. The statue in the square is one of them, and the barley at its feet is a habit nobody can explain."
+text = "A village of barley, hedges and slow talk at the heart of the Vale. It grew up around a hot spring that the Archive's scribes walled in and warmed their hands at, now the Warmwell. The statue in the square is one of them, and the barley at its feet is a habit nobody can explain."
 
 [[entry]]
 id = "sunken_archive"
@@ -35,7 +35,7 @@ text = "A library sunk into the hills north of the river, built by scribes who s
 id = "lantern_stone"
 section = "Artifacts"
 title = "The Lantern Stone"
-text = "A crystal with the rune LUX caught inside it like a fly in amber, kept in Thornwick's chapel for as long as there has been a chapel. Maelis says it is the key the scribes left behind for whoever would one day need the Archive again."
+text = "A crystal with the rune LUX caught inside it like a fly in amber, kept at Thornwick's Warmwell for as long as the baths have stood. Maelis says it is the key the scribes left behind for whoever would one day need the Archive again."
 
 [[entry]]
 id = "tidewright"

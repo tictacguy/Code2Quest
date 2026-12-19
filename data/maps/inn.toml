@@ -10,30 +10,46 @@ exit = { at = [0, 0], to = "thornwick", pos = [5, 7] }
 
 grid = '''
 ##############
-#o##[[##[[##o#
+#BBBB#<o#&##o#
+#0,,,0.h123h.#
+#x{=}x..789.P#
+#.........b.b#
 #............#
-#.====....b..#
-#.........b..#
-#.nh..nh.....#
-#..........&.#
-#0x..........#
-#......_.....#
+#hThhTh......#
+#.........hTh#
+#0x...._....P#
 #######_######
 '''
 
 [legend]
 "#" = "wall_wood"
 "&" = "hearth"
+"," = "floor_stone"
 "." = "floor_wood"
 "0" = "barrel"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"<" = "stairs_wood_up"
 "=" = "counter"
-"[" = "shelf"
+"B" = "shelf_bottles"
+"P" = "plant"
+"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "h" = "chair"
-"n" = "table"
 "o" = "window"
 "x" = "crate"
+"{" = "counter_l"
+"}" = "counter_r"
+
+[[warps]]
+at = [6, 1]
+to = "inn_upstairs"
+pos = [6, 5]
 
 [[npcs]]
 npc = "marta"
@@ -47,5 +63,5 @@ when = ["time:night"]
 
 [[npcs]]
 npc = "villager_bram"
-at = [5, 6]
+at = [3, 7]
 when = ["time:night"]

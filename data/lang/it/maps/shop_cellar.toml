@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/shop_cellar.toml. Solo id e testi: il resto viene dal file inglese.
+id = "shop_cellar"
+name = "La cantina di Pell"
+region = "Valle di Thornwick"

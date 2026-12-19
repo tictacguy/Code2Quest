@@ -1,120 +1,120 @@
 # Italiano, sopra data/spells.toml. Solo id e testi: il resto viene dal file inglese.
 [[skill]]
 id = "ember_weave"
-name = "Trama di brace"
-description = "Una sola parola, IGNIS. Un nodo di fuoco scagliato contro un nemico."
-verb = "{user} traccia IGNIS e scaglia un nodo di fuoco!"
+name = "Favilla"
+description = "Basta una parola, IGNIS, e una scintilla vola contro un nemico."
+verb = "{user} traccia IGNIS e lancia una favilla!"
 
 [[skill]]
 id = "tide_lash"
-name = "Frusta di marea"
-description = "AQUA tira fuori dall'aria una frusta d'acqua fredda."
-verb = "{user} traccia AQUA e una frusta d'acqua di mare schiocca su {target}!"
+name = "Risacca"
+description = "AQUA richiama l'onda e la rovescia su un nemico."
+verb = "{user} traccia AQUA e un'onda fredda si abbatte su {target}!"
 
 [[skill]]
 id = "gale_thread"
-name = "Filo di burrasca"
-description = "Un filo sottile e affilato tessuto con VENTUS. Taglia come il fil di ferro."
-verb = "{user} traccia VENTUS e un filo di vento sferza {target}!"
+name = "Refolo"
+description = "Un soffio di VENTUS, sottile e tagliente come il fil di ferro."
+verb = "{user} traccia VENTUS e un refolo tagliente investe {target}!"
 
 [[skill]]
 id = "quarry_spike"
-name = "Spuntone di cava"
-description = "Con TERRA si chiede al terreno una sola pietra aguzza."
-verb = "{user} traccia TERRA e uno spuntone di pietra erompe sotto {target}!"
+name = "Scheggia"
+description = "Con TERRA si chiede al terreno una pietra sola, ma appuntita."
+verb = "{user} traccia TERRA e una scheggia di roccia spunta sotto {target}!"
 
 [[skill]]
 id = "mending_word"
-name = "Parola che risana"
+name = "Sollievo"
 description = "VITA, a bassa voce. Chiude le ferite di un alleato."
 verb = "{user} pronuncia VITA su {target}."
 
 [[skill]]
 id = "lantern_glare"
-name = "Bagliore di lanterna"
+name = "Lampo"
 description = "LUX nella sua forma più semplice: un lampo accecante. Brucia le creature dell'oscurità."
 verb = "{user} alza una mano e LUX divampa!"
 
 [[skill]]
 id = "velvet_hush"
-name = "Silenzio di velluto"
-description = "UMBRA come un panno scuro e morbido sugli occhi. Può addormentare un nemico."
-verb = "{user} stende UMBRA come una tenda su {target}..."
+name = "Ninnananna"
+description = "UMBRA scende sugli occhi come un panno scuro e morbido. Può addormentare un nemico."
+verb = "{user} stende UMBRA su {target}, piano piano..."
 
 [[skill]]
 id = "iron_sinew"
-name = "Nervi di ferro"
+name = "Tempra"
 description = "Infonde FORTIS nelle braccia di un alleato. Aumenta l'attacco."
 verb = "{user} infonde FORTIS nelle braccia di {target}."
 
 [[skill]]
 id = "grave_whisper"
-name = "Sussurro di tomba"
+name = "Soffio funebre"
 description = "MORT, a mezza voce. Per un attimo il bersaglio sente addosso il peso degli anni."
 verb = "{user} sussurra MORT e {target} rabbrividisce."
 
 [[skill]]
 id = "slack_hours"
-name = "Ore lente"
+name = "Torpore"
 description = "Allenta TEMPUS intorno a un nemico, che si muove come nel miele."
 verb = "{user} allenta TEMPUS intorno a {target}."
 
 [[skill]]
 id = "clean_light"
-name = "Luce pulita"
+name = "Schiarita"
 description = "VITA e LUX insieme lavano via veleno, cecità, silenzio e sonno."
-verb = "{user} versa luce pulita su {target}."
+verb = "{user} passa una luce chiara su {target}."
 
 [[skill]]
 id = "soften_stone"
-name = "Pietra molle"
+name = "Sgretolo"
 description = "TERRA all'ombra di UMBRA. Armature e pelli diventano molli e fragili."
 verb = "{user} intreccia TERRA sotto UMBRA; la pelle di {target} si fa gessosa."
 
 [[skill]]
 id = "forge_flame"
-name = "Fiamma di forgia"
+name = "Fucina"
 description = "IGNIS con la tempra di FORTIS. Un getto di fuoco incandescente contro un nemico."
 verb = "{user} lega IGNIS con FORTIS. Un fuoco bianco ruggisce contro {target}!"
 
 [[skill]]
 id = "lantern_bulwark"
-name = "Baluardo di lanterna"
+name = "Baluardo"
 description = "Un muro di luce ferma intorno al gruppo. Aumenta la difesa."
 verb = "{user} solleva insieme LUX e FORTIS; la luce si posa su tutti come un'armatura."
 
 [[skill]]
 id = "wildfire_gust"
-name = "Raffica d'incendio"
+name = "Vampata"
 description = "VENTUS porta IGNIS su tutti i nemici."
 verb = "{user} affida IGNIS a VENTUS. Il fuoco spazza il campo!"
 
 [[skill]]
 id = "rain_of_mending"
-name = "Pioggia che risana"
+name = "Pioggia buona"
 description = "AQUA porta con sé VITA. Una pioggia tiepida che cura tutto il gruppo."
 verb = "{user} chiama una pioggia tiepida di VITA sul gruppo."
 
 [[skill]]
 id = "squall_knot"
-name = "Nodo di tempesta"
-description = "AQUA e VENTUS annodati in una piccola tempesta furiosa."
+name = "Groppo"
+description = "AQUA e VENTUS legati stretti: una piccola tempesta che si scatena sui nemici."
 verb = "{user} lega AQUA a VENTUS. Una burrasca si abbatte sui nemici!"
 
 [[skill]]
 id = "second_breath"
-name = "Secondo respiro"
+name = "Secondo fiato"
 description = "VITA chiama, ANIMA risponde. Riporta in battaglia un alleato a terra con metà della salute."
 verb = "{user} richiama {target} con VITA e ANIMA..."
 
 [[skill]]
 id = "quickened_hour"
-name = "Ora svelta"
+name = "Passo lesto"
 description = "Si stringe TEMPUS, con VENTUS alle spalle. Il gruppo si muove prima del pensiero."
 verb = "{user} stringe TEMPUS. L'aria vibra."
 
 [[skill]]
 id = "reshape"
-name = "Rimodella"
+name = "Mutaforma"
 description = "MUTATIO piega TERRA: gli artigli diventano argilla. Riduce di molto l'attacco."
 verb = "{user} piega TERRA con MUTATIO; gli artigli di {target} si ammorbidiscono."

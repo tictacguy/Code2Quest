@@ -848,7 +848,7 @@ impl BattleUi {
         );
         let panel = Rect::new(area.x, scene.bottom(), area.width, panel_h.min(area.height));
         let mut c = self.scene_canvas(app, scene);
-        app.reveal_scene(&mut c);
+        app.fade_scene(&mut c);
         app.surface.paint(buf, scene, &c);
         let party_w = 44.min(area.width / 2);
         let left = Rect::new(panel.x, panel.y, panel.width - party_w, panel.height);

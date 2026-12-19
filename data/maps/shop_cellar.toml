@@ -1,0 +1,30 @@
+# The cellar under Pell's provisions: barrels, crates and jars kept cool.
+
+id = "shop_cellar"
+name = "Pell's Cellar"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+
+grid = '''
+WWWWWWWWWW
+W<0x00[[0W
+W,,,,,,,,W
+W,0x,,x0,W
+W,,,,,,,,W
+Wx0,,,,0xW
+WWWWWWWWWW
+'''
+
+[legend]
+"," = "floor_stone"
+"0" = "barrel"
+"<" = "stairs_wood_up"
+"W" = "wall_stone"
+"[" = "shelf"
+"x" = "crate"
+
+[[warps]]
+at = [1, 1]
+to = "shop"
+pos = [2, 4]

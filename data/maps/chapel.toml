@@ -1,7 +1,7 @@
-# The Chapel of the Lantern.
+# The Warmwell: Thornwick's bathhouse, built over a hot spring, with VITA cut into the basin.
 
 id = "chapel"
-name = "Chapel of the Lantern"
+name = "The Warmwell"
 kind = "interior"
 region = "Thornwick Vale"
 music = "town"
@@ -9,28 +9,41 @@ exit = { at = [0, 0], to = "thornwick", pos = [26, 7] }
 
 grid = '''
 WWWWWWWWWWWWW
-WoWWWWWWWWWoW
-WL....A....LW
+WoWWWW*WWWWoW
+W|.........|W
+W.........l.W
+WP...(^)...PW
+W....{v}....W
 W...........W
-W..===.===..W
-W...........W
-W..===.===..W
-W...........W
-W..===.===..W
-Wu.........uW
+W.nn.....nn.W
+WP...123...PW
+W....789....W
 W.....__....W
 WWWWWW_WWWWWW
 '''
 
 [legend]
-"." = "floor_wood"
-"=" = "pew"
-"A" = "altar"
-"L" = "lamp"
+"(" = "bath_tl"
+")" = "bath_tr"
+"*" = "niche_lantern"
+"." = "floor_stone"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"P" = "plant"
 "W" = "wall_stone"
+"^" = "bath_t"
 "_" = "rug"
+"l" = "lectern"
+"n" = "bench"
 "o" = "window"
-"u" = "pot"
+"v" = "bath_b"
+"{" = "bath_bl"
+"|" = "towel_rack"
+"}" = "bath_br"
 
 [[npcs]]
 npc = "maelis"
@@ -39,9 +52,9 @@ facing = "down"
 
 [[npcs]]
 npc = "fenn"
-at = [9, 3]
+at = [10, 2]
 facing = "down"
 
 [[signs]]
 at = [3, 1]
-text = ["A worn stone set into the wall, older than the rest of it. The letters are in the scribes' neat hand: KEEP THE LIGHT FOR THOSE WHO COME TO READ.", "Underneath, newer and much cruder: AND FOR EVERYONE ELSE. The first keepers of the chapel did not agree with the scribes about everything."]
+text = ["A worn stone set into the wall, older than the rest of it. The letters are in the scribes' neat hand: KEEP THE LIGHT FOR THOSE WHO COME TO READ.", "Underneath, newer and much cruder: AND FOR EVERYONE ELSE. The first keepers of the baths did not agree with the scribes about everything."]
