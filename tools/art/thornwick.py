@@ -216,24 +216,29 @@ def sheep_pen():
 
 
 # ---------- Nell's jetty on the pond ----------
-# A pier that runs east to west: planks laid across it, a kerb on the north edge and a beam
-# along its front. The north side has a hand rail on posts standing on the deck's edge; the
+# A pier that runs east to west: boards laid along it, seen from above, a thin dark edge
+# and a narrow beam along its front. The north side has a hand rail on posts standing on the deck's edge; the
 # south side, in the water, piles with a rope slung between them. Both are fence pieces, so
 # they join along the pier and end on a post. On the bank the planks rest on a stone abutment.
 def planks(g, x0, x1):
+    """Boards seen from above, laid along the jetty: four boards of 3 rows, pale on top, a
+    dark seam under each, butt joints staggered with a nail either side; a thin dark edge
+    above and a narrow beam face below."""
     r = random.Random(91)
-    knots = {k: r.randrange(3, 11) for k in range(5)}
     for x in range(x0, x1 + 1):
-        g[0][x], g[1][x], g[2][x] = 'm', 'n', 'U'            # the kerb
-        k = x % 4
-        for y in range(3, 12):
-            c = 'u' if k == 3 else 'n' if k == 0 else 'U'
-            if k == 1 and y == knots[x // 4]:
-                c = 'u'
-            if k in (1, 2) and y in (4, 10):
-                c = '2' if k == 1 else 'u'                   # nail heads over the joists
-            g[y][x] = c
-        g[12][x], g[13][x], g[14][x], g[15][x] = 'm', 'U', 'u', 'm'   # the front beam
+        g[0][x] = 'm'
+        for k in range(4):
+            y = 1 + 3 * k
+            butt = (5 + 7 * k) % 16
+            g[y][x], g[y + 1][x], g[y + 2][x] = 'n', 'n', 'U'
+            if x == butt:
+                g[y][x] = g[y + 1][x] = 'U'
+            elif abs(x - butt) == 1 and r.random() < .7:
+                g[y + 1][x] = 'u'                            # nails by the joint
+            elif r.random() < .06:
+                g[y][x] = 'Z'                                # a worn, sunlit patch
+        g[13][x], g[14][x] = 'U', 'm'
+        g[15][x] = '.'
 
 
 def dock_h():
@@ -279,23 +284,20 @@ def dock_h_shore():
 
 
 def dock_rail():
-    """North side: posts on the deck's edge, a hand rail and a lower rail between them."""
+    """North side: slim posts on the deck's edge and one thin hand rail across their tops."""
     post = grid(16, 16)
-    post[3][6:10] = list('mmmm')
-    post[4][6:10] = list('SnnU')
-    post[4][5] = post[4][10] = 'm'
-    for y in range(5, 16):
-        post[y][5:11] = list('mnUUum')
-    post[5][5:11] = list('mmmmmm')
+    post[6][6:10] = list('mmmm')
+    post[7][6:10] = list('mnUm')
+    for y in range(8, 16):
+        post[y][6:10] = list('mnum')
 
     def rails(x0, x1):
         g = grid(16, 16)
         for x in range(x0, x1 + 1):
-            g[4][x], g[5][x], g[6][x], g[7][x] = 'm', 'n', 'U', 'm'
-            g[10][x], g[11][x], g[12][x] = 'm', 'U', 'm'
+            g[6][x], g[7][x], g[8][x] = 'm', 'n', 'm'
         return g
-    return [('post', post), ('n', grid(16, 16)), ('e', rails(11, 15)), ('s', grid(16, 16)),
-            ('w', rails(0, 4))]
+    return [('post', post), ('n', grid(16, 16)), ('e', rails(10, 15)), ('s', grid(16, 16)),
+            ('w', rails(0, 5))]
 
 
 def dock_rope():
@@ -345,11 +347,11 @@ def sprites():
         (STRUCTURES, sprite_text('sheep_pen', 16, 16, sheep_pen(),
                                  'Woven hurdles between stakes: frames post n e s w, like fence.')),
         (TOWN, sprite_text('dock_h', 16, 16, dock_h(),
-                           'A jetty running east to west: planks across it, a kerb, a beam along its front.')),
+                           'A jetty running east to west: pale boards laid along it, a thin dark edge.')),
         (TOWN, sprite_text('dock_h_shore', 16, 16, dock_h_shore(),
                            'its landward end: the planks rest on a stone abutment')),
         (TOWN, sprite_text('dock_rail', 16, 16, dock_rail(),
-                           'Hand rail on the north edge of dock_h: frames post n e s w, like fence.')),
+                           'Thin hand rail on slim posts, north of dock_h: frames post n e s w, like fence.')),
         (TOWN, sprite_text('dock_rope', 16, 16, dock_rope(),
                            'Piles in the water south of dock_h, a rope slung between: frames as fence.')),
     ]
