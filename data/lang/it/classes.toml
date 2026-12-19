@@ -13,7 +13,7 @@ description = "Legge le antiche rune e le porta nel mondo come fuoco, acqua e ve
 
 [[class]]
 id = "priest"
-name = "Sacerdote"
+name = "Guaritore"
 role = "Guaritore"
 description = "Tiene in piedi il gruppo. Pronuncia le rune della vita e della luce, e quando le parole finiscono impugna la mazza."
 

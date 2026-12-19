@@ -7,7 +7,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 - **I nomi descrittivi si traducono**: titoli (Elder, Brother, Gran), luoghi che descrivono qualcosa (Sunken Archive, Hollow Wood), oggetti, nemici, abilità e incantesimi.
 - **Le rune non si traducono mai**: IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS e ANIMA restano in maiuscolo come sono.
 - **Al giocatore si dà del tu.** I PNG anziani o formali possono dare del voi a più persone, mai del lei.
-- **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Cappella della Lanterna").
+- **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Valle di Thornwick").
 - Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ".
 - I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. Nei dialoghi l'eroe non ha genere: si evitano aggettivi e participi riferiti al giocatore ("sei arrivato") e si gira la frase ("ce l'hai fatta", "eccoti qui").
 
@@ -73,7 +73,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Sunken Archive, Flooded Stacks | Archivio Sommerso, Scaffali allagati |
 | Sunken Archive, Deep Index | Archivio Sommerso, Indice profondo |
 | Archive Vault | Cripta dell'Archivio |
-| Chapel of the Lantern | Cappella della Lanterna |
+| The Warmwell | La Fonte |
 | Elder Hal's House | Casa dell'anziano Hal |
 | The Barley & Bell (locanda) | L'Orzo e la Campana |
 | Pell's Provisions & Brannock's Forge | Provviste di Pell e Forgia di Brannock |
@@ -88,11 +88,11 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Inglese | Italiano | Nota |
 |---|---|---|
 | Elder Hal | Anziano Hal | |
-| Brother Fenn | Fratello Fenn | |
+| Fenn | Fenn | |
 | Gran Ottilie | Nonna Ottilie | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Tobin, Pim, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
-| Chapel of the Lantern (fazione) | Cappella della Lanterna | |
+| The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |
 | The Mudscraps / a Mudscrap | i Fangorotti / un Fangorotto | goblin; fango + rottami |
 | Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
@@ -105,7 +105,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 |---|---|
 | Warrior | Guerriero |
 | Mage | Mago |
-| Priest | Sacerdote |
+| Healer | Guaritore |
 | Thief | Ladro |
 | Peddler | Mercante |
 | Brawler | Lottatore |
@@ -312,7 +312,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | A thornwolf pack on the high pasture | Un branco di lupi spinosi sul pascolo alto |
 | Grey blight in the barley | Ruggine grigia nell'orzo |
 | A trader's caravan came up the valley road | Una carovana di mercanti è salita per la strada della valle |
-| A night vigil at the Chapel of the Lantern | Veglia notturna alla Cappella della Lanterna |
+| Lamps all night at the Warmwell | Lampade accese tutta la notte alla Fonte |
 | A tremor in the Sunken Archive | Una scossa nell'Archivio Sommerso |
 | The Mudscraps are gathering | I Fangorotti si radunano |
 

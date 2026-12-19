@@ -17,7 +17,7 @@ description = "Una cassetta con il marchio PELL - THORNWICK. Dentro qualcosa tin
 [[item]]
 id = "gloomcap_cap"
 name = "Cappello di Cupofungo"
-description = "Un cappello di fungo viola e floscio. Sa di cantina. Fratello Fenn dice che estrae il veleno."
+description = "Un cappello di fungo viola e floscio. Sa di cantina. Fenn, alla Fonte, dice che estrae il veleno."
 
 [[item]]
 id = "copper_feather"

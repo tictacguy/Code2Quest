@@ -22,7 +22,7 @@ description = "La mastichi e fai una smorfia. Cura il veleno."
 [[item]]
 id = "clear_drops"
 name = "Collirio"
-description = "Collirio dell'orto della cappella. Cura la cecità."
+description = "Collirio dell'orto della Fonte. Cura la cecità."
 
 [[item]]
 id = "smelling_salts"

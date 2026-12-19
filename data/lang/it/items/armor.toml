@@ -12,7 +12,7 @@ description = "Strati di lino trapuntato. Ferma un coltello, quasi sempre. Manti
 [[item]]
 id = "lantern_robe"
 name = "Veste della Lanterna"
-description = "Una tunica della cappella con LUX ricamato in filo d'oro. La luce non lascia mai del tutto gli occhi di chi la indossa."
+description = "Una veste dei custodi dei bagni con LUX ricamato in filo d'oro. La luce non lascia mai del tutto gli occhi di chi la indossa."
 
 [[item]]
 id = "leather_jerkin"
