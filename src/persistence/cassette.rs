@@ -51,6 +51,16 @@ pub struct Restored {
     pub skipped: usize,
 }
 
+impl Restored {
+    /// For a file the player imports: the slots that did not read are dropped, not kept. Kept
+    /// slots are for the browser's own cassette (a game from a newer page); from a file they
+    /// would stay in the browser for good, unseen.
+    pub fn for_import(mut self) -> Restored {
+        self.shelf.kept.clear();
+        self
+    }
+}
+
 impl Shelf {
     pub fn list(&self) -> Vec<SlotInfo> {
         self.slots

@@ -606,15 +606,35 @@ impl App {
 
     /// Say how an import went: `n` saves taken, -2 for a file too big to read (over
     /// `cassette::MAX_CASSETTE`), or -1 for one that is not a cassette.
-    pub fn imported(&mut self, n: i32) {
-        self.toast(match n {
-            -2 => tr("That file is too big to be a save.").to_string(),
-            n if n < 0 => {
-                tr("That file is not a Code2Quest save. Nothing was changed.").to_string()
+    /// `skipped` is how many slots of the file could not be read and were left out.
+    pub fn imported(&mut self, n: i32, skipped: usize) {
+        let left_out = match skipped {
+            0 => String::new(),
+            1 => tr("1 could not be read and was left out.").to_string(),
+            m => trf(
+                "{m} could not be read and were left out.",
+                &[("m", &m.to_string())],
+            ),
+        };
+        self.toast(
+            match n {
+                -2 => tr("That file is too big to be a save.").to_string(),
+                n if n < 0 => {
+                    tr("That file is not a Code2Quest save. Nothing was changed.").to_string()
+                }
+                0 if skipped > 0 => {
+                    tr("No save in that file could be read. Nothing was changed.").to_string()
+                }
+                0 => tr("That file holds no saves. Nothing was changed.").to_string(),
+                1 => format!("{} {left_out}", tr("1 save imported.")),
+                n => format!(
+                    "{} {left_out}",
+                    trf("{n} saves imported.", &[("n", &n.to_string())])
+                ),
             }
-            1 => tr("1 save imported.").to_string(),
-            n => trf("{n} saves imported.", &[("n", &n.to_string())]),
-        });
+            .trim_end()
+            .to_string(),
+        );
     }
 
     pub fn key(&mut self, key: KeyEvent) {
@@ -1092,13 +1112,34 @@ impl App {
         }
     }
 
-    /// Write the autosave slot. `force` ignores the time gap.
+    /// Whether the player could save from the menu now: a game is on the map, with nothing
+    /// over it but the menu and its pages (no battle, dialogue, scene, shop or card, and
+    /// nothing about to open).
+    pub fn can_save(&self) -> bool {
+        self.session.is_some()
+            && self.queue.is_empty()
+            && !self.reset
+            && matches!(self.stack.first(), Some(Mode::Explore))
+            && self.stack[1..]
+                .iter()
+                .all(|m| matches!(m, Mode::Menu(_) | Mode::Settings(_) | Mode::AiSettings(_)))
+    }
+
+    /// The page is going away (online: the tab is hidden or closed). Write the autosave slot
+    /// now if the player could save; otherwise leave it as it is.
+    pub fn save_on_leave(&mut self) {
+        if self.can_save() {
+            self.autosave(true);
+        }
+    }
+
     /// Save the game in progress, if any, and stop: Ctrl+C, or a signal to the process.
     pub fn save_and_quit(&mut self) {
         self.autosave(true);
         self.quit = true;
     }
 
+    /// Write the autosave slot. `force` ignores the time gap.
     pub fn autosave(&mut self, force: bool) {
         let now = crate::clock::unix_ms().saturating_sub(self.started) / 1000;
         let Some(s) = self.session.as_mut() else {

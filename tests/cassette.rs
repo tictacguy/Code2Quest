@@ -2,7 +2,7 @@
 //! browser and that Export and Import move as a file. A cassette is never trusted.
 
 use code2quest::app::demo::demo_game;
-use code2quest::app::{App, Ctx, Settings};
+use code2quest::app::{App, Ctx, Mode, Settings};
 use code2quest::game::GameState;
 use code2quest::game::state::SAVE_VERSION;
 use code2quest::lang::Lang;
@@ -225,17 +225,121 @@ fn settings_are_taken_one_by_one() {
 #[test]
 fn an_import_is_told() {
     let mut app = App::new(ctx());
-    for (n, text) in [
-        (-2, "That file is too big to be a save."),
+    for (n, skipped, text) in [
+        (-2, 0, "That file is too big to be a save."),
         (
             -1,
+            0,
             "That file is not a Code2Quest save. Nothing was changed.",
         ),
-        (0, "0 saves imported."),
-        (1, "1 save imported."),
-        (4, "4 saves imported."),
+        (0, 0, "That file holds no saves. Nothing was changed."),
+        (
+            0,
+            2,
+            "No save in that file could be read. Nothing was changed.",
+        ),
+        (1, 0, "1 save imported."),
+        (4, 0, "4 saves imported."),
+        (
+            2,
+            1,
+            "2 saves imported. 1 could not be read and was left out.",
+        ),
+        (
+            1,
+            3,
+            "1 save imported. 3 could not be read and were left out.",
+        ),
     ] {
-        app.imported(n);
-        assert_eq!(app.toast.as_ref().unwrap().0, text);
+        app.imported(n, skipped);
+        assert_eq!(app.toast.as_ref().unwrap().0, text, "{n} {skipped}");
     }
+}
+
+#[test]
+fn an_imported_file_keeps_no_slot_it_could_not_read() {
+    let ctx = ctx();
+    let good = serde_json::to_value(demo_game(&ctx)).unwrap();
+    let mut empty_party = good.clone();
+    empty_party["party"] = json!([]);
+    let text = cassette(&[("0", empty_party), ("2", good.clone()), ("3", good)]);
+    let file = Shelf::read(&text, &ctx.content).unwrap().for_import();
+    assert_eq!(file.skipped, 1);
+    let mut mine = Shelf::default();
+    assert_eq!(mine.merge(file.shelf), 2);
+    let written: Value = serde_json::from_str(&mine.write(&Settings::default())).unwrap();
+    let keys: Vec<&String> = written["slots"].as_object().unwrap().keys().collect();
+    assert_eq!(keys, ["2", "3"]);
+}
+
+/// The position saved in slot 0, if any.
+fn slot0(app: &App) -> Option<(i32, i32)> {
+    let g = app.ctx.store.as_ref()?.load(0).ok()??;
+    Some((g.x, g.y))
+}
+
+#[test]
+fn leaving_the_page_saves_only_where_the_menu_could() {
+    use code2quest::input::Act;
+    let mut ctx = ctx();
+    ctx.store = Some(code2quest::persistence::Store::memory().unwrap());
+    let g = demo_game(&ctx);
+    let mut app = App::new(ctx);
+    // No game yet: nothing to save.
+    app.save_on_leave();
+    assert_eq!(slot0(&app), None);
+    app.begin(g, None);
+    // The map is queued; it opens once the screen that started the game is done.
+    assert!(!app.can_save());
+    let pending = std::mem::take(&mut app.queue);
+    app.stack.extend(pending);
+    let moved = |app: &mut App, x: i32| {
+        let s = app.session.as_mut().unwrap();
+        s.g.x = x;
+        (s.g.x, s.g.y)
+    };
+
+    // On the map, and with the menu open, slot 0 takes the position of the moment.
+    let at = moved(&mut app, 3);
+    assert!(app.can_save());
+    app.save_on_leave();
+    assert_eq!(slot0(&app), Some(at));
+    app.press(Act::Menu);
+    assert!(matches!(app.stack.last(), Some(Mode::Menu(_))));
+    let at = moved(&mut app, 4);
+    app.save_on_leave();
+    assert_eq!(slot0(&app), Some(at));
+    app.press(Act::Cancel);
+    assert!(matches!(app.stack.last(), Some(Mode::Explore)));
+
+    // In a dialogue or a battle, slot 0 stays as it was.
+    let saved = slot0(&app);
+    app.show_lines(vec!["A word before you go.".into()]);
+    moved(&mut app, 5);
+    assert!(!app.can_save());
+    app.save_on_leave();
+    let pending = std::mem::take(&mut app.queue);
+    app.stack.extend(pending);
+    assert!(matches!(app.stack.last(), Some(Mode::Talk(_))));
+    app.save_on_leave();
+    assert_eq!(slot0(&app), saved);
+    app.stack.truncate(1);
+    app.start_battle(vec!["gnawer".into()], None, None);
+    let pending = std::mem::take(&mut app.queue);
+    app.stack.extend(pending);
+    assert!(matches!(app.stack.last(), Some(Mode::Battle(_))));
+    app.save_on_leave();
+    assert_eq!(slot0(&app), saved);
+    // The player's own slots are never touched.
+    let slots: Vec<i64> = app
+        .ctx
+        .store
+        .as_ref()
+        .unwrap()
+        .list()
+        .unwrap()
+        .iter()
+        .map(|s| s.slot)
+        .collect();
+    assert_eq!(slots, [0]);
 }

@@ -12,7 +12,7 @@
 use code2quest::app::{App, Ctx, Settings};
 use code2quest::lang::Lang;
 use code2quest::persistence::Store;
-use code2quest::persistence::cassette::{MAX_CASSETTE, Shelf};
+use code2quest::persistence::cassette::{MAX_CASSETTE, Restored, Shelf};
 use code2quest::web::Screen;
 use code2quest::web::proto::{MAX_INPUT, parse_input};
 use std::cell::RefCell;
@@ -76,45 +76,86 @@ pub extern "C" fn c2q_reserve(len: u32) -> *mut u8 {
     })
 }
 
-/// Take the saves and settings of the cassette of `len` bytes in the inbox: the browser's
-/// own, right after `c2q_start` and before anything can save, or a file the player imports.
-/// Its slots go over the ones with the same number. Returns how many slots it brought, -2 for
-/// a text over `MAX_CASSETTE`, or -1 for one that is not a cassette; those change nothing.
+/// The cassette of `len` bytes in the inbox, or -2 for a text over `MAX_CASSETTE` and -1 for
+/// one that is not a cassette.
+fn read(g: &Game, len: u32) -> Result<Restored, i32> {
+    let len = len as usize;
+    if len > MAX_CASSETTE {
+        return Err(-2);
+    }
+    let text = g
+        .inbox
+        .get(..len)
+        .and_then(|b| std::str::from_utf8(b).ok())
+        .ok_or(-1)?;
+    Shelf::read(text, &g.app.ctx.content).map_err(|_| -1)
+}
+
+/// Put a cassette's slots over the ones with the same number and take its settings. Returns
+/// how many slots it brought.
+fn take(app: &mut App, restored: Restored) -> usize {
+    let n = match app.ctx.store.as_mut() {
+        Some(store) => store.shelf.merge(restored.shelf),
+        None => 0,
+    };
+    if let Some(over) = restored.settings {
+        let s = app.ctx.settings.merged(&over);
+        app.set_settings(s);
+    }
+    app.saves_arrived();
+    n
+}
+
+/// Take the browser's own cassette of `len` bytes in the inbox, right after `c2q_start` and
+/// before anything can save. Slots it cannot read are kept as they were and written back.
+/// Returns how many slots it brought, -2 for a text over `MAX_CASSETTE`, or -1 for one that
+/// is not a cassette; those change nothing.
 #[unsafe(no_mangle)]
 pub extern "C" fn c2q_restore(len: u32) -> i32 {
+    with_game(-1, |g| match read(g, len) {
+        Ok(restored) => take(&mut g.app, restored) as i32,
+        Err(code) => code,
+    })
+}
+
+/// Import the cassette file of `len` bytes in the inbox, and tell the player how it went.
+/// Its slots go over the ones with the same number; slots it cannot read are left out and
+/// counted. A file with no slot to take changes nothing, settings included. Returns what
+/// `c2q_restore` would.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_import(len: u32) -> i32 {
     with_game(-1, |g| {
-        let len = len as usize;
-        if len > MAX_CASSETTE {
-            return -2;
-        }
-        if len > g.inbox.len() {
-            return -1;
-        }
-        let Ok(text) = std::str::from_utf8(&g.inbox[..len]) else {
-            return -1;
+        let restored = match read(g, len) {
+            Ok(r) => r.for_import(),
+            Err(code) => {
+                g.app.imported(code, 0);
+                return code;
+            }
         };
-        let app = &mut g.app;
-        let Ok(restored) = Shelf::read(text, &app.ctx.content) else {
-            return -1;
+        let skipped = restored.skipped;
+        let n = if restored.shelf.is_empty() {
+            0
+        } else {
+            take(&mut g.app, restored)
         };
-        let n = match app.ctx.store.as_mut() {
-            Some(store) => store.shelf.merge(restored.shelf),
-            None => 0,
-        };
-        if let Some(over) = restored.settings {
-            let s = app.ctx.settings.merged(&over);
-            app.set_settings(s);
-        }
-        app.saves_arrived();
+        g.app.imported(n as i32, skipped);
         n as i32
     })
 }
 
-/// Tell the player how an import went: what `c2q_restore` returned, or -2 for a file the page
-/// found too big to read.
+/// Tell the player that an import failed before the game saw the file: -2 for one the page
+/// found too big to read, -1 for one it could not read.
 #[unsafe(no_mangle)]
 pub extern "C" fn c2q_imported(n: i32) {
-    with_game((), |g| g.app.imported(n))
+    with_game((), |g| g.app.imported(n, 0))
+}
+
+/// The tab is being hidden or closed: write the game to the autosave slot (slot 0, never the
+/// player's) if the player could save from the menu right now, whatever the time since the
+/// last autosave. The page calls `c2q_saved` next.
+#[unsafe(no_mangle)]
+pub extern "C" fn c2q_autosave() {
+    with_game((), |g| g.app.save_on_leave())
 }
 
 /// What the player asked of the page, read after each input: 0 nothing, 1 export the saves,
