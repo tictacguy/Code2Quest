@@ -41,6 +41,8 @@ use std::path::PathBuf;
 
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
+/// Real seconds a game day lasts while the party is on the map: 22 minutes.
+pub const DAY_SECONDS: u64 = 22 * 60;
 
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
@@ -219,9 +221,23 @@ pub struct Session {
     pub last_autosave: u64,
     /// Time of day the map was last laid out for (NPC schedules).
     pub phase: crate::game::DayPhase,
+    /// The part of a game minute already played on the map, in `DAY_SECONDS * FPS` parts
+    /// of a day; not saved.
+    pub clock: u64,
 }
 
 impl Session {
+    /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
+    /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
+    /// hidden; walking adds nothing of its own.
+    pub fn run_clock(&mut self) {
+        const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
+        self.clock += crate::game::time::MINUTES_PER_DAY;
+        let minutes = self.clock / DAY_FRAMES;
+        self.clock %= DAY_FRAMES;
+        self.g.time.advance(minutes);
+    }
+
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
@@ -236,6 +252,7 @@ impl Session {
             frames: 0,
             last_autosave: 0,
             phase,
+            clock: 0,
         }
     }
 
