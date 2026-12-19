@@ -788,7 +788,7 @@ impl Battle {
                     + (avg(Side::Party, self) - avg(Side::Enemy, self)) * f.escape_per_dex
                     + f64::from(self.escape_tries) * f.escape_per_try;
                 self.escape_tries += 1;
-                if self.rng.chance(p.max(f.escape_min).min(0.95)) {
+                if self.rng.chance(p.max(f.escape_min).min(f.escape_max)) {
                     self.outcome = Some(Outcome::Fled);
                     ev.push(Ev::Fled);
                 } else {

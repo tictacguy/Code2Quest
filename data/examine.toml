@@ -1,5 +1,6 @@
-# What you see when you examine a tile with Enter. One table per tile id, with its lines in
-# `text`; a [[signs]] entry on a map takes precedence for that one spot.
+# What the party reads on examining a kind of tile: face it and press Enter.
+# One table per tile id, with its lines in order. A sign on the map at that very
+# spot comes first (see [[signs]] in the maps). Tiles not listed say nothing.
 
 [tiles.anvil]
 text = ["Brannock's anvil, polished bright where the hammer lands and black everywhere else."]

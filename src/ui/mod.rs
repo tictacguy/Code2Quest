@@ -148,6 +148,22 @@ impl Theme {
 }
 
 /// A rectangle of the given size centred in `area` (clamped to it).
+/// Darken the colours of every cell in `area` by `amount` toward black.
+pub fn dim_cells(buf: &mut Buffer, area: Rect, amount: f32) {
+    let dark = |c: Color| match c {
+        Color::Rgb(r, g, b) => {
+            let Rgb(r, g, b) = Rgb(r, g, b).lerp(Rgb(0, 0, 0), amount);
+            Color::Rgb(r, g, b)
+        }
+        other => other,
+    };
+    for pos in area.intersection(buf.area).positions() {
+        let cell = &mut buf[pos];
+        let (fg, bg) = (dark(cell.fg), dark(cell.bg));
+        cell.set_fg(fg).set_bg(bg);
+    }
+}
+
 pub fn centered(area: Rect, w: u16, h: u16) -> Rect {
     let w = w.min(area.width);
     let h = h.min(area.height);

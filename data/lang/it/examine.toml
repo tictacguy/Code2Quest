@@ -1,4 +1,4 @@
-# Italiano, sopra data/examine.toml. Stesse chiavi.
+# Italiano, sopra data/examine.toml. Solo id e testi: il resto viene dal file inglese.
 
 [tiles.anvil]
 text = ["L'incudine di Brannock, lucida dove batte il martello e nera tutto intorno."]

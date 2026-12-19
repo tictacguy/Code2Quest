@@ -50,6 +50,13 @@ people and small details. For the same reason animals are drawn on base keys, no
 materials, so a hen does not change colour with the roofs. Only their lines (`m l`) follow
 the biome.
 
+Animals (`animals.sprite`: `hen`, `cat`, `crab`, `gull`, `dog`, `crow`, `butterflies`, `fish`)
+have several poses by day, `f0` to `f3`, and the hen, the cat, the gull, the dog and the crow two
+frames asleep, `n0 n1`, for the night. `butterflies` is a pair over a flower patch, walkable,
+with an empty night frame so they are gone after dusk. `fish` goes on a water tile: `f0` is a
+ripple, `f1` to `f4` the leap and the splash. Their `[anim]` tables in `data/tiles.toml` set the
+order and the pauses; each animal starts at its own point, so no two move in step.
+
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
 Biomes in use: `spring` (Thornwick). Tiles are moving onto the materials zone by zone. A tile
@@ -116,7 +123,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
@@ -124,7 +131,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
-`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
+`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
@@ -132,15 +139,17 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
-`structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence` (see "Structures" below).
+`structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence`; for Thornwick's cottages `roof_thatch`, `roof_slate`, `wall_plaster`, `window_flowers`, `door_round` and the pen's `sheep_pen` (see "Structures" below).
 
 ### Characters (`assets/sprites/characters/`)
 
-Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 tall with its outline, the head half the figure, the feet on the tile. Doors are a little taller than a person (a 12x20 leaf in a 16x24 sprite). Sprites are 20x22: the body sits in the middle 16 columns and the lower rows, and the spare columns and the rows above the head hold weapons and hats. Eyes are dots two pixels tall with no white; the outline is `m`, the indigo of the island's outlines, never `K`. Only a child is smaller (two pixels less body). All of them are generated by `tools/art/people.py`, which also gives each one the same frames: `down`, `up` and `left` `_0` `_1` `_3`, `right` mirrored, and `{dir}_idle_0` `_1` (the head and shoulders drop a pixel).
+Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 tall with its outline, the head half the figure, the feet on the tile. Doors are a little taller than a person (a 12x20 leaf in a 16x24 sprite). Sprites are 20x22: the body sits in the middle 16 columns and the lower rows, and the spare columns and the rows above the head hold weapons and hats. Eyes are dots two pixels tall with no white; the outline is `m`, the indigo of the island's outlines, never `K`. Only a child is smaller (two pixels less body). All of them are generated by `tools/art/people.py`, which also gives each one the same frames: `down`, `up` and `left` `_0` `_1` `_3`, `right` mirrored, and `{dir}_idle_0` `_1` (the head and shoulders drop a pixel). Companions and villagers also get `sleep`, shown when their schedule has them asleep at their spot (`pose = "sleep"`): the front view with the eyes shut, laid on its back with the head to the left, and a small z above the face.
 
 `hero.sprite`: `hero`, the hero of a class without its own sprite. The player can recolour the hero, so: hair uses only `u U n`, the player's colour only `b B c`, skin `k s S`; nothing else on the hero uses those keys (wood, boots and packs are `r` and `y`). The default look (the first option of each part in `data/appearance.toml`) turns `b B c` into the island's sea blue.
 
 `classes.sprite`: the hero by class, with the same recolour rules: `hero_warrior` (plate and a greatsword on the back), `hero_mage` (hood, robe, a staff with a rune crystal), `hero_priest` (white robe, circlet, mace), `hero_thief` (grey cowl, a mask in the player's colour), `hero_merchant` (a tall pack), `hero_martial_artist` (headband with tails, bare arms, wrapped fists), `hero_ranger` (green hood, bow and quiver), `hero_paladin` (plate, a shield with a gold diamond). A class points at its sprite with `sprite = "..."` in `data/classes.toml`; without one the hero wears `hero`. `--check` warns when a class sprite has none of the colours an appearance choice replaces.
+
+`backs.sprite` (from `tools/art/backs.py`): the party from behind for battles where the whole party stands before a boss, `back_warrior`, `back_mage`, `back_priest`, `back_thief`, `back_merchant`, `back_martial_artist`, `back_ranger`, `back_paladin`, 24x40, frames `idle_0 idle_1` (a one-pixel breath). The head is a third of the height or less, so they read as people rather than the round-headed walking sprites, and the class shows in the silhouette: the warrior's greatsword across the back, the mage's pointed hood and staff, the priest's white robe and circlet, the thief's grey cowl and crossed daggers, the merchant's tall pack, the martial artist's headband tails and bare arms, the ranger's green hood, quiver and bow, the paladin's shield with the gold diamond. Hair, tunic and skin use the walking sprites' keys (`U n u`, `B b c`, `S k s`), so the hero's chosen look recolours them; nothing else uses those keys.
 
 `party.sprite`: `oswin` (warrior, grey hair and beard, steel cuirass, a red militia sash), `ilka` (thief, young and short, green hood, pouches), `maelis` (priest, cream and gold robe, auburn hair, a small hand lantern), `corvin` (mage, violet robe, round spectacles, long grey hair).
 
@@ -159,11 +168,15 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `gnawer`: a cellar rat the size of a dog, notched ears, yellow teeth.
 - `thornwolf`: a lean wolf with bark-like fur and thorn spikes along the spine.
 - `mudscrap`: a small scavenger goblin in a pot helmet, carrying a sack of stolen trinkets.
-- `rootmother` (48x48): a secret boss, an ancient hollow stump spirit with moss hair and glowing eyes.
-- `archive_warden` (64x64): the region boss. A towering construct of stone tablets and bronze, a single teal rune eye, carved with glyphs; `idle_0 idle_1 act`.
-- `greymane` (48x48): Old Greymane, the old pack leader of the downs. A long, low wolf seen from the side, dark grey with hunched shoulders, a short silver ruff round the neck, scars and one amber eye; in `act` the head lunges with the jaws open.
+- The five bosses are 96x96 and face the party, drawn by `tools/art/bosses.py` into `bosses.sprite` (and `weirmaw` into `river.sprite`). Frames: `idle_0 idle_1` (a breath), `act_0 act_1` (wind-up and strike), `hit` (the recoil), `final_0 final_1` (the last phase, under a third of life) and `act`, a copy of `act_1` for the battle screen, which asks for a single `act`.
+- `mudscrap_king` (Skarrow): the goblins' king, a bucket for a crown, a pitchfork and a red cape, a stolen gem on his chest.
+- `archive_warden` (Orrimund): the region boss. A construct of stone tablets and bronze bands, a teal rune eye in the head and in the chest, orbiting stones.
+- `rootmother` (Vaedris): a secret boss, an ancient hollow stump spirit with moss hair, glowing eyes and branch arms.
+- `greymane` (Ulfrath): the old pack leader of the downs, a grey wolf about to spring, a crest of bark-hard spines, a pale ruff, scars.
+- `weirmaw`: a giant stone-scaled eel bursting out of the weir's broken sluice.
+- Each boss has an arena, `bd_<id>` in `backdrops.sprite`, 104 high like every battle backdrop: 64 wide, or 256 for Ulfrath's high pasture at dusk so nothing repeats on screen. The battle screen does not use them yet.
 
-The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (Greymane too), with flat shading in bands:
+The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py`, with flat shading in bands:
 
 - `crag_ram`: a ram of the high downs with heavy curled horns and a fleece like a cloud.
 - `burrowtusk`: a badger-faced boar half out of its burrow, shovel tusks, earth flying in `act`.
@@ -176,9 +189,10 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
+- `items.sprite`: one sprite `items`, 16x16, with a frame per item id in `data/items` (a sword for `short_sword`, a flask for `fire_flask`) and a frame per kind for an item without its own: `type_weapon`, `type_body`, `type_head`, `type_shield`, `type_accessory`, `type_consumable`, `type_key`, `type_collectible`. Outline `m` like the interface icons. `tools/art/items.py` draws them; a new item needs a frame there.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for narrow screens.
 - `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
-- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). The open world adds `bd_hills` (the high downs, a far standing stone), `bd_marsh` (still water, reeds, a dark tree line) and `bd_pasture` (a fence across a meadow, a far windmill), each with a `_night` twin: the same land in night colours under stars and a moon. `tools/art/wilds.py` draws all six. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- `backdrops.sprite`: battle backdrops, 104 high, that tile horizontally: `bd_vale` (meadow under a day sky, 128 wide), `bd_forest` (128), `bd_ruins` (dim stone hall with rune light, 128), `bd_night` (stars, a crescent moon, a quiet aurora, 256), `bd_river` (a narrow gorge over a river, shingle underfoot, 256), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light, 256). A backdrop made of repeating motifs is 128 wide; one with something that must appear only once (a moon, a waterfall, a gate) is 256, the widest a sprite can be. From the top: sky (the first row a single colour, since the engine continues it upward), the place on the horizon, then the ground. The engine lifts the backdrop to fit, so up to about 28 top rows can be off screen: keep what matters between rows 30 and 95. The last 9 rows are the ground band the engine repeats: rows 95-101 must tile vertically with themselves, 102-103 are the bottom border. Keep the ground plain where the monsters and the party stand. The open world adds `bd_hills` (the high downs, a far standing stone), `bd_marsh` (still water, reeds, a dark tree line) and `bd_pasture` (a fence with a gate, sheep, one far windmill), 256 wide, each with a `_night` twin: the same land under stars, with no moon, since a backdrop repeats across the screen. `tools/art/wilds.py` draws those six: a 40-row scene under a taller sky, with its own ground carried down into the band. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
@@ -197,6 +211,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 |---|---|---|
 | `grass` | v0 v1 v2 v3 | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
 | `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
+| `forest_floor` | one 64x64 texture | under the trees: moss and loam, fallen leaves, twigs; darker and browner than grass, so the wood's edge reads where it meets the meadow |
 | `reed_bed` | v0 v1 | the `reeds` tile: marsh grass on the greens of `grass_tall`, clumps of thin reeds with a shadow at the foot, some with a brown cattail |
 | `path` | v0 v1 v2 | packed earth, `U n` with `u` specks |
 | `sand` | v0 v1 v2 | pale sand, `n L` with `Y` grains |
@@ -245,6 +260,14 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | interior: `counter`, `shelf`, `table`, `chair`, `bed`, `altar`, `pew`, `rug` | 16x16 | |
 | interior: `bookshelf` | 16x24 | |
 | interior: `hearth` | 16x24 | frames `f0 f1` |
+| interior: `counter_l`, `counter_r` | 16x16 | the ends of a counter run, with a stone top; tiles marked `counter = true`, like `counter` and `lectern`, so the player talks across them |
+| interior: `shelf_bottles`, `shelf_tools`, `table_set`, `desk`, `anvil`, `lectern`, `towel_rack` | 16x16 | |
+| interior: `cupboard`, `plant` | 16x24 | |
+| interior: `stairs_wood_up`, `stairs_wood_down` | 16x16 | walkable; a warp on the tile leads to the other floor. Not `stairs_up` and `stairs_down`, which are the dungeon's |
+| interior: `bed_asleep` | 16x16 | someone asleep under the blanket, frames `f0 f1` (`[anim.bed_asleep]`, a slow breath) |
+| interior: `bath_tl`, `bath_t`, `bath_tr` over `bath_bl`, `bath_b`, `bath_br` | 16x24 and 16x16 | a 3x2 stone basin of warm water, frames `f0 f1 f2`; steam rises from the top row and the rune of new growth is cut into `bath_b` |
+| interior: `carpet_nw` ... `carpet_se` | 16x16 | a carpet laid as a 3x3 block like a roof: corners, edges and `carpet_c` repeated in the middle; walkable, drawn as ground |
+| interior: `niche_lantern` | 16x16 | a wall overlay: a lantern in a niche, with a glow at night |
 
 ### Structures
 
@@ -255,5 +278,6 @@ Buildings are made of pieces the engine joins by looking at the neighbours (auto
 - **Chimney** `chimney`: 16x24, drawn by the engine on some top-row roof tiles, its bottom 8 rows over the roof.
 - **Walls** `wall_wood`, `wall_stone`: 16x16 frames `l c r`. The front face of a house under the eave: a darker band at the top (eave shadow), a foundation course of stones at the bottom, timber framing on wood walls. `c` repeats horizontally.
 - **Wall overlays** `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`: 16x16 (the door 16x24), transparent where the wall shows through. The engine draws the wall piece first, then the overlay, standing on the bottom of the tile, so the door rises 8 pixels into the wall row above. A door has a frame and a stone step; `door_shut` uses the same sprite but is not an entrance; a window has a frame, shutters and warm light; a sign hangs from a bracket.
-- **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile.
+- **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile. `sheep_pen` (woven hurdles between stakes), `dock_rail` and `dock_rope` follow the same frames.
+- **Cottage pieces** `roof_thatch`, `roof_slate` (frames as the other roofs), `wall_plaster` (as the other walls), `window_flowers` (an overlay like `window`) and `door_round` (16x24, anchored like `door`).
 - **Dry stone walls** `drystone` (tiles `drystone_h` and `drystone_v`): fence pieces, so they join each other and fences. Seen from the front, `e` and `w` are three courses of field stone, a cap with moss over two courses (rows 4 to 12), inked above and below; `n` and `s` are the top of the cap stones between two inked sides, for a wall that runs away from the viewer. Stones are laid by pixel inside the tile, so a run shows no seam. The post has no ink of its own: drawn on every piece, it would cut a run into blocks.
