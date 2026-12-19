@@ -14,7 +14,8 @@ use crate::world::WorldState;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SAVE_VERSION: u32 = 1;
+/// 2: saves remember the maps' layout they were made on (`GameState::layout`).
+pub const SAVE_VERSION: u32 = 2;
 pub const PARTY_SIZE: usize = 4;
 pub const MAX_STACK: u32 = 99;
 
@@ -105,12 +106,20 @@ pub struct GameState {
     pub chapter_opened: u32,
     #[serde(default)]
     pub world: WorldState,
+    /// The maps' layout the position was saved on (see `content::Layout`); 1 for saves
+    /// made before layouts were counted.
+    #[serde(default = "first_layout")]
+    pub layout: u32,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
     /// Lines for the message log, newest last; not saved.
     #[serde(skip)]
     pub messages: Vec<String>,
+}
+
+fn first_layout() -> u32 {
+    1
 }
 
 /// What an action asks the app to do beyond changing state.
@@ -159,6 +168,7 @@ impl GameState {
             chapter: 1,
             chapter_opened: 1,
             world: WorldState::new(seed, content),
+            layout: content.layout.layout,
             pending: Vec::new(),
             messages: Vec::new(),
         };

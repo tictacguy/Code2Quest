@@ -105,6 +105,8 @@ All slots live in one SQLite database in the data folder (`~/Library/Application
 
 - Each save is one transaction that replaces the slot's rows. The database uses WAL journaling with full sync, so a crash or a killed process leaves the old save or the new one, never a mix.
 - The schema is versioned with `PRAGMA user_version` and upgraded by ordered migrations in a transaction. A test loads a fixture written by the first schema. Version 2 added the chapter to the list of saves.
+- The game state carries its own version, `SAVE_VERSION`, and a game refuses a save newer than itself instead of loading it wrongly. Version 2 records the maps' layout each save was made on.
+- A loaded game always stands somewhere real (`field::settle`). When maps are redrawn, `data/save_moves.toml` raises `layout` and lists where a party saved inside a rectangle of the old map lands, so older saves move with it, their last inn too. A position on a map that is gone or on a tile that cannot be walked goes to the last inn, and failing that to the start. Flags and opened chests are kept by id, so they survive both.
 - The data folder is resolved in one place, `persistence::paths::data_dir`, called only from `main.rs`. A test fails if the game writes anywhere else while the test suite runs.
 
 ## The optional model

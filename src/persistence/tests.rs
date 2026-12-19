@@ -139,6 +139,35 @@ fn frozen_v1_save_still_loads() {
     assert_eq!(store.list().unwrap()[0].chapter, 1);
 }
 
+#[test]
+fn the_frozen_v1_save_lands_somewhere_real() {
+    let store = v1_store();
+    let mut g = store.load(1).unwrap().expect("slot 1");
+    assert_eq!(g.layout, 1, "saved before layouts were counted");
+    let assets = crate::assets::Assets::embedded();
+    let art = crate::render::Art::load(&assets).unwrap();
+    let real = Content::load(&assets, &art).unwrap();
+    // It was saved on no map at all; loading it used to stop the game.
+    assert!(!real.maps.contains_key(&g.map));
+    let (flags, chests) = (g.flags.clone(), g.chests.clone());
+    assert!(!crate::field::settle(&mut g, &real).is_empty());
+    let start = (real.start.map.clone(), real.start.pos.0, real.start.pos.1);
+    assert_eq!((g.map.clone(), g.x, g.y), start);
+    assert_eq!(g.last_inn, start);
+    assert_eq!(g.layout, real.layout.layout);
+    assert_eq!((g.flags, g.chests), (flags, chests));
+}
+
+#[test]
+fn the_layout_is_saved() {
+    let c = content();
+    let mut store = Store::memory().unwrap();
+    let mut g = sample(&c);
+    g.layout = 3;
+    store.save(1, &g, "Thornwick").unwrap();
+    assert_eq!(store.load(1).unwrap().unwrap().layout, 3);
+}
+
 /// The frozen v1 save, migrated to the current schema.
 fn v1_store() -> Store {
     let sql = include_str!("../../tests/fixtures/saves_v1.sql");

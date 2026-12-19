@@ -346,6 +346,28 @@ fn items_heal_and_are_consumed() {
 }
 
 #[test]
+fn escape_min_keeps_a_way_out_from_fast_enemies() {
+    let (mut c, _) = fixture();
+    // First tries out of 200 battles against an enemy far faster than the party.
+    let fled = |c: &Content| {
+        (0..200)
+            .filter(|&seed| {
+                let mut b = battle(c, &["blob"], seed);
+                b.units[1].speed = 500;
+                let mut inv = BTreeMap::new();
+                b.resolve_round(&[(0, Command::Escape)], c, &mut inv);
+                b.outcome == Some(Outcome::Fled)
+            })
+            .count()
+    };
+    let at_default = fled(&c);
+    assert!((5..=40).contains(&at_default), "10%: {at_default}");
+    c.formulas.escape_min = 0.6;
+    let raised = fled(&c);
+    assert!((95..=145).contains(&raised), "60%: {raised}");
+}
+
+#[test]
 fn smoke_escapes_but_not_from_bosses() {
     let (c, _) = fixture();
     let mut b = battle(&c, &["blob"], 2);

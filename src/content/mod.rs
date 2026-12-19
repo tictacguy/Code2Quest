@@ -73,6 +73,9 @@ pub struct Content {
     pub world_events: Vec<WorldEventDef>,
     pub formulas: Formulas,
     pub start: StartDef,
+    /// `data/save_moves.toml`: which layout the maps are in, and where saves made on an
+    /// older one go.
+    pub layout: Layout,
     /// Chapters in order, numbered from 1.
     pub chapters: Vec<ChapterDef>,
     /// Problems that do not stop the game, printed by `--check`.
@@ -81,6 +84,56 @@ pub struct Content {
     pub lang: Lang,
     /// Texts the player reads that are still in English in this language.
     pub untranslated: usize,
+}
+
+/// The maps' layout. When a map is redrawn so that old positions no longer mean the same
+/// place, `layout` goes up and each [`Move`] says where a party saved on the old layout lands.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Layout {
+    #[serde(default = "first_layout")]
+    pub layout: u32,
+    #[serde(default, rename = "move")]
+    pub moves: Vec<Move>,
+}
+
+fn first_layout() -> u32 {
+    1
+}
+
+impl Default for Layout {
+    fn default() -> Self {
+        Layout {
+            layout: first_layout(),
+            moves: Vec::new(),
+        }
+    }
+}
+
+/// A party saved inside `from` (x0, y0, x1, y1, inclusive) on `map`, on a layout before
+/// `layout`, moves to `to` on the same map.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Move {
+    pub map: String,
+    pub from: [i32; 4],
+    pub to: (i32, i32),
+    /// The layout this move leads to; the file's own when not set.
+    #[serde(default)]
+    pub layout: Option<u32>,
+}
+
+impl Layout {
+    /// The moves in the order they apply, each with the layout it leads to.
+    pub fn steps(&self) -> Vec<(u32, &Move)> {
+        let mut steps: Vec<(u32, &Move)> = self
+            .moves
+            .iter()
+            .map(|m| (m.layout.unwrap_or(self.layout), m))
+            .collect();
+        steps.sort_by_key(|(l, _)| *l);
+        steps
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -415,6 +468,10 @@ impl Content {
                 },
                 (_, "start.toml") => match toml::from_str::<StartDef>(text) {
                     Ok(s) => c.start = s,
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
+                (_, "save_moves.toml") => match toml::from_str::<Layout>(text) {
+                    Ok(l) => c.layout = l,
                     Err(e) => errors.push(format!("{path}: {e}")),
                 },
                 _ => errors.push(format!("{path}: not a known content file")),
@@ -852,6 +909,36 @@ impl Content {
         for i in &self.start.items {
             if !self.items.contains_key(i) {
                 err(format!("start: unknown item {i}"));
+            }
+        }
+        if !(0.0..=0.95).contains(&self.formulas.escape_min) {
+            err(format!(
+                "formulas: escape_min {} is not between 0 and 0.95",
+                self.formulas.escape_min
+            ));
+        }
+        if self.layout.layout < 1 {
+            err("save_moves: layout starts at 1".into());
+        }
+        for (to, m) in self.layout.steps() {
+            let at = format!("save_moves: move on {} from {:?}", m.map, m.from);
+            if !(2..=self.layout.layout).contains(&to) {
+                err(format!(
+                    "{at}: layout {to} is not between 2 and the file's {}",
+                    self.layout.layout
+                ));
+            }
+            let [x0, y0, x1, y1] = m.from;
+            if x0 > x1 || y0 > y1 {
+                err(format!("{at}: the corners are the wrong way round"));
+            }
+            match self.maps.get(&m.map) {
+                None => err(format!("{at}: unknown map")),
+                Some(map) => {
+                    if !self.walk_at(|x, y| map.tile_at(x, y), m.to.0, m.to.1) {
+                        err(format!("{at}: lands on {:?}, not a walkable tile", m.to));
+                    }
+                }
             }
         }
         if let Some(t) = &art.title {
