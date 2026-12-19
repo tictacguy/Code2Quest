@@ -67,7 +67,7 @@ id = "first_leaf"
 [scene.nodes.a]
 say = [
   [
-    "Le tavolette del Guardiano giacciono sparse sul pavimento, i glifi ormai spenti.",
+    "Le tavolette di Orrimund giacciono sparse sul pavimento, i glifi ormai spenti.",
     "Sul piedistallo il foglio aspetta. È più sottile della carta e più pesante di quanto sembri. La scrittura ci scorre sopra come luce sull'acqua.",
     "Appena le tue dita lo sfiorano, una runa scivola via dalla pagina e ti finisce in mano: un pilastro con una sbarra. FORTIS.",
   ],

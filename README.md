@@ -27,7 +27,7 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 ## Features
 
 - **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
-- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The Archive Warden notices your habits and adapts, and tells you when it does.
+- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The guardian of the old archive notices your habits and adapts, and tells you when it does.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.

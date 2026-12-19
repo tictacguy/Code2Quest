@@ -10,8 +10,8 @@ age = 19
 occupation = "Thief (she prefers 'reclaimer')"
 companion = "ilka"
 personality = { courage = 0.6, greed = 0.6, compassion = 0.5, curiosity = 0.8, honesty = 0.4, ambition = 0.6, loyalty = 0.6, aggression = 0.4, sociability = 0.7, caution = 0.4 }
-knows = ["The Pot-King keeps his hoard at the top of the warren.", "There is a crawlway from her cell to the warren entrance."]
-goals = [{ id = "brooch", description = "Take back her mother's brooch from the Pot-King", priority = 0.9, done_when = ["flag:king_down"] }]
+knows = ["Skarrow keeps his hoard at the top of the warren.", "There is a crawlway from her cell to the warren entrance."]
+goals = [{ id = "brooch", description = "Take back her mother's brooch from Skarrow", priority = 0.9, done_when = ["flag:king_down"] }]
 talk = [{ node = "cell" }]
 
 [npc.nodes.cell]
