@@ -9,7 +9,7 @@
 //! gives each member two rows; the map shows only when there is room left, and spare rows
 //! show the latest messages.
 
-use super::view::{current_goal, daylight, recolor_map};
+use super::view::{current_goal, recolor_map, sky};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -512,7 +512,8 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
     }
     c.fill_rect(fx + 3, fy + 3, fw - 6, fh - 6, INK);
     let (px, py) = (fx + 3, fy + 3);
-    let (scene, _) = app.ctx.art.scene_palettes(f.biome.as_deref(), daylight(s));
+    let look = app.ctx.art.look(f.biome.as_deref(), sky(s));
+    let scene = &look.scene;
     for ty in 0..vh {
         for tx in 0..vw {
             let (mx, my) = (ox + tx, oy + ty);

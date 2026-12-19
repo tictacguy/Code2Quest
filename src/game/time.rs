@@ -50,6 +50,10 @@ impl GameTime {
     pub fn minute(self) -> u64 {
         self.0 % 60
     }
+    /// Minutes since midnight.
+    pub fn of_day(self) -> u64 {
+        self.0 % MINUTES_PER_DAY
+    }
     pub fn phase(self) -> DayPhase {
         match self.hour() {
             5..=6 => DayPhase::Dawn,
