@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/thornwick_cottage.toml. Solo id e testi: il resto viene dal file inglese.
+id = "thornwick_cottage"
+name = "Casetta"
+region = "Valle di Thornwick"
