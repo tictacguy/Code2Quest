@@ -1,7 +1,7 @@
 //! Browser mode end to end: the real server on a free port, the real game loop, and a
 //! WebSocket client standing in for the page. Everything stays on 127.0.0.1.
 
-use code2quest::app::{Ctx, demo};
+use code2quest::app::{App, Ctx, demo};
 use code2quest::web;
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -20,7 +20,10 @@ struct Game {
 }
 
 fn start() -> Game {
-    let app = demo::village(Ctx::boot(None).expect("content loads"));
+    start_with(demo::village(Ctx::boot(None).expect("content loads")))
+}
+
+fn start_with(app: App) -> Game {
     let server = web::server::Server::bind(Some(0)).expect("a free port");
     let port = server.port;
     let url = server.url();
@@ -32,6 +35,38 @@ fn start() -> Game {
         token,
         thread,
     }
+}
+
+/// The village with the hero near a corner of the map, on open ground with open ground to
+/// the right and nobody who could walk there. Within five tiles of two edges the view rests
+/// against the map's edge, so a step to the right moves the hero and not the view.
+fn at_a_corner() -> App {
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let f = &s.field;
+    let (w, h) = (f.width, f.height);
+    let near_edge = |v: i32, len: i32| v <= 5 || v >= len - 6;
+    let warps = &content.map(&f.map_id).def.warps;
+    let open = |x: i32, y: i32| {
+        content.walk_at(|x, y| f.tile(x, y), x, y)
+            && !warps.iter().any(|wp| wp.at == (x, y))
+            && !f.npcs.iter().any(|n| {
+                (x - n.home.0).abs() <= n.wander.max(1) && (y - n.home.1).abs() <= n.wander.max(1)
+            })
+    };
+    let spot = (0..h)
+        .flat_map(|y| (0..w - 1).map(move |x| (x, y)))
+        .find(|&(x, y)| {
+            near_edge(x, w)
+                && near_edge(x + 1, w)
+                && near_edge(y, h)
+                && open(x, y)
+                && open(x + 1, y)
+        })
+        .expect("open ground in a corner of the village");
+    (s.g.x, s.g.y) = spot;
+    app
 }
 
 /// A plain HTTP request; returns the status code and the whole response.
@@ -180,7 +215,7 @@ fn connections_without_the_token_or_from_another_origin_are_refused() {
 
 #[test]
 fn the_game_streams_frames_takes_keys_and_says_goodbye() {
-    let g = start();
+    let g = start_with(at_a_corner());
     let mut a = good(&g);
     // Nothing is drawn until the page says how big it is.
     a.send(Message::text(r#"{"t":"size","w":1920,"h":1080}"#))
@@ -195,7 +230,8 @@ fn the_game_streams_frames_takes_keys_and_says_goodbye() {
     );
     assert_eq!(flags & 1, 1, "the first frame is full");
     assert!(len > cols as usize * rows as usize * 8, "every cell");
-    // A key comes back as the acknowledged sequence, and walking sends small diffs.
+    // A key comes back as the acknowledged sequence, and a step that leaves the view where
+    // it is sends a small diff.
     a.send(Message::text(r#"{"t":"down","k":"d","s":41}"#))
         .unwrap();
     let until = Instant::now() + Duration::from_secs(5);
