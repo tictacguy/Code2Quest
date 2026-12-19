@@ -15,7 +15,7 @@ objectives = [
 [[quest]]
 id = "rook_remedy"
 title = "Un rimedio per Rook"
-description = "Il figlio di Rook ha la tosse da cantina. Fratello Fenn può preparare un impiastro, ma gli servono tre cappelli di cupofungo."
+description = "Il figlio di Rook ha la tosse da cantina. Fenn, alla Fonte, può preparare un impiastro, ma gli servono tre cappelli di cupofungo."
 objectives = [
   { id = "caps", text = "Raccogli cappelli di cupofungo" },
 ]
