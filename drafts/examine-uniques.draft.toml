@@ -1,0 +1,201 @@
+# Examine texts, draft by C2Q-CONTENT for 2026-12-19. Format to be fixed by ENGINE.
+# [type.<tile id>]: one line for every tile of that kind. [[unique]]: one object, overrides its type.
+# Hints point at secrets or levers without giving them away (marked hint = "...").
+
+[type.sign]
+en = "The paint has faded, but someone keeps carving the letters deeper."
+it = "La vernice è sbiadita, ma qualcuno continua a ripassare le lettere col coltello."
+
+[type.ow_signpost]
+en = "Three arms, two of them pointing the same way. Somebody lost an argument."
+it = "Tre bracci, e due indicano la stessa direzione. Qualcuno ha perso una discussione."
+
+[type.well]
+en = "Cold air comes up from below, and the smell of stone."
+it = "Dal fondo sale aria fredda e odore di pietra."
+
+[type.ow_mill]
+en = "The wheel creaks round. Somewhere inside, a sluice holds the marsh back."
+it = "La ruota cigola e gira. Da qualche parte, lì dentro, una chiusa trattiene la palude."
+hint = "lever at the mill sluice"
+
+[type.mill_sluice_closed]
+en = "A heavy wooden gate, swollen shut. The lever beside it looks newer than the gate."
+it = "Una paratia di legno pesante, gonfia d'acqua. La leva accanto sembra più nuova della paratia."
+
+[type.drystone_h]
+en = "Stones fitted without mortar. Every farmer in the Vale swears their grandfather built it."
+it = "Pietre incastrate a secco. Ogni contadino della Valle giura che l'ha tirato su suo nonno."
+
+[type.tree]
+en = "An old tree, in no hurry to be anything else."
+it = "Un albero vecchio, che non ha nessuna fretta di diventare altro."
+
+[type.pine]
+en = "Resin on the bark, and needles thick underfoot."
+it = "Resina sulla corteccia e un letto di aghi sotto i piedi."
+
+[type.apple_tree]
+en = "Small, sour apples. The birds get most of them anyway."
+it = "Mele piccole e aspre. Tanto se le prendono quasi tutte gli uccelli."
+
+[type.bush]
+en = "Brambles, and a few berries the hogs have missed."
+it = "Rovi, e qualche mora sfuggita ai rovospini."
+
+[type.hedge]
+en = "Thick as a wall. Here and there the twigs are snapped, low down, about the height of a child."
+it = "Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'altezza di un bambino."
+hint = "Kit's hedge gap behind the Warmwell"
+
+[type.rock]
+en = "Moss on the north side, scratches on the south. Something sharpens its claws here."
+it = "Muschio a nord, graffi a sud. Qualcosa viene qui ad affilarsi le unghie."
+
+[type.mountain]
+en = "Too steep to climb, and the wind up there says so."
+it = "Troppo ripida per salirci, e il vento lassù lo fa capire bene."
+
+[type.ruin]
+en = "Cut stone, older than the village. The edges were squared by someone patient."
+it = "Pietra squadrata, più vecchia del villaggio. Gli spigoli li ha tagliati qualcuno con pazienza."
+
+[type.rune_stone_a]
+en = "A rune is cut deep into the face. The groove is warm, as if it were waiting for an answer."
+it = "Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se aspettasse una risposta."
+
+[type.scribe_statue]
+en = "A scribe in stone, quill raised. The eyes follow you a little too well."
+it = "Uno scriba di pietra con la penna alzata. Gli occhi ti seguono un po' troppo bene."
+
+[type.glowstones]
+en = "Pale pebbles laid in a line. In daylight they are just pebbles."
+it = "Sassolini chiari messi in fila. Alla luce del giorno sono solo sassolini."
+hint = "night path on the high pasture"
+
+[type.quarry_block]
+en = "A block cut and left behind. The chisel marks stop halfway, as if the workers ran."
+it = "Un blocco tagliato e lasciato lì. I segni dello scalpello si fermano a metà, come se gli operai fossero scappati."
+
+[type.quarry_rubble]
+en = "Loose rubble. It shifts when you lean on it, and settles with a sigh."
+it = "Pietrisco sciolto. Se ti ci appoggi si muove, poi torna a posto con un sospiro."
+hint = "a pile that TERRA or a strong arm could move"
+
+[type.reeds]
+en = "Reeds taller than you, rattling with every breath of wind."
+it = "Canne più alte di te, che frusciano a ogni filo di vento."
+
+[type.water]
+en = "Clear enough to see the bottom, cold enough to change your mind."
+it = "Abbastanza limpida da vedere il fondo, abbastanza fredda da farti cambiare idea."
+
+[type.bridge_v]
+en = "The planks have been replaced so often that none of them is original."
+it = "Le assi sono state cambiate così spesso che non ne resta una delle prime."
+
+[type.barrel]
+en = "Rainwater, by the smell. Or something that wants you to think so."
+it = "Acqua piovana, a giudicare dall'odore. O qualcosa che vuole fartelo credere."
+
+[type.crate]
+en = "Nailed shut, and stamped with a lantern. Not yours to open."
+it = "Inchiodata, con impressa una lanterna. Non tocca a te aprirla."
+
+[type.fence_h]
+en = "A fence to keep sheep in. The sheep have other plans."
+it = "Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."
+
+[type.lamp]
+en = "An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."
+it = "Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."
+
+[type.flowerbed]
+en = "Marigolds and stubborn thyme. Somebody weeds this every morning."
+it = "Calendule e timo testardo. Qualcuno le diserba ogni mattina."
+
+[type.pot]
+en = "A clay pot with a crack mended in tar."
+it = "Un vaso di coccio con una crepa rattoppata con la pece."
+
+[type.window]
+en = "Warm light and the smell of supper. Nobody looks up."
+it = "Luce calda e odore di cena. Nessuno alza gli occhi."
+
+[type.boat]
+en = "Pulled up on the sand, oars inside, name painted over twice."
+it = "Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."
+
+[type.washing]
+en = "Shirts drying in the salt wind. They will never quite be dry."
+it = "Camicie stese al vento salato. Non saranno mai asciutte del tutto."
+
+[type.fountain]
+en = "Water from the hill, through a pipe older than anyone's memory of it."
+it = "Acqua dalla collina, da un tubo più vecchio di qualsiasi ricordo."
+
+[type.ow_tower]
+en = "The old watchtower. The ladder is gone, but the view would be worth it."
+it = "La vecchia torre di guardia. La scala non c'è più, ma la vista varrebbe la pena."
+
+[type.haystack]
+en = "Warm inside, and something has been sleeping in it."
+it = "Dentro è tiepido, e qualcosa ci ha dormito."
+
+# --- Unique objects. Thornwick coordinates are on main; the Vale ones wait for the large map.
+
+[[unique]]
+where = "thornwick, the big tree in the north-east corner near (32,2)"
+en = "The biggest tree in Thornwick. The roots on this side have been dug round, carefully, more than once."
+it = "L'albero più grande di Thornwick. Da questa parte le radici sono state scavate attorno, con cura, più di una volta."
+hint = "thornwick_nook chest"
+
+[[unique]]
+where = "vale, the moss stone on the road to the Hollow Wood"
+en = "A boulder wrapped in moss, square across the path. TERRA is cut on the underside, upside down."
+it = "Un masso avvolto nel muschio, piantato in mezzo al sentiero. Sotto c'è incisa TERRA, a rovescio."
+hint = "moss stone (TERRA)"
+
+[[unique]]
+where = "vale, the rocks where the tonic is hidden"
+en = "Two rocks lean together like gossips. There is a gap between them just wide enough for a hand."
+it = "Due rocce appoggiate l'una all'altra come due comari. In mezzo c'è uno spazio largo giusto una mano."
+hint = "tonic in the rocks"
+
+[[unique]]
+where = "vale, the watchtower"
+en = "Forty soldiers kept this tower once. Someone has carved forty short lines by the door, and crossed out all but one."
+it = "Una volta questa torre la tenevano quaranta soldati. Accanto alla porta qualcuno ha inciso quaranta tacche, e le ha cancellate tutte tranne una."
+
+[[unique]]
+where = "vale, the wayside shrine with the scribe statue"
+en = "Flowers at the scribe's feet, fresh today. Nobody in Thornwick admits to bringing them."
+it = "Fiori freschi ai piedi dello scriba, di oggi. A Thornwick nessuno ammette di averli portati."
+
+[[unique]]
+where = "vale, the mill (large map)"
+en = "The miller's mark on the door, and below it, small: AQUA DOWN, TERRA UP. Bram's handwriting."
+it = "Sulla porta il segno del mugnaio, e sotto, piccolo: AQUA IN BASSO, TERRA IN ALTO. È la calligrafia di Bram."
+hint = "mill sluice lever"
+
+[[unique]]
+where = "vale, the oldest pine by the Hollow Wood"
+en = "The bark has grown over an iron nail. Whatever hung here was hung a long time ago, at eye level."
+it = "La corteccia ha inglobato un chiodo di ferro. Quello che ci era appeso, ci fu appeso tanto tempo fa, all'altezza degli occhi."
+
+[[unique]]
+where = "vale, the rune circle in the ruins"
+en = "Seven stones in a ring. Tamsin sings a song with seven verses. Probably a coincidence."
+it = "Sette pietre in cerchio. Tamsin canta una canzone di sette strofe. Sarà un caso."
+hint = "rune circle order"
+
+[[unique]]
+where = "vale, the high pasture cave mouth"
+en = "Sheep will not graze near this rock. At night it looks different, though you could not say how."
+it = "Le pecore non pascolano vicino a questa roccia. Di notte sembra diversa, anche se non sapresti dire come."
+hint = "night path to the cave"
+
+[[unique]]
+where = "saltmere, the harbour lamp"
+en = "IGNIS on the iron cap, polished by a hundred years of thumbs."
+it = "IGNIS sul cappello di ferro, lucidata da cent'anni di pollici."
