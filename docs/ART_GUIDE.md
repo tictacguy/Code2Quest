@@ -51,6 +51,21 @@ the biome.
 
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
+Biomes in use: `spring` (Thornwick). Tiles are moving onto the materials zone by zone. A tile
+still drawn with `K` outlines or the old valley greens and blues (`g G h H`, `b B c C t`) keeps
+those colours in every biome.
+
+| State | Tiles |
+|---|---|
+| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float` |
+| On base keys by choice | `field` (wheat stays golden), the animals (see above) |
+| The Vale and the overworld, to do | `grass_tall`, `bush`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `bridge_h`, `bridge_v`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
+| The weir, to do | `ow_weir`, `dwall_wet`, `dwall_wet_face`, `dfloor_wet`, `dwater`, `sluice_closed`, `sluice_open` |
+| Dungeons, to do | `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall`, `dwall_face`, `dwall_cracked`, `pillar`, `rune_pillar`, `torch`, `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal`, `rune_plate` |
+| Interiors (no biome, outline only) | `floor_wood`, `floor_stone`, `rug`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth`, `altar`, `pew` |
+| Kept on the base palette by the engine | `chest_closed`, `chest_open` |
+| Not used on any map | `fountain` |
+
 ## Rules
 
 1. **Light comes from the top left.** Highlights on upper left edges, shadows on lower right.
@@ -108,7 +123,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
-`town.sprite`: ground `cobble` (v0-v3), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue`, `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
+`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue`, `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
 
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
@@ -171,7 +186,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 | `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
 | `path` | v0 v1 v2 | packed earth, `U n` with `u` specks |
 | `sand` | v0 v1 v2 | pale sand, `n L` with `Y` grains |
-| `cobble` | v0 v1 v2 v3 | rounded village cobbles in warm grey, irregular sizes, dark joints, not a grid |
+| `cobble` | one 64x64 texture | light, warm village cobbles of irregular size, joints only a step darker than the stones, a few light grey stones; calm enough that people read on it |
 | `field` | v0 | crop rows (barley), rows run horizontally and line up across tiles |
 | `floor_wood` | v0 v1 | planks running horizontally, joints staggered |
 | `floor_stone` | v0 v1 | large flagstones |

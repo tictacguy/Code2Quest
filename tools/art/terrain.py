@@ -147,7 +147,48 @@ def water():
     return frames
 
 
+# ---------- cobble: a light, warm village pavement ----------
+def cobble(body='x', lit='w', shade='4', joint='e', deep='X', grey=('4', '5', 'e')):
+    """Rounded stones of about 9 pixels, packed without a grid, lit from the top left.
+    Stone and joint are close in tone, so the pavement stays calm and people read on it."""
+    r = random.Random(13)
+    seeds = []
+    for gy in range(7):
+        for gx in range(7):
+            seeds.append(((gx + .5 + r.uniform(-.32, .32)) * P / 7, (gy + .5 + r.uniform(-.32, .32)) * P / 7))
+    tone = [r.random() for _ in seeds]
+    g = grid(P, P)
+
+    def wrap(d):
+        d = abs(d) % P
+        return min(d, P - d)
+    for y in range(P):
+        for x in range(P):
+            ds = sorted((math.hypot(wrap(x - sx), wrap(y - sy) * 1.12), i) for i, (sx, sy) in enumerate(seeds))
+            (d0, i0), (d1, _) = ds[0], ds[1]
+            sx, sy = seeds[i0]
+            ox = (x - sx + P / 2) % P - P / 2
+            oy = (y - sy + P / 2) % P - P / 2
+            if d1 - d0 < 1.1:
+                # the joint, a shade darker below and right of a stone
+                g[y][x] = deep if (ox + oy > 0 and bayer(x, y) < .5) else joint
+                continue
+            # a few stones are a light cool grey instead, for variety without dither
+            b, li, sh = grey if tone[i0] < .2 else (body, lit, shade)
+            edge = d1 - d0
+            side = (ox + oy) / max(d0, 1)
+            if edge < 2.6 and side < -.35:
+                c = li
+            elif edge < 2.4 and side > .45:
+                c = sh
+            else:
+                c = b
+            g[y][x] = c
+    return g
+
+
 TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+TOWN = 'assets/sprites/tiles/town.sprite'
 
 
 def sprites():
@@ -157,4 +198,7 @@ def sprites():
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
         (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TOWN, sprite_text('cobble', P, P, [('base', cobble())],
+                           'Village cobbles: light, warm stones close in tone to their joints, 64x64,\n'
+                           'so the square stays calm and people read on it.')),
     ]
