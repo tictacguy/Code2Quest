@@ -32,6 +32,8 @@ pub struct DrawOpts<'a> {
     pub blend: Option<(Rgb, f32)>,
     /// Draw only every other pixel in a checker pattern (fading, ghosts).
     pub dither: bool,
+    /// Canvas pixels per sprite pixel; 0 and 1 both draw at its own size.
+    pub zoom: u32,
 }
 
 impl Canvas {
@@ -74,19 +76,9 @@ impl Canvas {
         y: i32,
         opts: DrawOpts,
     ) {
+        let z = opts.zoom.max(1) as i32;
         for sy in 0..sprite.height {
-            let py = y + sy as i32;
-            if py < 0 || py >= self.height as i32 {
-                continue;
-            }
             for sx in 0..sprite.width {
-                let px = x + sx as i32;
-                if px < 0 || px >= self.width as i32 {
-                    continue;
-                }
-                if opts.dither && (px + py) % 2 == 0 {
-                    continue;
-                }
                 let src_x = if opts.flip { sprite.width - 1 - sx } else { sx };
                 let Some(mut idx) = frame.pixels[sy * sprite.width + src_x] else {
                     continue;
@@ -100,7 +92,17 @@ impl Canvas {
                 if let Some((toward, t)) = opts.blend {
                     c = c.lerp(toward, t);
                 }
-                self.pixels[py as usize * self.width + px as usize] = c;
+                for py in y + sy as i32 * z..y + (sy as i32 + 1) * z {
+                    for px in x + sx as i32 * z..x + (sx as i32 + 1) * z {
+                        if px < 0 || py < 0 || px >= self.width as i32 || py >= self.height as i32 {
+                            continue;
+                        }
+                        if opts.dither && (px + py) % 2 == 0 {
+                            continue;
+                        }
+                        self.pixels[py as usize * self.width + px as usize] = c;
+                    }
+                }
             }
         }
     }

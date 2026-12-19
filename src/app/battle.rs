@@ -91,6 +91,9 @@ pub struct BattleUi {
     age: u64,
     /// All commands are in; resolve on the next chance.
     resolve_pending: bool,
+    /// Each unit's sprite from behind (`back_<class>`), for party members whose class has
+    /// one. When the whole party has them, the battle is laid out with the party in front.
+    backs: Vec<Option<String>>,
 }
 
 impl BattleUi {
@@ -124,6 +127,15 @@ impl BattleUi {
         for e in enemies {
             g.saw_enemy(e);
         }
+        let art = &app.ctx.art;
+        let backs: Vec<Option<String>> = party
+            .iter()
+            .map(|u| {
+                let class = &g.party.iter().find(|c| c.id == u.id)?.class;
+                let id = format!("back_{class}");
+                art.sprite(&id).is_some().then_some(id)
+            })
+            .collect();
         let seed = g.rng.next_u64();
         let b = Battle::new(party, &defs, Rng::new(seed));
         let night = g.time.phase() == crate::game::DayPhase::Night;
@@ -154,6 +166,12 @@ impl BattleUi {
             trf("{names} draw near!", &[("names", &join_names(&names))])
         };
         let n = b.units.len();
+        let backs = (0..n)
+            .map(|i| match b.units[i].side {
+                Side::Party => backs.get(i).cloned().flatten(),
+                Side::Enemy => None,
+            })
+            .collect();
         let mut ui = BattleUi {
             shown_hp: b.units.iter().map(|u| u.hp).collect(),
             shown_mp: b.units.iter().map(|u| u.mp).collect(),
@@ -178,6 +196,7 @@ impl BattleUi {
             result: Vec::new(),
             age: 0,
             resolve_pending: false,
+            backs,
         };
         ui.say(intro);
         Some(ui)
@@ -872,13 +891,30 @@ impl BattleUi {
         }
     }
 
+    /// The party is seen from behind, in front: every member has a sprite from behind.
+    fn from_behind(&self) -> bool {
+        self.b
+            .side(Side::Party)
+            .iter()
+            .all(|i| self.backs[*i].is_some())
+    }
+
+    /// Canvas pixels per sprite pixel for the party seen from behind: twice their size on a
+    /// scene at least 200 pixels tall.
+    fn back_zoom(ch: i32) -> i32 {
+        if ch >= 200 { 2 } else { 1 }
+    }
+
     /// Where each unit stands on the scene canvas (top-left), and its size.
     fn layout(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
+        if self.from_behind() {
+            return self.layout_from_behind(app, cw, ch);
+        }
         let art = &app.ctx.art;
         let enemies = self.b.side(Side::Enemy);
         let party = self.b.side(Side::Party);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let (horizon, ground) = stage(ch);
+        let (horizon, ground) = stage(ch, false);
         let size = |i: usize, or: (i32, i32)| {
             art.sprite(&self.b.units[i].sprite)
                 .map_or(or, |s| (s.width as i32, s.height as i32))
@@ -922,6 +958,45 @@ impl BattleUi {
         out
     }
 
+    /// The battle seen from behind the party: the party in front at the bottom left, a
+    /// little staggered, and the enemies across the field to the right, in two ranks when
+    /// they crowd.
+    fn layout_from_behind(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
+        let art = &app.ctx.art;
+        let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
+        let (horizon, ground) = stage(ch, true);
+        let z = Self::back_zoom(ch);
+        let party = self.b.side(Side::Party);
+        let mut right = 4;
+        for (k, i) in party.iter().enumerate() {
+            let (w, h) = self.backs[*i]
+                .as_deref()
+                .and_then(|b| art.sprite(b))
+                .map_or((24, 40), |s| (s.width as i32, s.height as i32));
+            let (w, h) = (w * z, h * z);
+            // Feet a little below the edge, every other member a step further back.
+            let feet = ch + 4 * z - (k as i32 % 2) * 5 * z;
+            let x = 4 + k as i32 * (w * 3 / 4);
+            out[*i] = (x, feet - h, w, h);
+            right = right.max(x + w);
+        }
+        let enemies = self.b.side(Side::Enemy);
+        let n = enemies.len().max(1) as i32;
+        let left = right + 8;
+        let slot = (cw - 4 - left).max(1) / n;
+        let front = horizon + (ground - horizon) * 2 / 3;
+        for (k, i) in enemies.iter().enumerate() {
+            let (w, h) = art
+                .sprite(&self.b.units[*i].sprite)
+                .map_or((32, 32), |s| (s.width as i32, s.height as i32));
+            let cx = left + slot * k as i32 + slot / 2;
+            let back = slot < w && k % 2 == 1;
+            let feet = if back { front - 16 } else { front };
+            out[*i] = (cx - w / 2, feet - h, w, h);
+        }
+        out
+    }
+
     fn scene_canvas(&self, app: &App, area: Rect) -> Canvas {
         let art = &app.ctx.art;
         let tallest = self
@@ -936,13 +1011,14 @@ impl BattleUi {
         let scale = if h >= tallest + 14 { 1 } else { 2 };
         let (cw, ch) = (w * scale, h * scale);
         let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
+        let behind = self.from_behind();
 
         // Backdrop: tiled across and lifted, so its own ground texture can be repeated
         // below it into a field deep enough to stand a party on. The sky extends above.
         if let Some(bd) = art.sprite(&self.backdrop) {
             let frame = bd.frame_or_first("base");
             let (bw, bh) = (bd.width, bd.height as i32);
-            let by = ch - bh - ground_extra(ch);
+            let by = ch - bh - ground_extra(ch, behind);
             let px = |sx: usize, sy: i32| {
                 frame.pixels[sy as usize * bw + sx]
                     .map(|i| art.palette.colors[i as usize])
@@ -988,9 +1064,31 @@ impl BattleUi {
         // Far things first, so nearer figures overlap them.
         let mut order: Vec<usize> = (0..self.b.units.len()).collect();
         order.sort_by_key(|&i| pos[i].1 + pos[i].3);
+        if behind {
+            // Shadows on the ground under the enemies.
+            for i in self.b.side(Side::Enemy) {
+                if self.gone[i] && !self.fading.iter().any(|f| f.0 == i) {
+                    continue;
+                }
+                let (x, y, w, h) = pos[i];
+                ellipse(
+                    &mut c,
+                    (x + w / 2, y + h, w * 2 / 5, 2),
+                    false,
+                    |c, px, py| {
+                        if px >= 0 && py >= 0 && (px as usize) < c.width && (py as usize) < c.height
+                        {
+                            let p = c.get(px as usize, py as usize);
+                            c.set(px, py, p.lerp(INK, 0.45));
+                        }
+                    },
+                );
+            }
+        }
         for i in order {
             let u = &self.b.units[i];
-            let Some(sp) = art.sprite(&u.sprite) else {
+            let back = self.backs[i].as_deref().filter(|_| behind);
+            let Some(sp) = art.sprite(back.unwrap_or(&u.sprite)) else {
                 continue;
             };
             let mut x = pos[i].0;
@@ -1000,7 +1098,16 @@ impl BattleUi {
             }
             let acting = self.acting == Some(i) && self.phase == Phase::Play;
             let choosing = self.phase == Phase::Command && self.actor() == Some(i);
-            let frame = if u.side == Side::Enemy {
+            let frame = if back.is_some() {
+                let has = |f: &str| sp.frame(f).is_some();
+                if self.shown_hp[i] <= 0 && has("down") {
+                    "down".into()
+                } else if acting && has("act") {
+                    "act".into()
+                } else {
+                    format!("idle_{}", (self.age / 20 + i as u64) % 2)
+                }
+            } else if u.side == Side::Enemy {
                 if acting {
                     "act".to_string()
                 } else if (self.age / 20 + i as u64).is_multiple_of(2) {
@@ -1015,8 +1122,14 @@ impl BattleUi {
             } else {
                 "left_0".into()
             };
+            let mut y = pos[i].1;
             if u.side == Side::Party && (acting || choosing) {
-                x -= 10;
+                // A step towards the enemies: up the screen from behind, left from the side.
+                if behind {
+                    y -= 6;
+                } else {
+                    x -= 10;
+                }
             }
             if u.side == Side::Party {
                 x += shake;
@@ -1032,7 +1145,14 @@ impl BattleUi {
                 blend = Some((Rgb(0xfb, 0xf6, 0xe9), 0.35));
             } else if u.side == Side::Party && self.shown_hp[i] <= 0 {
                 blend = Some((INK, 0.55));
-            } else if u.side == Side::Enemy && pos[i].1 + pos[i].3 < stage(ch).1 - 10 {
+            } else if u.side == Side::Enemy
+                && pos[i].1 + pos[i].3
+                    < if behind {
+                        stage(ch, true).0 + (stage(ch, true).1 - stage(ch, true).0) * 2 / 3 - 4
+                    } else {
+                        stage(ch, false).1 - 10
+                    }
+            {
                 // The back rank sits a little in the haze.
                 blend = Some((INK, 0.18));
             } else if u.has(Status::Sleep) || u.has(Status::Stun) {
@@ -1046,10 +1166,36 @@ impl BattleUi {
                 blend,
                 dither: fading.is_some_and(|f| f % 4 < 2)
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
+                zoom: if back.is_some() {
+                    Self::back_zoom(ch) as u32
+                } else {
+                    1
+                },
                 ..Default::default()
             };
-            c.draw(&art.palette, sp, &frame, x, pos[i].1, opts);
-            if target == Some(i) {
+            c.draw(&art.palette, sp, &frame, x, y, opts);
+            if behind {
+                let (_, _, w, h) = pos[i];
+                if target == Some(i) {
+                    // A ring on the ground round the target.
+                    let ring = |c: &mut Canvas, px: i32, py: i32| c.set(px, py, ui::RUNE);
+                    ellipse(
+                        &mut c,
+                        (x + w / 2, y + h, w / 2 + 2, 3 + i32::from(pulse)),
+                        true,
+                        ring,
+                    );
+                }
+                if acting || choosing {
+                    // An arrow over whoever acts, on either side.
+                    let (mx, my) = (x + w / 2, y - 9 + i32::from(pulse));
+                    for (dy, half) in [(0, 3), (1, 2), (2, 1), (3, 0)] {
+                        for dx in -half..=half {
+                            c.set(mx + dx, my + dy, ui::GOLD);
+                        }
+                    }
+                }
+            } else if target == Some(i) {
                 // A small rune-coloured marker above the target.
                 let mx = x + pos[i].2 / 2;
                 let my = pos[i].1 - 5 + if pulse { 0 } else { 1 };
@@ -1316,11 +1462,163 @@ fn night_backdrop(day: String, art: &crate::render::Art) -> String {
 }
 
 /// Extra ground below the backdrop, in canvas pixels.
-fn ground_extra(ch: i32) -> i32 {
-    (ch / 3).clamp(8, 24)
+fn ground_extra(ch: i32, behind: bool) -> i32 {
+    if behind {
+        // Seen from behind, the field runs deep: the party stands in front of it.
+        (ch * 2 / 5).max(24)
+    } else {
+        (ch / 3).clamp(8, 24)
+    }
 }
 
 /// The far edge of the walkable field and the line the nearest figures stand on.
-fn stage(ch: i32) -> (i32, i32) {
-    (ch - 9 - ground_extra(ch), ch - 2)
+fn stage(ch: i32, behind: bool) -> (i32, i32) {
+    (ch - 9 - ground_extra(ch, behind), ch - 2)
+}
+
+/// Visit the points of an ellipse centred on (`cx`, `cy`) with half-axes `rx` and `ry`: all
+/// of them, or with `hollow` only those near its edge.
+fn ellipse(
+    c: &mut Canvas,
+    (cx, cy, rx, ry): (i32, i32, i32, i32),
+    hollow: bool,
+    mut f: impl FnMut(&mut Canvas, i32, i32),
+) {
+    let (rx, ry) = (rx.max(1), ry.max(1));
+    for dy in -ry..=ry {
+        for dx in -rx..=rx {
+            let d = (dx * dx * ry * ry + dy * dy * rx * rx) as f32 / (rx * rx * ry * ry) as f32;
+            if d <= 1.0 && (!hollow || d >= 0.55) {
+                f(c, cx + dx, cy + dy);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{Ctx, Session, Settings, demo};
+    use crate::assets::Assets;
+    use crate::content::Content;
+    use crate::input::Keymap;
+    use crate::render::Art;
+
+    /// The demo party in a battle with `n` gnawers, with plain sprites from behind for every
+    /// class when `backs` holds.
+    fn battle(backs: bool, n: usize) -> (App, BattleUi) {
+        let mut files: Vec<(String, String)> = Assets::embedded()
+            .under("", "")
+            .map(|(p, t)| (p.to_string(), t.to_string()))
+            .collect();
+        if backs {
+            let classes = [
+                "warrior",
+                "mage",
+                "priest",
+                "thief",
+                "merchant",
+                "martial_artist",
+            ];
+            let rows = "m".repeat(24) + "\n";
+            let text: String = classes
+                .iter()
+                .chain(&["ranger", "paladin"])
+                .map(|c| {
+                    let frame = |f: &str| format!("frame {f}\n{}", rows.repeat(40));
+                    format!(
+                        "sprite back_{c}\nsize 24 40\n{}{}",
+                        frame("idle_0"),
+                        frame("idle_1")
+                    )
+                })
+                .collect();
+            files.push(("assets/sprites/characters/backs_test.sprite".into(), text));
+        }
+        let a = Assets::from_files(files);
+        let art = Art::load(&a).unwrap();
+        let content = Content::load(&a, &art).unwrap();
+        let keys = Keymap::parse(Keymap::default_text()).unwrap();
+        let mut app = App::new(Ctx::new(art, content, Settings::default(), keys));
+        let g = demo::demo_game(&app.ctx);
+        app.session = Some(Session::new(g, &app.ctx.content));
+        let foes = vec!["gnawer".to_string(); n];
+        let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
+        (app, b)
+    }
+
+    fn overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> bool {
+        a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
+    }
+
+    #[test]
+    fn from_behind_the_party_stands_in_front_and_the_enemies_across_the_field() {
+        let (app, b) = battle(true, 3);
+        assert!(b.from_behind());
+        // The scene's canvas at 1366x768 and 1920x1080, and a small terminal.
+        for (cw, ch) in [(454, 224), (480, 222), (200, 110)] {
+            let pos = b.layout(&app, cw, ch);
+            let party = b.b.side(Side::Party);
+            let enemies = b.b.side(Side::Enemy);
+            let z = if ch >= 200 { 2 } else { 1 };
+            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
+            for i in &party {
+                let (x, y, w, h) = pos[*i];
+                assert_eq!((w, h), (24 * z, 40 * z), "drawn at {z}x on {cw}x{ch}");
+                assert!(x >= 0 && y > 0, "the party fits on {cw}x{ch}");
+            }
+            assert!(right <= cw / 2, "the party keeps to the left on {cw}x{ch}");
+            for (k, i) in enemies.iter().enumerate() {
+                let (x, y, w, h) = pos[*i];
+                assert!(
+                    x > right && x + w <= cw,
+                    "enemy {k} on the field, {cw}x{ch}"
+                );
+                assert!(y >= stage(ch, true).0 - h, "enemy {k} stands on the ground");
+                for j in &enemies[k + 1..] {
+                    assert!(!overlap(pos[*i], pos[*j]), "enemies overlap on {cw}x{ch}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_crowd_stands_in_two_ranks_from_behind() {
+        // Five in the room a small screen leaves them.
+        let (app, b) = battle(true, 5);
+        let pos = b.layout(&app, 200, 110);
+        let feet: Vec<i32> =
+            b.b.side(Side::Enemy)
+                .iter()
+                .map(|i| pos[*i].1 + pos[*i].3)
+                .collect();
+        assert_eq!(feet[0] - feet[1], 16, "every other one a step back");
+        assert_eq!(feet[0], feet[2]);
+    }
+
+    #[test]
+    fn without_sprites_from_behind_the_party_stands_on_the_right_as_before() {
+        let (app, b) = battle(false, 3);
+        assert!(!b.from_behind());
+        let pos = b.layout(&app, 454, 224);
+        let leftmost =
+            b.b.side(Side::Party)
+                .iter()
+                .map(|i| pos[*i].0)
+                .min()
+                .unwrap();
+        let rightmost =
+            b.b.side(Side::Enemy)
+                .iter()
+                .map(|i| pos[*i].0 + pos[*i].2)
+                .max()
+                .unwrap();
+        assert!(leftmost > rightmost);
+        let lead = b.b.side(Side::Party)[0];
+        let side = app.ctx.art.sprite(&b.b.units[lead].sprite).unwrap();
+        assert_eq!(
+            pos[lead].3, side.height as i32,
+            "the side sprite, at its size"
+        );
+    }
 }
