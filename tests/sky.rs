@@ -1,7 +1,7 @@
-//! After dark outdoors the scenery changes colour instead of going under a veil: a night file
-//! in `assets/night/` goes on top of the map's biome, dusk and dawn sit two thirds of the way
-//! there, tiles that give light keep their warm colours, people take a light cool tint, and no
-//! light follows the party.
+//! Outdoors the scenery changes colour through the day instead of going under a veil: dusk,
+//! night and dawn files go on top of the map's biome, the colours move minute by minute
+//! between them, tiles that give light keep their warm colours, people take each hour's tint,
+//! and no light follows the party.
 
 use code2quest::app::mapdraw::Painter;
 use code2quest::app::{Ctx, demo, view};
@@ -9,7 +9,7 @@ use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::field::Field;
 use code2quest::game::{Character, GameState};
-use code2quest::render::{Art, Canvas, Daylight, Rgb};
+use code2quest::render::{Art, Canvas, Hour, Rgb, Sky};
 use ratatui::layout::Rect;
 
 fn colour(key: char, hex: &str) -> String {
@@ -31,36 +31,76 @@ fn rgb(hex: &str) -> Rgb {
     Rgb::parse(hex).unwrap()
 }
 
+const NIGHT: Sky = Sky {
+    from: Hour::Night,
+    to: Hour::Night,
+    t: 0.0,
+};
+
 #[test]
-fn a_night_goes_on_top_of_its_biome_and_twilight_is_most_of_the_way() {
+fn each_hour_goes_on_top_of_its_biome() {
     let a = assets(&[
         // Two biomes that both recolour `j`; only `moor` has a night of its own.
         ("assets/palettes/moor.toml", colour('j', "#ff00ff")),
         ("assets/palettes/fen.toml", colour('j', "#00ff00")),
         ("assets/night/moor.toml", colour('h', "#0000ff")),
         ("assets/night/default.toml", colour('h', "#ff0000")),
+        ("assets/dusk/default.toml", colour('h', "#ff8000")),
+        ("assets/dawn/default.toml", colour('h', "#ffd0a0")),
     ]);
     let art = Art::load(&a).expect("art loads");
-    let at = |biome: Option<&str>, light, key| {
+    let at = |biome: Option<&str>, sky, key| {
         let i = art.palette.index(key).unwrap() as usize;
-        art.scene_palettes(biome, light).0.colors[i]
+        art.look(biome, sky).scene.colors[i]
     };
     let day_h = art.palette.colors[art.palette.index('h').unwrap() as usize];
     // A key the night does not list keeps the biome's colour.
-    assert_eq!(at(Some("moor"), Daylight::Night, 'j'), rgb("#ff00ff"));
+    assert_eq!(at(Some("moor"), NIGHT, 'j'), rgb("#ff00ff"));
     // A key it lists takes the night's.
-    assert_eq!(at(Some("moor"), Daylight::Night, 'h'), rgb("#0000ff"));
+    assert_eq!(at(Some("moor"), NIGHT, 'h'), rgb("#0000ff"));
     // A biome with no night takes the default one, still over its own colours.
-    assert_eq!(at(Some("fen"), Daylight::Night, 'h'), rgb("#ff0000"));
-    assert_eq!(at(Some("fen"), Daylight::Night, 'j'), rgb("#00ff00"));
+    assert_eq!(at(Some("fen"), NIGHT, 'h'), rgb("#ff0000"));
+    assert_eq!(at(Some("fen"), NIGHT, 'j'), rgb("#00ff00"));
     // The base palette takes the default.
-    assert_eq!(at(None, Daylight::Night, 'h'), rgb("#ff0000"));
-    // Dusk and dawn: two thirds of the way from day to night.
-    assert_eq!(
-        at(Some("moor"), Daylight::Twilight, 'h'),
-        day_h.lerp(rgb("#0000ff"), 0.65)
-    );
-    assert_eq!(at(Some("moor"), Daylight::Day, 'h'), day_h);
+    assert_eq!(at(None, NIGHT, 'h'), rgb("#ff0000"));
+    // Dusk and dawn have colours of their own, over the day's, not the night's.
+    assert_eq!(at(Some("moor"), Sky::at(18 * 60 + 30), 'h'), rgb("#ff8000"));
+    assert_eq!(at(Some("moor"), Sky::at(18 * 60 + 30), 'j'), rgb("#ff00ff"));
+    assert_eq!(at(Some("moor"), Sky::at(5 * 60 + 30), 'h'), rgb("#ffd0a0"));
+    assert_eq!(at(Some("moor"), Sky::at(12 * 60), 'h'), day_h);
+}
+
+#[test]
+fn the_colours_move_minute_by_minute() {
+    let a = assets(&[
+        ("assets/night/default.toml", colour('h', "#000000")),
+        ("assets/dusk/default.toml", colour('h', "#c86400")),
+    ]);
+    let art = Art::load(&a).unwrap();
+    let i = art.palette.index('h').unwrap() as usize;
+    let h = |hour: u64, minute: u64| art.look(None, Sky::at(hour * 60 + minute)).scene.colors[i];
+    let (day, dusk, night) = (art.palette.colors[i], rgb("#c86400"), rgb("#000000"));
+    assert_eq!(h(17, 29), day);
+    // Half way into dusk, then dusk holds for an hour, then half way to night.
+    assert_eq!(h(17, 45), day.lerp(dusk, 0.5));
+    assert_eq!(h(18, 0), dusk);
+    assert_eq!(h(18, 59), dusk);
+    assert_eq!(h(19, 30), dusk.lerp(night, 0.5));
+    assert_eq!(h(20, 0), night);
+    assert_eq!(h(3, 0), night);
+    // No dawn file: dawn looks like the day.
+    assert_eq!(h(5, 30), day);
+    assert_eq!(h(4, 45), night.lerp(day, 0.5));
+    // Each minute differs from the last while the colours move: nothing jumps.
+    let steps: Vec<Rgb> = (0..30).map(|m| h(17, 30 + m)).collect();
+    assert!(steps.windows(2).all(|w| {
+        let d = |a: u8, b: u8| a.abs_diff(b);
+        d(w[0].0, w[1].0) <= 8 && d(w[0].1, w[1].1) <= 8 && d(w[0].2, w[1].2) <= 8
+    }));
+    // Lamps come on with dusk and are strongest at night.
+    let glow = |hour: u64| art.look(None, Sky::at(hour * 60)).glow;
+    assert_eq!(glow(12), 0.0);
+    assert!(0.0 < glow(6) && glow(6) < glow(18) && glow(18) < glow(22));
 }
 
 #[test]
@@ -80,6 +120,26 @@ fn night_files_are_checked() {
             "assets/night/default.toml",
             colour('h', "#000000") + &colour('h', "#111111"),
             "used twice",
+        ),
+        (
+            "assets/dusk/nowhere.toml",
+            colour('h', "#000000"),
+            "assets/dusk/nowhere.toml: no biome nowhere (dusk files",
+        ),
+        (
+            "assets/dawn/default.toml",
+            "people = { hex = \"#zz0000\", amount = 0.1 }\n".to_string() + &colour('h', "#000000"),
+            "people has a bad colour",
+        ),
+        (
+            "assets/dawn/default.toml",
+            "people = { hex = \"#ff0000\", amount = 2.0 }\n".to_string(),
+            "not between 0 and 1",
+        ),
+        (
+            "assets/dusk/default.toml",
+            "peeple = { hex = \"#ff0000\", amount = 0.1 }\n".to_string(),
+            "unknown field",
         ),
     ] {
         let err = Art::load(&assets(&[(file, text)])).expect_err(file);
@@ -137,7 +197,8 @@ fn a_window_keeps_its_gold_and_lemon_at_night() {
     let g = GameState::new(1, hero, &content);
     let field = Field::enter("cottage", &g, &content);
     let day = |name: &str| art.palette.named(name);
-    let (scene, _) = art.scene_palettes(None, Daylight::Night);
+    let look = art.look(None, NIGHT);
+    let scene = &look.scene;
     let dimmed = scene.named("gold");
     assert_ne!(
         dimmed,
@@ -146,7 +207,7 @@ fn a_window_keeps_its_gold_and_lemon_at_night() {
     );
 
     let mut c = Canvas::new(80, 48, Rgb(0, 0, 0));
-    let mut p = Painter::new_at(&art, &content, &field, 0, Daylight::Night);
+    let mut p = Painter::new_at(&art, &content, &field, 0, &look);
     p.prepare(0, 0, 4, 2);
     p.paint_structures(&mut c, 0, 0, (0, 0, 4, 2));
     // The window's own tile.
@@ -167,24 +228,24 @@ fn a_window_keeps_its_gold_and_lemon_at_night() {
 }
 
 #[test]
-fn people_take_a_cool_tint_after_dark() {
-    let art = Art::load(&Assets::embedded()).unwrap();
-    let skin = |light| art.people_palette(light).named("skin");
-    let (day, dusk, night) = (
-        skin(Daylight::Day),
-        skin(Daylight::Twilight),
-        skin(Daylight::Night),
-    );
+fn people_take_each_hours_tint() {
+    let a = assets(&[(
+        "assets/dusk/default.toml",
+        "people = { hex = \"#ff6000\", amount = 0.2 }\n".to_string(),
+    )]);
+    let art = Art::load(&a).unwrap();
+    let skin = |hour: u64| art.look(None, Sky::at(hour * 60)).people.named("skin");
+    let day = skin(12);
     assert_eq!(day, art.palette.named("skin"));
-    assert!(
-        day.0 > dusk.0 && dusk.0 > night.0,
-        "{day:?} {dusk:?} {night:?}"
-    );
-    assert!(night.2 < day.2 + 40, "a light tint: {day:?} {night:?}");
+    // Dusk gives a warm tint, dawn none, and the night a light cool one by default.
+    assert_eq!(skin(18), day.lerp(rgb("#ff6000"), 0.2));
+    assert_eq!(skin(5), day);
+    let night = skin(22);
+    assert!(night.0 < day.0 && night.2 < day.2 + 40, "{day:?} {night:?}");
 }
 
 /// The map canvas with the party at (`x`, `y`) of Saltmere at `hour`.
-fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Daylight) {
+fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Sky) {
     let mut app = demo::village(Ctx::boot(None).expect("content loads"));
     app.warp("saltmere", x, y);
     let s = app.session.as_mut().unwrap();
@@ -192,14 +253,14 @@ fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Daylight) {
     // Big enough for the whole map, so the camera does not move with the party.
     let area = Rect::new(0, 0, 120, 40);
     let s = app.session.as_ref().unwrap();
-    (view::map_canvas(&app, s, area), view::daylight(s))
+    (view::map_canvas(&app, s, area), view::sky(s))
 }
 
 #[test]
 fn no_light_follows_the_party_outdoors() {
     for hour in [20, 22, 5] {
         let ((here, light), (away, _)) = (saltmere(6, 7, hour), saltmere(15, 7, hour));
-        assert_ne!(light, Daylight::Day, "{hour}:00 is after dark");
+        assert_ne!(light, Sky::DAY, "{hour}:00 is after dark");
         // The same picture with the party here or across the map, apart from the party.
         let differ = (0..here.height)
             .flat_map(|y| (0..here.width).map(move |x| (x, y)))

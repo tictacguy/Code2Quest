@@ -1,0 +1,174 @@
+# Dusk for the spring biome (Thornwick, the Vale): the same light as the base dusk, on
+# spring's colours. Same format as a biome, applied after it.
+[[color]]
+key = "m"
+name = "line-ink"
+hex = "#301f32"
+[[color]]
+key = "l"
+name = "line-shade"
+hex = "#54465c"
+[[color]]
+key = "i"
+name = "foliage-1"
+hex = "#313d31"
+[[color]]
+key = "I"
+name = "foliage-2"
+hex = "#4e6737"
+[[color]]
+key = "j"
+name = "foliage-3"
+hex = "#868a3e"
+[[color]]
+key = "J"
+name = "foliage-4"
+hex = "#c3a057"
+[[color]]
+key = "a"
+name = "water-1"
+hex = "#373758"
+[[color]]
+key = "A"
+name = "water-2"
+hex = "#49516d"
+[[color]]
+key = "d"
+name = "water-3"
+hex = "#74737f"
+[[color]]
+key = "D"
+name = "water-4"
+hex = "#a58786"
+[[color]]
+key = "e"
+name = "sand-1"
+hex = "#a7704f"
+[[color]]
+key = "E"
+name = "sand-2"
+hex = "#c88d64"
+[[color]]
+key = "f"
+name = "sand-3"
+hex = "#d99c81"
+[[color]]
+key = "z"
+name = "soil-1"
+hex = "#794737"
+[[color]]
+key = "X"
+name = "soil-2"
+hex = "#965e42"
+[[color]]
+key = "Z"
+name = "soil-3"
+hex = "#ba7c5a"
+[[color]]
+key = "M"
+name = "clay-1"
+hex = "#702f33"
+[[color]]
+key = "N"
+name = "clay-2"
+hex = "#9a433a"
+[[color]]
+key = "q"
+name = "clay-3"
+hex = "#c5664b"
+[[color]]
+key = "Q"
+name = "slate-1"
+hex = "#3d334d"
+[[color]]
+key = "V"
+name = "slate-2"
+hex = "#62556d"
+[[color]]
+key = "x"
+name = "plaster-1"
+hex = "#bb866a"
+[[color]]
+key = "w"
+name = "plaster-2"
+hex = "#d89d7c"
+[[color]]
+key = "1"
+name = "stone-1"
+hex = "#321e31"
+[[color]]
+key = "2"
+name = "stone-2"
+hex = "#473040"
+[[color]]
+key = "3"
+name = "stone-3"
+hex = "#70515a"
+[[color]]
+key = "4"
+name = "stone-4"
+hex = "#a57a75"
+[[color]]
+key = "5"
+name = "stone-5"
+hex = "#ce9989"
+[[color]]
+key = "u"
+name = "umber"
+hex = "#3a1a20"
+[[color]]
+key = "U"
+name = "oak"
+hex = "#5f2d23"
+[[color]]
+key = "n"
+name = "tan"
+hex = "#9b5330"
+[[color]]
+key = "g"
+name = "pine"
+hex = "#232629"
+[[color]]
+key = "G"
+name = "leaf"
+hex = "#32452c"
+[[color]]
+key = "h"
+name = "grass"
+hex = "#576c2f"
+[[color]]
+key = "H"
+name = "sprout"
+hex = "#9d953c"
+[[color]]
+key = "b"
+name = "night"
+hex = "#322146"
+[[color]]
+key = "B"
+name = "deep"
+hex = "#3a3462"
+[[color]]
+key = "c"
+name = "sky"
+hex = "#51577d"
+[[color]]
+key = "C"
+name = "ice"
+hex = "#8d7e88"
+[[color]]
+key = "t"
+name = "lagoon"
+hex = "#333a4c"
+[[color]]
+key = "y"
+name = "bronze"
+hex = "#693119"
+[[color]]
+key = "Y"
+name = "gold"
+hex = "#bf6b1f"
+[[color]]
+key = "L"
+name = "lemon"
+hex = "#df9b4d"

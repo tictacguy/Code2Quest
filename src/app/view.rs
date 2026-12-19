@@ -6,7 +6,7 @@ use super::{App, STEP_FRAMES, Session};
 use crate::content::MapKind;
 use crate::game::{DayPhase, Dir};
 use crate::render::Light;
-use crate::render::{Art, Canvas, Daylight, DrawOpts, Rgb, Sprite};
+use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -152,18 +152,18 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
-/// The time of day as the map shows it. Outdoors the scenery takes its twilight colours at
-/// dusk and dawn and its night colours at night, with no veil over it. Indoors, underground
-/// and on dark maps it is always day: those have their own light.
-pub fn daylight(s: &Session) -> Daylight {
-    let f = &s.field;
-    if !matches!(f.kind, MapKind::Overworld | MapKind::Town) || f.dark {
-        return Daylight::Day;
-    }
-    match s.g.time.phase() {
-        DayPhase::Day => Daylight::Day,
-        DayPhase::Dawn | DayPhase::Dusk => Daylight::Twilight,
-        DayPhase::Night => Daylight::Night,
+/// Whether the map is under the open sky: outdoors and not dark. Indoors, underground and
+/// on dark maps it is always day for the colours, since those have their own light.
+fn open_sky(f: &crate::field::Field) -> bool {
+    matches!(f.kind, MapKind::Overworld | MapKind::Town) && !f.dark
+}
+
+/// The sky as the map shows it: outdoors it follows the clock minute by minute.
+pub fn sky(s: &Session) -> Sky {
+    if open_sky(&s.field) {
+        Sky::at(s.g.time.of_day())
+    } else {
+        Sky::DAY
     }
 }
 
@@ -203,15 +203,16 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let x1 = (cam_x + cw).div_euclid(TILE);
     let y1 = (cam_y + ch).div_euclid(TILE);
     let win = (x0, y0, x1, y1);
-    let light = daylight(s);
-    let night = light == Daylight::Night;
+    let look = art.look(f.biome.as_deref(), sky(s));
+    // Moonlight, sparkles and fireflies: the night proper, outdoors.
+    let night = open_sky(f) && g.time.phase() == DayPhase::Night;
     let view = super::night::View {
         cam_x,
         cam_y,
         win,
         frame: app.frame,
     };
-    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, light)
+    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, &look)
         .at_night(g.time.darkness() > 0.0);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
@@ -294,7 +295,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
-    let pals = painter.palettes(art.people_palette(light));
+    let pals = painter.palettes(&look.people);
     super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
     if night {
         super::night::fireflies(&mut c, f, content, view);
@@ -326,10 +327,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     if f.dark {
         lights.push(lantern(44.0));
         c.lit(INK, 0.9, &lights);
-    } else if light != Daylight::Day {
-        // Outdoors after dark only fixed sources give light: no lantern follows the party.
-        let strength = if night { 0.6 } else { 0.35 };
-        c.glow(&lights, art.color("lemon"), art.color("flame"), strength);
+    } else if look.glow > 0.0 {
+        // Outdoors from dusk to dawn only fixed sources give light: no lantern follows the
+        // party.
+        c.glow(&lights, art.color("lemon"), art.color("flame"), look.glow);
     } else if f.kind == MapKind::Dungeon {
         lights.push(lantern(64.0));
         c.lit(INK, 0.6, &lights);
@@ -458,11 +459,10 @@ mod tests {
             book.add_file(&format!("t{i}"), s, &palette).unwrap();
         }
         Art {
-            people_after_dark: (palette.clone(), palette.clone()),
             palette,
             biomes: Default::default(),
-            nights: Default::default(),
-            after_dark: Default::default(),
+            tones: Default::default(),
+            skies: Default::default(),
             sprites: book,
             title: None,
         }
