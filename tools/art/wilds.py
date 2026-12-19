@@ -530,6 +530,76 @@ def bd_pasture():
     return c
 
 
+TALL = 104        # battle backdrops are this high (see Effects, UI in docs/ART_GUIDE.md)
+OY = 46           # the 40-row scene sits this far down; above it the sky goes on
+BAND = 95         # rows BAND..BAND+6 repeat downward under the party; the last two are the border
+
+
+def tall(scene, sky_keys, clouds):
+    """A 64x40 scene made 104 high: more sky on top (sky_keys from the top down, the first row a
+    single colour, the last the colour of the scene's first row), the scene moved down OY rows,
+    then the ground: a 7-row band of the scene's own ground cycled down to row 101, so rows 95-101
+    tile with themselves, and the scene's bottom line as the border."""
+    c = Canvas(W, TALL)
+    n = len(sky_keys)
+    for y in range(OY):
+        k1, k2 = sky_keys[min(n - 1, y * n // OY)]
+        for x in range(W):
+            c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
+    for (x, y, w) in clouds:
+        cloud(c, x, y, w)
+    top = sky_line(scene)
+    for y in range(H - 1):
+        for x in range(W):
+            k = scene.g[y][x]
+            below = y
+            while k == '.' and below < H - 1:                              # a gap between two ridges
+                below += 1
+                k = scene.g[below][x]
+            c.g[OY + y][x] = 'B' if k == 'b' and y < top[x] else k     # the high dark sky is now above
+    # the ground goes on: its commonest key with the others scattered at the same density, in a
+    # pattern that repeats every 7 rows from BAND
+    counts = {}
+    for y in range(31, H - 1):
+        for x in range(W):
+            counts[scene.g[y][x]] = counts.get(scene.g[y][x], 0) + 1
+    base = max(counts, key=counts.get)
+    total = sum(counts.values())
+    for y in range(OY + 31, BAND + 7):
+        r = (y - BAND) % 7
+        for x in range(W):
+            c.g[y][x] = base
+            h = ((x * 2654435761 ^ (r + 1) * 40503 * 97) >> 7) % 1009 / 1009
+            acc = 0
+            for k, n in sorted(counts.items()):
+                if k == base:
+                    continue
+                acc += n / total
+                if h < acc:
+                    c.g[y][x] = k
+                    break
+    edge = scene.g[H - 1]
+    for x in range(W):
+        c.g[BAND + 7][x] = edge[x] if x % 2 else scene.g[H - 2][x]
+        c.g[BAND + 8][x] = edge[x]
+    return c
+
+
+def tall_hills():
+    return tall(bd_hills(), [('b', None), ('b', 'B'), ('B', None), ('B', None)],
+                [(10, 22, 10), (40, 30, 8), (26, 38, 6)])
+
+
+def tall_marsh():
+    return tall(bd_marsh(), [('b', None), ('b', 'B'), ('B', None), ('B', None)],
+                [(30, 26, 9), (2, 36, 7)])
+
+
+def tall_pasture():
+    return tall(bd_pasture(), [('b', None), ('b', 'B'), ('B', None), ('B', None)],
+                [(6, 24, 12), (36, 34, 8), (54, 40, 5)])
+
+
 NIGHT = {'C': 'Q', 'V': 'Q', 'I': 't', 'j': 'G', 'J': 'G', 'h': 'G', 'H': 'G', 'G': 'g',
          '5': '3', '4': '3', '3': '2', '2': '1', 'n': 'U', 'U': 'u', 'Y': 'y', 'y': 'u',
          'd': 'B', 'A': 'b', 'D': 'c', 'L': 'y', 'W': '3', 'v': 'P', 'x': '2', 'w': '3', 'z': 'u'}
@@ -541,8 +611,9 @@ SKYKEYS = set('bBcC45')
 def night(day, moon, sky_rows, stars_seed):
     """The same land after dark: night keys for the land, a black-to-indigo sky with stars and a
     moon. sky_rows: how many rows from the top are sky (the land starts below)."""
-    c = Canvas(W, H)
-    for y in range(H):
+    h = day.h
+    c = Canvas(W, h)
+    for y in range(h):
         for x in range(W):
             k = day.g[y][x]
             if y < sky_rows[x] and k in SKYKEYS:
@@ -558,17 +629,17 @@ def night(day, moon, sky_rows, stars_seed):
                 k = NIGHT.get(k, k)
             c.g[y][x] = k
     # stars, never on the land
-    for i in range(22):
+    for i in range(22 if h == H else 60):
         x = (i * 23 + stars_seed * 7) % W
-        y = (i * 11 + stars_seed) % 13
+        y = (i * 11 + stars_seed) % (13 if h == H else OY + 10)
         if y < sky_rows[x] - 1 and c.g[y][x] in 'Kb':
             c.g[y][x] = 'W' if i % 5 == 0 else ('4' if i % 3 else 'C')
     mx, my = moon
-    m = Canvas(W, H)
+    m = Canvas(W, h)
     m.ellipse(mx, my, 3.6, 3.6, ['4', '5', 'W'], bias=.35)
     for (x, y) in ((mx - 1, my + 1), (mx + 1, my - 1)):
         m.put(x, y, '4')
-    for y in range(H):
+    for y in range(h):
         for x in range(W):
             if m.g[y][x] != '.' and y < sky_rows[x]:
                 c.g[y][x] = m.g[y][x]
@@ -580,27 +651,27 @@ def sky_line(day):
     out = []
     for x in range(W):
         y = 0
-        while y < H and day.g[y][x] in SKYKEYS:
+        while y < day.h and day.g[y][x] in SKYKEYS:
             y += 1
         out.append(y)
     return out
 
 
-def lit_mill(c):
-    c.put(10, 11, 'L')       # a lamp in the mill window
-    c.put(10, 12, 'Y')
-    for y in range(9, 15):   # moonlight on the side facing the moon
-        c.put(11, y, '4')
+def lit_mill(c, oy=0):
+    c.put(10, 11 + oy, 'L')       # a lamp in the mill window
+    c.put(10, 12 + oy, 'Y')
+    for y in range(9, 15):        # moonlight on the side facing the moon
+        c.put(11, y + oy, '4')
     return c
 
 
 def nights():
     out = []
-    for name, day, moon, seed in (('bd_hills', bd_hills(), (52, 6), 1), ('bd_marsh', bd_marsh(), (14, 7), 4),
-                                  ('bd_pasture', bd_pasture(), (44, 6), 2)):
+    for name, day, moon, seed in (('bd_hills', tall_hills(), (52, 38), 1), ('bd_marsh', tall_marsh(), (14, 40), 4),
+                                  ('bd_pasture', tall_pasture(), (44, 36), 2)):
         c = night(day, moon, sky_line(day), seed)
         if name == 'bd_pasture':
-            c = lit_mill(c)
+            c = lit_mill(c, OY)
         out.append((name + '_night', c))
     return out
 
@@ -637,14 +708,14 @@ def sprites():
                             'Reeds: a ground texture of marsh grass with clumps of reeds and cattails, v0 v1.')),
         (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g)],
                             'A ewe for the high pasture: f0 head up, f1 grazing.')),
-        (BACKDROPS, sprite_text('bd_hills', 64, 40, [('base', bd_hills().g)],
+        (BACKDROPS, sprite_text('bd_hills', 64, TALL, [('base', tall_hills().g)],
                                 'the high downs: rolling hills, a far standing stone, a grey outcrop')),
-        (BACKDROPS, sprite_text('bd_marsh', 64, 40, [('base', bd_marsh().g)],
+        (BACKDROPS, sprite_text('bd_marsh', 64, TALL, [('base', tall_marsh().g)],
                                 'the marsh: haze, a dark tree line, still water, reeds and lily pads')),
-        (BACKDROPS, sprite_text('bd_pasture', 64, 40, [('base', bd_pasture().g)],
+        (BACKDROPS, sprite_text('bd_pasture', 64, TALL, [('base', tall_pasture().g)],
                                 'the pastures: soft hills, a far windmill, a fence, a meadow in flower')),
     ]
     for name, c in nights():
-        out.append((BACKDROPS, sprite_text(name, 64, 40, [('base', c.g)],
+        out.append((BACKDROPS, sprite_text(name, 64, TALL, [('base', c.g)],
                                            f'{name[:-6]} by night: stars, a moon, no clouds')))
     return out
