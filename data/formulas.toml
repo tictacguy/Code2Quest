@@ -2,9 +2,10 @@
 # (src/content/formulas.rs).
 
 # Running away is never certain. The first try starts at escape_base, moved by how much faster
-# the party is than the enemies, and never drops below escape_min. Every failed try adds
-# escape_per_try. Bosses cannot be escaped at all.
+# the party is than the enemies, and stays between escape_min and escape_max. Every failed try
+# adds escape_per_try, up to escape_max. Bosses cannot be escaped at all.
 escape_base = 0.5
 escape_per_dex = 0.02
 escape_min = 0.25
+escape_max = 0.9
 escape_per_try = 0.12

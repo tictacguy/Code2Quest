@@ -1285,7 +1285,7 @@ fn first_escape(c: &Content, party: &[Character], foes: &[&str]) -> f64 {
     let b = Battle::new(Vec::new(), &defs, Rng::derive(0, "escape"));
     let theirs = speed(&mut b.units.iter().map(|u| u.speed));
     let f = &c.formulas;
-    (f.escape_base + (ours - theirs) * f.escape_per_dex).max(f.escape_min)
+    (f.escape_base + (ours - theirs) * f.escape_per_dex).clamp(f.escape_min, f.escape_max)
 }
 
 /// How many tries it takes on average to get away, when the first has chance `p`.
@@ -1293,7 +1293,7 @@ fn mean_tries(c: &Content, p: f64) -> f64 {
     let f = &c.formulas;
     let (mut mean, mut still_here) = (0.0, 1.0);
     for k in 0..50 {
-        let pk = (p + f64::from(k) * f.escape_per_try).clamp(f.escape_min, 0.9);
+        let pk = (p + f64::from(k) * f.escape_per_try).clamp(f.escape_min, f.escape_max);
         mean += still_here * pk * f64::from(k + 1);
         still_here *= 1.0 - pk;
     }
@@ -1305,6 +1305,7 @@ fn running_away_is_never_sure_and_never_hopeless() {
     // For every group a crossing can meet, at the zone's lowest level: the first try works
     // between a quarter and nine times in ten, and a party gets away in a few tries.
     let c = content();
+    assert!(c.formulas.escape_max <= 0.9, "running away is never sure");
     for (table, level, size) in VALE_ZONES {
         let party = zone_party(&c, level, size, 0);
         let groups = zone_groups(&c, table);
