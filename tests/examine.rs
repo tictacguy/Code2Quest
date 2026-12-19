@@ -250,12 +250,12 @@ fn check_refuses_texts_for_tiles_that_are_not_there() {
         ),
         (
             "data/examine.toml",
-            "[tiles.pot]\ntext = []\n",
+            "[tiles.sand]\ntext = []\n",
             "needs its text",
         ),
         (
             "data/lang/it/examine.toml",
-            "[tiles.pot]\ntext = [\"Una pentola.\"]\n",
+            "[tiles.sand]\ntext = [\"Sabbia.\"]\n",
             "not in the English file",
         ),
     ];

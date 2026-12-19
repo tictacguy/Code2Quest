@@ -32,13 +32,9 @@ fn content(edits: &[(&str, &str, &str)]) -> Content {
     Content::load(&a, &art).expect("content loads")
 }
 
-/// Hal's night at home, in bed.
+/// Hal's night at home, asleep in his chair, as the real game has it.
 fn hal_in_bed() -> Content {
-    content(&[(
-        "data/npcs/thornwick.toml",
-        r#"activity = "asleep in his chair" }"#,
-        r#"activity = "asleep in his chair", pose = "sleep" }"#,
-    )])
+    content(&[])
 }
 
 /// A game on `map` at (`x`, `y`), at `hour` on the first day, on the map.
@@ -76,7 +72,17 @@ fn asleep_at_night_up_and_about_by_day() {
     assert!(!hal(&day).expect("Hal is at home by day").asleep);
 
     // Without the pose, the night slot is the old one: there, awake.
-    let plain = play(content(&[]), "hal_house", 5, 5, 23);
+    let plain = play(
+        content(&[(
+            "data/npcs/thornwick.toml",
+            r#"activity = "asleep in his chair", pose = "sleep" }"#,
+            r#"activity = "asleep in his chair" }"#,
+        )]),
+        "hal_house",
+        5,
+        5,
+        23,
+    );
     assert!(!hal(&plain).unwrap().asleep);
 }
 
@@ -87,7 +93,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
     let s = app.session.as_mut().unwrap();
     let mut rng = Rng::new(7);
     for _ in 0..600 {
-        s.field.tick_npcs(&mut rng, (5, 4), &content);
+        s.field.tick_npcs(&mut rng, &[(5, 4)], &content);
     }
     let h = s.field.npcs.iter().find(|n| n.npc == "hal").unwrap();
     assert_eq!((h.x, h.y), (5, 3), "still in bed");

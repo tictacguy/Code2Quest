@@ -23,7 +23,8 @@ companions and the villagers, in `assets/sprites/characters/`), `monsters` (the 
 monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (the open world's
 scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
 battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
-houses) and `thornwick` (the village's wood edge, cottage pieces, pen and jetty). With no
+houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty) and `banners`
+(place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
@@ -55,6 +56,8 @@ are left alone.
 - `thornwick.py`: Thornwick's edge of the wood (`forest_floor`, the oak `tree_c`, `fern`,
   `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
   flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
+- `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
+  the place emblems.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
