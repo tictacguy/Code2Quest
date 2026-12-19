@@ -21,6 +21,8 @@ pub struct NpcInst {
     pub facing: Dir,
     pub cooldown: u32,
     pub step_anim: u32,
+    /// Asleep at their spot (a schedule slot with `pose = "sleep"`).
+    pub asleep: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -230,7 +232,25 @@ impl Field {
                 },
                 cooldown: 20,
                 step_anim: 0,
+                asleep: false,
             }));
+        }
+        // Whoever this time of day has in bed at their spot lies still there.
+        for n in &mut npcs {
+            n.asleep = !story.contains_key(n.npc.as_str())
+                && content.npcs.get(&n.npc).is_some_and(|d| {
+                    d.schedule.iter().any(|s| {
+                        s.time == phase
+                            && s.pose == crate::content::Pose::Sleep
+                            && s.map == self.map_id
+                            && s.at == n.home
+                    })
+                });
+            if n.asleep {
+                (n.x, n.y) = n.home;
+                n.wander = 0;
+                n.step_anim = 0;
+            }
         }
         self.npcs = npcs;
         let mut chests: Vec<FieldChest> = m
