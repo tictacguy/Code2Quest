@@ -2,6 +2,7 @@
 [[npc]]
 id = "ilka"
 name = "Ilka"
+species = "Umano"
 occupation = "Ladra (lei preferisce 'recuperatrice')"
 knows = [
   "Il Re Pentolone tiene il suo tesoro in cima ai Cunicoli.",

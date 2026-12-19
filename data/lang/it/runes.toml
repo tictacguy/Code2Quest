@@ -2,61 +2,73 @@
 [[rune]]
 id = "ignis"
 name = "IGNIS"
+meaning = "Fuoco"
 lore = "La prima runa che imparano i bambini di Saltmere, tracciata nella cenere del focolare: una fiamma con un occhio chiuso. Significa calore che vuole propagarsi."
 
 [[rune]]
 id = "aqua"
 name = "AQUA"
+meaning = "Acqua"
 lore = "Tre onde impilate come i pioli di una scala. I pescatori la dipingono sugli scafi, soprattutto per fortuna, un po' perché funziona."
 
 [[rune]]
 id = "ventus"
 name = "VENTUS"
+meaning = "Vento"
 lore = "Una spirale aperta. I vecchi abbecedari dicono che è l'unica runa che non sta mai ferma sulla pagina."
 
 [[rune]]
 id = "terra"
 name = "TERRA"
+meaning = "Terra"
 lore = "Un quadrato con una radice sotto. Nella Valle i costruttori la incidono ancora sulle pietre di fondazione, senza sapere perché."
 
 [[rune]]
 id = "vita"
 name = "VITA"
+meaning = "Vita"
 lore = "Un seme che si schiude. Ogni guaritore la conosce. Pochi sanno che all'inizio fu scritta come un avvertimento, non come una benedizione."
 
 [[rune]]
 id = "mort"
 name = "MORT"
+meaning = "Morte"
 lore = "Una linea che si interrompe. Gli archivi che la nominano sono sempre incompleti, come se la pagina stessa si fosse arresa."
 
 [[rune]]
 id = "lux"
 name = "LUX"
+meaning = "Luce"
 lore = "Una lanterna con un occhio nella fiamma. L'Archivio Sommerso fu costruito per rispondere a lei, e a nient'altro."
 
 [[rune]]
 id = "umbra"
 name = "UMBRA"
+meaning = "Ombra"
 lore = "La lanterna capovolta. Non è malvagia, insistono i vecchi scribi: è solo la stanza dove la luce riposa."
 
 [[rune]]
 id = "fortis"
 name = "FORTIS"
+meaning = "Forza"
 lore = "Un pilastro con una traversa. Da sola non fa nulla; fa sì che ogni altra runa mantenga la sua forma più a lungo."
 
 [[rune]]
 id = "mutatio"
 name = "MUTATIO"
+meaning = "Mutamento"
 lore = "Due forme compenetrate a metà. Se ne parla, la si abbozza, nessuno l'ha mai confermata."
 
 [[rune]]
 id = "tempus"
 name = "TEMPUS"
+meaning = "Tempo"
 lore = "Una clessidra senza sabbia. Il Primo Foglio del Codice la nomina, poi la scrittura scivola oltre il bordo."
 
 [[rune]]
 id = "anima"
 name = "ANIMA"
+meaning = "Anima"
 lore = "Una piccola fiamma dentro un anello. Gli esseri viventi più antichi la ricordano, e a volte la donano."
 
 [[unstable]]

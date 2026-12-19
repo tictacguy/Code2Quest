@@ -2,6 +2,7 @@
 [[npc]]
 id = "hal"
 name = "Anziano Hal"
+species = "Umano"
 occupation = "Anziano del villaggio, custode delle mappe"
 knows = [
   "L'Archivio Sommerso si trova a nord del fiume e la sua porta risponde solo a LUX.",
@@ -101,6 +102,7 @@ say = [
 [[npc]]
 id = "oswin"
 name = "Oswin"
+species = "Umano"
 occupation = "Sergente della milizia di Thornwick"
 knows = [
   "I rovospini stanno devastando l'orzo.",
@@ -175,6 +177,7 @@ say = [
 [[npc]]
 id = "dunstan"
 name = "Dunstan"
+species = "Umano"
 occupation = "Coltivatore d'orzo"
 knows = [
   "Di notte i fuochi fatui risalgono i fossi.",
@@ -244,6 +247,7 @@ say = [
 [[npc]]
 id = "hesper"
 name = "Hesper"
+species = "Umano"
 occupation = "Pastora"
 knows = ["I lupi spinosi restano ai margini dei boschi e nel Bosco Cavo."]
 
@@ -328,6 +332,7 @@ say = [
 [[npc]]
 id = "kit"
 name = "Kit"
+species = "Umano"
 occupation = "Esplorazione (incarico autoassegnato)"
 knows = [
   "C'è un buco nella siepe dietro la cappella.",
@@ -386,6 +391,7 @@ say = [
 [[npc]]
 id = "rook"
 name = "Rook"
+species = "Umano"
 occupation = "Guardia della porta (giorno)"
 knows = [
   "Suo figlio ha la tosse da cantina.",
@@ -478,6 +484,7 @@ say = [
 [[npc]]
 id = "wynne"
 name = "Wynne"
+species = "Umano"
 occupation = "Guardia della porta (notte)"
 knows = [
   "La Madreradice del Bosco Cavo si sveglia solo dopo il tramonto.",
@@ -503,6 +510,7 @@ say = [
 [[npc]]
 id = "nell"
 name = "Nell"
+species = "Umano"
 occupation = "Traghettatrice in pensione"
 knows = [
   "Quarant'anni fa traghettava ogni mattina Jonas Merrow, il Leggimaree, dall'altra parte del fiume.",
@@ -560,6 +568,7 @@ say = [
 [[npc]]
 id = "tamsin"
 name = "Tamsin"
+species = "Umano"
 occupation = "Cantastorie itinerante"
 knows = [
   "La pietra muschiosa a sud della torre di guardia si sposta per chi è forte, o per chi pronuncia TERRA.",
@@ -657,6 +666,7 @@ say = [
 [[npc]]
 id = "villager_ada"
 name = "Ada"
+species = "Umano"
 occupation = "Tessitrice"
 knows = ["La statua in piazza raffigura una scriba dell'Archivio."]
 
@@ -683,6 +693,7 @@ say = [
 [[npc]]
 id = "villager_bram"
 name = "Bram"
+species = "Umano"
 occupation = "Mugnaio in pensione"
 knows = ["La vecchia guarnigione ha chiuso vent'anni fa."]
 
@@ -720,6 +731,7 @@ say = [
 [[npc]]
 id = "marta"
 name = "Marta"
+species = "Umano"
 occupation = "Locandiera dell'Orzo e la Campana"
 knows = [
   "La strada a est verso la costa è chiusa finché il fiume è in piena.",
@@ -755,6 +767,7 @@ say = [
 [[npc]]
 id = "pell"
 name = "Pell"
+species = "Umano"
 occupation = "Bottegaio, provviste"
 knows = ["Gli è caduta una cassa dal carro vicino al ponte sul fiume."]
 
@@ -839,6 +852,7 @@ say = [
 [[npc]]
 id = "brannock"
 name = "Brannock"
+species = "Umano"
 occupation = "Fabbro"
 knows = [
   "Le sentinelle arrugginite dell'Archivio sono vecchie armature come quelle della guarnigione, mosse dalle rune.",
@@ -877,6 +891,7 @@ say = [
 [[npc]]
 id = "maelis"
 name = "Maelis"
+species = "Umano"
 occupation = "Custode della Cappella della Lanterna"
 knows = [
   "I Fangorotti hanno rubato la Pietra della Lanterna tre notti fa.",
@@ -922,6 +937,7 @@ say = [
 [[npc]]
 id = "fenn"
 name = "Fratello Fenn"
+species = "Umano"
 occupation = "Accolito e guaritore della cappella"
 knows = ["Un impiastro di cappelli di Cupofungo fa passare la tosse da cantina."]
 
@@ -953,6 +969,7 @@ say = [
 [[npc]]
 id = "corvin"
 name = "Corvin"
+species = "Umano"
 occupation = "Studioso delle rune"
 knows = [
   "La porta dell'Archivio è una serratura LUX.",
@@ -997,6 +1014,7 @@ say = [
 [[npc]]
 id = "quill"
 name = "Quill"
+species = "Umano"
 occupation = "Mercante ambulante"
 knows = ["Le voci corrono in fretta quando una vecchia porta comincia a brillare."]
 

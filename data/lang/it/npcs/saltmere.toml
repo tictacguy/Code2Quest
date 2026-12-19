@@ -2,6 +2,7 @@
 [[npc]]
 id = "gran_ottilie"
 name = "Nonna Ottilie"
+species = "Umano"
 occupation = "Ex aggiustareti, custode degli incanti di famiglia"
 knows = [
   "Il mare ha brillato così una volta sola, la mattina in cui Jonas Merrow è scomparso.",
@@ -54,6 +55,7 @@ say = [
 [[npc]]
 id = "tobin"
 name = "Tobin"
+species = "Umano"
 occupation = "Pescatore"
 knows = ["Stamattina le reti sono tornate su piene di luce."]
 
@@ -81,6 +83,7 @@ say = [
 [[npc]]
 id = "pim"
 name = "Pim"
+species = "Umano"
 occupation = "Peste di professione"
 knows = ["L'acqua sta cantando."]
 
