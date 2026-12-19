@@ -4,7 +4,7 @@
 id = "lantern_stone"
 name = "Lantern Stone"
 kind = "key"
-description = "A fist-sized crystal with a lantern rune inside it, glowing faintly. It hums when you hold it near old stone."
+description = "A fist-sized crystal with the rune LUX caught inside it, glowing faintly. It hums when you hold it near old stone."
 
 [[item]]
 id = "first_codex_leaf"
