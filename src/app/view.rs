@@ -4,6 +4,7 @@
 use super::mapdraw::Item;
 use super::{App, Session};
 use crate::content::MapKind;
+use crate::field::NPC_STEP_FRAMES;
 use crate::game::{DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
@@ -121,6 +122,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let t = &app.ctx.theme;
     let (map_area, side) = layout(area);
     let mut canvas = map_canvas(app, s, map_area);
+    super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
     app.surface.paint(buf, map_area, &canvas);
     match side {
@@ -255,12 +257,12 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
-        let (ox, oy) = step_offset(n.facing, n.step_anim, 6);
+        let (ox, oy) = step_offset(n.facing, n.step_anim, NPC_STEP_FRAMES);
         let beat = app.frame / 24 + n.home.0 as u64;
         let motion = if n.step_anim > 0 {
             // The tile's parity changes with every step, so it tells the two steps of a cycle
             // apart; the second half of a step is the step frame.
-            let second_half = n.step_anim < 4;
+            let second_half = n.step_anim <= NPC_STEP_FRAMES / 2;
             Motion::Walk {
                 step: second_half,
                 quarter: 2 * (n.x + n.y).rem_euclid(2) as u32 + u32::from(second_half),

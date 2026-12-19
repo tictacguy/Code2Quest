@@ -4,6 +4,7 @@ id = "saltmere"
 name = "Saltmere"
 kind = "town"
 region = "Saltmere Isle"
+place = "saltmere"
 music = "saltmere"
 
 grid = '''

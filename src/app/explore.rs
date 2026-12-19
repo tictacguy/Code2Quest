@@ -40,12 +40,23 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
     if app.session.as_ref().unwrap().walk.is_some() {
         return Flow::Stay;
     }
+    // Enter or Esc takes a place's banner away, and does only that.
+    if matches!(act, Some(Act::Confirm | Act::Cancel)) {
+        let s = app.session.as_mut().unwrap();
+        if s.banner.take().is_some() {
+            return Flow::Stay;
+        }
+    }
     let page = match act {
         Some(Act::Confirm) => {
             interact(app);
             return Flow::Stay;
         }
-        Some(Act::Menu | Act::Cancel) => Some(menu::Page::Main),
+        Some(Act::Menu | Act::Cancel) => {
+            let m = menu::Menu::main(app);
+            app.queue.push(Mode::Menu(Box::new(m)));
+            return Flow::Stay;
+        }
         Some(Act::Inventory) => Some(menu::Page::Items),
         Some(Act::Character) => Some(menu::Page::Status),
         Some(Act::Party) => Some(menu::Page::Formation),
@@ -118,13 +129,24 @@ fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>
 }
 
 pub fn tick(app: &mut App) -> Flow {
+    let dark = app.darkness().is_some();
     let content = &app.ctx.content;
     let Some(s) = app.session.as_mut() else {
         return Flow::Close;
     };
     s.run_clock();
-    let player = (s.g.x, s.g.y);
-    s.field.tick_npcs(&mut s.ui_rng, player, content);
+    // The banner counts its time once the scene is out of black.
+    if let Some(b) = s.banner.as_mut()
+        && !dark
+    {
+        b.age += 1;
+        if b.age >= super::banner::BANNER_FRAMES {
+            s.banner = None;
+        }
+    }
+    let mut player = vec![(s.g.x, s.g.y)];
+    player.extend(s.walk.as_ref().map(|w| w.from));
+    s.field.tick_npcs(&mut s.ui_rng, &player, content);
     let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
@@ -247,12 +269,15 @@ fn interact(app: &mut App) {
         return;
     }
 
-    // Chests.
-    if let Some(chest) = s.field.chest_at(fx, fy).cloned() {
+    // Chests. Once found, a hidden one is just what it was hidden in.
+    if let Some(chest) = s
+        .field
+        .chest_at(fx, fy)
+        .filter(|c| !(c.hidden && s.g.chests.contains(&c.id)))
+        .cloned()
+    {
         if s.g.chests.contains(&chest.id) {
-            if !chest.hidden {
-                app.show_lines(vec![tr("The chest is empty.").into()]);
-            }
+            app.show_lines(vec![tr("The chest is empty.").into()]);
             return;
         }
         let mut lines = Vec::new();
@@ -339,6 +364,16 @@ fn interact(app: &mut App) {
                 tr("The cracked stone gives way under your hand.").into(),
                 tr("A narrow passage opens in the wall!").into(),
             ]);
+            return;
         }
+    }
+
+    // Last, what there is to say about this kind of tile, if anything.
+    if let Some(lines) = s
+        .field
+        .tile(fx, fy)
+        .and_then(|t| content.examine.get(&content.tile(t).id))
+    {
+        app.show_lines(lines.clone());
     }
 }

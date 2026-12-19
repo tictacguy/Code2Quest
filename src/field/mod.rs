@@ -19,8 +19,14 @@ pub struct NpcInst {
     pub home: (i32, i32),
     pub wander: i32,
     pub facing: Dir,
+    /// Frames before they next do something: a step, a look around, the end of a rest.
     pub cooldown: u32,
+    /// Frames left of the step they are taking, out of [`NPC_STEP_FRAMES`].
     pub step_anim: u32,
+    /// Where the walk they are on ends, a few tiles from home.
+    pub goal: Option<(i32, i32)>,
+    /// Which way they face at their work, to turn back to after a look around.
+    pub rest: Dir,
     /// Asleep at their spot (a schedule slot with `pose = "sleep"`).
     pub asleep: bool,
 }
@@ -224,14 +230,11 @@ impl Field {
                 y: p.at.1,
                 home: p.at,
                 wander: p.wander,
-                facing: match p.facing.as_deref() {
-                    Some("up") => Dir::Up,
-                    Some("left") => Dir::Left,
-                    Some("right") => Dir::Right,
-                    _ => Dir::Down,
-                },
+                facing: placed_facing(p),
                 cooldown: 20,
                 step_anim: 0,
+                goal: None,
+                rest: placed_facing(p),
                 asleep: false,
             }));
         }
@@ -463,49 +466,118 @@ impl Field {
         Some(groups[pick].enemies.clone())
     }
 
-    /// Let NPCs wander a little. Deterministic with the given random stream.
-    pub fn tick_npcs(&mut self, rng: &mut Rng, player: (i32, i32), content: &Content) {
+    /// Bring the people on the map to life, a frame at a time. Those who may wander take a
+    /// short walk to somewhere near home at an easy pace, rest a while, and set off again;
+    /// those kept to one spot stay at their work and now and then look around before turning
+    /// back to it. `player` is every tile the party stands on or is stepping into. The same
+    /// random stream gives the same day in town.
+    pub fn tick_npcs(&mut self, rng: &mut Rng, player: &[(i32, i32)], content: &Content) {
         for i in 0..self.npcs.len() {
             let n = &mut self.npcs[i];
             if n.step_anim > 0 {
                 n.step_anim -= 1;
+                continue;
             }
-            if n.wander == 0 {
+            if n.asleep {
                 continue;
             }
             if n.cooldown > 0 {
                 n.cooldown -= 1;
                 continue;
             }
-            n.cooldown = 25 + rng.below(50);
-            let dir = [Dir::Down, Dir::Up, Dir::Left, Dir::Right][rng.below(4) as usize];
-            let (dx, dy) = dir.delta();
-            let (nx, ny) = (self.npcs[i].x + dx, self.npcs[i].y + dy);
-            let home = self.npcs[i].home;
-            let wander = self.npcs[i].wander;
-            // People in the village keep to the ground: a roof hides whoever walks under it.
-            let free = self.tile(nx, ny).is_some_and(|t| {
-                let d = content.tile(t);
-                d.walk && d.autotile != Some(crate::content::Autotile::Roof)
-            }) && (nx - home.0).abs() <= wander
-                && (ny - home.1).abs() <= wander
-                && (nx, ny) != player
-                && self.npc_at(nx, ny).is_none()
-                && self.chest_at(nx, ny).is_none()
-                && !content
-                    .map(&self.map_id)
-                    .def
-                    .warps
-                    .iter()
-                    .any(|w| w.at == (nx, ny));
+            if n.wander == 0 {
+                // At work: a glance to one side, then back to the work for a good while.
+                if n.facing == n.rest {
+                    let sides = match n.rest {
+                        Dir::Down | Dir::Up => [Dir::Left, Dir::Right],
+                        Dir::Left | Dir::Right => [Dir::Down, Dir::Up],
+                    };
+                    n.facing = sides[rng.below(2) as usize];
+                    n.cooldown = 40 + rng.below(50);
+                } else {
+                    n.facing = n.rest;
+                    n.cooldown = 150 + rng.below(240);
+                }
+                continue;
+            }
+            let (x, y) = (n.x, n.y);
+            let Some(goal) = n.goal else {
+                // Rested: somewhere else near home to walk to, or only a look around.
+                if rng.below(3) == 0 {
+                    n.facing = [Dir::Down, Dir::Up, Dir::Left, Dir::Right][rng.below(4) as usize];
+                    n.cooldown = 45 + rng.below(60);
+                } else {
+                    let w = n.wander as u32;
+                    let gx = n.home.0 + rng.below(2 * w + 1) as i32 - n.wander;
+                    let gy = n.home.1 + rng.below(2 * w + 1) as i32 - n.wander;
+                    n.goal = ((gx, gy) != (x, y)).then_some((gx, gy));
+                }
+                continue;
+            };
+            if goal == (x, y) {
+                n.goal = None;
+                n.cooldown = 75 + rng.below(150);
+                continue;
+            }
+            // A step along the longer way to go first, else along the other.
+            let (dx, dy) = (goal.0 - x, goal.1 - y);
+            let along_x = (dx != 0).then_some(if dx > 0 { Dir::Right } else { Dir::Left });
+            let along_y = (dy != 0).then_some(if dy > 0 { Dir::Down } else { Dir::Up });
+            let ways = if dx.abs() >= dy.abs() {
+                [along_x, along_y]
+            } else {
+                [along_y, along_x]
+            };
+            let mut moved = false;
+            let mut waiting = false;
+            for dir in ways.into_iter().flatten() {
+                let (sx, sy) = dir.delta();
+                let to = (x + sx, y + sy);
+                if player.contains(&to) {
+                    // Someone in the way: wait for them, facing them.
+                    self.npcs[i].facing = dir;
+                    waiting = true;
+                    break;
+                }
+                if self.free_for(i, to, content) {
+                    let n = &mut self.npcs[i];
+                    n.facing = dir;
+                    (n.x, n.y) = to;
+                    n.step_anim = NPC_STEP_FRAMES;
+                    moved = true;
+                    break;
+                }
+            }
             let n = &mut self.npcs[i];
-            n.facing = dir;
-            if free {
-                n.x = nx;
-                n.y = ny;
-                n.step_anim = 6;
+            if waiting {
+                n.cooldown = 15;
+            } else if !moved {
+                // Nowhere to go from here: rest, and think of somewhere else.
+                n.goal = None;
+                n.cooldown = 60 + rng.below(90);
             }
         }
+    }
+
+    /// Whether the NPC `i` may step onto `to`: open ground off the roofs, near their home,
+    /// with no one and nothing there and no door.
+    fn free_for(&self, i: usize, to: (i32, i32), content: &Content) -> bool {
+        let n = &self.npcs[i];
+        let (nx, ny) = to;
+        // People in the village keep to the ground: a roof hides whoever walks under it.
+        self.tile(nx, ny).is_some_and(|t| {
+            let d = content.tile(t);
+            d.walk && d.autotile != Some(crate::content::Autotile::Roof)
+        }) && (nx - n.home.0).abs() <= n.wander
+            && (ny - n.home.1).abs() <= n.wander
+            && self.npc_at(nx, ny).is_none()
+            && self.chest_at(nx, ny).is_none()
+            && !content
+                .map(&self.map_id)
+                .def
+                .warps
+                .iter()
+                .any(|w| w.at == (nx, ny))
     }
 }
 
@@ -587,4 +659,17 @@ pub fn secret_flag(map_id: &str) -> String {
 /// The flag of a secret found on a drawn map.
 pub fn found_flag(map_id: &str, secret: &str) -> String {
     format!("secret:{map_id}:{secret}")
+}
+
+/// Frames an NPC takes over one step: an easy stroll, slower than the party.
+pub const NPC_STEP_FRAMES: u32 = 12;
+
+/// The way a placement has its NPC face, down unless it says otherwise.
+fn placed_facing(p: &crate::content::Placement) -> Dir {
+    match p.facing.as_deref() {
+        Some("up") => Dir::Up,
+        Some("left") => Dir::Left,
+        Some("right") => Dir::Right,
+        _ => Dir::Down,
+    }
 }

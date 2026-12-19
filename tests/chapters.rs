@@ -104,6 +104,8 @@ fn new_game(app: &App) -> GameState {
 /// Examine the shelf that ends chapter 1.
 fn examine_shelf(app: &mut App) {
     app.warp("hal_house", 6, 2);
+    // Arriving in Thornwick hangs out its banner, which the first key would take away.
+    app.session.as_mut().unwrap().banner = None;
     app.session.as_mut().unwrap().g.facing = Dir::Up;
     app.press(Act::Confirm);
     let q = std::mem::take(&mut app.queue);

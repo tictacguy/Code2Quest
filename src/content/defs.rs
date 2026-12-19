@@ -941,6 +941,10 @@ pub struct MapFile {
     /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
     #[serde(default)]
     pub biome: Option<String>,
+    /// The place in `data/places.toml` it belongs to: arriving from a map of another place
+    /// (or of none) shows that place's banner. None: no banner.
+    #[serde(default)]
+    pub place: Option<String>,
     /// Named parts of a drawn map, each with its own battles. A later zone lies over an
     /// earlier one; outside every zone the map's `encounters` hold.
     #[serde(default)]
@@ -1358,6 +1362,38 @@ pub struct WorldEventDef {
     pub prices: f64,
     /// What people say about it, as the end of "Have you heard? ...".
     pub news: String,
+}
+
+/// A place with a banner, from `data/places.toml`: shown on arriving there.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlaceDef {
+    pub name: String,
+    /// The banner's board: `<frame>_l`, `_m` and `_r` in the `banners` sprite.
+    pub frame: BannerFrame,
+    /// The place's frame in the `emblems` sprite, 32x32.
+    pub emblem: String,
+}
+
+/// The kinds of board a place's banner hangs on.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum BannerFrame {
+    Village,
+    Dungeon,
+    Castle,
+    Wild,
+}
+
+impl BannerFrame {
+    pub fn key(self) -> &'static str {
+        match self {
+            BannerFrame::Village => "village",
+            BannerFrame::Dungeon => "dungeon",
+            BannerFrame::Castle => "castle",
+            BannerFrame::Wild => "wild",
+        }
+    }
 }
 
 /// A chapter of the story, from `data/chapters.toml`.

@@ -219,8 +219,8 @@ when = ["flag:has_lantern"]
     let c = c.unwrap();
     let mut app = play(&art, &c, sp.by_wall);
     let wall = tile(&app, sp.wall);
-    // Not yet: without its condition it is only a wall.
-    assert_eq!(confirm(&mut app), "");
+    // Not yet: without its condition it is only a wall, and reads like one.
+    assert!(!confirm(&mut app).contains("The cracked stone gives way"));
     assert_eq!(tile(&app, sp.wall), wall);
     app.session
         .as_mut()

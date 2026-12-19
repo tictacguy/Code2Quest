@@ -223,7 +223,7 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                     if let Some(m) = town {
                         place(&mut app, &m);
                     }
-                    let m = menu::Menu::open(&app, menu::Page::Main);
+                    let m = menu::Menu::main(&app);
                     app.stack.push(Mode::Menu(Box::new(m)));
                 }
                 _ => {}

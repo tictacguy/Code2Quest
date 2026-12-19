@@ -89,6 +89,11 @@ pub struct Content {
     pub lang: Lang,
     /// Texts the player reads that are still in English in this language.
     pub untranslated: usize,
+    /// Places with a banner, by id, from `data/places.toml`.
+    pub places: BTreeMap<String, PlaceDef>,
+    /// What the party reads on examining a kind of tile, by tile id, from
+    /// `data/examine.toml`. A sign at the very spot comes first.
+    pub examine: BTreeMap<String, Vec<String>>,
 }
 
 /// The maps' layout. When a map is redrawn so that old positions no longer mean the same
@@ -411,6 +416,30 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
+                (_, "places.toml") => match toml::from_str::<BTreeMap<String, PlaceDef>>(text) {
+                    Ok(p) => c.places = p,
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
+                (_, "examine.toml") => {
+                    /// `[tiles.<id>]` with the `text` to show for that kind of tile.
+                    #[derive(Deserialize)]
+                    #[serde(deny_unknown_fields)]
+                    struct ExamineFile {
+                        #[serde(default)]
+                        tiles: BTreeMap<String, Examine>,
+                    }
+                    #[derive(Deserialize)]
+                    #[serde(deny_unknown_fields)]
+                    struct Examine {
+                        text: Vec<String>,
+                    }
+                    match toml::from_str::<ExamineFile>(text) {
+                        Ok(f) => {
+                            c.examine = f.tiles.into_iter().map(|(k, v)| (k, v.text)).collect();
+                        }
+                        Err(e) => errors.push(format!("{path}: {e}")),
+                    }
+                }
                 (_, "tiles.toml") => match toml::from_str::<TilesFile>(text) {
                     Ok(f) => {
                         c.tiles.extend(f.tile);
@@ -512,6 +541,44 @@ impl Content {
 
     fn validate(&self, art: &Art, errors: &mut Vec<String>) {
         let mut err = |e: String| errors.push(e);
+        for (id, p) in &self.places {
+            let board = art.sprite("banners");
+            for side in ["l", "m", "r"] {
+                let frame = format!("{}_{side}", p.frame.key());
+                if board.and_then(|b| b.frame(&frame)).is_none() {
+                    err(format!(
+                        "data/places.toml: {id}: no frame {frame} in the banners sprite"
+                    ));
+                }
+            }
+            if art
+                .sprite("emblems")
+                .and_then(|e| e.frame(&p.emblem))
+                .is_none()
+            {
+                err(format!(
+                    "data/places.toml: {id}: no emblem {} in the emblems sprite",
+                    p.emblem
+                ));
+            }
+        }
+        for (id, m) in &self.maps {
+            if let Some(p) = &m.def.place
+                && !self.places.contains_key(p)
+            {
+                err(format!("map {id}: unknown place {p}"));
+            }
+        }
+        for (id, text) in &self.examine {
+            if !self.tiles.iter().any(|t| &t.id == id) {
+                err(format!("data/examine.toml: {id} is not a tile"));
+            }
+            if text.is_empty() || text.iter().any(|l| l.trim().is_empty()) {
+                err(format!(
+                    "data/examine.toml: {id} needs its text, with no empty line"
+                ));
+            }
+        }
         let sprite = |name: &str| art.sprite(name).is_some();
 
         let mut class_ids = BTreeSet::new();

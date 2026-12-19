@@ -1,0 +1,16 @@
+# Italiano, sopra data/places.toml. Solo i nomi.
+
+[thornwick]
+name = "Thornwick"
+
+[sunken_archive]
+name = "Archivio Sommerso"
+
+[warren]
+name = "Cunicoli dei Fangorotti"
+
+[hollow_wood]
+name = "Il Bosco Cavo"
+
+[saltmere]
+name = "Saltmere"
