@@ -2553,30 +2553,31 @@ pub(super) fn item_kind_line(d: &crate::content::ItemDef) -> String {
     format!("{kind} · {does}")
 }
 
-/// An item's picture, 16 pixels square: its own frame of the `items` sprite, else the frame
-/// for its kind (`type_weapon`, `type_consumable`, ...), else the bag.
-pub fn item_icon(app: &App, id: &str, bg: Rgb) -> Canvas {
-    let mut c = Canvas::new(16, 16, bg);
-    let art = &app.ctx.art;
+/// The frame of the `items` sprite that pictures an item: its own, else the one for its
+/// kind (`type_weapon`, `type_consumable`, ...). None when the art has neither.
+pub fn item_frame<'a>(app: &'a App, id: &str) -> Option<&'a str> {
     let d = app.ctx.content.item(id);
     let kind = match (d.kind, d.slot) {
-        (_, Some(Slot::Weapon)) => "type_weapon",
-        (_, Some(Slot::Body)) => "type_body",
+        (_, Some(Slot::Weapon)) | (ItemKind::Weapon, None) => "type_weapon",
+        (_, Some(Slot::Body)) | (ItemKind::Armor, None) => "type_body",
         (_, Some(Slot::Head)) => "type_head",
         (_, Some(Slot::Shield)) => "type_shield",
         (_, Some(Slot::Accessory)) => "type_accessory",
         (ItemKind::Consumable, None) => "type_consumable",
         (ItemKind::Key, None) => "type_key",
         (ItemKind::Collectible, None) => "type_collectible",
-        _ => "type_gear",
     };
-    let frame = art.sprite("items").and_then(|sp| {
-        [id, kind]
-            .into_iter()
-            .find(|f| sp.frame(f).is_some())
-            .map(|f| (sp, f))
-    });
-    match frame {
+    let sp = app.ctx.art.sprite("items")?;
+    sp.frame(id)
+        .or_else(|| sp.frame(kind))
+        .map(|f| f.name.as_str())
+}
+
+/// An item's picture, 16 pixels square: its frame of the `items` sprite, else the bag.
+pub fn item_icon(app: &App, id: &str, bg: Rgb) -> Canvas {
+    let mut c = Canvas::new(16, 16, bg);
+    let art = &app.ctx.art;
+    match art.sprite("items").zip(item_frame(app, id)) {
         Some((sp, f)) => c.draw(
             &art.palette,
             sp,
