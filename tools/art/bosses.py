@@ -2,7 +2,8 @@
 
 Every boss has the frames the battle asks for: idle_0 and idle_1 (a breath), act_0 and act_1
 (the attack, wind-up and strike), hit (the recoil), and final_0 and final_1 for the last phase,
-when its life drops under a third. Each is one draw(pose, t) with pose in idle, act, hit, final
+when its life drops under a third. A last frame, act, repeats act_1 for the battle screen,
+which asks for a single act frame. Each is one draw(pose, t) with pose in idle, act, hit, final
 and t the beat (0 or 1). Arenas are bd_<boss id>: a 64x40 scene made 104 high like every
 battle backdrop (see wilds.tall), repeated across the screen, one frame named base. Flat shading in bands, ink outlines (K), light from the top left."""
 import math
@@ -18,7 +19,8 @@ BACKDROPS = 'assets/sprites/ui/backdrops.sprite'
 N = 96
 
 POSES = (('idle_0', 'idle', 0), ('idle_1', 'idle', 1), ('act_0', 'act', 0), ('act_1', 'act', 1),
-         ('hit', 'hit', 0), ('final_0', 'final', 0), ('final_1', 'final', 1))
+         ('hit', 'hit', 0), ('final_0', 'final', 0), ('final_1', 'final', 1),
+         ('act', 'act', 1))     # the strike again, under the one name today's battle screen asks for
 
 
 def frames(draw):
