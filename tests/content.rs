@@ -854,3 +854,129 @@ fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
     assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
     assert_eq!(t.phase(), DayPhase::Dawn);
 }
+
+/// A sensible party for a zone of the open Vale: who has joined by then, at that level, with
+/// the gear the shops sell by then.
+fn zone_party(c: &Content, level: u32, size: usize, s: u64) -> Vec<Character> {
+    let (hero, oswin, ilka, maelis): (&[&str], &[&str], &[&str], &[&str]) = if level < 6 {
+        (
+            &["bronze_sword", "leather_jerkin", "leather_cap"],
+            &["militia_blade", "leather_jerkin", "leather_cap"],
+            &["copper_dagger", "leather_jerkin", "wool_hood"],
+            &["oak_mace", "quilted_robe", "wool_hood"],
+        )
+    } else if level < 10 {
+        (
+            &["bronze_sword", "chain_shirt", "iron_helm", "wooden_buckler"],
+            &[
+                "militia_saber",
+                "chain_shirt",
+                "iron_helm",
+                "wooden_buckler",
+            ],
+            &["stingblade", "leather_jerkin", "leather_cap"],
+            &["oak_mace", "quilted_robe", "wool_hood"],
+        )
+    } else {
+        (
+            &["militia_saber", "scale_mail", "iron_helm", "iron_shield"],
+            &["militia_saber", "scale_mail", "iron_helm", "iron_shield"],
+            &["stingblade", "studded_leather", "feathered_cap"],
+            &["flanged_mace", "lantern_robe", "wool_hood"],
+        )
+    };
+    let all = [
+        make(c, "hero", "warrior", None, level, hero, s),
+        make(c, "oswin", "warrior", Some("oswin"), level, oswin, s),
+        make(c, "ilka", "thief", Some("ilka"), level, ilka, s),
+        make(c, "maelis", "priest", Some("maelis"), level, maelis, s),
+    ];
+    all.into_iter().take(size).collect()
+}
+
+#[test]
+fn every_open_vale_zone_is_fair_at_its_lowest_level() {
+    let c = content();
+    // table, lowest level of the zone, party size by then
+    let zones = [
+        ("vale_hills", 3, 2),
+        ("vale_heath", 4, 2),
+        ("vale_marsh", 5, 3),
+        ("vale_ruins", 6, 4),
+        ("vale_pasture", 8, 4),
+        ("vale_hollow_road", 10, 4),
+    ];
+    let inv = BTreeMap::from([("herb".to_string(), 6), ("tonic".to_string(), 2)]);
+    for (table, level, size) in zones {
+        let t = &c.encounters[table];
+        for g in t
+            .groups
+            .iter()
+            .filter(|g| !g.enemies.iter().any(|e| e == "greymane"))
+        {
+            let foes: Vec<&str> = g.enemies.iter().map(String::as_str).collect();
+            let rate = win_rate(
+                &c,
+                &CHAPTER_RUNES,
+                |s| zone_party(&c, level, size, s),
+                &foes,
+                &inv,
+                40,
+            );
+            println!(
+                "{table} level {level} x{size} vs {foes:?}: {:.0}%",
+                rate * 100.0
+            );
+            assert!(
+                rate >= 0.75,
+                "{table}: {foes:?} won only {:.0}%",
+                rate * 100.0
+            );
+        }
+    }
+    // Going too far too soon should hurt: a party from the zone before loses to the new kind.
+    let too_soon: [(&[&str], u32, usize); 3] = [
+        (&["burrowtusk", "burrowtusk"], 1, 1),
+        (&["stiltwader", "stiltwader"], 3, 2),
+        (&["crag_ram", "crag_ram"], 6, 4),
+    ];
+    for (foes, level, size) in too_soon {
+        let rate = win_rate(
+            &c,
+            &CHAPTER_RUNES,
+            |s| zone_party(&c, level, size, s),
+            foes,
+            &inv,
+            40,
+        );
+        println!(
+            "too soon: level {level} x{size} vs {foes:?}: {:.0}%",
+            rate * 100.0
+        );
+        assert!(
+            rate <= 0.6,
+            "{foes:?} too easy at level {level}: {:.0}%",
+            rate * 100.0
+        );
+    }
+}
+
+#[test]
+fn old_greymane_is_a_real_fight_on_the_high_pasture() {
+    let c = content();
+    let inv = BTreeMap::from([("tonic".to_string(), 4), ("herb".to_string(), 6)]);
+    let rate = win_rate(
+        &c,
+        &CHAPTER_RUNES,
+        |s| zone_party(&c, 10, 4, s),
+        &["greymane"],
+        &inv,
+        60,
+    );
+    println!("level 10 four vs Old Greymane: {:.0}%", rate * 100.0);
+    assert!(
+        (0.35..=0.9).contains(&rate),
+        "greymane win rate {:.0}%",
+        rate * 100.0
+    );
+}
