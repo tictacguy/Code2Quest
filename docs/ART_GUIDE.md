@@ -168,9 +168,9 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `mudscrap`: a small scavenger goblin in a pot helmet, carrying a sack of stolen trinkets.
 - `rootmother` (48x48): a secret boss, an ancient hollow stump spirit with moss hair and glowing eyes.
 - `archive_warden` (64x64): the region boss. A towering construct of stone tablets and bronze, a single teal rune eye, carved with glyphs; `idle_0 idle_1 act`.
-- `greymane` (48x48): Old Greymane, the old pack leader of the downs. A long, low wolf seen from the side, dark grey with hunched shoulders, a short silver ruff round the neck, scars and one amber eye; in `act` the head lunges with the jaws open.
+- `greymane` (48x48): the old pack leader of the downs, facing the party. A dark grey wolf with a narrow, deep chest, front legs planted close together and the haunches showing behind, a silver ruff round the jaw and throat, one amber eye and one blind eye under a scar; in `act` the head drops and the jaws open.
 
-The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (Greymane too), with flat shading in bands:
+The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (`greymane` too), with flat shading in bands:
 
 - `crag_ram`: a ram of the high downs with heavy curled horns and a fleece like a cloud.
 - `burrowtusk`: a badger-faced boar half out of its burrow, shovel tusks, earth flying in `act`.
