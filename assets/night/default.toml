@@ -47,15 +47,15 @@ hex = "#7ad8f2"
 [[color]]
 key = "e"
 name = "sand-1"
-hex = "#646ca2"
+hex = "#555b8c"
 [[color]]
 key = "E"
 name = "sand-2"
-hex = "#8089c0"
+hex = "#6a72a6"
 [[color]]
 key = "f"
 name = "sand-3"
-hex = "#a3acda"
+hex = "#8a92c4"
 [[color]]
 key = "z"
 name = "soil-1"
