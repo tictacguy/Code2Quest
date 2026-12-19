@@ -1,48 +1,145 @@
 # Italiano, sopra data/examine.toml. Stesse chiavi.
-[tiles]
-apple_tree = ["Mele piccole e aspre. Tanto se le prendono quasi tutte gli uccelli."]
-barrel = ["Acqua piovana, a giudicare dall'odore. O qualcosa che vuole fartelo credere."]
-boat = ["Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."]
-bridge_v = ["Le assi sono state cambiate così spesso che non ne resta una delle prime."]
-bush = ["Rovi, e qualche mora sfuggita ai rovospini."]
-crate = ["Inchiodata, con impressa una lanterna. Non tocca a te aprirla."]
-drystone_h = ["Pietre incastrate a secco. Ogni contadino della Valle giura che l'ha tirato su suo nonno."]
-drystone_v = ["Pietre incastrate a secco. Ogni contadino della Valle giura che l'ha tirato su suo nonno."]
-fence_h = ["Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."]
-fence_v = ["Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."]
-flowerbed = ["Calendule e timo testardo. Qualcuno le diserba ogni mattina."]
-fountain = ["Acqua dalla collina, da un tubo più vecchio di qualsiasi ricordo."]
-glowstones = ["Sassolini chiari messi in fila. Alla luce del giorno sono solo sassolini."]
-hedge = ["Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'altezza di un bambino."]
-lamp = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
-lever_down = ["Una leva di ferro, abbassata. Da qualche parte qualcosa è cambiato."]
-lever_up = ["Una leva di ferro, alzata. Sembra che aspetti da tanto qualcuno che la tiri."]
-mill_sluice_closed = ["Una paratia di legno pesante, gonfia d'acqua. La leva accanto sembra più nuova della paratia."]
-mill_sluice_open = ["La paratia è aperta. La palude è più bassa di prima, e qualcosa luccica nel fango."]
-mountain = ["Troppo ripida per salirci, e il vento lassù lo fa capire bene."]
-ow_mill = ["La ruota cigola e gira. Da qualche parte, lì dentro, una chiusa trattiene la palude."]
-ow_ruins = ["Pietra squadrata, più vecchia del villaggio. Gli spigoli li ha tagliati qualcuno con pazienza."]
-ow_signpost = ["Tre bracci, e due indicano la stessa direzione. Qualcuno ha perso una discussione."]
-ow_tower = ["La vecchia torre di guardia. La scala non c'è più, ma la vista varrebbe la pena."]
-pine = ["Resina sulla corteccia e un letto di aghi sotto i piedi."]
-pot = ["Un vaso di coccio con una crepa rattoppata con la pece."]
-quarry_block = ["Un blocco tagliato e lasciato lì. I segni dello scalpello si fermano a metà, come se gli operai fossero scappati."]
-quarry_rubble = ["Pietrisco sciolto. Se ti ci appoggi si muove, poi torna a posto con un sospiro."]
-reeds = ["Canne più alte di te, che frusciano a ogni filo di vento."]
-rock = ["Muschio a nord, graffi a sud. Qualcosa viene qui ad affilarsi le unghie."]
-rune_pillar = ["Un pilastro di rune, liscio dove le mani l'hanno toccato per fortuna."]
-rune_plate = ["Una piastra runica incastrata nel pavimento. Sotto i piedi ronza appena."]
-rune_stone_a = ["Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se aspettasse una risposta."]
-rune_stone_b = ["Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se aspettasse una risposta."]
-scribe_statue = ["Uno scriba di pietra con la penna alzata. Gli occhi ti seguono un po' troppo bene."]
-sign_armor = ["Un elmo inchiodato a un'asse, ammaccato apposta per sembrare vissuto."]
-sign_inn = ["Un covone d'orzo dipinto e una campana. La campana è vera, e qualcuno le ha legato il batacchio."]
-sign_items = ["Un mazzetto d'erbe appeso a un gancio, fresco. Pell lo cambia ogni mattina."]
-sign_weapons = ["Una spada e un martello incrociati. La spada è di legno, il martello no."]
-statue_l = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ricorda chi abbia cominciato."]
-statue_r = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ricorda chi abbia cominciato."]
-tree = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
-washing = ["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]
-water = ["Abbastanza limpida da vedere il fondo, abbastanza fredda da farti cambiare idea."]
-well = ["Dal fondo sale aria fredda e odore di pietra."]
-window = ["Luce calda e odore di cena. Nessuno alza gli occhi."]
+
+[tiles.anvil]
+text = ["L'incudine di Brannock, lucida dove batte il martello e nera tutto intorno."]
+
+[tiles.apple_tree]
+text = ["Mele piccole e aspre. Tanto se le prendono quasi tutte gli uccelli."]
+
+[tiles.barrel]
+text = ["Acqua piovana, a giudicare dall'odore. O qualcosa che vuole fartelo credere."]
+
+[tiles.boat]
+text = ["Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."]
+
+[tiles.bookshelf]
+text = ["Almanacchi, un erbario con un fiore pressato dentro e un registro di raccolti che nessuno ricorda più."]
+
+[tiles.bridge_v]
+text = ["Le assi sono state cambiate così spesso che non ne resta una delle prime."]
+
+[tiles.bush]
+text = ["Rovi, e qualche mora sfuggita ai rovospini."]
+
+[tiles.crate]
+text = ["Inchiodata, con impressa una lanterna. Non tocca a te aprirla."]
+
+[tiles.drystone_h]
+text = ["Pietre incastrate a secco. Ogni contadino della Valle giura che l'ha tirato su suo nonno."]
+
+[tiles.drystone_v]
+text = ["Pietre incastrate a secco. Ogni contadino della Valle giura che l'ha tirato su suo nonno."]
+
+[tiles.fence_h]
+text = ["Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."]
+
+[tiles.fence_v]
+text = ["Uno steccato per tenere dentro le pecore. Le pecore hanno altri programmi."]
+
+[tiles.flowerbed]
+text = ["Calendule e timo testardo. Qualcuno le diserba ogni mattina."]
+
+[tiles.fountain]
+text = ["Acqua dalla collina, da un tubo più vecchio di qualsiasi ricordo."]
+
+[tiles.glowstones]
+text = ["Sassolini chiari messi in fila. Alla luce del giorno sono solo sassolini."]
+
+[tiles.hedge]
+text = ["Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'altezza di un bambino."]
+
+[tiles.lamp]
+text = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
+
+[tiles.lever_down]
+text = ["Una leva di ferro, abbassata. Da qualche parte qualcosa è cambiato."]
+
+[tiles.lever_up]
+text = ["Una leva di ferro, alzata. Sembra che aspetti da tanto qualcuno che la tiri."]
+
+[tiles.mill_sluice_closed]
+text = ["Una paratia di legno pesante, gonfia d'acqua. La leva accanto sembra più nuova della paratia."]
+
+[tiles.mill_sluice_open]
+text = ["La paratia è aperta. La palude è più bassa di prima, e qualcosa luccica nel fango."]
+
+[tiles.mountain]
+text = ["Troppo ripida per salirci, e il vento lassù lo fa capire bene."]
+
+[tiles.ow_mill]
+text = ["La ruota cigola e gira. Da qualche parte, lì dentro, una chiusa trattiene la palude."]
+
+[tiles.ow_ruins]
+text = ["Pietra squadrata, più vecchia del villaggio. Gli spigoli li ha tagliati qualcuno con pazienza."]
+
+[tiles.ow_signpost]
+text = ["Tre bracci, e due indicano la stessa direzione. Qualcuno ha perso una discussione."]
+
+[tiles.ow_tower]
+text = ["La vecchia torre di guardia. La scala non c'è più, ma la vista varrebbe la pena."]
+
+[tiles.pine]
+text = ["Resina sulla corteccia e un letto di aghi sotto i piedi."]
+
+[tiles.pot]
+text = ["Un vaso di coccio con una crepa rattoppata con la pece."]
+
+[tiles.quarry_block]
+text = ["Un blocco tagliato e lasciato lì. I segni dello scalpello si fermano a metà, come se gli operai fossero scappati."]
+
+[tiles.quarry_rubble]
+text = ["Pietrisco sciolto. Se ti ci appoggi si muove, poi torna a posto con un sospiro."]
+
+[tiles.reeds]
+text = ["Canne più alte di te, che frusciano a ogni filo di vento."]
+
+[tiles.rock]
+text = ["Muschio a nord, graffi a sud. Qualcosa viene qui ad affilarsi le unghie."]
+
+[tiles.rune_pillar]
+text = ["Un pilastro di rune, liscio dove le mani l'hanno toccato per fortuna."]
+
+[tiles.rune_plate]
+text = ["Una piastra runica incastrata nel pavimento. Sotto i piedi ronza appena."]
+
+[tiles.rune_stone_a]
+text = ["Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se aspettasse una risposta."]
+
+[tiles.rune_stone_b]
+text = ["Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se aspettasse una risposta."]
+
+[tiles.scribe_statue]
+text = ["Uno scriba di pietra con la penna alzata. Gli occhi ti seguono un po' troppo bene."]
+
+[tiles.sign_armor]
+text = ["Un elmo inchiodato a un'asse, ammaccato apposta per sembrare vissuto."]
+
+[tiles.sign_inn]
+text = ["Un covone d'orzo dipinto e una campana. La campana è vera, e qualcuno le ha legato il batacchio."]
+
+[tiles.sign_items]
+text = ["Un mazzetto d'erbe appeso a un gancio, fresco. Pell lo cambia ogni mattina."]
+
+[tiles.sign_weapons]
+text = ["Una spada e un martello incrociati. La spada è di legno, il martello no."]
+
+[tiles.statue_l]
+text = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ricorda chi abbia cominciato."]
+
+[tiles.statue_r]
+text = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ricorda chi abbia cominciato."]
+
+[tiles.tree]
+text = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
+
+[tiles.washing]
+text = ["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]
+
+[tiles.water]
+text = ["Abbastanza limpida da vedere il fondo, abbastanza fredda da farti cambiare idea."]
+
+[tiles.well]
+text = ["Dal fondo sale aria fredda e odore di pietra."]
+
+[tiles.window]
+text = ["Luce calda e odore di cena. Nessuno alza gli occhi."]

@@ -1,49 +1,146 @@
-# What you see when you examine a tile with Enter. One list of lines per tile id; a [[signs]]
-# entry on a map takes precedence for that one spot.
-[tiles]
-apple_tree = ["Small, sour apples. The birds get most of them anyway."]
-barrel = ["Rainwater, by the smell. Or something that wants you to think so."]
-boat = ["Pulled up on the sand, oars inside, name painted over twice."]
-bridge_v = ["The planks have been replaced so often that none of them is original."]
-bush = ["Brambles, and a few berries the hogs have missed."]
-crate = ["Nailed shut, and stamped with a lantern. Not yours to open."]
-drystone_h = ["Stones fitted without mortar. Every farmer in the Vale swears their grandfather built it."]
-drystone_v = ["Stones fitted without mortar. Every farmer in the Vale swears their grandfather built it."]
-fence_h = ["A fence to keep sheep in. The sheep have other plans."]
-fence_v = ["A fence to keep sheep in. The sheep have other plans."]
-flowerbed = ["Marigolds and stubborn thyme. Somebody weeds this every morning."]
-fountain = ["Water from the hill, through a pipe older than anyone's memory of it."]
-glowstones = ["Pale pebbles laid in a line. In daylight they are just pebbles."]
-hedge = ["Thick as a wall. Here and there the twigs are snapped, low down, about the height of a child."]
-lamp = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
-lever_down = ["An iron lever, down. Something somewhere has changed."]
-lever_up = ["An iron lever, up. It looks like it has been waiting a long time to be pulled."]
-mill_sluice_closed = ["A heavy wooden gate, swollen shut. The lever beside it looks newer than the gate."]
-mill_sluice_open = ["The sluice gate stands open. The marsh is lower than it was, and something shines on the mud."]
-mountain = ["Too steep to climb, and the wind up there says so."]
-ow_mill = ["The wheel creaks round. Somewhere inside, a sluice holds the marsh back."]
-ow_ruins = ["Cut stone, older than the village. The edges were squared by someone patient."]
-ow_signpost = ["Three arms, two of them pointing the same way. Somebody lost an argument."]
-ow_tower = ["The old watchtower. The ladder is gone, but the view would be worth it."]
-pine = ["Resin on the bark, and needles thick underfoot."]
-pot = ["A clay pot with a crack mended in tar."]
-quarry_block = ["A block cut and left behind. The chisel marks stop halfway, as if the workers ran."]
-quarry_rubble = ["Loose rubble. It shifts when you lean on it, and settles with a sigh."]
-reeds = ["Reeds taller than you, rattling with every breath of wind."]
-rock = ["Moss on the north side, scratches on the south. Something sharpens its claws here."]
-rune_pillar = ["A pillar of runes, worn smooth where hands have touched it for luck."]
-rune_plate = ["A rune plate set into the floor. It hums faintly underfoot."]
-rune_stone_a = ["A rune is cut deep into the face. The groove is warm, as if it were waiting for an answer."]
-rune_stone_b = ["A rune is cut deep into the face. The groove is warm, as if it were waiting for an answer."]
-scribe_statue = ["A scribe in stone, quill raised. The eyes follow you a little too well."]
-sign_armor = ["A helmet nailed to a board, dented on purpose to look experienced."]
-sign_inn = ["A painted barley sheaf and a bell. The bell is real, and someone has tied its clapper."]
-sign_items = ["A herb bundle on a hook, freshly hung. Pell changes it every morning."]
-sign_weapons = ["A sword and a hammer, crossed. The sword is wood, the hammer is not."]
-statue_l = ["A scribe in old stone, with barley tied at the feet. Nobody remembers starting that."]
-statue_r = ["A scribe in old stone, with barley tied at the feet. Nobody remembers starting that."]
-tree = ["An old tree, in no hurry to be anything else."]
-washing = ["Shirts drying in the salt wind. They will never quite be dry."]
-water = ["Clear enough to see the bottom, cold enough to change your mind."]
-well = ["Cold air comes up from below, and the smell of stone."]
-window = ["Warm light and the smell of supper. Nobody looks up."]
+# What you see when you examine a tile with Enter. One table per tile id, with its lines in
+# `text`; a [[signs]] entry on a map takes precedence for that one spot.
+
+[tiles.anvil]
+text = ["Brannock's anvil, polished bright where the hammer lands and black everywhere else."]
+
+[tiles.apple_tree]
+text = ["Small, sour apples. The birds get most of them anyway."]
+
+[tiles.barrel]
+text = ["Rainwater, by the smell. Or something that wants you to think so."]
+
+[tiles.boat]
+text = ["Pulled up on the sand, oars inside, name painted over twice."]
+
+[tiles.bookshelf]
+text = ["Almanacs, a herbal with a pressed flower in it, and a ledger of harvests nobody alive remembers."]
+
+[tiles.bridge_v]
+text = ["The planks have been replaced so often that none of them is original."]
+
+[tiles.bush]
+text = ["Brambles, and a few berries the hogs have missed."]
+
+[tiles.crate]
+text = ["Nailed shut, and stamped with a lantern. Not yours to open."]
+
+[tiles.drystone_h]
+text = ["Stones fitted without mortar. Every farmer in the Vale swears their grandfather built it."]
+
+[tiles.drystone_v]
+text = ["Stones fitted without mortar. Every farmer in the Vale swears their grandfather built it."]
+
+[tiles.fence_h]
+text = ["A fence to keep sheep in. The sheep have other plans."]
+
+[tiles.fence_v]
+text = ["A fence to keep sheep in. The sheep have other plans."]
+
+[tiles.flowerbed]
+text = ["Marigolds and stubborn thyme. Somebody weeds this every morning."]
+
+[tiles.fountain]
+text = ["Water from the hill, through a pipe older than anyone's memory of it."]
+
+[tiles.glowstones]
+text = ["Pale pebbles laid in a line. In daylight they are just pebbles."]
+
+[tiles.hedge]
+text = ["Thick as a wall. Here and there the twigs are snapped, low down, about the height of a child."]
+
+[tiles.lamp]
+text = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
+
+[tiles.lever_down]
+text = ["An iron lever, down. Something somewhere has changed."]
+
+[tiles.lever_up]
+text = ["An iron lever, up. It looks like it has been waiting a long time to be pulled."]
+
+[tiles.mill_sluice_closed]
+text = ["A heavy wooden gate, swollen shut. The lever beside it looks newer than the gate."]
+
+[tiles.mill_sluice_open]
+text = ["The sluice gate stands open. The marsh is lower than it was, and something shines on the mud."]
+
+[tiles.mountain]
+text = ["Too steep to climb, and the wind up there says so."]
+
+[tiles.ow_mill]
+text = ["The wheel creaks round. Somewhere inside, a sluice holds the marsh back."]
+
+[tiles.ow_ruins]
+text = ["Cut stone, older than the village. The edges were squared by someone patient."]
+
+[tiles.ow_signpost]
+text = ["Three arms, two of them pointing the same way. Somebody lost an argument."]
+
+[tiles.ow_tower]
+text = ["The old watchtower. The ladder is gone, but the view would be worth it."]
+
+[tiles.pine]
+text = ["Resin on the bark, and needles thick underfoot."]
+
+[tiles.pot]
+text = ["A clay pot with a crack mended in tar."]
+
+[tiles.quarry_block]
+text = ["A block cut and left behind. The chisel marks stop halfway, as if the workers ran."]
+
+[tiles.quarry_rubble]
+text = ["Loose rubble. It shifts when you lean on it, and settles with a sigh."]
+
+[tiles.reeds]
+text = ["Reeds taller than you, rattling with every breath of wind."]
+
+[tiles.rock]
+text = ["Moss on the north side, scratches on the south. Something sharpens its claws here."]
+
+[tiles.rune_pillar]
+text = ["A pillar of runes, worn smooth where hands have touched it for luck."]
+
+[tiles.rune_plate]
+text = ["A rune plate set into the floor. It hums faintly underfoot."]
+
+[tiles.rune_stone_a]
+text = ["A rune is cut deep into the face. The groove is warm, as if it were waiting for an answer."]
+
+[tiles.rune_stone_b]
+text = ["A rune is cut deep into the face. The groove is warm, as if it were waiting for an answer."]
+
+[tiles.scribe_statue]
+text = ["A scribe in stone, quill raised. The eyes follow you a little too well."]
+
+[tiles.sign_armor]
+text = ["A helmet nailed to a board, dented on purpose to look experienced."]
+
+[tiles.sign_inn]
+text = ["A painted barley sheaf and a bell. The bell is real, and someone has tied its clapper."]
+
+[tiles.sign_items]
+text = ["A herb bundle on a hook, freshly hung. Pell changes it every morning."]
+
+[tiles.sign_weapons]
+text = ["A sword and a hammer, crossed. The sword is wood, the hammer is not."]
+
+[tiles.statue_l]
+text = ["A scribe in old stone, with barley tied at the feet. Nobody remembers starting that."]
+
+[tiles.statue_r]
+text = ["A scribe in old stone, with barley tied at the feet. Nobody remembers starting that."]
+
+[tiles.tree]
+text = ["An old tree, in no hurry to be anything else."]
+
+[tiles.washing]
+text = ["Shirts drying in the salt wind. They will never quite be dry."]
+
+[tiles.water]
+text = ["Clear enough to see the bottom, cold enough to change your mind."]
+
+[tiles.well]
+text = ["Cold air comes up from below, and the smell of stone."]
+
+[tiles.window]
+text = ["Warm light and the smell of supper. Nobody looks up."]
