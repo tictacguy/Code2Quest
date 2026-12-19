@@ -472,7 +472,7 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         buf.set_string(
             area.right().saturating_sub(5),
             area.bottom() - 1,
-            &format!(" {} ", tr("AI")),
+            format!(" {} ", tr("AI")),
             st,
         );
     }

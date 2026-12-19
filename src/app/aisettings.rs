@@ -250,7 +250,7 @@ impl AiSettings {
                 if act == Some(Act::Confirm) {
                     self.note = trf(
                         "Keys are read from {var} when the game starts; they are never saved.",
-                        &[("var", &cfg.key_env().unwrap_or_default())],
+                        &[("var", cfg.key_env().unwrap_or_default())],
                     );
                 }
                 return Flow::Stay;
@@ -350,7 +350,7 @@ impl AiSettings {
                     };
                     (
                         tr("API key"),
-                        trf("{state}, from {var}", &[("state", state), ("var", &var)]),
+                        trf("{state}, from {var}", &[("state", state), ("var", var)]),
                     )
                 }
                 Row::Format => (
@@ -457,7 +457,7 @@ impl AiSettings {
             Line::styled(
                 trf(
                     "{provider} at {host}",
-                    &[("provider", provider_name(&cfg.provider)), ("host", &host)],
+                    &[("provider", provider_name(&cfg.provider)), ("host", host)],
                 ),
                 t.gold(),
             ),
