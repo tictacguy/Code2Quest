@@ -10,7 +10,7 @@ exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-T........,......,.....,........*.T
+T........,......,.....,........**T
 T......................BBBBBBBB.uT
 T.RRRRRRRR..BBBBBBBB...BBBBBBBB..T
 T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..T
