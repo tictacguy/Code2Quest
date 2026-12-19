@@ -122,6 +122,26 @@ fn arriving_hangs_the_banner_out_after_the_fade_and_takes_it_down() {
 }
 
 #[test]
+fn a_game_begun_in_a_place_shows_no_banner() {
+    // A new game and a loaded save both begin a game; only arriving hangs a banner out, and
+    // one still showing from the game before goes with it.
+    let mut app = app(true);
+    arrive(&mut app);
+    assert!(banner(&app).is_some());
+    let mut g = demo::demo_game(&app.ctx);
+    // Where the road from the Vale comes in.
+    (g.map, g.x, g.y) = ("thornwick".into(), 16, 23);
+    app.begin(g, None);
+    let q = std::mem::take(&mut app.queue);
+    app.stack = q;
+    for _ in 0..2 * BANNER_FRAMES {
+        assert_eq!(banner(&app), None);
+        app.tick();
+    }
+    assert_eq!(app.session.as_ref().unwrap().g.map, "thornwick");
+}
+
+#[test]
 fn the_rooms_of_one_place_share_its_banner() {
     let mut app = app(true);
     app.warp("thornwick", 15, 20);
