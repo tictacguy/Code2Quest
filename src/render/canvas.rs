@@ -127,6 +127,23 @@ impl Canvas {
         }
     }
 
+    /// A scene coming out of `ink`, `shown` of `steps` of the way: each pixel appears at its
+    /// own step of a 4x4 ordered (Bayer) pattern, so the picture fills in as an even grain
+    /// rather than a blur. At 0 everything is `ink`; at `steps` nothing is.
+    pub fn reveal(&mut self, shown: u32, steps: u32, ink: Rgb) {
+        const BAYER: [[u32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+        if shown >= steps {
+            return;
+        }
+        let open = 16 * shown / steps.max(1);
+        let w = self.width;
+        for (i, p) in self.pixels.iter_mut().enumerate() {
+            if BAYER[(i / w) % 4][(i % w) % 4] >= open {
+                *p = ink;
+            }
+        }
+    }
+
     /// Blend every pixel toward a colour (night, dusk, fades).
     pub fn tint(&mut self, toward: Rgb, amount: f32) {
         if amount <= 0.0 {
