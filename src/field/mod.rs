@@ -426,6 +426,76 @@ impl Field {
     }
 }
 
+/// Make a loaded game stand somewhere real before it is played.
+///
+/// - A save made on an older layout of the maps moves with `data/save_moves.toml`, its
+///   position and its last inn alike.
+/// - A position on a map that no longer exists, or on a tile that cannot be walked, goes to
+///   the last inn; if the inn is no good either, to the start of the game. The last inn falls
+///   back to the start the same way, so the homing thread and a defeat never lead nowhere.
+///
+/// Returns what was moved, for the log; nothing for a save that was fine.
+pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
+    let mut notes = Vec::new();
+    if g.layout < content.layout.layout {
+        let steps = content.layout.steps();
+        let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
+        layouts.dedup();
+        for layout in layouts.into_iter().filter(|l| *l > g.layout) {
+            // Where a place on the layout before moves to, if anywhere: at most one move per
+            // step, so a party is never moved twice on the way to one layout.
+            let moved = |map: &str, x: i32, y: i32| {
+                steps.iter().find_map(|(l, m)| {
+                    let [x0, y0, x1, y1] = m.from;
+                    (*l == layout
+                        && m.map == map
+                        && (x0..=x1).contains(&x)
+                        && (y0..=y1).contains(&y))
+                    .then_some(m.to)
+                })
+            };
+            if let Some(to) = moved(&g.map, g.x, g.y) {
+                notes.push(format!(
+                    "{} {:?} -> {to:?} (layout {layout})",
+                    g.map,
+                    (g.x, g.y)
+                ));
+                (g.x, g.y) = to;
+            }
+            if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
+                (g.last_inn.1, g.last_inn.2) = to;
+            }
+        }
+        g.layout = content.layout.layout;
+    }
+    let stands = |map: &str, x: i32, y: i32, g: &GameState| {
+        content.maps.contains_key(map) && {
+            let f = Field::enter(map, g, content);
+            let (x, y) = f.resolve_pos((x, y));
+            content.walk_at(|x, y| f.tile(x, y), x, y)
+        }
+    };
+    let start = (
+        content.start.map.clone(),
+        content.start.pos.0,
+        content.start.pos.1,
+    );
+    if !stands(&g.last_inn.0, g.last_inn.1, g.last_inn.2, g) {
+        notes.push(format!("last inn {:?} -> start", g.last_inn));
+        g.last_inn = start.clone();
+    }
+    if !stands(&g.map, g.x, g.y, g) {
+        notes.push(format!(
+            "{} {:?} -> last inn {:?}",
+            g.map,
+            (g.x, g.y),
+            g.last_inn
+        ));
+        (g.map, g.x, g.y) = g.last_inn.clone();
+    }
+    notes
+}
+
 pub fn secret_flag(map_id: &str) -> String {
     format!("secret:{map_id}")
 }

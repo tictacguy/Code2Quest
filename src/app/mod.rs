@@ -930,6 +930,9 @@ impl App {
 
     /// Start a game: the map and its opening scene.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
+        for note in crate::field::settle(&mut g, &self.ctx.content) {
+            tracing::warn!("loaded game moved: {note}");
+        }
         g.catch_up_chapters(&self.ctx.content);
         g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();

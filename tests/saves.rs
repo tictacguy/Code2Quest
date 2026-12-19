@@ -1,0 +1,170 @@
+//! A loaded game always stands somewhere real: saves made on an older layout of the maps move
+//! with `data/save_moves.toml`, and a place that is gone or blocked falls back to the last inn,
+//! then to the start.
+
+use code2quest::assets::Assets;
+use code2quest::content::Content;
+use code2quest::field::settle;
+use code2quest::game::{Character, GameState};
+use code2quest::render::Art;
+
+/// The real content with `extra` files added (or replacing real ones).
+fn content(extra: &[(&str, &str)]) -> Result<Content, Vec<String>> {
+    let files = Assets::embedded()
+        .under("", "")
+        .filter(|(p, _)| !extra.iter().any(|(e, _)| e == p))
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain(extra.iter().map(|(p, t)| (p.to_string(), t.to_string())))
+        .collect::<Vec<(String, String)>>();
+    let a = Assets::from_files(files);
+    let art = Art::load(&a).unwrap();
+    Content::load(&a, &art)
+}
+
+fn game(c: &Content) -> GameState {
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    GameState::new(1, hero, c)
+}
+
+fn walkable(c: &Content, map: &str, x: i32, y: i32) -> bool {
+    let m = &c.maps[map];
+    c.walk_at(|x, y| m.tile_at(x, y), x, y)
+}
+
+/// A tile on `map` nobody can stand on.
+fn blocked(c: &Content, map: &str) -> (i32, i32) {
+    let m = &c.maps[map];
+    (0..m.height)
+        .flat_map(|y| (0..m.width).map(move |x| (x, y)))
+        .find(|&(x, y)| !walkable(c, map, x, y))
+        .expect("a blocked tile")
+}
+
+const MOVES: &str = r#"
+layout = 2
+
+[[move]]
+map = "saltmere"
+from = [10, 4, 12, 6]
+to = [13, 8]
+"#;
+
+#[test]
+fn a_save_on_an_older_layout_moves_with_the_table() {
+    let c = content(&[("data/save_moves.toml", MOVES)]).unwrap();
+    assert_eq!(c.layout.layout, 2);
+    let start = c.start.pos;
+    assert_eq!((c.start.map.as_str(), start), ("saltmere", (11, 5)));
+
+    // Saved on layout 1 inside the rectangle: it moves, and so does its last inn.
+    let mut g = game(&c);
+    g.layout = 1;
+    let notes = settle(&mut g, &c);
+    assert_eq!((g.x, g.y), (13, 8), "{notes:?}");
+    assert_eq!(g.last_inn, ("saltmere".to_string(), 13, 8));
+    assert_eq!(g.layout, 2);
+
+    // A new game is on the current layout already: nothing moves.
+    let mut g = game(&c);
+    assert!(settle(&mut g, &c).is_empty());
+    assert_eq!((g.x, g.y), start);
+
+    // Outside the rectangle it stays where it was, and takes the new layout.
+    let mut g = game(&c);
+    g.layout = 1;
+    (g.x, g.y) = (13, 8);
+    g.last_inn = ("saltmere".to_string(), 13, 8);
+    assert!(settle(&mut g, &c).is_empty());
+    assert_eq!(((g.x, g.y), g.layout), ((13, 8), 2));
+}
+
+#[test]
+fn a_blocked_or_missing_place_goes_to_the_last_inn_then_the_start() {
+    let c = content(&[]).unwrap();
+    let start = (c.start.map.clone(), c.start.pos.0, c.start.pos.1);
+    let inn = ("saltmere".to_string(), 13, 8);
+    assert!(walkable(&c, "saltmere", 13, 8));
+
+    // Inside a wall: back to the last inn.
+    let mut g = game(&c);
+    g.last_inn = inn.clone();
+    (g.x, g.y) = blocked(&c, "saltmere");
+    assert!(!settle(&mut g, &c).is_empty());
+    assert_eq!((g.map.clone(), g.x, g.y), inn);
+
+    // On a map that is gone: the same.
+    let mut g = game(&c);
+    g.last_inn = inn.clone();
+    g.map = "gone".into();
+    settle(&mut g, &c);
+    assert_eq!((g.map.clone(), g.x, g.y), inn);
+
+    // The inn is gone too: the start, for the position and the inn alike.
+    let mut g = game(&c);
+    g.map = "gone".into();
+    g.last_inn = ("gone".into(), 1, 1);
+    settle(&mut g, &c);
+    assert_eq!((g.map.clone(), g.x, g.y), start);
+    assert_eq!(g.last_inn, start);
+
+    // What the party has done stays: flags and chests are kept by id.
+    let mut g = game(&c);
+    g.flags.insert("met_hal".into());
+    g.chests.insert("vale:chest0".into());
+    g.map = "gone".into();
+    settle(&mut g, &c);
+    assert!(g.flags.contains("met_hal") && g.chests.contains("vale:chest0"));
+}
+
+#[test]
+fn the_table_is_checked() {
+    for (text, what) in [
+        (
+            "layout = 2\n[[move]]\nmap = \"nowhere\"\nfrom = [0, 0, 1, 1]\nto = [1, 1]\n",
+            "unknown map",
+        ),
+        (
+            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [5, 5, 1, 1]\nto = [13, 8]\n",
+            "wrong way round",
+        ),
+        (
+            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [0, 0, 1, 1]\nto = [0, 0]\n",
+            "not a walkable tile",
+        ),
+        (
+            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [0, 0, 1, 1]\nto = [13, 8]\nlayout = 3\n",
+            "layout 3 is not between 2 and the file's 2",
+        ),
+        ("layout = 2\nmoves = []\n", "unknown field"),
+    ] {
+        let errs = content(&[("data/save_moves.toml", text)]).expect_err(text);
+        assert!(errs.iter().any(|e| e.contains(what)), "{text}: {errs:?}");
+    }
+}
+
+#[test]
+fn escape_min_is_checked() {
+    let errs = content(&[("data/formulas.toml", "escape_min = 1.5\n")]).expect_err("too high");
+    assert!(
+        errs.iter().any(|e| e.contains("escape_min 1.5")),
+        "{errs:?}"
+    );
+}
+
+#[test]
+fn loading_a_game_that_stood_nowhere_does_not_stop_the_game() {
+    let ctx = code2quest::app::Ctx::boot(None).expect("content loads");
+    let mut g = code2quest::app::demo::demo_game(&ctx);
+    g.map = "gone".into();
+    g.last_inn = ("gone".into(), 0, 0);
+    let mut app = code2quest::app::App::new(ctx);
+    app.begin(g, None);
+    let s = app.session.as_ref().expect("playing");
+    let start = &app.ctx.content.start;
+    assert_eq!(
+        (s.g.map.as_str(), s.g.x, s.g.y),
+        (start.map.as_str(), start.pos.0, start.pos.1)
+    );
+    assert_eq!(s.field.map_id, start.map);
+}

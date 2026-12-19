@@ -33,6 +33,8 @@ pub struct Formulas {
     pub escape_base: f64,
     pub escape_per_dex: f64,
     pub escape_per_try: f64,
+    /// The chance to escape never drops below this, however fast the enemies (at most 0.95).
+    pub escape_min: f64,
     pub poison_fraction: f64,
     pub burn_fraction: f64,
     /// XP to reach level n+1 = xp_base * n^xp_exponent.
@@ -72,6 +74,7 @@ impl Default for Formulas {
             escape_base: 0.55,
             escape_per_dex: 0.02,
             escape_per_try: 0.15,
+            escape_min: 0.1,
             poison_fraction: 1.0 / 12.0,
             burn_fraction: 1.0 / 10.0,
             xp_base: 8.0,
