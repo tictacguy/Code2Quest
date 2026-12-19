@@ -46,3 +46,10 @@ ART's long jetty on row 21: dock_h x4-6, dock_h_shore (7,21), cobble from (8,21)
 row 20, dock_rope x4-6 on row 22, sand at (7,20) and (7,22). The pond keeps its sandy west shore.
 Nell (10,20) and the schedule test spots stay reachable. Needs ART's dock tiles in main; render
 before/after images once they land.
+
+## Animals (from CODE2QUEST, 2026-12-19)
+ART's #104 brings the sprites (hens, cat, dog, sheep, crow, butterflies, fish) with poses and night
+sleep, not their placement. In this PR: a few hens by the farm, the dog near Dunstan, the cat at the
+inn, the sheep inside the pen (x36-39, y23 is the open ground inside it). Also some on vale.toml
+(crows, butterflies, fish in the water). Check every animal spot is inside walkable ground and away
+from NPC spots and test coordinates.
