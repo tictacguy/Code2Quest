@@ -40,6 +40,13 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
     if app.session.as_ref().unwrap().walk.is_some() {
         return Flow::Stay;
     }
+    // Enter or Esc takes a place's banner away, and does only that.
+    if matches!(act, Some(Act::Confirm | Act::Cancel)) {
+        let s = app.session.as_mut().unwrap();
+        if s.banner.take().is_some() {
+            return Flow::Stay;
+        }
+    }
     let page = match act {
         Some(Act::Confirm) => {
             interact(app);
@@ -118,11 +125,21 @@ fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>
 }
 
 pub fn tick(app: &mut App) -> Flow {
+    let dark = app.darkness().is_some();
     let content = &app.ctx.content;
     let Some(s) = app.session.as_mut() else {
         return Flow::Close;
     };
     s.run_clock();
+    // The banner counts its time once the scene is out of black.
+    if let Some(b) = s.banner.as_mut()
+        && !dark
+    {
+        b.age += 1;
+        if b.age >= super::banner::BANNER_FRAMES {
+            s.banner = None;
+        }
+    }
     let player = (s.g.x, s.g.y);
     s.field.tick_npcs(&mut s.ui_rng, player, content);
     let frames = s.step_frames();

@@ -1,0 +1,9 @@
+# Places with a banner. A map joins one with `place = "<id>"`; arriving from a map of another
+# place, or of none, shows the place's banner once the scene is out of black.
+#
+# [thornwick]
+# name = "Thornwick"
+# frame = "village"      # the board: village, dungeon, castle or wild (banners.sprite)
+# emblem = "thornwick"   # a 32x32 frame of emblems.sprite
+#
+# The Italian goes in data/lang/it/places.toml, with the name only.
