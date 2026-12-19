@@ -80,3 +80,22 @@
 "fast" = "veloce"
 "instant" = "istantanea"
 "Left/Right to change. Saved automatically." = "Sinistra/Destra per cambiare. Si salva da sé."
+
+# Calendar
+"{weekday}, day {day} of {season}" = "{weekday}, giorno {day} di {season}"
+"Firstday" = "Primodì"
+"Tideday" = "Maredì"
+"Hearthday" = "Focolaredì"
+"Marketday" = "Mercatodì"
+"Windday" = "Ventodì"
+"Lanternday" = "Lanternadì"
+"Restday" = "Riposodì"
+"Thaw" = "Disgelo"
+"Bloom" = "Fioritura"
+"Harvest" = "Raccolto"
+"Frost" = "Gelo"
+
+# World
+"Have you heard? They say {news}." = "Hai sentito? Dicono che {news}."
+"Have you heard? {news}." = "Hai sentito? {news}."
+"{kind}, led by {leader}" = "{kind}, sotto la guida di {leader}"

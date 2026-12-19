@@ -1104,7 +1104,16 @@ impl Menu {
             let st = w.faction(&f.id).cloned().unwrap_or_default();
             lines.push(Line::from(vec![
                 Span::styled(f.name.clone(), t.title()),
-                Span::styled(format!("   {}, led by {}", f.kind, f.leader), t.dim()),
+                Span::styled(
+                    format!(
+                        "   {}",
+                        trf(
+                            "{kind}, led by {leader}",
+                            &[("kind", &f.kind), ("leader", &f.leader)]
+                        )
+                    ),
+                    t.dim(),
+                ),
             ]));
             lines.push(Line::styled(f.goal.clone(), t.text()));
             lines.push(Line::default());

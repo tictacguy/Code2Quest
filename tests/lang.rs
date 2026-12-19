@@ -114,6 +114,25 @@ say = [["Entra, entra."]]
 }
 
 #[test]
+fn an_empty_entry_keeps_the_english_in_its_place() {
+    let english = italian(&[]).unwrap();
+    let c = italian(&[(
+        "data/lang/it/maps/archive_vault.toml",
+        "[[warps]]\n\n[[warps]]\nblocked = \"La piastra runica è fredda e spenta.\"\n",
+    )])
+    .expect("loads");
+    let (en, it) = (
+        &english.maps["archive_vault"].def.warps,
+        &c.maps["archive_vault"].def.warps,
+    );
+    assert_eq!(it[0].blocked, en[0].blocked);
+    assert_eq!(
+        it[1].blocked.as_deref(),
+        Some("La piastra runica è fredda e spenta.")
+    );
+}
+
+#[test]
 fn english_ignores_the_translations() {
     let (assets, art) = with(&[(HAL, "not toml at all [")]);
     let c = Content::load(&assets, &art).expect("English never reads data/lang");

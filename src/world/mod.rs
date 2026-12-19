@@ -390,9 +390,9 @@ impl WorldState {
                 text = first.to_uppercase() + &text[1..];
             }
             return Some(if news.source == "rumor" {
-                format!("Have you heard? They say {}.", news.text)
+                crate::lang::trf("Have you heard? They say {news}.", &[("news", &news.text)])
             } else {
-                format!("Have you heard? {text}.")
+                crate::lang::trf("Have you heard? {news}.", &[("news", &text)])
             });
         }
         let m = n

@@ -1,6 +1,7 @@
 //! Game time. The world runs on game minutes: walking, resting and travel advance it.
 //! Nothing waits on the real clock except the bounded offline catch-up (see `world`).
 
+use crate::lang::{tr, trf};
 use serde::{Deserialize, Serialize};
 
 pub const MINUTES_PER_DAY: u64 = 24 * 60;
@@ -26,16 +27,22 @@ impl DayPhase {
     }
 }
 
-const WEEKDAYS: [&str; 7] = [
-    "Firstday",
-    "Tideday",
-    "Hearthday",
-    "Marketday",
-    "Windday",
-    "Lanternday",
-    "Restday",
-];
-const SEASONS: [&str; 4] = ["Thaw", "Bloom", "Harvest", "Frost"];
+/// The days of the week and the seasons, in the language in use.
+fn weekdays() -> [&'static str; 7] {
+    [
+        tr("Firstday"),
+        tr("Tideday"),
+        tr("Hearthday"),
+        tr("Marketday"),
+        tr("Windday"),
+        tr("Lanternday"),
+        tr("Restday"),
+    ]
+}
+
+fn seasons() -> [&'static str; 4] {
+    [tr("Thaw"), tr("Bloom"), tr("Harvest"), tr("Frost")]
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct GameTime(pub u64);
@@ -59,10 +66,10 @@ impl GameTime {
         }
     }
     pub fn weekday(self) -> &'static str {
-        WEEKDAYS[((self.day() - 1) % 7) as usize]
+        weekdays()[((self.day() - 1) % 7) as usize]
     }
     pub fn season(self) -> &'static str {
-        SEASONS[(((self.day() - 1) / DAYS_PER_SEASON) % 4) as usize]
+        seasons()[(((self.day() - 1) / DAYS_PER_SEASON) % 4) as usize]
     }
     pub fn advance(&mut self, minutes: u64) {
         self.0 += minutes;
@@ -91,11 +98,13 @@ impl GameTime {
         format!("{:02}:{:02}", self.hour(), self.minute())
     }
     pub fn long(self) -> String {
-        format!(
-            "{}, day {} of {}",
-            self.weekday(),
-            (self.day() - 1) % DAYS_PER_SEASON + 1,
-            self.season()
+        trf(
+            "{weekday}, day {day} of {season}",
+            &[
+                ("weekday", self.weekday()),
+                ("day", &((self.day() - 1) % DAYS_PER_SEASON + 1).to_string()),
+                ("season", self.season()),
+            ],
         )
     }
 }

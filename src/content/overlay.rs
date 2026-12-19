@@ -160,6 +160,17 @@ fn merge_list(
     done: &mut usize,
 ) {
     for (i, ov) in over.into_iter().enumerate() {
+        if i >= base.len() {
+            errors.push(format!(
+                "{path}: {at}: {} entries in English, more here",
+                base.len()
+            ));
+            break;
+        }
+        // An empty table keeps its place in the list: that entry stays in English.
+        if ov.as_table().is_some_and(|t| t.is_empty()) {
+            continue;
+        }
         let target = match ov.get("id") {
             Some(id) => {
                 let found = base.iter().position(|b| b.get("id") == Some(id));
@@ -170,13 +181,6 @@ fn merge_list(
             }
             None if base.get(i).is_some_and(|b| b.get("id").is_some()) => {
                 errors.push(format!("{path}: {at}[{i}]: give the id of the entry"));
-                None
-            }
-            None if i >= base.len() => {
-                errors.push(format!(
-                    "{path}: {at}: {} entries in English, more here",
-                    base.len()
-                ));
                 None
             }
             None => Some(i),
