@@ -16,7 +16,7 @@ frame down_0
 ..m4ssSSssssssss4m..
 ..m4ssssssssssss4m..
 ..m4ssSssSSssSss4m..
-..m4ssSmSSSSmSss4m..
+..m4ssSFSSSSFSss4m..
 ..m44sSmSSSSmSs44m..
 ...m4s4SSSS4S6sUUm..
 ....mm445544skmmUm..
@@ -39,7 +39,7 @@ frame down_1
 ..m4ssSSssssssss4m..
 ..m4ssssssssssss4m..
 ..m4ssSssSSssSss4m..
-..m4ssSmSSSSmSss4m..
+..m4ssSFSSSSFSss4m..
 ..m44sSmSSSSmSs44m..
 ...m4s4SSSS4S6sUUm..
 ....mm445544skmmUm..
@@ -62,7 +62,7 @@ frame down_3
 ..m4ssSSssssssss4m..
 ..m4ssssssssssss4m..
 ..m4ssSssSSssSss4m..
-..m4ssSmSSSSmSss4m..
+..m4ssSFSSSSFSss4m..
 ..m44sSmSSSSmSs44m..
 ...m4s4SSSS4S6sUUm..
 ....mm445544skmmUm..
@@ -154,8 +154,8 @@ frame left_0
 ..m4sSSsssssssss4m..
 ..m4ssssssssssss4m..
 ..m4SSsSssssssss4m..
-..mSSmSSSkssssss4m..
-.mSSSmSSskssssss4m..
+..mSSFSSSkssssss4m..
+..mSSmSSskssssss4m..
 .m4554Sskssssss44m..
 ..m455ssk444444mm...
 ...m45munnUUumm.....
@@ -177,8 +177,8 @@ frame left_1
 ..m4sSSsssssssss4m..
 ..m4ssssssssssss4m..
 ..m4SSsSssssssss4m..
-..mSSmSSSkssssss4m..
-.mSSSmSSskssssss4m..
+..mSSFSSSkssssss4m..
+..mSSmSSskssssss4m..
 .m4554Sskssssss44m..
 ..m455ssk444444mm...
 ...m45munnUUumm.....
@@ -200,8 +200,8 @@ frame left_3
 ..m4sSSsssssssss4m..
 ..m4ssssssssssss4m..
 ..m4SSsSssssssss4m..
-..mSSmSSSkssssss4m..
-.mSSSmSSskssssss4m..
+..mSSFSSSkssssss4m..
+..mSSmSSskssssss4m..
 .m4554Sskssssss44m..
 ..m455ssk444444mm...
 ...m45munnUUumm.....
@@ -223,7 +223,7 @@ frame down_idle_0
 ..m4ssSSssssssss4m..
 ..m4ssssssssssss4m..
 ..m4ssSssSSssSss4m..
-..m4ssSmSSSSmSss4m..
+..m4ssSFSSSSFSss4m..
 ..m44sSmSSSSmSs44m..
 ...m4s4SSSS4S6sUUm..
 ....mm445544skmmUm..
@@ -247,7 +247,7 @@ frame down_idle_1
 ..m4ssSSssssssss4m..
 ..m4ssssssssssss4m..
 ..m4ssSssSSssSss4m..
-..m4ssSmSSSSmSss4m..
+..m4ssSFSSSSFSss4m..
 ..m44sSmSSSSmSs44m..
 ...m4s4SSSS4S6sUUm..
 ....mm445544skmmUm..
@@ -315,8 +315,8 @@ frame left_idle_0
 ..m4sSSsssssssss4m..
 ..m4ssssssssssss4m..
 ..m4SSsSssssssss4m..
-..mSSmSSSkssssss4m..
-.mSSSmSSskssssss4m..
+..mSSFSSSkssssss4m..
+..mSSmSSskssssss4m..
 .m4554Sskssssss44m..
 ..m455ssk444444mm...
 ...m45munnUUumm.....
@@ -339,8 +339,8 @@ frame left_idle_1
 ..m4sSSsssssssss4m..
 ..m4ssssssssssss4m..
 ..m4SSsSssssssss4m..
-..mSSmSSSkssssss4m..
-.mSSSmSSskssssss4m..
+..mSSFSSSkssssss4m..
+..mSSmSSskssssss4m..
 .m4554Sskssssss44m..
 ..m455ssk444444mm...
 ...m45munnUUumm.....
@@ -393,7 +393,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -416,7 +416,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -439,7 +439,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -531,8 +531,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMWqNNMmm.....
@@ -554,8 +554,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMWqNNMmm.....
@@ -577,8 +577,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMWqNNMmm.....
@@ -600,7 +600,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -624,7 +624,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -692,8 +692,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMWqNNMmm.....
@@ -716,8 +716,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMWqNNMmm.....
@@ -770,7 +770,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSSSSSSSSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -793,7 +793,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSSSSSSSSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -816,7 +816,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSSSSSSSSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -908,8 +908,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmpvvPPpmm.....
@@ -931,8 +931,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmpvvPPpmm.....
@@ -954,8 +954,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmpvvPPpmm.....
@@ -977,7 +977,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSSSSSSSSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1001,7 +1001,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSSSSSSSSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1069,8 +1069,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmpvvPPpmm.....
@@ -1093,8 +1093,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmpvvPPpmm.....
@@ -1149,7 +1149,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1172,7 +1172,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1195,7 +1195,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1287,8 +1287,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmyLLYYymm.....
@@ -1310,8 +1310,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmyLLYYymm.....
@@ -1333,8 +1333,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmyLLYYymm.....
@@ -1356,7 +1356,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1380,7 +1380,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -1448,8 +1448,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmyLLYYymm.....
@@ -1472,8 +1472,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ......myLmYYym......
@@ -1524,7 +1524,7 @@ frame down_0
 .mUuyYYYYYYYYYYyum..
 .muyyyyyyyyyyyyyym..
 .mUuUUSUUSSUUSUUum..
-.mUuUsSmSSSSmSsUum..
+.mUuUsSFSSSSFSsUum..
 .mUuusSmSSSSmSsuum..
 .mumus6SSSSSS6sum...
 .mUmmmksssssskmm....
@@ -1547,7 +1547,7 @@ frame down_1
 .mUuyYYYYYYYYYYyum..
 .muyyyyyyyyyyyyyym..
 .mUuUUSUUSSUUSUUum..
-.mUuUsSmSSSSmSsUum..
+.mUuUsSFSSSSFSsUum..
 .mUuusSmSSSSmSsuum..
 .mumus6SSSSSS6sum...
 .mUmmmksssssskmm....
@@ -1570,7 +1570,7 @@ frame down_3
 .mUuyYYYYYYYYYYyum..
 .muyyyyyyyyyyyyyym..
 .mUuUUSUUSSUUSUUum..
-.mUuUsSmSSSSmSsUum..
+.mUuUsSFSSSSFSsUum..
 .mUuusSmSSSSmSsuum..
 .mumus6SSSSSS6sum...
 .mUmmmksssssskmm....
@@ -1662,8 +1662,8 @@ frame left_0
 ..myYYYYYYYYYYYyum..
 ..muyyyyyyyyyyyyym..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmghhGGgUm.....
@@ -1685,8 +1685,8 @@ frame left_1
 ..myYYYYYYYYYYYyum..
 ..muyyyyyyyyyyyyym..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmghhGGgUm.....
@@ -1708,8 +1708,8 @@ frame left_3
 ..myYYYYYYYYYYYyum..
 ..muyyyyyyyyyyyyym..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmghhGGgUm.....
@@ -1731,7 +1731,7 @@ frame down_idle_0
 .mUuyYYYYYYYYYYyum..
 .muyyyyyyyyyyyyyym..
 .mUuUUSUUSSUUSUUum..
-.mUuUsSmSSSSmSsUum..
+.mUuUsSFSSSSFSsUum..
 .mUuusSmSSSSmSsuum..
 .mumus6SSSSSS6sum...
 .mUmmmksssssskmm....
@@ -1755,7 +1755,7 @@ frame down_idle_1
 .mUuyYYYYYYYYYYyum..
 .muyyyyyyyyyyyyyym..
 .mUuUUSUUSSUUSUUum..
-.mUuUsSmSSSSmSsUum..
+.mUuUsSFSSSSFSsUum..
 .mUuusSmSSSSmSsuum..
 .mumus6SSSSSS6sum...
 .mUmmmksssssskmm....
@@ -1823,8 +1823,8 @@ frame left_idle_0
 ..myYYYYYYYYYYYyum..
 ..muyyyyyyyyyyyyym..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmghhGGgUm.....
@@ -1847,8 +1847,8 @@ frame left_idle_1
 ..myYYYYYYYYYYYyum..
 ..muyyyyyyyyyyyyym..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmghhGGgUm.....
@@ -1901,7 +1901,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ..mUus6uUUUUu6suUm..
 ..mUnnkssssssknnUm..
@@ -1924,7 +1924,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ..mUus6uUUUUu6suUm..
 ..mUnnkssssssknnUm..
@@ -1947,7 +1947,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ..mUus6uUUUUu6suUm..
 ..mUnnkssssssknnUm..
@@ -2039,8 +2039,8 @@ frame left_0
 ..muUnnUUUUUUUUUuUm.
 ..muUUUUUUUUUUUUuUm.
 ..muSSUSUUUUUUUUuUm.
-..mSSmSSSkUUUUUUuUm.
-.mSSSmSSskUUUUUUuUm.
+..mSSFSSSkUUUUUUuUm.
+..mSSmSSskUUUUUUuUm.
 .muUUSSskUUUUUUuuUm.
 ..mmkssskuuuuuunnUm.
 ....mmmBCCccBnnnnUm.
@@ -2062,8 +2062,8 @@ frame left_1
 ..muUnnUUUUUUUUUuUm.
 ..muUUUUUUUUUUUUuUm.
 ..muSSUSUUUUUUUUuUm.
-..mSSmSSSkUUUUUUuUm.
-.mSSSmSSskUUUUUUuUm.
+..mSSFSSSkUUUUUUuUm.
+..mSSmSSskUUUUUUuUm.
 .muUUSSskUUUUUUuuUm.
 ..mmkssskuuuuuunnUm.
 ....mmmBCCccBnnnnUm.
@@ -2085,8 +2085,8 @@ frame left_3
 ..muUnnUUUUUUUUUuUm.
 ..muUUUUUUUUUUUUuUm.
 ..muSSUSUUUUUUUUuUm.
-..mSSmSSSkUUUUUUuUm.
-.mSSSmSSskUUUUUUuUm.
+..mSSFSSSkUUUUUUuUm.
+..mSSmSSskUUUUUUuUm.
 .muUUSSskUUUUUUuuUm.
 ..mmkssskuuuuuunnUm.
 ....mmmBCCccBnnnnUm.
@@ -2108,7 +2108,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ..mUus6uUUUUu6suUm..
 ..mUnnkssssssknnUm..
@@ -2132,7 +2132,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ..mUus6uUUUUu6suUm..
 ..mUnnkssssssknnUm..
@@ -2200,8 +2200,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUuUm.
 ..muUUUUUUUUUUUUuUm.
 ..muSSUSUUUUUUUUuUm.
-..mSSmSSSkUUUUUUuUm.
-.mSSSmSSskUUUUUUuUm.
+..mSSFSSSkUUUUUUuUm.
+..mSSmSSskUUUUUUuUm.
 .muUUSSskUUUUUUuuUm.
 ..mmkssskuuuuuunnUm.
 ....mmmBCCccBnnnnUm.
@@ -2224,8 +2224,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUuUm.
 ..muUUUUUUUUUUUUuUm.
 ..muSSUSUUUUUUUUuUm.
-..mSSmSSSkUUUUUUuUm.
-.mSSSmSSskUUUUUUuUm.
+..mSSFSSSkUUUUUUuUm.
+..mSSmSSskUUUUUUuUm.
 .muUUSSskUUUUUUuuUm.
 ..mmkssskuuuuuunnUm.
 ....mmmBCCccBnnnnUm.
@@ -2278,7 +2278,7 @@ frame down_0
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGggm..
 ..muuSSSSSSSSSSuum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2301,7 +2301,7 @@ frame down_1
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGggm..
 ..muuSSSSSSSSSSuum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2324,7 +2324,7 @@ frame down_3
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGggm..
 ..muuSSSSSSSSSSuum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2416,8 +2416,8 @@ frame left_0
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGGggm.
 ..mSSSSSuuUUUUugGgm.
-..mSSmSSSkUUUUUugGm.
-.mSSSmSSskUUUUUumgm.
+..mSSFSSSkUUUUUugGm.
+..mSSmSSskUUUUUumgm.
 ..m6SSSskuUUUUum.m..
 ...mkssskkuuuum.....
 ....mmmrNNMMrm......
@@ -2439,8 +2439,8 @@ frame left_1
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGGggm.
 ..mSSSSSuuUUUUugGgm.
-..mSSmSSSkUUUUUugGm.
-.mSSSmSSskUUUUUumgm.
+..mSSFSSSkUUUUUugGm.
+..mSSmSSskUUUUUumgm.
 ..m6SSSskuUUUUum.m..
 ...mkssskkuuuum.....
 ....mmmrNNMMrm......
@@ -2462,8 +2462,8 @@ frame left_3
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGGggm.
 ..mSSSSSuuUUUUugGgm.
-..mSSmSSSkUUUUUugGm.
-.mSSSmSSskUUUUUumgm.
+..mSSFSSSkUUUUUugGm.
+..mSSmSSskUUUUUumgm.
 ..m6SSSskuUUUUum.m..
 ...mkssskkuuuum.....
 ....mmmrNNMMrm......
@@ -2485,7 +2485,7 @@ frame down_idle_0
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGggm..
 ..muuSSSSSSSSSSuum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2509,7 +2509,7 @@ frame down_idle_1
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGggm..
 ..muuSSSSSSSSSSuum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2577,8 +2577,8 @@ frame left_idle_0
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGGggm.
 ..mSSSSSuuUUUUugGgm.
-..mSSmSSSkUUUUUugGm.
-.mSSSmSSskUUUUUumgm.
+..mSSFSSSkUUUUUugGm.
+..mSSmSSskUUUUUumgm.
 ..m6SSSskuUUUUum.m..
 ...mkssskkuuuum.....
 ....mmmrNNMMrm......
@@ -2601,8 +2601,8 @@ frame left_idle_1
 ..mgGhGGGGGGGGGGgm..
 ..mggGGGGGGGGGGGggm.
 ..mSSSSSuuUUUUugGgm.
-..mSSmSSSkUUUUUugGm.
-.mSSSmSSskUUUUUumgm.
+..mSSFSSSkUUUUUugGm.
+..mSSmSSskUUUUUumgm.
 ..m6SSSskuUUUUum.m..
 ...mkssskkuuuum.....
 ....mmmrNNMMrm......
@@ -2655,7 +2655,7 @@ frame down_0
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2678,7 +2678,7 @@ frame down_1
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2701,7 +2701,7 @@ frame down_3
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2793,8 +2793,8 @@ frame left_0
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMqqNNMmm.....
@@ -2816,8 +2816,8 @@ frame left_1
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMqqNNMmm.....
@@ -2839,8 +2839,8 @@ frame left_3
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMqqNNMmm.....
@@ -2862,7 +2862,7 @@ frame down_idle_0
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2886,7 +2886,7 @@ frame down_idle_1
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -2954,8 +2954,8 @@ frame left_idle_0
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMqqNNMmm.....
@@ -2978,8 +2978,8 @@ frame left_idle_1
 meeEEEEEEEEEEEEEEeem
 .meeeeeeeeeeeeeeeem.
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmMqqNNMmm.....
@@ -3032,7 +3032,7 @@ frame down_0
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssukmm....
@@ -3055,7 +3055,7 @@ frame down_1
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssukmm....
@@ -3078,7 +3078,7 @@ frame down_3
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssukmm....
@@ -3170,8 +3170,8 @@ frame left_0
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmNOOqqNmm.....
@@ -3193,8 +3193,8 @@ frame left_1
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmNOOqqNmm.....
@@ -3216,8 +3216,8 @@ frame left_3
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmNOOqqNmm.....
@@ -3239,7 +3239,7 @@ frame down_idle_0
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssukmm....
@@ -3263,7 +3263,7 @@ frame down_idle_1
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssukmm....
@@ -3331,8 +3331,8 @@ frame left_idle_0
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmNOOqqNmm.....
@@ -3355,8 +3355,8 @@ frame left_idle_1
 ..miiiiiiiiiiiiiim..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmNOOqqNmm.....
@@ -3409,7 +3409,7 @@ frame down_0
 .mU34455444444443m..
 .mU34444444444443m..
 .mU344SSSSSSSS443m..
-.mu34sSmSSSSmSs43m..
+.mu34sSFSSSSFSs43m..
 .mU33sSmSSSSmSs33m..
 .mUm3s6SSSSSS6s3m...
 .mUmmmksssssskmm....
@@ -3432,7 +3432,7 @@ frame down_1
 .mU34455444444443m..
 .mU34444444444443m..
 .mU344SSSSSSSS443m..
-.mu34sSmSSSSmSs43m..
+.mu34sSFSSSSFSs43m..
 .mU33sSmSSSSmSs33m..
 .mUm3s6SSSSSS6s3m...
 .mUmmmksssssskmm....
@@ -3455,7 +3455,7 @@ frame down_3
 .mU34455444444443m..
 .mU34444444444443m..
 .mU344SSSSSSSS443m..
-.mu34sSmSSSSmSs43m..
+.mu34sSFSSSSFSs43m..
 .mU33sSmSSSSmSs33m..
 .mUm3s6SSSSSS6s3m...
 .mUmmmksssssskmm....
@@ -3547,8 +3547,8 @@ frame left_0
 ..m34554444444443m..
 ..m34444444444443m..
 ..m3SSSS444444443m..
-..mSSmSSSk4444443m..
-.mSSSmSSsk4444443m..
+..mSSFSSSk4444443m..
+..mSSmSSsk4444443m..
 ..m6SSSsk44444433m..
 ...mksssk333333mm...
 ....mmmaddAAaum.....
@@ -3570,8 +3570,8 @@ frame left_1
 ..m34554444444443m..
 ..m34444444444443m..
 ..m3SSSS444444443m..
-..mSSmSSSk4444443m..
-.mSSSmSSsk4444443m..
+..mSSFSSSk4444443m..
+..mSSmSSsk4444443m..
 ..m6SSSsk44444433m..
 ...mksssk333333mm...
 ....mmmaddAAaum.....
@@ -3593,8 +3593,8 @@ frame left_3
 ..m34554444444443m..
 ..m34444444444443m..
 ..m3SSSS444444443m..
-..mSSmSSSk4444443m..
-.mSSSmSSsk4444443m..
+..mSSFSSSk4444443m..
+..mSSmSSsk4444443m..
 ..m6SSSsk44444433m..
 ...mksssk333333mm...
 ....mmmaddAAaum.....
@@ -3616,7 +3616,7 @@ frame down_idle_0
 .mU34455444444443m..
 .mU34444444444443m..
 .mU344SSSSSSSS443m..
-.mu34sSmSSSSmSs43m..
+.mu34sSFSSSSFSs43m..
 .mU33sSmSSSSmSs33m..
 .mUm3s6SSSSSS6s3m...
 .mUmmmksssssskmm....
@@ -3640,7 +3640,7 @@ frame down_idle_1
 .mU34455444444443m..
 .mU34444444444443m..
 .mU344SSSSSSSS443m..
-.mu34sSmSSSSmSs43m..
+.mu34sSFSSSSFSs43m..
 .mU33sSmSSSSmSs33m..
 .mUm3s6SSSSSS6s3m...
 .mUmmmksssssskmm....
@@ -3708,8 +3708,8 @@ frame left_idle_0
 ..m34554444444443m..
 ..m34444444444443m..
 ..m3SSSS444444443m..
-..mSSmSSSk4444443m..
-.mSSSmSSsk4444443m..
+..mSSFSSSk4444443m..
+..mSSmSSsk4444443m..
 ..m6SSSsk44444433m..
 ...mksssk333333mm...
 ....mmmaddAAaum.....
@@ -3732,8 +3732,8 @@ frame left_idle_1
 ..m34554444444443m..
 ..m34444444444443m..
 ..m3SSSS444444443m..
-..mSSmSSSk4444443m..
-.mSSSmSSsk4444443m..
+..mSSFSSSk4444443m..
+..mSSmSSsk4444443m..
 ..m6SSSsk44444433m..
 ...mksssk333333mm...
 ....mmmaddAAaum.....
@@ -3925,7 +3925,7 @@ frame left_0
 ..muuuuuuuuuuuuuum..
 ..muSSUSUUUUUUUUum..
 ..mmWmmmSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmijjIIimm.....
@@ -3948,7 +3948,7 @@ frame left_1
 ..muuuuuuuuuuuuuum..
 ..muSSUSUUUUUUUUum..
 ..mmWmmmSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmijjIIimm.....
@@ -3971,7 +3971,7 @@ frame left_3
 ..muuuuuuuuuuuuuum..
 ..muSSUSUUUUUUUUum..
 ..mmWmmmSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmijjIIimm.....
@@ -4086,7 +4086,7 @@ frame left_idle_0
 ..muuuuuuuuuuuuuum..
 ..muSSUSUUUUUUUUum..
 ..mmWmmmSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmijjIIimm.....
@@ -4110,7 +4110,7 @@ frame left_idle_1
 ..muuuuuuuuuuuuuum..
 ..muSSUSUUUUUUUUum..
 ..mmWmmmSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUuum..
 ...mkssskuuuuuumm...
 ....mmmijjIIimm.....
@@ -4163,7 +4163,7 @@ frame down_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4186,7 +4186,7 @@ frame down_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4209,7 +4209,7 @@ frame down_3
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4301,8 +4301,8 @@ frame left_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmMWqNNMmm.....
@@ -4324,8 +4324,8 @@ frame left_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmMWqNNMmm.....
@@ -4347,8 +4347,8 @@ frame left_3
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmMWqNNMmm.....
@@ -4370,7 +4370,7 @@ frame down_idle_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4394,7 +4394,7 @@ frame down_idle_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4462,8 +4462,8 @@ frame left_idle_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmMWqNNMmm.....
@@ -4486,8 +4486,8 @@ frame left_idle_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmMWqNNMmm.....
@@ -4540,7 +4540,7 @@ frame down_0
 ...mkSSWSSSSSSSkm...
 ..mksSSSSSSSSSSskm..
 ..musSuuSSSSuuSsum..
-..musSSmSSSSmSSsum..
+..musSSFSSSSFSSsum..
 ..muuSSmSSSSmSSuum..
 ...mks6SSSSSS6skm...
 ....mmuUUUUuskmm....
@@ -4563,7 +4563,7 @@ frame down_1
 ...mkSSWSSSSSSSkm...
 ..mksSSSSSSSSSSskm..
 ..musSuuSSSSuuSsum..
-..musSSmSSSSmSSsum..
+..musSSFSSSSFSSsum..
 ..muuSSmSSSSmSSuum..
 ...mks6SSSSSS6skm...
 ....mmuUUUUuskmm....
@@ -4586,7 +4586,7 @@ frame down_3
 ...mkSSWSSSSSSSkm...
 ..mksSSSSSSSSSSskm..
 ..musSuuSSSSuuSsum..
-..musSSmSSSSmSSsum..
+..musSSFSSSSFSSsum..
 ..muuSSmSSSSmSSuum..
 ...mks6SSSSSS6skm...
 ....mmuUUUUuskmm....
@@ -4678,8 +4678,8 @@ frame left_0
 ...mkSSWSSSSSSSkm...
 ..mkSSSSSSSSSsskm...
 ..mSuuSSSkssssuum...
-..mSSmSSSkuUUUUum...
-.mSSSmSSskuUUUum....
+..mSSFSSSkuUUUUum...
+..mSSmSSskuUUUum....
 ..m6SSSskuuuuum.....
 .muUUusskkmmmm......
 ..muUUmMWqNNMm......
@@ -4701,8 +4701,8 @@ frame left_1
 ...mkSSWSSSSSSSkm...
 ..mkSSSSSSSSSsskm...
 ..mSuuSSSkssssuum...
-..mSSmSSSkuUUUUum...
-.mSSSmSSskuUUUum....
+..mSSFSSSkuUUUUum...
+..mSSmSSskuUUUum....
 ..m6SSSskuuuuum.....
 .muUUusskkmmmm......
 ..muUUmMWqNNMm......
@@ -4724,8 +4724,8 @@ frame left_3
 ...mkSSWSSSSSSSkm...
 ..mkSSSSSSSSSsskm...
 ..mSuuSSSkssssuum...
-..mSSmSSSkuUUUUum...
-.mSSSmSSskuUUUum....
+..mSSFSSSkuUUUUum...
+..mSSmSSskuUUUum....
 ..m6SSSskuuuuum.....
 .muUUusskkmmmm......
 ..muUUmMWqNNMm......
@@ -4747,7 +4747,7 @@ frame down_idle_0
 ...mkSSWSSSSSSSkm...
 ..mksSSSSSSSSSSskm..
 ..musSuuSSSSuuSsum..
-..musSSmSSSSmSSsum..
+..musSSFSSSSFSSsum..
 ..muuSSmSSSSmSSuum..
 ...mks6SSSSSS6skm...
 ....mmuUUUUuskmm....
@@ -4771,7 +4771,7 @@ frame down_idle_1
 ...mkSSWSSSSSSSkm...
 ..mksSSSSSSSSSSskm..
 ..musSuuSSSSuuSsum..
-..musSSmSSSSmSSsum..
+..musSSFSSSSFSSsum..
 ..muuSSmSSSSmSSuum..
 ...mks6SSSSSS6skm...
 ....mmuUUUUuskmm....
@@ -4839,8 +4839,8 @@ frame left_idle_0
 ...mkSSWSSSSSSSkm...
 ..mkSSSSSSSSSsskm...
 ..mSuuSSSkssssuum...
-..mSSmSSSkuUUUUum...
-.mSSSmSSskuUUUum....
+..mSSFSSSkuUUUUum...
+..mSSmSSskuUUUum....
 ..m6SSSskuuuuum.....
 .muUUusskkmmmm......
 ..muUUmMWqNNMm......
@@ -4863,8 +4863,8 @@ frame left_idle_1
 ...mkSSWSSSSSSSkm...
 ..mkSSSSSSSSSsskm...
 ..mSuuSSSkssssuum...
-..mSSmSSSkuUUUUum...
-.mSSSmSSskuUUUum....
+..mSSFSSSkuUUUUum...
+..mSSmSSskuUUUum....
 ..m6SSSskuuuuum.....
 .muUUusskkmmmm......
 ..muUUmMWqNNMm......
@@ -4917,7 +4917,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUSSUSSUSUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4940,7 +4940,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUSSUSSUSUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -4963,7 +4963,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUSSUSSUSUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -5055,8 +5055,8 @@ frame left_0
 ..muUnnUUUUUUUUUUum.
 ..muUUUUUUUUUUUUum..
 ..muSUSSUUUUUUUUum..
-..mSSmSSSkUUUUUuum..
-.mSSSmSSskUUUUuUum..
+..mSSFSSSkUUUUUuum..
+..mSSmSSskUUUUuUum..
 ..m6SSSskuUUUuUuum..
 ...mkssskkuuuuumm...
 ....mmmMWqNNMmm.....
@@ -5078,8 +5078,8 @@ frame left_1
 ..muUnnUUUUUUUUUUum.
 ..muUUUUUUUUUUUUum..
 ..muSUSSUUUUUUUUum..
-..mSSmSSSkUUUUUuum..
-.mSSSmSSskUUUUuUum..
+..mSSFSSSkUUUUUuum..
+..mSSmSSskUUUUuUum..
 ..m6SSSskuUUUuUuum..
 ...mkssskkuuuuumm...
 ....mmmMWqNNMmm.....
@@ -5101,8 +5101,8 @@ frame left_3
 ..muUnnUUUUUUUUUUum.
 ..muUUUUUUUUUUUUum..
 ..muSUSSUUUUUUUUum..
-..mSSmSSSkUUUUUuum..
-.mSSSmSSskUUUUuUum..
+..mSSFSSSkUUUUUuum..
+..mSSmSSskUUUUuUum..
 ..m6SSSskuUUUuUuum..
 ...mkssskkuuuuumm...
 ....mmmMWqNNMmm.....
@@ -5124,7 +5124,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUSSUSSUSUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -5148,7 +5148,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUSSUSSUSUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -5216,8 +5216,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUUum.
 ..muUUUUUUUUUUUUum..
 ..muSUSSUUUUUUUUum..
-..mSSmSSSkUUUUUuum..
-.mSSSmSSskUUUUuUum..
+..mSSFSSSkUUUUUuum..
+..mSSmSSskUUUUuUum..
 ..m6SSSskuUUUuUuum..
 ...mkssskkuuuuumm...
 ....mmmMWqNNMmm.....
@@ -5240,8 +5240,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUUum.
 ..muUUUUUUUUUUUUum..
 ..muSUSSUUUUUUUUum..
-..mSSmSSSkUUUUUuum..
-.mSSSmSSskUUUUuUum..
+..mSSFSSSkUUUUUuum..
+..mSSmSSskUUUUuUum..
 ..m6SSSskuUUUuUuum..
 ...mkssskkuuuuumm...
 ....mmmMWqNNMmm.....
@@ -5294,7 +5294,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muUsSmSSSSmSsUum..
 ..muUu6SSSSSS6uUum..
 ..muUUuksssssuUUum..
@@ -5317,7 +5317,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muUsSmSSSSmSsUum..
 ..muUu6SSSSSS6uUum..
 ..muUUuksssssuUUum..
@@ -5340,7 +5340,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muUsSmSSSSmSsUum..
 ..muUu6SSSSSS6uUum..
 ..muUUuksssssuUUum..
@@ -5432,8 +5432,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUUum..
 ...mkssskuUUUUUum...
 ....mmmpvuUUUUum....
@@ -5455,8 +5455,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUUum..
 ...mkssskuUUUUUum...
 ....mmmpvuUUUUum....
@@ -5478,8 +5478,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUUum..
 ...mkssskuUUUUUum...
 ....mmmpvuUUUUum....
@@ -5501,7 +5501,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muUsSmSSSSmSsUum..
 ..muUu6SSSSSS6uUum..
 ..muUUuksssssuUUum..
@@ -5525,7 +5525,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muUsSmSSSSmSsUum..
 ..muUu6SSSSSS6uUum..
 ..muUUuksssssuUUum..
@@ -5593,8 +5593,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUUum..
 ...mkssskuUUUUUum...
 ....mmmpvuUUUUum....
@@ -5617,8 +5617,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSskUUUUUUUum..
 ...mkssskuUUUUUum...
 ....mmmpvuUUUUum....
@@ -5671,7 +5671,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUSSSSSSSSSSUum..
-..muuSSmSSSSmSSuum..
+..muuSSFSSSSFSSuum..
 ...mksSmSSSSmSsUum..
 ...mks6SSSSSS6uUum..
 ....mmksssssskmuUum.
@@ -5694,7 +5694,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUSSSSSSSSSSUum..
-..muuSSmSSSSmSSuum..
+..muuSSFSSSSFSSuum..
 ...mksSmSSSSmSsUum..
 ...mks6SSSSSS6uUum..
 ....mmksssssskmuUum.
@@ -5717,7 +5717,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUSSSSSSSSSSUum..
-..muuSSmSSSSmSSuum..
+..muuSSFSSSSFSSuum..
 ...mksSmSSSSmSsUum..
 ...mks6SSSSSS6uUum..
 ....mmksssssskmuUum.
@@ -5809,8 +5809,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..mSSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSsskuUUUUum...
 ...mksssskkuUumm....
 ....mmmpvvPuUum.....
@@ -5832,8 +5832,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..mSSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSsskuUUUUum...
 ...mksssskkuUumm....
 ....mmmpvvPuUum.....
@@ -5855,8 +5855,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..mSSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSsskuUUUUum...
 ...mksssskkuUumm....
 ....mmmpvvPuUum.....
@@ -5878,7 +5878,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUSSSSSSSSSSUum..
-..muuSSmSSSSmSSuum..
+..muuSSFSSSSFSSuum..
 ...mksSmSSSSmSsUum..
 ...mks6SSSSSS6uUum..
 ....mmksssssskmuUum.
@@ -5902,7 +5902,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUSSSSSSSSSSUum..
-..muuSSmSSSSmSSuum..
+..muuSSFSSSSFSSuum..
 ...mksSmSSSSmSsUum..
 ...mks6SSSSSS6uUum..
 ....mmksssssskmuUum.
@@ -5970,8 +5970,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..mSSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSsskuUUUUum...
 ...mksssskkuUumm....
 ....mmmpvvPuUum.....
@@ -5994,8 +5994,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..mSSSSSUUUUUUUUum..
-..mSSmSSSkUUUUUUum..
-.mSSSmSSskUUUUUUum..
+..mSSFSSSkUUUUUUum..
+..mSSmSSskUUUUUUum..
 ..m6SSSsskuUUUUum...
 ...mksssskkuUumm....
 ....mmmpvvPuUum.....
@@ -6048,7 +6048,7 @@ frame down_0
 ..muUUnnUuUUUUUUum..
 ..muUUUUuuuUUUUUum..
 ..muUUUSSSSSSUUUum..
-..muUUSmSSSSmSUUum..
+..muUUSFSSSSFSUUum..
 ..muUUSmSSSSmSUUum..
 ..muUU6SSSSSS6UUum..
 ..muuuukssssskuuum..
@@ -6071,7 +6071,7 @@ frame down_1
 ..muUUnnUuUUUUUUum..
 ..muUUUUuuuUUUUUum..
 ..muUUUSSSSSSUUUum..
-..muUUSmSSSSmSUUum..
+..muUUSFSSSSFSUUum..
 ..muUUSmSSSSmSUUum..
 ..muUU6SSSSSS6UUum..
 ..muuuukssssskuuum..
@@ -6094,7 +6094,7 @@ frame down_3
 ..muUUnnUuUUUUUUum..
 ..muUUUUuuuUUUUUum..
 ..muUUUSSSSSSUUUum..
-..muUUSmSSSSmSUUum..
+..muUUSFSSSSFSUUum..
 ..muUUSmSSSSmSUUum..
 ..muUU6SSSSSS6UUum..
 ..muuuukssssskuuum..
@@ -6186,8 +6186,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSUUUUUUUUUum..
+..mSSFSSuUUUUUUUum..
 ..mSSmSSuUUUUUUUum..
-.mSSSmSSuUUUUUUUum..
 ..m6SSSsuUUUUUUUum..
 ...mksskuuuuuuuuum..
 ....mmmpvvPPpmmmm...
@@ -6209,8 +6209,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSUUUUUUUUUum..
+..mSSFSSuUUUUUUUum..
 ..mSSmSSuUUUUUUUum..
-.mSSSmSSuUUUUUUUum..
 ..m6SSSsuUUUUUUUum..
 ...mksskuuuuuuuuum..
 ....mmmpvvPPpmmmm...
@@ -6232,8 +6232,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSUUUUUUUUUum..
+..mSSFSSuUUUUUUUum..
 ..mSSmSSuUUUUUUUum..
-.mSSSmSSuUUUUUUUum..
 ..m6SSSsuUUUUUUUum..
 ...mksskuuuuuuuuum..
 ....mmmpvvPPpmmmm...
@@ -6255,7 +6255,7 @@ frame down_idle_0
 ..muUUnnUuUUUUUUum..
 ..muUUUUuuuUUUUUum..
 ..muUUUSSSSSSUUUum..
-..muUUSmSSSSmSUUum..
+..muUUSFSSSSFSUUum..
 ..muUUSmSSSSmSUUum..
 ..muUU6SSSSSS6UUum..
 ..muuuukssssskuuum..
@@ -6279,7 +6279,7 @@ frame down_idle_1
 ..muUUnnUuUUUUUUum..
 ..muUUUUuuuUUUUUum..
 ..muUUUSSSSSSUUUum..
-..muUUSmSSSSmSUUum..
+..muUUSFSSSSFSUUum..
 ..muUUSmSSSSmSUUum..
 ..muUU6SSSSSS6UUum..
 ..muuuukssssskuuum..
@@ -6347,8 +6347,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSUUUUUUUUUum..
+..mSSFSSuUUUUUUUum..
 ..mSSmSSuUUUUUUUum..
-.mSSSmSSuUUUUUUUum..
 ..m6SSSsuUUUUUUUum..
 ...mksskuuuuuuuuum..
 ....mmmpvvPPpmmmm...
@@ -6371,8 +6371,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSSUUUUUUUUUum..
+..mSSFSSuUUUUUUUum..
 ..mSSmSSuUUUUUUUum..
-.mSSSmSSuUUUUUUUum..
 ..m6SSSsuUUUUUUUum..
 ...mksskuuuuuuuuum..
 ....mmmpvvPPpmmmm...
@@ -6427,7 +6427,7 @@ frame down_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-.muuUsSmSSSSmSsUuum.
+.muuUsSFSSSSFSsUuum.
 .muUusSmSSSSmSsuUum.
 .muUuu6SSSSSS6uuUum.
 ..muumksssssskmuum..
@@ -6450,7 +6450,7 @@ frame down_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-.muuUsSmSSSSmSsUuum.
+.muuUsSFSSSSFSsUuum.
 .muUusSmSSSSmSsuUum.
 .muUuu6SSSSSS6uuUum.
 ..muumksssssskmuum..
@@ -6473,7 +6473,7 @@ frame down_3
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-.muuUsSmSSSSmSsUuum.
+.muuUsSFSSSSFSsUuum.
 .muUusSmSSSSmSsuUum.
 .muUuu6SSSSSS6uuUum.
 ..muumksssssskmuum..
@@ -6565,8 +6565,8 @@ frame left_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUuum.
-.mSSSmSSskUUUUUuUum.
+..mSSFSSSkUUUUUUuum.
+..mSSmSSskUUUUUuUum.
 ..m6SSSskUUUUUuuUum.
 ...mkssskuuuuuumuum.
 ....mmmyLLYYymm.mm..
@@ -6588,8 +6588,8 @@ frame left_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUuum.
-.mSSSmSSskUUUUUuUum.
+..mSSFSSSkUUUUUUuum.
+..mSSmSSskUUUUUuUum.
 ..m6SSSskUUUUUuuUum.
 ...mkssskuuuuuumuum.
 ....mmmyLLYYymm.mm..
@@ -6611,8 +6611,8 @@ frame left_3
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUuum.
-.mSSSmSSskUUUUUuUum.
+..mSSFSSSkUUUUUUuum.
+..mSSmSSskUUUUUuUum.
 ..m6SSSskUUUUUuuUum.
 ...mkssskuuuuuumuum.
 ....mmmyLLYYymm.mm..
@@ -6634,7 +6634,7 @@ frame down_idle_0
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-.muuUsSmSSSSmSsUuum.
+.muuUsSFSSSSFSsUuum.
 .muUusSmSSSSmSsuUum.
 .muUuu6SSSSSS6uuUum.
 ..muumksssssskmuum..
@@ -6658,7 +6658,7 @@ frame down_idle_1
 ..muUUnnUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muUUSUUSSUUSUUum..
-.muuUsSmSSSSmSsUuum.
+.muuUsSFSSSSFSsUuum.
 .muUusSmSSSSmSsuUum.
 .muUuu6SSSSSS6uuUum.
 ..muumksssssskmuum..
@@ -6726,8 +6726,8 @@ frame left_idle_0
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUuum.
-.mSSSmSSskUUUUUuUum.
+..mSSFSSSkUUUUUUuum.
+..mSSmSSskUUUUUuUum.
 ..m6SSSskUUUUUuuUum.
 ...mkssskuuuuuumuum.
 ....mmmyLLYYymm.mm..
@@ -6750,8 +6750,8 @@ frame left_idle_1
 ..muUnnUUUUUUUUUum..
 ..muUUUUUUUUUUUUum..
 ..muSSUSUUUUUUUUum..
-..mSSmSSSkUUUUUUuum.
-.mSSSmSSskUUUUUuUum.
+..mSSFSSSkUUUUUUuum.
+..mSSmSSskUUUUUuUum.
 ..m6SSSskUUUUUuuUum.
 ...mkssskuuuuuumuum.
 ......myLmYYym......
@@ -6804,7 +6804,7 @@ frame down_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -6827,7 +6827,7 @@ frame down_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -6850,7 +6850,7 @@ frame down_3
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -6942,8 +6942,8 @@ frame left_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmyLLYYymm.....
@@ -6965,8 +6965,8 @@ frame left_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmyLLYYymm.....
@@ -6988,8 +6988,8 @@ frame left_3
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmyLLYYymm.....
@@ -7011,7 +7011,7 @@ frame down_idle_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -7035,7 +7035,7 @@ frame down_idle_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 .muUUSUSSUSSUSUUUum.
-..muUsSmSSSSmSsUum..
+..muUsSFSSSSFSsUum..
 ..muusSmSSSSmSsuum..
 ...mus6SSSSSS6sum...
 ....mmksssssskmm....
@@ -7103,8 +7103,8 @@ frame left_idle_0
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ....mmmyLLYYymm.....
@@ -7127,8 +7127,8 @@ frame left_idle_1
 .muUnUUUUUUUUnUUUum.
 .muUUUnUUnUUUUnUUum.
 ..muSSUSUUUnUUUUUum.
-..mSSmSSSkUUUnUUum..
-.mSSSmSSskUnUUUUum..
+..mSSFSSSkUUUnUUum..
+..mSSmSSskUnUUUUum..
 ..m6SSSskuUUUnUum...
 ...mkssskuuuuuum....
 ......myLmYYym......

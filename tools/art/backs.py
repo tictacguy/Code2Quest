@@ -50,23 +50,33 @@ def head(s, dy, ramp=HAIR, style='short'):
     s.ellipse(12, 7 + dy, 5, 5.5, SKIN if skin_head else ramp, bias=.1)
     for side in (-1, 1):                                                    # ears showing
         s.put(12 + side * 5, 8 + dy, 'k')
+    if style == 'buzz':                                                     # clipped: a smaller, flatter cap
+        s.ellipse(12, 7.5 + dy, 4.6, 4.8, ramp, bias=.05)
     if style == 'spiky':
         for x in (8, 10.5, 13.5, 16):
             s.poly([(x - 1.5, 3 + dy), (x + 1.5, 3 + dy), (x, -.5 + dy)], ramp, bias=.2)
     elif style == 'bob':                                                    # level at the jaw
         s.poly([(7, 6 + dy), (17, 6 + dy), (17.5, 13 + dy), (6.5, 13 + dy)], ramp, bias=0)
-    elif style in ('tied', 'braid', 'tail'):                                # gathered at the nape, down the back
+    elif style in ('tied', 'braid', 'tail', 'bandana'):                                # gathered at the nape, down the back
         s.ellipse(12, 12 + dy, 1.6, 1.3, ramp, bias=.3)
-        long = {'tied': 17, 'tail': 19, 'braid': 22}[style]
+        long = {'tied': 17, 'bandana': 17, 'tail': 19, 'braid': 22}[style]
         for y in range(13, long):
             w = .9 if style == 'braid' else 1.2
             s.ellipse(12 + (.4 if style == 'braid' and y % 2 else 0), y + dy, w, .7, ramp, bias=.3)
-    elif style == 'crop':                                                   # cut high, the nape bare
+    elif style in ('crop', 'buzz'):                                         # cut high, the nape bare
         s.poly([(7, 10 + dy), (17, 10 + dy), (16, 13 + dy), (8, 13 + dy)], SKIN, bias=0)
+    elif style == 'combed':                                                 # the parting, low on the left
+        s.line(9, 3 + dy, 9, 7 + dy, ramp[0])
     elif style == 'topknot':
         s.ellipse(12, 1.5 + dy, 1.6, 1.4, ramp, bias=.2)
     elif style == 'bald':                                                   # a fringe round the back
         s.poly([(7, 8 + dy), (17, 8 + dy), (16.5, 11 + dy), (7.5, 11 + dy)], ramp, bias=0)
+
+
+    if style == 'bandana':                                                  # a cloth band knotted at the back
+        s.line(7, 4 + dy, 17, 4 + dy, 'T')
+        s.line(7, 5 + dy, 17, 5 + dy, 't')
+        s.rows(11, 5 + dy, ['TtT', 'T.T'])
 
 
 def braids(s, dy, ramp, sides=(-1, 1)):
@@ -84,7 +94,7 @@ def pauldrons(s, dy):
 
 # ---- the eight classes: parts drawn back to front, each a list of functions (s, dy) ----
 
-def warrior(dy, style='spiky', hair=HAIR, tunic=TUNIC):
+def warrior(dy, style='buzz', hair=HAIR, tunic=TUNIC):
     def sword(s):
         s.line(6, 33, 17, 3 + dy, '3')                         # the greatsword across the back
         s.line(7, 33, 18, 3 + dy, '5')
@@ -137,7 +147,7 @@ def thief(dy, cowl_ramp=COWL, hair=HAIR, tunic=TUNIC, two_braids=False):
     return [lambda s: legs(s, dy), lambda s: torso(s, dy, tunic), cowl, daggers]
 
 
-def merchant(dy, style='tied', hair=HAIR, tunic=TUNIC):
+def merchant(dy, style='bandana', hair=HAIR, tunic=TUNIC):
     def pack(s):
         s.poly([(4, 9 + dy), (20, 9 + dy), (20, 29 + dy), (4, 29 + dy)], PACK, bias=.1)   # the tall pack
         s.ellipse(12, 7.5 + dy, 9, 2.6, ['M', 'N', 'q'], bias=.2)                        # a rolled blanket on top
@@ -170,7 +180,7 @@ def ranger(dy, hair=HAIR, tunic=TUNIC):
     return [lambda s: legs(s, dy), lambda s: torso(s, dy, tunic), hood, quiver, bow]
 
 
-def paladin(dy, style='crop', hair=HAIR, tunic=TUNIC):
+def paladin(dy, style='combed', hair=HAIR, tunic=TUNIC):
     def shield(s):
         s.poly([(6, 13 + dy), (18, 13 + dy), (18, 22 + dy), (12, 28 + dy), (6, 22 + dy)], STEEL, bias=.1)
         s.poly([(12, 15 + dy), (15, 19 + dy), (12, 23 + dy), (9, 19 + dy)], None, flat='Y')   # the gold diamond

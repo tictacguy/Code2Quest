@@ -96,4 +96,4 @@ recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
 id = "skin_deep"
 name = "Deep"
 part = "skin"
-recolor = [["k", "u"], ["s", "U"], ["S", "n"]]
+recolor = [["k", "u"], ["s", "k"], ["S", "U"], ["F", "W"]]

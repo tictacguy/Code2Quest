@@ -667,3 +667,123 @@ STYLES['kerchief'] = {
         '....hhhhhhhh....',
     ],
 }
+
+# buzz: clipped close all over, a thin dark cap over the skull (warrior)
+STYLES['buzz'] = {
+    'down': [
+        '................',
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hHHHHHHHHHHh..',
+        '.khHHHHHHHHHHhk.',
+        '.ksSSSSSSSSSSsk.',
+        '.ksSSeSSSSeSSsk.',
+        '.ksSSeSSSSeSSsk.',
+        '..ksrSSSSSSrsk..',
+        '....kssssssk....',
+    ],
+    'left': [
+        '................',
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hHHHHHHHHHHh..',
+        '.hHHHHHHHHHHHHh.',
+        '.SSSSSSkhHHHHHh.',
+        '.SSeSSSkkhHHHHh.',
+        '.SSeSSsksshHHh..',
+        '.rSSSsskkkhh....',
+        '..kssssskk......',
+    ],
+    'up': [
+        '................',
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hHHHHHHHHHHh..',
+        '.hHHHHHHHHHHHHh.',
+        '.hHHHHHHHHHHHHh.',
+        '.khHHHHHHHHHHhk.',
+        '.kkhHHHHHHHHhkk.',
+        '..kshhhhhhhhsk..',
+        '....kssssssk....',
+    ],
+}
+
+# combed: parted on the left and combed across in one smooth wave (paladin)
+STYLES['combed'] = {
+    'down': [
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hHhIIIIIIHHh..',
+        '.hHHhHHIIIIIHHh.',
+        '.hHHhHHHHHHHHHh.',
+        '.hHSSHHHHHHHHHh.',
+        '.hhsSeSSSSeSHhh.',
+        '.hksSeSSSSeSskh.',
+        '..ksrSSSSSSrsk..',
+        '....kssssssk....',
+    ],
+    'left': [
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hIIIIIHHHHHh..',
+        '.hHHHIIIHHHHHHh.',
+        '.hHHHHHHHHHHHHh.',
+        '.SSHHHHHHHHHHHh.',
+        '.SSeSSSkHHHHHHh.',
+        '.SSeSSskkHHHHh..',
+        '.rSSSsskkhhhh...',
+        '..kssssskk......',
+    ],
+    'up': [
+        '.....hhhhhh.....',
+        '...hhHHHHHHhh...',
+        '..hHhIIIIIIHHh..',
+        '.hHHhHHIIIIIHHh.',
+        '.hHHhHHHHHHHHHh.',
+        '.hHHHHHHHHHHHHh.',
+        '.hHHHHHHHHHHHHh.',
+        '.khHHHHHHHHHHhk.',
+        '..khhhhhhhhhhk..',
+        '....kssssssk....',
+    ],
+}
+
+# bandana: the tied style under a cloth band knotted at the back (merchant)
+STYLES['bandana'] = {
+    'down': over(STYLES['tied']['down'], [
+        '.',
+        '....oooooooo....',
+        '...oOOxxxxOOo...',
+        '..oOOOOOOOOOOo..',
+    ]),
+    'left': over(STYLES['tied']['left'], [
+        '.',
+        '....oooooooo....',
+        '...oOxxxOOOOo...',
+        '..oOOOOOOOOOOoo.',
+        '.............oOo',
+        '..............o.',
+    ]),
+    'up': over(STYLES['tied']['up'], [
+        '.',
+        '....oooooooo....',
+        '...oOOxxxxOOo...',
+        '..oOOOOOOOOOOo..',
+        '......oOOo......',
+        '.....oO..Oo.....',
+    ]),
+}
+
+
+def tidy(rows, view):
+    """Every head gets the same two touches: in profile nothing juts out in front of the face
+    (the nose is the cheek's own edge), and the upper pixel of each eye takes its own key, '!',
+    so a skin recolour can light it."""
+    rows = list(rows)
+    if view == 'left':
+        rows = ['.' + r[1:] if r[:1] == 'S' else r for r in rows]
+    for i in range(len(rows) - 1):
+        below = rows[i + 1]
+        rows[i] = ''.join('!' if c == 'e' and x < len(below) and below[x] == 'e' else c
+                          for x, c in enumerate(rows[i]))
+    return rows

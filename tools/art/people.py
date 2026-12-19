@@ -11,7 +11,7 @@ palette keys and adds overlays (a hat, a weapon, a pack). The outer outline is d
 `m`, the indigo of the island's outlines, so no person carries a pure black line. Hair (u U n),
 skin (k s S) and the player's colour (b B c) keep the hero's recolour keys."""
 from common import sprite_text
-from heads import STYLES
+from heads import STYLES, tidy
 
 W, H = 20, 22
 X0, HEAD_Y, BODY_Y = 2, 3, 13
@@ -181,6 +181,7 @@ HEADS = {
 }
 
 HEADS.update(STYLES)
+HEADS = {k: {v: tidy(rows, v) for v, rows in views.items()} for k, views in HEADS.items()}
 
 BODIES = {
     'tunic': {
@@ -272,7 +273,7 @@ def leg_rows(kind, view, step):
     return table[(view, 0)]
 
 
-BASE = {'h': 'u', 'H': 'U', 'I': 'n', 'k': 'k', 's': 's', 'S': 'S', 'r': '6', 'e': LINE, '#': LINE,
+BASE = {'h': 'u', 'H': 'U', 'I': 'n', 'k': 'k', 's': 's', 'S': 'S', 'r': '6', 'e': LINE, '!': 'F', '#': LINE,
         'c': 'b', 'C': 'B', 'D': 'c', 'p': '2', 'P': '3', 'f': 'u', 'F': 'U', 'g': 'y', 'G': 'Y',
         'o': 'b', 'O': 'B', 'x': 'c'}
 VIEWS = ('down', 'up', 'left')
@@ -349,7 +350,7 @@ def sleep(down):
     g = [list(r) for r in down]
     for y in range(H - 1):
         for x in range(1, W - 1):
-            if g[y][x] == LINE and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
+            if g[y][x] in (LINE, 'F') and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
                 g[y][x] = g[y][x - 1]
     lying = [''.join(r) for r in zip(*g)][::-1]
     top = next(y for y, r in enumerate(lying) if r.strip('.'))
@@ -440,11 +441,11 @@ NPC_PACK = pack('nU', 'MNq')
 
 CAST = {
     'hero': {
-        'keys': HERO,
+        'head': 'spiky', 'keys': HERO,
         'over': [(1, v, {(9, 2): 'U', (10, 2): 'u'}) for v in VIEWS],
     },
     'hero_warrior': {
-        'head': 'spiky', 'keys': dict(HERO, **STEEL),
+        'head': 'buzz', 'keys': dict(HERO, **STEEL),
         'over': [(-1, 'down', SWORD_BACK), (1, 'up', flip(SWORD_BACK)),
                  (-1, 'left', blade(line(16, 3, 12, 20), 'Yrr' + 'Y' + '45454545454543'))]
         + [(1, v, merge(rows_at(9, 13, ['Bc', 'bB', 'bB']), band(17, 6, 13, 'B'))) for v in ('down', 'up')]
@@ -471,7 +472,7 @@ CAST = {
                  (1, 'up', {(4, 17): '4', (15, 17): '4'})],
     },
     'hero_merchant': {
-        'head': 'tied', 'keys': HERO,
+        'head': 'bandana', 'keys': dict(HERO, o='t', O='T', x='D'),
         'over': [(-1, 'down', HERO_PACK[0]), (1, 'up', HERO_PACK[1]), (-1, 'left', HERO_PACK[2]),
                  (1, 'down', {(13, 17): 'Y', (12, 17): 'y'})],
     },
@@ -494,7 +495,7 @@ CAST = {
                  (-1, 'left', merge(rows_at(13, 1, ['qw', 'wq', 'yr', 'yr', 'yr', 'yr', 'yr', 'yr', 'yr', 'rr'])))],
     },
     'hero_paladin': {
-        'head': 'crop', 'keys': dict(HERO, c='3', C='4', D='5'),
+        'head': 'combed', 'keys': dict(HERO, c='3', C='4', D='5'),
         'over': [(2, 'down', rows_at(1, 12, ['bBBBBc', 'BBBYBc', 'BBYLYc', 'BBBYBc', 'bBBBBc', '.bBBc.', '..bc..'])),
                  (1, 'down', merge({(16, 14): 'r', (15, 15): 'Y', (16, 15): 'Y', (17, 15): 'Y'},
                                    {(16, y): '4' for y in range(16, 20)}, rows_at(9, 13, ['Yy', 'bB']),
