@@ -13,7 +13,7 @@
 
 use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
-use crate::render::{Art, Canvas, DrawOpts, Palette, Rgb, Sprite};
+use crate::render::{Art, Canvas, Daylight, DrawOpts, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
 pub const TILE: i32 = 16;
@@ -61,6 +61,8 @@ pub struct Painter<'a> {
     art: &'a Art,
     /// The map's biome palette, or the base: everything a painter draws is scenery.
     palette: &'a Palette,
+    /// The same for tiles that give light: after dark they keep their warm colours.
+    lit: &'a Palette,
     content: &'a Content,
     field: &'a Field,
     kinds: Vec<Kind<'a>>,
@@ -74,7 +76,19 @@ pub struct Painter<'a> {
 
 impl<'a> Painter<'a> {
     pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
-        let palette = art.scene_palette(field.biome.as_deref());
+        Self::new_at(art, content, field, frame, Daylight::Day)
+    }
+
+    /// A painter for a time of day outdoors: after dark the scenery takes the twilight or
+    /// night colours of the map's biome.
+    pub fn new_at(
+        art: &'a Art,
+        content: &'a Content,
+        field: &'a Field,
+        frame: u64,
+        light: Daylight,
+    ) -> Self {
+        let (palette, lit) = art.scene_palettes(field.biome.as_deref(), light);
         let mut names: Vec<String> = Vec::new();
         let kinds = content
             .tiles
@@ -103,6 +117,7 @@ impl<'a> Painter<'a> {
         Painter {
             art,
             palette,
+            lit,
             content,
             field,
             kinds,
@@ -121,6 +136,15 @@ impl<'a> Painter<'a> {
     /// The palette scenery is drawn with on this map.
     pub fn palette(&self) -> &'a Palette {
         self.palette
+    }
+
+    /// The palettes for `paint_items`, with `people` for people and chests.
+    pub fn palettes(&self, people: &'a Palette) -> Palettes<'a> {
+        Palettes {
+            scene: self.palette,
+            lit: self.lit,
+            people,
+        }
     }
 
     fn kind(&self, idx: usize) -> &Kind<'a> {
@@ -506,7 +530,13 @@ impl<'a> Painter<'a> {
                         }
                         // Anchored at the bottom: a hearth's chimney breast rises above it.
                         let f = self.pick(sp, tx, ty).name.clone();
-                        self.draw_named(c, sp, &f, px, py + TILE - sp.height as i32);
+                        let pal = if k.def.glow.is_some() {
+                            self.lit
+                        } else {
+                            self.palette
+                        };
+                        let y = py + TILE - sp.height as i32;
+                        c.draw(pal, sp, &f, px, y, DrawOpts::default());
                     }
                     Autotile::Fence => {
                         let fence = |x: i32, y: i32| {
@@ -575,6 +605,7 @@ impl<'a> Painter<'a> {
                     recolor: Vec::new(),
                     shadow: None,
                     scenery: true,
+                    lit: false,
                 });
                 // A chimney near the right end of each roof's top row.
                 if let Some(ch) = chimney
@@ -593,6 +624,7 @@ impl<'a> Painter<'a> {
                         recolor: Vec::new(),
                         shadow: None,
                         scenery: true,
+                        lit: false,
                     });
                 }
             }
@@ -644,6 +676,7 @@ impl<'a> Painter<'a> {
                         )
                     }),
                     scenery: true,
+                    lit: d.glow.is_some(),
                 });
             }
         }
@@ -664,14 +697,27 @@ pub struct Item {
     pub shadow: Option<(i32, i32, i32)>,
     /// Part of the map (from tiles.toml), drawn in the map's biome; people and chests are not.
     pub scenery: bool,
+    /// Scenery that gives light: keeps its warm colours after dark.
+    pub lit: bool,
+}
+
+/// The palettes items are drawn with.
+#[derive(Clone, Copy)]
+pub struct Palettes<'p> {
+    /// Scenery: the map's biome, after dark its twilight or night colours.
+    pub scene: &'p Palette,
+    /// Scenery that gives light.
+    pub lit: &'p Palette,
+    /// People and chests.
+    pub people: &'p Palette,
 }
 
 /// Draw shadows, then everything sorted so nearer things overlap farther ones. Scenery takes
-/// `scene`, the map's biome palette; the rest the base.
+/// the map's palettes, people and chests theirs.
 pub fn paint_items(
     c: &mut Canvas,
     art: &Art,
-    scene: &Palette,
+    pals: Palettes,
     items: &mut [Item],
     cam_x: i32,
     cam_y: i32,
@@ -703,7 +749,11 @@ pub fn paint_items(
                 ..Default::default()
             };
             c.draw(
-                if it.scenery { scene } else { &art.palette },
+                match (it.scenery, it.lit) {
+                    (false, _) => pals.people,
+                    (true, false) => pals.scene,
+                    (true, true) => pals.lit,
+                },
                 sp,
                 &it.frame,
                 it.x - cam_x,

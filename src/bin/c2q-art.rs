@@ -55,8 +55,9 @@ fn arg(args: &[String], name: &str) -> Option<String> {
         .and_then(|i| args.get(i + 1).cloned())
 }
 
-/// `--night`: move the game clock to 22:00, so maps are drawn dark with their lights.
-/// True only when there was a game to darken (the title and character creation have none).
+/// `--night`: move the game clock to 22:00, so outdoor maps take their night colours and
+/// dark maps their lantern. True only when there was a game to change (the title and
+/// character creation have none).
 fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
     if !args.iter().any(|a| a == "--night") {
         return false;
