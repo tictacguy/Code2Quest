@@ -58,7 +58,7 @@ those colours in every biome.
 
 | State | Tiles |
 |---|---|
-| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`, `bush`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s` |
+| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`, `bush`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s`; the open world's `rune_stone_a`, `rune_stone_b`, `glowstones`, `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue` |
 | On base keys by choice | `field` (wheat stays golden), the animals (see above) |
 | The Vale and the overworld, to do | `grass_tall`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
 | The weir, to do | `ow_weir`, `dwall_wet`, `dwall_wet_face`, `dfloor_wet`, `dwater`, `sluice_closed`, `sluice_open` |
@@ -159,6 +159,16 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `mudscrap`: a small scavenger goblin in a pot helmet, carrying a sack of stolen trinkets.
 - `rootmother` (48x48): a secret boss, an ancient hollow stump spirit with moss hair and glowing eyes.
 - `archive_warden` (64x64): the region boss. A towering construct of stone tablets and bronze, a single teal rune eye, carved with glyphs; `idle_0 idle_1 act`.
+- `greymane` (48x48): Old Greymane, the old pack leader of the downs. A long, low wolf seen from the side, dark grey with hunched shoulders, a short silver ruff round the neck, scars and one amber eye; in `act` the head lunges with the jaws open.
+
+The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monsters.py` (Greymane too), with flat shading in bands:
+
+- `crag_ram`: a ram of the high downs with heavy curled horns and a fleece like a cloud.
+- `burrowtusk`: a badger-faced boar half out of its burrow, shovel tusks, earth flying in `act`.
+- `stiltwader`: a marsh heron under a mantle of blue wings; an S-neck rises out of it and uncoils to strike.
+- `mossback`: a great tortoise whose shell is a mossy hillock, a wide grey head with a dark hooked beak.
+- `barkstag`: a stag of bark and root whose antlers are living branches.
+- `stone_scribe`: the scribe statue (the tile `scribe_statue`) come alive: the same hood and book, the hood empty and dark with teal eyes, rune light in the cracks; in `act` it slams the book open.
 
 ### Effects, UI, logo (`assets/sprites/fx/`, `assets/sprites/ui/`)
 
@@ -166,7 +176,7 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for narrow screens.
 - `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
-- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- `backdrops.sprite`: battle backdrops 64x40 that tile horizontally: `bd_vale` (meadow under a sky), `bd_forest`, `bd_ruins` (dim stone hall with rune light), `bd_night`, `bd_river` (a narrow gorge over a river, shingle underfoot), `bd_weir` (wet stone hall inside the weir, a sluice gate, green light). The open world adds `bd_hills` (the high downs, a far standing stone), `bd_marsh` (still water, reeds, a dark tree line) and `bd_pasture` (a fence across a meadow, a far windmill), each with a `_night` twin: the same land in night colours under stars and a moon. `tools/art/wilds.py` draws all six. And `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
