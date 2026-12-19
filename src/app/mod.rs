@@ -10,6 +10,7 @@ pub mod aisettings;
 pub mod battle;
 pub mod demo;
 pub mod explore;
+mod kit;
 pub mod mapdraw;
 pub mod menu;
 pub mod night;
