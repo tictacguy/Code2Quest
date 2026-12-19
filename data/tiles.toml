@@ -723,7 +723,7 @@ glyph = "!"
 color = "gold"
 tall = true
 layer = "object"
-glow = 30
+glow = 40
 
 [[tile]]
 id = "hearth"
