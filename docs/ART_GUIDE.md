@@ -123,7 +123,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
@@ -131,7 +131,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
-`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`.
+`town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
@@ -139,7 +139,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
-`structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence` (see "Structures" below).
+`structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence`; for Thornwick's cottages `roof_thatch`, `roof_slate`, `wall_plaster`, `window_flowers`, `door_round` and the pen's `sheep_pen` (see "Structures" below).
 
 ### Characters (`assets/sprites/characters/`)
 
@@ -211,6 +211,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 |---|---|---|
 | `grass` | v0 v1 v2 v3 | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
 | `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
+| `forest_floor` | one 64x64 texture | under the trees: moss and loam, fallen leaves, twigs; darker and browner than grass, so the wood's edge reads where it meets the meadow |
 | `reed_bed` | v0 v1 | the `reeds` tile: marsh grass on the greens of `grass_tall`, clumps of thin reeds with a shadow at the foot, some with a brown cattail |
 | `path` | v0 v1 v2 | packed earth, `U n` with `u` specks |
 | `sand` | v0 v1 v2 | pale sand, `n L` with `Y` grains |
@@ -277,5 +278,6 @@ Buildings are made of pieces the engine joins by looking at the neighbours (auto
 - **Chimney** `chimney`: 16x24, drawn by the engine on some top-row roof tiles, its bottom 8 rows over the roof.
 - **Walls** `wall_wood`, `wall_stone`: 16x16 frames `l c r`. The front face of a house under the eave: a darker band at the top (eave shadow), a foundation course of stones at the bottom, timber framing on wood walls. `c` repeats horizontally.
 - **Wall overlays** `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`: 16x16 (the door 16x24), transparent where the wall shows through. The engine draws the wall piece first, then the overlay, standing on the bottom of the tile, so the door rises 8 pixels into the wall row above. A door has a frame and a stone step; `door_shut` uses the same sprite but is not an entrance; a window has a frame, shutters and warm light; a sign hangs from a bracket.
-- **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile.
+- **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile. `sheep_pen` (woven hurdles between stakes), `dock_rail` and `dock_rope` follow the same frames.
+- **Cottage pieces** `roof_thatch`, `roof_slate` (frames as the other roofs), `wall_plaster` (as the other walls), `window_flowers` (an overlay like `window`) and `door_round` (16x24, anchored like `door`).
 - **Dry stone walls** `drystone` (tiles `drystone_h` and `drystone_v`): fence pieces, so they join each other and fences. Seen from the front, `e` and `w` are three courses of field stone, a cap with moss over two courses (rows 4 to 12), inked above and below; `n` and `s` are the top of the cap stones between two inked sides, for a wall that runs away from the viewer. Stones are laid by pixel inside the tile, so a run shows no seam. The post has no ink of its own: drawn on every piece, it would cut a run into blocks.
