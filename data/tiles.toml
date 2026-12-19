@@ -1171,6 +1171,70 @@ color = "stone-4"
 tall = true
 layer = "object"
 
+# The marsh mill: an overworld landmark like the tower, its wheel on the east side, in the water.
+[[tile]]
+id = "ow_mill"
+sprite = "ow_mill"
+walk = false
+encounter = 0.0
+glyph = "M"
+color = "slate-2"
+tall = true
+layer = "object"
+
+# Dry stone walls: fence pieces of field stone, joined to their neighbours like fences.
+[[tile]]
+id = "drystone_h"
+sprite = "drystone"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "stone-3"
+layer = "structure"
+autotile = "fence"
+
+[[tile]]
+id = "drystone_v"
+sprite = "drystone"
+walk = false
+encounter = 0.0
+glyph = "!"
+color = "stone-3"
+layer = "structure"
+autotile = "fence"
+
+# Reeds on the banks of the marsh and the river: walkable, a little more wild than tall grass.
+[[tile]]
+id = "reeds"
+sprite = "reed_bed"
+walk = true
+encounter = 1.6
+glyph = ";"
+color = "grass"
+layer = "ground"
+priority = 5
+blend = true
+edge = "I"
+
+[[tile]]
+id = "sheep"
+sprite = "sheep"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "apple_tree"
+sprite = "tree_apple"
+walk = false
+encounter = 0.0
+glyph = "Y"
+color = "foliage-2"
+tall = true
+layer = "object"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -1182,3 +1246,8 @@ night_ticks = [40, 20]
 [anim.glowstones]
 night = ["n0", "n1"]
 night_ticks = [30, 30]
+
+# Sheep graze at their own pace: head up a while, then down to the grass.
+[anim.sheep]
+frames = ["f0", "f1"]
+ticks = [90, 45]
