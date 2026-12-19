@@ -575,60 +575,57 @@ def leg(s, x0, y0, x1, y1, ramp, w=3, knee=None):
 
 
 def greymane(dy, act):
-    """Facing the party, ready to spring: the shoulders hunched high under a crest of bark-hard
-    spines, the head held low between them, the lips drawn back off the teeth, the front legs
-    planted wide. One blind eye under a scar. In act the head drops and the jaws open."""
+    """Facing the party, ready to spring: one mass of shoulder behind the lowered head, a crest of
+    bark-hard spines along the line of the back, a pale ruff under the jaw, short heavy forelegs
+    planted a little apart. A long muzzle comes at you with the black nose at its tip and the
+    teeth bared under it. One blind eye under a scar. In act the head drops and the jaws open."""
     hd = 3 if act else 0       # the head drops and the jaws open when it lunges
+    cx, cy = 24, 18 + dy + hd
 
-    def hind(s):
-        leg(s, 19, 36 + dy, 18.5, 45, FAR, w=4)
-        leg(s, 29, 36 + dy, 29.5, 45, FAR, w=4)
+    def back(s):
+        s.ellipse(24, 24 + dy, 17, 11, FAR, bias=-.1)             # the shoulders, one mass, in shadow
+        s.ellipse(24, 33 + dy, 12, 6, FAR, bias=-.2)              # the chest below them
+        for k in range(11):                                       # spines along the line of the back
+            t = k / 10
+            x = 8 + t * 32
+            top = 24 + dy - 11 * (1 - ((x - 24) / 17) ** 2) ** .5
+            h = 3 + (k % 2) * 2.5 + 1.5 * (1 - abs(t - .5) * 2)
+            s.poly([(x - 1.8, top + 2.5), (x + 1.8, top + 2.5), (x + (x - 24) * .15, top - h)], BARK, bias=.15)
+        s.line(33, 20 + dy, 36, 26 + dy, 'r')                     # old scars on the shoulder
+        s.line(36, 19 + dy, 38, 24 + dy, 'r')
 
-    def crest(s):
-        # spines like split bark along the neck and the two humps of the shoulders
-        for k, x in enumerate(x for x in range(5, 44, 3) if abs(x - 24) > 6):
-            hump = 18 - 5 * math.exp(-((x - 13) / 5) ** 2) - 5 * math.exp(-((x - 35) / 5) ** 2) + dy
-            h = 6 + (k % 2) * 3 - abs(x - 24) * .08
-            lean = (x - 24) * .12
-            s.poly([(x - 2, hump + 2), (x + 2, hump + 2), (x + lean, hump - h)], BARK, bias=.15)
-
-    def shoulders(s):
-        s.ellipse(24, 29 + dy, 14, 7, FAR, bias=-.1)              # the chest, deep in shadow
-        s.ellipse(13, 21 + dy, 8, 8, FUR, bias=-.05)              # two high humps of shoulder
-        s.ellipse(35, 21 + dy, 8, 8, FUR, bias=-.25)
-        s.line(31, 18 + dy, 34, 24 + dy, 'r')                    # old scars on the shoulder
-        s.line(34, 17 + dy, 36, 22 + dy, 'r')
-
-    def front_legs(s):
-        leg(s, 12, 26 + dy, 9.5, 45, FUR, w=5, knee=(7.5, 34 + dy))      # elbows out, braced
-        leg(s, 36, 26 + dy, 38.5, 45, FUR, w=5, knee=(40.5, 34 + dy))
+    def forelegs(s):
+        leg(s, 17, 34 + dy, 15, 45, FUR, w=6)
+        leg(s, 31, 34 + dy, 33, 45, FUR, w=6)
 
     def ruff(s):
-        # the silver ruff under the jaw, hanging between the front legs
-        s.ellipse(24, 36 + dy, 8, 5, RUFF, bias=.1)
-        for x in (18.5, 22, 25.5, 29):
-            s.poly([(x - 2, 38 + dy), (x + 2, 38 + dy), (x, 43 + dy - abs(x - 24) * .3)], RUFF, bias=.1)
+        s.ellipse(24, 34 + dy, 9.5, 4.5, RUFF, bias=.05)
+        for x in (17.5, 21, 24.5, 28, 31):
+            s.poly([(x - 2, 36 + dy), (x + 2, 36 + dy), (x, 41 + dy - abs(x - 24) * .3)], RUFF, bias=0)
 
     def head(s):
-        cx, cy = 24, 26 + dy + hd
-        s.poly([(cx - 8, cy - 4), (cx - 10, cy - 13), (cx - 3, cy - 7)], ['2', '3', '4'], bias=.3)   # ears flat back
-        s.poly([(cx + 3, cy - 7), (cx + 10, cy - 13), (cx + 8, cy - 4)], ['2', '3', '4'], bias=.3)
-        s.poly([(cx - 7.5, cy - 5), (cx - 9, cy - 10.5), (cx - 4.5, cy - 7)], None, flat='k')
-        s.poly([(cx + 4.5, cy - 7), (cx + 9, cy - 10.5), (cx + 7.5, cy - 5)], None, flat='k')
-        s.ellipse(cx, cy, 9.5, 7.5, ['2', '3', '4'], bias=.2)                           # skull, lit
-        s.ellipse(cx, cy + 5.5, 4.6, 4.6, ['3', '4', '5'], bias=.25)                    # muzzle
-        s.rows(cx - 1, int(cy + 2), ['KK', 'KK'])                                       # nose
-        s.line(cx - 7, cy - 4, cx - 2, cy - 1.5, '1')                                   # brows drawn down
-        s.line(cx + 2, cy - 1.5, cx + 7, cy - 4, '1')
-        s.rows(cx - 6, int(cy - 2), ['OOK'])                                            # amber eye
-        s.rows(cx + 3, int(cy - 2), ['555'])                                            # the blind eye
-        s.line(cx + 4, cy - 6, cx + 6, cy + 1, 'r')                                     # and its scar
-        if act:
-            s.rows(cx - 5, int(cy + 5), ['KWKWKWKWKWK', 'KrrrrrrrrrK', 'KrrRRRRRrrK', '.KWKWKWKWK.'])
-        else:
-            s.rows(cx - 4, int(cy + 6), ['rWrWWrWr', '.K1111K.'])                         # the lips drawn back
+        s.poly([(cx - 7.5, cy - 2), (cx - 7, cy - 13), (cx - 2, cy - 5)], FUR, bias=.25)    # tall pointed ears
+        s.poly([(cx + 2, cy - 5), (cx + 7, cy - 13), (cx + 7.5, cy - 2)], FUR, bias=.05)
+        s.poly([(cx - 6, cy - 4), (cx - 6, cy - 10), (cx - 3.5, cy - 5)], None, flat='k')
+        s.poly([(cx + 3.5, cy - 5), (cx + 6, cy - 10), (cx + 6, cy - 4)], None, flat='k')
+        s.ellipse(cx, cy, 8.5, 6.5, FUR, bias=.2)                                       # skull
+        s.line(cx - 7, cy - 3, cx - 2, cy - .5, '1')                                    # brows drawn down
+        s.line(cx + 2, cy - .5, cx + 7, cy - 3, '1')
+        s.rows(cx - 6, int(cy - 1), ['OOK'])                                            # amber eye
+        s.rows(cx + 3, int(cy - 1), ['555'])                                            # the blind eye
+        s.line(cx + 4, cy - 5, cx + 6, cy + 2, 'r')                                     # and its scar
 
-    return layered(48, 48, [hind, crest, shoulders, front_legs, ruff, head])
+    def muzzle(s):
+        # a wedge down the middle of the face toward the party, the nose at its tip
+        s.poly([(cx - 5, cy + 1), (cx + 5, cy + 1), (cx + 4, cy + 10), (cx - 4, cy + 10)], ['2', '3', '4'], bias=.15)
+        s.line(cx - .5, cy + 1, cx - .5, cy + 3, '4')                                   # the lit bridge
+        s.rows(cx - 3, int(cy + 4), ['.KKKK.', 'K3KKKK', 'KKKKKK', '.KKKK.'])           # the black nose
+        if act:
+            s.rows(cx - 5, int(cy + 10), ['KWKWKWKWKWK', 'KrrrrrrrrrK', 'KrrRRRRRrrK', 'KWKWKWKWKWK', '.KKKKKKKKK.'])
+        else:
+            s.rows(cx - 4, int(cy + 10), ['KWrrrrWK', 'KWKWKWKK', '.KKKKKK.'])         # lips back off the fangs
+
+    return layered(48, 48, [back, forelegs, ruff, head, muzzle])
 
 
 # ---------- Stone scribe: the scribe statue come alive, guardian of the shrine's riddle ----------
