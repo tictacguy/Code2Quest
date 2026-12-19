@@ -20,7 +20,7 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
-monsters and Old Greymane) and `wilds` (the open world's scenery tiles and battle backdrops, by
+monsters and `greymane`) and `wilds` (the open world's scenery tiles and battle backdrops, by
 day and by night). With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
