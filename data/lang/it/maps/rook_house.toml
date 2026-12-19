@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/rook_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "rook_house"
+name = "Casa di Rook"
+region = "Valle di Thornwick"

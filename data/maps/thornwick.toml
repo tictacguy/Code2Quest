@@ -9,35 +9,58 @@ biome = "spring"
 exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-T........,......,.....,........**T
-T......................BBBBBBBB.uT
-T.RRRRRRRR..BBBBBBBB...BBBBBBBB..T
-T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..T
-T.########..########...WWWWWWWW..T
-T,#o#+I#o#..#$#+#wo#...WoW+WWoW..T
-T...,:.,..0x,..:...,x0..k.:..k,**T
-T.::::::::::::::::::::::::::::::.T
-T........,L::::::::::::L.........T
-T.**.......::::::::::::..........T
-T....,.....::::::::::::.......**.T
-T.RRRRRRR..:::::&%:::::BBBBBB,.,.T
-T.rrrrrrr..::::::::::O:bbbbbb....T
-T.#######.*.....::..,..######....T
-T.#o#+#o#.*.....::.kk,.#o+#o#..,.T
-T....:::::::::::::..,..::::::....T
-T..,............::...............T
-T.ss~~s.........::,....---------.T
-Ts~~~~~s...,.k..::.....|fffffff|.T
-Ts~~~~~~s......L::L....fffffffff.T
-T.s~~~~~dD:::::::::::::.fffffffffT
-T.s~~~~~s...,...::.......fffffff.T
-T..s~~ss........::.........fff...T
-T..sss..........::........,......T
-TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+Tmme.....,..me..,..mm.,........**TFmmYmTTGTTFTTYTT
+T......................BBBBBBBB.uTmmmmmeFTTYmmmTTT
+T.RRRRRRRR..BBBBBBBB...BBBBBBBB..Tmpmmmmm.tmmmmFTT
+T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..TSSSSSSS..mmpmmGT
+T.########..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
+T,#o#+I#o#..#$#+#wo#...WoW+WWoW..TPPPPPPPmm.mmmmTT
+T...,:.,.c0x,..:...,x0..k.:..k,**TPvPnPvP...e.mmYT
+T.::::::::::::::::::::::::::::::..:::::::::::....T
+T........,L::::::::::::L........m......:.....,..mT
+Tm**.......::::::::::::.........e.p....:.QQQQQQQmT
+Te...,.....::::::::::::.......**.......:.qqqqqqqeT
+T.RRRRRRR..:::::&%:::::BBBBBB,.,...,...:.PPPPPPPFT
+T.rrrrrrr..::::::::::O:bbbbbb..........:.PvPnPvPmT
+T.#######.*.....::..,..######..........:....:...FT
+T.#o#+#o#.*.....::.kk,.#o+#o#..,...,...........mTT
+Tm...:::::::::::::..,..::::::....::::::::::::....T
+Tme,............::................QQQQQQQ..:QQQQQT
+T.ss~~s.........::,....---------..qqqqqqq..:qqqqqT
+Ts~~~~~s...,.k..::.....|fffffff|..PPPPPPP..:PPPPPT
+Ts~~hhhss......L::L....fffffffff.gPvP+PvP..:PvnvPT
+T.s~dddD:::::::::::::::.fffffffff....:.....::::.mT
+T.s~jjjss...,...::.......fffffff.H.=====!H.e...mFT
+T..s~~ss........::.........fff..e..!a.aa!.mmm.mYTT
+Tmesss..........::..mme...,mm.emm..=====!.mFmmmTTT
+TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 '''
 
 [legend]
+"!" = "sheep_pen_v"
+"=" = "sheep_pen_h"
+"F" = "forest"
+"G" = "forest_b"
+"H" = "hen"
+"P" = "wall_plaster"
+"Q" = "roof_thatch"
+"S" = "roof_slate"
+"Y" = "pine"
+"a" = "sheep"
+"c" = "cat"
+"e" = "fern"
+"g" = "dog"
+"h" = "dock_rail"
+"j" = "dock_rope"
+"m" = "forest_floor"
+"n" = "door_round"
+"p" = "woodpile"
+"q" = "roof_thatch_edge"
+"t" = "thicket"
+"v" = "window_flowers"
+"y" = "pine_b"
+"z" = "roof_slate_edge"
 "#" = "wall_wood"
 "$" = "sign_items"
 "%" = "statue_r"
@@ -57,8 +80,8 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 "T" = "tree"
 "W" = "wall_stone"
 "b" = "roof_blue_edge"
-"d" = "dock"
-"D" = "dock_shore"
+"d" = "dock_h"
+"D" = "dock_h_shore"
 "f" = "field"
 "k" = "flowerbed"
 "o" = "window"
@@ -95,6 +118,26 @@ at = [5, 15]
 to = "hal_house"
 pos = [5, 6]
 
+[[warps]]
+at = [37, 7]
+to = "ada_house"
+pos = [4, 5]
+
+[[warps]]
+at = [44, 13]
+to = "rook_house"
+pos = [4, 5]
+
+[[warps]]
+at = [37, 20]
+to = "farm"
+pos = [5, 6]
+
+[[warps]]
+at = [46, 20]
+to = "hesper_house"
+pos = [4, 5]
+
 [[npcs]]
 npc = "oswin"
 at = [22, 20]
@@ -107,7 +150,8 @@ wander = 2
 
 [[npcs]]
 npc = "hesper"
-at = [25, 17]
+at = [42, 23]
+when = ["!time:night"]
 wander = 1
 
 [[npcs]]
@@ -131,6 +175,7 @@ facing = "up"
 [[npcs]]
 npc = "nell"
 at = [10, 20]
+when = ["!time:night"]
 facing = "left"
 
 [[npcs]]
@@ -141,7 +186,7 @@ wander = 1
 
 [[npcs]]
 npc = "villager_ada"
-at = [8, 9]
+at = [9, 10]
 when = ["!time:night"]
 wander = 3
 
