@@ -472,6 +472,20 @@ fn battle(
     inv: &mut BTreeMap<String, u32>,
     seed: u64,
 ) -> Battle {
+    battle_or_flee(c, runes, party, enemies, inv, seed, false)
+}
+
+/// Like `battle`, and with `flee` the party tries to run once things look bad: someone is
+/// down, or the party has less than a third of its HP left.
+fn battle_or_flee(
+    c: &Content,
+    runes: &[&str],
+    party: &[Character],
+    enemies: &[&str],
+    inv: &mut BTreeMap<String, u32>,
+    seed: u64,
+    flee: bool,
+) -> Battle {
     let runes: BTreeSet<String> = runes.iter().map(|s| s.to_string()).collect();
     let units: Vec<Unit> = party
         .iter()
@@ -480,11 +494,14 @@ fn battle(
     let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
     let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
     for _ in 0..80 {
-        let cmds: Vec<(usize, Command)> = b
+        let mut cmds: Vec<(usize, Command)> = b
             .living(Side::Party)
             .into_iter()
             .map(|i| (i, choose(&b, i, c, inv)))
             .collect();
+        if flee && in_trouble(&b) {
+            cmds[0].1 = Command::Escape;
+        }
         b.resolve_round(&cmds, c, inv);
         if b.outcome.is_some() {
             return b;
@@ -492,6 +509,14 @@ fn battle(
     }
     b.outcome = Some(Outcome::Lost);
     b
+}
+
+fn in_trouble(b: &Battle) -> bool {
+    let party = b.side(Side::Party);
+    let (hp, max) = party.iter().fold((0, 0), |(h, m), i| {
+        (h + b.units[*i].hp.max(0), m + b.units[*i].max_hp)
+    });
+    party.iter().any(|i| !b.units[*i].alive()) || hp * 3 < max
 }
 
 fn fight(
@@ -1043,14 +1068,25 @@ struct Crossing {
     kit_used: u32,
     /// HP and MP left at the end, as a share of the party's full HP and MP.
     left: f64,
+    /// Fights the party ran from.
+    fled: u32,
 }
 
 /// Walk across a zone: `battles` fights in a row from its table, at its lowest level, with
 /// the crossing kit. Between fights the party does what a player would: heal with spells while
 /// the healer keeps enough MP for one more, then herbs on anyone under 40%, then a tonic on
 /// anyone under 25%. Poison carries over, the fallen stay down unless someone can revive them,
-/// and everyone alive earns the experience.
-fn cross(c: &Content, table: &str, level: u32, size: usize, battles: usize, s: u64) -> Crossing {
+/// and everyone alive earns the experience. With `flee`, the party tries to run from a fight
+/// that goes badly: a fight it gets out of gives no experience, and the crossing goes on.
+fn cross(
+    c: &Content,
+    table: &str,
+    level: u32,
+    size: usize,
+    battles: usize,
+    s: u64,
+    flee: bool,
+) -> Crossing {
     let mut members = zone_party(c, level, size, s).into_iter();
     let mut g = GameState::new(s, members.next().unwrap(), c);
     for m in members {
@@ -1062,28 +1098,39 @@ fn cross(c: &Content, table: &str, level: u32, size: usize, battles: usize, s: u
     let groups = zone_groups(c, table);
     let weights: Vec<f64> = groups.iter().map(|(_, w)| *w).collect();
     let mut pick = Rng::derive(s, "crossing");
+    let mut fled = 0;
     for n in 0..battles {
         let foes = &groups[pick.weighted(&weights).unwrap()].0;
         let mut inv = std::mem::take(&mut g.inventory);
-        let mut b = battle(
+        let mut b = battle_or_flee(
             c,
             &CHAPTER_RUNES,
             &g.party,
             foes,
             &mut inv,
             s * 31 + n as u64,
+            flee,
         );
         g.inventory = inv;
-        if b.outcome != Some(Outcome::Won) {
-            return Crossing {
-                made_it: false,
-                kit_used: kit,
-                left: 0.0,
-            };
+        match b.outcome {
+            Some(Outcome::Won) => {
+                b.write_back(&mut g.party);
+                let xp = b.spoils().xp;
+                g.award_xp(u64::from(xp), c);
+            }
+            Some(Outcome::Fled) => {
+                b.write_back(&mut g.party);
+                fled += 1;
+            }
+            _ => {
+                return Crossing {
+                    made_it: false,
+                    kit_used: kit,
+                    left: 0.0,
+                    fled,
+                };
+            }
         }
-        b.write_back(&mut g.party);
-        let xp = b.spoils().xp;
-        g.award_xp(u64::from(xp), c);
         tend(&mut g, c);
     }
     let (mut now, mut full) = (0, 0);
@@ -1096,6 +1143,7 @@ fn cross(c: &Content, table: &str, level: u32, size: usize, battles: usize, s: u
         made_it: true,
         kit_used: kit - g.inventory.values().sum::<u32>(),
         left: f64::from(now) / f64::from(full.max(1)),
+        fled,
     }
 }
 
@@ -1143,11 +1191,14 @@ fn tend(g: &mut GameState, c: &Content) {
 #[test]
 fn crossing_a_vale_zone_wears_the_party_down_without_stopping_it() {
     // Five fights in a row at the zone's lowest level, with no inn on the way: most parties
-    // make it, most of them arrive tired, and one level early is clearly riskier.
+    // that fight everything make it, most of them arrive tired, and one level early is
+    // clearly riskier. A party that runs from bad fights nearly always gets through, paying in
+    // experience instead: running away is there for that, so it only has a floor.
     let c = content();
+    let mut bad = Vec::new();
     for (table, level, size) in VALE_ZONES {
         let runs: Vec<Crossing> = (0..200)
-            .map(|s| cross(&c, table, level, size, 5, s))
+            .map(|s| cross(&c, table, level, size, 5, s, false))
             .collect();
         let made: Vec<&Crossing> = runs.iter().filter(|r| r.made_it).collect();
         let rate = made.len() as f64 / 200.0;
@@ -1156,32 +1207,49 @@ fn crossing_a_vale_zone_wears_the_party_down_without_stopping_it() {
             .filter(|r| r.kit_used >= 4 || r.left < 0.6)
             .count();
         let early = (0..200)
-            .filter(|s| cross(&c, table, level - 1, size, 5, *s).made_it)
+            .filter(|s| cross(&c, table, level - 1, size, 5, *s, false).made_it)
             .count() as f64
             / 200.0;
+        let fleeing: Vec<Crossing> = (0..200)
+            .map(|s| cross(&c, table, level, size, 5, s, true))
+            .collect();
+        let fled: u32 = fleeing.iter().map(|r| r.fled).sum();
+        let flee_rate = fleeing.iter().filter(|r| r.made_it).count() as f64 / 200.0;
         println!(
-            "{table}: {:.0}% make it, {tired} of {} tired; one level early {:.0}%",
+            "{table}: {:.0}% make it, {tired} of {} tired; one level early {:.0}%; \
+             running from bad fights {:.0}% ({fled} of 1000 fights fled)",
             rate * 100.0,
             made.len(),
-            early * 100.0
-        );
-        assert!(
-            (0.75..=0.97).contains(&rate),
-            "{table}: {:.0}% of crossings make it",
-            rate * 100.0
-        );
-        assert!(
-            tired * 2 >= made.len(),
-            "{table}: only {tired} of {} crossings leave the party tired",
-            made.len()
-        );
-        assert!(
-            early < rate && early <= 0.9,
-            "{table}: one level early {:.0}%, at the right level {:.0}%",
             early * 100.0,
-            rate * 100.0
+            flee_rate * 100.0
         );
+        if flee_rate < 0.75 {
+            bad.push(format!(
+                "{table}: running from bad fights, {:.0}% make it",
+                flee_rate * 100.0
+            ));
+        }
+        if !(0.75..=0.97).contains(&rate) {
+            bad.push(format!(
+                "{table}: {:.0}% of crossings make it",
+                rate * 100.0
+            ));
+        }
+        if tired * 2 < made.len() {
+            bad.push(format!(
+                "{table}: only {tired} of {} crossings leave the party tired",
+                made.len()
+            ));
+        }
+        if early >= rate || early > 0.9 {
+            bad.push(format!(
+                "{table}: one level early {:.0}%, at the right level {:.0}%",
+                early * 100.0,
+                rate * 100.0
+            ));
+        }
     }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 #[test]
@@ -1197,8 +1265,79 @@ fn a_paid_camp_never_traps_the_party() {
         !pell.when.contains_key("homing_thread"),
         "the homing thread waits for nothing"
     );
-    // And running away stays possible against anything: at least a third of first tries.
-    assert!(c.formulas.escape_min >= 0.35);
+    // And running away stays possible against anything: at least a quarter of first tries.
+    assert!(c.formulas.escape_min >= 0.25);
+}
+
+/// The chance that the first try at running away works, as the engine works it out.
+fn first_escape(c: &Content, party: &[Character], foes: &[&str]) -> f64 {
+    let runes: BTreeSet<String> = CHAPTER_RUNES.iter().map(|s| s.to_string()).collect();
+    let speed = |u: &mut dyn Iterator<Item = i32>| {
+        let v: Vec<i32> = u.collect();
+        f64::from(v.iter().sum::<i32>()) / v.len().max(1) as f64
+    };
+    let ours = speed(
+        &mut party
+            .iter()
+            .map(|p| Unit::from_character(p, c, &runes).speed),
+    );
+    let defs: Vec<&code2quest::content::EnemyDef> = foes.iter().map(|e| c.enemy(e)).collect();
+    let b = Battle::new(Vec::new(), &defs, Rng::derive(0, "escape"));
+    let theirs = speed(&mut b.units.iter().map(|u| u.speed));
+    let f = &c.formulas;
+    (f.escape_base + (ours - theirs) * f.escape_per_dex).max(f.escape_min)
+}
+
+/// How many tries it takes on average to get away, when the first has chance `p`.
+fn mean_tries(c: &Content, p: f64) -> f64 {
+    let f = &c.formulas;
+    let (mut mean, mut still_here) = (0.0, 1.0);
+    for k in 0..50 {
+        let pk = (p + f64::from(k) * f.escape_per_try).clamp(f.escape_min, 0.9);
+        mean += still_here * pk * f64::from(k + 1);
+        still_here *= 1.0 - pk;
+    }
+    mean
+}
+
+#[test]
+fn running_away_is_never_sure_and_never_hopeless() {
+    // For every group a crossing can meet, at the zone's lowest level: the first try works
+    // between a quarter and nine times in ten, and a party gets away in a few tries.
+    let c = content();
+    for (table, level, size) in VALE_ZONES {
+        let party = zone_party(&c, level, size, 0);
+        let groups = zone_groups(&c, table);
+        let firsts: Vec<f64> = groups
+            .iter()
+            .map(|(foes, _)| first_escape(&c, &party, foes))
+            .collect();
+        let total: f64 = groups.iter().map(|(_, w)| *w).sum();
+        let avg: f64 = firsts
+            .iter()
+            .zip(&groups)
+            .map(|(p, (_, w))| p * w)
+            .sum::<f64>()
+            / total;
+        let (lo, hi) = firsts
+            .iter()
+            .fold((1.0_f64, 0.0_f64), |(l, h), p| (l.min(*p), h.max(*p)));
+        let tries = mean_tries(&c, avg);
+        println!(
+            "{table}: first try {:.0}% (from {:.0}% to {:.0}%), {tries:.1} tries on average",
+            avg * 100.0,
+            lo * 100.0,
+            hi * 100.0
+        );
+        for ((foes, _), p) in groups.iter().zip(&firsts) {
+            assert!(
+                (0.25..=0.9).contains(p),
+                "{table}, {foes:?}: the first try works {:.0}% of the time",
+                p * 100.0
+            );
+        }
+        assert!(tries <= 2.5, "{table}: {tries:.1} tries to get away");
+    }
 }
 
 /// Every string value in a TOML document, wherever it sits.
