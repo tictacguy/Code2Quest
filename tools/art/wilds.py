@@ -1,6 +1,6 @@
 """The open world's scenery, drawn from code: rune stones, glowstones, a lever, a mill sluice,
-quarry stone and the scribe statue (tiles), and the battle backdrops of the downs, the marsh and
-the pastures, by day and by night.
+quarry stone, the scribe statue, the marsh mill, dry stone walls, reeds and sheep (tiles), and
+the battle backdrops of the downs, the marsh and the pastures, by day and by night.
 
 Rune stones and glowstones have night frames (n0, n1) for the `night` list of their `[anim]`
 table in data/tiles.toml: the rune key T keeps its day colour after dark and D grows brighter,
@@ -9,7 +9,7 @@ every 64 columns; each night backdrop is its day one with night keys, a sky of s
 import math
 
 from common import sprite_text
-from shapes import Canvas
+from shapes import Canvas, layered
 
 WILDS = 'assets/sprites/tiles/wilds.sprite'
 BACKDROPS = 'assets/sprites/ui/backdrops.sprite'
@@ -194,6 +194,183 @@ def scribe_statue():
             for x in range(16):
                 if p.g[y][x] != '.':
                     c.g[y][x] = p.g[y][x]
+    return c
+
+
+# ---------- the marsh mill: a stone and plaster mill house, its wheel turning in the race ----------
+def mill():
+    """An overworld landmark 28x28, like the tower: a mill house with a slate roof and a water
+    wheel on its east side, dipping into the race. Set it on the shore with the water to the east."""
+    def race(s):
+        for y in range(23, 28):
+            for x in range(15, 28):
+                s.put(x, y, 'a' if y == 23 else ('A' if (x + y) % 4 else 'D'))
+        s.rows(16, 24, ['.W..WW...W.', '....D....W.'])
+
+    def body(s):
+        s.poly([(2, 14), (17, 14), (17, 27), (2, 27)], None, flat='x')     # the plaster front
+        s.rows(2, 14, ['wwwwwwwwwwwwwww', 'xxxxxxxxxxxxxxx'])
+        for y, row in ((22, '342344323443443'), (23, '233423343234332'), (24, '444334443343443'),
+                       (25, '323432234323423'), (26, '232323232323232')):
+            s.rows(2, y, [row])                                            # stone footing
+        s.rows(4, 17, ['uuu', 'uLu', 'uuu'])                               # a window
+        s.rows(9, 19, ['nnnn', 'nUUn', 'nUUn', 'nUUn', 'nUUn', 'nUUn', 'nUUn', 'nuun'])   # the door
+
+    def roof(s):
+        # a hipped slate roof seen from the front: shingle courses, the ridge on top
+        s.poly([(0.5, 15.5), (5.5, 5), (13.5, 5), (18.5, 15.5)], None, flat='V')
+        for y in range(5, 16):
+            for x in range(20):
+                if s.get(x, y) != '.' and (y % 3 == 1 or (y % 3 == 0 and (x + y // 3) % 4 == 0)):
+                    s.put(x, y, 'Q')
+        s.rows(6, 4, ['QQQQQQQ'])
+        s.rows(12, 1, ['222', '343', '343', '343'])                        # the chimney
+
+    def wheel(s):
+        s.ellipse(21, 18, 7, 7.5, ['u', 'U', 'n'], bias=.2)
+        s.ellipse(21, 18, 5, 5.5, ['u'], bias=0)
+        for a in range(0, 360, 45):
+            r = math.radians(a)
+            s.line(21, 18, 21 + 5 * math.cos(r), 18 + 5.5 * math.sin(r), 'n')
+        s.ellipse(21, 18, 1.4, 1.4, ['2', '3'], bias=.3)                   # the hub
+        for a in range(0, 360, 30):                                        # paddles on the rim
+            r = math.radians(a + 15)
+            s.put(21 + 7.2 * math.cos(r), 18 + 7.7 * math.sin(r), 'u')
+
+    c = layered(28, 28, [wheel, body, roof], ink='m')
+    # the race last, over the foot of the wheel, so it dips into the water
+    w = Canvas(28, 28)
+    race(w)
+    for y in range(28):
+        for x in range(28):
+            if w.g[y][x] != '.' and (c.g[y][x] in ('.', 'm') or x > 17):
+                c.g[y][x] = w.g[y][x]
+    return c
+
+
+# ---------- dry stone wall: a fence piece (post n e s w) of stacked field stone ----------
+# The engine draws the rails toward each neighbouring fence piece, then the post on top. Seen
+# from the front a wall is three courses of stones (rows 4-12): a cap of flat stones and two
+# courses under it, laid by map pixel so neighbouring pieces meet without a seam. Running away
+# from the viewer it is the top of the cap stones between two inked sides. The post has no ink
+# of its own, so a run reads as one wall.
+TOP, BOTTOM = 4, 12
+# each course: first row, height, the x where each stone starts (the pattern repeats every 16)
+COURSES = [(4, 3, (0, 6, 11)), (7, 3, (2, 7, 13)), (10, 3, (0, 4, 10))]
+
+
+def front(x, y):
+    """The key of a wall seen from the front at a pixel inside the tile: rounded stones with a
+    lit top edge and a dark gap around each, no two courses alike."""
+    for y0, h, starts in COURSES:
+        if y0 <= y < y0 + h:
+            cap = y0 == TOP
+            s0 = max([s for s in starts if s <= x] or [starts[-1] - 16])     # the pattern wraps
+            s1 = min([s for s in starts if s > x] or [starts[0] + 16])
+            r = y - y0
+            if x == s0:
+                return '2' if cap else '1'                    # the gap between two stones
+            corner = (x == s0 + 1 or x == s1 - 1) and r in (0, h - 1)
+            if corner:
+                return '3' if cap else '2'                    # rounded corners
+            if r == 0:
+                return '5' if cap else '4'
+            if r == h - 1:
+                return '3' if cap else '2'
+            return 'j' if cap and (x * 5 + y) % 9 == 0 else ('4' if cap else '3')
+    return '.'
+
+
+def above(x, y):
+    """The top of the cap stones, seen from above: two stones abreast, then one long one."""
+    r = y % 8
+    if r < 4:
+        if x == 8 or r == 3:
+            return '3'
+        return '5' if r == 0 or x in (4, 9) else ('j' if (x + y) % 7 == 0 else '4')
+    if r == 7:
+        return '3'
+    return '5' if r == 4 else '4'
+
+
+def drystone():
+    def rail(x0, x1):
+        c = Canvas(16, 16)
+        for y in range(TOP, BOTTOM + 1):
+            for x in range(x0, x1 + 1):
+                c.put(x, y, front(x, y))
+        for x in range(x0, x1 + 1):
+            c.put(x, TOP - 1, 'm')
+            c.put(x, BOTTOM + 1, 'm')
+        return c
+
+    def run(y0, y1):
+        c = Canvas(16, 16)
+        for y in range(y0, y1 + 1):
+            for x in range(4, 12):
+                c.put(x, y, above(x, y))
+            c.put(3, y, 'm')
+            c.put(12, y, 'm')
+        return c
+
+    post = Canvas(16, 16)
+    for y in range(TOP, BOTTOM + 1):
+        for x in range(4, 12):
+            post.put(x, y, front(x, y))
+    return [('post', post), ('n', run(0, 7)), ('e', rail(8, 15)), ('s', run(8, 15)), ('w', rail(0, 7))]
+
+
+# ---------- reeds: a ground texture of marsh grass with clumps of reeds and cattails ----------
+# Like grass_tall: 16x16 variants v0 v1 that wrap, on the same greens, so a reed bed joins
+# tall grass and swamp. Each clump is a fan of stems with a shadow at its foot; some carry a
+# brown cattail head.
+CLUMPS = {
+    'v0': [(4, 9, 7, True), (12, 15, 6, False), (12, 5, 5, False)],
+    'v1': [(11, 10, 7, True), (4, 3, 5, False), (3, 15, 6, True)],
+}
+
+
+def reed_bed(variant):
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            c.put(x, y, 'g' if (x * 7 + y * 3) % 17 == 0 else 'G')
+    for (fx, fy, h, cattail) in CLUMPS[variant]:
+        for dx in (-2, -1, 0, 1, 2):
+            c.put((fx + dx) % 16, fy % 16, 'g')                       # the foot in shadow
+        for dx, dh in ((-2, -2), (0, 0), (2, -1)):
+            top = h + dh
+            for k in range(1, top + 1):
+                x = (fx + dx + (dx * k) // 6) % 16              # stems lean out a little
+                c.put(x, (fy - k) % 16, 'H' if k == top else 'h')
+        if cattail:
+            for k, key in ((h, 'U'), (h + 1, 'n'), (h + 2, 'n'), (h + 3, 'h')):
+                c.put(fx % 16, (fy - k) % 16, key)
+    return c
+
+
+# ---------- sheep: a woolly ewe for the high pasture, head up and grazing ----------
+WOOL = ['4', '5', 'W']
+
+
+def sheep(down):
+    def body(c):
+        for (cx, cy, rx, ry) in ((9, 8.5, 5, 3.6), (6.5, 7.5, 2.6, 2.4), (11.5, 7.2, 2.8, 2.4), (9, 6.4, 3, 2)):
+            c.ellipse(cx, cy, rx, ry, WOOL, bias=.15)
+        for (x, y) in ((7, 9), (10, 10), (12, 8), (8, 7)):
+            c.put(x, y, '4')                                    # curls in the fleece
+
+    def head(c):
+        hy = 10 if down else 6
+        c.ellipse(3.6, hy, 2, 2.4, ['1', '2', '3'], bias=.1)
+        c.rows(1, hy - 3 if not down else hy - 2, ['22.'])   # the ear
+        c.put(3, hy - 1 if not down else hy, 'W')               # the eye catches the light
+        if down:
+            c.rows(1, 13, ['jJ'])                               # a mouthful of grass
+
+    c = layered(16, 16, [body, head], ink='m')
+    for x in (6, 8, 11, 13):                                    # thin legs, no ink between them
+        c.rows(x, 12, ['1', '1', 'm'])
     return c
 
 
@@ -451,6 +628,15 @@ def sprites():
         (WILDS, sprite_text('quarry_rubble', 16, 16, [('base', grid(finish(quarry_rubble())))])),
         (WILDS, sprite_text('scribe_statue', 16, 28, [('base', scribe_statue().g)],
                             'A hooded stone scribe on a plinth, reading from a book held at the chest.')),
+        (WILDS, sprite_text('ow_mill', 28, 28, [('base', mill().g)],
+                            'The marsh mill, an overworld landmark: a stone and plaster mill house under slate,\n'
+                            'its wheel on the east side turning in the race. Set it with the water to the east.')),
+        (WILDS, sprite_text('drystone', 16, 16, [(n, c.g) for n, c in drystone()],
+                            'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
+        (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],
+                            'Reeds: a ground texture of marsh grass with clumps of reeds and cattails, v0 v1.')),
+        (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g)],
+                            'A ewe for the high pasture: f0 head up, f1 grazing.')),
         (BACKDROPS, sprite_text('bd_hills', 64, 40, [('base', bd_hills().g)],
                                 'the high downs: rolling hills, a far standing stone, a grey outcrop')),
         (BACKDROPS, sprite_text('bd_marsh', 64, 40, [('base', bd_marsh().g)],

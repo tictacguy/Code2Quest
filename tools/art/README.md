@@ -38,11 +38,12 @@ are left alone.
 - `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
   bodies and legs, and the cast (`CAST`) that dresses them.
 - `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
-  and outlines, and `layered`, which inks each part on its own sheet before stacking them.
+  and outlines, and `layered`, which inks each part on its own sheet (in `K` or the ink you
+  give) before stacking them.
 - `monsters.py`: the open world's monsters, three frames each (`idle_0`, `idle_1`, `act`).
 - `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
-  statue, with night frames where they shine; and the backdrops of the downs, the marsh and the
-  pastures, by day and by night.
+  statue, with night frames where they shine; the marsh mill, the dry stone wall, reeds and
+  sheep; and the backdrops of the downs, the marsh and the pastures, by day and by night.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 

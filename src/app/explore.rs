@@ -2,7 +2,6 @@
 //! finding secret walls, map triggers, warps and random encounters.
 
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
-use crate::content::MapKind;
 use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
@@ -123,6 +122,7 @@ pub fn tick(app: &mut App) -> Flow {
     let Some(s) = app.session.as_mut() else {
         return Flow::Close;
     };
+    s.run_clock();
     let player = (s.g.x, s.g.y);
     s.field.tick_npcs(&mut s.ui_rng, player, content);
     let frames = s.step_frames();
@@ -151,12 +151,6 @@ pub fn tick(app: &mut App) -> Flow {
 fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
-    let minutes = if s.field.kind == MapKind::Overworld {
-        4
-    } else {
-        1
-    };
-    s.g.time.advance(minutes);
     if let Some((m, x, y)) = then {
         app.warp(&m, x, y);
         return;
