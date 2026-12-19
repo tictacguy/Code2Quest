@@ -10,7 +10,7 @@ exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-T........,......,.....,........*.T
+T........,......,.....,........**T
 T......................BBBBBBBB.uT
 T.RRRRRRRR..BBBBBBBB...BBBBBBBB..T
 T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..T
@@ -27,13 +27,13 @@ T.#######.*.....::..,..######....T
 T.#o#+#o#.*.....::.kk,.#o##o#..,.T
 T....:::::::::::::..,..::::::....T
 T..,............::...............T
-T,s~~sss........::,.....-----....T
-T.~~~~~~s..,.k..::......fffffff..T
-T.~~~~~~s......L::L....fffffffff.T
-T.~~~~~~dD:::::::::::::.fffffffffT
-T.~~~~~~s...,...::.......fffffff.T
-T.ssssss........::.........fff...T
-T...............::........,......T
+T.ss~~s.........::,....---------.T
+Ts~~~~~s...,.k..::.....|fffffff|.T
+Ts~~~~~~s......L::L....fffffffff.T
+T.s~~~~~dD:::::::::::::.fffffffffT
+T.s~~~~~s...,...::.......fffffff.T
+T..s~~ss........::.........fff...T
+T..sss..........::........,......T
 TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 '''
 
