@@ -9,28 +9,41 @@ exit = { at = [0, 0], to = "thornwick", pos = [26, 7] }
 
 grid = '''
 WWWWWWWWWWWWW
-WoWWWWWWWWWoW
-WL....A....LW
+WoWWWW*WWWWoW
+W|.........|W
+W.........l.W
+WP...(^)...PW
+W....{v}....W
 W...........W
-W..===.===..W
-W...........W
-W..===.===..W
-W...........W
-W..===.===..W
-Wu.........uW
+W.nn.....nn.W
+WP...123...PW
+W....789....W
 W.....__....W
 WWWWWW_WWWWWW
 '''
 
 [legend]
-"." = "floor_wood"
-"=" = "pew"
-"A" = "altar"
-"L" = "lamp"
+"(" = "bath_tl"
+")" = "bath_tr"
+"*" = "niche_lantern"
+"." = "floor_stone"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"P" = "plant"
 "W" = "wall_stone"
+"^" = "bath_t"
 "_" = "rug"
+"l" = "lectern"
+"n" = "bench"
 "o" = "window"
-"u" = "pot"
+"v" = "bath_b"
+"{" = "bath_bl"
+"|" = "towel_rack"
+"}" = "bath_br"
 
 [[npcs]]
 npc = "maelis"
@@ -39,7 +52,7 @@ facing = "down"
 
 [[npcs]]
 npc = "fenn"
-at = [9, 3]
+at = [10, 2]
 facing = "down"
 
 [[signs]]

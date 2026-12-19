@@ -1,7 +1,7 @@
 //! Holding a direction: the walk must follow the key, not the keyboard's repeat rate, and stop
 //! when the key goes up. Synthetic key events drive the real game in the village.
 
-use code2quest::app::{App, Ctx, STEP_FRAMES, demo};
+use code2quest::app::{App, Ctx, demo};
 use code2quest::game::state::Dir;
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
@@ -50,6 +50,11 @@ fn pos(app: &App) -> (i32, i32) {
     (g.x, g.y)
 }
 
+/// Frames one step takes on the demo map.
+fn pace(app: &App) -> u32 {
+    app.session.as_ref().unwrap().step_frames()
+}
+
 fn ticks(app: &mut App, n: u32) {
     for _ in 0..n {
         app.tick();
@@ -60,13 +65,14 @@ fn ticks(app: &mut App, n: u32) {
 fn a_held_key_walks_at_the_game_pace_without_repeats() {
     // macOS press-and-hold sends no repeats for letter keys: only a press, later a release.
     let mut app = village();
+    let frames = pace(&app);
     clear_road(&mut app, 6);
     let start = steps(&app);
     app.key(key('d', KeyEventKind::Press));
-    ticks(&mut app, 4 * STEP_FRAMES);
+    ticks(&mut app, 4 * frames);
     assert_eq!(steps(&app) - start, 5, "one tile per step, back to back");
     app.key(key('d', KeyEventKind::Release));
-    ticks(&mut app, 4 * STEP_FRAMES);
+    ticks(&mut app, 4 * frames);
     assert_eq!(
         steps(&app) - start,
         5,
@@ -78,16 +84,17 @@ fn a_held_key_walks_at_the_game_pace_without_repeats() {
 #[test]
 fn repeats_do_not_add_steps_after_the_release() {
     let mut app = village();
+    let frames = pace(&app);
     clear_road(&mut app, 6);
     let start = steps(&app);
     app.key(key('d', KeyEventKind::Press));
-    for _ in 0..(2 * STEP_FRAMES) {
+    for _ in 0..(2 * frames) {
         app.key(key('d', KeyEventKind::Repeat));
         app.tick();
     }
     app.key(key('d', KeyEventKind::Repeat));
     app.key(key('d', KeyEventKind::Release));
-    ticks(&mut app, 4 * STEP_FRAMES);
+    ticks(&mut app, 4 * frames);
     assert_eq!(
         steps(&app) - start,
         3,
@@ -98,33 +105,35 @@ fn repeats_do_not_add_steps_after_the_release() {
 #[test]
 fn the_newest_held_direction_wins_and_the_older_one_resumes() {
     let mut app = village();
+    let frames = pace(&app);
     clear_road(&mut app, 6);
     let (x0, y0) = pos(&app);
     app.key(key('d', KeyEventKind::Press));
-    ticks(&mut app, STEP_FRAMES);
+    ticks(&mut app, frames);
     app.key(key('s', KeyEventKind::Press));
-    ticks(&mut app, STEP_FRAMES);
+    ticks(&mut app, frames);
     let (x1, y1) = pos(&app);
     assert!(y1 > y0, "turned down while right is still held");
     app.key(key('s', KeyEventKind::Release));
-    ticks(&mut app, 2 * STEP_FRAMES);
+    ticks(&mut app, 2 * frames);
     // Back to the right, still held (the hero turns even where a wall stops the step).
     assert_eq!(app.session.as_ref().unwrap().g.facing, Dir::Right);
     assert!(x1 > x0);
     app.key(key('d', KeyEventKind::Release));
     let before = steps(&app);
-    ticks(&mut app, 3 * STEP_FRAMES);
+    ticks(&mut app, 3 * frames);
     assert!(steps(&app) - before <= 1);
 }
 
 #[test]
 fn losing_focus_forgets_held_keys() {
     let mut app = village();
+    let frames = pace(&app);
     app.key(key('d', KeyEventKind::Press));
-    ticks(&mut app, STEP_FRAMES);
+    ticks(&mut app, frames);
     // What the game loop does on FocusLost.
     app.keys_lost();
     let before = steps(&app);
-    ticks(&mut app, 3 * STEP_FRAMES);
+    ticks(&mut app, 3 * frames);
     assert!(steps(&app) - before <= 1);
 }
