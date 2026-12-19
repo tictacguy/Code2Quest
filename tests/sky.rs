@@ -27,6 +27,20 @@ fn assets(extra: &[(&str, String)]) -> Assets {
     Assets::from_files(files)
 }
 
+/// The real content with no dusk, night or dawn files but `files`.
+fn only_hours(files: &[(&str, String)]) -> Assets {
+    let hours = ["assets/dusk/", "assets/night/", "assets/dawn/"];
+    let real = Assets::embedded()
+        .under("", "")
+        .filter(|(p, _)| !hours.iter().any(|h| p.starts_with(h)))
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .collect::<Vec<(String, String)>>();
+    Assets::from_files(
+        real.into_iter()
+            .chain(files.iter().map(|(p, t)| (p.to_string(), t.clone()))),
+    )
+}
+
 fn rgb(hex: &str) -> Rgb {
     Rgb::parse(hex).unwrap()
 }
@@ -39,7 +53,7 @@ const NIGHT: Sky = Sky {
 
 #[test]
 fn each_hour_goes_on_top_of_its_biome() {
-    let a = assets(&[
+    let a = only_hours(&[
         // Two biomes that both recolour `j`; only `moor` has a night of its own.
         ("assets/palettes/moor.toml", colour('j', "#ff00ff")),
         ("assets/palettes/fen.toml", colour('j', "#00ff00")),
@@ -72,7 +86,7 @@ fn each_hour_goes_on_top_of_its_biome() {
 
 #[test]
 fn the_colours_move_minute_by_minute() {
-    let a = assets(&[
+    let a = only_hours(&[
         ("assets/night/default.toml", colour('h', "#000000")),
         ("assets/dusk/default.toml", colour('h', "#c86400")),
     ]);
@@ -181,7 +195,7 @@ GGGGG
 "#;
 
 #[test]
-fn a_window_keeps_its_gold_and_lemon_at_night() {
+fn a_window_keeps_its_gold_and_lemon_from_dusk_to_dawn() {
     let a = assets(&[("data/maps/cottage.toml", COTTAGE.to_string())]);
     let art = Art::load(&a).unwrap();
     let content = Content::load(&a, &art).unwrap();
@@ -197,39 +211,46 @@ fn a_window_keeps_its_gold_and_lemon_at_night() {
     let g = GameState::new(1, hero, &content);
     let field = Field::enter("cottage", &g, &content);
     let day = |name: &str| art.palette.named(name);
-    let look = art.look(None, NIGHT);
-    let scene = &look.scene;
-    let dimmed = scene.named("gold");
-    assert_ne!(
-        dimmed,
-        day("gold"),
-        "the real night dims the scenery's gold"
-    );
+    for (when, sky) in [
+        ("dusk", Sky::at(18 * 60 + 30)),
+        ("night", NIGHT),
+        ("dawn", Sky::at(5 * 60 + 30)),
+    ] {
+        let look = art.look(None, sky);
+        let scene = &look.scene;
+        assert_ne!(
+            scene.named("gold"),
+            day("gold"),
+            "the real {when} changes the scenery's gold"
+        );
 
-    let mut c = Canvas::new(80, 48, Rgb(0, 0, 0));
-    let mut p = Painter::new_at(&art, &content, &field, 0, &look);
-    p.prepare(0, 0, 4, 2);
-    p.paint_structures(&mut c, 0, 0, (0, 0, 4, 2));
-    // The window's own tile.
-    let window: Vec<Rgb> = (16..32)
-        .flat_map(|y| (32..48).map(move |x| (x, y)))
-        .map(|(x, y)| c.get(x, y))
-        .collect();
-    for name in ["gold", "lemon"] {
-        assert!(
-            window.contains(&day(name)),
-            "the window shows the day's {name}"
-        );
-        assert!(
-            !window.contains(&scene.named(name)),
-            "and not the night's {name}"
-        );
+        let mut c = Canvas::new(80, 48, Rgb(0, 0, 0));
+        let mut p = Painter::new_at(&art, &content, &field, 0, &look);
+        p.prepare(0, 0, 4, 2);
+        p.paint_structures(&mut c, 0, 0, (0, 0, 4, 2));
+        // The window's own tile.
+        let window: Vec<Rgb> = (16..32)
+            .flat_map(|y| (32..48).map(move |x| (x, y)))
+            .map(|(x, y)| c.get(x, y))
+            .collect();
+        for name in ["gold", "lemon"] {
+            assert!(
+                window.contains(&day(name)),
+                "at {when} the window shows the day's {name}"
+            );
+            if scene.named(name) != day(name) {
+                assert!(
+                    !window.contains(&scene.named(name)),
+                    "and not the {when}'s {name}"
+                );
+            }
+        }
     }
 }
 
 #[test]
 fn people_take_each_hours_tint() {
-    let a = assets(&[(
+    let a = only_hours(&[(
         "assets/dusk/default.toml",
         "people = { hex = \"#ff6000\", amount = 0.2 }\n".to_string(),
     )]);
