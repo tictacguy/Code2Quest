@@ -57,9 +57,9 @@ those colours in every biome.
 
 | State | Tiles |
 |---|---|
-| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float` |
+| On materials (outline `m`, scenery keys, or stone and wood) | `grass`, `grass_flowers`, `path`, `sand`, `water`, `cobble`; `tree`, `forest`; `roof_red`, `roof_blue` and their edges, `wall_wood`, `wall_stone`, `door`, `door_shut`, `window`, `lamp`; `well`, `hedge`, `flowerbed`, `pot`, `statue`, `fence_h`, `fence_v`, the four signs, `barrel`, `crate`, `dock`, `dock_shore`, `washing`, `boat`, `flowerpot`, `plank_float`, `bridge_h`, `bridge_v`, `bridge_v_n`, `bridge_v_s` |
 | On base keys by choice | `field` (wheat stays golden), the animals (see above) |
-| The Vale and the overworld, to do | `grass_tall`, `bush`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `bridge_h`, `bridge_v`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
+| The Vale and the overworld, to do | `grass_tall`, `bush`, `pine`, `hill`, `mountain`, `rock`, `cliff`, `swamp`, `rapids`, `waterfall_top`, `waterfall`, `barge`, the `ow_*` icons |
 | The weir, to do | `ow_weir`, `dwall_wet`, `dwall_wet_face`, `dfloor_wet`, `dwater`, `sluice_closed`, `sluice_open` |
 | Dungeons, to do | `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall`, `dwall_face`, `dwall_cracked`, `pillar`, `rune_pillar`, `torch`, `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal`, `rune_plate` |
 | Interiors (no biome, outline only) | `floor_wood`, `floor_stone`, `rug`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth`, `altar`, `pew` |
@@ -115,7 +115,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
@@ -198,7 +198,7 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 
 ### Floors
 
-Floors lie flat on the ground and are walked on: `bridge_h`, `bridge_v`, `dock` and `plank_float` (16x16, walkable wood over water, opaque where the planks are). The engine draws them after the ground and before structures, objects and characters, so a character on a bridge is always on top of it. They get no shadow. A floor tile must have `walk = true`; its `ground` (usually water) is drawn underneath.
+Floors lie flat on the ground and are walked on: `bridge_h`, `bridge_v`, `dock` and `plank_float` (16x16, walkable wood over water, opaque where the planks are). The engine draws them after the ground and before structures, objects and characters, so a character on a bridge is always on top of it. They get no shadow. A floor tile must have `walk = true`; its `ground` (usually water) is drawn underneath. A bridge ends on the bank, not at the water's edge: put `bridge_v_n` and `bridge_v_s` on the path tiles at either end of a `bridge_v`. Their planks reach onto the land and two posts mark where the bank begins, so no water shows between the bridge and the path.
 
 ### Objects
 

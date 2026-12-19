@@ -727,41 +727,83 @@ size 16 16
 frame base
 ................
 ................
-KKKKKKKKKKKKKKKK
-nnnUnnnnnnnUnnnn
-UUUuUUUUUUUuUUUU
-uuuuuuuuuuuuuuuu
-UUUuUUUuUUUuUUUu
-nUUuyUUunUUuyUUu
-nuUunUUunUUunUUu
-nUUunUUunuUunUUu
-nUUunUUunUUunUUu
-uuuuuuuuuuuuuuuu
-nnnUnnnnnnnUnnnn
-UUUuUUUUUUUuUUUU
-KKKKKKKKKKKKKKKK
+mmmmmmmmmmmmmmmm
+uUUnuUUnuUUnuUUn
+uUUnuUUnuUUnuUUn
+uUUnuUUnuUUnuUUn
+uUUnuUUnuUUnuUUn
+uuUnuUUnuuUnuUUn
+uUnnuUUnuUnnuUUn
+uUUnuUUnuUUnuUUn
+uUUnuuUnuUUnuuUn
+uUUnuUnnuUUnuUnn
+unnnunnnunnnunnn
+mmmmmmmmmmmmmmmm
+aaaaaaaaaaaaaaaa
 ................
 
 # wooden bridge, crossing top to bottom
 sprite bridge_v
 size 16 16
 frame base
-..KnUuUnnnnnUK..
-..KnUuUUuUUnUK..
-..KnUuUUUUUnUK..
-..KUuuuuuuuUuK..
-..KnUuUynnnnUK..
-..KnUuUUUUUnUK..
-..KnUuUUUUUnUK..
-..KnUuuuuuunUK..
-..KnUuUnnnnnUK..
-..KnUuUUuUUnUK..
-..KnUuUUUUUnUK..
-..KUuuuuuuuUuK..
-..KnUuUynnnnUK..
-..KnUuUUUUUnUK..
-..KnUuUUUUUnUK..
-..KnUuuuuuunUK..
+..muuuuuuuuuuma.
+..mUUUUuUUUUnma.
+..mUUUUUnUUUnma.
+..mnnnnnnnnnnma.
+..muuuuuuuuuuma.
+..mUUUUUUUuUnma.
+..mUUUUUUUUnnma.
+..mnnnnnnnnnnma.
+..muuuuuuuuuuma.
+..mUUUUuUUUUnma.
+..mUUUUUnUUUnma.
+..mnnnnnnnnnnma.
+..muuuuuuuuuuma.
+..mUUUUUUUuUnma.
+..mUUUUUUUUnnma.
+..mnnnnnnnnnnma.
+
+# north end of a bridge_v: the first planks on the bank, between two posts
+sprite bridge_v_n
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+..mmmmmmmmmmmm..
+..muuuuuuuuuum..
+..mUUUUuUUUUnm..
+..mUUUUUnUUUnm..
+mmmmnnnnnnnnmmmm
+muUmuuuuuuuumuUm
+mUnmUUUUUUuUmUnm
+mmmmUUUUUUUnmmmm
+..mnnnnnnnnnnm..
+
+# south end of a bridge_v: the last planks on the bank, between two posts
+sprite bridge_v_s
+size 16 16
+frame base
+..muuuuuuuuuum..
+mmmmUUUuUUUUmmmm
+muUmUUUUnUUUmuUm
+mUnmnnnnnnnnmUnm
+mmmmuuuuuuuummmm
+..mUUUUUUUuUnm..
+..mUUUUUUUUnnm..
+..mnnnnnnnnnnm..
+..mmmmmmmmmmmm..
+................
+................
+................
+................
+................
+................
+................
 
 # round summer trees with violet shade
 sprite tree_a
