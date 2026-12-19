@@ -1879,35 +1879,44 @@ mod tests {
 
     #[test]
     fn a_member_with_their_own_back_uses_it_and_the_rest_their_class() {
-        let class = |b: &BattleUi, app: &App, id: &str| {
+        // Each member's back as the art has it: their own, else their class's.
+        let expected = |app: &App, id: &str| {
             let g = &app.session.as_ref().unwrap().g;
             let c = g.party.iter().find(|c| c.id == id).unwrap();
-            let k = b.b.units.iter().position(|u| u.id == id).unwrap();
-            (b.backs[k].clone(), format!("back_{}", c.class))
+            let own = format!("back_{id}");
+            if app.ctx.art.sprite(&own).is_some() {
+                own
+            } else {
+                format!("back_{}", c.class)
+            }
         };
-        // Today's art: every member from behind as their class.
+        let backs = |b: &BattleUi| -> Vec<(String, Option<String>)> {
+            b.b.side(Side::Party)
+                .into_iter()
+                .map(|u| (b.b.units[u].id.clone(), b.backs[u].clone()))
+                .collect()
+        };
+        // Today's art, whichever members it gives a back of their own.
         let (app, b) = battle(true, 1);
-        for u in b.b.side(Side::Party) {
-            let id = b.b.units[u].id.clone();
-            let (back, of_class) = class(&b, &app, &id);
-            assert_eq!(back, Some(of_class), "{id}");
+        for (id, back) in backs(&b) {
+            assert_eq!(back, Some(expected(&app, &id)), "{id}");
         }
-        // With a `back_ilka` in the art, Ilka's back is that one; the others keep their class's.
+        // With a `back_hero` added, the hero's back is that one; the others keep theirs.
+        assert!(
+            app.ctx.art.sprite("back_hero").is_none(),
+            "the hero has none yet"
+        );
         let rows = format!("{}\n", "W".repeat(24)).repeat(40);
         let sprite =
-            format!("sprite back_ilka\nsize 24 40\nframe idle_0\n{rows}frame idle_1\n{rows}");
+            format!("sprite back_hero\nsize 24 40\nframe idle_0\n{rows}frame idle_1\n{rows}");
         let (app, b) = battle_with(true, 1, Some(sprite));
-        assert!(
-            b.b.units.iter().any(|u| u.id == "ilka"),
-            "Ilka is in the party"
-        );
-        for u in b.b.side(Side::Party) {
-            let id = b.b.units[u].id.clone();
-            let (back, of_class) = class(&b, &app, &id);
-            let want = if id == "ilka" {
-                "back_ilka".to_string()
+        let party = backs(&b);
+        assert!(party.iter().any(|(id, _)| id == "hero"), "the hero fights");
+        for (id, back) in party {
+            let want = if id == "hero" {
+                "back_hero".to_string()
             } else {
-                of_class
+                expected(&app, &id)
             };
             assert_eq!(back, Some(want), "{id}");
         }
