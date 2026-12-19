@@ -1,0 +1,181 @@
+# Night for the spring biome (Thornwick).
+# The scenery moves to teal, indigo and plum and its colours stay alive; warm light comes
+# only from windows and lamps. Same format as a biome: only the keys that change. Applied
+# after the biome. People, K, W, skin, blush and the flower accents are never listed.
+# The old valley greens and blues (g G h H b B c C t) are here until those tiles move to
+# the materials.
+[[color]]
+key = "m"
+name = "line-ink"
+hex = "#1e1c34"
+[[color]]
+key = "l"
+name = "line-shade"
+hex = "#3b3d6c"
+[[color]]
+key = "i"
+name = "foliage-1"
+hex = "#33284a"
+[[color]]
+key = "I"
+name = "foliage-2"
+hex = "#2c5c5a"
+[[color]]
+key = "j"
+name = "foliage-3"
+hex = "#3a7d70"
+[[color]]
+key = "J"
+name = "foliage-4"
+hex = "#56a08e"
+[[color]]
+key = "a"
+name = "water-1"
+hex = "#141f48"
+[[color]]
+key = "A"
+name = "water-2"
+hex = "#1d3570"
+[[color]]
+key = "d"
+name = "water-3"
+hex = "#4479c8"
+[[color]]
+key = "D"
+name = "water-4"
+hex = "#7ad8f2"
+[[color]]
+key = "e"
+name = "sand-1"
+hex = "#646ca2"
+[[color]]
+key = "E"
+name = "sand-2"
+hex = "#8089c0"
+[[color]]
+key = "f"
+name = "sand-3"
+hex = "#a3acda"
+[[color]]
+key = "z"
+name = "soil-1"
+hex = "#45436c"
+[[color]]
+key = "X"
+name = "soil-2"
+hex = "#5d5b8a"
+[[color]]
+key = "Z"
+name = "soil-3"
+hex = "#7876a4"
+[[color]]
+key = "M"
+name = "clay-1"
+hex = "#43304e"
+[[color]]
+key = "N"
+name = "clay-2"
+hex = "#694a6e"
+[[color]]
+key = "q"
+name = "clay-3"
+hex = "#8d6c8e"
+[[color]]
+key = "Q"
+name = "slate-1"
+hex = "#2a3156"
+[[color]]
+key = "V"
+name = "slate-2"
+hex = "#465486"
+[[color]]
+key = "x"
+name = "plaster-1"
+hex = "#9896bf"
+[[color]]
+key = "w"
+name = "plaster-2"
+hex = "#cdc9e6"
+[[color]]
+key = "1"
+name = "stone-1"
+hex = "#1b1a2e"
+[[color]]
+key = "2"
+name = "stone-2"
+hex = "#312f4c"
+[[color]]
+key = "3"
+name = "stone-3"
+hex = "#514f74"
+[[color]]
+key = "4"
+name = "stone-4"
+hex = "#79789e"
+[[color]]
+key = "5"
+name = "stone-5"
+hex = "#a6a5c6"
+[[color]]
+key = "u"
+name = "umber"
+hex = "#271c2c"
+[[color]]
+key = "U"
+name = "oak"
+hex = "#463244"
+[[color]]
+key = "n"
+name = "tan"
+hex = "#6a5266"
+[[color]]
+key = "g"
+name = "pine"
+hex = "#1c3a44"
+[[color]]
+key = "G"
+name = "leaf"
+hex = "#2a5660"
+[[color]]
+key = "h"
+name = "grass"
+hex = "#357571"
+[[color]]
+key = "H"
+name = "sprout"
+hex = "#4f948c"
+[[color]]
+key = "b"
+name = "night"
+hex = "#121b40"
+[[color]]
+key = "B"
+name = "deep"
+hex = "#1f3168"
+[[color]]
+key = "c"
+name = "sky"
+hex = "#3f72c0"
+[[color]]
+key = "C"
+name = "ice"
+hex = "#7ad8f2"
+[[color]]
+key = "t"
+name = "lagoon"
+hex = "#173848"
+
+# Dimmed gold for the wheat field and signs. The tiles that give light (window, lamp,
+# hearth, torch) keep their day gold, lemon and flame, so their light stays warm.
+[[color]]
+key = "y"
+name = "bronze"
+hex = "#4a3a40"
+[[color]]
+key = "Y"
+name = "gold"
+hex = "#8a7a58"
+[[color]]
+key = "L"
+name = "lemon"
+hex = "#b0a27a"
