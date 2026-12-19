@@ -48,8 +48,6 @@ const AUTOSAVE_GAP: u64 = 90;
 /// Why the game cannot save. The text is made when it is shown, in the language of the moment.
 #[derive(Clone, Debug)]
 pub enum SavingOff {
-    /// The online version keeps nothing.
-    Online,
     /// The save folder could not be opened.
     Broken(String),
 }
@@ -57,10 +55,19 @@ pub enum SavingOff {
 impl SavingOff {
     pub fn text(&self) -> String {
         match self {
-            SavingOff::Online => tr("Saving is off in the online version.").to_string(),
             SavingOff::Broken(e) => trf("Saving is off: {error}", &[("error", e)]),
         }
     }
+}
+
+/// What the online version asks of the page around it, which alone can open and download
+/// files (see `wasm/src/lib.rs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PageAsk {
+    /// Download the saves as a cassette file.
+    Export = 1,
+    /// Let the player pick a cassette file and hand it over.
+    Import = 2,
 }
 
 /// Everything loaded once at startup.
@@ -552,6 +559,8 @@ pub struct App {
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
     pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
+    /// What the page should do next, online; it takes it when it reads it.
+    pub page_ask: Option<PageAsk>,
 }
 
 impl App {
@@ -573,7 +582,59 @@ impl App {
             held: Vec::new(),
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
+            page_ask: None,
         }
+    }
+
+    /// Take new settings; the map's name, kept on the field, follows the language.
+    pub fn set_settings(&mut self, s: Settings) {
+        self.ctx.set_settings(s);
+        if let Some(session) = self.session.as_mut() {
+            session.field.retitle(&self.ctx.content);
+        }
+    }
+
+    /// Saves came in from outside (online: the browser's cassette, or an imported file). The
+    /// title menu starts again on Continue if there is now something to continue.
+    pub fn saves_arrived(&mut self) {
+        if let Some(Mode::Title(t)) = self.stack.first_mut() {
+            let age = t.age;
+            *t = title::Title::new(&self.ctx);
+            t.age = age;
+        }
+    }
+
+    /// Say how an import went: `n` saves taken, -2 for a file too big to read (over
+    /// `cassette::MAX_CASSETTE`), or -1 for one that is not a cassette.
+    /// `skipped` is how many slots of the file could not be read and were left out.
+    pub fn imported(&mut self, n: i32, skipped: usize) {
+        let left_out = match skipped {
+            0 => String::new(),
+            1 => tr("1 could not be read and was left out.").to_string(),
+            m => trf(
+                "{m} could not be read and were left out.",
+                &[("m", &m.to_string())],
+            ),
+        };
+        self.toast(
+            match n {
+                -2 => tr("That file is too big to be a save.").to_string(),
+                n if n < 0 => {
+                    tr("That file is not a Code2Quest save. Nothing was changed.").to_string()
+                }
+                0 if skipped > 0 => {
+                    tr("No save in that file could be read. Nothing was changed.").to_string()
+                }
+                0 => tr("That file holds no saves. Nothing was changed.").to_string(),
+                1 => format!("{} {left_out}", tr("1 save imported.")),
+                n => format!(
+                    "{} {left_out}",
+                    trf("{n} saves imported.", &[("n", &n.to_string())])
+                ),
+            }
+            .trim_end()
+            .to_string(),
+        );
     }
 
     pub fn key(&mut self, key: KeyEvent) {
@@ -1051,13 +1112,34 @@ impl App {
         }
     }
 
-    /// Write the autosave slot. `force` ignores the time gap.
+    /// Whether the player could save from the menu now: a game is on the map, with nothing
+    /// over it but the menu and its pages (no battle, dialogue, scene, shop or card, and
+    /// nothing about to open).
+    pub fn can_save(&self) -> bool {
+        self.session.is_some()
+            && self.queue.is_empty()
+            && !self.reset
+            && matches!(self.stack.first(), Some(Mode::Explore))
+            && self.stack[1..]
+                .iter()
+                .all(|m| matches!(m, Mode::Menu(_) | Mode::Settings(_) | Mode::AiSettings(_)))
+    }
+
+    /// The page is going away (online: the tab is hidden or closed). Write the autosave slot
+    /// now if the player could save; otherwise leave it as it is.
+    pub fn save_on_leave(&mut self) {
+        if self.can_save() {
+            self.autosave(true);
+        }
+    }
+
     /// Save the game in progress, if any, and stop: Ctrl+C, or a signal to the process.
     pub fn save_and_quit(&mut self) {
         self.autosave(true);
         self.quit = true;
     }
 
+    /// Write the autosave slot. `force` ignores the time gap.
     pub fn autosave(&mut self, force: bool) {
         let now = crate::clock::unix_ms().saturating_sub(self.started) / 1000;
         let Some(s) = self.session.as_mut() else {

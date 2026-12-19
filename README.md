@@ -40,7 +40,7 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 
 ### Play online
 
-Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. The online version can't save, so a game lasts until you close the tab, and the optional AI is off there. To keep your progress, play on your computer as described below.
+Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. Your saves and settings stay in the browser you play in. To keep a copy, or to carry your game to another computer, use Export saves and Import saves in the game's settings. The optional AI is off online.
 
 ### Play on your computer
 
@@ -93,6 +93,8 @@ The game finds it on `http://localhost:11434`. Open **AI Configuration** from th
 - Windows: `%APPDATA%\code2quest`
 
 Set `C2Q_HOME` to use another folder. The log there also records frame times and sizes for each session.
+
+Online, the saves are kept in the browser's storage for the site. Clearing the site's data deletes them, so export them now and then if a game matters to you.
 
 ## AI providers
 
