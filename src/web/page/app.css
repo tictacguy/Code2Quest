@@ -113,18 +113,20 @@ body {
   color: #f6d27a;
 }
 
-/* Online only: the note that this version does not save. */
+/* Online only: the note on where the saves are kept, one line at the top, over the sky
+   above the title, where it hides no menu. */
 #banner {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  top: 4px;
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 12px;
-  max-width: min(760px, 92vw);
-  padding: 10px 12px 10px 16px;
+  width: max-content;
+  max-width: min(960px, 92vw);
+  padding: 4px 10px 4px 14px;
   border: 1px solid #6b5a2e;
   border-radius: 6px;
   background: rgba(20, 16, 10, 0.94);
@@ -140,12 +142,8 @@ body {
   margin: 0;
 }
 
-#banner code {
-  padding: 0 3px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 13px;
-  white-space: nowrap;
+#banner a {
+  color: #f6d27a;
 }
 
 #banner button {

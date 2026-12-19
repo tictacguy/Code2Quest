@@ -5,7 +5,6 @@ use code2quest::app::{Ctx, demo};
 use code2quest::assets::Assets;
 use code2quest::render::png::drawable;
 use code2quest::render::surface::HOLE;
-use code2quest::render::term::{Caps, ColorMode};
 use std::path::Path;
 
 fn missing(text: &str) -> Vec<char> {
@@ -74,7 +73,10 @@ fn text_in_the_data_uses_only_drawable_characters() {
     let assets = Assets::embedded();
     let mut problems = Vec::new();
     let mut checked = 0;
+    let mut translations = 0;
+    // The translations under data/lang/ are data too.
     for (path, text) in assets.under("data/", ".toml") {
+        translations += usize::from(path.starts_with("data/lang/"));
         let value: toml::Value = toml::from_str(text).expect("data parses");
         let mut all = Vec::new();
         strings(&value, &mut all);
@@ -87,6 +89,7 @@ fn text_in_the_data_uses_only_drawable_characters() {
         }
     }
     assert!(checked > 1000, "only {checked} strings found");
+    assert!(translations > 0, "no translation checked");
     assert!(
         problems.is_empty(),
         "characters the font cannot draw:\n{}",
@@ -96,13 +99,9 @@ fn text_in_the_data_uses_only_drawable_characters() {
 
 #[test]
 fn every_demo_screen_draws_only_drawable_characters() {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
     let mut problems = Vec::new();
     for name in demo::SCREENS {
-        let app = demo::screen(Ctx::boot(caps, None).expect("boot"), name);
+        let app = demo::screen(Ctx::boot(None).expect("boot"), name);
         let buf = demo::render(&app, 160, 48);
         for cell in buf.content() {
             let sym = cell.symbol();

@@ -8,6 +8,7 @@
 
 use super::{Battle, Ev, Side};
 use crate::content::{BuffStat, Content, Element};
+use crate::lang::trf;
 use std::collections::BTreeMap;
 
 const WARD_AFTER: u32 = 3;
@@ -102,7 +103,10 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             b.adapt.wards.insert((boss, el), DURATION);
             b.adapt.elements.insert(el, 0);
             b.adapt.cooldown = COOLDOWN;
-            let line = format!("{name}'s glyphs flare and harden against {}!", el.label());
+            let line = trf(
+                "{name}'s glyphs flare and harden against {element}!",
+                &[("name", &name), ("element", el.label())],
+            );
             b.adapt.log.push(line.clone());
             out.push(Ev::Note(line));
             continue;
@@ -121,7 +125,10 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             b.adapt.focus.insert(boss, (h, DURATION));
             b.adapt.heals.insert(h, 0);
             b.adapt.cooldown = COOLDOWN;
-            let line = format!("{name}'s eye turns toward {}.", b.units[h].name);
+            let line = trf(
+                "{name}'s eye turns toward {target}.",
+                &[("name", &name), ("target", &b.units[h].name)],
+            );
             b.adapt.log.push(line.clone());
             out.push(Ev::Note(line));
             continue;
@@ -131,7 +138,10 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             b.adapt.defends = 0;
             b.adapt.cooldown = COOLDOWN;
             b.adapt.pierce_next = true;
-            let line = format!("{name} grinds its plates into a wedge, ready to break any guard.");
+            let line = trf(
+                "{name} grinds its plates into a wedge, ready to break any guard.",
+                &[("name", &name)],
+            );
             b.adapt.log.push(line.clone());
             out.push(Ev::Note(line));
             continue;
@@ -143,7 +153,10 @@ pub fn plan(b: &mut Battle, _content: &Content) -> Vec<Ev> {
             b.units[boss]
                 .stages
                 .insert(BuffStat::Defense, (1, DURATION));
-            let line = format!("{name} locks its stone tablets together.");
+            let line = trf(
+                "{name} locks its stone tablets together.",
+                &[("name", &name)],
+            );
             b.adapt.log.push(line.clone());
             out.push(Ev::Note(line));
             out.push(Ev::Buff {

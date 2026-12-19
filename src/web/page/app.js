@@ -1,7 +1,7 @@
 // Code2Quest in the browser: this page only draws the frames the game gives it and hands
 // back the keys. On a computer the game runs in the program that served this page, with its
 // saves and settings, and talks over a WebSocket. Online (`data-mode="online"`) the game runs
-// in this page as WebAssembly and saves nothing.
+// in this page as WebAssembly, and its saves and settings stay in this browser.
 "use strict";
 
 (() => {
@@ -9,6 +9,29 @@
   const CH = 12;
   const TOKEN_KEY = "c2q.token";
   const online = document.body.dataset.mode === "online";
+
+  // Online, the saves and settings are one JSON text, the cassette, kept in this browser's
+  // local storage (see below).
+  const SAVES_KEY = "c2q.saves";
+
+  // The page's own notes follow the language of the game: the one chosen in this browser's
+  // saved settings, or else the browser's own.
+  function pageItalian() {
+    let chosen = null;
+    try {
+      const settings = JSON.parse(localStorage.getItem(SAVES_KEY) || "{}").settings;
+      chosen = settings && settings.language;
+    } catch {
+      chosen = null;
+    }
+    if (chosen === "it" || chosen === "en") {
+      return chosen === "it";
+    }
+    const tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+    return tag.toLowerCase().startsWith("it");
+  }
+  const italianNotes = online && pageItalian();
+  const say = (en, it) => (italianNotes ? it : en);
 
   // The token arrives once in the address fragment (never sent to a server), moves to this
   // tab's session storage and leaves the address bar, so it is not kept in history.
@@ -20,6 +43,10 @@
   const token = online ? null : sessionStorage.getItem(TOKEN_KEY);
 
   const HOLE = 0xffff;
+  // A glyph id with this bit lies on a veil: its background lets the art show through, at
+  // VEIL_ALPHA out of 255 (the same numbers as src/web/proto.rs and src/render/surface.rs).
+  const VEIL_BIT = 0x8000;
+  const VEIL_ALPHA = 184;
   const stage = document.getElementById("stage");
   const canvas = document.getElementById("screen");
   const ctx = canvas.getContext("2d");
@@ -47,6 +74,8 @@
   let cols = 0;
   let rows = 0;
   let scale = 1;
+  // The areas that can be clicked, in cells: [x, y, w, h] each.
+  let hits = [];
   let image = null;
   // Rows changed since the last paint.
   let dirtyTop = Infinity;
@@ -68,9 +97,11 @@
     return /iPhone|iPad|iPod|Android/.test(navigator.userAgent);
   }
 
+  // A note that must stay on screen; clearing the status brings it back.
+  let standing = "";
   function show(text) {
-    status.textContent = text;
-    status.hidden = !text;
+    status.textContent = text || standing;
+    status.hidden = !status.textContent;
   }
 
   // Shown inside another site's frame, the page would take keys meant for that site.
@@ -118,6 +149,7 @@
       }
       new Uint8Array(game.memory.buffer, game.c2q_inbox(), bytes.length).set(bytes);
       game.c2q_input(bytes.length);
+      answer(game.c2q_request());
     } else {
       ws.send(text);
     }
@@ -139,7 +171,10 @@
     adjust = Math.max(-MAX_ADJUST, Math.min(MAX_ADJUST, next));
     localStorage.setItem(SIZE_KEY, String(adjust));
     sendSize();
-    show(adjust === 0 ? "Text size: automatic" : `Text size: ${adjust > 0 ? "+" : ""}${adjust}`);
+    const step = `${adjust > 0 ? "+" : ""}${adjust}`;
+    show(adjust === 0
+      ? say("Text size: automatic", "Dimensione del testo: automatica")
+      : say(`Text size: ${step}`, `Dimensione del testo: ${step}`));
     clearTimeout(sizeNote);
     sizeNote = setTimeout(() => {
       if (ready()) {
@@ -231,6 +266,7 @@
     const sc = v.getUint8(2);
     const ack = v.getUint32(8, true);
     const images = v.getUint8(3);
+    const flags = v.getUint8(1);
     let o = 14;
     for (let n = v.getUint16(12, true); n > 0; n--) {
       glyphs[v.getUint16(o, true)] = new Uint8Array(buf.slice(o + 2, o + 2 + CH));
@@ -254,6 +290,16 @@
     for (let i = images; i < layers.length; i++) {
       layers[i].canvas.hidden = true;
     }
+    if (flags & 1) {
+      hits = [];
+    }
+    if (flags & 2 && o < v.byteLength) {
+      hits = [];
+      for (let n = v.getUint8(o++); n > 0 && o + 8 <= v.byteLength; n--, o += 8) {
+        hits.push([0, 2, 4, 6].map((k) => v.getUint16(o + k, true)));
+      }
+      canvas.style.cursor = "";
+    }
     stats.images = images;
     const px = image.data;
     const width = cols * CW;
@@ -264,7 +310,9 @@
       for (let i = 0; i < count && o + 8 <= v.byteLength; i++, o += 8) {
         const cell = start + i;
         const id = v.getUint16(o, true);
-        const g = glyphs[id];
+        const veiled = id !== HOLE && (id & VEIL_BIT) !== 0;
+        const g = glyphs[id & ~VEIL_BIT];
+        const back = veiled ? VEIL_ALPHA : 255;
         if (cell >= cols * rows || (!g && id !== HOLE)) {
           continue;
         }
@@ -290,7 +338,7 @@
             px[p] = on ? fr : br;
             px[p + 1] = on ? fg : bg;
             px[p + 2] = on ? fb : bb;
-            px[p + 3] = 255;
+            px[p + 3] = on ? 255 : back;
           }
         }
         dirtyTop = Math.min(dirtyTop, row);
@@ -354,23 +402,168 @@
       }
     };
   }
+  // The cassette: the game reads it when it starts and hands out a new one when something
+  // changed; the player can export it to a file and import one from the settings.
+  // A cassette the game could not read when it started, kept aside instead of written over.
+  const UNREADABLE_KEY = "c2q.saves.unreadable";
+  const MAX_CASSETTE = 5 * 1024 * 1024;
+  const decoder = new TextDecoder();
+  let kept = null;
+  // True when the browser holds a cassette the game cannot read and there was no room to set
+  // it aside: it is left in place, and this visit saves only to exported files.
+  let frozen = false;
+
+  // Write `text` where the game reads a cassette and return its length, or -2 when it is too
+  // big to be one.
+  function handOver(text) {
+    const bytes = encoder.encode(text);
+    const at = bytes.length > MAX_CASSETTE ? 0 : game.c2q_reserve(bytes.length);
+    if (at === 0) {
+      return -2;
+    }
+    new Uint8Array(game.memory.buffer, at, bytes.length).set(bytes);
+    return bytes.length;
+  }
+
+  // The browser's own cassette, when the game starts: how many slots it brought, or -1 for
+  // something that is not a cassette and -2 for one too big; those change nothing.
+  function restore(text) {
+    const len = handOver(text);
+    return len < 0 ? len : game.c2q_restore(len);
+  }
+
+  function keepSaves() {
+    const n = game.c2q_saved();
+    if (n === 0) {
+      return;
+    }
+    const at = game.c2q_out_ptr();
+    kept = decoder.decode(new Uint8Array(game.memory.buffer, at, n));
+    if (frozen) {
+      return;
+    }
+    try {
+      localStorage.setItem(SAVES_KEY, kept);
+    } catch {
+      show(say(
+        "This browser has no room left to save. Export your saves from the settings to keep them.",
+        "Questo browser non ha più spazio per salvare. Esporta i salvataggi dalle Impostazioni per tenerli."
+      ));
+    }
+  }
+
+  function exportSaves() {
+    if (!kept) {
+      return;
+    }
+    const day = new Date().toISOString().slice(0, 10);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([kept], { type: "application/json" }));
+    a.download = `code2quest-saves-${day}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".json,application/json";
+  picker.addEventListener("change", async () => {
+    const file = picker.files && picker.files[0];
+    picker.value = "";
+    if (!file || !game) {
+      return;
+    }
+    if (file.size > MAX_CASSETTE) {
+      game.c2q_imported(-2);
+      return;
+    }
+    let text = null;
+    try {
+      text = await file.text();
+    } catch {
+      game.c2q_imported(-1);
+      return;
+    }
+    // The game reads the file and tells the player what it took and what it left out.
+    const len = handOver(text);
+    if (len < 0) {
+      game.c2q_imported(len);
+    } else {
+      game.c2q_import(len);
+    }
+  });
+
+  // Closing or leaving the tab writes the game down in the autosave slot first, where the
+  // game allows saving (not in a battle or a conversation). Local storage is synchronous, so
+  // it is written before the page goes.
+  function saveOnLeave() {
+    if (game && !ended) {
+      game.c2q_autosave();
+      keepSaves();
+    }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      saveOnLeave();
+    }
+  });
+  addEventListener("pagehide", saveOnLeave);
+
+  // What the player asked of the page from the game's settings. Called right after the key
+  // or click, so the browser lets the page open the file picker.
+  function answer(ask) {
+    if (ask === 1) {
+      exportSaves();
+    } else if (ask === 2) {
+      picker.click();
+    }
+  }
+
   // Online: load the game, then tick it at its own rate (30 times a second) and draw what it
   // returns, at most once per screen refresh.
   const TICK_MS = 1000 / 30;
   async function start() {
     show("Loading the game...");
+    let note = "";
     try {
       const imports = { env: { c2q_now_ms: () => Date.now() } };
       const { instance } = await WebAssembly.instantiateStreaming(fetch("code2quest.wasm"), imports);
       const g = instance.exports;
-      if (g.c2q_start() !== 1) {
+      const tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      const italian = tag.toLowerCase().startsWith("it") ? 1 : 0;
+      if (g.c2q_start(italian) !== 1) {
         throw new Error("the game content did not load");
       }
       game = g;
+      let stored = null;
+      try {
+        stored = localStorage.getItem(SAVES_KEY);
+      } catch {
+        stored = null;
+      }
+      if (stored) {
+        kept = stored;
+        if (restore(stored) < 0) {
+          // Keep it aside, so the next save does not write over a game that may still be
+          // read by a later version.
+          kept = null;
+          try {
+            localStorage.setItem(UNREADABLE_KEY, stored);
+          } catch {
+            // No room for the copy: leave the original where it is and save nothing here.
+            frozen = true;
+            note = say(
+              "The saves in this browser could not be read, and there is no room to keep a copy. They are left untouched, so this visit does not save here: export your game from the settings to keep it.",
+              "I salvataggi di questo browser non si possono leggere e non c'è spazio per tenerne una copia. Restano intatti, quindi questa visita non salva qui: esporta la partita dalle Impostazioni per tenerla."
+            );
+          }
+        }
+      }
     } catch (e) {
       show(`The game could not start in this browser (${e.message}).`);
       return;
     }
+    standing = note;
     show("");
     stats.firstFrame = null;
     sendSize();
@@ -393,6 +586,7 @@
         }
       }
       if (ticked) {
+        keepSaves();
         const n = game.c2q_frame();
         if (n > 0) {
           frame(game.memory.buffer.slice(game.c2q_frame_ptr(), game.c2q_frame_ptr() + n));
@@ -412,9 +606,28 @@
     connect();
   }
 
-  // Online, a note that this version does not save, on every visit until closed.
+  // Online, a note on where the saves are kept, on every visit until closed.
   const banner = document.getElementById("banner");
   if (banner) {
+    for (const p of banner.querySelectorAll("p[lang]")) {
+      p.hidden = (p.lang === "it") !== italianNotes;
+    }
+    if (italianNotes) {
+      const label = (id, title, aria) => {
+        const b = document.getElementById(id);
+        b.title = title;
+        if (aria) {
+          b.setAttribute("aria-label", aria);
+        }
+      };
+      label("smaller", "Testo più piccolo (Cmd o Ctrl e -)", "Testo più piccolo");
+      label("larger", "Testo più grande (Cmd o Ctrl e +; 0 per la dimensione automatica)", "Testo più grande");
+      label("full", "Schermo intero (funziona anche il doppio clic)");
+      full.textContent = "Schermo intero";
+      const close = document.getElementById("banner-close");
+      close.setAttribute("aria-label", "Chiudi la nota");
+      close.title = "Chiudi";
+    }
     document.getElementById("banner-close").addEventListener("click", (e) => {
       e.currentTarget.blur();
       banner.hidden = true;
@@ -501,10 +714,44 @@
     full.blur();
     toggleFullscreen();
   });
-  canvas.addEventListener("dblclick", toggleFullscreen);
+  // The cell under the mouse, and the clickable area there if there is one.
+  function cellAt(e) {
+    const r = canvas.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) {
+      return null;
+    }
+    const x = Math.floor(((e.clientX - r.left) * cols) / r.width);
+    const y = Math.floor(((e.clientY - r.top) * rows) / r.height);
+    return { x, y };
+  }
+  function hitAt(e) {
+    const c = cellAt(e);
+    return c && hits.some(([x, y, w, h]) => c.x >= x && c.x < x + w && c.y >= y && c.y < y + h)
+      ? c
+      : null;
+  }
+  canvas.addEventListener("mousemove", (e) => {
+    canvas.style.cursor = hitAt(e) ? "pointer" : "";
+  });
+  // A click on a button of the game does what its key does. Only those clicks are sent.
+  canvas.addEventListener("click", (e) => {
+    const c = hitAt(e);
+    if (c) {
+      send({ t: "click", x: c.x, y: c.y });
+    }
+  });
+  // A double click toggles full screen, except on a button: two quick clicks there are two
+  // presses of it.
+  canvas.addEventListener("dblclick", (e) => {
+    if (!hitAt(e)) {
+      toggleFullscreen();
+    }
+  });
   const fullChanged = () => {
     const on = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-    full.textContent = on ? "Exit full screen" : "Full screen";
+    full.textContent = on
+      ? say("Exit full screen", "Esci da schermo intero")
+      : say("Full screen", "Schermo intero");
   };
   document.addEventListener("fullscreenchange", fullChanged);
   document.addEventListener("webkitfullscreenchange", fullChanged);

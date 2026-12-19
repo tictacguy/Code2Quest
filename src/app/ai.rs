@@ -26,7 +26,7 @@ pub enum Purpose {
 pub struct AiHost {
     pub cfg: AiConfig,
     pub orch: Orchestrator,
-    /// Paid calls made this run (Bedrock only).
+    /// Calls made this run to an OpenAI-compatible server, against `max_cloud_calls`.
     pub calls: Arc<AtomicU32>,
     waiting: HashMap<Ticket, (String, Vec<Purpose>)>,
     /// Answers for dialogue windows, collected with `take`.
@@ -96,10 +96,10 @@ impl AiHost {
     /// A short status for the sidebar and settings.
     pub fn status(&self) -> String {
         match self.orch.mode() {
-            Mode::Offline => "off".into(),
-            Mode::Checking => "checking...".into(),
-            Mode::Ready { label } => format!("on, {label}"),
-            Mode::Fallback(_) => "written text (model not reachable)".into(),
+            Mode::Offline => crate::lang::tr("off").into(),
+            Mode::Checking => crate::lang::tr("checking...").into(),
+            Mode::Ready { label } => crate::lang::trf("on, {label}", &[("label", &label)]),
+            Mode::Fallback(_) => crate::lang::tr("written text (model not reachable)").into(),
         }
     }
 

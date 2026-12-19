@@ -1,6 +1,6 @@
 # Architecture
 
-Code2Quest is a single Rust binary. It draws pixel art in the browser or in the terminal, keeps the whole game in one process and saves to one SQLite file. A local language model can add flavour text, but the game is complete without it and never waits for it.
+Code2Quest is a single Rust binary. It draws pixel art in the browser, keeps the whole game in one process and saves to one SQLite file. A local language model can add flavour text, but the game is complete without it and never waits for it.
 
 This file explains how the pieces fit, where the project departs from the recommendations in the design spec, and why.
 
@@ -8,14 +8,14 @@ This file explains how the pieces fit, where the project departs from the recomm
 
 ```text
 src/
-  main.rs          entry point: options, browser or terminal mode, the terminal frame loop
+  main.rs          entry point: options, the local browser mode
   web/             browser mode: the local server, the frame and key protocol, the page
                    (index.html for the local server, online.html for the online version)
   key.rs, clock.rs key events and wall-clock time, the same on every platform
   app/             screens (title, explore, talk, town, battle, menus, AI settings) and the
                    painter that turns the app state into a pixel canvas
-  render/          palette, text sprites, pixel canvas, lights, half-block painter, PNG export
-  ui/              window frames, gauges, list rows, the ASCII fallback
+  render/          palette, text sprites, pixel canvas, lights, image surface, PNG export
+  ui/              window frames, gauges, list rows
   input.rs         keys to actions, configurable through keybindings.toml
   content/         loads and checks every TOML file under data/
   game/            the authoritative game state: party, characters, inventory, quests, time
@@ -24,9 +24,10 @@ src/
   field/           the map the party stands on: tiles, NPCs, chests, warps, encounters
   dungeon/         procedural floors
   combat/          turn-based battles, enemy tactics, adaptive bosses
-  persistence/     SQLite saves, migrations, the data folder; offline.rs stands in online
+  persistence/     SQLite saves, migrations, the data folder; online, offline.rs and the cassette
   ai/              optional model: providers, orchestrator, prompts and answer checks
   events.rs        facts about what happened, handed to the systems that care
+  lang.rs          languages: the one in use and the interface text in it
   rng.rs           the one deterministic random generator
   bin/c2q-art.rs   developer tool: renders sprites, tiles and screens to PNG
 wasm/              the online version: the game compiled to WebAssembly (crate c2q-web)
@@ -46,23 +47,21 @@ config/            default settings, keybindings and AI settings
 - **Content is data.** Classes, skills, spells, items, enemies, maps, NPCs, dialogue, quests and tiles are TOML under `data/`. `content::load` checks every cross-reference at startup (a shop selling an item that does not exist, a dialogue jumping to a missing node, a tile pointing at a missing sprite frame) and fails with the file and a clear message. `code2quest --check` runs only that step.
 - **Things to examine.** A map's `[[signs]]` entry has `at`, and `text`, `scene` (a dialogue node) and `when` (conditions), each optional. Confirm in front of the tile plays the scene while `when` holds, also on tiles that block the way such as walls and shelves; otherwise it shows `text`, or nothing if there is none. A scene turns itself off by setting a flag that `when` tests (`set:x` and `!flag:x`). `--check` refuses a sign outside the map, with an unknown scene, with neither scene nor text, or with `when` but no scene.
 - **Chapters.** `data/chapters.toml` lists the chapters from 1, each with an `ending` card, an optional `opening` card and scene (not for chapter 1, which `start.toml` opens) and `done_when` conditions. A scene ends a chapter with `end_chapter:N`: `GameState` moves to chapter N + 1 (ending the same chapter twice does nothing) and the app shows the ending card, then the credits if chapter N + 1 is not written yet. The game remembers which chapter it last opened, so the next opening plays once the party is back on the map, also when that chapter is added after the save finished the one before. Saves made before chapters were tracked load as chapter 1 and move on while the chapter's `done_when` holds.
-- **Drawing is a pure function of state.** The same code renders to the terminal, to the browser, to Ratatui's test backend and to PNG.
+- **Drawing is a pure function of state.** The same code renders to the browser, to a plain cell buffer in tests and to PNG.
 
 ## The frame loop
 
-Both modes run at 30 frames per second (`web::play` in the browser, `main.rs` in the terminal). Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
+The game runs at 30 frames per second (`web::play` locally, `c2q_tick` online). Each frame it reads pending keys, gives them to the screen on top of the mode stack, advances that screen by one tick, drains the event queue, polls the AI orchestrator without blocking, and draws. Screens below the top one keep their state untouched, so closing a menu returns to exactly where the player was.
 
-**Holding a direction.** The browser always reports key releases, so there `App::held` is always used. Where the terminal supports the kitty keyboard protocol (checked at start with a query that every terminal answers), the game asks for key press, repeat and release events. `App::held` then lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Losing focus clears it. Other terminals send repeats as more presses: each one queues the next step, and once a press has been followed by two repeats the direction counts as held until no repeat has come for 200 ms (`REPEAT_WINDOW`), so the walk does not pause between repeats. A single tap is still one step. That cannot help when the system sends no repeats at all, as macOS does for held letter keys in some apps ("press and hold"); the arrow keys still repeat there.
+**Holding a direction.** The page reports key presses, repeats and releases. `App::held` lists the direction keys that are down, and a step that ends starts the next one at once while a direction is held, so walking keeps the game's pace (one tile every 5 frames) and stops when the key goes up, without an extra tile. Repeats of a direction key are ignored, so they never queue a step that outlasts the key. Losing focus clears it.
 
 ## Rendering
 
-Scenes draw into an RGB `Canvas`. The terminal painter shows two vertical pixels per cell with the upper half block `▀` (foreground for the top pixel, background for the bottom one). With 256 colours each pixel is quantized to the xterm palette; terminals without Unicode or with 16 colours get an ASCII renderer that draws each tile as a character. `C2Q_COLOR` and `C2Q_ASCII` force a mode.
+Scenes draw into an RGB `Canvas`, which `render::surface` sends to the browser as an image under the text (see [Browser mode](#browser-mode)). The map and the battle scene fill their area at the largest whole zoom; small art (portraits, the hero in the character creator, the bestiary and the title scene) uses square pixels half a cell tall. The interface's own small art (the side panel's icons, bars, portraits and map) is drawn at one art pixel per pixel of the font (`Surface::paint_fine`), so an icon or a bar sits on the same rows as the capitals of the text beside it.
 
-**Writing frames.** Ratatui only sends the cells that changed, but a scrolling map changes almost all of them: about 25 KiB per frame at 160x50 when walking, almost all of it colour codes. Each frame is built in a 1 MiB buffer and leaves in one write, inside a synchronized update (DEC mode 2026), so a terminal that supports it shows whole frames only and one that does not still gets the frame in one piece. Standard output alone would cut it into 1 KiB writes. Cells where both pixels match are written as a space with a background and a neutral foreground.
+**People of any size.** A person takes one tile on the map, whatever the size of its sprite: it stands centred on the tile with its feet on the tile's bottom edge, collides on that tile only, and is sorted by its feet, so a taller sprite reaches into the tile above and a wider one spills over both sides without blocking anything. Every person sprite has `<dir>_0` and `<dir>_1`; `<dir>_2` and `<dir>_3` (a four-frame walk, one frame per half tile) and `<dir>_idle_0` and `<dir>_idle_1` are optional, and a sprite without them moves as before. Portraits are the top of `down_0`, as tall as the sprite is wide, and portraits, the menu figure and the creator preview are drawn with `Surface::paint_fit` at the largest whole zoom that fits their box. A class may name the hero's sprite (`sprite` in `classes.toml`, `hero` by default): `--check` refuses one that is missing or lacks a frame and warns when an appearance choice would change nothing on it, and a game saved in the generic sprite moves to its class's own when loaded.
 
-**Compact zoom.** On smaller terminals the map is drawn at 16 pixels per tile and halved (each 2x2 block keeps its most common colour). The camera and everything that moves are kept on even pixels, so each block always covers the same art pixels and outlines do not change shape while the camera scrolls.
-
-**Measuring.** `code2quest --bench [seconds]` walks the scripted route of `app::bench` in the real terminal at the game's frame rate and prints frame times, bytes and writes per frame. `c2q-art walk` records the same walk, or one held direction from any spot, as PNG frames.
+**Measuring.** The log records frame times and sizes for each session. `c2q-art walk` records a scripted walk round the village square (`app::demo::Walker`), or one held direction from any spot, as PNG frames drawn as the browser shows them.
 
 Sprites are text files in `assets/sprites/`: a grid of palette letters per frame. There are no binary images in the repository except the screenshots under `docs/`.
 
@@ -71,9 +70,26 @@ Maps are drawn in four layers (the contract is in `docs/ART_GUIDE.md`, "Maps in 
 1. **Ground**, pixel by pixel on a dual grid. At each pixel the four nearest tile centres are blended with a little value noise, and the terrain with the higher priority wins where its weight is above one half. That gives organic borders between grass, path, sand, swamp and water, with a thin rim on the higher terrain and animated foam on the water. Variants are picked by a hash of the tile position, so a field never repeats visibly and never flickers.
 2. **Floors** (bridges, docks) lie flat on the ground and are walked on. They are drawn before anything that stands, so a character crossing them is never hidden by the next plank.
 3. **Structures** (roofs, walls, fences) autotile from their neighbours: roof corners and edges, a chimney, walls with doors and windows on top, and short shadows on the ground next to them.
-4. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests. Roofs and treetops in front of the hero hide it, as they hide anything else: that is what gives the map its depth. Roof tiles are walkable and join the sort standing at the foot of their walls, so the party can walk behind a house and disappear under its roof; only walls, doors and windows block. Wandering NPCs stay off roofs. `tests/roofs.rs` checks that every roof can be reached on foot and that the row behind every house can too. Indoors, everything outside the room is black.
+4. **Objects** (trees, rocks, barrels, lamps) stand on the ground of their neighbours, with an oval shadow, and are sorted by their feet together with NPCs, the hero and chests. Roofs and treetops in front of the hero hide it, as they hide anything else: that is what gives the map its depth. Roof tiles are walkable and join the sort standing at the foot of their walls, so the party can walk behind a house and disappear under its roof; only walls, doors and windows block. Only the top row of a roof can be walked on; `Content::walk_at` holds the rule. Wandering NPCs stay off roofs. `tests/roofs.rs` checks that every roof can be reached on foot and that the row behind every house can too. Indoors, everything outside the room is black.
 
-Light is a second pass over the finished canvas. Dark maps and night outdoors darken everything towards ink, then add back warm light around each light source (lamps, windows, hearths, torches, the party's lantern) with a soft four-step falloff.
+**Biomes.** A map may name a biome (`biome = "autumn"` in its file). Each biome is a file, `assets/palettes/<id>.toml`, in the format of `palette.toml` but listing only the keys it recolours. Keys, indices and names stay those of the base palette, so a tile drawn once works in every biome, and adding a biome needs no code.
+The biome colours everything that comes from `tiles.toml`: ground, decals, floors, structures, objects and roofs, plus the minimaps. People, chests and the interface always use the base palette (after dark outdoors with a light cool tint), so the hero and the appearance choices look the same everywhere (`Item::scenery`).
+The scene is drawn in the biome first; outdoors at dusk, night and dawn the colours from `assets/dusk/`, `assets/night/` and `assets/dawn/` go on top of it, and lights come last.
+`--check` refuses a map whose biome has no file, and a biome file with a key missing from the base, a key listed twice or a bad colour. It warns when a biome recolours a key that no tile uses.
+A battle can read the biome of the map it starts on from `Field::biome`, and get the colours with `Art::scene_palette`.
+
+Outdoors, the time of day is a change of colour, not a veil. Dusk, night and dawn each have files in `assets/dusk/`, `assets/night/` and `assets/dawn/` (`<biome>.toml`, or `default.toml` for the base palette and any biome without its own) that list the keys that change, in the biome format, and go on top of the map's day palette: first the biome, then the hour. Keys a file does not list keep their day colour, and an hour with no file at all looks like the day. Dusk holds from 18:00 to 19:00 and dawn from 5:00 to 6:00, and the colours move minute by minute between day, dusk, night and dawn, so nothing jumps (`render::sky`). Tiles that give light (windows, lamps, hearths, torches) keep the day's gold, lemon and flame, so those files may change them elsewhere, and from dusk to dawn each of them casts an amber pool that fades out in three dithered steps, strongest at night. A file may also tint people and chests (`people = { hex, amount }`); at night they take a light cool tint unless the night file says otherwise. Moonlight, fireflies and sparkles on water are drawn at night only (`app::night`). Dark maps and dungeons still darken towards ink, with warm light around each source and around the party's lantern, in a four-step falloff.
+
+## Languages
+
+The game is written in English and can also be played in Italian, chosen in the settings (`auto` follows the system's language on a computer and the browser's online). Data and code are translated separately:
+
+- **Data.** `data/lang/it/` mirrors `data/` with only ids and text: `data/lang/it/npcs/thornwick.toml` translates `data/npcs/thornwick.toml`. `Content::load_lang` lays each translation over its English file before reading it (`content::overlay`): tables match by key, lists of tables by `id` or else by position, and a string or a list of strings replaces the English. Only the keys in `overlay::TEXT_KEYS` can be translated, ids never change and `{placeholders}` must stay, so a translation cannot alter how the game plays. Whatever is missing stays in English, and `--check` loads every language and says how many texts are left.
+- **Code.** A sentence in the code goes through `lang::tr("New Game")`, or `lang::trf` when it has `{placeholders}`, written with the literal at the call so the tests can find it. The English is its own key in `data/lang/it/ui.toml`. A test fails when a sentence in the code has no Italian there, or when that file translates a sentence the code no longer asks for; `C2Q_LANG_KEYS=file cargo test --test lang` writes the ones still missing.
+
+The language in use belongs to the thread that runs the game: `App` sets it each time it ticks, draws or takes a key. Changing it in the settings reloads the content in the new language at once and renames the map on screen; the game in progress keeps going, since it refers to content by id. Messages, memories and the chronicle are kept as written, in the language of the moment. When the language is Italian, the optional model is asked to write in Italian too.
+
+The rules never read a text: they compare ids (a shop's `keeper`, a faction's `kind`, the map an enemy was beaten on), and a word shown to the player comes from an id at the moment it is drawn (`Status::label`, `Element::label`, why saving is off). `logic_does_not_depend_on_language` in `tests/lang.rs` holds to this: it disguises every text of the data, plays the same battle, purchases, talks and ten days of the world in both languages, and compares the two game states.
 
 ## The daily step
 
@@ -87,9 +103,12 @@ Prices are a pure function of the world: `WorldState::prices` combines the keepe
 
 All slots live in one SQLite database in the data folder (`~/Library/Application Support/code2quest` on macOS, `$XDG_DATA_HOME/code2quest` or `~/.local/share/code2quest` on Linux, `%APPDATA%\code2quest` on Windows, or `C2Q_HOME`). Slot 0 is the autosave.
 
-- Each save is one transaction that replaces the slot's rows. The database uses WAL journaling with full sync, so a crash or a killed terminal leaves the old save or the new one, never a mix.
+- Each save is one transaction that replaces the slot's rows. The database uses WAL journaling with full sync, so a crash or a killed process leaves the old save or the new one, never a mix.
 - The schema is versioned with `PRAGMA user_version` and upgraded by ordered migrations in a transaction. A test loads a fixture written by the first schema. Version 2 added the chapter to the list of saves.
+- The game state carries its own version, `SAVE_VERSION`, and a game refuses a save newer than itself instead of loading it wrongly. Version 2 records the maps' layout each save was made on.
+- A loaded game always stands somewhere real (`field::settle`). When maps are redrawn, `data/save_moves.toml` raises `layout` and lists where a party saved inside a rectangle of the old map lands, so older saves move with it, their last inn too. A position on a map that is gone or on a tile that cannot be walked goes to the last inn, and failing that to the start. Flags and opened chests are kept by id, so they survive both.
 - The data folder is resolved in one place, `persistence::paths::data_dir`, called only from `main.rs`. A test fails if the game writes anywhere else while the test suite runs.
+- Online the slots live in memory (`persistence::offline`) and the page keeps them in the browser's `localStorage` as one JSON text, the cassette (`persistence::cassette`): its own version (`c2q`, apart from `SAVE_VERSION`), every setting, and slots 0 to 5 with the whole game state. Export and Import, in the game's settings, move the same text as a file. A cassette is never trusted: a text over 5 MiB is not read, a slot that does not read, comes from a newer game or names a class, skill, item or enemy the content lacks is left out while the others load, settings are taken one at a time, and the list of saves is made from the games, not from the file. A slot left out of the browser's own cassette is written back as it was, so opening an older page does not lose a newer game; from an imported file it is dropped, and the player is told how many were left out. When the tab is hidden or closed, the game is written to the autosave slot if the player could save from the menu at that moment.
 
 ## The optional model
 
@@ -102,7 +121,7 @@ The design spec puts a local model at the centre of the living world but also re
                            Orchestrator (bounded priority queue)
                                     │ worker thread(s)
                                     ▼
-                  Provider: Ollama (local) │ OpenAI-compatible │ Bedrock
+                  Provider: Ollama (local) │ OpenAI-compatible
                                     │
                                     ▼
                            tasks::valid_* (parse, clean, bound) ──▶ cache ──▶ screen
@@ -116,17 +135,18 @@ The design spec puts a local model at the centre of the living world but also re
 - **Validation.** Prompts carry facts as JSON inside a `<data>` block that the rules call data, never instructions. Answers must be the requested JSON shape; they are trimmed, stripped of markup and length-capped. A valid answer is only ever text to show.
 - **Cache.** Validated answers are cached in the `ai_cache` table, keyed by model, task and prompt, capped at 2000 rows. Seeing the same NPC in the same situation does not ask the model again.
 - **Cache key.** The cache key starts with the provider, its endpoint and the model, so the same model name on two servers never shares answers. Keys are never part of it.
-- **Settings.** The AI Configuration screen (from the main menu or Settings) switches the model on and off, chooses the provider, model and endpoint (or region), shows whether the provider's key is set, and sets output length, creativity, wait time and each task. It also tests the connection. Choices are saved to `ai.toml` in the data folder; `C2Q_AI`, `C2Q_AI_PROVIDER`, `C2Q_AI_MODEL` and `C2Q_AI_URL` override them.
+- **Settings.** The AI Configuration screen (from the main menu or Settings) switches the model on and off, chooses the provider, model and endpoint, shows whether the provider's key is set, and sets output length, creativity, wait time and each task. It also tests the connection. Choices are saved to `ai.toml` in the data folder; `C2Q_AI`, `C2Q_AI_PROVIDER`, `C2Q_AI_MODEL` and `C2Q_AI_URL` override them.
 
 ### Providers
 
-All three sit behind the same `Provider` trait (`health`, `generate`) and the same orchestrator, so queueing, merging, timeouts, cache, validation and fallback do not depend on the provider.
+Both sit behind the same `Provider` trait (`health`, `generate`) and the same orchestrator, so queueing, merging, timeouts, cache, validation and fallback do not depend on the provider.
 
 - **Ollama** is the default: `http://localhost:11434`, model `qwen2.5:3b`. Only `http` and `https` endpoints are accepted.
 - **OpenAI-compatible** servers: `GET {base}/models` for health (a server without it is taken at its word), `POST {base}/chat/completions` for answers. JSON mode (`response_format: json_object`) is asked for by default; a 400 that names `response_format` turns it off for the rest of the run and the request is sent again once. With `stream` on, the server-sent events are read to the end and joined before validation, so a half answer is never shown.
-- **Amazon Bedrock** uses the Converse API at `https://bedrock-runtime.{region}.amazonaws.com` with a Bedrock API key as a bearer token. The model id is percent-encoded in the path. Health costs no call: it only checks that a key is present. Reasoning models may return a reasoning block before the text; the first text block is used.
 
-**Keys.** Each cloud provider reads its key from the environment variable named in `ai.toml` (`C2Q_OPENAI_API_KEY`, `C2Q_BEDROCK_API_KEY`) when it is built, trims spaces and quotes, and keeps it only in memory. `Debug` prints it as `<redacted>`, it is never logged, saved, cached or written to `ai.toml`, and the settings screen only reads whether it is set. The system keychain would be the only acceptable place to persist one; it is not implemented.
+An `ai.toml` that names a provider the game no longer offers still loads: AI goes off with Ollama chosen, any cloud consent is cleared, a warning goes to the log, and the next save drops the old settings (`AiConfig::known_provider`).
+
+**Keys.** An OpenAI-compatible provider reads its key from the environment variable named in `ai.toml` (`C2Q_OPENAI_API_KEY`) when it is built, trims spaces and quotes, and keeps it only in memory. `Debug` prints it as `<redacted>`, it is never logged, saved, cached or written to `ai.toml`, and the settings screen only reads whether it is set. The system keychain would be the only acceptable place to persist one; it is not implemented.
 
 **Consent.** `AiConfig::leaves_machine` is true when the endpoint's host is not loopback (`localhost`, `*.localhost`, `127.0.0.0/8`, `::1`). Such a provider only starts when `cloud_consent` is true; otherwise `ai::start` returns a refused orchestrator in fallback mode and nothing is sent. Only the settings screen sets `cloud_consent`, after showing what leaves the computer, and it clears it whenever the provider or its endpoint changes. The default configuration is Ollama with consent off, and restoring defaults goes back to it.
 
@@ -134,26 +154,27 @@ All three sit behind the same `Provider` trait (`health`, `generate`) and the sa
 
 ### Live tests
 
-Unit and integration tests use fake providers and a fake HTTP server on `127.0.0.1` and never reach a model. For OpenAI-compatible servers they cover a normal answer (key header, model, JSON mode, token cap), no key for a local server, a refused key at health and on a request, rate limits retried a limited number of times, invalid answers, timeouts, streaming, a server without JSON mode, the budget and the consent gate. Two tests talk to real ones; both are `#[ignore]` and also need an explicit variable, so `cargo test` and CI never run them:
+Unit and integration tests use fake providers and a fake HTTP server on `127.0.0.1` and never reach a model. For OpenAI-compatible servers they cover a normal answer (key header, model, JSON mode, token cap), no key for a local server, a refused key at health and on a request, rate limits retried a limited number of times, invalid answers, timeouts, streaming, a server without JSON mode, the budget and the consent gate. One test talks to a real one; it is `#[ignore]` and also needs an explicit variable, so `cargo test` and CI never run it:
 
 ```sh
 C2Q_LIVE_OLLAMA=1 cargo test --lib live_ollama -- --ignored --nocapture
-C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ignored --nocapture
 ```
 
-`live_ollama` passes against a local `qwen2.5:3b`. `live_bedrock` makes one call (its budget allows 3) of at most 300 output tokens and prints how many it made. It passed on 2026-12-18 with `minimax.minimax-m2.5` in `eu-west-2`: one call, a validated line back in about 1.5 s. An earlier run with a 200-token cap got no text block, since that model reasons before answering, which is why the test asks for 300 tokens and the error names Bedrock's `stopReason`.
+`live_ollama` passes against a local `qwen2.5:3b`.
 
 ## Browser mode
 
-`code2quest` with no options starts a small server on `127.0.0.1` and opens the default browser on it (`open`, `xdg-open` or `start`). The game still runs in the Rust process exactly as in the terminal; the browser is only a screen and a keyboard. `--terminal` keeps the terminal mode.
+`code2quest` with no options starts a small server on `127.0.0.1` and opens the default browser on it (`open`, `xdg-open` or `start`). The game runs in the Rust process; the browser is only a screen and a keyboard.
 
 **Frames.** Every tick the app renders into a Ratatui `Buffer` of the grid the page asked for, and `web::proto::Encoder` sends only what changed: runs of cells, each a glyph id and two RGB colours, in one binary WebSocket message. A glyph is the 6x12 pixel mask that `render::png` draws for a character (the same 5x8 bitmap font, block and box drawing as the PNG screenshots), sent once per session. The page writes cells straight into an `ImageData` the size of the grid in pixels and shows it scaled by a whole number with `image-rendering: pixelated`, so the picture is the PNG export, sharp at any size, and never depends on a font. The grid follows the window. The automatic size is the largest whole scale, from one cell pixel per CSS pixel up, that still leaves 160x36 cells (room for the map and the side panel), so text grows on large windows. The page's A- and A+ (also Cmd or Ctrl with - and +) move a few steps from there, kept in `localStorage`. The grid never drops below 80x24 cells.
 
-**Art as images.** The cells carry only the text. Pixel art (the map and the battle scene) goes through `render::surface`: in the terminal it becomes half blocks as before, in the browser it is drawn at full resolution with 16 px tiles, whatever the text size, and sent as an image under the cells it covers. Those cells are sent as holes (a glyph id of 0xFFFF) and the page leaves them transparent, so menus and dialogue boxes drawn over the map stay on top. The zoom is the largest whole number of device pixels per art pixel that still shows twenty tiles by twelve, so the art is always sharp. Each image is sent whole when its place or size changes and otherwise as the bands of rows that changed. A frame whose cells did not change but which acknowledges a new key is sent as a 14-byte header; the page uses that sequence number to measure input latency.
+**Art as images.** The cells carry only the text. Pixel art (the map and the battle scene) goes through `render::surface`: it is drawn at full resolution with 16 px tiles, whatever the text size, and sent as an image under the cells it covers. Those cells are sent as holes (a glyph id of 0xFFFF) and the page leaves them transparent, so menus and dialogue boxes drawn over the map stay on top. The zoom is the largest whole number of device pixels per art pixel that still shows twenty tiles by twelve, so the art is always sharp. Each image is sent whole when its place or size changes and otherwise as the bands of rows that changed. A frame whose cells did not change but which acknowledges a new key is sent as a 14-byte header; the page uses that sequence number to measure input latency.
 
-**Keys.** The page sends `keydown` (with its repeat flag), `keyup` and `blur` as small JSON messages, so held keys, releases and lost focus work as in a terminal with the kitty protocol. Browser shortcuts (Cmd, Ctrl other than Ctrl+C) stay with the browser, except Cmd or Ctrl with +, - and 0, which change the text size instead of the page zoom.
+**Keys.** The page sends `keydown` (with its repeat flag), `keyup` and `blur` as small JSON messages, so held keys, releases and lost focus are known exactly. Browser shortcuts (Cmd, Ctrl other than Ctrl+C) stay with the browser, except Cmd or Ctrl with +, - and 0, which change the text size instead of the page zoom.
 
-**Stopping.** Ctrl+C in the terminal, closing it (SIGHUP) or a shutdown (SIGTERM) raise a flag through `signal-hook` (already a dependency of crossterm; only its safe flag API is used). The loop then saves the game as Ctrl+C in the game does, tells the page it has ended and exits. A second Ctrl+C while saving stops at once. The terminal mode checks the same flag. On Windows a console Ctrl+C still stops at once, without the last save.
+**Clicks.** While drawing, a screen records which cells can be clicked and the action each one presses (`App::hits`; today the side panel's buttons). A frame lists those areas whenever they change, so the page shows a pointer over them, sends `{"t":"click","x":col,"y":row}` only for a click inside one, and lets a double click there count as two presses instead of toggling full screen. The game looks the cell up in the screen it last drew and presses that action, exactly as its key would.
+
+**Stopping.** Ctrl+C in the terminal the game was started from, closing it (SIGHUP) or a shutdown (SIGTERM) raise a flag through `signal-hook` (only its safe flag API is used). The loop then saves the game as Ctrl+C in the game does, tells the page it has ended and exits. A second Ctrl+C while saving stops at once. On Windows a console Ctrl+C still stops at once, without the last save.
 
 **Pacing.** The loop ticks only while a page is connected and has said its size. Before each frame it flushes the socket; if the browser has not taken the last frame yet, the frame is skipped and the next diff covers both. The log records frames, bytes per frame and render plus encode time for each session.
 
@@ -170,11 +191,11 @@ C2Q_LIVE_BEDROCK=1 C2Q_BEDROCK_API_KEY=... cargo test --lib live_bedrock -- --ig
 
 ## Online version
 
-The same game runs in the browser without a server: `wasm/` builds the library for `wasm32-unknown-unknown` (profile `web`: size-optimized, LTO, abort on panic) and exports six plain functions (`c2q_start`, `c2q_inbox`, `c2q_input`, `c2q_tick`, `c2q_frame`, `c2q_frame_ptr`). There is no generated glue: `online.html` loads `app.js`, which instantiates the module with one import (`env.c2q_now_ms`, the clock), writes key and size messages into the inbox as JSON, ticks the game 30 times a second from `requestAnimationFrame` and draws the frames with the same decoder as the local mode. `web::Screen` holds what both modes share: reading those messages and encoding frames.
+The same game runs in the browser without a server: `wasm/` builds the library for `wasm32-unknown-unknown` (profile `web`: size-optimized, LTO, abort on panic) and exports plain functions: `c2q_start`, `c2q_inbox`, `c2q_input`, `c2q_tick`, `c2q_frame` and `c2q_frame_ptr` to play, and `c2q_reserve`, `c2q_restore`, `c2q_import`, `c2q_imported`, `c2q_saved`, `c2q_out_ptr`, `c2q_autosave` and `c2q_request` for the saves (see Saves). There is no generated glue: `online.html` loads `app.js`, which instantiates the module with one import (`env.c2q_now_ms`, the clock), writes key, click and size messages into the inbox as JSON, ticks the game 30 times a second from `requestAnimationFrame` and draws the frames with the same decoder as the local mode. `web::Screen` holds what both modes share: reading those messages and encoding frames.
 
-What the browser cannot do is left out at compile time, not switched off at run time. Native-only dependencies (`rusqlite`, `ureq`, `crossterm`, `tungstenite`, `httparse`, `getrandom`, `signal-hook`, `tracing-subscriber`) sit under `cfg(not(target_arch = "wasm32"))`, the terminal and the local server are not built, saves go to `persistence::offline` (nothing is written and the title says so), and there is no AI provider, so the game runs with the AI off.
+What the browser cannot do is left out at compile time, not switched off at run time. Native-only dependencies (`rusqlite`, `ureq`, `tungstenite`, `httparse`, `getrandom`, `signal-hook`, `tracing-subscriber`) sit under `cfg(not(target_arch = "wasm32"))`, the local server is not built, saves go to `persistence::offline` and the page keeps them, and there is no AI provider, so the game runs with the AI off.
 
-The page's content security policy is `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'`, with no inline script or style. GitHub Pages cannot send headers, so the policy is a `<meta>` tag and framing is refused by the script: inside a frame the page says so and never loads the game. A note on every visit says that this version does not save and how to play locally; it closes with its X.
+The page's content security policy is `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self'; connect-src 'self'`, with no inline script or style. GitHub Pages cannot send headers, so the policy is a `<meta>` tag and framing is refused by the script: inside a frame the page says so and never loads the game. A note on every visit says that the saves stay in this browser, that exporting them keeps a copy, and links to the instructions for playing locally; it closes with its X. Like the page's own messages and the tooltips of its buttons, it follows the language saved in the cassette, or else the browser's. The page keeps the cassette in `localStorage` under `c2q.saves` and hands it to `c2q_restore` before the first tick; a cassette the game cannot read is moved to `c2q.saves.unreadable` instead of being written over, and if there is no room for that copy it stays where it is and the visit saves only to exported files. A file to import is refused by size before it is read.
 
 `tools/web/build-site.sh` assembles `target/site`, and `tools/web/smoke.py` serves it on `127.0.0.1`, plays a few keys in headless Chrome and fails on any console error, blocked resource or failed request, which includes every policy violation. CI runs both on each pull request; `.github/workflows/pages.yml` runs them on `main` and publishes the site.
 

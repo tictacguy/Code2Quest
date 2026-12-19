@@ -6,7 +6,6 @@ use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
-use code2quest::render::term::{Caps, ColorMode};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
@@ -28,11 +27,7 @@ impl Drop for TempDir {
 }
 
 fn boot(dir: &TempDir) -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    App::new(Ctx::boot(caps, Some(dir.0.clone())).expect("content loads"))
+    App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"))
 }
 
 fn top(app: &App) -> &'static str {
@@ -119,10 +114,15 @@ fn act_for(d: Dir) -> Act {
 }
 
 /// Walk to one of the goal tiles with the arrow keys. Returns false if there is no way.
+/// The goals are tiles of the map the walk starts on: when a warp or a scene takes the party
+/// to another map on the way, the walk is over and returns true, and the caller checks where
+/// the party went.
 fn walk_to(app: &mut App, goals: &[(i32, i32)]) -> bool {
+    settle(app);
+    let map = app.session.as_ref().unwrap().g.map.clone();
     for _ in 0..400 {
         settle(app);
-        if goals.contains(&pos(app)) {
+        if goals.contains(&pos(app)) || app.session.as_ref().unwrap().g.map != map {
             return true;
         }
         let Some(d) = first_step(app, goals) else {
@@ -576,7 +576,7 @@ fn windows_over_the_map_leave_the_sidebar_whole() {
         s
     };
     let bare = side(&demo::render(&app, w, h));
-    assert!(bare.contains("HP"), "the sidebar shows the party:\n{bare}");
+    assert!(bare.contains("Lv"), "the sidebar shows the party:\n{bare}");
     for (act, name) in [(Act::Menu, "menu"), (Act::Help, "help")] {
         app.press(act);
         ticks(&mut app, 12);

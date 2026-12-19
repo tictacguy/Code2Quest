@@ -1,6 +1,8 @@
 //! Saving and loading games. On a computer saves live in a SQLite file (see `sqlite`). The
-//! online version in the browser does not save (see `offline`): it says so on the title screen.
+//! online version keeps them in memory (see `offline`), and the page keeps them in the
+//! browser as one JSON text, the cassette (see `cassette`).
 
+pub mod cassette;
 pub mod paths;
 
 #[cfg(target_arch = "wasm32")]
@@ -24,6 +26,30 @@ pub struct SlotInfo {
     pub game_minute: u64,
     pub saved_at: u64,
     pub chapter: u32,
+}
+
+/// A damaged save file found at open time: where it was moved, and the backup put in its place.
+/// The message is made when it is shown, in the language of the moment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Recovered {
+    pub aside: String,
+    pub backup: Option<String>,
+}
+
+impl Recovered {
+    pub fn text(&self) -> String {
+        use crate::lang::trf;
+        match &self.backup {
+            Some(b) => trf(
+                "The save file was damaged. It was moved to {aside} and the backup from {backup} was restored.",
+                &[("aside", &self.aside), ("backup", b)],
+            ),
+            None => trf(
+                "The save file was damaged and moved to {aside}. No backup was available.",
+                &[("aside", &self.aside)],
+            ),
+        }
+    }
 }
 
 /// Seconds since the Unix epoch.

@@ -1,5 +1,5 @@
-//! An RGB pixel buffer. Scenes draw tiles and sprites here, then the terminal backend turns
-//! pairs of rows into half-block cells (or the PNG exporter writes it out).
+//! An RGB pixel buffer. Scenes draw tiles and sprites here, then it goes to the browser as an
+//! image under the text (or the PNG exporter writes it out).
 
 use super::palette::{Palette, Rgb};
 use super::sprite::{Frame, Sprite};
@@ -127,6 +127,23 @@ impl Canvas {
         }
     }
 
+    /// A scene coming out of `ink`, `shown` of `steps` of the way: each pixel appears at its
+    /// own step of a 4x4 ordered (Bayer) pattern, so the picture fills in as an even grain
+    /// rather than a blur. At 0 everything is `ink`; at `steps` nothing is.
+    pub fn reveal(&mut self, shown: u32, steps: u32, ink: Rgb) {
+        const BAYER: [[u32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+        if shown >= steps {
+            return;
+        }
+        let open = 16 * shown / steps.max(1);
+        let w = self.width;
+        for (i, p) in self.pixels.iter_mut().enumerate() {
+            if BAYER[(i / w) % 4][(i % w) % 4] >= open {
+                *p = ink;
+            }
+        }
+    }
+
     /// Blend every pixel toward a colour (night, dusk, fades).
     pub fn tint(&mut self, toward: Rgb, amount: f32) {
         if amount <= 0.0 {
@@ -186,6 +203,70 @@ impl Canvas {
                 }
                 self.pixels[i] = p;
             }
+        }
+    }
+
+    /// Warm pools of light around fixed sources, with nothing darkened elsewhere: outdoors
+    /// after dark. Each pool fades from its source out to well past its radius in three steps,
+    /// `outer` at the rim to `inner` at the heart, with a dithered border between steps so
+    /// there is no hard edge. Pools that overlap add up. It only lightens.
+    pub fn glow(&mut self, lights: &[Light], inner: Rgb, outer: Rgb, strength: f32) {
+        // A 4x4 ordered dither: which pixels of a border take the next step up.
+        const BAYER: [[f32; 4]; 4] = [
+            [0.0, 8.0, 2.0, 10.0],
+            [12.0, 4.0, 14.0, 6.0],
+            [3.0, 11.0, 1.0, 9.0],
+            [15.0, 7.0, 13.0, 5.0],
+        ];
+        let (w, h) = (self.width as i32, self.height as i32);
+        let mut sum = vec![0.0f32; self.pixels.len()];
+        for l in lights {
+            let reach = l.radius * 1.6 + 8.0;
+            let (x0, x1) = ((l.x as f32 - reach) as i32, (l.x as f32 + reach) as i32);
+            let (y0, y1) = ((l.y as f32 - reach) as i32, (l.y as f32 + reach) as i32);
+            for y in y0.max(0)..=y1.min(h - 1) {
+                for x in x0.max(0)..=x1.min(w - 1) {
+                    let (dx, dy) = ((x - l.x) as f32, (y - l.y) as f32);
+                    let t = 1.0 - (dx * dx + dy * dy).sqrt() / reach;
+                    if t > 0.0 {
+                        let i = (y * w + x) as usize;
+                        sum[i] += t * t * (3.0 - 2.0 * t);
+                    }
+                }
+            }
+        }
+        // The light takes the lamp's hue and a little more brightness than the pixel had, so
+        // a pale path turns amber instead of white. Where that would clip, a screen blend
+        // stands in: the glow never darkens.
+        let screen = |a: u8, b: u8| 255 - ((255 - u16::from(a)) * (255 - u16::from(b)) / 255) as u8;
+        let tint = |p: Rgb, warm: Rgb, k: f32| {
+            let s = p.luma() * (1.2 + 0.5 * k) / warm.luma().max(1.0);
+            let c = |w: u8| (f32::from(w) * s).round().min(255.0) as u8;
+            let lit = Rgb(c(warm.0), c(warm.1), c(warm.2));
+            if lit.luma() >= p.luma() {
+                lit
+            } else {
+                Rgb(
+                    screen(p.0, warm.0),
+                    screen(p.1, warm.1),
+                    screen(p.2, warm.2),
+                )
+            }
+        };
+        for (i, b) in sum.into_iter().enumerate() {
+            if b <= 0.0 {
+                continue;
+            }
+            let (x, y) = (i % self.width, i / self.width);
+            let d = (BAYER[y % 4][x % 4] + 0.5) / 16.0;
+            let step = (b.min(1.0) * 3.0 + d - 0.5).floor().clamp(0.0, 3.0);
+            if step == 0.0 {
+                continue;
+            }
+            let k = step / 3.0;
+            let warm = outer.lerp(inner, k);
+            let p = self.pixels[i];
+            self.pixels[i] = p.lerp(tint(p, warm, k), strength * (0.45 + 0.55 * k));
         }
     }
 

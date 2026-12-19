@@ -1,5 +1,5 @@
-//! PNG output: pixel canvases (sprites, tiles, the logo) and whole terminal buffers
-//! (screenshots). This is how the art is checked by eye, and how README images are made.
+//! PNG output: pixel canvases (sprites, tiles, the logo) and whole screens as the browser
+//! shows them (screenshots). This is how the art is checked by eye, and how README images are made.
 
 use super::canvas::Canvas;
 use super::font::{GLYPH_H, GLYPH_W, glyph};
@@ -81,7 +81,7 @@ pub fn ratatui_rgb(c: Color, default: Rgb) -> Rgb {
     }
 }
 
-/// Cell size in screenshot pixels. 6x12 makes a half-block pixel square (6x6).
+/// Cell size in pixels at scale 1. 6x12 makes half a cell square (6x6).
 pub const CW: usize = 6;
 pub const CH: usize = 12;
 
@@ -131,8 +131,9 @@ pub fn drawable(ch: char) -> bool {
     ch == ' ' || cell_mask(ch) != cell_mask('\u{E0FF}')
 }
 
-/// Render a terminal buffer as an image: half blocks become square pixels, box-drawing
-/// characters become lines, text uses the bitmap font.
+/// Render the cell grid as an image at scale 1: block characters become pixels, box-drawing
+/// characters become lines, text uses the bitmap font. Art images are added by
+/// `browser_shot`.
 pub fn screenshot(buf: &Buffer) -> Canvas {
     let area = buf.area;
     let mut canvas = Canvas::new(
@@ -154,27 +155,59 @@ pub fn screenshot(buf: &Buffer) -> Canvas {
 }
 
 /// The buffer as the browser shows it: cells of `CW * scale` x `CH * scale` pixels, with the
-/// art images (from `Surface::take_layers`, drawn for that cell size) in the cells left as
-/// holes for them.
+/// art images (from `Surface::take_layers`, drawn for that cell size) centred on their cells
+/// and showing in the cells left as holes for them, and through the background of cells on a
+/// veil (from `Surface::take_veils`), as the page draws them.
 pub fn browser_shot(
     buf: &Buffer,
     layers: &[crate::render::surface::Layer],
+    veils: &[ratatui::layout::Rect],
     scale: usize,
 ) -> Canvas {
-    let mut out = screenshot(buf).scaled(scale.max(1));
-    let (cw, ch) = ((CW * scale.max(1)) as i32, (CH * scale.max(1)) as i32);
+    use crate::render::surface::{HOLE, VEIL_ALPHA};
+    let scale = scale.max(1);
+    let text = screenshot(buf).scaled(scale);
+    let (cw, ch) = ((CW * scale) as i32, (CH * scale) as i32);
+    // The art alone, over the page's black.
+    let mut art = Canvas::new(text.width, text.height, Rgb(0, 0, 0));
     for layer in layers {
         let z = layer.zoom.max(1) as i32;
-        let (ox, oy) = (i32::from(layer.area.x) * cw, i32::from(layer.area.y) * ch);
-        for y in 0..(layer.canvas.height as i32 * z) {
-            for x in 0..(layer.canvas.width as i32 * z) {
-                let (px, py) = (ox + x, oy + y);
-                let cell = ((px / cw) as u16, (py / ch) as u16);
-                let hole = buf
-                    .cell(cell)
-                    .is_some_and(|c| c.symbol() == crate::render::surface::HOLE);
+        let a = layer.area;
+        let (pw, ph) = (
+            layer.canvas.width as i32 * z,
+            layer.canvas.height as i32 * z,
+        );
+        let ox = i32::from(a.x) * cw + (i32::from(a.width) * cw - pw) / 2;
+        let oy = i32::from(a.y) * ch + (i32::from(a.height) * ch - ph) / 2;
+        for y in 0..ph {
+            for x in 0..pw {
+                art.set(
+                    ox + x,
+                    oy + y,
+                    layer.canvas.get((x / z) as usize, (y / z) as usize),
+                );
+            }
+        }
+    }
+    let alpha = f32::from(VEIL_ALPHA) / 255.0;
+    let mut out = text.clone();
+    for pos in buf.area.positions() {
+        let cell = &buf[pos];
+        let veiled = veils.iter().any(|v| v.contains(pos));
+        let hole = cell.symbol() == HOLE;
+        if !hole && !veiled {
+            continue;
+        }
+        let bg = cell_colors(cell).1;
+        let x0 = i32::from(pos.x - buf.area.x) * cw;
+        let y0 = i32::from(pos.y - buf.area.y) * ch;
+        for py in y0..y0 + ch {
+            for px in x0..x0 + cw {
+                let under = art.get(px as usize, py as usize);
                 if hole {
-                    out.set(px, py, layer.canvas.get((x / z) as usize, (y / z) as usize));
+                    out.set(px, py, under);
+                } else if text.get(px as usize, py as usize) == bg {
+                    out.set(px, py, under.lerp(bg, alpha));
                 }
             }
         }

@@ -8,12 +8,14 @@ use super::time::GameTime;
 use crate::content::script::{Action, Cond, QuestPhase, parse_action, parse_cond};
 use crate::content::{Content, Element, Stats};
 use crate::events::{EventKind, GameEvent};
+use crate::lang::{tr, trf};
 use crate::rng::Rng;
 use crate::world::WorldState;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const SAVE_VERSION: u32 = 1;
+/// 2: saves remember the maps' layout they were made on (`GameState::layout`).
+pub const SAVE_VERSION: u32 = 2;
 pub const PARTY_SIZE: usize = 4;
 pub const MAX_STACK: u32 = 99;
 
@@ -68,6 +70,7 @@ pub struct BestiaryEntry {
     pub weaknesses: BTreeSet<Element>,
     pub resistances: BTreeSet<Element>,
     pub first_seen: u64,
+    /// Maps it was defeated on, by id (older saves hold region names here).
     pub regions: BTreeSet<String>,
 }
 
@@ -103,12 +106,20 @@ pub struct GameState {
     pub chapter_opened: u32,
     #[serde(default)]
     pub world: WorldState,
+    /// The maps' layout the position was saved on (see `content::Layout`); 1 for saves
+    /// made before layouts were counted.
+    #[serde(default = "first_layout")]
+    pub layout: u32,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
     /// Lines for the message log, newest last; not saved.
     #[serde(skip)]
     pub messages: Vec<String>,
+}
+
+fn first_layout() -> u32 {
+    1
 }
 
 /// What an action asks the app to do beyond changing state.
@@ -157,12 +168,16 @@ impl GameState {
             chapter: 1,
             chapter_opened: 1,
             world: WorldState::new(seed, content),
+            layout: content.layout.layout,
             pending: Vec::new(),
             messages: Vec::new(),
         };
         for i in &s.items {
             g.add_item(i, 1);
         }
+        // The world has lived up to the day before the start: the first frame runs the
+        // starting day only, whatever day of the calendar the story begins on.
+        g.world.day = g.time.day() - 1;
         g
     }
 
@@ -261,6 +276,19 @@ impl GameState {
         }
     }
 
+    /// Dress a hero saved in the generic sprite in its class's own, once the class has one.
+    /// Appearance choices are recolours, so they carry over.
+    pub fn wear_class_sprite(&mut self, content: &Content) {
+        let Some(hero) = self.party.first_mut() else {
+            return;
+        };
+        if hero.sprite == crate::content::HERO_SPRITE
+            && let Some(class) = content.class(&hero.class)
+        {
+            hero.sprite = class.hero_sprite().to_string();
+        }
+    }
+
     pub fn check_all(&self, conds: &[String], content: &Content) -> bool {
         conds.iter().all(|c| self.check(c, content))
     }
@@ -316,7 +344,7 @@ impl GameState {
                 .world
                 .roll_events(day, self.seed, content, &eligible, minute)
             {
-                news.push(format!("News: {}.", e.title));
+                news.push(trf("News: {news}.", &[("news", &e.title)]));
             }
         }
         news
@@ -386,23 +414,29 @@ impl GameState {
                 let fit = self.add_item(i, *n);
                 let name = &content.item(i).name;
                 if fit == 0 {
-                    self.say(format!("You can't carry any more {name}."));
+                    self.say(trf("You can't carry any more {item}.", &[("item", name)]));
                 } else if fit == 1 {
-                    self.say(format!("Received {name}."));
+                    self.say(trf("Received {item}.", &[("item", name)]));
                 } else {
-                    self.say(format!("Received {name} x{fit}."));
+                    self.say(trf(
+                        "Received {item} x{n}.",
+                        &[("item", name), ("n", &fit.to_string())],
+                    ));
                 }
                 self.emit(EventKind::ItemGained(i.clone()));
             }
             Action::Take(i, n) => {
                 if self.take_item(i, *n) {
-                    self.say(format!("Handed over {}.", content.item(i).name));
+                    self.say(trf(
+                        "Handed over {item}.",
+                        &[("item", &content.item(i).name)],
+                    ));
                 }
             }
             Action::Gold(n) => {
                 if *n >= 0 {
                     self.gold = self.gold.saturating_add(*n as u32);
-                    self.say(format!("Received {n} gold."));
+                    self.say(trf("Received {gold} gold.", &[("gold", &n.to_string())]));
                 } else {
                     self.gold = self.gold.saturating_sub(n.unsigned_abs() as u32);
                 }
@@ -413,7 +447,10 @@ impl GameState {
             Action::QuestFail(q) => {
                 if self.quest_phase(q) == QuestPhase::Active {
                     self.quests.entry(q.clone()).or_default().phase = Some(QuestPhase::Failed);
-                    self.say(format!("Quest failed: {}", content.quests[q].title));
+                    self.say(trf(
+                        "Quest failed: {quest}",
+                        &[("quest", &content.quests[q].title)],
+                    ));
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }
@@ -435,7 +472,7 @@ impl GameState {
                 if let Some(pos) = self.party.iter().position(|c| c.id == *id) {
                     let c = self.party.remove(pos);
                     self.active.retain(|a| a != id);
-                    self.say(format!("{} left the party.", c.name));
+                    self.say(trf("{name} left the party.", &[("name", &c.name)]));
                     self.emit(EventKind::CompanionLeft(id.clone()));
                 }
             }
@@ -446,7 +483,7 @@ impl GameState {
                 for c in &mut self.party {
                     c.restore(content);
                 }
-                self.say("Everyone is rested and whole again.");
+                self.say(tr("Everyone is rested and whole again."));
             }
             Action::Battle {
                 enemies,
@@ -462,16 +499,19 @@ impl GameState {
             Action::Rune(r) => {
                 if self.runes.insert(r.clone()) {
                     let rune = content.rune(r).expect("validated rune");
-                    self.say(format!(
-                        "You learned the rune {} ({}).",
-                        rune.name, rune.meaning
+                    self.say(trf(
+                        "You learned the rune {rune} ({meaning}).",
+                        &[("rune", &rune.name), ("meaning", &rune.meaning)],
                     ));
                     self.emit(EventKind::RuneDiscovered(r.clone()));
                 }
             }
             Action::Codex(l) => {
                 if self.lore.insert(l.clone()) {
-                    self.say(format!("Codex updated: {}.", content.lore[l].title));
+                    self.say(trf(
+                        "Codex updated: {title}.",
+                        &[("title", &content.lore[l].title)],
+                    ));
                 }
             }
             Action::Warp(m, x, y) => return Some(Request::Warp(m.clone(), *x, *y)),
@@ -519,9 +559,15 @@ impl GameState {
                 continue;
             };
             for up in c.gain_xp(each, content, &mut rng) {
-                lines.push(format!("{} reached level {}!", c.name, up.level));
+                lines.push(trf(
+                    "{name} reached level {level}!",
+                    &[("name", &c.name), ("level", &up.level.to_string())],
+                ));
                 for s in &up.skills {
-                    lines.push(format!("{} learned {}.", c.name, content.skill(s).name));
+                    lines.push(trf(
+                        "{name} learned {skill}.",
+                        &[("name", &c.name), ("skill", &content.skill(s).name)],
+                    ));
                 }
             }
         }
@@ -543,7 +589,10 @@ impl GameState {
             st.phase = Some(QuestPhase::Active);
             st.started = started;
             st.progress.clear();
-            self.say(format!("New quest: {}", content.quests[q].title));
+            self.say(trf(
+                "New quest: {quest}",
+                &[("quest", &content.quests[q].title)],
+            ));
             self.emit(EventKind::QuestStarted(q.to_string()));
         }
     }
@@ -554,17 +603,23 @@ impl GameState {
         }
         let def = content.quests[q].clone();
         self.quests.entry(q.to_string()).or_default().phase = Some(QuestPhase::Done);
-        self.say(format!("Quest complete: {}", def.title));
+        self.say(trf("Quest complete: {quest}", &[("quest", &def.title)]));
         if def.reward.gold > 0 {
             self.gold = self.gold.saturating_add(def.reward.gold);
-            self.say(format!("Received {} gold.", def.reward.gold));
+            self.say(trf(
+                "Received {gold} gold.",
+                &[("gold", &def.reward.gold.to_string())],
+            ));
         }
         for i in &def.reward.items {
             self.add_item(i, 1);
-            self.say(format!("Received {}.", content.item(i).name));
+            self.say(trf("Received {item}.", &[("item", &content.item(i).name)]));
         }
         if def.reward.xp > 0 {
-            self.say(format!("The party gains {} experience.", def.reward.xp));
+            self.say(trf(
+                "The party gains {xp} experience.",
+                &[("xp", &def.reward.xp.to_string())],
+            ));
             self.award_xp(u64::from(def.reward.xp), content);
         }
         let actions = def.reward.actions.clone();
@@ -594,20 +649,21 @@ impl GameState {
         self.party.push(c);
         if self.active.len() < PARTY_SIZE {
             self.active.push(id.to_string());
-            self.say(format!("{name} joined the party!"));
+            self.say(trf("{name} joined the party!", &[("name", &name)]));
         } else {
-            self.say(format!(
-                "{name} joined you and waits in reserve. Change the formation from the Party menu."
+            self.say(trf(
+                "{name} joined you and waits in reserve. Change the formation from the Party menu.",
+                &[("name", &name)],
             ));
         }
         self.emit(EventKind::CompanionJoined(id.to_string()));
     }
 
     /// Record kills and quest progress after a won battle.
-    pub fn record_defeat(&mut self, enemy: &str, region: &str, content: &Content) {
+    pub fn record_defeat(&mut self, enemy: &str, map: &str, content: &Content) {
         let e = self.bestiary.entry(enemy.to_string()).or_default();
         e.defeated += 1;
-        e.regions.insert(region.to_string());
+        e.regions.insert(map.to_string());
         let count = e.defeated;
         if content.enemies.get(enemy).is_some_and(|d| d.boss) {
             self.emit(EventKind::BossDefeated(enemy.to_string()));
@@ -689,7 +745,7 @@ impl GameState {
             let def = &content.quests[&q];
             if !def.fail_when.is_empty() && def.fail_when.iter().any(|c| self.check(c, content)) {
                 self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Failed);
-                self.say(format!("Quest failed: {}", def.title));
+                self.say(trf("Quest failed: {quest}", &[("quest", &def.title)]));
                 self.emit(EventKind::QuestFailed(q.clone()));
                 continue;
             }
@@ -699,7 +755,7 @@ impl GameState {
                     > started + u64::from(def.deadline_days) * super::time::MINUTES_PER_DAY
                 {
                     self.quests.get_mut(&q).unwrap().phase = Some(QuestPhase::Expired);
-                    self.say(format!("Quest expired: {}", def.title));
+                    self.say(trf("Quest expired: {quest}", &[("quest", &def.title)]));
                     self.emit(EventKind::QuestFailed(q.clone()));
                 }
             }

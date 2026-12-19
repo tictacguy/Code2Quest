@@ -4,12 +4,16 @@
 //! ignored: a missing sprite, an unknown item in a shop, a dialogue that jumps to a node that
 //! does not exist, an action with a typo.
 
+pub mod anim;
 pub mod defs;
 pub mod formulas;
+pub mod overlay;
 pub mod script;
 
 use crate::assets::Assets;
+use crate::lang::Lang;
 use crate::render::Art;
+pub use anim::Anim;
 pub use defs::*;
 pub use formulas::Formulas;
 use serde::Deserialize;
@@ -40,6 +44,11 @@ impl MapData {
             Some(self.tiles[(y * self.width + x) as usize])
         }
     }
+
+    /// The zone at a tile: the last one listed that covers it.
+    pub fn zone_at(&self, x: i32, y: i32) -> Option<&Zone> {
+        self.def.zones.iter().rev().find(|z| z.contains(x, y))
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -52,6 +61,8 @@ pub struct Content {
     pub enemies: BTreeMap<String, EnemyDef>,
     pub encounters: BTreeMap<String, EncounterTable>,
     pub tiles: Vec<TileDef>,
+    /// How tile sprites move, by sprite name (`[anim.<sprite>]` in tiles.toml).
+    pub anims: BTreeMap<String, Anim>,
     pub tile_index: BTreeMap<String, usize>,
     pub maps: BTreeMap<String, MapData>,
     pub npcs: BTreeMap<String, NpcDef>,
@@ -67,8 +78,67 @@ pub struct Content {
     pub world_events: Vec<WorldEventDef>,
     pub formulas: Formulas,
     pub start: StartDef,
+    /// `data/save_moves.toml`: which layout the maps are in, and where saves made on an
+    /// older one go.
+    pub layout: Layout,
     /// Chapters in order, numbered from 1.
     pub chapters: Vec<ChapterDef>,
+    /// Problems that do not stop the game, printed by `--check`.
+    pub warnings: Vec<String>,
+    /// The language the text was loaded in.
+    pub lang: Lang,
+    /// Texts the player reads that are still in English in this language.
+    pub untranslated: usize,
+}
+
+/// The maps' layout. When a map is redrawn so that old positions no longer mean the same
+/// place, `layout` goes up and each [`Move`] says where a party saved on the old layout lands.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Layout {
+    #[serde(default = "first_layout")]
+    pub layout: u32,
+    #[serde(default, rename = "move")]
+    pub moves: Vec<Move>,
+}
+
+fn first_layout() -> u32 {
+    1
+}
+
+impl Default for Layout {
+    fn default() -> Self {
+        Layout {
+            layout: first_layout(),
+            moves: Vec::new(),
+        }
+    }
+}
+
+/// A party saved inside `from` (x0, y0, x1, y1, inclusive) on `map`, on a layout before
+/// `layout`, moves to `to` on the same map.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Move {
+    pub map: String,
+    pub from: [i32; 4],
+    pub to: (i32, i32),
+    /// The layout this move leads to; the file's own when not set.
+    #[serde(default)]
+    pub layout: Option<u32>,
+}
+
+impl Layout {
+    /// The moves in the order they apply, each with the layout it leads to.
+    pub fn steps(&self) -> Vec<(u32, &Move)> {
+        let mut steps: Vec<(u32, &Move)> = self
+            .moves
+            .iter()
+            .map(|m| (m.layout.unwrap_or(self.layout), m))
+            .collect();
+        steps.sort_by_key(|(l, _)| *l);
+        steps
+    }
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -81,6 +151,16 @@ pub struct StartDef {
     pub items: Vec<String>,
     /// Game time at the start, in minutes since day 1 00:00.
     pub minute: u32,
+}
+
+/// `data/tiles.toml`: the tiles, then how their sprites move.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TilesFile {
+    #[serde(default)]
+    tile: Vec<TileDef>,
+    #[serde(default)]
+    anim: BTreeMap<String, anim::AnimDef>,
 }
 
 #[derive(Deserialize)]
@@ -110,6 +190,43 @@ struct ListFile<T> {
     entries: Vec<T>,
 }
 
+/// The English file at `path` with its translation laid over it, as text to read; `None` to
+/// read the English as it is. Counts the texts left in English.
+fn translate(
+    path: &str,
+    english: &str,
+    over: Option<&str>,
+    prefix: &str,
+    untranslated: &mut usize,
+    errors: &mut Vec<String>,
+) -> Option<String> {
+    // A file that does not parse is reported when it is read.
+    let mut base: toml::Value = toml::from_str(english).ok()?;
+    let total = overlay::count_texts(&base);
+    let Some(over) = over else {
+        *untranslated += total;
+        return None;
+    };
+    let over_path = format!("{prefix}{}", path.trim_start_matches("data/"));
+    let over: toml::Value = match toml::from_str(over) {
+        Ok(v) => v,
+        Err(e) => {
+            errors.push(format!("{over_path}: {e}"));
+            *untranslated += total;
+            return None;
+        }
+    };
+    let done = overlay::apply(&mut base, over, &over_path, errors);
+    *untranslated += total.saturating_sub(done);
+    match toml::to_string(&base) {
+        Ok(text) => Some(text),
+        Err(e) => {
+            errors.push(format!("{over_path}: {e}"));
+            None
+        }
+    }
+}
+
 fn parse_list<T: for<'de> Deserialize<'de>>(
     path: &str,
     text: &str,
@@ -127,6 +244,39 @@ fn parse_list<T: for<'de> Deserialize<'de>>(
 impl Content {
     pub fn tile(&self, idx: usize) -> &TileDef {
         &self.tiles[idx]
+    }
+
+    /// Whether the party can stand at (`x`, `y`) of a grid whose tiles `tile_at` gives. That is
+    /// the tile's `walk`, except under a roof: only its top row (no roof above it) can be
+    /// walked, as the way behind the house, and the rows below block, so a house is as deep
+    /// as it looks. The one rule for the game and the reachability tests.
+    pub fn walk_at(&self, tile_at: impl Fn(i32, i32) -> Option<usize>, x: i32, y: i32) -> bool {
+        let Some(t) = tile_at(x, y) else {
+            return false;
+        };
+        let roof = |t: usize| self.tile(t).autotile == Some(Autotile::Roof);
+        self.tile(t).walk && !(roof(t) && tile_at(x, y - 1).is_some_and(roof))
+    }
+
+    /// The hero's recolour for a look: for each appearance part, in file order, the option
+    /// `pick(part)` chooses among that part's options (0 is the default).
+    pub fn look(&self, pick: impl Fn(&str) -> usize) -> Vec<(char, char)> {
+        let mut parts: Vec<&str> = Vec::new();
+        for a in &self.appearances {
+            if !parts.contains(&a.part.as_str()) {
+                parts.push(&a.part);
+            }
+        }
+        parts
+            .into_iter()
+            .filter_map(|part| {
+                self.appearances
+                    .iter()
+                    .filter(|a| a.part == part)
+                    .nth(pick(part))
+            })
+            .flat_map(|a| a.recolor.iter().copied())
+            .collect()
     }
 
     pub fn class(&self, id: &str) -> Option<&ClassDef> {
@@ -165,14 +315,54 @@ impl Content {
             .unwrap_or_else(|| panic!("unknown map {id} (content was validated)"))
     }
 
-    /// Load and validate all content. `art` is used to check sprite references.
+    /// Load and validate all content, in English. `art` is used to check sprite references.
     pub fn load(assets: &Assets, art: &Art) -> Result<Content, Vec<String>> {
+        Self::load_lang(assets, art, Lang::En)
+    }
+
+    /// Load and validate all content with its text in `lang`: each file under
+    /// `data/lang/<code>/` is laid over its English file first (see [`overlay`]).
+    pub fn load_lang(assets: &Assets, art: &Art, lang: Lang) -> Result<Content, Vec<String>> {
         let mut errors = Vec::new();
-        let mut c = Content::default();
+        let mut c = Content {
+            lang,
+            ..Content::default()
+        };
+        let prefix = format!("data/lang/{}/", lang.code());
+        if lang != Lang::En {
+            for (path, _) in assets.under(&prefix, ".toml") {
+                let rel = &path[prefix.len()..];
+                if rel != "ui.toml" && assets.get(&format!("data/{rel}")).is_none() {
+                    errors.push(format!("{path}: there is no data/{rel} to translate"));
+                }
+            }
+        }
 
         let mut raw_maps = Vec::new();
+        let mut anims = BTreeMap::new();
         for (path, text) in assets.under("data/", ".toml") {
+            if path.starts_with("data/lang/") {
+                continue;
+            }
             let name = path.trim_start_matches("data/");
+            let translated;
+            let text = match lang {
+                Lang::En => text,
+                _ => match translate(
+                    path,
+                    text,
+                    assets.get(&format!("{prefix}{name}")),
+                    &prefix,
+                    &mut c.untranslated,
+                    &mut errors,
+                ) {
+                    Some(t) => {
+                        translated = t;
+                        translated.as_str()
+                    }
+                    None => text,
+                },
+            };
             let folder = name.split('/').next().unwrap_or("");
             match (folder, name) {
                 (_, "classes.toml") => {
@@ -221,9 +411,13 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
-                (_, "tiles.toml") => c
-                    .tiles
-                    .extend(parse_list::<TileDef>(path, text, &mut errors)),
+                (_, "tiles.toml") => match toml::from_str::<TilesFile>(text) {
+                    Ok(f) => {
+                        c.tiles.extend(f.tile);
+                        anims.extend(f.anim);
+                    }
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
                 ("maps", _) => match toml::from_str::<MapFile>(text) {
                     Ok(m) => raw_maps.push((path.to_string(), m)),
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -281,6 +475,10 @@ impl Content {
                     Ok(s) => c.start = s,
                     Err(e) => errors.push(format!("{path}: {e}")),
                 },
+                (_, "save_moves.toml") => match toml::from_str::<Layout>(text) {
+                    Ok(l) => c.layout = l,
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
                 _ => errors.push(format!("{path}: not a known content file")),
             }
         }
@@ -302,6 +500,9 @@ impl Content {
         }
 
         c.validate(art, &mut errors);
+        c.anims = anim::resolve(&anims, &c.tiles, art, &mut errors);
+        c.warnings = c.appearance_warnings(art);
+        c.warnings.extend(c.biome_warnings(art));
         if errors.is_empty() {
             Ok(c)
         } else {
@@ -326,6 +527,18 @@ impl Content {
             for r in &cl.runes {
                 if self.rune(r).is_none() {
                     err(format!("class {}: unknown rune {r}", cl.id));
+                }
+            }
+            if let Some(name) = &cl.sprite {
+                match art.sprite(name) {
+                    None => err(format!("class {}: no sprite {name}", cl.id)),
+                    Some(sp) => {
+                        for f in PERSON_FRAMES {
+                            if sp.frame(f).is_none() {
+                                err(format!("class {}: sprite {name} has no frame {f}", cl.id));
+                            }
+                        }
+                    }
                 }
             }
             for g in &cl.starting_gear {
@@ -439,11 +652,15 @@ impl Content {
                         ));
                     }
                 }
-                if t.layer == Layer::Ground && (sp.width != 16 || sp.height != 16) {
-                    err(format!("tile {}: ground sprites are 16x16", t.id));
-                }
-                if t.layer == Layer::Floor && (sp.width != 16 || sp.height != 16) {
-                    err(format!("tile {}: floor sprites are 16x16", t.id));
+                // Ground and floor textures wrap by world pixel, so any multiple of 16 up to 128.
+                let wraps = |n: usize| n.is_multiple_of(16) && (16..=128).contains(&n);
+                for (layer, what) in [(Layer::Ground, "ground"), (Layer::Floor, "floor")] {
+                    if t.layer == layer && !(wraps(sp.width) && wraps(sp.height)) {
+                        err(format!(
+                            "tile {}: {what} sprites are a multiple of 16 pixels a side, up to 128",
+                            t.id
+                        ));
+                    }
                 }
             }
             if t.layer == Layer::Floor && !t.walk {
@@ -470,9 +687,23 @@ impl Content {
             }
         }
         for s in self.shops.values() {
+            let mut seen = BTreeSet::new();
             for i in &s.items {
                 if !self.items.contains_key(i) {
                     err(format!("shop {}: unknown item {i}", s.id));
+                }
+                if !seen.insert(i) {
+                    err(format!("shop {}: {i} is listed twice", s.id));
+                }
+            }
+            for (i, conds) in &s.when {
+                if conds.is_empty() {
+                    err(format!("shop {}: {i}: an empty when", s.id));
+                }
+                for c in conds {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("shop {}: {i}: {e}", s.id));
+                    }
                 }
             }
         }
@@ -563,6 +794,101 @@ impl Content {
             {
                 err(format!("map {id}: unknown encounter table {enc}"));
             }
+            if m.def.generator.is_some() && !m.def.zones.is_empty() {
+                err(format!("map {id}: a generated floor has no zones"));
+            }
+            let mut zone_ids = BTreeSet::new();
+            for z in &m.def.zones {
+                if !zone_ids.insert(&z.id) {
+                    err(format!("map {id}: zone {} appears twice", z.id));
+                }
+                if z.name.trim().is_empty() {
+                    err(format!("map {id}: zone {} has no name", z.id));
+                }
+                if let Some(enc) = &z.encounters
+                    && !self.encounters.contains_key(enc)
+                {
+                    err(format!(
+                        "map {id}: zone {}: unknown encounter table {enc}",
+                        z.id
+                    ));
+                }
+                if z.area.is_empty() {
+                    err(format!("map {id}: zone {} covers nothing", z.id));
+                }
+                for &[x0, y0, x1, y1] in &z.area {
+                    if x0 > x1 || y0 > y1 || !in_bounds((x0, y0)) || !in_bounds((x1, y1)) {
+                        err(format!(
+                            "map {id}: zone {}: [{x0}, {y0}, {x1}, {y1}] is not a rectangle \
+                             inside the map, top-left corner first",
+                            z.id
+                        ));
+                    }
+                }
+            }
+            if m.def.generator.is_some() && !(m.def.levers.is_empty() && m.def.secrets.is_empty()) {
+                err(format!(
+                    "map {id}: a generated floor has its own cracked wall, no levers or secrets"
+                ));
+            }
+            // Levers and secrets each want a tile of their own: Confirm finds one thing there.
+            let mut taken: BTreeSet<(i32, i32)> = m.def.signs.iter().map(|x| x.at).collect();
+            taken.extend(m.def.chests.iter().map(|c| c.at));
+            let mut claim = |what: String, at: (i32, i32)| {
+                if !in_bounds(at) {
+                    err(format!("map {id}: {what} at {at:?} is outside the map"));
+                } else if !taken.insert(at) {
+                    err(format!(
+                        "map {id}: {what} at {at:?} shares its tile with something else"
+                    ));
+                }
+            };
+            for l in &m.def.levers {
+                claim(format!("lever {}", l.flag), l.at);
+            }
+            for sc in &m.def.secrets {
+                claim(format!("secret {}", sc.id), sc.at);
+            }
+            let mut secret_ids = BTreeSet::new();
+            for l in &m.def.levers {
+                if l.flag.trim().is_empty() {
+                    err(format!("map {id}: a lever at {:?} has no flag", l.at));
+                }
+                for t in [&l.off, &l.on] {
+                    if !self.tile_index.contains_key(t) {
+                        err(format!("map {id}: lever {}: unknown tile {t}", l.flag));
+                    }
+                }
+                for c in &l.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: lever {}: {e}", l.flag));
+                    }
+                }
+            }
+            for sc in &m.def.secrets {
+                if !secret_ids.insert(&sc.id) {
+                    err(format!("map {id}: secret {} appears twice", sc.id));
+                }
+                if !self.tile_index.contains_key(&sc.tile) {
+                    err(format!(
+                        "map {id}: secret {}: unknown tile {}",
+                        sc.id, sc.tile
+                    ));
+                }
+                for c in &sc.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: secret {}: {e}", sc.id));
+                    }
+                }
+            }
+            if let Some(b) = &m.def.biome
+                && !art.biomes.contains_key(b)
+            {
+                err(format!(
+                    "map {id}: unknown biome {b} (no {}{b}.toml)",
+                    crate::render::BIOMES
+                ));
+            }
             if m.def.generator.is_none() {
                 for w in &m.def.warps {
                     if !in_bounds(w.at) {
@@ -583,10 +909,7 @@ impl Content {
                     None => err(format!("map {id}: warp to unknown map {}", w.to)),
                     Some(t) => {
                         if t.def.generator.is_none() {
-                            let ok = t
-                                .tile_at(w.pos.0, w.pos.1)
-                                .map(|ti| self.tiles[ti].walk)
-                                .unwrap_or(false);
+                            let ok = self.walk_at(|x, y| t.tile_at(x, y), w.pos.0, w.pos.1);
                             if !ok {
                                 err(format!(
                                     "map {id}: warp lands on a blocked tile {:?} in {}",
@@ -680,10 +1003,7 @@ impl Content {
             match self.maps.get(&self.start.map) {
                 None => err(format!("start: unknown map {}", self.start.map)),
                 Some(m) => {
-                    if m.tile_at(self.start.pos.0, self.start.pos.1)
-                        .map(|t| !self.tiles[t].walk)
-                        .unwrap_or(true)
-                    {
+                    if !self.walk_at(|x, y| m.tile_at(x, y), self.start.pos.0, self.start.pos.1) {
                         err("start: position is not walkable".into());
                     }
                 }
@@ -695,6 +1015,36 @@ impl Content {
         for i in &self.start.items {
             if !self.items.contains_key(i) {
                 err(format!("start: unknown item {i}"));
+            }
+        }
+        if !(0.0..=0.95).contains(&self.formulas.escape_min) {
+            err(format!(
+                "formulas: escape_min {} is not between 0 and 0.95",
+                self.formulas.escape_min
+            ));
+        }
+        if self.layout.layout < 1 {
+            err("save_moves: layout starts at 1".into());
+        }
+        for (to, m) in self.layout.steps() {
+            let at = format!("save_moves: move on {} from {:?}", m.map, m.from);
+            if !(2..=self.layout.layout).contains(&to) {
+                err(format!(
+                    "{at}: layout {to} is not between 2 and the file's {}",
+                    self.layout.layout
+                ));
+            }
+            let [x0, y0, x1, y1] = m.from;
+            if x0 > x1 || y0 > y1 {
+                err(format!("{at}: the corners are the wrong way round"));
+            }
+            match self.maps.get(&m.map) {
+                None => err(format!("{at}: unknown map")),
+                Some(map) => {
+                    if !self.walk_at(|x, y| map.tile_at(x, y), m.to.0, m.to.1) {
+                        err(format!("{at}: lands on {:?}, not a walkable tile", m.to));
+                    }
+                }
             }
         }
         if let Some(t) = &art.title {
@@ -735,6 +1085,76 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Biome and night colours no tile shows: a key a biome or a night recolours that no tile
+    /// sprite, alternative, decal or edge uses. People never take those colours, so only tiles
+    /// count.
+    fn biome_warnings(&self, art: &Art) -> Vec<String> {
+        let mut used = BTreeSet::new();
+        for t in &self.tiles {
+            let names = std::iter::once(&t.sprite)
+                .chain(&t.alt)
+                .chain(t.decals.iter().map(|(d, _)| d));
+            for sp in names.filter_map(|n| art.sprite(n)) {
+                used.extend(
+                    sp.frames
+                        .iter()
+                        .flat_map(|f| f.pixels.iter().flatten().copied()),
+                );
+            }
+            used.extend(t.edge.and_then(|k| art.palette.index(k)));
+        }
+        let mut out = Vec::new();
+        for (id, b) in &art.biomes {
+            for k in &b.keys {
+                if art.palette.index(*k).is_some_and(|i| !used.contains(&i)) {
+                    out.push(format!("biome {id}: no tile uses key {k:?}"));
+                }
+            }
+        }
+        for ((hour, id), tone) in &art.tones {
+            for (i, _) in &tone.keys {
+                if !used.contains(i) {
+                    let k = art.palette.key_of(*i);
+                    out.push(format!("{} {id}: no tile uses key {k:?}", hour.name()));
+                }
+            }
+        }
+        out
+    }
+
+    /// Appearance choices that would change nothing on a class's hero sprite: none of the
+    /// colours they replace are in it. Every hero sprite should use the same palette keys for
+    /// hair, skin and clothes.
+    fn appearance_warnings(&self, art: &Art) -> Vec<String> {
+        let mut out = Vec::new();
+        for cl in &self.classes {
+            let name = cl.hero_sprite();
+            let Some(sp) = art.sprite(name) else {
+                continue;
+            };
+            let used: BTreeSet<u8> = sp
+                .frames
+                .iter()
+                .flat_map(|f| f.pixels.iter().flatten().copied())
+                .collect();
+            for a in &self.appearances {
+                let shown = a
+                    .recolor
+                    .iter()
+                    .any(|(from, _)| art.palette.index(*from).is_some_and(|i| used.contains(&i)));
+                if !a.recolor.is_empty() && !shown {
+                    let keys: String = a.recolor.iter().map(|(from, _)| *from).collect();
+                    out.push(format!(
+                        "class {}: sprite {name} has none of the colours {keys:?} that {} {} \
+                         replaces, so that choice changes nothing",
+                        cl.id, a.part, a.id
+                    ));
+                }
+            }
+        }
+        out
     }
 
     /// Factions and regional events.

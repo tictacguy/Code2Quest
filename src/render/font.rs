@@ -1,5 +1,5 @@
-//! A 5x8 bitmap font (5x7 plus one descender row), used only to turn terminal buffers into
-//! PNG screenshots. The game itself prints text with the terminal's own font.
+//! A 5x8 bitmap font (5x7 plus one descender row). It draws every character of the cell grid,
+//! in the browser and in PNG screenshots alike.
 
 pub const GLYPH_W: usize = 5;
 pub const GLYPH_H: usize = 8;
@@ -647,23 +647,79 @@ const GLYPHS: &[(char, [&str; 8])] = &[
             ".....", ".....", ".....", "..#..", ".....", ".....", ".....", ".....",
         ],
     ),
+    // Italian accents sit in the two rows above the lowercase letters.
+    (
+        'à',
+        [
+            ".#...", "..#..", ".###.", "....#", ".####", "#...#", ".####", ".....",
+        ],
+    ),
+    (
+        'è',
+        [
+            ".#...", "..#..", ".###.", "#...#", "#####", "#....", ".####", ".....",
+        ],
+    ),
+    (
+        'é',
+        [
+            "...#.", "..#..", ".###.", "#...#", "#####", "#....", ".####", ".....",
+        ],
+    ),
+    (
+        'ì',
+        [
+            "#....", ".#...", ".##..", "..#..", "..#..", "..#..", ".###.", ".....",
+        ],
+    ),
+    (
+        'ò',
+        [
+            ".#...", "..#..", ".###.", "#...#", "#...#", "#...#", ".###.", ".....",
+        ],
+    ),
+    (
+        'ù',
+        [
+            ".#...", "..#..", "#...#", "#...#", "#...#", "#..##", ".##.#", ".....",
+        ],
+    ),
+    // The capital E is one row shorter to leave room for its accent.
+    (
+        'È',
+        [
+            "..#..", "#####", "#....", "####.", "#....", "#....", "#####", ".....",
+        ],
+    ),
+    (
+        'É',
+        [
+            "...#.", "#####", "#....", "####.", "#....", "#....", "#####", ".....",
+        ],
+    ),
 ];
 
-/// The 5x8 bitmap for a character, if the font has one. Accented letters fall back to their
-/// base letter.
+/// The 5x8 bitmap for a character, if the font has one. Accented letters the font does not
+/// draw fall back to their base letter.
 pub fn glyph(ch: char) -> Option<[&'static str; 8]> {
+    let find = |c: char| GLYPHS.iter().find(|(g, _)| *g == c).map(|(_, rows)| *rows);
+    if let Some(rows) = find(ch) {
+        return Some(rows);
+    }
     let base = match ch {
         'à' | 'á' | 'â' | 'ä' => 'a',
         'è' | 'é' | 'ê' | 'ë' => 'e',
         'ì' | 'í' | 'î' | 'ï' => 'i',
         'ò' | 'ó' | 'ô' | 'ö' => 'o',
         'ù' | 'ú' | 'û' | 'ü' => 'u',
-        other => other,
+        'À' | 'Á' => 'A',
+        'È' | 'É' => 'E',
+        'Ì' | 'Í' => 'I',
+        'Ò' | 'Ó' => 'O',
+        'Ù' | 'Ú' => 'U',
+        _ => return None,
     };
-    GLYPHS
-        .iter()
-        .find(|(c, _)| *c == base)
-        .map(|(_, rows)| *rows)
+    find(base)
 }
 
 #[cfg(test)]
@@ -679,6 +735,19 @@ mod tests {
         }
         for c in (b'!'..=b'~').map(char::from) {
             assert!(glyph(c).is_some(), "missing glyph {c:?}");
+        }
+        // Italian needs its own accents, not the bare letters.
+        for (c, base) in [
+            ('à', 'a'),
+            ('è', 'e'),
+            ('é', 'e'),
+            ('ì', 'i'),
+            ('ò', 'o'),
+            ('ù', 'u'),
+            ('È', 'E'),
+            ('É', 'E'),
+        ] {
+            assert_ne!(glyph(c), glyph(base), "{c:?} has no accent");
         }
     }
 }

@@ -2,11 +2,11 @@
 //! finding secret walls, map triggers, warps and random encounters.
 
 use super::{App, Card, CardKind, Flow, Mode, STEP_FRAMES, Walk, menu, talk::Talk};
-use crate::content::MapKind;
-use crate::field::{Step, secret_flag};
+use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
 use crate::input::Act;
-use crate::key::{KeyCode, KeyEvent, KeyEventKind};
+use crate::key::{KeyEvent, KeyEventKind};
+use crate::lang::tr;
 
 /// The walking direction of an action, if it is one.
 pub fn dir_of(act: Option<Act>) -> Option<Dir> {
@@ -24,9 +24,8 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         return Flow::Close;
     }
     let dir = dir_of(act);
-    // With key releases reported, the held key drives walking; its repeats would only queue
-    // steps that outlast the key.
-    if dir.is_some() && app.releases && key.kind == KeyEventKind::Repeat {
+    // The held key drives walking; its repeats would only queue steps that outlast the key.
+    if dir.is_some() && key.kind == KeyEventKind::Repeat {
         return Flow::Stay;
     }
     if let Some(d) = dir {
@@ -66,12 +65,6 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
             .push(Mode::Menu(Box::new(menu::Menu::open(app, p))));
         return Flow::Stay;
     }
-    // Zoom without a menu trip.
-    if let KeyCode::Char(c @ ('+' | '-')) = key.code {
-        let mut s = app.ctx.settings.clone();
-        s.zoom = if c == '+' { "large" } else { "compact" }.into();
-        app.ctx.set_settings(s);
-    }
     Flow::Stay
 }
 
@@ -80,22 +73,21 @@ pub fn help_card(app: &App) -> Card {
     let row = |a: Act, what: &str| format!("{:<10} {what}", k.label(a));
     Card::new(
         CardKind::Help,
-        "Keys",
+        tr("Keys"),
         vec![
-            "Arrows or WASD  walk".into(),
-            row(Act::Confirm, "talk, open, confirm"),
-            row(Act::Cancel, "back"),
-            row(Act::Menu, "menu"),
-            row(Act::Inventory, "items"),
-            row(Act::Character, "status"),
-            row(Act::Party, "formation"),
-            row(Act::Map, "map"),
-            row(Act::Journal, "quests"),
-            row(Act::Codex, "codex"),
-            row(Act::Bestiary, "bestiary"),
-            row(Act::Save, "save"),
-            "+ / -      zoom".into(),
-            "Ctrl+C     save and quit".into(),
+            tr("Arrows or WASD  walk").into(),
+            row(Act::Confirm, tr("talk, open, confirm")),
+            row(Act::Cancel, tr("back")),
+            row(Act::Menu, tr("menu")),
+            row(Act::Inventory, tr("items")),
+            row(Act::Character, tr("status")),
+            row(Act::Party, tr("formation")),
+            row(Act::Map, tr("map")),
+            row(Act::Journal, tr("quests")),
+            row(Act::Codex, tr("codex")),
+            row(Act::Bestiary, tr("bestiary")),
+            row(Act::Save, tr("save")),
+            format!("{:<10} {}", "Ctrl+C", tr("save and quit")),
         ],
     )
 }
@@ -130,6 +122,7 @@ pub fn tick(app: &mut App) -> Flow {
     let Some(s) = app.session.as_mut() else {
         return Flow::Close;
     };
+    s.run_clock();
     let player = (s.g.x, s.g.y);
     s.field.tick_npcs(&mut s.ui_rng, player, content);
     let Some(w) = s.walk.as_mut() else {
@@ -143,7 +136,7 @@ pub fn tick(app: &mut App) -> Flow {
     s.walk = None;
     after_step(app, then);
     // Keep walking while a direction is held: a key pressed during the step, or the key
-    // still down when the terminal reports releases.
+    // still down.
     let s = app.session.as_mut().unwrap();
     let next = s.queued.take().or_else(|| app.held_dir());
     if let Some(d) = next
@@ -157,12 +150,6 @@ pub fn tick(app: &mut App) -> Flow {
 fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
-    let minutes = if s.field.kind == MapKind::Overworld {
-        4
-    } else {
-        1
-    };
-    s.g.time.advance(minutes);
     if let Some((m, x, y)) = then {
         app.warp(&m, x, y);
         return;
@@ -254,18 +241,18 @@ fn interact(app: &mut App) {
     if let Some(chest) = s.field.chest_at(fx, fy).cloned() {
         if s.g.chests.contains(&chest.id) {
             if !chest.hidden {
-                app.show_lines(vec!["The chest is empty.".into()]);
+                app.show_lines(vec![tr("The chest is empty.").into()]);
             }
             return;
         }
         let mut lines = Vec::new();
         if chest.hidden {
-            lines.push("You find something tucked away here!".to_string());
+            lines.push(tr("You find something tucked away here!").to_string());
         } else {
-            lines.push("You open the chest.".to_string());
+            lines.push(tr("You open the chest.").to_string());
         }
         if chest.item.is_none() && chest.gold == 0 {
-            lines.push("It's empty.".into());
+            lines.push(tr("It's empty.").into());
         }
         let reqs =
             s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
@@ -273,6 +260,60 @@ fn interact(app: &mut App) {
         s.g.update_quests(content);
         lines.extend(s.take_messages());
         app.run_requests(reqs);
+        app.show_lines(lines);
+        return;
+    }
+
+    // A lever: pulled, it sets its flag; pushed back, it clears it.
+    if let Some(lever) = s.field.lever_at(content, fx, fy) {
+        let on = s.g.flags.contains(&lever.flag);
+        let lines = if on && lever.once {
+            vec![tr("The lever will not move back.").to_string()]
+        } else if !s.g.check_all(&lever.when, content) {
+            if lever.blocked.is_empty() {
+                vec![tr("The lever will not move.").to_string()]
+            } else {
+                lever.blocked.clone()
+            }
+        } else {
+            let text = if on { &lever.text_off } else { &lever.text };
+            let mut lines = if !text.is_empty() {
+                text.clone()
+            } else if on {
+                vec![tr("You push the lever back.").to_string()]
+            } else {
+                vec![tr("You pull the lever.").to_string()]
+            };
+            if on {
+                s.g.flags.remove(&lever.flag);
+            } else {
+                s.g.flags.insert(lever.flag.clone());
+            }
+            s.g.update_quests(content);
+            s.field.refresh(&s.g, content);
+            lines.extend(s.take_messages());
+            lines
+        };
+        app.show_lines(lines);
+        return;
+    }
+
+    // A hidden passage on a drawn map, while it can be found.
+    if let Some(secret) = s.field.secret_at(content, fx, fy)
+        && s.g.check_all(&secret.when, content)
+        && s.g.flags.insert(found_flag(&s.field.map_id, &secret.id))
+    {
+        let mut lines = if secret.text.is_empty() {
+            vec![
+                tr("The cracked stone gives way under your hand.").to_string(),
+                tr("A narrow passage opens in the wall!").to_string(),
+            ]
+        } else {
+            secret.text.clone()
+        };
+        s.g.update_quests(content);
+        s.field.refresh(&s.g, content);
+        lines.extend(s.take_messages());
         app.show_lines(lines);
         return;
     }
@@ -285,8 +326,8 @@ fn interact(app: &mut App) {
         if s.g.flags.insert(flag) {
             s.field.refresh(&s.g, content);
             app.show_lines(vec![
-                "The cracked stone gives way under your hand.".into(),
-                "A narrow passage opens in the wall!".into(),
+                tr("The cracked stone gives way under your hand.").into(),
+                tr("A narrow passage opens in the wall!").into(),
             ]);
         }
     }

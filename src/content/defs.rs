@@ -1,6 +1,7 @@
 //! Content definitions, read from the TOML files under `data/`. These are authoritative
 //! design data: identity, numbers, text. Runtime state lives in `game`.
 
+use crate::lang::tr;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -81,22 +82,22 @@ impl Attr {
     ];
     pub fn short(self) -> &'static str {
         match self {
-            Attr::Str => "STR",
-            Attr::Dex => "DEX",
-            Attr::Con => "CON",
-            Attr::Int => "INT",
-            Attr::Wis => "WIS",
-            Attr::Luk => "LUK",
+            Attr::Str => tr("STR"),
+            Attr::Dex => tr("DEX"),
+            Attr::Con => tr("CON"),
+            Attr::Int => tr("INT"),
+            Attr::Wis => tr("WIS"),
+            Attr::Luk => tr("LUK"),
         }
     }
     pub fn long(self) -> &'static str {
         match self {
-            Attr::Str => "Strength",
-            Attr::Dex => "Dexterity",
-            Attr::Con => "Constitution",
-            Attr::Int => "Intelligence",
-            Attr::Wis => "Wisdom",
-            Attr::Luk => "Luck",
+            Attr::Str => tr("Strength"),
+            Attr::Dex => tr("Dexterity"),
+            Attr::Con => tr("Constitution"),
+            Attr::Int => tr("Intelligence"),
+            Attr::Wis => tr("Wisdom"),
+            Attr::Luk => tr("Luck"),
         }
     }
 }
@@ -169,6 +170,24 @@ pub struct ClassDef {
     /// Starting equipment item ids.
     #[serde(default)]
     pub starting_gear: Vec<String>,
+    /// The hero's sprite in this class; `hero` when not set.
+    #[serde(default)]
+    pub sprite: Option<String>,
+}
+
+/// The hero's sprite for a class without one of its own.
+pub const HERO_SPRITE: &str = "hero";
+
+/// The frames every person sprite needs: standing and stepping, facing each way.
+pub const PERSON_FRAMES: [&str; 8] = [
+    "down_0", "down_1", "up_0", "up_1", "left_0", "left_1", "right_0", "right_1",
+];
+
+impl ClassDef {
+    /// The sprite a hero of this class wears.
+    pub fn hero_sprite(&self) -> &str {
+        self.sprite.as_deref().unwrap_or(HERO_SPRITE)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -186,13 +205,13 @@ pub enum Element {
 impl Element {
     pub fn label(self) -> &'static str {
         match self {
-            Element::None => "none",
-            Element::Fire => "fire",
-            Element::Water => "water",
-            Element::Wind => "wind",
-            Element::Earth => "earth",
-            Element::Light => "light",
-            Element::Dark => "dark",
+            Element::None => tr("none"),
+            Element::Fire => tr("fire"),
+            Element::Water => tr("water"),
+            Element::Wind => tr("wind"),
+            Element::Earth => tr("earth"),
+            Element::Light => tr("light"),
+            Element::Dark => tr("dark"),
         }
     }
 }
@@ -219,22 +238,22 @@ impl Status {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Status::Poison => "Poisoned",
-            Status::Burn => "Burning",
-            Status::Sleep => "Asleep",
-            Status::Silence => "Silenced",
-            Status::Stun => "Stunned",
-            Status::Blind => "Blinded",
+            Status::Poison => tr("Poisoned"),
+            Status::Burn => tr("Burning"),
+            Status::Sleep => tr("Asleep"),
+            Status::Silence => tr("Silenced"),
+            Status::Stun => tr("Stunned"),
+            Status::Blind => tr("Blinded"),
         }
     }
     pub fn short(self) -> &'static str {
         match self {
-            Status::Poison => "PSN",
-            Status::Burn => "BRN",
-            Status::Sleep => "SLP",
-            Status::Silence => "SIL",
-            Status::Stun => "STN",
-            Status::Blind => "BLD",
+            Status::Poison => tr("PSN"),
+            Status::Burn => tr("BRN"),
+            Status::Sleep => tr("SLP"),
+            Status::Silence => tr("SIL"),
+            Status::Stun => tr("STN"),
+            Status::Blind => tr("BLD"),
         }
     }
     /// Poison stays after battle until cured; the others wear off.
@@ -256,10 +275,10 @@ pub enum BuffStat {
 impl BuffStat {
     pub fn label(self) -> &'static str {
         match self {
-            BuffStat::Attack => "attack",
-            BuffStat::Defense => "defence",
-            BuffStat::Magic => "magic",
-            BuffStat::Speed => "speed",
+            BuffStat::Attack => tr("attack"),
+            BuffStat::Defense => tr("defence"),
+            BuffStat::Magic => tr("magic"),
+            BuffStat::Speed => tr("speed"),
         }
     }
 }
@@ -410,11 +429,11 @@ impl Slot {
     ];
     pub fn label(self) -> &'static str {
         match self {
-            Slot::Weapon => "Weapon",
-            Slot::Body => "Body",
-            Slot::Head => "Head",
-            Slot::Shield => "Shield",
-            Slot::Accessory => "Charm",
+            Slot::Weapon => tr("Weapon"),
+            Slot::Body => tr("Body"),
+            Slot::Head => tr("Head"),
+            Slot::Shield => tr("Shield"),
+            Slot::Accessory => tr("Charm"),
         }
     }
 }
@@ -604,6 +623,28 @@ pub struct EncounterTable {
     pub backdrop: Option<String>,
 }
 
+impl EncounterTable {
+    /// The party level its battles are meant for: the strongest enemy of each daytime group,
+    /// averaged over how often the groups come, rounded. Night-only groups are left out, as
+    /// they are a risk taken on purpose.
+    pub fn level(&self, enemies: &BTreeMap<String, EnemyDef>) -> u32 {
+        let (mut sum, mut weight) = (0.0, 0.0);
+        for g in &self.groups {
+            let defs: Vec<&EnemyDef> = g.enemies.iter().filter_map(|e| enemies.get(e)).collect();
+            if defs.is_empty() || defs.iter().any(|e| e.night_only) {
+                continue;
+            }
+            let top = defs.iter().map(|e| e.level).max().unwrap_or(1);
+            sum += f64::from(top) * g.weight;
+            weight += g.weight;
+        }
+        if weight <= 0.0 {
+            return 1;
+        }
+        ((sum / weight).round() as u32).max(1)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TileDef {
@@ -740,6 +781,63 @@ pub struct Chest {
     pub hidden: bool,
 }
 
+/// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and
+/// conditions that name the flag do the rest (a gate, a sluice). Its own tile follows: `off`
+/// while the flag is clear, `on` while it is set.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Lever {
+    pub at: (i32, i32),
+    pub flag: String,
+    #[serde(default = "lever_off")]
+    pub off: String,
+    #[serde(default = "lever_on")]
+    pub on: String,
+    /// Once pulled it stays: it cannot be pushed back.
+    #[serde(default)]
+    pub once: bool,
+    /// Conditions to move it at all (a key, a quest); `blocked` says why not.
+    #[serde(default)]
+    pub when: Vec<String>,
+    #[serde(default)]
+    pub blocked: Vec<String>,
+    /// Shown when it is pulled, and when it is pushed back. Empty: a line of the game's own.
+    #[serde(default)]
+    pub text: Vec<String>,
+    #[serde(default)]
+    pub text_off: Vec<String>,
+}
+
+fn lever_off() -> String {
+    "lever_up".into()
+}
+
+fn lever_on() -> String {
+    "lever_down".into()
+}
+
+impl Lever {
+    pub fn tile(&self, on: bool) -> &str {
+        if on { &self.on } else { &self.off }
+    }
+}
+
+/// A hidden passage on a drawn map: examining the tile at `at` (a wall, a bush) while `when`
+/// holds finds it, which sets the flag `secret:<map>:<id>` and turns the tile into `tile` for
+/// good. Bound by id, so it stays found when the map is redrawn.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Secret {
+    pub id: String,
+    pub at: (i32, i32),
+    pub tile: String,
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// Shown when it is found. Empty: the lines of a cracked wall in the dungeons.
+    #[serde(default)]
+    pub text: Vec<String>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Sign {
@@ -804,6 +902,12 @@ pub struct MapFile {
     pub triggers: Vec<Trigger>,
     #[serde(default)]
     pub patches: Vec<Patch>,
+    /// Levers the party can pull, each setting a flag (see `Lever`).
+    #[serde(default)]
+    pub levers: Vec<Lever>,
+    /// Hidden passages found by examining a tile (see `Secret`).
+    #[serde(default)]
+    pub secrets: Vec<Secret>,
     /// Where you appear when you walk off the edge (towns go back to the overworld).
     #[serde(default)]
     pub exit: Option<Warp>,
@@ -814,6 +918,34 @@ pub struct MapFile {
     pub dark: bool,
     #[serde(default)]
     pub inn_return: Option<(i32, i32)>,
+    /// The palette its scenery is drawn with: `assets/palettes/<biome>.toml`. None: the base.
+    #[serde(default)]
+    pub biome: Option<String>,
+    /// Named parts of a drawn map, each with its own battles. A later zone lies over an
+    /// earlier one; outside every zone the map's `encounters` hold.
+    #[serde(default)]
+    pub zones: Vec<Zone>,
+}
+
+/// A named part of a map: a meadow, a marsh, the foot of the hills.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Zone {
+    pub id: String,
+    pub name: String,
+    /// Its encounter table, whose `backdrop` the battles here use. None: no battles here.
+    #[serde(default)]
+    pub encounters: Option<String>,
+    /// The rectangles it covers, each `[x0, y0, x1, y1]` with both corners inside.
+    pub area: Vec<[i32; 4]>,
+}
+
+impl Zone {
+    pub fn contains(&self, x: i32, y: i32) -> bool {
+        self.area
+            .iter()
+            .any(|&[x0, y0, x1, y1]| (x0..=x1).contains(&x) && (y0..=y1).contains(&y))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1029,15 +1161,72 @@ pub struct QuestDef {
     pub repeatable: bool,
 }
 
+/// A shop. In `items` an entry is an item id, or `{ item = "…", when = [...] }` for one that
+/// is only on sale once its conditions hold (better steel after a chapter, say).
 #[derive(Clone, Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(from = "ShopFile")]
 pub struct ShopDef {
     pub id: String,
     pub name: String,
     pub keeper: String,
+    /// Every item it can sell, in order.
     pub items: Vec<String>,
-    #[serde(default)]
+    /// The conditions of the items that wait for them.
+    pub when: BTreeMap<String, Vec<String>>,
     pub greeting: String,
+}
+
+impl ShopDef {
+    /// The items on sale now, by `check`, which tells whether a list of conditions holds.
+    pub fn stock(&self, check: impl Fn(&[String]) -> bool) -> Vec<String> {
+        self.items
+            .iter()
+            .filter(|i| self.when.get(*i).is_none_or(|w| check(w)))
+            .cloned()
+            .collect()
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShopFile {
+    id: String,
+    name: String,
+    keeper: String,
+    items: Vec<ShopEntry>,
+    #[serde(default)]
+    greeting: String,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum ShopEntry {
+    Item(String),
+    Gated { item: String, when: Vec<String> },
+}
+
+impl From<ShopFile> for ShopDef {
+    fn from(f: ShopFile) -> ShopDef {
+        let mut items = Vec::new();
+        let mut when = BTreeMap::new();
+        for e in f.items {
+            match e {
+                ShopEntry::Item(i) => items.push(i),
+                ShopEntry::Gated { item, when: w } => {
+                    when.insert(item.clone(), w);
+                    items.push(item);
+                }
+            }
+        }
+        ShopDef {
+            id: f.id,
+            name: f.name,
+            keeper: f.keeper,
+            items,
+            when,
+            greeting: f.greeting,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1084,7 +1273,10 @@ fn confirmed() -> String {
 pub struct FactionDef {
     pub id: String,
     pub name: String,
+    /// What sort of group it is, as an id (`village`, `warband`, ...).
     pub kind: String,
+    /// How the game describes it: "Goblin warband".
+    pub label: String,
     pub leader: String,
     /// The enemy whose defeat breaks the faction up.
     #[serde(default)]

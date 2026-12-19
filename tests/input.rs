@@ -1,19 +1,40 @@
 //! Holding a direction: the walk must follow the key, not the keyboard's repeat rate, and stop
 //! when the key goes up. Synthetic key events drive the real game in the village.
 
-use code2quest::app::{App, Ctx, REPEAT_WINDOW, STEP_FRAMES, bench};
+use code2quest::app::{App, Ctx, STEP_FRAMES, demo};
 use code2quest::game::state::Dir;
 use code2quest::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
-use code2quest::render::term::{Caps, ColorMode};
 
-fn village(releases: bool) -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
+fn village() -> App {
+    demo::village(Ctx::boot(None).expect("content loads"))
+}
+
+/// Put the hero at the west end of a straight cobble road, so a walk to the east does not
+/// depend on where the demo happens to stand. The road is `len` + 1 tiles long, and the tile
+/// below its second one is free too (a test may turn down there). Every tile is cobble (no
+/// encounters, exits or doors) and free to step on. No wandering NPC can reach the road or
+/// the rows above and below it, nor the tile below.
+fn clear_road(app: &mut App, len: i32) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let f = &s.field;
+    let reach = |x: i32, y: i32, margin: i32| {
+        f.npcs.iter().any(|n| {
+            (x - n.home.0).abs() <= n.wander + margin && (y - n.home.1).abs() <= n.wander + margin
+        })
     };
-    let mut app = bench::village(Ctx::boot(caps, None).expect("content loads"));
-    app.releases = releases;
-    app
+    let clear = |x: i32, y: i32, margin: i32| {
+        f.tile(x, y)
+            .is_some_and(|t| content.tiles[t].id == "cobble")
+            && f.walkable(x, y, content, &s.g)
+            && !reach(x, y, margin)
+    };
+    let at = (0..f.height)
+        .flat_map(|y| (0..f.width).map(move |x| (x, y)))
+        .find(|&(x, y)| (x..=x + len).all(|tx| clear(tx, y, 1)) && clear(x + 1, y + 1, 0))
+        .expect("no clear cobble road on the demo map: the input tests need one");
+    s.g.x = at.0;
+    s.g.y = at.1;
 }
 
 fn key(c: char, kind: KeyEventKind) -> KeyEvent {
@@ -38,7 +59,8 @@ fn ticks(app: &mut App, n: u32) {
 #[test]
 fn a_held_key_walks_at_the_game_pace_without_repeats() {
     // macOS press-and-hold sends no repeats for letter keys: only a press, later a release.
-    let mut app = village(true);
+    let mut app = village();
+    clear_road(&mut app, 6);
     let start = steps(&app);
     app.key(key('d', KeyEventKind::Press));
     ticks(&mut app, 4 * STEP_FRAMES);
@@ -55,7 +77,8 @@ fn a_held_key_walks_at_the_game_pace_without_repeats() {
 
 #[test]
 fn repeats_do_not_add_steps_after_the_release() {
-    let mut app = village(true);
+    let mut app = village();
+    clear_road(&mut app, 6);
     let start = steps(&app);
     app.key(key('d', KeyEventKind::Press));
     for _ in 0..(2 * STEP_FRAMES) {
@@ -74,7 +97,8 @@ fn repeats_do_not_add_steps_after_the_release() {
 
 #[test]
 fn the_newest_held_direction_wins_and_the_older_one_resumes() {
-    let mut app = village(true);
+    let mut app = village();
+    clear_road(&mut app, 6);
     let (x0, y0) = pos(&app);
     app.key(key('d', KeyEventKind::Press));
     ticks(&mut app, STEP_FRAMES);
@@ -94,25 +118,8 @@ fn the_newest_held_direction_wins_and_the_older_one_resumes() {
 }
 
 #[test]
-fn without_reported_releases_walking_follows_the_repeats() {
-    // Terminals without the kitty protocol: the old behaviour, step by repeat.
-    let mut app = village(false);
-    let start = steps(&app);
-    app.key(key('d', KeyEventKind::Press));
-    ticks(&mut app, 3 * STEP_FRAMES);
-    assert_eq!(steps(&app) - start, 1, "no repeats, one step");
-    for _ in 0..(3 * STEP_FRAMES) {
-        app.key(key('d', KeyEventKind::Press));
-        app.tick();
-        app.tick();
-    }
-    assert!(steps(&app) - start >= 6, "repeats keep the walk going");
-    assert!(app.held.is_empty(), "nothing is tracked without releases");
-}
-
-#[test]
 fn losing_focus_forgets_held_keys() {
-    let mut app = village(true);
+    let mut app = village();
     app.key(key('d', KeyEventKind::Press));
     ticks(&mut app, STEP_FRAMES);
     // What the game loop does on FocusLost.
@@ -120,31 +127,4 @@ fn losing_focus_forgets_held_keys() {
     let before = steps(&app);
     ticks(&mut app, 3 * STEP_FRAMES);
     assert!(steps(&app) - before <= 1);
-}
-
-#[test]
-fn without_releases_a_steady_repeat_counts_as_held_for_a_short_window() {
-    // Terminals without the kitty protocol send repeats as presses, about every 33 ms here.
-    let mut app = village(false);
-    let start = steps(&app);
-    // A tap is one step, and so is a second tap well after it.
-    app.key(key('d', KeyEventKind::Press));
-    ticks(&mut app, 3 * STEP_FRAMES);
-    assert_eq!(steps(&app) - start, 1);
-    assert_eq!(app.held_dir(), None);
-    // Held: a press, then repeats every frame.
-    let before = steps(&app);
-    for _ in 0..(4 * STEP_FRAMES) {
-        app.key(key('d', KeyEventKind::Press));
-        app.tick();
-    }
-    assert_eq!(app.held_dir(), Some(Dir::Right));
-    let walked = steps(&app) - before;
-    assert!(walked >= 4, "walked {walked}");
-    // Let go: the window runs out and the walk stops within a step.
-    ticks(&mut app, REPEAT_WINDOW as u32 + 1);
-    assert_eq!(app.held_dir(), None);
-    let stopped = steps(&app);
-    ticks(&mut app, 3 * STEP_FRAMES);
-    assert!(steps(&app) - stopped <= 1);
 }

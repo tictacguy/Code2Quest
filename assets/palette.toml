@@ -155,3 +155,124 @@ hex = "#c98463"
 key = "S"
 name = "skin-light"
 hex = "#f2c6a0"
+[[color]]
+key = "6"
+name = "blush"
+hex = "#e8907e"
+
+# Materials of the scenery. Tiles are drawn on these keys, and a biome file in
+# assets/palettes/ may give them other colours on its maps; people and the interface
+# always keep the colours here. Each material is a ramp from dark to light, and the
+# values here are the summer look of the islands (docs/art-scenes/style-trial.md):
+# warm light, teal sea, yellow-green grass, lines and shadows that lean to indigo.
+[[color]]
+key = "m"
+name = "line-ink"
+hex = "#2a2c46"
+[[color]]
+key = "l"
+name = "line-shade"
+hex = "#535a8a"
+[[color]]
+key = "i"
+name = "foliage-1"
+hex = "#2f5d4e"
+[[color]]
+key = "I"
+name = "foliage-2"
+hex = "#4f8c4f"
+[[color]]
+key = "j"
+name = "foliage-3"
+hex = "#86b552"
+[[color]]
+key = "J"
+name = "foliage-4"
+hex = "#c4d86a"
+[[color]]
+key = "a"
+name = "water-1"
+hex = "#1f5f78"
+[[color]]
+key = "A"
+name = "water-2"
+hex = "#2b8a97"
+[[color]]
+key = "d"
+name = "water-3"
+hex = "#4fb7ac"
+[[color]]
+key = "D"
+name = "water-4"
+hex = "#a6e3d0"
+[[color]]
+key = "e"
+name = "sand-1"
+hex = "#bfa274"
+[[color]]
+key = "E"
+name = "sand-2"
+hex = "#e2cf98"
+[[color]]
+key = "f"
+name = "sand-3"
+hex = "#f4e7bf"
+[[color]]
+key = "z"
+name = "soil-1"
+hex = "#85654a"
+[[color]]
+key = "X"
+name = "soil-2"
+hex = "#b38f63"
+[[color]]
+key = "Z"
+name = "soil-3"
+hex = "#d4b585"
+[[color]]
+key = "M"
+name = "clay-1"
+hex = "#8e4a3e"
+[[color]]
+key = "N"
+name = "clay-2"
+hex = "#c56b4f"
+[[color]]
+key = "q"
+name = "clay-3"
+hex = "#e8996b"
+[[color]]
+key = "Q"
+name = "slate-1"
+hex = "#2d5568"
+[[color]]
+key = "V"
+name = "slate-2"
+hex = "#3f8189"
+[[color]]
+key = "w"
+name = "plaster-2"
+hex = "#f1e6cc"
+[[color]]
+key = "x"
+name = "plaster-1"
+hex = "#c7b597"
+
+# Tree crowns. The same greens as foliage in the base palette, but a key of their own, so a
+# biome or the night can turn the trees red or dusky without touching the grass.
+[[color]]
+key = "7"
+name = "canopy-1"
+hex = "#2f5d4e"
+[[color]]
+key = "8"
+name = "canopy-2"
+hex = "#4f8c4f"
+[[color]]
+key = "9"
+name = "canopy-3"
+hex = "#86b552"
+[[color]]
+key = "0"
+name = "canopy-4"
+hex = "#c4d86a"

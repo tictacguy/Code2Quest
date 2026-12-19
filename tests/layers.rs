@@ -1,16 +1,11 @@
 //! Map layers: what a character walks on is drawn under the character.
 
 use code2quest::app::mapdraw::Painter;
-use code2quest::app::{App, Ctx, bench};
+use code2quest::app::{App, Ctx, demo};
 use code2quest::content::Layer;
-use code2quest::render::term::{Caps, ColorMode};
 
 fn app() -> App {
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    bench::village(Ctx::boot(caps, None).expect("content loads"))
+    demo::village(Ctx::boot(None).expect("content loads"))
 }
 
 #[test]
@@ -56,5 +51,29 @@ fn docks_are_never_sorted_with_people() {
             "{} is drawn among people",
             it.sprite
         );
+    }
+}
+
+#[test]
+fn saltmere_houses_have_two_wall_rows_and_a_way_behind() {
+    // Each house is a roof on rows 1-2 and a wall on rows 3-4 with a shut door: a person is a
+    // little taller than a tile, so one wall row looked like a hut. The top row of a roof is
+    // still the way behind the house, and a shut door is only a door.
+    let app = app();
+    let c = &app.ctx.content;
+    let m = c.map("saltmere");
+    let open = |x: i32, y: i32| c.walk_at(|x, y| m.tile_at(x, y), x, y);
+    let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.clone();
+    for x in 4..=17 {
+        assert!(open(x, 1), "the row behind the houses is open at {x},1");
+    }
+    for (x0, door) in [(7, 9), (13, 14)] {
+        for x in x0..x0 + 4 {
+            assert!(!open(x, 2), "the eave at {x},2 blocks");
+            assert!(!open(x, 3) && !open(x, 4), "the wall at {x},3-4 blocks");
+            assert!(id(x, 3).starts_with("wall"), "two wall rows at {x}");
+        }
+        assert_eq!(id(door, 4), "door_shut");
+        assert!(!open(door, 4), "a shut door is not a way in");
     }
 }

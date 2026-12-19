@@ -1,4 +1,4 @@
-//! Keys as the game sees them, whatever sent them: a terminal or a browser page.
+//! Keys as the game sees them, as the browser page sends them.
 
 use std::ops::{BitOr, BitOrAssign};
 
@@ -81,47 +81,5 @@ impl KeyEvent {
 impl From<KeyCode> for KeyEvent {
     fn from(code: KeyCode) -> KeyEvent {
         KeyEvent::new(code, KeyModifiers::NONE)
-    }
-}
-
-/// A terminal key, as far as the game knows it; keys it has no use for become `Null`.
-#[cfg(not(target_arch = "wasm32"))]
-impl From<ratatui::crossterm::event::KeyEvent> for KeyEvent {
-    fn from(k: ratatui::crossterm::event::KeyEvent) -> KeyEvent {
-        use ratatui::crossterm::event::{KeyCode as C, KeyEventKind as K, KeyModifiers as M};
-        let code = match k.code {
-            C::Backspace => KeyCode::Backspace,
-            C::Enter => KeyCode::Enter,
-            C::Left => KeyCode::Left,
-            C::Right => KeyCode::Right,
-            C::Up => KeyCode::Up,
-            C::Down => KeyCode::Down,
-            C::Home => KeyCode::Home,
-            C::End => KeyCode::End,
-            C::PageUp => KeyCode::PageUp,
-            C::PageDown => KeyCode::PageDown,
-            C::Tab => KeyCode::Tab,
-            C::Delete => KeyCode::Delete,
-            C::Esc => KeyCode::Esc,
-            C::F(n) => KeyCode::F(n),
-            C::Char(c) => KeyCode::Char(c),
-            _ => KeyCode::Null,
-        };
-        let mut modifiers = KeyModifiers::NONE;
-        for (from, to) in [
-            (M::SHIFT, KeyModifiers::SHIFT),
-            (M::CONTROL, KeyModifiers::CONTROL),
-            (M::ALT, KeyModifiers::ALT),
-        ] {
-            if k.modifiers.contains(from) {
-                modifiers |= to;
-            }
-        }
-        let kind = match k.kind {
-            K::Press => KeyEventKind::Press,
-            K::Repeat => KeyEventKind::Repeat,
-            K::Release => KeyEventKind::Release,
-        };
-        KeyEvent::new_with_kind(code, modifiers, kind)
     }
 }

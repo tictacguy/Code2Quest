@@ -1,0 +1,104 @@
+# Italiano, sopra data/npcs/saltmere.toml. Solo id e testi: il resto viene dal file inglese.
+[[npc]]
+id = "gran_ottilie"
+name = "Nonna Ottilie"
+species = "Umano"
+occupation = "Ex aggiustareti, custode degli incanti di famiglia"
+knows = [
+  "Il mare ha brillato così una volta sola, la mattina in cui Jonas Merrow è scomparso.",
+  "I tre incanti che ogni bambino di Saltmere impara: IGNIS, AQUA, VITA.",
+]
+
+[npc.nodes.greet]
+say = [
+  [
+    "Eccoti qui. Guarda l'acqua, {hero}. Brilla da prima che si svegliassero i gabbiani.",
+    "Quarant'anni fa il mare ha fatto la stessa cosa, ed è stata la mattina in cui Jonas Merrow è uscito in barca e non è più tornato. Lascia stare. Storie vecchie.",
+    "Dammi le mani. Voglio che tu impari i tre incanti come si deve, non come li borbottano i tuoi cugini.",
+    "IGNIS per il focolare. AQUA per la barca. VITA per quando ti fai male per troppo coraggio. Dilli come se ci credessi.",
+  ],
+]
+choices = [
+  { text = "Grazie, nonna." },
+  { text = "Chi era Jonas Merrow?" },
+]
+
+[npc.nodes.jonas]
+say = [
+  [
+    "Il cugino di mia madre. Un marinaio. Sull'isola lo chiamavano il Leggimaree, perché leggeva le maree come gli altri leggono le lettere.",
+    "È uscito in mare in una mattina luminosa come questa e non è più tornato. C'è chi dice che sia annegato. Mia madre diceva sempre che era solo andato da un'altra parte.",
+  ],
+]
+
+[npc.nodes.farewell]
+say = [
+  [
+    "Adesso va' ad aiutare Tobin con le reti. È al molo, e fa finta di non avere paura della luce.",
+    "E {hero}. Torna a casa per cena.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "Su, vai, le barche non aspettano. E tieni le mani al caldo.",
+  ],
+  [
+    "Quando torni ti faccio trovare il bollitore sul fuoco.",
+  ],
+  [
+    "Non stare lì a guardarmi così. Fila.",
+  ],
+]
+
+[[npc]]
+id = "tobin"
+name = "Tobin"
+species = "Umano"
+occupation = "Pescatore"
+knows = ["Stamattina le reti sono tornate su piene di luce."]
+
+[npc.nodes.nets]
+say = [
+  [
+    "Le reti sono venute su impigliate nella luce. Luce vera, dico. Ti resta sulle mani.",
+    "Tua nonna ti vuole vedere prima che usciamo. Ti cercava giù al sentiero.",
+  ],
+  [
+    "Pesco in queste acque da vent'anni e non ho mai visto il mare brillare. Va' da tua nonna. Io preparo la barca.",
+  ],
+]
+
+[npc.nodes.ready]
+say = [
+  [
+    "La nonna ti ha insegnato gli incanti? Allora sei a posto quanto chiunque altro. La barca è in fondo al molo.",
+  ],
+  [
+    "In fondo al molo, {hero}. Se il mare vuole brillare, che brilli pure mentre lavoriamo.",
+  ],
+]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+species = "Umano"
+occupation = "Peste di professione"
+knows = ["L'acqua sta cantando."]
+
+[npc.nodes.sing]
+say = [
+  [
+    "L'acqua canta! La senti? Fa uuuuuuu.",
+  ],
+  [
+    "Ho messo la mano dentro ed è uscita tutta luccicante. La nonna dice di non leccarla. Io l'ho leccata.",
+  ],
+  [
+    "Anche i pesci brillano? Me lo dai un pesce che brilla?",
+  ],
+  [
+    "Ho sepolto la mia conchiglia più bella nelle dune, dopo la casa blu. Non dirlo a nessuno. Te la presto se vai in un posto che fa paura.",
+  ],
+]

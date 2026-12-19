@@ -1,7 +1,7 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, MapKind, Warp};
+use crate::content::{Content, EncounterTable, Lever, MapKind, Secret, Warp, Zone};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -46,6 +46,8 @@ pub struct Field {
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
+    /// The map's biome, for its scenery here and the battles fought on it.
+    pub biome: Option<String>,
 }
 
 pub enum Step {
@@ -80,9 +82,17 @@ impl Field {
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
+            biome: m.def.biome.clone(),
         };
         field.refresh(g, content);
         field
+    }
+
+    /// Take the map's name and region again, after the language changed.
+    pub fn retitle(&mut self, content: &Content) {
+        let m = content.map(&self.map_id);
+        self.name = m.def.name.clone();
+        self.region = m.def.region.clone();
     }
 
     /// Re-apply flag-dependent parts: patches, NPC presence, chests. Keeps NPC positions of
@@ -99,14 +109,26 @@ impl Field {
         } else {
             self.tiles = m.tiles.clone();
         }
+        let inside =
+            |at: (i32, i32)| at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height;
+        let mut set = |at: (i32, i32), tile: &str| {
+            if inside(at) {
+                self.tiles[(at.1 * self.width + at.0) as usize] = content.tile_index[tile];
+            }
+        };
         for p in &m.def.patches {
-            if g.check_all(&p.when, content)
-                && p.at.0 >= 0
-                && p.at.1 >= 0
-                && p.at.0 < self.width
-                && p.at.1 < self.height
-            {
-                self.tiles[(p.at.1 * self.width + p.at.0) as usize] = content.tile_index[&p.tile];
+            if g.check_all(&p.when, content) {
+                set(p.at, &p.tile);
+            }
+        }
+        if self.floor.is_none() {
+            for sc in &m.def.secrets {
+                if g.flags.contains(&found_flag(&self.map_id, &sc.id)) {
+                    set(sc.at, &sc.tile);
+                }
+            }
+            for l in &m.def.levers {
+                set(l.at, l.tile(g.flags.contains(&l.flag)));
             }
         }
         let mut npcs = Vec::new();
@@ -121,8 +143,36 @@ impl Field {
                     .map(|s| (s.map.as_str(), s.at))
             })
         };
+        // Story spots: a placement with a condition that holds puts that NPC there, on every
+        // map and whatever their schedule says. The first one in map order wins.
+        let mut story: std::collections::BTreeMap<&str, &crate::content::Placement> =
+            std::collections::BTreeMap::new();
+        for (map_id, md) in &content.maps {
+            for p in md.def.npcs.iter().filter(|p| !p.when.is_empty()) {
+                if !g.check_all(&p.when, content) {
+                    continue;
+                }
+                match story.get(p.npc.as_str()) {
+                    None => {
+                        story.insert(&p.npc, p);
+                    }
+                    Some(first) if !std::ptr::eq(*first, p) => tracing::warn!(
+                        "{} has two story spots at once; {map_id} {:?} is ignored",
+                        p.npc,
+                        p.at
+                    ),
+                    Some(_) => {}
+                }
+            }
+        }
         let mut placements: Vec<crate::content::Placement> = Vec::new();
         for p in &m.def.npcs {
+            if let Some(spot) = story.get(p.npc.as_str()) {
+                if std::ptr::eq(*spot, p) {
+                    placements.push(p.clone());
+                }
+                continue;
+            }
             match scheduled(&p.npc) {
                 Some((map, _)) if map != self.map_id => {}
                 Some((_, at)) => placements.push(crate::content::Placement {
@@ -136,6 +186,7 @@ impl Field {
         for d in content.npcs.values() {
             if let Some((map, at)) = scheduled(&d.id)
                 && map == self.map_id
+                && !story.contains_key(d.id.as_str())
                 && !placements.iter().any(|p| p.npc == d.id)
             {
                 placements.push(crate::content::Placement {
@@ -220,11 +271,12 @@ impl Field {
     }
 
     pub fn walkable(&self, x: i32, y: i32, content: &Content, g: &GameState) -> bool {
-        let Some(t) = self.tile(x, y) else {
-            return false;
-        };
-        content.tile(t).walk
-            && self.npc_at(x, y).is_none()
+        content.walk_at(|x, y| self.tile(x, y), x, y) && self.free(x, y, g)
+    }
+
+    /// Nobody and no visible chest stands at (`x`, `y`).
+    fn free(&self, x: i32, y: i32, g: &GameState) -> bool {
+        self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
                 .is_none_or(|c| c.hidden && !g.chests.contains(&c.id))
@@ -271,7 +323,15 @@ impl Field {
             }
             return Step::Blocked;
         }
-        if !self.walkable(nx, ny, content, g) {
+        // A game saved when every roof row could be walked may stand deeper under one: it
+        // walks on any walkable tile until it is out.
+        let deep = !content.walk_at(|x, y| self.tile(x, y), g.x, g.y);
+        let open = if deep {
+            self.tile(nx, ny).is_some_and(|t| content.tile(t).walk) && self.free(nx, ny, g)
+        } else {
+            self.walkable(nx, ny, content, g)
+        };
+        if !open {
             return Step::Blocked;
         }
         if let Some(w) = self.warp_at(nx, ny, content) {
@@ -279,7 +339,7 @@ impl Field {
                 return Step::WarpRefused(
                     w.blocked
                         .clone()
-                        .unwrap_or_else(|| "The way is shut.".into()),
+                        .unwrap_or_else(|| crate::lang::tr("The way is shut.").into()),
                 );
             }
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
@@ -300,9 +360,60 @@ impl Field {
         m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
     }
 
+    /// The lever at a tile, on a drawn map.
+    pub fn lever_at<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Lever> {
+        match self.floor {
+            Some(_) => None,
+            None => content
+                .map(&self.map_id)
+                .def
+                .levers
+                .iter()
+                .find(|l| l.at == (x, y)),
+        }
+    }
+
+    /// The secret at a tile, on a drawn map.
+    pub fn secret_at<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Secret> {
+        match self.floor {
+            Some(_) => None,
+            None => content
+                .map(&self.map_id)
+                .def
+                .secrets
+                .iter()
+                .find(|s| s.at == (x, y)),
+        }
+    }
+
+    /// The zones of this map: none on a generated floor.
+    pub fn zones<'c>(&self, content: &'c Content) -> &'c [Zone] {
+        match self.floor {
+            Some(_) => &[],
+            None => &content.map(&self.map_id).def.zones,
+        }
+    }
+
+    /// The zone at a tile, on a drawn map.
+    pub fn zone<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c Zone> {
+        match self.floor {
+            Some(_) => None,
+            None => content.map(&self.map_id).zone_at(x, y),
+        }
+    }
+
+    /// The encounter table at a tile: its zone's, or the map's.
+    pub fn table<'c>(&self, content: &'c Content, x: i32, y: i32) -> Option<&'c EncounterTable> {
+        let id = match self.zone(content, x, y) {
+            Some(z) => z.encounters.as_ref()?,
+            None => self.encounters.as_ref()?,
+        };
+        content.encounters.get(id)
+    }
+
     /// Advance the encounter meter after a step; true if a battle starts here.
     pub fn roll_encounter(&self, g: &mut GameState, content: &Content) -> Option<Vec<String>> {
-        let table = content.encounters.get(self.encounters.as_ref()?)?;
+        let table = self.table(content, g.x, g.y)?;
         let t = content.tile(self.tile(g.x, g.y)?);
         if t.encounter <= 0.0 {
             return None;
@@ -378,6 +489,82 @@ impl Field {
     }
 }
 
+/// Make a loaded game stand somewhere real before it is played.
+///
+/// - A save made on an older layout of the maps moves with `data/save_moves.toml`, its
+///   position and its last inn alike.
+/// - A position on a map that no longer exists, or on a tile that cannot be walked, goes to
+///   the last inn; if the inn is no good either, to the start of the game. The last inn falls
+///   back to the start the same way, so the homing thread and a defeat never lead nowhere.
+///
+/// Returns what was moved, for the log; nothing for a save that was fine.
+pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
+    let mut notes = Vec::new();
+    if g.layout < content.layout.layout {
+        let steps = content.layout.steps();
+        let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
+        layouts.dedup();
+        for layout in layouts.into_iter().filter(|l| *l > g.layout) {
+            // Where a place on the layout before moves to, if anywhere: at most one move per
+            // step, so a party is never moved twice on the way to one layout.
+            let moved = |map: &str, x: i32, y: i32| {
+                steps.iter().find_map(|(l, m)| {
+                    let [x0, y0, x1, y1] = m.from;
+                    (*l == layout
+                        && m.map == map
+                        && (x0..=x1).contains(&x)
+                        && (y0..=y1).contains(&y))
+                    .then_some(m.to)
+                })
+            };
+            if let Some(to) = moved(&g.map, g.x, g.y) {
+                notes.push(format!(
+                    "{} {:?} -> {to:?} (layout {layout})",
+                    g.map,
+                    (g.x, g.y)
+                ));
+                (g.x, g.y) = to;
+            }
+            if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
+                (g.last_inn.1, g.last_inn.2) = to;
+            }
+        }
+        g.layout = content.layout.layout;
+    }
+    let stands = |map: &str, x: i32, y: i32, g: &GameState| {
+        content.maps.contains_key(map) && {
+            let f = Field::enter(map, g, content);
+            let (x, y) = f.resolve_pos((x, y));
+            content.walk_at(|x, y| f.tile(x, y), x, y)
+        }
+    };
+    let start = (
+        content.start.map.clone(),
+        content.start.pos.0,
+        content.start.pos.1,
+    );
+    if !stands(&g.last_inn.0, g.last_inn.1, g.last_inn.2, g) {
+        notes.push(format!("last inn {:?} -> start", g.last_inn));
+        g.last_inn = start.clone();
+    }
+    if !stands(&g.map, g.x, g.y, g) {
+        notes.push(format!(
+            "{} {:?} -> last inn {:?}",
+            g.map,
+            (g.x, g.y),
+            g.last_inn
+        ));
+        (g.map, g.x, g.y) = g.last_inn.clone();
+    }
+    notes
+}
+
+/// The flag of the cracked wall on a generated floor.
 pub fn secret_flag(map_id: &str) -> String {
     format!("secret:{map_id}")
+}
+
+/// The flag of a secret found on a drawn map.
+pub fn found_flag(map_id: &str, secret: &str) -> String {
+    format!("secret:{map_id}:{secret}")
 }

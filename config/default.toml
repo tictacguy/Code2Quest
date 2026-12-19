@@ -4,13 +4,11 @@
 text_speed = "normal"
 # Pause between battle messages: slow, normal, fast.
 battle_speed = "normal"
-# Map zoom: auto picks large tiles when the terminal is big enough.
-zoom = "auto"        # auto, large, compact
-# Colour output: auto detects the terminal; or truecolor, 256, text.
-display = "auto"
 # Shake and flash effects in battle.
 effects = true
 # While the game is closed the world moves on: one game day per eight hours away, at most
 # this many days (0, 1, 3 or 7; 0 turns it off). Gossip spreads, factions trade and
 # regional events come and go; the party itself does not change.
 days_away = 3
+# The language of the game: auto (the system's or the browser's), en or it.
+language = "auto"

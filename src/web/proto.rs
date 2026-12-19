@@ -5,6 +5,7 @@
 //! ```text
 //! u8  kind = 1
 //! u8  flags          bit 0: full frame (the grid was resized or the client is new)
+//!                    bit 1: the clickable areas follow the images
 //! u8  scale          device pixels per cell pixel
 //! u8  images         how many images this frame shows, bottom first
 //! u16 cols, u16 rows
@@ -16,10 +17,16 @@
 //!     u8  zoom           device pixels per art pixel
 //!     u8  0
 //!     u16 bands          changed rows, each: u16 first row, u16 count, count x width x (r g b)
+//! if flags bit 1, the areas that can be clicked now, replacing the ones before (a full frame
+//! without it leaves none):
+//!     u8  count, count x (u16 x, y, w, h) in cells
 //! then runs of cells to the end of the message, each:
 //!     u32 first cell (row * cols + col), u16 count,
 //!     count x (u16 glyph, u8 fg r g b, u8 bg r g b)
 //! ```
+//!
+//! A glyph id with `VEIL_BIT` set is that glyph on a veil: its background lets the images
+//! under it show through, at `VEIL_ALPHA` out of 255 opaque. The text itself stays solid.
 //!
 //! Cells are 6x12 pixels. A glyph is the set of pixels that take the foreground colour, drawn
 //! by `render::png`, so the browser shows exactly what the PNG screenshots show and never
@@ -29,7 +36,8 @@
 //!
 //! **Browser to server**, small JSON text messages: `{"t":"down"|"repeat"|"up","k":key,"m":mods,
 //! "s":seq}`, `{"t":"size","w":device_px,"h":device_px,"z":device_pixel_ratio_percent,
-//! "a":text_size_steps}` and `{"t":"blur"}`.
+//! "a":text_size_steps}`, `{"t":"blur"}` and `{"t":"click","x":col,"y":row}` (sent only for
+//! a click on an area the last frame said can be clicked).
 
 use crate::app::MIN_SIZE;
 use crate::key::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -37,13 +45,17 @@ use crate::render::Rgb;
 use crate::render::png::{CH, CW, cell_char, cell_colors, cell_mask};
 use crate::render::surface::{HOLE, Layer};
 use ratatui::buffer::Buffer;
+use ratatui::layout::Rect;
 use std::collections::HashMap;
 
-/// The automatic size aims for text a little larger than the page's own: the largest whole
-/// scale, from one cell pixel per CSS pixel up, that still leaves this grid, which has room
-/// for the map and the side panel. Smaller windows keep one cell pixel per CSS pixel.
-const AIM_COLS: u32 = 160;
-const AIM_ROWS: u32 = 36;
+/// The automatic size keeps about the same number of text rows on every screen, so text and
+/// windows take the same share of a laptop and of a 4K monitor: of the whole scales that
+/// leave at least `AIM_MIN_ROWS` rows and `AIM_MIN_COLS` columns (room for the map and the
+/// side panel), the one whose rows come closest to `AIM_ROWS`, the larger on a tie. Never
+/// below one cell pixel per CSS pixel.
+const AIM_ROWS: u32 = 45;
+const AIM_MIN_ROWS: u32 = 34;
+const AIM_MIN_COLS: u32 = 100;
 /// Bounds that keep a frame and the game's layout sensible whatever the window says.
 const MIN_COLS: u16 = MIN_SIZE.0;
 const MIN_ROWS: u16 = MIN_SIZE.1;
@@ -59,10 +71,11 @@ pub const MAX_ADJUST: i8 = 4;
 pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
     let (cw, ch) = (CW as u32, CH as u32);
     let crisp = ((ratio_pct + 50) / 100).max(1);
-    let auto = (crisp..=8)
-        .rev()
-        .find(|&s| w / (cw * s) >= AIM_COLS && h / (ch * s) >= AIM_ROWS)
-        .unwrap_or(crisp);
+    let auto = (1..=8)
+        .filter(|&s| h / (ch * s) >= AIM_MIN_ROWS && w / (cw * s) >= AIM_MIN_COLS)
+        .min_by_key(|&s| ((h / (ch * s)).abs_diff(AIM_ROWS), std::cmp::Reverse(s)))
+        .unwrap_or(crisp)
+        .max(crisp);
     let fits = (w / (cw * MIN_COLS as u32))
         .min(h / (ch * MIN_ROWS as u32))
         .max(1);
@@ -78,6 +91,10 @@ pub fn grid_for(w: u32, h: u32, ratio_pct: u32, adjust: i8) -> (u16, u16, u8) {
 
 /// The glyph id of a cell that lets the image under it show.
 pub const HOLE_GLYPH: u16 = u16::MAX;
+/// Set on a glyph id when the cell lies on a veil. Glyph ids stay far below it.
+pub const VEIL_BIT: u16 = 0x8000;
+/// A character outside the font: it draws as the font's empty box.
+const MISSING: char = '\u{E0FF}';
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 struct Cell {
@@ -103,6 +120,8 @@ pub struct Encoder {
     acked: u32,
     /// The images the browser shows now.
     images: Vec<Layer>,
+    /// The clickable areas the browser knows.
+    hits: Vec<Rect>,
 }
 
 impl Encoder {
@@ -122,29 +141,46 @@ impl Encoder {
             self.scale = scale;
             self.shown.clear();
             self.images.clear();
+            self.hits.clear();
         }
     }
 
+    /// The id of `ch`'s glyph, adding it if new. Characters the font cannot draw all share
+    /// the id of its empty box, so ids stay few (the font's size) and far below `VEIL_BIT`.
     fn glyph(&mut self, ch: char) -> u16 {
         if let Some(id) = self.ids.get(&ch) {
             return *id;
         }
+        let mask = cell_mask(ch);
+        if ch != MISSING && mask == cell_mask(MISSING) {
+            let id = self.glyph(MISSING);
+            self.ids.insert(ch, id);
+            return id;
+        }
         let id = self.masks.len() as u16;
-        self.masks.push(cell_mask(ch));
+        self.masks.push(mask);
         self.ids.insert(ch, id);
         id
     }
 
-    /// The message for `buf` (which must be `cols` x `rows`) and the images under it, or None
-    /// if neither the cells, the images nor the ack changed.
-    pub fn frame(&mut self, buf: &Buffer, images: &[Layer], ack: u32) -> Option<Vec<u8>> {
+    /// The message for `buf` (which must be `cols` x `rows`), the images under it, the
+    /// veiled areas and the areas that can be clicked, or None if neither the cells, the
+    /// images, the clickable areas nor the ack changed.
+    pub fn frame(
+        &mut self,
+        buf: &Buffer,
+        images: &[Layer],
+        veils: &[Rect],
+        hits: &[Rect],
+        ack: u32,
+    ) -> Option<Vec<u8>> {
         let (cols, rows) = (self.cols as usize, self.rows as usize);
         if cols == 0 || buf.area.width as usize != cols || buf.area.height as usize != rows {
             return None;
         }
         let full = self.shown.len() != cols * rows;
         let mut now = Vec::with_capacity(cols * rows);
-        for cell in &buf.content {
+        for (i, cell) in buf.content.iter().enumerate() {
             if cell.symbol() == HOLE {
                 now.push(Cell {
                     glyph: HOLE_GLYPH,
@@ -159,6 +195,12 @@ impl Encoder {
                 // Nothing shows the foreground: keep it out of the comparison.
                 fg = bg;
             }
+            let (x, y) = (
+                buf.area.x + (i % cols) as u16,
+                buf.area.y + (i / cols) as u16,
+            );
+            let veiled = veils.iter().any(|v| v.contains((x, y).into()));
+            let glyph = if veiled { glyph | VEIL_BIT } else { glyph };
             now.push(Cell { glyph, fg, bg });
         }
         // Runs of changed cells. Short gaps are sent along: a run header costs about as much.
@@ -173,15 +215,19 @@ impl Encoder {
             }
         }
         let images = &images[..images.len().min(u8::MAX as usize)];
+        let hits = &hits[..hits.len().min(u8::MAX as usize)];
+        // A full frame clears the page's areas, like `resize` clears ours.
+        let new_hits = hits != self.hits.as_slice();
         // A key handled with nothing to show still gets its ack back, in a header alone.
-        if runs.is_empty() && ack == self.acked && images == self.images.as_slice() {
+        if runs.is_empty() && ack == self.acked && images == self.images.as_slice() && !new_hits {
             return None;
         }
         self.acked = ack;
         let new_glyphs = self.masks.len() - self.known;
         let cells: usize = runs.iter().map(|r| r.1).sum();
         let mut out = Vec::with_capacity(14 + new_glyphs * 14 + runs.len() * 6 + cells * 8);
-        out.extend([1, u8::from(full), self.scale, images.len() as u8]);
+        let flags = u8::from(full) | (u8::from(new_hits) << 1);
+        out.extend([1, flags, self.scale, images.len() as u8]);
         out.extend(self.cols.to_le_bytes());
         out.extend(self.rows.to_le_bytes());
         out.extend(ack.to_le_bytes());
@@ -195,6 +241,15 @@ impl Encoder {
             encode_image(&mut out, img, self.images.get(i));
         }
         self.images = images.to_vec();
+        if new_hits {
+            out.push(hits.len() as u8);
+            for r in hits {
+                for v in [r.x, r.y, r.width, r.height] {
+                    out.extend(v.to_le_bytes());
+                }
+            }
+            self.hits = hits.to_vec();
+        }
         for (start, len) in runs {
             // A run never crosses 65535 cells; split it if it would.
             let mut s = start;
@@ -275,6 +330,11 @@ pub enum Input {
         adjust: i8,
     },
     Blur,
+    /// A click on the cell at column `x`, row `y`.
+    Click {
+        x: u16,
+        y: u16,
+    },
 }
 
 #[derive(serde::Deserialize)]
@@ -294,6 +354,10 @@ struct Raw {
     z: u32,
     #[serde(default)]
     a: i8,
+    #[serde(default)]
+    x: u16,
+    #[serde(default)]
+    y: u16,
 }
 
 /// The longest message the browser has a reason to send.
@@ -325,6 +389,7 @@ pub fn parse_input(text: &str) -> Option<Input> {
                 });
         }
         "blur" => return Some(Input::Blur),
+        "click" => return Some(Input::Click { x: raw.x, y: raw.y }),
         _ => return None,
     };
     let code = key_code(&raw.k)?;
@@ -411,7 +476,7 @@ mod tests {
             zoom: 4,
             canvas: c.clone(),
         };
-        let first = e.frame(&b, &[layer(&c)], 0).unwrap();
+        let first = e.frame(&b, &[layer(&c)], &[], &[], 0).unwrap();
         assert_eq!(first[3], 1, "one image");
         // After the header and the new glyphs: place, size, zoom, then one band of all rows.
         let u16_at = |m: &[u8], i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
@@ -426,10 +491,10 @@ mod tests {
         // The first cell run starts at cell 0 with the hole glyph.
         assert_eq!(u16_at(cells, 6), HOLE_GLYPH);
         // Unchanged: nothing to send.
-        assert_eq!(e.frame(&b, &[layer(&c)], 0), None);
+        assert_eq!(e.frame(&b, &[layer(&c)], &[], &[], 0), None);
         // One row changes: only that band goes.
         c.set(1, 2, Rgb(1, 1, 1));
-        let next = e.frame(&b, &[layer(&c)], 0).unwrap();
+        let next = e.frame(&b, &[layer(&c)], &[], &[], 0).unwrap();
         let img = &next[14..];
         assert_eq!(
             (u16_at(img, 14), u16_at(img, 16), u16_at(img, 18)),
@@ -441,7 +506,37 @@ mod tests {
             "one row of three pixels, no cells"
         );
         // The image goes away: the count says so.
-        assert_eq!(e.frame(&b, &[], 0).unwrap()[3], 0);
+        assert_eq!(e.frame(&b, &[], &[], &[], 0).unwrap()[3], 0);
+    }
+
+    #[test]
+    fn veiled_cells_carry_the_veil_bit_and_holes_stay_holes() {
+        use crate::render::surface::HOLE;
+        let mut e = Encoder::new();
+        e.resize(3, 1, 1);
+        let mut b = buf(3, 1);
+        b[(0, 0)].set_symbol("A");
+        b[(1, 0)].set_symbol(HOLE);
+        b[(2, 0)].set_symbol("B");
+        let m = e.frame(&b, &[], &[Rect::new(0, 0, 2, 1)], &[], 0).unwrap();
+        let u16_at = |i: usize| u16::from_le_bytes([m[i], m[i + 1]]);
+        let cells = 14 + usize::from(u16_at(12)) * (2 + CH) + 6;
+        let ids: Vec<u16> = (0..3).map(|k| u16_at(cells + k * 8)).collect();
+        assert_eq!(ids[0] & VEIL_BIT, VEIL_BIT, "A lies on the veil");
+        assert_eq!(ids[1], HOLE_GLYPH, "a hole under a veil is still a hole");
+        assert_eq!(ids[2] & VEIL_BIT, 0, "B is outside it");
+        // The same cells without the veil are a change.
+        assert!(e.frame(&b, &[], &[], &[], 0).is_some());
+    }
+
+    #[test]
+    fn characters_outside_the_font_share_one_glyph() {
+        let mut e = Encoder::new();
+        let a = e.glyph('\u{4E00}');
+        let b = e.glyph('\u{1F600}');
+        assert_eq!(a, b);
+        assert_ne!(e.glyph('A'), a);
+        assert_eq!(e.masks.len(), 2);
     }
 
     #[test]
@@ -475,24 +570,54 @@ mod tests {
     }
 
     #[test]
+    fn text_takes_the_same_share_of_every_screen() {
+        // (device width, height, pixel ratio %): laptops, 1080p, 1440p, 4K at 1x and 2x, a
+        // 4652x2738 display and a nearly square window on it.
+        let screens = [
+            (1440, 900, 100),
+            (2880, 1800, 200),
+            (1920, 1080, 100),
+            (3840, 2160, 200),
+            (2560, 1440, 100),
+            (5120, 2880, 200),
+            (3840, 2160, 100),
+            (7680, 4320, 200),
+            (4652, 2738, 200),
+            (2702, 2276, 200),
+        ];
+        for (w, h, ratio) in screens {
+            let (cols, rows, scale) = grid_for(w, h, ratio, 0);
+            // About 45 rows everywhere, so a row is the same share of the screen's height.
+            assert!((36..=50).contains(&rows), "{w}x{h}: {rows} rows");
+            // Room for the map and the side panel.
+            assert!(cols >= 100, "{w}x{h}: {cols} columns");
+            // Text at least 18 CSS pixels a row.
+            let css_row = CH as u32 * u32::from(scale) * 100 / ratio;
+            assert!(css_row >= 18, "{w}x{h}: rows of {css_row} CSS px");
+        }
+        // The nearly square window from the bug report: 94 rows before, now 47.
+        assert_eq!(grid_for(2702, 2276, 200, 0), (112, 47, 4));
+    }
+
+    #[test]
     fn first_frame_is_full_then_only_changes_are_sent() {
         let mut e = Encoder::new();
         e.resize(4, 2, 2);
         let mut b = buf(4, 2);
         b[(1, 0)].set_symbol("A").set_fg(Color::Rgb(255, 0, 0));
-        let first = e.frame(&b, &[], 7).unwrap();
+        let first = e.frame(&b, &[], &[], &[], 7).unwrap();
         let (kind, flags, cols, rows, ack, glyphs) = header(&first);
         assert_eq!((kind, flags, cols, rows, ack), (1, 1, 4, 2, 7));
         assert_eq!(glyphs, 2, "space and A");
         assert_eq!(first.len(), 14 + 2 * 14 + 6 + 8 * 8);
-        assert_eq!(e.frame(&b, &[], 7), None, "nothing changed");
+        assert_eq!(e.frame(&b, &[], &[], &[], 7), None, "nothing changed");
         assert_eq!(
-            e.frame(&b, &[], 8).map(|m| m.len()),
+            e.frame(&b, &[], &[], &[], 8).map(|m| m.len()),
             Some(14),
             "only the new ack"
         );
         b[(3, 1)].set_symbol("▀").set_fg(Color::Rgb(1, 2, 3));
-        let next = e.frame(&b, &[], 9).unwrap();
+        let next = e.frame(&b, &[], &[], &[], 9).unwrap();
         let (_, flags, _, _, _, glyphs) = header(&next);
         assert_eq!((flags, glyphs), (0, 1));
         // One run of one cell: the last one.
@@ -503,23 +628,62 @@ mod tests {
     }
 
     #[test]
+    fn clickable_areas_are_sent_when_they_change() {
+        let mut e = Encoder::new();
+        e.resize(4, 2, 1);
+        let b = buf(4, 2);
+        let areas = [Rect::new(1, 0, 2, 1), Rect::new(0, 1, 4, 1)];
+        // The first frame: the cells, then the areas after the (no) images.
+        let first = e.frame(&b, &[], &[], &areas, 0).unwrap();
+        assert_eq!(header(&first).1, 0b11, "full, with areas");
+        let glyphs = header(&first).5;
+        let at = 14 + usize::from(glyphs) * 14;
+        assert_eq!(first[at], 2);
+        let words: Vec<u16> = first[at + 1..at + 17]
+            .chunks(2)
+            .map(|w| u16::from_le_bytes([w[0], w[1]]))
+            .collect();
+        assert_eq!(words, [1, 0, 2, 1, 0, 1, 4, 1]);
+        // The same areas again: nothing to send.
+        assert_eq!(e.frame(&b, &[], &[], &areas, 0), None);
+        // None any more: a frame that says so, with no cells.
+        let gone = e.frame(&b, &[], &[], &[], 0).unwrap();
+        assert_eq!((header(&gone).1, gone.len()), (0b10, 14 + 1));
+        // After a resize the page has dropped its areas, so they are sent again.
+        e.resize(5, 2, 1);
+        e.frame(&buf(5, 2), &[], &[], &[], 0).unwrap();
+        assert_eq!(
+            header(&e.frame(&buf(5, 2), &[], &[], &areas, 0).unwrap()).1,
+            0b10
+        );
+    }
+
+    #[test]
     fn invisible_foregrounds_do_not_count_as_changes() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
         let mut b = buf(2, 1);
-        e.frame(&b, &[], 0).unwrap();
+        e.frame(&b, &[], &[], &[], 0).unwrap();
         b[(0, 0)].set_fg(Color::Rgb(9, 9, 9));
-        assert_eq!(e.frame(&b, &[], 0), None, "a space shows no foreground");
+        assert_eq!(
+            e.frame(&b, &[], &[], &[], 0),
+            None,
+            "a space shows no foreground"
+        );
     }
 
     #[test]
     fn a_resize_sends_a_full_frame() {
         let mut e = Encoder::new();
         e.resize(2, 1, 1);
-        e.frame(&buf(2, 1), &[], 0).unwrap();
+        e.frame(&buf(2, 1), &[], &[], &[], 0).unwrap();
         e.resize(3, 1, 1);
-        assert_eq!(e.frame(&buf(2, 1), &[], 0), None, "wrong size is refused");
-        let m = e.frame(&buf(3, 1), &[], 0).unwrap();
+        assert_eq!(
+            e.frame(&buf(2, 1), &[], &[], &[], 0),
+            None,
+            "wrong size is refused"
+        );
+        let m = e.frame(&buf(3, 1), &[], &[], &[], 0).unwrap();
         assert_eq!(header(&m).1, 1);
     }
 
@@ -574,6 +738,15 @@ mod tests {
             "a page that does not say has a ratio of 1"
         );
         assert_eq!(key(r#"{"t":"blur"}"#), Some(Input::Blur));
+        assert_eq!(
+            key(r#"{"t":"click","x":140,"y":41}"#),
+            Some(Input::Click { x: 140, y: 41 })
+        );
+        assert_eq!(
+            key(r#"{"t":"click","x":-1,"y":2}"#),
+            None,
+            "no negative cells"
+        );
         for junk in [
             "",
             "not json",

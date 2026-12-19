@@ -2,13 +2,13 @@
 //!
 //! One database file holds every slot (0 is the autosave). Each save is a single transaction
 //! that replaces the slot's rows, with WAL journaling and full sync, so a crash or a killed
-//! terminal leaves either the old save or the new one, never a mix. The schema is versioned
+//! process leaves either the old save or the new one, never a mix. The schema is versioned
 //! with `PRAGMA user_version` and upgraded by the migrations below, in a transaction. Backups
 //! are copies of the whole file made with SQLite's online backup API; if the file fails its
 //! integrity check at startup, the newest good backup is restored and the damaged file is kept
 //! aside for inspection.
 
-use super::{SlotInfo, now};
+use super::{Recovered, SlotInfo, now};
 use crate::content::script::QuestPhase;
 use crate::game::state::{BestiaryEntry, QuestState, SAVE_VERSION};
 use crate::game::{Character, Dir, GameState, GameTime};
@@ -83,10 +83,17 @@ struct Core {
     chapter: u32,
     #[serde(default = "first_chapter")]
     chapter_opened: u32,
+    #[serde(default = "first_layout")]
+    layout: u32,
 }
 
 /// Saves written before chapters were tracked.
 fn first_chapter() -> u32 {
+    1
+}
+
+/// Saves written before the maps' layout was counted.
+fn first_layout() -> u32 {
     1
 }
 
@@ -128,7 +135,7 @@ pub struct Store {
     conn: Connection,
     path: Option<PathBuf>,
     /// Set when a damaged file was replaced by a backup at open time.
-    pub recovered: Option<String>,
+    pub recovered: Option<Recovered>,
     last_backup: u64,
 }
 
@@ -145,18 +152,19 @@ impl Store {
             let _ = std::fs::remove_file(dir.join("saves.db-shm"));
             if let Some(b) = Self::backups(dir).into_iter().next_back() {
                 std::fs::copy(&b, &path).map_err(|e| SaveError::Data(e.to_string()))?;
-                recovered = Some(format!(
-                    "The save file was damaged. It was moved to {} and the backup from {} was restored.",
-                    aside.display(),
-                    b.file_name()
-                        .map(|n| n.to_string_lossy().to_string())
-                        .unwrap_or_default()
-                ));
+                recovered = Some(Recovered {
+                    aside: aside.display().to_string(),
+                    backup: Some(
+                        b.file_name()
+                            .map(|n| n.to_string_lossy().to_string())
+                            .unwrap_or_default(),
+                    ),
+                });
             } else {
-                recovered = Some(format!(
-                    "The save file was damaged and moved to {}. No backup was available.",
-                    aside.display()
-                ));
+                recovered = Some(Recovered {
+                    aside: aside.display().to_string(),
+                    backup: None,
+                });
             }
         }
         let conn = Connection::open(&path)?;
@@ -384,6 +392,7 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
         last_inn: g.last_inn.clone(),
         chapter: g.chapter,
         chapter_opened: g.chapter_opened,
+        layout: g.layout,
     };
     tx.execute(
         "INSERT INTO simulation_state (slot, core) VALUES (?1, ?2)",
@@ -649,6 +658,7 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         play_seconds: play_seconds as u64,
         chapter: core.chapter,
         chapter_opened: core.chapter_opened,
+        layout: core.layout,
         world,
         pending: Vec::new(),
         messages: Vec::new(),

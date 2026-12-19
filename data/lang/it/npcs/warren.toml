@@ -1,0 +1,20 @@
+# Italiano, sopra data/npcs/warren.toml. Solo id e testi: il resto viene dal file inglese.
+[[npc]]
+id = "ilka"
+name = "Ilka"
+species = "Umano"
+occupation = "Ladra (lei preferisce 'recuperatrice')"
+knows = [
+  "Skarrow tiene il suo tesoro in cima ai Cunicoli.",
+  "Dalla sua cella parte un passaggio stretto che arriva all'ingresso dei Cunicoli.",
+]
+goals = [
+  { id = "brooch", description = "Riprendersi da Skarrow la spilla di sua madre" },
+]
+
+[npc.nodes.cell]
+say = [
+  [
+    "Psst. Quaggiù. Il chiavistello è dalla tua parte. Me lo alzi, per favore?",
+  ],
+]

@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/archive_1.toml. Solo id e testi: il resto viene dal file inglese.
+id = "archive_1"
+name = "Archivio Sommerso, Sale di lettura"
+region = "Valle di Thornwick"
+
+[generator]
+lore = "Polvere, silenzio e scaffali di libri gonfi d'umidità. Qualcosa si muove tra gli scaffali."

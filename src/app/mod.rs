@@ -3,18 +3,18 @@
 //! The top mode gets the keys and the frame ticks; modes below it stay as they were. Screens
 //! never change game rules themselves: they call `GameState` and `Battle` methods and turn the
 //! returned requests into new screens. Drawing is a pure function of the app state, so the same
-//! code renders to the terminal and to the test backend used for screenshots.
+//! code renders to the browser and to the test backend used for screenshots.
 
 pub mod ai;
 pub mod aisettings;
 pub mod battle;
-#[cfg(not(target_arch = "wasm32"))]
-pub mod bench;
 pub mod demo;
 pub mod explore;
 pub mod mapdraw;
 pub mod menu;
+pub mod night;
 pub mod settings;
+mod sidebar;
 pub mod talk;
 pub mod title;
 pub mod town;
@@ -25,9 +25,9 @@ use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
 use crate::key::KeyEvent;
+use crate::lang::{self, Lang, tr, trf};
 use crate::persistence::Store;
 use crate::render::Art;
-use crate::render::term::Caps;
 use crate::rng::Rng;
 use crate::ui::Theme;
 use ratatui::Frame;
@@ -41,82 +41,106 @@ use std::path::PathBuf;
 
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
+/// Real seconds a game day lasts while the party is on the map: 22 minutes.
+pub const DAY_SECONDS: u64 = 22 * 60;
 
-/// A terminal the game draws on.
-#[cfg(not(target_arch = "wasm32"))]
-pub type Term<W> = ratatui::Terminal<ratatui::backend::CrosstermBackend<W>>;
-
-/// Room for one full frame: a 250x80 screen of true-colour half blocks is about 800 KiB.
-const FRAME_BUFFER: usize = 1 << 20;
-
-/// Wrap the terminal's output so each frame leaves in one piece. Without it, standard
-/// output's small line buffer sends a frame as hundreds of short writes, and the terminal
-/// may draw in between.
-pub fn frame_writer<W: std::io::Write>(out: W) -> std::io::BufWriter<W> {
-    std::io::BufWriter::with_capacity(FRAME_BUFFER, out)
-}
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
+
+/// Why the game cannot save. The text is made when it is shown, in the language of the moment.
+#[derive(Clone, Debug)]
+pub enum SavingOff {
+    /// The save folder could not be opened.
+    Broken(String),
+}
+
+impl SavingOff {
+    pub fn text(&self) -> String {
+        match self {
+            SavingOff::Broken(e) => trf("Saving is off: {error}", &[("error", e)]),
+        }
+    }
+}
+
+/// What the online version asks of the page around it, which alone can open and download
+/// files (see `wasm/src/lib.rs`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PageAsk {
+    /// Download the saves as a cassette file.
+    Export = 1,
+    /// Let the player pick a cassette file and hand it over.
+    Import = 2,
+}
 
 /// Everything loaded once at startup.
 pub struct Ctx {
     pub art: Art,
     pub content: Content,
-    pub detected: Caps,
-    pub caps: Caps,
     pub theme: Theme,
     pub keys: Keymap,
     pub settings: Settings,
     pub store: Option<Store>,
     /// Why saving is unavailable, shown on the title screen.
-    pub store_error: Option<String>,
+    pub store_error: Option<SavingOff>,
     pub dir: Option<PathBuf>,
+    /// The language the content and the interface are in now.
+    pub lang: Lang,
+    /// The system's or the browser's language, used when the setting is `auto`.
+    pub system_lang: Lang,
+    /// The interface text of `lang`.
+    pub strings: &'static lang::Strings,
 }
 
 impl Ctx {
-    pub fn new(
-        art: Art,
-        content: Content,
-        detected: Caps,
-        settings: Settings,
-        keys: Keymap,
-    ) -> Ctx {
-        let caps = settings.apply(detected);
-        Ctx {
+    pub fn new(art: Art, content: Content, settings: Settings, keys: Keymap) -> Ctx {
+        let lang = content.lang;
+        let strings = match lang {
+            Lang::En => lang::english(),
+            _ => lang::strings(lang, &Self::assets()),
+        };
+        let ctx = Ctx {
             art,
             content,
-            detected,
-            caps,
-            theme: Theme {
-                mode: caps.color,
-                ascii: !caps.unicode,
-            },
+            theme: Theme,
             keys,
             settings,
             store: None,
             store_error: None,
             dir: None,
-        }
+            lang,
+            system_lang: Lang::En,
+            strings,
+        };
+        ctx.enter_lang();
+        ctx
+    }
+
+    fn assets() -> crate::assets::Assets {
+        crate::assets::Assets::load().unwrap_or_else(|e| {
+            tracing::warn!("content folder: {e}; using the built-in content");
+            crate::assets::Assets::embedded()
+        })
     }
 
     /// Load assets and content, then settings, keys and saves from the data folder (or none,
     /// for tests and screenshots).
-    pub fn boot(detected: Caps, dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
+    pub fn boot(dir: Option<PathBuf>) -> Result<Ctx, Vec<String>> {
         let assets = crate::assets::Assets::load().map_err(|e| vec![format!("content: {e}")])?;
         let art = Art::load(&assets).map_err(|e| vec![e])?;
-        let content = Content::load(&assets, &art)?;
         let settings = Settings::load(dir.as_deref());
+        // The system's language is told later (`set_system_lang`), so `auto` starts in English.
+        let content = Content::load_lang(&assets, &art, settings.lang(Lang::En))?;
         let keys = match &dir {
             Some(d) => Keymap::load(d),
             None => Keymap::parse(Keymap::default_text()).map_err(|e| vec![e])?,
         };
-        let mut ctx = Ctx::new(art, content, detected, settings, keys);
+        let mut ctx = Ctx::new(art, content, settings, keys);
         if let Some(d) = &dir {
             match Store::open(d) {
                 Ok(store) => ctx.store = Some(store),
                 Err(e) => {
                     tracing::error!("saves unavailable: {e}");
-                    ctx.store_error = Some(format!("Saving is off: {e}"));
+                    ctx.store_error = Some(SavingOff::Broken(e.to_string()));
                 }
             }
         }
@@ -125,13 +149,44 @@ impl Ctx {
     }
 
     pub fn set_settings(&mut self, s: Settings) {
-        self.caps = s.apply(self.detected);
-        self.theme = Theme {
-            mode: self.caps.color,
-            ascii: !self.caps.unicode,
-        };
         s.save(self.dir.as_deref());
         self.settings = s;
+        self.apply_language();
+    }
+
+    /// Use this thread for the game in `lang`: `tr` answers in it.
+    pub fn enter_lang(&self) {
+        lang::enter(self.lang, self.strings);
+    }
+
+    /// The system's or the browser's language; it counts when the setting is `auto`.
+    pub fn set_system_lang(&mut self, l: Lang) {
+        self.system_lang = l;
+        self.apply_language();
+    }
+
+    /// Switch content and interface to the language the settings ask for, if it changed.
+    /// Content that does not load in it (a broken translation) leaves the language as it is.
+    pub fn apply_language(&mut self) {
+        let want = self.settings.lang(self.system_lang);
+        if want == self.lang {
+            return;
+        }
+        let assets = Self::assets();
+        match Content::load_lang(&assets, &self.art, want) {
+            Ok(content) => {
+                self.content = content;
+                self.strings = lang::strings(want, &assets);
+                self.lang = want;
+            }
+            Err(errors) => {
+                for e in errors.iter().take(5) {
+                    tracing::error!("{e}");
+                }
+                tracing::error!("the game stays in {}", self.lang.name());
+            }
+        }
+        self.enter_lang();
     }
 }
 
@@ -146,32 +201,11 @@ pub struct Walk {
 
 pub const STEP_FRAMES: u32 = 5;
 
+/// Frames a new scene takes to come out of black: 0.3 s.
+pub const REVEAL_FRAMES: u32 = 9;
+
 /// The smallest screen, in cells, that every layout is made for.
 pub const MIN_SIZE: (u16, u16) = (80, 24);
-
-/// What a terminal smaller than `MIN_SIZE` shows until it grows or the player goes on anyway.
-pub fn render_too_small(buf: &mut Buffer, area: Rect) {
-    let text = vec![
-        Line::from(format!(
-            "This window is {} x {}. Code2Quest is made for at least {} x {}.",
-            area.width, area.height, MIN_SIZE.0, MIN_SIZE.1
-        )),
-        Line::from(""),
-        Line::from("Make the window bigger, or press Enter to play anyway."),
-    ];
-    buf.reset();
-    let h = 5.min(area.height);
-    let rect = Rect::new(
-        area.x,
-        area.y + area.height.saturating_sub(h) / 2,
-        area.width,
-        h,
-    );
-    Paragraph::new(text)
-        .centered()
-        .wrap(Wrap { trim: true })
-        .render(rect, buf);
-}
 
 /// One game in progress.
 pub struct Session {
@@ -187,9 +221,23 @@ pub struct Session {
     pub last_autosave: u64,
     /// Time of day the map was last laid out for (NPC schedules).
     pub phase: crate::game::DayPhase,
+    /// The part of a game minute already played on the map, in `DAY_SECONDS * FPS` parts
+    /// of a day; not saved.
+    pub clock: u64,
 }
 
 impl Session {
+    /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
+    /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
+    /// hidden; walking adds nothing of its own.
+    pub fn run_clock(&mut self) {
+        const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
+        self.clock += crate::game::time::MINUTES_PER_DAY;
+        let minutes = self.clock / DAY_FRAMES;
+        self.clock %= DAY_FRAMES;
+        self.g.time.advance(minutes);
+    }
+
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
@@ -204,6 +252,7 @@ impl Session {
             frames: 0,
             last_autosave: 0,
             phase,
+            clock: 0,
         }
     }
 
@@ -382,7 +431,7 @@ impl Card {
                 } else {
                     Flow::Swap(Mode::Card(Card::new(
                         CardKind::Credits,
-                        "Credits",
+                        tr("Credits"),
                         credits(),
                     )))
                 }
@@ -431,12 +480,18 @@ impl Card {
         if self.kind.full_screen() {
             lines.push(Line::from(""));
         }
-        for l in &self.lines {
-            lines.push(Line::styled(l.clone(), t.text()).centered());
+        for (i, l) in self.lines.iter().enumerate() {
+            // The credits open with the game's name and its creator, in the title colour.
+            let style = if self.kind == CardKind::Credits && i < 2 {
+                t.title()
+            } else {
+                t.text()
+            };
+            lines.push(Line::styled(l.clone(), style).centered());
         }
         if self.kind.full_screen() {
             lines.push(Line::from(""));
-            lines.push(Line::styled("Press Enter", t.dim()).centered());
+            lines.push(Line::styled(tr("Press Enter"), t.dim()).centered());
         }
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
@@ -444,33 +499,58 @@ impl Card {
     }
 }
 
+/// Who made the game: the second line of both credits, under the name.
+pub fn creator() -> String {
+    trf("Created by {name}", &[("name", "Tommaso G. Bredariol")])
+}
+
+/// How the game is made, true for the build that shows it.
+fn built() -> &'static str {
+    tr("Built in Rust. Text panels drawn with Ratatui.")
+}
+#[cfg(target_arch = "wasm32")]
+fn how() -> &'static str {
+    tr("This online version runs in your browser as WebAssembly.")
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn how() -> &'static str {
+    tr("Saves kept with SQLite. Optional dialogue by a local model.")
+}
+
+/// The game's name, as on the title.
+fn game_name() -> &'static str {
+    tr("Code2Quest: The Eternal Codex")
+}
+
 /// Credits from the title screen.
 pub fn title_credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Story, design, code and pixel art made for this project.".into(),
-        "No assets from other games.".into(),
+        tr("Story, design, code and pixel art made for this project.").into(),
+        tr("No assets from other games.").into(),
         "".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
-        "Optional dialogue by a local model through Ollama.".into(),
+        built().into(),
+        how().into(),
         "".into(),
-        "Free software under the MIT licence.".into(),
+        tr("Free software under the MIT licence.").into(),
     ]
 }
 
 fn credits() -> Vec<String> {
     vec![
-        "Code2Quest: The Eternal Codex".into(),
+        game_name().into(),
+        creator(),
         "".into(),
-        "Design, code, writing and pixel art made for this project.".into(),
-        "Built with Rust, Ratatui, Crossterm and SQLite.".into(),
+        tr("Design, code, writing and pixel art made for this project.").into(),
+        built().into(),
         "".into(),
-        "The road home goes on. Your journey continues in the Vale:".into(),
-        "some doors there are still closed, and something old".into(),
-        "sleeps under the roots.".into(),
+        tr("The road home goes on. Your journey continues in the Vale:").into(),
+        tr("some doors there are still closed, and something old").into(),
+        tr("sleeps under the roots.").into(),
         "".into(),
-        "Thank you for playing.".into(),
+        tr("Thank you for playing.").into(),
     ]
 }
 
@@ -491,25 +571,24 @@ pub struct App {
     pub ai: ai::AiHost,
     /// Ask again for summaries and tales (after loading a game).
     ai_warm: bool,
-    /// The terminal reports key releases (kitty keyboard protocol), so `held` can be trusted.
-    pub releases: bool,
-    /// Direction keys held down right now, most recent last, when the terminal reports
-    /// releases. Walking follows the last one directly instead of waiting for the keyboard's
-    /// repeat, which some systems never send (macOS press-and-hold on letter keys).
+    /// Direction keys held down right now, most recent last. The page reports releases, so
+    /// walking follows the last one directly instead of waiting for the keyboard's repeat,
+    /// which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
-    /// Without reported releases: the direction pressed last, the frame of that press and how
-    /// many presses of it came in a row, each within `REPEAT_WINDOW` of the one before.
-    repeat: Option<(Act, u64, u32)>,
-    /// Where pixel art goes: half blocks in the terminal, images in the browser.
+    /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
+    /// What can be clicked on the screen last drawn, and the action a click there presses.
+    pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
+    /// What the page should do next, online; it takes it when it reads it.
+    pub page_ask: Option<PageAsk>,
+    /// The frame a new scene (another map, a battle, the map after it) started coming out
+    /// of black on.
+    reveal: Option<u64>,
 }
-
-/// Frames (200 ms) within which a terminal's key repeat counts as the key still being down,
-/// for terminals that never report releases.
-pub const REPEAT_WINDOW: u64 = 6;
 
 impl App {
     pub fn new(ctx: Ctx) -> App {
+        ctx.enter_lang();
         let title = title::Title::new(&ctx);
         App {
             ctx,
@@ -523,15 +602,68 @@ impl App {
             started: crate::clock::unix_ms(),
             ai: ai::AiHost::offline(),
             ai_warm: false,
-            releases: false,
             held: Vec::new(),
-            repeat: None,
-            surface: crate::render::surface::Surface::cells(),
+            surface: crate::render::surface::Surface::default(),
+            hits: std::cell::RefCell::default(),
+            page_ask: None,
+            reveal: None,
         }
+    }
+
+    /// Take new settings; the map's name, kept on the field, follows the language.
+    pub fn set_settings(&mut self, s: Settings) {
+        self.ctx.set_settings(s);
+        if let Some(session) = self.session.as_mut() {
+            session.field.retitle(&self.ctx.content);
+        }
+    }
+
+    /// Saves came in from outside (online: the browser's cassette, or an imported file). The
+    /// title menu starts again on Continue if there is now something to continue.
+    pub fn saves_arrived(&mut self) {
+        if let Some(Mode::Title(t)) = self.stack.first_mut() {
+            let age = t.age;
+            *t = title::Title::new(&self.ctx);
+            t.age = age;
+        }
+    }
+
+    /// Say how an import went: `n` saves taken, -2 for a file too big to read (over
+    /// `cassette::MAX_CASSETTE`), or -1 for one that is not a cassette.
+    /// `skipped` is how many slots of the file could not be read and were left out.
+    pub fn imported(&mut self, n: i32, skipped: usize) {
+        let left_out = match skipped {
+            0 => String::new(),
+            1 => tr("1 could not be read and was left out.").to_string(),
+            m => trf(
+                "{m} could not be read and were left out.",
+                &[("m", &m.to_string())],
+            ),
+        };
+        self.toast(
+            match n {
+                -2 => tr("That file is too big to be a save.").to_string(),
+                n if n < 0 => {
+                    tr("That file is not a Code2Quest save. Nothing was changed.").to_string()
+                }
+                0 if skipped > 0 => {
+                    tr("No save in that file could be read. Nothing was changed.").to_string()
+                }
+                0 => tr("That file holds no saves. Nothing was changed.").to_string(),
+                1 => format!("{} {left_out}", tr("1 save imported.")),
+                n => format!(
+                    "{} {left_out}",
+                    trf("{n} saves imported.", &[("n", &n.to_string())])
+                ),
+            }
+            .trim_end()
+            .to_string(),
+        );
     }
 
     pub fn key(&mut self, key: KeyEvent) {
         use crate::key::KeyEventKind;
+        self.ctx.enter_lang();
         if key.kind == KeyEventKind::Release {
             self.release(key);
             return;
@@ -542,28 +674,16 @@ impl App {
         }
         let act = self.ctx.keys.action(&key);
         if let Some(a) = act
-            && self.releases
             && key.kind == KeyEventKind::Press
             && explore::dir_of(act).is_some()
         {
             self.held.retain(|h| *h != a);
             self.held.push(a);
         }
-        if let Some(a) = act
-            && !self.releases
-            && explore::dir_of(act).is_some()
-        {
-            // Such terminals send the keyboard's repeats as more presses.
-            let run = match self.repeat {
-                Some((p, f, n)) if p == a && self.frame - f <= REPEAT_WINDOW => n + 1,
-                _ => 1,
-            };
-            self.repeat = Some((a, self.frame, run));
-        }
         self.with_top(|m, app| m.key(app, act, &key));
     }
 
-    /// A key went up. Only terminals with the kitty keyboard protocol say so.
+    /// A key went up.
     fn release(&mut self, mut key: KeyEvent) {
         key.kind = crate::key::KeyEventKind::Press;
         let Some(act) = self.ctx.keys.action(&key) else {
@@ -580,34 +700,39 @@ impl App {
         }
     }
 
-    /// The direction being held. With reported releases that is the last key still down;
-    /// otherwise a key whose repeats keep coming (a press and two repeats, the last one less
-    /// than `REPEAT_WINDOW` ago), so the walk does not pause between them.
+    /// The direction being held: the last direction key still down.
     pub fn held_dir(&self) -> Option<Dir> {
-        if self.releases {
-            return explore::dir_of(self.held.last().copied());
-        }
-        match self.repeat {
-            Some((a, f, n)) if n >= 3 && self.frame - f <= REPEAT_WINDOW => {
-                explore::dir_of(Some(a))
-            }
-            _ => None,
-        }
+        explore::dir_of(self.held.last().copied())
     }
 
     /// The window lost the focus: a key let go elsewhere never reports its release.
     pub fn keys_lost(&mut self) {
         self.held.clear();
-        self.repeat = None;
+    }
+
+    /// A click on cell (`x`, `y`): whatever can be clicked there on the screen last drawn
+    /// does what its key does. Anywhere else a click does nothing.
+    pub fn click(&mut self, x: u16, y: u16) {
+        let act = self
+            .hits
+            .borrow()
+            .iter()
+            .find(|(r, _)| r.contains((x, y).into()))
+            .map(|(_, a)| *a);
+        if let Some(a) = act {
+            self.press(a);
+        }
     }
 
     /// Press a game action (scripted input for tests and screenshots).
     pub fn press(&mut self, act: Act) {
+        self.ctx.enter_lang();
         let key = KeyEvent::from(crate::key::KeyCode::Null);
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
     pub fn tick(&mut self) {
+        self.ctx.enter_lang();
         self.frame += 1;
         if let Some(s) = self.session.as_mut() {
             s.frames += 1;
@@ -633,7 +758,12 @@ impl App {
             self.quit = true;
             return;
         };
+        let battle = matches!(top, Mode::Battle(_));
         let flow = f(&mut top, self);
+        if battle && !matches!(flow, Flow::Stay) {
+            // Back from a battle: the map comes out of black like a new scene.
+            self.begin_reveal();
+        }
         let reset = std::mem::take(&mut self.reset);
         if reset {
             self.stack.retain(|m| matches!(m, Mode::Explore));
@@ -653,30 +783,15 @@ impl App {
         }
     }
 
-    /// Draw one frame on a real terminal. Every frame goes through here.
-    ///
-    /// The frame is built in a buffer big enough for a full screen (see `frame_writer`) and
-    /// sent as one write inside a synchronized update (DEC mode 2026), so the terminal never
-    /// shows half of the old frame and half of the new one. Terminals without the mode ignore
-    /// it.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn draw_to<W: std::io::Write>(&self, term: &mut Term<W>) -> std::io::Result<()> {
-        use ratatui::crossterm::{QueueableCommand, terminal};
-        term.backend_mut()
-            .queue(terminal::BeginSynchronizedUpdate)?;
-        term.draw(|f| self.draw(f))?;
-        let out = term.backend_mut();
-        out.queue(terminal::EndSynchronizedUpdate)?;
-        std::io::Write::flush(out)
-    }
-
     pub fn draw(&self, f: &mut Frame) {
         let area = f.area();
         self.render(f.buffer_mut(), area);
     }
 
     pub fn render(&self, buf: &mut Buffer, area: Rect) {
+        self.ctx.enter_lang();
         let t = &self.ctx.theme;
+        self.hits.borrow_mut().clear();
         buf.set_style(area, t.base());
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.
@@ -803,11 +918,16 @@ impl App {
             return String::new();
         };
         match answer.as_deref().and_then(|a| a.split_once('|')) {
-            Some((word, reason)) => format!("{} is {word}: \"{reason}\"", d.name),
-            None => format!(
-                "{} is {}.",
-                d.name,
-                crate::ai::tasks::fallback_reaction(&d.personality)
+            Some((word, reason)) => trf(
+                "{name} is {word}: \"{reason}\"",
+                &[("name", &d.name), ("word", word), ("reason", reason)],
+            ),
+            None => trf(
+                "{name} is {word}.",
+                &[
+                    ("name", &d.name),
+                    ("word", crate::ai::tasks::fallback_reaction(&d.personality)),
+                ],
             ),
         }
     }
@@ -900,7 +1020,11 @@ impl App {
 
     /// Start a game: the map and its opening scene.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
+        for note in crate::field::settle(&mut g, &self.ctx.content) {
+            tracing::warn!("loaded game moved: {note}");
+        }
         g.catch_up_chapters(&self.ctx.content);
+        g.wear_class_sprite(&self.ctx.content);
         self.ai.summaries.clear();
         self.ai.tales.clear();
         self.ai_warm = true;
@@ -983,6 +1107,27 @@ impl App {
         blocking
     }
 
+    /// A new scene is on: show it coming out of black, unless effects are off. Only the
+    /// drawing waits; the game and the keys go on at once.
+    fn begin_reveal(&mut self) {
+        if self.ctx.settings.effects {
+            self.reveal = Some(self.frame);
+        }
+    }
+
+    /// How far the scene has come out of black, out of `REVEAL_FRAMES`, while it is coming.
+    pub fn revealing(&self) -> Option<u32> {
+        let since = self.frame - self.reveal?;
+        (since < u64::from(REVEAL_FRAMES)).then_some(since as u32)
+    }
+
+    /// Draw the scene's part of a transition over its canvas.
+    pub fn reveal_scene(&self, c: &mut crate::render::Canvas) {
+        if let Some(shown) = self.revealing() {
+            c.reveal(shown, REVEAL_FRAMES, crate::ui::INK);
+        }
+    }
+
     pub fn start_battle(
         &mut self,
         enemies: Vec<String>,
@@ -991,6 +1136,7 @@ impl App {
     ) {
         if let Some(b) = battle::BattleUi::new(self, &enemies, win_flag, backdrop) {
             self.queue.push(Mode::Battle(Box::new(b)));
+            self.begin_reveal();
         }
     }
 
@@ -1014,16 +1160,38 @@ impl App {
         s.g.note("visit", map, content);
         if changed {
             self.autosave(false);
+            self.begin_reveal();
         }
     }
 
-    /// Write the autosave slot. `force` ignores the time gap.
+    /// Whether the player could save from the menu now: a game is on the map, with nothing
+    /// over it but the menu and its pages (no battle, dialogue, scene, shop or card, and
+    /// nothing about to open).
+    pub fn can_save(&self) -> bool {
+        self.session.is_some()
+            && self.queue.is_empty()
+            && !self.reset
+            && matches!(self.stack.first(), Some(Mode::Explore))
+            && self.stack[1..]
+                .iter()
+                .all(|m| matches!(m, Mode::Menu(_) | Mode::Settings(_) | Mode::AiSettings(_)))
+    }
+
+    /// The page is going away (online: the tab is hidden or closed). Write the autosave slot
+    /// now if the player could save; otherwise leave it as it is.
+    pub fn save_on_leave(&mut self) {
+        if self.can_save() {
+            self.autosave(true);
+        }
+    }
+
     /// Save the game in progress, if any, and stop: Ctrl+C, or a signal to the process.
     pub fn save_and_quit(&mut self) {
         self.autosave(true);
         self.quit = true;
     }
 
+    /// Write the autosave slot. `force` ignores the time gap.
     pub fn autosave(&mut self, force: bool) {
         let now = crate::clock::unix_ms().saturating_sub(self.started) / 1000;
         let Some(s) = self.session.as_mut() else {
@@ -1045,7 +1213,10 @@ impl App {
             }
             Err(e) => {
                 tracing::error!("autosave failed: {e}");
-                self.toast(format!("Autosave failed: {e}"));
+                self.toast(trf(
+                    "Autosave failed: {error}",
+                    &[("error", &e.to_string())],
+                ));
             }
         }
     }
@@ -1075,4 +1246,21 @@ pub fn summary_source(st: &crate::world::NpcState) -> Vec<(u64, String)> {
     m.truncate(6);
     m.sort_by_key(|m| m.id);
     m.into_iter().map(|m| (m.id, m.text.clone())).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn both_credits_name_the_creator_under_the_title() {
+        for lines in [title_credits(), credits()] {
+            assert_eq!(lines[1], creator());
+            let all = lines.join(" ").to_lowercase();
+            assert!(
+                !all.contains("claude") && !all.contains("generated"),
+                "{all}"
+            );
+        }
+    }
 }

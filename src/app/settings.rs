@@ -1,7 +1,7 @@
 //! Player settings, stored as `settings.toml` in the data folder. Defaults come from
 //! `config/default.toml`.
 
-use crate::render::term::{Caps, ColorMode};
+use crate::lang::Lang;
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -10,11 +10,11 @@ use std::path::Path;
 pub struct Settings {
     pub text_speed: String,
     pub battle_speed: String,
-    pub zoom: String,
-    pub display: String,
     pub effects: bool,
     /// At most this many game days pass while the game is closed (0 turns it off).
     pub days_away: u32,
+    /// `auto` (the system's or browser's language), or a language code (`en`, `it`).
+    pub language: String,
 }
 
 pub const DEFAULTS: &str = include_str!("../../config/default.toml");
@@ -24,10 +24,9 @@ impl Default for Settings {
         Settings {
             text_speed: "normal".into(),
             battle_speed: "normal".into(),
-            zoom: "auto".into(),
-            display: "auto".into(),
             effects: true,
             days_away: 3,
+            language: "auto".into(),
         }
     }
 }
@@ -35,9 +34,8 @@ impl Default for Settings {
 /// The choices offered for each setting, in cycling order.
 pub const TEXT_SPEEDS: [&str; 4] = ["slow", "normal", "fast", "instant"];
 pub const BATTLE_SPEEDS: [&str; 3] = ["slow", "normal", "fast"];
-pub const ZOOMS: [&str; 3] = ["auto", "large", "compact"];
-pub const DISPLAYS: [&str; 4] = ["auto", "truecolor", "256", "text"];
 pub const DAYS_AWAY: [u32; 4] = [0, 1, 3, 7];
+pub const LANGUAGES: [&str; 3] = ["auto", "en", "it"];
 /// Real time away that counts as one game day of the world moving on.
 pub const AWAY_SECONDS_PER_DAY: u64 = 8 * 3600;
 
@@ -69,6 +67,25 @@ impl Settings {
         }
     }
 
+    /// These settings with the ones in `over` (a cassette's, see `persistence::cassette`),
+    /// taken one at a time: a field of the wrong type or an unknown one is passed over, and a
+    /// value that is not offered becomes the default, as in `settings.toml`.
+    pub fn merged(&self, over: &serde_json::Map<String, serde_json::Value>) -> Settings {
+        let mut out = self.clone();
+        for (key, value) in over {
+            let Ok(serde_json::Value::Object(mut fields)) = serde_json::to_value(&out) else {
+                break;
+            };
+            if let Some(field) = fields.get_mut(key) {
+                *field = value.clone();
+                if let Ok(s) = serde_json::from_value(serde_json::Value::Object(fields)) {
+                    out = s;
+                }
+            }
+        }
+        out.sanitized()
+    }
+
     fn sanitized(mut self) -> Settings {
         fn pick(v: &mut String, allowed: &[&str], default: &str) {
             if !allowed.contains(&v.as_str()) {
@@ -77,8 +94,7 @@ impl Settings {
         }
         pick(&mut self.text_speed, &TEXT_SPEEDS, "normal");
         pick(&mut self.battle_speed, &BATTLE_SPEEDS, "normal");
-        pick(&mut self.zoom, &ZOOMS, "auto");
-        pick(&mut self.display, &DISPLAYS, "auto");
+        pick(&mut self.language, &LANGUAGES, "auto");
         if !DAYS_AWAY.contains(&self.days_away) {
             self.days_away = 3;
         }
@@ -89,6 +105,11 @@ impl Settings {
     /// never more than the player allows.
     pub fn days_for(&self, seconds: u64) -> u64 {
         (seconds / AWAY_SECONDS_PER_DAY).min(u64::from(self.days_away))
+    }
+
+    /// The language chosen, or `system` when the choice is `auto`.
+    pub fn lang(&self, system: Lang) -> Lang {
+        Lang::parse(&self.language).unwrap_or(system)
     }
 
     /// Characters revealed per frame in dialogue.
@@ -107,29 +128,6 @@ impl Settings {
             "slow" => 30,
             "fast" => 9,
             _ => 18,
-        }
-    }
-
-    /// Terminal capabilities after the display override.
-    pub fn apply(&self, detected: Caps) -> Caps {
-        match self.display.as_str() {
-            "truecolor" => Caps {
-                color: ColorMode::TrueColor,
-                unicode: true,
-            },
-            "256" => Caps {
-                color: ColorMode::Ansi256,
-                unicode: true,
-            },
-            "text" => Caps {
-                color: if detected.color == ColorMode::Mono {
-                    ColorMode::Mono
-                } else {
-                    ColorMode::Basic16
-                },
-                unicode: false,
-            },
-            _ => detected,
         }
     }
 }
@@ -170,5 +168,20 @@ mod tests {
             ..Settings::default()
         };
         assert_eq!(off.days_for(400 * 24 * 3600), 0);
+    }
+
+    #[test]
+    fn old_files_with_terminal_settings_still_load() {
+        let dir = std::env::temp_dir().join(format!("c2q-settings-old-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("settings.toml"),
+            "text_speed = \"fast\"\nzoom = \"compact\"\ndisplay = \"256\"\ndays_away = 7\n",
+        )
+        .unwrap();
+        let s = Settings::load(Some(&dir));
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(s.text_speed, "fast");
+        assert_eq!(s.days_away, 7);
     }
 }

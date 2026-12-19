@@ -82,6 +82,62 @@ class Socket:
                 return msg.decode()
 
 
+TRIES = 3
+START_TIMEOUT = 20
+
+
+def start_chrome():
+    """Start headless Chrome on a port it picks itself and wait for its first page.
+
+    Returns (process, page, profile dir). A fresh runner sometimes fails its first
+    Chrome start, so this tries TRIES times, START_TIMEOUT seconds each, with a short pause
+    between; a Chrome that never starts still ends the check with an error."""
+    last = ""
+    for attempt in range(TRIES):
+        if attempt:
+            time.sleep(2 * attempt)
+        profile = tempfile.mkdtemp(prefix="c2q-smoke-")
+        log = tempfile.TemporaryFile(mode="w+")
+        chrome = subprocess.Popen(
+            [chrome_path(), "--headless=new", "--remote-debugging-port=0",
+             "--remote-debugging-address=127.0.0.1", f"--user-data-dir={profile}",
+             "--window-size=1280,800", "--no-first-run", "--no-default-browser-check",
+             "--disable-extensions", "--disable-background-networking", "--disable-sync",
+             "--disable-component-update", "about:blank"],
+            stdout=subprocess.DEVNULL, stderr=log)
+        deadline = time.monotonic() + START_TIMEOUT
+        port = None
+        while time.monotonic() < deadline and chrome.poll() is None:
+            if port is None:
+                try:
+                    with open(os.path.join(profile, "DevToolsActivePort")) as f:
+                        port = int(f.readline())
+                except (OSError, ValueError):
+                    pass
+            if port:
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list") as r:
+                        page = next((t for t in json.load(r) if t["type"] == "page"), None)
+                    if page:
+                        log.close()
+                        return chrome, page, profile
+                except OSError:
+                    pass
+            time.sleep(0.1)
+        chrome.terminate()
+        try:
+            chrome.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            chrome.kill()
+        log.seek(0)
+        last = log.read()[-500:].strip()
+        log.close()
+        shutil.rmtree(profile, ignore_errors=True)
+        print(f"Chrome did not start (try {attempt + 1} of {TRIES})", file=sys.stderr)
+    sys.exit(f"Chrome did not start after {TRIES} tries of {START_TIMEOUT} s. "
+             f"Its last output: {last or 'none'}")
+
+
 def main():
     site = sys.argv[1] if len(sys.argv) > 1 else "target/site"
 
@@ -94,29 +150,9 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
 
-    profile = tempfile.mkdtemp(prefix="c2q-smoke-")
-    port = 9400 + os.getpid() % 500
-    chrome = subprocess.Popen(
-        [chrome_path(), "--headless=new", f"--remote-debugging-port={port}",
-         "--remote-debugging-address=127.0.0.1", f"--user-data-dir={profile}",
-         "--window-size=1280,800", "--no-first-run", "--no-default-browser-check",
-         "--disable-extensions", "--disable-background-networking", "--disable-sync",
-         "--disable-component-update", "about:blank"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    chrome, page, profile = start_chrome()
     problems = []
     try:
-        page = None
-        for _ in range(150):
-            try:
-                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list") as r:
-                    page = next((t for t in json.load(r) if t["type"] == "page"), None)
-                if page:
-                    break
-            except OSError:
-                pass
-            time.sleep(0.1)
-        if not page:
-            sys.exit("Chrome did not start")
         ws = Socket(page["webSocketDebuggerUrl"])
         events = []
         ids = iter(range(1, 1 << 30))

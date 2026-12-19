@@ -11,9 +11,9 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Autotile, Content, Layer, TileDef};
+use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
-use crate::render::{Art, Canvas, DrawOpts, Rgb, Sprite};
+use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
 pub const TILE: i32 = 16;
@@ -51,12 +51,18 @@ fn noise(x: i32, y: i32) -> f32 {
 struct Kind<'a> {
     def: &'a TileDef,
     sprite: Option<&'a Sprite>,
+    /// How `sprite` moves, from its `[anim]` table.
+    anim: Option<&'a Anim>,
     terrain: usize,
     edge: Option<Rgb>,
 }
 
 pub struct Painter<'a> {
     art: &'a Art,
+    /// The map's biome palette, or the base: everything a painter draws is scenery.
+    palette: &'a Palette,
+    /// The same for tiles that give light: after dark they keep their warm colours.
+    lit: &'a Palette,
     content: &'a Content,
     field: &'a Field,
     kinds: Vec<Kind<'a>>,
@@ -64,10 +70,35 @@ pub struct Painter<'a> {
     /// and the tiles row by row.
     grounds: (i32, i32, i32, Vec<Option<usize>>),
     frame: u64,
+    /// Dusk, night and dawn: animations play their night frames.
+    night: bool,
 }
 
 impl<'a> Painter<'a> {
     pub fn new(art: &'a Art, content: &'a Content, field: &'a Field, frame: u64) -> Self {
+        let palette = art.scene_palette(field.biome.as_deref());
+        Self::with(art, content, field, frame, palette, palette)
+    }
+
+    /// A painter for a moment outdoors: the scenery and its lights take `look`'s colours.
+    pub fn new_at(
+        art: &'a Art,
+        content: &'a Content,
+        field: &'a Field,
+        frame: u64,
+        look: &'a Look,
+    ) -> Self {
+        Self::with(art, content, field, frame, &look.scene, &look.lit)
+    }
+
+    fn with(
+        art: &'a Art,
+        content: &'a Content,
+        field: &'a Field,
+        frame: u64,
+        palette: &'a Palette,
+        lit: &'a Palette,
+    ) -> Self {
         let mut names: Vec<String> = Vec::new();
         let kinds = content
             .tiles
@@ -84,21 +115,45 @@ impl<'a> Painter<'a> {
                 Kind {
                     def,
                     sprite: art.sprite(&def.sprite),
+                    anim: content.anims.get(&def.sprite),
                     terrain,
                     edge: def
                         .edge
-                        .and_then(|k| art.palette.index(k))
-                        .map(|i| art.palette.colors[i as usize]),
+                        .and_then(|k| palette.index(k))
+                        .map(|i| palette.colors[i as usize]),
                 }
             })
             .collect();
         Painter {
             art,
+            palette,
+            lit,
             content,
             field,
             kinds,
             grounds: (0, 0, 0, Vec::new()),
             frame,
+            night: false,
+        }
+    }
+
+    /// Draw the night frames of animations: from dusk to dawn, when lamps and windows are lit.
+    pub fn at_night(mut self, night: bool) -> Self {
+        self.night = night;
+        self
+    }
+
+    /// The palette scenery is drawn with on this map.
+    pub fn palette(&self) -> &'a Palette {
+        self.palette
+    }
+
+    /// The palettes for `paint_items`, with `people` for people and chests.
+    pub fn palettes(&self, people: &'a Palette) -> Palettes<'a> {
+        Palettes {
+            scene: self.palette,
+            lit: self.lit,
+            people,
         }
     }
 
@@ -180,8 +235,23 @@ impl<'a> Painter<'a> {
         self.infer_ground(tx, ty)
     }
 
-    /// A frame for a tile: animation frames by time, variants by place.
+    /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
+    /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
+        self.frame_of(sp, self.content.anims.get(&sp.name), tx, ty)
+    }
+
+    fn frame_of<'s>(
+        &self,
+        sp: &'s Sprite,
+        anim: Option<&Anim>,
+        tx: i32,
+        ty: i32,
+    ) -> &'s crate::render::sprite::Frame {
+        if let Some(a) = anim {
+            let place = || mix(tx as i64, ty as i64, 41);
+            return &sp.frames[a.frame(self.frame, self.night, place)];
+        }
         let n = sp.frames.len();
         if n == 1 {
             return &sp.frames[0];
@@ -194,14 +264,15 @@ impl<'a> Painter<'a> {
     }
 
     fn texel(&self, idx: usize, tx: i32, ty: i32, wx: i32, wy: i32) -> Rgb {
-        let Some(sp) = self.kind(idx).sprite else {
+        let k = self.kind(idx);
+        let Some(sp) = k.sprite else {
             return INK;
         };
-        let f = self.pick(sp, tx, ty);
+        let f = self.frame_of(sp, k.anim, tx, ty);
         let x = wx.rem_euclid(sp.width as i32) as usize;
         let y = wy.rem_euclid(sp.height as i32) as usize;
         f.pixels[y * sp.width + x]
-            .map(|i| self.art.palette.colors[i as usize])
+            .map(|i| self.palette.colors[i as usize])
             .unwrap_or(INK)
     }
 
@@ -270,7 +341,7 @@ impl<'a> Painter<'a> {
                 .fold(0.0f32, f32::max);
             let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
             let band = 0.11 + 0.04 * t.sin();
-            let pal = &self.art.palette;
+            let pal = self.palette;
             if near > 0.5 - band * 0.45 {
                 col = pal.named("cream");
             } else if near > 0.5 - band {
@@ -326,7 +397,7 @@ impl<'a> Painter<'a> {
                     let ox = (h >> 8) as i32 % room_x;
                     let oy = (h >> 16) as i32 % room_y;
                     c.draw(
-                        &self.art.palette,
+                        self.palette,
                         sp,
                         "base",
                         tx * TILE + ox - cam_x,
@@ -400,7 +471,7 @@ impl<'a> Painter<'a> {
     }
 
     fn draw_named(&self, c: &mut Canvas, sp: &Sprite, frame: &str, x: i32, y: i32) {
-        c.draw(&self.art.palette, sp, frame, x, y, DrawOpts::default());
+        c.draw(self.palette, sp, frame, x, y, DrawOpts::default());
     }
 
     /// Roofs, walls with their doors and windows, fences, and the shadows of buildings.
@@ -469,7 +540,13 @@ impl<'a> Painter<'a> {
                         }
                         // Anchored at the bottom: a hearth's chimney breast rises above it.
                         let f = self.pick(sp, tx, ty).name.clone();
-                        self.draw_named(c, sp, &f, px, py + TILE - sp.height as i32);
+                        let pal = if k.def.glow.is_some() {
+                            self.lit
+                        } else {
+                            self.palette
+                        };
+                        let y = py + TILE - sp.height as i32;
+                        c.draw(pal, sp, &f, px, y, DrawOpts::default());
                     }
                     Autotile::Fence => {
                         let fence = |x: i32, y: i32| {
@@ -537,6 +614,8 @@ impl<'a> Painter<'a> {
                     frame,
                     recolor: Vec::new(),
                     shadow: None,
+                    scenery: true,
+                    lit: false,
                 });
                 // A chimney near the right end of each roof's top row.
                 if let Some(ch) = chimney
@@ -554,6 +633,8 @@ impl<'a> Painter<'a> {
                         frame: "base".into(),
                         recolor: Vec::new(),
                         shadow: None,
+                        scenery: true,
+                        lit: false,
                     });
                 }
             }
@@ -604,6 +685,8 @@ impl<'a> Painter<'a> {
                             (w * 2 / 5).clamp(4, 12),
                         )
                     }),
+                    scenery: true,
+                    lit: d.glow.is_some(),
                 });
             }
         }
@@ -622,10 +705,33 @@ pub struct Item {
     pub recolor: Vec<(u8, u8)>,
     /// A soft oval shadow: centre x, centre y and half width, in world pixels.
     pub shadow: Option<(i32, i32, i32)>,
+    /// Part of the map (from tiles.toml), drawn in the map's biome; people and chests are not.
+    pub scenery: bool,
+    /// Scenery that gives light: keeps its warm colours after dark.
+    pub lit: bool,
 }
 
-/// Draw shadows, then everything sorted so nearer things overlap farther ones.
-pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, cam_y: i32) {
+/// The palettes items are drawn with.
+#[derive(Clone, Copy)]
+pub struct Palettes<'p> {
+    /// Scenery: the map's biome, after dark its twilight or night colours.
+    pub scene: &'p Palette,
+    /// Scenery that gives light.
+    pub lit: &'p Palette,
+    /// People and chests.
+    pub people: &'p Palette,
+}
+
+/// Draw shadows, then everything sorted so nearer things overlap farther ones. Scenery takes
+/// the map's palettes, people and chests theirs.
+pub fn paint_items(
+    c: &mut Canvas,
+    art: &Art,
+    pals: Palettes,
+    items: &mut [Item],
+    cam_x: i32,
+    cam_y: i32,
+) {
     for it in items.iter() {
         if let Some((sx, sy, rx)) = it.shadow {
             let ry = 2.5f32;
@@ -653,7 +759,11 @@ pub fn paint_items(c: &mut Canvas, art: &Art, items: &mut [Item], cam_x: i32, ca
                 ..Default::default()
             };
             c.draw(
-                &art.palette,
+                match (it.scenery, it.lit) {
+                    (false, _) => pals.people,
+                    (true, false) => pals.scene,
+                    (true, true) => pals.lit,
+                },
                 sp,
                 &it.frame,
                 it.x - cam_x,

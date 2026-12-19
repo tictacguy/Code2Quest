@@ -6,7 +6,8 @@ use crate::content::{Attr, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
-use crate::render::term::paint;
+use crate::lang::{tr, trf};
+use crate::render::title::STAGE_H;
 use crate::render::{Canvas, DrawOpts};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -22,11 +23,6 @@ pub struct Title {
 
 impl Title {
     pub fn new(ctx: &Ctx) -> Title {
-        let note = ctx
-            .store_error
-            .clone()
-            .or_else(|| ctx.store.as_ref().and_then(|s| s.recovered.clone()))
-            .unwrap_or_default();
         // With a save, the cursor starts on Continue.
         let has_save = ctx
             .store
@@ -36,7 +32,7 @@ impl Title {
         Title {
             cursor: usize::from(has_save),
             age: 0,
-            note,
+            note: String::new(),
         }
     }
 
@@ -105,7 +101,7 @@ impl Title {
                     .push(Mode::AiSettings(super::aisettings::AiSettings::new(true))),
                 "Credits" => app.queue.push(Mode::Card(super::Card::new(
                     super::CardKind::Credits,
-                    "Credits",
+                    tr("Credits"),
                     super::title_credits(),
                 ))),
                 _ => app.quit = true,
@@ -119,74 +115,111 @@ impl Title {
         let t = &app.ctx.theme;
         buf.set_style(area, t.base());
         let entries = Self::entries(app);
-        let menu_h = entries.len() as u16 + 2;
-        let art_area = Rect::new(
-            area.x,
-            area.y,
-            area.width,
-            area.height.saturating_sub(menu_h + 2),
-        );
-        if app.ctx.caps.pixels() && art_area.height >= 8 {
-            let c = title_canvas(app, art_area, self.age);
-            paint(buf, art_area, &c, app.ctx.caps.color);
+        // The scene fills the whole screen; the menu lies over it on a veil.
+        let (zoom, c) = title_canvas(app, area, self.age);
+        app.surface.paint_at(buf, area, zoom, &c);
+        // A failed load says why; otherwise the store says why saving is off or what it repaired.
+        let note = if self.note.is_empty() {
+            app.ctx
+                .store_error
+                .as_ref()
+                .map(|e| e.text())
+                .or_else(|| {
+                    app.ctx
+                        .store
+                        .as_ref()
+                        .and_then(|s| s.recovered.as_ref())
+                        .map(|r| r.text())
+                })
+                .unwrap_or_default()
         } else {
-            let lines = vec![
-                Line::from(""),
-                Line::styled("C O D E 2 Q U E S T", t.title()).centered(),
-                Line::styled("The Eternal Codex", t.accent()).centered(),
-            ];
-            Paragraph::new(lines).render(art_area, buf);
-        }
+            self.note.clone()
+        };
+        let rows = entries.len() as u16 + u16::from(!note.is_empty());
+        // As wide as its longest line, the note included, with two cells each side.
+        let widest = entries
+            .iter()
+            .map(|e| label(e).chars().count() + 2)
+            .chain([note.chars().count()])
+            .max()
+            .unwrap_or(0);
+        let w = (widest as u16 + 4).max(24).min(area.width);
+        let h = (rows + 2).min(area.height);
         let menu = Rect::new(
-            area.x + area.width.saturating_sub(24) / 2,
-            art_area.bottom(),
-            24.min(area.width),
-            menu_h.min(area.height),
+            area.x + (area.width - w) / 2,
+            area.bottom().saturating_sub(h + 1).max(area.y),
+            w,
+            h,
         );
-        let inner = t.frame(buf, menu, "");
+        veiled(app, buf, menu);
         for (i, e) in entries.iter().enumerate() {
             buf.set_line(
-                inner.x,
-                inner.y + i as u16,
-                &t.row(*e, i == self.cursor.min(entries.len() - 1), true),
-                inner.width,
+                menu.x + 2,
+                menu.y + 1 + i as u16,
+                &t.row(label(e), i == self.cursor.min(entries.len() - 1), true),
+                menu.width.saturating_sub(4),
             );
         }
-        if !self.note.is_empty() {
+        if !note.is_empty() {
             buf.set_stringn(
-                area.x + 1,
-                area.bottom().saturating_sub(1),
-                &self.note,
-                area.width as usize - 1,
+                menu.x + 2,
+                menu.y + 1 + entries.len() as u16,
+                &note,
+                usize::from(menu.width.saturating_sub(4)),
                 t.gold(),
             );
-        } else {
-            let v = format!("v{}", env!("CARGO_PKG_VERSION"));
-            buf.set_string(
-                area.right().saturating_sub(v.len() as u16 + 1),
-                area.bottom().saturating_sub(1),
-                v,
-                t.dim(),
-            );
         }
+        let v = format!(" v{} ", env!("CARGO_PKG_VERSION"));
+        let tag = Rect::new(
+            area.right().saturating_sub(v.len() as u16),
+            area.bottom().saturating_sub(1),
+            (v.len() as u16).min(area.width),
+            1.min(area.height),
+        );
+        veiled(app, buf, tag);
+        buf.set_stringn(tag.x, tag.y, v, usize::from(tag.width), t.dim());
     }
 }
 
-/// The title art: the night scene with the wordmark over its sky.
-fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
+/// A title menu entry as the player reads it.
+fn label(entry: &str) -> &'static str {
+    match entry {
+        "New Game" => tr("New Game"),
+        "Continue" => tr("Continue"),
+        "Load Game" => tr("Load Game"),
+        "Settings" => tr("Settings"),
+        "AI Configuration" => tr("AI Configuration"),
+        "Credits" => tr("Credits"),
+        _ => tr("Exit"),
+    }
+}
+
+/// Blank cells over the art, on a veil: the art shows through their background, dimmed.
+fn veiled(app: &App, buf: &mut Buffer, area: Rect) {
+    let area = area.intersection(buf.area);
+    for pos in area.positions() {
+        buf[pos].reset();
+    }
+    buf.set_style(area, app.ctx.theme.base());
+    app.surface.veil(area);
+}
+
+/// The title art, the night scene with the wordmark over its sky, and its zoom: it covers
+/// the whole of `area`, cut at the edges, at full resolution.
+fn title_canvas(app: &App, area: Rect, age: u64) -> (u32, Canvas) {
     let art = &app.ctx.art;
-    let w = area.width as i32;
-    let h = area.height as i32 * 2;
-    // Pixel for pixel when there is room for the logo and a good strip of the scene; on small
-    // terminals everything is drawn twice as large and halved.
-    let scale = if w >= 100 && h >= 44 { 1 } else { 2 };
-    let (cw, ch) = (w * scale, h * scale);
-    let mut c = Canvas::new(cw as usize, ch as usize, INK);
+    let (zoom, (cw, ch)) = app.surface.cover(area, STAGE_H as u32);
+    let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
+    if let Some(def) = &art.title {
+        // The layered scene, at the game's 30 frames a second.
+        def.draw(art, &mut c, age * 1000 / 30, !app.ctx.settings.effects);
+        return (zoom, c);
+    }
     if let Some(scene) = art.sprite("title_scene") {
         let frame = scene.frame_or_first("base");
         let (sw, sh) = (scene.width as i32, scene.height as i32);
         // Centred and cropped at the sides, standing on the bottom; beyond its edges the
-        // scene's own border pixels continue, so wide and tall terminals look intentional.
+        // scene's own border pixels continue, so wide and tall screens look intentional.
         let sx = (cw - sw) / 2;
         let sy = ch - sh;
         // The edge columns are dithered, so they continue in pairs to keep the checker.
@@ -218,13 +251,13 @@ fn title_canvas(app: &App, area: Rect, age: u64) -> Canvas {
         let bob = if (age / 30).is_multiple_of(2) { 0 } else { 1 };
         c.draw(&art.palette, l, "base", lx, 2 + bob, DrawOpts::default());
     }
-    if scale == 2 { c.half() } else { c }
+    (zoom, c)
 }
 
 /// Load a slot and start playing it.
 pub fn load(app: &mut App, slot: i64) -> Result<(), String> {
     let Some(store) = app.ctx.store.as_ref() else {
-        return Err("Saving is not available.".into());
+        return Err(tr("Saving is not available.").into());
     };
     let saved_at = store
         .list()
@@ -240,14 +273,17 @@ pub fn load(app: &mut App, slot: i64) -> Result<(), String> {
             g.time.advance(days * crate::game::time::MINUTES_PER_DAY);
             app.begin(g, None);
             app.toast(match days {
-                0 => "Welcome back.".to_string(),
-                1 => "Welcome back. A day has passed in the Vale.".to_string(),
-                n => format!("Welcome back. {n} days have passed in the Vale."),
+                0 => tr("Welcome back.").to_string(),
+                1 => tr("Welcome back. A day has passed in the Vale.").to_string(),
+                n => trf(
+                    "Welcome back. {n} days have passed in the Vale.",
+                    &[("n", &n.to_string())],
+                ),
             });
             Ok(())
         }
-        Ok(None) => Err("That slot is empty.".into()),
-        Err(e) => Err(format!("Could not load: {e}")),
+        Ok(None) => Err(tr("That slot is empty.").into()),
+        Err(e) => Err(trf("Could not load: {error}", &[("error", &e.to_string())])),
     }
 }
 
@@ -275,7 +311,7 @@ impl Slots {
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let rect = ui::centered(area, 70, 12);
-        let inner = t.frame(buf, rect, "Load Game");
+        let inner = t.frame(buf, rect, tr("Load Game"));
         let infos = app
             .ctx
             .store
@@ -285,8 +321,8 @@ impl Slots {
         for slot in 0..6i64 {
             let label = match infos.iter().find(|i| i.slot == slot) {
                 Some(i) => slot_label(i),
-                None if slot == 0 => "Auto   (empty)".into(),
-                None => format!("Slot {slot}   (empty)"),
+                None if slot == 0 => tr("Auto   (empty)").into(),
+                None => trf("Slot {n}   (empty)", &[("n", &slot.to_string())]),
             };
             buf.set_line(
                 inner.x,
@@ -299,7 +335,7 @@ impl Slots {
             inner.x,
             inner.y + 8,
             if self.note.is_empty() {
-                "Enter: load   Esc: back"
+                tr("Enter: load   Esc: back")
             } else {
                 &self.note
             },
@@ -368,13 +404,12 @@ impl Create {
     }
 
     fn recolor(&self, app: &App) -> Vec<(char, char)> {
-        let mut out = Vec::new();
-        for (part, i) in &self.parts {
-            if let Some(a) = Self::options(app, part).get(*i) {
-                out.extend(a.recolor.iter().copied());
-            }
-        }
-        out
+        app.ctx.content.look(|part| {
+            self.parts
+                .iter()
+                .find(|(p, _)| p == part)
+                .map_or(0, |(_, i)| *i)
+        })
     }
 
     fn spent(&self) -> i32 {
@@ -498,7 +533,8 @@ impl Create {
         let content = &app.ctx.content;
         let class = content.classes[self.class].clone();
         let base = self.base(app);
-        let mut hero = Character::new("hero", &self.name, &class, "hero", base, content);
+        let sprite = class.hero_sprite().to_string();
+        let mut hero = Character::new("hero", &self.name, &class, &sprite, base, content);
         hero.recolor = self.recolor(app);
         let seed = crate::clock::unix_ms()
             .wrapping_mul(1_000_003)
@@ -521,8 +557,20 @@ impl Create {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
         buf.set_style(area, t.base());
-        let rect = ui::centered(area, 96, 28);
-        let steps = ["Name", "Look", "Class", "Origin", "Talents", "Begin"];
+        // Three quarters of the screen, so the hero and the choices are large wherever it runs.
+        let rect = ui::centered(
+            area,
+            96.max(area.width * 3 / 4),
+            28.max(area.height * 3 / 4),
+        );
+        let steps = [
+            tr("Name"),
+            tr("Look"),
+            tr("Class"),
+            tr("Origin"),
+            tr("Talents"),
+            tr("Begin"),
+        ];
         let idx = [
             Step::Name,
             Step::Look,
@@ -534,7 +582,7 @@ impl Create {
         .iter()
         .position(|s| *s == self.step)
         .unwrap_or(0);
-        let inner = t.frame(buf, rect, "A New Traveller");
+        let inner = t.frame(buf, rect, tr("A New Traveller"));
         let mut crumbs: Vec<Span> = Vec::new();
         for (i, s) in steps.iter().enumerate() {
             crumbs.push(Span::styled(
@@ -553,27 +601,41 @@ impl Create {
         }
         buf.set_line(inner.x, inner.y, &Line::from(crumbs), inner.width);
 
-        // Preview on the left: the hero turning around.
-        let left = Rect::new(inner.x + 1, inner.y + 2, 34, inner.height.saturating_sub(2));
-        let right = Rect::new(
-            inner.x + 37,
+        // Preview on the left: the hero of the chosen class walking on the spot and turning.
+        // The preview takes two fifths of the window and as much of its height as the three
+        // summary lines leave; the hero is drawn at the largest whole zoom that fits.
+        let left_w = (inner.width * 2 / 5).max(34);
+        let left = Rect::new(
+            inner.x + 1,
             inner.y + 2,
-            inner.width.saturating_sub(38),
+            left_w,
+            inner.height.saturating_sub(2),
+        );
+        let right = Rect::new(
+            inner.x + left_w + 3,
+            inner.y + 2,
+            inner.width.saturating_sub(left_w + 4),
             inner.height.saturating_sub(3),
         );
-        if app.ctx.caps.pixels() {
-            let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
-            let dir = dirs[((self.age / 45) % 4) as usize];
-            let frame = view::dir_frame(dir, (self.age / 12) % 2 == 1);
-            if let Some(c) = view::sprite_canvas(app, "hero", &frame, &self.recolor(app), PANEL) {
-                let big = c.scaled(2);
-                paint(
-                    buf,
-                    Rect::new(left.x, left.y, 32, 16.min(left.height)),
-                    &big,
-                    app.ctx.caps.color,
-                );
-            }
+        let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
+        let dir = dirs[((self.age / 45) % 4) as usize];
+        let sprite = content.classes[self.class].hero_sprite();
+        let beat = (self.age / 12) as u32;
+        let motion = view::Motion::Walk {
+            step: beat % 2 == 1,
+            quarter: beat % 4,
+        };
+        let frame = view::person_frame(app.ctx.art.sprite(sprite), dir, motion);
+        let figure = Rect::new(
+            left.x,
+            left.y,
+            left.width.saturating_sub(2),
+            left.height.saturating_sub(5).max(1),
+        );
+        // The summary goes right under the hero, wherever the zoom left its feet.
+        let mut sy = left.y + 17;
+        if let Some(c) = view::sprite_canvas(app, sprite, &frame, &self.recolor(app), PANEL) {
+            sy = app.surface.paint_fit(buf, figure, &c).bottom() + 1;
         }
         let class = &content.classes[self.class];
         let base = self.base(app);
@@ -584,11 +646,6 @@ impl Create {
         if let Some(bg) = content.backgrounds.get(self.background) {
             summary.push(Line::styled(bg.name.clone(), t.dim()));
         }
-        let sy = if app.ctx.caps.pixels() {
-            left.y + 17
-        } else {
-            left.y
-        };
         Paragraph::new(summary).render(
             Rect::new(
                 left.x,
@@ -602,7 +659,7 @@ impl Create {
         let mut lines: Vec<Line> = Vec::new();
         match self.step {
             Step::Name => {
-                lines.push(Line::styled("What is your name, traveller?", t.text()));
+                lines.push(Line::styled(tr("What is your name, traveller?"), t.text()));
                 lines.push(Line::from(""));
                 let caret = if (self.age / 15).is_multiple_of(2) {
                     "_"
@@ -615,28 +672,22 @@ impl Create {
                     Span::styled(caret, t.accent()),
                 ]));
                 lines.push(Line::from(""));
-                lines.push(Line::styled("Type a name, then press Enter.", t.dim()));
+                lines.push(Line::styled(tr("Type a name, then press Enter."), t.dim()));
             }
             Step::Look => {
-                lines.push(Line::styled("How do you look?", t.text()));
+                lines.push(Line::styled(tr("How do you look?"), t.text()));
                 lines.push(Line::from(""));
                 for (k, (part, i)) in self.parts.iter().enumerate() {
                     let opts = Self::options(app, part);
                     let name = opts.get(*i).map(|a| a.name.clone()).unwrap_or_default();
-                    let mut l = t.row(format!("{:<10}", capital(part)), k == self.cursor, true);
-                    l.spans.push(Span::styled(
-                        format!(
-                            "{} {name} {}",
-                            if t.ascii { "<" } else { "◂" },
-                            if t.ascii { ">" } else { "▸" }
-                        ),
-                        t.accent(),
-                    ));
+                    let mut l = t.row(format!("{:<10}", part_name(part)), k == self.cursor, true);
+                    l.spans
+                        .push(Span::styled(format!("◂ {name} ▸"), t.accent()));
                     lines.push(l);
                 }
                 lines.push(Line::from(""));
                 lines.push(Line::styled(
-                    "Left/Right to change, Enter to go on.",
+                    tr("Left/Right to change, Enter to go on."),
                     t.dim(),
                 ));
             }
@@ -649,15 +700,11 @@ impl Create {
                 lines.push(Line::from(""));
                 lines.push(Line::styled(class.description.clone(), t.text()));
                 lines.push(Line::styled(
-                    format!(
-                        "STR {}  DEX {}  CON {}  INT {}  WIS {}  LUK {}",
-                        class.base.str,
-                        class.base.dex,
-                        class.base.con,
-                        class.base.int,
-                        class.base.wis,
-                        class.base.luk
-                    ),
+                    Attr::ALL
+                        .iter()
+                        .map(|a| format!("{} {}", a.short(), class.base.get(*a)))
+                        .collect::<Vec<_>>()
+                        .join("  "),
                     t.accent(),
                 ));
                 if !class.runes.is_empty() {
@@ -668,13 +715,16 @@ impl Create {
                         .map(|r| r.name.clone())
                         .collect();
                     lines.push(Line::styled(
-                        format!("Runes: {}", names.join(", ")),
+                        trf("Runes: {runes}", &[("runes", &names.join(", "))]),
                         t.magic(),
                     ));
                 }
             }
             Step::Background => {
-                lines.push(Line::styled("Where did you grow up on Saltmere?", t.text()));
+                lines.push(Line::styled(
+                    tr("Where did you grow up on Saltmere?"),
+                    t.text(),
+                ));
                 lines.push(Line::from(""));
                 for (k, b) in content.backgrounds.iter().enumerate() {
                     lines.push(t.row(b.name.clone(), k == self.background, true));
@@ -690,17 +740,22 @@ impl Create {
                         }
                     }
                     if let Some(i) = &b.item {
-                        bonus.push(format!("starts with {}", content.item(i).name));
+                        bonus.push(trf(
+                            "starts with {item}",
+                            &[("item", &content.item(i).name)],
+                        ));
                     }
                     lines.push(Line::styled(bonus.join("  "), t.accent()));
                 }
             }
             Step::Points => {
                 lines.push(Line::styled(
-                    format!(
-                        "Spend {} talent points ({} left).",
-                        POINTS,
-                        POINTS - self.spent()
+                    trf(
+                        "Spend {points} talent points ({left} left).",
+                        &[
+                            ("points", &POINTS.to_string()),
+                            ("left", &(POINTS - self.spent()).to_string()),
+                        ],
                     ),
                     t.text(),
                 ));
@@ -718,23 +773,28 @@ impl Create {
                 }
                 lines.push(Line::from(""));
                 lines.push(Line::styled(
-                    "Left/Right to move points, Enter when done.",
+                    tr("Left/Right to move points, Enter when done."),
                     t.dim(),
                 ));
             }
             Step::Confirm => {
                 lines.push(Line::styled(
-                    format!("{}, the {}.", self.name, class.name),
+                    trf(
+                        "{name}, the {class}.",
+                        &[("name", &self.name), ("class", &class.name)],
+                    ),
                     t.title(),
                 ));
                 lines.push(Line::from(""));
                 lines.push(Line::styled(
-                    "A fisher's child of Saltmere, the small grey island at the edge of the charts. Tonight the old rune stones on the headland are humming.",
+                    tr(
+                        "A fisher's child of Saltmere, the small grey island at the edge of the charts. Tonight the old rune stones on the headland are humming.",
+                    ),
                     t.text(),
                 ));
                 lines.push(Line::from(""));
                 lines.push(Line::styled(
-                    "Press Enter to begin your journey.",
+                    tr("Press Enter to begin your journey."),
                     t.accent(),
                 ));
             }
@@ -745,10 +805,18 @@ impl Create {
     }
 }
 
-fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    match c.next() {
-        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
-        None => String::new(),
+/// A part of the look (`hair`) as the player reads it.
+fn part_name(part: &str) -> String {
+    match part {
+        "hair" => tr("Hair").to_string(),
+        "skin" => tr("Skin").to_string(),
+        "tunic" => tr("Tunic").to_string(),
+        _ => {
+            let mut c = part.chars();
+            match c.next() {
+                Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+                None => String::new(),
+            }
+        }
     }
 }

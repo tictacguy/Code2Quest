@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/archive_2.toml. Solo id e testi: il resto viene dal file inglese.
+id = "archive_2"
+name = "Archivio Sommerso, Scaffali allagati"
+region = "Valle di Thornwick"
+
+[generator]
+lore = "Tra gli scaffali l'acqua arriva alle caviglie. I muri sono coperti di scritte, e alcune sono recenti."

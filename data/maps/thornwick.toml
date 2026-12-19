@@ -5,11 +5,12 @@ name = "Thornwick"
 kind = "town"
 region = "Thornwick Vale"
 music = "town"
+biome = "spring"
 exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-T........,......,.....,........*.T
+T........,......,.....,........**T
 T......................BBBBBBBB.uT
 T.RRRRRRRR..BBBBBBBB...BBBBBBBB..T
 T.rrrrrrrr..bbbbbbbb..,bbbbbbbb..T
@@ -18,28 +19,29 @@ T,#o#+I#o#..#$#+#wo#...WoW+WWoW..T
 T...,:.,..0x,..:...,x0..k.:..k,**T
 T.::::::::::::::::::::::::::::::.T
 T........,L::::::::::::L.........T
-T.**.......:&::::::::::..........T
+T.**.......::::::::::::..........T
 T....,.....::::::::::::.......**.T
-T.RRRRRRR..::::::::::::BBBBBB,.,.T
+T.RRRRRRR..:::::&%:::::BBBBBB,.,.T
 T.rrrrrrr..::::::::::O:bbbbbb....T
 T.#######.*.....::..,..######....T
 T.#o#+#o#.*.....::.kk,.#o##o#..,.T
 T....:::::::::::::..,..::::::....T
 T..,............::...............T
-T,s~~sss........::,....|--------|T
-T.~~~~~~s..,.k..::.....|ffffffff|T
-T.~~~~~~s......L::L....|ffffffff|T
-T.~~~~~~dd:::::::::::::.ffffffff|T
-T.~~~~~~s...,...::.....|ffffffff|T
-T.ssssss........::.....|--------|T
-T...............::........,......T
+T.ss~~s.........::,....---------.T
+Ts~~~~~s...,.k..::.....|fffffff|.T
+Ts~~~~~~s......L::L....fffffffff.T
+T.s~~~~~dD:::::::::::::.fffffffffT
+T.s~~~~~s...,...::.......fffffff.T
+T..s~~ss........::.........fff...T
+T..sss..........::........,......T
 TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 '''
 
 [legend]
 "#" = "wall_wood"
 "$" = "sign_items"
-"&" = "statue"
+"%" = "statue_r"
+"&" = "statue_l"
 "*" = "hedge"
 "+" = "door"
 "," = "grass_flowers"
@@ -56,6 +58,7 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 "W" = "wall_stone"
 "b" = "roof_blue_edge"
 "d" = "dock"
+"D" = "dock_shore"
 "f" = "field"
 "k" = "flowerbed"
 "o" = "window"
@@ -163,7 +166,7 @@ at = [17, 6]
 text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
-at = [12, 10]
+at = [16, 12]
 text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
 
 [[signs]]

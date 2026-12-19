@@ -1,4 +1,4 @@
-//! The game palette: about thirty colours, each with a one-character key used in sprite grids.
+//! The game palette: up to 64 colours, each with a one-character key used in sprite grids.
 
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -52,6 +52,15 @@ pub struct Palette {
 
 pub const TRANSPARENT: char = '.';
 
+/// A biome: the base palette with some colours changed. Maps that choose it draw their tiles
+/// with it; people and the interface keep the base.
+#[derive(Clone, Debug)]
+pub struct Biome {
+    pub palette: Palette,
+    /// The keys it recolours, in file order.
+    pub keys: Vec<char>,
+}
+
 impl Palette {
     pub fn parse(text: &str) -> Result<Palette, String> {
         let file: PaletteFile = toml::from_str(text).map_err(|e| format!("palette: {e}"))?;
@@ -90,6 +99,30 @@ impl Palette {
         Ok(palette)
     }
 
+    /// A biome from a file in the palette's own format that lists only the keys it recolours.
+    /// Keys, indices and names stay those of this palette, so every sprite works with it.
+    pub fn biome(&self, text: &str) -> Result<Biome, String> {
+        let file: PaletteFile = toml::from_str(text).map_err(|e| e.to_string())?;
+        let mut palette = self.clone();
+        let mut keys = Vec::new();
+        for entry in file.color {
+            let mut chars = entry.key.chars();
+            let (Some(key), None) = (chars.next(), chars.next()) else {
+                return Err(format!("key {:?} must be one character", entry.key));
+            };
+            let i = self
+                .index(key)
+                .ok_or_else(|| format!("key {key:?} is not in the base palette"))?;
+            if keys.contains(&key) {
+                return Err(format!("key {key:?} is used twice"));
+            }
+            palette.colors[i as usize] = Rgb::parse(&entry.hex)
+                .ok_or_else(|| format!("{} has a bad colour {:?}", entry.name, entry.hex))?;
+            keys.push(key);
+        }
+        Ok(Biome { palette, keys })
+    }
+
     pub fn index(&self, key: char) -> Option<u8> {
         self.keys.get(&key).copied()
     }
@@ -116,34 +149,6 @@ impl Palette {
     }
 }
 
-/// Nearest colour in the xterm 256-colour set (indices 16..=255), for terminals without true
-/// colour.
-pub fn to_ansi256(c: Rgb) -> u8 {
-    const LEVELS: [u8; 6] = [0, 95, 135, 175, 215, 255];
-    let near = |v: u8| -> usize {
-        LEVELS
-            .iter()
-            .enumerate()
-            .min_by_key(|(_, l)| (i32::from(**l) - i32::from(v)).abs())
-            .map(|(i, _)| i)
-            .unwrap()
-    };
-    let (ri, gi, bi) = (near(c.0), near(c.1), near(c.2));
-    let cube = Rgb(LEVELS[ri], LEVELS[gi], LEVELS[bi]);
-    let gray_level = ((c.luma() - 8.0) / 10.0).round().clamp(0.0, 23.0) as u8;
-    let gv = 8 + 10 * gray_level;
-    let gray = Rgb(gv, gv, gv);
-    let dist = |a: Rgb, b: Rgb| {
-        let d = |x: u8, y: u8| (i32::from(x) - i32::from(y)).pow(2);
-        d(a.0, b.0) + d(a.1, b.1) + d(a.2, b.2)
-    };
-    if dist(c, gray) < dist(c, cube) {
-        232 + gray_level
-    } else {
-        16 + 36 * ri as u8 + 6 * gi as u8 + bi as u8
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -157,8 +162,8 @@ mod tests {
     fn game_palette_is_valid() {
         let p = game_palette();
         assert!(
-            (28..=40).contains(&p.colors.len()),
-            "about 32 colours, got {}",
+            (28..=64).contains(&p.colors.len()),
+            "between 28 and 64 colours, got {}",
             p.colors.len()
         );
         assert_eq!(p.index('K'), Some(0));
@@ -175,9 +180,26 @@ mod tests {
     }
 
     #[test]
-    fn ansi256_maps_extremes() {
-        assert_eq!(to_ansi256(Rgb(255, 0, 0)), 196);
-        assert_eq!(to_ansi256(Rgb(0, 0, 0)), 16);
-        assert!(to_ansi256(Rgb(128, 128, 128)) >= 232);
+    fn a_biome_recolours_keys_of_the_base() {
+        let base = Palette::parse(
+            "[[color]]\nkey='K'\nname='ink'\nhex='#000000'\n[[color]]\nkey='g'\nname='foliage-1'\nhex='#00ff00'",
+        )
+        .unwrap();
+        let b = base
+            .biome("[[color]]\nkey='g'\nname='autumn-foliage-1'\nhex='#aa6600'")
+            .unwrap();
+        assert_eq!(b.keys, vec!['g']);
+        assert_eq!(
+            b.palette.index('g'),
+            base.index('g'),
+            "same keys, same indices"
+        );
+        assert_eq!(b.palette.named("foliage-1"), Rgb(0xaa, 0x66, 0x00));
+        assert_eq!(b.palette.named("ink"), base.named("ink"), "the rest stays");
+        let one = |k: &str, hex: &str| format!("[[color]]\nkey='{k}'\nname='x'\nhex='{hex}'\n");
+        let err = |t: &str| base.biome(t).unwrap_err();
+        assert!(err(&one("q", "#ffffff")).contains("not in the base"));
+        assert!(err(&one("g", "ffffff")).contains("bad colour"));
+        assert!(err(&(one("g", "#ffffff") + &one("g", "#000000"))).contains("twice"));
     }
 }

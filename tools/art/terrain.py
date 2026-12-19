@@ -1,0 +1,242 @@
+"""Summer ground textures, 64x64, seamless, no tile grid."""
+import math
+import random
+
+from common import PNoise, bayer, fbm, grid, ramp_pick, sprite_text
+
+P = 64
+
+
+# ---------- grass ----------
+def grass():
+    n = fbm(P, 11, ((32, .5), (16, .3), (8, .2)))
+    g = grid(P, P)
+    for y in range(P):
+        for x in range(P):
+            g[y][x] = ramp_pick(n(x, y), x, y, [0.36, 0.46, 0.62], 'IjjJ', 0.05)
+    # the two middle bands are the same key: re-split so sunlit patches read
+    r = random.Random(5)
+    # tufts: little blades, darker than where they stand, a light tip
+    darker = {'J': 'j', 'j': 'I', 'I': 'i'}
+    lighter = {'J': 'f', 'j': 'J', 'I': 'j'}
+    pts = []
+    while len(pts) < 70:
+        x, y = r.randrange(P), r.randrange(P)
+        if all(min(abs(x - a), P - abs(x - a)) + min(abs(y - b), P - abs(y - b)) > 5 for a, b in pts):
+            pts.append((x, y))
+    shapes = [
+        ["x.x", ".x."],
+        ["x...x", ".x.x.", "..x.."],
+        ["x.x.x", ".x.x."],
+        [".x.", "x.x"],
+    ]
+    for (x, y) in pts:
+        base = g[y][x]
+        sh = r.choice(shapes)
+        d, l = darker[base], lighter[base]
+        for dy, row in enumerate(sh):
+            for dx, c in enumerate(row):
+                if c == 'x':
+                    g[(y + dy) % P][(x + dx) % P] = d
+        # tip light above first blade
+        if l != 'f':
+            g[(y - 1) % P][x % P] = l
+    # speckles of sun
+    for _ in range(60):
+        x, y = r.randrange(P), r.randrange(P)
+        if g[y][x] in 'jJ':
+            g[y][x] = 'J' if g[y][x] == 'j' else 'j'
+    return g
+
+
+# ---------- path: packed earth with pebbles ----------
+def path():
+    n = fbm(P, 23, ((32, .45), (16, .35), (4, .2)))
+    g = grid(P, P)
+    for y in range(P):
+        for x in range(P):
+            g[y][x] = ramp_pick(n(x, y), x, y, [0.3, 0.62], 'zXZ', 0.05)
+    # soften: lone z pixels become X
+    r = random.Random(7)
+    for _ in range(45):
+        x, y = r.randrange(P), r.randrange(P)
+        # pebble: lit top, shadow under
+        w = r.choice([1, 2, 2, 3])
+        for i in range(w):
+            g[y][(x + i) % P] = 'f' if i == 0 else 'Z'
+            g[(y + 1) % P][(x + i) % P] = 'z'
+    for _ in range(25):
+        x, y = r.randrange(P), r.randrange(P)
+        g[y][x] = 'z'
+        g[y][(x + 1) % P] = 'z' if r.random() < .5 else g[y][(x + 1) % P]
+    return g
+
+
+# ---------- sand: pale with wind ripples ----------
+def sand():
+    n = fbm(P, 31, ((32, .5), (16, .3), (8, .2)))
+    g = grid(P, P)
+    for y in range(P):
+        for x in range(P):
+            g[y][x] = ramp_pick(n(x, y), x, y, [0.3, 0.6], 'eEf', 0.05)
+    # ripples: short wavy dashes of shade, seamless
+    r = random.Random(3)
+    for _ in range(38):
+        x0, y0 = r.randrange(P), r.randrange(P)
+        L = r.randint(4, 8)
+        for i in range(L):
+            yy = y0 + round(math.sin(i * 0.8) * 0.8)
+            c = g[yy % P][(x0 + i) % P]
+            g[yy % P][(x0 + i) % P] = 'e'
+            if c == 'f' or c == 'E':
+                g[(yy - 1) % P][(x0 + i) % P] = 'f'
+    for _ in range(50):
+        x, y = r.randrange(P), r.randrange(P)
+        g[y][x] = r.choice('ef')
+    return g
+
+
+# ---------- water: teal, deeper patches, little waves that drift ----------
+def water():
+    r = random.Random(9)
+    seeds = [(r.uniform(0, P), r.uniform(0, P), r.uniform(0, math.tau)) for _ in range(12)]
+    depth = fbm(P, 41, ((16, .5), (8, .35), (4, .15)))
+    rw = random.Random(17)
+    waves = []
+    while len(waves) < 22:
+        x, y = rw.randrange(P), rw.randrange(P)
+        if all(min(abs(x - a), P - abs(x - a)) > 7 or min(abs(y - b), P - abs(y - b)) > 4 for a, b, _ in waves):
+            waves.append((x, y, rw.choice([0, 1])))
+    WAVE = [["..xx..", "xx..xx"], [".xxx.", "x...x"]]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        ph = f * math.tau / 3
+        pts = [(sx + 1.2 * math.cos(p + ph), sy + 1.2 * math.sin(p + ph)) for sx, sy, p in seeds]
+        for y in range(P):
+            for x in range(P):
+                dv = depth(x, y)
+                # small, low-contrast deep patches: mostly a checker of the two blues
+                if dv < 0.34:
+                    base = 'a' if (x + y) % 2 == 0 else 'A'
+                elif dv < 0.39:
+                    base = 'a' if bayer(x, y) < 0.2 else 'A'
+                else:
+                    base = 'A'
+                c = base
+                if base == 'a':
+                    ds = sorted(math.hypot(min(abs(x - px), P - abs(x - px)), min(abs(y - py), P - abs(y - py)) * 1.3)
+                                for px, py in pts)
+                    if ds[1] - ds[0] < 0.7 and bayer(x, y) < 0.7:
+                        c = 'A'          # a faint web of light in the deep parts
+                g[y][x] = c
+        for (wx, wy, k) in waves:
+            sh = WAVE[k]
+            ox = wx + (f if k == 0 else -f)
+            for dy, row in enumerate(sh):
+                for dx, ch in enumerate(row):
+                    if ch == 'x':
+                        xx, yy = (ox + dx) % P, (wy + dy) % P
+                        g[yy][xx] = 'd' if g[yy][xx] == 'A' else 'A'
+        r2 = random.Random(100 + f)
+        for _ in range(6):
+            x, y = r2.randrange(P), r2.randrange(P)
+            if g[y][x] == 'A':
+                g[y][x] = 'D'
+        frames.append((f'f{f}', g))
+    return frames
+
+
+# ---------- cobble: a light, warm village pavement ----------
+def cobble(body='x', lit='w', shade='4', joint='e', deep='X', grey=('4', '5', 'e')):
+    """Rounded stones of about 9 pixels, packed without a grid, lit from the top left.
+    Stone and joint are close in tone, so the pavement stays calm and people read on it."""
+    r = random.Random(13)
+    seeds = []
+    for gy in range(7):
+        for gx in range(7):
+            seeds.append(((gx + .5 + r.uniform(-.32, .32)) * P / 7, (gy + .5 + r.uniform(-.32, .32)) * P / 7))
+    tone = [r.random() for _ in seeds]
+    g = grid(P, P)
+
+    def wrap(d):
+        d = abs(d) % P
+        return min(d, P - d)
+    for y in range(P):
+        for x in range(P):
+            ds = sorted((math.hypot(wrap(x - sx), wrap(y - sy) * 1.12), i) for i, (sx, sy) in enumerate(seeds))
+            (d0, i0), (d1, _) = ds[0], ds[1]
+            sx, sy = seeds[i0]
+            ox = (x - sx + P / 2) % P - P / 2
+            oy = (y - sy + P / 2) % P - P / 2
+            if d1 - d0 < 1.1:
+                # the joint, a shade darker below and right of a stone
+                g[y][x] = deep if (ox + oy > 0 and bayer(x, y) < .5) else joint
+                continue
+            # a few stones are a light cool grey instead, for variety without dither
+            b, li, sh = grey if tone[i0] < .2 else (body, lit, shade)
+            edge = d1 - d0
+            side = (ox + oy) / max(d0, 1)
+            if edge < 2.6 and side < -.35:
+                c = li
+            elif edge < 2.4 and side > .45:
+                c = sh
+            else:
+                c = b
+            g[y][x] = c
+    return g
+
+
+# ---------- field: wheat in soft, wavy rows ----------
+def field():
+    """Ears of wheat planted along rows that wave across the field, not a grid. Each row stands
+    in front of the one behind it; ears differ in height, tips catch the sun in patches, and
+    a paler ear shows here and there.
+    Light from the top: a lit tip, a gold body, a shaded foot."""
+    tone = fbm(P, 51, ((16, .6), (8, .4)))
+    tall = fbm(P, 57, ((8, .6), (4, .4)))
+    g = grid(P, P, 'n')
+    tau = math.tau
+    rows = 8
+    rp = random.Random(61)
+    pale = {(rp.randrange(P), rp.randrange(rows)) for _ in range(22)}
+    for r in range(rows + 1):          # one extra row so the top wraps cleanly
+        for x in range(P):
+            base = r * P // rows + 1.6 * math.sin(tau * 2 * x / P + r * .7) + .8 * math.sin(tau * 3 * x / P + 1.3)
+            b = int(round(base)) + (x % 2)          # neighbouring ears stand a pixel apart
+            h = 3 + int(round(2.4 * tall(x, b % P)))
+            sunny = tone(x, b % P) > .45
+            body, tip = 'Y', ('L' if sunny else 'Y')
+            if (x, r % rows) in pale:
+                body, tip = 'Z', 'E'                 # here and there a paler ear
+            for k in range(h + 2):
+                yy = (b - k) % P
+                if k == 0:
+                    c = 'y'                          # the furrow at its foot
+                elif k == 1:
+                    c = 'n'                          # shade low on the stalk
+                elif k == h + 1:
+                    c = tip
+                else:
+                    c = body
+                g[yy][x] = c
+    return g
+
+
+TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+TOWN = 'assets/sprites/tiles/town.sprite'
+
+
+def sprites():
+    return [
+        (TERRAIN, sprite_text('grass', P, P, [('base', grass())],
+                              'summer meadow grass, one 64x64 texture so no tile grid shows')),
+        (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
+        (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
+        (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('field', P, P, [('base', field())],
+                              'Wheat in rows that wave, ears of uneven height, ripe and pale patches, 64x64.')),
+        (TOWN, sprite_text('cobble', P, P, [('base', cobble())],
+                           'Village cobbles: light, warm stones close in tone to their joints, 64x64,\n'
+                           'so the square stays calm and people read on it.')),
+    ]

@@ -1,0 +1,82 @@
+# Italiano, sopra data/scenes/archive.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "archive_door"
+
+[scene.nodes.a]
+say = [
+  [
+    "È quella? È la Pietra della Lanterna? Brilla. Brilla davanti alla porta!",
+  ],
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "Fatti indietro, studioso.",
+  ],
+]
+
+[scene.nodes.c]
+say = [
+  [
+    "Maelis solleva la pietra. Dentro brucia LUX, come un piccolo sole paziente.",
+    "La lanterna scolpita sulla porta risponde. La luce corre lungo le linee dell'incisione, poi lungo crepe che non avresti mai detto fossero linee.",
+    "Con un lungo respiro di aria fredda e antica, la porta nera si apre verso l'interno.",
+  ],
+]
+
+[scene.nodes.d]
+say = [
+  [
+    "Un mese. Un mese di fagioli freddi. E si apre così, come niente.",
+    "Vengo con voi. Non discutete: vi servirà qualcuno che sappia leggere i segni laggiù, e io ho già letto ogni libro che ne parla.",
+    "E già che ci siamo. La scrittura d'ombra intorno allo stipite è UMBRA. Guarda. Vedi come le lettere si scostano dalla luce? Pronunciala.",
+  ],
+]
+
+[scene.nodes.e]
+say = [
+  [
+    "Oltre la porta, scale di pietra scendono nel buio. L'aria sa di carta bagnata.",
+  ],
+]
+
+[[scene]]
+id = "warden_battle"
+
+[scene.nodes.a]
+say = [
+  [
+    "La cripta è rotonda e alta, illuminata da rune che strisciano lente sui pilastri.",
+    "In fondo, su un piedistallo, sotto una colonna di luce, c'è qualcosa di pallido: un unico foglio.",
+    "Tra te e il foglio, le tavolette accatastate lungo le pareti cominciano a muoversi.",
+  ],
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "Pietra scivola su pietra. Le tavolette si sollevano e si incastrano in una figura più alta di una casa, cerchiata di bronzo, con un grande occhio runico che si apre e ti fissa dritto.",
+    "CHI LEGGE?",
+  ],
+]
+
+[[scene]]
+id = "first_leaf"
+
+[scene.nodes.a]
+say = [
+  [
+    "Le tavolette di Orrimund giacciono sparse sul pavimento, i glifi ormai spenti.",
+    "Sul piedistallo il foglio aspetta. È più sottile della carta e più pesante di quanto sembri. La scrittura ci scorre sopra come luce sull'acqua.",
+    "Appena le tue dita lo sfiorano, una runa scivola via dalla pagina e ti finisce in mano: un pilastro con una sbarra. FORTIS.",
+  ],
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "Verso il fondo della pagina c'è un segno che conosci. Una barca. Tre onde impilate come una scala: l'AQUA che porta ogni scafo di Saltmere.",
+    "Accanto, una freccia. Punta a est.",
+  ],
+]

@@ -2,13 +2,13 @@
 //! gauges, list rows and small text helpers. Screens in `app` build on these so every window
 //! looks the same.
 
+pub mod icons;
+
 use crate::render::font;
-use crate::render::term::{ColorMode, to_color};
 use crate::render::{Canvas, Rgb};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
-use ratatui::symbols::border;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Borders, Clear, Widget};
 
@@ -25,54 +25,27 @@ pub const SKY: Rgb = Rgb(0x4c, 0x8f, 0xd6);
 pub const VIOLET: Rgb = Rgb(0xb5, 0x7a, 0xd6);
 pub const NIGHT: Rgb = Rgb(0x17, 0x22, 0x4a);
 
-/// Colours and frames for the current terminal.
-#[derive(Clone, Copy, Debug)]
-pub struct Theme {
-    pub mode: ColorMode,
-    /// No Unicode: ASCII borders and bars.
-    pub ascii: bool,
-}
-
-const ASCII_BORDER: border::Set = border::Set {
-    top_left: "+",
-    top_right: "+",
-    bottom_left: "+",
-    bottom_right: "+",
-    vertical_left: "|",
-    vertical_right: "|",
-    horizontal_top: "-",
-    horizontal_bottom: "-",
-};
+/// Colours and frames of the interface.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Theme;
 
 impl Theme {
     pub fn color(&self, c: Rgb) -> Color {
-        to_color(c, self.mode)
+        Color::Rgb(c.0, c.1, c.2)
     }
 
     fn fg(&self, c: Rgb) -> Style {
-        if self.mode == ColorMode::Mono {
-            Style::default()
-        } else {
-            Style::default().fg(self.color(c))
-        }
+        Style::default().fg(self.color(c))
     }
 
     pub fn base(&self) -> Style {
-        if self.mode == ColorMode::Mono {
-            Style::default()
-        } else {
-            Style::default().fg(self.color(TEXT)).bg(self.color(PANEL))
-        }
+        Style::default().fg(self.color(TEXT)).bg(self.color(PANEL))
     }
     pub fn text(&self) -> Style {
         self.fg(TEXT)
     }
     pub fn dim(&self) -> Style {
-        if self.mode == ColorMode::Mono {
-            Style::default().add_modifier(Modifier::DIM)
-        } else {
-            self.fg(DIM)
-        }
+        self.fg(DIM)
     }
     pub fn title(&self) -> Style {
         self.fg(LEMON).add_modifier(Modifier::BOLD)
@@ -96,15 +69,11 @@ impl Theme {
         self.fg(VIOLET)
     }
     pub fn selected(&self) -> Style {
-        if self.mode == ColorMode::Mono {
-            Style::default().add_modifier(Modifier::REVERSED)
-        } else {
-            self.fg(LEMON).add_modifier(Modifier::BOLD)
-        }
+        self.fg(LEMON).add_modifier(Modifier::BOLD)
     }
 
     pub fn cursor(&self) -> &'static str {
-        if self.ascii { ">" } else { "▸" }
+        "▸"
     }
 
     /// The game's window: rounded gold frame on a dark panel, title in the top edge.
@@ -112,12 +81,8 @@ impl Theme {
         let mut b = Block::default()
             .borders(Borders::ALL)
             .style(self.base())
-            .border_style(self.fg(GOLD));
-        b = if self.ascii {
-            b.border_set(ASCII_BORDER)
-        } else {
-            b.border_type(BorderType::Rounded)
-        };
+            .border_style(self.fg(GOLD))
+            .border_type(BorderType::Rounded);
         if !title.is_empty() {
             b = b.title(Span::styled(format!(" {title} "), self.title()));
         }
@@ -133,7 +98,7 @@ impl Theme {
         inner
     }
 
-    /// A bar like `▰▰▰▱▱` (or `###--`).
+    /// A bar like `▰▰▰▱▱`.
     pub fn gauge(&self, cur: i32, max: i32, width: usize, style: Style) -> Span<'static> {
         let filled = if max <= 0 {
             0
@@ -141,11 +106,7 @@ impl Theme {
             ((cur.max(0) as f64 / max as f64) * width as f64).ceil() as usize
         }
         .min(width);
-        let (on, off) = if self.ascii {
-            ("#", "-")
-        } else {
-            ("▰", "▱")
-        };
+        let (on, off) = ("▰", "▱");
         Span::styled(
             format!("{}{}", on.repeat(filled), off.repeat(width - filled)),
             style,
@@ -260,11 +221,8 @@ mod tests {
         assert_eq!(scroll(0, 5), 0);
         assert_eq!(scroll(7, 5), 3);
         assert_eq!(fill("Hi {hero}, {gold}g", "Ada", 5), "Hi Ada, 5g");
-        let t = Theme {
-            mode: ColorMode::Mono,
-            ascii: true,
-        };
-        assert_eq!(t.gauge(5, 10, 4, Style::default()).content, "##--");
-        assert_eq!(t.gauge(0, 10, 4, Style::default()).content, "----");
+        let t = Theme;
+        assert_eq!(t.gauge(5, 10, 4, Style::default()).content, "▰▰▱▱");
+        assert_eq!(t.gauge(0, 10, 4, Style::default()).content, "▱▱▱▱");
     }
 }

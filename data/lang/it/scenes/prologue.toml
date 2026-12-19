@@ -1,0 +1,65 @@
+# Italiano, sopra data/scenes/prologue.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "intro"
+
+[scene.nodes.a]
+say = [
+  [
+    "Saltmere. Un'isola di pietra grigia, lontana nel mare d'occidente, dove il vento sa di sale e di catrame.",
+    "Stamattina il mare brilla. Una luce verdeazzurra, pallida, scorre sotto le onde, e i gabbiani non si posano.",
+    "Tua nonna ti aspetta accanto al sentiero da prima dell'alba. Le barche escono alle prime luci.",
+  ],
+]
+
+[[scene]]
+id = "not_yet"
+
+[scene.nodes.a]
+say = [
+  [
+    "Il molo scricchiola sotto i tuoi piedi. La nonna ti aspetta ancora accanto al sentiero. Non puoi uscire in mare senza salutarla.",
+  ],
+  [
+    "Tobin ti saluta con la mano dalla barca, poi indica il sentiero alle tue spalle. Prima la nonna.",
+  ],
+]
+
+[[scene]]
+id = "the_surge"
+
+[scene.nodes.a]
+say = [
+  [
+    "Arrivi in fondo al molo. Sotto di te la barca di Tobin dondola, con le reti ammucchiate a prua.",
+    "Poi il mare tace. Tutto, d'un colpo. Non un'onda, non un gabbiano.",
+    "A un miglio dalla riva una colonna di luce verdeazzurra si alza dall'acqua, dritta fino alle nuvole. Il cielo si riempie di forme. Rune, centinaia, che girano piano come foglie su uno stagno.",
+  ],
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "{hero}! Via dal bordo!",
+  ],
+]
+
+[scene.nodes.c]
+say = [
+  [
+    "La luce raggiunge il molo. Non brucia. È come essere sollevati da una mano enorme e gentilissima.",
+    "Saltmere ti gira via sotto i piedi, piccola, grigia e cara, e poi c'è solo luce.",
+  ],
+]
+
+[[scene]]
+id = "waking"
+
+[scene.nodes.a]
+say = [
+  [
+    "Erba. Terra calda. Profumo d'orzo.",
+    "Apri gli occhi su un grande cielo azzurro, senza gabbiani. Vicino ronza un insetto. Del mare, nessun rumore.",
+    "Lo zaino è ancora sulle tue spalle. Le mani ti formicolano ancora per le tre rune che ti ha dato la nonna.",
+    "A ovest, oltre il campo, il fumo sale dai comignoli di un villaggio.",
+  ],
+]

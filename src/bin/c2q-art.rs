@@ -4,15 +4,24 @@
 //! c2q-art sheet [--filter PREFIX] [--scale N] [--out DIR]   one contact sheet per .sprite file
 //! c2q-art sprite NAME [--frame F] [--scale N] [--out FILE]   a single sprite frame
 //! c2q-art compose SCENE.txt [--scale N] [--out FILE]          tiles and sprites together
-//! c2q-art screen NAME|all [--size WxH] [--text] [--out DIR]    real game screens
-//!               [--browser S]   as the browser draws them, cells of 6S x 12S pixels
-//! c2q-art walk [--size WxH] [--frames N] [--out DIR]           the --bench walk, frame by frame
+//! c2q-art screen NAME|all [--size WxH] [--out DIR]            real game screens
+//!               [--ticks N]     after N frames (1/30 s each) of animation
+//! c2q-art walk [--size WxH] [--frames N] [--out DIR]           a walk round the village square
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! ```
 //!
-//! `--night` on `screen` and `walk` sets the clock to 22:00 first, as the `night` screen does.
+//! `screen` and `walk` draw as the browser does: cells of 6S x 12S pixels with the art as
+//! full-resolution images under them, S set by `--browser S` (2 by default). `--night` sets
+//! the clock to 22:00 first, as the `night` screen does; `--hour H` sets it to any hour, such
+//! as 18 for dusk or 5 for dawn.
 //!
 //! `--bg NAME` on `sheet` fills the background with a tile instead of a checkerboard.
+//!
+//! `--biome ID` draws in the colours of `assets/palettes/ID.toml`. On `sheet`, `sprite` and
+//! `compose` every sprite takes them; on `screen` and `walk` every map is given that biome,
+//! so its scenery takes them and people keep the base palette, as in the game.
+//!
+//! `--lang en|it` on `screen` and `walk` shows the game in that language (English by default).
 //!
 //! A scene file:
 //!
@@ -33,6 +42,8 @@
 //! preview) a scene can also work in pixels: `canvas W H` sets the size, `at NAME FRAME X Y`
 //! draws a sprite with its top left at X,Y, and `backdrop NAME FRAME X Y` draws an opaque
 //! sprite whose border pixels continue to the canvas edges, as the title screen does.
+//! `tile NAME FRAME Y [X]` repeats a sprite side by side across the whole width, starting
+//! at X (default 0). Pixel lines are drawn in file order, after the grid.
 
 use code2quest::assets::Assets;
 use code2quest::render::png;
@@ -45,17 +56,65 @@ fn arg(args: &[String], name: &str) -> Option<String> {
         .and_then(|i| args.get(i + 1).cloned())
 }
 
-/// `--night`: move the game clock to 22:00, so maps are drawn dark with their lights.
-/// True only when there was a game to darken (the title and character creation have none).
+/// `--night` or `--hour H`: move the game clock to 22:00 or to hour H, so outdoor maps take
+/// the colours of that hour and dark maps their lantern. True only when there was a game to
+/// change (the title and character creation have none).
 fn night(args: &[String], app: &mut code2quest::app::App) -> bool {
-    if !args.iter().any(|a| a == "--night") {
-        return false;
-    }
+    let hour = match arg(args, "--hour") {
+        Some(h) => h
+            .parse::<u64>()
+            .ok()
+            .filter(|h| *h < 24)
+            .expect("--hour 0..23"),
+        None if args.iter().any(|a| a == "--night") => 22,
+        None => return false,
+    };
     let Some(s) = app.session.as_mut() else {
         return false;
     };
-    s.g.time.advance_to_hour(22);
+    s.g.time.advance_to_hour(hour);
     true
+}
+
+/// `--biome ID`: the biome to draw with, which must have a file in `assets/palettes/`.
+fn biome(args: &[String], art: &Art) -> Option<String> {
+    let id = arg(args, "--biome")?;
+    if !art.biomes.contains_key(&id) {
+        let known: Vec<&str> = art.biomes.keys().map(String::as_str).collect();
+        eprintln!(
+            "error: no biome {id} (assets/palettes/{id}.toml); there are: {}",
+            if known.is_empty() {
+                "none".to_string()
+            } else {
+                known.join(", ")
+            }
+        );
+        std::process::exit(1);
+    }
+    Some(id)
+}
+
+/// The game's context in the `--lang` asked for, with every map given the `--biome` if there
+/// is one.
+fn boot(args: &[String]) -> code2quest::app::Ctx {
+    let mut ctx = code2quest::app::Ctx::boot(None).unwrap_or_else(|e| {
+        eprintln!("{}", e.join("\n"));
+        std::process::exit(1);
+    });
+    let code = arg(args, "--lang").unwrap_or_else(|| "en".into());
+    if code2quest::lang::Lang::parse(&code).is_none() {
+        eprintln!("--lang: en or it");
+        std::process::exit(1);
+    }
+    let mut settings = ctx.settings.clone();
+    settings.language = code;
+    ctx.set_settings(settings);
+    if let Some(id) = biome(args, &ctx.art) {
+        for m in ctx.content.maps.values_mut() {
+            m.def.biome = Some(id.clone());
+        }
+    }
+    ctx
 }
 
 fn label(c: &mut Canvas, x: i32, y: i32, text: &str, color: Rgb) {
@@ -84,6 +143,7 @@ fn main() {
             std::process::exit(1);
         }
     };
+    let palette = art.scene_palette(biome(&args, &art).as_deref());
     let scale: usize = arg(&args, "--scale")
         .and_then(|s| s.parse().ok())
         .unwrap_or(4);
@@ -137,7 +197,7 @@ fn main() {
                     for ty in (0..height).step_by(t.height) {
                         for tx in (0..width).step_by(t.width) {
                             canvas.draw_frame(
-                                &art.palette,
+                                palette,
                                 t,
                                 &t.frames[0],
                                 tx as i32,
@@ -161,7 +221,7 @@ fn main() {
                     let mut x = pad as i32;
                     for f in &s.frames {
                         canvas.draw_frame(
-                            &art.palette,
+                            palette,
                             s,
                             f,
                             x,
@@ -184,7 +244,7 @@ fn main() {
                 .unwrap_or_else(|| panic!("no sprite {name}"));
             let frame = arg(&args, "--frame").unwrap_or_else(|| s.frames[0].name.clone());
             let mut canvas = Canvas::new(s.width, s.height, art.color("stone-1"));
-            canvas.draw(&art.palette, s, &frame, 0, 0, DrawOpts::default());
+            canvas.draw(palette, s, &frame, 0, 0, DrawOpts::default());
             let out = PathBuf::from(
                 arg(&args, "--out").unwrap_or_else(|| format!("target/art/{name}-{frame}.png")),
             );
@@ -199,7 +259,8 @@ fn main() {
             let mut places = Vec::new();
             let mut size = None;
             let mut backdrop = None;
-            let mut ats = Vec::new();
+            // Pixel placements in file order: (repeat sideways, name, frame, x, y).
+            let mut ats: Vec<(bool, String, String, i32, i32)> = Vec::new();
             let mut mode = "";
             for line in text.lines() {
                 let t = line.trim_end();
@@ -236,6 +297,16 @@ fn main() {
                             .collect();
                         size = Some((w[0], w[1]));
                     }
+                    (_, l) if l.starts_with("tile ") => {
+                        let w: Vec<&str> = l.split_whitespace().collect();
+                        ats.push((
+                            true,
+                            w[1].to_string(),
+                            w[2].to_string(),
+                            w.get(4).map_or(0, |x| x.parse().expect("X")),
+                            w[3].parse().expect("Y"),
+                        ));
+                    }
                     (_, l) if l.starts_with("at ") || l.starts_with("backdrop ") => {
                         let w: Vec<&str> = l.split_whitespace().collect();
                         let spec = (
@@ -245,7 +316,7 @@ fn main() {
                             w[4].parse::<i32>().expect("Y"),
                         );
                         if w[0] == "at" {
-                            ats.push(spec);
+                            ats.push((false, spec.0, spec.1, spec.2, spec.3));
                         } else {
                             backdrop = Some(spec);
                         }
@@ -277,7 +348,7 @@ fn main() {
                     for x in 0..cw as i32 {
                         let i = ((y - by).clamp(0, sh - 1) * sw + edge(x - bx)) as usize;
                         if let Some(p) = f.pixels[i] {
-                            canvas.set(x, y, art.palette.colors[p as usize]);
+                            canvas.set(x, y, palette.colors[p as usize]);
                         }
                     }
                 }
@@ -292,7 +363,7 @@ fn main() {
                         .sprite(name)
                         .unwrap_or_else(|| panic!("no sprite {name}"));
                     canvas.draw(
-                        &art.palette,
+                        palette,
                         s,
                         frame,
                         x as i32 * 16,
@@ -307,13 +378,18 @@ fn main() {
                     .unwrap_or_else(|| panic!("no sprite {name}"));
                 let ox = x * 16 + 8 - s.width as i32 / 2;
                 let oy = y * 16 + 16 - s.height as i32;
-                canvas.draw(&art.palette, s, &frame, ox, oy, DrawOpts::default());
+                canvas.draw(palette, s, &frame, ox, oy, DrawOpts::default());
             }
-            for (name, frame, x, y) in ats {
+            for (repeat, name, frame, x, y) in ats {
                 let s = art
                     .sprite(&name)
                     .unwrap_or_else(|| panic!("no sprite {name}"));
-                canvas.draw(&art.palette, s, &frame, x, y, DrawOpts::default());
+                let sw = s.width as i32;
+                let first = if repeat { x.rem_euclid(sw) - sw } else { x };
+                let last = if repeat { cw as i32 } else { x + 1 };
+                for ox in (first..last).step_by(sw.max(1) as usize) {
+                    canvas.draw(palette, s, &frame, ox, y, DrawOpts::default());
+                }
             }
             let stem = std::path::Path::new(file)
                 .file_stem()
@@ -333,13 +409,23 @@ fn main() {
     }
 }
 
-/// `walk`: the scripted walk of `code2quest --bench`, one PNG per frame, as an ideal
-/// terminal would show it. With `--map ID --at X,Y --hold DIR` the hero starts there instead
-/// and holds one direction.
+/// `--browser S`: the scale the browser draws at, cells of 6S x 12S pixels (2 by default).
+fn browser_scale(args: &[String], app: &mut code2quest::app::App) -> usize {
+    let s = arg(args, "--browser")
+        .and_then(|s| s.parse::<usize>().ok())
+        .filter(|s| *s > 0)
+        .unwrap_or(2);
+    app.surface
+        .set_cell_size(((png::CW * s) as u32, (png::CH * s) as u32));
+    s
+}
+
+/// `walk`: a scripted walk round the village square, one PNG per frame, as the browser shows
+/// it. With `--map ID --at X,Y --hold DIR` the hero starts there instead and holds one
+/// direction.
 fn walk(args: &[String]) {
-    use code2quest::app::{Ctx, bench, demo};
+    use code2quest::app::demo;
     use code2quest::input::Act;
-    use code2quest::render::term::{Caps, ColorMode};
     let (w, h) = arg(args, "--size")
         .and_then(|s| {
             let (a, b) = s.split_once('x')?;
@@ -349,16 +435,9 @@ fn walk(args: &[String]) {
     let frames: u32 = arg(args, "--frames")
         .and_then(|s| s.parse().ok())
         .unwrap_or(60);
-    let caps = Caps {
-        color: ColorMode::TrueColor,
-        unicode: true,
-    };
-    let ctx = Ctx::boot(caps, None).unwrap_or_else(|e| {
-        eprintln!("{}", e.join("\n"));
-        std::process::exit(1);
-    });
-    let mut app = bench::village(ctx);
-    let mut walker = bench::Walker::default();
+    let mut app = demo::village(boot(args));
+    let mut walker = demo::Walker::default();
+    let scale = browser_scale(args, &mut app);
     let default_out = if night(args, &mut app) {
         "target/art/walk-night"
     } else {
@@ -380,13 +459,18 @@ fn walk(args: &[String]) {
             Some("right") => Act::Right,
             _ => Act::Down,
         };
-        app.releases = true;
         app.held = vec![act];
         act
     });
     for i in 0..frames {
         let buf = demo::render(&app, w, h);
-        png::save(&png::screenshot(&buf), &out.join(format!("{i:03}.png"))).expect("write png");
+        let shot = png::browser_shot(
+            &buf,
+            &app.surface.take_layers(),
+            &app.surface.take_veils(),
+            scale,
+        );
+        png::save(&shot, &out.join(format!("{i:03}.png"))).expect("write png");
         match hold {
             Some(act) => {
                 if i == 0 {
@@ -400,10 +484,9 @@ fn walk(args: &[String]) {
     println!("{} frames in {}", frames, out.display());
 }
 
-/// Render real game screens through the test backend and save them as PNG (and text).
+/// Render real game screens as the browser shows them and save them as PNG (and text).
 fn screens(args: &[String]) {
-    use code2quest::app::{Ctx, demo};
-    use code2quest::render::term::{Caps, ColorMode};
+    use code2quest::app::demo;
     let which = args.get(1).cloned().unwrap_or_else(|| "all".into());
     let (w, h) = arg(args, "--size")
         .and_then(|s| {
@@ -411,53 +494,32 @@ fn screens(args: &[String]) {
             Some((a.parse().ok()?, b.parse().ok()?))
         })
         .unwrap_or((160u16, 48u16));
-    let text = args.iter().any(|a| a == "--text");
     let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/screens".into()));
     std::fs::create_dir_all(&out).expect("create output folder");
-    let caps = if text {
-        Caps {
-            color: ColorMode::Basic16,
-            unicode: false,
-        }
-    } else {
-        Caps {
-            color: ColorMode::TrueColor,
-            unicode: true,
-        }
-    };
     let names: Vec<&str> = if which == "all" {
         demo::SCREENS.to_vec()
     } else {
         vec![which.as_str()]
     };
     for name in names {
-        let ctx = match Ctx::boot(caps, None) {
-            Ok(c) => c,
-            Err(e) => {
-                eprintln!("{}", e.join("\n"));
-                std::process::exit(1);
-            }
-        };
-        let mut app = demo::screen(ctx, name);
+        let mut app = demo::screen(boot(args), name);
         let dark = night(args, &mut app);
-        // `--browser S`: draw as the browser does, with cells of 6S x 12S pixels and the art
-        // as full-resolution images.
-        let browser = arg(args, "--browser").and_then(|s| s.parse::<usize>().ok());
-        if let Some(s) = browser {
-            app.surface
-                .set_cell_size(Some(((png::CW * s) as u32, (png::CH * s) as u32)));
+        // `--ticks N`: let the screen run N frames first (animations, the title's intro).
+        for _ in 0..arg(args, "--ticks")
+            .and_then(|s| s.parse::<u32>().ok())
+            .unwrap_or(0)
+        {
+            app.tick();
         }
+        let scale = browser_scale(args, &mut app);
         let buf = demo::render(&app, w, h);
-        let shot = match browser {
-            Some(s) => png::browser_shot(&buf, &app.surface.take_layers(), s),
-            None => png::screenshot(&buf),
-        };
-        let suffix = match (dark, text) {
-            (true, true) => "-night-text",
-            (true, false) => "-night",
-            (false, true) => "-text",
-            (false, false) => "",
-        };
+        let shot = png::browser_shot(
+            &buf,
+            &app.surface.take_layers(),
+            &app.surface.take_veils(),
+            scale,
+        );
+        let suffix = if dark { "-night" } else { "" };
         let file = out.join(format!("{name}{suffix}.png"));
         png::save(&shot, &file).expect("write png");
         std::fs::write(out.join(format!("{name}{suffix}.txt")), demo::text(&buf))

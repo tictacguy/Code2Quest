@@ -12,6 +12,7 @@ pub use factions::{ActiveEvent, FactionState, Prices};
 
 use crate::content::{Content, Personality};
 use crate::events::{EventKind, GameEvent};
+use crate::lang::{tr, trf};
 use crate::rng::Rng;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -34,21 +35,21 @@ impl Relationship {
     pub fn describe(&self) -> &'static str {
         let warmth = self.friendship + self.affection * 0.5 + self.trust * 0.5;
         if self.hostility > 0.4 {
-            "hostile"
+            tr("hostile")
         } else if self.fear > 0.4 {
-            "afraid of you"
+            tr("afraid of you")
         } else if warmth > 0.8 {
-            "devoted"
+            tr("devoted")
         } else if warmth > 0.45 {
-            "warm"
+            tr("warm")
         } else if warmth > 0.15 {
-            "friendly"
+            tr("friendly")
         } else if warmth < -0.3 {
-            "cold"
+            tr("cold")
         } else if self.respect > 0.3 {
-            "respectful"
+            tr("respectful")
         } else {
-            "neutral"
+            tr("neutral")
         }
     }
 }
@@ -227,11 +228,8 @@ impl WorldState {
                 }
                 EventKind::ItemPurchased { .. } | EventKind::ItemSold { .. } => {
                     for npc in present {
-                        if content.npcs.get(npc).is_some_and(|n| {
-                            n.occupation.contains("merchant")
-                                || n.occupation.contains("keeper")
-                                || n.occupation.contains("smith")
-                        }) {
+                        // Shopkeepers like a customer.
+                        if content.shops.values().any(|s| s.keeper == *npc) {
                             let r = self.relation(npc);
                             r.friendship = (r.friendship + 0.01).min(1.0);
                         }
@@ -293,9 +291,9 @@ impl WorldState {
                 if hour >= n.last_remark + 3 || n.last_remark == 0 {
                     n.last_remark = hour.max(1);
                     remarks.push(if liked {
-                        format!("{} looks pleased.", def.name)
+                        trf("{name} looks pleased.", &[("name", &def.name)])
                     } else {
-                        format!("{} frowns.", def.name)
+                        trf("{name} frowns.", &[("name", &def.name)])
                     });
                 }
             }
@@ -390,9 +388,9 @@ impl WorldState {
                 text = first.to_uppercase() + &text[1..];
             }
             return Some(if news.source == "rumor" {
-                format!("Have you heard? They say {}.", news.text)
+                crate::lang::trf("Have you heard? They say {news}.", &[("news", &news.text)])
             } else {
-                format!("Have you heard? {text}.")
+                crate::lang::trf("Have you heard? {news}.", &[("news", &text)])
             });
         }
         let m = n
@@ -407,15 +405,23 @@ impl WorldState {
         m.mentioned = true;
         let p = &def.personality;
         let line = match (m.source.as_str(), warmth > 0.3) {
-            ("rumor", _) if p.honesty > 0.6 => {
-                format!("Word around the Vale is that you {}. Is it true?", m.text)
-            }
-            ("rumor", _) => format!("I heard you {}. Folk can't stop talking about it.", m.text),
-            (_, true) => format!("I haven't forgotten that you {}. Thank you.", m.text),
-            _ if p.caution > 0.6 => {
-                format!("I saw that you {}. I'm keeping an eye on you.", m.text)
-            }
-            _ => format!("So you're the one who {}.", m.text),
+            ("rumor", _) if p.honesty > 0.6 => trf(
+                "Word around the Vale is that you {deed}. Is it true?",
+                &[("deed", &m.text)],
+            ),
+            ("rumor", _) => trf(
+                "I heard you {deed}. Folk can't stop talking about it.",
+                &[("deed", &m.text)],
+            ),
+            (_, true) => trf(
+                "I haven't forgotten that you {deed}. Thank you.",
+                &[("deed", &m.text)],
+            ),
+            _ if p.caution > 0.6 => trf(
+                "I saw that you {deed}. I'm keeping an eye on you.",
+                &[("deed", &m.text)],
+            ),
+            _ => trf("So you're the one who {deed}.", &[("deed", &m.text)]),
         };
         Some(line)
     }
@@ -423,11 +429,11 @@ impl WorldState {
     /// The party's standing in a word.
     pub fn standing(&self) -> &'static str {
         match self.reputation {
-            r if r >= 20 => "Hero of the Vale",
-            r if r >= 10 => "Trusted",
-            r if r >= 4 => "Known",
-            r if r >= 0 => "Stranger",
-            _ => "Distrusted",
+            r if r >= 20 => tr("Hero of the Vale"),
+            r if r >= 10 => tr("Trusted"),
+            r if r >= 4 => tr("Known"),
+            r if r >= 0 => tr("Stranger"),
+            _ => tr("Distrusted"),
         }
     }
 }
@@ -441,35 +447,45 @@ fn personality(content: &Content, npc: &str) -> Personality {
         .unwrap_or_default()
 }
 
-/// A past-tense phrase for a deed people would talk about.
+/// A past-tense phrase for a deed people would talk about, as "you {deed}" goes on.
 fn deed(kind: &EventKind, content: &Content) -> Option<String> {
+    let quest = |q: &str| {
+        content
+            .quests
+            .get(q)
+            .map(|d| d.title.clone())
+            .unwrap_or_else(|| q.to_string())
+    };
     Some(match kind {
-        EventKind::QuestCompleted(q) => format!(
-            "saw \"{}\" through",
-            content.quests.get(q).map(|d| d.title.as_str()).unwrap_or(q)
+        EventKind::QuestCompleted(q) => trf("saw \"{quest}\" through", &[("quest", &quest(q))]),
+        EventKind::BossDefeated(e) => trf(
+            "brought down the {enemy}",
+            &[(
+                "enemy",
+                content.enemies.get(e).map(|d| d.name.as_str()).unwrap_or(e),
+            )],
         ),
-        EventKind::BossDefeated(e) => format!(
-            "brought down the {}",
-            content.enemies.get(e).map(|d| d.name.as_str()).unwrap_or(e)
+        EventKind::CompanionJoined(c) => trf(
+            "travel with {name} now",
+            &[(
+                "name",
+                content
+                    .companions
+                    .get(c)
+                    .map(|d| d.name.as_str())
+                    .unwrap_or(c),
+            )],
         ),
-        EventKind::CompanionJoined(c) => format!(
-            "travel with {} now",
-            content
-                .companions
-                .get(c)
-                .map(|d| d.name.as_str())
-                .unwrap_or(c)
+        EventKind::RuneDiscovered(r) => trf(
+            "learned the rune {rune}",
+            &[(
+                "rune",
+                content.rune(r).map(|d| d.name.as_str()).unwrap_or(r),
+            )],
         ),
-        EventKind::RuneDiscovered(r) => format!(
-            "learned the rune {}",
-            content.rune(r).map(|d| d.name.as_str()).unwrap_or(r)
-        ),
-        EventKind::SecretFound(s) => format!("found a hidden way in {s}"),
-        EventKind::QuestFailed(q) => format!(
-            "gave up on \"{}\"",
-            content.quests.get(q).map(|d| d.title.as_str()).unwrap_or(q)
-        ),
-        EventKind::PartyDefeated => "were carried back half dead".into(),
+        EventKind::SecretFound(s) => trf("found a hidden way in {place}", &[("place", s)]),
+        EventKind::QuestFailed(q) => trf("gave up on \"{quest}\"", &[("quest", &quest(q))]),
+        EventKind::PartyDefeated => tr("were carried back half dead").into(),
         _ => return None,
     })
 }
@@ -493,8 +509,13 @@ fn tags(kind: &EventKind) -> Vec<&'static str> {
     }
 }
 
+/// A deed as a sentence for the chronicle: "You saw it through."
 fn capitalize(text: &str) -> String {
-    format!("You {text}.")
+    let s = trf("You {deed}.", &[("deed", text)]);
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().chain(c).collect())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

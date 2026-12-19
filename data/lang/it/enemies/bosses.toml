@@ -1,0 +1,24 @@
+# Italiano, sopra data/enemies/bosses.toml. Solo id e testi: il resto viene dal file inglese.
+[[enemy]]
+id = "mudscrap_king"
+name = "Skarrow"
+species = "Goblin"
+habitat = "La sala del tesoro dei Cunicoli dei Fangorotti"
+diet = "Il meglio di ogni sacco"
+description = "Skarrow, Re dei Rottami: il re autoproclamato dei Fangorotti, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
+
+[[enemy]]
+id = "archive_warden"
+name = "Orrimund"
+species = "Costrutto"
+habitat = "La cripta in fondo all'Archivio Sommerso"
+diet = "Nessuna"
+description = "Orrimund, Custode del Primo Foglio: una torre di tavolette di pietra legate col bronzo, costruita per custodire il Primo Foglio del Codice. Il suo unico occhio runico legge chiunque gli stia davanti. Da ogni scontro impara qualcosa, poco alla volta."
+
+[[enemy]]
+id = "rootmother"
+name = "Vaedris"
+species = "Spirito"
+habitat = "Il Bosco Cavo, di notte"
+diet = "Pioggia, marciume e tempo"
+description = "Vaedris, Lanterna delle Radici Profonde, la cosa più antica della Valle: lo spirito di un ceppo cavo, con il muschio per capelli e lanterne per occhi. Non è crudele. Vuole capire se meriti ciò che sa."

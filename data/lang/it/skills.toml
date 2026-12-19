@@ -1,0 +1,294 @@
+# Italiano, sopra data/skills.toml. Solo id e testi: il resto viene dal file inglese.
+[[skill]]
+id = "heavy_swing"
+name = "Fendente pesante"
+description = "Un colpo lento, con tutto il corpo. Fa molto più male, ma manca più spesso."
+verb = "{user} carica un fendente pesante!"
+
+[[skill]]
+id = "guard_ally"
+name = "Proteggi alleato"
+description = "Mettiti davanti a un compagno e incassa al suo posto i colpi di questo turno."
+verb = "{user} si mette a difesa di {target}."
+
+[[skill]]
+id = "battle_roar"
+name = "Ruggito di battaglia"
+description = "Un grido che dà coraggio a tutto il gruppo. Aumenta l'attacco di tutti."
+verb = "{user} lancia un ruggito che accende il sangue di tutti!"
+
+[[skill]]
+id = "sunder"
+name = "Spaccaguardia"
+description = "Mira alle giunture. Ignora gran parte dell'armatura del bersaglio."
+verb = "{user} infila un colpo tra le difese di {target}!"
+
+[[skill]]
+id = "pilfer"
+name = "Sgraffigna"
+description = "Prova a rubare qualcosa di utile a un nemico. Riesce meglio con DES e fortuna alte."
+verb = "{user} scatta vicino a {target}..."
+
+[[skill]]
+id = "twin_strike"
+name = "Doppio colpo"
+description = "Due tagli rapidi in un solo respiro."
+verb = "{user} colpisce due volte!"
+
+[[skill]]
+id = "sleeping_needle"
+name = "Ago del sonno"
+description = "Una puntura leggera con un ago drogato. Può addormentare il bersaglio."
+verb = "{user} lancia un ago contro {target}!"
+
+[[skill]]
+id = "token_toss"
+name = "Lancio di gettoni"
+description = "Scaglia una manciata di gettoni zavorrati. Il danno cresce con la fortuna e ignora l'armatura."
+verb = "{user} scaglia una manciata di gettoni d'ottone contro {target}!"
+
+[[skill]]
+id = "brisk_bargain"
+name = "Affare lampo"
+description = "Parla svelto e fai sbrigare tutti. Aumenta la velocità del gruppo."
+verb = "{user} batte le mani due volte. \"Il tempo è denaro, amici!\""
+
+[[skill]]
+id = "flurry"
+name = "Raffica di pugni"
+description = "Una scarica di pugni brevi. Due o tre colpi."
+verb = "{user} scatena una raffica di colpi!"
+
+[[skill]]
+id = "inner_focus"
+name = "Concentrazione"
+description = "Rallenta il respiro e raccogli le forze. Aumenta di molto il tuo attacco."
+verb = "{user} respira a fondo e non muove un muscolo."
+
+[[skill]]
+id = "rising_palm"
+name = "Palmo ascendente"
+description = "Un colpo di palmo dal basso contro la mascella. Può stordire il bersaglio."
+verb = "{user} sferra un palmo dal basso sotto il mento di {target}!"
+
+[[skill]]
+id = "aimed_shot"
+name = "Tiro mirato"
+description = "Prendi fiato e scegli il punto. Manca di rado e spesso trova un punto debole."
+verb = "{user} tende l'arco con calma e mira a {target}."
+
+[[skill]]
+id = "venom_arrow"
+name = "Freccia velenosa"
+description = "Una freccia intinta nella belladonna di palude. Può avvelenare il bersaglio."
+verb = "{user} scocca una freccia dalla punta verde!"
+
+[[skill]]
+id = "volley"
+name = "Pioggia di frecce"
+description = "Frecce scagliate verso il cielo, che piovono su tutti i nemici."
+verb = "{user} fa piovere frecce su tutto il campo!"
+
+[[skill]]
+id = "shield_bash"
+name = "Colpo di scudo"
+description = "Spingi lo scudo in avanti con forza. Può stordire."
+verb = "{user} sbatte lo scudo contro {target}!"
+
+[[skill]]
+id = "thorn_charge"
+name = "Carica spinosa"
+description = "Una carica a testa bassa, rovi in avanti."
+verb = "{user} abbassa il dorso spinoso e carica!"
+
+[[skill]]
+id = "gnaw"
+name = "Rosicchiata"
+description = "Denti sporchi. Può avvelenare."
+verb = "{user} affonda i denti gialli in {target}!"
+
+[[skill]]
+id = "peck_flurry"
+name = "Raffica di beccate"
+description = "Un crepitio di beccate dal becco di rame."
+verb = "{user} si getta in picchiata su {target}, becco in avanti!"
+
+[[skill]]
+id = "spore_puff"
+name = "Sbuffo di spore"
+description = "Una nuvola di spore soporifere."
+verb = "{user} sbuffa una nuvola di spore grigie..."
+
+[[skill]]
+id = "wisp_flicker"
+name = "Guizzo fatuo"
+description = "Una lingua di fuoco verde e freddo."
+verb = "{user} tremola e sferza con una fiamma verde!"
+
+[[skill]]
+id = "wisp_glare"
+name = "Bagliore fatuo"
+description = "Un lampo improvviso che lascia macchie negli occhi."
+verb = "{user} sprigiona un lampo dritto in faccia a {target}!"
+
+[[skill]]
+id = "thorn_bite"
+name = "Morso spinoso"
+description = "Un morso che strappa la carne."
+verb = "{user} si avventa alla gola di {target}!"
+
+[[skill]]
+id = "pack_howl"
+name = "Ululato del branco"
+description = "Un ululato che chiama a raccolta il branco."
+verb = "{user} getta indietro la testa e ulula!"
+
+[[skill]]
+id = "pot_bash"
+name = "Pentolata"
+description = "Una testata, elmo in avanti. Suona come una campana."
+verb = "{user} dà una testata a {target} con un gran clang!"
+
+[[skill]]
+id = "kings_rally"
+name = "Raduna la marmaglia"
+description = "Picchia il mestolo sulla pentola e promette a tutti una fetta del bottino."
+verb = "{user} batte un mestolo sulla corona. \"LUCCICHINI PER CHI COMBATTE!\""
+
+[[skill]]
+id = "rust_slash"
+name = "Fendente arrugginito"
+description = "Un taglio pesante con una vecchia lama corrosa."
+verb = "{user} cala la spada scheggiata su {target}!"
+
+[[skill]]
+id = "sentinel_brace"
+name = "In guardia"
+description = "Le piastre si serrano l'una sull'altra con uno stridore."
+verb = "Le piastre di {user} stridono e si bloccano in posizione."
+
+[[skill]]
+id = "ink_splash"
+name = "Schizzo d'inchiostro"
+description = "Uno spruzzo d'inchiostro nero negli occhi."
+verb = "{user} sputa uno spruzzo d'inchiostro contro {target}!"
+
+[[skill]]
+id = "ink_lash"
+name = "Frustata d'inchiostro"
+description = "Una frusta di scrittura viva."
+verb = "{user} sferza con un nastro di lettere che si contorcono!"
+
+[[skill]]
+id = "root_grasp"
+name = "Presa di radici"
+description = "Le radici sbucano dal terreno e stritolano."
+verb = "Le radici squarciano la terra intorno a {target}!"
+
+[[skill]]
+id = "spore_bloom"
+name = "Fioritura di spore"
+description = "Tutta la radura esala spore gialle."
+verb = "I capelli di muschio di {user} esplodono in una fioritura gialla..."
+
+[[skill]]
+id = "sap_mend"
+name = "Linfa che risana"
+description = "Una linfa dorata sgorga e chiude le vecchie ferite."
+verb = "Una linfa dorata cola lungo la corteccia di {user}."
+
+[[skill]]
+id = "hollow_wail"
+name = "Lamento cavo"
+description = "Un suono dal cuore del ceppo, più antico della foresta."
+verb = "{user} apre il nodo che ha per bocca e urla!"
+
+[[skill]]
+id = "glyph_beam"
+name = "Raggio di glifi"
+description = "L'occhio runico si apre e riversa luce scritta."
+verb = "L'occhio runico di {user} si spalanca e riversa luce!"
+
+[[skill]]
+id = "tablet_quake"
+name = "Scossa di tavolette"
+description = "Tutte le tavolette si abbattono insieme."
+verb = "{user} schianta le tavolette sul pavimento! Tutta la sala trema!"
+
+[[skill]]
+id = "tablet_slam"
+name = "Colpo di tavoletta"
+description = "Un pugno di pietra grande come una porta."
+verb = "{user} cala un pugno di pietra su {target}!"
+
+[[skill]]
+id = "seal_of_silence"
+name = "Sigillo del silenzio"
+description = "Un glifo che divora le parole dette."
+verb = "Un glifo di silenzio si allarga sul pavimento..."
+
+[[skill]]
+id = "tusk_heave"
+name = "Zannata dal basso"
+description = "Dal basso, zanne in avanti, con mezza collina dietro."
+verb = "{user} sbuca sotto {target}, zanne in avanti!"
+
+[[skill]]
+id = "dig_in"
+name = "Rintanarsi"
+description = "Mezzo sepolto nella zolla, è difficile infilarci una lama."
+verb = "{user} si interra."
+
+[[skill]]
+id = "spear_beak"
+name = "Becco a lancia"
+description = "Un solo colpo da dietro le canne, mirato al punto scoperto della guardia."
+verb = "{user} colpisce {target} da dietro le ali!"
+
+[[skill]]
+id = "wing_cloak"
+name = "Mantello d'ali"
+description = "Si avvolge nelle ali. I colpi scivolano sulle piume."
+verb = "{user} si avvolge nelle ali."
+
+[[skill]]
+id = "mud_fling"
+name = "Schizzo di fango"
+description = "Un colpo di becco, e una faccia piena di palude."
+verb = "{user} schizza fango di palude negli occhi di {target}!"
+
+[[skill]]
+id = "moss_slam"
+name = "Schianto di muschio"
+description = "Scende tutto il guscio. È lento, ed è pesantissimo."
+verb = "{user} si impenna e lascia cadere il guscio su {target}!"
+
+[[skill]]
+id = "shell_tuck"
+name = "Dentro il guscio"
+description = "Testa e zampe dentro. Adesso è davvero un masso."
+verb = "{user} si ritira nel guscio."
+
+[[skill]]
+id = "ram_charge"
+name = "Carica del montone"
+description = "Una rincorsa, le corna basse, e il rumore di una porta sfondata."
+verb = "{user} abbassa le corna e carica {target}!"
+
+[[skill]]
+id = "greymane_rend"
+name = "Vecchia ferita"
+description = "Una zampata che sa esattamente dove la gente sussulta."
+verb = "{user} squarcia tutto il gruppo!"
+
+[[skill]]
+id = "antler_sweep"
+name = "Spazzata di corna"
+description = "Un colpo delle corna ramificate che prende chiunque sia a portata."
+verb = "{user} fa roteare le corna ramificate in mezzo al gruppo!"
+
+[[skill]]
+id = "bark_mend"
+name = "Corteccia nuova"
+description = "Nuova corteccia cresce sulla ferita, ed è come se non ci fosse mai stata."
+verb = "{user} resta immobile mentre nuova corteccia chiude le sue ferite."

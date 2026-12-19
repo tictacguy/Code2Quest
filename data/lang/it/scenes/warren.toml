@@ -1,0 +1,105 @@
+# Italiano, sopra data/scenes/warren.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "ilka_cell"
+
+[scene.nodes.a]
+say = [
+  [
+    "Ehi! Tu! Non sei un goblin. Non sei un goblin, vero?",
+  ],
+]
+choices = [
+  { text = "Non sono un goblin." },
+  { text = "Dipende da chi lo chiede." },
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "Bene. Benissimo. Allora alza quel chiavistello, ti va? È dalla tua parte. Lo mettono sempre fuori. Che maleducati.",
+  ],
+]
+
+[scene.nodes.b2]
+say = [
+  [
+    "Ah. Spiritoso. Un goblin non farebbe lo spiritoso. Alza il chiavistello, persona spiritosa, è dalla tua parte.",
+  ],
+]
+
+[scene.nodes.c]
+say = [
+  [
+    "Il chiavistello è una sbarra di ferro infilata in due anelli. Si alza senza fatica. La porta della cella si apre con un gemito.",
+  ],
+]
+
+[scene.nodes.d]
+say = [
+  [
+    "Ilka. Grazie. Sono scesa quaggiù per la spilla di mia madre. Ce l'ha Skarrow. E adesso vado a prendermi Skarrow.",
+    "Anche tu cerchi qualcosa, si vede. Nessuno viene quaggiù per il profumo.",
+    "Dietro questa cella c'è un cunicolo che sbuca vicino all'ingresso. Ho appena sgombrato i detriti a calci. Ci fa risparmiare tempo se dobbiamo scappare. E può darsi.",
+  ],
+]
+choices = [
+  { text = "Vieni con noi." },
+  { text = "Mettiti al sicuro. Torna a casa." },
+]
+
+[scene.nodes.join]
+say = [
+  [
+    "Ah! Va bene. Ma quello che luccica e lo trovo io, me lo tengo. Entro certi limiti. Più o meno.",
+  ],
+]
+
+[scene.nodes.stubborn]
+say = [
+  [
+    "Casa è dove sta la spilla. E la spilla sta lassù. Io vengo, che ti piaccia o no.",
+  ],
+]
+
+[[scene]]
+id = "terra_carving"
+
+[scene.nodes.a]
+say = [
+  [
+    "Sotto gli scarabocchi dei goblin, la parete è coperta di incisioni molto più antiche: file ordinate di segni, consumati ma chiari.",
+    "Un segno si ripete più e più volte attorno a una lastra di pietra quadrata nel pavimento: un quadrato con sotto una radice.",
+    "Lo ripassi con un dito. La lastra vibra sotto i tuoi stivali. TERRA.",
+  ],
+]
+
+[[scene]]
+id = "king_battle"
+
+[scene.nodes.a]
+say = [
+  [
+    "Il passaggio si apre su una stanza piena di refurtiva: pentole, stivali, candelieri, una ruota di carro, mezza forma di formaggio, il bollitore buono di qualcuno.",
+    "Su un trono di sacchi siede un goblin grosso il doppio degli altri, con una pentola da stufato dorata in testa come corona.",
+    "\"LUCCICHINI!\" urla Skarrow. \"Altri luccichini che entrano da soli! PRENDETELI!\"",
+  ],
+]
+
+[[scene]]
+id = "ilka_brooch"
+
+[scene.nodes.a]
+say = [
+  [
+    "I sacchi di Skarrow si squarciano. Tra cucchiai e bottoni, qualcosa di piccolo e argentato cattura la luce.",
+  ],
+]
+
+[scene.nodes.b]
+say = [
+  [
+    "Eccola. È lei. È la sua.",
+    "Non vale granché. Un po' d'argento, un po' di vetro. Era sua, tutto qui.",
+    "Grazie. Davvero. Non lo ripeterò, quindi ricordatelo.",
+  ],
+]

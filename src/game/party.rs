@@ -5,6 +5,7 @@
 use super::state::{GameState, PARTY_SIZE, Request};
 use crate::content::{Content, ItemKind, SkillKind, Slot, Status, Target};
 use crate::events::EventKind;
+use crate::lang::{tr, trf};
 
 /// What the menu should say after an action.
 pub type Outcome = Result<String, String>;
@@ -14,13 +15,13 @@ impl GameState {
     pub fn use_item(&mut self, item: &str, target: &str, content: &Content) -> Outcome {
         let def = content.item(item);
         let Some(u) = def.use_effect.clone() else {
-            return Err(format!("{} can't be used.", def.name));
+            return Err(trf("{item} can't be used.", &[("item", &def.name)]));
         };
         if self.count(item) == 0 {
-            return Err(format!("You have no {} left.", def.name));
+            return Err(trf("You have no {item} left.", &[("item", &def.name)]));
         }
         if u.battle_only || u.damage > 0 || u.escape {
-            return Err(format!("{} is for battle.", def.name));
+            return Err(trf("{item} is for battle.", &[("item", &def.name)]));
         }
         if u.warp_home {
             let (map, x, y) = self.last_inn.clone();
@@ -28,9 +29,9 @@ impl GameState {
             self.map = map;
             self.x = x;
             self.y = y;
-            return Ok(format!(
-                "The {} glows. You are back where you last rested.",
-                def.name
+            return Ok(trf(
+                "The {item} glows. You are back where you last rested.",
+                &[("item", &def.name)],
             ));
         }
         let ids: Vec<String> = if u.all {
@@ -47,7 +48,7 @@ impl GameState {
             if u.revive > 0.0 {
                 if c.hp == 0 {
                     c.hp = ((f64::from(d.max_hp) * u.revive).round() as i32).max(1);
-                    lines.push(format!("{} is back on their feet.", c.name));
+                    lines.push(trf("{name} is back on their feet.", &[("name", &c.name)]));
                 }
                 continue;
             }
@@ -57,21 +58,35 @@ impl GameState {
             if u.heal_hp > 0 && c.hp < d.max_hp {
                 let h = u.heal_hp.min(d.max_hp - c.hp);
                 c.hp += h;
-                lines.push(format!("{} recovers {h} HP.", c.name));
+                lines.push(trf(
+                    "{name} recovers {amount} {what}.",
+                    &[
+                        ("name", &c.name),
+                        ("amount", &h.to_string()),
+                        ("what", tr("HP")),
+                    ],
+                ));
             }
             if u.heal_mp > 0 && c.mp < d.max_mp {
                 let h = u.heal_mp.min(d.max_mp - c.mp);
                 c.mp += h;
-                lines.push(format!("{} recovers {h} MP.", c.name));
+                lines.push(trf(
+                    "{name} recovers {amount} {what}.",
+                    &[
+                        ("name", &c.name),
+                        ("amount", &h.to_string()),
+                        ("what", tr("MP")),
+                    ],
+                ));
             }
             let before = c.statuses.len();
             c.statuses.retain(|s| !u.cures.contains(s));
             if c.statuses.len() < before {
-                lines.push(format!("{} feels better.", c.name));
+                lines.push(trf("{name} feels better.", &[("name", &c.name)]));
             }
         }
         if lines.is_empty() {
-            return Err("It would have no effect.".into());
+            return Err(tr("It would have no effect.").into());
         }
         self.take_item(item, 1);
         Ok(lines.join(" "))
@@ -90,16 +105,22 @@ impl GameState {
             s.kind,
             SkillKind::Heal | SkillKind::Revive | SkillKind::Cure
         ) {
-            return Err(format!("{} can only be used in battle.", s.name));
+            return Err(trf(
+                "{skill} can only be used in battle.",
+                &[("skill", &s.name)],
+            ));
         }
         let Some(c) = self.member(caster) else {
-            return Err("Nobody to cast it.".into());
+            return Err(tr("Nobody to cast it.").into());
         };
         if !c.alive() {
-            return Err(format!("{} can't do anything right now.", c.name));
+            return Err(trf(
+                "{name} can't do anything right now.",
+                &[("name", &c.name)],
+            ));
         }
         if c.mp < s.mp {
-            return Err(format!("{} doesn't have enough MP.", c.name));
+            return Err(trf("{name} doesn't have enough MP.", &[("name", &c.name)]));
         }
         let spirit = c.derive(content).spirit;
         let ids: Vec<String> = match s.target {
@@ -119,11 +140,18 @@ impl GameState {
                     let amount = (content.formulas.heal(s.power, spirit) * spread).round() as i32;
                     let h = amount.min(d.max_hp - t.hp);
                     t.hp += h;
-                    lines.push(format!("{} recovers {h} HP.", t.name));
+                    lines.push(trf(
+                        "{name} recovers {amount} {what}.",
+                        &[
+                            ("name", &t.name),
+                            ("amount", &h.to_string()),
+                            ("what", tr("HP")),
+                        ],
+                    ));
                 }
                 SkillKind::Revive if t.hp == 0 => {
                     t.hp = ((f64::from(d.max_hp) * s.power).round() as i32).max(1);
-                    lines.push(format!("{} is back on their feet.", t.name));
+                    lines.push(trf("{name} is back on their feet.", &[("name", &t.name)]));
                 }
                 _ => {}
             }
@@ -131,12 +159,12 @@ impl GameState {
                 let before = t.statuses.len();
                 t.statuses.retain(|x| !s.cures.contains(x));
                 if t.statuses.len() < before {
-                    lines.push(format!("{} feels better.", t.name));
+                    lines.push(trf("{name} feels better.", &[("name", &t.name)]));
                 }
             }
         }
         if lines.is_empty() {
-            return Err("It would have no effect.".into());
+            return Err(tr("It would have no effect.").into());
         }
         if let Some(c) = self.member_mut(caster) {
             c.mp -= s.mp;
@@ -154,17 +182,17 @@ impl GameState {
         content: &Content,
     ) -> Outcome {
         let Some(c) = self.member(member) else {
-            return Err("No such party member.".into());
+            return Err(tr("No such party member.").into());
         };
         if let Some(i) = item {
             if let Some(why) = c.cannot_equip(i, content) {
                 return Err(why);
             }
             if content.item(i).slot != Some(slot) {
-                return Err("That doesn't go there.".into());
+                return Err(tr("That doesn't go there.").into());
             }
             if self.count(i) == 0 {
-                return Err("You don't have it.".into());
+                return Err(tr("You don't have it.").into());
             }
         }
         let name = c.name.clone();
@@ -178,8 +206,14 @@ impl GameState {
             self.add_item(o, 1);
         }
         Ok(match (item, old) {
-            (Some(i), _) => format!("{name} equips the {}.", content.item(i).name),
-            (None, Some(o)) => format!("{name} takes off the {}.", content.item(&o).name),
+            (Some(i), _) => trf(
+                "{name} equips the {item}.",
+                &[("name", &name), ("item", &content.item(i).name)],
+            ),
+            (None, Some(o)) => trf(
+                "{name} takes off the {item}.",
+                &[("name", &name), ("item", &content.item(&o).name)],
+            ),
             (None, None) => String::new(),
         })
     }
@@ -187,38 +221,47 @@ impl GameState {
     /// Move a member between the active line-up and the reserve.
     pub fn toggle_active(&mut self, member: &str) -> Outcome {
         if member == self.party[0].id {
-            return Err(format!("{} always leads the party.", self.party[0].name));
+            return Err(trf(
+                "{name} always leads the party.",
+                &[("name", &self.party[0].name)],
+            ));
         }
         if let Some(pos) = self.active.iter().position(|a| a == member) {
             self.active.remove(pos);
-            return Ok("Moved to the reserve.".into());
+            return Ok(tr("Moved to the reserve.").into());
         }
         if self.active.len() >= PARTY_SIZE {
-            return Err(format!("Only {PARTY_SIZE} can travel together."));
+            return Err(trf(
+                "Only {n} can travel together.",
+                &[("n", &PARTY_SIZE.to_string())],
+            ));
         }
         if self.member(member).is_none() {
-            return Err("No such party member.".into());
+            return Err(tr("No such party member.").into());
         }
         self.active.push(member.to_string());
-        Ok("Joined the line-up.".into())
+        Ok(tr("Joined the line-up.").into())
     }
 
     /// Swap two places in the active line-up (the leader stays first).
     pub fn swap_active(&mut self, a: usize, b: usize) -> Outcome {
         if a == 0 || b == 0 {
-            return Err(format!("{} always leads the party.", self.party[0].name));
+            return Err(trf(
+                "{name} always leads the party.",
+                &[("name", &self.party[0].name)],
+            ));
         }
         if a >= self.active.len() || b >= self.active.len() {
-            return Err("Nobody there.".into());
+            return Err(tr("Nobody there.").into());
         }
         self.active.swap(a, b);
-        Ok("The marching order changes.".into())
+        Ok(tr("The marching order changes.").into())
     }
 
     /// Rest at an inn: pay, heal everyone, wake up the next morning.
     pub fn rest(&mut self, price: u32, at: (String, i32, i32), content: &Content) -> Outcome {
         if self.gold < price {
-            return Err("You can't afford a room.".into());
+            return Err(tr("You can't afford a room.").into());
         }
         self.gold -= price;
         for c in &mut self.party {
@@ -227,7 +270,7 @@ impl GameState {
         self.time.advance_to_hour(6);
         self.emit(EventKind::Rested { map: at.0.clone() });
         self.last_inn = at;
-        Ok("You sleep soundly. Everyone wakes rested and whole.".into())
+        Ok(tr("You sleep soundly. Everyone wakes rested and whole.").into())
     }
 
     /// What a chapel asks to bring fallen members back and cure poison.
@@ -248,10 +291,13 @@ impl GameState {
     pub fn chapel(&mut self, price_per_level: u32, content: &Content) -> Outcome {
         let cost = self.chapel_cost(price_per_level);
         if cost == 0 {
-            return Err("Nobody here needs tending.".into());
+            return Err(tr("Nobody here needs tending.").into());
         }
         if self.gold < cost {
-            return Err(format!("The offering is {cost} gold, and you are short."));
+            return Err(trf(
+                "The offering is {cost} gold, and you are short.",
+                &[("cost", &cost.to_string())],
+            ));
         }
         self.gold -= cost;
         for c in &mut self.party {
@@ -260,7 +306,7 @@ impl GameState {
             }
             c.statuses.retain(|s| *s != Status::Poison);
         }
-        Ok("Warm light fills the chapel. Everyone stands whole again.".into())
+        Ok(tr("Warm light fills the chapel. Everyone stands whole again.").into())
     }
 
     /// After the whole party falls: wake at the last inn with half the gold.
@@ -277,7 +323,10 @@ impl GameState {
         self.y = y;
         self.encounter_meter = 0.0;
         self.time.advance(8 * 60);
-        format!("You wake up where you last rested. {lost} gold is gone.")
+        trf(
+            "You wake up where you last rested. {lost} gold is gone.",
+            &[("lost", &lost.to_string())],
+        )
     }
 
     /// Buy `qty` of an item at the shop's price; returns how many were bought.
@@ -285,11 +334,11 @@ impl GameState {
         let def = content.item(item);
         let each = self.shop_prices(shop, content).buy_price(def.price);
         if self.gold < each * qty {
-            return Err("You can't afford that.".into());
+            return Err(tr("You can't afford that.").into());
         }
         let fit = self.add_item(item, qty);
         if fit == 0 {
-            return Err("Your bag can't hold any more of those.".into());
+            return Err(tr("Your bag can't hold any more of those.").into());
         }
         let price = each * fit;
         self.gold -= price;
@@ -297,7 +346,10 @@ impl GameState {
             item: item.to_string(),
             price,
         });
-        Ok(format!("Bought {} x{fit}. Thank you kindly!", def.name))
+        Ok(trf(
+            "Bought {item} x{n}. Thank you kindly!",
+            &[("item", &def.name), ("n", &fit.to_string())],
+        ))
     }
 
     /// Sell up to `qty` for what the shop pays (about half the list price). Key items and
@@ -305,11 +357,14 @@ impl GameState {
     pub fn sell(&mut self, shop: &str, item: &str, qty: u32, content: &Content) -> Outcome {
         let def = content.item(item);
         if def.price == 0 || matches!(def.kind, ItemKind::Key | ItemKind::Collectible) {
-            return Err(format!("Nobody here would buy the {}.", def.name));
+            return Err(trf(
+                "Nobody here would buy the {item}.",
+                &[("item", &def.name)],
+            ));
         }
         let n = qty.min(self.count(item));
         if n == 0 {
-            return Err("You don't have any.".into());
+            return Err(tr("You don't have any.").into());
         }
         self.take_item(item, n);
         let price = self.shop_prices(shop, content).sell_price(def.price) * n;
@@ -318,7 +373,14 @@ impl GameState {
             item: item.to_string(),
             price,
         });
-        Ok(format!("Sold {} x{n} for {price} gold.", def.name))
+        Ok(trf(
+            "Sold {item} x{n} for {price} gold.",
+            &[
+                ("item", &def.name),
+                ("n", &n.to_string()),
+                ("price", &price.to_string()),
+            ],
+        ))
     }
 
     /// Open a chest once: its item and gold go to the party. Returns the requests of the

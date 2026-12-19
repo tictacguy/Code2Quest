@@ -12,7 +12,7 @@ recolor = []
 id = "hair_black"
 name = "Black"
 part = "hair"
-recolor = [["u", "K"], ["U", "1"], ["n", "2"]]
+recolor = [["u", "m"], ["U", "1"], ["n", "2"]]
 
 [[appearance]]
 id = "hair_auburn"
@@ -42,19 +42,19 @@ recolor = [["u", "p"], ["U", "P"], ["n", "v"]]
 id = "tunic_blue"
 name = "Sea Blue"
 part = "tunic"
-recolor = []
+recolor = [["b", "Q"], ["B", "V"], ["c", "d"]]
 
 [[appearance]]
 id = "tunic_red"
 name = "Harbour Red"
 part = "tunic"
-recolor = [["b", "r"], ["B", "R"], ["c", "o"]]
+recolor = [["b", "M"], ["B", "N"], ["c", "q"]]
 
 [[appearance]]
 id = "tunic_green"
 name = "Kelp Green"
 part = "tunic"
-recolor = [["b", "g"], ["B", "G"], ["c", "h"]]
+recolor = [["b", "i"], ["B", "I"], ["c", "j"]]
 
 [[appearance]]
 id = "tunic_teal"

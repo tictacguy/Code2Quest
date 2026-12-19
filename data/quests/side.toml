@@ -33,10 +33,12 @@ title = "The Fallen Crate"
 kind = "fetch"
 giver = "pell"
 description = "A crate fell off Pell's cart near the river bridge. Pell would like it back before somebody else finds it."
+# The gold and items come from whoever takes the crate: Pell pays in gold and tonic, the
+# chapel in lantern dew and standing (see pell and fenn in data/npcs/thornwick.toml).
 objectives = [
   { id = "crate", text = "Find Pell's crate near the bridge", done = "item:pells_crate" },
 ]
-reward = { xp = 15, gold = 60, items = ["tonic", "tonic"], do = ["take:pells_crate", "rep:+1"] }
+reward = { xp = 15 }
 
 [[quest]]
 id = "wolves_fold"

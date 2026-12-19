@@ -6,6 +6,7 @@ use super::{App, Card, CardKind, Flow, Mode};
 use crate::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
 use crate::input::Act;
+use crate::lang::{tr, trf};
 use crate::render::{Canvas, DrawOpts, Rgb};
 use crate::rng::Rng;
 use crate::ui::{self, INK};
@@ -15,7 +16,16 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
 use std::collections::VecDeque;
 
-const COMMANDS: [&str; 5] = ["Fight", "Skills", "Items", "Defend", "Run"];
+/// The commands, in order.
+fn commands() -> [&'static str; 5] {
+    [
+        tr("Fight"),
+        tr("Skills"),
+        tr("Items"),
+        tr("Defend"),
+        tr("Run"),
+    ]
+}
 
 #[derive(Clone, Debug, PartialEq)]
 enum Pending {
@@ -84,6 +94,11 @@ pub struct BattleUi {
 }
 
 impl BattleUi {
+    /// The picture behind the battle.
+    pub fn backdrop(&self) -> &str {
+        &self.backdrop
+    }
+
     pub fn new(
         app: &mut App,
         enemies: &[String],
@@ -114,20 +129,17 @@ impl BattleUi {
         let night = g.time.phase() == crate::game::DayPhase::Night;
         let table_bd = s
             .field
-            .encounters
-            .as_ref()
-            .and_then(|t| content.encounters.get(t))
+            .table(content, g.x, g.y)
             .and_then(|t| t.backdrop.clone());
         let backdrop = backdrop.or(table_bd).unwrap_or_else(|| {
             match s.field.kind {
                 crate::content::MapKind::Dungeon => "bd_ruins",
-                _ if night => "bd_night",
                 _ => "bd_vale",
             }
             .into()
         });
-        let backdrop = if night && backdrop == "bd_vale" {
-            "bd_night".into()
+        let backdrop = if night {
+            night_backdrop(backdrop, &app.ctx.art)
         } else {
             backdrop
         };
@@ -137,9 +149,9 @@ impl BattleUi {
             .map(|i| b.units[*i].name.clone())
             .collect();
         let intro = if names.len() == 1 {
-            format!("{} blocks the way!", names[0])
+            trf("{name} blocks the way!", &[("name", &names[0])])
         } else {
-            format!("{} draw near!", join_names(&names))
+            trf("{names} draw near!", &[("names", &join_names(&names))])
         };
         let n = b.units.len();
         let mut ui = BattleUi {
@@ -337,7 +349,7 @@ impl BattleUi {
                     back: Box::new(back),
                 };
             }
-            Ok(_) => self.say("There's no one to target."),
+            Ok(_) => self.say(tr("There's no one to target.")),
             Err(aim) => self.finish(p, aim),
         }
     }
@@ -390,8 +402,8 @@ impl BattleUi {
         let menu = self.menu.clone();
         match menu {
             Menu::Top(c) => match act {
-                Some(Act::Up) => self.menu = Menu::Top((c + COMMANDS.len() - 1) % COMMANDS.len()),
-                Some(Act::Down) => self.menu = Menu::Top((c + 1) % COMMANDS.len()),
+                Some(Act::Up) => self.menu = Menu::Top((c + 4) % 5),
+                Some(Act::Down) => self.menu = Menu::Top((c + 1) % 5),
                 Some(Act::Cancel) => {
                     if self.cur > 0 {
                         self.cur -= 1;
@@ -404,7 +416,10 @@ impl BattleUi {
                     1 => {
                         let entries = self.b.units[actor].skills.clone();
                         if entries.is_empty() {
-                            self.say(format!("{} has no skills yet.", self.name(actor)));
+                            self.say(trf(
+                                "{name} has no skills yet.",
+                                &[("name", &self.name(actor))],
+                            ));
                         } else {
                             self.menu = Menu::List {
                                 skills: true,
@@ -416,7 +431,7 @@ impl BattleUi {
                     2 => {
                         let entries = self.usable_items(app);
                         if entries.is_empty() {
-                            self.say("You have nothing to use.");
+                            self.say(tr("You have nothing to use."));
                         } else {
                             self.menu = Menu::List {
                                 skills: false,
@@ -461,13 +476,13 @@ impl BattleUi {
                         let sk = content.skill(&id);
                         let u = &self.b.units[actor];
                         if u.mp < sk.mp {
-                            self.say(format!("{} doesn't have enough MP.", u.name));
+                            self.say(trf("{name} doesn't have enough MP.", &[("name", &u.name)]));
                         } else if !sk.runes.is_empty() && u.has(Status::Silence) {
-                            self.say(format!("{} can't speak the runes!", u.name));
+                            self.say(trf("{name} can't speak the runes!", &[("name", &u.name)]));
                         } else if sk.kind == SkillKind::CoinToss
                             && app.session.as_ref().is_some_and(|s| s.g.gold == 0)
                         {
-                            self.say("Your purse is empty.");
+                            self.say(tr("Your purse is empty."));
                         } else {
                             self.choose(app, Pending::Skill(id), back);
                         }
@@ -560,6 +575,7 @@ impl BattleUi {
         };
         self.wait = delay;
         match ev {
+            Ev::Turn { .. } => self.wait = 0,
             Ev::Act { actor, text } => {
                 self.acting = Some(actor);
                 self.shown_mp[actor] = self.b.units[actor].mp;
@@ -590,15 +606,24 @@ impl BattleUi {
                 }
                 let mut line = String::new();
                 if crit {
-                    line.push_str("A critical blow! ");
+                    line.push_str(tr("A critical blow!"));
+                    line.push(' ');
                 }
                 if weak {
-                    line.push_str("It hits a weak spot! ");
+                    line.push_str(tr("It hits a weak spot!"));
+                    line.push(' ');
                 }
                 if resisted {
-                    line.push_str("It barely bites. ");
+                    line.push_str(tr("It barely bites."));
+                    line.push(' ');
                 }
-                line.push_str(&format!("{} takes {amount} damage.", self.name(target)));
+                line.push_str(&trf(
+                    "{name} takes {amount} damage.",
+                    &[
+                        ("name", &self.name(target)),
+                        ("amount", &amount.to_string()),
+                    ],
+                ));
                 self.say(line);
             }
             Ev::Heal { target, amount, mp } => {
@@ -613,29 +638,36 @@ impl BattleUi {
                     color: if mp { ui::SKY } else { Rgb(0xa6, 0xd6, 0x5a) },
                     age: 0,
                 });
-                self.say(format!(
-                    "{} recovers {amount} {}.",
-                    self.name(target),
-                    if mp { "MP" } else { "HP" }
+                let what = if mp { tr("MP") } else { tr("HP") };
+                self.say(trf(
+                    "{name} recovers {amount} {what}.",
+                    &[
+                        ("name", &self.name(target)),
+                        ("amount", &amount.to_string()),
+                        ("what", what),
+                    ],
                 ));
             }
             Ev::Miss { target } => {
                 self.popups.push(Popup {
                     unit: target,
-                    text: "miss".into(),
+                    text: tr("miss").into(),
                     color: ui::DIM,
                     age: 0,
                 });
-                self.say(format!("It misses {}.", self.name(target)));
+                self.say(trf("It misses {name}.", &[("name", &self.name(target))]));
             }
             Ev::Immune { target } => {
                 self.popups.push(Popup {
                     unit: target,
-                    text: "immune".into(),
+                    text: tr("immune").into(),
                     color: ui::DIM,
                     age: 0,
                 });
-                self.say(format!("{} is unaffected.", self.name(target)));
+                self.say(trf(
+                    "{name} is unaffected.",
+                    &[("name", &self.name(target))],
+                ));
             }
             Ev::StatusOn { target, status } => {
                 self.popups.push(Popup {
@@ -644,18 +676,22 @@ impl BattleUi {
                     color: ui::VIOLET,
                     age: 0,
                 });
-                self.say(format!(
-                    "{} is {}.",
-                    self.name(target),
-                    status.label().to_lowercase()
+                self.say(trf(
+                    "{name} is {status}.",
+                    &[
+                        ("name", &self.name(target)),
+                        ("status", &status.label().to_lowercase()),
+                    ],
                 ));
             }
             Ev::StatusOff { target, status } => {
                 self.wait = delay / 2;
-                self.say(format!(
-                    "{} is no longer {}.",
-                    self.name(target),
-                    status.label().to_lowercase()
+                self.say(trf(
+                    "{name} is no longer {status}.",
+                    &[
+                        ("name", &self.name(target)),
+                        ("status", &status.label().to_lowercase()),
+                    ],
                 ));
             }
             Ev::Buff {
@@ -665,12 +701,13 @@ impl BattleUi {
             } => {
                 let up = stages > 0;
                 self.fx = Some((target, if up { "fx_buff" } else { "fx_debuff" }.into(), 0));
-                self.say(format!(
-                    "{}'s {} {}.",
-                    self.name(target),
-                    stat.label(),
-                    if up { "rises" } else { "falls" }
-                ));
+                let name = self.name(target);
+                let args = [("name", name.as_str()), ("stat", stat.label())];
+                self.say(if up {
+                    trf("{name}'s {stat} rises.", &args)
+                } else {
+                    trf("{name}'s {stat} falls.", &args)
+                });
             }
             Ev::Fx { target, fx } => {
                 if effects {
@@ -684,23 +721,26 @@ impl BattleUi {
                 self.shown_hp[target] = 0;
                 if self.b.units[target].side == Side::Enemy {
                     self.fading.push((target, 14));
-                    self.say(format!("{} is defeated!", self.name(target)));
+                    self.say(trf("{name} is defeated!", &[("name", &self.name(target))]));
                 } else {
-                    self.say(format!("{} falls!", self.name(target)));
+                    self.say(trf("{name} falls!", &[("name", &self.name(target))]));
                 }
             }
             Ev::Revived { target } => {
                 self.shown_hp[target] = self.b.units[target].hp;
                 self.gone[target] = false;
-                self.say(format!("{} is back on their feet!", self.name(target)));
+                self.say(trf(
+                    "{name} is back on their feet!",
+                    &[("name", &self.name(target))],
+                ));
             }
             Ev::Note(text) => self.say(text),
             Ev::RanAway { actor } => {
                 self.fading.push((actor, 14));
-                self.say(format!("{} runs away!", self.name(actor)));
+                self.say(trf("{name} runs away!", &[("name", &self.name(actor))]));
             }
-            Ev::Fled => self.say("You slip away!"),
-            Ev::EscapeFailed => self.say("There's no way out yet!"),
+            Ev::Fled => self.say(tr("You slip away!")),
+            Ev::EscapeFailed => self.say(tr("There's no way out yet!")),
             Ev::Won | Ev::Lost => self.wait = 4,
         }
     }
@@ -718,7 +758,7 @@ impl BattleUi {
             None => self.begin_round(),
             Some(Outcome::Won) => self.win(app),
             Some(Outcome::Lost) => {
-                self.say("The party has fallen...");
+                self.say(tr("The party has fallen..."));
                 self.phase = Phase::Lost;
             }
             Some(Outcome::Fled) => {
@@ -727,7 +767,7 @@ impl BattleUi {
                     s.g.emit(crate::events::EventKind::BattleFled);
                 }
                 self.phase = Phase::Won;
-                self.result = vec!["You got away safely.".into()];
+                self.result = vec![tr("You got away safely.").into()];
                 self.age = 0;
             }
         }
@@ -740,22 +780,28 @@ impl BattleUi {
         };
         let spoils = self.b.spoils();
         self.b.write_back(&mut s.g.party);
-        let region = s.field.region.clone();
+        let map = s.field.map_id.clone();
         for e in &spoils.defeated {
-            s.g.record_defeat(e, &region, content);
+            s.g.record_defeat(e, &map, content);
             s.g.study_enemy(e, content);
         }
-        let mut lines = vec!["Victory!".to_string()];
+        let mut lines = vec![tr("Victory!").to_string()];
         if spoils.xp > 0 {
-            lines.push(format!("Each fighter gains {} experience.", spoils.xp));
+            lines.push(trf(
+                "Each fighter gains {xp} experience.",
+                &[("xp", &spoils.xp.to_string())],
+            ));
         }
         if spoils.gold > 0 {
             s.g.gold = s.g.gold.saturating_add(spoils.gold);
-            lines.push(format!("You pick up {} gold.", spoils.gold));
+            lines.push(trf(
+                "You pick up {gold} gold.",
+                &[("gold", &spoils.gold.to_string())],
+            ));
         }
         for i in &spoils.items {
             if s.g.add_item(i, 1) > 0 {
-                lines.push(format!("Found {}!", content.item(i).name));
+                lines.push(trf("Found {item}!", &[("item", &content.item(i).name)]));
             }
         }
         s.g.award_xp(u64::from(spoils.xp), content);
@@ -782,12 +828,9 @@ impl BattleUi {
             area.height.saturating_sub(panel_h),
         );
         let panel = Rect::new(area.x, scene.bottom(), area.width, panel_h.min(area.height));
-        if app.ctx.caps.pixels() {
-            let c = self.scene_canvas(app, scene);
-            app.surface.paint(buf, scene, &c, app.ctx.caps.color);
-        } else {
-            self.scene_text(app, buf, scene);
-        }
+        let mut c = self.scene_canvas(app, scene);
+        app.reveal_scene(&mut c);
+        app.surface.paint(buf, scene, &c);
         let party_w = 44.min(area.width / 2);
         let left = Rect::new(panel.x, panel.y, panel.width - party_w, panel.height);
         let right = Rect::new(panel.right() - party_w, panel.y, party_w, panel.height);
@@ -836,33 +879,45 @@ impl BattleUi {
         let party = self.b.side(Side::Party);
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
         let (horizon, ground) = stage(ch);
-        // Enemies share the left of the field; when they crowd, every other one steps back.
-        let region = cw - 40;
+        let size = |i: usize, or: (i32, i32)| {
+            art.sprite(&self.b.units[i].sprite)
+                .map_or(or, |s| (s.width as i32, s.height as i32))
+        };
+        // The party stands in a slanting file on the right, the leader furthest back and
+        // leftmost. Each member has a band of its own, wide enough that stepping forward to
+        // act (10 pixels) never reaches the next one.
+        let pn = party.len().max(1) as i32;
+        let widest = party
+            .iter()
+            .map(|i| size(*i, (16, 16)).0)
+            .max()
+            .unwrap_or(16);
+        let band = widest + 12;
+        let file = band * (pn - 1) + widest + 4;
+        // Enemies share the rest of the field; when they crowd, every other one steps back.
+        let region = cw - file - 4;
         let n = enemies.len().max(1) as i32;
         let slot = region / n;
         for (k, i) in enemies.iter().enumerate() {
-            let (w, h) = art
-                .sprite(&self.b.units[*i].sprite)
-                .map(|s| (s.width as i32, s.height as i32))
-                .unwrap_or((32, 32));
+            let (w, h) = size(*i, (32, 32));
             let cx = 4 + slot * k as i32 + slot / 2;
             // Crowded lines stand in two ranks: every other enemy a clear step back.
             let back = slot < w && k % 2 == 1;
             let feet = if back { ground - 16 } else { ground - 3 };
             out[*i] = (cx - w / 2, feet - h, w, h);
         }
-        // The party stands in a slanting file on the right, the leader furthest back.
-        let pn = party.len().max(1) as i32;
         let depth = ground - horizon - 3;
         for (k, i) in party.iter().enumerate() {
             let k = k as i32;
+            let (w, h) = size(*i, (16, 16));
             let feet = if pn == 1 {
                 ground
             } else {
                 horizon + 3 + depth * k / (pn - 1)
             };
-            let x = cw - 26 + if k % 2 == 1 { 10 } else { 0 };
-            out[*i] = (x, feet - 16, 16, 16);
+            // Centred in its band; the front member's band ends 4 pixels from the edge.
+            let x = cw - file + band * k + (widest - w) / 2;
+            out[*i] = (x, feet - h, w, h);
         }
         out
     }
@@ -1036,26 +1091,9 @@ impl BattleUi {
         if scale == 2 { c.half() } else { c }
     }
 
-    fn scene_text(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        let target = self.targeted();
-        let mut lines = vec![Line::from("")];
-        for i in self.b.side(Side::Enemy) {
-            if self.gone[i] {
-                continue;
-            }
-            let mark = if target == Some(i) { t.cursor() } else { " " };
-            lines.push(Line::from(vec![
-                Span::styled(format!("  {mark} "), t.accent()),
-                Span::styled(self.name(i), t.title()),
-            ]));
-        }
-        Paragraph::new(lines).style(t.base()).render(area, buf);
-    }
-
     fn draw_party(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let inner = t.frame(buf, area, "Party");
+        let inner = t.frame(buf, area, tr("Party"));
         let current = if self.phase == Phase::Command {
             self.actor()
         } else {
@@ -1090,7 +1128,7 @@ impl BattleUi {
             ];
             if u.max_mp > 0 {
                 spans.push(Span::styled(format!(" {mp:>3}",), t.mp()));
-                spans.push(Span::styled(" MP", t.dim()));
+                spans.push(Span::styled(format!(" {}", tr("MP")), t.dim()));
             }
             let st: Vec<&str> = u.statuses.keys().map(|s| s.short()).collect();
             if !st.is_empty() {
@@ -1135,7 +1173,7 @@ impl BattleUi {
             Menu::List { skills, .. } => Some(if *skills { 1 } else { 2 }),
             Menu::Target { .. } => None,
         };
-        for (i, c) in COMMANDS.iter().enumerate() {
+        for (i, c) in commands().iter().enumerate() {
             let enabled = i != 4 || self.b.can_escape;
             let line = t.row(*c, top == Some(i), enabled);
             buf.set_line(inner.x, inner.y + i as u16, &line, inner.width);
@@ -1161,17 +1199,31 @@ impl BattleUi {
                 entries,
                 cursor,
             } => {
-                let inner = t.frame(buf, rest, if *skills { "Skills" } else { "Items" });
+                let inner = t.frame(buf, rest, if *skills { tr("Skills") } else { tr("Items") });
                 let rows = inner.height.saturating_sub(1) as usize;
                 let start = ui::scroll(*cursor, rows);
                 let u = &self.b.units[actor];
+                // Names line up on the longest one, so long translations keep a gap.
+                let w = entries
+                    .iter()
+                    .map(|id| {
+                        if *skills {
+                            content.skill(id).name.chars().count()
+                        } else {
+                            content.item(id).name.chars().count()
+                        }
+                    })
+                    .max()
+                    .unwrap_or(0)
+                    .max(19)
+                    + 1;
                 for (k, id) in entries.iter().enumerate().skip(start).take(rows) {
                     let (label, right, ok) = if *skills {
                         let s = content.skill(id);
                         (
                             s.name.clone(),
                             if s.mp > 0 {
-                                format!("{} MP", s.mp)
+                                format!("{} {}", s.mp, tr("MP"))
                             } else {
                                 String::new()
                             },
@@ -1184,7 +1236,7 @@ impl BattleUi {
                             true,
                         )
                     };
-                    let mut line = t.row(format!("{label:<20}"), k == *cursor, ok);
+                    let mut line = t.row(format!("{label:<w$}"), k == *cursor, ok);
                     line.spans.push(Span::styled(right, t.mp()));
                     buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
                 }
@@ -1204,7 +1256,7 @@ impl BattleUi {
                 }
             }
             Menu::Target { list, cursor, .. } => {
-                let inner = t.frame(buf, rest, "Target");
+                let inner = t.frame(buf, rest, tr("Target"));
                 let who = list.get(*cursor).map(|i| self.name(*i)).unwrap_or_default();
                 let lines = vec![
                     Line::from(vec![
@@ -1212,7 +1264,7 @@ impl BattleUi {
                         Span::styled(who, t.selected()),
                     ]),
                     Line::styled(
-                        "Arrows to choose, Enter to confirm, Esc to go back.",
+                        tr("Arrows to choose, Enter to confirm, Esc to go back."),
                         t.dim(),
                     ),
                 ];
@@ -1227,11 +1279,11 @@ impl BattleUi {
 fn defeat() -> Flow {
     Flow::Swap(Mode::Card(Card::new(
         CardKind::Defeat,
-        "Fallen",
+        tr("Fallen"),
         vec![
-            "The world goes dark around you.".into(),
+            tr("The world goes dark around you.").into(),
             "".into(),
-            "But this is not where the journey ends.".into(),
+            tr("But this is not where the journey ends.").into(),
         ],
     )))
 }
@@ -1240,11 +1292,26 @@ fn join_names(names: &[String]) -> String {
     match names.len() {
         0 => String::new(),
         1 => names[0].clone(),
-        _ => format!(
-            "{} and {}",
-            names[..names.len() - 1].join(", "),
-            names[names.len() - 1]
+        _ => trf(
+            "{names} and {last}",
+            &[
+                ("names", &names[..names.len() - 1].join(", ")),
+                ("last", &names[names.len() - 1]),
+            ],
         ),
+    }
+}
+
+/// The backdrop of a battle at night: `<name>_night` when the art has one. The Vale's own
+/// night picture is still called `bd_night`.
+fn night_backdrop(day: String, art: &crate::render::Art) -> String {
+    let night = format!("{day}_night");
+    if art.sprite(&night).is_some() {
+        night
+    } else if day == "bd_vale" {
+        "bd_night".into()
+    } else {
+        day
     }
 }
 

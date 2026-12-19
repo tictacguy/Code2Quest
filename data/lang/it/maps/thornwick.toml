@@ -1,0 +1,26 @@
+# Italiano, sopra data/maps/thornwick.toml. Solo id e testi: il resto viene dal file inglese.
+id = "thornwick"
+name = "Thornwick"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = [
+  "L'ORZO E LA CAMPANA. Letti, brodo e il miglior tonico della Valle.",
+]
+
+[[signs]]
+text = ["PROVVISTE DI PELL. Erbe, rimedi, cianfrusaglie."]
+
+[[signs]]
+text = [
+  "FORGIA DI BRANNOCK. Lame riparate mentre aspetti (se aspetti a lungo).",
+]
+
+[[signs]]
+text = [
+  "Una statua consumata dalle intemperie: uno scriba incappucciato con un libro aperto. La targa è liscia, illeggibile.",
+  "Qualcuno ha lasciato una spiga d'orzo ai suoi piedi.",
+]
+
+[[signs]]
+text = ["Il pozzo del villaggio. La corda è nuova; il secchio no."]

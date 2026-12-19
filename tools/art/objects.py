@@ -1,0 +1,603 @@
+"""Summer structures, objects, trees and animals."""
+import math
+import random
+
+from common import bayer, grid, outline, sprite_text, stamp
+
+
+# ---------- roofs: 9 frames, tl t tr / l c r / bl b br ----------
+def roof(kind):
+    if kind == 'clay':   # barrel tiles in staggered courses
+        lit, mid, dark = 'q', 'N', 'M'
+
+        def tex(x, y):
+            row = y % 4
+            col = (x + (2 if (y // 4) % 2 else 0)) % 4
+            if row == 3:
+                return dark if col != 1 else mid
+            if col == 0:
+                return dark
+            if col == 1:
+                return lit
+            return mid if not (row == 0 and col == 2) else lit
+    else:                # fish-scale slate
+        lit, mid, dark = 'd', 'V', 'Q'
+
+        def tex(x, y):
+            row = y % 4
+            col = (x + (2 if (y // 4) % 2 else 0)) % 4
+            if row == 0:
+                return lit if col in (1, 2) else mid
+            if row == 3:
+                return dark if col in (0, 3) else 'Q' if col == 2 else mid
+            if row == 2:
+                return dark if col == 3 else mid
+            return mid
+    frames = []
+    for vr, vn in ((0, 't'), (1, 'c'), (2, 'b')):
+        for hc, hn in ((0, 'l'), (1, 'c'), (2, 'r')):
+            g = grid(16, 16)
+            for y in range(16):
+                for x in range(16):
+                    c = tex(x, y)
+                    # ridge cap along the top
+                    if vr == 0:
+                        if y == 0:
+                            c = 'm'
+                        elif y == 1:
+                            c = lit
+                        elif y == 2:
+                            c = mid if x % 3 else lit
+                        elif y == 3:
+                            c = dark
+                        elif y == 4:
+                            c = 'm' if kind == 'clay' else dark
+                    # eave: tile ends, a lip, and the dark underside
+                    if vr == 2:
+                        if y == 12:
+                            c = lit if (x + 1) % 4 else mid
+                        elif y == 13:
+                            c = mid if x % 4 else dark
+                        elif y == 14:
+                            c = 'm'
+                        elif y == 15:
+                            c = 'm'
+                    # verge boards on the sides
+                    if hc == 0:
+                        if x == 0:
+                            c = 'm'
+                        elif x == 1:
+                            c = 'n' if vr != 2 or y < 14 else 'm'
+                        elif x == 2:
+                            c = 'U' if vr != 2 or y < 14 else 'm'
+                    if hc == 2:
+                        if x == 15:
+                            c = 'm'
+                        elif x == 14:
+                            c = 'u' if vr != 2 or y < 14 else 'm'
+                        elif x == 13:
+                            c = 'U' if vr != 2 or y < 14 else 'm'
+                        elif x in (11, 12) and c in (mid, lit) and (x + y) % 2:
+                            c = dark   # the right side falls into shade
+                    g[y][x] = c
+            name = {'t': {'l': 'tl', 'c': 't', 'r': 'tr'},
+                    'c': {'l': 'l', 'c': 'c', 'r': 'r'},
+                    'b': {'l': 'bl', 'c': 'b', 'r': 'br'}}[vn][hn]
+            frames.append((name, g))
+    order = ['tl', 't', 'tr', 'l', 'c', 'r', 'bl', 'b', 'br']
+    frames.sort(key=lambda f: order.index(f[0]))
+    return frames
+
+
+# ---------- whitewashed wall ----------
+def wall():
+    out = []
+    r = random.Random(4)
+    spots = [(r.randrange(16), r.randrange(4, 11)) for _ in range(5)]
+    for part in 'lcr':
+        g = grid(16, 16)
+        for y in range(16):
+            for x in range(16):
+                if y == 0:
+                    c = 'l'                      # eave shadow
+                elif y == 1:
+                    c = 'x' if bayer(x, y) < .75 else 'l'
+                elif y == 2:
+                    c = 'x' if bayer(x, y) < .5 else 'w'
+                elif y < 12:
+                    c = 'w'
+                elif y == 12:
+                    c = 'x'
+                else:                            # rounded stone footing
+                    sx = (x + (3 if y == 14 else 0)) % 6
+                    c = '4' if y == 13 and sx in (1, 2, 3) else '3' if sx else 'l'
+                    if y == 15:
+                        c = 'l' if sx in (0, 5) else '2'
+                g[y][x] = c
+        for (sx, sy) in spots:
+            g[sy][sx] = 'x'
+        if part == 'l':
+            for y in range(16):
+                g[y][0] = 'm'
+                if 1 <= y < 12:
+                    g[y][1] = 'n'
+                    g[y][2] = 'U'
+        if part == 'r':
+            for y in range(16):
+                g[y][15] = 'm'
+                if 1 <= y < 12:
+                    g[y][14] = 'u'
+                    g[y][13] = 'U'
+                    g[y][12] = 'x' if y % 2 else 'w'
+        out.append((part, g))
+    return out
+
+
+def window():
+    rows = [
+        "................",
+        "....mmmmmmmm....",
+        "mmmmUnnnnnnUmmmm",
+        "mdVmnLLYLLYnmVQm",
+        "mVVmnLLYLYYnmVQm",
+        "mdVmnYYUYYOnmVQm",
+        "mVVmnUUUUUUnmVQm",
+        "mdVmnLYUYYOnmVQm",
+        "mVVmnYYUYOOnmVQm",
+        "mdVmnUUUUUUnmVQm",
+        "mmmmnnnnnnnnmmmm",
+        "..mqNjqIqNjqNm..",
+        ".mjIqNIjNqjINIm.",
+        ".mUnnnnnnnnnnUm.",
+        "..mmmmmmmmmmmm..",
+        "................",
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
+def door():
+    """A door for a person of 16x18: 12x20 with its frame, teal planks like the shutters, two
+    iron bands and a brass handle, on a stone step. Anchored at the bottom of the wall tile, it
+    rises 8 pixels into the wall row above."""
+    plank, band = '.mUdVVQVVQVVQUm.', '.mU3222222222Um.'
+    rows = ['................'] * 2 + [
+        '.mmmmmmmmmmmmmm.',
+        '.mnnnnnnnnnnnnm.',
+        '.mUUUUUUUUUUUUm.',
+        '.mUmmmmmmmmmmUm.',
+        plank, plank, band, plank, plank, plank, plank, plank,
+        '.mUdVVQVVQVYQUm.',
+        plank, band, plank, plank, plank,
+        '.mUQQQQQQQQQQUm.',
+        '.m444444444444m.',
+        'm45555555555554m',
+        'm33333333333333m',
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
+def chimney():
+    rows = ["................"] * 3 + [
+        "...mmmmmmmmmm...",
+        "...mqqqqqqqNm...",
+        "...mNNNNNNNMm...",
+        "...mmmmmmmmmm...",
+        "....mwwwwwxm....",
+        "....mwwwwwxm....",
+        "....mwwxwwxm....",
+        "....mwwwwwxm....",
+        "....mwwwwxxm....",
+        "....mwxwwwxm....",
+        "....mwwwwwxm....",
+        "....mwwwwwxm....",
+        "....mwwwxwxm....",
+        "....mwwwwwxm....",
+        "....mwwwwwxm....",
+        "....mxwwwwxm....",
+        "....mwwwwwxm....",
+        "....mwwwwxxm....",
+        "...mmxxxxxxmm...",
+        "...mllllllllm...",
+        "...mmmmmmmmmm...",
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
+# ---------- lantern post: a hanging paper lantern ----------
+def lamp():
+    rows = [
+        "................",
+        "................",
+        "....mmmmmmmm....",
+        "...mqqqqqqNNm...",
+        "..mMMMMMMMMMMm..",
+        "......mUm.......",
+        "......mUmmmmmm..",
+        "......mUnnnnUm..",
+        "......mUmmmmmm..",
+        "......mUm...m...",
+        "......mUm..mum..",
+        "......mUm.mOLOm.",
+        "......mUm.mLLYm.",
+        "......mUmmOLWLYm",
+        "......mUmmYLLLOm",
+        "......mUmmOLLYOm",
+        "......mUmmOYYOOm",
+        "......mUm.mOOOm.",
+        "......mUm..mum..",
+        "......mUm...mO..",
+        "......mUm.......",
+        "......mUm.......",
+        "......mnm.......",
+        "......mUm.......",
+        "......mUm.......",
+        "......mUm.......",
+        "......mUm.......",
+        "......mnm.......",
+        ".....mnUUm......",
+        "....m33332m.....",
+        "....mllllll.....",
+        "................",
+    ]
+    rows = [r.ljust(16, '.')[:16] for r in rows]
+    return [('base', [list(r) for r in rows])]
+
+
+# ---------- trees: round puffs, cool violet shade ----------
+# The crown is drawn on the canopy keys (7 8 9 0), so biomes and the night can colour
+# trees apart from the grass.
+def tree(seed, fruit=None, count=9):
+    """fruit: the two keys of each fruit, lit side first, or None."""
+    W, H = 32, 40
+    r = random.Random(seed)
+    g = grid(W, H)
+    # trunk
+    trunk = [
+        "....nUUu....",
+        "....nUUu....",
+        "....nUUu....",
+        "....nUUu....",
+        "....nUUu....",
+        "...nnUUuu...",
+        "..nUUUUUuu..",
+        ".nUu.nUu.uU.",
+    ]
+    stamp(g, 10, H - len(trunk), trunk)
+    # canopy: back to front puffs
+    puffs = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9, 6),
+             (10, 25, 6), (22, 25, 6), (16, 25, 7)]
+    owner = {}
+    for i, (cx, cy, rad) in enumerate(puffs):
+        for y in range(H):
+            for x in range(W):
+                dx, dy = x - cx + .5, y - cy + .5
+                d = math.hypot(dx, dy)
+                if d <= rad:
+                    owner[(x, y)] = (i, dx / rad, dy / rad, d / rad)
+    for (x, y), (i, nx, ny, d) in owner.items():
+        light = -nx * .55 - ny * .8           # light from the top left
+        v = light + (bayer(x, y) - .5) * .35
+        if d > .86 and ny > .1:
+            c = '7'                            # lower rim of each puff
+        elif v > .45:
+            c = '0'
+        elif v > .05:
+            c = '9'
+        elif v > -.4:
+            c = '8'
+        else:
+            c = '7'
+        g[y][x] = c
+    # canopy underside goes violet: shade on the bottom puffs
+    for (x, y), (i, nx, ny, d) in owner.items():
+        if y > 27 and ny > .2 and g[y][x] in '78':
+            g[y][x] = 'l' if bayer(x, y) < .6 else '7'
+    if fruit:
+        for _ in range(count):
+            pts = list(owner.items())
+            (x, y), (i, nx, ny, d) = r.choice(pts)
+            if d < .8 and 0 < x < W - 1 and y < 29:
+                g[y][x] = fruit[0]
+                g[y][x + 1] = fruit[1]
+                if y + 1 < H:
+                    g[y + 1][x] = 'Y'
+    else:
+        for _ in range(6):   # little white blossoms
+            (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
+            if d < .8 and y < 29:
+                g[y][x] = 'W'
+    g = outline(g, 'm')
+    return [('base', g)]
+
+
+# ---------- animals, two frames each ----------
+# Bodies use base keys (cream, stone, red, flame, ember, gold, tan), not the scenery
+# materials, so a biome that recolours roofs or plaster leaves the hens alone. Only the
+# lines (m, l) follow the biome, as on every tile.
+HEN0 = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "........mm......",
+    ".......mRRm.....",
+    "......mWWWm.....",
+    "......mWmWYm....",
+    ".mm...mWWWYYm...",
+    "mW4m..mWWWm.....",
+    "mWW4mmWWW4m.....",
+    ".mWWWWWWW4m.....",
+    ".m4WWWWW44m.....",
+    "..m444444m......",
+    "....mY.mY.......",
+]
+HEN1 = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".mm.............",
+    "mW4m............",
+    "mWW4mmmmmm......",
+    ".mWWWWWWWWmm....",
+    ".m4WWWWWWWRRm...",
+    "..m4444WWmWmYm..",
+    "....m44mmWWmYYm.",
+    "....mY.mY.mm....",
+]
+CAT0 = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "..mm.mm.........",
+    ".mnOmnOm........",
+    ".mOOOOOmmmmmm...",
+    ".mmOmOOOnOnOOm..",
+    ".mOOOOOnOnOOOnm.",
+    "..mnnOOOOOOOnnm.",
+    "...mmmmmmmmmmm..",
+]
+CAT1 = [r for r in CAT0]
+CAT1 = CAT1[:13] + [".mOOOOOnOnOOOnmm", "..mnnOOOOOOOnnmn", "...mmmmmmmmmmmm."]
+CRAB0 = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...mm......mm...",
+    "..mOom....moOm..",
+    "..mom.mmmm.mom..",
+    "...mmmOOOOmmm...",
+    "....momoomom....",
+    "...momoooomom...",
+    "...m.mmmmmm.m...",
+]
+CRAB1 = CRAB0[:9] + [
+    "................",
+    "..mm........mm..",
+    ".mOom.mmmm.moOm.",
+    "..mmmmOOOOmmmm..",
+    "....momoomom....",
+    "...momoooomom...",
+    "....m.mmmm.m....",
+]
+GULL0 = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "........mmm.....",
+    ".......mWWWm....",
+    ".......mWmWYYm..",
+    "...mmmmmWWWmm...",
+    "..mllll4WWWm....",
+    ".mll44WWWW4m....",
+    "..mmllWWW4m.....",
+    "....mmm44m......",
+    ".......mYm......",
+    "......mYYm......",
+]
+GULL1 = GULL0[:6] + [
+    "................",
+    "........mmm.....",
+    ".......mWWWm....",
+    "...mmmmmWmWYYm..",
+    "..mllll4WWWmm...",
+    ".mll44WWWW4m....",
+    "..mmllWWW4m.....",
+    "....mmm44m......",
+    ".......mYm......",
+    "......mYYm......",
+]
+
+
+def anim(a, b):
+    return [('f0', [list(r) for r in a]), ('f1', [list(r) for r in b])]
+
+
+# ---------- washing line, flapping ----------
+def washing():
+    base = [
+        "m..............................m",
+        "Un............................Un",
+        "Unmm.......................mm.Un",
+        "Un..mmmmm..............mmmm...Un",
+        "Un.......mmmmmmmmmmmmmm.......Un",
+    ]
+    frames = []
+    for f in range(2):
+        g = grid(32, 24)
+        for y in range(24):
+            if y >= 1:
+                g[y][0] = 'U'
+                g[y][1] = 'n'
+                g[y][30] = 'U'
+                g[y][31] = 'n'
+        g[0][0] = g[0][1] = g[0][30] = g[0][31] = 'm'
+        # line sags
+        line = {}
+        for x in range(2, 30):
+            yy = 2 + round(3 * math.sin(math.pi * (x - 2) / 28))
+            line[x] = yy
+            g[yy][x] = 'm'
+        # cloths: (x0, width, height, colours)
+        cloths = [(5, 6, 8, 'wwx'), (13, 5, 6, 'dVQ'), (20, 6, 9, 'qNM')]
+        for (x0, w, h, (c1, c2, c3)) in cloths:
+            top = max(line[x] for x in range(x0, x0 + w)) + 1
+            sway = 1 if f else 0
+            for y in range(top, top + h):
+                k = (y - top) * sway // 4
+                for x in range(x0 + k, x0 + w + k):
+                    if x == x0 + k or x == x0 + w + k - 1:
+                        g[y][x] = c3
+                    else:
+                        g[y][x] = c2 if (x - x0 - k) == w - 2 else c1
+            for x in range(x0 + (h - 1) * sway // 4, x0 + w + (h - 1) * sway // 4):
+                g[top + h][x] = 'm'
+            g[top][x0] = g[top][x0 + w - 1] = 'm'   # pegs
+        for y in range(22, 24):
+            for x in (0, 1, 30, 31):
+                g[y][x] = 'm' if y == 23 else g[y][x]
+        frames.append((f'f{f}', g))
+    return frames
+
+
+# ---------- a small rowboat pulled up on the sand ----------
+def boat():
+    rows = [
+        "................................",
+        "................................",
+        "................................",
+        "..mm.......................mm...",
+        ".mqNmmmmmmmmmmmmmmmmmmmmmmmNqm..",
+        ".mNqqqqqqqqqqqqqqqqqqqqqqqqNNm..",
+        "..mNnnnnnnUnnnnnnnnUnnnnnnNNm...",
+        "..mMNUUUUUUUUUUUUUUUUUUUUUNMm...",
+        "...mMNNNNNNNNNNNNNNNNNNNNNMm....",
+        "....mMMMMMMMMMMMMMMMMMMMMMm.....",
+        ".....mmmmmmmmmmmmmmmmmmmmm......",
+        "................................",
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
+STONE = ['1', '2', '3', '4', '5']
+
+
+def statue():
+    """The scribe on Thornwick's square, 32x48, two tiles wide: a hooded scribe holding an open
+    book over a stepped plinth with a worn plaque, a sprig of barley at its feet. Returned as the
+    left and right halves, one sprite per tile."""
+    from shapes import layered
+
+    def box(s, x0, y0, x1, y1, face, top, side):
+        s.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], None, flat=face)
+        s.line(x0, y0, x1 - 1, y0, top)
+        s.line(x1 - 1, y0 + 1, x1 - 1, y1 - 1, side)
+
+    def plinth(s):
+        box(s, 1, 44, 31, 48, '3', '5', '2')                                  # bottom step
+        box(s, 5, 37, 27, 44, '3', '5', '2')                                  # the block
+        s.poly([(10, 39), (22, 39), (22, 42), (10, 42)], None, flat='2')     # the worn plaque
+        s.line(11, 40, 20, 40, '1')
+
+    def robe(s):
+        s.poly([(10, 14), (22, 14), (25, 37), (7, 37)], ['2', '3', '4', '5'], bias=-.1)
+        for x0, x1 in ((11, 10), (14, 13.5), (18, 18.5), (21, 22)):
+            s.line(x0, 28, x1, 36, '2')                                     # folds below the book
+
+    def hood(s):
+        s.poly([(16, 0.5), (21, 6), (11, 6)], ['2', '3', '4'], bias=.2)       # the point of the hood
+        s.ellipse(16, 8.5, 5.5, 5.5, ['2', '3', '4', '5'], bias=.05)
+        s.ellipse(16, 10, 2.8, 3.2, ['1', '1', '1'])                        # the dark under the hood
+
+    def sleeves(s):
+        s.poly([(9, 15), (13, 15), (12, 24), (7, 24)], ['2', '3', '4'], bias=.1)
+        s.poly([(19, 15), (23, 15), (25, 24), (20, 24)], ['2', '3', '4'], bias=-.1)
+
+    def book(s):
+        s.poly([(6, 20), (16, 22), (26, 20), (26, 27), (16, 29), (6, 27)], None, flat='2')   # covers
+        s.poly([(7, 20.5), (15.5, 22.4), (15.5, 27.6), (7, 26)], None, flat='W')            # lit page
+        s.poly([(16.5, 22.4), (25, 20.5), (25, 26), (16.5, 27.6)], None, flat='5')          # far page
+        for y in (23, 24.8):
+            s.line(9, y, 13.5, y + 1, '4')                                  # lines of writing
+            s.line(18.5, y + 1, 23, y, '4')
+
+    def barley(s):
+        s.line(27, 36, 28.5, 32, 'y')
+        s.rows(28, 30, ['L', 'Y', 'Y'])
+
+    g = layered(32, 48, [plinth, robe, hood, sleeves, book, barley], ink='m').g
+    return [('base', [r[:16] for r in g])], [('base', [r[16:] for r in g])]
+
+
+def flowerpot():
+    rows = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        ".....m...m......",
+        "....mqm.mNm.m...",
+        "...mjNmmqmmqNm..",
+        "..mIjmJIjImjm...",
+        "...mIjIjIjIm....",
+        "....mmmmmmmm....",
+        "....mqNNNNMm....",
+        "....mNNNNNMm....",
+        ".....mNNNMm.....",
+        ".....mMMMMm.....",
+        "......mmmm......",
+    ]
+    return [('base', [list(r) for r in rows])]
+
+
+STRUCTURES = 'assets/sprites/tiles/structures.sprite'
+TOWN = 'assets/sprites/tiles/town.sprite'
+TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+ANIMALS = 'assets/sprites/tiles/animals.sprite'
+
+
+def sprites():
+    return [
+        (STRUCTURES, sprite_text('roof_red', 16, 16, roof('clay'), 'Clay roof: frames tl t tr / l c r / bl b br. Ridge on top, eave at the bottom.')),
+        (STRUCTURES, sprite_text('roof_blue', 16, 16, roof('slate'), 'Slate roof, fish scales: frames tl t tr / l c r / bl b br.')),
+        (STRUCTURES, sprite_text('wall_wood', 16, 16, wall(), 'Whitewashed wall under the eave on a stone footing: frames l c r.')),
+        (STRUCTURES, sprite_text('window', 16, 16, window())),
+        (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
+        (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
+        (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
+        (TERRAIN, sprite_text('tree_a', 32, 40, tree(1), 'round summer trees with violet shade')),
+        (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
+        (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
+                              'an apple tree for the orchards, the same crown hung with red apples')),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1), 'island animals, two frames each')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1))),
+        (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1))),
+        (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
+        (TOWN, sprite_text('boat', 32, 12, boat())),
+        (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
+        (TOWN, sprite_text('statue_l', 16, 48, statue()[0],
+                           "The scribe on Thornwick's square, 32x48 over two tiles: statue_l on the left tile, statue_r on the right.")),
+        (TOWN, sprite_text('statue_r', 16, 48, statue()[1])),
+    ]

@@ -1,50 +1,58 @@
-//! No saves: the online version runs in a browser tab and keeps nothing. The game never
-//! opens a `Store` there, so these only exist for the code that would use one.
+//! Saves in the online version: the slots live in memory, on a `Shelf`, and the page keeps
+//! them in the browser as a cassette (see `cassette`). The page reads the cassette back when
+//! it starts and writes it down each time it changes.
 
-use super::SlotInfo;
+use super::cassette::Shelf;
+use super::{Recovered, SlotInfo};
 use crate::game::GameState;
 use std::path::PathBuf;
 
+/// Nothing goes wrong with saves in memory; the type is here for the code shared with the
+/// desktop's store.
 #[derive(Debug)]
-pub enum SaveError {
-    Off,
-}
+pub enum SaveError {}
 
 impl std::fmt::Display for SaveError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("saving is off in the online version")
+    fn fmt(&self, _: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match *self {}
     }
 }
 
+#[derive(Default)]
 pub struct Store {
-    pub recovered: Option<String>,
+    pub recovered: Option<Recovered>,
+    pub shelf: Shelf,
 }
 
 impl Store {
+    /// The online version has no folder: this is the same as an empty store.
     pub fn open(_dir: &std::path::Path) -> Result<Store, SaveError> {
-        Err(SaveError::Off)
+        Ok(Store::default())
     }
 
     pub fn list(&self) -> Result<Vec<SlotInfo>, SaveError> {
-        Ok(Vec::new())
+        Ok(self.shelf.list())
     }
 
     pub fn latest(&self) -> Result<Option<SlotInfo>, SaveError> {
-        Ok(None)
+        Ok(self.shelf.latest())
     }
 
-    pub fn save(&mut self, _slot: i64, _g: &GameState, _location: &str) -> Result<(), SaveError> {
-        Err(SaveError::Off)
+    pub fn save(&mut self, slot: i64, g: &GameState, location: &str) -> Result<(), SaveError> {
+        self.shelf.save(slot, g, location);
+        Ok(())
     }
 
-    pub fn load(&self, _slot: i64) -> Result<Option<GameState>, SaveError> {
-        Ok(None)
+    pub fn load(&self, slot: i64) -> Result<Option<GameState>, SaveError> {
+        Ok(self.shelf.load(slot))
     }
 
-    pub fn delete(&mut self, _slot: i64) -> Result<(), SaveError> {
-        Err(SaveError::Off)
+    pub fn delete(&mut self, slot: i64) -> Result<(), SaveError> {
+        self.shelf.delete(slot);
+        Ok(())
     }
 
+    /// The page keeps the only copy; Export is the player's backup.
     pub fn backup(&mut self, _min_gap: u64) -> Result<Option<PathBuf>, SaveError> {
         Ok(None)
     }

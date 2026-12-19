@@ -7,8 +7,8 @@ start = "a"
 [scene.nodes.a]
 say = [[
   "The ferry landing. A flat-bottomed boat is tied to the post, half full of rainwater.",
-  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS. EAST ROAD TO THE COAST: ASK AT THE INN.",
-  "The river runs fast and brown. Whatever lies east will have to wait.",
+  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS. DOWNRIVER TO THE COAST: ASK AT THE INN.",
+  "The river runs fast and brown, east towards the mountains. Whatever lies downriver will have to wait.",
 ]]
 
 [[scene]]
@@ -101,7 +101,7 @@ start = "a"
 
 [scene.nodes.a]
 say = [[
-  "The Rootmother settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
+  "Vaedris settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
   "\"Good. You fight like he did. Badly at first, then all at once.\"",
   "A knot of root unwinds from her side and drops into your hands, still warm, still beating. With it falls a sheet of paper, damp and soft as cloth.",
   "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",

@@ -1,13 +1,13 @@
 //! The pause menu and its pages, plus the settings screen. Every change goes through a
 //! `GameState` method; the menu only chooses and shows the result.
 
-use super::settings::{self, BATTLE_SPEEDS, DISPLAYS, TEXT_SPEEDS, ZOOMS};
+use super::settings::{self, BATTLE_SPEEDS, TEXT_SPEEDS};
 use super::town::{Prompt, PromptKind};
 use super::{App, Flow, Mode, view};
 use crate::content::script::QuestPhase;
 use crate::content::{ItemKind, SkillKind, Slot, Target};
 use crate::input::Act;
-use crate::render::term::paint;
+use crate::lang::{Lang, tr, trf};
 use crate::render::{Canvas, Rgb};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
@@ -32,23 +32,28 @@ pub enum Page {
     Save,
 }
 
-const MAIN: [(&str, Option<Page>); 15] = [
-    ("Items", Some(Page::Items)),
-    ("Equipment", Some(Page::Equip)),
-    ("Skills", Some(Page::Skills)),
-    ("Status", Some(Page::Status)),
-    ("Formation", Some(Page::Formation)),
-    ("Quests", Some(Page::Quests)),
-    ("Codex", Some(Page::Codex)),
-    ("Bestiary", Some(Page::Bestiary)),
-    ("People", Some(Page::People)),
-    ("World", Some(Page::World)),
-    ("Map", Some(Page::Map)),
-    ("Save", Some(Page::Save)),
-    ("Settings", None),
-    ("Keys", None),
-    ("Quit to title", None),
-];
+/// The main menu: what each entry is (the English word), its label and its page.
+const MAIN_LEN: usize = 15;
+
+fn main_entries() -> [(&'static str, &'static str, Option<Page>); MAIN_LEN] {
+    [
+        ("Items", tr("Items"), Some(Page::Items)),
+        ("Equipment", tr("Equipment"), Some(Page::Equip)),
+        ("Skills", tr("Skills"), Some(Page::Skills)),
+        ("Status", tr("Status"), Some(Page::Status)),
+        ("Formation", tr("Formation"), Some(Page::Formation)),
+        ("Quests", tr("Quests"), Some(Page::Quests)),
+        ("Codex", tr("Codex"), Some(Page::Codex)),
+        ("Bestiary", tr("Bestiary"), Some(Page::Bestiary)),
+        ("People", tr("People"), Some(Page::People)),
+        ("World", tr("World"), Some(Page::World)),
+        ("Map", tr("Map"), Some(Page::Map)),
+        ("Save", tr("Save"), Some(Page::Save)),
+        ("Settings", tr("Settings"), None),
+        ("Keys", tr("Keys"), None),
+        ("Quit to title", tr("Quit to title"), None),
+    ]
+}
 
 /// A second choice inside a page (who gets the herb, which piece of gear).
 #[derive(Clone, Debug, PartialEq)]
@@ -90,7 +95,10 @@ impl Menu {
     pub fn open(_app: &App, page: Page) -> Menu {
         Menu {
             page,
-            main_cursor: MAIN.iter().position(|(_, p)| *p == Some(page)).unwrap_or(0),
+            main_cursor: main_entries()
+                .iter()
+                .position(|(_, _, p)| *p == Some(page))
+                .unwrap_or(0),
             cursor: 0,
             member: 0,
             sub: Sub::None,
@@ -186,12 +194,10 @@ impl Menu {
         let party_n = app.session.as_ref().unwrap().g.party.len();
         match self.page {
             Page::Main => match act {
-                Some(Act::Up) => {
-                    self.main_cursor = (self.main_cursor + MAIN.len() - 1) % MAIN.len()
-                }
-                Some(Act::Down) => self.main_cursor = (self.main_cursor + 1) % MAIN.len(),
+                Some(Act::Up) => self.main_cursor = (self.main_cursor + MAIN_LEN - 1) % MAIN_LEN,
+                Some(Act::Down) => self.main_cursor = (self.main_cursor + 1) % MAIN_LEN,
                 Some(Act::Confirm) => {
-                    let (label, page) = MAIN[self.main_cursor];
+                    let (label, _, page) = main_entries()[self.main_cursor];
                     if let Some(p) = page {
                         self.page = p;
                         self.cursor = 0;
@@ -202,12 +208,12 @@ impl Menu {
                             "Keys" => app.queue.push(Mode::Card(super::explore::help_card(app))),
                             _ => app.queue.push(Mode::Prompt(Prompt::yes_no(
                                 PromptKind::QuitTitle,
-                                "Quit",
+                                tr("Quit"),
                                 vec![
-                                    "Return to the title screen?".into(),
-                                    "The game is saved to the autosave slot first.".into(),
+                                    tr("Return to the title screen?").into(),
+                                    tr("The game is saved to the autosave slot first.").into(),
                                 ],
-                                "Quit to title",
+                                tr("Quit to title"),
                             ))),
                         }
                     }
@@ -269,7 +275,7 @@ impl Menu {
                 match &d.use_effect {
                     Some(u) if d.kind == ItemKind::Consumable => {
                         if u.battle_only || u.damage > 0 || u.escape {
-                            self.note = format!("{} is for battle.", d.name);
+                            self.note = trf("{item} is for battle.", &[("item", &d.name)]);
                         } else if u.all || u.warp_home {
                             self.apply_use(app, &Use::Item(id.clone()), 0);
                         } else {
@@ -295,7 +301,7 @@ impl Menu {
                     options.push(None);
                 }
                 if options.is_empty() {
-                    self.note = "Nothing in the bag fits there.".into();
+                    self.note = tr("Nothing in the bag fits there.").into();
                 } else {
                     self.sub = Sub::Gear {
                         slot,
@@ -314,7 +320,7 @@ impl Menu {
                     sk.kind,
                     SkillKind::Heal | SkillKind::Revive | SkillKind::Cure
                 ) {
-                    self.note = format!("{} is used in battle.", sk.name);
+                    self.note = trf("{skill} is used in battle.", &[("skill", &sk.name)]);
                 } else if matches!(sk.target, Target::AllAllies | Target::SelfOnly) {
                     self.apply_use(app, &Use::Skill(id.clone()), 0);
                 } else {
@@ -341,15 +347,18 @@ impl Menu {
                             (Some(x), None) | (None, Some(x)) => {
                                 let (inside, outside) = if ia.is_some() { (a, b) } else { (b, a) };
                                 if x == 0 {
-                                    format!("{} always leads the party.", s.g.party[0].name)
+                                    trf(
+                                        "{name} always leads the party.",
+                                        &[("name", &s.g.party[0].name)],
+                                    )
                                 } else {
                                     let outside = outside.clone();
                                     let _ = inside;
                                     s.g.active[x] = outside;
-                                    "The line-up changes.".into()
+                                    tr("The line-up changes.").into()
                                 }
                             }
-                            (None, None) => "Both are in reserve.".into(),
+                            (None, None) => tr("Both are in reserve.").into(),
                         };
                     }
                     _ => self.sub = Sub::Picked(pick),
@@ -367,14 +376,15 @@ impl Menu {
                     self.note = app
                         .ctx
                         .store_error
-                        .clone()
-                        .unwrap_or_else(|| "Saving is not available.".into());
+                        .as_ref()
+                        .map(|e| e.text())
+                        .unwrap_or_else(|| tr("Saving is not available.").into());
                 } else if used {
                     app.queue.push(Mode::Prompt(Prompt::yes_no(
                         PromptKind::Overwrite(slot),
-                        "Save",
-                        vec![format!("Overwrite slot {slot}?")],
-                        "Overwrite",
+                        tr("Save"),
+                        vec![trf("Overwrite slot {n}?", &[("n", &slot.to_string())])],
+                        tr("Overwrite"),
                     )));
                 } else {
                     save_to(app, slot);
@@ -417,19 +427,19 @@ impl Menu {
         let h = area.height.min(32);
         let rect = ui::centered(area, w, h);
         let title = match self.page {
-            Page::Main => "Menu",
-            Page::Items => "Items",
-            Page::Equip => "Equipment",
-            Page::Skills => "Skills",
-            Page::Status => "Status",
-            Page::Formation => "Formation",
-            Page::Quests => "Quests",
-            Page::Codex => "Codex",
-            Page::Bestiary => "Bestiary",
-            Page::People => "People",
-            Page::World => "World",
-            Page::Map => "Map",
-            Page::Save => "Save",
+            Page::Main => tr("Menu"),
+            Page::Items => tr("Items"),
+            Page::Equip => tr("Equipment"),
+            Page::Skills => tr("Skills"),
+            Page::Status => tr("Status"),
+            Page::Formation => tr("Formation"),
+            Page::Quests => tr("Quests"),
+            Page::Codex => tr("Codex"),
+            Page::Bestiary => tr("Bestiary"),
+            Page::People => tr("People"),
+            Page::World => tr("World"),
+            Page::Map => tr("Map"),
+            Page::Save => tr("Save"),
         };
         let inner = t.frame(buf, rect, title);
         let body = Rect::new(
@@ -457,9 +467,9 @@ impl Menu {
         let hint = if self.note.is_empty() {
             match self.page {
                 Page::Equip | Page::Skills | Page::Status => {
-                    "Left/Right: party member   Esc: back".to_string()
+                    tr("Left/Right: party member   Esc: back").to_string()
                 }
-                _ => "Enter: choose   Esc: back".to_string(),
+                _ => tr("Enter: choose   Esc: back").to_string(),
             }
         } else {
             self.note.clone()
@@ -513,11 +523,16 @@ impl Menu {
         for (k, (label, right, ok)) in rows.iter().enumerate().skip(start).take(n) {
             let width = area.width as usize;
             let room = width.saturating_sub(right.chars().count() + 3);
-            let mut line = t.row(
-                format!("{:<room$}", label.chars().take(room).collect::<String>()),
-                k == cursor,
-                *ok,
-            );
+            // A label too long for its room ends in "…" and keeps a space before the right
+            // column, so the two never run together.
+            let gap = usize::from(!right.is_empty());
+            let shown: String = if label.chars().count() + gap <= room {
+                label.clone()
+            } else {
+                let keep = room.saturating_sub(gap + 1);
+                label.chars().take(keep).chain(['…']).collect()
+            };
+            let mut line = t.row(format!("{shown:<room$}"), k == cursor, *ok);
             line.spans.push(Span::styled(right.clone(), t.dim()));
             buf.set_line(area.x, area.y + (k - start) as u16, &line, area.width);
         }
@@ -528,9 +543,9 @@ impl Menu {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let (l, r) = Self::split(area, 20);
-        let rows: Vec<(String, String, bool)> = MAIN
+        let rows: Vec<(String, String, bool)> = main_entries()
             .iter()
-            .map(|(n, _)| (n.to_string(), String::new(), true))
+            .map(|(_, n, _)| (n.to_string(), String::new(), true))
             .collect();
         self.list(app, buf, l, &rows, self.main_cursor);
         let mut lines = vec![];
@@ -540,15 +555,15 @@ impl Menu {
             lines.push(Line::from(vec![
                 Span::styled(format!("{:<10}", c.name), t.title()),
                 Span::styled(format!("{:<14}", class.name), t.dim()),
-                Span::styled(format!("Lv {}", c.level), t.text()),
+                Span::styled(format!("{} {}", tr("Lv"), c.level), t.text()),
             ]));
             lines.push(Line::from(vec![
-                Span::styled("  HP ", t.dim()),
+                Span::styled(format!("  {} ", tr("HP")), t.dim()),
                 t.gauge(c.hp, d.max_hp, 10, t.hp_style(c.hp, d.max_hp)),
                 Span::styled(format!(" {}/{}", c.hp, d.max_hp), t.text()),
                 Span::styled(
                     if d.max_mp > 0 {
-                        format!("   MP {}/{}", c.mp, d.max_mp)
+                        format!("   {} {}/{}", tr("MP"), c.mp, d.max_mp)
                     } else {
                         String::new()
                     },
@@ -560,15 +575,15 @@ impl Menu {
         if !reserve.is_empty() {
             let names: Vec<&str> = reserve.iter().map(|c| c.name.as_str()).collect();
             lines.push(Line::styled(
-                format!("Reserve: {}", names.join(", ")),
+                trf("Reserve: {names}", &[("names", &names.join(", "))]),
                 t.dim(),
             ));
         }
         lines.push(Line::from(""));
         lines.push(Line::from(vec![
-            Span::styled("Gold ", t.dim()),
+            Span::styled(format!("{} ", tr("Gold")), t.dim()),
             Span::styled(s.g.gold.to_string(), t.gold()),
-            Span::styled("   Played ", t.dim()),
+            Span::styled(format!("   {} ", tr("Played")), t.dim()),
             Span::styled(play_time(s.g.play_seconds), t.text()),
         ]));
         lines.push(Line::styled(
@@ -576,9 +591,9 @@ impl Menu {
             t.dim(),
         ));
         lines.push(Line::from(vec![
-            Span::styled("Runes ", t.dim()),
+            Span::styled(format!("{} ", tr("Runes")), t.dim()),
             Span::styled(s.g.runes.len().to_string(), t.accent()),
-            Span::styled("   Tidewright's Pages ", t.dim()),
+            Span::styled(format!("   {} ", tr("Tidewright's Pages")), t.dim()),
             Span::styled(
                 content
                     .items
@@ -613,7 +628,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "The bag is empty.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("The bag is empty."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some(id) = list.get(self.cursor) {
@@ -628,33 +643,30 @@ impl Menu {
         let c = &s.g.party[self.member];
         let class = c.class_def(content);
         let mut x = area.x;
-        if app.ctx.caps.pixels()
-            && let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL)
-        {
-            paint(
-                buf,
-                Rect::new(area.x, area.y, 16, 8),
-                &canvas,
-                app.ctx.caps.color,
-            );
+        if let Some(canvas) = view::sprite_canvas(app, &c.sprite, "down_0", &c.recolor, PANEL) {
+            app.surface
+                .paint_fit(buf, Rect::new(area.x, area.y, 16, 8), &canvas);
             x += 18;
         }
         let line = Line::from(vec![
-            Span::styled(if t.ascii { "< " } else { "◂ " }, t.accent()),
+            Span::styled("◂ ", t.accent()),
             Span::styled(c.name.clone(), t.title()),
-            Span::styled(if t.ascii { " >" } else { " ▸" }, t.accent()),
-            Span::styled(format!("   {} Lv {}", class.name, c.level), t.dim()),
+            Span::styled(" ▸", t.accent()),
+            Span::styled(
+                format!("   {} {} {}", class.name, tr("Lv"), c.level),
+                t.dim(),
+            ),
         ]);
         buf.set_line(x, area.y, &line, area.width - (x - area.x));
         let d = c.derive(content);
         let line2 = Line::from(vec![
             Span::styled(
-                format!("HP {}/{}  ", c.hp, d.max_hp),
+                format!("{} {}/{}  ", tr("HP"), c.hp, d.max_hp),
                 t.hp_style(c.hp, d.max_hp),
             ),
             Span::styled(
                 if d.max_mp > 0 {
-                    format!("MP {}/{}", c.mp, d.max_mp)
+                    format!("{} {}/{}", tr("MP"), c.mp, d.max_mp)
                 } else {
                     String::new()
                 },
@@ -664,13 +676,22 @@ impl Menu {
         buf.set_line(x, area.y + 1, &line2, area.width - (x - area.x));
         let line3 = Line::from(vec![Span::styled(
             format!(
-                "ATK {}  DEF {}  MAG {}  SPI {}  SPD {}",
-                d.attack, d.defense, d.magic, d.spirit, d.speed
+                "{} {}  {} {}  {} {}  {} {}  {} {}",
+                tr("ATK"),
+                d.attack,
+                tr("DEF"),
+                d.defense,
+                tr("MAG"),
+                d.magic,
+                tr("SPI"),
+                d.spirit,
+                tr("SPD"),
+                d.speed
             ),
             t.text(),
         )]);
         buf.set_line(x, area.y + 2, &line3, area.width - (x - area.x));
-        let top = if app.ctx.caps.pixels() { 9 } else { 4 };
+        let top = 9;
         Rect::new(
             area.x,
             area.y + top,
@@ -691,7 +712,7 @@ impl Menu {
                     .equipment
                     .get(*slot)
                     .map(|i| content.item(i).name.clone())
-                    .unwrap_or_else(|| "(nothing)".into());
+                    .unwrap_or_else(|| tr("(nothing)").into());
                 (format!("{:<8}{name}", slot.label()), String::new(), true)
             })
             .collect();
@@ -718,12 +739,12 @@ impl Menu {
         let w = 56.min(rect.width);
         let h = (options.len() as u16 + 5).min(rect.height);
         let r = Rect::new(rect.right() - w - 1, rect.y + 2, w, h);
-        let inner = t.frame(buf, r, "Equip");
+        let inner = t.frame(buf, r, tr("Equip"));
         for (k, o) in options.iter().enumerate().take(inner.height as usize - 2) {
             let label = o
                 .as_ref()
                 .map(|i| content.item(i).name.clone())
-                .unwrap_or_else(|| "(take off)".into());
+                .unwrap_or_else(|| tr("(take off)").into());
             buf.set_line(
                 inner.x,
                 inner.y + k as u16,
@@ -748,13 +769,13 @@ impl Menu {
             Span::styled(format!("{a}>{b} "), st)
         };
         let line = Line::from(vec![
-            Span::styled("ATK ", t.dim()),
+            Span::styled(format!("{} ", tr("ATK")), t.dim()),
             diff(now.attack, then.attack),
-            Span::styled("DEF ", t.dim()),
+            Span::styled(format!("{} ", tr("DEF")), t.dim()),
             diff(now.defense, then.defense),
-            Span::styled("MAG ", t.dim()),
+            Span::styled(format!("{} ", tr("MAG")), t.dim()),
             diff(now.magic, then.magic),
-            Span::styled("SPD ", t.dim()),
+            Span::styled(format!("{} ", tr("SPD")), t.dim()),
             diff(now.speed, then.speed),
         ]);
         buf.set_line(
@@ -782,7 +803,7 @@ impl Menu {
                 (
                     s.name.clone(),
                     if s.mp > 0 {
-                        format!("{} MP", s.mp)
+                        format!("{} {}", s.mp, tr("MP"))
                     } else {
                         String::new()
                     },
@@ -791,7 +812,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "No skills yet.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("No skills yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some(id) = list.get(self.cursor) {
@@ -808,14 +829,17 @@ impl Menu {
                     .map(|r| r.name.clone())
                     .collect();
                 lines.push(Line::styled(
-                    format!("Runes: {}", names.join(" + ")),
+                    trf("Runes: {runes}", &[("runes", &names.join(" + "))]),
                     t.accent(),
                 ));
             }
             if let Some(e) = s.element
                 && e != crate::content::Element::None
             {
-                lines.push(Line::styled(format!("Element: {}", e.label()), t.magic()));
+                lines.push(Line::styled(
+                    trf("Element: {element}", &[("element", e.label())]),
+                    t.magic(),
+                ));
             }
             Paragraph::new(lines)
                 .wrap(Wrap { trim: true })
@@ -843,17 +867,17 @@ impl Menu {
         }
         lines.push(Line::from(""));
         lines.push(Line::from(vec![
-            Span::styled("Experience    ", t.dim()),
+            Span::styled(format!("{:<14}", tr("Experience")), t.dim()),
             Span::styled(c.xp.to_string(), t.text()),
             Span::styled(
                 c.xp_to_next(content)
-                    .map(|n| format!("   next level in {n}"))
-                    .unwrap_or_else(|| "   (highest level)".into()),
+                    .map(|n| format!("   {}", trf("next level in {n}", &[("n", &n.to_string())])))
+                    .unwrap_or_else(|| format!("   {}", tr("(highest level)"))),
                 t.dim(),
             ),
         ]));
         lines.push(Line::from(vec![
-            Span::styled("Critical      ", t.dim()),
+            Span::styled(format!("{:<14}", tr("Critical")), t.dim()),
             Span::styled(format!("{:.0}%", d.crit * 100.0), t.text()),
         ]));
         if !c.statuses.is_empty() {
@@ -900,11 +924,13 @@ impl Menu {
         let (l, r) = Self::split(area, 40);
         self.list(app, buf, l, &rows, self.cursor);
         let lines = vec![
-            Line::styled("Pick one member, then another to swap them.", t.text()),
-            Line::styled("Pick the same member twice to move them", t.text()),
-            Line::styled("between the line-up and the reserve.", t.text()),
+            Line::styled(tr("Pick one member, then another to swap them."), t.text()),
+            Line::styled(
+                tr("Pick the same member twice to move them between the line-up and the reserve."),
+                t.text(),
+            ),
             Line::from(""),
-            Line::styled("Members in front are attacked more often.", t.dim()),
+            Line::styled(tr("Members in front are attacked more often."), t.dim()),
         ];
         Paragraph::new(lines)
             .wrap(Wrap { trim: true })
@@ -924,9 +950,9 @@ impl Menu {
                     content.quests[id].title.clone(),
                     match phase {
                         QuestPhase::Active => "",
-                        QuestPhase::Done => "done",
-                        QuestPhase::Failed => "failed",
-                        QuestPhase::Expired => "expired",
+                        QuestPhase::Done => tr("done"),
+                        QuestPhase::Failed => tr("failed"),
+                        QuestPhase::Expired => tr("expired"),
                         _ => "",
                     }
                     .into(),
@@ -935,7 +961,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "No quests yet.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("No quests yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((id, _)) = list.get(self.cursor) {
@@ -947,26 +973,24 @@ impl Menu {
                 .unwrap_or_else(|| q.giver.clone());
             let mut lines = vec![
                 Line::styled(q.title.clone(), t.title()),
-                Line::styled(format!("From {giver}"), t.dim()),
+                Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
                 Line::styled(q.description.clone(), t.text()),
                 Line::from(""),
             ];
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
                 let have = s.g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
-                let mark = if done {
-                    if t.ascii { "[x]" } else { "✓" }
-                } else if t.ascii {
-                    "[ ]"
-                } else {
-                    "·"
-                };
+                let mark = if done { "✓" } else { "·" };
                 let count = if o.count > 1 {
                     format!(" ({}/{})", have.min(o.count), o.count)
                 } else {
                     String::new()
                 };
-                let opt = if o.optional { " (optional)" } else { "" };
+                let opt = if o.optional {
+                    format!(" {}", tr("(optional)"))
+                } else {
+                    String::new()
+                };
                 lines.push(Line::from(vec![
                     Span::styled(format!("{mark} "), if done { t.good() } else { t.accent() }),
                     Span::styled(
@@ -990,7 +1014,7 @@ impl Menu {
             .map(|(title, section, _)| (title.clone(), section.clone(), true))
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "Nothing recorded yet.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("Nothing recorded yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((title, _, text)) = list.get(self.cursor) {
@@ -1022,7 +1046,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "No creatures met yet.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("No creatures met yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -1031,21 +1055,15 @@ impl Menu {
         let def = content.enemy(id);
         let entry = &s.g.bestiary[id];
         let mut text_area = r;
-        if app.ctx.caps.pixels()
-            && let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, PANEL)
-        {
+        if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, PANEL) {
             let c = if c.height as u16 / 2 > r.height / 2 {
                 c.half()
             } else {
                 c
             };
             let rows = (c.height as u16).div_ceil(2);
-            paint(
-                buf,
-                Rect::new(r.x, r.y, c.width as u16, rows),
-                &c,
-                app.ctx.caps.color,
-            );
+            app.surface
+                .paint_small(buf, Rect::new(r.x, r.y, c.width as u16, rows), &c);
             text_area = Rect::new(
                 r.x,
                 r.y + rows + 1,
@@ -1055,7 +1073,7 @@ impl Menu {
         }
         let list_or = |v: Vec<&str>| {
             if v.is_empty() {
-                "unknown".to_string()
+                tr("unknown").to_string()
             } else {
                 v.join(", ")
             }
@@ -1065,30 +1083,39 @@ impl Menu {
                 Span::styled(def.name.clone(), t.title()),
                 Span::styled(format!("   {}", def.species), t.dim()),
             ]),
-            Line::styled(format!("Found in {}", def.habitat), t.dim()),
+            Line::styled(trf("Found in {place}", &[("place", &def.habitat)]), t.dim()),
             Line::styled(def.description.clone(), t.text()),
         ];
         if entry.defeated > 0 {
             lines.push(Line::from(vec![
-                Span::styled("Weak to ", t.dim()),
+                Span::styled(format!("{} ", tr("Weak to")), t.dim()),
                 Span::styled(
                     list_or(entry.weaknesses.iter().map(|e| e.label()).collect()),
                     t.good(),
                 ),
-                Span::styled("   Resists ", t.dim()),
+                Span::styled(format!("   {} ", tr("Resists")), t.dim()),
                 Span::styled(
                     list_or(entry.resistances.iter().map(|e| e.label()).collect()),
                     t.bad(),
                 ),
             ]));
             if !def.diet.is_empty() {
-                lines.push(Line::styled(format!("Eats {}", def.diet), t.dim()));
+                lines.push(Line::styled(
+                    trf("Eats {food}", &[("food", &def.diet)]),
+                    t.dim(),
+                ));
             }
         } else {
-            lines.push(Line::styled("Defeat one to learn more.", t.dim()));
+            lines.push(Line::styled(tr("Defeat one to learn more."), t.dim()));
         }
         lines.push(Line::styled(
-            format!("Seen {}   Defeated {}", entry.seen, entry.defeated),
+            trf(
+                "Seen {seen}   Defeated {defeated}",
+                &[
+                    ("seen", &entry.seen.to_string()),
+                    ("defeated", &entry.defeated.to_string()),
+                ],
+            ),
             t.dim(),
         ));
         Paragraph::new(lines)
@@ -1116,26 +1143,37 @@ impl Menu {
             let st = w.faction(&f.id).cloned().unwrap_or_default();
             lines.push(Line::from(vec![
                 Span::styled(f.name.clone(), t.title()),
-                Span::styled(format!("   {}, led by {}", f.kind, f.leader), t.dim()),
+                Span::styled(
+                    format!(
+                        "   {}",
+                        trf(
+                            "{label}, led by {leader}",
+                            &[("label", &f.label), ("leader", &f.leader)]
+                        )
+                    ),
+                    t.dim(),
+                ),
             ]));
             lines.push(Line::styled(f.goal.clone(), t.text()));
             lines.push(Line::default());
-            for (label, v) in [("Stores  ", st.resources), ("Strength", st.strength)] {
+            let labels = [tr("Stores"), tr("Strength")];
+            let w = labels.iter().map(|l| l.chars().count()).max().unwrap_or(0) + 1;
+            for (label, v) in labels.into_iter().zip([st.resources, st.strength]) {
                 lines.push(Line::from(vec![
-                    Span::styled(format!("{label} "), t.dim()),
+                    Span::styled(format!("{label:<w$}"), t.dim()),
                     t.gauge(v, 100, 12, t.accent()),
                 ]));
             }
             lines.push(Line::from(vec![
-                Span::styled("Toward you ", t.dim()),
+                Span::styled(format!("{} ", tr("Toward you")), t.dim()),
                 Span::styled(st.regard(), t.gold()),
             ]));
         }
         lines.push(Line::default());
-        lines.push(Line::styled("News", t.title()));
+        lines.push(Line::styled(tr("News"), t.title()));
         let news = w.active_events(content);
         if news.is_empty() {
-            lines.push(Line::styled("Nothing out of the ordinary.", t.dim()));
+            lines.push(Line::styled(tr("Nothing out of the ordinary."), t.dim()));
         }
         for e in news {
             let who = content
@@ -1172,14 +1210,14 @@ impl Menu {
             })
             .collect();
         let header = Line::from(vec![
-            Span::styled("Standing: ", t.dim()),
+            Span::styled(format!("{} ", tr("Standing:")), t.dim()),
             Span::styled(w.standing(), t.gold()),
             Span::styled(format!(" ({})", w.reputation), t.dim()),
         ]);
         buf.set_line(l.x, l.y, &header, l.width);
         let l = Rect::new(l.x, l.y + 2, l.width, l.height.saturating_sub(2));
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, "You haven't met anyone yet.", t.dim());
+            buf.set_string(l.x + 2, l.y, tr("You haven't met anyone yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -1213,9 +1251,16 @@ impl Menu {
             lines.push(Line::styled(c.bio.clone(), t.dim()));
         }
         let rel = &st.toward_player;
+        // The labels line up after the longest one in the language of the moment.
+        let w = [tr("Friendship"), tr("Trust"), tr("Respect"), tr("Approval")]
+            .iter()
+            .map(|l| l.chars().count())
+            .max()
+            .unwrap_or(0)
+            + 1;
         let bar = |label: &str, v: f32| {
             Line::from(vec![
-                Span::styled(format!("{label:<11}"), t.dim()),
+                Span::styled(format!("{label:<w$}"), t.dim()),
                 t.gauge(
                     ((v + 1.0) * 50.0) as i32,
                     100,
@@ -1225,13 +1270,16 @@ impl Menu {
             ])
         };
         lines.push(Line::from(""));
-        lines.push(bar("Friendship", rel.friendship));
-        lines.push(bar("Trust", rel.trust));
-        lines.push(bar("Respect", rel.respect));
+        lines.push(bar(tr("Friendship"), rel.friendship));
+        lines.push(bar(tr("Trust"), rel.trust));
+        lines.push(bar(tr("Respect"), rel.respect));
         if content.companions.contains_key(id) {
-            lines.push(bar("Approval", rel.affection));
+            lines.push(bar(tr("Approval"), rel.affection));
         }
-        lines.push(Line::styled(format!("Talked {} times", st.talks), t.dim()));
+        lines.push(Line::styled(
+            trf("Talked {n} times", &[("n", &st.talks.to_string())]),
+            t.dim(),
+        ));
         let source = super::summary_source(st);
         if !source.is_empty() {
             let name = content
@@ -1258,12 +1306,12 @@ impl Menu {
             .collect();
         if !mems.is_empty() {
             lines.push(Line::from(""));
-            lines.push(Line::styled("Remembers that you...", t.accent()));
+            lines.push(Line::styled(tr("Remembers that you..."), t.accent()));
             for m in mems {
                 let how = if m.source == "rumor" {
-                    " (heard it)"
+                    format!(" {}", tr("(heard it)"))
                 } else {
-                    ""
+                    String::new()
                 };
                 lines.push(Line::styled(format!("  {}{how}", m.text), t.text()));
             }
@@ -1285,10 +1333,7 @@ impl Menu {
             area.width,
             area.height.saturating_sub(1),
         );
-        if !app.ctx.caps.pixels() {
-            buf.set_string(area.x, area.y, "The map needs a colour terminal.", t.dim());
-            return;
-        }
+        let scene = app.ctx.art.scene_palette(f.biome.as_deref());
         // One pixel block per tile, scaled up to fit.
         let k = ((area.width as i32 / f.width.max(1))
             .min(area.height as i32 * 2 / f.height.max(1)))
@@ -1299,14 +1344,14 @@ impl Menu {
         for y in 0..f.height {
             for x in 0..f.width {
                 let Some(idx) = f.tile(x, y) else { continue };
-                let col = app.ctx.art.color(&content.tile(idx).color);
+                let col = scene.named(&content.tile(idx).color);
                 c.fill_rect(ox + x * k, oy + y * k, k, k, col);
             }
         }
         if (app.frame / 10).is_multiple_of(2) {
             c.fill_rect(ox + s.g.x * k, oy + s.g.y * k, k, k, Rgb(0xfb, 0xf6, 0xe9));
         }
-        paint(buf, area, &c, app.ctx.caps.color);
+        app.surface.paint_small(buf, area, &c);
     }
 
     fn draw_save(&self, app: &App, buf: &mut Buffer, area: Rect) {
@@ -1321,7 +1366,7 @@ impl Menu {
         for slot in 1..=5 {
             let label = match infos.iter().find(|i| i.slot == slot) {
                 Some(i) => slot_label(i),
-                None => format!("Slot {slot}   (empty)"),
+                None => trf("Slot {n}   (empty)", &[("n", &slot.to_string())]),
             };
             rows.push((label, String::new(), true));
         }
@@ -1330,7 +1375,7 @@ impl Menu {
             buf.set_stringn(
                 area.x + 2,
                 area.y + 6,
-                format!("Autosave: {}", slot_label(a)),
+                trf("Autosave: {slot}", &[("slot", &slot_label(a))]),
                 area.width as usize,
                 t.dim(),
             );
@@ -1348,17 +1393,17 @@ impl Menu {
             40.min(rect.width),
             n + 2,
         );
-        let inner = t.frame(buf, r, "On whom?");
+        let inner = t.frame(buf, r, tr("On whom?"));
         for (k, c) in s.g.active_members().iter().enumerate() {
             let d = c.derive(content);
             let mut line = t.row(format!("{:<10}", c.name), k == cursor, true);
             line.spans.push(Span::styled(
-                format!("HP {}/{}", c.hp, d.max_hp),
+                format!("{} {}/{}", tr("HP"), c.hp, d.max_hp),
                 t.hp_style(c.hp, d.max_hp),
             ));
             if d.max_mp > 0 {
                 line.spans
-                    .push(Span::styled(format!("  MP {}", c.mp), t.mp()));
+                    .push(Span::styled(format!("  {} {}", tr("MP"), c.mp), t.mp()));
             }
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
@@ -1367,14 +1412,16 @@ impl Menu {
 
 pub fn slot_label(i: &crate::persistence::SlotInfo) -> String {
     format!(
-        "{} {:<10} Lv{:<3} Ch{:<2} {:<18} {}",
+        "{:<6} {:<10} {}{:<3} {}{:<2} {:<18} {}",
         if i.slot == 0 {
-            "Auto  ".to_string()
+            tr("Auto").to_string()
         } else {
-            format!("Slot {}", i.slot)
+            trf("Slot {n}", &[("n", &i.slot.to_string())])
         },
         i.hero,
+        tr("Lv"),
         i.level,
+        tr("Ch"),
         i.chapter,
         i.location.chars().take(18).collect::<String>(),
         play_time(i.play_seconds)
@@ -1397,9 +1444,9 @@ pub fn save_to(app: &mut App, slot: i64) {
     match store.save(slot, &s.g, &loc) {
         Ok(()) => {
             let _ = store.backup(0);
-            app.toast(format!("Saved to slot {slot}."));
+            app.toast(trf("Saved to slot {n}.", &[("n", &slot.to_string())]));
         }
-        Err(e) => app.toast(format!("Save failed: {e}")),
+        Err(e) => app.toast(trf("Save failed: {error}", &[("error", &e.to_string())])),
     }
 }
 
@@ -1411,7 +1458,11 @@ fn item_details(app: &App, buf: &mut Buffer, area: Rect, id: &str) {
         Line::styled(d.description.clone(), t.text()),
     ];
     let mut stats = Vec::new();
-    for (n, v) in [("ATK", d.attack), ("DEF", d.defense), ("MAG", d.magic)] {
+    for (n, v) in [
+        (tr("ATK"), d.attack),
+        (tr("DEF"), d.defense),
+        (tr("MAG"), d.magic),
+    ] {
         if v != 0 {
             stats.push(format!("{n} {v:+}"));
         }
@@ -1427,10 +1478,16 @@ fn item_details(app: &App, buf: &mut Buffer, area: Rect, id: &str) {
     }
     if !d.resist.is_empty() {
         let r: Vec<&str> = d.resist.iter().map(|e| e.label()).collect();
-        lines.push(Line::styled(format!("Resists {}", r.join(", ")), t.good()));
+        lines.push(Line::styled(
+            trf("Resists {elements}", &[("elements", &r.join(", "))]),
+            t.good(),
+        ));
     }
     if d.price > 0 {
-        lines.push(Line::styled(format!("Worth {} gold", d.price / 2), t.dim()));
+        lines.push(Line::styled(
+            trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]),
+            t.dim(),
+        ));
     }
     Paragraph::new(lines)
         .wrap(Wrap { trim: true })
@@ -1501,7 +1558,7 @@ fn codex(app: &App) -> Vec<(String, String, String)> {
         if s.g.runes.contains(&r.id) {
             out.push((
                 format!("{} ({})", r.name, r.meaning),
-                "rune".into(),
+                tr("rune").into(),
                 r.lore.clone(),
             ));
         }
@@ -1509,10 +1566,15 @@ fn codex(app: &App) -> Vec<(String, String, String)> {
     for id in &s.g.lore {
         if let Some(l) = content.lore.get(id) {
             let note = match l.certainty.as_str() {
-                "rumor" => "\n\n(A rumour. It may not be true.)",
-                "incomplete" => "\n\n(Pages are missing here.)",
-                "observation" => "\n\n(Your own notes.)",
+                "rumor" => tr("(A rumour. It may not be true.)"),
+                "incomplete" => tr("(Pages are missing here.)"),
+                "observation" => tr("(Your own notes.)"),
                 _ => "",
+            };
+            let note = if note.is_empty() {
+                String::new()
+            } else {
+                format!("\n\n{note}")
             };
             out.push((
                 l.title.clone(),
@@ -1553,21 +1615,67 @@ fn bestiary(app: &App) -> Vec<String> {
         .collect()
 }
 
+/// A speed setting as the player reads it.
+fn speed_name(speed: &str) -> &'static str {
+    match speed {
+        "slow" => tr("slow"),
+        "fast" => tr("fast"),
+        "instant" => tr("instant"),
+        _ => tr("normal"),
+    }
+}
+
 /// The settings screen.
 pub struct SettingsUi {
     cursor: usize,
     pub full_screen: bool,
 }
 
-const SETTINGS_ROWS: [&str; 7] = [
-    "Text speed",
-    "Battle speed",
-    "Map zoom",
-    "Display",
-    "Effects",
-    "World while away",
-    "AI",
-];
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Row {
+    TextSpeed,
+    BattleSpeed,
+    Effects,
+    Away,
+    Language,
+    Ai,
+    Export,
+    Import,
+}
+
+/// The rows of the settings screen. The online version has no AI yet, and its saves go in and
+/// out of the browser as files.
+fn settings_rows() -> &'static [Row] {
+    use Row::*;
+    if cfg!(target_arch = "wasm32") {
+        &[
+            TextSpeed,
+            BattleSpeed,
+            Effects,
+            Away,
+            Language,
+            Export,
+            Import,
+        ]
+    } else {
+        &[TextSpeed, BattleSpeed, Effects, Away, Language, Ai]
+    }
+}
+
+impl Row {
+    fn label(self) -> &'static str {
+        match self {
+            Row::TextSpeed => tr("Text speed"),
+            Row::BattleSpeed => tr("Battle speed"),
+            Row::Effects => tr("Effects"),
+            Row::Away => tr("World while away"),
+            Row::Language => tr("Language"),
+            Row::Ai => tr("AI"),
+            Row::Export => tr("Export saves"),
+            Row::Import => tr("Import saves"),
+        }
+    }
+}
 
 impl SettingsUi {
     pub fn new(full_screen: bool) -> SettingsUi {
@@ -1578,27 +1686,27 @@ impl SettingsUi {
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
-        let n = SETTINGS_ROWS.len();
+        let rows = settings_rows();
+        let n = rows.len();
         match act {
             Some(Act::Cancel | Act::Menu) => return Flow::Close,
             Some(Act::Up) => self.cursor = (self.cursor + n - 1) % n,
             Some(Act::Down) => self.cursor = (self.cursor + 1) % n,
-            Some(Act::Left | Act::Right | Act::Confirm) if self.cursor == 6 => {
-                app.queue
-                    .push(Mode::AiSettings(super::aisettings::AiSettings::new(
-                        self.full_screen,
-                    )));
-            }
             Some(Act::Left | Act::Right | Act::Confirm) => {
                 let d = if act == Some(Act::Left) { -1 } else { 1 };
                 let mut s = app.ctx.settings.clone();
-                match self.cursor {
-                    0 => s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d),
-                    1 => s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d),
-                    2 => s.zoom = settings::cycle(&s.zoom, &ZOOMS, d),
-                    3 => s.display = settings::cycle(&s.display, &DISPLAYS, d),
-                    4 => s.effects = !s.effects,
-                    _ => {
+                match rows[self.cursor] {
+                    Row::TextSpeed => {
+                        s.text_speed = settings::cycle(&s.text_speed, &TEXT_SPEEDS, d)
+                    }
+                    Row::BattleSpeed => {
+                        s.battle_speed = settings::cycle(&s.battle_speed, &BATTLE_SPEEDS, d)
+                    }
+                    Row::Effects => s.effects = !s.effects,
+                    Row::Language => {
+                        s.language = settings::cycle(&s.language, &settings::LANGUAGES, d)
+                    }
+                    Row::Away => {
                         let i = settings::DAYS_AWAY
                             .iter()
                             .position(|v| *v == s.days_away)
@@ -1606,8 +1714,33 @@ impl SettingsUi {
                         let n = settings::DAYS_AWAY.len() as i32;
                         s.days_away = settings::DAYS_AWAY[(i + d).rem_euclid(n) as usize];
                     }
+                    Row::Ai => {
+                        app.queue
+                            .push(Mode::AiSettings(super::aisettings::AiSettings::new(
+                                self.full_screen,
+                            )));
+                        return Flow::Stay;
+                    }
+                    Row::Export => {
+                        let any = app
+                            .ctx
+                            .store
+                            .as_ref()
+                            .and_then(|st| st.latest().ok().flatten())
+                            .is_some();
+                        if any {
+                            app.page_ask = Some(super::PageAsk::Export);
+                        } else {
+                            app.toast(tr("No saves to export yet."));
+                        }
+                        return Flow::Stay;
+                    }
+                    Row::Import => {
+                        app.page_ask = Some(super::PageAsk::Import);
+                        return Flow::Stay;
+                    }
                 }
-                app.ctx.set_settings(s);
+                app.set_settings(s);
             }
             _ => {}
         }
@@ -1620,44 +1753,47 @@ impl SettingsUi {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, 60, 13);
-        let inner = t.frame(buf, rect, "Settings");
-        let values = [
-            s.text_speed.clone(),
-            s.battle_speed.clone(),
-            s.zoom.clone(),
-            s.display.clone(),
-            if s.effects { "on".into() } else { "off".into() },
-            match s.days_away {
-                0 => "off".into(),
-                1 => "up to 1 day".into(),
-                n => format!("up to {n} days"),
-            },
-            app.ai.status(),
-        ];
-        for (k, (label, value)) in SETTINGS_ROWS.iter().zip(values).enumerate() {
-            let mut line = t.row(format!("{label:<16}"), k == self.cursor, true);
-            line.spans.push(Span::styled(
-                format!(
-                    "{} {value} {}",
-                    if t.ascii { "<" } else { "◂" },
-                    if t.ascii { ">" } else { "▸" }
-                ),
-                t.accent(),
-            ));
+        let rect = ui::centered(area, 60, settings_rows().len() as u16 + 4);
+        let inner = t.frame(buf, rect, tr("Settings"));
+        let language = match Lang::parse(&s.language) {
+            Some(l) => l.name().to_string(),
+            None => trf(
+                "Auto ({language})",
+                &[("language", app.ctx.system_lang.name())],
+            ),
+        };
+        let rows = settings_rows();
+        let w = rows
+            .iter()
+            .map(|r| r.label().chars().count())
+            .max()
+            .unwrap_or(0)
+            + 2;
+        for (k, row) in rows.iter().enumerate() {
+            let value = match row {
+                Row::TextSpeed => speed_name(&s.text_speed).to_string(),
+                Row::BattleSpeed => speed_name(&s.battle_speed).to_string(),
+                Row::Effects => if s.effects { tr("on") } else { tr("off") }.to_string(),
+                Row::Away => match s.days_away {
+                    0 => tr("off").to_string(),
+                    1 => tr("up to 1 day").to_string(),
+                    n => trf("up to {n} days", &[("n", &n.to_string())]),
+                },
+                Row::Language => language.clone(),
+                Row::Ai => app.ai.status(),
+                Row::Export => tr("to a file").to_string(),
+                Row::Import => tr("from a file").to_string(),
+            };
+            let label = row.label();
+            let mut line = t.row(format!("{label:<w$}"), k == self.cursor, true);
+            line.spans
+                .push(Span::styled(format!("◂ {value} ▸"), t.accent()));
             buf.set_line(inner.x, inner.y + k as u16, &line, inner.width);
         }
-        let detected = app.ctx.detected;
-        let info = format!(
-            "Terminal: {}{}",
-            detected.label(),
-            if detected.unicode { "" } else { ", no Unicode" }
-        );
-        buf.set_stringn(inner.x, inner.y + 8, info, inner.width as usize, t.dim());
         buf.set_stringn(
             inner.x,
-            inner.y + 10,
-            "Left/Right to change. Saved automatically.",
+            inner.y + rows.len() as u16 + 1,
+            tr("Left/Right to change. Saved automatically."),
             inner.width as usize,
             t.dim(),
         );

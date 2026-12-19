@@ -1,0 +1,72 @@
+# Italiano, sopra data/lore/world.toml. Solo id e testi: il resto viene dal file inglese.
+[[entry]]
+id = "first_runes"
+section = "Rune"
+title = "Le Prime Rune"
+text = "Molto prima di qualunque regno, qualcuno si accorse che il mondo segue delle regole, e le scrisse come dodici segni. Il fuoco si propaga. L'acqua cerca il punto più basso. La vita si schiude. Quei segni sono le Prime Rune, e pronunciarne uno significa chiedere al mondo di rispettare la propria regola con un po' più di forza, qui e ora. Nessuno sa chi le abbia scritte. L'Archivio lo costruì chi voleva scoprirlo."
+
+[[entry]]
+id = "saltmere"
+section = "Luoghi"
+title = "Saltmere"
+text = "Un'isola di pescatori fatta di pietra grigia e barche dai colori vivaci, lontano a ovest, oltre il mare aperto. Tutti dipingono AQUA sullo scafo e IGNIS sopra il focolare, e le nonne insegnano VITA ai bambini con le ginocchia sbucciate. È la tua isola natale. Da qui non sai nemmeno in che direzione si trovi."
+
+[[entry]]
+id = "rune_surge"
+section = "Eventi"
+title = "L'Ondata Runica"
+text = "All'alba una colonna di luce verde acqua si levò dal mare al largo di Saltmere e il cielo si riempì di rune. Tu eri sul molo. La luce ti portò via, e hai riaperto gli occhi in un campo d'orzo, in una valle che il mare non l'ha mai visto. L'anziano Hal dice che i vecchi libri parlano di ondate come questa, quando le rune si agitano nel sonno."
+
+[[entry]]
+id = "thornwick"
+section = "Luoghi"
+title = "Thornwick"
+text = "Un villaggio di orzo, siepi e chiacchiere senza fretta, nel cuore della Valle. È cresciuto attorno a una cappella che un tempo serviva gli scribi dell'Archivio. La statua in piazza raffigura uno di loro, e l'orzo ai suoi piedi è un'usanza che nessuno sa spiegare."
+
+[[entry]]
+id = "sunken_archive"
+section = "Luoghi"
+title = "L'Archivio Sommerso"
+text = "Una biblioteca sprofondata nelle colline a nord del fiume, costruita dagli scribi che studiavano le Prime Rune. Si dice che l'abbiano interrata di proposito, per tenere i libri lontani da chi ne avrebbe abusato. La sua porta risponde solo a LUX."
+
+[[entry]]
+id = "lantern_stone"
+section = "Manufatti"
+title = "La Pietra della Lanterna"
+text = "Un cristallo che racchiude la runa LUX come una mosca nell'ambra, custodito nella cappella di Thornwick da quando esiste la cappella. Maelis dice che è la chiave lasciata dagli scribi per chi un giorno avrebbe di nuovo avuto bisogno dell'Archivio."
+
+[[entry]]
+id = "tidewright"
+section = "Persone"
+title = "Il Leggimaree"
+text = "Quarant'anni fa un marinaio di Saltmere, Jonas Merrow, approdò nella Valle dopo un'ondata proprio come la tua. Gli abitanti lo chiamarono il Leggimaree. Tracciò la mappa della Valle, esplorò i Cunicoli e l'Archivio, e una mattina partì verso la costa orientale. Non scrisse mai più. Le sue pagine dimostrano che la strada di casa esiste."
+
+[[entry]]
+id = "mudscraps"
+section = "Popoli"
+title = "I Fangorotti"
+text = "Goblin delle colline del sud: piccoli, avidi e sorprendentemente organizzati. Sono convinti che tutto ciò che luccica appartenga a loro. I loro cunicoli furono scavati molto prima che ci si stabilissero; sotto gli scarabocchi dei goblin, i vecchi muri portano ancora incise delle rune."
+
+[[entry]]
+id = "first_leaf"
+section = "Codex"
+title = "Il Primo Foglio del Codice"
+text = "Il primo foglio del Codice Eterno, il libro che gli scribi stavano scrivendo sulle rune. Le nomina tutte e dodici e spiega come si legano l'una all'altra. In fondo descrive una mappa di 'strade che corrono sotto le strade', e un segno che hai già visto, dipinto su ogni barca del porto di Saltmere. Il resto della pagina sfuma e non si lascia leggere. Altri fogli furono sparsi in altri archivi. Trovali, e la via di casa sarà scritta lì."
+
+[[entry]]
+id = "rootmother"
+section = "Persone"
+title = "Vaedris, Lanterna delle Radici Profonde"
+text = "Lo spirito del ceppo più antico del Bosco Cavo. Dorme di giorno e si sveglia al tramonto, e ricorda gli scribi, il Leggimaree e il primo orzo. Concede ANIMA, la runa dell'anima, solo a chi riesce a tenerle testa."
+
+[[entry]]
+id = "lost_runes"
+section = "Rune"
+title = "MORT, TEMPUS, MUTATIO"
+text = "Tre rune che, a quanto risulta, nella Valle non sono mai state trovate. Il Primo Foglio le nomina e Corvin ha degli schizzi presi al suo collegio, ma qui nessuno le ha mai tenute in mano. Devono trovarsi da qualche parte più avanti lungo la strada."
+
+[[entry]]
+id = "warden"
+section = "Note del bestiario"
+title = "Orrimund, Custode del Primo Foglio"
+text = "Un guardiano costruito con le tavolette stesse dell'Archivio. Studia i suoi avversari, e quando un gruppo si affida sempre allo stesso trucco cambia per contrastarlo: si protegge dall'elemento preferito, dà la caccia al guaritore, spezza una difesa sempre alzata. Cambia spesso tattica. Prima di adattarsi dà sempre un segnale."

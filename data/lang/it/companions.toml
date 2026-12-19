@@ -1,0 +1,20 @@
+# Italiano, sopra data/companions.toml. Solo id e testi: il resto viene dal file inglese.
+[[companion]]
+id = "oswin"
+name = "Oswin"
+bio = "Cinquantatré anni, sergente di una milizia che in pratica è lui. Ha servito alla guarnigione finché non l'hanno chiusa, poi è tornato a Thornwick e non ha mai smesso davvero di montare la guardia. Si lamenta del ginocchio, mai del lavoro."
+
+[[companion]]
+id = "ilka"
+name = "Ilka"
+bio = "Diciannove anni, svelta, e sicura che a essere derubata per prima sia stata lei. È entrata nei Cunicoli dei Fangorotti per riprendersi la spilla della madre morta e, come ricompensa, si è ritrovata chiusa in una cella dei goblin. Tasche ovunque, quasi tutte piene di qualcosa."
+
+[[companion]]
+id = "maelis"
+name = "Maelis"
+bio = "Custode della Cappella della Lanterna. Calma, precisa, un po' severa, e più gentile di quanto lasci vedere. Da nove anni la Pietra della Lanterna è affidata a lei; perderla l'ha spaventata più di quanto sia disposta ad ammettere."
+
+[[companion]]
+id = "corvin"
+name = "Corvin"
+bio = "Uno studioso di un collegio lontano, venuto nella Valle con una borsa piena di libri e una teoria sulla porta dell'Archivio. È accampato lì davanti da un mese. Parla troppo, ma ascolta meglio di quanto ti aspetteresti."

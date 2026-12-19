@@ -2,47 +2,45 @@
   <img src="docs/images/logo.png" alt="Code2Quest: The Eternal Codex" width="512">
 </p>
 
-Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser or in your terminal. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
+Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
 
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
 
 <p align="center">
-  <img src="docs/images/title.png" alt="Title screen: an island with a lighthouse at night and a column of rune light rising from the sea" width="720">
+  <a href="https://tictacguy.github.io/Code2Quest/"><b>Play online</b></a> in a desktop browser, with the keyboard. Nothing to install.
+</p>
+
+<p align="center">
+  <img src="docs/images/title.png" alt="Title screen: the logo over a night sky with northern lights, a lighthouse island and a column of rune light rising from the sea, and a cloaked traveller watching from a rock" width="720">
 </p>
 
 ## What it looks like
 
 | | |
 |---|---|
+| ![Saltmere, the harbour town, in summer](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look](docs/images/creator.png) |
 | ![Thornwick by day](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
 | ![A battle against three gnawers](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
 
-Every image above is the game itself, rendered to PNG by its own art tool. Below, the same village in the browser:
-
-<p align="center">
-  <img src="docs/images/browser.png" alt="The village of Saltmere in a browser window: houses, a large tree, a lamp post and the party sidebar" width="720">
-</p>
-
-<p align="center">
-  <img src="docs/images/browser-walk.gif" alt="Walking around Saltmere in the browser" width="720">
-</p>
+Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
 ## Features
 
-- **Pixel art in the browser or the terminal.** The browser shows the game sharp at any size; the terminal draws two pixels per character cell, in true colour when available, 256 colours or a plain text mode otherwise. Maps blend grass, paths, sand and water at the pixel level, houses autotile, and nights are lit by lamps, windows and your lantern.
-- **A classic party RPG.** Eight classes, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The Archive Warden notices your habits and adapts, and tells you when it does.
+- **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
+- **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops, inns and chapels, and front-view turn-based battles. The guardian of the old archive notices your habits and adapts, and tells you when it does.
 - **Rune magic.** Twelve First Runes, found in the world and combined into spells.
 - **A world that remembers.** People remember what you did and talk about it, gossip spreads, companions approve or disapprove, and the chronicle records your deeds.
 - **A world that moves.** Factions gain and lose stores, raids and blights come and go, prices follow scarcity and your standing, and bounties let you step in. Close the game and the valley carries on for a few days.
 - **Generated dungeons** that keep their layout: same seed, same floors, and opened chests stay open.
 - **Optional AI.** With a local [Ollama](https://ollama.com), or a cloud provider you choose, NPCs get extra lines of small talk, reactions and tales. It is never required, never blocks the game and never changes the rules.
+- **English and Italian.** The game starts in your browser's or system's language and can be switched in Settings at any time. The Italian text lives in `data/lang/it`, laid over the English data, and the tests check that nothing is left out.
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
 
 ## Getting started
 
 ### Play online
 
-Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. The online version can't save, so a game lasts until you close the tab, and the optional AI is off there. To keep your progress, play on your computer as described below.
+Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. Your saves and settings stay in the browser you play in. To keep a copy, or to carry your game to another computer, use Export saves and Import saves in the game's settings. The optional AI is off online.
 
 ### Play on your computer
 
@@ -56,7 +54,6 @@ cargo run --release
 
 The game opens in your default browser. It still runs in the terminal you started it from, which shows its address; keep that window open while you play. To stop, quit from the game's menu or press Ctrl+C in that terminal: either way the game is saved first.
 
-- `cargo run --release -- --terminal` plays in the terminal instead (see [Terminals](#terminals)).
 - `--no-browser` only prints the address, to open it in the browser you like; `--port N` picks the port (7473, or a free one, by default).
 - **A-** and **A+** at the top right (or Cmd or Ctrl with - and +, and 0 to go back to automatic) make the text and the picture smaller or larger. Smaller shows more of the map, and on a large screen in full screen its finest tiles. The choice is kept in the browser.
 - The **Full screen** button (or a double-click) gives the largest view.
@@ -89,21 +86,15 @@ ollama pull qwen2.5:3b
 
 The game finds it on `http://localhost:11434`. Open **AI Configuration** from the main menu to turn it on or off, pick another model, change how long a conversation waits for a line, or switch single features off. Without a model the game uses its written lines and plays the same. Other providers are described in [AI providers](#ai-providers).
 
-### Terminals
-
-With `--terminal`, any terminal works. It needs at least 80x24 characters (smaller windows show a notice, and Enter plays anyway) and looks best at 120x40 or larger with true colour. The pixels are sharpest in one that draws block characters itself instead of taking them from the font, for example Ghostty, kitty, WezTerm or Alacritty. In the VS Code terminal keep `terminal.integrated.gpuAcceleration` on `auto` or `on`: with `off` the font draws the blocks and the picture shows thin stripes and rows shifted by a pixel.
-
-Holding a direction walks smoothly in terminals with the kitty keyboard protocol (kitty, WezTerm, Ghostty, Alacritty and recent VS Code, for example). Elsewhere walking follows the key repeat, and keeps going between repeats while they keep coming; on macOS letter keys may not repeat in some apps, so use the arrow keys there. In the browser holding a key always works.
-
-`code2quest --bench` walks around the village for ten seconds and reports frame times for your terminal. In browser mode the log in the data folder records frame times and sizes for each session.
-
 ### Where your saves are
 
 - macOS: `~/Library/Application Support/code2quest`
 - Linux: `~/.local/share/code2quest` (or `$XDG_DATA_HOME/code2quest`)
 - Windows: `%APPDATA%\code2quest`
 
-Set `C2Q_HOME` to use another folder. In the terminal, `C2Q_COLOR=truecolor|256|16|mono` and `C2Q_ASCII=1` force a display mode.
+Set `C2Q_HOME` to use another folder. The log there also records frame times and sizes for each session.
+
+Online, the saves are kept in the browser's storage for the site. Clearing the site's data deletes them, so export them now and then if a game matters to you.
 
 ## AI providers
 
@@ -113,7 +104,6 @@ The model is optional and the default is always a local Ollama. A cloud provider
 |---|---|---|
 | Ollama (default) | endpoint and model, `http://localhost:11434` and `qwen2.5:3b` | none |
 | OpenAI-compatible | base URL and model. Works with OpenAI, OpenRouter, LM Studio, vLLM, the llama.cpp server and other servers with the chat completions API | `C2Q_OPENAI_API_KEY`, optional for local servers |
-| Amazon Bedrock | region and model, Converse API | `C2Q_BEDROCK_API_KEY`, a Bedrock API key |
 
 Some examples of base URLs: `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `http://localhost:1234/v1` (LM Studio), `http://localhost:8000/v1` (vLLM), `http://localhost:8080/v1` (llama.cpp).
 
@@ -150,6 +140,14 @@ python3 tools/web/smoke.py                   # play it in headless Chrome and ch
 
 Building the online version needs the WebAssembly target once: `rustup target add wasm32-unknown-unknown`.
 
+## Make your own version
+
+The code and the content are open, and you are welcome to build on them: fork the repository, change the world in `data/` and the art in `assets/`, and publish your version on GitHub Pages with the workflow that comes with it. [CONTRIBUTING.md](CONTRIBUTING.md#make-your-own-version) explains each step.
+
+Forks may use the code and content under their licenses but must not present themselves as the official game. Change the name, or say clearly that it is an unofficial fork of Code2Quest.
+
+The official game is made by Tommaso G. Bredariol. Bug reports and ideas are welcome through the [issue forms](https://github.com/tictacguy/Code2Quest/issues/new/choose); its story, characters and art are not open to outside changes.
+
 ## License
 
-MIT. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md).
+The code is MIT, see [LICENSE](LICENSE). The content (`data/`, `assets/`, the logo and pictures, the story) is [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), see [LICENSE-CONTENT](LICENSE-CONTENT). Credits are in [CREDITS.md](CREDITS.md).

@@ -5,9 +5,7 @@
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
-use crate::render::Canvas;
-use crate::render::term::paint;
-use crate::ui::{self, INK};
+use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -514,13 +512,14 @@ impl Talk {
         let inner = t.frame(buf, rect, title);
         let mut text_area = inner;
         if let Some(sp) = &speaker
-            && let (Some(sprite), true) = (&sp.sprite, app.ctx.caps.pixels())
+            && let Some(sprite) = &sp.sprite
         {
             let pw = if tall { 16 } else { 8 };
             if inner.width > pw + 20 {
-                let portrait = portrait(app, sprite, &sp.recolor, !tall);
+                let portrait =
+                    super::view::portrait_canvas(&app.ctx.art, sprite, &sp.recolor, ui::PANEL);
                 let prect = Rect::new(inner.x + 1, inner.y, pw, inner.height.min(pw / 2));
-                paint(buf, prect, &portrait, app.ctx.caps.color);
+                app.surface.paint_fit(buf, prect, &portrait);
                 text_area = Rect::new(
                     inner.x + pw + 3,
                     inner.y,
@@ -536,7 +535,7 @@ impl Talk {
                 && self.choices.is_empty()
                 && (app.frame / 12).is_multiple_of(2)
             {
-                p.push(Line::styled(if t.ascii { "v" } else { "▾" }, t.accent()).right_aligned());
+                p.push(Line::styled("▾", t.accent()).right_aligned());
             }
             Paragraph::new(p)
                 .wrap(Wrap { trim: true })
@@ -568,20 +567,4 @@ impl Talk {
         }
         let _ = Span::raw("");
     }
-}
-
-/// The speaker's face: the top of their front-facing frame on a dark panel.
-fn portrait(app: &App, sprite: &str, recolor: &[(char, char)], small: bool) -> Canvas {
-    let art = &app.ctx.art;
-    let mut c = Canvas::new(16, 16, ui::PANEL);
-    if let Some(sp) = art.sprite(sprite) {
-        let map = super::view::recolor_map(art, recolor);
-        let opts = crate::render::DrawOpts {
-            recolor: Some(&map),
-            ..Default::default()
-        };
-        c.draw(&art.palette, sp, "down_0", 0, 0, opts);
-    }
-    let _ = INK;
-    if small { c.half() } else { c }
 }

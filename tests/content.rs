@@ -5,7 +5,7 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::game::Character;
+use code2quest::game::{Character, DayPhase, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -726,4 +726,307 @@ fn the_rootmother_is_hard_but_possible_after_the_chapter() {
         "rootmother win rate {:.0}%",
         rate * 100.0
     );
+}
+
+/// One way to close a quest in dialogue: who, behind which conditions, through which nodes.
+struct Ending {
+    npc: String,
+    when: Vec<String>,
+    nodes: BTreeSet<String>,
+    closing: String,
+}
+
+/// Every action a dialogue node can run, its own and its choices'.
+fn node_actions(n: &code2quest::content::Node) -> impl Iterator<Item = Action> + '_ {
+    n.actions
+        .iter()
+        .chain(n.choices.iter().flat_map(|ch| ch.actions.iter()))
+        .filter_map(|a| parse_action(a).ok())
+}
+
+/// A quest that can be closed in more than one place (the player picks who to give the thing
+/// to) must close exactly once: every way in needs the quest to be active, the ways must rule
+/// each other out, and the rewards are paid only by the node that closes the quest.
+#[test]
+fn quests_with_several_endings_close_once() {
+    let c = content();
+    // The nodes reachable from a talk entry through `go` and choices.
+    let reachable = |npc: &code2quest::content::NpcDef, start: &str| {
+        let mut seen = BTreeSet::from([start.to_string()]);
+        let mut queue = VecDeque::from([start.to_string()]);
+        while let Some(id) = queue.pop_front() {
+            let Some(n) = npc.nodes.get(&id) else {
+                continue;
+            };
+            let next =
+                n.go.iter()
+                    .chain(n.choices.iter().filter_map(|ch| ch.go.as_ref()));
+            for g in next {
+                if seen.insert(g.clone()) {
+                    queue.push_back(g.clone());
+                }
+            }
+        }
+        seen
+    };
+    let closes = |n: &code2quest::content::Node, q: &str| {
+        node_actions(n).any(|a| matches!(a, Action::QuestDone(ref x) if x == q))
+    };
+    let mut endings: BTreeMap<String, Vec<Ending>> = BTreeMap::new();
+    for (npc_id, npc) in &c.npcs {
+        for entry in &npc.talk {
+            let nodes = reachable(npc, &entry.node);
+            for id in &nodes {
+                for a in node_actions(&npc.nodes[id]) {
+                    if let Action::QuestDone(q) = a {
+                        endings.entry(q).or_default().push(Ending {
+                            npc: npc_id.clone(),
+                            when: entry.when.clone(),
+                            nodes: nodes.clone(),
+                            closing: id.clone(),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    let mut problems = Vec::new();
+    for (q, ways) in &endings {
+        let distinct: BTreeSet<(&String, &String)> =
+            ways.iter().map(|e| (&e.npc, &e.closing)).collect();
+        if distinct.len() < 2 {
+            continue;
+        }
+        let active = format!("quest:{q}=active");
+        for e in ways {
+            if !e.when.contains(&active) {
+                problems.push(format!(
+                    "{q}: {}/{} can be reached without {active}",
+                    e.npc, e.closing
+                ));
+            }
+            // Gold and items are paid only where the quest closes, so only once.
+            for id in &e.nodes {
+                let n = &c.npcs[&e.npc].nodes[id];
+                let pays = node_actions(n).any(|a| matches!(a, Action::Gold(_) | Action::Give(..)));
+                if pays && !closes(n, q) {
+                    problems.push(format!("{q}: {}/{id} pays before the quest closes", e.npc));
+                }
+            }
+        }
+        // Every pair of ways into different endings must contradict each other on some
+        // condition, so that after one choice the other way is shut.
+        for (i, a) in ways.iter().enumerate() {
+            for b in &ways[i + 1..] {
+                if (&a.npc, &a.closing) == (&b.npc, &b.closing) {
+                    continue;
+                }
+                let excludes = a.when.iter().any(|x| {
+                    b.when.contains(&format!("!{x}"))
+                        || x.strip_prefix('!')
+                            .is_some_and(|y| b.when.iter().any(|z| z == y))
+                });
+                if !excludes {
+                    problems.push(format!(
+                        "{q}: {}/{} and {}/{} can both be reached",
+                        a.npc, a.closing, b.npc, b.closing
+                    ));
+                }
+            }
+        }
+        // The quest's own reward must not pay gold or items on top of the endings.
+        let r = &c.quests[q].reward;
+        if r.gold > 0 || !r.items.is_empty() {
+            problems.push(format!(
+                "{q}: pays gold or items in the quest and in the endings"
+            ));
+        }
+    }
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+#[test]
+fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
+    // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
+    // calendar opens in Bloom, not Thaw.
+    let t = GameTime(content().start.minute as u64);
+    assert_eq!(t.season(), "Bloom");
+    assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
+    assert_eq!(t.phase(), DayPhase::Dawn);
+}
+
+/// A sensible party for a zone of the open Vale: who has joined by then, at that level, with
+/// the gear the shops sell by then.
+fn zone_party(c: &Content, level: u32, size: usize, s: u64) -> Vec<Character> {
+    let (hero, oswin, ilka, maelis): (&[&str], &[&str], &[&str], &[&str]) = if level < 6 {
+        (
+            &["bronze_sword", "leather_jerkin", "leather_cap"],
+            &["militia_blade", "leather_jerkin", "leather_cap"],
+            &["copper_dagger", "leather_jerkin", "wool_hood"],
+            &["oak_mace", "quilted_robe", "wool_hood"],
+        )
+    } else if level < 10 {
+        (
+            &["bronze_sword", "chain_shirt", "iron_helm", "wooden_buckler"],
+            &[
+                "militia_saber",
+                "chain_shirt",
+                "iron_helm",
+                "wooden_buckler",
+            ],
+            &["stingblade", "leather_jerkin", "leather_cap"],
+            &["oak_mace", "quilted_robe", "wool_hood"],
+        )
+    } else {
+        (
+            &["militia_saber", "scale_mail", "iron_helm", "iron_shield"],
+            &["militia_saber", "scale_mail", "iron_helm", "iron_shield"],
+            &["stingblade", "studded_leather", "feathered_cap"],
+            &["flanged_mace", "lantern_robe", "wool_hood"],
+        )
+    };
+    let all = [
+        make(c, "hero", "warrior", None, level, hero, s),
+        make(c, "oswin", "warrior", Some("oswin"), level, oswin, s),
+        make(c, "ilka", "thief", Some("ilka"), level, ilka, s),
+        make(c, "maelis", "priest", Some("maelis"), level, maelis, s),
+    ];
+    all.into_iter().take(size).collect()
+}
+
+#[test]
+fn every_open_vale_zone_is_fair_at_its_lowest_level() {
+    let c = content();
+    // table, lowest level of the zone, party size by then
+    let zones = [
+        ("vale_hills", 3, 2),
+        ("vale_heath", 4, 2),
+        ("vale_marsh", 5, 3),
+        ("vale_ruins", 6, 4),
+        ("vale_pasture", 8, 4),
+        ("vale_hollow_road", 10, 4),
+    ];
+    let inv = BTreeMap::from([("herb".to_string(), 6), ("tonic".to_string(), 2)]);
+    for (table, level, size) in zones {
+        let t = &c.encounters[table];
+        for g in t
+            .groups
+            .iter()
+            .filter(|g| !g.enemies.iter().any(|e| e == "greymane"))
+        {
+            let foes: Vec<&str> = g.enemies.iter().map(String::as_str).collect();
+            let rate = win_rate(
+                &c,
+                &CHAPTER_RUNES,
+                |s| zone_party(&c, level, size, s),
+                &foes,
+                &inv,
+                40,
+            );
+            println!(
+                "{table} level {level} x{size} vs {foes:?}: {:.0}%",
+                rate * 100.0
+            );
+            assert!(
+                rate >= 0.75,
+                "{table}: {foes:?} won only {:.0}%",
+                rate * 100.0
+            );
+        }
+    }
+    // Going too far too soon should hurt: a party from the zone before loses to the new kind.
+    let too_soon: [(&[&str], u32, usize); 3] = [
+        (&["burrowtusk", "burrowtusk"], 1, 1),
+        (&["stiltwader", "stiltwader"], 3, 2),
+        (&["crag_ram", "crag_ram"], 6, 4),
+    ];
+    for (foes, level, size) in too_soon {
+        let rate = win_rate(
+            &c,
+            &CHAPTER_RUNES,
+            |s| zone_party(&c, level, size, s),
+            foes,
+            &inv,
+            40,
+        );
+        println!(
+            "too soon: level {level} x{size} vs {foes:?}: {:.0}%",
+            rate * 100.0
+        );
+        assert!(
+            rate <= 0.6,
+            "{foes:?} too easy at level {level}: {:.0}%",
+            rate * 100.0
+        );
+    }
+}
+
+#[test]
+fn old_greymane_is_a_real_fight_on_the_high_pasture() {
+    let c = content();
+    let inv = BTreeMap::from([("tonic".to_string(), 4), ("herb".to_string(), 6)]);
+    let rate = win_rate(
+        &c,
+        &CHAPTER_RUNES,
+        |s| zone_party(&c, 10, 4, s),
+        &["greymane"],
+        &inv,
+        60,
+    );
+    println!("level 10 four vs Old Greymane: {:.0}%", rate * 100.0);
+    assert!(
+        (0.35..=0.9).contains(&rate),
+        "greymane win rate {:.0}%",
+        rate * 100.0
+    );
+}
+
+/// Every string value in a TOML document, wherever it sits.
+fn toml_strings(v: &toml::Value, out: &mut Vec<String>) {
+    match v {
+        toml::Value::String(s) => out.push(s.clone()),
+        toml::Value::Array(a) => a.iter().for_each(|x| toml_strings(x, out)),
+        toml::Value::Table(t) => t.values().for_each(|x| toml_strings(x, out)),
+        _ => {}
+    }
+}
+
+#[test]
+fn the_bosses_go_by_their_chosen_names_in_both_languages() {
+    // Tommaso chose new names on 2026-12-19. Ids, flags and sprites keep the old words, so
+    // only what a player reads is checked, in English and in the Italian overlays.
+    let old = [
+        "Pot-King",
+        "Grubb",
+        "Archive Warden",
+        "Rootmother",
+        "Greymane",
+        "Pentolone",
+        "Guardiano dell'Archivio",
+        "Madreradice",
+        "Vecchia Criniera",
+    ];
+    let assets = Assets::embedded();
+    let mut files = 0;
+    for (path, text) in assets.under("data/", ".toml") {
+        files += 1;
+        let doc: toml::Value = toml::from_str(text).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let mut strings = Vec::new();
+        toml_strings(&doc, &mut strings);
+        for s in strings {
+            for name in old {
+                assert!(!s.contains(name), "{path} still says {name:?}: {s}");
+            }
+        }
+    }
+    assert!(files > 50, "the data files were found ({files})");
+    let c = content();
+    for (id, name) in [
+        ("mudscrap_king", "Skarrow"),
+        ("archive_warden", "Orrimund"),
+        ("rootmother", "Vaedris"),
+        ("greymane", "Ulfrath"),
+    ] {
+        assert_eq!(c.enemy(id).name, name);
+    }
 }

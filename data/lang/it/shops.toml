@@ -1,0 +1,15 @@
+# Italiano, sopra data/shops.toml. Solo id e testi: il resto viene dal file inglese.
+[[shop]]
+id = "pell_provisions"
+name = "Provviste di Pell"
+greeting = "Erbe, tonici, rimedi e qualche cosa che preferisco non spiegare. Cosa ti serve?"
+
+[[shop]]
+id = "brannock_forge"
+name = "Forgia di Brannock"
+greeting = "Acciaio, cuoio e legno, tutto lavoro onesto. Occhio all'incudine."
+
+[[shop]]
+id = "quill_wares"
+name = "Merci ambulanti di Quill"
+greeting = "Merce fine per coraggiosi un po' sciocchi, e lo dico con affetto. Qui tutto ha fatto molta strada."

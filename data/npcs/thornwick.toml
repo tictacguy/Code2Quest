@@ -85,7 +85,7 @@ say = [[
 [npc.nodes.after]
 say = [
   ["The First Leaf. I held a copy of a copy of a sketch of it once, and my hands shook. You carried the real one up out of the dark.", "When you go east, and you will, the Vale will miss you. Until then, this is your home too."],
-  ["They say the ferry will run again when the river calms. East is the coast. The coast has ships. One step at a time, traveller."],
+  ["They say the ferry will run again when the river calms. The river runs east, all the way to the coast, and the coast has ships. One step at a time, traveller."],
 ]
 
 # --- Oswin (companion) ----------------------------------------------------------------------
@@ -414,7 +414,7 @@ age = 26
 occupation = "Gate guard (night)"
 faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
-knows = ["The Rootmother of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
+knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
 talk = [{ node = "watch" }]
 
@@ -528,7 +528,7 @@ say = [
   ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and pray the hogs don't get there the fastest.'"],
   ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
   ["Tamsin strums something bright:", "'Oh the Tidewright came on a wave of light, / and he drew our Vale by day and night, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
-  ["Tamsin grins and plays a jig:", "'The Pot-King sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
+  ["Tamsin grins and plays a jig:", "'King Skarrow sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
 ]
 go = "after_song"
 
@@ -587,7 +587,14 @@ personality = { sociability = 0.9, caution = 0.3, honesty = 0.5, curiosity = 0.4
 knows = ["The old garrison closed twenty years ago."]
 talk = [
   { when = ["time:night"], node = "night" },
+  { when = ["flag:king_down"], node = "kettle" },
   { node = "day" },
+]
+
+[npc.nodes.kettle]
+say = [
+  ["They say you knocked Skarrow off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
+  ["Mudscraps quiet as mice since you paid their king a visit. Mice that owe me a kettle."],
 ]
 
 [npc.nodes.day]
@@ -599,7 +606,7 @@ say = [
 [npc.nodes.night]
 say = [
   ["Another round? No? More for me, then."],
-  ["Tamsin's song about the Pot-King is unfair to goblins. Funny, though."],
+  ["Tamsin's song about Skarrow is unfair to goblins. Funny, though."],
 ]
 
 # --- Shopkeepers and the inn ----------------------------------------------------------------
@@ -614,7 +621,17 @@ occupation = "Innkeeper of the Barley & Bell"
 faction = "thornwick"
 personality = { compassion = 0.8, sociability = 0.9, greed = 0.4, honesty = 0.8 }
 knows = ["The east road to the coast is closed while the river runs high."]
-talk = [{ node = "inn" }]
+talk = [
+  { when = ["quest:sunken_archive=done"], node = "inn_hero" },
+  { node = "inn" },
+]
+
+[npc.nodes.inn_hero]
+say = [
+  ["Here's the one who went under the hill and came back with a book older than the village. Sit. Twelve gold, and the broth's on me."],
+  ["Half the room wants to buy you a drink and the other half wants to hear about Orrimund. A bed first? Twelve gold."],
+]
+do = ["inn:12"]
 
 [npc.nodes.inn]
 say = [
@@ -636,7 +653,8 @@ faction = "thornwick"
 personality = { greed = 0.6, sociability = 0.7, honesty = 0.7, caution = 0.6 }
 knows = ["A crate fell off his cart near the river bridge."]
 talk = [
-  { when = ["quest:fallen_crate=active", "item:pells_crate"], node = "crate_back" },
+  { when = ["quest:fallen_crate=active", "item:pells_crate", "!flag:crate_to_chapel"], node = "crate_back" },
+  { when = ["flag:crate_to_chapel"], node = "shop_cool" },
   { node = "shop" },
 ]
 
@@ -661,9 +679,39 @@ say = [[
 ]]
 do = ["quest:start:fallen_crate"]
 
+[npc.nodes.shop_cool]
+say = [
+  ["Oh. It's you. The shop's open, the shop's always open. What'll it be?"],
+  ["Fenn says thank you for the oil, every time I pass the chapel. Every time. Buying something?"],
+]
+choices = [
+  { text = "Let me see your goods.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
 [npc.nodes.crate_back]
-say = [["My crate! And nothing broken. You're a saint. Here, take these, and something for your trouble."]]
-do = ["quest:done:fallen_crate"]
+say = [["My crate! Hand it here, there's a good soul. Careful, careful, there are bottles in there."]]
+go = "crate_look"
+
+[npc.nodes.crate_look]
+speaker = ""
+say = [["The lid has slipped. Packed in straw are six bottles of lamp oil, and every one is stamped with a small lantern: the chapel's mark."]]
+choices = [
+  { text = "Here you are.", go = "crate_paid" },
+  { text = "These bottles belong to the chapel.", go = "crate_chapel" },
+]
+
+[npc.nodes.crate_paid]
+say = [["And nothing broken. You're a saint. Here, take these, and something for your trouble."]]
+do = ["quest:done:fallen_crate", "take:pells_crate", "gold:+60", "give:tonic:2", "rep:+1"]
+
+[npc.nodes.crate_chapel]
+say = [[
+  "The chapel? I bought those off a tinker on the bridge road, fair and square. Cheap, mind. Very cheap.",
+  "Oh. Oh, the little thieves. The mudscraps took the chapel's oil along with the Stone, didn't they.",
+  "Fine. Take it to Fenn. I'll not have it said that Pell sells the chapel its own oil.",
+]]
+do = ["set:crate_to_chapel", "trust:pell:-0.1"]
 
 [npc.nodes.bye]
 say = [["Come back soon. Bring money."]]
@@ -761,6 +809,7 @@ faction = "chapel"
 personality = { compassion = 0.9, courage = 0.3, sociability = 0.6, caution = 0.8, honesty = 1.0 }
 knows = ["A poultice of gloomcap caps draws out the cellar cough."]
 talk = [
+  { when = ["quest:fallen_crate=active", "item:pells_crate", "flag:crate_to_chapel"], node = "oil" },
   { when = ["quest:rook_remedy=active"], node = "rook" },
   { node = "heal" },
 ]
@@ -771,6 +820,13 @@ say = [
   ["Hurt? Poisoned? Worse? Sit. Let's see what VITA can do."],
 ]
 do = ["chapel:2"]
+
+[npc.nodes.oil]
+say = [[
+  "Lamp oil, with our lantern on it? The mudscraps carried it off the same night as the Stone. We've been burning tallow since, and the whole chapel smells of mutton.",
+  "Thank you. Maelis will want to know who brought it home. Take these: dew from under the altar lamp, the best we have.",
+]]
+do = ["quest:done:fallen_crate", "take:pells_crate", "give:lantern_dew:2", "standing:chapel:+3", "rep:+2", "trust:fenn:+0.3", "remember:fenn:returned_the_chapel_oil"]
 
 [npc.nodes.rook]
 say = [["Rook's boy? Yes, three gloomcap caps and I'll do the rest. Give them to Rook; he'll want to bring them himself."]]

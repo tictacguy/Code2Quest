@@ -1,0 +1,76 @@
+# Art generators
+
+Small Python scripts that draw some of the game's sprites from code: ground textures, buildings,
+objects, animals, and the hero by class. The output is ordinary `.sprite` text, committed in
+`assets/`, so the game never needs Python.
+
+Requirements: Python 3.11 or newer, standard library only. Nothing here touches the network.
+
+## Commands
+
+Run from the root of the repository:
+
+```
+python3 tools/art/art.py write [GROUP...]    # write the generated sprites into assets/
+python3 tools/art/art.py check [GROUP...]    # exit 1 if assets/ differs from the generators
+python3 tools/art/art.py preview people OUT.png [--scale N]   # every person: front, back, side, step
+python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, unit shadows, target ring
+```
+
+Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
+trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
+companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
+monsters and Old Greymane) and `wilds` (the open world's scenery tiles and battle backdrops, by
+day and by night). With no group, all of them.
+
+The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
+gives the same files, and `check` after `write` passes. Run `check` before a pull request that
+touches generated sprites. Sprites in `assets/` that no generator writes are drawn by hand and
+are left alone.
+
+## Files
+
+- `common.py`: periodic noise, Bayer dithering, sprite text, and `replace_block`, which swaps a
+  sprite block (and the comment lines above it) inside a `.sprite` file.
+- `terrain.py`: 64x64 ground textures that tile without a visible grid.
+- `objects.py`: structures, objects, trees and animals; `sprites()` lists each block with the file
+  it goes into.
+- `people.py`: every person at the world's scale, 16x18 in a 20x22 sprite: templates for heads,
+  bodies and legs, and the cast (`CAST`) that dresses them.
+- `shapes.py`: a key grid with shaded ellipses and polygons in flat bands, lines, hand-drawn rows
+  and outlines, and `layered`, which inks each part on its own sheet (in `K` or the ink you
+  give) before stacking them.
+- `monsters.py`: the open world's monsters, three frames each (`idle_0`, `idle_1`, `act`).
+- `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
+  statue, with night frames where they shine; the marsh mill, the dry stone wall, reeds and
+  sheep; and the backdrops of the downs, the marsh and the pastures, by day and by night.
+- `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
+- `art.py`: the command line.
+
+## Adding a sprite
+
+Write a function that returns a grid (a list of rows, `.` for transparent), then add a line to
+`sprites()` in the right module: the target file and `sprite_text(name, w, h, frames, comment)`.
+Run `write`, look at it with `c2q-art sprite NAME`, then `check`.
+
+## Adding a person
+
+In `people.py` a person is a head, a body and legs drawn from templates with placeholder letters
+(`h H I` hair, `k s S` skin, `c C D` cloth, `p P` trousers, `f F` boots, `g G` belt, `o O x` a
+hood), plus overlays: pixels in sprite coordinates for a hat, a weapon or a pack, in front of the
+body (`z >= 0`) or behind it (`z < 0`), per view.
+
+```python
+'baker': {
+    'head': 'bun', 'body': 'robe',                      # short, long, bun, hood; tunic, robe, bare
+    'keys': {'c': 'x', 'C': 'w', 'D': 'W'},             # placeholder -> palette key
+    'over': [(1, 'down', rows_at(8, 17, ['wWWw', 'wwww']))],
+},
+```
+
+Add the name to `FILES` (the `.sprite` file it goes in), run `write`, then look at it with
+`preview people`. Every person gets the same frames: `down`, `up`, `left` `_0` `_1` `_3`,
+`right` mirrored, and the idle breath. For the hero and the classes, keep `u U n` for hair,
+`k s S` for skin and `b B c` for the player's colour only (`HERO` sets wood and boots to `r y`),
+so the player's choices recolour nothing else. Villagers that `data/npcs/` recolours keep the
+keys listed in `docs/ART_GUIDE.md`.
