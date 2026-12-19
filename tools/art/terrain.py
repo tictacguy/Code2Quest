@@ -187,6 +187,42 @@ def cobble(body='x', lit='w', shade='4', joint='e', deep='X', grey=('4', '5', 'e
     return g
 
 
+# ---------- field: wheat in soft, wavy rows ----------
+def field():
+    """Ears of wheat planted along rows that wave across the field, not a grid. Each row stands
+    in front of the one behind it; ears differ in height, tips catch the sun in patches, and
+    a paler ear shows here and there.
+    Light from the top: a lit tip, a gold body, a shaded foot."""
+    tone = fbm(P, 51, ((16, .6), (8, .4)))
+    tall = fbm(P, 57, ((8, .6), (4, .4)))
+    g = grid(P, P, 'n')
+    tau = math.tau
+    rows = 8
+    rp = random.Random(61)
+    pale = {(rp.randrange(P), rp.randrange(rows)) for _ in range(22)}
+    for r in range(rows + 1):          # one extra row so the top wraps cleanly
+        for x in range(P):
+            base = r * P // rows + 1.6 * math.sin(tau * 2 * x / P + r * .7) + .8 * math.sin(tau * 3 * x / P + 1.3)
+            b = int(round(base)) + (x % 2)          # neighbouring ears stand a pixel apart
+            h = 3 + int(round(2.4 * tall(x, b % P)))
+            sunny = tone(x, b % P) > .45
+            body, tip = 'Y', ('L' if sunny else 'Y')
+            if (x, r % rows) in pale:
+                body, tip = 'Z', 'E'                 # here and there a paler ear
+            for k in range(h + 2):
+                yy = (b - k) % P
+                if k == 0:
+                    c = 'y'                          # the furrow at its foot
+                elif k == 1:
+                    c = 'n'                          # shade low on the stalk
+                elif k == h + 1:
+                    c = tip
+                else:
+                    c = body
+                g[yy][x] = c
+    return g
+
+
 TERRAIN = 'assets/sprites/tiles/terrain.sprite'
 TOWN = 'assets/sprites/tiles/town.sprite'
 
@@ -198,6 +234,8 @@ def sprites():
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
         (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('field', P, P, [('base', field())],
+                              'Wheat in rows that wave, ears of uneven height, ripe and pale patches, 64x64.')),
         (TOWN, sprite_text('cobble', P, P, [('base', cobble())],
                            'Village cobbles: light, warm stones close in tone to their joints, 64x64,\n'
                            'so the square stays calm and people read on it.')),
