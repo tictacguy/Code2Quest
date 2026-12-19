@@ -132,6 +132,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Goblin | Goblin |
 | Spirit | Spirito |
 | Vermin | Parassita |
+| Human (PNG) | Umano |
 
 ## Nemici
 | Inglese | Italiano |
@@ -314,6 +315,30 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | A night vigil at the Chapel of the Lantern | Veglia notturna alla Cappella della Lanterna |
 | A tremor in the Sunken Archive | Una scossa nell'Archivio Sommerso |
 | The Mudscraps are gathering | I Fangorotti si radunano |
+
+## La Valle aperta (proposta approvata il 2026-12-19, in lavorazione)
+| Inglese | Italiano | Nota |
+|---|---|---|
+| Thornwick Fields | Campi di Thornwick | zona, Liv 1-3 |
+| South Hills | Colline del sud | zona, Liv 3-5 |
+| Watchtower Heath | Brughiera della torre | zona, Liv 4-6 |
+| Millmarsh | Palude del mulino | zona, Liv 5-7 |
+| Ruins over the River | Rovine oltre il fiume | zona, Liv 6-9 |
+| High Pasture | Pascolo alto | zona, Liv 8-10 |
+| The Hollow Wood | Bosco Cavo | zona, Liv 10-13 |
+| the old mill / the sluice | il vecchio mulino / la chiusa | |
+| the old quarry | la vecchia cava | |
+| the Rune Ring | il Cerchio delle Rune | enigma 2 |
+| riddle stone | pietra degli enigmi | enigma 1 |
+| the Starlit Way | il Sentiero delle stelle | enigma 6, si vede di notte |
+| the Questioning Scribe | lo Scriba che domanda | enigma 7 |
+| Stone Scribe | Scriba di pietra | guardiano dell'enigma 7 |
+| Burrowtusk | Zannascava | mostro nuovo, colline |
+| Stiltwader | Trampoliere | mostro nuovo, palude |
+| Mossback | Dorsomuschio | mostro nuovo, rovine |
+| Crag Ram | Montone delle rupi | mostro nuovo, pascolo |
+| Old Greymane | Vecchia Criniera | capobranco dei lupi spinosi, raro |
+| Barkstag | Cervo di corteccia | mostro nuovo, Bosco Cavo |
 
 ## Capitolo 2 (proposta, non ancora in main)
 | Inglese | Italiano |
