@@ -4,12 +4,14 @@
 //! ignored: a missing sprite, an unknown item in a shop, a dialogue that jumps to a node that
 //! does not exist, an action with a typo.
 
+pub mod anim;
 pub mod defs;
 pub mod formulas;
 pub mod script;
 
 use crate::assets::Assets;
 use crate::render::Art;
+pub use anim::Anim;
 pub use defs::*;
 pub use formulas::Formulas;
 use serde::Deserialize;
@@ -52,6 +54,8 @@ pub struct Content {
     pub enemies: BTreeMap<String, EnemyDef>,
     pub encounters: BTreeMap<String, EncounterTable>,
     pub tiles: Vec<TileDef>,
+    /// How tile sprites move, by sprite name (`[anim.<sprite>]` in tiles.toml).
+    pub anims: BTreeMap<String, Anim>,
     pub tile_index: BTreeMap<String, usize>,
     pub maps: BTreeMap<String, MapData>,
     pub npcs: BTreeMap<String, NpcDef>,
@@ -83,6 +87,16 @@ pub struct StartDef {
     pub items: Vec<String>,
     /// Game time at the start, in minutes since day 1 00:00.
     pub minute: u32,
+}
+
+/// `data/tiles.toml`: the tiles, then how their sprites move.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TilesFile {
+    #[serde(default)]
+    tile: Vec<TileDef>,
+    #[serde(default)]
+    anim: BTreeMap<String, anim::AnimDef>,
 }
 
 #[derive(Deserialize)]
@@ -206,6 +220,7 @@ impl Content {
         let mut c = Content::default();
 
         let mut raw_maps = Vec::new();
+        let mut anims = BTreeMap::new();
         for (path, text) in assets.under("data/", ".toml") {
             let name = path.trim_start_matches("data/");
             let folder = name.split('/').next().unwrap_or("");
@@ -256,9 +271,13 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
-                (_, "tiles.toml") => c
-                    .tiles
-                    .extend(parse_list::<TileDef>(path, text, &mut errors)),
+                (_, "tiles.toml") => match toml::from_str::<TilesFile>(text) {
+                    Ok(f) => {
+                        c.tiles.extend(f.tile);
+                        anims.extend(f.anim);
+                    }
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
                 ("maps", _) => match toml::from_str::<MapFile>(text) {
                     Ok(m) => raw_maps.push((path.to_string(), m)),
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -337,6 +356,7 @@ impl Content {
         }
 
         c.validate(art, &mut errors);
+        c.anims = anim::resolve(&anims, &c.tiles, art, &mut errors);
         c.warnings = c.appearance_warnings(art);
         c.warnings.extend(c.biome_warnings(art));
         if errors.is_empty() {
