@@ -269,6 +269,20 @@ def page(numeral):
             r[x] = r[x + 1] = 'b'
             x += 3
     rows[7] = ''.join(r)
+    sign = {1: ['.Y.', 'YLY', 'BcB'],       # dawn over the sea off Saltmere
+            2: ['...', '.G.', 'GhG'],       # the Vale's hills
+            3: ['.Y.', 'YRY', '.Y.'],       # the stolen compass
+            4: ['.T.', 'TtT', '.T.'],       # a rune of the Archive
+            5: ['U..', '.U.', '..U'],       # the road east on Hal's maps
+            6: ['.G.', 'GGG', '.U.']}[numeral]   # the stump spirit's wood
+    for dy, line in enumerate(sign):
+        r = list(rows[3 + dy])
+        for dx, k in enumerate(line):
+            if k != '.':
+                r[4 + dx] = k
+            elif dy:
+                r[4 + dx] = 'W'
+        rows[3 + dy] = ''.join(r)
     return art(*rows)
 
 
