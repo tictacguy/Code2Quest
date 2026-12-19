@@ -19,9 +19,9 @@ T,#o#+I#o#..#$#+#wo#...WoW+WWoW..T
 T...,:.,..0x,..:...,x0..k.:..k,**T
 T.::::::::::::::::::::::::::::::.T
 T........,L::::::::::::L.........T
-T.**.......:&::::::::::..........T
+T.**.......::::::::::::..........T
 T....,.....::::::::::::.......**.T
-T.RRRRRRR..::::::::::::BBBBBB,.,.T
+T.RRRRRRR..:::::&%:::::BBBBBB,.,.T
 T.rrrrrrr..::::::::::O:bbbbbb....T
 T.#######.*.....::..,..######....T
 T.#o#+#o#.*.....::.kk,.#o##o#..,.T
@@ -40,7 +40,8 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 [legend]
 "#" = "wall_wood"
 "$" = "sign_items"
-"&" = "statue"
+"%" = "statue_r"
+"&" = "statue_l"
 "*" = "hedge"
 "+" = "door"
 "," = "grass_flowers"
@@ -165,7 +166,7 @@ at = [17, 6]
 text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
-at = [12, 10]
+at = [16, 12]
 text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
 
 [[signs]]

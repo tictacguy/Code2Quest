@@ -41,6 +41,8 @@ use std::path::PathBuf;
 
 /// Frames per second of the main loop.
 pub const FPS: u64 = 30;
+/// Real seconds a game day lasts while the party is on the map: 22 minutes.
+pub const DAY_SECONDS: u64 = 22 * 60;
 
 /// Real seconds between autosaves triggered by walking around.
 const AUTOSAVE_GAP: u64 = 90;
@@ -197,7 +199,42 @@ pub struct Walk {
     pub then: Option<(String, i32, i32)>,
 }
 
-pub const STEP_FRAMES: u32 = 5;
+/// Frames a step takes out on the open land, where distances are long: 0.53 s, one art
+/// pixel a tick.
+pub const OVERWORLD_STEP_FRAMES: u32 = 16;
+/// Frames a step takes in towns, interiors and dungeons: 0.13 s.
+pub const PLACE_STEP_FRAMES: u32 = 4;
+
+/// Frames one step takes on a map of this kind.
+pub fn step_frames(kind: crate::content::MapKind) -> u32 {
+    match kind {
+        crate::content::MapKind::Overworld => OVERWORLD_STEP_FRAMES,
+        _ => PLACE_STEP_FRAMES,
+    }
+}
+
+/// Frames the screen takes to go dark before another map: 0.5 s. Nothing moves meanwhile.
+pub const FADE_OUT_FRAMES: u32 = 15;
+/// Frames a new map takes to come out of black: 0.6 s.
+pub const FADE_IN_FRAMES: u32 = 18;
+/// The same into and out of a battle, a little slower: 1.3 s in all.
+pub const BATTLE_FADE_OUT_FRAMES: u32 = 18;
+pub const BATTLE_FADE_IN_FRAMES: u32 = 21;
+
+/// A scene change on screen: going dark before `cut`, or coming out of black after it.
+struct Fade {
+    since: u64,
+    frames: u32,
+    cut: Option<Cut>,
+}
+
+/// The change a fade to black hides, made once the screen is dark.
+enum Cut {
+    Warp(String, i32, i32),
+    Battle(Box<battle::BattleUi>),
+    /// A battle that is over: what it closed with, and the screens it opened.
+    Leave(Flow, Vec<Mode>),
+}
 
 /// The smallest screen, in cells, that every layout is made for.
 pub const MIN_SIZE: (u16, u16) = (80, 24);
@@ -216,9 +253,28 @@ pub struct Session {
     pub last_autosave: u64,
     /// Time of day the map was last laid out for (NPC schedules).
     pub phase: crate::game::DayPhase,
+    /// The part of a game minute already played on the map, in `DAY_SECONDS * FPS` parts
+    /// of a day; not saved.
+    pub clock: u64,
 }
 
 impl Session {
+    /// Frames one step takes on the map the party is on.
+    pub fn step_frames(&self) -> u32 {
+        step_frames(self.field.kind)
+    }
+
+    /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
+    /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
+    /// hidden; walking adds nothing of its own.
+    pub fn run_clock(&mut self) {
+        const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
+        self.clock += crate::game::time::MINUTES_PER_DAY;
+        let minutes = self.clock / DAY_FRAMES;
+        self.clock %= DAY_FRAMES;
+        self.g.time.advance(minutes);
+    }
+
     pub fn new(g: GameState, content: &Content) -> Session {
         let field = Field::enter(&g.map, &g, content);
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
@@ -233,6 +289,7 @@ impl Session {
             frames: 0,
             last_autosave: 0,
             phase,
+            clock: 0,
         }
     }
 
@@ -561,6 +618,8 @@ pub struct App {
     pub hits: std::cell::RefCell<Vec<(Rect, Act)>>,
     /// What the page should do next, online; it takes it when it reads it.
     pub page_ask: Option<PageAsk>,
+    /// A scene change (another map, a battle, the map after it) fading through black.
+    fade: Option<Fade>,
 }
 
 impl App {
@@ -583,6 +642,7 @@ impl App {
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
             page_ask: None,
+            fade: None,
         }
     }
 
@@ -716,6 +776,13 @@ impl App {
                 s.g.play_seconds += 1;
             }
         }
+        if self.closing() {
+            let f = self.fade.as_ref().expect("a fade is closing");
+            if self.frame - f.since < u64::from(f.frames) {
+                return;
+            }
+            self.cut();
+        }
         self.with_top(|m, app| m.tick(app));
         self.open_chapter();
         self.world_step();
@@ -730,11 +797,23 @@ impl App {
     }
 
     fn with_top(&mut self, f: impl FnOnce(&mut Mode, &mut App) -> Flow) {
+        // While the screen goes dark nothing moves and no key counts.
+        if self.closing() {
+            return;
+        }
         let Some(mut top) = self.stack.pop() else {
             self.quit = true;
             return;
         };
+        let battle = matches!(top, Mode::Battle(_));
         let flow = f(&mut top, self);
+        if battle && !matches!(flow, Flow::Stay) && self.ctx.settings.effects && !self.reset {
+            // A battle that is over stays on screen while it goes dark; the map comes after.
+            let opened = std::mem::take(&mut self.queue);
+            self.stack.push(top);
+            self.fade_out(BATTLE_FADE_OUT_FRAMES, Cut::Leave(flow, opened));
+            return;
+        }
         let reset = std::mem::take(&mut self.reset);
         if reset {
             self.stack.retain(|m| matches!(m, Mode::Explore));
@@ -1078,6 +1157,72 @@ impl App {
         blocking
     }
 
+    /// Go dark over `frames`, then make the change. Only called with effects on.
+    fn fade_out(&mut self, frames: u32, cut: Cut) {
+        self.fade = Some(Fade {
+            since: self.frame,
+            frames,
+            cut: Some(cut),
+        });
+    }
+
+    /// A new scene is on: show it coming out of black, unless effects are off. Only the
+    /// drawing waits; the game and the keys go on at once.
+    fn fade_in(&mut self, frames: u32) {
+        self.fade = self.ctx.settings.effects.then_some(Fade {
+            since: self.frame,
+            frames,
+            cut: None,
+        });
+    }
+
+    /// Whether the screen is going dark before a change; nothing moves meanwhile.
+    pub fn closing(&self) -> bool {
+        self.fade.as_ref().is_some_and(|f| f.cut.is_some())
+    }
+
+    /// The screen is dark: make the change it hid, and bring the new scene out of black.
+    fn cut(&mut self) {
+        let Some(cut) = self.fade.take().and_then(|f| f.cut) else {
+            return;
+        };
+        match cut {
+            Cut::Warp(m, x, y) => self.warp(&m, x, y),
+            Cut::Battle(b) => {
+                self.stack.push(Mode::Battle(b));
+                self.fade_in(BATTLE_FADE_IN_FRAMES);
+            }
+            Cut::Leave(flow, opened) => {
+                self.stack.pop();
+                if let Flow::Swap(m) = flow {
+                    self.stack.push(m);
+                }
+                self.stack.extend(opened);
+                self.fade_in(BATTLE_FADE_IN_FRAMES);
+            }
+        }
+    }
+
+    /// How dark the scene is during a transition, from 0 to 1, eased in and out.
+    pub fn darkness(&self) -> Option<f32> {
+        let f = self.fade.as_ref()?;
+        let since = self.frame - f.since;
+        if since >= u64::from(f.frames) {
+            // Out of black and done; a fade to black holds dark until its change.
+            return f.cut.is_some().then_some(1.0);
+        }
+        let t = since as f32 / f.frames as f32;
+        let eased = t * t * (3.0 - 2.0 * t);
+        Some(if f.cut.is_some() { eased } else { 1.0 - eased })
+    }
+
+    /// Draw the scene's part of a transition over its canvas.
+    pub fn fade_scene(&self, c: &mut crate::render::Canvas) {
+        if let Some(d) = self.darkness() {
+            c.tint(crate::ui::INK, d);
+        }
+    }
+
     pub fn start_battle(
         &mut self,
         enemies: Vec<String>,
@@ -1085,7 +1230,21 @@ impl App {
         backdrop: Option<String>,
     ) {
         if let Some(b) = battle::BattleUi::new(self, &enemies, win_flag, backdrop) {
-            self.queue.push(Mode::Battle(Box::new(b)));
+            if self.ctx.settings.effects {
+                self.fade_out(BATTLE_FADE_OUT_FRAMES, Cut::Battle(Box::new(b)));
+            } else {
+                self.queue.push(Mode::Battle(Box::new(b)));
+            }
+        }
+    }
+
+    /// Walk off to another map: the screen goes dark first, unless effects are off.
+    pub fn walk_to(&mut self, map: &str, x: i32, y: i32) {
+        let other = self.session.as_ref().is_some_and(|s| s.g.map != map);
+        if other && self.ctx.settings.effects {
+            self.fade_out(FADE_OUT_FRAMES, Cut::Warp(map.to_string(), x, y));
+        } else {
+            self.warp(map, x, y);
         }
     }
 
@@ -1109,6 +1268,7 @@ impl App {
         s.g.note("visit", map, content);
         if changed {
             self.autosave(false);
+            self.fade_in(FADE_IN_FRAMES);
         }
     }
 

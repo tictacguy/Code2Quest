@@ -6,12 +6,12 @@ description = "Da quando sai camminare trascini reti e barili sul molo di Saltme
 
 [[background]]
 id = "netmender"
-name = "Aggiustareti"
+name = "Retaio"
 description = "Sedevi con le vecchie a rammendare reti alla luce della lampada. Dita svelte, testa ancora più svelta."
 
 [[background]]
 id = "lamplighter"
-name = "Accendilumi"
+name = "Lampionaio"
 description = "Hai tenuto accese le lanterne del porto in ogni tempesta. Conosci a memoria le rune dipinte sopra."
 
 [[background]]

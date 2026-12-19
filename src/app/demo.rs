@@ -209,6 +209,10 @@ pub fn screen(ctx: Ctx, name: &str) -> App {
                             .unwrap_or_default()
                     };
                     app.start_battle(enemies, None, None);
+                    // Past the map going dark; with effects off the battle is queued.
+                    while app.closing() {
+                        app.tick();
+                    }
                     let q = std::mem::take(&mut app.queue);
                     app.stack.extend(q);
                     ticks(&mut app, 30);
@@ -278,7 +282,12 @@ pub struct Walker {
 impl Walker {
     /// Feed this frame's input and advance the game by one frame.
     pub fn step(&mut self, app: &mut App) {
-        let tile = (self.frame / super::STEP_FRAMES) as usize;
+        let pace = app
+            .session
+            .as_ref()
+            .expect("the walk needs a game")
+            .step_frames();
+        let tile = (self.frame / pace) as usize;
         let mut k = tile;
         let act = ROUTE
             .iter()

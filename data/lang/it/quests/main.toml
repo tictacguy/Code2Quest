@@ -6,14 +6,14 @@ description = "L'anziano Hal crede che l'Archivio Sommerso, a nord del fiume, cu
 objectives = [
   { id = "light", text = "Trova un modo per risvegliare la porta dell'Archivio" },
   { id = "door", text = "Apri la porta nera" },
-  { id = "warden", text = "Sconfiggi il Guardiano dell'Archivio" },
+  { id = "warden", text = "Sconfiggi Orrimund, Custode del Primo Foglio" },
   { id = "leaf", text = "Prendi il Primo Foglio del Codice" },
 ]
 
 [[quest]]
 id = "lantern_stone"
 title = "La Pietra della Lanterna"
-description = "I goblin Fangorotti hanno rubato la Pietra della Lanterna dalla cappella. Maelis crede che l'abbiano portata nei loro cunicoli sotto le colline a sud."
+description = "I goblin Fangorotti hanno rubato la Pietra della Lanterna dalla Fonte. Maelis crede che l'abbiano portata nei loro cunicoli sotto le colline a sud."
 objectives = [
   { id = "warren", text = "Trova i Cunicoli dei Fangorotti" },
   { id = "king", text = "Affronta chi comanda i Fangorotti" },

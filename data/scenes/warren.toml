@@ -30,7 +30,7 @@ go = "d"
 [scene.nodes.d]
 speaker = "ilka"
 say = [[
-  "Ilka. Thanks. I came down here for my mother's brooch. The Pot-King has it. Now I'm coming for the Pot-King.",
+  "Ilka. Thanks. I came down here for my mother's brooch. Skarrow has it. Now I'm coming for Skarrow.",
   "You're after something too, I can tell. Nobody comes down here for the smell.",
   "There's a crawlway behind this cell that comes out by the entrance. I just kicked the rubble loose. Saves time if we need to run. Which we might.",
 ]]
@@ -69,7 +69,7 @@ start = "a"
 say = [[
   "The passage opens into a room piled with stolen things: pots, boots, candlesticks, a cartwheel, half a cheese, somebody's good kettle.",
   "On a throne of sacks sits a goblin twice the size of the others, wearing a golden stew pot for a crown.",
-  "\"SHINIES!\" bellows the Pot-King. \"More shinies, walking right in! GET THEM!\"",
+  "\"SHINIES!\" bellows Skarrow. \"More shinies, walking right in! GET THEM!\"",
 ]]
 do = ["battle:mudscrap_king,mudscrap,mudscrap|king_down@bd_ruins"]
 
@@ -78,7 +78,7 @@ id = "ilka_brooch"
 start = "a"
 
 [scene.nodes.a]
-say = [["The Pot-King's sacks split open. Among the spoons and buttons, something small and silver catches the light."]]
+say = [["Skarrow's sacks split open. Among the spoons and buttons, something small and silver catches the light."]]
 go = "b"
 
 [scene.nodes.b]

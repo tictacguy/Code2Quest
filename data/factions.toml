@@ -21,7 +21,7 @@ foes = ["mudscrap_king", "rootmother"]
 
 [[faction]]
 id = "chapel"
-name = "Chapel of the Lantern"
+name = "The Warmwell"
 kind = "order"
 label = "Order"
 leader = "Maelis"
@@ -68,7 +68,7 @@ id = "mudscrap"
 name = "The Mudscraps"
 kind = "warband"
 label = "Goblin warband"
-leader = "Pot-King Grubb"
+leader = "Skarrow, King of Scrap"
 leader_enemy = "mudscrap_king"
 territory = ["warren"]
 goal = "Take whatever is shiny, edible or left out overnight."

@@ -41,17 +41,17 @@ description = "Un'asta di frassino con una punta di ferro a foglia. Tiene i guai
 
 [[item]]
 id = "thorn_spear"
-name = "Lancia di spinolegno"
+name = "Lancia di biancospino"
 description = "Lo spinolegno è più duro della quercia e si fa crescere le spine da solo. Pochi fabbri sanno lavorarlo."
 
 [[item]]
 id = "oak_mace"
 name = "Mazza di quercia"
-description = "Un pomo di quercia cerchiato di ferro. Le guardie della cappella le portavano, quando le cappelle avevano le guardie."
+description = "Un pomo di quercia cerchiato di ferro. Le portavano i guardiani della Fonte, quando ai bagni servivano i guardiani."
 
 [[item]]
 id = "flanged_mace"
-name = "Mazza flangiata"
+name = "Mazza ferrata"
 description = "Sei flange di ferro che rendono le armature molto infelici."
 
 [[item]]
@@ -61,7 +61,7 @@ description = "Un bastone da cammino tagliato da un giovane frassino. Le rune sc
 
 [[item]]
 id = "scholar_staff"
-name = "Bastone dello studioso"
+name = "Bastone del dotto"
 description = "Un bastone da sala di lettura con il puntale d'ottone e una piccola lente incastonata in cima."
 
 [[item]]
@@ -86,10 +86,10 @@ description = "Bende di lino con una striscia di piombo cucita sulle nocche."
 
 [[item]]
 id = "iron_knuckles"
-name = "Tirapugni di ferro"
+name = "Tirapugni"
 description = "Ferro rivettato sopra il cuoio. Ogni pugno arriva come una porta sbattuta."
 
 [[item]]
 id = "stingblade"
-name = "Lama pungente"
+name = "Pungiglione"
 description = "Un coltello sottile forgiato dai goblin, affilato come un ago. Un tempo era il tesoro di qualcuno."

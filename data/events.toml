@@ -50,13 +50,13 @@ news = "a trader's caravan came up the valley road with salt, cloth and lamp oil
 
 [[event]]
 id = "lantern_vigil"
-title = "A night vigil at the Chapel of the Lantern"
+title = "Lamps all night at the Warmwell"
 faction = "chapel"
 chance = 0.06
 days = 1
 resources = { chapel = 3 }
 strength = { chapel = 2 }
-news = "the chapel is keeping a vigil tonight, and everyone is welcome"
+news = "the Warmwell is keeping every lamp lit and the baths open tonight, and everyone is welcome"
 
 [[event]]
 id = "archive_tremor"

@@ -20,7 +20,7 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
-monsters and Old Greymane), `wilds` (the open world's scenery tiles and battle backdrops, by
+monsters and `greymane`), `wilds` (the open world's scenery tiles and battle backdrops, by
 day and by night) and `backs` (the party from behind, for battles before a boss). With no group,
 all of them.
 

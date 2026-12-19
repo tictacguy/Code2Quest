@@ -15,7 +15,7 @@ faction = "thornwick"
 personality = { courage = 0.5, greed = 0.1, compassion = 0.8, curiosity = 0.9, honesty = 0.9, ambition = 0.2, loyalty = 0.8, aggression = 0.1, sociability = 0.6, caution = 0.7 }
 knows = [
   "The Sunken Archive lies north of the river and its door answers only to LUX.",
-  "The chapel keeps the Lantern Stone, which holds LUX.",
+  "The Warmwell keeps the Lantern Stone, which holds LUX.",
   "His father mapped the Vale with a sailor from Saltmere forty years ago.",
 ]
 schedule = [
@@ -39,7 +39,7 @@ say = [[
   "From Saltmere? By the sea? Sit down. My father had a friend from Saltmere, forty years ago. He arrived the same way you did, they say: a light, a sky full of runes, and then grass.",
   "Here is what I know. North of the river lies the Sunken Archive. The scribes who built it wrote down everything they learned about the runes, and about the roads between places.",
   "If anything in this world can show you the way home, it is down there. But the door answers only to LUX, the rune of light.",
-  "Our chapel keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
+  "Our Warmwell keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
 ]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
@@ -59,20 +59,20 @@ say = [["Mind the bramblehogs on the way. And come back and tell an old man what
 
 [npc.nodes.reminder_oswin]
 say = [
-  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. The chapel is the stone building north-east of the square.", "And find Oswin by the fields. Two blades are better than one, and his is the only one we have."],
+  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. The Warmwell is the stone building north-east of the square, the one with steam at the windows.", "And find Oswin by the fields. Two blades are better than one, and his is the only one we have."],
   ["You'll want company out there. Oswin is by the barley, glaring at hedges. Help him and he'll help you."],
 ]
 
 [npc.nodes.reminder]
 say = [
-  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. Start at the chapel."],
+  ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. Start at the Warmwell."],
   ["Maps everywhere, and not one of them shows Saltmere. I've looked. I'm sorry."],
   ["Take a homing thread from Pell before you go anywhere dark. Old advice, still good."],
 ]
 
 [npc.nodes.lantern]
 say = [[
-  "Maelis has her stone back. The chapel bell rang at noon for the first time in a week.",
+  "Maelis has her stone back. The Warmwell's bell rang at noon for the first time in a week.",
   "Then the road is open. North, over the bridge, to the ruins on the hill. If that scholar is still camped by the door, he will be unbearable about it.",
 ]]
 
@@ -293,7 +293,7 @@ age = 9
 occupation = "Explorer (self-appointed)"
 faction = "thornwick"
 personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9, honesty = 0.6 }
-knows = ["There is a gap in the hedge behind the chapel.", "The stranger fell out of the sky into Dunstan's barley."]
+knows = ["There is a gap in the hedge behind the Warmwell.", "The stranger fell out of the sky into Dunstan's barley."]
 schedule = [{ time = "day", map = "thornwick", at = [19, 12], activity = "playing by the well" }]
 talk = [
   { when = ["flag:hedge_gap"], node = "after" },
@@ -319,7 +319,7 @@ choices = [
 [npc.nodes.secret]
 say = [[
   "It's SO shiny. Okay. Okay. Listen.",
-  "Behind the chapel there's a hedge with a gap in it. You have to wiggle. I made it bigger for you just now.",
+  "Behind the Warmwell there's a hedge with a gap in it. You have to wiggle. I made it bigger for you just now.",
   "There's an old pot back there with something in it. I'm not allowed to touch it. You are, probably.",
 ]]
 do = ["set:hedge_gap"]
@@ -377,7 +377,7 @@ do = ["quest:done:bounty_raiders"]
 [npc.nodes.first]
 say = [[
   "Halt. Well, no. Carry on. I'm only supposed to say that to goblins.",
-  "Sorry. Long week. My boy's got the cellar cough, and Brother Fenn says he can make a poultice if he gets three gloomcap caps.",
+  "Sorry. Long week. My boy's got the cellar cough, and Fenn at the Warmwell says he can make a poultice if he gets three gloomcap caps.",
   "I can't leave the gate, and nobody else will go near a gloomcap. They put you to sleep, you know.",
 ]]
 choices = [
@@ -414,7 +414,7 @@ age = 26
 occupation = "Gate guard (night)"
 faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
-knows = ["The Rootmother of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
+knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
 talk = [{ node = "watch" }]
 
@@ -525,10 +525,10 @@ choices = [
 
 [npc.nodes.songs]
 say = [
-  ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and pray the hogs don't get there the fastest.'"],
+  ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and hope the hogs don't get there the fastest.'"],
   ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
   ["Tamsin strums something bright:", "'Oh the Tidewright came on a wave of light, / and he drew our Vale by day and night, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
-  ["Tamsin grins and plays a jig:", "'The Pot-King sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
+  ["Tamsin grins and plays a jig:", "'King Skarrow sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
 ]
 go = "after_song"
 
@@ -573,7 +573,7 @@ say = [
 ]
 
 [npc.nodes.bell]
-say = [["The chapel bell rang at noon for the first time in a week! Maelis must have her stone back. You had something to do with that, didn't you?"]]
+say = [["The Warmwell's bell rang at noon for the first time in a week! Maelis must have her stone back. You had something to do with that, didn't you?"]]
 
 [[npc]]
 id = "villager_bram"
@@ -593,7 +593,7 @@ talk = [
 
 [npc.nodes.kettle]
 say = [
-  ["They say you knocked the Pot-King off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
+  ["They say you knocked Skarrow off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
   ["Mudscraps quiet as mice since you paid their king a visit. Mice that owe me a kettle."],
 ]
 
@@ -606,7 +606,7 @@ say = [
 [npc.nodes.night]
 say = [
   ["Another round? No? More for me, then."],
-  ["Tamsin's song about the Pot-King is unfair to goblins. Funny, though."],
+  ["Tamsin's song about Skarrow is unfair to goblins. Funny, though."],
 ]
 
 # --- Shopkeepers and the inn ----------------------------------------------------------------
@@ -629,7 +629,7 @@ talk = [
 [npc.nodes.inn_hero]
 say = [
   ["Here's the one who went under the hill and came back with a book older than the village. Sit. Twelve gold, and the broth's on me."],
-  ["Half the room wants to buy you a drink and the other half wants to hear about the Warden. A bed first? Twelve gold."],
+  ["Half the room wants to buy you a drink and the other half wants to hear about Orrimund. A bed first? Twelve gold."],
 ]
 do = ["inn:12"]
 
@@ -682,7 +682,7 @@ do = ["quest:start:fallen_crate"]
 [npc.nodes.shop_cool]
 say = [
   ["Oh. It's you. The shop's open, the shop's always open. What'll it be?"],
-  ["Fenn says thank you for the oil, every time I pass the chapel. Every time. Buying something?"],
+  ["Fenn says thank you for the oil, every time I pass the Warmwell. Every time. Buying something?"],
 ]
 choices = [
   { text = "Let me see your goods.", go = "open" },
@@ -695,10 +695,10 @@ go = "crate_look"
 
 [npc.nodes.crate_look]
 speaker = ""
-say = [["The lid has slipped. Packed in straw are six bottles of lamp oil, and every one is stamped with a small lantern: the chapel's mark."]]
+say = [["The lid has slipped. Packed in straw are six bottles of lamp oil, and every one is stamped with a small lantern: the Warmwell's mark."]]
 choices = [
   { text = "Here you are.", go = "crate_paid" },
-  { text = "These bottles belong to the chapel.", go = "crate_chapel" },
+  { text = "These bottles belong to the Warmwell.", go = "crate_chapel" },
 ]
 
 [npc.nodes.crate_paid]
@@ -707,9 +707,9 @@ do = ["quest:done:fallen_crate", "take:pells_crate", "gold:+60", "give:tonic:2",
 
 [npc.nodes.crate_chapel]
 say = [[
-  "The chapel? I bought those off a tinker on the bridge road, fair and square. Cheap, mind. Very cheap.",
-  "Oh. Oh, the little thieves. The mudscraps took the chapel's oil along with the Stone, didn't they.",
-  "Fine. Take it to Fenn. I'll not have it said that Pell sells the chapel its own oil.",
+  "The Warmwell? I bought those off a tinker on the bridge road, fair and square. Cheap, mind. Very cheap.",
+  "Oh. Oh, the little thieves. The mudscraps took the Warmwell's oil along with the Stone, didn't they.",
+  "Fine. Take it to Fenn. I'll not have it said that Pell sells the Warmwell its own oil.",
 ]]
 do = ["set:crate_to_chapel", "trust:pell:-0.1"]
 
@@ -752,7 +752,7 @@ say = [[
 [npc.nodes.bye]
 say = [["Keep your edge dry."]]
 
-# --- The chapel -----------------------------------------------------------------------------
+# --- The Warmwell, the baths over the hot spring -----------------------------------------------------------------------------
 
 [[npc]]
 id = "maelis"
@@ -760,12 +760,12 @@ name = "Maelis"
 sprite = "maelis"
 species = "Human"
 age = 36
-occupation = "Keeper of the Chapel of the Lantern"
+occupation = "Keeper of the Warmwell"
 faction = "chapel"
 companion = "maelis"
 personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
 knows = ["Mudscraps stole the Lantern Stone three nights ago.", "The Archive door answers to LUX."]
-schedule = [{ time = "day", map = "chapel", at = [5, 3], activity = "tending the altar" }]
+schedule = [{ time = "day", map = "chapel", at = [5, 3], activity = "tending the spring" }]
 goals = [{ id = "stone", description = "Recover the Lantern Stone", priority = 0.9, done_when = ["flag:lantern_returned"] }]
 talk = [
   { when = ["item:lantern_stone"], node = "returned" },
@@ -775,10 +775,10 @@ talk = [
 
 [npc.nodes.first]
 say = [[
-  "Welcome to the Chapel of the Lantern. If you need healing, Brother Fenn will see to you.",
+  "Welcome to the Warmwell. If you need mending, Fenn will see to you.",
   "You're the traveller from the sea. Hal sent you about the stone, didn't he. I wish I had better news.",
-  "Three nights ago mudscraps came through the window and took the Lantern Stone from the altar. Nine years I've kept it. Nine years, and three goblins with a sack.",
-  "Their warren is under the south hills, past the wayside shrine. I can't leave the chapel unguarded again. But if you bring the stone back, I will open that door with you myself.",
+  "Three nights ago mudscraps came through the window and took the Lantern Stone from its niche over the basin. Nine years I've kept it. Nine years, and three goblins with a sack.",
+  "Their warren is under the south hills, past the wayside shrine. I can't leave the Warmwell unguarded again. But if you bring the stone back, I will open that door with you myself.",
 ]]
 do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
 
@@ -793,18 +793,18 @@ say = [[
   "That light. You found it. You actually found it.",
   "Give it here a moment. See the rune inside? That's LUX. Look at it, really look, and say it with me.",
   "There. Now it knows you, and you know it.",
-  "Fenn can mind the chapel. I've kept this stone safe for nine years; I'm not letting it out of my sight now. I'm coming with you.",
+  "Fenn can mind the Warmwell. I've kept this stone safe for nine years; I'm not letting it out of my sight now. I'm coming with you.",
 ]]
 do = ["quest:done:lantern_stone", "take:lantern_stone", "rune:lux", "set:lantern_returned", "recruit:maelis", "trust:maelis:+0.3"]
 
 [[npc]]
 id = "fenn"
-name = "Brother Fenn"
+name = "Fenn"
 sprite = "villager_m"
 recolor = [["1", "y"], ["2", "Y"], ["3", "L"]]
 species = "Human"
 age = 22
-occupation = "Chapel acolyte and healer"
+occupation = "Bath attendant and healer"
 faction = "chapel"
 personality = { compassion = 0.9, courage = 0.3, sociability = 0.6, caution = 0.8, honesty = 1.0 }
 knows = ["A poultice of gloomcap caps draws out the cellar cough."]
@@ -816,15 +816,15 @@ talk = [
 
 [npc.nodes.heal]
 say = [
-  ["Peace, traveller. The chapel mends what the road breaks. A small offering, if you can spare it."],
+  ["Sit, traveller, and let the water work. The Warmwell mends what the road breaks. A few coins, if you can spare them."],
   ["Hurt? Poisoned? Worse? Sit. Let's see what VITA can do."],
 ]
 do = ["chapel:2"]
 
 [npc.nodes.oil]
 say = [[
-  "Lamp oil, with our lantern on it? The mudscraps carried it off the same night as the Stone. We've been burning tallow since, and the whole chapel smells of mutton.",
-  "Thank you. Maelis will want to know who brought it home. Take these: dew from under the altar lamp, the best we have.",
+  "Lamp oil, with our lantern on it? The mudscraps carried it off the same night as the Stone. We've been burning tallow since, and the whole bathhouse smells of mutton.",
+  "Thank you. Maelis will want to know who brought it home. Take these: dew from under the lamp over the basin, the best we have.",
 ]]
 do = ["quest:done:fallen_crate", "take:pells_crate", "give:lantern_dew:2", "standing:chapel:+3", "rep:+2", "trust:fenn:+0.3", "remember:fenn:returned_the_chapel_oil"]
 
@@ -857,7 +857,7 @@ talk = [
 say = [[
   "Oh! A person. Not a goblin. Hello! Corvin, of the Collegium at, well, it doesn't matter, it's very far away.",
   "I've been studying this door. It's a LUX lock. Beautiful work. The scribes made it so only someone carrying true light could open it.",
-  "I have a theory about where that light is kept: the chapel in Thornwick has a stone with LUX inside it. I am told it was stolen, which is, frankly, typical of my luck.",
+  "I have a theory about where that light is kept: the Warmwell in Thornwick has a stone with LUX inside it. I am told it was stolen, which is, frankly, typical of my luck.",
 ]]
 do = ["set:met_corvin"]
 

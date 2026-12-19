@@ -43,9 +43,9 @@ starting_gear = ["ash_staff", "travel_clothes"]
 
 [[class]]
 id = "priest"
-name = "Priest"
+name = "Healer"
 sprite = "hero_priest"
-role = "Healer"
+role = "Mender"
 description = "Keeps the party standing. Speaks the runes of life and light, and swings a mace when words run out."
 base = { str = 5, dex = 4, con = 6, int = 5, wis = 10, luk = 5 }
 growth = { str = 0.6, dex = 0.4, con = 0.8, int = 0.6, wis = 1.5, luk = 0.5 }
