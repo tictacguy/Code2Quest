@@ -93,7 +93,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
     let s = app.session.as_mut().unwrap();
     let mut rng = Rng::new(7);
     for _ in 0..600 {
-        s.field.tick_npcs(&mut rng, (5, 4), &content);
+        s.field.tick_npcs(&mut rng, &[(5, 4)], &content);
     }
     let h = s.field.npcs.iter().find(|n| n.npc == "hal").unwrap();
     assert_eq!((h.x, h.y), (5, 3), "still in bed");
