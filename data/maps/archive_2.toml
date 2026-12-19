@@ -4,6 +4,7 @@ id = "archive_2"
 name = "Sunken Archive, Flooded Stacks"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "sunken_archive"
 music = "archive"
 encounters = "archive"
 dark = true

@@ -4,6 +4,7 @@ id = "archive_gate"
 name = "Sunken Archive Gate"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "sunken_archive"
 music = "ruins"
 exit = { at = [0, 0], to = "vale", pos = [21, 6] }
 

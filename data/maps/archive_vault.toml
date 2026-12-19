@@ -4,6 +4,7 @@ id = "archive_vault"
 name = "Archive Vault"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "sunken_archive"
 music = "boss"
 
 grid = '''
