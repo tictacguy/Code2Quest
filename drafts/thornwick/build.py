@@ -33,7 +33,7 @@ EAST = [
     ".QQQQQQQ..:QQQQQT",  # 17 Dunstan's farmhouse: thatch x34-40
     ".qqqqqqq..:qqqqqT",  # 18 Hesper: thatch x44-48 (roof)
     ".PPPPPPP..:PPPPPT",  # 19
-    ".PvPnPvP..:PvnvPT",  # 20 farm door (37,20); Hesper door (46,20)
+    ".PvP+PvP..:PvnvPT",  # 20 farm door (37,20), a plain door; Hesper door (46,20)
     "....:.....::::.mT",  # 21
     "..=====!..e...mFT",  # 22 sheep pen
     "..!....!.mmm.mYTT",  # 23
