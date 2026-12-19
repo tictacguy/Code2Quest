@@ -1,0 +1,19 @@
+# Italiano, sopra data/npcs/warren.toml. Solo id e testi: il resto viene dal file inglese.
+[[npc]]
+id = "ilka"
+name = "Ilka"
+occupation = "Ladra (lei preferisce 'recuperatrice')"
+knows = [
+  "Il Re Pentolone tiene il suo tesoro in cima ai Cunicoli.",
+  "Dalla sua cella parte un passaggio stretto che arriva all'ingresso dei Cunicoli.",
+]
+goals = [
+  { id = "brooch", description = "Riprendersi dal Re Pentolone la spilla di sua madre" },
+]
+
+[npc.nodes.cell]
+say = [
+  [
+    "Psst. Quaggiù. Il chiavistello è dalla tua parte. Me lo alzi, per favore?",
+  ],
+]

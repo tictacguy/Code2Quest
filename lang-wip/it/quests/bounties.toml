@@ -1,0 +1,24 @@
+# Italiano, sopra data/quests/bounties.toml. Solo id e testi: il resto viene dal file inglese.
+[[quest]]
+id = "bounty_raiders"
+title = "Taglia: I predoni dell'orzo"
+description = "I Fangorotti hanno razziato i granai di Thornwick. Rook vuole disperdere la banda prima che torni a prendersi il resto."
+objectives = [
+  { id = "raiders", text = "Sconfiggi i Fangorotti" },
+]
+
+[[quest]]
+id = "bounty_pack"
+title = "Taglia: Il branco sul pascolo"
+description = "Un nuovo branco di lupi spinosi è sceso sul pascolo alto. Hesper pagherà pur di vederlo disperso."
+objectives = [
+  { id = "pack", text = "Sconfiggi i lupi spinosi" },
+]
+
+[[quest]]
+id = "bounty_blight"
+title = "Taglia: La ruggine grigia"
+description = "La ruggine grigia si sta diffondendo nell'orzo a est. Dunstan dice che una pasta di radicamara sugli steli la ferma, se gli arriva presto."
+objectives = [
+  { id = "root", text = "Porta della radicamara" },
+]

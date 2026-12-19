@@ -1,0 +1,150 @@
+# Italiano, sopra data/scenes/vale.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "ferry_closed"
+
+[scene.nodes.a]
+say = [
+  [
+    "L'approdo del traghetto. Una barca a fondo piatto è legata al palo, mezza piena d'acqua piovana.",
+    "Sopra c'è un'asse inchiodata: TRAGHETTO CHIUSO FINO A QUANDO IL FIUME NON SI CALMA. PER SCENDERE ALLA COSTA: CHIEDERE ALLA LOCANDA.",
+    "Il fiume corre veloce e torbido, a est, verso le montagne. Quello che c'è più giù lungo la corrente dovrà aspettare.",
+  ],
+]
+
+[[scene]]
+id = "wayshrine"
+
+[scene.nodes.a]
+say = [
+  [
+    "Un tempietto lungo la strada: una lanterna di pietra con incisa VITA e una ciotola di acqua piovana pulita.",
+  ],
+]
+choices = [
+  { text = "Riposa un momento." },
+  { text = "Prosegui." },
+]
+
+[scene.nodes.rest]
+say = [
+  [
+    "Ti sciacqui la faccia e ti siedi un po' nel silenzio. Vi rialzate tutti in forze.",
+  ],
+  [
+    "Qualcuno ha lasciato una manciata d'orzo ai piedi della lanterna. Ti riposi, e il dolore se ne va dalle gambe.",
+  ],
+]
+
+[scene.nodes.leave]
+say = [
+  [
+    "Tocchi la lanterna per buona fortuna e riprendi il cammino.",
+  ],
+]
+
+[[scene]]
+id = "mossy_boulder"
+
+[scene.nodes.a]
+say = [
+  [
+    "Un masso coperto di muschio chiude il varco tra le rocce. Dietro, un sentiero stretto si infila in un bosco scuro.",
+  ],
+]
+choices = [
+  { text = "Chiedi a Oswin di spostarlo." },
+  { text = "Pronuncia TERRA davanti al masso." },
+  { text = "Spingilo." },
+  { text = "Lascialo stare." },
+]
+
+[scene.nodes.oswin]
+say = [
+  [
+    "Fatevi indietro. E se mi salta il ginocchio, a casa mi ci riportate in spalla.",
+  ],
+]
+
+[scene.nodes.terra]
+say = [
+  [
+    "Posi una mano sul muschio freddo e dici TERRA, piano, come chi chiede un favore.",
+    "La pietra affonda di un palmo nel terreno, poi rotola via, come se aspettasse solo che qualcuno glielo chiedesse.",
+  ],
+]
+
+[scene.nodes.moved]
+say = [
+  [
+    "Oswin appoggia la spalla alla pietra. Il masso stride, oscilla e rotola via con il rumore di una vecchia porta che si apre.",
+  ],
+]
+
+[scene.nodes.push]
+say = [
+  [
+    "Spingi finché ti tremano le braccia. Al masso non importa proprio niente. Forse ce la farebbe qualcuno più forte, o qualcuno che sa come chiedere.",
+  ],
+]
+
+[scene.nodes.leave]
+say = [
+  [
+    "Lasci la pietra al suo muschio.",
+  ],
+]
+
+[[scene]]
+id = "rootmother_sleeps"
+
+[scene.nodes.a]
+say = [
+  [
+    "In mezzo alla radura c'è un enorme ceppo cavo, più largo di una casetta e coperto di muschio.",
+    "In alto sul tronco, due nodi somigliano parecchio a due occhi chiusi. Tutto il ceppo respira, lentissimo.",
+    "Qualunque cosa viva qui, ora dorme. Forse si sveglia quando cala la luce.",
+  ],
+]
+
+[[scene]]
+id = "rootmother_wakes"
+
+[scene.nodes.a]
+say = [
+  [
+    "La radura è buia. Gli occhi del ceppo sono aperti: due lanterne d'oro antico.",
+    "\"Ancora qualcuno dal mare\", dice una voce simile a radici che si spaccano nel gelo. \"L'ultimo mi portò una canzone. Tu cosa mi porti?\"",
+  ],
+]
+choices = [
+  { text = "Siamo qui per imparare." },
+  { text = "Niente. Ce ne andiamo." },
+]
+
+[scene.nodes.fight]
+say = [
+  [
+    "\"Allora imparate.\"",
+    "La terra si solleva.",
+  ],
+]
+
+[scene.nodes.leave]
+say = [
+  [
+    "\"Allora andatevene.\" Gli occhi d'oro si chiudono, piano, come una porta a cui non hai bussato.",
+  ],
+]
+
+[[scene]]
+id = "rootmother_gift"
+
+[scene.nodes.a]
+say = [
+  [
+    "La Madreradice torna ad affondare nella terra con un lungo sospiro scricchiolante. L'oro dei suoi occhi ora è più tenue.",
+    "\"Bene. Combatti come lui. Male all'inizio, poi tutto d'un tratto.\"",
+    "Un nodo di radice si srotola dal suo fianco e ti cade tra le mani, ancora caldo, ancora pulsante. Con lui scende un foglio di carta, umido e morbido come stoffa.",
+    "\"La sua ultima pagina. Mi chiese di custodirla per chi sarebbe venuto dopo. E prendi ANIMA. Ti servirà, più avanti lungo la strada.\"",
+  ],
+]

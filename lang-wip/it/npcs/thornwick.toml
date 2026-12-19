@@ -1,0 +1,1011 @@
+# Italiano, sopra data/npcs/thornwick.toml. Solo id e testi: il resto viene dal file inglese.
+[[npc]]
+id = "hal"
+name = "Anziano Hal"
+occupation = "Anziano del villaggio, custode delle mappe"
+knows = [
+  "L'Archivio Sommerso si trova a nord del fiume e la sua porta risponde solo a LUX.",
+  "La cappella custodisce la Pietra della Lanterna, che contiene LUX.",
+  "Suo padre ha mappato la Valle con un marinaio di Saltmere, quarant'anni fa.",
+]
+schedule = [
+  { activity = "prepara il tè" },
+  { activity = "legge le mappe" },
+  { activity = "dorme sulla poltrona" },
+]
+goals = [
+  { id = "archive", description = "Vedere l'Archivio di nuovo aperto prima di morire" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Avanti, avanti. Kit dice che qualcuno è piovuto dal cielo nell'orzo di Dunstan. Mi aspettavo qualcuno di più alto.",
+    "Da Saltmere? Sul mare? Siediti. Mio padre aveva un amico di Saltmere, quarant'anni fa. Dicono che arrivò proprio come te: una luce, un cielo pieno di rune, e poi l'erba.",
+    "Ecco quello che so. A nord del fiume c'è l'Archivio Sommerso. Gli scribi che lo costruirono scrissero tutto ciò che sapevano sulle rune, e sulle strade che uniscono i luoghi.",
+    "Se in questo mondo c'è qualcosa che può mostrarti la via di casa, è laggiù. Ma la porta risponde solo a LUX, la runa della luce.",
+    "La nostra cappella custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+  ],
+]
+choices = [
+  { text = "E l'altro marinaio, come è tornato a casa?" },
+  { text = "Grazie. Vado a cercare Maelis." },
+]
+
+[npc.nodes.jonas]
+say = [
+  [
+    "Jonas? Nessuno sa se ci sia riuscito. Una primavera partì verso est con una bisaccia piena di mappe e un gran sorriso, e non scrisse mai più.",
+    "Nell, quella dello stagno, lo conosceva meglio di chiunque. A quei tempi era lei a guidare il traghetto. Chiedi a lei, se è in vena di chiacchiere.",
+  ],
+]
+
+[npc.nodes.bye]
+say = [
+  [
+    "Occhio ai rovospini lungo la strada. E torna a raccontare a un vecchio quello che trovi.",
+  ],
+]
+
+[npc.nodes.reminder_oswin]
+say = [
+  [
+    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. La cappella è l'edificio di pietra a nord-est della piazza.",
+    "E cerca Oswin vicino ai campi. Due lame sono meglio di una, e la sua è l'unica che abbiamo.",
+  ],
+  [
+    "Là fuori ti servirà compagnia. Oswin è vicino all'orzo, a fulminare le siepi con lo sguardo. Aiuta lui e lui aiuterà te.",
+  ],
+]
+
+[npc.nodes.reminder]
+say = [
+  [
+    "La porta dell'Archivio vuole LUX, e la Pietra della Lanterna ce l'ha Maelis. Comincia dalla cappella.",
+  ],
+  [
+    "Mappe dappertutto, e nemmeno una che mostri Saltmere. Ho controllato. Mi dispiace.",
+  ],
+  [
+    "Prima di andare in qualche posto buio, prendi un filo del ritorno da Pell. Un vecchio consiglio, ma vale ancora.",
+  ],
+]
+
+[npc.nodes.lantern]
+say = [
+  [
+    "Maelis ha riavuto la sua pietra. A mezzogiorno la campana della cappella ha suonato per la prima volta da una settimana.",
+    "Allora la strada è aperta. A nord, oltre il ponte, fino alle rovine sulla collina. Se quello studioso è ancora accampato davanti alla porta, diventerà insopportabile.",
+  ],
+]
+
+[npc.nodes.door_open]
+say = [
+  [
+    "Si è aperta? Per te? Sono quarant'anni che aspetto di sentirlo dire.",
+    "Vai con prudenza. Gli scribi hanno sommerso quel posto per un motivo. Ciò che proteggeva i loro libri forse non sa distinguere un ladro da un ospite.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "Il Primo Foglio. Una volta ho tenuto in mano la copia di una copia di un suo schizzo, e mi tremavano le mani. Tu hai riportato quello vero fuori dal buio.",
+    "Quando partirai verso est, e partirai, alla Valle mancherai. Fino ad allora, questa è anche casa tua.",
+  ],
+  [
+    "Dicono che il traghetto ripartirà quando il fiume si calmerà. Il fiume scorre verso est, fino alla costa, e sulla costa ci sono le navi. Un passo alla volta, viandante.",
+  ],
+]
+
+[[npc]]
+id = "oswin"
+name = "Oswin"
+occupation = "Sergente della milizia di Thornwick"
+knows = [
+  "I rovospini stanno devastando l'orzo.",
+  "La pietra muschiosa a sud della torre di guardia non si muove da vent'anni.",
+]
+schedule = [
+  { activity = "sorveglia i campi" },
+  { activity = "sorveglia i campi, di malumore" },
+]
+goals = [
+  { id = "barley", description = "Salvare il raccolto d'orzo" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Occhio alla staccionata. Se sei tu la persona piovuta dal cielo, il tuo atterraggio è finito nell'orzo di Dunstan, e i rovospini hanno completato l'opera.",
+    "Oswin. Sergente della milizia di Thornwick, che poi sarei io, una campana e un elenco di nomi molto vecchio.",
+    "Quelle bestie devastano i campi più in fretta di quanto riesca a inseguirle, e il mio ginocchio non è più quello di una volta. Sfoltiamoli insieme: tre, là fuori nella Valle.",
+  ],
+]
+choices = [
+  { text = "Ci penso io." },
+  { text = "Non adesso." },
+]
+
+[npc.nodes.again]
+say = [
+  [
+    "Di nuovo qui? I rovospini non se ne sono andati. Tre, là fuori nella Valle. Ci stai?",
+  ],
+]
+choices = [
+  { text = "Ci sto." },
+  { text = "Non ancora." },
+]
+
+[npc.nodes.accept]
+say = [
+  [
+    "Bene. Gli piacciono l'erba alta e i campi a est della strada del ponte. Porta delle erbe, se ne hai: i rovospini scalciano come muli.",
+    "Torna quando ne avrai sistemati tre. Avrò una proposta da farti.",
+  ],
+]
+
+[npc.nodes.decline]
+say = [
+  [
+    "Fai come vuoi. I rovospini non vanno da nessuna parte. E nemmeno io.",
+  ],
+]
+
+[npc.nodes.progress]
+say = [
+  [
+    "Tre rovospini. Erba alta, campi, ovunque ci sia orzo. Vai, alla staccionata ci penso io.",
+  ],
+  [
+    "Se uno ti carica, fatti da parte. Se non puoi farti da parte, colpiscilo sul muso. Questo è tutto il mio addestramento.",
+  ],
+]
+
+[npc.nodes.done]
+say = [
+  [
+    "Tre! Ho sentito gli strilli fin da qui. Combatti come chi ha fretta di arrivare da qualche parte.",
+    "Hal mi ha detto perché sei qui. L'Archivio, la Pietra della Lanterna, tutto quanto. Senza compagnia non andrai lontano, e io sto a questa staccionata da troppo tempo.",
+    "Allora. Se ti va bene un vecchio sergente col ginocchio malandato, vengo con te.",
+  ],
+]
+
+[[npc]]
+id = "dunstan"
+name = "Dunstan"
+occupation = "Coltivatore d'orzo"
+knows = [
+  "Di notte i fuochi fatui risalgono i fossi.",
+  "Il giorno della Lanterna pioverà.",
+]
+schedule = [
+  { activity = "lavora il campo" },
+  { activity = "tiene d'occhio i fuochi fatui" },
+]
+
+[npc.nodes.blight_offer]
+say = [
+  [
+    "Vedi quel grigio sugli steli? Ruggine. In una settimana si prende tutto il campo est.",
+    "Un impiastro di radicamara la ferma, mia nonna ci giurava. Due radici basterebbero. Le vende Pell, oppure crescono selvatiche lungo il fiume.",
+  ],
+]
+choices = [
+  { text = "Te ne porto due." },
+  { text = "Mi dispiace, non posso." },
+]
+
+[npc.nodes.blight_progress]
+say = [
+  [
+    "Due radicamare. Più in fretta che puoi, prima che arrivi al campo ovest.",
+  ],
+]
+
+[npc.nodes.blight_done]
+say = [
+  [
+    "Proprio questa. Puzza di scarpone, ma fa miracoli. Tieni, per il disturbo.",
+  ],
+]
+
+[npc.nodes.gift]
+say = [
+  [
+    "Oswin dice che voi due avete messo in fuga un branco intero di rovospini. Tieni, prendi queste. Le ho coltivate io, lungo il fosso.",
+  ],
+]
+
+[npc.nodes.night]
+say = [
+  [
+    "Dovrei essere a casa. Ma non riesco a dormire con i fuochi fatui in giro. Risalgono il fosso come lanterne che nessuno tiene in mano.",
+  ],
+  [
+    "Ai fuochi fatui non piace l'acqua, diceva mia nonna. Chissà come l'aveva scoperto.",
+  ],
+]
+
+[npc.nodes.day]
+say = [
+  [
+    "Ah, la persona caduta nel mio orzo. Nessun danno, era già tutto schiacciato. Rovospini.",
+  ],
+  [
+    "Dicono che pioverà il giorno della Lanterna. All'orzo piace la pioggia. A me piace l'orzo.",
+  ],
+  [
+    "Guarda dove metti i piedi. Quello è il pane dell'anno prossimo.",
+  ],
+]
+
+[[npc]]
+id = "hesper"
+name = "Hesper"
+occupation = "Pastora"
+knows = ["I lupi spinosi restano ai margini dei boschi e nel Bosco Cavo."]
+
+[npc.nodes.bounty_offer]
+say = [
+  [
+    "Sono tornati. Non gli stessi lupi, a quelli ci hai pensato tu. Un branco nuovo, più grosso, su al pascolo alto.",
+    "Stavolta posso pagare. Ottanta monete d'oro se li disperdi prima che trovino l'ovile.",
+  ],
+]
+choices = [
+  { text = "Consideralo fatto." },
+  { text = "Stavolta no." },
+]
+
+[npc.nodes.bounty_progress]
+say = [
+  [
+    "Tre del branco dovrebbero bastare. Gli altri scapperanno sulle colline.",
+  ],
+]
+
+[npc.nodes.bounty_done]
+say = [
+  [
+    "Stanotte lassù è tutto tranquillo. Sento di nuovo i campanacci. Tieni, come promesso.",
+  ],
+]
+
+[npc.nodes.busy]
+say = [
+  [
+    "Non ora, tesoro. Ho la testa ai lupi.",
+  ],
+  [
+    "Quattro pecore questo mese. Quattro. Se vedi un lupo con la corteccia al posto del pelo, salutamelo con qualcosa di appuntito.",
+  ],
+]
+
+[npc.nodes.offer]
+say = [
+  [
+    "Hai l'aria di chi sa usare quell'arma. Bene.",
+    "I lupi spinosi mi hanno preso quattro pecore questo mese. Escono dai boschi ai margini della Valle, grigi come corteccia vecchia, con le spine lungo la schiena.",
+    "Tre. Non chiedo altro. Così il gregge potrà dormire, e io pure.",
+  ],
+]
+choices = [
+  { text = "Lascia fare a me." },
+  { text = "Adesso non posso." },
+]
+
+[npc.nodes.accept]
+say = [
+  [
+    "Grazie. Nella Valle aperta sono rari, nei boschi sono di più. E poi c'è il Bosco Cavo, oltre la pietra muschiosa, se qualcuno riuscisse a entrarci.",
+  ],
+]
+
+[npc.nodes.progress]
+say = [
+  [
+    "Tre lupi spinosi. Ai margini dei boschi, a nord e a est. Non lasciarli ululare: un lupo che ulula morde più forte.",
+  ],
+]
+
+[npc.nodes.done]
+say = [
+  [
+    "Ce l'hai fatta? Tutti e tre? Oh, vieni qui.",
+    "Di oro ne ho poco, ma qualcosa c'è, e questo amuleto l'avevo intrecciato per mio marito, prima che decidesse che non gli serviva. Prendilo. Tiene lontano il veleno.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "Le pecore sono di nuovo grasse e stupide. Non sono mai stata così felice di dirlo.",
+  ],
+]
+
+[[npc]]
+id = "kit"
+name = "Kit"
+occupation = "Esplorazione (incarico autoassegnato)"
+knows = [
+  "C'è un buco nella siepe dietro la cappella.",
+  "La persona straniera è caduta dal cielo nell'orzo di Dunstan.",
+]
+schedule = [
+  { activity = "gioca vicino al pozzo" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Sei la persona del cielo? Ha fatto male? Puoi rifarlo? Posso guardare?",
+    "Io so tutti i segreti di Thornwick. TUTTI. Ma i segreti si pagano.",
+    "Una piuma di beccorame. Sono luccicanti, e la mamma non mi lascia salire sulla torre a prenderne una.",
+  ],
+]
+
+[npc.nodes.deal]
+say = [
+  [
+    "Mi hai portato una piuma di beccorame? I segreti non sono gratis, sai.",
+  ],
+]
+choices = [
+  { text = "Ecco una piuma di rame." },
+  { text = "Non ancora." },
+]
+
+[npc.nodes.secret]
+say = [
+  [
+    "È TROPPO luccicante. Va bene. Va bene. Ascolta.",
+    "Dietro la cappella c'è una siepe con un buco. Bisogna strisciare un po'. L'ho appena allargato apposta per te.",
+    "Lì dietro c'è un vecchio vaso con dentro qualcosa. Io non posso toccarlo. Tu sì, credo.",
+  ],
+]
+
+[npc.nodes.later]
+say = [
+  [
+    "I beccorame stanno sui pali delle staccionate e sulla vecchia torre. Beccano. Tanto.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "L'hai trovato? Non dirlo a nessuno. Adesso è il nostro segreto.",
+  ],
+  [
+    "Da grande anch'io voglio cadere dal cielo.",
+  ],
+]
+
+[[npc]]
+id = "rook"
+name = "Rook"
+occupation = "Guardia della porta (giorno)"
+knows = [
+  "Suo figlio ha la tosse da cantina.",
+  "Per l'impiastro di Fenn servono cappelli di cupofungo.",
+]
+schedule = [
+  { activity = "sorveglia la porta" },
+]
+goals = [
+  { id = "son", description = "Trovare una medicina per suo figlio" },
+]
+
+[npc.nodes.bounty_offer]
+say = [
+  [
+    "Hai sentito? I Fangorotti nei granai, sfacciati come niente. Mezzo carro sparito.",
+    "La milizia siamo io, Oswin e un forcone. Ci sono novanta monete d'oro per te se li sfoltisci sulla strada per i Cunicoli.",
+  ],
+]
+choices = [
+  { text = "Me ne occupo io." },
+  { text = "Non ora." },
+]
+
+[npc.nodes.bounty_progress]
+say = [
+  [
+    "Quattro dovrebbero bastare a dare una lezione agli altri. Salgono dalla strada est al tramonto.",
+  ],
+]
+
+[npc.nodes.bounty_done]
+say = [
+  [
+    "Quattro? Ci penseranno due volte prima di tornare. Tieni, il villaggio ha fatto una colletta.",
+  ],
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Alt! Cioè, no. Prosegui pure. Dovrei dirlo solo ai goblin.",
+    "Scusa. È stata una settimana lunga. Il mio ragazzo ha la tosse da cantina, e Fratello Fenn dice che può fargli un impiastro se gli procurano tre cappelli di cupofungo.",
+    "Io non posso lasciare la porta, e nessun altro si avvicina ai cupofunghi. Ti fanno addormentare, sai.",
+  ],
+]
+choices = [
+  { text = "Te li trovo io." },
+  { text = "Scusa, non ora." },
+]
+
+[npc.nodes.accept]
+say = [
+  [
+    "Sei una brava persona. I cupofunghi crescono all'ombra, dove c'è umido: nella Valle ce n'è qualcuno, e ho sentito che giù nei cunicoli dei goblin ce ne sono di più.",
+  ],
+]
+
+[npc.nodes.no]
+say = [
+  [
+    "No, certo. Fai attenzione per strada.",
+  ],
+]
+
+[npc.nodes.progress]
+say = [
+  [
+    "Tre cappelli di cupofungo. Se uno ti soffia addosso e ti viene sonno, colpiscilo prima di sdraiarti.",
+  ],
+]
+
+[npc.nodes.done]
+say = [
+  [
+    "Tre cappelli! Fenn avrà l'impiastro pronto per cena. Il mio ragazzo ti ringrazia. Io ti ringrazio. Tieni, questo cappello tanto a me va piccolo.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "Il ragazzo tossisce già di meno. Grazie, davvero.",
+  ],
+  [
+    "Alla porta è tutto tranquillo. Tranquillo va bene.",
+  ],
+]
+
+[[npc]]
+id = "wynne"
+name = "Wynne"
+occupation = "Guardia della porta (notte)"
+knows = [
+  "La Madreradice del Bosco Cavo si sveglia solo dopo il tramonto.",
+  "I fuochi fatui non superano le lanterne.",
+]
+schedule = [
+  { activity = "fa la ronda notturna" },
+]
+
+[npc.nodes.watch]
+say = [
+  [
+    "Turno di notte. I fuochi fatui non superano le lanterne, ma al posto tuo resterei al chiuso.",
+  ],
+  [
+    "Mia nonna dice che nel Bosco Cavo c'è lo spirito di un ceppo che si sveglia solo col buio. Nessuno ci entra più da quando la pietra muschiosa è rotolata in mezzo al sentiero.",
+  ],
+  [
+    "I fuochi fatui della palude odiano l'acqua. Se ne spruzzi uno, si offende. Poi ti brucia. Ma prima si offende.",
+  ],
+]
+
+[[npc]]
+id = "nell"
+name = "Nell"
+occupation = "Traghettatrice in pensione"
+knows = [
+  "Quarant'anni fa traghettava ogni mattina Jonas Merrow, il Leggimaree, dall'altra parte del fiume.",
+  "Le pagine del suo diario sono sparse per la Valle.",
+]
+schedule = [
+  { activity = "siede vicino allo stagno" },
+]
+goals = [
+  { id = "pages", description = "Leggere la fine del diario di Jonas" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Hai il mare nella voce. Saltmere? Lo immaginavo.",
+    "Quarant'anni fa un ragazzo di Saltmere è caduto nella Valle, proprio come te. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Scriveva tutto. Quando se n'è andato, le pagine sono finite sparse per la Valle. Le ha nascoste, o le ha perse: con Jonas non si capiva mai. Io ne ho tenuta una.",
+    "Prendila. Se trovi le altre, portamele. Vorrei leggere la sua fine prima di arrivare alla mia.",
+  ],
+]
+
+[npc.nodes.progress]
+say = [
+  [
+    "Andava dappertutto. Il bosco a nord, i cunicoli dei goblin, l'Archivio. E le sue mappe le teneva il padre di Hal. Hal non butta mai via niente.",
+  ],
+  [
+    "Parlava di un ceppo nel Bosco Cavo che di notte gli parlava. Pensavo mi prendesse in giro. Jonas prendeva in giro tutti.",
+  ],
+  [
+    "Quante ne hai trovate? Fai con calma. Ho aspettato quarant'anni.",
+  ],
+]
+
+[npc.nodes.complete]
+say = [
+  [
+    "Tutte e sei. Oh. Oh, Jonas.",
+    "'Se non torno, date questa al prossimo che arriverà dal mare.' Lo sapeva. Quello sciocco sapeva che qualcuno sarebbe arrivato.",
+    "Tieni le pagine. Ormai sono più tue che mie. Ma prendi anche questa. Era sua. Me l'ha lasciata la mattina che è partito verso est, e ha detto che sarebbe tornato a riprenderla.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  [
+    "Ogni notte le rileggo a memoria. Scriveva come parlava: troppo in fretta e pieno di speranza.",
+  ],
+  [
+    "Quando arrivi a casa, guarda il mare anche per me. Digli che Nell dice che è in ritardo.",
+  ],
+]
+
+[[npc]]
+id = "tamsin"
+name = "Tamsin"
+occupation = "Cantastorie itinerante"
+knows = [
+  "La pietra muschiosa a sud della torre di guardia si sposta per chi è forte, o per chi pronuncia TERRA.",
+  "L'Archivio nasconde stanze dietro i muri crepati.",
+  "I cunicoli dei goblin hanno un passaggio stretto che sbuca vicino all'ingresso.",
+]
+schedule = [
+  { activity = "suona per strada vicino alla statua" },
+  { activity = "suona per la sala" },
+]
+
+[npc.nodes.day]
+say = [
+  [
+    "Ehi, tu che passi! Fermati, resta, ascolta. O almeno lascia una moneta, che il liuto ha fame.",
+  ],
+  [
+    "Buongiorno! Sto scrivendo una canzone su di te. Per ora fa rimare 'cuore' con 'amore'. Dammi una mano.",
+  ],
+]
+choices = [
+  { text = "Suona qualcosa." },
+  { text = "Hai sentito qualche voce in giro?" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.night]
+say = [
+  [
+    "Prendi uno sgabello! Stanotte il pubblico è scarso, ma paga in tonico.",
+  ],
+  [
+    "Buonasera, stella cadente. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
+  ],
+]
+choices = [
+  { text = "Suona qualcosa." },
+  { text = "Hai sentito qualche voce in giro?" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.songs]
+say = [
+  [
+    "Tamsin pizzica una melodia lenta:",
+    "'Orzo alto, orzo biondo, / pane ai bimbi e birra al nonno tondo, / semina al Disgelo e mieti al Raccolto, / e prega che un rovospino non l'abbia già colto.'",
+  ],
+  [
+    "Tamsin canta piano:",
+    "'Gli scribi scesero giù coi libri in mano, / chiusero la porta con un lume arcano, / poi il fiume la coprì e l'erba crebbe sul colle, / e per cent'anni a bussare nessuno più volle.'",
+  ],
+  [
+    "Tamsin strimpella qualcosa di allegro:",
+    "'Oh, venne il Leggimaree su un'onda lucente, / e notte e dì la Valle disegnò, instancabilmente, / poi a est se ne andò, col fagotto e un sorriso, / e la Valle ancora aspetta di rivederne il viso.'",
+  ],
+  [
+    "Tamsin sorride e attacca una giga:",
+    "'Re Pentolone siede su un trono di sacchetti, / con un mestolo per spada e la corona a pezzetti, / ti ruba gli stivali, ti ruba il campanone, / e se canti bene, ti ruba pure la canzone.'",
+  ],
+]
+
+[npc.nodes.after_song]
+say = [
+  [
+    "Grazie, grazie. Le monete nel cappello, i complimenti all'orecchio.",
+  ],
+]
+
+[npc.nodes.rumours]
+say = [
+  [
+    "Dicono che la pietra muschiosa oltre la torre di guardia si sposti per chi è forte. O per chi sa chiederglielo nella lingua giusta. Terra, direi io.",
+  ],
+  [
+    "Il padre del vecchio Hal custodiva le mappe del Leggimaree, e in casa di Hal ci sono più libri che muri. Se cercassi qualcosa di antico, guarderei sui suoi scaffali.",
+  ],
+  [
+    "L'Archivio? Gli scribi adoravano le stanze segrete. Cerca i muri con una crepa sottile come un capello. Non sono mai solo crepe.",
+  ],
+  [
+    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. È il genere di informazione da goblin di cui mi fido.",
+  ],
+  [
+    "Il Bosco Cavo si sveglia solo col buio. Non è una metafora. È proprio questo il problema.",
+  ],
+]
+
+[npc.nodes.bye]
+say = [
+  [
+    "Buona strada, stella cadente.",
+  ],
+]
+
+[[npc]]
+id = "villager_ada"
+name = "Ada"
+occupation = "Tessitrice"
+knows = ["La statua in piazza raffigura una scriba dell'Archivio."]
+
+[npc.nodes.chat]
+say = [
+  [
+    "La statua in piazza è una degli antichi scribi. Al raccolto le lasciamo dell'orzo ai piedi. Nessuno si ricorda perché. È che non farlo sembra scortese.",
+  ],
+  [
+    "Hai un modo buffo di parlare. Buffo in senso buono. Come se ci fosse dentro il vento.",
+  ],
+  [
+    "Se vuoi una giubba come si deve, Brannock lavora bene il cuoio, ma tira sul prezzo. Gli piace.",
+  ],
+]
+
+[npc.nodes.bell]
+say = [
+  [
+    "La campana della cappella ha suonato a mezzogiorno, per la prima volta in una settimana! Maelis deve aver riavuto la sua pietra. C'entri qualcosa tu, vero?",
+  ],
+]
+
+[[npc]]
+id = "villager_bram"
+name = "Bram"
+occupation = "Mugnaio in pensione"
+knows = ["La vecchia guarnigione ha chiuso vent'anni fa."]
+
+[npc.nodes.kettle]
+say = [
+  [
+    "Dicono che hai buttato giù Re Pentolone dai suoi sacchi. Hai visto un paiolo là dentro? Di rame, ammaccato sul lato sinistro, col manico aggiustato col fil di ferro?",
+    "No? Pazienza. Ne comprerò uno nuovo. Non lo farò, ma lo dirò.",
+  ],
+  [
+    "Da quando hai fatto visita al loro re, i Fangorotti stanno zitti come topi. Topi che mi devono un paiolo.",
+  ],
+]
+
+[npc.nodes.day]
+say = [
+  [
+    "Quand'ero giovane la guarnigione aveva quaranta soldati. Adesso c'è Oswin. A dire il vero, Oswin ne vale una quarantina.",
+  ],
+  [
+    "I Fangorotti mi hanno preso il paiolo buono. Il mio paiolo BUONO. Se vedi un goblin con un paiolo in testa, è mio.",
+  ],
+]
+
+[npc.nodes.night]
+say = [
+  [
+    "Un altro giro? No? Allora ce n'è di più per me.",
+  ],
+  [
+    "La canzone di Tamsin su Re Pentolone è ingiusta coi goblin. Però fa ridere.",
+  ],
+]
+
+[[npc]]
+id = "marta"
+name = "Marta"
+occupation = "Locandiera dell'Orzo e la Campana"
+knows = [
+  "La strada a est verso la costa è chiusa finché il fiume è in piena.",
+]
+
+[npc.nodes.inn_hero]
+say = [
+  [
+    "Ecco chi ha fatto un giro sotto la collina e ne ha riportato un libro più vecchio del villaggio. Siediti. Dodici monete d'oro, e il brodo lo offro io.",
+  ],
+  [
+    "Mezza sala vuole offrirti da bere e l'altra metà vuole sentire del Guardiano. Prima un letto? Dodici monete d'oro.",
+  ],
+]
+
+[npc.nodes.inn]
+say = [
+  [
+    "Benvenuti all'Orzo e la Campana. Un letto costa dodici monete d'oro, brodo compreso. Ti riposi?",
+  ],
+  [
+    "Di nuovo qui! Dodici monete d'oro per un letto e una scodella. Mi sa che ti servono tutti e due.",
+  ],
+  [
+    "Occhio al gradino, è più vecchio di me. Un letto per la notte?",
+  ],
+  [
+    "La strada della costa? Parte dal traghetto, e il traghetto non va finché il fiume non cala. Una volta lo portava Nell: lei saprà quando.",
+    "Intanto, un letto costa dodici monete d'oro, brodo compreso.",
+  ],
+]
+
+[[npc]]
+id = "pell"
+name = "Pell"
+occupation = "Bottegaio, provviste"
+knows = ["Gli è caduta una cassa dal carro vicino al ponte sul fiume."]
+
+[npc.nodes.shop]
+say = [
+  [
+    "Erbe, tonici, rimedi e qualche cosa che preferisco non spiegare. Cosa ti serve?",
+  ],
+  [
+    "Benvenuti, benvenuti. È tutto fresco, tranne le cose che devono essere vecchie.",
+  ],
+]
+choices = [
+  { text = "Fammi vedere la merce." },
+  { text = "Sembri preoccupato." },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.crate]
+say = [
+  [
+    "Preoccupato? Io? Be'. Tornando dal ponte mi è caduta una cassa dal carro, e quando me ne sono accorto ero già a metà strada.",
+    "Dentro ci sono le mie bottiglie buone. È da qualche parte sulla riva sud, a est del ponte. Se la trovi, saprò ricompensarti.",
+  ],
+]
+
+[npc.nodes.shop_cool]
+say = [
+  [
+    "Ah. Sei tu. La bottega è aperta, la bottega è sempre aperta. Cosa ti serve?",
+  ],
+  [
+    "Fenn mi ringrazia per l'olio ogni volta che passo davanti alla cappella. Ogni volta. Compri qualcosa?",
+  ],
+]
+choices = [
+  { text = "Fammi vedere la merce." },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.crate_back]
+say = [
+  [
+    "La mia cassa! Dammela qua, da brava persona. Piano, piano, che lì dentro ci sono delle bottiglie.",
+  ],
+]
+
+[npc.nodes.crate_look]
+say = [
+  [
+    "Il coperchio è scivolato. Nella paglia ci sono sei bottiglie d'olio per lampade, e su ognuna è impressa una piccola lanterna: il marchio della cappella.",
+  ],
+]
+choices = [
+  { text = "Ecco qua." },
+  { text = "Queste bottiglie sono della cappella." },
+]
+
+[npc.nodes.crate_paid]
+say = [
+  [
+    "E niente di rotto. Sei un tesoro. Tieni, prendi questi, e qualcosa per il disturbo.",
+  ],
+]
+
+[npc.nodes.crate_chapel]
+say = [
+  [
+    "Della cappella? Le ho comprate da un calderaio sulla strada del ponte, in modo onesto e regolare. A poco, bada. A pochissimo.",
+    "Oh. Oh, quei ladruncoli. I Fangorotti si sono presi l'olio della cappella insieme alla Pietra, vero?",
+    "E va bene. Portala a Fenn. Non voglio che si dica che Pell rivende alla cappella il suo stesso olio.",
+  ],
+]
+
+[npc.nodes.bye]
+say = [
+  [
+    "Torna presto. E porta soldi.",
+  ],
+]
+
+[[npc]]
+id = "brannock"
+name = "Brannock"
+occupation = "Fabbro"
+knows = [
+  "Le sentinelle arrugginite dell'Archivio sono vecchie armature come quelle della guarnigione, mosse dalle rune.",
+]
+
+[npc.nodes.forge]
+say = [
+  [
+    "Acciaio, cuoio e legno, tutto lavoro onesto. Occhio all'incudine.",
+  ],
+  [
+    "Vuoi una lama? Di lame ne ho. Vuoi un discorso? Vai da Hal.",
+  ],
+]
+choices = [
+  { text = "Fammi vedere il tuo lavoro." },
+  { text = "Cosa sai dell'Archivio?" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.archive]
+say = [
+  [
+    "Mio nonno diceva che laggiù ci sono armature che camminano da sole. Lavoro antico, più vecchio della guarnigione. Acciaio buono, finito in ruggine.",
+    "È l'acqua che batte la ruggine. Ricordatelo, se una di quelle ti viene addosso.",
+  ],
+]
+
+[npc.nodes.bye]
+say = [
+  [
+    "Tieni il filo asciutto.",
+  ],
+]
+
+[[npc]]
+id = "maelis"
+name = "Maelis"
+occupation = "Custode della Cappella della Lanterna"
+knows = [
+  "I Fangorotti hanno rubato la Pietra della Lanterna tre notti fa.",
+  "La porta dell'Archivio risponde a LUX.",
+]
+schedule = [
+  { activity = "si prende cura dell'altare" },
+]
+goals = [
+  { id = "stone", description = "Recuperare la Pietra della Lanterna" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Benvenuti nella Cappella della Lanterna. Se hai bisogno di cure, ci penserà Fratello Fenn.",
+    "Vieni dal mare, vero? Ti manda Hal, per la pietra. Vorrei avere notizie migliori.",
+    "Tre notti fa i Fangorotti sono entrati dalla finestra e hanno preso la Pietra della Lanterna dall'altare. Nove anni l'ho custodita. Nove anni, e sono bastati tre goblin con un sacco.",
+    "I loro cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. Non posso lasciare di nuovo la cappella incustodita. Ma se mi riporti la pietra, quella porta la aprirò con te, di persona.",
+  ],
+]
+
+[npc.nodes.progress]
+say = [
+  [
+    "I cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. I Fangorotti odiano il vento, e chiunque non sia un Fangorotto.",
+  ],
+  [
+    "Ti prego, fai attenzione. Una pietra si può ritrovare. Una persona no.",
+  ],
+]
+
+[npc.nodes.returned]
+say = [
+  [
+    "Quella luce. L'hai trovata. L'hai trovata davvero.",
+    "Dammela un momento. Vedi la runa là dentro? È LUX. Guardala, guardala davvero, e pronunciala con me.",
+    "Ecco. Ora lei conosce te, e tu conosci lei.",
+    "Fenn può badare alla cappella. Ho custodito questa pietra per nove anni: non la perdo di vista proprio adesso. Vengo con te.",
+  ],
+]
+
+[[npc]]
+id = "fenn"
+name = "Fratello Fenn"
+occupation = "Accolito e guaritore della cappella"
+knows = ["Un impiastro di cappelli di Cupofungo fa passare la tosse da cantina."]
+
+[npc.nodes.heal]
+say = [
+  [
+    "Pace, viandante. La cappella risana ciò che la strada spezza. Una piccola offerta, se puoi permettertela.",
+  ],
+  [
+    "Ferite? Veleno? Di peggio? Siediti. Vediamo cosa può fare VITA.",
+  ],
+]
+
+[npc.nodes.oil]
+say = [
+  [
+    "Olio per lampade, con sopra la nostra lanterna? I Fangorotti se l'erano portato via la stessa notte della Pietra. Da allora bruciamo sego, e tutta la cappella puzza di montone.",
+    "Grazie. Maelis vorrà sapere chi l'ha riportato a casa. Prendi queste: rugiada raccolta sotto la lampada dell'altare, la migliore che abbiamo.",
+  ],
+]
+
+[npc.nodes.rook]
+say = [
+  [
+    "Il figlio di Rook? Sì, tre cappelli di Cupofungo e al resto penso io. Dalli a Rook: vorrà portarmeli lui stesso.",
+  ],
+]
+
+[[npc]]
+id = "corvin"
+name = "Corvin"
+occupation = "Studioso delle rune"
+knows = [
+  "La porta dell'Archivio è una serratura LUX.",
+  "La scrittura d'ombra della porta è in UMBRA.",
+]
+schedule = [
+  { activity = "studia la porta" },
+]
+goals = [
+  { id = "door", description = "Superare la porta dell'Archivio" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Oh! Una persona. Non un goblin. Salve! Corvin, del Collegium di... be', non importa, è lontanissimo.",
+    "Sto studiando questa porta. È una serratura LUX. Un lavoro splendido. Gli scribi l'hanno costruita in modo che solo chi porta una vera luce possa aprirla.",
+    "Ho una teoria su dove sia custodita quella luce: la cappella di Thornwick ha una pietra con dentro LUX. Mi dicono che è stata rubata, il che, francamente, è tipico della mia fortuna.",
+  ],
+]
+
+[npc.nodes.waiting]
+say = [
+  [
+    "LUX. La porta vuole LUX. Ho provato con le candele, con uno specchio e con una canzone molto volgare. Niente.",
+  ],
+  [
+    "Se trovi la Pietra della Lanterna, vieni subito qui. Ti prego. È un mese che mangio fagioli freddi.",
+  ],
+  [
+    "Lo sapevi che un tempo il cortile era un giardino di lettura? Sotto il muschio ci sono delle aiuole. Probabilmente. Sto estrapolando.",
+  ],
+]
+
+[npc.nodes.ready]
+say = [
+  [
+    "Ma quella è... la pietra brilla! Mettiti davanti alla porta. Su, su!",
+  ],
+]
+
+[[npc]]
+id = "quill"
+name = "Quill"
+occupation = "Mercante ambulante"
+knows = ["Le voci corrono in fretta quando una vecchia porta comincia a brillare."]
+
+[npc.nodes.wares]
+say = [
+  [
+    "Le voci corrono in fretta quando una vecchia porta comincia a brillare. Merci ambulanti di Quill, al tuo servizio. Roba fine per pazzi coraggiosi, e lo dico con affetto.",
+  ],
+  [
+    "Torni per il bis? Tutto quello che vedi ha fatto tanta strada, e io pure.",
+  ],
+]

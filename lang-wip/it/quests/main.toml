@@ -1,0 +1,29 @@
+# Italiano, sopra data/quests/main.toml. Solo id e testi: il resto viene dal file inglese.
+[[quest]]
+id = "sunken_archive"
+title = "L'Archivio Sommerso"
+description = "L'anziano Hal crede che l'Archivio Sommerso, a nord del fiume, custodisca il Primo Foglio del Codice, che potrebbe indicare la strada per tornare a Saltmere. La sua porta risponde solo alla runa LUX."
+objectives = [
+  { id = "light", text = "Trova un modo per risvegliare la porta dell'Archivio" },
+  { id = "door", text = "Apri la porta nera" },
+  { id = "warden", text = "Sconfiggi il Guardiano dell'Archivio" },
+  { id = "leaf", text = "Prendi il Primo Foglio del Codice" },
+]
+
+[[quest]]
+id = "lantern_stone"
+title = "La Pietra della Lanterna"
+description = "I goblin Fangorotti hanno rubato la Pietra della Lanterna dalla cappella. Maelis crede che l'abbiano portata nei loro cunicoli sotto le colline a sud."
+objectives = [
+  { id = "warren", text = "Trova i Cunicoli dei Fangorotti" },
+  { id = "king", text = "Affronta chi comanda i Fangorotti" },
+  { id = "stone", text = "Recupera la Pietra della Lanterna" },
+]
+
+[[quest]]
+id = "thorns_barley"
+title = "Spine nell'orzo"
+description = "I rovospini stanno devastando l'orzo intorno a Thornwick. Oswin vuole liberarsi di tre di loro prima del raccolto."
+objectives = [
+  { id = "hogs", text = "Sconfiggi i rovospini nella Valle" },
+]
