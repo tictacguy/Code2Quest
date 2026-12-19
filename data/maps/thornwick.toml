@@ -27,12 +27,12 @@ T.#######.*.....::..,..######....T
 T.#o#+#o#.*.....::.kk,.#o##o#..,.T
 T....:::::::::::::..,..::::::....T
 T..,............::...............T
-T,s~~sss........::,....|--------|T
-T.~~~~~~s..,.k..::.....|ffffffff|T
-T.~~~~~~s......L::L....|ffffffff|T
-T.~~~~~~dd:::::::::::::.ffffffff|T
-T.~~~~~~s...,...::.....|ffffffff|T
-T.ssssss........::.....|--------|T
+T,s~~sss........::,.....-----....T
+T.~~~~~~s..,.k..::......fffffff..T
+T.~~~~~~s......L::L....fffffffff.T
+T.~~~~~~dD:::::::::::::.fffffffffT
+T.~~~~~~s...,...::.......fffffff.T
+T.ssssss........::.........fff...T
 T...............::........,......T
 TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 '''
@@ -57,6 +57,7 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 "W" = "wall_stone"
 "b" = "roof_blue_edge"
 "d" = "dock"
+"D" = "dock_shore"
 "f" = "field"
 "k" = "flowerbed"
 "o" = "window"
