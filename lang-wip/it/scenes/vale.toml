@@ -6,7 +6,7 @@ id = "ferry_closed"
 say = [
   [
     "L'approdo del traghetto. Una barca a fondo piatto è legata al palo, mezza piena d'acqua piovana.",
-    "Sopra c'è un'asse inchiodata: TRAGHETTO CHIUSO FINO A QUANDO IL FIUME NON SI CALMA. PER SCENDERE ALLA COSTA: CHIEDERE ALLA LOCANDA.",
+    "Sopra c'è un'asse inchiodata: TRAGHETTO CHIUSO FINCHÉ IL FIUME NON SI CALMA. PER SCENDERE ALLA COSTA: CHIEDERE ALLA LOCANDA.",
     "Il fiume corre veloce e torbido, a est, verso le montagne. Quello che c'è più giù lungo la corrente dovrà aspettare.",
   ],
 ]

@@ -178,7 +178,7 @@ name = "Dunstan"
 occupation = "Coltivatore d'orzo"
 knows = [
   "Di notte i fuochi fatui risalgono i fossi.",
-  "Il giorno della Lanterna pioverà.",
+  "Lanternadì pioverà.",
 ]
 schedule = [
   { activity = "lavora il campo" },
@@ -234,7 +234,7 @@ say = [
     "Ah, la persona caduta nel mio orzo. Nessun danno, era già tutto schiacciato. Rovospini.",
   ],
   [
-    "Dicono che pioverà il giorno della Lanterna. All'orzo piace la pioggia. A me piace l'orzo.",
+    "Dicono che Lanternadì pioverà. All'orzo piace la pioggia. A me piace l'orzo.",
   ],
   [
     "Guarda dove metti i piedi. Quello è il pane dell'anno prossimo.",
