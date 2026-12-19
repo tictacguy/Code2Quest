@@ -30,7 +30,7 @@ T..,............::...............T
 T.ss~~s.........::,....---------.T
 Ts~~~~~s...,.k..::.....|fffffff|.T
 Ts~~~~~~s......L::L....fffffffff.T
-T.s~~~~~dd:::::::::::::.fffffffffT
+T.s~~~~~dD:::::::::::::.fffffffffT
 T.s~~~~~s...,...::.......fffffff.T
 T..s~~ss........::.........fff...T
 T..sss..........::........,......T
@@ -57,6 +57,7 @@ TTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTT
 "W" = "wall_stone"
 "b" = "roof_blue_edge"
 "d" = "dock"
+"D" = "dock_shore"
 "f" = "field"
 "k" = "flowerbed"
 "o" = "window"
