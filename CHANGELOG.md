@@ -7,7 +7,6 @@ What changed in each version, as a player sees it.
 - **English and Italian.** The game starts in your browser's or system's language, and Settings has a Language row to switch at any time. Every line of the story, the menus and the battles is translated.
 - **Evening, night and morning.** Outdoors the colours change through the day: warm at dusk, cool at night with amber pools under lamps and windows, golden at dawn. Each hour moves into the next minute by minute. Your lantern now lights only the dark places.
 - **A new side panel** on the right, with the time, the party's bars and portraits, the current quest, a framed map and buttons you can click.
-- **New creatures for the wider Vale.** Six new kinds wait further from Thornwick: the Burrowtusk in the south hills, the Stiltwader in the mill marsh, the Mossback among the ruins, the Crag Ram and the rare Old Greymane on the high pasture, and the Barkstag on the road to the Hollow Wood. They are tougher the further out you go.
 - **Thornwick in spring**, with lighter cobbles, a wheat field in waving rows held by a fence, and a round pond. The bridge over the Vale river rests on both banks.
 
 ## 0.1.1 (2026-12-18)
