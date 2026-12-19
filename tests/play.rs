@@ -2,7 +2,7 @@
 //! in, frames ticked, no shortcuts into the game state. Then saves, quits and loads again.
 
 use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
-use code2quest::app::{App, Ctx, Mode, ai::AiHost, demo, title};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
@@ -59,7 +59,7 @@ fn settle(app: &mut App) {
     for _ in 0..3000 {
         let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
         match top(app) {
-            "explore" if !walking => return,
+            "explore" if !walking && !app.closing() => return,
             "explore" => {}
             // Dialogue moves on, and a random encounter is fought with the first command.
             "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
@@ -329,8 +329,8 @@ fn a_battle_is_fought_and_won_from_the_menus() {
     };
 
     app.start_battle(vec!["bramblehog".into()], None, None);
-    let q = std::mem::take(&mut app.queue);
-    app.stack.extend(q);
+    // The map goes dark first.
+    ticks(&mut app, BATTLE_FADE_OUT_FRAMES);
     assert_eq!(top(&app), "battle");
     // Fight, first target, confirm; then read the results. Over and over until it ends.
     for _ in 0..2000 {

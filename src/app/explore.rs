@@ -100,7 +100,7 @@ fn try_move(app: &mut App, dir: Dir) {
         Step::Blocked => {}
         Step::Moved => start_walk(s, dir, None),
         Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y))),
-        Step::Exit(m, x, y) => app.warp(&m, x, y),
+        Step::Exit(m, x, y) => app.walk_to(&m, x, y),
         Step::WarpRefused(text) => app.show_lines(vec![text]),
     }
 }
@@ -141,6 +141,7 @@ pub fn tick(app: &mut App) -> Flow {
     let next = s.queued.take().or_else(|| app.held_dir());
     if let Some(d) = next
         && app.queue.is_empty()
+        && !app.closing()
     {
         try_move(app, d);
     }
@@ -151,7 +152,7 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
     if let Some((m, x, y)) = then {
-        app.warp(&m, x, y);
+        app.walk_to(&m, x, y);
         return;
     }
     // Map triggers.
