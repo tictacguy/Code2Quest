@@ -579,6 +579,15 @@ impl Content {
                     err(format!("class {}: unknown starting gear {g}", cl.id));
                 }
             }
+            if let Some(h) = &cl.hair {
+                match self.appearances.iter().find(|a| a.id == *h) {
+                    None => err(format!("class {}: unknown hair {h}", cl.id)),
+                    Some(a) if a.part != "hair" => {
+                        err(format!("class {}: {h} is not a hair colour", cl.id))
+                    }
+                    Some(_) => {}
+                }
+            }
         }
         for s in self.skills.values() {
             for r in &s.runes {

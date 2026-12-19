@@ -173,6 +173,10 @@ pub struct ClassDef {
     /// The hero's sprite in this class; `hero` when not set.
     #[serde(default)]
     pub sprite: Option<String>,
+    /// The hero's hair in this class until the player picks their own: the id of a `hair`
+    /// entry in appearance.toml. The first hair option when not set.
+    #[serde(default)]
+    pub hair: Option<String>,
 }
 
 /// The hero's sprite for a class without one of its own.

@@ -367,6 +367,8 @@ pub struct Create {
     name: String,
     /// Appearance parts in order, with the chosen option index.
     parts: Vec<(String, usize)>,
+    /// The player has changed the hair in the Look step, so the class no longer picks it.
+    hair_touched: bool,
     class: usize,
     background: usize,
     extra: Stats,
@@ -386,6 +388,7 @@ impl Create {
             step: Step::Name,
             name: "Wren".into(),
             parts,
+            hair_touched: false,
             class: 0,
             background: 0,
             extra: Stats::default(),
@@ -410,6 +413,25 @@ impl Create {
                 .find(|(p, _)| p == part)
                 .map_or(0, |(_, i)| *i)
         })
+    }
+
+    /// Until the player has picked their own, the hair follows the chosen class.
+    fn hair_follows_class(&mut self, content: &crate::content::Content) {
+        if self.hair_touched {
+            return;
+        }
+        let Some(want) = content.classes[self.class].hair.as_deref() else {
+            return;
+        };
+        let pick = content
+            .appearances
+            .iter()
+            .filter(|a| a.part == "hair")
+            .position(|a| a.id == want);
+        if let (Some(pick), Some((_, i))) = (pick, self.parts.iter_mut().find(|(p, _)| p == "hair"))
+        {
+            *i = pick;
+        }
     }
 
     fn spent(&self) -> i32 {
@@ -487,16 +509,20 @@ impl Create {
                 let n = Self::options(app, &part).len().max(1);
                 let d = if act == Some(Act::Left) { n - 1 } else { 1 };
                 self.parts[self.cursor].1 = (self.parts[self.cursor].1 + d) % n;
+                self.hair_touched |= part == "hair";
             }
             (Step::Look, Some(Act::Confirm)) => {
                 self.step = Step::Class;
                 self.cursor = 0;
+                self.hair_follows_class(content);
             }
             (Step::Class, Some(Act::Up | Act::Left)) => {
-                self.class = (self.class + content.classes.len() - 1) % content.classes.len()
+                self.class = (self.class + content.classes.len() - 1) % content.classes.len();
+                self.hair_follows_class(content);
             }
             (Step::Class, Some(Act::Down | Act::Right)) => {
-                self.class = (self.class + 1) % content.classes.len()
+                self.class = (self.class + 1) % content.classes.len();
+                self.hair_follows_class(content);
             }
             (Step::Class, Some(Act::Confirm)) => self.step = Step::Background,
             (Step::Background, Some(Act::Up | Act::Left)) if !content.backgrounds.is_empty() => {
