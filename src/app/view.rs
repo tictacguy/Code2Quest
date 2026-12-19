@@ -187,7 +187,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let x1 = (cam_x + cw).div_euclid(TILE);
     let y1 = (cam_y + ch).div_euclid(TILE);
     let win = (x0, y0, x1, y1);
-    let mut painter = super::mapdraw::Painter::new(art, content, f, app.frame);
+    let mut painter =
+        super::mapdraw::Painter::new(art, content, f, app.frame).at_night(g.time.darkness() > 0.0);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
     painter.paint_decals(&mut c, cam_x, cam_y, win);

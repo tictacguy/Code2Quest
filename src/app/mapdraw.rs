@@ -11,7 +11,7 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Autotile, Content, Layer, TileDef};
+use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Palette, Rgb, Sprite};
 use crate::ui::INK;
@@ -51,6 +51,8 @@ fn noise(x: i32, y: i32) -> f32 {
 struct Kind<'a> {
     def: &'a TileDef,
     sprite: Option<&'a Sprite>,
+    /// How `sprite` moves, from its `[anim]` table.
+    anim: Option<&'a Anim>,
     terrain: usize,
     edge: Option<Rgb>,
 }
@@ -66,6 +68,8 @@ pub struct Painter<'a> {
     /// and the tiles row by row.
     grounds: (i32, i32, i32, Vec<Option<usize>>),
     frame: u64,
+    /// Dusk, night and dawn: animations play their night frames.
+    night: bool,
 }
 
 impl<'a> Painter<'a> {
@@ -87,6 +91,7 @@ impl<'a> Painter<'a> {
                 Kind {
                     def,
                     sprite: art.sprite(&def.sprite),
+                    anim: content.anims.get(&def.sprite),
                     terrain,
                     edge: def
                         .edge
@@ -103,7 +108,14 @@ impl<'a> Painter<'a> {
             kinds,
             grounds: (0, 0, 0, Vec::new()),
             frame,
+            night: false,
         }
+    }
+
+    /// Draw the night frames of animations: from dusk to dawn, when lamps and windows are lit.
+    pub fn at_night(mut self, night: bool) -> Self {
+        self.night = night;
+        self
     }
 
     /// The palette scenery is drawn with on this map.
@@ -189,8 +201,23 @@ impl<'a> Painter<'a> {
         self.infer_ground(tx, ty)
     }
 
-    /// A frame for a tile: animation frames by time, variants by place.
+    /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
+    /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
+        self.frame_of(sp, self.content.anims.get(&sp.name), tx, ty)
+    }
+
+    fn frame_of<'s>(
+        &self,
+        sp: &'s Sprite,
+        anim: Option<&Anim>,
+        tx: i32,
+        ty: i32,
+    ) -> &'s crate::render::sprite::Frame {
+        if let Some(a) = anim {
+            let place = || mix(tx as i64, ty as i64, 41);
+            return &sp.frames[a.frame(self.frame, self.night, place)];
+        }
         let n = sp.frames.len();
         if n == 1 {
             return &sp.frames[0];
@@ -203,10 +230,11 @@ impl<'a> Painter<'a> {
     }
 
     fn texel(&self, idx: usize, tx: i32, ty: i32, wx: i32, wy: i32) -> Rgb {
-        let Some(sp) = self.kind(idx).sprite else {
+        let k = self.kind(idx);
+        let Some(sp) = k.sprite else {
             return INK;
         };
-        let f = self.pick(sp, tx, ty);
+        let f = self.frame_of(sp, k.anim, tx, ty);
         let x = wx.rem_euclid(sp.width as i32) as usize;
         let y = wy.rem_euclid(sp.height as i32) as usize;
         f.pixels[y * sp.width + x]
