@@ -21,7 +21,7 @@ foes = ["mudscrap_king", "rootmother"]
 
 [[faction]]
 id = "chapel"
-name = "Chapel of the Lantern"
+name = "The Warmwell"
 kind = "order"
 label = "Order"
 leader = "Maelis"
