@@ -1,7 +1,7 @@
 //! Zones: named parts of a drawn map, each with its own battles. The Vale grows into an open
 //! world where the monsters get stronger the further the party goes.
 
-use code2quest::app::{App, Ctx, Mode, Settings};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Settings};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::field::Field;
@@ -170,8 +170,14 @@ fn a_battle_is_fought_on_its_zone_backdrop_and_at_night_on_its_night_one() {
             g.time.advance_to_hour(h);
         }
         app.begin(g, None);
+        let map = std::mem::take(&mut app.queue);
+        app.stack.extend(map);
         app.start_battle(vec!["rust_sentinel".into()], None, None);
-        match app.queue.last() {
+        // The battle opens once the map has gone dark.
+        for _ in 0..BATTLE_FADE_OUT_FRAMES {
+            app.tick();
+        }
+        match app.stack.last() {
             Some(Mode::Battle(b)) => b.backdrop().to_string(),
             _ => panic!("no battle"),
         }
