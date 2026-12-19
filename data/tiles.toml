@@ -1245,6 +1245,219 @@ color = "foliage-2"
 tall = true
 layer = "object"
 
+# Thornwick: the edge of the wood. forest_floor is ground that blends with grass on its own;
+# the trees, ferns and brambles on it make the edge ragged.
+[[tile]]
+id = "forest_floor"
+sprite = "forest_floor"
+walk = true
+encounter = 1.2
+glyph = ";"
+color = "foliage-1"
+layer = "ground"
+priority = 6
+blend = true
+edge = "i"
+decals = [["leaf", 0.25], ["moss", 0.15], ["mushroom", 0.06], ["tuft_b", 0.1]]
+
+[[tile]]
+id = "forest_b"
+sprite = "tree_c"
+alt = ["tree_a"]
+walk = true
+encounter = 1.5
+glyph = "&"
+color = "canopy-1"
+tall = true
+layer = "object"
+jitter = true
+
+[[tile]]
+id = "pine_b"
+sprite = "pine_b"
+alt = ["pine_a"]
+walk = true
+encounter = 1.5
+glyph = "A"
+color = "pine"
+tall = true
+layer = "object"
+jitter = true
+
+[[tile]]
+id = "fern"
+sprite = "fern"
+walk = true
+encounter = 1.3
+glyph = "\""
+color = "foliage-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "thicket"
+sprite = "thicket"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "canopy-1"
+tall = true
+layer = "object"
+
+# Thornwick's cottages: thatch and grey slate, plaster between timbers.
+[[tile]]
+id = "roof_thatch"
+sprite = "roof_thatch"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "soil-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_thatch_edge"
+sprite = "roof_thatch"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "soil-1"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_slate"
+sprite = "roof_slate"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_slate_edge"
+sprite = "roof_slate"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "stone-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "wall_plaster"
+sprite = "wall_plaster"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "window_flowers"
+sprite = "window_flowers"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "door_round"
+sprite = "door_round"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "woodpile"
+sprite = "woodpile"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+# The shepherd's pen: woven hurdles that join like fences.
+[[tile]]
+id = "sheep_pen_h"
+sprite = "sheep_pen"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
+[[tile]]
+id = "sheep_pen_v"
+sprite = "sheep_pen"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
+# Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
+# bank, a rail on the water north of it and roped piles on the water south of it.
+[[tile]]
+id = "dock_h"
+sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "dock_h_shore"
+sprite = "dock_h_shore"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "dock_rail"
+sprite = "dock_rail"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "oak"
+layer = "structure"
+autotile = "fence"
+ground = "water"
+
+[[tile]]
+id = "dock_rope"
+sprite = "dock_rope"
+walk = false
+encounter = 0.0
+glyph = "-"
+color = "tan"
+layer = "structure"
+autotile = "fence"
+ground = "water"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]

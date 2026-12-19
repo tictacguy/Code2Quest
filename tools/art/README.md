@@ -20,8 +20,9 @@ python3 tools/art/art.py battle OUTDIR       # the vale battle field in layers, 
 Groups: `terrain` (grass, path, sand, water), `objects` (roofs, walls, window, chimney, lamp,
 trees, animals, washing line, boat, flower pot), `people` (the hero, the hero by class, the
 companions and the villagers, in `assets/sprites/characters/`), `monsters` (the open world's
-monsters and Old Greymane) and `wilds` (the open world's scenery tiles and battle backdrops, by
-day and by night). With no group, all of them.
+monsters and Old Greymane), `wilds` (the open world's scenery tiles and battle backdrops, by
+day and by night) and `thornwick` (the village's wood edge, cottage pieces, pen and jetty).
+With no group, all of them.
 
 The output is deterministic: every random choice comes from a fixed seed, so `write` run twice
 gives the same files, and `check` after `write` passes. Run `check` before a pull request that
@@ -44,6 +45,9 @@ are left alone.
 - `wilds.py`: rune stones, glowstones, the lever, the mill sluice, quarry stone and the scribe
   statue, with night frames where they shine; the marsh mill, the dry stone wall, reeds and
   sheep; and the backdrops of the downs, the marsh and the pastures, by day and by night.
+- `thornwick.py`: Thornwick's edge of the wood (`forest_floor`, the oak `tree_c`, `fern`,
+  `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
+  flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 

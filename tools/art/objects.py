@@ -20,6 +20,29 @@ def roof(kind):
             if col == 1:
                 return lit
             return mid if not (row == 0 and col == 2) else lit
+    elif kind == 'thatch':   # bundled straw: courses with a shaded lip, grooves between straws
+        lit, mid, dark = 'Z', 'X', 'z'
+
+        def tex(x, y):
+            row, course = y % 4, y // 4
+            h = (x * 7 + course * 11 + (x * x) % 5) % 6
+            if row == 3:
+                return dark if h < 4 else mid
+            if row == 0:
+                return lit if h < 3 else mid
+            return dark if h == 5 else (lit if h == 0 and row == 1 else mid)
+    elif kind == 'grey':     # grey slates, staggered, a joint and a lit corner on each
+        lit, mid, dark = '4', '3', '2'
+
+        def tex(x, y):
+            row = y % 4
+            col = (x + (2 if (y // 4) % 2 else 0)) % 4
+            pale = (x // 4 * 5 + y // 4 * 3) % 7 == 0
+            if row == 3 or col == 0:
+                return dark
+            if row == 0 and col == 1:
+                return '5' if pale else lit
+            return lit if pale else mid
     else:                # fish-scale slate
         lit, mid, dark = 'd', 'V', 'Q'
 
@@ -51,7 +74,7 @@ def roof(kind):
                         elif y == 3:
                             c = dark
                         elif y == 4:
-                            c = 'm' if kind == 'clay' else dark
+                            c = 'm' if kind in ('clay', 'thatch') else dark
                     # eave: tile ends, a lip, and the dark underside
                     if vr == 2:
                         if y == 12:
@@ -62,15 +85,23 @@ def roof(kind):
                             c = 'm'
                         elif y == 15:
                             c = 'm'
-                    # verge boards on the sides
-                    if hc == 0:
+                    # verge boards on the sides (thatch rolls over the gable instead)
+                    if kind == 'thatch' and hc != 1:
+                        edge = x if hc == 0 else 15 - x
+                        if edge == 0 or (vr == 2 and y >= 14):
+                            c = 'm'
+                        elif edge == 1:
+                            c = dark if hc == 2 else mid
+                        elif edge == 2 and hc == 2:
+                            c = dark if (x + y) % 2 else c
+                    elif hc == 0:
                         if x == 0:
                             c = 'm'
                         elif x == 1:
                             c = 'n' if vr != 2 or y < 14 else 'm'
                         elif x == 2:
                             c = 'U' if vr != 2 or y < 14 else 'm'
-                    if hc == 2:
+                    elif hc == 2:
                         if x == 15:
                             c = 'm'
                         elif x == 14:
@@ -246,8 +277,13 @@ def lamp():
 # ---------- trees: round puffs, cool violet shade ----------
 # The crown is drawn on the canopy keys (7 8 9 0), so biomes and the night can colour
 # trees apart from the grass.
-def tree(seed, fruit=None, count=9):
-    """fruit: the two keys of each fruit, lit side first, or None."""
+ROUND = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9, 6),
+         (10, 25, 6), (22, 25, 6), (16, 25, 7)]
+
+
+def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True):
+    """fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
+    (x, y, radius) circles, back to front. shade darkens the whole crown a little."""
     W, H = 32, 40
     r = random.Random(seed)
     g = grid(W, H)
@@ -264,8 +300,6 @@ def tree(seed, fruit=None, count=9):
     ]
     stamp(g, 10, H - len(trunk), trunk)
     # canopy: back to front puffs
-    puffs = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9, 6),
-             (10, 25, 6), (22, 25, 6), (16, 25, 7)]
     owner = {}
     for i, (cx, cy, rad) in enumerate(puffs):
         for y in range(H):
@@ -276,7 +310,7 @@ def tree(seed, fruit=None, count=9):
                     owner[(x, y)] = (i, dx / rad, dy / rad, d / rad)
     for (x, y), (i, nx, ny, d) in owner.items():
         light = -nx * .55 - ny * .8           # light from the top left
-        v = light + (bayer(x, y) - .5) * .35
+        v = light + (bayer(x, y) - .5) * .35 - shade
         if d > .86 and ny > .1:
             c = '7'                            # lower rim of each puff
         elif v > .45:
@@ -301,7 +335,7 @@ def tree(seed, fruit=None, count=9):
                 g[y][x + 1] = fruit[1]
                 if y + 1 < H:
                     g[y + 1][x] = 'Y'
-    else:
+    elif blossoms:
         for _ in range(6):   # little white blossoms
             (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
             if d < .8 and y < 29:
