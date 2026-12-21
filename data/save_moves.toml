@@ -1,0 +1,12 @@
+# Where a save made on an older layout of the maps goes when it is loaded. A party (and its
+# last inn) inside `from` (x0, y0, x1, y1, inclusive) on `map`, saved before `layout`, moves to
+# `to` on the same map. New games start on the current layout and never move.
+
+layout = 2
+
+# Layout 2: Saltmere is no longer a village but the family's island (22x14 before). Whoever was
+# still on the old one wakes in front of the lighthouse door, where the day's visits begin.
+[[move]]
+map = "saltmere"
+from = [0, 0, 21, 13]
+to = [8, 6]

@@ -259,6 +259,34 @@ fn flag(app: &App, f: &str) -> bool {
     app.session.as_ref().unwrap().g.flags.contains(f)
 }
 
+/// The day on Saltmere, from anywhere on the island to the boat: the visits, Gran sending the
+/// hero to bed, the night, and Grandpa's room, which holds the hero until the wardrobe.
+fn the_island_day(app: &mut App) {
+    enter(app, "lighthouse");
+    talk_to(app, "mother");
+    talk_to(app, "gran");
+    assert!(!flag(app, "bedtime"), "not before the day's visits");
+    leave_by(app, (7, 8), Act::Down);
+    talk_to(app, "father");
+    use_at(app, (12, 4));
+    enter(app, "lighthouse");
+    talk_to(app, "gran");
+    assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
+
+    enter(app, "lighthouse_upstairs");
+    use_at(app, (2, 2));
+    assert!(flag(app, "massacre"));
+    assert!(walk_to(app, &[(15, 4)]));
+    settle(app);
+    walk_to(app, &[(15, 6)]);
+    settle(app);
+    assert_eq!(pos(app), (15, 4), "not out before the wardrobe");
+    use_at(app, (14, 2));
+    walk_to(app, &[(15, 6)]);
+    settle(app);
+    assert!(flag(app, "take_boat"));
+}
+
 #[test]
 fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     let dir = TempDir::new("play");
@@ -281,33 +309,10 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     settle(&mut app);
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Bed is refused until Gran sends the hero there...
+    // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (2, 2));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
-    enter(&mut app, "lighthouse");
-    talk_to(&mut app, "mother");
-    talk_to(&mut app, "gran");
-    assert!(!flag(&app, "bedtime"), "not before the day's visits");
-    leave_by(&mut app, (7, 8), Act::Down);
-    talk_to(&mut app, "father");
-    use_at(&mut app, (12, 4));
-    enter(&mut app, "lighthouse");
-    talk_to(&mut app, "gran");
-    assert!(flag(&app, "bedtime"), "Gran sends the hero to bed");
-
-    // ...and the night passes there. Grandpa's room holds the hero until the wardrobe.
-    enter(&mut app, "lighthouse_upstairs");
-    use_at(&mut app, (2, 2));
-    assert!(flag(&app, "massacre"));
-    assert!(walk_to(&mut app, &[(15, 4)]));
-    settle(&mut app);
-    walk_to(&mut app, &[(15, 6)]);
-    settle(&mut app);
-    assert_eq!(pos(&app), (15, 4), "not out before the wardrobe");
-    use_at(&mut app, (14, 2));
-    walk_to(&mut app, &[(15, 6)]);
-    settle(&mut app);
-    assert!(flag(&app, "take_boat"));
+    the_island_day(&mut app);
 
     // Grandpa's boat takes the hero east, to a new land.
     enter(&mut app, "lighthouse");
@@ -429,6 +434,43 @@ impl Provider for Fake {
             self.line
         ))
     }
+}
+
+#[test]
+fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
+    let dir = TempDir::new("old-saltmere");
+    let mut app = new_game(&dir);
+    // A save from 0.1.2, halfway through the old prologue: on the village's layout, in its
+    // square, with Ottilie's blessing and her three runes, having met people who no longer live
+    // on the island and none of the family, and with none of the new day's flags.
+    let mut g = app.session.as_ref().unwrap().g.clone();
+    g.layout = 1;
+    g.map = "saltmere".into();
+    (g.x, g.y) = (11, 5);
+    g.last_inn = ("saltmere".into(), 11, 5);
+    g.flags = ["gran_blessing".to_string()].into();
+    g.runes = ["ignis", "aqua", "vita"].map(String::from).into();
+    g.lore.clear();
+    g.world.npcs.clear();
+    for id in ["gran_ottilie", "tobin", "pim"] {
+        let n = g.world.npcs.entry(id.into()).or_default();
+        (n.met, n.talks) = (true, 2);
+    }
+    let store = app.ctx.store.as_mut().unwrap();
+    store.save(1, &g, "Saltmere").unwrap();
+    drop(app);
+
+    let mut app = boot(&dir);
+    title::load(&mut app, 1).expect("the old save loads");
+    // The title screen hands over to the map the way its own key handler would.
+    let q = std::mem::take(&mut app.queue);
+    app.stack.extend(q);
+    settle(&mut app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 8, 6));
+    assert_eq!(s.g.last_inn, ("saltmere".to_string(), 8, 6));
+    assert_eq!(s.g.layout, 2);
+    the_island_day(&mut app);
 }
 
 fn new_game(dir: &TempDir) -> App {

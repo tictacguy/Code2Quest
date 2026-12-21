@@ -180,3 +180,32 @@ fn loading_a_game_that_stood_nowhere_does_not_stop_the_game() {
     );
     assert_eq!(s.field.map_id, start.map);
 }
+
+#[test]
+fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
+    let c = content(&[]).unwrap();
+    assert_eq!(c.layout.layout, 2);
+    assert!(walkable(&c, "saltmere", 8, 6));
+    // Anywhere on the old 22x14 village, its last inn too, goes to the lighthouse door.
+    for (x, y) in [(0, 0), (11, 5), (21, 13)] {
+        let mut g = game(&c);
+        g.layout = 1;
+        g.map = "saltmere".into();
+        (g.x, g.y) = (x, y);
+        g.last_inn = ("saltmere".into(), x, y);
+        assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
+        assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("saltmere", 8, 6, 2));
+        assert_eq!(g.last_inn, ("saltmere".to_string(), 8, 6));
+    }
+
+    // A party already past the sea stays where it was.
+    let mut g = game(&c);
+    g.layout = 1;
+    g.map = "vale".into();
+    (g.x, g.y) = (26, 16);
+    g.last_inn = ("vale".into(), 26, 16);
+    g.flags.insert("woke_in_vale".into());
+    assert!(settle(&mut g, &c).is_empty());
+    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 26, 16, 2));
+    assert_eq!(g.last_inn, ("vale".to_string(), 26, 16));
+}
