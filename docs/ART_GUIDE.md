@@ -152,6 +152,8 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
 
 `town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
+`rooms.sprite` (the insides of Thornwick's buildings, from `tools/art/rooms.py`). Every piece shows its top a step lighter, its front, and a darker side on the right, outlined in line ink (`m`) like the other interiors. Colours follow each building's front: oak and plaster for the tavern, pale stone and green copper for the Warmwell, rough sooty stone for the forge. Furniture that opens, a closed and an `_open` frame for loot: `dresser` (16x24, the top drawer pulled out, a cloth and a purse in it), `sideboard` (16x24, three plates on its rack; open, the doors wide on a jar, bread and folded cloths), `blanket_chest` (16x16, a painted chest; open, the lid up in dark oak over a folded blanket). The tavern: `bar_taps` (a `counter` piece with two brass taps, also `counter = true`), `keg_rack` (16x24), `stool`. The Warmwell: `bath_bench`, `wash_basin` (16x24), `cubbies` (16x24). The forge: `forge_hearth` (16x32, f0 f1 f2), `bellows` (24x16, so leave a free tile beside it), `quench_tub`, `weapon_rack` (16x24). Walls and windows, and floors: see the tables below.
+
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
 `weir.sprite` (chapter 2): `dwall_wet` and `dwall_wet_face` (the weir's wet wall, top and face, with a keeper's tally scratched into the face), `dfloor_wet` (v0-v2, flagstones with puddles), `dwater` (f0-f2, dark channel water), `sluice_closed` and `sluice_open` (an oak and iron gate in the wall, used like `sealed_door`).
@@ -312,6 +314,8 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 | `field` | v0 | crop rows (barley), rows run horizontally and line up across tiles |
 | `floor_wood` | v0 v1 | planks running horizontally, joints staggered |
 | `floor_stone` | v0 v1 | large flagstones |
+| `floor_tile` | one 32x32 texture | the Warmwell's floor: large pale slabs, one to a tile, in two soft shades; a small green diamond where four slabs meet, once in every two by two tiles |
+| `floor_earth` | one 16x16 texture | the forge's beaten earth: small darker hollows, pale grit, a rare flake of iron |
 | `dfloor` | v0 v1 v2 | dungeon floor (keep the current look, add variants) |
 | `water` | f0 f1 f2 | the sea: calm blue with sparse deeper patches in a light dither, so a wide stretch shows no repeat; no lilies |
 | `pond` | f0 f1 f2 | still water, lighter and greener than the sea, with a muddy bank; lilies and reeds as decals |
@@ -366,6 +370,13 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | interior: `bath_tl`, `bath_t`, `bath_tr` over `bath_bl`, `bath_b`, `bath_br` | 16x24 and 16x16 | a 3x2 stone basin of warm water, frames `f0 f1 f2`; steam rises from the top row and the rune of new growth is cut into `bath_b` |
 | interior: `carpet_nw` ... `carpet_se` | 16x16 | a carpet laid as a 3x3 block like a roof: corners, edges and `carpet_c` repeated in the middle; walkable, drawn as ground |
 | interior: `niche_lantern` | 16x16 | a wall overlay: a lantern in a niche, with a glow at night |
+| interior: `dresser`, `sideboard` and their `_open` frames | 16x24 | furniture that opens, for loot: the open frame shows what is inside |
+| interior: `blanket_chest`, `blanket_chest_open` | 16x16 | a painted chest; open, the lid up over a folded blanket |
+| interior: `bar_taps` | 16x16 | a counter piece with two brass taps; `counter = true` |
+| interior: `keg_rack`, `wash_basin`, `cubbies`, `weapon_rack` | 16x24 | |
+| interior: `stool`, `bath_bench`, `quench_tub` | 16x16 | |
+| interior: `forge_hearth` | 16x32 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the wall row above it to the ceiling, so put it against the back wall |
+| interior: `bellows` | 24x16 | wider than a tile: leave a free tile on either side |
 
 ### Structures
 
@@ -377,6 +388,7 @@ Buildings are made of pieces the engine joins by looking at the neighbours (auto
 - **Walls** `wall_wood`, `wall_stone`: 16x16 frames `l c r`. The front face of a house under the eave: a darker band at the top (eave shadow), a foundation course of stones at the bottom, timber framing on wood walls. `c` repeats horizontally.
 - **Wall overlays** `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`: 16x16 (the door 16x24), transparent where the wall shows through. The engine draws the wall piece first, then the overlay, standing on the bottom of the tile, so the door rises 8 pixels into the wall row above. A door has a frame and a stone step; `door_shut` uses the same sprite but is not an entrance; a window has a frame, shutters and warm light; a sign hangs from a bracket.
 - **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile. `sheep_pen` (woven hurdles between stakes), `dock_rail` and `dock_rope` follow the same frames.
+- **Interior walls** `wall_timber_in` (plaster between dark timbers over an oak wainscot, for the tavern), `wall_ashlar` (pale dressed stone with a band of green tiles, for the Warmwell), `wall_rough` (rough stones, sootier toward the ceiling, for the forge): frames `l c r` like `wall_wood`. Their windows are overlays like `window`: `window_timber_in` (an oak casement of four lit panes over a sill) and `window_ashlar` (a narrow opening, round at the top, with a pale stone border and green tiles at its keystone and sill). The forge has no window.
 - **Cottage pieces** `roof_thatch`, `roof_slate` (frames as the other roofs), `wall_plaster` (as the other walls), `window_flowers` (an overlay like `window`) and `door_round` (16x24, anchored like `door`).
 - **Houses of other shapes** (`tools/art/houses.py`), all frames as the other roofs and walls:
   - `roof_red_gable`, `roof_blue_gable`, `roof_thatch_gable`, `roof_slate_gable`: a roof with its gable end to the front, the ridge down the middle. Set beside an ordinary roof it makes an L-shaped house. A gable is three tiles wide, `l c r`: its ridge is the middle tile, so a wider gable would repeat the peak and show a sawtooth.
