@@ -411,7 +411,7 @@ fn marked() -> Vec<(String, String)> {
 
 /// Play the same game: a battle with the demo party, purchases and sales in every shop with
 /// its keeper standing by, a talk with everyone in the village, ten days of the world. Returns
-/// the state, without what is only there to be read.
+/// the state, without what is only there to be read and without the time played.
 fn play(content: Content, art: Art) -> serde_json::Value {
     use code2quest::app::{Mode, Settings, talk::Talk};
     use code2quest::field::Field;
@@ -507,6 +507,9 @@ fn play(content: Content, art: Art) -> serde_json::Value {
     for c in v["world"]["chronicle"].as_array_mut().unwrap() {
         c["text"] = serde_json::Value::Null;
     }
+    // Time played follows the frames spent reading, and a longer translation has more pages:
+    // it is time, not logic.
+    v["play_seconds"] = serde_json::Value::Null;
     v
 }
 
