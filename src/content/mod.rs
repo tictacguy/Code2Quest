@@ -807,7 +807,7 @@ impl Content {
                 }
             }
             for a in &q.reward.actions {
-                if let Err(e) = self.check_action(a) {
+                if let Err(e) = self.check_action(a, art) {
                     err(format!("quest {}: {e}", q.id));
                 }
             }
@@ -847,7 +847,7 @@ impl Content {
                     }
                 }
             }
-            for e in self.check_nodes(&n.nodes) {
+            for e in self.check_nodes(&n.nodes, art) {
                 err(format!("npc {}: {e}", n.id));
             }
             for s in &n.schedule {
@@ -863,7 +863,7 @@ impl Content {
             if !s.nodes.contains_key(&s.start) {
                 err(format!("scene {}: start node {} missing", s.id, s.start));
             }
-            for e in self.check_nodes(&s.nodes) {
+            for e in self.check_nodes(&s.nodes, art) {
                 err(format!("scene {}: {e}", s.id));
             }
         }
@@ -1326,7 +1326,7 @@ impl Content {
             .find(|f| f.territory.iter().any(|m| m == map))
     }
 
-    fn check_nodes(&self, nodes: &BTreeMap<String, Node>) -> Vec<String> {
+    fn check_nodes(&self, nodes: &BTreeMap<String, Node>, art: &Art) -> Vec<String> {
         let mut out = Vec::new();
         for (name, node) in nodes {
             if node.say.is_empty()
@@ -1342,7 +1342,7 @@ impl Content {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
             for a in &node.actions {
-                if let Err(e) = self.check_action(a) {
+                if let Err(e) = self.check_action(a, art) {
                     out.push(format!("node {name}: {e}"));
                 }
             }
@@ -1353,7 +1353,7 @@ impl Content {
                     out.push(format!("node {name}: choice goes to missing node {g}"));
                 }
                 for a in &ch.actions {
-                    if let Err(e) = self.check_action(a) {
+                    if let Err(e) = self.check_action(a, art) {
                         out.push(format!("node {name}: {e}"));
                     }
                 }
@@ -1394,7 +1394,7 @@ impl Content {
         check(self, &script::parse_cond(text)?)
     }
 
-    pub fn check_action(&self, text: &str) -> Result<(), String> {
+    pub fn check_action(&self, text: &str, art: &Art) -> Result<(), String> {
         use script::Action as A;
         match script::parse_action(text)? {
             A::Give(i, _) | A::Take(i, _) if !self.items.contains_key(&i) => {
@@ -1416,12 +1416,15 @@ impl Content {
                 Err(format!("unknown companion {p}"))
             }
             A::Shop(s) if !self.shops.contains_key(&s) => Err(format!("unknown shop {s}")),
-            A::Battle { enemies, .. } => {
-                match enemies.iter().find(|e| !self.enemies.contains_key(*e)) {
-                    Some(e) => Err(format!("unknown enemy {e}")),
-                    None => Ok(()),
-                }
-            }
+            A::Battle {
+                enemies, backdrop, ..
+            } => match enemies.iter().find(|e| !self.enemies.contains_key(*e)) {
+                Some(e) => Err(format!("unknown enemy {e}")),
+                None => match backdrop {
+                    Some(b) if art.sprite(&b).is_none() => Err(format!("no backdrop sprite {b}")),
+                    _ => Ok(()),
+                },
+            },
             A::Rune(r) if self.rune(&r).is_none() => Err(format!("unknown rune {r}")),
             A::Codex(l) if !self.lore.contains_key(&l) => Err(format!("unknown lore entry {l}")),
             A::Warp(m, _, _) | A::Respawn(m, _, _) if !self.maps.contains_key(&m) => {

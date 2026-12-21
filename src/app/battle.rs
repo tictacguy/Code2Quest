@@ -68,7 +68,8 @@ struct Popup {
 
 pub struct BattleUi {
     b: Battle,
-    backdrop: String,
+    /// The scene behind the battle, a `bs_*` picture of the whole stage.
+    scene: String,
     win_flag: Option<String>,
     phase: Phase,
     log: VecDeque<String>,
@@ -91,18 +92,19 @@ pub struct BattleUi {
     age: u64,
     /// All commands are in; resolve on the next chance.
     resolve_pending: bool,
-    /// Each unit's sprite from behind (`back_<class>`), for party members whose class has
-    /// one. When the whole party has them, the battle is laid out with the party in front.
-    backs: Vec<Option<String>>,
-    /// A boss is among the enemies: seen from behind, the party stands in a line at the
-    /// bottom middle and the boss, enlarged, above it.
-    boss_fight: bool,
+    /// Who acts this round, first to last, as the turn order shows it.
+    order: Vec<usize>,
+    /// Whose turn is being played back.
+    turn: Option<usize>,
+    /// When a line was said while the party chooses (no skills yet, not enough MP): it
+    /// shows in the banner for a while before the prompt.
+    said_choosing: Option<u64>,
 }
 
 impl BattleUi {
-    /// The picture behind the battle.
+    /// The scene behind the battle.
     pub fn backdrop(&self) -> &str {
-        &self.backdrop
+        &self.scene
     }
 
     pub fn new(
@@ -130,17 +132,6 @@ impl BattleUi {
         for e in enemies {
             g.saw_enemy(e);
         }
-        let art = &app.ctx.art;
-        // Each member's own sprite from behind, `back_<id>`, else their class's.
-        let backs: Vec<Option<String>> = party
-            .iter()
-            .map(|u| {
-                let class = &g.party.iter().find(|c| c.id == u.id)?.class;
-                [format!("back_{}", u.id), format!("back_{class}")]
-                    .into_iter()
-                    .find(|id| art.sprite(id).is_some())
-            })
-            .collect();
         let seed = g.rng.next_u64();
         let b = Battle::new(party, &defs, Rng::new(seed));
         let night = g.time.phase() == crate::game::DayPhase::Night;
@@ -148,24 +139,26 @@ impl BattleUi {
             .field
             .table(content, g.x, g.y)
             .and_then(|t| t.backdrop.clone());
-        let boss_fight = defs.iter().any(|d| d.boss);
-        // A boss fights in its own arena, `bd_<its sprite>`, by day and by night.
+        let art = &app.ctx.art;
+        // A boss fights in its own arena, `bs_<its sprite>`, by day and by night, whatever
+        // the place. Otherwise the scene asked for, the place's, or a field or a hall.
         let arena = defs
             .iter()
             .filter(|d| d.boss)
-            .map(|d| format!("bd_{}", d.sprite))
-            .find(|id| app.ctx.art.sprite(id).is_some());
-        let backdrop = backdrop.or(arena.clone()).or(table_bd).unwrap_or_else(|| {
-            match s.field.kind {
-                crate::content::MapKind::Dungeon => "bd_ruins",
-                _ => "bd_vale",
+            .map(|d| format!("bs_{}", d.sprite))
+            .find(|id| art.sprite(id).is_some());
+        let scene = match arena {
+            Some(arena) => arena,
+            None => {
+                let day = backdrop.or(table_bd).unwrap_or_else(|| {
+                    match s.field.kind {
+                        crate::content::MapKind::Dungeon => "bs_ruins",
+                        _ => "bs_vale",
+                    }
+                    .into()
+                });
+                if night { night_scene(day, art) } else { day }
             }
-            .into()
-        });
-        let backdrop = if night && arena.as_ref() != Some(&backdrop) {
-            night_backdrop(backdrop, &app.ctx.art)
-        } else {
-            backdrop
         };
         let names: Vec<String> = b
             .side(Side::Enemy)
@@ -178,18 +171,12 @@ impl BattleUi {
             trf("{names} draw near!", &[("names", &join_names(&names))])
         };
         let n = b.units.len();
-        let backs = (0..n)
-            .map(|i| match b.units[i].side {
-                Side::Party => backs.get(i).cloned().flatten(),
-                Side::Enemy => None,
-            })
-            .collect();
         let mut ui = BattleUi {
             shown_hp: b.units.iter().map(|u| u.hp).collect(),
             shown_mp: b.units.iter().map(|u| u.mp).collect(),
             gone: vec![false; n],
             b,
-            backdrop,
+            scene,
             win_flag,
             phase: Phase::Intro,
             log: VecDeque::new(),
@@ -208,14 +195,18 @@ impl BattleUi {
             result: Vec::new(),
             age: 0,
             resolve_pending: false,
-            backs,
-            boss_fight,
+            order: Vec::new(),
+            turn: None,
+            said_choosing: None,
         };
         ui.say(intro);
         Some(ui)
     }
 
     fn say(&mut self, text: impl Into<String>) {
+        if self.phase == Phase::Command {
+            self.said_choosing = Some(self.age);
+        }
         self.log.push_back(text.into());
         while self.log.len() > 30 {
             self.log.pop_front();
@@ -226,7 +217,10 @@ impl BattleUi {
         self.b.units[i].name.clone()
     }
 
-    fn begin_round(&mut self) {
+    fn begin_round(&mut self, content: &crate::content::Content) {
+        self.order = self.b.upcoming(content);
+        self.turn = None;
+        self.said_choosing = None;
         self.actors = self
             .b
             .side(Side::Party)
@@ -400,7 +394,7 @@ impl BattleUi {
         match self.phase {
             Phase::Intro => {
                 if matches!(act, Some(Act::Confirm | Act::Cancel)) {
-                    self.begin_round();
+                    self.begin_round(&app.ctx.content);
                 }
             }
             Phase::Play => {
@@ -582,7 +576,7 @@ impl BattleUi {
                 if self.wait > 0 {
                     self.wait -= 1;
                 } else {
-                    self.begin_round();
+                    self.begin_round(&app.ctx.content);
                 }
             }
             Phase::Play => self.play(app),
@@ -607,7 +601,10 @@ impl BattleUi {
         };
         self.wait = delay;
         match ev {
-            Ev::Turn { .. } => self.wait = 0,
+            Ev::Turn { actor } => {
+                self.turn = Some(actor);
+                self.wait = 0;
+            }
             Ev::Act { actor, text } => {
                 self.acting = Some(actor);
                 self.shown_mp[actor] = self.b.units[actor].mp;
@@ -717,7 +714,6 @@ impl BattleUi {
                 ));
             }
             Ev::StatusOff { target, status } => {
-                self.wait = delay / 2;
                 self.say(trf(
                     "{name} is no longer {status}.",
                     &[
@@ -787,7 +783,7 @@ impl BattleUi {
         }
         self.acting = None;
         match self.b.outcome {
-            None => self.begin_round(),
+            None => self.begin_round(&app.ctx.content),
             Some(Outcome::Won) => self.win(app),
             Some(Outcome::Lost) => {
                 self.say(tr("The party has fallen..."));
@@ -852,22 +848,33 @@ impl BattleUi {
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let panel_h = if area.height >= 26 { 8 } else { 7 };
-        let scene = Rect::new(
-            area.x,
-            area.y,
-            area.width,
-            area.height.saturating_sub(panel_h),
-        );
-        let panel = Rect::new(area.x, scene.bottom(), area.width, panel_h.min(area.height));
-        let mut c = self.scene_canvas(app, scene);
+        let v = View::new(app, area);
+        let boxes = self.boxes(app, &v);
+        let pos = self.places(app, &v, &boxes);
+        let mut c = self.scene_canvas(app, &v, &pos, &boxes);
         app.fade_scene(&mut c);
-        app.surface.paint(buf, scene, &c);
-        let party_w = 44.min(area.width / 2);
-        let left = Rect::new(panel.x, panel.y, panel.width - party_w, panel.height);
-        let right = Rect::new(panel.right() - party_w, panel.y, party_w, panel.height);
-        self.draw_party(app, buf, right);
-        self.draw_left(app, buf, left);
+        app.surface.paint_at(buf, area, v.zoom as u32, &c);
+
+        if let Some((rect, text)) = self.banner(app, &v, &boxes) {
+            super::title::veiled(app, buf, rect);
+            Paragraph::new(Line::styled(text, t.text()).centered())
+                .wrap(Wrap { trim: true })
+                .render(rect.inner(ratatui::layout::Margin::new(1, 0)), buf);
+        }
+        if self.phase == Phase::Command {
+            self.draw_commands(app, buf, &boxes);
+            if let Some((rect, name)) = self.tag(app, &v, &pos, &boxes) {
+                super::title::veiled(app, buf, rect);
+                buf.set_stringn(
+                    rect.x + 1,
+                    rect.y,
+                    &name,
+                    usize::from(rect.width.saturating_sub(2)),
+                    t.selected(),
+                );
+            }
+        }
+        self.draw_party(app, buf, boxes.party);
         if matches!(self.phase, Phase::Won) && !self.result.is_empty() {
             let w = self
                 .result
@@ -877,7 +884,8 @@ impl BattleUi {
                 .unwrap_or(10) as u16
                 + 6;
             let h = self.result.len() as u16 + 2;
-            let rect = ui::centered(scene, w.min(scene.width), h.min(scene.height));
+            let rect = ui::centered(area, w.min(area.width), h.min(area.height));
+            super::title::veiled(app, buf, rect);
             let inner = t.frame(buf, rect, "");
             let lines: Vec<Line> = self
                 .result
@@ -904,327 +912,311 @@ impl BattleUi {
         }
     }
 
-    /// The party is seen from behind, in front: every member has a sprite from behind.
-    fn seen_from_behind(&self) -> bool {
-        self.b
-            .side(Side::Party)
-            .iter()
-            .all(|i| self.backs[*i].is_some())
-    }
-
-    /// Screen art pixels per scene pixel when the party is seen from behind: the backdrop
-    /// and every figure share it, so they keep their sizes to each other. 1 up to a scene
-    /// 400 pixels tall (1366x768 and 1920x1080 both give about 224) or 720 wide, more only
-    /// when there is room both ways, so a tall narrow window keeps the field wide enough
-    /// for a line of enemies.
-    fn behind_zoom(w: i32, h: i32) -> i32 {
-        (h / 200).min(w / 360).max(1)
-    }
-
-    /// Where each unit stands on the scene canvas (top-left), and its size.
-    fn layout(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
-        if self.seen_from_behind() {
-            return if self.boss_fight {
-                self.layout_boss(app, cw, ch)
-            } else {
-                self.layout_from_behind(app, cw, ch)
-            };
+    /// Whoever the screen points at as acting: the one choosing, or the one whose turn it is.
+    fn current(&self) -> Option<usize> {
+        match self.phase {
+            Phase::Command => self.actor(),
+            Phase::Play => self.acting.or(self.turn),
+            _ => None,
         }
+    }
+
+    /// The boxes over the scene, in cells: commands at the bottom left, a list above them
+    /// while one is open, and the party's health at the bottom right.
+    fn boxes(&self, app: &App, v: &View) -> Boxes {
+        let area = v.area;
+        let members = self.b.side(Side::Party).len() as u16;
+        let party_w = PARTY_BOX_W.min(area.width.saturating_sub(2));
+        let party_h = (members + 2).min(area.height);
+        let party = Rect::new(
+            area.right().saturating_sub(party_w + 1),
+            area.bottom().saturating_sub(party_h + 1),
+            party_w,
+            party_h,
+        );
+        let cmd_w = 14.min(area.width);
+        let cmd_h = 7.min(area.height);
+        let left = v.cells((COMMANDS_X, 0, 1, 1)).x.max(area.x + 1);
+        let commands = Rect::new(left, party.bottom().saturating_sub(cmd_h), cmd_w, cmd_h);
+        let list = match &self.menu {
+            Menu::List { entries, .. } if self.phase == Phase::Command => {
+                let content = &app.ctx.content;
+                let skills = matches!(&self.menu, Menu::List { skills: true, .. });
+                let widest = entries
+                    .iter()
+                    .map(|id| {
+                        if skills {
+                            content.skill(id).name.chars().count()
+                        } else {
+                            content.item(id).name.chars().count()
+                        }
+                    })
+                    .max()
+                    .unwrap_or(0) as u16;
+                let w = (widest.max(19) + 10).min(LIST_W).min(area.width - 2);
+                let top = self.banner_rows(v).1 + 1;
+                let room = commands.y.saturating_sub(top);
+                let h = (entries.len() as u16 + 3).min(room);
+                Rect::new(area.x + 1, commands.y.saturating_sub(h), w, h)
+            }
+            _ => Rect::default(),
+        };
+        Boxes {
+            commands,
+            list,
+            party,
+        }
+    }
+
+    /// The rows the banner may use: from the top of the screen down to where the enemies'
+    /// heads could be.
+    fn banner_rows(&self, v: &View) -> (u16, u16) {
+        let top = v.cells((0, BANNER_Y, 1, 1)).y.max(v.area.y + 1);
+        (top, top + 1)
+    }
+
+    /// The banner across the top: what is happening, or what to do next. One line, or two
+    /// when it does not fit; centred, clear of the turn order on the right.
+    fn banner(&self, app: &App, v: &View, b: &Boxes) -> Option<(Rect, String)> {
+        let text = self.banner_text(app)?;
+        let area = v.area;
+        let column = v.cells(self.column(v, b).0).x;
+        let mid = area.x + area.width / 2;
+        let half = column
+            .saturating_sub(mid)
+            .saturating_sub(2)
+            .min(mid - area.x);
+        let room = (half * 2).max(10);
+        let len = text.chars().count() as u16 + 4;
+        let (w, h) = if len <= room { (len, 1) } else { (room, 2) };
+        let (top, _) = self.banner_rows(v);
+        Some((Rect::new(mid - w / 2, top, w, h), text))
+    }
+
+    /// What the banner says: the latest line while the battle plays out; while the party
+    /// chooses, whose turn it is and what to choose, or for a while a line just said (no
+    /// skills yet, not enough MP).
+    fn banner_text(&self, app: &App) -> Option<String> {
+        let last = self.log.back().cloned();
+        match self.phase {
+            Phase::Intro | Phase::Play | Phase::Lost => last,
+            Phase::Won => None,
+            Phase::Command => {
+                let fresh = self.said_choosing.is_some_and(|at| {
+                    self.age - at < u64::from(app.ctx.settings.battle_delay()) * 3
+                });
+                if fresh && last.is_some() {
+                    return last;
+                }
+                let name = self.name(self.actor()?);
+                let name = [("name", name.as_str())];
+                Some(match &self.menu {
+                    Menu::Top(_) => trf("{name}: choose a command", &name),
+                    Menu::List { skills: true, .. } => trf("{name}: choose a skill", &name),
+                    Menu::List { .. } => trf("{name}: choose an item", &name),
+                    Menu::Target { .. } => trf("{name}: choose a target", &name),
+                })
+            }
+        }
+    }
+
+    /// The name of the unit being aimed at, in a box over the marker above its head.
+    fn tag(
+        &self,
+        app: &App,
+        v: &View,
+        pos: &[(i32, i32, i32, i32)],
+        b: &Boxes,
+    ) -> Option<(Rect, String)> {
+        let _ = app;
+        let i = self.targeted()?;
+        let name = self.name(i);
+        let (x, y, w, _) = pos[i];
+        let w_cells = name.chars().count() as u16 + 2;
+        let at = v.cells((x + w / 2, y - MARK_ROOM, 1, 1));
+        let row = at.y.saturating_sub(1).max(self.banner_rows(v).1 + 1);
+        let min_x = if self.b.units[i].side == Side::Party {
+            b.commands.right()
+        } else {
+            v.area.x
+        };
+        let left =
+            at.x.saturating_sub(w_cells / 2)
+                .max(min_x)
+                .min(v.area.right().saturating_sub(w_cells));
+        Some((Rect::new(left, row, w_cells, 1), name))
+    }
+
+    /// Where each unit stands on the stage (top left and size). The enemies stand in a line
+    /// across the middle of the clearing, a boss in the middle and nearer, at the size of its
+    /// art like everyone else. The party stands in front, seen from behind, spread between
+    /// the commands and its own box.
+    fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
-        let enemies = self.b.side(Side::Enemy);
-        let party = self.b.side(Side::Party);
-        let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let (horizon, ground) = stage(ch, false);
         let size = |i: usize, or: (i32, i32)| {
             art.sprite(&self.b.units[i].sprite)
                 .map_or(or, |s| (s.width as i32, s.height as i32))
         };
-        // The party stands in a slanting file on the right, the leader furthest back and
-        // leftmost. Each member has a band of its own, wide enough that stepping forward to
-        // act (10 pixels) never reaches the next one.
-        let pn = party.len().max(1) as i32;
-        let widest = party
-            .iter()
-            .map(|i| size(*i, (16, 16)).0)
-            .max()
-            .unwrap_or(16);
-        let band = widest + 12;
-        let file = band * (pn - 1) + widest + 4;
-        // Enemies share the rest of the field; when they crowd, every other one steps back.
-        let region = cw - file - 4;
-        let n = enemies.len().max(1) as i32;
-        let slot = region / n;
-        for (k, i) in enemies.iter().enumerate() {
-            let (w, h) = size(*i, (32, 32));
-            let cx = 4 + slot * k as i32 + slot / 2;
-            // Crowded lines stand in two ranks: every other enemy a clear step back.
-            let back = slot < w && k % 2 == 1;
-            let feet = if back { ground - 16 } else { ground - 3 };
-            out[*i] = (cx - w / 2, feet - h, w, h);
-        }
-        let depth = ground - horizon - 3;
-        for (k, i) in party.iter().enumerate() {
-            let k = k as i32;
-            let (w, h) = size(*i, (16, 16));
-            let feet = if pn == 1 {
-                ground
-            } else {
-                horizon + 3 + depth * k / (pn - 1)
-            };
-            // Centred in its band; the front member's band ends 4 pixels from the edge.
-            let x = cw - file + band * k + (widest - w) / 2;
-            out[*i] = (x, feet - h, w, h);
-        }
-        out
-    }
-
-    /// A boss fight seen from behind: the party in a line at the bottom middle, and each
-    /// enemy above it with its feet just behind their heads. A boss takes the largest whole
-    /// zoom that keeps it at most 55% of the scene wide, clear of the top edge and within
-    /// its share of the width; never below 1.
-    fn layout_boss(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
-        const GAP: i32 = 5;
-        const ROOM_ABOVE: i32 = 2;
-        let art = &app.ctx.art;
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let party = self.b.side(Side::Party);
-        let sizes: Vec<(i32, i32)> = party
+        let enemies = self.b.side(Side::Enemy);
+        let boss = enemies.iter().copied().find(|&i| self.b.units[i].boss);
+        // The line from left to right: a boss in the middle, the others in turn on its left
+        // and right.
+        let mut line: Vec<usize> = enemies
             .iter()
-            .map(|i| {
-                self.backs[*i]
-                    .as_deref()
-                    .and_then(|b| art.sprite(b))
-                    .map_or((24, 40), |s| (s.width as i32, s.height as i32))
-            })
+            .copied()
+            .filter(|&i| Some(i) != boss)
             .collect();
-        let line = sizes.iter().map(|s| s.0).sum::<i32>() + GAP * (sizes.len() as i32 - 1).max(0);
-        let tallest = sizes.iter().map(|s| s.1).max().unwrap_or(40);
-        // The nearest row dips just below the edge, as the front member does otherwise.
-        let feet = ch + 3;
-        let mut x = (cw - line) / 2;
-        for (i, (w, h)) in party.iter().zip(&sizes) {
-            out[*i] = (x, feet - h, *w, *h);
-            x += w + GAP;
+        if let Some(boss) = boss {
+            let left: Vec<usize> = line.iter().copied().step_by(2).collect();
+            let right: Vec<usize> = line.iter().copied().skip(1).step_by(2).collect();
+            line = left.into_iter().rev().chain([boss]).chain(right).collect();
         }
-        let party_top = feet - tallest;
-        let enemies = self.b.side(Side::Enemy);
-        let n = enemies.len().max(1) as i32;
-        let slot = (cw - 8) / n;
-        for (k, i) in enemies.iter().enumerate() {
-            let (w, h) = art
-                .sprite(&self.b.units[*i].sprite)
-                .map_or((32, 32), |s| (s.width as i32, s.height as i32));
-            let cx = 4 + slot * k as i32 + slot / 2;
-            // Feet a quarter of the way down the party's heads, behind them.
-            let bottom = party_top + tallest / 4;
-            let fits = |z: i32| bottom - h * z >= ROOM_ABOVE && w * z <= slot;
-            let most = (cw * 55 / 100 / w.max(1)).max(1);
-            let z = (1..=most).rev().find(|&z| fits(z)).unwrap_or(1);
-            out[*i] = (cx - w * z / 2, bottom - h * z, w * z, h * z);
-        }
-        out
-    }
-
-    /// The battle seen from behind the party: the party in front at the bottom left, a
-    /// little staggered, and the enemies across the field to the right, in two ranks when
-    /// they crowd.
-    fn layout_from_behind(&self, app: &App, cw: i32, ch: i32) -> Vec<(i32, i32, i32, i32)> {
-        let art = &app.ctx.art;
-        let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
-        let (horizon, ground) = stage(ch, true);
-        let party = self.b.side(Side::Party);
-        let mut right = 4;
-        for (k, i) in party.iter().enumerate() {
-            let (w, h) = self.backs[*i]
-                .as_deref()
-                .and_then(|b| art.sprite(b))
-                .map_or((24, 40), |s| (s.width as i32, s.height as i32));
-            // A diagonal from the front at the bottom left, each a clear 5 pixels from the
-            // last and a little further back; the nearest dips just below the edge.
-            let k = k as i32;
-            let feet = ch + 3 - k * 5;
-            let x = right + if k == 0 { 0 } else { 5 };
-            out[*i] = (x, feet - h, w, h);
-            right = x + w;
-        }
-        let enemies = self.b.side(Side::Enemy);
-        let n = enemies.len().max(1) as i32;
-        let left = right + 8;
-        let slot = (cw - 4 - left).max(1) / n;
-        let front = horizon + (ground - horizon) * 3 / 5;
-        for (k, i) in enemies.iter().enumerate() {
-            let (w, h) = art
-                .sprite(&self.b.units[*i].sprite)
-                .map_or((32, 32), |s| (s.width as i32, s.height as i32));
-            // One alone (a boss) stands in the middle of the scene, clear of the party.
-            let cx = if n == 1 {
-                (cw / 2).max(left + w / 2)
-            } else {
-                left + slot * k as i32 + slot / 2
-            };
-            // Four or more, or too many for one line, stand in two ranks.
-            let back = (n >= 4 || slot < w) && k % 2 == 1;
-            let feet = if back { front - 16 } else { front };
-            out[*i] = (cx - w / 2, feet - h, w, h);
-        }
-        out
-    }
-
-    fn scene_canvas(&self, app: &App, area: Rect) -> Canvas {
-        let art = &app.ctx.art;
-        let tallest = self
-            .b
-            .side(Side::Enemy)
-            .iter()
-            .filter_map(|i| art.sprite(&self.b.units[*i].sprite))
-            .map(|s| s.height as i32)
-            .max()
-            .unwrap_or(32);
-        // Rounded up, so the scene reaches every edge of its area.
-        let (w, h) = app.surface.size_covering(area);
-        let behind = self.seen_from_behind();
-        let scale = if h >= tallest + 14 { 1 } else { 2 };
-        let zoom = Self::behind_zoom(w, h);
-        let (cw, ch) = if behind {
-            ((w + zoom - 1) / zoom, (h + zoom - 1) / zoom)
-        } else {
-            (w * scale, h * scale)
+        let widths: Vec<i32> = line.iter().map(|&i| size(i, (32, 32)).0).collect();
+        let total = widths.iter().sum::<i32>() + ENEMY_GAP * (line.len() as i32 - 1).max(0);
+        // Centred on the boss when there is one, else on the line.
+        let mut x = match boss.and_then(|bi| line.iter().position(|&i| i == bi)) {
+            Some(k) => {
+                STAGE_W / 2 - widths[k] / 2 - widths[..k].iter().sum::<i32>() - ENEMY_GAP * k as i32
+            }
+            None => STAGE_W / 2 - total / 2,
         };
-        let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
+        for (&i, &w) in line.iter().zip(&widths) {
+            let (_, h) = size(i, (32, 32));
+            let feet = if Some(i) == boss {
+                BOSS_FEET
+            } else {
+                ENEMY_FEET
+            };
+            out[i] = (x, feet - h, w, h);
+            x += w + ENEMY_GAP;
+        }
+        // The party between the commands and its box, evenly, at most PARTY_STEP apart.
+        let party = self.b.side(Side::Party);
+        let lo = v.stage(b.commands).0 + v.stage(b.commands).2 + 4;
+        let hi = v.stage(b.party).0 - 4;
+        let n = party.len().max(1) as i32;
+        let step = ((hi - lo) / n).clamp(PARTY_MIN_STEP, PARTY_STEP);
+        let start = lo + ((hi - lo) - step * n) / 2;
+        for (k, &i) in party.iter().enumerate() {
+            let (w, h) = size(i, (20, 22));
+            let cx = start + step * k as i32 + step / 2;
+            out[i] = (cx - w / 2, PARTY_FEET - h, w, h);
+        }
+        out
+    }
 
-        // Backdrop: tiled across and lifted, so its own ground texture can be repeated
-        // below it into a field deep enough to stand a party on. The sky extends above.
-        if let Some(bd) = art.sprite(&self.backdrop) {
-            let frame = bd.frame_or_first("base");
-            let (bw, bh) = (bd.width, bd.height as i32);
-            let by = ch - bh - ground_extra(ch, behind);
-            let px = |sx: usize, sy: i32| {
-                frame.pixels[sy as usize * bw + sx]
-                    .map(|i| art.palette.colors[i as usize])
-                    .unwrap_or(INK)
+    /// The turn order down the right edge: where it starts on the stage (one portrait's
+    /// box), and how many portraits fit above the party's box.
+    fn column(&self, v: &View, b: &Boxes) -> ((i32, i32, i32, i32), usize) {
+        let seen = v.seen();
+        let x = seen.0 + seen.2 - FACE - 6;
+        let top = seen.1 + 6;
+        let bottom = v.stage(b.party).1 - 4;
+        let fit = ((bottom - top + 2) / FACE_STEP).max(0) as usize;
+        ((x, top, FACE + 2, FACE + 2), fit)
+    }
+
+    /// The portraits in the turn order: this round's, first to last, then after a gap as many
+    /// of the next round's as fit. The one acting or choosing is lit, those who have had
+    /// their turn this round are dimmed, and so is the next round.
+    fn faces(&self, app: &App, fit: usize) -> Vec<(usize, Face)> {
+        let mut out: Vec<(usize, Face)> = Vec::new();
+        let now = self.current();
+        let done_until = match self.phase {
+            Phase::Play => self
+                .turn
+                .and_then(|t| self.order.iter().position(|&i| i == t)),
+            _ => None,
+        };
+        for (k, &i) in self.order.iter().enumerate() {
+            if !self.b.units[i].alive() && self.b.units[i].side == Side::Enemy {
+                continue;
+            }
+            let face = if now == Some(i) {
+                Face::Now
+            } else if done_until.is_some_and(|d| k < d) {
+                Face::Done
+            } else {
+                Face::Waiting
             };
-            // Seen from behind, each repeat of the ground band is shifted by its own amount
-            // (a hash of the repeat), so the grass does not line up in columns.
-            let band_x = |x: i32, y: i32| {
-                let shift = if behind {
-                    let k = (y - (by + bh - 2)).div_euclid(7) as u32;
-                    (k.wrapping_mul(2_654_435_761) >> 16) as i32
-                } else {
-                    0
-                };
-                (x + shift).rem_euclid(bw as i32) as usize
-            };
-            for x in 0..cw {
-                let sx = (x as usize) % bw;
-                // Ground rows: a band of the backdrop's lowest rows, repeated.
-                for y in (by + bh - 2)..ch {
-                    let sy = if y >= ch - 2 {
-                        bh - (ch - y)
-                    } else {
-                        bh - 9 + (y - (by + bh - 2)).rem_euclid(7)
-                    };
-                    let sx = if y >= ch - 2 { sx } else { band_x(x, y) };
-                    c.set(x, y, px(sx, sy));
+            out.push((i, face));
+        }
+        out.truncate(fit);
+        if out.len() + 1 < fit {
+            for i in self.b.forecast(&app.ctx.content) {
+                if out.len() + 1 >= fit {
+                    break;
                 }
+                out.push((i, Face::Next));
             }
-            let mut x = 0;
-            while x < cw {
-                c.draw_frame(&art.palette, bd, frame, x, by, DrawOpts::default());
-                x += bw as i32;
-            }
-            // Sky above the backdrop. A dark band across the art's top is the sky deepening
-            // upwards: it moves to the top of the screen and the sky below it, the light
-            // colour under the band, rises into it in a dithered gradient. The art's lone
-            // dots in that light sky (stars) carry on all the way up.
-            if by > 0 {
-                let band = sky_band(&px, bw, bh);
-                let top = by + band.map_or(0, |b| b.rows);
-                for x in 0..cw {
-                    let sx = (x as usize) % bw;
-                    let (light, dark) = match band {
-                        Some(b) => (b.light, b.dark),
-                        None => (px(sx, 0), px(sx, 0).lerp(NIGHT_SKY, 0.64)),
-                    };
-                    for y in 0..top {
-                        let dot = band.and_then(|b| b.star(&px, bw, bh, x, top - 1 - y));
-                        let sky = deep_sky(light, dark, x, y, top);
-                        c.set(x, y, dot.unwrap_or(sky));
+        }
+        out
+    }
+
+    fn scene_canvas(&self, app: &App, v: &View, pos: &[(i32, i32, i32, i32)], b: &Boxes) -> Canvas {
+        let art = &app.ctx.art;
+        let mut c = Canvas::new(v.w.max(1) as usize, v.h.max(1) as usize, INK);
+        // The scene, centred; a screen wider or taller than it carries its edges on.
+        if let Some(sp) = art.sprite(&self.scene) {
+            let frame = sp.frame_or_first("base");
+            let (sw, sh) = (sp.width as i32, sp.height as i32);
+            for y in 0..v.h {
+                let sy = (y - v.oy).clamp(0, sh - 1);
+                for x in 0..v.w {
+                    let sx = (x - v.ox).clamp(0, sw - 1);
+                    if let Some(k) = frame.pixels[(sy * sw + sx) as usize] {
+                        c.set(x, y, art.palette.colors[k as usize]);
                     }
                 }
             }
-            // Redraw the repeated band over the backdrop's own last rows.
-            for x in 0..cw {
-                for y in (by + bh - 2)..(ch - 2) {
-                    c.set(
-                        x,
-                        y,
-                        px(band_x(x, y), bh - 9 + (y - (by + bh - 2)).rem_euclid(7)),
-                    );
-                }
-            }
         }
-
-        unflatten_sky(&mut c, stage(ch, behind).0);
-
-        let pos = self.layout(app, cw, ch);
+        let at = |(x, y, w, h): (i32, i32, i32, i32)| (x + v.ox, y + v.oy, w, h);
         let target = self.targeted();
+        let current = self.current();
         let pulse = (self.age / 6).is_multiple_of(2);
         let shake = if self.shake > 0 {
             if self.shake.is_multiple_of(2) { 2 } else { -2 }
         } else {
             0
         };
-        // Far things first, so nearer figures overlap them.
-        let mut order: Vec<usize> = (0..self.b.units.len()).collect();
-        order.sort_by_key(|&i| pos[i].1 + pos[i].3);
-        if behind {
-            // Shadows on the ground under the enemies.
-            for i in self.b.side(Side::Enemy) {
-                if self.gone[i] && !self.fading.iter().any(|f| f.0 == i) {
-                    continue;
-                }
-                let (x, y, w, h) = pos[i];
-                ellipse(
-                    &mut c,
-                    (x + w / 2, y + h, w * 2 / 5, 2),
-                    false,
-                    |c, px, py| {
-                        if px >= 0 && py >= 0 && (px as usize) < c.width && (py as usize) < c.height
-                        {
-                            let p = c.get(px as usize, py as usize);
-                            c.set(px, py, p.lerp(INK, 0.45));
-                        }
-                    },
-                );
-            }
+        let shown = |i: usize| {
+            self.b.units[i].side == Side::Party
+                || !self.gone[i]
+                || self.fading.iter().any(|f| f.0 == i)
+        };
+        // Soft shadows on the ground first.
+        for i in (0..self.b.units.len()).filter(|&i| shown(i)) {
+            let (x, y, w, h) = at(pos[i]);
+            ellipse(
+                &mut c,
+                (x + w / 2, y + h - 1, w * 2 / 5, 2),
+                false,
+                |c, px, py| {
+                    if px >= 0 && py >= 0 && (px as usize) < c.width && (py as usize) < c.height {
+                        let p = c.get(px as usize, py as usize);
+                        c.set(px, py, p.lerp(INK, 0.4));
+                    }
+                },
+            );
         }
+        // Far things first, so nearer figures overlap them.
+        let mut order: Vec<usize> = (0..self.b.units.len()).filter(|&i| shown(i)).collect();
+        order.sort_by_key(|&i| pos[i].1 + pos[i].3);
         for i in order {
             let u = &self.b.units[i];
-            let back = self.backs[i].as_deref().filter(|_| behind);
-            let Some(sp) = art.sprite(back.unwrap_or(&u.sprite)) else {
+            let Some(sp) = art.sprite(&u.sprite) else {
                 continue;
             };
-            let mut x = pos[i].0;
+            let (mut x, mut y, w, h) = at(pos[i]);
             let fading = self.fading.iter().find(|f| f.0 == i).map(|f| f.1);
-            if u.side == Side::Enemy && self.gone[i] && fading.is_none() {
-                continue;
-            }
             let acting = self.acting == Some(i) && self.phase == Phase::Play;
             let choosing = self.phase == Phase::Command && self.actor() == Some(i);
-            let frame = if back.is_some() {
-                let has = |f: &str| sp.frame(f).is_some();
-                if self.shown_hp[i] <= 0 && has("down") {
-                    "down".into()
-                } else if acting && has("act") {
-                    "act".into()
-                } else {
-                    format!("idle_{}", (self.age / 20 + i as u64) % 2)
-                }
-            } else if u.side == Side::Enemy {
+            let has = |f: &str| sp.frame(f).is_some();
+            let beat = (self.age / 20 + i as u64) % 2;
+            let frame = if u.side == Side::Enemy {
                 // Art with more frames (the bosses) recoils when struck, swings in two steps,
                 // and shows its last stand below 35% of its health.
-                let has = |f: &str| sp.frame(f).is_some();
-                let beat = (self.age / 20 + i as u64) % 2;
                 let struck = self.flash.iter().any(|f| f.0 == i);
                 if struck && has("hit") {
                     "hit".into()
@@ -1237,23 +1229,17 @@ impl BattleUi {
                 } else {
                     format!("idle_{beat}")
                 }
-            } else if self.shown_hp[i] <= 0 {
-                "down_0".into()
-            } else if acting || choosing {
-                format!("left_{}", (self.age / 6) % 2)
+            } else if (acting || choosing) && self.shown_hp[i] > 0 {
+                // Seen from behind, stepping on the spot.
+                format!("up_{}", (self.age / 6) % 2)
             } else {
-                "left_0".into()
+                "up_0".into()
             };
-            let mut y = pos[i].1;
-            if u.side == Side::Party && (acting || choosing) {
-                // A step towards the enemies: up the screen from behind, left from the side.
-                if behind {
-                    y -= 6;
-                } else {
-                    x -= 10;
-                }
-            }
             if u.side == Side::Party {
+                if (acting || choosing) && self.shown_hp[i] > 0 {
+                    // A step towards the enemies.
+                    y -= 4;
+                }
                 x += shake;
             }
             let flash = self
@@ -1262,75 +1248,63 @@ impl BattleUi {
                 .any(|f| f.0 == i && f.1 % 4 < 2)
                 .then_some(Rgb(0xfb, 0xf6, 0xe9));
             let map = super::view::recolor_map(art, &u.recolor);
-            let mut blend = None;
-            if target == Some(i) && pulse {
-                blend = Some((Rgb(0xfb, 0xf6, 0xe9), 0.35));
+            let blend = if target == Some(i) && pulse {
+                Some((Rgb(0xfb, 0xf6, 0xe9), 0.35))
             } else if u.side == Side::Party && self.shown_hp[i] <= 0 {
-                blend = Some((INK, 0.55));
-            } else if u.side == Side::Enemy
-                && pos[i].1 + pos[i].3
-                    < if behind {
-                        stage(ch, true).0 + (stage(ch, true).1 - stage(ch, true).0) * 2 / 3 - 4
-                    } else {
-                        stage(ch, false).1 - 10
-                    }
-            {
-                // The back rank sits a little in the haze.
-                blend = Some((INK, 0.18));
+                Some((INK, 0.55))
             } else if u.has(Status::Sleep) || u.has(Status::Stun) {
-                blend = Some((ui::VIOLET, 0.25));
+                Some((ui::VIOLET, 0.25))
             } else if u.has(Status::Poison) {
-                blend = Some((ui::GREEN, 0.2));
-            }
+                Some((ui::GREEN, 0.2))
+            } else {
+                None
+            };
             let opts = DrawOpts {
                 flash,
                 recolor: Some(&map),
                 blend,
                 dither: fading.is_some_and(|f| f % 4 < 2)
                     || (u.side == Side::Party && self.shown_hp[i] <= 0),
-                // An enlarged boss: its place is drawn at a whole multiple of its size.
-                zoom: (pos[i].2 / sp.width.max(1) as i32).max(1) as u32,
                 ..Default::default()
             };
             c.draw(&art.palette, sp, &frame, x, y, opts);
-            if behind {
-                let (_, _, w, h) = pos[i];
-                if target == Some(i) {
-                    // A ring on the ground round the target.
-                    let ring = |c: &mut Canvas, px: i32, py: i32| c.set(px, py, ui::RUNE);
-                    ellipse(
-                        &mut c,
-                        (x + w / 2, y + h, w / 2 + 2, 3 + i32::from(pulse)),
-                        true,
-                        ring,
-                    );
-                }
-                if acting || choosing {
-                    // An arrow over whoever acts, on either side.
-                    // Kept on the canvas over a boss that reaches the top.
-                    let (mx, my) = (x + w / 2, (y - 9).max(1) + i32::from(pulse));
-                    for (dy, half) in [(0, 3), (1, 2), (2, 1), (3, 0)] {
-                        for dx in -half..=half {
-                            c.set(mx + dx, my + dy, ui::GOLD);
-                        }
-                    }
-                }
-            } else if target == Some(i) {
-                // A small rune-coloured marker above the target.
-                let mx = x + pos[i].2 / 2;
-                let my = pos[i].1 - 5 + if pulse { 0 } else { 1 };
-                for (dy, half) in [(0, 2), (1, 1), (2, 0)] {
-                    for dx in -half..=half {
-                        c.set(mx + dx, my + dy, ui::RUNE);
-                    }
-                }
+            if target == Some(i) {
+                // A ring on the ground round the target, and a marker over its head.
+                ellipse(
+                    &mut c,
+                    (x + w / 2, y + h - 1, w / 2 + 2, 3 + i32::from(pulse)),
+                    true,
+                    |c, px, py| c.set(px, py, ui::LEMON),
+                );
+                arrow(
+                    &mut c,
+                    x + w / 2,
+                    y - MARK_ROOM + 2 + i32::from(pulse),
+                    ui::LEMON,
+                );
+            } else if current == Some(i) {
+                arrow(
+                    &mut c,
+                    x + w / 2,
+                    (y - 8).max(1) + i32::from(pulse),
+                    ui::GOLD,
+                );
+            }
+            // The health of a standing enemy, under its feet.
+            if u.side == Side::Enemy && !self.gone[i] && fading.is_none() {
+                let bw = (w * 2 / 3).clamp(20, 48);
+                let (bx, by) = (x + w / 2 - bw / 2, y + h + 3);
+                c.fill_rect(bx - 1, by - 1, bw + 2, 4, INK);
+                c.fill_rect(bx, by, bw, 2, Rgb(0x4a, 0x1c, 0x22));
+                let left = bw * self.shown_hp[i].clamp(0, u.max_hp) / u.max_hp.max(1);
+                c.fill_rect(bx, by, left, 2, ui::RED);
             }
         }
         // Effects and numbers on top.
         if let Some((u, fx, age)) = &self.fx
             && let Some(sp) = art.sprite(fx)
         {
-            let (x, y, w, h) = pos[*u];
+            let (x, y, w, h) = at(pos[*u]);
             let f = ["f0", "f1", "f2"][(*age / 4).min(2) as usize];
             c.draw(
                 &art.palette,
@@ -1342,7 +1316,7 @@ impl BattleUi {
             );
         }
         for p in &self.popups {
-            let (x, y, w, _) = pos[p.unit];
+            let (x, y, w, _) = at(pos[p.unit]);
             let tw = ui::canvas_text_width(&p.text);
             let rise = (p.age.min(10) as i32) / 2;
             ui::canvas_text(
@@ -1354,30 +1328,124 @@ impl BattleUi {
                 INK,
             );
         }
-        let horizon = stage(ch, behind).0;
-        let mut out = if behind && zoom > 1 {
-            let mut out = Canvas::new(w.max(1) as usize, h.max(1) as usize, INK);
-            out.blit(&c.scaled(zoom as usize), 0, 0);
-            out
-        } else if !behind && scale == 2 {
-            c.half()
-        } else {
-            c
-        };
-        // Halving evens out the dots: break up again whatever sky came out flat.
-        let sky = horizon * out.height as i32 / ch.max(1);
-        unflatten_sky(&mut out, sky);
-        out
+        // The turn order, down the right edge.
+        let ((cx, cy, _, _), fit) = self.column(v, b);
+        let mut y = cy + v.oy;
+        let mut last = None;
+        for (i, face) in self.faces(app, fit) {
+            if face == Face::Next && last != Some(Face::Next) {
+                // A gap before the next round.
+                y += 3;
+            }
+            self.portrait(app, &mut c, i, face, cx + v.ox, y);
+            y += FACE_STEP;
+            last = Some(face);
+        }
+        c
     }
 
+    /// A unit's face in the turn order at (`x`, `y`), in a frame of its side's colour.
+    fn portrait(&self, app: &App, c: &mut Canvas, i: usize, face: Face, x: i32, y: i32) {
+        let u = &self.b.units[i];
+        let frame = match (face, u.side) {
+            (Face::Now, _) => ui::LEMON,
+            (_, Side::Party) => ui::RUNE,
+            (_, Side::Enemy) => ui::RED,
+        };
+        c.fill_rect(x, y, FACE + 2, FACE + 2, frame);
+        let mut f = head(&app.ctx.art, u);
+        match face {
+            Face::Done | Face::Next => f.tint(INK, 0.5),
+            _ if u.side == Side::Party && !u.alive() => f.tint(INK, 0.6),
+            _ => {}
+        }
+        c.blit(&f, x + 1, y + 1);
+    }
+
+    /// Commands at the bottom left, under the name of who chooses, and the open list of
+    /// skills or items above them.
+    fn draw_commands(&self, app: &App, buf: &mut Buffer, b: &Boxes) {
+        let t = &app.ctx.theme;
+        let content = &app.ctx.content;
+        let Some(actor) = self.actor() else { return };
+        super::title::veiled(app, buf, b.commands);
+        let inner = t.frame(buf, b.commands, &self.name(actor));
+        let top = match &self.menu {
+            Menu::Top(c) => Some(*c),
+            Menu::List { skills, .. } => Some(if *skills { 1 } else { 2 }),
+            Menu::Target { .. } => None,
+        };
+        for (i, c) in commands().iter().enumerate() {
+            let enabled = i != 4 || self.b.can_escape;
+            let line = t.row(*c, top == Some(i), enabled);
+            buf.set_line(inner.x, inner.y + i as u16, &line, inner.width);
+        }
+        let Menu::List {
+            skills,
+            entries,
+            cursor,
+        } = &self.menu
+        else {
+            return;
+        };
+        if b.list.is_empty() {
+            return;
+        }
+        super::title::veiled(app, buf, b.list);
+        let inner = t.frame(
+            buf,
+            b.list,
+            if *skills { tr("Skills") } else { tr("Items") },
+        );
+        let rows = inner.height.saturating_sub(1) as usize;
+        let start = ui::scroll(*cursor, rows);
+        let u = &self.b.units[actor];
+        let w = usize::from(inner.width.saturating_sub(7));
+        for (k, id) in entries.iter().enumerate().skip(start).take(rows) {
+            let (label, right, ok) = if *skills {
+                let s = content.skill(id);
+                (
+                    s.name.clone(),
+                    if s.mp > 0 {
+                        format!("{} {}", s.mp, tr("MP"))
+                    } else {
+                        String::new()
+                    },
+                    u.mp >= s.mp,
+                )
+            } else {
+                (
+                    content.item(id).name.clone(),
+                    format!("x{}", self.available(app, id)),
+                    true,
+                )
+            };
+            let label = super::menu::row_text(&label, w, k == *cursor, app.frame);
+            let mut line = t.row(format!("{label:<w$}"), k == *cursor, ok);
+            line.spans.push(Span::styled(right, t.mp()));
+            buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
+        }
+        if let Some(id) = entries.get(*cursor) {
+            let desc = if *skills {
+                content.skill(id).description.clone()
+            } else {
+                content.item(id).description.clone()
+            };
+            buf.set_string(
+                inner.x,
+                inner.bottom().saturating_sub(1),
+                ui::marquee(&desc, inner.width as usize, app.frame),
+                t.dim(),
+            );
+        }
+    }
+
+    /// The party's health and magic, one member a row, at the bottom right.
     fn draw_party(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        let inner = t.frame(buf, area, tr("Party"));
-        let current = if self.phase == Phase::Command {
-            self.actor()
-        } else {
-            None
-        };
+        super::title::veiled(app, buf, area);
+        let inner = t.frame(buf, area, "");
+        let current = self.current();
         let target = self.targeted();
         for (row, i) in self.b.side(Side::Party).into_iter().enumerate() {
             if row as u16 >= inner.height {
@@ -1394,20 +1462,22 @@ impl BattleUi {
             let mut spans = vec![
                 Span::styled(mark.to_string(), t.accent()),
                 Span::styled(
-                    format!("{:<8.8}", u.name),
+                    format!("{:<8.8} ", u.name),
                     if current == Some(i) {
                         t.selected()
                     } else {
                         t.text()
                     },
                 ),
-                Span::styled(format!("{hp:>4}"), t.hp_style(hp, u.max_hp)),
-                Span::styled(format!("/{:<4}", u.max_hp), t.dim()),
-                t.gauge(hp, u.max_hp, 6, t.hp_style(hp, u.max_hp)),
+                Span::styled(format!("{} ", tr("HP")), t.bad()),
+                t.gauge(hp, u.max_hp, 7, t.hp_style(hp, u.max_hp)),
+                Span::styled(format!(" {hp:>3}"), t.hp_style(hp, u.max_hp)),
+                Span::styled(format!("/{:<3}", u.max_hp), t.dim()),
             ];
             if u.max_mp > 0 {
-                spans.push(Span::styled(format!(" {mp:>3}",), t.mp()));
-                spans.push(Span::styled(format!(" {}", tr("MP")), t.dim()));
+                spans.push(Span::styled(format!(" {} ", tr("MP")), t.mp()));
+                spans.push(t.gauge(mp, u.max_mp, 5, t.mp()));
+                spans.push(Span::styled(format!(" {mp:>3}"), t.mp()));
             }
             let st: Vec<&str> = u.statuses.keys().map(|s| s.short()).collect();
             if !st.is_empty() {
@@ -1421,135 +1491,192 @@ impl BattleUi {
             );
         }
     }
+}
 
-    fn draw_left(&self, app: &App, buf: &mut Buffer, area: Rect) {
-        let t = &app.ctx.theme;
-        let content = &app.ctx.content;
-        if self.phase != Phase::Command {
-            let inner = t.frame(buf, area, "");
-            let n = inner.height as usize;
-            let lines: Vec<Line> = self
-                .log
-                .iter()
-                .rev()
-                .take(n)
-                .rev()
-                .map(|l| Line::styled(l.clone(), t.text()))
-                .collect();
-            Paragraph::new(lines)
-                .wrap(Wrap { trim: true })
-                .render(inner, buf);
-            return;
+/// The battle stage, like the `bs_*` scenes: 384 x 216 art pixels, five device pixels each
+/// on a 1920x1080 screen. Other screens take the smallest whole zoom that fills the height,
+/// cut evenly at the edges, so keep what matters within x 64..319.
+const STAGE_W: i32 = 384;
+const STAGE_H: i32 = 216;
+/// Where the enemies stand (their feet), a boss a little nearer, and the party in front.
+const ENEMY_FEET: i32 = 120;
+const BOSS_FEET: i32 = 138;
+const PARTY_FEET: i32 = 192;
+/// Space between enemies side by side.
+const ENEMY_GAP: i32 = 14;
+/// The party's spacing: at most this far apart, and never closer than this.
+const PARTY_STEP: i32 = 52;
+const PARTY_MIN_STEP: i32 = 24;
+/// The commands' left edge on the stage.
+const COMMANDS_X: i32 = 56;
+/// The banner's top on the stage.
+const BANNER_Y: i32 = 8;
+/// Room above a unit's head for the marker over it.
+const MARK_ROOM: i32 = 8;
+/// Cells of the party's box, and the widest list of skills or items.
+const PARTY_BOX_W: u16 = 44;
+const LIST_W: u16 = 34;
+/// The turn order: faces 16 pixels square in a frame, one under the other.
+const FACE: i32 = 16;
+const FACE_STEP: i32 = FACE + 3;
+
+/// How a face in the turn order shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Face {
+    /// Acting, or choosing, now.
+    Now,
+    /// Still to act this round.
+    Waiting,
+    /// Has acted this round.
+    Done,
+    /// In the next round.
+    Next,
+}
+
+/// The boxes over the scene, in cells.
+struct Boxes {
+    commands: Rect,
+    list: Rect,
+    party: Rect,
+}
+
+/// The battle canvas on the screen: its zoom and size, where the stage lies on it, and how
+/// its pixels meet the cells.
+#[derive(Clone, Copy, Debug)]
+struct View {
+    zoom: i32,
+    /// The canvas, in art pixels.
+    w: i32,
+    h: i32,
+    /// The stage's top left on the canvas (negative where the screen cuts it).
+    ox: i32,
+    oy: i32,
+    area: Rect,
+    /// Device pixels per cell.
+    cell: (i32, i32),
+}
+
+impl View {
+    fn new(app: &App, area: Rect) -> View {
+        let (zoom, (w, h)) = app.surface.cover(area, STAGE_H as u32);
+        let (cw, ch) = app.surface.cell();
+        View {
+            zoom: zoom as i32,
+            w,
+            h,
+            ox: (w - STAGE_W) / 2,
+            oy: (h - STAGE_H) / 2,
+            area,
+            cell: (cw as i32, ch as i32),
         }
-        let Some(actor) = self.actor() else { return };
-        let cmd_w = 14.min(area.width);
-        let cmd_rect = Rect::new(area.x, area.y, cmd_w, area.height);
-        let rest = Rect::new(area.x + cmd_w, area.y, area.width - cmd_w, area.height);
-        let name = self.name(actor);
-        let inner = t.frame(buf, cmd_rect, &name);
-        let top = match &self.menu {
-            Menu::Top(c) => Some(*c),
-            Menu::List { skills, .. } => Some(if *skills { 1 } else { 2 }),
-            Menu::Target { .. } => None,
-        };
-        for (i, c) in commands().iter().enumerate() {
-            let enabled = i != 4 || self.b.can_escape;
-            let line = t.row(*c, top == Some(i), enabled);
-            buf.set_line(inner.x, inner.y + i as u16, &line, inner.width);
+    }
+
+    /// Device pixels from the area's top left to the canvas's: the canvas is centred on it.
+    fn shift(&self) -> (i32, i32) {
+        let aw = i32::from(self.area.width) * self.cell.0;
+        let ah = i32::from(self.area.height) * self.cell.1;
+        ((aw - self.w * self.zoom) / 2, (ah - self.h * self.zoom) / 2)
+    }
+
+    /// The cells over a rectangle of the stage, within the area.
+    fn cells(&self, (x, y, w, h): (i32, i32, i32, i32)) -> Rect {
+        let (sx, sy) = self.shift();
+        let z = self.zoom;
+        let (l, t) = (sx + (self.ox + x) * z, sy + (self.oy + y) * z);
+        let (r, b) = (l + w.max(1) * z, t + h.max(1) * z);
+        let cols = i32::from(self.area.width);
+        let rows = i32::from(self.area.height);
+        let c0 = l.div_euclid(self.cell.0).clamp(0, cols);
+        let c1 = ((r - 1).div_euclid(self.cell.0) + 1).clamp(c0, cols);
+        let r0 = t.div_euclid(self.cell.1).clamp(0, rows);
+        let r1 = ((b - 1).div_euclid(self.cell.1) + 1).clamp(r0, rows);
+        Rect::new(
+            self.area.x + c0 as u16,
+            self.area.y + r0 as u16,
+            (c1 - c0) as u16,
+            (r1 - r0) as u16,
+        )
+    }
+
+    /// The rectangle of the stage under some cells.
+    fn stage(&self, r: Rect) -> (i32, i32, i32, i32) {
+        let (sx, sy) = self.shift();
+        let z = self.zoom;
+        let l = i32::from(r.x - self.area.x) * self.cell.0 - sx;
+        let t = i32::from(r.y - self.area.y) * self.cell.1 - sy;
+        let rr = l + i32::from(r.width) * self.cell.0;
+        let b = t + i32::from(r.height) * self.cell.1;
+        let (x0, y0) = (l.div_euclid(z) - self.ox, t.div_euclid(z) - self.oy);
+        let (x1, y1) = (
+            (rr + z - 1).div_euclid(z) - self.ox,
+            (b + z - 1).div_euclid(z) - self.oy,
+        );
+        (x0, y0, x1 - x0, y1 - y0)
+    }
+
+    /// The part of the stage the screen shows.
+    fn seen(&self) -> (i32, i32, i32, i32) {
+        self.stage(self.area)
+    }
+}
+
+/// A face for the turn order, 16 pixels square: the head and shoulders of a party member
+/// (as in dialogue, from the top of its front frame), or the head of an enemy: the top of
+/// its art, a square half as wide as the sprite around its middle, brought down to 16.
+fn head(art: &crate::render::Art, u: &Unit) -> Canvas {
+    let bg = Rgb(0x27, 0x20, 0x38);
+    let mut out = Canvas::new(FACE as usize, FACE as usize, bg);
+    if u.side == Side::Party {
+        let p = super::view::portrait_canvas(art, &u.sprite, &u.recolor, bg);
+        let (dx, dy) = ((p.width as i32 - FACE) / 2, 1);
+        for y in 0..FACE {
+            for x in 0..FACE {
+                let (px, py) = (x + dx, y + dy);
+                if px >= 0 && py >= 0 && (px as usize) < p.width && (py as usize) < p.height {
+                    out.set(x, y, p.get(px as usize, py as usize));
+                }
+            }
         }
-        match &self.menu {
-            Menu::Top(_) => {
-                let inner = t.frame(buf, rest, "");
-                let n = inner.height as usize;
-                let lines: Vec<Line> = self
-                    .log
-                    .iter()
-                    .rev()
-                    .take(n)
-                    .rev()
-                    .map(|l| Line::styled(l.clone(), t.text()))
-                    .collect();
-                Paragraph::new(lines)
-                    .wrap(Wrap { trim: true })
-                    .render(inner, buf);
+        return out;
+    }
+    let Some(sp) = art.sprite(&u.sprite) else {
+        return out;
+    };
+    let frame = sp.frame_or_first("idle_0");
+    let (w, h) = (sp.width as i32, sp.height as i32);
+    let opaque = |x: i32, y: i32| frame.pixels[(y * w + x) as usize].is_some();
+    let side = (w / 2).max(FACE);
+    let top = (0..h).find(|&y| (0..w).any(|x| opaque(x, y))).unwrap_or(0);
+    // Centred on the art in the rows the square takes.
+    let cols: Vec<i32> = (0..w)
+        .filter(|&x| (top..(top + side).min(h)).any(|y| opaque(x, y)))
+        .collect();
+    let mid = cols
+        .first()
+        .zip(cols.last())
+        .map_or(w / 2, |(a, b)| (a + b) / 2);
+    let x0 = (mid - side / 2).clamp(0, (w - side).max(0));
+    let y0 = (top - 1).max(0);
+    let step = side / FACE;
+    for y in 0..FACE {
+        for x in 0..FACE {
+            let (sx, sy) = (x0 + x * step, y0 + y * step);
+            if sx < w
+                && sy < h
+                && let Some(k) = frame.pixels[(sy * w + sx) as usize]
+            {
+                out.set(x, y, art.palette.colors[k as usize]);
             }
-            Menu::List {
-                skills,
-                entries,
-                cursor,
-            } => {
-                let inner = t.frame(buf, rest, if *skills { tr("Skills") } else { tr("Items") });
-                let rows = inner.height.saturating_sub(1) as usize;
-                let start = ui::scroll(*cursor, rows);
-                let u = &self.b.units[actor];
-                // Names line up on the longest one, so long translations keep a gap.
-                let w = entries
-                    .iter()
-                    .map(|id| {
-                        if *skills {
-                            content.skill(id).name.chars().count()
-                        } else {
-                            content.item(id).name.chars().count()
-                        }
-                    })
-                    .max()
-                    .unwrap_or(0)
-                    .max(19)
-                    + 1;
-                for (k, id) in entries.iter().enumerate().skip(start).take(rows) {
-                    let (label, right, ok) = if *skills {
-                        let s = content.skill(id);
-                        (
-                            s.name.clone(),
-                            if s.mp > 0 {
-                                format!("{} {}", s.mp, tr("MP"))
-                            } else {
-                                String::new()
-                            },
-                            u.mp >= s.mp,
-                        )
-                    } else {
-                        (
-                            content.item(id).name.clone(),
-                            format!("x{}", self.available(app, id)),
-                            true,
-                        )
-                    };
-                    let mut line = t.row(format!("{label:<w$}"), k == *cursor, ok);
-                    line.spans.push(Span::styled(right, t.mp()));
-                    buf.set_line(inner.x, inner.y + (k - start) as u16, &line, inner.width);
-                }
-                if let Some(id) = entries.get(*cursor) {
-                    let desc = if *skills {
-                        content.skill(id).description.clone()
-                    } else {
-                        content.item(id).description.clone()
-                    };
-                    buf.set_string(
-                        inner.x,
-                        inner.bottom().saturating_sub(1),
-                        ui::marquee(&desc, inner.width as usize, app.frame),
-                        t.dim(),
-                    );
-                }
-            }
-            Menu::Target { list, cursor, .. } => {
-                let inner = t.frame(buf, rest, tr("Target"));
-                let who = list.get(*cursor).map(|i| self.name(*i)).unwrap_or_default();
-                let lines = vec![
-                    Line::from(vec![
-                        Span::styled(format!("{} ", t.cursor()), t.accent()),
-                        Span::styled(who, t.selected()),
-                    ]),
-                    Line::styled(
-                        tr("Arrows to choose, Enter to confirm, Esc to go back."),
-                        t.dim(),
-                    ),
-                ];
-                Paragraph::new(lines)
-                    .wrap(Wrap { trim: true })
-                    .render(inner, buf);
-            }
+        }
+    }
+    out
+}
+
+/// A small marker pointing down at (`x`, `y`), its tip four rows lower.
+fn arrow(c: &mut Canvas, x: i32, y: i32, colour: Rgb) {
+    for (dy, half) in [(0, 3), (1, 2), (2, 1), (3, 0)] {
+        for dx in -half..=half {
+            c.set(x + dx, y + dy, colour);
         }
     }
 }
@@ -1580,32 +1707,17 @@ fn join_names(names: &[String]) -> String {
     }
 }
 
-/// The backdrop of a battle at night: `<name>_night` when the art has one. The Vale's own
-/// night picture is still called `bd_night`.
-fn night_backdrop(day: String, art: &crate::render::Art) -> String {
+/// The scene of a battle at night: `<name>_night` when the art has one. The Vale's own
+/// night is `bs_night`.
+fn night_scene(day: String, art: &crate::render::Art) -> String {
     let night = format!("{day}_night");
     if art.sprite(&night).is_some() {
         night
-    } else if day == "bd_vale" {
-        "bd_night".into()
+    } else if day == "bs_vale" {
+        "bs_night".into()
     } else {
         day
     }
-}
-
-/// Extra ground below the backdrop, in canvas pixels.
-fn ground_extra(ch: i32, behind: bool) -> i32 {
-    if behind {
-        // Seen from behind, the field runs deep: the horizon two fifths of the way down.
-        (ch * 3 / 5 - 9).max(24)
-    } else {
-        (ch / 3).clamp(8, 24)
-    }
-}
-
-/// The far edge of the walkable field and the line the nearest figures stand on.
-fn stage(ch: i32, behind: bool) -> (i32, i32) {
-    (ch - 9 - ground_extra(ch, behind), ch - 2)
 }
 
 /// Visit the points of an ellipse centred on (`cx`, `cy`) with half-axes `rx` and `ry`: all
@@ -1627,427 +1739,352 @@ fn ellipse(
     }
 }
 
-const BAYER: [[i32; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-
-/// No row of sky stands flat. Each run of rows above `horizon` that are all one colour (a
-/// band of the backdrop's own sky, or the top of the gradient) is broken up by an ordered
-/// dither toward the colour above it, or below it, nearer the edge it is closer to: thickest
-/// at the edges, thinnest in the middle, never none.
-fn unflatten_sky(c: &mut Canvas, horizon: i32) {
-    let rows = (horizon.max(0) as usize).min(c.height);
-    if c.width < 2 {
-        return;
-    }
-    let flat: Vec<Option<Rgb>> = (0..rows)
-        .map(|y| {
-            let first = c.get(0, y);
-            (0..c.width).all(|x| c.get(x, y) == first).then_some(first)
-        })
-        .collect();
-    // A colour a little off `c`: darker toward the night, or lighter if it is that already.
-    let near = |c: Rgb, by: f32| {
-        let darker = c.lerp(NIGHT_SKY, by);
-        if darker != c {
-            darker
-        } else {
-            c.lerp(Rgb(0x3a, 0x44, 0x70), by)
-        }
-    };
-    // The neighbours as they were, before any band took dots from them.
-    let orig = c.clone();
-    let mut y0 = 0;
-    while y0 < rows {
-        let Some(colour) = flat[y0] else {
-            y0 += 1;
-            continue;
-        };
-        let mut y1 = y0 + 1;
-        while y1 < rows && flat[y1] == Some(colour) {
-            y1 += 1;
-        }
-        let band = (y1 - y0) as f32;
-        let above: Vec<Rgb> = (0..c.width)
-            .map(|x| {
-                if y0 > 0 {
-                    orig.get(x, y0 - 1)
-                } else {
-                    near(colour, 0.2)
-                }
-            })
-            .collect();
-        let below: Vec<Rgb> = (0..c.width)
-            .map(|x| {
-                if y1 < c.height {
-                    orig.get(x, y1)
-                } else {
-                    near(colour, 0.2)
-                }
-            })
-            .collect();
-        for y in y0..y1 {
-            let p = (y - y0) as f32 / band.max(1.0);
-            let (toward, amount) = if p < 0.5 {
-                (&above, 0.5 - p)
-            } else {
-                (&below, p - 0.5 + 1.0 / band.max(1.0))
-            };
-            // At least one dot in every four, whichever row of the pattern this is.
-            let least = BAYER[y % 4].iter().min().copied().unwrap_or(0) + 1;
-            let level = ((amount * 16.0) as i32).max(least);
-            for x in 0..c.width {
-                let other = if toward[x] == colour {
-                    near(colour, 0.12)
-                } else {
-                    toward[x]
-                };
-                if BAYER[y % 4][x % 4] < level {
-                    c.set(x as i32, y as i32, other);
-                }
-            }
-        }
-        y0 = y1;
-    }
-}
-
-/// The deep blue a sky darkens toward when its art gives no darker colour of its own.
-const NIGHT_SKY: Rgb = Rgb(0x0c, 0x10, 0x26);
-
-/// The sky above a backdrop, from `light` where it meets the art (row `top`) to `dark` at
-/// the top of the screen, in eight steps blended by a 4x4 ordered dither.
-fn deep_sky(light: Rgb, dark: Rgb, x: i32, y: i32, top: i32) -> Rgb {
-    const STEPS: i32 = 8;
-    let up = 16 * STEPS * (top - y).max(0) / top.max(1);
-    let step =
-        up / 16 + i32::from(up % 16 > BAYER[y.rem_euclid(4) as usize][x.rem_euclid(4) as usize]);
-    light.lerp(dark, step.min(STEPS) as f32 / STEPS as f32)
-}
-
-/// A band of one dark colour across the top of a backdrop, over a lighter sky.
-#[derive(Clone, Copy)]
-struct SkyBand {
-    /// Rows from the top through the last one still a quarter or more `dark`.
-    rows: i32,
-    dark: Rgb,
-    /// The most common colour of the first row below the band.
-    light: Rgb,
-}
-
-impl SkyBand {
-    /// Rows of the light sky under the band that repeat upwards, for their stars.
-    const REPEAT: i32 = 16;
-
-    /// The art's star to show `up` rows above the band's lower edge in column `x`, if the
-    /// repeated light sky has one there: a single bright pixel with plain sky on its four sides.
-    /// Each repeat is shifted across by its own amount, so the stars do not line up.
-    fn star(
-        &self,
-        px: &dyn Fn(usize, i32) -> Rgb,
-        bw: usize,
-        bh: i32,
-        x: i32,
-        up: i32,
-    ) -> Option<Rgb> {
-        let repeat = Self::REPEAT.min(bh - self.rows - 1);
-        if repeat < 3 {
-            return None;
-        }
-        let k = up.div_euclid(repeat) as u32;
-        let shift = (k.wrapping_mul(2_654_435_761) >> 16) as i32;
-        let sx = (x + shift).rem_euclid(bw as i32);
-        let sy = self.rows + 1 + up.rem_euclid(repeat - 2);
-        let at = |dx: i32, dy: i32| px((sx + dx).rem_euclid(bw as i32) as usize, sy + dy);
-        let dot = at(0, 0);
-        let sum = |c: Rgb| u32::from(c.0) + u32::from(c.1) + u32::from(c.2);
-        // Bright, so a star: not a fleck of haze or of a hilltop's dither.
-        (sum(dot) >= sum(self.light) + 300
-            && [(-1, 0), (1, 0), (0, -1), (0, 1)]
-                .iter()
-                .all(|&(dx, dy)| at(dx, dy) == self.light))
-        .then_some(dot)
-    }
-}
-
-/// The dark band across the top of a backdrop, if it has one: a top row nearly all one colour,
-/// over a sky that is lighter, within the art's top third.
-fn sky_band(px: &dyn Fn(usize, i32) -> Rgb, bw: usize, bh: i32) -> Option<SkyBand> {
-    let share = |y: i32, colour: Rgb| (0..bw).filter(|&x| px(x, y) == colour).count();
-    // The most common colour of a row.
-    let common = |y: i32| {
-        let mut counts: Vec<(Rgb, usize)> = Vec::new();
-        for x in 0..bw {
-            let c = px(x, y);
-            match counts.iter_mut().find(|(k, _)| *k == c) {
-                Some((_, n)) => *n += 1,
-                None => counts.push((c, 1)),
-            }
-        }
-        counts.into_iter().max_by_key(|(_, n)| *n).map(|(c, _)| c)
-    };
-    let dark = common(0)?;
-    if share(0, dark) * 10 < bw * 9 {
-        return None;
-    }
-    let rows = (0..bh).find(|&y| share(y, dark) * 4 < bw)?;
-    if rows == 0 || rows > bh / 3 {
-        return None;
-    }
-    let light = common(rows)?;
-    let sum = |c: Rgb| u32::from(c.0) + u32::from(c.1) + u32::from(c.2);
-    (sum(light) > sum(dark)).then_some(SkyBand { rows, dark, light })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::app::{Ctx, Session, Settings, demo};
-    use crate::assets::Assets;
-    use crate::content::Content;
-    use crate::input::Keymap;
-    use crate::render::Art;
+    use crate::app::{Ctx, Session, demo};
+    use crate::game::GameTime;
 
-    /// The demo party in a battle with `n` gnawers, seen from behind with the art's own
-    /// backs when `backs` holds, else from the side as without them.
-    fn battle(backs: bool, n: usize) -> (App, BattleUi) {
-        battle_with(backs, n, None)
-    }
+    /// 1366x768 and 1920x1080 in the browser: cells and their size in device pixels.
+    const SCREENS: [((u16, u16), (u32, u32)); 2] = [((227, 64), (6, 12)), ((160, 45), (12, 24))];
 
-    /// As `battle`, with one more sprite file in the art.
-    fn battle_with(backs: bool, n: usize, extra: Option<String>) -> (App, BattleUi) {
-        let mut files: Vec<(String, String)> = Assets::embedded()
-            .under("", "")
-            .filter(|(_, t)| backs || !t.contains("\nsprite back_"))
-            .map(|(p, t)| (p.to_string(), t.to_string()))
-            .collect();
-        if let Some(sprite) = extra {
-            files.push(("assets/sprites/extra.sprite".into(), sprite));
-        }
-        let a = Assets::from_files(files);
-        let art = Art::load(&a).unwrap();
-        let content = Content::load(&a, &art).unwrap();
-        let keys = Keymap::parse(Keymap::default_text()).unwrap();
-        let mut app = App::new(Ctx::new(art, content, Settings::default(), keys));
-        let g = demo::demo_game(&app.ctx);
+    /// The demo party in a battle against `foes`, at `hour`.
+    fn battle(foes: &[&str], hour: u64) -> (App, BattleUi) {
+        let mut app = App::new(Ctx::boot(None).unwrap());
+        let mut g = demo::demo_game(&app.ctx);
+        g.time = GameTime(hour * 60);
         app.session = Some(Session::new(g, &app.ctx.content));
-        let foes = vec!["gnawer".to_string(); n];
+        let foes: Vec<String> = foes.iter().map(|f| f.to_string()).collect();
         let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
         (app, b)
     }
 
-    #[test]
-    fn a_boss_fights_in_its_own_arena_above_the_party_in_the_middle() {
-        let (mut app, _) = battle(true, 1);
-        let b = BattleUi::new(&mut app, &["rootmother".to_string()], None, None).unwrap();
-        assert_eq!(b.backdrop(), "bd_rootmother");
-        // 1366x768, 1920x1080, 1080x1350 and 80x24 in the browser.
-        for (cw, ch, big) in [
-            (454, 224, true),
-            (480, 222, true),
-            (360, 416, true),
-            (480, 204, false),
-        ] {
-            let pos = b.layout(&app, cw, ch);
-            let party = b.b.side(Side::Party);
-            let left = party.iter().map(|i| pos[*i].0).min().unwrap();
-            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
-            assert!(
-                ((left + right) / 2 - cw / 2).abs() <= 3,
-                "{cw}x{ch}: party centred"
-            );
-            let boss = pos[b.b.side(Side::Enemy)[0]];
-            assert!(
-                (boss.0 + boss.2 / 2 - cw / 2).abs() <= 3,
-                "{cw}x{ch}: boss centred"
-            );
-            assert!(
-                boss.0 >= 0 && boss.1 >= 0 && boss.0 + boss.2 <= cw,
-                "{cw}x{ch}: on screen"
-            );
-            let party_top = party.iter().map(|i| pos[*i].1).min().unwrap();
-            assert!(
-                (boss.1 + boss.3 - party_top).abs() <= 10,
-                "{cw}x{ch}: feet just behind the party's heads"
-            );
-            if big {
-                assert!(
-                    boss.2 * 4 >= cw,
-                    "{cw}x{ch}: a quarter of the width or more"
-                );
-            }
-        }
+    fn view(app: &mut App, (cells, px): ((u16, u16), (u32, u32))) -> View {
+        app.surface.set_cell_size(px);
+        View::new(app, Rect::new(0, 0, cells.0, cells.1))
     }
 
     #[test]
-    fn a_member_with_their_own_back_uses_it_and_the_rest_their_class() {
-        // Each member's back as the art has it: their own, else their class's.
-        let expected = |app: &App, id: &str| {
-            let g = &app.session.as_ref().unwrap().g;
-            let c = g.party.iter().find(|c| c.id == id).unwrap();
-            let own = format!("back_{id}");
-            if app.ctx.art.sprite(&own).is_some() {
-                own
-            } else {
-                format!("back_{}", c.class)
-            }
-        };
-        let backs = |b: &BattleUi| -> Vec<(String, Option<String>)> {
-            b.b.side(Side::Party)
-                .into_iter()
-                .map(|u| (b.b.units[u].id.clone(), b.backs[u].clone()))
-                .collect()
-        };
-        // Today's art, whichever members it gives a back of their own.
-        let (app, b) = battle(true, 1);
-        for (id, back) in backs(&b) {
-            assert_eq!(back, Some(expected(&app, &id)), "{id}");
-        }
-        // With a `back_hero` added, the hero's back is that one; the others keep theirs.
+    fn the_stage_is_the_scene_at_five_to_one_on_a_1920_screen() {
+        let (mut app, _) = battle(&["gnawer"], 12);
+        let v = view(&mut app, SCREENS[1]);
+        assert_eq!(v.zoom, 5);
+        // Every pixel of the stage, and at most part of one more where the cells end.
+        let (x, y, w, h) = v.seen();
+        assert!(x == 0 && y == 0 && (STAGE_W..=STAGE_W + 1).contains(&w) && h == STAGE_H);
+        // 1366x768: zoom 4, the stage cut evenly at the edges.
+        let v = view(&mut app, SCREENS[0]);
+        assert_eq!(v.zoom, 4);
+        let (x, y, w, h) = v.seen();
+        assert!((x - (STAGE_W - x - w)).abs() <= 1 && (y - (STAGE_H - y - h)).abs() <= 1);
         assert!(
-            app.ctx.art.sprite("back_hero").is_none(),
-            "the hero has none yet"
+            x <= 64 && x + w >= 320,
+            "what matters is seen: {:?}",
+            v.seen()
         );
-        let rows = format!("{}\n", "W".repeat(24)).repeat(40);
-        let sprite =
-            format!("sprite back_hero\nsize 24 40\nframe idle_0\n{rows}frame idle_1\n{rows}");
-        let (app, b) = battle_with(true, 1, Some(sprite));
-        let party = backs(&b);
-        assert!(party.iter().any(|(id, _)| id == "hero"), "the hero fights");
-        for (id, back) in party {
-            let want = if id == "hero" {
-                "back_hero".to_string()
-            } else {
-                expected(&app, &id)
-            };
-            assert_eq!(back, Some(want), "{id}");
-        }
-    }
-
-    fn overlap(a: (i32, i32, i32, i32), b: (i32, i32, i32, i32)) -> bool {
-        a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
     }
 
     #[test]
-    fn from_behind_the_party_stands_in_front_and_the_enemies_across_the_field() {
-        let (app, b) = battle(true, 3);
-        assert!(b.seen_from_behind());
-        // The scene at 1366x768 and 1920x1080 (about 454x224 and 480x222 either way), and a
-        // small terminal: one scale for everything, the sprites' own.
-        for (cw, ch) in [(454, 224), (480, 222), (200, 110)] {
-            let pos = b.layout(&app, cw, ch);
+    fn battles_take_their_scene_and_bosses_their_arena() {
+        let (_, b) = battle(&["gnawer"], 12);
+        assert_eq!(b.backdrop(), "bs_vale");
+        let (_, b) = battle(&["gnawer"], 23);
+        assert_eq!(b.backdrop(), "bs_night");
+        // A boss's arena wins over any scene asked for, by night as by day.
+        for hour in [12, 23] {
+            let (mut app, _) = battle(&["gnawer"], hour);
+            let foes = ["rootmother".to_string()];
+            let b = BattleUi::new(&mut app, &foes, None, Some("bs_ruins".into())).unwrap();
+            assert_eq!(b.backdrop(), "bs_rootmother");
+        }
+    }
+
+    #[test]
+    fn the_party_stands_in_front_seen_from_behind_one_tile_tall() {
+        let (mut app, b) = battle(&["gnawer", "gnawer", "gnawer"], 12);
+        for screen in SCREENS {
+            let v = view(&mut app, screen);
+            let boxes = b.boxes(&app, &v);
+            let pos = b.places(&app, &v, &boxes);
             let party = b.b.side(Side::Party);
-            let enemies = b.b.side(Side::Enemy);
-            for (k, i) in party.iter().enumerate() {
-                let (x, y, w, h) = pos[*i];
-                assert_eq!((w, h), (24, 40), "at its own size on {cw}x{ch}");
-                assert!(
-                    x >= 0 && y > 0 && y + h <= ch + 4,
-                    "the party fits on {cw}x{ch}"
+            for (k, &i) in party.iter().enumerate() {
+                let sp = app.ctx.art.sprite(&b.b.units[i].sprite).unwrap();
+                assert!(sp.frame("up_0").is_some(), "a frame from behind");
+                let (x, y, w, h) = pos[i];
+                assert_eq!(
+                    (w, h),
+                    (sp.width as i32, sp.height as i32),
+                    "at its own size"
                 );
+                assert!(h <= 24, "about a tile tall");
+                assert_eq!(y + h, PARTY_FEET);
                 if k > 0 {
                     let prev = pos[party[k - 1]];
-                    assert!(x - (prev.0 + prev.2) >= 4, "members apart on {cw}x{ch}");
-                    assert!(y < prev.1, "each a little further back on {cw}x{ch}");
+                    assert!(x >= prev.0 + prev.2 + 2, "side by side, apart");
                 }
             }
-            let right = party.iter().map(|i| pos[*i].0 + pos[*i].2).max().unwrap();
-            if cw >= 400 {
-                assert!(
-                    right * 100 <= cw * 35,
-                    "the party keeps to the left: {right}/{cw}"
-                );
-            }
-            for (k, i) in enemies.iter().enumerate() {
-                let (x, y, w, h) = pos[*i];
-                assert!(
-                    x > right && x + w <= cw,
-                    "enemy {k} on the field, {cw}x{ch}"
-                );
-                assert!(y + h > stage(ch, true).0, "enemy {k} stands on the ground");
-                assert!(h < 40, "smaller than the party");
-                // In one rank nobody overlaps; a crowd's back rank may peek out behind.
-                for j in &enemies[k + 1..] {
-                    let same_rank = pos[*i].1 + pos[*i].3 == pos[*j].1 + pos[*j].3;
-                    assert!(
-                        !same_rank || !overlap(pos[*i], pos[*j]),
-                        "enemies overlap on {cw}x{ch}"
-                    );
-                }
+            for &i in &b.b.side(Side::Enemy) {
+                assert_eq!(pos[i].1 + pos[i].3, ENEMY_FEET);
             }
         }
     }
 
-    /// The sky never stands flat: by day and by night, from behind and from the side, on
-    /// wide, tall and small screens, every row of the scene above the horizon has more than
-    /// one colour, up to the top edge.
     #[test]
-    fn no_row_of_sky_is_a_single_colour() {
-        // Cells for 1366x768, 1920x1080, a tall 1080x1350 window, and 80x24.
-        let screens = [(227, 64), (320, 90), (180, 112), (80, 24)];
-        for backs in [true, false] {
-            for hour in [12, 23] {
-                let (mut app, _) = battle(backs, 3);
-                app.session.as_mut().unwrap().g.time = crate::game::GameTime(hour * 60);
-                let foes = vec!["gnawer".to_string(); 3];
-                let b = BattleUi::new(&mut app, &foes, None, None).unwrap();
-                app.surface.set_cell_size((6, 12));
-                for (w, h) in screens {
-                    let c = b.scene_canvas(&app, Rect::new(0, 0, w, h));
-                    let horizon = stage(c.height as i32, b.seen_from_behind()).0;
-                    for y in 0..horizon.max(0) as usize {
-                        let first = c.get(0, y);
-                        let flat = (0..c.width).all(|x| c.get(x, y) == first);
-                        assert!(
-                            !flat,
-                            "row {y} flat at {w}x{h}, hour {hour}, from behind {backs}"
-                        );
+    fn a_boss_stands_in_the_middle_larger_with_its_followers_at_their_size() {
+        let (mut app, b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
+        for screen in SCREENS {
+            let v = view(&mut app, screen);
+            let pos = b.places(&app, &v, &b.boxes(&app, &v));
+            let enemies = b.b.side(Side::Enemy);
+            let boss = pos[enemies[0]];
+            assert_eq!((boss.2, boss.3), (96, 96), "the boss at its own size");
+            assert_eq!(boss.0 + boss.2 / 2, STAGE_W / 2, "in the middle");
+            let (a, c) = (pos[enemies[1]], pos[enemies[2]]);
+            for m in [a, c] {
+                assert_eq!((m.2, m.3), (32, 32), "followers at their own size");
+                assert!(
+                    m.0 + m.2 <= boss.0 || m.0 >= boss.0 + boss.2,
+                    "beside the boss"
+                );
+            }
+            assert!(a.0 < boss.0 && c.0 > boss.0, "one on each side");
+        }
+    }
+
+    /// Cells of the boxes and labels over the scene.
+    fn overlays(app: &App, b: &BattleUi, v: &View) -> Vec<(&'static str, Rect)> {
+        let boxes = b.boxes(app, v);
+        let pos = b.places(app, v, &boxes);
+        let mut out = vec![
+            ("commands", boxes.commands),
+            ("list", boxes.list),
+            ("party box", boxes.party),
+            ("turn order", {
+                let ((x, y, w, _), fit) = b.column(v, &boxes);
+                v.cells((x, y, w, FACE_STEP * fit as i32))
+            }),
+        ];
+        if let Some((r, _)) = b.banner(app, v, &boxes) {
+            out.push(("banner", r));
+        }
+        if let Some((r, _)) = b.tag(app, v, &pos, &boxes) {
+            out.push(("target's name", r));
+        }
+        out
+    }
+
+    #[test]
+    fn nothing_over_the_scene_covers_the_enemies_or_the_party() {
+        let fights: [&[&str]; 4] = [
+            &["gnawer", "gnawer", "gnawer"],
+            &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
+            &["mudscrap_king", "mudscrap", "mudscrap"],
+            &["rootmother"],
+        ];
+        for foes in fights {
+            let (mut app, mut b) = battle(foes, 12);
+            b.begin_round(&app.ctx.content);
+            let actor = b.actor().unwrap();
+            let skills = b.b.units[actor].skills.clone();
+            let enemies = b.b.living(Side::Enemy);
+            let menus = [
+                Menu::Top(0),
+                Menu::List {
+                    skills: true,
+                    entries: if skills.is_empty() {
+                        vec!["fire".into()]
+                    } else {
+                        skills
+                    },
+                    cursor: 0,
+                },
+                Menu::Target {
+                    pending: Pending::Attack,
+                    list: enemies.clone(),
+                    cursor: 0,
+                    back: Box::new(Menu::Top(0)),
+                },
+                Menu::Target {
+                    pending: Pending::Attack,
+                    list: enemies.clone(),
+                    cursor: enemies.len() - 1,
+                    back: Box::new(Menu::Top(0)),
+                },
+            ];
+            for screen in SCREENS {
+                let v = view(&mut app, screen);
+                for menu in &menus {
+                    b.menu = menu.clone();
+                    let boxes = b.boxes(&app, &v);
+                    let pos = b.places(&app, &v, &boxes);
+                    for (what, r) in overlays(&app, &b, &v) {
+                        for (i, &p) in pos.iter().enumerate() {
+                            let unit = v.cells(p);
+                            assert!(
+                                r.intersection(unit).is_empty(),
+                                "{what} {r:?} covers {} {unit:?} on {screen:?}, {foes:?}, {menu:?}",
+                                b.b.units[i].name
+                            );
+                        }
                     }
                 }
             }
         }
     }
 
-    #[test]
-    fn the_horizon_lies_two_fifths_down_from_behind() {
-        assert_eq!(stage(224, true).0, 90);
-        assert_eq!(stage(222, true).0, 89);
+    /// The banner, tick by tick, while `events` play out.
+    fn banners(app: &mut App, b: &mut BattleUi, events: Vec<Ev>) -> Vec<String> {
+        b.events = events.into();
+        b.phase = Phase::Play;
+        b.wait = 0;
+        let mut seen = Vec::new();
+        for _ in 0..600 {
+            b.tick(app);
+            seen.push(b.banner_text(app).unwrap_or_default());
+            if b.events.is_empty() && b.wait == 0 {
+                break;
+            }
+        }
+        seen
     }
 
     #[test]
-    fn a_crowd_stands_in_two_ranks_seen_from_behind() {
-        // Five in the room a small screen leaves them.
-        let (app, b) = battle(true, 5);
-        let pos = b.layout(&app, 200, 110);
-        let feet: Vec<i32> =
-            b.b.side(Side::Enemy)
-                .iter()
-                .map(|i| pos[*i].1 + pos[*i].3)
-                .collect();
-        assert_eq!(feet[0] - feet[1], 16, "every other one a step back");
-        assert_eq!(feet[0], feet[2]);
+    fn the_banner_holds_every_line_for_the_battle_speed() {
+        for speed in ["slow", "normal", "fast"] {
+            let (mut app, mut b) = battle(&["gnawer", "gnawer"], 12);
+            app.ctx.settings.battle_speed = speed.into();
+            let delay = app.ctx.settings.battle_delay() as usize;
+            let hero = b.b.side(Side::Party)[0];
+            let foe = b.b.side(Side::Enemy)[0];
+            let events = vec![
+                Ev::Turn { actor: hero },
+                Ev::Act {
+                    actor: hero,
+                    text: "Wren looks for a way out...".into(),
+                },
+                Ev::EscapeFailed,
+                Ev::StatusOn {
+                    target: foe,
+                    status: Status::Poison,
+                },
+                Ev::StatusOn {
+                    target: hero,
+                    status: Status::Sleep,
+                },
+                Ev::Damage {
+                    target: hero,
+                    amount: 7,
+                    crit: true,
+                    weak: false,
+                    resisted: false,
+                },
+                Ev::StatusOff {
+                    target: hero,
+                    status: Status::Sleep,
+                },
+            ];
+            let wanted = [
+                "Wren looks for a way out...".to_string(),
+                tr("There's no way out yet!").to_string(),
+                trf(
+                    "{name} is {status}.",
+                    &[
+                        ("name", &b.name(foe)),
+                        ("status", &Status::Poison.label().to_lowercase()),
+                    ],
+                ),
+                trf(
+                    "{name} is {status}.",
+                    &[
+                        ("name", &b.name(hero)),
+                        ("status", &Status::Sleep.label().to_lowercase()),
+                    ],
+                ),
+                format!(
+                    "{} {}",
+                    tr("A critical blow!"),
+                    trf(
+                        "{name} takes {amount} damage.",
+                        &[("name", &b.name(hero)), ("amount", "7")]
+                    )
+                ),
+                trf(
+                    "{name} is no longer {status}.",
+                    &[
+                        ("name", &b.name(hero)),
+                        ("status", &Status::Sleep.label().to_lowercase()),
+                    ],
+                ),
+            ];
+            let seen = banners(&mut app, &mut b, events);
+            for line in wanted {
+                let ticks = seen.iter().filter(|s| **s == line).count();
+                assert!(
+                    ticks >= delay,
+                    "{speed}: \"{line}\" shown {ticks} ticks, under {delay}: {seen:?}"
+                );
+            }
+        }
     }
 
     #[test]
-    fn without_sprites_from_behind_the_party_stands_on_the_right_as_before() {
-        let (app, b) = battle(false, 3);
-        assert!(!b.seen_from_behind());
-        let pos = b.layout(&app, 454, 224);
-        let leftmost =
-            b.b.side(Side::Party)
-                .iter()
-                .map(|i| pos[*i].0)
-                .min()
-                .unwrap();
-        let rightmost =
-            b.b.side(Side::Enemy)
-                .iter()
-                .map(|i| pos[*i].0 + pos[*i].2)
-                .max()
-                .unwrap();
-        assert!(leftmost > rightmost);
-        let lead = b.b.side(Side::Party)[0];
-        let side = app.ctx.art.sprite(&b.b.units[lead].sprite).unwrap();
+    fn a_line_said_while_choosing_shows_before_the_prompt() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        b.begin_round(&app.ctx.content);
+        let name = b.name(b.actor().unwrap());
         assert_eq!(
-            pos[lead].3, side.height as i32,
-            "the side sprite, at its size"
+            b.banner_text(&app).unwrap(),
+            trf("{name}: choose a command", &[("name", &name)])
+        );
+        b.say(tr("You have nothing to use."));
+        assert_eq!(b.banner_text(&app).unwrap(), tr("You have nothing to use."));
+        for _ in 0..app.ctx.settings.battle_delay() * 3 {
+            b.tick(&mut app);
+        }
+        assert_eq!(
+            b.banner_text(&app).unwrap(),
+            trf("{name}: choose a command", &[("name", &name)])
+        );
+    }
+
+    #[test]
+    fn the_spoils_are_all_listed_when_the_battle_is_won() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        app.surface.set_cell_size((6, 12));
+        b.phase = Phase::Won;
+        b.result = vec![
+            tr("Victory!").to_string(),
+            trf("Found {item}!", &[("item", "Potion")]),
+            "Wren reaches level 7!".to_string(),
+        ];
+        let area = Rect::new(0, 0, 227, 64);
+        let mut buf = Buffer::empty(area);
+        b.draw(&app, &mut buf, area);
+        let text: String = buf.content.iter().map(|c| c.symbol()).collect();
+        for line in &b.result {
+            assert!(text.contains(line.as_str()), "{line} on screen");
+        }
+    }
+
+    #[test]
+    fn the_turn_order_lists_this_round_then_the_next() {
+        let (mut app, mut b) = battle(&["gnawer", "gnawer"], 12);
+        b.begin_round(&app.ctx.content);
+        let v = view(&mut app, SCREENS[1]);
+        let (_, fit) = b.column(&v, &b.boxes(&app, &v));
+        let faces = b.faces(&app, fit);
+        let round: Vec<usize> = faces
+            .iter()
+            .filter(|f| f.1 != Face::Next)
+            .map(|f| f.0)
+            .collect();
+        assert_eq!(round, b.order, "this round's order first");
+        assert!(faces.len() <= fit);
+        let now = faces.iter().find(|f| f.1 == Face::Now).map(|f| f.0);
+        assert_eq!(now, b.actor(), "whoever chooses is lit");
+        assert!(
+            faces.iter().any(|f| f.1 == Face::Next),
+            "then the next round"
         );
     }
 }
