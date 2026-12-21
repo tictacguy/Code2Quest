@@ -658,3 +658,5 @@
 "cannot use it" = "non può usarlo"
 "no change" = "nessun cambio"
 "{qty} for {gold} gold" = "{qty} per {gold} monete d'oro"
+"You keep {gold} gold" = "Ti restano {gold} monete d'oro"
+"You will have {gold} gold" = "Avrai {gold} monete d'oro"
