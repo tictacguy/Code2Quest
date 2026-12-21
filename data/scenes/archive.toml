@@ -7,6 +7,16 @@ start = "a"
 [scene.nodes.a]
 speaker = "corvin"
 say = [["Is that it? Is that the Lantern Stone? It's glowing. It's glowing at the door!"]]
+# Someone who never spoke to Corvin at his camp hears his name first.
+choices = [
+  { text = "It is.", when = ["flag:met_corvin"], go = "b" },
+  { text = "Who are you?", when = ["!flag:met_corvin"], go = "a_name" },
+]
+
+[scene.nodes.a_name]
+speaker = "corvin"
+say = [["Corvin, of the Collegium. I've been camped at this door for a month. Never mind that. The door!"]]
+do = ["set:met_corvin"]
 go = "b"
 
 [scene.nodes.b]

@@ -17,8 +17,11 @@ personality = { courage = 0.4, compassion = 0.9, honesty = 0.5, sociability = 0.
 knows = ["The island is the only safe place in the world.", "Her husband Jonas was lost twenty-five years ago today."]
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
+  { when = ["!flag:talked_gran", "flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "bedtime_first" },
   { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "bedtime" },
+  { when = ["!flag:talked_gran", "flag:visited_grave"], node = "first_grave" },
   { when = ["!flag:talked_gran"], node = "first" },
+  { when = ["flag:visited_grave"], node = "east_grave" },
   { node = "east" },
 ]
 
@@ -52,6 +55,33 @@ say = [[
 # The same safety net as `first`, for a save that comes to Gran only at the end of the day.
 do = ["set:talked_gran", "set:bedtime", "clear:clock_still", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
+[npc.nodes.first_grave]
+say = [[
+  "There you are. You've grown so tall, {hero}. He was tall too.",
+  "You've been up to his stone already? Good. He'd like that. He always said you had his feet: never still.",
+]]
+do = ["set:talked_gran", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+
+[npc.nodes.east_grave]
+say = [
+  [
+    "Out east there are people. Hungry ones, and clever with it.",
+    "Our family came here to get away from them. Don't you go wondering about them today.",
+  ],
+  [
+    "Twenty-five years. I still set his cup out, you know. Silly old woman.",
+    "Thank you for going up to him today.",
+  ],
+]
+do = ["set:talked_gran"]
+
+[npc.nodes.bedtime_first]
+say = [[
+  "There you are, at last. Up to his stone, round the whole island, and only now in to see your old gran.",
+  "The lamp's lit and the day's done. Off to bed, {hero}. Tomorrow will be an ordinary day. They always are, here.",
+]]
+do = ["set:talked_gran", "set:bedtime", "clear:clock_still", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+
 [npc.nodes.fallen]
 say = [[
   "Gran sits against the wall with her eyes closed, as if she were listening for something.",
@@ -71,6 +101,7 @@ personality = { courage = 0.6, compassion = 0.8, honesty = 0.7, sociability = 0.
 knows = ["Today is twenty-five years since her father was lost."]
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
+  { when = ["!flag:talked_mother", "flag:visited_grave"], node = "anniversary_grave" },
   { when = ["!flag:talked_mother"], node = "anniversary" },
   { node = "chores" },
 ]
@@ -80,6 +111,14 @@ say = [[
   "Morning, love. You know what day it is?",
   "Twenty-five years today since we lost your grandfather.",
   "Gran will be quiet. Be gentle with her, and go up to his stone if you can.",
+]]
+do = ["set:talked_mother"]
+
+[npc.nodes.anniversary_grave]
+say = [[
+  "Morning, love. You know what day it is?",
+  "Twenty-five years today since we lost your grandfather.",
+  "You've been up to his stone already? Thank you. Gran will be quiet today. Be gentle with her.",
 ]]
 do = ["set:talked_mother"]
 
