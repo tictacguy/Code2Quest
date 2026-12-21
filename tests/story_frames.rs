@@ -70,7 +70,11 @@ fn assets(edit: impl Fn(&str, String) -> String) -> Assets {
         .under("", "")
         .map(|(p, t)| (p.to_string(), t.to_string()))
         .collect();
-    files.push(("assets/story.toml".into(), STORY.into()));
+    // The test's frames go after the game's own, so the real opening keeps its frames.
+    match files.iter_mut().find(|(p, _)| p == "assets/story.toml") {
+        Some((_, t)) => t.push_str(STORY),
+        None => files.push(("assets/story.toml".into(), STORY.into())),
+    }
     files.push(("data/scenes/zz_story.toml".into(), OPENING.into()));
     Assets::from_files(files.into_iter().map(|(p, t)| {
         let t = edit(&p, t);
