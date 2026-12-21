@@ -345,6 +345,43 @@ fn the_demo_village_is_thornwick_and_the_demo_field_the_vale() {
 }
 
 #[test]
+fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
+    // The hero comes ashore by the boat. From there every chest has a cell beside it the
+    // party can stand on, and the path leaves the map at its edge, the one way out.
+    let c = content();
+    let m = &c.maps["coast"];
+    let boat = (17..m.width)
+        .flat_map(|x| (0..m.height).map(move |y| (x, y)))
+        .find(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
+        .expect("the hero's boat");
+    let all = on_foot(&c, "coast", (boat.0 + 1, boat.1), true);
+    for ch in &m.def.chests {
+        let (x, y) = ch.at;
+        let beside = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
+        assert!(
+            beside.iter().any(|p| all.contains(p)),
+            "{} at {:?}",
+            ch.id,
+            ch.at
+        );
+    }
+    assert_eq!(
+        m.def.chests.len(),
+        3,
+        "the wreck's cargo, the spit and the tide pool"
+    );
+    let edge: Vec<_> = all
+        .iter()
+        .filter(|&&(x, y)| x == 0 || y == 0 || x == m.width - 1 || y == m.height - 1)
+        .collect();
+    assert!(!edge.is_empty(), "a way out");
+    assert!(
+        edge.iter().all(|&&(x, _)| x > m.width / 2),
+        "only at the top right: {edge:?}"
+    );
+}
+
+#[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
     let actions: Vec<Action> = all_actions(&c)

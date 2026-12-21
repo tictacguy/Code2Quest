@@ -233,9 +233,9 @@ go = "d"
 
 [scene.nodes.d]
 say = [["Ahead, the sun is coming up. East."]]
-do = ["set:left_saltmere", "respawn:vale:26:16", "warp:vale:26:16", "scene:arrival"]
+do = ["set:left_saltmere", "respawn:coast:18:33", "warp:coast:18:33", "scene:arrival"]
 
-# Until the coast is drawn (ST12), the boat lands in the Vale's barley.
+# The boat comes ashore on the Coast, by the wreck in the cove.
 [[scene]]
 id = "arrival"
 start = "a"
@@ -245,5 +245,5 @@ say = [["Days later the boat grinds onto land. {hero} climbs out on legs that ha
 go = "b"
 
 [scene.nodes.b]
-say = [["To the west, past the field, smoke rises from the chimneys of a village."]]
+say = [["To the north-east, past the dunes and the meadow, smoke rises from the chimneys of a village."]]
 do = ["set:woke_in_vale"]
