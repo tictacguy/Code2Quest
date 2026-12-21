@@ -15,8 +15,13 @@ use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
+use std::collections::HashSet;
 
 pub const TILE: i32 = 16;
+
+/// The tile a whole building's footprint is filled with: the cells that block the way
+/// under its sprite. With `wall_shadow` they cast a wall's shadow.
+const FOOTPRINT: &str = "block";
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
@@ -680,10 +685,13 @@ impl<'a> Painter<'a> {
         win: (i32, i32, i32, i32),
     ) {
         let (x0, y0, x1, y1) = win;
-        // Shadows first, on the ground beside and below buildings (light from the top left).
+        // Shadows first, on the ground beside and below buildings (light from the top left):
+        // walls in tiles, and whole buildings that ask for it (`wall_shadow`).
+        let feet = self.footprints(win);
+        let cast = |tx: i32, ty: i32| feet.contains(&(tx, ty));
         for ty in y0..=y1 {
             for tx in x0..=x1 {
-                if self.layer(tx, ty) == Some(Layer::Structure) {
+                if self.layer(tx, ty) == Some(Layer::Structure) || cast(tx, ty) {
                     continue;
                 }
                 let px = tx * TILE - cam_x;
@@ -691,8 +699,11 @@ impl<'a> Painter<'a> {
                 let left = matches!(
                     self.structure(tx - 1, ty),
                     Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
-                );
-                let above = self.wallish(tx, ty - 1);
+                ) || cast(tx - 1, ty);
+                let above = self.wallish(tx, ty - 1) || cast(tx, ty - 1);
+                if !left && !above {
+                    continue;
+                }
                 for dy in 0..TILE {
                     for dx in 0..TILE {
                         let shade = (left && dx < 4 - dy / 8) || (above && dy < 3);
@@ -838,6 +849,75 @@ impl<'a> Painter<'a> {
         out
     }
 
+    /// How far from a window, in tiles, an object can stand and still reach into it: rows
+    /// below and columns to each side, from the largest object sprite.
+    fn reach(&self) -> (i32, i32) {
+        let (w, h) = self.content.object_size;
+        let tile = TILE as usize;
+        let below = (h.div_ceil(tile) as i32).max(3);
+        let side = ((w / 2 + 2).div_ceil(tile) as i32).max(2);
+        (below, side)
+    }
+
+    /// Where an object's sprite stands, in world pixels: the middle of its bottom edge and
+    /// the bottom edge itself, on its tile give or take its jitter.
+    fn stand(&self, d: &TileDef, tx: i32, ty: i32) -> (i32, i32) {
+        let (jx, jy) = if d.jitter {
+            let h = mix(tx as i64, ty as i64, 31);
+            ((h >> 8) as i32 % 5 - 2, (h >> 16) as i32 % 3 - 1)
+        } else {
+            (0, 0)
+        };
+        (tx * TILE + TILE / 2 + jx, ty * TILE + TILE + jy)
+    }
+
+    /// The cells that cast a wall's shadow for the buildings with `wall_shadow` that reach
+    /// the window or the cells just left of and above it: each building's own cell, and the
+    /// `block` cells whose middle lies under the opaque part of its sprite.
+    fn footprints(&self, win: (i32, i32, i32, i32)) -> HashSet<(i32, i32)> {
+        let mut out = HashSet::new();
+        if !self.kinds.iter().any(|k| k.def.wall_shadow) {
+            return out;
+        }
+        let (x0, y0, x1, y1) = win;
+        let (below, side) = self.reach();
+        for ty in (y0 - 1)..=(y1 + below) {
+            for tx in (x0 - 1 - side)..=(x1 + side) {
+                let Some(idx) = self.tile(tx, ty) else {
+                    continue;
+                };
+                let d = self.kind(idx).def;
+                if !d.wall_shadow || d.layer != Layer::Object {
+                    continue;
+                }
+                out.insert((tx, ty));
+                let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) else {
+                    continue;
+                };
+                let Some((bx, by, bw, bh)) = sp.bounds(self.pick(sp, tx, ty)) else {
+                    continue;
+                };
+                let (mid, feet) = self.stand(d, tx, ty);
+                let left = mid - sp.width as i32 / 2 + bx as i32;
+                let top = feet - sp.height as i32 + by as i32;
+                let (right, bottom) = (left + bw as i32, top + bh as i32);
+                for cy in top.div_euclid(TILE)..=(bottom - 1).div_euclid(TILE) {
+                    for cx in left.div_euclid(TILE)..=(right - 1).div_euclid(TILE) {
+                        let (mx, my) = (cx * TILE + TILE / 2, cy * TILE + TILE / 2);
+                        let inside = (left..right).contains(&mx) && (top..bottom).contains(&my);
+                        let block = self
+                            .tile(cx, cy)
+                            .is_some_and(|i| self.kind(i).def.id == FOOTPRINT);
+                        if inside && block {
+                            out.insert((cx, cy));
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
+
     /// Objects that show in a window, with where they stand, ready to be sorted with people.
     /// One whose sprite and shadow lie wholly outside the window's tiles is left out, wherever
     /// its own tile is.
@@ -848,10 +928,7 @@ impl<'a> Painter<'a> {
         // Tall objects reach into view from below and wide ones from the sides: an object's
         // sprite stands on its tile's bottom edge, centred on it give or take its jitter, so
         // look as far out as the largest object sprite can reach.
-        let (w, h) = self.content.object_size;
-        let tile = TILE as usize;
-        let below = (h.div_ceil(tile) as i32).max(3);
-        let side = ((w / 2 + 2).div_ceil(tile) as i32).max(2);
+        let (below, side) = self.reach();
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -861,18 +938,11 @@ impl<'a> Painter<'a> {
                 if d.layer != Layer::Object {
                     continue;
                 }
-                let h = mix(tx as i64, ty as i64, 31);
                 let name = self.sprite_name(d, tx, ty);
                 let Some(sp) = self.art.sprite(name) else {
                     continue;
                 };
-                let (jx, jy) = if d.jitter {
-                    ((h >> 8) as i32 % 5 - 2, (h >> 16) as i32 % 3 - 1)
-                } else {
-                    (0, 0)
-                };
-                let feet = ty * TILE + TILE + jy;
-                let mid = tx * TILE + TILE / 2 + jx;
+                let (mid, feet) = self.stand(d, tx, ty);
                 let (x, y) = (mid - sp.width as i32 / 2, feet - sp.height as i32);
                 // The sprite, and the shadow at its feet (at most 12 pixels to each side and
                 // 3 above and below `feet - 2`).

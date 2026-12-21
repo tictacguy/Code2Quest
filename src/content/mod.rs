@@ -763,6 +763,12 @@ impl Content {
             if t.layer == Layer::Floor && !t.walk {
                 err(format!("tile {}: a floor is walked on (walk = true)", t.id));
             }
+            if t.wall_shadow && t.layer != Layer::Object {
+                err(format!(
+                    "tile {}: wall_shadow is only for objects (layer = \"object\")",
+                    t.id
+                ));
+            }
             if t.autotile.is_some() != (t.layer == Layer::Structure) {
                 err(format!(
                     "tile {}: structures and only structures autotile",
