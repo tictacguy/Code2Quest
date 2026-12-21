@@ -849,9 +849,6 @@ impl<'a> Painter<'a> {
         out
     }
 
-    /// Objects that show in a window, with where they stand, ready to be sorted with people.
-    /// One whose sprite and shadow lie wholly outside the window's tiles is left out, wherever
-    /// its own tile is.
     /// How far from a window, in tiles, an object can stand and still reach into it: rows
     /// below and columns to each side, from the largest object sprite.
     fn reach(&self) -> (i32, i32) {
@@ -921,6 +918,9 @@ impl<'a> Painter<'a> {
         out
     }
 
+    /// Objects that show in a window, with where they stand, ready to be sorted with people.
+    /// One whose sprite and shadow lie wholly outside the window's tiles is left out, wherever
+    /// its own tile is.
     pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
         let (left, top, right, bottom) = (x0 * TILE, y0 * TILE, (x1 + 1) * TILE, (y1 + 1) * TILE);
