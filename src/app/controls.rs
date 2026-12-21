@@ -288,7 +288,13 @@ impl Controls {
             .max()
             .unwrap_or(0) as u16;
         let val_x = area.x + 2 + (label_w + 4).max(24).min(area.width / 2);
-        let slot_w: u16 = 12;
+        // Room for the longest key name (Backspace) and for the words shown in a place.
+        let slot_w = [tr("press a key"), tr("add"), "Backspace"]
+            .iter()
+            .map(|t| t.chars().count() as u16 + 3)
+            .max()
+            .unwrap_or(0)
+            .max(12);
         let mut y = area.y;
         for (i, act) in Act::all().enumerate() {
             if y >= area.bottom() {
