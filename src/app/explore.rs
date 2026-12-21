@@ -4,7 +4,7 @@
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
-use crate::input::Act;
+use crate::input::{Act, Keymap, display};
 use crate::key::{KeyEvent, KeyEventKind};
 use crate::lang::{tr, trf};
 
@@ -79,6 +79,59 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
     Flow::Stay
 }
 
+/// The keys that walk, as the player reads them: "Arrows or WASD" with the default keys.
+/// Each set of four keys in the same place of up, left, down and right is one name; with no
+/// such set, the first key of each direction.
+pub fn walk_keys(k: &Keymap) -> String {
+    const DIRS: [Act; 4] = [Act::Up, Act::Left, Act::Down, Act::Right];
+    let mut sets = Vec::new();
+    for i in 0..crate::input::MAX_KEYS {
+        let Some(set) = DIRS
+            .iter()
+            .map(|a| k.keys(*a).get(i).map(String::as_str))
+            .collect::<Option<Vec<&str>>>()
+        else {
+            continue;
+        };
+        sets.push(if set == ["up", "left", "down", "right"] {
+            tr("Arrows").to_string()
+        } else if set
+            .iter()
+            .all(|n| n.chars().all(|c| c.is_ascii_lowercase()) && n.len() == 1)
+        {
+            set.concat().to_uppercase()
+        } else {
+            set.iter().map(|n| display(n)).collect::<Vec<_>>().join(" ")
+        });
+    }
+    if sets.is_empty() {
+        return DIRS.map(|a| k.label(a)).join(" ");
+    }
+    sets.join(&format!(" {} ", tr("or")))
+}
+
+/// The card shown once, when a new game reaches the map: the keys to walk, talk, go back
+/// and open the menu, and where to change them.
+pub fn guide_card(app: &App) -> Card {
+    let k = &app.ctx.keys;
+    let row = |a: Act, what: &str| format!("{:<8} {what}", k.label(a));
+    Card::new(
+        CardKind::Guide,
+        tr("First steps"),
+        vec![
+            format!("{}  {}", walk_keys(k), tr("walk")),
+            row(Act::Confirm, tr("talk, open, confirm")),
+            row(Act::Cancel, tr("back")),
+            row(Act::Menu, tr("menu")),
+            row(Act::Help, tr("all the keys")),
+            String::new(),
+            tr("The keys can be changed in Settings, under Controls.").into(),
+            String::new(),
+            trf("Press {key} to begin.", &[("key", &k.label(Act::Confirm))]),
+        ],
+    )
+}
+
 pub fn help_card(app: &App) -> Card {
     let k = &app.ctx.keys;
     let row = |a: Act, what: &str| format!("{:<10} {what}", k.label(a));
@@ -86,7 +139,7 @@ pub fn help_card(app: &App) -> Card {
         CardKind::Help,
         tr("Keys"),
         vec![
-            tr("Arrows or WASD  walk").into(),
+            format!("{}  {}", walk_keys(k), tr("walk")),
             row(Act::Confirm, tr("talk, open, confirm")),
             row(Act::Cancel, tr("back")),
             row(Act::Menu, tr("menu")),

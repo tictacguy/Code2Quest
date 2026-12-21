@@ -47,7 +47,38 @@ const ORDER: [(Act, &str); 16] = [
     (Act::Help, "help"),
 ];
 
-#[derive(Clone, Debug)]
+impl Act {
+    /// Every action, in the order of `keybindings.toml`.
+    pub fn all() -> impl Iterator<Item = Act> {
+        ORDER.iter().map(|(a, _)| *a)
+    }
+
+    /// The action's name in `keybindings.toml` and in the settings.
+    pub fn name(self) -> &'static str {
+        ORDER
+            .iter()
+            .find(|(a, _)| *a == self)
+            .map(|(_, n)| *n)
+            .unwrap_or_default()
+    }
+
+    pub fn parse(name: &str) -> Option<Act> {
+        ORDER.iter().find(|(_, n)| *n == name).map(|(a, _)| *a)
+    }
+
+    /// Actions the game cannot be played without: they always keep at least one key.
+    pub fn essential(self) -> bool {
+        matches!(
+            self,
+            Act::Up | Act::Down | Act::Left | Act::Right | Act::Confirm | Act::Cancel | Act::Menu
+        )
+    }
+}
+
+/// The most keys one action can have.
+pub const MAX_KEYS: usize = 3;
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct Keymap {
     binds: Vec<(Act, Vec<String>)>,
 }
@@ -91,6 +122,49 @@ impl Keymap {
         }
     }
 
+    /// The keys of an action, by name.
+    pub fn keys(&self, act: Act) -> &[String] {
+        self.binds
+            .iter()
+            .find(|(a, _)| *a == act)
+            .map(|(_, k)| k.as_slice())
+            .unwrap_or_default()
+    }
+
+    pub fn set(&mut self, act: Act, keys: Vec<String>) {
+        if let Some((_, k)) = self.binds.iter_mut().find(|(a, _)| *a == act) {
+            *k = keys;
+        }
+    }
+
+    /// The action a key belongs to, by name.
+    pub fn owner(&self, key: &str) -> Option<Act> {
+        self.binds
+            .iter()
+            .find(|(_, keys)| keys.iter().any(|k| k == key))
+            .map(|(a, _)| *a)
+    }
+
+    /// These keys with the player's own for some actions (see `Settings::keys`). Names
+    /// that are not actions are passed over.
+    pub fn with(&self, own: &BTreeMap<String, Vec<String>>) -> Keymap {
+        let mut out = self.clone();
+        for (name, keys) in own {
+            if let Some(act) = Act::parse(name) {
+                out.set(act, keys.clone());
+            }
+        }
+        out
+    }
+
+    /// The actions whose keys differ from `base`, with their keys: what the settings keep.
+    pub fn changes(&self, base: &Keymap) -> BTreeMap<String, Vec<String>> {
+        Act::all()
+            .filter(|a| self.keys(*a) != base.keys(*a))
+            .map(|a| (a.name().to_string(), self.keys(a).to_vec()))
+            .collect()
+    }
+
     /// The action for a key press, if any.
     pub fn action(&self, key: &KeyEvent) -> Option<Act> {
         if key.kind == KeyEventKind::Release {
@@ -107,14 +181,43 @@ impl Keymap {
         self.binds
             .iter()
             .find(|(a, _)| *a == act)
-            .and_then(|(_, k)| k.first().cloned())
-            .map(|k| match k.as_str() {
-                "enter" => crate::lang::tr("Enter").into(),
-                "esc" => "Esc".into(),
-                other => other.to_string(),
-            })
+            .and_then(|(_, k)| k.first().map(|k| display(k)))
             .unwrap_or_default()
     }
+}
+
+/// A key's name as the player reads it: arrows as arrows, Enter and Esc in words.
+pub fn display(name: &str) -> String {
+    match name {
+        "enter" => crate::lang::tr("Enter").into(),
+        "esc" => "Esc".into(),
+        "space" => crate::lang::tr("Space").into(),
+        "up" => "▴".into(),
+        "down" => "▾".into(),
+        "left" => "◂".into(),
+        "right" => "▸".into(),
+        other => other.to_string(),
+    }
+}
+
+/// The name `parse_key` reads for a key, or none for a key that cannot be bound.
+pub fn key_name(code: KeyCode) -> Option<String> {
+    Some(match code {
+        KeyCode::Up => "up".into(),
+        KeyCode::Down => "down".into(),
+        KeyCode::Left => "left".into(),
+        KeyCode::Right => "right".into(),
+        KeyCode::Enter => "enter".into(),
+        KeyCode::Esc => "esc".into(),
+        KeyCode::Char(' ') => "space".into(),
+        KeyCode::Backspace => "backspace".into(),
+        KeyCode::Tab => "tab".into(),
+        KeyCode::PageUp => "pageup".into(),
+        KeyCode::PageDown => "pagedown".into(),
+        KeyCode::F(1) => "f1".into(),
+        KeyCode::Char(c) if !c.is_control() => c.to_string(),
+        _ => return None,
+    })
 }
 
 pub fn parse_key(name: &str) -> Option<KeyCode> {

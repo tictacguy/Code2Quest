@@ -2954,6 +2954,7 @@ enum Row {
     Ai,
     Export,
     Import,
+    Controls,
 }
 
 /// The rows of the settings screen. The online version has no AI yet, and its saves go in and
@@ -2965,13 +2966,22 @@ fn settings_rows() -> &'static [Row] {
             TextSpeed,
             BattleSpeed,
             Effects,
+            Controls,
             Away,
             Language,
             Export,
             Import,
         ]
     } else {
-        &[TextSpeed, BattleSpeed, Effects, Away, Language, Ai]
+        &[
+            TextSpeed,
+            BattleSpeed,
+            Effects,
+            Controls,
+            Away,
+            Language,
+            Ai,
+        ]
     }
 }
 
@@ -3001,6 +3011,7 @@ impl Row {
                 tr("Every save in a file, to keep a copy or to play in another browser.")
             }
             Row::Import => tr("Saves from a file exported before."),
+            Row::Controls => tr("The keys for each action. Enter to change them."),
         };
         text.into()
     }
@@ -3015,6 +3026,7 @@ impl Row {
             Row::Ai => tr("AI"),
             Row::Export => tr("Export saves"),
             Row::Import => tr("Import saves"),
+            Row::Controls => tr("Controls"),
         }
     }
 }
@@ -3081,6 +3093,11 @@ impl SettingsUi {
                         app.page_ask = Some(super::PageAsk::Import);
                         return Flow::Stay;
                     }
+                    Row::Controls => {
+                        let c = super::controls::Controls::new(app, self.full_screen);
+                        app.queue.push(Mode::Controls(Box::new(c)));
+                        return Flow::Stay;
+                    }
                 }
                 app.set_settings(s);
             }
@@ -3113,7 +3130,12 @@ impl SettingsUi {
         let groups: Vec<(&str, Vec<Row>)> = [
             (
                 tr("Game"),
-                vec![Row::TextSpeed, Row::BattleSpeed, Row::Effects],
+                vec![
+                    Row::TextSpeed,
+                    Row::BattleSpeed,
+                    Row::Effects,
+                    Row::Controls,
+                ],
             ),
             (tr("World"), vec![Row::Away]),
             (tr("Language"), vec![Row::Language, Row::Ai]),
@@ -3225,19 +3247,16 @@ impl SettingsUi {
                     ),
                     Row::Language => arrows(buf, &language),
                     Row::Ai => arrows(buf, &app.ai.status()),
-                    Row::Export | Row::Import => {
-                        let text = if *row == Row::Export {
-                            tr("to a file")
-                        } else {
-                            tr("from a file")
+                    Row::Export | Row::Import | Row::Controls => {
+                        let (text, icon) = match row {
+                            Row::Export => (tr("to a file"), Icon::Scroll),
+                            Row::Import => (tr("from a file"), Icon::Scroll),
+                            _ => (tr("change keys"), Icon::Keycap),
                         };
                         let w = text.chars().count() as u16 + 5;
                         buf.set_style(Rect::new(val_x, y, w, 1), on(TEXT, PILL));
-                        app.surface.paint_fine(
-                            buf,
-                            Rect::new(val_x, y, 2, 1),
-                            &Icon::Scroll.canvas(PILL),
-                        );
+                        app.surface
+                            .paint_fine(buf, Rect::new(val_x, y, 2, 1), &icon.canvas(PILL));
                         buf.set_string(val_x + 3, y, text, on(TEXT, PILL));
                     }
                 }

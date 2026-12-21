@@ -9,6 +9,7 @@ pub mod ai;
 pub mod aisettings;
 pub mod banner;
 pub mod battle;
+pub mod controls;
 pub mod demo;
 pub mod explore;
 mod kit;
@@ -82,7 +83,10 @@ pub struct Ctx {
     pub art: Art,
     pub content: Content,
     pub theme: Theme,
+    /// The keys in play: the defaults with the player's own from the settings.
     pub keys: Keymap,
+    /// The default keys: `keybindings.toml` in the data folder, or the built-in ones.
+    pub default_keys: Keymap,
     pub settings: Settings,
     pub store: Option<Store>,
     /// Why saving is unavailable, shown on the title screen.
@@ -107,7 +111,8 @@ impl Ctx {
             art,
             content,
             theme: Theme,
-            keys,
+            keys: keys.with(&settings.keys),
+            default_keys: keys,
             settings,
             store: None,
             store_error: None,
@@ -155,6 +160,7 @@ impl Ctx {
 
     pub fn set_settings(&mut self, s: Settings) {
         s.save(self.dir.as_deref());
+        self.keys = self.default_keys.with(&s.keys);
         self.settings = s;
         self.apply_language();
     }
@@ -353,6 +359,7 @@ pub enum Mode {
     Card(Card),
     Settings(menu::SettingsUi),
     AiSettings(aisettings::AiSettings),
+    Controls(Box<controls::Controls>),
 }
 
 impl Mode {
@@ -366,6 +373,7 @@ impl Mode {
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
             Mode::AiSettings(s) => s.full_screen,
+            Mode::Controls(c) => c.full_screen,
             _ => false,
         }
     }
@@ -384,6 +392,7 @@ impl Mode {
             Mode::Card(c) => c.key(app, act),
             Mode::Settings(s) => s.key(app, act),
             Mode::AiSettings(s) => s.key(app, act, key),
+            Mode::Controls(c) => c.key(app, act, key),
         }
     }
 
@@ -422,6 +431,7 @@ impl Mode {
             Mode::Card(c) => c.draw(app, buf, area),
             Mode::Settings(s) => s.draw(app, buf, area),
             Mode::AiSettings(s) => s.draw(app, buf, area),
+            Mode::Controls(c) => c.draw(app, buf, area),
         }
     }
 }
@@ -431,6 +441,8 @@ pub enum CardKind {
     /// Small window over the current screen.
     Notice,
     Help,
+    /// The keys to play, once, when a new game first reaches the map.
+    Guide,
     Defeat,
     ChapterEnd,
     ChapterStart,
@@ -507,6 +519,13 @@ impl Card {
                     let t = talk::Talk::scene(app, &id);
                     app.queue.push(Mode::Talk(Box::new(t)));
                 }
+                Flow::Close
+            }
+            // Read once: it does not come back, in this game or the next.
+            CardKind::Guide => {
+                let mut s = app.ctx.settings.clone();
+                s.guide_seen = true;
+                app.set_settings(s);
                 Flow::Close
             }
             _ => Flow::Close,

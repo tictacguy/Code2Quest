@@ -3,6 +3,7 @@
 
 use crate::lang::Lang;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -15,6 +16,11 @@ pub struct Settings {
     pub days_away: u32,
     /// `auto` (the system's or browser's language), or a language code (`en`, `it`).
     pub language: String,
+    /// The first-steps card (which keys walk, talk and open the menu) was read and closed.
+    pub guide_seen: bool,
+    /// The player's own keys for some actions, by action name (see `input::Keymap::with`);
+    /// the others keep the default keys. Last, so `settings.toml` writes it as a table.
+    pub keys: BTreeMap<String, Vec<String>>,
 }
 
 pub const DEFAULTS: &str = include_str!("../../config/default.toml");
@@ -27,6 +33,8 @@ impl Default for Settings {
             effects: true,
             days_away: 3,
             language: "auto".into(),
+            guide_seen: false,
+            keys: BTreeMap::new(),
         }
     }
 }
@@ -98,6 +106,19 @@ impl Settings {
         if !DAYS_AWAY.contains(&self.days_away) {
             self.days_away = 3;
         }
+        // Unknown actions and keys are dropped, each key is kept once, and no action has
+        // more than `MAX_KEYS`.
+        let mut seen = std::collections::BTreeSet::new();
+        self.keys
+            .retain(|name, _| crate::input::Act::parse(name).is_some());
+        for keys in self.keys.values_mut() {
+            keys.retain(|k| crate::input::parse_key(k).is_some() && seen.insert(k.clone()));
+            keys.truncate(crate::input::MAX_KEYS);
+        }
+        // An action the game needs never ends up with no key: it goes back to its defaults.
+        self.keys.retain(|name, keys| {
+            !keys.is_empty() || !crate::input::Act::parse(name).is_some_and(|a| a.essential())
+        });
         self
     }
 
