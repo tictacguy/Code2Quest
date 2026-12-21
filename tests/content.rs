@@ -214,7 +214,7 @@ fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i
     let open = |(x, y): (i32, i32)| {
         m.tile_at(x, y).is_some_and(|t| {
             let t = c.tile(t);
-            t.walk && (steps || t.id != "cliff_stairs")
+            t.walk && (steps || !t.id.contains("stairs"))
         })
     };
     let mut seen = BTreeSet::from([from]);
@@ -233,18 +233,20 @@ fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i
 #[test]
 fn saltmere_goes_up_and_down_only_by_its_steps() {
     // The island stands on three levels: the lighthouse ledge, Gran's garden and the beach.
-    // The cliffs between them stop the party; the steps cut into them are the only way.
+    // The scarps between them stop the party; the steps cut into them are the only way. (An
+    // inner corner is a little piece inside the level, so it can be walked on.)
     let c = content();
     let m = &c.maps["saltmere"];
     for y in 0..m.height {
         for x in 0..m.width {
             let t = c.tile(m.tile_at(x, y).unwrap());
-            if t.id.starts_with("cliff") && t.id != "cliff_stairs" {
+            let open = t.id.contains("stairs") || t.id.contains("_in_n");
+            if t.id.starts_with("scarp_") && !open {
                 assert!(!t.walk, "{} at ({x}, {y}) lets the party through", t.id);
             }
         }
     }
-    let (door, garden, beach, boathouse) = ((10, 9), (10, 12), (20, 16), (26, 19));
+    let (door, garden, beach, boathouse) = ((10, 9), (10, 12), (20, 17), (26, 19));
     let all = on_foot(&c, "saltmere", door, true);
     for p in [garden, beach, boathouse] {
         assert!(

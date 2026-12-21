@@ -271,7 +271,7 @@ fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Sky) {
     app.warp("saltmere", x, y);
     let s = app.session.as_mut().unwrap();
     s.g.time.advance_to_hour(hour);
-    // At zoom 1 (under 640 device pixels across) and big enough for the whole island, 38 by 24
+    // At zoom 1 (under 640 device pixels across) and big enough for the whole island, 38 by 26
     // tiles, so the camera does not move with the party.
     let area = Rect::new(0, 0, 52, 40);
     let s = app.session.as_ref().unwrap();

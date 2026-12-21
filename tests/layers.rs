@@ -33,9 +33,9 @@ fn walkable_tiles_over_water_are_floors() {
 #[test]
 fn docks_are_never_sorted_with_people() {
     // A dock is ground, not a thing: walking along one, the plank ahead used to be drawn over
-    // the hero's feet. Saltmere's broken jetty runs out to sea from the cove.
+    // the hero's feet. Saltmere's broken jetty runs out to sea from the beach.
     let mut app = app();
-    app.warp("saltmere", 33, 12);
+    app.warp("saltmere", 12, 21);
     let s = app.session.as_ref().unwrap();
     assert_eq!(s.field.map_id, "saltmere");
     let painter = Painter::new(&app.ctx.art, &app.ctx.content, &s.field, 0);
@@ -47,7 +47,7 @@ fn docks_are_never_sorted_with_people() {
     );
     for it in &items {
         assert!(
-            !["dock", "bridge_h", "bridge_v"].contains(&it.sprite.as_str()),
+            !["dock", "dock_old", "bridge_h", "bridge_v"].contains(&it.sprite.as_str()),
             "{} is drawn among people",
             it.sprite
         );

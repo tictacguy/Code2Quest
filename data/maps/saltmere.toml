@@ -1,7 +1,8 @@
-# Saltmere, the hero's island, on two terraces over the cove. Up top the lighthouse with
-# Grandpa's grave beside it; steps cut down the cliff to Gran's garden on the middle terrace;
-# more steps down to the beach, where Grandpa's boathouse sends its slipway into the water and
-# the old jetty nobody uses falls apart plank by plank. Only the family lives here.
+# Saltmere, the hero's island, on two terraces over the beach. Up top the lighthouse with
+# Grandpa's grave beside it; steps down the rock to Gran's garden; wider steps down to the
+# beach, where Grandpa's boathouse runs its slipway into the sea and the old jetty has fallen
+# in halfway. Only the family lives here. The scarps follow tools/art/scarps.py: rims on a
+# level's own edge cells, the face on the row under it.
 
 id = "saltmere"
 name = "Saltmere"
@@ -12,28 +13,30 @@ music = "saltmere"
 
 grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~kk~kkkkk~~kkkkkk~~~~~~~~~~~~~~~~~~
-~~~w...,.kkk,....,..e~~~~~~~~~~~~~~~~~
-~~w,....,kkk.,....,..e~~~~~~~~~~~~~~~~
-~~w.,....kkk..,....,.e~~~~~~~~~~~~~~~~
-~~w..,...kkk...G....,e~~~~~~~~~~~~~~~~
-~~w...,..kkk....,....e~~~~~~~~~~~~~~~~
-~~~w...,.kkk,....,...e~~~~~~~k~~~~~~~~
-~~~w....,L+J.,FFFFFFFe~~~~~~sssk~~~~~~
-~~~w,....,:...fffffffekkkk~~sss~~~~~~~
-~~~wFFFFFFSFFF.,...uu....,esssss~~~~~~
-~~~wffffffSfff____...,.W..esssss~~r~~~
-~~~w...,..:.,.____....,...esssssDdd~d~
-~~~w.___,.:..,....,....,b.esssss~r~r~~
-~~~w,___.,..FFFFFFFFSFFFFFesssgs~~~~~~
-~~~w.,....,.ffffffffSfffffesssss~~~~~~
-~~~wFFFFFFFFsssssssssss111111ss~~~~~~~
-~~~wffffffffsssssssssss2222220s~~~~~~~
-~ssssssssssssssssssssss###n##ss~~~~~~~
-~ssssgsssxsssssssqssssssss=ssss~~~~~~~
-~kssssssssssssssssssssssss=ssqs~~~~~~~
-~~~ssssss~~~~kssssssss~~~~-~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~-~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~7nnnnnnnnnnn9~~~~~~~~~~~~~~~~~~~~
+~~~~71..,kkk.,...39~~~~~~~~~~~~~~~~~~~
+~~~71....kkk..,...39~~~~~~~~~~~~~~~~~~
+~~~w.,...kkk...G...e~~~~~~~~~~~~~~~~~~
+~~~w..,..kkk....,..enn9~~~~~~~~~~~~~~~
+~~~w...,.kkk,....,e[..3n9~~~skss~~~~~~
+~~~w....,L+J.,..e[6....,3n9ssssss~~~~~
+~~~4w....,:...,e[..,....,.39ssssks~~~~
+~~~w4SSSSSTSSSS6uu..,..W.,.essssss~~~~
+~~~w.____.:,..f.,....,....,essgsss~~~~
+~~~w.____.:.,....,....,b..e[ssssss~~~~
+~~~wB...,.::::::::::...,.e[ssssss~~~~~
+~~~4w....,....,....::...e[sssssss~~~~~
+~~ss4w....,....,...::.e[6ssssssk~~~~~~
+~~sss4SSSSSSSSSSSSS<>S6s^^^^^sss~~~~~~
+~~ssssssssssssssssssssss-----sss~~~~~~
+~~sssgscsssssssssssssssc##D##0s~~~~~~~
+~~kssssssssssssssqssssssss=ssss~~~~~~~
+~~~sssssksssjsssssssssssss=sq~~~~~~~~~
+~~~~sssssss~osssssssssssss|~~~~~~~~~~~
+~~~~~~~~~~~~x~~sssssss~~~~|~~~~~~~~~~~
+~~~~~~~~~~~~o~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~z~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 '''
 
@@ -41,34 +44,46 @@ grid = '''
 "#" = "wall_wood"
 "+" = "lighthouse_door"
 "," = "grass_flowers"
-"-" = "dock"
+"-" = "roof_shed_edge"
 "." = "grass"
 "0" = "barrel"
-"1" = "roof_shed"
-"2" = "roof_shed_edge"
+"1" = "scarp_rock_in_nw"
+"3" = "scarp_rock_in_ne"
+"4" = "scarp_rock_sw"
+"6" = "scarp_rock_se"
+"7" = "scarp_rock_nw"
+"9" = "scarp_rock_ne"
 ":" = "path"
-"=" = "dock_shore"
-"D" = "dock_h_shore"
-"F" = "cliff_face"
+"<" = "scarp_rock_stairs_l"
+"=" = "slipway"
+">" = "scarp_rock_stairs_r"
+"B" = "bush"
+"D" = "shed_doors"
 "G" = "grave_gramps"
 "J" = "lighthouse_r"
 "L" = "lighthouse_l"
-"S" = "cliff_stairs"
+"S" = "scarp_rock_s"
+"T" = "scarp_rock_stairs"
 "W" = "well"
+"[" = "scarp_rock_in_sw"
+"^" = "roof_shed"
 "_" = "field"
 "b" = "bench"
-"d" = "dock_h"
-"e" = "cliff_side_e"
-"f" = "cliff_foot"
+"c" = "crate"
+"e" = "scarp_rock_e"
+"f" = "flowerbed"
 "g" = "gull"
+"j" = "dock_old_shore"
 "k" = "rock"
-"n" = "shed_doors"
+"n" = "scarp_rock_n"
+"o" = "dock_old"
 "q" = "crab"
-"r" = "dock_rope"
 "s" = "sand"
 "u" = "washing"
-"w" = "cliff_side_w"
-"x" = "crate"
+"w" = "scarp_rock_w"
+"x" = "dock_old_gap"
+"z" = "dock_old_end"
+"|" = "slipway_water"
 "~" = "water"
 
 [[warps]]
