@@ -439,6 +439,14 @@ impl Field {
 
     /// Advance the encounter meter after a step; true if a battle starts here.
     pub fn roll_encounter(&self, g: &mut GameState, content: &Content) -> Option<Vec<String>> {
+        // A repellent: every step counts it down, and while it lasts the meter stays put.
+        if g.repel_steps > 0 {
+            g.repel_steps -= 1;
+            if g.repel_steps == 0 {
+                g.say(crate::lang::tr("The repellent wears off."));
+            }
+            return None;
+        }
         let table = self.table(content, g.x, g.y)?;
         let t = content.tile(self.tile(g.x, g.y)?);
         if t.encounter <= 0.0 {

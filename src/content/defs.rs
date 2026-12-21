@@ -495,6 +495,27 @@ pub struct ItemUse {
     pub battle_only: bool,
     #[serde(default)]
     pub field_only: bool,
+    /// Steps with no random battles (field only). Using another while one works keeps the
+    /// longer of the two.
+    #[serde(default)]
+    pub repel_steps: Option<u32>,
+}
+
+impl ItemUse {
+    /// Steps it keeps random battles away for; 0 if it does not.
+    pub fn repel(&self) -> u32 {
+        self.repel_steps.unwrap_or(0)
+    }
+
+    /// Used on the whole party while exploring, with no one to pick.
+    pub fn no_target(&self) -> bool {
+        self.warp_home || self.repel() > 0
+    }
+
+    /// Only while exploring, never in battle.
+    pub fn only_exploring(&self) -> bool {
+        self.field_only || self.no_target()
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]

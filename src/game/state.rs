@@ -114,6 +114,9 @@ pub struct GameState {
     /// in progress (see [`GameState::followed_quest`]).
     #[serde(default)]
     pub followed: Option<String>,
+    /// Steps left with no random battles, from a repellent.
+    #[serde(default)]
+    pub repel_steps: u32,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
@@ -169,6 +172,7 @@ impl GameState {
             time: GameTime(u64::from(s.minute)),
             steps: 0,
             encounter_meter: 0.0,
+            repel_steps: 0,
             last_inn: (s.map.clone(), s.pos.0, s.pos.1),
             play_seconds: 0,
             chapter: 1,

@@ -667,6 +667,17 @@ impl Content {
                 }
                 _ => {}
             }
+            if let Some(steps) = i.use_effect.as_ref().and_then(|u| u.repel_steps) {
+                if i.kind != ItemKind::Consumable {
+                    err(format!(
+                        "item {}: repel_steps is only for consumables",
+                        i.id
+                    ));
+                }
+                if steps == 0 {
+                    err(format!("item {}: repel_steps is more than 0", i.id));
+                }
+            }
         }
         for e in self.enemies.values() {
             if !sprite(&e.sprite) {
