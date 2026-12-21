@@ -351,14 +351,68 @@ impl<'a> Painter<'a> {
         col
     }
 
-    /// Ground for the whole canvas.
+    /// Ground for the whole canvas, a tile at a time. A tile whose neighbours all blend as its
+    /// own terrain, or that does not blend at all, is its own texture throughout: its frame is
+    /// picked once and copied, which is what `ground_px` would give pixel by pixel. Any other
+    /// tile, at a border between terrains, goes pixel by pixel.
     pub fn paint_ground(&self, c: &mut Canvas, cam_x: i32, cam_y: i32) {
-        for y in 0..c.height as i32 {
-            for x in 0..c.width as i32 {
-                let col = self.ground_px(x + cam_x, y + cam_y);
-                c.set(x, y, col);
+        let (w, h) = (c.width as i32, c.height as i32);
+        let (tx0, ty0) = (cam_x.div_euclid(TILE), cam_y.div_euclid(TILE));
+        let (tx1, ty1) = ((cam_x + w - 1).div_euclid(TILE), (cam_y + h - 1).div_euclid(TILE));
+        for ty in ty0..=ty1 {
+            let y0 = (ty * TILE - cam_y).max(0);
+            let y1 = (ty * TILE + TILE - cam_y).min(h);
+            for tx in tx0..=tx1 {
+                let x0 = (tx * TILE - cam_x).max(0);
+                let x1 = (tx * TILE + TILE - cam_x).min(w);
+                match self.plain_ground(tx, ty) {
+                    Some((idx, sp)) => {
+                        let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
+                        let (sw, sh) = (sp.width as i32, sp.height as i32);
+                        for y in y0..y1 {
+                            let row = (y + cam_y).rem_euclid(sh) * sw;
+                            for x in x0..x1 {
+                                let i = (row + (x + cam_x).rem_euclid(sw)) as usize;
+                                let col = f.pixels[i]
+                                    .map(|i| self.palette.colors[i as usize])
+                                    .unwrap_or(INK);
+                                c.set(x, y, col);
+                            }
+                        }
+                    }
+                    None => {
+                        for y in y0..y1 {
+                            for x in x0..x1 {
+                                c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /// The ground tile at (`tx`, `ty`) and its sprite when every pixel of the tile is simply
+    /// that sprite's texture: it does not blend, or the eight tiles around it blend as its own
+    /// terrain (the tile centres any of its pixels mixes from lie among them).
+    fn plain_ground(&self, tx: i32, ty: i32) -> Option<(usize, &'a Sprite)> {
+        let own = self.ground(tx, ty)?;
+        let k = self.kind(own);
+        let sp = k.sprite?;
+        if k.def.blend {
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    let t = self
+                        .ground(tx + dx, ty + dy)
+                        .filter(|t| self.kind(*t).def.blend)
+                        .unwrap_or(own);
+                    if self.kind(t).terrain != k.terrain {
+                        return None;
+                    }
+                }
+            }
+        }
+        Some((own, sp))
     }
 
     /// Small details on ground tiles away from any border.
