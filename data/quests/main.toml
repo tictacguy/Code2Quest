@@ -19,10 +19,10 @@ id = "lantern_stone"
 title = "The Lantern Stone"
 kind = "main"
 giver = "maelis"
-description = "Mudscrap goblins stole the Lantern Stone from the Warmwell. Maelis believes they took it to their warren under the south hills."
+description = "Goblins stole the Lantern Stone from the Warmwell. Maelis believes they took it to their warren under the south hills."
 objectives = [
-  { id = "warren", text = "Find the Mudscrap Warren", done = "visit:warren" },
-  { id = "king", text = "Face whoever leads the mudscraps", done = "flag:king_down" },
+  { id = "warren", text = "Find the Goblin Warren", done = "visit:warren" },
+  { id = "king", text = "Face whoever leads the goblins", done = "flag:king_down" },
   { id = "stone", text = "Recover the Lantern Stone", done = "item:lantern_stone" },
 ]
 reward = { xp = 60, gold = 80 }

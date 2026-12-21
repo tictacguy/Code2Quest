@@ -25,9 +25,9 @@ actions = [{ skill = "attack", weight = 2 }, { skill = "pot_bash", weight = 2 },
 drops = [{ item = "tonic", chance = 1.0 }]
 steal = "fire_flask"
 species = "Goblin"
-habitat = "The hoard room of the Mudscrap Warren"
+habitat = "The hoard room of the Goblin Warren"
 diet = "The best of every sack"
-description = "Skarrow, King of Scrap: the self-crowned king of the Mudscraps, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
+description = "Skarrow, King of Scrap: the self-crowned king of the goblins, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
 
 [[enemy]]
 id = "archive_warden"
