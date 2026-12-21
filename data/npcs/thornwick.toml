@@ -549,7 +549,12 @@ occupation = "Gate guard (night)"
 faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
-schedule = [{ time = "night", map = "thornwick", at = [31, 40], activity = "night watch" }]
+schedule = [
+  { time = "dawn", map = "wynne_house", at = [1, 3], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "day", map = "wynne_house", at = [1, 3], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "dusk", map = "wynne_house", at = [4, 3], activity = "eating before the watch" },
+  { time = "night", map = "thornwick", at = [31, 40], activity = "night watch" },
+]
 talk = [
   { when = ["flag:boulder_moved"], node = "watch_open" },
   { node = "watch" },
@@ -944,6 +949,7 @@ occupation = "Smith"
 faction = "thornwick"
 personality = { courage = 0.6, greed = 0.5, sociability = 0.4, honesty = 0.9, caution = 0.5 }
 knows = ["Rust sentinels in the Archive are old garrison-style armour driven by runes."]
+schedule = [{ time = "night", map = "brannock_house", at = [1, 3], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "forge" }]
 
 [npc.nodes.forge]

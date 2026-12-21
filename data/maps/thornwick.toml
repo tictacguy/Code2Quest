@@ -179,6 +179,16 @@ at = [53, 22]
 to = "hesper_house"
 pos = [4, 5]
 
+[[warps]]
+at = [23, 6]
+to = "wynne_house"
+pos = [3, 5]
+
+[[warps]]
+at = [33, 7]
+to = "brannock_house"
+pos = [5, 5]
+
 [[npcs]]
 npc = "oswin"
 at = [40, 34]

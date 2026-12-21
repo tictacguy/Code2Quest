@@ -644,6 +644,9 @@ knows = [
   "I fuochi fatui non superano le lanterne.",
 ]
 schedule = [
+  { activity = "dorme dopo la ronda di notte" },
+  { activity = "dorme dopo la ronda di notte" },
+  { activity = "mangia prima della ronda" },
   { activity = "fa la ronda notturna" },
 ]
 
@@ -1094,6 +1097,9 @@ species = "Umano"
 occupation = "Fabbro"
 knows = [
   "Le sentinelle arrugginite dell'Archivio sono vecchie armature come quelle della guarnigione, mosse dalle rune.",
+]
+schedule = [
+  { activity = "dorme" },
 ]
 
 [npc.nodes.forge]

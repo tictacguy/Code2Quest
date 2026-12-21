@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/brannock_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "brannock_house"
+name = "Casa di Brannock"
+region = "Valle di Thornwick"
