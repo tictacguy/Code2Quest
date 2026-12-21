@@ -15,13 +15,12 @@ use crate::content::{Anim, Autotile, Content, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
-use std::collections::HashSet;
 
 pub const TILE: i32 = 16;
 
-/// The tile a whole building's footprint is filled with: the cells that block the way
-/// under its sprite. With `wall_shadow` they cast a wall's shadow.
-const FOOTPRINT: &str = "block";
+/// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
+/// down, in pixels (the light comes from the top left).
+pub const BUILDING_SHADOW: (i32, i32) = (6, 4);
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
@@ -686,12 +685,17 @@ impl<'a> Painter<'a> {
     ) {
         let (x0, y0, x1, y1) = win;
         // Shadows first, on the ground beside and below buildings (light from the top left):
-        // walls in tiles, and whole buildings that ask for it (`wall_shadow`).
-        let feet = self.footprints(win);
-        let cast = |tx: i32, ty: i32| feet.contains(&(tx, ty));
+        // walls in tiles, and whole buildings that ask for it (`wall_shadow`). They all go in
+        // one mask, so a pixel in two shadows is darkened once.
+        let mut mask = vec![false; c.width * c.height];
+        let mut shade = |x: i32, y: i32| {
+            if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height {
+                mask[y as usize * c.width + x as usize] = true;
+            }
+        };
         for ty in y0..=y1 {
             for tx in x0..=x1 {
-                if self.layer(tx, ty) == Some(Layer::Structure) || cast(tx, ty) {
+                if self.layer(tx, ty) == Some(Layer::Structure) {
                     continue;
                 }
                 let px = tx * TILE - cam_x;
@@ -699,24 +703,27 @@ impl<'a> Painter<'a> {
                 let left = matches!(
                     self.structure(tx - 1, ty),
                     Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
-                ) || cast(tx - 1, ty);
-                let above = self.wallish(tx, ty - 1) || cast(tx, ty - 1);
+                );
+                let above = self.wallish(tx, ty - 1);
                 if !left && !above {
                     continue;
                 }
                 for dy in 0..TILE {
                     for dx in 0..TILE {
-                        let shade = (left && dx < 4 - dy / 8) || (above && dy < 3);
-                        if shade {
-                            let (x, y) = (px + dx, py + dy);
-                            if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height
-                            {
-                                let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
-                                c.set(x, y, col);
-                            }
+                        if (left && dx < 4 - dy / 8) || (above && dy < 3) {
+                            shade(px + dx, py + dy);
                         }
                     }
                 }
+            }
+        }
+        self.building_shadows(win, cam_x, cam_y, &mut shade);
+        for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
+            let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
+            let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
+            if self.layer(cell.0, cell.1) != Some(Layer::Structure) {
+                let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
+                c.set(x, y, col);
             }
         }
         for ty in y0..=y1 {
@@ -871,16 +878,22 @@ impl<'a> Painter<'a> {
         (tx * TILE + TILE / 2 + jx, ty * TILE + TILE + jy)
     }
 
-    /// The cells that cast a wall's shadow for the buildings with `wall_shadow` that reach
-    /// the window or the cells just left of and above it: each building's own cell, and the
-    /// `block` cells whose middle lies under the opaque part of its sprite.
-    fn footprints(&self, win: (i32, i32, i32, i32)) -> HashSet<(i32, i32)> {
-        let mut out = HashSet::new();
+    /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
+    /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. `shade` takes the canvas pixels in
+    /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
+    fn building_shadows(
+        &self,
+        win: (i32, i32, i32, i32),
+        cam_x: i32,
+        cam_y: i32,
+        shade: &mut impl FnMut(i32, i32),
+    ) {
         if !self.kinds.iter().any(|k| k.def.wall_shadow) {
-            return out;
+            return;
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
+        let (sx, sy) = BUILDING_SHADOW;
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -890,32 +903,22 @@ impl<'a> Painter<'a> {
                 if !d.wall_shadow || d.layer != Layer::Object {
                     continue;
                 }
-                out.insert((tx, ty));
                 let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) else {
                     continue;
                 };
-                let Some((bx, by, bw, bh)) = sp.bounds(self.pick(sp, tx, ty)) else {
-                    continue;
-                };
+                let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
-                let left = mid - sp.width as i32 / 2 + bx as i32;
-                let top = feet - sp.height as i32 + by as i32;
-                let (right, bottom) = (left + bw as i32, top + bh as i32);
-                for cy in top.div_euclid(TILE)..=(bottom - 1).div_euclid(TILE) {
-                    for cx in left.div_euclid(TILE)..=(right - 1).div_euclid(TILE) {
-                        let (mx, my) = (cx * TILE + TILE / 2, cy * TILE + TILE / 2);
-                        let inside = (left..right).contains(&mx) && (top..bottom).contains(&my);
-                        let block = self
-                            .tile(cx, cy)
-                            .is_some_and(|i| self.kind(i).def.id == FOOTPRINT);
-                        if inside && block {
-                            out.insert((cx, cy));
+                let left = mid - sp.width as i32 / 2 - cam_x + sx;
+                let top = feet - sp.height as i32 - cam_y + sy;
+                for y in 0..sp.height {
+                    for x in 0..sp.width {
+                        if sp.pixel(frame, x, y).is_some() {
+                            shade(left + x as i32, top + y as i32);
                         }
                     }
                 }
             }
         }
-        out
     }
 
     /// Objects that show in a window, with where they stand, ready to be sorted with people.
