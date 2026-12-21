@@ -48,6 +48,7 @@ say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
 say = [["{hero} promise, e ci credette. L'isola era il mondo intero, e l'unico posto sicuro."]]
 
 [scene.nodes.date]
+caption = "1 di Fioritura, anno ????"
 say = [["Molti anni dopo. Una mattina come tutte le altre."]]
 
 [[scene]]
@@ -148,7 +149,7 @@ say = [["{hero} tira via il telo. La barca è vecchia, ma tiene."]]
 say = [["Scivola giù per lo scalo, nell'acqua grigia."]]
 
 [scene.nodes.c]
-say = [["{hero} rema oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
+say = [["{hero} esce a vela oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
 
 [scene.nodes.d]
 say = [["Davanti sta sorgendo il sole. A est."]]
@@ -160,4 +161,4 @@ id = "arrival"
 say = [["Giorni dopo la barca si arena sulla terra. {hero} scende su gambe che hanno dimenticato il suolo."]]
 
 [scene.nodes.b]
-say = [["A ovest, oltre il campo, sale il fumo dai comignoli di un villaggio."]]
+say = [["A nord-est, oltre le dune e il prato, sale il fumo dai comignoli di un villaggio."]]

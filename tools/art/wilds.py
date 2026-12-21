@@ -246,6 +246,71 @@ def mill():
     return c
 
 
+# ---------- Thornwick seen from afar: a village in miniature, 48x48 ----------
+# each roof: the lit ridge, the upper slope, the lower slope, the dark lip of the eave
+ROOFS = {'thatch': ('E', 'Z', 'X', 'z'), 'slate': ('d', 'V', 'Q', 'g'), 'red': ('o', 'N', 'R', 'r')}
+
+
+def cottage(s, x0, y0, w, roof, wall=('w', 'z'), eave=8):
+    """A small house seen from the front and above: a pitched roof `eave` rows deep, more than half
+    the house, over a wall five rows high with a lit window and a door. (x0, y0) is the top left
+    of the roof."""
+    ridge, upper, lower, lip = ROOFS[roof]
+    top, bottom = y0, y0 + eave - 1
+    s.poly([(x0 + 1.5, top), (x0 + w - 1.5, top), (x0 + w + 0.5, bottom + 1), (x0 - 0.5, bottom + 1)], None,
+           flat=upper)
+    for y in range(top, bottom + 1):
+        for x in range(x0 - 1, x0 + w + 1):
+            if s.get(x, y) == '.':
+                continue
+            k = (y - top) / (eave - 1)
+            c = ridge if y == top else lip if y == bottom else upper if k < 0.45 else lower
+            if c in (upper, lower) and (y - top) % 2 == 0 and (x + y) % 3:
+                c = lower if c == upper else lip                           # courses, a step darker
+            s.put(x, y, c)
+    hi, shade = wall
+    for y in range(bottom + 1, bottom + 6):
+        for x in range(x0, x0 + w):
+            s.put(x, y, shade if y == bottom + 1 else hi)                  # the shadow under the eave, then the wall
+    s.rows(x0 + 2, bottom + 2, ['LY', 'Yy'])                               # a lit window
+    s.rows(x0 + w - 5, bottom + 2, ['nn', 'Uu', 'Uu', 'Uu'])               # the door
+
+
+def village():
+    """Thornwick from the Vale: five roofs of its cottages and the forge, trees between them, the
+    road running in to the bottom middle, where the village is entered."""
+    def back(s):
+        cottage(s, 1, 8, 13, 'thatch')
+        cottage(s, 17, 4, 13, 'red')
+
+    def forge(s):
+        cottage(s, 33, 8, 14, 'slate', wall=('3', '1'))
+        s.rows(41, 3, ['432', '432', '432', '432', '432'])                 # the forge's chimney, solid stone
+        s.rows(35, 16, ['oO'])                                             # the hearth's glow in the door
+
+    def trees(s):
+        for cx, cy, r in ((15.5, 25, 3.5), (31.5, 24, 3.2), (4, 38, 3.2), (45, 39, 2.8)):
+            s.ellipse(cx, cy, r, r * 0.9, ['g', 'G', 'h', 'H'], bias=.1)
+
+    def front(s):
+        cottage(s, 2, 26, 15, 'slate')
+        cottage(s, 31, 27, 14, 'thatch')
+
+    def bushes(s):
+        for cx, cy, rx, ry in ((10, 44, 3.4, 2.7), (37.5, 44, 2.6, 2.1), (19, 42, 1.6, 1.4)):
+            s.ellipse(cx, cy, rx, ry, ['g', 'G', 'h'], bias=.1)
+
+    c = layered(48, 48, [back, forge, trees, front, bushes], ink='m')
+    for x, y, k in ((42, 2, '4'), (43, 1, '5'), (43, 0, 'W'), (44, 0, '5')):          # a thread of smoke over the chimney
+        if c.g[y][x] == '.':
+            c.g[y][x] = k
+    for y in range(24, 48):                                                # the road in, under the rest
+        for x in range(20, 28):
+            if abs(x + .5 - 24) <= 2.5 + (y - 24) * 0.06 and c.g[y][x] == '.':
+                c.g[y][x] = 'e' if (x + 2 * y) % 7 else 'Z'
+    return c
+
+
 # ---------- dry stone wall: a fence piece (post n e s w) of stacked field stone ----------
 # The engine draws the rails toward each neighbouring fence piece, then the post on top. Seen
 # from the front a wall is three courses of stones (rows 4-12): a cap of flat stones and two
@@ -422,6 +487,9 @@ def sprites():
         (WILDS, sprite_text('ow_mill', 28, 28, [('base', mill().g)],
                             'The marsh mill, an overworld landmark: a stone and plaster mill house under slate,\n'
                             'its wheel on the east side turning in the race. Set it with the water to the east.')),
+        (WILDS, sprite_text('ow_village_big', 48, 48, [('base', village().g)],
+                            'Thornwick from the Vale, 3x3 tiles: cottage roofs, the forge and its chimney, green\n'
+                            'between them and the road in. Anchored on the middle of the front row, the way in.')),
         (WILDS, sprite_text('drystone', 16, 16, [(n, c.g) for n, c in drystone()],
                             'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
         (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],

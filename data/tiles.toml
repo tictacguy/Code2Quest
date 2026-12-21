@@ -272,6 +272,15 @@ color = "gold"
 layer = "object"
 
 [[tile]]
+id = "ow_village_big"
+sprite = "ow_village_big"
+walk = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+
+[[tile]]
 id = "ow_ruins"
 sprite = "ow_ruins"
 walk = true
@@ -3497,6 +3506,286 @@ color = "oak"
 layer = "floor"
 ground = "river"
 
+# Thornwick interiors (tools/art/rooms.py): furniture that opens, the tavern, the Warmwell, the forge.
+[[tile]]
+id = "dresser"
+sprite = "dresser"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "dresser_open"
+sprite = "dresser_open"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "sideboard"
+sprite = "sideboard"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "sideboard_open"
+sprite = "sideboard_open"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "blanket_chest"
+sprite = "blanket_chest"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "foliage-3"
+layer = "object"
+
+[[tile]]
+id = "blanket_chest_open"
+sprite = "blanket_chest_open"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "foliage-3"
+layer = "object"
+
+[[tile]]
+id = "bar_taps"
+sprite = "bar_taps"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+counter = true
+
+[[tile]]
+id = "keg_rack"
+sprite = "keg_rack"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "stool"
+sprite = "stool"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bath_bench"
+sprite = "bath_bench"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "wash_basin"
+sprite = "wash_basin"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "cubbies"
+sprite = "cubbies"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "forge_hearth"
+sprite = "forge_hearth"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "object"
+shadow = false
+glow = 28
+
+[[tile]]
+id = "bellows"
+sprite = "bellows"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "quench_tub"
+sprite = "quench_tub"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "weapon_rack"
+sprite = "weapon_rack"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "wall_timber_in"
+sprite = "wall_timber_in"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_ashlar"
+sprite = "wall_ashlar"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_rough"
+sprite = "wall_rough"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "window_timber_in"
+sprite = "window_timber_in"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_ashlar"
+sprite = "window_ashlar"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "floor_tile"
+sprite = "floor_tile"
+walk = true
+encounter = 0
+glyph = "."
+color = "cream"
+layer = "ground"
+
+[[tile]]
+id = "floor_earth"
+sprite = "floor_earth"
+walk = true
+encounter = 0
+glyph = "."
+color = "soil-1"
+layer = "ground"
+
+# Hiding places for Thornwick's secrets (tools/art/hiding.py): full, and _empty once taken.
+[[tile]]
+id = "pot_old"
+sprite = "pot_old"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "pot_old_empty"
+sprite = "pot_old_empty"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "tree_hollow"
+sprite = "tree_hollow"
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "tree_hollow_empty"
+sprite = "tree_hollow_empty"
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "log_hollow"
+sprite = "log_hollow"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "log_hollow_empty"
+sprite = "log_hollow_empty"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -3628,3 +3917,8 @@ night = ["n0"]
 [anim.home_porch]
 frames = ["f0"]
 night = ["n0"]
+
+# The forge hearth's coals breathe.
+[anim.forge_hearth]
+frames = ["f0", "f1", "f2"]
+ticks = [11, 9, 12]

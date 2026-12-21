@@ -955,6 +955,23 @@ frame rusted_cog
 ......mm........
 ................
 ................
+frame ferry_glass
+...mmmmmmmmmm...
+..mnnnnnnnnnnm..
+..muUUUUUUUUum..
+..mnmWCCCCCmum..
+..mnmWCCCCCmum..
+..mnmmCYYCmmum..
+..mnm.mYYm.mum..
+..mnm.mCYm.mum..
+..mnm.mCYm.mum..
+..mnmmCCYCmmum..
+..mnmWCCLCCmum..
+..mnmWCLYYymum..
+..mnmLYYYYymum..
+..muUUUUUUUUum..
+..mnnnnnnnnnnm..
+...mmmmmmmmmm...
 frame ink_quill
 ................
 ................

@@ -571,6 +571,22 @@ STYLES['hood_fringe'] = {
     'up': HOOD['up'],
 }
 
+# hood_deep: hood_fringe with the face set back inside the hood's opening, so from the side the
+# rim of the hood runs in front of the brow and under the chin (Wynne)
+STYLES['hood_deep'] = {
+    'down': STYLES['hood_fringe']['down'],
+    'left': over(HOOD['left'], [
+        '.', '.', '.', '.',
+        '.oxxxOOOOOOOOOo.',
+        '.oxhHHoOOOOOOOo.',
+        '.oxSeSoOOOOOOOo.',
+        '.oxSSskOOOOOOOo.',
+        '.oxrSskOOOOOOoo.',
+        '..oxxxoOOOOOoo..',
+    ]),
+    'up': HOOD['up'],
+}
+
 # hood_braid: one braid out of the hood, down the right side (ranger)
 STYLES['hood_braid'] = {
     'down': over(HOOD['down'], [
