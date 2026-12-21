@@ -360,6 +360,91 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True):
     return [('base', g)]
 
 
+# Two more crowns so a wood is not one tree repeated: a tall narrow one and a broad low one.
+TALL = [(16, 22, 8), (11, 27, 5), (21, 27, 5), (12, 16, 6), (20, 16, 6), (16, 12, 7), (16, 7, 5),
+        (16, 28, 7)]
+BROAD = [(16, 21, 10), (5, 23, 6), (27, 23, 6), (9, 17, 7), (23, 17, 7), (16, 15, 7),
+         (4, 27, 4), (28, 27, 4), (10, 27, 6), (22, 27, 6), (16, 28, 7)]
+
+
+def pine(seed):
+    """A fir, 24x40: five tiers of boughs that droop at the tips. Each tier is lit on its upper
+    left and darker toward the right; the tier above throws a band of shade on the one below."""
+    W, H = 24, 40
+    g = grid(W, H)
+    r = random.Random(seed)
+    tiers = [(2, 10, 4), (9, 17, 6), (16, 24, 8), (23, 31, 10), (30, 36, 11)]   # top, foot, half width
+    for k in range(len(tiers) - 1, -1, -1):           # bottom first: each tier hangs over the next
+        top, foot, hw = tiers[k]
+        for y in range(top, foot + 1):
+            t = (y - top) / (foot - top)
+            half = 0.8 + (hw - 0.8) * t ** 0.9
+            for x in range(W):
+                u = (x + 0.5 - 12) / half
+                if abs(u) > 1:
+                    continue
+                if y == foot and 0.25 < abs(u) < 0.75 and r.random() < 0.5:
+                    continue                          # ragged skirt
+                v = -u * 0.7 - t * 0.6 + 0.25 + (bayer(x, y) - 0.5) * 0.12
+                c = 'H' if v > 0.45 else 'h' if v > 0.1 else 'G' if v > -0.35 else 'g'
+                g[y][x] = c
+        if k > 0:                                     # shade cast by the tier above
+            pfoot = tiers[k - 1][1]
+            for y in (pfoot + 1, pfoot + 2):
+                for x in range(W):
+                    if g[y][x] in 'Hh':
+                        g[y][x] = 'G'
+                    elif g[y][x] == 'G' and bayer(x, y) < 0.5:
+                        g[y][x] = 'g'
+    stamp(g, 9, 36, ["..nUu", "..nUu", ".nUUuu", "nUuUuu"])
+    g = outline(g, 'K')
+    return [('base', g)]
+
+
+def canopy():
+    """A dense wood seen from above, 128x128: crowns that touch, each lit on its upper left with
+    a dark rim at its foot, dark shade in the gaps. It wraps, so a wood of any size has no seams."""
+    S = 128
+    r = random.Random(41)
+    puffs = []
+    tries = 0
+    while len(puffs) < 110 and tries < 8000:
+        tries += 1
+        x, y, rad = r.uniform(0, S), r.uniform(0, S), r.choice([9, 10, 11, 12, 13])
+        if all(math.hypot(min(abs(x - a), S - abs(x - a)), min(abs(y - b), S - abs(y - b))) > (rad + c) * 0.6
+               for a, b, c in puffs):
+            puffs.append((x, y, rad))
+    puffs.sort(key=lambda p: p[1])                        # back to front: lower crowns overlap
+    g = grid(S, S, 'l')
+    owner = {}
+    for i, (cx, cy, rad) in enumerate(puffs):
+        for yy in range(int(cy - rad) - 1, int(cy + rad) + 2):
+            for xx in range(int(cx - rad) - 1, int(cx + rad) + 2):
+                dx, dy = xx + .5 - cx, yy + .5 - cy
+                d = math.hypot(dx, dy) / rad
+                if d <= 1:
+                    owner[(xx % S, yy % S)] = (dx / rad, dy / rad, d)
+    for y in range(S):
+        for x in range(S):
+            if (x, y) not in owner:
+                g[y][x] = 'g' if bayer(x, y) < 0.7 else 'l'      # deep shade between crowns
+                continue
+            nx, ny, d = owner[(x, y)]
+            v = -nx * .55 - ny * .8 + (bayer(x, y) - .5) * .35
+            if d > .88 and ny > .05:
+                c = 'm' if d > .95 else '7'
+            elif v > .5:
+                c = '0'
+            elif v > .1:
+                c = '9'
+            elif v > -.4:
+                c = '8'
+            else:
+                c = '7'
+            g[y][x] = c
+    return g
+
+
 # ---------- animals, two frames each ----------
 # Bodies use base keys (cream, stone, red, flame, ember, gold, tan), not the scenery
 # materials, so a biome that recolours roofs or plaster leaves the hens alone. Only the
@@ -844,6 +929,13 @@ def sprites():
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, sprite_text('tree_a', 32, 40, tree(1), 'round summer trees with violet shade')),
         (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
+        (TERRAIN, sprite_text('tree_d', 32, 40, tree(5, puffs=TALL, shade=.1, blossoms=False),
+                              'a tall narrow crown, for woods that are not one tree repeated')),
+        (TERRAIN, sprite_text('tree_e', 32, 40, tree(6, puffs=BROAD, shade=.15, blossoms=False),
+                              'a broad low crown')),
+        (TERRAIN, sprite_text('pine_c', 24, 40, pine(7), 'a fir of five tiers, drooping at the tips')),
+        (TERRAIN, sprite_text('canopy', 128, 128, [('base', canopy())],
+                              'a dense wood from above: crowns that touch, one 128x128 texture')),
         (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
         (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables)')),

@@ -106,3 +106,20 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
         "a shut door is not a way in"
     );
 }
+
+#[test]
+fn lighthouse_pieces_block_on_the_wall() {
+    let app = app();
+    let c = &app.ctx.content;
+    let walk = |id: &str| c.tiles.iter().find(|t| t.id == id).expect(id).walk;
+    for id in [
+        "lh_living_top",
+        "lh_sleep_top",
+        "lh_attic_top",
+        "lh_sleep_low",
+        "lh_attic_low",
+    ] {
+        assert!(!walk(id), "{id} sits on a wall cell: it must block");
+    }
+    assert!(walk("lh_living_low"), "lh_living_low sits on the door");
+}

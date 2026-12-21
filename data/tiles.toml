@@ -83,7 +83,21 @@ water = true
 layer = "ground"
 priority = 0
 blend = true
-decals = [["lily", 0.03]]
+
+# Fresh water for ponds in the woods: still, no foam. It lies above the grass so its own
+# edge draws a muddy bank all round.
+[[tile]]
+id = "pond"
+sprite = "pond"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "lagoon"
+layer = "ground"
+priority = 6
+blend = true
+edge = "U"
+decals = [["lily", 0.22], ["reeds", 0.06]]
 
 [[tile]]
 id = "bridge_h"
@@ -130,7 +144,7 @@ ground = "path"
 [[tile]]
 id = "tree"
 sprite = "tree_a"
-alt = ["tree_b"]
+alt = ["tree_b", "tree_d", "tree_e"]
 walk = false
 encounter = 0.0
 glyph = "T"
@@ -150,10 +164,24 @@ tall = true
 layer = "object"
 jitter = true
 
+# A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
+# lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
+[[tile]]
+id = "canopy"
+sprite = "canopy"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "canopy-2"
+layer = "ground"
+priority = 7
+blend = true
+edge = "m"
+
 [[tile]]
 id = "pine"
 sprite = "pine_a"
-alt = ["pine_b"]
+alt = ["pine_b", "pine_c"]
 walk = false
 encounter = 0.0
 glyph = "A"
@@ -2000,12 +2028,15 @@ color = "red"
 layer = "ground"
 
 # ---- Saltmere, the family's island (assets/sprites/tiles/saltmere.sprite, tools/art/saltmere.py) ----
-# The round room on every floor of the lighthouse: lh_void under the wall and outside the
-# circle (it blocks), a floor tile on the walkable cells, the two big pieces as objects.
+# The round room on every floor of the lighthouse, 9x7: lh_void under the wall and outside the
+# circle (it blocks; it draws the floorboards, and outside the circle the pieces cover it with
+# black), a floor tile on the walkable cells, the two big pieces as objects.
+# A cell holds one tile, so a piece's own cell must block when it sits on the wall: only
+# lh_living_low walks, because its cell is the door.
 
 [[tile]]
 id = "lh_void"
-sprite = "lh_void"
+sprite = "floor_wood"
 walk = false
 encounter = 0
 glyph = " "
@@ -2015,7 +2046,7 @@ layer = "ground"
 [[tile]]
 id = "lh_living_top"
 sprite = "lh_living_top"
-walk = true
+walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
@@ -2035,7 +2066,7 @@ shadow = false
 [[tile]]
 id = "lh_sleep_top"
 sprite = "lh_sleep_top"
-walk = true
+walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
@@ -2045,7 +2076,7 @@ shadow = false
 [[tile]]
 id = "lh_sleep_low"
 sprite = "lh_sleep_low"
-walk = true
+walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
@@ -2055,7 +2086,7 @@ shadow = false
 [[tile]]
 id = "lh_attic_top"
 sprite = "lh_attic_top"
-walk = true
+walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
@@ -2065,7 +2096,7 @@ shadow = false
 [[tile]]
 id = "lh_attic_low"
 sprite = "lh_attic_low"
-walk = true
+walk = false
 encounter = 0
 glyph = "#"
 color = "stone-3"
@@ -2173,17 +2204,6 @@ layer = "object"
 # end on the sand at each side), its steps and its edges, the grave, the shed and the boat.
 
 [[tile]]
-id = "lighthouse_l"
-sprite = "lighthouse_l"
-walk = false
-encounter = 0
-glyph = "I"
-color = "red"
-tall = true
-layer = "object"
-shadow = false
-
-[[tile]]
 id = "lighthouse_door"
 sprite = "lighthouse_door"
 walk = true
@@ -2195,13 +2215,23 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "lighthouse_r"
-sprite = "lighthouse_r"
+id = "boathouse"
+sprite = "boathouse"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "block"
+sprite = "block"
 walk = false
 encounter = 0
-glyph = "I"
-color = "red"
-tall = true
+glyph = "#"
+color = "stone-2"
 layer = "object"
 shadow = false
 
@@ -2324,6 +2354,818 @@ glyph = "b"
 color = "tan"
 layer = "object"
 shadow = false
+
+# Saltmere's disused jetty and the boat shed's slipway (tools/art/bridges.py). The jetty runs
+# north-south like `dock`; a gap is where it fell in and cannot be crossed.
+[[tile]]
+id = "dock_old"
+sprite = "dock_old"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "dock_old_shore"
+sprite = "dock_old"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "dock_old_gap"
+sprite = "dock_old_gap"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "water"
+
+[[tile]]
+id = "dock_old_end"
+sprite = "dock_old_end"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "slipway"
+sprite = "slipway"
+walk = true
+encounter = 0
+glyph = "#"
+color = "oak"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "slipway_water"
+sprite = "slipway_water"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "water"
+
+# ---- The shore between the sand and the meadow (assets/sprites/tiles/coast.sprite,
+# tools/art/coast.py). dune_grass blends over sand and grass with no rim: a band of it between
+# them makes the change soft. ----
+
+[[tile]]
+id = "dune_grass"
+sprite = "dune_grass"
+walk = true
+encounter = 0.6
+glyph = ","
+color = "sand-2"
+layer = "ground"
+terrain = "dune"
+priority = 5
+blend = true
+decals = [["shell", 0.08], ["pebbles_b", 0.08]]
+
+[[tile]]
+id = "marram"
+sprite = "marram"
+walk = true
+encounter = 0
+glyph = "\""
+color = "foliage-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "sea_pinks"
+sprite = "sea_pinks"
+walk = true
+encounter = 0
+glyph = "*"
+color = "plum"
+layer = "object"
+shadow = false
+
+# The sea at the foot of a cliff face that stands in the water: on the row under the face,
+# foam and fallen boulders over the water. Blocks.
+[[tile]]
+id = "scarp_surf"
+sprite = "surf_a"
+alt = ["surf_b", "surf_c", "surf_d", "surf_c"]
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "ice"
+layer = "object"
+shadow = false
+ground = "water"
+
+# A rock standing in the sea, wet and dark, with foam washing round it.
+[[tile]]
+id = "sea_rock"
+sprite = "sea_rock"
+alt = ["sea_rock_b"]
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "water"
+
+[[tile]]
+id = "driftwood"
+sprite = "driftwood"
+walk = true
+encounter = 0.6
+glyph = "-"
+color = "stone-4"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "nest_eggs"
+sprite = "nest_eggs"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "nest_gull"
+sprite = "nest_gull"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "kite"
+sprite = "kite"
+walk = true
+encounter = 0.6
+glyph = "^"
+color = "red"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "beach_rock"
+sprite = "beach_rock"
+walk = false
+encounter = 0
+glyph = "o"
+color = "stone-3"
+layer = "object"
+
+# ---- Scarps: the edges of raised ground, two skins (assets/sprites/tiles/scarps.sprite,
+# tools/art/scarps.py, where the pieces and how to place them are described) ----
+
+[[tile]]
+id = "scarp_shade"
+sprite = "scarp_shade"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "scarp_shade_e"
+sprite = "scarp_shade_e"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "scarp_shade_sand"
+sprite = "scarp_shade_sand"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "scarp_earth_s"
+sprite = "scarp_earth_s"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_tall"
+sprite = "scarp_earth_s_tall"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_low"
+sprite = "scarp_earth_s_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_stairs"
+sprite = "scarp_earth_stairs"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_stairs_l"
+sprite = "scarp_earth_stairs_l"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_stairs_r"
+sprite = "scarp_earth_stairs_r"
+walk = true
+encounter = 0
+glyph = "="
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_n"
+sprite = "scarp_earth_n"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_w"
+sprite = "scarp_earth_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_e"
+sprite = "scarp_earth_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_nw"
+sprite = "scarp_earth_nw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_ne"
+sprite = "scarp_earth_ne"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_nw"
+sprite = "scarp_earth_in_nw"
+walk = true
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_ne"
+sprite = "scarp_earth_in_ne"
+walk = true
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_sw_rim"
+sprite = "scarp_earth_sw_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_rim"
+sprite = "scarp_earth_se_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_sw_rim"
+sprite = "scarp_earth_in_sw_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_se_rim"
+sprite = "scarp_earth_in_se_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_sw_mid"
+sprite = "scarp_earth_sw_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_se_mid"
+sprite = "scarp_earth_se_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_sw_low"
+sprite = "scarp_earth_sw_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_se_low"
+sprite = "scarp_earth_se_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_sw"
+sprite = "scarp_earth_sw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_se"
+sprite = "scarp_earth_se"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_sw_low_w"
+sprite = "scarp_earth_sw_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_low_e"
+sprite = "scarp_earth_se_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_sw_w"
+sprite = "scarp_earth_sw_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_e"
+sprite = "scarp_earth_se_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_sw"
+sprite = "scarp_earth_in_sw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+
+[[tile]]
+id = "scarp_earth_in_se"
+sprite = "scarp_earth_in_se"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "scarp_earth_s"
+
+[[tile]]
+id = "scarp_rock_s"
+sprite = "scarp_rock_s"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_tall"
+sprite = "scarp_rock_s_tall"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_low"
+sprite = "scarp_rock_s_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs"
+sprite = "scarp_rock_stairs"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_l"
+sprite = "scarp_rock_stairs_l"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_stairs_r"
+sprite = "scarp_rock_stairs_r"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_n"
+sprite = "scarp_rock_n"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_w"
+sprite = "scarp_rock_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_e"
+sprite = "scarp_rock_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_nw"
+sprite = "scarp_rock_nw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_ne"
+sprite = "scarp_rock_ne"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_nw"
+sprite = "scarp_rock_in_nw"
+walk = true
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_ne"
+sprite = "scarp_rock_in_ne"
+walk = true
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_rim"
+sprite = "scarp_rock_sw_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_rim"
+sprite = "scarp_rock_se_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_sw_rim"
+sprite = "scarp_rock_in_sw_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_se_rim"
+sprite = "scarp_rock_in_se_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_mid"
+sprite = "scarp_rock_sw_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se_mid"
+sprite = "scarp_rock_se_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw_low"
+sprite = "scarp_rock_sw_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se_low"
+sprite = "scarp_rock_se_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw"
+sprite = "scarp_rock_sw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se"
+sprite = "scarp_rock_se"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw_low_w"
+sprite = "scarp_rock_sw_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_low_e"
+sprite = "scarp_rock_se_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_w"
+sprite = "scarp_rock_sw_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_e"
+sprite = "scarp_rock_se_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_sw"
+sprite = "scarp_rock_in_sw"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
+
+[[tile]]
+id = "scarp_rock_in_se"
+sprite = "scarp_rock_in_se"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "scarp_rock_s"
 
 [anim.rune_stone_a]
 night = ["n0", "n1"]

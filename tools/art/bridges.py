@@ -12,6 +12,11 @@ ground under them shows.
   dock_rail, dock_rope               the jetty's hand rail (north) and roped piles (south),
                                      fence pieces: frames post n e s w
   plank_float                        loose boards floating on the water
+  dock_old, dock_old_gap, dock_old_end   Saltmere's disused jetty (north-south): grey boards,
+                                     some missing, piles leaning; a stretch fallen into the
+                                     water; its broken end
+  slipway, slipway_water             the boat shed's slipway: two runners on sleepers, down the
+                                     sand and on under the water
 Standard library only."""
 import math
 
@@ -242,6 +247,108 @@ def plank_float():
     return g
 
 
+def old_board(k, along, seed):
+    """A board gone grey in the weather: silver on its lit edge, a split here and there."""
+    if k == 0:
+        return '4' if grain(along, k, seed) < 90 else '3'
+    if k == 1:
+        return 'z' if grain(along, k, seed) < 40 else '3'
+    return '2'
+
+
+def old_deck(g, gone=(), skew=0, seed=11):
+    """Boards east-west along a north-south deck, as `deck_v`, but grey, loose and with the
+    boards in `gone` (their index down the tile) missing: the water shows through."""
+    for y in range(16):
+        i, k = divmod(y, 4)
+        if i in gone:
+            continue
+        lo = 1 + jag(i, seed, (0, 1, 0, 2, 1))
+        hi = 13 - jag(i, seed + 3, (0, 1, 2, 0)) + (skew if i % 2 else 0)
+        for x in range(lo, hi + 1):
+            g[y][x] = 'm' if k == 3 else old_board(k, x, seed + i)
+        g[y][lo - 1] = 'm'
+        if hi + 1 < 16:
+            g[y][hi + 1] = 'm'
+        for x in range(hi + 2, 16):
+            if (x + y) % 2 == 0:
+                g[y][x] = 'a'
+
+
+def old_pile(g, x, top, lean):
+    """A pile out of the water, leaning by `lean` pixels over its height, a ripple at its foot."""
+    for y in range(top, 15):
+        dx = round(lean * (15 - y) / max(1, 15 - top))
+        for xx, c in ((x + dx, '2'), (x + dx + 1, 'm')):
+            if 0 <= xx < 16:
+                g[y][xx] = c
+    if 0 <= x + round(lean) < 16:
+        g[top][x + round(lean)] = '3'
+    for xx in (x - 1, x + 2):
+        if 0 <= xx < 16:
+            g[15][xx] = 'D'
+
+
+def dock_old():
+    """The disused jetty, north-south: grey boards, one gone, the piles out of true."""
+    g = grid(16, 16)
+    old_deck(g, gone=(2,))
+    old_pile(g, 0, 9, -0.6)
+    old_pile(g, 14, 10, 0.8)
+    return g
+
+
+def dock_old_gap():
+    """Where a stretch of it fell in: two piles leaning, a board hanging into the water from
+    the one that held, another afloat."""
+    g = grid(16, 16)
+    old_pile(g, 2, 2, 1.5)
+    old_pile(g, 12, 5, -1.2)
+    for k in range(9):                                              # the hanging board, slanting down
+        x, y = 3 + k, 1 + k // 2
+        g[y][x], g[y + 1][x] = old_board(0, x, 3), old_board(1, x, 3)
+        g[y + 2][x] = 'm'
+    for x in range(5, 13):                                          # one afloat
+        g[12][x] = old_board(0, x, 5)
+        g[13][x] = 'm'
+        if x % 2:
+            g[14][x] = 'a'
+    return g
+
+
+def dock_old_end():
+    """Its broken end: the last boards splintered off, a pile standing alone in front."""
+    g = grid(16, 16)
+    old_deck(g, gone=(2, 3), skew=-2)
+    for x in range(2, 12):                                          # the splintered edge
+        if (x * 5) % 3 == 0:
+            g[8][x] = old_board(1, x, 7)
+            if x % 2:
+                g[9][x] = 'm'
+    old_pile(g, 7, 11, 0.5)
+    return g
+
+
+def slipway(wet=False):
+    """The boat shed's slipway, north-south: two oak runners on sleepers across, on sand; `wet`
+    is its end going on under the water, the wood darker and fading into it."""
+    g = grid(16, 16)
+    for y in range(16):
+        deep = wet and y > 6
+        if y % 5 == 2:                                              # a sleeper across
+            for x in range(1, 15):
+                g[y][x] = 'u' if deep else ('U' if x % 6 else 'u')
+                if y + 1 < 16 and not deep:
+                    g[y + 1][x] = 'u'
+        for x0 in (3, 11):                                          # the runners
+            if deep and (y + x0) % 3 == 0:
+                continue
+            g[y][x0] = 'u' if deep else 'n'
+            g[y][x0 + 1] = 'u' if deep else 'U'
+            g[y][x0 + 2] = 'K' if deep else 'u'
+    return g
+
+
 def sprites():
     return [
         (TERRAIN, sprite_text('bridge_h', 16, 16, [('base', bridge_h())], 'River bridge east-west: boards across, a log rail each side (tools/art/bridges.py).')),
@@ -258,4 +365,9 @@ def sprites():
         (TOWN, sprite_text('dock_rope', 16, 16, dock_rope(),
                            'Piles in the water south of dock_h, a rope slung between: frames as fence.')),
         (RIVER, sprite_text('plank_float', 16, 16, [('base', plank_float())], 'Loose boards afloat, each with its shadow.')),
+        (TOWN, sprite_text('dock_old', 16, 16, [('base', dock_old())], "Saltmere's disused jetty, north-south: grey boards, one missing, piles out of true.")),
+        (TOWN, sprite_text('dock_old_gap', 16, 16, [('base', dock_old_gap())], 'A stretch of it fallen into the water: leaning piles, a board hanging, one afloat.')),
+        (TOWN, sprite_text('dock_old_end', 16, 16, [('base', dock_old_end())], 'Its broken end, splintered, a pile alone in front.')),
+        (TOWN, sprite_text('slipway', 16, 16, [('base', slipway())], "The boat shed's slipway on the sand: two runners on sleepers.")),
+        (TOWN, sprite_text('slipway_water', 16, 16, [('base', slipway(True))], 'Its end going on under the water.')),
     ]

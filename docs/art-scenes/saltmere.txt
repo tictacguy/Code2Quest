@@ -1,40 +1,283 @@
-# Saltmere's headland: the lighthouse on the ledge, the grandfather's grave, the shed, the
-# steps down the cliff to the beach and the boat under its tarp. Flat composition for checking
-# the pieces side by side; `c2q-art walk` shows the real maps.
+# Saltmere as the map builds it: the lighthouse on the top of a headland that comes down to the shore in
+# three steps of rock, a wood, the boathouse on the beach, surf where the rock meets the sea.
+# The scarp pieces come from tools/art/levels.py, which follows the placement rules in tools/art/scarps.py.
 legend
 , grass
 s sand
+A scarp_rock_s_low
+B scarp_rock_s_tall
+C scarp_rock_stairs
 ~ water
-p path
-C cliff_face
-c cliff_foot
-S cliff_stairs
-w cliff_side_w
-e cliff_side_e
 end
 grid
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,ppp,,,,,,,,
-,,,,,,,,,,p,,,,,,,,,
-,,,,,,,,,,p,,,,,,,,,
-ssCCCCCCCCSCCCCCCCss
-ssccccccccScccccccss
-ssssssssssSsssssssss
-ssssssssssssssssssss
-~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~ssssssssssssssssssssssssssssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,s~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,ss~~
+~~s,,,,,,BBBBBBBBBCBB,,,,,,,ssssssssss~~
+~~s,,,,,,AAAAAAAAACAA,,,,,,,ssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,ssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,ssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,ssssssssss~~
+~~s,,,BBBBBBBBBBBBBBBBCBB,,,ssssssssss~~
+~~s,,,AAAAAAAAAAAAAAAACAA,,,ssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,ssssssssss~~
+~~s,,,,,,,,,,,,,,,,,,,,,,,,,ssssssssss~~
+~~~~BBBBBBBBBBBBBBBBBBBBCBBsssssssssss~~
+~~~~AAAAAAAAAAAAAAAAAAAACAAsssssssssss~~
+~~~~~~~~~~~~ssssssssssssssssssssssssss~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 end
-place cliff_end_w base 1 8
-place cliff_end_e base 18 8
-place lighthouse_l base 9 4
-place lighthouse_door base 10 4
-place lighthouse_r base 11 4
-place grave_gramps base 4 3
-place shed_doors base 15 5
-place boat_tarp_l base 3 10
-place boat_tarp_c base 4 10
-place boat_tarp_r base 5 10
-place hero down_0 10 6
+place scarp_shade_e base 22 5
+place scarp_shade_e base 22 6
+place scarp_shade_e base 22 8
+place scarp_shade_e base 26 8
+place scarp_shade_e base 22 9
+place scarp_shade_e base 22 10
+place scarp_shade_e base 27 10
+place scarp_shade_e base 22 11
+place scarp_shade_e base 22 12
+place scarp_shade_e base 26 12
+place scarp_shade_e base 28 12
+place scarp_shade_e base 22 13
+place scarp_shade_e base 26 13
+place scarp_shade_e base 28 13
+place scarp_shade_e base 22 14
+place scarp_shade_e base 26 14
+place scarp_shade_e base 28 14
+place scarp_shade_e base 22 15
+place scarp_shade_e base 26 15
+place scarp_shade_e base 28 15
+place scarp_shade_e base 22 16
+place scarp_shade_e base 26 16
+place scarp_shade_e base 28 16
+place scarp_shade_e base 26 17
+place scarp_shade_e base 28 17
+place scarp_shade_e base 26 18
+place scarp_shade_e base 26 19
+place scarp_shade base 9 20
+place scarp_shade base 10 20
+place scarp_shade base 11 20
+place scarp_shade base 12 20
+place scarp_shade base 13 20
+place scarp_shade base 14 20
+place scarp_shade base 15 20
+place scarp_shade base 16 20
+place scarp_shade base 17 20
+place scarp_shade base 19 20
+place scarp_shade base 20 20
+place scarp_shade_e base 26 20
+place scarp_shade_e base 26 21
+place scarp_shade base 6 25
+place scarp_shade base 7 25
+place scarp_shade base 8 25
+place scarp_shade base 9 25
+place scarp_shade base 10 25
+place scarp_shade base 11 25
+place scarp_shade base 12 25
+place scarp_shade base 13 25
+place scarp_shade base 14 25
+place scarp_shade base 15 25
+place scarp_shade base 16 25
+place scarp_shade base 17 25
+place scarp_shade base 18 25
+place scarp_shade base 19 25
+place scarp_shade base 20 25
+place scarp_shade base 21 25
+place scarp_shade base 23 25
+place scarp_shade base 24 25
+place scarp_shade_sand base 12 29
+place scarp_shade_sand base 13 29
+place scarp_shade_sand base 14 29
+place scarp_shade_sand base 15 29
+place scarp_shade_sand base 16 29
+place scarp_shade_sand base 17 29
+place scarp_shade_sand base 18 29
+place scarp_shade_sand base 19 29
+place scarp_shade_sand base 20 29
+place scarp_shade_sand base 21 29
+place scarp_shade_sand base 22 29
+place scarp_shade_sand base 23 29
+place scarp_shade_sand base 25 29
+place scarp_shade_sand base 26 29
+place scarp_rock_nw base 8 4
+place scarp_rock_n base 9 4
+place scarp_rock_n base 10 4
+place scarp_rock_n base 11 4
+place scarp_rock_n base 12 4
+place scarp_rock_n base 13 4
+place scarp_rock_n base 14 4
+place scarp_rock_n base 15 4
+place scarp_rock_n base 16 4
+place scarp_rock_n base 17 4
+place scarp_rock_n base 18 4
+place scarp_rock_n base 19 4
+place scarp_rock_n base 20 4
+place scarp_rock_ne base 21 4
+place pine_b base 27 4
+place tree_d base 30 4
+place pine_c base 34 4
+place scarp_rock_w base 8 5
+place scarp_rock_e base 21 5
+place pine_b base 32 5
+place scarp_rock_w base 8 6
+place scarp_rock_e base 21 6
+place scarp_rock_nw base 5 7
+place scarp_rock_n base 6 7
+place scarp_rock_n base 7 7
+place scarp_rock_w base 8 7
+place scarp_rock_e base 21 7
+place scarp_rock_n base 22 7
+place scarp_rock_n base 23 7
+place scarp_rock_n base 24 7
+place scarp_rock_ne base 25 7
+place scarp_rock_w base 5 8
+place scarp_rock_w base 8 8
+place scarp_rock_e base 21 8
+place pine_b base 23 8
+place scarp_rock_e base 25 8
+place pine_a base 28 8
+place tree_b base 35 8
+place scarp_rock_nw base 4 9
+place scarp_rock_w base 5 9
+place scarp_rock_w base 8 9
+place scarp_rock_e base 21 9
+place scarp_rock_e base 25 9
+place scarp_rock_ne base 26 9
+place tree_d base 31 9
+place scarp_rock_w base 4 10
+place scarp_rock_w base 5 10
+place scarp_rock_w base 8 10
+place scarp_rock_e base 21 10
+place scarp_rock_e base 25 10
+place scarp_rock_e base 26 10
+place scarp_rock_w base 4 11
+place scarp_rock_w base 5 11
+place scarp_rock_w base 8 11
+place scarp_rock_e base 21 11
+place tree_e base 24 11
+place scarp_rock_e base 25 11
+place scarp_rock_in_ne base 26 11
+place scarp_rock_ne base 27 11
+place scarp_rock_w base 4 12
+place scarp_rock_w base 5 12
+place scarp_rock_w base 8 12
+place scarp_rock_e base 21 12
+place scarp_rock_e base 25 12
+place scarp_rock_e base 27 12
+place tree_e base 33 12
+place scarp_rock_nw base 3 13
+place scarp_rock_in_nw base 4 13
+place scarp_rock_w base 5 13
+place scarp_rock_w base 8 13
+place scarp_rock_e base 21 13
+place scarp_rock_e base 25 13
+place scarp_rock_e base 27 13
+place kite base 35 13
+place scarp_rock_w base 3 14
+place scarp_rock_w base 5 14
+place scarp_rock_w base 8 14
+place scarp_rock_e base 21 14
+place scarp_rock_e base 25 14
+place scarp_rock_e base 27 14
+place scarp_rock_w base 3 15
+place scarp_rock_w base 5 15
+place scarp_rock_w base 8 15
+place scarp_rock_e base 21 15
+place scarp_rock_e base 25 15
+place scarp_rock_e base 27 15
+place scarp_rock_w base 3 16
+place scarp_rock_w base 5 16
+place scarp_rock_w base 8 16
+place scarp_rock_e base 21 16
+place scarp_rock_e base 25 16
+place scarp_rock_e base 27 16
+place marram base 29 16
+place marram base 31 16
+place marram base 34 16
+place scarp_rock_w base 3 17
+place scarp_rock_w base 5 17
+place scarp_rock_sw_rim base 8 17
+place scarp_rock_in_sw_rim base 9 17
+place lighthouse_door base 14 17
+place scarp_rock_in_se_rim base 20 17
+place scarp_rock_se_rim base 21 17
+place scarp_rock_e base 25 17
+place scarp_rock_e base 27 17
+place marram base 36 17
+place scarp_rock_w base 3 18
+place scarp_rock_w base 5 18
+place scarp_rock_sw_mid base 8 18
+place scarp_rock_se_mid base 21 18
+place scarp_rock_e base 25 18
+place scarp_rock_e base 27 18
+place scarp_rock_w base 3 19
+place scarp_rock_w base 5 19
+place scarp_rock_sw_low base 8 19
+place scarp_rock_se_low base 21 19
+place scarp_rock_e base 25 19
+place scarp_rock_e base 27 19
+place scarp_rock_w base 3 20
+place scarp_rock_w base 5 20
+place tree_d base 6 20
+place scarp_rock_e base 25 20
+place scarp_rock_e base 27 20
+place scarp_rock_w base 3 21
+place scarp_rock_w base 5 21
+place grave_gramps base 7 21
+place scarp_rock_e base 25 21
+place scarp_rock_e base 27 21
+place gull base 36 21
+place scarp_rock_w base 3 22
+place scarp_rock_sw_rim base 5 22
+place scarp_rock_in_sw_rim base 6 22
+place scarp_rock_in_se_rim base 24 22
+place scarp_rock_se_rim base 25 22
+place scarp_rock_e base 27 22
+place scarp_rock_w base 3 23
+place scarp_rock_sw_mid base 5 23
+place scarp_rock_se_mid base 25 23
+place scarp_rock_e base 27 23
+place scarp_rock_w base 3 24
+place scarp_rock_sw_low base 5 24
+place scarp_rock_se_low base 25 24
+place scarp_rock_e base 27 24
+place beach_rock base 30 24
+place scarp_rock_w base 3 25
+place scarp_rock_e base 27 25
+place scarp_rock_sw_rim base 3 26
+place scarp_rock_in_sw_rim base 4 26
+place scarp_rock_in_se_rim base 26 26
+place scarp_rock_se_rim base 27 26
+place scarp_rock_sw_mid base 3 27
+place scarp_rock_se_mid base 27 27
+place boathouse base 33 27
+place scarp_rock_sw_low base 3 28
+place scarp_rock_se_low base 27 28
+place driftwood base 29 28
+place surf_a base 4 29
+place surf_c base 5 29
+place surf_c base 6 29
+place surf_b base 7 29
+place surf_d base 8 29
+place surf_a base 9 29
+place surf_c base 10 29
+place surf_c base 11 29
+place sea_rock base 6 30
+place sea_rock_b base 36 31
+place hero down_0 18 21

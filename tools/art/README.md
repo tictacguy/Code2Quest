@@ -32,6 +32,11 @@ gives the same files, and `check` after `write` passes. Run `check` before a pul
 touches generated sprites. Sprites in `assets/` that no generator writes are drawn by hand and
 are left alone.
 
+`check` with no group also checks every map that has a `.levels` file beside it in
+`data/maps/`: it places the scarp pieces again from the heights (`levels.py`) and fails, naming
+the cells, if the map differs. `python3 tools/art/levels.py` checks the placement rules on a
+small test island.
+
 ## Files
 
 - `common.py`: periodic noise, Bayer dithering, sprite text, and `replace_block`, which swaps a
@@ -58,6 +63,12 @@ are left alone.
   flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
 - `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
   the place emblems.
+- `scarps.py`: the edges of raised ground in two skins, earth and rock; its header holds the
+  placement rules.
+- `levels.py`: those rules as code. `place(heights, skin)` returns the scarp piece for every cell
+  of a map built on levels; `check_maps(root)` is what `check` runs.
+- `coast.py`: the shore: dune grass, marram, sea pinks, rocks on the beach and in the sea,
+  driftwood, nests, a kite and the surf under a cliff that stands in the sea.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
