@@ -7,8 +7,8 @@ other cell of the foot, and anyone north of the door's row is behind the buildin
              roof with two chimneys and a dormer, a veranda across the front on oak posts with a
              table and benches under it, and the sign, a bell with a sheaf of barley.
   warmwell   the bathhouse over the hot spring: pale dressed stone, a copper roof gone green
-             with a lantern on the ridge breathing steam, tall arched windows lit from inside,
-             a porch of four columns over the doors.
+             with a lantern on the ridge breathing steam, tall arched windows, a porch of four
+             columns over the doors.
   forge      Brannock's forge: rough stone, a slate roof, a big chimney at the side, and an
              open front under a lean-to where the hearth glows, the anvil and the quench tub
              in front.
@@ -18,6 +18,14 @@ other cell of the foot, and anyone north of the door's row is behind the buildin
              tower at the side with a pointed roof, a weathervane and a window full of books.
   farm       Dunstan's farmhouse: long and low, field stone, a deep thatch, a stable door,
              hay and a cart wheel by the wall.
+  cottage_thatch, cottage_slate, cottage_tile
+             the village's houses, five tiles across: plaster and timbers under thatch, field
+             stone under slates with a bench by the door, plaster under red tiles with a woodshed.
+
+Every building with windows has day frames f0.. and night frames n0..: by day the windows are
+dark glass catching the sky, from dusk to dawn they are lit. Their tiles have `glow`, so after dark the
+engine keeps lemon, gold and flame (L Y O) warm on them and nothing else: those keys are used
+only for light. The forge's smoke and the Warmwell's steam rise in six frames that loop.
 
 Light from the top left, outline in ink. Standard library only."""
 import math
@@ -62,28 +70,60 @@ def lit(x, x0, x1):
     return 1 - (x - x0) / max(1, x1 - x0)
 
 
-def puffs(g, blobs, keys):
-    """A plume of steam or smoke: the union of (cx, cy, r) blobs, one soft mass lit from the top
-    left (keys light, mid, shade), its edge broken by a dither so it reads as vapour, no ink."""
-    mask = set()
-    for (bx, by, r) in blobs:
-        for y in range(int(by - r) - 1, int(by + r) + 2):
-            for x in range(int(bx - r) - 1, int(bx + r) + 2):
-                d = math.hypot(x + 0.5 - bx, y + 0.5 - by) / r
-                if d <= 1 and not (d > 0.72 and bayer(x, y) > 0.55):
-                    mask.add((x, y))
-    for (x, y) in mask:
-        if (x + 1, y + 1) not in mask or (x + 2, y + 2) not in mask:
-            c = keys[2]
-        elif (x - 1, y - 1) not in mask or (x - 2, y - 1) not in mask:
-            c = keys[0]
-        else:
-            c = keys[1]
-        put(g, x, y, c)
-
-
 def pad_top(g, n):
     return [['.'] * len(g[0]) for _ in range(n)] + g
+
+
+def glass(dx, dy, w, h, night):
+    """A pane's colour at (dx, dy) inside a w x h opening. By day dark glass with the sky in
+    its top left and a glint across it; at night warm light, brightest at the top left."""
+    d = (dx + dy) / max(1, w + h)
+    if night:
+        if dy > h - 3:
+            return 'O' if (dx + dy) % 2 else 'Y'
+        return 'L' if d < 0.45 else 'Y'
+    if 0.5 <= d < 0.5 + 1.5 / (w + h) or 0.62 <= d < 0.62 + 1 / (w + h):
+        return 'l'
+    return 'l' if d < 0.22 else 'm'
+
+
+FRAMES = 6                         # frames of rising smoke or steam, looping
+
+
+def plume(g, x, y, rise, phase, r0, r1, keys, lean=0.2, seed=0, n=5):
+    """Smoke or steam leaving a mouth at (x, y) and rising `rise` pixels: n + 1 soft blobs
+    spaced along the column, a light and a shaded side. phase (0 to 1) moves every blob up by
+    one spacing, so frames at phase k / FRAMES loop. The blobs swell up to halfway, then shrink
+    apart and pale, and the last stretch is a half-tone: it fades out rather than ending."""
+    blobs = []
+    for i in range(n + 1):
+        s = (i + phase) / n
+        if s > 1:
+            continue
+        r = (r0 + (r1 - r0) * min(1, s / 0.5)) * (1 - max(0, (s - 0.55) / 0.45)) ** 0.8
+        if r > 0.8:                                               # swelling, then breaking up
+            blobs.append((x + lean * s * rise + math.sin(s * 4.5 + seed) * (0.5 + 2.5 * s),
+                          y - s * rise, r))
+    mask = set()
+    for (bx, by, r) in blobs:
+        for py in range(int(by - r) - 1, int(by + r) + 2):
+            if py > y:
+                continue
+            for px in range(int(bx - r) - 1, int(bx + r) + 2):
+                e = math.hypot(px + 0.5 - bx, py + 0.5 - by) / r
+                up = (y - py) / rise                              # 0 at the mouth, 1 at the top
+                thin = up > 0.7 and (px + py) % 2                 # the last stretch at half density
+                if e <= 1 and not thin and not (e > 0.75 and bayer(px, py) > 0.6):
+                    mask.add((px, py))
+    for (px, py) in mask:
+        up = (y - py) / rise
+        if (px + 1, py + 1) not in mask or (px + 2, py + 2) not in mask:
+            c = keys[2] if up < 0.45 else keys[1]                 # the shaded side, paler higher up
+        elif (px - 1, py - 1) not in mask or (px - 2, py - 1) not in mask:
+            c = keys[0]
+        else:
+            c = keys[1] if up < 0.6 else keys[0]
+        put(g, px, py, c)
 
 
 # ---- walls ----------------------------------------------------------------------------------
@@ -157,9 +197,9 @@ def roof(g, x0, x1, ytop, yeave, kind, hip=0, seed=1):
                 put(g, x, y, 'z')
     for x in range(x0, x1 + 1):                                   # the ridge
         if x0 + hip <= x <= x1 - hip:
-            r = {'tile': 'M', 'slate': 'l', 'thatch': 'X', 'copper': 'T'}[kind]
+            r = {'tile': 'M', 'slate': 'l', 'thatch': 'X', 'copper': 't'}[kind]
             put(g, x, ytop, r)
-            put(g, x, ytop + 1, {'tile': 'q', 'slate': '4', 'thatch': 'Z', 'copper': 'D'}[kind]
+            put(g, x, ytop + 1, {'tile': 'q', 'slate': '4', 'thatch': 'Z', 'copper': 'T'}[kind]
                 if lit(x, x0, x1) > 0.5 else r)
 
 
@@ -204,16 +244,16 @@ def roof_px(kind, x, y, ytop, t, u, seed):
                 c = 'u'
         return c
     if kind == 'copper':                                          # standing seams, verdigris
-        sx = x % 7
-        c = 'T' if u > 0.35 else 't'
-        if sx == 0:
-            c = 'D' if u > 0.5 else 'T'                           # the seam catches the light
-        elif sx == 1:
-            c = 't'
-        if speck(x, y // 3, seed) > 0.93:
+        sx = x % 7                                                # dark sheets, the seams lit: rune
+        c = 't'                                                   # (T) never darkens at night, so it
+        if sx == 0:                                               # stays on the seams only
+            c = 'T' if u > 0.35 else 'A'
+        elif sx == 1 and u > 0.6:
+            c = 'A'
+        if speck(x, y // 3, seed) > 0.95:
             c = 'A'
         if t > 0.9:
-            c = 't'
+            c = 'm'
         return c
     raise ValueError(kind)
 
@@ -234,19 +274,13 @@ def chimney(g, x, ytop, ybot, w=8, keys='12345'):
 
 # ---- openings -------------------------------------------------------------------------------
 
-def window(g, x, y, w, h, lit_=True, shutters=None, box=False, panes=2):
-    """A window in an oak frame: warm light inside if lit_, panes, shutters in a colour key
-    pair (light, dark) folded back either side, a flower box under it if box."""
+def window(g, x, y, w, h, night, shutters=None, box=False, panes=2):
+    """A window in an oak frame: glass by day, warm light at night, panes, shutters in a colour
+    key pair (light, dark) folded back either side, a flower box under it if box."""
     rect(g, x - 1, y - 1, x + w, y + h, 'u')
     for yy in range(y, y + h):
         for xx in range(x, x + w):
-            if lit_:
-                c = 'L' if (xx - x) + (yy - y) < (w + h) * 0.45 else 'Y'
-                if yy > y + h - 3:
-                    c = 'O' if (xx + yy) % 2 else 'Y'
-            else:
-                c = 'B' if (xx - x) + (yy - y) < (w + h) * 0.4 else 'b'
-            g[yy][xx] = c
+            g[yy][xx] = glass(xx - x, yy - y, w, h, night)
     for i in range(1, panes):
         for yy in range(y, y + h):
             put(g, x + i * w // panes, yy, 'U')
@@ -270,7 +304,7 @@ def window(g, x, y, w, h, lit_=True, shutters=None, box=False, panes=2):
             if speck(xx, y, 11) > 0.35:
                 put(g, xx, y + h, 'G' if speck(xx, y, 12) > 0.5 else 'h')
                 if speck(xx, y, 13) > 0.7:
-                    put(g, xx, y + h - 1, 'R' if speck(xx, y, 14) > 0.5 else 'L')
+                    put(g, xx, y + h - 1, 'R' if speck(xx, y, 14) > 0.5 else 'W')
 
 
 def door(g, cx, ybot, w=12, h=20, arch=True, leaf='U', dark='u', open_=False):
@@ -295,7 +329,7 @@ def door(g, cx, ybot, w=12, h=20, arch=True, leaf='U', dark='u', open_=False):
                     c = 'm'                                       # iron straps
             g[y][x] = c
     if not open_:
-        put(g, x0 + w - 3, y0 + h // 2 + 1, 'Y')                  # the ring
+        put(g, x0 + w - 3, y0 + h // 2 + 1, '4')                  # the ring
     rect(g, x0 - 3, ybot, x0 + w + 2, ybot, '4')                  # the step
 
 
@@ -330,7 +364,7 @@ def barrel(g, x, y):
 TW, TH = 144, 176
 
 
-def tavern():
+def tavern(night=False):
     """The Barley & Bell, 144x176, stood on its door tile: nine tiles across, four rows back."""
     g = grid(TW, TH)
     cx = TW // 2
@@ -345,7 +379,7 @@ def tavern():
             braces=((13, up1 - 2, 38, up0 + 2), (103, up0 + 2, 128, up1 - 2)))
     eave_shadow(g, 10, 133, up0, 3)
     for wx in (20, 52, 82, 112):
-        window(g, wx, up0 + 10, 12, 14, panes=2, box=True)
+        window(g, wx, up0 + 10, 12, 14, night, panes=2, box=True)
     # the dormer, a little gable with a round window
     for y in range(36, eave - 4):
         half = min(16, (y - 36) * 0.9)
@@ -362,14 +396,14 @@ def tavern():
         for x in range(cx - 7, cx + 7):
             r = math.hypot(x + 0.5 - cx, y - 51)
             if r < 7:
-                g[y][x] = 'u' if r > 5.5 else ('L' if x < cx else 'Y')
+                g[y][x] = 'u' if r > 5.5 else glass(int(x - cx + 7), int(y - 44), 14, 14, night)
     # the lower floor, stone, behind the veranda
     lo0, lo1 = 114, 160
     stone(g, 14, lo0, 129, lo1, seed=4)
     eave_shadow(g, 14, 129, lo0, 3)
     door(g, cx, lo1, w=16, h=24)
     for wx in (26, 98):
-        window(g, wx, lo0 + 16, 18, 14, panes=3)
+        window(g, wx, lo0 + 16, 18, 14, night, panes=3)
     # the veranda: a lean-to roof on oak posts, a deck of planks
     vr0, vr1 = 112, 124
     for y in range(vr0, vr1 + 1):
@@ -404,13 +438,13 @@ def tavern():
         for x in range(131, 144):
             r = math.hypot((x - 137) / 6, (y - 99) / 7.5)
             if y < 106 and r < 1:
-                g[y][x] = 'L' if x < 136 else 'Y' if x < 140 else 'y'      # the bell
+                g[y][x] = 'Z' if x < 136 else 'X' if x < 140 else 'y'      # the bell, brass
         put(g, 137, 107, 'y')
     for i, x in enumerate(range(131, 144)):
-        put(g, x, 105, 'Y' if i % 2 else 'y')                     # its lip
+        put(g, x, 105, 'X' if i % 2 else 'y')                     # its lip
     for y in range(95, 106):
-        put(g, 133 + (y % 2), y, 'Z')                             # the barley over it
-        put(g, 134, y - 1, 'X')
+        put(g, 133 + (y % 2), y, 'E')                             # the barley over it
+        put(g, 134, y - 1, 'e')
     # the footing along the front, under the deck
     footing(g, 2, 141, 171, TH - 1)
     return ink(g, 'K')
@@ -419,7 +453,7 @@ def tavern():
 # ---- the Warmwell ---------------------------------------------------------------------------
 
 WW, WH = 176, 144
-STEAM = 24                         # rows of steam over the lantern; the sprite is WH + STEAM tall
+STEAM = 40                         # rows of steam over the lantern; the sprite is WH + STEAM tall
 
 
 def ashlar(g, x0, y0, x1, y1):
@@ -437,8 +471,8 @@ def ashlar(g, x0, y0, x1, y1):
             g[y][x] = c
 
 
-def arch_window(g, x, y, w, h):
-    """A tall window with a round head, lit warm, in a frame of dressed stone."""
+def arch_window(g, x, y, w, h, night):
+    """A tall window with a round head in a frame of dressed stone: glass by day, lit at night."""
     cx = x + w / 2
     for yy in range(y - 3, y + h + 2):
         for xx in range(x - 2, x + w + 2):
@@ -451,10 +485,7 @@ def arch_window(g, x, y, w, h):
             top = y + w / 2
             if yy < top and math.hypot(xx + 0.5 - cx, yy - top) > w / 2:
                 continue
-            c = 'L' if (xx - x) * 1.5 + (yy - y) < h * 0.55 else 'Y'
-            if yy > y + h - 4:
-                c = 'O' if (xx + yy) % 2 else 'Y'
-            g[yy][xx] = c
+            g[yy][xx] = glass(int((xx - x) * 1.5), yy - y, int(w * 1.5), h, night)
     for yy in range(y + 2, y + h):
         put(g, int(cx), yy, 'U')
     for xx in range(x, x + w):
@@ -462,7 +493,7 @@ def arch_window(g, x, y, w, h):
     rect(g, x - 3, y + h, x + w + 2, y + h + 1, lambda xx, yy: 'f' if yy == y + h else 'e')
 
 
-def warmwell():
+def warmwell(night=False, phase=0.0):
     """The Warmwell, 176x144, stood on its door tile: eleven tiles across, four rows back."""
     g = grid(WW, WH)
     cx = WW // 2
@@ -475,8 +506,8 @@ def warmwell():
     for y in range(0, 12):
         half = 14 * math.sqrt(max(0, 1 - ((11 - y) / 11) ** 2))
         for x in range(int(cx - half), int(cx + half) + 1):
-            g[y][x] = 'D' if x < cx - half * 0.4 else 'T' if x < cx + half * 0.3 else 't'
-    put(g, cx, 0, 'Y')
+            g[y][x] = 'T' if x < cx - half * 0.5 else 'A' if x < cx else 't'
+    put(g, cx, 0, 'D')
     # the copper roof, hipped
     roof(g, 4, WW - 5, 26, 68, 'copper', hip=22)
     # the walls of dressed stone
@@ -486,7 +517,7 @@ def warmwell():
     for x in range(4, WW - 4):                                    # a moulded cornice under the eave
         put(g, x, 69, 'f' if x < cx else 'E'); put(g, x, 70, 'e')
     for wx in (18, 42, 118, 142):
-        arch_window(g, wx, 82, 14, 34)
+        arch_window(g, wx, 82, 14, 34, night)
     # the porch: a pediment on four columns, the doors under it
     p0 = 74
     for y in range(p0 - 18, p0 + 2):                              # the pediment
@@ -508,9 +539,6 @@ def warmwell():
                     c = 'f' if d < 2 else 'e'
                 put(g, colx + d, y, c)
         rect(g, colx - 1, p0 + 4, colx + 4, p0 + 5, 'f')
-    # steam from the lantern
-    for (sx, sy, r) in ((cx - 8, 6, 4), (cx + 6, 3, 3), (cx - 2, 1, 2)):
-        pass
     # the steps across the front
     for i, y in enumerate(range(w1 + 1, WH)):
         inset = 26 - i * 2
@@ -521,7 +549,8 @@ def warmwell():
                 g[y][x] = '3' if x < cx else '2'
     g = ink(g, 'K')
     g = pad_top(g, STEAM)                                         # steam rising from the lantern
-    puffs(g, [(cx - 4, 22, 9), (cx + 5, 17, 8), (cx - 1, 10, 7), (cx + 9, 6, 5), (cx + 2, 2, 3)], 'Wwx')
+    plume(g, cx - 3, STEAM + 1, STEAM, phase, 4, 8, 'W54', lean=0.15, seed=1, n=5)
+    plume(g, cx + 5, STEAM + 1, STEAM - 8, (phase + 0.5) % 1, 3, 6, 'W54', lean=0.4, seed=3, n=4)
     return g
 
 
@@ -529,10 +558,10 @@ def warmwell():
 # ---- the forge ------------------------------------------------------------------------------
 
 FW, FH = 112, 112
-SMOKE = 18                         # rows of smoke over the chimney; the sprite is FH + SMOKE tall
+SMOKE = 56                         # rows of smoke over the chimney; the sprite is FH + SMOKE tall
 
 
-def forge():
+def forge(phase=0.0):
     """Brannock's forge, 112x112, stood on its door tile: seven tiles across, three rows back."""
     g = grid(FW, FH)
     cx = FW // 2
@@ -594,7 +623,7 @@ def forge():
             g[y][x] = '2' if (x + y) % 5 else '1'                 # the bay's floor of beaten earth
     g = ink(g, 'K')
     g = pad_top(g, SMOKE)                                         # smoke from the chimney
-    puffs(g, [(97, 15, 6), (101, 9, 5), (97, 4, 3)], '432')
+    plume(g, 97, SMOKE + 1, SMOKE, phase, 4, 9, '543', lean=0.25, seed=2, n=4)
     return g
 
 
@@ -617,7 +646,7 @@ def awning(g, x0, x1, y0, y1, a='G', b='W'):
             put(g, x, y1 + 1, a if ((x - x0) // 5) % 2 else 'w')
 
 
-def shop():
+def shop(night=False):
     """Pell's Provisions, 112x112, stood on its door tile: seven tiles across, three rows back."""
     g = grid(SW_, SH_)
     cx = SW_ // 2
@@ -632,7 +661,7 @@ def shop():
         rect(g, wx - 1, 72, wx + ww, 92, 'u')
         for y in range(73, 92):
             for x in range(wx, wx + ww):
-                g[y][x] = 'Y' if (x - wx) + (y - 73) < 16 else 'O'
+                g[y][x] = ('Y' if (x - wx) + (y - 73) < 16 else 'O') if night else 'u' if (x - wx) + (y - 73) < 16 else 'K'
         for x in range(wx, wx + ww):                              # shelves of goods
             for (sy, keys) in ((80, 'RnBRqn'), (88, 'ZnRyJn')):
                 put(g, x, sy, 'U')
@@ -667,7 +696,7 @@ def shop():
 EW, EH = 112, 144
 
 
-def elder():
+def elder(night=False):
     """Elder Hal's house, 112x144, stood on its door tile: seven tiles across, three rows back."""
     g = grid(EW, EH)
     cx = EW // 2
@@ -676,11 +705,11 @@ def elder():
     roof(g, 2, 80, 46, 84, 'slate', hip=6, seed=8)
     plaster(g, 6, 86, 78, 108, posts=(6, 40, 76), rails=(86, 107))
     eave_shadow(g, 6, 78, 86, 3)
-    window(g, 16, 92, 12, 10, shutters=('V', 'Q'))
-    window(g, 52, 92, 12, 10, shutters=('V', 'Q'))
+    window(g, 16, 92, 12, 10, night, shutters=('V', 'Q'))
+    window(g, 52, 92, 12, 10, night, shutters=('V', 'Q'))
     stone(g, 6, 110, 78, 136, seed=12)
     door(g, cx, 136, w=12, h=22)
-    window(g, 18, 116, 14, 12, panes=2, box=True)
+    window(g, 18, 116, 14, 12, night, panes=2, box=True)
     # the round study tower at the east end
     tx0, tx1, tcx = 78, 108, 93
     for y in range(36, 137):
@@ -710,12 +739,12 @@ def elder():
         put(g, tcx, y + 6, 'y')
     for x in range(tcx - 6, tcx + 7):
         put(g, x, 3, 'y')
-    put(g, tcx + 6, 2, 'Y'); put(g, tcx + 6, 4, 'Y'); put(g, tcx - 6, 2, 'Y')
+    put(g, tcx + 6, 2, 'n'); put(g, tcx + 6, 4, 'n'); put(g, tcx - 6, 2, 'n')
     # the study window full of books
     rect(g, 85, 56, 101, 82, 'u')
     for y in range(57, 82):
         for x in range(86, 101):
-            g[y][x] = 'L' if (x - 86) + (y - 57) < 12 else 'Y'
+            g[y][x] = ('L' if (x - 86) + (y - 57) < 12 else 'Y') if night else 'u' if (x - 86) + (y - 57) < 12 else 'K'
     for sy in (64, 72, 80):
         for x in range(86, 101):
             put(g, x, sy, 'U')
@@ -723,7 +752,7 @@ def elder():
                 if speck(x, sy, 21) > 0.2:
                     put(g, x, sy - d, 'RBGPyN'[int(speck(x, sy, 22) * 6)] if d < 4 or speck(x, sy, 23) > 0.5 else '.')
     rect(g, 83, 82, 103, 83, 'n')
-    window(g, 88, 102, 10, 12)                                    # a narrow window below
+    window(g, 88, 102, 10, 12, night)                                    # a narrow window below
     footing(g, 4, 110, 137, EH - 1)
     return ink(g, 'K')
 
@@ -733,7 +762,7 @@ def elder():
 AW, AH = 144, 112
 
 
-def farm():
+def farm(night=False):
     """Dunstan's farmhouse, 144x112, stood on its door tile: nine tiles across, three rows back."""
     g = grid(AW, AH)
     cx = AW // 2
@@ -743,7 +772,7 @@ def farm():
     eave_shadow(g, 6, AW - 7, 64, 4)
     door(g, cx, 104, w=12, h=22, arch=False)
     for wx in (20, 46):
-        window(g, wx, 76, 12, 12, shutters=('h', 'G'), box=True)
+        window(g, wx, 76, 12, 12, night, shutters=('h', 'G'), box=True)
     # the stable door, in two halves, the top one open
     sx0, sx1 = 92, 122
     rect(g, sx0 - 2, 74, sx1 + 2, 104, lambda x, y: '3' if x < sx0 + 10 else '2')
@@ -778,15 +807,101 @@ def farm():
     return ink(g, 'K')
 
 
+# ---- the cottages ---------------------------------------------------------------------------
+
+CW, CH = 80, 96
+
+
+def cottage_thatch(night=False):
+    """Plaster between oak timbers under a deep thatch, a round green door, flower boxes."""
+    g = grid(CW, CH)
+    cx = CW // 2
+    chimney(g, 56, 8, 30)
+    roof(g, 2, CW - 3, 18, 56, 'thatch', hip=10, seed=21)
+    plaster(g, 6, 58, CW - 7, 87, posts=(6, 26, 52, CW - 9), rails=(58, 86))
+    eave_shadow(g, 6, CW - 7, 58, 3)
+    door(g, cx, 87, w=12, h=20, leaf='G', dark='g')
+    for wx in (12, 58):
+        window(g, wx, 66, 10, 10, night, box=True)
+    footing(g, 4, CW - 5, 88, CH - 1)
+    return ink(g, 'K')
+
+
+def cottage_slate(night=False):
+    """Field stone under slates, blue shutters and a blue door, a bench and a rain barrel."""
+    g = grid(CW, CH)
+    cx = CW // 2
+    chimney(g, 12, 12, 34)
+    roof(g, 2, CW - 3, 24, 56, 'slate', hip=4, seed=22)
+    stone(g, 6, 58, CW - 7, 88, seed=23)
+    eave_shadow(g, 6, CW - 7, 58, 3)
+    door(g, cx, 88, w=12, h=20, arch=False, leaf='B', dark='b')
+    for wx in (16, 54):
+        window(g, wx, 66, 10, 10, night, shutters=('B', 'b'))
+    rect(g, 52, 80, 70, 81, lambda x, y: 'n' if y == 80 else 'U')     # the bench by the door
+    for lx in (54, 67):
+        rect(g, lx, 82, lx + 1, 86, 'u')
+    barrel(g, 8, 87)                                              # the rain barrel
+    footing(g, 4, CW - 5, 89, CH - 1)
+    return ink(g, 'K')
+
+
+def cottage_tile(night=False):
+    """Plaster over a stone ground floor under red tiles, and a woodshed against the west end."""
+    g = grid(CW, CH)
+    cx = CW // 2
+    chimney(g, 60, 8, 30)
+    roof(g, 14, CW - 3, 20, 54, 'tile', hip=8, seed=24)
+    plaster(g, 18, 56, CW - 7, 72, posts=(18, CW - 9), rails=(56,))
+    stone(g, 18, 73, CW - 7, 88, seed=25)
+    eave_shadow(g, 18, CW - 7, 56, 3)
+    door(g, cx, 88, w=12, h=20, arch=False)
+    for wx in (26, 54):
+        window(g, wx, 60, 10, 8, night)
+    window(g, 56, 77, 10, 6, night, panes=2)
+    # the woodshed: a lean-to of tiles over an open front stacked with logs
+    for y in range(52, 62):
+        for x in range(2, 20):
+            g[y][x] = roof_px('tile', x, y, 52, (y - 52) / 9, lit(x, 2, 20), 26)
+    for y in range(62, 89):
+        for x in range(4, 18):
+            g[y][x] = 'K'
+    post(g, 2, 62, 88)
+    for row in range(4):                                          # log ends, rows staggered
+        for i in range(3 - (row % 2)):
+            lx, ly = 7 + i * 4 + (row % 2) * 2, 86 - row * 4
+            rect(g, lx - 1, ly - 1, lx + 1, ly + 1, lambda x, y: 'n' if (x, y) == (lx, ly) else 'U')
+            put(g, lx + 1, ly + 1, 'u')
+    footing(g, 2, CW - 5, 89, CH - 1)
+    return ink(g, 'K')
+
+
 def sprites():
-    def one(name, w, fn, what):
-        g = fn()
-        return (OUT, sprite_text(name, w, len(g), [('base', g)], what + ' From tools/art/buildings.py.'))
+    def frames(fn):
+        """Day frames f.., night frames n..: six of each where smoke or steam rises."""
+        args = fn.__code__.co_varnames[:fn.__code__.co_argcount]
+        phases = [k / FRAMES for k in range(FRAMES)] if 'phase' in args else [None]
+        out = []
+        for night in ((False, True) if 'night' in args else (False,)):
+            for k, ph in enumerate(phases):
+                kw = {'phase': ph} if ph is not None else {}
+                if 'night' in args:
+                    kw['night'] = night
+                out.append((('n' if night else 'f') + str(k), fn(**kw)))
+        return out
+
+    def one(name, fn, what):
+        fs = frames(fn)
+        g = fs[0][1]
+        return (OUT, sprite_text(name, len(g[0]), len(g), fs, what + ' From tools/art/buildings.py.'))
     return [
-        one('tavern', TW, tavern, 'The Barley & Bell, whole, stood on its door tile: nine tiles across, four rows back.'),
-        one('warmwell', WW, warmwell, 'The Warmwell, the bathhouse, whole: eleven tiles across, four rows back.'),
-        one('forge', FW, forge, "Brannock's forge, whole: seven tiles across, three rows back."),
-        one('shop', SW_, shop, "Pell's Provisions, whole: seven tiles across, three rows back."),
-        one('elder_house', EW, elder, "Elder Hal's house and study tower, whole: seven tiles across, three rows back."),
-        one('farmhouse', AW, farm, "Dunstan's farmhouse, whole: nine tiles across, three rows back."),
+        one('tavern', tavern, 'The Barley & Bell, whole, stood on its door tile: nine tiles across, four rows back.'),
+        one('warmwell', warmwell, 'The Warmwell, the bathhouse, whole: eleven tiles across, four rows back.'),
+        one('forge', forge, "Brannock's forge, whole: seven tiles across, three rows back. The hearth glows day and night."),
+        one('shop', shop, "Pell's Provisions, whole: seven tiles across, three rows back."),
+        one('elder_house', elder, "Elder Hal's house and study tower, whole: seven tiles across, three rows back."),
+        one('farmhouse', farm, "Dunstan's farmhouse, whole: nine tiles across, three rows back."),
+        one('cottage_thatch', cottage_thatch, 'A cottage under thatch, whole: five tiles across, two rows back.'),
+        one('cottage_slate', cottage_slate, 'A stone cottage under slates, whole: five tiles across, two rows back.'),
+        one('cottage_tile', cottage_tile, 'A cottage under red tiles with a woodshed, whole: five tiles across, two rows back.'),
     ]

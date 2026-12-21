@@ -23,7 +23,8 @@ companions and the villagers, in `assets/sprites/characters/`), `monsters` (the 
 monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (the open world's
 scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
 battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
-houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty) and `banners`
+houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty), `buildings`
+(Thornwick's buildings drawn whole) and `banners`
 (place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
 
@@ -61,6 +62,9 @@ small test island.
 - `thornwick.py`: Thornwick's edge of the wood (`forest_floor`, the oak `tree_c`, `fern`,
   `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
   flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
+- `buildings.py`: Thornwick's buildings drawn whole (the tavern, the Warmwell, the forge, the
+  shop, the elder's house, the farmhouse and three cottages), day and night frames, and `plume`,
+  smoke or steam that rises and fades in frames that loop.
 - `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
   the place emblems.
 - `scarps.py`: the edges of raised ground in two skins, earth and rock; its header holds the
