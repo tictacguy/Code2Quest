@@ -1106,6 +1106,10 @@ pub struct Node {
     /// Large text in the middle of the frame, such as a date.
     #[serde(default)]
     pub caption: Option<String>,
+    /// As the node opens, whoever speaks it hops with this above their head: for now only
+    /// "!". The NPC talked to, or in a scene the `speaker`, if they are on the map.
+    #[serde(default)]
+    pub emote: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

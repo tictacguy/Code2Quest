@@ -74,6 +74,14 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
 /// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
 /// size: a taller one reaches up into the tile above and a wider one spills over both sides,
 /// without taking more room on the map. It is sorted by its feet like everything else.
+/// The bubble with a "!" in it, drawn by the art (assets/sprites/ui/emotes.sprite). Without
+/// it the hop shows on its own.
+const EMOTE_SPRITE: &str = "emote_bang";
+
+fn person_width(art: &Art, sprite: &str) -> i32 {
+    art.sprite(sprite).map_or(TILE, |s| s.width as i32)
+}
+
 pub fn person_item(
     art: &Art,
     sprite: &str,
@@ -298,13 +306,44 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             ),
             _ => person_frame(sprite, n.facing, motion),
         };
-        items.push(person_item(
+        let mut person = person_item(
             art,
             &def.sprite,
             recolor_map(art, &def.recolor),
             (n.x * TILE + ox, n.y * TILE + oy),
             frame,
-        ));
+        );
+        // A hop with a "!" above the head, the shadow staying on the ground.
+        let emote = s
+            .emote
+            .as_ref()
+            .filter(|e| e.npc == n.npc)
+            .and_then(|e| e.at(app.frame));
+        if let Some(hop) = emote {
+            person.y -= hop;
+        }
+        let (head, centre, feet) = (
+            person.y,
+            person.x + person_width(art, &def.sprite) / 2,
+            person.feet,
+        );
+        items.push(person);
+        if emote.is_some()
+            && let Some(sp) = art.sprite(EMOTE_SPRITE)
+        {
+            let (w, h) = (sp.width as i32, sp.height as i32);
+            items.push(Item {
+                feet,
+                x: centre - w / 2,
+                y: head - h - 1,
+                sprite: EMOTE_SPRITE.into(),
+                frame: "base".into(),
+                recolor: Vec::new(),
+                shadow: None,
+                scenery: false,
+                lit: false,
+            });
+        }
     }
     let hero = g.hero();
     let motion = match walking {

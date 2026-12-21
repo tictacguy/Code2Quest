@@ -142,7 +142,11 @@ fn a_repellent_keeps_the_longer_of_two_and_is_used_up() {
     assert_eq!(g.count("test_smoke"), 1, "one used");
 
     use_item(&mut app, "test_ash").unwrap();
-    assert_eq!(app.session.as_ref().unwrap().g.repel_steps, 60, "the longer");
+    assert_eq!(
+        app.session.as_ref().unwrap().g.repel_steps,
+        60,
+        "the longer"
+    );
     use_item(&mut app, "test_smoke").unwrap();
     assert_eq!(
         app.session.as_ref().unwrap().g.repel_steps,
@@ -174,7 +178,9 @@ fn while_it_lasts_no_random_battle_and_the_meter_stays_put() {
     let log: Vec<&String> = app.session.as_ref().unwrap().log.iter().collect();
     assert!(
         log.iter().any(|m| m.contains("The repellent wears off."))
-            || g.messages.iter().any(|m| m.contains("The repellent wears off.")),
+            || g.messages
+                .iter()
+                .any(|m| m.contains("The repellent wears off.")),
         "it says so when it wears off: {log:?}"
     );
 
@@ -201,7 +207,9 @@ fn repel_steps_are_checked() {
     let zero = ITEMS.replace("repel_steps = 20", "repel_steps = 0");
     let errors = load(&zero).unwrap_err();
     assert!(
-        errors.iter().any(|e| e == "item test_smoke: repel_steps is more than 0"),
+        errors
+            .iter()
+            .any(|e| e == "item test_smoke: repel_steps is more than 0"),
         "{errors:?}"
     );
     let key = ITEMS.replace(
@@ -210,7 +218,9 @@ fn repel_steps_are_checked() {
     );
     let errors = load(&key).unwrap_err();
     assert!(
-        errors.iter().any(|e| e == "item test_ash: repel_steps is only for consumables"),
+        errors
+            .iter()
+            .any(|e| e == "item test_ash: repel_steps is only for consumables"),
         "{errors:?}"
     );
     assert!(load(ITEMS).is_ok());

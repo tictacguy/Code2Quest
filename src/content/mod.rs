@@ -1409,6 +1409,13 @@ impl Content {
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
             }
+            if let Some(e) = node.emote.as_deref()
+                && e != "!"
+            {
+                out.push(format!(
+                    "node {name}: emote {e:?} is not one there is; only \"!\""
+                ));
+            }
             for a in &node.actions {
                 if let Err(e) = self.check_action(a, art) {
                     out.push(format!("node {name}: {e}"));
