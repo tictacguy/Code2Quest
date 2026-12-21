@@ -44,6 +44,7 @@ fn top(app: &App) -> &'static str {
         Some(Mode::Card(_)) => "card",
         Some(Mode::Settings(_)) => "settings",
         Some(Mode::AiSettings(_)) => "ai settings",
+        Some(Mode::Controls(_)) => "controls",
         None => "none",
     }
 }
