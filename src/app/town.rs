@@ -441,20 +441,19 @@ impl Shop {
             } else {
                 prices.sell_price(d.price)
             };
-            let price = format!("{price}{}", tr("g"));
-            let room = usize::from(list.width.saturating_sub(price.len() as u16 + 6));
+            // The price after a coin, as the gold above the list.
+            let price = price.to_string();
+            let px = list.right() - 1 - price.len() as u16;
+            let room = usize::from(list.width.saturating_sub(price.len() as u16 + 7));
             buf.set_string(
                 list.x + 4,
                 y,
                 menu::row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            buf.set_string(
-                list.right() - 1 - price.len() as u16,
-                y,
-                &price,
-                on(GOLD, bg),
-            );
+            app.surface
+                .paint_fine(buf, Rect::new(px - 3, y, 2, 1), &Icon::Coin.canvas(bg));
+            buf.set_string(px, y, &price, on(GOLD, bg));
             let own = format!("{} {}", tr("own"), s.g.count(item));
             buf.set_string(list.x + 4, y + 1, &own, on(DIM, bg));
             // Who could wear it: a letter per member, dim if they can't.
