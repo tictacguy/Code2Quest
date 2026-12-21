@@ -1,104 +1,107 @@
 # Italiano, sopra data/npcs/saltmere.toml. Solo id e testi: il resto viene dal file inglese.
 [[npc]]
-id = "gran_ottilie"
-name = "Nonna Ottilie"
-species = "Umano"
-occupation = "Ex retaia, custode degli incanti di famiglia"
+id = "gran"
+name = "Nonna"
+species = "Umana"
+occupation = "Custode delle storie di famiglia"
 knows = [
-  "Il mare ha brillato così una volta sola, la mattina in cui Jonas Merrow è scomparso.",
-  "I tre incanti che ogni bambino di Saltmere impara: IGNIS, AQUA, VITA.",
+  "L'isola è l'unico posto sicuro al mondo.",
+  "Suo marito Jonas è stato perduto venticinque anni fa, oggi.",
 ]
 
-[npc.nodes.greet]
+[npc.nodes.first]
 say = [
   [
-    "Eccoti qui. Guarda l'acqua, {hero}. Brilla da prima che si svegliassero i gabbiani.",
-    "Quarant'anni fa il mare ha fatto la stessa cosa, ed è stata la mattina in cui Jonas Merrow è uscito in barca e non è più tornato. Lascia stare. Storie vecchie.",
-    "Dammi le mani. Voglio che tu impari i tre incanti come si deve, non come li borbottano i tuoi cugini.",
-    "IGNIS per il focolare. AQUA per la barca. VITA per quando ti fai male per troppo coraggio. Dilli come se ci credessi.",
-  ],
-]
-choices = [
-  { text = "Grazie, nonna." },
-  { text = "Chi era Jonas Merrow?" },
-]
-
-[npc.nodes.jonas]
-say = [
-  [
-    "Il cugino di mia madre. Un marinaio. Sull'isola lo chiamavano il Leggimaree, perché leggeva le maree come gli altri leggono le lettere.",
-    "È uscito in mare in una mattina luminosa come questa e non è più tornato. C'è chi dice che sia annegato. Mia madre diceva sempre che era solo andato da un'altra parte.",
+    "Eccoti. Guarda che altezza, {hero}. Anche lui era alto.",
+    "Sali alla sua pietra oggi, va bene? Portagli una conchiglia. Gli piacevano quelle a righe.",
   ],
 ]
 
-[npc.nodes.farewell]
+[npc.nodes.east]
 say = [
   [
-    "Adesso va' ad aiutare Tobin con le reti. È al molo, e fa finta di non avere paura della luce.",
-    "E {hero}. Torna a casa per cena.",
+    "A est c'è gente. Gente affamata, e furba per giunta.",
+    "La nostra famiglia è venuta qui per stare lontana da loro. Non metterti a fantasticarci sopra, oggi.",
+  ],
+  [
+    "Venticinque anni. Gli metto ancora fuori la tazza, sai. Che vecchia sciocca.",
+    "Hai già fatto visita alla sua pietra?",
   ],
 ]
 
-[npc.nodes.after]
+[npc.nodes.bedtime]
 say = [
   [
-    "Su, vai, le barche non aspettano. E tieni le mani al caldo.",
+    "La lampada è accesa e la giornata è finita. A letto, {hero}.",
+    "Domani sarà un giorno normale. Qui lo sono sempre. È questo il bello di qui.",
   ],
+]
+
+[npc.nodes.fallen]
+say = [
   [
-    "Quando torni ti faccio trovare il bollitore sul fuoco.",
-  ],
-  [
-    "Non stare lì a guardarmi così. Fila.",
+    "La nonna è seduta contro il muro, a occhi chiusi, come se stesse ascoltando qualcosa.",
+    "Non risponde. Ha le mani fredde.",
   ],
 ]
 
 [[npc]]
-id = "tobin"
-name = "Tobin"
-species = "Umano"
-occupation = "Pescatore"
-knows = ["Stamattina le reti sono tornate su piene di luce."]
+id = "mother"
+name = "Mamma"
+species = "Umana"
+occupation = "Manda avanti il faro"
+knows = ["Oggi sono venticinque anni da quando suo padre è stato perduto."]
 
-[npc.nodes.nets]
+[npc.nodes.anniversary]
 say = [
   [
-    "Le reti sono venute su impigliate nella luce. Luce vera, dico. Ti resta sulle mani.",
-    "Tua nonna ti vuole vedere prima che usciamo. Ti cercava giù al sentiero.",
-  ],
-  [
-    "Pesco in queste acque da vent'anni e non ho mai visto il mare brillare. Va' da tua nonna. Io preparo la barca.",
+    "Buongiorno, tesoro. Lo sai che giorno è oggi?",
+    "Sono venticinque anni, oggi, da quando abbiamo perso il nonno.",
+    "La nonna sarà silenziosa. Sii gentile con lei, e se puoi sali alla sua pietra.",
   ],
 ]
 
-[npc.nodes.ready]
+[npc.nodes.chores]
+say = [
+  ["Hai visto il mestolo buono? Era qui un minuto fa."],
+  ["I gabbiani oggi fanno un baccano. Lo fanno sempre, in questo giorno."],
+  ["Pulisciti i piedi. La sabbia va dappertutto, e dico dappertutto."],
+]
+
+[npc.nodes.fallen]
 say = [
   [
-    "La nonna ti ha insegnato gli incanti? Allora sei a posto quanto chiunque altro. La barca è in fondo al molo.",
-  ],
-  [
-    "In fondo al molo, {hero}. Se il mare vuole brillare, che brilli pure mentre lavoriamo.",
+    "La mamma è a terra vicino al focolare. Accanto a lei, il bollitore è rimasto senz'acqua.",
+    "Non si muove.",
   ],
 ]
 
 [[npc]]
-id = "pim"
-name = "Pim"
+id = "father"
+name = "Papà"
 species = "Umano"
-occupation = "Peste di professione"
-knows = ["L'acqua sta cantando."]
+occupation = "Guardiano della lampada, aggiusta tutto"
+knows = ["La lampada va regolata. Va sempre regolata."]
 
-[npc.nodes.sing]
+[npc.nodes.first]
 say = [
   [
-    "L'acqua canta! La senti? Fa uuuuuuu.",
+    "Ah, {hero}. Se vedi un granchio con il mio stivale sinistro, digli che lo rivoglio.",
+    "E stai lontano dal pontile. Metà delle assi sta lì solo per abitudine.",
   ],
+]
+
+[npc.nodes.chatter]
+say = [
+  ["La lampada va regolata di nuovo. Va sempre regolata."],
+  ["Volevo aggiustarlo, quel pontile. Sono vent'anni che voglio aggiustarlo."],
+  ["Tua madre ha perso il mestolo. Mi hanno detto che è colpa mia. Ci credo."],
+]
+
+[npc.nodes.fallen]
+say = [
   [
-    "Ho messo la mano dentro ed è uscita tutta luccicante. La nonna dice di non leccarla. Io l'ho leccata.",
-  ],
-  [
-    "Anche i pesci brillano? Me lo dai un pesce che brilla?",
-  ],
-  [
-    "Ho sepolto la mia conchiglia più bella nelle dune, dopo la casa blu. Non dirlo a nessuno. Te la presto se vai in un posto che fa paura.",
+    "Il papà è a terra ai piedi delle scale, con le forbici della lampada ancora in mano.",
+    "Non si muove.",
   ],
 ]

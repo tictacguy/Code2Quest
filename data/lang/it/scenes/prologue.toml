@@ -3,63 +3,162 @@
 id = "intro"
 
 [scene.nodes.a]
-say = [
-  [
-    "Saltmere. Un'isola di pietra grigia, lontana nel mare d'occidente, dove il vento sa di sale e di catrame.",
-    "Stamattina il mare brilla. Una luce verdeazzurra, pallida, scorre sotto le onde, e i gabbiani non si posano.",
-    "Tua nonna ti aspetta accanto al sentiero da prima dell'alba. Le barche escono alle prime luci.",
-  ],
-]
-
-[[scene]]
-id = "not_yet"
-
-[scene.nodes.a]
-say = [
-  [
-    "Il molo scricchiola sotto i tuoi piedi. La nonna ti aspetta ancora accanto al sentiero. Non puoi uscire in mare senza salutarla.",
-  ],
-  [
-    "Tobin ti saluta con la mano dalla barca, poi indica il sentiero alle tue spalle. Prima la nonna.",
-  ],
-]
-
-[[scene]]
-id = "the_surge"
-
-[scene.nodes.a]
-say = [
-  [
-    "Arrivi in fondo al molo. Sotto di te la barca di Tobin dondola, con le reti ammucchiate a prua.",
-    "Poi il mare tace. Tutto, d'un colpo. Non un'onda, non un gabbiano.",
-    "A un miglio dalla riva una colonna di luce verdeazzurra si alza dall'acqua, dritta fino alle nuvole. Il cielo si riempie di forme. Rune, centinaia, che girano piano come foglie su uno stagno.",
-  ],
-]
+say = [["Lontano, nel mare d'occidente, c'è un'isola con un solo faro e una sola famiglia."]]
 
 [scene.nodes.b]
-say = [
-  [
-    "{hero}! Via dal bordo!",
-  ],
-]
+say = [["Una notte di tempesta, sotto la lampada che girava, lì nacque una nuova vita."]]
 
 [scene.nodes.c]
-say = [
-  [
-    "La luce raggiunge il molo. Non brucia. È come essere sollevati da una mano enorme e gentilissima.",
-    "Saltmere ti gira via sotto i piedi, piccola, grigia e cara, e poi c'è solo luce.",
-  ],
-]
+say = [["Guarda che pugni. Qui ci vuole un nome bello forte."]]
+
+[scene.nodes.d]
+say = [["{hero}. Ecco Saltmere, tesoro mio. Questa è casa."]]
+
+[scene.nodes.e]
+say = [["{hero} crebbe tra gli scogli e la marea, una spanna in più ogni primavera."]]
+
+[scene.nodes.f]
+say = [["Occhio all'olio della lampada, {hero}. E alle dita. Soprattutto alle dita."]]
+
+[scene.nodes.g]
+say = [["Giorni di granchi nel secchio e sale nei capelli. La vita scorreva senza pensieri."]]
+
+[scene.nodes.h]
+say = [["Ogni bambino mostra presto la sua indole. Sulla sabbia, la tua venne fuori."]]
+
+[scene.nodes.i]
+say = [["Là fuori il mondo è crudele, {hero}. Tempeste, fame, e di peggio."]]
+
+[scene.nodes.j]
+say = [["La nostra gente è venuta qui tanto tempo fa, ed è rimasta. Quest'isola è l'unico posto sicuro."]]
+
+[scene.nodes.k]
+say = [["Lontano, a est, c'è altra gente. Non andare mai a cercarla. Promettimelo."]]
+
+[scene.nodes.l]
+say = [["Adesso i tre incanti che impara ogni bambino di qui. IGNIS per il focolare, AQUA per il mare..."]]
+
+[scene.nodes.m]
+say = [["...e VITA, per quando ti sbucci un ginocchio per troppo coraggio. Ripetili con me."]]
+
+[scene.nodes.n]
+say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
+
+[scene.nodes.o]
+say = [["{hero} promise, e ci credette. L'isola era il mondo intero, e l'unico posto sicuro."]]
+
+[scene.nodes.date]
+caption = "1 di Fioritura, anno ????"
+say = [["Molti anni dopo. Una mattina come tutte le altre."]]
 
 [[scene]]
-id = "waking"
+id = "book"
 
 [scene.nodes.a]
 say = [
   [
-    "Erba. Terra calda. Profumo d'orzo.",
-    "Apri gli occhi su un grande cielo azzurro, senza gabbiani. Vicino ronza un insetto. Del mare, nessun rumore.",
-    "Lo zaino è ancora sulle tue spalle. Le mani ti formicolano ancora per le tre rune che ti ha dato la nonna.",
-    "A ovest, oltre il campo, il fumo sale dai comignoli di un villaggio.",
+    "Un libro di vecchie storie di mare. Un nastro ne segna una: 'Il guardiano che contò fino a venticinque'.",
+    "'Ogni anno il guardiano accendeva una lampada in più per l'amico perduto, e ogni anno il mare restava buio.'",
+    "'La venticinquesima notte una luce tornò sull'acqua. Era verde, e non bussò.'",
+    "Sotto la storia, a matita, una vecchia calligrafia: 'Anche loro tengono il conto. J.'",
   ],
 ]
+
+[[scene]]
+id = "grave"
+
+[scene.nodes.a]
+say = [
+  [
+    "Una pietra semplice sull'orlo della scogliera: 'Jonas Merrow. Il mare tiene ciò che prende.'",
+    "Qualcuno ci ha lasciato dei fiori di scogliera freschi. La nonna non sale quassù da anni.",
+  ],
+]
+
+[[scene]]
+id = "grandpa_door"
+
+[scene.nodes.a]
+say = [["La stanza del nonno. È chiusa a chiave da che ti ricordi, e la chiave ce l'ha la nonna."]]
+
+[[scene]]
+id = "sleep"
+
+[scene.nodes.a]
+say = [["{hero} si addormenta al lento girare della lampada."]]
+
+[scene.nodes.b]
+say = [["Dopo mezzanotte una luce verde guizza alla finestra. {hero} non si sveglia."]]
+
+[scene.nodes.c]
+say = [["Mattina. La casa è silenziosissima."]]
+
+[scene.nodes.d]
+say = [["Mamma? Papà? Nonna?"]]
+
+[[scene]]
+id = "grandpa_room"
+
+[scene.nodes.a]
+say = [
+  [
+    "La porta del nonno è spaccata a metà. Qualcuno l'ha forzata durante la notte.",
+    "Dentro la polvere è stata smossa, ma il vecchio armadio è ancora chiuso.",
+  ],
+]
+
+[[scene]]
+id = "look_again"
+
+[scene.nodes.a]
+say = [
+  ["Aspetta. Non ho ancora guardato bene."],
+  ["Non ancora. Qui dentro c'è qualcosa. Deve esserci."],
+]
+
+[[scene]]
+id = "wardrobe"
+
+[scene.nodes.a]
+say = [
+  [
+    "L'armadio si apre con un gemito. Dentro, piegati con cura, ci sono i vestiti da viaggio del nonno.",
+    "Ti stanno come se ti avessero aspettato.",
+  ],
+]
+
+[[scene]]
+id = "alone"
+
+[scene.nodes.a]
+say = [
+  [
+    "E adesso cosa faccio? Non è rimasto nessuno a cui chiedere.",
+    "La nonna diceva che l'isola era l'unico posto sicuro. Non lo era.",
+    "La barca del nonno. Mi hanno sempre detto di non toccarla mai.",
+  ],
+]
+
+[[scene]]
+id = "launch"
+
+[scene.nodes.a]
+say = [["{hero} tira via il telo. La barca è vecchia, ma tiene."]]
+
+[scene.nodes.b]
+say = [["Scivola giù per lo scalo, nell'acqua grigia."]]
+
+[scene.nodes.c]
+say = [["{hero} rema oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
+
+[scene.nodes.d]
+say = [["Davanti sta sorgendo il sole. A est."]]
+
+[[scene]]
+id = "arrival"
+
+[scene.nodes.a]
+say = [["Giorni dopo la barca si arena sulla terra. {hero} scende su gambe che hanno dimenticato il suolo."]]
+
+[scene.nodes.b]
+say = [["A ovest, oltre il campo, sale il fumo dai comignoli di un villaggio."]]

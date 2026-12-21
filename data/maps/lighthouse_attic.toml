@@ -1,0 +1,31 @@
+# The lighthouse attic, under the lamp: crates nobody has opened in years, and dust.
+
+id = "lighthouse_attic"
+name = "The Lighthouse, attic"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+
+grid = '''
+##############
+###x0##o##x###
+#<....,.....x#
+##..x.....0.##
+###.........##
+##############
+'''
+
+[legend]
+"#" = "wall_stone"
+"," = "rug"
+"." = "floor_wood"
+"0" = "barrel"
+"<" = "stairs_wood_down"
+"o" = "window"
+"x" = "crate"
+
+[[warps]]
+at = [1, 2]
+to = "lighthouse_upstairs"
+pos = [17, 6]

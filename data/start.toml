@@ -1,9 +1,10 @@
-# Where a new game begins: Saltmere at dawn, the morning of the rune surge.
-map = "saltmere"
-pos = [11, 5]
+# Where a new game begins: the opening frames, then the hero's room in the lighthouse on
+# Saltmere, the morning of the twenty-fifth year since Grandpa was lost.
+map = "lighthouse_upstairs"
+pos = [3, 3]
 scene = "intro"
 gold = 40
 items = ["herb", "herb", "herb"]
-# Day 1 of Bloom, 05:00 (dawn): the barley is up and the harvest is ahead.
-# Bloom is the second season of the calendar, so this is day 29 counted from the start.
+# Day 1 of Bloom, 05:00 (dawn): the second season of the calendar, so this is day 29 counted from
+# the start.
 minute = 40620

@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/lighthouse_attic.toml. Solo id e testi: il resto viene dal file inglese.
+id = "lighthouse_attic"
+name = "Il Faro, soffitta"
+region = "Isola di Saltmere"

@@ -10,13 +10,13 @@ text = "Long before any kingdom, someone noticed that the world keeps rules, and
 id = "saltmere"
 section = "Places"
 title = "Saltmere"
-text = "A fishing island of grey stone and bright boats, far to the west across open sea. Everyone paints AQUA on their hull and IGNIS over their hearth, and grandmothers teach VITA to children with grazed knees. You were born there. You do not know which way it is from here."
+text = "A grey island far out in the western sea, with one lighthouse and one family. Yours has lived there for generations, keeping the lamp lit for ships that never come. Gran taught you IGNIS for the hearth, AQUA for the sea and VITA for grazed knees, and said it was the only safe place in the world."
 
 [[entry]]
 id = "rune_surge"
 section = "Events"
-title = "The Rune Surge"
-text = "At dawn, a column of teal light rose from the sea off Saltmere and the sky filled with runes. You were on the dock. The light took you, and you woke in a barley field in a valley that has never seen the sea. Elder Hal says the old books speak of surges like this, when the runes stir in their sleep."
+title = "The Crossing"
+text = "On the twenty-fifth year since Grandpa was lost, a green light came to Saltmere in the night, and in the morning you were the only one left. You took his boat, the one you were never to touch, and rowed east until the sea gave you back to land."
 certainty = "observation"
 
 [[entry]]
@@ -41,7 +41,7 @@ text = "A crystal with the rune LUX caught inside it like a fly in amber, kept a
 id = "tidewright"
 section = "People"
 title = "The Tidewright"
-text = "Forty years ago a sailor from Saltmere, Jonas Merrow, landed in the Vale after a surge just like yours. The villagers called him the Tidewright. He mapped the Vale, explored the Warren and the Archive, and left one morning for the eastern coast. He never wrote back. His pages show that the road home exists."
+text = "Twenty-five years ago a man from Saltmere, Jonas Merrow, turned up in the Vale with no boat and no story. The villagers called him the Tidewright. He mapped the Vale, explored the Warren and the Archive, and left one morning for the eastern coast. He never wrote back. On Saltmere there is a stone with his name on it. He was your grandfather."
 
 [[entry]]
 id = "mudscraps"

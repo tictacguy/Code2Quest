@@ -7,7 +7,7 @@ occupation = "Anziano del villaggio, custode delle mappe"
 knows = [
   "L'Archivio Sommerso si trova a nord del fiume e la sua porta risponde solo a LUX.",
   "La Fonte custodisce la Pietra della Lanterna, che contiene LUX.",
-  "Suo padre ha mappato la Valle con un marinaio di Saltmere, quarant'anni fa.",
+  "Suo padre ha mappato la Valle con un uomo di Saltmere, venticinque anni fa.",
 ]
 schedule = [
   { activity = "prepara il tè" },
@@ -21,22 +21,22 @@ goals = [
 [npc.nodes.first]
 say = [
   [
-    "Avanti, avanti. Kit dice che qualcuno è piovuto dal cielo nell'orzo di Dunstan. Mi aspettavo qualcuno di più alto.",
-    "Da Saltmere? Sul mare? Siediti. Mio padre aveva un amico di Saltmere, quarant'anni fa. Dicono che arrivò proprio come te: una luce, un cielo pieno di rune, e poi l'erba.",
+    "Avanti, avanti. Kit dice che dalla costa è arrivato qualcuno con il sale nei capelli. Mi aspettavo qualcuno di più alto.",
+    "Da Saltmere? Nel mare d'occidente? Siediti. Mio padre aveva un amico di Saltmere, venticinque anni fa. Una primavera spuntò sulla nostra costa con il sale nella barba, e senza barca.",
     "Ecco quello che so. A nord del fiume c'è l'Archivio Sommerso. Gli scribi che lo costruirono scrissero tutto ciò che sapevano sulle rune, e sulle strade che uniscono i luoghi.",
-    "Se in questo mondo c'è qualcosa che può mostrarti la via di casa, è laggiù. Ma la porta risponde solo a LUX, la runa della luce.",
+    "Hai la faccia di chi ha delle domande. Se in questo mondo c'è qualcosa che ha le risposte, è laggiù. Ma la porta risponde solo a LUX, la runa della luce.",
     "La nostra Fonte custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
   ],
 ]
 choices = [
-  { text = "E l'altro marinaio, come è tornato a casa?" },
+  { text = "E che fine ha fatto l'amico di tuo padre?" },
   { text = "Grazie. Vado a cercare Maelis." },
 ]
 
 [npc.nodes.jonas]
 say = [
   [
-    "Jonas? Nessuno sa se ci sia riuscito. Una primavera partì verso est con una bisaccia piena di mappe e un gran sorriso, e non scrisse mai più.",
+    "Jonas? Nessuno lo sa. Una primavera partì verso est con una bisaccia piena di mappe e un gran sorriso, e non scrisse mai più.",
     "Nell, quella dello stagno, lo conosceva meglio di chiunque. A quei tempi era lei a guidare il traghetto. Chiedi a lei, se è in vena di chiacchiere.",
   ],
 ]
@@ -119,7 +119,7 @@ goals = [
 [npc.nodes.first]
 say = [
   [
-    "Occhio alla staccionata. Se sei tu la persona piovuta dal cielo, il tuo atterraggio è finito nell'orzo di Dunstan, e i rovospini hanno completato l'opera.",
+    "Occhio alla staccionata. Se sei tu la persona arrivata dal mare, benvenuta nell'orzo di Dunstan, o in quello che ne hanno lasciato i rovospini.",
     "Oswin. Sergente della milizia di Thornwick, che poi sarei io, una campana e un elenco di nomi molto vecchio.",
     "Quelle bestie devastano i campi più in fretta di quanto riesca a inseguirle, e il mio ginocchio non è più quello di una volta. Sfoltiamoli insieme: tre, là fuori nella Valle.",
   ],
@@ -336,7 +336,7 @@ species = "Umano"
 occupation = "Esplorazione (incarico autoassegnato)"
 knows = [
   "C'è un buco nella siepe dietro la Fonte.",
-  "La persona straniera è caduta dal cielo nell'orzo di Dunstan.",
+  "La persona straniera è arrivata dal mare, da un'isola di cui nessuno ha mai sentito parlare.",
 ]
 schedule = [
   { activity = "gioca vicino al pozzo" },
@@ -345,7 +345,7 @@ schedule = [
 [npc.nodes.first]
 say = [
   [
-    "Sei la persona del cielo? Ha fatto male? Puoi rifarlo? Posso guardare?",
+    "Sei la persona del mare? Hai remato davvero fin qui? Mi fai vedere le vesciche?",
     "Io so tutti i segreti di Thornwick. TUTTI. Ma i segreti si pagano.",
     "Una piuma di beccorame. Sono luccicanti, e la mamma non mi lascia salire sulla torre a prenderne una.",
   ],
@@ -384,7 +384,7 @@ say = [
     "L'hai trovato? Non dirlo a nessuno. Adesso è il nostro segreto.",
   ],
   [
-    "Da grande anch'io voglio cadere dal cielo.",
+    "Da grande anch'io voglio attraversare il mare a remi.",
   ],
 ]
 
@@ -513,7 +513,7 @@ name = "Nell"
 species = "Umano"
 occupation = "Traghettatrice in pensione"
 knows = [
-  "Quarant'anni fa traghettava ogni mattina Jonas Merrow, il Leggimaree, dall'altra parte del fiume.",
+  "Venticinque anni fa traghettava ogni mattina Jonas Merrow, il Leggimaree, dall'altra parte del fiume.",
   "Le pagine del suo diario sono sparse per la Valle.",
 ]
 schedule = [
@@ -527,7 +527,7 @@ goals = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Quarant'anni fa un ragazzo di Saltmere è caduto nella Valle, proprio come te. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa un altro di Saltmere è spuntato nella Valle, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Scriveva tutto. Quando se n'è andato, le pagine sono finite sparse per la Valle. Le ha nascoste, o le ha perse: con Jonas non si capiva mai. Io ne ho tenuta una.",
     "Prendila. Se trovi le altre, portamele. Vorrei leggere la sua fine prima di arrivare alla mia.",
   ],
@@ -542,7 +542,7 @@ say = [
     "Parlava di un ceppo nel Bosco Cavo che di notte gli parlava. Pensavo mi prendesse in giro. Jonas prendeva in giro tutti.",
   ],
   [
-    "Quante ne hai trovate? Fai con calma. Ho aspettato quarant'anni.",
+    "Quante ne hai trovate? Fai con calma. Ho aspettato venticinque anni.",
   ],
 ]
 
@@ -561,7 +561,7 @@ say = [
     "Ogni notte le rileggo a memoria. Scriveva come parlava: troppo in fretta e pieno di speranza.",
   ],
   [
-    "Quando arrivi a casa, guarda il mare anche per me. Digli che Nell dice che è in ritardo.",
+    "Se mai lo trovi, digli che Nell dice che è in ritardo.",
   ],
 ]
 
@@ -601,7 +601,7 @@ say = [
     "Prendi uno sgabello! Stanotte il pubblico è scarso, ma paga in tonico.",
   ],
   [
-    "Buonasera, stella cadente. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
+    "Buonasera, marinaio. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
   ],
 ]
 choices = [
@@ -622,7 +622,7 @@ say = [
   ],
   [
     "Tamsin strimpella qualcosa di allegro:",
-    "'Oh, venne il Leggimaree su un'onda lucente, / e notte e dì la Valle disegnò, instancabilmente, / poi a est se ne andò, col fagotto e un sorriso, / e la Valle ancora aspetta di rivederne il viso.'",
+    "'Oh, venne il Leggimaree col sale tra i capelli, / e disegnò la Valle, i fiumi e i ruscelli, / poi a est se ne andò, col fagotto e un sorriso, / e la Valle ancora aspetta di rivederne il viso.'",
   ],
   [
     "Tamsin sorride e attacca una giga:",
@@ -659,7 +659,7 @@ say = [
 [npc.nodes.bye]
 say = [
   [
-    "Buona strada, stella cadente.",
+    "Buona strada, marinaio.",
   ],
 ]
 

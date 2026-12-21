@@ -1,4 +1,8 @@
-# Saltmere, the hero's island. Only seen in the prologue.
+# Saltmere, the hero's island: a lighthouse on the cliff, a grave beside it, and below the
+# stairs Grandpa's boathouse and the old jetty nobody uses. Only the family lives here.
+# Placeholders until the island's own tiles: the lighthouse is a stone house (W o + R r),
+# the grave is `rune_stone_a`, the stairs up the cliff are `path`, the boathouse roof is
+# `roof_shed`.
 
 id = "saltmere"
 name = "Saltmere"
@@ -8,87 +12,63 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-~~~~~~~~~~~~~~~~~~~~~~
-~~~~sssRRRRssBBBBs~~~~
-~~~ss..rrrr..bbbb.ss~~
-~~ss...####..####..ss~
-~~s...u#o+#.c#+o#u..s~
-~~s..::::::::::::...s~
-~~s..:,,TT,,,,,,:.h.s~
-~~s.h:,,TT,,,L,,:...s~
-~~s..:,,,,,,,,,,:.Wss~
-~~ss.::::::::::::.ss~~
-~~~sgsss:sss0xssss~~~~
-~~~~~~~sDssUssssq~~~~~
-~~~~~~~~d~~~~~~~~~~~~~
-~~~~~~~~d~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~k..RRR..k~~~~~~~~~~~~~~~~~
+~~~k,..rrr..,k~~~~~~~~~~~~~~~~
+~~k.,..WoW.,..k~~~~~~~~~~~~~~~
+~~k..,.WWW..G.k~~~~~~~~~~~~~~~
+~~k.,..W+W,...k~~~~~~~~~~~~~~~
+~~k..,..:..,.,k~~~~~~~~~~~~~~~
+~~kccccc:cccccks~~~~~~~~~~~~~~
+~~~s,..,:...,..s111111s~~~~~~~
+~~~s..,.::::::.s222222s~~~~~~~
+~~~~s...,..,.:.s##n###.s~~~~~~
+~~~~s.,..g..::::::::....sDd~d~
+~~~~~s....,.....,.....qss~~~~~
+~~~~~~ss........ssssss~~~~~~~~
+~~~~~~~~ssssssss~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 '''
 
 [legend]
 "#" = "wall_wood"
-"+" = "door_shut"
+"+" = "door"
 "," = "grass_flowers"
 "." = "grass"
-"0" = "barrel"
 ":" = "path"
-"B" = "roof_blue"
-"b" = "roof_blue_edge"
-"c" = "cat"
-"D" = "dock_shore"
-"d" = "dock"
+"1" = "roof_shed"
+"2" = "roof_shed_edge"
+"D" = "dock_h_shore"
+"G" = "rune_stone_a"
+"R" = "roof_red"
+"W" = "wall_stone"
+"c" = "cliff"
+"d" = "dock_h"
 "g" = "gull"
-"h" = "hen"
-"L" = "lamp"
+"k" = "rock"
+"n" = "door"
 "o" = "window"
 "q" = "crab"
-"R" = "roof_red"
 "r" = "roof_red_edge"
 "s" = "sand"
-"T" = "tree"
-"U" = "boat"
-"u" = "flowerpot"
-"W" = "washing"
-"x" = "crate"
 "~" = "water"
 
-[[npcs]]
-npc = "gran_ottilie"
-at = [15, 5]
-facing = "down"
+[[warps]]
+at = [8, 5]
+to = "lighthouse"
+pos = [7, 7]
+
+[[warps]]
+at = [18, 10]
+to = "boathouse"
+pos = [5, 4]
 
 [[npcs]]
-npc = "tobin"
-at = [15, 10]
-facing = "left"
-
-[[npcs]]
-npc = "pim"
-at = [10, 8]
-wander = 2
-
-[[triggers]]
-id = "not_yet"
-at = [[8, 11]]
-when = ["!flag:gran_blessing"]
-scene = "not_yet"
-repeat = true
-
-[[triggers]]
-id = "surge"
-at = [[8, 13]]
-when = ["flag:gran_blessing"]
-scene = "the_surge"
-
-[[chests]]
-id = "saltmere_pim_stash"
-at = [19, 3]
-item = "lucky_shell"
-hidden = true
+npc = "father"
+at = [21, 12]
+facing = "right"
+when = ["!flag:bedtime"]
 
 [[signs]]
-at = [13, 7]
-text = ["The harbour lamp. IGNIS is cut into its iron cap, worn bright by a hundred years of lamplighters' thumbs.", "Below it, smaller, someone has scratched a second rune and then tried to file it away: a lantern with an eye in the flame."]
-
-[[signs]]
-at = [13, 10]
-text = ["A crate of salted cod waiting for the boats. Stencilled on the side: three waves stacked like a ladder.", "AQUA. Every hull in Saltmere carries it, and so does everything that goes aboard one."]
+at = [12, 4]
+scene = "grave"

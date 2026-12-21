@@ -1,0 +1,81 @@
+# The lighthouse, ground floor: the family's kitchen and hearth. Round, like the tower.
+
+id = "lighthouse"
+name = "The Lighthouse"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+exit = { at = [0, 0], to = "saltmere", pos = [8, 6] }
+
+grid = '''
+###############
+####RR&o<oR####
+###.........###
+##..h.T.h....##
+##...........##
+##.C.....x.P.##
+###.........###
+####...._..####
+#######_#######
+'''
+
+[legend]
+"#" = "wall_stone"
+"&" = "hearth"
+"." = "floor_wood"
+"<" = "stairs_wood_up"
+"C" = "cupboard"
+"P" = "plant"
+"R" = "bookshelf"
+"T" = "table_set"
+"_" = "rug"
+"h" = "chair"
+"o" = "window"
+"x" = "barrel"
+
+[[warps]]
+at = [8, 1]
+to = "lighthouse_upstairs"
+pos = [3, 7]
+
+[[npcs]]
+npc = "mother"
+at = [9, 4]
+facing = "down"
+when = ["!flag:bedtime"]
+
+[[npcs]]
+npc = "gran"
+at = [5, 3]
+facing = "right"
+when = ["!flag:bedtime"]
+
+# The morning after.
+[[npcs]]
+npc = "mother"
+at = [6, 2]
+when = ["flag:massacre"]
+
+[[npcs]]
+npc = "father"
+at = [8, 2]
+when = ["flag:massacre"]
+
+[[patches]]
+at = [6, 3]
+tile = "floor_wood"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [8, 3]
+tile = "floor_wood"
+when = ["flag:massacre"]
+
+[[signs]]
+at = [4, 1]
+scene = "book"
+
+[[signs]]
+at = [5, 1]
+scene = "book"

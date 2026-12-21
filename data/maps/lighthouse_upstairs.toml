@@ -1,0 +1,109 @@
+# The lighthouse, first floor: four small rooms off a round landing. Yours on the left, then
+# Mum and Dad's, then Gran's, and Grandpa's, locked since before you were born.
+
+id = "lighthouse_upstairs"
+name = "The Lighthouse, upstairs"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+
+grid = '''
+####################
+###o###o#o###o##o###
+##b..#b.b#..b#C..b##
+#....#...#...#....##
+#..P.#.h.#.h.#...D##
+##_###_###_####=####
+#.................<#
+##>..........P....##
+####################
+'''
+
+[legend]
+"#" = "wall_stone"
+"." = "floor_wood"
+"<" = "stairs_wood_up"
+">" = "stairs_wood_down"
+"=" = "door_shut"
+"C" = "cupboard"
+"D" = "desk"
+"P" = "plant"
+"_" = "rug"
+"b" = "bed"
+"h" = "chair"
+"o" = "window"
+
+[[warps]]
+at = [2, 7]
+to = "lighthouse"
+pos = [8, 2]
+
+[[warps]]
+at = [18, 6]
+to = "lighthouse_attic"
+pos = [2, 3]
+
+# Bedtime: everyone else is asleep, and only your bed is free.
+[[patches]]
+at = [6, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [8, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [12, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+# The morning after, Grandpa's door is broken open. Placeholder: `door`, until a broken one.
+[[patches]]
+at = [15, 5]
+tile = "door"
+when = ["flag:massacre"]
+
+[[npcs]]
+npc = "gran"
+at = [11, 3]
+when = ["flag:massacre"]
+
+[[signs]]
+at = [2, 2]
+text = ["Your bed, made as badly as ever. It's still day."]
+scene = "sleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[signs]]
+at = [15, 5]
+text = ["Grandpa's door, split down the middle."]
+scene = "grandpa_door"
+when = ["!flag:massacre"]
+
+[[signs]]
+at = [14, 2]
+text = ["Grandpa's wardrobe, empty now."]
+scene = "wardrobe"
+when = ["flag:massacre", "!flag:grandpa_clothes"]
+
+[[triggers]]
+id = "grandpa_room"
+at = [[15, 4]]
+when = ["flag:massacre"]
+scene = "grandpa_room"
+
+[[triggers]]
+id = "look_again"
+at = [[15, 5]]
+when = ["flag:in_grandpa_room", "!flag:grandpa_clothes"]
+scene = "look_again"
+repeat = true
+
+[[triggers]]
+id = "alone"
+at = [[15, 5]]
+when = ["flag:grandpa_clothes"]
+scene = "alone"

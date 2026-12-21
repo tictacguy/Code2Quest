@@ -1,61 +1,259 @@
-# Prologue scenes on Saltmere and the arrival in the Vale.
-# In scenes a node without `speaker` is narration. Requests (warp, scene, battle...) run in order
-# when the scene ends.
+# The prologue on Saltmere: the opening frames, the anniversary, the night, the morning after
+# and the boat. In scenes a node without `speaker` is narration. Requests (warp, scene,
+# battle...) run in order when the scene ends.
+# Frames (`frame`, from assets/story.toml) hold for every line of their node, so a node that
+# moves the pictures on has one line and leads to the next with `go`. `portrait` shows the
+# speaker large. `create:name`, `create:look` and `create:class` ask the player, inside the
+# frames, for the hero's name, look and temperament.
+
+# --- The opening: a birth, a childhood, the beach, Gran's warning, and the date. ---------------
 
 [[scene]]
 id = "intro"
 start = "a"
 
 [scene.nodes.a]
-say = [[
-  "Saltmere. A grey stone island far out in the western sea, where the wind smells of salt and tar.",
-  "This morning the sea is glowing. A pale teal light runs under the waves, and the gulls will not land.",
-  "Your grandmother has been waiting for you by the path since before dawn. The boats go out at first light.",
-]]
-
-[[scene]]
-id = "not_yet"
-start = "a"
-
-[scene.nodes.a]
-say = [
-  ["The dock creaks under your feet. Gran is still waiting by the path. You can't go out without saying goodbye."],
-  ["Tobin waves from the boat, then points back up the path. Gran first."],
-]
-
-[[scene]]
-id = "the_surge"
-start = "a"
-
-[scene.nodes.a]
-say = [[
-  "You reach the end of the dock. Tobin's boat bobs below, nets piled in the bow.",
-  "Then the sea goes quiet. All of it, at once. Not a wave, not a gull.",
-  "A column of teal light rises from the water a mile out, straight up into the clouds. The sky fills with shapes. Runes, hundreds of them, turning slowly like leaves on a pond.",
-]]
+frame = "st1_birth"
+say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
 go = "b"
 
 [scene.nodes.b]
-speaker = "tobin"
-say = [["{hero}! Get back from the edge!"]]
+frame = "st1_birth"
+say = [["One stormy night a baby was born there, under the turning lamp."]]
 go = "c"
 
 [scene.nodes.c]
-say = [[
-  "The light reaches the dock. It does not burn. It feels like being picked up by a very large, very gentle hand.",
-  "Saltmere spins away beneath you, small and grey and dear, and then there is only light.",
-]]
-do = ["set:left_saltmere", "codex:rune_surge", "respawn:vale:26:16", "warp:vale:26:16", "scene:waking"]
+frame = "st1_birth"
+speaker = "gran"
+portrait = "granny"
+say = [["Look at those fists. This one will want a good strong name."]]
+do = ["create:name"]
+go = "d"
+
+[scene.nodes.d]
+frame = "st1_birth"
+speaker = "mother"
+portrait = "mother"
+say = [["{hero}. Welcome to Saltmere, little one."]]
+go = "e"
+
+[scene.nodes.e]
+frame = "st1_growing"
+say = [["{hero} grew up between the rocks and the tide, a little taller every spring."]]
+do = ["create:look"]
+go = "f"
+
+[scene.nodes.f]
+frame = "st1_growing"
+speaker = "father"
+portrait = "father"
+say = [["Mind the lamp oil, {hero}. And your fingers. Mostly your fingers."]]
+go = "g"
+
+[scene.nodes.g]
+frame = "st1_beach"
+say = [["Days of crabs in buckets and salt in the hair. Life went on without a care."]]
+go = "h"
+
+[scene.nodes.h]
+frame = "st1_beach"
+say = [["Every child shows a temper early. Out on the sand, yours showed itself."]]
+do = ["create:class"]
+go = "i"
+
+[scene.nodes.i]
+frame = "st1_warning"
+speaker = "gran"
+portrait = "granny"
+say = [["Out there the world is cruel, {hero}. Storms, hunger, and worse."]]
+go = "j"
+
+[scene.nodes.j]
+frame = "st1_warning"
+speaker = "gran"
+portrait = "granny"
+say = [["Our people came here long ago, and stayed. This island is the only safe place."]]
+go = "k"
+
+[scene.nodes.k]
+frame = "st1_warning"
+speaker = "gran"
+portrait = "granny"
+say = [["Far to the east there are other people. Never go looking for them. Promise me."]]
+go = "l"
+
+[scene.nodes.l]
+frame = "st1_warning"
+speaker = "gran"
+portrait = "granny"
+say = [["Now the three charms every child here learns. IGNIS for the hearth, AQUA for the sea..."]]
+go = "m"
+
+[scene.nodes.m]
+frame = "st1_warning"
+speaker = "gran"
+portrait = "granny"
+say = [["...and VITA, for when you scrape a knee being brave. Say them back to me."]]
+go = "n"
+
+[scene.nodes.n]
+frame = "st1_warning"
+say = [["You learned the runes IGNIS, AQUA and VITA."]]
+do = ["rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+go = "o"
+
+[scene.nodes.o]
+frame = "st1_warning"
+say = [["{hero} promised, and believed it. The island was the whole world, and the only safe one."]]
+go = "date"
+
+[scene.nodes.date]
+frame = "st4_date"
+caption = "1st of Bloom, year ????"
+say = [["Years later. A morning like any other."]]
+
+# --- The anniversary ------------------------------------------------------------------------------
 
 [[scene]]
-id = "waking"
+id = "book"
 start = "a"
 
 [scene.nodes.a]
 say = [[
-  "Grass. Warm earth. The smell of barley.",
-  "You open your eyes to a wide blue sky with no gulls in it. Somewhere close an insect buzzes. There is no sound of the sea at all.",
-  "Your pack is still on your back. Your hands still tingle with the three runes Gran gave you.",
-  "To the west, past the field, smoke rises from the chimneys of a village.",
+  "A book of old sea tales. A ribbon marks one: 'The Keeper Who Counted to Twenty-Five'.",
+  "'Each year the keeper lit one more lamp for his lost friend, and each year the sea stayed dark.'",
+  "'On the twenty-fifth night a light came back over the water. It was green, and it did not knock.'",
+  "Under the tale, in pencil, in an old hand: 'They keep count too. J.'",
 ]]
+
+[[scene]]
+id = "grave"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "A plain stone at the cliff's edge: 'Jonas Merrow. The sea keeps what it takes.'",
+  "Someone has left fresh sea pinks on it. Gran hasn't climbed up here in years.",
+]]
+do = ["set:visited_grave"]
+
+[[scene]]
+id = "grandpa_door"
+start = "a"
+
+[scene.nodes.a]
+say = [["Grandpa's room. It has been locked for as long as you can remember, and Gran keeps the key."]]
+
+# --- The night and the morning after --------------------------------------------------------------
+
+[[scene]]
+id = "sleep"
+start = "a"
+
+[scene.nodes.a]
+frame = "st8_night"
+say = [["{hero} falls asleep to the slow turn of the lamp."]]
+go = "b"
+
+[scene.nodes.b]
+frame = "st8_night"
+say = [["Past midnight, a green light flickers at the window. {hero} does not wake."]]
+go = "c"
+
+[scene.nodes.c]
+frame = "st9_morning"
+say = [["Morning. The house is very quiet."]]
+go = "d"
+
+[scene.nodes.d]
+frame = "st9_morning"
+speaker = "hero"
+say = [["Mum? Dad? Gran?"]]
+do = ["set:massacre"]
+
+[[scene]]
+id = "grandpa_room"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "Grandpa's door hangs split down the middle. Someone forced it in the night.",
+  "Inside, the dust has been disturbed, but the old wardrobe is still shut.",
+]]
+do = ["set:in_grandpa_room"]
+
+[[scene]]
+id = "look_again"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [
+  ["Wait. I haven't looked properly yet."],
+  ["Not yet. There's something in here. There has to be."],
+]
+do = ["warp:lighthouse_upstairs:15:4"]
+
+[[scene]]
+id = "wardrobe"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The wardrobe opens with a groan. Inside, folded with care, are Grandpa's travelling clothes.",
+  "They fit you as if they had been waiting.",
+]]
+do = ["set:grandpa_clothes"]
+
+[[scene]]
+id = "alone"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [[
+  "What do I do now? There's no one left to ask.",
+  "Gran said the island was the only safe place. It wasn't.",
+  "Grandpa's boat. They always told me never to touch it.",
+]]
+do = ["set:take_boat"]
+
+# --- The boat ---------------------------------------------------------------------------------------
+
+[[scene]]
+id = "launch"
+start = "a"
+
+[scene.nodes.a]
+frame = "st11_launch"
+say = [["{hero} drags the tarp off. The boat is old, and sound."]]
+go = "b"
+
+[scene.nodes.b]
+frame = "st11_launch"
+say = [["It slides down the slip into the grey water."]]
+go = "c"
+
+[scene.nodes.c]
+frame = "st11_depart"
+say = [["{hero} rows out past the broken jetty. Behind, the lamp is dark."]]
+go = "d"
+
+[scene.nodes.d]
+frame = "st11_depart"
+say = [["Ahead, the sun is coming up. East."]]
+do = ["set:left_saltmere", "respawn:vale:26:16", "warp:vale:26:16", "scene:arrival"]
+
+# Until the coast is drawn (ST12), the boat lands in the Vale's barley.
+[[scene]]
+id = "arrival"
+start = "a"
+
+[scene.nodes.a]
+frame = "st12_arrival"
+say = [["Days later the boat grinds onto land. {hero} climbs out on legs that have forgotten ground."]]
+go = "b"
+
+[scene.nodes.b]
+say = [["To the west, past the field, smoke rises from the chimneys of a village."]]
 do = ["set:woke_in_vale"]
