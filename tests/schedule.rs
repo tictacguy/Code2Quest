@@ -128,17 +128,17 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
         g.time = GameTime(hour * 60);
         assert_eq!(
             everywhere(&app, &g, "tamsin"),
-            at("thornwick", 13, 11),
+            at("thornwick", 27, 25),
             "{hour}:00"
         );
         assert_eq!(
             everywhere(&app, &g, "kit"),
-            at("thornwick", 19, 12),
+            at("thornwick", 33, 27),
             "{hour}:00"
         );
         assert_eq!(
             everywhere(&app, &g, "rook"),
-            at("thornwick", 15, 24),
+            at("thornwick", 28, 40),
             "{hour}:00"
         );
         assert_eq!(everywhere(&app, &g, "wynne"), none(), "{hour}:00");
@@ -148,7 +148,7 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
     // At night Kit and Rook are asleep at home.
     assert_eq!(everywhere(&app, &g, "kit"), at("ada_house", 1, 4));
     assert_eq!(everywhere(&app, &g, "rook"), at("rook_house", 1, 3));
-    assert_eq!(everywhere(&app, &g, "wynne"), at("thornwick", 18, 24));
+    assert_eq!(everywhere(&app, &g, "wynne"), at("thornwick", 31, 40));
     // Hal has no story spot: his schedule keeps him at home.
     assert_eq!(everywhere(&app, &g, "hal"), at("hal_house", 5, 3));
 }
