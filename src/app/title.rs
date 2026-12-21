@@ -951,7 +951,7 @@ impl Create {
                 lines.push(Line::from(""));
                 lines.push(Line::styled(
                     tr(
-                        "A fisher's child of Saltmere, the small grey island at the edge of the charts. Tonight the old rune stones on the headland are humming.",
+                        "A child of the lighthouse on Saltmere, the lonely grey island far out in the western sea. Gran says it is the only safe place in the world.",
                     ),
                     t.text(),
                 ));
