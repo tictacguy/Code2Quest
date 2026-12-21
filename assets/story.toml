@@ -233,3 +233,111 @@ x = 117
 y = 33
 frames = ["f3", "f2", "f1", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f1", "f2", "f3", "f4", "f4", "f4", "f4"]
 frame_ms = 146
+
+[[frame]]
+id = "st4_date"
+
+[[frame.layer]]
+sprite = "story_date_desk"
+
+[[frame.layer]]
+sprite = "story_date_glow"
+x = 292
+y = 8
+frame_ms = 300
+
+[[frame.layer]]
+sprite = "story_warning_flame"
+x = 332
+y = 39
+frame_ms = 180
+
+[[frame.layer]]
+sprite = "story_date_dust"
+x = 288
+frame_ms = 460
+
+[[frame]]
+id = "st8_night"
+
+[[frame.layer]]
+sprite = "story_night_wall"
+
+[[frame.layer]]
+sprite = "story_night_view"
+x = 196
+y = 14
+
+[[frame.layer]]
+sprite = "story_night_stars"
+x = 199
+y = 14
+frame_ms = 700
+
+[[frame.layer]]
+sprite = "story_night_sea"
+x = 196
+y = 64
+frame_ms = 420
+
+[[frame.layer]]
+sprite = "story_night_flash"
+x = 266
+y = 31
+frame_ms = 150
+pause_ms = 5600
+
+[[frame.layer]]
+sprite = "story_night_frame"
+x = 196
+y = 14
+
+[[frame.layer]]
+sprite = "story_night_bed"
+x = 44
+y = 113
+frame_ms = 1700
+
+[[frame.layer]]
+sprite = "story_night_beam"
+x = 202
+y = 102
+frame_ms = 520
+
+[[frame.layer]]
+sprite = "story_night_wash"
+x = 92
+y = 5
+frame_ms = 150
+pause_ms = 5600
+
+[[frame]]
+id = "st9_morning"
+
+[[frame.layer]]
+sprite = "story_morning_room"
+
+[[frame.layer]]
+sprite = "story_morning_curtain"
+x = 255
+y = 26
+frame_ms = 420
+
+[[frame.layer]]
+sprite = "story_morning_things"
+x = 150
+y = 109
+
+[[frame.layer]]
+sprite = "story_morning_dust"
+x = 148
+y = 40
+frame_ms = 480
+
+[[frame.layer]]
+sprite = "story_morning_hero"
+x = 91
+y = 58
+
+[[frame.layer]]
+sprite = "story_morning_door"
