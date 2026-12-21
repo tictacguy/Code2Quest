@@ -1,8 +1,8 @@
-"""Thornwick's edge of the wood, its cottages, the shepherd's pen and Nell's jetty.
+"""Thornwick's edge of the wood, its cottages and the shepherd's pen.
 
 Ground: forest_floor (64x64). Objects: tree_c, fern, thicket, woodpile. Structures:
-roof_thatch, roof_slate, wall_plaster, window_flowers, door_round, sheep_pen. Nell's jetty:
-dock_h, dock_h_shore, dock_rail and dock_rope.
+roof_thatch, roof_slate, wall_plaster, window_flowers, door_round, sheep_pen. Nell's jetty is
+in bridges.py.
 """
 import math
 import random
@@ -215,116 +215,6 @@ def sheep_pen():
             ('w', hurdle(0, 5))]
 
 
-# ---------- Nell's jetty on the pond ----------
-# A pier that runs east to west: boards laid along it, seen from above, a thin dark edge
-# and a narrow beam along its front. The north side has a hand rail on posts standing on the deck's edge; the
-# south side, in the water, piles with a rope slung between them. Both are fence pieces, so
-# they join along the pier and end on a post. On the bank the planks rest on a stone abutment.
-def planks(g, x0, x1):
-    """Boards seen from above, laid along the jetty: four boards of 3 rows, pale on top, a
-    dark seam under each, butt joints staggered with a nail either side; a thin dark edge
-    above and a narrow beam face below."""
-    r = random.Random(91)
-    for x in range(x0, x1 + 1):
-        g[0][x] = 'm'
-        for k in range(4):
-            y = 1 + 3 * k
-            butt = (5 + 7 * k) % 16
-            g[y][x], g[y + 1][x], g[y + 2][x] = 'n', 'n', 'U'
-            if x == butt:
-                g[y][x] = g[y + 1][x] = 'U'
-            elif abs(x - butt) == 1 and r.random() < .7:
-                g[y + 1][x] = 'u'                            # nails by the joint
-            elif r.random() < .06:
-                g[y][x] = 'Z'                                # a worn, sunlit patch
-        g[13][x], g[14][x] = 'U', 'm'
-        g[15][x] = '.'
-
-
-def dock_h():
-    g = grid(16, 16)
-    planks(g, 0, 15)
-    return [('base', g)]
-
-
-def stones(g, x0, x1, y0, y1, seed):
-    """A face of dressed stones, courses of 3 rows staggered, lit on top."""
-    r = random.Random(seed)
-    for cy in range(y0, y1 + 1, 3):
-        off = r.randrange(5)
-        for y in range(cy, min(cy + 3, y1 + 1)):
-            for x in range(x0, x1 + 1):
-                k = (x + off) % 5
-                row = y - cy
-                g[y][x] = '1' if k == 0 else ('4' if row == 0 else '3' if row == 1 else '2')
-                if row == 0 and k == 1:
-                    g[y][x] = '5'
-        if r.random() < .6:
-            g[cy][r.randint(x0, x1)] = 'j'                    # a fleck of moss
-
-
-def dock_h_shore():
-    """The landward end: the planks rest on a stone abutment, its top in flags, its face toward
-    the viewer in coursed stone."""
-    g = grid(16, 16)
-    planks(g, 0, 7)
-    for y in range(0, 12):
-        for x in range(8, 16):
-            flag = (x - 8) // 4 + (y // 4) * 2
-            edge = (x - 8) % 4 == 3 or y % 4 == 3
-            g[y][x] = '2' if edge else ('5' if (x + y) % 9 == 0 else '4' if flag % 3 else '3')
-    for y in range(0, 16):
-        g[y][8] = 'm'
-    stones(g, 9, 15, 12, 15, 7)
-    for x in range(8, 16):
-        g[0][x] = 'm'
-    for y in range(16):
-        g[y][15] = 'm' if y else g[y][15]
-    return [('base', g)]
-
-
-def dock_rail():
-    """North side: slim posts on the deck's edge and one thin hand rail across their tops."""
-    post = grid(16, 16)
-    post[6][6:10] = list('mmmm')
-    post[7][6:10] = list('mnUm')
-    for y in range(8, 16):
-        post[y][6:10] = list('mnum')
-
-    def rails(x0, x1):
-        g = grid(16, 16)
-        for x in range(x0, x1 + 1):
-            g[6][x], g[7][x], g[8][x] = 'm', 'n', 'm'
-        return g
-    return [('post', post), ('n', grid(16, 16)), ('e', rails(10, 15)), ('s', grid(16, 16)),
-            ('w', rails(0, 5))]
-
-
-def dock_rope():
-    """South side, in the water in front of the deck: piles with a rope slung between them."""
-    post = grid(16, 16)
-    for y in range(0, 11):
-        post[y][6:10] = list('mnUu')
-    post[0][6:10] = list('mmmm')
-    post[1][6:10] = list('mSnU')
-    post[11][5:11] = list('dmmmmd')
-    post[12][6:10] = list('dddd')
-    for y in range(0, 11):
-        post[y][10] = 'm'
-
-    def rope(x0, x1):
-        g = grid(16, 16)
-        for x in range(x0, x1 + 1):
-            t = (x - x0) / max(1, x1 - x0)
-            near = t if x0 > 8 else 1 - t                   # sag away from the pile
-            y = 2 + round(2 * math.sin(near * math.pi / 2))
-            g[y][x] = 'Z'
-            g[y + 1][x] = 'z'
-        return g
-    return [('post', post), ('n', grid(16, 16)), ('e', rope(11, 15)), ('s', grid(16, 16)),
-            ('w', rope(0, 5))]
-
-
 def sprites():
     return [
         (TERRAIN, sprite_text('forest_floor', P, P, [('base', forest_floor())],
@@ -346,12 +236,4 @@ def sprites():
                                  'Arched plank door in a stone frame; anchored like door.')),
         (STRUCTURES, sprite_text('sheep_pen', 16, 16, sheep_pen(),
                                  'Woven hurdles between stakes: frames post n e s w, like fence.')),
-        (TOWN, sprite_text('dock_h', 16, 16, dock_h(),
-                           'A jetty running east to west: pale boards laid along it, a thin dark edge.')),
-        (TOWN, sprite_text('dock_h_shore', 16, 16, dock_h_shore(),
-                           'its landward end: the planks rest on a stone abutment')),
-        (TOWN, sprite_text('dock_rail', 16, 16, dock_rail(),
-                           'Thin hand rail on slim posts, north of dock_h: frames post n e s w, like fence.')),
-        (TOWN, sprite_text('dock_rope', 16, 16, dock_rope(),
-                           'Piles in the water south of dock_h, a rope slung between: frames as fence.')),
     ]

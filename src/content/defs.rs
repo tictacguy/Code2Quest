@@ -706,6 +706,9 @@ pub struct TileDef {
     /// Roofs: the bottom row, the eave over the wall.
     #[serde(default)]
     pub eave: bool,
+    /// Roofs: the sprite of the chimney drawn on top (none: no chimney).
+    #[serde(default)]
+    pub chimney: Option<String>,
     /// Gives off light after dark and in dungeons: the radius in pixels.
     #[serde(default)]
     pub glow: Option<u8>,

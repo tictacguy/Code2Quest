@@ -721,86 +721,86 @@ ghhhhhhhhhGGGGGGGGGgggggggGggggK
 gGhhhhhhGGGGGGGGGGgggggggggggggK
 .KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
 
-# wooden bridge, crossing left to right
+# River bridge east-west: boards across, a log rail each side (tools/art/bridges.py).
 sprite bridge_h
 size 16 16
 frame base
 ................
-................
 mmmmmmmmmmmmmmmm
-uUUnuUUnuUUnuUUn
-uUUnuUUnuUUnuUUn
-uUUnuUUnuUUnuUUn
-uUUnuUUnuUUnuUUn
-uuUnuUUnuuUnuUUn
-uUnnuUUnuUnnuUUn
-uUUnuUUnuUUnuUUn
-uUUnuuUnuUUnuuUn
-uUUnuUnnuUUnuUnn
-unnnunnnunnnunnn
-mmmmmmmmmmmmmmmm
-aaaaaaaaaaaaaaaa
-................
+nnnnnnnnnnnnnnnn
+mmmmnnUummmm....
+nUUuqnUunnUummmm
+nnUunnUuqnUunnUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+nUUuqnUunnUuqnUu
+UUUUnUUuqnUunnUu
+UUUUUUUuUUUUUUUU
+uuuuuuUuuuuuuuuu
+aaaaaaUuaaaaaaaa
+a.a.a.Uua.a.a.a.
+.a.a.DUuDa.a.a.a
 
-# wooden bridge, crossing top to bottom
+# River bridge north-south: boards across, a log rail each side.
 sprite bridge_v
 size 16 16
 frame base
-..muuuuuuuuuuma.
-..mUUUUuUUUUnma.
-..mUUUUUnUUUnma.
-..mnnnnnnnnnnma.
-..muuuuuuuuuuma.
-..mUUUUUUUuUnma.
-..mUUUUUUUUnnma.
-..mnnnnnnnnnnma.
-..muuuuuuuuuuma.
-..mUUUUuUUUUnma.
-..mUUUUUnUUUnma.
-..mnnnnnnnnnnma.
-..muuuuuuuuuuma.
-..mUUUUUUUuUnma.
-..mUUUUUUUUnnma.
-..mnnnnnnnnnnma.
+mnUnnnnqnnnnqnUm
+mnUUnnnnUnnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+muUqnnqnqnnnnnum
+mnUnUnnnnUnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+mnUnqnnqnqnnqnUm
+mnUnnnnnnnUnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+muUqnqnnqnqnnnum
+mnUnnnnnnnnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
 
-# north end of a bridge_v: the first planks on the bank, between two posts
+# Its north end on the bank: a sill beam, the rails end on posts.
 sprite bridge_v_n
 size 16 16
 frame base
 ................
 ................
 ................
-................
-................
-................
-................
-..mmmmmmmmmmmm..
-..muuuuuuuuuum..
-..mUUUUuUUUUnm..
-..mUUUUUnUUUnm..
-mmmmnnnnnnnnmmmm
-muUmuuuuuuuumuUm
-mUnmUUUUUUuUmUnm
-mmmmUUUUUUUnmmmm
-..mnnnnnnnnnnm..
+mqm..........mqm
+mnu..........nUm
+mnu..........nUm
+mnuuuuuuuuuuunUm
+mnuuuuuuuuuuunUm
+mnUnqnnqnqnnqnUm
+mnUnnnnnnnUnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+muUqnqnnqnqnnnum
+mnUnnnnnnnnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
 
-# south end of a bridge_v: the last planks on the bank, between two posts
+# Its south end on the bank.
 sprite bridge_v_s
 size 16 16
 frame base
-..muuuuuuuuuum..
-mmmmUUUuUUUUmmmm
-muUmUUUUnUUUmuUm
-mUnmnnnnnnnnmUnm
-mmmmuuuuuuuummmm
-..mUUUUUUUuUnm..
-..mUUUUUUUUnnm..
-..mnnnnnnnnnnm..
-..mmmmmmmmmmmm..
-................
-................
-................
-................
+mnUnnnnqnnnnqnUm
+mnUUnnnnUnnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+muUqnnqnqnnnnnum
+mnUnUnnnnUnnnnUm
+mnUUUUUUUUUUUnUm
+mnUuuuuuuuuuunUm
+mqmnqnnqnqnnqmqm
+mnuuuuuuuuuuunUm
+mnu..........nUm
+mnu..........nUm
+mnu..........nUm
 ................
 ................
 ................

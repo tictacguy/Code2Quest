@@ -4,7 +4,7 @@ pieces, stairs up and down, an occupied bed, and the Warmwell's bath (six pieces
 the VITA rune), a towel rack and the Lantern Stone in its niche.
 
 Base palette, tinted outlines (m), as the rest of the interiors. Standard library only."""
-from common import sprite_text
+from common import grid, sprite_text
 from shapes import Canvas
 
 TOWN = 'assets/sprites/tiles/town.sprite'
@@ -182,42 +182,65 @@ LECTERN = [
     "..mmmmmmmmmmmm..",
 ]
 
-STAIRS_UP = [
-    "mmmmmmmmmmmmmmmm",
-    "m1111111111111um",
-    "mXXXXXXXXXXXXXum",
-    "mzzzzzzzzzzzzzum",
-    "m2222222222222um",
-    "mXXXXXXXXXXXXXum",
-    "mzzzzzzzzzzzzzum",
-    "m3333333333333um",
-    "mXZZZZZZZZZZZXum",
-    "mzzzzzzzzzzzzzum",
-    "mZZZZZZZZZZZZZum",
-    "mXZZZZZZZZZZZXum",
-    "mzzzzzzzzzzzzzum",
-    "mZZZZZZZZZZZZZXm",
-    "mXXXXXXXXXXXXXXm",
-    "mmmmmmmmmmmmmmmm",
-]
-STAIRS_DOWN = [
-    "mmmmmmmmmmmmmmmm",
-    "mZZZZZZZZZZZZZXm",
-    "mXXXXXXXXXXXXXzm",
-    "mm1mmmmmmmmmmm1m",
-    "m1ZZZZZZZZZZZXzm",
-    "m1zzzzzzzzzzzzzm",
-    "m11XXXXXXXXXXzzm",
-    "m11zzzzzzzzzzz1m",
-    "m111XXXXXXXXz11m",
-    "m111zzzzzzzz111m",
-    "m1111XXXXXXz111m",
-    "m1111zzzzzz1111m",
-    "m11111mmmmm1111m",
-    "m11111111111111m",
-    "m11111111111111m",
-    "mmmmmmmmmmmmmmmm",
-]
+def stairs_up():
+    """16x32 on the floor row against the back wall, rising into the wall row: a flight of oak
+    steps going up through an opening, each tread lit at its nose with the riser below in
+    shade, narrowing as they climb, a hand rail on the right, warm light from the floor above."""
+    g = grid(16, 32)
+    for y in range(32):                                   # the opening: dark at the top, the wall's edge
+        for x in range(16):
+            g[y][x] = 'm' if x in (0, 15) else 'K'
+    step = 0
+    for top in range(28, 0, -4):                          # one step every 4 rows, from the floor up
+        inset = (28 - top) // 8                            # narrower as they climb
+        x0, x1 = 1 + inset, 12 - inset
+        for x in range(x0, x1 + 1):
+            g[top][x] = 'q' if x < x0 + 3 else 'n'         # the nose, lit
+            g[top + 1][x] = 'n'
+            g[top + 2][x] = 'U'                            # the riser, in shade
+            g[top + 3][x] = 'u' if (x + top) % 2 else 'U'
+        g[top + 1][x0] = g[top + 2][x0] = 'U'
+        step += 1
+    for y in range(0, 32):                                # the hand rail and its balusters, on the right
+        g[y][13] = 'm'
+        g[y][14] = 'n' if y % 6 else 'q'
+        if y % 6 == 0:
+            g[y][13] = 'U'
+    for y in range(0, 9):                                 # light from the floor above, falling down the flight
+        for x in range(2, 12):
+            if (x + y) % 2 == 0 or y < 3:
+                g[y][x] = 'L' if y < 2 else 'Y' if y < 5 else ('y' if g[y][x] == 'K' else g[y][x])
+    for x in range(16):
+        g[31][x] = 'm'
+    return g
+
+
+def stairs_down():
+    """A stairwell in the floor: four steps going down, each narrower and darker than the one
+    above, the last lost in the dark, between two rails on oak posts."""
+    g = grid(16, 16)
+    for y in range(16):
+        for x in range(16):
+            g[y][x] = '1' if y < 13 else 'K'               # the well's side walls, then the dark
+    steps = [('E', 'Z', 'z'), ('Z', 'X', 'U'), ('X', 'z', 'u'), ('z', 'U', 'K')]
+    for k, (nose, tread, riser) in enumerate(steps):
+        top = 1 + 3 * k
+        for x in range(2 + k, 14 - k):
+            g[top][x], g[top + 1][x], g[top + 2][x] = nose, tread, riser
+        g[top + 1][2 + k] = g[top + 2][2 + k] = 'm'           # a dark edge where the step meets the wall
+        g[top + 1][13 - k] = g[top + 2][13 - k] = 'm'
+    for y in range(16):                                   # the rails, lit on the left
+        g[y][0], g[y][1] = 'm', 'n'
+        g[y][14], g[y][15] = 'U', 'm'
+    for y in (0, 7, 14):                                  # posts
+        g[y][1], g[y][14] = 'q', 'n'
+    for x in range(2, 14):
+        g[0][x] = 'm'                                     # the floor's edge, where the flight starts
+    for x in range(16):
+        g[15][x] = 'm'
+    return g
+
+
 
 BED = [
     "..mm........mm..",
@@ -392,8 +415,8 @@ def sprites():
         (TOWN, sprite_text('desk', 16, 16, [('base', DESK)])),
         (TOWN, sprite_text('anvil', 16, 16, [('base', ANVIL)])),
         (TOWN, sprite_text('lectern', 16, 16, [('base', LECTERN)])),
-        (TOWN, sprite_text('stairs_wood_up', 16, 16, [('base', STAIRS_UP)])),
-        (TOWN, sprite_text('stairs_wood_down', 16, 16, [('base', STAIRS_DOWN)])),
+        (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),
+        (TOWN, sprite_text('stairs_wood_down', 16, 16, [('base', stairs_down())], 'A stairwell in the floor with a rail round it.')),
         (TOWN, sprite_text('bed_asleep', 16, 16, [('f0', bed_asleep(False)), ('f1', bed_asleep(True))])),
         (TOWN, sprite_text('towel_rack', 16, 16, [('base', TOWEL_RACK)])),
         (TOWN, sprite_text('niche_lantern', 16, 16, [('base', NICHE)])),

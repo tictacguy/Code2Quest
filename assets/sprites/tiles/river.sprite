@@ -165,26 +165,26 @@ cCWCBBcWCcBBcCWc
 BCWccBcCCcBBcCWc
 cCCCcbBCWBBBcCWc
 
-# a floating walkway: planks lashed across two ropes, water between them
+# Loose boards afloat, each with its shadow.
 sprite plank_float
 size 16 16
 frame base
-.nnnnnnnnnnnnn..
-nUUyUUUUUUUyUUu.
-uuuyuuuuuuuyuuu.
-...y.......y....
-..nnnnnnnnnnnnn.
-.nUyUUUUuUUyUUUu
-.uuyuuuuuuuyuuuu
-...y.......y....
-nnnnnnnnnnnnnn..
-UUUyUUUUUUUyUUu.
-uuuyuuuuuuuyuuu.
-...y.......y....
-.nnnnnnnnnnnnnn.
-nUUyUUUuUUUyUUUu
-uuuyuuuuuuuyuuuu
-...y.......y....
+................
+................
+mmmmmmmmmmmmmm..
+mnnnnqnnnnqnnm..
+mnnnnnnnnnnnnm..
+mUUUUUUUUUUUUm..
+..a.a.a.a.a.a...
+...mmmmmmmmmmmmm
+...mnqnnqnqnnqnq
+...mnnnnnnnnnnnn
+...mUUUUUUUUUUUU
+.....a.a.a.a.a.a
+mmmmmmmmmmmm....
+mqnqnnqnqnnm....
+mnnnUnnnnUnm....
+mUUUUUUUUUUm....
 
 # a flat river barge seen from above: deck planks, crates at the stern, rope at the bow
 sprite barge
