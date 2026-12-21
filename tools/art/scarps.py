@@ -1,38 +1,53 @@
-"""Scarps: the edges of raised ground, for maps on more than one level (Saltmere's terraces,
-Thornwick's slopes, the Vale). One set of pieces in two skins, `earth` (soil under grass) and
-`rock` (the cliff's rounded stones), named scarp_<skin>_<piece>. Light from the top left.
+"""Scarps: the edges of raised ground, for maps on more than one level (Saltmere's headland,
+Thornwick's slopes, the Vale). One set of pieces in two skins, named scarp_<skin>_<piece>:
+`earth`, soil under grass, for meadows and hills, and `rock`, a cliff of brown earth with beds
+of dark rock, for headlands and sea cliffs. An edge takes the material of its ground: earth in
+a meadow, rock only on a headland or over the sea, never stone on sand. Light from the top left.
 
-A level is a block of grass cells. Its edges are drawn like this:
+A level is a block of grass cells, one height above the ground around it. A level's face is
+one row high (s) or, on a tall level, two (s_tall over s_low). Levels stack into tiers: a
+level's face can stand on another level's grass, even on the row right under that level's own
+face. The pieces, and where each goes (a cell is "lower" when its level is lower):
 
-  s          the face below the level's south edge: a ground tile on the row under the level,
-             64 wide so the engine draws it by world pixel and it never repeats every tile.
-             The level's grass lips over its top. Blocks.
-  n, w, e    the rim on the level's own edge cells, north, west and east: transparent over the
-             grass. Block.
-  nw, ne     the level's outer corners on the north, on its corner cells, cut on the
-             diagonal. Block.
-  in_nw, in_ne   inner corners on the north: on a level cell whose only lower neighbour is the
-             one on that diagonal. The diagonal's small triangle, joining the rims; walkable.
-             A level edge that steps one cell at a time (corner, inner corner, corner, ...)
-             draws as one straight diagonal.
-  sw_rim, se_rim   the level's south corners, on its corner cells (a lower neighbour to the
-             west or east, and the face under it): cut on the diagonal, the rim along it and the
-             top of a sloping face. Block.
-  in_sw_rim, in_se_rim   on a level cell whose only lower neighbour is the one to the
-             south-west (south-east), beside such a corner: the rim's end. Walkable.
-  sw, se     over the face's end cells, under those corners: the rest of the sloping face,
-             the lower ground below it. Block. A level edge stepping one cell at a time down
-             to the south-west (sw_rim, sw, sw_rim, sw, ...) draws as one straight sloping face.
-  in_sw, in_se   drawn over a face cell whose west (east) neighbour is the level, where the
-             face meets a level that comes further south: the crease in the corner. Block.
-  stairs     steps cut into the face, a ground tile on the face's row, walkable;
-  stairs_l, stairs_r   the same two tiles wide.
+On the level's own cells:
+  n, w, e        the rim where the cell above, to the left or to the right is lower. Thin on
+                 the north, a bank on the sides. Block.
+  nw, ne         outer corners on the north (lower above and to that side): cut on the
+                 diagonal. Block.
+  in_nw, in_ne   a cell whose only lower neighbour is the one up and to that side: the small
+                 triangle that joins two rims into one diagonal. Walkable.
+  sw_rim, se_rim south corners (lower to that side and below, not above): the rim along the
+                 diagonal and the top of a sloping face. Block.
+  in_sw_rim, in_se_rim   a cell whose only lower neighbour is the one down and to that side,
+                 beside such a corner: the end of the rim. Walkable. Without it a sloping edge
+                 breaks into steps.
 
+On the row under the level (the face):
+  s              the face of a short level: a ground tile, 64 wide so it never repeats every
+                 tile. The level's grass lips over its top. Blocks.
+  s_tall, s_low  a tall level's face: s_tall on the first row, s_low on the second. Block.
+  sw, se         a short level's face under a south corner, where the face ends: the rest of
+                 the sloping face, the lower ground below it. Block. A level edge stepping one
+                 cell at a time down to the south-west (sw_rim, sw, sw_rim, sw, ...) draws as
+                 one straight sloping face.
+  sw_mid, sw_low, se_mid, se_low   the same for a tall level: _mid on the first row, _low on
+                 the second.
+  in_sw, in_se   a short level's face whose west (east) neighbour is the level itself, where
+                 the face meets a level that comes further south: the crease. Block.
+  stairs         steps cut into the face, walkable; stairs_l, stairs_r the same two tiles
+                 wide. On a tall level, the same piece on both rows.
+
+Under the face:
   scarp_shade, scarp_shade_sand   the shade a face casts on the row under it, on grass or on
-             sand: floors, walkable, for every cell under a face (not under stairs).
+                 sand: floors, walkable. Only under s and s_low, not under stairs or the
+                 sloping ends (sw, se, in_sw, in_se and their _mid/_low), which carry their own.
+  scarp_shade_e  on plain grass right of an `e` rim (that piece only): the shade of the bank.
+  scarp_surf     (tools/art/coast.py) on the water under a face that stands in the sea: foam
+                 and fallen boulders.
 
-Levels stack: a level's face can sit on another level's grass, even on the row right under
-that level's own face. Standard library only."""
+Edges at other angles need no other pieces: 45 degrees is a step of one cell a row, a gentler
+slope is straight runs between single steps. Standard library only."""
+
 import math
 
 import scenery
