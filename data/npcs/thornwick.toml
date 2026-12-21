@@ -830,8 +830,14 @@ talk = [
 
 [npc.nodes.heal]
 say = [
-  ["Sit, traveller, and let the water work. The Warmwell mends what the road breaks. A few coins, if you can spare them."],
-  ["Hurt? Poisoned? Worse? Sit. Let's see what VITA can do."],
+  [
+    "The Warmwell doesn't close cuts, traveller. For those, a bed at the inn.",
+    "But if one of your companions has fallen, bring them here. The water can stand them back on their feet, and draw out poison too. A few coins for the lamps.",
+  ],
+  [
+    "Scraped knees aren't my work. Fallen friends are.",
+    "If someone who travels with you went down out there, I can bring them back. Poison too. Let's see who needs it.",
+  ],
 ]
 do = ["chapel:2"]
 
