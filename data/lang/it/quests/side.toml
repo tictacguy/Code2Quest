@@ -2,7 +2,7 @@
 [[quest]]
 id = "tidewright_pages"
 title = "Le pagine del Leggimaree"
-description = "Nell ha conservato per quarant'anni una pagina del diario del Leggimaree. Le altre sono sparse per la Valle. Portagliele tutte e sei."
+description = "Nell ha conservato per venticinque anni una pagina del diario del Leggimaree. Le altre sono sparse per la Valle. Portagliele tutte e sei."
 objectives = [
   { id = "p1", text = "Pagina I" },
   { id = "p2", text = "Pagina II" },

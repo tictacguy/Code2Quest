@@ -14,7 +14,7 @@ description = "Una mente curiosa. Impara più rune di chiunque e le trasforma in
 [[class]]
 id = "priest"
 name = "Guaritore"
-role = "Guaritore"
+role = "Mano che risana"
 description = "Un cuore premuroso. Con la Saggezza più alta cura e protegge il gruppo con le rune della vita e della luce, e quando serve impugna la mazza."
 
 [[class]]

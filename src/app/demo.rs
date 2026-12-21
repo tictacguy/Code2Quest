@@ -60,10 +60,16 @@ fn first_map(ctx: &Ctx, kind: crate::content::MapKind) -> Option<String> {
         .values()
         .filter(|m| m.def.kind == kind)
         .collect();
-    // Generated floors first (dungeons), then the largest map.
+    // Generated floors first (dungeons), then, for a town, the one with the most people (the
+    // village is where people are, not the largest island), then the largest map.
+    let people = |m: &crate::content::MapData| match kind {
+        crate::content::MapKind::Town => m.def.npcs.len(),
+        _ => 0,
+    };
     maps.sort_by_key(|m| {
         (
             m.def.generator.is_none(),
+            std::cmp::Reverse(people(m)),
             std::cmp::Reverse(m.width * m.height),
             m.def.id.clone(),
         )

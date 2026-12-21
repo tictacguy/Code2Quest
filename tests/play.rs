@@ -63,6 +63,9 @@ fn settle(app: &mut App) {
             "explore" => {}
             // Dialogue moves on, and a random encounter is fought with the first command.
             "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
+            // The opening asks for the hero inside its frames: every default, and the name
+            // field takes typed text, so it needs a real Enter key.
+            "create" => app.key(KeyEvent::from(KeyCode::Enter)),
             other => panic!("unexpected screen while settling: {other}"),
         }
         ticks(app, 4);
@@ -226,8 +229,153 @@ fn enter(app: &mut App, to: &str) {
     assert_eq!(app.session.as_ref().unwrap().g.map, to);
 }
 
+/// Walk beside a tile, face it and press Confirm, then read through what it says.
+fn use_at(app: &mut App, t: (i32, i32)) {
+    let beside = [
+        (t.0, t.1 + 1),
+        (t.0, t.1 - 1),
+        (t.0 - 1, t.1),
+        (t.0 + 1, t.1),
+    ];
+    assert!(walk_to(app, &beside), "no way to {t:?}");
+    let (x, y) = pos(app);
+    let d = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+        .into_iter()
+        .find(|d| (x + d.delta().0, y + d.delta().1) == t)
+        .unwrap();
+    app.press(act_for(d));
+    ticks(app, 2);
+    app.press(Act::Confirm);
+    ticks(app, 2);
+    settle(app);
+}
+
+/// Walk to a tile on the edge of the map and step off it.
+fn leave_by(app: &mut App, edge: (i32, i32), d: Act) {
+    assert!(walk_to(app, &[edge]), "no way to {edge:?}");
+    app.press(d);
+    ticks(app, 8);
+    settle(app);
+}
+
+/// Game minutes since day 1.
+fn minute(app: &App) -> u64 {
+    app.session.as_ref().unwrap().g.time.0
+}
+
+/// Whether the hero still wears the plain sprite rather than their class's clothes.
+fn plain(app: &App) -> bool {
+    app.session.as_ref().unwrap().g.party[0].sprite == code2quest::content::HERO_SPRITE
+}
+
+/// Whether game time moves while the party stands on the map.
+fn clock_runs(app: &mut App) -> bool {
+    let before = minute(app);
+    ticks(app, 600);
+    minute(app) > before
+}
+
 fn flag(app: &App, f: &str) -> bool {
     app.session.as_ref().unwrap().g.flags.contains(f)
+}
+
+/// The day on Saltmere, from anywhere on the island to the boat: the visits, Gran sending the
+/// hero to bed, the night, and Grandpa's room, which holds the hero until the wardrobe.
+fn the_island_day(app: &mut App) {
+    enter(app, "lighthouse");
+    talk_to(app, "mother");
+    // Gran's first chat leaves the party with her three runes and their codex pages, and names
+    // only the runes it did not know: a new game learned them all in the opening frames.
+    let s = app.session.as_mut().unwrap();
+    let knew = s.g.runes.len();
+    s.log.clear();
+    talk_to(app, "gran");
+    let s = app.session.as_ref().unwrap();
+    let learned = s
+        .log
+        .iter()
+        .filter(|l| l.starts_with("You learned the rune"))
+        .count();
+    assert_eq!(learned, 3 - knew, "{:?}", s.log);
+    for r in ["ignis", "aqua", "vita"] {
+        assert!(s.g.runes.contains(r), "{r} after Gran");
+    }
+    for l in ["first_runes", "saltmere"] {
+        assert!(s.g.lore.contains(l), "codex {l} after Gran");
+    }
+    assert!(!flag(app, "bedtime"), "not before the day's visits");
+    leave_by(app, (4, 6), Act::Down);
+    talk_to(app, "father");
+    use_at(app, (15, 24));
+    enter(app, "lighthouse");
+    talk_to(app, "gran");
+    assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
+    assert!(clock_runs(app), "the clock runs from bedtime");
+
+    enter(app, "lighthouse_upstairs");
+    use_at(app, (1, 4));
+    assert!(flag(app, "massacre"));
+    assert!(walk_to(app, &[(5, 3)]));
+    settle(app);
+    enter(app, "lighthouse_attic");
+    walk_to(app, &[(7, 3)]);
+    settle(app);
+    assert_eq!(pos(app), (5, 3), "not out before the wardrobe");
+    assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
+    use_at(app, (3, 2));
+    walk_to(app, &[(7, 3)]);
+    settle(app);
+    assert!(flag(app, "take_boat"));
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        (s.g.map.as_str(), s.g.x, s.g.y),
+        ("lighthouse_upstairs", 5, 3)
+    );
+    assert!(!plain(app), "Grandpa's clothes");
+}
+
+/// Every chest on the island, the hidden ones in the lighthouse's furniture too, opens from
+/// where the party can stand and gives what the map says.
+#[test]
+fn every_chest_and_cupboard_on_the_island_opens() {
+    let dir = TempDir::new("chests");
+    let mut app = boot(&dir);
+    app.press(Act::Confirm);
+    settle(&mut app);
+    for (map, start) in [
+        ("lighthouse_upstairs", (2, 4)),
+        ("lighthouse", (4, 5)),
+        ("saltmere", (62, 18)),
+    ] {
+        app.warp(map, start.0, start.1);
+        settle(&mut app);
+        let chests = app.ctx.content.map(map).def.chests.clone();
+        assert!(!chests.is_empty(), "{map} has chests");
+        for c in chests {
+            let (gold, items) = {
+                let g = &app.session.as_ref().unwrap().g;
+                (g.gold, g.inventory.clone())
+            };
+            use_at(&mut app, c.at);
+            let g = &app.session.as_ref().unwrap().g;
+            assert!(
+                g.chests.contains(&c.id),
+                "{map}: {} at {:?} stays shut",
+                c.id,
+                c.at
+            );
+            assert_eq!(g.gold, gold + c.gold, "{}: its gold", c.id);
+            if let Some(i) = &c.item {
+                let had = items.get(i).copied().unwrap_or(0);
+                assert_eq!(
+                    g.inventory.get(i).copied(),
+                    Some(had + 1),
+                    "{}: its {i}",
+                    c.id
+                );
+            }
+        }
+    }
 }
 
 #[test]
@@ -236,29 +384,28 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     let mut app = boot(&dir);
     assert_eq!(top(&app), "title");
 
-    // A new hero, taking every default the creation screen offers.
-    let c = title::Create::new(&app);
-    app.stack = vec![Mode::Create(Box::new(c))];
-    // The name field takes typed text, so it needs a real Enter key.
-    app.key(KeyEvent::from(KeyCode::Enter));
-    for _ in 0..40 {
-        if top(&app) != "create" {
-            break;
-        }
-        app.press(Act::Confirm);
-        ticks(&mut app, 2);
-    }
-    assert_ne!(top(&app), "create", "creation finishes");
+    // A new game from the title: the opening makes the hero inside its frames, taking every
+    // default the creator offers.
+    app.press(Act::Confirm);
     settle(&mut app);
-    assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere");
+    assert_ne!(top(&app), "create", "creation finishes");
+    assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Leaving too early is refused...
-    assert!(!flag(&app, "gran_blessing"));
-    talk_to(&mut app, "gran_ottilie");
-    assert!(flag(&app, "gran_blessing"), "Gran gives her blessing");
+    // Gran taught the three runes in the opening frames. On the island the clock waits for
+    // bedtime, and the hero wears plain clothes until Grandpa's wardrobe.
+    assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
+    assert!(!clock_runs(&mut app), "the clock waits for bedtime");
+    assert!(plain(&app), "plain clothes at first");
+    // Bed is refused until Gran sends the hero there.
+    use_at(&mut app, (1, 4));
+    assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
+    the_island_day(&mut app);
 
-    // ...and with her blessing, the shore path brings the surge and a new land.
-    assert!(walk_to(&mut app, &[(8, 13)]), "the shore path is reachable");
+    // Grandpa's boat takes the hero east, to a new land.
+    enter(&mut app, "lighthouse");
+    leave_by(&mut app, (4, 6), Act::Down);
+    enter(&mut app, "boathouse");
+    use_at(&mut app, (4, 3));
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
     assert_eq!(
@@ -273,7 +420,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "vale");
     assert!(
         flag(&app, "woke_in_vale"),
-        "the waking scene played after the warp"
+        "the arrival scene played after the warp"
     );
 
     // Into the village, through Elder Hal's door, and the main quest begins.
@@ -376,18 +523,61 @@ impl Provider for Fake {
     }
 }
 
+#[test]
+fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
+    // Saves from 0.1.2, halfway through the old prologue: on the village's layout, in its
+    // square, having met people who no longer live on the island and none of the family, and
+    // with none of the new day's flags. One has Ottilie's blessing and her three runes, the
+    // other was saved before it and knows none.
+    for blessed in [true, false] {
+        let dir = TempDir::new(if blessed { "old-blessed" } else { "old-early" });
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.layout = 1;
+        g.map = "saltmere".into();
+        (g.x, g.y) = (11, 5);
+        g.last_inn = ("saltmere".into(), 11, 5);
+        g.flags.clear();
+        g.runes.clear();
+        g.lore.clear();
+        if blessed {
+            g.flags.insert("gran_blessing".into());
+            g.runes = ["ignis", "aqua", "vita"].map(String::from).into();
+        }
+        g.world.npcs.clear();
+        for id in ["gran_ottilie", "tobin", "pim"] {
+            let n = g.world.npcs.entry(id.into()).or_default();
+            (n.met, n.talks) = (true, 2);
+        }
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        drop(app);
+
+        let mut app = boot(&dir);
+        title::load(&mut app, 1).expect("the old save loads");
+        // The title screen hands over to the map the way its own key handler would.
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        settle(&mut app);
+        let s = app.session.as_ref().unwrap();
+        assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
+        assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
+        assert_eq!(s.g.layout, 2);
+        assert!(
+            !s.g.world.npcs.contains_key("gran"),
+            "the family is not met yet"
+        );
+        // Saved before the island's flags existed: its clock runs and it keeps its clothes.
+        assert!(!plain(&app), "a save keeps its class's clothes");
+        assert!(clock_runs(&mut app), "a save's clock runs");
+        the_island_day(&mut app);
+    }
+}
+
 fn new_game(dir: &TempDir) -> App {
     let mut app = boot(dir);
-    let c = title::Create::new(&app);
-    app.stack = vec![Mode::Create(Box::new(c))];
-    app.key(KeyEvent::from(KeyCode::Enter));
-    for _ in 0..40 {
-        if top(&app) != "create" {
-            break;
-        }
-        app.press(Act::Confirm);
-        ticks(&mut app, 2);
-    }
+    assert_eq!(top(&app), "title");
+    app.press(Act::Confirm);
     settle(&mut app);
     app
 }
@@ -454,9 +644,12 @@ fn read_through(app: &mut App, max_frames: u32) -> String {
 fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
     let dir = TempDir::new("ai");
     let mut app = new_game(&dir);
-    // Pim only ever makes small talk, so the model is asked for one more line.
+    // Past her news for the day Mum only makes small talk, so the model is asked for one
+    // more line.
+    enter(&mut app, "lighthouse");
+    talk_to(&mut app, "mother");
     with_fake(&mut app, "The gulls taught me that one.", 0, 5);
-    talk_to_open(&mut app, "pim");
+    talk_to_open(&mut app, "mother");
     let seen = read_through(&mut app, 400);
     assert!(
         seen.contains("The gulls taught me"),
@@ -465,7 +658,7 @@ fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
 
     // A model slower than the wait: the talk ends on its own with the written lines.
     with_fake(&mut app, "Too late to be heard.", 5_000, 1);
-    talk_to_open(&mut app, "pim");
+    talk_to_open(&mut app, "mother");
     let start = std::time::Instant::now();
     // Written lines are read with a key; the wait for the model is never touched, so the
     // window has to give up on its own after one second (30 frames).
