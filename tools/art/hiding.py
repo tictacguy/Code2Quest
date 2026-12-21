@@ -50,8 +50,9 @@ def tree_hollow(full):
                 c.put(x, y, {'0': '9', '9': '8', '8': '7'}[k])
                 c.put(x + 1, y, {'0': '9', '9': '8', '8': '7'}[k])
     for y in range(17, 40):                                                  # the thick old trunk, flaring at the foot
-        flare = max(0, y - 33) * 1.2
-        x0, x1 = 10 - flare, 22 + flare
+        d = max(0, y - 32)
+        x0 = 10 - d * 1.5 - (1 if y >= 37 else 0)                           # roots: one spreads wide on the left,
+        x1 = 22 + d * 0.6 + (2 if y >= 38 else 0)                            # a short one and a knuckle on the right
         for x in range(int(x0), int(math.ceil(x1))):
             t = (x - x0) / max(1, x1 - x0)
             c.put(x, y, 'n' if t < .25 else 'U' if t < .7 else 'u')
@@ -67,7 +68,7 @@ def tree_hollow(full):
                 c.put(x - 1, y, 'Z')
     if full:
         pouch(c, 15, 31)
-    for x, y in ((11, 38), (20, 37), (23, 39)):                              # roots
+    for x, y in ((6, 38), (11, 37), (20, 37), (24, 39), (25, 39)):           # root furrows
         c.put(x, y, 'u')
     return c
 
