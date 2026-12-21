@@ -192,8 +192,9 @@ def pond():
 
 
 def river():
-    """Fresh running water: the pond's teal and green, a little brighter, with streaks of current
-    that slide along and a few sparkles. Its tile draws a bank of mud and grass round it."""
+    """Fresh running water: the pond's dark teal, deeper water as a light dither so no blot
+    repeats, streaks of current that slide along and a few sparkles. Its tile draws a bank of
+    mud round it."""
     depth = fbm(P, 53, ((32, .5), (16, .35), (8, .15)))
     rs = random.Random(43)
     streaks = [(rs.randrange(P), rs.randrange(P), rs.choice([4, 5, 6, 7])) for _ in range(18)]
@@ -202,12 +203,15 @@ def river():
         g = grid(P, P)
         for y in range(P):
             for x in range(P):
-                g[y][x] = ramp_pick(depth(x, y), x, y, [0.35, 0.6], 'taA', 0.08)
+                v = depth(x, y)
+                c = 't'
+                if v > 0.55 and bayer(x, y) < (v - 0.55) * 2:
+                    c = 'a'                                       # deeper water, a light dither
+                g[y][x] = c
         for (sx, sy, w) in streaks:
             ox = sx + f * 2
             for dx in range(w):
-                g[sy][(ox + dx) % P] = 'd' if dx in (1, w - 2) else 'A'
-                g[(sy + 1) % P][(ox + dx) % P] = 't' if 0 < dx < w - 1 else g[(sy + 1) % P][(ox + dx) % P]
+                g[sy][(ox + dx) % P] = 'A' if dx in (1, w - 2) else 'a'
         for (sx, sy, _) in streaks[:4]:
             g[(sy + 11) % P][(sx + 5 + f * 2) % P] = 'D'
         frames.append((f'f{f}', g))
@@ -215,7 +219,8 @@ def river():
 
 
 def river_mouth():
-    """Where a river meets the sea: fresh and salt water mixed in streaks, a little foam."""
+    """Where a river meets the sea: the river's teal and the sea's blue mixed in a dither, a
+    little broken water. Its tile lies above both with no bank, so it runs into each."""
     mix_ = fbm(P, 59, ((32, .5), (16, .3), (8, .2)))
     rf = random.Random(61)
     foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5])) for _ in range(12)]
@@ -224,10 +229,11 @@ def river_mouth():
         g = grid(P, P)
         for y in range(P):
             for x in range(P):
-                g[y][x] = ramp_pick(mix_(x + f, y), x, y, [0.3, 0.5, 0.7], 'tAad', 0.1)
+                v = mix_(x + f, y)
+                g[y][x] = 'a' if bayer(x, y) < 0.35 + (v - 0.5) * 0.5 else 't'   # river and sea, mixed
         for (fx, fy, w) in foam:
             for dx in range(w):
-                g[fy][(fx + dx + f) % P] = 'D' if dx % 2 == 0 else 'd'
+                g[fy][(fx + dx + f) % P] = 'A' if dx % 2 == 0 else 'a'
         frames.append((f'f{f}', g))
     return frames
 

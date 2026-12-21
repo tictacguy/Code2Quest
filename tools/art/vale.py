@@ -135,8 +135,10 @@ def mountains(w, h, peaks, seed):
                 c = '2' if side < 0 else '1'
             if y < snowline or (gully and y < snowline + 10):
                 c = 'W' if side < 0 and v > 0.35 else '5' if side < 0 or v > 0.5 else '4'
-            if y > foot + 5:
+            if y > foot + 5 and y < h - 7:
                 c = 'i'                                           # the wood behind the crowns
+            elif y >= h - 7:
+                c = '.'
             if y >= h - 2 and speck(x, y, seed + 9) > 0.4:
                 c = '.'
             g[y][x] = c
@@ -144,12 +146,12 @@ def mountains(w, h, peaks, seed):
     x = -4
     while x < w + 4:
         rx, ry = r.uniform(5, 8), r.uniform(4, 6)
-        cy = foot + r.uniform(2, 8)
+        cy = h - ry - 1 - r.uniform(0, 5)                         # crowns at different heights, round below
         for y in range(int(cy - ry) - 1, h):
             for xx in range(int(x - rx) - 1, int(x + rx) + 2):
                 if 0 <= xx < w and 0 <= y < h:
                     d = ((xx - x) / rx) ** 2 + ((y - cy) / ry) ** 2
-                    if d <= 1 or (y > cy and abs(xx - x) <= rx * 0.9 and y < h - 1):
+                    if d <= 1:
                         lit_ = (xx - x) + (y - cy) < -2
                         g[y][xx] = 'j' if lit_ and d < 0.6 else 'I' if d < 0.85 or y > cy else 'i'
         x += r.uniform(6, 10)

@@ -3294,7 +3294,7 @@ ground = "scarp_rock_s"
 # The wreck and the mountains are drawn whole and stood on the middle of their front row, like
 # the buildings, with `block` on the rest of their foot; the wreck's own tile does not walk.
 # The river is fresh water like the pond (its tile draws a bank of mud round it); the river
-# mouth goes where it meets the sea. Fords and the long bridge are floors over the river.
+# mouth goes where it meets the sea, above both and with no bank, so it runs into each. Fords and the long bridge are floors over the river.
 
 [[tile]]
 id = "wreck"
@@ -3365,7 +3365,7 @@ glyph = "~"
 color = "water-2"
 water = true
 layer = "ground"
-priority = 1
+priority = 7
 blend = true
 
 [[tile]]
