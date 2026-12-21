@@ -226,6 +226,35 @@ fn enter(app: &mut App, to: &str) {
     assert_eq!(app.session.as_ref().unwrap().g.map, to);
 }
 
+/// Walk beside a tile, face it and press Confirm, then read through what it says.
+fn use_at(app: &mut App, t: (i32, i32)) {
+    let beside = [
+        (t.0, t.1 + 1),
+        (t.0, t.1 - 1),
+        (t.0 - 1, t.1),
+        (t.0 + 1, t.1),
+    ];
+    assert!(walk_to(app, &beside), "no way to {t:?}");
+    let (x, y) = pos(app);
+    let d = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+        .into_iter()
+        .find(|d| (x + d.delta().0, y + d.delta().1) == t)
+        .unwrap();
+    app.press(act_for(d));
+    ticks(app, 2);
+    app.press(Act::Confirm);
+    ticks(app, 2);
+    settle(app);
+}
+
+/// Walk to a tile on the edge of the map and step off it.
+fn leave_by(app: &mut App, edge: (i32, i32), d: Act) {
+    assert!(walk_to(app, &[edge]), "no way to {edge:?}");
+    app.press(d);
+    ticks(app, 8);
+    settle(app);
+}
+
 fn flag(app: &App, f: &str) -> bool {
     app.session.as_ref().unwrap().g.flags.contains(f)
 }
@@ -250,15 +279,41 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     }
     assert_ne!(top(&app), "create", "creation finishes");
     settle(&mut app);
-    assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere");
+    assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Leaving too early is refused...
-    assert!(!flag(&app, "gran_blessing"));
-    talk_to(&mut app, "gran_ottilie");
-    assert!(flag(&app, "gran_blessing"), "Gran gives her blessing");
+    // Bed is refused until Gran sends the hero there...
+    use_at(&mut app, (2, 2));
+    assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
+    enter(&mut app, "lighthouse");
+    talk_to(&mut app, "mother");
+    talk_to(&mut app, "gran");
+    assert!(!flag(&app, "bedtime"), "not before the day's visits");
+    leave_by(&mut app, (7, 8), Act::Down);
+    talk_to(&mut app, "father");
+    use_at(&mut app, (12, 4));
+    enter(&mut app, "lighthouse");
+    talk_to(&mut app, "gran");
+    assert!(flag(&app, "bedtime"), "Gran sends the hero to bed");
 
-    // ...and with her blessing, the shore path brings the surge and a new land.
-    assert!(walk_to(&mut app, &[(8, 13)]), "the shore path is reachable");
+    // ...and the night passes there. Grandpa's room holds the hero until the wardrobe.
+    enter(&mut app, "lighthouse_upstairs");
+    use_at(&mut app, (2, 2));
+    assert!(flag(&app, "massacre"));
+    assert!(walk_to(&mut app, &[(15, 4)]));
+    settle(&mut app);
+    walk_to(&mut app, &[(15, 6)]);
+    settle(&mut app);
+    assert_eq!(pos(&app), (15, 4), "not out before the wardrobe");
+    use_at(&mut app, (14, 2));
+    walk_to(&mut app, &[(15, 6)]);
+    settle(&mut app);
+    assert!(flag(&app, "take_boat"));
+
+    // Grandpa's boat takes the hero east, to a new land.
+    enter(&mut app, "lighthouse");
+    leave_by(&mut app, (7, 8), Act::Down);
+    enter(&mut app, "boathouse");
+    use_at(&mut app, (4, 3));
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
     assert_eq!(
@@ -273,7 +328,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "vale");
     assert!(
         flag(&app, "woke_in_vale"),
-        "the waking scene played after the warp"
+        "the arrival scene played after the warp"
     );
 
     // Into the village, through Elder Hal's door, and the main quest begins.
@@ -454,9 +509,12 @@ fn read_through(app: &mut App, max_frames: u32) -> String {
 fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
     let dir = TempDir::new("ai");
     let mut app = new_game(&dir);
-    // Pim only ever makes small talk, so the model is asked for one more line.
+    // Past her news for the day Mum only makes small talk, so the model is asked for one
+    // more line.
+    enter(&mut app, "lighthouse");
+    talk_to(&mut app, "mother");
     with_fake(&mut app, "The gulls taught me that one.", 0, 5);
-    talk_to_open(&mut app, "pim");
+    talk_to_open(&mut app, "mother");
     let seen = read_through(&mut app, 400);
     assert!(
         seen.contains("The gulls taught me"),
@@ -465,7 +523,7 @@ fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
 
     // A model slower than the wait: the talk ends on its own with the written lines.
     with_fake(&mut app, "Too late to be heard.", 5_000, 1);
-    talk_to_open(&mut app, "pim");
+    talk_to_open(&mut app, "mother");
     let start = std::time::Instant::now();
     // Written lines are read with a key; the wait for the model is never touched, so the
     // window has to give up on its own after one second (30 frames).

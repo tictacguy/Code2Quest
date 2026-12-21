@@ -45,9 +45,9 @@ const MOVES: &str = r#"
 layout = 2
 
 [[move]]
-map = "saltmere"
-from = [10, 4, 12, 6]
-to = [13, 8]
+map = "lighthouse_upstairs"
+from = [2, 2, 4, 4]
+to = [9, 6]
 "#;
 
 #[test]
@@ -55,14 +55,17 @@ fn a_save_on_an_older_layout_moves_with_the_table() {
     let c = content(&[("data/save_moves.toml", MOVES)]).unwrap();
     assert_eq!(c.layout.layout, 2);
     let start = c.start.pos;
-    assert_eq!((c.start.map.as_str(), start), ("saltmere", (11, 5)));
+    assert_eq!(
+        (c.start.map.as_str(), start),
+        ("lighthouse_upstairs", (3, 3))
+    );
 
     // Saved on layout 1 inside the rectangle: it moves, and so does its last inn.
     let mut g = game(&c);
     g.layout = 1;
     let notes = settle(&mut g, &c);
-    assert_eq!((g.x, g.y), (13, 8), "{notes:?}");
-    assert_eq!(g.last_inn, ("saltmere".to_string(), 13, 8));
+    assert_eq!((g.x, g.y), (9, 6), "{notes:?}");
+    assert_eq!(g.last_inn, ("lighthouse_upstairs".to_string(), 9, 6));
     assert_eq!(g.layout, 2);
 
     // A new game is on the current layout already: nothing moves.
@@ -73,10 +76,10 @@ fn a_save_on_an_older_layout_moves_with_the_table() {
     // Outside the rectangle it stays where it was, and takes the new layout.
     let mut g = game(&c);
     g.layout = 1;
-    (g.x, g.y) = (13, 8);
-    g.last_inn = ("saltmere".to_string(), 13, 8);
+    (g.x, g.y) = (12, 6);
+    g.last_inn = ("lighthouse_upstairs".to_string(), 12, 6);
     assert!(settle(&mut g, &c).is_empty());
-    assert_eq!(((g.x, g.y), g.layout), ((13, 8), 2));
+    assert_eq!(((g.x, g.y), g.layout), ((12, 6), 2));
 }
 
 #[test]

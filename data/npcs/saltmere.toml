@@ -1,6 +1,6 @@
 # Saltmere: the hero's family, the only people on the island. Grandpa, Jonas Merrow, vanished
 # twenty-five years ago today; the island calls it his death, and nobody says otherwise.
-# Talk: the first entry whose conditions pass is played. Each `say` variant is a list of lines,
+# Talk: the first entry whose conditions pass is played; the last, with none, is small talk. Each `say` variant is a list of lines,
 # one dialogue box each; one variant is picked at random.
 # Sprites are stand-ins until the family has its own: Gran wears Gran Ottilie's old colours.
 
@@ -18,8 +18,8 @@ knows = ["The island is the only safe place in the world.", "Her husband Jonas w
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "bedtime" },
-  { when = ["flag:talked_gran"], node = "east" },
-  { node = "first" },
+  { when = ["!flag:talked_gran"], node = "first" },
+  { node = "east" },
 ]
 
 [npc.nodes.first]
@@ -68,8 +68,8 @@ personality = { courage = 0.6, compassion = 0.8, honesty = 0.7, sociability = 0.
 knows = ["Today is twenty-five years since her father was lost."]
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
-  { when = ["flag:talked_mother"], node = "chores" },
-  { node = "anniversary" },
+  { when = ["!flag:talked_mother"], node = "anniversary" },
+  { node = "chores" },
 ]
 
 [npc.nodes.anniversary]
@@ -106,8 +106,8 @@ personality = { courage = 0.5, compassion = 0.7, honesty = 0.8, sociability = 0.
 knows = ["The lamp needs trimming. It always needs trimming."]
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
-  { when = ["flag:talked_father"], node = "chatter" },
-  { node = "first" },
+  { when = ["!flag:talked_father"], node = "first" },
+  { node = "chatter" },
 ]
 
 [npc.nodes.first]

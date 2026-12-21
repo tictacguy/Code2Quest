@@ -169,7 +169,7 @@ go = "d"
 frame = "st9_morning"
 speaker = "hero"
 say = [["Mum? Dad? Gran?"]]
-do = ["set:massacre"]
+do = ["set:massacre", "wake:6"]
 
 [[scene]]
 id = "grandpa_room"
