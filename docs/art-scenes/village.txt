@@ -14,7 +14,7 @@ O window
 w well
 f fountain
 l lamp
-s statue
+s statue_l
 - fence:post
 | fence:post
 h hedge

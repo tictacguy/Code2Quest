@@ -367,6 +367,17 @@ def sleep(down):
     return [''.join(r) for r in rows]
 
 
+def fallen(up):
+    """Lying face down on the floor, still: the back view laid flat with the head to the left,
+    for the morning after on Saltmere. No face shows."""
+    lying = [''.join(r) for r in zip(*up)][::-1]
+    top = next(y for y, r in enumerate(lying) if r.strip('.'))
+    bottom = max(y for y, r in enumerate(lying) if r.strip('.'))
+    left = min(len(r) - len(r.lstrip('.')) for r in lying[top:bottom + 1])
+    body = [r[left:left + W].ljust(W, '.') for r in lying[top:bottom + 1]]
+    return ['.' * W] * (H - 1 - len(body)) + body + ['.' * W]
+
+
 # ---- overlay helpers: pixel dicts in sprite coordinates -------------------------------------
 
 # From behind the thief's hood is darker than the cloak, with a light hem where it meets the
@@ -641,13 +652,26 @@ for _base, _heads in VARIANTS.items():
         CAST[f'{_base}_{_suffix}'] = dict(CAST[_base], head=_head, over=CAST[_base].get('over', []) + _extra)
 
 
+# The boy's family on Saltmere, the same people as in the story frames: Gran in a purple shawl
+# with her grey hair in a bun, his mother with an auburn bun and a sea-green dress, his father
+# with cropped brown hair, a beard and a brown jacket.
+CAST['gran'] = {'head': 'bun', 'body': 'robe',
+                'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'}}
+CAST['mother'] = {'head': 'bun', 'body': 'robe',
+                  'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 't', 'C': 'V', 'D': 'A', 'g': 'w', 'G': 'W'}}
+CAST['father'] = {'head': 'crop', 'keys': {'h': 'u', 'H': 'U', 'I': 'n', 'c': 'z', 'C': 'X', 'D': 'Z',
+                                           'p': 'U', 'P': 'n', 'g': 'u', 'G': 'U'},
+                  'over': BEARD}
+FAMILY = ['gran', 'mother', 'father']
+
+
 FILES = {
     'assets/sprites/characters/hero.sprite': ['hero'],
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
                                               'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
-    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs],
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY,
 }
 
 
@@ -662,9 +686,12 @@ def sprites():
             fr = frames(CAST[name])
             if name in SLEEPERS:
                 fr['sleep'] = sleep(fr['down_0'])
+            if name in FAMILY:
+                fr['fallen'] = fallen(fr['up_0'])
             text = sprite_text(name, W, H, list(fr.items()),
                                f'{name}: walk in four steps (_2 is _0), idle breathing' +
                                (', asleep on its back (sleep).' if name in SLEEPERS else '.') +
+                               (' Lying face down (fallen), for the morning after.' if name in FAMILY else '') +
                                ('\nHair u U n, skin k s S and cloth b B c take the player\'s colours.'
                                 if name.startswith('hero') else ''))
             for f in fr:
