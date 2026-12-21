@@ -9,7 +9,13 @@
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           a walk round the village square
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
 //! c2q-art map ID [--scale N] [--ticks N] [--hero X,Y] [--out FILE]   a whole map, as the game draws it
+//! c2q-art story ID|all [--size WxH] [--t MS] [--out DIR]       a frame of assets/story.toml
+//!               [--frames N --fps F]  N PNGs from --t on, F a second (for a video)
 //! ```
+//!
+//! `story` draws a story frame as the title is drawn: the 384x216 stage centred on a canvas
+//! of `--size` screen pixels (1920x1080 by default) divided by a whole zoom, the screen
+//! height over 216, then scaled back up. Layers that repeat fill the sides.
 //!
 //! `screen` and `walk` draw as the browser does: cells of 6S x 12S pixels with the art as
 //! full-resolution images under them, S set by `--browser S` (2 by default). `--night` sets
@@ -157,6 +163,9 @@ fn main() {
         }
         Some("map") => {
             whole_map(&args, scale);
+        }
+        Some("story") => {
+            story(&args, &art);
         }
         Some("sheet") => {
             let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
@@ -618,5 +627,149 @@ fn screens(args: &[String]) {
         std::fs::write(out.join(format!("{name}{suffix}.txt")), demo::text(&buf))
             .expect("write text");
         println!("{}", file.display());
+    }
+}
+
+/// `assets/story.toml`: the story's frames, each a list of layers like the title's.
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StoryDef {
+    #[serde(default, rename = "frame")]
+    frames: Vec<StoryFrame>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StoryFrame {
+    id: String,
+    #[serde(default, rename = "layer")]
+    layers: Vec<code2quest::render::title::Layer>,
+}
+
+const STORY_W: i32 = 384;
+const STORY_H: i32 = 216;
+
+/// The frame of a layer's cycle `t` ms in, as the title picks it.
+fn story_frame_at<'a>(
+    sp: &'a code2quest::render::Sprite,
+    l: &'a code2quest::render::title::Layer,
+    t: u64,
+) -> &'a str {
+    let names: Vec<&str> = if l.frames.is_empty() {
+        sp.frames.iter().map(|f| f.name.as_str()).collect()
+    } else {
+        l.frames.iter().map(String::as_str).collect()
+    };
+    let first = names.first().copied().unwrap_or("base");
+    if l.frame_ms == 0 || names.len() < 2 {
+        return first;
+    }
+    let cycle = u64::from(l.pause_ms) + u64::from(l.frame_ms) * names.len() as u64;
+    let pos = t % cycle;
+    if pos < u64::from(l.pause_ms) {
+        return first;
+    }
+    names[(((pos - u64::from(l.pause_ms)) / u64::from(l.frame_ms)) as usize).min(names.len() - 1)]
+}
+
+/// `story`: draw frames of `assets/story.toml` to PNG, at one moment or as a run for a video.
+fn story(args: &[String], art: &Art) {
+    let assets = Assets::load().expect("read content");
+    let text = assets.get("assets/story.toml").expect("assets/story.toml");
+    let def: StoryDef = toml::from_str(text).unwrap_or_else(|e| {
+        eprintln!("assets/story.toml: {e}");
+        std::process::exit(1);
+    });
+    let mut bad = false;
+    for f in &def.frames {
+        for l in &f.layers {
+            match art.sprite(&l.sprite) {
+                None => {
+                    eprintln!("story {}: unknown sprite {}", f.id, l.sprite);
+                    bad = true;
+                }
+                Some(sp) => {
+                    for name in &l.frames {
+                        if sp.frame(name).is_none() {
+                            eprintln!("story {}: sprite {} has no frame {name}", f.id, l.sprite);
+                            bad = true;
+                        }
+                    }
+                }
+            }
+            if l.drift != 0.0 && !l.repeat_x {
+                eprintln!("story {}: {} drifts without repeat_x", f.id, l.sprite);
+                bad = true;
+            }
+        }
+    }
+    if bad {
+        std::process::exit(1);
+    }
+    let which = args.get(1).cloned().unwrap_or_else(|| "all".into());
+    let (w, h) = arg(args, "--size")
+        .and_then(|s| {
+            let (a, b) = s.split_once('x')?;
+            Some((a.parse::<i32>().ok()?, b.parse::<i32>().ok()?))
+        })
+        .unwrap_or((1920, 1080));
+    let zoom = (h / STORY_H).max(1);
+    let (cw, ch) = (w / zoom, h / zoom);
+    let t0: u64 = arg(args, "--t").and_then(|s| s.parse().ok()).unwrap_or(0);
+    let count: u64 = arg(args, "--frames")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1);
+    let fps: u64 = arg(args, "--fps")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(30)
+        .max(1);
+    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/story".into()));
+    std::fs::create_dir_all(&out).expect("create output folder");
+    for f in def
+        .frames
+        .iter()
+        .filter(|f| which == "all" || f.id == which)
+    {
+        for n in 0..count {
+            let t = t0 + n * 1000 / fps;
+            let mut c = Canvas::new(cw as usize, ch as usize, art.color("ink"));
+            let (sx, sy) = ((cw - STORY_W) / 2, (ch - STORY_H) / 2);
+            if let Some(first) = f.layers.first()
+                && let Some(sp) = art.sprite(&first.sprite)
+                && let Some(Some(i)) = sp.frames[0].pixels.first()
+            {
+                c.fill_rect(0, 0, cw, sy.max(0) + 1, art.palette.colors[*i as usize]);
+            }
+            for l in &f.layers {
+                let Some(sp) = art.sprite(&l.sprite) else {
+                    continue;
+                };
+                let frame = story_frame_at(sp, l, t);
+                let y = sy + l.y;
+                if l.repeat_x {
+                    let sw = sp.width as i32;
+                    let moved = (l.drift * t as f32 / 1000.0).floor() as i32;
+                    let mut x = (sx + l.x + moved).rem_euclid(sw) - sw;
+                    while x < cw {
+                        c.draw(&art.palette, sp, frame, x, y, DrawOpts::default());
+                        x += sw;
+                    }
+                } else {
+                    c.draw(&art.palette, sp, frame, sx + l.x, y, DrawOpts::default());
+                }
+            }
+            let file = if count == 1 {
+                out.join(format!("{}.png", f.id))
+            } else {
+                out.join(format!("{}-{n:04}.png", f.id))
+            };
+            png::save(&c.scaled(zoom as usize), &file).expect("write png");
+            if count == 1 {
+                println!("{}", file.display());
+            }
+        }
+        if count > 1 {
+            println!("{count} frames of {} in {}", f.id, out.display());
+        }
     }
 }
