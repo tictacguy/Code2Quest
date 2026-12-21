@@ -1,0 +1,149 @@
+"""Where the scarp pieces go, from a grid of heights. The rules are the ones in the header of
+scarps.py; this is the one place they are written as code, so a map script calls it instead of
+writing them again.
+
+    from levels import place
+    ids = place(heights, skin=lambda x, y: 'rock' if x >= 40 else 'earth')
+
+heights   rows of digits (strings or lists of ints), 0 for the ground and the sea, 1, 2, 3 ...
+          for levels stacked on it. Every level is at least two rows deep.
+skin      skin(x, y) -> 'earth' or 'rock', for the level whose cell is (x, y).
+tall      tall(x, y) -> True for a level with two-row faces. Rock levels by default.
+ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', ...) for the
+          shade under a face: scarp_shade on grass, scarp_shade_sand on sand, scarp_surf on
+          water, nothing on a path. Grass everywhere if left out.
+stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on the first row of a face.
+
+Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other
+cell keeps its ground. Run this file to check the rules on a small island.
+Standard library only."""
+
+
+def place(heights, skin, tall=None, ground=None, stairs=None):
+    hts = [[int(c) for c in row] for row in heights]
+    H, W = len(hts), len(hts[0])
+    tall = tall or (lambda x, y: skin(x, y) == 'rock')
+    stairs = stairs or {}
+
+    def hh(x, y):
+        return hts[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
+
+    def base(x, y):
+        return ground[y][x] if ground else 'grass'
+
+    face = [[y > 0 and hh(x, y - 1) > hh(x, y) for x in range(W)] for y in range(H)]
+
+    def corner(x, y, dx):
+        c = hh(x, y)
+        return hh(x + dx, y) < c and hh(x, y + 1) < c and not (y > 0 and hh(x, y - 1) < c)
+
+    out, under = {}, set()
+    for y in range(H):
+        for x in range(W):
+            if (x, y) in out:
+                continue
+            if face[y][x]:                                            # the face under a level
+                lv = hh(x, y - 1)
+                sk, tl = f'scarp_{skin(x, y - 1)}_', tall(x, y - 1)
+                if (x, y) in stairs:
+                    out[(x, y)] = sk + stairs[(x, y)]
+                    if tl and y + 1 < H:
+                        out[(x, y + 1)] = sk + stairs[(x, y)]
+                    continue
+                top, low = sk + ('s_tall' if tl else 's'), sk + 's_low'
+                if x > 0 and hh(x - 1, y - 1) < lv and not face[y][x - 1]:
+                    top, low = sk + ('sw_mid' if tl else 'sw'), sk + 'sw_low'
+                elif hh(x + 1, y - 1) < lv and (x + 1 >= W or not face[y][x + 1]):
+                    top, low = sk + ('se_mid' if tl else 'se'), sk + 'se_low'
+                elif not tl and x > 0 and hh(x - 1, y) >= lv:
+                    top = sk + 'in_sw'
+                elif not tl and x + 1 < W and hh(x + 1, y) >= lv:
+                    top = sk + 'in_se'
+                out[(x, y)] = top
+                foot = y
+                if tl and y + 1 < H:
+                    out[(x, y + 1)] = low
+                    foot = y + 1
+                if top.endswith(('_s', '_s_tall')) and foot + 1 < H:
+                    under.add((x, foot + 1))
+                continue
+            c = hh(x, y)
+            if c == 0:
+                continue
+            sk = f'scarp_{skin(x, y)}_'
+            n_ = y > 0 and hh(x, y - 1) < c
+            w_ = x > 0 and hh(x - 1, y) < c
+            e_ = x + 1 < W and hh(x + 1, y) < c
+            s_ = y + 1 < H and hh(x, y + 1) < c
+            p = None
+            if w_ and s_ and not n_:
+                p = 'sw_rim'
+            elif e_ and s_ and not n_:
+                p = 'se_rim'
+            elif n_ and w_:
+                p = 'nw'
+            elif n_ and e_:
+                p = 'ne'
+            elif n_:
+                p = 'n'
+            elif w_:
+                p = 'w'
+            elif e_:
+                p = 'e'
+            elif y > 0 and x > 0 and hh(x - 1, y - 1) < c:
+                p = 'in_nw'
+            elif y > 0 and x + 1 < W and hh(x + 1, y - 1) < c:
+                p = 'in_ne'
+            elif y + 1 < H and x > 0 and hh(x - 1, y + 1) < c and (not s_ or corner(x - 1, y, -1)):
+                p = 'in_sw_rim'
+            elif y + 1 < H and x + 1 < W and hh(x + 1, y + 1) < c and (not s_ or corner(x + 1, y, 1)):
+                p = 'in_se_rim'
+            if p:
+                out[(x, y)] = sk + p
+    for (x, y) in under:                                              # the shade a face casts
+        if (x, y) in out:
+            continue
+        g = base(x, y)
+        shade = {'grass': 'scarp_shade', 'sand': 'scarp_shade_sand', 'water': 'scarp_surf'}.get(g)
+        if shade:
+            out[(x, y)] = shade
+    for y in range(H):                                                # the bank's shade east of an e rim
+        for x in range(1, W):
+            if out.get((x - 1, y)) in ('scarp_earth_e', 'scarp_rock_e') \
+                    and (x, y) not in out and base(x, y) == 'grass':
+                out[(x, y)] = 'scarp_shade_e'
+    return out
+
+
+def problems(heights):
+    """Cells that break the rules no piece can draw: a level one row deep (lower both above
+    and below)."""
+    hts = [[int(c) for c in row] for row in heights]
+    H, W = len(hts), len(hts[0])
+    return [(x, y) for y in range(1, H - 1) for x in range(W)
+            if hts[y][x] > 0 and hts[y - 1][x] < hts[y][x] and hts[y + 1][x] < hts[y][x]]
+
+
+if __name__ == '__main__':
+    isle = ['0000000000',
+            '0011111100',
+            '0111111110',
+            '0111111110',
+            '0011111100',
+            '0000000000',
+            '0000000000']
+    ids = place(isle, skin=lambda x, y: 'earth', stairs={(4, 5): 'stairs'})
+    assert ids[(2, 1)] == 'scarp_earth_nw' and ids[(7, 1)] == 'scarp_earth_ne'
+    assert ids[(3, 1)] == 'scarp_earth_n' and ids[(1, 2)] == 'scarp_earth_nw'
+    assert ids[(2, 2)] == 'scarp_earth_in_nw' and ids[(1, 3)] == 'scarp_earth_sw_rim'
+    assert ids[(2, 3)] == 'scarp_earth_in_sw_rim' and ids[(8, 3)] == 'scarp_earth_se_rim'
+    assert ids[(1, 4)] == 'scarp_earth_sw' and ids[(2, 4)] == 'scarp_earth_sw_rim'
+    assert ids[(3, 5)] == 'scarp_earth_s' and ids[(4, 5)] == 'scarp_earth_stairs'
+    assert ids[(3, 6)] == 'scarp_shade' and (4, 6) not in ids and (2, 6) not in ids
+    tall = place(isle, skin=lambda x, y: 'rock')
+    assert tall[(3, 5)] == 'scarp_rock_s_tall' and tall[(3, 6)] == 'scarp_rock_s_low'
+    assert tall[(2, 5)] == 'scarp_rock_sw_mid' and tall[(2, 6)] == 'scarp_rock_sw_low'
+    assert problems(['000', '010', '000']) == [(1, 1)] and problems(isle) == []
+    bank = place(['0110', '0110', '0000'], skin=lambda x, y: 'earth')
+    assert bank[(3, 0)] == 'scarp_shade_e' and (3, 1) not in bank   # one cell, never a run
+    print('levels: the rules hold on the test island')
