@@ -1,0 +1,367 @@
+//! Animals that walk about: a tile with `moves` leaves its cell and goes about within its
+//! range, on its ground, never in the party's way, asleep at night (all but the crabs), and
+//! turns to the party when spoken to.
+
+use code2quest::app::{App, Ctx, Mode, Settings, demo};
+use code2quest::assets::Assets;
+use code2quest::content::Content;
+use code2quest::field::{Field, REACT_FRAMES};
+use code2quest::game::{Dir, GameTime};
+use code2quest::input::{Act, Keymap};
+use code2quest::render::Art;
+use code2quest::rng::Rng;
+
+/// One small frame, the same for every pose: what is drawn is not what is tested here.
+fn sprite(name: &str, frames: &[&str]) -> String {
+    let mut s = format!("sprite {name}\nsize 8 8\n");
+    for f in frames {
+        s.push_str(&format!(
+            "frame {f}\n..KKKK..\n.KLLLLK.\nKLLLLLLK\nKLLLLLLK\nKLLLLLLK\nKLLLLLLK\n.KLLLLK.\n..KKKK..\n"
+        ));
+    }
+    s
+}
+
+fn walks(ways: &[&str]) -> Vec<String> {
+    ways.iter()
+        .flat_map(|w| [format!("walk_{w}_0"), format!("walk_{w}_1")])
+        .collect()
+}
+
+fn sprites() -> String {
+    let four = walks(&["down", "up", "left", "right"]);
+    let two = walks(&["left", "right"]);
+    let mut out = String::new();
+    for (name, ways, fly) in [
+        ("test_hen", &four, false),
+        ("test_crab", &two, false),
+        ("test_gull", &four, true),
+        ("test_dog", &four, false),
+    ] {
+        let mut frames: Vec<String> = vec!["f0".into(), "f1".into()];
+        frames.extend(ways.iter().cloned());
+        frames.extend((0..3).map(|k| format!("react_{k}")));
+        if fly {
+            frames.extend((0..2).map(|k| format!("fly_{k}")));
+        }
+        let names: Vec<&str> = frames.iter().map(String::as_str).collect();
+        out.push_str(&sprite(name, &names));
+    }
+    out
+}
+
+fn tile(id: &str, moves: &str) -> String {
+    format!(
+        "\n[[tile]]\nid = \"{id}\"\nsprite = \"{id}\"\nwalk = false\nencounter = 0.0\nglyph = \"a\"\ncolor = \"cream\"\nlayer = \"object\"\nmoves = {moves}\n"
+    )
+}
+
+fn tiles() -> String {
+    [
+        tile("test_hen", "{ gait = \"peck\", range = 2 }"),
+        tile(
+            "test_crab",
+            "{ gait = \"scuttle\", range = 3, on = [\"sand\"] }",
+        ),
+        tile(
+            "test_gull",
+            "{ gait = \"stroll\", range = 3, flies = true }",
+        ),
+        tile("test_dog", "{ gait = \"trot\", range = 4 }"),
+    ]
+    .concat()
+}
+
+/// A pen of grass with a strip of sand, a wall, and one of each.
+const PEN: &str = r##"
+id = "pen"
+name = "Pen"
+kind = "town"
+region = "Test"
+grid = '''
+....................
+....h.......d.......
+....................
+..........#.........
+....g.....#.........
+..........#.........
+ssssssssssssssssssss
+sssssscsssssssssssss
+ssssssssssssssssssss
+'''
+
+[legend]
+"." = "grass"
+"s" = "sand"
+"#" = "wall_wood"
+"h" = "test_hen"
+"c" = "test_crab"
+"g" = "test_gull"
+"d" = "test_dog"
+"##;
+
+const EXAMINE: &str = "\n[tiles.test_hen]\ntext = [\"A hen with opinions.\"]\n";
+
+fn assets(tiles: &str, examine: bool) -> Assets {
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| {
+            let t = match p {
+                "data/tiles.toml" => format!("{t}\n{tiles}"),
+                "data/examine.toml" if examine => format!("{t}\n{EXAMINE}"),
+                _ => t.to_string(),
+            };
+            (p.to_string(), t)
+        })
+        .chain([
+            ("data/maps/pen.toml".to_string(), PEN.to_string()),
+            (
+                "assets/sprites/tiles/test_animals.sprite".to_string(),
+                sprites(),
+            ),
+        ])
+        .collect::<Vec<(String, String)>>();
+    Assets::from_files(files)
+}
+
+fn load(tiles: &str) -> Result<Content, Vec<String>> {
+    let a = assets(tiles, false);
+    let art = Art::load(&a).expect("art loads");
+    Content::load(&a, &art)
+}
+
+fn app(examine: bool) -> App {
+    let a = assets(&tiles(), examine);
+    let art = Art::load(&a).expect("art loads");
+    let content = match Content::load(&a, &art) {
+        Ok(c) => c,
+        Err(errors) => panic!("{}", errors.join("\n")),
+    };
+    let settings = Settings {
+        effects: false,
+        language: "en".into(),
+        ..Settings::default()
+    };
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    demo::village(Ctx::new(art, content, settings, keys))
+}
+
+fn pen(app: &App, hour: u64) -> Field {
+    let mut g = demo::demo_game(&app.ctx);
+    g.time = GameTime(hour * 60);
+    Field::enter("pen", &g, &app.ctx.content)
+}
+
+fn kind<'c>(c: &'c Content, f: &Field, i: usize) -> &'c str {
+    &c.tile(f.animals[i].tile).id
+}
+
+/// Tick the animals `frames` times with the party far away (or at `hero`), checking after
+/// every frame; returns how many cells each animal visited.
+fn run(
+    f: &mut Field,
+    c: &Content,
+    hero: (i32, i32),
+    night: bool,
+    frames: usize,
+    mut check: impl FnMut(&Field),
+) -> Vec<usize> {
+    let mut rng = Rng::new(3);
+    let mut seen: Vec<Vec<(i32, i32)>> = f.animals.iter().map(|a| vec![(a.x, a.y)]).collect();
+    for _ in 0..frames {
+        f.tick_animals(&mut rng, &[hero], hero, night, c);
+        check(f);
+        for (k, a) in f.animals.iter().enumerate() {
+            if !seen[k].contains(&(a.x, a.y)) {
+                seen[k].push((a.x, a.y));
+            }
+        }
+    }
+    seen.iter().map(Vec::len).collect()
+}
+
+#[test]
+fn they_leave_their_cell_and_keep_to_their_range_and_ground() {
+    let app = app(false);
+    let c = &app.ctx.content;
+    let mut f = pen(&app, 12);
+    assert_eq!(f.animals.len(), 4, "one of each");
+    // Their cells now show the ground: grass, or sand under the crab.
+    for a in &f.animals {
+        let under = c.tile(f.tile(a.start.0, a.start.1).unwrap());
+        assert!(
+            under.walk && under.moves.is_none(),
+            "{} under {:?}",
+            under.id,
+            a.start
+        );
+    }
+    let visited = run(&mut f, c, (-50, -50), false, 6000, |f| {
+        for (i, a) in f.animals.iter().enumerate() {
+            let m = c.tile(a.tile).moves.as_ref().unwrap();
+            assert!(
+                (a.x - a.start.0).abs() <= m.range && (a.y - a.start.1).abs() <= m.range,
+                "{} out of range at {:?}",
+                kind(c, f, i),
+                (a.x, a.y)
+            );
+            let ground = &c.tile(f.tile(a.x, a.y).unwrap()).id;
+            assert_ne!(ground, "wall_wood", "{} in the wall", kind(c, f, i));
+            if kind(c, f, i) == "test_crab" {
+                assert_eq!(ground, "sand", "the crab keeps to the sand");
+                assert_eq!(a.y, a.start.1, "the crab goes only sideways");
+            }
+        }
+        for (i, a) in f.animals.iter().enumerate() {
+            for b in &f.animals[i + 1..] {
+                assert_ne!((a.x, a.y), (b.x, b.y), "two animals on one cell");
+            }
+        }
+    });
+    for (i, n) in visited.iter().enumerate() {
+        assert!(*n > 2, "{} hardly moved: {n} cells", kind(c, &f, i));
+    }
+}
+
+#[test]
+fn at_night_they_sleep_but_the_crab() {
+    let app = app(false);
+    let c = &app.ctx.content;
+    let mut f = pen(&app, 23);
+    let visited = run(&mut f, c, (-50, -50), true, 4000, |_| {});
+    for (i, n) in visited.iter().enumerate() {
+        if kind(c, &f, i) == "test_crab" {
+            assert!(*n > 1, "the crab is awake");
+        } else {
+            assert_eq!(*n, 1, "{} asleep", kind(c, &f, i));
+        }
+    }
+}
+
+#[test]
+fn they_never_stand_in_the_partys_way() {
+    let app = app(false);
+    let c = &app.ctx.content;
+    let mut f = pen(&app, 12);
+    let g = demo::demo_game(&app.ctx);
+    let hen = f
+        .animals
+        .iter()
+        .position(|a| c.tile(a.tile).id == "test_hen")
+        .unwrap();
+    let at = (f.animals[hen].x, f.animals[hen].y);
+    assert!(
+        f.walkable(at.0, at.1, c, &g),
+        "the hero may walk onto the hen's cell"
+    );
+    // The hero steps onto it: it makes way.
+    let mut rng = Rng::new(5);
+    for _ in 0..40 {
+        f.tick_animals(&mut rng, &[at], at, false, c);
+    }
+    assert_ne!((f.animals[hen].x, f.animals[hen].y), at, "the hen made way");
+
+    // A gull takes off when the hero comes near, and lands away from them.
+    let gull = f
+        .animals
+        .iter()
+        .position(|a| c.tile(a.tile).id == "test_gull")
+        .unwrap();
+    let near = (f.animals[gull].x + 1, f.animals[gull].y);
+    f.tick_animals(&mut rng, &[near], near, false, c);
+    assert!(f.animals[gull].flight.is_some(), "up in the air");
+    let (x, y) = (f.animals[gull].x, f.animals[gull].y);
+    assert!(
+        (x - near.0).abs() + (y - near.1).abs() > 2,
+        "lands away from the hero"
+    );
+}
+
+#[test]
+fn spoken_to_they_turn_to_the_party_with_a_line_if_there_is_one() {
+    for examine in [false, true] {
+        let mut app = app(examine);
+        app.warp("pen", 3, 1);
+        for _ in 0..40 {
+            app.tick();
+        }
+        let s = app.session.as_mut().unwrap();
+        // The hen back on its cell, the hero beside it facing it.
+        let hen = s
+            .field
+            .animals
+            .iter()
+            .position(|a| a.start == (4, 1))
+            .unwrap();
+        let a = &mut s.field.animals[hen];
+        (a.x, a.y) = (4, 1);
+        a.step_anim = 0;
+        a.flight = None;
+        s.g.facing = Dir::Right;
+        app.queue.clear();
+        app.press(Act::Confirm);
+        let s = app.session.as_ref().unwrap();
+        let a = &s.field.animals[hen];
+        assert_eq!(a.react, REACT_FRAMES, "it reacts");
+        assert_eq!(a.facing, Dir::Left, "turned to the hero");
+        let talk = app
+            .queue
+            .iter()
+            .chain(app.stack.iter())
+            .any(|m| matches!(m, Mode::Talk(_)));
+        assert_eq!(talk, examine, "a line only when examine has one");
+    }
+}
+
+#[test]
+fn moves_is_checked() {
+    assert!(load(&tiles()).is_ok());
+    let bad = |from: &str, to: &str| load(&tiles().replacen(from, to, 1)).unwrap_err();
+    let has = |errors: &[String], what: &str| {
+        assert!(
+            errors.iter().any(|e| e.contains(what)),
+            "{what}: {errors:?}"
+        )
+    };
+    has(
+        &bad("range = 2", "range = 9"),
+        "tile test_hen: range 9 is not 1 to 8",
+    );
+    has(
+        &bad("on = [\"sand\"]", "on = [\"moon\"]"),
+        "tile test_crab: unknown ground moon in on",
+    );
+    has(&bad("gait = \"peck\"", "gait = \"waddle\""), "waddle");
+    has(
+        &bad("layer = \"object\"", "layer = \"ground\""),
+        "tile test_hen: only an object moves",
+    );
+    // A dog that would fly needs the frames for it.
+    has(
+        &bad(
+            "gait = \"trot\", range = 4",
+            "gait = \"trot\", range = 4, flies = true",
+        ),
+        "tile test_dog: sprite test_dog has no frame fly_0 for moving",
+    );
+}
+
+#[test]
+fn no_map_changes_while_no_tile_moves() {
+    let a = Assets::embedded();
+    let art = Art::load(&a).unwrap();
+    let content = Content::load(&a, &art).unwrap();
+    assert!(
+        content.tiles.iter().all(|t| t.moves.is_none()),
+        "no animal moves yet"
+    );
+    let app = app(false);
+    let g = demo::demo_game(&app.ctx);
+    for (id, m) in &content.maps {
+        if m.def.generator.is_some() {
+            continue;
+        }
+        let f = Field::enter(id, &g, &content);
+        assert!(f.animals.is_empty(), "{id}");
+    }
+}
