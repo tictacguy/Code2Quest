@@ -22,7 +22,7 @@ groups = [
 
 [[table]]
 id = "warren"
-steps = 18
+steps = 30
 backdrop = "bd_ruins"
 groups = [
   { enemies = ["mudscrap"], weight = 3 },
@@ -34,7 +34,7 @@ groups = [
 
 [[table]]
 id = "archive"
-steps = 20
+steps = 32
 backdrop = "bd_ruins"
 groups = [
   { enemies = ["rust_sentinel"], weight = 2 },
