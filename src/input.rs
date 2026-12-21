@@ -186,9 +186,13 @@ impl Keymap {
     }
 }
 
-/// A key's name as the player reads it: arrows as arrows, Enter and Esc in words.
+/// A key's name as the player reads it: arrows as arrows, Enter and Esc in words, and a
+/// capital letter with Shift, since letters are shown as capitals (S walks, Shift+S saves).
 pub fn display(name: &str) -> String {
     match name {
+        n if n.len() == 1 && n.chars().all(|c| c.is_ascii_uppercase()) => {
+            format!("{}+{n}", crate::lang::tr("Shift"))
+        }
         "enter" => crate::lang::tr("Enter").into(),
         "esc" => "Esc".into(),
         "space" => crate::lang::tr("Space").into(),

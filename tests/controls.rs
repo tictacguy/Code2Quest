@@ -378,3 +378,27 @@ fn the_settings_open_the_controls_screen_from_their_last_row() {
     press(&mut app, KeyCode::Esc);
     assert!(matches!(app.stack.last(), Some(Mode::Settings(_))));
 }
+
+/// Every action is looked up in one keymap, whatever the screen: a key of two actions would
+/// do only the first. In the defaults each key has one action, and each reads differently on
+/// the screen, so S (walk down) and Shift+S (save) are not shown as the same key.
+#[test]
+fn no_default_key_is_shared_or_shown_twice() {
+    let k = Keymap::parse(Keymap::default_text()).unwrap();
+    let mut seen: BTreeMap<String, Act> = BTreeMap::new();
+    let mut shown: BTreeMap<String, Act> = BTreeMap::new();
+    for act in Act::all() {
+        for key in k.keys(act) {
+            if let Some(other) = seen.insert(key.clone(), act) {
+                panic!("{key:?} is a key of {other:?} and of {act:?}");
+            }
+            // Letters are shown as capitals: compare without case.
+            let name = code2quest::input::display(key).to_uppercase();
+            if let Some(other) = shown.insert(name.clone(), act) {
+                panic!("{name:?} shows for {other:?} and for {act:?}");
+            }
+        }
+    }
+    assert_eq!(keys(&k, Act::Save), ["S"]);
+    assert_eq!(code2quest::input::display("S"), "Shift+S");
+}
