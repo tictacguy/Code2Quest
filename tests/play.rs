@@ -411,18 +411,21 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     let s = app.session.as_ref().unwrap();
     assert_eq!(
         s.g.map,
-        "vale",
+        "coast",
         "at {:?}, flags {:?}",
         (s.g.x, s.g.y),
         s.g.flags
     );
     assert!(flag(&app, "left_saltmere"));
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
-    assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "vale");
+    assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
     assert!(
         flag(&app, "woke_in_vale"),
         "the arrival scene played after the warp"
     );
+    // Up the Coast's path and out at the top right, into the Vale.
+    leave_by(&mut app, (49, 0), Act::Up);
+    assert_eq!(app.session.as_ref().unwrap().g.map, "vale");
 
     // Into the village, through Elder Hal's door, and the main quest begins.
     enter(&mut app, "thornwick");
