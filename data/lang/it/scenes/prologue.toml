@@ -48,6 +48,7 @@ say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
 say = [["{hero} promise, e ci credette. L'isola era il mondo intero, e l'unico posto sicuro."]]
 
 [scene.nodes.date]
+caption = "1 di Fioritura, anno ????"
 say = [["Molti anni dopo. Una mattina come tutte le altre."]]
 
 [[scene]]
