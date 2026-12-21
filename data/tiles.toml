@@ -538,6 +538,7 @@ color = "clay-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_blue"
@@ -549,6 +550,7 @@ color = "slate-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_red_edge"
@@ -560,6 +562,7 @@ color = "clay-1"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -572,6 +575,7 @@ color = "slate-1"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1351,6 +1355,7 @@ color = "soil-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_thatch_edge"
@@ -1362,6 +1367,7 @@ color = "soil-1"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1374,6 +1380,7 @@ color = "stone-3"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_slate_edge"
@@ -1385,6 +1392,7 @@ color = "stone-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1785,6 +1793,7 @@ color = "clay-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_red_gable_edge"
@@ -1796,6 +1805,7 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1808,6 +1818,7 @@ color = "slate-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_blue_gable_edge"
@@ -1819,6 +1830,7 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1831,6 +1843,7 @@ color = "soil-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_thatch_gable_edge"
@@ -1842,6 +1855,7 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1854,6 +1868,7 @@ color = "stone-3"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_slate_gable_edge"
@@ -1865,6 +1880,7 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1877,6 +1893,7 @@ color = "oak"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_shed_edge"
@@ -1888,6 +1905,7 @@ color = "oak"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
@@ -1900,6 +1918,7 @@ color = "clay-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 
 [[tile]]
 id = "roof_red_shed_edge"
@@ -1911,6 +1930,7 @@ color = "clay-2"
 tall = true
 layer = "structure"
 autotile = "roof"
+chimney = "chimney"
 eave = true
 
 [[tile]]
