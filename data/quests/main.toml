@@ -5,7 +5,7 @@ id = "sunken_archive"
 title = "The Sunken Archive"
 kind = "main"
 giver = "hal"
-description = "Elder Hal believes the Sunken Archive north of the river holds the First Codex Leaf, which may show the way back to Saltmere. Its door answers only to the rune LUX."
+description = "Elder Hal believes the Sunken Archive north of the river holds the First Codex Leaf, which may tell you what became of your grandfather. Its door answers only to the rune LUX."
 objectives = [
   { id = "light", text = "Find a way to wake the Archive door", done = "flag:lantern_returned" },
   { id = "door", text = "Open the black door", done = "flag:archive_open" },
