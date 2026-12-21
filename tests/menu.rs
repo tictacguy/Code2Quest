@@ -203,7 +203,8 @@ fn the_world_behind_the_menu_and_the_shop_darkens_and_the_side_panel_does_not() 
     assert_eq!(shop.get(side.0, side.1), before.get(side.0, side.1));
 }
 
-/// A game just begun, as the title's "new game" starts it, past its opening scene.
+/// A game just begun, as the title's "new game" starts it, past its opening scene, with
+/// nobody met and nothing in the codex or the chronicle.
 fn new_game(lang: &str) -> App {
     let mut ctx = Ctx::boot(None).expect("content loads");
     let mut settings = ctx.settings.clone();
@@ -233,6 +234,16 @@ fn new_game(lang: &str) -> App {
         for _ in 0..3 {
             app.tick();
         }
+    }
+    // In the opening frames the family speaks, Gran teaches three runes and the codex and the
+    // chronicle of deeds fill up: forget them all, for a game where nobody has been met and
+    // nothing recorded yet.
+    let s = app.session.as_mut().unwrap();
+    s.g.runes.clear();
+    s.g.lore.clear();
+    s.g.world.chronicle.clear();
+    for n in s.g.world.npcs.values_mut() {
+        n.met = false;
     }
     app
 }

@@ -70,7 +70,11 @@ fn assets(edit: impl Fn(&str, String) -> String) -> Assets {
         .under("", "")
         .map(|(p, t)| (p.to_string(), t.to_string()))
         .collect();
-    files.push(("assets/story.toml".into(), STORY.into()));
+    // The test's frames go after the game's own, so the real opening keeps its frames.
+    match files.iter_mut().find(|(p, _)| p == "assets/story.toml") {
+        Some((_, t)) => t.push_str(STORY),
+        None => files.push(("assets/story.toml".into(), STORY.into())),
+    }
     files.push(("data/scenes/zz_story.toml".into(), OPENING.into()));
     Assets::from_files(files.into_iter().map(|(p, t)| {
         let t = edit(&p, t);
@@ -201,7 +205,14 @@ fn check_reports_unknown_frames_lone_captions_and_portraits() {
 
 #[test]
 fn a_new_game_without_create_in_its_opening_starts_with_the_creator() {
-    let mut app = app_with(|_, t| t);
+    // The real opening, with its questions turned into plain flags.
+    let mut app = app_with(|p, t| {
+        if p == "data/scenes/prologue.toml" {
+            t.replace("\"create:", "\"set:asked_")
+        } else {
+            t
+        }
+    });
     assert!(!app.ctx.content.opening_creates_hero());
     new_game(&mut app);
     assert!(matches!(top(&app), Mode::Create(c) if !c.in_story()));
