@@ -7,6 +7,8 @@ coast. Light from the top left, the palette of the rest of the ground art.
   marram       a clump of beach grass, three variants picked by place (object, walkable).
   sea_pinks    a cushion of sea pinks (object, walkable), on the turf at the top of a beach.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
+  sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
+               f0..f2 move the foam (object over water, blocks).
   surf_a, surf_b, surf_c   the sea at the foot of a cliff face: foam that washes against the
                face and fallen boulders in the cliff's colours (a, b, d) or foam alone (c). An object
                over water, on the row under a face that stands in the sea; f0..f2 move the foam.
@@ -154,6 +156,42 @@ def beach_rock(v):
     return g
 
 
+def sea_rock(v, f):
+    """16x16: a dark wet rock rising out of the sea, lit on its top left, weed at the waterline,
+    a ring of foam round its foot that swells and draws back with the frame `f`."""
+    g = grid(16, 16)
+    cx, cy, rx, ry = (8, 7.5, 5.5, 6) if v == 0 else (7.5, 8.5, 6.5, 5)
+    wl = 11.5                                                         # the waterline
+    ph = f * math.tau / 3
+    for y in range(16):
+        for x in range(16):
+            u, w = (x + 0.5 - cx) / 7.6, (y + 0.5 - wl) / 3.2
+            d = math.hypot(u, w)
+            k = math.sin(math.atan2(w, u) * 3 + ph)
+            if 0.62 + 0.08 * k < d <= 1:
+                g[y][x] = 'W' if d < 0.86 + 0.06 * k else 'C' if speck(x, y + f, 81) > 0.3 else '.'
+            elif d <= 0.62 + 0.08 * k:
+                g[y][x] = 'C' if speck(x + f, y, 82) > 0.6 else '.'
+    for y in range(16):
+        for x in range(16):
+            u, w = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            if u * u + w * w > 1 or y > wl:
+                continue
+            light = -0.6 * u - 0.8 * w
+            c = '4' if light > 0.7 else '3' if light > 0.2 else '2' if light > -0.4 else '1'
+            if speck(x, y, 83 + v) > 0.86:
+                c = {'4': '3', '3': '2', '2': '1', '1': '1'}[c]
+            if y >= wl - 1.5:
+                c = 'g' if speck(x, y, 85) > 0.5 else 'l'             # weed and the wet dark band
+            g[y][x] = c
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] in '.CW' and y < wl - 1 and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] in '1234lg'
+                                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = 'K'
+    return g
+
+
 def surf(v):
     """16x16 over the water under a cliff face: a band of foam along the top that swells and
     draws back, boulders fallen from the cliff and lying at its foot with foam round them
@@ -207,6 +245,9 @@ def sprites():
         (OUT, sprite_text('marram', 16, 16, [(f'v{i}', marram(i)) for i in range(3)],
                           'A clump of beach grass, three variants picked by place.')),
         (OUT, sprite_text('sea_pinks', 16, 16, [('base', sea_pinks())], 'A cushion of sea pinks.')),
+        (OUT, sprite_text('sea_rock', 16, 16, [(f'f{f}', sea_rock(0, f)) for f in range(3)],
+                          'A rock standing in the sea; f0..f2 move the foam round it.')),
+        (OUT, sprite_text('sea_rock_b', 16, 16, [(f'f{f}', sea_rock(1, f)) for f in range(3)])),
         (OUT, sprite_text('surf_a', 16, 16, surf(0),
                           'The sea at the foot of a cliff face: foam and fallen boulders; f0..f2 move the foam.')),
         (OUT, sprite_text('surf_b', 16, 16, surf(1))),

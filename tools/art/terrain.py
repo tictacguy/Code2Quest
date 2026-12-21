@@ -124,9 +124,9 @@ def water():
                 # deep patches as a sparse dither of the darker blue, thinning out at their
                 # edges, so they never print as a grid of blots across a wide sea
                 if dv < 0.3:
-                    base = 'a' if bayer(x, y) < 0.3 else 'A'
+                    base = 'a' if bayer(x, y) < 0.2 else 'A'
                 elif dv < 0.37:
-                    base = 'a' if bayer(x, y) < 0.12 else 'A'
+                    base = 'a' if bayer(x, y) < 0.07 else 'A'
                 else:
                     base = 'A'
                 c = base

@@ -83,7 +83,6 @@ water = true
 layer = "ground"
 priority = 0
 blend = true
-decals = [["lily", 0.03]]
 
 # Fresh water for ponds in the woods: still, no foam. It lies above the grass so its own
 # edge draws a muddy bank all round.
@@ -2467,6 +2466,19 @@ walk = false
 encounter = 0.0
 glyph = "~"
 color = "ice"
+layer = "object"
+shadow = false
+ground = "water"
+
+# A rock standing in the sea, wet and dark, with foam washing round it.
+[[tile]]
+id = "sea_rock"
+sprite = "sea_rock"
+alt = ["sea_rock_b"]
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-2"
 layer = "object"
 shadow = false
 ground = "water"
