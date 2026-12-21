@@ -1751,7 +1751,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("No quests yet."), t.dim());
+            empty_note(buf, l, tr("No quests yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((id, _)) = list.get(self.cursor) {
@@ -1805,7 +1805,7 @@ impl Menu {
             .map(|(title, section, _)| (title.clone(), section.clone(), true))
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("Nothing recorded yet."), t.dim());
+            empty_note(buf, l, tr("Nothing recorded yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((title, _, text)) = list.get(self.cursor) {
@@ -1838,7 +1838,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("No creatures met yet."), t.dim());
+            empty_note(buf, l, tr("No creatures met yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -2011,7 +2011,7 @@ impl Menu {
         buf.set_line(l.x, l.y, &header, l.width);
         let l = Rect::new(l.x, l.y + 2, l.width, l.height.saturating_sub(2));
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("You haven't met anyone yet."), t.dim());
+            empty_note(buf, l, tr("You haven't met anyone yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -2764,6 +2764,21 @@ fn codex(app: &App) -> Vec<(String, String, String)> {
 }
 
 /// People met (and companions), most talked-to first.
+/// What an empty list says, broken between words inside the list's own column so it never
+/// runs on under the card beside it.
+fn empty_note(buf: &mut Buffer, list: Rect, text: &str, style: ratatui::style::Style) {
+    let r = Rect::new(
+        list.x + 2,
+        list.y,
+        list.width.saturating_sub(2),
+        list.height,
+    );
+    Paragraph::new(text)
+        .style(style)
+        .wrap(Wrap { trim: true })
+        .render(r, buf);
+}
+
 fn people(app: &App) -> Vec<String> {
     let content = &app.ctx.content;
     let s = app.session.as_ref().unwrap();

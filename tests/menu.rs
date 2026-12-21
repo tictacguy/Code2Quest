@@ -202,3 +202,92 @@ fn the_world_behind_the_menu_and_the_shop_darkens_and_the_side_panel_does_not() 
     );
     assert_eq!(shop.get(side.0, side.1), before.get(side.0, side.1));
 }
+
+/// A game just begun, as the title's "new game" starts it, past its opening scene.
+fn new_game(lang: &str) -> App {
+    let mut ctx = Ctx::boot(None).expect("content loads");
+    let mut settings = ctx.settings.clone();
+    settings.language = lang.into();
+    ctx.set_settings(settings);
+    let mut app = App::new(ctx);
+    let c = code2quest::app::title::Create::new(&app);
+    app.stack = vec![Mode::Create(Box::new(c))];
+    let enter = code2quest::key::KeyEvent::from(code2quest::key::KeyCode::Enter);
+    for _ in 0..40 {
+        if app.session.is_some() {
+            break;
+        }
+        app.key(enter);
+        for _ in 0..5 {
+            app.tick();
+        }
+    }
+    assert!(app.session.is_some(), "the game starts");
+    for _ in 0..400 {
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        if !app.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
+            break;
+        }
+        app.press(Act::Confirm);
+        for _ in 0..3 {
+            app.tick();
+        }
+    }
+    app
+}
+
+#[test]
+fn an_empty_list_says_so_inside_its_own_column() {
+    use ratatui::style::Color;
+    // The card beside the list (`kit::CARD`): with nothing met it holds no words at all.
+    let card = Color::Rgb(0x27, 0x20, 0x38);
+    for lang in ["en", "it"] {
+        for page in [Page::Bestiary, Page::People, Page::Codex] {
+            let (first, last) = match (page, lang) {
+                (Page::Bestiary, "en") => ("No creatures", "yet."),
+                (Page::Bestiary, _) => ("Ancora nessuna", "incontrata."),
+                (Page::People, "en") => ("You haven't", "yet."),
+                (Page::People, _) => ("Non hai", "nessuno."),
+                (_, "en") => ("Nothing recorded", "yet."),
+                _ => ("Ancora niente", "annotato."),
+            };
+            let mut app = new_game(lang);
+            app.stack.push(Mode::Menu(Box::new(Menu::open(&app, page))));
+            for (w, h) in [(227, 64), (160, 45), (100, 30)] {
+                let at = format!("{lang} {page:?} {w}x{h}");
+                let buf = demo::render(&app, w, h);
+                let row = |y: u16| -> Vec<char> {
+                    (0..w)
+                        .map(|x| buf[(x, y)].symbol().chars().next().unwrap_or(' '))
+                        .collect()
+                };
+                // Where the note begins, and the rows it may take.
+                let (x0, y0) = (0..h)
+                    .find_map(|y| {
+                        let r: String = row(y).into_iter().collect();
+                        r.find(first).map(|i| (r[..i].chars().count() as u16, y))
+                    })
+                    .unwrap_or_else(|| panic!("{at}: no note\n{}", demo::text(&buf)));
+                let mut whole = String::new();
+                for y in y0..(y0 + 3).min(h) {
+                    // From the note to the menu's own right edge.
+                    for x in x0..w {
+                        let c = &buf[(x, y)];
+                        if c.symbol() == "│" {
+                            break;
+                        }
+                        assert!(
+                            c.bg != card || c.symbol().trim().is_empty(),
+                            "{at}: {:?} under the card at {x},{y}",
+                            c.symbol()
+                        );
+                        whole.push_str(c.symbol());
+                    }
+                    whole.push(' ');
+                }
+                assert!(whole.contains(last), "{at}: the note is whole: {whole:?}");
+            }
+        }
+    }
+}
