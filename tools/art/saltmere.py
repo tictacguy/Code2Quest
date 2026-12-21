@@ -20,6 +20,7 @@ Standard library only."""
 import math
 
 import scenery
+from buildings import DARKER, LIGHTER
 from common import bayer, grid, sprite_text
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
@@ -594,7 +595,38 @@ def boathouse():
                 c = '4' if x < cx else '3'
             g[y][x] = c
     g = ink(g, 'K')
+    # volume, as Thornwick's buildings: the west slope's darks lifted, the east slope a step
+    # down, the barge boards' shadow on the gable, the eave beam's on the wall, the east edge
+    # deeper. The shadow on the ground is the engine's (`wall_shadow` on the tile).
+    for x in range(BW):
+        f = barge(x)
+        for y in range(0, int(f) - 1):
+            c = g[y][x]
+            if c in '.K':
+                continue
+            if x < cx - 1:
+                g[y][x] = LIGHTER.get(c, c) if c in '12' else c
+            elif (x + y) % 3:
+                g[y][x] = DARKER.get(c, c)
+        if wall_l <= x <= wall_r:
+            for d in range(3, 9):
+                y = int(f) + d
+                if y < wall_top and g[y][x] != '.':
+                    g[y][x] = darker(g[y][x], 3 if d < 6 else 1)
+            for y in (wall_top + 3, wall_top + 4, wall_top + 5):
+                if g[y][x] not in '.K':
+                    g[y][x] = DARKER.get(g[y][x], g[y][x])
+    for y in range(60, BH):
+        for x in range(wall_r - 5, wall_r + 1):
+            if g[y][x] not in '.K':
+                g[y][x] = DARKER.get(g[y][x], g[y][x])
     return g
+
+
+def darker(c, n):
+    for _ in range(n):
+        c = DARKER.get(c, c)
+    return c
 
 
 def thirds(g):
