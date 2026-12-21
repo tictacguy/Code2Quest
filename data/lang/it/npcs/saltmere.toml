@@ -45,6 +45,34 @@ say = [
   ],
 ]
 
+[npc.nodes.first_grave]
+say = [
+  [
+    "Eccoti. Guarda che altezza, {hero}. Anche lui era alto.",
+    "Hai già fatto visita alla sua pietra? Bene. Gli avrebbe fatto piacere. Diceva sempre che avevi i suoi piedi: mai fermi.",
+  ],
+]
+
+[npc.nodes.east_grave]
+say = [
+  [
+    "A est c'è gente. Gente affamata, e furba per giunta.",
+    "La nostra famiglia è venuta qui per stare lontana da loro. Non metterti a fantasticarci sopra, oggi.",
+  ],
+  [
+    "Venticinque anni. Gli metto ancora fuori la tazza, sai. Che vecchia sciocca.",
+    "Grazie per avergli fatto visita, oggi.",
+  ],
+]
+
+[npc.nodes.bedtime_first]
+say = [
+  [
+    "Eccoti, finalmente. Su alla sua pietra, in giro per tutta l'isola, e solo adesso vieni a trovare la tua vecchia nonna.",
+    "La lampada è accesa e la giornata è finita. A letto, {hero}. Domani sarà un giorno normale. Qui lo sono sempre.",
+  ],
+]
+
 [[npc]]
 id = "mother"
 name = "Mamma"
@@ -73,6 +101,15 @@ say = [
   [
     "La mamma è a terra vicino al focolare. Accanto a lei, il bollitore è rimasto senz'acqua.",
     "Non si muove.",
+  ],
+]
+
+[npc.nodes.anniversary_grave]
+say = [
+  [
+    "Buongiorno, tesoro. Lo sai che giorno è oggi?",
+    "Sono venticinque anni, oggi, da quando abbiamo perso il nonno.",
+    "Hai già fatto visita alla sua pietra? Grazie. La nonna oggi sarà silenziosa. Sii gentile con lei.",
   ],
 ]
 
