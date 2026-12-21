@@ -1,30 +1,50 @@
-//! Whole buildings with `wall_shadow` cast the shadow of a wall in tiles: their own cell and
-//! the `block` cells under their sprite shade the ground to their right and below them, once
-//! per pixel, never on a structure. Buildings without it cast nothing, as before.
+//! Whole buildings with `wall_shadow` cast a shadow on the ground: their sprite's own shape,
+//! moved right and down by `BUILDING_SHADOW`, in the colour of the shadows of walls. Shadows
+//! of walls and buildings make one mask, so a pixel in both is darkened once, and none falls
+//! on a structure. Buildings without the field cast nothing, as before; the `block` cells
+//! around a building only block the way.
 
-use code2quest::app::mapdraw::{Painter, TILE};
+use code2quest::app::mapdraw::{BUILDING_SHADOW, Painter, TILE};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::field::Field;
 use code2quest::game::{Character, GameState};
 use code2quest::render::{Art, Canvas, Rgb};
 use code2quest::ui::INK;
-use std::collections::HashSet;
 
 /// The ground colour the shadows fall on.
 const BG: Rgb = Rgb(0x80, 0xa0, 0x60);
-/// The test house: 3 tiles a side, solid.
-const HOUSE: usize = 48;
+/// The test house: 3 tiles a side, with a hole at the bottom (between stilts) and its top
+/// right corner cut off.
+const HOUSE: i32 = 48;
 /// The map, in tiles: the house with the field on the left half, the one without on the right.
 const W: i32 = 32;
 const H: i32 = 12;
 /// How far right the second half starts.
 const HALF: i32 = 16;
+/// Where the house stands in each half, and the top left of its sprite in pixels.
+const AT: (i32, i32) = (5, 6);
+const SPRITE_AT: (i32, i32) = (
+    AT.0 * TILE + TILE / 2 - HOUSE / 2,
+    AT.1 * TILE + TILE - HOUSE,
+);
+/// The stone wall right of the house's top row.
+const WALL: (i32, i32) = (7, 4);
+
+/// Whether the house's sprite has a pixel at (x, y).
+fn solid(x: i32, y: i32) -> bool {
+    let inside = (0..HOUSE).contains(&x) && (0..HOUSE).contains(&y);
+    let hole = (20..28).contains(&x) && (40..HOUSE).contains(&y);
+    let corner = x >= HOUSE - 8 && y < 8;
+    inside && !hole && !corner
+}
 
 fn house_sprite() -> String {
     let mut s = format!("sprite test_house\nsize {HOUSE} {HOUSE}\nframe base\n");
-    for _ in 0..HOUSE {
-        s.push_str(&"m".repeat(HOUSE));
+    for y in 0..HOUSE {
+        for x in 0..HOUSE {
+            s.push(if solid(x, y) { 'm' } else { '.' });
+        }
         s.push('\n');
     }
     s
@@ -37,9 +57,8 @@ fn house_tile(id: &str, glyph: char, extra: &str) -> String {
     )
 }
 
-/// One half of the map, from its top left: the house stands on (5, 6), so its sprite
-/// covers columns 4 to 6 and rows 4 to 6, all of them `block` but the house's own cell. A
-/// stone wall stands right of the house's top row, and a lone block far from any sprite.
+/// One half of the map, from its top left: the house on (5, 6) with `block` under its
+/// sprite, the stone wall on (7, 4), and a lone block far from anything.
 const HALF_GRID: [&str; 12] = [
     "................",
     "................",
@@ -119,61 +138,72 @@ fn painted() -> Canvas {
     c
 }
 
-/// Every pixel off the structures and the casters, with whether it should be in shadow: the wedge of a wall
-/// on the cell right of a caster, and the band of a wall on the cell below one.
-fn check(c: &Canvas, x0: i32, casts_left: &HashSet<(i32, i32)>, casts_down: &HashSet<(i32, i32)>) {
-    let dark = BG.lerp(INK, 0.35);
-    let wall = (x0 + 7, 4);
-    for ty in 0..H {
-        for tx in x0..x0 + HALF {
-            // The wall and the house's own cells take no shadow: they are covered anyway.
-            if (tx, ty) == wall || casts_left.contains(&(tx, ty)) {
-                continue;
-            }
-            for dy in 0..TILE {
-                for dx in 0..TILE {
-                    let left = casts_left.contains(&(tx - 1, ty)) && dx < 4 - dy / 8;
-                    let above = casts_down.contains(&(tx, ty - 1)) && dy < 3;
-                    let want = if left || above { dark } else { BG };
-                    let (x, y) = ((tx * TILE + dx) as usize, (ty * TILE + dy) as usize);
-                    assert_eq!(
-                        c.get(x, y),
-                        want,
-                        "cell ({tx}, {ty}) pixel ({dx}, {dy}): {}",
-                        if want == BG { "lit" } else { "in shadow" }
-                    );
-                }
-            }
-        }
-    }
+/// Whether a pixel of a half lies in the wall's shadow: the wedge on the cell right of it and
+/// the band on the cell below it.
+fn wall_shadow(x0: i32, x: i32, y: i32) -> bool {
+    let (tx, ty) = (x.div_euclid(TILE), y.div_euclid(TILE));
+    let (dx, dy) = (x.rem_euclid(TILE), y.rem_euclid(TILE));
+    let wall = (x0 + WALL.0, WALL.1);
+    ((tx - 1, ty) == wall && dx < 4 - dy / 8) || ((tx, ty - 1) == wall && dy < 3)
 }
 
-/// The house's cells in a half: its own and the blocks under its sprite.
-fn footprint(x0: i32) -> HashSet<(i32, i32)> {
-    (4..=6)
-        .flat_map(|x| (4..=6).map(move |y| (x0 + x, y)))
-        .collect()
+/// Whether a pixel of a half lies in the house's shadow: its shape, moved.
+fn house_shadow(x0: i32, x: i32, y: i32) -> bool {
+    let (sx, sy) = BUILDING_SHADOW;
+    solid(x - x0 * TILE - SPRITE_AT.0 - sx, y - SPRITE_AT.1 - sy)
+}
+
+/// Every pixel of a half but the wall's own cell: in shadow when `dark` says so, otherwise
+/// as it was. Returns how many are in shadow.
+fn check(c: &Canvas, x0: i32, dark: impl Fn(i32, i32) -> bool) -> usize {
+    let shaded = BG.lerp(INK, 0.35);
+    let mut n = 0;
+    for y in 0..H * TILE {
+        for x in x0 * TILE..(x0 + HALF) * TILE {
+            if (x.div_euclid(TILE), y.div_euclid(TILE)) == (x0 + WALL.0, WALL.1) {
+                continue;
+            }
+            let want = if dark(x, y) { shaded } else { BG };
+            n += usize::from(want == shaded);
+            assert_eq!(
+                c.get(x as usize, y as usize),
+                want,
+                "pixel ({x}, {y}): {}",
+                if want == BG { "lit" } else { "in shadow" }
+            );
+        }
+    }
+    n
 }
 
 #[test]
-fn a_building_with_wall_shadow_shades_right_and_below_like_a_wall() {
+fn a_building_with_wall_shadow_casts_its_own_shape_moved() {
     let c = painted();
-    let wall = (7, 4);
-    // The wall shades right and down; the house's cells shade right and down too. The cell
-    // under the wall and right of the house is shaded by both, once.
-    let mut left = footprint(0);
-    left.insert(wall);
-    let mut down = footprint(0);
-    down.insert(wall);
-    check(&c, 0, &left, &down);
+    // The house's shape moved right and down, and the wall's wedge and band, darkened once
+    // where they meet; nothing on the wall's cell, which the house's shadow crosses.
+    let n = check(&c, 0, |x, y| wall_shadow(0, x, y) || house_shadow(0, x, y));
+    assert!(n > 2000, "{n} pixels in shadow");
+    // The shadow reaches the full height of the house on its right and runs under its base.
+    let (sx, sy) = BUILDING_SHADOW;
+    let right = SPRITE_AT.0 + HOUSE + sx - 1;
+    let below = SPRITE_AT.1 + HOUSE + sy - 1;
+    let dark = BG.lerp(INK, 0.35);
+    // (Its top row has the wall beside it.)
+    for y in [SPRITE_AT.1 + TILE + sy, SPRITE_AT.1 + HOUSE] {
+        assert_eq!(
+            c.get(right as usize, y as usize),
+            dark,
+            "right of the house at {y}"
+        );
+    }
+    assert_eq!(c.get((SPRITE_AT.0 + sx) as usize, below as usize), dark);
 }
 
 #[test]
 fn a_building_without_it_casts_nothing() {
     let c = painted();
     // Only the wall shades: the plain house and its blocks leave the sand as it was.
-    let wall = HashSet::from([(HALF + 7, 4)]);
-    check(&c, HALF, &wall, &wall);
+    check(&c, HALF, |x, y| wall_shadow(HALF, x, y));
 }
 
 #[test]
