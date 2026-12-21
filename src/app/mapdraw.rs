@@ -571,7 +571,6 @@ impl<'a> Painter<'a> {
     pub fn roofs(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
         let mut out = Vec::new();
-        let chimney = self.art.sprite("chimney");
         for ty in y0..=(y1 + 1) {
             for tx in x0..=x1 {
                 let Some((Autotile::Roof, idx)) = self.structure(tx, ty) else {
@@ -617,8 +616,8 @@ impl<'a> Painter<'a> {
                     scenery: true,
                     lit: false,
                 });
-                // A chimney near the right end of each roof's top row.
-                if let Some(ch) = chimney
+                // A chimney near the right end of each roof's top row: the one the roof names.
+                if let Some(ch) = k.def.chimney.as_deref().and_then(|c| self.art.sprite(c))
                     && !u
                     && !k.def.eave
                     && l

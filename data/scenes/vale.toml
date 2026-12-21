@@ -90,7 +90,7 @@ choices = [
 
 [scene.nodes.fight]
 say = [["\"Then learn.\"", "The ground heaves."]]
-do = ["battle:rootmother|rootmother_down@bd_night"]
+do = ["battle:rootmother|rootmother_down"]
 
 [scene.nodes.leave]
 say = [["\"Then leave.\" The golden eyes close, slowly, like a door you did not knock on."]]

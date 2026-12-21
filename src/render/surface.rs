@@ -55,6 +55,11 @@ impl Surface {
         }
     }
 
+    /// Device pixels per cell, across and down.
+    pub fn cell(&self) -> (u32, u32) {
+        self.cell
+    }
+
     /// Device pixels per art pixel for an image over `area`.
     fn zoom(&self, area: Rect) -> u32 {
         let (cw, ch) = self.cell;

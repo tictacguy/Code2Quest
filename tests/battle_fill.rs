@@ -1,10 +1,9 @@
-//! The battle scene fills its whole area in the browser, whatever the window, by day and
-//! by night: none of the page's black shows, and no bare canvas along the edges.
+//! The battle scene fills the whole screen in the browser, whatever the window, by day and
+//! by night: none of the page's black shows, and the scenes have no holes to show it.
 
 use code2quest::app::{App, Ctx, demo};
 use code2quest::game::GameTime;
 use code2quest::render::{Rgb, png};
-use code2quest::ui::INK;
 use code2quest::web::proto::grid_for;
 
 /// A battle against the largest group of the encounter tables, at `hour`.
@@ -53,24 +52,41 @@ fn the_scene_reaches_every_edge_of_the_battle_area() {
                 &app.surface.take_veils(),
                 scale,
             );
-            // The panel takes the bottom rows; the scene is every cell above it.
-            let panel = if rows >= 26 { 8 } else { 7 };
-            let bottom = (usize::from(rows) - panel) * png::CH * scale;
-            // The page's black shows nowhere. The canvas's own colour, which sprites and the
-            // night sky also use, shows nowhere along the edges of the field, where a strip
-            // the art did not reach would start.
-            let edge = |x: usize, y: usize| {
-                y > bottom / 2 && (x < 2 || x + 2 >= shot.width || y + 2 >= bottom)
-            };
+            // The scene is the whole screen, the boxes lie over it: the page's black shows
+            // nowhere.
+            let bottom = usize::from(rows) * png::CH * scale;
             for y in 0..bottom {
                 for x in 0..shot.width {
                     let p = shot.get(x, y);
                     assert!(
-                        p != Rgb(0, 0, 0) && !(edge(x, y) && p == INK),
+                        p != Rgb(0, 0, 0),
                         "{w}x{h} at {hour}:00: bare pixel {p:?} at ({x}, {y})"
                     );
                 }
             }
+        }
+    }
+}
+
+#[test]
+fn every_battle_scene_is_whole() {
+    let ctx = Ctx::boot(None).expect("content");
+    let scenes: Vec<_> = ctx
+        .art
+        .sprites
+        .sprites
+        .iter()
+        .filter(|(name, _)| name.starts_with("bs_"))
+        .collect();
+    assert!(!scenes.is_empty());
+    for (name, sp) in scenes {
+        assert_eq!((sp.width, sp.height), (384, 216), "{name}: the whole stage");
+        for frame in &sp.frames {
+            assert!(
+                frame.pixels.iter().all(|p| p.is_some()),
+                "{name} {}: no clear pixel for the page to show through",
+                frame.name
+            );
         }
     }
 }
