@@ -1609,6 +1609,19 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
     for w in &m.def.warps {
         assert!(shut.contains(&w.at), "the door to {} at {:?}", w.to, w.at);
     }
+    // Every building drawn whole stands on its door: the villagers' houses too, whose doors
+    // stay shut, are reached.
+    let mut doors = 0;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let t = c.tile(m.tile_at(x, y).unwrap());
+            if t.wall_shadow && t.walk {
+                doors += 1;
+                assert!(shut.contains(&(x, y)), "the door of the {} at {:?}", t.id, (x, y));
+            }
+        }
+    }
+    assert!(doors > m.def.warps.len(), "houses without rooms as well: {doors} doors");
     let beside = |set: &BTreeSet<(i32, i32)>, (x, y): (i32, i32)| {
         [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
             .iter()
