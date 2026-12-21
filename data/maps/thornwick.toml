@@ -12,24 +12,24 @@ exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 grid = '''
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 TTTeTTTTT,TTTeTT,mTTTTTT..TT...**TFTTYTTTGTTFTTYTT
-TTT.eTTmm..T..e....TTmmBBBBBBBB.uTmmTmmeFTTYmmmTTT
-TTRRRRRRRR.mBBBBBBBBm..BBBBBBBB..Tmpmmmmm.tmmmmFTT
-TTrrrrrrrr..bbbbbbbb..,bbbbbbbb..TSSSSSSS..mmpmmGT
-TT########..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
+TTT.eTTmm..T..e....TTmmBBEEEBBB.uTmmTmmeFTTYmmmTTT
+TTRRRRRRRR.mBBBBBEEEm..BBEEEBBB..Tmpmmmmm.tmmmmFTT
+TTrrrrrrrr..bbbbbJJJ..,bbJJJbbb..TSSSSSSS..mmpmmGT
+TTUUVUUVUU..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
 T,#o#+I#o#..#$#+#wo#...WoW+WWoW..TPPPPPPPmm.mmmmTT
 T...,:.,.c0x,..:...,x0..k.:..k,**TPvPnPvP...e.mmYT
-Te::::::::::::::::::::::::::::::..:::::::::::..mTT
+Te::::::::::::::::::::::::::::::..::[_]::::::..mTT
 TTm......,L::::::::::::L........m......:.....,..mT
-TT**.......::::::::::::.........e.p....:.QQQQQQQTT
-TT.K.,.....::::::::::::.......**.......:.qqqqqqqTT
-T.RRRRRRR..:::::&%:::::BBBBBB,.,...,...:.PPPPPPPFT
-T.rrrrrrr..::::::::::O:bbbbbb..........:.PvPnPvPmT
-Te#######.*.....::..,..######..........:....:...FT
-TT#o#+#o#.*.....::.kk,.#o+#o#..,...,...........mTT
+TT**.......::::::::::::.........e.p....:.QQQQAAATT
+TT.K.,.....::::::::::::.......**.......:.qqqq@@@TT
+T.XXXRRRR..:::::&%:::::BBBBBB,.,...,...:.PPPPPPPFT
+T.ZZZrrrr..::::::::::O:bbbbbb11........:.PvPnPvPmT
+Te#######.*.....::..,..######22........:....:...FT
+TT#o#+#o#.*.....::.kk,.#o+#o###,...,...........mTT
 Tm...:::::::::::::..,..::::::....::::::::::::..mTT
-TTe,............::................QQQQQQQ..:QQQQQT
-Tess~~s.........::,....---------..qqqqqqq..:qqqqqT
-Ts~~~~~s...,.k..::.....|fffffff|..PPPPPPP..:PPPPPT
+TTe,............::................QQQQQQQ..:SSSSST
+Tess~~s.........::,....---------..qqqqqqq..:zzzzzT
+Ts~~~~~s...,.k..::.....|fffffff|..UVUUUVU..:UVUVUT
 Ts~~hhhss......L::L....fffffffff.gPvP+PvP..:PvnvPT
 TKs~dddD:::::::::::::::.fffffffff....:====!::::.TT
 TTs~jjjssm..,...::.......fffffff.H.eH.!aaa!e...mFT
@@ -39,6 +39,19 @@ TTTTTTTTTTTTTTKK::KKTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 '''
 
 [legend]
+"U" = "wall_timber"
+"V" = "window_small"
+"E" = "roof_blue_gable"
+"J" = "roof_blue_gable_edge"
+"X" = "roof_red_gable"
+"Z" = "roof_red_gable_edge"
+"A" = "roof_thatch_gable"
+"@" = "roof_thatch_gable_edge"
+"1" = "roof_shed"
+"2" = "roof_shed_edge"
+"[" = "porch_l"
+"_" = "porch_c"
+"]" = "porch_r"
 "K" = "bush"
 "!" = "sheep_pen_v"
 "=" = "sheep_pen_h"
