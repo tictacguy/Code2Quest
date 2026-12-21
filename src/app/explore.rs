@@ -1,10 +1,11 @@
 //! Walking around: steps with a short animation, talking, opening chests, reading signs,
 //! finding secret walls, map triggers, warps and random encounters.
 
+use super::kit::cap;
 use super::{App, Card, CardKind, Flow, Mode, Walk, menu, talk::Talk};
 use crate::field::{Step, found_flag, secret_flag};
 use crate::game::Dir;
-use crate::input::Act;
+use crate::input::{Act, Keymap, display};
 use crate::key::{KeyEvent, KeyEventKind};
 use crate::lang::{tr, trf};
 
@@ -79,28 +80,96 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
     Flow::Stay
 }
 
+/// The keys that walk, as the player reads them: "Arrows or WASD" with the default keys.
+/// Each set of four keys in the same place of up, left, down and right is one name; with no
+/// such set, the first key of each direction.
+pub fn walk_keys(k: &Keymap) -> String {
+    const DIRS: [Act; 4] = [Act::Up, Act::Left, Act::Down, Act::Right];
+    let mut sets = Vec::new();
+    for i in 0..crate::input::MAX_KEYS {
+        let Some(set) = DIRS
+            .iter()
+            .map(|a| k.keys(*a).get(i).map(String::as_str))
+            .collect::<Option<Vec<&str>>>()
+        else {
+            continue;
+        };
+        sets.push(if set == ["up", "left", "down", "right"] {
+            tr("Arrows").to_string()
+        } else if set
+            .iter()
+            .all(|n| n.chars().all(|c| c.is_ascii_lowercase()) && n.len() == 1)
+        {
+            set.concat().to_uppercase()
+        } else {
+            set.iter().map(|n| display(n)).collect::<Vec<_>>().join(" ")
+        });
+    }
+    if sets.is_empty() {
+        return DIRS.map(|a| k.label(a)).join(" ");
+    }
+    sets.join(&format!(" {} ", tr("or")))
+}
+
+/// The card shown once, when a new game reaches the map: the keys to walk, talk, go back
+/// and open the menu, and where to change them.
+pub fn guide_card(app: &App) -> Card {
+    let k = &app.ctx.keys;
+    let key = |a: Act| cap(&k.label(a));
+    let mut lines = key_rows(vec![
+        (walk_keys(k), tr("walk")),
+        (key(Act::Confirm), tr("talk, open, confirm")),
+        (key(Act::Cancel), tr("back")),
+        (key(Act::Menu), tr("menu")),
+        (key(Act::Help), tr("all the keys")),
+    ]);
+    lines.extend([
+        String::new(),
+        tr("The keys can be changed in Settings, under Controls.").into(),
+        String::new(),
+        trf("Press {key} to begin.", &[("key", &key(Act::Confirm))]),
+    ]);
+    Card::new(CardKind::Guide, tr("First steps"), lines)
+}
+
 pub fn help_card(app: &App) -> Card {
     let k = &app.ctx.keys;
-    let row = |a: Act, what: &str| format!("{:<10} {what}", k.label(a));
+    let key = |a: Act| cap(&k.label(a));
     Card::new(
         CardKind::Help,
         tr("Keys"),
-        vec![
-            tr("Arrows or WASD  walk").into(),
-            row(Act::Confirm, tr("talk, open, confirm")),
-            row(Act::Cancel, tr("back")),
-            row(Act::Menu, tr("menu")),
-            row(Act::Inventory, tr("items")),
-            row(Act::Character, tr("status")),
-            row(Act::Party, tr("formation")),
-            row(Act::Map, tr("map")),
-            row(Act::Journal, tr("quests")),
-            row(Act::Codex, tr("codex")),
-            row(Act::Bestiary, tr("bestiary")),
-            row(Act::Save, tr("save")),
-            format!("{:<10} {}", "Ctrl+C", tr("save and quit")),
-        ],
+        key_rows(vec![
+            (walk_keys(k), tr("walk")),
+            (key(Act::Confirm), tr("talk, open, confirm")),
+            (key(Act::Cancel), tr("back")),
+            (key(Act::Menu), tr("menu")),
+            (key(Act::Inventory), tr("items")),
+            (key(Act::Character), tr("status")),
+            (key(Act::Party), tr("formation")),
+            (key(Act::Map), tr("map")),
+            (key(Act::Journal), tr("quests")),
+            (key(Act::Codex), tr("codex")),
+            (key(Act::Bestiary), tr("bestiary")),
+            (key(Act::Save), tr("save")),
+            ("Ctrl+C".into(), tr("save and quit")),
+        ]),
     )
+}
+
+/// Keys and what they do, in two columns, every row as wide as the widest: a card centres
+/// each line, and rows of one width keep the columns lined up.
+fn key_rows(rows: Vec<(String, &str)>) -> Vec<String> {
+    let keys = rows
+        .iter()
+        .map(|(k, _)| k.chars().count())
+        .max()
+        .unwrap_or(0);
+    let lines: Vec<String> = rows
+        .iter()
+        .map(|(k, what)| format!("{k:<keys$}  {what}"))
+        .collect();
+    let width = lines.iter().map(|l| l.chars().count()).max().unwrap_or(0);
+    lines.into_iter().map(|l| format!("{l:<width$}")).collect()
 }
 
 fn try_move(app: &mut App, dir: Dir, fresh: bool) {
