@@ -8,6 +8,17 @@ say = [
     "È quella? È la Pietra della Lanterna? Brilla. Brilla davanti alla porta!",
   ],
 ]
+choices = [
+  { text = "Sì." },
+  { text = "E tu chi sei?" },
+]
+
+[scene.nodes.a_name]
+say = [
+  [
+    "Corvin, del Collegium. È un mese che sono accampato davanti a questa porta. Lascia stare. La porta!",
+  ],
+]
 
 [scene.nodes.b]
 say = [
