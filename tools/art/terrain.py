@@ -205,8 +205,8 @@ def river():
             for x in range(P):
                 v = depth(x, y)
                 c = 'A'
-                if bayer(x, y) < 0.14:
-                    c = 't'                                       # the touch of green
+                if random.Random(x * 131 + y * 977 + 57).random() < 0.04:
+                    c = 't'                                       # the touch of green, scattered
                 elif v < 0.38 and bayer(x, y) < (0.38 - v) * 1.5:
                     c = 'a'                                       # deeper water, as the sea's
                 g[y][x] = c
