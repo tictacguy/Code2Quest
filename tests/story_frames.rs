@@ -1,6 +1,6 @@
 //! The story's frames: a scene's node can show a frame of assets/story.toml full screen
-//! behind its lines, with the speaker's large portrait (only the one it names: over a frame
-//! no face of the game is shown) and a caption, and can let the player
+//! behind its lines, with the speaker's face as in any dialogue and a caption, and can let
+//! the player
 //! make the hero there (`create:name`, `create:look`, `create:class`). A new game whose
 //! opening does that starts at once with the frames; any other starts with the creator.
 
@@ -29,14 +29,6 @@ sprite = "bs_ruins"
 frame_ms = 400
 "#;
 
-/// A bust 64 x 72, all ink, in the place of the story's portraits.
-fn portraits() -> String {
-    format!(
-        "sprite portraits\nsize 64 72\nframe granny\n{}",
-        format!("{}\n", "K".repeat(64)).repeat(72)
-    )
-}
-
 const OPENING: &str = r#"
 [[scene]]
 id = "zz_open"
@@ -57,7 +49,6 @@ go = "c"
 [scene.nodes.c]
 frame = "t_two"
 speaker = "hal"
-portrait = "granny"
 say = [["Look at you, grown."]]
 do = ["create:look"]
 go = "d"
@@ -73,14 +64,13 @@ go = "e"
 say = [["Years later. A morning like any other."]]
 "#;
 
-/// The game's files with the story's frames, a portrait, and `edit` applied to each file.
+/// The game's files with the story's frames, and `edit` applied to each file.
 fn assets(edit: impl Fn(&str, String) -> String) -> Assets {
     let mut files: Vec<(String, String)> = Assets::embedded()
         .under("", "")
         .map(|(p, t)| (p.to_string(), t.to_string()))
         .collect();
     files.push(("assets/story.toml".into(), STORY.into()));
-    files.push(("assets/sprites/ui/portraits.sprite".into(), portraits()));
     files.push(("data/scenes/zz_story.toml".into(), OPENING.into()));
     Assets::from_files(files.into_iter().map(|(p, t)| {
         let t = edit(&p, t);
@@ -154,7 +144,7 @@ fn new_game(app: &mut App) {
 }
 
 #[test]
-fn check_reports_unknown_frames_portraits_and_lone_captions() {
+fn check_reports_unknown_frames_lone_captions_and_portraits() {
     assert!(errors(|_, t| t).is_empty(), "{:?}", errors(|_, t| t));
     let scene = |from: &'static str, to: &'static str| {
         move |p: &str, t: String| {
@@ -171,10 +161,13 @@ fn check_reports_unknown_frames_portraits_and_lone_captions() {
             .any(|m| m == "scene zz_open: node c: unknown frame t_three in assets/story.toml"),
         "{e:?}"
     );
-    let e = errors(scene("portrait = \"granny\"", "portrait = \"grandad\""));
+    // There is no portrait to name: a node shows its speaker's face, as in any dialogue.
+    let e = errors(scene(
+        "speaker = \"hal\"\nsay = [[\"Look",
+        "speaker = \"hal\"\nportrait = \"granny\"\nsay = [[\"Look",
+    ));
     assert!(
-        e.iter().any(|m| m
-            .contains("node c: unknown portrait grandad: no such frame in the portraits sprite")),
+        e.iter().any(|m| m.contains("unknown field `portrait`")),
         "{e:?}"
     );
     let e = errors(scene(
@@ -284,8 +277,8 @@ fn layers(app: &mut App, w: u32, h: u32) -> (u16, u16, Vec<Layer>) {
     (cols, rows, app.surface.take_layers())
 }
 
-/// To the node with the portrait, past the name.
-fn to_portrait(app: &mut App) {
+/// To Hal speaking over t_two, past the name.
+fn to_hal_over_t_two(app: &mut App) {
     new_game(app);
     next(app);
     app.key(KeyEvent::from(KeyCode::Enter));
@@ -295,10 +288,10 @@ fn to_portrait(app: &mut App) {
 }
 
 #[test]
-fn a_frame_fills_the_screen_with_the_words_on_a_band_along_its_bottom() {
+fn a_frame_fills_the_screen_with_the_face_and_words_on_a_band_along_its_bottom() {
     for (w, h, zoom) in [(1920, 1080, 5), (1366, 768, 4)] {
         let mut app = story_app();
-        to_portrait(&mut app);
+        to_hal_over_t_two(&mut app);
         // Past the dissolve.
         for _ in 0..12 {
             app.tick();
@@ -309,25 +302,26 @@ fn a_frame_fills_the_screen_with_the_words_on_a_band_along_its_bottom() {
         assert_eq!((first.area.width, first.area.height), (cols, rows));
         assert_eq!(first.zoom, zoom, "{w}");
         assert_eq!(
-            ls.iter().filter(|l| l.zoom == zoom).count(),
+            ls.iter().filter(|l| l.area == first.area).count(),
             1,
-            "only one picture at the stage's zoom: {:?}",
+            "only one picture over the whole screen: {:?}",
             ls.iter().map(|l| (l.area, l.zoom)).collect::<Vec<_>>()
         );
-        // The words: a finer picture over the bottom quarter, right of the portrait.
-        let words: Vec<&Layer> = ls[1..].iter().collect();
-        assert_eq!(words.len(), 1, "{w}: only the words, no caption here");
-        let r = words[0].area;
-        assert!(r.y >= rows * 70 / 100 && r.bottom() <= rows, "{w}: {r:?}");
-        assert!(r.x > cols / 4, "{w}: beside the portrait, {r:?}");
-        // The band darkens the frame under it; the portrait stands on it at the left.
+        // Then Hal's face, as large as in any dialogue, and his words after it, both on
+        // the bottom quarter.
+        let rest: Vec<_> = ls[1..].iter().map(|l| l.area).collect();
+        assert_eq!(rest.len(), 2, "{w}: the face and the words: {rest:?}");
+        let (face, words) = (rest[0], rest[1]);
+        let pw = if rows >= 30 { 16 } else { 8 };
+        assert!(face.width <= pw && face.height <= pw / 2, "{w}: {face:?}");
+        assert!(words.x >= face.right() + 2, "{w}: {face:?} {words:?}");
+        for r in [face, words] {
+            assert!(r.y >= rows * 70 / 100 && r.bottom() <= rows, "{w}: {r:?}");
+        }
+        // The band darkens the frame under it, and above it the frame is as drawn.
         let c = &first.canvas;
         let sx = (c.width as i32 - 384) / 2;
         let sy = (c.height as i32 - 216) / 2;
-        let at = |x: i32, y: i32| c.get((sx + x) as usize, (sy + y) as usize);
-        let ink = app.ctx.art.palette.colors[0];
-        assert_eq!(at(96, 200), ink, "{w}: the portrait");
-        assert_eq!(at(96, 150), ink, "{w}: its head rises over the band");
         let plain = {
             let mut c2 = code2quest::render::Canvas::new(c.width, c.height, code2quest::ui::INK);
             let def = app.ctx.art.story.as_ref().unwrap().frame("t_two").unwrap();
@@ -350,43 +344,9 @@ fn a_frame_fills_the_screen_with_the_words_on_a_band_along_its_bottom() {
 }
 
 #[test]
-fn a_speaker_with_no_portrait_named_shows_no_face_over_a_frame() {
+fn a_caption_sits_in_the_middle_and_narration_has_no_face() {
     let mut app = story_app();
-    new_game(&mut app);
-    next(&mut app);
-    app.key(KeyEvent::from(KeyCode::Enter));
-    settle(&mut app);
-    // Hal speaks over t_one, and his node names no portrait.
-    assert_eq!(code2quest::app::demo::said(&app), "Wren. A good name.");
-    let (cols, rows, ls) = layers(&mut app, 1920, 1080);
-    let c = &ls[0].canvas;
-    let plain = {
-        let mut out = code2quest::render::Canvas::new(c.width, c.height, code2quest::ui::INK);
-        let def = app.ctx.art.story.as_ref().unwrap().frame("t_one").unwrap();
-        def.draw(&app.ctx.art, &mut out, 0, true);
-        out
-    };
-    let (sx, sy) = ((c.width - 384) / 2, (c.height - 216) / 2);
-    // Where a portrait would stand, only the frame, darkened by the band below row 160.
-    for y in 100..216 {
-        for x in 64..128 {
-            let (p, q) = (c.get(sx + x, sy + y), plain.get(sx + x, sy + y));
-            if y < 160 {
-                assert_eq!(p, q, "({x}, {y})");
-            } else {
-                assert!(p.0 <= q.0 && p.1 <= q.1 && p.2 <= q.2, "({x}, {y})");
-            }
-        }
-    }
-    // The name and the words start where narration's do.
-    let words = ls[1].area;
-    assert!(words.x < cols / 4 && words.y > rows / 2, "{words:?}");
-}
-
-#[test]
-fn a_caption_sits_in_the_middle_and_narration_has_no_portrait() {
-    let mut app = story_app();
-    to_portrait(&mut app);
+    to_hal_over_t_two(&mut app);
     // Through the look, to the caption's node.
     next(&mut app);
     app.press(Act::Confirm);
@@ -401,10 +361,7 @@ fn a_caption_sits_in_the_middle_and_narration_has_no_portrait() {
         "across the screen: {caption:?}"
     );
     let words = fine.iter().find(|r| r.y > rows / 2).expect("the words");
-    assert!(
-        words.x < cols / 4,
-        "no portrait: the words start further left"
-    );
+    assert!(words.x < cols / 4, "no face: the words start further left");
 }
 
 #[test]
@@ -412,7 +369,7 @@ fn a_new_frame_dissolves_in_unless_animations_are_reduced() {
     for effects in [true, false] {
         let mut app = story_app();
         app.ctx.settings.effects = effects;
-        to_portrait(&mut app);
+        to_hal_over_t_two(&mut app);
         // t_two on its own, which does not change with time.
         let (_, _, now) = layers(&mut app, 1920, 1080);
         let alone = {

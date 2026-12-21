@@ -28,12 +28,11 @@ enum Src {
     Plain,
 }
 
-/// How the lines of a scene's node are shown: its frame full screen behind them, the
-/// speaker's large portrait, and a caption in the middle (a date).
+/// How the lines of a scene's node are shown: its frame full screen behind them, and a
+/// caption in the middle (a date).
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Stage {
     frame: Option<String>,
-    portrait: Option<String>,
     caption: Option<String>,
 }
 
@@ -345,7 +344,6 @@ impl Talk {
         };
         let mut beats = vec![Beat::Stage(Stage {
             frame: node.frame.clone(),
-            portrait: node.portrait.clone(),
             caption: node.caption.as_ref().map(|c| ui::fill(c, &hero, gold)),
         })];
         beats.extend(
@@ -675,8 +673,8 @@ impl Talk {
 
     /// A scene's node over its frame: the frame full screen (dissolving in from the one
     /// before), a dark see-through band along the bottom of the stage with the speaker's
-    /// name and the large words, the speaker's portrait standing on it at the left, and the
-    /// caption in the middle.
+    /// face as in any dialogue, their name and the large words, and the caption in the
+    /// middle.
     fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
@@ -703,26 +701,30 @@ impl Talk {
         for p in c.pixels.iter_mut().skip(top * c.width) {
             *p = p.lerp(Rgb(0, 0, 0), BOX_DARK);
         }
-        let portrait = speaking.and_then(|sp| self.portrait(app, sp));
-        if let Some(pc) = &portrait {
-            // Standing on the bottom of the stage at x 64, as large as it is drawn.
-            let y = fit.sy + story::STAGE_H - pc.height as i32;
-            c.blit_keyed(pc, fit.sx + PORTRAIT_X, y, CLEAR);
-        }
         app.surface.paint_at(buf, area, zoom, &c);
 
-        // The words: on cells over the band, on a copy of the band at the font's resolution.
-        let left = if portrait.is_some() {
-            TEXT_X_BESIDE
-        } else {
-            TEXT_X
-        };
-        let rect = fit.cells(
-            left,
+        // The words: on cells over the band, on a copy of the band at the font's resolution,
+        // after the speaker's face at the size it has in any dialogue.
+        let mut rect = fit.cells(
+            TEXT_X,
             BOX_Y + 2,
-            story::STAGE_W - 64 - left,
+            story::STAGE_W - 2 * TEXT_X,
             story::STAGE_H - BOX_Y - 4,
         );
+        if let Some(sprite) = speaking.and_then(|sp| sp.sprite.as_ref()) {
+            let pw = if area.height >= 30 { 16 } else { 8 };
+            if rect.width > pw + 20 {
+                let face = super::view::portrait_canvas(
+                    art,
+                    sprite,
+                    &speaking.map(|s| s.recolor.clone()).unwrap_or_default(),
+                    ui::PANEL,
+                );
+                let prect = Rect::new(rect.x, rect.y, pw, rect.height.min(pw / 2));
+                app.surface.paint_fit(buf, prect, &face);
+                rect = Rect::new(rect.x + pw + 3, rect.y, rect.width - pw - 3, rect.height);
+            }
+        }
         if let Some((_, line)) = &self.line
             && !rect.is_empty()
         {
@@ -763,28 +765,6 @@ impl Talk {
         let band = fit.cells(0, BOX_Y, story::STAGE_W, story::STAGE_H - BOX_Y);
         self.draw_choices(app, buf, area, band);
     }
-
-    /// The large portrait of who speaks: the node's frame of the `portraits` sprite, in the
-    /// speaker's colours. Only that: over a frame no face of the game is shown.
-    fn portrait(&self, app: &App, sp: &Speaker) -> Option<Canvas> {
-        let art = &app.ctx.art;
-        let frame = self.stage.portrait.as_deref()?;
-        let s = art.sprite(crate::content::PORTRAITS)?;
-        let map = super::view::recolor_map(art, &sp.recolor);
-        let mut c = Canvas::new(s.width, s.height, CLEAR);
-        c.draw(
-            &art.palette,
-            s,
-            frame,
-            0,
-            0,
-            crate::render::DrawOpts {
-                recolor: Some(&map),
-                ..Default::default()
-            },
-        );
-        Some(c)
-    }
 }
 
 /// Ticks a new frame takes to dissolve in from the one before.
@@ -792,17 +772,12 @@ const DISSOLVE: u64 = 10;
 /// The band under the words: from this row of the stage down, darkened this much.
 const BOX_Y: i32 = 160;
 const BOX_DARK: f32 = 0.62;
-/// The portrait stands at this x of the stage.
-const PORTRAIT_X: i32 = 64;
-/// Where the words start on the stage: beside the portrait, or with none.
-const TEXT_X_BESIDE: i32 = PORTRAIT_X + 64 + 8;
+/// The words, and the speaker's face before them, keep this far in from the stage's sides,
+/// so they are seen on every screen.
 const TEXT_X: i32 = 64;
 /// The caption's band on the stage.
 const CAPTION_Y: i32 = 80;
 const CAPTION_H: i32 = 48;
-/// The colour a portrait canvas starts as, left out when it is put on the frame: no colour
-/// of the palette.
-const CLEAR: Rgb = Rgb(255, 0, 255);
 
 /// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:
 /// the stage's top left on the canvas, and the canvas's top left in device pixels from the

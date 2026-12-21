@@ -1371,13 +1371,6 @@ impl Content {
                     "node {name}: unknown frame {f} in assets/story.toml"
                 ));
             }
-            if let Some(p) = &node.portrait
-                && art.sprite(PORTRAITS).and_then(|s| s.frame(p)).is_none()
-            {
-                out.push(format!(
-                    "node {name}: unknown portrait {p}: no such frame in the {PORTRAITS} sprite"
-                ));
-            }
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
             }

@@ -181,8 +181,6 @@ pub struct ClassDef {
 
 /// The hero's sprite for a class without one of its own.
 pub const HERO_SPRITE: &str = "hero";
-/// The story's large portraits of who speaks, one frame each.
-pub const PORTRAITS: &str = "portraits";
 
 /// The frames every person sprite needs: standing and stepping, facing each way.
 pub const PERSON_FRAMES: [&str; 8] = [
@@ -1060,10 +1058,6 @@ pub struct Node {
     /// A frame of `assets/story.toml`, full screen behind every line of the node.
     #[serde(default)]
     pub frame: Option<String>,
-    /// The speaker's large portrait over the node's frame: a frame of the `portraits`
-    /// sprite. Without it no face is shown there.
-    #[serde(default)]
-    pub portrait: Option<String>,
     /// Large text in the middle of the frame, such as a date.
     #[serde(default)]
     pub caption: Option<String>,

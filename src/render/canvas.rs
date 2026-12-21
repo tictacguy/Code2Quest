@@ -132,18 +132,6 @@ impl Canvas {
         }
     }
 
-    /// `blit`, leaving out the pixels of colour `key`: art cut out of a canvas filled with it.
-    pub fn blit_keyed(&mut self, src: &Canvas, x: i32, y: i32, key: Rgb) {
-        for sy in 0..src.height {
-            for sx in 0..src.width {
-                let p = src.get(sx, sy);
-                if p != key {
-                    self.set(x + sx as i32, y + sy as i32, p);
-                }
-            }
-        }
-    }
-
     /// Blend every pixel toward a colour (night, dusk, fades).
     pub fn tint(&mut self, toward: Rgb, amount: f32) {
         if amount <= 0.0 {
