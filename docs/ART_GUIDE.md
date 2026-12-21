@@ -139,6 +139,26 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
+`saltmere.sprite` (the family's island, from `tools/art/saltmere.py`). Outside: the lighthouse as on the title (grey stone banded red, a railed gallery, the lit lantern, a red dome) in three pieces `lighthouse_l`, `lighthouse_door`, `lighthouse_r`, 16x112 each, set side by side on one row with the door in the middle; the cliff under the ledge, `cliff_face` (the top course, the ledge's grass lipping over) and `cliff_foot` (the bottom course, rubble at its foot), ground 64x16 drawn like the story's rocks: the engine samples ground by world pixel, so a face of any width repeats only every 64 pixels; `cliff_end_w` and `cliff_end_e` (16x32 objects on the foot's tile, sand under them) round off its two ends; `cliff_stairs` (steps cut into the rock, repeating up the face), `cliff_side_w` and `cliff_side_e` (the ledge's edges where it runs north to south); `grave_gramps`, `shed_doors`, and the boat under its tarp in three pieces `boat_tarp_l`, `boat_tarp_c`, `boat_tarp_r`. Inside: `lh_hearth` (32x40, f0 f1 f2), `wardrobe`, `wardrobe_open`, `sea_chest`, `dust_sheet`, the grandfather's door `door_gramps` and `door_gramps_broken` (overlays like `door`), and for the morning after `table_broken`, `chair_broken`, `crockery_broken`.
+
+Every floor of the lighthouse is the same round room, 15x11 tiles, drawn as two big objects: `lh_<floor>_top` (240x32, the back of the round wall with its windows) on the tile (7, 1), and `lh_<floor>_low` (240x144, the wall's sides and its near band, cut away so the room shows) on the tile (7, 10); the floors are `living`, `sleep` and `attic`. Both are walkable and cast no shadow: what blocks is `lh_void`, the black ground set under every wall cell and outside the circle. The floor tile goes on the cells marked `.`:
+
+```text
+KKK#########KKK
+KK###########KK
+K####.....####K
+##...........##
+#.............#
+#.............#
+#.............#
+#.............#
+##...........##
+K##.........##K
+KK#####.#####KK
+```
+
+That is the living floor, with its way out at (7, 10). On `sleep` and `attic` the last row is all wall, and on `attic` the row 1 is `K#############K`. `saltmere.walkable(floor)` gives the mask for each floor from the art.
+
 `structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence`; for Thornwick's cottages `roof_thatch`, `roof_slate`, `wall_plaster`, `window_flowers`, `door_round` and the pen's `sheep_pen` (see "Structures" below).
 
 ### Characters (`assets/sprites/characters/`)
@@ -281,7 +301,7 @@ Buildings are made of pieces the engine joins by looking at the neighbours (auto
 - **Fences** `fence`: 16x16 frames `post n e s w`. `post` is the post in the middle; `n e s w` are the rails from the middle to each edge. The engine draws the post plus a rail toward every neighbouring fence tile. `sheep_pen` (woven hurdles between stakes), `dock_rail` and `dock_rope` follow the same frames.
 - **Cottage pieces** `roof_thatch`, `roof_slate` (frames as the other roofs), `wall_plaster` (as the other walls), `window_flowers` (an overlay like `window`) and `door_round` (16x24, anchored like `door`).
 - **Houses of other shapes** (`tools/art/houses.py`), all frames as the other roofs and walls:
-  - `roof_red_gable`, `roof_blue_gable`, `roof_thatch_gable`, `roof_slate_gable`: a roof with its gable end to the front, the ridge down the middle. Set beside an ordinary roof it makes an L-shaped house.
+  - `roof_red_gable`, `roof_blue_gable`, `roof_thatch_gable`, `roof_slate_gable`: a roof with its gable end to the front, the ridge down the middle. Set beside an ordinary roof it makes an L-shaped house. A gable is three tiles wide, `l c r`: its ridge is the middle tile, so a wider gable would repeat the peak and show a sawtooth.
   - `roof_shed` (shingle) and `roof_red_shed`: a single slope, for a lean-to against a bigger house.
   - `wall_timber`: a timber-framed upper floor. Put a row of it over a row of wall for two floors; `window_small` is its window, an overlay with shutters and no flower box.
   - `porch_l`, `porch_c`, `porch_r`: a porch on the ground row in front of a door, with a deck of boards. The short roof sits in the top half of the row above the door's wall row, under the eave and clear of the door. `porch_l` and `porch_r` are 32x48 objects: each holds a post and blocks the way, and reaches half a tile into the middle column to carry half the roof. `porch_c` is the middle of the deck, a 16x16 floor, so whoever walks to the door is drawn on top of it. Keep windows out of the porch's three columns.
