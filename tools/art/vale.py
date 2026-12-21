@@ -11,7 +11,8 @@ top left, outlined in ink:
   mountains_small  the same, 3x2
                    Rock lit on the west faces and in shade on the east, a little snow on the
                    tops, the foot going green so it sits in a meadow or a wood. They overlap
-                   when set side by side.
+                   when set side by side. Each comes in three variants (v0 v1 v2), the same
+                   light and different summits, picked by place.
 
 Standard library only."""
 import math
@@ -169,15 +170,32 @@ def mountains(w, h, peaks, seed):
     return ink(g, 'K')
 
 
+# Three variants of each size, the same light, different summits: the engine picks one by
+# place, so a chain made of the same id never repeats its skyline.
+RANGES = {
+    'mountains_wide': (112, 136, [
+        [(18, 30, 22, 30), (36, 56, 10, 12), (52, 4, 32, 40), (70, 46, 10, 10), (86, 18, 26, 30), (104, 50, 14, 18)],
+        [(14, 20, 20, 24), (40, 44, 12, 10), (62, 10, 28, 34), (92, 30, 22, 26), (106, 58, 10, 10)],
+        [(24, 8, 26, 30), (48, 50, 10, 12), (72, 24, 22, 26), (98, 14, 24, 28)]]),
+    'mountains': (80, 112, [
+        [(26, 6, 26, 34), (10, 44, 10, 10), (44, 40, 8, 10), (60, 26, 20, 26)],
+        [(20, 24, 18, 22), (48, 8, 26, 30), (72, 42, 10, 10)],
+        [(34, 14, 30, 30), (64, 38, 14, 16), (10, 48, 8, 8)]]),
+    'mountains_small': (48, 72, [
+        [(20, 8, 18, 24), (8, 32, 8, 8), (38, 26, 12, 16)],
+        [(28, 14, 20, 20), (10, 32, 10, 10)],
+        [(18, 22, 16, 18), (36, 10, 14, 20)]]),
+}
+
+
 def sprites():
-    return [
-        (OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
-                          'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
-                          'middle of its front row (from tools/art/vale.py).')),
-        (OUT, sprite_text('mountains_wide', 112, 136, [('base', mountains(112, 136, [(18, 30, 22, 30), (36, 56, 10, 12), (52, 4, 32, 40), (70, 46, 10, 10), (86, 18, 26, 30), (104, 50, 14, 18)], 3))],
-                          'A chain of peaks for the edge of a map, 7x3 tiles; the foot goes green.')),
-        (OUT, sprite_text('mountains', 80, 112, [('base', mountains(80, 112, [(26, 6, 26, 34), (10, 44, 10, 10), (44, 40, 8, 10), (60, 26, 20, 26)], 5))],
-                          'The same, 5x3 tiles.')),
-        (OUT, sprite_text('mountains_small', 48, 72, [('base', mountains(48, 72, [(20, 8, 18, 24), (8, 32, 8, 8), (38, 26, 12, 16)], 7))],
-                          'The same, 3x2 tiles.')),
-    ]
+    out = [(OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
+                             'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
+                             'middle of its front row (from tools/art/vale.py).'))]
+    notes = {'mountains_wide': 'A chain of peaks for the edge of a map, 7x3 tiles; the foot goes green. Variants v0\n'
+                               'v1 v2, picked by place.',
+             'mountains': 'The same, 5x3 tiles.', 'mountains_small': 'The same, 3x2 tiles: foothills in front.'}
+    for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
+        frames = [(f'v{i}', mountains(w, h, peaks, 3 + k * 10 + i)) for i, peaks in enumerate(sets)]
+        out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
+    return out
