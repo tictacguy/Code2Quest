@@ -2,6 +2,7 @@
 import math
 import random
 
+import walkers
 from common import bayer, grid, outline, sprite_text, stamp
 
 
@@ -938,11 +939,12 @@ def sprites():
                               'a dense wood from above: crowns that touch, one 128x128 texture')),
         (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
-        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables)')),
-        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))))),
+        (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))) + walkers.frames('hen'), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables); the hen, the cat\n'
+                              'and the dog also walk (walk_down_0 .. walk_right_1) and react (react_0 .. react_2), from walkers.py')),
+        (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))) + walkers.frames('cat'))),
         (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3))),
         (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))))),
-        (ANIMALS, sprite_text('dog', 16, 16, anim(DOG0, DOG1, DOG2, DOG3, night=(DOG_SLEEP, breathe(DOG_SLEEP, 13))),
+        (ANIMALS, sprite_text('dog', 16, 16, anim(DOG0, DOG1, DOG2, DOG3, night=(DOG_SLEEP, breathe(DOG_SLEEP, 13))) + walkers.frames('dog'),
                               'vale animals: a dog (f1 wags, f2 pants, f3 scratches), a crow (f1 pecks, f2 looks back,\n'
                               'f3 hops), butterflies (gone at night), a fish that leaps from the water (f0 a ripple).')),
         (ANIMALS, sprite_text('crow', 16, 16, anim(CROW0, CROW1, CROW2, CROW3, night=(CROW_SLEEP, breathe(CROW_SLEEP, 12))))),

@@ -23,6 +23,11 @@ def lift(rows, n=1):
     return rows[n:] + [E] * n
 
 
+def bob(body, legs):
+    """A step's bounce: the body a pixel higher, the legs a pixel longer under it."""
+    return body[1:] + [legs[0]] + legs
+
+
 def check(name, rows):
     assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])
     return rows
@@ -44,7 +49,7 @@ HEN_SIDE = [                                   # facing east
     "..m444444m......",
 ]
 HEN_RIGHT_0 = HEN_SIDE + ["...mY...mY......"]
-HEN_RIGHT_1 = lift(HEN_SIDE + ["....mYmY........"]) [:15] + ["....mYmY........"]
+HEN_RIGHT_1 = bob(HEN_SIDE, ["....mYmY........"])
 
 HEN_FRONT = [
     E, E, E, E,
@@ -61,7 +66,7 @@ HEN_FRONT = [
     "....m444444m....",
 ]
 HEN_DOWN_0 = HEN_FRONT + [".....mY..mY....."]
-HEN_DOWN_1 = lift(HEN_FRONT)[:15] + ["......mYmY......"]
+HEN_DOWN_1 = bob(HEN_FRONT, ["......mYmY......"])
 
 HEN_BACK = [
     E, E, E, E,
@@ -78,7 +83,7 @@ HEN_BACK = [
     "....m444444m....",
 ]
 HEN_UP_0 = HEN_BACK + [".....mY..mY....."]
-HEN_UP_1 = lift(HEN_BACK)[:15] + ["......mYmY......"]
+HEN_UP_1 = bob(HEN_BACK, ["......mYmY......"])
 
 HEN_FLAP = [                                    # facing east, wings up, out, down
     [E, E, E, E,
@@ -140,7 +145,7 @@ CAT_FACE = [
     "....mOOOOOOOm...",
 ]
 CAT_DOWN_0 = CAT_FACE + [".....mOm.mOm....", ".....mmm.mmm...."]
-CAT_DOWN_1 = lift(CAT_FACE)[:14] + [".....mOm.mOm....", "......mm.mmm...."]
+CAT_DOWN_1 = bob(CAT_FACE, [".....mOm.mOm....", "......mm.mmm...."])
 
 CAT_BACK = [
     E, E, E, E, E,
@@ -155,7 +160,7 @@ CAT_BACK = [
     "....mOOOOOOOm...",
 ]
 CAT_UP_0 = CAT_BACK + [".....mOm.mOm....", ".....mmm.mmm...."]
-CAT_UP_1 = lift(CAT_BACK)[:14] + [".....mOm.mOm....", ".....mmm.mm....."]
+CAT_UP_1 = bob(CAT_BACK, [".....mOm.mOm....", ".....mmm.mm....."])
 
 CAT_SIT = [                                     # sitting up toward us, eyes shut, purring
     E, E, E, E,
@@ -197,37 +202,37 @@ DOG_LEFT_1 = DOG_SIDE + ["...mnmnm.mnmnm..", "..mnm.mnmnm.mnm.", "..mmm.mmmmm.mm
 
 DOG_FACE = [
     E, E, E,
-    "....mm....mm....",
-    "...mUnm..mnUm...",
-    "...mnnmmmmnnm...",
-    "....mnnnnnnm....",
-    "....mnmnnmnm....",
-    "....mnnSSnnm....",
-    ".....mnmmnm.....",
+    ".....mmmmmm.....",
+    "...mmnnnnnnmm...",
+    "..mUmnnnnnnmUm..",
+    "..mUmnmnnmnmUm..",
+    "..mUmnnSSnnmUm..",
+    "...mmnSSSSnmm...",
+    ".....mSmmSm.....",
     "....mmnSSnmm....",
     "...mnnSSSSnnm...",
     "...mnnSSSSnnm...",
     "...mnnnnnnnnm...",
 ]
 DOG_DOWN_0 = DOG_FACE + ["...mnm.mm.mnm...", "...mmm....mmm..."]
-DOG_DOWN_1 = lift(DOG_FACE)[:14] + ["...mnm.mm.mnm...", "....mm....mmm..."]
+DOG_DOWN_1 = bob(DOG_FACE, ["...mnm.mm.mnm...", "....mm....mmm..."])
 
 DOG_BACK = [
     E, E, E,
-    "....mm....mm....",
-    "...mUnm..mnUm...",
-    "...mnnmmmmnnm...",
-    "....mnnnnnnm....",
-    "....mnnnnnnm....",
-    ".....mnnnnm..mm.",
-    "....mmnnnnmmmUm.",
-    "...mnnnUUnnnUm..",
-    "...mnnnUUnnnm...",
-    "...mnnnnnnnnm...",
+    ".....mmmmmm.....",
+    "...mmnnnnnnmm...",
+    "..mUmnnnnnnmUm..",
+    "..mUmnnnnnnmUm..",
+    "..mUmnnnnnnmUm..",
+    "...mmmnnnnmm.mm.",
+    "....mnnnnnnmmUm.",
+    "...mnnnnUnnnUm..",
+    "...mnnnnUnnnm...",
+    "...mnnnnUnnnm...",
     "...mnnnnnnnnm...",
 ]
 DOG_UP_0 = DOG_BACK + ["...mnm....mnm...", "...mmm....mmm..."]
-DOG_UP_1 = lift(DOG_BACK)[:14] + ["...mnm....mnm...", "....mm....mmm..."]
+DOG_UP_1 = bob(DOG_BACK, ["...mnm....mnm...", "....mm....mmm..."])
 
 DOG_JUMP = [                                    # toward us, up on its hind legs, the tail going
     lift(DOG_FACE[:13] + ["...mnnnnnnnnm.m.", "...mnm....mnmUm.", "...mmm....mmm..."], 2),
