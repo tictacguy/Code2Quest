@@ -31,7 +31,8 @@ fn painting_the_ground_by_quarters_gives_every_pixel_as_worked_out_alone() {
             let look = art.look(f.biome.as_deref(), sky);
             for frame in [0u64, 7, 33] {
                 let night = sky != Sky::DAY;
-                let mut p = mapdraw::Painter::new_at(art, content, &f, frame, &look).at_night(night);
+                let mut p =
+                    mapdraw::Painter::new_at(art, content, &f, frame, &look).at_night(night);
                 for (cam_x, cam_y) in spots {
                     let (x0, y0) = (cam_x.div_euclid(16), cam_y.div_euclid(16));
                     let (x1, y1) = ((cam_x + w).div_euclid(16), (cam_y + h).div_euclid(16));
