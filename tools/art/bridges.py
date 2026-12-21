@@ -6,6 +6,11 @@ ground under them shows.
   bridge_v, bridge_v_n, bridge_v_s   the Vale's river bridge (north-south), with a log rail
                                      each side; _n and _s are its ends on the banks
   bridge_h                           the same running east-west
+  bridge_long_h, bridge_long_pier_h, bridge_long_w, bridge_long_e,
+  bridge_long_v, bridge_long_pier_v, bridge_long_n, bridge_long_s
+  ford                               flat stones across a river, to step over
+                                     the long bridge over a wide river: the same decks on stone
+                                     piers every few spans, and stone abutments on the banks
   dock                               Saltmere's pier (north-south), no rail; dock_shore uses it
   dock_h, dock_h_shore               Nell's jetty on the Thornwick pond (east-west), and its end
                                      on a stone abutment
@@ -349,12 +354,110 @@ def slipway(wet=False):
     return g
 
 
+def abutment(g, x0, x1, y0, y1):
+    """A bank's stone abutment seen from above: flags on top, ink round them."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = (x - x0) % 4 == 3 or (y - y0) % 4 == 3
+            g[y][x] = '2' if edge else ('5' if (x + y) % 9 == 0 else '4' if ((x - x0) // 4 + (y - y0) // 4) % 3 else '3')
+
+
+def bridge_long_h(pier=False):
+    """The long bridge over a wide river, running east-west: the deck of bridge_h on stone. With
+    pier, a stone pier stands under it, its cutwater in the water and its caps up through the
+    rails."""
+    g = bridge_h()
+    if pier:
+        for x in range(4, 12):                                    # the pier under the deck, in the water
+            for y in range(12, 16):
+                g[y][x] = '1' if x in (4, 11) else '4' if y == 12 else '3' if x < 8 else '2'
+        for x in range(5, 11):
+            g[15][x] = 'D' if x % 2 else '2'                       # water breaking on it
+        for y in (0, 1, 2, 11):                                    # its caps through the rails
+            for x in range(5, 11):
+                g[y][x] = 'm' if x in (5, 10) else '5' if y < 2 else '4' if y == 2 else '3'
+    return g
+
+
+def bridge_long_end_h(west):
+    """An end of the east-west long bridge on its bank: the deck rests on a stone abutment, the
+    rails end on stone posts."""
+    g = bridge_h()
+    lo, hi = (0, 6) if west else (9, 15)
+    abutment(g, lo, hi, 0, 12)
+    for y in range(0, 13):
+        g[y][hi + 1 if west else lo - 1] = 'm'
+    for x in range(lo, hi + 1):
+        g[13][x] = '3'; g[14][x] = '2'; g[15][x] = '1'             # the abutment's face, in shade below
+    return g
+
+
+def bridge_long_v(pier=False):
+    """The long bridge running north-south: the deck of bridge_v. With pier, stone blocks take
+    the place of the rails over a pier."""
+    g = bridge_v()
+    if pier:
+        for y in range(4, 12):
+            for (a, b) in ((0, 3), (12, 15)):
+                for x in range(a, b + 1):
+                    g[y][x] = 'm' if x in (a, b) or y in (4, 11) else '5' if y < 6 else '4' if x < 8 else '3'
+    return g
+
+
+def bridge_long_end_v(north):
+    """An end of the north-south long bridge: the deck runs onto a stone abutment."""
+    g = bridge_v()
+    lo, hi = (0, 6) if north else (9, 15)
+    for y in range(lo, hi + 1):
+        for x in range(16):
+            edge = x % 4 == 3 or (y - lo) % 4 == 3
+            g[y][x] = '2' if edge else '5' if (x + y) % 9 == 0 else '4' if (x // 4 + (y - lo) // 4) % 3 else '3'
+    for x in range(16):
+        g[hi + 1 if north else lo - 1][x] = 'm'
+    if not north:
+        for x in range(16):
+            g[15][x] = '2'
+    return g
+
+
+def ford():
+    """A ford: flat stones across running water, close enough to step from one to the next; the
+    water shows between them."""
+    g = grid(16, 16)
+    for (cx, cy, rx, ry) in ((3, 4, 3, 2.2), (10, 3, 3.5, 2.2), (6, 9, 3.5, 2.4), (13, 10, 2.6, 2),
+                             (2, 13, 2.4, 1.8), (9, 14, 3.2, 1.8)):
+        for y in range(16):
+            for x in range(16):
+                d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+                if d <= 1:
+                    up = y + 0.5 < cy - ry * 0.2
+                    g[y][x] = 'm' if d > 0.75 else '5' if up and x < cx else '4' if up else '3'
+        for x in range(int(cx - rx) + 1, int(cx + rx)):            # the wet foot of the stone
+            y = int(cy + ry) + 1
+            if 0 <= y < 16 and 0 <= x < 16 and g[y][x] == '.':
+                g[y][x] = 'D' if x % 2 else 'd'
+    return g
+
+
 def sprites():
     return [
         (TERRAIN, sprite_text('bridge_h', 16, 16, [('base', bridge_h())], 'River bridge east-west: boards across, a log rail each side (tools/art/bridges.py).')),
         (TERRAIN, sprite_text('bridge_v', 16, 16, [('base', bridge_v())], 'River bridge north-south: boards across, a log rail each side.')),
         (TERRAIN, sprite_text('bridge_v_n', 16, 16, [('base', bridge_end(True))], 'Its north end on the bank: a sill beam, the rails end on posts.')),
         (TERRAIN, sprite_text('bridge_v_s', 16, 16, [('base', bridge_end(False))], 'Its south end on the bank.')),
+        (TERRAIN, sprite_text('ford', 16, 16, [('base', ford())], 'A ford: flat stones across a river, the water between them.')),
+        (TERRAIN, sprite_text('bridge_long_h', 16, 16, [('base', bridge_long_h())],
+                              'The long bridge over a wide river, east-west: the deck of bridge_h.')),
+        (TERRAIN, sprite_text('bridge_long_pier_h', 16, 16, [('base', bridge_long_h(True))],
+                              'Its span over a stone pier: a cutwater in the water, caps through the rails.')),
+        (TERRAIN, sprite_text('bridge_long_w', 16, 16, [('base', bridge_long_end_h(True))], 'Its west end on a stone abutment.')),
+        (TERRAIN, sprite_text('bridge_long_e', 16, 16, [('base', bridge_long_end_h(False))], 'Its east end on a stone abutment.')),
+        (TERRAIN, sprite_text('bridge_long_v', 16, 16, [('base', bridge_long_v())],
+                              'The long bridge north-south: the deck of bridge_v.')),
+        (TERRAIN, sprite_text('bridge_long_pier_v', 16, 16, [('base', bridge_long_v(True))],
+                              'Its span over a stone pier: stone blocks in place of the rails.')),
+        (TERRAIN, sprite_text('bridge_long_n', 16, 16, [('base', bridge_long_end_v(True))], 'Its north end on a stone abutment.')),
+        (TERRAIN, sprite_text('bridge_long_s', 16, 16, [('base', bridge_long_end_v(False))], 'Its south end on a stone abutment.')),
         (TOWN, sprite_text('dock', 16, 16, [('base', dock())], 'A pier north-south: boards across, staggered ends, shadow on the water to the right.')),
         (TOWN, sprite_text('dock_h', 16, 16, [('base', dock_h())],
                            "Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.")),
