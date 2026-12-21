@@ -947,14 +947,18 @@ def dust_sheet():
                 continue
             d = y - t
             v = 0.9 - d / 9 - x / 26 + (0.25 if d < 1.5 else 0)
-            c = '5' if v > 0.55 else '4' if v > -0.05 else '3'
-            if y > 16 and x in (4, 9, 12) and c != '3':
-                c = '3'                                               # folds where it reaches the floor
+            c = 'W' if v > 0.55 else '5' if v > -0.05 else '4'       # cloth: cream, never stone grey
+            if y > 16 and x in (4, 9, 12) and c != '4':
+                c = '4'                                               # folds where it reaches the floor
+            if y == hem:
+                c = '4'
             g[y][x] = c
         if t <= 20 and t > 12 and x > 8:
-            g[int(t)][x] = '4' if g[int(t)][x] == '3' else g[int(t)][x]
-    for x in (2, 13):                                                 # the chair's feet under the hem
-        g[22][x] = 'u'; g[23][x] = 'U'
+            g[int(t)][x] = '5' if g[int(t)][x] == '4' else g[int(t)][x]
+    for x, y in ((0, 22), (0, 23), (15, 22), (15, 23)):               # the sheet's corners hang lower
+        g[y][x] = '4'
+    for x in (3, 11):                                                 # the chair's feet under the hem
+        g[22][x] = 'u'; g[23][x] = 'u'; g[23][x + 1] = 'U'
     return ink(g, 'm')
 
 
