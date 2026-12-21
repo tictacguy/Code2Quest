@@ -70,6 +70,21 @@ Measured on main at 20b9eb2, 2026-12-18.
 
 Gaps by area: Saltmere needs a secret and a piece of lore. Thornwick needs one more piece of lore and one more NPC who reacts to progress (12 of 16 makes 75%). The Vale needs one more secret and a visible map event. The Warren needs two secrets and a piece of lore off the main path. The Archive needs lore to find and one more rare find. The Vale and Thornwick count the Hollow Wood and the interiors as part of them.
 
+## Map layout
+
+Every area, and every new place in it, is laid out by the same rules before it goes in. How the pieces are drawn and set (ground, objects, scarps, roofs) is in the [art guide](ART_GUIDE.md#maps-in-layers); this is about where things go.
+
+- **Height only where it means something.** A town or an island is mostly one level. A rise needs a reason: a headland under a lighthouse, a hill with a view, the bank of a river. Each change of level has steps or a ramp where people would really climb it, and nowhere else.
+- **An edge is made of what the ground is made of.** Earth and grass in a meadow, rock on a headland or a sea cliff. Sand never gets a stone edge: a beach climbs gently into the grass, with tufts and the odd boulder.
+- **Natural shapes.** Coasts, woods and clearings are irregular, with coves, points and bites taken out. Nothing round, nothing mirrored, no places set out one on each side.
+- **Buildings to scale.** A door is a door for someone the hero's size, and a lighthouse or a tavern is big next to them. Every public building looks like what it is, not like a house with a sign on it.
+- **Woods, not empty fields.** Open grass is a clearing inside something. Use thick wood with paths through it, clearings and a pond or a stream. Trees stand close along the paths so they frame the way.
+- **Paths that lead somewhere.** Real paths join the places people use, and hedges or fences mark them where the ground would. Steps sit where a path changes level.
+- **Every object has a reason.** Flowers grow along paths, by doors, round a garden or a grave. Crates sit by a shed, rocks lie on a shore or a slope. Nothing is scattered just to fill space, and no shapeless brown heaps.
+- **What does not fit goes.** If a piece looks out of place next to its neighbours, take it out rather than explain it.
+
+A map is shown whole before it is merged, next to the title screen, with a list of its places and where they are.
+
 ## Biomes and seasons
 
 Every region keeps its own climate all year. The calendar (Thaw, Bloom, Harvest, Frost) is only a calendar: it never changes how a map looks. A new map takes the climate of the region it belongs to, and a new region picks one from the list below.

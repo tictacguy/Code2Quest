@@ -16,7 +16,7 @@ personality = { courage = 0.5, greed = 0.1, compassion = 0.8, curiosity = 0.9, h
 knows = [
   "The Sunken Archive lies north of the river and its door answers only to LUX.",
   "The Warmwell keeps the Lantern Stone, which holds LUX.",
-  "His father mapped the Vale with a sailor from Saltmere forty years ago.",
+  "His father mapped the Vale with a man from Saltmere twenty-five years ago.",
 ]
 schedule = [
   { time = "dawn", map = "hal_house", at = [5, 3], activity = "making tea" },
@@ -35,21 +35,21 @@ talk = [
 
 [npc.nodes.first]
 say = [[
-  "Come in, come in. Kit said a stranger fell out of the sky into Dunstan's barley. I expected you to be taller.",
-  "From Saltmere? By the sea? Sit down. My father had a friend from Saltmere, forty years ago. He arrived the same way you did, they say: a light, a sky full of runes, and then grass.",
+  "Come in, come in. Kit said a stranger came in off the coast with salt in their hair. I expected you to be taller.",
+  "From Saltmere? Out in the western sea? Sit down. My father had a friend from Saltmere, twenty-five years ago. He turned up on our coast one spring with salt in his beard, and no boat.",
   "Here is what I know. North of the river lies the Sunken Archive. The scribes who built it wrote down everything they learned about the runes, and about the roads between places.",
-  "If anything in this world can show you the way home, it is down there. But the door answers only to LUX, the rune of light.",
+  "You have the look of someone with questions. If anything in this world holds the answers, it is down there. But the door answers only to LUX, the rune of light.",
   "Our Warmwell keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
 ]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
-  { text = "How did the other sailor get home?", go = "jonas" },
+  { text = "What became of your father's friend?", go = "jonas" },
   { text = "Thank you. I'll find Maelis.", go = "bye" },
 ]
 
 [npc.nodes.jonas]
 say = [[
-  "Jonas? Nobody knows if he did. He left east one spring with a satchel of maps and a grin, and never wrote back.",
+  "Jonas? Nobody knows. He left east one spring with a satchel of maps and a grin, and never wrote back.",
   "Nell at the pond knew him better than anyone. She ran the ferry in those days. Ask her, if she is in a talking mood.",
 ]]
 go = "bye"
@@ -78,7 +78,7 @@ say = [[
 
 [npc.nodes.door_open]
 say = [[
-  "It opened? For you? Forty years I've waited to hear that.",
+  "It opened? For you? The last one it let in was Jonas. I was there.",
   "Go carefully. The scribes sank that place for a reason. Whatever kept their books safe may not know the difference between a thief and a guest.",
 ]]
 
@@ -115,7 +115,7 @@ talk = [
 
 [npc.nodes.first]
 say = [[
-  "Mind the fence. If you're the one who fell out of the sky, you landed in Dunstan's barley, and the bramblehogs finished what you started.",
+  "Mind the fence. If you're the one who came in off the sea, welcome to Dunstan's barley, or what the bramblehogs have left of it.",
   "Oswin. Sergeant of the Thornwick militia, which is me, a bell and a very old list of names.",
   "Those hogs are tearing up the fields faster than I can chase them, and my knee is not what it was. Thin them out with me: three of them, out in the Vale.",
 ]]
@@ -295,7 +295,7 @@ age = 9
 occupation = "Explorer (self-appointed)"
 faction = "thornwick"
 personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9, honesty = 0.6 }
-knows = ["There is a gap in the hedge behind the Warmwell.", "The stranger fell out of the sky into Dunstan's barley."]
+knows = ["There is a gap in the hedge behind the Warmwell.", "The stranger came in off the sea, from an island nobody has heard of."]
 schedule = [
   { time = "day", map = "thornwick", at = [19, 12], activity = "playing by the well" },
   { time = "night", map = "ada_house", at = [1, 4], activity = "asleep", pose = "sleep" },
@@ -308,7 +308,7 @@ talk = [
 
 [npc.nodes.first]
 say = [[
-  "Are you the sky person? Did it hurt? Can you do it again? Can I watch?",
+  "Are you the sea person? Did you really row all the way? Can I see your blisters?",
   "I know all the secrets in Thornwick. ALL of them. But secrets cost something.",
   "A copperbeak feather. They're shiny and Mum won't let me climb the tower to get one.",
 ]]
@@ -335,7 +335,7 @@ say = [["Copperbeaks sit on fence posts and on the old tower. They peck. A lot."
 [npc.nodes.after]
 say = [
   ["Did you find it? Don't tell anyone. It's our secret now."],
-  ["When I grow up I'm going to fall out of the sky too."],
+  ["When I grow up I'm going to row across the sea too."],
 ]
 
 # --- Rook and Wynne, the gate guards --------------------------------------------------------
@@ -445,7 +445,7 @@ age = 64
 occupation = "Retired ferrywoman"
 faction = "thornwick"
 personality = { courage = 0.5, compassion = 0.8, curiosity = 0.6, sociability = 0.3, honesty = 0.9, loyalty = 0.9 }
-knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning forty years ago.", "His journal pages are scattered over the Vale."]
+knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning twenty-five years ago.", "His journal pages are scattered over the Vale."]
 schedule = [
   { time = "day", map = "thornwick", at = [10, 20], activity = "sitting by the pond" },
   { time = "night", map = "thornwick_cottage", at = [1, 3], activity = "asleep", pose = "sleep" },
@@ -461,7 +461,7 @@ talk = [
 [npc.nodes.first]
 say = [[
   "You've got the sea in your voice. Saltmere? I thought so.",
-  "Forty years ago a boy from Saltmere fell into the Vale just like you did. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+  "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
   "He wrote everything down. When he left, the pages ended up all over the Vale. He hid them, or he lost them; with Jonas it was hard to tell. I kept one.",
   "Take it. If you find the others, bring them to me. I'd like to read the end before I get to mine.",
 ]]
@@ -471,7 +471,7 @@ do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewrigh
 say = [
   ["He went everywhere. The north woods, the goblin warren, the Archive. And Hal's father had his maps. Hal never throws anything away."],
   ["He talked about a stump in the hollow wood that spoke to him at night. I thought he was teasing me. Jonas teased everyone."],
-  ["How many have you found? Take your time. I've waited forty years."],
+  ["How many have you found? Take your time. I've waited twenty-five years."],
 ]
 
 [npc.nodes.complete]
@@ -485,7 +485,7 @@ do = ["quest:done:tidewright_pages", "trust:nell:+0.5"]
 [npc.nodes.after]
 say = [
   ["I read them in my head every night. He wrote like he talked: too fast and full of hope."],
-  ["When you get home, look out to sea for me. Tell him Nell said he's late."],
+  ["If you ever find him, tell him Nell said he's late."],
 ]
 
 # --- Tamsin the bard ------------------------------------------------------------------------
@@ -515,7 +515,7 @@ talk = [
 [npc.nodes.day]
 say = [
   ["A traveller! Stop, stay, listen. Or at least drop a coin, the lute's getting hungry."],
-  ["Morning! I'm working on a song about you. So far it rhymes 'sky' with 'why'. Help me out."],
+  ["Morning! I'm working on a song about you. So far it rhymes 'sea' with 'me'. Help me out."],
 ]
 choices = [
   { text = "Play something.", go = "songs" },
@@ -526,7 +526,7 @@ choices = [
 [npc.nodes.night]
 say = [
   ["Pull up a stool! The night crowd's thin but they tip in tonic."],
-  ["Evening, sky-faller. You look like someone who's been somewhere. Tell me everything. Or let me sing instead."],
+  ["Evening, sailor. You look like someone who's been somewhere. Tell me everything. Or let me sing instead."],
 ]
 choices = [
   { text = "Play something.", go = "songs" },
@@ -538,7 +538,7 @@ choices = [
 say = [
   ["Tamsin plucks a slow tune:", "'Barley tall and barley gold, / bread for the young and ale for the old, / sow it in Thaw and reap it in Harvest, / and hope the hogs don't get there the fastest.'"],
   ["Tamsin sings softly:", "'The scribes went down with their books in their arms, / they locked the door with a lantern charm, / and the river ran over and the hills grew grass, / and nobody knocked for a hundred years past.'"],
-  ["Tamsin strums something bright:", "'Oh the Tidewright came on a wave of light, / and he drew our Vale by day and night, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
+  ["Tamsin strums something bright:", "'Oh the Tidewright came with the salt in his hair, / and he drew our Vale with a mapmaker's care, / then he walked to the east with a grin and a pack, / and the Vale's still waiting for him to come back.'"],
   ["Tamsin grins and plays a jig:", "'King Skarrow sits on a throne of sacks, / with a ladle sword and a crown that cracks, / he'll steal your boots and he'll steal your bell, / and he'll steal the song if you sing it well.'"],
 ]
 go = "after_song"
@@ -557,7 +557,7 @@ say = [
 go = "bye"
 
 [npc.nodes.bye]
-say = [["Safe roads, sky-faller."]]
+say = [["Safe roads, sailor."]]
 
 # --- Villagers ------------------------------------------------------------------------------
 

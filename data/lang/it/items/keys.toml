@@ -42,7 +42,7 @@ description = "Una penna spezzata che resta quando un inchiostrino si dissolve. 
 [[item]]
 id = "tidewright_page_1"
 name = "Pagina del Leggimaree I"
-description = "La prima pagina. 'All'alba il mare di Saltmere si è illuminato e il cielo si è riempito di rune. Poi mi sono svegliato sull'erba. Sull'erba! Non sono mai stato così lontano dal sale.'"
+description = "La prima pagina. 'Come sono arrivato qui non lo scriverò. Saltmere è alle mie spalle e ho l'erba sotto i piedi. L'erba! Non sono mai stato così lontano dal sale.'"
 
 [[item]]
 id = "tidewright_page_2"

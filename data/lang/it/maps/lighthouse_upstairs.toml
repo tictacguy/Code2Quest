@@ -1,0 +1,10 @@
+# Italiano, sopra data/maps/lighthouse_upstairs.toml. Solo id e testi: il resto viene dal file inglese.
+id = "lighthouse_upstairs"
+name = "Il Faro, piano di sopra"
+region = "Isola di Saltmere"
+
+[[signs]]
+text = ["Il tuo letto, rifatto male come sempre. È ancora giorno."]
+
+[[signs]]
+text = ["La porta del nonno, spaccata a metà."]
