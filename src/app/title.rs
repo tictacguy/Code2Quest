@@ -1,7 +1,7 @@
 //! Title screen, character creation and the load screen.
 
 use super::menu::{SettingsUi, slot_label};
-use super::{App, Ctx, Flow, Mode, view};
+use super::{App, Ctx, Flow, Mode, kit, view};
 use crate::content::{Attr, Stats};
 use crate::game::{Character, Dir, GameState};
 use crate::input::Act;
@@ -862,15 +862,10 @@ impl Create {
                 }
                 lines.push(Line::from(""));
                 lines.push(Line::styled(class.description.clone(), t.text()));
-                lines.push(Line::styled(
-                    Attr::ALL
-                        .iter()
-                        .map(|a| format!("{} {}", a.short(), class.base.get(*a)))
-                        .collect::<Vec<_>>()
-                        .join("  "),
-                    t.accent(),
-                ));
+                lines.push(Line::from(""));
+                lines.extend(attr_table(t, &class.base, usize::from(right.width)));
                 if !class.runes.is_empty() {
+                    lines.push(Line::from(""));
                     let names: Vec<String> = class
                         .runes
                         .iter()
@@ -935,6 +930,10 @@ impl Create {
                     lines.push(l);
                 }
                 lines.push(Line::from(""));
+                for l in kit::wrap(Attr::ALL[self.cursor].about(), usize::from(right.width)) {
+                    lines.push(Line::styled(l, t.text()));
+                }
+                lines.push(Line::from(""));
                 lines.push(Line::styled(
                     tr("Left/Right to move points, Enter when done."),
                     t.dim(),
@@ -962,10 +961,38 @@ impl Create {
                 ));
             }
         }
+        // Not trimmed, so the rows keep their columns and the attributes their hanging indent.
         Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
+            .wrap(Wrap { trim: false })
             .render(right, buf);
     }
+}
+
+/// The attributes one to a row, each with its value and what it does, the words wrapped
+/// under themselves to fit `width`.
+fn attr_table(t: &ui::Theme, stats: &Stats, width: usize) -> Vec<Line<'static>> {
+    let label = Attr::ALL
+        .iter()
+        .map(|a| a.short().chars().count())
+        .max()
+        .unwrap_or(3);
+    let indent = label + 6;
+    let mut lines = Vec::new();
+    for a in Attr::ALL {
+        let words = kit::wrap(a.about(), width.saturating_sub(indent).max(12));
+        for (k, w) in words.into_iter().enumerate() {
+            let head = if k == 0 {
+                Span::styled(
+                    format!("{:<label$} {:>2}   ", a.short(), stats.get(a)),
+                    t.accent(),
+                )
+            } else {
+                Span::raw(" ".repeat(indent))
+            };
+            lines.push(Line::from(vec![head, Span::styled(w, t.text())]));
+        }
+    }
+    lines
 }
 
 /// A part of the look (`hair`) as the player reads it.
