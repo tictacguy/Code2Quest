@@ -2457,6 +2457,20 @@ color = "plum"
 layer = "object"
 shadow = false
 
+# The sea at the foot of a cliff face that stands in the water: on the row under the face,
+# foam and fallen boulders over the water. Blocks.
+[[tile]]
+id = "scarp_surf"
+sprite = "surf_a"
+alt = ["surf_b", "surf_c", "surf_d", "surf_c"]
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "ice"
+layer = "object"
+shadow = false
+ground = "water"
+
 [[tile]]
 id = "beach_rock"
 sprite = "beach_rock"
