@@ -5,7 +5,7 @@ id = "tidewright_pages"
 title = "The Tidewright's Pages"
 kind = "collect"
 giver = "nell"
-description = "Nell kept one page of the Tidewright's journal for forty years. The rest are scattered across the Vale. Bring her all six."
+description = "Nell kept one page of the Tidewright's journal for twenty-five years. The rest are scattered across the Vale. Bring her all six."
 objectives = [
   { id = "p1", text = "Page I", done = "item:tidewright_page_1" },
   { id = "p2", text = "Page II", done = "item:tidewright_page_2" },

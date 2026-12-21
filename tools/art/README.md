@@ -23,7 +23,8 @@ companions and the villagers, in `assets/sprites/characters/`), `monsters` (the 
 monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (the open world's
 scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
 battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
-houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty) and `banners`
+houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty), `buildings`
+(Thornwick's buildings drawn whole) and `banners`
 (place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
 
@@ -61,12 +62,17 @@ small test island.
 - `thornwick.py`: Thornwick's edge of the wood (`forest_floor`, the oak `tree_c`, `fern`,
   `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
   flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
+- `buildings.py`: Thornwick's buildings drawn whole (the tavern, the Warmwell, the forge, the
+  shop, the elder's house, the farmhouse and three cottages), seen from above at three quarters
+  (`roof3d`, `gable`, `underside`, the rules in docs/ART_GUIDE.md), day and night frames, and
+  `plume`, smoke or steam that rises and fades in frames that loop.
 - `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
   the place emblems.
 - `scarps.py`: the edges of raised ground in two skins, earth and rock; its header holds the
   placement rules.
 - `levels.py`: those rules as code. `place(heights, skin)` returns the scarp piece for every cell
-  of a map built on levels; `check_maps(root)` is what `check` runs.
+  of a map built on levels; `check_maps(root)` is what `check` runs. In a `.levels` file `1`-`9`
+  are earth, `A`-`I` earth with tall faces, `a`-`i` rock.
 - `coast.py`: the shore: dune grass, marram, sea pinks, rocks on the beach and in the sea,
   driftwood, nests, a kite and the surf under a cliff that stands in the sea.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.

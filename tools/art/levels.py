@@ -18,9 +18,10 @@ Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; e
 cell keeps its ground. Run this file to check the rules on a small island.
 
 A map built on levels keeps its heights beside it, in data/maps/<id>.levels: one character a
-cell, `0` for the ground and the sea, `1`-`9` for a level of earth, `a`-`i` for a level of
-rock (a is 1, b is 2 ...). `art.py check` places the pieces again from it and fails if the
-map differs, so the map and its heights never drift apart.
+cell, `0` for the ground and the sea, `1`-`9` for a level of earth, `A`-`I` for a level of
+earth with tall faces (two rows, like rock), `a`-`i` for a level of rock (a and A are 1, b and
+B are 2 ...). `art.py check` places the pieces again from it and fails if the map differs, so
+the map and its heights never drift apart.
 Standard library only."""
 import os
 import tomllib
@@ -134,12 +135,19 @@ def problems(heights):
             if hts[y][x] > 0 and hts[y - 1][x] < hts[y][x] and hts[y + 1][x] < hts[y][x]]
 
 
+def parse_levels(text):
+    """(heights, skin, tall) from the text of a .levels file: digits are earth, capitals
+    earth with tall faces, small letters rock (always tall)."""
+    rows = [r for r in text.split('\n') if r.strip()]
+    heights = [[int(c) if c.isdigit() else ord(c.lower()) - ord('a') + 1 for c in r] for r in rows]
+    rock = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c.islower()}
+    tall = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c.isalpha()}
+    return heights, (lambda x, y: 'rock' if (x, y) in rock else 'earth'), (lambda x, y: (x, y) in tall)
+
+
 def read_levels(path):
-    """(heights, skin) from a .levels file."""
-    rows = [r for r in open(path).read().split('\n') if r.strip()]
-    heights = [[int(c) if c.isdigit() else ord(c) - ord('a') + 1 for c in r] for r in rows]
-    rock = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c.isalpha()}
-    return heights, (lambda x, y: 'rock' if (x, y) in rock else 'earth')
+    """(heights, skin, tall) from a .levels file."""
+    return parse_levels(open(path).read())
 
 
 GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 'sand',
@@ -152,13 +160,13 @@ def check_map(map_path, levels_path):
     m = tomllib.load(open(map_path, 'rb'))
     rows = m['grid'].strip('\n').split('\n')
     ids = [[m['legend'][c] for c in r] for r in rows]
-    heights, skin = read_levels(levels_path)
+    heights, skin, tall = read_levels(levels_path)
     if len(heights) != len(ids) or any(len(a) != len(b) for a, b in zip(heights, ids)):
         return [('size', len(ids), len(heights), 'the .levels file is not the size of the map')], []
     ground = [[GROUND.get(t, 'grass') for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
               if t.startswith('scarp_') and '_stairs' in t}
-    want = place(heights, skin, ground=ground, stairs=stairs)
+    want = place(heights, skin, tall=tall, ground=ground, stairs=stairs)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
     return diff, problems(heights)
@@ -205,6 +213,14 @@ if __name__ == '__main__':
     assert problems(['000', '010', '000']) == [(1, 1)] and problems(isle) == []
     steps = place(['02220', '02220', '01110', '01110', '01110', '00000'], skin=lambda x, y: 'rock')
     assert steps[(3, 2)] == 'scarp_rock_se_mid' and steps[(3, 3)] == 'scarp_rock_se_low_e'
+    hts, skin, tl = parse_levels('\n'.join(isle).replace('1', 'A'))       # earth with tall faces
+    high = place(hts, skin, tall=tl)
+    assert high[(3, 5)] == 'scarp_earth_s_tall' and high[(3, 6)] == 'scarp_earth_s_low'
+    assert high[(2, 5)] == 'scarp_earth_sw_mid' and high[(7, 5)] == 'scarp_earth_se_mid'
+    hts, skin, tl = parse_levels('\n'.join(isle))                         # digits stay one row
+    assert place(hts, skin, tall=tl)[(3, 5)] == 'scarp_earth_s'
+    hts, skin, tl = parse_levels('\n'.join(isle).replace('1', 'a'))       # rock stays tall
+    assert place(hts, skin, tall=tl)[(3, 5)] == 'scarp_rock_s_tall'
     bank = place(['0110', '0110', '0000'], skin=lambda x, y: 'earth')
     assert bank[(3, 0)] == 'scarp_shade_e' and (3, 1) not in bank   # one cell, never a run
     print('levels: the rules hold on the test island')

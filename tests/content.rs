@@ -208,6 +208,116 @@ fn every_chest_can_be_reached_on_foot() {
     );
 }
 
+/// The walkable cells of `map` reached on foot from `from`, over steps or not.
+fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i32, i32)> {
+    let m = &c.maps[map];
+    let open = |(x, y): (i32, i32)| {
+        m.tile_at(x, y).is_some_and(|t| {
+            let t = c.tile(t);
+            t.walk && (steps || !t.id.contains("stairs"))
+        })
+    };
+    let mut seen = BTreeSet::from([from]);
+    let mut queue = VecDeque::from([from]);
+    while let Some((x, y)) = queue.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (x + dx, y + dy);
+            if open(n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    seen
+}
+
+#[test]
+fn saltmere_goes_up_and_down_only_by_its_steps() {
+    // The island stands on the levels of data/maps/saltmere.levels: the lighthouse top, Gran's
+    // garden, the low step over the shore, the west hill and the ground. The scarps between
+    // them stop the party (an inner corner or the shade at a foot is a piece of its level, so
+    // it can be walked on); the steps cut into them are the only way up or down.
+    let c = content();
+    let m = &c.maps["saltmere"];
+    let levels: Vec<Vec<char>> = include_str!("../data/maps/saltmere.levels")
+        .lines()
+        .map(|l| l.chars().collect())
+        .collect();
+    let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
+    let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
+    let cells: Vec<(i32, i32)> = (0..m.height)
+        .flat_map(|y| (0..m.width).map(move |x| (x, y)))
+        .collect();
+    for &p in &cells {
+        let t = tile(p);
+        let open = t.id.contains("stairs") || t.id.contains("_in_") || t.id.contains("shade");
+        if t.id.starts_with("scarp_") && !open {
+            assert!(!t.walk, "{} at {p:?} lets the party through", t.id);
+        }
+    }
+    // Without the steps, whatever the party can walk over is on one level.
+    let mut seen = BTreeSet::new();
+    for &p in &cells {
+        if !tile(p).walk || tile(p).id.contains("stairs") || seen.contains(&p) {
+            continue;
+        }
+        let area = on_foot(&c, "saltmere", p, false);
+        let on: BTreeSet<char> = area.iter().map(|&q| level(q)).collect();
+        assert_eq!(on.len(), 1, "from {p:?} the party walks over levels {on:?}");
+        seen.extend(area);
+    }
+    // With them, every place on the lighthouse's own land is reached from its door: all but a
+    // lone scarp piece, and islets with the sea all round.
+    let door = m
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "lighthouse")
+        .unwrap()
+        .at;
+    let front = (door.0, door.1 + 1);
+    let all = on_foot(&c, "saltmere", front, true);
+    let sea = |p: (i32, i32)| matches!(tile(p).id.as_str(), "water" | "sea_rock" | "scarp_surf");
+    let mut land = BTreeSet::from([front]);
+    let mut queue = VecDeque::from([front]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if m.tile_at(n.0, n.1).is_some() && !sea(n) && land.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    let levels_seen: BTreeSet<char> = all.iter().map(|&q| level(q)).collect();
+    assert!(
+        levels_seen.len() > 2,
+        "the door reaches only {levels_seen:?}"
+    );
+    for &p in &cells {
+        let t = tile(p);
+        if t.walk && land.contains(&p) && !t.id.starts_with("scarp_") {
+            assert!(
+                all.contains(&p),
+                "{} at {p:?} cannot be reached from the lighthouse",
+                t.id
+            );
+        }
+    }
+}
+
+#[test]
+fn the_demo_village_is_thornwick_and_the_demo_field_the_vale() {
+    // The screenshots and the layout tests stand in the village with the most people, not on
+    // the largest town map (Saltmere, the family's island), and in the largest open land.
+    use code2quest::app::{Ctx, demo};
+    for (screen, map) in [("village", "thornwick"), ("field", "vale")] {
+        let app = demo::screen(Ctx::boot(None).unwrap(), screen);
+        assert_eq!(
+            app.session.as_ref().unwrap().g.map,
+            map,
+            "the {screen} screen"
+        );
+    }
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
@@ -838,11 +948,14 @@ fn quests_with_several_endings_close_once() {
         if distinct.len() < 2 {
             continue;
         }
+        // Open means not closed yet: taken on, or not even offered, when an ending can take
+        // the quest on and close it in one talk (the crate brought back before Pell asks).
         let active = format!("quest:{q}=active");
+        let available = format!("quest:{q}=available");
         for e in ways {
-            if !e.when.contains(&active) {
+            if !e.when.contains(&active) && !e.when.contains(&available) {
                 problems.push(format!(
-                    "{q}: {}/{} can be reached without {active}",
+                    "{q}: {}/{} can be reached without {active} or {available}",
                     e.npc, e.closing
                 ));
             }
@@ -862,8 +975,17 @@ fn quests_with_several_endings_close_once() {
                 if (&a.npc, &a.closing) == (&b.npc, &b.closing) {
                     continue;
                 }
+                // A quest is in one state at a time, so two states of it exclude each other.
+                fn state(x: &str) -> Option<(&str, &str)> {
+                    x.split_once('=').filter(|(k, _)| k.starts_with("quest:"))
+                }
                 let excludes = a.when.iter().any(|x| {
                     b.when.contains(&format!("!{x}"))
+                        || state(x).is_some_and(|(k, v)| {
+                            b.when
+                                .iter()
+                                .any(|y| state(y).is_some_and(|(k2, v2)| k == k2 && v != v2))
+                        })
                         || x.strip_prefix('!')
                             .is_some_and(|y| b.when.iter().any(|z| z == y))
                 });
@@ -1389,4 +1511,123 @@ fn the_bosses_go_by_their_chosen_names_in_both_languages() {
     ] {
         assert_eq!(c.enemy(id).name, name);
     }
+}
+
+// --- Things done in another order (PN3) -------------------------------------------------------
+
+/// A new game in which `setup` has already done some things, then a talk with `npc` taking the
+/// first open choice each time: everything said, and the game after it.
+fn talk_after(setup: impl FnOnce(&mut GameState, &Content), npc: &str) -> (String, GameState) {
+    use code2quest::app::{App, Ctx, Mode, demo, talk::Talk};
+    use code2quest::input::Act;
+    let mut app = App::new(Ctx::boot(None).expect("content loads"));
+    // Only the written lines: no model is asked for small talk.
+    app.ai.cfg.tasks.npc_dialogue = false;
+    let c = &app.ctx.content;
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let mut g = GameState::new(7, hero, c);
+    setup(&mut g, c);
+    app.begin(g, None);
+    let q = std::mem::take(&mut app.queue);
+    app.stack.extend(q);
+    app.tick();
+    let t = Talk::npc(&mut app, npc).expect("someone to talk to");
+    app.stack.push(Mode::Talk(Box::new(t)));
+    let mut said = String::new();
+    for _ in 0..400 {
+        if !matches!(app.stack.last(), Some(Mode::Talk(_))) {
+            break;
+        }
+        said.push_str(&demo::said(&app));
+        said.push('\n');
+        app.press(Act::Confirm);
+        for _ in 0..3 {
+            app.tick();
+        }
+    }
+    (said, app.session.expect("a game").g)
+}
+
+fn holds(g: &GameState, cond: &str) -> bool {
+    g.check_all(&[cond.to_string()], &content())
+}
+
+#[test]
+fn hal_met_only_after_the_stone_is_home_still_welcomes_the_hero_and_teaches_ventus() {
+    // Before, Hal opened with the news of the stone and his welcome never came: VENTUS, given
+    // nowhere else, and the Archive quest were lost for good.
+    let (said, g) = talk_after(
+        |g, _| {
+            g.flags.insert("lantern_returned".into());
+        },
+        "hal",
+    );
+    assert!(said.contains("You're ahead of an old man"), "{said}");
+    assert!(g.runes.contains("ventus"), "VENTUS");
+    assert!(holds(&g, "flag:met_hal"));
+    assert!(holds(&g, "quest:sunken_archive=active"));
+}
+
+#[test]
+fn rook_takes_the_caps_while_the_mudscraps_raid() {
+    // Before, the raid's bounty came first at every talk, taken or not, and the caps for his
+    // boy could not be handed in until the raid was over.
+    let (said, g) = talk_after(
+        |g, c| {
+            g.start_quest("rook_remedy", c);
+            g.add_item("gloomcap_cap", 3);
+            g.award_xp(c.formulas.xp_for_level(3), c);
+            g.world.events.push(code2quest::world::ActiveEvent {
+                id: "mudscrap_raid".into(),
+                until: u64::MAX,
+            });
+            assert!(g.check_all(&["event:mudscrap_raid".into(), "level:3".into()], c));
+        },
+        "rook",
+    );
+    assert!(said.contains("Three caps!"), "{said}");
+    assert!(holds(&g, "quest:rook_remedy=done"));
+}
+
+#[test]
+fn rook_sees_the_caps_found_before_he_asks() {
+    let (said, g) = talk_after(
+        |g, _| {
+            g.add_item("gloomcap_cap", 3);
+        },
+        "rook",
+    );
+    assert!(said.contains("Are those gloomcaps in your pack?"), "{said}");
+    assert!(said.contains("Three caps!"), "{said}");
+    assert!(holds(&g, "quest:rook_remedy=done"));
+}
+
+#[test]
+fn maelis_before_hal_and_hal_after_maelis() {
+    let (said, g) = talk_after(|_, _| {}, "maelis");
+    assert!(!said.contains("Hal sent you"), "{said}");
+    assert!(
+        said.contains("Have you been to see Elder Hal yet?"),
+        "{said}"
+    );
+    assert!(holds(&g, "quest:lantern_stone=active"));
+
+    let (said, g) = talk_after(|g, c| g.start_quest("lantern_stone", c), "hal");
+    assert!(said.contains("Then you know more than most"), "{said}");
+    assert!(!said.contains("Talk to Maelis"), "{said}");
+    assert!(g.runes.contains("ventus"), "VENTUS");
+}
+
+#[test]
+fn pell_knows_his_crate_when_it_comes_before_he_asks() {
+    let (said, g) = talk_after(
+        |g, _| {
+            g.add_item("pells_crate", 1);
+        },
+        "pell",
+    );
+    assert!(said.contains("That's my crate!"), "{said}");
+    assert!(holds(&g, "quest:fallen_crate=done"));
+    assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
 }

@@ -1,101 +1,173 @@
-# Saltmere, the prologue. The hero's grandmother and two neighbours.
-# Talk: the first entry whose conditions pass is played. Each `say` variant is a list of lines,
+# Saltmere: the hero's family, the only people on the island. Grandpa, Jonas Merrow, vanished
+# twenty-five years ago today; the island calls it his death, and nobody says otherwise.
+# Talk: the first entry whose conditions pass is played; the last, with none, is small talk. Each `say` variant is a list of lines,
 # one dialogue box each; one variant is picked at random.
+# Sprites are stand-ins until the family has its own: Gran wears Gran Ottilie's old colours.
 
 [[npc]]
-id = "gran_ottilie"
-name = "Gran Ottilie"
+id = "gran"
+name = "Gran"
 sprite = "villager_f_d"
 recolor = [["u", "3"], ["U", "4"], ["n", "5"], ["P", "B"], ["p", "b"], ["v", "c"]]
 species = "Human"
-age = 78
-occupation = "Retired net-mender, keeper of the family charms"
+age = 74
+occupation = "Keeper of the family's stories"
 faction = "saltmere"
-personality = { courage = 0.7, compassion = 0.9, honesty = 0.8, sociability = 0.6, caution = 0.6, curiosity = 0.5 }
-knows = ["The sea glowed like this once before, the morning Jonas Merrow vanished.", "The three charms every Saltmere child learns: IGNIS, AQUA, VITA."]
+personality = { courage = 0.4, compassion = 0.9, honesty = 0.5, sociability = 0.5, caution = 1.0, curiosity = 0.2 }
+knows = ["The island is the only safe place in the world.", "Her husband Jonas was lost twenty-five years ago today."]
 talk = [
-  { when = ["flag:gran_blessing"], node = "after" },
-  { node = "greet" },
+  { when = ["flag:massacre"], node = "fallen" },
+  { when = ["!flag:talked_gran", "flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "bedtime_first" },
+  { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "bedtime" },
+  { when = ["!flag:talked_gran", "flag:visited_grave"], node = "first_grave" },
+  { when = ["!flag:talked_gran"], node = "first" },
+  { when = ["flag:visited_grave"], node = "east_grave" },
+  { node = "east" },
 ]
 
-[npc.nodes.greet]
+[npc.nodes.first]
 say = [[
-  "There you are. Look at the water, {hero}. It has been glowing since before the gulls woke up.",
-  "Forty years ago the sea did this once, and that was the morning Jonas Merrow went out and never came back. Never mind. Old stories.",
-  "Hold out your hands. I want you to have the three charms properly, not the way your cousins mumble them.",
-  "IGNIS for the hearth. AQUA for the boat. VITA for when you hurt yourself being brave. Say them like you mean them.",
+  "There you are. You've grown so tall, {hero}. He was tall too.",
+  "Go up to his stone today, will you? Take him a shell. He liked the striped ones.",
 ]]
-do = ["rune:ignis", "rune:aqua", "rune:vita", "set:gran_blessing", "codex:first_runes", "codex:saltmere"]
-choices = [
-  { text = "Thank you, Gran.", go = "farewell" },
-  { text = "Who was Jonas Merrow?", go = "jonas" },
-]
+# The runes and the codex pages are the opening's; a save from before it (0.1.2, in the middle
+# of the old prologue) gets them here. Known ones are kept quietly, so a new game hears nothing.
+do = ["set:talked_gran", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
-[npc.nodes.jonas]
-say = [[
-  "My mother's cousin. A sailor. The island called him the Tidewright, because he read the tides like other people read letters.",
-  "He went out on a glowing morning like this one and never came back. Some say he drowned. My mother always said he just went somewhere else.",
-]]
-go = "farewell"
-
-[npc.nodes.farewell]
-say = [[
-  "Now go and help Tobin with the nets. He is at the dock, pretending he isn't scared of the light.",
-  "And {hero}. Come home for supper.",
-]]
-
-[npc.nodes.after]
+[npc.nodes.east]
 say = [
-  ["Go on, the boats won't wait. And keep your hands warm."],
-  ["I'll have the kettle on when you're back."],
-  ["Don't stand there looking at me like that. Off you go."],
+  [
+    "Out east there are people. Hungry ones, and clever with it.",
+    "Our family came here to get away from them. Don't you go wondering about them today.",
+  ],
+  [
+    "Twenty-five years. I still set his cup out, you know. Silly old woman.",
+    "Have you been up to his stone yet?",
+  ],
 ]
+do = ["set:talked_gran"]
+
+[npc.nodes.bedtime]
+say = [[
+  "The lamp's lit and the day's done. Off to bed, {hero}.",
+  "Tomorrow will be an ordinary day. They always are, here. That's the point of here.",
+]]
+# The same safety net as `first`, for a save that comes to Gran only at the end of the day.
+do = ["set:talked_gran", "set:bedtime", "clear:clock_still", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+
+[npc.nodes.first_grave]
+say = [[
+  "There you are. You've grown so tall, {hero}. He was tall too.",
+  "You've been up to his stone already? Good. He'd like that. He always said you had his feet: never still.",
+]]
+do = ["set:talked_gran", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+
+[npc.nodes.east_grave]
+say = [
+  [
+    "Out east there are people. Hungry ones, and clever with it.",
+    "Our family came here to get away from them. Don't you go wondering about them today.",
+  ],
+  [
+    "Twenty-five years. I still set his cup out, you know. Silly old woman.",
+    "Thank you for going up to him today.",
+  ],
+]
+do = ["set:talked_gran"]
+
+[npc.nodes.bedtime_first]
+say = [[
+  "There you are, at last. Up to his stone, round the whole island, and only now in to see your old gran.",
+  "The lamp's lit and the day's done. Off to bed, {hero}. Tomorrow will be an ordinary day. They always are, here.",
+]]
+do = ["set:talked_gran", "set:bedtime", "clear:clock_still", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+
+[npc.nodes.fallen]
+say = [[
+  "Gran sits against the wall with her eyes closed, as if she were listening for something.",
+  "She doesn't answer. Her hands are cold.",
+]]
 
 [[npc]]
-id = "tobin"
-name = "Tobin"
-sprite = "villager_m"
+id = "mother"
+name = "Mum"
+sprite = "villager_f_c"
 recolor = []
 species = "Human"
-age = 34
-occupation = "Fisher"
+age = 46
+occupation = "Keeps the lighthouse running"
 faction = "saltmere"
-personality = { courage = 0.4, sociability = 0.8, caution = 0.7, honesty = 0.8 }
-knows = ["The nets came up full of light this morning."]
+personality = { courage = 0.6, compassion = 0.8, honesty = 0.7, sociability = 0.7, caution = 0.7 }
+knows = ["Today is twenty-five years since her father was lost."]
 talk = [
-  { when = ["flag:gran_blessing"], node = "ready" },
-  { node = "nets" },
+  { when = ["flag:massacre"], node = "fallen" },
+  { when = ["!flag:talked_mother", "flag:visited_grave"], node = "anniversary_grave" },
+  { when = ["!flag:talked_mother"], node = "anniversary" },
+  { node = "chores" },
 ]
 
-[npc.nodes.nets]
+[npc.nodes.anniversary]
+say = [[
+  "Morning, love. You know what day it is?",
+  "Twenty-five years today since we lost your grandfather.",
+  "Gran will be quiet. Be gentle with her, and go up to his stone if you can.",
+]]
+do = ["set:talked_mother"]
+
+[npc.nodes.anniversary_grave]
+say = [[
+  "Morning, love. You know what day it is?",
+  "Twenty-five years today since we lost your grandfather.",
+  "You've been up to his stone already? Thank you. Gran will be quiet today. Be gentle with her.",
+]]
+do = ["set:talked_mother"]
+
+[npc.nodes.chores]
 say = [
-  ["The nets came up tangled with light. Real light, I mean. It comes off on your hands.", "Your gran wants you before we go out. She was asking for you by the path."],
-  ["I've fished these waters twenty years and never seen the sea glow. Go and see your gran. I'll get the boat ready."],
+  ["Have you seen the good ladle? It was right here a minute ago."],
+  ["The gulls are loud today. They always are, on this day."],
+  ["Wipe your feet. Sand gets everywhere, and I mean everywhere."],
 ]
 
-[npc.nodes.ready]
-say = [
-  ["Gran gave you the charms? Then you're as ready as anyone. The boat's at the end of the dock."],
-  ["End of the dock, {hero}. If the sea wants to glow, it can glow while we work."],
-]
+[npc.nodes.fallen]
+say = [[
+  "Mum lies by the hearth. The kettle has boiled dry beside her.",
+  "She doesn't move.",
+]]
 
 [[npc]]
-id = "pim"
-name = "Pim"
-sprite = "child_c"
-recolor = [["u", "b"], ["U", "B"], ["n", "C"]]
+id = "father"
+name = "Dad"
+sprite = "villager_m_c"
+recolor = []
 species = "Human"
-age = 7
-occupation = "Professional nuisance"
+age = 49
+occupation = "Lamp keeper, mender of everything"
 faction = "saltmere"
-personality = { courage = 0.9, curiosity = 1.0, caution = 0.1, sociability = 0.9 }
-knows = ["The water is singing."]
-talk = [{ node = "sing" }]
-
-[npc.nodes.sing]
-say = [
-  ["The water is singing! Can you hear it? It goes ooooooo."],
-  ["I put my hand in and it came out sparkly. Gran says not to lick it. I licked it."],
-  ["Are the fish glowing too? Can I have a glowing fish?"],
-  ["I buried my best shell in the dunes past the blue house. Don't tell. You can borrow it if you're going somewhere scary."],
+personality = { courage = 0.5, compassion = 0.7, honesty = 0.8, sociability = 0.6, caution = 0.6 }
+knows = ["The lamp needs trimming. It always needs trimming."]
+talk = [
+  { when = ["flag:massacre"], node = "fallen" },
+  { when = ["!flag:talked_father"], node = "first" },
+  { node = "chatter" },
 ]
+
+[npc.nodes.first]
+say = [[
+  "Ah, {hero}. If you see a crab wearing my left boot, tell it I want it back.",
+  "And stay off the jetty. Half the boards are only there out of habit.",
+]]
+do = ["set:talked_father"]
+
+[npc.nodes.chatter]
+say = [
+  ["The lamp needs trimming again. It always needs trimming."],
+  ["I was going to fix that jetty. Twenty years I've been going to fix that jetty."],
+  ["Your mother's lost the ladle. I've been told it's my fault. I believe it."],
+]
+
+[npc.nodes.fallen]
+say = [[
+  "Dad lies at the foot of the stairs, the lamp trimmer still in his hand.",
+  "He doesn't move.",
+]]

@@ -1,0 +1,95 @@
+# The lighthouse, ground floor: the family's kitchen and hearth. Every floor is the same round
+# room, 9x7, drawn by two big pieces (`lh_living_top` on 4,1 and `lh_living_low` on 4,6);
+# `lh_void` under the wall and outside the circle is what blocks. The way out is 4,6.
+
+id = "lighthouse"
+name = "The Lighthouse"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+exit = { at = [0, 0], to = "saltmere", pos = [62, 18] }
+
+grid = '''
+K#######K
+####A####
+##RR&.C##
+#<......#
+#....hTh#
+##P._.x##
+K###Z###K
+'''
+
+[legend]
+"K" = "lh_void"
+"#" = "lh_void"
+"." = "floor_wood"
+"A" = "lh_living_top"
+"Z" = "lh_living_low"
+"&" = "lh_hearth"
+"<" = "stairs_wood_up"
+"C" = "cupboard"
+"P" = "plant"
+"R" = "bookshelf"
+"T" = "table_set"
+"_" = "rug"
+"h" = "chair"
+"x" = "barrel"
+
+[[warps]]
+at = [1, 3]
+to = "lighthouse_upstairs"
+pos = [2, 3]
+
+[[npcs]]
+npc = "mother"
+at = [5, 2]
+facing = "down"
+when = ["!flag:bedtime"]
+
+[[npcs]]
+npc = "gran"
+at = [2, 4]
+facing = "right"
+when = ["!flag:bedtime"]
+
+# The morning after: the table broken, a chair knocked over, the crockery on the floor.
+[[npcs]]
+npc = "mother"
+at = [3, 4]
+when = ["flag:massacre"]
+
+[[npcs]]
+npc = "father"
+at = [6, 3]
+when = ["flag:massacre"]
+
+[[patches]]
+at = [6, 4]
+tile = "table_broken"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [5, 4]
+tile = "chair_broken"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [4, 4]
+tile = "crockery_broken"
+when = ["flag:massacre"]
+
+[[signs]]
+at = [2, 2]
+scene = "book"
+
+[[signs]]
+at = [3, 2]
+scene = "book"
+
+# Gran's cupboard: a few of her herbs at the back. Nothing the morning after touches it.
+[[chests]]
+id = "lighthouse_cupboard"
+at = [6, 2]
+item = "herb"
+hidden = true

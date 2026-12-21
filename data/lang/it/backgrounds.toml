@@ -1,25 +1,25 @@
 # Italiano, sopra data/backgrounds.toml. Solo id e testi: il resto viene dal file inglese.
 [[background]]
 id = "dockhand"
-name = "Portuale"
-description = "Da quando sai camminare trascini reti e barili sul molo di Saltmere. Schiena forte, pelle dura."
+name = "Acchiappagranchi"
+description = "Da quando sai camminare porti nasse su per gli scogli e olio su per le scale del faro. Schiena forte, mani dure."
 
 [[background]]
 id = "netmender"
-name = "Retaio"
-description = "Sedevi con le vecchie a rammendare reti alla luce della lampada. Dita svelte, testa ancora più svelta."
+name = "Rammendareti"
+description = "Sedevi con la mamma a rammendare le reti da riva alla luce della lampada. Dita svelte, testa ancora più svelta."
 
 [[background]]
 id = "lamplighter"
-name = "Lampionaio"
-description = "Hai tenuto accese le lanterne del porto in ogni tempesta. Conosci a memoria le rune dipinte sopra."
+name = "Custode della lampada"
+description = "Aiutavi il papà a tenere accesa la grande lampada in ogni tempesta. Conosci a memoria le rune dipinte sopra."
 
 [[background]]
 id = "beachcomber"
 name = "Frugaspiagge"
-description = "Passavi le giornate lungo la battigia a cercare quello che il mare restituiva. Perlopiù conchiglie. A volte di meglio."
+description = "Passavi le giornate sulla spiaggia, lungo la battigia, a cercare quello che il mare restituiva. Perlopiù conchiglie. A volte di meglio."
 
 [[background]]
 id = "storyteller"
 name = "Cantastorie"
-description = "Ogni sera qualcuno ti chiedeva una storia, e tu ne avevi sempre una. Sai ascoltare con attenzione, e si vede."
+description = "Ogni sera la nonna ti raccontava una storia, e al mattino sapevi ripeterla parola per parola. Sai ascoltare con attenzione, e si vede."
