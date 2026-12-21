@@ -135,6 +135,21 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `dungeon.sprite`: `dfloor`, `dfloor_moss`, `dfloor_cracked`, `dwall` (top of a wall seen from above), `dwall_face` (front face of a wall), `dwall_cracked` (a face with a hairline crack: the secret wall, almost identical to `dwall_face`), `pillar`, `rune_pillar` (f0 f1, teal glow pulsing), `torch` (f0 f1, a torch on a wall face), `stairs_down`, `stairs_up`, `rubble`, `bones`, `sealed_door`, `sealed_door_open`, `pedestal` (stone altar holding a glowing page), `rune_plate` (f0 f1, a floor glyph).
 
+`vale.sprite` (the wide Vale and its coast, from `tools/art/vale.py`), drawn whole and stood on the middle of their front row like the buildings, `block` on the rest of their foot, with `wall_shadow`:
+
+| Tile | Sprite | Foot (across x back) | What it is |
+|---|---|---|---|
+| `wreck` | 112x96 | 7x3 | a boat run aground, heeled over, its side stove in with the ribs bare, the red band of the family's boat, the mast broken, planks strewn; its own tile does not walk |
+| `mountains_wide` | 208x144 | 13x5 | a massif for the edge of a map |
+| `mountains` | 144x112 | 9x4 | the same |
+| `mountains_small` | 80x72 | 5x3 | the same |
+
+The mountains are drawn as the title's cliffs: far ridges pale and bluish with light snow on the highest tops, in front a ridge of dark stone split by cracks, lit edges, moss near the top, the light on the west side of every slope. They have no foot: the bottom edge is ragged and open, and the tiles round them (`canopy`, rocks, hills) make the join with the ground. Each comes in three variants, `v0 v1 v2`, the same light and different ridges; the engine picks one by place, so a chain of the same id does not repeat its skyline.
+
+Rivers: `river` is fresh running water in the sea's own blue with a touch of green (64x64, f0-f2), a ground tile like the pond: it draws its own bank of mud on grass and sand, so it can bend in any shape a cell at a time. `river_mouth` goes where it meets the sea: the same water with broken foam, above both and with no bank, so it runs into each. `ford` (flat stones to step across) and the long bridge are floors over the river: east-west `bridge_long_w`, `bridge_long_h`, `bridge_long_pier_h` (over a stone pier, every few spans), `bridge_long_e`; north-south `bridge_long_n`, `bridge_long_v`, `bridge_long_pier_v`, `bridge_long_s`. The decks are those of `bridge_h` and `bridge_v`, the ends stone abutments.
+
+`sand` and `grass` are 128x128 and keep their variation small, the darkest and lightest tones only as a light dither, so a wide beach or meadow shows no checks or patches repeating.
+
 `town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
