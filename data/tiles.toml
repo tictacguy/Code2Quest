@@ -2000,14 +2000,15 @@ color = "red"
 layer = "ground"
 
 # ---- Saltmere, the family's island (assets/sprites/tiles/saltmere.sprite, tools/art/saltmere.py) ----
-# The round room on every floor of the lighthouse: lh_void under the wall and outside the
-# circle (it blocks), a floor tile on the walkable cells, the two big pieces as objects.
+# The round room on every floor of the lighthouse, 9x7: lh_void under the wall and outside the
+# circle (it blocks; it draws the floorboards, and outside the circle the pieces cover it with
+# black), a floor tile on the walkable cells, the two big pieces as objects.
 # A cell holds one tile, so a piece's own cell must block when it sits on the wall: only
 # lh_living_low walks, because its cell is the door.
 
 [[tile]]
 id = "lh_void"
-sprite = "lh_void"
+sprite = "floor_wood"
 walk = false
 encounter = 0
 glyph = " "

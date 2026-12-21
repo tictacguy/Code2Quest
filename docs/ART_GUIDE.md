@@ -139,7 +139,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
-`saltmere.sprite` (the family's island, from `tools/art/saltmere.py`). Outside: the lighthouse as on the title (grey stone banded red, a railed gallery, the lit lantern, a red dome) in three pieces `lighthouse_l`, `lighthouse_door`, `lighthouse_r`, 16x112 each, set side by side on one row with the door in the middle; the cliff under the ledge, `cliff_face` (the top course, the ledge's grass lipping over) and `cliff_foot` (the bottom course, rubble at its foot), ground 64x16 drawn like the story's rocks: the engine samples ground by world pixel, so a face of any width repeats only every 64 pixels; `cliff_end_w` and `cliff_end_e` (16x32 objects on the foot's tile, sand under them) round off its two ends; `cliff_stairs` (steps cut into the rock, repeating up the face), `cliff_side_w` and `cliff_side_e` (the ledge's edges where it runs north to south); `grave_gramps`, `shed_doors`, and the boat under its tarp in three pieces `boat_tarp_l`, `boat_tarp_c`, `boat_tarp_r`. Inside: `lh_hearth` (32x40, f0 f1 f2), `wardrobe`, `wardrobe_open`, `sea_chest`, `dust_sheet`, the grandfather's door `door_gramps` and `door_gramps_broken` (overlays like `door`), and for the morning after `table_broken`, `chair_broken`, `crockery_broken`.
+`saltmere.sprite` (the family's island, from `tools/art/saltmere.py`). Outside, the lighthouse and the boathouse are each drawn whole, at the hero's scale, and stood on their door tile like any object. Anyone north of the door's row is behind them. `lighthouse_door` is the tower as on the title (grey stone banded red, a railed gallery, the lit lantern, a red dome), 128x256 on a footing of rough stones. Its foot covers 7 tiles across and 3 rows back, with the door in the middle of the front row. `boathouse` (112x144) is a timber building with its gable to the sea, slates on the roof and the double doors open on the boat's bow. Its foot covers 7 tiles across and 4 rows back, with the doors in the middle of the front row; a `slipway` runs out of them. Both door tiles are walkable. `block`, an invisible object, goes on every other cell of their foot. Also here: the cliff under the ledge, `cliff_face` (the top course, the ledge's grass lipping over) and `cliff_foot` (the bottom course, rubble at its foot), ground 64x16 drawn like the story's rocks: the engine samples ground by world pixel, so a face of any width repeats only every 64 pixels; `cliff_end_w` and `cliff_end_e` (16x32 objects on the foot's tile, sand under them) round off its two ends; `cliff_stairs` (steps cut into the rock, repeating up the face), `cliff_side_w` and `cliff_side_e` (the ledge's edges where it runs north to south); `grave_gramps`, `shed_doors`, and the boat under its tarp in three pieces `boat_tarp_l`, `boat_tarp_c`, `boat_tarp_r`. Inside: `lh_hearth` (32x40, f0 f1 f2), `wardrobe`, `wardrobe_open`, `sea_chest`, `dust_sheet`, the grandfather's door `door_gramps` and `door_gramps_broken` (overlays like `door`), and for the morning after `table_broken`, `chair_broken`, `crockery_broken`.
 
 `town.sprite` also has Saltmere's disused jetty and the boat shed's slipway, from `tools/art/bridges.py`. The jetty runs north to south like `dock`, in grey weathered boards with piles out of true. `dock_old` and `dock_old_shore` are floors (one board is missing and the water shows through). `dock_old_end` is its splintered end. `dock_old_gap` is an object on water where a stretch fell in: two leaning piles and a board hanging, so it cannot be crossed. `slipway` is a floor on the sand, two runners on sleepers. `slipway_water` is an object on water where the runners go on under the surface.
 
@@ -153,23 +153,19 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 Everything else blocks. Levels stack: a level's face can stand on another level's grass, even on the row right under that level's own face. The rules for which piece goes where are in the header of `scarps.py`. `docs/art-scenes/saltmere.txt` (the island on two levels) and `docs/art-scenes/scarps-earth.txt` show them in use.
 
-Every floor of the lighthouse is the same round room, 15x11 tiles, drawn as two big objects: `lh_<floor>_top` (240x32, the back of the round wall with its windows) on the tile (7, 1), and `lh_<floor>_low` (240x144, the wall's sides and its near band, cut away so the room shows) on the tile (7, 10); the floors are `living`, `sleep` and `attic`. Both are walkable and cast no shadow: what blocks is `lh_void`, the black ground set under every wall cell and outside the circle. The floor tile goes on the cells marked `.`:
+Every floor of the lighthouse is the same round room, 9x7 tiles, a little wider than the tower outside. It is drawn as two big objects: `lh_<floor>_top` (144x32, the back of the round wall with its windows) on the tile (4, 1), and `lh_<floor>_low` (144x80, the wall's sides and its near band, cut away so the room shows) on the tile (4, 6). The floors are `living`, `sleep` and `attic`. A map cell holds one tile, so both pieces block, except `lh_living_low`, whose cell is the way out. They cast no shadow. `lh_void` goes under every other wall cell and outside the circle: it blocks and draws the floorboards (`floor_wood`), so the floor runs right up to the wall, and outside the circle the pieces cover it with black. The floor tile goes on the cells marked `.`:
 
 ```text
-KKK#########KKK
-KK###########KK
-K####.....####K
-##...........##
-#.............#
-#.............#
-#.............#
-#.............#
-##...........##
-K##.........##K
-KK#####.#####KK
+K#######K
+#########
+##.....##
+#.......#
+#.......#
+##.....##
+K###.###K
 ```
 
-That is the living floor, with its way out at (7, 10). On `sleep` and `attic` the last row is all wall, and on `attic` the row 1 is `K#############K`. `saltmere.walkable(floor)` gives the mask for each floor from the art.
+That is the living floor, with its way out at (4, 6). On `sleep` and `attic` the last row is all wall. `saltmere.walkable(floor)` gives the mask for each floor from the art.
 
 `structures.sprite`: `roof_red`, `roof_blue`, `chimney`, `wall_wood`, `wall_stone`, `door`, `window`, `sign_inn`, `sign_weapons`, `sign_armor`, `sign_items`, `fence`; for Thornwick's cottages `roof_thatch`, `roof_slate`, `wall_plaster`, `window_flowers`, `door_round` and the pen's `sheep_pen` (see "Structures" below).
 

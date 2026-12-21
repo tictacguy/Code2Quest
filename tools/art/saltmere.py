@@ -1,19 +1,21 @@
 """Saltmere, the family's island: the lighthouse they live in, inside and out, and the island's
 pieces. Light from the top left, outlines in ink, the palette of the rest of the town art.
 
-Inside, every floor of the lighthouse is the same round room, 15x11 tiles (240x176 pixels),
-drawn as two big pieces over a 15x11 grid whose corners outside the circle are `lh_void`:
+Inside, every floor of the lighthouse is the same round room, 9x7 tiles (144x112 pixels), a
+little wider than the tower outside, drawn as two big pieces over a 9x7 grid whose corners
+outside the circle are `lh_void` (it blocks, and draws the floorboards so the floor runs right
+up to the wall; outside the circle the pieces cover it with black):
 
-  lh_<floor>_top   240x32, rows 0-1: the inner face of the round wall, its windows; anchored on
-                   the tile (7, 1). Everyone in the room stands in front of it.
-  lh_<floor>_low   240x144, rows 2-10: the wall's sides and the near band; anchored on (7, 10).
-                   The living floor's has the way out at (7, 10).
+  lh_<floor>_top   144x32, rows 0-1: the inner face of the round wall, its windows; anchored on
+                   the tile (4, 1). Everyone in the room stands in front of it.
+  lh_<floor>_low   144x80, rows 2-6: the wall's sides and the near band; anchored on (4, 6).
+                   The living floor's has the way out at (4, 6).
 
   floors: living (ground floor), sleep (the bedrooms), attic (the neglected top)
 
-Outside: the lighthouse as on the title (grey stone banded red, red dome, lit lantern) in three
-16-wide pieces, the grandfather's grave, the old jetty, the boat under its tarp and without it,
-the shed's doors. Inside: the wardrobe, the grandfather's door whole and broken.
+Outside: the lighthouse as on the title (grey stone banded red, red dome, lit lantern) and the
+boathouse, each drawn whole at the hero's scale and stood on its door tile (`block` under the
+rest of their foot), the grandfather's grave, the boat under its tarp, the shed's doors. Inside: the wardrobe, the grandfather's door whole and broken.
 Standard library only."""
 import math
 
@@ -21,7 +23,7 @@ import scenery
 from common import bayer, grid, sprite_text
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
-TW, TH = 15, 11                    # the round room in tiles
+TW, TH = 9, 7                      # the round room in tiles
 RW, RH = TW * 16, TH * 16
 CX, CY = RW // 2, RH // 2 + 4      # centre of the wall's ellipse
 ORX, ORY = RW // 2 - 1, CY - 4     # outside of the wall
@@ -41,13 +43,13 @@ def put(g, x, y, c):
 
 
 def ell(x, y, rx, ry):
-    return ((x - CX) / rx) ** 2 + ((y - CY) / ry) ** 2
+    return ((x + 0.5 - CX) / rx) ** 2 + ((y - CY) / ry) ** 2         # pixel centres: symmetric about CX
 
 
 def face_top(x):
     """Where the wall's inner face starts (the cap's inner edge) at column x, and how deep it
     hangs: full at the back, nothing at the sides."""
-    u = (x - CX) / IRX
+    u = (x + 0.5 - CX) / IRX
     if abs(u) >= 1:
         return None, 0
     s = math.sqrt(1 - u * u)
@@ -56,9 +58,9 @@ def face_top(x):
 
 FLOORS = {
     # wall face: (upper key, lower key, trim), windows at these x, how the windows look
-    'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(56, 184), glass='c'),
-    'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(48, 192), glass='b'),
-    'attic': dict(upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(120,), glass='C'),
+    'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(36, 108), glass='c'),
+    'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(32, 112), glass='b'),
+    'attic': dict(upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(72,), glass='C'),
 }
 
 
@@ -87,7 +89,7 @@ def ring(floor, door=False):
             continue
         y0 = int(math.ceil(top)) + 1
         y1 = int(top + depth)
-        u = (x - CX) / IRX
+        u = (x + 0.5 - CX) / IRX
         for y in range(y0, y1 + 1):
             if g[y][x] not in '.':
                 continue
@@ -137,13 +139,13 @@ def ring(floor, door=False):
                     put(g, x, y, 'R' if x in (wx - 7, wx + 6) else 'r')
     if floor == 'attic':
         for k in range(-3, 4):                                        # rafters from the middle
-            x = CX + k * 22
+            x = CX + k * 14
             top, depth = face_top(x)
             if top is None:
                 continue
             for y in range(int(top) - 2, int(top + depth) + 1):
                 put(g, x, y, 'n'); put(g, x + 1, y, 'U'); put(g, x + 2, y, 'u')
-        for cx_, cy_ in ((40, 36), (200, 34)):                        # cobwebs in the corners
+        for cx_, cy_ in ((26, 34), (118, 32)):                        # cobwebs in the corners
             for a in range(5):
                 ang = math.pi * (0.15 + a * 0.17)
                 for r in range(2, 12):
@@ -171,7 +173,7 @@ def walkable(floor):
     """The room's cells as text rows: '.' where the floor shows (walkable), '#' under the wall,
     'K' outside the circle. A cell is floor when the ring covers less than a quarter of it; the
     last row is the near wall, cut away so the room shows, and blocks but for the living floor's
-    door at (7, 10)."""
+    door in its middle."""
     g = ring(floor, door=floor == 'living')
     rows = []
     for ty in range(TH):
@@ -183,12 +185,8 @@ def walkable(floor):
         rows.append(row)
     rows[-1] = ''.join('K' if c == 'K' else '#' for c in rows[-1])
     if floor == 'living':
-        rows[-1] = rows[-1][:7] + '.' + rows[-1][8:]
+        rows[-1] = rows[-1][:TW // 2] + '.' + rows[-1][TW // 2 + 1:]
     return rows
-
-
-def void():
-    return grid(16, 16, 'K')
 
 
 def rows_to(g, x0, y0, rows):
@@ -971,7 +969,6 @@ def sprites():
                                      f'The lighthouse, {floor} floor: the back of the round wall, rows 0-1 (tools/art/saltmere.py).')))
         out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 32, [('base', low)],
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
-    out.append((OUT, sprite_text('lh_void', 16, 16, [('base', void())], 'Outside the round room: nothing.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
     out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse())],
                                  'The lighthouse, whole, stood on its door tile (128x256).')))
