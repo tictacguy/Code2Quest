@@ -9,6 +9,12 @@ coast. Light from the top left, the palette of the rest of the ground art.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
   sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
                f0..f2 move the foam (object over water, blocks).
+  driftwood    one log the sea brought in, low and flat, bleached silver, a strand of weed on
+               it; long and thin (v0) or short and thick (v1), picked by place (object, walkable).
+  nest_eggs, nest_gull   a gull's nest of dry grass and twigs in a hollow of the sand, with
+               three speckled eggs, or with the gull sitting on it (object, blocks).
+  kite         the children's kite lying on the sand, red and orange, its tail curling away
+               (object, walkable).
   surf_a, surf_b, surf_c   the sea at the foot of a cliff face: foam that washes against the
                face and fallen boulders in the cliff's colours (a, b, d) or foam alone (c). An object
                over water, on the row under a face that stands in the sea; f0..f2 move the foam.
@@ -238,6 +244,133 @@ def surf(v):
     return frames
 
 
+def driftwood(v):
+    """16x16: one log the sea brought in, low and flat on the sand, bleached silver by the salt:
+    lit along its top, a darker underside, the grain in long lines, a strand of weed over it.
+    v 0 long and thin with a broken end, v 1 shorter and thicker with a knot."""
+    g = grid(16, 16)
+    (x0, y0), (x1, y1), r = ((1.5, 11), (14.5, 9), 1.7) if v == 0 else ((3, 11.5), (13, 10.5), 2.1)
+    L = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
+    for y in range(16):
+        for x in range(16):
+            px, py = x + 0.5 - x0, y + 0.5 - y0
+            t = (px * (x1 - x0) + py * (y1 - y0)) / (L * L)
+            rr = r * (0.75 if t > 0.85 else 1)                            # it tapers to one end
+            if not 0 <= t <= 1:
+                continue
+            d = px * nx + py * ny
+            if abs(d) > rr:
+                continue
+            c = '5' if d < -rr * 0.3 else '4' if d < rr * 0.45 else '3'
+            if c == '4' and int(t * 30) % 7 in (2, 3) and abs(d) < rr * 0.2:
+                c = '3'                                               # the grain, in long lines
+            g[y][x] = c
+    if v == 0:
+        for (x, y) in ((1, 10), (1, 12), (2, 12)):                    # the broken end, jagged
+            g[y][x] = '.'
+    else:
+        g[11][7] = '2'; g[11][8] = '3'; g[10][7] = '3'                # a knot
+    weed = [(5, 9), (5, 10), (6, 10), (5, 12), (6, 13)] if v == 0 else [(10, 9), (11, 9), (11, 10), (10, 12), (10, 13), (11, 13)]
+    for (x, y) in weed:
+        g[y][x] = 'G' if y < 11 else 'g'
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] != '.'
+                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out[y][x] = 'm'
+    return out
+
+
+def nest(gull):
+    """16x16: a gull's nest in a hollow of the sand, a ring of dry grass and twigs, three
+    cream eggs with dark speckles in it (gull False), or the gull sitting on them, white with a
+    grey back, a black wing tip and a yellow bill with its red spot (gull True)."""
+    g = grid(16, 16)
+    cx, cy = 8, 11
+    for y in range(16):
+        for x in range(16):
+            u, w = (x + 0.5 - cx) / 7, (y + 0.5 - cy) / 3.6
+            d = u * u + w * w
+            if d > 1:
+                continue
+            if d > 0.45:
+                c = 'n' if (x + y * 2) % 5 == 0 else 'U' if w < 0 else 'u'
+                if speck(x, y, 99) > 0.8:
+                    c = 'y'                                           # a twig
+            else:
+                c = 'u' if w < 0.2 else 'y'                           # the hollow, in shade
+            g[y][x] = c
+    for x in range(2, 14):                                            # straw sticking out of the rim
+        if speck(x, 0, 101) > 0.6:
+            g[8][x] = 'n'
+    if not gull:
+        for (ex, ey) in ((5, 10), (8, 10), (11, 11)):                # three eggs, apart
+            egg = [".mm.", "mW5m", "mW43", ".mm."]
+            for dy, row in enumerate(egg):
+                for dx, c in enumerate(row):
+                    if c != '.':
+                        g[ey - 2 + dy][ex - 2 + dx] = c
+    else:
+        body = [
+            "......mmm.......",
+            ".....mWWWm......",
+            ".....mWmWYYm....",
+            "..mmmmWWWmRm....",
+            ".mKll44WWWm.....",
+            "mKll444WWWWm....",
+            ".mmlll44WWWm....",
+            "...mmmmmmmm.....",
+        ]
+        for dy, row in enumerate(body):
+            for dx, c in enumerate(row):
+                if c != '.':
+                    g[3 + dy][1 + dx] = c
+    return g
+
+
+def kite():
+    """16x16: the children's kite lying on the sand, nose up and a little turned: the left half
+    red, the right half orange, a gold edge toward the sun, the spars in oak, and its grey tail
+    with red and orange bows curling away across the sand."""
+    g = grid(16, 16)
+    kx, ky = 7, 6                                                     # the cross of the spars
+    pts = [(kx, ky - 5), (kx + 5, ky), (kx, ky + 7), (kx - 5, ky)]
+    for y in range(16):
+        for x in range(16):
+            px, py = x + 0.5, y + 0.5
+            inside = True
+            for i in range(4):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % 4]
+                if (bx - ax) * (py - ay) - (by - ay) * (px - ax) < 0:
+                    inside = False
+            if inside:
+                c = ('r' if py < ky else 'R') if px < kx else ('o' if py < ky else 'O')
+                g[y][x] = c
+    for y in range(ky - 4, ky + 7):
+        g[y][kx] = 'U'
+    for x in range(kx - 4, kx + 5):
+        g[ky][x] = 'U' if g[ky][x] != '.' else '.'
+    for y in range(16):                                               # the edge toward the sun, gold
+        for x in range(15, -1, -1):
+            if g[y][x] in 'oO':
+                g[y][x] = 'L'
+                break
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] != '.'
+                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out[y][x] = 'm'
+    for i in range(14):                                               # the tail
+        tx = kx + 1 + i // 2 + int(1.5 * math.sin(i / 2.2))
+        ty = ky + 7 + i // 2
+        if 0 <= tx < 16 and 0 <= ty < 16 and out[ty][tx] == '.':
+            out[ty][tx] = 'R' if i % 5 == 3 else 'O' if i % 5 == 4 else '4'
+    return out
+
+
 def sprites():
     return [
         (OUT, sprite_text('dune_grass', P, P, [('base', dune_grass())],
@@ -248,6 +381,11 @@ def sprites():
         (OUT, sprite_text('sea_rock', 16, 16, [(f'f{f}', sea_rock(0, f)) for f in range(3)],
                           'A rock standing in the sea; f0..f2 move the foam round it.')),
         (OUT, sprite_text('sea_rock_b', 16, 16, [(f'f{f}', sea_rock(1, f)) for f in range(3)])),
+        (OUT, sprite_text('driftwood', 16, 16, [('v0', driftwood(0)), ('v1', driftwood(1))],
+                          'One log the sea brought in, bleached silver; two shapes picked by place.')),
+        (OUT, sprite_text('nest_eggs', 16, 16, [('base', nest(False))], "A gull's nest with three eggs.")),
+        (OUT, sprite_text('nest_gull', 16, 16, [('base', nest(True))], 'The gull sitting on its nest.')),
+        (OUT, sprite_text('kite', 16, 16, [('base', kite())], "The children's kite lying on the sand.")),
         (OUT, sprite_text('surf_a', 16, 16, surf(0),
                           'The sea at the foot of a cliff face: foam and fallen boulders; f0..f2 move the foam.')),
         (OUT, sprite_text('surf_b', 16, 16, surf(1))),

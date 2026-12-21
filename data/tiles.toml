@@ -2484,6 +2484,46 @@ shadow = false
 ground = "water"
 
 [[tile]]
+id = "driftwood"
+sprite = "driftwood"
+walk = true
+encounter = 0.6
+glyph = "-"
+color = "stone-4"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "nest_eggs"
+sprite = "nest_eggs"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "nest_gull"
+sprite = "nest_gull"
+walk = false
+encounter = 0.0
+glyph = "v"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "kite"
+sprite = "kite"
+walk = true
+encounter = 0.6
+glyph = "^"
+color = "red"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "beach_rock"
 sprite = "beach_rock"
 walk = false
