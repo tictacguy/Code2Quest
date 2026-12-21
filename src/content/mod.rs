@@ -94,6 +94,9 @@ pub struct Content {
     /// What the party reads on examining a kind of tile, by tile id, from
     /// `data/examine.toml`. A sign at the very spot comes first.
     pub examine: BTreeMap<String, Vec<String>>,
+    /// The widest and the tallest object sprite in pixels, worked out on loading: how far
+    /// an object can reach into view from a tile outside it.
+    pub object_size: (usize, usize),
 }
 
 /// The maps' layout. When a map is redrawn so that old positions no longer mean the same
@@ -542,6 +545,7 @@ impl Content {
 
         c.validate(art, &mut errors);
         c.anims = anim::resolve(&anims, &c.tiles, art, &mut errors);
+        c.object_size = c.largest_object(art);
         c.warnings = c.appearance_warnings(art);
         c.warnings.extend(c.biome_warnings(art));
         if errors.is_empty() {
@@ -1245,6 +1249,16 @@ impl Content {
             }
         }
         out
+    }
+
+    /// The widest and the tallest sprite any object tile can show, its alternatives included.
+    fn largest_object(&self, art: &Art) -> (usize, usize) {
+        self.tiles
+            .iter()
+            .filter(|t| t.layer == Layer::Object)
+            .flat_map(|t| std::iter::once(&t.sprite).chain(&t.alt))
+            .filter_map(|name| art.sprite(name))
+            .fold((0, 0), |(w, h), sp| (w.max(sp.width), h.max(sp.height)))
     }
 
     /// Appearance choices that would change nothing on a class's hero sprite: none of the
