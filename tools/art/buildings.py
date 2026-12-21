@@ -262,7 +262,7 @@ def roof3d(g, x0, x1, yr, ye, kind, hip=0, seed=1, ends=True):
     board at the west, a shaded edge at the east. ends=False leaves both for a caller that
     joins this roof to another."""
     lit_, mid, dark, under = SHADES[kind]
-    thick = 3 if kind == 'thatch' else 2                         # the eave's edge, seen from the front
+    thick = 4 if kind == 'thatch' else 3                         # the eave's edge, seen from the front
     yp = ye - thick                                               # the slope's last row
     h = max(1, yp - yr)
     for y in range(yr, yp + 1):
@@ -276,30 +276,35 @@ def roof3d(g, x0, x1, yr, ye, kind, hip=0, seed=1, ends=True):
                     if kind == 'copper':                          # seams close together, T never darkens
                         g[y][x] = 'T' if x % 3 == 0 else 'A' if speck(x, y, seed) > 0.8 else 't'
                     else:
-                        g[y][x] = lit_ if speck(x, y // 3, seed) > 0.12 else mid
+                        g[y][x] = lit_ if speck(x, y // 3, seed) > 0.08 else mid
                 continue
             if hip and x > x1 - inset:                            # the east hip face, in shade
                 if y >= side_e:
                     if kind == 'copper':
-                        g[y][x] = 't' if x % 7 == 0 else 'm'
+                        g[y][x] = 't' if x % 7 == 0 else 'K' if speck(x, y // 2, seed) > 0.8 else 'm'
                     else:
-                        g[y][x] = dark if speck(x, y // 2, seed) > 0.55 else under
+                        g[y][x] = dark if speck(x, y // 2, seed) > 0.8 else under
                 continue
-            g[y][x] = roof_px(kind, x, y, yr, t, lit(x, x0, x1), seed)
-        if hip:                                                   # the hip lines catch the light
+            c = roof_px(kind, x, y, yr, t, lit(x, x0, x1), seed)
+            if t < 0.3 and kind != 'copper' and (x + y) % 3:      # the slope: paler toward the ridge
+                c = LIGHTER.get(c, c)
+            elif t > 0.68 and (x + y) % 2:                         # and darker toward the eave
+                c = DARKER.get(c, c)
+            g[y][x] = c
+        if hip:                                                   # the hip lines: lit west, inked east
             put(g, x0 + hip * (1 - t), y, lit_)
-            put(g, x1 - hip * (1 - t), y, mid)
+            put(g, x1 - hip * (1 - t), y, 'K')
         elif ends:
-            put(g, x0, y, lit_); put(g, x0 + 1, y, lit_)
-            put(g, x1, y, under); put(g, x1 - 1, y, dark)
+            put(g, x0, y, lit_); put(g, x0 + 1, y, lit_); put(g, x0 + 2, y, lit_)
+            put(g, x1, y, under); put(g, x1 - 1, y, under); put(g, x1 - 2, y, dark); put(g, x1 - 3, y, dark)
     for x in range(x0 + int(hip), x1 - int(hip) + 1):            # the ridge, capped
         put(g, x, yr, under if x > x1 - hip - 2 else dark)
         put(g, x, yr + 1, lit_ if lit(x, x0, x1) > 0.35 else mid)
     for y in range(yp + 1, ye + 1):                               # the eave's edge: its thickness
         for x in range(x0, x1 + 1):
             k = y - yp
-            c = lit_ if k == 1 else mid if k < thick else dark
-            if kind == 'thatch' and k > 1:
+            c = lit_ if k == 1 else mid if k < thick else 'K'
+            if kind == 'thatch' and 1 < k < thick:
                 c = 'z' if (x + y) % 3 else 'u'
             if x >= x1 - 1 and ends:
                 c = under
@@ -307,15 +312,18 @@ def roof3d(g, x0, x1, yr, ye, kind, hip=0, seed=1, ends=True):
 
 
 def underside(g, x0, x1, y, rows=4):
-    """The shadow the eave throws on the wall right under it: the top rows two steps darker,
-    the last one dithered so it fades out."""
+    """The shadow the eave throws on the wall right under it: a sharp edge three steps darker,
+    then two, then one, the last row dithered so it fades out."""
     for d in range(rows):
+        steps = 3 if d == 0 else 2 if d < rows - 2 else 1
         for x in range(x0, x1 + 1):
             if d == rows - 1 and (x + y + d) % 2:
                 continue
             c = g[y + d][x]
-            if c != '.':
-                g[y + d][x] = DARKER.get(DARKER.get(c, c), DARKER.get(c, c)) if d < rows - 2 else DARKER.get(c, c)
+            for _ in range(steps):
+                c = DARKER.get(c, c)
+            if g[y + d][x] != '.':
+                g[y + d][x] = c
 
 
 DARKER = {'W': 'w', 'w': 'x', 'x': 'X', 'X': 'z', 'n': 'U', 'U': 'u', 'u': 'K', '5': '4', '4': '3',
@@ -323,7 +331,11 @@ DARKER = {'W': 'w', 'w': 'x', 'x': 'X', 'X': 'z', 'n': 'U', 'U': 'u', 'u': 'K', 
           'L': 'Y', 'Y': 'O', 'O': 'o', 'm': 'K', 'l': 'm', 'B': 'b', 'b': 'K', 'G': 'g',
           'h': 'G', 'V': 'Q', 'Q': 'm', 'q': 'N', 'N': 'M', 'M': 'r', 'R': 'r'}
 
+LIGHTER = {'w': 'W', 'x': 'w', 'X': 'Z', 'z': 'X', 'u': 'U', 'U': 'n', '1': '2', '2': '3', '3': '4',
+           '4': '5', 'e': 'E', 'E': 'f', 'm': 'Q', 'Q': 'V', 'M': 'N', 'N': 'q', 'r': 'M', 'l': 'V'}
+
 SHADOW_W = 6                       # how far a building's shadow reaches past its east wall
+SHADOW_DITHER = True               # False once the tiles have wall_shadow and the engine casts it
 
 
 def cast_shadow(g, x1, ytop, ybase):
@@ -331,6 +343,8 @@ def cast_shadow(g, x1, ytop, ybase):
     its wall x1 (from ytop down) and along its foot below ybase. Drawn last, only on empty
     pixels; the sprites keep SHADOW_W empty columns either side for it. One call per building,
     so it can go when the engine casts these shadows itself."""
+    if not SHADOW_DITHER:
+        return
     h, w = len(g), len(g[0])
     for y in range(ytop, h):
         reach = SHADOW_W if y > ytop + SHADOW_W else y - ytop
