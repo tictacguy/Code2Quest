@@ -749,26 +749,26 @@ RRRRRRYrYRRRRRRR
 RRRRRRRYRRRRRRRR
 RRRRRRRRRRRRRRRR
 
-# Walkable planks over water, opaque, tiles in every direction.
+# A pier north-south: boards across, staggered ends, shadow on the water to the right.
 sprite dock
 size 16 16
 frame base
-nnUuSnnUunnnUunn
-nUUunnUUunUnUunU
-nUUunUUUunUUUunU
-nUUunUUUuuuuuunU
-uuuunUUUunnnUunU
-SnUunUUUunUUUunU
-nUUunUUUunUUUuuu
-nUUunUUUunUUUunn
-nUUuuuuuunUUUunU
-nUUunnnUunUUUunU
-nUUunUUUunUUUunU
-nUUunUUUunUuuunU
-nUUunUUUunUnnunU
-uuuunUUUunUUUunU
-nnUunUUUunUUUunU
-nUUunUUUunUUUunU
+mnqnqnnqnqnnqnm.
+mnnnnnnnnnUnnnma
+mUUUUUUUUUUUUUm.
+muuuuuuuuuuuuuma
+unnqnqnnqnqnnqmu
+unnnnnnnnnnnnnuu
+uUUUUUUUUUUUUUu.
+muuuuuuuuuuuuuma
+mnnnqnnnnqnnnma.
+mnnnnnnnnnnnnm.a
+mUUUUUUUUUUUUma.
+muuuuuuuuuuuum.a
+unnnnqnnnnqnnmau
+unnnnnnnnnnnnm.u
+mUUUUUUUUUUUUma.
+muuuuuuuuuuuum.a
 
 # washing line between two posts
 sprite washing
@@ -986,49 +986,49 @@ mZXXXmZXXXmZXXXm
 mUUUUmUUUUmUUUUm
 .mmmm.mmmm.mmmm.
 
-# A jetty running east to west: pale boards laid along it, a thin dark edge.
+# Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.
 sprite dock_h
 size 16 16
 frame base
-mmmmmmmmmmmmmmmm
-nnnnnUnnnnnnnnnn
-nnnnnUunnnnnnnnn
-UUUUUUUUUUUUUUUU
-nnnnnnnnnZnnUnnn
-nnnnnnnnnnnuUnnn
-UUUUUUUUUUUUUUUU
-nnnUnnnnnnnnnnnn
-nnuUnnnnnnnnnnnn
-UUUUUUUUUUUUUUUU
-nnnnnnnnnnUnnnnn
-nnnnnnnnnuUnnnnn
-UUUUUUUUUUUUUUUU
-UUUUUUUUUUUUUUUU
-mmmmmmmmmmmmmmmm
-................
+............mmmm
+mmmm....mmmmqnUu
+nnUummmmnnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+nnUunnUuUUUUUUUU
+UUUuUUUUUUUuUUUU
+uuUuuuuuuuUuuuuu
+aaUuaaaaaaUuaaaa
+.DUuDa.a.DUuDa.a
 
-# its landward end: the planks rest on a stone abutment
+# its landward end: the boards rest on a stone abutment
 sprite dock_h_shore
 size 16 16
 frame base
-mmmmmmmmmmmmmmmm
-nnnnnUnnm332444m
-nnnnnUunm332444m
-UUUUUUUUm222222m
-nnnnnnnnm442335m
-nnnnnnnnm442353m
-UUUUUUUUm442533m
-nnnUnnnnm222222m
-nnuUnnnnm452444m
-UUUUUUUUm542444m
-nnnnnnnnm442444m
-nnnnnnnnm222222m
-UUUUUUUUm544415m
-UUUUUUUUm333313m
-mmmmmmmmm222212m
-........m444154m
+.........mmmmmmm
+mmmm....mm332444
+nnUummmmnm332444
+qnUunnUunm222222
+nnUuqnUunm442454
+qnUunnUuqm442544
+nnUunnUunm442444
+nnUunnUunm222222
+qnUunnUunm542333
+nnUuqnUunm442333
+qnUunnUuqm442333
+nnUunnUuUm222222
+UUUUUUUUUm544415
+uuuuuuuuum333313
+.........m222212
+.........m444154
 
-# Thin hand rail on slim posts, north of dock_h: frames post n e s w, like fence.
+# Hand rail on posts, north of dock_h: frames post n e s w, like fence.
 sprite dock_rail
 size 16 16
 frame post
@@ -1037,17 +1037,17 @@ frame post
 ................
 ................
 ................
-................
 ......mmmm......
+......mqnm......
 ......mnUm......
-......mnum......
-......mnum......
-......mnum......
-......mnum......
-......mnum......
-......mnum......
-......mnum......
-......mnum......
+......mnUm......
+......mnUm......
+......mnUm......
+......mnUm......
+......mnUm......
+......mnUm......
+......mnUm......
+......mnUm......
 frame n
 ................
 ................
@@ -1074,8 +1074,8 @@ frame e
 ................
 ..........mmmmmm
 ..........nnnnnn
+..........UUUUUU
 ..........mmmmmm
-................
 ................
 ................
 ................
@@ -1108,8 +1108,8 @@ frame w
 ................
 mmmmmm..........
 nnnnnn..........
+UUUUUU..........
 mmmmmm..........
-................
 ................
 ................
 ................
@@ -1458,7 +1458,7 @@ sprite dock_rope
 size 16 16
 frame post
 ......mmmmm.....
-......mSnUm.....
+......mqnUm.....
 ......mnUum.....
 ......mnUum.....
 ......mnUum.....
@@ -1468,8 +1468,8 @@ frame post
 ......mnUum.....
 ......mnUum.....
 ......mnUum.....
-.....dmmmmd.....
-......dddd......
+.....DmmmmD.....
+.....DaaaaD.....
 ................
 ................
 ................
