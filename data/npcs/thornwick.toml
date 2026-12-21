@@ -25,10 +25,14 @@ schedule = [
 ]
 goals = [{ id = "archive", description = "See the Archive opened again before he dies", priority = 0.7, done_when = ["flag:archive_open"] }]
 talk = [
+  { when = ["!flag:met_hal", "flag:lantern_returned"], node = "first_late" },
   { when = ["quest:sunken_archive=done"], node = "after" },
   { when = ["flag:archive_open"], node = "door_open" },
   { when = ["flag:lantern_returned"], node = "lantern" },
+  { when = ["flag:met_hal", "item:lantern_stone"], node = "reminder_stone" },
+  { when = ["flag:met_hal", "quest:thorns_barley=active"], node = "reminder_hogs" },
   { when = ["flag:met_hal", "!quest:thorns_barley=done"], node = "reminder_oswin" },
+  { when = ["flag:met_hal", "quest:lantern_stone=active"], node = "reminder_warren" },
   { when = ["flag:met_hal"], node = "reminder" },
   { node = "first" },
 ]
@@ -39,18 +43,67 @@ say = [[
   "From Saltmere? Out in the western sea? Sit down. My father had a friend from Saltmere, twenty-five years ago. He turned up on our coast one spring with salt in his beard, and no boat.",
   "Here is what I know. North of the river lies the Sunken Archive. The scribes who built it wrote down everything they learned about the runes, and about the roads between places.",
   "You have the look of someone with questions. If anything in this world holds the answers, it is down there. But the door answers only to LUX, the rune of light.",
-  "Our Warmwell keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
+]]
+# What Hal says next follows what the party already knows of the Lantern Stone.
+choices = [
+  { text = "Where would I find LUX?", when = ["!quest:lantern_stone=active", "!item:lantern_stone"], go = "primer" },
+  { text = "Maelis told me the stone was stolen.", when = ["quest:lantern_stone=active", "!item:lantern_stone"], go = "primer_maelis" },
+  { text = "Is this the stone you mean?", when = ["item:lantern_stone"], go = "primer_stone" },
+]
+
+[npc.nodes.primer]
+say = [["Our Warmwell keeps a stone with LUX inside it. Talk to Maelis. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest."]]
+do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
+choices = [
+  { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
+  { text = "What became of your father's friend?", when = ["!quest:tidewright_pages=available"], go = "jonas_nell" },
+  { text = "Thank you. I'll find Maelis.", go = "bye" },
+]
+
+[npc.nodes.primer_maelis]
+say = [["Then you know more than most. The Lantern Stone holds LUX, and the mudscraps have it. Help Maelis get it back. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest."]]
+do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
+choices = [
+  { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
+  { text = "What became of your father's friend?", when = ["!quest:tidewright_pages=available"], go = "jonas_nell" },
+  { text = "Thank you.", go = "bye" },
+]
+
+[npc.nodes.primer_stone]
+# emote = "!"
+say = [["Light, in your pack. The Lantern Stone! The mudscraps didn't keep it long, then. Take it to Maelis at the Warmwell before anything else. And take this primer: every child in the Vale learns VENTUS from it."]]
+do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
+choices = [
+  { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
+  { text = "What became of your father's friend?", when = ["!quest:tidewright_pages=available"], go = "jonas_nell" },
+  { text = "Thank you.", go = "bye" },
+]
+
+[npc.nodes.first_late]
+say = [[
+  "Come in, come in. Kit said a stranger came in off the coast with salt in their hair. I expected you to be taller.",
+  "From Saltmere? Out in the western sea? Sit down. My father had a friend from Saltmere, twenty-five years ago. He turned up on our coast one spring with salt in his beard, and no boat.",
+  "And you've been busy since you landed. The Warmwell's bell is ringing again, and they say it was you who brought the Lantern Stone home. You're ahead of an old man.",
+  "If you're bound for the Sunken Archive, north of the river, take this primer first: every child in the Vale learns VENTUS from it. The least I can do for a guest.",
 ]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
-  { text = "What became of your father's friend?", go = "jonas" },
-  { text = "Thank you. I'll find Maelis.", go = "bye" },
+  { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
+  { text = "What became of your father's friend?", when = ["!quest:tidewright_pages=available"], go = "jonas_nell" },
+  { text = "Thank you.", go = "bye" },
 ]
 
 [npc.nodes.jonas]
 say = [[
   "Jonas? Nobody knows. He left east one spring with a satchel of maps and a grin, and never wrote back.",
   "Nell at the pond knew him better than anyone. She ran the ferry in those days. Ask her, if she is in a talking mood.",
+]]
+go = "bye"
+
+[npc.nodes.jonas_nell]
+say = [[
+  "Jonas? Nobody knows. He left east one spring with a satchel of maps and a grin, and never wrote back.",
+  "But you've met Nell already, I hear. She ran the ferry in those days and knew him better than anyone. You know as much as I do now.",
 ]]
 go = "bye"
 
@@ -61,6 +114,22 @@ say = [["Mind the bramblehogs on the way. And come back and tell an old man what
 say = [
   ["The Archive door wants LUX, and Maelis keeps the Lantern Stone. The Warmwell is the stone building north-east of the square, the one with steam at the windows.", "And find Oswin by the fields. Two blades are better than one, and his is the only one we have."],
   ["You'll want company out there. Oswin is by the barley, glaring at hedges. Help him and he'll help you."],
+]
+
+[npc.nodes.reminder_stone]
+# emote = "!"
+say = [["That glow in your pack. Is that the Lantern Stone? Don't stand here talking to me, take it to Maelis at the Warmwell!"]]
+
+[npc.nodes.reminder_hogs]
+say = [
+  ["Oswin tells me you're out after his bramblehogs. Good. Three of them, and he'll follow you anywhere."],
+  ["The Archive can wait for the barley. Oswin's hogs first, then Maelis and her stone."],
+]
+
+[npc.nodes.reminder_warren]
+say = [
+  ["Maelis told you, then. Mudscraps, in our Warmwell. Their warren is under the south hills, past the wayside shrine."],
+  ["Take a homing thread from Pell before you go down into that warren. Old advice, still good."],
 ]
 
 [npc.nodes.reminder]
@@ -107,6 +176,7 @@ schedule = [
 ]
 goals = [{ id = "barley", description = "Save the barley harvest", priority = 0.8, done_when = ["quest:thorns_barley=done"] }]
 talk = [
+  { when = ["obj:thorns_barley.hogs", "quest:thorns_barley=active", "!flag:met_hal"], node = "done_nohal" },
   { when = ["obj:thorns_barley.hogs", "quest:thorns_barley=active"], node = "done" },
   { when = ["quest:thorns_barley=active"], node = "progress" },
   { when = ["flag:met_oswin"], node = "again" },
@@ -148,8 +218,18 @@ say = [
 say = [[
   "Three! I heard the squealing from here. You fight like someone with somewhere to be.",
   "Hal told me why you're here. The Archive, the Lantern Stone, all of it. You'll not get far alone, and I've been standing by this fence too long.",
-  "So. If you'll have an old sergeant with a bad knee, I'll come along.",
 ]]
+go = "join"
+
+[npc.nodes.done_nohal]
+say = [[
+  "Three! I heard the squealing from here. You fight like someone with somewhere to be.",
+  "Have you been to see Elder Hal yet? Go, whatever brought you to the Vale. He'll know where it starts. And you'll not get far alone; I've been standing by this fence too long.",
+]]
+go = "join"
+
+[npc.nodes.join]
+say = [["So. If you'll have an old sergeant with a bad knee, I'll come along."]]
 do = ["quest:done:thorns_barley", "recruit:oswin", "trust:oswin:+0.2", "remember:oswin:helped_with_the_hogs"]
 
 # --- Dunstan the farmer ---------------------------------------------------------------------
@@ -183,6 +263,7 @@ say = [[
   "Bitterroot paste stops it, my gran swore by it. Two roots would do. Pell sells them, or they grow wild by the river.",
 ]]
 choices = [
+  { text = "I have two right here.", when = ["item:bitterroot>=2"], go = "blight_done", do = ["quest:start:bounty_blight"] },
   { text = "I'll bring two.", go = "blight_progress", do = ["quest:start:bounty_blight"] },
   { text = "Sorry, I can't.", go = "day" },
 ]
@@ -266,12 +347,16 @@ say = [[
   "Three of them. That's all I ask. The flock can sleep and so can I.",
 ]]
 choices = [
-  { text = "Leave it to me.", go = "accept", do = ["quest:start:wolves_fold"] },
+  { text = "Leave it to me.", when = ["!flag:boulder_moved"], go = "accept", do = ["quest:start:wolves_fold"] },
+  { text = "Leave it to me.", when = ["flag:boulder_moved"], go = "accept_open", do = ["quest:start:wolves_fold"] },
   { text = "I can't right now.", go = "busy" },
 ]
 
 [npc.nodes.accept]
 say = [["Thank you. They're rare in the open Vale, thicker in the woods. And there's the hollow wood past the moss stone, if anyone could get in there."]]
+
+[npc.nodes.accept_open]
+say = [["Thank you. They're rare in the open Vale, thicker in the woods. And in the hollow wood, now that the moss stone has rolled out of the way."]]
 
 [npc.nodes.progress]
 say = [["Three thornwolves. The woods' edges, north and east. Don't let them howl: a howling wolf bites harder."]]
@@ -313,6 +398,9 @@ say = [[
   "A copperbeak feather. They're shiny and Mum won't let me climb the tower to get one.",
 ]]
 do = ["set:met_kit"]
+choices = [
+  { text = "Like this one?", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
+]
 
 [npc.nodes.deal]
 say = [["Did you bring a copperbeak feather? Secrets aren't free, you know."]]
@@ -355,13 +443,17 @@ schedule = [
   { time = "night", map = "rook_house", at = [1, 3], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "son", description = "Get medicine for his son", priority = 0.9, done_when = ["quest:rook_remedy=done"] }]
+# His boy's medicine comes before any bounty: the caps are taken whenever the party has them.
 talk = [
+  { when = ["quest:rook_remedy=active", "item:gloomcap_cap>=3"], node = "done" },
+  { when = ["quest:rook_remedy=available", "item:gloomcap_cap>=3"], node = "first_caps" },
   { when = ["quest:bounty_raiders=active", "obj:bounty_raiders.raiders"], node = "bounty_done" },
   { when = ["quest:bounty_raiders=active"], node = "bounty_progress" },
+  { when = ["event:mudscrap_raid", "level:3", "party:oswin"], node = "bounty_offer_oswin" },
   { when = ["event:mudscrap_raid", "level:3"], node = "bounty_offer" },
-  { when = ["quest:rook_remedy=active", "item:gloomcap_cap>=3"], node = "done" },
   { when = ["quest:rook_remedy=active"], node = "progress" },
   { when = ["quest:rook_remedy=done"], node = "after" },
+  { when = ["item:gloomcap_cap"], node = "first_some" },
   { node = "first" },
 ]
 
@@ -369,6 +461,16 @@ talk = [
 say = [[
   "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
   "The militia's me, Oswin and a pitchfork. There's ninety gold in it if you thin them out on the road to the Warren.",
+]]
+choices = [
+  { text = "I'll deal with them.", go = "bounty_progress", do = ["quest:start:bounty_raiders"] },
+  { text = "Not now.", go = "no" },
+]
+
+[npc.nodes.bounty_offer_oswin]
+say = [[
+  "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
+  "The militia's me and a pitchfork, now that Oswin's off with you. There's ninety gold in it if you thin them out on the road to the Warren.",
 ]]
 choices = [
   { text = "I'll deal with them.", go = "bounty_progress", do = ["quest:start:bounty_raiders"] },
@@ -390,6 +492,30 @@ say = [[
 ]]
 choices = [
   { text = "I'll find some caps.", go = "accept", do = ["quest:start:rook_remedy"] },
+  { text = "Sorry, not now.", go = "no" },
+]
+
+[npc.nodes.first_caps]
+say = [[
+  "Halt. Well, no. Carry on. I'm only supposed to say that to goblins.",
+  "Sorry. Long week. My boy's got the cellar cough, and Fenn at the Warmwell says he can make a poultice if he gets three gloomcap caps.",
+]]
+go = "caps_seen"
+
+[npc.nodes.caps_seen]
+# emote = "!"
+say = [["Wait. Are those gloomcaps in your pack? Three of them! Can I... would you...?"]]
+do = ["quest:start:rook_remedy"]
+go = "done"
+
+[npc.nodes.first_some]
+say = [[
+  "Halt. Well, no. Carry on. I'm only supposed to say that to goblins.",
+  "Sorry. Long week. My boy's got the cellar cough, and Fenn at the Warmwell says he can make a poultice if he gets three gloomcap caps.",
+  "You've a gloomcap cap or two on you already, I see. Fenn needs three, and nobody else will go near a gloomcap.",
+]]
+choices = [
+  { text = "I'll find the rest.", go = "accept", do = ["quest:start:rook_remedy"] },
   { text = "Sorry, not now.", go = "no" },
 ]
 
@@ -424,12 +550,22 @@ faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [{ time = "night", map = "thornwick", at = [18, 24], activity = "night watch" }]
-talk = [{ node = "watch" }]
+talk = [
+  { when = ["flag:boulder_moved"], node = "watch_open" },
+  { node = "watch" },
+]
 
 [npc.nodes.watch]
 say = [
   ["Night watch. The wisps don't come past the lamps, but I'd stay in if I were you."],
   ["My nan says there's a stump spirit in the hollow wood that only wakes after dark. Nobody's been in that wood since the moss stone rolled across the path."],
+  ["Mire wisps hate water. Splash one and it sulks. Then it burns you. But it sulks first."],
+]
+
+[npc.nodes.watch_open]
+say = [
+  ["Night watch. The wisps don't come past the lamps, but I'd stay in if I were you."],
+  ["My nan says there's a stump spirit in the hollow wood that only wakes after dark. And now somebody's gone and moved the moss stone. Was it you? Don't answer that."],
   ["Mire wisps hate water. Splash one and it sulks. Then it burns you. But it sulks first."],
 ]
 
@@ -455,6 +591,12 @@ talk = [
   { when = ["quest:tidewright_pages=done"], node = "after" },
   { when = ["quest:tidewright_pages=active", "item:tidewright_page_1", "item:tidewright_page_2", "item:tidewright_page_3", "item:tidewright_page_4", "item:tidewright_page_5", "item:tidewright_page_6"], node = "complete" },
   { when = ["quest:tidewright_pages=active"], node = "progress" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_2", "item:tidewright_page_3", "item:tidewright_page_4", "item:tidewright_page_5", "item:tidewright_page_6"], node = "first_all" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_2"], node = "first_some" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_3"], node = "first_some" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_4"], node = "first_some" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_5"], node = "first_some" },
+  { when = ["quest:tidewright_pages=available", "item:tidewright_page_6"], node = "first_some" },
   { node = "first" },
 ]
 
@@ -464,6 +606,37 @@ say = [[
   "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
   "He wrote everything down. When he left, the pages ended up all over the Vale. He hid them, or he lost them; with Jonas it was hard to tell. I kept one.",
   "Take it. If you find the others, bring them to me. I'd like to read the end before I get to mine.",
+]]
+do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
+
+[npc.nodes.first_all]
+say = [[
+  "You've got the sea in your voice. Saltmere? I thought so.",
+  "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+]]
+go = "pages_all"
+
+[npc.nodes.pages_all]
+# emote = "!"
+say = [[
+  "Those pages in your pack. That's his hand, I'd know it anywhere. All of them, but the one I kept?",
+  "Here. That's the first page. I've read it every night for twenty-five years. Now his journal is whole.",
+]]
+do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
+go = "complete"
+
+[npc.nodes.first_some]
+say = [[
+  "You've got the sea in your voice. Saltmere? I thought so.",
+  "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+]]
+go = "pages_some"
+
+[npc.nodes.pages_some]
+# emote = "!"
+say = [[
+  "Wait. That's his hand, on those pages in your pack. You've found some of his journal already?",
+  "Then he did leave a trail. I kept one page myself. Take it. If you find the rest, bring them to me. I'd like to read the end before I get to mine.",
 ]]
 do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
 
@@ -519,7 +692,8 @@ say = [
 ]
 choices = [
   { text = "Play something.", go = "songs" },
-  { text = "Heard any rumours?", go = "rumours" },
+  { text = "Heard any rumours?", when = ["!flag:boulder_moved"], go = "rumours" },
+  { text = "Heard any rumours?", when = ["flag:boulder_moved"], go = "rumours_late" },
   { text = "Goodbye.", go = "bye" },
 ]
 
@@ -530,7 +704,8 @@ say = [
 ]
 choices = [
   { text = "Play something.", go = "songs" },
-  { text = "Heard any rumours?", go = "rumours" },
+  { text = "Heard any rumours?", when = ["!flag:boulder_moved"], go = "rumours" },
+  { text = "Heard any rumours?", when = ["flag:boulder_moved"], go = "rumours_late" },
   { text = "Goodbye.", go = "bye" },
 ]
 
@@ -549,6 +724,16 @@ say = [["Thank you, thank you. Coins in the hat, compliments in the ear."]]
 [npc.nodes.rumours]
 say = [
   ["They say the moss stone past the watchtower moves for the strong. Or for anyone who knows how to ask it in the right language. Earth, I'd guess."],
+  ["Old Hal's father kept the Tidewright's maps, and Hal's house has more books than walls. If I were looking for something old, I'd look at his shelves."],
+  ["The Archive? The scribes loved secret rooms. Look for walls with a hairline crack. They're never just cracks."],
+  ["A goblin told me, before he bit me, that the warren has a crawlway out the back. That's the kind of goblin information I trust."],
+  ["The hollow wood only wakes after dark. That's not a metaphor. That's the problem."],
+]
+go = "bye"
+
+[npc.nodes.rumours_late]
+say = [
+  ["The moss stone past the watchtower rolled aside, they say. For you, I'd bet. There goes my best rumour."],
   ["Old Hal's father kept the Tidewright's maps, and Hal's house has more books than walls. If I were looking for something old, I'd look at his shelves."],
   ["The Archive? The scribes loved secret rooms. Look for walls with a hairline crack. They're never just cracks."],
   ["A goblin told me, before he bit me, that the warren has a crawlway out the back. That's the kind of goblin information I trust."],
@@ -667,7 +852,9 @@ faction = "thornwick"
 personality = { greed = 0.6, sociability = 0.7, honesty = 0.7, caution = 0.6 }
 knows = ["A crate fell off his cart near the river bridge."]
 talk = [
+  { when = ["quest:fallen_crate=available", "item:pells_crate"], node = "crate_found" },
   { when = ["quest:fallen_crate=active", "item:pells_crate", "!flag:crate_to_chapel"], node = "crate_back" },
+  { when = ["flag:crate_to_chapel", "quest:fallen_crate=active"], node = "shop_waiting" },
   { when = ["flag:crate_to_chapel"], node = "shop_cool" },
   { node = "shop" },
 ]
@@ -703,6 +890,22 @@ choices = [
   { text = "Goodbye.", go = "bye" },
 ]
 
+[npc.nodes.shop_waiting]
+say = [["Well? Fenn's still burning tallow, I can smell it from here. That oil won't walk to the Warmwell by itself. Buying something?"]]
+choices = [
+  { text = "Let me see your goods.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.crate_found]
+# emote = "!"
+say = [[
+  "Is that... That's my crate! It fell off my cart by the bridge, and I was just about to ask someone to look for it.",
+  "Hand it here, careful, careful, there are bottles in there.",
+]]
+do = ["quest:start:fallen_crate"]
+go = "crate_look"
+
 [npc.nodes.crate_back]
 say = [["My crate! Hand it here, there's a good soul. Careful, careful, there are bottles in there."]]
 go = "crate_look"
@@ -722,7 +925,7 @@ do = ["quest:done:fallen_crate", "take:pells_crate", "gold:+60", "give:tonic:2",
 [npc.nodes.crate_chapel]
 say = [[
   "The Warmwell? I bought those off a tinker on the bridge road, fair and square. Cheap, mind. Very cheap.",
-  "Oh. Oh, the little thieves. The mudscraps took the Warmwell's oil along with the Stone, didn't they.",
+  "Oh. Oh, the little thieves. The mudscraps broke into the Warmwell three nights ago and took the Lantern Stone. They took the oil too, didn't they.",
   "Fine. Take it to Fenn. I'll not have it said that Pell sells the Warmwell its own oil.",
 ]]
 do = ["set:crate_to_chapel", "trust:pell:-0.1"]
@@ -782,8 +985,10 @@ knows = ["Mudscraps stole the Lantern Stone three nights ago.", "The Archive doo
 schedule = [{ time = "day", map = "chapel", at = [5, 3], activity = "tending the spring" }]
 goals = [{ id = "stone", description = "Recover the Lantern Stone", priority = 0.9, done_when = ["flag:lantern_returned"] }]
 talk = [
+  { when = ["item:lantern_stone", "quest:lantern_stone=available"], node = "returned_unasked" },
   { when = ["item:lantern_stone"], node = "returned" },
   { when = ["quest:lantern_stone=active"], node = "progress" },
+  { when = ["!flag:met_hal"], node = "first_nohal" },
   { node = "first" },
 ]
 
@@ -791,10 +996,35 @@ talk = [
 say = [[
   "Welcome to the Warmwell. If you need mending, Fenn will see to you.",
   "You're the traveller from the sea. Hal sent you about the stone, didn't he. I wish I had better news.",
-  "Three nights ago mudscraps came through the window and took the Lantern Stone from its niche over the basin. Nine years I've kept it. Nine years, and three goblins with a sack.",
-  "Their warren is under the south hills, past the wayside shrine. I can't leave the Warmwell unguarded again. But if you bring the stone back, I will open that door with you myself.",
 ]]
+go = "stolen"
+
+[npc.nodes.first_nohal]
+say = [[
+  "Welcome to the Warmwell. If you need mending, Fenn will see to you.",
+  "You're the traveller from the sea. Have you been to see Elder Hal yet? You should, he'll want to meet you. But I'm glad you came here, because I need help.",
+]]
+go = "stolen"
+
+[npc.nodes.stolen]
+say = [["Three nights ago mudscraps came through the window and took the Lantern Stone from its niche over the basin. Nine years I've kept it. Nine years, and three goblins with a sack."]]
 do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
+choices = [
+  { text = "Where would they take it?", when = ["!flag:king_down"], go = "warren" },
+  { text = "I've been down their warren. Their king is beaten.", when = ["flag:king_down"], go = "warren_done" },
+]
+
+[npc.nodes.warren]
+say = [["Their warren is under the south hills, past the wayside shrine. I can't leave the Warmwell unguarded again. But if you bring the stone back, I will open the Archive door with you myself."]]
+
+[npc.nodes.warren_done]
+say = [["You've been down there already? And Skarrow beaten? Then the stone must be in his hoard somewhere. Go back and look, please. Bring it home, and I will open the Archive door with you myself."]]
+
+[npc.nodes.returned_unasked]
+# emote = "!"
+say = [["Where did you... That's our Lantern Stone! Mudscraps took it from its niche over the basin three nights ago, and I thought it was gone for good."]]
+do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
+go = "returned"
 
 [npc.nodes.progress]
 say = [
@@ -868,7 +1098,10 @@ knows = ["The Archive door is a LUX lock.", "The door's shadow script is written
 schedule = [{ time = "day", map = "archive_gate", at = [11, 5], activity = "studying the door" }]
 goals = [{ id = "door", description = "Get through the Archive door", priority = 1.0, done_when = ["flag:archive_open"] }]
 talk = [
+  { when = ["flag:lantern_returned", "!flag:met_corvin"], node = "ready_first" },
   { when = ["flag:lantern_returned"], node = "ready" },
+  { when = ["item:lantern_stone", "!flag:met_corvin"], node = "carrying_first" },
+  { when = ["item:lantern_stone"], node = "carrying" },
   { when = ["flag:met_corvin"], node = "waiting" },
   { node = "first" },
 ]
@@ -890,6 +1123,23 @@ say = [
 
 [npc.nodes.ready]
 say = [["Is that... the stone is glowing! Stand in front of the door. Go on, go on!"]]
+
+[npc.nodes.ready_first]
+say = [["Oh! A person. Not a goblin. Corvin, of the Collegium at, well, it doesn't matter, it's very far away."]]
+do = ["set:met_corvin"]
+go = "ready"
+
+[npc.nodes.carrying_first]
+say = [["Oh! A person. Not a goblin. Corvin, of the Collegium at, well, it doesn't matter, it's very far away."]]
+do = ["set:met_corvin"]
+go = "carrying"
+
+[npc.nodes.carrying]
+# emote = "!"
+say = [[
+  "Is that the Lantern Stone? It is! But it's asleep. Look, barely a glimmer.",
+  "A LUX stone wakes for its keeper. Take it back to the Warmwell first, and bring the light here after. Please hurry. The beans are running low.",
+]]
 
 [[npc]]
 id = "quill"

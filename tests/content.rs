@@ -948,11 +948,14 @@ fn quests_with_several_endings_close_once() {
         if distinct.len() < 2 {
             continue;
         }
+        // Open means not closed yet: taken on, or not even offered, when an ending can take
+        // the quest on and close it in one talk (the crate brought back before Pell asks).
         let active = format!("quest:{q}=active");
+        let available = format!("quest:{q}=available");
         for e in ways {
-            if !e.when.contains(&active) {
+            if !e.when.contains(&active) && !e.when.contains(&available) {
                 problems.push(format!(
-                    "{q}: {}/{} can be reached without {active}",
+                    "{q}: {}/{} can be reached without {active} or {available}",
                     e.npc, e.closing
                 ));
             }
@@ -972,8 +975,17 @@ fn quests_with_several_endings_close_once() {
                 if (&a.npc, &a.closing) == (&b.npc, &b.closing) {
                     continue;
                 }
+                // A quest is in one state at a time, so two states of it exclude each other.
+                fn state(x: &str) -> Option<(&str, &str)> {
+                    x.split_once('=').filter(|(k, _)| k.starts_with("quest:"))
+                }
                 let excludes = a.when.iter().any(|x| {
                     b.when.contains(&format!("!{x}"))
+                        || state(x).is_some_and(|(k, v)| {
+                            b.when
+                                .iter()
+                                .any(|y| state(y).is_some_and(|(k2, v2)| k == k2 && v != v2))
+                        })
                         || x.strip_prefix('!')
                             .is_some_and(|y| b.when.iter().any(|z| z == y))
                 });
