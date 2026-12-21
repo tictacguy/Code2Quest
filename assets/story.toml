@@ -336,8 +336,8 @@ frame_ms = 480
 
 [[frame.layer]]
 sprite = "story_morning_hero"
-x = 94
-y = 60
+x = 91
+y = 58
 
 [[frame.layer]]
 sprite = "story_morning_door"

@@ -1581,23 +1581,25 @@ def morning():
                         break
     hero = grid(SW, SH)                                               # the hero in the doorway, from behind
     hx, hy = 112, 70
-    for side, dx in ((-1, -5), (1, 5)):
-        film.capsule(hero, (hx + dx, hy + 50), (hx + dx * 1.2, hy + 86), 5, 4, 'mmm')
-        film.blob(hero, hx + dx * 1.2, hy + 88, 4.5, 2.5, 'uuu')
-    film.trunk(hero, (hy + 13, hx - 13, hx + 13), (hy + 52, hx - 12, hx + 12), 'bbb')
-    film.blob(hero, hx, hy + 15, 14, 6, 'bbb')
-    for side in (-1, 1):                                              # his arms hang
-        film.capsule(hero, (hx + side * 13, hy + 17), (hx + side * 15, hy + 46), 4, 3.4, 'bbb')
-        film.blob(hero, hx + side * 15, hy + 49, 3, 3.4, 'kkk')
-    film.capsule(hero, (hx, hy + 7), (hx, hy + 12), 3.6, 4, 'kkk')
-    film.blob(hero, hx, hy, 9, 10, 'nnn')
-    for dx, dy in ((-7, -6), (-4, -10), (0, -11), (4, -10), (7, -6), (9, -1)):
-        film.poly(hero, [(hx + dx - 2, hy - 4), (hx + dx + 1, hy + dy - 1), (hx + dx + 2, hy - 3)], 'n')
+    for side in (-1, 1):                                              # legs a little apart, boots
+        film.capsule(hero, (hx + side * 5, hy + 50), (hx + side * 7, hy + 85), 5.4, 3.8, 'mmm')
+        film.blob(hero, hx + side * 7.5, hy + 88, 5, 2.6, 'uuu')
+    film.trunk(hero, (hy + 15, hx - 14, hx + 14), (hy + 52, hx - 10, hx + 10), 'bbb')
+    film.blob(hero, hx, hy + 17, 15, 6, 'bbb')                        # round shoulders
+    for side in (-1, 1):                                              # his arms hang, a little off his sides
+        film.capsule(hero, (hx + side * 14, hy + 18), (hx + side * 17.5, hy + 33), 4.4, 3.7, 'bbb')
+        film.capsule(hero, (hx + side * 17.5, hy + 33), (hx + side * 18.5, hy + 46), 3.7, 3.1, 'bbb')
+        film.blob(hero, hx + side * 18.8, hy + 50.5, 3.1, 4.4, 'kkk')    # the hand, open, hanging
+        film.blob(hero, hx + side * 16.6, hy + 48.5, 1.5, 2.2, 'kkk')    # the thumb, toward the body
+    film.capsule(hero, (hx, hy + 7), (hx, hy + 13), 3.8, 4.2, 'kkk')
+    film.blob(hero, hx, hy, 9, 10, 'nnn')                             # the back of his head
+    for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -4, 4, 4), (-8, -1, 3, 4)):
+        film.blob(hero, hx + dx, hy + dy, rx, ry, 'nnn')              # his hair in soft tufts
     hmask = [r[:] for r in hero]
     hero = against_sun(hero, sx, {'b': ('b', 'K'), 'm': ('m', 'K'), 'u': ('u', 'K'), 'k': ('k', 'u'), 'n': ('u', 'K')},
                        rim='Oq', top=True, depth=3)
-    folds(hero, hmask, [('b', [(hx - 6, hy + 20), (hx - 7, hy + 48)]), ('b', [(hx + 5, hy + 22), (hx + 6, hy + 48)]),
-                        ('m', [(hx - 5, hy + 58), (hx - 6, hy + 80)])],
+    folds(hero, hmask, [('b', [(hx - 6, hy + 21), (hx - 7, hy + 49)]), ('b', [(hx + 5, hy + 23), (hx + 6, hy + 49)]),
+                        ('b', [(hx + 13, hy + 31), (hx + 16, hy + 34)]), ('m', [(hx - 5, hy + 58), (hx - 6, hy + 80)])],
           {'b': ('K', 'B'), 'm': ('K', 'l')}, sx)
     door = grid(SW, SH)                                               # the door posts round us, gouged
     grain = PNoise(SW, 6, 79)
