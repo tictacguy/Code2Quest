@@ -118,3 +118,50 @@ fn turning_against_a_wall_in_the_vale_is_immediate() {
     app.press(Act::Right);
     assert!(walking(&app));
 }
+
+/// Hold the right key for `frames` frames on the Vale's row, let go, and return how many
+/// frames the hero still moves, the tiles it has gone and the steps counted.
+fn let_go_after(frames: u32) -> (u32, i32, u64) {
+    let mut app = on_row("vale", 4);
+    let (x0, steps0) = (x(&app), app.session.as_ref().unwrap().g.steps);
+    let right = |kind| KeyEvent::new_with_kind(KeyCode::Char('d'), KeyModifiers::NONE, kind);
+    app.key(right(KeyEventKind::Press));
+    for _ in 0..frames {
+        app.tick();
+    }
+    app.key(right(KeyEventKind::Release));
+    let mut moving = 0;
+    while walking(&app) {
+        app.tick();
+        moving += 1;
+        assert!(moving < 60, "the step never ends");
+    }
+    let steps = app.session.as_ref().unwrap().g.steps - steps0;
+    (moving, x(&app) - x0, steps)
+}
+
+#[test]
+fn letting_go_stops_the_hero_on_the_tile_it_stands_on_at_once() {
+    let step = OVERWORLD_STEP_FRAMES;
+    // Just into the second step of a held walk: it is taken back, with no step added.
+    let (moving, gone, steps) = let_go_after(step + 2);
+    assert!(
+        moving <= PLACE_STEP_FRAMES,
+        "{moving} frames after letting go"
+    );
+    assert_eq!((gone, steps), (1, 1), "back on the first tile");
+    // Past half way into it: the hero is on the next tile, and the step ends there.
+    let (moving, gone, steps) = let_go_after(step + step * 3 / 4);
+    assert!(
+        moving <= PLACE_STEP_FRAMES,
+        "{moving} frames after letting go"
+    );
+    assert_eq!((gone, steps), (2, 2));
+    // A tap still takes one step, and ends it at once.
+    let (moving, gone, steps) = let_go_after(1);
+    assert!(
+        moving <= PLACE_STEP_FRAMES,
+        "{moving} frames after letting go"
+    );
+    assert_eq!((gone, steps), (1, 1));
+}

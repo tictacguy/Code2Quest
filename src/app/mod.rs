@@ -202,6 +202,13 @@ pub struct Walk {
     pub frame: u32,
     /// A warp or exit to take when the step ends.
     pub then: Option<(String, i32, i32)>,
+    /// Started by a press of its own, not by a key still held from the step before.
+    pub fresh: bool,
+    /// The key came up: frames the step moves on each tick, so it ends in a few. 0 while
+    /// the key is down.
+    pub rush: u32,
+    /// Going back to the tile it left (`from` is then the tile it had stepped toward).
+    pub back: bool,
 }
 
 /// Frames a step takes out on the open land, where distances are long: 0.53 s, one art
@@ -735,6 +742,12 @@ impl App {
         };
         if self.held.contains(&act) {
             self.held.retain(|h| *h != act);
+            // With no direction left down, the hero stops on the tile it stands on.
+            if self.held_dir().is_none()
+                && let Some(s) = self.session.as_mut()
+            {
+                explore::let_go(s);
+            }
             // A step queued by this key must not outlast it.
             if let Some(s) = self.session.as_mut()
                 && s.queued == explore::dir_of(Some(act))
@@ -752,6 +765,9 @@ impl App {
     /// The window lost the focus: a key let go elsewhere never reports its release.
     pub fn keys_lost(&mut self) {
         self.held.clear();
+        if let Some(s) = self.session.as_mut() {
+            explore::let_go(s);
+        }
     }
 
     /// A click on cell (`x`, `y`): whatever can be clicked there on the screen last drawn
