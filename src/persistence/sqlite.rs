@@ -85,6 +85,8 @@ struct Core {
     chapter_opened: u32,
     #[serde(default = "first_layout")]
     layout: u32,
+    #[serde(default)]
+    followed: Option<String>,
 }
 
 /// Saves written before chapters were tracked.
@@ -393,6 +395,7 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
         chapter: g.chapter,
         chapter_opened: g.chapter_opened,
         layout: g.layout,
+        followed: g.followed.clone(),
     };
     tx.execute(
         "INSERT INTO simulation_state (slot, core) VALUES (?1, ?2)",
@@ -659,6 +662,7 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         chapter: core.chapter,
         chapter_opened: core.chapter_opened,
         layout: core.layout,
+        followed: core.followed,
         world,
         pending: Vec::new(),
         messages: Vec::new(),
