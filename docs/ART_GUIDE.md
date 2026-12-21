@@ -4,7 +4,7 @@ All art in Code2Quest is made for this project and stored as text in `assets/spr
 
 ## The look we want
 
-16-bit era fantasy JRPG pixel art. Imagine a well-made SNES-era RPG, not a phone game: warm, readable, a bit storybook. The world is original. **Do not copy or trace anything from existing games.** No blob-shaped smiling slime, no recognisable characters, monsters, logos, interface frames or tiles from Dragon Quest, Final Fantasy, Chrono Trigger, Zelda, Pokémon or any other game. People should recognise the genre, never a specific game.
+16-bit era fantasy RPG pixel art: warm, readable, a bit storybook. The world is original. **Do not copy or trace anything from existing games:** no recognisable characters, monsters, logos, interface frames or tiles. People should recognise the genre, never a specific game.
 
 ## Palette
 
