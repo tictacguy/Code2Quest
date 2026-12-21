@@ -1,0 +1,13 @@
+# Emotes, 8x8: a speech bubble over a head. emote_bang is a red "!" for someone
+# who has noticed the player. Drawn by tools/art/emotes.py.
+sprite emote_bang
+size 8 8
+frame base
+.KKKKKK.
+KWWRrWWK
+KWWRrWWK
+KWWRrW5K
+KWWWWW5K
+KWWRrW5K
+.KKWWKK.
+...KK...
