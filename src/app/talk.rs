@@ -764,32 +764,26 @@ impl Talk {
         self.draw_choices(app, buf, area, band);
     }
 
-    /// The large portrait of who speaks: the node's frame of the `portraits` sprite in the
-    /// speaker's colours, or failing that the speaker's own face, made as large as it can be
-    /// at a whole scale.
+    /// The large portrait of who speaks: the node's frame of the `portraits` sprite, in the
+    /// speaker's colours. Only that: over a frame no face of the game is shown.
     fn portrait(&self, app: &App, sp: &Speaker) -> Option<Canvas> {
         let art = &app.ctx.art;
-        if let Some(frame) = &self.stage.portrait
-            && let Some(s) = art.sprite(crate::content::PORTRAITS)
-        {
-            let map = super::view::recolor_map(art, &sp.recolor);
-            let mut c = Canvas::new(s.width, s.height, CLEAR);
-            c.draw(
-                &art.palette,
-                s,
-                frame,
-                0,
-                0,
-                crate::render::DrawOpts {
-                    recolor: Some(&map),
-                    ..Default::default()
-                },
-            );
-            return Some(c);
-        }
-        let face = super::view::portrait_canvas(art, sp.sprite.as_deref()?, &sp.recolor, CLEAR);
-        let k = (PORTRAIT_H / face.height.max(1)).max(1);
-        Some(face.scaled(k))
+        let frame = self.stage.portrait.as_deref()?;
+        let s = art.sprite(crate::content::PORTRAITS)?;
+        let map = super::view::recolor_map(art, &sp.recolor);
+        let mut c = Canvas::new(s.width, s.height, CLEAR);
+        c.draw(
+            &art.palette,
+            s,
+            frame,
+            0,
+            0,
+            crate::render::DrawOpts {
+                recolor: Some(&map),
+                ..Default::default()
+            },
+        );
+        Some(c)
     }
 }
 
@@ -798,9 +792,8 @@ const DISSOLVE: u64 = 10;
 /// The band under the words: from this row of the stage down, darkened this much.
 const BOX_Y: i32 = 160;
 const BOX_DARK: f32 = 0.62;
-/// The portrait stands at this x of the stage, and is made up to this tall.
+/// The portrait stands at this x of the stage.
 const PORTRAIT_X: i32 = 64;
-const PORTRAIT_H: usize = 72;
 /// Where the words start on the stage: beside the portrait, or with none.
 const TEXT_X_BESIDE: i32 = PORTRAIT_X + 64 + 8;
 const TEXT_X: i32 = 64;

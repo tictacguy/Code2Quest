@@ -1060,8 +1060,8 @@ pub struct Node {
     /// A frame of `assets/story.toml`, full screen behind every line of the node.
     #[serde(default)]
     pub frame: Option<String>,
-    /// The speaker's large portrait: a frame of the `portraits` sprite. Without it a speaker
-    /// with a face of their own shows that.
+    /// The speaker's large portrait over the node's frame: a frame of the `portraits`
+    /// sprite. Without it no face is shown there.
     #[serde(default)]
     pub portrait: Option<String>,
     /// Large text in the middle of the frame, such as a date.
