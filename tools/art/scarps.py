@@ -18,9 +18,13 @@ On the level's own cells:
                  triangle that joins two rims into one diagonal. Walkable.
   sw_rim, se_rim south corners (lower to that side and below, not above): the rim along the
                  diagonal and the top of a sloping face. Block.
-  in_sw_rim, in_se_rim   a cell whose only lower neighbour is the one down and to that side,
-                 beside such a corner: the end of the rim. Walkable. Without it a sloping edge
-                 breaks into steps.
+  in_sw_rim, in_se_rim   a cell whose neighbour down and to that side is lower, right beside
+                 such a corner: either its only lower neighbour, or the cell on the level's
+                 south edge next to the corner. The end of the rim. Walkable, and it holds no
+                 object. Without it a sloping edge breaks into steps.
+
+A level is at least two rows deep everywhere: a cell lower both above and below it has no
+piece.
 
 On the row under the level (the face):
   s              the face of a short level: a ground tile, 64 wide so it never repeats every
