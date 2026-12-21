@@ -1,5 +1,5 @@
 //! Prices in a shop: the number after a coin, as the party's gold above the list, with no
-//! letters for the currency in either language.
+//! letters for the currency in either language, and the coins in one column.
 
 use code2quest::app::town::Shop;
 use code2quest::app::{App, Ctx, Mode, demo};
@@ -39,6 +39,7 @@ fn each_price_is_a_number_after_a_coin() {
                 .map(|d| d.name.clone())
                 .collect();
             let mut rows = 0;
+            let mut coins = Vec::new();
             for y in 0..h {
                 let cells: Vec<char> = (0..w)
                     .map(|x| buf[(x, y)].symbol().chars().next().unwrap_or(' '))
@@ -71,14 +72,28 @@ fn each_price_is_a_number_after_a_coin() {
                     !cells[end + 1].is_alphabetic(),
                     "{lang} {w}x{h}: no letters after the price: {line:?}"
                 );
+                // Spaces back to the coin.
+                let gap = (0..start).rev().take_while(|&x| cells[x] == ' ').count();
+                assert!(
+                    gap >= 1,
+                    "{lang} {w}x{h}: a space before the price: {line:?}"
+                );
+                let coin = start - gap - 2;
                 assert_eq!(
-                    (cells[start - 3], cells[start - 2], cells[start - 1]),
-                    (HOLE, HOLE, ' '),
+                    (cells[coin], cells[coin + 1]),
+                    (HOLE, HOLE),
                     "{lang} {w}x{h}: a coin before the price: {line:?}"
                 );
+                coins.push(coin);
                 rows += 1;
             }
             assert!(rows >= 2, "{lang} {w}x{h}: the list has prices");
+            coins.dedup();
+            assert_eq!(
+                coins.len(),
+                1,
+                "{lang} {w}x{h}: the coins stand in one column"
+            );
         }
     }
 }
