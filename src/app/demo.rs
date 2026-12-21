@@ -245,6 +245,15 @@ pub fn render(app: &App, width: u16, height: u16) -> Buffer {
 }
 
 /// The buffer as plain text, one line per row (for layout snapshots).
+/// What a conversation on top says right now. On large screens the box draws its words as
+/// an image, so they are not in the cells that `text` reads.
+pub fn said(app: &App) -> String {
+    match app.stack.last() {
+        Some(Mode::Talk(t)) => t.page(),
+        _ => String::new(),
+    }
+}
+
 pub fn text(buf: &Buffer) -> String {
     let area = buf.area;
     let mut out = String::new();
