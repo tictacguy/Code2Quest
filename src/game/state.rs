@@ -110,6 +110,10 @@ pub struct GameState {
     /// made before layouts were counted.
     #[serde(default = "first_layout")]
     pub layout: u32,
+    /// The quest the player chose to follow: the panel beside the map shows it while it is
+    /// in progress (see [`GameState::followed_quest`]).
+    #[serde(default)]
+    pub followed: Option<String>,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
@@ -171,6 +175,7 @@ impl GameState {
             chapter_opened: 1,
             world: WorldState::new(seed, content),
             layout: content.layout.layout,
+            followed: None,
             pending: Vec::new(),
             messages: Vec::new(),
         };
@@ -382,6 +387,43 @@ impl GameState {
             .and_then(|s| content.npcs.get(&s.keeper))
             .and_then(|n| n.faction.as_deref());
         self.world.prices(faction, content)
+    }
+
+    fn in_progress(&self, quest: &str) -> bool {
+        self.quests
+            .get(quest)
+            .is_some_and(|q| q.phase == Some(QuestPhase::Active))
+    }
+
+    /// The quest the panel beside the map shows: the one the player chose to follow while it
+    /// is in progress, or else the one in progress taken on last.
+    pub fn followed_quest(&self) -> Option<&str> {
+        self.followed
+            .as_deref()
+            .filter(|id| self.in_progress(id))
+            .or_else(|| {
+                self.quests
+                    .iter()
+                    .filter(|(_, q)| q.phase == Some(QuestPhase::Active))
+                    .max_by_key(|(_, q)| q.started)
+                    .map(|(id, _)| id.as_str())
+            })
+    }
+
+    /// Whether the player chose to follow `quest` and it is still in progress.
+    pub fn follows(&self, quest: &str) -> bool {
+        self.followed.as_deref() == Some(quest) && self.in_progress(quest)
+    }
+
+    /// Follow `quest`, or stop following it if it is the one followed. Only a quest in
+    /// progress can be followed. Returns whether it is followed now.
+    pub fn toggle_follow(&mut self, quest: &str) -> bool {
+        if self.follows(quest) {
+            self.followed = None;
+        } else if self.in_progress(quest) {
+            self.followed = Some(quest.to_string());
+        }
+        self.follows(quest)
     }
 
     pub fn objective_done(&self, quest: &str, obj: &str, content: &Content) -> bool {
