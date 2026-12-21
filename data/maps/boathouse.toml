@@ -6,7 +6,7 @@ kind = "interior"
 region = "Saltmere Isle"
 place = "saltmere"
 music = "saltmere"
-exit = { at = [0, 0], to = "saltmere", pos = [25, 11] }
+exit = { at = [0, 0], to = "saltmere", pos = [26, 19] }
 
 grid = '''
 ############

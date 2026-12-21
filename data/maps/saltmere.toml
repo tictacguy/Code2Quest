@@ -1,6 +1,7 @@
-# Saltmere, the hero's island: the lighthouse on the ledge with Grandpa's grave beside it, the
-# steps cut down the cliff to the beach, and on the cove Grandpa's boathouse and the old jetty
-# nobody uses. Only the family lives here.
+# Saltmere, the hero's island, on two terraces over the cove. Up top the lighthouse with
+# Grandpa's grave beside it; steps cut down the cliff to Gran's garden on the middle terrace;
+# more steps down to the beach, where Grandpa's boathouse sends its slipway into the water and
+# the old jetty nobody uses falls apart plank by plank. Only the family lives here.
 
 id = "saltmere"
 name = "Saltmere"
@@ -10,40 +11,52 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~k~kkkkkkkk~kkkkkkk~~~~~~~~~~~
-~~w....,....,....,...e~~~~~~~~~~
-~~w,....,....,....,..e~~~~~~~~~~
-~~w.,....,....,....,.e~~~~~~~~~~
-~~w..,....,....G....,e~~~~~~~~~~
-~~w...,....,....,....e~~~~~~~~~~
-~~w....,....,....,...esssssssg~~
-~~w,....,L+J.,....,..es111111s~~
-~~w.,....,:...,....,.es222222s~~
-~~sFFFFFFFSFFFFFFFFFFss##n###s~~
-~~[fffffffSffffffffff]ssssssss~~
-~ssssssssssssssssssssssssssssDd~
-~~ssssgsssssssssssqssssqssssss~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~kk~kkkkk~~kkkkkk~~~~~~~~~~~~~~~~~~
+~~~w...,.kkk,....,..e~~~~~~~~~~~~~~~~~
+~~w,....,kkk.,....,..e~~~~~~~~~~~~~~~~
+~~w.,....kkk..,....,.e~~~~~~~~~~~~~~~~
+~~w..,...kkk...G....,e~~~~~~~~~~~~~~~~
+~~w...,..kkk....,....e~~~~~~~~~~~~~~~~
+~~~w...,.kkk,....,...e~~~~~~~k~~~~~~~~
+~~~w....,L+J.,FFFFFFFe~~~~~~sssk~~~~~~
+~~~w,....,:...fffffffekkkk~~sss~~~~~~~
+~~~wFFFFFFSFFF.,...uu....,esssss~~~~~~
+~~~wffffffSfff____...,.W..esssss~~r~~~
+~~~w...,..:.,.____....,...esssssDdd~d~
+~~~w.___,.:..,....,....,b.esssss~r~r~~
+~~~w,___.,..FFFFFFFFSFFFFFesssgs~~~~~~
+~~~w.,....,.ffffffffSfffffesssss~~~~~~
+~~~wFFFFFFFFsssssssssss111111ss~~~~~~~
+~~~wffffffffsssssssssss2222220s~~~~~~~
+~ssssssssssssssssssssss###n##ss~~~~~~~
+~ssssgsssxsssssssqssssssss=ssss~~~~~~~
+~kssssssssssssssssssssssss=ssqs~~~~~~~
+~~~ssssss~~~~kssssssss~~~~-~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~-~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 '''
 
 [legend]
 "#" = "wall_wood"
 "+" = "lighthouse_door"
 "," = "grass_flowers"
+"-" = "dock"
 "." = "grass"
-":" = "path"
+"0" = "barrel"
 "1" = "roof_shed"
 "2" = "roof_shed_edge"
+":" = "path"
+"=" = "dock_shore"
 "D" = "dock_h_shore"
 "F" = "cliff_face"
 "G" = "grave_gramps"
 "J" = "lighthouse_r"
 "L" = "lighthouse_l"
 "S" = "cliff_stairs"
-"[" = "cliff_end_w"
-"]" = "cliff_end_e"
+"W" = "well"
+"_" = "field"
+"b" = "bench"
 "d" = "dock_h"
 "e" = "cliff_side_e"
 "f" = "cliff_foot"
@@ -51,8 +64,11 @@ grid = '''
 "k" = "rock"
 "n" = "shed_doors"
 "q" = "crab"
+"r" = "dock_rope"
 "s" = "sand"
+"u" = "washing"
 "w" = "cliff_side_w"
+"x" = "crate"
 "~" = "water"
 
 [[warps]]
@@ -61,14 +77,14 @@ to = "lighthouse"
 pos = [7, 9]
 
 [[warps]]
-at = [25, 10]
+at = [26, 18]
 to = "boathouse"
 pos = [5, 4]
 
 [[npcs]]
 npc = "father"
-at = [27, 12]
-facing = "right"
+at = [27, 19]
+facing = "left"
 when = ["!flag:bedtime"]
 
 [[signs]]

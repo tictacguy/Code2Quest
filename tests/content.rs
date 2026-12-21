@@ -208,6 +208,55 @@ fn every_chest_can_be_reached_on_foot() {
     );
 }
 
+/// The walkable cells of `map` reached on foot from `from`, over steps or not.
+fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i32, i32)> {
+    let m = &c.maps[map];
+    let open = |(x, y): (i32, i32)| {
+        m.tile_at(x, y).is_some_and(|t| {
+            let t = c.tile(t);
+            t.walk && (steps || t.id != "cliff_stairs")
+        })
+    };
+    let mut seen = BTreeSet::from([from]);
+    let mut queue = VecDeque::from([from]);
+    while let Some((x, y)) = queue.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (x + dx, y + dy);
+            if open(n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    seen
+}
+
+#[test]
+fn saltmere_goes_up_and_down_only_by_its_steps() {
+    // The island stands on three levels: the lighthouse ledge, Gran's garden and the beach.
+    // The cliffs between them stop the party; the steps cut into them are the only way.
+    let c = content();
+    let m = &c.maps["saltmere"];
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let t = c.tile(m.tile_at(x, y).unwrap());
+            if t.id.starts_with("cliff") && t.id != "cliff_stairs" {
+                assert!(!t.walk, "{} at ({x}, {y}) lets the party through", t.id);
+            }
+        }
+    }
+    let (door, garden, beach, boathouse) = ((10, 9), (10, 12), (20, 16), (26, 19));
+    let all = on_foot(&c, "saltmere", door, true);
+    for p in [garden, beach, boathouse] {
+        assert!(all.contains(&p), "{p:?} cannot be reached from the lighthouse");
+    }
+    for (a, b) in [(door, garden), (garden, beach), (door, beach)] {
+        assert!(
+            !on_foot(&c, "saltmere", a, false).contains(&b),
+            "{a:?} reaches {b:?} without the steps"
+        );
+    }
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();

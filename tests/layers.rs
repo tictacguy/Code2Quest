@@ -35,7 +35,7 @@ fn docks_are_never_sorted_with_people() {
     // A dock is ground, not a thing: walking along one, the plank ahead used to be drawn over
     // the hero's feet. Saltmere's broken jetty runs out to sea from the cove.
     let mut app = app();
-    app.warp("saltmere", 29, 12);
+    app.warp("saltmere", 33, 12);
     let s = app.session.as_ref().unwrap();
     assert_eq!(s.field.map_id, "saltmere");
     let painter = Painter::new(&app.ctx.art, &app.ctx.content, &s.field, 0);
