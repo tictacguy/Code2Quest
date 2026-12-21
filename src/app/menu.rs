@@ -836,47 +836,8 @@ impl Menu {
     /// The page's icon and title, large when there is room, the line saying what the page
     /// is for and a rule under them. Returns the rest of the page.
     fn draw_header(&self, app: &App, buf: &mut Buffer, shape: &Shape) -> Rect {
-        let p = shape.page;
-        let title = self.page.label();
-        if shape.big_header {
-            let cols = ((30 + 12 * title.chars().count()) as u16).div_ceil(CW as u16);
-            let cols = cols.min(p.width);
-            let mut c = Canvas::new(usize::from(cols) * CW, 2 * CH, PANEL);
-            // The icon at twice its size, then the title at twice the font.
-            let rows = self.page.icon().rows();
-            for (j, row) in rows.iter().enumerate() {
-                for (i, k) in row.chars().enumerate() {
-                    if let Some(col) = icon_ink(k) {
-                        c.fill_rect(i as i32 * 2, 1 + j as i32 * 2, 2, 2, col);
-                    }
-                }
-            }
-            big_text(&mut c, 30, 3, title, LEMON, 2);
-            app.surface
-                .paint_fine(buf, Rect::new(p.x, p.y, cols, 2), &c);
-            buf.set_stringn(
-                p.x,
-                p.y + 2,
-                self.page.subtitle(),
-                usize::from(p.width),
-                style(DIM),
-            );
-            for x in p.x..p.right() {
-                buf.set_string(x, p.y + 3, "─", style(EDGE));
-            }
-            Rect::new(p.x, p.y + 5, p.width, p.height.saturating_sub(5))
-        } else {
-            app.surface.paint_fine(
-                buf,
-                Rect::new(p.x, p.y, 2, 1),
-                &self.page.icon().canvas(PANEL),
-            );
-            buf.set_stringn(p.x + 3, p.y, title, usize::from(p.width) - 3, style(LEMON));
-            for x in p.x..p.right() {
-                buf.set_string(x, p.y + 1, "─", style(EDGE));
-            }
-            Rect::new(p.x, p.y + 2, p.width, p.height.saturating_sub(2))
-        }
+        let page = (self.page.icon(), self.page.label(), self.page.subtitle());
+        page_header(app, buf, shape.page, shape.big_header, page)
     }
 
     fn split(area: Rect, left: u16) -> (Rect, Rect) {
@@ -2407,7 +2368,7 @@ impl Menu {
 const FRAME_W: u16 = 166;
 const FRAME_H: u16 = 56;
 /// A chosen option among others.
-const PILL: Rgb = Rgb(0x45, 0x3a, 0x60);
+pub(super) const PILL: Rgb = Rgb(0x45, 0x3a, 0x60);
 
 /// Where the parts of the menu go inside its frame, and how much of the list fits.
 struct Shape {
@@ -2527,6 +2488,74 @@ fn tab_items(app: &App, tab: usize) -> Vec<String> {
 }
 
 /// What an item is, in a few words: its kind and, for something to use, what it does.
+/// A page's title over `p`, the page area: its icon and name (twice the size when `big`), the
+/// line under them, and under that the body, which it gives back.
+pub(super) fn page_header(
+    app: &App,
+    buf: &mut Buffer,
+    p: Rect,
+    big: bool,
+    (icon, title, subtitle): (Icon, &str, &str),
+) -> Rect {
+    if big {
+        let cols = ((30 + 12 * title.chars().count()) as u16).div_ceil(CW as u16);
+        let cols = cols.min(p.width);
+        let mut c = Canvas::new(usize::from(cols) * CW, 2 * CH, PANEL);
+        // The icon at twice its size, then the title at twice the font.
+        let rows = icon.rows();
+        for (j, row) in rows.iter().enumerate() {
+            for (i, k) in row.chars().enumerate() {
+                if let Some(col) = icon_ink(k) {
+                    c.fill_rect(i as i32 * 2, 1 + j as i32 * 2, 2, 2, col);
+                }
+            }
+        }
+        big_text(&mut c, 30, 3, title, LEMON, 2);
+        app.surface
+            .paint_fine(buf, Rect::new(p.x, p.y, cols, 2), &c);
+        buf.set_stringn(p.x, p.y + 2, subtitle, usize::from(p.width), style(DIM));
+        for x in p.x..p.right() {
+            buf.set_string(x, p.y + 3, "─", style(EDGE));
+        }
+        Rect::new(p.x, p.y + 5, p.width, p.height.saturating_sub(5))
+    } else {
+        app.surface
+            .paint_fine(buf, Rect::new(p.x, p.y, 2, 1), &icon.canvas(PANEL));
+        buf.set_stringn(p.x + 3, p.y, title, usize::from(p.width) - 3, style(LEMON));
+        for x in p.x..p.right() {
+            buf.set_string(x, p.y + 1, "─", style(EDGE));
+        }
+        Rect::new(p.x, p.y + 2, p.width, p.height.saturating_sub(2))
+    }
+}
+
+/// Where a page goes in the menu drawn over `area`: the page area, the row of keys at the
+/// bottom, all of the menu right of the list (to draw another page over it), and whether the
+/// title is large.
+pub(super) struct PagePlace {
+    pub page: Rect,
+    pub foot: Rect,
+    pub cover: Rect,
+    pub big: bool,
+}
+
+pub(super) fn page_place(area: Rect) -> PagePlace {
+    let frame = ui::centered(area, area.width.min(FRAME_W), area.height.min(FRAME_H));
+    let shape = Shape::of(frame);
+    let x = shape.divider + 1;
+    PagePlace {
+        page: shape.page,
+        foot: Rect::new(shape.page.x, shape.foot_y, shape.page.width, 1),
+        cover: Rect::new(
+            x,
+            shape.page.y,
+            shape.inner.right().saturating_sub(x),
+            (shape.foot_y + 1).saturating_sub(shape.page.y),
+        ),
+        big: shape.big_header,
+    }
+}
+
 /// A window in the menu's style: the plain gold frame on the panel, `icon` and `title` on
 /// its top edge, like the place on the side panel.
 pub(super) fn window(app: &App, buf: &mut Buffer, frame: Rect, icon: Icon, title: &str) {
