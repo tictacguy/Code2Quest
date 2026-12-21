@@ -158,6 +158,9 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 | `cottage_thatch` | 80x97 | 5x2 | plaster and timbers under thatch, a round green door, flower boxes |
 | `cottage_slate` | 80x97 | 5x2 | field stone under slates, blue shutters and door, a bench and a rain barrel |
 | `cottage_tile` | 80x97 | 5x2 | plaster over stone under red tiles, a woodshed stacked with logs at the west end |
+| `home_long` | 80x84 | 5x2 | a home: long and low, plaster and timbers under thatch, a small window either side of the door |
+| `home_tall` | 48x104 | 3x2 | a home: narrow, two floors, field stone below and plaster above, a steep slate roof |
+| `home_porch` | 48x90 | 3x2 | a home: small, plaster under red tiles, a little gabled hood over the door on two posts |
 
 Volume: every building is seen from above at three quarters, and these rules make it read as a solid.
 

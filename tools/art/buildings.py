@@ -21,6 +21,9 @@ other cell of the foot, and anyone north of the door's row is behind the buildin
   cottage_thatch, cottage_slate, cottage_tile
              the village's houses, five tiles across: plaster and timbers under thatch, field
              stone under slates with a bench by the door, plaster under red tiles with a woodshed.
+  home_long, home_tall, home_porch
+             smaller homes where people live, no sign on them: long and low under thatch, narrow
+             and tall under slate, small under red tiles with a hood over the door.
 
 Every building with windows has day frames f0.. and night frames n0..: by day the windows are
 dark glass catching the sky, from dusk to dawn they are lit. Their tiles have `glow`, so after dark the
@@ -1003,6 +1006,68 @@ def cottage_tile(night=False):
     return g
 
 
+# ---- the homes: small houses where people live ----------------------------------------------
+
+def home_long(night=False):
+    """A long low home under thatch, five tiles across, two rows back: two small windows either
+    side of the door, a chimney at the end."""
+    lo = grid(80, 40)
+    plaster(lo, 6, 12, 73, 33, posts=(6, 24, 54, 71), rails=(12, 32))
+    door(lo, 40, 33, w=12, h=18, arch=False)
+    for wx in (12, 58):
+        window(lo, wx, 18, 10, 8, night, box=True)
+    footing(lo, 4, 75, 34, 39)
+    g, P, dy = shell(lo, 84)
+    ye = 12 + dy + 3
+    yr = ye - 44
+    underside(g, 6, 73, ye + 1, 5)
+    roof3d(g, 1, 78, yr, ye, 'thatch', hip=16, seed=31)
+    chimney(g, 60, yr - 8, yr + 12)
+    return ink(g, 'K')
+
+
+def home_tall(night=False):
+    """A narrow home of two floors, three tiles across, two rows back: field stone below with
+    the door, plaster and a window above, a steep slate roof."""
+    lo = grid(48, 64)
+    plaster(lo, 6, 4, 41, 28, posts=(6, 39), rails=(4, 27))
+    window(lo, 18, 10, 12, 10, night, shutters=('V', 'Q'))
+    stone(lo, 6, 29, 41, 57, seed=32)
+    door(lo, 24, 57, w=12, h=20)
+    window(lo, 9, 37, 6, 8, night, panes=1)
+    footing(lo, 4, 43, 58, 63)
+    g, P, dy = shell(lo, 104)
+    ye = 4 + dy + 3
+    yr = ye - 40
+    underside(g, 6, 41, ye + 1, 5)
+    roof3d(g, 1, 46, yr, ye, 'slate', hip=10, seed=33)
+    chimney(g, 32, yr - 7, yr + 12)
+    return ink(g, 'K')
+
+
+def home_porch(night=False):
+    """A small home under red tiles, three tiles across, two rows back, with a little gabled
+    hood over the door on two posts."""
+    lo = grid(48, 50)
+    plaster(lo, 6, 8, 41, 43, posts=(6, 39), rails=(8, 42))
+    door(lo, 24, 43, w=10, h=18, arch=False, leaf='G', dark='g')
+    window(lo, 8, 24, 5, 7, night, panes=1, box=True)
+    window(lo, 35, 24, 4, 7, night, panes=1)
+    for px in (14, 31):                                           # the hood's posts
+        post(lo, px, 24, 43)
+    footing(lo, 4, 43, 44, 49)
+    g, P, dy = shell(lo, 90)
+    ye = 8 + dy + 3
+    yr = ye - 42
+    underside(g, 6, 41, ye + 1, 5)
+    roof3d(g, 1, 46, yr, ye, 'tile', hip=10, seed=34)
+    chimney(g, 8, yr - 7, yr + 12)
+    hy = 24 + dy                                                  # the hood over the door
+    gable(g, 24, hy - 8, hy, 12, 'tile', depth=5)
+    underside(g, 15, 33, hy + 1, 3)
+    return ink(g, 'K')
+
+
 def sprites():
     def frames(fn):
         """Day frames f.., night frames n..: six of each where smoke or steam rises."""
@@ -1031,4 +1096,7 @@ def sprites():
         one('cottage_thatch', cottage_thatch, 'A cottage under thatch, whole: five tiles across, two rows back.'),
         one('cottage_slate', cottage_slate, 'A stone cottage under slates, whole: five tiles across, two rows back.'),
         one('cottage_tile', cottage_tile, 'A cottage under red tiles with a woodshed, whole: five tiles across, two rows back.'),
+        one('home_long', home_long, 'A long low home under thatch, whole: five tiles across, two rows back.'),
+        one('home_tall', home_tall, 'A narrow home of two floors under slate, whole: three tiles across, two rows back.'),
+        one('home_porch', home_porch, 'A small home under red tiles with a hood over the door: three tiles across, two rows back.'),
     ]
