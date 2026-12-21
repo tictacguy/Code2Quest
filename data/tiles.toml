@@ -2801,6 +2801,50 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "scarp_earth_sw_low_w"
+sprite = "scarp_earth_sw_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_low_e"
+sprite = "scarp_earth_se_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_sw_w"
+sprite = "scarp_earth_sw_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_e"
+sprite = "scarp_earth_se_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_earth_in_sw"
 sprite = "scarp_earth_in_sw"
 walk = false
@@ -3056,6 +3100,50 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+
+[[tile]]
+id = "scarp_rock_sw_low_w"
+sprite = "scarp_rock_sw_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_low_e"
+sprite = "scarp_rock_se_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_w"
+sprite = "scarp_rock_sw_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_e"
+sprite = "scarp_rock_se_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_in_sw"

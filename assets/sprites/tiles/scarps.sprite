@@ -1416,3 +1416,171 @@ uUumiiI.........
 UuKi.I..........
 1Ki.I...........
 mi..............
+
+# A face's south-west end (two rows) standing on the west edge of the level below: that level's rim runs on under it. (tools/art/scarps.py)
+sprite scarp_earth_sw_low_w
+size 16 16
+frame base
+KUuUuzUzzuzzzUXX
+KKUUUuzuzzUzXzzX
+KKuuUUuzUzuzzzUX
+KuUuUUUuzzzUzzXU
+KuUUKUUUUzUzzzzz
+KuuUzKUUuUzzuzzz
+KuuUzzKUUuUzUUzU
+KuuuzzXKUuUUzzzz
+KuuUzzXXuUuUuuUz
+KuUuzzXXZKUUUuzz
+KuUUzzXXZjKUUUuz
+KuUUzUXniJ.KUUUu
+KKuUUzzXXZJ.KUUU
+KKuUuzznXZj..KUU
+KKuUUzznnZJ...KU
+KKuUUzUXXZJ....K
+
+# The same on the east edge. (tools/art/scarps.py)
+sprite scarp_earth_se_low_e
+size 16 16
+frame base
+UUuUUUuUuuuuuuuK
+uuUUUuUuuuuuuuuK
+UuUuuuuuuuuuuuuK
+uUUuuuuuuuuuKuuK
+uUuUuuuuuuuKUuuK
+UuUuuuuuuuKUUuuK
+uUuuuuuuuKzUUuuK
+UuuuuuuuKzzUUuuK
+uuuuuuuuzzzUUuuK
+uuuuuuuiUzUUUuuK
+uuuuuuIzUzUUuuKK
+uuuuuJXUzzUuuuKK
+uuuuiJIzzzuUuuKK
+uuKi.JiUzzUUuuKK
+uKi.IJiUUUUUuuKK
+ui...JizzzuUuuKK
+
+# A one-row face's south-west end on the west edge of the level below. (tools/art/scarps.py)
+sprite scarp_earth_sw_w
+size 16 16
+frame base
+KuuzzzzXUuXZXZZZ
+KKuUUzzuXzZZZXZZ
+KKuuUUzzzXXXXZZZ
+KuUuUUUzzzzXZZXZ
+KuUUKUUuzzzzXXXX
+KuuUzKUuzzzUuXZZ
+KuuUzzKUuzzzUXzX
+KuuuzzXKUUzzzzXz
+KuuUzzXXuuUzzuzX
+KuUuzzXXZKuUUzzz
+KuUUzzXXZjKUUUzz
+KuUUzUXniJ.KUUUz
+KKuUUzzXXZJ.KUUu
+KKuUuzznXZj..KUu
+KKuUUzznnZJ...KU
+KKuUUzUXXZJ....K
+
+# The same on the east edge. (tools/art/scarps.py)
+sprite scarp_earth_se_e
+size 16 16
+frame base
+XXuUzzzuUuuUuuuK
+uXzzzzUuUUUuuuuK
+XXzuzzUUUUuuuuuK
+XUzzzuUUUuuuKuuK
+uzzzuUuUuuuKUuuK
+zzzUuUUuuuKUUuuK
+zuUuUUuuuKzUUuuK
+UUUUUuuuKzzUUuuK
+UUuUuuuuzzzUUuuK
+UUUuuuuiUzUUUuuK
+UUuuuuIzUzUUuuKK
+UuuuuJXUzzUuuuKK
+uuuuiJIzzzuUuuKK
+uuKi.JiUzzUUuuKK
+uKi.IJiUUUUUuuKK
+ui...JizzzuUuuKK
+
+# A face's south-west end (two rows) standing on the west edge of the level below: that level's rim runs on under it. (tools/art/scarps.py)
+sprite scarp_rock_sw_low_w
+size 16 16
+frame base
+K3uuUUUUXK1KuuUU
+KKKuuUUUUXK213UU
+KKmuUUUUnnXXKm4U
+KmumUuuUUUuUXK14
+KmuUKuUUUUUUUnK2
+KmuUUKUUUUUUUUnK
+KmuUU1K2UUuUUUUK
+KmuuU12K3uuuuUUX
+KmuUU12nm3uuUUUU
+KmuuU12nXKKuuUUU
+KmuUU12nXjKuUUUU
+KmuUUm2UiJ.KUuuU
+KKmuUU12nXJ.KuUU
+KKKuuU11nXj..KUU
+KKmuUU11UXJ...K2
+KKKuUUm2nXJ....K
+
+# The same on the east edge. (tools/art/scarps.py)
+sprite scarp_rock_se_low_e
+size 16 16
+frame base
+uUuuK1KXuUuUuu2K
+Uu3m2KXuUuUuuKmK
+u4mKnXUnuUuUummK
+4mKnUuUuUuuuKumK
+1KUUuUuUuUuKuumK
+KUUuUuUuUuKUuuKK
+KUuUuuuU1K1UuuKK
+XuUuuuu2K11UuumK
+uUuUuu2m211UuuKK
+UuUuuKmi11mUuumK
+uUuUumI2m1UuumKK
+UuuumJU111UuumKK
+uUumiJI211uuumKK
+UuKi.Ji111UuuKKK
+1Ki.IJi1mmUuuKKK
+mi...Ji211uuumKK
+
+# A one-row face's south-west end on the west edge of the level below. (tools/art/scarps.py)
+sprite scarp_rock_sw_w
+size 16 16
+frame base
+KUnK22uuUUUUXXK2
+KKUXmmKUUUuUUUnK
+KKmXKK2KUUUUUUUn
+KmumuKK23UUUUUUn
+KmuUKXK1114uuuUU
+KmuUUKXKK1m4uUUU
+KmuUU1KUXK214UUU
+KmuuU12KUXK1K4uU
+KmuUU12nmUnK22uu
+KmuuU12nXKUXmmKU
+KmuUU12nXjKXKK2K
+KmuUUm2UiJ.KuKK2
+KKmuUU12nXJ.KXK1
+KKKuuU11nXj..KXK
+KKmuUU11UXJ...KU
+KKKuUUm2nXJ....K
+
+# The same on the east edge. (tools/art/scarps.py)
+sprite scarp_rock_se_e
+size 16 16
+frame base
+1KnXuUuUuu12KnuK
+KUUuUuUuUKmmXumK
+UUuUuUuUK2KKnmmK
+nuUuUuU22KKuKumK
+uUuuu4m1mKnKuumK
+UuUu4m1KKnKUuuKK
+uUu4m2KXuK1UuuKK
+Uu4K1KXuK11UuumK
+uu12Knum211UuuKK
+UKmmXumi11mUuumK
+K2KKnmI2m1UuumKK
+2KKumJU111UuumKK
+mKnmiJI211uuumKK
+KnKi.Ji111UuuKKK
+uKi.IJi1mmUuuKKK
+mi...Ji211uuumKK

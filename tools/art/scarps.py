@@ -36,6 +36,9 @@ On the row under the level (the face):
                  one straight sloping face.
   sw_mid, sw_low, se_mid, se_low   the same for a tall level: _mid on the first row, _low on
                  the second.
+  sw_w, se_e, sw_low_w, se_low_e   the same ends (sw/se, or the _low row of a tall face) when
+                 the face stands on the edge of the level below and that level's side goes on
+                 down past it: the lower level's rim carries on under the diagonal.
   in_sw, in_se   a short level's face whose west (east) neighbour is the level itself, where
                  the face meets a level that comes further south: the crease. Block.
   stairs         steps cut into the face, walkable; stairs_l, stairs_r the same two tiles
@@ -383,6 +386,19 @@ def diagonal(skin, side, part, rows=1):
     return g
 
 
+def on_edge(skin, side, rows=1):
+    """A face's sloping end standing on the edge of the level below it, where that level's own
+    side runs on down to lower ground or the sea: the end as `diagonal` draws it, and under the
+    diagonal, instead of open ground, the lower level's rim carrying on up to meet it."""
+    g = diagonal(skin, side, 'foot', rows)
+    r = rim(skin, side)
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == '.' or (g[y][x] in 'iI' and r[y][x] != '.'):
+                g[y][x] = r[y][x]
+    return g
+
+
 def crease(skin, side):
     """Over a face cell where the face meets a level reaching further south: the corner's
     shade, deepest at the join, fading over a few pixels."""
@@ -468,6 +484,10 @@ def pieces(skin):
         (s + 'se_low', 16, 16, diagonal(skin, 'e', 'foot', 2), "A face two rows high: its south-east end."),
         (s + 'sw', 16, 16, diagonal(skin, 'w', 'foot'), "Over the face's west end: the diagonal face down to its foot, the lower ground below."),
         (s + 'se', 16, 16, diagonal(skin, 'e', 'foot'), "Over the face's east end."),
+        (s + 'sw_low_w', 16, 16, on_edge(skin, 'w', 2), "A face's south-west end (two rows) standing on the west edge of the level below: that level's rim runs on under it."),
+        (s + 'se_low_e', 16, 16, on_edge(skin, 'e', 2), "The same on the east edge."),
+        (s + 'sw_w', 16, 16, on_edge(skin, 'w'), "A one-row face's south-west end on the west edge of the level below."),
+        (s + 'se_e', 16, 16, on_edge(skin, 'e'), "The same on the east edge."),
         (s + 'in_sw', 16, 16, crease(skin, 'w'), 'Over a face cell with the level to its west: the shade in the corner.'),
         (s + 'in_se', 16, 16, crease(skin, 'e'), 'Over a face cell with the level to its east.'),
         (s + 'stairs', 16, 16, stairs(skin, 'lr'), 'Steps cut into the face, one tile wide (ground, walkable).'),

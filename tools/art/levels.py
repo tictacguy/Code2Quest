@@ -59,11 +59,14 @@ def place(heights, skin, tall=None, ground=None, stairs=None):
                     top = sk + 'in_sw'
                 elif not tl and x + 1 < W and hh(x + 1, y) >= lv:
                     top = sk + 'in_se'
+                foot = y + 1 if tl and y + 1 < H else y
+                if top.endswith(('sw', 'sw_mid')) and hh(x - 1, foot) < hh(x, foot):
+                    low, top = low + '_w', top if tl else top + '_w'    # on the west edge of the level below
+                elif top.endswith(('se', 'se_mid')) and hh(x + 1, foot) < hh(x, foot):
+                    low, top = low + '_e', top if tl else top + '_e'
                 out[(x, y)] = top
-                foot = y
                 if tl and y + 1 < H:
                     out[(x, y + 1)] = low
-                    foot = y + 1
                 if top.endswith(('_s', '_s_tall')) and foot + 1 < H:
                     under.add((x, foot + 1))
                 continue
@@ -144,6 +147,8 @@ if __name__ == '__main__':
     assert tall[(3, 5)] == 'scarp_rock_s_tall' and tall[(3, 6)] == 'scarp_rock_s_low'
     assert tall[(2, 5)] == 'scarp_rock_sw_mid' and tall[(2, 6)] == 'scarp_rock_sw_low'
     assert problems(['000', '010', '000']) == [(1, 1)] and problems(isle) == []
+    steps = place(['02220', '02220', '01110', '01110', '01110', '00000'], skin=lambda x, y: 'rock')
+    assert steps[(3, 2)] == 'scarp_rock_se_mid' and steps[(3, 3)] == 'scarp_rock_se_low_e'
     bank = place(['0110', '0110', '0000'], skin=lambda x, y: 'earth')
     assert bank[(3, 0)] == 'scarp_shade_e' and (3, 1) not in bank   # one cell, never a run
     print('levels: the rules hold on the test island')
