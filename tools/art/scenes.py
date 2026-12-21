@@ -1030,7 +1030,7 @@ def warren(king=False):
         ex, ez = world(W / 2, 114)
         d = math.hypot((wx - ex) / 44, (wz - ez) / 28) + (bf.PN_EDGE(wx, wz) - 0.5) * 0.4
         if d < 0.9:
-            return 'u' if speck(x // 2, y // 2, 114) < 0.06 else 'z'
+            return 'u' if speck(x // 2, y // 2, 114) < 0.015 else 'z'
         if d < 1.0:
             return 'z' if bayer(x, y) < (1.0 - d) * 8 else None
         return None
