@@ -327,7 +327,7 @@ SHADOW_W = 6                       # how far a building's shadow reaches past it
 
 
 def cast_shadow(g, x1, ytop, ybase):
-    """The building's shadow on the ground: a half-tone of ink east of its wall x1 (from ytop
+    """The building's shadow on the ground: a sparse dither of ink (one pixel in four) east of its wall x1 (from ytop
     down) and along its foot below ybase. Drawn last, only on empty pixels; the sprites keep
     SHADOW_W empty columns either side for it. One call per building, so it can go when the
     engine casts these shadows itself."""
@@ -335,11 +335,11 @@ def cast_shadow(g, x1, ytop, ybase):
     for y in range(ytop, h):
         reach = SHADOW_W if y > ytop + SHADOW_W else y - ytop
         for x in range(x1 + 1, min(w, x1 + 1 + reach)):
-            if g[y][x] == '.' and (x + y) % 2 == 0:
+            if g[y][x] == '.' and x % 2 == 0 and y % 2 == 0:
                 g[y][x] = 'K'
     for y in range(ybase + 1, h):
         for x in range(w):
-            if g[y][x] == '.' and (x + y) % 2 == 0 and any(g[yy][x] not in '.K' for yy in range(max(0, ybase - 3), ybase + 1)):
+            if g[y][x] == '.' and x % 2 == 0 and y % 2 == 0 and any(g[yy][x] not in '.K' for yy in range(max(0, ybase - 3), ybase + 1)):
                 g[y][x] = 'K'
 
 
