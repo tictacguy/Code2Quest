@@ -2224,6 +2224,129 @@ color = "oak"
 tall = true
 layer = "object"
 shadow = false
+wall_shadow = true
+
+# Thornwick's buildings, each drawn whole and stood on its door tile like the boathouse (see
+# `buildings.sprite` in docs/ART_GUIDE.md): the door tile is walkable, `block` goes on every
+# other cell of the foot. `glow` keeps their lit windows warm after dark and lights the door;
+# `wall_shadow` casts their shadow on the ground, as a wall's.
+
+[[tile]]
+id = "tavern"
+sprite = "tavern"
+walk = true
+encounter = 0
+glyph = "+"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 28
+
+[[tile]]
+id = "warmwell"
+sprite = "warmwell"
+walk = true
+encounter = 0
+glyph = "+"
+color = "rune"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 28
+
+[[tile]]
+id = "forge"
+sprite = "forge"
+walk = true
+encounter = 0
+glyph = "+"
+color = "flame"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 24
+
+[[tile]]
+id = "shop"
+sprite = "shop"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 20
+
+[[tile]]
+id = "elder_house"
+sprite = "elder_house"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 20
+
+[[tile]]
+id = "farmhouse"
+sprite = "farmhouse"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 20
+
+[[tile]]
+id = "cottage_thatch"
+sprite = "cottage_thatch"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 16
+
+[[tile]]
+id = "cottage_slate"
+sprite = "cottage_slate"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 16
+
+[[tile]]
+id = "cottage_tile"
+sprite = "cottage_tile"
+walk = true
+encounter = 0
+glyph = "+"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 16
 
 [[tile]]
 id = "block"
@@ -3241,3 +3364,42 @@ ticks = [70, 70]
 [anim.lh_hearth]
 frames = ["f0", "f1", "f2"]
 ticks = [9, 8, 10]
+
+# Thornwick's buildings: dark windows by day, lit from dusk to dawn. The forge's smoke and the
+# Warmwell's steam rise all day and night; the forge has no windows, its hearth always glows.
+[anim.forge]
+frames = ["f0", "f1", "f2", "f3", "f4", "f5"]
+ticks = 7
+
+[anim.warmwell]
+frames = ["f0", "f1", "f2", "f3", "f4", "f5"]
+ticks = 9
+night = ["n0", "n1", "n2", "n3", "n4", "n5"]
+
+[anim.tavern]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.shop]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.elder_house]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.farmhouse]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.cottage_thatch]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.cottage_slate]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.cottage_tile]
+frames = ["f0"]
+night = ["n0"]
