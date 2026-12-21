@@ -1755,7 +1755,8 @@ def sky_sea(hz, keys=DAY, sea=('a', 'A', 'd', 'D'), seed=5):
 
 
 def big_boat(g, x0, y0, length, mast=True, tilt=0.0):
-    """Grandfather's boat side on, bow to the right, large; backlit from the right."""
+    """Grandfather's boat side on, bow to the right, large; backlit from the right. The hull is
+    the boathouse's: oak, a light gunwale and the red band under it."""
     def hull_y(x):
         u = (x - x0) / length
         return y0 + 2 + int(tilt * (x - x0))                          # the gunwale
@@ -1768,7 +1769,9 @@ def big_boat(g, x0, y0, length, mast=True, tilt=0.0):
             k = (y - top) % 7
             c = 'u' if k == 0 else 'U'
             if y - top < 2:
-                c = 'n'
+                c = 'X' if y == top else 'n'                          # the gunwale, catching the light
+            elif y - top < 5:
+                c = 'R' if y - top < 4 else 'r'                       # the red band, as in the boathouse
             if y > bottom - 4:
                 c = 'u'
             put(g, x, y, c)
@@ -1822,19 +1825,24 @@ def launch():
         h = grid(SW, SH)
         big_boat(h, 152 + push // 2, 96, 190, tilt=0.06)
         cx = 112 + push                                               # the hero, leaning into it
-        cloth, skin, hair = ('B', 'b', 'b'), ('k', 'k', 'k'), ('u', 'u', 'u')
-        film.capsule(h, (cx - 10, 124), (cx - 46, 158), 9, 6, cloth)  # back leg, pushing
-        film.capsule(h, (cx - 46, 158), (cx - 58, 166), 5, 4, ('u', 'u', 'u'))
-        film.capsule(h, (cx - 4, 124), (cx + 8, 142), 7, 6, cloth)    # front leg, bent
-        film.capsule(h, (cx + 8, 142), (cx, 164), 6, 5, cloth)
-        film.trunk(h, (86, cx + 2, cx + 30), (128, cx - 18, cx + 6), cloth)
-        film.blob(h, cx + 22, 80, 11, 12, hair)                       # head down, into the push
-        film.capsule(h, (cx + 22, 92), (cx + 40, 104), 5, 5, cloth)   # arms to the stern
-        film.capsule(h, (cx + 40, 104), (152 + push // 2, 104), 4, 4, skin)
-        film.capsule(h, (cx + 16, 94), (cx + 36, 110), 5, 5, cloth)
-        film.capsule(h, (cx + 36, 110), (152 + push // 2, 112), 4, 4, skin)
-        for i in range(-8, 9, 4):
-            film.poly(h, [(cx + 14 + i, 74), (cx + 22 + i, 64 + abs(i) // 2), (cx + 24 + i, 74)], 'u')
+        cloth, legs, skin, hair = ('B', 'b', 'b'), ('b', 'b', 'm'), ('k', 'k', 'k'), ('u', 'u', 'u')
+        film.capsule(h, (cx - 8, 122), (cx - 30, 142), 8, 6.5, legs)  # back leg, pushing
+        film.capsule(h, (cx - 30, 142), (cx - 50, 160), 6.5, 5, legs)
+        film.blob(h, cx - 54, 163, 6, 3.5, ('u', 'u', 'u'))           # its boot, dug in
+        film.capsule(h, (cx - 2, 122), (cx + 12, 140), 7.5, 6, legs)  # front leg, bent
+        film.capsule(h, (cx + 12, 140), (cx + 4, 160), 6, 5, legs)
+        film.blob(h, cx + 7, 163, 6, 3.5, ('u', 'u', 'u'))
+        film.trunk(h, (90, cx + 4, cx + 28), (126, cx - 14, cx + 6), cloth)
+        film.blob(h, cx + 16, 92, 15, 9, cloth)                       # round shoulders, bent to it
+        film.capsule(h, (cx + 22, 82), (cx + 24, 88), 4, 4.5, skin)   # the nape
+        film.blob(h, cx + 26, 76, 9.5, 10, hair)                      # head down, into the push
+        for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -3, 4, 4)):
+            film.blob(h, cx + 26 + dx, 76 + dy, rx, ry, hair)         # hair in soft tufts
+        sx_ = 152 + push // 2                                         # the stern, where his hands go
+        for (sy_, dx_) in ((100, 0), (110, -4)):                      # arms: upper, elbow, forearm, hand
+            film.capsule(h, (cx + 22 + dx_, 92), (cx + 34 + dx_, sy_ - 2), 5, 4.4, cloth)
+            film.capsule(h, (cx + 34 + dx_, sy_ - 2), (sx_ - 4, sy_), 4.2, 3.6, cloth)
+            film.blob(h, sx_ - 1, sy_, 4, 4.5, skin)
         h = film.rim(h, 1, 0, sun_rim)
         h = film.rim(h, 0, -1, 'q')
         hero.append((f'f{f}', film.ink(h, 'K')))
@@ -1991,7 +1999,9 @@ def arrival():
     for x, y in ((168, 114), (180, 120)):                              # gulls on the sand
         stamp(land, x, y, ['.mm.', 'mWWm', '.m4m'])
     bow = grid(SW, SH)                                                # the boat's bow, pulled up out of the surf
-    film.poly(bow, [(0, 128), (52, 140), (70, SH), (0, SH)], lambda x, y: 'n' if y < 128 + x * 0.24 + 3 else 'U' if (y + x // 5) % 8 else 'u')
+    film.poly(bow, [(0, 128), (52, 140), (70, SH), (0, SH)],
+              lambda x, y: 'X' if y < 128 + x * 0.24 + 2 else 'R' if y < 128 + x * 0.24 + 6 else 'r' if y < 128 + x * 0.24 + 7
+              else 'U' if (y + x // 5) % 8 else 'u')                    # the gunwale and the red band
     bow = film.ink(bow, 'K')
 
     hero = []
@@ -2000,12 +2010,13 @@ def arrival():
         cx, hy = 128, 62
         skin, cloth, hair = ('S', 's', 'k'), ('c', 'B', 'b'), ('n', 'U', 'u')
         light = (0.7, -0.5)                                           # the sun ahead, to the right
-        film.capsule(h, (cx - 30, 98), (cx - 37, 162), 10, 8, cloth, light)
-        film.blob(h, cx - 38, 168, 6, 8, skin, light)
-        film.capsule(h, (cx + 30, 98), (cx + 37, 162), 10, 8, cloth, light)
-        film.blob(h, cx + 38, 168, 6, 8, skin, light)
-        film.trunk(h, (92, cx - 30, cx + 30), (SH - 1, cx - 30, cx + 32), cloth, light)
-        film.blob(h, cx, 100, 34, 14, cloth, light, clip=lambda x, y: y < 104)
+        for sx in (-1, 1):                                            # arms a little off his sides, bent
+            film.capsule(h, (cx + sx * 30, 100), (cx + sx * 36, 132), 10, 8.5, cloth, light)
+            film.capsule(h, (cx + sx * 36, 132), (cx + sx * 37, 160), 8.5, 7, cloth, light)
+            film.blob(h, cx + sx * 37, 168, 6.5, 8.5, skin, light)    # the hand, open
+            film.blob(h, cx + sx * 32, 165, 2.5, 4, skin, light)      # the thumb
+        film.trunk(h, (96, cx - 30, cx + 30), (SH - 1, cx - 27, cx + 29), cloth, light)
+        film.blob(h, cx, 102, 36, 15, cloth, light, clip=lambda x, y: y < 108)   # round shoulders
         for k in range(SH - 92):                                      # the strap of his grandfather's bag
             put(h, cx + 22 - k * 2 // 3, 92 + k, 'u'); put(h, cx + 23 - k * 2 // 3, 92 + k, 'U')
         for y in range(110, SH, 9):                                   # creases blown by the wind
@@ -2014,11 +2025,10 @@ def arrival():
         for sx in (-1, 1):
             film.blob(h, cx + sx * 16, hy + 4, 3, 5, skin, light)
         film.blob(h, cx, hy, 16, 18, hair, light)
-        for i in range(-14, 15, 4):                                   # hair, blown inland
-            top = hy - 19 - (3 if i % 8 else 1)
-            film.poly(h, [(cx + i - 2, hy - 15), (cx + i - 3 - f, top), (cx + i + 3, hy - 13)], 'n' if i > 0 else 'U')
-        for i in range(-12, 13, 5):
-            film.poly(h, [(cx + i - 2, hy + 13), (cx + i - 1 - f, hy + 21), (cx + i + 3, hy + 13)], 'u' if i < 0 else 'U')
+        for dx, dy, rx, ry in ((-10, -12, 9, 7), (2, -15, 11, 7), (12, -9, 7, 7), (-13, 2, 5, 9), (13, 3, 5, 8)):
+            film.blob(h, cx + dx - f, hy + dy, rx, ry, hair, light)   # hair in tufts, blown inland
+        for i in range(-12, 13, 6):                                   # its ends over the collar
+            film.blob(h, cx + i - f, hy + 16, 4, 4, hair, light)
         hero.append((f'f{f}', film.ink(h)))
     layers = [dict(sprite='story_arrival_sky', repeat_x=True),
               dict(sprite='story_arrival_clouds', y=4, repeat_x=True, drift=-4),
