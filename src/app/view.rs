@@ -187,8 +187,10 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     if let Some(w) = walking {
         let left = frames.saturating_sub(w.frame);
         let (ox, oy) = step_offset(g.facing, left, frames);
-        px += ox;
-        py += oy;
+        // Going back, the hero faces the same way and comes back toward its tile.
+        let k = if w.back { -1 } else { 1 };
+        px += k * ox;
+        py += k * oy;
     }
     let map_w = f.width * TILE;
     let map_h = f.height * TILE;
@@ -383,7 +385,7 @@ pub fn current_goal(app: &App, s: &Session) -> Option<(String, String)> {
         .iter()
         .find(|o| !o.optional && !g.objective_done(id, &o.id, content))
         .map(|o| {
-            let have = g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
+            let have = g.objective_progress(id, &o.id, content);
             if o.count > 1 {
                 format!("{} ({have}/{})", o.text, o.count)
             } else {

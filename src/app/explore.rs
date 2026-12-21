@@ -33,7 +33,7 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
         if s.walk.is_some() {
             s.queued = Some(d);
         } else {
-            try_move(app, d);
+            try_move(app, d, true);
         }
         return Flow::Stay;
     }
@@ -103,29 +103,58 @@ pub fn help_card(app: &App) -> Card {
     )
 }
 
-fn try_move(app: &mut App, dir: Dir) {
+fn try_move(app: &mut App, dir: Dir, fresh: bool) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
     s.g.facing = dir;
     match s.field.step(&s.g, dir, content) {
         Step::Blocked => {}
-        Step::Moved => start_walk(s, dir, None),
-        Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y))),
+        Step::Moved => start_walk(s, dir, None, fresh),
+        Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y)), fresh),
         Step::Exit(m, x, y) => app.walk_to(&m, x, y),
         Step::WarpRefused(text) => app.show_lines(vec![text]),
     }
 }
 
-fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>) {
+fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>, fresh: bool) {
     let (dx, dy) = dir.delta();
     s.walk = Some(Walk {
         from: (s.g.x, s.g.y),
         frame: 0,
         then,
+        fresh,
+        rush: 0,
+        back: false,
     });
     s.g.x += dx;
     s.g.y += dy;
     s.g.steps += 1;
+}
+
+/// The direction key came up mid-step: the hero stops on the tile it stands on, at once.
+/// Early in a step taken while the key was held, it goes back to the tile it left, so
+/// letting go never adds a step; a tap, a step past half way or a step into a door ends.
+/// Either way it takes at most a town step's frames.
+pub fn let_go(s: &mut super::Session) {
+    let frames = s.step_frames();
+    let Some(w) = s.walk.as_mut() else {
+        return;
+    };
+    if w.rush > 0 {
+        return;
+    }
+    let mut left = frames.saturating_sub(w.frame);
+    if !w.fresh && w.then.is_none() && w.frame * 2 < frames {
+        let (dx, dy) = s.g.facing.delta();
+        w.from = (s.g.x, s.g.y);
+        s.g.x -= dx;
+        s.g.y -= dy;
+        s.g.steps -= 1;
+        w.back = true;
+        left = w.frame;
+        w.frame = frames - left;
+    }
+    w.rush = left.div_ceil(super::PLACE_STEP_FRAMES).max(1);
 }
 
 pub fn tick(app: &mut App) -> Flow {
@@ -151,22 +180,30 @@ pub fn tick(app: &mut App) -> Flow {
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
     };
-    w.frame += 1;
+    w.frame += w.rush.max(1);
     if w.frame < frames {
         return Flow::Stay;
     }
     let then = w.then.take();
+    let back = w.back;
     s.walk = None;
-    after_step(app, then);
+    // Back on the tile it never left: nothing happens there again.
+    if !back {
+        after_step(app, then);
+    }
     // Keep walking while a direction is held: a key pressed during the step, or the key
     // still down.
     let s = app.session.as_mut().unwrap();
-    let next = s.queued.take().or_else(|| app.held_dir());
-    if let Some(d) = next
+    let next = s
+        .queued
+        .take()
+        .map(|d| (d, true))
+        .or_else(|| app.held_dir().map(|d| (d, false)));
+    if let Some((d, fresh)) = next
         && app.queue.is_empty()
         && !app.closing()
     {
-        try_move(app, d);
+        try_move(app, d, fresh);
     }
     Flow::Stay
 }

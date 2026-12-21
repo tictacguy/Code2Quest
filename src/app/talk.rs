@@ -2,9 +2,11 @@
 //! portraits and choices. Actions in nodes go through `GameState::apply_all`; whatever they
 //! ask for (a battle, a shop) opens on top and the conversation waits for it.
 
+use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
+use crate::render::Canvas;
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -343,11 +345,21 @@ impl Talk {
         if let Some(Beat::Line(..)) = self.beats.front()
             && let Some(Beat::Line(s, l)) = self.beats.pop_front()
         {
-            self.line = Some((s, l));
-            self.shown = 0;
+            self.show(s, &l);
             return true;
         }
         false
+    }
+
+    /// Show a line in short steps: its first page now, the others next, each on Enter.
+    fn show(&mut self, speaker: Option<Speaker>, line: &str) {
+        let mut pages = pages(line).into_iter();
+        let first = pages.next().unwrap_or_default();
+        for p in pages.rev() {
+            self.beats.push_front(Beat::Line(speaker.clone(), p));
+        }
+        self.line = Some((speaker, first));
+        self.shown = 0;
     }
 
     /// Run beats until a line or choice needs the player, or the talk ends.
@@ -356,8 +368,7 @@ impl Talk {
         while let Some(beat) = self.beats.pop_front() {
             match beat {
                 Beat::Line(s, l) => {
-                    self.line = Some((s, l));
-                    self.shown = 0;
+                    self.show(s, &l);
                     return;
                 }
                 Beat::Actions(actions) => {
@@ -409,6 +420,14 @@ impl Talk {
         }
     }
 
+    /// The step on screen, its lines joined with spaces.
+    pub fn page(&self) -> String {
+        self.line
+            .as_ref()
+            .map(|(_, l)| l.replace('\n', " "))
+            .unwrap_or_default()
+    }
+
     /// Waiting for the model's answer.
     pub fn waiting(&self) -> bool {
         self.waiting.is_some()
@@ -449,7 +468,7 @@ impl Talk {
                 }
                 _ => {}
             }
-        } else if matches!(act, Some(Act::Confirm | Act::Cancel)) {
+        } else if act == Some(Act::Confirm) {
             if self.waiting.is_some() {
                 // Nobody has to wait for the model.
                 self.resolve_wait(app, None);
@@ -530,16 +549,40 @@ impl Talk {
         }
         if let Some((_, line)) = &self.line {
             let shown: String = line.chars().take(self.shown).collect();
-            let mut p = vec![Line::styled(shown, t.text())];
-            if self.shown >= self.line_len()
+            let more = self.shown >= self.line_len()
                 && self.choices.is_empty()
-                && (app.frame / 12).is_multiple_of(2)
-            {
-                p.push(Line::styled("▾", t.accent()).right_aligned());
+                && (app.frame / 12).is_multiple_of(2);
+            let big = (2 * PAGE_CHARS + 2) as u16;
+            if text_area.width >= big && text_area.height > 2 * PAGE_LINES as u16 {
+                // Twice the size of the interface text, in the box's own colours, a cell in from its edge.
+                let (cw, ch) = (
+                    i32::from(text_area.width) * CW,
+                    i32::from(text_area.height) * CH,
+                );
+                let mut c = Canvas::new(cw as usize, ch as usize, ui::PANEL);
+                for (k, l) in shown.split('\n').enumerate() {
+                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, ui::TEXT, 2);
+                }
+                if more {
+                    // As large as the words: two cells wide, a cell in from the corner.
+                    let (x, y) = (cw - 3 * CW, ch - CH - CH / 2);
+                    for r in 0..CW {
+                        c.fill_rect(x + r, y + r, 2 * (CW - r), 1, ui::LEMON);
+                    }
+                }
+                app.surface.paint_fine(buf, text_area, &c);
+            } else {
+                let mut p: Vec<Line> = shown
+                    .split('\n')
+                    .map(|l| Line::styled(l.to_string(), t.text()))
+                    .collect();
+                if more {
+                    p.push(Line::styled("▾", t.accent()).right_aligned());
+                }
+                Paragraph::new(p)
+                    .wrap(Wrap { trim: true })
+                    .render(text_area, buf);
             }
-            Paragraph::new(p)
-                .wrap(Wrap { trim: true })
-                .render(text_area, buf);
         }
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             let cw = self
@@ -567,4 +610,42 @@ impl Talk {
         }
         let _ = Span::raw("");
     }
+}
+
+/// Characters on a line of dialogue, and lines in one step: short enough to read at a glance.
+pub const PAGE_CHARS: usize = 36;
+pub const PAGE_LINES: usize = 3;
+const CW: i32 = crate::render::png::CW as i32;
+const CH: i32 = crate::render::png::CH as i32;
+
+/// A line of dialogue in steps of at most `PAGE_LINES` lines of `PAGE_CHARS`, broken between
+/// words (a word longer than a line is cut). Lines are joined with `\n`.
+pub fn pages(text: &str) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for para in text.split('\n') {
+        let mut cur = String::new();
+        for word in para.split_whitespace() {
+            let mut word = word.to_string();
+            while word.chars().count() > PAGE_CHARS {
+                if !cur.is_empty() {
+                    lines.push(std::mem::take(&mut cur));
+                }
+                let head: String = word.chars().take(PAGE_CHARS).collect();
+                word = word.chars().skip(PAGE_CHARS).collect();
+                lines.push(head);
+            }
+            let len = cur.chars().count();
+            if len > 0 && len + 1 + word.chars().count() > PAGE_CHARS {
+                lines.push(std::mem::take(&mut cur));
+            }
+            if !cur.is_empty() {
+                cur.push(' ');
+            }
+            cur.push_str(&word);
+        }
+        if !cur.is_empty() || lines.is_empty() {
+            lines.push(cur);
+        }
+    }
+    lines.chunks(PAGE_LINES).map(|c| c.join("\n")).collect()
 }

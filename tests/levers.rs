@@ -109,7 +109,8 @@ fn confirm(app: &mut App) -> String {
                 app.tick();
             }
             let buf = code2quest::app::demo::render(app, 160, 45);
-            buf.content().iter().map(|c| c.symbol()).collect::<String>()
+            let shown = buf.content().iter().map(|c| c.symbol()).collect::<String>();
+            format!("{shown}{}", code2quest::app::demo::said(app))
         }
         _ => String::new(),
     };

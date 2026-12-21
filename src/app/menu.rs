@@ -463,7 +463,8 @@ impl Menu {
                             };
                         }
                     }
-                    _ => self.note = d.description.clone(),
+                    // Gear, keys and keepsakes: what they are is on the card beside the list.
+                    _ => {}
                 }
             }
             Page::Equip => {
@@ -958,14 +959,14 @@ impl Menu {
             let d = content.item(id);
             let q = format!("x{}", s.g.count(id));
             let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
-            buf.set_stringn(
+            buf.set_string(
                 rows.x + 4,
                 y,
-                &d.name,
-                room,
+                row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            buf.set_stringn(rows.x + 4, y + 1, item_kind_line(d), room, on(DIM, bg));
+            let kind = row_text(&item_kind_line(d), room, here, app.frame);
+            buf.set_string(rows.x + 4, y + 1, kind, on(DIM, bg));
             buf.set_string(
                 rows.right() - 1 - q.len() as u16,
                 y,
@@ -1223,8 +1224,14 @@ impl Menu {
                 (false, true) => TEXT,
                 (false, false) => DIM,
             };
-            buf.set_stringn(rest.x + 4, y, name, room, on(fg, bg));
-            buf.set_stringn(rest.x + 4, y + 1, slot.label(), room, on(DIM, bg));
+            buf.set_string(
+                rest.x + 4,
+                y,
+                row_text(&name, room, here, app.frame),
+                on(fg, bg),
+            );
+            let label = row_text(slot.label(), room, here, app.frame);
+            buf.set_string(rest.x + 4, y + 1, label, on(DIM, bg));
         }
         let card_x = rest.x + list_w + 3;
         if card_x + 20 <= rest.right()
@@ -1751,7 +1758,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("No quests yet."), t.dim());
+            empty_note(buf, l, tr("No quests yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((id, _)) = list.get(self.cursor) {
@@ -1769,10 +1776,10 @@ impl Menu {
             ];
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
-                let have = s.g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
+                let have = s.g.objective_progress(id, &o.id, content);
                 let mark = if done { "✓" } else { "·" };
                 let count = if o.count > 1 {
-                    format!(" ({}/{})", have.min(o.count), o.count)
+                    format!(" ({have}/{})", o.count)
                 } else {
                     String::new()
                 };
@@ -1805,7 +1812,7 @@ impl Menu {
             .map(|(title, section, _)| (title.clone(), section.clone(), true))
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("Nothing recorded yet."), t.dim());
+            empty_note(buf, l, tr("Nothing recorded yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         if let Some((title, _, text)) = list.get(self.cursor) {
@@ -1838,7 +1845,7 @@ impl Menu {
             })
             .collect();
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("No creatures met yet."), t.dim());
+            empty_note(buf, l, tr("No creatures met yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -2011,7 +2018,7 @@ impl Menu {
         buf.set_line(l.x, l.y, &header, l.width);
         let l = Rect::new(l.x, l.y + 2, l.width, l.height.saturating_sub(2));
         if rows.is_empty() {
-            buf.set_string(l.x + 2, l.y, tr("You haven't met anyone yet."), t.dim());
+            empty_note(buf, l, tr("You haven't met anyone yet."), t.dim());
         }
         self.list(app, buf, l, &rows, self.cursor);
         let Some(id) = list.get(self.cursor) else {
@@ -2507,8 +2514,10 @@ pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third
         .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
     let tx = card.x + 10;
     let tw = usize::from(card.right().saturating_sub(tx + 1));
-    buf.set_stringn(tx, card.y + 1, &d.name, tw, on(LEMON, CARD));
-    buf.set_stringn(tx, card.y + 2, item_kind_line(d), tw, on(DIM, CARD));
+    let name = ui::marquee(&d.name, tw, app.frame);
+    buf.set_string(tx, card.y + 1, name, on(LEMON, CARD));
+    let kind = ui::marquee(&item_kind_line(d), tw, app.frame);
+    buf.set_string(tx, card.y + 2, kind, on(DIM, CARD));
     if let Some(text) = third {
         app.surface.paint_fine(
             buf,
@@ -2522,6 +2531,16 @@ pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third
             tw.saturating_sub(3),
             on(DIM, CARD),
         );
+    }
+}
+
+/// A row's text in `room` characters: on the chosen row a carousel that shows all of it in
+/// turn, on the others cut short with "…".
+pub(super) fn row_text(text: &str, room: usize, here: bool, frame: u64) -> String {
+    if here {
+        ui::marquee(text, room, frame)
+    } else {
+        ui::ellipsize(text, room)
     }
 }
 
@@ -2764,6 +2783,21 @@ fn codex(app: &App) -> Vec<(String, String, String)> {
 }
 
 /// People met (and companions), most talked-to first.
+/// What an empty list says, broken between words inside the list's own column so it never
+/// runs on under the card beside it.
+fn empty_note(buf: &mut Buffer, list: Rect, text: &str, style: ratatui::style::Style) {
+    let r = Rect::new(
+        list.x + 2,
+        list.y,
+        list.width.saturating_sub(2),
+        list.height,
+    );
+    Paragraph::new(text)
+        .style(style)
+        .wrap(Wrap { trim: true })
+        .render(r, buf);
+}
+
 fn people(app: &App) -> Vec<String> {
     let content = &app.ctx.content;
     let s = app.session.as_ref().unwrap();
@@ -2841,8 +2875,8 @@ fn settings_rows() -> &'static [Row] {
 
 impl Row {
     /// What the setting does, in a line or two.
-    fn help(self) -> &'static str {
-        match self {
+    fn help(self) -> String {
+        let text = match self {
             Row::TextSpeed => tr(
                 "How fast the words of a conversation appear. Enter always shows the rest of a line at once.",
             ),
@@ -2850,7 +2884,13 @@ impl Row {
             Row::Effects => {
                 tr("Fades between scenes, flashes and shaking. Off makes every change immediate.")
             }
-            Row::Away => tr("How many days the world moves on, at most, while the game is closed."),
+            Row::Away => {
+                let hours = settings::AWAY_SECONDS_PER_DAY / 3600;
+                return trf(
+                    "While the game is closed, a day passes for every {hours} hours away, up to this many: factions trade, prices change and rumours spread.",
+                    &[("hours", &hours.to_string())],
+                );
+            }
             Row::Language => tr("The game's language. Auto follows your system or browser."),
             Row::Ai => tr(
                 "An optional language model that gives people their own words. Enter to set it up.",
@@ -2859,7 +2899,8 @@ impl Row {
                 tr("Every save in a file, to keep a copy or to play in another browser.")
             }
             Row::Import => tr("Saves from a file exported before."),
-        }
+        };
+        text.into()
     }
 
     fn label(self) -> &'static str {
@@ -3104,7 +3145,7 @@ impl SettingsUi {
         }
         // What the chosen setting does.
         let help = rows[self.cursor.min(rows.len() - 1)].help();
-        let lines = wrap(help, usize::from(area.width.saturating_sub(6)));
+        let lines = wrap(&help, usize::from(area.width.saturating_sub(6)));
         let box_h = lines.len() as u16 + 2;
         if focused && y + box_h <= area.bottom() {
             buf.set_style(Rect::new(area.x, y, area.width, box_h), on(TEXT, CARD));

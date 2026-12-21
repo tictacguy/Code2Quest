@@ -104,7 +104,8 @@ fn screen_text(app: &mut App) -> String {
     for _ in 0..200 {
         app.tick();
     }
-    demo::text(&demo::render(app, 120, 40))
+    let shown = demo::text(&demo::render(app, 120, 40));
+    format!("{shown}{}", demo::said(app))
 }
 
 fn close_talk(app: &mut App) {

@@ -89,7 +89,7 @@ impl Prompt {
             .map(|s| s.g.chapel_cost(price))
             .unwrap_or(0);
         let text = if cost == 0 {
-            vec![tr("Nobody in your party needs tending today.").into()]
+            vec![tr("Nobody in your party has fallen today.").into()]
         } else {
             vec![
                 tr("The fallen can be brought back, and poison drawn out.").into(),
@@ -103,7 +103,7 @@ impl Prompt {
             PromptKind::Chapel(price),
             tr("Baths"),
             text,
-            tr("Ask for healing"),
+            tr("Bring back the fallen"),
         )
     }
 
@@ -430,32 +430,41 @@ impl Shop {
         let step = menu::item_step(rows.len(), list.height);
         let shown = usize::from(list.height / step).max(1);
         let start = ui::scroll(self.cursor, shown);
+        let price_of = |item: &str| {
+            let p = content.item(item).price;
+            if self.tab == Tab::Buy {
+                prices.buy_price(p)
+            } else {
+                prices.sell_price(p)
+            }
+        };
+        let widest = rows
+            .iter()
+            .skip(start)
+            .take(shown)
+            .map(|i| price_of(i).to_string().len() as u16)
+            .max()
+            .unwrap_or(0);
+        let coin_x = list.right().saturating_sub(4 + widest);
         for (k, item) in rows.iter().enumerate().skip(start).take(shown) {
             let y = list.y + step * (k - start) as u16;
             let here = k == self.cursor;
             let pic = menu::item_icon(app, item, CARD_HI);
             let bg = menu::item_band(app, buf, Rect::new(list.x, y, list.width, 2), here, &pic);
             let d = content.item(item);
-            let price = if self.tab == Tab::Buy {
-                prices.buy_price(d.price)
-            } else {
-                prices.sell_price(d.price)
-            };
-            let price = format!("{price}{}", tr("g"));
-            let room = usize::from(list.width.saturating_sub(price.len() as u16 + 6));
-            buf.set_stringn(
+            // The price after a coin, as the gold above the list; the coins in one column.
+            let price = price_of(item).to_string();
+            let px = list.right() - 1 - price.len() as u16;
+            let room = usize::from(list.width.saturating_sub(widest + 7));
+            buf.set_string(
                 list.x + 4,
                 y,
-                &d.name,
-                room,
+                menu::row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            buf.set_string(
-                list.right() - 1 - price.len() as u16,
-                y,
-                &price,
-                on(GOLD, bg),
-            );
+            app.surface
+                .paint_fine(buf, Rect::new(coin_x, y, 2, 1), &Icon::Coin.canvas(bg));
+            buf.set_string(px, y, &price, on(GOLD, bg));
             let own = format!("{} {}", tr("own"), s.g.count(item));
             buf.set_string(list.x + 4, y + 1, &own, on(DIM, bg));
             // Who could wear it: a letter per member, dim if they can't.

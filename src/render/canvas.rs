@@ -207,18 +207,34 @@ impl Canvas {
             [15.0, 7.0, 13.0, 5.0],
         ];
         let (w, h) = (self.width as i32, self.height as i32);
-        let mut sum = vec![0.0f32; self.pixels.len()];
-        for l in lights {
-            let reach = l.radius * 1.6 + 8.0;
-            let (x0, x1) = ((l.x as f32 - reach) as i32, (l.x as f32 + reach) as i32);
-            let (y0, y1) = ((l.y as f32 - reach) as i32, (l.y as f32 + reach) as i32);
-            for y in y0.max(0)..=y1.min(h - 1) {
-                for x in x0.max(0)..=x1.min(w - 1) {
+        // Each pool's square on the canvas; the work stays inside the box around them all, so
+        // a screen with no lamp in view costs nothing.
+        let pools: Vec<(&Light, f32, i32, i32, i32, i32)> = lights
+            .iter()
+            .map(|l| {
+                let reach = l.radius * 1.6 + 8.0;
+                let (x0, x1) = ((l.x as f32 - reach) as i32, (l.x as f32 + reach) as i32);
+                let (y0, y1) = ((l.y as f32 - reach) as i32, (l.y as f32 + reach) as i32);
+                (l, reach, x0.max(0), x1.min(w - 1), y0.max(0), y1.min(h - 1))
+            })
+            .filter(|&(_, _, x0, x1, y0, y1)| x0 <= x1 && y0 <= y1)
+            .collect();
+        let Some(bx0) = pools.iter().map(|p| p.2).min() else {
+            return;
+        };
+        let bx1 = pools.iter().map(|p| p.3).max().unwrap_or(bx0);
+        let by0 = pools.iter().map(|p| p.4).min().unwrap_or(0);
+        let by1 = pools.iter().map(|p| p.5).max().unwrap_or(by0);
+        let bw = (bx1 - bx0 + 1) as usize;
+        let mut sum = vec![0.0f32; bw * (by1 - by0 + 1) as usize];
+        for &(l, reach, x0, x1, y0, y1) in &pools {
+            for y in y0..=y1 {
+                for x in x0..=x1 {
                     let (dx, dy) = ((x - l.x) as f32, (y - l.y) as f32);
                     let t = 1.0 - (dx * dx + dy * dy).sqrt() / reach;
                     if t > 0.0 {
-                        let i = (y * w + x) as usize;
-                        sum[i] += t * t * (3.0 - 2.0 * t);
+                        sum[(y - by0) as usize * bw + (x - bx0) as usize] +=
+                            t * t * (3.0 - 2.0 * t);
                     }
                 }
             }
@@ -241,11 +257,12 @@ impl Canvas {
                 )
             }
         };
-        for (i, b) in sum.into_iter().enumerate() {
+        for (k, b) in sum.into_iter().enumerate() {
             if b <= 0.0 {
                 continue;
             }
-            let (x, y) = (i % self.width, i / self.width);
+            let (x, y) = (bx0 as usize + k % bw, by0 as usize + k / bw);
+            let i = y * self.width + x;
             let d = (BAYER[y % 4][x % 4] + 0.5) / 16.0;
             let step = (b.min(1.0) * 3.0 + d - 0.5).floor().clamp(0.0, 3.0);
             if step == 0.0 {

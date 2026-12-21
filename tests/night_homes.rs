@@ -105,6 +105,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
         app.tick();
     }
     let text = code2quest::app::demo::text(&code2quest::app::demo::render(&app, 120, 40));
+    let text = format!("{text}{}", code2quest::app::demo::said(&app));
     assert!(text.contains("Hal is fast asleep."), "{text}");
 }
 

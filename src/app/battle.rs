@@ -1525,11 +1525,10 @@ impl BattleUi {
                     } else {
                         content.item(id).description.clone()
                     };
-                    buf.set_stringn(
+                    buf.set_string(
                         inner.x,
                         inner.bottom().saturating_sub(1),
-                        desc,
-                        inner.width as usize,
+                        ui::marquee(&desc, inner.width as usize, app.frame),
                         t.dim(),
                     );
                 }
