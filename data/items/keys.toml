@@ -19,6 +19,13 @@ kind = "key"
 description = "A small crate stamped PELL - THORNWICK. Something inside clinks."
 
 [[item]]
+id = "ferry_glass"
+name = "Ferry Glass"
+kind = "key"
+hasten = 3
+description = "The sand glass Nell timed her ferry crossings by. Carry it and hold the hurry key, and the world goes three times as fast."
+
+[[item]]
 id = "gloomcap_cap"
 name = "Gloomcap Cap"
 kind = "collectible"
