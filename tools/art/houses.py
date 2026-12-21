@@ -10,9 +10,10 @@
   wall_timber         a timber-framed upper floor (posts, braces, a sill beam at its foot):
                       put a row of it over a row of wall for a house of two floors. Frames l c r.
   window_small        a small upper window with shutters and no flower box.
-  porch_l, porch_c, porch_r   a porch in front of a door, 16x32 objects on the ground row that
-                      rise into the wall row: a post and the start of a lean-to roof, the roof
-                      over the door, the other post.
+  porch_l, porch_c, porch_r   a porch in front of a door, 16x48 objects on the ground row: a
+                      short lean-to roof in the top half of the row above the door's wall row,
+                      under the eave and clear of the door, and posts. Keep windows out of
+                      the porch's three columns.
   chimney_stone, chimney_brick, chimney_pipe   other chimneys, 16x24 like `chimney`.
 Light from the top left. Standard library only."""
 from common import bayer, grid, sprite_text
@@ -168,34 +169,29 @@ def window_small():
 
 
 def porch(part):
-    """16x32 on the ground row in front of a door: the lean-to roof over the lower half of the
-    wall row above, and posts on the ground row. part l, c or r."""
+    """16x48 on the ground row in front of a door: a short lean-to roof in the top half of the
+    row above the door's wall row, just under the house's eave and clear of the door, and posts
+    down to the ground row. part l, c or r."""
     lit, mid, dark, tex = roof_tex('clay')
-    g = grid(16, 32)
-    for y in range(6, 15):                                            # the roof, clay, a lip at the front
+    g = grid(16, 48)
+    for y in range(0, 8):                                             # the roof, clay, a lip at the front
         for x in range(16):
             c = tex(x, y)
-            if y == 6:
-                c = 'm'
-            elif y == 7:
+            if y == 0:
                 c = 'U'                                               # the beam against the wall
-            elif y == 13:
+            elif y == 6:
                 c = lit if (x + 1) % 4 else mid
-            elif y == 14:
+            elif y == 7:
                 c = 'm'
             g[y][x] = c
-    for y in range(15, 17):                                           # shadow under the eave
-        for x in range(16):
-            if (x + y) % 2 == 0:
-                g[y][x] = 'l'
     if part in 'lr':
         px = 2 if part == 'l' else 11
-        for y in range(15, 31):
+        for y in range(8, 47):
             g[y][px:px + 3] = list('mnU') if part == 'l' else list('nUm')
-            g[y][px - 1 if part == 'l' else px + 3] = 'm' if 0 <= (px - 1 if part == 'l' else px + 3) < 16 else '.'
-        g[31][px - 1:px + 4] = list('m444m') if px - 1 >= 0 and px + 4 <= 16 else g[31][px - 1:px + 4]
+            g[y][px - 1 if part == 'l' else px + 3] = 'm'
+        g[47][px - 1:px + 4] = list('m444m')
         edge = 0 if part == 'l' else 15
-        for y in range(6, 15):
+        for y in range(0, 8):
             g[y][edge] = 'm'
             g[y][1 if part == 'l' else 14] = 'n' if part == 'l' else 'u'
     return [('base', g)]
@@ -259,7 +255,7 @@ def sprites():
     out.append((STRUCTURES, sprite_text('wall_timber', 16, 16, wall_timber(), 'A timber-framed upper floor, a sill beam at its foot: frames l c r.')))
     out.append((STRUCTURES, sprite_text('window_small', 16, 16, window_small(), 'A small upper window with shutters.')))
     for part in 'lcr':
-        out.append((STRUCTURES, sprite_text(f'porch_{part}', 16, 32, porch(part), 'A porch before a door, on the ground row, rising into the wall row: l c r.')))
+        out.append((STRUCTURES, sprite_text(f'porch_{part}', 16, 48, porch(part), 'A porch before a door, on the ground row, its roof under the eave and clear of the door: l c r.')))
     for kind in ('stone', 'brick', 'pipe'):
         out.append((STRUCTURES, sprite_text(f'chimney_{kind}', 16, 24, chimney(kind))))
     return out
