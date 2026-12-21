@@ -151,6 +151,7 @@ pub fn help_card(app: &App) -> Card {
             (key(Act::Codex), tr("codex")),
             (key(Act::Bestiary), tr("bestiary")),
             (key(Act::Save), tr("save")),
+            (key(Act::Hasten), tr("hold to hurry, with an hourglass")),
             ("Ctrl+C".into(), tr("save and quit")),
         ]),
     )

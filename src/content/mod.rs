@@ -667,6 +667,14 @@ impl Content {
                 }
                 _ => {}
             }
+            if i.hasten != 0 {
+                if i.kind != ItemKind::Key {
+                    err(format!("item {}: hasten is only for key items", i.id));
+                }
+                if !(2..=4).contains(&i.hasten) {
+                    err(format!("item {}: hasten is 2, 3 or 4 times faster", i.id));
+                }
+            }
         }
         for e in self.enemies.values() {
             if !sprite(&e.sprite) {
