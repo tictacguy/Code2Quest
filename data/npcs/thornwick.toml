@@ -78,7 +78,7 @@ say = [[
 
 [npc.nodes.door_open]
 say = [[
-  "It opened? For you? Forty years I've waited to hear that.",
+  "It opened? For you? The last one it let in was Jonas. I was there.",
   "Go carefully. The scribes sank that place for a reason. Whatever kept their books safe may not know the difference between a thief and a guest.",
 ]]
 

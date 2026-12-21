@@ -83,7 +83,7 @@ say = [
 [npc.nodes.door_open]
 say = [
   [
-    "Si è aperta? Per te? Sono quarant'anni che aspetto di sentirlo dire.",
+    "Si è aperta? Per te? L'ultimo che ha fatto entrare è stato Jonas. Io c'ero.",
     "Vai con prudenza. Gli scribi hanno sommerso quel posto per un motivo. Ciò che proteggeva i loro libri forse non sa distinguere un ladro da un ospite.",
   ],
 ]

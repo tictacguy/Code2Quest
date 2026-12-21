@@ -51,7 +51,7 @@ text = "Goblin delle colline del sud: piccoli, avidi e sorprendentemente organiz
 id = "first_leaf"
 section = "Codex"
 title = "Il Primo Foglio del Codice"
-text = "Il primo foglio del Codice Eterno, il libro che gli scribi stavano scrivendo sulle rune. Le nomina tutte e dodici e spiega come si legano l'una all'altra. In fondo descrive una mappa di 'strade che corrono sotto le strade', e un segno che hai già visto, dipinto su ogni barca del porto di Saltmere. Il resto della pagina sfuma e non si lascia leggere. Altri fogli furono sparsi in altri archivi. Trovali, e la via di casa sarà scritta lì."
+text = "Il primo foglio del Codice Eterno, il libro che gli scribi stavano scrivendo sulle rune. Le nomina tutte e dodici e spiega come si legano l'una all'altra. In fondo descrive una mappa di 'strade che corrono sotto le strade', e un segno che hai già visto, inciso sopra la porta del faro di Saltmere. Il resto della pagina sfuma e non si lascia leggere. Altri fogli furono sparsi in altri archivi. Trovali, e la strada del nonno sarà scritta lì."
 
 [[entry]]
 id = "rootmother"
