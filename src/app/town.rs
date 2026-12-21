@@ -89,7 +89,7 @@ impl Prompt {
             .map(|s| s.g.chapel_cost(price))
             .unwrap_or(0);
         let text = if cost == 0 {
-            vec![tr("Nobody in your party needs tending today.").into()]
+            vec![tr("Nobody in your party has fallen today.").into()]
         } else {
             vec![
                 tr("The fallen can be brought back, and poison drawn out.").into(),
@@ -103,7 +103,7 @@ impl Prompt {
             PromptKind::Chapel(price),
             tr("Baths"),
             text,
-            tr("Ask for healing"),
+            tr("Bring back the fallen"),
         )
     }
 
