@@ -101,6 +101,7 @@ fn a_door_goes_dark_first_and_nothing_moves_meanwhile() {
         "on the door, still outside"
     );
     // Darker every frame, smoothly, and no step or turn while it lasts.
+    let before = scene(&app);
     let mut last = light(&app);
     assert!(last > shown * 0.95, "it starts from the scene as it was");
     for k in 1..FADE_OUT_FRAMES {
@@ -113,8 +114,15 @@ fn a_door_goes_dark_first_and_nothing_moves_meanwhile() {
                 now > shown * 0.3 && now < shown * 0.7,
                 "half way: {now} of {shown}"
             );
-            // A real fade: no pixel is black unless it was black already.
-            assert!(scene(&app).iter().all(|&p| p != INK) || shown == 0.0);
+            // A real fade: no pixel is black unless it was black already (outlines are).
+            let half = scene(&app);
+            assert_eq!(half.len(), before.len());
+            let blackened = half
+                .iter()
+                .zip(&before)
+                .filter(|&(&h, &b)| h == INK && b != INK)
+                .count();
+            assert_eq!(blackened, 0, "pixels turned black half way");
         }
         last = now;
         let s = app.session.as_ref().unwrap();
