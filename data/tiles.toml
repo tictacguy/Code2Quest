@@ -940,6 +940,7 @@ encounter = 0.0
 glyph = "h"
 color = "cream"
 layer = "object"
+moves = { gait = "peck", range = 3, on = ["grass", "field"] }
 
 [[tile]]
 id = "cat"
@@ -949,6 +950,7 @@ encounter = 0.0
 glyph = "c"
 color = "flame"
 layer = "object"
+moves = { gait = "prowl", range = 4, on = ["grass", "cobble", "grass_flowers"] }
 
 [[tile]]
 id = "crab"
@@ -958,6 +960,7 @@ encounter = 0.0
 glyph = "q"
 color = "ember"
 layer = "object"
+moves = { gait = "scuttle", range = 3, on = ["sand"] }
 
 [[tile]]
 id = "gull"
@@ -967,6 +970,7 @@ encounter = 0.0
 glyph = "v"
 color = "cream"
 layer = "object"
+moves = { gait = "stroll", range = 6, on = ["sand"], flies = true }
 
 [[tile]]
 id = "dog"
@@ -976,6 +980,7 @@ encounter = 0.0
 glyph = "d"
 color = "cream"
 layer = "object"
+moves = { gait = "trot", range = 5, on = ["grass", "field", "cobble"] }
 
 [[tile]]
 id = "crow"
@@ -985,6 +990,7 @@ encounter = 0.0
 glyph = "v"
 color = "cream"
 layer = "object"
+moves = { gait = "hop", range = 4, on = ["grass", "field"], flies = true }
 
 [[tile]]
 id = "butterflies"
@@ -1311,6 +1317,7 @@ encounter = 0.0
 glyph = "s"
 color = "cream"
 layer = "object"
+moves = { gait = "graze", range = 2, on = ["grass"] }
 
 [[tile]]
 id = "apple_tree"
