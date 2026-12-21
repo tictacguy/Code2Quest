@@ -27,6 +27,11 @@ dark glass catching the sky, from dusk to dawn they are lit. Their tiles have `g
 engine keeps lemon, gold and flame (L Y O) warm on them and nothing else: those keys are used
 only for light. The forge's smoke and the Warmwell's steam rise in six frames that loop.
 
+Seen from above at three quarters (the rules are under `buildings.sprite` in docs/ART_GUIDE.md):
+a deep roof with its thickness showing, hip faces lit and shaded, the eave's shadow on the wall,
+and the building's shadow on the ground. Walls and fittings are drawn first on a canvas the old
+size (`shell` then sets them on the final one); roofs, chimneys and gables go over them.
+
 Light from the top left, outline in ink. Standard library only."""
 import math
 

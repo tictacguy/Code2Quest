@@ -149,15 +149,24 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 | Sprite | Size | Foot (across x back) | What it is |
 |---|---|---|---|
-| `tavern` | 144x176 | 9x4 | the Barley & Bell: a red tile roof with a dormer and two chimneys, a jettied timber upper floor over stone, a veranda with tables and barrels, a brass bell with barley for a sign |
-| `warmwell` | 176x184 | 11x4 | the bathhouse over the hot spring: dressed stone, a verdigris copper roof, a lantern breathing steam, arched windows, a porch of four columns over steps |
-| `forge` | 112x168 | 7x3 | Brannock's forge: rough stone, slates, a big chimney with smoke, an open bay under a lean-to with the hearth, the anvil and the quench tub |
-| `shop` | 112x112 | 7x3 | Pell's Provisions: thatch, plaster between timbers, striped awnings over two windows of goods, crates and a sack |
-| `elder_house` | 112x144 | 7x3 | Elder Hal's house: stone below, plaster above, slates, a round study tower with a weathervane and a window of books |
-| `farmhouse` | 144x112 | 9x3 | Dunstan's farmhouse: long and low, field stone, a deep thatch, a stable half-door with hay, bales and a cart wheel |
-| `cottage_thatch` | 80x96 | 5x2 | plaster and timbers under thatch, a round green door, flower boxes |
-| `cottage_slate` | 80x96 | 5x2 | field stone under slates, blue shutters and door, a bench and a rain barrel |
-| `cottage_tile` | 80x96 | 5x2 | plaster over stone under red tiles, a woodshed stacked with logs at the west end |
+| `tavern` | 156x172 | 9x4 | the Barley & Bell: a red tile roof with a dormer and two chimneys, a jettied timber upper floor over stone, a veranda with tables and barrels, a brass bell with barley for a sign |
+| `warmwell` | 188x198 | 11x4 | the bathhouse over the hot spring: dressed stone, a verdigris copper roof, a lantern breathing steam, arched windows, a porch of four columns over steps |
+| `forge` | 124x170 | 7x3 | Brannock's forge: rough stone, slates, a big chimney with smoke, an open bay under a lean-to with the hearth, the anvil and the quench tub |
+| `shop` | 124x120 | 7x3 | Pell's Provisions: thatch, plaster between timbers, striped awnings over two windows of goods, crates and a sack |
+| `elder_house` | 124x148 | 7x3 | Elder Hal's house: stone below, plaster above, slates, a round study tower with a weathervane and a window of books |
+| `farmhouse` | 156x118 | 9x3 | Dunstan's farmhouse: long and low, field stone, a deep thatch, a stable half-door with hay, bales and a cart wheel |
+| `cottage_thatch` | 92x100 | 5x2 | plaster and timbers under thatch, a round green door, flower boxes |
+| `cottage_slate` | 92x100 | 5x2 | field stone under slates, blue shutters and door, a bench and a rain barrel |
+| `cottage_tile` | 92x100 | 5x2 | plaster over stone under red tiles, a woodshed stacked with logs at the west end |
+
+Volume: every building is seen from above at three quarters, and these rules make it read as a solid.
+
+1. The roof is the biggest thing. Its front slope shows above the wall, from the ridge (capped, lit along its top) down to the eave, and takes half the building's height or more.
+2. Thickness shows. The eave is an edge two or three pixels deep, lit on its top row and dark under it. A hipped roof's ends are sloping faces, the west one in the light and the east one in shade. Without a hip, the ends show a lit board at the west and a shaded edge at the east. A gable that faces us (a dormer, a porch) has its two roof bands running back from its edges. A chimney is a block with its east side in shade and a dark flue in its cap.
+3. Shadows. The eave throws a shadow on the wall right under it, four or five rows that fade out. The building throws one on the ground to its east and along its foot.
+4. Outline. Roof, walls and anything that juts out are outlined in ink (`K`).
+
+The sprites are 6 pixels wider than the foot on each side to leave room for the ground shadow, and the building's foot ends 3 rows above the sprite's bottom. Until the engine casts these shadows (`wall_shadow` on the tile), the sprite carries them as a half-tone of ink, drawn by one function (`cast_shadow` in `tools/art/buildings.py`).
 
 Day and night: every building with windows has day frames `f0..` and night frames `n0..`, played by its `[anim]` table. By day the windows are dark glass with the sky in them; from dusk to dawn they are lit. The tiles have `glow`, so after dark the engine draws them keeping lemon, gold and flame (`L Y O`) at their day colours and lights the ground at the door. Those three keys are therefore used only for light on these sprites: brass and straw take `Z X y` or `E e`, the copper roof is dark `t` with `T` only on its seams, since `T` (rune) never darkens. The forge's smoke and the Warmwell's steam rise in six frames that loop (`f0..f5`, and `n0..n5` for the Warmwell): puffs that swell, then shrink apart and fade into a half-tone at the top. The forge has no windows and no night frames: its hearth glows day and night.
 
