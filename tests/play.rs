@@ -304,27 +304,78 @@ fn the_island_day(app: &mut App) {
         assert!(s.g.lore.contains(l), "codex {l} after Gran");
     }
     assert!(!flag(app, "bedtime"), "not before the day's visits");
-    leave_by(app, (7, 10), Act::Down);
+    leave_by(app, (4, 6), Act::Down);
     talk_to(app, "father");
-    use_at(app, (15, 5));
+    use_at(app, (15, 24));
     enter(app, "lighthouse");
     talk_to(app, "gran");
     assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
     assert!(clock_runs(app), "the clock runs from bedtime");
 
     enter(app, "lighthouse_upstairs");
-    use_at(app, (2, 3));
+    use_at(app, (1, 4));
     assert!(flag(app, "massacre"));
-    assert!(walk_to(app, &[(10, 8)]));
+    assert!(walk_to(app, &[(5, 3)]));
     settle(app);
-    walk_to(app, &[(10, 6)]);
+    enter(app, "lighthouse_attic");
+    walk_to(app, &[(7, 3)]);
     settle(app);
-    assert_eq!(pos(app), (10, 8), "not out before the wardrobe");
-    use_at(app, (12, 8));
-    walk_to(app, &[(10, 6)]);
+    assert_eq!(pos(app), (5, 3), "not out before the wardrobe");
+    assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_attic");
+    use_at(app, (3, 2));
+    walk_to(app, &[(7, 3)]);
     settle(app);
     assert!(flag(app, "take_boat"));
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        (s.g.map.as_str(), s.g.x, s.g.y),
+        ("lighthouse_upstairs", 5, 3)
+    );
     assert!(!plain(app), "Grandpa's clothes");
+}
+
+/// Every chest on the island, the hidden ones in the lighthouse's furniture too, opens from
+/// where the party can stand and gives what the map says.
+#[test]
+fn every_chest_and_cupboard_on_the_island_opens() {
+    let dir = TempDir::new("chests");
+    let mut app = boot(&dir);
+    app.press(Act::Confirm);
+    settle(&mut app);
+    for (map, start) in [
+        ("lighthouse_upstairs", (2, 4)),
+        ("lighthouse", (4, 5)),
+        ("saltmere", (62, 18)),
+    ] {
+        app.warp(map, start.0, start.1);
+        settle(&mut app);
+        let chests = app.ctx.content.map(map).def.chests.clone();
+        assert!(!chests.is_empty(), "{map} has chests");
+        for c in chests {
+            let (gold, items) = {
+                let g = &app.session.as_ref().unwrap().g;
+                (g.gold, g.inventory.clone())
+            };
+            use_at(&mut app, c.at);
+            let g = &app.session.as_ref().unwrap().g;
+            assert!(
+                g.chests.contains(&c.id),
+                "{map}: {} at {:?} stays shut",
+                c.id,
+                c.at
+            );
+            assert_eq!(g.gold, gold + c.gold, "{}: its gold", c.id);
+            if let Some(i) = &c.item {
+                let had = items.get(i).copied().unwrap_or(0);
+                assert_eq!(
+                    g.inventory.get(i).copied(),
+                    Some(had + 1),
+                    "{}: its {i}",
+                    c.id
+                );
+            }
+        }
+    }
 }
 
 #[test]
@@ -346,13 +397,13 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert!(!clock_runs(&mut app), "the clock waits for bedtime");
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
-    use_at(&mut app, (2, 3));
+    use_at(&mut app, (1, 4));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
     the_island_day(&mut app);
 
     // Grandpa's boat takes the hero east, to a new land.
     enter(&mut app, "lighthouse");
-    leave_by(&mut app, (7, 10), Act::Down);
+    leave_by(&mut app, (4, 6), Act::Down);
     enter(&mut app, "boathouse");
     use_at(&mut app, (4, 3));
     settle(&mut app);
@@ -509,8 +560,8 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         app.stack.extend(q);
         settle(&mut app);
         let s = app.session.as_ref().unwrap();
-        assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 10, 9));
-        assert_eq!(s.g.last_inn, ("saltmere".to_string(), 10, 9));
+        assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
+        assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
         assert_eq!(s.g.layout, 2);
         assert!(
             !s.g.world.npcs.contains_key("gran"),

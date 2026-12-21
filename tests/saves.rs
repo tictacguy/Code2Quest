@@ -46,8 +46,8 @@ layout = 2
 
 [[move]]
 map = "lighthouse_upstairs"
-from = [2, 2, 4, 4]
-to = [9, 6]
+from = [1, 2, 3, 4]
+to = [5, 4]
 "#;
 
 #[test]
@@ -57,15 +57,15 @@ fn a_save_on_an_older_layout_moves_with_the_table() {
     let start = c.start.pos;
     assert_eq!(
         (c.start.map.as_str(), start),
-        ("lighthouse_upstairs", (3, 4))
+        ("lighthouse_upstairs", (2, 4))
     );
 
     // Saved on layout 1 inside the rectangle: it moves, and so does its last inn.
     let mut g = game(&c);
     g.layout = 1;
     let notes = settle(&mut g, &c);
-    assert_eq!((g.x, g.y), (9, 6), "{notes:?}");
-    assert_eq!(g.last_inn, ("lighthouse_upstairs".to_string(), 9, 6));
+    assert_eq!((g.x, g.y), (5, 4), "{notes:?}");
+    assert_eq!(g.last_inn, ("lighthouse_upstairs".to_string(), 5, 4));
     assert_eq!(g.layout, 2);
 
     // A new game is on the current layout already: nothing moves.
@@ -76,18 +76,18 @@ fn a_save_on_an_older_layout_moves_with_the_table() {
     // Outside the rectangle it stays where it was, and takes the new layout.
     let mut g = game(&c);
     g.layout = 1;
-    (g.x, g.y) = (12, 6);
-    g.last_inn = ("lighthouse_upstairs".to_string(), 12, 6);
+    (g.x, g.y) = (6, 4);
+    g.last_inn = ("lighthouse_upstairs".to_string(), 6, 4);
     assert!(settle(&mut g, &c).is_empty());
-    assert_eq!(((g.x, g.y), g.layout), ((12, 6), 2));
+    assert_eq!(((g.x, g.y), g.layout), ((6, 4), 2));
 }
 
 #[test]
 fn a_blocked_or_missing_place_goes_to_the_last_inn_then_the_start() {
     let c = content(&[]).unwrap();
     let start = (c.start.map.clone(), c.start.pos.0, c.start.pos.1);
-    let inn = ("saltmere".to_string(), 13, 8);
-    assert!(walkable(&c, "saltmere", 13, 8));
+    let inn = ("saltmere".to_string(), 62, 18);
+    assert!(walkable(&c, "saltmere", 62, 18));
 
     // Inside a wall: back to the last inn.
     let mut g = game(&c);
@@ -128,7 +128,7 @@ fn the_table_is_checked() {
             "unknown map",
         ),
         (
-            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [5, 5, 1, 1]\nto = [13, 8]\n",
+            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [5, 5, 1, 1]\nto = [62, 18]\n",
             "wrong way round",
         ),
         (
@@ -136,7 +136,7 @@ fn the_table_is_checked() {
             "not a walkable tile",
         ),
         (
-            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [0, 0, 1, 1]\nto = [13, 8]\nlayout = 3\n",
+            "layout = 2\n[[move]]\nmap = \"saltmere\"\nfrom = [0, 0, 1, 1]\nto = [62, 18]\nlayout = 3\n",
             "layout 3 is not between 2 and the file's 2",
         ),
         ("layout = 2\nmoves = []\n", "unknown field"),
@@ -185,7 +185,7 @@ fn loading_a_game_that_stood_nowhere_does_not_stop_the_game() {
 fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
     let c = content(&[]).unwrap();
     assert_eq!(c.layout.layout, 2);
-    assert!(walkable(&c, "saltmere", 10, 9));
+    assert!(walkable(&c, "saltmere", 62, 18));
     // Anywhere on the old 22x14 village, its last inn too, goes to the lighthouse door.
     for (x, y) in [(0, 0), (11, 5), (21, 13)] {
         let mut g = game(&c);
@@ -194,8 +194,11 @@ fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
         (g.x, g.y) = (x, y);
         g.last_inn = ("saltmere".into(), x, y);
         assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
-        assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("saltmere", 10, 9, 2));
-        assert_eq!(g.last_inn, ("saltmere".to_string(), 10, 9));
+        assert_eq!(
+            (g.map.as_str(), g.x, g.y, g.layout),
+            ("saltmere", 62, 18, 2)
+        );
+        assert_eq!(g.last_inn, ("saltmere".to_string(), 62, 18));
     }
 
     // A party already past the sea stays where it was.

@@ -232,33 +232,74 @@ fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i
 
 #[test]
 fn saltmere_goes_up_and_down_only_by_its_steps() {
-    // The island stands on three levels: the lighthouse ledge, Gran's garden and the beach.
-    // The scarps between them stop the party; the steps cut into them are the only way. (An
-    // inner corner is a little piece inside the level, so it can be walked on.)
+    // The island stands on the levels of data/maps/saltmere.levels: the lighthouse top, Gran's
+    // garden, the low step over the shore, the west hill and the ground. The scarps between
+    // them stop the party (an inner corner or the shade at a foot is a piece of its level, so
+    // it can be walked on); the steps cut into them are the only way up or down.
     let c = content();
     let m = &c.maps["saltmere"];
-    for y in 0..m.height {
-        for x in 0..m.width {
-            let t = c.tile(m.tile_at(x, y).unwrap());
-            let open = t.id.contains("stairs") || t.id.contains("_in_n");
-            if t.id.starts_with("scarp_") && !open {
-                assert!(!t.walk, "{} at ({x}, {y}) lets the party through", t.id);
+    let levels: Vec<Vec<char>> = include_str!("../data/maps/saltmere.levels")
+        .lines()
+        .map(|l| l.chars().collect())
+        .collect();
+    let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
+    let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
+    let cells: Vec<(i32, i32)> = (0..m.height)
+        .flat_map(|y| (0..m.width).map(move |x| (x, y)))
+        .collect();
+    for &p in &cells {
+        let t = tile(p);
+        let open = t.id.contains("stairs") || t.id.contains("_in_") || t.id.contains("shade");
+        if t.id.starts_with("scarp_") && !open {
+            assert!(!t.walk, "{} at {p:?} lets the party through", t.id);
+        }
+    }
+    // Without the steps, whatever the party can walk over is on one level.
+    let mut seen = BTreeSet::new();
+    for &p in &cells {
+        if !tile(p).walk || tile(p).id.contains("stairs") || seen.contains(&p) {
+            continue;
+        }
+        let area = on_foot(&c, "saltmere", p, false);
+        let on: BTreeSet<char> = area.iter().map(|&q| level(q)).collect();
+        assert_eq!(on.len(), 1, "from {p:?} the party walks over levels {on:?}");
+        seen.extend(area);
+    }
+    // With them, every place on the lighthouse's own land is reached from its door: all but a
+    // lone scarp piece, and islets with the sea all round.
+    let door = m
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "lighthouse")
+        .unwrap()
+        .at;
+    let front = (door.0, door.1 + 1);
+    let all = on_foot(&c, "saltmere", front, true);
+    let sea = |p: (i32, i32)| matches!(tile(p).id.as_str(), "water" | "sea_rock" | "scarp_surf");
+    let mut land = BTreeSet::from([front]);
+    let mut queue = VecDeque::from([front]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if m.tile_at(n.0, n.1).is_some() && !sea(n) && land.insert(n) {
+                queue.push_back(n);
             }
         }
     }
-    let (door, garden, beach, boathouse) = ((10, 9), (10, 12), (20, 17), (26, 19));
-    let all = on_foot(&c, "saltmere", door, true);
-    for p in [garden, beach, boathouse] {
-        assert!(
-            all.contains(&p),
-            "{p:?} cannot be reached from the lighthouse"
-        );
-    }
-    for (a, b) in [(door, garden), (garden, beach), (door, beach)] {
-        assert!(
-            !on_foot(&c, "saltmere", a, false).contains(&b),
-            "{a:?} reaches {b:?} without the steps"
-        );
+    let levels_seen: BTreeSet<char> = all.iter().map(|&q| level(q)).collect();
+    assert!(
+        levels_seen.len() > 2,
+        "the door reaches only {levels_seen:?}"
+    );
+    for &p in &cells {
+        let t = tile(p);
+        if t.walk && land.contains(&p) && !t.id.starts_with("scarp_") {
+            assert!(
+                all.contains(&p),
+                "{} at {p:?} cannot be reached from the lighthouse",
+                t.id
+            );
+        }
     }
 }
 
@@ -269,7 +310,11 @@ fn the_demo_village_is_thornwick_and_the_demo_field_the_vale() {
     use code2quest::app::{Ctx, demo};
     for (screen, map) in [("village", "thornwick"), ("field", "vale")] {
         let app = demo::screen(Ctx::boot(None).unwrap(), screen);
-        assert_eq!(app.session.as_ref().unwrap().g.map, map, "the {screen} screen");
+        assert_eq!(
+            app.session.as_ref().unwrap().g.map,
+            map,
+            "the {screen} screen"
+        );
     }
 }
 

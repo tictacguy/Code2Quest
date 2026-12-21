@@ -1,4 +1,7 @@
 # Italiano, sopra data/maps/lighthouse_attic.toml. Solo id e testi: il resto viene dal file inglese.
 id = "lighthouse_attic"
-name = "Il Faro, soffitta"
+name = "Il Faro, stanza del nonno"
 region = "Isola di Saltmere"
+
+[[signs]]
+text = ["L'armadio del nonno, ormai vuoto."]
