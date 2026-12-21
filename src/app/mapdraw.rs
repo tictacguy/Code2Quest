@@ -351,21 +351,31 @@ impl<'a> Painter<'a> {
         col
     }
 
-    /// Ground for the whole canvas, a tile at a time. A tile whose neighbours all blend as its
-    /// own terrain, or that does not blend at all, is its own texture throughout: its frame is
-    /// picked once and copied, which is what `ground_px` would give pixel by pixel. Any other
-    /// tile, at a border between terrains, goes pixel by pixel.
+    /// Ground for the whole canvas, a quarter of a tile at a time. Each pixel of a quarter
+    /// mixes the same four tile centres (see `ground_px`): when they all blend as the tile's
+    /// own terrain, or the tile does not blend at all, every pixel of the quarter is the
+    /// tile's own texture, and its frame is picked once and copied. Only quarters at a border
+    /// between terrains go pixel by pixel. The picture is the same as `ground_px` everywhere.
     pub fn paint_ground(&self, c: &mut Canvas, cam_x: i32, cam_y: i32) {
+        const HALF: i32 = TILE / 2;
         let (w, h) = (c.width as i32, c.height as i32);
-        let (tx0, ty0) = (cam_x.div_euclid(TILE), cam_y.div_euclid(TILE));
-        let (tx1, ty1) = ((cam_x + w - 1).div_euclid(TILE), (cam_y + h - 1).div_euclid(TILE));
-        for ty in ty0..=ty1 {
-            let y0 = (ty * TILE - cam_y).max(0);
-            let y1 = (ty * TILE + TILE - cam_y).min(h);
-            for tx in tx0..=tx1 {
-                let x0 = (tx * TILE - cam_x).max(0);
-                let x1 = (tx * TILE + TILE - cam_x).min(w);
-                match self.plain_ground(tx, ty) {
+        let (qx0, qy0) = (cam_x.div_euclid(HALF), cam_y.div_euclid(HALF));
+        let (qx1, qy1) = (
+            (cam_x + w - 1).div_euclid(HALF),
+            (cam_y + h - 1).div_euclid(HALF),
+        );
+        for qy in qy0..=qy1 {
+            let y0 = (qy * HALF - cam_y).max(0);
+            let y1 = (qy * HALF + HALF - cam_y).min(h);
+            let ty = qy.div_euclid(2);
+            // The row of tile centres above this quarter's pixels.
+            let cy = ty - 1 + qy.rem_euclid(2);
+            for qx in qx0..=qx1 {
+                let x0 = (qx * HALF - cam_x).max(0);
+                let x1 = (qx * HALF + HALF - cam_x).min(w);
+                let tx = qx.div_euclid(2);
+                let cx = tx - 1 + qx.rem_euclid(2);
+                match self.plain_quarter(tx, ty, cx, cy) {
                     Some((idx, sp)) => {
                         let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
                         let (sw, sh) = (sp.width as i32, sp.height as i32);
@@ -381,9 +391,12 @@ impl<'a> Painter<'a> {
                         }
                     }
                     None => {
-                        for y in y0..y1 {
-                            for x in x0..x1 {
-                                c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
+                        let rows = (x0, x1, y0, y1);
+                        if !self.paint_mixed_quarter(c, (tx, ty), (cx, cy), rows, (cam_x, cam_y)) {
+                            for y in y0..y1 {
+                                for x in x0..x1 {
+                                    c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
+                                }
                             }
                         }
                     }
@@ -392,23 +405,153 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// The ground tile at (`tx`, `ty`) and its sprite when every pixel of the tile is simply
-    /// that sprite's texture: it does not blend, or the eight tiles around it blend as its own
-    /// terrain (the tile centres any of its pixels mixes from lie among them).
-    fn plain_ground(&self, tx: i32, ty: i32) -> Option<(usize, &'a Sprite)> {
+    /// A quarter of tile `t` at a border between terrains, whose pixels all mix the tile
+    /// centres from `corner` to `corner + (1, 1)`: what `ground_px` does for each pixel, with
+    /// everything that is the same across the quarter worked out once. The canvas pixels
+    /// `x0..x1` by `y0..y1` are painted; false, painting nothing, when the tile is not one this
+    /// handles (no ground, or ground that does not blend).
+    fn paint_mixed_quarter(
+        &self,
+        c: &mut Canvas,
+        (tx, ty): (i32, i32),
+        (cx, cy): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) -> bool {
+        let Some(own) = self.ground(tx, ty) else {
+            return false;
+        };
+        if !self.kind(own).def.blend {
+            return false;
+        }
+        let own_t = self.kind(own).terrain;
+        // The groups of terrain among the four corners, in the order `ground_px` makes them,
+        // and which group each corner adds its weight to.
+        let corners = [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)];
+        let mut groups: [(usize, usize); 4] = [(usize::MAX, 0); 4];
+        let mut of = [0usize; 4];
+        let mut n = 0;
+        for (i, (x, y)) in corners.into_iter().enumerate() {
+            let t = self
+                .ground(x, y)
+                .filter(|t| self.kind(*t).def.blend)
+                .unwrap_or(own);
+            let terr = self.kind(t).terrain;
+            match groups[..n].iter().position(|g| g.0 == terr) {
+                Some(k) => of[i] = k,
+                None => {
+                    groups[n] = (terr, if terr == own_t { own } else { t });
+                    of[i] = n;
+                    n += 1;
+                }
+            }
+        }
+        // Highest priority first, ties in the order met, as `ground_px` sorts them.
+        let mut order: Vec<usize> = (0..n).collect();
+        order.sort_by_key(|&k| std::cmp::Reverse(self.kind(groups[k].1).def.priority));
+        let looks: Vec<_> = order
+            .iter()
+            .map(|&k| {
+                let idx = groups[k].1;
+                let kind = self.kind(idx);
+                let tex = kind
+                    .sprite
+                    .map(|sp| (sp, self.frame_of(sp, kind.anim, tx, ty)));
+                (tex, kind.edge, kind.def.water)
+            })
+            .collect();
+        let texel = |g: usize, wx: i32, wy: i32| match looks[g].0 {
+            Some((sp, f)) => {
+                let x = wx.rem_euclid(sp.width as i32) as usize;
+                let y = wy.rem_euclid(sp.height as i32) as usize;
+                f.pixels[y * sp.width + x]
+                    .map(|i| self.palette.colors[i as usize])
+                    .unwrap_or(INK)
+            }
+            None => INK,
+        };
+        // Where each corner's weight goes once sorted.
+        let mut slot = [0usize; 4];
+        for (i, s) in slot.iter_mut().enumerate() {
+            *s = order.iter().position(|&k| k == of[i]).unwrap_or(0);
+        }
+        for y in y0..y1 {
+            let wy = y + cam_y;
+            let fy = ((wy - TILE / 2).rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
+            for x in x0..x1 {
+                let wx = x + cam_x;
+                let fx = ((wx - TILE / 2).rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
+                let ws = [
+                    (1.0 - fx) * (1.0 - fy),
+                    fx * (1.0 - fy),
+                    (1.0 - fx) * fy,
+                    fx * fy,
+                ];
+                // Each group's weight, summed in the corners' order as `ground_px` sums it.
+                let mut wsum = [0.0f32; 4];
+                let mut seen = [false; 4];
+                for i in 0..4 {
+                    let g = slot[i];
+                    if seen[g] {
+                        wsum[g] += ws[i];
+                    } else {
+                        wsum[g] = ws[i];
+                        seen[g] = true;
+                    }
+                }
+                let col = if n == 1 {
+                    texel(0, wx, wy)
+                } else {
+                    let nz = noise(wx, wy) * 0.2;
+                    let mut col = None;
+                    for (g, look) in looks.iter().enumerate().take(n - 1) {
+                        let v = wsum[g] + nz;
+                        if v > 0.5 {
+                            col = Some(match look.1 {
+                                Some(e) if v < 0.58 => e,
+                                _ => texel(g, wx, wy),
+                            });
+                            break;
+                        }
+                    }
+                    col.unwrap_or_else(|| {
+                        let low = n - 1;
+                        let mut col = texel(low, wx, wy);
+                        if looks[low].2 {
+                            let near = (0..low).map(|g| wsum[g] + nz).fold(0.0f32, f32::max);
+                            let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
+                            let band = 0.11 + 0.04 * t.sin();
+                            let pal = self.palette;
+                            if near > 0.5 - band * 0.45 {
+                                col = pal.named("cream");
+                            } else if near > 0.5 - band {
+                                col = pal.named("ice");
+                            }
+                        }
+                        col
+                    })
+                };
+                c.set(x, y, col);
+            }
+        }
+        true
+    }
+
+    /// The ground tile at (`tx`, `ty`) and its sprite when a quarter of it whose pixels mix
+    /// the tile centres (`cx`..=`cx + 1`, `cy`..=`cy + 1`) is simply the tile's texture: the
+    /// tile does not blend, or those four blend as its own terrain.
+    fn plain_quarter(&self, tx: i32, ty: i32, cx: i32, cy: i32) -> Option<(usize, &'a Sprite)> {
         let own = self.ground(tx, ty)?;
         let k = self.kind(own);
         let sp = k.sprite?;
         if k.def.blend {
-            for dy in -1..=1 {
-                for dx in -1..=1 {
-                    let t = self
-                        .ground(tx + dx, ty + dy)
-                        .filter(|t| self.kind(*t).def.blend)
-                        .unwrap_or(own);
-                    if self.kind(t).terrain != k.terrain {
-                        return None;
-                    }
+            for (x, y) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)] {
+                let t = self
+                    .ground(x, y)
+                    .filter(|t| self.kind(*t).def.blend)
+                    .unwrap_or(own);
+                if self.kind(t).terrain != k.terrain {
+                    return None;
                 }
             }
         }
