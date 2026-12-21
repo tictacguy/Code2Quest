@@ -272,6 +272,15 @@ color = "gold"
 layer = "object"
 
 [[tile]]
+id = "ow_village_big"
+sprite = "ow_village_big"
+walk = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+
+[[tile]]
 id = "ow_ruins"
 sprite = "ow_ruins"
 walk = true
