@@ -887,6 +887,13 @@ pub struct Chest {
     /// Hidden chests use the tile underneath and only show once found.
     #[serde(default)]
     pub hidden: bool,
+    /// A tile drawn in place of the closed chest (an old pot, a hollow tree): it shows even
+    /// while a hidden chest is not found yet.
+    #[serde(default)]
+    pub look: Option<String>,
+    /// The tile drawn once it is opened; the closed look if there is none.
+    #[serde(default)]
+    pub look_open: Option<String>,
 }
 
 /// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and

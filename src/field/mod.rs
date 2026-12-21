@@ -78,6 +78,9 @@ pub struct FieldChest {
     pub item: Option<String>,
     pub gold: u32,
     pub hidden: bool,
+    /// Tiles drawn in place of the chest, closed and opened (see `content::Chest`).
+    pub look: Option<String>,
+    pub look_open: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -312,6 +315,8 @@ impl Field {
                 item: c.item.clone(),
                 gold: c.gold,
                 hidden: c.hidden,
+                look: c.look.clone(),
+                look_open: c.look_open.clone(),
             })
             .collect();
         if let Some(f) = &self.floor {
@@ -321,6 +326,8 @@ impl Field {
                 item: c.item.clone(),
                 gold: c.gold,
                 hidden: false,
+                look: None,
+                look_open: None,
             }));
         }
         self.chests = chests;
@@ -606,7 +613,7 @@ impl Field {
         self.npc_at(x, y).is_none()
             && self
                 .chest_at(x, y)
-                .is_none_or(|c| c.hidden && !g.chests.contains(&c.id))
+                .is_none_or(|c| c.hidden && c.look.is_none() && !g.chests.contains(&c.id))
     }
 
     pub fn up_stairs(&self) -> Option<(i32, i32)> {

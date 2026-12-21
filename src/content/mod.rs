@@ -1121,6 +1121,19 @@ impl Content {
                 {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
                 }
+                for look in [&ch.look, &ch.look_open].into_iter().flatten() {
+                    match self.tile_index.get(look) {
+                        None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
+                        Some(&t) if art.sprite(&self.tiles[t].sprite).is_none() => err(format!(
+                            "map {id}: chest {}: look {look} has no sprite",
+                            ch.id
+                        )),
+                        Some(_) => {}
+                    }
+                }
+                if ch.look_open.is_some() && ch.look.is_none() {
+                    err(format!("map {id}: chest {}: look_open needs a look", ch.id));
+                }
             }
             for s in &m.def.signs {
                 let at = s.at;

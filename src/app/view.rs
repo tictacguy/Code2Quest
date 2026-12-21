@@ -74,6 +74,30 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
 /// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
 /// size: a taller one reaches up into the tile above and a wider one spills over both sides,
 /// without taking more room on the map. It is sorted by its feet like everything else.
+/// The sprite a chest is drawn with. One with a look is that tile (an old pot, a hollow
+/// tree), found or not, and never a chest; one without is a chest, and a hidden one shows
+/// only once found (None until then).
+pub fn chest_sprite<'c>(
+    content: &'c crate::content::Content,
+    chest: &crate::field::FieldChest,
+    opened: bool,
+) -> Option<&'c str> {
+    match &chest.look {
+        Some(look) => {
+            let tile = if opened {
+                chest.look_open.as_ref().unwrap_or(look)
+            } else {
+                look
+            };
+            let t = *content.tile_index.get(tile)?;
+            Some(&content.tile(t).sprite)
+        }
+        None if chest.hidden && !opened => None,
+        None if opened => Some("chest_open"),
+        None => Some("chest_closed"),
+    }
+}
+
 /// The bubble with a "!" in it, drawn by the art (assets/sprites/ui/emotes.sprite). Without
 /// it the hop shows on its own.
 const EMOTE_SPRITE: &str = "emote_bang";
@@ -255,21 +279,26 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
-        if chest.hidden && !opened {
+        let Some(name) = chest_sprite(content, chest, opened) else {
             continue;
-        }
-        let name = if opened { "chest_open" } else { "chest_closed" };
+        };
         if let Some(sp) = art.sprite(name) {
             let feet = chest.at.1 * TILE + TILE;
+            let frame = sp.frame("base").unwrap_or(&sp.frames[0]).name.clone();
+            let half = if chest.look.is_some() {
+                (sp.width as i32 * 2 / 5).clamp(4, 12)
+            } else {
+                6
+            };
             items.push(Item {
                 feet,
                 x: chest.at.0 * TILE + TILE / 2 - sp.width as i32 / 2,
                 y: feet - sp.height as i32,
                 sprite: name.into(),
-                frame: "base".into(),
+                frame,
                 recolor: Vec::new(),
-                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
-                scenery: false,
+                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
+                scenery: chest.look.is_some(),
                 lit: false,
             });
         }
