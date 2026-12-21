@@ -291,3 +291,89 @@ fn an_empty_list_says_so_inside_its_own_column() {
         }
     }
 }
+
+#[test]
+fn a_carousel_shows_a_long_text_in_turn_and_comes_round_again() {
+    use code2quest::ui::marquee;
+    assert_eq!(marquee("Herb", 10, 0), "Herb");
+    assert_eq!(marquee("Herb", 10, 977), "Herb", "what fits stays still");
+    let text = "abcdefghij";
+    assert_eq!(marquee(text, 4, 0), "abcd", "it starts on the start");
+    assert_eq!(marquee(text, 4, 44), "abcd", "and rests there");
+    assert_eq!(
+        marquee(text, 4, 50),
+        "bcde",
+        "then moves a character at a time"
+    );
+    assert_eq!(marquee(text, 4, 85), "ij  ", "past the end comes a gap");
+    assert_eq!(marquee(text, 4, 105), "  ab", "then the start again");
+    assert_eq!(marquee(text, 4, 115), "abcd", "and the lap begins anew");
+    for f in 0..115 {
+        assert_eq!(
+            marquee(text, 4, f).chars().count(),
+            4,
+            "frame {f}: never wider than its room"
+        );
+    }
+}
+
+/// The village, with every item given a name too long for its row.
+fn long_names() -> App {
+    let mut ctx = Ctx::boot(None).expect("content loads");
+    for d in ctx.content.items.values_mut() {
+        d.name = format!(
+            "{} from the far side of the salt marsh, past the mill and the drowned bell tower",
+            d.name
+        );
+    }
+    demo::village(ctx)
+}
+
+#[test]
+fn the_chosen_item_runs_its_whole_name_and_the_others_end_in_an_ellipsis() {
+    let mut app = long_names();
+    app.press(Act::Inventory);
+    let rows = |app: &App| -> Vec<String> {
+        demo::text(&demo::render(app, 227, 64))
+            .lines()
+            .filter(|l| l.contains("salt") || l.contains("from the"))
+            .map(str::to_string)
+            .collect()
+    };
+    let still = rows(&app);
+    let cut = still.iter().filter(|l| l.contains('…')).count();
+    assert!(cut >= 2, "the other rows end in an ellipsis: {still:#?}");
+    for _ in 0..100 {
+        app.tick();
+    }
+    let later = rows(&app);
+    let moved: Vec<_> = still.iter().zip(&later).filter(|(a, b)| a != b).collect();
+    assert!(!moved.is_empty(), "the chosen row moves on");
+    assert!(
+        moved.iter().all(|(a, _)| !a.contains('…')),
+        "only the chosen one moves: {moved:#?}"
+    );
+}
+
+#[test]
+fn enter_on_gear_leaves_its_description_on_the_card_alone() {
+    let mut app = village();
+    let gear = app
+        .ctx
+        .content
+        .items
+        .values()
+        .find(|d| d.kind == code2quest::content::ItemKind::Weapon && d.description.len() > 60)
+        .map(|d| (d.id.clone(), d.description.clone()))
+        .expect("a weapon with a long description");
+    app.session.as_mut().unwrap().g.add_item(&gear.0, 1);
+    app.press(Act::Inventory);
+    app.press(Act::Right);
+    let before = demo::text(&demo::render(&app, 160, 45));
+    app.press(Act::Confirm);
+    let after = demo::text(&demo::render(&app, 160, 45));
+    assert_eq!(
+        before, after,
+        "Enter changes nothing on screen: the card already says it"
+    );
+}

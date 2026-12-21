@@ -463,7 +463,8 @@ impl Menu {
                             };
                         }
                     }
-                    _ => self.note = d.description.clone(),
+                    // Gear, keys and keepsakes: what they are is on the card beside the list.
+                    _ => {}
                 }
             }
             Page::Equip => {
@@ -958,14 +959,14 @@ impl Menu {
             let d = content.item(id);
             let q = format!("x{}", s.g.count(id));
             let room = usize::from(rows.width.saturating_sub(q.len() as u16 + 6));
-            buf.set_stringn(
+            buf.set_string(
                 rows.x + 4,
                 y,
-                &d.name,
-                room,
+                row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
-            buf.set_stringn(rows.x + 4, y + 1, item_kind_line(d), room, on(DIM, bg));
+            let kind = row_text(&item_kind_line(d), room, here, app.frame);
+            buf.set_string(rows.x + 4, y + 1, kind, on(DIM, bg));
             buf.set_string(
                 rows.right() - 1 - q.len() as u16,
                 y,
@@ -1223,8 +1224,14 @@ impl Menu {
                 (false, true) => TEXT,
                 (false, false) => DIM,
             };
-            buf.set_stringn(rest.x + 4, y, name, room, on(fg, bg));
-            buf.set_stringn(rest.x + 4, y + 1, slot.label(), room, on(DIM, bg));
+            buf.set_string(
+                rest.x + 4,
+                y,
+                row_text(&name, room, here, app.frame),
+                on(fg, bg),
+            );
+            let label = row_text(slot.label(), room, here, app.frame);
+            buf.set_string(rest.x + 4, y + 1, label, on(DIM, bg));
         }
         let card_x = rest.x + list_w + 3;
         if card_x + 20 <= rest.right()
@@ -2507,8 +2514,10 @@ pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third
         .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
     let tx = card.x + 10;
     let tw = usize::from(card.right().saturating_sub(tx + 1));
-    buf.set_stringn(tx, card.y + 1, &d.name, tw, on(LEMON, CARD));
-    buf.set_stringn(tx, card.y + 2, item_kind_line(d), tw, on(DIM, CARD));
+    let name = ui::marquee(&d.name, tw, app.frame);
+    buf.set_string(tx, card.y + 1, name, on(LEMON, CARD));
+    let kind = ui::marquee(&item_kind_line(d), tw, app.frame);
+    buf.set_string(tx, card.y + 2, kind, on(DIM, CARD));
     if let Some(text) = third {
         app.surface.paint_fine(
             buf,
@@ -2522,6 +2531,16 @@ pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third
             tw.saturating_sub(3),
             on(DIM, CARD),
         );
+    }
+}
+
+/// A row's text in `room` characters: on the chosen row a carousel that shows all of it in
+/// turn, on the others cut short with "…".
+pub(super) fn row_text(text: &str, room: usize, here: bool, frame: u64) -> String {
+    if here {
+        ui::marquee(text, room, frame)
+    } else {
+        ui::ellipsize(text, room)
     }
 }
 

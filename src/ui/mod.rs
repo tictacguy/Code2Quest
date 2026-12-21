@@ -175,6 +175,31 @@ pub fn centered(area: Rect, w: u16, h: u16) -> Rect {
     )
 }
 
+/// Frames a carousel rests on the start of its text before it moves, and between characters.
+const MARQUEE_REST: u64 = 45;
+const MARQUEE_STEP: u64 = 5;
+/// Spaces between the end of the text and its start coming round again.
+const MARQUEE_GAP: usize = 4;
+
+/// `text` in at most `room` characters at animation frame `frame`: whole when it fits, else
+/// a window that rests on the start, then runs along the text in a loop, so all of it can be
+/// read in its row.
+pub fn marquee(text: &str, room: usize, frame: u64) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() <= room {
+        return text.to_string();
+    }
+    let lap = chars.len() + MARQUEE_GAP;
+    let t = frame % (MARQUEE_REST + lap as u64 * MARQUEE_STEP);
+    let from = t.saturating_sub(MARQUEE_REST) / MARQUEE_STEP;
+    (0..room)
+        .map(|i| {
+            let k = (from as usize + i) % lap;
+            chars.get(k).copied().unwrap_or(' ')
+        })
+        .collect()
+}
+
 /// `text` in at most `room` characters: whole when it fits, else cut and ended with "…". The
 /// cut falls between words when that keeps at least half the room.
 pub fn ellipsize(text: &str, room: usize) -> String {

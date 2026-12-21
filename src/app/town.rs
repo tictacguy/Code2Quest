@@ -443,11 +443,10 @@ impl Shop {
             };
             let price = format!("{price}{}", tr("g"));
             let room = usize::from(list.width.saturating_sub(price.len() as u16 + 6));
-            buf.set_stringn(
+            buf.set_string(
                 list.x + 4,
                 y,
-                &d.name,
-                room,
+                menu::row_text(&d.name, room, here, app.frame),
                 on(if here { LEMON } else { TEXT }, bg),
             );
             buf.set_string(
