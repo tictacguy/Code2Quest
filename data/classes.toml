@@ -10,7 +10,7 @@ hair = "hair_black"
 name = "Warrior"
 sprite = "hero_warrior"
 role = "Front line"
-description = "Trained to stand where the blows land. Heavy armour, every blade and haft, and a few hard-won battlefield tricks."
+description = "Stubborn courage. Hits hardest and lasts longest, in heavy armour with any blade or haft. No runes: only strength and a few hard-won tricks."
 base = { str = 9, dex = 5, con = 9, int = 2, wis = 3, luk = 4 }
 growth = { str = 1.5, dex = 0.6, con = 1.3, int = 0.1, wis = 0.3, luk = 0.4 }
 hp = { base = 18, per_level = 5 }
@@ -32,7 +32,7 @@ hair = "hair_plum"
 name = "Mage"
 sprite = "hero_mage"
 role = "Rune weaver"
-description = "Reads the old runes and pulls them into the world as fire, water and wind. Fragile, and worth protecting."
+description = "A curious mind. Learns more runes than anyone and turns them into fire, water, wind and worse. The strongest spells, and the thinnest skin."
 base = { str = 3, dex = 6, con = 4, int = 10, wis = 6, luk = 5 }
 growth = { str = 0.3, dex = 0.6, con = 0.5, int = 1.5, wis = 0.9, luk = 0.5 }
 hp = { base = 12, per_level = 3 }
@@ -49,7 +49,7 @@ hair = "hair_silver"
 name = "Healer"
 sprite = "hero_priest"
 role = "Mender"
-description = "Keeps the party standing. Speaks the runes of life and light, and swings a mace when words run out."
+description = "A caring heart. With the highest Wisdom, heals and shields the party with the runes of life and light, and swings a mace when it has to."
 base = { str = 5, dex = 4, con = 6, int = 5, wis = 10, luk = 5 }
 growth = { str = 0.6, dex = 0.4, con = 0.8, int = 0.6, wis = 1.5, luk = 0.5 }
 hp = { base = 15, per_level = 4 }
@@ -66,7 +66,7 @@ hair = "hair_black"
 name = "Thief"
 sprite = "hero_thief"
 role = "Quick hands"
-description = "Fast, lucky and light on their feet. Strikes first, lifts what enemies carry, and slips out of trouble."
+description = "Quick hands and a light step. Nobody is faster: often acts first, steals from enemies, strikes twice and puts foes to sleep with a needle."
 base = { str = 6, dex = 10, con = 5, int = 4, wis = 4, luk = 9 }
 growth = { str = 0.8, dex = 1.5, con = 0.7, int = 0.4, wis = 0.4, luk = 1.2 }
 hp = { base = 15, per_level = 4 }
@@ -87,7 +87,7 @@ hair = "hair_auburn"
 name = "Peddler"
 sprite = "hero_merchant"
 role = "Fortune's friend"
-description = "A trader who knows the worth of everything, including a well-thrown purse. Lucky, sturdy enough, never broke for long."
+description = "An eye for a bargain. The luckiest of all and fair at everything: more critical hits, trade tokens thrown hard enough to ignore armour, and a party hurried along."
 base = { str = 6, dex = 6, con = 6, int = 6, wis = 5, luk = 10 }
 growth = { str = 0.8, dex = 0.7, con = 0.8, int = 0.6, wis = 0.6, luk = 1.4 }
 hp = { base = 16, per_level = 4 }
@@ -108,7 +108,7 @@ hair = "hair_brown"
 name = "Brawler"
 sprite = "hero_martial_artist"
 role = "Bare-handed striker"
-description = "Fists, feet and breath. Hits several times a turn and can stagger a foe, but wears no heavy armour."
+description = "Restless energy. Fights bare-handed with two or three blows a turn, gathers strength in one breath and can leave a foe reeling. Light armour only."
 base = { str = 8, dex = 9, con = 7, int = 3, wis = 5, luk = 6 }
 growth = { str = 1.2, dex = 1.3, con = 0.9, int = 0.2, wis = 0.5, luk = 0.6 }
 hp = { base = 17, per_level = 4.5 }
@@ -129,7 +129,7 @@ hair = "hair_auburn"
 name = "Ranger"
 sprite = "hero_ranger"
 role = "Archer and scout"
-description = "At home in the wild. Bows that find the gaps, arrows tipped with venom, and a little earth and wind magic."
+description = "At ease in the wild. Rarely misses with a bow, poisons with venom arrows, rains shafts on every enemy and knows a little wind, earth and life magic."
 base = { str = 7, dex = 9, con = 6, int = 5, wis = 6, luk = 6 }
 growth = { str = 0.9, dex = 1.3, con = 0.8, int = 0.5, wis = 0.7, luk = 0.6 }
 hp = { base = 16, per_level = 4 }
@@ -150,7 +150,7 @@ hair = "hair_blonde"
 name = "Paladin"
 sprite = "hero_paladin"
 role = "Shield of the faithful"
-description = "A sworn guardian. Shields allies with their own body, wears heavy steel, and knows the runes of light and life."
+description = "A sworn protector. Takes the blows meant for friends, stuns with the shield, wears heavy steel and heals with the runes of light and life."
 base = { str = 8, dex = 4, con = 9, int = 3, wis = 7, luk = 4 }
 growth = { str = 1.1, dex = 0.5, con = 1.2, int = 0.2, wis = 0.9, luk = 0.4 }
 hp = { base = 18, per_level = 4.5 }

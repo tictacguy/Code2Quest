@@ -944,10 +944,12 @@ knows = ["Un impiastro di cappelli di Cupofungo fa passare la tosse da cantina."
 [npc.nodes.heal]
 say = [
   [
-    "Siediti, viandante, e lascia lavorare l'acqua. La Fonte rimette a posto quello che la strada rompe. Qualche moneta, se puoi.",
+    "La Fonte non chiude le ferite, viandante. Per quelle c'è un letto alla locanda.",
+    "Ma se uno dei tuoi compagni è caduto, portalo qui. L'acqua può rimetterlo in piedi, e tirare fuori anche il veleno. Qualche moneta per le lampade.",
   ],
   [
-    "Ferite? Veleno? Di peggio? Siediti. Vediamo cosa può fare VITA.",
+    "Le ginocchia sbucciate non sono affar mio. I compagni caduti sì.",
+    "Se qualcuno che viaggia con te è crollato là fuori, posso riportarlo indietro. Anche il veleno. Vediamo chi ne ha bisogno.",
   ],
 ]
 
