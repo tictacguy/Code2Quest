@@ -8,13 +8,57 @@ use code2quest::content::{Autotile, Content, MapData};
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-fn content() -> Content {
-    let assets = Assets::embedded();
+/// A test hamlet with two houses in tiles, roofs three rows deep, and a warp to itself so the
+/// party arrives on it. The checks cover it on top of the real maps, so they always have roofs
+/// to look at, whatever the real maps are built from.
+const HAMLET: &str = r#"
+id = "hamlet"
+name = "Hamlet"
+kind = "town"
+region = "Test"
+grid = '''
+............
+.QQQQQ......
+.QQQQQ.XXXX.
+.qqqqq.XXXX.
+.PPPPP.ZZZZ.
+.......WWWW.
+............
+............
+'''
+
+[legend]
+"." = "grass"
+"Q" = "roof_thatch"
+"q" = "roof_thatch_edge"
+"X" = "roof_red_gable"
+"Z" = "roof_red_gable_edge"
+"P" = "wall_plaster"
+"W" = "wall_wood"
+
+[[warps]]
+at = [11, 7]
+to = "hamlet"
+pos = [0, 7]
+"#;
+
+/// The real content plus the test hamlet.
+fn content_and_art() -> (Content, Art) {
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain([("data/maps/hamlet.toml".to_string(), HAMLET.to_string())])
+        .collect::<Vec<(String, String)>>();
+    let assets = Assets::from_files(files);
     let art = Art::load(&assets).expect("art loads");
     match Content::load(&assets, &art) {
-        Ok(c) => c,
+        Ok(c) => (c, art),
         Err(errors) => panic!("{} content errors:\n{}", errors.len(), errors.join("\n")),
     }
+}
+
+fn content() -> Content {
+    content_and_art().0
 }
 
 fn is_roof(c: &Content, m: &MapData, x: i32, y: i32) -> bool {
@@ -252,18 +296,19 @@ fn a_house_closed_behind_by_trees_or_a_wall_is_not() {
 
 #[test]
 fn the_party_walks_out_from_under_a_roof_and_not_back_in() {
-    use code2quest::app::{Ctx, demo};
-    use code2quest::input::Act;
-    let c = content();
-    // A tile two rows under the top of a roof in Thornwick, where an older save may stand.
-    let m = &c.maps["thornwick"];
+    use code2quest::app::{Ctx, Settings, demo};
+    use code2quest::input::{Act, Keymap};
+    let (c, art) = content_and_art();
+    // A tile two rows under the top of a roof, where an older save may stand.
+    let m = &c.maps["hamlet"];
     let (x, y) = houses(&c, m)
         .into_iter()
         .flatten()
         .find(|&(x, y)| is_roof(&c, m, x, y - 1) && is_roof(&c, m, x, y - 2))
         .expect("a roof three rows deep");
-    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
-    app.warp("thornwick", x, y);
+    let keys = Keymap::parse(Keymap::default_text()).expect("keys");
+    let mut app = demo::village(Ctx::new(art, c.clone(), Settings::default(), keys));
+    app.warp("hamlet", x, y);
     let pos = |app: &code2quest::app::App| {
         let g = &app.session.as_ref().unwrap().g;
         (g.x, g.y)
