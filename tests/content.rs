@@ -268,7 +268,11 @@ fn steps_only(c: &Content, map: &str, levels: &str) -> Vec<Vec<char>> {
         }
         let area = on_foot(c, map, p, false);
         let on: BTreeSet<char> = area.iter().map(|&q| level(q)).collect();
-        assert_eq!(on.len(), 1, "{map}: from {p:?} the party walks over levels {on:?}");
+        assert_eq!(
+            on.len(),
+            1,
+            "{map}: from {p:?} the party walks over levels {on:?}"
+        );
         seen.extend(area);
     }
     levels
@@ -1541,7 +1545,11 @@ fn thornwick_goes_up_and_down_only_by_its_steps() {
     // and the gate, the square, the north terrace and the Warmwell's rise. Steps join them
     // where the paths go, and from the gate every level is reached.
     let c = content();
-    let levels = steps_only(&c, "thornwick", include_str!("../data/maps/thornwick.levels"));
+    let levels = steps_only(
+        &c,
+        "thornwick",
+        include_str!("../data/maps/thornwick.levels"),
+    );
     let gate = c.maps["vale"]
         .def
         .warps
@@ -1553,7 +1561,11 @@ fn thornwick_goes_up_and_down_only_by_its_steps() {
         .iter()
         .map(|&(x, y)| levels[y as usize][x as usize])
         .collect();
-    assert_eq!(on, BTreeSet::from(['0', '1', '2', '3']), "the levels reached from the gate");
+    assert_eq!(
+        on,
+        BTreeSet::from(['0', '1', '2', '3']),
+        "the levels reached from the gate"
+    );
 }
 
 #[test]
@@ -1632,12 +1644,16 @@ fn brannock_works_at_his_forge_on_the_square() {
     assert_eq!(c.shops["brannock_forge"].keeper, "brannock");
     let npc = &c.npcs["brannock"];
     let first = &npc.nodes[&npc.talk[0].node];
-    let opens = first.choices.iter().filter_map(|ch| ch.go.as_ref()).any(|go| {
-        npc.nodes[go]
-            .actions
-            .iter()
-            .any(|a| a == "shop:brannock_forge")
-    });
+    let opens = first
+        .choices
+        .iter()
+        .filter_map(|ch| ch.go.as_ref())
+        .any(|go| {
+            npc.nodes[go]
+                .actions
+                .iter()
+                .any(|a| a == "shop:brannock_forge")
+        });
     assert!(opens, "his talk opens the forge's wares");
 }
 
