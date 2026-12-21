@@ -1377,21 +1377,21 @@ mmmmmmmmmmmmmmmm
 sprite stairs_wood_down
 size 16 16
 frame base
-mmmmnnnnnnnnmmmm
-nqnnqqqqqqqqnnnn
-UUUUnnnnnnnnUUUU
-mnUqqqqqqqqqquUm
-mnUnnnnnnnnnnuUm
-mnUmmmmmmmmmmuUm
-mnUKnnnnnnnnKuUm
-mnUKUUUUUUUUKuUm
-mqUKmmmmmmmmKunm
-mnUKKUUUUUUKKuUm
-mnUKKuuuuuuKKuUm
-mnUKKKKKKKKKKuUm
-mnUKKKuuuuKKKuUm
-mnUKKKmmmmKKKuUm
-mqUKKKKKKKKKKunm
+mqmmmmmmmmmmmmnm
+mnEEEEEEEEEEEEUm
+mnmZZZZZZZZZZmUm
+mnmzzzzzzzzzzmUm
+mn1ZZZZZZZZZZ1Um
+mn1mXXXXXXXXm1Um
+mn1mUUUUUUUUm1Um
+mq11XXXXXXXX11nm
+mn11mzzzzzzm11Um
+mn11muuuuuum11Um
+mn111zzzzzz111Um
+mn111mUUUUm111Um
+mn111mKKKKm111Um
+mnKKKKKKKKKKKKUm
+mqKKKKKKKKKKKKnm
 mmmmmmmmmmmmmmmm
 
 sprite bed_asleep

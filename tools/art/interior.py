@@ -216,28 +216,26 @@ def stairs_up():
 
 
 def stairs_down():
-    """A stairwell in the floor: a rail round three sides on oak posts, the steps going down into
-    the dark, each lit at its nose."""
+    """A stairwell in the floor: four steps going down, each narrower and darker than the one
+    above, the last lost in the dark, between two rails on oak posts."""
     g = grid(16, 16)
     for y in range(16):
         for x in range(16):
-            g[y][x] = 'K'
-    shade = ['n', 'U', 'u', 'm']
-    for k, top in enumerate(range(3, 15, 3)):             # four steps, darker as they go down
-        for x in range(3 + k, 13 - k):                      # each step down a little narrower
-            g[top][x] = 'q' if k == 0 else shade[k - 1]
-            g[top + 1][x] = shade[k]
-            g[top + 2][x] = 'm' if k < 2 else 'K'
-    for y in range(16):                                   # side rails on posts
-        g[y][0], g[y][1], g[y][2] = 'm', 'n', 'U'
-        g[y][13], g[y][14], g[y][15] = 'u', 'U', 'm'
-    for x in range(16):                                   # the rail across the top, a gap to go down
-        g[0][x], g[1][x], g[2][x] = 'm', 'n', 'U'
-    for y in (1, 8, 14):
-        g[y][1] = 'q'
-        g[y][14] = 'n'
-    for x in range(4, 12):                                # the gap in the top rail where the flight starts
-        g[0][x], g[1][x], g[2][x] = 'n', 'q', 'n'
+            g[y][x] = '1' if y < 13 else 'K'               # the well's side walls, then the dark
+    steps = [('E', 'Z', 'z'), ('Z', 'X', 'U'), ('X', 'z', 'u'), ('z', 'U', 'K')]
+    for k, (nose, tread, riser) in enumerate(steps):
+        top = 1 + 3 * k
+        for x in range(2 + k, 14 - k):
+            g[top][x], g[top + 1][x], g[top + 2][x] = nose, tread, riser
+        g[top + 1][2 + k] = g[top + 2][2 + k] = 'm'           # a dark edge where the step meets the wall
+        g[top + 1][13 - k] = g[top + 2][13 - k] = 'm'
+    for y in range(16):                                   # the rails, lit on the left
+        g[y][0], g[y][1] = 'm', 'n'
+        g[y][14], g[y][15] = 'U', 'm'
+    for y in (0, 7, 14):                                  # posts
+        g[y][1], g[y][14] = 'q', 'n'
+    for x in range(2, 14):
+        g[0][x] = 'm'                                     # the floor's edge, where the flight starts
     for x in range(16):
         g[15][x] = 'm'
     return g
