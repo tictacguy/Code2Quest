@@ -568,7 +568,8 @@ fn whole_map(args: &[String], scale: usize) {
         0,
         0,
     );
-    let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| format!("target/art/map-{id}.png")));
+    let out =
+        PathBuf::from(arg(args, "--out").unwrap_or_else(|| format!("target/art/map-{id}.png")));
     if let Some(dir) = out.parent() {
         std::fs::create_dir_all(dir).expect("create output folder");
     }
