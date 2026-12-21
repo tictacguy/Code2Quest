@@ -5,27 +5,30 @@
     python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects, people, monsters, bosses, items, wilds, backs, interior, thornwick, banners. Standard library only.
+Groups: terrain, objects, people, monsters, bosses, items, wilds, backs, interior, thornwick, banners, scenes, bridges, houses. Standard library only.
 """
 import os
 import sys
 
 import backs
 import banners
+import bridges
 import bosses
 import common
+import houses
 import interior
 import items
 import monsters
 import objects
 import people
+import scenes
 import terrain
 import thornwick
 import wilds
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'backs': backs, 'interior': interior, 'thornwick': thornwick,
-          'banners': banners}
+          'banners': banners, 'scenes': scenes, 'bridges': bridges, 'houses': houses}
 
 
 def generated(groups):
