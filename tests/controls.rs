@@ -140,16 +140,24 @@ fn the_first_steps_card_names_the_players_keys() {
     s.keys.insert("menu".into(), vec!["n".into()]);
     app.set_settings(s);
     let card = explore::guide_card(&app);
-    assert_eq!(card.lines[0], "Arrows or QASD  walk", "{:?}", card.lines);
-    assert!(
-        card.lines
-            .iter()
-            .any(|l| l.starts_with("n ") && l.ends_with("menu")),
-        "{:?}",
-        card.lines
+    let rows: Vec<&str> = card.lines[..5].iter().map(|l| l.trim_end()).collect();
+    assert_eq!(
+        rows,
+        [
+            "Arrows or QASD  walk",
+            "Enter           talk, open, confirm",
+            "Esc             back",
+            "N               menu",
+            "H               all the keys",
+        ]
     );
+    // A card centres each line: the rows are as wide, so the columns stay lined up.
+    let width = card.lines[0].chars().count();
+    assert!(card.lines[..5].iter().all(|l| l.chars().count() == width));
     let help = explore::help_card(&app);
-    assert_eq!(help.lines[0], "Arrows or QASD  walk", "{:?}", help.lines);
+    assert_eq!(help.lines[0].trim_end(), "Arrows or QASD  walk");
+    let width = help.lines[0].chars().count();
+    assert!(help.lines.iter().all(|l| l.chars().count() == width));
 }
 
 #[test]
