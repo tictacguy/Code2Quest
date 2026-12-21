@@ -223,7 +223,7 @@ mod tests {
         // 339 x 228 art pixels, more than twenty tiles by twelve.
         let area = Rect::new(0, 0, 226, 76);
         assert_eq!(s.zoom(area, AIM), 12);
-        assert_eq!(s.size(area), (339, 228));
+        assert_eq!(s.size(area, AIM), (339, 228));
         // Tiny areas still get one device pixel per art pixel.
         assert_eq!(s.zoom(Rect::new(0, 0, 2, 2), AIM), 1);
     }
@@ -259,9 +259,9 @@ mod tests {
         s.set_cell_size((12, 24));
         let area = Rect::new(0, 0, 4, 2);
         let mut buf = Buffer::empty(Rect::new(0, 0, 6, 3));
-        let (w, h) = s.size(area);
+        let (w, h) = s.size(area, AIM);
         let canvas = Canvas::new(w as usize, h as usize, Rgb(1, 2, 3));
-        s.paint(&mut buf, area, &canvas);
+        s.paint(&mut buf, area, AIM, &canvas);
         assert_eq!(buf[(3, 1)].symbol(), HOLE);
         assert_eq!(buf[(4, 1)].symbol(), " ");
         let layers = s.take_layers();
