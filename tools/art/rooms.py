@@ -11,9 +11,10 @@ stone for the forge.
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
   the Warmwell     bath_bench, wash_basin, cubbies
   the forge        forge_hearth (16x32, its hood rising into the wall row above, embers f0 f1 f2),
-                   bellows, quench_tub, weapon_rack
+                   bellows (24x16), quench_tub, weapon_rack
   walls            wall_timber_in, wall_ashlar, wall_rough: frames l c r like wall_wood
-  floors           floor_tile (the Warmwell), floor_earth (the forge)
+  windows          window_timber_in, window_ashlar: overlays on those walls, like window
+  floors           floor_tile (the Warmwell, 32x32), floor_earth (the forge)
 
 Standard library only."""
 from common import PNoise, bayer, grid, sprite_text
@@ -96,26 +97,39 @@ def dresser(open_=False):
     return ink(g)
 
 
+def plate(g, cx, cy):
+    """A plate standing on its rim, seen face on: a grey rim all round, pale inside, a bright
+    spot of light at the upper left."""
+    for y in range(cy - 2, cy + 3):
+        for x in range(cx - 2, cx + 3):
+            d = (x - cx) ** 2 + (y - cy) ** 2
+            if d <= 5:
+                put(g, x, y, '4' if d >= 4 else '5' if x > cx or y > cy else 'W')
+
+
 def sideboard(open_=False):
     g = grid(16, 24)
-    rect(g, 2, 2, 13, 11, 'u')                                        # the plate rack's back board
-    rect(g, 2, 2, 13, 2, 'n')
-    rect(g, 2, 7, 13, 7, 'U')
-    for cx, cy in ((4, 5), (8, 5), (11, 5), (5, 10), (9, 10)):         # plates standing on the rack
-        rows_at(g, cx - 1, cy - 2, ['.5.', '5W5', '.5.']) if cy == 5 else rows_at(g, cx - 1, cy - 2, ['W5W', '5c5', 'W5W'])
+    rect(g, 2, 1, 13, 11, 'u')                                        # the plate rack's back board
+    rect(g, 2, 1, 13, 1, 'n')
+    for cx in (4, 7, 10):                                             # three plates in a row, overlapping
+        plate(g, cx, 4 if cx != 7 else 5)
+    rows_at(g, 12, 3, ['q', 'Q', 'Q'])                                # a small jug at the end
+    rect(g, 2, 7, 13, 7, 'n'); rect(g, 2, 8, 13, 8, 'U')              # the shelf
+    rows_at(g, 3, 9, ['nnnn', 'yUUy'])                                # a bowl
+    rows_at(g, 9, 9, ['.5W', '5W5'])                                  # a cup lying down
     box(g, 1, 14, 12, 3, 9)
     rect(g, 2, 16, 6, 19, 'U'); rect(g, 7, 16, 11, 19, 'U')          # two doors
     rect(g, 6, 15, 7, 20, 'u')
-    put(g, 5, 18, 'Y'); put(g, 8, 18, 'Y')
+    put(g, 5, 17, 'Y'); put(g, 8, 18, 'Y')
     for x in (2, 12):
         put(g, x, 23, 'u'); put(g, x + 1, 23, 'u')
     if open_:
         rect(g, 2, 15, 11, 20, 'K')                                   # the inside
-        rect(g, 2, 17, 11, 17, 'u')                                   # a shelf
-        rows_at(g, 3, 14, ['.M.', 'MNM', 'MNM'])                      # jars
-        rows_at(g, 7, 14, ['.q.', 'qNq', 'qNq'])
-        rows_at(g, 3, 18, ['nnny', 'nyny'])                           # a loaf of bread
-        rows_at(g, 9, 18, ['WW', '5W'])
+        rect(g, 2, 18, 11, 18, 'u')                                   # a shelf
+        rows_at(g, 3, 14, ['.n.', 'qQq', 'qQq', 'qqq'])               # a stoppered jar
+        rows_at(g, 7, 16, ['.yyy', 'yyyy'])                           # a loaf of bread
+        rows_at(g, 3, 19, ['CCCCc', 'ccccc'])                         # folded cloths
+        rows_at(g, 9, 19, ['5', '4'])                                 # a knife's handle
         for y in range(14, 21):                                       # the doors swung open
             put(g, 0, y, 'n'); put(g, 1, y, 'U')
             put(g, 14, y, 'U'); put(g, 15, y, 'u')
@@ -133,12 +147,12 @@ def blanket_chest(open_=False):
     put(g, 7, 13, 'h'); put(g, 6, 13, 'G')
     put(g, 7, 9, 'Y'); put(g, 8, 9, 'Y')                              # the lock
     if open_:
-        rect(g, 1, 0, 14, 4, 'g')                                     # the lid raised, its inside
-        rect(g, 2, 1, 13, 3, 'G')
+        rect(g, 1, 0, 14, 4, 'u')                                     # the lid raised: dark oak inside
+        rect(g, 2, 1, 13, 3, 'U')
+        rect(g, 2, 1, 13, 1, 'n')
         rect(g, 1, 5, 14, 7, 'K')                                     # the chest open
-        rect(g, 2, 5, 12, 6, 'R'); rect(g, 2, 7, 12, 7, 'r')          # a folded blanket
-        for x in range(2, 13, 3):
-            put(g, x, 5, 'W')
+        rect(g, 2, 5, 12, 6, 'C'); rect(g, 2, 7, 12, 7, 'c')          # a folded blanket, cream
+        rect(g, 2, 6, 12, 6, 'c')
     return ink(g)
 
 
@@ -278,15 +292,28 @@ def forge_hearth(f):
 
 
 def bellows():
-    g = grid(16, 16)
-    for y in range(6, 14):                                            # the leather between two boards
-        w = 3 + (y - 6)
-        for x in range(2, 2 + w):
-            put(g, x, y, 'k' if (x + y) % 4 else 'u')
-    for x in range(2, 12):
-        put(g, x, 5, 'n'); put(g, x + 1, 14, 'U')                     # the boards
-    rows_at(g, 11, 9, ['3333', '2222'])                               # the nozzle
-    rows_at(g, 0, 4, ['UU', 'nU'])                                    # the handles
+    """Two pear-shaped boards with pleated leather between, the iron nozzle to the left. 24x16."""
+    g = grid(24, 16)
+    cy = 5
+    for x in range(5, 22):                                            # the top board, a pear seen from above
+        h = 4.2 * ((x - 4) / 17) ** 0.6
+        if x > 19:
+            h *= 0.75
+        top, bot = round(cy - h * 0.8), round(cy + h * 0.45)
+        for y in range(top, bot + 1):
+            put(g, x, y, 'S' if y == top else 'n')
+        put(g, x, bot, 'U')
+        pleat = max(2, min(5, round(h * 1.2)))                        # the leather below, folded
+        for y in range(bot + 1, bot + 1 + pleat):
+            put(g, x, y, 'k' if (y - bot) % 2 else 'u')               # ridges of leather, one over another
+        if x >= 18:                                                   # the leather bulges at the back
+            for y in range(bot + 1, bot + 1 + pleat, 2):
+                put(g, x + 1, y, 'k')
+        put(g, x, bot + 1 + pleat, 'n')                               # the bottom board's lit edge
+        put(g, x, bot + 2 + pleat, 'u')
+    rows_at(g, 10, 3, ['yYy'])                                        # a brass boss on the board
+    rect(g, 0, 7, 5, 7, '4'); rect(g, 0, 8, 5, 8, '2')                # the iron nozzle
+    rows_at(g, 21, 1, ['UU.', '.UU'])                                 # the handle
     return ink(g)
 
 
@@ -298,7 +325,10 @@ def quench_tub():
         put(g, x, 9, '2'); put(g, x, 13, '2')                         # hoops
     for x in range(2, 13, 3):
         put(g, x, 6, 'd')                                             # light on the water
-    rows_at(g, 10, 0, ['4.', '4.', '43', '.3'])                       # a blade cooling in it
+    for k in range(5):                                                # tongs resting on the rim, handles out
+        put(g, 9 + k, 4 - k, '2'); put(g, 10 + k, 4 - k, '3')
+        if k < 4:
+            put(g, 11 + k, 5 - k, '2')
     return ink(g)
 
 
@@ -370,6 +400,41 @@ def ashlar_wall(x, y):
     return '5' if speck(x, y, 5) > 0.15 else 'w'
 
 
+def window_timber_in():
+    """A casement in the tavern's plaster, lit by the day outside: oak frame, four panes, a sill
+    over the wainscot. An overlay on wall_timber_in, like window on wall_wood."""
+    g = grid(16, 16)
+    rect(g, 2, 2, 13, 10, 'n')                                        # the frame
+    rect(g, 12, 3, 13, 10, 'U')
+    for x0, y0 in ((3, 3), (8, 3), (3, 7), (8, 7)):                   # four panes, the light falling down-right
+        for y in range(y0, y0 + 3):
+            for x in range(x0, x0 + 4):
+                put(g, x, y, 'L' if (x - x0) + (y - y0) < 2 else 'Y' if (x - x0) + (y - y0) < 5 else 'O')
+    rect(g, 7, 3, 7, 9, 'U'); rect(g, 3, 6, 11, 6, 'U')               # the mullion and the transom
+    rect(g, 1, 10, 14, 10, 'S'); rect(g, 1, 11, 14, 11, 'U')          # the sill
+    return ink(g)
+
+
+def window_ashlar():
+    """A narrow, tall opening in the Warmwell's pale stone, round at the top, a dressed stone
+    border, a green tile at its keystone and its sill. An overlay on wall_ashlar."""
+    g = grid(16, 16)
+    for y in range(1, 14):                                            # the stone border
+        for x in range(4, 12):
+            if y < 4 and (x - 7.5) ** 2 + (y - 4) ** 2 > 14:
+                continue
+            put(g, x, y, '5' if x < 6 else 'W' if x < 10 else '4')
+    for y in range(3, 12):                                            # the opening: daylight, cool
+        for x in range(6, 10):
+            if y < 5 and (x - 7.5) ** 2 + (y - 5) ** 2 > 4.5:
+                continue
+            put(g, x, y, 'A' if x < 8 and y < 8 else 'd' if y < 10 else 'B')
+    rect(g, 6, 7, 9, 7, '4')                                          # a glazing bar
+    rows_at(g, 7, 1, ['TT'])                                          # the keystone
+    rect(g, 3, 12, 12, 12, 'T'); rect(g, 3, 13, 12, 13, 't')          # the sill, green tile
+    return ink(g)
+
+
 ROUGH = PNoise(16, 4, 9)
 
 
@@ -387,15 +452,21 @@ def rough_wall(x, y):
 # ---- floors ---------------------------------------------------------------------------------
 
 def floor_tile():
-    g = grid(16, 16)
-    for y in range(16):
-        for x in range(16):
-            c = 'w' if (x // 8 + y // 8) % 2 else '5'
-            if x % 8 == 0 or y % 8 == 0:
-                c = 'x'                                               # the grout
-            if abs(x % 8 - 4) + abs(y % 8 - 4) <= 1 and (x // 8 + y // 8) % 2 == 0:
-                c = 'T'                                               # a green inlay
+    """Large pale slabs, one to a tile, two shades in a soft check; a small green diamond where
+    four slabs meet, once in every two by two tiles. 32x32, laid like the other wide grounds."""
+    g = grid(32, 32)
+    for y in range(32):
+        for x in range(32):
+            c = '5' if (x // 16 + y // 16) % 2 else 'w'
+            if speck(x, y, 7) > 0.97:
+                c = 'w' if c == '5' else '5'                          # a fleck in the stone
+            if x % 16 == 0 or y % 16 == 0:
+                c = 'x'                                               # the joints
             g[y][x] = c
+    for dy in range(-2, 3):                                           # the diamond
+        for dx in range(-2, 3):
+            if abs(dx) + abs(dy) <= 2:
+                g[16 + dy][16 + dx] = 't' if abs(dx) + abs(dy) == 2 else 'T'
     return g
 
 
@@ -430,13 +501,15 @@ def sprites():
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
         (OUT, sprite_text('cubbies', 16, 24, one(cubbies()))),
         (OUT, sprite_text('forge_hearth', 16, 32, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
-        (OUT, sprite_text('bellows', 16, 16, one(bellows()))),
+        (OUT, sprite_text('bellows', 24, 16, one(bellows()))),
         (OUT, sprite_text('quench_tub', 16, 16, one(quench_tub()))),
         (OUT, sprite_text('weapon_rack', 16, 24, one(weapon_rack()))),
         (OUT, sprite_text('wall_timber_in', 16, 16, wall_frames(timber_in))),
         (OUT, sprite_text('wall_ashlar', 16, 16, wall_frames(ashlar_wall))),
         (OUT, sprite_text('wall_rough', 16, 16, wall_frames(rough_wall))),
-        (OUT, sprite_text('floor_tile', 16, 16, one(floor_tile()))),
+        (OUT, sprite_text('window_timber_in', 16, 16, one(window_timber_in()))),
+        (OUT, sprite_text('window_ashlar', 16, 16, one(window_ashlar()))),
+        (OUT, sprite_text('floor_tile', 32, 32, one(floor_tile()))),
         (OUT, sprite_text('floor_earth', 16, 16, one(floor_earth()))),
     ]
     return out

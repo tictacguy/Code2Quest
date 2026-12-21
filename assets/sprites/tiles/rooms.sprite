@@ -62,25 +62,25 @@ mUuuuuuuuuuuUuum
 sprite sideboard
 size 16 24
 frame base
-................
 ..mmmmmmmmmmmm..
 .mnnnnnnnnnnnnm.
-.muu5uuu5uu5uum.
-.mu5W5u5W55W5um.
-.muu5uuu5uu5uum.
-.muuuuuuuuuuuum.
+.mu444uuu444uum.
+.m4WW5444WW5qum.
+.m4WW4WW4WW5Qum.
+.m4554WW4555Qum.
+.mu444555444uum.
+.mnnnnnnnnnnnnm.
 .mUUUUUUUUUUUUm.
-.muuW5WuW5Wuuum.
-.muu5c5u5c5uuum.
-.muuW5WuW5Wuuum.
+.munnnnuuu5Wuum.
+.muyUUyuu5W5uum.
 .muuuuuuuuuuuum.
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mSSSSSSSSSSSSnnm
 mUUUUUuuUUUUUuum
 mUUUUUuuUUUUUuum
-mUUUUUuuUUUUUuum
-mUUUUYuuYUUUUuum
+mUUUUYuuUUUUUuum
+mUUUUUuuYUUUUuum
 mUUUUUuuUUUUUuum
 mUUUUUuuUUUUUuum
 mUUUUUUUUUUUUuum
@@ -90,27 +90,27 @@ mUuuUUUUUUUUuuum
 sprite sideboard_open
 size 16 24
 frame base
-................
 ..mmmmmmmmmmmm..
 .mnnnnnnnnnnnnm.
-.muu5uuu5uu5uum.
-.mu5W5u5W55W5um.
-.muu5uuu5uu5uum.
-.muuuuuuuuuuuum.
+.mu444uuu444uum.
+.m4WW5444WW5qum.
+.m4WW4WW4WW5Qum.
+.m4554WW4555Qum.
+.mu444555444uum.
+.mnnnnnnnnnnnnm.
 .mUUUUUUUUUUUUm.
-.muuW5WuW5Wuuum.
-.muu5c5u5c5uuum.
-.muuW5WuW5Wuuum.
+.munnnnuuu5Wuum.
+.muyUUyuu5W5uum.
 .muuuuuuuuuuuum.
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
-nUSSMSSSqSSSSnUu
-nUKMNMKqNqKKUuUu
-nUKMNMKqNqKKUuUu
+nUSSnSSSSSSSSnUu
+nUKqQqKKKKKKUuUu
+nUKqQqKKyyyKUuUu
+nUKqqqKyyyyKUuUu
 nUuuuuuuuuuuUuUu
-nUKnnnyKKWWKUuUu
-nUKnynyKK5WKUuUu
-nUKKKKKKKKKKUuUu
+nUKCCCCcK5KKUuUu
+nUKcccccK4KKUuUu
 mUUUUUUUUUUUUuum
 mUUUUUUUUUUUUuum
 mUuuUUUUUUUUuuum
@@ -138,14 +138,14 @@ mGGGGGGGGGGGGggm
 sprite blanket_chest_open
 size 16 16
 frame base
-mggggggggggggggm
-mgGGGGGGGGGGGGgm
-mgGGGGGGGGGGGGgm
-mgGGGGGGGGGGGGgm
-mggggggggggggggm
-mKWRRWRRWRRWRKKm
-mKRRRRRRRRRRRKKm
-mKrrrrrrrrrrrKKm
+muuuuuuuuuuuuuum
+munnnnnnnnnnnnum
+muUUUUUUUUUUUUum
+muUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mKCCCCCCCCCCCKKm
+mKcccccccccccKKm
+mKcccccccccccKKm
 mgg2ggggggg2gggm
 mGG2GGGYYGG2Gggm
 mGG2GGGRGGG2Gggm
@@ -402,34 +402,34 @@ mNNNMNNNNNMNNMMm
 mMMMMMMMMMMMMMMm
 
 sprite bellows
-size 16 16
+size 24 16
 frame base
-................
-................
-................
-mm..............
-UUmmmmmmmmmm....
-nUnnnnnnnnnnm...
-mmukkmmmmmmm....
-.mkkkum.........
-.mkkukkm...mmmm.
-.mkukkkum.m3333m
-.mukkkukkmm2222m
-.mkkkukkkummmmm.
-.mkkukkkukkm....
-.mkukkkukkkum...
-..mUUUUUUUUUUm..
-...mmmmmmmmmm...
+.....................mm.
+...............mmmmmmUUm
+.........mmmmmmSSSSSmSUU
+.....mmmmSyYySSnnnnnSnmm
+....mSSSSnnnnnnnnnnnnnm.
+....mUnnnnnnnnnnnnnnnnm.
+mmmmmkUUUUUUUUUUnnnnUUm.
+444444kkkkkkkkkkUUUUkkkm
+222222uuuuuuuuuukkkkuum.
+mmmmmunnnnkkkkkkuuuukkkm
+.....muuuunnnnuukkkkuum.
+......mmmmuuuunnuuuunnm.
+..........mmmmuunnnkuum.
+..............mmuuunmm..
+................mmmum...
+...................m....
 
 sprite quench_tub
 size 16 16
 frame base
-.........m4m....
-.........m4m....
-.........m43m...
-.mmmmmmmmmm3mmm.
-mnnnnnnnnnnnnnnm
-maaaaaaaaaaaaaam
+............m23m
+...........m23m.
+..........m23m2m
+.mmmmmmmmm23m2m.
+mnnnnnnnn23n2nnm
+maaaaaaaaaa2aaam
 madaadaadaadaaam
 mAAAAAAAAAAAAaam
 mUUUUUUUUUUUUuum
@@ -632,24 +632,40 @@ mm213332213mmUum
 3322322222344Uum
 
 sprite floor_tile
-size 16 16
+size 32 32
 frame base
-xxxxxxxxxxxxxxxx
-x5555555xwwwwwww
-x5555555xwwwwwww
-x555T555xwwwwwww
-x55TTT55xwwwwwww
-x555T555xwwwwwww
-x5555555xwwwwwww
-x5555555xwwwwwww
-xxxxxxxxxxxxxxxx
-xwwwwwwwx5555555
-xwwwwwwwx5555555
-xwwwwwwwx555T555
-xwwwwwwwx55TTT55
-xwwwwwwwx555T555
-xwwwwwwwx5555555
-xwwwwwwwx5555555
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+xwwwwwwww5wwwwwwx555555555555555
+xwwwwwwwwwwww5wwx555w5555555555w
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwwwwwx555w55555555555
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwww5wx555555555555555
+xwwwwwwwwwwww5wwx555555555555555
+xwwwwwww55wwwwwwx55555ww55555555
+xwwwwwwwwwwwwwwwx555555555555555
+xwwwwwwwwwwwwwwwx5555555w5555555
+xwwwwwwwwwwwwwwwt555555555555555
+xwwwwwwwwwwwwwwtTt55555555555555
+xxxxxxxxxxxxxxtTTTtxxxxxxxxxxxxx
+x55555555555555tTtwww5wwwwwwwwww
+x555555555555555twwwwwwwwwwwwwww
+x5w5555555555555xwwwwwwwwwwwwwww
+x555555555555555xwwwwwwwwww5wwww
+x5555w5555555555xwwwwwwwwwwwwwww
+x55555555555555wxwwwwwwwwwwwwwww
+x555555555555555xwwwwwwwwwwwww5w
+x555555555555555xwwwwwwwwwwwwwww
+x555555555555555xwwwwwwwwww5wwww
+x555555555555555xwwwwwwwwwwwwwww
+x555555555555555xwwwwwwwwwwwwww5
+xw55555555555555xwww5wwwwwwwwwww
+x555555555555555xwwwwwwwwwwwwwww
+x555555555555555xwwwwwwwwwwwwww5
+x555555555555555xwwwwwwwwwwwwwww
 
 sprite floor_earth
 size 16 16
@@ -670,3 +686,43 @@ XXXXXXzzXXXXXX1X
 XXz1XXXXXXXeXXXX
 XXzzXXXXXXXXXeXX
 XXzzXXXXXXXXXXXe
+
+sprite window_timber_in
+size 16 16
+frame base
+................
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+.mnLLYYULLYYUUm.
+.mnLYYYULYYYUUm.
+.mnYYYOUYYYOUUm.
+.mnUUUUUUUUUUUm.
+.mnLLYYULLYYUUm.
+.mnLYYYULYYYUUm.
+.mnYYYOUYYYOUUm.
+mSSSSSSSSSSSSSSm
+mUUUUUUUUUUUUUUm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+
+sprite window_ashlar
+size 16 16
+frame base
+......mmmm......
+.....mWTTWm.....
+....m5WWWW4m....
+...m55WAdW44m...
+...m55AAdd44m...
+...m55AAdd44m...
+...m55AAdd44m...
+...m55444444m...
+...m55dddd44m...
+...m55dddd44m...
+...m55BBBB44m...
+...m55BBBB44m...
+..mTTTTTTTTTTm..
+..mttttttttttm..
+...mmmmmmmmmm...
+................

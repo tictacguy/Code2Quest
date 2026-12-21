@@ -3679,6 +3679,30 @@ layer = "structure"
 autotile = "wall"
 
 [[tile]]
+id = "window_timber_in"
+sprite = "window_timber_in"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "window_ashlar"
+sprite = "window_ashlar"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
 id = "floor_tile"
 sprite = "floor_tile"
 walk = true
