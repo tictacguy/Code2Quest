@@ -53,3 +53,18 @@ description = "Una piuma rossa, calda al tatto. Rianima un membro del gruppo a t
 id = "homing_thread"
 name = "Filo del ritorno"
 description = "Legatelo al dito e pensa a un letto. Riporta il gruppo all'ultima locanda in cui ha riposato."
+
+[[item]]
+id = "bittersmoke"
+name = "Rametto di fumo amaro"
+description = "Un rametto di legno amaro che cova fumo alla cintura. Per 100 passi nessuna bestia selvatica viene a cercare guai."
+
+[[item]]
+id = "hearth_ash"
+name = "Cenere di focolare"
+description = "Cenere di un focolare dove è stata pronunciata IGNIS, strofinata su stivali e maniche. Per 250 passi nessuna bestia selvatica si avvicina."
+
+[[item]]
+id = "warding_oil"
+name = "Olio di guardia"
+description = "Un olio scuro della costa che sa di catrame e di temporale. Per 500 passi le bestie selvatiche stanno alla larga."
