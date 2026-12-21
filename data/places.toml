@@ -19,7 +19,7 @@ frame = "dungeon"
 emblem = "sunken_archive"
 
 [warren]
-name = "Mudscrap Warren"
+name = "Goblin Warren"
 frame = "dungeon"
 emblem = "warren"
 
