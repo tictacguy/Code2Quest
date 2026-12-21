@@ -12,6 +12,7 @@ import sys
 
 import banners
 import bridges
+import coast
 import bosses
 import common
 import houses
@@ -30,7 +31,7 @@ import wilds
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'houses': houses,
-          'saltmere': saltmere, 'scarps': scarps}
+          'saltmere': saltmere, 'scarps': scarps, 'coast': coast}
 
 
 def generated(groups):

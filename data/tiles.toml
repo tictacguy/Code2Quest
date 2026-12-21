@@ -2391,6 +2391,52 @@ layer = "object"
 shadow = false
 ground = "water"
 
+# ---- The shore between the sand and the meadow (assets/sprites/tiles/coast.sprite,
+# tools/art/coast.py). dune_grass blends over sand and grass with no rim: a band of it between
+# them makes the change soft. ----
+
+[[tile]]
+id = "dune_grass"
+sprite = "dune_grass"
+walk = true
+encounter = 0.6
+glyph = ","
+color = "sand-2"
+layer = "ground"
+terrain = "dune"
+priority = 5
+blend = true
+decals = [["shell", 0.08], ["pebbles_b", 0.08]]
+
+[[tile]]
+id = "marram"
+sprite = "marram"
+walk = true
+encounter = 0
+glyph = "\""
+color = "foliage-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "sea_pinks"
+sprite = "sea_pinks"
+walk = true
+encounter = 0
+glyph = "*"
+color = "plum"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "beach_rock"
+sprite = "beach_rock"
+walk = false
+encounter = 0
+glyph = "o"
+color = "stone-3"
+layer = "object"
+
 # ---- Scarps: the edges of raised ground, two skins (assets/sprites/tiles/scarps.sprite,
 # tools/art/scarps.py, where the pieces and how to place them are described) ----
 

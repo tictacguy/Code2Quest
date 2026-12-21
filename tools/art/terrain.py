@@ -9,20 +9,25 @@ P = 64
 
 # ---------- grass ----------
 def grass():
-    n = fbm(P, 11, ((32, .5), (16, .3), (8, .2)))
-    g = grid(P, P)
-    for y in range(P):
-        for x in range(P):
-            g[y][x] = ramp_pick(n(x, y), x, y, [0.36, 0.46, 0.62], 'IjjJ', 0.05)
-    # the two middle bands are the same key: re-split so sunlit patches read
+    """128x128 (the largest ground the engine takes), so the light patches repeat only every
+    eight tiles; the noise is bent by another noise so they come in irregular shapes, never in
+    rows."""
+    G = 128
+    n = fbm(G, 11, ((64, .3), (32, .3), (16, .25), (8, .15)))
+    wx, wy = fbm(G, 71, ((32, .6), (16, .4))), fbm(G, 73, ((32, .6), (16, .4)))
+    g = grid(G, G)
+    for y in range(G):
+        for x in range(G):
+            v = n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
+            g[y][x] = ramp_pick(v, x, y, [0.36, 0.5, 0.64], 'IjjJ', 0.05)
     r = random.Random(5)
     # tufts: little blades, darker than where they stand, a light tip
     darker = {'J': 'j', 'j': 'I', 'I': 'i'}
     lighter = {'J': 'f', 'j': 'J', 'I': 'j'}
     pts = []
-    while len(pts) < 70:
-        x, y = r.randrange(P), r.randrange(P)
-        if all(min(abs(x - a), P - abs(x - a)) + min(abs(y - b), P - abs(y - b)) > 5 for a, b in pts):
+    while len(pts) < 280:
+        x, y = r.randrange(G), r.randrange(G)
+        if all(min(abs(x - a), G - abs(x - a)) + min(abs(y - b), G - abs(y - b)) > 5 for a, b in pts[-400:]):
             pts.append((x, y))
     shapes = [
         ["x.x", ".x."],
@@ -37,13 +42,13 @@ def grass():
         for dy, row in enumerate(sh):
             for dx, c in enumerate(row):
                 if c == 'x':
-                    g[(y + dy) % P][(x + dx) % P] = d
+                    g[(y + dy) % G][(x + dx) % G] = d
         # tip light above first blade
         if l != 'f':
-            g[(y - 1) % P][x % P] = l
+            g[(y - 1) % G][x % G] = l
     # speckles of sun
-    for _ in range(60):
-        x, y = r.randrange(P), r.randrange(P)
+    for _ in range(240):
+        x, y = r.randrange(G), r.randrange(G)
         if g[y][x] in 'jJ':
             g[y][x] = 'J' if g[y][x] == 'j' else 'j'
     return g
@@ -229,8 +234,8 @@ TOWN = 'assets/sprites/tiles/town.sprite'
 
 def sprites():
     return [
-        (TERRAIN, sprite_text('grass', P, P, [('base', grass())],
-                              'summer meadow grass, one 64x64 texture so no tile grid shows')),
+        (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
+                              'summer meadow grass, one 128x128 texture so no tile grid shows')),
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
         (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
