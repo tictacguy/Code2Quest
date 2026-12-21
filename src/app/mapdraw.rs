@@ -20,7 +20,7 @@ pub const TILE: i32 = 16;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).
-pub const BUILDING_SHADOW: (i32, i32) = (6, 4);
+pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
