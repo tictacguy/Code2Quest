@@ -27,7 +27,9 @@ say = [[
   "There you are. You've grown so tall, {hero}. He was tall too.",
   "Go up to his stone today, will you? Take him a shell. He liked the striped ones.",
 ]]
-do = ["set:talked_gran"]
+# The runes and the codex pages are the opening's; a save from before it (0.1.2, in the middle
+# of the old prologue) gets them here. Known ones are kept quietly, so a new game hears nothing.
+do = ["set:talked_gran", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
 [npc.nodes.east]
 say = [
@@ -47,7 +49,8 @@ say = [[
   "The lamp's lit and the day's done. Off to bed, {hero}.",
   "Tomorrow will be an ordinary day. They always are, here. That's the point of here.",
 ]]
-do = ["set:talked_gran", "set:bedtime"]
+# The same safety net as `first`, for a save that comes to Gran only at the end of the day.
+do = ["set:talked_gran", "set:bedtime", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
 [npc.nodes.fallen]
 say = [[

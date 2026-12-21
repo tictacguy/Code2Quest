@@ -264,7 +264,25 @@ fn flag(app: &App, f: &str) -> bool {
 fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "mother");
+    // Gran's first chat leaves the party with her three runes and their codex pages, and names
+    // only the runes it did not know: a new game learned them all in the opening frames.
+    let s = app.session.as_mut().unwrap();
+    let knew = s.g.runes.len();
+    s.log.clear();
     talk_to(app, "gran");
+    let s = app.session.as_ref().unwrap();
+    let learned = s
+        .log
+        .iter()
+        .filter(|l| l.starts_with("You learned the rune"))
+        .count();
+    assert_eq!(learned, 3 - knew, "{:?}", s.log);
+    for r in ["ignis", "aqua", "vita"] {
+        assert!(s.g.runes.contains(r), "{r} after Gran");
+    }
+    for l in ["first_runes", "saltmere"] {
+        assert!(s.g.lore.contains(l), "codex {l} after Gran");
+    }
     assert!(!flag(app, "bedtime"), "not before the day's visits");
     leave_by(app, (7, 8), Act::Down);
     talk_to(app, "father");
@@ -309,6 +327,8 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     settle(&mut app);
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
+    // Gran taught the three runes in the opening frames.
+    assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (2, 2));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
@@ -438,39 +458,50 @@ impl Provider for Fake {
 
 #[test]
 fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
-    let dir = TempDir::new("old-saltmere");
-    let mut app = new_game(&dir);
-    // A save from 0.1.2, halfway through the old prologue: on the village's layout, in its
-    // square, with Ottilie's blessing and her three runes, having met people who no longer live
-    // on the island and none of the family, and with none of the new day's flags.
-    let mut g = app.session.as_ref().unwrap().g.clone();
-    g.layout = 1;
-    g.map = "saltmere".into();
-    (g.x, g.y) = (11, 5);
-    g.last_inn = ("saltmere".into(), 11, 5);
-    g.flags = ["gran_blessing".to_string()].into();
-    g.runes = ["ignis", "aqua", "vita"].map(String::from).into();
-    g.lore.clear();
-    g.world.npcs.clear();
-    for id in ["gran_ottilie", "tobin", "pim"] {
-        let n = g.world.npcs.entry(id.into()).or_default();
-        (n.met, n.talks) = (true, 2);
-    }
-    let store = app.ctx.store.as_mut().unwrap();
-    store.save(1, &g, "Saltmere").unwrap();
-    drop(app);
+    // Saves from 0.1.2, halfway through the old prologue: on the village's layout, in its
+    // square, having met people who no longer live on the island and none of the family, and
+    // with none of the new day's flags. One has Ottilie's blessing and her three runes, the
+    // other was saved before it and knows none.
+    for blessed in [true, false] {
+        let dir = TempDir::new(if blessed { "old-blessed" } else { "old-early" });
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.layout = 1;
+        g.map = "saltmere".into();
+        (g.x, g.y) = (11, 5);
+        g.last_inn = ("saltmere".into(), 11, 5);
+        g.flags.clear();
+        g.runes.clear();
+        g.lore.clear();
+        if blessed {
+            g.flags.insert("gran_blessing".into());
+            g.runes = ["ignis", "aqua", "vita"].map(String::from).into();
+        }
+        g.world.npcs.clear();
+        for id in ["gran_ottilie", "tobin", "pim"] {
+            let n = g.world.npcs.entry(id.into()).or_default();
+            (n.met, n.talks) = (true, 2);
+        }
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        drop(app);
 
-    let mut app = boot(&dir);
-    title::load(&mut app, 1).expect("the old save loads");
-    // The title screen hands over to the map the way its own key handler would.
-    let q = std::mem::take(&mut app.queue);
-    app.stack.extend(q);
-    settle(&mut app);
-    let s = app.session.as_ref().unwrap();
-    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 8, 6));
-    assert_eq!(s.g.last_inn, ("saltmere".to_string(), 8, 6));
-    assert_eq!(s.g.layout, 2);
-    the_island_day(&mut app);
+        let mut app = boot(&dir);
+        title::load(&mut app, 1).expect("the old save loads");
+        // The title screen hands over to the map the way its own key handler would.
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        settle(&mut app);
+        let s = app.session.as_ref().unwrap();
+        assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 8, 6));
+        assert_eq!(s.g.last_inn, ("saltmere".to_string(), 8, 6));
+        assert_eq!(s.g.layout, 2);
+        assert!(
+            !s.g.world.npcs.contains_key("gran"),
+            "the family is not met yet"
+        );
+        the_island_day(&mut app);
+    }
 }
 
 fn new_game(dir: &TempDir) -> App {
