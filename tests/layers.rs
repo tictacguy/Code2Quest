@@ -64,7 +64,14 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
     let m = c.map("thornwick");
     let open = |x: i32, y: i32| c.walk_at(|x, y| m.tile_at(x, y), x, y);
     let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.clone();
-    let mut eaves = 0;
+    let wall = |x: i32, y: i32, also: &[&str]| {
+        let t = id(x, y);
+        ["wall", "window"]
+            .iter()
+            .chain(also)
+            .any(|k| t.starts_with(k))
+    };
+    let (mut eaves, mut huts) = (0, Vec::new());
     for y in 0..m.height - 2 {
         for x in 0..m.width {
             if !id(x, y).starts_with("roof") || id(x, y + 1).starts_with("roof") {
@@ -72,19 +79,19 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
             }
             eaves += 1;
             assert!(!open(x, y), "the eave at {x},{y} blocks");
-            assert!(
-                id(x, y + 1).starts_with("wall"),
-                "an upper wall under {x},{y}"
-            );
-            let low = id(x, y + 2);
-            assert!(
-                ["wall", "window", "door", "sign_"]
-                    .iter()
-                    .any(|k| low.starts_with(k)),
-                "a lower wall under {x},{y}, not {low}"
-            );
+            // The upper row is wall or window, the lower one may also hold the door and the
+            // shop sign.
+            if !wall(x, y + 1, &[]) || !wall(x, y + 2, &["door", "sign_"]) {
+                huts.push(format!(
+                    "{x},{y} {} over {} {}",
+                    id(x, y),
+                    id(x, y + 1),
+                    id(x, y + 2)
+                ));
+            }
         }
     }
+    assert!(huts.is_empty(), "one wall row under the eave at {huts:#?}");
     assert!(eaves > 20, "Thornwick has houses ({eaves} eave tiles)");
 
     // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
