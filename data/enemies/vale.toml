@@ -1,4 +1,4 @@
-# Creatures of Thornwick Vale, the Mudscrap Warren and the Sunken Archive.
+# Creatures of Thornwick Vale, the Goblin Warren and the Sunken Archive.
 # Bestiary text (species, habitat, diet, description) shows once an enemy has been seen.
 
 [[enemy]]
@@ -147,7 +147,7 @@ description = "A lean grey wolf whose fur has hardened into bark, with a crown o
 
 [[enemy]]
 id = "mudscrap"
-name = "Mudscrap"
+name = "Goblin"
 sprite = "mudscrap"
 level = 4
 hp = 24
@@ -165,9 +165,9 @@ actions = [{ skill = "attack", weight = 2 }, { skill = "pot_bash", weight = 2 }]
 drops = [{ item = "herb", chance = 0.25 }, { item = "smoke_pouch", chance = 0.1 }]
 steal = "smoke_pouch"
 species = "Goblin"
-habitat = "The Mudscrap Warren under the south hills"
+habitat = "The Goblin Warren under the south hills"
 diet = "Whatever was in the sack"
-description = "A small scavenger goblin in a cooking-pot helmet, dragging a sack of stolen odds and ends. Mudscraps believe that anything shiny is theirs by right, and anything not shiny is lunch."
+description = "A small scavenger goblin in a cooking-pot helmet, dragging a sack of stolen odds and ends. Goblins believe that anything shiny is theirs by right, and anything not shiny is lunch."
 
 [[enemy]]
 id = "rust_sentinel"
