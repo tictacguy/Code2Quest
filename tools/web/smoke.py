@@ -183,6 +183,36 @@ PACING_CHECK = """(() => {
       }
     }
   }
+  // The screen changes rate mid-game, 60 to 30 and back, 40 seconds each. A second after
+  // each change the pictures are even again, and over the whole run the game keeps 30.
+  const due = window.__c2q.pacer(0);
+  let t = 0;
+  let ticks = 0;
+  for (const [k, hz] of [60, 30, 60].entries()) {
+    const every = hz / 30;
+    let refresh = 0;
+    let last = -1;
+    let odd = 0;
+    while (t < (k + 1) * 40000 - 1) {
+      t += 1000 / hz;
+      refresh++;
+      const n = due(t + (rnd() * 2 - 1) * 0.2);
+      ticks += n;
+      if (n > 0 && refresh > hz && (n > 1 || (last >= 0 && refresh - last !== every))) {
+        odd++;
+      }
+      if (n > 0) {
+        last = refresh;
+      }
+    }
+    if (odd) {
+      wrong.push(`60, 30, 60 Hz: ${odd} odd pictures at ${hz} Hz after its first second`);
+    }
+  }
+  const rate = ticks / (t / 1000);
+  if (Math.abs(rate - 30) > 0.6) {
+    wrong.push(`60, 30, 60 Hz: ${rate.toFixed(2)} ticks a second`);
+  }
   return wrong.join("; ");
 })()"""
 

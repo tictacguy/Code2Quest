@@ -16,7 +16,7 @@ const HILLS: &str = r#"
 [[table]]
 id = "test_hills"
 steps = 10
-backdrop = "bd_ruins"
+backdrop = "bs_ruins"
 groups = [
   { enemies = ["rust_sentinel"], weight = 3 },
   { enemies = ["inkling", "inkling"], weight = 1 },
@@ -160,7 +160,7 @@ fn a_battle_is_fought_on_its_zone_backdrop_and_at_night_on_its_night_one() {
     let (quiet, wild) = two_places();
     let (mut art, c) = load(&zones(quiet));
     let c = c.unwrap();
-    let night = art.sprite("bd_ruins").unwrap().clone();
+    let night = art.sprite("bs_ruins").unwrap().clone();
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
     let backdrop = |art: &Art, hour: Option<u64>| {
         let ctx = Ctx::new(art.clone(), c.clone(), Settings::default(), keys.clone());
@@ -182,12 +182,12 @@ fn a_battle_is_fought_on_its_zone_backdrop_and_at_night_on_its_night_one() {
             _ => panic!("no battle"),
         }
     };
-    assert_eq!(backdrop(&art, Some(12)), "bd_ruins");
+    assert_eq!(backdrop(&art, Some(12)), "bs_ruins");
     // At night without its own night picture, the day one stays.
-    assert_eq!(backdrop(&art, Some(23)), "bd_ruins");
-    art.sprites.sprites.insert("bd_ruins_night".into(), night);
-    assert_eq!(backdrop(&art, Some(23)), "bd_ruins_night");
-    assert_eq!(backdrop(&art, Some(12)), "bd_ruins");
+    assert_eq!(backdrop(&art, Some(23)), "bs_ruins");
+    art.sprites.sprites.insert("bs_ruins_night".into(), night);
+    assert_eq!(backdrop(&art, Some(23)), "bs_ruins_night");
+    assert_eq!(backdrop(&art, Some(12)), "bs_ruins");
 }
 
 #[test]

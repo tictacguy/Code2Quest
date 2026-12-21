@@ -195,7 +195,7 @@ fn label(entry: &str) -> &'static str {
 }
 
 /// Blank cells over the art, on a veil: the art shows through their background, dimmed.
-fn veiled(app: &App, buf: &mut Buffer, area: Rect) {
+pub(super) fn veiled(app: &App, buf: &mut Buffer, area: Rect) {
     let area = area.intersection(buf.area);
     for pos in area.positions() {
         buf[pos].reset();
