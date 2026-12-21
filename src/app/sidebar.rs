@@ -13,7 +13,7 @@
 use super::kit::{
     AMBER, CARD, CARD_HI, EDGE, LINE, bar, cap, hp_color, key_cap, on, portrait, style, wrap,
 };
-use super::view::{current_goal, sky};
+use super::view::{current_goal, quest_icon, sky};
 use super::{App, Session};
 use crate::game::DayPhase;
 use crate::input::Act;
@@ -180,8 +180,8 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
 
     let members = g.active_members();
     let goal = current_goal(app, s);
-    let goal_lines = goal.as_ref().map(|(_, obj)| {
-        let mut l = wrap(obj, usize::from(w) - 2);
+    let goal_lines = goal.as_ref().map(|goal| {
+        let mut l = wrap(&goal.step, usize::from(w) - 2);
         l.truncate(GOAL_LINES);
         l
     });
@@ -321,17 +321,24 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
     y += 1;
 
     // The quest.
-    if let (Some((quest, _)), Some(lines)) = (&goal, &goal_lines)
+    if let (Some(goal), Some(lines)) = (&goal, &goal_lines)
         && y < bottom
     {
-        title(buf, y, tr("Quest"));
+        // A main quest's title is gold; a side quest's keeps the colour it had.
+        let (heading, fg) = if goal.main {
+            (tr("Main quest"), GOLD)
+        } else {
+            (tr("Side quest"), RUNE)
+        };
+        let icon = quest_icon(goal.main);
+        title(buf, y, heading);
         y += u16::from(plan.titles);
         let rows = 1 + lines.len() as u16;
         card(buf, y, rows, CARD);
         if y < bottom {
-            surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &Icon::Scroll.canvas(CARD));
-            let quest = crate::ui::ellipsize(quest, usize::from(w) - 5);
-            buf.set_string(x0 + 4, y, quest, style(RUNE));
+            surface.paint_fine(buf, Rect::new(x0 + 1, y, 2, 1), &icon.canvas(CARD));
+            let quest = crate::ui::ellipsize(&goal.title, usize::from(w) - 5);
+            buf.set_string(x0 + 4, y, quest, style(fg));
         }
         for (k, l) in lines.iter().enumerate() {
             let ly = y + 1 + k as u16;
