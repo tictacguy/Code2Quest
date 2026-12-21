@@ -1,4 +1,4 @@
 # Italiano, sopra data/maps/shop.toml. Solo id e testi: il resto viene dal file inglese.
 id = "shop"
-name = "Provviste di Pell e Forgia di Brannock"
+name = "Provviste di Pell"
 region = "Valle di Thornwick"
