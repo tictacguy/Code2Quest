@@ -25,7 +25,6 @@ go = "c"
 [scene.nodes.c]
 frame = "st1_birth"
 speaker = "gran"
-portrait = "granny"
 say = [["Look at those fists. This one will want a good strong name."]]
 do = ["create:name"]
 go = "d"
@@ -33,7 +32,6 @@ go = "d"
 [scene.nodes.d]
 frame = "st1_birth"
 speaker = "mother"
-portrait = "mother"
 say = [["{hero}. Welcome to Saltmere, little one."]]
 go = "e"
 
@@ -46,7 +44,6 @@ go = "f"
 [scene.nodes.f]
 frame = "st1_growing"
 speaker = "father"
-portrait = "father"
 say = [["Mind the lamp oil, {hero}. And your fingers. Mostly your fingers."]]
 go = "g"
 
@@ -64,35 +61,30 @@ go = "i"
 [scene.nodes.i]
 frame = "st1_warning"
 speaker = "gran"
-portrait = "granny"
 say = [["Out there the world is cruel, {hero}. Storms, hunger, and worse."]]
 go = "j"
 
 [scene.nodes.j]
 frame = "st1_warning"
 speaker = "gran"
-portrait = "granny"
 say = [["Our people came here long ago, and stayed. This island is the only safe place."]]
 go = "k"
 
 [scene.nodes.k]
 frame = "st1_warning"
 speaker = "gran"
-portrait = "granny"
 say = [["Far to the east there are other people. Never go looking for them. Promise me."]]
 go = "l"
 
 [scene.nodes.l]
 frame = "st1_warning"
 speaker = "gran"
-portrait = "granny"
 say = [["Now the three charms every child here learns. IGNIS for the hearth, AQUA for the sea..."]]
 go = "m"
 
 [scene.nodes.m]
 frame = "st1_warning"
 speaker = "gran"
-portrait = "granny"
 say = [["...and VITA, for when you scrape a knee being brave. Say them back to me."]]
 go = "n"
 
@@ -168,7 +160,6 @@ go = "d"
 [scene.nodes.d]
 frame = "st9_morning"
 speaker = "hero"
-portrait = "hero"
 say = [["Mum? Dad? Gran?"]]
 do = ["set:massacre", "wake:6"]
 
