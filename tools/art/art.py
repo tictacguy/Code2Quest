@@ -7,7 +7,7 @@
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
 Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, thornwick, banners, scenes, bridges, buildings, houses,
-saltmere, scarps, coast, story, vale (assets/story.toml and the story frames). Standard library only.
+saltmere, scarps, coast, story (assets/story.toml and the story frames), vale. Standard library only.
 """
 import os
 import sys
