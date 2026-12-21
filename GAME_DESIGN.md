@@ -13,7 +13,7 @@ Chapter 1 is about finding out what became of Grandpa and earning a place in the
 - **Saltmere**, the prologue: the lighthouse, the night, Grandpa's boat.
 - **Thornwick**, the village: Elder Hal, the inn (The Barley & Bell), Pell's Provisions and Brannock's Forge, the Chapel of the Lantern.
 - **Thornwick Vale**, the overworld, with the Hollow Wood and Vaedris, Lantern of the Deep Roots.
-- **Mudscrap Warren**, a goblin den ruled by Skarrow, King of Scrap, where Ilka is held.
+- **Goblin Warren**, a goblin den ruled by Skarrow, King of Scrap, where Ilka is held.
 - **The Sunken Archive**, three generated floors and a vault, guarded by Orrimund, Keeper of the First Leaf.
 
 Quests: The Sunken Archive and The Lantern Stone (main story), Thorns in the Barley, The Tidewright's Pages, A Remedy for Rook, The Fallen Crate and Wolves at the Fold.
@@ -61,7 +61,7 @@ Magic is written, not learned from a list. There are twelve First Runes (IGNIS, 
 - **Trust and reputation.** Each NPC has a trust value; the party has a standing in each place. Dialogue can depend on both.
 - **Companions.** Companions approve or disapprove of choices according to their personality and comment on them. They talk among themselves after a rest.
 - **Chronicle.** Important deeds are written in the chronicle, which the player can read in the menu.
-- **Factions.** Thornwick, the Chapel of the Lantern, the Collegium, Saltmere and the Mudscrap warband each have a leader, a goal, land, stores and strength. Every day they make and use stores, friends trade, and strength follows stores. Each one regards the party in its own way: finishing a quest for one of its people raises that standing, failing lowers it. Defeat a warband's leader and the warband breaks up for good. The World page in the menu shows how each faction is doing and what it thinks of you.
+- **Factions.** Thornwick, the Chapel of the Lantern, the Collegium, Saltmere and the goblin warband each have a leader, a goal, land, stores and strength. Every day they make and use stores, friends trade, and strength follows stores. Each one regards the party in its own way: finishing a quest for one of its people raises that standing, failing lowers it. Defeat a warband's leader and the warband breaks up for good. The World page in the menu shows how each faction is doing and what it thinks of you.
 - **Regional events.** Each day at most one event may start, from `data/events.toml`: a raid on the barley stores, a wolf pack on the pasture, a blight, a trader's caravan, a vigil at the chapel. Events change faction stores, make battles more frequent on that land and move prices. Two people hear the news first; gossip does the rest, and people bring it up when you talk to them.
 - **Economy.** Shops price goods by their keeper's faction: low stores make goods dear, full stores make them cheap, events push prices up or down, and good standing gets you a discount. Travelling traders keep list prices. The shop window says when prices are up or down.
 - **Bounties.** Some events come with a bounty, offered by the person they affect while the event lasts: break up the raiders, scatter the pack, bring bitterroot for the blight. Finishing a bounty ends the event early and raises your standing. Bounties come back when their event does.

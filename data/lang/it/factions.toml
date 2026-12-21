@@ -29,7 +29,7 @@ goal = "Tenere accesa la lampada per navi che non arrivano mai."
 
 [[faction]]
 id = "mudscrap"
-name = "I Fangorotti"
+name = "I goblin"
 label = "Banda di goblin"
 leader = "Skarrow, Re dei Rottami"
 goal = "Prendere tutto ciò che luccica, che si mangia o che resta fuori la notte."

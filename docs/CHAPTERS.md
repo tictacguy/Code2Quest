@@ -2,7 +2,7 @@
 
 Every chapter is measured against the same list before it is called finished. The numbers are minimums. A chapter can go over them; it should not go under them without a written reason in this file.
 
-An **area** is one named place on the way through a chapter: a town with its interiors, an overworld region with its small sites, or a dungeon with all its floors. Chapter 1 has five: Saltmere, Thornwick, Thornwick Vale, the Mudscrap Warren and the Sunken Archive. A prologue area like Saltmere only has to meet A3, with one piece of lore.
+An **area** is one named place on the way through a chapter: a town with its interiors, an overworld region with its small sites, or a dungeon with all its floors. Chapter 1 has five: Saltmere, Thornwick, Thornwick Vale, the Goblin Warren and the Sunken Archive. A prologue area like Saltmere only has to meet A3, with one piece of lore.
 
 ## Per area
 

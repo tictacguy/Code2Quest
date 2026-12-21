@@ -1,8 +1,8 @@
 # Italiano, sopra data/events.toml. Solo id e testi: il resto viene dal file inglese.
 [[event]]
 id = "mudscrap_raid"
-title = "I Fangorotti hanno razziato i granai"
-news = "i Fangorotti sono entrati nei granai stanotte e si sono portati via mezzo carro d'orzo"
+title = "I goblin hanno razziato i granai"
+news = "i goblin sono entrati nei granai stanotte e si sono portati via mezzo carro d'orzo"
 
 [[event]]
 id = "wolf_pack"
@@ -31,5 +31,5 @@ news = "la terra ha tremato vicino alla porta dell'Archivio e l'acqua dei pozzi 
 
 [[event]]
 id = "warband_gathers"
-title = "I Fangorotti si radunano"
+title = "I goblin si radunano"
 news = "da una settimana, ogni notte, sale del fumo dai Cunicoli"

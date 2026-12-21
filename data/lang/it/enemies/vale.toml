@@ -49,11 +49,11 @@ description = "Un lupo grigio e magro con il pelo indurito come corteccia e una 
 
 [[enemy]]
 id = "mudscrap"
-name = "Fangorotto"
+name = "Goblin"
 species = "Goblin"
-habitat = "I Cunicoli dei Fangorotti, sotto le colline a sud"
+habitat = "I Cunicoli dei Goblin, sotto le colline a sud"
 diet = "Qualunque cosa ci fosse nel sacco"
-description = "Un piccolo goblin spazzino con una pentola per elmo, che si trascina dietro un sacco di cianfrusaglie rubate. Per i Fangorotti tutto ciò che luccica spetta a loro di diritto, e tutto ciò che non luccica è il pranzo."
+description = "Un piccolo goblin spazzino con una pentola per elmo, che si trascina dietro un sacco di cianfrusaglie rubate. Per i goblin tutto ciò che luccica spetta a loro di diritto, e tutto ciò che non luccica è il pranzo."
 
 [[enemy]]
 id = "rust_sentinel"
