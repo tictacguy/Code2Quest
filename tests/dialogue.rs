@@ -96,3 +96,84 @@ fn the_words_are_twice_the_size_where_the_box_has_room() {
     let text = demo::text(&demo::render(&app, 80, 24));
     assert!(text.contains("Hello there, traveller."), "{text}");
 }
+
+/// Enter until no dialogue is left on the stack; how many presses it took.
+fn enter_until_closed(app: &mut App, limit: usize) -> Option<usize> {
+    for n in 0..limit {
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        if !app.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
+            return Some(n);
+        }
+        app.press(Act::Confirm);
+        for _ in 0..3 {
+            app.tick();
+        }
+    }
+    None
+}
+
+#[test]
+fn enter_always_closes_the_last_step_of_every_scene() {
+    let ids: Vec<String> = demo::village(Ctx::boot(None).expect("content loads"))
+        .ctx
+        .content
+        .scenes
+        .keys()
+        .cloned()
+        .collect();
+    assert!(!ids.is_empty());
+    for id in ids {
+        let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+        // Opened from a window, as a menu or a shop may do.
+        let m = code2quest::app::menu::Menu::main(&app);
+        app.stack.push(Mode::Menu(Box::new(m)));
+        let t = code2quest::app::talk::Talk::scene(&mut app, &id);
+        app.stack.push(Mode::Talk(Box::new(t)));
+        assert!(
+            enter_until_closed(&mut app, 2000).is_some(),
+            "scene {id}: Enter alone never closes it"
+        );
+    }
+}
+
+#[test]
+fn enter_closes_a_dialogue_opened_over_a_shop_the_inn_or_the_baths() {
+    use code2quest::app::town::{Prompt, Shop};
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let shop = app
+        .ctx
+        .content
+        .shops
+        .keys()
+        .next()
+        .cloned()
+        .expect("a shop");
+    let s = Shop::new(&app, &shop);
+    app.stack.push(Mode::Shop(Box::new(s)));
+    app.show_lines(vec![LONG.to_string()]);
+    assert_eq!(
+        enter_until_closed(&mut app, 50),
+        Some(2 * pages(LONG).len())
+    );
+    assert!(
+        matches!(app.stack.last(), Some(Mode::Shop(_))),
+        "back in the shop"
+    );
+
+    // The inn and the baths answer with a line in place of their box.
+    for prompt in [Prompt::inn(&app, 0), Prompt::chapel(&app, 0)] {
+        app.stack.truncate(1);
+        app.stack.push(Mode::Prompt(prompt));
+        app.press(Act::Confirm);
+        assert!(
+            matches!(app.stack.last(), Some(Mode::Talk(_))),
+            "the box answers with a line"
+        );
+        assert!(enter_until_closed(&mut app, 2000).is_some());
+        assert!(
+            matches!(app.stack.last(), Some(Mode::Explore)),
+            "back on the map"
+        );
+    }
+}

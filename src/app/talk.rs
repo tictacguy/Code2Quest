@@ -564,9 +564,10 @@ impl Talk {
                     big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, ui::TEXT, 2);
                 }
                 if more {
-                    let (x, y) = (cw - 3 * CW, ch - CH);
-                    for r in 0..4 {
-                        c.fill_rect(x + r, y + r, 8 - 2 * r, 1, ui::LEMON);
+                    // As large as the words: two cells wide, a cell in from the corner.
+                    let (x, y) = (cw - 3 * CW, ch - CH - CH / 2);
+                    for r in 0..CW {
+                        c.fill_rect(x + r, y + r, 2 * (CW - r), 1, ui::LEMON);
                     }
                 }
                 app.surface.paint_fine(buf, text_area, &c);
