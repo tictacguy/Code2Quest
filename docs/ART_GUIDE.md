@@ -149,6 +149,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 - `_in_nw` and `_in_ne` join two rims on a cell whose only lower neighbour is on that diagonal. They are walkable.
 - `_sw` and `_se` go over the face's end cells. `_in_sw` and `_in_se` go over a face cell that meets a level coming further south.
 - `_stairs`, `_stairs_l` and `_stairs_r` are steps cut into the face, one or two tiles wide. They are ground and walkable.
+- `scarp_shade` (on grass) and `scarp_shade_sand` (lighter, on sand) are the shade a face casts. They are walkable floors for every cell right under a face, except under its stairs.
 
 Everything else blocks. Levels stack: a level's face can stand on another level's grass, even on the row right under that level's own face. The rules for which piece goes where are in the header of `scarps.py`. `docs/art-scenes/saltmere.txt` (the island on two levels) and `docs/art-scenes/scarps-earth.txt` show them in use.
 

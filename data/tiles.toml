@@ -2393,6 +2393,26 @@ ground = "water"
 # tools/art/scarps.py, where the pieces and how to place them are described) ----
 
 [[tile]]
+id = "scarp_shade"
+sprite = "scarp_shade"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "scarp_shade_sand"
+sprite = "scarp_shade_sand"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-1"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
 id = "scarp_earth_s"
 sprite = "scarp_earth_s"
 walk = false

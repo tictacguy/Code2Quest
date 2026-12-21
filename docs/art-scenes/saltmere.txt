@@ -26,6 +26,24 @@ grid
 ~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~
 end
+place scarp_shade base 9 6
+place scarp_shade base 15 6
+place scarp_shade base 10 7
+place scarp_shade base 11 7
+place scarp_shade base 13 7
+place scarp_shade base 14 7
+place scarp_shade_sand base 4 8
+place scarp_shade_sand base 18 8
+place scarp_shade_sand base 19 8
+place scarp_shade_sand base 20 8
+place scarp_shade_sand base 5 9
+place scarp_shade_sand base 6 9
+place scarp_shade_sand base 16 9
+place scarp_shade_sand base 17 9
+place scarp_shade_sand base 7 10
+place scarp_shade_sand base 8 10
+place scarp_shade_sand base 9 10
+place scarp_shade_sand base 15 10
 place scarp_rock_nw base 8 2
 place scarp_rock_n base 9 2
 place scarp_rock_n base 10 2

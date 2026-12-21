@@ -19,6 +19,9 @@ A level is a block of grass cells. Its edges are drawn like this:
   stairs     steps cut into the face, a ground tile on the face's row, walkable;
   stairs_l, stairs_r   the same two tiles wide.
 
+  scarp_shade, scarp_shade_sand   the shade a face casts on the row under it, on grass or on
+             sand: floors, walkable, for every cell under a face (not under stairs).
+
 Levels stack: a level's face can sit on another level's grass, even on the row right under
 that level's own face. Standard library only."""
 import math
@@ -84,8 +87,23 @@ def scenery_ramp(v, x, y, stops, keys, dither=0.06):
 
 
 FACES = {'earth': earth_face, 'rock': rock_face}
-# The rim's colours, by the way it faces: west lit, east in shade, north seen from above.
-RIM = {'earth': {'w': 'XzZ', 'e': 'UuZ', 'n': 'zUX'}, 'rock': {'w': '432', 'e': '21m', 'n': '324'}}
+# A rim's colours across its depth, from its outer edge in, by the way it faces: west lit, east
+# in shade, north seen from above. The last is where the grass meets it.
+RIM = {'earth': {'w': 'uUzXXZ', 'e': 'uuUUzz', 'n': 'uUzzXX'},
+       'rock': {'w': 'm1233 4', 'e': 'mm1122', 'n': 'm12233'}}
+DARKER = {'Z': 'X', 'X': 'z', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'm'}
+
+
+def band_key(skin, side, d, width, x, y):
+    """The colour `d` pixels into a rim `width` wide: the ramp of its side, grain in it, and
+    the grass's blades hanging over its inner edge."""
+    ramp = RIM[skin][side].replace(' ', '')
+    k = ramp[min(len(ramp) - 1, d * len(ramp) // max(1, width))]
+    if 0 < d < width - 1 and speck(x, y, 55) > 0.8:
+        k = DARKER[k]                                                 # grain, a stone, a root
+    if d >= width - 2 and speck(x * 3 + d, y, 56) > (0.55 if d == width - 1 else 0.8):
+        k = 'I' if speck(x, y, 57) > 0.4 else 'i'                     # a blade of the grass over it
+    return k
 
 
 def lip(g, x, y_top, seed):
@@ -109,7 +127,7 @@ def face(skin):
 def width_at(t, seed):
     """How wide a rim is at `t` along it (0..15): 4 or 5 pixels, never ruled straight, and the
     same at both ends of the tile so a rim repeats down an edge without a step."""
-    return 5 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
+    return 6 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
 
 
 def rim(skin, sides, inner=None):
@@ -139,14 +157,7 @@ def rim(skin, sides, inner=None):
             if hit is None:
                 continue
             w_, d = depth(hit, x, y)
-            lit, mid, glint = keys[hit]
-            c = src[(y + 3) % 16][(x * 3 + d) % 64]                   # the face's own grain
-            c = lit if c in 'XZ34' else mid if c in 'zU2' else c
-            if d == 0:
-                c = 'u' if skin == 'earth' else 'm'                   # its outer edge, dark
-            elif d == 1 and speck(x, y, 52) > 0.6:
-                c = glint
-            g[y][x] = c
+            g[y][x] = band_key(skin, hit, d, w_, x, y)
     corner = {'nw': (0, 0), 'ne': (15, 0)}                            # round off an outer corner
     for k, (cx, cy) in corner.items():
         if k[0] in sides and k[1] in sides:
@@ -161,7 +172,7 @@ def rim(skin, sides, inner=None):
                 continue
             for dx, dy in ((-1, 0), (1, 0), (0, -1)):
                 if 0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] not in '.jJIi':
-                    g[y][x] = 'J' if speck(x, y, 53) > 0.4 else 'j'
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'          # the lip, catching the light
                     break
     return g
 
@@ -169,18 +180,13 @@ def rim(skin, sides, inner=None):
 def corner_down(skin, side):
     """Over the face's end cell under the level's west (east) edge: the side rim carried down
     the face to the ground, lit on the west, shaded on the east; transparent elsewhere."""
-    keys = RIM[skin]['w' if side == 'w' else 'e']
-    src = FACES[skin]()
     g = grid(16, 16)
     for y in range(16):
         w_ = width_at(y, 2 if side == 'w' else 3)
         for d in range(w_):
             x = d if side == 'w' else 15 - d
-            c = src[y][(x * 3 + d) % 64]
-            c = keys[0] if c in 'XZ34' else keys[1] if c in 'zU2' else c
-            if d == 0:
-                c = 'u' if skin == 'earth' else 'm'
-            g[y][x] = c
+            c = band_key(skin, side, d, w_, x, y)
+            g[y][x] = DARKER[c] if c in DARKER and y > 12 else c
         x = w_ if side == 'w' else 15 - w_
         g[y][x] = 'u' if skin == 'earth' else 'm'                     # where the side turns into the face
     for x in range(16):
@@ -228,6 +234,19 @@ def stairs(skin, cheeks):
     return g
 
 
+def shade(sand=False):
+    """The shadow a face casts on the ground under it: a few rows of dither at the top of the
+    tile, transparent below. On grass, or lighter on sand."""
+    g = grid(16, 16)
+    rows = ((1.0, 'i', 'i'), (0.75, 'i', 'I'), (0.45, 'I', 'I'), (0.18, 'I', 'I')) if not sand else \
+        ((0.85, 'e', 'e'), (0.5, 'e', 'e'), (0.2, 'e', 'e'))
+    for y, (p, a, b) in enumerate(rows):
+        for x in range(16):
+            if bayer(x, y) < p:
+                g[y][x] = a if bayer(x + 1, y) < p * 0.6 else b
+    return g
+
+
 def pieces(skin):
     s = f'scarp_{skin}_'
     return [
@@ -250,7 +269,9 @@ def pieces(skin):
 
 
 def sprites():
-    out = []
+    out = [(OUT, sprite_text('scarp_shade', 16, 16, [('base', shade())],
+                             'The shade a face casts on the grass of the row under it: a floor, walkable (tools/art/scarps.py).')),
+           (OUT, sprite_text('scarp_shade_sand', 16, 16, [('base', shade(True))], 'The same on sand, lighter.'))]
     for skin in SKINS:
         for name, w, h, g, note in pieces(skin):
             out.append((OUT, sprite_text(name, w, h, [('base', g)], note + ' (tools/art/scarps.py)')))
