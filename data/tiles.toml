@@ -1957,7 +1957,8 @@ autotile = "overlay"
 glow = 12
 
 # A porch before a door: on the ground row in front of it, its roof just under the eave and
-# clear of the door. The middle piece is open to walk under; the sides are its posts.
+# clear of the door. The sides are its posts and carry the roof over the middle; the middle is
+# the deck, a floor to walk on up to the door.
 
 [[tile]]
 id = "porch_l"
@@ -1976,8 +1977,7 @@ walk = true
 encounter = 0.0
 glyph = "="
 color = "clay-2"
-tall = true
-layer = "object"
+layer = "floor"
 
 [[tile]]
 id = "porch_r"
