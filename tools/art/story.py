@@ -1943,24 +1943,35 @@ def depart():
         fill(b, 80, gy - 15, mx + 2, gy - 12, 'u')
         line(b, mx + 1, 14 + dy, 334, gy - 6, '1')
         film.rim(b, 1, 0, 'L', only='6')
-        cloth, skin, hair = ('B', 'b', 'b'), ('k', 'k', 'k'), ('u', 'u', 'u')
-        h = grid(SW, SH)                                              # the hero at the tiller, facing the sun
+        h = grid(SW, SH)                                              # the hero at the tiller, toward the sun
         hx = 120
-        film.trunk(h, (gy - 40, hx - 12, hx + 12), (gy + 2, hx - 15, hx + 13), cloth)
-        film.blob(h, hx + 2, gy - 50, 11, 12, hair)
-        film.blob(h, hx + 9, gy - 47, 5, 7, skin)                     # his face, toward the bow
+        film.trunk(h, (gy - 38, hx - 11, hx + 11), (gy + 2, hx - 13, hx + 11), 'BBB')
+        film.blob(h, hx, gy - 36, 13, 6, 'BBB')                       # round shoulders
+        film.capsule(h, (hx - 2, gy - 46), (hx, gy - 41), 3.5, 4, 'kkk')   # a short neck
+        film.blob(h, hx + 1, gy - 52, 10, 10.5, 'nnn')                # the back of his head, turned to the sun
         for i in range(4):                                            # hair blown back
-            film.poly(h, [(hx - 2, gy - 60 + i * 5), (hx - 16 - i * 2 - flap, gy - 58 + i * 6), (hx - 4, gy - 55 + i * 5)], 'u')
-        film.capsule(h, (hx - 8, gy - 34), (hx - 22, gy - 18), 5, 4, cloth)   # arm back to the tiller
-        film.capsule(h, (hx - 22, gy - 18), (hx - 36, gy - 12), 4, 4, skin)
-        line(h, 36, gy - 2, hx - 36, gy - 12, 'u'); line(h, 36, gy - 1, hx - 36, gy - 11, 'U')
-        h = film.rim(h, 1, 0, 'O')
-        h = film.rim(h, 0, -1, 'q')
+            film.poly(h, [(hx - 4, gy - 61 + i * 5), (hx - 17 - i * 2 - flap, gy - 59 + i * 6), (hx - 5, gy - 56 + i * 5)], 'n')
+        film.capsule(h, (hx - 9, gy - 34), (hx - 18, gy - 22), 4.6, 4, 'BBB')   # arm back to the tiller
+        film.capsule(h, (hx - 18, gy - 22), (hx - 33, gy - 14), 4, 3.4, 'BBB')
+        film.blob(h, hx - 36, gy - 13, 3.6, 3.2, 'kkk')               # the hand on it
+        mask = [r[:] for r in h]
+        h = against_sun(h, 300, {'B': ('B', 'b'), 'k': ('s', 'k'), 'n': ('U', 'u')}, rim='Oq', top=True, depth=4)
+        folds(h, mask, [('B', [(hx + 2, gy - 30), (hx - 1, gy - 4)]), ('B', [(hx - 14, gy - 26), (hx - 20, gy - 20)])],
+              {'B': ('b', 'B')}, 300)
+        line(h, 36, gy - 2, hx - 36, gy - 12, 'u'); line(h, 36, gy - 1, hx - 36, gy - 11, 'U')   # the tiller
         for y, r in enumerate(h):
             for x, c in enumerate(r):
                 if c != '.':
                     b[y][x] = c
         big_boat(b, 40, gy - 2, 300, mast=False)
+        for x in range(44, 336):                                      # the hull's reflection on the water
+            col = [y for y in range(SH) if b[y][x] != '.']
+            if not col:
+                continue
+            y0 = max(col) + 1
+            for y in range(y0, min(SH, y0 + 10)):
+                if (x + y + dy) % 3 and speck(x // 3, y, f + 40) > 0.25 + (y - y0) * 0.06:
+                    b[y][x] = 'u' if y < y0 + 3 else 'b'
         for k in range(14):                                           # the wake behind
             put(b, 36 - k * 3, gy + 26 + (k % 2) + dy, 'W' if k < 4 else 'D')
             put(b, 38 - k * 3, gy + 28 - (k % 3), 'q')
