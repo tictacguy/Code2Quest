@@ -6,11 +6,11 @@ The full product spec is long and ambitious. This file says what the game is tod
 
 ## The story so far
 
-At dawn a column of teal light rises from the sea off Saltmere, a fishing island far to the west, and the sky fills with runes. The hero is standing on the dock. The light takes them and they wake in a barley field in Thornwick Vale, a farming valley that has never seen the sea.
+Saltmere is a grey island far out in the western sea, with one lighthouse and one family. The hero grows up there with Mum, Dad and Gran, twenty-five years after Grandpa, Jonas Merrow, was lost. One night a green light comes to the island, and in the morning the hero is the only one left. They take Grandpa's boat, the one they were never to touch, and row east until they reach Thornwick Vale, a farming valley that has never seen the sea.
 
-Chapter 1 is about finding out what happened and earning a place in the Vale:
+Chapter 1 is about finding out what became of Grandpa and earning a place in the Vale:
 
-- **Saltmere**, the prologue: the dock, the surge.
+- **Saltmere**, the prologue: the lighthouse, the night, Grandpa's boat.
 - **Thornwick**, the village: Elder Hal, the inn (The Barley & Bell), Pell's Provisions and Brannock's Forge, the Chapel of the Lantern.
 - **Thornwick Vale**, the overworld, with the Hollow Wood and Vaedris, Lantern of the Deep Roots.
 - **Mudscrap Warren**, a goblin den ruled by Skarrow, King of Scrap, where Ilka is held.

@@ -2,7 +2,7 @@
 [[quest]]
 id = "sunken_archive"
 title = "L'Archivio Sommerso"
-description = "L'anziano Hal crede che l'Archivio Sommerso, a nord del fiume, custodisca il Primo Foglio del Codice, che potrebbe indicare la strada per tornare a Saltmere. La sua porta risponde solo alla runa LUX."
+description = "L'anziano Hal crede che l'Archivio Sommerso, a nord del fiume, custodisca il Primo Foglio del Codice, che potrebbe dirti che fine ha fatto tuo nonno. La sua porta risponde solo alla runa LUX."
 objectives = [
   { id = "light", text = "Trova un modo per risvegliare la porta dell'Archivio" },
   { id = "door", text = "Apri la porta nera" },

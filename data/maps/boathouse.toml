@@ -1,0 +1,35 @@
+# Grandpa's boathouse: his boat under a tarp, which nobody is allowed to touch.
+
+id = "boathouse"
+name = "The Boathouse"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+exit = { at = [0, 0], to = "saltmere", pos = [48, 50] }
+
+grid = '''
+############
+##o#####o###
+#x........0#
+#..lUr.....#
+#.......x..#
+#####_######
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"0" = "barrel"
+"U" = "boat_tarp_c"
+"l" = "boat_tarp_l"
+"r" = "boat_tarp_r"
+"_" = "rug"
+"o" = "window"
+"x" = "crate"
+
+[[signs]]
+at = [4, 3]
+text = ["Grandpa's boat, asleep under its tarp. You were told never to touch it."]
+scene = "launch"
+when = ["flag:take_boat"]

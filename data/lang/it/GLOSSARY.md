@@ -54,7 +54,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | End of Chapter One | Fine del capitolo uno | |
 | First Runes | Prime Rune | |
 | First Codex Leaf | Primo Foglio del Codice | |
-| The Rune Surge | L'Ondata Runica | |
+| The Crossing (era The Rune Surge) | La Traversata | |
 | The Tidewright | il Leggimaree | soprannome di Jonas Merrow, "leggeva le maree come le lettere" |
 | Tidewright's Page I-VI | Pagina del Leggimaree I-VI | |
 | Lantern Stone | Pietra della Lanterna | |
@@ -89,8 +89,9 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 |---|---|---|
 | Elder Hal | Anziano Hal | |
 | Fenn | Fenn | |
-| Gran Ottilie | Nonna Ottilie | |
-| tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Tobin, Pim, Jonas Merrow, Sabra) | invariati | |
+| Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | |
+| The Lighthouse, The Boathouse | Il Faro, Il Casolare della Barca | |
+| tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |

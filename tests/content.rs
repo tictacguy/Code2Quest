@@ -208,6 +208,116 @@ fn every_chest_can_be_reached_on_foot() {
     );
 }
 
+/// The walkable cells of `map` reached on foot from `from`, over steps or not.
+fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i32, i32)> {
+    let m = &c.maps[map];
+    let open = |(x, y): (i32, i32)| {
+        m.tile_at(x, y).is_some_and(|t| {
+            let t = c.tile(t);
+            t.walk && (steps || !t.id.contains("stairs"))
+        })
+    };
+    let mut seen = BTreeSet::from([from]);
+    let mut queue = VecDeque::from([from]);
+    while let Some((x, y)) = queue.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (x + dx, y + dy);
+            if open(n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    seen
+}
+
+#[test]
+fn saltmere_goes_up_and_down_only_by_its_steps() {
+    // The island stands on the levels of data/maps/saltmere.levels: the lighthouse top, Gran's
+    // garden, the low step over the shore, the west hill and the ground. The scarps between
+    // them stop the party (an inner corner or the shade at a foot is a piece of its level, so
+    // it can be walked on); the steps cut into them are the only way up or down.
+    let c = content();
+    let m = &c.maps["saltmere"];
+    let levels: Vec<Vec<char>> = include_str!("../data/maps/saltmere.levels")
+        .lines()
+        .map(|l| l.chars().collect())
+        .collect();
+    let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
+    let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
+    let cells: Vec<(i32, i32)> = (0..m.height)
+        .flat_map(|y| (0..m.width).map(move |x| (x, y)))
+        .collect();
+    for &p in &cells {
+        let t = tile(p);
+        let open = t.id.contains("stairs") || t.id.contains("_in_") || t.id.contains("shade");
+        if t.id.starts_with("scarp_") && !open {
+            assert!(!t.walk, "{} at {p:?} lets the party through", t.id);
+        }
+    }
+    // Without the steps, whatever the party can walk over is on one level.
+    let mut seen = BTreeSet::new();
+    for &p in &cells {
+        if !tile(p).walk || tile(p).id.contains("stairs") || seen.contains(&p) {
+            continue;
+        }
+        let area = on_foot(&c, "saltmere", p, false);
+        let on: BTreeSet<char> = area.iter().map(|&q| level(q)).collect();
+        assert_eq!(on.len(), 1, "from {p:?} the party walks over levels {on:?}");
+        seen.extend(area);
+    }
+    // With them, every place on the lighthouse's own land is reached from its door: all but a
+    // lone scarp piece, and islets with the sea all round.
+    let door = m
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "lighthouse")
+        .unwrap()
+        .at;
+    let front = (door.0, door.1 + 1);
+    let all = on_foot(&c, "saltmere", front, true);
+    let sea = |p: (i32, i32)| matches!(tile(p).id.as_str(), "water" | "sea_rock" | "scarp_surf");
+    let mut land = BTreeSet::from([front]);
+    let mut queue = VecDeque::from([front]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if m.tile_at(n.0, n.1).is_some() && !sea(n) && land.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    let levels_seen: BTreeSet<char> = all.iter().map(|&q| level(q)).collect();
+    assert!(
+        levels_seen.len() > 2,
+        "the door reaches only {levels_seen:?}"
+    );
+    for &p in &cells {
+        let t = tile(p);
+        if t.walk && land.contains(&p) && !t.id.starts_with("scarp_") {
+            assert!(
+                all.contains(&p),
+                "{} at {p:?} cannot be reached from the lighthouse",
+                t.id
+            );
+        }
+    }
+}
+
+#[test]
+fn the_demo_village_is_thornwick_and_the_demo_field_the_vale() {
+    // The screenshots and the layout tests stand in the village with the most people, not on
+    // the largest town map (Saltmere, the family's island), and in the largest open land.
+    use code2quest::app::{Ctx, demo};
+    for (screen, map) in [("village", "thornwick"), ("field", "vale")] {
+        let app = demo::screen(Ctx::boot(None).unwrap(), screen);
+        assert_eq!(
+            app.session.as_ref().unwrap().g.map,
+            map,
+            "the {screen} screen"
+        );
+    }
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
