@@ -1,4 +1,6 @@
-# The lighthouse, ground floor: the family's kitchen and hearth. Round, like the tower.
+# The lighthouse, ground floor: the family's kitchen and hearth. Every floor is the same round
+# room, 15x11, drawn by two big pieces (`lh_living_top` on 7,1 and `lh_living_low` on 7,10);
+# `lh_void` under the wall and outside the circle is what blocks. The way out is 7,10.
 
 id = "lighthouse"
 name = "The Lighthouse"
@@ -6,38 +8,43 @@ kind = "interior"
 region = "Saltmere Isle"
 place = "saltmere"
 music = "saltmere"
-exit = { at = [0, 0], to = "saltmere", pos = [8, 6] }
+exit = { at = [0, 0], to = "saltmere", pos = [10, 9] }
 
 grid = '''
-###############
-####RR&o<oR####
-###.........###
-##..h.T.h....##
-##...........##
-##.C.....x.P.##
-###.........###
-####...._..####
-#######_#######
+KKK#########KKK
+KK#####A#####KK
+K####..&..####K
+##.RR.......=##
+#.............#
+#....hTh....C.#
+#<............#
+#.............#
+##x........P.##
+K##...._....##K
+KK#####Z#####KK
 '''
 
 [legend]
-"#" = "wall_stone"
-"&" = "hearth"
+"K" = "lh_void"
+"#" = "lh_void"
 "." = "floor_wood"
+"A" = "lh_living_top"
+"Z" = "lh_living_low"
+"&" = "lh_hearth"
 "<" = "stairs_wood_up"
+"=" = "sea_chest"
 "C" = "cupboard"
 "P" = "plant"
 "R" = "bookshelf"
 "T" = "table_set"
 "_" = "rug"
 "h" = "chair"
-"o" = "window"
 "x" = "barrel"
 
 [[warps]]
-at = [8, 1]
+at = [1, 6]
 to = "lighthouse_upstairs"
-pos = [3, 7]
+pos = [2, 6]
 
 [[npcs]]
 npc = "mother"
@@ -47,35 +54,40 @@ when = ["!flag:bedtime"]
 
 [[npcs]]
 npc = "gran"
-at = [5, 3]
+at = [3, 7]
 facing = "right"
 when = ["!flag:bedtime"]
 
-# The morning after.
+# The morning after: the table broken, a chair knocked over, the crockery on the floor.
 [[npcs]]
 npc = "mother"
-at = [6, 2]
+at = [5, 7]
 when = ["flag:massacre"]
 
 [[npcs]]
 npc = "father"
-at = [8, 2]
+at = [9, 6]
 when = ["flag:massacre"]
 
 [[patches]]
-at = [6, 3]
-tile = "floor_wood"
+at = [6, 5]
+tile = "table_broken"
 when = ["flag:massacre"]
 
 [[patches]]
-at = [8, 3]
-tile = "floor_wood"
+at = [7, 5]
+tile = "chair_broken"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [8, 6]
+tile = "crockery_broken"
 when = ["flag:massacre"]
 
 [[signs]]
-at = [4, 1]
+at = [3, 3]
 scene = "book"
 
 [[signs]]
-at = [5, 1]
+at = [4, 3]
 scene = "book"

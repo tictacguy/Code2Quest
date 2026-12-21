@@ -187,7 +187,7 @@ say = [
   ["Wait. I haven't looked properly yet."],
   ["Not yet. There's something in here. There has to be."],
 ]
-do = ["warp:lighthouse_upstairs:15:4"]
+do = ["warp:lighthouse_upstairs:10:8"]
 
 [[scene]]
 id = "wardrobe"

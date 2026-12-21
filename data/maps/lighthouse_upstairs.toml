@@ -1,5 +1,7 @@
-# The lighthouse, first floor: four small rooms off a round landing. Yours on the left, then
-# Mum and Dad's, then Gran's, and Grandpa's, locked since before you were born.
+# The lighthouse, first floor: four small rooms off the landing. Yours and Mum and Dad's to the
+# north, Gran's and Grandpa's to the south, his shut since before you were born. The round room
+# is `lh_sleep_top` on 7,1 and `lh_sleep_low` on 7,10 over `lh_void`; the walls between the rooms
+# are `wall_wood`.
 
 id = "lighthouse_upstairs"
 name = "The Lighthouse, upstairs"
@@ -9,101 +11,114 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-####################
-###o###o#o###o##o###
-##b..#b.b#..b#C..b##
-#....#...#...#....##
-#..P.#.h.#.h.#...D##
-##_###_###_####=####
-#.................<#
-##>..........P....##
-####################
+KKK#########KKK
+KK#####A#####KK
+K####P.W..####K
+##b....W.b.b.##
+#.....hW.....=#
+#WWWdWWWWWdWWW#
+#>....___....<#
+#WWWdWWWWWGWWW#
+##b....Wb...C##
+K##...hW...D##K
+KK#####Z#####KK
 '''
 
 [legend]
-"#" = "wall_stone"
+"K" = "lh_void"
+"#" = "lh_void"
 "." = "floor_wood"
+"A" = "lh_sleep_top"
+"Z" = "lh_sleep_low"
+"W" = "wall_wood"
+"d" = "door"
+"G" = "door_gramps"
 "<" = "stairs_wood_up"
 ">" = "stairs_wood_down"
-"=" = "door_shut"
-"C" = "cupboard"
+"=" = "sea_chest"
+"C" = "wardrobe"
 "D" = "desk"
 "P" = "plant"
 "_" = "rug"
 "b" = "bed"
 "h" = "chair"
-"o" = "window"
 
 [[warps]]
-at = [2, 7]
+at = [1, 6]
 to = "lighthouse"
-pos = [8, 2]
+pos = [2, 6]
 
 [[warps]]
-at = [18, 6]
+at = [13, 6]
 to = "lighthouse_attic"
-pos = [2, 3]
+pos = [12, 6]
 
 # Bedtime: everyone else is asleep, and only your bed is free.
 [[patches]]
-at = [6, 2]
+at = [9, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [8, 2]
+at = [11, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [12, 2]
+at = [2, 8]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
-# The morning after, Grandpa's door is broken open. Placeholder: `door`, until a broken one.
+# The morning after, Grandpa's door is broken open.
 [[patches]]
-at = [15, 5]
-tile = "door"
+at = [10, 7]
+tile = "door_gramps_broken"
 when = ["flag:massacre"]
+
+# His clothes, once taken, leave the wardrobe open.
+[[patches]]
+at = [12, 8]
+tile = "wardrobe_open"
+when = ["flag:grandpa_clothes"]
 
 [[npcs]]
 npc = "gran"
-at = [11, 3]
+at = [4, 9]
 when = ["flag:massacre"]
 
 [[signs]]
-at = [2, 2]
+at = [2, 3]
 text = ["Your bed, made as badly as ever. It's still day."]
 scene = "sleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[signs]]
-at = [15, 5]
+at = [10, 7]
 text = ["Grandpa's door, split down the middle."]
 scene = "grandpa_door"
 when = ["!flag:massacre"]
 
 [[signs]]
-at = [14, 2]
+at = [12, 8]
 text = ["Grandpa's wardrobe, empty now."]
 scene = "wardrobe"
 when = ["flag:massacre", "!flag:grandpa_clothes"]
 
 [[triggers]]
 id = "grandpa_room"
-at = [[15, 4]]
+at = [[10, 8]]
 when = ["flag:massacre"]
 scene = "grandpa_room"
 
 [[triggers]]
 id = "look_again"
-at = [[15, 5]]
+at = [[10, 7]]
 when = ["flag:in_grandpa_room", "!flag:grandpa_clothes"]
 scene = "look_again"
 repeat = true
 
 [[triggers]]
 id = "alone"
-at = [[15, 5]]
+at = [[10, 7]]
 when = ["flag:grandpa_clothes"]
 scene = "alone"

@@ -1,5 +1,4 @@
 # Grandpa's boathouse: his boat under a tarp, which nobody is allowed to touch.
-# Placeholder: `boat` until a boat under its tarp.
 
 id = "boathouse"
 name = "The Boathouse"
@@ -7,13 +6,13 @@ kind = "interior"
 region = "Saltmere Isle"
 place = "saltmere"
 music = "saltmere"
-exit = { at = [0, 0], to = "saltmere", pos = [18, 11] }
+exit = { at = [0, 0], to = "saltmere", pos = [25, 11] }
 
 grid = '''
 ############
 ##o#####o###
 #x........0#
-#...U......#
+#..lUr.....#
 #.......x..#
 #####_######
 '''
@@ -22,7 +21,9 @@ grid = '''
 "#" = "wall_wood"
 "." = "floor_wood"
 "0" = "barrel"
-"U" = "boat"
+"U" = "boat_tarp_c"
+"l" = "boat_tarp_l"
+"r" = "boat_tarp_r"
 "_" = "rug"
 "o" = "window"
 "x" = "crate"

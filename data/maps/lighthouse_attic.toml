@@ -1,4 +1,6 @@
-# The lighthouse attic, under the lamp: crates nobody has opened in years, and dust.
+# The lighthouse attic, under the lamp: crates nobody has opened in years, furniture under dust
+# sheets, and dust. The round room is `lh_attic_top` on 7,1 and `lh_attic_low` on 7,10 over
+# `lh_void`.
 
 id = "lighthouse_attic"
 name = "The Lighthouse, attic"
@@ -8,24 +10,33 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-##############
-###x0##o##x###
-#<....,.....x#
-##..x.....0.##
-###.........##
-##############
+KKK#########KKK
+K######A######K
+K####..D.x####K
+##x0.......D.##
+#.............#
+#x...,,.......#
+#............>#
+#0........=...#
+##..D.......x##
+K##....x.0..##K
+KK#####Z#####KK
 '''
 
 [legend]
-"#" = "wall_stone"
-"," = "rug"
+"K" = "lh_void"
+"#" = "lh_void"
 "." = "floor_wood"
+"A" = "lh_attic_top"
+"Z" = "lh_attic_low"
+">" = "stairs_wood_down"
+"," = "rug"
 "0" = "barrel"
-"<" = "stairs_wood_down"
-"o" = "window"
+"=" = "sea_chest"
+"D" = "dust_sheet"
 "x" = "crate"
 
 [[warps]]
-at = [1, 2]
+at = [13, 6]
 to = "lighthouse_upstairs"
-pos = [17, 6]
+pos = [12, 6]

@@ -280,7 +280,7 @@ fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Sky) {
 #[test]
 fn no_light_follows_the_party_outdoors() {
     for hour in [20, 22, 5] {
-        let ((here, light), (away, _)) = (saltmere(4, 4, hour), saltmere(10, 6, hour));
+        let ((here, light), (away, _)) = (saltmere(4, 4, hour), saltmere(16, 7, hour));
         assert_ne!(light, Sky::DAY, "{hour}:00 is after dark");
         // The same picture with the party here or across the map, apart from the party.
         let differ = (0..here.height)

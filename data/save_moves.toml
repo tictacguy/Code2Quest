@@ -9,4 +9,4 @@ layout = 2
 [[move]]
 map = "saltmere"
 from = [0, 0, 21, 13]
-to = [8, 6]
+to = [10, 9]

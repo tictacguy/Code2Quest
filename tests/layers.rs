@@ -33,9 +33,9 @@ fn walkable_tiles_over_water_are_floors() {
 #[test]
 fn docks_are_never_sorted_with_people() {
     // A dock is ground, not a thing: walking along one, the plank ahead used to be drawn over
-    // the hero's feet. Saltmere's broken jetty runs out to sea from the boathouse.
+    // the hero's feet. Saltmere's broken jetty runs out to sea from the cove.
     let mut app = app();
-    app.warp("saltmere", 25, 11);
+    app.warp("saltmere", 29, 12);
     let s = app.session.as_ref().unwrap();
     assert_eq!(s.field.map_id, "saltmere");
     let painter = Painter::new(&app.ctx.art, &app.ctx.content, &s.field, 0);
@@ -100,9 +100,9 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
 
     // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
     let m = c.map("lighthouse_upstairs");
-    assert_eq!(c.tile(m.tile_at(15, 5).unwrap()).id, "door_shut");
+    assert_eq!(c.tile(m.tile_at(10, 7).unwrap()).id, "door_gramps");
     assert!(
-        !c.walk_at(|x, y| m.tile_at(x, y), 15, 5),
+        !c.walk_at(|x, y| m.tile_at(x, y), 10, 7),
         "a shut door is not a way in"
     );
 }
