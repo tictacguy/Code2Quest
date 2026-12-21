@@ -48,20 +48,20 @@ def speck(x, y, seed):
     return (v ^ (v >> 16)) / 0xffffffff
 
 
-def earth_face():
-    """Soil in layers under the grass, 64x16, wrapping sideways: lit toward the top, bands of
-    darker earth, pebbles, a root or two hanging, the foot in shade."""
+def earth_face(h=16):
+    """Soil in layers under the grass, 64 wide and `h` high, wrapping sideways: lit toward the
+    top, bands of darker earth, pebbles, a root or two hanging, the foot in shade."""
     tex = PNoise(64, 8, 41)
     band = PNoise(64, 16, 42)
-    g = grid(64, 16)
-    for y in range(16):
+    g = grid(64, h)
+    for y in range(h):
         for x in range(64):
-            v = 0.95 - y / 20 + (tex(x, y * 2) - 0.5) * 0.35
+            v = 0.95 - y / (h * 1.25) + (tex(x, y * 2) - 0.5) * 0.35
             stratum = (y + band(x, 0) * 5) % 5
             if stratum < 0.9:
                 v -= 0.25                                             # a darker layer
             g[y][x] = scenery_ramp(v, x, y, [0.25, 0.45, 0.65, 0.85], 'uUzXZ')
-            if speck(x, y, 43) > 0.975 and 4 < y < 14:
+            if speck(x, y, 43) > 0.975 and 4 < y < h - 2:
                 g[y][x] = 'u'                                         # a pebble, lit on top
                 if y > 0 and speck(x, y, 44) > 0.4:
                     g[y - 1][x] = 'Z'
@@ -70,20 +70,23 @@ def earth_face():
             for y in range(3, 3 + int(speck(x, 1, 45) * 6)):
                 g[y][x] = 'u'
     for x in range(64):
-        g[15][x] = 'u' if speck(x, 15, 46) > 0.3 else 'K'             # the crease at its foot
+        g[h - 1][x] = 'u' if speck(x, 15, 46) > 0.3 else 'K'          # the crease at its foot
         if bayer(x, 14) < 0.5:
-            g[14][x] = 'U' if g[14][x] in 'zXZ' else g[14][x]
+            g[h - 2][x] = 'U' if g[h - 2][x] in 'zXZ' else g[h - 2][x]
     return g
 
 
-def rock_face():
-    """The cliff's stones at one tile high, 64x16, wrapping sideways: the story's rock texture."""
+def rock_face(h=16):
+    """The cliff's stones, 64 wide and `h` high (one course a tile), wrapping sideways: the
+    title's dark rock, lit on the top left."""
     items = [(4, 2, 9, 17), (15, 5, 7, 17), (26, 1, 9, 17), (38, 4, 8, 17), (50, 2, 9, 17), (60, 6, 6, 17)]
+    if h > 16:                                                        # a second course, set between the first's
+        items += [(10, 17, 9, 33), (22, 20, 7, 33), (33, 16, 9, 33), (45, 19, 8, 33), (56, 17, 8, 33)]
     items = [(cx + k * 64, ty, hw, bot) for k in (-1, 0, 1) for cx, ty, hw, bot in items]
-    g, _ = scenery.rocks_textured(64, 16, items, 47, light=(-0.6, -0.8), ramp='m1234', cracks=8)
-    g = [[c if c != '.' else 'm' for c in r] for r in g]
+    g, _ = scenery.rocks_textured(64, h, items, 47, light=(-0.6, -0.8), ramp='Km123', cracks=8)
+    g = [[c if c != '.' else 'K' for c in r] for r in g]
     for x in range(64):
-        g[15][x] = 'm' if speck(x, 15, 48) > 0.3 else 'K'
+        g[h - 1][x] = 'm' if speck(x, 15, 48) > 0.3 else 'K'
     return g
 
 
@@ -97,10 +100,11 @@ def scenery_ramp(v, x, y, stops, keys, dither=0.06):
 
 FACES = {'earth': earth_face, 'rock': rock_face}
 # A rim's colours across its depth, from its outer edge in, by the way it faces: west lit, east
-# in shade, north seen from above. The last is where the grass meets it.
-RIM = {'earth': {'w': 'uUzXXZ', 'e': 'uuUUzz', 'n': 'uUzzXX'},
-       'rock': {'w': '123445', 'e': '112233', 'n': '123344'}}
-DARKER = {'Z': 'X', 'X': 'z', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'm'}
+# in shade, north seen from above. A dark edge where it drops, the body, then the light lip
+# where the grass meets it.
+RIM = {'earth': {'w': 'KuUUzzXXZ', 'e': 'KuuUUzzzX', 'n': 'KuzXZ'},
+       'rock': {'w': 'Km1122334', 'e': 'Kmm111223', 'n': 'Km234'}}
+DARKER = {'Z': 'X', 'X': 'z', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'K', 'K': 'K'}
 
 
 def band_key(skin, side, d, width, x, y):
@@ -110,7 +114,7 @@ def band_key(skin, side, d, width, x, y):
     k = ramp[min(len(ramp) - 1, d * len(ramp) // max(1, width))]
     if 0 < d < width - 1 and speck(x, y, 55) > 0.8:
         k = DARKER[k]                                                 # grain, a stone, a root
-    if d >= width - 2 and speck(x * 3 + d, y, 56) > (0.55 if d == width - 1 else 0.8):
+    if d == width - 1 and speck(x * 3 + d, y, 56) > 0.6:
         k = 'I' if speck(x, y, 57) > 0.4 else 'i'                     # a blade of the grass over it
     return k
 
@@ -125,18 +129,80 @@ def lip(g, x, y_top, seed):
             g[y_top + 2][x] = 'i'
 
 
-def face(skin):
-    g = [r[:] for r in FACES[skin]()]
-    for x in range(64):                                               # the level's grass, lipping over
-        g[0][x] = 'j' if speck(x, 0, 50) > 0.25 else 'I'
-        lip(g, x, 1, 51)
+def face(skin, rows=1):
+    g = [r[:] for r in FACES[skin](16 * rows)]
+    hang = PNoise(64, 8, 52)
+    for x in range(64):                                               # the level's grass, hanging over in clumps
+        n = 1 + int(hang(x, 0) * 5) if skin == 'earth' else 1
+        for y in range(n):
+            g[y][x] = 'J' if y == 0 and speck(x, 0, 50) > 0.3 else 'j' if y < n - 1 else 'I'
+        lip(g, x, n, 51)
+        if skin == 'earth' and speck(x, 3, 53) > 0.93:
+            for y in range(n, min(16 * rows - 3, n + 3 + int(speck(x, 4, 53) * 5))):
+                g[y][x] = 'I' if y % 2 else 'i'                       # a blade or a root hanging down
     return g
 
 
+def feature(g, skin, kind, cx, y0, y1):
+    """One detail on a face, kept inside the middle of its 16-pixel segment (cx - 4 .. cx + 4)
+    so a cell showing another variant beside it never shows a seam."""
+    def put(x, y, c):
+        if y0 <= y < y1 and cx - 4 <= x <= cx + 4:
+            g[y][x] = c
+    my = (y0 + y1) // 2
+    if kind == 'stone':                                               # a stone in the bank (earth) or a boulder's boss (rock)
+        lit, mid, dk = ('4', '3', '2') if skin == 'earth' else ('3', '2', '1')
+        for y in range(my - 3, my + 3):
+            for x in range(cx - 3, cx + 4):
+                if ((x - cx) / 3.5) ** 2 + ((y - my) / 3) ** 2 < 1:
+                    u = (x - cx) - (y - my)
+                    put(x, y, lit if u < -1 else mid if u < 2 else dk)
+        for x in range(cx - 2, cx + 3):
+            put(x, my + 3, 'K')
+    elif kind == 'roots':                                             # roots, or a crack with a lit edge
+        for k, dx in enumerate((-2, 0, 2)):
+            for y in range(y0 + 3, y0 + 7 + k * 2):
+                put(cx + dx + (1 if y % 3 == 0 else 0), y, 'u' if skin == 'earth' else 'K')
+                if skin == 'rock':
+                    put(cx + dx - 1 + (1 if y % 3 == 0 else 0), y, '3')
+    elif kind == 'hollow':                                            # a burrow, or a dark hollow in the rock
+        for y in range(my - 2, my + 3):
+            for x in range(cx - 3, cx + 4):
+                if ((x - cx) / 3.5) ** 2 + ((y - my) / 2.5) ** 2 < 1:
+                    put(x, y, 'K')
+        for x in range(cx - 3, cx + 4):
+            put(x, my + 3, 'Z' if skin == 'earth' else '2')          # its lit lower lip
+    elif kind == 'tuft':                                              # a fern, or sea pinks in a joint
+        for k, dx in enumerate((-3, -1, 1, 3)):
+            for i in range(3 + k % 2):
+                put(cx + dx + (i if dx > 0 else -i) // 2, my + 2 - i, 'G' if i < 2 else 'h')
+        if skin == 'rock':
+            put(cx - 1, my - 2, 'P'); put(cx + 1, my - 3, 'v'); put(cx + 2, my - 2, 'P')
+
+
+VARIANTS = {'earth': (('stone', 'roots', None, 'hollow'), (None, 'tuft', 'stone', None)),
+            'rock': (('tuft', None, 'roots', 'stone'), ('hollow', 'stone', None, 'tuft'))}
+
+
+def face_frames(skin, rows=1, part=None):
+    """A face's frames: two plain (so most of a long face is plain) and two with a detail in
+    some of its four segments; the engine picks one by place for each cell."""
+    full = face(skin, rows)
+    y0, y1 = (0, 16) if part is None else (0, 16) if part == 'top' else (16, 32)
+    out = []
+    for name, plan in (('base', None), ('plain', None), ('v1', VARIANTS[skin][0]), ('v2', VARIANTS[skin][1])):
+        g = [r[:] for r in full]
+        for seg, kind in enumerate(plan or ()):
+            if kind:
+                feature(g, skin, kind, seg * 16 + 8, max(y0, 5) if y0 == 0 else y0 + 1, y1 - 2)
+        out.append((name, g[y0:y1]))
+    return out
+
+
 def width_at(t, seed):
-    """How wide a rim is at `t` along it (0..15): 4 or 5 pixels, never ruled straight, and the
+    """How wide a rim is at `t` along it (0..15): 9 or 10 pixels, never ruled straight, and the
     same at both ends of the tile so a rim repeats down an edge without a step."""
-    return 6 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
+    return 9 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
 
 
 def rim(skin, piece):
@@ -150,7 +216,7 @@ def rim(skin, piece):
       in_nw, in_ne   an inner corner: the diagonal's small triangle in the tile's corner,
                   meeting the rims of both neighbours."""
     g = grid(16, 16)
-    wn = lambda t: width_at(t, 1) - 1
+    wn = lambda t: width_at(t, 1) - 5                                  # a north edge is seen from above: thin
     ww = lambda t: width_at(t, 2)
     we = lambda t: width_at(t, 3)
 
@@ -193,7 +259,7 @@ def rim(skin, piece):
     return g
 
 
-def slope_key(skin, side, t, v, x, y):
+def slope_key(skin, side, t, v, x, y, depth=16):
     """The colour of a face running on the diagonal, `t` pixels down from its top edge (1..16)
     and `v` along it: the same stones (or layers of soil) as the face, lit on the west side,
     in shade on the east, repeating every 16 pixels both ways so the pieces of a run join."""
@@ -204,26 +270,28 @@ def slope_key(skin, side, t, v, x, y):
         stone = along // 8
         ct, cv = t % 5, along % 8
         if ct == 4 or cv == 7:
-            return 'm' if speck(stone, course, 85) > 0.25 else '1'    # the joints
-        tone = 0.5 + (speck(stone, course, 81) - 0.5) * 0.45 + (0.12 if lit else -0.22) - t / 45
+            return 'K' if speck(stone, course, 85) > 0.25 else 'm'    # the joints
+        tone = 0.5 + (speck(stone, course, 81) - 0.5) * 0.45 + (0.12 if lit else -0.22) - t / (45 * depth / 16)
         tone += 0.22 if ct == 0 else 0.08 if ct == 1 else -0.1 if ct == 3 else 0
         tone += 0.08 if cv == 0 and lit else -0.08 if cv == 6 else 0
-        return scenery_ramp(tone, x, y, [0.2, 0.42, 0.64, 0.86], '12345')
+        return scenery_ramp(tone, x, y, [0.2, 0.42, 0.64, 0.86], 'm1234')
     stratum = (t + speck(v // 4, 0, 82) * 3) % 5
-    tone = 1.0 - t / 18 + (0.2 if lit else -0.1) - (0.25 if stratum < 0.9 else 0)
+    tone = 1.0 - t / (18 * depth / 16) + (0.2 if lit else -0.1) - (0.25 if stratum < 0.9 else 0)
     k = scenery_ramp(tone, x, y, [0.25, 0.45, 0.65, 0.85], 'uUzXZ')
     if speck(x, y, 83) > 0.97:
         k = 'u'                                                       # a pebble
     return k
 
 
-def diagonal(skin, side, part):
+def diagonal(skin, side, part, rows=1):
     """A level's south corner cut on the diagonal, lit on the west side ('w'), in shade on the
     east ('e'). `rim`: on the level's corner cell, the rim along the diagonal and the top of the
     face under it; `foot`: on the face's end cell, the rest of the face down to its foot, the
     lower ground (transparent) below; `inner`: on the level cell beside the corner, the end of
     the rim spilling over into it. A level edge stepping one cell at a time down a diagonal
-    draws as one straight sloping face."""
+    draws as one straight sloping face. A face two rows high (`rows` 2) has `mid`, all face, on
+    the row between the corner and the foot. On the east side the face's shade falls on the
+    ground under its foot."""
     g = grid(16, 16)
     for y in range(16):
         for x in range(16):
@@ -244,12 +312,17 @@ def diagonal(skin, side, part):
                     g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
                 elif d < 0:
                     g[y][x] = slope_key(skin, side, y - xx, (xx + y) % 16, x, y)
+            elif part == 'mid':
+                g[y][x] = slope_key(skin, side, 16 + y - xx, (xx + y) % 16, x, y, 32)
             else:
-                t = 16 + y - xx
-                if t <= 16:
-                    g[y][x] = slope_key(skin, side, t, (xx + y) % 16, x, y)
-                    if t >= 16:
+                top = 16 * rows
+                t = top + y - xx
+                if t <= top:
+                    g[y][x] = slope_key(skin, side, t, (xx + y) % 16, x, y, top)
+                    if t >= top:
                         g[y][x] = 'K' if speck(x, y, 84) > 0.3 else ('u' if skin == 'earth' else 'm')   # its foot
+                elif side == 'e' and bayer(x, y) < 1.0 - (t - top) * 0.22:
+                    g[y][x] = 'i' if t - top < 3 else 'I'             # its shade on the grass
     return g
 
 
@@ -272,7 +345,7 @@ def stairs(skin, cheeks):
     the face on the `cheeks` sides ('l', 'r')."""
     src = face(skin)
     g = grid(16, 16)
-    tread, riser, edge = ('nU', 'u', 'X') if skin == 'earth' else ('43', '2', '5')
+    tread, riser, edge = ('nU', 'u', 'X') if skin == 'earth' else ('32', '1', '4')
     for y in range(16):
         for x in range(16):
             cheek = ('l' in cheeks and x < 3) or ('r' in cheeks and x > 12)
@@ -288,6 +361,17 @@ def stairs(skin, cheeks):
                 if skin == 'earth' and k == 2 and x % 7 == 3:
                     c = 'K'                                           # the pegs that hold the logs
             g[y][x] = c
+    return g
+
+
+def shade_e():
+    """The shade an east rim casts on the grass of the cell east of it: dither down its west
+    side, a floor, walkable."""
+    g = grid(16, 16)
+    for y in range(16):
+        for x in range(5):
+            if bayer(x, y) < 0.95 - x * 0.22:
+                g[y][x] = 'i' if x < 2 else 'I'
     return g
 
 
@@ -307,7 +391,9 @@ def shade(sand=False):
 def pieces(skin):
     s = f'scarp_{skin}_'
     return [
-        (s + 's', 64, 16, face(skin), 'The face under a level, 64 wide, drawn by world pixel (ground).'),
+        (s + 's', 64, 16, face_frames(skin), 'The face under a level, 64 wide, drawn by world pixel (ground); four frames picked by place, two with details.'),
+        (s + 's_tall', 64, 16, face_frames(skin, 2, 'top'), "A face two rows high: its top row, the level's grass lipping over (ground)."),
+        (s + 's_low', 64, 16, face_frames(skin, 2, 'low'), 'A face two rows high: its bottom row, down to its foot (ground).'),
         (s + 'n', 16, 16, rim(skin, 'n'), "The level's north rim, over its edge cells."),
         (s + 'w', 16, 16, rim(skin, 'w'), 'Its west rim, lit.'),
         (s + 'e', 16, 16, rim(skin, 'e'), 'Its east rim, in shade.'),
@@ -319,6 +405,10 @@ def pieces(skin):
         (s + 'se_rim', 16, 16, diagonal(skin, 'e', 'rim'), "The level's south-east corner, cut on the diagonal."),
         (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
         (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
+        (s + 'sw_mid', 16, 16, diagonal(skin, 'w', 'mid', 2), "A face two rows high, under a south-west corner: the row between, all face."),
+        (s + 'se_mid', 16, 16, diagonal(skin, 'e', 'mid', 2), "The same under a south-east corner."),
+        (s + 'sw_low', 16, 16, diagonal(skin, 'w', 'foot', 2), "A face two rows high: its south-west end, down to its foot."),
+        (s + 'se_low', 16, 16, diagonal(skin, 'e', 'foot', 2), "A face two rows high: its south-east end."),
         (s + 'sw', 16, 16, diagonal(skin, 'w', 'foot'), "Over the face's west end: the diagonal face down to its foot, the lower ground below."),
         (s + 'se', 16, 16, diagonal(skin, 'e', 'foot'), "Over the face's east end."),
         (s + 'in_sw', 16, 16, crease(skin, 'w'), 'Over a face cell with the level to its west: the shade in the corner.'),
@@ -332,8 +422,10 @@ def pieces(skin):
 def sprites():
     out = [(OUT, sprite_text('scarp_shade', 16, 16, [('base', shade())],
                              'The shade a face casts on the grass of the row under it: a floor, walkable (tools/art/scarps.py).')),
-           (OUT, sprite_text('scarp_shade_sand', 16, 16, [('base', shade(True))], 'The same on sand, lighter.'))]
+           (OUT, sprite_text('scarp_shade_sand', 16, 16, [('base', shade(True))], 'The same on sand, lighter.')),
+           (OUT, sprite_text('scarp_shade_e', 16, 16, [('base', shade_e())], 'The shade an east rim casts on the grass east of it: a floor, walkable.'))]
     for skin in SKINS:
         for name, w, h, g, note in pieces(skin):
-            out.append((OUT, sprite_text(name, w, h, [('base', g)], note + ' (tools/art/scarps.py)')))
+            frames = g if isinstance(g[0], tuple) else [('base', g)]
+            out.append((OUT, sprite_text(name, w, h, frames, note + ' (tools/art/scarps.py)')))
     return out

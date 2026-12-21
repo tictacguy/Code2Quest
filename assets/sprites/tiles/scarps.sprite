@@ -1,20 +1,71 @@
-# The face under a level, 64 wide, drawn by world pixel (ground). (tools/art/scarps.py)
+# The face under a level, 64 wide, drawn by world pixel (ground); four frames picked by place, two with details. (tools/art/scarps.py)
 sprite scarp_earth_s
 size 64 16
 frame base
-jjjjjjjjjIjjIjIjjjIIjjIjjjjjjIIjjjjjjjIjjjjjjjIjjjjjjjjjjIjjjjjI
-JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
-IIIIXZXXIIXIIIIIIIIIIIIIIIIZIIIZIIIIIIXIIIIZIIIIIXXIIIIXIXIIXzzz
-ZiZizuzXZiZXZXiuZZZXiZZuZZiZiuuZZZuZZXZXiXXXiiXXXuXiiXXXzUzizXZX
-XXXXXXXXzzzXXXXZXZXZXXXuXXXzzuzzzzuzzzzzUzUzUUUUZuUUUUUzzzzXXXXX
-XXXXXXXXXXXzzzzzzzzzzzzuzzXXXuXXXXuXXZXXXXXzXzzzuuzzzzXzuzXXXXZX
-XXZXzuzzzzzXzXXXXXXXXXXuXXzXzuzzuXzXzuzXXXzzzzzzuuzzzzzXzXzXXXuX
-zUuzzzzzzzzzzzXzXXXzXzXuXzXzzuzzzzzzzzXXXXXzzzzUzuzzzzXXXXXXXUzU
-zzzzuuuzUUUzzzzzzzzzzzzzzzzzUzUUUUUzzzzXzzzzzzUUUUUzzzzXUUUUUzzz
-zzzzzUzUuuuUzzzzzzzzzzzzzzzuuuuuuuuuUuUUUUUUUuZuuuuuUUUzXzXzzzzz
-zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUzUUuUUUUUUzzzzzzzzzzz
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
+IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
+jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
+IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
+ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzXXXXXXXUzU
+zzzzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
+zzzzzUzUuuuUzzzzzzzzzIzzzzzuuuuuuuuuUuUUUUUUIuZuuuuuUUUzXzXzzzzz
+zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUziUuUUUUUUzzzzzzzzzzz
 zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzzUUUUUUuUUzzzzzzzzzzzz
 uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUUuUUUUUUuuuuuUUUZzUzUzUuuu
+UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
+UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame plain
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
+IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
+jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
+IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
+ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzXXXXXXXUzU
+zzzzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
+zzzzzUzUuuuUzzzzzzzzzIzzzzzuuuuuuuuuUuUUUUUUIuZuuuuuUUUzXzXzzzzz
+zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUziUuUUUUUUzzzzzzzzzzz
+zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzzUUUUUUuUUzzzzzzzzzzzz
+uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUUuUUUUUUuuuuuUUUZzUzUzUuuu
+UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
+UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame v1
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
+IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
+jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
+IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
+ziuzzz33222zzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzKKKKKXXUzU
+zzzzu4333222zzzzzzzzziuzuzuzUzUUUUUzzzzXzzzzizUUUUUzzKKKKKKKUzzz
+zzzzz4433322zzzzzzzzzIzuzuzuuuuuuuuuUuUUUUUUIuZuuuuuUKKKKKKKzzzz
+zzzzU4443332uuuUuUuUuUuUuUuzUUUUUUUUUzUzzzUziUuUUUUUUKKKKKKKzzzz
+zzzUzU44433UUUzUzzzzzzuzuzuUUUUuUUUUUUzUzzzUUUUUUuUUzzKKKKKzzzzz
+uuuUUUKKKKKUUUUUUUUUUUUUUuUuUUuuuuuUUUUuUUUUUUuuuuuUUZZZZZZZUuuu
+UUUUuuuuUuUUUUUUUUUuUUUUuUuUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
+UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame v2
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
+IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
+jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
+IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
+ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzz33222zIzzUzuzzzzXXXXXXXUzU
+zzzzuuuzUUUzzzzzzzzzzhzzzzzzhzUUUUUzz4333222izUUUUUzzzzXUUUUUzzz
+zzzzzUzUuuuUzzzzzzzzhIhzzzhuhuuuuuuuU4433322IuZuuuuuUUUzXzXzzzzz
+zzzzUUUUUUUuuuuUuUuUGUGUuGUGUUUUUUUUU4443332iUuUUUUUUzzzzzzzzzzz
+zzzUzUUUUUUUUUzUzzzzzGzGzGzGUUUuUUUUUU44433UUUUUUuUUzzzzzzzzzzzz
+uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUKKKKKUUUuuuuuUUUZzUzUzUuuu
 UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
 UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
 uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
@@ -23,13 +74,13 @@ uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
 sprite scarp_earth_n
 size 16 16
 frame base
+KKKKKKKKKKKKKKKK
 uuuuuuuuuuuuuuuu
-UUUuUUuUUUuUUUUU
 UzzzzUzUzzUzzzzz
-zzzzzUIzUzUUzzzU
-IXXXXXIiIiXIiIXz
-XiIIIjJJjJJJJJJX
-JJJJJ..........j
+XXXXXXIiIXiIXXIz
+IZZZiJjJJJjJJJJZ
+jjJJJ..........J
+................
 ................
 ................
 ................
@@ -44,101 +95,101 @@ JJJJJ..........j
 sprite scarp_earth_w
 size 16 16
 frame base
-uuUUzzZJ........
-uuUUXXIj........
-uuUzXzIJ........
-uUzXiIJ.........
-uUzXXij.........
-uUUXIIJ.........
-uUUXXZJ.........
-uUUzXiJ.........
-uUUXiZj.........
-uUzzXZj.........
-uUzXXIJ.........
-uUzXXij.........
-uuUzXXIJ........
-uuuzzXZj........
-uuUzXXij........
-uuuzXXij........
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUzzXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzzzziJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXziJ......
+KKuUUzzXXZJ.....
+KKuUuzzzXZj.....
+KKuUUzzzzZJ.....
+KKuUUzUXXZJ.....
 
 # Its east rim, in shade. (tools/art/scarps.py)
 sprite scarp_earth_e
 size 16 16
 frame base
-.........JIzUUuu
-.........JIzUUuu
-.........JiiUUuu
-.........JzUUUuu
-.........JzIUUuu
-.........JzzUuuu
-.........JziUUuu
-.........jzzUUuu
-.........JzzUUuu
-.........JzzUUuu
-........JIzUUuuu
-........Jzzuuuuu
-........JIiUUuuu
-........JzzUUuuu
-........JIzUUuuu
-........jzUUUuuu
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
 
 # The outer corner, north-west, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_earth_nw
 size 16 16
 frame base
-...............u
-..............uU
-.............uUz
-............uUzU
-...........uUzXz
-..........uUzUzX
-.........uUzXXZj
-........uUzXXIJ.
-.......uUzXXZJ..
-......uuuXziJ...
-.....uuUUzZJ....
-....uuUUzXX.....
-...uuUzXIIJ.....
-..uuuzzzIj......
-.uuUzXXiJ.......
-uuuzzXij........
+...............K
+..............Ku
+.............Kuz
+............KKuU
+...........Kuuzz
+..........KKuUzZ
+.........KuuzXXj
+........KKuUzIJ.
+.......KuuUzXI..
+......KuuUUXZJ..
+.....KuUuzzIJ...
+....KuuuzzXX....
+...KuUUzzXiJ....
+..KuuUzUXij.....
+.KKUUzzzXJ......
+KKuUzzzXI.......
 
 # The outer corner, north-east, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_earth_ne
 size 16 16
 frame base
-u...............
-Uu..............
-UUu.............
-zzUu............
-IzUUu...........
-XXUzUu..........
-JXizUUu.........
-.JXzzzUu........
-..JiizUUu.......
-...JXzzUuu......
-....JIzzuUu.....
-.....JXUzUUu....
-......jizUuuu...
-.......jXzzUuu..
-........JIzUUuu.
-.........jXzzUuu
+K...............
+uK..............
+UuK.............
+XuKK............
+zzUKK...........
+ZXUuKK..........
+JZUzUKK.........
+.JZzzuKK........
+..JizzuKK.......
+...IXzzuKK......
+...JzXzzuKK.....
+....jzXUuuKK....
+.....JIXUUuuK...
+......ZUXUuuuK..
+......JzUUUUuuK.
+.......jZzzUuuuK
 
 # An inner corner on the north side: the diagonal meeting a north rim and a west rim. (tools/art/scarps.py)
 sprite scarp_earth_in_nw
 size 16 16
 frame base
-uUzUzXJ.........
-uzzzXJ..........
+KuUzXJ..........
+KUzzZJ..........
+uuzXX...........
 uzXXJ...........
-zXXJ............
-XXIJ............
-XiJ.............
-ZJ..............
+UzXiJ...........
+zXzJ............
+zXZ.............
+XZJ.............
+XJ..............
+IJ..............
 J...............
-................
-................
-................
 ................
 ................
 ................
@@ -149,17 +200,17 @@ J...............
 sprite scarp_earth_in_ne
 size 16 16
 frame base
-.........JIXUzuu
-..........JIXUzu
-...........JIXUU
-............jzzu
-............JzzU
-.............JXz
-..............Jz
-...............j
-................
-................
-................
+..........JZzzuK
+..........JIXUuK
+...........ZzzUu
+...........JXzzu
+...........JzzzU
+............JUzU
+.............ZUU
+.............JIz
+..............jU
+..............JX
+...............J
 ................
 ................
 ................
@@ -192,21 +243,21 @@ sprite scarp_earth_se
 size 16 16
 frame base
 XXuUzzzuUuuUuuuK
-uXzzzzUuUUUuuuu.
-XXzuzzUUUUuuuu..
-XUzzzuUUUuuuK...
-uzzzuUuUuuuK....
-zzzUuUUuuuK.....
-zuUuUUuuuK......
-UUUUUuuuK.......
-UUuUuuuu........
-UUUuuuu.........
-UUuuuu..........
-Uuuuu...........
-uuuu............
-uuK.............
-uK..............
-u...............
+uXzzzzUuUUUuuuui
+XXzuzzUUUUuuuui.
+XUzzzuUUUuuuKi..
+uzzzuUuUuuuKiiI.
+zzzUuUUuuuKi.I..
+zuUuUUuuuKi.I...
+UUUUUuuuKi......
+UUuUuuuuiiI.....
+UUUuuuui.I......
+UUuuuui.I.......
+Uuuuui..........
+uuuuiiI.........
+uuKi.I..........
+uKi.I...........
+ui..............
 
 # Over a face cell with the level to its west: the shade in the corner. (tools/art/scarps.py)
 sprite scarp_earth_in_sw
@@ -254,16 +305,16 @@ frame base
 sprite scarp_earth_stairs
 size 16 16
 frame base
-jIKUUUUUUUUUUKjj
+JjKUUUUUUUUUUKJJ
 jjKKuuuuuuKuuKjj
-IIKuuuuuuuuuuKII
-ZZKnnXnXnnnnnKZZ
-XXKUUUUUUUUUUKzz
-zzKKuuuuuuKuuKXX
-XXKuuuuuuuuuuKXz
-zXKXnnnnnXnXXKzz
-zzKUUUUUUUUUUKzz
-zzKKuuuuuuKuuKuU
+IIKuuuuuuuuuuKjj
+IJKnnXnXnnnnnKII
+iIKUUUUUUUUUUKJJ
+IzKKuuuuuuKuuKII
+iXKuuuuuuuuuuKXz
+IXKXnnnnnXnXXKzz
+izKUUUUUUUUUUKzz
+IzKKuuuuuuKuuKuU
 UuKuuuuuuuuuuKUU
 zzKnnnXnnnXnnKUU
 UUKUUUUUUUUUUKUU
@@ -275,16 +326,16 @@ KuKnnnnXnnnnnKuu
 sprite scarp_earth_stairs_l
 size 16 16
 frame base
-jIKUUUUUUUUUUUUU
+JjKUUUUUUUUUUUUU
 jjKKuuuuuuKuuuuu
 IIKuuuuuuuuuuuuu
-ZZKnnXnXnnnnnXnn
-XXKUUUUUUUUUUUUU
-zzKKuuuuuuKuuuuu
-XXKuuuuuuuuuuuuu
-zXKXnnnnnXnXXnnX
-zzKUUUUUUUUUUUUU
-zzKKuuuuuuKuuuuu
+IJKnnXnXnnnnnXnn
+iIKUUUUUUUUUUUUU
+IzKKuuuuuuKuuuuu
+iXKuuuuuuuuuuuuu
+IXKXnnnnnXnXXnnX
+izKUUUUUUUUUUUUU
+IzKKuuuuuuKuuuuu
 UuKuuuuuuuuuuuuu
 zzKnnnXnnnXnnXnn
 UUKUUUUUUUUUUUUU
@@ -296,12 +347,12 @@ KuKnnnnXnnnnnnXn
 sprite scarp_earth_stairs_r
 size 16 16
 frame base
-UUUUUUUUUUUUUKjj
+UUUUUUUUUUUUUKJJ
 uuuKuuuuuuKuuKjj
-uuuuuuuuuuuuuKII
-XnnnnXnXnnnnnKZZ
-UUUUUUUUUUUUUKzz
-uuuKuuuuuuKuuKXX
+uuuuuuuuuuuuuKjj
+XnnnnXnXnnnnnKII
+UUUUUUUUUUUUUKJJ
+uuuKuuuuuuKuuKII
 uuuuuuuuuuuuuKXz
 XnnXnnnnnXnXXKzz
 UUUUUUUUUUUUUKzz
@@ -313,38 +364,89 @@ uuuKuuuuuuKuuKuU
 uuuuuuuuuuuuuKuu
 nnnnnnnXnnnnnKuu
 
-# The face under a level, 64 wide, drawn by world pixel (ground). (tools/art/scarps.py)
+# The face under a level, 64 wide, drawn by world pixel (ground); four frames picked by place, two with details. (tools/art/scarps.py)
 sprite scarp_rock_s
 size 64 16
 frame base
-jjjjjjjjjIjjIjIjjjIIjjIjjjjjjIIjjjjjjjIjjjjjjjIjjjjjjjjjjIjjjjjI
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
 JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
-IIII444gIImIIIIIIIIIIIIIIIIGIIImIIIIIImIIIImIIIIIg4IIIImImIImmmm
-4i4i43332immmmimmmmmimG444igigmmmmmmm4gGimmmii44444iiggGmmmimmmm
-4444333322mmmmmmmmmmm44433334gGGmmm4G44g4gmmmg444443322gmmmmmmG4
-4444m23332Gmmg4gGgmm4443333332ggmmG444344gGm44444443332gGmmm4mg4
-4444m33333gmgg44g3GG4433343322ggggg433343ggm444444332211gm4444g4
-44444m3332gmg43223gg43433332221g1m433333322m444444332211mm444m44
-44m434m2222m4322211g333433222111m4333333222m444443332211m4333m44
-4m4334m322m43322211g333333322121m333323222m4444443422111m3333m44
-4m3434m222m4332211m333333323m11m3323222222m444333332211m4433m444
-4m3333m22m43322111m3333332222m1m2322222221m333433332211m3332m343
-4m2223m11m33221111m32323222113mm2222221111m33333332211mm2222m333
-m222112mmm3221111mm2222222211mmm222221111mm333333212111m3222m332
-m21111mmmm221111mmm21221221m1mmm22111111mmm32323222111mm2221m222
+IIII333gIIKIIIIIIIIIIIIIIIIGIIIKIIIIIIKIIIIKIIIIIg3IIIIKIKIIKKKK
+3i3i32221iKKKKiKKKKKiKG333igigKKKKKKK3gGiKKKii33333iiggGKKKiKKKK
+3333222211KKKKKKKKKKK33322223gGGKKK3G33g3gKKKg333332211gKKKKKKG3
+3333K12221GKKg3gGgKK3332222221ggKKG333233gGK33333332221gGKKK3Kg3
+3333K22222gKgg33g2GG3322232211ggggg322232ggK3333332211mmgK3333g3
+33333K2221gKg32112gg3232222111mgmK322222211K3333332211mmKK333K33
+33K323K1111K32111mmg222322111mmmK3222222111K3333322211mmK3222K33
+3K3223K211K322111mmg222222211m1mK222212111K3333332311mmmK2222K33
+3K2323K111K32211mmK222222212KmmK2212111111K3332222211mmK3322K333
+3K2222K11K32211mmmK2222221111KmK121111111mK2223222211mmK2221K232
+3K1112KmmK2211mmmmK21212111mm2KK111111mmmmK222222211mmKK1111K222
+K111mm1KKK211mmmmKK11111111mmKKK11111mmmmKK2222221m1mmmK2111K221
+K1mmmmKKKK11mmmmKKK1m11m11mKmKKK11mmmmmmKKK21212111mmmKK111mK111
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame plain
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333gIIKIIIIIIIIIIIIIIIIGIIIKIIIIIIKIIIIKIIIIIg3IIIIKIKIIKKKK
+3i3i32221iKKKKiKKKKKiKG333igigKKKKKKK3gGiKKKii33333iiggGKKKiKKKK
+3333222211KKKKKKKKKKK33322223gGGKKK3G33g3gKKKg333332211gKKKKKKG3
+3333K12221GKKg3gGgKK3332222221ggKKG333233gGK33333332221gGKKK3Kg3
+3333K22222gKgg33g2GG3322232211ggggg322232ggK3333332211mmgK3333g3
+33333K2221gKg32112gg3232222111mgmK322222211K3333332211mmKK333K33
+33K323K1111K32111mmg222322111mmmK3222222111K3333322211mmK3222K33
+3K3223K211K322111mmg222222211m1mK222212111K3333332311mmmK2222K33
+3K2323K111K32211mmK222222212KmmK2212111111K3332222211mmK3322K333
+3K2222K11K32211mmmK2222221111KmK121111111mK2223222211mmK2221K232
+3K1112KmmK2211mmmmK21212111mm2KK111111mmmmK222222211mmKK1111K222
+K111mm1KKK211mmmmKK11111111mmKKK11111mmmmKK2222221m1mmmK2111K221
+K1mmmmKKKK11mmmmKKK1m11m11mKmKKK11mmmmmmKKK21212111mmmKK111mK111
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame v1
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333gIIKIIIIIIIIIIIIIIIIGIIIKIIIIIIKIIIIKIIIIIg3IIIIKIKIIKKKK
+3i3i32221iKKKKiKKKKKiKG333igigKKKKKKK3gGiKKKii33333iiggGKKKiKKKK
+3333222211KKKKKKKKKKK33322223gGGKKK3G33g3gKKKg333332211gKKKKKKG3
+3333K12221GKKg3gGgKK3332222221ggKKG333233gGK33333332221gGKKK3Kg3
+3333K2222vgKgg33g2GG3322232211ggggg322232ggK3333332211mmgK3333g3
+33333K2P21PKg32112gg3232222111mgmK322222211K33333322112211133K33
+33K32hK1111Kh2111mmg222322111mmmK32223K3K3KK33333222132221112K33
+3K32h3h211h3h2111mmg222222211m1mK222213K3K3K33333231133222112K33
+3K23G3G11GKG2211mmK222222212KmmK221213K3K3K33322222113332221K333
+3K222GKG1G3G211mmmK2222221111KmK121113K3K3K2223222211m333221K232
+3K1112KmmK2211mmmmK21212111mm2KK111111mm3K3K22222211mmKKKKK1K222
+K111mm1KKK211mmmmKK11111111mmKKK11111mm3K3K2222221m1mmmK2111K221
+K1mmmmKKKK11mmmmKKK1m11m11mKmKKK11mmmmmmKKK21212111mmmKK111mK111
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame v2
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333gIIKIIIIIIIIIIIIIIIIGIIIKIIIIIIKIIIIKIIIIIg3IIIIKIKIIKKKK
+3i3i32221iKKKKiKKKKKiKG333igigKKKKKKK3gGiKKKii33333iiggGKKKiKKKK
+3333222211KKKKKKKKKKK33322223gGGKKK3G33g3gKKKg333332211gKKKKKKG3
+3333K12221GKKg3gGgKK3332222221ggKKG333233gGK33333332221gGKKK3Kg3
+3333K22222gKgg33g2GG3322232211ggggg322232ggK3333332211mmgv3333g3
+33333KKKKKKKg32112gg3222111111mgmK322222211K3333332211mPKKP33K33
+33K32KKKKKKK32111mmg232221111mmmK3222222111K333332221hmmK322hK33
+3K322KKKKKKK22111mmg233222111m1mK222212111K333333231hmhmK2h2hK33
+3K232KKKKKKK2211mmK223332221KmmK2212111111K333222221GmGK3G2GK333
+3K2222KKKKK2211mmmK2223332211KmK121111111mK2223222211GmG2G2GK232
+3K111222222211mmmmK212KKKKKmm2KK111111mmmmK222222211mmKK1111K222
+K111mm1KKK211mmmmKK11111111mmKKK11111mmmmKK2222221m1mmmK2111K221
+K1mmmmKKKK11mmmmKKK1m11m11mKmKKK11mmmmmmKKK21212111mmmKK111mK111
 mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
 
 # The level's north rim, over its edge cells. (tools/art/scarps.py)
 sprite scarp_rock_n
 size 16 16
 frame base
-1111111111111111
-2221221222122222
-2333323233233333
-333332I323223332
-I44444IiIi4IiI43
-4iIIIjJJjJJJJJJ4
-JJJJJ..........j
+KKKKKKKKKKKKKKKK
+mmmKmmKmmmKmmmmm
+1222212122122222
+333333IiI3iI33I2
+I444iJjJJJjJJJJ4
+jjJJJ..........J
+................
 ................
 ................
 ................
@@ -359,101 +461,101 @@ JJJJJ..........j
 sprite scarp_rock_w
 size 16 16
 frame base
-1122335J........
-112244Ij........
-112343IJ........
-1234iIJ.........
-12344ij.........
-1224IIJ.........
-122445J.........
-12234iJ.........
-1224i5j.........
-123345j.........
-12344IJ.........
-12344ij.........
-112344IJ........
-1113345j........
-112344ij........
-111344ij........
+KKmmm1233iJ.....
+KKmm12133IJ.....
+KKm111223iJ.....
+Km1121334J......
+Km1122334J......
+Kmm122334J......
+Kmm12222iJ......
+Kmmm2233Ij......
+Kmm12233iJ......
+Km1m22334J......
+Km1122334j......
+Km112132iJ......
+KKm1122334J.....
+KKK1m22234j.....
+KKm1122224J.....
+KKK1121334J.....
 
 # Its east rim, in shade. (tools/art/scarps.py)
 sprite scarp_rock_e
 size 16 16
 frame base
-.........JI32211
-.........JI32211
-.........Jii2211
-.........J322211
-.........J3I2211
-.........J3321m1
-.........J3i22m1
-.........j332211
-.........J3322m1
-.........J332211
-........JI322111
-........J3311111
-........JIi22111
-........J3322mm1
-........JI322m11
-........j3222111
+......Ji22111mmK
+......J322m11mmK
+......Ji22m11mmK
+......J312mm1mmK
+......ji12m11mmK
+......J312111KKK
+......J321111mKK
+......Ji22111mmK
+......j322111mKK
+......ji12m11mmK
+.....jI21111mmKK
+.....J31211mKmKK
+.....JI221m1mmKK
+.....Ji12111mKKK
+.....Ji11m11mKKK
+.....Ji221m1mmKK
 
 # The outer corner, north-west, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_rock_nw
 size 16 16
 frame base
-...............1
-..............12
-.............123
-............1232
-...........12343
-..........123234
-.........123445j
-........12344IJ.
-.......123445J..
-......11143iJ...
-.....112235J....
-....1m22344.....
-...11234IIJ.....
-..111333Ij......
-.112344iJ.......
-111334ij........
+...............K
+..............Km
+.............Km2
+............KKm1
+...........Kmm22
+..........KKm124
+.........Kmm233j
+........KKm12IJ.
+.......Kmm123I..
+......KmK1134J..
+.....Km1m22IJ...
+....KKmm2233....
+...Km11223iJ....
+..Kmm1213ij.....
+.KK112223J......
+KKK12223I.......
 
 # The outer corner, north-east, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_rock_ne
 size 16 16
 frame base
-1...............
-21..............
-221.............
-3321............
-I3221...........
-442321..........
-J4i3221.........
-.J433321........
-..Jii3221.......
-...J433211......
-....JI33121.....
-.....J423221....
-......ji32111...
-.......j433211..
-........JI322m1.
-.........j433211
+K...............
+mK..............
+1mK.............
+3mKK............
+221KK...........
+431mKK..........
+J4121KK.........
+.J422mKK........
+..Ji12mKK.......
+...I312mKK......
+...J2312KKK.....
+....j23mmmKK....
+.....JI311KmK...
+......4131mmmK..
+......J21m11mKK.
+.......j4221mmmK
 
 # An inner corner on the north side: the diagonal meeting a north rim and a west rim. (tools/art/scarps.py)
 sprite scarp_rock_in_nw
 size 16 16
 frame base
-123234J.........
-13334J..........
-1344J...........
-344J............
-44IJ............
-4iJ.............
-5J..............
+Km123J..........
+K1224J..........
+Km233...........
+m233J...........
+123iJ...........
+232J............
+234.............
+34J.............
+3J..............
+IJ..............
 J...............
-................
-................
-................
 ................
 ................
 ................
@@ -464,17 +566,17 @@ J...............
 sprite scarp_rock_in_ne
 size 16 16
 frame base
-.........JI42311
-..........JI4231
-...........JI422
-............j331
-............J332
-.............J43
+..........J412mK
+..........JI31mK
+...........4221m
+...........J312K
+...........J2211
+............J121
+.............41m
+.............JI2
+..............j1
 ..............J3
-...............j
-................
-................
-................
+...............J
 ................
 ................
 ................
@@ -485,43 +587,43 @@ frame base
 sprite scarp_rock_sw
 size 16 16
 frame base
-K3m21m4m23m4m33m
-.K3mm334mm334mm4
-..m3m223312334m3
-...m3m223312333m
-....K3m22m3122m5
-.....K2mm233mm43
-......K2m1233m23
-.......K2m2233m2
-........m3m21m4m
-.........K3mm334
-..........K3m223
-...........K3m22
-............K3m2
-.............K2m
-..............K2
+K2K1mK3K12K3K22K
+.K2KK223KK223KK3
+..m2K1122m1223K2
+...m2K1122m1222K
+....K2K11K2m11K4
+.....K1KK122KK32
+......K1Km122K12
+.......K1K1122K1
+........m2K1mK3K
+.........K2KK223
+..........K2K112
+...........K2K11
+............K2K1
+.............K1K
+..............K1
 ...............K
 
 # Over the face's east end. (tools/art/scarps.py)
 sprite scarp_rock_se
 size 16 16
 frame base
-m11m2m11m2m11m1K
-2mm221mm211mm1m.
-1m221112111m1m..
-m221112111m1K...
-2m1112m11m1K....
-21mm211mm1K.....
-11m2111m1K......
-1m2111m1K.......
-m2m11m1m........
-211mm1m.........
-111m1m..........
-11m1m...........
-1m1m............
-m1K.............
-1K..............
-m...............
+KmmK1KmmK1KmmKmK
+1KK11mKK1mmKKmmi
+mK11mmm1mmmKmmi.
+K11mmm1mmmKmKi..
+1Kmmm1KmmKmKiiI.
+1mKK1mmKKmKi.I..
+mmK1mmmKmKi.I...
+mK1mmmKmKi......
+K1KmmKmmiiI.....
+1mmKKmmi.I......
+mmmKmmi.I.......
+mmKmmi..........
+mKmmiiI.........
+KmKi.I..........
+mKi.I...........
+mi..............
 
 # Over a face cell with the level to its west: the shade in the corner. (tools/art/scarps.py)
 sprite scarp_rock_in_sw
@@ -569,64 +671,64 @@ frame base
 sprite scarp_rock_stairs
 size 16 16
 frame base
-jIK3333333333Kjj
-jjK2222222222Kjj
-IIK2222222222KII
-mGK4454544444Kmm
-44K3333333333K4G
-44K2222222222K44
-43K2222222222K43
-34K5444445455K33
-33K3333333333K33
-33K2222222222K33
-33K2222222222K32
-33K4445444544K22
-32K3333333333K22
+JIK2222222222KJJ
+jjK1111111111Kjj
+IIK1111111111KII
+KGK3343433333KKK
+33K2222222222K3G
+33K1111111111K33
+32K1111111111K32
+23K4333334344K22
 22K2222222222K22
-22K2222222222K11
-mmK4444544444Kmm
+22K1111111111K22
+22K1111111111K21
+22K3334333433K11
+21K2222222222K11
+11K1111111111K11
+11K1111111111Kmm
+mmK3333433333Kmm
 
 # Steps two tiles wide: the left one. (tools/art/scarps.py)
 sprite scarp_rock_stairs_l
 size 16 16
 frame base
-jIK3333333333333
-jjK2222222222222
-IIK2222222222222
-mGK4454544444544
-44K3333333333333
-44K2222222222222
-43K2222222222222
-34K5444445455445
-33K3333333333333
+JIK2222222222222
+jjK1111111111111
+IIK1111111111111
+KGK3343433333433
 33K2222222222222
-33K2222222222222
-33K4445444544544
-32K3333333333333
+33K1111111111111
+32K1111111111111
+23K4333334344334
 22K2222222222222
-22K2222222222222
-mmK4444544444454
+22K1111111111111
+22K1111111111111
+22K3334333433433
+21K2222222222222
+11K1111111111111
+11K1111111111111
+mmK3333433333343
 
 # Steps two tiles wide: the right one. (tools/art/scarps.py)
 sprite scarp_rock_stairs_r
 size 16 16
 frame base
-3333333333333Kjj
-2222222222222Kjj
-2222222222222KII
-5444454544444Kmm
-3333333333333K4G
-2222222222222K44
-2222222222222K43
-5445444445455K33
-3333333333333K33
-2222222222222K33
-2222222222222K32
-4444445444544K22
-3333333333333K22
+2222222222222KJJ
+1111111111111Kjj
+1111111111111KII
+4333343433333KKK
+2222222222222K3G
+1111111111111K33
+1111111111111K32
+4334333334344K22
 2222222222222K22
+1111111111111K22
+1111111111111K21
+3333334333433K11
 2222222222222K11
-4444444544444Kmm
+1111111111111K11
+1111111111111Kmm
+3333333433333Kmm
 
 # The shade a face casts on the grass of the row under it: a floor, walkable (tools/art/scarps.py).
 sprite scarp_shade
@@ -674,85 +776,85 @@ eeeeeeeeeeeeeeee
 sprite scarp_earth_sw_rim
 size 16 16
 frame base
-uuUUzzZJ........
-uuuuzXzZJ.......
-ZZuuUUXziJ......
-ZZZuUUXXZJ......
-uXZZuUzXzZj.....
-ZZXZZuUzzXZJ....
-XZZXZZuuzziZJ...
-ZZZZXZZuUzXXZJ..
-UXXZXZuZuUzXXIj.
-XzZZZXZZZuuzXXiJ
-zXXXXZZZZZuUzXXi
-zzzXZZXZZZZuuzXI
-zzzzXXXXZXZZuuUz
-zuzUXXZZZZXZZuuU
-uzzzUXzXXZZXZZuu
-UUzzzzXzZZZZXZuu
+KKuuuUzXXiJ.....
+uKKuUUUzXXIJ....
+ZZKKuuUUzXziJ...
+ZZZKuuUzUXzIj...
+uXZZKuUUUzzXiJ..
+ZZXZZKuUuzzXXZJ.
+XZZXZZKuUuzzXXZj
+ZZZZXZZKuUUzzXXZ
+UXXZXZuZKuUUzzzz
+XzZZZXZZZKuUUzzX
+zXXXXZZZZZKuUUzz
+zzzXZZXZZZZKuUUz
+zzzzXXXXZXZZKKuU
+zuzUXXZZZZXZZKKu
+uzzzUXzXXZZXZZKK
+UUzzzzXzZZZZXZuK
 
 # The level's south-east corner, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_earth_se_rim
 size 16 16
 frame base
-.........JIzUUuu
-........JIUUUuuX
-.......JizuUuuXX
-......JzIUuuuXXX
-.....JziuUuuXXUX
-....JIzUuuuXuzXz
-...JIzuuuuXXUXzz
-..JIzUUuuXXzXzzz
-.JzzUUuuXXXUzuzu
-JIzuUuuXXXzzzzUU
-zUUuuuXXXXzzzzUU
-UUuuuXXXXUzzzuUU
-UuuuXXUXUzzzuUuU
-uuuXXzXzzzzUuUUu
-uuXXUXzzzuUuUUuu
-uXXzXzzzUUUUUuuu
+......JizzzUUuuK
+.....JIzzzuUuuKX
+....JIzUzUuuuKXX
+...JiUzzuUuuKXXX
+..JXzzzUuuuKXXUX
+.jIzzzUUuuKXuzXz
+JIUzzUuuuKXXUXzz
+XzUUUUuuKXXzXzzz
+zzUUUuuKXXXUzuzu
+zzUuuuKXXXzzzzUU
+UUuuKKXXXXzzzzUU
+UuuKKXXXXUzzzuUU
+uuKKXXUXUzzzuUuU
+uKKXXzXzzzzUuUUu
+KKXXUXzzzuUuUUuu
+KXXzXzzzUUUUUuuu
 
 # The level's south-west corner, cut on the diagonal: the rim and the top of the face. (tools/art/scarps.py)
 sprite scarp_rock_sw_rim
 size 16 16
 frame base
-1122335J........
-41113435J.......
-44112243iJ......
-344122445J......
-m33m123435j.....
-4mm44123345J....
-34m3341133i5J...
-334m334123445J..
-23m4m33m12344Ij.
-mm334mm4411344iJ
-312334m34412344i
-3312333m3441134I
-2m3122m5m33m1123
-m233mm434mm441m2
-m1233m2334m3341m
-2m2233m2334m3341
+KKmmm1233iJ.....
+3KKK111233IJ....
+33KKmm11232iJ...
+233Kmm12132Ij...
+K22KKm111223iJ..
+3KK33Km1m22334J.
+23K223KK1m22334j
+223K223Km1122334
+12K3K22KKm112222
+KK223KK33KK11223
+2m1223K233Km1122
+22m1222K233KK112
+1K2m11K4K22KKKm1
+K122KK323KK33KKm
+Km122K1223K223KK
+1K1122K1223K223K
 
 # The level's south-east corner, cut on the diagonal. (tools/art/scarps.py)
 sprite scarp_rock_se_rim
 size 16 16
 frame base
-.........JI32211
-........JI222113
-.......Ji3121122
-......J3I21m1322
-.....J3i12m1m21m
-....JI3211122mm3
-...JI31111221m22
-..JI32211221m221
-.J332211m11m2m11
-JI3121132mm221mm
-322111221m221112
-22111322m2211121
-2111m21m2m1112m1
-m1122mm321mm211m
-m1221m2211m2111m
-1221m2211m2111m1
+......Ji22111mmK
+.....JI221m1mmK2
+....JI2111mmmK11
+...Ji121m1KKK211
+..J32211mmKKK1mK
+.jI22111KmK11KK2
+JI1211mKmK11mK11
+321m11mmK11mK11m
+22m11mmKKmmK1Kmm
+211mmmK21KK11mKK
+11mmKK11mK11mmm1
+1mmKK211K11mmm1m
+mmKKK1mK1Kmmm1Km
+KKK11KK21mKK1mmK
+KK11mK11mmK1mmmK
+K11mK11mmK1mmmKm
 
 # On the level cell east of a south-west corner: the diagonal rim's end. (tools/art/scarps.py)
 sprite scarp_earth_in_sw_rim
@@ -765,15 +867,15 @@ frame base
 ................
 ................
 ................
-................
-................
-................
 J...............
-ZJ..............
-XXIJ............
-UXzZJ...........
-uzXIIJ..........
-uUUXXZJ.........
+IJ..............
+XIJ.............
+XXiJ............
+zXXIj...........
+UzzXXIj.........
+uUUzzXij........
+uUUzzXXZJ.......
+KuuUzzzXZj......
 
 # On the level cell west of a south-east corner. (tools/art/scarps.py)
 sprite scarp_earth_in_se_rim
@@ -786,15 +888,15 @@ frame base
 ................
 ................
 ................
-................
-................
-................
-..............Jz
-.............JIz
-............jzIU
-...........jiUuU
-..........JIIuUu
-.........jzzUUuu
+...............j
+..............jX
+.............Jiz
+...........JXzzz
+..........JiUzzU
+.........jXzzzUU
+........JXzzzuuu
+.......jiUzzUuuu
+......JXzzUUUuuK
 
 # On the level cell east of a south-west corner: the diagonal rim's end. (tools/art/scarps.py)
 sprite scarp_rock_in_sw_rim
@@ -807,15 +909,15 @@ frame base
 ................
 ................
 ................
-................
-................
-................
 J...............
-5J..............
-44IJ............
-2435J...........
-134IIJ..........
-m22445J.........
+IJ..............
+3IJ.............
+33iJ............
+233Ij...........
+12233Ij.........
+m11223ij........
+K1122334J.......
+Kmm122234j......
 
 # On the level cell west of a south-east corner. (tools/art/scarps.py)
 sprite scarp_rock_in_se_rim
@@ -828,12 +930,489 @@ frame base
 ................
 ................
 ................
-................
-................
-................
-..............J3
-.............JI3
-............j3I2
-...........ji212
-..........JII12m
-.........j332211
+...............j
+..............j3
+.............Ji2
+...........J3221
+..........Ji1211
+.........j322111
+........J3221mmm
+.......ji1211mmK
+......J322m11mmK
+
+# The shade an east rim casts on the grass east of it: a floor, walkable.
+sprite scarp_shade_e
+size 16 16
+frame base
+iiI.I...........
+ii..............
+iiI.............
+.i..............
+iiI.I...........
+ii..............
+iiI.............
+.i..............
+iiI.I...........
+ii..............
+iiI.............
+.i..............
+iiI.I...........
+ii..............
+iiI.............
+.i..............
+
+# A face two rows high: its top row, the level's grass lipping over (ground). (tools/art/scarps.py)
+sprite scarp_earth_s_tall
+size 64 16
+frame base
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
+IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
+jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
+IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
+XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXZXZZZXZzzz
+XXXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
+XXXXXzXzUUUXXXXXXXXXXIXXXXXUzUUUUuUUzzzzzzzzIUZUUUUUzzzXZXZXZXZX
+XXXXXXzzzzzUUzUzzzzzzzzzzzXXzzzzzzzzzXXXXXXXiXuzzzzXXXXXXZXXXXXX
+XXXXXzzzzzzzXXXXXXXXXXXXXXXXXzzuzzzzXXXXXXXXXzzzzuzzXXXXZXZXZXXX
+zzUXzzzzzzzzzXXXXXXXXXXXXXXXzzzzzzzzzXzuXXzXzzzzzzzzzXZXXXXXXzzz
+XXXXUUUzzzzzXzXXXzXuXXXXXXXzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
+XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
+XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
+frame plain
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
+IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
+jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
+IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
+XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXZXZZZXZzzz
+XXXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
+XXXXXzXzUUUXXXXXXXXXXIXXXXXUzUUUUuUUzzzzzzzzIUZUUUUUzzzXZXZXZXZX
+XXXXXXzzzzzUUzUzzzzzzzzzzzXXzzzzzzzzzXXXXXXXiXuzzzzXXXXXXZXXXXXX
+XXXXXzzzzzzzXXXXXXXXXXXXXXXXXzzuzzzzXXXXXXXXXzzzzuzzXXXXZXZXZXXX
+zzUXzzzzzzzzzXXXXXXXXXXXXXXXzzzzzzzzzXzuXXzXzzzzzzzzzXZXXXXXXzzz
+XXXXUUUzzzzzXzXXXzXuXXXXXXXzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
+XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
+XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
+frame v1
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
+IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
+jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
+IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
+XiuXXX33222XXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXKKKKKXZzzz
+XXXXU4333222XXXXXXXXXiuXuXuXzXzzzzzXXXXZXXXXiXzzzzzXXKKKKKKKzXXX
+XXXXX4433322XXXXXXXXXIXuXuXuzUUUUuUUzzzzzzzzIUZUUUUUzKKKKKKKZXZX
+XXXXX4443332UzUzzzzzzzuzuzuXzzzzzzzzzXXXXXXXiXuzzzzXXKKKKKKKXXXX
+XXXXXz44433zXXXXXXXXXXuXuXuXXzzuzzzzXXXXXXXXXzzzzuzzXXKKKKKXZXXX
+zzUXzzKKKKKzzXXXXXXXXXXXXuXuzzzzzzzzzXzuXXzXzzzzzzzzzZZZZZZZXzzz
+XXXXUUUzzzzzXzXXXzXuXXXXuXuzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
+XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
+XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
+frame v2
+JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
+jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
+jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
+jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
+IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
+jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
+IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
+XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXX33222XIXXzXuXXXXZXZZZXZzzz
+XXXXUUUXzzzXXXXXXXXXXhXXXXXXhXzzzzzXX4333222iXzzzzzXXXXZzzzzzXXX
+XXXXXzXzUUUXXXXXXXXXhIhXXXhUhUUUUuUUz4433322IUZUUUUUzzzXZXZXZXZX
+XXXXXXzzzzzUUzUzzzzzGzGzzGXGzzzzzzzzz4443332iXuzzzzXXXXXXZXXXXXX
+XXXXXzzzzzzzXXXXXXXXXGXGXGXGXzzuzzzzXX44433XXzzzzuzzXXXXZXZXZXXX
+zzUXzzzzzzzzzXXXXXXXXXXXXXXXzzzzzzzzzXKKKKKXzzzzzzzzzXZXXXXXXzzz
+XXXXUUUzzzzzXzXXXzXuXXXXXXXzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
+XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
+XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
+
+# A face two rows high: its bottom row, down to its foot (ground). (tools/art/scarps.py)
+sprite scarp_earth_s_low
+size 64 16
+frame base
+zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
+UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
+zzzzUUUzzzzzUUUUUUUUUzUzzuUzzzzzzzzzzzzzzzzzzzUzUzUzzzzzUUUUUzzz
+zzzzzzzUuuuUzUUUUUUUzzzzzzzuUuUuUuUuUUUUUUUuUuUuUuuuUuUUzzzzzzzz
+zzzZUUUUUUUuuuuuuuuuuuuUuUzzUzUUUUUzUzzzzzzzUzUzUUUzUUUUUUUzUzzz
+zzzuzUUUUUUUUUUUUUUUUUzzzzzUzUzUUUzUzUzzzzzzzUzUzUzUzUzUUUzUzUzz
+uuuUUUUUuUUUUUUUUUUUUzUzuzUUUUUUUUUuUzUzUzUzUzUUUUUUUzUzuzUUUuuu
+UuUuuuuuUUUUUUUUUUUZzUzUzUzUzUUUUUUUzUzUzUzUzUUUUUUUzUzzUuuuuUUu
+uuuuuuuuuuuUuUUUUUUuUUUUZUUuuuuuuuuuuuuuuuuuuuuuuuuZuuuzUzUUUUuu
+uuuuuuUuuuUuuuuuuuuuuuuuuuUUUUUUUUUUUUUUzUzUUUUUUUUuUUzUzUzUUuUu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUUUUUUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
+uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
+UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame plain
+zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
+UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
+zzzzUUUzzzzzUUUUUUUUUzUzzuUzzzzzzzzzzzzzzzzzzzUzUzUzzzzzUUUUUzzz
+zzzzzzzUuuuUzUUUUUUUzzzzzzzuUuUuUuUuUUUUUUUuUuUuUuuuUuUUzzzzzzzz
+zzzZUUUUUUUuuuuuuuuuuuuUuUzzUzUUUUUzUzzzzzzzUzUzUUUzUUUUUUUzUzzz
+zzzuzUUUUUUUUUUUUUUUUUzzzzzUzUzUUUzUzUzzzzzzzUzUzUzUzUzUUUzUzUzz
+uuuUUUUUuUUUUUUUUUUUUzUzuzUUUUUUUUUuUzUzUzUzUzUUUUUUUzUzuzUUUuuu
+UuUuuuuuUUUUUUUUUUUZzUzUzUzUzUUUUUUUzUzUzUzUzUUUUUUUzUzzUuuuuUUu
+uuuuuuuuuuuUuUUUUUUuUUUUZUUuuuuuuuuuuuuuuuuuuuuuuuuZuuuzUzUUUUuu
+uuuuuuUuuuUuuuuuuuuuuuuuuuUUUUUUUUUUUUUUzUzUUUUUUUUuUUzUzUzUUuUu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUUUUUUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
+uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
+UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame v1
+zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
+UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
+zzzzUUUzzzzzUUUUUUUUUzUzzuUzzzzzzzzzzzzzzzzzzzUzUzUzzzzzUUUUUzzz
+zzzzzzzUuuuUzUUUUUUUzzzzzzzuUuUuUuUuUUUUUUUuUuUuUuuuUuUUzzzzzzzz
+zzzZUUUUUUUuuuuuuuuuuuuUuUuzUzUUUUUzUzzzzzzzUzUzUUUzUUUUUUUzUzzz
+zzzuzU33222UUUUUUUUUUUzuzuzuzUzUUUzUzUzzzzzzzUzUzUzUzUKKKKKUzUzz
+uuuUU4333222UUUUUUUUUzuzuzuUUUUUUUUuUzUzUzUzUzUUUUUUUKKKKKKKUuuu
+UuUuu4433322UUUUUUUZzUuUuUuUzUUUUUUUzUzUzUzUzUUUUUUUzKKKKKKKuUUu
+uuuuu4443332uUUUUUUuUUUUZuUuuuuuuuuuuuuuuuuuuuuuuuuZuKKKKKKKUUuu
+uuuuuu44433uuuuuuuuuuuuuuuuUUUUUUUUUUUUUzUzUUUUUUUUuUUKKKKKUUuUu
+uUuuuuKKKKKuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUZZZZZZZUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
+uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
+UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+frame v2
+zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
+UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
+zzzzUUUzzzzzUUUUUUUUUzUzzuUzzzzzzzzzzzzzzzzzzzUzUzUzzzzzUUUUUzzz
+zzzzzzzUuuuUzUUUUUUUzzzzzzzuUuUuUuUuUUUUUUUuUuUuUuuuUuUUzzzzzzzz
+zzzZUUUUUUUuuuuuuuuuuuuUuUzzUzUUUUUzUzzzzzzzUzUzUUUzUUUUUUUzUzzz
+zzzuzUUUUUUUUUUUUUUUUUzzzzzUzUzUUUzUzU33222zzUzUzUzUzUzUUUzUzUzz
+uuuUUUUUuUUUUUUUUUUUUhUzuzUUhUUUUUUuU4333222UzUUUUUUUzUzuzUUUuuu
+UuUuuuuuUUUUUUUUUUUZhUhUzUhUhUUUUUUUz4433322zUUUUUUUzUzzUuuuuUUu
+uuuuuuuuuuuUuUUUUUUuGUGUZGUGuuuuuuuuu4443332uuuuuuuZuuuzUzUUUUuu
+uuuuuuUuuuUuuuuuuuuuuGuGuGUGUUUUUUUUUU44433UUUUUUUUuUUzUzUzUUuUu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUKKKKKUUUUUUUUUUUUUUUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
+uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
+UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
+uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+
+# A face two rows high, under a south-west corner: the row between, all face. (tools/art/scarps.py)
+sprite scarp_earth_sw_mid
+size 16 16
+frame base
+XzuZXZZZXuZZXZZZ
+uXzXzXZuZXZZZXZZ
+XXXuXzXZZZZZZZZZ
+XUXXXXzXZZXZZZZZ
+uXUXXXXzXZZXZZZX
+XzXUXXXzZXZXuZZZ
+zzzXUXXXzZXZzZXZ
+UzXzXXXXXXZXZZZX
+zUzzzUuXXzXZXuZZ
+zzUzXzzXXXzXzXZZ
+UzuzzzUXXXXXXzXZ
+zzzUzzXUXUXXXXzX
+UzUzzzzzzXUXuXXz
+uuzzUzzzXzXUXXXz
+UuUzUUzUzzzXUXXX
+UuUUzzzzUzXzXXuX
+
+# The same under a south-east corner. (tools/art/scarps.py)
+sprite scarp_earth_se_mid
+size 16 16
+frame base
+XXuzXXXUzuzzzzuz
+uXzXXXzuXzzUzuzU
+XXXuXXzzzzuzUzUU
+XzXXXUXzzUzzzUuU
+uXXXUzzzuzUzUuUU
+XXXzUzzzUzzUuUUU
+XzzUzzzUUzUuUUUU
+zzXzzzzzzUUUUUUu
+zzzzzzuzUUuUUuuU
+XzzUzuzUUuUUUuUu
+zzuzUzUUUuUUuuuu
+zUzzzUuUuUUuuuuu
+uzUzUuUUUUuUuuuu
+UuzUuUUUUuUuuuuu
+UzUuUUUUuUuuuuuu
+zUUUUUUuUuuuuuuu
+
+# A face two rows high: its south-west end, down to its foot. (tools/art/scarps.py)
+sprite scarp_earth_sw_low
+size 16 16
+frame base
+KUuUuzUzzuzzzUXX
+.KUUUuzuzzUzXzzX
+..uuUUuzUzuzzzUX
+...uUUUuzzzUzzXU
+....KUUUUzUzzzzz
+.....KUUuUzzuzzz
+......KUUuUzUUzU
+.......KUuUUzzzz
+........uUuUuuUz
+.........KUUUuzz
+..........KUUUuz
+...........KUUUu
+............KUUU
+.............KUU
+..............KU
+...............K
+
+# A face two rows high: its south-east end. (tools/art/scarps.py)
+sprite scarp_earth_se_low
+size 16 16
+frame base
+UUuUUUuUuuuuuuuK
+uuUUUuUuuuuuuuui
+UuUuuuuuuuuuuui.
+uUUuuuuuuuuuKi..
+uUuUuuuuuuuKiiI.
+UuUuuuuuuuKi.I..
+uUuuuuuuuKi.I...
+UuuuuuuuKi......
+uuuuuuuuiiI.....
+uuuuuuui.I......
+uuuuuui.I.......
+uuuuui..........
+uuuuiiI.........
+uuKi.I..........
+uKi.I...........
+ui..............
+
+# A face two rows high: its top row, the level's grass lipping over (ground). (tools/art/scarps.py)
+sprite scarp_rock_s_tall
+size 64 16
+frame base
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333GIIKIIIIIIIIIIIIIIII2IIIgIIIIIIKIIIIKIIIIIKKIIIIKIKIIKKK3
+3i3i333g1iKKKKigKKKKi33332i2i22ggKKKG3KGiKKKiiKKKKKiiGKKKKKiKKG3
+333322231GKKKg33GgKG3333222222111KG333gGKKKKKKKKKK33ggKKKKKKKKg3
+3333312221GKgg33g3Gg3332222221111gg3333g3KKKKKK3Gg33ggGGKKKKKKg3
+3333322222gKg32211gg3322232211mmmK3222233gKKKK33gg3322ggGKK33K33
+3333322221gK322111Kg3232222111mmK32222222gGKKG33332211mggK333K33
+3333222111K322111mK2222322111mmmK22222221ggK3g33322211mmKK332K33
+3332222211K322111mK2222222211m1K222221211111K33332311mmmmK22K333
+332322111K332211mmK222222211mmmK2212111111mK332222211mmKK322K333
+222221111K32211mmmK222222111mmmK121111111mmK223222211mmKK221K232
+221111mmmK2211mmmmK21212111mm1KK111111mmmmmK22222211mmKK1111K222
+1111mmmmKK211mmmmKKK1111111mmKKK11111mmmmKK2222221m1mmmK21111K21
+11mmmmKKKKK1mmmmKKKKK11m11mKmKKKK1mmmmmmKKK21212111mmmKK111mmmK1
+KmmmmKKKKKKKmmmKKKKKKKKK1mmmmKKKKKKKmmmKKKKK1111111mmKmKK11mmKKK
+frame plain
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333GIIKIIIIIIIIIIIIIIII2IIIgIIIIIIKIIIIKIIIIIKKIIIIKIKIIKKK3
+3i3i333g1iKKKKigKKKKi33332i2i22ggKKKG3KGiKKKiiKKKKKiiGKKKKKiKKG3
+333322231GKKKg33GgKG3333222222111KG333gGKKKKKKKKKK33ggKKKKKKKKg3
+3333312221GKgg33g3Gg3332222221111gg3333g3KKKKKK3Gg33ggGGKKKKKKg3
+3333322222gKg32211gg3322232211mmmK3222233gKKKK33gg3322ggGKK33K33
+3333322221gK322111Kg3232222111mmK32222222gGKKG33332211mggK333K33
+3333222111K322111mK2222322111mmmK22222221ggK3g33322211mmKK332K33
+3332222211K322111mK2222222211m1K222221211111K33332311mmmmK22K333
+332322111K332211mmK222222211mmmK2212111111mK332222211mmKK322K333
+222221111K32211mmmK222222111mmmK121111111mmK223222211mmKK221K232
+221111mmmK2211mmmmK21212111mm1KK111111mmmmmK22222211mmKK1111K222
+1111mmmmKK211mmmmKKK1111111mmKKK11111mmmmKK2222221m1mmmK21111K21
+11mmmmKKKKK1mmmmKKKKK11m11mKmKKKK1mmmmmmKKK21212111mmmKK111mmmK1
+KmmmmKKKKKKKmmmKKKKKKKKK1mmmmKKKKKKKmmmKKKKK1111111mmKmKK11mmKKK
+frame v1
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333GIIKIIIIIIIIIIIIIIII2IIIgIIIIIIKIIIIKIIIIIKKIIIIKIKIIKKK3
+3i3i333g1iKKKKigKKKKi33332i2i22ggKKKG3KGiKKKiiKKKKKiiGKKKKKiKKG3
+333322231GKKKg33GgKG3333222222111KG333gGKKKKKKKKKK33ggKKKKKKKKg3
+3333312221GKgg33g3Gg3332222221111gg3333g3KKKKKK3Gg33ggGGKKKKKKg3
+333332222vgKg32211gg3322232211mmmK3222233gKKKK33gg3322ggGKK33K33
+3333322P21PK322111Kg3232222111mmK32222222gGKKG333322112211133K33
+33332h2111K3h2111mK2222322111mmmK22223K3K3KK3g333222132221112K33
+3332h2h211h3h2111mK2222222211m1K2222213K3K3KK333323113322211K333
+3323G2G11G3G2211mmK222222211mmmK221213K3K3KK3322222113332221K333
+22222G1G1G3G211mmmK222222111mmmK121113K3K3KK223222211m333221K232
+221111mmmK2211mmmmK21212111mm1KK111111mm3K3K22222211mmKKKKK1K222
+1111mmmmKK211mmmmKKK1111111mmKKK11111mm3K3K2222221m1mmmK21111K21
+11mmmmKKKKK1mmmmKKKKK11m11mKmKKKK1mmmmmmKKK21212111mmmKK111mmmK1
+KmmmmKKKKKKKmmmKKKKKKKKK1mmmmKKKKKKKmmmKKKKK1111111mmKmKK11mmKKK
+frame v2
+JJJJJJJJJIJJIJIJJJIIIJIJJJJJJIIJJJJJJJIJJJJJJJIJJJIJJIJJJIIJJJJI
+JJjjjjjJjjJjJJJjJjJJJjjjjJJJJJJJjjJjjjjJJJJJjJJJJJJjJJJJJJJjjJJJ
+IIII333GIIKIIIIIIIIIIIIIIII2IIIgIIIIIIKIIIIKIIIIIKKIIIIKIKIIKKK3
+3i3i333g1iKKKKigKKKKi33332i2i22ggKKKG3KGiKKKiiKKKKKiiGKKKKKiKKG3
+333322231GKKKg33GgKG3333222222111KG333gGKKKKKKKKKK33ggKKKKKKKKg3
+3333312221GKgg33g3Gg3332222221111gg3333g3KKKKKK3Gg33ggGGKKKKKKg3
+3333322222gKg32211gg3322232211mmmK3222233gKKKK33gg3322ggGvK33K33
+333332KKKKKK322111Kg3222111111mmK32222222gGKKG33332211mPgKP33K33
+33332KKKKKKK22111mK2232221111mmmK22222221ggK3g3332221hmmKK33hK33
+33322KKKKKKK22111mK2233222111m1K222221211111K3333231hmhmmKh2h333
+33232KKKKKKK2211mmK223332221mmmK2212111111mK33222221GmGKKG2GK333
+222221KKKKK2211mmmK222333221mmmK121111111mmK223222211GmGKG2GK232
+22111222222211mmmmK212KKKKKmm1KK111111mmmmmK22222211mmKK1111K222
+1111mmmmKK211mmmmKKK1111111mmKKK11111mmmmKK2222221m1mmmK21111K21
+11mmmmKKKKK1mmmmKKKKK11m11mKmKKKK1mmmmmmKKK21212111mmmKK111mmmK1
+KmmmmKKKKKKKmmmKKKKKKKKK1mmmmKKKKKKKmmmKKKKK1111111mmKmKK11mmKKK
+
+# A face two rows high: its bottom row, down to its foot (ground). (tools/art/scarps.py)
+sprite scarp_rock_s_low
+size 64 16
+frame base
+KKmmKKKKKKK3KKKKKKKKKKKKKKKKKKK33322KKmKKKKKKm1111mmmKKKKKmmKKKK
+KKKKKKK3333222KKKKKKKKKKKKKKK332222121KKKKKKKK1m1mmmKKK333KKKKKK
+KKKKKK333322222KKKKKKKKKKKKK33222211111KKK3333KKKKKKK3333321KKKK
+KKKKK33322311211KKKKK333KKK3322222211111K33332332KKK332222111KKK
+KKKK332222111111KKK233333KK3222222111111K333332321K332221121mmKK
+KKKK3312212111111KK3333331K3322222211111K3233222211K322211111mKK
+KKK33223K21111111K33322111K322222222111K3333322211K322211111mmmK
+KKK322223Km111111K33322111K122222222212K3333322211K32221111mmmmK
+KKK3222212K111111K3322m11K222222221321K33333222111K22211m1mmmmmK
+KK32232112K111111K3322111K222222212211K3333322211K3222111KmmmmmK
+KK2222m112K11111K3322111KK222222221111K3333222111K222111mmKmmmKK
+KK32232112K11mmmK32222KKmK2223K2211111K333322111mK2221111mmmmKKK
+KK22122112K1mmmmK22212KmmK2223K2111111K3332211mmmK211111mmmmKKmK
+KK312111112KmmmKK221112KmK2213K211111mK3322211mmmK21111mmmmKKKKK
+KK111111111KmmKKK1111mm1KK1213K1m1m1mmK322211mmmKK1111mmmmKKKKKK
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame plain
+KKmmKKKKKKK3KKKKKKKKKKKKKKKKKKK33322KKmKKKKKKm1111mmmKKKKKmmKKKK
+KKKKKKK3333222KKKKKKKKKKKKKKK332222121KKKKKKKK1m1mmmKKK333KKKKKK
+KKKKKK333322222KKKKKKKKKKKKK33222211111KKK3333KKKKKKK3333321KKKK
+KKKKK33322311211KKKKK333KKK3322222211111K33332332KKK332222111KKK
+KKKK332222111111KKK233333KK3222222111111K333332321K332221121mmKK
+KKKK3312212111111KK3333331K3322222211111K3233222211K322211111mKK
+KKK33223K21111111K33322111K322222222111K3333322211K322211111mmmK
+KKK322223Km111111K33322111K122222222212K3333322211K32221111mmmmK
+KKK3222212K111111K3322m11K222222221321K33333222111K22211m1mmmmmK
+KK32232112K111111K3322111K222222212211K3333322211K3222111KmmmmmK
+KK2222m112K11111K3322111KK222222221111K3333222111K222111mmKmmmKK
+KK32232112K11mmmK32222KKmK2223K2211111K333322111mK2221111mmmmKKK
+KK22122112K1mmmmK22212KmmK2223K2111111K3332211mmmK211111mmmmKKmK
+KK312111112KmmmKK221112KmK2213K211111mK3322211mmmK21111mmmmKKKKK
+KK111111111KmmKKK1111mm1KK1213K1m1m1mmK322211mmmKK1111mmmmKKKKKK
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame v1
+KKmmKKKKKKK3KKKKKKKKKKKKKKKKKKK33322KKmKKKKKKm1111mmmKKKKKmmKKKK
+KKKKKKK3333222KKKKKKKKKKKKKKK332222121KKKKKKKK1m1mmmKKK333KKKKKK
+KKKKKK333322222KKKKKKKKKKKKK33222211111KKK3333KKKKKKK3333321KKKK
+KKKKK33322311211KKKKK333KKK3322222211111K33332332KKK332222111KKK
+KKKK33222v111111KKK233333KK32222221113K3K3K3332321K332221121mmKK
+KKKK331P21P111111KK3333331K332222221113K3K3K3222211K322211111mKK
+KKK33h23K211h1111K33322111K32222222213K3K3K3322211K323222111mmmK
+KKK3h2h23Kh1h1111K33322111K12222222223K3K3K3322211K323322211mmmK
+KKK3G2G21GKG11111K3322m11K222222221321K33K3K222111K223332221mmmK
+KK322G2G1GKG11111K3322111K222222212211K3K3K322211K322233322mmmmK
+KK2222m112K11111K3322111KK222222221111K333K222111K2221KKKKKmmmKK
+KK32232112K11mmmK32222KKmK2223K2211111K3333K2111mK2221111mmmmKKK
+KK22122112K1mmmmK22212KmmK2223K2111111K3332211mmmK211111mmmmKKmK
+KK312111112KmmmKK221112KmK2213K211111mK3322211mmmK21111mmmmKKKKK
+KK111111111KmmKKK1111mm1KK1213K1m1m1mmK322211mmmKK1111mmmmKKKKKK
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+frame v2
+KKmmKKKKKKK3KKKKKKKKKKKKKKKKKKK33322KKmKKKKKKm1111mmmKKKKKmmKKKK
+KKKKKKK3333222KKKKKKKKKKKKKKK332222121KKKKKKKK1m1mmmKKK333KKKKKK
+KKKKKK333322222KKKKKKKKKKKKK33222211111KKK3333KKKKKKK3333321KKKK
+KKKKK33322311211KKKKK333KKK3322222211111K33332332KKK332222111KKK
+KKKK332222111111KKK233333KK3222222111111K333332321K332221v21mmKK
+KKKK33KKKKK111111KK333221113322222211111K3233222211K322P11P11mKK
+KKK33KKKKKKK11111K333322211122222222111K3333322211K32h211111hmmK
+KKK32KKKKKKK11111K333332221122222222212K3333322211K3h2h111hmhmmK
+KKK32KKKKKKK11111K33233322212222221321K33333222111K2G2G1mGmGmmmK
+KK3223KKKKK111111K33223332222222212211K3333322211K322G1G1GmGmmmK
+KK22222222221111K33221KKKKK22222221111K3333222111K222111mmKmmmKK
+KK32232112K11mmmK32222KKmK2223K2211111K333322111mK2221111mmmmKKK
+KK22122112K1mmmmK22212KmmK2223K2111111K3332211mmmK211111mmmmKKmK
+KK312111112KmmmKK221112KmK2213K211111mK3322211mmmK21111mmmmKKKKK
+KK111111111KmmKKK1111mm1KK1213K1m1m1mmK322211mmmKK1111mmmmKKKKKK
+mmmmmKmmmmmKmmmmKmmmmmmmmmmmmKKmmmKmmKmmKmKmmmKmKmKmmmmmmmKKKmmm
+
+# A face two rows high, under a south-west corner: the row between, all face. (tools/art/scarps.py)
+sprite scarp_rock_sw_mid
+size 16 16
+frame base
+K3K11K3K22K4K22K
+223KK233KK323KK3
+1122K2223m1223K2
+K1222K2233m2223K
+2K11K2K21K3m11K4
+12KK112KK223KK33
+m11Km112K1123K22
+m111Km112K1222K2
+KmmK2Km1K3K11K3K
+2KK112KK223KK233
+12mm112K1122K222
+112m1222K1222K22
+mmm3K11K2K11K2K2
+mm223KK112KK112K
+3K1223Kmm11Km112
+22K1222Km111Km11
+
+# The same under a south-east corner. (tools/art/scarps.py)
+sprite scarp_rock_se_mid
+size 16 16
+frame base
+KmmK1KmmK2KmmK1K
+1KK21mKK211KK1mm
+1K11mmm211mK1mmm
+K11mmm111mKmmmmK
+2Kmmm1KmmKmKmmKm
+11KK1mmKKmmmKKmm
+1mK1mmmKmmmmKmmm
+1K1mmmKmmmmKmmmm
+K2KmmK1KmmK1KmmK
+211KK1mmKK1mmKKm
+11mK1mmmK1mmmmmm
+1mKmmmmK1mmmmmmm
+mKmKmmKmKmmKmmmm
+KmmmKKmmmKK1mmmm
+mmmmKmmmmK1mmmK1
+mmmKmmmmK11mmKmm
+
+# A face two rows high: its south-west end, down to its foot. (tools/art/scarps.py)
+sprite scarp_rock_sw_low
+size 16 16
+frame base
+KK1K11K2KmmK2Km1
+.K11KK112KK112KK
+..mm1mm112mm112K
+...m11mm112m1222
+....KK3mmmm3K11K
+.....K23mm223KK1
+......K23K1223Km
+.......K22K1222K
+........mK1K11K2
+.........K11KK11
+..........Km1mm1
+...........K11mm
+............KK3m
+.............K23
+..............K2
+...............K
+
+# A face two rows high: its south-east end. (tools/art/scarps.py)
+sprite scarp_rock_se_low
+size 16 16
+frame base
+mmK1KmmKmKmmKmKK
+KK1mmKKmmmKKmmmi
+K1mmmmmmmmmmmmi.
+1mmmmmmmmmmmKi..
+KmmKmmmmm1KKiiI.
+mKK1mmmm1mKi.I..
+mK1mmmK1mKi.I...
+K11mmKmmKi......
+mKmmKmKmiiI.....
+mmKKmmmi.I......
+mmmmmmi.I.......
+mmmmmi..........
+m1KmiiI.........
+1mKi.I..........
+mKi.I...........
+mi..............

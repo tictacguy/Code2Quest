@@ -2451,6 +2451,16 @@ layer = "floor"
 ground = "grass"
 
 [[tile]]
+id = "scarp_shade_e"
+sprite = "scarp_shade_e"
+walk = true
+encounter = 0
+glyph = "."
+color = "foliage-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
 id = "scarp_shade_sand"
 sprite = "scarp_shade_sand"
 walk = true
@@ -2463,6 +2473,24 @@ ground = "sand"
 [[tile]]
 id = "scarp_earth_s"
 sprite = "scarp_earth_s"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_tall"
+sprite = "scarp_earth_s_tall"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_low"
+sprite = "scarp_earth_s_low"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2618,6 +2646,46 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_earth_sw_mid"
+sprite = "scarp_earth_sw_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_se_mid"
+sprite = "scarp_earth_se_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_sw_low"
+sprite = "scarp_earth_sw_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_earth_se_low"
+sprite = "scarp_earth_se_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "scarp_earth_sw"
 sprite = "scarp_earth_sw"
 walk = false
@@ -2662,6 +2730,24 @@ ground = "scarp_earth_s"
 [[tile]]
 id = "scarp_rock_s"
 sprite = "scarp_rock_s"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_tall"
+sprite = "scarp_rock_s_tall"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_low"
+sprite = "scarp_rock_s_low"
 walk = false
 encounter = 0
 glyph = "#"
@@ -2815,6 +2901,46 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_mid"
+sprite = "scarp_rock_sw_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se_mid"
+sprite = "scarp_rock_se_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw_low"
+sprite = "scarp_rock_sw_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se_low"
+sprite = "scarp_rock_se_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "scarp_rock_sw"
