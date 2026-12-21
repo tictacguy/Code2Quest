@@ -19,3 +19,5 @@ codex = ["k"]
 bestiary = ["b"]
 save = ["S"]
 help = ["h", "?", "f1"]
+# Held down, with an hourglass in the bag: the game runs faster.
+hasten = ["f"]

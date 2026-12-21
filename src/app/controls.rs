@@ -20,7 +20,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 /// Rows: every action, then Reset and Apply.
-const ACTS: usize = 16;
+const ACTS: usize = crate::input::ACTS;
 const RESET: usize = ACTS;
 const APPLY: usize = ACTS + 1;
 const ROWS: usize = ACTS + 2;
@@ -48,6 +48,7 @@ pub fn act_help(a: Act) -> &'static str {
         Act::Bestiary => tr("Opens the menu at the bestiary."),
         Act::Save => tr("Opens the menu at the saves."),
         Act::Help => tr("Shows every key on one card."),
+        Act::Hasten => tr("Held down with an hourglass in the bag, the game runs faster."),
     }
 }
 
@@ -70,6 +71,7 @@ pub fn act_label(a: Act) -> &'static str {
         Act::Bestiary => tr("Bestiary"),
         Act::Save => tr("Save"),
         Act::Help => tr("Keys"),
+        Act::Hasten => tr("Hold to hurry"),
     }
 }
 
