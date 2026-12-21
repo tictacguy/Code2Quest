@@ -245,6 +245,66 @@ def mill():
     return c
 
 
+# ---------- Thornwick seen from afar: a village in miniature, 48x48 ----------
+ROOFS = {'thatch': ('Z', 'X', 'E'), 'slate': ('V', 'Q', 'D'), 'red': ('R', 'r', 'o')}
+
+
+def cottage(s, x0, y0, w, roof, wall=('w', 'x'), door=True, eave=6):
+    """A small house seen from the front and above: a pitched roof `eave` rows deep over a wall
+    five rows high, with a window, and a door if asked. (x0, y0) is the top left of the roof."""
+    body, course, ridge = ROOFS[roof]
+    top, bottom = y0, y0 + eave
+    s.poly([(x0 + 1.5, top), (x0 + w - 1.5, top), (x0 + w + 0.5, bottom), (x0 - 0.5, bottom)], None, flat=body)
+    for y in range(top + 1, bottom + 1):
+        for x in range(x0 - 1, x0 + w + 1):
+            if s.get(x, y) == body and (y - top) % 2 == 0:
+                s.put(x, y, course)                                        # courses of thatch, slate or tile
+    for x in range(x0 + 2, x0 + w - 1):
+        s.put(x, top, ridge)                                               # the lit ridge
+    hi, lo = wall
+    for y in range(bottom + 1, bottom + 6):
+        for x in range(x0, x0 + w):
+            s.put(x, y, lo if y == bottom + 1 else hi)                     # the eave's shadow, then the wall
+    s.rows(x0 + 2, bottom + 2, ['LY', 'Yy'])                               # a lit window
+    if door:
+        dx = x0 + w - 5
+        s.rows(dx, bottom + 2, ['nn', 'Uu', 'Uu', 'Uu'])
+
+
+def village():
+    """Thornwick from the Vale: five roofs of its cottages and the forge, green between them, the
+    road running in to the bottom middle, where the village is entered."""
+    def back(s):
+        cottage(s, 1, 7, 13, 'thatch')
+        cottage(s, 17, 3, 13, 'red')
+
+    def forge(s):
+        cottage(s, 33, 6, 14, 'slate', wall=('3', '2'))
+        s.rows(43, 0, ['.2.', '434', '343', '434', '343', '434'])          # the forge's chimney
+        s.rows(43, 0, ['4'])
+        s.rows(36, 14, ['oO'])                                             # the hearth's glow in the door
+
+    def trees(s):
+        for cx, cy, r in ((15.5, 22, 3.5), (31.5, 21, 3.2), (4, 33, 3.4), (45, 34, 3)):
+            s.ellipse(cx, cy, r, r * 0.9, ['g', 'G', 'h', 'H'], bias=.1)
+
+    def front(s):
+        cottage(s, 2, 24, 15, 'slate')
+        cottage(s, 31, 25, 14, 'thatch')
+
+    def bushes(s):
+        for cx, cy in ((19, 40), (29, 41), (9, 42), (39, 43)):
+            s.ellipse(cx, cy, 2.6, 2.2, ['g', 'G', 'h'], bias=.1)
+
+    c = layered(48, 48, [back, forge, trees, front, bushes], ink='m')
+    for y in range(22, 48):                                                # the road in, under the rest
+        for x in range(20, 28):
+            if abs(x + .5 - 24) <= 2.5 + (y - 22) * 0.06 and c.g[y][x] == '.':
+                c.g[y][x] = 'e' if (x + 2 * y) % 7 else 'Z'
+    return c
+
+
+
 # ---------- dry stone wall: a fence piece (post n e s w) of stacked field stone ----------
 # The engine draws the rails toward each neighbouring fence piece, then the post on top. Seen
 # from the front a wall is three courses of stones (rows 4-12): a cap of flat stones and two
@@ -397,6 +457,9 @@ def sprites():
         (WILDS, sprite_text('ow_mill', 28, 28, [('base', mill().g)],
                             'The marsh mill, an overworld landmark: a stone and plaster mill house under slate,\n'
                             'its wheel on the east side turning in the race. Set it with the water to the east.')),
+        (WILDS, sprite_text('ow_village_big', 48, 48, [('base', village().g)],
+                            'Thornwick from the Vale, 3x3 tiles: cottage roofs, the forge and its chimney, green\n'
+                            'between them and the road in. Anchored on the middle of the front row, the way in.')),
         (WILDS, sprite_text('drystone', 16, 16, [(n, c.g) for n, c in drystone()],
                             'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
         (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],
