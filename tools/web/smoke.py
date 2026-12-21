@@ -144,6 +144,9 @@ def start_chrome():
 # back to the clock. Either way the game keeps its 30 ticks a second. Returns what went
 # wrong, empty when nothing did.
 PACING_CHECK = """(() => {
+  if (typeof window.__c2q.pacer !== "function") {
+    return "the page has no pacer";
+  }
   const wrong = [];
   let seed = 7;
   const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
