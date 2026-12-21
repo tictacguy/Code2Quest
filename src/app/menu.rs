@@ -543,6 +543,18 @@ impl Menu {
                     _ => self.sub = Sub::Picked(pick),
                 }
             }
+            Page::Quests => {
+                let list = quests(app);
+                let Some((id, phase)) = list.get(self.cursor) else {
+                    return Flow::Stay;
+                };
+                if *phase == QuestPhase::Active {
+                    app.session.as_mut().unwrap().g.toggle_follow(id);
+                    self.note.clear();
+                } else {
+                    self.note = tr("Only a quest in progress can be followed.").into();
+                }
+            }
             Page::Save => {
                 let slot = self.cursor as i64 + 1;
                 let used = app
@@ -689,6 +701,18 @@ impl Menu {
             Page::Skills => vec![(enter, tr("Use")), (sides, tr("Party member")), back],
             Page::Status => vec![(sides, tr("Party member")), back],
             Page::Formation => vec![(enter, tr("Pick")), back],
+            Page::Quests => match quests(app).get(self.cursor) {
+                Some((id, QuestPhase::Active)) => {
+                    let s = app.session.as_ref().unwrap();
+                    let what = if s.g.follows(id) {
+                        tr("Stop following")
+                    } else {
+                        tr("Follow")
+                    };
+                    vec![(enter, what), back]
+                }
+                _ => vec![back],
+            },
             Page::Save => vec![(enter, tr("Save here")), back],
             Page::Settings => vec![(sides, tr("Change")), back],
             _ => vec![back],
@@ -877,6 +901,19 @@ impl Menu {
         rows: &[(String, String, bool)],
         cursor: usize,
     ) {
+        self.list_icons(app, buf, area, rows, &[], cursor);
+    }
+
+    /// A list with an icon before each row: `icons[k]` for row `k`, none past its end.
+    fn list_icons(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        area: Rect,
+        rows: &[(String, String, bool)],
+        icons: &[Icon],
+        cursor: usize,
+    ) {
         let step = if area.height >= 16 { 2 } else { 1 };
         let n = usize::from(area.height.div_ceil(step));
         let start = ui::scroll(cursor, n);
@@ -893,12 +930,14 @@ impl Menu {
                 label.chars().take(keep).chain(['…']).collect()
             };
             let y = area.y + (k - start) as u16 * step;
+            let here = k == cursor && !self.nav;
+            let bg = if here { CARD_HI } else { PANEL };
             self.list_row(
                 app,
                 buf,
                 Rect::new(area.x, y, area.width, 1),
-                k == cursor && !self.nav,
-                None,
+                here,
+                icons.get(k).map(|i| i.canvas(bg)),
                 &shown,
                 right,
                 if *ok { TEXT } else { DIM },
@@ -1746,6 +1785,7 @@ impl Menu {
                 (
                     content.quests[id].title.clone(),
                     match phase {
+                        QuestPhase::Active if s.g.follows(id) => tr("followed"),
                         QuestPhase::Active => "",
                         QuestPhase::Done => tr("done"),
                         QuestPhase::Failed => tr("failed"),
@@ -1760,7 +1800,11 @@ impl Menu {
         if rows.is_empty() {
             empty_note(buf, l, tr("No quests yet."), t.dim());
         }
-        self.list(app, buf, l, &rows, self.cursor);
+        let icons: Vec<Icon> = list
+            .iter()
+            .map(|(id, _)| view::quest_icon(content.quests[id].is_main()))
+            .collect();
+        self.list_icons(app, buf, l, &rows, &icons, self.cursor);
         if let Some((id, _)) = list.get(self.cursor) {
             let q = &content.quests[id];
             let giver = content
@@ -1768,8 +1812,14 @@ impl Menu {
                 .get(&q.giver)
                 .map(|n| n.name.clone())
                 .unwrap_or_else(|| q.giver.clone());
+            let kind = if q.is_main() {
+                Line::styled(tr("Main quest"), t.gold())
+            } else {
+                Line::styled(tr("Side quest"), t.dim())
+            };
             let mut lines = vec![
                 Line::styled(q.title.clone(), t.title()),
+                kind,
                 Line::styled(trf("From {giver}", &[("giver", &giver)]), t.dim()),
                 Line::styled(q.description.clone(), t.text()),
                 Line::from(""),
@@ -2785,7 +2835,15 @@ fn quests(app: &App) -> Vec<(String, QuestPhase)> {
             .filter_map(|(id, q)| q.phase.map(|p| (id.clone(), p, q.started)))
             .filter(|(_, p, _)| *p != QuestPhase::Available)
             .collect();
-    list.sort_by_key(|(_, p, started)| (*p != QuestPhase::Active, u64::MAX - started));
+    // In progress first, main quests before side quests, the latest first.
+    let content = &app.ctx.content;
+    list.sort_by_key(|(id, p, started)| {
+        (
+            *p != QuestPhase::Active,
+            !content.quests[id].is_main(),
+            u64::MAX - started,
+        )
+    });
     list.into_iter().map(|(a, b, _)| (a, b)).collect()
 }
 

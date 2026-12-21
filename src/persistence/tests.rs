@@ -168,6 +168,19 @@ fn the_layout_is_saved() {
     assert_eq!(store.load(1).unwrap().unwrap().layout, 3);
 }
 
+#[test]
+fn the_followed_quest_is_saved() {
+    let c = content();
+    let mut store = Store::memory().unwrap();
+    let mut g = sample(&c);
+    g.followed = Some("rook_remedy".into());
+    store.save(1, &g, "Thornwick").unwrap();
+    assert_eq!(
+        store.load(1).unwrap().unwrap().followed.as_deref(),
+        Some("rook_remedy")
+    );
+}
+
 /// The frozen v1 save, migrated to the current schema.
 fn v1_store() -> Store {
     let sql = include_str!("../../tests/fixtures/saves_v1.sql");
