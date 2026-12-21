@@ -7,13 +7,15 @@
 //! last key, so a change that would leave it with none is refused.
 
 use super::kit::{CARD, CARD_HI, EDGE, cap, key_cap, on, style};
+use super::menu::PILL;
 use super::{App, Flow};
 use crate::input::{Act, Keymap, MAX_KEYS, display, key_name};
 use crate::key::{KeyCode, KeyEvent};
 use crate::lang::{tr, trf};
 use crate::render::Canvas;
 use crate::render::png::{CH, CW};
-use crate::ui::{self, DIM, GOLD, GREEN, LEMON, RED, TEXT};
+use crate::ui::icons::Icon;
+use crate::ui::{self, DIM, GOLD, GREEN, LEMON, PANEL, RED, TEXT};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
@@ -22,6 +24,32 @@ const ACTS: usize = crate::input::ACTS;
 const RESET: usize = ACTS;
 const APPLY: usize = ACTS + 1;
 const ROWS: usize = ACTS + 2;
+
+/// The width of the page drawn from the title, and the narrowest the panel gets.
+const PAGE_W: u16 = 110;
+const PANEL_MIN: u16 = 72;
+
+/// What an action does, in the line under the list.
+pub fn act_help(a: Act) -> &'static str {
+    match a {
+        Act::Up => tr("Moves the party north, and up in lists."),
+        Act::Down => tr("Moves the party south, and down in lists."),
+        Act::Left => tr("Moves the party west, and left in lists."),
+        Act::Right => tr("Moves the party east, and right in lists."),
+        Act::Confirm => tr("Talks to people, opens doors and chests, and chooses in menus."),
+        Act::Cancel => tr("Goes back, or closes what is open. On the map it opens the menu."),
+        Act::Menu => tr("Opens the menu with all its pages."),
+        Act::Inventory => tr("Opens the menu at the items."),
+        Act::Character => tr("Opens the menu at the party's status."),
+        Act::Party => tr("Opens the menu at the formation."),
+        Act::Map => tr("Opens the menu at the map."),
+        Act::Journal => tr("Opens the menu at the quests."),
+        Act::Codex => tr("Opens the menu at the codex."),
+        Act::Bestiary => tr("Opens the menu at the bestiary."),
+        Act::Save => tr("Opens the menu at the saves."),
+        Act::Help => tr("Shows every key on one card."),
+    }
+}
 
 /// What an action does, as its row reads.
 pub fn act_label(a: Act) -> &'static str {
@@ -271,30 +299,61 @@ impl Controls {
         self.note = Some((tr("Keys saved.").into(), false));
     }
 
+    /// A page of the menu: over the game's menu, in place of its settings page, the list of
+    /// pages still on the left; from the title, the same page in a window of its own.
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
-        if self.full_screen {
+        let (page, foot, big) = if self.full_screen {
             buf.set_style(area, t.base());
-        }
-        // From the title, a window in the middle of the empty screen; over the game's menu,
-        // the whole of the menu, so none of its page shows around it.
-        let rect = if self.full_screen {
-            ui::centered(area, area.width.min(96), area.height.min(34))
+            let frame = ui::centered(area, area.width.min(PAGE_W + 6), area.height.min(40));
+            super::menu::window(app, buf, frame, Icon::Gear, tr("Settings"));
+            let inner = Rect::new(frame.x + 1, frame.y + 1, frame.width - 2, frame.height - 2);
+            let foot_y = inner.bottom().saturating_sub(1);
+            for x in inner.x..inner.right() {
+                buf.set_string(x, foot_y.saturating_sub(1), "─", style(EDGE));
+            }
+            let page = Rect::new(
+                inner.x + 2,
+                inner.y + 1,
+                inner.width.saturating_sub(4),
+                foot_y.saturating_sub(3).saturating_sub(inner.y),
+            );
+            (page, Rect::new(page.x, foot_y, page.width, 1), false)
         } else {
-            area
+            let place = super::menu::page_place(area);
+            buf.set_style(place.cover, on(TEXT, PANEL));
+            for y in place.cover.top()..place.cover.bottom() {
+                buf.set_string(
+                    place.cover.x,
+                    y,
+                    " ".repeat(usize::from(place.cover.width)),
+                    on(TEXT, PANEL),
+                );
+            }
+            // The line over the keys, under the list too.
+            let rule_y = place.foot.y.saturating_sub(1);
+            for x in place.cover.x..place.cover.right() {
+                buf.set_string(x, rule_y, "─", style(EDGE));
+            }
+            (place.page, place.foot, place.big)
         };
-        let inner = t.frame(buf, rect, tr("Controls"));
-        let area = Rect::new(
-            inner.x + 1,
-            inner.y + 1,
-            inner.width.saturating_sub(2),
-            inner.height.saturating_sub(1),
+        let body = super::menu::page_header(
+            app,
+            buf,
+            page,
+            big,
+            (
+                Icon::Keycap,
+                tr("Controls"),
+                tr("The keys for each action. Enter to change them."),
+            ),
         );
+        // The panel, centred in the page: the actions and their keys, what the chosen one
+        // does, the last change, and the two buttons at its foot.
         let label_w = Act::all()
             .map(|a| act_label(a).chars().count())
             .max()
             .unwrap_or(0) as u16;
-        let val_x = area.x + 2 + (label_w + 4).max(24).min(area.width / 2);
         // Room for the longest key name (Backspace) and for the words shown in a place.
         let slot_w = [tr("press a key"), tr("add"), "Backspace"]
             .iter()
@@ -302,16 +361,25 @@ impl Controls {
             .max()
             .unwrap_or(0)
             .max(12);
-        let mut y = area.y;
+        let want = 2 + label_w + 4 + slot_w * MAX_KEYS as u16;
+        let panel_w = want.max(PANEL_MIN).min(body.width);
+        let panel = Rect::new(
+            body.x + (body.width - panel_w) / 2,
+            body.y,
+            panel_w,
+            body.height,
+        );
+        let val_x = panel.x + 2 + label_w + 4;
+        let mut y = panel.y;
         for (i, act) in Act::all().enumerate() {
-            if y >= area.bottom() {
+            if y >= panel.bottom() {
                 return;
             }
             let here = i == self.cursor;
             let bg = if here { CARD_HI } else { CARD };
-            self.row(app, buf, Rect::new(area.x, y, area.width, 1), here, bg);
+            self.row(app, buf, Rect::new(panel.x, y, panel.width, 1), here, bg);
             buf.set_string(
-                area.x + 2,
+                panel.x + 2,
                 y,
                 act_label(act),
                 on(if here { LEMON } else { TEXT }, bg),
@@ -319,7 +387,7 @@ impl Controls {
             let keys = self.draft.keys(act);
             for j in 0..MAX_KEYS {
                 let x = val_x + j as u16 * slot_w;
-                if x + slot_w > area.right() {
+                if x + slot_w > panel.right() + 1 {
                     break;
                 }
                 let chosen = here && j == self.slot;
@@ -350,36 +418,61 @@ impl Controls {
             y += 1;
         }
         y += 1;
-        let changed = self.changed(app);
-        for (row, text) in [(RESET, tr("Reset to defaults")), (APPLY, tr("Apply"))] {
-            if y >= area.bottom() {
-                return;
+        // What the chosen row does, in a card.
+        let help = match Act::all().nth(self.cursor) {
+            Some(a) => act_help(a),
+            None if self.cursor == RESET => tr("Puts back the keys the game started with."),
+            None => tr("Keeps the keys as they are here."),
+        };
+        let lines = super::kit::wrap(help, usize::from(panel.width.saturating_sub(6)));
+        let box_h = lines.len() as u16 + 2;
+        if y + box_h <= panel.bottom() {
+            buf.set_style(Rect::new(panel.x, y, panel.width, box_h), on(TEXT, CARD));
+            app.surface.paint_fine(
+                buf,
+                Rect::new(panel.x + 1, y + 1, 2, 1),
+                &Icon::Help.canvas(CARD),
+            );
+            for (k, l) in lines.iter().enumerate() {
+                buf.set_string(panel.x + 4, y + 1 + k as u16, l, on(TEXT, CARD));
             }
-            let here = row == self.cursor;
-            let bg = if here { CARD_HI } else { CARD };
-            self.row(app, buf, Rect::new(area.x, y, area.width, 1), here, bg);
-            buf.set_string(area.x + 2, y, text, on(if here { LEMON } else { TEXT }, bg));
-            if row == APPLY && changed {
-                buf.set_stringn(
-                    val_x,
-                    y,
-                    tr("changes not applied"),
-                    usize::from(area.right().saturating_sub(val_x)),
-                    on(GOLD, bg),
-                );
-            }
-            y += 1;
+            y += box_h + 1;
         }
-        y += 1;
-        if let Some((note, bad)) = &self.note
-            && y < area.bottom()
-        {
-            for line in super::kit::wrap(note, usize::from(area.width.saturating_sub(2)))
-                .iter()
-                .take(usize::from(area.bottom() - y))
-            {
-                buf.set_string(area.x + 1, y, line, style(if *bad { RED } else { GREEN }));
-                y += 1;
+        // The buttons, at the foot of the panel; the last change just above them.
+        let buttons_y = panel.bottom().saturating_sub(1).max(y);
+        if let Some((note, bad)) = &self.note {
+            let lines = super::kit::wrap(note, usize::from(panel.width.saturating_sub(2)));
+            let top = buttons_y.saturating_sub(1 + lines.len() as u16).max(y);
+            for (k, line) in lines.iter().enumerate() {
+                let ly = top + k as u16;
+                if ly + 1 < buttons_y {
+                    buf.set_string(panel.x + 1, ly, line, style(if *bad { RED } else { GREEN }));
+                }
+            }
+        }
+        if buttons_y < panel.bottom() {
+            let mut x = panel.x;
+            for (row, text) in [(RESET, tr("Reset to defaults")), (APPLY, tr("Apply"))] {
+                let here = row == self.cursor;
+                let w = text.chars().count() as u16 + 4;
+                let bg = if here { EDGE } else { PILL };
+                buf.set_style(Rect::new(x, buttons_y, w, 1), on(TEXT, bg));
+                buf.set_string(
+                    x + 2,
+                    buttons_y,
+                    text,
+                    on(if here { LEMON } else { TEXT }, bg),
+                );
+                x += w + 2;
+            }
+            if self.changed(app) {
+                buf.set_stringn(
+                    x,
+                    buttons_y,
+                    tr("changes not applied"),
+                    usize::from(panel.right().saturating_sub(x)),
+                    style(GOLD),
+                );
             }
         }
         let k = &app.ctx.keys;
@@ -393,8 +486,7 @@ impl Controls {
                 (vec![cap(&k.label(Act::Cancel))], tr("Back")),
             ]
         };
-        let hint = Rect::new(area.x, area.bottom().saturating_sub(1), area.width, 1);
-        super::menu::hints(app, buf, hint, &items);
+        super::menu::hints(app, buf, foot, &items);
     }
 
     /// A row's card, with the gold mark of the chosen one.
