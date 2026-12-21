@@ -33,6 +33,23 @@ say = [
     "Il chiavistello è una sbarra di ferro infilata in due anelli. Si alza senza fatica. La porta della cella si apre con un gemito.",
   ],
 ]
+choices = [
+  { text = "Chi ti ha chiusa qui?" },
+  { text = "Se cerchi Skarrow, è già sconfitto." },
+]
+
+[scene.nodes.d_king]
+say = [
+  [
+    "Ilka. Grazie. Sono scesa quaggiù per la spilla di mia madre. Ce l'aveva Skarrow.",
+    "Hai steso Skarrow? Allora la spilla è nei suoi sacchi, su nella sua sala del trono. Portami lassù.",
+    "Dietro questa cella c'è un cunicolo che sbuca vicino all'ingresso. Ho appena sgombrato i detriti a calci. Ci fa risparmiare tempo se dobbiamo scappare. E può darsi.",
+  ],
+]
+choices = [
+  { text = "Vieni con noi." },
+  { text = "Mettiti al sicuro. Torna a casa." },
+]
 
 [scene.nodes.d]
 say = [
