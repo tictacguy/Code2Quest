@@ -1225,8 +1225,9 @@ def bedroom():
     """ST8, the night. The boy's room high in the lighthouse, by moonlight: he sleeps on his
     side under the patchwork quilt, his back to us, turned to the window. Far out on the sea to
     the east a green light rises from the water, swells and fades; its glow comes in over the
-    sill and crosses the quilt, and he sleeps on. The quilt rises and falls with his breathing.
-    No face is seen."""
+    sill and crosses the quilt, and he sleeps on. His shoulder and his arm in pyjamas are out
+    of the quilt, which follows his body down to his feet and rises and falls with his
+    breathing. No face is seen."""
     wx0, wy0, wx1, wy1 = 196, 14, 316, 98                             # the window's glass
     lx, ly = (wx0 + wx1) // 2, 56                                     # where the moonlight comes in
     hz = 64                                                           # the horizon in the glass
@@ -1341,13 +1342,17 @@ def bedroom():
                 frame_[y][x] = c
 
     def top_of(x, b):
-        """The quilt's crest over him, lying on his side: feet, knees, hip, shoulder."""
-        y = 153.0
-        for c, a, w in ((74, 7, 10), (122, 11, 18), (176, 26, 26), (228, 19 + b, 18)):
-            y -= a * math.exp(-((x - c) / w) ** 2)
-        if x > 244:                                                   # over his shoulder to the neck
-            y = max(y, 127 + (x - 244) * 1.6)
-        return int(y)
+        """The quilt's crest over him: one long body on its side, his back to us. Low at the
+        feet, over the calves and the knees drawn up a little, highest at the hip, a dip at the
+        waist, up again over the ribs (they rise as he breathes in) to where it is turned down
+        under his arm."""
+        pts = ((54, 154), (72, 148), (104, 143), (132, 139), (160, 131), (182, 126), (204, 133),
+               (222, 129 - b), (236, 132 - b), (246, 138))
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= x <= x1:
+                t = (1 - math.cos(math.pi * (x - x0) / (x1 - x0))) / 2
+                return int(round(y0 + (y1 - y0) * t))
+        return pts[-1][1]
     fe, hem = 162, 194                                                # the quilt's front edge, its hem
     beds = []
     for b in (0, 1):                                                  # out and in: he breathes
@@ -1361,18 +1366,21 @@ def bedroom():
         for y in range(hem - 2, hem + 8):
             for x in range(50, 318):
                 g[y][x] = 'U'
-        for y in range(148, fe + 1):                                  # the sheet, turned down under the pillow
-            for x in range(254, 318):
+        for y in range(148, fe + 1):                                  # the sheet under the pillow
+            for x in range(240, 318):
                 g[y][x] = '4'
         film.blob(g, 288, 136, 32, 14, '444')                         # the pillow, soft
-        film.blob(g, 266, 130 + b, 10, 9, 'nnn')                      # the back of his head, sunk in it
-        for dx, dy in ((-8, -3), (-5, -8), (0, -10), (5, -8)):        # hair, rumpled
-            film.poly(g, [(266 + dx - 2, 128 + b), (266 + dx, 129 + dy + b), (266 + dx + 2, 128 + b)], 'n')
-        for x in range(54, 266):                                      # the quilt's top, in squares, up to his neck
+        film.blob(g, 247, 142 - b, 14, 9, 'www')                      # his shoulder and back, in pyjamas
+        film.capsule(g, (255, 139 - b), (262, 133), 4, 3.6, 'kkk')    # the nape of his neck
+        for x in range(54, 246):                                      # the quilt, in squares, up under his arm
             t = top_of(x, b)
             for y in range(t, fe + 1):
                 u = (y - t) / max(1, fe - t)
                 g[y][x] = 'B' if (x // 13 + int(u * 3)) % 2 else 'P'
+        for x in range(226, 248):                                     # turned down there: the sheet's fold
+            t = top_of(x, b)
+            for y in range(t, t + 4):
+                g[y][x] = '4' if y < t + 3 else 'm'
         for y in range(fe + 1, hem - 2):                              # its side, hanging down
             for x in range(52, 318):
                 g[y][x] = 'b' if (x // 13 + (y - fe) // 11) % 2 else 'p'
@@ -1380,9 +1388,16 @@ def bedroom():
                     g[y][x] = 'm'                                     # the quilting stitches
         for x in range(52, 318):
             g[hem - 3][x] = 'u'; g[hem - 4][x] = 'u'
+        film.capsule(g, (240, 138 - b), (214, 140 - b), 4.4, 3.8, 'www')   # his arm along his side, on the quilt
+        film.capsule(g, (214, 140 - b), (220, 157), 3.8, 3.2, 'www')       # and over the edge
+        film.blob(g, 221, 160, 3.4, 2.8, 'kkk')                       # his hand, loose
+        film.blob(g, 266, 130 + b, 10, 9, 'nnn')                      # the back of his head, on the pillow
+        for dx, dy, rx, ry in ((-6, -5, 5, 4), (1, -7, 6, 4), (6, -3, 4, 4)):
+            film.blob(g, 266 + dx, 130 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
         mask = [r[:] for r in g]
         g = against_sun(g, lx, {'B': ('B', 'b'), 'P': ('P', 'p'), 'b': ('b', 'b'), 'p': ('p', 'p'),
-                                '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K')},
+                                '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K'),
+                                'w': ('w', 'x'), 'k': ('s', 'k')},
                         rim='3l', depth=8)
         for y in range(118, 142):                                     # strands catching the moon
             for x in range(254, 278):
@@ -1390,19 +1405,20 @@ def bedroom():
                     g[y][x] = 'U'
         for y in range(110, fe + 1):                                  # the moonlight fallen through the panes
             for x in range(120, 318):
-                if mask[y][x] not in 'BP4n':
+                if mask[y][x] not in 'BP4nw':
                     continue
                 d = math.hypot((x - 244) / 78, (y - 132) / 24)
                 pane = abs(x - 236 - (y - 120) * 0.6) < 2 or abs(y - 140) < 1
                 if d < 1 and not pane and bayer(x, y) < (1 - d) * 0.75:
-                    g[y][x] = {'b': 'B', 'B': 'l', 'p': 'P', 'P': 'l', '2': '3', '3': '4', 'u': 'U', 'U': 'n', 'K': 'b'}.get(g[y][x], g[y][x])
-        creases = [('BP', [(150, top_of(150, b) + 5), (146, fe)]), ('BP', [(190, top_of(190, b) + 4), (198, fe)]),
-                   ('BP', [(206, top_of(206, b) + 3), (214, fe - 2)]), ('BP', [(100, top_of(100, b) + 3), (96, fe)]),
-                   ('BP', [(244, top_of(244, b) + 3), (238, fe)])]
+                    g[y][x] = {'b': 'B', 'B': 'l', 'p': 'P', 'P': 'l', '2': '3', '3': '4', 'u': 'U', 'U': 'n', 'K': 'b',
+                               'x': 'w', 'w': 'W'}.get(g[y][x], g[y][x])
+        creases = [('BP', [(96, top_of(96, b) + 3), (92, fe)]), ('BP', [(140, top_of(140, b) + 4), (136, fe)]),
+                   ('BP', [(182, top_of(182, b) + 5), (186, fe)]), ('BP', [(204, top_of(204, b) + 3), (200, fe)])]
         creases += [('bp', [(x, fe + 2), (x + 2, hem - 5)]) for x in (82, 131, 177, 226, 281)]
-        creases += [('4', [(300, 126), (304, 140)]), ('4', [(310, 130), (312, 142)])]
+        creases += [('4', [(300, 126), (304, 140)]), ('4', [(310, 130), (312, 142)]),
+                    ('w', [(244, 136 - b), (250, 147)])]
         folds(g, mask, creases, {'B': ('b', 'B'), 'P': ('p', 'P'), 'b': ('K', 'B'), 'p': ('K', 'P'),
-                                 'n': ('K', 'U'), '4': ('2', '3')}, lx, rim='3l')
+                                 'n': ('K', 'U'), '4': ('2', '3'), 'w': ('x', 'W')}, lx, rim='3l')
         beds.append((f'f{b}', g))
     for y in range(206, SH):                                          # the floor, boards in the dark
         for x in range(SW):
