@@ -223,7 +223,7 @@ def river_mouth():
     little broken water. Its tile lies above both with no bank, so it runs into each."""
     mix_ = fbm(P, 59, ((32, .5), (16, .3), (8, .2)))
     rf = random.Random(61)
-    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5])) for _ in range(12)]
+    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5, 6])) for _ in range(20)]
     frames = []
     for f in range(3):
         g = grid(P, P)
@@ -231,9 +231,10 @@ def river_mouth():
             for x in range(P):
                 v = mix_(x + f, y)
                 g[y][x] = 'a' if bayer(x, y) < 0.35 + (v - 0.5) * 0.5 else 't'   # river and sea, mixed
-        for (fx, fy, w) in foam:
+        for (fx, fy, w) in foam:                                  # broken water where the two meet
             for dx in range(w):
-                g[fy][(fx + dx + f) % P] = 'A' if dx % 2 == 0 else 'a'
+                g[fy][(fx + dx + f) % P] = 'W' if dx % 2 == 0 else 'D'
+                g[(fy + 1) % P][(fx + dx + f) % P] = 'A'
         frames.append((f'f{f}', g))
     return frames
 

@@ -24,24 +24,27 @@ OUT = 'assets/sprites/tiles/vale.sprite'
 
 # ---- the wreck --------------------------------------------------------------------------------
 
-WRW, WRH = 112, 80
+WRW, WRH = 112, 96
 
 
 def wreck():
     g = grid(WRW, WRH)
-    sx, sy, bx, by = 14, 60, 102, 34                              # stern and bow, on the sand
+    sx, sy, bx, by = 10, 80, 104, 24                              # stern in the sand, bow up on the beach
     L = math.hypot(bx - sx, by - sy)
     ux, uy = (bx - sx) / L, (by - sy) / L                         # along the keel
-    nx, ny = -uy, ux                                              # across it, toward us (south)
+    nx, ny = -uy, ux                                              # across it, toward us
 
     def beam(t):
         if t < 0 or t > 1:
             return 0
-        if t > 0.5:
-            return 15 * (1 - ((t - 0.5) / 0.5) ** 1.6)            # narrowing to the bow
-        return 15 * (1 - ((0.5 - t) / 0.5) ** 2 * 0.45)           # a broad stern
+        if t > 0.55:
+            return 22 * (1 - ((t - 0.55) / 0.45) ** 1.5)          # narrowing to the bow
+        return 22 * (1 - ((0.55 - t) / 0.55) ** 2 * 0.4)          # a broad stern
 
-    ribs = [0.12 + 0.075 * k for k in range(11)]
+    ribs = [0.08 + 0.065 * k for k in range(14)]
+    rib = lambda t: any(abs(t - r) < 0.009 for r in ribs)
+    hole = lambda t, k: 0.24 < t < 0.74 and k > 0.34 + 0.2 * speck(int(t * 60), 0, 41) and \
+        k < 0.98 - 0.1 * speck(int(t * 50), 1, 42)                 # the side stove in, its edge torn
     for y in range(WRH):
         for x in range(WRW):
             px, py = x + 0.5 - sx, y + 0.5 - sy
@@ -51,44 +54,52 @@ def wreck():
             if b <= 0 or abs(s) > b:
                 continue
             k = s / b                                             # -1 far gunwale .. 1 the near keel side
-            if k < 0.2:                                           # the hold, open to the sky
-                c = 'u' if k < -0.75 else 'K' if (x + y) % 3 else 'u'
-                if any(abs(t - r) < 0.011 for r in ribs):
+            if k < -0.86 and 0.5 < t < 0.62:
+                continue                                          # a stretch of the far gunwale gone
+            if k < 0.15:                                          # the hold, open to the sky
+                c = 'K' if (x + y) % 3 else 'u'
+                if rib(t):
                     c = 'n' if k < -0.3 else 'U'                  # a rib, bare
-                if k < -0.85:
+                if k < -0.86:
                     c = 'U'                                       # the far gunwale, its inside
-            elif k < 0.34:
-                c = 'n' if k < 0.25 else 'R'                      # the near gunwale, the red band
-                if k >= 0.3:
-                    c = 'r'
+            elif k < 0.3:
+                c = 'n' if k < 0.2 else 'R' if k < 0.26 else 'r'  # the near gunwale and its red band
             else:                                                 # the near side's planking
-                band = int((k - 0.34) / 0.66 * 6)
+                band = int((k - 0.3) / 0.7 * 7)
                 c = 'U' if band % 2 else 'n'
-                if (x + y) % 11 == 0:
+                if (x * 3 + y) % 13 == 0:
                     c = 'u'
-                if 0.42 < t < 0.6 and band in (1, 2, 3):          # planks gone: the ribs inside show
-                    c = 'U' if any(abs(t - r) < 0.011 for r in ribs) else 'K'
                 if k > 0.88:
                     c = 'u'                                       # the keel side, in shade
+                if hole(t, k):
+                    c = 'U' if rib(t) else 'K' if (x + y) % 4 else 'u'   # stove in: dark, the ribs across
             g[y][x] = c
-    # the mast, broken off; its top lies in the sand
-    for i in range(30):
-        cx, cy = 54 - i * 0.28, 40 - i
+    for t0 in (0.3, 0.38, 0.47, 0.56, 0.66):                      # planks snapped, sticking out of the hole
+        k0 = 0.5 + 0.3 * speck(int(t0 * 100), 2, 43)
+        x0 = sx + ux * t0 * L + nx * k0 * beam(t0)
+        y0 = sy + uy * t0 * L + ny * k0 * beam(t0)
+        for i in range(7):
+            put(g, x0 + i * 0.9, y0 + i * 0.5, 'n'); put(g, x0 + i * 0.9, y0 + i * 0.5 + 1, 'u')
+    mx, my = sx + ux * 0.45 * L, sy + uy * 0.45 * L               # the mast, snapped, leaning out
+    for i in range(34):
+        cx, cy = mx - i * 0.55, my - i * 0.85
         for d in range(-2, 2):
-            put(g, cx + d, cy, 'n' if d < -0 else 'U' if d == 0 else 'u')
-    for d in range(-2, 2):                                        # the splintered top
-        put(g, 54 - 29 * 0.28 + d, 40 - 30 - (d % 2) * 2, 'n')
-    for i in range(34):                                           # the fallen top, on the sand
-        x, y = 64 + i, 70 + i * 0.12
-        put(g, x, y, 'n'); put(g, x, y + 1, 'U'); put(g, x, y + 2, 'u')
-    # sand blown over the stern
-    for y in range(48, WRH):
-        for x in range(0, 48):
-            a = math.atan2(y - 66, x - 20)
-            rim = 1 + (speck(int(a * 4) + 9, 0, 21) - 0.5) * 0.5          # an uneven drift
-            d = ((x - 20) / 21) ** 2 + ((y - 66) / 9) ** 2
+            put(g, cx + d, cy, 'n' if d < 0 else 'U' if d == 0 else 'u')
+    for d in range(-2, 3):                                        # its splintered top
+        put(g, mx - 34 * 0.55 + d, my - 34 * 0.85 - (d % 2) * 2 - 1, 'n')
+    for i in range(40):                                           # a rope from it to the bow
+        f = i / 39
+        put(g, (mx - 30 * 0.55) * (1 - f) + (bx - 6) * f, (my - 30 * 0.85) * (1 - f) + (by + 4) * f + math.sin(f * math.pi) * 6, 'u')
+    for (x0, y0, n_, dy) in ((60, 90, 26, 0.1), (84, 84, 14, -0.2), (36, 92, 12, 0.05)):   # wreckage on the sand
+        for i in range(n_):
+            put(g, x0 + i, y0 + i * dy, 'n'); put(g, x0 + i, y0 + i * dy + 1, 'U'); put(g, x0 + i, y0 + i * dy + 2, 'u')
+    for y in range(64, WRH):                                      # sand blown over the stern
+        for x in range(0, 50):
+            a = math.atan2(y - 84, x - 18)
+            rim = 1 + (speck(int(a * 4) + 9, 0, 21) - 0.5) * 0.5  # an uneven drift
+            d = ((x - 18) / 22) ** 2 + ((y - 84) / 10) ** 2
             if d < rim and not (d > rim * 0.8 and bayer(x, y) > 0.5):
-                lit_ = (x - 20) * 0.3 + (y - 66) < -2
+                lit_ = (x - 18) * 0.3 + (y - 84) < -2
                 c = 'E'
                 if lit_ and bayer(x, y) < 0.5:
                     c = 'f'
@@ -163,10 +174,10 @@ def sprites():
         (OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
                           'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
                           'middle of its front row (from tools/art/vale.py).')),
-        (OUT, sprite_text('mountains_wide', 112, 96, [('base', mountains(112, 96, [(20, 24, 22, 30), (36, 40, 10, 12), (52, 4, 30, 40), (70, 34, 10, 10), (84, 16, 24, 30), (104, 38, 14, 18)], 3))],
+        (OUT, sprite_text('mountains_wide', 112, 136, [('base', mountains(112, 136, [(18, 30, 22, 30), (36, 56, 10, 12), (52, 4, 32, 40), (70, 46, 10, 10), (86, 18, 26, 30), (104, 50, 14, 18)], 3))],
                           'A chain of peaks for the edge of a map, 7x3 tiles; the foot goes green.')),
-        (OUT, sprite_text('mountains', 80, 80, [('base', mountains(80, 80, [(26, 6, 26, 34), (12, 34, 10, 10), (44, 30, 8, 10), (60, 20, 20, 26)], 5))],
+        (OUT, sprite_text('mountains', 80, 112, [('base', mountains(80, 112, [(26, 6, 26, 34), (10, 44, 10, 10), (44, 40, 8, 10), (60, 26, 20, 26)], 5))],
                           'The same, 5x3 tiles.')),
-        (OUT, sprite_text('mountains_small', 48, 56, [('base', mountains(48, 56, [(20, 8, 18, 24), (8, 26, 8, 8), (38, 22, 12, 16)], 7))],
+        (OUT, sprite_text('mountains_small', 48, 72, [('base', mountains(48, 72, [(20, 8, 18, 24), (8, 32, 8, 8), (38, 26, 12, 16)], 7))],
                           'The same, 3x2 tiles.')),
     ]
