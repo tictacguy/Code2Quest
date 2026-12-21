@@ -395,7 +395,7 @@ impl Shop {
                     self.trade(app, &item);
                     // Enter again trades as many again, as long as there is any to trade.
                     let most = self.most(app, &item);
-                    let still = self.rows(app).iter().any(|i| *i == item);
+                    let still = self.rows(app).contains(&item);
                     if most == 0 || !still {
                         self.picking = false;
                         self.qty = 1;
