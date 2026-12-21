@@ -9,11 +9,20 @@ A level is a block of grass cells. Its edges are drawn like this:
              The level's grass lips over its top. Blocks.
   n, w, e    the rim on the level's own edge cells, north, west and east: transparent over the
              grass. Block.
-  nw, ne     the level's outer corners on the north, on its corner cells. Block.
+  nw, ne     the level's outer corners on the north, on its corner cells, cut on the
+             diagonal. Block.
   in_nw, in_ne   inner corners on the north: on a level cell whose only lower neighbour is the
-             one on that diagonal. A small piece joining the rims; walkable.
-  sw, se     drawn over the face's end cells, under the level's west and east edge columns:
-             the side rim comes down the face's end. Block.
+             one on that diagonal. The diagonal's small triangle, joining the rims; walkable.
+             A level edge that steps one cell at a time (corner, inner corner, corner, ...)
+             draws as one straight diagonal.
+  sw_rim, se_rim   the level's south corners, on its corner cells (a lower neighbour to the
+             west or east, and the face under it): cut on the diagonal, the rim along it and the
+             top of a sloping face. Block.
+  in_sw_rim, in_se_rim   on a level cell whose only lower neighbour is the one to the
+             south-west (south-east), beside such a corner: the rim's end. Walkable.
+  sw, se     over the face's end cells, under those corners: the rest of the sloping face,
+             the lower ground below it. Block. A level edge stepping one cell at a time down
+             to the south-west (sw_rim, sw, sw_rim, sw, ...) draws as one straight sloping face.
   in_sw, in_se   drawn over a face cell whose west (east) neighbour is the level, where the
              face meets a level that comes further south: the crease in the corner. Block.
   stairs     steps cut into the face, a ground tile on the face's row, walkable;
@@ -90,7 +99,7 @@ FACES = {'earth': earth_face, 'rock': rock_face}
 # A rim's colours across its depth, from its outer edge in, by the way it faces: west lit, east
 # in shade, north seen from above. The last is where the grass meets it.
 RIM = {'earth': {'w': 'uUzXXZ', 'e': 'uuUUzz', 'n': 'uUzzXX'},
-       'rock': {'w': 'm1233 4', 'e': 'mm1122', 'n': 'm12233'}}
+       'rock': {'w': '123445', 'e': '112233', 'n': '123344'}}
 DARKER = {'Z': 'X', 'X': 'z', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'm'}
 
 
@@ -130,69 +139,117 @@ def width_at(t, seed):
     return 6 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
 
 
-def rim(skin, sides, inner=None):
-    """A transparent 16x16 piece: rims along `sides` (any of 'n', 'w', 'e'), rounded where two
-    meet; `inner` ('nw' or 'ne') is just the small corner that joins two rims."""
-    src = FACES[skin]()
-    keys = RIM[skin]
+def rim(skin, piece):
+    """A transparent 16x16 piece of a level's edge, by its distance `d` in from the edge: lower
+    ground outside (d < 0, transparent), the rim (0 <= d < width), the level's grass inside, its
+    blades lipping over the rim's inner edge.
+
+      n, w, e     a straight rim along that side;
+      nw, ne      an outer corner cut on the diagonal, from the middle of one side to the
+                  other: a run of corners and inner corners makes one straight diagonal edge;
+      in_nw, in_ne   an inner corner: the diagonal's small triangle in the tile's corner,
+                  meeting the rims of both neighbours."""
     g = grid(16, 16)
-    def depth(side, x, y):
-        if side == 'n':
-            return width_at(x, 1) - 1, y
-        if side == 'w':
-            return width_at(y, 2), x
-        return width_at(y, 3), 15 - x
+    wn = lambda t: width_at(t, 1) - 1
+    ww = lambda t: width_at(t, 2)
+    we = lambda t: width_at(t, 3)
+
+    def at(x, y):
+        """(d, width, side's ramp, where along a diagonal 0..1) for a pixel."""
+        if piece == 'n':
+            return y, wn(x), 'n', 0
+        if piece == 'w':
+            return x, ww(y), 'w', 0
+        if piece == 'e':
+            return 15 - x, we(y), 'e', 0
+        if piece == 'nw':                      # from (15, 0) on the north to (0, 15) on the west
+            s = (y + 15 - x) / 30
+            return x + y - 15, wn(0) + (ww(0) - wn(0)) * s, 'nw', s
+        if piece == 'ne':                      # from (0, 0) on the north to (15, 15) on the east
+            s = (x + y) / 30
+            return y - x, wn(15) + (we(0) - wn(15)) * s, 'ne', s
+        if piece == 'in_nw':                   # the west neighbour's north rim, the north one's west rim
+            s = (y + 15 - x) / 30
+            return x + y, wn(15) + (ww(15) - wn(15)) * (y / max(1, x + y)), 'nw', s
+        s = (x + y) / 30                       # in_ne
+        return 15 - x + y, wn(0) + (we(15) - wn(0)) * (y / max(1, 15 - x + y)), 'ne', s
+
     for y in range(16):
         for x in range(16):
-            hit = None
-            for side in sides:
-                w_, d = depth(side, x, y)
-                if d < w_:
-                    hit = side if hit is None or d < depth(hit, x, y)[1] else hit
-            if inner:
-                wn, dn = depth('n', x, y)
-                ws, ds = depth('w' if inner == 'nw' else 'e', x, y)
-                if dn < wn and ds < ws:
-                    hit = 'w' if inner == 'nw' else 'e'
-            if hit is None:
+            d, w_, side, s = at(x, y)
+            w_ = int(round(w_))
+            if d < 0 or d >= w_:
                 continue
-            w_, d = depth(hit, x, y)
-            g[y][x] = band_key(skin, hit, d, w_, x, y)
-    corner = {'nw': (0, 0), 'ne': (15, 0)}                            # round off an outer corner
-    for k, (cx, cy) in corner.items():
-        if k[0] in sides and k[1] in sides:
-            for y in range(3):
-                for x in range(3):
-                    xx = cx + x if cx == 0 else cx - x
-                    if x + y < 2:
-                        g[cy + y][xx] = '.'
+            if side == 'nw':                    # a diagonal takes its two sides' colours, dithered
+                side = 'w' if bayer(x, y) < s else 'n'
+            elif side == 'ne':
+                side = 'e' if bayer(x, y) < s else 'n'
+            g[y][x] = band_key(skin, side, d, w_, x, y)
     for y in range(16):                                               # the grass lips over the rim
         for x in range(16):
-            if g[y][x] != '.':
-                continue
-            for dx, dy in ((-1, 0), (1, 0), (0, -1)):
-                if 0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] not in '.jJIi':
-                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'          # the lip, catching the light
-                    break
+            d, w_, _, _ = at(x, y)
+            if g[y][x] == '.' and int(round(w_)) <= d < int(round(w_)) + 1:
+                g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'          # the lip, catching the light
     return g
 
 
-def corner_down(skin, side):
-    """Over the face's end cell under the level's west (east) edge: the side rim carried down
-    the face to the ground, lit on the west, shaded on the east; transparent elsewhere."""
+def slope_key(skin, side, t, v, x, y):
+    """The colour of a face running on the diagonal, `t` pixels down from its top edge (1..16)
+    and `v` along it: the same stones (or layers of soil) as the face, lit on the west side,
+    in shade on the east, repeating every 16 pixels both ways so the pieces of a run join."""
+    lit = side == 'w'
+    if skin == 'rock':                                                # stones in courses along the slope
+        course = t // 5
+        along = v + course * 5
+        stone = along // 8
+        ct, cv = t % 5, along % 8
+        if ct == 4 or cv == 7:
+            return 'm' if speck(stone, course, 85) > 0.25 else '1'    # the joints
+        tone = 0.5 + (speck(stone, course, 81) - 0.5) * 0.45 + (0.12 if lit else -0.22) - t / 45
+        tone += 0.22 if ct == 0 else 0.08 if ct == 1 else -0.1 if ct == 3 else 0
+        tone += 0.08 if cv == 0 and lit else -0.08 if cv == 6 else 0
+        return scenery_ramp(tone, x, y, [0.2, 0.42, 0.64, 0.86], '12345')
+    stratum = (t + speck(v // 4, 0, 82) * 3) % 5
+    tone = 1.0 - t / 18 + (0.2 if lit else -0.1) - (0.25 if stratum < 0.9 else 0)
+    k = scenery_ramp(tone, x, y, [0.25, 0.45, 0.65, 0.85], 'uUzXZ')
+    if speck(x, y, 83) > 0.97:
+        k = 'u'                                                       # a pebble
+    return k
+
+
+def diagonal(skin, side, part):
+    """A level's south corner cut on the diagonal, lit on the west side ('w'), in shade on the
+    east ('e'). `rim`: on the level's corner cell, the rim along the diagonal and the top of the
+    face under it; `foot`: on the face's end cell, the rest of the face down to its foot, the
+    lower ground (transparent) below; `inner`: on the level cell beside the corner, the end of
+    the rim spilling over into it. A level edge stepping one cell at a time down a diagonal
+    draws as one straight sloping face."""
     g = grid(16, 16)
     for y in range(16):
-        w_ = width_at(y, 2 if side == 'w' else 3)
-        for d in range(w_):
-            x = d if side == 'w' else 15 - d
-            c = band_key(skin, side, d, w_, x, y)
-            g[y][x] = DARKER[c] if c in DARKER and y > 12 else c
-        x = w_ if side == 'w' else 15 - w_
-        g[y][x] = 'u' if skin == 'earth' else 'm'                     # where the side turns into the face
-    for x in range(16):
-        if g[0][x] != '.':
-            g[0][x] = 'j'
-        g[15][x] = g[15][x] if g[15][x] != '.' else '.'
+        for x in range(16):
+            xx = x if side == 'w' else 15 - x                         # work as if on the west side
+            if part == 'inner':                                       # the rim's end, spilling over
+                d = xx - y + 16                                       # from the corner cell to the west
+                w_ = width_at(y, 2 if side == 'w' else 3)
+                if 0 <= d < w_:
+                    g[y][x] = band_key(skin, side, d, w_, x, y)
+                elif d == w_:
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
+            elif part == 'rim':
+                d = xx - y                                            # into the level
+                w_ = width_at(y, 2 if side == 'w' else 3)
+                if 0 <= d < w_:
+                    g[y][x] = band_key(skin, side, d, w_, x, y)
+                elif d == w_:
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
+                elif d < 0:
+                    g[y][x] = slope_key(skin, side, y - xx, (xx + y) % 16, x, y)
+            else:
+                t = 16 + y - xx
+                if t <= 16:
+                    g[y][x] = slope_key(skin, side, t, (xx + y) % 16, x, y)
+                    if t >= 16:
+                        g[y][x] = 'K' if speck(x, y, 84) > 0.3 else ('u' if skin == 'earth' else 'm')   # its foot
     return g
 
 
@@ -254,12 +311,16 @@ def pieces(skin):
         (s + 'n', 16, 16, rim(skin, 'n'), "The level's north rim, over its edge cells."),
         (s + 'w', 16, 16, rim(skin, 'w'), 'Its west rim, lit.'),
         (s + 'e', 16, 16, rim(skin, 'e'), 'Its east rim, in shade.'),
-        (s + 'nw', 16, 16, rim(skin, 'nw'), 'The outer corner, north-west.'),
-        (s + 'ne', 16, 16, rim(skin, 'ne'), 'The outer corner, north-east.'),
-        (s + 'in_nw', 16, 16, rim(skin, '', 'nw'), 'An inner corner on the north side, joining a north rim and a west rim.'),
-        (s + 'in_ne', 16, 16, rim(skin, '', 'ne'), 'An inner corner on the north side, joining a north rim and an east rim.'),
-        (s + 'sw', 16, 16, corner_down(skin, 'w'), "Over the face's west end: the west rim carried down to the ground."),
-        (s + 'se', 16, 16, corner_down(skin, 'e'), "Over the face's east end."),
+        (s + 'nw', 16, 16, rim(skin, 'nw'), 'The outer corner, north-west, cut on the diagonal.'),
+        (s + 'ne', 16, 16, rim(skin, 'ne'), 'The outer corner, north-east, cut on the diagonal.'),
+        (s + 'in_nw', 16, 16, rim(skin, 'in_nw'), 'An inner corner on the north side: the diagonal meeting a north rim and a west rim.'),
+        (s + 'in_ne', 16, 16, rim(skin, 'in_ne'), 'An inner corner on the north side: the diagonal meeting a north rim and an east rim.'),
+        (s + 'sw_rim', 16, 16, diagonal(skin, 'w', 'rim'), "The level's south-west corner, cut on the diagonal: the rim and the top of the face."),
+        (s + 'se_rim', 16, 16, diagonal(skin, 'e', 'rim'), "The level's south-east corner, cut on the diagonal."),
+        (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
+        (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
+        (s + 'sw', 16, 16, diagonal(skin, 'w', 'foot'), "Over the face's west end: the diagonal face down to its foot, the lower ground below."),
+        (s + 'se', 16, 16, diagonal(skin, 'e', 'foot'), "Over the face's east end."),
         (s + 'in_sw', 16, 16, crease(skin, 'w'), 'Over a face cell with the level to its west: the shade in the corner.'),
         (s + 'in_se', 16, 16, crease(skin, 'e'), 'Over a face cell with the level to its east.'),
         (s + 'stairs', 16, 16, stairs(skin, 'lr'), 'Steps cut into the face, one tile wide (ground, walkable).'),

@@ -2458,6 +2458,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_w"
@@ -2468,6 +2469,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_e"
@@ -2478,6 +2480,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_nw"
@@ -2488,6 +2491,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_ne"
@@ -2498,6 +2502,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_in_nw"
@@ -2508,6 +2513,7 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_in_ne"
@@ -2518,6 +2524,51 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_sw_rim"
+sprite = "scarp_earth_sw_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_se_rim"
+sprite = "scarp_earth_se_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_sw_rim"
+sprite = "scarp_earth_in_sw_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_in_se_rim"
+sprite = "scarp_earth_in_se_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_earth_sw"
@@ -2528,7 +2579,6 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
-ground = "scarp_earth_s"
 
 [[tile]]
 id = "scarp_earth_se"
@@ -2539,7 +2589,6 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
-ground = "scarp_earth_s"
 
 [[tile]]
 id = "scarp_earth_in_sw"
@@ -2608,6 +2657,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_w"
@@ -2618,6 +2668,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_e"
@@ -2628,6 +2679,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_nw"
@@ -2638,6 +2690,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_ne"
@@ -2648,6 +2701,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_in_nw"
@@ -2658,6 +2712,7 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_in_ne"
@@ -2668,6 +2723,51 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw_rim"
+sprite = "scarp_rock_sw_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se_rim"
+sprite = "scarp_rock_se_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_sw_rim"
+sprite = "scarp_rock_in_sw_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_se_rim"
+sprite = "scarp_rock_in_se_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
 
 [[tile]]
 id = "scarp_rock_sw"
@@ -2678,7 +2778,6 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
-ground = "scarp_rock_s"
 
 [[tile]]
 id = "scarp_rock_se"
@@ -2689,7 +2788,6 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
-ground = "scarp_rock_s"
 
 [[tile]]
 id = "scarp_rock_in_sw"
