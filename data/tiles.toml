@@ -1771,6 +1771,205 @@ glyph = "_"
 color = "red"
 layer = "ground"
 
+# Houses of other shapes (tools/art/houses.py). A gable roof is three tiles wide: its ridge runs
+# toward the viewer and its edge row is the gable end; set it beside an ordinary roof for an
+# L-shaped house. A shed roof has one slope, high at the back. wall_timber is an upper floor.
+
+[[tile]]
+id = "roof_red_gable"
+sprite = "roof_red_gable"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "clay-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_red_gable_edge"
+sprite = "roof_red_gable"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_blue_gable"
+sprite = "roof_blue_gable"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "slate-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_blue_gable_edge"
+sprite = "roof_blue_gable"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_thatch_gable"
+sprite = "roof_thatch_gable"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "soil-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_thatch_gable_edge"
+sprite = "roof_thatch_gable"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_slate_gable"
+sprite = "roof_slate_gable"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_slate_gable_edge"
+sprite = "roof_slate_gable"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_shed"
+sprite = "roof_shed"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_shed_edge"
+sprite = "roof_shed"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "roof_red_shed"
+sprite = "roof_red_shed"
+walk = true
+encounter = 0.0
+glyph = "^"
+color = "clay-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+
+[[tile]]
+id = "roof_red_shed_edge"
+sprite = "roof_red_shed"
+walk = true
+encounter = 0.0
+glyph = "-"
+color = "clay-2"
+tall = true
+layer = "structure"
+autotile = "roof"
+eave = true
+
+[[tile]]
+id = "wall_timber"
+sprite = "wall_timber"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "window_small"
+sprite = "window_small"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 12
+
+# A porch before a door: on the ground row in front of it, rising into the wall row. The
+# middle piece is open to walk under; the sides are its posts.
+
+[[tile]]
+id = "porch_l"
+sprite = "porch_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "clay-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "porch_c"
+sprite = "porch_c"
+walk = true
+encounter = 0.0
+glyph = "="
+color = "clay-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "porch_r"
+sprite = "porch_r"
+walk = false
+encounter = 0.0
+glyph = "]"
+color = "clay-2"
+tall = true
+layer = "object"
+
+
 [[tile]]
 id = "carpet_se"
 sprite = "carpet_se"

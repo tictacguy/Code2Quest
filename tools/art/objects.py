@@ -6,7 +6,9 @@ from common import bayer, grid, outline, sprite_text, stamp
 
 
 # ---------- roofs: 9 frames, tl t tr / l c r / bl b br ----------
-def roof(kind):
+def roof_tex(kind):
+    """(lit, mid, dark, tex(x, y)) of a roof covering: clay, thatch, grey slate, fish-scale slate
+    or wooden shingles."""
     if kind == 'clay':   # barrel tiles in staggered courses
         lit, mid, dark = 'q', 'N', 'M'
 
@@ -43,6 +45,15 @@ def roof(kind):
             if row == 0 and col == 1:
                 return '5' if pale else lit
             return lit if pale else mid
+    elif kind == 'shingle':  # split oak shingles, staggered, a dark gap under each course
+        lit, mid, dark = 'n', 'U', 'u'
+
+        def tex(x, y):
+            row = y % 4
+            col = (x + (3 if (y // 4) % 2 else 0)) % 5
+            if row == 3 or col == 0:
+                return dark
+            return lit if row == 0 and col in (1, 2) else mid
     else:                # fish-scale slate
         lit, mid, dark = 'd', 'V', 'Q'
 
@@ -56,6 +67,11 @@ def roof(kind):
             if row == 2:
                 return dark if col == 3 else mid
             return mid
+    return lit, mid, dark, tex
+
+
+def roof(kind):
+    lit, mid, dark, tex = roof_tex(kind)
     frames = []
     for vr, vn in ((0, 't'), (1, 'c'), (2, 'b')):
         for hc, hn in ((0, 'l'), (1, 'c'), (2, 'r')):
