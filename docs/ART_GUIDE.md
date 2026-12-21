@@ -107,6 +107,8 @@ Build once with `cargo build --bin c2q-art`, then (no rebuild needed while editi
 C2Q_CONTENT_DIR=. target/debug/c2q-art sheet --filter characters --bg grass   # contact sheet per file
 C2Q_CONTENT_DIR=. target/debug/c2q-art compose docs/art-scenes/village.txt     # tiles and sprites together
 C2Q_CONTENT_DIR=. target/debug/c2q-art screen village --night                 # a real screen at 22:00, lights on
+C2Q_CONTENT_DIR=. target/debug/c2q-art map saltmere --scale 1                  # a whole map, as the game draws it
+python3 tools/art/levels.py                                                   # the scarp placement rules, on a test island
 ```
 
 PNGs go to `target/art/`. Look at them, fix, repeat. `cargo test` checks that every file parses and that the sprites below exist with the right sizes and frames.
@@ -123,7 +125,9 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). For woods and clearings: the broadleaf trees `tree_d` (tall and narrow) and `tree_e` (low and broad), the pine `pine_c`, ground `canopy` (128x128, the roof of a wood seen from above) and `pond` (64x64, f0-f2). Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+
+`coast.sprite` (the shore, from `tools/art/coast.py`): ground `dune_grass` (64x64, sand held by grass); objects `marram` (a tuft of dune grass), `sea_pinks` (a cushion of pink flowers), `beach_rock` (a rock on the sand), `sea_rock` and `sea_rock_b` (rocks standing in the sea, a ring of foam at the waterline), `driftwood` (one low log bleached by salt), `nest_eggs` and `nest_gull` (a gull's nest in a hollow of the sand, with eggs or with the gull sitting), `kite` (the children's kite lying on the sand, its tail curling away), and the surf `surf_a` to `surf_d` (the tile `scarp_surf`, see the scarps below).
 
 `decals.sprite`: the small ground details listed under "Maps in layers".
 
@@ -139,19 +143,19 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 `wilds.sprite` (the open world, from `tools/art/wilds.py`): `rune_stone_a`, `rune_stone_b` and `glowstones` (night frames `n0 n1`), `lever_up`, `lever_down`, `mill_sluice_closed`, `mill_sluice_open`, `quarry_block`, `quarry_rubble`, `scribe_statue`; the landmark `ow_mill` (28x28, the marsh mill, its wheel on the east side in the race, so set it with the water to the east); the wall piece `drystone` (see "Structures"); ground `reed_bed` (v0 v1); and `sheep` (`f0` head up, `f1` grazing, played by its `[anim]` table so each sheep keeps its own pace).
 
-`saltmere.sprite` (the family's island, from `tools/art/saltmere.py`). Outside, the lighthouse and the boathouse are each drawn whole, at the hero's scale, and stood on their door tile like any object. Anyone north of the door's row is behind them. `lighthouse_door` is the tower as on the title (grey stone banded red, a railed gallery, the lit lantern, a red dome), 128x256 on a footing of rough stones. Its foot covers 7 tiles across and 3 rows back, with the door in the middle of the front row. `boathouse` (112x144) is a timber building with its gable to the sea, slates on the roof and the double doors open on the boat's bow. Its foot covers 7 tiles across and 4 rows back, with the doors in the middle of the front row; a `slipway` runs out of them. Both door tiles are walkable. `block`, an invisible object, goes on every other cell of their foot. Also here: the cliff under the ledge, `cliff_face` (the top course, the ledge's grass lipping over) and `cliff_foot` (the bottom course, rubble at its foot), ground 64x16 drawn like the story's rocks: the engine samples ground by world pixel, so a face of any width repeats only every 64 pixels; `cliff_end_w` and `cliff_end_e` (16x32 objects on the foot's tile, sand under them) round off its two ends; `cliff_stairs` (steps cut into the rock, repeating up the face), `cliff_side_w` and `cliff_side_e` (the ledge's edges where it runs north to south); `grave_gramps`, `shed_doors`, and the boat under its tarp in three pieces `boat_tarp_l`, `boat_tarp_c`, `boat_tarp_r`. Inside: `lh_hearth` (32x40, f0 f1 f2), `wardrobe`, `wardrobe_open`, `sea_chest`, `dust_sheet`, the grandfather's door `door_gramps` and `door_gramps_broken` (overlays like `door`), and for the morning after `table_broken`, `chair_broken`, `crockery_broken`.
+`saltmere.sprite` (the family's island, from `tools/art/saltmere.py`). Outside, the lighthouse and the boathouse are each drawn whole, at the hero's scale, and stood on their door tile like any object. Anyone north of the door's row is behind them. `lighthouse_door` is the tower as on the title (grey stone banded red, a railed gallery, the lit lantern, a red dome), 128x256 on a footing of rough stones. Its foot covers 7 tiles across and 3 rows back, with the door in the middle of the front row. `boathouse` (112x144) is a timber building with its gable to the sea, slates on the roof and the double doors open on the boat's bow. Its foot covers 7 tiles across and 4 rows back, with the doors in the middle of the front row; a `slipway` runs out of them. Both door tiles are walkable. `block`, an invisible object, goes on every other cell of their foot. Also here: the cliff under the ledge, `cliff_face` (the top course, the ledge's grass lipping over) and `cliff_foot` (the bottom course, rubble at its foot), ground 64x16 drawn like the story's rocks: the engine samples ground by world pixel, so a face of any width repeats only every 64 pixels; `cliff_end_w` and `cliff_end_e` (16x32 objects on the foot's tile, sand under them) round off its two ends; `cliff_stairs` (steps cut into the rock, repeating up the face), `cliff_side_w` and `cliff_side_e` (the ledge's edges where it runs north to south); `grave_gramps`, `shed_doors`, and the boat under its tarp in three pieces `boat_tarp_l`, `boat_tarp_c`, `boat_tarp_r`. Inside: `lh_hearth` (32x40, f0 f1 f2), `wardrobe`, `wardrobe_open`, `sea_chest`, `dust_sheet` (16x24, an armchair under a dust sheet: a square back and arms in warm cream, folds in straight lines, its feet showing under the hem), the grandfather's door `door_gramps` and `door_gramps_broken` (overlays like `door`), and for the morning after `table_broken`, `chair_broken`, `crockery_broken`.
 
 `town.sprite` also has Saltmere's disused jetty and the boat shed's slipway, from `tools/art/bridges.py`. The jetty runs north to south like `dock`, in grey weathered boards with piles out of true. `dock_old` and `dock_old_shore` are floors (one board is missing and the water shows through). `dock_old_end` is its splintered end. `dock_old_gap` is an object on water where a stretch fell in: two leaning piles and a board hanging, so it cannot be crossed. `slipway` is a floor on the sand, two runners on sleepers. `slipway_water` is an object on water where the runners go on under the surface.
 
-`scarps.sprite` (from `tools/art/scarps.py`) holds the edges of raised ground, for maps on more than one level. There is one set of pieces in two skins, `scarp_earth_*` (soil under grass, for Thornwick and the Vale) and `scarp_rock_*` (the cliff's rounded stones, for Saltmere). A level is a block of grass cells:
-- `_s` is the face under its south edge, a ground tile 64 wide on the row below the level. The level's grass lips over its top.
+`scarps.sprite` (from `tools/art/scarps.py`) holds the edges of raised ground, for maps on more than one level. There is one set of pieces in two skins: `scarp_earth_*`, soil under grass, for meadows and hills, and `scarp_rock_*`, a cliff of brown earth with beds of dark rock, for headlands and sea cliffs. A level is a block of grass cells one height above the ground around it, and levels stack into tiers. An earth level has a face one row high; a rock level is tall, with a face of two rows.
+- `_s` is the face under a short level's south edge, a ground tile 64 wide on the row below the level. A tall level's face is `_s_tall` on the first row and `_s_low` on the second. The level's grass lips over its top.
 - `_n`, `_w` and `_e` are rims on the level's own edge cells, and `_nw` and `_ne` are its outer corners. They are objects, transparent over the grass.
-- `_in_nw` and `_in_ne` join two rims on a cell whose only lower neighbour is on that diagonal. They are walkable.
-- `_sw` and `_se` go over the face's end cells. `_in_sw` and `_in_se` go over a face cell that meets a level coming further south.
-- `_stairs`, `_stairs_l` and `_stairs_r` are steps cut into the face, one or two tiles wide. They are ground and walkable.
-- `scarp_shade` (on grass) and `scarp_shade_sand` (lighter, on sand) are the shade a face casts. They are walkable floors for every cell right under a face, except under its stairs.
+- `_in_nw` and `_in_ne` join two rims on a cell whose only lower neighbour is on that diagonal. `_sw_rim` and `_se_rim` are the south corners, and `_in_sw_rim` and `_in_se_rim` end the rim beside them. The `_in_` pieces are walkable.
+- `_sw` and `_se` go over the face's end cells (`_sw_mid` and `_sw_low`, `_se_mid` and `_se_low` on a tall face), so an edge stepping one cell a row reads as one sloping face. Where that end stands on the edge of the level below and its side carries on down, the end takes `_w` or `_e` (`_sw_w`, `_se_e`, `_sw_low_w`, `_se_low_e`), so the lower rim runs on under the diagonal. `_in_sw` and `_in_se` go over a face cell that meets a level coming further south.
+- `_stairs`, `_stairs_l` and `_stairs_r` are steps cut into the face, one or two tiles wide; on a tall face the same piece goes on both rows. They are ground and walkable.
+- `scarp_shade` (on grass) and `scarp_shade_sand` (lighter, on sand) are the shade a face casts on the row under it: walkable floors, only under the straight face, not under stairs or the sloping ends. `scarp_shade_e` is the shade of a bank, on the grass right of an `_e` rim. Where a face stands in the sea, the row under it takes `scarp_surf` instead (`tools/art/coast.py`): foam and fallen boulders.
 
-Everything else blocks. Levels stack: a level's face can stand on another level's grass, even on the row right under that level's own face. The rules for which piece goes where are in the header of `scarps.py`. `docs/art-scenes/saltmere.txt` (the island on two levels) and `docs/art-scenes/scarps-earth.txt` show them in use.
+Everything else blocks. A level is at least two rows deep everywhere: a cell lower both above and below has no piece that can draw it. The rules for which piece goes where are written out in the header of `scarps.py`, and as code in `tools/art/levels.py`: `place(heights, skin)` takes a grid of heights and returns the piece for every cell, so a map is built from its heights rather than by hand. A map built that way keeps its heights beside it in `data/maps/<id>.levels`, one character a cell: `0` for the ground and the sea, `1` to `9` for a level of earth, `a` to `i` for a level of rock (`a` is 1). `python3 tools/art/art.py check` places the pieces again from that file and fails if the map has drifted. `docs/art-scenes/saltmere.txt` (a headland in three steps of rock) and `docs/art-scenes/scarps-earth.txt` (earth levels, stairs and corners) were generated the same way.
 
 Every floor of the lighthouse is the same round room, 9x7 tiles, a little wider than the tower outside. It is drawn as two big objects: `lh_<floor>_top` (144x32, the back of the round wall with its windows) on the tile (4, 1), and `lh_<floor>_low` (144x80, the wall's sides and its near band, cut away so the room shows) on the tile (4, 6). The floors are `living`, `sleep` and `attic`. A map cell holds one tile, so both pieces block, except `lh_living_low`, whose cell is the way out. They cast no shadow. `lh_void` goes under every other wall cell and outside the circle: it blocks and draws the floorboards (`floor_wood`), so the floor runs right up to the wall, and outside the circle the pieces cover it with black. The floor tile goes on the cells marked `.`:
 
@@ -226,6 +230,19 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 
 Maps are drawn in four layers: ground, floors, structures, then objects and characters. The engine reads `layer` and the other fields below from `data/tiles.toml`; the art only has to follow the names, sizes, frames and anchors here.
 
+### Landscape
+
+A few rules keep the islands believable from above:
+
+- **An edge takes the material of its ground.** Earth scarps in a meadow, rock only on a headland or over the sea, never stone on sand. A rock on the beach is `beach_rock`; a rock in the water is `sea_rock`. Where a cliff stands in the sea, the row under its face is surf.
+- **A wood is a roof of leaves.** Paint the inside of a wood with `canopy`, which cannot be walked through, and stand single trees and pines along its edge so the trunks show where the wood begins. Mix the tree sprites; the `tree` and `pine` tiles already pick one per cell.
+- **Still water is a pond.** Lilies and reeds grow on `pond` (and on swamp), never on the sea. A pond sits in a clearing, with grass around it.
+- **Sand meets grass through dunes.** A band of `dune_grass` with a few tufts of `marram` between the beach and the meadow, `sea_pinks` on the grass near the shore.
+- **Shore clutter is single and low.** One log of driftwood, one nest, a kite; no heaps or piles, which read as mounds from above.
+- **Levels follow the rules.** Build raised ground from heights with `levels.py` and keep each level at least two rows deep.
+
+To see a whole map as the game draws it, blending and all, use `c2q-art map ID`. A scene file is quicker for trying pieces side by side, but it lays tiles edge to edge without the blending between kinds of ground.
+
 ### Ground
 
 Ground tiles are textures. Where two kinds of ground meet, the engine draws an organic, slightly irregular border on its own (no hand-made edge tiles needed), so:
@@ -237,7 +254,9 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 
 | Sprite | Frames | Notes |
 |---|---|---|
-| `grass` | v0 v1 v2 v3 | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
+| `grass` | one 128x128 texture | short meadow grass, mostly `G h`, few `H` highlights, rare `g` |
+| `canopy` | one 128x128 texture | a wood seen from above: crowns of leaves in four greens, dark gaps between them; not walkable, and its edge over the grass is drawn in a dark line |
+| `dune_grass` | one 64x64 texture | sand held by thin grass, between the beach and the meadow |
 | `grass_tall` | v0 v1 | taller blades, darker and denser than grass: monsters lurk here |
 | `forest_floor` | one 64x64 texture | under the trees: moss and loam, fallen leaves, twigs; darker and browner than grass, so the wood's edge reads where it meets the meadow |
 | `reed_bed` | v0 v1 | the `reeds` tile: marsh grass on the greens of `grass_tall`, clumps of thin reeds with a shadow at the foot, some with a brown cattail |
@@ -248,7 +267,8 @@ Ground tiles are textures. Where two kinds of ground meet, the engine draws an o
 | `floor_wood` | v0 v1 | planks running horizontally, joints staggered |
 | `floor_stone` | v0 v1 | large flagstones |
 | `dfloor` | v0 v1 v2 | dungeon floor (keep the current look, add variants) |
-| `water` | f0 f1 f2 | deep blue water |
+| `water` | f0 f1 f2 | the sea: calm blue with sparse deeper patches in a light dither, so a wide stretch shows no repeat; no lilies |
+| `pond` | f0 f1 f2 | still water, lighter and greener than the sea, with a muddy bank; lilies and reeds as decals |
 | `swamp` | f0 f1 f2 | murky green-brown water |
 
 **Decals** (`decals.sprite`, transparent, at most 8x8): small details the engine scatters on ground, never across a border. `tuft_a tuft_b tuft_c`, `flowers_white flowers_yellow flowers_violet flowers_red`, `clover`, `pebbles_a pebbles_b`, `crack_a crack_b`, `moss`, `leaf`, `mushroom`, `shell`, `puddle`, `lily`, `reeds`. One frame `base` each.
@@ -268,7 +288,10 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | Sprite | Size | Notes |
 |---|---|---|
 | `tree_a`, `tree_b`, `tree_apple` | 32x40 | broadleaf trees, round full crowns, visible trunk base 4 to 6 px wide; `tree_apple` is the orchard tree, hung with red apples |
-| `pine_a`, `pine_b` | 24x40 | conifers |
+| `tree_d`, `tree_e` | 32x40 | broadleaf trees for woods: `tree_d` tall and narrow, `tree_e` low and broad |
+| `pine_a`, `pine_b`, `pine_c` | 24x40 | conifers; `pine_c` in stacked tiers |
+| `marram`, `sea_pinks`, `beach_rock`, `driftwood`, `nest_eggs`, `nest_gull`, `kite` | 16x16 | the shore (see `coast.sprite`) |
+| `sea_rock`, `sea_rock_b`, `surf_a` ... `surf_d` | 16x16 | objects on water: their tiles name `ground = "water"` |
 | `bush` | 16x16 | |
 | `rock` | 16x16 | |
 | `stump` | 16x16 | |

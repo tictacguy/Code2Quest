@@ -15,7 +15,7 @@ coast. Light from the top left, the palette of the rest of the ground art.
                three speckled eggs, or with the gull sitting on it (object, blocks).
   kite         the children's kite lying on the sand, red and orange, its tail curling away
                (object, walkable).
-  surf_a, surf_b, surf_c   the sea at the foot of a cliff face: foam that washes against the
+  surf_a .. surf_d   the sea at the foot of a cliff face: foam that washes against the
                face and fallen boulders in the cliff's colours (a, b, d) or foam alone (c). An object
                over water, on the row under a face that stands in the sea; f0..f2 move the foam.
 

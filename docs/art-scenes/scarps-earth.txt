@@ -1,104 +1,124 @@
-# Earth scarps on two levels: a level on a level, an irregular edge, inner and outer corners, stairs one and two wide.
-# The scarp pieces follow the placement rules in tools/art/scarps.py.
+# Earth scarps: a level on a level whose west faces share an edge, an irregular rim, inner and outer corners,
+# stairs one and two wide, the shade under the faces and east of a rim.
+# The scarp pieces come from tools/art/levels.py, which follows the placement rules in tools/art/scarps.py.
 legend
-S scarp_earth_s
-T scarp_earth_stairs
-L scarp_earth_stairs_l
-R scarp_earth_stairs_r
 , grass
 p path
+A scarp_earth_s
+B scarp_earth_stairs
+C scarp_earth_stairs_l
+D scarp_earth_stairs_r
 end
 grid
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,,,,,
-,,S,,,,,SS,,,,,,,,,,S,,,
-,,,SSTSS,,,,,,,,,,,,,,,,
-,,S,,p,,,,,,,,,,,,SS,,,,
-,,,,,p,,,,,,,,,,,,,,,,,,
-,,,SSp,,,,,,,,RSSS,,,,,,
-,,,,,SSSSSSSSSp,,,,,,,,,
-,,,,,,,,,,,,,pp,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,AABAAA,,,,,,,,,,,,,,,,,
+,,,,,p,,,,,,,,,,,,,,,,,,,,
+,,,,,p,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,AA,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,AAAAAAAACDAAAAAAA,,,
+,,,,,,,,,,,,,,pp,,,,,,,,,,
+,,,,,,,,,,,,,,pp,,,,,,,,,,
 end
-place scarp_shade base 2 6
-place scarp_shade base 8 6
-place scarp_shade base 9 6
-place scarp_shade base 20 6
-place scarp_shade base 3 7
-place scarp_shade base 4 7
-place scarp_shade base 6 7
-place scarp_shade base 7 7
-place scarp_shade base 2 8
-place scarp_shade base 18 8
-place scarp_shade base 19 8
-place scarp_shade base 3 10
-place scarp_shade base 4 10
-place scarp_shade base 15 10
-place scarp_shade base 16 10
-place scarp_shade base 17 10
-place scarp_shade base 5 11
-place scarp_shade base 6 11
-place scarp_shade base 7 11
-place scarp_shade base 8 11
-place scarp_shade base 9 11
-place scarp_shade base 10 11
-place scarp_shade base 11 11
-place scarp_shade base 12 11
-place scarp_earth_w base 12 0
-place scarp_earth_e base 19 0
-place scarp_earth_nw base 3 1
+place scarp_shade_e base 10 3
+place scarp_shade_e base 18 3
+place scarp_shade_e base 10 4
+place scarp_shade_e base 18 4
+place scarp_shade_e base 10 5
+place scarp_shade_e base 18 5
+place scarp_shade_e base 22 7
+place scarp_shade base 3 8
+place scarp_shade base 4 8
+place scarp_shade base 6 8
+place scarp_shade base 7 8
+place scarp_shade base 8 8
+place scarp_shade_e base 24 9
+place scarp_shade_e base 24 10
+place scarp_shade_e base 24 11
+place scarp_shade base 3 12
+place scarp_shade base 6 14
+place scarp_shade base 7 14
+place scarp_shade base 8 14
+place scarp_shade base 9 14
+place scarp_shade base 10 14
+place scarp_shade base 11 14
+place scarp_shade base 12 14
+place scarp_shade base 13 14
+place scarp_shade base 16 14
+place scarp_shade base 17 14
+place scarp_shade base 18 14
+place scarp_shade base 19 14
+place scarp_shade base 20 14
+place scarp_shade base 21 14
+place scarp_shade base 22 14
+place scarp_earth_nw base 2 1
+place scarp_earth_n base 3 1
 place scarp_earth_n base 4 1
 place scarp_earth_n base 5 1
 place scarp_earth_n base 6 1
 place scarp_earth_n base 7 1
-place scarp_earth_ne base 8 1
-place scarp_earth_w base 12 1
-place scarp_earth_e base 19 1
-place scarp_earth_w base 3 2
-place scarp_earth_in_ne base 8 2
-place scarp_earth_ne base 9 2
-place scarp_earth_w base 12 2
-place scarp_earth_in_ne base 19 2
-place scarp_earth_ne base 20 2
-place scarp_earth_nw base 2 3
-place scarp_earth_in_nw base 3 3
+place scarp_earth_n base 8 1
+place scarp_earth_ne base 9 1
+place scarp_earth_w base 2 2
+place scarp_earth_e base 9 2
+place scarp_earth_n base 10 2
+place scarp_earth_n base 11 2
+place scarp_earth_n base 12 2
+place scarp_earth_n base 13 2
+place scarp_earth_n base 14 2
+place scarp_earth_n base 15 2
+place scarp_earth_n base 16 2
+place scarp_earth_ne base 17 2
+place scarp_earth_w base 2 3
 place scarp_earth_e base 9 3
-place scarp_earth_w base 12 3
-place scarp_earth_e base 20 3
+place scarp_earth_e base 17 3
+place tree_e base 24 3
 place scarp_earth_w base 2 4
 place scarp_earth_e base 9 4
-place scarp_earth_n base 10 4
-place scarp_earth_n base 11 4
-place scarp_earth_in_nw base 12 4
-place scarp_earth_e base 20 4
-place scarp_earth_sw base 2 5
-place scarp_earth_w base 3 5
-place scarp_earth_e base 7 5
-place scarp_earth_in_sw base 8 5
-place scarp_earth_se base 9 5
-place scarp_earth_e base 19 5
-place scarp_earth_se base 20 5
-place scarp_earth_w base 2 6
-place scarp_earth_sw base 3 6
-place scarp_earth_se base 7 6
-place scarp_earth_e base 19 6
-place scarp_earth_sw base 2 7
-place scarp_earth_w base 3 7
-place scarp_earth_e base 17 7
-place scarp_earth_in_sw base 18 7
-place scarp_earth_se base 19 7
-place scarp_earth_w base 3 8
-place scarp_earth_e base 17 8
-place scarp_earth_sw base 3 9
-place scarp_earth_in_se base 4 9
-place scarp_earth_w base 5 9
-place scarp_earth_e base 13 9
-place scarp_earth_se base 17 9
-place scarp_earth_sw base 5 10
-place scarp_earth_se base 13 10
-place hero down_0 5 8
-place tree_a base 20 1
-place tree_a base 1 9
-
+place scarp_earth_e base 17 4
+place scarp_earth_w base 2 5
+place scarp_earth_e base 9 5
+place scarp_earth_e base 17 5
+place scarp_earth_sw_rim base 2 6
+place scarp_earth_in_sw_rim base 3 6
+place scarp_earth_in_se_rim base 8 6
+place scarp_earth_se_rim base 9 6
+place tree_d base 12 6
+place scarp_earth_in_ne base 17 6
+place scarp_earth_n base 18 6
+place scarp_earth_n base 19 6
+place scarp_earth_n base 20 6
+place scarp_earth_ne base 21 6
+place scarp_earth_sw_w base 2 7
+place scarp_earth_se base 9 7
+place scarp_earth_e base 21 7
+place scarp_earth_w base 2 8
+place scarp_earth_in_ne base 21 8
+place scarp_earth_n base 22 8
+place scarp_earth_ne base 23 8
+place scarp_earth_w base 2 9
+place tree_d base 19 9
+place scarp_earth_e base 23 9
+place scarp_earth_sw_rim base 2 10
+place scarp_earth_in_sw_rim base 3 10
+place scarp_earth_in_sw_rim base 5 10
+place scarp_earth_e base 23 10
+place scarp_earth_sw base 2 11
+place scarp_earth_in_se base 4 11
+place scarp_earth_w base 5 11
+place scarp_earth_e base 23 11
+place scarp_earth_sw_rim base 5 12
+place scarp_earth_in_sw_rim base 6 12
+place scarp_earth_in_se_rim base 22 12
+place scarp_earth_se_rim base 23 12
+place scarp_earth_sw base 5 13
+place scarp_earth_se base 23 13
+place pine_a base 1 14
+place hero down_0 5 9
