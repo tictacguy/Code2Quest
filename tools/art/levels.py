@@ -16,7 +16,14 @@ stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on the first row of a fac
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other
 cell keeps its ground. Run this file to check the rules on a small island.
+
+A map built on levels keeps its heights beside it, in data/maps/<id>.levels: one character a
+cell, `0` for the ground and the sea, `1`-`9` for a level of earth, `a`-`i` for a level of
+rock (a is 1, b is 2 ...). `art.py check` places the pieces again from it and fails if the
+map differs, so the map and its heights never drift apart.
 Standard library only."""
+import os
+import tomllib
 
 
 def place(heights, skin, tall=None, ground=None, stairs=None):
@@ -125,6 +132,55 @@ def problems(heights):
     H, W = len(hts), len(hts[0])
     return [(x, y) for y in range(1, H - 1) for x in range(W)
             if hts[y][x] > 0 and hts[y - 1][x] < hts[y][x] and hts[y + 1][x] < hts[y][x]]
+
+
+def read_levels(path):
+    """(heights, skin) from a .levels file."""
+    rows = [r for r in open(path).read().split('\n') if r.strip()]
+    heights = [[int(c) if c.isdigit() else ord(c) - ord('a') + 1 for c in r] for r in rows]
+    rock = {(x, y) for y, r in enumerate(rows) for x, c in enumerate(r) if c.isalpha()}
+    return heights, (lambda x, y: 'rock' if (x, y) in rock else 'earth')
+
+
+GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 'sand',
+          'scarp_shade_sand': 'sand', 'path': 'path'}
+
+
+def check_map(map_path, levels_path):
+    """The cells where a map's scarp pieces differ from what its heights give, as
+    (x, y, in the map, from the heights), and the cells no piece can draw."""
+    m = tomllib.load(open(map_path, 'rb'))
+    rows = m['grid'].strip('\n').split('\n')
+    ids = [[m['legend'][c] for c in r] for r in rows]
+    heights, skin = read_levels(levels_path)
+    if len(heights) != len(ids) or any(len(a) != len(b) for a, b in zip(heights, ids)):
+        return [('size', len(ids), len(heights), 'the .levels file is not the size of the map')], []
+    ground = [[GROUND.get(t, 'grass') for t in r] for r in ids]
+    stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
+              if t.startswith('scarp_') and '_stairs' in t}
+    want = place(heights, skin, ground=ground, stairs=stairs)
+    diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
+            if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
+    return diff, problems(heights)
+
+
+def check_maps(root):
+    """Check every map that has a .levels file; returns the lines to print, empty if all hold."""
+    out = []
+    folder = os.path.join(root, 'data', 'maps')
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if not name.endswith('.levels'):
+            continue
+        map_path = os.path.join(folder, name[:-len('.levels')] + '.toml')
+        if not os.path.exists(map_path):
+            out.append(f'{name}: no map beside it')
+            continue
+        diff, bad = check_map(map_path, os.path.join(folder, name))
+        for d in diff:
+            out.append(f'{name}: ({d[0]}, {d[1]}) is {d[2]}, its heights give {d[3]}')
+        for (x, y) in bad:
+            out.append(f'{name}: ({x}, {y}) is a level one row deep')
+    return out
 
 
 if __name__ == '__main__':
