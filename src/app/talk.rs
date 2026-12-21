@@ -554,14 +554,14 @@ impl Talk {
                 && (app.frame / 12).is_multiple_of(2);
             let big = (2 * PAGE_CHARS + 2) as u16;
             if text_area.width >= big && text_area.height > 2 * PAGE_LINES as u16 {
-                // Twice the size of the interface text, in the box's own colours.
+                // Twice the size of the interface text, in the box's own colours, a cell in from its edge.
                 let (cw, ch) = (
                     i32::from(text_area.width) * CW,
                     i32::from(text_area.height) * CH,
                 );
                 let mut c = Canvas::new(cw as usize, ch as usize, ui::PANEL);
                 for (k, l) in shown.split('\n').enumerate() {
-                    big_text(&mut c, 0, 2 + k as i32 * 2 * CH, l, ui::TEXT, 2);
+                    big_text(&mut c, CW, 2 + k as i32 * 2 * CH, l, ui::TEXT, 2);
                 }
                 if more {
                     let (x, y) = (cw - 3 * CW, ch - CH);
