@@ -718,3 +718,7 @@
 "Shows every key on one card." = "Mostra tutti i tasti in una sola scheda."
 "Puts back the keys the game started with." = "Rimette i tasti predefiniti."
 "Keeps the keys as they are here." = "Conferma i tasti così come sono ora."
+"The {item} keeps the monsters away for {steps} steps." = "{item} tiene lontani i mostri per {steps} passi."
+"The repellent wears off." = "Il repellente non fa più effetto."
+"No battles for {steps} steps." = "Niente battaglie per {steps} passi."
+"keeps battles away" = "tiene lontane le battaglie"
