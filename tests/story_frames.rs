@@ -397,3 +397,39 @@ fn a_new_frame_dissolves_in_unless_animations_are_reduced() {
         assert_eq!(row(&later[0].canvas), row(&alone), "then t_two alone");
     }
 }
+
+#[test]
+fn a_note_waits_for_the_frames_to_end() {
+    let mut app = story_app();
+    new_game(&mut app);
+    app.toast("A caravan came up the road.");
+    let shows = |app: &mut App| {
+        let buf = code2quest::app::demo::render(app, 160, 45);
+        code2quest::app::demo::text(&buf).contains("A caravan came up the road.")
+    };
+    // Over the frames, long past the time a note stays up, it does not show.
+    for _ in 0..300 {
+        app.tick();
+    }
+    assert!(!shows(&mut app), "no note over a frame");
+    // Through the name, the look and the class to the last node, which has no frame.
+    next(&mut app);
+    app.key(KeyEvent::from(KeyCode::Enter));
+    settle(&mut app);
+    next(&mut app);
+    next(&mut app);
+    app.press(Act::Confirm);
+    settle(&mut app);
+    next(&mut app);
+    for _ in 0..3 {
+        app.press(Act::Confirm);
+        settle(&mut app);
+    }
+    assert_eq!(frame(&app), None);
+    assert!(shows(&mut app), "the note shows once the frames are gone");
+    // And then goes, as any note does.
+    for _ in 0..300 {
+        app.tick();
+    }
+    assert!(!shows(&mut app));
+}

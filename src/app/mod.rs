@@ -821,13 +821,28 @@ impl App {
         self.open_chapter();
         self.world_step();
         self.ai_step();
-        if self
+        // A note that arrives during a story frame waits for the scene to end.
+        if self.in_frame() {
+            let until = self.frame + FPS * 3;
+            if let Some((_, u)) = self.toast.as_mut() {
+                *u = until;
+            }
+        } else if self
             .toast
             .as_ref()
             .is_some_and(|(_, until)| *until < self.frame)
         {
             self.toast = None;
         }
+    }
+
+    /// A story frame fills the screen under whatever is open on top of it.
+    fn in_frame(&self) -> bool {
+        self.stack
+            .iter()
+            .rev()
+            .find(|m| m.opaque())
+            .is_some_and(|m| matches!(m, Mode::Talk(_)))
     }
 
     fn with_top(&mut self, f: impl FnOnce(&mut Mode, &mut App) -> Flow) {
@@ -892,7 +907,7 @@ impl App {
             }
         }
         // A note at the top of the scene, clear of the panel beside it.
-        if let Some((text, _)) = &self.toast {
+        if let Some((text, _)) = self.toast.as_ref().filter(|_| !self.in_frame()) {
             let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
                 room.x + (room.width - w) / 2,
