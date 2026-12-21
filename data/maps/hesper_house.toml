@@ -6,7 +6,7 @@ kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
 music = "town"
-exit = { at = [0, 0], to = "thornwick", pos = [46, 21] }
+exit = { at = [0, 0], to = "thornwick", pos = [53, 23] }
 
 grid = '''
 #########

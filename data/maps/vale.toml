@@ -72,7 +72,7 @@ grid = '''
 [[warps]]
 at = [21, 17]
 to = "thornwick"
-pos = [16, 23]
+pos = [29, 42]
 
 [[warps]]
 at = [21, 5]
