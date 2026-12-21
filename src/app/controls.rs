@@ -48,6 +48,7 @@ pub fn act_help(a: Act) -> &'static str {
         Act::Bestiary => tr("Opens the menu at the bestiary."),
         Act::Save => tr("Opens the menu at the saves."),
         Act::Help => tr("Shows every key on one card."),
+        Act::Hasten => tr("Held down with an hourglass in the bag, the game runs faster."),
     }
 }
 
