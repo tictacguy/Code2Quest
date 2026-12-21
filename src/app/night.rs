@@ -14,21 +14,31 @@ const FIREFLY: Rgb = Rgb(0xe8, 0xf2, 0x8a);
 
 /// Wide diagonal blades of moonlight on light ground (paths, sand, plaster-pale stone).
 /// Call after the ground and before anything that stands on it.
+///
+/// A blade is 24 pixels of every 112 along a row, so only those pixels are visited: the
+/// rest of the screen costs nothing.
 pub fn moonlight(c: &mut Canvas, cam_x: i32, cam_y: i32) {
+    const EVERY: i32 = 112;
+    const WIDE: i32 = 24;
+    let width = c.width as i32;
     for y in 0..c.height {
-        for x in 0..c.width {
-            let p = c.get(x, y);
-            if p.luma() < 105.0 {
-                continue;
+        let wy = y as i32 + cam_y;
+        // Where along the row a blade starts: (wx + wy / 2) is a multiple of EVERY.
+        let mut x0 = (-(cam_x + wy / 2)).rem_euclid(EVERY) - EVERY;
+        while x0 < width {
+            for along in 0..WIDE {
+                let x = x0 + along;
+                if x < 0 || x >= width {
+                    continue;
+                }
+                let p = c.get(x as usize, y);
+                if p.luma() < 105.0 {
+                    continue;
+                }
+                let amount = if (4..=19).contains(&along) { 0.2 } else { 0.10 };
+                c.set(x, y as i32, p.lerp(MOON, amount));
             }
-            let (wx, wy) = (x as i32 + cam_x, y as i32 + cam_y);
-            let along = (wx + wy / 2).rem_euclid(112);
-            let amount = match along {
-                0..=3 | 20..=23 => 0.10,
-                4..=19 => 0.2,
-                _ => continue,
-            };
-            c.set(x as i32, y as i32, p.lerp(MOON, amount));
+            x0 += EVERY;
         }
     }
 }
