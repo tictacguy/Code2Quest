@@ -490,6 +490,7 @@ mod tests {
             skies: Default::default(),
             sprites: book,
             title: None,
+            story: None,
         }
     }
 

@@ -100,6 +100,10 @@ impl GameTime {
         };
         self.0 += wait;
     }
+    /// Sleep through the night: the next day of the calendar, at `hour`:00.
+    pub fn wake(&mut self, hour: u64) {
+        self.0 = (self.0 / MINUTES_PER_DAY + 1) * MINUTES_PER_DAY + hour * 60;
+    }
     /// How dark the world looks, 0 (noon) to 1 (midnight), in coarse steps.
     pub fn darkness(self) -> f32 {
         match self.phase() {

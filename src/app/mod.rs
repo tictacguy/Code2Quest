@@ -270,6 +270,9 @@ pub struct Session {
     pub clock: u64,
     /// The banner of the place just arrived in, while it shows.
     pub banner: Option<banner::Banner>,
+    /// What the player has chosen so far while the story makes the hero, between one
+    /// `create:` and the next; not saved.
+    pub creator: Option<Box<title::Create>>,
 }
 
 impl Session {
@@ -281,7 +284,11 @@ impl Session {
     /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
     /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
     /// hidden; walking adds nothing of its own.
-    pub fn run_clock(&mut self) {
+    pub fn run_clock(&mut self, content: &Content) {
+        // Until the start's `clock` condition holds, time stands still.
+        if !self.g.clock_runs(content) {
+            return;
+        }
         const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
         self.clock += crate::game::time::MINUTES_PER_DAY;
         let minutes = self.clock / DAY_FRAMES;
@@ -305,6 +312,7 @@ impl Session {
             phase,
             clock: 0,
             banner: None,
+            creator: None,
         }
     }
 
@@ -351,8 +359,10 @@ impl Mode {
     /// Full-screen modes hide everything below them.
     fn opaque(&self) -> bool {
         match self {
-            Mode::Title(_) | Mode::Create(_) | Mode::Explore | Mode::Battle(_) => true,
+            Mode::Title(_) | Mode::Explore | Mode::Battle(_) => true,
+            Mode::Create(c) => !c.in_story(),
             Mode::Card(c) => c.kind.full_screen(),
+            Mode::Talk(t) => t.full_screen(),
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
             Mode::AiSettings(s) => s.full_screen,
@@ -811,13 +821,28 @@ impl App {
         self.open_chapter();
         self.world_step();
         self.ai_step();
-        if self
+        // A note that arrives during a story frame waits for the scene to end.
+        if self.in_frame() {
+            let until = self.frame + FPS * 3;
+            if let Some((_, u)) = self.toast.as_mut() {
+                *u = until;
+            }
+        } else if self
             .toast
             .as_ref()
             .is_some_and(|(_, until)| *until < self.frame)
         {
             self.toast = None;
         }
+    }
+
+    /// A story frame fills the screen under whatever is open on top of it.
+    fn in_frame(&self) -> bool {
+        self.stack
+            .iter()
+            .rev()
+            .find(|m| m.opaque())
+            .is_some_and(|m| matches!(m, Mode::Talk(_)))
     }
 
     fn with_top(&mut self, f: impl FnOnce(&mut Mode, &mut App) -> Flow) {
@@ -882,7 +907,7 @@ impl App {
             }
         }
         // A note at the top of the scene, clear of the panel beside it.
-        if let Some((text, _)) = &self.toast {
+        if let Some((text, _)) = self.toast.as_ref().filter(|_| !self.in_frame()) {
             let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
                 room.x + (room.width - w) / 2,
@@ -1168,6 +1193,11 @@ impl App {
                 Request::Scene(id) => {
                     let t = talk::Talk::scene(self, &id);
                     self.queue.push(Mode::Talk(Box::new(t)));
+                    blocking = true;
+                }
+                Request::Create(what) => {
+                    let c = title::Create::for_story(self, &what);
+                    self.queue.push(Mode::Create(Box::new(c)));
                     blocking = true;
                 }
                 Request::EndChapter(n) => {

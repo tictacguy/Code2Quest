@@ -156,6 +156,14 @@ pub struct StartDef {
     pub items: Vec<String>,
     /// Game time at the start, in minutes since day 1 00:00.
     pub minute: u32,
+    /// The clock runs on the map only while this condition holds ("flag:bedtime"); time
+    /// stands still before. Empty: it always runs.
+    #[serde(default)]
+    pub clock: String,
+    /// The hero wears their class's clothes only once this condition holds
+    /// ("flag:grandpa_clothes"), and the plain hero sprite before. Empty: from the start.
+    #[serde(default)]
+    pub outfits: String,
 }
 
 /// `data/tiles.toml`: the tiles, then how their sprites move.
@@ -1113,6 +1121,16 @@ impl Content {
                 err(format!("start: unknown item {i}"));
             }
         }
+        for (field, cond) in [
+            ("clock", &self.start.clock),
+            ("outfits", &self.start.outfits),
+        ] {
+            if !cond.is_empty()
+                && let Err(e) = self.check_cond(cond)
+            {
+                err(format!("start: {field}: {e}"));
+            }
+        }
         let (lo, hi) = (self.formulas.escape_min, self.formulas.escape_max);
         if !(0.0 <= lo && lo <= hi && hi <= 1.0) {
             err(format!(
@@ -1145,6 +1163,11 @@ impl Content {
         }
         if let Some(t) = &art.title {
             for e in t.check(art) {
+                err(e);
+            }
+        }
+        if let Some(s) = &art.story {
+            for e in s.check(art) {
                 err(e);
             }
         }
@@ -1341,6 +1364,16 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            if let Some(f) = &node.frame
+                && art.story.as_ref().and_then(|s| s.frame(f)).is_none()
+            {
+                out.push(format!(
+                    "node {name}: unknown frame {f} in assets/story.toml"
+                ));
+            }
+            if node.caption.is_some() && node.frame.is_none() {
+                out.push(format!("node {name}: a caption needs a frame to sit on"));
+            }
             for a in &node.actions {
                 if let Err(e) = self.check_action(a, art) {
                     out.push(format!("node {name}: {e}"));
@@ -1365,6 +1398,19 @@ impl Content {
             }
         }
         out
+    }
+
+    /// Whether the opening scene lets the player make the hero (`create:` actions), so a new
+    /// game starts with it rather than with the creator's screens.
+    pub fn opening_creates_hero(&self) -> bool {
+        self.scenes.get(&self.start.scene).is_some_and(|s| {
+            s.nodes.values().any(|n| {
+                n.actions
+                    .iter()
+                    .chain(n.choices.iter().flat_map(|c| &c.actions))
+                    .any(|a| a.trim_start().starts_with("create:"))
+            })
+        })
     }
 
     pub fn check_cond(&self, text: &str) -> Result<(), String> {
