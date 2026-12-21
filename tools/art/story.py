@@ -1066,11 +1066,631 @@ def beach():
     return layers, sprites
 
 
+def date():
+    """ST4, the date. Close on Gran's logbook, open on the desk before dawn by a candle: the
+    left page full of her small hand, the right page begun with the day's date on its top line,
+    and a water stain swallowed the year. An inkwell, the quill in it. The flame sways, its light
+    breathes on the paper, motes drift through it. The writing is strokes, not letters, so the
+    frame needs no language; the narration gives the date."""
+    fx, fy = 336, 48                                                  # the candle's flame
+    grain = PNoise(SW, 7, 21)
+    desk = grid(SW, SH)
+    for y in range(SH):                                               # the desk, oak, by one flame
+        for x in range(SW):
+            d = math.hypot(x - fx, (y - fy) * 1.15)
+            g_ = grain(x * 0.25, y * 3)
+            v = 1.0 - d / 230 + (g_ - 0.5) * 0.35
+            c = ramp_pick(v, x, y, [0.15, 0.38, 0.62, 0.85], 'KuUnX', 0.06)
+            if (y + int(g_ * 6)) % 37 == 0:
+                c = 'K' if c in 'Ku' else 'u'                         # the seams between the boards
+            desk[y][x] = c
+    book = grid(SW, SH)                                               # the book: two pages bowed over the spine
+    bx0, bx1, by0, by1, sp = 70, 300, 26, 168, 185
+    for y in range(by0 - 3, by1 + 6):                                 # the cover under the pages, its edge showing
+        for x in range(bx0 - 5, bx1 + 6):
+            book[y][x] = 'r'
+    for y in range(by0, by1):
+        for x in range(bx0, bx1):
+            bow = abs(x - sp) / (sp - bx0 if x < sp else bx1 - sp)    # 0 at the spine, 1 at the edge
+            lift = int(4 * math.sin(bow * math.pi) ) if bow < 1 else 0
+            if y < by0 + 4 - lift or y > by1 - 4 + lift // 2:
+                continue
+            d = math.hypot(x - fx, (y - fy) * 1.15)
+            v = 1.15 - d / 260 - (0.35 if bow < 0.07 else 0.18 if bow < 0.14 else 0) + (speck(x // 3, y // 3, 22) - 0.5) * 0.08
+            book[y][x] = ramp_pick(v, x, y, [0.35, 0.55, 0.75, 0.92], 'zXeEf', 0.05)
+    for x in range(bx0 + 2, bx1 - 2):                                 # the page edges, stacked
+        for k in range(3):
+            y = by1 - 3 + k
+            if book[y][x] != '.' and abs(x - sp) > 3:
+                book[y][x] = 'X' if k % 2 == 0 else 'z'
+    r = random.Random(23)
+    def scribble(x0, x1, y, key, gaps=True):
+        """A line of small handwriting: strokes, loops, the gaps between words."""
+        x = x0
+        while x < x1:
+            word = r.randint(3, 11)
+            for k in range(word):
+                if x + k >= x1:
+                    break
+                h_ = r.choice((1, 1, 2, 2, 3))
+                for dy in range(h_):
+                    if book[y - dy][x + k] in 'zXeEf':
+                        book[y - dy][x + k] = key
+                if r.random() < 0.15 and book[y + 1][x + k] in 'zXeEf':
+                    book[y + 1][x + k] = key                          # a tail below the line
+            x += word + (r.randint(2, 4) if gaps else 1)
+    for y in range(by0 + 14, by1 - 10, 7):                            # the left page, full
+        scribble(bx0 + 12, sp - 10 - (r.randint(0, 20) if y > by1 - 22 else 0), y, 'u')
+    for y in range(by0 + 32, by0 + 70, 7):                            # the right page, begun
+        scribble(sp + 12, bx1 - 14 - (40 if y == by0 + 67 else 0), y, 'u')
+    dy_ = by0 + 18                                                    # the date's line: day, month, year
+    scribble(sp + 14, sp + 24, dy_, 'u', gaps=False)
+    scribble(sp + 30, sp + 62, dy_, 'u', gaps=False)
+    scribble(sp + 68, sp + 92, dy_, 'u', gaps=False)
+    for x in range(sp + 12, bx1 - 16):                                # a rule under it
+        if book[dy_ + 3][x] in 'zXeEf' and x % 2:
+            book[dy_ + 3][x] = 'z'
+    cx_, cy_ = sp + 80, dy_ - 1                                       # the water stain over the year
+    for y in range(cy_ - 11, cy_ + 12):
+        for x in range(cx_ - 18, cx_ + 19):
+            e = math.hypot((x - cx_) / 16, (y - cy_) / 9) + (speck(x // 2, y // 2, 24) - 0.5) * 0.25
+            if e < 1 and book[y][x] != '.':
+                if e > 0.86:
+                    book[y][x] = 'z'                                  # its dried rim
+                elif book[y][x] == 'u':
+                    book[y][x] = 'z' if bayer(x, y) < 0.6 else 'X'    # the ink run and gone pale
+                elif bayer(x, y) < 0.35:
+                    book[y][x] = 'X' if book[y][x] in 'Ef' else book[y][x]
+    for y in range(by0 - 3, by1 + 6):                                 # the spine's crease
+        if book[y][sp] != '.':
+            book[y][sp] = 'z'; book[y][sp + 1] = 'X' if book[y][sp + 1] != '.' else '.'
+    ink = grid(SW, SH)                                                # the inkwell and the quill
+    ix, iy = 338, 150
+    film.blob(ink, ix, iy, 12, 5, 'bbb')
+    film.trunk(ink, (iy - 12, ix - 9, ix + 9), (iy, ix - 12, ix + 12), 'bbb')
+    film.blob(ink, ix, iy - 13, 6, 2.5, 'mmm')
+    for k in range(46):                                               # the feather, curving up and back
+        t = k / 45
+        x = ix - 2 - t * 30 + math.sin(t * 3) * 4
+        y = iy - 14 - t * 40
+        half = 0.6 + math.sin(t * math.pi) * 3.4
+        for d in range(-int(half), int(half) + 1):
+            put(ink, int(x + d * 0.8), int(y + d * 0.35), '4' if d > 0 else '3')
+        put(ink, int(x), int(y), '2')
+    candle = grid(SW, SH)                                             # the candle in its brass dish
+    film.blob(candle, fx, fy + 44, 18, 5, 'YYY')
+    film.blob(candle, fx, fy + 42, 14, 3.4, 'yyy')
+    film.trunk(candle, (fy + 7, fx - 5, fx + 5), (fy + 42, fx - 5, fx + 5), 'www')
+    for y in range(fy + 7, fy + 20):                                  # wax run down its side
+        if speck(fx - 6, y, 25) > 0.4:
+            candle[y][fx - 5] = 'W'
+    things = grid(SW, SH)
+    for g in (ink, candle):
+        for y in range(SH):
+            for x in range(SW):
+                if g[y][x] != '.':
+                    things[y][x] = g[y][x]
+    mask = [r_[:] for r_ in things]
+    things = against_sun(things, fx, {'b': ('B', 'b'), 'm': ('m', 'K'), 'Y': ('Y', 'y'), 'y': ('y', 'u'),
+                                      'w': ('w', 'x'), '4': ('4', '3'), '3': ('3', '2'), '2': ('2', '1')},
+                         rim='LO', top=True, depth=5)
+    for y in range(SH):                                               # the shade of the book and the inkwell
+        for x in range(SW):
+            if book[y][x] == '.' and things[y][x] == '.':
+                for d in range(2, 9):
+                    sx_, sy_ = x - d, y - d // 2
+                    if 0 <= sx_ < SW and 0 <= sy_ < SH and (book[sy_][sx_] != '.' or mask[sy_][sx_] in 'bm'):
+                        desk[y][x] = {'X': 'n', 'n': 'U', 'U': 'u', 'u': 'K', 'K': 'K'}[desk[y][x]]
+                        break
+    for y in range(SH):
+        for x in range(SW):
+            if book[y][x] != '.':
+                desk[y][x] = book[y][x]
+            if things[y][x] != '.':
+                desk[y][x] = things[y][x]
+    flame = candle_flame()
+    glow = []
+    for f in range(4):                                                # its light, breathing on paper and wood
+        g = grid(SW, SH)
+        rr = 46 + (f % 2) * 5
+        for y in range(max(0, fy - 70), min(SH, fy + 70)):
+            for x in range(fx - 90, SW):
+                d = math.hypot(x - fx, (y - fy) * 1.15) / rr
+                c = desk[y][x]
+                if d < 1 and bayer(x, y) < (1 - d) * 0.45 and c in 'zXeEunU':
+                    g[y][x] = {'z': 'X', 'X': 'E', 'e': 'E', 'E': 'f', 'u': 'U', 'n': 'X', 'U': 'n'}.get(c, c)
+        glow.append((f'f{f}', g))
+    motes = []
+    dust = [(r.uniform(-1, 1), r.uniform(0, 1), r.uniform(0.4, 1)) for _ in range(14)]
+    for f in range(6):
+        g = grid(SW, SH)
+        for a, b_, s_ in dust:
+            t = (b_ - f * 0.02 * s_) % 1
+            x, y = int(fx + a * 50 + math.sin(f + a * 5) * 2), int(fy - 50 + t * 90)
+            if 0 <= x < SW and 0 <= y < SH and math.hypot(x - fx, y - fy) < 55 and abs(x - fx) > 6:
+                g[y][x] = 'L' if s_ > 0.7 else 'Y'
+        motes.append((f'f{f}', g))
+    layers = [dict(sprite='story_date_desk'),
+              dict(sprite='story_date_glow', frame_ms=300),
+              dict(sprite='story_date_flame', x=fx - 4, y=fy - 9, frame_ms=180),
+              dict(sprite='story_date_dust', frame_ms=460)]
+    sprites = [('story_date_desk', SW, SH, [('base', desk)]),
+               ('story_date_glow', SW, SH, glow),
+               ('story_date_flame', 9, 13, flame),
+               ('story_date_dust', SW, SH, motes)]
+    return layers, sprites
+
+
+def bedroom():
+    """ST8, the night. The boy's room high in the lighthouse, by moonlight: he sleeps on his
+    side under the patchwork quilt, his back to us, turned to the window. Far out on the sea to
+    the east a green light rises from the water, swells and fades; its glow comes in over the
+    sill and crosses the quilt, and he sleeps on. His shoulder and his arm in pyjamas are out
+    of the quilt, which follows his body down to his feet and rises and falls with his
+    breathing. No face is seen."""
+    wx0, wy0, wx1, wy1 = 196, 14, 316, 98                             # the window's glass
+    lx, ly = (wx0 + wx1) // 2, 56                                     # where the moonlight comes in
+    hz = 64                                                           # the horizon in the glass
+    mx, my, mr = 226, 30, 7                                           # the moon
+    ex = 294                                                          # the green light, east
+    wall = plaster_wall(SW, SH, lx, ly, 81, corners=((wx0 - 9, wy0 - 9, -1), (wx1 + 8, wy0 - 9, 1),
+                                                      (wx0 - 15, wy1 + 12, -1)), ramp='K1ml3', reach=180)
+    reveal = set()
+    for y in range(wy0 - 9, wy1):                                     # the deep reveal round the glass
+        for x in range(wx0 - 9, wx1 + 9):
+            if wx0 <= x < wx1 and wy0 <= y:
+                continue
+            near = min(abs(x - wx0), abs(x - (wx1 - 1)), abs(y - wy0))
+            v = 0.95 - near / 14 + (speck(x // 2, y // 2, 82) - 0.5) * 0.25
+            if min(x - (wx0 - 9), (wx1 + 8) - x, y - (wy0 - 9)) < 2:
+                v -= 0.4
+            wall[y][x] = ramp_pick(v, x, y, [0.3, 0.55, 0.8], 'K1ml', 0.08)
+            reveal.add((x, y))
+    for y in range(wy1, wy1 + 12):                                    # the sill, moonlit on top, chipped
+        for x in range(wx0 - 14, wx1 + 14):
+            top = y < wy1 + 4 - (1 if speck(x // 3, 0, 83) > 0.8 else 0)
+            v = (1.2 if top else 0.55) - abs(x - lx) / 190 + (speck(x, y, 84) - 0.5) * 0.25
+            wall[y][x] = ramp_pick(v, x, y, [0.2, 0.42, 0.66, 0.92], 'K1ml3', 0.06)
+            reveal.add((x, y))
+        if y == wy1 + 11:
+            for x in range(wx0 - 14, wx1 + 14):
+                wall[y][x] = 'K'
+    props = grid(SW, SH)                                              # a carved boat on a shelf
+    for x in range(64, 150):
+        props[86][x] = 'U'; props[87][x] = 'u'; props[88][x] = 'u'
+    for x in (72, 140):
+        for y in range(89, 95):
+            props[y][x] = 'u'; props[y][x + 1] = 'u'
+    film.poly(props, [(80, 78), (128, 78), (122, 85), (88, 85)], 'U')                 # the hull
+    for x in range(81, 128):
+        props[78][x] = 'n'
+    for y in range(46, 78):                                           # the mast, two sails
+        props[y][103] = 'U'
+    film.poly(props, [(104, 48), (104, 75), (124, 75)], '4')
+    film.poly(props, [(102, 54), (102, 75), (86, 75)], '4')
+    pmask = [r[:] for r in props]
+    props = against_sun(props, lx, {'U': ('U', 'u'), 'n': ('U', 'u'), 'u': ('u', 'K'), '4': ('3', '2')},
+                        rim='3l', depth=5)
+    folds(props, pmask, [('4', [(111, 58), (112, 72)]), ('4', [(95, 62), (94, 72)])],
+          {'4': ('2', '3')}, lx, rim='3l')
+    for y in range(SH):
+        for x in range(SW):
+            if props[y][x] != '.':
+                wall[y][x] = props[y][x]
+    view = grid(SW, SH)                                               # the night outside: sky and moon
+    skyn = PNoise(SW, 30, 85)
+    for y in range(wy0, hz):
+        for x in range(wx0, wx1):
+            dm = math.hypot(x - mx, y - my)
+            v = (y - wy0) / (hz - wy0) * 0.45 + (skyn(x, y * 2) - 0.5) * 0.3 + max(0.0, 1 - dm / 30) * 0.55
+            c = ramp_pick(v, x, y, [0.38, 0.66, 0.88], 'bBl3', 0.06)
+            for cy_, x0_, x1_, seed in ((42, 200, 262, 1), (49, 232, 300, 2), (55, 204, 250, 3)):
+                if abs(y - cy_) < 2 and x0_ < x < x1_ and speck(x // 4, y, 86 + seed) > 0.25:
+                    c = '3' if y < cy_ else 'l'                       # thin clouds, lit from above
+            if dm < mr:
+                c = 'W' if math.hypot(x - mx + 2, y - my + 2) < mr - 3 else '5'
+                if speck(x, y, 87) > 0.8 and dm < mr - 1.5:
+                    c = '4'
+            elif dm < mr + 1:
+                c = '4'
+            view[y][x] = c
+    sea = scenery.sea_dashes(wx1 - wx0, wy1 - hz, 86, 'b', 'B', 'l', frames=3,
+                             glint=(mx - wx0, 2, 9), glint_keys='54', far='B')
+    stars = star_frames(wx1 - wx0, hz - wy0 - 3, 87, 30)
+    for _, g in stars:
+        for y in range(len(g)):
+            for x in range(len(g[0])):
+                if math.hypot(x + wx0 - mx, y + wy0 - my) < mr + 7 or view[y + wy0][x + wx0] in 'l3':
+                    g[y][x] = '.'
+    ks = (0, 1, 2, 3, 3, 2, 1)
+    flash = []
+    bx, by = ex - wx0, hz - wy0
+    for i, k in enumerate(ks):                                        # the green light, out of the sea
+        f = grid(wx1 - wx0, wy1 - wy0)
+        r = random.Random(90 + i)
+        if k:
+            tall = (0, 8, 18, 30)[k]
+            for y in range(wy1 - wy0):
+                for x in range(wx1 - wx0):
+                    dx, up = x - bx, by - y
+                    if up >= 0:
+                        if up < tall and abs(dx) <= k * 0.9 * (1 - up / tall) + 0.6:
+                            f[y][x] = 'D' if abs(dx) < k * 0.35 and k > 1 else 'T'
+                            continue
+                        d = abs(dx) / (6 + k * 9)
+                        if up < 1 + k and d < 1 and bayer(x, y) < (1 - d) * (0.3 + 0.2 * k) - up * 0.12:
+                            f[y][x] = 'T' if d < 0.25 and k == 3 else 't'     # haze on the horizon
+                    else:                                             # and its light on the water
+                        down = -up
+                        if down < 4 + k * 6 and abs(dx) <= k + (down // 3) % 2 and speck(x, y // 2, 88 + i) < 0.75 - down / (8 + k * 7):
+                            f[y][x] = 'T' if down < 4 else 't'
+            for _ in range(k * 3):
+                put(f, bx + r.randint(-k * 3, k * 3), by - r.randint(2, tall + 6), 'D')
+        flash.append((f'f{i}', f))
+    frame_ = grid(SW, SH)                                             # oak mullions, a cross, dark against the night
+    grain = PNoise(SW, 5, 91)
+    for y in range(wy0, wy1):
+        for x in range(wx0, wx1):
+            vbar = abs(x - (wx0 + wx1) // 2) < 2
+            hbar = abs(y - 52) < 2
+            edge = x < wx0 + 3 or x >= wx1 - 3 or y < wy0 + 3
+            if vbar or hbar or edge:
+                v = 0.5 + (grain(x * (3 if hbar else 1), y * (1 if hbar else 3)) - 0.5) * 0.6
+                c = ramp_pick(v, x, y, [0.45], 'Ku', 0.06)
+                if (hbar and y == 50) or (edge and y == wy0 + 2 and not vbar):
+                    c = 'm'                                           # a line of moonlight on the top edges
+                frame_[y][x] = c
+
+    def top_of(x, b):
+        """The quilt's crest over him: one long body on its side, his back to us. Low at the
+        feet, over the calves and the knees drawn up a little, highest at the hip, a dip at the
+        waist, up again over the ribs (they rise as he breathes in) to where it is turned down
+        under his arm."""
+        pts = ((54, 154), (72, 148), (104, 143), (132, 139), (160, 131), (182, 126), (204, 133),
+               (222, 129 - b), (236, 132 - b), (246, 138))
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if x0 <= x <= x1:
+                t = (1 - math.cos(math.pi * (x - x0) / (x1 - x0))) / 2
+                return int(round(y0 + (y1 - y0) * t))
+        return pts[-1][1]
+    fe, hem = 162, 194                                                # the quilt's front edge, its hem
+    beds = []
+    for b in (0, 1):                                                  # out and in: he breathes
+        g = grid(SW, SH)
+        for y in range(118, 208):                                     # the posts and the rail, oak
+            for x in (46, 47, 48, 49, 50, 318, 319, 320, 321, 322):
+                if (x < 60 and y > 122) or x > 300:
+                    g[y][x] = 'U'
+        for x0_, y0_ in ((48, 120), (320, 116)):
+            film.blob(g, x0_, y0_, 4, 3.5, 'UUU')
+        for y in range(hem - 2, hem + 8):
+            for x in range(50, 318):
+                g[y][x] = 'U'
+        for y in range(148, fe + 1):                                  # the sheet under the pillow
+            for x in range(240, 318):
+                g[y][x] = '4'
+        film.blob(g, 288, 136, 32, 14, '444')                         # the pillow, soft
+        film.blob(g, 248, 142 - b, 12, 7.5, 'www')                    # his shoulder and back, in pyjamas
+        film.capsule(g, (256, 136 - b), (259, 133), 2.8, 2.6, 'kkk')  # a strip of neck above the collar
+        film.capsule(g, (250, 137 - b), (257, 135 - b), 1.2, 1.2, 'WWW')   # the pyjama collar
+        for x in range(54, 246):                                      # the quilt, in squares, up under his arm
+            t = top_of(x, b)
+            for y in range(t, fe + 1):
+                u = (y - t) / max(1, fe - t)
+                g[y][x] = 'B' if (x // 13 + int(u * 3)) % 2 else 'P'
+        for x in range(226, 248):                                     # turned down there: the sheet's fold
+            t = top_of(x, b)
+            for y in range(t, t + 4):
+                g[y][x] = '4' if y < t + 3 else 'm'
+        for y in range(fe + 1, hem - 2):                              # its side, hanging down
+            for x in range(52, 318):
+                g[y][x] = 'b' if (x // 13 + (y - fe) // 11) % 2 else 'p'
+                if (x % 13 == 0 or (y - fe) % 11 == 0) and (x + y) % 2:
+                    g[y][x] = 'm'                                     # the quilting stitches
+        for x in range(52, 318):
+            g[hem - 3][x] = 'u'; g[hem - 4][x] = 'u'
+        film.blob(g, 267, 127 + b, 10.5, 9.5, 'nnn')                 # the back of his head, a child's, on the pillow
+        for dx, dy, rx, ry in ((-6, -5, 5, 4), (1, -7, 6, 4), (6, -3, 4, 4)):
+            film.blob(g, 267 + dx, 127 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
+        mask = [r[:] for r in g]
+        g = against_sun(g, lx, {'B': ('B', 'b'), 'P': ('P', 'p'), 'b': ('b', 'b'), 'p': ('p', 'p'),
+                                '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K'),
+                                'w': ('w', 'x'), 'k': ('s', 'k')},
+                        rim='3l', depth=8)
+        arm = grid(SW, SH)                                            # his arm, bent, resting on the quilt by his chest
+        film.capsule(arm, (244, 140 - b), (230, 146 - b), 4.2, 3.6, 'www')
+        film.capsule(arm, (230, 146 - b), (242, 151 - b), 3.6, 3.2, 'www')
+        film.blob(arm, 245, 151 - b, 3.2, 2.6, 'kkk')                 # his hand, loose
+        amask = [r[:] for r in arm]
+        arm = against_sun(arm, lx, {'w': ('w', 'x'), 'k': ('s', 'k')}, rim='3l', depth=4)
+        for y in range(SH):
+            for x in range(SW):
+                if amask[y][x] == '.':
+                    continue
+                under = g[y][x]
+                edge = any(amask[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                g[y][x] = 'X' if edge and under in 'wxWsk' else arm[y][x]   # an edge where it lies on him
+                mask[y][x] = amask[y][x]
+        for y in range(110, 140):                                     # strands catching the moon
+            for x in range(255, 281):
+                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 265) > (y - 127 - b) * -0.5:
+                    g[y][x] = 'U'
+        for y in range(110, fe + 1):                                  # the moonlight fallen through the panes
+            for x in range(120, 318):
+                if mask[y][x] not in 'BP4nw':
+                    continue
+                d = math.hypot((x - 244) / 78, (y - 132) / 24)
+                pane = abs(x - 236 - (y - 120) * 0.6) < 2 or abs(y - 140) < 1
+                if d < 1 and not pane and bayer(x, y) < (1 - d) * 0.75:
+                    g[y][x] = {'b': 'B', 'B': 'l', 'p': 'P', 'P': 'l', '2': '3', '3': '4', 'u': 'U', 'U': 'n', 'K': 'b',
+                               'x': 'w', 'w': 'W'}.get(g[y][x], g[y][x])
+        creases = [('BP', [(96, top_of(96, b) + 3), (92, fe)]), ('BP', [(140, top_of(140, b) + 4), (136, fe)]),
+                   ('BP', [(182, top_of(182, b) + 5), (186, fe)]), ('BP', [(204, top_of(204, b) + 3), (200, fe)])]
+        creases += [('bp', [(x, fe + 2), (x + 2, hem - 5)]) for x in (82, 131, 177, 226, 281)]
+        creases += [('4', [(300, 126), (304, 140)]), ('4', [(310, 130), (312, 142)]),
+                    ('w', [(252, 135 - b), (258, 141 - b)])]
+        folds(g, mask, creases, {'B': ('b', 'B'), 'P': ('p', 'P'), 'b': ('K', 'B'), 'p': ('K', 'P'),
+                                 'n': ('K', 'U'), '4': ('2', '3'), 'w': ('x', 'W')}, lx, rim='3l')
+        beds.append((f'f{b}', g))
+    for y in range(206, SH):                                          # the floor, boards in the dark
+        for x in range(SW):
+            wall[y][x] = 'K' if (x + (y - 206) * 3) % 23 and speck(x, y, 92) > 0.1 else '1'
+    beam = []                                                         # the moonbeam in the air, dust drifting in it
+    r = random.Random(94)
+    motes = [(r.uniform(0, 1), r.uniform(0, 1), r.uniform(0.3, 1)) for _ in range(16)]
+    def in_beam(x, y):
+        t = (y - (wy1 + 4)) / (140 - (wy1 + 4))
+        x0_ = wx0 + 6 + t * 30
+        x1_ = wx1 - 4 + t * 20
+        return 0 <= t <= 1 and x0_ <= x <= x1_, t
+    for f in range(6):
+        g = grid(SW, SH)
+        for y in range(wy1 + 4, 141):
+            for x in range(wx0, wx1 + 24):
+                ok, t = in_beam(x, y)
+                if ok and beds[0][1][y][x] == '.' and bayer(x, y) < 0.1 * (1 - t) + 0.02 and speck(x // 3, y // 5, 95) > 0.35:
+                    g[y][x] = 'l'
+        for mx_, my_, sp in motes:
+            y = int(wy1 + 6 + ((my_ + f * sp * 0.03) % 1) * 34)
+            x = int(wx0 + 10 + mx_ * 100 + (y - wy1) * 0.7 + math.sin(f + mx_ * 6) * 1.5)
+            if in_beam(x, y)[0] and beds[0][1][y][x] == '.':
+                g[y][x] = '3' if sp > 0.7 else 'l'
+        beam.append((f'f{f}', g))
+    wash = []                                                         # the green light, come in over the sill
+    for i, k in enumerate(ks):
+        g = grid(SW, SH)
+        if k:
+            for y in range(SH):
+                for x in range(SW):
+                    if wx0 <= x < wx1 and wy0 <= y < wy1:
+                        continue
+                    a, b_ = beds[0][1][y][x], beds[1][1][y][x]
+                    if a != '.' and a != b_:
+                        continue
+                    if a != '.':
+                        if a in 'bpmuK1':
+                            continue                                  # only what the moon already lights
+                        c, weight = a, 0.7
+                    elif frame_[y][x] != '.':
+                        c, weight = frame_[y][x], 0.9
+                    else:
+                        c, weight = wall[y][x], 0.85 if (x, y) in reveal else 0.0
+                    if c == 'K':
+                        continue
+                    d = math.hypot(x - ex, (y - hz) * 1.1) / (100 + 45 * k)
+                    if d < 1 and bayer(x, y) < (1 - d) * 0.32 * k * weight:
+                        g[y][x] = 'T' if c in '345lUWBv' and d < 0.4 else 't'
+        wash.append((f'f{i}', g))
+    layers = [dict(sprite='story_night_wall'),
+              dict(sprite='story_night_view'),
+              dict(sprite='story_night_stars', x=wx0, y=wy0, frame_ms=700),
+              dict(sprite='story_night_sea', x=wx0, y=hz, frame_ms=420),
+              dict(sprite='story_night_flash', x=wx0, y=wy0, frame_ms=150, pause_ms=5600),
+              dict(sprite='story_night_frame'),
+              dict(sprite='story_night_bed', frame_ms=1700),
+              dict(sprite='story_night_beam', frame_ms=520),
+              dict(sprite='story_night_wash', frame_ms=150, pause_ms=5600)]
+    sprites = [('story_night_wall', SW, SH, [('base', wall)]),
+               ('story_night_view', SW, SH, [('base', view)]),
+               ('story_night_stars', wx1 - wx0, hz - wy0 - 3, stars),
+               ('story_night_sea', wx1 - wx0, wy1 - hz, sea),
+               ('story_night_flash', wx1 - wx0, wy1 - wy0, flash),
+               ('story_night_frame', SW, SH, [('base', frame_)]),
+               ('story_night_bed', SW, SH, beds),
+               ('story_night_beam', SW, SH, beam),
+               ('story_night_wash', SW, SH, wash)]
+    return layers, sprites
+
+
+def morning():
+    """ST9, the morning after. Sober. We stand behind the hero in the doorway of the round room,
+    framed by the door posts, gouged; dawn comes in low through the cracked window across the
+    room and lays a long patch of light on the boards. In it: the table on its side, a chair on
+    its back, crockery in pieces, Gran on the floor seen from behind, her shawl, her hand out in
+    the light; beyond the chair, the hem of a dress. Nothing graphic, no face. Dust drifts in the
+    light, the torn curtain stirs in the draught; he does not move."""
+    sx, sy = 292, 88                                                  # the low sun, in the window
+    wx0, wy0, wx1, wy1 = 262, 30, 322, 104                            # the window
+    fl = 128                                                          # where the wall meets the floor
+    wall = plaster_wall(SW, SH, sx, sy - 10, 71, corners=((wx0 - 8, wy0 - 6, -1), (wx1 + 7, wy1 + 9, 1)),
+                        ramp='KK12x', reach=150)
+    for y in range(wy0 - 7, wy1 + 9):                                 # the reveal and the sill, warm in the light
+        for x in range(wx0 - 7, wx1 + 7):
+            if wx0 <= x < wx1 and wy0 <= y < wy1:
+                continue
+            v = 1.05 - math.hypot(x - sx, y - sy) / 130 + (speck(x // 2, y // 2, 72) - 0.5) * 0.25
+            if y >= wy1 + 3:
+                v -= 0.25
+            wall[y][x] = ramp_pick(v, x, y, [0.25, 0.5, 0.78], 'K12x', 0.07)
+    for y in range(wy0, wy1):                                         # dawn outside: sky, sun, the sea
+        for x in range(wx0, wx1):
+            if y < 92:
+                v = (y - wy0) / (92 - wy0) + max(0.0, 1 - math.hypot(x - sx, (y - sy) * 1.5) / 26) * 0.5
+                c = ramp_pick(v, x, y, [0.3, 0.6, 0.85, 1.05], 'PvqOL', 0.06)
+                if math.hypot(x - sx, y - sy) < 5:
+                    c = 'W' if math.hypot(x - sx, y - sy) < 3.5 else 'L'
+            else:
+                c = 'a' if speck(x // 3, y, 73) > 0.3 else 'A'
+                if abs(x - sx) < 3 + (y - 92) // 2 and speck(x, y, 74) > 0.5:
+                    c = 'L' if speck(x, y, 75) > 0.5 else 'O'
+            wall[y][x] = c
+    for y in range(wy0, wy1):                                         # the frame, a cross, the glass cracked
+        for x in range(wx0, wx1):
+            if abs(x - (wx0 + wx1) // 2) < 2 or abs(y - 66) < 2 or x < wx0 + 2 or x >= wx1 - 2 or y < wy0 + 2:
+                wall[y][x] = 'u' if speck(x, y // 3, 76) > 0.3 else 'K'
+    for a in (0.3, 1.2, 2.0, 2.9, 4.1, 5.3):                          # a star of cracks in the upper pane
+        for k in range(3, 14):
+            x, y = int(wx0 + 14 + math.cos(a) * k), int(wy0 + 18 + math.sin(a) * k * 0.9)
+            if wx0 + 2 <= x < wx1 - 2 and wy0 + 2 <= y < 64 and abs(x - (wx0 + wx1) // 2) >= 2:
+                wall[y][x] = '5'
+    vx, vy = 192, 40                                                  # the floor, boards toward us
+    for y in range(fl, SH):
+        for x in range(SW):
+            u = (x - vx) / (y - vy)
+            board = math.floor(u * 9)
+            seam = abs(u * 9 - round(u * 9)) < 0.05 + (y - fl) / 3000
+            v = 0.75 - (y - fl) / 160 - abs(x - 220) / 500 + (speck(board, y // 6, 77) - 0.5) * 0.2
+            c = 'K' if seam else ramp_pick(v, x, y, [0.25, 0.5], 'KuU', 0.06)
+            wall[y][x] = c
+    for x in range(SW):
+        wall[fl][x] = 'K'
+    def lit_floor(x, y):
+        """The long patch the window lays on the floor."""
+        if y < fl + 2:
+            return 0.0
+        t = (y - fl) / 40
+        x0_, x1_ = wx0 - 10 - t * 120, wx1 - 6 - t * 70
+        if not x0_ < x < x1_:
+            return 0.0
+        return max(0.0, 1 - t * 0.7) * min(1.0, (x - x0_) / 8, (x1_ - x) / 8)
+    for y in range(fl + 1, SH):
+        for x in range(SW):
+            k = lit_floor(x, y)
+            if k and bayer(x, y) < k * 0.85:
+                wall[y][x] = {'K': 'u', 'u': 'n', 'U': 'X'}.get(wall[y][x], wall[y][x])
+                if k > 0.6 and bayer(x, y) < (k - 0.6) and wall[y][x] == 'X':
+                    wall[y][x] = 'Z'
+    things = grid(SW, SH)                                             # the wreck, in flat keys, shaded together
+    film.poly(things, [(160, 108), (204, 112), (204, 154), (160, 152)], 'U')     # the table on its side, its top to us
+    for y0_ in (116, 147):
+        film.capsule(things, (204, y0_), (232, y0_ - 3), 2.2, 2, 'UUU')        # its legs, out to the right
+    film.poly(things, [(280, 138), (310, 136), (314, 143), (284, 146)], 'U')     # a chair on its back
+    film.capsule(things, (283, 140), (279, 121), 1.6, 1.4, 'UUU')
+    film.capsule(things, (306, 138), (304, 122), 1.6, 1.4, 'UUU')
+    film.poly(things, [(310, 140), (334, 146), (334, 151), (311, 145)], 'U')
+    for dy in (0, 5):                                                             # his father's boots, beyond it
+        film.capsule(things, (318, 146 + dy), (338, 148 + dy), 2.8, 2.6, 'zzz')
+        film.poly(things, [(338, 144 + dy), (345, 145 + dy), (346, 151 + dy), (338, 151 + dy)], 'u')
+    film.capsule(things, (208, 150), (246, 146), 7, 8.5, 'uuu')                   # Gran on her side, her back to us
+    film.blob(things, 240, 141, 14, 7, 'PPP')                                     # the shawl over her shoulder
+    film.poly(things, [(226, 137), (254, 137), (248, 153), (230, 154)], 'P')
+    for k in range(9):                                                            # its fringe on the boards
+        x = 229 + k * 2.3
+        film.capsule(things, (x, 153), (x - 1, 157), 0.6, 0.6, 'PPP')
+    film.blob(things, 260, 139, 7, 6.5, '444')                                    # her grey head, the bun
+    film.blob(things, 265, 132, 3.8, 3.2, '444')
+    film.capsule(things, (248, 148), (270, 156), 2.6, 2.2, 'uuu')                 # her arm, out into the light
+    film.blob(things, 273, 157, 2.6, 2, 'kkk')
+    for x, y, a in ((150, 156, 0), (171, 159, 1), (186, 155, 2), (240, 160, 1), (262, 162, 0)):   # crockery in pieces
+        film.poly(things, [(x, y), (x + 4 + a, y - 2), (x + 3, y + 2)], 'x')
+    mask = [r[:] for r in things]
+    things = against_sun(things, sx, {'U': ('U', 'u'), 'z': ('z', 'u'), 'u': ('u', 'K'), 'P': ('P', 'p'),
+                                      '4': ('3', '2'), 'k': ('s', 'k'), 'x': ('w', 'x')}, rim='Oq', top=True, depth=6)
+    folds(things, mask, [('P', [(232, 139), (236, 150)]), ('P', [(242, 139), (244, 150)]),
+                         ('U', [(170, 112), (170, 152)]), ('U', [(182, 111), (182, 153)]), ('U', [(194, 112), (194, 153)]),
+                         ('u', [(222, 142), (224, 152)])],
+          {'P': ('p', 'v'), 'U': ('u', 'n'), 'u': ('K', 'U')}, sx)
+    for y in range(SH):                                               # their shade on the boards, away from the sun
+        for x in range(SW):
+            if things[y][x] == '.' and wall[y][x] in 'uUnXZ' and y > fl:
+                for d in range(1, 14):
+                    if 0 <= x + d < SW and mask[y - d // 4][x + d] != '.' and bayer(x, y) < 0.8 - d / 18:
+                        wall[y][x] = {'u': 'K', 'U': 'u', 'n': 'U', 'X': 'n', 'Z': 'X'}[wall[y][x]]
+                        break
+    hero = grid(SW, SH)                                               # the hero in the doorway, from behind
+    hx, hy = 112, 70
+    for side in (-1, 1):                                              # legs a little apart, boots
+        film.capsule(hero, (hx + side * 5, hy + 50), (hx + side * 7, hy + 85), 5.4, 3.8, 'mmm')
+        film.blob(hero, hx + side * 7.5, hy + 88, 5, 2.6, 'uuu')
+    film.trunk(hero, (hy + 15, hx - 14, hx + 14), (hy + 52, hx - 10, hx + 10), 'bbb')
+    film.blob(hero, hx, hy + 17, 15, 6, 'bbb')                        # round shoulders
+    for side in (-1, 1):                                              # his arms hang, a little off his sides
+        film.capsule(hero, (hx + side * 14, hy + 18), (hx + side * 17.5, hy + 33), 4.4, 3.7, 'bbb')
+        film.capsule(hero, (hx + side * 17.5, hy + 33), (hx + side * 18.5, hy + 46), 3.7, 3.1, 'bbb')
+        film.blob(hero, hx + side * 18.8, hy + 50.5, 3.1, 4.4, 'kkk')    # the hand, open, hanging
+        film.blob(hero, hx + side * 16.6, hy + 48.5, 1.5, 2.2, 'kkk')    # the thumb, toward the body
+    film.capsule(hero, (hx, hy + 7), (hx, hy + 13), 3.8, 4.2, 'kkk')
+    film.blob(hero, hx, hy, 9, 10, 'nnn')                             # the back of his head
+    for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -4, 4, 4), (-8, -1, 3, 4)):
+        film.blob(hero, hx + dx, hy + dy, rx, ry, 'nnn')              # his hair in soft tufts
+    hmask = [r[:] for r in hero]
+    hero = against_sun(hero, sx, {'b': ('b', 'K'), 'm': ('m', 'K'), 'u': ('u', 'K'), 'k': ('k', 'u'), 'n': ('u', 'K')},
+                       rim='Oq', top=True, depth=3)
+    folds(hero, hmask, [('b', [(hx - 6, hy + 21), (hx - 7, hy + 49)]), ('b', [(hx + 5, hy + 23), (hx + 6, hy + 49)]),
+                        ('b', [(hx + 13, hy + 31), (hx + 16, hy + 34)]), ('m', [(hx - 5, hy + 58), (hx - 6, hy + 80)])],
+          {'b': ('K', 'B'), 'm': ('K', 'l')}, sx)
+    door = grid(SW, SH)                                               # the door posts round us, gouged
+    grain = PNoise(SW, 6, 79)
+    for y in range(SH):
+        for x in range(SW):
+            post = x < 26 or x >= 358
+            if not (post or y < 14):
+                continue
+            g_ = grain(x * 4, y * 0.35) if post and y >= 14 else grain(x * 0.35, y * 4)
+            v = 0.3 + (g_ - 0.5) * 0.5
+            inner = (x in (24, 25) or x in (358, 359)) and y >= 14 or (y in (12, 13) and 24 <= x < 360)
+            if inner:
+                v += 0.45 if x >= 358 else 0.25                       # the edges the room's light touches
+            door[y][x] = ramp_pick(v, x, y, [0.35, 0.62], 'KuU', 0.05)
+    for k in range(3):                                                # three gouges down the right post
+        for y in range(64 + k * 5, 116 + k * 4):
+            x = 359 + k * 4 + (y - 64) // 16
+            door[y][x] = 'K'; door[y][x + 1] = 'n' if y % 3 else 'U'
+    motes, curtain = [], []
+    r = random.Random(80)
+    dust = [(r.uniform(0, 1), r.uniform(0, 1), r.uniform(0.4, 1)) for _ in range(22)]
+    for f in range(6):                                                # dust in the low light
+        g = grid(SW, SH)
+        for a, b_, sp in dust:
+            t = (b_ + f * 0.025 * sp) % 1
+            y = int(wy0 + 10 + t * 70 + a * 30)
+            x = int(wx0 - 12 - (y - wy0) * 1.3 + a * 40 + math.sin(f + a * 7) * 1.5)
+            if 0 <= x < SW and 0 <= y < SH and things[y][x] == '.' and hero[y][x] == '.':
+                g[y][x] = 'L' if sp > 0.75 else 'O'
+        motes.append((f'f{f}', g))
+    for f in range(4):                                                # the torn curtain, stirring
+        g = grid(SW, SH)
+        for y in range(wy0 - 4, wy1 - 6):
+            t = (y - wy0) / (wy1 - wy0)
+            sway = math.sin(f * math.pi / 2 + t * 3) * t * 3
+            width = 9 - t * 4 + (2 if speck(0, y // 3, 81) > 0.7 else 0)
+            for x in range(int(wx0 - 4 + sway), int(wx0 - 4 + sway + width)):
+                edge = x >= int(wx0 - 4 + sway + width) - 2
+                g[y][x] = 'w' if edge else ('x' if (x + y // 4) % 3 else '2')
+        curtain.append((f'f{f}', g))
+    layers = [dict(sprite='story_morning_room'),
+              dict(sprite='story_morning_curtain', frame_ms=420),
+              dict(sprite='story_morning_things'),
+              dict(sprite='story_morning_dust', frame_ms=480),
+              dict(sprite='story_morning_hero'),
+              dict(sprite='story_morning_door')]
+    sprites = [('story_morning_room', SW, SH, [('base', wall)]),
+               ('story_morning_curtain', SW, SH, curtain),
+               ('story_morning_things', SW, SH, [('base', things)]),
+               ('story_morning_dust', SW, SH, motes),
+               ('story_morning_hero', SW, SH, [('base', hero)]),
+               ('story_morning_door', SW, SH, [('base', door)])]
+    return layers, sprites
+
+
 FRAMES = [
     ('st1_birth', birth),
     ('st1_growing', growing),
     ('st1_beach', beach),
     ('st1_warning', warning),
+    ('st4_date', date),
+    ('st8_night', bedroom),
+    ('st9_morning', morning),
 ]
 
 
