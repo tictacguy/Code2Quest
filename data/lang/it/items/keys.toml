@@ -15,6 +15,11 @@ name = "Cassa di Pell"
 description = "Una cassetta con il marchio PELL - THORNWICK. Dentro qualcosa tintinna."
 
 [[item]]
+id = "ferry_glass"
+name = "Clessidra del traghetto"
+description = "La clessidra con cui Nell misurava le traversate del traghetto. Se la porti con te e tieni premuto il tasto per accelerare, il mondo va tre volte più veloce."
+
+[[item]]
 id = "gloomcap_cap"
 name = "Cappello di Cupofungo"
 description = "Un cappello di fungo viola e floscio. Sa di cantina. Fenn, alla Fonte, dice che estrae il veleno."
