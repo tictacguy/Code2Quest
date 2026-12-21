@@ -103,6 +103,8 @@ say = [["{hero} promised, and believed it. The island was the whole world, and t
 go = "date"
 
 [scene.nodes.date]
+frame = "st4_date"
+caption = "1st of Bloom, year ????"
 say = [["Years later. A morning like any other."]]
 
 # --- The anniversary ------------------------------------------------------------------------------
@@ -144,18 +146,22 @@ id = "sleep"
 start = "a"
 
 [scene.nodes.a]
+frame = "st8_night"
 say = [["{hero} falls asleep to the slow turn of the lamp."]]
 go = "b"
 
 [scene.nodes.b]
+frame = "st8_night"
 say = [["Past midnight, a green light flickers at the window. {hero} does not wake."]]
 go = "c"
 
 [scene.nodes.c]
+frame = "st9_morning"
 say = [["Morning. The house is very quiet."]]
 go = "d"
 
 [scene.nodes.d]
+frame = "st9_morning"
 speaker = "hero"
 say = [["Mum? Dad? Gran?"]]
 do = ["set:massacre", "wake:6"]
