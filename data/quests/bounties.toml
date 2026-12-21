@@ -9,9 +9,9 @@ kind = "bounty"
 giver = "rook"
 repeatable = true
 deadline_days = 4
-description = "Mudscraps raided Thornwick's barley stores. Rook wants the raiding party broken up before they come back for the rest."
+description = "Goblins raided Thornwick's barley stores. Rook wants the raiding party broken up before they come back for the rest."
 objectives = [
-  { id = "raiders", text = "Defeat mudscraps", done = "defeat:mudscrap", count = 4 },
+  { id = "raiders", text = "Defeat goblins", done = "defeat:mudscrap", count = 4 },
 ]
 reward = { xp = 40, gold = 90, do = ["standing:thornwick:+3", "end_event:mudscrap_raid"] }
 

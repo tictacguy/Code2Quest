@@ -22,7 +22,7 @@ sprite = "ilka"
 level = 5
 stats = { str = 6, dex = 11, con = 5, int = 5, wis = 4, luk = 10 }
 gear = ["copper_dagger", "leather_jerkin", "wool_hood"]
-bio = "Nineteen, quick, and certain she was robbed first. Went into the Mudscrap Warren to take back her late mother's brooch and got locked in a goblin cell for her trouble. Pockets everywhere; something in most of them."
+bio = "Nineteen, quick, and certain she was robbed first. Went into the Goblin Warren to take back her late mother's brooch and got locked in a goblin cell for her trouble. Pockets everywhere; something in most of them."
 personality = { courage = 0.6, greed = 0.6, compassion = 0.5, curiosity = 0.8, honesty = 0.4, ambition = 0.6, loyalty = 0.6, aggression = 0.4, sociability = 0.7, caution = 0.4 }
 likes = ["shiny things", "clever plans", "people who keep their word", "being right"]
 dislikes = ["cages", "being called a thief", "lectures", "mudscraps"]

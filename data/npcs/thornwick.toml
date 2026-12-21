@@ -61,7 +61,7 @@ choices = [
 ]
 
 [npc.nodes.primer_maelis]
-say = [["Then you know more than most. The Lantern Stone holds LUX, and the mudscraps have it. Help Maelis get it back. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest."]]
+say = [["Then you know more than most. The Lantern Stone holds LUX, and the goblins have it. Help Maelis get it back. And take this primer: every child in the Vale learns VENTUS from it. The least I can do for a guest."]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
   { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
@@ -71,7 +71,7 @@ choices = [
 
 [npc.nodes.primer_stone]
 # emote = "!"
-say = [["Light, in your pack. The Lantern Stone! The mudscraps didn't keep it long, then. Take it to Maelis at the Warmwell before anything else. And take this primer: every child in the Vale learns VENTUS from it."]]
+say = [["Light, in your pack. The Lantern Stone! The goblins didn't keep it long, then. Take it to Maelis at the Warmwell before anything else. And take this primer: every child in the Vale learns VENTUS from it."]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
   { text = "What became of your father's friend?", when = ["quest:tidewright_pages=available"], go = "jonas" },
@@ -128,7 +128,7 @@ say = [
 
 [npc.nodes.reminder_warren]
 say = [
-  ["Maelis told you, then. Mudscraps, in our Warmwell. Their warren is under the south hills, past the wayside shrine."],
+  ["Maelis told you, then. Goblins, in our Warmwell. Their warren is under the south hills, past the wayside shrine."],
   ["Take a homing thread from Pell before you go down into that warren. Old advice, still good."],
 ]
 
@@ -459,7 +459,7 @@ talk = [
 
 [npc.nodes.bounty_offer]
 say = [[
-  "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
+  "You heard? Goblins in the barley stores, bold as you like. Half a cart gone.",
   "The militia's me, Oswin and a pitchfork. There's ninety gold in it if you thin them out on the road to the Warren.",
 ]]
 choices = [
@@ -469,7 +469,7 @@ choices = [
 
 [npc.nodes.bounty_offer_oswin]
 say = [[
-  "You heard? Mudscraps in the barley stores, bold as you like. Half a cart gone.",
+  "You heard? Goblins in the barley stores, bold as you like. Half a cart gone.",
   "The militia's me and a pitchfork, now that Oswin's off with you. There's ninety gold in it if you thin them out on the road to the Warren.",
 ]]
 choices = [
@@ -793,13 +793,13 @@ talk = [
 [npc.nodes.kettle]
 say = [
   ["They say you knocked Skarrow off his sacks. Did you see a kettle in there? Copper, dent on the left side, handle mended with wire?", "No? Ah well. I'll buy a new one. I won't, but I'll say I will."],
-  ["Mudscraps quiet as mice since you paid their king a visit. Mice that owe me a kettle."],
+  ["Goblins quiet as mice since you paid their king a visit. Mice that owe me a kettle."],
 ]
 
 [npc.nodes.day]
 say = [
   ["When I was young the garrison had forty soldiers. Now it's Oswin. To be fair, Oswin's worth about forty."],
-  ["Mudscraps took my good kettle. My GOOD kettle. If you see a goblin wearing a kettle, it's mine."],
+  ["Goblins took my good kettle. My GOOD kettle. If you see a goblin wearing a kettle, it's mine."],
 ]
 
 [npc.nodes.night]
@@ -925,7 +925,7 @@ do = ["quest:done:fallen_crate", "take:pells_crate", "gold:+60", "give:tonic:2",
 [npc.nodes.crate_chapel]
 say = [[
   "The Warmwell? I bought those off a tinker on the bridge road, fair and square. Cheap, mind. Very cheap.",
-  "Oh. Oh, the little thieves. The mudscraps broke into the Warmwell three nights ago and took the Lantern Stone. They took the oil too, didn't they.",
+  "Oh. Oh, the little thieves. The goblins broke into the Warmwell three nights ago and took the Lantern Stone. They took the oil too, didn't they.",
   "Fine. Take it to Fenn. I'll not have it said that Pell sells the Warmwell its own oil.",
 ]]
 do = ["set:crate_to_chapel", "trust:pell:-0.1"]
@@ -981,7 +981,7 @@ occupation = "Keeper of the Warmwell"
 faction = "chapel"
 companion = "maelis"
 personality = { courage = 0.6, greed = 0.1, compassion = 0.9, curiosity = 0.6, honesty = 0.9, ambition = 0.3, loyalty = 0.8, aggression = 0.2, sociability = 0.5, caution = 0.7 }
-knows = ["Mudscraps stole the Lantern Stone three nights ago.", "The Archive door answers to LUX."]
+knows = ["Goblins stole the Lantern Stone three nights ago.", "The Archive door answers to LUX."]
 schedule = [{ time = "day", map = "chapel", at = [5, 3], activity = "tending the spring" }]
 goals = [{ id = "stone", description = "Recover the Lantern Stone", priority = 0.9, done_when = ["flag:lantern_returned"] }]
 talk = [
@@ -1007,7 +1007,7 @@ say = [[
 go = "stolen"
 
 [npc.nodes.stolen]
-say = [["Three nights ago mudscraps came through the window and took the Lantern Stone from its niche over the basin. Nine years I've kept it. Nine years, and three goblins with a sack."]]
+say = [["Three nights ago goblins came through the window and took the Lantern Stone from its niche over the basin. Nine years I've kept it. Nine years, and three goblins with a sack."]]
 do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
 choices = [
   { text = "Where would they take it?", when = ["!flag:king_down"], go = "warren" },
@@ -1022,13 +1022,13 @@ say = [["You've been down there already? And Skarrow beaten? Then the stone must
 
 [npc.nodes.returned_unasked]
 # emote = "!"
-say = [["Where did you... That's our Lantern Stone! Mudscraps took it from its niche over the basin three nights ago, and I thought it was gone for good."]]
+say = [["Where did you... That's our Lantern Stone! Goblins took it from its niche over the basin three nights ago, and I thought it was gone for good."]]
 do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
 go = "returned"
 
 [npc.nodes.progress]
 say = [
-  ["The warren is under the south hills, past the wayside shrine. Mudscraps hate wind and anyone who isn't a mudscrap."],
+  ["The warren is under the south hills, past the wayside shrine. Goblins hate wind and anyone who isn't a goblin."],
   ["Please be careful. A stone can be found again. A person cannot."],
 ]
 
@@ -1073,7 +1073,7 @@ do = ["chapel:2"]
 
 [npc.nodes.oil]
 say = [[
-  "Lamp oil, with our lantern on it? The mudscraps carried it off the same night as the Stone. We've been burning tallow since, and the whole bathhouse smells of mutton.",
+  "Lamp oil, with our lantern on it? The goblins carried it off the same night as the Stone. We've been burning tallow since, and the whole bathhouse smells of mutton.",
   "Thank you. Maelis will want to know who brought it home. Take these: dew from under the lamp over the basin, the best we have.",
 ]]
 do = ["quest:done:fallen_crate", "take:pells_crate", "give:lantern_dew:2", "standing:chapel:+3", "rep:+2", "trust:fenn:+0.3", "remember:fenn:returned_the_chapel_oil"]

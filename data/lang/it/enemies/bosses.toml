@@ -3,9 +3,9 @@
 id = "mudscrap_king"
 name = "Skarrow"
 species = "Goblin"
-habitat = "La sala del tesoro dei Cunicoli dei Fangorotti"
+habitat = "La sala del tesoro dei Cunicoli dei Goblin"
 diet = "Il meglio di ogni sacco"
-description = "Skarrow, Re dei Rottami: il re autoproclamato dei Fangorotti, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
+description = "Skarrow, Re dei Rottami: il re autoproclamato dei goblin, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
 
 [[enemy]]
 id = "archive_warden"

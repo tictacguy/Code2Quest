@@ -65,7 +65,7 @@ relations = { thornwick = 10 }
 
 [[faction]]
 id = "mudscrap"
-name = "The Mudscraps"
+name = "The goblins"
 kind = "warband"
 label = "Goblin warband"
 leader = "Skarrow, King of Scrap"
