@@ -98,6 +98,8 @@ pub enum Action {
     Remember(String, String),
     /// `end_chapter:1`: the chapter with this number ends.
     EndChapter(u32),
+    /// `wake:6`: the night passes; it is the next day at this hour.
+    Wake(u32),
 }
 
 pub fn parse_cond(text: &str) -> Result<Cond, String> {
@@ -250,6 +252,10 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
                 ));
             }
         },
+        "wake" => match parts.get(1).map(|h| h.parse::<u32>()) {
+            Some(Ok(h)) if h < 24 => Action::Wake(h),
+            _ => return Err(format!("{text:?} needs an hour from 0 to 23, as in wake:6")),
+        },
         _ => return Err(bad()),
     })
 }
@@ -328,6 +334,10 @@ mod tests {
             parse_action("standing:chapel:+3").unwrap(),
             Action::Standing("chapel".into(), 3)
         );
+        assert_eq!(parse_action("wake:6").unwrap(), Action::Wake(6));
+        for bad in ["wake", "wake:24", "wake:dawn"] {
+            assert!(parse_action(bad).unwrap_err().contains("wake:6"), "{bad}");
+        }
         assert!(parse_action("give").is_err());
         assert!(parse_action("explode:all").is_err());
         assert!(parse_action("battle:").is_err());

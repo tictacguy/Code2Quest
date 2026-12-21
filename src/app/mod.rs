@@ -281,7 +281,11 @@ impl Session {
     /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
     /// Only the map moves it, so it stops in battles, menus, dialogues and while the page is
     /// hidden; walking adds nothing of its own.
-    pub fn run_clock(&mut self) {
+    pub fn run_clock(&mut self, content: &Content) {
+        // Until the start's `clock` condition holds, time stands still.
+        if !self.g.clock_runs(content) {
+            return;
+        }
         const DAY_FRAMES: u64 = DAY_SECONDS * FPS;
         self.clock += crate::game::time::MINUTES_PER_DAY;
         let minutes = self.clock / DAY_FRAMES;

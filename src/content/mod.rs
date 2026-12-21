@@ -156,6 +156,14 @@ pub struct StartDef {
     pub items: Vec<String>,
     /// Game time at the start, in minutes since day 1 00:00.
     pub minute: u32,
+    /// The clock runs on the map only while this condition holds ("flag:bedtime"); time
+    /// stands still before. Empty: it always runs.
+    #[serde(default)]
+    pub clock: String,
+    /// The hero wears their class's clothes only once this condition holds
+    /// ("flag:grandpa_clothes"), and the plain hero sprite before. Empty: from the start.
+    #[serde(default)]
+    pub outfits: String,
 }
 
 /// `data/tiles.toml`: the tiles, then how their sprites move.
@@ -1111,6 +1119,16 @@ impl Content {
         for i in &self.start.items {
             if !self.items.contains_key(i) {
                 err(format!("start: unknown item {i}"));
+            }
+        }
+        for (field, cond) in [
+            ("clock", &self.start.clock),
+            ("outfits", &self.start.outfits),
+        ] {
+            if !cond.is_empty()
+                && let Err(e) = self.check_cond(cond)
+            {
+                err(format!("start: {field}: {e}"));
             }
         }
         let (lo, hi) = (self.formulas.escape_min, self.formulas.escape_max);

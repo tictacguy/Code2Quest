@@ -163,7 +163,7 @@ pub fn tick(app: &mut App) -> Flow {
     let Some(s) = app.session.as_mut() else {
         return Flow::Close;
     };
-    s.run_clock();
+    s.run_clock(content);
     // The banner counts its time once the scene is out of black.
     if let Some(b) = s.banner.as_mut()
         && !dark
