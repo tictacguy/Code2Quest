@@ -161,4 +161,4 @@ id = "arrival"
 say = [["Giorni dopo la barca si arena sulla terra. {hero} scende su gambe che hanno dimenticato il suolo."]]
 
 [scene.nodes.b]
-say = [["A ovest, oltre il campo, sale il fumo dai comignoli di un villaggio."]]
+say = [["A nord-est, oltre le dune e il prato, sale il fumo dai comignoli di un villaggio."]]

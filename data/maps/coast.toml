@@ -1,0 +1,98 @@
+# The Coast: the Vale's west shore, where the hero's boat comes ashore. A cove with the wreck of
+# an older ship and its cargo, a low spit of sand and rock to the north with gulls on its end, a
+# tide pool to the south, dunes, then the meadow and the path that winds up to the top right,
+# where Thornwick shows to the north-east. A place of its own like Saltmere, so a town: no
+# battles here. Its way out lands by the old Vale's west shore until the big Vale is drawn (VA1).
+
+id = "coast"
+name = "The Coast"
+kind = "town"
+region = "Thornwick Vale"
+music = "vale"
+exit = { at = [0, 0], to = "vale", pos = [6, 16] }
+
+grid = '''
+~~~~~~~~~~~~&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&
+~~~~~~~~~~~~~~ssssssssssssssssmd&&&&&&&&&&&&&&&&&::Y.......&&&&&
+~~~~~~~~~~~~~~ssssssssssssssssssdd&&&&&&&&&&&&&&:::&&&&&&&&&&&&&
+~~~~~~~~~~~~~ssssssssssssssssssmdmd.Y&&&PY.Y..::::&&&&&&&&&&&&&&
+~~~~~~~~~~~~~sssssssssssssssssmdmd....P.......::&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~sssnsssssAssssssssddmmd.........:::&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~sssssgssssssssssmddmdmd........:::&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~sssssssssAssssssmdmm...........:::&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~sssssssssssssssd.d.............::..&&&&&&&&&&&&&&&&&&
+~~~~/~~~~~~ssssssssssssdd.................:,..&&&&&&&&&&&&&&&&&&
+~~/~~~~~~sssssssssssmdd...................:..bY&&&&&&&&&&&&&&&&&
+~//~~~/Ansssssssssssssssddd...............::.b.&&&&&&&&&&&&&&&&&
+~~~~/g/Asgs~~~ssssssAssssdmm...............::..Y&&&&&&&&&&&&&&&&
+~~//~//~~/~~~~~ssssssssssddd...............,::,..&&&&&&&&&&&&&&&
+~~~///~~~~~~~~~~ssAssssssmddd...............,::..Y&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~~~~ssssssssssmdddmdm......Y.....:,..Y..&&&&&&&&&&&
+~~~~~~~~~~~~~~~~~~XXXXXXXssssmmdsssmdm.Y......:.......YP..PYP&&&
+~~~~~~~~~~~~~~~~~~XXXXXXXssssddddmdd........,::.............&&&&
+~~~~~~~~~~~~~~~~~~XXXRXXXs0smddm...........:::.............&&&&&
+~~~~~~~~~~~~~~~~~~~sssssssssddm...::::::::::..............&&&&&&
+~~~~~~~~~~~~~~~~sss0sscssmmdd....::.......................&&&&&&
+~~~~~~~~~~~~~~ssswsgsssswmd.....::,.......................&&&&&&
+~~~~~~~~~~~~~sssssssssddm......::.................k.......&&&&&&
+~~~~~~~~~~~~~sssssssdd........,:..........................P&&&&&
+~~~~~~~~~~~~~sssssd.....d......:...b........Y..............Y&&&&
+~~~~~~/~~~~~~smm...dmd.dd......:..k..........Y...............YY&
+~~~~~~~~~~~ssssqssssssssmmm....:.............................&&&
+~~~~~~~~~~~~ssssssssssssssdmd..:...........................&&&&&
+~~~~~~~~~~~~~ssssssssssssssmdd.:.....................&&&&&&&&&&&
+~~~~~~~~~~~~~~~ssssssssssssss:::dd....Y...........&&&&&&&&&&&&&&
+~~~~~~~/~~~~~~~ssssssssssss:::sdddsdd...........&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~~ssssssss:::::sssssdmd.Y.........&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~sssss:::::ssssssssddd...........&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~ssssBsssssssssssssddm............&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~ssssssssssssddddd.m......b......&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~ssssss~~sssssddm................&&&&&&&&&&&&&&&&&&
+~~~~~/~~~~~~~~ssssss~sAsssssddm...............&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~ssssssAsssssssmddd...............&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~sssssssssssssssddm...&&&&.........Y&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+'''
+
+[legend]
+"&" = "canopy"
+"," = "grass_flowers"
+"." = "grass"
+"/" = "sea_rock"
+"0" = "barrel"
+":" = "path"
+"A" = "beach_rock"
+"B" = "boat"
+"P" = "pine"
+"R" = "wreck"
+"X" = "block"
+"Y" = "tree"
+"b" = "bush"
+"c" = "crate"
+"d" = "dune_grass"
+"g" = "gull"
+"k" = "rock"
+"m" = "marram"
+"n" = "nest_gull"
+"q" = "crab"
+"s" = "sand"
+"w" = "driftwood"
+"~" = "water"
+
+[[chests]]
+id = "coast_wreck"
+at = [22, 20]
+item = "herb"
+hidden = true
+
+[[chests]]
+id = "coast_rocks"
+at = [12, 10]
+gold = 20
+hidden = true
+
+[[chests]]
+id = "coast_pool"
+at = [21, 36]
+item = "clear_drops"
+hidden = true
