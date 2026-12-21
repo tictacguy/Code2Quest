@@ -1955,14 +1955,15 @@ def depart():
 
 
 def arrival():
-    """ST12, the arrival on the Coast. Over the hero's shoulder: he stands on the sand looking
-    along a shore he has never seen, dunes and grass inland, an old wreck down the beach, the
-    boat's bow pulled up behind him. The wind off the sea moves his hair and clothes."""
+    """ST12, the arrival on the Coast. The Coast is the subject: a shore he has never seen,
+    dunes and grass inland, an old wreck down the beach, gulls on the sand. He stands small
+    on the sand, from behind, beside his boat's bow pulled up out of the surf; the wind off the
+    sea moves his hair."""
     hz = 84
     g, _ = sky_sea(hz, seed=14)
     sea = sea_frames(SW, SEA_H, 3, 5)
     cl = grid(SW, 60)
-    clouds(cl, 4, 50, 33)
+    clouds(cl, 4, 50, 41)
     land = grid(SW, SH)
     def shore(x):                                                     # the waterline running away from us
         return int(158 - x * 0.3) if x < 230 else hz + 1
@@ -2000,43 +2001,45 @@ def arrival():
     for x, y in ((168, 114), (180, 120)):                              # gulls on the sand
         stamp(land, x, y, ['.mm.', 'mWWm', '.m4m'])
     bow = grid(SW, SH)                                                # the boat's bow, pulled up out of the surf
-    film.poly(bow, [(0, 128), (52, 140), (70, SH), (0, SH)],
-              lambda x, y: 'X' if y < 128 + x * 0.24 + 2 else 'R' if y < 128 + x * 0.24 + 6 else 'r' if y < 128 + x * 0.24 + 7
-              else 'U' if (y + x // 5) % 8 else 'u')                    # the gunwale and the red band
+    gun = lambda x: 168 - (x - 10) * 0.12                             # the gunwale, rising to the stem
+    film.poly(bow, [(10, gun(10)), (70, gun(70)), (104, 158), (98, 176), (80, SH), (10, SH)],
+              lambda x, y: 'X' if y < gun(x) + 2 else 'R' if y < gun(x) + 5 else 'r' if y < gun(x) + 6
+              else 'U' if (y + x // 5) % 7 else 'u')                    # oak planks, the red band
+    for y in range(158, 178):                                         # the stem, lit edge
+        put(bow, int(104 - (y - 158) * 0.3), y, 'n')
     bow = film.ink(bow, 'K')
 
-    hero = []
+    hero = []                                                         # the hero, small, from behind, by his boat
     for f in range(2):
         h = grid(SW, SH)
-        cx, hy = 128, 62
-        skin, cloth, hair = ('S', 's', 'k'), ('c', 'B', 'b'), ('n', 'U', 'u')
+        sc, cx, feet = 0.66, 150, 204
+        hy = feet - 90 * sc
+        P = lambda dx, dy: (cx + dx * sc, hy + dy * sc)
+        skin, cloth, legs, hair = ('S', 's', 'k'), ('c', 'B', 'b'), ('b', 'b', 'm'), ('n', 'U', 'u')
         light = (0.7, -0.5)                                           # the sun ahead, to the right
-        for sx in (-1, 1):                                            # arms a little off his sides, bent
-            film.capsule(h, (cx + sx * 30, 100), (cx + sx * 36, 132), 10, 8.5, cloth, light)
-            film.capsule(h, (cx + sx * 36, 132), (cx + sx * 37, 160), 8.5, 7, cloth, light)
-            film.blob(h, cx + sx * 37, 168, 6.5, 8.5, skin, light)    # the hand, open
-            film.blob(h, cx + sx * 32, 165, 2.5, 4, skin, light)      # the thumb
-        film.trunk(h, (96, cx - 30, cx + 30), (SH - 1, cx - 27, cx + 29), cloth, light)
-        film.blob(h, cx, 102, 36, 15, cloth, light, clip=lambda x, y: y < 108)   # round shoulders
-        for k in range(SH - 92):                                      # the strap of his grandfather's bag
-            put(h, cx + 22 - k * 2 // 3, 92 + k, 'u'); put(h, cx + 23 - k * 2 // 3, 92 + k, 'U')
-        for y in range(110, SH, 9):                                   # creases blown by the wind
-            put(h, cx - 26 + f, y, 'b'); put(h, cx - 25 + f, y + 1, 'b')
-        film.capsule(h, (cx, 80), (cx, 92), 6, 7, skin, light)
-        for sx in (-1, 1):
-            film.blob(h, cx + sx * 16, hy + 4, 3, 5, skin, light)
-        film.blob(h, cx, hy, 16, 18, hair, light)
-        for dx, dy, rx, ry in ((-6, -14, 10, 6), (6, -15, 10, 6)):
-            film.blob(h, cx + dx - f, hy + dy, rx, ry, hair, light)   # the crown, a little ruffled
-        for i in (-9, -3, 3, 9):                                      # the ends over the nape, blown inland
-            film.poly(h, [(cx + i - 3, hy + 12), (cx + i - 2 - f * 2, hy + 18), (cx + i + 3, hy + 12)], 'U' if i > 0 else 'u')
+        for side in (-1, 1):                                          # legs a little apart, boots in the sand
+            film.capsule(h, P(side * 5, 50), P(side * 7, 85), 5.4 * sc, 3.8 * sc, legs, light)
+            film.blob(h, *P(side * 7.5, 88), 5 * sc, 2.6 * sc, ('u', 'u', 'K'), light)
+        film.trunk(h, (int(P(0, 15)[1]), int(P(-14, 0)[0]), int(P(14, 0)[0])),
+                   (int(P(0, 52)[1]), int(P(-10, 0)[0]), int(P(10, 0)[0])), cloth, light)
+        film.blob(h, *P(0, 17), 15 * sc, 6 * sc, cloth, light)       # round shoulders
+        for side in (-1, 1):                                          # arms off his sides, the elbow, the hand
+            film.capsule(h, P(side * 14, 18), P(side * 17.5, 33), 4.4 * sc, 3.7 * sc, cloth, light)
+            film.capsule(h, P(side * 17.5, 33), P(side * 18.5, 46), 3.7 * sc, 3.1 * sc, cloth, light)
+            film.blob(h, *P(side * 18.8, 50.5), 3.1 * sc, 4.4 * sc, skin, light)
+        for k in range(int(40 * sc)):                                 # the strap of his grandfather's bag
+            x, y = P(10 - k * 0.6 / sc, 16 + k / sc)
+            put(h, int(x), int(y), 'u')
+        film.capsule(h, P(0, 8), P(0, 13), 3.6 * sc, 4 * sc, skin, light)   # a short neck
+        film.blob(h, *P(0, 0), 9.5 * sc, 10 * sc, hair, light)       # the back of his head
+        for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -3, 4, 4)):
+            film.blob(h, *P(dx - f, dy), rx * sc, ry * sc, hair, light)   # his hair, moved by the wind
         hero.append((f'f{f}', film.ink(h)))
     layers = [dict(sprite='story_arrival_sky', repeat_x=True),
               dict(sprite='story_arrival_clouds', y=4, repeat_x=True, drift=-4),
               dict(sprite='story_arrival_sea', y=hz, repeat_x=True, frame_ms=600),
               dict(sprite='story_arrival_land'),
               dict(sprite='story_arrival_surf', frame_ms=450),
-              dict(sprite='story_gulls', y=20, repeat_x=True, drift=6, frame_ms=220),
               dict(sprite='story_arrival_bow'),
               dict(sprite='story_arrival_hero', frame_ms=380)]
     surf = []
@@ -2054,7 +2057,6 @@ def arrival():
                ('story_arrival_sea', SW, SEA_H, sea),
                ('story_arrival_land', SW, SH, [('base', land)]),
                ('story_arrival_surf', SW, SH, surf),
-               ('story_gulls', SW, 40, gull_frames()),
                ('story_arrival_bow', SW, SH, [('base', bow)]),
                ('story_arrival_hero', SW, SH, hero)]
     return layers, sprites

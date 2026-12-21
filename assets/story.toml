@@ -439,7 +439,7 @@ repeat_x = true
 
 [[frame.layer]]
 sprite = "story_arrival_clouds"
-y = 11
+y = 12
 repeat_x = true
 drift = -4
 
@@ -459,18 +459,12 @@ y = 86
 frame_ms = 450
 
 [[frame.layer]]
-sprite = "story_gulls"
-y = 26
-repeat_x = true
-drift = 6
-frame_ms = 220
-
-[[frame.layer]]
 sprite = "story_arrival_bow"
-y = 128
+x = 9
+y = 157
 
 [[frame.layer]]
 sprite = "story_arrival_hero"
-x = 67
-y = 40
+x = 135
+y = 136
 frame_ms = 380
