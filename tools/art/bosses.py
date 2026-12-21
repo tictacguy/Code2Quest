@@ -1,21 +1,18 @@
-"""The five bosses at 96x96, facing the party, and the arena each one is fought in.
+"""The five bosses at 96x96, facing the party.
 
 Every boss has the frames the battle asks for: idle_0 and idle_1 (a breath), act_0 and act_1
 (the attack, wind-up and strike), hit (the recoil), and final_0 and final_1 for the last phase,
 when its life drops under a third. A last frame, act, repeats act_1 for the battle screen,
 which asks for a single act frame. Each is one draw(pose, t) with pose in idle, act, hit, final
-and t the beat (0 or 1). Arenas are bd_<boss id>: a 64x40 scene made 104 high like every
-battle backdrop (see wilds.tall), repeated across the screen, one frame named base. Flat shading in bands, ink outlines (K), light from the top left."""
+and t the beat (0 or 1). Their arenas are the
+battle scenes bs_<boss id> (tools/art/scenes.py). Flat shading in bands, ink outlines (K), light from the top left."""
 import math
-import random
 
 from common import sprite_text
 from shapes import Canvas, layered
-from wilds import OY, TALL, tall
 
 BOSSES = 'assets/sprites/monsters/bosses.sprite'
 RIVER = 'assets/sprites/monsters/river.sprite'
-BACKDROPS = 'assets/sprites/ui/backdrops.sprite'
 N = 96
 
 POSES = (('idle_0', 'idle', 0), ('idle_1', 'idle', 1), ('act_0', 'act', 0), ('act_1', 'act', 1),
@@ -580,336 +577,25 @@ def weirmaw(pose, t):
     return c
 
 
-# ---------- arenas: 64x40, repeating across the screen ----------
-W, H = 64, 40
-TAU = 2 * math.pi
-
-
-def wave(x, parts, w=W):
-    return sum(a * math.sin(TAU * k * x / w + p) for k, a, p in parts)
-
-
-def band(c, y0, y1, k1, k2=None):
-    for y in range(y0, y1):
-        for x in range(c.w):
-            c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
-
-
-def floor(c, y0, keys, seams):
-    """A floor in rows of flagstones or planks: keys per row band, seams every so many columns."""
-    for y in range(y0, H):
-        f = (y - y0) / (H - y0)
-        k = keys[min(len(keys) - 1, int(f * len(keys)))]
-        for x in range(W):
-            c.put(x, y, k)
-    for i, y in enumerate(range(y0, H, 4)):
-        for x in range(W):
-            c.put(x, y, seams)
-        for x in range((i * 7) % 11, W, 11 + i):
-            for yy in range(y + 1, min(H, y + 4)):
-                c.put(x, yy, seams)
-
-
-def bd_mudscrap_king():
-    """The Mudscraps' throne room in the warren: an earth cave propped with stolen boards, heaps of
-    scrap against the walls, pots and pans hung up like trophies, torches, a muddy floor."""
-    c = Canvas(W, H)
-    band(c, 0, 26, 'u')
-    for x in range(W):                                             # the cave wall, lumpy earth
-        for y in range(0, 26):
-            if (x * 5 + y * 3) % 13 == 0 or (x * 11 + y * 7) % 29 == 0:
-                c.put(x, y, 'U')
-    for x0 in (0, 32):                                             # propping boards and a lintel
-        for y in range(2, 26):
-            c.put(x0 + 2, y, 'n')
-            c.put(x0 + 3, y, 'U')
-        c.line(x0, 3, x0 + 31, 2, 'U', w=2)
-        c.line(x0, 2, x0 + 31, 1, 'n')
-    for (x, y, k) in ((8, 6, 'Y'), (14, 9, '3'), (22, 5, '4'), (42, 7, 'Y'), (50, 4, '3'), (56, 9, 'Y')):
-        c.ellipse(x, y + 2, 2.5, 2.5, ['y', 'Y', 'L'] if k == 'Y' else ['2', '3', '4'])    # hung pots and pans
-        c.line(x, y - 2, x, y, '2')
-    for x0 in (18, 48):                                            # torches
-        c.line(x0, 12, x0, 18, 'U')
-        c.rows(x0 - 1, 9, ['.O.', 'OLO', 'oOo'])
-    for x in range(W):                                             # heaps of scrap along the foot of the wall
-        h = round(22 + wave(x, [(3, 1.6, .5), (5, 1.0, 1.1), (7, .6, 0)]))
-        for y in range(h, 27):
-            c.put(x, y, '2' if (x + y) % 3 else '3')
-        c.put(x, h, '4' if x % 4 else 'Y')
-    band(c, 27, H, 'U')
-    for y in range(27, H):                                         # mud, darker puddles
-        for x in range(W):
-            if (x * 3 + y * 7) % 17 < 3:
-                c.put(x, y, 'u')
-            elif (x * 13 + y * 5) % 23 == 0:
-                c.put(x, y, 'n')
-    for x in range(W):
-        c.put(x, 26, 'u')
-        c.put(x, 39, 'u')
-    return c
-
-
-def bd_archive_warden():
-    """The sunken hall of the archive: stone shelves of tablets in arches, rune light in the seams,
-    water lying over the flagstones and catching the glow."""
-    c = Canvas(W, H)
-    band(c, 0, 30, '1')
-    for x0 in (0, 32):                                             # two arches per tile
-        for y in range(3, 30):
-            for x in (x0 + 1, x0 + 2, x0 + 3, x0 + 29, x0 + 30, x0 + 31):
-                c.put(x, y, '2' if x in (x0 + 3, x0 + 29) else '3')
-        c.ellipse(x0 + 16, 8, 13, 6, ['2', '3'], mask=lambda x, y: y <= 8)
-        c.ellipse(x0 + 16, 9, 11, 5, ['1', '1'], mask=lambda x, y: y <= 9)
-        for row, y in enumerate(range(10, 28, 5)):                 # shelves of tablets in the arch
-            c.line(x0 + 5, y + 4, x0 + 27, y + 4, '3')
-            for k, x in enumerate(range(x0 + 6, x0 + 27, 3)):
-                h = 3 + (k + row) % 2
-                for yy in range(y + 4 - h, y + 4):
-                    c.put(x, yy, '4' if (k + row) % 3 else '2')
-                    c.put(x + 1, yy, '3')
-        c.put(x0 + 16, 4, 'T')
-        c.rows(x0 + 15, 3, ['.T.', 'TCT', '.T.'])
-    for y in range(0, 30, 6):                                      # rune light in the seams of the walls
-        c.put((y * 7) % 64, y, 'T')
-    band(c, 30, H, '2')
-    for y in range(30, H):
-        for x in range(W):
-            if (y - 30) % 3 == 0 or (x + (y // 3) * 5) % 9 == 0:
-                c.put(x, y, '1')
-    for y in range(33, H):                                         # water over the floor
-        for x in range(W):
-            if (x * 5 + y * 3) % 7 < 2:
-                c.put(x, y, 'a' if (x + y) % 2 else 'A')
-            if (x * 9 + y * 11) % 31 == 0:
-                c.put(x, y, 'T')
-    return c
-
-
-def bd_rootmother():
-    """The heart of the Hollow Wood: a wall of great roots in the dark, moss hanging from them,
-    small lanterns hung among the roots, fireflies, a floor of moss and leaf litter."""
-    c = Canvas(W, H)
-    band(c, 0, 30, 'g')
-    for y in range(0, 30):                                         # the dark between the roots
-        for x in range(W):
-            if (x + y) % 2 and y < 12:
-                c.put(x, y, 'b')
-    for (x0, lean, w) in ((4, 3, 4), (15, -2, 5), (27, 4, 3), (38, -3, 5), (50, 2, 4), (60, -1, 3)):
-        for y in range(0, 31):
-            x = x0 + lean * math.sin(y / 9)
-            for d in range(w):
-                c.put(x + d, y, 'u' if d == w - 1 else 'U' if d else 'n')
-        for y in range(2, 14, 3):                                  # moss down the root
-            c.put(x0 + lean * math.sin(y / 9) + w, y, 'G')
-            c.put(x0 + lean * math.sin(y / 9) + w, y + 1, 'h')
-    for (x, y) in ((10, 12), (33, 8), (45, 16), (56, 10)):         # lanterns among the roots
-        c.line(x, y - 4, x, y - 1, '3')
-        c.rows(x - 1, y, ['yYy', 'YLY', 'yWy', '.y.'])
-    for (x, y) in ((6, 20), (22, 6), (30, 22), (42, 4), (52, 24), (62, 14), (18, 26)):
-        c.put(x, y, 'L')
-    band(c, 30, H, 'G')
-    for y in range(30, H):                                         # moss and leaf litter
-        for x in range(W):
-            if (x * 7 + y * 3) % 11 == 0:
-                c.put(x, y, 'h')
-            elif (x * 5 + y * 9) % 13 == 0:
-                c.put(x, y, 'U')
-            elif (x * 3 + y * 13) % 19 == 0:
-                c.put(x, y, 'g')
-    for x in range(W):
-        c.put(x, 30, 'g')
-    return c
-
-
-DUSK_W = 256     # the high pasture is one screen wide, so its rocks and peaks do not repeat on screen
-
-
-def bd_greymane():
-    """The high pasture at dusk: a violet sky going amber at the horizon, the first stars, the far
-    downs dark against it, grey rocks and long grass where the pack leader waits."""
-    w = DUSK_W
-    rnd = random.Random(7)
-    c = Canvas(w, H)
-    for y, (k1, k2) in enumerate([('p', None)] * 4 + [('p', 'P')] * 3 + [('P', None)] * 4 + [('P', 'R')] * 2
-                                 + [('R', 'o')] * 2 + [('o', 'O')] * 2 + [('O', None)] * 3):
-        band(c, y, y + 1, k1, k2)
-    for _ in range(24):
-        x, y = rnd.randrange(w), rnd.randrange(10)
-        c.put(x, y, 'v' if y > 5 else 'W')
-    far = [(3, 2.2, .4), (5, 1.3, 1.6), (11, .7, .2), (1, 1.5, 2.6)]
-    for x in range(w):                                             # far downs and a few peaks, dark on the light
-        peak = sum(max(0, 6 - abs(x - px) * .45) for px in (52, 168, 214))
-        h = round(17 + wave(x, far, w) - peak)
-        for y in range(max(0, h), 26):
-            c.put(x, y, 'b')
-    for x in range(w):
-        h = round(23 + wave(x, [(4, 1.6, 2.2), (9, 1.0, .3), (17, .4, 1)], w))
-        for y in range(h, 30):
-            c.put(x, y, 'g')
-        c.put(x, h, 'G')
-    rocks = Canvas(w, H)
-    for pts in ([(4, 31), (7, 24), (13, 22), (17, 26), (18, 31)], [(20, 31), (22, 28), (25, 31)],
-                [(70, 31), (73, 26), (78, 25), (81, 31)],
-                [(130, 31), (133, 22), (139, 19), (146, 21), (150, 26), (152, 31)], [(154, 31), (156, 28), (160, 31)],
-                [(200, 31), (202, 27), (206, 27), (208, 31)], [(236, 31), (240, 25), (247, 24), (251, 31)]):
-        rocks.poly(pts, ['1', '2', '3'], lx=-.2, ly=-.4, bias=-.25)
-    rocks.line(140, 21, 141, 29, '1')
-    rocks.outline('K')
-    for y in range(H):
-        for x in range(w):
-            if rocks.g[y][x] != '.':
-                c.g[y][x] = rocks.g[y][x]
-    band(c, 30, H, 'G')
-    for x in range(w):                                             # long grass, lit amber at the tips
-        for k in range(3):
-            if rnd.random() < .18:
-                hgt = 3 + rnd.randrange(4)
-                y0 = 30 + k * 3
-                c.line(x, y0 + hgt, x, y0, 'h')
-                c.put(x, y0, 'o' if rnd.random() < .5 else 'O')
-    for y in range(31, H):
-        for x in range(w):
-            if rnd.random() < .08:
-                c.put(x, y, 'g')
-    return c
-
-
-def bd_weirmaw():
-    """The weir: a stone dam across the back with water roaring over its lip in white sheets, spray
-    hanging in the air, the churned pool in front."""
-    c = Canvas(W, H)
-    band(c, 0, 6, 'B')
-    band(c, 6, 10, 'B', 'c')
-    band(c, 10, 14, 'c')
-    for x in range(W):                                             # the dam wall in courses of stone
-        for y in range(14, 30):
-            c.put(x, y, '2' if (y - 14) % 4 == 0 or (x + (y // 4) * 6) % 12 == 0 else '3')
-    for x in range(W):
-        c.put(x, 13, '4')
-        c.put(x, 14, '5')
-    for x0 in range(0, W, 16):                                     # sheets of water pouring over
-        for x in range(x0 + 3, x0 + 12):
-            for y in range(14, 30):
-                if (x * 3 + y) % 5:
-                    c.put(x, y, 'C' if (x + y) % 3 else 'W')
-                else:
-                    c.put(x, y, 'c')
-        c.put(x0 + 14, 18, 'G')
-        c.put(x0 + 14, 19, 'h')
-    for (x, y) in ((6, 9), (19, 7), (33, 10), (47, 8), (58, 11), (26, 12), (52, 4)):
-        c.put(x, y, 'W')
-        c.put(x + 1, y, 'C')
-    band(c, 30, H, 'B')
-    for y in range(30, H):                                         # the churned pool
-        for x in range(W):
-            if y < 33 and (x + y) % 2:
-                c.put(x, y, 'W')
-            elif (x * 5 + y * 3) % 7 == 0:
-                c.put(x, y, 'c')
-            elif (x * 7 + y * 11) % 17 == 0:
-                c.put(x, y, 'C')
-    return c
-
-
-# ---------- the arenas made 104 high: what lies above each scene ----------
-def above_warren(c):
-    """The cave goes up into the dark: earth with lumps, a second level of props, hanging roots."""
-    for y in range(OY):
-        for x in range(W):
-            k = 'K' if y < 6 or (y < 12 and (x + y) % 2) else 'u'
-            if k == 'u' and ((x * 5 + y * 3) % 13 == 0 or (x * 11 + y * 7) % 29 == 0):
-                k = 'U'
-            c.put(x, y, k)
-    for x0 in (0, 32):
-        for y in range(22, OY):
-            c.put(x0 + 2, y, 'n')
-            c.put(x0 + 3, y, 'U')
-        c.line(x0, 22, x0 + 31, 21, 'U', w=2)
-        c.line(x0, 21, x0 + 31, 20, 'n')
-    for (x, y0, n) in ((12, 12, 7), (27, 14, 5), (45, 12, 9), (58, 13, 4)):
-        for k in range(n):
-            c.put(x + (k % 3 == 2), y0 + k, 'U')
-    for (x, y) in ((16, 34), (48, 30)):                            # more pans hung on the upper props
-        c.ellipse(x, y + 2, 2.5, 2.5, ['2', '3', '4'])
-        c.line(x, y - 2, x, y, '2')
-
-
-def above_archive(c):
-    """The hall rises into a vault of dark stone, ribbed, with rune light in the seams."""
-    for y in range(OY):
-        for x in range(W):
-            c.put(x, y, '2' if (y % 6 == 0 or (x + (y // 6) * 8) % 16 == 0) else '1')
-    for x0 in (0, 32):
-        c.ellipse(x0 + 16, OY + 4, 17, 30, ['2', '3'], mask=lambda x, y: y < OY)
-        c.ellipse(x0 + 16, OY + 4, 14, 27, ['1', '1'], mask=lambda x, y: y < OY)
-        for y in range(8, OY):
-            for x in (x0 + 1, x0 + 31):
-                c.put(x, y, '3')
-    for (x, y) in ((8, 20), (24, 12), (40, 26), (56, 16), (16, 36), (48, 40)):
-        c.put(x, y, 'T')
-
-
-def above_hollow(c):
-    """The roots climb out of sight in the dark of the Hollow Wood, lanterns hung high among them."""
-    for y in range(OY):
-        for x in range(W):
-            c.put(x, y, 'b' if y < 20 or (x + y) % 2 else 'g')
-    for (x0, lean, w) in ((4, 3, 4), (15, -2, 5), (27, 4, 3), (38, -3, 5), (50, 2, 4), (60, -1, 3)):
-        for y in range(0, OY):
-            x = x0 + lean * math.sin((y - OY) / 9)
-            for d in range(w):
-                c.put(x + d, y, 'u' if d == w - 1 else 'U' if d else 'n')
-    for (x, y) in ((22, 26), (52, 34)):
-        c.line(x, y - 4, x, y - 1, '3')
-        c.rows(x - 1, y, ['yYy', 'YLY', 'yWy', '.y.'])
-    for (x, y) in ((10, 10), (34, 18), (46, 6), (60, 28), (6, 38), (30, 42)):
-        c.put(x, y, 'L')
-
-
-def above_dusk(c):
-    """Night coming down over the high pasture: indigo to plum, the first stars."""
-    rnd = random.Random(11)
-    for y in range(OY):
-        for x in range(c.w):
-            k1, k2 = ('b', None) if y < 18 else ('b', 'p') if y < 30 else ('p', None)
-            c.put(x, y, k2 if k2 and (x + y) % 2 else k1)
-    for _ in range(c.w // 6):
-        x, y = rnd.randrange(c.w), rnd.randrange(OY - 2)
-        c.put(x, y, 'W' if rnd.random() < .6 else 'C')
-
-
-def tall_arena(name):
-    arena = {'mudscrap_king': bd_mudscrap_king, 'archive_warden': bd_archive_warden, 'rootmother': bd_rootmother,
-             'greymane': bd_greymane, 'weirmaw': bd_weirmaw}[name]()
-    if name == 'weirmaw':
-        return tall(arena, [('b', None), ('b', 'B'), ('B', None), ('B', None)], [(8, 30, 8), (40, 38, 6)])
-    above = {'mudscrap_king': above_warren, 'archive_warden': above_archive, 'rootmother': above_hollow,
-             'greymane': above_dusk}[name]
-    return tall(arena, above=above)
-
-
 CAST = [
-    (BOSSES, 'mudscrap_king', mudscrap_king, bd_mudscrap_king,
+    (BOSSES, 'mudscrap_king', mudscrap_king,
      'Skarrow, King of Scrap, 96x96: a fat mudscrap under a golden stew pot, a red curtain for a cloak,\n'
      'the stolen Lantern Stone at his chest and a toasting fork for a sceptre.'),
-    (BOSSES, 'archive_warden', archive_warden, bd_archive_warden,
+    (BOSSES, 'archive_warden', archive_warden,
      'Orrimund, 96x96: a tower of tablets bound with bronze, one rune eye, two floating tablet arms.'),
-    (BOSSES, 'rootmother', rootmother, bd_rootmother,
+    (BOSSES, 'rootmother', rootmother,
      'Vaedris, 96x96: a hollow stump spirit with moss for hair, lanterns in her eyes and on her branches.'),
-    (BOSSES, 'greymane', greymane, bd_greymane,
+    (BOSSES, 'greymane', greymane,
      'Ulfrath, 96x96: the old pack leader facing the party, a crest of bark-hard spines, the head low,\n'
      'the teeth bared, one blind eye.'),
-    (RIVER, 'weirmaw', weirmaw, bd_weirmaw,
+    (RIVER, 'weirmaw', weirmaw,
      "Gorvelith, 96x96: a giant eel with stone scales bursting out of the weir's broken sluice."),
 ]
 
 
 def sprites():
     out = []
-    for path, name, draw, arena, note in CAST:
+    for path, name, draw, note in CAST:
         out.append((path, sprite_text(name, N, N, frames(draw),
                                       note + '\nFrames: idle_0 idle_1, act_0 act_1, hit, final_0 final_1 (under a third of life).')))
-        bd = tall_arena(name)
-        out.append((BACKDROPS, sprite_text(f'bd_{name}', bd.w, TALL, [('base', bd.g)],
-                                           f'the arena of {name}: ' + arena.__doc__.split(':', 1)[1].strip().split('.')[0])))
     return out
