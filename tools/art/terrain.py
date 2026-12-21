@@ -121,11 +121,12 @@ def water():
         for y in range(P):
             for x in range(P):
                 dv = depth(x, y)
-                # small, low-contrast deep patches: mostly a checker of the two blues
-                if dv < 0.34:
-                    base = 'a' if (x + y) % 2 == 0 else 'A'
-                elif dv < 0.39:
-                    base = 'a' if bayer(x, y) < 0.2 else 'A'
+                # deep patches as a sparse dither of the darker blue, thinning out at their
+                # edges, so they never print as a grid of blots across a wide sea
+                if dv < 0.3:
+                    base = 'a' if bayer(x, y) < 0.3 else 'A'
+                elif dv < 0.37:
+                    base = 'a' if bayer(x, y) < 0.12 else 'A'
                 else:
                     base = 'A'
                 c = base
