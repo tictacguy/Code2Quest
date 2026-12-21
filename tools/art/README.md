@@ -71,7 +71,8 @@ small test island.
 - `scarps.py`: the edges of raised ground in two skins, earth and rock; its header holds the
   placement rules.
 - `levels.py`: those rules as code. `place(heights, skin)` returns the scarp piece for every cell
-  of a map built on levels; `check_maps(root)` is what `check` runs.
+  of a map built on levels; `check_maps(root)` is what `check` runs. In a `.levels` file `1`-`9`
+  are earth, `A`-`I` earth with tall faces, `a`-`i` rock.
 - `coast.py`: the shore: dune grass, marram, sea pinks, rocks on the beach and in the sea,
   driftwood, nests, a kite and the surf under a cliff that stands in the sea.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
