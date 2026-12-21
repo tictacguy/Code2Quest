@@ -32,10 +32,10 @@ fn walkable_tiles_over_water_are_floors() {
 
 #[test]
 fn docks_are_never_sorted_with_people() {
-    // Saltmere's dock runs north to south: walking along it, the plank ahead used to be
-    // drawn over the hero's feet.
+    // A dock is ground, not a thing: walking along one, the plank ahead used to be drawn over
+    // the hero's feet. Saltmere's broken jetty runs out to sea from the beach.
     let mut app = app();
-    app.warp("saltmere", 8, 11);
+    app.warp("saltmere", 12, 21);
     let s = app.session.as_ref().unwrap();
     assert_eq!(s.field.map_id, "saltmere");
     let painter = Painter::new(&app.ctx.art, &app.ctx.content, &s.field, 0);
@@ -47,7 +47,7 @@ fn docks_are_never_sorted_with_people() {
     );
     for it in &items {
         assert!(
-            !["dock", "bridge_h", "bridge_v"].contains(&it.sprite.as_str()),
+            !["dock", "dock_old", "bridge_h", "bridge_v"].contains(&it.sprite.as_str()),
             "{} is drawn among people",
             it.sprite
         );
@@ -55,27 +55,56 @@ fn docks_are_never_sorted_with_people() {
 }
 
 #[test]
-fn saltmere_houses_have_two_wall_rows_and_a_way_behind() {
-    // Each house is a roof on rows 1-2 and a wall on rows 3-4 with a shut door: a person is a
-    // little taller than a tile, so one wall row looked like a hut. The top row of a roof is
-    // still the way behind the house, and a shut door is only a door.
+fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
+    // A person is a little taller than a tile, so one wall row under a roof looked like a hut:
+    // under every eave in Thornwick stand two rows of wall, the lower one with the door. (The
+    // top row of a roof stays the way behind the house: roofs.rs walks to every one.)
     let app = app();
     let c = &app.ctx.content;
-    let m = c.map("saltmere");
+    let m = c.map("thornwick");
     let open = |x: i32, y: i32| c.walk_at(|x, y| m.tile_at(x, y), x, y);
     let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.clone();
-    for x in 4..=17 {
-        assert!(open(x, 1), "the row behind the houses is open at {x},1");
-    }
-    for (x0, door) in [(7, 9), (13, 14)] {
-        for x in x0..x0 + 4 {
-            assert!(!open(x, 2), "the eave at {x},2 blocks");
-            assert!(!open(x, 3) && !open(x, 4), "the wall at {x},3-4 blocks");
-            assert!(id(x, 3).starts_with("wall"), "two wall rows at {x}");
+    let wall = |x: i32, y: i32, also: &[&str]| {
+        let t = id(x, y);
+        ["wall", "window"]
+            .iter()
+            .chain(also)
+            .any(|k| t.starts_with(k))
+    };
+    let (mut eaves, mut huts) = (0, Vec::new());
+    for y in 0..m.height - 2 {
+        for x in 0..m.width {
+            if !id(x, y).starts_with("roof") || id(x, y + 1).starts_with("roof") {
+                continue;
+            }
+            // A low shed rests on a single wall row.
+            if id(x, y).starts_with("roof_shed") {
+                continue;
+            }
+            eaves += 1;
+            assert!(!open(x, y), "the eave at {x},{y} blocks");
+            // The upper row is wall or window, the lower one may also hold the door and the
+            // shop sign.
+            if !wall(x, y + 1, &[]) || !wall(x, y + 2, &["door", "sign_"]) {
+                huts.push(format!(
+                    "{x},{y} {} over {} {}",
+                    id(x, y),
+                    id(x, y + 1),
+                    id(x, y + 2)
+                ));
+            }
         }
-        assert_eq!(id(door, 4), "door_shut");
-        assert!(!open(door, 4), "a shut door is not a way in");
     }
+    assert!(huts.is_empty(), "one wall row under the eave at {huts:#?}");
+    assert!(eaves > 20, "Thornwick has houses ({eaves} eave tiles)");
+
+    // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
+    let m = c.map("lighthouse_upstairs");
+    assert_eq!(c.tile(m.tile_at(5, 2).unwrap()).id, "door_gramps");
+    assert!(
+        !c.walk_at(|x, y| m.tile_at(x, y), 5, 2),
+        "a shut door is not a way in"
+    );
 }
 
 #[test]

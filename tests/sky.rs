@@ -271,8 +271,10 @@ fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Sky) {
     app.warp("saltmere", x, y);
     let s = app.session.as_mut().unwrap();
     s.g.time.advance_to_hour(hour);
-    // Big enough for the whole map, so the camera does not move with the party.
-    let area = Rect::new(0, 0, 120, 40);
+    // At zoom 1 (under 640 device pixels across). The island is larger than the view, so the
+    // spots below are on its south-west beach, where the camera rests against the map's corner
+    // and does not move with the party.
+    let area = Rect::new(0, 0, 52, 40);
     let s = app.session.as_ref().unwrap();
     (view::map_canvas(&app, s, area), view::sky(s))
 }
@@ -280,7 +282,7 @@ fn saltmere(x: i32, y: i32, hour: u64) -> (Canvas, Sky) {
 #[test]
 fn no_light_follows_the_party_outdoors() {
     for hour in [20, 22, 5] {
-        let ((here, light), (away, _)) = (saltmere(6, 7, hour), saltmere(15, 7, hour));
+        let ((here, light), (away, _)) = (saltmere(9, 52, hour), saltmere(16, 51, hour));
         assert_ne!(light, Sky::DAY, "{hour}:00 is after dark");
         // The same picture with the party here or across the map, apart from the party.
         let differ = (0..here.height)

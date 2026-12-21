@@ -24,8 +24,8 @@ goal = "Recuperare ciò che l'Archivio Sommerso custodisce ancora, prima che vad
 id = "saltmere"
 name = "Saltmere"
 label = "Isola"
-leader = "il consiglio del porto"
-goal = "Pescare, rammendare e aspettare quelli che la luce si è presa."
+leader = "la famiglia del faro"
+goal = "Tenere accesa la lampada per navi che non arrivano mai."
 
 [[faction]]
 id = "mudscrap"
