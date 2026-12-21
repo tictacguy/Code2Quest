@@ -3510,7 +3510,8 @@ night = ["n0", "n1"]
 night_ticks = [30, 30]
 
 # Animals keep their own pace: long rests between small moves, and each one starts at its own
-# point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs stay up.
+# point. Hens, cats and gulls sleep from dusk to dawn, breathing slowly; crabs dig into the sand
+# and look out now and then.
 [anim.hen]
 frames = ["f0", "f2", "f0", "f1", "f0", "f1", "f0", "f3"]
 ticks = [70, 30, 25, 10, 8, 10, 40, 12]
@@ -3526,6 +3527,8 @@ night_ticks = [70, 70]
 [anim.crab]
 frames = ["f0", "f1", "f0", "f2", "f0", "f3", "f0", "f1"]
 ticks = [45, 14, 25, 8, 35, 8, 20, 14]
+night = ["n0", "n0", "n1"]
+night_ticks = [90, 60, 18]
 
 [anim.gull]
 frames = ["f0", "f1", "f0", "f3", "f0", "f2", "f0", "f1"]
@@ -3533,10 +3536,13 @@ ticks = [60, 12, 45, 24, 55, 10, 30, 12]
 night = ["n0", "n1"]
 night_ticks = [75, 75]
 
-# Sheep graze at their own pace: head up a while, then down to the grass.
+# Sheep graze at their own pace: head up a while, then down to the grass, chewing, an ear turned
+# now and then; at night they lie down.
 [anim.sheep]
-frames = ["f0", "f1"]
-ticks = [90, 45]
+frames = ["f0", "f1", "f3", "f1", "f0", "f2", "f0", "f1", "f3"]
+ticks = [90, 30, 12, 30, 40, 8, 50, 30, 12]
+night = ["n0", "n1"]
+night_ticks = [70, 70]
 
 # Vale animals. The dog and the crow sleep from dusk to dawn; butterflies are gone at night.
 # A fish shows only a ripple most of the time and leaps now and then, each at its own moment.

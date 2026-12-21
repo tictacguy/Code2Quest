@@ -351,7 +351,9 @@ def reed_bed(variant):
 WOOL = ['4', '5', 'W']
 
 
-def sheep(down):
+def sheep(down, flick=False, chew=False):
+    """The ewe standing: head up or down grazing; `flick` turns the ear back, `chew` moves the
+    mouthful of grass."""
     def body(c):
         for (cx, cy, rx, ry) in ((9, 8.5, 5, 3.6), (6.5, 7.5, 2.6, 2.4), (11.5, 7.2, 2.8, 2.4), (9, 6.4, 3, 2)):
             c.ellipse(cx, cy, rx, ry, WOOL, bias=.15)
@@ -361,14 +363,36 @@ def sheep(down):
     def head(c):
         hy = 10 if down else 6
         c.ellipse(3.6, hy, 2, 2.4, ['1', '2', '3'], bias=.1)
-        c.rows(1, hy - 3 if not down else hy - 2, ['22.'])   # the ear
+        if flick:
+            c.rows(4, hy - 3, ['.22'])                          # the ear turned back
+        else:
+            c.rows(1, hy - 3 if not down else hy - 2, ['22.'])   # the ear
         c.put(3, hy - 1 if not down else hy, 'W')               # the eye catches the light
         if down:
-            c.rows(1, 13, ['jJ'])                               # a mouthful of grass
+            c.rows(1, 13, ['Jj'] if chew else ['jJ'])           # a mouthful of grass
 
     c = layered(16, 16, [body, head], ink='m')
     for x in (6, 8, 11, 13):                                    # thin legs, no ink between them
         c.rows(x, 12, ['1', '1', 'm'])
+    return c
+
+
+def sheep_asleep(breath):
+    """The ewe lying down at night, legs folded under her, her head on the ground in front, the
+    eye shut; `breath` lifts her back a pixel."""
+    def body(c):
+        for (cx, cy, rx, ry) in ((9, 11.5 - breath * .5, 5.4, 3.2 + breath * .5), (6.5, 11, 2.6, 2.2),
+                                 (11.8, 10.8 - breath * .5, 2.8, 2.2 + breath * .5)):
+            c.ellipse(cx, cy, rx, ry, WOOL, bias=.15)
+        for (x, y) in ((7, 12), (10, 13), (12, 11)):
+            c.put(x, y, '4')                                    # curls in the fleece
+
+    def head(c):
+        c.ellipse(3.4, 12.6, 2.2, 1.9, ['1', '2', '3'], bias=.1)
+        c.rows(4, 10, ['22'])                                   # the ear laid back
+        c.rows(2, 12, ['11'])                                   # the eye shut
+
+    c = layered(16, 16, [body, head], ink='m')
     return c
 
 
@@ -402,8 +426,11 @@ def sprites():
                             'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
         (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],
                             'Reeds: a ground texture of marsh grass with clumps of reeds and cattails, v0 v1.')),
-        (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g)] + walkers.frames('sheep'),
-                            'A ewe for the high pasture: f0 head up, f1 grazing; she walks and bleats\n'
-                            '(walk_down_0 .. walk_right_1, react_0 .. react_2, from walkers.py).')),
+        (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g), ('f2', sheep(False, flick=True).g),
+                                               ('f3', sheep(True, chew=True).g), ('n0', sheep_asleep(0).g),
+                                               ('n1', sheep_asleep(1).g)] + walkers.frames('sheep'),
+                            'A ewe for the high pasture: f0 head up, f1 grazing, f2 an ear turned back, f3\n'
+                            'chewing; n0 n1 lying asleep at night; she walks and bleats (walk_down_0 ..\n'
+                            'walk_right_1, react_0 .. react_2, from walkers.py).')),
     ]
     return out

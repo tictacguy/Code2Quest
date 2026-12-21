@@ -739,6 +739,20 @@ def shift(rows, dx):
 
 # ---------- more poses: a hen looking up and scratching, a cat blinking and twitching an ear, a
 # gull flapping and calling; hens, cats and gulls asleep at night ----------
+CRAB_SLEEP = ["................"] * 11 + [                # the crab dug into the sand for the night:
+    "................",                                    # the eyes drawn in, claws folded, a heap
+    "....m.mmmm.m....",                                    # of sand over its back
+    "...mOmOOOOmOm...",
+    "..eEmoooooomEe..",
+    ".eEEEEeEEEEEEEe.",
+]
+CRAB_SLEEP2 = CRAB_SLEEP[:12] + [                          # an eye peeps out
+    "....mmmmmm.m....",
+    "...mOmOOOOmOm...",
+    "..eEmoooooomEe..",
+    ".eEEEEeEEEEEEEe.",
+]
+CRAB_SLEEP2 = CRAB_SLEEP2[:11] + ["......m........."] + CRAB_SLEEP2[12:]
 HEN2 = HEN0[:4] + HEN0[5:10] + HEN0[9:]               # the neck stretched, head up
 HEN3 = HEN0[:15] + ["..mYm..mY......."]               # a foot scratching back
 HEN_SLEEP = ["................"] * 10 + [
@@ -943,7 +957,7 @@ def sprites():
                               'move also walk (walk_down_0 .. walk_right_1, the crab only left and right), react (react_0 ..\n'
                               'react_2) and, the gull and the crow, fly (fly_0 fly_1): from walkers.py')),
         (ANIMALS, sprite_text('cat', 16, 16, anim(CAT0, CAT1, CAT2, CAT3, night=(CAT_SLEEP, breathe(CAT_SLEEP, 13))) + walkers.frames('cat'))),
-        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3) + walkers.frames('crab'))),
+        (ANIMALS, sprite_text('crab', 16, 16, anim(CRAB0, CRAB1, CRAB2, CRAB3, night=(CRAB_SLEEP, CRAB_SLEEP2)) + walkers.frames('crab'))),
         (ANIMALS, sprite_text('gull', 16, 16, anim(GULL0, GULL1, GULL2, GULL3, night=(GULL_SLEEP, breathe(GULL_SLEEP, 12))) + walkers.frames('gull'))),
         (ANIMALS, sprite_text('dog', 16, 16, anim(DOG0, DOG1, DOG2, DOG3, night=(DOG_SLEEP, breathe(DOG_SLEEP, 13))) + walkers.frames('dog'),
                               'vale animals: a dog (f1 wags, f2 pants, f3 scratches), a crow (f1 pecks, f2 looks back,\n'
