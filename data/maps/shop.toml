@@ -1,12 +1,13 @@
-# The shared shop: Pell's provisions on the left, Brannock's forge on the right.
+# Pell's provisions. Brannock works at his own forge on the square now; his old corner on the
+# right stays until the interiors are redrawn.
 
 id = "shop"
-name = "Pell's Provisions & Brannock's Forge"
+name = "Pell's Provisions"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
 music = "town"
-exit = { at = [0, 0], to = "thornwick", pos = [15, 7] }
+exit = { at = [0, 0], to = "thornwick", pos = [25, 19] }
 
 grid = '''
 ##############
@@ -54,9 +55,4 @@ pos = [1, 2]
 [[npcs]]
 npc = "pell"
 at = [3, 2]
-facing = "down"
-
-[[npcs]]
-npc = "brannock"
-at = [10, 2]
 facing = "down"
