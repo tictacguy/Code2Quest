@@ -72,6 +72,15 @@ pub struct Field {
     pub biome: Option<String>,
 }
 
+/// A map next door, for people coming and going when the time of day changes.
+struct NextDoor {
+    /// The door to it on this map.
+    door: (i32, i32),
+    /// Who stood on it a moment ago, and who stands on it now.
+    then: Field,
+    now: Field,
+}
+
 pub enum Step {
     Blocked,
     Moved,
@@ -619,7 +628,7 @@ impl Field {
         }
         // The maps next door, and who stands on each of them then and now; looked at only
         // when someone comes or goes.
-        let mut near: Option<Vec<(String, (i32, i32), Field, Field)>> = None;
+        let mut near: Option<Vec<NextDoor>> = None;
         let hero = (g.map == self.map_id).then_some((g.x, g.y));
         let mut stagger = 0u32;
         for i in 0..self.npcs.len() {
@@ -635,9 +644,9 @@ impl Field {
                     match near
                         .get_or_insert_with(|| self.next_door(was, g, content))
                         .iter()
-                        .find(|(_, _, then, _)| then.npcs.iter().any(|m| m.npc == id))
+                        .find(|d| d.then.npcs.iter().any(|m| m.npc == id))
                     {
-                        Some((_, door, _, _)) => *door,
+                        Some(d) => d.door,
                         None => continue,
                     }
                 }
@@ -675,8 +684,8 @@ impl Field {
             let Some(door) = near
                 .get_or_insert_with(|| self.next_door(was, g, content))
                 .iter()
-                .find(|(_, _, _, now)| now.npcs.iter().any(|m| m.npc == o.npc))
-                .map(|(_, door, _, _)| *door)
+                .find(|d| d.now.npcs.iter().any(|m| m.npc == o.npc))
+                .map(|d| d.door)
             else {
                 continue;
             };
@@ -698,14 +707,8 @@ impl Field {
         }
     }
 
-    /// The drawn maps with a door to or from this one: their id, the door on this map, and
-    /// the map laid out for `was` and for `g`.
-    fn next_door(
-        &self,
-        was: &GameState,
-        g: &GameState,
-        content: &Content,
-    ) -> Vec<(String, (i32, i32), Field, Field)> {
+    /// The drawn maps with a door to or from this one, laid out for `was` and for `g`.
+    fn next_door(&self, was: &GameState, g: &GameState, content: &Content) -> Vec<NextDoor> {
         let here = &content.map(&self.map_id).def;
         let mut ids: Vec<&str> = here.warps.iter().map(|w| w.to.as_str()).collect();
         if let Some(e) = &here.exit {
@@ -730,12 +733,11 @@ impl Field {
             })
             .filter_map(|id| {
                 let door = self.door(content, id)?;
-                Some((
-                    id.to_string(),
+                Some(NextDoor {
                     door,
-                    Field::enter(id, was, content),
-                    Field::enter(id, g, content),
-                ))
+                    then: Field::enter(id, was, content),
+                    now: Field::enter(id, g, content),
+                })
             })
             .collect()
     }
@@ -827,7 +829,7 @@ impl Field {
     fn walk_route(&mut self, i: usize, player: &[(i32, i32)], content: &Content) {
         let n = &self.npcs[i];
         let (at, next) = ((n.x, n.y), n.route[0]);
-        let dir = toward(at, next).unwrap_or(n.facing);
+        let dir = Dir::toward(at, next).unwrap_or(n.facing);
         let blocked = player.contains(&next) || self.npc_at(next.0, next.1).is_some();
         if blocked {
             let n = &mut self.npcs[i];
@@ -985,16 +987,6 @@ pub const NPC_STEP_FRAMES: u32 = 12;
 const STUCK_FRAMES: u32 = 90;
 /// Frames after which someone who finds no way round goes at once: 10 seconds.
 const GIVE_UP_FRAMES: u32 = 300;
-
-fn toward(from: (i32, i32), to: (i32, i32)) -> Option<Dir> {
-    match (to.0 - from.0, to.1 - from.1) {
-        (1, 0) => Some(Dir::Right),
-        (-1, 0) => Some(Dir::Left),
-        (0, 1) => Some(Dir::Down),
-        (0, -1) => Some(Dir::Up),
-        _ => None,
-    }
-}
 
 /// The way a placement has its NPC face, down unless it says otherwise.
 fn placed_facing(p: &crate::content::Placement) -> Dir {

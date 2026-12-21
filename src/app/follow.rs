@@ -70,7 +70,7 @@ pub fn advance(s: &mut Session, left: (i32, i32)) {
     for f in &mut s.line {
         f.from = f.at;
         if front != f.at {
-            f.facing = towards(f.at, front).unwrap_or(f.facing);
+            f.facing = Dir::toward(f.at, front).unwrap_or(f.facing);
         }
         std::mem::swap(&mut f.at, &mut front);
     }
@@ -113,14 +113,4 @@ pub fn line(s: &Session) -> Vec<Follower> {
 /// Every tile the line stands on or is stepping into, for the people walking around it.
 pub fn tiles(s: &Session) -> Vec<(i32, i32)> {
     line(s).iter().flat_map(|f| [f.at, f.from]).collect()
-}
-
-fn towards(from: (i32, i32), to: (i32, i32)) -> Option<Dir> {
-    match (to.0 - from.0, to.1 - from.1) {
-        (1, 0) => Some(Dir::Right),
-        (-1, 0) => Some(Dir::Left),
-        (0, 1) => Some(Dir::Down),
-        (0, -1) => Some(Dir::Up),
-        _ => None,
-    }
 }
