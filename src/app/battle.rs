@@ -1790,12 +1790,32 @@ mod tests {
         assert_eq!(b.backdrop(), "bs_vale");
         let (_, b) = battle(&["gnawer"], 23);
         assert_eq!(b.backdrop(), "bs_night");
-        // A boss's arena wins over any scene asked for, by night as by day.
-        for hour in [12, 23] {
-            let (mut app, _) = battle(&["gnawer"], hour);
-            let foes = ["rootmother".to_string()];
-            let b = BattleUi::new(&mut app, &foes, None, Some("bs_ruins".into())).unwrap();
-            assert_eq!(b.backdrop(), "bs_rootmother");
+        // Every boss fights in its arena, which wins over any scene asked for, by night as by
+        // day.
+        let (app, _) = battle(&["gnawer"], 12);
+        let bosses: Vec<(String, String)> = app
+            .ctx
+            .content
+            .enemies
+            .values()
+            .filter(|d| d.boss)
+            .map(|d| (d.id.clone(), d.sprite.clone()))
+            .collect();
+        assert_eq!(bosses.len(), 3, "{bosses:?}");
+        for (id, sprite) in bosses {
+            let arena = format!("bs_{sprite}");
+            assert!(app.ctx.art.sprite(&arena).is_some(), "{id}: no {arena}");
+            for (hour, asked) in [
+                (12, None),
+                (23, None),
+                (12, Some("bs_ruins")),
+                (23, Some("bs_vale")),
+            ] {
+                let (mut app, _) = battle(&["gnawer"], hour);
+                let foes = [id.clone()];
+                let b = BattleUi::new(&mut app, &foes, None, asked.map(String::from)).unwrap();
+                assert_eq!(b.backdrop(), arena, "{id} at {hour}:00, asked {asked:?}");
+            }
         }
     }
 
