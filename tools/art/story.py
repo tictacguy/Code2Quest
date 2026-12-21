@@ -1798,11 +1798,22 @@ def launch():
                 put(g, x, y, 'W' if d < 12 else 'L')
     sea = sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L')
     land = grid(SW, SH)
-    for x in range(0, 70):                                            # the rock and the shed's dark corner
+    rk = PNoise(SW, 8, 3)
+    for x in range(0, 70):                                            # the rock, lit on the side to the sun
         top = 30 + int(10 * math.sin(x / 9)) + max(0, x - 40)
         for y in range(top, SH):
-            put(land, x, y, '1' if speck(x // 3, y // 3, 2) > 0.3 else 'm')
-    fill(land, 0, 0, 34, 100, lambda x, y: 'u' if x % 6 else 'K')
+            v = rk(x * 5, y * 5) * 0.7 + speck(x, y, 5) * 0.15 + (0.25 if y < top + 3 else 0) + (x - 30) / 160
+            c = ramp_pick(v, x, y, [0.38, 0.55, 0.72], 'm123', 0.06)
+            if speck(x // 2, y // 7, 4) > 0.9:
+                c = 'm'                                               # a crack
+            put(land, x, y, c)
+    for y in range(0, 101):                                           # the shed's corner: weathered boards
+        for x in range(0, 35):
+            k = x % 6
+            c = 'K' if k == 0 else 'U' if k == 5 and speck(x, y // 4, 6) > 0.3 else 'u'
+            if speck(x // 6, y // 9, 7) > 0.85 and k:
+                c = 'U'                                               # a knot, a lighter board
+            land[y][x] = c
     film.poly(land, [(30, 104), (64, 100), (74, 118), (28, 122)], lambda x, y: '3' if (x + y) % 6 else '2')   # the tarp, pulled off
     def ground(x):
         return 122 + x // 40 if x < 300 else 129 + (x - 300) * 3 // 4
@@ -1823,34 +1834,53 @@ def launch():
     hero, splash = [], []
     for f, push in enumerate((0, 1, 2, 1)):
         h = grid(SW, SH)
-        big_boat(h, 152 + push // 2, 96, 190, tilt=0.06)
-        cx = 112 + push                                               # the hero, leaning into it
-        cloth, legs, skin, hair = ('B', 'b', 'b'), ('b', 'b', 'm'), ('k', 'k', 'k'), ('u', 'u', 'u')
-        film.capsule(h, (cx - 8, 122), (cx - 22, 140), 8, 6.5, legs)  # back leg, pushing
-        film.capsule(h, (cx - 22, 140), (cx - 34, 158), 6.5, 5, legs)
-        film.blob(h, cx - 38, 161, 6, 3.5, ('u', 'u', 'u'))           # its boot, dug in
-        film.capsule(h, (cx - 2, 122), (cx + 12, 140), 7.5, 6, legs)  # front leg, bent
-        film.capsule(h, (cx + 12, 140), (cx + 4, 160), 6, 5, legs)
-        film.blob(h, cx + 7, 163, 6, 3.5, ('u', 'u', 'u'))
-        film.trunk(h, (90, cx + 4, cx + 28), (126, cx - 14, cx + 6), cloth)
-        film.blob(h, cx + 16, 92, 15, 9, cloth)                       # round shoulders, bent to it
-        film.capsule(h, (cx + 22, 82), (cx + 24, 88), 4, 4.5, skin)   # the nape
-        film.blob(h, cx + 26, 76, 9.5, 10, hair)                      # head down, into the push
+        bx = 150 + push // 2                                          # the boat: keel on the slip, bow on the water
+        big_boat(h, bx, 110, 176, mast=False, tilt=0.05)
+        sc, ax, ay = 0.72, 112 + push, 160                            # the hero, small, leaning into it
+        T = lambda x, y: (ax + (x - ax) * sc, ay + (y - ay) * sc)
+        cx = 112 + push
+        body = grid(SW, SH)
+        film.capsule(body, T(cx - 8, 122), T(cx - 22, 140), 8 * sc, 6.5 * sc, 'bbb')   # back leg, pushing
+        film.capsule(body, T(cx - 22, 140), T(cx - 34, 158), 6.5 * sc, 5 * sc, 'bbb')
+        film.blob(body, *T(cx - 38, 161), 6 * sc, 3.5 * sc, 'uuu')                    # its boot, dug in
+        film.capsule(body, T(cx - 2, 122), T(cx + 12, 140), 7.5 * sc, 6 * sc, 'bbb')   # front leg, bent
+        film.capsule(body, T(cx + 12, 140), T(cx + 4, 160), 6 * sc, 5 * sc, 'bbb')
+        film.blob(body, *T(cx + 7, 163), 6 * sc, 3.5 * sc, 'uuu')
+        film.trunk(body, (int(T(0, 90)[1]), int(T(cx + 4, 0)[0]), int(T(cx + 28, 0)[0])),
+                   (int(T(0, 126)[1]), int(T(cx - 14, 0)[0]), int(T(cx + 6, 0)[0])), 'BBB')
+        film.blob(body, *T(cx + 16, 92), 15 * sc, 9 * sc, 'BBB')                       # round shoulders
+        film.capsule(body, T(cx + 22, 82), T(cx + 24, 88), 4 * sc, 4.5 * sc, 'kkk')   # the nape
+        film.blob(body, *T(cx + 26, 76), 9.5 * sc, 10 * sc, 'nnn')                     # head down, into the push
         for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -3, 4, 4)):
-            film.blob(h, cx + 26 + dx, 76 + dy, rx, ry, hair)         # hair in soft tufts
-        sx_ = 152 + push // 2                                         # the stern, where his hands go
-        for (sy_, dx_) in ((100, 0), (110, -4)):                      # arms: upper, elbow, forearm, hand
-            film.capsule(h, (cx + 22 + dx_, 92), (cx + 34 + dx_, sy_ - 2), 5, 4.4, cloth)
-            film.capsule(h, (cx + 34 + dx_, sy_ - 2), (sx_ - 4, sy_), 4.2, 3.6, cloth)
-            film.blob(h, sx_ - 1, sy_, 4, 4.5, skin)
-        h = film.rim(h, 1, 0, sun_rim)
-        h = film.rim(h, 0, -1, 'q')
+            film.blob(body, *T(cx + 26 + dx, 76 + dy), rx * sc, ry * sc, 'nnn')
+        sx_, sy0 = bx + 2, 122                                        # the stern, where his hands go
+        for (dy_, dx_) in ((0, 0), (8, -4)):                          # arms: upper, elbow, forearm, hand
+            e = T(cx + 34 + dx_, 98 + dy_)
+            film.capsule(body, T(cx + 22 + dx_, 92), e, 5 * sc, 4.4 * sc, 'BBB')
+            film.capsule(body, e, (sx_ - 3, sy0 + dy_ * sc), 4.2 * sc, 3.6 * sc, 'BBB')
+            film.blob(body, sx_ - 1, sy0 + dy_ * sc, 3.2, 3.6, 'kkk')
+        mask = [r[:] for r in body]
+        body = against_sun(body, 322, {'B': ('B', 'b'), 'b': ('b', 'm'), 'k': ('s', 'k'), 'u': ('u', 'K'),
+                                        'n': ('U', 'u')}, rim='Oq', top=True, depth=3)
+        folds(body, mask, [('B', [T(cx + 8, 96), T(cx - 2, 118)]), ('b', [T(cx - 14, 132), T(cx - 26, 150)])],
+              {'B': ('b', 'B'), 'b': ('m', 'b')}, 322)
+        for y in range(SH):
+            for x in range(SW):
+                if body[y][x] != '.':
+                    h[y][x] = body[y][x]
         hero.append((f'f{f}', film.ink(h, 'K')))
         sp = grid(SW, SH)                                             # where the bow meets the water
-        for k in range(9):
-            x = 330 + k * 3 + push
-            put(sp, x, 120 - (k * 7 + f * 3) % 6, 'W' if k % 2 else 'L')
-            put(sp, x + 1, 122 - (k * 5 + f) % 4, 'O')
+        bow_x = bx + 176
+        wet = lambda x, y: 0 <= x < SW and 0 <= y < SH and land[y][x] == '.' and h[y][x] == '.'
+        for k in range(10):                                           # spray where the bow meets the sea
+            x = bow_x - 26 + k * 3 + push
+            for (y, c) in ((128 - (k * 7 + f * 3) % 6, 'W' if k % 2 else 'L'), (130 - (k * 5 + f) % 4, 'O')):
+                if wet(x, y):
+                    put(sp, x, y, c)
+        for x in range(bow_x - 60, bow_x + 4):                        # the hull's reflection, broken by the swell
+            for y in range(118, 146):
+                if wet(x, y) and h[max(0, y - 3)][x] != '.' and (x + y + f) % 3 and speck(x // 2, y, f + 30) > 0.3:
+                    put(sp, x, y, 'b' if (y + f) % 4 else 'P')
         splash.append((f'f{f}', sp))
     cl = grid(SW, 60)
     clouds(cl, 6, 44, 25, keys='q6', shade='v', cover=0.64)
