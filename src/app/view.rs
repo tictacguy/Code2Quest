@@ -124,7 +124,7 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
     let mut canvas = map_canvas(app, s, map_area);
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
-    app.surface.paint(buf, map_area, &canvas);
+    app.surface.paint(buf, map_area, aim(&s.field), &canvas);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
         None => {
@@ -171,11 +171,20 @@ pub fn sky(s: &Session) -> Sky {
     }
 }
 
-/// Render the visible part of the map into a canvas of `app.surface.size(area)` pixels.
+/// How much of a map the view aims to show: more of a wide one, drawn smaller.
+pub fn aim(f: &crate::field::Field) -> (u32, u32) {
+    if f.wide {
+        crate::render::surface::AIM_WIDE
+    } else {
+        crate::render::surface::AIM
+    }
+}
+
+/// Render the visible part of the map into a canvas of `app.surface.size(area, aim)` pixels.
 pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let art = &app.ctx.art;
     let content = &app.ctx.content;
-    let (cw, ch) = app.surface.size(area);
+    let (cw, ch) = app.surface.size(area, aim(&s.field));
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;

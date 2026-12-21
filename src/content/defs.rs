@@ -941,6 +941,10 @@ pub struct MapFile {
     pub generator: Option<DungeonSpec>,
     #[serde(default)]
     pub dark: bool,
+    /// Shown wider than other maps: the view aims at thirty tiles by eighteen instead of
+    /// twenty by twelve, so everything on it is drawn smaller.
+    #[serde(default)]
+    pub wide: bool,
     /// Where the party wakes after a defeat once it has slept at this inn: a spot here, or
     /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]

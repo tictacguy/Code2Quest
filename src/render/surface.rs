@@ -17,8 +17,9 @@ pub const VEIL_ALPHA: u8 = 184;
 
 /// The least art, in pixels, an image area shows across and down: twenty 16 px tiles by
 /// twelve. The zoom is the largest whole number that still leaves this much.
-const AIM_W: u32 = 20 * 16;
-const AIM_H: u32 = 12 * 16;
+pub const AIM: (u32, u32) = (20 * 16, 12 * 16);
+/// The same for a map shown wide (`MapFile::wide`): thirty tiles by eighteen.
+pub const AIM_WIDE: (u32, u32) = (30 * 16, 18 * 16);
 
 /// An image under the cells of `area`, `zoom` device pixels per art pixel.
 #[derive(Clone, Debug, PartialEq)]
@@ -60,17 +61,18 @@ impl Surface {
         self.cell
     }
 
-    /// Device pixels per art pixel for an image over `area`.
-    fn zoom(&self, area: Rect) -> u32 {
+    /// Device pixels per art pixel for an image over `area` that shows at least `aim` art
+    /// pixels (`AIM` or `AIM_WIDE`).
+    fn zoom(&self, area: Rect, (aim_w, aim_h): (u32, u32)) -> u32 {
         let (cw, ch) = self.cell;
         let (w, h) = (u32::from(area.width) * cw, u32::from(area.height) * ch);
-        (w / AIM_W).min(h / AIM_H).max(1)
+        (w / aim_w).min(h / aim_h).max(1)
     }
 
-    /// The size in art pixels of the canvas to draw for `area`.
-    pub fn size(&self, area: Rect) -> (i32, i32) {
+    /// The size in art pixels of the canvas to draw for `area`, aiming at `aim`.
+    pub fn size(&self, area: Rect, aim: (u32, u32)) -> (i32, i32) {
         let (cw, ch) = self.cell;
-        let z = self.zoom(area);
+        let z = self.zoom(area, aim);
         (
             (u32::from(area.width) * cw / z) as i32,
             (u32::from(area.height) * ch / z) as i32,
@@ -81,16 +83,16 @@ impl Surface {
     /// running less than an art pixel past its edges.
     pub fn size_covering(&self, area: Rect) -> (i32, i32) {
         let (cw, ch) = self.cell;
-        let z = self.zoom(area);
+        let z = self.zoom(area, AIM);
         (
             (u32::from(area.width) * cw).div_ceil(z) as i32,
             (u32::from(area.height) * ch).div_ceil(z) as i32,
         )
     }
 
-    /// Show `canvas`, drawn at `size(area)`, in `area`.
-    pub fn paint(&self, buf: &mut Buffer, area: Rect, canvas: &Canvas) {
-        self.push(buf, area, self.zoom(area), canvas.clone());
+    /// Show `canvas`, drawn at `size(area, aim)`, in `area`.
+    pub fn paint(&self, buf: &mut Buffer, area: Rect, aim: (u32, u32), canvas: &Canvas) {
+        self.push(buf, area, self.zoom(area, aim), canvas.clone());
     }
 
     /// Show `canvas` from the top left of `area` with square art pixels half a cell tall,
@@ -220,10 +222,10 @@ mod tests {
         // A map area of 226 x 76 cells is 4068 x 2736 device pixels: zoom 12 leaves
         // 339 x 228 art pixels, more than twenty tiles by twelve.
         let area = Rect::new(0, 0, 226, 76);
-        assert_eq!(s.zoom(area), 12);
+        assert_eq!(s.zoom(area, AIM), 12);
         assert_eq!(s.size(area), (339, 228));
         // Tiny areas still get one device pixel per art pixel.
-        assert_eq!(s.zoom(Rect::new(0, 0, 2, 2)), 1);
+        assert_eq!(s.zoom(Rect::new(0, 0, 2, 2), AIM), 1);
     }
 
     #[test]
