@@ -347,7 +347,6 @@ id = "st11_launch"
 
 [[frame.layer]]
 sprite = "story_launch_sky"
-repeat_x = true
 
 [[frame.layer]]
 sprite = "story_launch_clouds"
@@ -357,24 +356,31 @@ drift = -3
 
 [[frame.layer]]
 sprite = "story_launch_sea"
-y = 88
+y = 84
 repeat_x = true
 frame_ms = 600
 
 [[frame.layer]]
+sprite = "story_launch_glitter"
+x = 248
+y = 84
+frame_ms = 300
+
+[[frame.layer]]
 sprite = "story_launch_land"
+y = 9
 
 [[frame.layer]]
 sprite = "story_launch_hero"
-x = 80
-y = 90
+x = 79
+y = 84
 frame_ms = 380
 
 [[frame.layer]]
 sprite = "story_launch_splash"
-x = 303
-y = 122
-frame_ms = 190
+x = 187
+y = 132
+frame_ms = 380
 
 [[frame.layer]]
 sprite = "story_gulls"
@@ -435,7 +441,6 @@ id = "st12_arrival"
 
 [[frame.layer]]
 sprite = "story_arrival_sky"
-repeat_x = true
 
 [[frame.layer]]
 sprite = "story_arrival_clouds"
@@ -450,8 +455,12 @@ repeat_x = true
 frame_ms = 600
 
 [[frame.layer]]
+sprite = "story_arrival_haze"
+y = 84
+
+[[frame.layer]]
 sprite = "story_arrival_land"
-y = 42
+y = 45
 
 [[frame.layer]]
 sprite = "story_arrival_surf"
@@ -460,11 +469,10 @@ frame_ms = 450
 
 [[frame.layer]]
 sprite = "story_arrival_bow"
-x = 9
-y = 157
+y = 133
 
 [[frame.layer]]
 sprite = "story_arrival_hero"
-x = 135
-y = 136
+x = 156
+y = 126
 frame_ms = 380
