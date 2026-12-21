@@ -3329,6 +3329,174 @@ layer = "object"
 shadow = false
 ground = "scarp_rock_s"
 
+# The wide Vale and its coast (see `vale.sprite` and the long bridge in docs/ART_GUIDE.md).
+# The wreck and the mountains are drawn whole and stood on the middle of their front row, like
+# the buildings, with `block` on the rest of their foot; the wreck's own tile does not walk.
+# The river is fresh water like the pond (its tile draws a bank of mud round it); the river
+# mouth goes where it meets the sea, above both and with no bank, so it runs into each. Fords and the long bridge are floors over the river.
+
+[[tile]]
+id = "wreck"
+sprite = "wreck"
+walk = false
+encounter = 0
+glyph = "%"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mountains_wide"
+sprite = "mountains_wide"
+walk = false
+encounter = 0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mountains"
+sprite = "mountains"
+walk = false
+encounter = 0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mountains_small"
+sprite = "mountains_small"
+walk = false
+encounter = 0
+glyph = "^"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "river"
+sprite = "river"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "lagoon"
+layer = "ground"
+priority = 6
+blend = true
+edge = "U"
+
+[[tile]]
+id = "river_mouth"
+sprite = "river_mouth"
+walk = false
+encounter = 0.0
+glyph = "~"
+color = "water-2"
+water = true
+layer = "ground"
+priority = 7
+blend = true
+
+[[tile]]
+id = "ford"
+sprite = "ford"
+walk = true
+encounter = 0.2
+glyph = ":"
+color = "stone-4"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_h"
+sprite = "bridge_long_h"
+walk = true
+encounter = 0.2
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_pier_h"
+sprite = "bridge_long_pier_h"
+walk = true
+encounter = 0.2
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_w"
+sprite = "bridge_long_w"
+walk = true
+encounter = 0.2
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_e"
+sprite = "bridge_long_e"
+walk = true
+encounter = 0.2
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_v"
+sprite = "bridge_long_v"
+walk = true
+encounter = 0.2
+glyph = "H"
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_pier_v"
+sprite = "bridge_long_pier_v"
+walk = true
+encounter = 0.2
+glyph = "H"
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_n"
+sprite = "bridge_long_n"
+walk = true
+encounter = 0.2
+glyph = "H"
+color = "oak"
+layer = "floor"
+ground = "river"
+
+[[tile]]
+id = "bridge_long_s"
+sprite = "bridge_long_s"
+walk = true
+encounter = 0.2
+glyph = "H"
+color = "oak"
+layer = "floor"
+ground = "river"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]

@@ -23,7 +23,7 @@ companions and the villagers, in `assets/sprites/characters/`), `monsters` (the 
 monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (the open world's
 scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
 battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
-houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty), `buildings`
+houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty), `vale` (the wreck and the mountains), `buildings`
 (Thornwick's buildings drawn whole) and `banners`
 (place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
@@ -75,6 +75,9 @@ small test island.
   are earth, `A`-`I` earth with tall faces, `a`-`i` rock.
 - `coast.py`: the shore: dune grass, marram, sea pinks, rocks on the beach and in the sea,
   driftwood, nests, a kite and the surf under a cliff that stands in the sea.
+- `vale.py`: the wide Vale and its coast: the wreck and the mountains (three sizes, three
+  variants each), drawn whole; rivers, their mouth and the sand and grass are in `terrain.py`,
+  the ford and the long bridge in `bridges.py`.
 - `battlefield.py`: the battle field trial, 384x216, in back, ground and front layers.
 - `art.py`: the command line.
 
