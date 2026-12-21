@@ -385,7 +385,7 @@ pub fn current_goal(app: &App, s: &Session) -> Option<(String, String)> {
         .iter()
         .find(|o| !o.optional && !g.objective_done(id, &o.id, content))
         .map(|o| {
-            let have = g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
+            let have = g.objective_progress(id, &o.id, content);
             if o.count > 1 {
                 format!("{} ({have}/{})", o.text, o.count)
             } else {

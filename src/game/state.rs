@@ -361,28 +361,41 @@ impl GameState {
     }
 
     pub fn objective_done(&self, quest: &str, obj: &str, content: &Content) -> bool {
-        let Some(def) = content.quests.get(quest) else {
+        let Some(o) = content
+            .quests
+            .get(quest)
+            .and_then(|d| d.objectives.iter().find(|o| o.id == obj))
+        else {
             return false;
         };
-        let Some(o) = def.objectives.iter().find(|o| o.id == obj) else {
-            return false;
+        self.objective_progress(quest, obj, content) >= o.count
+    }
+
+    /// How far an objective has come, out of its `count`. Defeats, talks and visits are
+    /// counted as they happen; things to gather are what the bag holds now, so the count
+    /// goes up as they are picked up and down if they are sold or used; a flag or a recruit
+    /// is all or nothing.
+    pub fn objective_progress(&self, quest: &str, obj: &str, content: &Content) -> u32 {
+        let Some(o) = content
+            .quests
+            .get(quest)
+            .and_then(|d| d.objectives.iter().find(|o| o.id == obj))
+        else {
+            return 0;
         };
-        let progress = self
+        let counted = self
             .quests
             .get(quest)
             .and_then(|q| q.progress.get(obj))
             .copied()
             .unwrap_or(0);
-        if progress >= o.count {
-            return true;
-        }
-        // State-based objectives are checked live.
-        match o.done.split_once(':') {
-            Some(("flag", f)) => self.flags.contains(f),
-            Some(("item", i)) => self.count(i) >= o.count,
-            Some(("recruit", c)) => self.member(c).is_some(),
-            _ => false,
-        }
+        let live = match o.done.split_once(':') {
+            Some(("flag", f)) if self.flags.contains(f) => o.count,
+            Some(("item", i)) => self.count(i),
+            Some(("recruit", c)) if self.member(c).is_some() => o.count,
+            _ => 0,
+        };
+        counted.max(live).min(o.count)
     }
 
     /// Run a list of action strings; collect requests for the app.

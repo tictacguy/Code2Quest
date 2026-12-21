@@ -1776,10 +1776,10 @@ impl Menu {
             ];
             for o in &q.objectives {
                 let done = s.g.objective_done(id, &o.id, content);
-                let have = s.g.quests[id].progress.get(&o.id).copied().unwrap_or(0);
+                let have = s.g.objective_progress(id, &o.id, content);
                 let mark = if done { "✓" } else { "·" };
                 let count = if o.count > 1 {
-                    format!(" ({}/{})", have.min(o.count), o.count)
+                    format!(" ({have}/{})", o.count)
                 } else {
                     String::new()
                 };
