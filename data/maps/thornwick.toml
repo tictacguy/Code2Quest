@@ -17,48 +17,48 @@ biome = "spring"
 exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
-&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&O&&&&&&&&&&&&&&&
-&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&O&&&&&&&&&&&&&&&
-&&&&&&&&&&&&&&&&^..Y.&&&&&&&&&&&&&&&&&^YY..&O....YY&&&&&&&&&
-&&&&&&&&&&&&&&&^......YYYY.,Y.&&&&&&Y....9883.......&&&&&&&&
-&&&&&&&&&&&&&&&...,...........Y&&&&......O........,.Y&&&&&&&
-&&&&&&&&&&&&&.Y.......XXX...+...&&&..+..93,...,......&&&&&&&
-&&&&&&&&&&&&Y.......a.X|X..,...XXXXX.,..O............&&&&&&&
-&&&&&&&&&Y&&.....,,....=.......XX_XX..+.O............Y&&&&&&
-&&&&&&&&&.Y..XXXXXXX...=...XXX...=.....,O..XXXXXXXXXXX.&&&&&
-&&&>>{>&&....XXXXXXX+..=...X*X...=..+...O..XXXXXXXXXXX////Y/
-&&>0>>>&,..,.XXX(XXX...=+...=....=......O..XXXXXXXXXXX/.0/5/
-&&&>{>>>>>=========5==7=======...=......N77XXXXXZXXXXX/..5GC
-&&&&&&&&..5.......5GCCN7.....::=======7=MCN7...,==..,../5GFB
-&&5&&&&&&5GCCCCCCCCFBBMCCCCCCIJCCCCCCCN7LBMCCCCCIJCCCCCCCFEP
-&5G6AAAAAAHBBBBBBBBEPPLBBBBBBIJBBBBBBBMA4NLBBBBBIJBBBBBBBE./
-AAD&PPPPPP=PPPPPPPP....PPPPPP::PPPPPPPLP.K4N7=7===2PPPPPP../
-PP&&&.....=..,........XXXXXXX::XXXXXXX.....KA4N7=5G......../
-&&&&&&,...=...........XXXXXXX::XXXXXXX,.....P.KAIJD......../
-&&&&&&,,..=.....,.....XXXTXXX::XXX?XXX....========.....,.../
-&&&&&&....=XXXXXXXXX.....=...::..,=...c..==,.............../
-&&&&&^....=XXXXXXXXX.....:...::...:.....==...............,,/
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&2..b.&&&&&&&&&&&&&&&&&2bb..&R....bb&&&&&&&&&
+&&&&&&&&&&&&&&&2......bbbb.,b.&&&&&&b....CBB6.......&&&&&&&&
+&&&&&&&&&&&&&&&...,...........b&&&&......R........,.b&&&&&&&
+&&&&&&&&&&&&&.b.......XXX...+...&&&..+..C6,...,......&&&&&&&
+&&&&&&&&&&&&b.......d.X0X..,...XXXXX.,..R............&&&&&&&
+&&&&&&&&&b&&.....,,....=.......XX;XX..+.R............b&&&&&&
+&&&&&&&&&.b..XXXXXXX...=...XXX...=.....,R..XXXXXXXXXXX.&&&&&
+&&&>>{>&&....XXXXXXX+..=...X^X...=..+...R..XXXXXXXXXXX////b/
+&&>3>>>&,..,.XXX(XXX...=+...=....=......R..XXXXXXXXXXX/.3/8/
+&&&>{>>>>>=========8==A=======...=......QAAXXXXXcXXXXX/..8JF
+&&&&&&&&..8.......8JFFQA.....::=======A=PFQA...,==..,../8JIE
+&&8&&&&&&8JFFFFFFFFIEEPFFFFFFLMFFFFFFFQAOEPFFFFFLMFFFFFFFIHS
+&8J9DDDDDDKEEEEEEEEHSSOEEEEEELMEEEEEEEPD7QOEEEEELMEEEEEEEH./
+DDG&SSSSSS=SSSSSSSS....SSSSSS::SSSSSSSOS.N7QA=A===5SSSSSS../
+SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
+&&&&&&,...=...........XXXXXXX::XXXXXXX,.....S.NDLMG......../
+&&&&&&,,..=.....,.....XXXWXXX::XXX?XXX....========.....,.../
+&&&&&&....=XXXXXXXXX.....=...::..,=...f..==,.............../
+&&&&&2....=XXXXXXXXX.....:...::...:.....==...............,,/
 &&&&&....,=XXXXXXXXX.....:...::...:....==.,........XXXXX.../
-&&&&&XXXXX=XXXXWXXXX...;:::::::::::::;.=.,.........XX_XX..,/
-&&&&&XX_XX===-========.:::::::::::::::....XXXXX..,...=...../
+&&&&&XXXXX=XXXXaXXXX...1:::::::::::::1.=.,.........XX_XX..,/
+&&&&&XX;XX===-========.:::::::::::::::....XXXXX..,...=...../
 &&&&...====.!...:::##::::::::::::::::::===XX|XX=======...../
-&&&&..................:::::::UV::::::::.,...=..,...RRR=RRR./
-&&&^.....,......,...,,:::::::::::::::::======.<....S...Q.S./
-&&&&..7,....,..XXXXX..::::::<::<::b::::............S.Q...S./
-AAAAA4N7.....7.XX_XX..=:::::::::::::::...5.........7....QS./
-PPPPP.KAAAAA4N7.=====7.;:5::::::::7::5..5G6AAAAAAA4N7RRRRR./
-&&&&...PPPPP.KAAHAAA4N7.5G6AAIJAA4N75G6AAD.PPPPPPP.KAAAAAAAA
-&&&&&.,..1..1~P==PPP.KAAAD.PP::PP.KAAD.PP.XXXXXXXXX.PPPPPPPP
-&&&&&...1~~~~~~~...,..PPP....::....PP,....XXXXXXXXX......../
+&&&&..................:::::::YZ::::::::.,...=..,...UUU=UUU./
+&&&2.....,......,...,,:::::::::::::::::======.<....V...T.V./
+&&&&..A,....,..XXXXX..::::::<::<::e::::............V.T...V./
+DDDDD7QA.....A.XX_XX..=:::::::::::::::...8.........A....TV./
+SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUU./
+&&&&...SSSSS.NDDKDDD7QA.8J9DDLMDD7QA8J9DDG.SSSSSSS.NDDDDDDDD
+&&&&&.,..4..4~S==SSS.NDDDG.SS::SS.NDDG.SS.XXXXXXXXX.SSSSSSSS
+&&&&&...4~~~~~~~...,..SSS....::....SS,....XXXXXXXXX......../
 &&&&&..,~~~~~$$$%............::...........XXXX)XXXX......../
-&&&&&.1~~~~~~~~~1....,.......::.......=========............/
-&&&&1~~~~~~~~~~~~..,XXXXX....::...,,..=[[[[[[[=[[[[[[[[[[[./
-&&&&.~~~~~~~~~~~~1..XX*XX..,,::..XXX..=]}}}}}}}}}}}}}}}}}]./
-&&&&1~~~~~~~~~~~~.....=......::..X*X.,=]}}}}}}}}}}}}}}}}}]./
-&&&&&&&~~~~~~1.1......=======::.,.=...=]}}}}}}}}}}}}}}}}}]./
-&&&&&&&&&&~~1,...........c,..::========]}}}}}}}}}}}}}}}&}]./
-&&&&&&&&&&&1,........,.......::........]}}}}}}}}}}}}&&&&&]&&
-&&&&&&&&&///////////////////;::;//////////////////&&&&&&&&&&
+&&&&&.4~~~~~~~~~4....,.......::.......=========............/
+&&&&4~~~~~~~~~~~~..,XXXXX....::...,,..=[[[[[[[=[[[[[[[[[[[./
+&&&&.~~~~~~~~~~~~4..XX*XX..,,::..XXX..=]}}}}}}}}}}}}}}}}}]./
+&&&&4~~~~~~~~~~~~.....=......::..X^X.,=]}}}}}}}}}}}}}}}}}]./
+&&&&&&&~~~~~~4.4......=======::.,.=...=]}}}}}}}}}}}}}}}}}]./
+&&&&&&&&&&~~4,...........f,..::========]}}}}}}}}}}}}}}}&}]./
+&&&&&&&&&&&4,........,.......::........]}}}}}}}}}}}}&&&&&]&&
+&&&&&&&&&///////////////////1::1//////////////////&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '''
@@ -77,55 +77,58 @@ PPPPP.KAAAAA4N7.=====7.;:5::::::::7::5..5G6AAAAAAA4N7RRRRR./
 "-" = "cat"
 "." = "grass"
 "/" = "hedge"
-"0" = "pot"
-"1" = "reeds"
-"2" = "scarp_earth_e"
-"3" = "scarp_earth_in_nw"
-"4" = "scarp_earth_in_se"
-"5" = "scarp_earth_in_se_rim"
-"6" = "scarp_earth_in_sw"
-"7" = "scarp_earth_in_sw_rim"
-"8" = "scarp_earth_n"
-"9" = "scarp_earth_nw"
+"0" = "home_tall"
+"1" = "lamp"
+"2" = "pine"
+"3" = "pot"
+"4" = "reeds"
+"5" = "scarp_earth_e"
+"6" = "scarp_earth_in_nw"
+"7" = "scarp_earth_in_se"
+"8" = "scarp_earth_in_se_rim"
+"9" = "scarp_earth_in_sw"
 ":" = "cobble"
-";" = "lamp"
+";" = "home_long"
 "<" = "flowerbed"
 "=" = "path"
 ">" = "forest_floor"
 "?" = "forge"
-"A" = "scarp_earth_s"
-"B" = "scarp_earth_s_low"
-"C" = "scarp_earth_s_tall"
-"D" = "scarp_earth_se"
-"E" = "scarp_earth_se_low"
-"F" = "scarp_earth_se_mid"
-"G" = "scarp_earth_se_rim"
-"H" = "scarp_earth_stairs"
-"I" = "scarp_earth_stairs_l"
-"J" = "scarp_earth_stairs_r"
-"K" = "scarp_earth_sw"
-"L" = "scarp_earth_sw_low"
-"M" = "scarp_earth_sw_mid"
-"N" = "scarp_earth_sw_rim"
-"O" = "scarp_earth_w"
-"P" = "scarp_shade"
-"Q" = "sheep"
-"R" = "sheep_pen_h"
-"S" = "sheep_pen_v"
-"T" = "shop"
-"U" = "statue_l"
-"V" = "statue_r"
-"W" = "tavern"
+"A" = "scarp_earth_in_sw_rim"
+"B" = "scarp_earth_n"
+"C" = "scarp_earth_nw"
+"D" = "scarp_earth_s"
+"E" = "scarp_earth_s_low"
+"F" = "scarp_earth_s_tall"
+"G" = "scarp_earth_se"
+"H" = "scarp_earth_se_low"
+"I" = "scarp_earth_se_mid"
+"J" = "scarp_earth_se_rim"
+"K" = "scarp_earth_stairs"
+"L" = "scarp_earth_stairs_l"
+"M" = "scarp_earth_stairs_r"
+"N" = "scarp_earth_sw"
+"O" = "scarp_earth_sw_low"
+"P" = "scarp_earth_sw_mid"
+"Q" = "scarp_earth_sw_rim"
+"R" = "scarp_earth_w"
+"S" = "scarp_shade"
+"T" = "sheep"
+"U" = "sheep_pen_h"
+"V" = "sheep_pen_v"
+"W" = "shop"
 "X" = "block"
-"Y" = "tree"
-"Z" = "warmwell"
+"Y" = "statue_l"
+"Z" = "statue_r"
 "[" = "fence_h"
 "]" = "fence_v"
-"^" = "pine"
+"^" = "home_porch"
 "_" = "cottage_thatch"
-"a" = "washing"
-"b" = "well"
-"c" = "woodpile"
+"a" = "tavern"
+"b" = "tree"
+"c" = "warmwell"
+"d" = "washing"
+"e" = "well"
+"f" = "woodpile"
 "{" = "fern"
 "|" = "cottage_slate"
 "}" = "field"
