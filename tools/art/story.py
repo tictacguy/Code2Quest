@@ -1370,8 +1370,8 @@ def bedroom():
             for x in range(240, 318):
                 g[y][x] = '4'
         film.blob(g, 288, 136, 32, 14, '444')                         # the pillow, soft
-        film.blob(g, 247, 142 - b, 14, 9, 'www')                      # his shoulder and back, in pyjamas
-        film.capsule(g, (255, 139 - b), (262, 133), 4, 3.6, 'kkk')    # the nape of his neck
+        film.blob(g, 248, 142 - b, 13, 8, 'www')                      # his shoulder and back, in pyjamas
+        film.capsule(g, (256, 136 - b), (264, 130), 3.6, 3.4, 'kkk')  # the nape of his neck, up to the pillow
         for x in range(54, 246):                                      # the quilt, in squares, up under his arm
             t = top_of(x, b)
             for y in range(t, fe + 1):
@@ -1388,20 +1388,31 @@ def bedroom():
                     g[y][x] = 'm'                                     # the quilting stitches
         for x in range(52, 318):
             g[hem - 3][x] = 'u'; g[hem - 4][x] = 'u'
-        film.capsule(g, (240, 138 - b), (214, 140 - b), 4.4, 3.8, 'www')   # his arm along his side, on the quilt
-        film.capsule(g, (214, 140 - b), (220, 157), 3.8, 3.2, 'www')       # and over the edge
-        film.blob(g, 221, 160, 3.4, 2.8, 'kkk')                       # his hand, loose
-        film.blob(g, 266, 130 + b, 10, 9, 'nnn')                      # the back of his head, on the pillow
+        film.blob(g, 271, 125 + b, 10, 9, 'nnn')                      # the back of his head, on the pillow
         for dx, dy, rx, ry in ((-6, -5, 5, 4), (1, -7, 6, 4), (6, -3, 4, 4)):
-            film.blob(g, 266 + dx, 130 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
+            film.blob(g, 271 + dx, 125 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
         mask = [r[:] for r in g]
         g = against_sun(g, lx, {'B': ('B', 'b'), 'P': ('P', 'p'), 'b': ('b', 'b'), 'p': ('p', 'p'),
                                 '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K'),
                                 'w': ('w', 'x'), 'k': ('s', 'k')},
                         rim='3l', depth=8)
-        for y in range(118, 142):                                     # strands catching the moon
-            for x in range(254, 278):
-                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 262) > (y - 130 - b) * -0.5:
+        arm = grid(SW, SH)                                            # his arm, bent, resting on the quilt by his chest
+        film.capsule(arm, (244, 140 - b), (230, 146 - b), 4.2, 3.6, 'www')
+        film.capsule(arm, (230, 146 - b), (242, 151 - b), 3.6, 3.2, 'www')
+        film.blob(arm, 245, 151 - b, 3.2, 2.6, 'kkk')                 # his hand, loose
+        amask = [r[:] for r in arm]
+        arm = against_sun(arm, lx, {'w': ('w', 'x'), 'k': ('s', 'k')}, rim='3l', depth=4)
+        for y in range(SH):
+            for x in range(SW):
+                if amask[y][x] == '.':
+                    continue
+                under = g[y][x]
+                edge = any(amask[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                g[y][x] = 'X' if edge and under in 'wxWsk' else arm[y][x]   # an edge where it lies on him
+                mask[y][x] = amask[y][x]
+        for y in range(110, 136):                                     # strands catching the moon
+            for x in range(261, 285):
+                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 269) > (y - 124 - b) * -0.5:
                     g[y][x] = 'U'
         for y in range(110, fe + 1):                                  # the moonlight fallen through the panes
             for x in range(120, 318):
@@ -1416,7 +1427,7 @@ def bedroom():
                    ('BP', [(182, top_of(182, b) + 5), (186, fe)]), ('BP', [(204, top_of(204, b) + 3), (200, fe)])]
         creases += [('bp', [(x, fe + 2), (x + 2, hem - 5)]) for x in (82, 131, 177, 226, 281)]
         creases += [('4', [(300, 126), (304, 140)]), ('4', [(310, 130), (312, 142)]),
-                    ('w', [(244, 136 - b), (250, 147)])]
+                    ('w', [(252, 135 - b), (258, 141 - b)])]
         folds(g, mask, creases, {'B': ('b', 'B'), 'P': ('p', 'P'), 'b': ('K', 'B'), 'p': ('K', 'P'),
                                  'n': ('K', 'U'), '4': ('2', '3'), 'w': ('x', 'W')}, lx, rim='3l')
         beds.append((f'f{b}', g))
