@@ -771,6 +771,46 @@ impl Content {
                     }
                 }
             }
+            if let Some(m) = &t.moves {
+                if t.layer != Layer::Object {
+                    err(format!("tile {}: only an object moves", t.id));
+                }
+                if !(1..=8).contains(&m.range) {
+                    err(format!("tile {}: range {} is not 1 to 8", t.id, m.range));
+                }
+                for g in &m.on {
+                    let known = self.tiles.iter().any(|x| {
+                        x.layer == Layer::Ground && (x.id == *g || x.terrain.as_deref() == Some(g))
+                    });
+                    if !known {
+                        err(format!("tile {}: unknown ground {g} in on", t.id));
+                    }
+                }
+                let mut needs: Vec<String> = Vec::new();
+                let ways: &[&str] = if m.gait == Gait::Scuttle {
+                    &["left", "right"]
+                } else {
+                    &["down", "up", "left", "right"]
+                };
+                for w in ways {
+                    needs.extend((0..2).map(|k| format!("walk_{w}_{k}")));
+                }
+                needs.extend((0..3).map(|k| format!("react_{k}")));
+                if m.flies {
+                    needs.extend((0..2).map(|k| format!("fly_{k}")));
+                }
+                match art.sprite(&t.sprite) {
+                    Some(sp) => {
+                        for f in needs.iter().filter(|f| sp.frame(f).is_none()) {
+                            err(format!(
+                                "tile {}: sprite {} has no frame {f} for moving",
+                                t.id, t.sprite
+                            ));
+                        }
+                    }
+                    None => err(format!("tile {}: no sprite {}", t.id, t.sprite)),
+                }
+            }
             if t.layer == Layer::Floor && !t.walk {
                 err(format!("tile {}: a floor is walked on (walk = true)", t.id));
             }

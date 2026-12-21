@@ -467,6 +467,41 @@ pub enum ItemKind {
     Collectible,
 }
 
+/// How an animal walks about (see `field::Animal`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Moves {
+    pub gait: Gait,
+    /// How far from its cell it goes, across and up and down: 1 to 8.
+    pub range: i32,
+    /// The ground it keeps to, by tile id or terrain; any ground it can walk on if empty.
+    #[serde(default)]
+    pub on: Vec<String>,
+    /// It takes off when the party comes close (`fly_0`, `fly_1`), and lands in its range.
+    #[serde(default)]
+    pub flies: bool,
+}
+
+/// The ways animals go about. Each is fixed in the engine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Gait {
+    /// A step, a peck or two, another step.
+    Peck,
+    /// Slow, and sits a long while.
+    Prowl,
+    /// Quick, and comes to meet the party.
+    Trot,
+    /// A step now and then, grazing.
+    Graze,
+    /// An easy walk.
+    Stroll,
+    /// Sideways only, and awake at night.
+    Scuttle,
+    /// Little hops.
+    Hop,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemUse {
@@ -741,6 +776,9 @@ pub struct TileDef {
     /// walls.
     #[serde(default)]
     pub wall_shadow: bool,
+    /// Objects: an animal that walks about near its cell instead of standing still.
+    #[serde(default)]
+    pub moves: Option<Moves>,
     /// Structures: how pieces join their neighbours.
     #[serde(default)]
     pub autotile: Option<Autotile>,

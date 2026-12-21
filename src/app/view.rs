@@ -251,6 +251,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
+    items.extend(painter.animals(win));
     items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);

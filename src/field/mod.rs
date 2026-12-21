@@ -1,7 +1,7 @@
 //! The map the party is standing on: effective tiles (with patches and generated floors),
 //! NPCs, chests, walking rules, warps and random encounters. No drawing here.
 
-use crate::content::{Content, EncounterTable, Lever, MapKind, Secret, Warp, Zone};
+use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secret, Warp, Zone};
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
@@ -31,6 +31,46 @@ pub struct NpcInst {
     pub asleep: bool,
 }
 
+/// An animal walking about near the cell it was drawn on (a tile with `moves`). Where it is
+/// is not saved: entering the map, every animal starts from its cell.
+#[derive(Clone, Debug)]
+pub struct Animal {
+    /// The tile it was drawn as on the map.
+    pub tile: usize,
+    /// Its cell on the map, the middle of its range.
+    pub start: (i32, i32),
+    pub x: i32,
+    pub y: i32,
+    pub facing: Dir,
+    /// Frames left of the step it is taking, out of `step_frames`.
+    pub step_anim: u32,
+    pub step_frames: u32,
+    /// Frames before it next does something.
+    pub cooldown: u32,
+    /// Frames left of turning to the party when spoken to.
+    pub react: u32,
+    /// In the air: where it took off, and the frames left out of [`FLIGHT_FRAMES`].
+    pub flight: Option<((i32, i32), u32)>,
+}
+
+/// Frames an animal turns to the party when spoken to: half a second.
+pub const REACT_FRAMES: u32 = 15;
+/// Frames a flight from one cell to another takes.
+pub const FLIGHT_FRAMES: u32 = 20;
+
+/// How an animal goes: frames a step takes, and the pause after it, from and up to.
+fn pace(gait: Gait) -> (u32, u32, u32) {
+    match gait {
+        Gait::Peck => (10, 30, 90),
+        Gait::Prowl => (16, 90, 240),
+        Gait::Trot => (8, 20, 60),
+        Gait::Graze => (16, 120, 300),
+        Gait::Stroll => (12, 40, 120),
+        Gait::Scuttle => (8, 20, 80),
+        Gait::Hop => (6, 30, 90),
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct FieldChest {
     pub id: String,
@@ -50,6 +90,7 @@ pub struct Field {
     pub height: i32,
     pub tiles: Vec<usize>,
     pub npcs: Vec<NpcInst>,
+    pub animals: Vec<Animal>,
     pub chests: Vec<FieldChest>,
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
@@ -88,6 +129,7 @@ impl Field {
             height,
             tiles,
             npcs: Vec::new(),
+            animals: Vec::new(),
             chests: Vec::new(),
             floor,
             encounters: m.def.encounters.clone(),
@@ -141,6 +183,7 @@ impl Field {
             for l in &m.def.levers {
                 set(l.at, l.tile(g.flags.contains(&l.flag)));
             }
+            self.loose_animals(content);
         }
         let mut npcs = Vec::new();
         let phase = g.time.phase().label();
@@ -281,6 +324,264 @@ impl Field {
             }));
         }
         self.chests = chests;
+    }
+
+    /// Every animal drawn on the map walks off its cell, which shows the ground under it.
+    /// Those already about keep where they are.
+    fn loose_animals(&mut self, content: &Content) {
+        let mut found = Vec::new();
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let t = self.tiles[(y * self.width + x) as usize];
+                if content.tile(t).moves.is_some() {
+                    found.push((t, (x, y), self.ground_under(content, x, y)));
+                }
+            }
+        }
+        let old = std::mem::take(&mut self.animals);
+        for (tile, start, ground) in found {
+            if let Some(g) = ground {
+                self.tiles[(start.1 * self.width + start.0) as usize] = g;
+            }
+            let a = old
+                .iter()
+                .find(|a| a.start == start && a.tile == tile)
+                .cloned();
+            self.animals.push(a.unwrap_or(Animal {
+                tile,
+                start,
+                x: start.0,
+                y: start.1,
+                facing: Dir::Down,
+                step_anim: 0,
+                step_frames: 1,
+                cooldown: 30 + ((start.0 * 7 + start.1 * 13) as u32 % 60),
+                react: 0,
+                flight: None,
+            }));
+        }
+    }
+
+    /// The ground under a cell: its own tile if it is ground, else the object's `ground`,
+    /// else whatever ground surrounds it most (the nearest ring that has any). Off the map,
+    /// the nearest edge.
+    pub fn ground_under(&self, content: &Content, x: i32, y: i32) -> Option<usize> {
+        let (cx, cy) = (x.clamp(0, self.width - 1), y.clamp(0, self.height - 1));
+        let idx = self.tile(cx, cy)?;
+        let d = content.tile(idx);
+        if d.layer == Layer::Ground {
+            return Some(idx);
+        }
+        if let Some(id) = &d.ground {
+            return content.tile_index.get(id).copied();
+        }
+        for r in 1i32..=3 {
+            let mut count: Vec<(usize, i32)> = Vec::new();
+            for dy in -r..=r {
+                for dx in -r..=r {
+                    if dx.abs().max(dy.abs()) != r {
+                        continue;
+                    }
+                    if let Some(n) = self.tile(cx + dx, cy + dy)
+                        && content.tile(n).layer == Layer::Ground
+                    {
+                        match count.iter_mut().find(|c| c.0 == n) {
+                            Some(c) => c.1 += 1,
+                            None => count.push((n, 1)),
+                        }
+                    }
+                }
+            }
+            if let Some(best) = count
+                .into_iter()
+                .max_by_key(|(n, c)| (*c, content.tile(*n).priority, std::cmp::Reverse(*n)))
+            {
+                return Some(best.0);
+            }
+        }
+        None
+    }
+
+    pub fn animal_at(&self, x: i32, y: i32) -> Option<usize> {
+        self.animals.iter().position(|a| (a.x, a.y) == (x, y))
+    }
+
+    /// A cell the animal `i` may go to: in its range, on ground it walks (and keeps to), with
+    /// no one and nothing there and no door.
+    fn good_for(&self, i: usize, to: (i32, i32), player: &[(i32, i32)], content: &Content) -> bool {
+        let a = &self.animals[i];
+        let Some(m) = content.tile(a.tile).moves.as_ref() else {
+            return false;
+        };
+        let Some(t) = self.tile(to.0, to.1) else {
+            return false;
+        };
+        let d = content.tile(t);
+        (to.0 - a.start.0).abs() <= m.range
+            && (to.1 - a.start.1).abs() <= m.range
+            && d.walk
+            && !d.water
+            && d.autotile != Some(crate::content::Autotile::Roof)
+            && (m.on.is_empty()
+                || m.on
+                    .iter()
+                    .any(|g| *g == d.id || d.terrain.as_deref() == Some(g)))
+            && !player.contains(&to)
+            && self.npc_at(to.0, to.1).is_none()
+            && self.animal_at(to.0, to.1).is_none_or(|j| j == i)
+            && self.chest_at(to.0, to.1).is_none()
+            && !content
+                .map(&self.map_id)
+                .def
+                .warps
+                .iter()
+                .any(|w| w.at == to)
+    }
+
+    /// Bring the animals to life, a frame at a time. `player` is every tile the party
+    /// stands on or is stepping into, `hero` the hero's own. At night they sleep, all but
+    /// the crabs; the party never has to walk round them, since they make way.
+    pub fn tick_animals(
+        &mut self,
+        rng: &mut Rng,
+        player: &[(i32, i32)],
+        hero: (i32, i32),
+        night: bool,
+        content: &Content,
+    ) {
+        for i in 0..self.animals.len() {
+            let a = &mut self.animals[i];
+            let Some(m) = content.tile(a.tile).moves.clone() else {
+                continue;
+            };
+            if let Some((from, left)) = a.flight {
+                a.flight = (left > 1).then_some((from, left - 1));
+                continue;
+            }
+            if a.step_anim > 0 {
+                a.step_anim -= 1;
+                continue;
+            }
+            if a.react > 0 {
+                a.react -= 1;
+                continue;
+            }
+            let at = (a.x, a.y);
+            let near = |to: (i32, i32)| (to.0 - hero.0).abs() + (to.1 - hero.1).abs();
+            // Someone walks into it, or near a bird: it makes way.
+            if player.contains(&at) || (m.flies && near(at) <= 2) {
+                if m.flies {
+                    self.fly(i, player, hero, rng, content);
+                } else {
+                    self.step_animal(i, None, player, rng, content, 6);
+                }
+                continue;
+            }
+            if night && m.gait != Gait::Scuttle {
+                continue;
+            }
+            if a.cooldown > 0 {
+                a.cooldown -= 1;
+                continue;
+            }
+            // A dog comes to meet the party, up to two cells from the hero.
+            let toward = (m.gait == Gait::Trot && (3..=5).contains(&near(at))).then(|| {
+                let (dx, dy) = (hero.0 - at.0, hero.1 - at.1);
+                if dx.abs() >= dy.abs() {
+                    if dx > 0 { Dir::Right } else { Dir::Left }
+                } else if dy > 0 {
+                    Dir::Down
+                } else {
+                    Dir::Up
+                }
+            });
+            let (step, _, _) = pace(m.gait);
+            self.step_animal(i, toward, player, rng, content, step);
+            let (_, lo, hi) = pace(m.gait);
+            self.animals[i].cooldown = lo + rng.below(hi - lo + 1);
+        }
+    }
+
+    /// A step for the animal `i`: the way given if it can go there, else one picked at
+    /// random among those it can. Crabs only go sideways.
+    fn step_animal(
+        &mut self,
+        i: usize,
+        way: Option<Dir>,
+        player: &[(i32, i32)],
+        rng: &mut Rng,
+        content: &Content,
+        frames: u32,
+    ) {
+        let gait = content
+            .tile(self.animals[i].tile)
+            .moves
+            .as_ref()
+            .map(|m| m.gait);
+        let ways: &[Dir] = if gait == Some(Gait::Scuttle) {
+            &[Dir::Left, Dir::Right]
+        } else {
+            &[Dir::Down, Dir::Up, Dir::Left, Dir::Right]
+        };
+        let at = (self.animals[i].x, self.animals[i].y);
+        let to = |d: Dir| (at.0 + d.delta().0, at.1 + d.delta().1);
+        let open: Vec<Dir> = ways
+            .iter()
+            .copied()
+            .filter(|&d| self.good_for(i, to(d), player, content))
+            .collect();
+        let pick = match way {
+            Some(d) if open.contains(&d) => Some(d),
+            _ if open.is_empty() => None,
+            _ => Some(open[rng.below(open.len() as u32) as usize]),
+        };
+        let Some(d) = pick else {
+            return;
+        };
+        let a = &mut self.animals[i];
+        a.facing = d;
+        (a.x, a.y) = to(d);
+        a.step_anim = frames;
+        a.step_frames = frames;
+    }
+
+    /// The bird `i` takes off and lands on a free cell of its range, away from the hero.
+    fn fly(
+        &mut self,
+        i: usize,
+        player: &[(i32, i32)],
+        hero: (i32, i32),
+        rng: &mut Rng,
+        content: &Content,
+    ) {
+        let Some(range) = content
+            .tile(self.animals[i].tile)
+            .moves
+            .as_ref()
+            .map(|m| m.range)
+        else {
+            return;
+        };
+        let start = self.animals[i].start;
+        let side = (2 * range + 1) as u32;
+        for _ in 0..16 {
+            let to = (
+                start.0 - range + rng.below(side) as i32,
+                start.1 - range + rng.below(side) as i32,
+            );
+            let far = (to.0 - hero.0).abs() + (to.1 - hero.1).abs() > 2;
+            if far && self.good_for(i, to, player, content) {
+                let a = &mut self.animals[i];
+                let from = (a.x, a.y);
+                if to.0 != from.0 {
+                    a.facing = if to.0 > from.0 { Dir::Right } else { Dir::Left };
+                }
+                (a.x, a.y) = to;
+                a.flight = Some((from, FLIGHT_FRAMES));
+                a.cooldown = 60 + rng.below(60);
+                return;
+            }
+        }
     }
 
     pub fn tile(&self, x: i32, y: i32) -> Option<usize> {
@@ -582,6 +883,7 @@ impl Field {
         }) && (nx - n.home.0).abs() <= n.wander
             && (ny - n.home.1).abs() <= n.wander
             && self.npc_at(nx, ny).is_none()
+            && self.animal_at(nx, ny).is_none()
             && self.chest_at(nx, ny).is_none()
             && !content
                 .map(&self.map_id)
