@@ -76,17 +76,56 @@ def earth_face(h=16):
     return g
 
 
+def strata(depth, along, seed=60):
+    """What a cliff of layered earth and rock shows `depth` pixels down from its top and `along`
+    it: (key). Layers of brown earth between beds of dark rock, each layer's top edge catching
+    the light, the beds split into blocks by dark cracks, each block lit on its left."""
+    beds = []
+    y = 0
+    k = 0
+    while y < 40:                                                     # the same layers on every cliff
+        th = (3, 7, 4, 6, 3, 8, 4, 6)[k % 8]
+        beds.append((y, y + th, 'rock' if k % 2 == 0 else 'earth'))
+        y += th
+        k += 1
+    along = int(along)
+    wobble = round(math.sin(along * 0.4 + seed) * 0.8 + math.sin(along * 0.13) * 0.7)
+    d = depth + wobble
+    top, bot, kind = next(((a_, b_, c_) for a_, b_, c_ in beds if a_ <= d < b_), beds[-1])
+    inbed = d - top
+    if kind == 'rock':
+        a64 = along % 64
+        if speck(a64, top, seed) > 0.86:
+            return 'K'                                                # a crack between two blocks
+        lit = speck((a64 - 1) % 64, top, seed) > 0.86                 # just right of a crack: lit
+        tone = 0.45 + (speck(a64 // 5, top, seed + 1) - 0.5) * 0.35 - inbed * 0.1 + (0.25 if lit else 0)
+        if inbed == 0:
+            tone += 0.35                                              # its top edge, lit
+        if inbed == bot - top - 1:
+            return 'K'
+        return scenery_ramp(tone, along, depth, [0.3, 0.5, 0.72, 0.9], 'm1234')
+    a64 = along % 64
+    streak = (speck(a64 // 2, top, seed + 2) - 0.5) * 0.35             # earth in vertical streaks
+    tone = 0.58 + streak - inbed * 0.05
+    if inbed == 0:
+        tone += 0.3
+    k = scenery_ramp(tone, along, depth, [0.3, 0.48, 0.68, 0.86], 'uUUnX')
+    if speck(a64, int(depth), seed + 3) > 0.97:
+        k = 'u'                                                       # a root, a pebble
+    return k
+
+
 def rock_face(h=16):
-    """The cliff's stones, 64 wide and `h` high (one course a tile), wrapping sideways: the
-    title's dark rock, lit on the top left."""
-    items = [(4, 2, 9, 17), (15, 5, 7, 17), (26, 1, 9, 17), (38, 4, 8, 17), (50, 2, 9, 17), (60, 6, 6, 17)]
-    if h > 16:                                                        # a second course, set between the first's
-        items += [(10, 17, 9, 33), (22, 20, 7, 33), (33, 16, 9, 33), (45, 19, 8, 33), (56, 17, 8, 33)]
-    items = [(cx + k * 64, ty, hw, bot) for k in (-1, 0, 1) for cx, ty, hw, bot in items]
-    g, _ = scenery.rocks_textured(64, h, items, 47, light=(-0.6, -0.8), ramp='Km123', cracks=8)
-    g = [[c if c != '.' else 'K' for c in r] for r in g]
+    """A cliff of layered earth and dark rock, 64 wide and `h` high, wrapping sideways: the
+    beds run the length of it, lit on their top edges, darker toward the foot."""
+    g = grid(64, h)
+    for y in range(h):
+        for x in range(64):
+            g[y][x] = strata(y, x)
+            if y > h - 4 and g[y][x] not in 'Km' and bayer(x, y) < (y - (h - 4)) * 0.3:
+                g[y][x] = DARKER.get(g[y][x], g[y][x])                # shade at its foot
     for x in range(64):
-        g[h - 1][x] = 'm' if speck(x, 15, 48) > 0.3 else 'K'
+        g[h - 1][x] = 'K' if speck(x, 15, 48) > 0.3 else 'u'
     return g
 
 
@@ -103,8 +142,8 @@ FACES = {'earth': earth_face, 'rock': rock_face}
 # in shade, north seen from above. A dark edge where it drops, the body, then the light lip
 # where the grass meets it.
 RIM = {'earth': {'w': 'KuUUzzXXZ', 'e': 'KuuUUzzzX', 'n': 'KuzXZ'},
-       'rock': {'w': 'Km1122334', 'e': 'Kmm111223', 'n': 'Km234'}}
-DARKER = {'Z': 'X', 'X': 'z', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'K', 'K': 'K'}
+       'rock': {'w': 'KmuUU12nX', 'e': 'KmuuU112U', 'n': 'KmUnX'}}
+DARKER = {'Z': 'X', 'X': 'n', 'n': 'U', 'z': 'U', 'U': 'u', 'u': 'u', '4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'K', 'K': 'K'}
 
 
 def band_key(skin, side, d, width, x, y):
@@ -264,17 +303,11 @@ def slope_key(skin, side, t, v, x, y, depth=16):
     and `v` along it: the same stones (or layers of soil) as the face, lit on the west side,
     in shade on the east, repeating every 16 pixels both ways so the pieces of a run join."""
     lit = side == 'w'
-    if skin == 'rock':                                                # stones in courses along the slope
-        course = t // 5
-        along = v + course * 5
-        stone = along // 8
-        ct, cv = t % 5, along % 8
-        if ct == 4 or cv == 7:
-            return 'K' if speck(stone, course, 85) > 0.25 else 'm'    # the joints
-        tone = 0.5 + (speck(stone, course, 81) - 0.5) * 0.45 + (0.12 if lit else -0.22) - t / (45 * depth / 16)
-        tone += 0.22 if ct == 0 else 0.08 if ct == 1 else -0.1 if ct == 3 else 0
-        tone += 0.08 if cv == 0 and lit else -0.08 if cv == 6 else 0
-        return scenery_ramp(tone, x, y, [0.2, 0.42, 0.64, 0.86], 'm1234')
+    if skin == 'rock':                                                # the cliff's beds, following its top edge
+        k = strata(t - 1, v, 64)
+        if not lit and k not in 'Km':
+            k = DARKER.get(k, k) if bayer(x, y) < 0.5 else k          # in shade on the east
+        return k
     stratum = (t + speck(v // 4, 0, 82) * 3) % 5
     tone = 1.0 - t / (18 * depth / 16) + (0.2 if lit else -0.1) - (0.25 if stratum < 0.9 else 0)
     k = scenery_ramp(tone, x, y, [0.25, 0.45, 0.65, 0.85], 'uUzXZ')
