@@ -141,10 +141,12 @@ impl BattleUi {
             .and_then(|t| t.backdrop.clone());
         let art = &app.ctx.art;
         // A boss fights in its own arena, `bs_<its sprite>`, by day and by night, whatever
-        // the place. Otherwise the scene asked for, the place's, or a field or a hall.
+        // the place; failing that, so does any enemy of the group that has one. Otherwise the
+        // scene asked for, the place's, or a field or a hall.
         let arena = defs
             .iter()
             .filter(|d| d.boss)
+            .chain(defs.iter().filter(|d| !d.boss))
             .map(|d| format!("bs_{}", d.sprite))
             .find(|id| art.sprite(id).is_some());
         let scene = match arena {
@@ -1816,6 +1818,33 @@ mod tests {
                 let b = BattleUi::new(&mut app, &foes, None, asked.map(String::from)).unwrap();
                 assert_eq!(b.backdrop(), arena, "{id} at {hour}:00, asked {asked:?}");
             }
+        }
+    }
+
+    #[test]
+    fn an_enemy_with_its_own_scene_fights_there_after_a_boss() {
+        let (app, _) = battle(&["gnawer"], 12);
+        let sprite = &app.ctx.content.enemies["greymane"].sprite;
+        assert!(!app.ctx.content.enemies["greymane"].boss);
+        let own = format!("bs_{sprite}");
+        assert!(app.ctx.art.sprite(&own).is_some(), "no {own}");
+        let king = format!("bs_{}", app.ctx.content.enemies["mudscrap_king"].sprite);
+        let cases: [(&[&str], u64, Option<&str>, &str); 6] = [
+            // Its scene, by day and by night, whatever scene is asked for.
+            (&["greymane"], 12, None, &own),
+            (&["greymane"], 23, None, &own),
+            (&["greymane"], 12, Some("bs_ruins"), &own),
+            (&["gnawer", "greymane"], 23, Some("bs_hills"), &own),
+            // A boss's arena comes first.
+            (&["greymane", "mudscrap_king"], 12, None, &king),
+            // With no scene of their own, the scene asked for.
+            (&["gnawer", "gnawer"], 12, Some("bs_ruins"), "bs_ruins"),
+        ];
+        for (foes, hour, asked, want) in cases {
+            let (mut app, _) = battle(&["gnawer"], hour);
+            let foes: Vec<String> = foes.iter().map(|f| f.to_string()).collect();
+            let b = BattleUi::new(&mut app, &foes, None, asked.map(String::from)).unwrap();
+            assert_eq!(b.backdrop(), want, "{foes:?} at {hour}:00, asked {asked:?}");
         }
     }
 

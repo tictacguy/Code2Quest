@@ -1055,6 +1055,12 @@ pub struct Node {
     /// Who speaks, for scenes with several speakers ("" = narrator).
     #[serde(default)]
     pub speaker: Option<String>,
+    /// A frame of `assets/story.toml`, full screen behind every line of the node.
+    #[serde(default)]
+    pub frame: Option<String>,
+    /// Large text in the middle of the frame, such as a date.
+    #[serde(default)]
+    pub caption: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

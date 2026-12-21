@@ -137,6 +137,8 @@ pub enum Request {
     Scene(String),
     /// This chapter just ended; show its closing card.
     EndChapter(u32),
+    /// Let the player make this part of the hero: name, look or class.
+    Create(String),
 }
 
 impl GameState {
@@ -174,6 +176,12 @@ impl GameState {
         };
         for i in &s.items {
             g.add_item(i, 1);
+        }
+        // Plain clothes until the story hands over the class's.
+        if !g.outfits_on(content)
+            && let Some(hero) = g.party.first_mut()
+        {
+            hero.sprite = crate::content::HERO_SPRITE.to_string();
         }
         // The world has lived up to the day before the start: the first frame runs the
         // starting day only, whatever day of the calendar the story begins on.
@@ -278,7 +286,23 @@ impl GameState {
 
     /// Dress a hero saved in the generic sprite in its class's own, once the class has one.
     /// Appearance choices are recolours, so they carry over.
+    /// The start's `clock` condition: whether the clock runs on the map.
+    pub fn clock_runs(&self, content: &Content) -> bool {
+        let c = &content.start.clock;
+        c.is_empty() || self.check(c, content)
+    }
+
+    /// The start's `outfits` condition: whether the hero wears their class's clothes yet.
+    pub fn outfits_on(&self, content: &Content) -> bool {
+        let c = &content.start.outfits;
+        c.is_empty() || self.check(c, content)
+    }
+
+    /// Put on the class's clothes once the start's `outfits` condition holds.
     pub fn wear_class_sprite(&mut self, content: &Content) {
+        if !self.outfits_on(content) {
+            return;
+        }
         let Some(hero) = self.party.first_mut() else {
             return;
         };
@@ -411,6 +435,8 @@ impl GameState {
                 Err(e) => tracing::error!("skipping invalid action: {e}"),
             }
         }
+        // A flag may have just let the hero put on their class's clothes.
+        self.wear_class_sprite(content);
         out
     }
 
@@ -549,6 +575,8 @@ impl GameState {
                     tracing::warn!("end_chapter:{n} while playing chapter {}", self.chapter);
                 }
             }
+            Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Create(what) => return Some(Request::Create(what.clone())),
         }
         None
     }

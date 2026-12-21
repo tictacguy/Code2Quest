@@ -98,6 +98,11 @@ pub enum Action {
     Remember(String, String),
     /// `end_chapter:1`: the chapter with this number ends.
     EndChapter(u32),
+    /// `wake:6`: the night passes; it is the next day at this hour.
+    Wake(u32),
+    /// `create:name`, `create:look`, `create:class`: the player makes that part of the hero
+    /// now, over the scene (the class comes with its origin and talents).
+    Create(String),
 }
 
 pub fn parse_cond(text: &str) -> Result<Cond, String> {
@@ -250,6 +255,18 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
                 ));
             }
         },
+        "create" => match parts.get(1).copied() {
+            Some(what @ ("name" | "look" | "class")) => Action::Create(what.into()),
+            _ => {
+                return Err(format!(
+                    "{text:?} must be create:name, create:look or create:class"
+                ));
+            }
+        },
+        "wake" => match parts.get(1).map(|h| h.parse::<u32>()) {
+            Some(Ok(h)) if h < 24 => Action::Wake(h),
+            _ => return Err(format!("{text:?} needs an hour from 0 to 23, as in wake:6")),
+        },
         _ => return Err(bad()),
     })
 }
@@ -328,6 +345,20 @@ mod tests {
             parse_action("standing:chapel:+3").unwrap(),
             Action::Standing("chapel".into(), 3)
         );
+        assert_eq!(parse_action("wake:6").unwrap(), Action::Wake(6));
+        assert_eq!(
+            parse_action("create:look").unwrap(),
+            Action::Create("look".into())
+        );
+        for bad in ["create", "create:hair", "create:"] {
+            assert!(
+                parse_action(bad).unwrap_err().contains("create:name"),
+                "{bad}"
+            );
+        }
+        for bad in ["wake", "wake:24", "wake:dawn"] {
+            assert!(parse_action(bad).unwrap_err().contains("wake:6"), "{bad}");
+        }
         assert!(parse_action("give").is_err());
         assert!(parse_action("explode:all").is_err());
         assert!(parse_action("battle:").is_err());
