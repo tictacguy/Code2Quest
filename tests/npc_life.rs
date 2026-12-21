@@ -31,6 +31,11 @@ at = [12, 2]
 to = "hut"
 pos = [2, 3]
 
+[[npcs]]
+npc = "test_kit"
+at = [4, 0]
+when = ["!time:night"]
+
 [legend]
 "." = "grass"
 "#" = "wall_wood"
@@ -86,6 +91,21 @@ schedule = [
   { time = "day", map = "street", at = [2, 2], activity = "standing" },
   { time = "dusk", map = "street", at = [8, 1], activity = "standing" },
   { time = "night", map = "hut", at = [2, 1], activity = "asleep", pose = "sleep" },
+]
+talk = [{ node = "hi" }]
+
+[npc.nodes.hi]
+say = [["Hello."]]
+
+[[npc]]
+id = "test_kit"
+name = "Kit"
+sprite = "child_b"
+species = "Human"
+age = 9
+occupation = "Test"
+schedule = [
+  { time = "night", map = "hut", at = [3, 1], activity = "asleep", pose = "sleep" },
 ]
 talk = [{ node = "hi" }]
 
@@ -150,6 +170,13 @@ fn at(hour: u64) -> GameState {
     g
 }
 
+/// The clock turns to `hour`: the map lays itself out for it, and people set off.
+fn turn(f: &mut Field, g: &mut GameState, content: &Content, minute: u64) {
+    let was = g.clone();
+    g.time = GameTime(minute);
+    f.change_phase(&was, g, content);
+}
+
 fn find<'f>(f: &'f Field, id: &str) -> Option<&'f code2quest::field::NpcInst> {
     f.npcs.iter().find(|n| n.npc == id)
 }
@@ -191,8 +218,7 @@ fn at_dusk_people_walk_to_their_new_spot_round_the_wall() {
     let mut g = at(12);
     let mut f = Field::enter("street", &g, &content);
     assert_eq!(find(&f, "test_walker").map(|n| (n.x, n.y)), Some((2, 2)));
-    g.time = GameTime(18 * 60);
-    f.change_phase(&g, &content, "day");
+    turn(&mut f, &mut g, &content, 18 * 60);
     let n = find(&f, "test_walker").unwrap();
     assert_eq!((n.x, n.y), (2, 2), "still where they were by day");
     assert_eq!(n.home, (8, 1), "on the way to the dusk spot");
@@ -217,8 +243,7 @@ fn with_no_way_there_they_are_moved_at_once_as_before() {
     let content = content();
     let mut g = at(12);
     let mut f = Field::enter("street", &g, &content);
-    g.time = GameTime(18 * 60);
-    f.change_phase(&g, &content, "day");
+    turn(&mut f, &mut g, &content, 18 * 60);
     let n = find(&f, "test_boxed").unwrap();
     assert_eq!((n.x, n.y), (10, 4), "the walled-in spot, at once");
     assert!(n.route.is_empty());
@@ -231,8 +256,7 @@ fn at_night_they_walk_out_of_the_door_and_are_gone() {
     let mut f = Field::enter("street", &g, &content);
     // Settle at the dusk spot first.
     assert_eq!(find(&f, "test_walker").map(|n| (n.x, n.y)), Some((8, 1)));
-    g.time = GameTime(22 * 60);
-    f.change_phase(&g, &content, "dusk");
+    turn(&mut f, &mut g, &content, 22 * 60);
     let n = find(&f, "test_walker").expect("still on the street, on the way out");
     assert!(n.leaving);
     assert_eq!(n.route.last(), Some(&(12, 2)), "the door to the hut");
@@ -248,15 +272,26 @@ fn in_the_hut_they_come_in_at_the_door_and_lie_down_only_in_bed() {
     let mut g = at(18);
     let mut f = Field::enter("hut", &g, &content);
     assert!(find(&f, "test_walker").is_none(), "out at dusk");
-    g.time = GameTime(22 * 60);
-    f.change_phase(&g, &content, "dusk");
+    turn(&mut f, &mut g, &content, 22 * 60);
     let n = find(&f, "test_walker").expect("comes in");
     assert_eq!((n.x, n.y), (2, 4), "on the doorstep");
     assert!(!n.asleep, "not asleep on the way");
+    // Kit comes home at the same time, by the same door: one waits behind it, unseen.
+    let kit = find(&f, "test_kit").expect("Kit comes in too");
+    assert_eq!((kit.x, kit.y), (2, 4));
+    assert_eq!(
+        f.npcs.iter().filter(|n| n.behind).count(),
+        1,
+        "one of the two waits behind the door"
+    );
     let walked = watch(&mut f, &content, "test_walker", |f| {
         find(f, "test_walker").is_some_and(|n| n.asleep)
     });
     assert_eq!(walked.last(), Some(&(2, 1)), "asleep in bed");
+    let walked = watch(&mut f, &content, "test_kit", |f| {
+        find(f, "test_kit").is_some_and(|n| n.asleep)
+    });
+    assert_eq!(walked.last(), Some(&(3, 1)), "Kit asleep in bed too");
 }
 
 fn key(code: KeyCode, kind: KeyEventKind) -> KeyEvent {
@@ -350,4 +385,44 @@ fn the_line_changes_nothing_the_game_saves() {
         (g.x, g.y, g.steps, g.facing)
     };
     assert_eq!(walked(false), walked(true));
+}
+
+/// Out by day on a spot kept for when it is not night, in bed at home at night: at five in
+/// the morning they come out of the door, at eight in the evening they go back in.
+#[test]
+fn at_five_they_come_out_of_the_door_and_at_eight_go_back_in() {
+    let content = content();
+    let mut g = at(4);
+    g.time = GameTime(4 * 60 + 59);
+    let mut f = Field::enter("street", &g, &content);
+    assert!(find(&f, "test_kit").is_none(), "at home before five");
+    turn(&mut f, &mut g, &content, 5 * 60);
+    let n = find(&f, "test_kit").expect("out at five");
+    assert_eq!((n.x, n.y), (12, 2), "coming out of the door");
+    let walked = watch(&mut f, &content, "test_kit", |f| {
+        find(f, "test_kit").is_some_and(|n| n.route.is_empty() && n.step_anim == 0)
+    });
+    assert_eq!(walked.last(), Some(&(4, 0)));
+
+    let mut h = at(4);
+    h.time = GameTime(4 * 60 + 59);
+    let mut hut = Field::enter("hut", &h, &content);
+    assert!(find(&hut, "test_kit").is_some_and(|n| n.asleep));
+    turn(&mut hut, &mut h, &content, 5 * 60);
+    let n = find(&hut, "test_kit").expect("on the way out");
+    assert!(n.leaving && !n.asleep);
+    let walked = watch(&mut hut, &content, "test_kit", |f| {
+        find(f, "test_kit").is_none()
+    });
+    assert_eq!(walked.last(), Some(&(2, 4)), "out over the doorstep");
+
+    g.time = GameTime(19 * 60 + 59);
+    let mut f = Field::enter("street", &g, &content);
+    turn(&mut f, &mut g, &content, 20 * 60);
+    let n = find(&f, "test_kit").expect("on the way home");
+    assert!(n.leaving);
+    let walked = watch(&mut f, &content, "test_kit", |f| {
+        find(f, "test_kit").is_none()
+    });
+    assert_eq!(walked.last(), Some(&(12, 2)), "in at the door");
 }

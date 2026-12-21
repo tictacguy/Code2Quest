@@ -38,6 +38,9 @@ pub struct NpcInst {
     pub bed: bool,
     /// Frames they have waited for someone in their way, to find another way after a while.
     pub stuck: u32,
+    /// Behind the door they are coming in by, until someone else steps off the doorstep:
+    /// not seen and in nobody's way.
+    pub behind: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -252,6 +255,7 @@ impl Field {
                 leaving: false,
                 bed: false,
                 stuck: 0,
+                behind: false,
             }));
         }
         // Whoever is on the way out of a door keeps going.
@@ -311,7 +315,9 @@ impl Field {
     }
 
     pub fn npc_at(&self, x: i32, y: i32) -> Option<usize> {
-        self.npcs.iter().position(|n| n.x == x && n.y == y)
+        self.npcs
+            .iter()
+            .position(|n| n.x == x && n.y == y && !n.behind)
     }
 
     pub fn chest_at(&self, x: i32, y: i32) -> Option<&FieldChest> {
@@ -510,10 +516,18 @@ impl Field {
                 n.cooldown -= 1;
                 continue;
             }
-            if !n.route.is_empty() {
+            if n.behind {
+                let at = (n.x, n.y);
+                if player.contains(&at) || self.npc_at(at.0, at.1).is_some() {
+                    continue;
+                }
+                self.npcs[i].behind = false;
+            }
+            if !self.npcs[i].route.is_empty() {
                 self.walk_route(i, player, content);
                 continue;
             }
+            let n = &mut self.npcs[i];
             if n.wander == 0 {
                 // At work: a glance to one side, then back to the work for a good while.
                 if n.facing == n.rest {
@@ -591,55 +605,57 @@ impl Field {
             .retain(|n| !(n.leaving && n.route.is_empty() && n.step_anim == 0));
     }
 
-    /// The time of day turned from `before`: instead of jumping to their new places, the
-    /// people on this map walk there. Those going to another map walk out of the door to it,
-    /// and those coming from one walk in from the door they come through. Whoever finds no
-    /// way is moved at once, as before. The ways are found here, once, not every frame.
-    pub fn change_phase(&mut self, g: &GameState, content: &Content, before: &str) {
-        let old = std::mem::take(&mut self.npcs);
-        self.npcs = old.clone();
+    /// The time of day turned: `was` is the game a moment before, `g` now. Instead of jumping
+    /// to their new places, the people on this map walk there. Those going to a map next door
+    /// walk out of the door to it, and those coming from one walk in from the door they come
+    /// through, whatever put them there (their schedule or a spot kept for a time of day).
+    /// Whoever finds no way is moved at once, as before. The ways are found here, once, not
+    /// every frame.
+    pub fn change_phase(&mut self, was: &GameState, g: &GameState, content: &Content) {
+        let old = self.npcs.clone();
         self.refresh(g, content);
         if self.floor.is_some() {
             return;
         }
-        let now = g.time.phase().label();
-        let slot = |id: &str, time: &str| {
-            content
-                .npcs
-                .get(id)
-                .and_then(|d| d.schedule.iter().find(|s| s.time == time))
-        };
+        // The maps next door, and who stands on each of them then and now; looked at only
+        // when someone comes or goes.
+        let mut near: Option<Vec<(String, (i32, i32), Field, Field)>> = None;
         let hero = (g.map == self.map_id).then_some((g.x, g.y));
+        let mut stagger = 0u32;
         for i in 0..self.npcs.len() {
             let n = &self.npcs[i];
             if n.leaving || !n.route.is_empty() {
                 continue;
             }
-            let (Some(was), Some(is)) = (slot(&n.npc, before), slot(&n.npc, now)) else {
-                continue;
+            let start = match old.iter().find(|o| o.npc == n.npc) {
+                Some(o) if (o.x, o.y) == (n.x, n.y) => continue,
+                Some(o) => (o.x, o.y),
+                None => {
+                    let id = n.npc.clone();
+                    match near
+                        .get_or_insert_with(|| self.next_door(was, g, content))
+                        .iter()
+                        .find(|(_, _, then, _)| then.npcs.iter().any(|m| m.npc == id))
+                    {
+                        Some((_, door, _, _)) => *door,
+                        None => continue,
+                    }
+                }
             };
-            // Only those this time of day sends to a spot here; a story spot holds them.
-            if is.map != self.map_id || is.at != n.home {
+            let n = &self.npcs[i];
+            if start == n.home {
                 continue;
             }
-            let start = if was.map == self.map_id {
-                match old.iter().find(|o| o.npc == n.npc) {
-                    Some(o) => (o.x, o.y),
-                    None => continue,
-                }
-            } else {
-                match self.door(content, &was.map) {
-                    Some(d) => d,
-                    None => continue,
-                }
-            };
-            if start == n.home || Some(start) == hero || self.npc_at(start.0, start.1).is_some() {
+            // Someone on the doorstep: wait behind the door for them to step off it.
+            let behind = Some(start) == hero || self.npc_at(start.0, start.1).is_some();
+            if behind && old.iter().any(|o| o.npc == n.npc) {
                 continue;
             }
             let Some(route) = self.route(content, start, n.home, &[]) else {
                 continue;
             };
             let facing = old.iter().find(|o| o.npc == n.npc).map(|o| o.facing);
+            stagger += 1;
             let n = &mut self.npcs[i];
             (n.x, n.y) = start;
             n.facing = facing.unwrap_or(n.facing);
@@ -649,35 +665,79 @@ impl Field {
             n.goal = None;
             n.step_anim = 0;
             n.stuck = 0;
-            n.cooldown = 10 + (i as u32 * 7) % 40;
+            n.behind = behind;
+            n.cooldown = 10 + (stagger * 17) % 40;
         }
-        for (i, o) in old.iter().enumerate() {
-            if self.npcs.iter().any(|n| n.npc == o.npc) {
+        for o in &old {
+            if o.leaving || self.npcs.iter().any(|n| n.npc == o.npc) {
                 continue;
             }
-            let (Some(was), Some(is)) = (slot(&o.npc, before), slot(&o.npc, now)) else {
-                continue;
-            };
-            if was.map != self.map_id || is.map == self.map_id {
-                continue;
-            }
-            let Some(door) = self.door(content, &is.map) else {
+            let Some(door) = near
+                .get_or_insert_with(|| self.next_door(was, g, content))
+                .iter()
+                .find(|(_, _, _, now)| now.npcs.iter().any(|m| m.npc == o.npc))
+                .map(|(_, door, _, _)| *door)
+            else {
                 continue;
             };
             let Some(route) = self.route(content, (o.x, o.y), door, &[]) else {
                 continue;
             };
+            stagger += 1;
             self.npcs.push(NpcInst {
                 route,
                 leaving: true,
                 asleep: false,
                 bed: false,
                 goal: None,
+                step_anim: 0,
                 stuck: 0,
-                cooldown: 10 + (i as u32 * 7) % 40,
+                cooldown: 10 + (stagger * 17) % 40,
                 ..o.clone()
             });
         }
+    }
+
+    /// The drawn maps with a door to or from this one: their id, the door on this map, and
+    /// the map laid out for `was` and for `g`.
+    fn next_door(
+        &self,
+        was: &GameState,
+        g: &GameState,
+        content: &Content,
+    ) -> Vec<(String, (i32, i32), Field, Field)> {
+        let here = &content.map(&self.map_id).def;
+        let mut ids: Vec<&str> = here.warps.iter().map(|w| w.to.as_str()).collect();
+        if let Some(e) = &here.exit {
+            ids.push(&e.to);
+        }
+        for (id, m) in &content.maps {
+            let leads_here = m.def.warps.iter().any(|w| w.to == self.map_id)
+                || m.def.exit.as_ref().is_some_and(|e| e.to == self.map_id);
+            if leads_here {
+                ids.push(id);
+            }
+        }
+        ids.sort_unstable();
+        ids.dedup();
+        ids.into_iter()
+            .filter(|id| *id != self.map_id)
+            .filter(|id| {
+                content
+                    .maps
+                    .get(*id)
+                    .is_some_and(|m| m.def.generator.is_none())
+            })
+            .filter_map(|id| {
+                let door = self.door(content, id)?;
+                Some((
+                    id.to_string(),
+                    door,
+                    Field::enter(id, was, content),
+                    Field::enter(id, g, content),
+                ))
+            })
+            .collect()
     }
 
     /// Where someone going to (or coming from) the map `to` goes through on this map: this

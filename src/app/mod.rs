@@ -1019,7 +1019,15 @@ impl App {
         let phase = s.g.time.phase();
         if phase != s.phase {
             let before = std::mem::replace(&mut s.phase, phase);
-            s.field.change_phase(&s.g, content, before.label());
+            // The game a minute ago, if the clock only ticked over: then people walk to their
+            // new places. After a longer jump (a night at the inn) they are simply there.
+            let mut was = s.g.clone();
+            was.time = crate::game::GameTime(s.g.time.0.saturating_sub(1));
+            if was.time.phase() == before {
+                s.field.change_phase(&was, &s.g, content);
+            } else {
+                s.field.refresh(&s.g, content);
+            }
         }
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {

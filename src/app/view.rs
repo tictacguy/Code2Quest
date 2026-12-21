@@ -265,7 +265,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             });
         }
     }
-    for n in &f.npcs {
+    for n in f.npcs.iter().filter(|n| !n.behind) {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
