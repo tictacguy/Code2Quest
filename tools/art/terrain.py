@@ -9,17 +9,23 @@ P = 64
 
 # ---------- grass ----------
 def grass():
-    """128x128 (the largest ground the engine takes), so the light patches repeat only every
+    """128x128 (the largest ground the engine takes). The light and dark patches are small and
+    the darkest and lightest tones rare, so a wide meadow shows no large shape repeating every
     eight tiles; the noise is bent by another noise so they come in irregular shapes, never in
     rows."""
     G = 128
-    n = fbm(G, 11, ((64, .3), (32, .3), (16, .25), (8, .15)))
+    n = fbm(G, 11, ((32, .3), (16, .35), (8, .22), (4, .13)))
     wx, wy = fbm(G, 71, ((32, .6), (16, .4))), fbm(G, 73, ((32, .6), (16, .4)))
     g = grid(G, G)
     for y in range(G):
         for x in range(G):
-            v = n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
-            g[y][x] = ramp_pick(v, x, y, [0.36, 0.5, 0.64], 'IjjJ', 0.05)
+            v = n(x + (wx(x, y) - 0.5) * 20, y + (wy(x, y) - 0.5) * 20)
+            c = 'j'
+            if v < 0.4 and bayer(x, y) < (0.4 - v) * 2.4:
+                c = 'I'                                           # shade as a dither, never a blot
+            elif v > 0.6 and bayer(x, y) < (v - 0.6) * 2.4:
+                c = 'J'
+            g[y][x] = c
     r = random.Random(5)
     # tufts: little blades, darker than where they stand, a light tip
     darker = {'J': 'j', 'j': 'I', 'I': 'i'}
@@ -79,25 +85,32 @@ def path():
 
 # ---------- sand: pale with wind ripples ----------
 def sand():
-    n = fbm(P, 31, ((32, .5), (16, .3), (8, .2)))
-    g = grid(P, P)
-    for y in range(P):
-        for x in range(P):
-            g[y][x] = ramp_pick(n(x, y), x, y, [0.3, 0.6], 'eEf', 0.05)
-    # ripples: short wavy dashes of shade, seamless
+    """128x128, one tone almost everywhere: the variation is all small (grain, short ripples,
+    soft patches in a light dither), so a wide beach shows no checks or blots repeating."""
+    G = 128
+    n = fbm(G, 31, ((16, .45), (8, .35), (4, .2)))
+    broad = fbm(G, 37, ((32, .6), (16, .4)))
+    g = grid(G, G)
+    for y in range(G):
+        for x in range(G):
+            v = n(x, y) * 0.75 + broad(x, y) * 0.25
+            c = 'E'
+            if v < 0.36 and bayer(x, y) < (0.36 - v) * 2.2:
+                c = 'e'                                           # a damper patch, as a dither
+            elif v > 0.64 and bayer(x, y) < (v - 0.64) * 2.2:
+                c = 'f'                                           # a drier one
+            g[y][x] = c
     r = random.Random(3)
-    for _ in range(38):
-        x0, y0 = r.randrange(P), r.randrange(P)
-        L = r.randint(4, 8)
+    for _ in range(150):                                          # ripples: short wavy dashes
+        x0, y0 = r.randrange(G), r.randrange(G)
+        L = r.randint(3, 7)
         for i in range(L):
-            yy = y0 + round(math.sin(i * 0.8) * 0.8)
-            c = g[yy % P][(x0 + i) % P]
-            g[yy % P][(x0 + i) % P] = 'e'
-            if c == 'f' or c == 'E':
-                g[(yy - 1) % P][(x0 + i) % P] = 'f'
-    for _ in range(50):
-        x, y = r.randrange(P), r.randrange(P)
-        g[y][x] = r.choice('ef')
+            yy = y0 + round(math.sin(i * 0.9 + x0) * 0.7)
+            g[yy % G][(x0 + i) % G] = 'e'
+            g[(yy - 1) % G][(x0 + i) % G] = 'f'
+    for _ in range(260):                                          # grains
+        x, y = r.randrange(G), r.randrange(G)
+        g[y][x] = r.choice('eef')
     return g
 
 
@@ -175,6 +188,50 @@ def pond():
         for (gx, gy, _) in glints[:3]:
             g[(gy + 9) % P][(gx + 7 - f) % P] = 'd'          # a sparkle that blinks across
         frames.append((f'f{f}', g))
+    return frames
+
+
+def river():
+    """Fresh running water in the sea's own blue, a touch greener (a light dither of teal), so a
+    river meets the sea without a seam; streaks of current slide along and a few sparkles. Its
+    tile draws a bank of mud round it."""
+    depth = fbm(P, 53, ((32, .5), (16, .35), (8, .15)))
+    rs = random.Random(43)
+    streaks = [(rs.randrange(P), rs.randrange(P), rs.choice([4, 5, 6, 7])) for _ in range(18)]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        for y in range(P):
+            for x in range(P):
+                v = depth(x, y)
+                c = 'A'
+                if random.Random(x * 131 + y * 977 + 57).random() < 0.04:
+                    c = 't'                                       # the touch of green, scattered
+                elif v < 0.38 and bayer(x, y) < (0.38 - v) * 1.5:
+                    c = 'a'                                       # deeper water, as the sea's
+                g[y][x] = c
+        for (sx, sy, w) in streaks:
+            ox = sx + f * 2
+            for dx in range(w):
+                g[sy][(ox + dx) % P] = 'd' if 0 < dx < w - 1 else 'A'
+        for (sx, sy, _) in streaks[:4]:
+            g[(sy + 11) % P][(sx + 5 + f * 2) % P] = 'D'
+        frames.append((f'f{f}', g))
+    return frames
+
+
+def river_mouth():
+    """Where a river meets the sea: the river's own water, which is the sea's blue, with broken
+    water in it. Its tile lies above both with no bank, so it runs into each with no seam."""
+    rf = random.Random(61)
+    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5, 6])) for _ in range(14)]
+    frames = []
+    for f, (name, g) in enumerate(river()):
+        g = [r[:] for r in g]
+        for (fx, fy, w) in foam:
+            for dx in range(w):
+                g[fy][(fx + dx + f) % P] = 'W' if dx % 2 == 0 else 'D'
+        frames.append((name, g))
     return frames
 
 
@@ -263,7 +320,11 @@ def sprites():
         (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
                               'summer meadow grass, one 128x128 texture so no tile grid shows')),
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
-        (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
+        (TERRAIN, sprite_text('river', P, P, river(),
+                              'running fresh water for wide rivers, f0-f2: streaks of current slide along')),
+        (TERRAIN, sprite_text('river_mouth', P, P, river_mouth(),
+                              'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
+        (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
         (TERRAIN, sprite_text('field', P, P, [('base', field())],
