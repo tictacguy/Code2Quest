@@ -254,6 +254,18 @@ fn main() {
         Some("compose") => {
             let file = args.get(1).expect("compose SCENE.txt");
             let text = std::fs::read_to_string(file).expect("read scene");
+            // Ground sprites bigger than a tile are sampled by world pixel, as the game draws
+            // them, so a wide one does not repeat every tile.
+            let ground: std::collections::HashSet<String> =
+                code2quest::content::Content::load(&assets, &art)
+                    .map(|c| {
+                        c.tiles
+                            .iter()
+                            .filter(|t| t.layer == code2quest::content::Layer::Ground)
+                            .map(|t| t.sprite.clone())
+                            .collect()
+                    })
+                    .unwrap_or_default();
             let mut legend = std::collections::HashMap::new();
             let mut grid: Vec<Vec<char>> = Vec::new();
             let mut places = Vec::new();
@@ -362,6 +374,19 @@ fn main() {
                     let s = art
                         .sprite(name)
                         .unwrap_or_else(|| panic!("no sprite {name}"));
+                    if (s.width > 16 || s.height > 16) && ground.contains(name) {
+                        let f = s.frame_or_first(frame);
+                        for py in 0..16 {
+                            for px in 0..16 {
+                                let (wx, wy) = (x * 16 + px, y * 16 + py);
+                                let i = (wy % s.height) * s.width + wx % s.width;
+                                if let Some(p) = f.pixels[i] {
+                                    canvas.set(wx as i32, wy as i32, palette.colors[p as usize]);
+                                }
+                            }
+                        }
+                        continue;
+                    }
                     canvas.draw(
                         palette,
                         s,
