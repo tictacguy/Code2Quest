@@ -2128,7 +2128,7 @@ def depart():
     return layers, sprites
 
 
-MORNING = 'BBcccCC5'
+MORNING = 'BBccCCC55'
 
 
 def arrival():
@@ -2153,6 +2153,12 @@ def arrival():
     sea = sea_frames(SW, SEA_H, 3, 5)
     cl = grid(SW, 60)
     clouds(cl, 4, 50, 41)
+    for y in range(len(cl)):                                          # their undersides warm on the sun's side
+        for x in range(SW):
+            warm = 1 - x / 250
+            if cl[y][x] != '.' and warm > 0 and (y + 1 >= len(cl) or cl[y + 1][x] == '.' or cl[y][x] == '4'):
+                if bayer(x, y) < warm * 1.3:
+                    cl[y][x] = '6' if bayer(x, y) < warm * 0.7 else 'q'
     haze = grid(SW, SH)                                               # the morning haze on the water, in streaks
     hn = PNoise(SW, 24, 61)
     for y in range(hz, hz + 16):
@@ -2168,12 +2174,14 @@ def arrival():
     land = grid(SW, SH)
     def shore(x):                                                     # the waterline running away from us
         return int(158 - x * 0.3) if x < 230 else hz + 1
-    def dune(x):
-        return int(hz - 12 - (x - 230) * 0.16 + 4 * math.sin(x / 17)) if x >= 222 else SH
+    def dune(x):                                                      # its end runs down to the water's edge
+        if x < 190:
+            return SH
+        return int(hz - 12 - (x - 230) * 0.16 + 4 * math.sin(x / 17) + max(0, 236 - x) * 0.62)
     r = random.Random(12)
     for x in range(SW):
         sy, dy = shore(x), dune(x)
-        face = dune(x - 2) - dune(x + 2)                              # > 0: the dune rises to the right, toward the sun
+        face = max(-3, min(3, dune(x - 2) - dune(x + 2)))     # > 0: the dune rises to the right, toward the sun
         for y in range(min(dy, hz), SH):
             v = speck(x, y, 4)
             if y < sy and y < dy:
@@ -2195,10 +2203,10 @@ def arrival():
                     c = 'f'
                 if k > 24 and bayer(x, y) < (30 - k) / 12:
                     c = 'Z'                                           # its foot, a little in its own shade
-            elif sy <= y < sy + 4 and x < 222:
+            elif sy <= y < sy + 4 and dy > sy:
                 c = 'X' if bayer(x, y) < 1 - (y - sy) / 5 else 'Z'    # wet sand by the water
             land[y][x] = c
-        if x >= 222:
+        if x >= 214:
             for k in range(3):
                 put(land, x, dy + k, 'h' if k == 0 or speck(x, k, 3) > 0.5 else 'G')   # marram on the crest
     for k in range(110):                                              # wind ripples, the lit side to the sun
@@ -2266,7 +2274,7 @@ def arrival():
         for k in range(6):
             shadow(x + 4 + k, y + 2)
     cx, feet = 172, 194                                               # where he stands
-    prints = [(112 + i * 6.2, 171 + i * 2.2 + (2 if i % 2 else -1)) for i in range(9)]
+    prints = [(112 + i * 6.2, 163 + i * 3.3 + (2 if i % 2 else -1)) for i in range(9)]
     for px, py in prints:                                             # his steps from the boat
         px, py = int(px), int(py)
         stamp(land, px - 1, py - 1, ['.ff..', 'zzXf.', '.zXXf', '..ff.'])   # a hollow: its wall toward the sun in shade
@@ -2278,7 +2286,7 @@ def arrival():
             shadow(int(sxp), int(feet + t * 9 + dx * 0.5), 2 if abs(dx) < half - 1 else 1)
 
     boat = grid(SW, SH)                                               # his boat, pulled up, the sand heaped on it
-    cols = hull(boat, -40, 188, 156, depth=30, slope=-0.1, sun=-1, inside=9)
+    cols = hull(boat, -40, 178, 156, depth=30, slope=-0.1, sun=-1, inside=9)
     boat = film.ink(boat, 'K')
     for x, (t, b) in cols.items():
         heap = max(b - 8 - int(3 * math.sin(x / 9)) - (4 if x < 40 else 0), t + (b - t) * 2 // 3)
@@ -2341,6 +2349,11 @@ def arrival():
         reach = (0, 2, 4, 2)[f]
         for x in range(230):
             sy = shore(x)
+            if dune(x) <= sy:                                         # where the dune's end meets the sea
+                dy = dune(x)
+                put(sg, x, dy - 1 + reach // 2, 'W' if speck(x, f, 3) > 0.35 else 'D')
+                put(sg, x, dy - 2 + reach // 2, 'd')
+                continue
             for y in range(sy - 3, sy + reach):
                 put(sg, x, y, 'd' if bayer(x, y) < 0.5 else 'A')
             put(sg, x, sy + reach, 'W' if speck(x, f, 3) > 0.3 else 'D')

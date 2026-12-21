@@ -464,12 +464,12 @@ y = 45
 
 [[frame.layer]]
 sprite = "story_arrival_surf"
-y = 86
+y = 77
 frame_ms = 450
 
 [[frame.layer]]
 sprite = "story_arrival_bow"
-y = 133
+y = 123
 
 [[frame.layer]]
 sprite = "story_arrival_hero"
