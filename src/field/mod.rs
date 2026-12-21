@@ -609,7 +609,7 @@ impl Field {
                 .get(id)
                 .and_then(|d| d.schedule.iter().find(|s| s.time == time))
         };
-        let hero = (g.x, g.y);
+        let hero = (g.map == self.map_id).then_some((g.x, g.y));
         for i in 0..self.npcs.len() {
             let n = &self.npcs[i];
             if n.leaving || !n.route.is_empty() {
@@ -633,7 +633,7 @@ impl Field {
                     None => continue,
                 }
             };
-            if start == n.home || start == hero || self.npc_at(start.0, start.1).is_some() {
+            if start == n.home || Some(start) == hero || self.npc_at(start.0, start.1).is_some() {
                 continue;
             }
             let Some(route) = self.route(content, start, n.home, &[]) else {
@@ -681,30 +681,34 @@ impl Field {
     }
 
     /// Where someone going to (or coming from) the map `to` goes through on this map: this
-    /// map's warp to it, or else where that map's warp or exit leads in here.
+    /// map's warp to it, or else where that map's warp or exit leads in here, and from there
+    /// the doorstep on the edge of the map next to it, if there is one to stand on.
     fn door(&self, content: &Content, to: &str) -> Option<(i32, i32)> {
         let here = content.map(&self.map_id);
-        here.def
+        if let Some(w) = here.def.warps.iter().find(|w| w.to == to) {
+            return self.tile(w.at.0, w.at.1).is_some().then_some(w.at);
+        }
+        let there = &content.maps.get(to)?.def;
+        let arrive = there
             .warps
             .iter()
-            .find(|w| w.to == to)
-            .map(|w| w.at)
+            .find(|w| w.to == self.map_id)
+            .map(|w| w.pos)
             .or_else(|| {
-                let there = &content.maps.get(to)?.def;
                 there
-                    .warps
-                    .iter()
-                    .find(|w| w.to == self.map_id)
-                    .map(|w| w.pos)
-                    .or_else(|| {
-                        there
-                            .exit
-                            .as_ref()
-                            .filter(|e| e.to == self.map_id)
-                            .map(|e| e.pos)
-                    })
+                    .exit
+                    .as_ref()
+                    .filter(|e| e.to == self.map_id)
+                    .map(|e| e.pos)
             })
-            .filter(|&(x, y)| self.tile(x, y).is_some())
+            .filter(|&(x, y)| self.tile(x, y).is_some())?;
+        let edge =
+            |(x, y): (i32, i32)| x == 0 || y == 0 || x == self.width - 1 || y == self.height - 1;
+        let doorstep = [Dir::Down, Dir::Up, Dir::Left, Dir::Right]
+            .into_iter()
+            .map(|d| (arrive.0 + d.delta().0, arrive.1 + d.delta().1))
+            .find(|&(x, y)| edge((x, y)) && self.tile(x, y).is_some_and(|t| content.tile(t).walk));
+        Some(doorstep.unwrap_or(arrive))
     }
 
     /// The shortest walk from `from` to `to` for a person, the tiles after `from` in order:
