@@ -1370,8 +1370,9 @@ def bedroom():
             for x in range(240, 318):
                 g[y][x] = '4'
         film.blob(g, 288, 136, 32, 14, '444')                         # the pillow, soft
-        film.blob(g, 248, 142 - b, 13, 8, 'www')                      # his shoulder and back, in pyjamas
-        film.capsule(g, (256, 136 - b), (264, 130), 3.6, 3.4, 'kkk')  # the nape of his neck, up to the pillow
+        film.blob(g, 248, 142 - b, 12, 7.5, 'www')                    # his shoulder and back, in pyjamas
+        film.capsule(g, (256, 136 - b), (259, 133), 2.8, 2.6, 'kkk')  # a strip of neck above the collar
+        film.capsule(g, (250, 137 - b), (257, 135 - b), 1.2, 1.2, 'WWW')   # the pyjama collar
         for x in range(54, 246):                                      # the quilt, in squares, up under his arm
             t = top_of(x, b)
             for y in range(t, fe + 1):
@@ -1388,9 +1389,9 @@ def bedroom():
                     g[y][x] = 'm'                                     # the quilting stitches
         for x in range(52, 318):
             g[hem - 3][x] = 'u'; g[hem - 4][x] = 'u'
-        film.blob(g, 271, 125 + b, 10, 9, 'nnn')                      # the back of his head, on the pillow
+        film.blob(g, 267, 127 + b, 10.5, 9.5, 'nnn')                 # the back of his head, a child's, on the pillow
         for dx, dy, rx, ry in ((-6, -5, 5, 4), (1, -7, 6, 4), (6, -3, 4, 4)):
-            film.blob(g, 271 + dx, 125 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
+            film.blob(g, 267 + dx, 127 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
         mask = [r[:] for r in g]
         g = against_sun(g, lx, {'B': ('B', 'b'), 'P': ('P', 'p'), 'b': ('b', 'b'), 'p': ('p', 'p'),
                                 '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K'),
@@ -1410,9 +1411,9 @@ def bedroom():
                 edge = any(amask[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
                 g[y][x] = 'X' if edge and under in 'wxWsk' else arm[y][x]   # an edge where it lies on him
                 mask[y][x] = amask[y][x]
-        for y in range(110, 136):                                     # strands catching the moon
-            for x in range(261, 285):
-                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 269) > (y - 124 - b) * -0.5:
+        for y in range(110, 140):                                     # strands catching the moon
+            for x in range(255, 281):
+                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 265) > (y - 127 - b) * -0.5:
                     g[y][x] = 'U'
         for y in range(110, fe + 1):                                  # the moonlight fallen through the panes
             for x in range(120, 318):
