@@ -2135,24 +2135,52 @@ impl Menu {
             area.height.saturating_sub(1),
         );
         let scene = app.ctx.art.scene_palette(f.biome.as_deref());
-        // One pixel block per tile, scaled up to fit.
-        let k = ((area.width as i32 / f.width.max(1))
-            .min(area.height as i32 * 2 / f.height.max(1)))
-        .clamp(1, 4);
-        let mut c = Canvas::new(area.width as usize, area.height as usize * 2, INK);
-        let ox = (area.width as i32 - f.width * k) / 2;
-        let oy = (area.height as i32 * 2 - f.height * k) / 2;
-        for y in 0..f.height {
-            for x in 0..f.width {
-                let Some(idx) = f.tile(x, y) else { continue };
-                let col = scene.named(&content.tile(idx).color);
-                c.fill_rect(ox + x * k, oy + y * k, k, k, col);
+        let colour = |x: i32, y: i32| f.tile(x, y).map(|i| scene.named(&content.tile(i).color));
+        // The whole map, a pixel to a tile, at the largest whole zoom the page allows. A map
+        // too large even at one device pixel a tile shrinks instead: each pixel stands for a
+        // square of tiles and takes the colour most of them have.
+        let (cw, ch) = app.surface.cell();
+        let (aw, ah) = (
+            (u32::from(area.width) * cw).max(1),
+            (u32::from(area.height) * ch).max(1),
+        );
+        let (fw, fh) = (f.width.max(1) as u32, f.height.max(1) as u32);
+        let n = fw.div_ceil(aw).max(fh.div_ceil(ah)).max(1);
+        let (mw, mh) = (fw.div_ceil(n), fh.div_ceil(n));
+        let zoom = (aw / mw).min(ah / mh).max(1);
+        let (n, mw, mh) = (n as i32, mw as i32, mh as i32);
+        let (pw, ph) = ((aw / zoom) as i32, (ah / zoom) as i32);
+        let mut c = Canvas::new(pw as usize, ph as usize, INK);
+        let (ox, oy) = ((pw - mw) / 2, (ph - mh) / 2);
+        for my in 0..mh {
+            for mx in 0..mw {
+                let mut seen: Vec<(Rgb, u32)> = Vec::new();
+                for y in my * n..(my * n + n).min(f.height) {
+                    for x in mx * n..(mx * n + n).min(f.width) {
+                        if let Some(col) = colour(x, y) {
+                            match seen.iter_mut().find(|(c, _)| *c == col) {
+                                Some((_, k)) => *k += 1,
+                                None => seen.push((col, 1)),
+                            }
+                        }
+                    }
+                }
+                if let Some((col, _)) = seen.iter().max_by_key(|(_, k)| *k) {
+                    c.set(ox + mx, oy + my, *col);
+                }
             }
         }
+        // The party, blinking: a light square about a dozen device pixels across, ringed
+        // dark when it covers more than one tile.
         if (app.frame / 10).is_multiple_of(2) {
-            c.fill_rect(ox + s.g.x * k, oy + s.g.y * k, k, k, Rgb(0xfb, 0xf6, 0xe9));
+            let m = (12 / zoom as i32).max(1) | 1;
+            let (hx, hy) = (ox + s.g.x / n - m / 2, oy + s.g.y / n - m / 2);
+            if m > 1 {
+                c.fill_rect(hx - 1, hy - 1, m + 2, m + 2, INK);
+            }
+            c.fill_rect(hx, hy, m, m, Rgb(0xfb, 0xf6, 0xe9));
         }
-        app.surface.paint_small(buf, area, &c);
+        app.surface.paint_at(buf, area, zoom, &c);
     }
 
     fn draw_save(&self, app: &App, buf: &mut Buffer, area: Rect) {
