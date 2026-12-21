@@ -650,7 +650,11 @@ const STORY_W: i32 = 384;
 const STORY_H: i32 = 216;
 
 /// The frame of a layer's cycle `t` ms in, as the title picks it.
-fn story_frame_at<'a>(sp: &'a code2quest::render::Sprite, l: &'a code2quest::render::title::Layer, t: u64) -> &'a str {
+fn story_frame_at<'a>(
+    sp: &'a code2quest::render::Sprite,
+    l: &'a code2quest::render::title::Layer,
+    t: u64,
+) -> &'a str {
     let names: Vec<&str> = if l.frames.is_empty() {
         sp.frames.iter().map(|f| f.name.as_str()).collect()
     } else {
@@ -712,11 +716,20 @@ fn story(args: &[String], art: &Art) {
     let zoom = (h / STORY_H).max(1);
     let (cw, ch) = (w / zoom, h / zoom);
     let t0: u64 = arg(args, "--t").and_then(|s| s.parse().ok()).unwrap_or(0);
-    let count: u64 = arg(args, "--frames").and_then(|s| s.parse().ok()).unwrap_or(1);
-    let fps: u64 = arg(args, "--fps").and_then(|s| s.parse().ok()).unwrap_or(30).max(1);
+    let count: u64 = arg(args, "--frames")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1);
+    let fps: u64 = arg(args, "--fps")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(30)
+        .max(1);
     let out = PathBuf::from(arg(args, "--out").unwrap_or_else(|| "target/art/story".into()));
     std::fs::create_dir_all(&out).expect("create output folder");
-    for f in def.frames.iter().filter(|f| which == "all" || f.id == which) {
+    for f in def
+        .frames
+        .iter()
+        .filter(|f| which == "all" || f.id == which)
+    {
         for n in 0..count {
             let t = t0 + n * 1000 / fps;
             let mut c = Canvas::new(cw as usize, ch as usize, art.color("ink"));
