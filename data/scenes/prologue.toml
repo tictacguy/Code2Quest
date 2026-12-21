@@ -2,9 +2,9 @@
 # and the boat. In scenes a node without `speaker` is narration. Requests (warp, scene,
 # battle...) run in order when the scene ends.
 # Frames (`frame`, from assets/story.toml) hold for every line of their node, so a node that
-# moves the pictures on has one line and leads to the next with `go`. `portrait` shows the
-# speaker large. `create:name`, `create:look` and `create:class` ask the player, inside the
-# frames, for the hero's name, look and temperament.
+# moves the pictures on has one line and leads to the next with `go`. `create:name`,
+# `create:look` and `create:class` ask the player, inside the frames, for the hero's name, look
+# and temperament.
 
 # --- The opening: a birth, a childhood, the beach, Gran's warning, and the date. ---------------
 
@@ -15,6 +15,9 @@ start = "a"
 [scene.nodes.a]
 frame = "st1_birth"
 say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
+# Only a new game: on the island the clock waits for bedtime and the hero wears plain clothes
+# until Grandpa's wardrobe (data/start.toml). A save from before the island has neither flag.
+do = ["set:clock_still", "set:plain_clothes"]
 go = "b"
 
 [scene.nodes.b]
@@ -195,7 +198,7 @@ say = [[
   "The wardrobe opens with a groan. Inside, folded with care, are Grandpa's travelling clothes.",
   "They fit you as if they had been waiting.",
 ]]
-do = ["set:grandpa_clothes"]
+do = ["set:grandpa_clothes", "clear:plain_clothes"]
 
 [[scene]]
 id = "alone"

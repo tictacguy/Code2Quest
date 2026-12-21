@@ -8,7 +8,8 @@ items = ["herb", "herb", "herb"]
 # Day 1 of Bloom, 05:00 (dawn): the second season of the calendar, so this is day 29 counted from
 # the start.
 minute = 40620
-# The clock stands still until Gran sends the hero to bed; the party wears plain clothes
-# until Grandpa's wardrobe is opened.
-clock = "flag:bedtime"
-outfits = "flag:grandpa_clothes"
+# The clock stands still until Gran sends the hero to bed, and the party wears plain clothes
+# until Grandpa's wardrobe is opened. The opening sets both flags and the story clears them,
+# so a save from before the island (0.1.2), which has neither, keeps its clock and clothes.
+clock = "!flag:clock_still"
+outfits = "!flag:plain_clothes"

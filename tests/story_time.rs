@@ -105,6 +105,12 @@ fn check_reports_a_bad_condition_or_hour() {
             .map(|(p, t)| {
                 let t = match p {
                     "data/start.toml" => {
+                        // In place of the start's own clock and outfits.
+                        let t: String = t
+                            .lines()
+                            .filter(|l| !l.starts_with("clock =") && !l.starts_with("outfits ="))
+                            .map(|l| format!("{l}\n"))
+                            .collect();
                         format!("{t}\nclock = \"flag:\"\noutfits = \"quest:nowhere=done\"\n")
                     }
                     _ if p.starts_with("data/scenes/") => t.replacen(from, to, 1),

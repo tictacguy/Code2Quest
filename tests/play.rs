@@ -63,6 +63,9 @@ fn settle(app: &mut App) {
             "explore" => {}
             // Dialogue moves on, and a random encounter is fought with the first command.
             "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
+            // The opening asks for the hero inside its frames: every default, and the name
+            // field takes typed text, so it needs a real Enter key.
+            "create" => app.key(KeyEvent::from(KeyCode::Enter)),
             other => panic!("unexpected screen while settling: {other}"),
         }
         ticks(app, 4);
@@ -255,6 +258,23 @@ fn leave_by(app: &mut App, edge: (i32, i32), d: Act) {
     settle(app);
 }
 
+/// Game minutes since day 1.
+fn minute(app: &App) -> u64 {
+    app.session.as_ref().unwrap().g.time.0
+}
+
+/// Whether the hero still wears the plain sprite rather than their class's clothes.
+fn plain(app: &App) -> bool {
+    app.session.as_ref().unwrap().g.party[0].sprite == code2quest::content::HERO_SPRITE
+}
+
+/// Whether game time moves while the party stands on the map.
+fn clock_runs(app: &mut App) -> bool {
+    let before = minute(app);
+    ticks(app, 600);
+    minute(app) > before
+}
+
 fn flag(app: &App, f: &str) -> bool {
     app.session.as_ref().unwrap().g.flags.contains(f)
 }
@@ -290,6 +310,7 @@ fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "gran");
     assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
+    assert!(clock_runs(app), "the clock runs from bedtime");
 
     enter(app, "lighthouse_upstairs");
     use_at(app, (2, 2));
@@ -303,6 +324,7 @@ fn the_island_day(app: &mut App) {
     walk_to(app, &[(15, 6)]);
     settle(app);
     assert!(flag(app, "take_boat"));
+    assert!(!plain(app), "Grandpa's clothes");
 }
 
 #[test]
@@ -311,24 +333,18 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     let mut app = boot(&dir);
     assert_eq!(top(&app), "title");
 
-    // A new hero, taking every default the creation screen offers.
-    let c = title::Create::new(&app);
-    app.stack = vec![Mode::Create(Box::new(c))];
-    // The name field takes typed text, so it needs a real Enter key.
-    app.key(KeyEvent::from(KeyCode::Enter));
-    for _ in 0..40 {
-        if top(&app) != "create" {
-            break;
-        }
-        app.press(Act::Confirm);
-        ticks(&mut app, 2);
-    }
-    assert_ne!(top(&app), "create", "creation finishes");
+    // A new game from the title: the opening makes the hero inside its frames, taking every
+    // default the creator offers.
+    app.press(Act::Confirm);
     settle(&mut app);
+    assert_ne!(top(&app), "create", "creation finishes");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Gran taught the three runes in the opening frames.
+    // Gran taught the three runes in the opening frames. On the island the clock waits for
+    // bedtime, and the hero wears plain clothes until Grandpa's wardrobe.
     assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
+    assert!(!clock_runs(&mut app), "the clock waits for bedtime");
+    assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (2, 2));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
@@ -500,22 +516,17 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"
         );
+        // Saved before the island's flags existed: its clock runs and it keeps its clothes.
+        assert!(!plain(&app), "a save keeps its class's clothes");
+        assert!(clock_runs(&mut app), "a save's clock runs");
         the_island_day(&mut app);
     }
 }
 
 fn new_game(dir: &TempDir) -> App {
     let mut app = boot(dir);
-    let c = title::Create::new(&app);
-    app.stack = vec![Mode::Create(Box::new(c))];
-    app.key(KeyEvent::from(KeyCode::Enter));
-    for _ in 0..40 {
-        if top(&app) != "create" {
-            break;
-        }
-        app.press(Act::Confirm);
-        ticks(&mut app, 2);
-    }
+    assert_eq!(top(&app), "title");
+    app.press(Act::Confirm);
     settle(&mut app);
     app
 }

@@ -50,7 +50,7 @@ say = [[
   "Tomorrow will be an ordinary day. They always are, here. That's the point of here.",
 ]]
 # The same safety net as `first`, for a save that comes to Gran only at the end of the day.
-do = ["set:talked_gran", "set:bedtime", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+do = ["set:talked_gran", "set:bedtime", "clear:clock_still", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
 [npc.nodes.fallen]
 say = [[

@@ -5,6 +5,7 @@
 use code2quest::app::talk::{PAGE_CHARS, PAGE_LINES, pages};
 use code2quest::app::{App, Ctx, Mode, demo};
 use code2quest::input::Act;
+use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::render::surface::HOLE;
 
 const LONG: &str = "The river was higher than anyone could remember, and the miller swore \
@@ -105,7 +106,9 @@ fn enter_until_closed(app: &mut App, limit: usize) -> Option<usize> {
         if !app.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
             return Some(n);
         }
-        app.press(Act::Confirm);
+        // The key itself: a name asked inside the opening takes typed text, and only Enter
+        // closes it.
+        app.key(KeyEvent::from(KeyCode::Enter));
         for _ in 0..3 {
             app.tick();
         }
