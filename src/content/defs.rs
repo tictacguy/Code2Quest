@@ -590,6 +590,10 @@ pub struct ItemDef {
     pub requires: Stats,
     #[serde(default)]
     pub regen: i32,
+    /// A key item that makes the game run this many times faster while the hasten key is
+    /// held (an hourglass). 0: none.
+    #[serde(default)]
+    pub hasten: u32,
     #[serde(default, rename = "use")]
     pub use_effect: Option<ItemUse>,
 }

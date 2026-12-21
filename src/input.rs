@@ -26,9 +26,11 @@ pub enum Act {
     Bestiary,
     Save,
     Help,
+    /// Held down, with an hourglass in the bag: the game runs faster.
+    Hasten,
 }
 
-const ORDER: [(Act, &str); 16] = [
+const ORDER: [(Act, &str); 17] = [
     (Act::Up, "up"),
     (Act::Down, "down"),
     (Act::Left, "left"),
@@ -45,7 +47,11 @@ const ORDER: [(Act, &str); 16] = [
     (Act::Bestiary, "bestiary"),
     (Act::Save, "save"),
     (Act::Help, "help"),
+    (Act::Hasten, "hasten"),
 ];
+
+/// How many actions there are.
+pub const ACTS: usize = ORDER.len();
 
 impl Act {
     /// Every action, in the order of `keybindings.toml`.
