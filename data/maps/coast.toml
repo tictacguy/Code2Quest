@@ -9,7 +9,7 @@ name = "The Coast"
 kind = "town"
 region = "Thornwick Vale"
 music = "vale"
-exit = { at = [0, 0], to = "vale", pos = [6, 16] }
+exit = { at = [0, 0], to = "vale", pos = [22, 100] }
 
 grid = '''
 ~~~~~~~~~~~~&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&

@@ -5,8 +5,9 @@ region = "Valle di Thornwick"
 
 [[signs]]
 text = [
-  "Nord: Thornwick, il ponte sul fiume e le vecchie rovine.",
-  "Ovest: l'approdo del traghetto e le colline del sud. Attenti ai goblin.",
+  "Nord-est: Thornwick, il ponte sul fiume e le vecchie rovine.",
+  "Ovest: la Costa. Nord-ovest: l'approdo del traghetto, chiuso.",
+  "Sud: il tempietto lungo la strada e le colline del sud. Attenti ai goblin.",
   "Est: la torre di guardia. Oltre, solo montagne.",
 ]
 
@@ -15,3 +16,35 @@ text = [
   "La vecchia torre di guardia. Metà dei gradini è crollata e in cima fanno il nido i beccorame.",
   "Qualcuno ha inciso delle parole sullo stipite: LA PIETRA COL MUSCHIO SI SPOSTA SE GLIELO CHIEDI CON GARBO. Sotto, con un'altra grafia: O SE SEI FORTE.",
 ]
+
+[[zones]]
+id = "fields"
+name = "I campi di Thornwick"
+
+[[zones]]
+id = "heath"
+name = "La brughiera a ovest"
+
+[[zones]]
+id = "ruins"
+name = "Il colle delle rovine"
+
+[[zones]]
+id = "north"
+name = "I boschi del nord"
+
+[[zones]]
+id = "marsh"
+name = "La palude"
+
+[[zones]]
+id = "hills"
+name = "Le colline del sud"
+
+[[zones]]
+id = "hollow_road"
+name = "La strada del Bosco Cavo"
+
+[[zones]]
+id = "east"
+name = "La pianura a est"
