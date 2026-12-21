@@ -7,7 +7,7 @@
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
 Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, thornwick, banners, scenes, bridges, buildings, houses,
-saltmere, scarps, coast, story (assets/story.toml and the story frames). Standard library only.
+saltmere, scarps, coast, story (assets/story.toml and the story frames), vale. Standard library only.
 """
 import os
 import sys
@@ -27,6 +27,7 @@ import objects
 import people
 import saltmere
 import scarps
+import vale
 import scenes
 import story
 import terrain
@@ -36,7 +37,7 @@ import wilds
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
-          'saltmere': saltmere, 'scarps': scarps, 'coast': coast, 'story': story}
+          'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story}
 
 
 def generated(groups):
