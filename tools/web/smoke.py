@@ -138,6 +138,55 @@ def start_chrome():
              f"Its last output: {last or 'none'}")
 
 
+# The page's tick pacer, fed two minutes of made-up refresh times with jitter. Near 30, 60 or
+# 120 Hz every picture stays up for the same number of refreshes and no refresh runs two
+# ticks, except within a tick of a refresh that was really missed; at 144 Hz it falls
+# back to the clock. Either way the game keeps its 30 ticks a second. Returns what went
+# wrong, empty when nothing did.
+PACING_CHECK = """(() => {
+  if (typeof window.__c2q.pacer !== "function") {
+    return "the page has no pacer";
+  }
+  const wrong = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (const [hz, jitter, every] of [[29.97, 0.2, 1], [30, 0.2, 1], [59.94, 0.1, 2], [60, 0.1, 2],
+                                     [60.05, 0.3, 2], [119.88, 0.2, 4], [120, 0.1, 4],
+                                     [144, 0.1, 0]]) {
+    for (const missed of [false, true]) {
+      const due = window.__c2q.pacer(0);
+      const count = Math.round(hz * 120);
+      const at = [];
+      const gap = count >> 1;
+      let ticks = 0;
+      for (let i = 1; i < count; i++) {
+        if (missed && i === gap) {
+          continue;
+        }
+        const n = due(i * 1000 / hz + (rnd() * 2 - 1) * jitter);
+        if (n > (missed && i === gap + 1 ? 2 : 1)) {
+          wrong.push(`${hz} Hz: ${n} ticks at refresh ${i}`);
+        }
+        if (n > 0) {
+          at.push(i);
+        }
+        ticks += n;
+      }
+      const odd = every ? at.filter((i, k) => k > 0 && i > hz && i - at[k - 1] !== every
+                                    && !(missed && i > gap && i <= gap + every)).length : 0;
+      if (odd) {
+        wrong.push(`${hz} Hz${missed ? " with a missed refresh" : ""}: ${odd} pictures not up for ${every} refreshes`);
+      }
+      const rate = ticks / ((count - 1) / hz);
+      if (Math.abs(rate - 30) > 0.6) {
+        wrong.push(`${hz} Hz: ${rate.toFixed(2)} ticks a second`);
+      }
+    }
+  }
+  return wrong.join("; ");
+})()"""
+
+
 def main():
     site = sys.argv[1] if len(sys.argv) > 1 else "target/site"
 
@@ -191,6 +240,9 @@ def main():
                 break
         if not first:
             problems.append("no frame within 15 seconds")
+        pacing = js(PACING_CHECK)
+        if pacing:
+            problems.append(f"tick pacing: {pacing}")
         if js("document.getElementById('banner').hidden") is not False:
             problems.append("the note about saving is not shown")
         js("document.getElementById('banner-close').click()")
