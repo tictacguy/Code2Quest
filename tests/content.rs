@@ -1617,11 +1617,19 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
             let t = c.tile(m.tile_at(x, y).unwrap());
             if t.wall_shadow && t.walk {
                 doors += 1;
-                assert!(shut.contains(&(x, y)), "the door of the {} at {:?}", t.id, (x, y));
+                assert!(
+                    shut.contains(&(x, y)),
+                    "the door of the {} at {:?}",
+                    t.id,
+                    (x, y)
+                );
             }
         }
     }
-    assert!(doors > m.def.warps.len(), "houses without rooms as well: {doors} doors");
+    assert!(
+        doors > m.def.warps.len(),
+        "houses without rooms as well: {doors} doors"
+    );
     let beside = |set: &BTreeSet<(i32, i32)>, (x, y): (i32, i32)| {
         [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
             .iter()
