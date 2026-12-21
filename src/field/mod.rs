@@ -29,6 +29,15 @@ pub struct NpcInst {
     pub rest: Dir,
     /// Asleep at their spot (a schedule slot with `pose = "sleep"`).
     pub asleep: bool,
+    /// The tiles still to walk, the next first, on the way to a new spot or out of a door
+    /// when the time of day changed. Empty the rest of the time.
+    pub route: Vec<(i32, i32)>,
+    /// On the way out: they go through the door at the end of their route.
+    pub leaving: bool,
+    /// They lie down when they get to the end of their route.
+    pub bed: bool,
+    /// Frames they have waited for someone in their way, to find another way after a while.
+    pub stuck: u32,
 }
 
 #[derive(Clone, Debug)]
@@ -239,10 +248,23 @@ impl Field {
                 goal: None,
                 rest: placed_facing(p),
                 asleep: false,
+                route: Vec::new(),
+                leaving: false,
+                bed: false,
+                stuck: 0,
             }));
         }
-        // Whoever this time of day has in bed at their spot lies still there.
-        for n in &mut npcs {
+        // Whoever is on the way out of a door keeps going.
+        let leaving: Vec<NpcInst> = self
+            .npcs
+            .iter()
+            .filter(|n| n.leaving && !npcs.iter().any(|o: &NpcInst| o.npc == n.npc))
+            .cloned()
+            .collect();
+        npcs.extend(leaving);
+        // Whoever this time of day has in bed at their spot lies still there, once they get
+        // there.
+        for n in npcs.iter_mut().filter(|n| n.route.is_empty()) {
             n.asleep = !story.contains_key(n.npc.as_str())
                 && content.npcs.get(&n.npc).is_some_and(|d| {
                     d.schedule.iter().any(|s| {
@@ -488,6 +510,10 @@ impl Field {
                 n.cooldown -= 1;
                 continue;
             }
+            if !n.route.is_empty() {
+                self.walk_route(i, player, content);
+                continue;
+            }
             if n.wander == 0 {
                 // At work: a glance to one side, then back to the work for a good while.
                 if n.facing == n.rest {
@@ -559,6 +585,231 @@ impl Field {
                 n.goal = None;
                 n.cooldown = 60 + rng.below(90);
             }
+        }
+        // Through the door: gone to the other map.
+        self.npcs
+            .retain(|n| !(n.leaving && n.route.is_empty() && n.step_anim == 0));
+    }
+
+    /// The time of day turned from `before`: instead of jumping to their new places, the
+    /// people on this map walk there. Those going to another map walk out of the door to it,
+    /// and those coming from one walk in from the door they come through. Whoever finds no
+    /// way is moved at once, as before. The ways are found here, once, not every frame.
+    pub fn change_phase(&mut self, g: &GameState, content: &Content, before: &str) {
+        let old = std::mem::take(&mut self.npcs);
+        self.npcs = old.clone();
+        self.refresh(g, content);
+        if self.floor.is_some() {
+            return;
+        }
+        let now = g.time.phase().label();
+        let slot = |id: &str, time: &str| {
+            content
+                .npcs
+                .get(id)
+                .and_then(|d| d.schedule.iter().find(|s| s.time == time))
+        };
+        let hero = (g.x, g.y);
+        for i in 0..self.npcs.len() {
+            let n = &self.npcs[i];
+            if n.leaving || !n.route.is_empty() {
+                continue;
+            }
+            let (Some(was), Some(is)) = (slot(&n.npc, before), slot(&n.npc, now)) else {
+                continue;
+            };
+            // Only those this time of day sends to a spot here; a story spot holds them.
+            if is.map != self.map_id || is.at != n.home {
+                continue;
+            }
+            let start = if was.map == self.map_id {
+                match old.iter().find(|o| o.npc == n.npc) {
+                    Some(o) => (o.x, o.y),
+                    None => continue,
+                }
+            } else {
+                match self.door(content, &was.map) {
+                    Some(d) => d,
+                    None => continue,
+                }
+            };
+            if start == n.home || start == hero || self.npc_at(start.0, start.1).is_some() {
+                continue;
+            }
+            let Some(route) = self.route(content, start, n.home, &[]) else {
+                continue;
+            };
+            let facing = old.iter().find(|o| o.npc == n.npc).map(|o| o.facing);
+            let n = &mut self.npcs[i];
+            (n.x, n.y) = start;
+            n.facing = facing.unwrap_or(n.facing);
+            n.route = route;
+            n.bed = n.asleep;
+            n.asleep = false;
+            n.goal = None;
+            n.step_anim = 0;
+            n.stuck = 0;
+            n.cooldown = 10 + (i as u32 * 7) % 40;
+        }
+        for (i, o) in old.iter().enumerate() {
+            if self.npcs.iter().any(|n| n.npc == o.npc) {
+                continue;
+            }
+            let (Some(was), Some(is)) = (slot(&o.npc, before), slot(&o.npc, now)) else {
+                continue;
+            };
+            if was.map != self.map_id || is.map == self.map_id {
+                continue;
+            }
+            let Some(door) = self.door(content, &is.map) else {
+                continue;
+            };
+            let Some(route) = self.route(content, (o.x, o.y), door, &[]) else {
+                continue;
+            };
+            self.npcs.push(NpcInst {
+                route,
+                leaving: true,
+                asleep: false,
+                bed: false,
+                goal: None,
+                stuck: 0,
+                cooldown: 10 + (i as u32 * 7) % 40,
+                ..o.clone()
+            });
+        }
+    }
+
+    /// Where someone going to (or coming from) the map `to` goes through on this map: this
+    /// map's warp to it, or else where that map's warp or exit leads in here.
+    fn door(&self, content: &Content, to: &str) -> Option<(i32, i32)> {
+        let here = content.map(&self.map_id);
+        here.def
+            .warps
+            .iter()
+            .find(|w| w.to == to)
+            .map(|w| w.at)
+            .or_else(|| {
+                let there = &content.maps.get(to)?.def;
+                there
+                    .warps
+                    .iter()
+                    .find(|w| w.to == self.map_id)
+                    .map(|w| w.pos)
+                    .or_else(|| {
+                        there
+                            .exit
+                            .as_ref()
+                            .filter(|e| e.to == self.map_id)
+                            .map(|e| e.pos)
+                    })
+            })
+            .filter(|&(x, y)| self.tile(x, y).is_some())
+    }
+
+    /// The shortest walk from `from` to `to` for a person, the tiles after `from` in order:
+    /// on the ground, off the roofs, past no chest and through no door but the one at `to`,
+    /// and around the tiles in `avoid`. None if there is no way.
+    fn route(
+        &self,
+        content: &Content,
+        from: (i32, i32),
+        to: (i32, i32),
+        avoid: &[(i32, i32)],
+    ) -> Option<Vec<(i32, i32)>> {
+        let warps = &content.map(&self.map_id).def.warps;
+        let open = |at: (i32, i32)| {
+            at == to
+                || (self.tile(at.0, at.1).is_some_and(|t| {
+                    let d = content.tile(t);
+                    d.walk && d.autotile != Some(crate::content::Autotile::Roof)
+                }) && self.chest_at(at.0, at.1).is_none()
+                    && !warps.iter().any(|w| w.at == at)
+                    && !avoid.contains(&at))
+        };
+        let index = |(x, y): (i32, i32)| (y * self.width + x) as usize;
+        if self.tile(from.0, from.1).is_none() || self.tile(to.0, to.1).is_none() {
+            return None;
+        }
+        let mut came: Vec<Option<(i32, i32)>> = vec![None; (self.width * self.height) as usize];
+        came[index(from)] = Some(from);
+        let mut queue = std::collections::VecDeque::from([from]);
+        while let Some(at) = queue.pop_front() {
+            if at == to {
+                let mut path = vec![to];
+                let mut back = to;
+                while let Some(prev) = came[index(back)].filter(|&p| p != from) {
+                    path.push(prev);
+                    back = prev;
+                }
+                path.reverse();
+                return Some(path);
+            }
+            for dir in [Dir::Down, Dir::Up, Dir::Left, Dir::Right] {
+                let (dx, dy) = dir.delta();
+                let next = (at.0 + dx, at.1 + dy);
+                if self.tile(next.0, next.1).is_some() && came[index(next)].is_none() && open(next)
+                {
+                    came[index(next)] = Some(at);
+                    queue.push_back(next);
+                }
+            }
+        }
+        None
+    }
+
+    /// A step along the route of the NPC `i`, or a wait for whoever is in the way. After a
+    /// while in the way they look for another way round; if none comes they go at once.
+    fn walk_route(&mut self, i: usize, player: &[(i32, i32)], content: &Content) {
+        let n = &self.npcs[i];
+        let (at, next) = ((n.x, n.y), n.route[0]);
+        let dir = toward(at, next).unwrap_or(n.facing);
+        let blocked = player.contains(&next) || self.npc_at(next.0, next.1).is_some();
+        if blocked {
+            let n = &mut self.npcs[i];
+            n.facing = dir;
+            n.cooldown = 15;
+            n.stuck += 15;
+            if n.stuck >= STUCK_FRAMES {
+                let goal = *n.route.last().unwrap();
+                let mut avoid: Vec<(i32, i32)> = player.to_vec();
+                avoid.extend(
+                    self.npcs
+                        .iter()
+                        .enumerate()
+                        .filter(|&(j, _)| j != i)
+                        .map(|(_, o)| (o.x, o.y)),
+                );
+                avoid.retain(|&t| t != goal);
+                let other = self.route(content, at, goal, &avoid);
+                let n = &mut self.npcs[i];
+                match other {
+                    Some(r) => {
+                        n.route = r;
+                        n.stuck = 0;
+                    }
+                    None if n.stuck >= GIVE_UP_FRAMES => {
+                        n.route.clear();
+                        if !n.leaving {
+                            (n.x, n.y) = goal;
+                            n.asleep = n.bed;
+                            n.bed = false;
+                        }
+                    }
+                    None => {}
+                }
+            }
+            return;
+        }
+        let n = &mut self.npcs[i];
+        n.facing = dir;
+        (n.x, n.y) = next;
+        n.route.remove(0);
+        n.step_anim = NPC_STEP_FRAMES;
+        n.stuck = 0;
+        if n.route.is_empty() && n.bed {
+            n.asleep = true;
+            n.bed = false;
         }
     }
 
@@ -666,6 +917,20 @@ pub fn found_flag(map_id: &str, secret: &str) -> String {
 
 /// Frames an NPC takes over one step: an easy stroll, slower than the party.
 pub const NPC_STEP_FRAMES: u32 = 12;
+/// Frames someone on their way waits for whoever is in it before looking for another way.
+const STUCK_FRAMES: u32 = 90;
+/// Frames after which someone who finds no way round goes at once: 10 seconds.
+const GIVE_UP_FRAMES: u32 = 300;
+
+fn toward(from: (i32, i32), to: (i32, i32)) -> Option<Dir> {
+    match (to.0 - from.0, to.1 - from.1) {
+        (1, 0) => Some(Dir::Right),
+        (-1, 0) => Some(Dir::Left),
+        (0, 1) => Some(Dir::Down),
+        (0, -1) => Some(Dir::Up),
+        _ => None,
+    }
+}
 
 /// The way a placement has its NPC face, down unless it says otherwise.
 fn placed_facing(p: &crate::content::Placement) -> Dir {
