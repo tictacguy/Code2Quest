@@ -327,10 +327,10 @@ SHADOW_W = 6                       # how far a building's shadow reaches past it
 
 
 def cast_shadow(g, x1, ytop, ybase):
-    """The building's shadow on the ground: a sparse dither of ink (one pixel in four) east of its wall x1 (from ytop
-    down) and along its foot below ybase. Drawn last, only on empty pixels; the sprites keep
-    SHADOW_W empty columns either side for it. One call per building, so it can go when the
-    engine casts these shadows itself."""
+    """The building's shadow on the ground: a sparse dither of ink, one pixel in four, east of
+    its wall x1 (from ytop down) and along its foot below ybase. Drawn last, only on empty
+    pixels; the sprites keep SHADOW_W empty columns either side for it. One call per building,
+    so it can go when the engine casts these shadows itself."""
     h, w = len(g), len(g[0])
     for y in range(ytop, h):
         reach = SHADOW_W if y > ytop + SHADOW_W else y - ytop
