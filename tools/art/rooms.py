@@ -246,7 +246,7 @@ def cubbies():
         rect(g, cx, cy, cx + 5, cy + 4, 'K')
         t = towels[i]
         rect(g, cx, cy + 2, cx + 4, cy + 4, t)
-        rect(g, cx, cy + 2, cx + 4, cy + 2, 'W' if t in 'Cw' else '6')
+        rect(g, cx, cy + 2, cx + 4, cy + 2, {'q': 'Q', 'c': 'C'}.get(t, 'W'))   # the fold, lit
     for y in (4, 10, 16, 22):
         rect(g, 1, y, 12, y, 'n')
     rect(g, 7, 4, 7, 22, 'U')
