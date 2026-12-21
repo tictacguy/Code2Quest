@@ -8,6 +8,7 @@
 //!               [--ticks N]     after N frames (1/30 s each) of animation
 //! c2q-art walk [--size WxH] [--frames N] [--out DIR]           a walk round the village square
 //!               [--map ID --at X,Y --hold up|down|left|right]  or one held direction from a spot
+//! c2q-art map ID [--scale N] [--ticks N] [--hero X,Y] [--out FILE]   a whole map, as the game draws it
 //! ```
 //!
 //! `screen` and `walk` draw as the browser does: cells of 6S x 12S pixels with the art as
@@ -153,6 +154,9 @@ fn main() {
         }
         Some("walk") => {
             walk(&args);
+        }
+        Some("map") => {
+            whole_map(&args, scale);
         }
         Some("sheet") => {
             let out = PathBuf::from(arg(&args, "--out").unwrap_or_else(|| "target/art".into()));
@@ -507,6 +511,70 @@ fn walk(args: &[String]) {
         }
     }
     println!("{} frames in {}", frames, out.display());
+}
+
+/// `map ID`: the whole map at one pixel per art pixel (times `--scale`), drawn by the game's
+/// own painter: blended ground and its foam, floors, buildings, objects and roofs sorted by
+/// their feet. `--ticks N` moves animations on, `--hero X,Y` stands the hero there.
+fn whole_map(args: &[String], scale: usize) {
+    use code2quest::app::demo;
+    use code2quest::app::mapdraw::{Item, Painter, TILE, paint_items};
+    use code2quest::field::Field;
+    let id = args.get(1).expect("map ID");
+    let app = demo::village(boot(args));
+    let (art, content) = (&app.ctx.art, &app.ctx.content);
+    let g = &app.session.as_ref().expect("a game in progress").g;
+    let f = Field::enter(id, g, content);
+    let ticks: u64 = arg(args, "--ticks")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0);
+    let mut c = Canvas::new(
+        (f.width * TILE) as usize,
+        (f.height * TILE) as usize,
+        art.color("ink"),
+    );
+    let win = (0, 0, f.width - 1, f.height - 1);
+    let mut painter = Painter::new(art, content, &f, ticks);
+    painter.prepare(win.0, win.1, win.2, win.3);
+    painter.paint_ground(&mut c, 0, 0);
+    painter.paint_decals(&mut c, 0, 0, win);
+    painter.paint_floor(&mut c, 0, 0, win);
+    painter.paint_structures(&mut c, 0, 0, win);
+    let mut items = painter.objects(win);
+    items.extend(painter.roofs(win));
+    if let Some((x, y)) = arg(args, "--hero").and_then(|s| {
+        let (a, b) = s.split_once(',')?;
+        Some((a.parse::<i32>().ok()?, b.parse::<i32>().ok()?))
+    }) && let Some(sp) = art.sprite(&g.hero().sprite)
+    {
+        let feet = y * TILE + TILE;
+        items.push(Item {
+            feet,
+            x: x * TILE + TILE / 2 - sp.width as i32 / 2,
+            y: feet - sp.height as i32,
+            sprite: sp.name.clone(),
+            frame: "down_0".into(),
+            recolor: Vec::new(),
+            shadow: Some((x * TILE + TILE / 2, feet - 2, 6)),
+            scenery: false,
+            lit: false,
+        });
+    }
+    paint_items(
+        &mut c,
+        art,
+        painter.palettes(&art.palette),
+        &mut items,
+        0,
+        0,
+    );
+    let out =
+        PathBuf::from(arg(args, "--out").unwrap_or_else(|| format!("target/art/map-{id}.png")));
+    if let Some(dir) = out.parent() {
+        std::fs::create_dir_all(dir).expect("create output folder");
+    }
+    png::save(&c.scaled(scale), &out).expect("write png");
+    println!("{}", out.display());
 }
 
 /// Render real game screens as the browser shows them and save them as PNG (and text).

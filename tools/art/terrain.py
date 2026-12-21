@@ -9,20 +9,25 @@ P = 64
 
 # ---------- grass ----------
 def grass():
-    n = fbm(P, 11, ((32, .5), (16, .3), (8, .2)))
-    g = grid(P, P)
-    for y in range(P):
-        for x in range(P):
-            g[y][x] = ramp_pick(n(x, y), x, y, [0.36, 0.46, 0.62], 'IjjJ', 0.05)
-    # the two middle bands are the same key: re-split so sunlit patches read
+    """128x128 (the largest ground the engine takes), so the light patches repeat only every
+    eight tiles; the noise is bent by another noise so they come in irregular shapes, never in
+    rows."""
+    G = 128
+    n = fbm(G, 11, ((64, .3), (32, .3), (16, .25), (8, .15)))
+    wx, wy = fbm(G, 71, ((32, .6), (16, .4))), fbm(G, 73, ((32, .6), (16, .4)))
+    g = grid(G, G)
+    for y in range(G):
+        for x in range(G):
+            v = n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
+            g[y][x] = ramp_pick(v, x, y, [0.36, 0.5, 0.64], 'IjjJ', 0.05)
     r = random.Random(5)
     # tufts: little blades, darker than where they stand, a light tip
     darker = {'J': 'j', 'j': 'I', 'I': 'i'}
     lighter = {'J': 'f', 'j': 'J', 'I': 'j'}
     pts = []
-    while len(pts) < 70:
-        x, y = r.randrange(P), r.randrange(P)
-        if all(min(abs(x - a), P - abs(x - a)) + min(abs(y - b), P - abs(y - b)) > 5 for a, b in pts):
+    while len(pts) < 280:
+        x, y = r.randrange(G), r.randrange(G)
+        if all(min(abs(x - a), G - abs(x - a)) + min(abs(y - b), G - abs(y - b)) > 5 for a, b in pts[-400:]):
             pts.append((x, y))
     shapes = [
         ["x.x", ".x."],
@@ -37,13 +42,13 @@ def grass():
         for dy, row in enumerate(sh):
             for dx, c in enumerate(row):
                 if c == 'x':
-                    g[(y + dy) % P][(x + dx) % P] = d
+                    g[(y + dy) % G][(x + dx) % G] = d
         # tip light above first blade
         if l != 'f':
-            g[(y - 1) % P][x % P] = l
+            g[(y - 1) % G][x % G] = l
     # speckles of sun
-    for _ in range(60):
-        x, y = r.randrange(P), r.randrange(P)
+    for _ in range(240):
+        x, y = r.randrange(G), r.randrange(G)
         if g[y][x] in 'jJ':
             g[y][x] = 'J' if g[y][x] == 'j' else 'j'
     return g
@@ -116,11 +121,12 @@ def water():
         for y in range(P):
             for x in range(P):
                 dv = depth(x, y)
-                # small, low-contrast deep patches: mostly a checker of the two blues
-                if dv < 0.34:
-                    base = 'a' if (x + y) % 2 == 0 else 'A'
-                elif dv < 0.39:
+                # deep patches as a sparse dither of the darker blue, thinning out at their
+                # edges, so they never print as a grid of blots across a wide sea
+                if dv < 0.3:
                     base = 'a' if bayer(x, y) < 0.2 else 'A'
+                elif dv < 0.37:
+                    base = 'a' if bayer(x, y) < 0.07 else 'A'
                 else:
                     base = 'A'
                 c = base
@@ -143,6 +149,31 @@ def water():
             x, y = r2.randrange(P), r2.randrange(P)
             if g[y][x] == 'A':
                 g[y][x] = 'D'
+        frames.append((f'f{f}', g))
+    return frames
+
+
+# ---------- pond: still fresh water in the woods ----------
+def pond():
+    """Still fresh water: teal and lagoon green in soft patches, close in tone so it reads calm,
+    with a few glints that drift slowly and no foam. The bank is the tile's edge colour."""
+    depth = fbm(P, 47, ((32, .5), (16, .35), (8, .15)))
+    rg = random.Random(29)
+    glints = [(rg.randrange(P), rg.randrange(P), rg.choice([3, 4, 5])) for _ in range(10)]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        for y in range(P):
+            for x in range(P):
+                g[y][x] = ramp_pick(depth(x, y), x, y, [0.4, 0.62], 'tta', 0.08)
+        for (gx, gy, w) in glints:
+            ox = gx + f
+            for dx in range(w):
+                g[gy][(ox + dx) % P] = 'a' if dx in (0, w - 1) else 'A'
+                if 0 < dx < w - 1:
+                    g[(gy + 1) % P][(ox + dx) % P] = 't'      # the dark side of the ripple
+        for (gx, gy, _) in glints[:3]:
+            g[(gy + 9) % P][(gx + 7 - f) % P] = 'd'          # a sparkle that blinks across
         frames.append((f'f{f}', g))
     return frames
 
@@ -229,11 +260,12 @@ TOWN = 'assets/sprites/tiles/town.sprite'
 
 def sprites():
     return [
-        (TERRAIN, sprite_text('grass', P, P, [('base', grass())],
-                              'summer meadow grass, one 64x64 texture so no tile grid shows')),
+        (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
+                              'summer meadow grass, one 128x128 texture so no tile grid shows')),
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
         (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
         (TERRAIN, sprite_text('field', P, P, [('base', field())],
                               'Wheat in rows that wave, ears of uneven height, ripe and pale patches, 64x64.')),
         (TOWN, sprite_text('cobble', P, P, [('base', cobble())],

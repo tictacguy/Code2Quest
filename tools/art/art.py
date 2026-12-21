@@ -1,7 +1,8 @@
 """Code2Quest art generators.
 
     python3 tools/art/art.py write [GROUP...]   write the generated sprites into assets/
-    python3 tools/art/art.py check [GROUP...]   fail if assets/ differs from the generators
+    python3 tools/art/art.py check [GROUP...]   fail if assets/ differs from the generators, or
+                                                (with no group) a map's scarps from its .levels
     python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
@@ -12,11 +13,13 @@ import sys
 
 import banners
 import bridges
+import coast
 import bosses
 import common
 import houses
 import interior
 import items
+import levels
 import monsters
 import objects
 import people
@@ -30,7 +33,7 @@ import wilds
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'houses': houses,
-          'saltmere': saltmere, 'scarps': scarps}
+          'saltmere': saltmere, 'scarps': scarps, 'coast': coast}
 
 
 def generated(groups):
@@ -174,6 +177,12 @@ def main(argv):
         return 1
     if not changed:
         print('assets match the generators')
+    if cmd == 'check' and not rest:
+        drift = levels.check_maps(common.ROOT)
+        for line in drift:
+            print(line)
+        if drift:
+            return 1
     return 0
 
 
