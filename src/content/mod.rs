@@ -697,6 +697,11 @@ impl Content {
                     err(format!("tile {}: no sprite {a}", t.id));
                 }
             }
+            if let Some(c) = &t.chimney
+                && !sprite(c)
+            {
+                err(format!("tile {}: no chimney sprite {c}", t.id));
+            }
             for (d, chance) in &t.decals {
                 if !sprite(d) {
                     err(format!("tile {}: no decal sprite {d}", t.id));
