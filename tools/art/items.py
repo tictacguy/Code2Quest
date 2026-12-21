@@ -302,9 +302,9 @@ def keys():
                           'UnnnnUnnnU', '.UnnUnnnU.', 'U.UU.UU.U.'),
         'rusted_cog': art('...oo....', '.o.ono.o.', 'ooonnnooo', '.onrrrno.', 'onr...rnr', 'onr...rnr',
                           '.onrrrnr.', 'rornnnrrr', '.r.rrr.r.', '...rr....'),
-        'ferry_glass': art('.........nAd', '........nLdA', '.......nLYYn', '......LLYYyn', '.....nnYYyy.',
-                           '....kkkkUy..', '...kkkkU....', '..nnUU......', '.LYU........', 'LYy.........',
-                           'Yy..........'),
+        'ferry_glass': art('nnnnnnnnnn', 'uUUUUUUUUu', 'n.WCCCCC.u', 'n.WCCCCC.u', 'n..CYYC..u',
+                           'n...YY...u', 'n...CY...u', 'n...CY...u', 'n..CCYC..u', 'n.WCCLCC.u',
+                           'n.WCLYYy.u', 'n.LYYYYy.u', 'uUUUUUUUUu', 'nnnnnnnnnn'),
         'ink_quill': art('.........WW', '........W5W', '.......W54.', '......W54..', '.....W54...', '....W54....',
                          '...W54.....', '..PU4......', '.PPU.......', 'pP.........'),
     }
