@@ -13,6 +13,7 @@ id = "intro"
 start = "a"
 
 [scene.nodes.a]
+frame = "st1_birth"
 say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
 # Only a new game: on the island the clock waits for bedtime and the hero wears plain clothes
 # until Grandpa's wardrobe (data/start.toml). A save from before the island has neither flag.
@@ -20,70 +21,84 @@ do = ["set:clock_still", "set:plain_clothes"]
 go = "b"
 
 [scene.nodes.b]
+frame = "st1_birth"
 say = [["One stormy night a baby was born there, under the turning lamp."]]
 go = "c"
 
 [scene.nodes.c]
+frame = "st1_birth"
 speaker = "gran"
 say = [["Look at those fists. This one will want a good strong name."]]
 do = ["create:name"]
 go = "d"
 
 [scene.nodes.d]
+frame = "st1_birth"
 speaker = "mother"
 say = [["{hero}. Welcome to Saltmere, little one."]]
 go = "e"
 
 [scene.nodes.e]
+frame = "st1_growing"
 say = [["{hero} grew up between the rocks and the tide, a little taller every spring."]]
 do = ["create:look"]
 go = "f"
 
 [scene.nodes.f]
+frame = "st1_growing"
 speaker = "father"
 say = [["Mind the lamp oil, {hero}. And your fingers. Mostly your fingers."]]
 go = "g"
 
 [scene.nodes.g]
+frame = "st1_beach"
 say = [["Days of crabs in buckets and salt in the hair. Life went on without a care."]]
 go = "h"
 
 [scene.nodes.h]
+frame = "st1_beach"
 say = [["Every child shows a temper early. Out on the sand, yours showed itself."]]
 do = ["create:class"]
 go = "i"
 
 [scene.nodes.i]
+frame = "st1_warning"
 speaker = "gran"
 say = [["Out there the world is cruel, {hero}. Storms, hunger, and worse."]]
 go = "j"
 
 [scene.nodes.j]
+frame = "st1_warning"
 speaker = "gran"
 say = [["Our people came here long ago, and stayed. This island is the only safe place."]]
 go = "k"
 
 [scene.nodes.k]
+frame = "st1_warning"
 speaker = "gran"
 say = [["Far to the east there are other people. Never go looking for them. Promise me."]]
 go = "l"
 
 [scene.nodes.l]
+frame = "st1_warning"
 speaker = "gran"
 say = [["Now the three charms every child here learns. IGNIS for the hearth, AQUA for the sea..."]]
 go = "m"
 
 [scene.nodes.m]
+frame = "st1_warning"
 speaker = "gran"
 say = [["...and VITA, for when you scrape a knee being brave. Say them back to me."]]
 go = "n"
 
 [scene.nodes.n]
+frame = "st1_warning"
 say = [["You learned the runes IGNIS, AQUA and VITA."]]
 do = ["rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 go = "o"
 
 [scene.nodes.o]
+frame = "st1_warning"
 say = [["{hero} promised, and believed it. The island was the whole world, and the only safe one."]]
 go = "date"
 
