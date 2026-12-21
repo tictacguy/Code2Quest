@@ -156,12 +156,16 @@ pub struct StartDef {
     pub items: Vec<String>,
     /// Game time at the start, in minutes since day 1 00:00.
     pub minute: u32,
-    /// The clock runs on the map only while this condition holds ("flag:bedtime"); time
-    /// stands still before. Empty: it always runs.
+    /// The clock runs on the map only while this condition holds ("!flag:clock_still");
+    /// time stands still otherwise. Empty: it always runs. Write it as a flag that holds
+    /// time back, set by the opening and cleared later, rather than one that starts it: a
+    /// save from before the condition existed has none of the story's flags, and must not
+    /// find its clock stopped.
     #[serde(default)]
     pub clock: String,
-    /// The hero wears their class's clothes only once this condition holds
-    /// ("flag:grandpa_clothes"), and the plain hero sprite before. Empty: from the start.
+    /// The hero puts on their class's clothes once this condition holds
+    /// ("!flag:plain_clothes"), and wears the plain hero sprite before. Empty: from the start.
+    /// Negative for the same reason as `clock`: older saves keep their class's clothes.
     #[serde(default)]
     pub outfits: String,
 }
