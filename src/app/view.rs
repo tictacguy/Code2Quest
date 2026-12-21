@@ -9,6 +9,7 @@ use crate::game::{DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
+use crate::ui::icons::Icon;
 use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -379,15 +380,23 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     c
 }
 
-/// The first unfinished objective of the most recent active quest.
-pub fn current_goal(app: &App, s: &Session) -> Option<(String, String)> {
+/// A star for a main quest, a scroll for a side quest, in the panel and the journal alike.
+pub fn quest_icon(main: bool) -> Icon {
+    if main { Icon::Star } else { Icon::Scroll }
+}
+
+/// The quest the panel beside the map shows, and what to do next in it.
+pub struct Goal {
+    pub title: String,
+    pub step: String,
+    pub main: bool,
+}
+
+/// The first unfinished objective of the quest followed (see `GameState::followed_quest`).
+pub fn current_goal(app: &App, s: &Session) -> Option<Goal> {
     let content = &app.ctx.content;
     let g = &s.g;
-    let (id, _) = g
-        .quests
-        .iter()
-        .filter(|(_, q)| q.phase == Some(crate::content::script::QuestPhase::Active))
-        .max_by_key(|(_, q)| q.started)?;
+    let id = g.followed_quest()?;
     let def = content.quests.get(id)?;
     let obj = def
         .objectives
@@ -407,7 +416,11 @@ pub fn current_goal(app: &App, s: &Session) -> Option<(String, String)> {
                 &[("giver", &giver_name(app, &def.giver))],
             )
         });
-    Some((def.title.clone(), obj))
+    Some(Goal {
+        title: def.title.clone(),
+        step: obj,
+        main: def.is_main(),
+    })
 }
 
 fn giver_name(app: &App, giver: &str) -> String {

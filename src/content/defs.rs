@@ -1230,6 +1230,13 @@ pub struct QuestDef {
     pub repeatable: bool,
 }
 
+impl QuestDef {
+    /// A main quest, part of the story: `kind = "main"`. Every other kind is a side quest.
+    pub fn is_main(&self) -> bool {
+        self.kind == "main"
+    }
+}
+
 /// A shop. In `items` an entry is an item id, or `{ item = "…", when = [...] }` for one that
 /// is only on sale once its conditions hold (better steel after a chapter, say).
 #[derive(Clone, Debug, Deserialize)]
