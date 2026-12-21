@@ -230,17 +230,24 @@ fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i
     seen
 }
 
-#[test]
-fn saltmere_goes_up_and_down_only_by_its_steps() {
-    // The island stands on the levels of data/maps/saltmere.levels: the lighthouse top, Gran's
-    // garden, the low step over the shore, the west hill and the ground. The scarps between
-    // them stop the party (an inner corner or the shade at a foot is a piece of its level, so
-    // it can be walked on); the steps cut into them are the only way up or down.
-    let c = content();
-    let m = &c.maps["saltmere"];
-    let levels: Vec<Vec<char>> = include_str!("../data/maps/saltmere.levels")
+/// A map on the levels of its .levels file (`levels`): the scarps between them stop the party
+/// (an inner corner or the shade at a foot is a piece of its level, so it can be walked on),
+/// and without the steps whatever the party can walk over is on one level.
+fn steps_only(c: &Content, map: &str, levels: &str) -> Vec<Vec<char>> {
+    let m = &c.maps[map];
+    // A digit is a level of earth, a-i one of rock and A-I one of tall earth: the same height
+    // whatever its look, so each is read as its digit.
+    let levels: Vec<Vec<char>> = levels
         .lines()
-        .map(|l| l.chars().collect())
+        .map(|l| {
+            l.chars()
+                .map(|ch| match ch {
+                    'a'..='i' => (b'1' + (ch as u8 - b'a')) as char,
+                    'A'..='I' => (b'1' + (ch as u8 - b'A')) as char,
+                    _ => ch,
+                })
+                .collect()
+        })
         .collect();
     let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
     let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
@@ -251,20 +258,39 @@ fn saltmere_goes_up_and_down_only_by_its_steps() {
         let t = tile(p);
         let open = t.id.contains("stairs") || t.id.contains("_in_") || t.id.contains("shade");
         if t.id.starts_with("scarp_") && !open {
-            assert!(!t.walk, "{} at {p:?} lets the party through", t.id);
+            assert!(!t.walk, "{map}: {} at {p:?} lets the party through", t.id);
         }
     }
-    // Without the steps, whatever the party can walk over is on one level.
     let mut seen = BTreeSet::new();
     for &p in &cells {
         if !tile(p).walk || tile(p).id.contains("stairs") || seen.contains(&p) {
             continue;
         }
-        let area = on_foot(&c, "saltmere", p, false);
+        let area = on_foot(c, map, p, false);
         let on: BTreeSet<char> = area.iter().map(|&q| level(q)).collect();
-        assert_eq!(on.len(), 1, "from {p:?} the party walks over levels {on:?}");
+        assert_eq!(
+            on.len(),
+            1,
+            "{map}: from {p:?} the party walks over levels {on:?}"
+        );
         seen.extend(area);
     }
+    levels
+}
+
+#[test]
+fn saltmere_goes_up_and_down_only_by_its_steps() {
+    // The island stands on the levels of data/maps/saltmere.levels: the lighthouse top, Gran's
+    // garden, the low step over the shore, the west hill and the ground. The steps cut into
+    // the scarps are the only way up or down.
+    let c = content();
+    let m = &c.maps["saltmere"];
+    let levels = steps_only(&c, "saltmere", include_str!("../data/maps/saltmere.levels"));
+    let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
+    let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
+    let cells: Vec<(i32, i32)> = (0..m.height)
+        .flat_map(|y| (0..m.width).map(move |x| (x, y)))
+        .collect();
     // With them, every place on the lighthouse's own land is reached from its door: all but a
     // lone scarp piece, and islets with the sea all round.
     let door = m
@@ -1511,6 +1537,145 @@ fn the_bosses_go_by_their_chosen_names_in_both_languages() {
     ] {
         assert_eq!(c.enemy(id).name, name);
     }
+}
+
+#[test]
+fn thornwick_goes_up_and_down_only_by_its_steps() {
+    // The village stands on four levels (data/maps/thornwick.levels): the low land by the pond
+    // and the gate, the square, the north terrace and the Warmwell's rise. Steps join them
+    // where the paths go, and from the gate every level is reached.
+    let c = content();
+    let levels = steps_only(
+        &c,
+        "thornwick",
+        include_str!("../data/maps/thornwick.levels"),
+    );
+    let gate = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "thornwick")
+        .unwrap()
+        .pos;
+    let on: BTreeSet<char> = on_foot(&c, "thornwick", gate, true)
+        .iter()
+        .map(|&(x, y)| levels[y as usize][x as usize])
+        .collect();
+    assert_eq!(
+        on,
+        BTreeSet::from(['0', '1', '2', '3']),
+        "the levels reached from the gate"
+    );
+}
+
+#[test]
+fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
+    // The village is walked into from the Vale at its south gate. Every building's door, and a
+    // cell beside every chest, is reached from there; Kit's pot behind the hedge only once the
+    // hedge has its gap.
+    let c = content();
+    let m = &c.maps["thornwick"];
+    let gate = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "thornwick")
+        .unwrap()
+        .pos;
+    let reach = |open_gap: bool| {
+        let gap: Vec<(i32, i32)> = m
+            .def
+            .patches
+            .iter()
+            .filter(|p| open_gap && p.when.iter().any(|w| w == "flag:hedge_gap"))
+            .map(|p| p.at)
+            .collect();
+        let open = |(x, y): (i32, i32)| {
+            gap.contains(&(x, y)) || m.tile_at(x, y).is_some_and(|t| c.tile(t).walk)
+        };
+        let mut seen = BTreeSet::from([gate]);
+        let mut queue = VecDeque::from([gate]);
+        while let Some((x, y)) = queue.pop_front() {
+            for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+                if open(n) && seen.insert(n) {
+                    queue.push_back(n);
+                }
+            }
+        }
+        seen
+    };
+    let shut = reach(false);
+    let all = reach(true);
+    for w in &m.def.warps {
+        assert!(shut.contains(&w.at), "the door to {} at {:?}", w.to, w.at);
+    }
+    // Every building drawn whole stands on its door: the villagers' houses too, whose doors
+    // stay shut, are reached.
+    let mut doors = 0;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let t = c.tile(m.tile_at(x, y).unwrap());
+            if t.wall_shadow && t.walk {
+                doors += 1;
+                assert!(
+                    shut.contains(&(x, y)),
+                    "the door of the {} at {:?}",
+                    t.id,
+                    (x, y)
+                );
+            }
+        }
+    }
+    assert!(
+        doors > m.def.warps.len(),
+        "houses without rooms as well: {doors} doors"
+    );
+    let beside = |set: &BTreeSet<(i32, i32)>, (x, y): (i32, i32)| {
+        [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+            .iter()
+            .any(|n| set.contains(n))
+    };
+    for ch in &m.def.chests {
+        assert!(beside(&all, ch.at), "{} at {:?}", ch.id, ch.at);
+        if ch.id == "thornwick_nook" {
+            assert!(!beside(&shut, ch.at), "Kit's pot waits for the gap");
+        } else {
+            assert!(beside(&shut, ch.at), "{} at {:?}", ch.id, ch.at);
+        }
+    }
+}
+
+#[test]
+fn brannock_works_at_his_forge_on_the_square() {
+    // Pell's shop is his own now: by day Brannock stands at his forge on the square, and
+    // talking to him still opens his wares.
+    use code2quest::field::Field;
+    let c = content();
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
+    let g = GameState::new(7, hero, &c);
+    let here = |map: &str| {
+        Field::enter(map, &g, &c)
+            .npcs
+            .iter()
+            .any(|n| n.npc == "brannock")
+    };
+    assert!(here("thornwick"), "at the forge by day");
+    assert!(!here("shop"), "not in Pell's shop");
+    assert_eq!(c.shops["brannock_forge"].keeper, "brannock");
+    let npc = &c.npcs["brannock"];
+    let first = &npc.nodes[&npc.talk[0].node];
+    let opens = first
+        .choices
+        .iter()
+        .filter_map(|ch| ch.go.as_ref())
+        .any(|go| {
+            npc.nodes[go]
+                .actions
+                .iter()
+                .any(|a| a == "shop:brannock_forge")
+        });
+    assert!(opens, "his talk opens the forge's wares");
 }
 
 // --- Things done in another order (PN3) -------------------------------------------------------

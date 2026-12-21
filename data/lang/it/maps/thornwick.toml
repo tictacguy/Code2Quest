@@ -24,3 +24,18 @@ text = [
 
 [[signs]]
 text = ["Il pozzo del villaggio. La corda è nuova; il secchio no."]
+
+[[signs]]
+text = ["La casa di Wynne. Le imposte sono chiuse: chi fa la guardia di notte dorme di giorno."]
+
+[[signs]]
+text = ["La casa di Bram. La porta è chiusa, e c'è odore di porridge bruciato."]
+
+[[signs]]
+text = ["La casa di Fenn. Un asciugamano è steso ad asciugare alla finestra. Non risponde nessuno."]
+
+[[signs]]
+text = ["La casa di Brannock. La porta è chiusa con il catenaccio, come si conviene a un fabbro."]
+
+[[signs]]
+text = ["La casa di Oswin. Un forcone è appoggiato accanto alla porta. È chiusa."]

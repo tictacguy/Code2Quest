@@ -1,4 +1,11 @@
-# Thornwick, the village at the heart of the Vale.
+# Thornwick, the village at the heart of the Vale. Its buildings are drawn whole at the hero's
+# scale and stand on their door tiles, `block` on the rest of each foot (docs/ART_GUIDE.md).
+# The village stands on four levels: the low land by the pond, the gate and the barley; the
+# square with the tavern, the shops and the cottages; the north terrace with Hal's house and the
+# orchard, up wide steps from the square; and the Warmwell's rise on the terrace's east end.
+# Steps join them where the paths go. The heights are in thornwick.levels and the scarp pieces
+# are the ones tools/art/levels.py places for them. Woods to the north and in the corners,
+# pasture and barley to the east, and the gate south, where the road leaves for the Vale.
 
 id = "thornwick"
 name = "Thornwick"
@@ -10,235 +17,295 @@ biome = "spring"
 exit = { at = [0, 0], to = "vale", pos = [21, 18] }
 
 grid = '''
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-TTTeTTTTT,TTTeTT,mTTTTTT..TT...**TFTTYTTTGTTFTTYTT
-TTT.eTTmm..T..e....TTmmBBEEEBBB.uTmmTmmeFTTYmmmTTT
-TTRRRRRRRR.mBBBBBEEEm..BBEEEBBB..Tmpmmmmm.tmmmmFTT
-TTrrrrrrrr..bbbbbJJJ..,bbJJJbbb..TSSSSSSS..mmpmmGT
-TTUUVUUVUU..########...WWWWWWWW..TzzzzzzzmmmmmmmFT
-T,#o#+I#o#..#$#+#wo#...WoW+WWoW..TPPPPPPPmm.mmmmTT
-T...,:.,.c0x,..:...,x0..k.:..k,**TPvPnPvP...e.mmYT
-Te::::::::::::::::::::::::::::::..::[_]::::::..mTT
-TTm......,L::::::::::::L........m......:.....,..mT
-TT**.......::::::::::::.........e.p....:.QQQQAAATT
-TT.K.,.....::::::::::::.......**.......:.qqqq@@@TT
-T.XXXRRRR..:::::&%:::::BBBBBB,.,...,...:.PPPPPPPFT
-T.ZZZrrrr..::::::::::O:bbbbbb11........:.PvPnPvPmT
-Te#######.*.....::..,..######22........:....:...FT
-TT#o#+#o#.*.....::.kk,.#o+#o###,...,...........mTT
-Tm...:::::::::::::..,..::::::....::::::::::::..mTT
-TTe,............::................QQQQQQQ..:SSSSST
-Tess~~s.........::,....---------..qqqqqqq..:zzzzzT
-Ts~~~~~s...,.k..::.....|fffffff|..UVUUUVU..:UVUVUT
-Ts~~hhhss......L::L....fffffffff.gPvP+PvP..:PvnvPT
-TKs~dddD:::::::::::::::.fffffffff....:====!::::.TT
-TTs~jjjssm..,...::.......fffffff.H.eH.!aaa!e...mFT
-TT.s~~sseTTT.T..::.......Tefff..eT.Tm.====!mT.mYTT
-TTTsssm.TTTTTT..::..TmT.TTTTTmemTTTTTm.Tm.mFTTmTTT
-TTTTTTTTTTTTTTKK::KKTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&2..b.&&&&&&&&&&&&&&&&&2bb..&R....bb&&&&&&&&&
+&&&&&&&&&&&&&&&2......bbbb.,b.&&&&&&b....CBB6.......&&&&&&&&
+&&&&&&&&&&&&&&&...,...........b&&&&......R........,.b&&&&&&&
+&&&&&&&&&&&&&.b.......XXX...+...&&&..+..C6,...,......&&&&&&&
+&&&&&&&&&&&&b.......d.X0X..,...XXXXX.,..R............&&&&&&&
+&&&&&&&&&b&&.....,,....=.......XX;XX..+.R............b&&&&&&
+&&&&&&&&&.b..XXXXXXX...=...XXX...=.....,R..XXXXXXXXXXX.&&&&&
+&&&>>{>&&....XXXXXXX+..=...X^X...=..+...R..XXXXXXXXXXX////b/
+&&>3>>>&,..,.XXX(XXX...=+...=....=......R..XXXXXXXXXXX/.3/8/
+&&&>{>>>>>=========8==A=======...=......QAAXXXXXcXXXXX/..8JF
+&&&&&&&&..8.......8JFFQA.....::=======A=PFQA...,==..,../8JIE
+&&8&&&&&&8JFFFFFFFFIEEPFFFFFFLMFFFFFFFQAOEPFFFFFLMFFFFFFFIHS
+&8J9DDDDDDKEEEEEEEEHSSOEEEEEELMEEEEEEEPD7QOEEEEELMEEEEEEEH./
+DDG&SSSSSS=SSSSSSSS....SSSSSS::SSSSSSSOS.N7QA=A===5SSSSSS../
+SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
+&&&&&&,...=...........XXXXXXX::XXXXXXX,.....S.NDLMG......../
+&&&&&&,,..=.....,.....XXXWXXX::XXX?XXX....========.....,.../
+&&&&&&....=XXXXXXXXX.....=...::..,=...f..==,.............../
+&&&&&2....=XXXXXXXXX.....:...::...:.....==...............,,/
+&&&&&....,=XXXXXXXXX.....:...::...:....==.,........XXXXX.../
+&&&&&XXXXX=XXXXaXXXX...1:::::::::::::1.=.,.........XX_XX..,/
+&&&&&XX;XX===-========.:::::::::::::::....XXXXX..,...=...../
+&&&&...====.!...:::##::::::::::::::::::===XX|XX=======...../
+&&&&..................:::::::YZ::::::::.,...=..,...UUU=UUU./
+&&&2.....,......,...,,:::::::::::::::::======.<....V...T.V./
+&&&&..A,....,..XXXXX..::::::<::<::e::::............V.T...V./
+DDDDD7QA.....A.XX_XX..=:::::::::::::::...8.........A....TV./
+SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUU./
+&&&&...SSSSS.NDDKDDD7QA.8J9DDLMDD7QA8J9DDG.SSSSSSS.NDDDDDDDD
+&&&&&.,..4..4~S==SSS.NDDDG.SS::SS.NDDG.SS.XXXXXXXXX.SSSSSSSS
+&&&&&...4~~~~~~~...,..SSS....::....SS,....XXXXXXXXX......../
+&&&&&..,~~~~~$$$%............::...........XXXX)XXXX......../
+&&&&&.4~~~~~~~~~4....,.......::.......=========............/
+&&&&4~~~~~~~~~~~~..,XXXXX....::...,,..=[[[[[[[=[[[[[[[[[[[./
+&&&&.~~~~~~~~~~~~4..XX*XX..,,::..XXX..=]}}}}}}}}}}}}}}}}}]./
+&&&&4~~~~~~~~~~~~.....=......::..X^X.,=]}}}}}}}}}}}}}}}}}]./
+&&&&&&&~~~~~~4.4......=======::.,.=...=]}}}}}}}}}}}}}}}}}]./
+&&&&&&&&&&~~4,...........f,..::========]}}}}}}}}}}}}}}}&}]./
+&&&&&&&&&&&4,........,.......::........]}}}}}}}}}}}}&&&&&]&&
+&&&&&&&&&///////////////////1::1//////////////////&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&::&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '''
 
 [legend]
-"U" = "wall_timber"
-"V" = "window_small"
-"E" = "roof_blue_gable"
-"J" = "roof_blue_gable_edge"
-"X" = "roof_red_gable"
-"Z" = "roof_red_gable_edge"
-"A" = "roof_thatch_gable"
-"@" = "roof_thatch_gable_edge"
-"1" = "roof_shed"
-"2" = "roof_shed_edge"
-"[" = "porch_l"
-"_" = "porch_c"
-"]" = "porch_r"
-"K" = "bush"
-"!" = "sheep_pen_v"
-"=" = "sheep_pen_h"
-"F" = "forest"
-"G" = "forest_b"
-"H" = "hen"
-"P" = "wall_plaster"
-"Q" = "roof_thatch"
-"S" = "roof_slate"
-"Y" = "pine"
-"a" = "sheep"
-"c" = "cat"
-"e" = "fern"
-"g" = "dog"
-"h" = "dock_rail"
-"j" = "dock_rope"
-"m" = "forest_floor"
-"n" = "door_round"
-"p" = "woodpile"
-"q" = "roof_thatch_edge"
-"t" = "thicket"
-"v" = "window_flowers"
-"y" = "pine_b"
-"z" = "roof_slate_edge"
-"#" = "wall_wood"
-"$" = "sign_items"
-"%" = "statue_r"
-"&" = "statue_l"
-"*" = "hedge"
-"+" = "door"
+"!" = "crate"
+"#" = "barrel"
+"$" = "dock_h"
+"%" = "dock_h_shore"
+"&" = "canopy"
+"(" = "elder_house"
+")" = "farmhouse"
+"*" = "cottage_tile"
+"+" = "apple_tree"
 "," = "grass_flowers"
-"-" = "fence_h"
+"-" = "cat"
 "." = "grass"
-"0" = "barrel"
+"/" = "hedge"
+"0" = "home_tall"
+"1" = "lamp"
+"2" = "pine"
+"3" = "pot"
+"4" = "reeds"
+"5" = "scarp_earth_e"
+"6" = "scarp_earth_in_nw"
+"7" = "scarp_earth_in_se"
+"8" = "scarp_earth_in_se_rim"
+"9" = "scarp_earth_in_sw"
 ":" = "cobble"
-"B" = "roof_blue"
-"I" = "sign_inn"
-"L" = "lamp"
-"O" = "well"
-"R" = "roof_red"
-"T" = "tree"
-"W" = "wall_stone"
-"b" = "roof_blue_edge"
-"d" = "dock_h"
-"D" = "dock_h_shore"
-"f" = "field"
-"k" = "flowerbed"
-"o" = "window"
-"r" = "roof_red_edge"
-"s" = "sand"
-"u" = "pot"
-"w" = "sign_weapons"
-"x" = "crate"
-"|" = "fence_v"
-"~" = "water"
+";" = "home_long"
+"<" = "flowerbed"
+"=" = "path"
+">" = "forest_floor"
+"?" = "forge"
+"A" = "scarp_earth_in_sw_rim"
+"B" = "scarp_earth_n"
+"C" = "scarp_earth_nw"
+"D" = "scarp_earth_s"
+"E" = "scarp_earth_s_low"
+"F" = "scarp_earth_s_tall"
+"G" = "scarp_earth_se"
+"H" = "scarp_earth_se_low"
+"I" = "scarp_earth_se_mid"
+"J" = "scarp_earth_se_rim"
+"K" = "scarp_earth_stairs"
+"L" = "scarp_earth_stairs_l"
+"M" = "scarp_earth_stairs_r"
+"N" = "scarp_earth_sw"
+"O" = "scarp_earth_sw_low"
+"P" = "scarp_earth_sw_mid"
+"Q" = "scarp_earth_sw_rim"
+"R" = "scarp_earth_w"
+"S" = "scarp_shade"
+"T" = "sheep"
+"U" = "sheep_pen_h"
+"V" = "sheep_pen_v"
+"W" = "shop"
+"X" = "block"
+"Y" = "statue_l"
+"Z" = "statue_r"
+"[" = "fence_h"
+"]" = "fence_v"
+"^" = "home_porch"
+"_" = "cottage_thatch"
+"a" = "tavern"
+"b" = "tree"
+"c" = "warmwell"
+"d" = "washing"
+"e" = "well"
+"f" = "woodpile"
+"{" = "fern"
+"|" = "cottage_slate"
+"}" = "field"
+"~" = "pond"
 
 [[warps]]
-at = [5, 6]
+at = [15, 22]
 to = "inn"
 pos = [7, 8]
 
 [[warps]]
-at = [25, 15]
+at = [17, 28]
 to = "thornwick_cottage"
 pos = [4, 5]
 
 [[warps]]
-at = [15, 6]
+at = [25, 18]
 to = "shop"
 pos = [7, 7]
 
 [[warps]]
-at = [26, 6]
+at = [48, 11]
 to = "chapel"
 pos = [6, 10]
 
 [[warps]]
-at = [5, 15]
+at = [16, 10]
 to = "hal_house"
 pos = [5, 6]
 
 [[warps]]
-at = [37, 7]
+at = [44, 24]
 to = "ada_house"
 pos = [4, 5]
 
 [[warps]]
-at = [44, 13]
+at = [22, 36]
 to = "rook_house"
 pos = [4, 5]
 
 [[warps]]
-at = [37, 20]
+at = [46, 33]
 to = "farm"
 pos = [5, 6]
 
 [[warps]]
-at = [46, 20]
+at = [53, 22]
 to = "hesper_house"
 pos = [4, 5]
 
 [[npcs]]
 npc = "oswin"
-at = [22, 20]
-facing = "left"
+at = [40, 34]
+facing = "right"
 
 [[npcs]]
 npc = "dunstan"
-at = [27, 20]
+at = [47, 38]
 wander = 2
 
 [[npcs]]
 npc = "hesper"
-at = [43, 22]
+at = [50, 27]
 when = ["!time:night"]
 wander = 1
 
 [[npcs]]
 npc = "kit"
-at = [19, 12]
+at = [33, 27]
 when = ["!time:night"]
 wander = 2
 
 [[npcs]]
 npc = "rook"
-at = [15, 24]
+at = [28, 40]
 when = ["!time:night"]
-facing = "up"
+facing = "right"
 
 [[npcs]]
 npc = "wynne"
-at = [18, 24]
+at = [31, 40]
 when = ["time:night"]
-facing = "up"
+facing = "left"
 
 [[npcs]]
 npc = "nell"
-at = [10, 20]
+at = [14, 31]
 when = ["!time:night"]
 facing = "left"
 
 [[npcs]]
 npc = "tamsin"
-at = [13, 11]
+at = [27, 25]
 when = ["!time:night"]
 wander = 1
 
 [[npcs]]
 npc = "villager_ada"
-at = [9, 10]
+at = [40, 26]
 when = ["!time:night"]
 wander = 3
 
 [[npcs]]
 npc = "villager_bram"
-at = [20, 17]
+at = [18, 25]
 when = ["!time:night"]
 wander = 2
 
+[[npcs]]
+npc = "brannock"
+at = [33, 19]
+when = ["!time:night"]
+facing = "down"
+
+# Secrets: Kit's pot behind the hedge east of the Warmwell, a pot in the clearing in the north-
+# west wood, and something under the forge's woodpile.
 [[chests]]
 id = "thornwick_nook"
-at = [32, 2]
+at = [56, 10]
 item = "fire_flask"
 gold = 40
 hidden = true
 
+[[chests]]
+id = "thornwick_clearing"
+at = [3, 10]
+gold = 35
+hidden = true
+
+[[chests]]
+id = "thornwick_woodpile"
+at = [38, 19]
+item = "smelling_salts"
+hidden = true
+
 [[signs]]
-at = [6, 6]
+at = [14, 22]
 text = ["THE BARLEY & BELL. Beds, broth, and the best tonic in the Vale."]
 
 [[signs]]
-at = [13, 6]
+at = [24, 18]
 text = ["PELL'S PROVISIONS. Herbs, remedies, oddments."]
 
 [[signs]]
-at = [17, 6]
+at = [33, 18]
 text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
-at = [16, 12]
+at = [29, 25]
 text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
 
 [[signs]]
-at = [21, 13]
+at = [34, 27]
 text = ["The village well. The rope is new; the bucket is not."]
 
+# The villagers' own houses: shut until their rooms are drawn.
+[[signs]]
+at = [23, 6]
+text = ["Wynne's house. The shutters are closed: the night watch sleeps by day."]
+
+[[signs]]
+at = [28, 9]
+text = ["Bram's house. The door is shut, and something smells of burnt porridge."]
+
+[[signs]]
+at = [33, 7]
+text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
+
+[[signs]]
+at = [7, 23]
+text = ["Brannock's house. The door is shut and bolted, like a smith's should be."]
+
+[[signs]]
+at = [34, 37]
+text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
+
 [[patches]]
-at = [31, 7]
+at = [55, 12]
 tile = "grass"
 when = ["flag:hedge_gap"]
