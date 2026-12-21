@@ -2,7 +2,9 @@
 
 use code2quest::app::mapdraw::Painter;
 use code2quest::app::{App, Ctx, demo};
-use code2quest::content::Layer;
+use code2quest::assets::Assets;
+use code2quest::content::{Content, Layer};
+use code2quest::render::Art;
 
 fn app() -> App {
     demo::village(Ctx::boot(None).expect("content loads"))
@@ -54,14 +56,58 @@ fn docks_are_never_sorted_with_people() {
     }
 }
 
+/// A hamlet built in the test, so the rule does not hang on any one map: a house of tiles with
+/// a red roof (its eave row `Z`), a timber upper floor with a window over a plaster floor with
+/// a window and the door, and beside it a shed whose roof rests on a single wall row.
+#[rustfmt::skip]
+const HAMLET: [&str; 6] = [
+    "........",
+    ".XXXX...",
+    ".ZZZZ.1.",
+    ".UVUU.2.",
+    ".PvP+.#.",
+    "........",
+];
+
+const HAMLET_LEGEND: &str = r##"[legend]
+"." = "grass"
+"X" = "roof_red"
+"Z" = "roof_red_edge"
+"U" = "wall_timber"
+"V" = "window_small"
+"P" = "wall_plaster"
+"v" = "window_flowers"
+"+" = "door_round"
+"1" = "roof_shed"
+"2" = "roof_shed_edge"
+"#" = "wall_wood"
+"##;
+
+/// The game's content with the hamlet added.
+fn hamlet() -> Content {
+    let grid: String = HAMLET.iter().map(|r| format!("{r}\n")).collect();
+    let map = format!(
+        "id = \"hamlet\"\nname = \"Hamlet\"\nkind = \"town\"\nregion = \"Test\"\n\
+         grid = '''\n{grid}'''\n\n{HAMLET_LEGEND}"
+    );
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain([("data/maps/hamlet.toml".to_string(), map)])
+        .collect::<Vec<(String, String)>>();
+    let a = Assets::from_files(files);
+    let art = Art::load(&a).expect("art loads");
+    Content::load(&a, &art).expect("content loads")
+}
+
 #[test]
 fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
     // A person is a little taller than a tile, so one wall row under a roof looked like a hut:
-    // under every eave in Thornwick stand two rows of wall, the lower one with the door. (The
-    // top row of a roof stays the way behind the house: roofs.rs walks to every one.)
-    let app = app();
-    let c = &app.ctx.content;
-    let m = c.map("thornwick");
+    // under every eave of a house of tiles stand two rows of wall, the lower one with the
+    // door. (The top row of a roof stays the way behind the house: roofs.rs walks to every
+    // one.) Thornwick's houses are drawn whole now, so the rule is checked on a test hamlet.
+    let c = &hamlet();
+    let m = c.map("hamlet");
     let open = |x: i32, y: i32| c.walk_at(|x, y| m.tile_at(x, y), x, y);
     let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.clone();
     let wall = |x: i32, y: i32, also: &[&str]| {
@@ -96,7 +142,7 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
         }
     }
     assert!(huts.is_empty(), "one wall row under the eave at {huts:#?}");
-    assert!(eaves > 20, "Thornwick has houses ({eaves} eave tiles)");
+    assert_eq!(eaves, 4, "the hamlet's house has four eave tiles");
 
     // Grandpa's door in the lighthouse stays shut: it is a door to look at, not a way in.
     let m = c.map("lighthouse_upstairs");
