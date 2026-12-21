@@ -18,7 +18,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 /// Rows: every action, then Reset and Apply.
-const ACTS: usize = 16;
+const ACTS: usize = crate::input::ACTS;
 const RESET: usize = ACTS;
 const APPLY: usize = ACTS + 1;
 const ROWS: usize = ACTS + 2;
@@ -42,6 +42,7 @@ pub fn act_label(a: Act) -> &'static str {
         Act::Bestiary => tr("Bestiary"),
         Act::Save => tr("Save"),
         Act::Help => tr("Keys"),
+        Act::Hasten => tr("Hold to hurry"),
     }
 }
 

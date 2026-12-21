@@ -61,8 +61,8 @@ fn row(act: Act) -> usize {
     Act::all().position(|a| a == act).unwrap()
 }
 
-const RESET: usize = 16;
-const APPLY: usize = 17;
+const RESET: usize = code2quest::input::ACTS;
+const APPLY: usize = RESET + 1;
 
 fn keys(k: &Keymap, act: Act) -> Vec<&str> {
     k.keys(act).iter().map(String::as_str).collect()
