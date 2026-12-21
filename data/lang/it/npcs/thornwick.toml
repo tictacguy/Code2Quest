@@ -114,7 +114,7 @@ choices = [
 [npc.nodes.primer_maelis]
 say = [
   [
-    "Allora ne sai più di tanti. La Pietra della Lanterna contiene LUX, e ce l'hanno i Fangorotti. Aiuta Maelis a riprenderla. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+    "Allora ne sai più di tanti. La Pietra della Lanterna contiene LUX, e ce l'hanno i goblin. Aiuta Maelis a riprenderla. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
   ],
 ]
 choices = [
@@ -126,7 +126,7 @@ choices = [
 [npc.nodes.primer_stone]
 say = [
   [
-    "Una luce, nella tua bisaccia. La Pietra della Lanterna! Allora i Fangorotti non se la sono tenuta a lungo. Portala a Maelis, alla Fonte, prima di ogni altra cosa. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS.",
+    "Una luce, nella tua bisaccia. La Pietra della Lanterna! Allora i goblin non se la sono tenuta a lungo. Portala a Maelis, alla Fonte, prima di ogni altra cosa. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS.",
   ],
 ]
 choices = [
@@ -178,7 +178,7 @@ say = [
 [npc.nodes.reminder_warren]
 say = [
   [
-    "Allora Maelis te l'ha detto. I Fangorotti, nella nostra Fonte. I loro cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada.",
+    "Allora Maelis te l'ha detto. I goblin, nella nostra Fonte. I loro cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada.",
   ],
   [
     "Prima di scendere in quei cunicoli, prendi un filo del ritorno da Pell. Un vecchio consiglio, ma vale ancora.",
@@ -520,7 +520,7 @@ goals = [
 [npc.nodes.bounty_offer]
 say = [
   [
-    "Hai sentito? I Fangorotti nei granai, sfacciati come niente. Mezzo carro sparito.",
+    "Hai sentito? I goblin nei granai, sfacciati come niente. Mezzo carro sparito.",
     "La milizia siamo io, Oswin e un forcone. Ci sono novanta monete d'oro per te se li sfoltisci sulla strada per i Cunicoli.",
   ],
 ]
@@ -597,7 +597,7 @@ say = [
 [npc.nodes.bounty_offer_oswin]
 say = [
   [
-    "Hai sentito? Fangorotti nei magazzini dell'orzo, sfacciati come non mai. Mezzo carro sparito.",
+    "Hai sentito? Goblin nei magazzini dell'orzo, sfacciati come non mai. Mezzo carro sparito.",
     "La milizia ora siamo io e un forcone, da quando Oswin se n'è andato con te. Ci sono novanta monete d'oro se li sfoltisci sulla strada per i cunicoli.",
   ],
 ]
@@ -923,7 +923,7 @@ say = [
     "No? Pazienza. Ne comprerò uno nuovo. Non lo farò, ma lo dirò.",
   ],
   [
-    "Da quando hai fatto visita al loro re, i Fangorotti stanno zitti come topi. Topi che mi devono un paiolo.",
+    "Da quando hai fatto visita al loro re, i goblin stanno zitti come topi. Topi che mi devono un paiolo.",
   ],
 ]
 
@@ -933,7 +933,7 @@ say = [
     "Quand'ero giovane la guarnigione aveva quaranta soldati. Adesso c'è Oswin. A dire il vero, Oswin ne vale una quarantina.",
   ],
   [
-    "I Fangorotti mi hanno preso il paiolo buono. Il mio paiolo BUONO. Se vedi un goblin con un paiolo in testa, è mio.",
+    "I goblin mi hanno preso il paiolo buono. Il mio paiolo BUONO. Se vedi un goblin con un paiolo in testa, è mio.",
   ],
 ]
 
@@ -1056,7 +1056,7 @@ say = [
 say = [
   [
     "Della Fonte? Le ho comprate da un calderaio sulla strada del ponte, in modo onesto e regolare. A poco, bada. A pochissimo.",
-    "Oh. Oh, quei ladruncoli. Tre notti fa i Fangorotti sono entrati nella Fonte e si sono presi la Pietra della Lanterna. E anche l'olio, vero?",
+    "Oh. Oh, quei ladruncoli. Tre notti fa i goblin sono entrati nella Fonte e si sono presi la Pietra della Lanterna. E anche l'olio, vero?",
     "E va bene. Portala a Fenn. Non voglio che si dica che Pell rivende alla Fonte il suo stesso olio.",
   ],
 ]
@@ -1132,7 +1132,7 @@ name = "Maelis"
 species = "Umano"
 occupation = "Custode della Fonte"
 knows = [
-  "I Fangorotti hanno rubato la Pietra della Lanterna tre notti fa.",
+  "I goblin hanno rubato la Pietra della Lanterna tre notti fa.",
   "La porta dell'Archivio risponde a LUX.",
 ]
 schedule = [
@@ -1161,7 +1161,7 @@ say = [
 [npc.nodes.stolen]
 say = [
   [
-    "Tre notti fa i Fangorotti sono entrati dalla finestra e hanno preso la Pietra della Lanterna dalla nicchia sopra la vasca. Nove anni l'ho custodita. Nove anni, e sono bastati tre goblin con un sacco.",
+    "Tre notti fa i goblin sono entrati dalla finestra e hanno preso la Pietra della Lanterna dalla nicchia sopra la vasca. Nove anni l'ho custodita. Nove anni, e sono bastati tre goblin con un sacco.",
   ],
 ]
 choices = [
@@ -1186,14 +1186,14 @@ say = [
 [npc.nodes.returned_unasked]
 say = [
   [
-    "Ma dove l'hai... È la nostra Pietra della Lanterna! Tre notti fa i Fangorotti l'hanno presa dalla nicchia sopra la vasca, e pensavo fosse persa per sempre.",
+    "Ma dove l'hai... È la nostra Pietra della Lanterna! Tre notti fa i goblin l'hanno presa dalla nicchia sopra la vasca, e pensavo fosse persa per sempre.",
   ],
 ]
 
 [npc.nodes.progress]
 say = [
   [
-    "I cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. I Fangorotti odiano il vento, e chiunque non sia un Fangorotto.",
+    "I cunicoli sono sotto le colline a sud, oltre il tempietto lungo la strada. I goblin odiano il vento, e chiunque non sia un goblin.",
   ],
   [
     "Ti prego, fai attenzione. Una pietra si può ritrovare. Una persona no.",
@@ -1232,7 +1232,7 @@ say = [
 [npc.nodes.oil]
 say = [
   [
-    "Olio per lampade, con sopra la nostra lanterna? I Fangorotti se l'erano portato via la stessa notte della Pietra. Da allora bruciamo sego, e tutti i bagni puzzano di montone.",
+    "Olio per lampade, con sopra la nostra lanterna? I goblin se l'erano portato via la stessa notte della Pietra. Da allora bruciamo sego, e tutti i bagni puzzano di montone.",
     "Grazie. Maelis vorrà sapere chi l'ha riportato a casa. Prendi queste: rugiada raccolta sotto la lampada della vasca, la migliore che abbiamo.",
   ],
 ]

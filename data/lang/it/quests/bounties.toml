@@ -2,9 +2,9 @@
 [[quest]]
 id = "bounty_raiders"
 title = "Taglia: I predoni dell'orzo"
-description = "I Fangorotti hanno razziato i granai di Thornwick. Rook vuole disperdere la banda prima che torni a prendersi il resto."
+description = "I goblin hanno razziato i granai di Thornwick. Rook vuole disperdere la banda prima che torni a prendersi il resto."
 objectives = [
-  { id = "raiders", text = "Sconfiggi i Fangorotti" },
+  { id = "raiders", text = "Sconfiggi i goblin" },
 ]
 
 [[quest]]
