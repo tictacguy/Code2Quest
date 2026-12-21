@@ -2966,21 +2966,21 @@ fn settings_rows() -> &'static [Row] {
             TextSpeed,
             BattleSpeed,
             Effects,
-            Controls,
             Away,
             Language,
             Export,
             Import,
+            Controls,
         ]
     } else {
         &[
             TextSpeed,
             BattleSpeed,
             Effects,
-            Controls,
             Away,
             Language,
             Ai,
+            Controls,
         ]
     }
 }
@@ -3130,16 +3130,12 @@ impl SettingsUi {
         let groups: Vec<(&str, Vec<Row>)> = [
             (
                 tr("Game"),
-                vec![
-                    Row::TextSpeed,
-                    Row::BattleSpeed,
-                    Row::Effects,
-                    Row::Controls,
-                ],
+                vec![Row::TextSpeed, Row::BattleSpeed, Row::Effects],
             ),
             (tr("World"), vec![Row::Away]),
             (tr("Language"), vec![Row::Language, Row::Ai]),
             (tr("Saves"), vec![Row::Export, Row::Import]),
+            (tr("Keyboard"), vec![Row::Controls]),
         ]
         .into_iter()
         .map(|(g, rs)| {
