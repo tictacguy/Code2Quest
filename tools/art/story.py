@@ -1826,9 +1826,9 @@ def launch():
         big_boat(h, 152 + push // 2, 96, 190, tilt=0.06)
         cx = 112 + push                                               # the hero, leaning into it
         cloth, legs, skin, hair = ('B', 'b', 'b'), ('b', 'b', 'm'), ('k', 'k', 'k'), ('u', 'u', 'u')
-        film.capsule(h, (cx - 8, 122), (cx - 30, 142), 8, 6.5, legs)  # back leg, pushing
-        film.capsule(h, (cx - 30, 142), (cx - 50, 160), 6.5, 5, legs)
-        film.blob(h, cx - 54, 163, 6, 3.5, ('u', 'u', 'u'))           # its boot, dug in
+        film.capsule(h, (cx - 8, 122), (cx - 22, 140), 8, 6.5, legs)  # back leg, pushing
+        film.capsule(h, (cx - 22, 140), (cx - 34, 158), 6.5, 5, legs)
+        film.blob(h, cx - 38, 161, 6, 3.5, ('u', 'u', 'u'))           # its boot, dug in
         film.capsule(h, (cx - 2, 122), (cx + 12, 140), 7.5, 6, legs)  # front leg, bent
         film.capsule(h, (cx + 12, 140), (cx + 4, 160), 6, 5, legs)
         film.blob(h, cx + 7, 163, 6, 3.5, ('u', 'u', 'u'))
@@ -1984,16 +1984,17 @@ def arrival():
         if x >= 222 and speck(x, 0, 9) > 0.7:                         # tufts of grass
             for k in range(1, 5):
                 put(land, x + (k // 2), dune - k, 'h' if k < 3 else 'H')
-    wx, wy = 236, 132                                                 # the wreck: keel and ribs
-    for i in range(9):
-        x = wx + i * 9
-        hgt = int(10 + 18 * math.sin(math.pi * (i + 0.5) / 9))
-        for k in range(hgt):
-            xx = x + (k * k) // 30
-            put(land, xx, wy - k, 'u'); put(land, xx + 1, wy - k, 'U'); put(land, xx + 2, wy - k, 'u')
-    fill(land, wx - 6, wy, wx + 88, wy + 3, 'u')
-    for x in range(wx + 10, wx + 40):
-        put(land, x, wy - 12, 'U'); put(land, x, wy - 11, 'u')
+    wx, wy = 236, 132                                                 # the wreck down the beach: a hull heeled
+    for x in range(wx, wx + 86):                                      # over, the red band along its side, ribs
+        u = (x - wx) / 86                                             # bare where the planking is gone
+        top = wy - int(22 * math.sin(math.pi * min(1, 0.1 + u * 0.95)) ** 0.7) - int(u * 6)
+        for y in range(top, wy + 1):
+            c = 'X' if y == top else 'R' if y < top + 3 else 'U' if (y - top) % 5 else 'u'
+            if 0.35 < u < 0.7 and y > top + 4 and y < wy - 3:
+                c = 'u' if x % 6 < 4 else 'n'                         # the ribs inside
+            put(land, x, y, c)
+    for i in range(10):                                               # the broken mast, leaning
+        put(land, wx + 40 - i, wy - 22 - i * 2, 'u'); put(land, wx + 41 - i, wy - 22 - i * 2, 'U')
     fill(land, 196, 140, 210, 150, 'U'); fill(land, 196, 140, 210, 142, 'n')   # a crate washed up
     line(land, 196, 149, 209, 142, 'u')
     for x, y in ((168, 114), (180, 120)):                              # gulls on the sand
@@ -2025,10 +2026,10 @@ def arrival():
         for sx in (-1, 1):
             film.blob(h, cx + sx * 16, hy + 4, 3, 5, skin, light)
         film.blob(h, cx, hy, 16, 18, hair, light)
-        for dx, dy, rx, ry in ((-10, -12, 9, 7), (2, -15, 11, 7), (12, -9, 7, 7), (-13, 2, 5, 9), (13, 3, 5, 8)):
-            film.blob(h, cx + dx - f, hy + dy, rx, ry, hair, light)   # hair in tufts, blown inland
-        for i in range(-12, 13, 6):                                   # its ends over the collar
-            film.blob(h, cx + i - f, hy + 16, 4, 4, hair, light)
+        for dx, dy, rx, ry in ((-6, -14, 10, 6), (6, -15, 10, 6)):
+            film.blob(h, cx + dx - f, hy + dy, rx, ry, hair, light)   # the crown, a little ruffled
+        for i in (-9, -3, 3, 9):                                      # the ends over the nape, blown inland
+            film.poly(h, [(cx + i - 3, hy + 12), (cx + i - 2 - f * 2, hy + 18), (cx + i + 3, hy + 12)], 'U' if i > 0 else 'u')
         hero.append((f'f{f}', film.ink(h)))
     layers = [dict(sprite='story_arrival_sky', repeat_x=True),
               dict(sprite='story_arrival_clouds', y=4, repeat_x=True, drift=-4),

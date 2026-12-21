@@ -366,7 +366,7 @@ sprite = "story_launch_land"
 
 [[frame.layer]]
 sprite = "story_launch_hero"
-x = 51
+x = 67
 y = 37
 frame_ms = 380
 
@@ -472,5 +472,5 @@ y = 128
 [[frame.layer]]
 sprite = "story_arrival_hero"
 x = 67
-y = 39
+y = 40
 frame_ms = 380
