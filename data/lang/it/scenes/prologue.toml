@@ -149,7 +149,7 @@ say = [["{hero} tira via il telo. La barca è vecchia, ma tiene."]]
 say = [["Scivola giù per lo scalo, nell'acqua grigia."]]
 
 [scene.nodes.c]
-say = [["{hero} rema oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
+say = [["{hero} esce a vela oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
 
 [scene.nodes.d]
 say = [["Davanti sta sorgendo il sole. A est."]]
