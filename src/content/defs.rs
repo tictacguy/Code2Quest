@@ -715,9 +715,9 @@ pub struct TileDef {
     /// Objects: a soft shadow at the base (default: when the tile blocks the way).
     #[serde(default)]
     pub shadow: Option<bool>,
-    /// Objects (whole buildings): the object's own cell and the `block` cells under its
-    /// sprite cast the shadow of a wall, to the right and below (see
-    /// `Painter::paint_structures`).
+    /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
+    /// moved right and down (see `mapdraw::BUILDING_SHADOW`), in the colour of the shadows of
+    /// walls.
     #[serde(default)]
     pub wall_shadow: bool,
     /// Structures: how pieces join their neighbours.
