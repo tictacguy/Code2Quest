@@ -2175,17 +2175,6 @@ layer = "object"
 # end on the sand at each side), its steps and its edges, the grave, the shed and the boat.
 
 [[tile]]
-id = "lighthouse_l"
-sprite = "lighthouse_l"
-walk = false
-encounter = 0
-glyph = "I"
-color = "red"
-tall = true
-layer = "object"
-shadow = false
-
-[[tile]]
 id = "lighthouse_door"
 sprite = "lighthouse_door"
 walk = true
@@ -2197,13 +2186,23 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "lighthouse_r"
-sprite = "lighthouse_r"
+id = "boathouse"
+sprite = "boathouse"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "block"
+sprite = "block"
 walk = false
 encounter = 0
-glyph = "I"
-color = "red"
-tall = true
+glyph = "#"
+color = "stone-2"
 layer = "object"
 shadow = false
 

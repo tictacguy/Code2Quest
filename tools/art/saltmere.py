@@ -211,86 +211,391 @@ def ink(g, key='m'):
 
 # ---- outside --------------------------------------------------------------------------------
 
+LW, LH = 128, 256                  # the tower's sprite, standing on its door tile
+LCX = 64                           # its axis
+BODY_TOP, BODY_FOOT = 70, 236      # the body, in height along the axis
+HW_TOP, HW_FOOT = 30, 44           # its half width at the top and at the foot
+SQUASH = 0.26                      # how flat a level circle looks from above
+BANDS = (70, 100, 134, 166)        # red from the first to the second, white to the third, ...
+
+
+def half_at(h):
+    t = (h - BODY_TOP) / (BODY_FOOT - BODY_TOP)
+    return HW_TOP + (HW_FOOT - HW_TOP) * t
+
+
+def lit(u):
+    """How much light a round surface takes at `u` (-1 left edge, 1 right edge), from the top
+    left and a little from the front."""
+    s = math.sqrt(max(0.0, 1 - u * u))
+    return -0.62 * u + 0.78 * s
+
+
+def shade_key(v, x, y, keys, stops):
+    v = v + (bayer(x, y) - 0.5) * 0.12
+    for k, s in zip(keys, stops):
+        if v < s:
+            return k
+    return keys[-1]
+
+
 def lighthouse():
-    """The lighthouse as on the title: grey stone banded red, a railed gallery, the lit lantern,
-    a red dome; on a footing of rough stones, the door at the bottom middle. 48x112, cut into
-    three 16-wide pieces. Light from the top left."""
-    w, h = 48, 112
-    g = grid(w, h)
-    cx = 24
-    top, bottom = 30, 100
-    for y in range(top, bottom):
-        t = (y - top) / (bottom - top)
-        half = 13 + t * 6
-        band = ((y - top) // 12) % 2 == 1
-        for x in range(int(cx - half), int(cx + half) + 1):
-            u = (x - cx) / half
-            if band:
-                c = 'R' if u < -0.25 else 'r' if u < 0.6 else 'u'
-            else:
-                c = '4' if u < -0.35 else '3' if u < 0.5 else '2'
-                if (y + (x // 5) * 3) % 6 == 0 and abs(u) < 0.9:
-                    c = '2' if u < 0.5 else '1'                       # courses of stone
-            g[y][x] = c
-        g[y][int(cx - half) - 1] = 'K'
-        g[y][int(cx + half) + 1] = 'K'
-    for wy in (46, 70):                                               # windows, lit from inside
-        for y in range(wy, wy + 6):
-            for x in (cx - 2, cx - 1, cx, cx + 1):
-                g[y][x] = 'K' if y in (wy, wy + 5) or x in (cx - 2, cx + 1) else 'Y'
-    for y in range(86, bottom):                                       # the door, arched, with a step
-        for x in range(cx - 5, cx + 6):
+    """The lighthouse as on the title, at the hero's scale: a stone tower tapering up, banded
+    red and white, a dark railed gallery, the lit lantern and its red dome; a footing of rough
+    stones, the door at the bottom middle. 128x256, stood on its door tile: its foot covers
+    seven tiles across and two rows back. Light from the top left."""
+    g = grid(LW, LH)
+    cx = LCX
+    # the body: every pixel finds the level it belongs to on the round tower
+    for y in range(LH):
+        for x in range(LW):
+            for _ in range(1):
+                # solve h from y: y = h + k*s(h), two passes are enough
+                h = y
+                for _ in range(3):
+                    hw = half_at(h)
+                    u = (x - cx) / hw
+                    if abs(u) > 1:
+                        break
+                    s = math.sqrt(1 - u * u)
+                    h = y - SQUASH * hw * s
+                hw = half_at(h)
+                u = (x - cx) / hw
+                if abs(u) > 1 or not (BODY_TOP <= h < BODY_FOOT):
+                    continue
+                s = math.sqrt(1 - u * u)
+                v = lit(u)
+                band = sum(h >= b for b in BANDS)
+                red = band in (1, 3)
+                arc = math.asin(max(-1, min(1, u))) * hw      # along the round, in pixels
+                course = int((h - BODY_TOP) // 7)
+                joint_v = (h - BODY_TOP) % 7 < 1
+                joint_h = int(arc + course * 6) % 13 == 0
+                if red:
+                    c = shade_key(v, x, y, 'rrRRo', (0.1, 0.42, 0.95, 1.2))
+                    if (joint_v or joint_h) and c in 'Ro' and v > 0.3:
+                        c = 'r' if c == 'R' else 'R'
+                else:
+                    c = shade_key(v, x, y, '12345', (0.08, 0.3, 0.6, 0.88))
+                    if joint_v or joint_h:
+                        c = {'5': '4', '4': '3', '3': '2', '2': '1', '1': '1'}[c]
+                    elif speck(int(arc) // 4, course, 61) > 0.86 and c in '45':
+                        c = {'5': '4', '4': '4'}[c]                    # a weathered stone
+                if band == 4 and h > BODY_FOOT - 10:
+                    c = {'5': '4', '4': '3', '3': '2'}.get(c, c) if speck(x, y, 62) > 0.4 else c   # damp at the foot
+                g[y][x] = c
+    # windows up the front, small and deep, a little off the middle and turning with the stair
+    for hc, uc in ((116, -0.18), (150, 0.22), (186, -0.14)):
+        hw = half_at(hc)
+        wx = cx + int(uc * hw)
+        wy = int(hc + SQUASH * hw * math.sqrt(1 - uc * uc))
+        for y in range(wy - 7, wy + 6):
+            for x in range(wx - 3, wx + 4):
+                d = abs(x - wx)
+                if y < wy - 7 + (1 if d == 3 else 0):
+                    continue
+                frame = d == 3 or y in (wy - 7 + (1 if d == 3 else 0), wy + 5) or (d == 2 and y == wy - 6)
+                c = 'K' if frame else ('1' if x > wx - 1 or y > wy - 3 else '3')
+                g[y][x] = c
+            g[y][wx + 4] = '2' if g[y][wx + 4] != '.' else '.'     # its reveal, in shade
+        for x in range(wx - 4, wx + 5):                              # the sill
+            g[wy + 6][x] = '5' if x < wx + 2 else '4'
+            g[wy + 7][x] = '2'
+    # the door: an arch of light stones round planks, a step in front
+    dtop, dfoot = 214, 243
+    for y in range(dtop - 5, dfoot):
+        for x in range(cx - 12, cx + 13):
             d = abs(x - cx + 0.5)
-            if y < 86 + 4 - int(math.sqrt(max(0, 25 - d * d)) * 0.8):
-                continue
-            edge = d > 4.5 or y == 86
-            g[y][x] = 'K' if edge else ('n' if x < cx - 2 else 'U' if x < cx + 3 else 'u')
-            if not edge and (x - cx) % 3 == 0:
-                g[y][x] = 'u'
-        g[y][cx + 3] = 'Y' if y == 94 else g[y][cx + 3]
-    for x in range(cx - 7, cx + 8):                                   # the step
-        g[bottom][x] = '4' if x < cx + 2 else '3'
-        g[bottom + 1][x] = '2'
-    for y in range(bottom, h):                                        # the footing: rough stones
-        half = min(23, 21 + (y - bottom) // 3)
-        for x in range(cx - half, cx + half + 1):
+            spring = dtop + 8
+            outer = 12 if y >= spring else math.sqrt(max(0, 12 ** 2 - (spring - y) ** 2 * 2.2))
+            inner = 8 if y >= spring else math.sqrt(max(0, 8 ** 2 - (spring - y) ** 2 * 2.2))
+            if y >= spring - 12 / 1.5 and d < outer and not (d < inner and y >= dtop):
+                ang = math.atan2(spring - y, x - cx + 0.5)
+                stone = int(ang * 5) if y < spring else int((y - spring) // 6)
+                c = '5' if (stone % 2) == 0 else '4'
+                if x > cx + 6:
+                    c = '3' if c == '5' else '2'
+                if d >= outer - 1:
+                    c = 'K'
+                g[y][x] = c
+            elif d < inner and y >= dtop - 6 and (y >= spring or (spring - y) ** 2 * 2.2 < inner ** 2):
+                plank = int(x - cx + 8) // 4
+                c = 'n' if plank == 0 else 'U' if plank < 3 else 'u'
+                if int(x - cx + 8) % 4 == 0:
+                    c = 'u' if plank < 3 else 'q'
+                if y in (spring + 3, dfoot - 6):
+                    c = '1'                                           # iron straps
+                if y == spring + 3 and x % 4 == 0 or y == dfoot - 6 and x % 4 == 2:
+                    c = '3'
+                g[y][x] = c
+    for y in (dfoot - 13, dfoot - 12):
+        g[y][cx + 4] = 'Y'                                            # the ring
+    g[dfoot - 11][cx + 4] = 'y'
+    # the footing: rough stones round the foot, its top seen from above
+    for y in range(LH):
+        for x in range(LW):
             if g[y][x] != '.':
                 continue
-            u = (x - cx) / half
-            stone = ((x + (y // 4) * 5) // 7 + y // 4) % 3
-            c = '3' if u < -0.2 else '2'
-            if stone == 0:
-                c = '4' if u < 0 else '3'
-            if (x + (y // 4) * 5) % 7 == 0 or y % 4 == 0:
-                c = '1'
+            u = (x - cx) / 52
+            if abs(u) > 1:
+                continue
+            s = math.sqrt(1 - u * u)
+            top_back = 234 - 14 * s
+            top_front = 238 + 14 * s
+            foot = 244 + 9 * s
+            if y < top_back or y >= foot:
+                continue
+            front = y >= top_front - 1
+            stone = (int((x - cx) // 9 + (y // 5) * 7)) % 5
+            if front:
+                v = lit(u) - (y - top_front) / 30
+                c = shade_key(v, x, y, '1223', (0.2, 0.45, 0.7))
+                if y % 5 == 0 or (x + (y // 5) * 4) % 9 == 0:
+                    c = '1'
+            else:
+                c = '4' if lit(u) > 0.5 else '3'
+                if stone == 0:
+                    c = '3' if c == '4' else '2'
+                if (x + (y // 3) * 5) % 11 == 0:
+                    c = '2'
             g[y][x] = c
-    for x in range(4, 44):                                            # grass at the foot of the footing
-        if speck(x, 3, 4) > 0.4:
-            g[h - 1][x] = 'h' if speck(x, 4, 4) > 0.5 else 'G'
-            if speck(x, 5, 4) > 0.6:
-                g[h - 2][x] = 'h'
-    for x in range(cx - 18, cx + 19):                                 # the gallery
-        g[top - 1][x] = 'K'
-        g[top - 2][x] = '4' if x < cx else '3'
-        g[top - 3][x] = 'K' if x in (cx - 18, cx + 18) else '.'
-        if x % 3 == 0:
-            g[top - 4][x] = 'K'; g[top - 3][x] = 'K'
-    for x in range(cx - 18, cx + 19):
-        g[top - 5][x] = 'K'
-    for y in range(top - 15, top - 5):                                # the lantern, lit
-        for x in range(cx - 8, cx + 9):
-            d = abs(x - cx)
-            c = 'W' if d < 3 and top - 13 < y < top - 7 else 'L' if d < 6 else 'Y'
-            if d in (8,) or x == cx - 4 or x == cx + 4:
-                c = 'K'                                               # mullions
+    # the step to the door
+    for y in range(dfoot, dfoot + 6):
+        for x in range(cx - 11 + (y - dfoot), cx + 12 - (y - dfoot)):
+            g[y][x] = '5' if y == dfoot else '4' if y < dfoot + 3 and x < cx + 6 else '3'
+    # the gallery: a stone deck round the top of the body, its railing dark against the sky
+    gy, ghw = BODY_TOP - 2, 40
+    for y in range(LH):
+        for x in range(LW):
+            u = (x - cx) / ghw
+            if abs(u) > 1:
+                continue
+            s = math.sqrt(1 - u * u)
+            back, front = gy - 10 * s, gy + 10 * s
+            if back <= y < front:
+                g[y][x] = '3' if lit(u) > 0.45 else '2'               # the deck, seen from above
+            elif front <= y < front + 4:
+                g[y][x] = '2' if y < front + 1 else '1'               # its edge, and under it
+                if y == front + 3 and int(x) % 6 == 0:
+                    g[y + 1][x] = '1'                                 # corbels
+                    g[y + 2][x] = 'K'
+    # the lantern: a glazed drum, lit, behind the rail
+    ltop, lfoot, lhw = 30, gy, 19
+    for y in range(ltop, lfoot):
+        for x in range(cx - lhw, cx + lhw + 1):
+            u = (x - cx) / lhw
+            s = math.sqrt(max(0, 1 - u * u))
+            if y > lfoot - 8:                                        # the lantern's stone base
+                c = shade_key(lit(u), x, y, '1234', (0.2, 0.5, 0.8))
+            else:
+                arc = math.asin(max(-1, min(1, u))) * lhw
+                mull = int(arc + 40) % 9 == 0 or y in (ltop, ltop + 1, lfoot - 9)
+                core = abs(x - cx) < 5 and ltop + 6 < y < lfoot - 12
+                c = 'K' if mull else 'W' if core else 'L' if abs(u) < 0.55 else 'Y' if abs(u) < 0.85 else 'y'
             g[y][x] = c
-    for y, half in ((top - 16, 10), (top - 17, 9), (top - 18, 8), (top - 19, 7), (top - 20, 6),
-                    (top - 21, 5), (top - 22, 4), (top - 23, 3), (top - 24, 2)):
-        for x in range(cx - half, cx + half + 1):
-            g[y][x] = 'K' if abs(x - cx) == half else 'R' if x < cx - 1 else 'r'
-    for y in range(top - 28, top - 24):
+    for x in range(cx - lhw - 1, cx + lhw + 2):                      # the drum's outline
+        for y in range(ltop, lfoot):
+            if g[y][x] == '.' and (g[y][x + 1] != '.' or g[y][x - 1] != '.'):
+                g[y][x] = 'K'
+    # the dome, red, with a vent and a rod on top
+    for y in range(8, ltop):
+        t = (ltop - y) / (ltop - 8)
+        half = (lhw + 3) * math.sqrt(max(0, 1 - t * t))
+        for x in range(int(cx - half), int(cx + half) + 1):
+            u = (x - cx) / max(1, half)
+            v = lit(u) * 0.8 + (1 - t) * 0.2 + 0.15
+            c = shade_key(v, x, y, 'KrRRo', (0.15, 0.45, 0.85, 0.97))
+            if abs(abs(x - cx) - half) < 1:
+                c = 'K'
+            g[y][x] = c
+    for x in range(cx - lhw - 3, cx + lhw + 4):                     # the dome's rim
+        g[ltop - 1][x] = 'K'
+        g[ltop][x] = 'K'
+    for y in range(3, 9):
+        for x in range(cx - 2, cx + 3):
+            g[y][x] = 'K' if abs(x - cx) == 2 or y in (3, 8) else '2' if x < cx else '1'
+    for y in range(0, 3):
         g[y][cx] = 'K'
-    g[top - 29][cx] = 'Y'
+    # the rail in front of the lantern: posts and two bars, dark
+    for x in range(cx - ghw, cx + ghw + 1):
+        u = (x - cx) / ghw
+        s = math.sqrt(max(0, 1 - u * u))
+        front = int(gy + 10 * s)
+        back = int(gy - 10 * s)
+        for ry in (front - 9, front - 5):
+            g[ry][x] = 'K'
+        if x % 5 == 0 or abs(u) > 0.97:
+            for ry in range(front - 9, front):
+                g[ry][x] = 'K'
+        if g[back - 9][x] in '.':                                    # the rail behind, beside the lantern
+            g[back - 9][x] = 'K'
+        if x % 5 == 0 and g[back - 5][x] == '.':
+            for ry in range(back - 9, back):
+                if g[ry][x] == '.':
+                    g[ry][x] = 'K'
+    g = ink(g, 'K')
+    for x in range(10, LW - 10):                                    # grass at the foot of the footing
+        if g[LH - 1][x] == '.' and speck(x, 3, 4) > 0.45:
+            g[LH - 1][x] = 'h' if speck(x, 4, 4) > 0.5 else 'G'
+            if speck(x, 5, 4) > 0.6:
+                g[LH - 2][x] = 'h' if g[LH - 2][x] == '.' else g[LH - 2][x]
+    return g
+
+
+BW, BH = 112, 144                  # the boathouse's sprite, standing on its doors' middle tile
+BCX = 56
+
+
+def boathouse():
+    """The boathouse, big enough for the grandfather's boat: a timber building with its gable to
+    the sea, slates on the roof, a hoist beam under the apex, the double doors open on the dark
+    inside where the boat's bow shows, on a footing of stones. 112x144, stood on the tile of
+    its doors' middle: it covers seven tiles across and four rows back. Light from the top left."""
+    g = grid(BW, BH)
+    cx = BCX
+    apex, eave_y, depth = 58, 100, 56          # the front gable's apex and eave line, the roof's depth on screen
+    wall_l, wall_r, wall_top, wall_foot = 8, 103, 96, 138
+    slope = (eave_y - apex) / (cx - 2)
+
+    def barge(x):                              # the front edge of the roof at x
+        return apex + abs(x - cx) * slope
+
+    # the roof seen from above: two planes between the rear and front barge lines
+    for x in range(2, BW - 2):
+        front = barge(x)
+        for y in range(int(front - depth), int(front) + 1):
+            if y < 0:
+                continue
+            left = x < cx
+            along = (front - y) / depth                      # 0 at the front, 1 at the back
+            course = (x - 2) // 6 if left else (BW - 3 - x) // 6
+            k = (x - 2) % 6 if left else (BW - 3 - x) % 6
+            row = int(y + (course % 2) * 4) // 8                 # slates in staggered rows
+            if left:
+                c = '3' if k == 1 else 'l'
+                if k == 0:
+                    c = '2'
+                if (y + (course % 2) * 4) % 8 == 0:
+                    c = '2'                                       # a row's lower edge
+                elif speck(course, row, 71) > 0.85:
+                    c = '2'                                       # a slate darker than its neighbours
+            else:
+                c = '2' if k > 0 else '1'
+                if (y + (course % 2) * 4) % 8 == 0:
+                    c = '1'
+                elif speck(course, row, 71) > 0.85:
+                    c = 'l'
+            if along > 0.92:
+                c = '1'                                       # the rear edge
+            g[y][x] = c
+    for y in range(int(apex - depth), apex + 1):             # the ridge
+        if y >= 0:
+            g[y][cx - 1] = '4'; g[y][cx] = '3'; g[y][cx + 1] = 'K'
+    # the gable end and the front wall: boards and battens, weathered
+    for y in range(apex, wall_foot):
+        for x in range(wall_l, wall_r + 1):
+            if y < barge(x) + 2:
+                continue
+            b = (x - wall_l) % 7
+            v = 1 - (x - wall_l) / (wall_r - wall_l)        # lit on the left
+            c = 'n' if v > 0.62 else 'U' if v > 0.22 else 'u'
+            if b == 0:
+                c = 'u' if v > 0.3 else 'K'                  # a batten's shadow
+            elif b == 1:
+                c = 'X' if v > 0.5 else 'n' if v > 0.2 else 'U'   # the batten, catching the light
+            if speck(x, y // 3, 73) > 0.95 and b > 1:
+                c = '3'                                       # silvered by salt
+            if y < wall_top and speck(x // 2, y, 74) > 0.9 and b > 1:
+                c = 'u'                                       # knots
+            g[y][x] = c
+    for x in range(wall_l, wall_r + 1):                       # the eave beam across the front
+        for y in (wall_top, wall_top + 1, wall_top + 2):
+            g[y][x] = 'n' if y == wall_top else 'U' if y == wall_top + 1 else 'u'
+    # the barge boards along the front of the roof, lit on the left
+    for x in range(0, BW):
+        f = barge(x)
+        if f > eave_y + 4:
+            continue
+        for d in range(4):
+            y = int(f) + d - 1
+            if 0 <= y < BH:
+                left = x < cx
+                g[y][x] = ('K' if d == 3 else 'n' if d == 0 and left else 'Z' if left else 'U' if d == 0 else 'u')
+    for y in range(apex - 4, apex + 2):                        # the finial at the apex
+        g[y][cx] = 'K'; g[y][cx - 1] = 'n' if y > apex - 3 else 'K'
+    # the hoist beam under the apex, its pulley and rope
+    for y in range(apex + 8, apex + 13):
+        for x in range(cx - 3, cx + 4):
+            g[y][x] = 'K' if y in (apex + 8, apex + 12) or abs(x - cx) == 3 else 'n' if y < apex + 10 else 'U'
+    for y in range(apex + 13, apex + 17):
+        g[y][cx] = '2'
+    for y in range(apex + 17, apex + 21):
+        for x in range(cx - 2, cx + 3):
+            g[y][x] = 'K' if abs(x - cx) == 2 or y in (apex + 17, apex + 20) else '3'
+    for y in range(apex + 21, wall_top - 2):
+        g[y][cx] = 'n' if y % 2 else 'U'                       # the rope
+    # a round window in the gable, either side of the rope
+    for wx in (cx - 16, cx + 16):
+        wy = apex + 26
+        for y in range(wy - 4, wy + 5):
+            for x in range(wx - 4, wx + 5):
+                r = math.hypot(x - wx, y - wy)
+                if r < 4.6:
+                    g[y][x] = 'K' if r > 3.6 else ('1' if x - wx > -1 or y - wy > 0 else '3')
+    # the double doors open: the dark inside, the leaves folded back, the boat's bow inside
+    dl, dr, dt = cx - 22, cx + 22, wall_top + 6
+    for y in range(dt, wall_foot):
+        for x in range(dl, dr + 1):
+            g[y][x] = 'K' if y < dt + 3 or x in (dl, dr) else '1' if (y - dt) < 10 else 'K'
+    gun = dt + 11                                               # the boat's bow, head on, out of the dark:
+    for y in range(gun - 3, wall_foot):                         # the stem, the hull flaring to the gunwale
+        t_ = (y - gun) / (wall_foot - gun)
+        half = 2 if y < gun else 15 * (1 - t_) ** 0.8 + 2
+        for x in range(int(cx - half), int(cx + half) + 1):
+            u = (x - cx) / max(1, half)
+            c = 'n' if u < -0.35 else 'U' if u < 0.3 else 'u'
+            if gun + 3 <= y <= gun + 4:
+                c = 'R' if u < 0.3 else 'r'                     # its red band
+            if y in (gun, gun + 1):
+                c = 'X' if u < 0.2 else 'n'                     # the gunwale
+            if abs(u) > 0.9 or y == gun - 1:
+                c = 'K'
+            if abs(x - cx) < 1 and y >= gun:
+                c = 'K' if y > gun + 1 else c                   # the stem post
+            g[y][x] = c
+    for side in (-1, 1):                                        # the leaves, swung back on the wall
+        x0 = dl - 12 if side < 0 else dr + 1
+        for y in range(dt, wall_foot):
+            for x in range(x0, x0 + 12):
+                k = (x - x0) % 4
+                c = 'U' if k else 'u'
+                if side < 0 and k == 1:
+                    c = 'n'
+                brace = abs((x - x0) - (y - dt) * 11 / (wall_foot - dt) if side < 0 else (x0 + 11 - x) - (y - dt) * 11 / (wall_foot - dt))
+                if brace < 1.2 or y in (dt + 3, wall_foot - 4):
+                    c = 'u' if side > 0 else 'U'
+                if x in (x0, x0 + 11) or y == dt:
+                    c = 'K'
+                g[y][x] = c
+    for y in range(dt - 3, dt):                                 # the lintel over the opening
+        for x in range(dl - 2, dr + 3):
+            g[y][x] = 'K' if y == dt - 3 else 'U' if x < cx + 10 else 'u'
+    # the footing: a course of stones under the walls, the slipway's rails out of the door
+    for y in range(wall_foot, BH):
+        for x in range(wall_l - 2, wall_r + 3):
+            if dl < x < dr:
+                g[y][x] = 'K' if y == wall_foot else ('u' if (x - cx) % 16 in (6, 7, 8) else '.' )
+                if (x - cx) % 16 == 7 and y > wall_foot:
+                    g[y][x] = 'U'
+                continue
+            st = (x + (y - wall_foot) * 5) // 6
+            c = '3' if x < cx else '2'
+            if (x + (y - wall_foot) * 5) % 6 == 0 or y == BH - 1:
+                c = '1'
+            elif st % 3 == 0:
+                c = '4' if x < cx else '3'
+            g[y][x] = c
+    g = ink(g, 'K')
     return g
 
 
@@ -668,8 +973,12 @@ def sprites():
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
     out.append((OUT, sprite_text('lh_void', 16, 16, [('base', void())], 'Outside the round room: nothing.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
-    for name, part in zip(('lighthouse_l', 'lighthouse_door', 'lighthouse_r'), thirds(lighthouse())):
-        out.append((OUT, sprite_text(name, 16, 112, [('base', part)], 'The lighthouse, a third of it (48x112 in all).')))
+    out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse())],
+                                 'The lighthouse, whole, stood on its door tile (128x256).')))
+    out.append((OUT, sprite_text('boathouse', BW, BH, [('base', boathouse())],
+                                 "The boathouse, whole, stood on its doors' middle tile (112x144).")))
+    out.append((OUT, sprite_text('block', 16, 16, [('base', grid(16, 16))],
+                                 'Nothing to draw: it blocks, under the foot of a building drawn whole.')))
     for name, part in zip(('boat_tarp_l', 'boat_tarp_c', 'boat_tarp_r'), thirds(boat_tarp())):
         out.append((OUT, sprite_text(name, 16, 24, [('base', part)], 'The boat under its tarp, a third of it (48x24).')))
     out += [
