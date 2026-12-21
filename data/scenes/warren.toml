@@ -25,13 +25,30 @@ go = "c"
 [scene.nodes.c]
 say = [["The latch is an iron bar wedged through two rings. It lifts easily. The cell door swings open with a groan."]]
 do = ["set:ilka_freed", "codex:mudscraps"]
-go = "d"
+# Skarrow may be beaten already: the cell is off the main corridor.
+choices = [
+  { text = "Who locked you in?", when = ["!flag:king_down"], go = "d" },
+  { text = "If it's Skarrow you're after, he's beaten.", when = ["flag:king_down"], go = "d_king" },
+]
 
 [scene.nodes.d]
 speaker = "ilka"
 say = [[
   "Ilka. Thanks. I came down here for my mother's brooch. Skarrow has it. Now I'm coming for Skarrow.",
   "You're after something too, I can tell. Nobody comes down here for the smell.",
+  "There's a crawlway behind this cell that comes out by the entrance. I just kicked the rubble loose. Saves time if we need to run. Which we might.",
+]]
+choices = [
+  { text = "Come with us.", go = "join" },
+  { text = "Stay safe. Go home.", go = "stubborn" },
+]
+
+[scene.nodes.d_king]
+speaker = "ilka"
+# emote = "!"
+say = [[
+  "Ilka. Thanks. I came down here for my mother's brooch. Skarrow had it.",
+  "You flattened Skarrow? Then the brooch is in his sacks, up in that throne room of his. Take me up there.",
   "There's a crawlway behind this cell that comes out by the entrance. I just kicked the rubble loose. Saves time if we need to run. Which we might.",
 ]]
 choices = [
