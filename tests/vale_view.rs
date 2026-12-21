@@ -184,6 +184,21 @@ fn map_page(app: &mut App, w: u32, h: u32) -> MapPage {
     }
 }
 
+/// The page's picture covers it to the edges, with less than an art pixel to spare, so no
+/// strip of the world shows beside it.
+fn covers(p: &MapPage, at: &str) {
+    let l = &p.layer;
+    let (w, h) = (
+        l.canvas.width as u32 * l.zoom,
+        l.canvas.height as u32 * l.zoom,
+    );
+    assert!(
+        w >= p.room.0 && w < p.room.0 + l.zoom && h >= p.room.1 && h < p.room.1 + l.zoom,
+        "{at}: {w}x{h} over {:?}",
+        p.room
+    );
+}
+
 #[test]
 fn the_map_page_shows_a_large_map_whole_with_the_party_on_it() {
     let mut app = on_vale(|t| bigger(&t, 256, 192));
@@ -199,17 +214,29 @@ fn the_map_page_shows_a_large_map_whole_with_the_party_on_it() {
             l.zoom, zoom,
             "{w}: a pixel a tile, {zoom} device pixels each"
         );
-        assert!(
-            l.canvas.width as u32 * l.zoom <= p.room.0
-                && l.canvas.height as u32 * l.zoom <= p.room.1,
-            "{w}: inside the page"
-        );
+        covers(&p, &format!("{w}"));
         let (x0, y0, x1, y1) = p.map;
         assert_eq!((x1 - x0, y1 - y0), (256, 192), "{w}: the whole map");
         assert_eq!(
             p.mark,
             Some((x0 + hx, y0 + hy)),
             "{w}: the party where it stands"
+        );
+    }
+}
+
+#[test]
+fn the_map_page_covers_its_room_for_a_small_map_too() {
+    let mut app = on_vale(|t| t);
+    for (w, h) in [(1920, 1080), (1366, 768), (640, 360)] {
+        let p = map_page(&mut app, w, h);
+        covers(&p, &format!("{w}"));
+        let (x0, y0, x1, y1) = p.map;
+        let f = &app.session.as_ref().unwrap().field;
+        assert_eq!(
+            (x1 - x0, y1 - y0),
+            (f.width, f.height),
+            "{w}: the whole map"
         );
     }
 }
@@ -231,7 +258,7 @@ fn a_map_too_large_for_the_page_shrinks_and_still_shows_whole() {
     );
     let l = &p.layer;
     assert_eq!(l.zoom, 1);
-    assert!(l.canvas.width as u32 <= p.room.0 && l.canvas.height as u32 <= p.room.1);
+    covers(&p, "small");
     let n = (fw as u32)
         .div_ceil(p.room.0)
         .max((fh as u32).div_ceil(p.room.1)) as i32;

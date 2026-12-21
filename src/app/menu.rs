@@ -2149,7 +2149,8 @@ impl Menu {
         let (mw, mh) = (fw.div_ceil(n), fh.div_ceil(n));
         let zoom = (aw / mw).min(ah / mh).max(1);
         let (n, mw, mh) = (n as i32, mw as i32, mh as i32);
-        let (pw, ph) = ((aw / zoom) as i32, (ah / zoom) as i32);
+        // Rounded up, so the picture covers the page to its edges.
+        let (pw, ph) = (aw.div_ceil(zoom) as i32, ah.div_ceil(zoom) as i32);
         let mut c = Canvas::new(pw as usize, ph as usize, INK);
         let (ox, oy) = ((pw - mw) / 2, (ph - mh) / 2);
         for my in 0..mh {
