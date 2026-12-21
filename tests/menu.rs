@@ -377,3 +377,34 @@ fn enter_on_gear_leaves_its_description_on_the_card_alone() {
         "Enter changes nothing on screen: the card already says it"
     );
 }
+
+#[test]
+fn the_world_while_away_says_what_moves_on_and_how_fast() {
+    // The line runs on to a second one in the box, so it is looked for in two parts.
+    for (lang, head, tail) in [
+        (
+            "en",
+            "While the game is closed, a day passes for every 8 hours away, up to this many:",
+            "spread.",
+        ),
+        (
+            "it",
+            "Mentre il gioco è chiuso passa un giorno ogni 8 ore di assenza, fino a questo numero:",
+            "girano.",
+        ),
+    ] {
+        let mut ctx = Ctx::boot(None).expect("content loads");
+        let mut settings = ctx.settings.clone();
+        settings.language = lang.into();
+        ctx.set_settings(settings);
+        let mut app = demo::village(ctx);
+        app.stack
+            .push(Mode::Menu(Box::new(Menu::open(&app, Page::Settings))));
+        // Text speed, battle speed, effects, then the world while away.
+        for _ in 0..3 {
+            app.press(Act::Down);
+        }
+        let text = demo::text(&demo::render(&app, 227, 64));
+        assert!(text.contains(head) && text.contains(tail), "{lang}\n{text}");
+    }
+}

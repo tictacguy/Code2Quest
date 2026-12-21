@@ -2875,8 +2875,8 @@ fn settings_rows() -> &'static [Row] {
 
 impl Row {
     /// What the setting does, in a line or two.
-    fn help(self) -> &'static str {
-        match self {
+    fn help(self) -> String {
+        let text = match self {
             Row::TextSpeed => tr(
                 "How fast the words of a conversation appear. Enter always shows the rest of a line at once.",
             ),
@@ -2884,7 +2884,13 @@ impl Row {
             Row::Effects => {
                 tr("Fades between scenes, flashes and shaking. Off makes every change immediate.")
             }
-            Row::Away => tr("How many days the world moves on, at most, while the game is closed."),
+            Row::Away => {
+                let hours = settings::AWAY_SECONDS_PER_DAY / 3600;
+                return trf(
+                    "While the game is closed, a day passes for every {hours} hours away, up to this many: factions trade, prices change and rumours spread.",
+                    &[("hours", &hours.to_string())],
+                );
+            }
             Row::Language => tr("The game's language. Auto follows your system or browser."),
             Row::Ai => tr(
                 "An optional language model that gives people their own words. Enter to set it up.",
@@ -2893,7 +2899,8 @@ impl Row {
                 tr("Every save in a file, to keep a copy or to play in another browser.")
             }
             Row::Import => tr("Saves from a file exported before."),
-        }
+        };
+        text.into()
     }
 
     fn label(self) -> &'static str {
@@ -3138,7 +3145,7 @@ impl SettingsUi {
         }
         // What the chosen setting does.
         let help = rows[self.cursor.min(rows.len() - 1)].help();
-        let lines = wrap(help, usize::from(area.width.saturating_sub(6)));
+        let lines = wrap(&help, usize::from(area.width.saturating_sub(6)));
         let box_h = lines.len() as u16 + 2;
         if focused && y + box_h <= area.bottom() {
             buf.set_style(Rect::new(area.x, y, area.width, box_h), on(TEXT, CARD));
