@@ -369,6 +369,29 @@ def sleep(down):
 
 # ---- overlay helpers: pixel dicts in sprite coordinates -------------------------------------
 
+# From behind the thief's hood is darker than the cloak, with a light hem where it meets the
+# shoulders, so the two greys don't run together.
+THIEF_HOOD_UP = [
+    '........1111........',
+    '......1122ll11......',
+    '.....122ll22221.....',
+    '....12ll22222221....',
+    '...12l22222222221...',
+    '...12222222222221...',
+    '...12222222222221...',
+    '...12222222222221...',
+    '...11222222222211...',
+    '....134333333331....',
+]
+
+# Oswin from behind: his beard shows past his jaw on both sides, and the crown is shaded.
+OSWIN_BEARD_UP = {
+    (2, 11): 'u', (2, 12): 'u', (3, 12): 'U', (3, 13): 'u',
+    (17, 11): 'u', (17, 12): 'u', (16, 12): 'U', (16, 13): 'u',
+    (14, 6): 's', (15, 6): 's', (15, 7): 'k', (15, 8): 'k', (14, 7): 's',
+}
+
+
 def rows_at(x0, y0, rows):
     return {(x0 + x, y0 + y): c for y, r in enumerate(rows) for x, c in enumerate(r) if c != '.'}
 
@@ -469,7 +492,7 @@ CAST = {
         'over': [(1, 'down', merge(rows_at(6, 11, ['BBBBBBBB', '.bBBBBc.']), {(4, 17): '4', (4, 18): '5',
                                                                               (15, 17): '4', (15, 18): '5'})),
                  (1, 'left', merge(rows_at(2, 11, ['BBBBBb', '.bBBb.']), {(8, 17): '4', (8, 18): '5'})),
-                 (1, 'up', {(4, 17): '4', (15, 17): '4'})],
+                 (1, 'up', merge(rows_at(0, 3, THIEF_HOOD_UP), {(4, 17): '4', (15, 17): '4'}))],
     },
     'hero_merchant': {
         'head': 'bandana', 'keys': dict(HERO, o='t', O='T', x='D'),
@@ -511,7 +534,7 @@ CAST = {
         'head': 'bald', 'keys': dict(STEEL, h='u', H='U', I='n', g='R', G='o'),
         'over': [(1, 'down', merge(rows_at(6, 11, ['u....u', 'uUUUUu', '.uUUu.', '..uu..']),
                                    blade(line(5, 13, 14, 17), 'R'))),
-                 (1, 'up', blade(line(14, 13, 5, 17), 'R')),
+                 (1, 'up', merge(blade(line(14, 13, 5, 17), 'R'), OSWIN_BEARD_UP)),
                  (1, 'left', rows_at(2, 11, ['uUUu', '.uUU', '..u.']))],
     },
     'ilka': {
