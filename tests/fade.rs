@@ -80,7 +80,7 @@ fn a_door_goes_dark_first_and_nothing_moves_meanwhile() {
     // In front of the inn's door, the key held.
     {
         let s = app.session.as_mut().unwrap();
-        (s.g.x, s.g.y, s.g.facing) = (5, 7, Dir::Up);
+        (s.g.x, s.g.y, s.g.facing) = (15, 23, Dir::Up);
     }
     let shown = light(&app);
     app.held.push(Act::Up);
@@ -97,7 +97,7 @@ fn a_door_goes_dark_first_and_nothing_moves_meanwhile() {
     assert!(app.closing(), "the door starts a fade");
     assert_eq!(
         at(&app),
-        ("thornwick".into(), 5, 6),
+        ("thornwick".into(), 15, 22),
         "on the door, still outside"
     );
     // Darker every frame, smoothly, and no step or turn while it lasts.

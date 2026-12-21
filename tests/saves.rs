@@ -184,7 +184,7 @@ fn loading_a_game_that_stood_nowhere_does_not_stop_the_game() {
 #[test]
 fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
     let c = content(&[]).unwrap();
-    assert_eq!(c.layout.layout, 2);
+    assert_eq!(c.layout.layout, 3);
     assert!(walkable(&c, "saltmere", 62, 18));
     // Anywhere on the old 22x14 village, its last inn too, goes to the lighthouse door.
     for (x, y) in [(0, 0), (11, 5), (21, 13)] {
@@ -196,7 +196,7 @@ fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
         assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
         assert_eq!(
             (g.map.as_str(), g.x, g.y, g.layout),
-            ("saltmere", 62, 18, 2)
+            ("saltmere", 62, 18, 3)
         );
         assert_eq!(g.last_inn, ("saltmere".to_string(), 62, 18));
     }
@@ -209,6 +209,41 @@ fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_vale_stays() {
     g.last_inn = ("vale".into(), 26, 16);
     g.flags.insert("woke_in_vale".into());
     assert!(settle(&mut g, &c).is_empty());
-    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 26, 16, 2));
+    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 26, 16, 3));
     assert_eq!(g.last_inn, ("vale".to_string(), 26, 16));
+}
+
+#[test]
+fn each_move_belongs_to_its_layout() {
+    // Layout 3 redrew Thornwick. Saltmere's move keeps its own number, 2: a save made on the
+    // island after it is already where it should be and stays there, while one still on the
+    // old Thornwick wakes in the new square.
+    let c = content(&[]).unwrap();
+    assert_eq!(c.layout.layout, 3);
+    let mut g = game(&c);
+    g.layout = 2;
+    g.map = "saltmere".into();
+    (g.x, g.y) = (16, 49);
+    g.last_inn = ("saltmere".into(), 16, 49);
+    assert!(walkable(&c, "saltmere", 16, 49));
+    assert!(
+        settle(&mut g, &c).is_empty(),
+        "the island is not moved again"
+    );
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("saltmere", 16, 49, 3)
+    );
+
+    let mut g = game(&c);
+    g.layout = 2;
+    g.map = "thornwick".into();
+    (g.x, g.y) = (10, 10);
+    g.last_inn = ("thornwick".into(), 10, 10);
+    assert!(!settle(&mut g, &c).is_empty(), "the old village moves");
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("thornwick", 29, 31, 3)
+    );
+    assert_eq!(g.last_inn, ("thornwick".to_string(), 29, 31));
 }
