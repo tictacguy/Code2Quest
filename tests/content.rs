@@ -263,6 +263,17 @@ fn saltmere_goes_up_and_down_only_by_its_steps() {
 }
 
 #[test]
+fn the_demo_village_is_thornwick_and_the_demo_field_the_vale() {
+    // The screenshots and the layout tests stand in the village with the most people, not on
+    // the largest town map (Saltmere, the family's island), and in the largest open land.
+    use code2quest::app::{Ctx, demo};
+    for (screen, map) in [("village", "thornwick"), ("field", "vale")] {
+        let app = demo::screen(Ctx::boot(None).unwrap(), screen);
+        assert_eq!(app.session.as_ref().unwrap().g.map, map, "the {screen} screen");
+    }
+}
+
+#[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
     let actions: Vec<Action> = all_actions(&c)
