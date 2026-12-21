@@ -276,7 +276,7 @@ def sprites():
         (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
                               'summer meadow grass, one 128x128 texture so no tile grid shows')),
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
-        (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
+        (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
         (TERRAIN, sprite_text('field', P, P, [('base', field())],
