@@ -1336,44 +1336,62 @@ frame base
 ..mnnnnUUuuuum..
 ..mmmmmmmmmmmm..
 
+# Stairs up: on the floor row against the back wall, rising into it.
 sprite stairs_wood_up
-size 16 16
+size 16 32
 frame base
-mmmmmmmmmmmmmmmm
-m1111111111111um
-mXXXXXXXXXXXXXum
-mzzzzzzzzzzzzzum
-m2222222222222um
-mXXXXXXXXXXXXXum
-mzzzzzzzzzzzzzum
-m3333333333333um
-mXZZZZZZZZZZZXum
-mzzzzzzzzzzzzzum
-mZZZZZZZZZZZZZum
-mXZZZZZZZZZZZXum
-mzzzzzzzzzzzzzum
-mZZZZZZZZZZZZZXm
-mXXXXXXXXXXXXXXm
+mKLLLLLLLLLLKUqm
+mKLLLLLLLLLLKmnm
+mKYYYYYYYYYYKmnm
+mKKYKYKYKYKYKmnm
+mKYKYqYnYnYKKmnm
+mKKyUnnnnnKyKmnm
+mKyKUUUUUUyKKUqm
+mKKyUuUuUuKyKmnm
+mKyqqqnnnnnKKmnm
+mKKUnnnnnnnKKmnm
+mKKUUUUUUUUKKmnm
+mKKuUuUuUuUKKmnm
+mKKqqqnnnnnKKUqm
+mKKUnnnnnnnKKmnm
+mKKUUUUUUUUKKmnm
+mKKuUuUuUuUKKmnm
+mKqqqnnnnnnnKmnm
+mKUnnnnnnnnnKmnm
+mKUUUUUUUUUUKUqm
+mKUuUuUuUuUuKmnm
+mKqqqnnnnnnnKmnm
+mKUnnnnnnnnnKmnm
+mKUUUUUUUUUUKmnm
+mKUuUuUuUuUuKmnm
+mqqqnnnnnnnnnUqm
+mUnnnnnnnnnnnmnm
+mUUUUUUUUUUUUmnm
+muUuUuUuUuUuUmnm
+mqqqnnnnnnnnnmnm
+mUnnnnnnnnnnnmnm
+mUUUUUUUUUUUUUqm
 mmmmmmmmmmmmmmmm
 
+# A stairwell in the floor with a rail round it.
 sprite stairs_wood_down
 size 16 16
 frame base
-mmmmmmmmmmmmmmmm
-mZZZZZZZZZZZZZXm
-mXXXXXXXXXXXXXzm
-mm1mmmmmmmmmmm1m
-m1ZZZZZZZZZZZXzm
-m1zzzzzzzzzzzzzm
-m11XXXXXXXXXXzzm
-m11zzzzzzzzzzz1m
-m111XXXXXXXXz11m
-m111zzzzzzzz111m
-m1111XXXXXXz111m
-m1111zzzzzz1111m
-m11111mmmmm1111m
-m11111111111111m
-m11111111111111m
+mmmmnnnnnnnnmmmm
+nqnnqqqqqqqqnnnn
+UUUUnnnnnnnnUUUU
+mnUqqqqqqqqqquUm
+mnUnnnnnnnnnnuUm
+mnUmmmmmmmmmmuUm
+mnUKnnnnnnnnKuUm
+mnUKUUUUUUUUKuUm
+mqUKmmmmmmmmKunm
+mnUKKUUUUUUKKuUm
+mnUKKuuuuuuKKuUm
+mnUKKKKKKKKKKuUm
+mnUKKKuuuuKKKuUm
+mnUKKKmmmmKKKuUm
+mqUKKKKKKKKKKunm
 mmmmmmmmmmmmmmmm
 
 sprite bed_asleep
