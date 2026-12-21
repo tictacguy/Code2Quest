@@ -63,8 +63,9 @@ small test island.
   `thicket`), its cottages (thatch and grey slate roofs, plaster between timbers, a window with
   flowers, an arched door), the woodpile, the shepherd's woven pen and Nell's jetty on the pond.
 - `buildings.py`: Thornwick's buildings drawn whole (the tavern, the Warmwell, the forge, the
-  shop, the elder's house, the farmhouse and three cottages), day and night frames, and `plume`,
-  smoke or steam that rises and fades in frames that loop.
+  shop, the elder's house, the farmhouse and three cottages), seen from above at three quarters
+  (`roof3d`, `gable`, `underside`, the rules in docs/ART_GUIDE.md), day and night frames, and
+  `plume`, smoke or steam that rises and fades in frames that loop.
 - `banners.py`: the place banners (four kinds, each cut into left, middle and right frames) and
   the place emblems.
 - `scarps.py`: the edges of raised ground in two skins, earth and rock; its header holds the

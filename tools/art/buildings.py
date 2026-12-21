@@ -28,8 +28,8 @@ engine keeps lemon, gold and flame (L Y O) warm on them and nothing else: those 
 only for light. The forge's smoke and the Warmwell's steam rise in six frames that loop.
 
 Seen from above at three quarters (the rules are under `buildings.sprite` in docs/ART_GUIDE.md):
-a deep roof with its thickness showing, hip faces lit and shaded, the eave's shadow on the wall,
-and the building's shadow on the ground. Walls and fittings are drawn first on a canvas the old
+a deep roof with its thickness showing, hip faces lit and shaded, the eave's shadow on the wall.
+The building's shadow on the ground is the engine's (`wall_shadow` on its tile). Walls and fittings are drawn first on a canvas the old
 size (`shell` then sets them on the final one); roofs, chimneys and gables go over them.
 
 Light from the top left, outline in ink. Standard library only."""
@@ -244,7 +244,7 @@ def roof_px(kind, x, y, ytop, t, u, seed):
 # ---- volume ---------------------------------------------------------------------------------
 # Seen from above at three quarters: the roof is the biggest thing, its thickness shows at the
 # eave and at the ends, it throws a shadow on the wall under it, and the building one on the
-# ground to its right and at its foot.
+# ground, which the engine casts (`wall_shadow` on the tile).
 
 SHADES = {                         # per roof: lit face, plane, shaded face, the dark underside
     'tile': ('q', 'N', 'M', 'r'),
@@ -334,29 +334,6 @@ DARKER = {'W': 'w', 'w': 'x', 'x': 'X', 'X': 'z', 'n': 'U', 'U': 'u', 'u': 'K', 
 LIGHTER = {'w': 'W', 'x': 'w', 'X': 'Z', 'z': 'X', 'u': 'U', 'U': 'n', '1': '2', '2': '3', '3': '4',
            '4': '5', 'e': 'E', 'E': 'f', 'm': 'Q', 'Q': 'V', 'M': 'N', 'N': 'q', 'r': 'M', 'l': 'V'}
 
-SHADOW_W = 6                       # how far a building's shadow reaches past its east wall
-SHADOW_DITHER = True               # False once the tiles have wall_shadow and the engine casts it
-
-
-def cast_shadow(g, x1, ytop, ybase):
-    """The building's shadow on the ground: a sparse dither of ink, one pixel in four, east of
-    its wall x1 (from ytop down) and along its foot below ybase. Drawn last, only on empty
-    pixels; the sprites keep SHADOW_W empty columns either side for it. One call per building,
-    so it can go when the engine casts these shadows itself."""
-    if not SHADOW_DITHER:
-        return
-    h, w = len(g), len(g[0])
-    for y in range(ytop, h):
-        reach = SHADOW_W if y > ytop + SHADOW_W else y - ytop
-        for x in range(x1 + 1, min(w, x1 + 1 + reach)):
-            if g[y][x] == '.' and x % 2 == 0 and y % 2 == 0:
-                g[y][x] = 'K'
-    for y in range(ybase + 1, h):
-        for x in range(w):
-            if g[y][x] == '.' and x % 2 == 0 and y % 2 == 0 and any(g[yy][x] not in '.K' for yy in range(max(0, ybase - 3), ybase + 1)):
-                g[y][x] = 'K'
-
-
 def chimney(g, x, ytop, ybot, w=8, keys='12345'):
     """A stone chimney as a block: its front, its east side in shade, a cap seen from above
     with the dark flue in it."""
@@ -377,13 +354,12 @@ def paste(g, src, dx, dy):
 
 
 def shell(src, h):
-    """A new canvas h tall for a building whose walls and fittings are drawn in src: src goes at
-    the bottom, its last row three above the canvas's (those rows are for the shadow at its
-    foot), with SHADOW_W columns either side. Returns the canvas and the offsets."""
-    g = grid(len(src[0]) + 2 * SHADOW_W, h)
-    dy = h - 3 - len(src)
-    paste(g, src, SHADOW_W, dy)
-    return g, SHADOW_W, dy
+    """A new canvas h tall for a building whose walls and fittings are drawn in src, set at its
+    bottom; the rows above are for the roof. Returns the canvas and the offsets."""
+    g = grid(len(src[0]), h)
+    dy = h - len(src)
+    paste(g, src, 0, dy)
+    return g, 0, dy
 
 
 def gable(g, cx, ya, yg, hw, kind, depth=6):
@@ -549,7 +525,7 @@ def tavern(night=False):
         put(lo, 133 + (y % 2), y, 'E')                            # the barley over it
         put(lo, 134, y - 1, 'e')
     footing(lo, 2, 141, 171, TH - 1)                              # the footing under the deck
-    g, P, dy = shell(lo, 172)
+    g, P, dy = shell(lo, 169)
     ye = up0 + dy + 3
     yr = ye - 60
     underside(g, P + 10, P + 133, ye + 1, 5)
@@ -573,7 +549,6 @@ def tavern(night=False):
     underside(g, P + 14, P + 129, ve + 1, 4)
     roof3d(g, P + 3, P + 140, vr, ve, 'tile', seed=7)
     g = ink(g, 'K')
-    cast_shadow(g, P + 144, ye - 2, len(g) - 4)
     return g
 
 
@@ -644,7 +619,7 @@ def warmwell(night=False, phase=0.0):
                 lo[y][x] = 'f' if (y - w1) % 3 == 1 else 'e'
             else:
                 lo[y][x] = '3' if x < cx else '2'
-    g, P, dy = shell(lo, 158)
+    g, P, dy = shell(lo, 155)
     gx = P + cx
     ye = w0 + dy + 2
     yr = ye - 48
@@ -674,7 +649,6 @@ def warmwell(night=False, phase=0.0):
     gable(g, gx, pb - 19, pb, 36, 'copper', depth=6)
     underside(g, gx - 33, gx + 33, pb + 5, 3)
     g = ink(g, 'K')
-    cast_shadow(g, P + WW - 4, ye - 2, len(g) - 4)
     g = pad_top(g, STEAM)                                         # steam rising from the lantern
     plume(g, gx - 3, STEAM + lt - 12, STEAM, phase, 4, 8, 'W54', lean=0.15, seed=1, n=5)
     plume(g, gx + 5, STEAM + lt - 11, STEAM - 8, (phase + 0.5) % 1, 3, 6, 'W54', lean=0.4, seed=3, n=4)
@@ -721,7 +695,7 @@ def forge(phase=0.0):
     for x in range(30, 82):
         for y in range(105, FH):
             lo[y][x] = '2' if (x + y) % 5 else '1'                # the bay's floor of beaten earth
-    g, P, dy = shell(lo, 114)
+    g, P, dy = shell(lo, 111)
     ye = 54 + dy + 3
     yr = ye - 40
     roof3d(g, P + 2, P + 90, yr, ye, 'slate', seed=3)
@@ -746,7 +720,6 @@ def forge(phase=0.0):
             g[y][x] = c
     rect(g, P + 93, 96 + dy, P + 104, 97 + dy, lambda x, y: 'a' if (x + y) % 3 else 'A')
     g = ink(g, 'K')
-    cast_shadow(g, P + 109, ct + 2, len(g) - 4)
     g = pad_top(g, SMOKE)                                         # smoke from the chimney
     plume(g, P + 97, SMOKE + ct - 2, SMOKE, phase, 4, 9, '543', lean=0.25, seed=2, n=4)
     return g
@@ -754,7 +727,7 @@ def forge(phase=0.0):
 
 # ---- the shop -------------------------------------------------------------------------------
 
-SW_, SH_ = 124, 120
+SW_, SH_ = 112, 117
 
 
 def awning(g, x0, x1, y0, y1, a='G', b='W'):
@@ -773,12 +746,11 @@ def awning(g, x0, x1, y0, y1, a='G', b='W'):
 
 def shop(night=False):
     """Pell's Provisions, stood on its door tile: seven tiles across, three rows back."""
-    P = SHADOW_W
-    W, H = 112 + 2 * P, SH_
+    W, H = SW_, SH_
     g = grid(W, H)
     cx = W // 2
-    wb = H - 4                                                    # the bottom of the footing
-    wx0, wx1 = P + 6, W - P - 7                                   # the walls
+    wb = H - 1                                                    # the bottom of the footing
+    wx0, wx1 = 6, W - 7                                   # the walls
     wt = wb - 47                                                  # their top, under the eave
     ye = wt + 3
     yr = ye - 54
@@ -824,7 +796,6 @@ def shop(night=False):
     roof3d(g, wx0 - 5, wx1 + 5, yr, ye, 'thatch', hip=18, seed=6)
     chimney(g, wx1 - 26, yr - 6, yr + 16)
     g = ink(g, 'K')
-    cast_shadow(g, wx1 + 6, ye - 4, wb)
     return g
 
 
@@ -888,7 +859,7 @@ def elder(night=False):
     for x in range(tcx - 6, tcx + 7):
         put(hi, x, 3, 'y')
     put(hi, tcx + 6, 2, 'n'); put(hi, tcx + 6, 4, 'n'); put(hi, tcx - 6, 2, 'n')
-    g, P, dy = shell(lo, 148)
+    g, P, dy = shell(lo, 145)
     ye = 86 + dy + 3
     yr = ye - 50
     underside(g, P + 6, P + 78, ye + 1, 5)
@@ -896,7 +867,6 @@ def elder(night=False):
     chimney(g, P + 14, yr - 10, yr + 14)
     paste(g, hi, P, dy)
     g = ink(g, 'K')
-    cast_shadow(g, P + 111, ye - 2, len(g) - 4)
     return g
 
 
@@ -944,14 +914,13 @@ def farm(night=False):
             elif d < r - 2 and (abs(math.sin(a * 4)) < 0.18 or d < 2):
                 put(lo, x, y, 'U')
     footing(lo, 4, AW - 5, 105, AH - 1)
-    g, P, dy = shell(lo, 118)
+    g, P, dy = shell(lo, 115)
     ye = 64 + dy + 3
     yr = ye - 58
     underside(g, P + 6, P + AW - 7, ye + 1, 5)
     roof3d(g, P + 1, P + AW - 2, yr, ye, 'thatch', hip=26, seed=9)
     chimney(g, P + 34, yr - 8, yr + 16)
     g = ink(g, 'K')
-    cast_shadow(g, P + AW - 2, ye - 2, len(g) - 4)
     return g
 
 
@@ -969,14 +938,13 @@ def cottage_thatch(night=False):
     for wx in (12, 58):
         window(lo, wx, 68, 10, 9, night, box=True)
     footing(lo, 4, CW - 5, 88, CH - 1)
-    g, P, dy = shell(lo, 100)
+    g, P, dy = shell(lo, 97)
     ye = 58 + dy + 3
     yr = ye - 48
     underside(g, P + 6, P + CW - 7, ye + 1, 5)
     roof3d(g, P + 1, P + CW - 2, yr, ye, 'thatch', hip=14, seed=21)
     chimney(g, P + 54, yr - 8, yr + 14)
     g = ink(g, 'K')
-    cast_shadow(g, P + CW - 2, ye - 2, len(g) - 4)
     return g
 
 
@@ -993,14 +961,13 @@ def cottage_slate(night=False):
         rect(lo, lx, 82, lx + 1, 86, 'u')
     barrel(lo, 8, 87)                                             # the rain barrel
     footing(lo, 4, CW - 5, 89, CH - 1)
-    g, P, dy = shell(lo, 100)
+    g, P, dy = shell(lo, 97)
     ye = 58 + dy + 3
     yr = ye - 46
     underside(g, P + 6, P + CW - 7, ye + 1, 5)
     roof3d(g, P + 1, P + CW - 2, yr, ye, 'slate', hip=8, seed=22)
     chimney(g, P + 14, yr - 8, yr + 14)
     g = ink(g, 'K')
-    cast_shadow(g, P + CW - 2, ye - 2, len(g) - 4)
     return g
 
 
@@ -1024,7 +991,7 @@ def cottage_tile(night=False):
             rect(lo, lx - 1, ly - 1, lx + 1, ly + 1, lambda x, y: 'n' if (x, y) == (lx, ly) else 'U')
             put(lo, lx + 1, ly + 1, 'u')
     footing(lo, 2, CW - 5, 89, CH - 1)
-    g, P, dy = shell(lo, 100)
+    g, P, dy = shell(lo, 97)
     ye = 56 + dy + 3
     yr = ye - 46
     underside(g, P + 18, P + CW - 7, ye + 1, 5)
@@ -1033,7 +1000,6 @@ def cottage_tile(night=False):
     underside(g, P + 4, P + 17, 64 + dy, 4)                       # the woodshed's lean-to of tiles
     roof3d(g, P + 1, P + 21, 50 + dy, 63 + dy, 'tile', seed=26)
     g = ink(g, 'K')
-    cast_shadow(g, P + CW - 2, ye - 2, len(g) - 4)
     return g
 
 
