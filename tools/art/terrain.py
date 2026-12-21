@@ -9,17 +9,23 @@ P = 64
 
 # ---------- grass ----------
 def grass():
-    """128x128 (the largest ground the engine takes), so the light patches repeat only every
+    """128x128 (the largest ground the engine takes). The light and dark patches are small and
+    the darkest and lightest tones rare, so a wide meadow shows no large shape repeating every
     eight tiles; the noise is bent by another noise so they come in irregular shapes, never in
     rows."""
     G = 128
-    n = fbm(G, 11, ((64, .3), (32, .3), (16, .25), (8, .15)))
+    n = fbm(G, 11, ((32, .3), (16, .35), (8, .22), (4, .13)))
     wx, wy = fbm(G, 71, ((32, .6), (16, .4))), fbm(G, 73, ((32, .6), (16, .4)))
     g = grid(G, G)
     for y in range(G):
         for x in range(G):
-            v = n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
-            g[y][x] = ramp_pick(v, x, y, [0.36, 0.5, 0.64], 'IjjJ', 0.05)
+            v = n(x + (wx(x, y) - 0.5) * 20, y + (wy(x, y) - 0.5) * 20)
+            c = 'j'
+            if v < 0.4 and bayer(x, y) < (0.4 - v) * 2.4:
+                c = 'I'                                           # shade as a dither, never a blot
+            elif v > 0.6 and bayer(x, y) < (v - 0.6) * 2.4:
+                c = 'J'
+            g[y][x] = c
     r = random.Random(5)
     # tufts: little blades, darker than where they stand, a light tip
     darker = {'J': 'j', 'j': 'I', 'I': 'i'}
@@ -79,25 +85,32 @@ def path():
 
 # ---------- sand: pale with wind ripples ----------
 def sand():
-    n = fbm(P, 31, ((32, .5), (16, .3), (8, .2)))
-    g = grid(P, P)
-    for y in range(P):
-        for x in range(P):
-            g[y][x] = ramp_pick(n(x, y), x, y, [0.3, 0.6], 'eEf', 0.05)
-    # ripples: short wavy dashes of shade, seamless
+    """128x128, one tone almost everywhere: the variation is all small (grain, short ripples,
+    soft patches in a light dither), so a wide beach shows no checks or blots repeating."""
+    G = 128
+    n = fbm(G, 31, ((16, .45), (8, .35), (4, .2)))
+    broad = fbm(G, 37, ((32, .6), (16, .4)))
+    g = grid(G, G)
+    for y in range(G):
+        for x in range(G):
+            v = n(x, y) * 0.75 + broad(x, y) * 0.25
+            c = 'E'
+            if v < 0.36 and bayer(x, y) < (0.36 - v) * 2.2:
+                c = 'e'                                           # a damper patch, as a dither
+            elif v > 0.64 and bayer(x, y) < (v - 0.64) * 2.2:
+                c = 'f'                                           # a drier one
+            g[y][x] = c
     r = random.Random(3)
-    for _ in range(38):
-        x0, y0 = r.randrange(P), r.randrange(P)
-        L = r.randint(4, 8)
+    for _ in range(150):                                          # ripples: short wavy dashes
+        x0, y0 = r.randrange(G), r.randrange(G)
+        L = r.randint(3, 7)
         for i in range(L):
-            yy = y0 + round(math.sin(i * 0.8) * 0.8)
-            c = g[yy % P][(x0 + i) % P]
-            g[yy % P][(x0 + i) % P] = 'e'
-            if c == 'f' or c == 'E':
-                g[(yy - 1) % P][(x0 + i) % P] = 'f'
-    for _ in range(50):
-        x, y = r.randrange(P), r.randrange(P)
-        g[y][x] = r.choice('ef')
+            yy = y0 + round(math.sin(i * 0.9 + x0) * 0.7)
+            g[yy % G][(x0 + i) % G] = 'e'
+            g[(yy - 1) % G][(x0 + i) % G] = 'f'
+    for _ in range(260):                                          # grains
+        x, y = r.randrange(G), r.randrange(G)
+        g[y][x] = r.choice('eef')
     return g
 
 
