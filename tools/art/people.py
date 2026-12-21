@@ -654,7 +654,7 @@ for _base, _heads in VARIANTS.items():
 
 # The boy's family on Saltmere, the same people as in the story frames: Gran with long grey hair
 # loose on her shoulders, a purple shawl over a dark dress; his mother with an auburn bun and a
-# sea-green dress; his father with cropped brown hair, a beard and a brown jacket.
+# sea-green dress; his father with dark curly hair, a beard and a dark brown jacket.
 SHAWL = {'down': rows_at(4, 13, ['pPPv....vPPp', 'pPPP....PPPp', '.pPP....PPp.', '..pP....Pp..', '...p....p...']),
          'up': rows_at(4, 13, ['pPPPPPPPPPPp', 'pPPPPPPPPPPp', '.pPPPvvPPPp.', '..pPPPPPPp..', '...pPPPPp...',
                                '.....pp.....']),
@@ -662,17 +662,21 @@ SHAWL = {'down': rows_at(4, 13, ['pPPv....vPPp', 'pPPP....PPPp', '.pPP....PPp.',
 CAST['gran'] = {'head': 'long', 'body': 'robe',
                 'keys': {'h': '3', 'H': '4', 'I': '5', 'c': '1', 'C': '2', 'D': 'l', 'g': '1', 'G': '2'},
                 'over': [(1, v, px) for v, px in SHAWL.items()]}
+KNOT = {'down': rows_at(8, 0, ['.NNN', 'NqNN', 'MNNM', '.MM.']),            # the bun, a knot on top
+        'up': rows_at(8, 1, ['.NN.', 'NqNN', 'NNNM', 'MNMM', '.MM.']),
+        'left': rows_at(11, 0, ['.NN.', 'NqNN', 'NNNM', '.MM.'])}
 CAST['mother'] = {'head': 'bun', 'body': 'robe',
-                  'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 't', 'C': 'V', 'D': 'A', 'g': 'w', 'G': 'W'}}
-CAST['father'] = {'head': 'crop', 'keys': {'h': 'u', 'H': 'U', 'I': 'n', 'c': 'z', 'C': 'X', 'D': 'Z',
-                                           'p': 'U', 'P': 'n', 'g': 'u', 'G': 'U'},
+                  'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 't', 'C': 'V', 'D': 'A', 'g': 'w', 'G': 'W'},
+                  'over': [(1, v, px) for v, px in KNOT.items()]}
+CAST['father'] = {'head': 'curly', 'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'u', 'C': 'U', 'D': 'k',
+                                            'p': '1', 'P': '2', 'g': 'K', 'G': 'u'},
                   'over': BEARD}
 FAMILY = ['gran', 'mother', 'father']
 
 # Thornwick people with a face of their own. Wynne keeps the night watch at the gate: a dark blue
 # hood and cloak, and a lantern on a pole instead of Rook's spear. Brannock the smith: black hair
 # and beard, bare arms, a leather apron over his shirt, a hammer in his fist.
-CAST['wynne'] = {'head': 'hood_fringe',
+CAST['wynne'] = {'head': 'hood_deep',
                  'keys': {'o': 'Q', 'O': 'V', 'x': 'A', 'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U',
                           'p': '1', 'P': '2'},
                  'over': held(2, 7, 20, 'uU', top=['.22.', '2LY2', '2YY2', '2yy2', '.22.'])}
