@@ -77,6 +77,10 @@ fn houses_have_two_wall_rows_and_a_shut_door_is_only_a_door() {
             if !id(x, y).starts_with("roof") || id(x, y + 1).starts_with("roof") {
                 continue;
             }
+            // A low shed rests on a single wall row.
+            if id(x, y).starts_with("roof_shed") {
+                continue;
+            }
             eaves += 1;
             assert!(!open(x, y), "the eave at {x},{y} blocks");
             // The upper row is wall or window, the lower one may also hold the door and the
