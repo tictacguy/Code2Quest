@@ -213,12 +213,17 @@ def feature(g, skin, kind, cx, y0, y1):
                     put(x, y, lit if u < -1 else mid if u < 2 else dk)
         for x in range(cx - 2, cx + 3):
             put(x, my + 3, 'K')
-    elif kind == 'roots':                                             # roots, or a crack with a lit edge
+    elif kind == 'roots' and skin == 'earth':                         # roots hanging from the lip
         for k, dx in enumerate((-2, 0, 2)):
             for y in range(y0 + 3, y0 + 7 + k * 2):
-                put(cx + dx + (1 if y % 3 == 0 else 0), y, 'u' if skin == 'earth' else 'K')
-                if skin == 'rock':
-                    put(cx + dx - 1 + (1 if y % 3 == 0 else 0), y, '3')
+                put(cx + dx + (1 if y % 3 == 0 else 0), y, 'u')
+    elif kind == 'roots':                                             # one crack down the rock, lit on its left
+        x = cx - 1
+        for y in range(y0 + 2, min(y1, y0 + 13)):
+            if speck(x, y, 61) > 0.6:
+                x += 1 if x < cx + 2 else -1
+            put(x, y, 'K')
+            put(x - 1, y, 'n')
     elif kind == 'hollow':                                            # a burrow, or a dark hollow in the rock
         for y in range(my - 2, my + 3):
             for x in range(cx - 3, cx + 4):
