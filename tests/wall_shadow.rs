@@ -180,7 +180,9 @@ fn a_building_without_it_casts_nothing() {
 fn wall_shadow_is_only_for_objects() {
     let ground = "\n[[tile]]\nid = \"test_shady_sand\"\nsprite = \"sand\"\nwalk = true\n\
                   glyph = \"~\"\ncolor = \"red\"\nwall_shadow = true\n";
-    let errors = load(ground).err().expect("the content is refused");
+    let Err(errors) = load(ground) else {
+        panic!("the content is refused");
+    };
     assert!(
         errors
             .iter()
