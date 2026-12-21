@@ -137,6 +137,8 @@ pub enum Request {
     Scene(String),
     /// This chapter just ended; show its closing card.
     EndChapter(u32),
+    /// Let the player make this part of the hero: name, look or class.
+    Create(String),
 }
 
 impl GameState {
@@ -574,6 +576,7 @@ impl GameState {
                 }
             }
             Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Create(what) => return Some(Request::Create(what.clone())),
         }
         None
     }

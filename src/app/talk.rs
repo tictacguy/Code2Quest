@@ -6,7 +6,7 @@ use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
-use crate::render::Canvas;
+use crate::render::{Canvas, Rgb, story};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -28,9 +28,20 @@ enum Src {
     Plain,
 }
 
+/// How the lines of a scene's node are shown: its frame full screen behind them, the
+/// speaker's large portrait, and a caption in the middle (a date).
+#[derive(Clone, Debug, Default, PartialEq)]
+struct Stage {
+    frame: Option<String>,
+    portrait: Option<String>,
+    caption: Option<String>,
+}
+
 #[derive(Clone, Debug)]
 enum Beat {
     Line(Option<Speaker>, String),
+    /// The node whose lines follow is shown this way.
+    Stage(Stage),
     Actions(Vec<String>),
     Choices(Vec<Choice>),
     Go(String),
@@ -60,6 +71,11 @@ pub struct Talk {
     resume: bool,
     /// Waiting for the model.
     waiting: Option<AiBeat>,
+    stage: Stage,
+    /// The frame the stage's frame came on, and the frame before it with the frame it
+    /// came on, while the one dissolves into the other.
+    since: u64,
+    before: Option<(String, u64)>,
 }
 
 impl Talk {
@@ -73,6 +89,9 @@ impl Talk {
             cursor: 0,
             resume: false,
             waiting: None,
+            stage: Stage::default(),
+            since: 0,
+            before: None,
         }
     }
 
@@ -324,10 +343,16 @@ impl Talk {
                 .unwrap_or(0);
             node.say[i].clone()
         };
-        let mut beats: Vec<Beat> = variant
-            .iter()
-            .map(|l| Beat::Line(speaker.clone(), ui::fill(l, &hero, gold)))
-            .collect();
+        let mut beats = vec![Beat::Stage(Stage {
+            frame: node.frame.clone(),
+            portrait: node.portrait.clone(),
+            caption: node.caption.as_ref().map(|c| ui::fill(c, &hero, gold)),
+        })];
+        beats.extend(
+            variant
+                .iter()
+                .map(|l| Beat::Line(speaker.clone(), ui::fill(l, &hero, gold))),
+        );
         if !node.actions.is_empty() {
             beats.push(Beat::Actions(node.actions.clone()));
         }
@@ -371,6 +396,7 @@ impl Talk {
                     self.show(s, &l);
                     return;
                 }
+                Beat::Stage(stage) => self.set_stage(app, stage),
                 Beat::Actions(actions) => {
                     let content = &app.ctx.content;
                     let Some(s) = app.session.as_mut() else {
@@ -418,6 +444,30 @@ impl Talk {
                 }
             }
         }
+    }
+
+    /// Show the next node this way. A new frame dissolves in from the one before.
+    fn set_stage(&mut self, app: &App, stage: Stage) {
+        if stage.frame != self.stage.frame {
+            self.before = self
+                .stage
+                .frame
+                .clone()
+                .filter(|_| app.ctx.settings.effects)
+                .map(|f| (f, self.since));
+            self.since = app.frame;
+        }
+        self.stage = stage;
+    }
+
+    /// Whether a frame fills the screen: nothing of the map shows.
+    pub fn full_screen(&self) -> bool {
+        self.stage.frame.is_some()
+    }
+
+    /// The frame on screen, if any.
+    pub fn frame(&self) -> Option<&str> {
+        self.stage.frame.as_deref()
     }
 
     /// The step on screen, its lines joined with spaces.
@@ -516,6 +566,12 @@ impl Talk {
     }
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        if let Some(frame) = &self.stage.frame
+            && let Some(def) = app.ctx.art.story.as_ref().and_then(|s| s.frame(frame))
+        {
+            self.draw_stage(app, buf, area, def);
+            return;
+        }
         let t = &app.ctx.theme;
         let tall = area.height >= 30;
         let h = if tall { 10 } else { 7 }.min(area.height);
@@ -584,6 +640,13 @@ impl Talk {
                     .render(text_area, buf);
             }
         }
+        self.draw_choices(app, buf, area, rect);
+        let _ = Span::raw("");
+    }
+
+    /// The open choices, in a box above the right end of `rect`.
+    fn draw_choices(&self, app: &App, buf: &mut Buffer, area: Rect, rect: Rect) {
+        let t = &app.ctx.theme;
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             let cw = self
                 .choices
@@ -608,7 +671,213 @@ impl Talk {
                 .collect();
             Paragraph::new(rows).render(ci, buf);
         }
-        let _ = Span::raw("");
+    }
+
+    /// A scene's node over its frame: the frame full screen (dissolving in from the one
+    /// before), a dark see-through band along the bottom of the stage with the speaker's
+    /// name and the large words, the speaker's portrait standing on it at the left, and the
+    /// caption in the middle.
+    fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
+        let art = &app.ctx.art;
+        let still = !app.ctx.settings.effects;
+        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
+        let mut c = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
+        frame.draw(art, &mut c, ms(self.since), still);
+        let into = app.frame.saturating_sub(self.since);
+        if let Some((id, since)) = &self.before
+            && into < DISSOLVE
+            && let Some(old) = art.story.as_ref().and_then(|s| s.frame(id))
+        {
+            let mut b = Canvas::new(c.width, c.height, ui::INK);
+            old.draw(art, &mut b, ms(*since), still);
+            let k = into as f32 / DISSOLVE as f32;
+            for (p, q) in c.pixels.iter_mut().zip(&b.pixels) {
+                *p = q.lerp(*p, k);
+            }
+        }
+        let fit = Fit::new(app, area, zoom, &c);
+        let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
+        // The band, from its top on the stage to the bottom of the screen.
+        let top = (fit.sy + BOX_Y).max(0) as usize;
+        for p in c.pixels.iter_mut().skip(top * c.width) {
+            *p = p.lerp(Rgb(0, 0, 0), BOX_DARK);
+        }
+        let portrait = speaking.and_then(|sp| self.portrait(app, sp));
+        if let Some(pc) = &portrait {
+            // Standing on the bottom of the stage at x 64, as large as it is drawn.
+            let y = fit.sy + story::STAGE_H - pc.height as i32;
+            c.blit_keyed(pc, fit.sx + PORTRAIT_X, y, CLEAR);
+        }
+        app.surface.paint_at(buf, area, zoom, &c);
+
+        // The words: on cells over the band, on a copy of the band at the font's resolution.
+        let left = if portrait.is_some() {
+            TEXT_X_BESIDE
+        } else {
+            TEXT_X
+        };
+        let rect = fit.cells(
+            left,
+            BOX_Y + 2,
+            story::STAGE_W - 64 - left,
+            story::STAGE_H - BOX_Y - 4,
+        );
+        if let Some((_, line)) = &self.line
+            && !rect.is_empty()
+        {
+            let mut t = fit.backdrop(&c, rect);
+            let mut y = 1;
+            if let Some(sp) = speaking {
+                big_text(&mut t, 0, y, &sp.name, ui::LEMON, 1);
+                y += CH + CH / 2;
+            }
+            let shown: String = line.chars().take(self.shown).collect();
+            for (k, l) in shown.split('\n').enumerate() {
+                big_text(&mut t, 0, y + k as i32 * 2 * CH, l, ui::TEXT, 2);
+            }
+            let more = self.shown >= self.line_len()
+                && self.choices.is_empty()
+                && (app.frame / 12).is_multiple_of(2);
+            if more {
+                let (x, y) = (t.width as i32 - 2 * CW, t.height as i32 - CH - CH / 2);
+                for r in 0..CW {
+                    t.fill_rect(x + r, y + r, 2 * (CW - r), 1, ui::LEMON);
+                }
+            }
+            app.surface.paint_fine(buf, rect, &t);
+        }
+        if let Some(text) = &self.stage.caption {
+            let scale = 3;
+            let tw = text.chars().count() as i32 * CW * scale;
+            let rect = fit.cells(0, CAPTION_Y, story::STAGE_W, CAPTION_H);
+            if !rect.is_empty() {
+                let mut t = fit.backdrop(&c, rect);
+                let x = (t.width as i32 - tw) / 2;
+                let y = (t.height as i32 - CH * scale) / 2;
+                big_text(&mut t, x + scale, y + scale, text, ui::INK, scale);
+                big_text(&mut t, x, y, text, ui::TEXT, scale);
+                app.surface.paint_fine(buf, rect, &t);
+            }
+        }
+        let band = fit.cells(0, BOX_Y, story::STAGE_W, story::STAGE_H - BOX_Y);
+        self.draw_choices(app, buf, area, band);
+    }
+
+    /// The large portrait of who speaks: the node's frame of the `portraits` sprite in the
+    /// speaker's colours, or failing that the speaker's own face, made as large as it can be
+    /// at a whole scale.
+    fn portrait(&self, app: &App, sp: &Speaker) -> Option<Canvas> {
+        let art = &app.ctx.art;
+        if let Some(frame) = &self.stage.portrait
+            && let Some(s) = art.sprite(crate::content::PORTRAITS)
+        {
+            let map = super::view::recolor_map(art, &sp.recolor);
+            let mut c = Canvas::new(s.width, s.height, CLEAR);
+            c.draw(
+                &art.palette,
+                s,
+                frame,
+                0,
+                0,
+                crate::render::DrawOpts {
+                    recolor: Some(&map),
+                    ..Default::default()
+                },
+            );
+            return Some(c);
+        }
+        let face = super::view::portrait_canvas(art, sp.sprite.as_deref()?, &sp.recolor, CLEAR);
+        let k = (PORTRAIT_H / face.height.max(1)).max(1);
+        Some(face.scaled(k))
+    }
+}
+
+/// Ticks a new frame takes to dissolve in from the one before.
+const DISSOLVE: u64 = 10;
+/// The band under the words: from this row of the stage down, darkened this much.
+const BOX_Y: i32 = 160;
+const BOX_DARK: f32 = 0.62;
+/// The portrait stands at this x of the stage, and is made up to this tall.
+const PORTRAIT_X: i32 = 64;
+const PORTRAIT_H: usize = 72;
+/// Where the words start on the stage: beside the portrait, or with none.
+const TEXT_X_BESIDE: i32 = PORTRAIT_X + 64 + 8;
+const TEXT_X: i32 = 64;
+/// The caption's band on the stage.
+const CAPTION_Y: i32 = 80;
+const CAPTION_H: i32 = 48;
+/// The colour a portrait canvas starts as, left out when it is put on the frame: no colour
+/// of the palette.
+const CLEAR: Rgb = Rgb(255, 0, 255);
+
+/// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:
+/// the stage's top left on the canvas, and the canvas's top left in device pixels from the
+/// area's.
+struct Fit {
+    zoom: i32,
+    sx: i32,
+    sy: i32,
+    ox: i32,
+    oy: i32,
+    cell: (i32, i32),
+    area: Rect,
+}
+
+impl Fit {
+    fn new(app: &App, area: Rect, zoom: u32, c: &Canvas) -> Fit {
+        let (cw, ch) = app.surface.cell();
+        let (cw, ch) = (cw as i32, ch as i32);
+        let zoom = zoom as i32;
+        Fit {
+            zoom,
+            sx: (c.width as i32 - story::STAGE_W) / 2,
+            sy: (c.height as i32 - story::STAGE_H) / 2,
+            ox: (i32::from(area.width) * cw - c.width as i32 * zoom) / 2,
+            oy: (i32::from(area.height) * ch - c.height as i32 * zoom) / 2,
+            cell: (cw, ch),
+            area,
+        }
+    }
+
+    /// The whole cells inside a rectangle of the stage, cut to the screen.
+    fn cells(&self, x: i32, y: i32, w: i32, h: i32) -> Rect {
+        let (cw, ch) = self.cell;
+        let px = |v: i32, o: i32, s: i32| o + (s + v) * self.zoom;
+        let (x0, y0) = (px(x, self.ox, self.sx), px(y, self.oy, self.sy));
+        let (x1, y1) = (px(x + w, self.ox, self.sx), px(y + h, self.oy, self.sy));
+        let c0 = (x0.div_euclid(cw) + i32::from(x0.rem_euclid(cw) > 0)).max(0);
+        let r0 = (y0.div_euclid(ch) + i32::from(y0.rem_euclid(ch) > 0)).max(0);
+        let c1 = x1.div_euclid(cw).min(i32::from(self.area.width));
+        let r1 = y1.div_euclid(ch).min(i32::from(self.area.height));
+        if c1 <= c0 || r1 <= r0 {
+            return Rect::new(self.area.x, self.area.y, 0, 0);
+        }
+        Rect::new(
+            self.area.x + c0 as u16,
+            self.area.y + r0 as u16,
+            (c1 - c0) as u16,
+            (r1 - r0) as u16,
+        )
+    }
+
+    /// What the painted canvas shows under the cells of `rect`, at the font's resolution
+    /// (`paint_fine`): words drawn on it sit on the picture as if on the band itself.
+    fn backdrop(&self, c: &Canvas, rect: Rect) -> Canvas {
+        let (cw, ch) = self.cell;
+        let fine = (cw / CW).max(1);
+        let (w, h) = (i32::from(rect.width) * CW, i32::from(rect.height) * CH);
+        let mut t = Canvas::new(w as usize, h as usize, ui::INK);
+        let x0 = i32::from(rect.x - self.area.x) * cw - self.ox;
+        let y0 = i32::from(rect.y - self.area.y) * ch - self.oy;
+        for y in 0..h {
+            let ay = ((y0 + y * fine) / self.zoom).clamp(0, c.height as i32 - 1) as usize;
+            for x in 0..w {
+                let ax = ((x0 + x * fine) / self.zoom).clamp(0, c.width as i32 - 1) as usize;
+                t.pixels[(y * w + x) as usize] = c.get(ax, ay);
+            }
+        }
+        t
     }
 }
 

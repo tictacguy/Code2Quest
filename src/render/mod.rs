@@ -7,6 +7,7 @@ pub mod palette;
 pub mod png;
 pub mod sky;
 pub mod sprite;
+pub mod story;
 pub mod surface;
 pub mod title;
 
@@ -36,6 +37,9 @@ pub struct Art {
     /// The layered title scene, when `assets/title.toml` exists. Checked against the
     /// sprites by `Content::load`.
     pub title: Option<title::TitleDef>,
+    /// The story's frames, when `assets/story.toml` exists. Checked against the sprites by
+    /// `Content::load`.
+    pub story: Option<story::StoryDef>,
 }
 
 impl Art {
@@ -78,6 +82,10 @@ impl Art {
             Some(text) => Some(title::TitleDef::parse(text)?),
             None => None,
         };
+        let story = match assets.get(story::PATH) {
+            Some(text) => Some(story::StoryDef::parse(text)?),
+            None => None,
+        };
         Ok(Art {
             palette,
             biomes,
@@ -85,6 +93,7 @@ impl Art {
             skies,
             sprites,
             title,
+            story,
         })
     }
 

@@ -88,6 +88,11 @@ impl Title {
                     }
                 }
                 "New Game" => {
+                    // A story that makes the hero in its opening frames starts at once.
+                    if app.ctx.content.opening_creates_hero() {
+                        Create::new(app).start(app);
+                        return Flow::Close;
+                    }
                     return Flow::Swap(Mode::Create(Box::new(Create::new(app))));
                 }
                 "Load Game" => app.queue.push(Mode::Slots(Slots {
@@ -362,8 +367,12 @@ enum Step {
 const POINTS: i32 = 4;
 const NAME_MAX: usize = 12;
 
+#[derive(Clone)]
 pub struct Create {
     step: Step,
+    /// Asked by the story (`create:`): only these steps, over the scene's frame, and the
+    /// choices go straight into the game being played.
+    story: Option<Vec<Step>>,
     name: String,
     /// Appearance parts in order, with the chosen option index.
     parts: Vec<(String, usize)>,
@@ -386,6 +395,7 @@ impl Create {
         }
         Create {
             step: Step::Name,
+            story: None,
             name: "Wren".into(),
             parts,
             hair_touched: false,
@@ -395,6 +405,99 @@ impl Create {
             cursor: 0,
             age: 0,
         }
+    }
+
+    /// The steps the story asks for with `create:<what>`, picking up what was chosen at the
+    /// story's earlier `create:`s.
+    pub fn for_story(app: &mut App, what: &str) -> Create {
+        let kept = app.session.as_mut().and_then(|s| s.creator.take());
+        let mut c = match kept {
+            Some(c) => *c,
+            None => {
+                let mut c = Create::new(app);
+                if let Some(s) = &app.session {
+                    let hero = s.g.hero();
+                    c.name = hero.name.clone();
+                    if let Some(i) = app
+                        .ctx
+                        .content
+                        .classes
+                        .iter()
+                        .position(|k| k.id == hero.class)
+                    {
+                        c.class = i;
+                    }
+                }
+                c
+            }
+        };
+        let steps = match what {
+            "name" => vec![Step::Name],
+            "look" => vec![Step::Look],
+            _ => vec![Step::Class, Step::Background, Step::Points],
+        };
+        c.step = steps[0];
+        c.story = Some(steps);
+        c.cursor = 0;
+        c.age = 0;
+        if c.step == Step::Class {
+            c.hair_follows_class(&app.ctx.content);
+        }
+        c
+    }
+
+    /// Asked by the story: drawn over its frame.
+    pub fn in_story(&self) -> bool {
+        self.story.is_some()
+    }
+
+    /// The story's steps are done: put what was chosen on the hero being played, and keep
+    /// the choices for the story's next `create:`.
+    fn finish_story(&self, app: &mut App) {
+        let content = &app.ctx.content;
+        let recolor = self.recolor(app);
+        let class_done = self
+            .story
+            .as_ref()
+            .is_some_and(|s| s.contains(&Step::Class));
+        let base = self.base(app);
+        let Some(s) = app.session.as_mut() else {
+            return;
+        };
+        if class_done {
+            let class = content.classes[self.class].clone();
+            let mut hero = Character::new(
+                "hero",
+                &self.name,
+                &class,
+                class.hero_sprite(),
+                base,
+                content,
+            );
+            if !s.g.outfits_on(content) {
+                hero.sprite = crate::content::HERO_SPRITE.to_string();
+            }
+            hero.recolor = recolor.clone();
+            s.g.party[0] = hero;
+            if let Some(item) = content
+                .backgrounds
+                .get(self.background)
+                .and_then(|b| b.item.clone())
+            {
+                s.g.add_item(&item, 1);
+            }
+        }
+        let hero = &mut s.g.party[0];
+        hero.name = self.name.clone();
+        hero.recolor = recolor;
+        let mut keep = self.clone();
+        keep.story = None;
+        s.creator = Some(Box::new(keep));
+    }
+
+    /// Whether `step` is the last one the story asked for.
+    fn last_in_story(&self, step: Step) -> bool {
+        self.story.as_ref().is_some_and(|s| s.last() == Some(&step))
     }
 
     fn options<'a>(app: &'a App, part: &str) -> Vec<&'a crate::content::Appearance> {
@@ -473,11 +576,17 @@ impl Create {
                 KeyCode::Enter => {
                     if !self.name.trim().is_empty() {
                         self.name = self.name.trim().to_string();
+                        if self.last_in_story(Step::Name) {
+                            self.finish_story(app);
+                            return Flow::Close;
+                        }
                         self.step = Step::Look;
                         self.cursor = 0;
                     }
                     return Flow::Stay;
                 }
+                // In the story there is nothing to go back to.
+                KeyCode::Esc if self.in_story() => return Flow::Stay,
                 KeyCode::Esc => return Flow::Swap(Mode::Title(Title::new(&app.ctx))),
                 _ => {}
             }
@@ -487,6 +596,12 @@ impl Create {
             return Flow::Stay;
         }
         let back = |s: &mut Create| {
+            // The story's steps go back only as far as the first it asked for.
+            if let Some(steps) = &s.story
+                && steps.first() == Some(&s.step)
+            {
+                return;
+            }
             s.step = match s.step {
                 Step::Look => Step::Name,
                 Step::Class => Step::Look,
@@ -510,6 +625,10 @@ impl Create {
                 let d = if act == Some(Act::Left) { n - 1 } else { 1 };
                 self.parts[self.cursor].1 = (self.parts[self.cursor].1 + d) % n;
                 self.hair_touched |= part == "hair";
+            }
+            (Step::Look, Some(Act::Confirm)) if self.last_in_story(Step::Look) => {
+                self.finish_story(app);
+                return Flow::Close;
             }
             (Step::Look, Some(Act::Confirm)) => {
                 self.step = Step::Class;
@@ -545,6 +664,10 @@ impl Create {
                 let v = self.extra.get_mut(Attr::ALL[self.cursor]);
                 *v = (*v - 1).max(0);
             }
+            (Step::Points, Some(Act::Confirm)) if self.last_in_story(Step::Points) => {
+                self.finish_story(app);
+                return Flow::Close;
+            }
             (Step::Points, Some(Act::Confirm)) => self.step = Step::Confirm,
             (Step::Confirm, Some(Act::Confirm)) => {
                 self.start(app);
@@ -555,7 +678,7 @@ impl Create {
         Flow::Stay
     }
 
-    fn start(&self, app: &mut App) {
+    pub fn start(&self, app: &mut App) {
         let content = &app.ctx.content;
         let class = content.classes[self.class].clone();
         let base = self.base(app);
@@ -582,32 +705,35 @@ impl Create {
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
-        buf.set_style(area, t.base());
+        // In the story the scene's frame stays around the window.
+        if !self.in_story() {
+            buf.set_style(area, t.base());
+        }
         // Three quarters of the screen, so the hero and the choices are large wherever it runs.
         let rect = ui::centered(
             area,
             96.max(area.width * 3 / 4),
             28.max(area.height * 3 / 4),
         );
-        let steps = [
-            tr("Name"),
-            tr("Look"),
-            tr("Class"),
-            tr("Origin"),
-            tr("Talents"),
-            tr("Begin"),
+        let all = [
+            (Step::Name, tr("Name")),
+            (Step::Look, tr("Look")),
+            (Step::Class, tr("Class")),
+            (Step::Background, tr("Origin")),
+            (Step::Points, tr("Talents")),
+            (Step::Confirm, tr("Begin")),
         ];
-        let idx = [
-            Step::Name,
-            Step::Look,
-            Step::Class,
-            Step::Background,
-            Step::Points,
-            Step::Confirm,
-        ]
-        .iter()
-        .position(|s| *s == self.step)
-        .unwrap_or(0);
+        // The story shows only the steps it asked for.
+        let steps: Vec<&str> = all
+            .iter()
+            .filter(|(s, _)| self.story.as_ref().is_none_or(|k| k.contains(s)))
+            .map(|(_, name)| *name)
+            .collect();
+        let idx = all
+            .iter()
+            .filter(|(s, _)| self.story.as_ref().is_none_or(|k| k.contains(s)))
+            .position(|(s, _)| *s == self.step)
+            .unwrap_or(0);
         let inner = t.frame(buf, rect, tr("A New Traveller"));
         let mut crumbs: Vec<Span> = Vec::new();
         for (i, s) in steps.iter().enumerate() {
@@ -645,7 +771,18 @@ impl Create {
         );
         let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
         let dir = dirs[((self.age / 45) % 4) as usize];
-        let sprite = content.classes[self.class].hero_sprite();
+        // The clothes the hero will wear: in the story, plain ones until it hands over the
+        // class's.
+        let plain = self.in_story()
+            && app
+                .session
+                .as_ref()
+                .is_some_and(|s| !s.g.outfits_on(content));
+        let sprite = if plain {
+            crate::content::HERO_SPRITE
+        } else {
+            content.classes[self.class].hero_sprite()
+        };
         let beat = (self.age / 12) as u32;
         let motion = view::Motion::Walk {
             step: beat % 2 == 1,

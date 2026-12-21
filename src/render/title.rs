@@ -69,6 +69,68 @@ pub struct Logo {
     pub pause_ms: u32,
 }
 
+impl Layer {
+    /// What would draw wrongly or not at all, one message each.
+    pub fn check(&self, art: &Art) -> Vec<String> {
+        let mut errors = Vec::new();
+        let range = |v: i32| (-256..=512).contains(&v);
+        if !range(self.x) || !range(self.y) {
+            errors.push("x and y must be -256 to 512".into());
+        }
+        if self.drift != 0.0 && !self.repeat_x {
+            errors.push("drift needs repeat_x = true".into());
+        }
+        if !self.drift.is_finite() || self.drift.abs() > 60.0 {
+            errors.push("drift must be -60 to 60 px/s".into());
+        }
+        if !self.parallax.is_finite() || !(0.0..=3.0).contains(&self.parallax) {
+            errors.push("parallax must be 0 to 3".into());
+        }
+        errors.extend(check_cycle(
+            art,
+            &self.sprite,
+            &self.frames,
+            self.frame_ms,
+            self.pause_ms,
+        ));
+        errors
+    }
+
+    /// Whether it moves: it cycles frames or drifts.
+    pub fn animated(&self) -> bool {
+        self.frame_ms > 0 || self.drift != 0.0
+    }
+
+    /// Draw it `t` ms in, on a stage whose top left is at (`sx`, `y` + its own y) on the
+    /// canvas: repeating across the whole width when it repeats. `still` keeps it on its
+    /// first frame, where it starts.
+    pub fn draw(&self, art: &Art, c: &mut Canvas, sx: i32, y: i32, t: u64, still: bool) {
+        let Some(sp) = art.sprite(&self.sprite) else {
+            return;
+        };
+        let t = if still { 0 } else { t };
+        let frame = if still {
+            self.frames
+                .first()
+                .map_or(sp.frames[0].name.as_str(), String::as_str)
+        } else {
+            frame_at(sp, &self.frames, self.frame_ms, self.pause_ms, t)
+        };
+        let y = y + self.y;
+        if self.repeat_x {
+            let sw = sp.width as i32;
+            let moved = (self.drift * t as f32 / 1000.0).floor() as i32;
+            let mut x = (sx + self.x + moved).rem_euclid(sw) - sw;
+            while x < c.width as i32 {
+                c.draw(&art.palette, sp, frame, x, y, DrawOpts::default());
+                x += sw;
+            }
+        } else {
+            c.draw(&art.palette, sp, frame, sx + self.x, y, DrawOpts::default());
+        }
+    }
+}
+
 fn one() -> f32 {
     1.0
 }
@@ -95,19 +157,7 @@ impl TitleDef {
         }
         for (i, l) in self.layers.iter().enumerate() {
             let what = format!("layer {} ({})", i + 1, l.sprite);
-            if !range(l.x.into(), -256, 512) || !range(l.y.into(), -256, 512) {
-                err(&what, "x and y must be -256 to 512".into());
-            }
-            if l.drift != 0.0 && !l.repeat_x {
-                err(&what, "drift needs repeat_x = true".into());
-            }
-            if !l.drift.is_finite() || l.drift.abs() > 60.0 {
-                err(&what, "drift must be -60 to 60 px/s".into());
-            }
-            if !l.parallax.is_finite() || !(0.0..=3.0).contains(&l.parallax) {
-                err(&what, "parallax must be 0 to 3".into());
-            }
-            for e in check_cycle(art, &l.sprite, &l.frames, l.frame_ms, l.pause_ms) {
+            for e in l.check(art) {
                 err(&what, e);
             }
         }
@@ -186,28 +236,7 @@ impl TitleDef {
             c.fill_rect(0, 0, cw, sy.max(0) + 1, art.palette.colors[*i as usize]);
         }
         for l in &self.layers {
-            let Some(sp) = art.sprite(&l.sprite) else {
-                continue;
-            };
-            let frame = if still {
-                l.frames
-                    .first()
-                    .map_or(sp.frames[0].name.as_str(), String::as_str)
-            } else {
-                frame_at(sp, &l.frames, l.frame_ms, l.pause_ms, t)
-            };
-            let y = sy + l.y + (rise * l.parallax) as i32;
-            if l.repeat_x {
-                let sw = sp.width as i32;
-                let moved = (l.drift * t as f32 / 1000.0).floor() as i32;
-                let mut x = (sx + l.x + moved).rem_euclid(sw) - sw;
-                while x < cw {
-                    c.draw(&art.palette, sp, frame, x, y, DrawOpts::default());
-                    x += sw;
-                }
-            } else {
-                c.draw(&art.palette, sp, frame, sx + l.x, y, DrawOpts::default());
-            }
+            l.draw(art, c, sx, sy + (rise * l.parallax) as i32, t, still);
         }
         let name = self.logo_for(art, cw);
         if let Some(sp) = art.sprite(name) {

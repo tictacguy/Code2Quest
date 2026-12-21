@@ -270,6 +270,9 @@ pub struct Session {
     pub clock: u64,
     /// The banner of the place just arrived in, while it shows.
     pub banner: Option<banner::Banner>,
+    /// What the player has chosen so far while the story makes the hero, between one
+    /// `create:` and the next; not saved.
+    pub creator: Option<Box<title::Create>>,
 }
 
 impl Session {
@@ -309,6 +312,7 @@ impl Session {
             phase,
             clock: 0,
             banner: None,
+            creator: None,
         }
     }
 
@@ -355,8 +359,10 @@ impl Mode {
     /// Full-screen modes hide everything below them.
     fn opaque(&self) -> bool {
         match self {
-            Mode::Title(_) | Mode::Create(_) | Mode::Explore | Mode::Battle(_) => true,
+            Mode::Title(_) | Mode::Explore | Mode::Battle(_) => true,
+            Mode::Create(c) => !c.in_story(),
             Mode::Card(c) => c.kind.full_screen(),
+            Mode::Talk(t) => t.full_screen(),
             Mode::Slots(s) => s.full_screen,
             Mode::Settings(s) => s.full_screen,
             Mode::AiSettings(s) => s.full_screen,
@@ -1172,6 +1178,11 @@ impl App {
                 Request::Scene(id) => {
                     let t = talk::Talk::scene(self, &id);
                     self.queue.push(Mode::Talk(Box::new(t)));
+                    blocking = true;
+                }
+                Request::Create(what) => {
+                    let c = title::Create::for_story(self, &what);
+                    self.queue.push(Mode::Create(Box::new(c)));
                     blocking = true;
                 }
                 Request::EndChapter(n) => {

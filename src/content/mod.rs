@@ -1166,6 +1166,11 @@ impl Content {
                 err(e);
             }
         }
+        if let Some(s) = &art.story {
+            for e in s.check(art) {
+                err(e);
+            }
+        }
         for (i, ch) in self.chapters.iter().enumerate() {
             let n = ch.number;
             if n as usize != i + 1 {
@@ -1359,6 +1364,23 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            if let Some(f) = &node.frame
+                && art.story.as_ref().and_then(|s| s.frame(f)).is_none()
+            {
+                out.push(format!(
+                    "node {name}: unknown frame {f} in assets/story.toml"
+                ));
+            }
+            if let Some(p) = &node.portrait
+                && art.sprite(PORTRAITS).and_then(|s| s.frame(p)).is_none()
+            {
+                out.push(format!(
+                    "node {name}: unknown portrait {p}: no such frame in the {PORTRAITS} sprite"
+                ));
+            }
+            if node.caption.is_some() && node.frame.is_none() {
+                out.push(format!("node {name}: a caption needs a frame to sit on"));
+            }
             for a in &node.actions {
                 if let Err(e) = self.check_action(a, art) {
                     out.push(format!("node {name}: {e}"));
@@ -1383,6 +1405,19 @@ impl Content {
             }
         }
         out
+    }
+
+    /// Whether the opening scene lets the player make the hero (`create:` actions), so a new
+    /// game starts with it rather than with the creator's screens.
+    pub fn opening_creates_hero(&self) -> bool {
+        self.scenes.get(&self.start.scene).is_some_and(|s| {
+            s.nodes.values().any(|n| {
+                n.actions
+                    .iter()
+                    .chain(n.choices.iter().flat_map(|c| &c.actions))
+                    .any(|a| a.trim_start().starts_with("create:"))
+            })
+        })
     }
 
     pub fn check_cond(&self, text: &str) -> Result<(), String> {
