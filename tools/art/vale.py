@@ -4,15 +4,16 @@ top left, outlined in ink:
 
   wreck            a boat run aground on the beach, heeled over away from us: the hold open
                    with its ribs bare, the near side's planking with the red band of the
-                   family's boat and a stretch of it gone, the mast broken off, its top lying
-                   in the sand, the stern half buried. 7x3 tiles; its anchor tile does not walk.
-  mountains_wide   a chain of peaks for the edge of a map, 7x3 tiles
+                   family's boat and the side stove in, the mast broken off, planks strewn on
+                   the sand. 7x3 tiles; its anchor tile does not walk.
+  mountains_wide   a massif for the edge of a map, 7x3 tiles
   mountains        the same, 5x3
   mountains_small  the same, 3x2
-                   Rock lit on the west faces and in shade on the east, a little snow on the
-                   tops, the foot going green so it sits in a meadow or a wood. They overlap
-                   when set side by side. Each comes in three variants (v0 v1 v2), the same
-                   light and different summits, picked by place.
+                   Broad masses, wider than they are high, in three depths: far ridges pale
+                   and bluish with snow on the highest tops only, a near ridge of darker stone
+                   with crags, and at the foot rounded hills and rocks. Lit on the west side of
+                   every slope. They overlap when set side by side. Each comes in three
+                   variants (v0 v1 v2), the same light and different ridges, picked by place.
 
 Standard library only."""
 import math
@@ -94,97 +95,101 @@ def wreck():
     for (x0, y0, n_, dy) in ((60, 90, 26, 0.1), (84, 84, 14, -0.2), (36, 92, 12, 0.05)):   # wreckage on the sand
         for i in range(n_):
             put(g, x0 + i, y0 + i * dy, 'n'); put(g, x0 + i, y0 + i * dy + 1, 'U'); put(g, x0 + i, y0 + i * dy + 2, 'u')
-    for y in range(64, WRH):                                      # sand blown over the stern
-        for x in range(0, 50):
-            a = math.atan2(y - 84, x - 18)
-            rim = 1 + (speck(int(a * 4) + 9, 0, 21) - 0.5) * 0.5  # an uneven drift
-            d = ((x - 18) / 22) ** 2 + ((y - 84) / 10) ** 2
-            if d < rim and not (d > rim * 0.8 and bayer(x, y) > 0.5):
-                lit_ = (x - 18) * 0.3 + (y - 84) < -2
-                c = 'E'
-                if lit_ and bayer(x, y) < 0.5:
-                    c = 'f'
-                elif not lit_ and d > rim * 0.45 and bayer(x, y) < 0.6:
-                    c = 'e'
-                g[y][x] = c
     return ink(g, 'K')
 
 
 # ---- the mountains ----------------------------------------------------------------------------
 
-def mountains(w, h, peaks, seed):
-    """A chain of peaks w x h: peaks are (x, top, west half width, east half width). The ridge
-    at a column is the lowest of the peaks' slopes there, broken by noise at three scales so no
-    edge runs straight; the side of the peak that makes it gives the light. Gullies run down
-    from the ridge with snow in their heads, and the foot is a row of tree crowns."""
-    rock = fbm(128, seed, ((16, .5), (8, .3), (4, .2)))
-    g = grid(w, h)
-    foot = h - 14
-    ridge_at, side_at, peak_at = [], [], []
+def ridge_line(w, peaks, base, seed, rough):
+    """The top of a ridge across w columns: the lowest of the peaks' slopes, each a broad
+    shoulder (half widths larger than the height), broken by noise at three scales. Returns the
+    heights and, per column, which side of its peak the column is on (-1 west, 1 east)."""
+    tops, sides = [], []
     for x in range(w):
-        best, side, pk = h, 0, None
+        best, side = base, 1
         for (cx, top, hw, he) in peaks:
             half = hw if x < cx else he
-            ridge = top + (abs(x - cx) / half) ** 0.9 * (foot - top)
-            if ridge < best:
-                best, side, pk = ridge, (-1 if x < cx else 1), (cx, top, hw, he)
-        best += (speck(x // 2, 0, seed) - 0.5) * 2 + (speck(x // 5, 1, seed) - 0.5) * 5 + \
-            (speck(x // 11, 2, seed) - 0.5) * 7
-        ridge_at.append(best); side_at.append(side); peak_at.append(pk)
-    gullies = [(x0, speck(x0, 3, seed)) for x0 in range(3, w - 3, 7) if speck(x0, 4, seed) > 0.35]
-    for x in range(w):
-        side, (cx, top, hw, he) = side_at[x], peak_at[x]
-        for y in range(max(0, int(ridge_at[x])), h):
+            y = top + min(1.0, abs(x - cx) / half) ** 1.4 * (base - top)
+            if y < best:
+                best, side = y, (-1 if x < cx else 1)
+        best += ((speck(x // 2, 0, seed) - 0.5) * 1.5 + (speck(x // 5, 1, seed) - 0.5) * 3 +
+                 (speck(x // 11, 2, seed) - 0.5) * 4) * rough
+        edge = min(x, w - 1 - x)                                  # down to the foot at the sprite's sides,
+        fall = base - edge ** 0.9 * 1.9 + math.sin(edge * 0.45 + seed) * 2.5 + \
+            (speck(x // 3, 5, seed) - 0.5) * 4                    # so no ridge is cut off there, and the
+        best = max(best, fall)                                    # shoulder it ends in is rough, not straight
+        if x < w // 2 and best >= fall - 0.5:
+            side = -1                                             # that falling end faces west, lit
+        tops.append(best); sides.append(side)
+    return tops, sides
+
+
+def mountains(w, h, far, near, seed):
+    """A massif w x h in three depths. Far ridges (peaks as (x, top, west half width, east half
+    width)) are pale and bluish, with snow on their highest tops only; the near ridge is darker
+    stone with crags and strata; at the foot, rounded hills and rocks. The light falls on the
+    west side of every slope, the east side is in shade."""
+    rock = fbm(128, seed, ((16, .5), (8, .3), (4, .2)))
+    g = grid(w, h)
+    foot = h - 16
+    ftop, fside = ridge_line(w, far, foot, seed, 1.0)
+    snowline = min(ftop) + (foot - min(ftop)) * 0.22
+    for x in range(w):                                            # the far ridges: pale, bluish
+        for y in range(max(0, int(ftop[x])), foot):
             v = rock(x, y)
-            snowline = top + (foot - top) * 0.3 + (speck(x // 3, 5, seed) - 0.5) * 8
-            gully = any(abs(x - (gx + (y - ridge_at[min(w - 1, max(0, gx))]) * (0.35 if gx < cx else -0.35)
-                              + math.sin(y * 0.3 + k * 6) * 1.5)) < 0.9 for gx, k in gullies)
-            if side < 0:
-                c = '5' if v > 0.66 else '4' if v > 0.4 else '3'
-            else:
-                c = '3' if v > 0.7 else '2' if v > 0.38 else '1'
-            if gully:
-                c = '2' if side < 0 else '1'
-            if y < snowline or (gully and y < snowline + 10):
-                c = 'W' if side < 0 and v > 0.35 else '5' if side < 0 or v > 0.5 else '4'
-            if y > foot + 5 and y < h - 7:
-                c = 'i'                                           # the wood behind the crowns
-            elif y >= h - 7:
-                c = '.'
-            if y >= h - 2 and speck(x, y, seed + 9) > 0.4:
-                c = '.'
+            lit_ = fside[x] < 0
+            c = ('5' if v > 0.7 else 'V' if v > 0.35 else 'l') if lit_ else ('V' if v > 0.75 else 'l')
+            if y < snowline + (speck(x // 3, 3, seed) - 0.5) * 6 and y < ftop[x] + 9:
+                c = 'W' if lit_ else '5'
             g[y][x] = c
-    r = __import__('random').Random(seed)                         # the foot: a row of tree crowns
-    x = -4
-    while x < w + 4:
-        rx, ry = r.uniform(5, 8), r.uniform(4, 6)
-        cy = h - ry - 1 - r.uniform(0, 5)                         # crowns at different heights, round below
+    ntop, nside = ridge_line(w, near, foot + 4, seed + 1, 1.4)
+    for x in range(w):                                            # the near ridge: dark stone, crags
+        for y in range(max(0, int(ntop[x])), foot + 4):
+            v = rock(x + 37, y)
+            lit_ = nside[x] < 0
+            c = ('4' if v > 0.68 else '3' if v > 0.36 else '2') if lit_ else ('2' if v > 0.62 else '1')
+            if (y + x // 7) % 9 == 0 and speck(x // 4, y // 9, seed + 2) > 0.45:
+                c = '2' if lit_ else 'K'                          # a stratum, a crack
+            if y < ntop[x] + 1.5:
+                c = '4' if lit_ else '2'                          # the crest catching the light
+            g[y][x] = c
+    r = __import__('random').Random(seed)                         # the foot: rounded hills and rocks
+    x = -6
+    while x < w + 6:
+        rx, ry = r.uniform(8, 13), r.uniform(5, 8)
+        cy = h - ry * 0.6 - r.uniform(0, 4)
         for y in range(int(cy - ry) - 1, h):
             for xx in range(int(x - rx) - 1, int(x + rx) + 2):
                 if 0 <= xx < w and 0 <= y < h:
                     d = ((xx - x) / rx) ** 2 + ((y - cy) / ry) ** 2
                     if d <= 1:
-                        lit_ = (xx - x) + (y - cy) < -2
-                        g[y][xx] = 'j' if lit_ and d < 0.6 else 'I' if d < 0.85 or y > cy else 'i'
-        x += r.uniform(6, 10)
+                        lit_ = (xx - x) + (y - cy) * 0.7 < -1
+                        g[y][xx] = 'H' if lit_ and d < 0.5 else 'h' if lit_ or d < 0.45 else 'G'
+        if r.random() < 0.5:                                      # a rock among them
+            bx, by = x + r.uniform(-6, 6), cy - ry * 0.4
+            for y in range(int(by - 3), int(by + 3)):
+                for xx in range(int(bx - 4), int(bx + 4)):
+                    if 0 <= xx < w and 0 <= y < h and ((xx - bx) / 4) ** 2 + ((y - by) / 3) ** 2 <= 1:
+                        g[y][xx] = '4' if xx < bx and y < by else '3' if xx < bx + 1 else '2'
+        x += r.uniform(9, 15)
     return ink(g, 'K')
 
 
-# Three variants of each size, the same light, different summits: the engine picks one by
-# place, so a chain made of the same id never repeats its skyline.
+# Three variants of each size, the same light, different ridges: the engine picks one by
+# place, so a chain made of the same id never repeats its skyline. Far ridges, then the near.
 RANGES = {
-    'mountains_wide': (112, 136, [
-        [(18, 30, 22, 30), (36, 56, 10, 12), (52, 4, 32, 40), (70, 46, 10, 10), (86, 18, 26, 30), (104, 50, 14, 18)],
-        [(14, 20, 20, 24), (40, 44, 12, 10), (62, 10, 28, 34), (92, 30, 22, 26), (106, 58, 10, 10)],
-        [(24, 8, 26, 30), (48, 50, 10, 12), (72, 24, 22, 26), (98, 14, 24, 28)]]),
-    'mountains': (80, 112, [
-        [(26, 6, 26, 34), (10, 44, 10, 10), (44, 40, 8, 10), (60, 26, 20, 26)],
-        [(20, 24, 18, 22), (48, 8, 26, 30), (72, 42, 10, 10)],
-        [(34, 14, 30, 30), (64, 38, 14, 16), (10, 48, 8, 8)]]),
-    'mountains_small': (48, 72, [
-        [(20, 8, 18, 24), (8, 32, 8, 8), (38, 26, 12, 16)],
-        [(28, 14, 20, 20), (10, 32, 10, 10)],
-        [(18, 22, 16, 18), (36, 10, 14, 20)]]),
+    'mountains_wide': (112, 112, [
+        ([(30, 10, 40, 44), (84, 22, 36, 40)], [(16, 52, 26, 30), (60, 44, 34, 30), (100, 58, 22, 26)]),
+        ([(22, 18, 34, 38), (70, 6, 44, 46), (108, 30, 30, 30)], [(36, 50, 30, 34), (86, 56, 26, 28)]),
+        ([(46, 12, 46, 50), (100, 30, 30, 34)], [(12, 56, 22, 26), (52, 48, 30, 30), (92, 54, 26, 30)])]),
+    'mountains': (80, 96, [
+        ([(36, 10, 36, 40)], [(18, 46, 22, 26), (62, 50, 22, 24)]),
+        ([(24, 18, 28, 30), (62, 12, 30, 34)], [(40, 48, 28, 30)]),
+        ([(48, 8, 40, 40)], [(14, 50, 20, 22), (54, 46, 24, 28)])]),
+    'mountains_small': (48, 56, [
+        ([(24, 12, 26, 28)], [(14, 32, 16, 20), (38, 34, 16, 18)]),
+        ([(30, 16, 24, 26)], [(18, 30, 20, 22)]),
+        ([(18, 14, 24, 28)], [(34, 30, 18, 20)])]),
 }
 
 
@@ -192,10 +197,10 @@ def sprites():
     out = [(OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
                              'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
                              'middle of its front row (from tools/art/vale.py).'))]
-    notes = {'mountains_wide': 'A chain of peaks for the edge of a map, 7x3 tiles; the foot goes green. Variants v0\n'
+    notes = {'mountains_wide': 'A massif for the edge of a map, 7x3 tiles: far ridges, a near one, hills at the foot. Variants v0\n'
                                'v1 v2, picked by place.',
-             'mountains': 'The same, 5x3 tiles.', 'mountains_small': 'The same, 3x2 tiles: foothills in front.'}
+             'mountains': 'The same, 5x3 tiles.', 'mountains_small': 'The same, 3x2 tiles.'}
     for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
-        frames = [(f'v{i}', mountains(w, h, peaks, 3 + k * 10 + i)) for i, peaks in enumerate(sets)]
+        frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i)) for i, (far, near) in enumerate(sets)]
         out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
     return out

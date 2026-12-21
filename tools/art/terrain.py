@@ -192,9 +192,9 @@ def pond():
 
 
 def river():
-    """Fresh running water: the pond's dark teal, deeper water as a light dither so no blot
-    repeats, streaks of current that slide along and a few sparkles. Its tile draws a bank of
-    mud round it."""
+    """Fresh running water in the sea's own blue, a touch greener (a light dither of teal), so a
+    river meets the sea without a seam; streaks of current slide along and a few sparkles. Its
+    tile draws a bank of mud round it."""
     depth = fbm(P, 53, ((32, .5), (16, .35), (8, .15)))
     rs = random.Random(43)
     streaks = [(rs.randrange(P), rs.randrange(P), rs.choice([4, 5, 6, 7])) for _ in range(18)]
@@ -204,14 +204,16 @@ def river():
         for y in range(P):
             for x in range(P):
                 v = depth(x, y)
-                c = 't'
-                if v > 0.55 and bayer(x, y) < (v - 0.55) * 2:
-                    c = 'a'                                       # deeper water, a light dither
+                c = 'A'
+                if bayer(x, y) < 0.14:
+                    c = 't'                                       # the touch of green
+                elif v < 0.38 and bayer(x, y) < (0.38 - v) * 1.5:
+                    c = 'a'                                       # deeper water, as the sea's
                 g[y][x] = c
         for (sx, sy, w) in streaks:
             ox = sx + f * 2
             for dx in range(w):
-                g[sy][(ox + dx) % P] = 'A' if dx in (1, w - 2) else 'a'
+                g[sy][(ox + dx) % P] = 'd' if 0 < dx < w - 1 else 'A'
         for (sx, sy, _) in streaks[:4]:
             g[(sy + 11) % P][(sx + 5 + f * 2) % P] = 'D'
         frames.append((f'f{f}', g))
@@ -219,23 +221,17 @@ def river():
 
 
 def river_mouth():
-    """Where a river meets the sea: the river's teal and the sea's blue mixed in a dither, a
-    little broken water. Its tile lies above both with no bank, so it runs into each."""
-    mix_ = fbm(P, 59, ((32, .5), (16, .3), (8, .2)))
+    """Where a river meets the sea: the river's own water, which is the sea's blue, with broken
+    water in it. Its tile lies above both with no bank, so it runs into each with no seam."""
     rf = random.Random(61)
-    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5, 6])) for _ in range(20)]
+    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5, 6])) for _ in range(14)]
     frames = []
-    for f in range(3):
-        g = grid(P, P)
-        for y in range(P):
-            for x in range(P):
-                v = mix_(x + f, y)
-                g[y][x] = 'a' if bayer(x, y) < 0.35 + (v - 0.5) * 0.5 else 't'   # river and sea, mixed
-        for (fx, fy, w) in foam:                                  # broken water where the two meet
+    for f, (name, g) in enumerate(river()):
+        g = [r[:] for r in g]
+        for (fx, fy, w) in foam:
             for dx in range(w):
                 g[fy][(fx + dx + f) % P] = 'W' if dx % 2 == 0 else 'D'
-                g[(fy + 1) % P][(fx + dx + f) % P] = 'A'
-        frames.append((f'f{f}', g))
+        frames.append((name, g))
     return frames
 
 
