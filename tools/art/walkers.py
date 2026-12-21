@@ -1,12 +1,16 @@
-"""Animals that walk about: the hen, the cat and the dog, in four directions, two steps each,
-and a reaction when the hero comes up to them. The frames go into their sprites in
-animals.sprite, after the poses they keep on the spot (f0..) and asleep (n0..):
+"""Animals that walk about: the hen, the cat, the dog, the gull, the crow, the crab and the
+sheep, in four directions (the crab only sideways), two steps each, and a reaction when the hero
+comes up to them. The frames go into their sprites (animals.sprite, the sheep in wilds.sprite),
+after the poses they keep on the spot (f0..) and asleep (n0..):
 
   walk_down_0 walk_down_1   toward us
   walk_up_0   walk_up_1     away from us
   walk_left_0 walk_left_1   to the west
   walk_right_0 walk_right_1 to the east
-  react_0 react_1 react_2   the hen flaps, the cat sits and swishes its tail, the dog jumps
+  react_0 react_1 react_2   the hen flaps, the cat sits and swishes its tail, the dog jumps,
+                            the gull and the crow take off, the crab raises its claws, the
+                            sheep starts as it bleats
+  fly_0 fly_1               the gull and the crow in the air, wings up and down
 
 16x16 like the rest of animals.sprite, outlined in line ink (m). Each side view is drawn
 once and turned for the other side. Standard library only."""
@@ -241,6 +245,254 @@ DOG_JUMP = [                                    # toward us, up on its hind legs
 ]
 
 
+
+# ---- the gull: white, grey wings, yellow beak and legs ----------------------------------------
+
+GULL_SIDE = [                                   # facing east
+    E, E, E, E, E, E,
+    "........mmm.....",
+    ".......mWWWm....",
+    ".......mWmWYYm..",
+    "...mmmmmWWWmm...",
+    "..mllll4WWWm....",
+    ".mll44WWWW4m....",
+    "..mmllWWW4m.....",
+    "....mmm44m......",
+]
+GULL_RIGHT_0 = GULL_SIDE + [".......mYm......", "......mYYm......"]
+GULL_RIGHT_1 = bob(GULL_SIDE, ["......mY.mY.....", ".....mYY.mYY...."])
+GULL_FRONT = [
+    E, E, E, E, E,
+    "......mmmm......",
+    ".....mWWWWm.....",
+    ".....mmWWmm.....",
+    "......mYYm......",
+    "....mmmWWmmm....",
+    "...mlmWWWWmlm...",
+    "...mlWWWWWWlm...",
+    "...mlWWWWW4lm...",
+    "....mm4444mm....",
+]
+GULL_DOWN_0 = GULL_FRONT + [".....mY..mY.....", "....mYY..mYY...."]
+GULL_DOWN_1 = bob(GULL_FRONT, ["......mY.mY.....", ".....mYY.mYY...."])
+GULL_BACK = [
+    E, E, E, E, E,
+    "......mmmm......",
+    ".....mWWWWm.....",
+    ".....mWWWWm.....",
+    "......mWWm......",
+    "....mmmWWmmm....",
+    "...mllllllllm...",
+    "...mll4ll4llm...",
+    "...mllllllllm...",
+    "....mmWWWWmm....",
+]
+GULL_UP_0 = GULL_BACK + [".....mY..mY.....", "....mYY..mYY...."]
+GULL_UP_1 = bob(GULL_BACK, ["......mY.mY.....", ".....mYY.mYY...."])
+GULL_FLY = [                                    # facing east, wings up, wings down
+    lift([E, E, E, E, E, E,
+          "..m.....mmm.....",
+          ".mlm...mWWWm....",
+          ".mllm..mWmWYYm..",
+          "..mllmmmWWWmm...",
+          "...ml44WWWWm....",
+          "....m4WWWW4m....",
+          "...mmmWWW4m.....",
+          "....mmm44m......",
+          E, E], 3),
+    lift([E, E, E, E, E, E,
+          "........mmm.....",
+          ".......mWWWm....",
+          ".......mWmWYYm..",
+          "...mmmmmWWWmm...",
+          "..m4WWWWWWWm....",
+          ".mWWWWWW4mm.....",
+          "..mmll4lm.......",
+          "....mllm........",
+          "....mlm.........",
+          E], 3),
+]
+GULL_WINGS_UP = [                               # standing, wings up, about to go
+    E, E, E, E, E, E,
+    "..m.....mmm.....",
+    ".mlm...mWWWm....",
+    ".mllm..mWmWYYm..",
+    "..mllmmmWWWmm...",
+    "...ml44WWWWm....",
+    "....m4WWWW4m....",
+    "...mmmWWW4m.....",
+    "....mmm44m......",
+    ".......mYm......",
+    "......mYYm......",
+]
+GULL_TAKEOFF = [GULL_WINGS_UP, GULL_FLY[0], GULL_FLY[1]]
+
+
+# ---- the crow: black, a grey beak, hops ------------------------------------------------------
+
+CROW_SIDE = [                                   # facing west
+    E, E, E, E, E, E,
+    ".....mmm........",
+    "....m1111m......",
+    "..mm14111m......",
+    ".m33m11111mm....",
+    "..mmm111111lmm..",
+    "....m1111111llm.",
+    ".....m11111llm..",
+    "......mm1mmmmm..",
+]
+CROW_LEFT_0 = CROW_SIDE + [".......m2m......", "......m22m......"]
+CROW_LEFT_1 = lift(CROW_SIDE + [".......m2m......", E], 2)    # a hop
+CROW_FRONT = [
+    E, E, E, E, E,
+    "......mmmm......",
+    ".....m1111m.....",
+    ".....m1411m.....",
+    "......m33m......",
+    ".....mm33mm.....",
+    "....m111111m....",
+    "...m1l1111l1m...",
+    "...m11111111m...",
+    "....mm1111mm....",
+]
+CROW_DOWN_0 = CROW_FRONT + [".....m2m.m2m....", "....m22m.m22m..."]
+CROW_DOWN_1 = lift(CROW_FRONT + [".....m2m.m2m....", E], 2)
+CROW_BACK = [
+    E, E, E, E, E,
+    "......mmmm......",
+    ".....m1111m.....",
+    ".....m1111m.....",
+    "......m11m......",
+    "....mm1111mm....",
+    "...m1l1111l1m...",
+    "...m11l11l11m...",
+    "...m11111111m...",
+    "....mm1111mm....",
+]
+CROW_UP_0 = CROW_BACK + [".....mm11mm.....", "......m22m......"]
+CROW_UP_1 = lift(CROW_BACK + [".....mm11mm.....", E], 2)
+CROW_FLY = [                                    # facing west, wings up, wings down
+    lift([E, E, E, E, E,
+          "..........mm....",
+          ".....mmm.m1lm...",
+          "....m1111m1lm...",
+          "..mm14111m1m....",
+          ".m33m11111mm....",
+          "..mmm111111lmm..",
+          "....m1111111llm.",
+          ".....m11111llm..",
+          "......mm1mmmmm..",
+          E, E], 2),
+    lift([E, E, E, E, E, E,
+          ".....mmm........",
+          "....m1111m......",
+          "..mm14111m......",
+          ".m33m11111mm....",
+          "..mmm111111lmm..",
+          "....m1111111llm.",
+          "....mm11lmmmmm..",
+          "....m1lm........",
+          ".....mm.........",
+          E], 2),
+]
+CROW_REACT = [CROW_LEFT_1, CROW_FLY[0], CROW_FLY[1]]
+
+
+# ---- the crab: red, sideways only -----------------------------------------------------------
+
+CRAB_A = [
+    E, E, E, E, E, E, E, E, E,
+    "...mm......mm...",
+    "..mOom....moOm..",
+    "..mom.mmmm.mom..",
+    "...mmmOOOOmmm...",
+    "....momoomom....",
+    "...momoooomom...",
+    "...m.mmmmmm.m...",
+]
+CRAB_B = CRAB_A[:13] + [                        # the legs between steps
+    "....momoomom....",
+    "..m.moooooom.m..",
+    "....mmmmmmmm....",
+]
+CRAB_CLAWS = [                                  # claws up, open and shut
+    [E, E, E, E, E, E,
+     "..mm........mm..",
+     ".mOom......moOm.",
+     ".mom.m....m.mom.",
+     "..mm.m....m.mm..",
+     "......mmmm......",
+     "....mmOOOOmm....",
+     "....momoomom....",
+     "...momoooomom...",
+     "...m.mmmmmm.m...",
+     E],
+    [E, E, E, E, E, E,
+     "..mm........mm..",
+     ".mOOm......mOOm.",
+     "..mm.m....m.mm..",
+     ".....m....m.....",
+     "......mmmm......",
+     "....mmOOOOmm....",
+     "....momoomom....",
+     "...momoooomom...",
+     "...m.mmmmmm.m...",
+     E],
+]
+CRAB_REACT = [CRAB_CLAWS[0], CRAB_CLAWS[1], CRAB_CLAWS[0]]
+
+
+# ---- the sheep: a woolly ewe, its face dark ----------------------------------------------------
+
+SHEEP_SIDE = [                                  # facing west, head up
+    E, E,
+    ".mm.............",
+    "m22mm...mm......",
+    ".m333mmmWWmmm...",
+    ".m3W22mWWW55Wm..",
+    ".m3222mWW55555m.",
+    ".m222m55455455m.",
+    "..mmm555555545m.",
+    "...mW554555555m.",
+    "....m55555455m..",
+    ".....m555554m...",
+]
+SHEEP_LEFT_0 = SHEEP_SIDE + ["......1m1mm1.1..", "......1.1..1.1..", "......m.m..m.m..", E]
+SHEEP_LEFT_1 = SHEEP_SIDE + ["......1m1mm1.1..", ".....1..1.1..1..", ".....m..m.m..m..", E]
+SHEEP_FRONT = [
+    E, E, E,
+    "....mmmmmmmm....",
+    "...m55W5555Wm...",
+    "..m5W5555555Wm..",
+    ".mm555mmmm555mm.",
+    "m22m5m2222m5m22m",
+    ".mmm5m2W2Wm5mmm.",
+    "...m5m2222m5m...",
+    "...m55m22m55m...",
+    "...m555mm555m...",
+    "....m555555m....",
+    ".....mmmmmm.....",
+]
+SHEEP_DOWN_0 = SHEEP_FRONT + [".....1m..m1.....", ".....m....m....."]
+SHEEP_DOWN_1 = SHEEP_FRONT + ["......1..m1.....", "......m...m....."]
+SHEEP_BACK = [
+    E, E, E,
+    "....mmmmmmmm....",
+    "...m55W5555Wm...",
+    "..m5W5555555Wm..",
+    ".mm55555555555m.",
+    "m22m55555555m22m",
+    ".mmm55555555mmm.",
+    "...m55555555m...",
+    "...m55555555m...",
+    "...m555mm555m...",
+    "....m55mm55m....",
+    ".....mmmmmm.....",
+]
+SHEEP_UP_0 = SHEEP_BACK + [".....1m..m1.....", ".....m....m....."]
+SHEEP_UP_1 = SHEEP_BACK + ["......1..m1.....", "......m...m....."]
+SHEEP_BLEAT = [SHEEP_LEFT_0, lift(SHEEP_LEFT_0), SHEEP_LEFT_0]   # a start as it bleats, head up
+
 def frames(species):
     """The walking and reacting frames of a species, by name, as lists of characters."""
     out = {
@@ -253,6 +505,16 @@ def frames(species):
         'dog': [('walk_down', (DOG_DOWN_0, DOG_DOWN_1)), ('walk_up', (DOG_UP_0, DOG_UP_1)),
                 ('walk_left', (DOG_LEFT_0, DOG_LEFT_1)), ('walk_right', (mirror(DOG_LEFT_0), mirror(DOG_LEFT_1))),
                 ('react', DOG_JUMP)],
+        'gull': [('walk_down', (GULL_DOWN_0, GULL_DOWN_1)), ('walk_up', (GULL_UP_0, GULL_UP_1)),
+                 ('walk_left', (mirror(GULL_RIGHT_0), mirror(GULL_RIGHT_1))), ('walk_right', (GULL_RIGHT_0, GULL_RIGHT_1)),
+                 ('react', GULL_TAKEOFF), ('fly', GULL_FLY)],
+        'crow': [('walk_down', (CROW_DOWN_0, CROW_DOWN_1)), ('walk_up', (CROW_UP_0, CROW_UP_1)),
+                 ('walk_left', (CROW_LEFT_0, CROW_LEFT_1)), ('walk_right', (mirror(CROW_LEFT_0), mirror(CROW_LEFT_1))),
+                 ('react', CROW_REACT), ('fly', CROW_FLY)],
+        'crab': [('walk_left', (CRAB_A, CRAB_B)), ('walk_right', (CRAB_B, CRAB_A)), ('react', CRAB_REACT)],
+        'sheep': [('walk_down', (SHEEP_DOWN_0, SHEEP_DOWN_1)), ('walk_up', (SHEEP_UP_0, SHEEP_UP_1)),
+                  ('walk_left', (SHEEP_LEFT_0, SHEEP_LEFT_1)), ('walk_right', (mirror(SHEEP_LEFT_0), mirror(SHEEP_LEFT_1))),
+                  ('react', SHEEP_BLEAT)],
     }[species]
     return [(f'{name}_{i}', [list(r) for r in check(f'{species} {name}_{i}', rows)])
             for name, poses in out for i, rows in enumerate(poses)]

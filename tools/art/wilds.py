@@ -6,6 +6,7 @@ table in data/tiles.toml: the rune key T keeps its day colour after dark and D g
 so they shine with their own pixels and cast no pool of light."""
 import math
 
+import walkers
 from common import sprite_text
 from shapes import Canvas, layered
 
@@ -401,7 +402,8 @@ def sprites():
                             'Dry stone wall, a fence piece: post n e s w (see Structures in docs/ART_GUIDE.md).')),
         (WILDS, sprite_text('reed_bed', 16, 16, [(v, reed_bed(v).g) for v in ('v0', 'v1')],
                             'Reeds: a ground texture of marsh grass with clumps of reeds and cattails, v0 v1.')),
-        (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g)],
-                            'A ewe for the high pasture: f0 head up, f1 grazing.')),
+        (WILDS, sprite_text('sheep', 16, 16, [('f0', sheep(False).g), ('f1', sheep(True).g)] + walkers.frames('sheep'),
+                            'A ewe for the high pasture: f0 head up, f1 grazing; she walks and bleats\n'
+                            '(walk_down_0 .. walk_right_1, react_0 .. react_2, from walkers.py).')),
     ]
     return out
