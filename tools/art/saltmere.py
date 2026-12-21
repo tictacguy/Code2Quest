@@ -926,39 +926,36 @@ def hearth_round():
 
 
 def dust_sheet():
-    """Old furniture under a dust sheet in the attic, 16x24: an armchair, the back standing up
-    on the left and the seat and an arm lower on the right, the sheet hanging in folds to the
-    floor with a hem that waves and the chair's feet showing under it. Wide and lumpy, so it
-    never reads as a stone."""
+    """Old furniture under a dust sheet in the attic, 16x24: a square armchair, its back, arms
+    and seat showing through the cloth as flat tops and straight sides, the sheet falling in
+    straight folds to a hem just off the floor, the chair's wooden feet under it. Warm cloth
+    colours, lit on top: never the round grey of a stone."""
     g = grid(16, 24)
-
-    def top(x):                                                       # the sheet's outline, by column
-        back = 7.5 + ((x - 4.5) / 4.6) ** 2 * 4                       # the back, rounded, on the left
-        seat = 13.5 + ((x - 11) / 6) ** 2 * 2
-        arm = 11.5 + ((x - 13) / 2.2) ** 2 * 3                        # an arm on the right
-        return min(back, seat, arm)
-    for x in range(0, 16):
-        t = top(x)
-        if t > 20:
-            continue
-        hem = 21 + (1 if x % 5 in (1, 2) else 0)
-        for y in range(24):
-            if y < t or y > hem:
+    back = (2, 13, 5, 13)                                             # x0, x1, top, bottom
+    arms = ((0, 2, 11), (13, 15, 11))                                 # x0, x1, top
+    seat_top, hem = 13, 21
+    for y in range(24):
+        for x in range(16):
+            c = None
+            if back[0] <= x <= back[1] and back[2] <= y <= back[3]:
+                c = 'w' if y <= back[2] + 1 else 'x' if x < back[1] - 1 else 'e'
+            for (a0, a1, at) in arms:
+                if a0 <= x <= a1 and at <= y <= hem:
+                    c = 'w' if y <= at else 'x' if a0 == 0 else 'e'
+            if 0 <= x <= 15 and seat_top <= y <= hem and not (x <= 2 or x >= 13):
+                c = 'w' if y == seat_top else 'x'
+            if c is None:
                 continue
-            d = y - t
-            v = 0.9 - d / 9 - x / 26 + (0.25 if d < 1.5 else 0)
-            c = 'W' if v > 0.55 else '5' if v > -0.05 else '4'       # cloth: cream, never stone grey
-            if y > 16 and x in (4, 9, 12) and c != '4':
-                c = '4'                                               # folds where it reaches the floor
-            if y == hem:
-                c = '4'
+            if y > seat_top + 1 and x in (5, 9) and c == 'x':
+                c = 'e'                                               # straight folds in the skirt
+            if y == hem and x % 4 in (1, 2):
+                c = 'e'                                               # the hem, a little uneven
             g[y][x] = c
-        if t <= 20 and t > 12 and x > 8:
-            g[int(t)][x] = '5' if g[int(t)][x] == '4' else g[int(t)][x]
-    for x, y in ((0, 22), (0, 23), (15, 22), (15, 23)):               # the sheet's corners hang lower
-        g[y][x] = '4'
-    for x in (3, 11):                                                 # the chair's feet under the hem
-        g[22][x] = 'u'; g[23][x] = 'u'; g[23][x + 1] = 'U'
+    for x in range(3, 13):                                            # the shade under the back's top edge
+        g[back[3]][x] = 'e' if g[back[3]][x] == 'x' else g[back[3]][x]
+    for x in (1, 2, 13, 14):                                          # the chair's feet under the hem
+        g[22][x] = 'U' if x in (1, 13) else 'u'
+        g[23][x] = 'u'
     return ink(g, 'm')
 
 

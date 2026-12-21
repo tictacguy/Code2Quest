@@ -1268,26 +1268,26 @@ frame base
 ................
 ................
 ................
-................
-................
-................
-...mmmm.........
-..mWWWWm........
-.mWWWWWWm.......
-mWWW555WWm......
-mWW55555Wm...m..
-WW5555555Wm.mWm.
-W555555555mmW55m
-W555555555WW555W
-5555444455555555
-5554444445555445
-5544444444554445
-5544444444554444
-5444444444444444
-4444444444444444
-4444444444444444
-444umm44mmmu4mm4
-4mmuUmmm..muUmm4
+..mmmmmmmmmmmm..
+.mwwwwwwwwwwwwm.
+.mwwwwwwwwwwwwm.
+.mxxxxxxxxxxeem.
+.mxxxxxxxxxxeem.
+.mxxxxxxxxxxeem.
+mmxxxxxxxxxxeemm
+wwwxxxxxxxxxewww
+xxxxxxxxxxxxeeee
+xxxwwwwwwwwwweee
+xxxxxxxxxxxxxeee
+xxxxxexxxexxxeee
+xxxxxexxxexxxeee
+xxxxxexxxexxxeee
+xxxxxexxxexxxeee
+xxxxxexxxexxxeee
+xxxxxexxxexxxeee
+xeexxeexxeexxeee
+mUummmmmmmmmmUum
+muum........muum
 
 # The grandfather's sea chest.
 sprite sea_chest
