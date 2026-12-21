@@ -915,9 +915,8 @@ impl App {
         // Windows over the field open over the map, never over the sidebar.
         let mut room = area;
         for (k, m) in self.stack[start..].iter().enumerate() {
-            if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_) | Mode::Controls(_)) {
-                // The world behind the menu and the shop sinks back, and so does the menu
-                // behind the controls window.
+            if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_)) {
+                // The world behind the menu and the shop sinks back.
                 self.surface.dim(room, DIM_BEHIND);
                 crate::ui::dim_cells(buf, room, DIM_BEHIND);
             }

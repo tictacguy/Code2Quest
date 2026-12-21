@@ -275,7 +275,13 @@ impl Controls {
         if self.full_screen {
             buf.set_style(area, t.base());
         }
-        let rect = ui::centered(area, area.width.min(96), area.height.min(34));
+        // From the title, a window in the middle of the empty screen; over the game's menu,
+        // the whole of the menu, so none of its page shows around it.
+        let rect = if self.full_screen {
+            ui::centered(area, area.width.min(96), area.height.min(34))
+        } else {
+            area
+        };
         let inner = t.frame(buf, rect, tr("Controls"));
         let area = Rect::new(
             inner.x + 1,
