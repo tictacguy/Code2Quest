@@ -1,0 +1,80 @@
+# Earth scarps on two levels: a level on a level, an irregular edge, inner and outer corners, stairs one and two wide.
+# The scarp pieces follow the placement rules in tools/art/scarps.py.
+legend
+S scarp_earth_s
+T scarp_earth_stairs
+L scarp_earth_stairs_l
+R scarp_earth_stairs_r
+, grass
+p path
+end
+grid
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,S,,,,,SS,,,,,,,,,,S,,,
+,,,SSTSS,,,,,,,,,,,,,,,,
+,,S,,p,,,,,,,,,,,,SS,,,,
+,,,,,p,,,,,,,,,,,,,,,,,,
+,,,SSp,,,,,,,,RSSS,,,,,,
+,,,,,SSSSSSSSSp,,,,,,,,,
+,,,,,,,,,,,,,pp,,,,,,,,,
+end
+place scarp_earth_w base 12 0
+place scarp_earth_e base 19 0
+place scarp_earth_nw base 3 1
+place scarp_earth_n base 4 1
+place scarp_earth_n base 5 1
+place scarp_earth_n base 6 1
+place scarp_earth_n base 7 1
+place scarp_earth_ne base 8 1
+place scarp_earth_w base 12 1
+place scarp_earth_e base 19 1
+place scarp_earth_w base 3 2
+place scarp_earth_in_ne base 8 2
+place scarp_earth_ne base 9 2
+place scarp_earth_w base 12 2
+place scarp_earth_in_ne base 19 2
+place scarp_earth_ne base 20 2
+place scarp_earth_nw base 2 3
+place scarp_earth_in_nw base 3 3
+place scarp_earth_e base 9 3
+place scarp_earth_w base 12 3
+place scarp_earth_e base 20 3
+place scarp_earth_w base 2 4
+place scarp_earth_e base 9 4
+place scarp_earth_n base 10 4
+place scarp_earth_n base 11 4
+place scarp_earth_in_nw base 12 4
+place scarp_earth_e base 20 4
+place scarp_earth_sw base 2 5
+place scarp_earth_w base 3 5
+place scarp_earth_e base 7 5
+place scarp_earth_in_sw base 8 5
+place scarp_earth_se base 9 5
+place scarp_earth_e base 19 5
+place scarp_earth_se base 20 5
+place scarp_earth_w base 2 6
+place scarp_earth_sw base 3 6
+place scarp_earth_se base 7 6
+place scarp_earth_e base 19 6
+place scarp_earth_sw base 2 7
+place scarp_earth_w base 3 7
+place scarp_earth_e base 17 7
+place scarp_earth_in_sw base 18 7
+place scarp_earth_se base 19 7
+place scarp_earth_w base 3 8
+place scarp_earth_e base 17 8
+place scarp_earth_sw base 3 9
+place scarp_earth_in_se base 4 9
+place scarp_earth_w base 5 9
+place scarp_earth_e base 13 9
+place scarp_earth_se base 17 9
+place scarp_earth_sw base 5 10
+place scarp_earth_se base 13 10
+place hero down_0 5 8
+place tree_a base 20 1
+place tree_a base 1 9
+
