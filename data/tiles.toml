@@ -2349,6 +2349,45 @@ wall_shadow = true
 glow = 16
 
 [[tile]]
+id = "home_long"
+sprite = "home_long"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 14
+
+[[tile]]
+id = "home_tall"
+sprite = "home_tall"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 14
+
+[[tile]]
+id = "home_porch"
+sprite = "home_porch"
+walk = true
+encounter = 0
+glyph = "+"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 14
+
+[[tile]]
 id = "block"
 sprite = "block"
 walk = false
@@ -3401,5 +3440,17 @@ frames = ["f0"]
 night = ["n0"]
 
 [anim.cottage_tile]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.home_long]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.home_tall]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.home_porch]
 frames = ["f0"]
 night = ["n0"]
