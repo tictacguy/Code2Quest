@@ -341,3 +341,136 @@ y = 58
 
 [[frame.layer]]
 sprite = "story_morning_door"
+
+[[frame]]
+id = "st11_launch"
+
+[[frame.layer]]
+sprite = "story_launch_sky"
+repeat_x = true
+
+[[frame.layer]]
+sprite = "story_launch_clouds"
+y = 23
+repeat_x = true
+drift = -3
+
+[[frame.layer]]
+sprite = "story_launch_sea"
+y = 88
+repeat_x = true
+frame_ms = 600
+
+[[frame.layer]]
+sprite = "story_launch_land"
+
+[[frame.layer]]
+sprite = "story_launch_hero"
+x = 49
+y = 37
+frame_ms = 380
+
+[[frame.layer]]
+sprite = "story_launch_splash"
+x = 330
+y = 115
+frame_ms = 190
+
+[[frame.layer]]
+sprite = "story_gulls"
+y = 20
+repeat_x = true
+drift = 6
+frame_ms = 240
+
+[[frame]]
+id = "st11_depart"
+
+[[frame.layer]]
+sprite = "story_depart_sky"
+repeat_x = true
+
+[[frame.layer]]
+sprite = "story_depart_sun"
+x = 281
+y = 88
+
+[[frame.layer]]
+sprite = "story_depart_clouds"
+y = 27
+repeat_x = true
+drift = -3
+
+[[frame.layer]]
+sprite = "story_launch_sea"
+y = 104
+repeat_x = true
+frame_ms = 600
+
+[[frame.layer]]
+sprite = "story_depart_glitter"
+x = 260
+y = 104
+frame_ms = 300
+
+[[frame.layer]]
+sprite = "story_depart_far"
+x = 10
+y = 85
+
+[[frame.layer]]
+sprite = "story_depart_boat"
+y = 13
+frame_ms = 450
+
+[[frame.layer]]
+sprite = "story_gulls"
+y = 36
+repeat_x = true
+drift = -8
+frame_ms = 220
+
+[[frame]]
+id = "st12_arrival"
+
+[[frame.layer]]
+sprite = "story_arrival_sky"
+repeat_x = true
+
+[[frame.layer]]
+sprite = "story_arrival_clouds"
+y = 11
+repeat_x = true
+drift = -4
+
+[[frame.layer]]
+sprite = "story_arrival_sea"
+y = 84
+repeat_x = true
+frame_ms = 600
+
+[[frame.layer]]
+sprite = "story_arrival_land"
+y = 42
+
+[[frame.layer]]
+sprite = "story_arrival_surf"
+y = 86
+frame_ms = 450
+
+[[frame.layer]]
+sprite = "story_gulls"
+y = 26
+repeat_x = true
+drift = 6
+frame_ms = 220
+
+[[frame.layer]]
+sprite = "story_arrival_bow"
+y = 128
+
+[[frame.layer]]
+sprite = "story_arrival_hero"
+x = 67
+y = 40
+frame_ms = 380
