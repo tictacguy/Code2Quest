@@ -85,6 +85,21 @@ priority = 0
 blend = true
 decals = [["lily", 0.03]]
 
+# Fresh water for ponds in the woods: still, no foam. It lies above the grass so its own
+# edge draws a muddy bank all round.
+[[tile]]
+id = "pond"
+sprite = "pond"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "lagoon"
+layer = "ground"
+priority = 6
+blend = true
+edge = "U"
+decals = [["lily", 0.22], ["reeds", 0.06]]
+
 [[tile]]
 id = "bridge_h"
 sprite = "bridge_h"

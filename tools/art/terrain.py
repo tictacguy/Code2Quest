@@ -152,6 +152,31 @@ def water():
     return frames
 
 
+# ---------- pond: still fresh water in the woods ----------
+def pond():
+    """Still fresh water: teal and lagoon green in soft patches, close in tone so it reads calm,
+    with a few glints that drift slowly and no foam. The bank is the tile's edge colour."""
+    depth = fbm(P, 47, ((32, .5), (16, .35), (8, .15)))
+    rg = random.Random(29)
+    glints = [(rg.randrange(P), rg.randrange(P), rg.choice([3, 4, 5])) for _ in range(10)]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        for y in range(P):
+            for x in range(P):
+                g[y][x] = ramp_pick(depth(x, y), x, y, [0.4, 0.62], 'tta', 0.08)
+        for (gx, gy, w) in glints:
+            ox = gx + f
+            for dx in range(w):
+                g[gy][(ox + dx) % P] = 'a' if dx in (0, w - 1) else 'A'
+                if 0 < dx < w - 1:
+                    g[(gy + 1) % P][(ox + dx) % P] = 't'      # the dark side of the ripple
+        for (gx, gy, _) in glints[:3]:
+            g[(gy + 9) % P][(gx + 7 - f) % P] = 'd'          # a sparkle that blinks across
+        frames.append((f'f{f}', g))
+    return frames
+
+
 # ---------- cobble: a light, warm village pavement ----------
 def cobble(body='x', lit='w', shade='4', joint='e', deep='X', grey=('4', '5', 'e')):
     """Rounded stones of about 9 pixels, packed without a grid, lit from the top left.
@@ -239,6 +264,7 @@ def sprites():
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
         (TERRAIN, sprite_text('sand', P, P, [('base', sand())], 'pale beach sand with wind ripples, 64x64')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
         (TERRAIN, sprite_text('field', P, P, [('base', field())],
                               'Wheat in rows that wave, ears of uneven height, ripe and pale patches, 64x64.')),
         (TOWN, sprite_text('cobble', P, P, [('base', cobble())],
