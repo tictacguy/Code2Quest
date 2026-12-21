@@ -145,7 +145,7 @@ ground = "path"
 [[tile]]
 id = "tree"
 sprite = "tree_a"
-alt = ["tree_b"]
+alt = ["tree_b", "tree_d", "tree_e"]
 walk = false
 encounter = 0.0
 glyph = "T"
@@ -165,10 +165,24 @@ tall = true
 layer = "object"
 jitter = true
 
+# A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
+# lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
+[[tile]]
+id = "canopy"
+sprite = "canopy"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "canopy-2"
+layer = "ground"
+priority = 7
+blend = true
+edge = "m"
+
 [[tile]]
 id = "pine"
 sprite = "pine_a"
-alt = ["pine_b"]
+alt = ["pine_b", "pine_c"]
 walk = false
 encounter = 0.0
 glyph = "A"
