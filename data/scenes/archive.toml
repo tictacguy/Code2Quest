@@ -53,7 +53,7 @@ say = [[
   "Stone slides over stone. The tablets rise and lock together into a shape taller than a house, bound in bronze, with one great rune eye that opens and looks straight at you.",
   "WHO READS?",
 ]]
-do = ["battle:archive_warden|warden_down@bd_ruins", "codex:warden"]
+do = ["battle:archive_warden|warden_down", "codex:warden"]
 
 [[scene]]
 id = "first_leaf"

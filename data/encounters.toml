@@ -5,7 +5,7 @@
 [[table]]
 id = "vale"
 steps = 18
-backdrop = "bd_vale"
+backdrop = "bs_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
   { enemies = ["gnawer"], weight = 3 },
@@ -23,7 +23,7 @@ groups = [
 [[table]]
 id = "warren"
 steps = 30
-backdrop = "bd_ruins"
+backdrop = "bs_ruins"
 groups = [
   { enemies = ["mudscrap"], weight = 3 },
   { enemies = ["mudscrap", "gnawer"], weight = 3 },
@@ -35,7 +35,7 @@ groups = [
 [[table]]
 id = "archive"
 steps = 32
-backdrop = "bd_ruins"
+backdrop = "bs_ruins"
 groups = [
   { enemies = ["rust_sentinel"], weight = 2 },
   { enemies = ["inkling"], weight = 2 },
@@ -49,7 +49,7 @@ groups = [
 [[table]]
 id = "hollow"
 steps = 16
-backdrop = "bd_forest"
+backdrop = "bs_forest"
 groups = [
   { enemies = ["thornwolf"], weight = 3 },
   { enemies = ["thornwolf", "thornwolf"], weight = 2 },
@@ -63,7 +63,7 @@ groups = [
 [[table]]
 id = "vale_hills"
 steps = 16
-backdrop = "bd_hills"
+backdrop = "bs_hills"
 groups = [
   { enemies = ["burrowtusk", "gnawer", "gnawer"], weight = 3 },
   { enemies = ["burrowtusk", "burrowtusk"], weight = 2 },
@@ -76,7 +76,7 @@ groups = [
 [[table]]
 id = "vale_heath"
 steps = 16
-backdrop = "bd_vale"
+backdrop = "bs_vale"
 groups = [
   { enemies = ["thornwolf", "copperbeak"], weight = 3 },
   { enemies = ["thornwolf", "thornwolf", "copperbeak"], weight = 2.5 },
@@ -88,7 +88,7 @@ groups = [
 [[table]]
 id = "vale_marsh"
 steps = 14
-backdrop = "bd_marsh"
+backdrop = "bs_marsh"
 groups = [
   { enemies = ["stiltwader"], weight = 3 },
   { enemies = ["stiltwader", "gloomcap"], weight = 2 },
@@ -100,7 +100,7 @@ groups = [
 [[table]]
 id = "vale_ruins"
 steps = 15
-backdrop = "bd_ruins"
+backdrop = "bs_ruins"
 groups = [
   { enemies = ["mossback", "inkling"], weight = 3 },
   { enemies = ["rust_sentinel", "inkling"], weight = 2 },
@@ -112,7 +112,7 @@ groups = [
 [[table]]
 id = "vale_pasture"
 steps = 15
-backdrop = "bd_pasture"
+backdrop = "bs_pasture"
 groups = [
   { enemies = ["crag_ram"], weight = 3 },
   { enemies = ["thornwolf", "thornwolf"], weight = 1.5 },
@@ -125,7 +125,7 @@ groups = [
 [[table]]
 id = "vale_hollow_road"
 steps = 13
-backdrop = "bd_forest"
+backdrop = "bs_forest"
 groups = [
   { enemies = ["barkstag"], weight = 3 },
   { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 2 },

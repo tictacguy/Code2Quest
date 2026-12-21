@@ -71,7 +71,7 @@ say = [[
   "On a throne of sacks sits a goblin twice the size of the others, wearing a golden stew pot for a crown.",
   "\"SHINIES!\" bellows Skarrow. \"More shinies, walking right in! GET THEM!\"",
 ]]
-do = ["battle:mudscrap_king,mudscrap,mudscrap|king_down@bd_ruins"]
+do = ["battle:mudscrap_king,mudscrap,mudscrap|king_down"]
 
 [[scene]]
 id = "ilka_brooch"
