@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/coast.toml. Solo id e testi: il resto viene dal file inglese.
+id = "coast"
+name = "La Costa"
+region = "Valle di Thornwick"
