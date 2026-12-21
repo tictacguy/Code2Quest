@@ -185,7 +185,7 @@ to = "wynne_house"
 pos = [3, 5]
 
 [[warps]]
-at = [33, 7]
+at = [7, 23]
 to = "brannock_house"
 pos = [5, 5]
 
@@ -296,20 +296,12 @@ text = ["The village well. The rope is new; the bucket is not."]
 
 # The villagers' own houses: shut until their rooms are drawn.
 [[signs]]
-at = [23, 6]
-text = ["Wynne's house. The shutters are closed: the night watch sleeps by day."]
-
-[[signs]]
 at = [28, 9]
 text = ["Bram's house. The door is shut, and something smells of burnt porridge."]
 
 [[signs]]
 at = [33, 7]
 text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
-
-[[signs]]
-at = [7, 23]
-text = ["Brannock's house. The door is shut and bolted, like a smith's should be."]
 
 [[signs]]
 at = [34, 37]
