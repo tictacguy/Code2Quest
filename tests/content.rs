@@ -247,7 +247,10 @@ fn saltmere_goes_up_and_down_only_by_its_steps() {
     let (door, garden, beach, boathouse) = ((10, 9), (10, 12), (20, 16), (26, 19));
     let all = on_foot(&c, "saltmere", door, true);
     for p in [garden, beach, boathouse] {
-        assert!(all.contains(&p), "{p:?} cannot be reached from the lighthouse");
+        assert!(
+            all.contains(&p),
+            "{p:?} cannot be reached from the lighthouse"
+        );
     }
     for (a, b) in [(door, garden), (garden, beach), (door, beach)] {
         assert!(
