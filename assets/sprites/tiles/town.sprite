@@ -2135,3 +2135,108 @@ NNNNNNNNNNNNNMqM
 MMMMMMMMMMMMMMqM
 qqqqqqqqqqqqqqqM
 MMMMMMMMMMMMMMMM
+
+# Saltmere's disused jetty, north-south: grey boards, one missing, piles out of true.
+sprite dock_old
+size 16 16
+frame base
+m34334343343m.a.
+m33z3333z333ma.a
+m22222222222m.a.
+mmmmmmmmmmmmma.a
+.m343343433434m.
+.m33z3333z3333ma
+.m222222222222m.
+.mmmmmmmmmmmmmma
+................
+m...............
+2m.............3
+2m.............2
+2m34343343433m2m
+2m33333333333m2m
+2m22222222222m2m
+.mDmmmmmmmmmmD.a
+
+# A stretch of it fallen into the water: leaning piles, a board hanging, one afloat.
+sprite dock_old_gap
+size 16 16
+frame base
+................
+...34...........
+...3334.........
+...mm3333.......
+...2mmmz343.....
+...2m..mm334m...
+...2m....mm3m...
+...2m......mm...
+...2m......2m...
+...2m......2m...
+...2m......2m...
+..2m........2m..
+..2m.34343343m..
+..2m.mmmmmmmmm..
+..2m.a.a.a.a2m..
+.D..D......D..D.
+
+# Its broken end, splintered, a pile alone in front.
+sprite dock_old_end
+size 16 16
+frame base
+m34334343343m.a.
+m33z3333z333ma.a
+m22222222222m.a.
+mmmmmmmmmmmmma.a
+.m3433434334m.a.
+.m33z3333z33ma.a
+.m2222222222m.a.
+.mmmmmmmmmmmma.a
+...3..3..3......
+...m.....m......
+................
+.......3m.......
+.......2m.......
+.......2m.......
+.......2m.......
+......D..D......
+
+# The boat shed's slipway on the sand: two runners on sleepers.
+sprite slipway
+size 16 16
+frame base
+...nUu.....nUu..
+...nUu.....nUu..
+.UUnUuuUUUUnUuU.
+.uunUuuuuuunUuu.
+...nUu.....nUu..
+...nUu.....nUu..
+...nUu.....nUu..
+.UUnUuuUUUUnUuU.
+.uunUuuuuuunUuu.
+...nUu.....nUu..
+...nUu.....nUu..
+...nUu.....nUu..
+.UUnUuuUUUUnUuU.
+.uunUuuuuuunUuu.
+...nUu.....nUu..
+...nUu.....nUu..
+
+# Its end going on under the water.
+sprite slipway_water
+size 16 16
+frame base
+...nUu.....nUu..
+...nUu.....nUu..
+.UUnUuuUUUUnUuU.
+.uunUuuuuuunUuu.
+...nUu.....nUu..
+...nUu.....nUu..
+...nUu.....nUu..
+.uuuuKuuuuuuuuu.
+...uuK.....uuK..
+...........uuK..
+...uuK..........
+...uuK.....uuK..
+.uuuuuuuuuuuuKu.
+...uuK..........
+...uuK.....uuK..
+...........uuK..
