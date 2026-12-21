@@ -1512,3 +1512,122 @@ fn the_bosses_go_by_their_chosen_names_in_both_languages() {
         assert_eq!(c.enemy(id).name, name);
     }
 }
+
+// --- Things done in another order (PN3) -------------------------------------------------------
+
+/// A new game in which `setup` has already done some things, then a talk with `npc` taking the
+/// first open choice each time: everything said, and the game after it.
+fn talk_after(setup: impl FnOnce(&mut GameState, &Content), npc: &str) -> (String, GameState) {
+    use code2quest::app::{App, Ctx, Mode, demo, talk::Talk};
+    use code2quest::input::Act;
+    let mut app = App::new(Ctx::boot(None).expect("content loads"));
+    // Only the written lines: no model is asked for small talk.
+    app.ai.cfg.tasks.npc_dialogue = false;
+    let c = &app.ctx.content;
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let mut g = GameState::new(7, hero, c);
+    setup(&mut g, c);
+    app.begin(g, None);
+    let q = std::mem::take(&mut app.queue);
+    app.stack.extend(q);
+    app.tick();
+    let t = Talk::npc(&mut app, npc).expect("someone to talk to");
+    app.stack.push(Mode::Talk(Box::new(t)));
+    let mut said = String::new();
+    for _ in 0..400 {
+        if !matches!(app.stack.last(), Some(Mode::Talk(_))) {
+            break;
+        }
+        said.push_str(&demo::said(&app));
+        said.push('\n');
+        app.press(Act::Confirm);
+        for _ in 0..3 {
+            app.tick();
+        }
+    }
+    (said, app.session.expect("a game").g)
+}
+
+fn holds(g: &GameState, cond: &str) -> bool {
+    g.check_all(&[cond.to_string()], &content())
+}
+
+#[test]
+fn hal_met_only_after_the_stone_is_home_still_welcomes_the_hero_and_teaches_ventus() {
+    // Before, Hal opened with the news of the stone and his welcome never came: VENTUS, given
+    // nowhere else, and the Archive quest were lost for good.
+    let (said, g) = talk_after(
+        |g, _| {
+            g.flags.insert("lantern_returned".into());
+        },
+        "hal",
+    );
+    assert!(said.contains("You're ahead of an old man"), "{said}");
+    assert!(g.runes.contains("ventus"), "VENTUS");
+    assert!(holds(&g, "flag:met_hal"));
+    assert!(holds(&g, "quest:sunken_archive=active"));
+}
+
+#[test]
+fn rook_takes_the_caps_while_the_mudscraps_raid() {
+    // Before, the raid's bounty came first at every talk, taken or not, and the caps for his
+    // boy could not be handed in until the raid was over.
+    let (said, g) = talk_after(
+        |g, c| {
+            g.start_quest("rook_remedy", c);
+            g.add_item("gloomcap_cap", 3);
+            g.award_xp(c.formulas.xp_for_level(3), c);
+            g.world.events.push(code2quest::world::ActiveEvent {
+                id: "mudscrap_raid".into(),
+                until: u64::MAX,
+            });
+            assert!(g.check_all(&["event:mudscrap_raid".into(), "level:3".into()], c));
+        },
+        "rook",
+    );
+    assert!(said.contains("Three caps!"), "{said}");
+    assert!(holds(&g, "quest:rook_remedy=done"));
+}
+
+#[test]
+fn rook_sees_the_caps_found_before_he_asks() {
+    let (said, g) = talk_after(
+        |g, _| {
+            g.add_item("gloomcap_cap", 3);
+        },
+        "rook",
+    );
+    assert!(said.contains("Are those gloomcaps in your pack?"), "{said}");
+    assert!(said.contains("Three caps!"), "{said}");
+    assert!(holds(&g, "quest:rook_remedy=done"));
+}
+
+#[test]
+fn maelis_before_hal_and_hal_after_maelis() {
+    let (said, g) = talk_after(|_, _| {}, "maelis");
+    assert!(!said.contains("Hal sent you"), "{said}");
+    assert!(
+        said.contains("Have you been to see Elder Hal yet?"),
+        "{said}"
+    );
+    assert!(holds(&g, "quest:lantern_stone=active"));
+
+    let (said, g) = talk_after(|g, c| g.start_quest("lantern_stone", c), "hal");
+    assert!(said.contains("Then you know more than most"), "{said}");
+    assert!(!said.contains("Talk to Maelis"), "{said}");
+    assert!(g.runes.contains("ventus"), "VENTUS");
+}
+
+#[test]
+fn pell_knows_his_crate_when_it_comes_before_he_asks() {
+    let (said, g) = talk_after(
+        |g, _| {
+            g.add_item("pells_crate", 1);
+        },
+        "pell",
+    );
+    assert!(said.contains("That's my crate!"), "{said}");
+    assert!(holds(&g, "quest:fallen_crate=done"));
+    assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
+}
