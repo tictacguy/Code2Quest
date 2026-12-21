@@ -7,7 +7,7 @@
 
 [[event]]
 id = "mudscrap_raid"
-title = "Mudscraps raided the barley stores"
+title = "Goblins raided the barley stores"
 faction = "thornwick"
 when = ["faction:mudscrap.strength>=30"]
 chance = 0.14
@@ -15,7 +15,7 @@ days = 3
 resources = { thornwick = -10, mudscrap = 6 }
 encounters = 1.3
 prices = 1.15
-news = "Mudscraps got into the barley stores last night and carried off half a cart"
+news = "goblins got into the barley stores last night and carried off half a cart"
 
 [[event]]
 id = "wolf_pack"
@@ -71,7 +71,7 @@ news = "the ground shook near the Archive gate and the water in the wells went c
 
 [[event]]
 id = "warband_gathers"
-title = "The Mudscraps are gathering"
+title = "The goblins are gathering"
 faction = "mudscrap"
 when = ["faction:mudscrap.resources>=40"]
 chance = 0.08

@@ -1,7 +1,7 @@
-# The Mudscrap Warren under the south hills. Hand-made, not generated.
+# The Goblin Warren under the south hills. Hand-made, not generated.
 
 id = "warren"
-name = "Mudscrap Warren"
+name = "Goblin Warren"
 kind = "dungeon"
 region = "Thornwick Vale"
 place = "warren"

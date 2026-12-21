@@ -81,7 +81,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Brannock's Forge | Forgia di Brannock |
 | Quill's Travelling Wares | Merci ambulanti di Quill |
 | The Hollow Wood | Il Bosco Cavo |
-| Mudscrap Warren | Cunicoli dei Fangorotti |
+| Goblin Warren | Cunicoli dei Goblin |
 | high pasture, barley fields, the river, the ferry | pascolo alto, campi d'orzo, il fiume, il traghetto |
 
 ## Persone e gruppi
@@ -95,7 +95,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |
-| The Mudscraps / a Mudscrap | i Fangorotti / un Fangorotto | goblin; fango + rottami |
+| the goblins / a goblin | i goblin / un goblin | nome comune, invariabile e maschile |
 | Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
 | Orrimund, Keeper of the First Leaf | Orrimund, Custode del Primo Foglio | prima "Archive Warden" / "Guardiano dell'Archivio" |
 | Skarrow, King of Scrap | Skarrow, Re dei Rottami | prima "Pot-King Grubb" / "Re Pentolone Grubb" |
@@ -144,7 +144,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Gloomcap | Cupofungo |
 | Mire Wisp | Fuoco fatuo |
 | Thornwolf | Lupo spinoso |
-| Mudscrap | Fangorotto |
+| Goblin | Goblin |
 | Rust Sentinel | Sentinella arrugginita |
 | Inkling | Inchiostrino |
 
@@ -309,13 +309,13 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 ## Eventi del mondo
 | Inglese | Italiano |
 |---|---|
-| Mudscraps raided the barley stores | I Fangorotti hanno razziato i granai |
+| Goblins raided the barley stores | I goblin hanno razziato i granai |
 | A thornwolf pack on the high pasture | Un branco di lupi spinosi sul pascolo alto |
 | Grey blight in the barley | Ruggine grigia nell'orzo |
 | A trader's caravan came up the valley road | Una carovana di mercanti è salita per la strada della valle |
 | Lamps all night at the Warmwell | Lampade accese tutta la notte alla Fonte |
 | A tremor in the Sunken Archive | Una scossa nell'Archivio Sommerso |
-| The Mudscraps are gathering | I Fangorotti si radunano |
+| The goblins are gathering | I goblin si radunano |
 
 ## La Valle aperta (proposta approvata il 2026-12-19, in lavorazione)
 | Inglese | Italiano | Nota |
@@ -362,7 +362,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
 ## Scelte fissate (2026-12-19)
-1. **Mudscraps**: "Fangorotti" (un Fangorotto); il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
+1. **Goblins**: "goblin" (un goblin, i goblin; il nemico si chiama "Goblin", il luogo "Cunicoli dei Goblin"), in inglese e in italiano, scelta di Tommaso del 2026-12-21. Il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
