@@ -476,11 +476,11 @@ def floor_earth():
     for y in range(16):
         for x in range(16):
             s = speck(x, y, 11)
-            c = 'z' if speck(x // 2, (y + (x // 2) % 2) // 2, 12) > 0.78 else 'X'
+            c = 'X' if speck(x // 2, (y + (x // 2) % 2) // 2, 12) > 0.78 else 'e'
             if s > 0.95:
-                c = 'e' if c == 'X' else 'X'
+                c = 'Z' if c == 'e' else 'e'
             if s < 0.012:
-                c = '1'
+                c = '3'
             g[y][x] = c
     return g
 

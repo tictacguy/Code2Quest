@@ -670,22 +670,22 @@ x555555555555555xwwwwwwwwwwwwwww
 sprite floor_earth
 size 16 16
 frame base
-eXXXXeXXeXXXzzX1
-XXXeXXXXXXXXzzXX
-XXXXXXXXXXXXXXXX
-XXXXXXzzXXXeXXzz
-XeXXXXzzXXXXXXzz
-XXXXXXXXXeXXXXXX
-XeXXXXXXzzXXzzXX
-XXXXXXzzzzXXzzXX
-XzXXeXzzXXXXXXXX
-zzXzXXeXXXXXXXXX
-XezzeXXXXXXXXXXX
-XXXXXXzzXXXXeXXe
-XXXXXXzzXXXXXX1X
-XXz1XXXXXXXeXXXX
-XXzzXXXXXXXXXeXX
-XXzzXXXXXXXXXXXe
+ZeeeeZeeZeeeXXe3
+eeeZeeeeeeeeXXee
+eeeeeeeeeeeeeeee
+eeeeeeXXeeeZeeXX
+eZeeeeXXeeeeeeXX
+eeeeeeeeeZeeeeee
+eZeeeeeeXXeeXXee
+eeeeeeXXXXeeXXee
+eXeeZeXXeeeeeeee
+XXeXeeZeeeeeeeee
+eZXXZeeeeeeeeeee
+eeeeeeXXeeeeZeeZ
+eeeeeeXXeeeeee3e
+eeX3eeeeeeeZeeee
+eeXXeeeeeeeeeZee
+eeXXeeeeeeeeeeeZ
 
 sprite window_timber_in
 size 16 16
