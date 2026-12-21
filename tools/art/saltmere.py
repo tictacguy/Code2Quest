@@ -926,19 +926,35 @@ def hearth_round():
 
 
 def dust_sheet():
-    """Old furniture under a dust sheet in the attic, 16x24."""
+    """Old furniture under a dust sheet in the attic, 16x24: an armchair, the back standing up
+    on the left and the seat and an arm lower on the right, the sheet hanging in folds to the
+    floor with a hem that waves and the chair's feet showing under it. Wide and lumpy, so it
+    never reads as a stone."""
     g = grid(16, 24)
-    for y in range(3, 23):
-        for x in range(1, 15):
-            u = (x - 7.5) / 7
-            if y < 6 and abs(u) > (y - 2) / 4:
+
+    def top(x):                                                       # the sheet's outline, by column
+        back = 7.5 + ((x - 4.5) / 4.6) ** 2 * 4                       # the back, rounded, on the left
+        seat = 13.5 + ((x - 11) / 6) ** 2 * 2
+        arm = 11.5 + ((x - 13) / 2.2) ** 2 * 3                        # an arm on the right
+        return min(back, seat, arm)
+    for x in range(0, 16):
+        t = top(x)
+        if t > 20:
+            continue
+        hem = 21 + (1 if x % 5 in (1, 2) else 0)
+        for y in range(24):
+            if y < t or y > hem:
                 continue
-            c = '5' if u < -0.3 else '4' if u < 0.5 else '3'
-            if (x * 2 + y) % 11 == 0:
-                c = '3'
+            d = y - t
+            v = 0.9 - d / 9 - x / 26 + (0.25 if d < 1.5 else 0)
+            c = '5' if v > 0.55 else '4' if v > -0.05 else '3'
+            if y > 16 and x in (4, 9, 12) and c != '3':
+                c = '3'                                               # folds where it reaches the floor
             g[y][x] = c
-    for x in range(2, 14):
-        g[22][x] = '3' if x % 3 else '2'
+        if t <= 20 and t > 12 and x > 8:
+            g[int(t)][x] = '4' if g[int(t)][x] == '3' else g[int(t)][x]
+    for x in (2, 13):                                                 # the chair's feet under the hem
+        g[22][x] = 'u'; g[23][x] = 'U'
     return ink(g, 'm')
 
 
