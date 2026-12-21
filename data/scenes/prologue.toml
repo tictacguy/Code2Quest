@@ -168,6 +168,7 @@ go = "d"
 [scene.nodes.d]
 frame = "st9_morning"
 speaker = "hero"
+portrait = "hero"
 say = [["Mum? Dad? Gran?"]]
 do = ["set:massacre", "wake:6"]
 
