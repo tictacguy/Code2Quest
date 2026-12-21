@@ -158,6 +158,18 @@ def gull_frames(w=SW, h=40, seed=31, count=5, key='W', wing='4'):
 # the neglected attic, the floor where they sleep and the living room, on the rock in the sea.
 
 
+def rescale(g, ax, ay, s):
+    """A flat drawing scaled by `s` about (ax, ay), nearest pixel."""
+    h, w = len(g), len(g[0])
+    out = grid(w, h)
+    for y in range(h):
+        for x in range(w):
+            sx, sy = round(ax + (x - ax) / s), round(ay + (y - ay) / s)
+            if 0 <= sx < w and 0 <= sy < h:
+                out[y][x] = g[sy][sx]
+    return out
+
+
 def against_sun(g, warm_x, tones, rim='Oq', top=True, cold=None, depth=6):
     """Shade figures drawn in flat keys, one per part, lit by one warm light at column `warm_x`
     (the sun in front of them, or a candle beside them). `tones` maps each key to (inner, deep):
@@ -1785,60 +1797,151 @@ def big_boat(g, x0, y0, length, mast=True, tilt=0.0):
         line(g, mx + 1, y0 - 58, x0 + length - 4, y0 - 4, '1')       # a stay to the bow
 
 
+def hull(g, x0, keel, length, depth=30, slope=0.0, sun=1):
+    """Grandfather's boat side on, bow to the right, with volume: four clinker strakes that run
+    from the transom and close in at the stem, each with a dark lap under the one above; the
+    gunwale cap catching the light, a shadow under its lip, the red band, the planks turning
+    under into shade, the end toward the low sun warmer, and over the near gunwale the inside
+    of the far side with its thwarts. Drawn level, then leaned by `slope` so the strakes stay
+    clean. `keel` is the keel's y at the transom; the sun is to the right (`sun` 1) or the left
+    (-1). Returns {x: (top, bottom)} for the water and the sand."""
+    cols = {}
+    for x in range(x0, x0 + length):
+        u = (x - x0) / length
+        lean = math.floor(slope * (x - x0) + 0.5)                   # whole pixels: no gaps between columns
+        top = keel - depth + 3 * math.sin(math.pi * u) - 10 * max(0, (u - 0.72) / 0.28) ** 2
+        bot = keel - (3 * (1 - u / 0.12) if u < 0.12 else 0)
+        if u > 0.6:
+            bot -= (bot - top - 2) * ((u - 0.6) / 0.4) ** 1.7          # the forefoot rising to the stem
+        top, bot = round(top), round(bot)
+        cols[x] = (top + lean, bot + lean)
+        warm = max(0.0, (u if sun > 0 else 1 - u) - 0.5) / 0.5        # the end turned to the sun
+        span = max(4, bot - top - 7)
+        for j in range(bot - top + 1):
+            y = top + j + lean
+            if j == 0:
+                c = 'O' if warm > 0.3 and speck(x, 0, 3) > 0.4 else 'n'   # the gunwale cap
+            elif j == 1:
+                c = 'U'
+            elif j == 2:
+                c = 'K'                                               # the shadow under its lip
+            elif j <= 5:
+                c = 'R' if j < 5 else 'r'
+                if j == 3 and warm > 0.2 and bayer(x, j) < warm:
+                    c = 'o'
+            else:
+                v = (j - 6) / span
+                k = min(3, int(v * 4))
+                first = int(k * span / 4) + 6 == j
+                c = 'UUuu'[k]
+                if k == 2 and bayer(x, j) < 0.5:
+                    c = 'U'
+                if k == 3 and bayer(x, j) < 0.4 + (v - 0.75) * 2:
+                    c = 'K'                                           # turning under, into shade
+                if c == 'U' and bayer(x, j) < warm * 0.8:
+                    c = 'n'                                           # the low sun on the planks
+                if first and k:
+                    c = 'u' if k < 3 else 'K'                         # the lap of the strake above
+                elif int((k + 1) * span / 4) + 5 == j and k < 2 and speck(x // 2, k, 9) > 0.5:
+                    c = 'O' if warm > 0.5 else 'n'                    # a strake's lower edge, lit
+                elif speck(x // 4, j, 11) > 0.985:
+                    c = 'u'                                           # a nail, the grain
+            put(g, x, y, c)
+        if u < 0.012:
+            for j in range(1, bot - top + 1):
+                put(g, x, top + j + lean, 'u' if sun > 0 else 'n')   # the transom's edge
+        if 0.03 < u < 0.97:                                           # the far side, inside, over the gunwale
+            hi = int(5 * math.sin(math.pi * u) ** 0.7)
+            for k in range(1, hi + 1):
+                c = 'n' if k == hi else 'u' if k < hi - 1 else 'U'
+                if k < hi and any(abs(u - t) < 0.018 for t in (0.3, 0.55)):
+                    c = 'n' if k == hi - 1 else 'U'                   # a thwart
+                put(g, x, top + lean - k, c)
+    for y in range(SH):                                               # the stem's edge, lit or dark
+        xs = [x for x, (t, b) in cols.items() if t <= y <= b and x > x0 + length * 0.6]
+        if xs:
+            put(g, max(xs), y, ('O' if speck(0, y, 4) > 0.3 else 'L') if sun > 0 else 'u')
+    return cols
+
+
+SLIP = 0.14                                                           # the slip's fall, per pixel
+
+
 def launch():
-    """ST11, the boat goes in. A side shot at dawn: the hero leans into the stern of his
-    grandfather's boat and pushes it down the slip into the sea, the sun coming up ahead."""
-    hz = 88
-    g = grid(SW, SH)
-    vgrad(g, 0, hz, 'pvq6OL', dither=0.06)
-    for x in range(260, 384):                                         # the sun on the sea, east
-        for y in range(hz - 20, hz):
-            d = math.hypot(x - 322, (y - hz) * 1.2)
-            if d < 18:
-                put(g, x, y, 'W' if d < 12 else 'L')
+    """ST11, the boat goes in. A side shot at dawn: the slip runs from the boathouse down the
+    bank into the sea; the hero leans into the stern of his grandfather's boat, the stern still
+    on the wet boards, the bow already in the water, the sun coming up ahead."""
+    hz, sun = 84, (318, 84)
+    g = grid(SW, SH, 'b')
+    vgrad(g, 0, hz, 'pPvq6OL', dither=0.06)
+    scenery.sun_glow(g, sun[0], sun[1] - 2, 12, keys='WLO6')
     sea = sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L')
+    glit = []
+    for f in range(3):                                                # the sun's road on the water
+        gl = grid(SW, SH - hz)
+        for y in range(SH - hz):
+            half = 5 + y // 2
+            for x in range(sun[0] - half, sun[0] + half):
+                if speck(x // 3, y, f + 20) > 0.74 and (y + f) % 2 == 0:
+                    put(gl, x, y, 'L' if speck(x, y, f) > 0.5 else 'O')
+        glit.append((f'f{f}', gl))
+    slip = lambda x: 112 + SLIP * x                                   # the top of the boards
+    wl = 136                                                          # the water's level
+    xe = int((wl - 112) / SLIP)                                       # where the boards go under
     land = grid(SW, SH)
-    rk = PNoise(SW, 8, 3)
-    for x in range(0, 70):                                            # the rock, lit on the side to the sun
-        top = 30 + int(10 * math.sin(x / 9)) + max(0, x - 40)
-        for y in range(top, SH):
-            v = rk(x * 5, y * 5) * 0.7 + speck(x, y, 5) * 0.15 + (0.25 if y < top + 3 else 0) + (x - 30) / 160
-            c = ramp_pick(v, x, y, [0.38, 0.55, 0.72], 'm123', 0.06)
-            if speck(x // 2, y // 7, 4) > 0.9:
-                c = 'm'                                               # a crack
-            put(land, x, y, c)
-    for y in range(0, 101):                                           # the shed's corner: weathered boards
-        for x in range(0, 35):
+    back, _ = scenery.rocks_textured(SW, SH, [(26, 18, 46, 120), (70, 64, 26, 120), (96, 92, 20, 124)], 33,
+                                     light=(0.85, -0.5), ramp='Km123', rim='Oq', cool=COOL)
+    bank, _ = scenery.rocks_textured(SW, SH, [(30, 118, 52, SH), (98, 124, 40, 196), (150, 130, 34, 176),
+                                              (188, 136, 22, 160), (60, 150, 34, SH), (126, 160, 22, 200)], 47,
+                                     light=(0.85, -0.5), ramp='Km123', water_y=lambda x: wl + 4, rim='Oq', cool=COOL)
+    for src in (back, bank):
+        for y, r in enumerate(src):
+            for x, c in enumerate(r):
+                if c != '.':
+                    land[y][x] = c
+    for y in range(14, 124):                                          # the boathouse: weathered boards, the door open
+        for x in range(0, 46):
             k = x % 6
             c = 'K' if k == 0 else 'U' if k == 5 and speck(x, y // 4, 6) > 0.3 else 'u'
             if speck(x // 6, y // 9, 7) > 0.85 and k:
                 c = 'U'                                               # a knot, a lighter board
+            if x > 40 and k and speck(x, y, 8) > 0.4:
+                c = 'q' if speck(x, y, 9) > 0.5 else 'n'              # the corner the sun reaches
+            if 6 <= x < 38 and y >= 64:
+                c = 'u' if y < 67 or x < 8 else 'K'                   # the dark inside
             land[y][x] = c
-    film.poly(land, [(30, 104), (64, 100), (74, 118), (28, 122)], lambda x, y: '3' if (x + y) % 6 else '2')   # the tarp, pulled off
-    def ground(x):
-        return 122 + x // 40 if x < 300 else 129 + (x - 300) * 3 // 4
-    for x in range(0, SW):                                            # the shore, dark against the dawn
-        top = ground(x)
-        for y in range(top, SH):
-            v = speck(x // 2, y // 2, 7)
-            put(land, x, y, '2' if v > 0.93 and y < top + 20 else '1' if (y - top) < 26 or bayer(x, y) < 0.4 else 'm')
-        put(land, x, top, 'q' if x % 5 else 'O')
-        if x > 300:
-            put(land, x, top + 1, 'P')
-    for x in range(30, 330):                                          # the slip's rails, catching the light
-        for ry in (8, 22):
-            put(land, x, ground(x) + ry + x // 60, 'l')
-        if x % 16 == 0:
-            line(land, x - 1, ground(x) + 6, x + 2, ground(x) + 26, '2')
-    sun_rim = 'O'
+    fill(land, 0, 10, 50, 15, 'u'); fill(land, 0, 9, 50, 10, 'n')     # the eave
+    fill(land, 4, 60, 40, 64, 'U'); fill(land, 4, 60, 40, 61, 'n')    # the lintel
+    for x in range(0, xe + 46):                                       # the slip: planks across, wet, the beam under
+        t = int(slip(x))
+        under = x >= xe
+        for y in range(t, t + 9):
+            d = y - t
+            if d < 5:
+                c = 'u' if x % 5 == 0 else ('n' if d == 0 else 'U')
+                if d == 0 and x > 60 and speck(x, 0, 12) > 0.55:
+                    c = 'q' if speck(x, 1, 12) > 0.4 else 'O'         # the sun on the wet boards
+            else:
+                c = 'K' if d > 6 else 'u'
+            if under:
+                fade = (x - xe) / 46
+                if bayer(x, y) < 0.45 + fade * 0.55:
+                    continue
+                c = {'n': 'P', 'U': 'P', 'q': 'P', 'O': 'P'}.get(c, 'b')
+            put(land, x, y, c)
+        if x % 24 == 12 and not under:                                # posts down to the rocks
+            for y in range(t + 9, min(SH, t + 30)):
+                if land[y][x] in 'Km123mOq' or y < t + 14:
+                    put(land, x, y, 'u'); put(land, x + 1, y, 'K')
     hero, splash = [], []
     for f, push in enumerate((0, 1, 2, 1)):
         h = grid(SW, SH)
-        bx = 150 + push // 2                                          # the boat: keel on the slip, bow on the water
-        big_boat(h, bx, 110, 176, mast=False, tilt=0.05)
-        sc, ax, ay = 0.72, 112 + push, 160                            # the hero, small, leaning into it
-        T = lambda x, y: (ax + (x - ax) * sc, ay + (y - ay) * sc)
-        cx = 112 + push
+        bx = 140 + push // 2
+        cols = hull(h, bx, int(slip(bx)) - 1, 168, depth=30, slope=SLIP, sun=1)
+        sc, ax = 0.72, 110 + push
+        ay = slip(ax) - 1
+        T = lambda x, y: (ax + (x - ax) * sc, ay + (y - ay) * sc + SLIP * (x - ax) * sc)
+        cx = 112
         body = grid(SW, SH)
         film.capsule(body, T(cx - 8, 122), T(cx - 22, 140), 8 * sc, 6.5 * sc, 'bbb')   # back leg, pushing
         film.capsule(body, T(cx - 22, 140), T(cx - 34, 158), 6.5 * sc, 5 * sc, 'bbb')
@@ -1846,57 +1949,84 @@ def launch():
         film.capsule(body, T(cx - 2, 122), T(cx + 12, 140), 7.5 * sc, 6 * sc, 'bbb')   # front leg, bent
         film.capsule(body, T(cx + 12, 140), T(cx + 4, 160), 6 * sc, 5 * sc, 'bbb')
         film.blob(body, *T(cx + 7, 163), 6 * sc, 3.5 * sc, 'uuu')
-        film.trunk(body, (int(T(0, 90)[1]), int(T(cx + 4, 0)[0]), int(T(cx + 28, 0)[0])),
-                   (int(T(0, 126)[1]), int(T(cx - 14, 0)[0]), int(T(cx + 6, 0)[0])), 'BBB')
-        film.blob(body, *T(cx + 16, 92), 15 * sc, 9 * sc, 'BBB')                       # round shoulders
+        film.trunk(body, (int(T(cx + 16, 90)[1]), int(T(cx + 4, 0)[0]), int(T(cx + 28, 0)[0])),
+                   (int(T(cx - 4, 126)[1]), int(T(cx - 14, 0)[0]), int(T(cx + 6, 0)[0])), 'BBB')
+        film.blob(body, *T(cx + 16, 92), 15 * sc, 9 * sc, 'BBB')                # round shoulders
         film.capsule(body, T(cx + 22, 82), T(cx + 24, 88), 4 * sc, 4.5 * sc, 'kkk')   # the nape
-        film.blob(body, *T(cx + 26, 76), 9.5 * sc, 10 * sc, 'nnn')                     # head down, into the push
+        film.blob(body, *T(cx + 26, 76), 9.5 * sc, 10 * sc, 'nnn')              # head down, into the push
         for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -3, 4, 4)):
             film.blob(body, *T(cx + 26 + dx, 76 + dy), rx * sc, ry * sc, 'nnn')
-        sx_, sy0 = bx + 2, 122                                        # the stern, where his hands go
-        for (dy_, dx_) in ((0, 0), (8, -4)):                          # arms: upper, elbow, forearm, hand
-            e = T(cx + 34 + dx_, 98 + dy_)
+        st, sb = cols[bx]
+        for k, dx_ in enumerate((0, -4)):                             # arms: upper, elbow, forearm, hand on the transom
+            hand = (bx - 2, st + 8 + k * 7)
+            e = T(cx + 34 + dx_, 98 + k * 8)
             film.capsule(body, T(cx + 22 + dx_, 92), e, 5 * sc, 4.4 * sc, 'BBB')
-            film.capsule(body, e, (sx_ - 3, sy0 + dy_ * sc), 4.2 * sc, 3.6 * sc, 'BBB')
-            film.blob(body, sx_ - 1, sy0 + dy_ * sc, 3.2, 3.6, 'kkk')
+            film.capsule(body, e, hand, 4.2 * sc, 3.6 * sc, 'BBB')
+            film.blob(body, hand[0] + 1, hand[1], 3.2 * sc, 3.6 * sc, 'kkk')
         mask = [r[:] for r in body]
-        body = against_sun(body, 322, {'B': ('B', 'b'), 'b': ('b', 'm'), 'k': ('s', 'k'), 'u': ('u', 'K'),
-                                        'n': ('U', 'u')}, rim='Oq', top=True, depth=3)
-        folds(body, mask, [('B', [T(cx + 8, 96), T(cx - 2, 118)]), ('b', [T(cx - 14, 132), T(cx - 26, 150)])],
-              {'B': ('b', 'B'), 'b': ('m', 'b')}, 322)
+        body = against_sun(body, sun[0], {'B': ('B', 'b'), 'b': ('b', 'm'), 'k': ('s', 'k'), 'u': ('u', 'K'),
+                                          'n': ('U', 'u')}, rim='Oq', top=True, depth=3)
+        folds(body, mask, [('B', [T(cx + 8, 96), T(cx - 2, 118)]), ('b', [T(cx - 14, 132), T(cx - 26, 150)]),
+                           ('b', [T(cx + 2, 130), T(cx + 10, 140)])], {'B': ('b', 'B'), 'b': ('m', 'b')}, sun[0])
         for y in range(SH):
             for x in range(SW):
-                if body[y][x] != '.':
+                if body[y][x] != '.' and h[y][x] == '.':
                     h[y][x] = body[y][x]
-        hero.append((f'f{f}', film.ink(h, 'K')))
-        sp = grid(SW, SH)                                             # where the bow meets the water
-        bow_x = bx + 176
-        wet = lambda x, y: 0 <= x < SW and 0 <= y < SH and land[y][x] == '.' and h[y][x] == '.'
-        for k in range(10):                                           # spray where the bow meets the sea
-            x = bow_x - 26 + k * 3 + push
-            for (y, c) in ((128 - (k * 7 + f * 3) % 6, 'W' if k % 2 else 'L'), (130 - (k * 5 + f) % 4, 'O')):
-                if wet(x, y):
-                    put(sp, x, y, c)
-        for x in range(bow_x - 60, bow_x + 4):                        # the hull's reflection, broken by the swell
-            for y in range(118, 146):
-                if wet(x, y) and h[max(0, y - 3)][x] != '.' and (x + y + f) % 3 and speck(x // 2, y, f + 30) > 0.3:
-                    put(sp, x, y, 'b' if (y + f) % 4 else 'P')
+        h = film.ink(h, 'K')
+        sp = grid(SW, SH)                                             # the water around the hull
+        wet = [x for x, (t, b) in cols.items() if t <= wl < b]
+        stem = max(wet)
+        for x, (t, b) in cols.items():
+            if b <= wl:
+                continue
+            for y in range(wl + 1, b + 1):                            # the hull under the water, dark
+                h[y][x] = '.'
+                if bayer(x, y) < 0.8 - (y - wl) * 0.07:
+                    put(sp, x, y, 'p' if (y + f) % 3 else 'b')
+            for d in range(1, min(24, wl - t + 1)):                   # its reflection, broken by the swell
+                y = wl + d
+                c = h[wl - d][x]
+                if c == '.' or (y + f) % 5 == 0 or speck(x // 3, y, f + 30) < d * 0.03:
+                    continue
+                put(sp, x + (1 if (y // 2 + f) % 3 == 0 else 0), y, film.DIM.get(c, c) if d > 2 else 'K')
+            put(sp, x, wl, 'P' if (x + f * 2) % 5 else 'q')            # the water against the planks
+            if speck(x, f, 40) > 0.5:
+                put(sp, x, wl - 1, 'L' if speck(x, f, 41) > 0.5 else 'O')   # the sun along the waterline
+        for k in range(22):                                           # the wave the bow pushes ahead
+            x = stem - 3 + k
+            crest = wl - max(0, 4 - k // 2) + ((k + f) % 3 == 0)
+            for y in range(crest, wl + 2):
+                c = 'W' if y == crest or (k < 8 and bayer(x, y) < 0.6) else 'L' if k < 12 else 'O'
+                if k > 14 and (k + f + y) % 3 == 0:
+                    continue
+                put(sp, x, y, c)
+            put(sp, x + 1, wl + 2, 'O' if (k + f) % 3 else 'P')
+        for ring in range(3):                                         # rings spreading on the swell
+            r_ = 10 + ring * 11 + f * 3
+            for a in range(-70, 71, 2):
+                x = stem + int(r_ * math.cos(math.radians(a)))
+                y = wl + 2 + int(r_ * 0.22 * math.sin(math.radians(a)))
+                if y > wl and (a // 4 + ring) % 3 and x > stem:
+                    put(sp, x, y, 'O' if ring == 0 else 'P')
+        hero.append((f'f{f}', h))
         splash.append((f'f{f}', sp))
     cl = grid(SW, 60)
     clouds(cl, 6, 44, 25, keys='q6', shade='v', cover=0.64)
-    layers = [dict(sprite='story_launch_sky', repeat_x=True),
+    layers = [dict(sprite='story_launch_sky', repeat_x=False),
               dict(sprite='story_launch_clouds', y=4, repeat_x=True, drift=-3),
               dict(sprite='story_launch_sea', y=hz, repeat_x=True, frame_ms=600),
+              dict(sprite='story_launch_glitter', y=hz, frame_ms=300),
               dict(sprite='story_launch_land'),
               dict(sprite='story_launch_hero', frame_ms=380),
-              dict(sprite='story_launch_splash', frame_ms=190),
+              dict(sprite='story_launch_splash', frame_ms=380),
               dict(sprite='story_gulls', y=14, repeat_x=True, drift=6, frame_ms=240)]
     sprites = [('story_launch_sky', SW, SH, [('base', g)]),
                ('story_launch_clouds', SW, 60, [('base', cl)]),
                ('story_launch_sea', SW, SEA_H, sea),
+               ('story_launch_glitter', SW, SH - hz, glit),
                ('story_launch_land', SW, SH, [('base', land)]),
-               ('story_launch_hero', SW, SH, hero),
                ('story_launch_splash', SW, SH, splash),
+               ('story_launch_hero', SW, SH, hero),
                ('story_gulls', SW, 40, gull_frames())]
     return layers, sprites
 
@@ -1954,11 +2084,14 @@ def depart():
         film.capsule(h, (hx - 9, gy - 34), (hx - 18, gy - 22), 4.6, 4, 'BBB')   # arm back to the tiller
         film.capsule(h, (hx - 18, gy - 22), (hx - 33, gy - 14), 4, 3.4, 'BBB')
         film.blob(h, hx - 36, gy - 13, 3.6, 3.2, 'kkk')               # the hand on it
+        h = rescale(h, hx, gy, 0.85)                                 # as tall as the other frames' figures
+        Q = lambda x, y: (int(hx + (x - hx) * 0.85), int(gy + (y - gy) * 0.85))
         mask = [r[:] for r in h]
         h = against_sun(h, 300, {'B': ('B', 'b'), 'k': ('s', 'k'), 'n': ('U', 'u')}, rim='Oq', top=True, depth=4)
-        folds(h, mask, [('B', [(hx + 2, gy - 30), (hx - 1, gy - 4)]), ('B', [(hx - 14, gy - 26), (hx - 20, gy - 20)])],
+        folds(h, mask, [('B', [Q(hx + 2, gy - 30), Q(hx - 1, gy - 4)]), ('B', [Q(hx - 14, gy - 26), Q(hx - 20, gy - 20)])],
               {'B': ('b', 'B')}, 300)
-        line(h, 36, gy - 2, hx - 36, gy - 12, 'u'); line(h, 36, gy - 1, hx - 36, gy - 11, 'U')   # the tiller
+        tx, ty = Q(hx - 36, gy - 12)
+        line(h, 36, gy - 2, tx, ty, 'u'); line(h, 36, gy - 1, tx, ty + 1, 'U')   # the tiller
         for y, r in enumerate(h):
             for x, c in enumerate(r):
                 if c != '.':
