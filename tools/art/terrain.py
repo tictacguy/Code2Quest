@@ -191,6 +191,47 @@ def pond():
     return frames
 
 
+def river():
+    """Fresh running water: the pond's teal and green, a little brighter, with streaks of current
+    that slide along and a few sparkles. Its tile draws a bank of mud and grass round it."""
+    depth = fbm(P, 53, ((32, .5), (16, .35), (8, .15)))
+    rs = random.Random(43)
+    streaks = [(rs.randrange(P), rs.randrange(P), rs.choice([4, 5, 6, 7])) for _ in range(18)]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        for y in range(P):
+            for x in range(P):
+                g[y][x] = ramp_pick(depth(x, y), x, y, [0.35, 0.6], 'taA', 0.08)
+        for (sx, sy, w) in streaks:
+            ox = sx + f * 2
+            for dx in range(w):
+                g[sy][(ox + dx) % P] = 'd' if dx in (1, w - 2) else 'A'
+                g[(sy + 1) % P][(ox + dx) % P] = 't' if 0 < dx < w - 1 else g[(sy + 1) % P][(ox + dx) % P]
+        for (sx, sy, _) in streaks[:4]:
+            g[(sy + 11) % P][(sx + 5 + f * 2) % P] = 'D'
+        frames.append((f'f{f}', g))
+    return frames
+
+
+def river_mouth():
+    """Where a river meets the sea: fresh and salt water mixed in streaks, a little foam."""
+    mix_ = fbm(P, 59, ((32, .5), (16, .3), (8, .2)))
+    rf = random.Random(61)
+    foam = [(rf.randrange(P), rf.randrange(P), rf.choice([3, 4, 5])) for _ in range(12)]
+    frames = []
+    for f in range(3):
+        g = grid(P, P)
+        for y in range(P):
+            for x in range(P):
+                g[y][x] = ramp_pick(mix_(x + f, y), x, y, [0.3, 0.5, 0.7], 'tAad', 0.1)
+        for (fx, fy, w) in foam:
+            for dx in range(w):
+                g[fy][(fx + dx + f) % P] = 'D' if dx % 2 == 0 else 'd'
+        frames.append((f'f{f}', g))
+    return frames
+
+
 # ---------- cobble: a light, warm village pavement ----------
 def cobble(body='x', lit='w', shade='4', joint='e', deep='X', grey=('4', '5', 'e')):
     """Rounded stones of about 9 pixels, packed without a grid, lit from the top left.
@@ -276,6 +317,10 @@ def sprites():
         (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
                               'summer meadow grass, one 128x128 texture so no tile grid shows')),
         (TERRAIN, sprite_text('path', P, P, [('base', path())], 'packed earth with pebbles, 64x64')),
+        (TERRAIN, sprite_text('river', P, P, river(),
+                              'running fresh water for wide rivers, f0-f2: streaks of current slide along')),
+        (TERRAIN, sprite_text('river_mouth', P, P, river_mouth(),
+                              'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
         (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
