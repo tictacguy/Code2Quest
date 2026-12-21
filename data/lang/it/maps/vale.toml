@@ -22,6 +22,10 @@ id = "fields"
 name = "I campi di Thornwick"
 
 [[zones]]
+id = "shore"
+name = "I prati della costa"
+
+[[zones]]
 id = "heath"
 name = "La brughiera a ovest"
 
