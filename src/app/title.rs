@@ -699,6 +699,12 @@ impl Create {
         }
         let scene = (!content.start.scene.is_empty()).then(|| content.start.scene.clone());
         app.begin(g, scene);
+        // The first time, the keys to play: on the map, once the opening scene is over.
+        if !app.ctx.settings.guide_seen {
+            let guide = Mode::Card(super::explore::guide_card(app));
+            let at = app.queue.len().min(1);
+            app.queue.insert(at, guide);
+        }
         app.autosave(true);
     }
 
