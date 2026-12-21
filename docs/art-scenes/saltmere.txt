@@ -1,40 +1,113 @@
-# Saltmere's headland: the lighthouse on the ledge, the grandfather's grave, the shed, the
-# steps down the cliff to the beach and the boat under its tarp. Flat composition for checking
-# the pieces side by side; `c2q-art walk` shows the real maps.
+# Saltmere on two levels, as on the title: the lighthouse on the top, the grave on the terrace, the beach with the boat shed, its slipway and the old jetty.
+# The scarp pieces follow the placement rules in tools/art/scarps.py.
 legend
+S scarp_rock_s
+T scarp_rock_stairs
+L scarp_rock_stairs_l
+R scarp_rock_stairs_r
 , grass
 s sand
 ~ water
 p path
-C cliff_face
-c cliff_foot
-S cliff_stairs
-w cliff_side_w
-e cliff_side_e
 end
 grid
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,,,,
-,,,,,,,,,ppp,,,,,,,,
-,,,,,,,,,,p,,,,,,,,,
-,,,,,,,,,,p,,,,,,,,,
-ssCCCCCCCCSCCCCCCCss
-ssccccccccScccccccss
-ssssssssssSsssssssss
-ssssssssssssssssssss
-~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~ssssssss~~~~~~~~
+~~~~~~ss,,,,,,,,s~~~~~~~
+~~~~~ss,,,,,,,,,,,ss~~~~
+~~~~ss,,,,,,,,,,,,,s~~~~
+~~~ss,,,,S,,,,,S,,,,ss~~
+~~~s,,,,,,SSpSS,,,,,,s~~
+~~~sS,,,,,,,T,,,,,SSSs~~
+~~~~sSS,,,,p,,,,SSsssss~
+~~~~~ssSSSpp,,,Sssssss~~
+~~~~~~ssssLRSSSssssss~~~
+~~~~~~~s~~~~~~~~~~s~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~
 end
-place cliff_end_w base 1 8
-place cliff_end_e base 18 8
-place lighthouse_l base 9 4
-place lighthouse_door base 10 4
-place lighthouse_r base 11 4
-place grave_gramps base 4 3
-place shed_doors base 15 5
-place boat_tarp_l base 3 10
-place boat_tarp_c base 4 10
-place boat_tarp_r base 5 10
-place hero down_0 10 6
+place scarp_rock_nw base 8 2
+place scarp_rock_n base 9 2
+place scarp_rock_n base 10 2
+place scarp_rock_n base 11 2
+place scarp_rock_n base 12 2
+place scarp_rock_n base 13 2
+place scarp_rock_n base 14 2
+place scarp_rock_ne base 15 2
+place scarp_rock_nw base 7 3
+place scarp_rock_in_nw base 8 3
+place scarp_rock_nw base 9 3
+place scarp_rock_n base 10 3
+place scarp_rock_n base 11 3
+place scarp_rock_n base 12 3
+place scarp_rock_n base 13 3
+place scarp_rock_ne base 14 3
+place scarp_rock_in_ne base 15 3
+place scarp_rock_n base 16 3
+place scarp_rock_ne base 17 3
+place scarp_rock_nw base 6 4
+place scarp_rock_in_nw base 7 4
+place scarp_rock_w base 9 4
+place scarp_rock_in_ne base 14 4
+place scarp_rock_ne base 15 4
+place scarp_rock_in_ne base 17 4
+place scarp_rock_ne base 18 4
+place scarp_rock_nw base 5 5
+place scarp_rock_in_nw base 6 5
+place scarp_rock_sw base 9 5
+place scarp_rock_w base 10 5
+place scarp_rock_e base 14 5
+place scarp_rock_se base 15 5
+place scarp_rock_in_ne base 18 5
+place scarp_rock_ne base 19 5
+place scarp_rock_nw base 4 6
+place scarp_rock_in_nw base 5 6
+place scarp_rock_sw base 10 6
+place scarp_rock_in_se base 11 6
+place scarp_rock_w base 12 6
+place scarp_rock_in_sw base 13 6
+place scarp_rock_se base 14 6
+place scarp_rock_in_ne base 19 6
+place scarp_rock_ne base 20 6
+place scarp_rock_sw base 4 7
+place scarp_rock_w base 5 7
+place scarp_rock_e base 17 7
+place scarp_rock_in_sw base 18 7
+place scarp_rock_se base 20 7
+place scarp_rock_sw base 5 8
+place scarp_rock_in_se base 6 8
+place scarp_rock_w base 7 8
+place scarp_rock_e base 15 8
+place scarp_rock_in_sw base 16 8
+place scarp_rock_se base 17 8
+place scarp_rock_sw base 7 9
+place scarp_rock_in_se base 9 9
+place scarp_rock_w base 10 9
+place scarp_rock_e base 14 9
+place scarp_rock_se base 15 9
+place scarp_rock_se base 14 10
+place lighthouse_l base 11 4
+place lighthouse_door base 12 4
+place lighthouse_r base 13 4
+place grave_gramps base 6 5
+place roof_shed tl 17 7
+place roof_shed t 18 7
+place roof_shed tr 19 7
+place roof_shed bl 17 8
+place roof_shed b 18 8
+place roof_shed br 19 8
+place wall_wood l 17 9
+place wall_wood c 18 9
+place wall_wood r 19 9
+place shed_doors base 18 9
+place slipway_water base 18 11
+place boat_tarp_l base 19 10
+place boat_tarp_c base 20 10
+place boat_tarp_r base 21 10
+place dock_old_gap base 7 12
+place hero down_0 12 8
+
+place dock_old base 7 10
+place dock_old base 7 11
+place dock_old_end base 7 13
+place slipway base 18 10
