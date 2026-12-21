@@ -100,6 +100,21 @@ impl Attr {
             Attr::Luk => tr("Luck"),
         }
     }
+    /// What the attribute does, in the words of the formulas behind it.
+    pub fn about(self) -> &'static str {
+        match self {
+            Attr::Str => tr("Strength: how hard your weapon blows land."),
+            Attr::Dex => tr(
+                "Dexterity: who acts first, who hits and who dodges. It also helps when running away.",
+            ),
+            Attr::Con => tr("Constitution: more HP, and less harm from blows."),
+            Attr::Int => tr("Intelligence: the force of your spells, and more MP."),
+            Attr::Wis => tr("Wisdom: stronger healing, less harm from enemy spells, and more MP."),
+            Attr::Luk => tr(
+                "Luck: more critical hits, and a better chance to shake off poison, sleep and the like.",
+            ),
+        }
+    }
 }
 
 /// Fractional growth per level, e.g. 1.5 = one point every level and another every other level.
