@@ -332,15 +332,27 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     for ch in &m.def.chests {
         let (x, y) = ch.at;
         let beside = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
-        assert!(beside.iter().any(|p| all.contains(p)), "{} at {:?}", ch.id, ch.at);
+        assert!(
+            beside.iter().any(|p| all.contains(p)),
+            "{} at {:?}",
+            ch.id,
+            ch.at
+        );
     }
-    assert_eq!(m.def.chests.len(), 3, "the wreck's cargo, the spit and the tide pool");
+    assert_eq!(
+        m.def.chests.len(),
+        3,
+        "the wreck's cargo, the spit and the tide pool"
+    );
     let edge: Vec<_> = all
         .iter()
         .filter(|&&(x, y)| x == 0 || y == 0 || x == m.width - 1 || y == m.height - 1)
         .collect();
     assert!(!edge.is_empty(), "a way out");
-    assert!(edge.iter().all(|&&(x, _)| x > m.width / 2), "only at the top right: {edge:?}");
+    assert!(
+        edge.iter().all(|&&(x, _)| x > m.width / 2),
+        "only at the top right: {edge:?}"
+    );
 }
 
 #[test]
