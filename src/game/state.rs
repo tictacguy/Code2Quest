@@ -38,6 +38,12 @@ impl Dir {
             Dir::Right => (1, 0),
         }
     }
+    /// The way from one tile to the one next to it; None if they are not next to each other.
+    pub fn toward(from: (i32, i32), to: (i32, i32)) -> Option<Dir> {
+        [Dir::Down, Dir::Up, Dir::Left, Dir::Right]
+            .into_iter()
+            .find(|d| (from.0 + d.delta().0, from.1 + d.delta().1) == to)
+    }
     pub fn name(self) -> &'static str {
         match self {
             Dir::Down => "down",

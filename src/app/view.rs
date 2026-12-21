@@ -303,7 +303,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             });
         }
     }
-    for n in &f.npcs {
+    for n in f.npcs.iter().filter(|n| !n.behind) {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
         };
@@ -374,6 +374,42 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 lit: false,
             });
         }
+    }
+    // The party in a line behind the hero, the last of them first, so on one tile the one
+    // in front is drawn over the one behind.
+    let members = super::follow::members(g);
+    let left = walking.map_or(0, |w| frames.saturating_sub(w.frame));
+    for (i, (f, c)) in super::follow::line(s)
+        .iter()
+        .zip(&members)
+        .enumerate()
+        .rev()
+    {
+        let moving = f.from != f.at;
+        let k = left as i32 * TILE / frames.max(1) as i32;
+        let pos = (
+            f.at.0 * TILE + (f.from.0 - f.at.0) * k,
+            f.at.1 * TILE + (f.from.1 - f.at.1) * k,
+        );
+        let motion = if moving {
+            let step = (g.steps + i as u64 + 1) % 2 == 1;
+            Motion::Walk {
+                step,
+                quarter: 2 * u32::from(step) + u32::from(left * 2 <= frames),
+            }
+        } else {
+            Motion::Still {
+                bob: false,
+                beat: app.frame / 24 + i as u64 + 1,
+            }
+        };
+        items.push(person_item(
+            art,
+            &c.sprite,
+            recolor_map(art, &c.recolor),
+            pos,
+            person_frame(art.sprite(&c.sprite), f.facing, motion),
+        ));
     }
     let hero = g.hero();
     let motion = match walking {

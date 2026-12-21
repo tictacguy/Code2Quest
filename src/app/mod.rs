@@ -12,6 +12,7 @@ pub mod battle;
 pub mod controls;
 pub mod demo;
 pub mod explore;
+pub mod follow;
 mod kit;
 pub mod mapdraw;
 pub mod menu;
@@ -281,6 +282,8 @@ pub struct Session {
     pub creator: Option<Box<title::Create>>,
     /// Someone hopping with a "!" over their head; not saved.
     pub emote: Option<talk::Emote>,
+    /// The party members walking behind the hero; not saved.
+    pub line: Vec<follow::Follower>,
 }
 
 impl Session {
@@ -322,6 +325,7 @@ impl Session {
             banner: None,
             creator: None,
             emote: None,
+            line: Vec::new(),
         }
     }
 
@@ -490,6 +494,7 @@ impl Card {
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
+                    follow::regroup(s);
                     s.g.say(line);
                 }
                 app.reset_to_explore();
@@ -1059,8 +1064,16 @@ impl App {
         };
         let phase = s.g.time.phase();
         if phase != s.phase {
-            s.phase = phase;
-            s.field.refresh(&s.g, content);
+            let before = std::mem::replace(&mut s.phase, phase);
+            // The game a minute ago, if the clock only ticked over: then people walk to their
+            // new places. After a longer jump (a night at the inn) they are simply there.
+            let mut was = s.g.clone();
+            was.time = crate::game::GameTime(s.g.time.0.saturating_sub(1));
+            if was.time.phase() == before {
+                s.field.change_phase(&was, &s.g, content);
+            } else {
+                s.field.refresh(&s.g, content);
+            }
         }
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {
@@ -1398,6 +1411,7 @@ impl App {
         s.g.y = y;
         s.walk = None;
         s.queued = None;
+        follow::regroup(s);
         s.g.encounter_meter = 0.0;
         s.g.note("visit", map, content);
         if changed {
