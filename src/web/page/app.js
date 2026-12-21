@@ -522,6 +522,56 @@
   // Online: load the game, then tick it at its own rate (30 times a second) and draw what it
   // returns, at most once per screen refresh.
   const TICK_MS = 1000 / 30;
+
+  // How many ticks fall due at a refresh drawn at `now`. On a screen whose refresh goes into
+  // a tick a whole number of times, give or take 2% (30, 60, 90 or 120 Hz, and 29.97, 59.94
+  // or 119.88), a tick comes every that many refreshes, so each picture stays up just as
+  // long as the last. Timed by the clock instead, a tick due right on a refresh is tipped
+  // back and forth between it and the next by the jitter of the timestamps, sometimes for
+  // seconds: one picture shown for one refresh and the next for three (at 30 Hz, two ticks
+  // on one refresh and none on the next), and the walk stutters. A late refresh counts as
+  // the ones it covers. Other screens (75 or 144 Hz) tick on the refresh nearest to when a
+  // tick falls due. Either way at most four ticks are made up after a pause.
+  function pacer(start) {
+    let last = start;
+    let period = 1000 / 60;
+    let samples = 0;
+    let owed = 0;
+    let refreshes = 0;
+    return (now) => {
+      const gap = now - last;
+      last = now;
+      if (gap <= 0) {
+        return 0;
+      }
+      // The refresh period: the mean of the gaps so far, then a slow running mean. A long gap
+      // is the refreshes it covers (one was missed, or the page was hidden).
+      const covered = Math.max(1, Math.round(gap / period));
+      samples = Math.min(samples + 1, 20);
+      period += (gap / covered - period) / samples;
+      const ratio = TICK_MS / period;
+      const every = Math.round(ratio);
+      let ticks = 0;
+      if (every >= 1 && Math.abs(ratio - every) <= 0.02 * every) {
+        owed = 0;
+        refreshes = Math.min(refreshes + covered, every * 4);
+        for (; refreshes >= every; refreshes -= every) {
+          ticks++;
+        }
+      } else {
+        refreshes = 0;
+        owed = Math.min(owed + gap, TICK_MS * 4);
+        const slack = Math.min(gap, TICK_MS) / 2;
+        for (; owed >= TICK_MS - slack; owed -= TICK_MS) {
+          ticks++;
+        }
+      }
+      return ticks;
+    };
+  }
+  // The browser checks feed it made-up refresh times.
+  stats.pacer = pacer;
+
   async function start() {
     show("Loading the game...");
     let note = "";
@@ -567,22 +617,13 @@
     show("");
     stats.firstFrame = null;
     sendSize();
-    let last = performance.now();
-    let owed = 0;
+    const due = pacer(performance.now());
     const step = (now) => {
       if (ended) {
         return;
       }
-      const gap = now - last;
-      owed = Math.min(owed + gap, TICK_MS * 4);
-      last = now;
       let ticked = false;
-      // Tick on the refresh nearest to when a tick falls due, not the first one after it. At
-      // 60 Hz a tick is due exactly every second refresh, and the jitter of the timestamps
-      // would otherwise keep one tick on screen for one refresh and the next for three.
-      const slack = Math.min(gap, TICK_MS) / 2;
-      while (owed >= TICK_MS - slack) {
-        owed -= TICK_MS;
+      for (let n = due(now); n > 0; n--) {
         ticked = true;
         if (game.c2q_tick() === 1) {
           ended = true;
