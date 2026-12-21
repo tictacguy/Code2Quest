@@ -100,6 +100,21 @@ impl Attr {
             Attr::Luk => tr("Luck"),
         }
     }
+    /// What the attribute does, in the words of the formulas behind it.
+    pub fn about(self) -> &'static str {
+        match self {
+            Attr::Str => tr("Strength: how hard your weapon blows land."),
+            Attr::Dex => tr(
+                "Dexterity: who acts first, who hits and who dodges. It also helps when running away.",
+            ),
+            Attr::Con => tr("Constitution: more HP, and less harm from blows."),
+            Attr::Int => tr("Intelligence: the force of your spells, and more MP."),
+            Attr::Wis => tr("Wisdom: stronger healing, less harm from enemy spells, and more MP."),
+            Attr::Luk => tr(
+                "Luck: more critical hits, and a better chance to shake off poison, sleep and the like.",
+            ),
+        }
+    }
 }
 
 /// Fractional growth per level, e.g. 1.5 = one point every level and another every other level.
@@ -941,6 +956,10 @@ pub struct MapFile {
     pub generator: Option<DungeonSpec>,
     #[serde(default)]
     pub dark: bool,
+    /// Shown wider than other maps: the view aims at thirty tiles by eighteen instead of
+    /// twenty by twelve, so everything on it is drawn smaller.
+    #[serde(default)]
+    pub wide: bool,
     /// Where the party wakes after a defeat once it has slept at this inn: a spot here, or
     /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]

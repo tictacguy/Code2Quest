@@ -54,6 +54,8 @@ pub struct Field {
     pub floor: Option<Floor>,
     pub encounters: Option<String>,
     pub dark: bool,
+    /// Drawn smaller, more of it in view (see `MapFile::wide`).
+    pub wide: bool,
     /// The map's biome, for its scenery here and the battles fought on it.
     pub biome: Option<String>,
 }
@@ -90,6 +92,7 @@ impl Field {
             floor,
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
+            wide: m.def.wide,
             biome: m.def.biome.clone(),
         };
         field.refresh(g, content);

@@ -1999,6 +1999,332 @@ glyph = "_"
 color = "red"
 layer = "ground"
 
+# ---- Saltmere, the family's island (assets/sprites/tiles/saltmere.sprite, tools/art/saltmere.py) ----
+# The round room on every floor of the lighthouse: lh_void under the wall and outside the
+# circle (it blocks), a floor tile on the walkable cells, the two big pieces as objects.
+
+[[tile]]
+id = "lh_void"
+sprite = "lh_void"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_living_top"
+sprite = "lh_living_top"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_living_low"
+sprite = "lh_living_low"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_top"
+sprite = "lh_sleep_top"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_low"
+sprite = "lh_sleep_low"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_top"
+sprite = "lh_attic_top"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_low"
+sprite = "lh_attic_low"
+walk = true
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_hearth"
+sprite = "lh_hearth"
+walk = false
+encounter = 0
+glyph = "&"
+color = "flame"
+layer = "object"
+shadow = false
+glow = 28
+
+[[tile]]
+id = "wardrobe"
+sprite = "wardrobe"
+walk = false
+encounter = 0
+glyph = "W"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "wardrobe_open"
+sprite = "wardrobe_open"
+walk = false
+encounter = 0
+glyph = "W"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "door_gramps"
+sprite = "door_gramps"
+walk = false
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "door_gramps_broken"
+sprite = "door_gramps_broken"
+walk = true
+encounter = 0
+glyph = "'"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "table_broken"
+sprite = "table_broken"
+walk = false
+encounter = 0
+glyph = "t"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "chair_broken"
+sprite = "chair_broken"
+walk = true
+encounter = 0
+glyph = "h"
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "crockery_broken"
+sprite = "crockery_broken"
+walk = true
+encounter = 0
+glyph = ","
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "dust_sheet"
+sprite = "dust_sheet"
+walk = false
+encounter = 0
+glyph = "D"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "sea_chest"
+sprite = "sea_chest"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+# Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
+# the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
+# end on the sand at each side), its steps and its edges, the grave, the shed and the boat.
+
+[[tile]]
+id = "lighthouse_l"
+sprite = "lighthouse_l"
+walk = false
+encounter = 0
+glyph = "I"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lighthouse_door"
+sprite = "lighthouse_door"
+walk = true
+encounter = 0
+glyph = "+"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lighthouse_r"
+sprite = "lighthouse_r"
+walk = false
+encounter = 0
+glyph = "I"
+color = "red"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "cliff_face"
+sprite = "cliff_face"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "cliff_foot"
+sprite = "cliff_foot"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "cliff_end_w"
+sprite = "cliff_end_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "cliff_end_e"
+sprite = "cliff_end_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "cliff_stairs"
+sprite = "cliff_stairs"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "cliff_side_w"
+sprite = "cliff_side_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "cliff_side_e"
+sprite = "cliff_side_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "grave_gramps"
+sprite = "grave_gramps"
+walk = false
+encounter = 0
+glyph = "+"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "shed_doors"
+sprite = "shed_doors"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "boat_tarp_l"
+sprite = "boat_tarp_l"
+walk = false
+encounter = 0
+glyph = "b"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "boat_tarp_c"
+sprite = "boat_tarp_c"
+walk = false
+encounter = 0
+glyph = "b"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "boat_tarp_r"
+sprite = "boat_tarp_r"
+walk = false
+encounter = 0
+glyph = "b"
+color = "tan"
+layer = "object"
+shadow = false
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -2068,3 +2394,8 @@ ticks = [150, 5, 6, 5, 10]
 [anim.bed_asleep]
 frames = ["f0", "f1"]
 ticks = [70, 70]
+
+# The lighthouse hearth burns.
+[anim.lh_hearth]
+frames = ["f0", "f1", "f2"]
+ticks = [9, 8, 10]

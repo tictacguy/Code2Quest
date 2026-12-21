@@ -1,0 +1,40 @@
+# Saltmere's headland: the lighthouse on the ledge, the grandfather's grave, the shed, the
+# steps down the cliff to the beach and the boat under its tarp. Flat composition for checking
+# the pieces side by side; `c2q-art walk` shows the real maps.
+legend
+, grass
+s sand
+~ water
+p path
+C cliff_face
+c cliff_foot
+S cliff_stairs
+w cliff_side_w
+e cliff_side_e
+end
+grid
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,ppp,,,,,,,,
+,,,,,,,,,,p,,,,,,,,,
+,,,,,,,,,,p,,,,,,,,,
+ssCCCCCCCCSCCCCCCCss
+ssccccccccScccccccss
+ssssssssssSsssssssss
+ssssssssssssssssssss
+~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~
+end
+place cliff_end_w base 1 8
+place cliff_end_e base 18 8
+place lighthouse_l base 9 4
+place lighthouse_door base 10 4
+place lighthouse_r base 11 4
+place grave_gramps base 4 3
+place shed_doors base 15 5
+place boat_tarp_l base 3 10
+place boat_tarp_c base 4 10
+place boat_tarp_r base 5 10
+place hero down_0 10 6
