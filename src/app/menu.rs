@@ -2575,22 +2575,37 @@ pub(super) fn item_band(app: &App, buf: &mut Buffer, r: Rect, here: bool, pic: &
     bg
 }
 
+/// The item's picture at twice its size in a small frame, for the top of its card: 7 by 3
+/// cells. `lift` raises the picture inside the frame by that many pixels; `border` is the
+/// frame's colour.
+pub(super) fn item_picture(app: &App, id: &str, lift: i32, border: Rgb) -> Canvas {
+    let mut pic = Canvas::new(7 * CW, 3 * CH, CARD);
+    pic.fill_rect(0, 0, 36, 36, border);
+    pic.fill_rect(1, 1, 34, 34, CARD_HI);
+    let icon = item_icon(app, id, CARD_HI);
+    for y in 0..icon.height {
+        for x in 0..icon.width {
+            let py = 2 + 2 * y as i32 - lift;
+            if py >= 1 && py + 2 <= 35 {
+                pic.fill_rect(2 + 2 * x as i32, py, 2, 2, icon.get(x, y));
+            }
+        }
+    }
+    pic
+}
+
+/// Where [`item_picture`] goes on a card.
+pub(super) fn item_picture_at(card: Rect) -> Rect {
+    Rect::new(card.x + 2, card.y + 1, 7, 3)
+}
+
 /// The top of an item's card: the card's ground, the picture at twice its size in a small
 /// frame, the name, what it is, and `third` after a coin when given.
 pub(super) fn item_head(app: &App, buf: &mut Buffer, card: Rect, id: &str, third: Option<&str>) {
     let d = app.ctx.content.item(id);
     buf.set_style(card, on(TEXT, CARD));
-    let mut pic = Canvas::new(7 * CW, 3 * CH, CARD);
-    pic.fill_rect(0, 0, 36, 36, LINE);
-    pic.fill_rect(1, 1, 34, 34, CARD_HI);
-    let icon = item_icon(app, id, CARD_HI);
-    for y in 0..icon.height {
-        for x in 0..icon.width {
-            pic.fill_rect(2 + 2 * x as i32, 2 + 2 * y as i32, 2, 2, icon.get(x, y));
-        }
-    }
-    app.surface
-        .paint_fine(buf, Rect::new(card.x + 2, card.y + 1, 7, 3), &pic);
+    let pic = item_picture(app, id, 0, LINE);
+    app.surface.paint_fine(buf, item_picture_at(card), &pic);
     let tx = card.x + 10;
     let tw = usize::from(card.right().saturating_sub(tx + 1));
     let name = ui::marquee(&d.name, tw, app.frame);
