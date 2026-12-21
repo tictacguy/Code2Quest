@@ -641,13 +641,22 @@ impl<'a> Painter<'a> {
         out
     }
 
-    /// Objects in a window, with where they stand, ready to be sorted with people.
+    /// Objects that show in a window, with where they stand, ready to be sorted with people.
+    /// One whose sprite and shadow lie wholly outside the window's tiles is left out, wherever
+    /// its own tile is.
     pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
+        let (left, top, right, bottom) = (x0 * TILE, y0 * TILE, (x1 + 1) * TILE, (y1 + 1) * TILE);
         let mut out = Vec::new();
-        // Tall objects reach into view from below and from the sides.
-        for ty in (y0 - 1)..=(y1 + 3) {
-            for tx in (x0 - 2)..=(x1 + 2) {
+        // Tall objects reach into view from below and wide ones from the sides: an object's
+        // sprite stands on its tile's bottom edge, centred on it give or take its jitter, so
+        // look as far out as the largest object sprite can reach.
+        let (w, h) = self.content.object_size;
+        let tile = TILE as usize;
+        let below = (h.div_ceil(tile) as i32).max(3);
+        let side = ((w / 2 + 2).div_ceil(tile) as i32).max(2);
+        for ty in (y0 - 1)..=(y1 + below) {
+            for tx in (x0 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
                     continue;
                 };
@@ -666,10 +675,19 @@ impl<'a> Painter<'a> {
                     (0, 0)
                 };
                 let feet = ty * TILE + TILE + jy;
+                let mid = tx * TILE + TILE / 2 + jx;
+                let (x, y) = (mid - sp.width as i32 / 2, feet - sp.height as i32);
+                // The sprite, and the shadow at its feet (at most 12 pixels to each side and
+                // 3 above and below `feet - 2`).
+                let (lo_x, hi_x) = (x.min(mid - 12), (x + sp.width as i32).max(mid + 13));
+                let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
+                if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
+                    continue;
+                }
                 out.push(Item {
                     feet,
-                    x: tx * TILE + TILE / 2 - sp.width as i32 / 2 + jx,
-                    y: feet - sp.height as i32,
+                    x,
+                    y,
                     sprite: name.to_string(),
                     frame: self.pick(sp, tx, ty).name.clone(),
                     recolor: Vec::new(),
@@ -678,11 +696,7 @@ impl<'a> Painter<'a> {
                             .bounds(self.pick(sp, tx, ty))
                             .map(|b| b.2 as i32)
                             .unwrap_or(12);
-                        (
-                            tx * TILE + TILE / 2 + jx,
-                            feet - 2,
-                            (w * 2 / 5).clamp(4, 12),
-                        )
+                        (mid, feet - 2, (w * 2 / 5).clamp(4, 12))
                     }),
                     scenery: true,
                     lit: d.glow.is_some(),
