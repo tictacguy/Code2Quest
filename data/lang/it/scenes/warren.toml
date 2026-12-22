@@ -42,7 +42,7 @@ choices = [
 say = [
   [
     "Ilka. Grazie. Sono scesa quaggiù per la spilla di mia madre. Ce l'aveva Skarrow.",
-    "Hai steso Skarrow? Allora la spilla è nei suoi sacchi, su nella sua sala del trono. Portami lassù.",
+    "Hai steso Skarrow? Allora la spilla è nei suoi sacchi, giù nella sua sala del trono. Portami laggiù.",
     "Dietro questa cella c'è un cunicolo che sbuca vicino all'ingresso. Ho appena sgombrato i detriti a calci. Ci fa risparmiare tempo se dobbiamo scappare. E può darsi.",
   ],
 ]
@@ -74,7 +74,7 @@ say = [
 [scene.nodes.stubborn]
 say = [
   [
-    "Casa è dove sta la spilla. E la spilla sta lassù. Io vengo, che ti piaccia o no.",
+    "Casa è dove sta la spilla. E la spilla sta laggiù. Io vengo, che ti piaccia o no.",
   ],
 ]
 

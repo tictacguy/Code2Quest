@@ -1,0 +1,9 @@
+# Italiano, sopra data/maps/warren_hall.toml. Solo id e testi: il resto viene dal file inglese.
+id = "warren_hall"
+name = "Cunicoli dei Goblin, Sala del re"
+region = "Valle di Thornwick"
+
+[[warps]]
+
+[[warps]]
+blocked = "Un pozzo sale nel buio. La scala di corda è arrotolata in cima, fuori portata."
