@@ -599,7 +599,6 @@ def keep_brazier(f, night):
     rows_at(g, 2, 10, ['.33333333333.', '3555444444432', '.2333333332..', '..222222221..', '....22221....'])
     if night:
         flames(g, 4, 6, f)
-        rows_at(g, 3, 2, ['......O...', '...O..L...', '...L...O..'][f:f + 1] * 1)
     else:
         rows_at(g, 4, 8, [['...O..O.', '..oOooLO'], ['..O...O.', '.oOOoLOo']][f])
     for x in range(3, 14):                                              # its foot on the floor, soft
@@ -611,45 +610,52 @@ def keep_brazier(f, night):
 # ---- the throne and its dais -----------------------------------------------------------------------
 
 def keep_throne():
-    """The king's chair, 16x24, rustic: a block of grey stone for a base, a tall back of dark oak
-    with round knobs on its posts, a pelt thrown over the seat and down the front; no crown, no
-    sign. It stands on keep_dais_throne, which holds its soft shadow."""
+    """The king's chair, 16x24, rustic: dark oak, two tall posts with round knobs above a curved
+    top rail, a back of broad boards with a teal cloth over it, arms that stand out to each side
+    on their own front posts, a dark pelt on the seat, all on a low plinth of grey stone; no
+    crown, no sign. It stands on keep_dais_throne, which holds its soft shadow."""
     g = grid(16, 24)
-    for y in range(2, 15):                                              # the posts
-        put(g, 2, y, 'n'); put(g, 3, y, 'U')
-        put(g, 12, y, 'U'); put(g, 13, y, 'u')
-    rows_at(g, 1, 0, ['.nn.', 'nnUU'])
-    rows_at(g, 11, 0, ['.UU.', 'UUuu'])
-    for y in range(3, 12):                                              # the back: three broad boards
-        for x in range(4, 12):
-            g[y][x] = 'u' if x in (6, 9) else 'U'
-            if y == 3:
-                g[y][x] = 'n'
-    for x in range(4, 12):
-        g[6][x] = 't' if x % 2 else 'T'                                 # a teal cloth over the rail
-        g[7][x] = 'a'
-    for y in range(15, 24):                                             # the stone base
-        for x in range(1, 15):
-            c = '4' if x < 4 else '2' if x > 12 else '3'
-            if y in (18, 23):
-                c = '1' if y == 23 else '2'
-            if y == 15:
-                c = '5' if x < 13 else '3'
-            g[y][x] = c
-    put(g, 7, 19, '2'); put(g, 7, 20, '2'); put(g, 10, 16, '2'); put(g, 10, 17, '2')
-    for y in range(11, 19):                                             # the pelt, ragged at its hem
-        for x in range(2, 14):
-            if y > 15 and (x * 3 + y) % 4 == 0:
+    for y in range(1, 19):                                              # the posts
+        put(g, 3, y, 'n'); put(g, 4, y, 'U')
+        put(g, 11, y, 'U'); put(g, 12, y, 'u')
+    rows_at(g, 2, 0, ['.nU.'])
+    rows_at(g, 10, 0, ['.Uu.'])
+    for x in range(5, 11):                                              # the top rail, curved
+        put(g, x, 2 if x in (5, 10) else 1, 'n')
+        put(g, x, 3 if x in (5, 10) else 2, 'U')
+    for y in range(3, 13):                                              # the back's boards
+        for x in range(5, 11):
+            if y < 4 and x not in (5, 10):
                 continue
-            c = 'Z' if (x + y) % 5 else 'X'
-            if x > 11:
-                c = 'X'
-            if y == 11:
-                c = 'f'
+            g[y][x] = 'u' if x == 8 else 'U'
+    for x in range(5, 11):
+        g[6][x] = 'T' if x % 2 else 't'                                 # a teal cloth over the back
+        g[7][x] = 't'; g[8][x] = 'a'
+    for ax, lit in ((0, True), (12, False)):                            # the arms, on front posts
+        rect(g, ax, 12, ax + 3, 12, 'n' if lit else 'U')
+        rect(g, ax, 13, ax + 3, 13, 'U' if lit else 'u')
+        fx = ax + (0 if lit else 3)
+        for y in range(14, 20):
+            put(g, fx, y, 'U' if lit else 'u')
+    for y in range(12, 18):                                             # the pelt on the seat
+        for x in range(4, 12):
+            if y == 17 and x % 2:
+                continue
+            g[y][x] = 'X' if (x + y) % 3 else 'z'
+            if y == 12:
+                g[y][x] = 'Z'
+    rect(g, 4, 18, 11, 18, 'u')                                         # the seat's front rail
+    for y in range(19, 24):                                             # the plinth of stone
+        for x in range(1, 15):
+            c = '3'
+            if y == 19:
+                c = '5' if x < 13 else '4'
+            elif x >= 13:
+                c = '2'
+            elif y == 23:
+                c = '2'
             g[y][x] = c
-    for ax in (1, 12):                                                  # the arms over the pelt
-        rect(g, ax, 12, ax + 2, 12, 'n' if ax == 1 else 'U')
-        rect(g, ax, 13, ax + 2, 13, 'u')
+    put(g, 6, 20, '2'); put(g, 6, 21, '2'); put(g, 10, 21, '2'); put(g, 10, 22, '2')
     return ink(g)
 
 
@@ -662,25 +668,23 @@ def keep_dais(part, shade=False):
         band = y // 3
         for x in range(16):
             if y % 3 == 2:
-                c = 'u'
-            elif (x + band * 6 + (3 if part == 'r' else 0)) % 13 == 4:
-                c = 'u'
+                c = 'U'                                                 # the seam between boards
             else:
-                c = 'n' if band % 2 == 0 else 'q'
+                c = 'U' if speck(x, y, 71 + len(part)) > 0.97 else 'n'          # a knot here and there
             g[y][x] = c
     for x in range(16):
         g[12][x] = 'S'
         g[13][x] = 'U'
         g[14][x] = 'u'
-        g[15][x] = 'K'
+        g[15][x] = 'u' if bayer(x, 15) < 0.5 else 'U'                  # the riser's foot, soft
     if part == 'l':
         for y in range(15):
             g[y][0] = 'S' if y <= 12 else 'U'
     if part == 'r':
         for y in range(15):
-            g[y][15] = 'u' if y <= 12 else 'K'
+            g[y][15] = 'u' if y <= 12 else 'u'
     if shade:
-        dark_of = {'n': 'U', 'q': 'U', 'U': 'u', 'u': 'u', 'S': 'U'}
+        dark_of = {'n': 'U', 'U': 'u', 'u': 'u', 'S': 'U'}
         for y in range(13):
             for x in range(16):
                 inside = 12 <= x <= 15 and 2 <= y <= 11
@@ -706,13 +710,13 @@ def keep_table(part, items=''):
     y1 = 10 if part == 'foot' else 15
     for y in range(y0, y1 + 1):
         for x in range(a, b + 1):
-            c = 'n' if x == a else 'u' if x == b else 'U'
-            if c == 'U' and (x - a) % 4 == 0:
-                c = 'u' if speck(x, y // 5, 3 + len(part)) > 0.3 else 'U'   # the long boards' seams
+            c = 'S' if x == a else 'U' if x == b else 'n'
+            if c == 'n' and (x - a) % 4 == 0:
+                c = 'U' if speck(x, y // 5, 3 + len(part)) > 0.3 else 'n'   # the long boards' seams
             g[y][x] = c
     if part == 'head':
         for x in range(a, b + 1):
-            g[2][x] = 'n'
+            g[2][x] = 'S'
     if part == 'foot':
         for x in range(a, b + 1):
             g[11][x] = 'U'; g[12][x] = 'u'                              # its end, under the top
@@ -747,16 +751,16 @@ def keep_bench(sd, part):
     y1 = 11 if part == 'foot' else 15
     for y in range(y0, y1 + 1):
         for x in range(a, b + 1):
-            c = 'n' if x == a else 'u' if x == b else 'U'
+            c = 'S' if x == a else 'u' if x == b else 'n'
             if x == (a + b) // 2 + 1:
-                c = 'u'
+                c = 'U'
             g[y][x] = c
     if part == 'head':
         for x in range(a, b + 1):
-            g[3][x] = 'n'
+            g[3][x] = 'S'
     if part == 'foot':
         for x in range(a, b + 1):
-            g[12][x] = 'u'
+            g[12][x] = 'U'
         for lx in (a + 1, b - 1):
             for y in range(13, 16):
                 put(g, lx, y, 'u')
@@ -781,9 +785,9 @@ def keep_mat(col, row):
             bx, by = x // 4, y // 4
             along = (bx + by) % 2 == 0
             k = (y % 4) if along else (x % 4)
-            c = 'f' if k == 0 else 'E' if k in (1, 2) else 'e'
-            if speck(x, y, 61) > 0.93:
-                c = 'e'
+            c = 'f' if k == 0 else 'E'
+            if k == 3 and speck(x // 2, y // 2, 61) > 0.5:
+                c = 'e'                                                 # the strands' shade, broken
             g[y][x] = c
     if col == 'w':
         for y in range(16):
@@ -857,39 +861,35 @@ def keep_pots():
 
 
 def keep_cot():
-    """A guard's cot: a frame of poles with canvas laced across, a grey blanket folded at its foot,
-    crossed legs under it."""
+    """A guard's cot, head to the north: two poles with canvas laced between them, a straw
+    pillow, a grey blanket thrown over the foot and hanging past it, crossed legs below."""
     g = grid(16, 16)
     for y in range(1, 13):
-        for x in range(3, 13):
-            c = 'w' if x in (4, 11) else 'x' if (y + x) % 6 == 0 else 'W'
-            if x in (3, 12):
-                c = 'U' if x == 3 else 'u'
-            g[y][x] = c
-    for x in range(3, 13):
-        g[1][x] = 'U'; g[12][x] = 'u'
-    rect(g, 4, 2, 11, 3, 'w')                                           # where the head lies, worn
-    for y in range(8, 12):
+        put(g, 3, y, 'n'); put(g, 12, y, 'u')                           # the poles
         for x in range(4, 12):
-            g[y][x] = '3' if y in (8, 10) else '2'                      # the blanket, folded
-    for y in range(13, 16):
-        put(g, 4 + (y - 13), y, 'u'); put(g, 11 - (y - 13), y, 'u')
+            g[y][x] = 'w' if (x + y) % 5 else 'x'                       # the canvas
+    rows_at(g, 5, 2, ['EEEEEE', 'eEEEEe'])                               # the pillow
+    for y in range(8, 14):                                              # the blanket
+        for x in range(3, 13):
+            if y == 13 and x % 3 == 0:
+                continue
+            g[y][x] = 'V' if y == 8 else 'Q' if (x + y) % 4 else 'V'
+    for y in range(13, 16):                                             # the legs, crossed
+        put(g, 4 + (y - 13) * 2, y, 'u'); put(g, 11 - (y - 13) * 2, y, 'u')
     return ink(g)
 
 
 def keep_keys():
-    """A board of keys on a face: an oak board on two pegs, a row of iron hooks, the keys hanging,
-    big and small."""
+    """A board of keys on a face: a pale oak board on the wall, three iron keys on pegs, each with
+    a round bow and a toothed bit, of three lengths."""
     g = grid(16, 16)
-    rect(g, 2, 4, 13, 12, 'U'); rect(g, 2, 4, 13, 4, 'n'); rect(g, 2, 4, 2, 12, 'n')
-    rect(g, 13, 5, 13, 12, 'u'); rect(g, 3, 12, 13, 12, 'u')
-    for i, x in enumerate((4, 7, 10)):
-        put(g, x, 6, '2')
-        long = 3 + (i % 2) * 2
-        rows_at(g, x - 1, 7, ['3.3', '.4.'])
-        for y in range(9, 9 + long - 2):
-            put(g, x, y, '4')
-        put(g, x + 1, 9 + long - 3, '3')
+    rect(g, 1, 3, 14, 14, 'n'); rect(g, 1, 3, 14, 3, 'S'); rect(g, 14, 4, 14, 14, 'U'); rect(g, 2, 14, 14, 14, 'U')
+    for x, n in ((3, 4), (7, 6), (11, 5)):
+        put(g, x + 1, 4, 'u')                                           # the peg
+        rows_at(g, x, 5, ['.2.', '2.2', '.2.'])                         # the bow
+        for y in range(8, 8 + n):
+            put(g, x + 1, y, '2')
+        rows_at(g, x + 2, 8 + n - 2, ['2', '2'])                        # the bit
     return ink(g)
 
 
@@ -1021,14 +1021,14 @@ def keep_bench_side(part):
     """A long bench against the west wall, north-south, two cells (n s): its seat of two boards
     seen from above, its end and legs to the south; the wall side has no outline."""
     g = grid(16, 16)
-    a, b = 0, 6
+    a, b = 0, 8
     y0 = 2 if part == 'n' else 0
     y1 = 11 if part == 's' else 15
     for y in range(y0, y1 + 1):
         for x in range(a, b + 1):
-            c = 'u' if x == a else 'n' if x == a + 1 else 'u' if x == b else 'U'
-            if x == 4:
-                c = 'u'
+            c = 'U' if x == a else 'S' if x == a + 1 else 'u' if x == b else 'n'
+            if x == 5:
+                c = 'U'
             g[y][x] = c
     if part == 'n':
         for x in range(a, b + 1):
@@ -1037,8 +1037,8 @@ def keep_bench_side(part):
         for x in range(a, b + 1):
             g[12][x] = 'u'
         for y in range(13, 16):
-            put(g, 1, y, 'u'); put(g, 5, y, 'u')
-        for x in range(0, 8):
+            put(g, 1, y, 'u'); put(g, 7, y, 'u')
+        for x in range(0, 10):
             if bayer(x, 15) < 0.5 and g[15][x] == '.':
                 g[15][x] = 'K'
     for y in range(16):                                                 # its shadow on the wall side, soft
@@ -1064,11 +1064,11 @@ def keep_dresser_side(part):
     y0 = 2 if part == 'n' else 0
     for y in range(y0, 16 if part == 'n' else 9):
         for x in range(a, b + 1):
-            c = 'U' if x == a else 'n' if x == a + 1 else 'u' if x == b else 'n'
+            c = 'u' if x == a else 'n' if x == a + 1 else 'u' if x == b else 'U'
             g[y][x] = c
     if part == 'n':
         for x in range(a, b + 1):
-            g[2][x] = 'S'
+            g[2][x] = 'n'
         rows_at(g, 2, 4, ['.qq.', 'qqqN', 'qqqN', '.NN.'])               # a jug
         rows_at(g, 3, 10, ['444', '323'])                                # a cup
         rows_at(g, 6, 12, ['44', '33'])

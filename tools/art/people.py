@@ -805,15 +805,29 @@ BODIES['robe_bare'] = {v: [r.replace('D#D', 's#S').replace('cD#', 'sS#').replace
                            for r in rows] for v, rows in BODIES['robe'].items()}
 BODIES['robe_bare']['left'] = BODIES['bare']['left'][:4] + BODIES['robe']['left'][4:]
 LEGS['robe_bare'] = LEGS['robe']
-# The maids' linen coif: a cap that hugs the crown, a light frill at the brow, the hair below.
-COIF = {'down': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwxx.',
-                               '.WWWWWWWWWWWWWW.']),
-        'up': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwwx.',
-                             '.wwwwwwwwwwwwwx.', '.wwwwwwwwwwwwwx.', '.xxwwwwwwwwwxxx.']),
-        'left': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwwx.',
-                               '.WWWWWWwwwwwwwx.', '......Wwwwwwwwx.', '.......xwwwwwwx.',
-                               '........xwwwwx..', '.........xxxx...'])}
-MAID = [(1, v, px) for v, px in COIF.items()] + [
+# Two heads of their own. The cook's headscarf hides all her hair: flat on top, down to the jaw,
+# knotted at the nape with two short tails. The maids' coif is a close linen cap on the crown
+# with a narrow brim at the brow; the hair shows at the sides and the braid hangs below it.
+BRAID = HEADS['braid']
+HEADS['scarf'] = {v: tidy(rows, v) for v, rows in {
+    'down': ['................', '...oooooooooo...', '..oOOxxxOOOOOo..', '.oOxxOOOOOOOOOo.', '.oOOOOOOOOOOOOo.',
+             '.ooSSSSSSSSSSoo.', '.oOsSeSSSSeSsOo.', '.oosSeSSSSeSsoo.', '..osrSSSSSSrso..', '....kssssssk....'],
+    'up': ['................', '...oooooooooo...', '..oOOxxxOOOOOo..', '.oOxxOOOOOOOOOo.', '.oOOOOOOOOOOOOo.',
+           '.oOOOOOOOOOOOOo.', '.oOOOOOOOOOOOOo.', '.ooOOOOOOOOOOoo.', '..oooOOOOOOooo..', '......oxOo......',
+           '.....oO..Oo.....', '.....o....o.....'],
+    'left': ['................', '....ooooooooo...', '..oOxxxOOOOOOo..', '.oOxOOOOOOOOOOo.', '.oOOOOOOOOOOOOo.',
+             '.SSSSSoOOOOOOOo.', '.SSeSSSoOOOOOOo.', '.SSeSSskoOOOOOo.', '.rSSSsskoOOOOo..', '..kssssskooOxo..',
+             '............o.O.', '...........o...o'],
+}.items()}
+HEADS['coif'] = {v: tidy(rows, v) for v, rows in {
+    'down': ['................', '....oOxxOOOo....', '...hOxxOOOOOh...', '..hOxOOOOOOOOh..', '.hxxxxxxxxxxxxh.']
+    + BRAID['down'][5:],
+    'up': ['................', '....oOxxOOOo....', '...oOxOOOOOOo...', '..oOxOOOOOOOOo..', '.hoOOOOOOOOOOoh.',
+           '.hHooOOOOOOooHh.', '.hHHHooooooHHHh.'] + BRAID['up'][7:],
+    'left': ['................', '....oOxxOOOo....', '..oxxOOOOOOOh...', '.oxOOOOOOOOOoHh.', '.xxxxOOOOOOOoHh.',
+             '.SSSSSoOOOOoHHh.', '.SS!SSSkooooHHh.'] + BRAID['left'][7:],
+}.items()}
+MAID = [
     (1, 'down', merge(band(16, 6, 13, 'x'), rows_at(6, 17, ['Wwwwwwwx', 'Wwwwwwwx', 'xxxxxxxx']))),
     (1, 'up', merge(band(16, 6, 13, 'x'), rows_at(9, 16, ['WW', 'wx']))),
     (1, 'left', rows_at(5, 16, ['..xx', '.Ww.', 'Ww..']))]
@@ -827,8 +841,8 @@ def sleeves(dark, mid):
 
 
 CAST['keep_cook'] = {   # Sigrun the cook: a red headscarf, sleeves rolled up, a long linen apron, a wooden spoon
-    'head': 'kerchief', 'body': 'robe_bare',
-    'keys': {'o': 'r', 'O': 'R', 'x': 'o', 'h': 'u', 'H': 'U', 'I': 'n', 'c': 'y', 'C': 'Y', 'D': 'L',
+    'head': 'scarf', 'body': 'robe_bare',
+    'keys': {'o': 'r', 'O': 'R', 'x': 'o', 'c': 'y', 'C': 'Y', 'D': 'L',
              'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
     'over': [(1, 'down', merge(rows_at(8, 14, ['Wwwx', 'Wwwx']), band(16, 6, 13, 'x'),
                                rows_at(6, 17, ['Wwwwwwwx', 'Wwwwwwwx', 'xwwwwwwx']))),
@@ -845,13 +859,15 @@ CAST['keep_scullion'] = {   # Pell the kitchen boy: ginger and small, a short sa
              (-1, 'left', rows_at(10, 15, ['.22.', 'nnnU', 'U22u', 'UUuu']))],
 }
 CAST['keep_maid'] = {   # Inga the maid: a linen coif over a fair braid, a slate-blue dress, a white apron
-    'head': 'braid', 'body': 'robe',
-    'keys': {'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'head': 'coif', 'body': 'robe',
+    'keys': {'o': 'x', 'O': 'w', 'x': 'W', 'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'Q', 'C': 'V', 'D': 'A',
+             'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
     'over': MAID,
 }
 CAST['keep_maid_b'] = {   # Tova, the other maid: the same coif and apron, a dark braid and a rose-clay dress
-    'head': 'braid', 'body': 'robe',
-    'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'M', 'C': 'N', 'D': 'q', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'head': 'coif', 'body': 'robe',
+    'keys': {'o': 'x', 'O': 'w', 'x': 'W', 'h': 'K', 'H': 'u', 'I': 'U', 'c': 'M', 'C': 'N', 'D': 'q',
+             'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
     'over': MAID,
 }
 CAST['keep_steward'] = {    # Arvo the steward: iron-grey hair and beard, a long dark robe, a ring of keys at his belt
