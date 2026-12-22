@@ -4435,3 +4435,213 @@ ticks = [11, 9, 12]
 [anim.hearth_inn]
 frames = ["f0", "f1"]
 ticks = [10, 12]
+
+# Rock edges at gentler and steeper angles (tools/art/scarps.py, SLOPES; placed by tools/art/levels.py).
+# Each one walks, blocks and sits on its layer like the piece it stands in for.
+[[tile]]
+id = "scarp_rock_sw2_rim"
+sprite = "scarp_rock_sw2_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2_in_rim"
+sprite = "scarp_rock_sw2_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2_mid_a"
+sprite = "scarp_rock_sw2_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2_mid_b"
+sprite = "scarp_rock_sw2_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2_low_a"
+sprite = "scarp_rock_sw2_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2_low_b"
+sprite = "scarp_rock_sw2_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swv_a"
+sprite = "scarp_rock_swv_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swv_b"
+sprite = "scarp_rock_swv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swv_mid"
+sprite = "scarp_rock_swv_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swv_low"
+sprite = "scarp_rock_swv_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2_rim"
+sprite = "scarp_rock_se2_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2_in_rim"
+sprite = "scarp_rock_se2_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2_mid_a"
+sprite = "scarp_rock_se2_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2_mid_b"
+sprite = "scarp_rock_se2_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2_low_a"
+sprite = "scarp_rock_se2_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2_low_b"
+sprite = "scarp_rock_se2_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sev_a"
+sprite = "scarp_rock_sev_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sev_b"
+sprite = "scarp_rock_sev_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sev_mid"
+sprite = "scarp_rock_sev_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sev_low"
+sprite = "scarp_rock_sev_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false

@@ -491,6 +491,66 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
     return g
 
 
+# Rock edges at gentler and steeper angles than 45 degrees, so a coast can turn a little at a
+# time instead of only in eighths: `2` runs one row down every two cells (its rim over the two
+# cells of a run, its face over the two rows under them), `v` two rows down every cell (its rim
+# over the two rows of a run, its face over the two rows under the second). Both start and end
+# on the corners of cells, like the 45-degree pieces, so they join those and the straight edges.
+# (slope in rows a cell, {piece: (cell across, cell down) in the run's block})
+SLOPES = {'2': (0.5, {'rim': (0, 0), 'in_rim': (1, 0), 'mid_a': (0, 1), 'mid_b': (1, 1),
+                      'low_a': (0, 2), 'low_b': (1, 2)}),
+          'v': (2.0, {'a': (0, 0), 'b': (0, 1), 'mid': (0, 2), 'low': (0, 3)})}
+
+
+def slope_cell(skin, side, kind, cx, cy, wob=STRAIGHT):
+    """One cell of a sloping rock edge's block (see SLOPES), lit on the west side ('w'), in shade
+    on the east ('e'): above the edge the rim and the level's grass, under it the face, 32 pixels
+    of it, down to its foot, the lower ground (transparent) below. The block is drawn as if on the
+    west side, its corner cell at the left; the east side is its mirror. `wob` bends the rim and
+    the foot inside this cell only (nothing at the cell's sides, so any frame of a neighbour
+    meets it) and the beds with them."""
+    k = SLOPES[kind][0]
+    g = grid(16, 16)
+    bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
+    shift = 16 * WOBBLES.index(wob) if skin == 'rock' and wob in WOBBLES else 0
+    rim_cell = cy == 0 if kind == '2' else cy < 2
+    cells = set()
+    for y in range(16):
+        for x in range(16):
+            xx = x if side == 'w' else 15 - x
+            bx, by = cx * 16 + xx + 0.5, cy * 16 + y + 0.5             # in the block
+            ye = k * bx                                               # the edge, down from the block's top
+            along = xx if kind == '2' else y                          # along the edge, in this cell
+            d = (ye - by) / max(1.0, k)
+            if rim_cell:
+                d += wob((along + 0.5) / 16)
+            d = round(d)
+            if d >= 0:                                                # the level: its rim, then its grass
+                w_ = width_at(along, 2 if side == 'w' else 3)
+                if d < w_:
+                    g[y][x] = band_key(skin, side, d, w_, x, y)
+                elif d == w_:
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
+                continue
+            t = by - ye                                               # down the face from its top edge
+            if kind == '2':
+                sf = (xx + 0.5) / 16 if cy == 2 else None
+            else:
+                sf = (bx / 8 if bx < 8 else (bx - 8) / 8) if cy == (2 if bx < 8 else 3) else None
+            foot = 32 + (wob(sf) if sf is not None else 0)
+            if t <= foot:
+                g[y][x] = slope_key(skin, side, max(1, min(round(t), 32)), (bx if kind == '2' else by) % 64,
+                                    x, y, 32, bend, shift)
+                cells.add((x, y))
+                if t >= foot - 1:
+                    g[y][x] = 'K' if speck(x, y, 84) > 0.3 else 'm'   # its foot
+            elif side == 'e' and bayer(x, y) < 1.0 - (t - foot) * 0.22:
+                g[y][x] = 'i' if t - foot < 3 else 'I'                # its shade on the ground
+    if skin == 'rock' and wob is not STRAIGHT and len(cells) > 40:
+        carve(g, cells, side, wob(0.5), 7)
+    return g
+
+
 def carve(g, face, side, a, cx):
     """One shape cut into a diagonal rock face, kept inside its cell: a rib lit on its west
     side where the profile bulges (a > 1), a dark hollow where it bites in (a < -1), else a
@@ -644,7 +704,11 @@ def pieces(skin):
         (s + 'stairs', 16, 16, stairs(skin, 'lr'), 'Steps cut into the face, one tile wide (ground, walkable).'),
         (s + 'stairs_l', 16, 16, stairs(skin, 'l'), 'Steps two tiles wide: the left one.'),
         (s + 'stairs_r', 16, 16, stairs(skin, 'r'), 'Steps two tiles wide: the right one.'),
-    ]
+    ] + ([(f'{s}{d}{kind}_{part}', 16, 16,
+           profiles(skin, lambda w, d=d, kind=kind, c=c: slope_cell(skin, 'w' if d == 'sw' else 'e', kind, c[0], c[1], w)),
+           f'A {"gentle" if kind == "2" else "steep"} {d} edge: its block\'s {part} cell (see SLOPES).')
+          for d in ('sw', 'se') for kind in SLOPES for part, c in SLOPES[kind][1].items()]
+         if skin == 'rock' else [])
 
 
 def sprites():
