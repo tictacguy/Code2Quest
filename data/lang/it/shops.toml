@@ -15,6 +15,16 @@ name = "Merci ambulanti di Quill"
 greeting = "Merce fine per coraggiosi un po' sciocchi, e lo dico con affetto. Qui tutto ha fatto molta strada."
 
 [[shop]]
+id = "saffa"
+name = "La bisaccia di Saffa"
+greeting = "Amuleti contro quello che c'è là fuori. Guarda, senza fretta. La capra non ne ha."
+
+[[shop]]
+id = "ilvo"
+name = "La fucina al fuoco di Ilvo"
+greeting = "Prendi un ceppo! Lame con dentro un po' di tempo, e brodo per dopo."
+
+[[shop]]
 id = "reedholm_apothecary"
 name = "Rimedi e pesce di Wenna"
 greeting = "Il banco è mezzo chiuso, la rocca è in lutto. La metà aperta ha ancora quello che ti serve."

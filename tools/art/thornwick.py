@@ -219,7 +219,7 @@ def sprites():
     return [
         (TERRAIN, sprite_text('forest_floor', P, P, [('base', forest_floor())],
                               'Floor of the wood: loam and moss, fallen leaves and twigs, 64x64.')),
-        (TERRAIN, sprite_text('tree_c', 32, 40, tree(4, puffs=OAK, shade=.2, blossoms=False),
+        (TERRAIN, sprite_text('tree_c', 32, 40, tree(4, puffs=OAK, shade=.2, blossoms=False, wind=(14, 5)),
                               'a dark, wide oak for the edge of the wood')),
         (TERRAIN, sprite_text('fern', 16, 16, fern(), 'a fern at the foot of the trees')),
         (TERRAIN, sprite_text('thicket', 16, 24, thicket(), 'brambles too thick to walk through')),

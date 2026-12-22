@@ -241,6 +241,11 @@ pub const FADE_IN_FRAMES: u32 = 18;
 pub const BATTLE_FADE_OUT_FRAMES: u32 = 18;
 pub const BATTLE_FADE_IN_FRAMES: u32 = 21;
 
+/// From 0 to 1 as `t` goes from 0 to 1, slow at both ends: the curve of every fade.
+pub(crate) fn ease(t: f32) -> f32 {
+    t * t * (3.0 - 2.0 * t)
+}
+
 /// A scene change on screen: going dark before `cut`, or coming out of black after it.
 struct Fade {
     since: u64,
@@ -411,6 +416,14 @@ impl Mode {
             Mode::Create(c) => c.key(app, act, key),
             Mode::Slots(s) => s.key(app, act),
             Mode::Explore => explore::key(app, act, key),
+            // Any key goes straight past a new game's prelude, but not the repeats of one
+            // still held from the title.
+            Mode::Talk(t) if t.in_prelude() => {
+                if key.kind != crate::key::KeyEventKind::Repeat {
+                    t.skip_prelude();
+                }
+                Flow::Stay
+            }
             Mode::Talk(t) => t.key(app, act),
             Mode::Menu(m) => m.key(app, act),
             Mode::Shop(s) => s.key(app, act),
@@ -885,7 +898,9 @@ impl App {
     /// One frame of real time: the time played counts it once, and the game moves on by
     /// `hurry` steps.
     pub fn tick(&mut self) {
-        if let Some(s) = self.session.as_mut() {
+        // The time played starts with the opening itself, not with a new game's prelude.
+        let prelude = matches!(self.stack.last(), Some(Mode::Talk(t)) if t.in_prelude());
+        if let Some(s) = self.session.as_mut().filter(|_| !prelude) {
             s.frames += 1;
             if s.frames % FPS == 0 {
                 s.g.play_seconds += 1;
@@ -1233,7 +1248,8 @@ impl App {
         self.reset = true;
     }
 
-    /// Start a game: the map and its opening scene.
+    /// Start a game: the map and its opening scene. Only a new game has one, and it plays
+    /// the scene's prelude first.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
         for note in crate::field::settle(&mut g, &self.ctx.content) {
             tracing::warn!("loaded game moved: {note}");
@@ -1249,7 +1265,8 @@ impl App {
         self.reset = false;
         self.queue.push(Mode::Explore);
         if let Some(scene) = opening {
-            let t = talk::Talk::scene(self, &scene);
+            let mut t = talk::Talk::scene(self, &scene);
+            t.open_with_prelude(self);
             self.queue.push(Mode::Talk(Box::new(t)));
         }
     }
@@ -1423,8 +1440,7 @@ impl App {
             // Out of black and done; a fade to black holds dark until its change.
             return f.cut.is_some().then_some(1.0);
         }
-        let t = since as f32 / f.frames as f32;
-        let eased = t * t * (3.0 - 2.0 * t);
+        let eased = ease(since as f32 / f.frames as f32);
         Some(if f.cut.is_some() { eased } else { 1.0 - eased })
     }
 

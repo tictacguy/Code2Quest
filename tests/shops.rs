@@ -46,10 +46,17 @@ fn the_city_sells_nothing_from_thornwick_and_only_one_thing_quill_has() {
 #[test]
 fn the_armoury_beats_every_other_shop_in_each_kind_of_gear() {
     let c = content();
+    // The travelling merchants' shops are left out, read from the nomads' data: they sell
+    // elemental pieces meant to sit above the city's armoury, as rare wares from the road.
+    let nomads: Vec<&str> = c
+        .nomads
+        .iter()
+        .flat_map(|n| n.merchant.iter().map(|m| m.id.as_str()))
+        .collect();
     let elsewhere: BTreeSet<&str> = c
         .shops
         .keys()
-        .filter(|s| !CITY.contains(&s.as_str()))
+        .filter(|s| !CITY.contains(&s.as_str()) && !nomads.contains(&s.as_str()))
         .flat_map(|s| c.shops[s].items.iter().map(String::as_str))
         .collect();
     for id in &c.shops["reedholm_armoury"].items {
