@@ -114,7 +114,7 @@ weak = ["water"]
 resist = ["fire"]
 immune = ["dark"]
 behavior = "caster"
-night_only = true
+time = "night"
 actions = [{ skill = "wisp_flicker", weight = 3 }, { skill = "wisp_glare", weight = 1 }, { skill = "attack", weight = 1 }]
 drops = [{ item = "lantern_dew", chance = 0.15 }]
 species = "Spirit"
@@ -218,3 +218,55 @@ species = "Spirit"
 habitat = "The Archive's reading rooms"
 diet = "Unread words"
 description = "Spilled ink that stood up, grew too many eyes and started reading. Inklings are what happens to a library nobody visits. They hate light."
+
+[[enemy]]
+id = "hushmoth"
+name = "Hushmoth"
+sprite = "hushmoth"
+level = 3
+hp = 20
+mp = 16
+attack = 8
+defense = 5
+magic = 10
+spirit = 8
+speed = 12
+luck = 6
+xp = 11
+gold = 9
+weak = ["fire"]
+resist = ["wind"]
+behavior = "support"
+time = "night"
+actions = [{ skill = "dust_veil", weight = 2 }, { skill = "wing_buffet", weight = 2 }, { skill = "attack", weight = 1 }]
+drops = [{ item = "herb", chance = 0.15 }, { item = "lantern_dew", chance = 0.08 }]
+species = "Insect"
+habitat = "The Vale after dark, the heath, the hollow wood"
+diet = "Lamplight, and the dust of old curtains"
+description = "A grey-lilac moth as big as a cat, furred all over, with two marks on its wings like lit windows. It flies to any light, and where it has been nobody can find their voice."
+
+[[enemy]]
+id = "strawjack"
+name = "Strawjack"
+sprite = "strawjack"
+level = 2
+hp = 20
+attack = 11
+defense = 4
+magic = 4
+spirit = 3
+speed = 5
+luck = 4
+xp = 7
+gold = 8
+weak = ["fire"]
+resist = ["earth"]
+behavior = "opportunistic"
+time = "day"
+actions = [{ skill = "attack", weight = 2 }, { skill = "straw_flail", weight = 2 }, { skill = "crow_call", weight = 1 }]
+drops = [{ item = "herb", chance = 0.2 }, { item = "smoke_pouch", chance = 0.05 }]
+species = "Construct"
+habitat = "The fields of the Vale, by day"
+diet = "None, though the crow eats well"
+description = "A scarecrow with a sack for a head that got tired of standing still. The crow on its shoulder seems to be the one giving orders."
+
