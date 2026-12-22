@@ -12,6 +12,19 @@
 id = "intro"
 start = "a"
 
+# A new game opens on black, to settle in: two seconds of nothing, then these lines near the
+# top, coming up and going again, then the first frame comes out of black and only then do its
+# words begin. Any key or a click goes straight to the first frame. The first line is the
+# stone on the cliff (scene "grave"), word for word.
+[scene.prelude]
+lines = ["The sea keeps what it takes.", "So says Gran, and so says the stone on the cliff."]
+black_ms = 2000
+text_in_ms = 1000
+text_ms = 3000
+text_out_ms = 1000
+after_ms = 500
+rise_ms = 1500
+
 [scene.nodes.a]
 frame = "st1_birth"
 say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
