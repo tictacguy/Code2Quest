@@ -292,3 +292,63 @@ id = "bark_mend"
 name = "Corteccia nuova"
 description = "Nuova corteccia cresce sulla ferita, ed è come se non ci fosse mai stata."
 verb = "{user} resta immobile mentre nuova corteccia chiude le sue ferite."
+
+[[skill]]
+id = "dust_veil"
+name = "Velo di polvere"
+description = "Una nuvola di polvere grigia delle ali che secca la gola."
+verb = "{user} sbatte le ali e l'aria si riempie di polvere grigia..."
+
+[[skill]]
+id = "wing_buffet"
+name = "Colpo d'ala"
+description = "Un colpo d'ali morbido ma pesante."
+verb = "{user} colpisce {target} con le ali!"
+
+[[skill]]
+id = "bog_bite"
+name = "Morso di torba"
+description = "Un morso pieno di acqua nera di torba."
+verb = "{user} affonda i denti neri di torba in {target}!"
+
+[[skill]]
+id = "straw_flail"
+name = "Braccia di paglia"
+description = "Braccia di paglia che girano e girano."
+verb = "{user} fa mulinare le braccia di paglia contro {target}!"
+
+[[skill]]
+id = "crow_call"
+name = "Richiamo del corvo"
+description = "Il corvo sulla sua spalla punta agli occhi."
+verb = "Il corvo di {user} sbatte le ali in faccia a {target}!"
+
+[[skill]]
+id = "spark_strike"
+name = "Colpo di scintille"
+description = "Piastre di selce che sbattono e fanno scintille."
+verb = "{user} sfrega il dorso di selce e copre {target} di scintille!"
+
+[[skill]]
+id = "stoop_strike"
+name = "Picchiata"
+description = "Una discesa dall'alto, artigli in avanti."
+verb = "{user} chiude le ali e piomba su {target}!"
+
+[[skill]]
+id = "updraft"
+name = "Corrente ascensionale"
+description = "Ali che tirano giù il vento delle rupi."
+verb = "{user} abbatte il vento delle rupi sul gruppo!"
+
+[[skill]]
+id = "pot_hurl"
+name = "Pioggia di pentole"
+description = "Tutte le pentole a portata, tirate insieme."
+verb = "{user} scaglia pentole, padelle e un mestolo contro tutti!"
+
+[[skill]]
+id = "codex_storm"
+name = "Tempesta del codice"
+description = "Ogni parola scritta nella sala si accende e colpisce."
+verb = "Le parole su ogni tavola divampano attorno a {user}!"
