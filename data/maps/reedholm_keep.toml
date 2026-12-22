@@ -1,0 +1,171 @@
+# Reedholm's keep, inside: one map from the gate to the king's hall (plan v3, approved).
+# Grey stone below and dark timber above. A long axis runs from the door in the south wall up
+# through the great hall, under an arch into the gallery, and through the king's double door
+# into the king's hall at the north end, whose tall windows look on the lake. Off the great hall
+# open the kitchen (and the pantry behind it), the guardroom and the steward's study; off the
+# gallery, the family's chamber and the servants' quarters. Every seat is a bench joined to its
+# table, nothing stands before a window or a door, and the axis stays clear.
+# Placeholders stand in for the keep's own pieces until they are drawn (c2q-art/keep-hall).
+
+id = "reedholm_keep"
+name = "Reedholm Keep"
+kind = "interior"
+region = "Thornwick Vale"
+place = "reedholm"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
+
+grid = '''
+#############################
+###o##o##o#B##b##B#o##o##o###
+#k..LM.qQ...................#
+#...........[-T-]...........#
+#..........i.123.i..........#
+#j...........456.......hth..#
+#j...........456.......hth..#
+#............456.......hth..#
+#y...........456.......hth..#
+#y...........456.......hth..#
+#............789............#
+##########B##DDD##B##########
+#z,z,z,a#....123....#z,z,z,z#
+#,,,,,,,#....456....#,,,,,,,#
+#,,,,,,,#....456....#,,,,,,,#
+#,,,,,,,d....456....d,,,,,,,#
+#,,,,,,,#....456....#,,,,,,,#
+#,,,,,,,#....456....#,,,,,,,#
+#c,,,,,,#....789....#,c,,,c,#
+##&#CC####&#B...B#&###AA#####
+#......p#....123....#.....R.#
+#.......#....456....#.......#
+#.......d....456....d.......#
+#..wW...#hth.456.hth#...hh..#
+#.......#hth.456.hth#...lm..#
+#.......#hth.456.hth#...hh..#
+#r......#hth.456.hth#.......#
+#rx.....#hth.456.hth#.....zz#
+#PP#+#PP#hth.456.hth#########
+#.......#hth.456.hth#,SS,,,c#
+#.......#hth.456.hth#,,,,,,,#
+#......K#....456....d,,,,e,,#
+#.......#....456....#,,,,,,,#
+#r.....s#....456....#,,,,,,,#
+#rx...ks#....789....#,,,,,,z#
+##############_##############
+'''
+
+[legend]
+"#" = "wall_stone"
+"." = "floor_stone"
+"," = "floor_wood"
+"_" = "rug"
+"o" = "window_timber_in"
+"B" = "banner_lake"
+"b" = "banner_lake_b"
+"D" = "door"
+"d" = "floor_stone"
+"+" = "door"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"[" = "dais_l"
+"-" = "dais_c"
+"]" = "dais_r"
+"T" = "throne"
+"i" = "torch"
+"h" = "bench"
+"t" = "table"
+"k" = "basket"
+"L" = "workbench_l"
+"M" = "workbench_r"
+"q" = "long_chest_l"
+"Q" = "long_chest_r"
+"j" = "bench_side_r"
+"y" = "side_shelf_l"
+"&" = "hearth"
+"C" = "shelf_crockery"
+"w" = "workbench_l"
+"W" = "workbench_r"
+"p" = "pot_old"
+"r" = "barrel"
+"x" = "crate"
+"P" = "shelf_pantry"
+"s" = "sacks"
+"K" = "keg_rack"
+"A" = "wall_weapons"
+"R" = "weapon_rack"
+"l" = "inn_table_l"
+"m" = "inn_table_r"
+"z" = "bed"
+"S" = "bookshelf"
+"e" = "desk"
+"c" = "blanket_chest"
+"a" = "wardrobe"
+
+# Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
+# them to bed in this map; the guards at the king's door keep the night watch.
+[[npcs]]
+npc = "ysmay"
+at = [16, 5]
+
+[[npcs]]
+npc = "keep_door_guard_a"
+at = [12, 12]
+facing = "down"
+
+[[npcs]]
+npc = "keep_door_guard_b"
+at = [16, 12]
+facing = "down"
+
+[[npcs]]
+npc = "inga"
+at = [14, 15]
+wander = 2
+
+[[npcs]]
+npc = "maren"
+at = [4, 16]
+wander = 1
+
+[[npcs]]
+npc = "helka"
+at = [4, 3]
+facing = "up"
+
+[[npcs]]
+npc = "tova"
+at = [11, 32]
+wander = 1
+
+[[npcs]]
+npc = "sigrun"
+at = [3, 22]
+facing = "down"
+
+[[npcs]]
+npc = "edde"
+at = [6, 25]
+wander = 1
+
+[[npcs]]
+npc = "ketil"
+at = [23, 24]
+facing = "right"
+
+[[npcs]]
+npc = "arvo"
+at = [24, 31]
+facing = "right"
+
+[[npcs]]
+npc = "gerd"
+at = [2, 6]
+facing = "up"
+when = ["!time:night"]

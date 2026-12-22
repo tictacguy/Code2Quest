@@ -27,6 +27,10 @@ knows = [
   "The stone in the crown went dark that same night.",
   "In his last weeks the king went down to the lake every evening, at dusk.",
 ]
+# By day she stands beside the empty throne in the king's hall (data/maps/reedholm_keep.toml):
+# she rules in mourning and does not sit in her father's seat. At night she sleeps in the
+# family's chamber.
+schedule = [{ time = "night", map = "reedholm_keep", at = [1, 12], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:mirrorwake_found", "flag:ysmay_trust"], node = "shrine_trust" },
   { when = ["flag:mirrorwake_found"], node = "shrine" },
@@ -660,4 +664,184 @@ talk = [{ node = "first" }]
 say = [
   ["Thirty years I've fished off this walk. My weight used to hit the bottom. This year it just hangs there."],
   ["The water's never been this high. When it drops, mind, we'll see a thing or two."],
+]
+
+# --- Inside the keep ------------------------------------------------------------------------
+# The household of the keep (data/maps/reedholm_keep.toml): by day where the map puts them, at
+# night in bed in the family's chamber or the servants' quarters. The two guards at the king's
+# door keep the night watch. Gerd only comes by day, to wait on the princess. Sprites are
+# stand-ins until the keep's own people are drawn.
+
+[[npc]]
+id = "keep_door_guard_a"
+name = "Guard of the King's Door"
+sprite = "reedholm_guard"
+species = "Human"
+age = 27
+occupation = "Guard at the door of the king's hall"
+faction = "reedholm"
+personality = { courage = 0.7, loyalty = 0.9, caution = 0.6 }
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["The princess hears petitions by day. Keep your voice low in there. She does."]]
+
+[[npc]]
+id = "keep_door_guard_b"
+name = "Guard of the King's Door"
+sprite = "reedholm_guard"
+species = "Human"
+age = 38
+occupation = "Guard at the door of the king's hall"
+faction = "reedholm"
+personality = { courage = 0.6, loyalty = 0.9, compassion = 0.6 }
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["Stand straight, they told us. The king never cared how we stood. He cared whether we'd eaten."]]
+
+[[npc]]
+id = "inga"
+name = "Inga"
+sprite = "villager_f_b"
+species = "Human"
+age = 19
+occupation = "Maid of the keep"
+faction = "reedholm"
+personality = { sociability = 0.7, curiosity = 0.6, caution = 0.4 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [25, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["Mind the wet floor. The lake gets into everything here, even the stones."]]
+
+[[npc]]
+id = "maren"
+name = "Maren"
+sprite = "villager_f_c"
+species = "Human"
+age = 26
+occupation = "Lady-in-waiting and cousin to the princess"
+faction = "reedholm"
+personality = { compassion = 0.8, loyalty = 0.9, honesty = 0.8, sociability = 0.5 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [3, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Ysmay listens more than she lets on. Tell her the truth and she'll remember it."],
+  ["She still sets out her father's cup at supper. Nobody has the heart to clear it."],
+]
+
+[[npc]]
+id = "helka"
+name = "Dame Helka"
+sprite = "lakefolk_elder"
+species = "Human"
+age = 67
+occupation = "Lady of the court, who weaves the keep's banners"
+faction = "reedholm"
+personality = { compassion = 0.6, honesty = 0.9, caution = 0.7 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [5, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["I've woven banners for three kings' feasts and one king's burial. The thread is the same. The hands get slower."]]
+
+[[npc]]
+id = "tova"
+name = "Tova"
+sprite = "villager_f"
+species = "Human"
+age = 27
+occupation = "Serving woman of the keep"
+faction = "reedholm"
+personality = { sociability = 0.6, honesty = 0.8, ambition = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["Plates to the hall, cups to the guards, and nothing to the king's hall. Nobody has eaten in there since the green light."]]
+
+[[npc]]
+id = "sigrun"
+name = "Sigrun"
+sprite = "lakefolk_vendor"
+species = "Human"
+age = 48
+occupation = "Cook of the keep"
+faction = "reedholm"
+personality = { courage = 0.6, honesty = 0.9, sociability = 0.4, aggression = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [21, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Out of my kitchen, unless you've come to stir. Eel stew doesn't watch itself."],
+  ["The king ate at the long table with the boatmen. The princess eats alone now. I send her the same bowl every night."],
+]
+
+[[npc]]
+id = "edde"
+name = "Edde"
+sprite = "child_c"
+species = "Human"
+age = 13
+occupation = "Kitchen boy"
+faction = "reedholm"
+personality = { curiosity = 0.8, sociability = 0.6, caution = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [23, 12], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["I've scrubbed that pot four times. Sigrun says it's still got yesterday in it."]]
+
+[[npc]]
+id = "ketil"
+name = "Ketil"
+sprite = "guard"
+species = "Human"
+age = 31
+occupation = "Guard of the keep, off watch"
+faction = "reedholm"
+personality = { sociability = 0.7, courage = 0.6, caution = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 27], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["Dice? No? Then go and bother the captain. He's outside, glaring at the pier."]]
+
+[[npc]]
+id = "arvo"
+name = "Arvo"
+sprite = "villager_m_c"
+species = "Human"
+age = 56
+occupation = "Steward of the keep"
+faction = "reedholm"
+personality = { honesty = 0.9, loyalty = 0.9, caution = 0.8, sociability = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 34], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Wipe your boots. The princess keeps her father's hours, and I keep his house."],
+  ["Forty-one keys on this ring, and I know every lock. The cellar one sticks when the lake is high."],
+]
+
+[[npc]]
+id = "gerd"
+name = "Gerd"
+sprite = "lakefolk_boatman"
+species = "Human"
+age = 44
+occupation = "Reed-cutter, waiting to be heard"
+faction = "reedholm"
+personality = { courage = 0.5, honesty = 0.8, sociability = 0.5 }
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Third morning I've waited. She hears everyone. She just hears them slowly."],
+  ["The reed beds by the race are flooded again. Somebody has to tell the princess, and it's always me."],
 ]
