@@ -5,6 +5,7 @@ id = "reedholm_store"
 name = "The Keep's Store"
 kind = "interior"
 region = "Thornwick Vale"
+place = "reedholm"
 music = "town"
 exit = { at = [0, 0], to = "reedholm_hall", pos = [13, 2] }
 

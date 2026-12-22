@@ -20,6 +20,7 @@ id = "reedholm"
 name = "Reedholm"
 kind = "town"
 region = "Thornwick Vale"
+place = "reedholm"
 music = "town"
 exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 

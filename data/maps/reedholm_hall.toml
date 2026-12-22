@@ -8,6 +8,7 @@ id = "reedholm_hall"
 name = "The King's Hall"
 kind = "interior"
 region = "Thornwick Vale"
+place = "reedholm"
 music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
