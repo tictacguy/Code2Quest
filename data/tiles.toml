@@ -6213,3 +6213,23 @@ frames = ["d0", "d1"]
 ticks = [14, 12]
 night = ["n0", "n1", "n2"]
 night_ticks = [9, 8, 10]
+
+[[tile]]
+id = "keep_pillar"
+sprite = "keep_pillar"
+walk = false
+encounter = 0
+glyph = "I"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_pillar_b"
+sprite = "keep_pillar_b"
+walk = false
+encounter = 0
+glyph = "I"
+color = "oak"
+tall = true
+layer = "object"
