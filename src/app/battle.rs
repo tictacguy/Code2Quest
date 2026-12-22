@@ -87,6 +87,12 @@ pub struct BattleUi {
     fading: Vec<(usize, u32)>,
     shown_hp: Vec<i32>,
     shown_mp: Vec<i32>,
+    /// The art and name each unit shows: a boss keeps its old ones while the events before
+    /// its change play back.
+    shown_sprite: Vec<String>,
+    shown_name: Vec<String>,
+    /// A boss changing form: who, for how long so far, and into what art.
+    changing: Option<(usize, u32, String)>,
     shake: u32,
     result: Vec<String>,
     age: u64,
@@ -176,6 +182,9 @@ impl BattleUi {
         let mut ui = BattleUi {
             shown_hp: b.units.iter().map(|u| u.hp).collect(),
             shown_mp: b.units.iter().map(|u| u.mp).collect(),
+            shown_sprite: b.units.iter().map(|u| u.sprite.clone()).collect(),
+            shown_name: b.units.iter().map(|u| u.name.clone()).collect(),
+            changing: None,
             gone: vec![false; n],
             b,
             scene,
@@ -202,6 +211,9 @@ impl BattleUi {
             said_choosing: None,
         };
         ui.say(intro);
+        if let Some(rare) = defs.iter().find(|d| d.rare_of.is_some()) {
+            ui.say(trf("A rare {name} appears!", &[("name", &rare.name)]));
+        }
         Some(ui)
     }
 
@@ -216,7 +228,7 @@ impl BattleUi {
     }
 
     fn name(&self, i: usize) -> String {
-        self.b.units[i].name.clone()
+        self.shown_name[i].clone()
     }
 
     fn begin_round(&mut self, content: &crate::content::Content) {
@@ -553,6 +565,15 @@ impl BattleUi {
             f.1 = f.1.saturating_sub(1);
         }
         self.flash.retain(|f| f.1 > 0);
+        if let Some((i, age, sprite)) = &mut self.changing {
+            *age += 1;
+            if *age >= transform_steps(&app.ctx.art, sprite) * TRANSFORM_TICKS {
+                let (i, sprite) = (*i, sprite.clone());
+                self.shown_sprite[i] = sprite;
+                self.flash.push((i, 12));
+                self.changing = None;
+            }
+        }
         for p in &mut self.popups {
             p.age += 1;
         }
@@ -770,13 +791,51 @@ impl BattleUi {
             Ev::Fled => self.say(tr("You slip away!")),
             Ev::EscapeFailed => self.say(tr("There's no way out yet!")),
             Ev::Won | Ev::Lost => self.wait = 4,
+            Ev::Transform {
+                target,
+                form,
+                hp,
+                sprite,
+                name,
+                say,
+            } => {
+                self.shown_hp[target] = hp;
+                if let Some(line) = say {
+                    self.say(line);
+                }
+                let old = self.name(target);
+                self.say(if name == old {
+                    trf("{name} changes form!", &[("name", &old)])
+                } else {
+                    trf("{old} becomes {name}!", &[("old", &old), ("name", &name)])
+                });
+                self.shown_name[target] = name;
+                if let Some(s) = app.session.as_mut() {
+                    let e =
+                        s.g.bestiary
+                            .entry(self.b.units[target].id.clone())
+                            .or_default();
+                    e.forms = e.forms.max(form);
+                }
+                let steps = transform_steps(&app.ctx.art, &sprite);
+                if effects && steps > 0 {
+                    self.wait = steps * TRANSFORM_TICKS + 12;
+                    self.changing = Some((target, 0, sprite));
+                } else {
+                    self.shown_sprite[target] = sprite;
+                    self.flash.push((target, 12));
+                }
+            }
         }
     }
 
     fn end_of_events(&mut self, app: &mut App) {
+        self.changing = None;
         for (i, u) in self.b.units.iter().enumerate() {
             self.shown_hp[i] = u.hp;
             self.shown_mp[i] = u.mp;
+            self.shown_sprite[i].clone_from(&u.sprite);
+            self.shown_name[i].clone_from(&u.name);
             if u.side == Side::Enemy && !u.alive() && !self.fading.iter().any(|f| f.0 == i) {
                 self.gone[i] = true;
             }
@@ -1054,7 +1113,7 @@ impl BattleUi {
     fn places(&self, app: &App, v: &View, b: &Boxes) -> Vec<(i32, i32, i32, i32)> {
         let art = &app.ctx.art;
         let size = |i: usize, or: (i32, i32)| {
-            art.sprite(&self.b.units[i].sprite)
+            art.sprite(&self.shown_sprite[i])
                 .map_or(or, |s| (s.width as i32, s.height as i32))
         };
         let mut out = vec![(0, 0, 0, 0); self.b.units.len()];
@@ -1083,8 +1142,9 @@ impl BattleUi {
         };
         for (&i, &w) in line.iter().zip(&widths) {
             let (_, h) = size(i, (32, 32));
+            // A boss taller than 96 stands nearer still, its head clear of the banner.
             let feet = if Some(i) == boss {
-                BOSS_FEET
+                BOSS_FEET.max(BOSS_TOP + h)
             } else {
                 ENEMY_FEET
             };
@@ -1205,7 +1265,9 @@ impl BattleUi {
         order.sort_by_key(|&i| pos[i].1 + pos[i].3);
         for i in order {
             let u = &self.b.units[i];
-            let Some(sp) = art.sprite(&u.sprite) else {
+            let change = self.changing.as_ref().filter(|c| c.0 == i);
+            let shown = change.map_or(&self.shown_sprite[i], |c| &c.2);
+            let Some(sp) = art.sprite(shown) else {
                 continue;
             };
             let (mut x, mut y, w, h) = at(pos[i]);
@@ -1218,7 +1280,9 @@ impl BattleUi {
                 // Art with more frames (the bosses) recoils when struck, swings in two steps,
                 // and shows its last stand below 35% of its health.
                 let struck = self.flash.iter().any(|f| f.0 == i);
-                if struck && has("hit") {
+                if let Some(c) = change {
+                    format!("transform_{}", c.1 / TRANSFORM_TICKS)
+                } else if struck && has("hit") {
                     "hit".into()
                 } else if acting && has("act_0") && has("act_1") {
                     format!("act_{}", (self.age / 8) % 2)
@@ -1501,6 +1565,9 @@ const STAGE_H: i32 = 216;
 /// Where the enemies stand (their feet), a boss a little nearer, and the party in front.
 const ENEMY_FEET: i32 = 120;
 const BOSS_FEET: i32 = 138;
+/// The highest a boss's head may reach: room for the banner and the marker over it. A 96
+/// pixel boss stands at BOSS_FEET; a 128 one comes nearer to keep its head here.
+const BOSS_TOP: i32 = 28;
 const PARTY_FEET: i32 = 192;
 /// Space between enemies side by side.
 const ENEMY_GAP: i32 = 14;
@@ -1618,6 +1685,18 @@ impl View {
     fn seen(&self) -> (i32, i32, i32, i32) {
         self.stage(self.area)
     }
+}
+
+/// How long each frame of a boss's change shows, in ticks.
+const TRANSFORM_TICKS: u32 = 5;
+
+/// How many frames a boss's change has in its new art: `transform_0`, `transform_1`, …
+fn transform_steps(art: &crate::render::Art, sprite: &str) -> u32 {
+    art.sprite(sprite).map_or(0, |sp| {
+        (0..)
+            .take_while(|i| sp.frame(&format!("transform_{i}")).is_some())
+            .count() as u32
+    })
 }
 
 /// A face for the turn order, 16 pixels square: the head and shoulders of a party member
@@ -1876,16 +1955,57 @@ mod tests {
         }
     }
 
+    /// Give the boss of a battle test art `side` pixels square, as if it were drawn so.
+    fn boss_art(app: &mut App, b: &mut BattleUi, side: usize) {
+        let name = format!("zz_boss_{side}");
+        let mut text = format!("sprite {name}\nsize {side} {side}\n");
+        for f in ["idle_0", "idle_1"] {
+            text.push_str(&format!("frame {f}\n"));
+            text.push_str(&format!("{}\n", "K".repeat(side)).repeat(side));
+        }
+        let palette = app.ctx.art.palette.clone();
+        app.ctx
+            .art
+            .sprites
+            .add_file("test", &text, &palette)
+            .unwrap();
+        let boss = b.b.side(Side::Enemy)[0];
+        b.b.units[boss].sprite.clone_from(&name);
+        b.shown_sprite[boss] = name;
+    }
+
     #[test]
     fn a_boss_stands_in_the_middle_larger_with_its_followers_at_their_size() {
-        let (mut app, b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
+        // Today's bosses are 96 pixels square; they may come at 128.
+        for side in [96, 128] {
+            let (mut app, mut b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
+            if side != 96 {
+                boss_art(&mut app, &mut b, side);
+            }
+            a_boss_in_the_middle(&mut app, &b, side as i32);
+        }
+    }
+
+    fn a_boss_in_the_middle(app: &mut App, b: &BattleUi, side: i32) {
         for screen in SCREENS {
-            let v = view(&mut app, screen);
-            let pos = b.places(&app, &v, &b.boxes(&app, &v));
+            let v = view(app, screen);
+            let pos = b.places(app, &v, &b.boxes(app, &v));
             let enemies = b.b.side(Side::Enemy);
             let boss = pos[enemies[0]];
-            assert_eq!((boss.2, boss.3), (96, 96), "the boss at its own size");
+            assert_eq!((boss.2, boss.3), (side, side), "the boss at its own size");
             assert_eq!(boss.0 + boss.2 / 2, STAGE_W / 2, "in the middle");
+            if side == 96 {
+                assert_eq!(boss.1 + boss.3, BOSS_FEET, "where it always stood");
+            } else {
+                assert_eq!(boss.1, BOSS_TOP, "its head clear of the banner");
+            }
+            let party_top =
+                b.b.side(Side::Party)
+                    .iter()
+                    .map(|&i| pos[i].1)
+                    .min()
+                    .unwrap();
+            assert!(boss.1 + boss.3 < party_top, "behind the party, not over it");
             let (a, c) = (pos[enemies[1]], pos[enemies[2]]);
             for m in [a, c] {
                 assert_eq!((m.2, m.3), (32, 32), "followers at their own size");
@@ -1922,14 +2042,24 @@ mod tests {
 
     #[test]
     fn nothing_over_the_scene_covers_the_enemies_or_the_party() {
-        let fights: [&[&str]; 4] = [
-            &["gnawer", "gnawer", "gnawer"],
-            &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
-            &["mudscrap_king", "mudscrap", "mudscrap"],
-            &["rootmother"],
+        // The fights, and the side of the boss's art when it is not its own (a boss drawn at
+        // 128 pixels).
+        let fights: [(&[&str], usize); 6] = [
+            (&["gnawer", "gnawer", "gnawer"], 0),
+            (
+                &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
+                0,
+            ),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 0),
+            (&["rootmother"], 0),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 128),
+            (&["rootmother"], 128),
         ];
-        for foes in fights {
+        for (foes, side) in fights {
             let (mut app, mut b) = battle(foes, 12);
+            if side > 0 {
+                boss_art(&mut app, &mut b, side);
+            }
             b.begin_round(&app.ctx.content);
             let actor = b.actor().unwrap();
             let skills = b.b.units[actor].skills.clone();
@@ -2133,5 +2263,87 @@ mod tests {
             faces.iter().any(|f| f.1 == Face::Next),
             "then the next round"
         );
+    }
+
+    /// A boss's new art: its own size, with `steps` frames of change.
+    fn new_form(app: &mut App, name: &str, (w, h): (usize, usize), steps: u32) {
+        let mut text = format!("sprite {name}\nsize {w} {h}\n");
+        let frames = ["idle_0", "idle_1", "act", "hit"]
+            .map(String::from)
+            .into_iter()
+            .chain((0..steps).map(|i| format!("transform_{i}")));
+        for f in frames {
+            text.push_str(&format!("frame {f}\n"));
+            text.push_str(&format!("{}\n", "K".repeat(w)).repeat(h));
+        }
+        let palette = app.ctx.art.palette.clone();
+        app.ctx
+            .art
+            .sprites
+            .add_file("test", &text, &palette)
+            .unwrap();
+    }
+
+    #[test]
+    fn a_boss_plays_its_change_then_shows_its_new_form() {
+        for (steps, effects) in [(4, true), (0, true), (4, false)] {
+            let (mut app, mut b) = battle(&["mudscrap_king"], 12);
+            app.ctx.settings.effects = effects;
+            let boss = b.b.side(Side::Enemy)[0];
+            let old = b.b.units[boss].sprite.clone();
+            let (w, h) = {
+                let sp = app.ctx.art.sprite(&old).unwrap();
+                (sp.width, sp.height)
+            };
+            new_form(&mut app, "zz_king_p2", (w, h), steps);
+            // The battle has moved on already; the screen catches up event by event.
+            b.b.units[boss].sprite = "zz_king_p2".into();
+            b.b.units[boss].name = "Skarrow Unbound".into();
+            b.b.units[boss].hp = 90;
+            let event = Ev::Transform {
+                target: boss,
+                form: 1,
+                hp: 90,
+                sprite: "zz_king_p2".into(),
+                name: "Skarrow Unbound".into(),
+                say: Some("Enough!".into()),
+            };
+            b.events = vec![event].into();
+            b.phase = Phase::Play;
+            b.wait = 0;
+            b.tick(&mut app);
+            let at = format!("{steps} frames, effects {effects}");
+            assert_eq!(b.shown_hp[boss], 90, "{at}");
+            assert!(b.log.iter().any(|l| l == "Enough!"), "{at}");
+            assert!(
+                b.log
+                    .iter()
+                    .any(|l| l == "Skarrow becomes Skarrow Unbound!"),
+                "{at}: {:?}",
+                b.log
+            );
+            assert_eq!(
+                app.session.as_ref().unwrap().g.bestiary["mudscrap_king"].forms,
+                1,
+                "{at}: the bestiary knows its second form"
+            );
+            if steps == 0 || !effects {
+                assert_eq!(b.shown_sprite[boss], "zz_king_p2", "{at}: at once");
+                continue;
+            }
+            // Its old art stays while the change plays, a frame every few ticks.
+            assert_eq!(b.shown_sprite[boss], old, "{at}");
+            for _ in 1..steps * TRANSFORM_TICKS {
+                assert!(b.changing.is_some(), "{at}");
+                b.tick(&mut app);
+            }
+            b.tick(&mut app);
+            assert!(b.changing.is_none(), "{at}");
+            assert_eq!(b.shown_sprite[boss], "zz_king_p2", "{at}");
+            assert!(
+                b.flash.iter().any(|f| f.0 == boss),
+                "{at}: a flash as it ends"
+            );
+        }
     }
 }

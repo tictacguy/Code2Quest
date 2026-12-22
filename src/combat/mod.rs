@@ -5,8 +5,8 @@ pub mod adapt;
 pub mod ai;
 
 use crate::content::{
-    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, ItemKind, SkillDef,
-    SkillKind, Status, Target,
+    Behavior, BuffStat, Content, Drop, Element, EnemyAction, EnemyDef, EnemyPhase, ItemKind,
+    SkillDef, SkillKind, Status, Target,
 };
 use crate::game::Character;
 use crate::lang::{tr, trf};
@@ -60,6 +60,12 @@ pub struct Unit {
     pub drops: Vec<Drop>,
     pub steal: Option<String>,
     pub fled: bool,
+    /// A boss's forms still to come, the next first.
+    pub phases: Vec<EnemyPhase>,
+    /// How many times it has changed form (0: its first).
+    pub form: u32,
+    /// Actions a round in its current form, once it has changed (see `actions_this_round`).
+    pub actions_per_round: u32,
 }
 
 impl Unit {
@@ -71,6 +77,24 @@ impl Unit {
     }
     pub fn stage(&self, s: BuffStat) -> i32 {
         self.stages.get(&s).map(|v| v.0).unwrap_or(0)
+    }
+
+    /// Whether it has a form still to come, so a blow can bring it down to 1 HP but no
+    /// further.
+    pub fn changes_later(&self) -> bool {
+        self.side == Side::Enemy && !self.phases.is_empty()
+    }
+
+    /// How many actions it takes this round. A boss with forms takes what its form says; one
+    /// without them acts twice below 40% of its health.
+    fn actions_this_round(&self) -> u32 {
+        if self.form > 0 || !self.phases.is_empty() {
+            self.actions_per_round
+        } else if self.boss && self.hp * 10 < self.max_hp * 4 {
+            2
+        } else {
+            1
+        }
     }
 
     pub fn from_character(c: &Character, content: &Content, runes: &BTreeSet<String>) -> Unit {
@@ -128,6 +152,9 @@ impl Unit {
             drops: Vec::new(),
             steal: None,
             fled: false,
+            phases: Vec::new(),
+            form: 0,
+            actions_per_round: 1,
         }
     }
 
@@ -171,6 +198,9 @@ impl Unit {
             drops: e.drops.clone(),
             steal: e.steal.clone(),
             fled: false,
+            phases: e.phases.clone(),
+            form: 0,
+            actions_per_round: 1,
         }
     }
 }
@@ -244,6 +274,16 @@ pub enum Ev {
         target: usize,
     },
     Note(String),
+    /// A boss changes into its next form (`form` from 1) with `hp` left: play its change,
+    /// then show `sprite` under `name`.
+    Transform {
+        target: usize,
+        form: u32,
+        hp: i32,
+        sprite: String,
+        name: String,
+        say: Option<String>,
+    },
     /// An enemy ran off on its own.
     RanAway {
         actor: usize,
@@ -453,7 +493,8 @@ impl Battle {
             amount = (f64::from(amount) * 0.5).round() as i32;
         }
         let t = &mut self.units[target];
-        t.hp = (t.hp - amount).max(0);
+        let floor = i32::from(t.changes_later());
+        t.hp = (t.hp - amount).max(floor);
         ev.push(Ev::Damage {
             target,
             amount,
@@ -650,13 +691,7 @@ impl Battle {
                     .map(|(_, c)| vec![c.clone()])
                     .unwrap_or_default()
             } else {
-                let n = if self.units[actor].boss
-                    && self.units[actor].hp * 10 < self.units[actor].max_hp * 4
-                {
-                    2
-                } else {
-                    1
-                };
+                let n = self.units[actor].actions_this_round();
                 (0..n).map(|_| ai::choose(self, actor, content)).collect()
             };
             for cmd in actions {
@@ -664,17 +699,88 @@ impl Battle {
                     break;
                 }
                 self.perform(actor, &cmd, content, inventory, &mut ev);
+                self.change_forms(&mut ev);
                 self.check_end(&mut ev);
             }
         }
         if self.outcome.is_none() {
             self.end_of_round(content, &mut ev);
+            self.change_forms(&mut ev);
             self.check_end(&mut ev);
         }
         if self.outcome.is_none() {
             self.roll();
         }
         ev
+    }
+
+    /// Bosses whose health fell below their next form's mark change into it, one form at a
+    /// time: a blow past two marks brings the second at the next look, after the next
+    /// action. Changing sheds statuses and stat changes, and takes the form's numbers.
+    fn change_forms(&mut self, ev: &mut Vec<Ev>) {
+        for i in 0..self.units.len() {
+            let u = &self.units[i];
+            let due = u.alive()
+                && u.phases
+                    .first()
+                    .is_some_and(|p| f64::from(u.hp) < p.below * f64::from(u.max_hp) || u.hp <= 1);
+            if !due {
+                continue;
+            }
+            let u = &mut self.units[i];
+            let p = u.phases.remove(0);
+            u.form += 1;
+            u.sprite = p.sprite.clone();
+            if let Some(n) = &p.name {
+                u.name = n.clone();
+            }
+            if !p.actions.is_empty() {
+                u.actions = p.actions.clone();
+            }
+            u.actions_per_round = p.actions_per_round;
+            for (stat, v) in [
+                (&mut u.attack, p.attack),
+                (&mut u.defense, p.defense),
+                (&mut u.magic, p.magic),
+                (&mut u.spirit, p.spirit),
+                (&mut u.speed, p.speed),
+            ] {
+                if let Some(v) = v {
+                    *stat = v;
+                }
+            }
+            for (list, v) in [
+                (&mut u.weak, &p.weak),
+                (&mut u.resist, &p.resist),
+                (&mut u.immune, &p.immune),
+            ] {
+                if let Some(v) = v {
+                    *list = v.clone();
+                }
+            }
+            if p.attack_element.is_some() {
+                u.attack_element = p.attack_element;
+            }
+            u.statuses.clear();
+            u.stages.clear();
+            ev.push(Ev::Transform {
+                target: i,
+                form: u.form,
+                hp: u.hp,
+                sprite: u.sprite.clone(),
+                name: u.name.clone(),
+                say: p.say.clone(),
+            });
+            let heal = ((f64::from(u.max_hp) * p.heal).round() as i32).min(u.max_hp - u.hp);
+            if heal > 0 {
+                u.hp += heal;
+                ev.push(Ev::Heal {
+                    target: i,
+                    amount: heal,
+                    mp: false,
+                });
+            }
+        }
     }
 
     fn check_end(&mut self, ev: &mut Vec<Ev>) {

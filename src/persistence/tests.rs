@@ -310,3 +310,29 @@ fn write_fixture() {
     std::fs::create_dir_all("tests/fixtures").unwrap();
     std::fs::write(path, out).unwrap();
 }
+
+#[test]
+fn a_bestiary_saved_before_boss_forms_still_loads() {
+    // A bestiary entry as saves wrote it before bosses had later forms.
+    let store = v1_store();
+    store
+        .conn()
+        .execute(
+            "INSERT INTO bestiary (slot, enemy, data) VALUES (1, 'mudscrap_king', ?1)",
+            [r#"{"seen":2,"defeated":1,"weaknesses":["water"],"resistances":[],"first_seen":90,"regions":["warren"]}"#],
+        )
+        .unwrap();
+    let g = store.load(1).unwrap().unwrap();
+    let e = &g.bestiary["mudscrap_king"];
+    assert_eq!((e.seen, e.defeated, e.forms), (2, 1, 0));
+    assert!(e.weaknesses.contains(&crate::content::Element::Water));
+    // And it is saved again with what has been seen since.
+    let mut g = g;
+    g.bestiary.get_mut("mudscrap_king").unwrap().forms = 1;
+    let mut store = Store::memory().unwrap();
+    store.save(1, &g, "Warren").unwrap();
+    assert_eq!(
+        store.load(1).unwrap().unwrap().bestiary["mudscrap_king"].forms,
+        1
+    );
+}

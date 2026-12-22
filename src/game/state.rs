@@ -78,6 +78,9 @@ pub struct BestiaryEntry {
     pub first_seen: u64,
     /// Maps it was defeated on, by id (older saves hold region names here).
     pub regions: BTreeSet<String>,
+    /// The latest form of a boss seen in battle (0: only its first).
+    #[serde(default)]
+    pub forms: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
