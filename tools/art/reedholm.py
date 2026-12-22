@@ -731,12 +731,16 @@ def keep_wall_v():
     return g
 
 
-def keep_tower():
+def keep_tower(b=False):
     """A low square tower of the keep, whole, three tiles across and two rows back: stone with
     quoins at the corners, a slit window, a timber gallery jutting out on corbels under a
-    hipped slate roof that shows its thickness at the eave."""
+    hipped slate roof that shows its thickness at the eave. b: a squatter one, two small
+    windows in place of the slit, the gallery's openings spaced otherwise, so four towers are
+    not all alike."""
     W, H = 48, 112
     g = grid(W, H)
+    if b:
+        return keep_tower_b()
     x0, x1 = 6, 41                                                  # the stone body
     stone_band(g, x0, 60, x1, H - 6, seed=8)
     for y in range(60, H - 6):                                      # the east edge turns away from the light
@@ -763,6 +767,112 @@ def keep_tower():
     underside(g, x0 - 3, x1 + 3, 59, 3)
     roof3d(g, 1, W - 2, 6, 42, 'slate', hip=16, seed=44)
     return ink(g, 'K')
+
+
+def keep_tower_b():
+    W, H = 48, 100
+    g = grid(W, H)
+    x0, x1 = 6, 41
+    stone_band(g, x0, 54, x1, H - 6, seed=12)
+    for y in range(54, H - 6):
+        for x in range(x1 - 6, x1 + 1):
+            g[y][x] = DARKER.get(g[y][x], g[y][x])
+    for qy in range(54, H - 6, 8):
+        w = 4 if (qy // 8) % 2 else 6
+        rect(g, x0, qy, x0 + w - 1, qy + 6, '4'); rect(g, x0, qy, x0 + w - 1, qy, '5')
+        rect(g, x1 - w + 1, qy, x1, qy + 6, '2'); rect(g, x1 - w + 1, qy, x1, qy, '3')
+    for wx in (14, 28):                                             # two small deep windows
+        rect(g, wx - 1, 67, wx + 5, 67, '5')
+        for y in range(68, 76):
+            put(g, wx, y, '1'); put(g, wx + 1, y, 'K'); put(g, wx + 2, y, 'K'); put(g, wx + 3, y, 'K'); put(g, wx + 4, y, '2')
+        rect(g, wx - 1, 76, wx + 5, 76, '4')
+    stone_band(g, x0 - 2, H - 6, x1 + 2, H - 1, seed=13, course=3)
+    for x in range(x0 - 2, x1 + 3):
+        put(g, x, H - 6, '5' if x < x1 - 4 else '3')
+    for cx in range(x0 + 3, x1, 9):
+        rect(g, cx, 52, cx + 2, 56, 'U'); put(g, cx, 56, 'n'); rect(g, cx + 1, 57, cx + 2, 57, 'u')
+    gallery(g, x0 - 3, 36, x1 + 3, 52, period=17)
+    for y in range(36, 53):
+        for x in range(x1 - 3, x1 + 4):
+            g[y][x] = DARKER.get(g[y][x], g[y][x])
+    underside(g, x0 - 3, x1 + 3, 53, 3)
+    roof3d(g, 1, W - 2, 8, 38, 'slate', hip=20, seed=47)
+    return ink(g, 'K')
+
+
+def keep_gate(night=False):
+    """The keep's gate, whole, three tiles across: a gatehouse of stone with the timber gallery
+    over it, a round arch with the two oak leaves folded back inside, the passage dark beyond,
+    a lantern either side; stood on the passage, which is walkable."""
+    W, H = 48, 96
+    g = grid(W, H)
+    x0, x1 = 3, 44
+    stone_band(g, x0, 50, x1, H - 1, seed=15)
+    for y in range(50, H):
+        for x in range(x1 - 5, x1 + 1):
+            g[y][x] = DARKER.get(g[y][x], g[y][x])
+    cx, top = W // 2, 66                                             # the arch
+    for y in range(top - 3, H):
+        for x in range(cx - 11, cx + 11):
+            r = math.hypot(x + 0.5 - cx, y - (top + 8))
+            if y < top + 8 and r > 11:
+                continue
+            g[y][x] = '4' if x < cx else '3'                         # voussoirs and jambs, dressed
+            if y < top + 8 and r > 8.5 and int(math.degrees(math.atan2(y - top - 8, x + 0.5 - cx))) % 25 < 3:
+                g[y][x] = '2'
+    for y in range(top, H):
+        for x in range(cx - 8, cx + 8):
+            r = math.hypot(x + 0.5 - cx, y - (top + 8))
+            if y < top + 8 and r > 8:
+                continue
+            g[y][x] = 'K' if y < H - 6 else '1'                       # the passage, its floor a little lit
+    for side in (-1, 1):                                             # the leaves, folded back
+        lx = cx - 8 if side < 0 else cx + 5
+        for y in range(top + 6, H - 1):
+            for x in range(lx, lx + 3):
+                g[y][x] = 'U' if (x - lx) == 1 else 'u'
+            if y in (top + 10, H - 6):
+                for x in range(lx, lx + 3):
+                    g[y][x] = '2'
+    for lx in (cx - 15, cx + 13):                                    # lanterns
+        rect(g, lx, 70, lx + 2, 74, 'O' if night else 'y'); put(g, lx + 1, 69, '2'); put(g, lx + 1, 75, '2')
+        if night:
+            put(g, lx + 1, 72, 'L')
+    for cxx in range(x0 + 2, x1, 8):
+        rect(g, cxx, 48, cxx + 2, 52, 'U'); put(g, cxx, 52, 'n')
+    gallery(g, x0 - 2, 32, x1 + 2, 48, period=14)
+    underside(g, x0 - 2, x1 + 2, 49, 3)
+    roof3d(g, 1, W - 2, 6, 34, 'slate', hip=10, seed=48)
+    return ink(g, 'K')
+
+
+def keep_landing():
+    """Stone steps going down into the water where boats tie up behind the keep: three steps,
+    the top one dry and lit, the lower ones wet and green, the last under the water; an iron
+    ring in the wall. A floor, walked on to the edge."""
+    g = grid(16, 16)
+    for k, (y0, y1) in enumerate(((0, 4), (5, 8), (9, 11))):
+        for y in range(y0, y1 + 1):
+            for x in range(1, 15):
+                c = '4' if y == y0 else '3' if y < y1 else '2'
+                if k == 0 and y == y0:
+                    c = '5' if x < 10 else '4'
+                if k >= 1 and speck(x, y, 7) > 0.65:
+                    c = 'i' if k == 1 else 'g'
+                if (x + k * 3) % 6 == 0 and y != y0:
+                    c = '2' if k == 0 else '1'                      # joints between the stones
+                g[y][x] = c
+        g[y1][0] = 'm'; g[y1][15] = 'm'
+    for y in range(12, 16):                                          # the last step, under the water
+        for x in range(1, 15):
+            g[y][x] = 'A' if (x + y) % 3 else 'd'
+    for x in range(1, 15):
+        g[12][x] = 'D' if x % 2 else 'd'
+    for y in range(0, 12):
+        g[y][0] = 'm'; g[y][15] = 'm'
+    for dx, dy in ((0, 0), (1, -1), (2, 0), (1, 1)):                 # the ring
+        put(g, 11 + dx, 2 + dy, '2')
+    return g
 
 
 # ---- the sluices ------------------------------------------------------------------------------
@@ -941,6 +1051,10 @@ def sprites():
     out.append(one('stilt_house_long', [('f0', stilt_house_long(False)), ('n0', stilt_house_long(True))],
                    'A long house on piles over the water, whole: five tiles across, stood on its steps.'))
     out.append(one('keep_tower', base(keep_tower()), 'A low square tower of the keep, whole: three tiles across.'))
+    out.append(one('keep_tower_b', base(keep_tower_b()), 'A squatter tower of the keep, whole: three tiles across.'))
+    out.append(one('keep_gate', [('f0', keep_gate(False)), ('n0', keep_gate(True))],
+                   "The keep's gate, whole: three tiles across, stood on its passage."))
+    out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
     out.append(one('keep_wall_v', base(keep_wall_v()), "The keep's curtain wall running north-south, seen from above."))

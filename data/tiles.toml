@@ -4590,6 +4590,41 @@ shadow = false
 wall_shadow = true
 
 [[tile]]
+id = "keep_tower_b"
+sprite = "keep_tower_b"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "keep_gate"
+sprite = "keep_gate"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 14
+
+[[tile]]
+id = "keep_landing"
+sprite = "keep_landing"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-4"
+layer = "floor"
+ground = "water"
+
+[[tile]]
 id = "keep_wall_h"
 sprite = "keep_wall_h"
 walk = false
