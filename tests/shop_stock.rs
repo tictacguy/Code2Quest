@@ -55,3 +55,22 @@ fn shop_lists_are_checked() {
         assert!(errs.contains(want), "missing {want:?} in:\n{errs}");
     }
 }
+
+#[test]
+fn a_wrong_key_in_a_shop_is_an_error() {
+    // On the shop: "greting" for "greeting".
+    let errs = load("[\"herb\"]\ngreting = \"Hello\"")
+        .unwrap_err()
+        .join("\n");
+    assert!(errs.contains("greting"), "{errs}");
+    // On an item waiting for its conditions: "wen" for "when", or a key it does not have.
+    for entry in [
+        r#"{ item = "tonic", wen = ["flag:tonic_ready"] }"#,
+        r#"{ item = "tonic", when = ["flag:tonic_ready"], price = 5 }"#,
+    ] {
+        let errs = load(&format!("[\"herb\", {entry}]"))
+            .unwrap_err()
+            .join("\n");
+        assert!(errs.contains("shops.toml"), "{entry}: {errs}");
+    }
+}
