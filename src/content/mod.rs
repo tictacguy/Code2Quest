@@ -818,6 +818,17 @@ impl Content {
             }
         }
         for i in self.items.values() {
+            if let Some(f) = &i.follower {
+                if !sprite(f) {
+                    err(format!("item {}: no sprite {f} for its follower", i.id));
+                }
+                if i.slot.is_none() {
+                    err(format!(
+                        "item {}: a follower needs an item that is worn",
+                        i.id
+                    ));
+                }
+            }
             match i.kind {
                 ItemKind::Weapon | ItemKind::Armor => {
                     if i.slot.is_none() || i.class.is_none() {

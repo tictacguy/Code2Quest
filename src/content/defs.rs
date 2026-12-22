@@ -596,6 +596,10 @@ pub struct ItemDef {
     pub hasten: u32,
     #[serde(default, rename = "use")]
     pub use_effect: Option<ItemUse>,
+    /// A little creature that trails the party on the map at dusk and at night while an
+    /// active member wears this: the name of its sprite (a firefly). Only for the eye.
+    #[serde(default)]
+    pub follower: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
