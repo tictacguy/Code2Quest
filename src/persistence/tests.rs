@@ -338,6 +338,40 @@ fn a_bestiary_saved_before_boss_forms_still_loads() {
 }
 
 #[test]
+fn a_core_saved_before_merchants_camped_still_loads() {
+    // A game saved in a travelling merchant's camp keeps who it came to see; a core record
+    // as older versions wrote it, without the field, loads as in no camp.
+    let c = content();
+    let mut store = Store::memory().unwrap();
+    let mut g = sample(&c);
+    g.nomad_visit = Some(crate::game::NomadVisit {
+        merchant: "nomad_a".into(),
+        k: 7,
+    });
+    store.save(1, &g, "Camp").unwrap();
+    assert_eq!(store.load(1).unwrap().unwrap().nomad_visit, g.nomad_visit);
+    let core: String = store
+        .conn()
+        .query_row(
+            "SELECT core FROM simulation_state WHERE slot = 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&core).unwrap();
+    assert!(v.as_object_mut().unwrap().remove("nomad_visit").is_some());
+    store
+        .conn()
+        .execute(
+            "UPDATE simulation_state SET core = ?1 WHERE slot = 1",
+            [v.to_string()],
+        )
+        .unwrap();
+    assert_eq!(store.load(1).unwrap().unwrap().nomad_visit, None);
+    assert_eq!(v1_store().load(1).unwrap().unwrap().nomad_visit, None);
+}
+
+#[test]
 fn a_core_saved_before_flags_could_clear_still_loads() {
     // A game saved with a flag on a timer, its core record then written as older versions
     // wrote it: without the times.
