@@ -336,3 +336,37 @@ fn a_bestiary_saved_before_boss_forms_still_loads() {
         1
     );
 }
+
+#[test]
+fn a_core_saved_before_flags_could_clear_still_loads() {
+    // A game saved with a flag on a timer, its core record then written as older versions
+    // wrote it: without the times.
+    let c = content();
+    let mut store = Store::memory().unwrap();
+    let mut g = sample(&c);
+    g.flags.insert("flooded".into());
+    g.flag_expiry.insert("flooded".into(), 9000);
+    store.save(1, &g, "Thornwick").unwrap();
+    let core: String = store
+        .conn()
+        .query_row(
+            "SELECT core FROM simulation_state WHERE slot = 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&core).unwrap();
+    assert!(v.as_object_mut().unwrap().remove("flag_expiry").is_some());
+    store
+        .conn()
+        .execute(
+            "UPDATE simulation_state SET core = ?1 WHERE slot = 1",
+            [v.to_string()],
+        )
+        .unwrap();
+    let back = store.load(1).unwrap().unwrap();
+    assert!(back.flag_expiry.is_empty());
+    assert!(back.flags.contains("flooded"), "the flag itself stays");
+    // The frozen save from the first version has none either.
+    assert!(v1_store().load(1).unwrap().unwrap().flag_expiry.is_empty());
+}

@@ -63,6 +63,8 @@ pub enum FactionStat {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     Set(String),
+    /// `set:flag:12h`, `set:flag:1d`: the flag holds for a while, then clears by itself.
+    SetFor(String, Lasting),
     Clear(String),
     Give(String, u32),
     Take(String, u32),
@@ -100,9 +102,52 @@ pub enum Action {
     EndChapter(u32),
     /// `wake:6`: the night passes; it is the next day at this hour.
     Wake(u32),
+    /// `wait:dusk`: time passes until the next start of that part of the day (dawn, day,
+    /// dusk or night).
+    Wait(String),
     /// `create:name`, `create:look`, `create:class`: the player makes that part of the hero
     /// now, over the scene (the class comes with its origin and talents).
     Create(String),
+    /// `appear:ysmay:30:21`: in a scene on the map, someone shows at this cell (a door, the
+    /// edge of the map), or out of it as soon as it is free.
+    Appear(String, i32, i32),
+    /// `walk:ysmay:30:12` or `walk:ysmay:front:2:1`: in a scene on the map, someone walks to
+    /// a cell; the scene goes on once everyone walking has got there.
+    Walk(String, Spot),
+}
+
+/// Where someone in a scene walks to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    At(i32, i32),
+    /// Counted from the hero: `ahead` cells the way they face, `side` cells to their right
+    /// (to their left if negative).
+    Front {
+        ahead: i32,
+        side: i32,
+    },
+}
+
+/// How long a flag set with a duration holds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lasting {
+    /// This many game hours.
+    Hours(u32),
+    /// Until dawn of this many days later: `1d` is until the next morning.
+    Days(u32),
+}
+
+impl Lasting {
+    /// `12h` (1 to 72 hours) or `2d` (1 to 30 days).
+    pub fn parse(text: &str) -> Option<Lasting> {
+        let (n, unit) = text.split_at(text.len().checked_sub(1)?);
+        let n: u32 = n.parse().ok()?;
+        match unit {
+            "h" if (1..=72).contains(&n) => Some(Lasting::Hours(n)),
+            "d" if (1..=30).contains(&n) => Some(Lasting::Days(n)),
+            _ => None,
+        }
+    }
 }
 
 pub fn parse_cond(text: &str) -> Result<Cond, String> {
@@ -175,7 +220,16 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             .ok_or_else(bad)
     };
     Ok(match parts[0] {
-        "set" => Action::Set(arg(1)?),
+        "set" => match parts.get(2) {
+            None => Action::Set(arg(1)?),
+            Some(d) if parts.len() == 3 => Action::SetFor(
+                arg(1)?,
+                Lasting::parse(d).ok_or_else(|| {
+                    format!("bad action {text:?}: a duration is 1h to 72h or 1d to 30d")
+                })?,
+            ),
+            Some(_) => return Err(bad()),
+        },
         "clear" => Action::Clear(arg(1)?),
         "give" => Action::Give(arg(1)?, count(2)?),
         "take" => Action::Take(arg(1)?, count(2)?),
@@ -236,6 +290,38 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(3)?.parse().map_err(|_| bad())?,
         ),
         "scene" => Action::Scene(arg(1)?),
+        "appear" if parts.len() == 4 => Action::Appear(
+            arg(1)?,
+            arg(2)?.parse().map_err(|_| bad())?,
+            arg(3)?.parse().map_err(|_| bad())?,
+        ),
+        "walk" if parts.get(2) == Some(&"front") && (4..=5).contains(&parts.len()) => Action::Walk(
+            arg(1)?,
+            Spot::Front {
+                ahead: arg(3)?.parse().map_err(|_| bad())?,
+                side: match parts.get(4) {
+                    Some(n) => n.trim_start_matches('+').parse().map_err(|_| bad())?,
+                    None => 0,
+                },
+            },
+        ),
+        "walk" if parts.len() == 4 => Action::Walk(
+            arg(1)?,
+            Spot::At(
+                arg(2)?.parse().map_err(|_| bad())?,
+                arg(3)?.parse().map_err(|_| bad())?,
+            ),
+        ),
+        "wait" => match parts.get(1).copied() {
+            Some(p @ ("dawn" | "day" | "dusk" | "night")) if parts.len() == 2 => {
+                Action::Wait(p.into())
+            }
+            _ => {
+                return Err(format!(
+                    "bad action {text:?}: wait for dawn, day, dusk or night"
+                ));
+            }
+        },
         "rep" => Action::Reputation(arg(1)?.trim_start_matches('+').parse().map_err(|_| bad())?),
         "trust" => Action::Trust(
             arg(1)?,

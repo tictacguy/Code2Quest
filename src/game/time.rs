@@ -36,6 +36,28 @@ impl DayPhase {
             DayPhase::Night => "night",
         }
     }
+
+    /// The part of the day a label names: "dawn", "day", "dusk" or "night".
+    pub fn from_label(label: &str) -> Option<DayPhase> {
+        [
+            DayPhase::Dawn,
+            DayPhase::Day,
+            DayPhase::Dusk,
+            DayPhase::Night,
+        ]
+        .into_iter()
+        .find(|p| p.label() == label)
+    }
+
+    /// The hour it begins.
+    pub fn start_hour(self) -> u64 {
+        match self {
+            DayPhase::Dawn => 5,
+            DayPhase::Day => 7,
+            DayPhase::Dusk => 18,
+            DayPhase::Night => 20,
+        }
+    }
 }
 
 /// The days of the week and the seasons, in the language in use.
@@ -99,6 +121,14 @@ impl GameTime {
             MINUTES_PER_DAY - now + target
         };
         self.0 += wait;
+    }
+    /// Let time pass until `phase` next begins: today if it is still to come, else tomorrow.
+    pub fn wait_for(&mut self, phase: DayPhase) {
+        self.advance_to_hour(phase.start_hour());
+    }
+    /// Dawn of the day `days` after this one, in minutes.
+    pub fn dawn_after(self, days: u64) -> u64 {
+        (self.0 / MINUTES_PER_DAY + days) * MINUTES_PER_DAY + DayPhase::Dawn.start_hour() * 60
     }
     /// Sleep through the night: the next day of the calendar, at `hour`:00.
     pub fn wake(&mut self, hour: u64) {

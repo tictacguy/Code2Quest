@@ -34,7 +34,12 @@ pub struct MapData {
     pub width: i32,
     pub height: i32,
     pub tiles: Vec<usize>,
+    /// For each of `def.patch_sets`, in order: the cells it changes and the tile each takes.
+    pub sets: Vec<SetCells>,
 }
+
+/// The cells a patch set changes, each with the tile it takes.
+pub type SetCells = Vec<((i32, i32), usize)>;
 
 impl MapData {
     pub fn tile_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -1337,6 +1342,26 @@ impl Content {
                     }
                 }
             }
+            let mut set_ids = BTreeSet::new();
+            for set in &m.def.patch_sets {
+                if !set_ids.insert(&set.id) {
+                    err(format!("map {id}: patch set {} is there twice", set.id));
+                }
+                if set.when.is_empty() {
+                    err(format!("map {id}: patch set {} has no when", set.id));
+                }
+                if m.def.generator.is_some() {
+                    err(format!(
+                        "map {id}: patch set {} needs a drawn map, not a generated one",
+                        set.id
+                    ));
+                }
+                for c in &set.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: patch set {}: {e}", set.id));
+                    }
+                }
+            }
             if let Some(g) = &m.def.generator {
                 for i in g.loot.iter().chain(&g.secret) {
                     if !self.items.contains_key(i) {
@@ -1436,6 +1461,7 @@ impl Content {
             }
         }
         self.validate_world(&mut err);
+        self.check_walking(&mut err);
         for a in &self.appearances {
             for (from, to) in &a.recolor {
                 if art.palette.index(*from).is_none() || art.palette.index(*to).is_none() {
@@ -1659,6 +1685,223 @@ impl Content {
         out
     }
 
+    /// Scenes with people walking (`walk:`, `appear:`): they play from one map trigger, on a
+    /// drawn map whose cells they can stand on and get to, with nothing in them that opens
+    /// a screen or moves the party or the clock, and everyone in them has somewhere to be
+    /// afterwards. Nowhere else may people be sent walking.
+    fn check_walking(&self, err: &mut impl FnMut(String)) {
+        use script::Action as A;
+        for n in self.npcs.values() {
+            for (node, _) in node_actions(&n.nodes).filter(|(_, a)| walks(a)) {
+                err(format!(
+                    "npc {}: node {node}: walk and appear play only in a scene",
+                    n.id
+                ));
+            }
+        }
+        for q in self.quests.values() {
+            if q.reward.actions.iter().any(|a| walks(a)) {
+                err(format!(
+                    "quest {}: walk and appear play only in a scene",
+                    q.id
+                ));
+            }
+        }
+        // Where each scene is played from: the maps with a trigger for it, and how many
+        // other ways there are to play it.
+        let mut triggers: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        let mut elsewhere: BTreeMap<String, usize> = BTreeMap::new();
+        for m in self.maps.values() {
+            for t in &m.def.triggers {
+                triggers.entry(&t.scene).or_default().push(&m.def.id);
+            }
+            for sc in m.def.signs.iter().filter_map(|s| s.scene.as_deref()) {
+                *elsewhere.entry(sc.to_string()).or_default() += 1;
+            }
+        }
+        let openings = self
+            .chapters
+            .iter()
+            .filter_map(|c| c.opening.as_ref()?.scene.as_deref());
+        for sc in openings.chain([self.start.scene.as_str()]) {
+            *elsewhere.entry(sc.to_string()).or_default() += 1;
+        }
+        let lists = self
+            .npcs
+            .values()
+            .flat_map(|n| node_actions(&n.nodes).map(|(_, a)| a))
+            .chain(
+                self.scenes
+                    .values()
+                    .flat_map(|s| node_actions(&s.nodes).map(|(_, a)| a)),
+            )
+            .chain(
+                self.quests
+                    .values()
+                    .flat_map(|q| q.reward.actions.iter().map(|a| a.as_str())),
+            );
+        for a in lists {
+            if let Ok(A::Scene(sc)) = script::parse_action(a) {
+                *elsewhere.entry(sc).or_default() += 1;
+            }
+        }
+        for s in self.scenes.values().filter(|s| self.scene_walks(&s.id)) {
+            let id = &s.id;
+            let actions: Vec<(&str, &str, A)> = node_actions(&s.nodes)
+                .filter_map(|(node, a)| Some((node, a, script::parse_action(a).ok()?)))
+                .collect();
+            for (node, text, a) in &actions {
+                if matches!(
+                    a,
+                    A::Battle { .. }
+                        | A::Warp(..)
+                        | A::Scene(_)
+                        | A::Shop(_)
+                        | A::Inn(_)
+                        | A::Chapel(_)
+                        | A::Wake(_)
+                        | A::Wait(_)
+                        | A::Create(_)
+                        | A::EndChapter(_)
+                ) {
+                    err(format!(
+                        "scene {id}: node {node}: {text} is not allowed while people walk"
+                    ));
+                }
+            }
+            // Everyone in it needs somewhere to be once it is over.
+            let mut actors: Vec<&str> = actions
+                .iter()
+                .filter_map(|(_, _, a)| match a {
+                    A::Appear(n, ..) | A::Walk(n, _) => Some(n.as_str()),
+                    _ => None,
+                })
+                .collect();
+            actors.sort_unstable();
+            actors.dedup();
+            for n in actors.iter().filter(|n| self.npcs.contains_key(**n)) {
+                let placed = self
+                    .maps
+                    .values()
+                    .any(|m| m.def.npcs.iter().any(|p| p.npc == *n))
+                    || !self.npcs[*n].schedule.is_empty();
+                if !placed {
+                    err(format!(
+                        "scene {id}: {n} has no story spot after the scene; they would vanish"
+                    ));
+                }
+            }
+            let maps = triggers.get(id.as_str()).map_or(&[][..], |v| v.as_slice());
+            let [map] = maps else {
+                err(format!(
+                    "scene {id} has walk or appear; it plays only from one map trigger"
+                ));
+                continue;
+            };
+            if elsewhere.get(id.as_str()).is_some_and(|&k| k > 0) {
+                err(format!(
+                    "scene {id} has walk or appear; it plays only from one map trigger"
+                ));
+            }
+            let m = &self.maps[*map];
+            if m.def.generator.is_some() {
+                err(format!(
+                    "scene {id} plays on {map}, a generated floor; people walk only on drawn maps"
+                ));
+                continue;
+            }
+            let door = |at: (i32, i32)| m.def.warps.iter().any(|w| w.at == at);
+            let ground = |at: (i32, i32)| {
+                m.tile_at(at.0, at.1).is_some_and(|t| {
+                    let d = self.tile(t);
+                    d.walk && d.autotile != Some(Autotile::Roof)
+                }) && !door(at)
+                    && !m.def.chests.iter().any(|c| c.at == at)
+            };
+            let inside = |(x, y): (i32, i32)| x >= 0 && y >= 0 && x < m.width && y < m.height;
+            // Where each of them starts: where they first appear, else their spot here.
+            let mut starts: BTreeMap<&str, (i32, i32)> = BTreeMap::new();
+            for (_, _, a) in &actions {
+                if let A::Appear(n, x, y) = a {
+                    starts.entry(n.as_str()).or_insert((*x, *y));
+                }
+            }
+            for (_, _, a) in &actions {
+                let (n, at, appear) = match a {
+                    A::Appear(n, x, y) => (n, (*x, *y), true),
+                    A::Walk(n, script::Spot::At(x, y)) => (n, (*x, *y), false),
+                    A::Walk(n, script::Spot::Front { .. }) => (n, (-1, -1), false),
+                    _ => continue,
+                };
+                let start = starts.get(n.as_str()).copied().or_else(|| {
+                    m.def
+                        .npcs
+                        .iter()
+                        .find(|p| &p.npc == n)
+                        .map(|p| p.at)
+                        .or_else(|| {
+                            let d = self.npcs.get(n)?;
+                            d.schedule.iter().find(|s| s.map == *map).map(|s| s.at)
+                        })
+                });
+                let Some(start) = start else {
+                    err(format!(
+                        "scene {id}: {n} walks but never appears and has no spot on {map}"
+                    ));
+                    continue;
+                };
+                if at == (-1, -1) {
+                    continue;
+                }
+                let (x, y) = at;
+                if !inside(at) {
+                    err(format!("scene {id}: cell ({x}, {y}) is outside {map}"));
+                } else if !(ground(at) || appear && door(at)) {
+                    err(format!(
+                        "scene {id}: cell ({x}, {y}) is not walkable on {map}"
+                    ));
+                } else if !appear && !self.way(m, start, at) {
+                    let (x0, y0) = start;
+                    err(format!(
+                        "scene {id}: walk to ({x}, {y}) has no way from ({x0}, {y0}) on {map}"
+                    ));
+                }
+            }
+        }
+    }
+
+    /// Whether a person can walk on the map as drawn (no patches, nobody about) from `from`
+    /// to `to`: on the ground, off the roofs, past every chest and door.
+    fn way(&self, m: &MapData, from: (i32, i32), to: (i32, i32)) -> bool {
+        let open = |(x, y): (i32, i32)| {
+            m.tile_at(x, y).is_some_and(|t| {
+                let d = self.tile(t);
+                d.walk && d.autotile != Some(Autotile::Roof)
+            }) && !m.def.warps.iter().any(|w| w.at == (x, y))
+                && !m.def.chests.iter().any(|c| c.at == (x, y))
+        };
+        let mut seen = BTreeSet::from([from]);
+        let mut queue = std::collections::VecDeque::from([from]);
+        while let Some((x, y)) = queue.pop_front() {
+            if (x, y) == to {
+                return true;
+            }
+            for next in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+                if (next == to || open(next)) && seen.insert(next) {
+                    queue.push_back(next);
+                }
+            }
+        }
+        false
+    }
+
+    /// Whether people walk in this scene (`walk:` or `appear:`), on the map under it.
+    pub fn scene_walks(&self, id: &str) -> bool {
+        self.scenes
+            .get(id)
+            .is_some_and(|s| node_actions(&s.nodes).any(|(_, a)| walks(a)))
+    }
+
     /// Whether the opening scene lets the player make the hero (`create:` actions), so a new
     /// game starts with it rather than with the creator's screens.
     pub fn opening_creates_hero(&self) -> bool {
@@ -1745,6 +1988,9 @@ impl Content {
             A::EndEvent(e) if !self.world_events.iter().any(|w| w.id == e) => {
                 Err(format!("unknown event {e}"))
             }
+            A::Appear(n, ..) | A::Walk(n, _) if !self.npcs.contains_key(&n) => {
+                Err(format!("unknown npc {n}"))
+            }
             A::Trust(n, _) | A::Remember(n, _)
                 if !self.npcs.contains_key(&n) && !self.companions.contains_key(&n) =>
             {
@@ -1781,6 +2027,7 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
             width: g.width,
             height: g.height,
             tiles: Vec::new(),
+            sets: Vec::new(),
             def: m,
         });
     }
@@ -1824,10 +2071,81 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
             );
         }
     }
+    let sets = m
+        .patch_sets
+        .iter()
+        .map(|set| resolve_set(c, set, width, height))
+        .collect::<Result<_, _>>()?;
     Ok(MapData {
         def: m,
         width,
         height,
         tiles,
+        sets,
     })
+}
+
+/// Every action in a set of dialogue nodes, with the node it is in: the node's own, then
+/// its choices'.
+fn node_actions(nodes: &BTreeMap<String, Node>) -> impl Iterator<Item = (&str, &str)> {
+    nodes.iter().flat_map(|(name, n)| {
+        n.actions
+            .iter()
+            .chain(n.choices.iter().flat_map(|c| &c.actions))
+            .map(move |a| (name.as_str(), a.as_str()))
+    })
+}
+
+/// Whether an action brings someone on or sends them walking.
+fn walks(action: &str) -> bool {
+    matches!(
+        script::parse_action(action),
+        Ok(script::Action::Appear(..) | script::Action::Walk(..))
+    )
+}
+
+/// The cells a patch set changes, each with the tile it takes.
+fn resolve_set(c: &Content, set: &PatchSet, width: i32, height: i32) -> Result<SetCells, String> {
+    let name = &set.id;
+    let mut legend = BTreeMap::new();
+    for (k, v) in &set.legend {
+        let mut chars = k.chars();
+        let (Some(ch), None) = (chars.next(), chars.next()) else {
+            return Err(format!(
+                "patch set {name}: legend key {k:?} must be one character"
+            ));
+        };
+        if ch == ' ' {
+            return Err(format!(
+                "patch set {name}: a space leaves the map as it is; it has no tile"
+            ));
+        }
+        let idx = *c
+            .tile_index
+            .get(v)
+            .ok_or_else(|| format!("patch set {name}: legend tile {v} unknown"))?;
+        legend.insert(ch, idx);
+    }
+    let mut used = BTreeSet::new();
+    let mut cells = Vec::new();
+    for (dy, row) in set.rows().iter().enumerate() {
+        for (dx, ch) in row.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            let idx = *legend
+                .get(&ch)
+                .ok_or_else(|| format!("patch set {name}: {ch:?} is not in its legend"))?;
+            let at = (set.at.0 + dx as i32, set.at.1 + dy as i32);
+            if at.0 < 0 || at.1 < 0 || at.0 >= width || at.1 >= height {
+                return Err(format!("patch set {name}: the grid goes outside the map"));
+            }
+            used.insert(ch);
+            cells.push((at, idx));
+        }
+    }
+    if let Some(k) = legend.keys().find(|k| !used.contains(*k)) {
+        return Err(format!("patch set {name}: legend key {k:?} unused"));
+    }
+    Ok(cells)
 }

@@ -3900,6 +3900,400 @@ glyph = "="
 color = "oak"
 layer = "object"
 
+# The tavern in depth: a back wall two rows high (wall_inn_top over wall_inn), side walls
+# and a low front wall seen from above, shelves and hangings as overlays on the low row,
+# chairs in profile for the ends of a table. Furniture casts its shape as a shadow.
+
+[[tile]]
+id = "wall_inn_top"
+sprite = "wall_inn_top"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn"
+sprite = "wall_inn"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn_side_l"
+sprite = "wall_inn_side_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn_side_r"
+sprite = "wall_inn_side_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn_bottom"
+sprite = "wall_inn_bottom"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn_corner_l"
+sprite = "wall_inn_corner_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_inn_corner_r"
+sprite = "wall_inn_corner_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shelf_pantry"
+sprite = "shelf_pantry"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_crockery"
+sprite = "shelf_crockery"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "window_inn"
+sprite = "window_inn"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "sky"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 16
+
+[[tile]]
+id = "wall_painting"
+sprite = "wall_painting"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_pans"
+sprite = "wall_pans"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "hearth_inn"
+sprite = "hearth_inn"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+tall = true
+layer = "structure"
+autotile = "overlay"
+glow = 28
+
+[[tile]]
+id = "chair_side_l"
+sprite = "chair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "chair_side_r"
+sprite = "chair_side_r"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "bar_stool"
+sprite = "bar_stool"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "stool_low"
+sprite = "stool_low"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "inn_table_l"
+sprite = "inn_table_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "inn_table_r"
+sprite = "inn_table_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+# More pieces in depth: low cabinets and lying kegs for the side walls, a long chest for the
+# low front wall, sacks and a basket to group in corners; the forge's walls in
+# stone, the same set as the tavern's, and its tools hung on the wall.
+
+[[tile]]
+id = "wall_forge_top"
+sprite = "wall_forge_top"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge"
+sprite = "wall_forge"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_side_l"
+sprite = "wall_forge_side_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_side_r"
+sprite = "wall_forge_side_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_bottom"
+sprite = "wall_forge_bottom"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_corner_l"
+sprite = "wall_forge_corner_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_corner_r"
+sprite = "wall_forge_corner_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_tongs"
+sprite = "wall_tongs"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_weapons"
+sprite = "wall_weapons"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "side_shelf_l"
+sprite = "side_shelf_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+alt = ["side_shelf_l_b"]
+wall_shadow = true
+
+[[tile]]
+id = "side_shelf_r"
+sprite = "side_shelf_r"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+alt = ["side_shelf_r_b"]
+wall_shadow = true
+
+[[tile]]
+id = "keg_side_l"
+sprite = "keg_side_l"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keg_side_r"
+sprite = "keg_side_r"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_l"
+sprite = "long_chest_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_r"
+sprite = "long_chest_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "sacks"
+sprite = "sacks"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "basket"
+sprite = "basket"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -4036,3 +4430,8 @@ night = ["n0"]
 [anim.forge_hearth]
 frames = ["f0", "f1", "f2"]
 ticks = [11, 9, 12]
+
+# The tavern's hearth flickers.
+[anim.hearth_inn]
+frames = ["f0", "f1"]
+ticks = [10, 12]
