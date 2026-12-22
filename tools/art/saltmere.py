@@ -283,23 +283,22 @@ def cold_glass(u, x, y, top, bottom):
 
 
 def halo(g):
-    """The lantern's light round it at night: a soft, uneven dither of the warm keys on the
-    empty pixels about the glass, thinning out with distance. It never covers the dome, the
-    rail or the deck, so they stand dark against it."""
-    gy = (LTOP + GY) / 2 - 2                                         # the middle of the glass
-    for y in range(0, GY + 4):
-        for x in range(LCX - LHW - 34, LCX + LHW + 35):
+    """The lantern's light round it at night: an oval of pale lemon about the glass and the
+    dome, dense beside them and thinning out in three ordered-dither bands, mirrored about the
+    axis so it is even on both sides. Only on empty pixels and over the rail behind the
+    lantern, never in it: the dome, the rail and the deck stand dark against it."""
+    cy, rx, ry = 33, LHW + 19, 31                                    # the oval: lantern and dome inside
+    for x in range(LW):
+        back = arc(GY, GHW, x, -1)
+        low = LH if back is None else int(back) - 10                 # down to the rail behind, not in it
+        for y in range(low):
             if g[y][x] != '.':
                 continue
-            dx = max(0.0, abs(x + 0.5 - LCX) - LHW) / 32           # out from the drum's side
-            dy = abs(y - gy) / 38
-            d = math.hypot(dx, dy) + (speck(x // 3, y // 3, 71) - 0.5) * 0.25
-            if d >= 1:
-                continue
-            p = (1 - d) ** 1.4
-            if bayer(x, y) * 0.8 + speck(x, y, 72) * 0.2 >= p:
-                continue
-            g[y][x] = 'L' if d < 0.28 else 'O' if d < 0.6 else 'Y'
+            d = math.hypot((x + 0.5 - LCX) / rx, (y + 0.5 - cy) / ry)
+            mx = x if x >= LCX else 2 * LCX - 1 - x                  # the dither mirrored, too
+            fill = 0.75 if d < 0.72 else 0.5 if d < 0.84 else 0.25 if d < 0.95 else 0
+            if bayer(mx, y) < fill:
+                g[y][x] = 'L'
 
 
 def lighthouse(night=False):
