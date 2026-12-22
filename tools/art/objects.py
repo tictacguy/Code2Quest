@@ -3,7 +3,7 @@ import math
 import random
 
 import walkers
-from common import bayer, grid, outline, sprite_text, stamp
+from common import bayer, grid, sprite_text, stamp, sway
 
 
 # ---------- roofs: 9 frames, tl t tr / l c r / bl b br ----------
@@ -298,9 +298,10 @@ ROUND = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9
          (10, 25, 6), (22, 25, 6), (16, 25, 7)]
 
 
-def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True):
+def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=(15, 6)):
     """fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
-    (x, y, radius) circles, back to front. shade darkens the whole crown a little."""
+    (x, y, radius) circles, back to front. shade darkens the whole crown a little. wind: the
+    rows (bend, tip) for the frames in the wind (common.sway)."""
     W, H = 32, 40
     r = random.Random(seed)
     g = grid(W, H)
@@ -357,8 +358,7 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True):
             (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
             if d < .8 and y < 29:
                 g[y][x] = 'W'
-    g = outline(g, 'm')
-    return [('base', g)]
+    return sway(g, *wind, key='m')
 
 
 # Two more crowns so a wood is not one tree repeated: a tall narrow one and a broad low one.
@@ -368,7 +368,7 @@ BROAD = [(16, 21, 10), (5, 23, 6), (27, 23, 6), (9, 17, 7), (23, 17, 7), (16, 15
          (4, 27, 4), (28, 27, 4), (10, 27, 6), (22, 27, 6), (16, 28, 7)]
 
 
-def pine(seed):
+def pine(seed, wind=(18, 9)):
     """A fir, 24x40: five tiers of boughs that droop at the tips. Each tier is lit on its upper
     left and darker toward the right; the tier above throws a band of shade on the one below."""
     W, H = 24, 40
@@ -398,9 +398,112 @@ def pine(seed):
                     elif g[y][x] == 'G' and bayer(x, y) < 0.5:
                         g[y][x] = 'g'
     stamp(g, 9, 36, ["..nUu", "..nUu", ".nUUuu", "nUuUuu"])
-    g = outline(g, 'K')
-    return [('base', g)]
+    return sway(g, *wind, key='K')
 
+
+# The two hand-drawn conifers, kept here so their frames in the wind come from the same rows.
+# Their ink is in the rows (dark green on the lit left, K on the right and under each tier), so
+# the rows move whole. pine_a: four broad tiers; pine_b: slender, six tiers.
+PINE_A = [
+    "..........ghgK..........",
+    "..........gGgK..........",
+    ".........gHGggK.........",
+    ".........ghGGgK.........",
+    "........gHhGGggK........",
+    "........ghhGGggK........",
+    "........ghGGGggK........",
+    ".......gHhGGGgggK.......",
+    ".......ghhGGGgggK.......",
+    ".......ghhGgGggggK......",
+    ".......gGGggggggK.......",
+    ".......ghhGGGgggK.......",
+    "......gHhhGGGggggK......",
+    "......ghhhGGGggggK......",
+    ".....gHhhGGGGGggggK.....",
+    "....gHhhhGGGGGgggggK....",
+    "...gHhKKhGggGGggggK.....",
+    "....KK.gGGggggggKK......",
+    "......gHhhGGGggggK......",
+    ".....gHhhGGGGgggggK.....",
+    ".....ghhhGGGGGggggK.....",
+    "....gHhhhGGGGGgggggK....",
+    "...gHhhhGGGGGGggggggK...",
+    "..gHhhhhGGGGGGgggggggK..",
+    ".gHhhKKgGGGggggggKKKggK.",
+    "..KKK.gGGGgggggggK..KK..",
+    ".....gHhhGGGGgggggK.....",
+    ".....ghhhGGGGGggggK.....",
+    "....gHhhhGGGGGgggggK....",
+    "...gHhhhGGGGGGggggggK...",
+    "..gHhhhhGGGGGGgggggggK..",
+    ".gHhhhhGGGGGGGGgggggggK.",
+    ".ghhhKKKGGGuuuGggKKKgggK",
+    "..KKK...KKnUuuKKK...KKK.",
+    ".........gnUuuK.........",
+    ".........gnUuuK.........",
+    ".........gnuuuK.........",
+    "........gnUUUuuK........",
+    ".......gnUUUuUuuK.......",
+    "........KKKKKKKK........",
+]
+
+PINE_B = [
+    "..........ghgK..........",
+    "..........ghgK..........",
+    "..........gGgK..........",
+    ".........gHGggK.........",
+    ".........ghGGgK.........",
+    "........gHhGGggK........",
+    "........ghhGGggK........",
+    ".......gHhGgGgK.........",
+    "........KGGggggK........",
+    "........ghhGGggK........",
+    ".......gHhGGGgggK.......",
+    ".......ghhGGGgggK.......",
+    ".......ghhGgGgKKgK......",
+    "........gGGggggKK.......",
+    ".......gHhGGGgggK.......",
+    ".......ghhGGGgggK.......",
+    "......gHhhGGGggggK......",
+    ".......KhGGgGGggggK.....",
+    ".......gGGggggggKK......",
+    ".......ghhGGGgggK.......",
+    "......gHhhGGGggggK......",
+    ".....gHhhGGGGGggggK.....",
+    "....gHKKhGGgGGggggK.....",
+    ".....K.gGGggggggKK......",
+    "......gHhhGGGggggK......",
+    ".....gHhhGGGGgggggK.....",
+    "....gHhhhGGGGGgggggK....",
+    "...gHhKKGGggGGggggK.....",
+    "....KK.gGGggggggKK......",
+    "......gHhhGGGggggK......",
+    ".....gHhhGGGGgggggK.....",
+    "....gHhhhGGGGGgggggK....",
+    "...gHhhhGGGGGGggggggK...",
+    "...ghhKKGGuuGGKKggKKgK..",
+    "....KK..KKnUuuK.KK..K...",
+    ".........gnUuuK.........",
+    ".........gnUuuK.........",
+    "........gnUuUuuK........",
+    ".......gnUUUuUuuK.......",
+    "........KKKKKKKK........",
+]
+
+
+def fx_leaf():
+    """A leaf carried off by the wind, 4x4, for the engine to draw as a particle, turning over
+    as it goes: f0 face up and lit on its upper left, f1 turning, f2 edge on, f3 its darker
+    underside. Inked on the lower right only, as a whole outline would leave no leaf at this
+    size. A shade lighter than the crown (0 and 9) with its lit edge in L, so it shows against
+    the grass and the trees it falls past."""
+    shapes = [
+        ["..L.", ".L0m", "L09m", ".mm."],
+        ["...L", "..0m", ".09m", ".m.."],
+        ["....", "..L0", ".9m.", "m..."],
+        ["....", ".89.", "m889", ".mm."],
+    ]
+    return [(f'f{i}', [list(r) for r in rows]) for i, rows in enumerate(shapes)]
 
 def canopy():
     """A dense wood seen from above, 128x128: crowns that touch, each lit on its upper left with
@@ -931,6 +1034,7 @@ STRUCTURES = 'assets/sprites/tiles/structures.sprite'
 TOWN = 'assets/sprites/tiles/town.sprite'
 TERRAIN = 'assets/sprites/tiles/terrain.sprite'
 ANIMALS = 'assets/sprites/tiles/animals.sprite'
+FX = 'assets/sprites/fx/fx.sprite'
 
 
 def sprites():
@@ -944,13 +1048,16 @@ def sprites():
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, sprite_text('tree_a', 32, 40, tree(1), 'round summer trees with violet shade')),
         (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
-        (TERRAIN, sprite_text('tree_d', 32, 40, tree(5, puffs=TALL, shade=.1, blossoms=False),
+        (TERRAIN, sprite_text('tree_d', 32, 40, tree(5, puffs=TALL, shade=.1, blossoms=False, wind=(16, 6)),
                               'a tall narrow crown, for woods that are not one tree repeated')),
-        (TERRAIN, sprite_text('tree_e', 32, 40, tree(6, puffs=BROAD, shade=.15, blossoms=False),
+        (TERRAIN, sprite_text('tree_e', 32, 40, tree(6, puffs=BROAD, shade=.15, blossoms=False, wind=(14, 10)),
                               'a broad low crown')),
         (TERRAIN, sprite_text('pine_c', 24, 40, pine(7), 'a fir of five tiers, drooping at the tips')),
+        (TERRAIN, sprite_text('pine_a', 24, 40, sway(PINE_A, 18, 10), 'conifer, four broad tiers')),
+        (TERRAIN, sprite_text('pine_b', 24, 40, sway(PINE_B, 19, 8), 'conifer, slender, six tiers')),
         (TERRAIN, sprite_text('canopy', 128, 128, [('base', canopy())],
                               'a dense wood from above: crowns that touch, one 128x128 texture')),
+        (FX, sprite_text('fx_leaf', 4, 4, fx_leaf(), 'A leaf blown off a tree, 4x4, turning over: f0 f1 f2 f3 (tools/art/objects.py).')),
         (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
         (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))) + walkers.frames('hen'), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables). Those that\n'

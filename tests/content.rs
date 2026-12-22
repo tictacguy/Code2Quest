@@ -397,6 +397,515 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     );
 }
 
+// --- Reedholm and its lake --------------------------------------------------------------------
+
+/// Reedholm's cells that can be walked on with the lake's patch sets in `on` laid over the
+/// map, in the file's order (the last one wins), as the game does.
+fn reedholm_open(c: &Content, on: &[&str]) -> BTreeSet<(i32, i32)> {
+    let m = &c.maps["reedholm"];
+    let mut walk: BTreeMap<(i32, i32), bool> = BTreeMap::new();
+    for y in 0..m.height {
+        for x in 0..m.width {
+            walk.insert((x, y), c.tile(m.tile_at(x, y).unwrap()).walk);
+        }
+    }
+    for set in m
+        .def
+        .patch_sets
+        .iter()
+        .filter(|s| on.contains(&s.id.as_str()))
+    {
+        for (dy, row) in set.grid.lines().enumerate() {
+            for (dx, ch) in row.chars().enumerate() {
+                if ch == ' ' {
+                    continue;
+                }
+                let tile = &set.legend[&ch.to_string()];
+                let at = (set.at.0 + dx as i32, set.at.1 + dy as i32);
+                walk.insert(at, c.tile(c.tile_index[tile]).walk);
+            }
+        }
+    }
+    walk.into_iter()
+        .filter(|&(_, w)| w)
+        .map(|(p, _)| p)
+        .collect()
+}
+
+/// The cells reached on foot from `from` over `open`, never stepping on `stop`.
+fn reach(
+    open: &BTreeSet<(i32, i32)>,
+    from: (i32, i32),
+    stop: &BTreeSet<(i32, i32)>,
+) -> BTreeSet<(i32, i32)> {
+    let mut seen = BTreeSet::from([from]);
+    let mut queue = VecDeque::from([from]);
+    while let Some((x, y)) = queue.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (x + dx, y + dy);
+            if open.contains(&n) && !stop.contains(&n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    seen
+}
+
+fn reedholm_trigger(c: &Content, id: &str) -> BTreeSet<(i32, i32)> {
+    let m = &c.maps["reedholm"];
+    let t = m.def.triggers.iter().find(|t| t.id == id).expect(id);
+    t.at.iter().copied().collect()
+}
+
+#[test]
+fn reedholm_opens_its_shrine_only_at_the_kings_still_and_at_dusk() {
+    let c = content();
+    let arrive = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "reedholm")
+        .expect("the Vale's way to Reedholm")
+        .pos;
+    let quay = reedholm_trigger(&c, "old_quay");
+    let altar = reedholm_trigger(&c, "altar");
+    let none = BTreeSet::new();
+    // (sets on, the old quay's end reached, the altar reached)
+    let cases: [(&[&str], bool, bool, &str); 6] = [
+        (
+            &["dusk_stones_sunk"],
+            false,
+            false,
+            "the lake at the flood mark, by day",
+        ),
+        (
+            &["dusk_stones", "dusk_stones_sunk"],
+            false,
+            false,
+            "at the flood mark, at dusk",
+        ),
+        (
+            &["lake_one_mark", "dusk_stones", "dusk_stones_sunk"],
+            false,
+            false,
+            "one mark down, at dusk",
+        ),
+        (
+            &["square_flooded", "dusk_stones", "dusk_stones_sunk"],
+            false,
+            false,
+            "a mark up, at dusk",
+        ),
+        (
+            &["lake_kings_still"],
+            true,
+            false,
+            "the King's Still, by day",
+        ),
+        (
+            &["lake_kings_still", "dusk_stones"],
+            true,
+            true,
+            "the King's Still, at dusk",
+        ),
+    ];
+    for (on, to_quay, to_altar, what) in cases {
+        let seen = reach(&reedholm_open(&c, on), arrive, &none);
+        assert_eq!(
+            quay.iter().any(|p| seen.contains(p)),
+            to_quay,
+            "the old quay: {what}"
+        );
+        assert_eq!(
+            altar.iter().any(|p| seen.contains(p)),
+            to_altar,
+            "the altar: {what}"
+        );
+    }
+    // The old quay's trigger is the quay's end, and the swim back lands on the quay.
+    let still = reedholm_open(&c, &["lake_kings_still"]);
+    assert!(quay.iter().all(|p| still.contains(p)));
+    for a in all_actions(&c) {
+        if let Ok(Action::Warp(m, x, y)) = parse_action(&a)
+            && m == "reedholm"
+        {
+            assert!(still.contains(&(x, y)), "{a} lands in the water");
+        }
+    }
+}
+
+#[test]
+fn reedholm_keeps_its_people_in_reach_and_the_princess_in_the_way() {
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let arrive = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "reedholm")
+        .unwrap()
+        .pos;
+    let none = BTreeSet::new();
+    // Everyone stands where the party can get to them, with the lake high or the square
+    // flooded.
+    for on in [
+        &["dusk_stones_sunk"][..],
+        &["square_flooded", "dusk_stones_sunk"],
+    ] {
+        let seen = reach(&reedholm_open(&c, on), arrive, &none);
+        for p in &m.def.npcs {
+            let (x, y) = p.at;
+            let near = [(x, y), (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
+            assert!(
+                near.iter().any(|q| seen.contains(q)),
+                "{} at {:?} with {on:?}",
+                p.npc,
+                p.at
+            );
+        }
+    }
+    // The princess meets the party on the way in: every way on from the shore path crosses
+    // her trigger, so nobody reaches the square or the keep's pier without meeting her.
+    let ring = reedholm_trigger(&c, "ysmay_meets");
+    let open = reedholm_open(&c, &["dusk_stones_sunk"]);
+    let inside = reach(&open, arrive, &ring);
+    let tobb = m.def.npcs.iter().find(|p| p.npc == "tobb").unwrap().at;
+    assert!(inside.len() < 100, "{} cells before her", inside.len());
+    assert!(!inside.contains(&tobb));
+}
+
+/// The cells a patch set covers.
+fn reedholm_set_cells(c: &Content, id: &str) -> BTreeSet<(i32, i32)> {
+    let set = c.maps["reedholm"]
+        .def
+        .patch_sets
+        .iter()
+        .find(|s| s.id == id)
+        .expect(id);
+    let mut out = BTreeSet::new();
+    for (dy, row) in set.grid.lines().enumerate() {
+        for (dx, ch) in row.chars().enumerate() {
+            if ch != ' ' {
+                out.insert((set.at.0 + dx as i32, set.at.1 + dy as i32));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
+    // Every house on piles stands on its door cell, which the party can walk on; the rest of
+    // its foot is block over the water. Its stair comes down onto a landing right under the
+    // door, one cell wide, and the boardwalk reaches the landing from the side it is drawn
+    // for (from the south, the west or the east), all of it on foot from the way in.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let field = Field::enter("reedholm", &g, &c);
+    let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.as_str();
+    let arrive = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "reedholm")
+        .unwrap()
+        .pos;
+    let open = reedholm_open(&c, &["dusk_stones_sunk"]);
+    let seen = reach(&open, arrive, &BTreeSet::new());
+    let mut houses = 0;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let house = id(x, y);
+            let Some(kind) = house.strip_prefix("stilt_house_") else {
+                continue;
+            };
+            houses += 1;
+            let w = if kind == "long" { 2 } else { 1 };
+            assert!(open.contains(&(x, y)), "{house} at ({x},{y}): the door");
+            for dy in [-1, 0] {
+                for dx in -w..=w {
+                    if (dx, dy) != (0, 0) {
+                        assert_eq!(id(x + dx, y + dy), "block", "{house} at ({x},{y})");
+                    }
+                }
+            }
+            // The piles stand in the water, not on the boardwalk.
+            for dx in (-w..=w).filter(|&d| d != 0) {
+                let under = field.ground_under(&c, x + dx, y).unwrap();
+                assert_eq!(c.tile(under).id, "water", "{house} at ({x},{y})");
+            }
+            let landing = (x, y + 1);
+            let (from, sides) = match id(x, y + 1) {
+                "stilt_landing_s" => ((x, y + 2), [(x - 1, y + 1), (x + 1, y + 1)]),
+                "stilt_landing_w" => ((x - 1, y + 1), [(x + 1, y + 1), (x, y + 2)]),
+                "stilt_landing_e" => ((x + 1, y + 1), [(x - 1, y + 1), (x, y + 2)]),
+                other => panic!("{house} at ({x},{y}): {other} under the stair"),
+            };
+            let walk = id(from.0, from.1);
+            assert!(
+                ["dock", "boardwalk", "jetty"]
+                    .iter()
+                    .any(|p| walk.starts_with(p)),
+                "{house} at ({x},{y}): the landing is reached from {walk}"
+            );
+            assert!(seen.contains(&landing) && seen.contains(&from));
+            for s in sides {
+                assert!(
+                    !open.contains(&s),
+                    "{house} at ({x},{y}): {s:?} beside the landing"
+                );
+            }
+        }
+    }
+    assert_eq!(houses, 4);
+}
+
+#[test]
+fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
+    // One line of stones from the old quay's end to the foot of the shrine's steps: never
+    // more than three in a row, at least two bends, and beside no land on the way, so the
+    // shrine's rock is reached only up its steps. The sunk set hides every one of them.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let stones = reedholm_set_cells(&c, "dusk_stones");
+    assert_eq!(stones, reedholm_set_cells(&c, "dusk_stones_sunk"));
+    let mut door = None;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            if c.tile(m.tile_at(x, y).unwrap()).id == "lake_shrine" {
+                door = Some((x, y));
+            }
+        }
+    }
+    let (dx, dy) = door.expect("the shrine");
+    let ledge = (dx, dy + 1);
+    let quay = *reedholm_trigger(&c, "old_quay").iter().next().unwrap();
+    let land = reedholm_open(&c, &["lake_kings_still"]);
+    let near = |(x, y): (i32, i32)| [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
+    // Walk the line from the quay's end.
+    let first = *stones
+        .iter()
+        .find(|&&s| near(s).contains(&quay))
+        .expect("a stone off the quay's end");
+    let mut path = vec![first];
+    loop {
+        let here = *path.last().unwrap();
+        let next: Vec<_> = near(here)
+            .into_iter()
+            .filter(|n| stones.contains(n) && !path.contains(n))
+            .collect();
+        assert!(next.len() <= 1, "the stones fork at {here:?}");
+        match next.first() {
+            Some(&n) => path.push(n),
+            None => break,
+        }
+    }
+    assert_eq!(path.len(), stones.len(), "one line of stones");
+    assert_eq!(
+        *path.last().unwrap(),
+        (dx, dy + 2),
+        "the last stone, under the steps"
+    );
+    assert!(land.contains(&ledge) && land.contains(&(dx, dy)));
+    // Bends and straight runs.
+    let (mut run, mut longest, mut bends, mut way) = (2, 2, 0, None);
+    for w in path.windows(2) {
+        let d = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+        if way == Some(d) {
+            run += 1;
+        } else {
+            if way.is_some() {
+                bends += 1;
+            }
+            run = 2;
+            way = Some(d);
+        }
+        longest = longest.max(run);
+    }
+    assert!(longest <= 3, "{longest} stones in a row");
+    assert!(bends >= 2, "{bends} bends");
+    // Beside no land, no other stone of the line, and the rock only at the end.
+    for (i, &s) in path.iter().enumerate() {
+        for n in near(s) {
+            let ok = (i == 0 && n == quay)
+                || (i + 1 == path.len() && n == ledge)
+                || (i > 0 && n == path[i - 1])
+                || path.get(i + 1) == Some(&n);
+            assert!(
+                ok || !(land.contains(&n) || stones.contains(&n)),
+                "{s:?} beside {n:?}"
+            );
+        }
+    }
+}
+
+/// Reedholm's pen, south of the street: every animal of the town is drawn inside it, and
+/// however long they graze, with the party far off or standing in the gate, none of them
+/// gets out. The fence and the gate (a path, which neither sheep nor hens walk on) keep them.
+#[test]
+fn reedholm_animals_stay_in_their_pen() {
+    let c = content();
+    let g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let mut field = Field::enter("reedholm", &g, &c);
+    let fence: Vec<(i32, i32)> = (0..field.height)
+        .flat_map(|y| (0..field.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| {
+            field
+                .tile(x, y)
+                .is_some_and(|t| c.tile(t).id.starts_with("sheep_pen"))
+        })
+        .collect();
+    let (x0, x1) = (
+        fence.iter().map(|p| p.0).min().expect("a pen"),
+        fence.iter().map(|p| p.0).max().unwrap(),
+    );
+    let (y0, y1) = (
+        fence.iter().map(|p| p.1).min().unwrap(),
+        fence.iter().map(|p| p.1).max().unwrap(),
+    );
+    let inside = |(x, y): (i32, i32)| x0 < x && x < x1 && y0 < y && y < y1;
+    assert!(
+        (3..=5).contains(&field.animals.len()),
+        "{} animals",
+        field.animals.len()
+    );
+    for a in &field.animals {
+        assert!(inside(a.start), "{} at {:?}", c.tile(a.tile).id, a.start);
+    }
+    // The gate is the one gap in the fence, on the top side.
+    let gate: Vec<(i32, i32)> = (x0..=x1)
+        .map(|x| (x, y0))
+        .filter(|p| !fence.contains(p))
+        .collect();
+    assert_eq!(gate.len(), 1, "{gate:?}");
+    let far = (1, 44);
+    let mut rng = Rng::new(7);
+    let mut moved = 0;
+    for frame in 0..20_000 {
+        let hero = if frame % 4000 < 2000 { far } else { gate[0] };
+        let before: Vec<_> = field.animals.iter().map(|a| (a.x, a.y)).collect();
+        field.tick_animals(&mut rng, &[hero], hero, false, &c);
+        for (a, b) in field.animals.iter().zip(&before) {
+            moved += usize::from((a.x, a.y) != *b);
+            assert!(
+                inside((a.x, a.y)),
+                "{} from {:?} got out to ({},{}) at frame {frame}",
+                c.tile(a.tile).id,
+                a.start,
+                a.x,
+                a.y
+            );
+        }
+    }
+    assert!(moved > 20, "they graze: {moved} steps");
+}
+
+#[test]
+fn reedholm_canals_wind() {
+    // The west canal (rows 15-26) and the south canal (columns 19-36, rows 27-33): neither bank
+    // runs straight for more than three cells. Bridges count as water.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let wet = |x: i32, y: i32| {
+        let id = c.tile(m.tile_at(x, y).unwrap()).id.as_str();
+        ["pond", "bridge_h", "bridge_v"].contains(&id)
+    };
+    let longest = |s: &[i32]| {
+        let (mut best, mut run) = (1, 1);
+        for w in s.windows(2) {
+            run = if w[0] == w[1] { run + 1 } else { 1 };
+            best = best.max(run);
+        }
+        best
+    };
+    let (mut west, mut east) = (vec![], vec![]);
+    for y in 15..=26 {
+        let xs: Vec<i32> = (6..=14).filter(|&x| wet(x, y)).collect();
+        west.push(xs[0]);
+        east.push(*xs.last().unwrap());
+    }
+    let (mut north, mut south) = (vec![], vec![]);
+    for x in 19..=36 {
+        let ys: Vec<i32> = (27..=33).filter(|&y| wet(x, y)).collect();
+        north.push(ys[0]);
+        south.push(*ys.last().unwrap());
+    }
+    for (bank, s) in [
+        ("west", &west),
+        ("east", &east),
+        ("north", &north),
+        ("south", &south),
+    ] {
+        assert!(longest(s) <= 3, "the {bank} bank runs straight: {s:?}");
+    }
+}
+
+#[test]
+fn tobbs_levers_follow_the_kings_ledger() {
+    // The ledger: A takes the lake a mark down, B sends it a mark up, C takes it a mark down.
+    // For each of the eight ways the sluices can stand, exactly one "Let the water go" is
+    // offered, and it gives what the ledger's sums say. Only A and C, with B shut, reach the
+    // King's Still (two marks down).
+    let c = content();
+    let levers = &c.npcs["tobb"].nodes["levers"];
+    let holds = |when: &[String], open: &BTreeSet<&str>| {
+        when.iter().all(|w| match parse_cond(w).unwrap() {
+            Cond::Flag(f) => open.contains(f.as_str()),
+            Cond::Not(inner) => match *inner {
+                Cond::Flag(f) => !open.contains(f.as_str()),
+                other => panic!("{other:?}"),
+            },
+            other => panic!("{other:?}"),
+        })
+    };
+    let mut still = Vec::new();
+    for bits in 0..8 {
+        let open: BTreeSet<&str> = [("sluice_a", -1), ("sluice_b", 1), ("sluice_c", -1)]
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| bits & (1 << i) != 0)
+            .map(|(_, (f, _))| *f)
+            .collect();
+        let marks: i32 = [("sluice_a", -1), ("sluice_b", 1), ("sluice_c", -1)]
+            .iter()
+            .filter(|(f, _)| open.contains(f))
+            .map(|(_, d)| d)
+            .sum();
+        let runs: Vec<&str> = levers
+            .choices
+            .iter()
+            .filter(|ch| ch.go.as_deref().is_some_and(|g| g.starts_with("run_")))
+            .filter(|ch| holds(&ch.when, &open))
+            .map(|ch| ch.go.as_deref().unwrap())
+            .collect();
+        let want = match marks {
+            0 => "run_held",
+            1 => "run_up",
+            -1 => "run_one",
+            -2 => "run_still",
+            m => panic!("{m} marks"),
+        };
+        assert_eq!(runs, [want], "{open:?}");
+        if want == "run_still" {
+            still.push(open);
+        }
+    }
+    assert_eq!(still, [BTreeSet::from(["sluice_a", "sluice_c"])]);
+    // Each result sets the level it names and clears the others.
+    let acts = |node: &str| -> Vec<String> { c.npcs["tobb"].nodes[node].actions.clone() };
+    assert!(acts("run_still").contains(&"set:lake_kings_still".to_string()));
+    assert!(acts("run_one").contains(&"set:lake_one_mark".to_string()));
+    assert!(acts("run_up").contains(&"set:reedholm_square_flooded:1d".to_string()));
+    for node in ["run_held", "run_one", "run_up", "run_still"] {
+        assert!(
+            !acts(node)
+                .iter()
+                .any(|a| a.starts_with("clear:lake_kings_still"))
+        );
+    }
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
@@ -417,7 +926,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     let mut recruitable = BTreeSet::new();
     for a in &actions {
         match a {
-            Action::Set(f) => {
+            Action::Set(f) | Action::SetFor(f, _) => {
                 settable.insert(f.clone());
             }
             Action::Battle {
@@ -1853,6 +2362,64 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(said.contains("That's my crate!"), "{said}");
     assert!(holds(&g, "quest:fallen_crate=done"));
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
+}
+
+// --- The Vale's travelling merchants -----------------------------------------------------------
+
+/// The items in data/items/nomads.toml, read from the file itself.
+fn nomad_items() -> BTreeSet<String> {
+    let f: toml::Value = toml::from_str(include_str!("../data/items/nomads.toml")).unwrap();
+    f["item"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["id"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn the_nomads_sell_what_no_one_else_does() {
+    let c = content();
+    let ours = nomad_items();
+    assert_eq!(ours.len(), 16, "{ours:?}");
+    let mut sold = BTreeSet::new();
+    for s in c.shops.values() {
+        let nomad = s.id == "saffa" || s.id == "ilvo";
+        for i in &s.items {
+            if nomad {
+                assert!(
+                    ours.contains(i),
+                    "{} sells {i}, which is not one of theirs",
+                    s.id
+                );
+                sold.insert(i.clone());
+            } else {
+                assert!(!ours.contains(i), "{} sells the nomads' {i}", s.id);
+            }
+        }
+    }
+    assert_eq!(
+        sold, ours,
+        "every nomad item is on sale in one of the two packs"
+    );
+}
+
+#[test]
+fn the_nomads_strongest_pieces_wait_for_level_nine() {
+    let c = content();
+    for (shop, item) in [("saffa", "ninefold_knot"), ("ilvo", "squallbrand")] {
+        let s = &c.shops[shop];
+        assert_eq!(
+            s.when.get(item).map(Vec::as_slice),
+            Some(&["level:9".to_string()][..]),
+            "{shop}: {item}"
+        );
+        assert!(c.items[item].price >= 1500, "{item} is dear");
+    }
+    // Everything else is on sale from the first visit.
+    for shop in ["saffa", "ilvo"] {
+        assert_eq!(c.shops[shop].when.len(), 1, "{shop}");
+    }
 }
 
 #[test]

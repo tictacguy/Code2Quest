@@ -23,7 +23,7 @@ Standard library only."""
 import math
 import random
 
-from common import bayer, fbm, grid, ramp_pick, sprite_text
+from common import SWAY, bayer, close_pinholes, fbm, grid, lean as lean_rows, ramp_pick, sprite_text
 
 OUT = 'assets/sprites/tiles/coast.sprite'
 P = 64
@@ -229,14 +229,37 @@ def palm(kind, lean):
     for x in range(W):                                                # a little sand drifted at its foot
         if abs(x + 0.5 - base_x - 0.5) < 3.5:
             put(g, x, H - 1, 'e' if x < base_x + 0.5 else 'E')
+    return g
+
+
+def palm_ink(g):
+    """The palm's outline in m, read from a copy; the sand at its foot stays unlined."""
+    H, W = len(g), len(g[0])
     src = [r[:] for r in g]
-    for y in range(H):                                                # outline, read from a copy
+    g = [r[:] for r in g]
+    for y in range(H):
         for x in range(W):
             if src[y][x] == '.' and y < H - 1 and any(
                     0 <= x + a < W and 0 <= y + b < H and src[y + b][x + a] not in '.eE'
                     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 g[y][x] = 'm'
     return g
+
+
+def palm_frames(kind, lean):
+    """The palm at rest, base, and in the wind, w1 and w2 (common.SWAY): the crown and the top
+    of the trunk move, the trunk below and its foot stay put. Outlined afresh on each frame."""
+    body = palm(kind, lean)
+    frames = []
+    for name, k in SWAY:
+        f = palm_ink(lean_rows(body, PALM_BEND, PALM_TIP, k))
+        if k:
+            close_pinholes(f, PALM_BEND, 'm')
+        frames.append((name, f))
+    return frames
+
+
+PALM_BEND, PALM_TIP = 22, 16                                          # the rows that move: crown and its top
 
 
 PALMS = (('palm_a', 'bow', 1), ('palm_b', 'bow', -1), ('palm_c', 'swing', 1), ('palm_d', 'swing', -1))
@@ -485,7 +508,7 @@ def sprites():
         (OUT, sprite_text('surf_c', 16, 16, surf(2))),
         (OUT, sprite_text('surf_d', 16, 16, surf(3))),
     ] + [
-        (OUT, sprite_text(name, 40, 48, [('base', palm(kind, lean))],
+        (OUT, sprite_text(name, 40, 48, palm_frames(kind, lean),
                           f'A coconut palm on the sand, its trunk in a {"long curve" if kind == "bow" else "swing"}, '
                           f'the crown {"east" if lean > 0 else "west"} of its foot\n'
                           '(object, blocks, tall). From tools/art/coast.py.'))

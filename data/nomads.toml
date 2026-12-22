@@ -1,0 +1,71 @@
+# The Vale's two travelling merchants. Every dawn and dusk both
+# strike camp and pitch their tents somewhere else: two of the spots below, one each, at least
+# `apart` tiles from each other and never within `town_apart` of a village. Walking into a tent
+# leads to the camp of its biome, with that merchant in it; walking off any edge of the camp
+# leads back to the Vale, below the same tent. The merchants are NPCs (data/npcs/nomads.toml)
+# with their shops (data/shops.toml), placed on no map: the engine stands them in the camp.
+
+map = "vale"
+apart = 40
+town_apart = 20
+ground = ["grass", "field", "sand", "forest_floor", "hill"]
+
+[[merchant]]
+id = "saffa"
+
+[[merchant]]
+id = "ilvo"
+
+# The camps: one small map per biome, the merchant on `keeper` beside the fire, the party
+# arriving on `entry`.
+[[camp]]
+biome = "plains"
+map = "nomad_plains"
+keeper = [8, 6]
+facing = "down"
+entry = [7, 10]
+
+[[camp]]
+biome = "mountain"
+map = "nomad_mountain"
+keeper = [8, 6]
+facing = "down"
+entry = [7, 10]
+
+[[camp]]
+biome = "water"
+map = "nomad_water"
+keeper = [7, 7]
+facing = "down"
+entry = [8, 10]
+
+[[camp]]
+biome = "forest"
+map = "nomad_forest"
+keeper = [8, 6]
+facing = "down"
+entry = [7, 10]
+
+# Every spot stands in a clearing at least 3x3 tiles wide, in sight of the nearest road, at
+# least 23 tiles from Thornwick, the Coast and Reedholm.
+
+# Open meadow: under the ruins, the meadow by the middle road, the south-west meadows, the
+# plain west of Reedholm, the grass between the south woods.
+[[spots]]
+biome = "plains"
+at = [[90, 31], [135, 106], [65, 146], [208, 93], [169, 132]]
+
+# Under the peaks in the middle of the Vale, as close as the hills round them allow.
+[[spots]]
+biome = "mountain"
+at = [[135, 113], [155, 119], [167, 118]]
+
+# The north-west beach, the river bends, the east beach.
+[[spots]]
+biome = "water"
+at = [[60, 23], [82, 53], [118, 60], [169, 83], [221, 94]]
+
+# Clearings on the edge of the woods: north-west, south-west, the middle wood, near the Hollow.
+[[spots]]
+biome = "forest"
+at = [[57, 29], [90, 117], [121, 96], [159, 128]]
