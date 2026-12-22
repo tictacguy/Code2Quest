@@ -1,0 +1,217 @@
+# What the shops of Reedholm sell, a step above anything on the road: the apothecary and
+# fishmonger, the armoury of the keep, and the boatwright's workshop. None of it is sold in
+# Thornwick or by Quill.
+
+# The apothecary and fishmonger.
+
+[[item]]
+id = "lake_tonic"
+name = "Lake Tonic"
+kind = "consumable"
+description = "Cold water from the deep of the lake, steeped with reed root. Restores about 200 HP."
+price = 120
+use = { heal_hp = 200 }
+
+[[item]]
+id = "still_dew"
+name = "Still Dew"
+kind = "consumable"
+description = "Dew caught on the lake at the one hour of the night when nothing moves. Restores 50 MP."
+price = 150
+use = { heal_mp = 50 }
+
+[[item]]
+id = "marsh_salve"
+name = "Marsh Salve"
+kind = "consumable"
+description = "A green paste that smells of mud and mint. Cures poison, blindness, silence, sleep and stun."
+price = 60
+use = { cures = ["poison", "blind", "silence", "sleep", "stun"] }
+
+[[item]]
+id = "tide_flask"
+name = "Tide Flask"
+kind = "consumable"
+description = "A sealed gourd of lake water under pressure. Bursts over one enemy for water damage."
+price = 70
+use = { damage = 45, element = "water", battle_only = true }
+
+# The armoury of the keep: one weapon for each kind, and armour for each weight.
+
+[[item]]
+id = "reedguard_blade"
+name = "Reedguard Blade"
+kind = "weapon"
+description = "The long blade of the lake guard, blued against the damp. It never seems to dull."
+price = 1100
+slot = "weapon"
+class = "sword"
+attack = 17
+
+[[item]]
+id = "boatwright_axe"
+name = "Boatwright's Axe"
+kind = "weapon"
+description = "Made for shaping keels and turned to other work. Heavy at the head and hungry."
+price = 950
+slot = "weapon"
+class = "axe"
+attack = 16
+crit = 0.05
+accuracy = -0.04
+
+[[item]]
+id = "heron_spear"
+name = "Heron Spear"
+kind = "weapon"
+description = "Long, light and narrow at the point, like the bird it is named for. It strikes where it is aimed."
+price = 820
+slot = "weapon"
+class = "spear"
+attack = 15
+accuracy = 0.03
+
+[[item]]
+id = "keep_maul"
+name = "Keep Maul"
+kind = "weapon"
+description = "An iron-shod maul from the keep's gate. One knock is usually enough."
+price = 950
+slot = "weapon"
+class = "mace"
+attack = 16
+
+[[item]]
+id = "stillwater_staff"
+name = "Stillwater Staff"
+kind = "weapon"
+description = "Pale driftwood capped with a smooth lake stone. Thoughts settle around it like silt."
+price = 1100
+slot = "weapon"
+class = "staff"
+attack = 5
+magic = 12
+bonus = { wis = 1 }
+
+[[item]]
+id = "gutting_knife"
+name = "Gutting Knife"
+kind = "weapon"
+description = "A fishmonger's knife with a thin, wicked edge. It finds the gap every time."
+price = 650
+slot = "weapon"
+class = "dagger"
+attack = 13
+crit = 0.08
+
+[[item]]
+id = "reed_longbow"
+name = "Reed Longbow"
+kind = "weapon"
+description = "Laminated reed and horn, strung with gut. It draws smooth and throws far."
+price = 850
+slot = "weapon"
+class = "bow"
+attack = 15
+crit = 0.03
+accuracy = 0.05
+
+[[item]]
+id = "tideiron_knuckles"
+name = "Tideiron Knuckles"
+kind = "weapon"
+description = "Iron that spent a year under the lake and came up harder. Rust will not take it."
+price = 850
+slot = "weapon"
+class = "fist"
+attack = 15
+crit = 0.07
+
+[[item]]
+id = "lakeguard_mail"
+name = "Lakeguard Mail"
+kind = "armor"
+description = "Plates over mail, the full kit of the king's lake guard. You hear it before you see it."
+price = 1450
+slot = "body"
+class = "heavy"
+defense = 20
+requires = { str = 12 }
+
+[[item]]
+id = "eelskin_coat"
+name = "Eelskin Coat"
+kind = "armor"
+description = "Supple, dark and oiled. Water runs straight off it."
+price = 780
+slot = "body"
+class = "light"
+defense = 13
+resist = ["water"]
+
+[[item]]
+id = "mistweave_robe"
+name = "Mistweave Robe"
+kind = "armor"
+description = "Grey linen woven on the lake at dawn. The words of a spell will not catch in the throat."
+price = 980
+slot = "body"
+class = "cloth"
+defense = 12
+ward = ["silence"]
+bonus = { wis = 3 }
+
+[[item]]
+id = "lakeguard_helm"
+name = "Lakeguard Helm"
+kind = "armor"
+description = "A closed helm with a reed crest. The visor lifts with a click."
+price = 640
+slot = "head"
+class = "heavy"
+defense = 7
+
+[[item]]
+id = "keep_shield"
+name = "Keep Shield"
+kind = "armor"
+description = "A tall shield painted with the heron of the keep. It has stopped worse than you."
+price = 720
+slot = "shield"
+class = "shield"
+defense = 9
+
+# The boatwright's workshop.
+
+[[item]]
+id = "boatmans_knot"
+name = "Boatman's Knot"
+kind = "armor"
+description = "A tarred cord tied in a knot no boatman will teach. The lake lets its wearer be."
+price = 320
+slot = "accessory"
+class = "any"
+defense = 1
+resist = ["water"]
+
+[[item]]
+id = "wind_ribbon"
+name = "Wind Ribbon"
+kind = "armor"
+description = "A strip of sailcloth that always points into the wind. Gusts slide past."
+price = 320
+slot = "accessory"
+class = "any"
+resist = ["wind"]
+bonus = { dex = 1 }
+
+[[item]]
+id = "oilskin_hood"
+name = "Oilskin Hood"
+kind = "armor"
+description = "A boatman's hood of waxed cloth, wide at the brim. Rain and spray are someone else's problem."
+price = 450
+slot = "head"
+class = "light"
+defense = 5
+resist = ["water"]
