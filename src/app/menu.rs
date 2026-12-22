@@ -1879,11 +1879,16 @@ impl Menu {
         let entry = &s.g.bestiary[id];
         let mut text_area = r;
         if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, CARD) {
-            let c = if c.height as u16 / 2 > r.height / 2 {
+            // Half size when taller than half the card. Art still taller than a halved 96
+            // pixel boss (a 128 one) halves again while it would leave the text too few rows.
+            let mut c = if c.height as u16 / 2 > r.height / 2 {
                 c.half()
             } else {
                 c
             };
+            while c.height > 48 && (c.height as u16).div_ceil(2) + BESTIARY_TEXT_ROWS > r.height {
+                c = c.half();
+            }
             let rows = (c.height as u16).div_ceil(2);
             app.surface
                 .paint_small(buf, Rect::new(r.x, r.y, c.width as u16, rows), &c);
@@ -2980,6 +2985,9 @@ fn people(app: &App) -> Vec<String> {
     list.sort_by_key(|(id, talks)| (std::cmp::Reverse(*talks), (*id).clone()));
     list.into_iter().map(|(id, _)| id.clone()).collect()
 }
+
+/// The rows a bestiary entry keeps for its text below the picture.
+const BESTIARY_TEXT_ROWS: u16 = 10;
 
 /// The creatures met, each rare form right after its base.
 fn bestiary(app: &App) -> Vec<String> {

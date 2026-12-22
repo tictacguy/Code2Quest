@@ -1142,8 +1142,9 @@ impl BattleUi {
         };
         for (&i, &w) in line.iter().zip(&widths) {
             let (_, h) = size(i, (32, 32));
+            // A boss taller than 96 stands nearer still, its head clear of the banner.
             let feet = if Some(i) == boss {
-                BOSS_FEET
+                BOSS_FEET.max(BOSS_TOP + h)
             } else {
                 ENEMY_FEET
             };
@@ -1564,6 +1565,9 @@ const STAGE_H: i32 = 216;
 /// Where the enemies stand (their feet), a boss a little nearer, and the party in front.
 const ENEMY_FEET: i32 = 120;
 const BOSS_FEET: i32 = 138;
+/// The highest a boss's head may reach: room for the banner and the marker over it. A 96
+/// pixel boss stands at BOSS_FEET; a 128 one comes nearer to keep its head here.
+const BOSS_TOP: i32 = 28;
 const PARTY_FEET: i32 = 192;
 /// Space between enemies side by side.
 const ENEMY_GAP: i32 = 14;
@@ -1951,16 +1955,57 @@ mod tests {
         }
     }
 
+    /// Give the boss of a battle test art `side` pixels square, as if it were drawn so.
+    fn boss_art(app: &mut App, b: &mut BattleUi, side: usize) {
+        let name = format!("zz_boss_{side}");
+        let mut text = format!("sprite {name}\nsize {side} {side}\n");
+        for f in ["idle_0", "idle_1"] {
+            text.push_str(&format!("frame {f}\n"));
+            text.push_str(&format!("{}\n", "K".repeat(side)).repeat(side));
+        }
+        let palette = app.ctx.art.palette.clone();
+        app.ctx
+            .art
+            .sprites
+            .add_file("test", &text, &palette)
+            .unwrap();
+        let boss = b.b.side(Side::Enemy)[0];
+        b.b.units[boss].sprite.clone_from(&name);
+        b.shown_sprite[boss] = name;
+    }
+
     #[test]
     fn a_boss_stands_in_the_middle_larger_with_its_followers_at_their_size() {
-        let (mut app, b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
+        // Today's bosses are 96 pixels square; they may come at 128.
+        for side in [96, 128] {
+            let (mut app, mut b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
+            if side != 96 {
+                boss_art(&mut app, &mut b, side);
+            }
+            a_boss_in_the_middle(&mut app, &b, side as i32);
+        }
+    }
+
+    fn a_boss_in_the_middle(app: &mut App, b: &BattleUi, side: i32) {
         for screen in SCREENS {
-            let v = view(&mut app, screen);
-            let pos = b.places(&app, &v, &b.boxes(&app, &v));
+            let v = view(app, screen);
+            let pos = b.places(app, &v, &b.boxes(app, &v));
             let enemies = b.b.side(Side::Enemy);
             let boss = pos[enemies[0]];
-            assert_eq!((boss.2, boss.3), (96, 96), "the boss at its own size");
+            assert_eq!((boss.2, boss.3), (side, side), "the boss at its own size");
             assert_eq!(boss.0 + boss.2 / 2, STAGE_W / 2, "in the middle");
+            if side == 96 {
+                assert_eq!(boss.1 + boss.3, BOSS_FEET, "where it always stood");
+            } else {
+                assert_eq!(boss.1, BOSS_TOP, "its head clear of the banner");
+            }
+            let party_top =
+                b.b.side(Side::Party)
+                    .iter()
+                    .map(|&i| pos[i].1)
+                    .min()
+                    .unwrap();
+            assert!(boss.1 + boss.3 < party_top, "behind the party, not over it");
             let (a, c) = (pos[enemies[1]], pos[enemies[2]]);
             for m in [a, c] {
                 assert_eq!((m.2, m.3), (32, 32), "followers at their own size");
@@ -1997,14 +2042,24 @@ mod tests {
 
     #[test]
     fn nothing_over_the_scene_covers_the_enemies_or_the_party() {
-        let fights: [&[&str]; 4] = [
-            &["gnawer", "gnawer", "gnawer"],
-            &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
-            &["mudscrap_king", "mudscrap", "mudscrap"],
-            &["rootmother"],
+        // The fights, and the side of the boss's art when it is not its own (a boss drawn at
+        // 128 pixels).
+        let fights: [(&[&str], usize); 6] = [
+            (&["gnawer", "gnawer", "gnawer"], 0),
+            (
+                &["gnawer", "bramblehog", "copperbeak", "gnawer", "thornwolf"],
+                0,
+            ),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 0),
+            (&["rootmother"], 0),
+            (&["mudscrap_king", "mudscrap", "mudscrap"], 128),
+            (&["rootmother"], 128),
         ];
-        for foes in fights {
+        for (foes, side) in fights {
             let (mut app, mut b) = battle(foes, 12);
+            if side > 0 {
+                boss_art(&mut app, &mut b, side);
+            }
             b.begin_round(&app.ctx.content);
             let actor = b.actor().unwrap();
             let skills = b.b.units[actor].skills.clone();

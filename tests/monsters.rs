@@ -664,3 +664,32 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
     let text = bestiary_text(&mut app, king);
     assert!(text.contains("Second form: Skarrow Unbound"), "{text}");
 }
+
+#[test]
+fn a_boss_drawn_at_128_leaves_its_bestiary_text_room() {
+    for side in [96, 128] {
+        let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+        let palette = app.ctx.art.palette.clone();
+        let name = format!("zz_boss_{side}");
+        app.ctx
+            .art
+            .sprites
+            .add_file("test", &sprite(&name, (side, side), BOSS), &palette)
+            .unwrap();
+        app.ctx
+            .content
+            .enemies
+            .get_mut("mudscrap_king")
+            .unwrap()
+            .sprite = name;
+        let g = &mut app.session.as_mut().unwrap().g;
+        g.bestiary.clear();
+        g.saw_enemy("mudscrap_king");
+        let text = bestiary_text(&mut app, 0);
+        // The name under the picture, and the last line of the entry.
+        assert!(text.contains("Skarrow   Goblin"), "{side}: {text}");
+        if side == 128 {
+            assert!(text.contains("Seen 1"), "{side}: {text}");
+        }
+    }
+}
