@@ -721,3 +721,7 @@
 "Puts back the keys the game started with." = "Rimette i tasti predefiniti."
 "Keeps the keys as they are here." = "Conferma i tasti così come sono ora."
 "Held down with an hourglass in the bag, the game runs faster." = "Se lo tieni premuto con una clessidra nella borsa, il gioco va più veloce."
+"The {item} keeps the monsters away for {steps} steps." = "{item} tiene lontani i mostri per {steps} passi."
+"The repellent wears off." = "Il repellente non fa più effetto."
+"No battles for {steps} steps." = "Niente battaglie per {steps} passi."
+"keeps battles away" = "tiene lontane le battaglie"

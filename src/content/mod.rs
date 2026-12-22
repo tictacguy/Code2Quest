@@ -667,6 +667,17 @@ impl Content {
                 }
                 _ => {}
             }
+            if let Some(steps) = i.use_effect.as_ref().and_then(|u| u.repel_steps) {
+                if i.kind != ItemKind::Consumable {
+                    err(format!(
+                        "item {}: repel_steps is only for consumables",
+                        i.id
+                    ));
+                }
+                if steps == 0 {
+                    err(format!("item {}: repel_steps is more than 0", i.id));
+                }
+            }
             if i.hasten != 0 {
                 if i.kind != ItemKind::Key {
                     err(format!("item {}: hasten is only for key items", i.id));
@@ -766,6 +777,46 @@ impl Content {
                             t.id
                         ));
                     }
+                }
+            }
+            if let Some(m) = &t.moves {
+                if t.layer != Layer::Object {
+                    err(format!("tile {}: only an object moves", t.id));
+                }
+                if !(1..=8).contains(&m.range) {
+                    err(format!("tile {}: range {} is not 1 to 8", t.id, m.range));
+                }
+                for g in &m.on {
+                    let known = self.tiles.iter().any(|x| {
+                        x.layer == Layer::Ground && (x.id == *g || x.terrain.as_deref() == Some(g))
+                    });
+                    if !known {
+                        err(format!("tile {}: unknown ground {g} in on", t.id));
+                    }
+                }
+                let mut needs: Vec<String> = Vec::new();
+                let ways: &[&str] = if m.gait == Gait::Scuttle {
+                    &["left", "right"]
+                } else {
+                    &["down", "up", "left", "right"]
+                };
+                for w in ways {
+                    needs.extend((0..2).map(|k| format!("walk_{w}_{k}")));
+                }
+                needs.extend((0..3).map(|k| format!("react_{k}")));
+                if m.flies {
+                    needs.extend((0..2).map(|k| format!("fly_{k}")));
+                }
+                match art.sprite(&t.sprite) {
+                    Some(sp) => {
+                        for f in needs.iter().filter(|f| sp.frame(f).is_none()) {
+                            err(format!(
+                                "tile {}: sprite {} has no frame {f} for moving",
+                                t.id, t.sprite
+                            ));
+                        }
+                    }
+                    None => err(format!("tile {}: no sprite {}", t.id, t.sprite)),
                 }
             }
             if t.layer == Layer::Floor && !t.walk {
@@ -1069,6 +1120,19 @@ impl Content {
                     && !self.items.contains_key(i)
                 {
                     err(format!("map {id}: chest {} has unknown item {i}", ch.id));
+                }
+                for look in [&ch.look, &ch.look_open].into_iter().flatten() {
+                    match self.tile_index.get(look) {
+                        None => err(format!("map {id}: chest {}: unknown look {look}", ch.id)),
+                        Some(&t) if art.sprite(&self.tiles[t].sprite).is_none() => err(format!(
+                            "map {id}: chest {}: look {look} has no sprite",
+                            ch.id
+                        )),
+                        Some(_) => {}
+                    }
+                }
+                if ch.look_open.is_some() && ch.look.is_none() {
+                    err(format!("map {id}: chest {}: look_open needs a look", ch.id));
                 }
             }
             for s in &m.def.signs {
@@ -1405,6 +1469,13 @@ impl Content {
             }
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
+            }
+            if let Some(e) = node.emote.as_deref()
+                && e != "!"
+            {
+                out.push(format!(
+                    "node {name}: emote {e:?} is not one there is; only \"!\""
+                ));
             }
             for a in &node.actions {
                 if let Err(e) = self.check_action(a, art) {

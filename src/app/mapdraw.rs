@@ -186,44 +186,7 @@ impl<'a> Painter<'a> {
     }
 
     fn infer_ground(&self, tx: i32, ty: i32) -> Option<usize> {
-        // Off the map, continue the nearest edge tile.
-        let cx = tx.clamp(0, self.field.width - 1);
-        let cy = ty.clamp(0, self.field.height - 1);
-        let idx = self.tile(cx, cy)?;
-        let d = self.kind(idx).def;
-        if d.layer == Layer::Ground {
-            return Some(idx);
-        }
-        if let Some(id) = &d.ground {
-            return self.content.tile_index.get(id).copied();
-        }
-        // Whatever ground surrounds it most; the nearest ring that has any wins.
-        for r in 1i32..=3 {
-            let mut count: Vec<(usize, i32)> = Vec::new();
-            for dy in -r..=r {
-                for dx in -r..=r {
-                    if dx.abs().max(dy.abs()) != r {
-                        continue;
-                    }
-                    let (nx, ny) = (cx + dx, cy + dy);
-                    if let Some(n) = self.tile(nx, ny)
-                        && self.kind(n).def.layer == Layer::Ground
-                    {
-                        match count.iter_mut().find(|c| c.0 == n) {
-                            Some(c) => c.1 += 1,
-                            None => count.push((n, 1)),
-                        }
-                    }
-                }
-            }
-            if let Some(best) = count
-                .into_iter()
-                .max_by_key(|(n, c)| (*c, self.kind(*n).def.priority, std::cmp::Reverse(*n)))
-            {
-                return Some(best.0);
-            }
-        }
-        None
+        self.field.ground_under(self.content, tx, ty)
     }
 
     fn ground(&self, tx: i32, ty: i32) -> Option<usize> {
@@ -924,6 +887,66 @@ impl<'a> Painter<'a> {
     /// Objects that show in a window, with where they stand, ready to be sorted with people.
     /// One whose sprite and shadow lie wholly outside the window's tiles is left out, wherever
     /// its own tile is.
+    /// The animals walking about, in view: on the bottom edge of their cell and centred, a
+    /// step or a flight on its way, turned to the party while they react, and otherwise as
+    /// they would stand still.
+    pub fn animals(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
+        let (x0, y0, x1, y1) = win;
+        let mut out = Vec::new();
+        for a in &self.field.animals {
+            if a.x < x0 - 2 || a.x > x1 + 2 || a.y < y0 - 1 || a.y > y1 + 3 {
+                continue;
+            }
+            let d = self.kind(a.tile).def;
+            let name = self.sprite_name(d, a.start.0, a.start.1);
+            let Some(sp) = self.art.sprite(name) else {
+                continue;
+            };
+            let (mut px, mut py) = (a.x * TILE, a.y * TILE);
+            let mut lift = 0;
+            let idle = || self.pick(sp, a.start.0, a.start.1).name.clone();
+            let has = |f: &str| sp.frame(f).is_some();
+            let frame = if let Some((from, left)) = a.flight {
+                let k = left as i32;
+                let total = crate::field::FLIGHT_FRAMES as i32;
+                px += (from.0 - a.x) * TILE * k / total;
+                py += (from.1 - a.y) * TILE * k / total;
+                lift = 4 * 10 * k * (total - k) / (total * total);
+                format!("fly_{}", (self.frame / 4) % 2)
+            } else if a.step_anim > 0 {
+                let (dx, dy) = a.facing.delta();
+                let k = a.step_anim as i32 * TILE / a.step_frames.max(1) as i32;
+                px -= dx * k;
+                py -= dy * k;
+                let half = u32::from(a.step_anim * 2 <= a.step_frames);
+                format!("walk_{}_{half}", a.facing.name())
+            } else if a.react > 0 {
+                let k = (crate::field::REACT_FRAMES - a.react) * 3 / crate::field::REACT_FRAMES;
+                format!("react_{}", k.min(2))
+            } else {
+                idle()
+            };
+            let frame = if has(&frame) { frame } else { idle() };
+            let (mid, feet) = (px + TILE / 2, py + TILE);
+            let w = sp
+                .bounds(sp.frame(&frame).unwrap_or(&sp.frames[0]))
+                .map(|b| b.2 as i32)
+                .unwrap_or(12);
+            out.push(Item {
+                feet,
+                x: mid - sp.width as i32 / 2,
+                y: feet - sp.height as i32 - lift,
+                sprite: name.to_string(),
+                frame,
+                recolor: Vec::new(),
+                shadow: Some((mid, feet - 2, (w * 2 / 5).clamp(4, 12))),
+                scenery: true,
+                lit: false,
+            });
+        }
+        out
+    }
+
     pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
         let (x0, y0, x1, y1) = win;
         let (left, top, right, bottom) = (x0 * TILE, y0 * TILE, (x1 + 1) * TILE, (y1 + 1) * TILE);

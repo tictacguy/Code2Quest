@@ -251,6 +251,9 @@ pub fn tick(app: &mut App) -> Flow {
     player.extend(s.walk.as_ref().map(|w| w.from));
     player.extend(super::follow::tiles(s));
     s.field.tick_npcs(&mut s.ui_rng, &player, content);
+    let night = s.g.time.phase() == crate::game::DayPhase::Night;
+    s.field
+        .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
     let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {
         return Flow::Stay;
@@ -357,6 +360,21 @@ fn interact(app: &mut App) {
         let id = s.field.npcs[i].npc.clone();
         if let Some(t) = Talk::npc(app, &id) {
             app.queue.push(Mode::Talk(Box::new(t)));
+        }
+        return;
+    }
+
+    // An animal turns to the party for a moment; there may be something to say about it.
+    if let Some(i) = s.field.animal_at(fx, fy) {
+        let a = &mut s.field.animals[i];
+        if a.step_anim == 0 && a.flight.is_none() {
+            a.facing = s.g.facing.opposite();
+            a.react = crate::field::REACT_FRAMES;
+            a.cooldown = a.cooldown.max(30);
+        }
+        let id = &content.tile(a.tile).id;
+        if let Some(lines) = content.examine.get(id) {
+            app.show_lines(lines.clone());
         }
         return;
     }
