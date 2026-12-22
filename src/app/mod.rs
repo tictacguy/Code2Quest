@@ -320,8 +320,13 @@ impl Session {
         self.g.time.advance(minutes);
     }
 
-    pub fn new(g: GameState, content: &Content) -> Session {
+    pub fn new(mut g: GameState, content: &Content) -> Session {
+        g.expire_flags();
         let field = Field::enter(&g.map, &g, content);
+        // Saved on ground that a patch has since put water over: the nearest dry cell.
+        if let Some((x, y)) = field.ground_for_party(content, (g.x, g.y)) {
+            (g.x, g.y) = (x, y);
+        }
         let ui_rng = Rng::derive(g.seed ^ g.steps, "ui");
         let phase = g.time.phase();
         Session {
@@ -1081,6 +1086,13 @@ impl App {
         let Some(s) = self.session.as_mut() else {
             return;
         };
+        // Flags set for a while clear when their time is up, and the map follows: patches go
+        // back, and people walk to wherever they stand without them.
+        if s.g.flags_due() {
+            let was = s.g.clone();
+            s.g.expire_flags();
+            s.field.change_phase(&was, &s.g, content);
+        }
         let phase = s.g.time.phase();
         if phase != s.phase {
             let before = std::mem::replace(&mut s.phase, phase);

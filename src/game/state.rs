@@ -5,7 +5,7 @@
 
 use super::character::Character;
 use super::time::GameTime;
-use crate::content::script::{Action, Cond, QuestPhase, Spot, parse_action, parse_cond};
+use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
 use crate::content::{Content, Element, Stats};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
@@ -126,6 +126,9 @@ pub struct GameState {
     /// Steps left with no random battles, from a repellent.
     #[serde(default)]
     pub repel_steps: u32,
+    /// Flags set for a while (`set:flag:1d`): the game minute each one clears at.
+    #[serde(default)]
+    pub flag_expiry: BTreeMap<String, u64>,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
@@ -186,6 +189,7 @@ impl GameState {
             steps: 0,
             encounter_meter: 0.0,
             repel_steps: 0,
+            flag_expiry: BTreeMap::new(),
             last_inn: (s.map.clone(), s.pos.0, s.pos.1),
             play_seconds: 0,
             chapter: 1,
@@ -482,6 +486,26 @@ impl GameState {
     }
 
     /// Run a list of action strings; collect requests for the app.
+    /// Whether a flag set for a while is due to clear.
+    pub fn flags_due(&self) -> bool {
+        self.flag_expiry.values().any(|&t| t <= self.time.0)
+    }
+
+    /// Clear the flags set for a while whose time is up.
+    pub fn expire_flags(&mut self) {
+        let now = self.time.0;
+        let due: Vec<String> = self
+            .flag_expiry
+            .iter()
+            .filter(|(_, t)| **t <= now)
+            .map(|(f, _)| f.clone())
+            .collect();
+        for f in due {
+            self.flag_expiry.remove(&f);
+            self.flags.remove(&f);
+        }
+    }
+
     pub fn apply_all(&mut self, actions: &[String], content: &Content) -> Vec<Request> {
         let mut out = Vec::new();
         for a in actions {
@@ -503,10 +527,21 @@ impl GameState {
         match action {
             Action::Set(f) => {
                 self.flags.insert(f.clone());
+                self.flag_expiry.remove(f);
+                self.emit(EventKind::FlagSet(f.clone()));
+            }
+            Action::SetFor(f, lasting) => {
+                let until = match *lasting {
+                    Lasting::Hours(h) => self.time.0 + u64::from(h) * 60,
+                    Lasting::Days(d) => self.time.dawn_after(u64::from(d)),
+                };
+                self.flags.insert(f.clone());
+                self.flag_expiry.insert(f.clone(), until);
                 self.emit(EventKind::FlagSet(f.clone()));
             }
             Action::Clear(f) => {
                 self.flags.remove(f);
+                self.flag_expiry.remove(f);
             }
             Action::Give(i, n) => {
                 let fit = self.add_item(i, *n);
@@ -635,6 +670,11 @@ impl GameState {
                 }
             }
             Action::Wake(h) => self.time.wake(u64::from(*h)),
+            Action::Wait(p) => {
+                if let Some(p) = crate::game::DayPhase::from_label(p) {
+                    self.time.wait_for(p);
+                }
+            }
             Action::Create(what) => return Some(Request::Create(what.clone())),
             Action::Appear(npc, x, y) => return Some(Request::Appear(npc.clone(), (*x, *y))),
             Action::Walk(npc, to) => return Some(Request::Walk(npc.clone(), *to)),

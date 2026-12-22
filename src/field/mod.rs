@@ -117,6 +117,8 @@ pub struct Field {
     /// The people a scene brought on or sent walking (`appear:`, `walk:`), until it ends:
     /// they stay where the scene put them, whatever their placement says.
     pub staged: Vec<String>,
+    /// The patch sets laid over the map at the last refresh, by id (see `refresh`).
+    pub sets_on: Vec<String>,
 }
 
 /// A map next door, for people coming and going when the time of day changes.
@@ -164,6 +166,7 @@ impl Field {
             wide: m.def.wide,
             biome: m.def.biome.clone(),
             staged: Vec::new(),
+            sets_on: Vec::new(),
         };
         field.refresh(g, content);
         field
@@ -202,6 +205,22 @@ impl Field {
                 set(p.at, &p.tile);
             }
         }
+        // Patch sets, after the single patches. One whose condition no longer holds stays
+        // while the party stands on a cell of it: the ground does not go from under them (the
+        // stones of a ford at the end of dusk). The next step off it takes it away.
+        let hero = (g.map == self.map_id).then_some((g.x, g.y));
+        let mut on = Vec::new();
+        for (ps, cells) in m.def.patch_sets.iter().zip(&m.sets) {
+            let held = self.sets_on.contains(&ps.id)
+                && hero.is_some_and(|h| cells.iter().any(|(at, _)| *at == h));
+            if held || g.check_all(&ps.when, content) {
+                for &(at, tile) in cells {
+                    set(at, &content.tile(tile).id);
+                }
+                on.push(ps.id.clone());
+            }
+        }
+        self.sets_on = on;
         if self.floor.is_none() {
             for sc in &m.def.secrets {
                 if g.flags.contains(&found_flag(&self.map_id, &sc.id)) {
@@ -657,6 +676,42 @@ impl Field {
 
     pub fn walkable(&self, x: i32, y: i32, content: &Content, g: &GameState) -> bool {
         content.walk_at(|x, y| self.tile(x, y), x, y) && self.free(x, y, g)
+    }
+
+    /// Whether a patch set stays on the map only because the party stands on it, its condition
+    /// gone: then the next refresh takes it away once they step off.
+    pub fn sets_held(&self, g: &GameState, content: &Content) -> bool {
+        let m = content.map(&self.map_id);
+        m.def
+            .patch_sets
+            .iter()
+            .any(|ps| self.sets_on.contains(&ps.id) && !g.check_all(&ps.when, content))
+    }
+
+    /// Where the party goes if the ground it stands on was a patch that is gone, or a patch
+    /// has put water over it, while it was away (a load at a later hour): the nearest cell it
+    /// can stand on. None if it can stand where it is, if no patch touches its cell (then
+    /// it stays wherever it was saved, as before), or if there is nowhere to go.
+    pub fn ground_for_party(&self, content: &Content, at: (i32, i32)) -> Option<(i32, i32)> {
+        let m = content.map(&self.map_id);
+        self.tile(at.0, at.1)?;
+        let patched = m.def.patches.iter().any(|p| p.at == at)
+            || m.sets.iter().flatten().any(|(c, _)| *c == at);
+        if self.floor.is_some() || !patched || content.walk_at(|x, y| self.tile(x, y), at.0, at.1) {
+            return None;
+        }
+        let ok = |p: (i32, i32)| {
+            content.walk_at(|x, y| self.tile(x, y), p.0, p.1) && self.chest_at(p.0, p.1).is_none()
+        };
+        (1..self.width.max(self.height)).find_map(|r| {
+            // The ring at distance r, from the top going round.
+            (-r..=r)
+                .flat_map(|dx| {
+                    let dy = r - dx.abs();
+                    [(at.0 + dx, at.1 - dy), (at.0 + dx, at.1 + dy)]
+                })
+                .find(|&p| self.tile(p.0, p.1).is_some() && ok(p))
+        })
     }
 
     /// Nobody and no visible chest stands at (`x`, `y`).
@@ -1206,6 +1261,28 @@ impl Field {
         let n = &self.npcs[i];
         let (at, next) = ((n.x, n.y), n.route[0]);
         let dir = Dir::toward(at, next).unwrap_or(n.facing);
+        // The way went over ground that has changed since (a lake risen over it): another
+        // way, or straight there if there is none.
+        if !self
+            .tile(next.0, next.1)
+            .is_some_and(|t| content.tile(t).walk)
+        {
+            let goal = *n.route.last().unwrap();
+            let other = self.route(content, at, goal, &[]);
+            let n = &mut self.npcs[i];
+            match other {
+                Some(r) => n.route = r,
+                None => {
+                    n.route.clear();
+                    if !n.leaving {
+                        (n.x, n.y) = goal;
+                        n.asleep = n.bed;
+                        n.bed = false;
+                    }
+                }
+            }
+            return;
+        }
         let blocked = player.contains(&next)
             || self.npc_at(next.0, next.1).is_some()
             || self.animal_at(next.0, next.1).is_some();

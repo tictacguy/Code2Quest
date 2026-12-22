@@ -412,6 +412,7 @@ fn check_keeps_screens_time_and_travel_out_of_a_scene_with_people_walking() {
         "inn:5",
         "chapel:5",
         "wake:6",
+        "wait:dusk",
         "create:name",
     ] {
         let got = errors(&[scenes_with(
