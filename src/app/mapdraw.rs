@@ -173,6 +173,11 @@ impl<'a> Painter<'a> {
         self.tile(tx, ty).map(|i| self.kind(i).def.layer)
     }
 
+    /// Whether the cell is water, as its tile says.
+    fn water(&self, tx: i32, ty: i32) -> bool {
+        self.tile(tx, ty).is_some_and(|i| self.kind(i).def.water)
+    }
+
     /// Work out the ground under every tile of a window.
     pub fn prepare(&mut self, x0: i32, y0: i32, x1: i32, y1: i32) {
         let (ox, oy, w) = (x0 - 2, y0 - 2, x1 - x0 + 5);
@@ -844,6 +849,8 @@ impl<'a> Painter<'a> {
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
     /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
+    /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
+    /// stays its own colour, by day and at night.
     fn building_shadows(
         &self,
         win: (i32, i32, i32, i32),
@@ -875,8 +882,10 @@ impl<'a> Painter<'a> {
                 let top = feet - sp.height as i32 - cam_y + sy;
                 for y in 0..sp.height {
                     for x in 0..sp.width {
-                        if sp.pixel(frame, x, y).is_some() {
-                            shade(left + x as i32, top + y as i32);
+                        let (px, py) = (left + x as i32, top + y as i32);
+                        let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
+                        if sp.pixel(frame, x, y).is_some() && !self.water(cell.0, cell.1) {
+                            shade(px, py);
                         }
                     }
                 }
