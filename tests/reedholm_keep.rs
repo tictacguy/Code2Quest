@@ -260,13 +260,26 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
         (ysmay.0 - THRONE.0).abs() == 2 && ysmay.1 == THRONE.1 + 2,
         "{ysmay:?}"
     );
-    // The king's door is guarded on both sides, day and night.
-    for g in ["keep_door_guard_a", "keep_door_guard_b"] {
+    // The king's door is guarded on both sides, and the throne on both sides, day and night.
+    for g in [
+        "keep_door_guard_a",
+        "keep_door_guard_b",
+        "keep_throne_guard_a",
+        "keep_throne_guard_b",
+    ] {
         assert!(c.npcs[g].schedule.is_empty(), "{g} keeps the night watch");
     }
     assert_eq!(
         (placed["keep_door_guard_a"], placed["keep_door_guard_b"]),
         ((12, 11), (16, 11))
+    );
+    // The throne's guards stand off the rushes, level with the dais and either side of it.
+    let (ta, tb) = (placed["keep_throne_guard_a"], placed["keep_throne_guard_b"]);
+    assert!(ta.1 == THRONE.1 && tb.1 == THRONE.1, "{ta:?} {tb:?}");
+    assert_eq!(
+        THRONE.0 - ta.0,
+        tb.0 - THRONE.0,
+        "the throne's guards stand alike"
     );
     // Gerd comes by day to wait on the princess, and goes home at night.
     let gerd = keep.def.npcs.iter().find(|p| p.npc == "gerd").unwrap();
@@ -275,7 +288,7 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
     let mut beds = BTreeSet::new();
     for (npc, _) in placed
         .iter()
-        .filter(|(n, _)| !n.starts_with("keep_door") && **n != "gerd")
+        .filter(|(n, _)| !n.contains("_guard_") && **n != "gerd")
     {
         let night: Vec<_> = c.npcs[*npc]
             .schedule

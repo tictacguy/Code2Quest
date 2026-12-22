@@ -505,6 +505,24 @@ occupation = "Guardia alla porta della sala del re"
 say = [["Stai dritto, ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
 
 [[npc]]
+id = "keep_throne_guard_a"
+name = "Guardia del trono"
+species = "Umano"
+occupation = "Guardia del trono"
+
+[npc.nodes.first]
+say = [["Nessuno ci si è seduto da quando il re è morto. Lo sorvegliamo lo stesso."]]
+
+[[npc]]
+id = "keep_throne_guard_b"
+name = "Guardia del trono"
+species = "Umano"
+occupation = "Guardia del trono"
+
+[npc.nodes.first]
+say = [["La principessa gli sta accanto, mai seduta. Non chiederle perché."]]
+
+[[npc]]
 id = "inga"
 name = "Inga"
 species = "Umana"

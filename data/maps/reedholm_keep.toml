@@ -19,13 +19,13 @@ grid = '''
 :(+2(+3(+2(i#(i#(i#3+#2+#3+#<
 /j..I..9!...................;
 4...........wv0vx...........5
-/..........t.NLM.t..........;
-/o...........RJK.......rWm..;
-/p...........RJK.......sXn..;
-4............RJK.......sYn..5
-/B...........RJK.......sZn..;
-/C...........RJK.......qVl..;
-/............QOP............;
+/.NLM......t.NLM.t....NLLLM.;
+/oRJK........RJK......RrWmK.;
+/pRJK........RJK......RsXnK.;
+4.QOP........RJK......RsYnK.5
+/B...........RJK......RsZnK.;
+/C...........RJK......RqVlK.;
+/............QOP......QOOOP.;
 :+#(+#(+=(i#(EDF+#i+=(+#(+#(<
 /k.k.k._@....NLM....@k.k.k.k;
 /.......@....RJK....@.......;
@@ -156,6 +156,16 @@ facing = "down"
 [[npcs]]
 npc = "keep_door_guard_b"
 at = [16, 11]
+facing = "down"
+
+[[npcs]]
+npc = "keep_throne_guard_a"
+at = [10, 2]
+facing = "down"
+
+[[npcs]]
+npc = "keep_throne_guard_b"
+at = [18, 2]
 facing = "down"
 
 [[npcs]]
