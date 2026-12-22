@@ -993,8 +993,10 @@ impl Menu {
         let content = &app.ctx.content;
         let s = app.session.as_ref().unwrap();
         let d = content.item(id);
-        let worth =
-            (d.price > 0).then(|| trf("Worth {n} gold", &[("n", &(d.price / 2).to_string())]));
+        let worth = (d.price > 0).then(|| {
+            let n = crate::world::Prices::list(content).sell_price(d.price);
+            trf("Worth {n} gold", &[("n", &n.to_string())])
+        });
         item_head(app, buf, card, id, worth.as_deref());
         let width = usize::from(card.width.saturating_sub(4));
         let mut y = card.y + 5;
