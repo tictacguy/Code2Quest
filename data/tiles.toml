@@ -4554,6 +4554,30 @@ shadow = false
 glow = 14
 
 [[tile]]
+id = "stilt_house_low"
+sprite = "stilt_house_low"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+glow = 14
+
+[[tile]]
+id = "stilt_house_long"
+sprite = "stilt_house_long"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+glow = 14
+
+[[tile]]
 id = "keep_tower"
 sprite = "keep_tower"
 walk = false

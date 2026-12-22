@@ -499,6 +499,72 @@ def stilt_house_tall(night=False):
     return ink(g, 'K')
 
 
+def stilt_body(g, W, H, floor, wall_top, piles, seed=4):
+    """What every house on stilts shares: piles into the water with the shadow under the house,
+    plank walls from wall_top down to the floor beam, corner posts, and the steps at the door."""
+    for x in piles:
+        pile(g, x, floor - 2, H - 3, H - 9)
+    for x in range(1, W - 1):
+        for y in range(floor + 2, H - 6):
+            if g[y][x] == '.' and (x + y) % 2 == 0:
+                g[y][x] = 'a'
+    for x in range(5, W - 5):
+        put(g, x, floor + 2, 'K')
+    boards_v(g, 5, wall_top, W - 6, floor - 1, seed=seed)
+    for x in range(5, W - 5):
+        put(g, x, floor, 'U'); put(g, x, floor + 1, 'u')
+    for x in (5, W - 7):
+        post(g, x, wall_top, floor + 1)
+    stilt_stairs(g, W, H, floor)
+
+
+def stilt_house_low(night=False):
+    """A low house of one floor on piles, three tiles across: plank walls, a deep hipped roof of
+    reed thatch coming down low over them, a pipe chimney, the steps at the door."""
+    W, H = 48, 96
+    g = grid(W, H)
+    floor = H - 20
+    stilt_body(g, W, H, floor, 50, (3, 13, 32, 42), seed=6)
+    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    window(g, 8, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
+    window(g, 34, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
+    underside(g, 6, W - 7, 51, 4)
+    roof3d(g, 1, W - 2, 12, 50, 'thatch', hip=12, seed=45)
+    for y in range(4, 22):                                          # a pipe chimney, iron
+        put(g, 34, y, '3'); put(g, 35, y, '2'); put(g, 36, y, '1')
+    for x in range(33, 38):
+        put(g, x, 3, '2'); put(g, x, 4, '3')
+    return ink(g, 'K')
+
+
+def stilt_house_long(night=False):
+    """A long house on piles, five tiles across: plank walls, a reed-thatched roof hipped at
+    both ends with a little gable over the door, shuttered windows, nets hung to dry on the
+    wall, the steps at the door in the middle."""
+    W, H = 80, 104
+    g = grid(W, H)
+    floor = H - 20
+    stilt_body(g, W, H, floor, 52, (3, 16, 29, 50, 63, 76), seed=8)
+    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    for wx in (12, 58):
+        window(g, wx, 60, 8, 7, night, shutters=('t', 'Q'))
+    for nx in (24, 49):                                              # nets hung on the wall
+        for y in range(56, 74):
+            for x in range(nx, nx + 7):
+                if (x + y) % 3 == 0 or (x - y) % 3 == 0:
+                    put(g, x, y, '3' if y < 70 else '4')
+        for x in range(nx - 1, nx + 8):
+            put(g, x, 55, 'U')
+    underside(g, 6, W - 7, 53, 4)
+    roof3d(g, 1, W - 2, 14, 52, 'thatch', hip=16, seed=46)
+    gable(g, W // 2, 34, 50, 12, 'thatch', depth=6)                  # the little gable over the door
+    for y in range(36, 50):                                          # its face of boards
+        half = (y - 34) / 16 * 11
+        for x in range(int(W // 2 - half), int(W // 2 + half) + 1):
+            g[y][x] = 'u' if x % 3 == 2 else ('n' if x < W // 2 else 'U')
+    return ink(g, 'K')
+
+
 def roof_gable(g, cx, ya, yg, hw, depth, seed=1, kind='thatch'):
     """A roof whose gable faces us, seen from above: the gable a triangle of boards from its
     apex (cx, ya) to its eaves (cx +- hw, yg); the two slopes run back from its edges, depth
@@ -870,6 +936,10 @@ def sprites():
     out.append(one('stilt_house_tall', [('f0', stilt_house_tall(False)), ('n0', stilt_house_tall(True))],
                    'A narrow house of two floors on piles over the water, whole: three tiles across, '
                    'stood on its landing.'))
+    out.append(one('stilt_house_low', [('f0', stilt_house_low(False)), ('n0', stilt_house_low(True))],
+                   'A low house of one floor on piles over the water, whole: three tiles across, stood on its steps.'))
+    out.append(one('stilt_house_long', [('f0', stilt_house_long(False)), ('n0', stilt_house_long(True))],
+                   'A long house on piles over the water, whole: five tiles across, stood on its steps.'))
     out.append(one('keep_tower', base(keep_tower()), 'A low square tower of the keep, whole: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
