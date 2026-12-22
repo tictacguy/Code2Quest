@@ -404,26 +404,27 @@ def mossback(name, g, base):
 def barkstag(name, g, base):
     """Lantern stag: antlers with an extra tine on each side, autumn leaves, a big glowing lantern
     fruit hanging from each new tine and gold eyes."""
+    k = len(g[0]) / 32                           # the base is drawn a size up (48)
     head = min(y for y in range(len(g)) if 'n' in ''.join(g[y]))
     beams = [(x, y) for y in range(head) for x in range(len(g[0])) if g[y][x] == 'U']
     ends = []
     for side in (-1, 1):
-        pts = sorted((y, x) for x, y in beams if (x < 16) == (side < 0))
+        pts = sorted((y, x) for x, y in beams if (x < len(g[0]) / 2) == (side < 0))
         y, x = pts[len(pts) // 2]
-        end = (x + side * 5, y + 1.5)
+        end = (x + side * 5 * k, y + 1.5 * k)
         ends.append(end)
-        stack(g, lambda c, x=x, y=y, end=end: taper(c, [(x + .5, y + .5), end], 1.6, ['u', 'U', 'n'], 1.0),
+        stack(g, lambda c, x=x, y=y, end=end: taper(c, [(x + .5, y + .5), end], 1.6 * k, ['u', 'U', 'n'], 1.0),
               behind=True)
-        stack(g, lambda c, end=end, side=side: c.ellipse(end[0] + side * .5, end[1] - 1, 2.2, 1.6, ['G', 'h', 'H']),
+        stack(g, lambda c, end=end, side=side: c.ellipse(end[0] + side * .5, end[1] - 1, 2.2 * k, 1.6 * k, ['G', 'h', 'H']),
               behind=True)
     recolor(g, {'H': 'O', 'h': 'o', 'G': 'R', 'T': 'L'})
     for ex, ey in ends:                          # a lantern fruit under each new tine, with a glow
         x, y = int(ex), int(ey) + 1
-        for hx, hy in ((x - 2, y + 2), (x + 2, y + 2), (x - 2, y + 4), (x + 2, y + 4), (x, y + 6),
-                       (x - 3, y + 3), (x + 3, y + 3)):
+        for hx, hy in ((x - 3, y + 2), (x + 3, y + 2), (x - 3, y + 5), (x + 3, y + 5), (x, y + 8),
+                       (x - 4, y + 4), (x + 4, y + 4)):
             if 0 <= hy < len(g) and 0 <= hx < len(g[0]) and g[hy][hx] == '.':
                 g[hy][hx] = 'Y'
-        stamp(g, x - 1, y, ['.K.', 'KLK', 'KWK', 'KLK', 'KYK', '.K.'])
+        stamp(g, x - 2, y, ['..K..', '.KLK.', 'KLWLK', 'KLWLK', 'KLWYK', '.KYK.', '..K..'])
 
 
 def greymane(name, g, base):
