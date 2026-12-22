@@ -2,7 +2,8 @@
 something more to it (gilded fur, crystal growths, ember tusks, a crest). Each rare form is drawn
 on top of its base sprite, read from the file the base lives in, so it keeps the base's size,
 frames and poses. Written whole into assets/sprites/monsters/rare.sprite; the game finds a rare
-form as `<id>_rare`."""
+form as `<id>_rare`. Because the rare forms are drawn from the base files, a change to a base sprite
+makes `art.py check` ask for rare.sprite to be written again (`art.py write rare`)."""
 import os
 
 from common import ROOT, sprite_text
@@ -151,22 +152,32 @@ def bramblehog(name, g, base):
 
 
 def gnawer(name, g, base):
-    """Gilded gnawer: gold fur, a ruby set in its brow, white teeth and red-hot eyes."""
+    """Gilded gnawer: gold fur with a crest of golden spikes over the head, big ragged ears, long
+    gold incisors, a ruby in its brow and a gold coin caught on the tip of its tail."""
     dx, dy = shift(base, g, (7, 5, 24, 14))
     recolor(g, {'n': 'L', 'U': 'Y', 'u': 'y', 'R': 'R', 'o': 'O'})
-    # the teeth and the bell stay pale against the gold
-    recolor(g, {'L': 'W', 'Y': '5'}, (13, 19 + dy, 18, 22 + dy))
-    # a ruby set in the brow
-    stamp(g, 14 + dx, 6 + dy, ['.KK.', 'KRrK', 'KOrK', '.KK.'])
-    # notched ears with dark tips
-    for x, y in ((3, 3), (4, 3), (26, 3), (27, 3)):
-        if g[y + dy][x + dx] not in '.K':
-            put(g, x + dx, y + dy, 'u')
+    recolor(g, {'L': 'W', 'Y': '5'}, (13, 19 + dy, 18, 22 + dy))      # teeth and bell stay pale
+    # bigger, ragged ears behind the old ones
+    for cx, side in ((5.5, -1), (26, 1)):
+        pts = [(cx - 4.5 * side, 6), (cx - 4 * side, 1), (cx - 2 * side, 2), (cx - side, .5),
+               (cx + 1.5 * side, 2), (cx + 3.5 * side, 1.5), (cx + 3.5 * side, 4.5), (cx + 5 * side, 6.5),
+               (cx + side, 10.5)]
+        stack(g, lambda c, pts=pts: c.poly([(x + dx, y + dy) for x, y in pts], ['y', 'Y', 'L']), behind=True)
+    # a crest of golden fur spikes over the head
+    for x, top in ((13.5, 1), (16, -1), (18.5, 1)):
+        stack(g, lambda c, x=x, top=top: taper(c, [(x + dx, 6.5 + dy), (x + (x - 16) * 1.2 + dx, top + dy)],
+                                                 2.6, ['y', 'Y', 'L'], .9), behind=True)
+    stamp(g, 14 + dx, 6 + dy, ['.KK.', 'KRrK', 'KOrK', '.KK.'])          # the ruby
+    # long gold incisors
+    stamp(g, 13 + dx, 20 + dy, ['KLYKLYK', 'KLYKLYK', 'KLYKLYK', '.KK.KK.'])
+    # a coin on the tip of the tail
+    tip = min((y, x) for y in range(12, len(g)) for x in range(24, 32) if g[y][x] in 'sSk')
+    stamp(g, tip[1] - 2, tip[0] - 5, ['.KKK.', 'KLLYK', 'KLYyK', 'KYyyK', '.KKK.'])
 
 
 def copperbeak(name, g, base):
-    """Stormcrest: violet plumage over a gold breast, a beak of dark iron, teal eyes and two long
-    crimson plumes sweeping back from the crown."""
+    """Stormcrest: violet plumage over a pale breast, a beak of dark iron, teal eyes, a tall
+    crimson crest, two long plumes sweeping back from the crown and a long forked tail."""
     dx, dy = shift(base, g, (9, 0, 22, 9))
     recolor(g, {'C': 'v', 'c': 'P', 'B': 'p', 'b': '1', '3': '4', '4': '5', '5': 'W',
                 'Y': '3', 'y': '2', 'O': '4', 'L': 'T', 'r': 't'})
@@ -175,6 +186,15 @@ def copperbeak(name, g, base):
         pts = [(cx + side * 2.5 + dx, 4 + dy), (cx + side * 6 + dx, 1.8 + dy), (cx + side * 10 + dx, 1 + dy),
                (cx + side * 13 + dx, 2 + dy)]
         stack(g, lambda c, pts=pts: taper(c, pts, 3.2, ['r', 'R', 'o', 'O'], 1.2), behind=True)
+        # the forked tail, out below the body
+        tail = [(cx + side * 3 + dx, 22 + dy), (cx + side * 7 + dx, 26), (cx + side * 11 + dx, 28.5),
+                (cx + side * 14 + dx, 30.5)]
+        stack(g, lambda c, tail=tail: taper(c, tail, 3.4, ['p', 'P', 'v'], 1.4), behind=True)
+        put(g, int(cx + side * 14 + dx), 30, 'R')
+    # a tall crest of three crimson feathers
+    for x, lean in ((13, -2.5), (15.5, 0), (18, 2.5)):
+        stack(g, lambda c, x=x, lean=lean: taper(c, [(x + dx, 4.5 + dy), (x + lean * .5 + dx, 2 + dy),
+                                                     (x + lean + dx, -.5 + dy)], 2.8, ['r', 'R', 'o', 'O'], 1.0))
 
 
 def gloomcap(name, g, base):
@@ -199,12 +219,23 @@ def gloomcap(name, g, base):
 
 
 def mire_wisp(name, g, base):
-    """Hollow wisp: the flame burns cold blue, the face is pale, and two small wisplings circle it."""
+    """Hollow wisp: the flame burns cold blue inside the broken iron cage of an old lantern, with
+    the same sad little face."""
     dx, dy = shift(base, g, (6, 0, 25, 29))
     recolor(g, {'H': 'c', 'h': 'B', 'G': 'b', 'L': 'C', 'W': 'W', 'C': 'T', 'g': 'T'})
-    off = {'idle_0': 0, 'idle_1': 1, 'act': -1}.get(name, 0)
-    for x, y in ((1, 13 + off), (26, 9 - off)):
-        stamp(g, x, y, ['.K..', 'KCK.', 'KcCK', 'KBcK', '.KK.'])
+    iron = ['1', '2', '3']
+
+    def cage(c):
+        c.line(3.5, 9, 3.5, 25, '2', 2)                       # the left bar, whole
+        c.line(27.5, 9, 27.5, 17, '2', 2)                     # the right bar, snapped
+        c.line(28, 19, 29.5, 22.5, '2', 2)                    # its broken end, bent out
+        taper(c, [(3.5, 9), (5.5, 4.5), (9.5, 1.5)], 2.2, iron, 1.6)      # the hoop, broken at the top
+        taper(c, [(27.5, 9), (25.5, 4.5), (22.5, 2)], 2.2, iron, 1.6)
+        taper(c, [(3, 26), (7, 28), (10.5, 28.5)], 2.4, iron, 2.0)        # the base ring, open
+        taper(c, [(19.5, 28.5), (24.5, 28), (27.5, 25.5)], 2.4, iron, 2.0)
+    stack(g, cage, behind=True)
+    for x, y in ((4, 12), (4, 20), (27, 12)):                  # the flame's light on the inner edge
+        put(g, x, y, 'C')
 
 
 def thornwolf(name, g, base):
@@ -327,17 +358,36 @@ def burrowtusk(name, g, base):
 
 
 def stiltwader(name, g, base):
-    """Crimson wader: a mantle of wine and scarlet hemmed in gold, and two long gold plumes
-    trailing from the crown."""
+    """Crimson wader: a mantle of wine and scarlet with a long fringe of feathers tipped in gold,
+    a fan crest on the head and a longer gold bill."""
     dx, dy = shift(base, g, (11, 0, 21, 9))
     recolor(g, {'c': 'o', 'B': 'R', 'b': 'r'}, (0, 10, 31, 25 + dy))
-    for y in range(len(g)):                      # the hem of the mantle picks up gold
+    recolor(g, {'Y': 'L', 'y': 'Y'}, (11, 5 + dy, 21, 14 + dy))
+    # a longer gold bill
+    tip = max(y for y in range(len(g)) for x in range(13, 19) if g[y][x] in 'LY' and y < 16)
+    bx = [x for x in range(13, 19) if g[tip][x] in 'LY']
+    stamp(g, bx[0] - 1, tip + 1, ['K' + 'L' * len(bx) + 'K', 'K' + 'Y' * len(bx) + 'K', '.K' + 'Y' * (len(bx) - 1) + 'K',
+                                   '..KK'], behind=False)
+    # a fan crest on the head
+    for ex, ey in ((7.5, 3), (9, .5), (12, -1), (20.5, -1), (23.5, .5), (25, 3)):
+        stack(g, lambda c, ex=ex, ey=ey: taper(c, [(16 + dx, 3.5 + dy), (ex + dx, ey + dy)], 2.6,
+                                               ['R', 'o', 'O', 'L'], 1.0), behind=True)
+    # a fringe of long feathers under the mantle
+    def fringe(c):
+        for x in range(2, 30, 2):
+            if 11 <= x <= 20:
+                continue
+            low = [y for y in range(16, 27) if g[y][x] in 'RroY']
+            if low:
+                y0 = max(low)
+                n = 3 + (x // 2) % 2
+                c.line(x, y0 + 1, x + (1 if x > 16 else -1) * .5, y0 + n, 'r')
+                c.put(x + (1 if x > 16 else -1) * .5, y0 + n + 1, 'Y')
+    stack(g, fringe, behind=True)
+    for y in range(len(g)):                      # the hem picks up gold
         for x in range(len(g[0])):
             if g[y][x] in 'Rr' and y + 1 < len(g) and g[y + 1][x] == 'K' and y > 18 + dy:
                 g[y][x] = 'Y'
-    for pts in ([(18, 2.5), (22.5, 1), (27, 2.5)], [(18, 3.5), (22, 3.5), (25.5, 6)]):
-        pts = [(x + dx, y + dy) for x, y in pts]
-        stack(g, lambda c, pts=pts: taper(c, pts, 1.8, ['y', 'Y', 'L'], 1.0), behind=True)
 
 
 def mossback(name, g, base):
@@ -351,20 +401,28 @@ def mossback(name, g, base):
 
 
 def barkstag(name, g, base):
-    """Lantern stag: autumn leaves on its antlers with glowing fruit hanging from them, and
-    gold eyes."""
+    """Lantern stag: antlers with an extra tine on each side, autumn leaves, a big glowing lantern
+    fruit hanging from each new tine and gold eyes."""
+    head = min(y for y in range(len(g)) if 'n' in ''.join(g[y]))
+    beams = [(x, y) for y in range(head) for x in range(len(g[0])) if g[y][x] == 'U']
+    ends = []
+    for side in (-1, 1):
+        pts = sorted((y, x) for x, y in beams if (x < 16) == (side < 0))
+        y, x = pts[len(pts) // 2]
+        end = (x + side * 5, y + 1.5)
+        ends.append(end)
+        stack(g, lambda c, x=x, y=y, end=end: taper(c, [(x + .5, y + .5), end], 1.6, ['u', 'U', 'n'], 1.0),
+              behind=True)
+        stack(g, lambda c, end=end, side=side: c.ellipse(end[0] + side * .5, end[1] - 1, 2.2, 1.6, ['G', 'h', 'H']),
+              behind=True)
     recolor(g, {'H': 'O', 'h': 'o', 'G': 'R', 'T': 'L'})
-    spots = sorted((x, y) for y in range(12) for x in range(1, len(g[0]) - 1)
-                   if g[y][x] in 'oOR' and g[y + 1][x] == 'K' and g[y + 2][x] == '.')
-    tufts = []                                   # one lantern fruit under each leaf tuft
-    for x, y in spots:
-        if tufts and x - tufts[-1][-1][0] <= 2:
-            tufts[-1].append((x, y))
-        else:
-            tufts.append([(x, y)])
-    for t in tufts:
-        x, y = t[len(t) // 2]
-        stamp(g, x - 1, y + 1, ['.K.', 'KLK', 'KYK', '.K.'], behind=True)
+    for ex, ey in ends:                          # a lantern fruit under each new tine, with a glow
+        x, y = int(ex), int(ey) + 1
+        for hx, hy in ((x - 2, y + 2), (x + 2, y + 2), (x - 2, y + 4), (x + 2, y + 4), (x, y + 6),
+                       (x - 3, y + 3), (x + 3, y + 3)):
+            if 0 <= hy < len(g) and 0 <= hx < len(g[0]) and g[hy][hx] == '.':
+                g[hy][hx] = 'Y'
+        stamp(g, x - 1, y, ['.K.', 'KLK', 'KWK', 'KLK', 'KYK', '.K.'])
 
 
 def greymane(name, g, base):
@@ -379,19 +437,19 @@ def greymane(name, g, base):
 
 FORMS = [
     (VALE, 'bramblehog', bramblehog, 'Emberbriar: a bramblehog whose bramble burns autumn red, with gilded tusks.'),
-    (VALE, 'gnawer', gnawer, 'Gilded gnawer: gold fur and a ruby in its brow.'),
-    (VALE, 'copperbeak', copperbeak, 'Stormcrest: violet plumage, an iron beak and long crimson plumes.'),
+    (VALE, 'gnawer', gnawer, 'Gilded gnawer: gold fur, a golden crest, long gold teeth and a coin on its tail.'),
+    (VALE, 'copperbeak', copperbeak, 'Stormcrest: violet plumage, an iron beak, a tall crimson crest and a forked tail.'),
     (VALE, 'gloomcap', gloomcap, 'Glowcap: a night blue cap that glows teal and drips light.'),
-    (VALE, 'mire_wisp', mire_wisp, 'Hollow wisp: a cold blue flame with two wisplings circling it.'),
+    (VALE, 'mire_wisp', mire_wisp, 'Hollow wisp: a cold blue flame in the broken cage of an old lantern.'),
     (VALE, 'thornwolf', thornwolf, 'Frostfang: a dark blue thornwolf whose thorns have turned to ice.'),
     (VALE, 'mudscrap', mudscrap, 'Ashen goblin: violet skin, war paint and a horned pot for a helm.'),
     (VALE, 'rust_sentinel', rust_sentinel, 'Gilded sentinel: bronze armour, an ember rune and a crimson plume.'),
     (VALE, 'inkling', inkling, 'Gilt inkling: violet ink with gold leaf and floating runes.'),
     (OPENWORLD, 'crag_ram', crag_ram, 'Stormfleece: a thundercloud fleece with lightning in it and gilded horns.'),
     (OPENWORLD, 'burrowtusk', burrowtusk, 'Geodetusk: amethyst grown through its back and crystal tusks.'),
-    (OPENWORLD, 'stiltwader', stiltwader, 'Crimson wader: a scarlet mantle hemmed in gold, with gold plumes.'),
+    (OPENWORLD, 'stiltwader', stiltwader, 'Crimson wader: a scarlet mantle with a long fringe, a fan crest and a gold bill.'),
     (OPENWORLD, 'mossback', mossback, 'Glassback: dark moss and a ridge of sea glass shards along its shell.'),
-    (OPENWORLD, 'barkstag', barkstag, 'Lantern stag: autumn antlers hung with glowing fruit.'),
+    (OPENWORLD, 'barkstag', barkstag, 'Lantern stag: branching autumn antlers hung with glowing fruit.'),
     (BOSSES, 'greymane', greymane, 'Palemane: a silver white Ulfrath with ice for spines and teal scars.'),
 ]
 
