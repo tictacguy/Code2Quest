@@ -4413,3 +4413,81 @@ ticks = [11, 9, 12]
 [anim.hearth_inn]
 frames = ["f0", "f1"]
 ticks = [10, 12]
+
+# The nomad merchants (tools/art/nomads.py). `ow_nomad_tent` is not written in any map: the engine
+# stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
+# `nomad_tent` is drawn whole and stood on its door cell like the boathouse, `block` on the other
+# cells of its 3x2 foot; the fire and the tents keep L Y O lit after dark (glow).
+[[tile]]
+id = "ow_nomad_tent"
+sprite = "ow_nomad_tent"
+walk = true
+encounter = 0
+glyph = "A"
+color = "clay-2"
+layer = "object"
+glow = 10
+
+[[tile]]
+id = "nomad_tent"
+sprite = "nomad_tent"
+walk = true
+encounter = 0
+glyph = "A"
+color = "clay-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 14
+
+[[tile]]
+id = "campfire"
+sprite = "campfire"
+walk = false
+encounter = 0
+glyph = "*"
+color = "flame"
+layer = "object"
+glow = 40
+
+[[tile]]
+id = "nomad_rug"
+sprite = "nomad_rug"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "nomad_crates"
+sprite = "nomad_crates"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-2"
+layer = "object"
+
+[[tile]]
+id = "goat"
+sprite = "goat"
+walk = false
+encounter = 0
+glyph = "g"
+color = "soil-2"
+layer = "object"
+moves = { gait = "graze", range = 2, on = ["grass", "sand", "forest_floor"] }
+
+# The campfire's flames lick in three frames.
+[anim.campfire]
+frames = ["f0", "f1", "f2"]
+ticks = [8, 7, 9]
+
+# The goat browses like the sheep, with her own pace: head up, down to the grass, chewing, an
+# ear flicked; at night she lies down.
+[anim.goat]
+frames = ["f0", "f1", "f3", "f1", "f0", "f2", "f0", "f3", "f1"]
+ticks = [70, 28, 10, 24, 50, 6, 40, 10, 26]
+night = ["n0", "n1"]
+night_ticks = [75, 75]
