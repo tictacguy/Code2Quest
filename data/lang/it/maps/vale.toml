@@ -6,9 +6,9 @@ region = "Valle di Thornwick"
 [[signs]]
 text = [
   "Nord-est: Thornwick, il ponte sul fiume e le vecchie rovine.",
-  "Ovest: la Costa. Nord-ovest: l'approdo del traghetto, chiuso.",
+  "Ovest: la Costa.",
   "Sud: il tempietto lungo la strada e le colline del sud. Attenti ai goblin.",
-  "Est: la torre di guardia. Oltre, solo montagne.",
+  "Est: la torre di guardia. A metà strada, la strada di mezzo sale a nord fino all'approdo del traghetto, chiuso. Oltre la torre, solo montagne.",
 ]
 
 [[signs]]
