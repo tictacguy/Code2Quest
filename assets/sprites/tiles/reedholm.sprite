@@ -2811,7 +2811,7 @@ UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
 KKKKKKKKKKKKKKKK
 
-# A low dais of dark boards, its l part. From tools/art/reedholm.py.
+# A low dais of boards laid across, its l part. From tools/art/reedholm.py.
 sprite dais_l
 size 16 16
 frame base
@@ -2853,7 +2853,7 @@ muuuuuuuuuuuuuuu
 .mUum...........
 .mUum...........
 
-# A low dais of dark boards, its c part. From tools/art/reedholm.py.
+# A low dais of boards laid across, its c part. From tools/art/reedholm.py.
 sprite dais_c
 size 16 16
 frame base
@@ -2895,7 +2895,7 @@ mmmmmmmmmmmmmmmm
 ................
 ................
 
-# A low dais of dark boards, its r part. From tools/art/reedholm.py.
+# A low dais of boards laid across, its r part. From tools/art/reedholm.py.
 sprite dais_r
 size 16 16
 frame base
