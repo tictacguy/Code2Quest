@@ -1467,7 +1467,16 @@ struct ShopFile {
 #[serde(untagged)]
 enum ShopEntry {
     Item(String),
-    Gated { item: String, when: Vec<String> },
+    Gated(GatedEntry),
+}
+
+/// An item on sale once its conditions hold. Its own struct, so a key it does not have is an
+/// error (an untagged enum's variants take any keys).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GatedEntry {
+    item: String,
+    when: Vec<String>,
 }
 
 impl From<ShopFile> for ShopDef {
@@ -1477,7 +1486,7 @@ impl From<ShopFile> for ShopDef {
         for e in f.items {
             match e {
                 ShopEntry::Item(i) => items.push(i),
-                ShopEntry::Gated { item, when: w } => {
+                ShopEntry::Gated(GatedEntry { item, when: w }) => {
                     when.insert(item.clone(), w);
                     items.push(item);
                 }

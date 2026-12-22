@@ -289,6 +289,7 @@ pub fn tick(app: &mut App) -> Flow {
 fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32)) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
+    s.g.mend_walking(content);
     if let Some((m, x, y)) = then {
         app.walk_to(&m, x, y);
         return;

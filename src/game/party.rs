@@ -10,7 +10,26 @@ use crate::lang::{tr, trf};
 /// What the menu should say after an action.
 pub type Outcome = Result<String, String>;
 
+/// Steps on the map between two mendings by gear that mends as its bearer walks (an item's
+/// `regen`): with rootheart's 2, about 25 HP every hundred steps, enough to matter on a long
+/// road and too slow to stand in for an inn.
+pub const REGEN_STEPS: u64 = 8;
+
 impl GameState {
+    /// The party took a step on the map: every `REGEN_STEPS` steps, each member still
+    /// standing mends what its gear mends, up to its maximum. The fallen stay down.
+    pub fn mend_walking(&mut self, content: &Content) {
+        if self.steps == 0 || !self.steps.is_multiple_of(REGEN_STEPS) {
+            return;
+        }
+        for c in self.party.iter_mut().filter(|c| c.alive()) {
+            let regen = c.regen(content);
+            if regen > 0 {
+                c.hp = (c.hp + regen).min(c.derive(content).max_hp);
+            }
+        }
+    }
+
     /// Use a consumable outside battle on a party member (or the whole party for `all` items).
     pub fn use_item(&mut self, item: &str, target: &str, content: &Content) -> Outcome {
         let def = content.item(item);
