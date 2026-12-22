@@ -170,39 +170,47 @@ def put(g, x, y, c):
         g[y][x] = c
 
 
-def palm(v):
-    """32x48: a coconut palm on the sand. A thin trunk that leans and bends, ringed with the
-    scars of old fronds, grey-brown lit on its west side; at its top a crown of long fronds that
-    spread and droop, each a rib with leaflets along it, the upper ones lit, the lower ones in
-    shade; three coconuts under the crown. `v` 0 leans east, `v` 1 leans west and has its fronds
-    turned another way. Nothing like the round crowns and cones of the other trees."""
-    W, H = 32, 48
+def palm(kind, lean):
+    """40x48: a coconut palm on the sand. A thin trunk that leans and curves, ringed with the
+    scars of old fronds, grey-brown and always lit on its west side; at its top a crown of long
+    fronds that rise, spread and droop, each a rib with a fringe of leaflets hanging under it,
+    the front ones lit, the back ones in shade; coconuts under the crown. `kind` 'bow' bends in
+    one long curve, 'swing' first leans the other way and then swings over (an S); `lean` 1
+    puts the crown east of the foot, -1 west. Mirrored, only the shape turns: the light stays
+    in the west. Nothing like the round crowns and cones of the other trees."""
+    W, H = 40, 48
     g = grid(W, H)
-    lean = 1 if v == 0 else -1
-    base_x, top_y = 15.5 - lean * 1.5, 16
-    def trunk_x(y):                                                   # a gentle bend, more near the top
-        t = (H - 2 - y) / (H - 2 - top_y)
-        return base_x + lean * 3.5 * t * t
+    base_x, top_y = W / 2 - 0.5 - lean * 2.5, 16                     # the foot set back so the crown fits
+    def trunk_x(y):
+        t = (H - 2 - y) / (H - 2 - top_y)                             # 0 at the foot, 1 at the crown
+        off = 4 * t + 1.5 * t * t if kind == 'bow' else 5.5 * t - 2 * math.sin(2 * math.pi * t)
+        return base_x + lean * off
     for y in range(top_y, H - 1):
         x0 = trunk_x(y)
-        half = 1.6 if y > H - 8 else 1.2                              # a little thicker at its foot
+        t = (H - 2 - y) / (H - 2 - top_y)
+        half = 1.4 - 0.5 * t                                          # thicker at its foot
         for x in range(int(x0 - half - 0.5), int(x0 + half + 1.5)):
             u = (x + 0.5 - (x0 - half)) / (2 * half + 1)
-            c = 'n' if u < 0.34 else 'X' if u < 0.67 else 'z'
+            c = 'n' if u < 0.34 else 'X' if u < 0.67 else 'z'         # the light from the west, always
             if (y - top_y) % 3 == 0:
                 c = 'U' if u > 0.3 else 'z'                           # the rings
             if 0 <= x < W:
                 g[y][x] = c
     cx, cy = trunk_x(top_y), top_y
-    rnd = random.Random(70 + v)
+    rnd = random.Random(70 + (0 if kind == 'bow' else 7) + (lean > 0))
     # fronds spread like a star with gaps between them, each a rib with a fringe of leaflets
     # hanging under it; the back ones first, in shade
-    fronds = [(-140, 10, False), (-40, 10, False), (-128, 13, True), (-52, 13, True),
-              (-172, 14, True), (-8, 14, True), (155, 10, True), (25, 10, True)]
+    fronds = [(-140, 10, False), (-40, 10, False), (-128, 12, True), (-52, 12, True),
+              (-172, 13, True), (-8, 13, True), (155, 9, True), (25, 9, True),
+              (-105, 7, True), (-75, 7, True)]
+    if kind == 'swing':
+        fronds = [(-150, 10, False), (-60, 9, False), (-115, 12, True), (-35, 12, True),
+                  (-178, 12, True), (5, 12, True), (145, 9, True), (40, 10, True),
+                  (-95, 7, True), (-68, 6, True)]
     for ang, length, front in fronds:
         ang = ang + rnd.uniform(-6, 6)
-        if v == 1:
-            ang = 180 - ang                                           # the crown turned the other way
+        if lean < 0:
+            ang = 180 - ang                                           # the crown turned with the trunk
         a_r = math.radians(ang)
         rib, lit_, dark = ('9', '0', '8') if front else ('8', '8', '7')
         steps = int(length * 2)
@@ -219,8 +227,8 @@ def palm(v):
         put(g, cx + dx, cy + dy, 'u'); put(g, cx + dx + 1, cy + dy, 'z')
     put(g, cx, cy - 1, '0'); put(g, cx - 1, cy, '9')                  # the crown's heart, lit
     for x in range(W):                                                # a little sand drifted at its foot
-        if abs(x + 0.5 - base_x) < 3.5:
-            put(g, x, H - 1, 'e' if x < base_x else 'E')
+        if abs(x + 0.5 - base_x - 0.5) < 3.5:
+            put(g, x, H - 1, 'e' if x < base_x + 0.5 else 'E')
     src = [r[:] for r in g]
     for y in range(H):                                                # outline, read from a copy
         for x in range(W):
@@ -229,6 +237,9 @@ def palm(v):
                     for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 g[y][x] = 'm'
     return g
+
+
+PALMS = (('palm_a', 'bow', 1), ('palm_b', 'bow', -1), ('palm_c', 'swing', 1), ('palm_d', 'swing', -1))
 
 
 def sea_rock(v, f):
@@ -460,9 +471,13 @@ def sprites():
         (OUT, sprite_text('surf_b', 16, 16, surf(1))),
         (OUT, sprite_text('surf_c', 16, 16, surf(2))),
         (OUT, sprite_text('surf_d', 16, 16, surf(3))),
-        (OUT, sprite_text('palm', 32, 48, [('v0', palm(0)), ('v1', palm(1))],
-                          'A coconut palm on the sand, leaning east (v0) or west (v1); the engine picks one by place\n'
-                          '(object, blocks, tall). From tools/art/coast.py.')),
+    ] + [
+        (OUT, sprite_text(name, 40, 48, [('base', palm(kind, lean))],
+                          f'A coconut palm on the sand, its trunk in a {"long curve" if kind == "bow" else "swing"}, '
+                          f'the crown {"east" if lean > 0 else "west"} of its foot\n'
+                          '(object, blocks, tall). From tools/art/coast.py.'))
+        for name, kind, lean in PALMS
+    ] + [
         (OUT, sprite_text('beach_rock', 16, 16, [('v0', beach_rock(0)), ('v1', beach_rock(1))],
                           'A boulder half sunk in the sand: weed on one, barnacles on the other.')),
     ]
