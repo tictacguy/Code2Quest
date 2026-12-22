@@ -5,7 +5,7 @@ use code2quest::app::mapdraw::{GHOST_FROM, Item, Painter, TILE, hidden};
 use code2quest::app::view::person_item;
 use code2quest::assets::Assets;
 use code2quest::content::{Content, Layer};
-use code2quest::field::Field;
+use code2quest::field::{Field, LONGEST_BUSH_ROW};
 use code2quest::game::{Character, GameState};
 use code2quest::render::Art;
 use std::collections::BTreeSet;
@@ -140,6 +140,10 @@ fn the_woods_hide_nothing_in_the_way() {
     );
 }
 
+/// Rows of bush cells longer than `LONGEST_BUSH_ROW` where a tree would hide something
+/// wherever it stood: (map, first cell, why).
+const LONG_BUSH_ROWS: &[(&str, (i32, i32), &str)] = &[];
+
 #[test]
 fn no_two_neighbouring_bushes_alike_and_no_long_straight_rows() {
     let (art, content) = load();
@@ -155,6 +159,7 @@ fn no_two_neighbouring_bushes_alike_and_no_long_straight_rows() {
         })
         .collect();
     let mut cells = 0;
+    let (mut wrong, mut long) = (Vec::new(), Vec::new());
     for id in wooded(&content) {
         let f = Field::enter(&id, &g, &content);
         cells += f.bushes.len();
@@ -167,6 +172,30 @@ fn no_two_neighbouring_bushes_alike_and_no_long_straight_rows() {
                     Some(front),
                     "{id} ({x},{y}) and {n:?}"
                 );
+            }
+        }
+        // No row of bush cells longer than `LONGEST_BUSH_ROW`, but those `LONG_BUSH_ROWS`
+        // lists, where no tree can stand in it without hiding something.
+        let mut run: Vec<(i32, i32)> = Vec::new();
+        let mut rows = Vec::new();
+        let mut along: Vec<(i32, i32)> = f.bushes.keys().copied().collect();
+        along.sort_by_key(|&(x, y)| (y, x));
+        for (x, y) in along.into_iter().chain([(i32::MIN, i32::MIN)]) {
+            if run.last().is_some_and(|&(px, py)| (px + 1, py) != (x, y)) {
+                rows.push(std::mem::take(&mut run));
+            }
+            run.push((x, y));
+        }
+        for r in rows.iter().filter(|r| r.len() > LONGEST_BUSH_ROW) {
+            let (x, y) = r[0];
+            let row = format!("{id} row {y} from x {x}, {} cells", r.len());
+            if LONG_BUSH_ROWS
+                .iter()
+                .any(|&(m, at, _)| m == id && at == (x, y))
+            {
+                long.push(row);
+            } else {
+                wrong.push(row);
             }
         }
         // No more than six bushes side by side standing at the same height.
@@ -193,6 +222,16 @@ fn no_two_neighbouring_bushes_alike_and_no_long_straight_rows() {
         }
     }
     assert!(cells > 0, "no bushes anywhere");
+    assert!(
+        wrong.is_empty(),
+        "rows of bushes too long:\n{}",
+        wrong.join("\n")
+    );
+    assert_eq!(
+        long.len(),
+        LONG_BUSH_ROWS.len(),
+        "a long row listed that is no longer there: {long:?}"
+    );
 }
 
 #[test]

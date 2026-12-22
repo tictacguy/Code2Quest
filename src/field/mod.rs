@@ -11,6 +11,10 @@ use std::collections::{BTreeMap, BTreeSet};
 mod tents;
 pub use tents::{SIGHT, Tent};
 
+/// The most low bushes a wood lines up side by side before a tree breaks the row, where a
+/// tree can stand without hiding anything.
+pub const LONGEST_BUSH_ROW: usize = 6;
+
 /// Warp target meaning "the up stairs of that generated floor".
 pub const AT_UP_STAIRS: (i32, i32) = (-1, -1);
 /// Warp target meaning "the down stairs of that generated floor".
@@ -232,6 +236,9 @@ impl Field {
                 || low.ways.contains(&t.id)
                 || (t.layer == Layer::Object && !t.walk && !low.hide.contains(&t.id))
         };
+        // The wood cells a tree there would hide something from, with where that something is.
+        let mut cells: BTreeMap<(i32, i32), (&crate::content::Low, Vec<(i32, i32)>)> =
+            BTreeMap::new();
         for y in 0..self.height {
             for x in 0..self.width {
                 let Some(low) = self
@@ -243,29 +250,72 @@ impl Field {
                     continue;
                 };
                 let (across, up) = low.reach;
-                let near = (0..=up).any(|dy| {
-                    (-across..=across).any(|dx| (dx, dy) != (0, 0) && keep(low, x + dx, y - dy))
-                });
-                if !near {
-                    continue;
+                let near: Vec<(i32, i32)> = (0..=up)
+                    .flat_map(|dy| (-across..=across).map(move |dx| (dx, dy)))
+                    .filter(|&(dx, dy)| (dx, dy) != (0, 0) && keep(low, x + dx, y - dy))
+                    .collect();
+                if !near.is_empty() {
+                    cells.insert((x, y), (low, near));
                 }
-                let n = low.bushes.len();
-                let taken = [(x - 1, y), (x, y - 1)].map(|c| out.get(&c).map(|b: &(usize, _)| b.0));
-                let place = crate::rng::hash_str(&format!("{}:{x}:{y}", self.map_id));
-                let mut front = (place % n as u64) as usize;
-                for _ in 0..n {
-                    if !taken.contains(&Some(front)) {
-                        break;
-                    }
-                    front = (front + 1) % n;
-                }
-                let back = low.behind.as_ref().and_then(|b| {
-                    (1..n)
-                        .map(|k| (front + k) % n)
-                        .find(|&i| !b.skip.contains(&low.bushes[i]))
-                });
-                out.insert((x, y), (front, back));
             }
+        }
+        // A row of more than `LONGEST_BUSH_ROW` bushes is broken by a tree near its middle, on a
+        // cell where the tree hides nothing straight above it nor beside it: what it is kept
+        // for stands a column aside and a row or more up, behind the crown's edge, or is a way
+        // on the farthest row up, which the top of the crown only grazes.
+        let rows: Vec<Vec<(i32, i32)>> = {
+            let mut rows: Vec<Vec<(i32, i32)>> = Vec::new();
+            let mut along: Vec<(i32, i32)> = cells.keys().copied().collect();
+            along.sort_by_key(|&(x, y)| (y, x));
+            for (x, y) in along {
+                match rows.last_mut() {
+                    Some(r) if r.last() == Some(&(x - 1, y)) => r.push((x, y)),
+                    _ => rows.push(vec![(x, y)]),
+                }
+            }
+            rows
+        };
+        let mut todo = rows;
+        while let Some(row) = todo.pop() {
+            if row.len() <= LONGEST_BUSH_ROW {
+                continue;
+            }
+            let mid = row.len() / 2;
+            let mut order: Vec<usize> = (1..row.len() - 1).collect();
+            order.sort_by_key(|&i| i.abs_diff(mid));
+            let safe = order.into_iter().find(|&i| {
+                let ((x, y), (low, near)) = (row[i], &cells[&row[i]]);
+                near.iter().all(|&(dx, dy)| {
+                    let (nx, ny) = (x + dx, y - dy);
+                    let way = self
+                        .tile(nx, ny)
+                        .is_some_and(|t| low.ways.contains(&content.tile(t).id));
+                    (dx != 0 && dy > 0) || (dy == low.reach.1 && way && !seen.contains(&(nx, ny)))
+                })
+            });
+            if let Some(i) = safe {
+                cells.remove(&row[i]);
+                todo.push(row[..i].to_vec());
+                todo.push(row[i + 1..].to_vec());
+            }
+        }
+        for (&(x, y), &(low, _)) in &cells {
+            let n = low.bushes.len();
+            let taken = [(x - 1, y), (x, y - 1)].map(|c| out.get(&c).map(|b: &(usize, _)| b.0));
+            let place = crate::rng::hash_str(&format!("{}:{x}:{y}", self.map_id));
+            let mut front = (place % n as u64) as usize;
+            for _ in 0..n {
+                if !taken.contains(&Some(front)) {
+                    break;
+                }
+                front = (front + 1) % n;
+            }
+            let back = low.behind.as_ref().and_then(|b| {
+                (1..n)
+                    .map(|k| (front + k) % n)
+                    .find(|&i| !b.skip.contains(&low.bushes[i]))
+            });
+            out.insert((x, y), (front, back));
         }
         out
     }
