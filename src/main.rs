@@ -29,7 +29,7 @@ fn main() {
             return;
         }
         Some("--version" | "-V") => {
-            println!("code2quest {}", env!("CARGO_PKG_VERSION"));
+            println!("code2quest {}", code2quest::GAME_VERSION);
             return;
         }
         Some("--check") => {
