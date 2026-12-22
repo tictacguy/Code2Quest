@@ -285,8 +285,8 @@ def cold_glass(u, x, y, top, bottom):
 def halo(g):
     """The lantern's light round it at night: an oval of pale lemon about the glass and the
     dome, dense beside them and thinning out in three ordered-dither bands, mirrored about the
-    axis so it is even on both sides. Only on empty pixels and over the rail behind the
-    lantern, never in it: the dome, the rail and the deck stand dark against it."""
+    axis so it is even on both sides. Its foot thins out the same way just above the rail
+    behind the lantern, never in it: the dome, the rail and the deck stand dark against it."""
     cy, rx, ry = 33, LHW + 19, 31                                    # the oval: lantern and dome inside
     for x in range(LW):
         back = arc(GY, GHW, x, -1)
@@ -295,6 +295,7 @@ def halo(g):
             if g[y][x] != '.':
                 continue
             d = math.hypot((x + 0.5 - LCX) / rx, (y + 0.5 - cy) / ry)
+            d = max(d, 0.72 + 0.23 * (y - (low - 9)) / 9)            # and fading out above the rail
             mx = x if x >= LCX else 2 * LCX - 1 - x                  # the dither mirrored, too
             fill = 0.75 if d < 0.72 else 0.5 if d < 0.84 else 0.25 if d < 0.95 else 0
             if bayer(mx, y) < fill:
