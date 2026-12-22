@@ -2229,6 +2229,7 @@ color = "red"
 tall = true
 layer = "object"
 shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "boathouse"
