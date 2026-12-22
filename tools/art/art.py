@@ -35,13 +35,14 @@ import saltmere
 import scarps
 import vale
 import scenes
+import shortcuts
 import story
 import terrain
 import thornwick
 import wilds
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
-          'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick,
+          'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
