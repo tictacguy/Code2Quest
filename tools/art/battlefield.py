@@ -185,18 +185,6 @@ def paint_meadow(g, pl, key):
                 g[y][x] = key(x, y)
 
 
-def edge_bushes(g, pl, k, xs, seed, size):
-    """Bushes sitting on the edge k between two planes: they break its line."""
-    r = random.Random(seed)
-    for x in xs:
-        y = pl[k][x] if k else pl[0][x]
-        rad = r.uniform(*size)
-        blobs = [(x + r.uniform(-rad, rad) * 0.9, y - rad * r.uniform(0.3, 0.7), rad * r.uniform(0.6, 0.95))
-                 for _ in range(3)] + [(x, y - rad * 0.55, rad)]
-        shadow(g, x + rad, y + 0.5, rad * 1.3, 1.2 + rad * 0.15)
-        puffs(g, blobs, seed + x, keys='JjIig' if k == 2 else 'jhIil')
-
-
 VALE = 61               # the Vale field's planes
 
 
