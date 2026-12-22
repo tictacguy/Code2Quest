@@ -170,29 +170,29 @@ def put(g, x, y, c):
         g[y][x] = c
 
 
-def palm(kind, lean):
-    """40x48: a coconut palm on the sand. A thin trunk that leans and curves, ringed with the
+def palm(kind, lean, s=1.5):
+    """A coconut palm laid out on a 40x48 canvas and drawn s times larger (60x72): a coconut palm on the sand. A thin trunk that leans and curves, ringed with the
     scars of old fronds, grey-brown and always lit on its west side; at its top a crown of long
     fronds that rise, spread and droop, each a rib with a fringe of leaflets hanging under it,
     the front ones lit, the back ones in shade; coconuts under the crown. `kind` 'bow' bends in
     one long curve, 'swing' first leans the other way and then swings over (an S); `lean` 1
     puts the crown east of the foot, -1 west. Mirrored, only the shape turns: the light stays
     in the west. Nothing like the round crowns and cones of the other trees."""
-    W, H = 40, 48
+    W, H = round(40 * s), round(48 * s)
     g = grid(W, H)
-    base_x, top_y = W / 2 - 0.5 - lean * 2.5, 16                     # the foot set back so the crown fits
+    base_x, top_y = W / 2 - 0.5 - lean * 2.5 * s, round(16 * s)                    # the foot set back so the crown fits
     def trunk_x(y):
         t = (H - 2 - y) / (H - 2 - top_y)                             # 0 at the foot, 1 at the crown
         off = 4 * t + 1.5 * t * t if kind == 'bow' else 5.5 * t - 2 * math.sin(2 * math.pi * t)
-        return base_x + lean * off
+        return base_x + lean * off * s
     for y in range(top_y, H - 1):
         x0 = trunk_x(y)
         t = (H - 2 - y) / (H - 2 - top_y)
-        half = 1.4 - 0.5 * t                                          # thicker at its foot
+        half = (1.4 - 0.5 * t) * s                                    # thicker at its foot
         for x in range(int(x0 - half - 0.5), int(x0 + half + 1.5)):
             u = (x + 0.5 - (x0 - half)) / (2 * half + 1)
             c = 'n' if u < 0.34 else 'X' if u < 0.67 else 'z'         # the light from the west, always
-            if (y - top_y) % 3 == 0:
+            if (y - top_y) % 4 == 0:
                 c = 'U' if u > 0.3 else 'z'                           # the rings
             if 0 <= x < W:
                 g[y][x] = c
@@ -209,6 +209,7 @@ def palm(kind, lean):
                   (-95, 7, True), (-68, 6, True)]
     for ang, length, front in fronds:
         ang = ang + rnd.uniform(-6, 6)
+        length *= s
         if lean < 0:
             ang = 180 - ang                                           # the crown turned with the trunk
         a_r = math.radians(ang)
@@ -219,15 +220,16 @@ def palm(kind, lean):
             x = cx + math.cos(a_r) * length * t
             y = cy + math.sin(a_r) * length * t * 1.05 + length * 0.8 * t * t    # rises, then droops
             if t > 0.15 and k % 2 == 0:                               # a fringe of leaflets under the rib
-                leaf = 1 + round(2.2 * (1 - t) * (0.6 + 0.4 * rnd.random()))
+                leaf = 1 + round(2.2 * s * (1 - t) * (0.6 + 0.4 * rnd.random()))
                 for d in range(1, leaf + 1):
                     put(g, x + 0.4 * d * (1 if math.cos(a_r) > 0 else -1), y + d, dark if d > 1 else lit_)
             put(g, x, y, rib)
     for dx, dy in ((-1.5, 2), (1, 2.5), (0, 3.5)):                    # coconuts under the crown
-        put(g, cx + dx, cy + dy, 'u'); put(g, cx + dx + 1, cy + dy, 'z')
+        x, y = cx + dx * s, cy + dy * s
+        put(g, x, y, 'u'); put(g, x + 1, y, 'z'); put(g, x, y + 1, 'z'); put(g, x + 1, y + 1, 'z')
     put(g, cx, cy - 1, '0'); put(g, cx - 1, cy, '9')                  # the crown's heart, lit
     for x in range(W):                                                # a little sand drifted at its foot
-        if abs(x + 0.5 - base_x - 0.5) < 3.5:
+        if abs(x + 0.5 - base_x - 0.5) < 3.5 * s:
             put(g, x, H - 1, 'e' if x < base_x + 0.5 else 'E')
     return g
 
@@ -259,7 +261,7 @@ def palm_frames(kind, lean):
     return frames
 
 
-PALM_BEND, PALM_TIP = 22, 16                                          # the rows that move: crown and its top
+PALM_BEND, PALM_TIP = 33, 24                                          # the rows that move: crown and its top
 
 
 PALMS = (('palm_a', 'bow', 1), ('palm_b', 'bow', -1), ('palm_c', 'swing', 1), ('palm_d', 'swing', -1))
@@ -495,7 +497,7 @@ def sprites():
         (OUT, sprite_text('surf_c', 16, 16, surf(2))),
         (OUT, sprite_text('surf_d', 16, 16, surf(3))),
     ] + [
-        (OUT, sprite_text(name, 40, 48, palm_frames(kind, lean),
+        (OUT, sprite_text(name, 60, 72, palm_frames(kind, lean),
                           f'A coconut palm on the sand, its trunk in a {"long curve" if kind == "bow" else "swing"}, '
                           f'the crown {"east" if lean > 0 else "west"} of its foot\n'
                           '(object, blocks, tall). From tools/art/coast.py.'))
