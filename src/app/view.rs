@@ -74,6 +74,38 @@ pub fn person_frame(sp: Option<&Sprite>, dir: Dir, motion: Motion) -> String {
 /// sprite stands centred on the tile with its feet on the tile's bottom edge, whatever its
 /// size: a taller one reaches up into the tile above and a wider one spills over both sides,
 /// without taking more room on the map. It is sorted by its feet like everything else.
+/// The sprite a chest is drawn with. One with a look is that tile (an old pot, a hollow
+/// tree), found or not, and never a chest; one without is a chest, and a hidden one shows
+/// only once found (None until then).
+pub fn chest_sprite<'c>(
+    content: &'c crate::content::Content,
+    chest: &crate::field::FieldChest,
+    opened: bool,
+) -> Option<&'c str> {
+    match &chest.look {
+        Some(look) => {
+            let tile = if opened {
+                chest.look_open.as_ref().unwrap_or(look)
+            } else {
+                look
+            };
+            let t = *content.tile_index.get(tile)?;
+            Some(&content.tile(t).sprite)
+        }
+        None if chest.hidden && !opened => None,
+        None if opened => Some("chest_open"),
+        None => Some("chest_closed"),
+    }
+}
+
+/// The bubble with a "!" in it, drawn by the art (assets/sprites/ui/emotes.sprite). Without
+/// it the hop shows on its own.
+const EMOTE_SPRITE: &str = "emote_bang";
+
+fn person_width(art: &Art, sprite: &str) -> i32 {
+    art.sprite(sprite).map_or(TILE, |s| s.width as i32)
+}
+
 pub fn person_item(
     art: &Art,
     sprite: &str,
@@ -243,24 +275,30 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
+    items.extend(painter.animals(win));
     items.extend(painter.roofs(win));
     for chest in &f.chests {
         let opened = g.chests.contains(&chest.id);
-        if chest.hidden && !opened {
+        let Some(name) = chest_sprite(content, chest, opened) else {
             continue;
-        }
-        let name = if opened { "chest_open" } else { "chest_closed" };
+        };
         if let Some(sp) = art.sprite(name) {
             let feet = chest.at.1 * TILE + TILE;
+            let frame = sp.frame("base").unwrap_or(&sp.frames[0]).name.clone();
+            let half = if chest.look.is_some() {
+                (sp.width as i32 * 2 / 5).clamp(4, 12)
+            } else {
+                6
+            };
             items.push(Item {
                 feet,
                 x: chest.at.0 * TILE + TILE / 2 - sp.width as i32 / 2,
                 y: feet - sp.height as i32,
                 sprite: name.into(),
-                frame: "base".into(),
+                frame,
                 recolor: Vec::new(),
-                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, 6)),
-                scenery: false,
+                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
+                scenery: chest.look.is_some(),
                 lit: false,
             });
         }
@@ -298,13 +336,44 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             ),
             _ => person_frame(sprite, n.facing, motion),
         };
-        items.push(person_item(
+        let mut person = person_item(
             art,
             &def.sprite,
             recolor_map(art, &def.recolor),
             (n.x * TILE + ox, n.y * TILE + oy),
             frame,
-        ));
+        );
+        // A hop with a "!" above the head, the shadow staying on the ground.
+        let emote = s
+            .emote
+            .as_ref()
+            .filter(|e| e.npc == n.npc)
+            .and_then(|e| e.at(app.frame));
+        if let Some(hop) = emote {
+            person.y -= hop;
+        }
+        let (head, centre, feet) = (
+            person.y,
+            person.x + person_width(art, &def.sprite) / 2,
+            person.feet,
+        );
+        items.push(person);
+        if emote.is_some()
+            && let Some(sp) = art.sprite(EMOTE_SPRITE)
+        {
+            let (w, h) = (sp.width as i32, sp.height as i32);
+            items.push(Item {
+                feet,
+                x: centre - w / 2,
+                y: head - h - 1,
+                sprite: EMOTE_SPRITE.into(),
+                frame: "base".into(),
+                recolor: Vec::new(),
+                shadow: None,
+                scenery: false,
+                lit: false,
+            });
+        }
     }
     // The party in a line behind the hero, the last of them first, so on one tile the one
     // in front is drawn over the one behind.

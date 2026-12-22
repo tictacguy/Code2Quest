@@ -280,6 +280,8 @@ pub struct Session {
     /// What the player has chosen so far while the story makes the hero, between one
     /// `create:` and the next; not saved.
     pub creator: Option<Box<title::Create>>,
+    /// Someone hopping with a "!" over their head; not saved.
+    pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
 }
@@ -322,6 +324,7 @@ impl Session {
             clock: 0,
             banner: None,
             creator: None,
+            emote: None,
             line: Vec::new(),
         }
     }

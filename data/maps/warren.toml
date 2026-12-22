@@ -8,7 +8,7 @@ place = "warren"
 music = "cave"
 encounters = "warren"
 dark = true
-exit = { at = [0, 0], to = "vale", pos = [8, 28] }
+exit = { at = [0, 0], to = "vale", pos = [80, 149] }
 
 grid = '''
 ##########===!======##########

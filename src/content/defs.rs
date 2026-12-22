@@ -467,6 +467,41 @@ pub enum ItemKind {
     Collectible,
 }
 
+/// How an animal walks about (see `field::Animal`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Moves {
+    pub gait: Gait,
+    /// How far from its cell it goes, across and up and down: 1 to 8.
+    pub range: i32,
+    /// The ground it keeps to, by tile id or terrain; any ground it can walk on if empty.
+    #[serde(default)]
+    pub on: Vec<String>,
+    /// It takes off when the party comes close (`fly_0`, `fly_1`), and lands in its range.
+    #[serde(default)]
+    pub flies: bool,
+}
+
+/// The ways animals go about. Each is fixed in the engine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Gait {
+    /// A step, a peck or two, another step.
+    Peck,
+    /// Slow, and sits a long while.
+    Prowl,
+    /// Quick, and comes to meet the party.
+    Trot,
+    /// A step now and then, grazing.
+    Graze,
+    /// An easy walk.
+    Stroll,
+    /// Sideways only, and awake at night.
+    Scuttle,
+    /// Little hops.
+    Hop,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemUse {
@@ -495,6 +530,27 @@ pub struct ItemUse {
     pub battle_only: bool,
     #[serde(default)]
     pub field_only: bool,
+    /// Steps with no random battles (field only). Using another while one works keeps the
+    /// longer of the two.
+    #[serde(default)]
+    pub repel_steps: Option<u32>,
+}
+
+impl ItemUse {
+    /// Steps it keeps random battles away for; 0 if it does not.
+    pub fn repel(&self) -> u32 {
+        self.repel_steps.unwrap_or(0)
+    }
+
+    /// Used on the whole party while exploring, with no one to pick.
+    pub fn no_target(&self) -> bool {
+        self.warp_home || self.repel() > 0
+    }
+
+    /// Only while exploring, never in battle.
+    pub fn only_exploring(&self) -> bool {
+        self.field_only || self.no_target()
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -724,6 +780,9 @@ pub struct TileDef {
     /// walls.
     #[serde(default)]
     pub wall_shadow: bool,
+    /// Objects: an animal that walks about near its cell instead of standing still.
+    #[serde(default)]
+    pub moves: Option<Moves>,
     /// Structures: how pieces join their neighbours.
     #[serde(default)]
     pub autotile: Option<Autotile>,
@@ -828,6 +887,13 @@ pub struct Chest {
     /// Hidden chests use the tile underneath and only show once found.
     #[serde(default)]
     pub hidden: bool,
+    /// A tile drawn in place of the closed chest (an old pot, a hollow tree): it shows even
+    /// while a hidden chest is not found yet.
+    #[serde(default)]
+    pub look: Option<String>,
+    /// The tile drawn once it is opened; the closed look if there is none.
+    #[serde(default)]
+    pub look_open: Option<String>,
 }
 
 /// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and
@@ -1089,6 +1155,10 @@ pub struct Node {
     /// Large text in the middle of the frame, such as a date.
     #[serde(default)]
     pub caption: Option<String>,
+    /// As the node opens, whoever speaks it hops with this above their head: for now only
+    /// "!". The NPC talked to, or in a scene the `speaker`, if they are on the map.
+    #[serde(default)]
+    pub emote: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

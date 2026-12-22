@@ -541,8 +541,8 @@ say = [
 [[npc]]
 id = "wynne"
 name = "Wynne"
-sprite = "guard"
-recolor = [["G", "B"], ["g", "b"], ["h", "c"]]
+sprite = "wynne"
+recolor = []
 species = "Human"
 age = 26
 occupation = "Gate guard (night)"
@@ -606,14 +606,17 @@ say = [[
   "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
   "He wrote everything down. When he left, the pages ended up all over the Vale. He hid them, or he lost them; with Jonas it was hard to tell. I kept one.",
   "Take it. If you find the others, bring them to me. I'd like to read the end before I get to mine.",
+  "And this. The glass I timed the crossings by. No river for me any more, and you look like someone in a hurry.",
 ]]
-do = ["give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
+do = ["give:ferry_glass", "give:tidewright_page_1", "quest:start:tidewright_pages", "codex:tidewright", "remember:nell:from_saltmere_like_jonas"]
 
 [npc.nodes.first_all]
 say = [[
   "You've got the sea in your voice. Saltmere? I thought so.",
   "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+  "I've still got the glass I timed the crossings by. No river for me any more. Here, take it: you look like someone in a hurry.",
 ]]
+do = ["give:ferry_glass"]
 go = "pages_all"
 
 [npc.nodes.pages_all]
@@ -629,7 +632,9 @@ go = "complete"
 say = [[
   "You've got the sea in your voice. Saltmere? I thought so.",
   "Twenty-five years ago another one from Saltmere turned up in the Vale, with no boat and no story. Jonas. The Tidewright, we called him. I ran the ferry then. I took him across the river every morning so he could draw his maps.",
+  "I've still got the glass I timed the crossings by. No river for me any more. Here, take it: you look like someone in a hurry.",
 ]]
+do = ["give:ferry_glass"]
 go = "pages_some"
 
 [npc.nodes.pages_some]
@@ -936,8 +941,8 @@ say = [["Come back soon. Bring money."]]
 [[npc]]
 id = "brannock"
 name = "Brannock"
-sprite = "villager_m_c"
-recolor = [["u", "m"], ["U", "1"], ["n", "2"], ["W", "3"]]
+sprite = "brannock"
+recolor = []
 species = "Human"
 age = 49
 occupation = "Smith"
