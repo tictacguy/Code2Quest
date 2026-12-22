@@ -9,7 +9,14 @@
 //!                               # from where it stands; "together": all in step
 //! night = ["n0", "n1"]          # optional: frames for dusk to dawn
 //! night_ticks = 10              # their ticks (default: `ticks`)
+//! wind = true                   # optional: plays only on maps with wind (the map's `wind`);
+//!                               # elsewhere the first frame of `frames` holds
 //! ```
+//!
+//! With a `frames` list, every frame of the sprite is in it or in `night`: one left out would
+//! never show. Animals that walk about (`moves`) are the exception: their walking and
+//! startled frames are chosen as they move. A variant chosen by place (a tree leaning east or west) is a sprite of its own,
+//! in the tile's `alt`, with a table of its own.
 //!
 //! Night frames play whenever the street lamps and windows are lit: at dusk, at night and at
 //! dawn, the hours the clock darkens the outdoors.
@@ -39,6 +46,8 @@ pub struct AnimDef {
     pub night: Vec<String>,
     #[serde(default)]
     pub night_ticks: Option<Ticks>,
+    #[serde(default)]
+    pub wind: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -82,6 +91,8 @@ pub struct Anim {
     pub night: Option<Cycle>,
     /// Every copy in step; otherwise each starts at a point set by where it stands.
     pub together: bool,
+    /// Plays only where the wind blows; elsewhere `still` holds.
+    pub wind: bool,
 }
 
 impl Anim {
@@ -100,6 +111,11 @@ impl Anim {
         };
         cycle.at(tick % cycle.total + offset)
     }
+
+    /// The frame that holds when the animation does not play: the first of the day.
+    pub fn still(&self) -> usize {
+        self.day.frames[0].0
+    }
 }
 
 /// Check each table against its sprite and the tiles that use it, and resolve the frames.
@@ -113,6 +129,14 @@ pub fn resolve(
     let flat: BTreeSet<&str> = tiles
         .iter()
         .filter(|t| matches!(t.layer, Layer::Ground | Layer::Floor))
+        .flat_map(|t| std::iter::once(&t.sprite).chain(&t.alt))
+        .map(String::as_str)
+        .collect();
+    // Animals that walk about: their walking and startled frames are chosen as they move,
+    // outside the table.
+    let walkers: BTreeSet<&str> = tiles
+        .iter()
+        .filter(|t| t.moves.is_some())
         .flat_map(|t| std::iter::once(&t.sprite).chain(&t.alt))
         .map(String::as_str)
         .collect();
@@ -137,6 +161,19 @@ pub fn resolve(
                 .map(Some)
                 .collect()
         } else {
+            for f in sp
+                .frames
+                .iter()
+                .filter(|_| !walkers.contains(name.as_str()))
+            {
+                if !d.frames.contains(&f.name) && !d.night.contains(&f.name) {
+                    err(format!(
+                        "frame {} is in neither frames nor night, so it never shows \
+                         (a variant chosen by place is a sprite of its own, in the tile's alt)",
+                        f.name
+                    ));
+                }
+            }
             d.frames.iter().map(|f| index(f, &mut err)).collect()
         };
         if day.is_empty() {
@@ -178,6 +215,7 @@ pub fn resolve(
                 day,
                 night,
                 together: flat || d.phase == Some(Phase::Together),
+                wind: d.wind,
             },
         );
     }
@@ -226,6 +264,7 @@ mod tests {
             day: cycle(&[(0, 2), (1, 2)]),
             night: None,
             together: false,
+            wind: false,
         };
         assert_eq!(a.frame(0, false, || 0), 0);
         assert_eq!(a.frame(0, false, || 2), 1);
@@ -248,6 +287,7 @@ mod tests {
             day: cycle(&[(0, 1)]),
             night: Some(cycle(&[(3, 1), (4, 1)])),
             together: true,
+            wind: false,
         };
         assert_eq!((a.frame(0, false, || 0), a.frame(1, false, || 0)), (0, 0));
         assert_eq!((a.frame(0, true, || 0), a.frame(1, true, || 0)), (3, 4));
