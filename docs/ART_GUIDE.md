@@ -329,6 +329,7 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 ### Effects, UI, logo (`assets/sprites/fx/`, `assets/sprites/ui/`)
 
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
+- `fx.sprite` also holds `fx_leaf` (4x4, frames `f0`..`f3`, from `tools/art/objects.py`): a leaf blown off a tree, turning over as it goes (face up and lit, turning, edge on, the darker underside), on the crown keys `7 8 9 0` so it takes the trees' colour in every season and at night, inked on its lower right only. The engine draws it as a particle.
 - `icons.sprite`, 8x8: `icon_coin`, `icon_heart`, `icon_page`, `icon_rune`, `icon_chest`, `icon_poison`, `icon_sleep`, `icon_silence`, `icon_stun`, `icon_burn`.
 - `emotes.sprite`, 8x8 like the icons (from `tools/art/emotes.py`): speech bubbles over a head, an ink border, light inside and a short tail at the bottom middle. `emote_bang`, a red "!" for someone who has noticed the player.
 - `items.sprite`: one sprite `items`, 16x16, with a frame per item id in `data/items` (a sword for `short_sword`, a flask for `fire_flask`) and a frame per kind for an item without its own: `type_weapon`, `type_body`, `type_head`, `type_shield`, `type_accessory`, `type_consumable`, `type_key`, `type_collectible`. Outline `m` like the interface icons. `tools/art/items.py` draws them; a new item needs a frame there.
@@ -398,6 +399,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 - **Anchor:** the sprite's bottom row sits on the bottom row of its tile, centred horizontally. Objects can be wider or taller than 16 pixels and overlap the tiles around them (a tree's crown hangs over the tile above).
 - The shadow is drawn by the engine: do not paint a shadow on the ground around an object.
 - Outline objects like characters (rule 2).
+- **Trees in the wind.** Every tree (`tree_a` to `tree_e`, `tree_apple`, `pine_a` to `pine_c`, `tree_hollow` and `tree_hollow_empty`) has, after `base`, two frames that lean: `w1` the upper crown a pixel to the right and its very top two, `w2` a pixel to the left (`common.sway`). Only the crown above a set row moves; the trunk, the foot and the lower crown stay as in `base`, so the shadow does not move. The generated trees are outlined afresh on each frame, with no hole and no loose pixel; the hand-drawn `pine_a` and `pine_b` carry their ink in their rows, which move whole. A tree sprite never has variant frames (`v0`, `v1`...): its `[anim]` table would silence them; a wood that is not one tree repeated takes other sprites through its tile's `alt`.
 
 | Sprite | Size | Notes |
 |---|---|---|
