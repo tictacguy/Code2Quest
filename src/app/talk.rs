@@ -106,6 +106,9 @@ pub struct Talk {
     /// came on, while the one dissolves into the other.
     since: u64,
     before: Option<(String, u64)>,
+    /// People in the scene are walking on the map (`walk:`, `appear:`): the box is hidden
+    /// and the scene goes on once they have all got there.
+    walking: bool,
 }
 
 impl Talk {
@@ -122,6 +125,7 @@ impl Talk {
             stage: Stage::default(),
             since: 0,
             before: None,
+            walking: false,
         }
     }
 
@@ -455,6 +459,10 @@ impl Talk {
                         self.resume = true;
                         return;
                     }
+                    if app.session.as_ref().is_some_and(|s| s.field.walking()) {
+                        self.walking = true;
+                        return;
+                    }
                 }
                 Beat::Choices(list) => {
                     let content = &app.ctx.content;
@@ -520,6 +528,11 @@ impl Talk {
             .unwrap_or_default()
     }
 
+    /// People in the scene are walking, with the box hidden.
+    pub fn walking(&self) -> bool {
+        self.walking
+    }
+
     /// Waiting for the model's answer.
     pub fn waiting(&self) -> bool {
         self.waiting.is_some()
@@ -531,6 +544,42 @@ impl Talk {
             && self.beats.is_empty()
             && !self.resume
             && self.waiting.is_none()
+            && !self.walking
+    }
+
+    /// Close if there is nothing left; a scene that closes sends its people on their way.
+    fn close_if_done(&self, app: &mut App) -> Flow {
+        if !self.finished() {
+            return Flow::Stay;
+        }
+        if matches!(self.src, Src::Scene(_)) {
+            app.scene_over();
+        }
+        Flow::Close
+    }
+
+    /// People walking in the scene: they take a step a frame, the rest of the map with them
+    /// (the clock stands still); once all are there the scene goes on. Confirm has them all
+    /// there at once.
+    fn walk_on(&mut self, app: &mut App, skip: bool) {
+        let content = &app.ctx.content;
+        let Some(s) = app.session.as_mut() else {
+            self.walking = false;
+            return;
+        };
+        let player = s.player_tiles();
+        if skip {
+            s.field.arrive_all(&player);
+        } else {
+            s.field.tick_npcs(&mut s.ui_rng, &player, content);
+            let night = s.g.time.phase() == crate::game::DayPhase::Night;
+            s.field
+                .tick_animals(&mut s.ui_rng, &player, (s.g.x, s.g.y), night, content);
+        }
+        if !s.field.walking() {
+            self.walking = false;
+            self.advance(app);
+        }
     }
 
     fn line_len(&self) -> usize {
@@ -541,6 +590,12 @@ impl Talk {
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
+        if self.walking {
+            if act == Some(Act::Confirm) {
+                self.walk_on(app, true);
+            }
+            return self.close_if_done(app);
+        }
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             match act {
                 Some(Act::Up) => {
@@ -570,17 +625,17 @@ impl Talk {
                 self.advance(app);
             }
         }
-        if self.finished() {
-            Flow::Close
-        } else {
-            Flow::Stay
-        }
+        self.close_if_done(app)
     }
 
     pub fn tick(&mut self, app: &mut App) -> Flow {
         if self.resume {
             self.resume = false;
             self.advance(app);
+        }
+        if self.walking {
+            self.walk_on(app, false);
+            return self.close_if_done(app);
         }
         if let Some(w) = self.waiting.as_mut() {
             let ticket = w.ticket;
@@ -600,14 +655,13 @@ impl Talk {
             }
         }
         self.shown = (self.shown + app.ctx.settings.chars_per_frame()).min(self.line_len());
-        if self.finished() {
-            Flow::Close
-        } else {
-            Flow::Stay
-        }
+        self.close_if_done(app)
     }
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        if self.walking {
+            return;
+        }
         if let Some(frame) = &self.stage.frame
             && let Some(def) = app.ctx.art.story.as_ref().and_then(|s| s.frame(frame))
         {

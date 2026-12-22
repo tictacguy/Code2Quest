@@ -114,6 +114,9 @@ pub struct Field {
     pub wide: bool,
     /// The map's biome, for its scenery here and the battles fought on it.
     pub biome: Option<String>,
+    /// The people a scene brought on or sent walking (`appear:`, `walk:`), until it ends:
+    /// they stay where the scene put them, whatever their placement says.
+    pub staged: Vec<String>,
     /// The patch sets laid over the map at the last refresh, by id (see `refresh`).
     pub sets_on: Vec<String>,
 }
@@ -162,6 +165,7 @@ impl Field {
             dark: m.def.dark,
             wide: m.def.wide,
             biome: m.def.biome.clone(),
+            staged: Vec::new(),
             sets_on: Vec::new(),
         };
         field.refresh(g, content);
@@ -263,7 +267,11 @@ impl Field {
             }
         }
         let mut placements: Vec<crate::content::Placement> = Vec::new();
+        let staged = |id: &str| self.staged.iter().any(|s| s == id);
         for p in &m.def.npcs {
+            if staged(&p.npc) {
+                continue;
+            }
             if let Some(spot) = story.get(p.npc.as_str()) {
                 if std::ptr::eq(*spot, p) {
                     placements.push(p.clone());
@@ -284,6 +292,7 @@ impl Field {
             if let Some((map, at)) = scheduled(&d.id)
                 && map == self.map_id
                 && !story.contains_key(d.id.as_str())
+                && !staged(&d.id)
                 && !placements.iter().any(|p| p.npc == d.id)
             {
                 placements.push(crate::content::Placement {
@@ -332,6 +341,8 @@ impl Field {
                 behind: false,
             }));
         }
+        // Whoever a scene has on stage stays as they are.
+        npcs.extend(self.npcs.iter().filter(|n| staged(&n.npc)).cloned());
         // Whoever is on the way out of a door keeps going.
         let leaving: Vec<NpcInst> = self
             .npcs
@@ -342,7 +353,10 @@ impl Field {
         npcs.extend(leaving);
         // Whoever this time of day has in bed at their spot lies still there, once they get
         // there.
-        for n in npcs.iter_mut().filter(|n| n.route.is_empty()) {
+        for n in npcs
+            .iter_mut()
+            .filter(|n| n.route.is_empty() && !self.staged.contains(&n.npc))
+        {
             n.asleep = !story.contains_key(n.npc.as_str())
                 && content.npcs.get(&n.npc).is_some_and(|d| {
                     d.schedule.iter().any(|s| {
@@ -893,6 +907,9 @@ impl Field {
             let n = &mut self.npcs[i];
             if n.step_anim > 0 {
                 n.step_anim -= 1;
+                if n.step_anim == 0 && n.route.is_empty() {
+                    self.face_hero(i, player);
+                }
                 continue;
             }
             if n.asleep {
@@ -904,13 +921,22 @@ impl Field {
             }
             if n.behind {
                 let at = (n.x, n.y);
-                if player.contains(&at) || self.npc_at(at.0, at.1).is_some() {
+                // Someone still stepping off the doorstep is in the way too.
+                let leaving_it = self.npcs.iter().any(|o| {
+                    let (dx, dy) = o.facing.delta();
+                    o.step_anim > 0 && !o.behind && (o.x - dx, o.y - dy) == at
+                });
+                if player.contains(&at) || self.npc_at(at.0, at.1).is_some() || leaving_it {
                     continue;
                 }
                 self.npcs[i].behind = false;
             }
             if !self.npcs[i].route.is_empty() {
                 self.walk_route(i, player, content);
+                continue;
+            }
+            if self.staged.contains(&self.npcs[i].npc) {
+                // On stage: they stand where the scene put them, facing the hero.
                 continue;
             }
             let n = &mut self.npcs[i];
@@ -998,6 +1024,21 @@ impl Field {
     /// Whoever finds no way is moved at once, as before. The ways are found here, once, not
     /// every frame.
     pub fn change_phase(&mut self, was: &GameState, g: &GameState, content: &Content) {
+        self.walk_home(was, g, content, false);
+    }
+
+    /// A scene with people walking closed: `was` is the game before it, `g` now. Whoever it
+    /// had on stage walks to where they belong now, as at a change of the time of day, but
+    /// round the people standing near them (they stand close together in front of the
+    /// party, and would otherwise wait for each other).
+    pub fn end_scene(&mut self, was: &GameState, g: &GameState, content: &Content) {
+        self.staged.clear();
+        self.walk_home(was, g, content, true);
+    }
+
+    /// People walk from where they stand to where `g` has them, against `was`. With
+    /// `around`, each way goes round where the others and the hero stand, if it can.
+    fn walk_home(&mut self, was: &GameState, g: &GameState, content: &Content, around: bool) {
         let old = self.npcs.clone();
         self.refresh(g, content);
         if self.floor.is_some() {
@@ -1037,7 +1078,20 @@ impl Field {
             if behind && old.iter().any(|o| o.npc == n.npc) {
                 continue;
             }
-            let Some(route) = self.route(content, start, n.home, &[]) else {
+            let standing: Vec<(i32, i32)> = if around {
+                old.iter()
+                    .filter(|o| o.npc != n.npc)
+                    .map(|o| (o.x, o.y))
+                    .chain(hero)
+                    .filter(|&at| at != n.home)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let Some(route) = self
+                .route(content, start, n.home, &standing)
+                .or_else(|| self.route(content, start, n.home, &[]))
+            else {
                 continue;
             };
             let facing = old.iter().find(|o| o.npc == n.npc).map(|o| o.facing);
@@ -1263,6 +1317,7 @@ impl Field {
                             n.asleep = n.bed;
                             n.bed = false;
                         }
+                        self.face_hero(i, player);
                     }
                     None => {}
                 }
@@ -1281,6 +1336,169 @@ impl Field {
         }
     }
 
+    /// `appear:` in a scene: `npc` shows at `at` and is on stage until the scene ends. Whoever
+    /// is already on the map starts from where they are. On a cell someone stands on they
+    /// wait behind it, out of sight, and come out once it is free, so several who come in
+    /// by the same cell come out one after another.
+    pub fn appear(&mut self, npc: &str, at: (i32, i32), player: &[(i32, i32)]) {
+        if !self.staged.iter().any(|s| s == npc) {
+            self.staged.push(npc.to_string());
+        }
+        if let Some(n) = self.npcs.iter_mut().find(|n| n.npc == npc) {
+            n.leaving = false;
+            n.asleep = false;
+            n.bed = false;
+            return;
+        }
+        let behind = player.contains(&at) || self.npc_at(at.0, at.1).is_some();
+        let facing = player.first().map_or(Dir::Down, |&h| facing_to(at, h));
+        self.npcs.push(NpcInst {
+            npc: npc.to_string(),
+            x: at.0,
+            y: at.1,
+            home: at,
+            wander: 0,
+            facing,
+            cooldown: 0,
+            step_anim: 0,
+            goal: None,
+            rest: facing,
+            asleep: false,
+            route: Vec::new(),
+            leaving: false,
+            bed: false,
+            stuck: 0,
+            behind,
+        });
+    }
+
+    /// `walk:` in a scene: `npc` walks to `to`, or to the nearest free cell they can get to
+    /// if someone stands there, someone else is on their way there, or it is no ground.
+    /// They stay there, facing the hero, until the scene ends. False if they are not on the
+    /// map.
+    pub fn walk_to(
+        &mut self,
+        npc: &str,
+        to: (i32, i32),
+        player: &[(i32, i32)],
+        content: &Content,
+    ) -> bool {
+        let Some(i) = self.npcs.iter().position(|n| n.npc == npc) else {
+            return false;
+        };
+        if !self.staged.iter().any(|s| s == npc) {
+            self.staged.push(npc.to_string());
+        }
+        let from = (self.npcs[i].x, self.npcs[i].y);
+        let goal = self.free_spot(i, to, player, content).unwrap_or(from);
+        let route = if goal == from {
+            Vec::new()
+        } else {
+            self.route(content, from, goal, &[]).unwrap_or_default()
+        };
+        let n = &mut self.npcs[i];
+        n.home = goal;
+        n.wander = 0;
+        n.goal = None;
+        n.leaving = false;
+        n.asleep = false;
+        n.bed = false;
+        n.stuck = 0;
+        n.route = route;
+        if n.route.is_empty() && n.step_anim == 0 {
+            self.face_hero(i, player);
+        }
+        true
+    }
+
+    /// The cell nearest `to` (`to` itself first) where the NPC `i` can end a walk: open
+    /// ground nobody stands on or is walking to, with a way to it from where they are.
+    fn free_spot(
+        &self,
+        i: usize,
+        to: (i32, i32),
+        player: &[(i32, i32)],
+        content: &Content,
+    ) -> Option<(i32, i32)> {
+        let from = (self.npcs[i].x, self.npcs[i].y);
+        let warps = &content.map(&self.map_id).def.warps;
+        let open = |at: (i32, i32)| {
+            self.tile(at.0, at.1).is_some_and(|t| {
+                let d = content.tile(t);
+                d.walk && d.autotile != Some(crate::content::Autotile::Roof)
+            }) && self.chest_at(at.0, at.1).is_none()
+                && !warps.iter().any(|w| w.at == at)
+        };
+        let taken = |at: (i32, i32)| {
+            player.contains(&at)
+                || self.npcs.iter().enumerate().any(|(j, o)| {
+                    j != i
+                        && (o.route.last() == Some(&at)
+                            || (o.route.is_empty() && !o.behind && (o.x, o.y) == at))
+                })
+        };
+        let index = |(x, y): (i32, i32)| (y * self.width + x) as usize;
+        self.tile(to.0, to.1)?;
+        let mut seen = vec![false; (self.width * self.height) as usize];
+        seen[index(to)] = true;
+        let mut queue = std::collections::VecDeque::from([to]);
+        while let Some(at) = queue.pop_front() {
+            if open(at)
+                && !taken(at)
+                && (at == from || self.route(content, from, at, &[]).is_some())
+            {
+                return Some(at);
+            }
+            for dir in [Dir::Down, Dir::Up, Dir::Left, Dir::Right] {
+                let (dx, dy) = dir.delta();
+                let next = (at.0 + dx, at.1 + dy);
+                if self.tile(next.0, next.1).is_some() && !seen[index(next)] {
+                    seen[index(next)] = true;
+                    queue.push_back(next);
+                }
+            }
+        }
+        None
+    }
+
+    /// Whether anyone on stage is still on the way, or waiting to come out.
+    pub fn walking(&self) -> bool {
+        self.npcs.iter().any(|n| {
+            self.staged.contains(&n.npc) && (!n.route.is_empty() || n.behind || n.step_anim > 0)
+        })
+    }
+
+    /// Everyone on stage gets where they are going at once, facing the hero.
+    pub fn arrive_all(&mut self, player: &[(i32, i32)]) {
+        for i in 0..self.npcs.len() {
+            if !self.staged.contains(&self.npcs[i].npc) {
+                continue;
+            }
+            let n = &mut self.npcs[i];
+            if let Some(&end) = n.route.last() {
+                (n.x, n.y) = end;
+            }
+            n.route.clear();
+            n.behind = false;
+            n.step_anim = 0;
+            n.stuck = 0;
+            self.face_hero(i, player);
+        }
+    }
+
+    /// Someone on stage who has got where they were going turns to the hero, the first
+    /// tile in `player`.
+    fn face_hero(&mut self, i: usize, player: &[(i32, i32)]) {
+        let n = &mut self.npcs[i];
+        if let Some(&hero) = player.first()
+            && self.staged.contains(&n.npc)
+            && (n.x, n.y) != hero
+        {
+            n.facing = facing_to((n.x, n.y), hero);
+            n.rest = n.facing;
+        }
+    }
+
     /// Whether the NPC `i` may step onto `to`: open ground off the roofs, near their home,
     /// with no one and nothing there and no door.
     fn free_for(&self, i: usize, to: (i32, i32), content: &Content) -> bool {
@@ -1293,6 +1511,7 @@ impl Field {
         }) && (nx - n.home.0).abs() <= n.wander
             && (ny - n.home.1).abs() <= n.wander
             && self.npc_at(nx, ny).is_none()
+            && !self.npcs.iter().any(|o| o.route.last() == Some(&to))
             && self.animal_at(nx, ny).is_none()
             && self.chest_at(nx, ny).is_none()
             && !content
@@ -1392,6 +1611,18 @@ const STUCK_FRAMES: u32 = 90;
 const GIVE_UP_FRAMES: u32 = 300;
 
 /// The way a placement has its NPC face, down unless it says otherwise.
+/// The way to face from `from` to look at `to`: along the longer of the two distances.
+fn facing_to(from: (i32, i32), to: (i32, i32)) -> Dir {
+    let (dx, dy) = (to.0 - from.0, to.1 - from.1);
+    if dx.abs() > dy.abs() {
+        if dx > 0 { Dir::Right } else { Dir::Left }
+    } else if dy < 0 {
+        Dir::Up
+    } else {
+        Dir::Down
+    }
+}
+
 fn placed_facing(p: &crate::content::Placement) -> Dir {
     match p.facing.as_deref() {
         Some("up") => Dir::Up,
