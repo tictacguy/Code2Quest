@@ -49,6 +49,9 @@ pub fn act_help(a: Act) -> &'static str {
         Act::Save => tr("Opens the menu at the saves."),
         Act::Help => tr("Shows every key on one card."),
         Act::Hasten => tr("Held down with an hourglass in the bag, the game runs faster."),
+        Act::Panel => {
+            tr("Shows or hides the panel beside the map. Hidden, the map takes the whole screen.")
+        }
     }
 }
 
@@ -72,6 +75,7 @@ pub fn act_label(a: Act) -> &'static str {
         Act::Save => tr("Save"),
         Act::Help => tr("Keys"),
         Act::Hasten => tr("Hold to hurry"),
+        Act::Panel => tr("Panel"),
     }
 }
 
