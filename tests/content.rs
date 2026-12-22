@@ -103,6 +103,14 @@ fn every_map_is_reachable_from_the_start() {
             e.insert(g.down.to.clone());
         }
     }
+    // The travelling merchants' tents lead from the map they roam into each camp, and every
+    // camp back out to it.
+    if let Some(n) = &c.nomads {
+        for camp in &n.camp {
+            edges.get_mut(&n.map).unwrap().insert(camp.map.clone());
+            edges.get_mut(&camp.map).unwrap().insert(n.map.clone());
+        }
+    }
     // Scripted warps can happen anywhere: treat them as reachable from every map.
     let scripted: Vec<String> = all_actions(&c)
         .iter()
@@ -123,11 +131,16 @@ fn every_map_is_reachable_from_the_start() {
     }
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
     assert!(missing.is_empty(), "unreachable maps: {missing:?}");
-    // Every NPC stands somewhere.
+    // Every NPC stands somewhere: the travelling merchants in their camps.
     let placed: BTreeSet<&String> = c
         .maps
         .values()
         .flat_map(|m| m.def.npcs.iter().map(|p| &p.npc))
+        .chain(
+            c.nomads
+                .iter()
+                .flat_map(|n| n.merchant.iter().map(|m| &m.id)),
+        )
         .collect();
     let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
     assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");

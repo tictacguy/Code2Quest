@@ -5,6 +5,10 @@ use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secre
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
+use std::cell::Cell;
+
+mod tents;
+pub use tents::{SIGHT, Tent};
 
 /// Warp target meaning "the up stairs of that generated floor".
 pub const AT_UP_STAIRS: (i32, i32) = (-1, -1);
@@ -119,6 +123,11 @@ pub struct Field {
     pub staged: Vec<String>,
     /// The patch sets laid over the map at the last refresh, by id (see `refresh`).
     pub sets_on: Vec<String>,
+    /// The travelling merchants' tents on the map they roam, one per merchant (None: not
+    /// in view yet). Empty on any other map, and until the first refresh.
+    pub tents: Vec<Option<Tent>>,
+    /// The last half day whose tents were worked out, and their spots.
+    tents_known: Cell<Option<(u64, (usize, usize))>>,
 }
 
 /// A map next door, for people coming and going when the time of day changes.
@@ -167,6 +176,8 @@ impl Field {
             biome: m.def.biome.clone(),
             staged: Vec::new(),
             sets_on: Vec::new(),
+            tents: Vec::new(),
+            tents_known: Cell::new(None),
         };
         field.refresh(g, content);
         field
@@ -231,6 +242,7 @@ impl Field {
                 set(l.at, l.tile(g.flags.contains(&l.flag)));
             }
             self.loose_animals(content);
+            self.pitch_tents(g, content);
         }
         let mut npcs = Vec::new();
         let phase = g.time.phase().label();
@@ -266,7 +278,8 @@ impl Field {
                 }
             }
         }
-        let mut placements: Vec<crate::content::Placement> = Vec::new();
+        let mut placements: Vec<crate::content::Placement> =
+            self.keeper(g, content).into_iter().collect();
         let staged = |id: &str| self.staged.iter().any(|s| s == id);
         for p in &m.def.npcs {
             if staged(&p.npc) {
@@ -758,6 +771,9 @@ impl Field {
         let (nx, ny) = (g.x + dx, g.y + dy);
         let m = content.map(&self.map_id);
         if self.tile(nx, ny).is_none() {
+            if let Some(back) = self.camp_exit(g, content) {
+                return back;
+            }
             if let Some(exit) = &m.def.exit {
                 return Step::Exit(exit.to.clone(), exit.pos.0, exit.pos.1);
             }
@@ -797,7 +813,8 @@ impl Field {
                 return Some(spec.down.clone());
             }
         }
-        m.def.warps.iter().find(|w| w.at == (x, y)).cloned()
+        self.tent_warp(x, y, content)
+            .or_else(|| m.def.warps.iter().find(|w| w.at == (x, y)).cloned())
     }
 
     /// The lever at a tile, on a drawn map.
@@ -867,8 +884,9 @@ impl Field {
             return None;
         }
         let night = matches!(g.time.phase(), crate::game::DayPhase::Night);
+        let at_night = content.map(&self.map_id).def.night_encounters;
         let rate = t.encounter
-            * if night { 1.3 } else { 1.0 }
+            * if night { at_night.unwrap_or(1.3) } else { 1.0 }
             * g.world.encounter_factor(&self.map_id, content);
         g.encounter_meter += rate;
         // No battle in the first few steps after the last one, then a rising chance.
