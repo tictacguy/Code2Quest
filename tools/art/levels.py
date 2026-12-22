@@ -190,11 +190,15 @@ def slopes(out, under, hh, curves, base=lambda x, y: 'grass'):
                     and is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low') \
                     and {(x, y - 1), (x, y)} & curves:
                 up = out.get((x + dx, y - 2), '')                     # what the edge comes from: a corner or
-                top = 'd' if up == sk + f'{d}_rim' or (up.startswith((sk + d + '2', sk + d + 'v')) and up.endswith(('_a', '_b', 'rim'))) else 'v'   # a slope, else a side
+                top = 'd' if up == sk + f'{d}_rim' or (up.startswith((sk + d + '2', sk + d + 'v')) and up.endswith(('_a', '_b', '_face', 'rim'))) else 'v'   # a slope, else a side
                 end = 'v' if is_(ix, y + 1, sk + side) else 'd'
                 b = sk + f'{d}v{top}{end}_'
                 for py, part in ((y - 1, 'a'), (y, 'b'), (y + 1, 'mid'), (y + 2, 'low')):
                     out[(x, py)] = b + part
+                faces = {sk + p for p in ('stairs', 'stairs_l', 'stairs_r', 's_tall', 's_low', f'{d}_mid', f'{d}_low')}
+                for py, part in ((y - 1, 'a'), (y, 'b')):                 # beside a face, not the ground:
+                    if top == 'v' and out.get((x + dx, py)) in faces:     # the face runs on to it
+                        out[(x, py)] = b + part + '_face'
                 if (top, end) != ('v', 'd'):                          # rising from a side, its rim keeps in its cell
                     spill(ix, y - 1, c, d, b + 'in_a')
                 spill(ix, y, c, d, b + 'in_b')

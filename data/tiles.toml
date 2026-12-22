@@ -5576,8 +5576,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_swvvv_a_face"
+sprite = "scarp_rock_swvvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_swvvv_b"
 sprite = "scarp_rock_swvvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_b_face"
+sprite = "scarp_rock_swvvv_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -5640,8 +5662,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_swvvd_a_face"
+sprite = "scarp_rock_swvvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_swvvd_b"
 sprite = "scarp_rock_swvvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_b_face"
+sprite = "scarp_rock_swvvd_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -6091,8 +6135,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_sevvv_a_face"
+sprite = "scarp_rock_sevvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_sevvv_b"
 sprite = "scarp_rock_sevvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_b_face"
+sprite = "scarp_rock_sevvv_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -6155,8 +6221,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_sevvd_a_face"
+sprite = "scarp_rock_sevvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_sevvd_b"
 sprite = "scarp_rock_sevvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_b_face"
+sprite = "scarp_rock_sevvd_b_face"
 walk = false
 encounter = 0
 glyph = "|"
