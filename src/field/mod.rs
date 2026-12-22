@@ -690,34 +690,72 @@ impl Field {
 
     /// Where the party goes if the ground it stands on was a patch that is gone, or a patch
     /// has put water over it, while it was away (a load at a later hour), or if on a generated
-    /// floor a chest now stands there (a chest moved off a passage it cut): the nearest cell
-    /// it can stand on. None if it can stand where it is, if no patch touches its cell (then
-    /// it stays wherever it was saved, as before), or if there is nowhere to go.
+    /// floor it cannot walk there from the stairs it came in by (a chest moved there off a
+    /// passage it cut, or the floor drawn anew with other data put rock there or shut it in a
+    /// pocket): the nearest cell it can stand on, on a floor one it can walk to from those
+    /// stairs. None if it can stand where it is, if no patch touches its cell (then it stays
+    /// wherever it was saved, as before), or if there is nowhere to go.
     pub fn ground_for_party(&self, content: &Content, at: (i32, i32)) -> Option<(i32, i32)> {
+        let ok = |p: (i32, i32)| {
+            content.walk_at(|x, y| self.tile(x, y), p.0, p.1) && self.chest_at(p.0, p.1).is_none()
+        };
+        if let Some(f) = &self.floor {
+            let reach = self.reach(f.up, ok);
+            let reached = |p: (i32, i32)| self.tile(p.0, p.1).is_some() && reach[self.index(p)];
+            return if reached(at) {
+                None
+            } else {
+                self.nearest(at, reached)
+            };
+        }
         let m = content.map(&self.map_id);
         self.tile(at.0, at.1)?;
         let patched = m.def.patches.iter().any(|p| p.at == at)
             || m.sets.iter().flatten().any(|(c, _)| *c == at);
-        let on_chest = self.floor.is_some() && self.chest_at(at.0, at.1).is_some();
-        if !on_chest
-            && (self.floor.is_some()
-                || !patched
-                || content.walk_at(|x, y| self.tile(x, y), at.0, at.1))
-        {
+        if !patched || content.walk_at(|x, y| self.tile(x, y), at.0, at.1) {
             return None;
         }
-        let ok = |p: (i32, i32)| {
-            content.walk_at(|x, y| self.tile(x, y), p.0, p.1) && self.chest_at(p.0, p.1).is_none()
-        };
-        (1..self.width.max(self.height)).find_map(|r| {
+        self.nearest(at, |p| self.tile(p.0, p.1).is_some() && ok(p))
+    }
+
+    /// The cells reachable from `from` stepping only on cells `open` says, `from` among them.
+    fn reach(&self, from: (i32, i32), open: impl Fn((i32, i32)) -> bool) -> Vec<bool> {
+        let mut seen = vec![false; (self.width * self.height) as usize];
+        if self.tile(from.0, from.1).is_none() {
+            return seen;
+        }
+        seen[self.index(from)] = true;
+        let mut queue = std::collections::VecDeque::from([from]);
+        while let Some(at) = queue.pop_front() {
+            for dir in [Dir::Down, Dir::Up, Dir::Left, Dir::Right] {
+                let (dx, dy) = dir.delta();
+                let next = (at.0 + dx, at.1 + dy);
+                if self.tile(next.0, next.1).is_some() && !seen[self.index(next)] && open(next) {
+                    seen[self.index(next)] = true;
+                    queue.push_back(next);
+                }
+            }
+        }
+        seen
+    }
+
+    /// The nearest cell to `at` (in steps across the grid, not counting walls) that `good`
+    /// takes, `at` itself left out.
+    fn nearest(&self, at: (i32, i32), good: impl Fn((i32, i32)) -> bool) -> Option<(i32, i32)> {
+        (1..self.width + self.height).find_map(|r| {
             // The ring at distance r, from the top going round.
             (-r..=r)
                 .flat_map(|dx| {
                     let dy = r - dx.abs();
                     [(at.0 + dx, at.1 - dy), (at.0 + dx, at.1 + dy)]
                 })
-                .find(|&p| self.tile(p.0, p.1).is_some() && ok(p))
+                .find(|&p| good(p))
         })
+    }
+
+    /// Where cell `at`, on the map, lies in the field's rows of cells.
+    fn index(&self, at: (i32, i32)) -> usize {
+        (at.1 * self.width + at.0) as usize
     }
 
     /// Nobody and no visible chest stands at (`x`, `y`).
