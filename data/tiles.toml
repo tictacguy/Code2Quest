@@ -4271,8 +4271,8 @@ color = "tan"
 layer = "object"
 wall_shadow = true
 
-# Reedholm, the lake town (tools/art/reedholm.py). The walkway joins dock and dock_h: the
-# curves turn it, the jogs bow it, so no run is straight for long.
+# Reedholm, the lake town (tools/art/reedholm.py). The walkway joins dock and dock_h: landings
+# turn it or branch it, the _post pieces show its piles (one every two tiles), the jogs bow it.
 
 [[tile]]
 id = "boardwalk_ne"
@@ -4307,6 +4307,86 @@ ground = "water"
 [[tile]]
 id = "boardwalk_sw"
 sprite = "boardwalk_sw"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_t_n"
+sprite = "boardwalk_t_n"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_t_s"
+sprite = "boardwalk_t_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_t_e"
+sprite = "boardwalk_t_e"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_t_w"
+sprite = "boardwalk_t_w"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_h_post"
+sprite = "boardwalk_h_post"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_v_post"
+sprite = "boardwalk_v_post"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "jetty_end_s"
+sprite = "jetty_end_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "jetty_end_e"
+sprite = "jetty_end_e"
 walk = true
 encounter = 0
 glyph = "="

@@ -72,54 +72,166 @@ def edge_ink(g, deck):
                 g[y][x] = 'm'
 
 
-def boardwalk_curve(corner, seed=12):
-    """The walkway turning: a band between two quarter ellipses round the corner `corner` (ne
-    joins north and east), so it meets a dock on its north or south edge and a dock_h on its
-    east or west edge. The boards are laid across the band, fanned like spokes."""
-    cx = 16 if 'e' in corner else 0
-    cy = 0 if 'n' in corner else 16
-    ax = sorted(abs(v - cx) for v in (VX[0], VX[1] + 1))          # near, far across x
-    ay = sorted(abs(v - cy) for v in (HY[0], HY[1] + 1))
-    g = grid(16, 16)
-    deck = [[False] * 16 for _ in range(16)]
-    across = {}
+def piles_under(g, deck, xs):
+    """Piles going down into the water under the deck's south edge at columns xs: two wide,
+    lit and shaded, a ripple at the foot, as on dock_h."""
+    h = len(g)
+    for x in xs:
+        bottom = max((y for y in range(h) if deck[y][x]), default=None)
+        if bottom is None:
+            continue
+        foot = min(h - 1, bottom + 6)
+        for y in range(bottom + 1, foot):
+            put(g, x, y, 'U'); put(g, x + 1, y, 'u')
+        put(g, x - 1, foot, 'D'); put(g, x + 2, foot, 'D')
+        put(g, x, foot, 'd'); put(g, x + 1, foot, 'd')
 
-    def f(u, px, py):                                             # <0 inside the ellipse at u
-        rx = ax[1] + (ax[0] - ax[1]) * u
-        ry = ay[1] + (ay[0] - ay[1]) * u
-        return (px / rx) ** 2 + (py / ry) ** 2 - 1
 
+def pile_head(g, x, y):
+    """The top of a pile coming up through the deck at its edge: a round of end grain, lit,
+    its rim the dark of the wood."""
+    for dy, row in enumerate(('.uu.', 'uqnu', 'unUu', '.uu.')):
+        for dx, c in enumerate(row):
+            if c != '.':
+                put(g, x + dx, y + dy, c)
+
+
+def bollard(g, x, y):
+    """A mooring post standing up from the deck, its foot at (x, y): a round post three wide,
+    its cut top lit, a rope wound round it, its shadow on the boards to the east, a coil of
+    rope beside it."""
+    for yy in range(y - 5, y + 1):                                   # the post
+        put(g, x - 1, yy, 'u'); put(g, x, yy, 'n'); put(g, x + 1, yy, 'U'); put(g, x + 2, yy, 'u')
+        put(g, x + 3, yy, 'u')                                       # its shadow on the deck
+    for dx, c in ((-1, 'u'), (0, 'q'), (1, 'q'), (2, 'u')):         # the cut top
+        put(g, x + dx, y - 6, c)
+    for dx in (0, 1):
+        put(g, x + dx, y - 7, 'u')
+    for dx, c in ((-1, 'z'), (0, 'Z'), (1, 'X'), (2, 'z')):         # the rope round it
+        put(g, x + dx, y - 3, c)
+    for dx, dy, c in ((-4, 0, 'X'), (-3, 0, 'Z'), (-4, 1, 'z'), (-3, 1, 'X'), (-2, 1, 'z'), (-3, -1, 'z')):
+        put(g, x + dx, y + dy, c)                                     # the coil on the deck
+
+
+def deck_boards(g, deck, across, seed):
+    """Fill the deck: boards laid across the way. across(x, y) is 'h' where the boards run east-west
+    (a north-south walk), 'v' where they run north-south (an east-west walk), 's' on a seam."""
     for y in range(16):
         for x in range(16):
-            px, py = abs(x + 0.5 - cx), abs(y + 0.5 - cy)
-            if f(0, px, py) > 0 or f(1, px, py) < 0:
+            if not deck[y][x]:
                 continue
-            lo, hi = 0.0, 1.0                                      # find the u whose ellipse runs here
-            for _ in range(20):
-                mid = (lo + hi) / 2
-                if f(mid, px, py) < 0:
-                    lo = mid
-                else:
-                    hi = mid
-            deck[y][x] = True
-            rx = ax[1] + (ax[0] - ax[1]) * lo
-            ry = ay[1] + (ay[0] - ay[1]) * lo
-            theta = math.atan2(py / ry, px / rx)                  # 0 on the east-west axis
-            across[(x, y)] = (lo, theta)
-    wedges = 1                                                     # boards at 45 degrees through the bend
-    for (x, y), (u, theta) in across.items():
-        w = min(wedges - 1, int(theta / (math.pi / 2) * wedges))
-        phi = (w + 0.5) * (math.pi / 2) / wedges                    # the wedge's middle direction
-        px, py = abs(x + 0.5 - cx), abs(y + 0.5 - cy)
-        along = -px * math.sin(phi) + py * math.cos(phi)             # across the boards
-        i, k = divmod(int(along + 40), 4)
-        c = 'u' if k == 3 else board(k, int(u * 12), seed + i + w * 5)
-        nxt = min(wedges - 1, int((theta + 0.09) / (math.pi / 2) * wedges))
-        if nxt != w:
-            c = 'u'                                                    # the seam where the boards turn
-        g[y][x] = c
+            a = across(x, y)
+            if a == 's':
+                g[y][x] = 'u'
+                continue
+            if a == 'h':
+                i, k = divmod(y, 4)
+                g[y][x] = 'u' if k == 3 else board(k, x, seed + i)
+            else:
+                i, k = divmod(x, 4)
+                g[y][x] = 'u' if k == 3 else board(k, y, seed + i)
+
+
+def landing(openings, seed=12):
+    """A square landing where the walkway turns or branches, `openings` the sides it joins
+    ('ne' joins a dock to the north and a dock_h to the east). It meets each dock exactly at the
+    edge and runs a pixel wider on its closed sides; its closed corners are cut off at 45
+    degrees. The boards stay across the way: on a turn they meet on a mitre from the inner
+    corner, on a T they run across the walk that goes straight through. Piles come up at its
+    closed corners and go down under its south edge."""
+    op = set(openings)
+    X0, X1 = (0, 15)
+    Y0 = 0
+    Y1 = 15 if 's' in op else HY[1] + 1
+    if 'w' not in op:
+        X0 = VX[0] - 1
+    if 'e' not in op:
+        X1 = VX[1] + 1
+    if 'n' not in op:
+        Y0 = HY[0] - 1
+    cut = 2
+    deck = [[False] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            if not (X0 <= x <= X1 and Y0 <= y <= Y1):
+                continue
+            if 'n' in op and y < 2 and not VX[0] <= x <= VX[1]:
+                continue
+            if 's' in op and y > 13 and not VX[0] <= x <= VX[1]:
+                continue
+            if 'e' in op and x > 13 and not HY[0] <= y <= HY[1]:
+                continue
+            if 'w' in op and x < 2 and not HY[0] <= y <= HY[1]:
+                continue
+            for cx_, cy_, sx, sy, closed in ((X0, Y0, 1, 1, not op & {'n', 'w'}), (X1, Y0, -1, 1, not op & {'n', 'e'}),
+                                             (X0, Y1, 1, -1, not op & {'s', 'w'}), (X1, Y1, -1, -1, not op & {'s', 'e'})):
+                if closed and (x - cx_) * sx + (y - cy_) * sy < cut:
+                    break
+            else:
+                deck[y][x] = True
+    g = grid(16, 16)
+    vert = op & {'n', 's'}
+    horz = op & {'e', 'w'}
+    if len(vert) == 2 or (vert and not horz):
+        across = lambda x, y: 'h'
+    elif len(horz) == 2 or (horz and not vert):
+        across = lambda x, y: 'v'
+    else:                                                          # a turn: the mitre from the inner corner
+        ix = 16 if 'e' in op else 0
+        iy = 0 if 'n' in op else 16
+
+        def across(x, y):
+            dv = abs(y + 0.5 - iy)                                 # how far from the dock's edge
+            dh = abs(x + 0.5 - ix)                                 # and from the dock_h's
+            if abs(dv - dh) < 0.75:
+                return 's'
+            return 'h' if dv < dh else 'v'
+    deck_boards(g, deck, across, seed)
     edge_ink(g, deck)
     water_shadow(g, deck)
+    corners = []
+    if not op & {'n', 'w'}:
+        corners.append((X0 + 1, Y0 + 1))
+    if not op & {'n', 'e'}:
+        corners.append((X1 - 4, Y0 + 1))
+    if not op & {'s', 'w'}:
+        corners.append((X0 + 1, Y1 - 4))
+    if not op & {'s', 'e'}:
+        corners.append((X1 - 4, Y1 - 4))
+    for (px, py) in corners:
+        pile_head(g, px, py)
+    legs = [px + 1 for (px, py) in corners if py > 8]
+    if 's' not in op:
+        legs += [x for x in (X0 + 2, X1 - 3) if x + 1 not in legs and x - 1 not in legs and x not in legs]
+    piles_under(g, deck, sorted(set(legs))[:2])
+    return g
+
+
+def straight_post(axis, seed=7):
+    """A stretch of the walkway with its piles showing: a dock_h (axis 'h') or a dock (axis 'v')
+    whose pile heads come up through the deck at its edges. Put one every two tiles."""
+    from bridges import dock, dock_h
+    g = dock_h() if axis == 'h' else dock()
+    if axis == 'h':
+        for x in (1, 10):
+            pile_head(g, x, 0)
+    else:
+        for y in (5,):
+            pile_head(g, 0, y)
+            pile_head(g, 11, y)
+    return g
+
+
+def jetty_end(direction, seed=9):
+    """The end of a short jetty going `direction` ('s' a dock going south, 'e' a dock_h going east):
+    its last boards squared off with the corners cut, piles at the corners, and a mooring post
+    standing up at the end, a rope round it."""
+    op = {'s': 'n', 'e': 'w'}[direction]
+    g = landing(op, seed)
+    if direction == 's':
+        bollard(g, 8, 10)
+    else:
+        bollard(g, 10, 9)
     return g
 
 
@@ -145,6 +257,8 @@ def boardwalk_jog(axis, seed=7, amp=2.0):
                 g[a][x] = 'u' if k == 3 else board(k, x, seed + i)
     edge_ink(g, deck)
     water_shadow(g, deck)
+    if axis == 'h':
+        piles_under(g, deck, (2, 10))
     return g
 
 
@@ -601,10 +715,17 @@ def sprites():
     def base(g):
         return [('base', g)]
     out = []
+    side = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west'}
     for c in ('ne', 'nw', 'se', 'sw'):
-        out.append(one(f'boardwalk_{c}', base(boardwalk_curve(c)),
-                       f'The walkway turning, joining a dock on its {"north" if "n" in c else "south"} edge '
-                       f'and a dock_h on its {"east" if "e" in c else "west"} edge.'))
+        out.append(one(f'boardwalk_{c}', base(landing(c)),
+                       f'A landing where the walkway turns: a dock to the {side[c[0]]}, a dock_h to the {side[c[1]]}.'))
+    for b, op in (('n', 'ewn'), ('s', 'ews'), ('e', 'nse'), ('w', 'nsw')):
+        out.append(one(f'boardwalk_t_{b}', base(landing(op)),
+                       f'A landing where a short jetty leaves the walkway to the {side[b]}.'))
+    out.append(one('boardwalk_h_post', base(straight_post('h')), 'A dock_h with its pile heads showing: one every two tiles.'))
+    out.append(one('boardwalk_v_post', base(straight_post('v')), 'A dock with its pile heads showing: one every two tiles.'))
+    out.append(one('jetty_end_s', base(jetty_end('s')), 'The end of a short jetty going south, a mooring post on it.'))
+    out.append(one('jetty_end_e', base(jetty_end('e')), 'The end of a short jetty going east, a mooring post on it.'))
     out.append(one('boardwalk_jog_s', base(boardwalk_jog('h')), 'A dock_h that bows south in the middle.'))
     out.append(one('boardwalk_jog_e', base(boardwalk_jog('v')), 'A dock that bows east in the middle.'))
     for lv in (1, 2, 3):
