@@ -33,14 +33,23 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 /// One that no longer excuses anything fails the test, so whoever fixes a map removes it.
 type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 
-const EXCUSED: &Excused = &[(
-    "warren",
-    "npc ilka",
-    (6, 15),
-    "Ilka is locked in her cell until she is freed; the party speaks to her through the \
+const EXCUSED: &Excused = &[
+    (
+        "warren",
+        "npc ilka",
+        (6, 15),
+        "Ilka is locked in her cell until she is freed; the party speaks to her through the \
          sealed door at (6, 13), from the trigger at (6, 12). The door opens with ilka_freed, \
          and by then she has left",
-)];
+    ),
+    (
+        "reedholm",
+        "arrival by the action `warp:reedholm:55:18`",
+        (55, 18),
+        "the altar's flood and the swim back from the shrine's ledge land on the old quay, \
+         above water only at the King's Still, the only time anyone reaches the shrine",
+    ),
+];
 
 /// How the party gets the use of a thing.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

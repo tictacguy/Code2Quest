@@ -46,6 +46,48 @@ const HEDGE_BESIDE: &str = "the hedge runs along the escarpment's top, beside th
 
 const EXCUSED: &Excused = &[
     (
+        "reedholm",
+        "lamp",
+        (50, 13),
+        Rule::StandsOnAWay,
+        "the keep's lamps, either side of the way to its gate",
+    ),
+    (
+        "reedholm",
+        "lamp",
+        (56, 13),
+        Rule::StandsOnAWay,
+        "the keep's lamps, either side of the way to its gate",
+    ),
+    (
+        "reedholm",
+        "lamp",
+        (23, 17),
+        Rule::StandsOnAWay,
+        "the square's lamp, at its corner where the path comes in",
+    ),
+    (
+        "reedholm",
+        "lake_king_statue",
+        (18, 19),
+        Rule::StandsOnAWay,
+        SQUARE,
+    ),
+    (
+        "reedholm",
+        "lake_king_statue",
+        (18, 19),
+        Rule::DrawnOverAWay,
+        SQUARE,
+    ),
+    (
+        "reedholm",
+        "lake_shrine",
+        (57, 30),
+        Rule::DoorOffTheWays,
+        "the drowned shrine stands alone in the lake; its way is the stones that come up at dusk",
+    ),
+    (
         "saltmere",
         "scarp_rock_sw_mid",
         (57, 19),
