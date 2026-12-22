@@ -779,3 +779,27 @@ frame f2
 ...........vPp..........
 ............P...........
 ........................
+
+# A leaf blown off a tree, 4x4, turning over: f0 f1 f2 f3 (tools/art/objects.py).
+sprite fx_leaf
+size 4 4
+frame f0
+..L.
+.L0m
+L09m
+.mm.
+frame f1
+...L
+..0m
+.09m
+.m..
+frame f2
+....
+..L0
+.9m.
+m...
+frame f3
+....
+.89.
+m889
+.mm.

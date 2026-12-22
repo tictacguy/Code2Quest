@@ -141,6 +141,58 @@ def write_png(path, g, pal, scale=1):
         fh.write(chunk(b'IEND', b''))
 
 
+# ---------- trees in the wind ----------
+# Each tree keeps its frame at rest, `base`, and leans two ways: `w1` its upper crown a pixel
+# downwind (to the right) and its very top two, `w2` a pixel back. Only the rows above `bend`
+# move; the trunk, the foot and the lower crown stay put, so the shadow does too.
+SWAY = (('base', 0), ('w1', 2), ('w2', -1))
+
+
+def lean(g, bend, tip, k):
+    """g with the rows above `bend` shifted k pixels sideways (at most one) and, when |k| is 2,
+    the rows above `tip` one more. Pixels shifted off a row's end are an error."""
+    out = [list(r) for r in g]
+    W = len(g[0])
+    for y in range(bend):
+        dx = (k > 0) - (k < 0)
+        if abs(k) == 2 and y < tip:
+            dx *= 2
+        if not dx:
+            continue
+        row = ['.'] * W
+        for x, c in enumerate(g[y]):
+            if c != '.':
+                assert 0 <= x + dx < W, (y, x, dx)
+                row[x + dx] = c
+        out[y] = row
+    return out
+
+
+def sway(g, bend, tip, key=None):
+    """The frames of a tree in the wind (see SWAY). With `key`, g is the tree before its
+    outline and each frame is outlined afresh, so the shifted crown leaves no hole and no loose
+    pixel; without it the outline is already in the rows and moves with them."""
+    frames = []
+    for name, k in SWAY:
+        f = lean(g, bend, tip, k)
+        if key:
+            f = outline(f, key)
+            if k:
+                close_pinholes(f, bend, key)
+        frames.append((name, f))
+    return frames
+
+
+def close_pinholes(g, bend, key):
+    """Ink a transparent pixel in the rows down to `bend` that the ink walls in on all four sides:
+    where a moved row meets a still one, two outlines can meet round a single empty pixel."""
+    H, W = len(g), len(g[0])
+    for y in range(1, min(bend + 1, H - 1)):
+        for x in range(1, W - 1):
+            if g[y][x] == '.' and all(g[y + dy][x + dx] == key for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = key
+
+
 def overlay(base, top):
     """Draw one key grid over another ('.' in top lets the base show)."""
     return [[t if t != '.' else b for b, t in zip(rb, rt)] for rb, rt in zip(base, top)]
