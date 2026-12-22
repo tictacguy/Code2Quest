@@ -323,7 +323,8 @@ impl Session {
     pub fn new(mut g: GameState, content: &Content) -> Session {
         g.expire_flags();
         let field = Field::enter(&g.map, &g, content);
-        // Saved on ground that a patch has since put water over: the nearest dry cell.
+        // Saved on ground that a patch has since put water over, or where a chest moved off a
+        // passage now stands: the nearest cell to stand on.
         if let Some((x, y)) = field.ground_for_party(content, (g.x, g.y)) {
             (g.x, g.y) = (x, y);
         }
