@@ -5,7 +5,8 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::game::{Character, DayPhase, GameState, GameTime};
+use code2quest::field::{Field, Step};
+use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -1832,4 +1833,39 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(said.contains("That's my crate!"), "{said}");
     assert!(holds(&g, "quest:fallen_crate=done"));
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
+}
+
+#[test]
+fn the_archive_shortcut_opens_only_once_orrimund_falls() {
+    // Two rune plates, one in the courtyard and one in the vault by the stairs. Before the
+    // boss both are cold; once he falls, each leads to the other, and the party arrives beside
+    // the plate, not on it.
+    let c = content();
+    let mut g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    (g.x, g.y) = (5, 4);
+    assert!(matches!(gate.step(&g, Dir::Left, &c), Step::WarpRefused(_)));
+    (g.x, g.y) = (3, 11);
+    assert!(matches!(
+        vault.step(&g, Dir::Left, &c),
+        Step::WarpRefused(_)
+    ));
+    g.flags.insert("warden_down".to_string());
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    (g.x, g.y) = (5, 4);
+    match gate.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_vault", 3, 11)),
+        _ => panic!("the courtyard plate leads to the vault"),
+    }
+    (g.x, g.y) = (3, 11);
+    match vault.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_gate", 5, 4)),
+        _ => panic!("the vault plate leads to the courtyard"),
+    }
+    let lit = |f: &Field, x, y| c.tiles[f.tile(x, y).unwrap()].id.clone();
+    assert_eq!(lit(&gate, 4, 4), "rune_plate_lit");
+    assert_eq!(lit(&vault, 2, 11), "rune_plate_lit");
+    assert!(gate.walkable(5, 4, &c, &g) && vault.walkable(3, 11, &c, &g));
 }
