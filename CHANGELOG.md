@@ -33,6 +33,7 @@ A new beginning on a lighthouse island, a much larger Vale to cross, and a long 
 - **Bridges** across the world share one style.
 - **The lighthouse by day and by night.** By day the lantern is out, dark glass catching the sky. From dusk to dawn its windows and its lantern light up like the houses of Thornwick, with a soft halo round the lamp.
 - **Shadows.** Buildings no longer cast their shadow on water: the sea beside the lighthouse keeps its colour.
+- **Trees in the wind.** In the towns, on the coast and on the islands, trees and palms sway in the breeze. Now and then a tree lets a leaf go: a lone tree about once a minute, a wood more often, never more than four in the air. Palms keep theirs. In the Vale the trees stand still.
 - **The Goblin Warren on two floors.** The High Tunnels lead down to the King's Hall, where Skarrow waits. A signpost at the mouth of the Warren warns that the goblin king hits hard. A party saved in the old warren wakes on its first floor.
 - **The Sunken Archive.** Corvin warns you at the door that the deeper you go, the less it forgives. Each floor holds five chests, with more tonics and herbs. If it sends you back, a few days on the ruins' hill will get you ready.
 - **Shortcuts in the dungeons.** In the Goblin Warren a hatch and a rope shaft, and in the Sunken Archive twin rune plates, open a shortcut back to the entrance once you beat the boss below, and from then on it takes you straight down to the last floor.
