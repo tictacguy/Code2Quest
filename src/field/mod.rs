@@ -689,15 +689,21 @@ impl Field {
     }
 
     /// Where the party goes if the ground it stands on was a patch that is gone, or a patch
-    /// has put water over it, while it was away (a load at a later hour): the nearest cell it
-    /// can stand on. None if it can stand where it is, if no patch touches its cell (then
+    /// has put water over it, while it was away (a load at a later hour), or if on a generated
+    /// floor a chest now stands there (a chest moved off a passage it cut): the nearest cell
+    /// it can stand on. None if it can stand where it is, if no patch touches its cell (then
     /// it stays wherever it was saved, as before), or if there is nowhere to go.
     pub fn ground_for_party(&self, content: &Content, at: (i32, i32)) -> Option<(i32, i32)> {
         let m = content.map(&self.map_id);
         self.tile(at.0, at.1)?;
         let patched = m.def.patches.iter().any(|p| p.at == at)
             || m.sets.iter().flatten().any(|(c, _)| *c == at);
-        if self.floor.is_some() || !patched || content.walk_at(|x, y| self.tile(x, y), at.0, at.1) {
+        let on_chest = self.floor.is_some() && self.chest_at(at.0, at.1).is_some();
+        if !on_chest
+            && (self.floor.is_some()
+                || !patched
+                || content.walk_at(|x, y| self.tile(x, y), at.0, at.1))
+        {
             return None;
         }
         let ok = |p: (i32, i32)| {
