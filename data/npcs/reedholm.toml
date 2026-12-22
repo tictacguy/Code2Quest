@@ -129,7 +129,7 @@ talk = [
 [npc.nodes.duty]
 say = [
   ["The keep is closed to visitors while it mourns. If the princess wants to see you, she will say so."],
-  ["I stood at the door of the hall that night. The light came through every window at once. When it went, so had he."],
+  ["I stood at the door of the hall that night. The light came through every window at once. When it went, so did he."],
 ]
 
 [npc.nodes.trust]
@@ -430,7 +430,7 @@ talk = [
 [npc.nodes.first]
 say = [
   ["Every boat in Reedholm came off my slip, or my mother's."],
-  ["With the water this high the old quay's gone right under. My gran said you could walk out on it, in the king's still year."],
+  ["With the water this high the old quay's gone right under. My gran said you could walk out on it, in the year of the King's Still."],
 ]
 choices = [
   { text = "What do you have for sale?", go = "open" },

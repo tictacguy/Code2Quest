@@ -120,7 +120,7 @@ knows = ["Nessuno ha visto che cosa è sceso sulla rocca: solo la luce."]
 
 [npc.nodes.small]
 say = [
-  ["Nessuno l'ha vista scendere. Solo la luce, da tutte le finestre insieme, verde come le alghe dello stagno."],
+  ["Nessuno ha visto che cosa è sceso. Solo la luce, da tutte le finestre insieme, verde come le alghe dello stagno."],
   ["Il capitano ci ha messi di guardia doppia. Come se una lancia potesse fermare una luce."],
 ]
 
@@ -144,7 +144,7 @@ species = "Umano"
 occupation = "Custode delle chiuse"
 knows = [
   "Aprire una chiusa fa scendere il lago, ma non tutte allo stesso modo.",
-  "Il canale del laghetto nord rimanda acqua nel canale.",
+  "Il canale del laghetto nord rimanda l'acqua da dove è venuta.",
   "Le leve restano chiuse a chiave finché la principessa non dice altrimenti.",
 ]
 
@@ -320,7 +320,7 @@ knows = ["Finché il lago è alto, il vecchio molo resta sott'acqua."]
 [npc.nodes.first]
 say = [
   ["Ogni barca di Reedholm è uscita dal mio scalo, o da quello di mia madre."],
-  ["Con l'acqua così alta il vecchio molo è finito tutto sotto. Mia nonna diceva che ci si poteva camminare sopra, nell'anno della quiete del re."],
+  ["Con l'acqua così alta il vecchio molo è finito tutto sotto. Mia nonna diceva che ci si poteva camminare sopra, nell'anno della Quiete del Re."],
 ]
 choices = [{ text = "Che cosa vendi?" }, { text = "Arrivederci." }]
 
@@ -350,13 +350,13 @@ choices = [{ text = "Un letto per la notte." }, { text = "Arrivederci." }]
 say = [["Quindici monete d'oro, una scodella di brodo e la stanza più tranquilla della città. Al resto ci pensa il lago."]]
 
 [npc.nodes.bye]
-say = [["Torna quando hai fame."]]
+say = [["Tornate quando avete fame."]]
 
 [npc.nodes.pie]
 say = [
   [
     "Un pasticcio d'anguilla per Tobb? Da quella notte non si è più visto.",
-    "Tieni, portaglielo finché è caldo. Digli che offre la casa, e che il prossimo deve venire a mangiarlo seduto a un tavolo.",
+    "Tenete, portateglielo finché è caldo. Ditegli che offre la casa, e che il prossimo deve venire a mangiarlo seduto a un tavolo.",
   ],
 ]
 

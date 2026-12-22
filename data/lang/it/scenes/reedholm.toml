@@ -83,7 +83,7 @@ choices = [
 [scene.nodes.wrong]
 say = [
   [
-    "La runa si accende negli incavi, e poi arriva l'acqua. Sale tra le pietre, fredda e veloce, oltre le ginocchia, oltre la vita...",
+    "La runa si accende negli incavi, e poi arriva l'acqua. Sale tra le pietre, fredda e veloce, oltre le ginocchia, fino alla cintola...",
     "...e ti ritrovi sul vecchio molo, con i vestiti zuppi e la targa alle spalle. L'altare non risponderà più fino a un altro imbrunire.",
   ],
 ]
