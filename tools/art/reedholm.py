@@ -1,0 +1,631 @@
+"""Reedholm, the lake town: its walkways, posts, sluices, houses on stilts, the keep and the
+fish market. Built on the same pieces as the jetties in bridges.py and the buildings in
+buildings.py, so the boards, the stone and the roofs match the rest of the game.
+
+  boardwalk_ne, boardwalk_nw, boardwalk_se, boardwalk_sw
+                      the walkway turning a corner: boards fanned round a curve, joining a
+                      dock (north-south) on one side and a dock_h (east-west) on the other
+  boardwalk_jog_s, boardwalk_jog_e
+                      a dock_h that bows south, a dock that bows east, in the middle of the
+                      tile: put one inside a run so no run is straight for long
+  notch_post_1, notch_post_2, notch_post_3
+                      a post in the lake with three painted marks, the water at the top mark,
+                      the middle one, the lowest one; below the waterline of the day the wood
+                      is dark and green where the water stood
+  lily_a, lily_b, lily_flower   lily pads on the water, a floor
+  reeds_dense_a       a thick stand of reeds, taller than `reeds`
+  lake_sluice_closed, lake_sluice_open
+                      a sluice on the lake: a plank gate between two posts under a winch; open,
+                      the gate is wound up and the water runs under it
+  stilt_house_tall    a narrow house of two floors on piles in the water, plank walls, a steep
+                      gabled roof of reed thatch, a landing and a ladder at the door
+  keep_tower, keep_wall_h
+                      the keep: a low square tower, stone below and a timber gallery above
+                      under a hipped roof; the curtain wall between towers in the same build
+  fish_stall_l, fish_stall_r   a market stall, two tiles across: an awning sagging between
+                      poles over a counter of boards with the catch laid on it
+Light from the top left. Standard library only."""
+import math
+
+from common import grid, sprite_text
+from bridges import board, jag
+from buildings import (DARKER, LIGHTER, chimney, ink, lit, paste, post, put, rect, roof3d,
+                       shell, speck, stone, underside, window, door, gable)
+
+OUT = 'assets/sprites/tiles/reedholm.sprite'
+
+# the decks the walkway joins: dock runs north-south on x 1..13, dock_h east-west on y 1..11
+VX = (1, 13)
+HY = (1, 11)
+
+
+def water_shadow(g, deck):
+    """The beam under a deck's south edge, then its shadow on the water, down and to the right."""
+    h, w = len(g), len(g[0])
+    beam = set()
+    for y in range(h):
+        for x in range(w):
+            if deck[y][x] and y + 1 < h and not deck[y + 1][x]:
+                for d, c in ((1, 'U'), (2, 'u')):
+                    if y + d < h and not deck[y + d][x]:
+                        g[y + d][x] = c
+                        beam.add((x, y + d))
+    solid = [[deck[y][x] or (x, y) in beam for x in range(w)] for y in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if solid[y][x] or g[y][x] != '.':
+                continue
+            near = any(0 <= y - dy < h and 0 <= x - dx < w and solid[y - dy][x - dx]
+                       for dx, dy in ((0, 1), (1, 0), (1, 1), (0, 2), (2, 0)))
+            if near and (x + y) % 2 == 0:
+                g[y][x] = 'a'
+
+
+def edge_ink(g, deck):
+    """A dark line where the deck meets the water on its north and west, as on the docks."""
+    h, w = len(g), len(g[0])
+    for y in range(h):
+        for x in range(w):
+            if deck[y][x] or g[y][x] not in '.a':
+                continue
+            if (y + 1 < h and deck[y + 1][x]) or (x + 1 < w and deck[y][x + 1]) or (x > 0 and deck[y][x - 1]):
+                g[y][x] = 'm'
+
+
+def boardwalk_curve(corner, seed=12):
+    """The walkway turning: a band between two quarter ellipses round the corner `corner` (ne
+    joins north and east), so it meets a dock on its north or south edge and a dock_h on its
+    east or west edge. The boards are laid across the band, fanned like spokes."""
+    cx = 16 if 'e' in corner else 0
+    cy = 0 if 'n' in corner else 16
+    ax = sorted(abs(v - cx) for v in (VX[0], VX[1] + 1))          # near, far across x
+    ay = sorted(abs(v - cy) for v in (HY[0], HY[1] + 1))
+    g = grid(16, 16)
+    deck = [[False] * 16 for _ in range(16)]
+    across = {}
+
+    def f(u, px, py):                                             # <0 inside the ellipse at u
+        rx = ax[1] + (ax[0] - ax[1]) * u
+        ry = ay[1] + (ay[0] - ay[1]) * u
+        return (px / rx) ** 2 + (py / ry) ** 2 - 1
+
+    for y in range(16):
+        for x in range(16):
+            px, py = abs(x + 0.5 - cx), abs(y + 0.5 - cy)
+            if f(0, px, py) > 0 or f(1, px, py) < 0:
+                continue
+            lo, hi = 0.0, 1.0                                      # find the u whose ellipse runs here
+            for _ in range(20):
+                mid = (lo + hi) / 2
+                if f(mid, px, py) < 0:
+                    lo = mid
+                else:
+                    hi = mid
+            deck[y][x] = True
+            rx = ax[1] + (ax[0] - ax[1]) * lo
+            ry = ay[1] + (ay[0] - ay[1]) * lo
+            theta = math.atan2(py / ry, px / rx)                  # 0 on the east-west axis
+            across[(x, y)] = (lo, theta)
+    wedges = 1                                                     # boards at 45 degrees through the bend
+    for (x, y), (u, theta) in across.items():
+        w = min(wedges - 1, int(theta / (math.pi / 2) * wedges))
+        phi = (w + 0.5) * (math.pi / 2) / wedges                    # the wedge's middle direction
+        px, py = abs(x + 0.5 - cx), abs(y + 0.5 - cy)
+        along = -px * math.sin(phi) + py * math.cos(phi)             # across the boards
+        i, k = divmod(int(along + 40), 4)
+        c = 'u' if k == 3 else board(k, int(u * 12), seed + i + w * 5)
+        nxt = min(wedges - 1, int((theta + 0.09) / (math.pi / 2) * wedges))
+        if nxt != w:
+            c = 'u'                                                    # the seam where the boards turn
+        g[y][x] = c
+    edge_ink(g, deck)
+    water_shadow(g, deck)
+    return g
+
+
+def boardwalk_jog(axis, seed=7, amp=2.0):
+    """A dock_h (axis 'h') bowing south, or a dock (axis 'v') bowing east, by amp pixels in the
+    middle of the tile and back, its ends where the straight pieces' are."""
+    g = grid(16, 16)
+    deck = [[False] * 16 for _ in range(16)]
+    for a in range(16):
+        off = round(amp * math.sin(math.pi * (a + 0.5) / 16))
+        i, k = divmod(a, 4)
+        if axis == 'h':
+            t = HY[0] + jag(i, seed, (0, 1, 2, 1)) + off
+            b = HY[1] - jag(i, seed + 7, (0, 0, 1)) + off
+            for y in range(t, b + 1):
+                deck[y][a] = True
+                g[y][a] = 'u' if k == 3 else board(k, y, seed + i)
+        else:
+            lo = VX[0] + jag(i, seed, (0, 1, 0, 1, 1)) + off
+            hi = VX[1] - jag(i, seed + 3, (0, 1, 1, 0)) + off
+            for x in range(lo, hi + 1):
+                deck[a][x] = True
+                g[a][x] = 'u' if k == 3 else board(k, x, seed + i)
+    edge_ink(g, deck)
+    water_shadow(g, deck)
+    return g
+
+
+# ---- the posts with the three marks -----------------------------------------------------------
+
+MARK_GAP = 7                   # pixels between the painted marks
+
+
+def notch_post(level):
+    """A post standing in the lake, 16x32, its foot on the water at the bottom of the cell.
+    Three marks painted round it: red for the flood at the top, white for the king's still
+    between, ochre for the long dry lowest. The water stands at mark `level` (1 the flood,
+    today), so the lower the lake the more of the post shows; the stretch the water left is
+    dark and green."""
+    g = grid(16, 32)
+    x0, x1 = 6, 10                                                  # the post, five wide
+    water = 28                                                      # the waterline in the sprite
+    red = water - 2 - (level - 1) * MARK_GAP                        # where the flood mark is now
+    marks = [red, red + MARK_GAP, red + 2 * MARK_GAP]
+    top = max(1, red - 10)                                          # the post stands well above the flood mark
+    for y in range(top, water):
+        for x in range(x0, x1 + 1):
+            c = 'n' if x == x0 else 'U' if x < x1 - 1 else 'u'
+            if speck(x, y, 3) > 0.9 and x > x0:
+                c = 'u'
+            g[y][x] = c
+    for x in range(x0, x1 + 1):                                     # the top, cut and weathered
+        g[top][x] = 'q' if x < x1 - 1 else 'n'
+    for y in range(red + 2, water):                                 # the band the water left
+        for x in range(x0, x1 + 1):
+            c = 'u' if x > x0 else 'U'
+            if speck(x, y, 5) > 0.6:
+                c = 'i' if x < x1 else 'g'
+            g[y][x] = c
+    for y, (light, dark) in zip(marks, (('R', 'r'), ('W', '4'), ('Y', 'y'))):
+        if y < water:
+            for x in range(x0, x1 + 1):
+                g[y][x] = light if x < x1 - 1 else dark
+                g[y + 1][x] = dark if x < x1 - 1 else 'm'
+    g = ink(g, 'm')
+    for y in range(water, 32):
+        for x in range(16):
+            g[y][x] = '.'
+    for x in range(x0 - 2, x1 + 3):                                 # rings round its foot
+        if x0 - 1 <= x <= x1 + 1:
+            put(g, x, water, 'D' if x < x0 + 2 else 'd')
+        else:
+            put(g, x, water + 1, 'd')
+    for x in range(x1 + 1, x1 + 5):                                 # its shadow on the water
+        if (x + water) % 2:
+            put(g, x, water + 1, 'a')
+    return g
+
+
+# ---- on the water -----------------------------------------------------------------------------
+
+def lily(seed, flower=False):
+    """Two or three round pads with their notch, a lit rim, the odd one curling; a flower."""
+    g = grid(16, 16)
+    pads = {1: ((4, 5, 3.4), (11, 9, 2.8), (5, 12, 2.2)), 2: ((10, 4, 3.0), (4, 10, 3.6)),
+            3: ((5, 6, 3.2), (11, 11, 3.0))}[seed]
+    for (px, py, r) in pads:
+        for y in range(16):
+            for x in range(16):
+                dx, dy = x + 0.5 - px, (y + 0.5 - py) * 1.25          # flattened: seen at a slant
+                d = math.hypot(dx, dy)
+                if d > r:
+                    continue
+                ang = math.atan2(dy, dx)
+                if abs(ang - 0.6) < 0.35 and d > r * 0.25:              # the notch
+                    continue
+                c = 'I' if dx < 0.3 else 'G'
+                if d > r - 1.0:
+                    c = 'j' if dy < 0 else 'i'
+                if abs(ang + 2.0) < 0.5 and d > r * 0.4 and d < r - 1:   # the vein
+                    c = 'j'
+                g[y][x] = c
+        for x in range(int(px - r + 1), int(px + r)):                 # its shadow
+            put(g, x + 1, int(py + r / 1.25) + 1, 'a')
+    if flower:
+        fx, fy = pads[0][0], pads[0][1] - 1
+        for dx, dy, c in ((0, 0, 'W'), (-1, 0, 'W'), (1, 0, '6'), (0, -1, 'W'), (-1, 1, '6'), (1, 1, '6'),
+                          (0, 1, 'L'), (-2, 1, 'W'), (2, 1, '6')):
+            put(g, fx + dx, fy + dy, c)
+    return g
+
+
+def reeds_dense():
+    """A thick stand of reeds, 16x24: blades crowded from the water, leaning a little, the ones
+    behind darker, brown heads on a few."""
+    g = grid(16, 24)
+    rows = [(2, 'i', 'g', 6), (5, 'I', 'i', 4), (8, 'j', 'I', 1)]      # back to front: x step, keys, seed
+    for layer, (step, lt, dk, seed) in enumerate(rows):
+        x = seed % 3
+        while x < 16:
+            hgt = 12 + int(speck(x, layer, seed) * 9)
+            lean = (speck(x, layer, seed + 1) - 0.5) * 0.35
+            foot = 23 - layer
+            for k in range(hgt):
+                xx = round(x + lean * k)
+                put(g, xx, foot - k, lt if k < hgt - 2 or layer < 2 else dk)
+                if k < hgt // 2:
+                    put(g, xx + 1, foot - k, dk)
+            if speck(x, layer, seed + 2) > 0.55:                       # a head
+                hx = round(x + lean * hgt)
+                for k in range(3):
+                    put(g, hx, foot - hgt - k, 'u' if k else 'U')
+                    put(g, hx + 1, foot - hgt - k, 'u')
+            x += step - 1 + int(speck(x, layer, seed + 3) * 3)
+    for x in range(1, 16):                                            # the water round the stems
+        if x % 3:
+            put(g, x, 23, 'd' if x % 2 else 'A')
+    return g
+
+
+# ---- the houses on stilts ---------------------------------------------------------------------
+
+def boards_v(g, x0, y0, x1, y1, seed=1):
+    """Plank walls, the boards upright and four wide with a batten on each joint, lit from the
+    left; the odd board a shade darker, weathered."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            i, k = divmod(x - x0, 4)
+            v = lit(x, x0, x1)
+            c = 'n' if v > 0.55 else 'U'
+            if speck(i, 0, seed) > 0.7:
+                c = 'U' if c == 'n' else 'u'
+            if k == 3:
+                c = 'u'
+            elif k == 0 and v > 0.3:
+                c = 'q' if c == 'n' else 'n'
+            if speck(x, y // 3, seed + 1) > 0.97:
+                c = 'u'
+            g[y][x] = c
+
+
+def pile(g, x, y0, y1, wet_from):
+    """A pile into the water: oak, three wide, dark and green below the waterline of floods."""
+    for y in range(y0, y1 + 1):
+        wet = y >= wet_from
+        put(g, x, y, 'i' if wet and speck(x, y, 2) > 0.6 else 'U' if wet else 'n')
+        put(g, x + 1, y, 'u' if wet else 'U')
+        put(g, x + 2, y, 'u')
+
+
+def stilt_house_tall(night=False):
+    """A narrow house of two floors on piles over the water, three tiles across: plank walls,
+    a steep reed-thatched roof whose gable faces us, a landing and a ladder at the door on the
+    middle cell of the bottom row, piles under the rest."""
+    W, H = 48, 112
+    g = grid(W, H)
+    floor = 92                                                     # the house's floor beam
+    for x in (3, 13, 32, 42):                                      # piles, the back row first
+        pile(g, x, floor - 2, H - 3, H - 9)
+    for x in range(1, W - 1):                                      # the shadow under the house
+        for y in range(floor + 2, H - 6):
+            if g[y][x] == '.' and (x + y) % 2 == 0:
+                g[y][x] = 'a'
+    for x in range(5, W - 5):
+        put(g, x, floor + 2, 'K')
+    boards_v(g, 5, 50, W - 6, floor - 1, seed=4)                   # the walls, two floors
+    for x in range(5, W - 5):                                      # the floor beam and the sill between floors
+        put(g, x, floor, 'U'); put(g, x, floor + 1, 'u')
+        put(g, x, 66, 'U'); put(g, x, 67, 'u')
+    for x in (5, W - 7):                                           # corner posts
+        post(g, x, 50, floor + 1)
+    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    window(g, 9, 73, 6, 7, night, panes=1, shutters=None)
+    window(g, 33, 73, 6, 7, night, panes=1)
+    window(g, 19, 55, 10, 8, night, shutters=('t', 'Q'))
+    # the landing at the door, seen from above: boards across, on the bottom row's middle cell
+    for y in range(floor + 2, H - 4):
+        i, k = divmod(y - floor - 2, 3)
+        for x in range(14, 34):
+            g[y][x] = 'u' if k == 2 else board(k, x, 9 + i)
+    for x in range(14, 34):
+        put(g, x, H - 4, 'U'); put(g, x, H - 3, 'u')
+    for y in range(floor + 2, H - 2):                              # its edges, posts at the corners
+        put(g, 13, y, 'm'); put(g, 34, y, 'm')
+    for x in (13, 32):
+        for y in range(floor - 4, floor + 4):
+            put(g, x, y, 'n'); put(g, x + 1, y, 'U')
+    # the roof: a steep gable facing us, its two slopes of reed thatch running back
+    roof_gable(g, W // 2, 34, 50, W // 2 - 1, 26, seed=41)
+    underside(g, 6, W - 7, 51, 4)
+    return ink(g, 'K')
+
+
+def roof_gable(g, cx, ya, yg, hw, depth, seed=1, kind='thatch'):
+    """A roof whose gable faces us, seen from above: the gable a triangle of boards from its
+    apex (cx, ya) to its eaves (cx +- hw, yg); the two slopes run back from its edges, depth
+    pixels, the west lit and the east in shade, their courses parallel to the eaves, a thick
+    cut edge at the front and a ridge down the middle."""
+    from buildings import roof_px
+    for y in range(ya, yg + 1):                                     # the gable's boards
+        half = (y - ya) / (yg - ya) * hw
+        for x in range(int(cx - half), int(cx + half) + 1):
+            k = x % 3
+            g[y][x] = 'u' if k == 2 else ('n' if x < cx else 'U')
+    vy = ya + (yg - ya) // 2                                        # a round vent
+    for y in range(vy - 3, vy + 3):
+        for x in range(cx - 3, cx + 3):
+            if math.hypot(x + 0.5 - cx, y + 0.5 - vy) < 2.6:
+                g[y][x] = 'K'
+    for y in range(ya - depth - 2, yg + 1):
+        for x in range(cx - hw - 1, cx + hw + 2):
+            off = abs(x + 0.5 - cx)
+            if off > hw + 1:
+                continue
+            edge = ya + off / hw * (yg - ya)
+            d = edge - y
+            if d < 0 or d > depth:
+                continue
+            west = x < cx
+            t = 1 - d / depth
+            c = roof_px(kind, x, int(depth - d), 0, t, 0.85 if west else 0.2, seed)
+            if not west:
+                c = DARKER.get(c, c)
+            if d < 3:                                               # the thick cut edge
+                c = ('Z' if d < 1 else 'X') if west else ('z' if d < 1 else 'u')
+            g[y][x] = c
+    for y in range(ya - depth, ya + 1):                             # the ridge
+        put(g, cx - 1, y, 'Z'); put(g, cx, y, 'X'); put(g, cx + 1, y, 'u')
+
+
+# ---- the keep ---------------------------------------------------------------------------------
+
+def stone_band(g, x0, y0, x1, y1, period=16, seed=3, course=6):
+    """Courses of stone that repeat every `period` pixels across, so a wall of tiles joins up:
+    each stone lit on its top row, mortar the darkest, the face a shade darker to the east of
+    every stone so the courses have relief."""
+    for y in range(y0, y1 + 1):
+        row = (y - y0) // course
+        sy = (y - y0) % course
+        cuts = (0, 7, 12) if row % 2 == 0 else (3, 10)
+        for x in range(x0, x1 + 1):
+            px = x % period
+            joint = px in cuts
+            nxt = min([c for c in cuts if c > px] + [period])
+            v = speck(px // 4, row, seed)
+            c = '3' if v > 0.4 else '2'
+            if sy == 0:
+                c = '4' if c == '3' else '3'
+            if nxt - px == 1 and sy:
+                c = '1' if c == '2' else '2'                        # the stone's shaded east end
+            if joint or sy == course - 1:
+                c = '1'
+            if sy == course - 2 and not joint and v < 0.3:
+                c = 'i'                                             # a little moss in the lowest joints
+            g[y][x] = c
+
+
+def gallery(g, x0, y0, x1, y1, period=16):
+    """The timber gallery on top of the stone: upright boards, a beam top and bottom, dark
+    openings between posts to shoot from."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            k = x % 4
+            c = 'u' if k == 3 else 'n' if k == 0 else 'U'
+            g[y][x] = c
+    for x in range(x0, x1 + 1):
+        g[y0][x] = 'n'; g[y0 + 1][x] = 'U'
+        g[y1][x] = 'U'; g[y1 - 1][x] = 'u'
+    for x in range(x0, x1 + 1):
+        px = x % period
+        if 5 <= px <= 9:                                            # an opening every period
+            for y in range(y0 + 4, y1 - 3):
+                g[y][x] = 'K' if px > 5 else 'u'
+
+
+def keep_wall_h():
+    """The keep's curtain wall, east-west, 16x40: stone below, a timber gallery on top under a
+    slate cap; it repeats across, the openings one a tile."""
+    g = grid(16, 40)
+    for y in range(2, 7):                                           # the cap, slates seen from above
+        for x in range(16):
+            c = 'V' if (x + (y % 2) * 2) % 4 else 'Q'
+            if y == 2:
+                c = 'm'
+            if y >= 5:
+                c = 'Q' if y == 5 else 'K'
+            g[y][x] = c
+    gallery(g, 0, 7, 15, 18)
+    stone_band(g, 0, 19, 15, 39, seed=5)
+    underside(g, 0, 15, 19, 3)
+    return g
+
+
+def keep_tower():
+    """A low square tower of the keep, whole, three tiles across and two rows back: stone with
+    quoins at the corners, a slit window, a timber gallery jutting out on corbels under a
+    hipped slate roof that shows its thickness at the eave."""
+    W, H = 48, 112
+    g = grid(W, H)
+    x0, x1 = 6, 41                                                  # the stone body
+    stone_band(g, x0, 60, x1, H - 6, seed=8)
+    for y in range(60, H - 6):                                      # the east edge turns away from the light
+        for x in range(x1 - 6, x1 + 1):
+            g[y][x] = DARKER.get(g[y][x], g[y][x])
+    for qy in range(60, H - 6, 8):                                  # quoins: big dressed stones at the corners
+        w = 6 if (qy // 8) % 2 else 4
+        rect(g, x0, qy, x0 + w - 1, qy + 6, '4'); rect(g, x0, qy, x0 + w - 1, qy, '5')
+        rect(g, x1 - w + 1, qy, x1, qy + 6, '2'); rect(g, x1 - w + 1, qy, x1, qy, '3')
+        rect(g, x0, qy + 7, x1 if False else x0 + w - 1, qy + 7, '1')
+        rect(g, x1 - w + 1, qy + 7, x1, qy + 7, '1')
+    for y in range(74, 90):                                         # a slit window, deep
+        put(g, 22, y, '1'); put(g, 23, y, 'K'); put(g, 24, y, 'K'); put(g, 25, y, '2')
+    rect(g, 20, 73, 27, 73, '5'); rect(g, 20, 90, 27, 90, '4')
+    stone_band(g, x0 - 2, H - 6, x1 + 2, H - 1, seed=9, course=3)    # the plinth, a step out
+    for x in range(x0 - 2, x1 + 3):
+        put(g, x, H - 6, '5' if x < x1 - 4 else '3')
+    for cx in range(x0 + 1, x1, 7):                                 # corbels under the gallery
+        rect(g, cx, 58, cx + 2, 62, 'U'); put(g, cx, 62, 'n'); rect(g, cx + 1, 63, cx + 2, 63, 'u')
+    gallery(g, x0 - 3, 40, x1 + 3, 58, period=13)
+    for y in range(40, 59):                                         # the gallery's east end in shade
+        for x in range(x1 - 3, x1 + 4):
+            g[y][x] = DARKER.get(g[y][x], g[y][x])
+    underside(g, x0 - 3, x1 + 3, 59, 3)
+    roof3d(g, 1, W - 2, 6, 42, 'slate', hip=16, seed=44)
+    return ink(g, 'K')
+
+
+# ---- the sluices ------------------------------------------------------------------------------
+
+def lake_sluice(open_, phase=0):
+    """A sluice in the lake, 16x32: two thick posts in the water, a beam across their tops with
+    the winch on it, and a gate of planks between them. Closed, the gate stands down to the
+    water and the water is still; open, it is wound up under the beam and the water pours out
+    under it, three frames."""
+    g = grid(16, 32)
+    water = 27
+    for px in (0, 12):                                              # the posts
+        for y in range(6, water + 1):
+            put(g, px, y, 'n'); put(g, px + 1, y, 'U'); put(g, px + 2, y, 'U'); put(g, px + 3, y, 'u')
+        for y in range(water - 5, water + 1):
+            put(g, px + 1, y, 'i' if (y + px) % 3 else 'U')
+    gy0 = 9 if open_ else 13                                        # the gate
+    gy1 = 17 if open_ else water
+    for y in range(gy0, gy1 + 1):
+        for x in range(4, 12):
+            k = (y - gy0) % 4
+            c = 'u' if k == 3 else ('n' if x < 7 else 'U') if k else 'q' if x < 7 else 'n'
+            if open_ is False and y > water - 4:
+                c = 'i' if (x + y) % 2 else 'u'                      # wet and green at the foot
+            g[y][x] = c
+        put(g, 5, y, '2'); put(g, 10, y, '2')                       # iron straps
+    for y in range(6, gy0):                                         # the canal behind, in the gate's shadow
+        for x in range(4, 12):
+            g[y][x] = 'a' if (x + y) % 3 else 'A'
+    for x in range(0, 16):                                          # the beam across the posts
+        put(g, x, 6, 'n'); put(g, x, 7, 'U'); put(g, x, 8, 'u')
+    for px in (0, 12):                                              # the posts stand above it, cut square
+        for y in range(3, 6):
+            put(g, px, y, 'n'); put(g, px + 1, y, 'U'); put(g, px + 2, y, 'U'); put(g, px + 3, y, 'u')
+        put(g, px, 3, 'q'); put(g, px + 1, 3, 'n'); put(g, px + 2, 3, 'n')
+    for y in range(0, 7):                                           # the winch: a wheel of oak, spoked
+        for x in range(4, 13):
+            d = math.hypot(x + 0.5 - 8, (y + 0.5 - 3.2) * 1.15)
+            if 2.2 < d < 3.6:
+                put(g, x, y, 'n' if x < 8 else 'U')
+            elif d <= 2.2 and (x == 8 or y == 3):
+                put(g, x, y, 'U')
+    put(g, 8, 3, '3')
+    rect(g, 7, 7, 9, 7, '2')                                        # the chain down to the gate
+    for y in range(8, gy0):
+        put(g, 8, y, '3' if y % 2 else '2')
+    if open_:                                                       # the water pouring out under the gate
+        for y in range(gy1 + 1, 32):
+            for x in range(4, 12):
+                c = 'd' if x % 3 == 1 else 'D' if x % 3 == 2 else 'A'
+                if (y - phase * 2 + int(speck(x, 0, 7) * 6)) % 6 == 0:
+                    c = 'W'                                         # bright dashes falling
+                put(g, x, y, c)
+        for x in range(2, 14):                                      # foam where it lands
+            for y in (29, 30, 31):
+                if (x * 3 + y + phase * 2) % 4 < 2:
+                    put(g, x, y, 'W' if (x + phase) % 2 else 'D')
+    else:
+        for x in range(4, 12):
+            put(g, x, water + 1, 'd' if x % 2 else 'A')
+    g = ink(g, 'm')
+    for y in range(water + 1, 32):                                  # no ink on the water
+        for x in range(16):
+            if g[y][x] == 'm':
+                g[y][x] = '.'
+    return g
+
+
+# ---- the fish market --------------------------------------------------------------------------
+
+def fish_stall(phase=None):
+    """A fish stall, 32x32 (drawn whole, cut into _l and _r): an awning of teal and cream
+    sagging between two poles, its edge cut in scallops; under it a counter of boards seen from
+    above with the catch laid out, the front in plank, the stallholder's side behind."""
+    g = grid(32, 32)
+    for px in (1, 29):                                              # the poles
+        for y in range(3, 31):
+            put(g, px, y, 'n'); put(g, px + 1, y, 'U')
+    for x in range(1, 31):                                          # the awning, sagging in the middle
+        sag = round(2.5 * math.sin(math.pi * (x - 1) / 29))
+        top = 2 + sag
+        bot = 10 + sag
+        for y in range(top, bot + 1):
+            stripe = (x // 4) % 2
+            c = ('T' if stripe else 'W') if y < bot - 1 else ('t' if stripe else 'x')
+            if y == top:
+                c = 'A' if stripe else 'w'
+            g[y][x] = c
+        if x % 4 in (1, 2):                                         # the scallops
+            put(g, x, bot + 1, 't' if (x // 4) % 2 else 'x')
+    # the counter: a top seen from above, the front below
+    for y in range(19, 25):
+        for x in range(3, 29):
+            i, k = divmod(y - 19, 3)
+            g[y][x] = 'u' if k == 2 else board(k, x, 21 + i)
+    for y in range(25, 30):
+        for x in range(3, 29):
+            g[y][x] = 'U' if x % 5 else 'u'
+    for x in range(3, 29):
+        put(g, x, 25, 'n')
+    for x in (4, 27):
+        rect(g, x, 30, x + 1, 31, 'u')
+    for (fx, fy, flip) in ((6, 20, 0), (12, 21, 1), (17, 20, 0), (9, 23, 1), (21, 22, 0)):   # the catch
+        body = '4554D' if not flip else 'D4554'
+        for i, c in enumerate(body):
+            put(g, fx + i, fy, c)
+            put(g, fx + i, fy + 1, '3' if 0 < i < 4 else '.')
+        tail = fx + 5 if not flip else fx - 1
+        put(g, tail, fy, '3'); put(g, tail, fy + 1, '3'); put(g, tail + (1 if not flip else -1), fy - 1 + 2 * (fx % 2), '3')
+        put(g, fx + (1 if not flip else 3), fy, 'K')                # the eye
+    for y in range(17, 22):                                         # a basket at the east end
+        for x in range(23, 28):
+            put(g, x, y, 'Y' if (x + y) % 2 else 'y')
+    rect(g, 23, 17, 27, 17, 'L')
+    put(g, 24, 16, '4'); put(g, 25, 16, 'D'); put(g, 26, 16, '4')
+    return ink(g, 'm')
+
+
+def half(g, side):
+    return [row[:16] if side == 'l' else row[16:] for row in g]
+
+
+def sprites():
+    def one(name, frames, what):
+        g = frames[0][1]
+        return (OUT, sprite_text(name, len(g[0]), len(g), frames, what + ' From tools/art/reedholm.py.'))
+
+    def base(g):
+        return [('base', g)]
+    out = []
+    for c in ('ne', 'nw', 'se', 'sw'):
+        out.append(one(f'boardwalk_{c}', base(boardwalk_curve(c)),
+                       f'The walkway turning, joining a dock on its {"north" if "n" in c else "south"} edge '
+                       f'and a dock_h on its {"east" if "e" in c else "west"} edge.'))
+    out.append(one('boardwalk_jog_s', base(boardwalk_jog('h')), 'A dock_h that bows south in the middle.'))
+    out.append(one('boardwalk_jog_e', base(boardwalk_jog('v')), 'A dock that bows east in the middle.'))
+    for lv in (1, 2, 3):
+        out.append(one(f'notch_post_{lv}', base(notch_post(lv)),
+                       f'A post in the lake with three painted marks, the water at mark {lv}.'))
+    out.append(one('lily_a', base(lily(1)), 'Lily pads on the water.'))
+    out.append(one('lily_b', base(lily(3)), 'Lily pads on the water.'))
+    out.append(one('lily_flower', base(lily(2, True)), 'Lily pads on the water, one in flower.'))
+    out.append(one('reeds_dense_a', base(reeds_dense()), 'A thick stand of reeds in the water.'))
+    out.append(one('lake_sluice_closed', base(lake_sluice(False)), 'A sluice on the lake, its gate down.'))
+    out.append(one('lake_sluice_open', [(f'f{k}', lake_sluice(True, k)) for k in range(3)],
+                   'A sluice on the lake, its gate wound up and the water pouring under it.'))
+    out.append(one('stilt_house_tall', [('f0', stilt_house_tall(False)), ('n0', stilt_house_tall(True))],
+                   'A narrow house of two floors on piles over the water, whole: three tiles across, '
+                   'stood on its landing.'))
+    out.append(one('keep_tower', base(keep_tower()), 'A low square tower of the keep, whole: three tiles across.'))
+    out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
+    st = fish_stall()
+    out.append(one('fish_stall_l', base(half(st, 'l')), 'A fish stall, its west half.'))
+    out.append(one('fish_stall_r', base(half(st, 'r')), 'A fish stall, its east half.'))
+    return out
+
+
+if __name__ == '__main__':
+    import os
+    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    blocks = sprites()
+    with open(OUT, 'w') as fh:
+        fh.write('# Reedholm, the lake town. Generated by tools/art/reedholm.py: edit there, not here.\n\n')
+        fh.write('\n'.join(b for _, b in blocks))

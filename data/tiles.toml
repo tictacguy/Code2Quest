@@ -4271,6 +4271,224 @@ color = "tan"
 layer = "object"
 wall_shadow = true
 
+# Reedholm, the lake town (tools/art/reedholm.py). The walkway joins dock and dock_h: the
+# curves turn it, the jogs bow it, so no run is straight for long.
+
+[[tile]]
+id = "boardwalk_ne"
+sprite = "boardwalk_ne"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_nw"
+sprite = "boardwalk_nw"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_se"
+sprite = "boardwalk_se"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_sw"
+sprite = "boardwalk_sw"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_jog_s"
+sprite = "boardwalk_jog_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "boardwalk_jog_e"
+sprite = "boardwalk_jog_e"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "notch_post_1"
+sprite = "notch_post_1"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "notch_post_2"
+sprite = "notch_post_2"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "notch_post_3"
+sprite = "notch_post_3"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lily_a"
+sprite = "lily_a"
+walk = false
+encounter = 0
+glyph = "%"
+color = "leaf"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lily_b"
+sprite = "lily_b"
+walk = false
+encounter = 0
+glyph = "%"
+color = "leaf"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lily_flower"
+sprite = "lily_flower"
+walk = false
+encounter = 0
+glyph = "%"
+color = "leaf"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "reeds_dense_a"
+sprite = "reeds_dense_a"
+walk = false
+encounter = 0
+glyph = ";"
+color = "grass"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lake_sluice_closed"
+sprite = "lake_sluice_closed"
+walk = false
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lake_sluice_open"
+sprite = "lake_sluice_open"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+
+# Drawn whole and stood on its landing, `block` on the rest of its foot, like the buildings.
+[[tile]]
+id = "stilt_house_tall"
+sprite = "stilt_house_tall"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+glow = 14
+
+[[tile]]
+id = "keep_tower"
+sprite = "keep_tower"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "keep_wall_h"
+sprite = "keep_wall_h"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "fish_stall_l"
+sprite = "fish_stall_l"
+walk = false
+encounter = 0
+glyph = "m"
+color = "rune"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "fish_stall_r"
+sprite = "fish_stall_r"
+walk = false
+encounter = 0
+glyph = "m"
+color = "rune"
+tall = true
+layer = "object"
+wall_shadow = true
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
