@@ -6,7 +6,7 @@ use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
-use crate::render::{Canvas, Rgb, story};
+use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -769,36 +769,85 @@ impl Talk {
         }
     }
 
+    /// Paint the frame on screen as the stage of this scene, the bottom `rows` rows of
+    /// `area` darkened by `dark`, for a window drawn over them (the hero's making), lifted
+    /// if need be so that what stands down to row `stand` of the stage shows above them.
+    /// None if the scene shows no frame now.
+    pub fn paint_stage(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        area: Rect,
+        rows: u16,
+        stand: Option<i32>,
+        dark: f32,
+    ) -> Option<Backdrop> {
+        let id = self.stage.frame.as_ref()?;
+        let frame = app.ctx.art.story.as_ref()?.frame(id)?;
+        let row = area.height.saturating_sub(rows);
+        // A band over figures standing down to row `stand` of the stage lifts it, the sky cut
+        // at the top, so they stay clear of the band with a row of air.
+        let (zoom, size) = app.surface.cover(area, story::STAGE_H as u32);
+        let fit = Fit::new(app, area, zoom, size);
+        let air = (fit.cell.1 + fit.zoom - 1) / fit.zoom;
+        let lift = stand.map_or(0, |y| (y + air - fit.stage_y(row)).max(0));
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, lift, |f| f.stage_y(row), dark);
+        app.surface.paint_at(buf, area, zoom, &c);
+        let band = Rect::new(area.x, area.y + row, area.width, area.height - row);
+        Some(Backdrop {
+            canvas: c,
+            fit,
+            band,
+        })
+    }
+
+    /// The frame drawn for `area` with the stage `lift` rows higher than centred, the one
+    /// before dissolving out of it, and the stage from `band_y` down darkened by `dark`.
+    fn stage_canvas(
+        &self,
+        app: &App,
+        area: Rect,
+        frame: &story::Frame,
+        lift: i32,
+        band_y: impl FnOnce(&Fit) -> i32,
+        dark: f32,
+    ) -> (u32, Canvas, Fit) {
+        let art = &app.ctx.art;
+        let still = !app.ctx.settings.effects;
+        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (w, h) = (w.max(1), h.max(1));
+        let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
+        let draw = |f: &story::Frame, t: u64| lifted(art, f, (w, h), lift, t, still);
+        let mut c = draw(frame, ms(self.since));
+        let into = app.frame.saturating_sub(self.since);
+        if let Some((id, since)) = &self.before
+            && into < DISSOLVE
+            && let Some(old) = art.story.as_ref().and_then(|s| s.frame(id))
+        {
+            let b = draw(old, ms(*since));
+            let k = into as f32 / DISSOLVE as f32;
+            for (p, q) in c.pixels.iter_mut().zip(&b.pixels) {
+                *p = q.lerp(*p, k);
+            }
+        }
+        let mut fit = Fit::new(app, area, zoom, (w, h));
+        fit.sy = lifted_top(h, lift);
+        // The band, from its top on the stage to the bottom of the screen.
+        let top = (fit.sy + band_y(&fit)).max(0) as usize;
+        for p in c.pixels.iter_mut().skip(top * c.width) {
+            *p = p.lerp(Rgb(0, 0, 0), dark);
+        }
+        (zoom, c, fit)
+    }
+
     /// A scene's node over its frame: the frame full screen (dissolving in from the one
     /// before), a dark see-through band along the bottom of the stage with the speaker's
     /// face as in any dialogue, their name and the large words, and the caption in the
     /// middle.
     fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
         let art = &app.ctx.art;
-        let still = !app.ctx.settings.effects;
-        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
-        let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
-        let mut c = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
-        frame.draw(art, &mut c, ms(self.since), still);
-        let into = app.frame.saturating_sub(self.since);
-        if let Some((id, since)) = &self.before
-            && into < DISSOLVE
-            && let Some(old) = art.story.as_ref().and_then(|s| s.frame(id))
-        {
-            let mut b = Canvas::new(c.width, c.height, ui::INK);
-            old.draw(art, &mut b, ms(*since), still);
-            let k = into as f32 / DISSOLVE as f32;
-            for (p, q) in c.pixels.iter_mut().zip(&b.pixels) {
-                *p = q.lerp(*p, k);
-            }
-        }
-        let fit = Fit::new(app, area, zoom, &c);
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, BOX_DARK);
         let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
-        // The band, from its top on the stage to the bottom of the screen.
-        let top = (fit.sy + BOX_Y).max(0) as usize;
-        for p in c.pixels.iter_mut().skip(top * c.width) {
-            *p = p.lerp(Rgb(0, 0, 0), BOX_DARK);
-        }
         app.surface.paint_at(buf, area, zoom, &c);
 
         // The words: on cells over the band, on a copy of the band at the font's resolution,
@@ -832,9 +881,11 @@ impl Talk {
                 big_text(&mut t, 0, y, &sp.name, ui::LEMON, 1);
                 y += CH + CH / 2;
             }
-            let shown: String = line.chars().take(self.shown).collect();
-            for (k, l) in shown.split('\n').enumerate() {
-                big_text(&mut t, 0, y + k as i32 * 2 * CH, l, ui::TEXT, 2);
+            let cols = (t.width as i32 / CW) as usize;
+            let rows = ((t.height as i32 - y) / CH).max(0) as usize;
+            let (scale, lines) = stage_words(line, self.shown, cols, rows);
+            for (k, l) in lines.iter().enumerate() {
+                big_text(&mut t, 0, y + k as i32 * scale * CH, l, ui::TEXT, scale);
             }
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()
@@ -865,6 +916,26 @@ impl Talk {
     }
 }
 
+/// A story frame painted on screen as a scene's stage, to write on.
+pub struct Backdrop {
+    canvas: Canvas,
+    fit: Fit,
+    band: Rect,
+}
+
+impl Backdrop {
+    /// The darkened cells along the bottom of the screen.
+    pub fn band(&self) -> Rect {
+        self.band
+    }
+
+    /// What the stage shows under the cells of `rect`, at the font's resolution, to draw
+    /// words on and paint with `paint_fine`.
+    pub fn under(&self, rect: Rect) -> Canvas {
+        self.fit.backdrop(&self.canvas, rect)
+    }
+}
+
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 10;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -876,6 +947,45 @@ const TEXT_X: i32 = 64;
 /// The caption's band on the stage.
 const CAPTION_Y: i32 = 80;
 const CAPTION_H: i32 = 48;
+
+/// `frame` on a canvas of `w` x `h` with the stage `lift` rows higher than centred: drawn
+/// on a canvas taller by twice that and cut at the top. Below the stage, if it shows, the
+/// colour of its last row on average goes on down.
+fn lifted(
+    art: &Art,
+    frame: &story::Frame,
+    (w, h): (i32, i32),
+    lift: i32,
+    t: u64,
+    still: bool,
+) -> Canvas {
+    let (w, h, cut) = (w as usize, h as usize, 2 * lift.max(0) as usize);
+    let mut c = Canvas::new(w, h + cut, ui::INK);
+    frame.draw(art, &mut c, t, still);
+    c.pixels.drain(..cut * w);
+    c.height = h;
+    let end = lifted_top(h as i32, lift) + story::STAGE_H;
+    if lift > 0 && end > 0 && (end as usize) < h {
+        let end = end as usize;
+        let last = &c.pixels[(end - 1) * w..end * w];
+        let sum = last.iter().fold([0usize; 3], |[r, g, b], p| {
+            [
+                r + usize::from(p.0),
+                g + usize::from(p.1),
+                b + usize::from(p.2),
+            ]
+        });
+        let [r, g, b] = sum.map(|v| (v / w) as u8);
+        c.pixels[end * w..].fill(Rgb(r, g, b));
+    }
+    c
+}
+
+/// The stage's top row on a canvas `h` tall drawn by `lifted` (as `Frame::draw` centres it).
+fn lifted_top(h: i32, lift: i32) -> i32 {
+    let cut = 2 * lift.max(0);
+    (h + cut - story::STAGE_H) / 2 - cut
+}
 
 /// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:
 /// the stage's top left on the canvas, and the canvas's top left in device pixels from the
@@ -891,16 +1001,16 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(app: &App, area: Rect, zoom: u32, c: &Canvas) -> Fit {
+    fn new(app: &App, area: Rect, zoom: u32, (w, h): (i32, i32)) -> Fit {
         let (cw, ch) = app.surface.cell();
         let (cw, ch) = (cw as i32, ch as i32);
         let zoom = zoom as i32;
         Fit {
             zoom,
-            sx: (c.width as i32 - story::STAGE_W) / 2,
-            sy: (c.height as i32 - story::STAGE_H) / 2,
-            ox: (i32::from(area.width) * cw - c.width as i32 * zoom) / 2,
-            oy: (i32::from(area.height) * ch - c.height as i32 * zoom) / 2,
+            sx: (w - story::STAGE_W) / 2,
+            sy: lifted_top(h, 0),
+            ox: (i32::from(area.width) * cw - w * zoom) / 2,
+            oy: (i32::from(area.height) * ch - h * zoom) / 2,
             cell: (cw, ch),
             area,
         }
@@ -925,6 +1035,11 @@ impl Fit {
             (c1 - c0) as u16,
             (r1 - r0) as u16,
         )
+    }
+
+    /// The row of the stage at the top of screen row `row` of the area.
+    fn stage_y(&self, row: u16) -> i32 {
+        (i32::from(row) * self.cell.1 - self.oy).div_euclid(self.zoom) - self.sy
     }
 
     /// What the painted canvas shows under the cells of `rect`, at the font's resolution
@@ -952,6 +1067,53 @@ pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
 const CW: i32 = crate::render::png::CW as i32;
 const CH: i32 = crate::render::png::CH as i32;
+
+/// The words of a scene's page, `shown` characters of it so far, in a box `cols` characters
+/// wide and `rows` lines tall at the font's size: the page's own lines at twice the size if
+/// they fit, else the words wrapped again to the width at twice the size, else at the font's
+/// size. A narrow screen (100x30) so never cuts a word at the right edge. The scale, and the
+/// lines with as many letters as are shown.
+pub fn stage_words(page: &str, shown: usize, cols: usize, rows: usize) -> (i32, Vec<String>) {
+    let own: Vec<String> = page.split('\n').map(String::from).collect();
+    let fits = |lines: &[String], k: usize| {
+        lines.len() * k <= rows && lines.iter().all(|l| l.chars().count() * k <= cols)
+    };
+    let words = page.split_whitespace().collect::<Vec<_>>().join(" ");
+    let (scale, lines) = if fits(&own, 2) {
+        (2, own)
+    } else {
+        let again = super::kit::wrap(&words, cols / 2);
+        if fits(&again, 2) {
+            (2, again)
+        } else {
+            (1, super::kit::wrap(&words, cols))
+        }
+    };
+    // As many letters as the typing has reached, whatever the lines' breaks.
+    let mut left = page
+        .chars()
+        .take(shown)
+        .filter(|c| !c.is_whitespace())
+        .count();
+    let mut out = Vec::new();
+    for l in lines {
+        if left == 0 {
+            break;
+        }
+        let mut cut = String::new();
+        for c in l.chars() {
+            if !c.is_whitespace() {
+                if left == 0 {
+                    break;
+                }
+                left -= 1;
+            }
+            cut.push(c);
+        }
+        out.push(cut);
+    }
+    (scale, out)
+}
 
 /// A line of dialogue in steps of at most `PAGE_LINES` lines of `PAGE_CHARS`, broken between
 /// words (a word longer than a line is cut). Lines are joined with `\n`.
