@@ -330,6 +330,141 @@ def keys():
     return out
 
 
+# ---------- Reedholm: what the town on the lake sells ----------
+# The lake's own materials: pale reed and driftwood (e E x Z), blued and burnished iron (l Q 3),
+# lake water and its stones in blue-green (t A d T V).
+BLUED = ('4', 'l', 'Q')
+
+
+def reedholm():
+    return {
+        # the apothecary and fishmonger
+        'lake_tonic': flask('A', 'd', 't', cork='e'),
+        'still_dew': art('....W.....', '...WC.....', '..WCCc....', '.WCWCcc...', '.WCCCcB...', '.CCCccB...',
+                         '..cccB.hh.', '...BB.hHGg', '.hhh.hGGg.', 'hHGGgGGg..', '.gGGGGg...', '...ggg....'),
+        'marsh_salve': art('....hH....', '..hHGgh...', '.nnnnnnnn.', 'nUUUUUUUUu', 'nhHGGhGGgu', 'nGhGGGGggu',
+                           '.ussssssM.', '.sNNNNNNM.', '.sNNNNNMM.', '..MMMMMM..'),
+        'tide_flask': art('..C...C...', '...C.C....', '....ZZ....', '...nyyu...', '...AAAA...', '..nnUUuu..',
+                          '.nUnUUUuu.', '.nUUUUuuu.', '..uUUUuu..', '...nUUu...', '..nUUUUu..', '.nnUUUUuu.',
+                          '.nUUUUuuu.', '..uuuuuu..'),
+        # the armoury of the keep
+        'reedguard_blade': blade(Canvas(N, N), 11, BLUED, ('V', 'Q'), 'e', 'V'),
+        'boatwright_axe': bearded_axe(),
+        'heron_spear': done(shafted((11, 4, 1, 14), ('x', 'e'),
+                                    ['.....5', '....54', '...543', '..543.', '.443..', '4W....', '45....'], 9, 0)),
+        'keep_maul': maul(),
+        'stillwater_staff': staff(['..dd..', '.dTTA.', 'dTWAAt', 'dTAAAt', '.AAtt.', '..tt..'], ('x', 'e')),
+        'gutting_knife': blade(Canvas(N, N), 7, STEEL, ('n', 'U'), 'U', 'n', curve=True),
+        'reed_longbow': bow(('Z', 'y'), long=True),
+        'tideiron_knuckles': fist('V', plate='l'),
+        'lakeguard_mail': body('l', 'Q', '4', trim='T',
+                               pattern=lambda x, y: '3' if y > 5 and (x + y) % 2 else ('5' if y == 2 and x % 3 == 0 else None)),
+        'eelskin_coat': body('t', 'g', 'V', trim='g', pattern=lambda x, y: 'A' if (x - y) % 5 == 0 and y > 1 else None),
+        'mistweave_robe': body('4', '3', '5', trim='C', robe=True,
+                               pattern=lambda x, y: 'W' if y % 3 == 1 and (x + y) % 4 < 2 else None),
+        'lakeguard_helm': art('.....eE.....', '....eZEe....', '....eEEe....', '...44eE33...', '..4544443Q..',
+                              '.454444433Q.', '.45444443QQ.', '.mmmmmmmmmQ.', '.45l4l4l3QQ.', '.4544443QQQ.',
+                              '..44443QQ...'),
+        'keep_shield': art('5555555444', '5AAAAAAAA3', '5AAWWAAAA3', '5AAWmAAAA3', '5AAAWWWAA3', '5AAAWWWWA3',
+                           '.5AAAWWA3.', '.5AAAYAA3.', '..5AYAY3..', '...5AA3...', '....53....'),
+        # the boatwright's workshop
+        'boatmans_knot': art('..uuu..uuu..', '.uzzzuuzzzu.', 'uz...zz...zu', 'uz..uzzu..zu', '.uz.uzzu.zu.',
+                             '..uzzzzzzu..', '...uzzzzu...', '..uz.uu.zu..', '.uz......zu.', 'uz........zu'),
+        'wind_ribbon': ribbon(),
+        'oilskin_hood': art('....yyyy....', '...yLYYYy...', '..yLYYYYYy..', '..LYYYYYYy..', '..LYYkkYYy..',
+                            '.LYYksskYYy.', 'LLYYksskYYyy', 'YYYYYkkYYYyy', '.yyyyyyyyyy.'),
+        # the lake's mystery: the spear the king left in the drowned shrine, and his ledger
+        'mirrorwake': mirror_spear(),
+        'sluice_ledger': art('.wWWWW.WWWWw.', 'w4W44WwW44W4w', 'wWWWWWwWWWWWw', 'w44W4WwW4bb4w', 'wWWWWWwWbbbWw',
+                             'w4W44WwW4bWWw', 'wWWWWWwWWWWWw', 'QwwwwwQwwwwwQ', 'QQQQQQQQQQQQQ', '.aaaaaaaaaaa.'),
+    }
+
+
+def across(c, cx, cy, key_at):
+    """Paint the pixels round (cx, cy) by their place along the haft, t across it toward the
+    bottom right and u along it toward the top: key_at(t, u) gives a key or None."""
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x + .5 - cx, y + .5 - cy
+            k = key_at((dx + dy) / 1.414, (dx - dy) / 1.414)
+            if k:
+                c.put(x, y, k)
+
+
+def bearded_axe():
+    """A boatwright's axe: a broad head with a long beard running down the haft, the edge bright."""
+    c = Canvas(N, N)
+    shaft(c, 2, 14, 10, 5, ('x', 'e'))
+
+    def head(t, u):
+        if not (0.6 < t < 6.2 and -1.2 - 0.75 * t < u < 1.4 + 0.15 * t):
+            return None
+        return '5' if t > 4.9 else '4' if t > 2.2 else '3'
+    across(c, 10.5, 4.5, head)
+    c.rows(10, 3, ['nU'])                                          # the haft's top through the eye
+    return done(c)
+
+
+def maul():
+    """The keep's maul: a heavy wooden head across the haft, shod with iron at both ends."""
+    c = Canvas(N, N)
+    shaft(c, 2, 14, 9, 6, ('n', 'U'))
+
+    def head(t, u):
+        if abs(t) > 4.4 or abs(u) > 2.1:
+            return None
+        if abs(t) > 2.6:
+            return '4' if u > 0.7 else '3' if u > -0.7 else 'Q'
+        return 'n' if u > 0.7 else 'U' if u > -0.7 else 'u'
+    across(c, 9.5, 5.5, head)
+    return done(c)
+
+
+def ribbon():
+    """A strip of sailcloth streaming from a knot, rippling as it goes."""
+    import math
+    c = Canvas(N, N)
+    for x in range(2, 15):
+        f = (x - 2) / 12
+        y = 4 + f * 6 + 1.6 * math.sin(f * 2 * math.pi * 1.3)
+        w = 2.6 - f * 1.2
+        for yy in range(int(round(y - w / 2)), int(round(y + w / 2)) + 1):
+            top = yy == int(round(y - w / 2))
+            c.put(x, yy, 'W' if top else 'w' if yy < y + w / 2 - 1 else 'x')
+    c.rows(1, 2, ['uu', 'zu', 'uu'])                               # the knot
+    return done(c)
+
+
+def mirror_spear():
+    """Mirrorwake: a long leaf of a blade that never dries, the sky and the lake running over it,
+    on a haft of pale lake-ash with a teal ring at the collar and a drop falling from the edge."""
+    c = Canvas(N, N)
+    shaft(c, 1, 14, 8, 7, ('w', 'x'))
+
+    def leaf(t, u):
+        if not -3.0 < u < 3.8:
+            return None
+        half = 1.8 * (1 - ((u - 0.2) / 3.7) ** 2) ** 0.8
+        if abs(t) > half:
+            return None
+        if abs(t - 0.35 * u + 0.4) < 0.45:
+            return 'T'                                              # the lake's light running down it
+        return 'W' if t < -0.6 else 'C' if t < 0.5 else 'A'
+    across(c, 11.5, 4.5, leaf)
+    c.rows(7, 7, ['.T', 'Tt'])                                       # the ring at the collar
+    c.put(12, 8, 'C')                                                # a drop off the edge
+    return done(c)
+
+
+def shafted(line, wood, head, hx, hy):
+    """A hafted weapon: the shaft along `line` (x0, y0, x1, y1) in `wood`, the head's rows over
+    its top at (hx, hy)."""
+    c = Canvas(N, N)
+    shaft(c, *line, wood)
+    c.rows(hx, hy, head)
+    return c
+
+
 def generic():
     return {
         'type_weapon': blade(Canvas(N, N), 9),
@@ -346,7 +481,7 @@ def generic():
 
 def all_icons():
     out = {}
-    for part in (weapons(), armour(), consumables(), keys(), generic()):
+    for part in (weapons(), armour(), consumables(), keys(), reedholm(), generic()):
         out.update(part)
     return out
 
