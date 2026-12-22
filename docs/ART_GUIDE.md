@@ -35,7 +35,7 @@ are the summer look of the islands.
 |---|---|---|
 | line | `m l` (`line-ink`, `line-shade`) | outlines and shade of scenery, tinted, never black |
 | foliage | `i I j J` (`foliage-1..4`) | grass, leaves, hedges |
-| canopy | `7 8 9 0` (`canopy-1..4`) | tree crowns and bushes (`tree_a`, `tree_b`, `bush`); the same greens as foliage in summer, apart so autumn and the night can turn trees red or dusky while the grass stays |
+| canopy | `7 8 9 0` (`canopy-1..4`) | tree crowns and bushes (`tree_a`, `tree_b`, `bush`, `bush_a` ... `bush_f`); the same greens as foliage in summer, apart so autumn and the night can turn trees red or dusky while the grass stays |
 | water | `a A d D` (`water-1..4`) | sea and lakes, deep to spray |
 | sand | `e E f` (`sand-1..3`) | beaches, dunes |
 | soil | `z X Z` (`soil-1..3`) | paths, bare earth |
@@ -131,7 +131,7 @@ Characters walk with `down_0 down_1 up_0 up_1 left_0 left_1 right_0 right_1` (ri
 
 ### Tiles, 16x16 (`assets/sprites/tiles/`)
 
-`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). For woods and clearings: the broadleaf trees `tree_d` (tall and narrow) and `tree_e` (low and broad), the pine `pine_c`, ground `canopy` (128x128, the roof of a wood seen from above) and `pond` (64x64, f0-f2). Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
+`terrain.sprite`: ground `grass` (v0-v3), `grass_tall`, `path`, `sand`, `field`, `water` and `swamp` (f0-f2); objects `tree_a`, `tree_b`, `tree_apple`, `pine_a`, `pine_b`, `bush`, `rock`, `stump`, `cliff`, `mountain`, `hill`, `bridge_h`, `bridge_v` and the two ends of `bridge_v`, `bridge_v_n` and `bridge_v_s`. For the edge of the wood (from `tools/art/thornwick.py`): ground `forest_floor` (64x64), the dark oak `tree_c`, `fern` and `thicket` (16x24). For woods and clearings: the broadleaf trees `tree_d` (tall and narrow) and `tree_e` (low and broad), the pine `pine_c`, ground `canopy` (128x128, the roof of a wood seen from above) and `pond` (64x64, f0-f2). `bushes.sprite` (from `tools/art/bushes.py`): the low bushes `bush_a` ... `bush_f` for the edge of a wood. Flowery grass, forests and single trees are tiles in `data/tiles.toml` built from these (decals and alternative sprites).
 
 `coast.sprite` (the shore, from `tools/art/coast.py`): ground `dune_grass` (64x64, sand held by grass); objects `marram` (a tuft of dune grass), `sea_pinks` (a cushion of pink flowers), `beach_rock` (a rock on the sand), `palm_a` to `palm_d` (40x48, tall: a coconut palm whose trunk leans and bends, in one long curve for `_a` and `_b` and in a swing for `_c` and `_d`, the second of each pair mirrored; the trunk stays lit from the west in all four, so alternate them freely), `sea_rock` and `sea_rock_b` (rocks standing in the sea, a ring of foam at the waterline), `driftwood` (one low log bleached by salt), `nest_eggs` and `nest_gull` (a gull's nest in a hollow of the sand, with eggs or with the gull sitting), `kite` (the children's kite lying on the sand, its tail curling away), and the surf `surf_a` to `surf_d` (the tile `scarp_surf`, see the scarps below).
 
@@ -351,6 +351,7 @@ A few rules keep the islands believable from above:
 
 - **An edge takes the material of its ground.** Earth scarps in a meadow, rock only on a headland or over the sea, never stone on sand. A rock on the beach is `beach_rock`; a rock in the water is `sea_rock`. Where a cliff stands in the sea, the row under its face is surf.
 - **A wood is a roof of leaves.** Paint the inside of a wood with `canopy`, which cannot be walked through, and stand single trees and pines along its edge so the trunks show where the wood begins. Mix the tree sprites; the `tree` and `pine` tiles already pick one per cell.
+- **Low bushes where a tree would hide something.** A tree on the edge of a wood reaches two rows up and a column to each side. Where that would cover a lamp, a person's place, a sign or a chest, the cell takes low bushes (`bush_a` ... `bush_f`) instead: two per cell, one behind the other, offset like the trees so they overlap their neighbours and never form a row. No bush rises above the top of its own cell, and the one behind is never `bush_d`, the only one taller than 12 px. Two neighbours never show the same bush. Keep grass under them, not the dark floor of the wood, or the gaps between two rows of bushes read as a dark stripe. No berries or flowers on them: a bush must not look like something to pick up.
 - **Still water is a pond.** Lilies and reeds grow on `pond` (and on swamp), never on the sea. A pond sits in a clearing, with grass around it.
 - **Sand meets grass through dunes.** A band of `dune_grass` with a few tufts of `marram` between the beach and the meadow, `sea_pinks` on the grass near the shore.
 - **Shore clutter is single and low.** One log of driftwood, one nest, a kite; no heaps or piles, which read as mounds from above.
@@ -410,6 +411,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | `marram`, `sea_pinks`, `beach_rock`, `driftwood`, `nest_eggs`, `nest_gull`, `kite` | 16x16 | the shore (see `coast.sprite`) |
 | `sea_rock`, `sea_rock_b`, `surf_a` ... `surf_d` | 16x16 | objects on water: their tiles name `ground = "water"` |
 | `bush` | 16x16 | |
+| `bush_a` ... `bush_f` | 20x16 | low bushes for the edge of a wood, 18 px wide and 10 to 14 px tall, anchored bottom-centre: round, low and wide, two lobes, two tall dark leaves (`bush_d`), bumpy, a tuft |
 | `rock` | 16x16 | |
 | `stump` | 16x16 | |
 | `mountain` | 32x32 | overworld peak |
