@@ -385,12 +385,14 @@ def rim(skin, piece, wob=STRAIGHT):
     return g
 
 
-def slope_key(skin, side, t, v, x, y, depth=16):
+def slope_key(skin, side, t, v, x, y, depth=16, bend=0.0):
     """The colour of a face running on the diagonal, `t` pixels down from its top edge (1..16)
     and `v` along it: the same stones (or layers of soil) as the face, lit on the west side,
-    in shade on the east, repeating every 16 pixels both ways so the pieces of a run join."""
+    in shade on the east, repeating every 16 pixels both ways so the pieces of a run join.
+    `bend` sags the rock's beds inside the cell (none at its edges, so neighbours still meet)."""
     lit = side == 'w'
     if skin == 'rock':                                                # the cliff's beds, following its top edge
+        t += round(bend * math.sin(math.pi * (x + 0.5) / 16) * math.sin(math.pi * (y + 0.5) / 16))
         k = strata(t - 1, v, 64)
         if not lit and k not in 'Km':
             k = DARKER.get(k, k) if bayer(x, y) < 0.5 else k          # in shade on the east
@@ -411,8 +413,11 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
     the rim spilling over into it. A level edge stepping one cell at a time down a diagonal
     draws as one straight sloping face. A face two rows high (`rows` 2) has `mid`, all face, on
     the row between the corner and the foot. On the east side the face's shade falls on the
-    ground under its foot."""
+    ground under its foot. On rock, `wob` also bends the beds and carves the face: a rib
+    standing out on a bluff, a hollow in a cove, a crack where it does both."""
     g = grid(16, 16)
+    bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
+    cells = set()
     for y in range(16):
         for x in range(16):
             xx = x if side == 'w' else 15 - x                         # work as if on the west side
@@ -431,19 +436,24 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
                 elif d == w_:
                     g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
                 elif d < 0:
-                    g[y][x] = slope_key(skin, side, max(1, y - xx), (xx + y) % 16, x, y)
+                    g[y][x] = slope_key(skin, side, max(1, y - xx), (xx + y) % 16, x, y, bend=bend)
+                    cells.add((x, y))
             elif part == 'mid':
-                g[y][x] = slope_key(skin, side, 16 + y - xx, (xx + y) % 16, x, y, 32)
+                g[y][x] = slope_key(skin, side, 16 + y - xx, (xx + y) % 16, x, y, 32, bend)
+                cells.add((x, y))
             else:
                 top = 16 * rows
                 t = top + y - xx
                 foot = top + round(wob((xx + y) / 30))                # the foot follows the profile too
                 if t <= foot:
-                    g[y][x] = slope_key(skin, side, min(t, top), (xx + y) % 16, x, y, top)
+                    g[y][x] = slope_key(skin, side, min(t, top), (xx + y) % 16, x, y, top, bend)
+                    cells.add((x, y))
                     if t >= foot:
                         g[y][x] = 'K' if speck(x, y, 84) > 0.3 else ('u' if skin == 'earth' else 'm')   # its foot
                 elif side == 'e' and bayer(x, y) < 1.0 - (t - foot) * 0.22:
                     g[y][x] = 'i' if t - foot < 3 else 'I'            # its shade on the grass
+    if skin == 'rock' and wob is not STRAIGHT:
+        carve(g, cells, side, wob(0.5), 7 if part == 'mid' else 6 if part == 'rim' else 9)
     if skin == 'rock' and part == 'foot' and wob is not STRAIGHT:
         for k, (along, r) in enumerate(((0.3, 2.6), (0.72, 1.9))):   # boulders fallen at the foot
             if k and wob(0.5) < 0:
@@ -462,6 +472,40 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
                         elif q <= 1.3 and g[py][px] in '.iI':
                             g[py][px] = 'K'
     return g
+
+
+def carve(g, face, side, a, cx):
+    """One shape cut into a diagonal rock face, kept inside its cell: a rib lit on its west
+    side where the profile bulges (a > 1), a dark hollow where it bites in (a < -1), else a
+    crack running down it."""
+    cx = cx if side == 'w' else 15 - cx
+    ys = sorted(y for x, y in face if abs(x - cx) <= 1)
+    if len(ys) < 4:
+        return
+    y0, y1 = ys[0] + 1, ys[-1] - 1
+    for y in range(y0, y1 + 1):
+        sway = round(math.sin(y * 0.5 + cx) * 0.7)
+        if a > 1:                                                     # a rib standing out
+            for dx, f in ((-2, 'K'), (-1, 'L2'), (0, 'L1'), (1, '='), (2, 'D')):
+                x = cx + dx + sway
+                if (x, y) in face:
+                    k = g[y][x]
+                    g[y][x] = ('m' if y % 4 else 'K') if f == 'K' else LIGHTER.get(LIGHTER.get(k, k), k) if f == 'L2' \
+                        else LIGHTER.get(k, k) if f == 'L1' else DARKER.get(k, k) if f == 'D' else k
+        elif a < -1:                                                  # a hollow, deepest in its middle
+            r = 1.0 + 1.6 * math.sin(math.pi * (y - y0 + 0.5) / (y1 - y0 + 1))
+            for x in range(cx - 3, cx + 4):
+                if (x, y) in face and abs(x - cx - sway) <= r:
+                    g[y][x] = 'K' if abs(x - cx - sway) <= r - 1.2 else DARKER.get(g[y][x], g[y][x])
+            x = cx + sway + round(r) + 1
+            if (x, y) in face:
+                g[y][x] = LIGHTER.get(g[y][x], g[y][x])                # its lit far lip
+        else:                                                         # a crack, lit on its left
+            x = cx + sway
+            if (x, y) in face:
+                g[y][x] = 'K'
+            if (x - 1, y) in face:
+                g[y][x - 1] = LIGHTER.get(g[y][x - 1], g[y][x - 1])
 
 
 def on_edge(skin, side, rows=1, wob=STRAIGHT):
@@ -564,8 +608,8 @@ def pieces(skin):
         (s + 'se_rim', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'rim', wob=w)), "The level's south-east corner, cut on the diagonal."),
         (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
         (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
-        (s + 'sw_mid', 16, 16, diagonal(skin, 'w', 'mid', 2), "A face two rows high, under a south-west corner: the row between, all face."),
-        (s + 'se_mid', 16, 16, diagonal(skin, 'e', 'mid', 2), "The same under a south-east corner."),
+        (s + 'sw_mid', 16, 16, profiles(skin, lambda w: diagonal(skin, 'w', 'mid', 2, w)), "A face two rows high, under a south-west corner: the row between, all face."),
+        (s + 'se_mid', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'mid', 2, w)), "The same under a south-east corner."),
         (s + 'sw_low', 16, 16, profiles(skin, lambda w: diagonal(skin, 'w', 'foot', 2, w)), "A face two rows high: its south-west end, down to its foot."),
         (s + 'se_low', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'foot', 2, w)), "A face two rows high: its south-east end."),
         (s + 'sw', 16, 16, profiles(skin, lambda w: diagonal(skin, 'w', 'foot', wob=w)), "Over the face's west end: the diagonal face down to its foot, the lower ground below."),
