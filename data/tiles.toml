@@ -3141,8 +3141,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_w_mid"
+sprite = "scarp_rock_w_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_e"
 sprite = "scarp_rock_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_e_mid"
+sprite = "scarp_rock_e_mid"
 walk = false
 encounter = 0
 glyph = "|"

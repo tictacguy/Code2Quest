@@ -116,6 +116,10 @@ def place(heights, skin, tall=None, ground=None, stairs=None, curves=None):
             if p:
                 out[(x, y)] = sk + p
     slopes(out, under, hh, curves or set(), lambda x, y: base(x, min(y, H - 1)))
+    for (x, y), t in list(out.items()):                               # a side rim beside the face of a
+        for side, dx in (('w', -1), ('e', 1)):                         # corner jutting out above it
+            if t == f'scarp_rock_{side}' and out.get((x + dx, y)) == f'scarp_rock_s{side}_mid':
+                out[(x, y)] = t + '_mid'
     for (x, y) in under:                                              # the shade a face casts
         if (x, y) in out:
             continue
@@ -304,6 +308,11 @@ if __name__ == '__main__':
     assert place(hts, skin, tall=tl)[(3, 5)] == 'scarp_rock_s_tall'
     bank = place(['0110', '0110', '0000'], skin=lambda x, y: 'earth')
     assert bank[(3, 0)] == 'scarp_shade_e' and (3, 1) not in bank   # one cell, never a run
+    jut = ['0000000', '0111100', '0111110', '0111110', '0111100', '0111100', '0111100', '0000000', '0000000']
+    beside = place(jut, skin=lambda x, y: 'rock')                      # a rim beside a corner's face
+    assert beside[(4, 4)] == 'scarp_rock_e_mid' and beside[(5, 4)] == 'scarp_rock_se_mid'
+    assert beside[(4, 5)] == 'scarp_rock_e'                            # beside its foot, the plain rim
+    assert place([r[::-1] for r in jut], skin=lambda x, y: 'rock')[(2, 4)] == 'scarp_rock_w_mid'
     bay = ['000000000000', '011111111110', '011111111110', '011111111110',
            '000111111100', '000001111100', '000000000000', '000000000000']
     plain = place(bay, skin=lambda x, y: 'rock')                       # slopes only where asked

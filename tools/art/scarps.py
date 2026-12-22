@@ -22,6 +22,9 @@ On the level's own cells:
                  such a corner: either its only lower neighbour, or the cell on the level's
                  south edge next to the corner. The end of the rim. Walkable, and it holds no
                  object. Without it a sloping edge breaks into steps.
+  w_mid, e_mid   (rock only) a w (e) rim whose west (east) neighbour is the face of a corner
+                 jutting out above it (sw_mid, se_mid): the face fills the rim's bite, where the
+                 plain rim shows the ground. Block.
   in_sw_lip, in_se_lip   (rock only) an in_sw_rim or in_se_rim whose other neighbour on that side
                  is a straight edge with its face below: the rim ends at that edge's lip instead
                  of rising above it. Walkable, no object.
@@ -340,7 +343,7 @@ def width_at(t, seed, skin='earth'):
     return 9 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
 
 
-def rim(skin, piece, wob=STRAIGHT):
+def rim(skin, piece, wob=STRAIGHT, fill=False):
     """A transparent 16x16 piece of a level's edge, by its distance `d` in from the edge: lower
     ground outside (d < 0, transparent), the rim (0 <= d < width), the level's grass inside, its
     blades lipping over the rim's inner edge.
@@ -349,7 +352,10 @@ def rim(skin, piece, wob=STRAIGHT):
       nw, ne      an outer corner cut on the diagonal, from the middle of one side to the
                   other: a run of corners and inner corners makes one straight diagonal edge;
       in_nw, in_ne   an inner corner: the diagonal's small triangle in the tile's corner,
-                  meeting the rims of both neighbours."""
+                  meeting the rims of both neighbours.
+
+    `fill` (w, e on rock): the bite outside the rim is not ground but the face of the corner
+    beside it (sw_mid, se_mid), carried on from that piece, so no ground shows between them."""
     g = grid(16, 16)
     wn = lambda t: width_at(t, 1, skin) - 5                            # a north edge is seen from above: thin
     ww = lambda t: width_at(t, 2, skin)
@@ -375,10 +381,16 @@ def rim(skin, piece, wob=STRAIGHT):
         s = (x + y) / 30                       # in_ne
         return 15 - x + y, wn(0) + (we(15) - wn(0)) * (y / max(1, 15 - x + y)), 'ne', s
 
+    bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
+    shift = 16 * WOBBLES.index(wob) if skin == 'rock' and wob in WOBBLES else 0
     for y in range(16):
         for x in range(16):
             d, w_, side, s = at(x, y)
             w_ = int(round(w_))
+            if d < 0 and fill:                                        # the neighbour's face, carried on
+                xx = 31 - x if side == 'e' else x + 16
+                g[y][x] = slope_key(skin, side, max(1, 16 + y - xx), (xx + y) % 16, x, y, 32, bend, shift)
+                continue
             if d < 0 or d >= w_:
                 continue
             if side == 'nw':                    # a diagonal takes its two sides' colours, dithered
@@ -762,6 +774,8 @@ def pieces(skin):
         (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
         (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
     ] + ([
+        (s + 'w_mid', 16, 16, profiles(skin, lambda w: rim(skin, 'w', w, fill=True)), "A w rim with the face of a south-west corner (sw_mid) to its west: no ground in the bite between."),
+        (s + 'e_mid', 16, 16, profiles(skin, lambda w: rim(skin, 'e', w, fill=True)), "The same for an e rim with a se_mid to its east."),
         (s + 'in_sw_lip', 16, 16, diagonal(skin, 'w', 'lip'), "An in_sw_rim beside a straight edge: the rim ends at that edge's lip, no spike."),
         (s + 'in_se_lip', 16, 16, diagonal(skin, 'e', 'lip'), "The same for an in_se_rim."),
     ] if skin == 'rock' else []) + [
