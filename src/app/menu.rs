@@ -1877,28 +1877,6 @@ impl Menu {
         };
         let def = content.enemy(id);
         let entry = &s.g.bestiary[id];
-        let mut text_area = r;
-        if let Some(c) = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, CARD) {
-            // Half size when taller than half the card. Art still taller than a halved 96
-            // pixel boss (a 128 one) halves again while it would leave the text too few rows.
-            let mut c = if c.height as u16 / 2 > r.height / 2 {
-                c.half()
-            } else {
-                c
-            };
-            while c.height > 48 && (c.height as u16).div_ceil(2) + BESTIARY_TEXT_ROWS > r.height {
-                c = c.half();
-            }
-            let rows = (c.height as u16).div_ceil(2);
-            app.surface
-                .paint_small(buf, Rect::new(r.x, r.y, c.width as u16, rows), &c);
-            text_area = Rect::new(
-                r.x,
-                r.y + rows + 1,
-                r.width,
-                r.height.saturating_sub(rows + 1),
-            );
-        }
         let list_or = |v: Vec<&str>| {
             if v.is_empty() {
                 tr("unknown").to_string()
@@ -1919,6 +1897,7 @@ impl Menu {
                 t.good(),
             ));
         }
+        let desc_at = lines.len();
         lines.push(Line::styled(def.description.clone(), t.text()));
         for (n, p) in def.phases.iter().enumerate().take(entry.forms as usize) {
             let name = p.name.as_deref().unwrap_or(&def.name);
@@ -1966,9 +1945,45 @@ impl Menu {
             ),
             t.dim(),
         ));
-        Paragraph::new(lines)
-            .wrap(Wrap { trim: true })
-            .render(text_area, buf);
+        // The whole entry always shows, its last lines too. The picture above it is half size
+        // when taller than half the card, and smaller still to leave the text the rows it
+        // needs; when even a small picture leaves too few, there is none, and on a card too
+        // short for the text alone the description is cut short.
+        let mut text = Paragraph::new(lines.clone()).wrap(Wrap { trim: true });
+        let needed = text_rows(&text, r.width);
+        if needed > r.height {
+            text = Paragraph::new(shorten(lines, desc_at, r)).wrap(Wrap { trim: true });
+        }
+        let room = r.height.saturating_sub(needed + 1);
+        let mut text_area = r;
+        let picture = view::sprite_canvas(app, &def.sprite, "idle_0", &def.recolor, CARD)
+            .map(|c| {
+                if c.height as u16 / 2 > r.height / 2 {
+                    c.half()
+                } else {
+                    c
+                }
+            })
+            .map(|c| {
+                if (c.height as u16).div_ceil(2) > room {
+                    c.shrink(usize::from(room) * 2)
+                } else {
+                    c
+                }
+            })
+            .filter(|c| c.height >= 16);
+        if let Some(c) = picture {
+            let rows = (c.height as u16).div_ceil(2);
+            app.surface
+                .paint_small(buf, Rect::new(r.x, r.y, c.width as u16, rows), &c);
+            text_area = Rect::new(
+                r.x,
+                r.y + rows + 1,
+                r.width,
+                r.height.saturating_sub(rows + 1),
+            );
+        }
+        text.render(text_area, buf);
     }
 
     /// Factions, how they fare and how they see the party, and what is going on.
@@ -2986,8 +3001,45 @@ fn people(app: &App) -> Vec<String> {
     list.into_iter().map(|(id, _)| id.clone()).collect()
 }
 
-/// The rows a bestiary entry keeps for its text below the picture.
-const BESTIARY_TEXT_ROWS: u16 = 10;
+/// The lines with the one at `at` (a description) cut to the words that still let them all
+/// fit in `area`, and an ellipsis.
+fn shorten<'a>(mut lines: Vec<Line<'a>>, at: usize, area: Rect) -> Vec<Line<'a>> {
+    let full: String = lines[at].spans.iter().map(|s| s.content.as_ref()).collect();
+    let (style, span) = (
+        lines[at].style,
+        lines[at].spans.first().map(|s| s.style).unwrap_or_default(),
+    );
+    let words: Vec<&str> = full.split_whitespace().collect();
+    for n in (0..=words.len()).rev() {
+        let cut = if n == words.len() {
+            full.clone()
+        } else {
+            let kept = words[..n].join(" ");
+            format!("{}…", kept.trim_end_matches(['.', ',', ':', ';']))
+        };
+        lines[at] = Line::from(Span::styled(cut, span)).style(style);
+        let rows = text_rows(
+            &Paragraph::new(lines.clone()).wrap(Wrap { trim: true }),
+            area.width,
+        );
+        if rows <= area.height || n == 0 {
+            break;
+        }
+    }
+    lines
+}
+
+/// How many rows a wrapped paragraph takes at this width: drawn on a scratch buffer, so it
+/// wraps exactly as it will on screen.
+fn text_rows(text: &Paragraph, width: u16) -> u16 {
+    let area = Rect::new(0, 0, width, 200);
+    let mut scratch = Buffer::empty(area);
+    text.clone().render(area, &mut scratch);
+    (0..area.height)
+        .rev()
+        .find(|&y| (0..width).any(|x| !scratch[(x, y)].symbol().trim().is_empty()))
+        .map_or(0, |y| y + 1)
+}
 
 /// The creatures met, each rare form right after its base.
 fn bestiary(app: &App) -> Vec<String> {
