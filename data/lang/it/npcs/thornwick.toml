@@ -21,7 +21,7 @@ goals = [
 [npc.nodes.first]
 say = [
   [
-    "Avanti, avanti. Kit dice che dalla costa è arrivato qualcuno con il sale nei capelli. Mi aspettavo qualcuno di più alto.",
+    "Avanti, avanti. Kit dice che dalla costa è salita una persona con il sale nei capelli. Me la aspettavo più alta.",
     "Da Saltmere? Nel mare d'occidente? Siediti. Mio padre aveva un amico di Saltmere, venticinque anni fa. Una primavera spuntò sulla nostra costa con il sale nella barba, e senza barca.",
     "Ecco quello che so. A nord del fiume c'è l'Archivio Sommerso. Gli scribi che lo costruirono scrissero tutto ciò che sapevano sulle rune, e sulle strade che uniscono i luoghi.",
     "Hai la faccia di chi ha delle domande. Se in questo mondo c'è qualcosa che ha le risposte, è laggiù. Ma la porta risponde solo a LUX, la runa della luce.",
@@ -102,7 +102,7 @@ say = [
 [npc.nodes.primer]
 say = [
   [
-    "La nostra Fonte custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+    "La nostra Fonte custodisce una pietra con dentro LUX. Parla con Maelis. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per chi è nostro ospite.",
   ],
 ]
 choices = [
@@ -114,7 +114,7 @@ choices = [
 [npc.nodes.primer_maelis]
 say = [
   [
-    "Allora ne sai più di tanti. La Pietra della Lanterna contiene LUX, e ce l'hanno i goblin. Aiuta Maelis a riprenderla. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+    "Allora ne sai più di tanti. La Pietra della Lanterna contiene LUX, e ce l'hanno i goblin. Aiuta Maelis a riprenderla. E prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per chi è nostro ospite.",
   ],
 ]
 choices = [
@@ -138,10 +138,10 @@ choices = [
 [npc.nodes.first_late]
 say = [
   [
-    "Avanti, avanti. Kit dice che dalla costa è arrivato qualcuno con il sale nei capelli. Mi aspettavo qualcuno di più alto.",
+    "Avanti, avanti. Kit dice che dalla costa è salita una persona con il sale nei capelli. Me la aspettavo più alta.",
     "Da Saltmere? Nel mare d'occidente? Siediti. Mio padre aveva un amico di Saltmere, venticinque anni fa. Una primavera spuntò sulla nostra costa con il sale nella barba, e senza barca.",
     "E da quando hai messo piede qui non hai perso tempo. La campana della Fonte suona di nuovo, e dicono che la Pietra della Lanterna l'hai riportata a casa tu. Sei più avanti di questo vecchio.",
-    "Se la tua strada porta all'Archivio Sommerso, a nord del fiume, prima prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per un ospite.",
+    "Se la tua strada porta all'Archivio Sommerso, a nord del fiume, prima prendi questo sillabario: ogni bambino della Valle ci impara VENTUS. È il minimo che posso fare per chi è nostro ospite.",
   ],
 ]
 choices = [
@@ -207,7 +207,7 @@ say = [
   [
     "Occhio alla staccionata. Se sei tu la persona arrivata dal mare, benvenuta nell'orzo di Dunstan, o in quello che ne hanno lasciato i rovospini.",
     "Oswin. Sergente della milizia di Thornwick, che poi sarei io, una campana e un elenco di nomi molto vecchio.",
-    "Quelle bestie devastano i campi più in fretta di quanto riesca a inseguirle, e il mio ginocchio non è più quello di una volta. Sfoltiamoli insieme: tre, là fuori nella Valle.",
+    "Quelle bestie devastano i campi più in fretta di quanto riesca a inseguirle, e il mio ginocchio non è più quello di una volta. Sfoltiamole insieme: tre, là fuori nella Valle.",
   ],
 ]
 choices = [
@@ -524,7 +524,7 @@ goals = [
 [npc.nodes.bounty_offer]
 say = [
   [
-    "Hai sentito? I goblin nei granai, sfacciati come niente. Mezzo carro sparito.",
+    "Hai sentito? I goblin nei granai, sfacciati come non mai. Mezzo carro sparito.",
     "La milizia siamo io, Oswin e un forcone. Ci sono novanta monete d'oro per te se li sfoltisci sulla strada per i Cunicoli.",
   ],
 ]
@@ -601,8 +601,8 @@ say = [
 [npc.nodes.bounty_offer_oswin]
 say = [
   [
-    "Hai sentito? Goblin nei magazzini dell'orzo, sfacciati come non mai. Mezzo carro sparito.",
-    "La milizia ora siamo io e un forcone, da quando Oswin se n'è andato con te. Ci sono novanta monete d'oro se li sfoltisci sulla strada per i cunicoli.",
+    "Hai sentito? I goblin nei granai, sfacciati come non mai. Mezzo carro sparito.",
+    "La milizia ora siamo io e un forcone, da quando Oswin se n'è andato con te. Ci sono novanta monete d'oro se li sfoltisci sulla strada per i Cunicoli.",
   ],
 ]
 choices = [
@@ -621,7 +621,7 @@ say = [
 [npc.nodes.caps_seen]
 say = [
   [
-    "Aspetta. Quelli nella tua bisaccia sono Cupofunghi? Tre! Potrei... me li daresti...?",
+    "Aspetta. Quelli nella tua bisaccia sono cupofunghi? Tre! Potrei... me li daresti...?",
   ],
 ]
 
@@ -630,7 +630,7 @@ say = [
   [
     "Alt! Cioè, no. Prosegui pure. Dovrei dirlo solo ai goblin.",
     "Scusa. È stata una settimana lunga. Il mio ragazzo ha la tosse da cantina, e Fenn, alla Fonte, dice che può fargli un impiastro se gli procurano tre cappelli di cupofungo.",
-    "Vedo che hai già addosso un cappello di Cupofungo o due. A Fenn ne servono tre, e nessun altro si avvicina a un Cupofungo.",
+    "Vedo che hai già addosso un cappello di cupofungo o due. A Fenn ne servono tre, e nessun altro si avvicina a un cupofungo.",
   ],
 ]
 choices = [
@@ -700,7 +700,7 @@ goals = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa un altro di Saltmere è spuntato nella Valle, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Scriveva tutto. Quando se n'è andato, le pagine sono finite sparse per la Valle. Le ha nascoste, o le ha perse: con Jonas non si capiva mai. Io ne ho tenuta una.",
     "Prendila. Se trovi le altre, portamele. Vorrei leggere la sua fine prima di arrivare alla mia.",
     "E questa. La clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare, e tu mi sembri una persona che ha fretta.",
@@ -724,7 +724,7 @@ say = [
 say = [
   [
     "Tutte e sei. Oh. Oh, Jonas.",
-    "'Se non torno, date questa al prossimo che arriverà dal mare.' Lo sapeva. Quello sciocco sapeva che qualcuno sarebbe arrivato.",
+    "'Se non torno, date questa a chi arriverà dal mare dopo di me.' Lo sapeva. Quello sciocco sapeva che qualcuno sarebbe arrivato.",
     "Tieni le pagine. Ormai sono più tue che mie. Ma prendi anche questa. Era sua. Me l'ha lasciata la mattina che è partito verso est, e ha detto che sarebbe tornato a riprenderla.",
   ],
 ]
@@ -743,7 +743,7 @@ say = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa un altro di Saltmere è spuntato nella Valle, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Ho ancora la clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare. Tieni, prendila: mi sembri una persona che ha fretta.",
   ],
 ]
@@ -760,7 +760,7 @@ say = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa un altro di Saltmere è spuntato nella Valle, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Ho ancora la clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare. Tieni, prendila: mi sembri una persona che ha fretta.",
   ],
 ]
@@ -768,7 +768,7 @@ say = [
 [npc.nodes.pages_some]
 say = [
   [
-    "Aspetta. Quella sulle pagine nella tua bisaccia è la sua scrittura. Hai già trovato una parte del suo diario?",
+    "Aspetta. Sulle pagine nella tua bisaccia c'è la sua scrittura. Hai già trovato una parte del suo diario?",
     "Allora una traccia l'ha lasciata davvero. Io ne ho tenuta una. Prendila. Se trovi le altre, portamele. Vorrei leggere la sua fine prima di arrivare alla mia.",
   ],
 ]
@@ -810,7 +810,7 @@ say = [
     "Prendi uno sgabello! Stanotte il pubblico è scarso, ma paga in tonico.",
   ],
   [
-    "Buonasera, marinaio. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
+    "Buonasera a chi viene dal mare. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
   ],
 ]
 choices = [
@@ -850,7 +850,7 @@ say = [
 [npc.nodes.rumours]
 say = [
   [
-    "Dicono che la pietra muschiosa oltre la torre di guardia si sposti per chi è forte. O per chi sa chiederglielo nella lingua giusta. Terra, direi io.",
+    "Dicono che la pietra muschiosa oltre la torre di guardia si sposti per chi è forte. O per chi sa chiederglielo nella lingua giusta. TERRA, direi io.",
   ],
   [
     "Il padre del vecchio Hal custodiva le mappe del Leggimaree, e in casa di Hal ci sono più libri che muri. Se cercassi qualcosa di antico, guarderei sui suoi scaffali.",
@@ -859,7 +859,7 @@ say = [
     "L'Archivio? Gli scribi adoravano le stanze segrete. Cerca i muri con una crepa sottile come un capello. Non sono mai solo crepe.",
   ],
   [
-    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. È il genere di informazione da goblin di cui mi fido.",
+    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
   ],
   [
     "Il Bosco Cavo si sveglia solo col buio. Non è una metafora. È proprio questo il problema.",
@@ -869,14 +869,14 @@ say = [
 [npc.nodes.bye]
 say = [
   [
-    "Buona strada, marinaio.",
+    "Buon vento, e buona strada.",
   ],
 ]
 
 [npc.nodes.rumours_late]
 say = [
   [
-    "Dicono che la pietra muschiosa oltre la torre di guardia sia rotolata via. Per merito tuo, scommetto. Addio alla mia voce migliore.",
+    "Dicono che la pietra muschiosa oltre la torre di guardia sia rotolata via. Per merito tuo, scommetto. Addio alla mia chiacchiera migliore.",
   ],
   [
     "Il padre del vecchio Hal custodiva le mappe del Leggimaree, e in casa di Hal ci sono più libri che muri. Se cercassi qualcosa di antico, guarderei sui suoi scaffali.",
@@ -885,7 +885,7 @@ say = [
     "L'Archivio? Gli scribi adoravano le stanze segrete. Cerca i muri con una crepa sottile come un capello. Non sono mai solo crepe.",
   ],
   [
-    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. È il genere di informazione da goblin di cui mi fido.",
+    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
   ],
   [
     "Il Bosco Cavo si sveglia solo col buio. Non è una metafora. È proprio questo il problema.",
@@ -994,7 +994,7 @@ say = [
 ]
 
 [npc.nodes.turnip]
-say = [["C'è qualcosa nella tua sacca che fischia? Tre note, sempre quelle. Be', può dormire nella stalla. Un letto costa dodici monete d'oro, brodo compreso."]]
+say = [["C'è qualcosa nella tua bisaccia che fischia? Tre note, sempre quelle. Be', può dormire nella stalla. Un letto costa dodici monete d'oro, brodo compreso."]]
 
 
 [[npc]]
@@ -1240,7 +1240,7 @@ id = "fenn"
 name = "Fenn"
 species = "Umano"
 occupation = "Inserviente dei bagni e guaritore"
-knows = ["Un impiastro di cappelli di Cupofungo fa passare la tosse da cantina."]
+knows = ["Un impiastro di cappelli di cupofungo fa passare la tosse da cantina."]
 
 [npc.nodes.heal]
 say = [
@@ -1265,7 +1265,7 @@ say = [
 [npc.nodes.rook]
 say = [
   [
-    "Il figlio di Rook? Sì, tre cappelli di Cupofungo e al resto penso io. Dalli a Rook: vorrà portarmeli lui stesso.",
+    "Il figlio di Rook? Sì, tre cappelli di cupofungo e al resto penso io. Dalli a Rook: vorrà portarmeli lui stesso.",
   ],
 ]
 
@@ -1290,7 +1290,7 @@ say = [
   [
     "Oh! Una persona. Non un goblin. Salve! Corvin, del Collegium di... be', non importa, è lontanissimo.",
     "Sto studiando questa porta. È una serratura LUX. Un lavoro splendido. Gli scribi l'hanno costruita in modo che solo chi porta una vera luce possa aprirla.",
-    "Ho una teoria su dove sia custodita quella luce: la Fonte di Thornwick ha una pietra con dentro LUX. Mi dicono che è stata rubata, il che, francamente, è tipico della mia fortuna.",
+    "Ho una teoria su dove sia custodita quella luce: la Fonte di Thornwick ha una pietra con dentro LUX. Mi dicono che è stata rubata. Con la fortuna che ho, francamente, c'era da aspettarselo.",
   ],
 ]
 
