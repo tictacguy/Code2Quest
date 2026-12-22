@@ -9,7 +9,8 @@ stone for the forge.
     sideboard      16x24  a low cupboard with plates on its rack; open, the doors wide, jars and bread
     blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
-  the Warmwell     bath_bench, wash_basin, cubbies
+  the Warmwell     bath_bench, bath_bench_side_l/_r_top over _bottom (in profile, two cells), wash_basin, cubbies
+  benches          bench_side_l + bench_side_r: the wooden bench in profile, for the side of a table
   the forge        forge_hearth (16x48, its hood rising through the two wall rows to the ceiling, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
   the big rooms    armchair, tavern_table_l + tavern_table_r (one long table), nightstand,
@@ -210,14 +211,74 @@ def stool():
 # ---- the Warmwell ---------------------------------------------------------------------------
 
 def bath_bench():
+    """A marble bench for the baths, a bench of stone and nothing else: a thick flat slab, lit on
+    top with a bright front edge, its front and its shaded right end, on two marble feet at the
+    ends with the floor showing between them; a terracotta cloth folded on the left end."""
     g = grid(16, 16)
-    box(g, 0, 15, 6, 3, 3, top='5', front='4', side='3', lip='W')
-    for x0 in (1, 11):                                                # two stone legs
-        rect(g, x0, 12, x0 + 3, 15, '3')
-        rect(g, x0, 12, x0, 15, '4')
-        rect(g, x0 + 3, 12, x0 + 3, 15, '2')
-    rows_at(g, 9, 4, ['CCC', 'ccc'])                                  # a folded towel on it
+    box(g, 1, 14, 5, 3, 3, top='5', front='4', side='3', lip='W')     # the slab, thick and flat
+    for x0 in (2, 10):                                                # two feet at the ends
+        rect(g, x0, 11, x0 + 3, 14, '4')
+        rect(g, x0 + 2, 11, x0 + 3, 14, '3')
+        rect(g, x0, 11, x0 + 3, 11, '2')                              # in the slab's shadow
+    rows_at(g, 2, 4, ['NNN', 'MMM'])                                  # a cloth folded on one end
     return ink(g)
+
+
+BENCH = {'wood': dict(top='n', front='U', side='u', lip='S', back='n', back_front='U', leg='U', leg_dark='u')}
+
+
+def bench_side(facing, mat):
+    """A bench in profile, running north to south, for the side of a table: its seat seen from
+    above as a long narrow board, the backrest a rail along the far side on two posts, the near
+    end and its legs at the foot. `facing` is where the sitter looks: 'r' east, the backrest on
+    the west; 'l' west. The light stays from the top left either way."""
+    m = BENCH[mat]
+    g = grid(16, 16)
+    back_x, (s0, s1) = (3, (6, 11)) if facing == 'r' else (11, (4, 9))
+    post_x = back_x + 2 if facing == 'r' else back_x - 1
+    rect(g, back_x, 0, back_x + 1, 10, m['back'])                     # the backrest's rail
+    rect(g, back_x + 1, 0, back_x + 1, 10, m['side'] if facing == 'l' else m['back'])
+    for y in (3, 8):                                                  # on two posts
+        rect(g, post_x, y, post_x, y + 1, m['leg_dark'])
+    rect(g, back_x, 11, back_x + 1, 15, m['back_front'])              # its back leg
+    rect(g, back_x + 1, 11, back_x + 1, 15, m['leg_dark'])
+    rect(g, s0, 2, s1, 11, m['top'])                                  # the seat, a long board
+    rect(g, s0, 2, s0, 11, m['lip'])                                  # its lit west edge
+    rect(g, s1, 2, s1, 11, m['side'])                                 # and the edge in shade
+    rect(g, s0, 12, s1, 13, m['front'])                               # the near end
+    rect(g, s1, 12, s1, 13, m['side'])
+    for x in (s0, s1 - 1):                                            # two legs under the near end
+        rect(g, x, 14, x + 1, 15, m['leg'])
+        put(g, x + 1, 15, m['leg_dark'])
+    return ink(g)
+
+
+def bath_bench_side(facing, part):
+    """A marble bench in profile, two cells long, seen from above: `part` 'top' or 'bottom', one
+    over the other, make one continuous seat. A pale strip with a lit edge down its whole west
+    side and one shaded side, unbroken; feet only at the two ends, the far pair showing past
+    the seat's sides, the near pair under its near end. `facing` ('r' east, 'l' west) raises a
+    thin lip along the far edge, so the bath shows which way the sitter looks."""
+    g = grid(16, 16)
+    x0, x1 = 4, 11
+    y0 = 2 if part == 'top' else 0
+    y1 = 15 if part == 'top' else 10
+    rect(g, x0, y0, x1 - 1, y1, '5')                                  # the seat from above
+    rect(g, x0, y0, x0, y1, 'W')                                      # the lit west edge
+    rect(g, x1, y0 + (1 if part == 'top' else 0), x1, y1 + (0 if part == 'top' else 2), '3')   # the side in shade
+    lip = x0 + 1 if facing == 'r' else x1 - 1
+    rect(g, lip, y0 + (1 if part == 'top' else 0), lip, y1, '4')      # the raised far edge
+    if part == 'top':
+        rect(g, x0, y0, x1 - 1, y0, 'W')                              # the far end, lit
+        for fx in (x0 - 1, x1 + 1):                                   # the far feet, past the sides
+            rect(g, fx, y0 + 2, fx, y0 + 4, '3' if fx < x0 else '2')
+    else:
+        rect(g, x0, 11, x1 - 1, 12, '4')                              # the near end, thick
+        for fx in (x0, x1 - 1):                                       # the near feet
+            rect(g, fx, 13, fx + 1, 15, '3')
+            put(g, fx + 1, 15, '2')
+        rect(g, x0 + 2, 13, x1 - 2, 13, '2')                          # the shadow under the seat
+    return ink(g)                       # the seat runs off the cell at the join, so no outline crosses it
 
 
 def wash_basin():
@@ -1201,6 +1262,12 @@ def sprites():
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
+        (OUT, sprite_text('bath_bench_side_l_top', 16, 16, one(bath_bench_side('l', 'top')))),
+        (OUT, sprite_text('bath_bench_side_l_bottom', 16, 16, one(bath_bench_side('l', 'bottom')))),
+        (OUT, sprite_text('bath_bench_side_r_top', 16, 16, one(bath_bench_side('r', 'top')))),
+        (OUT, sprite_text('bath_bench_side_r_bottom', 16, 16, one(bath_bench_side('r', 'bottom')))),
+        (OUT, sprite_text('bench_side_l', 16, 16, one(bench_side('l', 'wood')))),
+        (OUT, sprite_text('bench_side_r', 16, 16, one(bench_side('r', 'wood')))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
         (OUT, sprite_text('cubbies', 16, 24, one(cubbies()))),
         (OUT, sprite_text('forge_hearth', 16, 48, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
