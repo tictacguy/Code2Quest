@@ -331,8 +331,7 @@ CAST = {
                       'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U', 'p': 'z', 'P': 'X', 'f': 'u', 'F': 'U'},
              'over': [(2, v, px) for v, px in APRON.items()] + [(3, v, px) for v, px in SOOT.items()] + STUBBLE
              + [(2, 'down', rows_at(15, 16, POT)), (2, 'left', rows_at(10, 16, POT)),
-                (2, 'up', rows_at(1, 16, POT)), (1, 'up', rows_at(8, 12, POT)),   # a kettle tied on his back
-                (-1, 'left', rows_at(13, 12, POT))]},
+                (2, 'up', rows_at(1, 16, POT))]},
 }
 
 
@@ -372,7 +371,7 @@ def sprites():
                            {'saffa': 'saffa: the nomad with the goat. Terracotta kerchief over grey hair, an ochre shawl\n'
                                      'over a plum dress, a crook. Walk in four steps, idle breathing.',
                             'ilvo': 'ilvo: the travelling tinker. Mustard bandana, teal shirt, leather apron, sooty hands,\n'
-                                    'a copper pot at his hip and a kettle tied on his back. Walk in four steps, idle breathing.'}[name])
+                                    'a copper pot at his hip. Walk in four steps, idle breathing.'}[name])
         for f in fr:
             if f.startswith('left_'):
                 text += f'frame right_{f[5:]} = mirror {f}\n'
