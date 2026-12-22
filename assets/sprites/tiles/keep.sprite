@@ -2020,6 +2020,27 @@ frame base
 .mSnnnUnnnUnnUm.
 .mSnnnUnnnUnnUm.
 
+# The long table, north-south: its mid. From tools/art/keep.py.
+sprite keep_table_mid_d
+size 16 16
+frame base
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnRnLnUnnUm.
+.mSnnRGRGLUnnUm.
+.mSnnnGvGnUnnUm.
+.mSnnvUGnWUnnUm.
+.mSnnnUGnnUnnUm.
+.mSnnnqqNnUnnUm.
+.mSnnnqqNnUnnUm.
+.mSnnnqNNnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+.mSnnnUnnnUnnUm.
+
 # The long table, north-south: its foot. From tools/art/keep.py.
 sprite keep_table_foot
 size 16 16
@@ -2440,6 +2461,80 @@ frame base
 .muRRRRRRRRRrm..
 .muRrmrrrmmrrum.
 
+# A pillar of the hall, dark timber on a stone foot. From tools/art/keep.py.
+sprite keep_pillar
+size 16 32
+frame base
+..mZZnnnnnnnnm..
+.mUUUUUUUUUUUUm.
+.mUUUUUUUUUUUUm.
+..muuuuuuuuuum..
+..mUunUUUuuuum..
+...mUnUUUuuum...
+....mnUUUuum....
+....mnUUUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUUUuum....
+....mnUUUuum....
+....mnUUUuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUUuum....
+....mnUuuuum....
+....mnUmuuum....
+....mnUUUuum....
+...mnnUUUUuum...
+...muuuuuuuum...
+..m4444444443m..
+..m4333323332m..
+..m4333323332m..
+..m2222222222m..
+..m4323333332m..
+..m1111111112m..
+
+# The same pillar, another grain. From tools/art/keep.py.
+sprite keep_pillar_b
+size 16 32
+frame base
+..mZZnnnnnnnnm..
+.mUUUUUUUUUUUUm.
+.mUUUUUUUUUUUUm.
+..muuuuuuuuuum..
+..mUunUUUuuuum..
+...mUnUUUuuum...
+....mnUUUuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUuuum....
+....mnUUmuum....
+....mnUUUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUuUuum....
+....mnUUUuum....
+....mnUUUuum....
+....mnUUUuum....
+....mnUUUuum....
+...mnnUUUUuum...
+...muuuuuuuum...
+..m4444444443m..
+..m4333323332m..
+..m4333323332m..
+..m2222222222m..
+..m4323333332m..
+..m1111111112m..
+
 # A board of keys on a face. From tools/art/keep.py.
 sprite keep_keys
 size 16 16
@@ -2674,76 +2769,606 @@ UUUUUuUUuum.....
 UUUUUuUUuum.....
 UUUUUuUUuum.....
 
-# A pillar of the hall, dark timber on a stone foot. From tools/art/keep.py.
-sprite keep_pillar
-size 16 32
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_nw
+size 16 16
 frame base
-..mZZnnnnnnnnm..
-.mUUUUUUUUUUUUm.
-.mUUUUUUUUUUUUm.
-..muuuuuuuuuum..
-..mUunUUUuuuum..
-...mUnUUUuuum...
-....mnUUUuum....
-....mnUUUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUUUuum....
-....mnUUUuum....
-....mnUUUuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUUuum....
-....mnUuuuum....
-....mnUmuuum....
-....mnUUUuum....
-...mnnUUUUuum...
-...muuuuuuuum...
-..m4444444443m..
-..m4333323332m..
-..m4333323332m..
-..m2222222222m..
-..m4323333332m..
-..m1111111112m..
+..w.w.w.w.w.w.w.
+yyyyyyyyyyyyyyyy
+.rrrrrrrrrrrrrrr
+.rttTtttTtttTttt
+.rTtttTtttTtttTt
+.rttYYYYYYYYYYYY
+.rtTYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rTtYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRYYRRRR
+.rTtYRRRRRyyRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
 
-# The same pillar, another grain. From tools/art/keep.py.
-sprite keep_pillar_b
-size 16 32
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_n
+size 16 16
 frame base
-..mZZnnnnnnnnm..
-.mUUUUUUUUUUUUm.
-.mUUUUUUUUUUUUm.
-..muuuuuuuuuum..
-..mUunUUUuuuum..
-...mUnUUUuuum...
-....mnUUUuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUuuum....
-....mnUUmuum....
-....mnUUUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUuUuum....
-....mnUUUuum....
-....mnUUUuum....
-....mnUUUuum....
-....mnUUUuum....
-...mnnUUUUuum...
-...muuuuuuuum...
-..m4444444443m..
-..m4333323332m..
-..m4333323332m..
-..m2222222222m..
-..m4323333332m..
-..m1111111112m..
+w.w.w.w.w.w.w.w.
+yyyyyyyyyyyyyyyy
+rrrrrrrrrrrrrrrr
+TtttTtttTtttTttt
+ttTtttTtttTtttTt
+YYYYYYYYYYYYYYYY
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRYYRRRRRRYYRRRR
+RRyyRRRRRRyyRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_ne
+size 16 16
+frame base
+w.w.w.w.w.w.w.w.
+yyyyyyyyyyyyyyyy
+rrrrrrrrrrrrrrr.
+TtttTtttTtttTtr.
+ttTtttTtttTttTr.
+YYYYYYYYYYYYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRYYRRRRRRYYttr.
+RRyyRRRRRRyYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRRRRRRYttr.
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_w
+size 16 16
+frame base
+.rTtYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRYYRRRRRRYY
+.rTtYRyyRRRRRRyy
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rTtYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRYYRRRR
+.rTtYRRRRRyyRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_c
+size 16 16
+frame base
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRYYRRRRRRYY
+RRRRRRyyRRRRRRyy
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRYYRRRRRRYYRRRR
+RRyyRRRRRRyyRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_e
+size 16 16
+frame base
+RRRRRRRRRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRYYRRRYttr.
+RRRRRRyyRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRYYRRRRRRYYttr.
+RRyyRRRRRRyYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRRRRRRYttr.
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_sw
+size 16 16
+frame base
+.rTtYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRYYRRRRRRYY
+.rTtYRyyRRRRRRyy
+.rttYRRRRRRRRRRR
+.rtTYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rTtYRRRRRRRRRRR
+.rttYRRRRRRRRRRR
+.rtTYYYYYYYYYYYY
+.rttttTtttTtttTt
+.rTtTtttTtttTttt
+.rrrrrrrrrrrrrrr
+yyyyyyyyyyyyyyyy
+..w.w.w.w.w.w.w.
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_s
+size 16 16
+frame base
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRYYRRRRRRYY
+RRRRRRyyRRRRRRyy
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+RRRRRRRRRRRRRRRR
+YYYYYYYYYYYYYYYY
+ttTtttTtttTtttTt
+TtttTtttTtttTttt
+rrrrrrrrrrrrrrrr
+yyyyyyyyyyyyyyyy
+w.w.w.w.w.w.w.w.
+
+# The long red rug from the door to the dais. From tools/art/keep.py.
+sprite keep_runner_se
+size 16 16
+frame base
+RRRRRRRRRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRYYRRRYttr.
+RRRRRRyyRRRYtTr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYTtr.
+RRRRRRRRRRRYttr.
+RRRRRRRRRRRYtTr.
+RRRRRRRRRRRYttr.
+YYYYYYYYYYYYTtr.
+ttTtttTtttTtttr.
+TtttTtttTtttTTr.
+rrrrrrrrrrrrrrr.
+yyyyyyyyyyyyyyyy
+w.w.w.w.w.w.w.w.
+
+# An ochre rug for a hearth. From tools/art/keep.py.
+sprite keep_rug_hearth_l
+size 16 16
+frame base
+................
+..yyyyyyyyyyyyyy
+WwyrrrRrrrRrrrRr
+..yrrRrrrRrrrRrr
+WwyrRRRRRRRRRRRR
+..yRrRYYYYYYYYYY
+WwyrrRYYyYYyYYyY
+..yrrRYYRYRRYRRY
+WwyrRRYYYYYYYYYY
+..yRrRyYYyYYyYYy
+WwyrrRYYYYYYYYYY
+..yrrRRRRRRRRRRR
+WwyrRrrrRrrrRrrr
+..yRrrrRrrrRrrrR
+Wwyyyyyyyyyyyyyy
+................
+
+# An ochre rug for a hearth. From tools/art/keep.py.
+sprite keep_rug_hearth_r
+size 16 16
+frame base
+................
+yyyyyyyyyyyyyy..
+rrRrrrRrrrRrrywW
+rRrrrRrrrRrrry..
+RRRRRRRRRRRrRywW
+YYYYYYYYYYRRry..
+YyYYyYYyYYRrrywW
+RRYRRYRRYYRrry..
+YYYYYYYYYYRrRywW
+YYyYYyYYyYRRry..
+YYYYYYYYYYRrrywW
+RRRRRRRRRRRrry..
+RrrrRrrrRrrrRywW
+rrrRrrrRrrrRry..
+yyyyyyyyyyyyyywW
+................
+
+# A dark red rug for the study. From tools/art/keep.py.
+sprite keep_rug_study_l
+size 16 16
+frame base
+................
+..uuuuuuuuuuuuuu
+WwutYYttYYttYYtt
+..utYYttYYttYYtt
+WwuYttYYttYYttYY
+..uYttrrrrrrrrrr
+WwutYYrrRrrRrrRr
+..utYYrtYYttYYtt
+WwuYttrTTTTTTTTT
+..uYttRYttYYttYY
+WwutYYrrrrrrrrrr
+..utYYttYYttYYtt
+WwuYttYYttYYttYY
+..uYttYYttYYttYY
+Wwuuuuuuuuuuuuuu
+................
+
+# A dark red rug for the study. From tools/art/keep.py.
+sprite keep_rug_study_r
+size 16 16
+frame base
+................
+uuuuuuuuuuuuuu..
+YYttYYttYYttYuwW
+YYttYYttYYttYu..
+ttYYttYYttYYtuwW
+rrrrrrrrrrYYtu..
+rRrrRrrRrrttYuwW
+YYttYYttYrttYu..
+TTTTTTTTTrYYtuwW
+ttYYttYYtrYYtu..
+rrrrrrrrrrttYuwW
+YYttYYttYYttYu..
+ttYYttYYttYYtuwW
+ttYYttYYttYYtu..
+uuuuuuuuuuuuuuwW
+................
+
+# A teal rug for the family's room. From tools/art/keep.py.
+sprite keep_rug_teal_nw
+size 16 16
+frame base
+..W.W.W.W.W.W.W.
+..w.w.w.w.w.w.w.
+.aaaaaaaaaaaaaaa
+.aRRRYRRRYRRRYRR
+.aRRYRRRYRRRYRRR
+.aRYYYYYYYYYYYYY
+.aYRYttttttttttt
+.aRRYttttttttttt
+.aRRYYttttttYYtt
+.aRYYyttttttyytt
+.aYRYttttttttttt
+.aRRYttttttttttt
+.aRRYttttttttttt
+.aRYYttttttttttt
+.aYRYtttYYtttttt
+.aRRYtttyytttttt
+
+# A teal rug for the family's room. From tools/art/keep.py.
+sprite keep_rug_teal_ne
+size 16 16
+frame base
+W.W.W.W.W.W.W.W.
+w.w.w.w.w.w.w.w.
+aaaaaaaaaaaaaaa.
+RYRRRYRRRYRRRYa.
+YRRRYRRRYRRRYRa.
+YYYYYYYYYYYYRRa.
+tttttttttttYRRa.
+tttttttttttYRYa.
+ttttYYtttttYYRa.
+ttttyytttttYRRa.
+tttttttttttYRRa.
+tttttttttttYRYa.
+tttttttttttYYRa.
+tttttttttttYRRa.
+YYttttttYYtYRRa.
+yyttttttyytYRYa.
+
+# A teal rug for the family's room. From tools/art/keep.py.
+sprite keep_rug_teal_sw
+size 16 16
+frame base
+.aRRYttttttttttt
+.aRYYttttttttttt
+.aYRYttttttttttt
+.aRRYttttttttttt
+.aRRYYttttttYYtt
+.aRYYyttttttyytt
+.aYRYttttttttttt
+.aRRYttttttttttt
+.aRRYttttttttttt
+.aRYYttttttttttt
+.aYRYYYYYYYYYYYY
+.aRRRYRRRYRRRYRR
+.aRRYRRRYRRRYRRR
+.aaaaaaaaaaaaaaa
+..w.w.w.w.w.w.w.
+..W.W.W.W.W.W.W.
+
+# A teal rug for the family's room. From tools/art/keep.py.
+sprite keep_rug_teal_se
+size 16 16
+frame base
+tttttttttttYYRa.
+tttttttttttYRRa.
+tttttttttttYRRa.
+tttttttttttYRYa.
+ttttYYtttttYYRa.
+ttttyytttttYRRa.
+tttttttttttYRRa.
+tttttttttttYRYa.
+tttttttttttYYRa.
+tttttttttttYRRa.
+YYYYYYYYYYYYRRa.
+RYRRRYRRRYRRRYa.
+YRRRYRRRYRRRYRa.
+aaaaaaaaaaaaaaa.
+w.w.w.w.w.w.w.w.
+W.W.W.W.W.W.W.W.
+
+# A standard of Reedholm on a face. From tools/art/keep.py.
+sprite keep_standard_a
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mnUUUUUUUUUUUUum
+.mmffffffffffmm.
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+..mfRRRRYYYYym..
+...mRRRRyyyym...
+....mRRRYYYm....
+.....mmYymm.....
+......mLm.......
+
+# A standard of Reedholm on a face. From tools/art/keep.py.
+sprite keep_standard_b
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mnUUUUUUUUUUUUum
+.mmffffffffffmm.
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+..mfttttRRRRrm..
+...mttttrrrrm...
+....mtttRRRm....
+.....mmYymm.....
+......mLm.......
+
+# A hanging of the lake, three cells. From tools/art/keep.py.
+sprite keep_tapestry_l
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+nUUUUUUUUUUUUUUU
+mmrrrrrrrrrrrrrr
+.mrYYYYYYYYYYYYY
+.mrYCCCCCCCCCCCC
+.mrYcccccccccccc
+.mrYUcUccccccccc
+.mrYhGhGGGGGGGGG
+.mrYhahaaaaaaaaa
+.mrYGaGaaaaaaaaa
+.mrYGDGtttttDttt
+.mrYGtGttttttttt
+.mrYGtGttttttDtt
+.mrYYYYYYYYYYYYY
+.mrrrrrrrrrrrrrr
+..mrmrmrmrmrmrmr
+
+# A hanging of the lake, three cells. From tools/art/keep.py.
+sprite keep_tapestry_c
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+UUUUUUUUUUUUUUUU
+rrrrrrrrrrrrrrrr
+YYYYYYYYYYYYYYYY
+CCCCCCCWCCCCCCCC
+cccccccWWccccccc
+cccccccWWWcccccc
+GGcccccWccccccGG
+aaaaUUUUUUUaaaaa
+aaaaauuuuuaaaaaa
+tttDttttttDttttt
+tttttttttttttttt
+ttttDttttttDtttt
+YYYYYYYYYYYYYYYY
+rrrrrrrrrrrrrrrr
+mrmrmrmrmrmrmrmr
+
+# A hanging of the lake, three cells. From tools/art/keep.py.
+sprite keep_tapestry_r
+size 16 16
+frame base
+mmmmmmmmmmmmmmmm
+UUUUUUUUUUUUUUUu
+rrrrrrrrrrrrrrmm
+YYYYYYYYYYYYYrm.
+CCCCCCCCCCCCYrm.
+ccccccccccccYrm.
+cccccccccUcUYrm.
+GGGGGGGGGhGhYrm.
+aaaaaaaaahahYrm.
+aaaaaaaaaGaGYrm.
+tDttttttDGtGYrm.
+tttttttttGtGYrm.
+ttDttttttGtGYrm.
+YYYYYYYYYYYYYrm.
+rrrrrrrrrrrrrrm.
+mrmrmrmrmrmrmrm.
+
+# Three painted shields on a rail, on a face. From tools/art/keep.py.
+sprite keep_shields
+size 16 16
+frame base
+................
+................
+mmmmmmmmmmmmmmmm
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+m433334333343333
+m4RRR34ttt34YYY3
+m4YYY34fff34rrr3
+m4RRR34ttt34YYY3
+m4RRR34ttt34YYY3
+.m3R3mm3t3mm3Y3m
+..m3m..m3m..m3m.
+...m....m....m..
+................
+................
+................
+
+# A stag's antlers on an oak plaque, on a face. From tools/art/keep.py.
+sprite keep_antlers
+size 16 16
+frame base
+.m.m........m.m.
+mfmfm......memem
+mfmEmm....mmEmem
+.mfmmfm..memmem.
+..mfmEm..mEmem..
+...mfm....mem...
+....mfmm.mem....
+.....mffmem.....
+.....mUUUUm.....
+....mUnUUUum....
+....mUUUUUum....
+.....muuuum.....
+......mmmm......
+................
+................
+................
+
+# The map of the lake, on a face. From tools/art/keep.py.
+sprite keep_lakemap_l
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmmm
+mUUUUUUUUUUUUUUU
+.mfffffEffffffAf
+.mfffEfffaaaafAa
+.mfEfffaaAAAAaAA
+.mffffaAAddddAAA
+.mfffaAAdddddddd
+.mfffaAddddddhhd
+.mfffaAAdddddddd
+.mffffaAAdddAAAA
+.mffERfaAAAafaaA
+.mEfRRrfaaaffffa
+.mfffffffffffEff
+muuuuuuuuuuuuuuu
+.mmmmmmmmmmmmmmm
+
+# The map of the lake, on a face. From tools/art/keep.py.
+sprite keep_lakemap_r
+size 16 16
+frame base
+................
+mmmmmmmmmmmmmmm.
+UUUUUUUUUUUUUUUm
+ffffEfffffffffm.
+aaEfffffffffffm.
+AAaafffffhffhEm.
+ddAAafffGGGGGGm.
+dddAAafffEffffm.
+ddddAafEffhfffm.
+ddAAaEfffGGGffm.
+AAAaffffffffffm.
+AAafffffffffffm.
+aaffffffffffEfm.
+ffffffffffEfffm.
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmmmm.
+
+# A plant in a pot. From tools/art/keep.py.
+sprite keep_plant_a
+size 16 24
+frame base
+......m..mm.....
+.....mhmmhhm....
+....mhhhhhhmm...
+...mhhhhHGGGgm..
+..mhhhHhGGGGGm..
+..mhHhhGGGGhGmm.
+.mHhhhGGGhGGgGGm
+.mhhhGGhGGGGGGhm
+mhhhGhGGGGGGhGm.
+mhhhGGGGGGhgggm.
+mHmGGGGGhGGgggm.
+.mmGGGhGGGGggm..
+..mghGGGGgGgm...
+...mmgGGghGm....
+.....mGUuGm.....
+...mmmmUummmm...
+..m4444444444m..
+...m43333332m...
+...m43333332m...
+....m433332m....
+....m433332m....
+....m433332m....
+...m44333322m...
+...m22222222m...
+
+# A plant in a pot. From tools/art/keep.py.
+sprite keep_plant_b
+size 16 24
+frame base
+................
+.......m..m.....
+......mhmmhm....
+...m.mhhhhGmm...
+..mhmhhhhGGGgm..
+.mhhhhhhvGGgGm..
+.mhhhh6GGGgGGGm.
+..mhvhGGGgGGGgm.
+..mhhGGGgGGvgGm.
+.mhhGGGgG6GgGm..
+.mhGGGgvGGgggm..
+.mGGG6GGGgGgggm.
+..mGgGGGgGGgggm.
+..mgGGGgGGvmgm..
+...mmGgG6Gmgm...
+...mmgmUummmm...
+..mTTTTTTTTTTm..
+...mtTtttttam...
+...mtTtttttam...
+...mtTtttttam...
+....mtTtttam....
+....mtTtttam....
+....maaaaaam....
+.....mmmmmm.....
