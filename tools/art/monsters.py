@@ -518,7 +518,7 @@ def barkstag(dy, act):
         c.line(mid[0], mid[1], tine[0], tine[1], 'U')
         c.line(end[0], end[1], out[0], out[1], 'U')
         c.line(end[0], end[1], end[0] + s, end[1] - 2, 'U')
-        for lx, ly, r in ((tine[0], tine[1] - 1, 2.6), (end[0] + s, end[1] - 3, 3.0), (out[0] + s, out[1] - 1, 2.4)):
+        for lx, ly, r in ((tine[0], tine[1], 2.6), (end[0] + s, end[1] - 2, 3.0), (out[0] + s, out[1] - 1, 2.4)):
             c.ellipse(lx + .5, ly + .5, r, r * .7, LEAF, bias=.2)           # a clump of leaves
             c.ellipse(lx + .5 - s * r * .6, ly + 1.5, r * .6, r * .45, LEAF, bias=-.1)
     return c
