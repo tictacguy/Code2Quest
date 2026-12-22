@@ -5,8 +5,9 @@ use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::render::Art;
 
-/// The longest a walk over the water may run straight, in tiles.
-const LONGEST_STRAIGHT: i32 = 4;
+/// The longest a walk over the water may run straight, in tiles: four straight planks and the
+/// corner, the junction or the end where it turns or stops, which reads in the same line.
+const LONGEST_STRAIGHT: i32 = 5;
 
 #[test]
 fn the_walks_over_the_water_never_run_straight_for_long() {
