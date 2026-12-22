@@ -491,7 +491,7 @@ def stilt_house_tall(night=False):
         put(g, x, 66, 'U'); put(g, x, 67, 'u')
     for x in (5, W - 7):                                           # corner posts
         post(g, x, 50, floor + 1)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 9, 73, 6, 7, night, panes=1, shutters=None)
     window(g, 33, 73, 6, 7, night, panes=1)
     window(g, 19, 55, 10, 8, night, shutters=('t', 'Q'))
@@ -527,12 +527,12 @@ def stilt_house_low(night=False):
     W, H = 48, 96
     g = grid(W, H)
     floor = H - 20
-    stilt_body(g, W, H, floor, 50, (3, 13, 32, 42), seed=6)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    stilt_body(g, W, H, floor, 45, (3, 13, 32, 42), seed=6)        # eaves high enough for the door
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 8, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
     window(g, 34, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
-    underside(g, 6, W - 7, 51, 4)
-    roof3d(g, 1, W - 2, 12, 50, 'thatch', hip=12, seed=45)
+    underside(g, 6, W - 7, 46, 4)
+    roof3d(g, 1, W - 2, 12, 45, 'thatch', hip=12, seed=45)
     for y in range(4, 22):                                          # a pipe chimney, iron
         put(g, 34, y, '3'); put(g, 35, y, '2'); put(g, 36, y, '1')
     for x in range(33, 38):
@@ -548,7 +548,7 @@ def stilt_house_long(night=False):
     g = grid(W, H)
     floor = H - 20
     stilt_body(g, W, H, floor, 52, (3, 16, 29, 50, 63, 76), seed=8)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     for wx in (12, 58):
         window(g, wx, 60, 8, 7, night, shutters=('t', 'Q'))
     for nx in (24, 49):                                              # nets hung on the wall
