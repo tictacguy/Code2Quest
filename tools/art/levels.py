@@ -193,6 +193,11 @@ def slopes(out, under, hh, curves):
                 if (top, end) != ('v', 'd'):                          # rising from a side, its rim keeps in its cell
                     spill(ix, y - 1, c, d, b + 'in_a')
                 spill(ix, y, c, d, b + 'in_b')
+        for (x, y), t in list(out.items()):                           # a steep one running down into a side:
+            if t.startswith(sk + d + 'v') and t.endswith('v_mid'):    # the side's cells beside its face
+                for py, part in ((y, 'in_mid'), (y + 1, 'in_low')):
+                    if is_(x - dx, py, sk + side):
+                        out[(x - dx, py)] = t[:-3] + part
 
 
 def problems(heights):

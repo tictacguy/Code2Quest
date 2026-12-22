@@ -5474,6 +5474,94 @@ color = "stone-2"
 layer = "object"
 shadow = false
 
+[[tile]]
+id = "scarp_rock_swvvv_in_mid"
+sprite = "scarp_rock_swvvv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_in_low"
+sprite = "scarp_rock_swvvv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_mid"
+sprite = "scarp_rock_swvdv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_low"
+sprite = "scarp_rock_swvdv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_mid"
+sprite = "scarp_rock_sevvv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_low"
+sprite = "scarp_rock_sevvv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_mid"
+sprite = "scarp_rock_sevdv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_low"
+sprite = "scarp_rock_sevdv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
 # The nomad merchants (tools/art/nomads.py). `ow_nomad_tent` is not written in any map: the engine
 # stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
 # `nomad_tent` is drawn whole and stood on its door cell like the boathouse, `block` on the other

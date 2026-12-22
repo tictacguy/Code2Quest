@@ -38,20 +38,20 @@ grid = '''
 ~~~/~~~~~~ssss..&&&&&&&&&ss~~~~~~~~~sssAs.::.Y7nnnnw..f.:!rrrrrrT$539~~~~~~~
 ~~~~~~~~~sss..QNY&&&&&&&&Yss~~~~~ssssCss...:.71....wh...:.??????:!2.e~~~~~~~
 ~~~~~~~~ss..YQIFNP&&&&&PY.CsssssAssB....&&.:71.....*m<..:::::::::.h}39~~/~~~
-~~~~~~~~ss&YQI.YFNY&&&P....ssssss&&&&&&&&&.:w......$v*m.:<hhhh.....>l@~~~~~~
-~~~~~~~~As&QI.fGfE(&&&....;.C..&&&&&&&&&&&.:*m.....!r$vvT4.........6v5~~~~~~
-~~~~~~~~ssYi.....FNY&Y...;O.;..Y&&&&&&&&&&.:$w......?!rrT8p.......tyr`~~~~~~
-~~~~~~~~ssQIb}....E(&..;OOOOO...&&&&&&&&&&.:!*m.......??:D*m.....l@J?39~~~~~
-~~~~~~~sssi.....}KV&&..;OOOOOO;.&&&&&&&&&&.:.$*m.::::::::L$S#...%'5,.l@~~~~~
-~~~~~~sss&dM}...KVU&&..;OOOOO...&&&&&&&&&&.:.!$*m:.....<..!-[vvv]^2..e5~~~~~
-~~~~~~ss.YadM..KVU&&&&..;OOO;..&&&&&&&YYPY.:.Y!$vTvvvvv\ΓΔ.ΘΛrrrΞΠ...e2~~~~~
-~~~~~~ss..YaRRZRUYPYYP...;;;...YYPYYPY....s:sss!rTrrrrrΣΦΨΩ.?????....e~~~~~~
-~~~~~~~ss..&??:?.............f.........:::::::::::::){{βγδζ..........e~/~~~~
-~~~~~~~gss....::::::::::::::::::::::::::sssssssssssjss~~~ηw..........6~~~~~~
-~~~~~~~~ssBY....:..............f:......sss~~~~~~~~~os~~~~θ4.........ty~~~~~~
-~~~~~~~~~ss.Y...:.&&&&&&&&&&&P..:.&...;;ssAA~~~~~~~o~~~~~~8p.......l@J~~~~~~
-~~~~~~~~~~qssP&.:.&&&&&&&&&&&...:.P...OOOssss~~~~~~x~~~~~~D*m.....l@5,~~~~~~
-~~~~~~~~~~~sss&.:.&&&&&&&&&&&..k:....OOOOOssss~~~~~o~~~~~~L$S#...%'52~~~~/~~
+~~~~~~~~ss&YQI.YFNY&&&P....ssssss&&&&&&&&&.:w......$v*m.:<hhhh......l@~~~~~~
+~~~~~~~~As&QI.fGfE(&&&....;.C..&&&&&&&&&&&.:*m.....!r$vvT>.........465~~~~~~
+~~~~~~~~ssYi.....FNY&Y...;O.;..Y&&&&&&&&&&.:$w......?!rrT8p........ty`~~~~~~
+~~~~~~~~ssQIb}....E(&..;OOOOO...&&&&&&&&&&.:!*m.......??:D*m......l@J39~~~~~
+~~~~~~~sssi.....}KV&&..;OOOOOO;.&&&&&&&&&&.:.$*m.::::::::L$S#....%'5,l@~~~~~
+~~~~~~sss&dM}...KVU&&..;OOOOO...&&&&&&&&&&.:.!$*m:.....<..!-[vvvv]^2.e5~~~~~
+~~~~~~ss.YadM..KVU&&&&..;OOO;..&&&&&&&YYPY.:.Y!$vTvvvvv\ΓΔ.ΘΛrrrrΞΠ.ΣΦ2~~~~~
+~~~~~~ss..YaRRZRUYPYYP...;;;...YYPYYPY....s:sss!rTrrrrrΨΩβγ.??????..δζ~~~~~~
+~~~~~~~ss..&??:?.............f.........:::::::::::::){{ηθλμ.........ξπ~/~~~~
+~~~~~~~gss....::::::::::::::::::::::::::sssssssssssjss~~~σφ.........ψω~~~~~~
+~~~~~~~~ssBY....:..............f:......sss~~~~~~~~~os~~~~§>.........¶~~~~~~~
+~~~~~~~~~ss.Y...:.&&&&&&&&&&&P..:.&...;;ssAA~~~~~~~o~~~~~~8p.......¤±~~~~~~~
+~~~~~~~~~~qssP&.:.&&&&&&&&&&&...:.P...OOOssss~~~~~~x~~~~~~D*m.....l@÷~~~~~~~
+~~~~~~~~~~~sss&.:.&&&&&&&&&&&..k:....OOOOOssss~~~~~o~~~~~~L$S#...%'5°~~~~/~~
 ~~~~~~~~~~~ss.&.:.&&&&&&&&&&&...:...;OOOOOO.ssss~~~z~~ssss~!-[vvv]^2~~~~~~~~
 ~~~~~~~~~~~ss.&.:.&&&&&YYP&&&&..:....OOOOO;...CsssssAssssss~ΘΛrrrΞΠ~~~~~~~~~
 ~~~~~~~~~~ss&&&.:.&&&&&...&&&&&.::....OO;;..&&&ssssssssssss~~{{{{{~~~~~~~~~~
@@ -87,7 +87,7 @@ grid = '''
 ")" = "scarp_shade_sand"
 "*" = "scarp_rock_sw_rim"
 "+" = "lighthouse_door"
-"," = "scarp_rock_sevvd_low"
+"," = "scarp_rock_sevdd_low"
 "-" = "scarp_rock_sw2dh_mid_a"
 "." = "grass"
 "/" = "sea_rock"
@@ -95,9 +95,9 @@ grid = '''
 "1" = "scarp_rock_in_nw"
 "2" = "scarp_rock_se_low"
 "3" = "scarp_rock_in_ne"
-"4" = "scarp_rock_swvvd_a"
+"4" = "scarp_rock_sevdd_in_a"
 "5" = "scarp_rock_se_mid"
-"6" = "scarp_rock_sevvd_a"
+"6" = "scarp_rock_sevdd_a"
 "7" = "scarp_rock_nw"
 "8" = "scarp_rock_swvvd_b"
 "9" = "scarp_rock_ne"
@@ -105,7 +105,7 @@ grid = '''
 ";" = "reeds"
 "<" = "scarp_rock_in_sw_lip"
 "=" = "slipway"
-">" = "scarp_rock_in_se_lip"
+">" = "scarp_rock_swvvd_a"
 "?" = "scarp_shade"
 "@" = "scarp_rock_se_rim"
 "A" = "beach_rock"
@@ -117,7 +117,7 @@ grid = '''
 "G" = "grave_gramps"
 "H" = "boathouse"
 "I" = "scarp_earth_in_nw"
-"J" = "scarp_rock_sevvd_mid"
+"J" = "scarp_rock_sevdd_mid"
 "K" = "scarp_earth_in_se_rim"
 "L" = "scarp_rock_swvvd_low"
 "M" = "scarp_earth_in_sw_rim"
@@ -159,33 +159,47 @@ grid = '''
 "q" = "crab"
 "r" = "scarp_rock_s_low"
 "s" = "sand"
-"t" = "scarp_rock_sevvd_in_b"
+"t" = "scarp_rock_sevdd_in_b"
 "u" = "washing"
 "v" = "scarp_rock_s_tall"
 "w" = "scarp_rock_w"
 "x" = "dock_old_gap"
-"y" = "scarp_rock_sevvd_b"
+"y" = "scarp_rock_sevdd_b"
 "z" = "dock_old_end"
 "{" = "scarp_surf"
 "|" = "slipway_water"
 "}" = "sea_pinks"
 "~" = "water"
+"¤" = "scarp_rock_sevvd_in_b"
+"§" = "scarp_rock_swvdv_low"
+"°" = "scarp_rock_sevvd_low"
+"±" = "scarp_rock_sevvd_b"
+"¶" = "scarp_rock_sevvd_a"
+"÷" = "scarp_rock_sevvd_mid"
 "Γ" = "scarp_rock_sw2hd_in_rim"
 "Δ" = "scarp_rock_sw2hd_in_end"
 "Θ" = "scarp_rock_sw2dh_low_a"
 "Λ" = "scarp_rock_sw2dh_low_b"
 "Ξ" = "scarp_rock_se2dh_low_b"
 "Π" = "scarp_rock_se2dh_low_a"
-"Σ" = "scarp_rock_sw2hd_mid_a"
-"Φ" = "scarp_rock_sw2hd_mid_b"
-"Ψ" = "scarp_rock_swvdv_a"
-"Ω" = "scarp_rock_swvdv_in_a"
-"β" = "scarp_rock_sw2hd_low_a"
-"γ" = "scarp_rock_sw2hd_low_b"
-"δ" = "scarp_rock_swvdv_b"
-"ζ" = "scarp_rock_swvdv_in_b"
-"η" = "scarp_rock_swvdv_mid"
-"θ" = "scarp_rock_swvdv_low"
+"Σ" = "scarp_rock_sevvv_in_a"
+"Φ" = "scarp_rock_sevvv_a"
+"Ψ" = "scarp_rock_sw2hd_mid_a"
+"Ω" = "scarp_rock_sw2hd_mid_b"
+"β" = "scarp_rock_swvdv_a"
+"γ" = "scarp_rock_swvdv_in_a"
+"δ" = "scarp_rock_sevvv_in_b"
+"ζ" = "scarp_rock_sevvv_b"
+"η" = "scarp_rock_sw2hd_low_a"
+"θ" = "scarp_rock_sw2hd_low_b"
+"λ" = "scarp_rock_swvdv_b"
+"μ" = "scarp_rock_swvdv_in_b"
+"ξ" = "scarp_rock_sevvv_in_mid"
+"π" = "scarp_rock_sevvv_mid"
+"σ" = "scarp_rock_swvdv_mid"
+"φ" = "scarp_rock_swvdv_in_mid"
+"ψ" = "scarp_rock_sevvv_in_low"
+"ω" = "scarp_rock_sevvv_low"
 
 [[warps]]
 at = [62, 17]

@@ -505,16 +505,17 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
 SLOPES = {'2': (0.5, 'hd', {'rim': (0, 0), 'in_rim': (1, 0), 'in_end': (2, 0), 'mid_a': (0, 1),
                             'mid_b': (1, 1), 'low_a': (0, 2), 'low_b': (1, 2)}),
           'v': (2.0, 'vd', {'a': (0, 0), 'b': (0, 1), 'in_a': (1, 0), 'in_b': (1, 1), 'mid': (0, 2),
-                            'low': (0, 3)})}
+                            'low': (0, 3), 'in_mid': (1, 2), 'in_low': (1, 3)})}
 SLOPE_ENDS = {'2': ('hh', 'hd', 'dh', 'dd'), 'v': ('vv', 'vd', 'dv', 'dd')}
 
 
 def slope_parts(kind, ends):
     """The pieces of a slope's block that draw anything: a gentle slope lying down into a level
-    edge spills nothing into the next cell, a steep one rising from a side nothing beside its top
+    edge spills nothing into the next cell, a steep one rising from a side nothing beside its top,
+    and only a steep one running down into a side has that side's cells beside its face
     (levels.slopes leaves the same ones out)."""
     return [p for p in SLOPES[kind][2] if not (p == 'in_end' and ends[1] == 'h')
-            and not (p == 'in_a' and ends == 'vd')]
+            and not (p == 'in_a' and ends == 'vd') and not (p in ('in_mid', 'in_low') and ends[1] != 'v')]
 
 
 def bend_curve(m0, m1, span, rise):
@@ -561,6 +562,17 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
             xx = x if side == 'w' else 15 - x
             bx, by = cx * 16 + xx + 0.5, cy * 16 + y + 0.5             # in the block
             along = xx if kind == '2' else y                          # along the edge, in this cell
+            if kind == 'v' and cx == 1 and cy >= 2:                   # beside the face, the side it runs
+                d = xx - (round(abs(wob((y + 0.5) / 16)) * 0.6) if skin == 'rock' else 0)   # into, as a side's rim
+                w_ = width_at(y, 2 if side == 'w' else 3, skin)
+                if 0 <= d < w_:
+                    g[y][x] = band_key(skin, side, d, w_, x, y)
+                elif d == w_:
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
+                elif d < 0:                                           # where its edge bites in, the face beside
+                    g[y][x] = slope_key(skin, side, max(1, min(round(by - Y(15.5)), 32)), int(bx + by) % 64,
+                                        x, y, 32, bend, shift)
+                continue
             if by < span_y and kind == '2' and by < Y(min(bx, 32)) and hang_at(min(bx, 31.5)) >= 1:
                 continue                                              # no rim where the grass hangs over
             if by < span_y:                                           # beside the edge: the rim, across
@@ -582,7 +594,9 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
                 continue
             last = cy == (2 if kind == '2' else 3) or (kind == 'v' and cy == 2 and bx < 8)
             sl = Y(min(span_x, bx + 0.5)) - Y(max(0.0, bx - 0.5))    # where the edge stands upright the face
-            foot = 32 * min(1.0, 3.0 / max(sl, 1e-6)) ** 2            # is seen edge on: it narrows to nothing
+            foot = 32 * min(1.0, 3.0 / max(sl, 1e-6)) ** 2            # is seen edge on: it narrows to nothing,
+            if kind == 'v' and ends[1] == 'v' and cy >= 2:            # but not where it hangs against the side
+                foot = 32.0                                           # it runs into (in_mid, in_low)
             foot += wob((xx + 0.5) / 16) if last and foot > 31 else 0
             if t <= foot:
                 g[y][x] = slope_key(skin, side, max(1, min(round(t), 32)), int(bx + by) % 64,
