@@ -218,6 +218,13 @@ def armour():
 
 
 # ---------- consumables ----------
+def wisp(c, pixels):
+    """Smoke over an outlined icon, put after the outline so it stays thin and light."""
+    for x, y, k in pixels:
+        c.put(x, y, k)
+    return c
+
+
 def flask(liquid, light, dark, cork='n', fire=False):
     top = ['..' + 'Y' + '..', '..' + 'o' + '..'] if fire else []
     rows = top + ['.' + cork * 3 + '.', '.555.', '..W..', '.5W5.',
@@ -251,6 +258,16 @@ def consumables():
                                 '....RoO....', '...RoO.....', '..RRo......', '..RW.......', '.W.........'),
         'homing_thread': art('nnnnnnnnnn', 'uUUUUUUUUu', '.RRoRRRRr.', '.RoRRRRrr.', '.RRRRRrrr.', '.RRRRrrrr.',
                              'nnnnnnnnnn', 'uUUUUUUUUu', '.........R', '........R.'),
+        # repellents: a twig of bitter wood smouldering, ash from a hearth in a clay bowl, a dark oil
+        'bittersmoke': wisp(art('............', '............', '............', '............', '............',
+                                '............', '............', '.........YO.', '.......nnoR.', '.....nnUUr..',
+                                '...nnUU.....', '.nnUU.......', 'UU..........'),
+                            [(11, 7, '4'), (11, 6, '4'), (12, 5, '5'), (12, 4, '5'), (11, 3, '5'), (11, 2, '4'),
+                             (12, 1, '4'), (13, 0, '3')]),
+        'hearth_ash': art('.....55.....', '...554443...', '..5444o4433.', '.5444oO44333', 'sssNNNNNNNNM',
+                          'sNNNNNNNNNMM', '.sNNNNNNNMM.', '..sNNNNNMM..', '...MMMMMM...'),
+        'warding_oil': art('...RRRR...', '...rRrr...', '....5W....', '....5W....', '...55W5...', '..5lWbb5..',
+                           '.5lcbbbb5.', '.5cbbbbb5.', '.5lbbbbb5.', '.5bbbbbF5.', '..5bbFF5..', '...5555...'),
     }
 
 
