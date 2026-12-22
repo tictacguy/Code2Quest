@@ -861,21 +861,81 @@ def keep_pots():
 
 
 def keep_cot():
-    """A guard's cot, head to the north: two poles with canvas laced between them, a straw
-    pillow, a grey blanket thrown over the foot and hanging past it, crossed legs below."""
+    """A guard's cot, head to the north: a dark oak frame on short legs, a cream pillow, a
+    wine-red wool blanket with the sheet turned down over it, a pale band near the foot,
+    its end hanging unevenly over the foot rail."""
     g = grid(16, 16)
-    for y in range(1, 13):
-        put(g, 3, y, 'n'); put(g, 12, y, 'u')                           # the poles
-        for x in range(4, 12):
-            g[y][x] = 'w' if (x + y) % 5 else 'x'                       # the canvas
-    rows_at(g, 5, 2, ['EEEEEE', 'eEEEEe'])                               # the pillow
-    for y in range(8, 14):                                              # the blanket
+    for y in range(1, 14):                                              # the side rails
+        put(g, 2, y, 'U'); put(g, 13, y, 'u')
+    for x in range(2, 14):                                              # the head rail
+        put(g, x, 1, 'U')
+    put(g, 2, 1, 'n'); put(g, 3, 1, 'n'); put(g, 2, 2, 'n')
+    for y in range(2, 6):                                               # the canvas, at the head
         for x in range(3, 13):
-            if y == 13 and x % 3 == 0:
-                continue
-            g[y][x] = 'V' if y == 8 else 'Q' if (x + y) % 4 else 'V'
-    for y in range(13, 16):                                             # the legs, crossed
-        put(g, 4 + (y - 13) * 2, y, 'u'); put(g, 11 - (y - 13) * 2, y, 'u')
+            g[y][x] = 'x'
+    rows_at(g, 4, 2, ['.WWWWWW..', 'WWWwWWWwx', '.xwwwwxx.'])          # the pillow, dented
+    for y in range(5, 15):                                              # the blanket
+        for x in range(3, 13):
+            c = 'R'
+            if y == 5:
+                c = 'w'                                                 # the sheet, turned down
+            elif y == 6:
+                c = 'r'
+            elif y == 11:
+                c = 'N'                                                 # the pale band
+            if x == 12 and y > 5:
+                c = 'r'
+            g[y][x] = c
+    for x in range(3, 13):                                              # the end, over the rail
+        g[15][x] = 'r' if x not in (5, 9, 10) else '.'
+    put(g, 3, 15, 'R')
+    put(g, 2, 14, 'u'); put(g, 2, 15, 'u'); put(g, 13, 15, 'u')         # the legs
+    return ink(g)
+
+
+def keep_pillar(kind=''):
+    """A pillar of the king's hall, 16x32, standing on its cell and rising one cell above: a shaft
+    of the walls' dark timber with a faint grain and a knot, an oak collar on a foot of their grey
+    stone, and at its top a thick oak cap on two curled brackets, where a beam would rest. The soft
+    shadow at its foot is the one every piece of furniture gets. b: the grain and the knot
+    elsewhere."""
+    g = grid(16, 32)
+    for y in range(4, 25):                                              # the shaft
+        for x in range(5, 11):
+            g[y][x] = 'n' if x == 5 else 'u' if x >= 9 else 'U'
+    grain = ((7, 8, 5), (8, 16, 4)) if kind == '' else ((8, 7, 4), (7, 14, 6))
+    for x, y0, n in grain:                                              # the grain, faint
+        for y in range(y0, y0 + n):
+            g[y][x] = 'u'
+    kx, ky = (7, 21) if kind == '' else (8, 11)                         # a knot
+    rows_at(g, kx, ky, ['uu', 'mu'])
+    for y in range(0, 4):                                               # the cap
+        for x in range(2, 14):
+            g[y][x] = 'n' if y == 0 else 'U' if y < 3 else 'u'
+    for x, y in ((2, 0), (13, 0), (2, 3), (13, 3)):
+        g[y][x] = '.'
+    put(g, 3, 0, 'Z'); put(g, 4, 0, 'Z')
+    rows_at(g, 3, 4, ['Uu', '.U'])                                      # the brackets, curled
+    rows_at(g, 11, 4, ['uu', 'u.'])
+    put(g, 4, 6, '.'); put(g, 11, 6, '.')
+    for x in range(4, 12):                                              # the collar
+        g[24][x] = 'n' if x < 6 else 'U' if x < 10 else 'u'
+        g[25][x] = 'u'
+    for y in range(26, 32):                                             # the stone foot
+        for x in range(3, 13):
+            c = '3'
+            if y == 26:
+                c = '4' if x < 12 else '3'
+            elif y == 29:
+                c = '2'                                                 # a course
+            elif y == 31:
+                c = '1'
+            if x == 3 and 26 < y < 31 and y != 29:
+                c = '4'
+            if x == 12 and y > 26:
+                c = '2'
+            g[y][x] = c
+    put(g, 8, 27, '2'); put(g, 8, 28, '2'); put(g, 5, 30, '2')          # the joints
     return ink(g)
 
 
@@ -1156,6 +1216,8 @@ def sprites():
         out.append(one(f'keep_worktable_{part}', [('base', keep_worktable(part))], f"The kitchen's work table, its {part} part."))
     out.append(one('keep_pots', [('base', keep_pots())], 'Pots and ladles on an iron rail, on a face.'))
     out.append(one('keep_cot', [('base', keep_cot())], "A guard's cot."))
+    out.append(one('keep_pillar', [('base', keep_pillar())], 'A pillar of the hall, dark timber on a stone foot.', h=32))
+    out.append(one('keep_pillar_b', [('base', keep_pillar('b'))], 'The same pillar, another grain.', h=32))
     out.append(one('keep_keys', [('base', keep_keys())], 'A board of keys on a face.'))
     out.append(one('keep_strongbox', [('base', keep_strongbox())], "The castellan's strongbox."))
     out.append(one('keep_bed', [('base', keep_bed())], 'A bed of the family with pelts.', h=24))
