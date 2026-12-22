@@ -530,3 +530,105 @@ mp = 6
 description = "New bark grows over the wound, and it is as if it was never there."
 verb = "{user} stands still as new bark closes over its wounds."
 fx = "fx_heal"
+
+# --- The Vale's new creatures
+
+[[skill]]
+id = "dust_veil"
+name = "Dust Veil"
+kind = "inflict"
+target = "all_enemies"
+status = { status = "silence", chance = 0.3, turns = 2 }
+description = "A cloud of grey wing dust that dries the throat."
+verb = "{user} beats its wings and grey dust fills the air..."
+fx = "fx_dark"
+
+[[skill]]
+id = "wing_buffet"
+name = "Wing Buffet"
+kind = "physical"
+target = "enemy"
+power = 0.8
+description = "A soft but heavy blow of the wings."
+verb = "{user} buffets {target} with its wings!"
+
+[[skill]]
+id = "bog_bite"
+name = "Bog Bite"
+kind = "physical"
+target = "enemy"
+power = 1.2
+status = { status = "poison", chance = 0.3 }
+description = "A bite full of black peat water."
+verb = "{user} sinks its peat-black teeth into {target}!"
+
+[[skill]]
+id = "straw_flail"
+name = "Straw Flail"
+kind = "physical"
+target = "enemy"
+power = 0.5
+hits = [2, 3]
+description = "Arms of straw that swing and swing."
+verb = "{user} whirls its straw arms at {target}!"
+
+[[skill]]
+id = "crow_call"
+name = "Crow Call"
+kind = "inflict"
+target = "enemy"
+status = { status = "blind", chance = 0.35, turns = 2 }
+description = "The crow on its shoulder goes for the eyes."
+verb = "{user}'s crow flaps into {target}'s face!"
+
+[[skill]]
+id = "spark_strike"
+name = "Spark Strike"
+kind = "physical"
+target = "enemy"
+element = "fire"
+power = 1.3
+description = "Flint plates struck together throw sparks."
+verb = "{user} grinds its flint back and showers {target} with sparks!"
+fx = "fx_fire"
+
+[[skill]]
+id = "stoop_strike"
+name = "Stoop"
+kind = "physical"
+target = "enemy"
+power = 1.5
+accuracy = 0.85
+crit_bonus = 0.15
+description = "A dive from high above, talons first."
+verb = "{user} folds its wings and drops onto {target}!"
+
+[[skill]]
+id = "updraft"
+name = "Updraft"
+kind = "magical"
+target = "all_enemies"
+element = "wind"
+power = 10
+description = "Wings that pull the wind off the cliffs."
+verb = "{user} beats the cliff wind down on the party!"
+
+[[skill]]
+id = "pot_hurl"
+name = "Pot Hurl"
+kind = "physical"
+target = "all_enemies"
+power = 0.7
+description = "Every pot in reach, thrown at once."
+verb = "{user} hurls pots, pans and a ladle at everyone!"
+
+[[skill]]
+id = "codex_storm"
+name = "Codex Storm"
+kind = "magical"
+target = "all_enemies"
+element = "light"
+power = 14
+description = "Every written word in the hall lights up and strikes."
+verb = "The words on every tablet blaze up around {user}!"
+fx = "fx_light"

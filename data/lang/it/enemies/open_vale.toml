@@ -47,3 +47,27 @@ species = "Bestia"
 habitat = "La strada per il Bosco Cavo, col buio"
 diet = "Muschio, corteccia, chiaro di luna, si dice"
 description = "Un cervo con le corna diventate rami vivi e il pelo diventato corteccia. I cervi di corteccia escono dal Bosco Cavo di notte e restano immobili al suo margine, come a fare la guardia all'ingresso."
+
+[[enemy]]
+id = "peat_hound"
+name = "Segugio di torba"
+species = "Bestia"
+habitat = "La palude del mulino e la strada per il Bosco Cavo, di notte"
+diet = "Quello che cade nella palude"
+description = "Un cane di torba bagnata, con radici che gli crescono sui fianchi e occhi verdi che brillano al buio. Nella palude dicono che sia la palude stessa, uscita a camminare."
+
+[[enemy]]
+id = "flintback"
+name = "Dorsoselce"
+species = "Bestia"
+habitat = "Le colline del sud e la brughiera, al sole"
+diet = "Scarabei, e il calore delle pietre"
+description = "Un grosso lucertolone corazzato di placche di selce che fanno scintille quando si muove. Nei giorni secchi può dare fuoco alla brughiera solo passandoci."
+
+[[enemy]]
+id = "cliffkite"
+name = "Nibbio delle rupi"
+species = "Uccello"
+habitat = "Il pascolo alto e le rupi sopra di esso"
+diet = "Lepri, agnelli, qualche cappello"
+description = "Un rapace rosso ruggine con la coda biforcuta, che cavalca il vento delle rupi. Sul pascolo alto i pastori tengono sempre un occhio al cielo."
