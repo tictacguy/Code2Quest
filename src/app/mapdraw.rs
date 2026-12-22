@@ -221,6 +221,9 @@ impl<'a> Painter<'a> {
         ty: i32,
     ) -> &'s crate::render::sprite::Frame {
         if let Some(a) = anim {
+            if a.wind && !self.field.wind {
+                return &sp.frames[a.still()];
+            }
             let place = || mix(tx as i64, ty as i64, 41);
             return &sp.frames[a.frame(self.frame, self.night, place)];
         }
@@ -957,6 +960,31 @@ impl<'a> Painter<'a> {
     }
 
     pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
+        self.standing(win)
+            .into_iter()
+            .map(|o| Item {
+                feet: o.feet,
+                x: o.x,
+                y: o.y,
+                sprite: o.name.to_string(),
+                frame: self.pick(o.sprite, o.tx, o.ty).name.clone(),
+                recolor: Vec::new(),
+                shadow: o.def.shadow.unwrap_or(!o.def.walk).then(|| {
+                    let w = o
+                        .sprite
+                        .bounds(self.pick(o.sprite, o.tx, o.ty))
+                        .map(|b| b.2 as i32)
+                        .unwrap_or(12);
+                    (o.mid, o.feet - 2, (w * 2 / 5).clamp(4, 12))
+                }),
+                scenery: true,
+                lit: o.def.glow.is_some(),
+            })
+            .collect()
+    }
+
+    /// The objects whose sprite, or the shadow at its feet, reaches into the window.
+    fn standing(&self, win: (i32, i32, i32, i32)) -> Vec<Standing<'a>> {
         let (x0, y0, x1, y1) = win;
         let (left, top, right, bottom) = (x0 * TILE, y0 * TILE, (x1 + 1) * TILE, (y1 + 1) * TILE);
         let mut out = Vec::new();
@@ -969,45 +997,184 @@ impl<'a> Painter<'a> {
                 let Some(idx) = self.tile(tx, ty) else {
                     continue;
                 };
-                let d = self.kind(idx).def;
-                if d.layer != Layer::Object {
+                let def = self.kind(idx).def;
+                if def.layer != Layer::Object {
                     continue;
                 }
-                let name = self.sprite_name(d, tx, ty);
-                let Some(sp) = self.art.sprite(name) else {
+                let name = self.sprite_name(def, tx, ty);
+                let Some(sprite) = self.art.sprite(name) else {
                     continue;
                 };
-                let (mid, feet) = self.stand(d, tx, ty);
-                let (x, y) = (mid - sp.width as i32 / 2, feet - sp.height as i32);
+                let (mid, feet) = self.stand(def, tx, ty);
+                let (x, y) = (mid - sprite.width as i32 / 2, feet - sprite.height as i32);
                 // The sprite, and the shadow at its feet (at most 12 pixels to each side and
                 // 3 above and below `feet - 2`).
-                let (lo_x, hi_x) = (x.min(mid - 12), (x + sp.width as i32).max(mid + 13));
+                let (lo_x, hi_x) = (x.min(mid - 12), (x + sprite.width as i32).max(mid + 13));
                 let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
                 if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
                     continue;
                 }
-                out.push(Item {
+                out.push(Standing {
+                    tx,
+                    ty,
+                    def,
+                    name,
+                    sprite,
+                    mid,
                     feet,
                     x,
                     y,
-                    sprite: name.to_string(),
-                    frame: self.pick(sp, tx, ty).name.clone(),
-                    recolor: Vec::new(),
-                    shadow: d.shadow.unwrap_or(!d.walk).then(|| {
-                        let w = sp
-                            .bounds(self.pick(sp, tx, ty))
-                            .map(|b| b.2 as i32)
-                            .unwrap_or(12);
-                        (mid, feet - 2, (w * 2 / 5).clamp(4, 12))
-                    }),
-                    scenery: true,
-                    lit: d.glow.is_some(),
                 });
             }
         }
         out
     }
+
+    /// Leaves blown off the trees in view (tiles with `leaves`), on maps with wind. Now and
+    /// then a tree lets one go from a point in its crown; it drifts slowly down and away with
+    /// the wind, turning, and is gone. When, where and from which tree come only from places
+    /// and the frame counter, so a moment always looks the same.
+    ///
+    /// The map is cut into blocks of `LEAF_BLOCK` tiles, and each block has at most one leaf
+    /// in the air at a time, from one of its trees. A screen at the usual zoom touches at most
+    /// four blocks, so no more than `LEAVES` leaves fly on it. Nothing depends on what is in
+    /// view: a leaf never appears or vanishes in mid-air, even as the view moves.
+    pub fn leaves(&self, win: (i32, i32, i32, i32)) -> Vec<Leaf> {
+        if !self.field.wind {
+            return Vec::new();
+        }
+        // Trees out of view to the left and above can blow a leaf into it.
+        let (rx, ry) = LEAF_REACH;
+        let standing = self.standing((win.0 - rx, win.1 - ry, win.2 + 1, win.3 + 1));
+        let (Some(x0), Some(x1), Some(y0), Some(y1)) = (
+            standing.iter().map(|o| o.tx).min(),
+            standing.iter().map(|o| o.tx).max(),
+            standing.iter().map(|o| o.ty).min(),
+            standing.iter().map(|o| o.ty).max(),
+        ) else {
+            return Vec::new();
+        };
+        let (bw, bh) = LEAF_BLOCK;
+        let mut out = Vec::new();
+        for by in y0.div_euclid(bh)..=y1.div_euclid(bh) {
+            for bx in x0.div_euclid(bw)..=x1.div_euclid(bw) {
+                let Some((tree, age)) = self.block_leaf(bx, by) else {
+                    continue;
+                };
+                let Some(o) = standing.iter().find(|o| (o.tx, o.ty) == tree) else {
+                    continue;
+                };
+                let Some((leaf, sp)) = o
+                    .def
+                    .leaves
+                    .as_deref()
+                    .and_then(|n| Some((n, self.art.sprite(n)?)))
+                else {
+                    continue;
+                };
+                let h = mix(o.tx as i64, o.ty as i64, 67);
+                // From the middle half of the crown's width and its top half.
+                let (w, ht) = (o.sprite.width as i32, o.sprite.height as i32);
+                let from_x = o.x + w / 4 + ((h >> 4) % (w as u64 / 2).max(1)) as i32;
+                let from_y = o.y + ((h >> 12) % (ht as u64 / 2).max(1)) as i32;
+                let (a, turn) = (age as f32, (h % 628) as f32 / 100.0);
+                let dx = a * 0.38 + 3.0 * (a * 0.07 + turn).sin();
+                let dy = a * 0.16 + 2.0 * (a * 0.11 + turn).sin();
+                let frame = &sp.frames[(age / 8) as usize % sp.frames.len()];
+                out.push(Leaf {
+                    tree,
+                    age,
+                    item: Item {
+                        // In front of everything.
+                        feet: i32::MAX,
+                        x: from_x + dx as i32 - sp.width as i32 / 2,
+                        y: from_y + dy as i32 - sp.height as i32 / 2,
+                        sprite: leaf.to_string(),
+                        frame: frame.name.clone(),
+                        recolor: Vec::new(),
+                        shadow: None,
+                        scenery: true,
+                        lit: false,
+                    },
+                });
+            }
+        }
+        out
+    }
+
+    /// The leaf in the air over block (`bx`, `by`), if there is one: the tree it left and
+    /// how many frames ago. The block lets one go on a beat of its own: a lone tree about
+    /// once a minute, more trees more often, but never a second before the first is gone.
+    /// Which of its trees it comes from changes with every leaf.
+    fn block_leaf(&self, bx: i32, by: i32) -> Option<((i32, i32), i64)> {
+        let (bw, bh) = LEAF_BLOCK;
+        let trees: Vec<(i32, i32)> = (by * bh..(by + 1) * bh)
+            .flat_map(|y| (bx * bw..(bx + 1) * bw).map(move |x| (x, y)))
+            .filter(|&(x, y)| {
+                self.tile(x, y).is_some_and(|i| {
+                    let d = self.kind(i).def;
+                    d.layer == Layer::Object && d.leaves.is_some()
+                })
+            })
+            .collect();
+        if trees.is_empty() {
+            return None;
+        }
+        let every = (LEAF_EVERY / trees.len() as i64).max(2 * LEAF_LIFE);
+        let frame = self.frame as i64;
+        let t = frame.rem_euclid(every) + (mix(bx as i64, by as i64, 67) % every as u64) as i64;
+        let age = t % every;
+        if age >= LEAF_LIFE {
+            return None;
+        }
+        // Which leaf of the block this is: counts up by one with each.
+        let nth = frame.div_euclid(every) + t / every;
+        let pick = mix(nth, ((bx as i64) << 32) | (by as i64 & 0xffff_ffff), 71);
+        Some((trees[(pick % trees.len() as u64) as usize], age))
+    }
 }
+
+/// A leaf in the air.
+pub struct Leaf {
+    /// The tile of the tree it left.
+    pub tree: (i32, i32),
+    /// Frames since it left.
+    pub age: i64,
+    /// Where it is and how it looks, drawn in front of everything.
+    pub item: Item,
+}
+
+/// An object on the map, where its sprite stands.
+struct Standing<'a> {
+    tx: i32,
+    ty: i32,
+    def: &'a TileDef,
+    name: &'a str,
+    sprite: &'a Sprite,
+    /// The middle of its bottom edge, and that edge, in world pixels.
+    mid: i32,
+    feet: i32,
+    /// The top left of its sprite, in world pixels.
+    x: i32,
+    y: i32,
+}
+
+/// The most leaves in the air at once on a screen at the usual zoom: one for each of the
+/// four blocks (`LEAF_BLOCK`) it can touch.
+pub const LEAVES: usize = 4;
+/// How long a leaf flies, in frames (30 a second).
+pub const LEAF_LIFE: i64 = 210;
+/// The blocks a map is cut into for its leaves, in tiles: as wide and tall as what a screen
+/// at the usual zoom shows (twenty tiles by twelve, plus the objects reaching into it from
+/// the sides and from below), so a screen touches at most two by two of them.
+pub const LEAF_BLOCK: (i32, i32) = (24, 16);
+/// How far a leaf drifts from its tree's sprite, in tiles to the right and down: at most
+/// 83 pixels across and 38 down by the end of its flight (and 3 the other way as it turns, so
+/// a tile more on the other sides).
+const LEAF_REACH: (i32, i32) = (6, 3);
+/// How often a block with a single tree lets a leaf go, in frames: about once a minute. A
+/// block with more trees divides this among them.
+const LEAF_EVERY: i64 = 1800;
 
 /// Something standing on the map: an object, a chest or a person.
 pub struct Item {

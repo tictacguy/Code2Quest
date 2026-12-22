@@ -1,0 +1,181 @@
+# What the two travelling merchants of the Vale sell (data/nomads.toml): Saffa's charms and
+# wards, Ilvo's elemental arms and brews. None of it is sold anywhere else. Prices follow the
+# shop curve (weapons 3.6 x attack², body 3.6 x defense², +20% for an element or a ward);
+# the two strong pieces, Squallbrand and the Ninefold Knot, wait in the shops for level 9.
+
+# --- Saffa ------------------------------------------------------------------------------------
+
+[[item]]
+id = "ninefold_knot"
+name = "Ninefold Knot"
+kind = "armor"
+description = "A cord tied around itself nine times and never once undone. Fire slides off it, the dark gets no grip, and a blow that should stun only rings."
+price = 1700
+slot = "accessory"
+class = "any"
+defense = 1
+resist = ["fire", "dark"]
+ward = ["stun"]
+
+[[item]]
+id = "hearthstone_pendant"
+name = "Hearthstone Pendant"
+kind = "armor"
+description = "A flat stone from an old hearth, still warm at night. Whoever wears it keeps cool when things burn."
+price = 380
+slot = "accessory"
+class = "any"
+resist = ["fire"]
+ward = ["burn"]
+
+[[item]]
+id = "rootbound_ring"
+name = "Rootbound Ring"
+kind = "armor"
+description = "A ring of root grown round a pebble. It is heavier than it looks, and so is whoever wears it."
+price = 380
+slot = "accessory"
+class = "any"
+bonus = { con = 2 }
+resist = ["earth"]
+
+[[item]]
+id = "dusk_veil"
+name = "Dusk Veil"
+kind = "armor"
+description = "A grey veil that seems a little darker than the light around it. Words spoken under it always come out."
+price = 380
+slot = "head"
+class = "cloth"
+defense = 4
+resist = ["dark"]
+ward = ["silence"]
+
+[[item]]
+id = "drifters_coat"
+name = "Drifter's Coat"
+kind = "armor"
+description = "A long coat patched from three other coats. The wind goes round it, not through."
+price = 520
+slot = "body"
+class = "light"
+defense = 11
+bonus = { dex = 1 }
+resist = ["wind"]
+
+[[item]]
+id = "crooked_hat"
+name = "Crooked Hat"
+kind = "armor"
+description = "Ilvo swears it was straight when he sold it to her. It slips over one eye, which is bad for aiming and somehow very good for luck."
+price = 70
+slot = "head"
+class = "cloth"
+defense = 1
+bonus = { luk = 3 }
+accuracy = -0.04
+
+[[item]]
+id = "whistling_turnip"
+name = "Whistling Turnip"
+kind = "collectible"
+description = "A turnip with a hole worn right through it. When the wind is right it whistles, always the same three notes. People notice."
+price = 60
+
+[[item]]
+id = "firefly_charm"
+name = "Firefly Charm"
+kind = "armor"
+description = "A tiny cage of willow with nothing in it. After dark a firefly finds whoever wears it and follows them home."
+price = 90
+slot = "accessory"
+class = "any"
+bonus = { luk = 1 }
+follower = "firefly"
+
+# --- Ilvo -------------------------------------------------------------------------------------
+
+[[item]]
+id = "squallbrand"
+name = "Squallbrand"
+kind = "weapon"
+description = "A broad blade Ilvo folded in a storm and will not sell twice. It cuts with the wind behind it."
+price = 1900
+slot = "weapon"
+class = "sword"
+attack = 18
+crit = 0.04
+element = "wind"
+
+[[item]]
+id = "cinder_kris"
+name = "Cinder Kris"
+kind = "weapon"
+description = "A wavy little blade quenched in ash, not water. It still smells of the fire."
+price = 730
+slot = "weapon"
+class = "dagger"
+attack = 13
+crit = 0.06
+element = "fire"
+
+[[item]]
+id = "galewing_bow"
+name = "Galewing Bow"
+kind = "weapon"
+description = "Strung with gut and gull feather. The arrows find the wind and ride it in."
+price = 850
+slot = "weapon"
+class = "bow"
+attack = 14
+accuracy = 0.06
+element = "wind"
+
+[[item]]
+id = "stonefist_wraps"
+name = "Stonefist Wraps"
+kind = "weapon"
+description = "Leather wraps with river stones sewn over the knuckles. They hit like a landslide, a small one."
+price = 850
+slot = "weapon"
+class = "fist"
+attack = 14
+crit = 0.06
+element = "earth"
+
+[[item]]
+id = "dawnglass_rod"
+name = "Dawnglass Rod"
+kind = "weapon"
+description = "A rod with a bead of clear glass at the tip that holds a little of the morning in it."
+price = 1050
+slot = "weapon"
+class = "staff"
+attack = 4
+magic = 11
+bonus = { int = 1 }
+element = "light"
+
+[[item]]
+id = "squall_jar"
+name = "Squall Jar"
+kind = "consumable"
+description = "A sealed jar with a gale in it. Open it at the enemy and stand well back."
+price = 140
+use = { damage = 30, element = "wind", all = true, battle_only = true }
+
+[[item]]
+id = "campfire_broth"
+name = "Campfire Broth"
+kind = "consumable"
+description = "A pot of Ilvo's broth, enough for everyone. Nobody asks what is in it. Heals 120 HP to the whole party."
+price = 220
+use = { heal_hp = 120, all = true }
+
+[[item]]
+id = "sneezing_powder"
+name = "Sneezing Powder"
+kind = "consumable"
+description = "One pinch and every enemy in the fight sneezes at once. It hardly hurts, but it hurts all of them."
+price = 30
+use = { damage = 4, all = true, battle_only = true }
