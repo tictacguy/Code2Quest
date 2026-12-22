@@ -109,6 +109,10 @@ def place(heights, skin, tall=None, ground=None, stairs=None):
                 p = 'in_sw_rim'
             elif y + 1 < H and x + 1 < W and hh(x + 1, y + 1) < c and (not s_ or corner(x + 1, y, 1)):
                 p = 'in_se_rim'
+            if p in ('in_sw_rim', 'in_se_rim') and skin(x, y) == 'rock':
+                dx = -1 if p == 'in_sw_rim' else 1                    # beside a straight edge with its face below
+                if hh(x + dx, y) == c and hh(x + dx, y + 1) < c and not corner(x + dx, y, dx):
+                    p = p[:-4] + '_lip'                               # the rim's end turns into that edge's lip
             if p:
                 out[(x, y)] = sk + p
     for (x, y) in under:                                              # the shade a face casts

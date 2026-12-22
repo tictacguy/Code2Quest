@@ -22,6 +22,9 @@ On the level's own cells:
                  such a corner: either its only lower neighbour, or the cell on the level's
                  south edge next to the corner. The end of the rim. Walkable, and it holds no
                  object. Without it a sloping edge breaks into steps.
+  in_sw_lip, in_se_lip   (rock only) an in_sw_rim or in_se_rim whose other neighbour on that side
+                 is a straight edge with its face below: the rim ends at that edge's lip instead
+                 of rising above it. Walkable, no object.
 
 A level is at least two rows deep everywhere: a cell lower both above and below it has no
 piece.
@@ -350,10 +353,10 @@ def rim(skin, piece, wob=STRAIGHT):
         """(d, width, side's ramp, where along a diagonal 0..1) for a pixel."""
         if piece == 'n':
             return y, wn(x), 'n', 0
-        if piece == 'w':
-            return x, ww(y), 'w', 0
+        if piece == 'w':                       # on rock the edge bites in mid-cell, by its profile
+            return x - round(abs(wob((y + .5) / 16)) * .6), ww(y), 'w', 0
         if piece == 'e':
-            return 15 - x, we(y), 'e', 0
+            return 15 - x - round(abs(wob((y + .5) / 16)) * .6), we(y), 'e', 0
         if piece == 'nw':                      # from (15, 0) on the north to (0, 15) on the west
             s = (y + 15 - x) / 30
             return round(x + y - 15 + wob(s)), wn(0) + (ww(0) - wn(0)) * s, 'nw', s
@@ -421,7 +424,13 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
     for y in range(16):
         for x in range(16):
             xx = x if side == 'w' else 15 - x                         # work as if on the west side
-            if part == 'inner':                                       # the rim's end, spilling over
+            if part == 'lip':                                         # beside a straight edge: only the grass's
+                w_ = width_at(y, 2 if side == 'w' else 3)             # lip, curling round the corner's top
+                if y == 15 and xx < w_ - 1:
+                    g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
+                elif y == 14 and xx < w_ - 4 and speck(x, y, 54) > 0.5:
+                    g[y][x] = 'j'
+            elif part == 'inner':                                     # the rim's end, spilling over
                 d = xx - y + 16                                       # from the corner cell to the west
                 w_ = width_at(y, 2 if side == 'w' else 3)
                 if 0 <= d < w_:
@@ -598,8 +607,8 @@ def pieces(skin):
         (s + 's_tall', 64, 16, face_frames(skin, 2, 'top'), "A face two rows high: its top row, the level's grass lipping over (ground)."),
         (s + 's_low', 64, 16, face_frames(skin, 2, 'low'), 'A face two rows high: its bottom row, down to its foot (ground).'),
         (s + 'n', 16, 16, rim(skin, 'n'), "The level's north rim, over its edge cells."),
-        (s + 'w', 16, 16, rim(skin, 'w'), 'Its west rim, lit.'),
-        (s + 'e', 16, 16, rim(skin, 'e'), 'Its east rim, in shade.'),
+        (s + 'w', 16, 16, profiles(skin, lambda w: rim(skin, 'w', w)), 'Its west rim, lit.'),
+        (s + 'e', 16, 16, profiles(skin, lambda w: rim(skin, 'e', w)), 'Its east rim, in shade.'),
         (s + 'nw', 16, 16, profiles(skin, lambda w: rim(skin, 'nw', w)), 'The outer corner, north-west, cut on the diagonal.'),
         (s + 'ne', 16, 16, profiles(skin, lambda w: rim(skin, 'ne', w)), 'The outer corner, north-east, cut on the diagonal.'),
         (s + 'in_nw', 16, 16, rim(skin, 'in_nw'), 'An inner corner on the north side: the diagonal meeting a north rim and a west rim.'),
@@ -608,6 +617,10 @@ def pieces(skin):
         (s + 'se_rim', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'rim', wob=w)), "The level's south-east corner, cut on the diagonal."),
         (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
         (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
+    ] + ([
+        (s + 'in_sw_lip', 16, 16, diagonal(skin, 'w', 'lip'), "An in_sw_rim beside a straight edge: the rim ends at that edge's lip, no spike."),
+        (s + 'in_se_lip', 16, 16, diagonal(skin, 'e', 'lip'), "The same for an in_se_rim."),
+    ] if skin == 'rock' else []) + [
         (s + 'sw_mid', 16, 16, profiles(skin, lambda w: diagonal(skin, 'w', 'mid', 2, w)), "A face two rows high, under a south-west corner: the row between, all face."),
         (s + 'se_mid', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'mid', 2, w)), "The same under a south-east corner."),
         (s + 'sw_low', 16, 16, profiles(skin, lambda w: diagonal(skin, 'w', 'foot', 2, w)), "A face two rows high: its south-west end, down to its foot."),
