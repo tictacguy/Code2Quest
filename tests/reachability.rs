@@ -36,9 +36,10 @@ type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 const EXCUSED: &Excused = &[(
     "warren",
     "npc ilka",
-    (4, 4),
+    (6, 15),
     "Ilka is locked in her cell until she is freed; the party speaks to her through the \
-         sealed door, from the trigger at (4, 7)",
+         sealed door at (6, 13), from the trigger at (6, 12). The door opens with ilka_freed, \
+         and by then she has left",
 )];
 
 /// How the party gets the use of a thing.
