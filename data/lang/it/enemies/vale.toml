@@ -70,3 +70,19 @@ species = "Spirito"
 habitat = "Le sale di lettura dell'Archivio"
 diet = "Parole mai lette"
 description = "Inchiostro versato che si è alzato in piedi, si è fatto troppi occhi e ha cominciato a leggere. Gli inchiostrini sono ciò che diventa una biblioteca che nessuno visita. Odiano la luce."
+
+[[enemy]]
+id = "hushmoth"
+name = "Falena del silenzio"
+species = "Insetto"
+habitat = "La Valle dopo il tramonto, la brughiera, il Bosco Cavo"
+diet = "Luce di lampada, e la polvere delle tende vecchie"
+description = "Una falena grigio lilla grande come un gatto, tutta pelosa, con due macchie sulle ali come finestre accese. Vola verso ogni luce, e dove è passata nessuno trova più la voce."
+
+[[enemy]]
+id = "strawjack"
+name = "Spaventapasseri vivo"
+species = "Costrutto"
+habitat = "I campi della Valle, di giorno"
+diet = "Nessuna, ma il corvo mangia bene"
+description = "Uno spaventapasseri con un sacco per testa che si è stancato di stare fermo. Sembra che a dare gli ordini sia il corvo sulla sua spalla."
