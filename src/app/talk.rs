@@ -6,7 +6,7 @@ use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node};
 use crate::input::Act;
-use crate::render::{Canvas, Rgb, story};
+use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -770,20 +770,28 @@ impl Talk {
     }
 
     /// Paint the frame on screen as the stage of this scene, the bottom `rows` rows of
-    /// `area` darkened by `dark`, for a window drawn over them (the hero's making). None if
-    /// the scene shows no frame now.
+    /// `area` darkened by `dark`, for a window drawn over them (the hero's making), lifted
+    /// if need be so that what stands down to row `stand` of the stage shows above them.
+    /// None if the scene shows no frame now.
     pub fn paint_stage(
         &self,
         app: &App,
         buf: &mut Buffer,
         area: Rect,
         rows: u16,
+        stand: Option<i32>,
         dark: f32,
     ) -> Option<Backdrop> {
         let id = self.stage.frame.as_ref()?;
         let frame = app.ctx.art.story.as_ref()?.frame(id)?;
         let row = area.height.saturating_sub(rows);
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, |f| f.stage_y(row), dark);
+        // A band over figures standing down to row `stand` of the stage lifts it, the sky cut
+        // at the top, so they stay clear of the band with a row of air.
+        let (zoom, size) = app.surface.cover(area, story::STAGE_H as u32);
+        let fit = Fit::new(app, area, zoom, size);
+        let air = (fit.cell.1 + fit.zoom - 1) / fit.zoom;
+        let lift = stand.map_or(0, |y| (y + air - fit.stage_y(row)).max(0));
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, lift, |f| f.stage_y(row), dark);
         app.surface.paint_at(buf, area, zoom, &c);
         let band = Rect::new(area.x, area.y + row, area.width, area.height - row);
         Some(Backdrop {
@@ -793,35 +801,37 @@ impl Talk {
         })
     }
 
-    /// The frame drawn for `area`, the one before dissolving out of it, and the stage from
-    /// `band_y` down darkened by `dark`.
+    /// The frame drawn for `area` with the stage `lift` rows higher than centred, the one
+    /// before dissolving out of it, and the stage from `band_y` down darkened by `dark`.
     fn stage_canvas(
         &self,
         app: &App,
         area: Rect,
         frame: &story::Frame,
+        lift: i32,
         band_y: impl FnOnce(&Fit) -> i32,
         dark: f32,
     ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
         let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let (w, h) = (w.max(1), h.max(1));
         let ms = |since: u64| app.frame.saturating_sub(since) * 1000 / super::FPS;
-        let mut c = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
-        frame.draw(art, &mut c, ms(self.since), still);
+        let draw = |f: &story::Frame, t: u64| lifted(art, f, (w, h), lift, t, still);
+        let mut c = draw(frame, ms(self.since));
         let into = app.frame.saturating_sub(self.since);
         if let Some((id, since)) = &self.before
             && into < DISSOLVE
             && let Some(old) = art.story.as_ref().and_then(|s| s.frame(id))
         {
-            let mut b = Canvas::new(c.width, c.height, ui::INK);
-            old.draw(art, &mut b, ms(*since), still);
+            let b = draw(old, ms(*since));
             let k = into as f32 / DISSOLVE as f32;
             for (p, q) in c.pixels.iter_mut().zip(&b.pixels) {
                 *p = q.lerp(*p, k);
             }
         }
-        let fit = Fit::new(app, area, zoom, &c);
+        let mut fit = Fit::new(app, area, zoom, (w, h));
+        fit.sy = lifted_top(h, lift);
         // The band, from its top on the stage to the bottom of the screen.
         let top = (fit.sy + band_y(&fit)).max(0) as usize;
         for p in c.pixels.iter_mut().skip(top * c.width) {
@@ -836,7 +846,7 @@ impl Talk {
     /// middle.
     fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
         let art = &app.ctx.art;
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, |_| BOX_Y, BOX_DARK);
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, BOX_DARK);
         let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         app.surface.paint_at(buf, area, zoom, &c);
 
@@ -938,6 +948,45 @@ const TEXT_X: i32 = 64;
 const CAPTION_Y: i32 = 80;
 const CAPTION_H: i32 = 48;
 
+/// `frame` on a canvas of `w` x `h` with the stage `lift` rows higher than centred: drawn
+/// on a canvas taller by twice that and cut at the top. Below the stage, if it shows, the
+/// colour of its last row on average goes on down.
+fn lifted(
+    art: &Art,
+    frame: &story::Frame,
+    (w, h): (i32, i32),
+    lift: i32,
+    t: u64,
+    still: bool,
+) -> Canvas {
+    let (w, h, cut) = (w as usize, h as usize, 2 * lift.max(0) as usize);
+    let mut c = Canvas::new(w, h + cut, ui::INK);
+    frame.draw(art, &mut c, t, still);
+    c.pixels.drain(..cut * w);
+    c.height = h;
+    let end = lifted_top(h as i32, lift) + story::STAGE_H;
+    if lift > 0 && end > 0 && (end as usize) < h {
+        let end = end as usize;
+        let last = &c.pixels[(end - 1) * w..end * w];
+        let sum = last.iter().fold([0usize; 3], |[r, g, b], p| {
+            [
+                r + usize::from(p.0),
+                g + usize::from(p.1),
+                b + usize::from(p.2),
+            ]
+        });
+        let [r, g, b] = sum.map(|v| (v / w) as u8);
+        c.pixels[end * w..].fill(Rgb(r, g, b));
+    }
+    c
+}
+
+/// The stage's top row on a canvas `h` tall drawn by `lifted` (as `Frame::draw` centres it).
+fn lifted_top(h: i32, lift: i32) -> i32 {
+    let cut = 2 * lift.max(0);
+    (h + cut - story::STAGE_H) / 2 - cut
+}
+
 /// Where the stage lies on the screen, for a canvas painted over `area` at `zoom`, centred:
 /// the stage's top left on the canvas, and the canvas's top left in device pixels from the
 /// area's.
@@ -952,16 +1001,16 @@ struct Fit {
 }
 
 impl Fit {
-    fn new(app: &App, area: Rect, zoom: u32, c: &Canvas) -> Fit {
+    fn new(app: &App, area: Rect, zoom: u32, (w, h): (i32, i32)) -> Fit {
         let (cw, ch) = app.surface.cell();
         let (cw, ch) = (cw as i32, ch as i32);
         let zoom = zoom as i32;
         Fit {
             zoom,
-            sx: (c.width as i32 - story::STAGE_W) / 2,
-            sy: (c.height as i32 - story::STAGE_H) / 2,
-            ox: (i32::from(area.width) * cw - c.width as i32 * zoom) / 2,
-            oy: (i32::from(area.height) * ch - c.height as i32 * zoom) / 2,
+            sx: (w - story::STAGE_W) / 2,
+            sy: lifted_top(h, 0),
+            ox: (i32::from(area.width) * cw - w * zoom) / 2,
+            oy: (i32::from(area.height) * ch - h * zoom) / 2,
             cell: (cw, ch),
             area,
         }

@@ -996,7 +996,9 @@ impl Create {
         if area.height < rows + 4 || area.width < 64 {
             return false;
         }
-        let Some(stage) = talk.paint_stage(app, buf, area, rows, BAND_DARK) else {
+        let stand = matches!(self.step, Step::Class | Step::Background | Step::Points)
+            .then_some(BEACH_STAND);
+        let Some(stage) = talk.paint_stage(app, buf, area, rows, stand, BAND_DARK) else {
             return false;
         };
         let band = stage.band();
@@ -1374,6 +1376,9 @@ impl Create {
 /// a blank row, the column names and six talents), and the fewest rows the band shrinks to.
 const BODY: u16 = 9;
 const BAND_MIN: u16 = 10;
+/// The boy with the kite on the beach behind the class, the background and the points
+/// stands down to this row of the stage: the band never covers him.
+const BEACH_STAND: i32 = 166;
 /// How much the band darkens the picture under it.
 const BAND_DARK: f32 = 0.72;
 /// The light edge round the hero on the band.

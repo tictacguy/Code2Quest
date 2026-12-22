@@ -1,5 +1,6 @@
 //! The making of the hero inside the opening's frames: a low band across the bottom of the
-//! frame, the picture showing above it, at 1920x1080 and on a 100x30 terminal; and the
+//! frame, the picture showing above it and the boy on the beach clear of it, at 1920x1080,
+//! at 1280x720 and on a 100x30 terminal; and the
 //! scene's words wrapped to the box on a narrow screen instead of cut at its right edge.
 
 use code2quest::app::talk::stage_words;
@@ -55,20 +56,58 @@ fn shot(app: &mut App, cols: u16, rows: u16, scale: usize) -> Canvas {
     )
 }
 
-/// Rows of pixels from the top that two shots share.
-fn same_rows(a: &Canvas, b: &Canvas) -> usize {
-    (0..a.height)
-        .take_while(|&y| (0..a.width).all(|x| a.get(x, y) == b.get(x, y)))
-        .count()
+/// How far up `a` shows the picture of `b` (the band lifts the stage behind it if it would
+/// cover the figures), and the top of the band in `a`: the first row darker than the same
+/// row of `b`, lifted, under the scene's own band or not, after every row above matched or
+/// was brighter.
+fn band_top(a: &Canvas, b: &Canvas) -> (usize, usize) {
+    let same = |ya: usize, yb: usize| (0..a.width).all(|x| a.get(x, ya) == b.get(x, yb));
+    let light = |c: &Canvas, y: usize| -> u64 {
+        (0..c.width)
+            .map(|x| {
+                let p = c.get(x, y);
+                u64::from(p.0) + u64::from(p.1) + u64::from(p.2)
+            })
+            .sum()
+    };
+    let (lift, shared) = (0..b.height)
+        .map(|dy| {
+            let n = (0..a.height.min(b.height - dy))
+                .take_while(|&y| same(y, y + dy))
+                .count();
+            (dy, n)
+        })
+        .max_by_key(|&(_, n)| n)
+        .unwrap();
+    let top = (shared..a.height.min(b.height - lift))
+        .find(|&y| light(a, y) < light(b, y + lift))
+        .unwrap_or(a.height);
+    (lift, top)
 }
 
-/// The sizes: 1920x1080 in the browser, and a 100x30 terminal.
-fn sizes() -> [(&'static str, u16, u16, usize, f64); 2] {
+/// The sizes: 1920x1080 and 1280x720 in the browser, and a 100x30 terminal.
+fn sizes() -> [(&'static str, u16, u16, usize, f64); 3] {
     let (c, r, s) = grid_for(1920, 1080, 100, 0);
+    let (c7, r7, s7) = grid_for(1280, 720, 100, 0);
     [
         ("1920x1080", c, r, usize::from(s), 0.32),
+        ("1280x720", c7, r7, usize::from(s7), 0.32),
         ("100x30", 100, 30, 1, 0.41),
     ]
+}
+
+/// The boy with the kite behind the class, the background and the points stands down to
+/// this row of the stage (his sprite: 64 rows from row 102).
+const BOY_BOTTOM: i64 = 166;
+
+/// The screen row, in pixels, below the stage's row `y` as a scene paints the frame on a
+/// screen of `rows` cells `ch` pixels tall: zoomed to cover it, centred.
+fn screen_y(y: i64, rows: u16, ch: i64) -> i64 {
+    let h = i64::from(rows) * ch;
+    let zoom = (h + 215) / 216;
+    let canvas = (h + 2 * ch + zoom - 1) / zoom;
+    let (sy, oy) = ((canvas - 216) / 2, (h - canvas * zoom) / 2);
+    oy + (sy + y) * zoom
 }
 
 #[test]
@@ -82,7 +121,19 @@ fn each_step_leaves_most_of_the_frame_in_sight() {
             let create = app.stack.pop().unwrap();
             let without = shot(&mut app, cols, rows, scale);
             app.stack.push(create);
-            let covered = 1.0 - same_rows(&with, &without) as f64 / with.height as f64;
+            let (lift, top) = band_top(&with, &without);
+            let covered = 1.0 - top as f64 / with.height as f64;
+            if steps < 2 {
+                assert_eq!(lift, 0, "step {steps} at {name}: the stage moved");
+            } else {
+                // The boy on the beach, lifted with the stage, a row of air above the band.
+                let ch = (png::CH * scale) as i64;
+                let feet = screen_y(BOY_BOTTOM, rows, ch) - lift as i64;
+                assert!(
+                    feet + ch <= top as i64,
+                    "step {steps} at {name}: the boy reaches row {feet}, the band starts at {top}"
+                );
+            }
             assert!(
                 covered <= most,
                 "step {steps} at {name}: the window covers {:.0}% of the screen",
