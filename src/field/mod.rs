@@ -116,6 +116,8 @@ pub struct Field {
     pub dark: bool,
     /// Drawn smaller, more of it in view (see `MapFile::wide`).
     pub wide: bool,
+    /// Trees sway and lose leaves (see `MapFile::wind`).
+    pub wind: bool,
     /// The map's biome, for its scenery here and the battles fought on it.
     pub biome: Option<String>,
     /// The people a scene brought on or sent walking (`appear:`, `walk:`), until it ends:
@@ -173,12 +175,14 @@ impl Field {
             encounters: m.def.encounters.clone(),
             dark: m.def.dark,
             wide: m.def.wide,
+            wind: false,
             biome: m.def.biome.clone(),
             staged: Vec::new(),
             sets_on: Vec::new(),
             tents: Vec::new(),
             tents_known: Cell::new(None),
         };
+        field.wind = m.def.wind.unwrap_or(field.open_sky());
         field.refresh(g, content);
         field
     }
@@ -670,6 +674,12 @@ impl Field {
                 return;
             }
         }
+    }
+
+    /// Whether the map is under the open sky: outdoors and not dark. Indoors, underground and
+    /// on dark maps it is always day for the colours, since those have their own light.
+    pub fn open_sky(&self) -> bool {
+        matches!(self.kind, MapKind::Overworld | MapKind::Town) && !self.dark
     }
 
     pub fn tile(&self, x: i32, y: i32) -> Option<usize> {
