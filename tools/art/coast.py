@@ -149,10 +149,11 @@ def beach_rock(v):
         for x, y in ((9, 9), (11, 10), (10, 11), (5, 11)):
             g[y][x] = 'W'
             g[y][x + 1] = '2'
-    for y in range(16):                                               # outline
-        for x in range(16):
-            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] not in '.efE'
-                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+    src = [r[:] for r in g]                                           # outline, read from a copy so
+    for y in range(16):                                               # the ink it adds is not taken
+        for x in range(16):                                           # for stone and spread on
+            if src[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and src[y + b][x + a] not in '.efE'
+                                        for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 g[y][x] = 'K' if y < 12 else '.'
     for x in range(1, 15):                                            # sand drifted against its foot
         if speck(x, 0, 93) > 0.2:
