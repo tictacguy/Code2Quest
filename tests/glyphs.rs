@@ -77,7 +77,15 @@ fn text_in_the_data_uses_only_drawable_characters() {
     // The translations under data/lang/ are data too.
     for (path, text) in assets.under("data/", ".toml") {
         translations += usize::from(path.starts_with("data/lang/"));
-        let value: toml::Value = toml::from_str(text).expect("data parses");
+        let mut value: toml::Value = toml::from_str(text).expect("data parses");
+        // A map's grid is its layout, one legend key a cell, never drawn as text: the keys
+        // may be any character (Greek letters once ASCII runs out). Legend keys are table
+        // keys, which `strings` does not collect either.
+        if path.starts_with("data/maps/")
+            && let Some(t) = value.as_table_mut()
+        {
+            t.remove("grid");
+        }
         let mut all = Vec::new();
         strings(&value, &mut all);
         checked += all.len();
