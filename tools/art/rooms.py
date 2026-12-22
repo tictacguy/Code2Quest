@@ -10,7 +10,7 @@ stone for the forge.
     blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
   the Warmwell     bath_bench, wash_basin, cubbies
-  the forge        forge_hearth (16x32, its hood rising into the wall row above, embers f0 f1 f2),
+  the forge        forge_hearth (16x48, its hood rising through the two wall rows to the ceiling, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
   the big rooms    armchair, tavern_table_l + tavern_table_r (one long table), nightstand,
                    lute_stand (16x24), notice_board (an overlay on wall_timber_in); in the forge
@@ -259,38 +259,40 @@ def cubbies():
 # ---- the forge ------------------------------------------------------------------------------
 
 def forge_hearth(f):
-    """The forge's hearth on its floor tile, its hood rising into the wall row above. 16x32."""
-    g = grid(16, 32)
-    for y in range(0, 17):                                            # the hood, narrowing up into the wall
-        half = 5 + y * 3 // 16
+    """The forge's hearth on its floor tile, its hood rising through the two rows of the back
+    wall to the ceiling. 16x48."""
+    g = grid(16, 48)
+    o = 16                                                            # the hearth sits this much lower than in 16x32
+    for y in range(0, 17 + o):                                        # the hood, narrowing up into the wall
+        half = 5 + y * 3 // (16 + o)
         for x in range(8 - half, 8 + half):
             c = '2' if x < 6 else '1' if x < 11 else 'm'
             if (x + y // 3) % 5 == 0:
                 c = '1'
             put(g, x, y, c)
-        if y > 12:
+        if y > 12 + o:
             put(g, 8 - half, y, '3')
-    for y in range(17, 32):                                           # the brick hearth
+    for y in range(17 + o, 32 + o):                                   # the brick hearth
         for x in range(1, 15):
-            course = (y - 17) // 3
+            course = (y - 17 - o) // 3
             c = 'N' if (x + course * 2) % 6 else 'M'
-            if (y - 17) % 3 == 2:
+            if (y - 17 - o) % 3 == 2:
                 c = 'M'
             if x >= 13:
                 c = 'M'
             put(g, x, y, c)
     for x in range(1, 15):
-        put(g, x, 17, 'q'); put(g, x, 18, 'N')                        # the hearth's lip
-    for y in range(20, 27):                                           # the fire bed: coals, alive
+        put(g, x, 17 + o, 'q'); put(g, x, 18 + o, 'N')                # the hearth's lip
+    for y in range(20 + o, 27 + o):                                   # the fire bed: coals, alive
         for x in range(3, 13):
-            heat = speck(x, y, f + 3)
+            heat = speck(x, y - o, f + 3)
             c = 'K'
-            if y > 22:
+            if y > 22 + o:
                 c = 'L' if heat > 0.8 else 'O' if heat > 0.45 else 'o' if heat > 0.15 else 'r'
-            elif y > 20 and heat > 0.6 - f * 0.1:
+            elif y > 20 + o and heat > 0.6 - f * 0.1:
                 c = 'o' if heat < 0.85 else 'O'
             put(g, x, y, c)
-    rows_at(g, 6, 22 - (f % 2), ['.4', '4.'])                         # tongs in the fire
+    rows_at(g, 6, 22 + o - (f % 2), ['.4', '4.'])                     # tongs in the fire
     return ink(g)
 
 
@@ -653,6 +655,503 @@ def rough_wall(x, y):
     return '1' if soot and bayer(x, y) < 0.6 else '3' if v > 0.55 else '2'
 
 
+# ---- the tavern in depth: a back wall two tiles high, side and front walls seen from above -----
+
+def inn_wall(x, y):
+    """The tavern's back wall over two rows, y 0 to 31: the ceiling's shadow, an oak wall plate,
+    plaster between posts with a rail across, then an oak wainscot down to the floor."""
+    if y < 2:
+        return 'm' if y == 0 or bayer(x, y) < 0.5 else 'u'
+    if y < 5:
+        return 'nUu'[y - 2]                                           # the wall plate, lit on top
+    if y >= 20:
+        if y == 20:
+            return 'S' if x % 8 else 'n'                              # the wainscot's cap rail
+        if y == 21:
+            return 'n'
+        if y == 31:
+            return 'u'
+        return 'u' if x % 4 == 3 else 'n' if x % 4 == 0 and speck(x, y // 3, 3) > 0.4 else 'U'
+    if x in (7, 8):
+        return 'U' if x == 7 else 'u'                                 # a post
+    if y in (12, 13):
+        return 'U' if y == 12 else 'u'                                # the rail
+    if y == 5:
+        return 'x'                                                    # under the plate, in shade
+    return 'w' if speck(x, y, 2) > 0.07 else 'x'
+
+
+def wall_pair(paint):
+    """Two wall sprites, the top row and the low row, each l c r, from paint(x, y) over 32 rows."""
+    out = []
+    for half in (0, 1):
+        frames = []
+        for part in 'lcr':
+            g = [[paint(x, y + 16 * half) for x in range(16)] for y in range(16)]
+            if part == 'l':
+                for y in range(16):
+                    g[y][0] = 'm'; g[y][1] = 'n'; g[y][2] = 'U'
+            if part == 'r':
+                for y in range(16):
+                    g[y][15] = 'm'; g[y][14] = 'u'; g[y][13] = 'U'
+            frames.append((part, g))
+        out.append(frames)
+    return out
+
+
+OAK = {'lit': 'S', 'top': 'n', 'edge': 'U', 'face': 'U', 'joint': 'u', 'seed': 21}
+STONE = {'lit': '5', 'top': '4', 'edge': '3', 'face': '3', 'joint': '2', 'seed': 22}
+
+
+def cap(g, x0, y0, x1, y1, mat=OAK):
+    """The top of a wall seen from above, its left edge catching the light, a joint now and
+    then: oak for the tavern, stone for the forge."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            c = mat['lit'] if x == x0 else mat['edge'] if x == x1 else mat['top']
+            if c == mat['top'] and speck(x, y, mat['seed']) > 0.86:
+                c = mat['edge']
+            if mat is STONE and y % 6 == 5 and x0 < x < x1:
+                c = mat['edge']                                       # the joints between cap stones
+            put(g, x, y, c)
+
+
+def face(x, y, mat):
+    """The face of a low wall turned to us: oak boards, or stone in courses."""
+    if mat is OAK:
+        return mat['joint'] if x % 5 == 4 or y == 11 else mat['face']
+    if y in (8, 11) or (x + (4 if y > 8 else 0)) % 8 == 7:
+        return mat['joint']
+    return '4' if y in (5, 9) else mat['face']
+
+
+def dark(g):
+    """Ink round what is drawn, and the dark outside the room in what is left."""
+    g = ink(g)
+    return [[('K' if c == '.' else c) for c in r] for r in g]
+
+
+def relight(g, xs, ys, mat):
+    """After a mirror, put the light back on the left of a wall's top."""
+    for y in ys:
+        for x in xs:
+            g[y][x] = {mat['lit']: mat['edge'], mat['edge']: mat['lit']}.get(g[y][x], g[y][x])
+
+
+def wall_side(side, mat=OAK):
+    """A side wall seen from above: the top of the wall down the inner edge of the cell, the
+    dark outside beyond it. Frames l c r alike (a wall in a column takes l)."""
+    g = grid(16, 16)
+    cap(g, 10, 0, 14, 15, mat)
+    if side == 'r':
+        g = [r[::-1] for r in g]
+        relight(g, range(16), range(16), mat)
+    g = dark(g)
+    return [(p, [r[:] for r in g]) for p in 'lcr']
+
+
+def wall_bottom(mat=OAK):
+    """The low front wall: its top, then its face to us; l and r are its ends by the doorway,
+    c runs on."""
+    out = []
+    for part in 'lcr':
+        g = grid(16, 16)
+        x0 = 1 if part == 'l' else 0
+        x1 = 14 if part == 'r' else 15
+        for y in range(1, 5):
+            for x in range(x0, x1 + 1):
+                put(g, x, y, mat['lit'] if y == 1 else mat['top'] if speck(x, y, 23) < 0.85 else mat['edge'])
+        for y in range(5, 12):
+            for x in range(x0, x1 + 1):
+                put(g, x, y, face(x, y, mat))
+        g = dark(g)
+        if part != 'l':
+            for y in range(1, 12):
+                g[y][0] = g[y][1]
+        if part != 'r':
+            for y in range(1, 12):
+                g[y][15] = g[y][14]
+        out.append((part, g))
+    return out
+
+
+def wall_corner(side, mat=OAK):
+    """Where a side wall meets the low front wall: the top turns the corner, the face runs out to
+    the side."""
+    g = grid(16, 16)
+    cap(g, 10, 0, 14, 4, mat)
+    for y in range(1, 5):
+        for x in range(15, 16):
+            put(g, x, y, mat['lit'] if y == 1 else mat['top'])
+    for y in range(5, 12):
+        for x in range(10, 16):
+            put(g, x, y, face(x, y, mat))
+    g = dark(g)
+    for x in range(10, 15):
+        g[0][x] = g[1][x]
+    for y in range(1, 12):
+        g[y][15] = g[y][14]
+    if side == 'r':
+        g = [r[::-1] for r in g]
+        relight(g, range(1, 6), range(5), mat)
+    return [(p, [r[:] for r in g]) for p in 'lcr']
+
+
+def chair_side(facing):
+    """A wooden chair in profile, for the end of a table: the back post on the far side, the seat
+    seen a little from above, the front leg under its edge, a stretcher between the legs. Drawn
+    facing right; facing left is its mirror."""
+    g = grid(16, 16)
+    rect(g, 3, 1, 6, 1, 'n'); rect(g, 3, 2, 6, 2, 'U')                # the crest rail's end
+    for y in range(2, 16):                                            # the back post, down to the floor
+        put(g, 4, y, 'n'); put(g, 5, y, 'U')
+    rect(g, 4, 5, 5, 5, 'u')                                          # a slat's end
+    rect(g, 6, 8, 12, 8, 'S'); rect(g, 6, 9, 12, 9, 'n')              # the seat, its top lit
+    rect(g, 4, 10, 12, 10, 'U'); rect(g, 4, 11, 12, 11, 'u')          # its edge
+    for y in range(12, 16):                                           # the front leg
+        put(g, 11, y, 'U'); put(g, 12, y, 'u')
+    rect(g, 6, 13, 10, 13, 'u')                                       # the stretcher
+    g = ink(g)
+    if facing == 'l':
+        g = [r[::-1] for r in g]
+    return g
+
+
+def bar_stool():
+    """A tall stool for the counter, 16x24: a light round seat at the counter's height on thin
+    legs, the floor showing between them, a footrest ring. Only the seat is inked, so the legs
+    stay light."""
+    g = grid(16, 24)
+    for y in range(8, 12):                                            # the seat
+        for x in range(3, 13):
+            dx, dy = (x - 7.5) / 4.6, (y - 9.5) / 2.1
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, ('S' if dx + dy < -0.9 else 'n') if y < 11 else 'U')
+    g = ink(g)
+    for x, d, c in ((4, -1, 'U'), (11, 1, 'U'), (8, 0, 'u')):         # the legs, splayed at the foot
+        for y in range(13, 24):
+            put(g, x + (d if y > 19 else 0), y, c)
+    for x in range(5, 11):                                            # the footrest
+        put(g, x, 18, 'n' if x < 8 else 'U')
+    for x in (3, 12):                                                 # the feet
+        put(g, x, 23, 'u')
+    return g
+
+
+def stool_low():
+    """The low stool, its three legs planted on the floor: a round seat, a ring under it."""
+    g = grid(16, 16)
+    for x, d, c in ((4, -1, 'U'), (11, 1, 'u'), (7, 0, 'U')):
+        for y in range(8, 16):
+            put(g, x + (d if y > 12 else 0), y, c)
+    for x in range(4, 12):
+        put(g, x, 12, 'U')
+    for y in range(3, 8):
+        for x in range(2, 14):
+            dx, dy = (x - 7.5) / 5.6, (y - 4.5) / 2.4
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, ('S' if dx + dy < -0.9 else 'n') if y < 6 else 'U')
+    for x in range(3, 13):
+        put(g, x, 7, 'u')
+    return ink(g)
+
+
+def inn_table(side):
+    """Half of a long oak table seen from above: a deep scrubbed top with its planks, the near
+    edge, the legs at the two ends. Left: two tankards and a plate of bread and cheese. Right: a
+    jug, a tankard and a candle."""
+    g = grid(16, 16)
+    x0, x1 = (1, 15) if side == 'l' else (0, 14)
+    for y in range(2, 11):
+        for x in range(x0, x1 + 1):
+            put(g, x, y, 'S' if y == 2 else 'U' if y in (5, 8) and speck(x, y, 31) > 0.3 else 'n')
+    for x in range(x0, x1 + 1):
+        put(g, x, 11, 'U'); put(g, x, 12, 'u')
+    if side == 'r':
+        for y in range(3, 13):
+            put(g, 14, y, 'u')
+    for x in ((2, 3) if side == 'l' else (12, 13)):
+        for y in range(13, 16):
+            put(g, x, y, 'U' if x in (2, 12) else 'u')
+
+    def tankard(x, y):
+        rows_at(g, x, y, ['WW.', '45y', '43y'])
+
+    if side == 'l':
+        tankard(3, 3)
+        rows_at(g, 7, 5, ['.444.', '45WL4', '4ZLY4', '.444.'])      # a plate: bread and cheese
+        tankard(12, 6)
+    else:
+        rows_at(g, 2, 2, ['.qq.', 'qQqq', 'qqqN', '.NN.'])            # a clay jug
+        tankard(8, 6)
+        rows_at(g, 11, 0, ['.O.', '.L.', '.W.', '.W.', 'yYy'])        # a candle in its dish
+    return ink(g)
+
+
+def shelf_goods(kind):
+    """Oak shelving against the back wall, 16x32, standing on the floor and rising to the plate:
+    an overlay on the low wall row. 'pantry': bottles, crocks and cheeses, sacks at the bottom;
+    'crockery': plates on their rims, mugs on hooks, jugs."""
+    g = grid(16, 32)
+    rect(g, 1, 4, 14, 31, 'u')                                        # the back boards in shade
+    for y in range(4, 32):
+        put(g, 1, y, 'n'); put(g, 14, y, 'U')                         # the uprights
+    rect(g, 0, 3, 15, 3, 'n'); rect(g, 0, 4, 15, 4, 'U')              # the cornice
+    for y in (12, 20, 28):                                            # three shelves
+        rect(g, 1, y, 14, y, 'n'); rect(g, 1, y + 1, 14, y + 1, 'U')
+    rect(g, 1, 30, 14, 31, 'U')
+    if kind == 'pantry':
+        for i, (x, c) in enumerate(((3, 'G'), (5, 'r'), (8, 'G'), (11, 'B'))):
+            rows_at(g, x, 6 + (i % 2), ['n', c, c + c, c + c, c + c][: 6 - (i % 2)])
+            put(g, x, 8 + (i % 2), 'W')                               # a glint on the glass
+        rows_at(g, 2, 15, ['.xx.', 'NNNN', 'NqNN', 'MMMM'])           # a crock
+        rows_at(g, 7, 16, ['LLLY', 'YYYy', 'yyyy'])                   # a cheese
+        rows_at(g, 11, 15, ['.xx', 'NqN', 'MMM'])
+        rows_at(g, 2, 23, ['.ZZ.', 'ZXXZ', 'XXXz', 'zzzz'])           # sacks of meal
+        rows_at(g, 7, 23, ['.ZZ.', 'ZZXX', 'XXXz', 'zzzz'])
+        rows_at(g, 11, 25, ['RR', 'Rr'])                              # apples
+        put(g, 12, 24, 'R')
+    else:
+        for cx in (4, 8, 11):
+            plate(g, cx, 8)
+        for x in (3, 7, 11):                                          # mugs
+            rows_at(g, x, 16, ['WW.', '45y', '43y'])
+        rows_at(g, 2, 22, ['.qq.', 'qQqq', 'qqqN', 'qqqN', '.NN.'])     # jugs
+        rows_at(g, 8, 22, ['.44.', '4554', '4544', '4443', '.33.'])
+    return ink(g)
+
+
+def window_inn():
+    """A casement high in the tavern's back wall, 16x24, its middle on the line between the two
+    wall rows: oak frame, four lit panes, a sill. An overlay on the low row."""
+    g = grid(16, 24)
+    rect(g, 2, 3, 13, 18, 'n')
+    rect(g, 12, 4, 13, 18, 'U')
+    for x0, y0 in ((3, 4), (8, 4), (3, 11), (8, 11)):
+        for y in range(y0, y0 + 6):
+            for x in range(x0, x0 + 4):
+                d = (x - x0) + (y - y0)
+                put(g, x, y, 'L' if d < 2 else 'Y' if d < 6 else 'O')
+    rect(g, 7, 4, 7, 16, 'U'); rect(g, 3, 10, 11, 10, 'U')
+    rect(g, 1, 17, 14, 17, 'S'); rect(g, 1, 18, 14, 18, 'U')
+    return ink(g)
+
+
+def wall_painting():
+    """A small painting hung on the tavern's wall, 16x24: the vale under a pale sky, the sea
+    beyond, in a plain oak frame. An overlay on the low row; it hangs over the line between the
+    rows."""
+    g = grid(16, 24)
+    rect(g, 1, 4, 14, 15, 'U')
+    rect(g, 1, 4, 14, 4, 'n'); rect(g, 1, 4, 1, 15, 'n')
+    for y in range(5, 15):
+        for x in range(2, 14):
+            hill = 10 + int(2 * speck(x // 3, 0, 41))
+            put(g, x, y, 'C' if y < 8 else 'c' if y < 9 else 'B' if y < hill else 'h' if y < 13 else 'G')
+    rows_at(g, 10, 6, ['WW'])                                         # a cloud
+    rect(g, 1, 16, 14, 16, 'u')                                       # its shadow on the plaster
+    return ink(g)
+
+
+def wall_pans():
+    """Pots and pans on hooks along an oak rail, 16x24, by the tavern's kitchen hatch: a copper
+    pan, a ladle, a small pot. An overlay on the low row."""
+    g = grid(16, 24)
+    rect(g, 0, 4, 15, 4, 'n'); rect(g, 0, 5, 15, 5, 'U')              # the rail
+    for x in (3, 8, 12):
+        put(g, x, 6, '3')                                             # hooks
+    for y in range(7, 10):                                            # the pan's handle
+        put(g, 3, y, 'u')
+    for y in range(10, 17):
+        for x in range(0, 7):
+            dx, dy = (x - 3) / 3.2, (y - 13) / 3.2
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, 'O' if dx + dy < -0.8 else 'Y' if dx + dy < 0.3 else 'y')
+    for y in range(7, 14):                                            # the ladle
+        put(g, 8, y, '4')
+    rows_at(g, 7, 14, ['454', '343'])
+    rows_at(g, 10, 8, ['.3.3.', '22222', '23332', '23332', '.222.'])  # the pot
+    return ink(g)
+
+
+def hearth_inn(f):
+    """The tavern's hearth set into the back wall, 16x32, rising to the ceiling: a stone chimney
+    breast, an oak mantel with a jug on it, the fire low in its opening. Frames f0 f1."""
+    g = grid(16, 32)
+    for y in range(2, 32):
+        for x in range(1, 15):
+            course = y // 3
+            c = '3' if (x + course * 3) % 6 else '2'
+            if y % 3 == 2:
+                c = '2'
+            elif x < 4 and c == '3':
+                c = '4'
+            put(g, x, y, c)
+    rect(g, 0, 17, 15, 17, 'n'); rect(g, 0, 18, 15, 18, 'U')          # the mantel
+    rows_at(g, 11, 14, ['.q', 'qq', 'qN'])                            # a jug on it
+    rect(g, 3, 21, 12, 31, 'K')                                       # the opening
+    rect(g, 3, 20, 12, 20, '4')
+    flames = (['..O..O..', '.OLOOLO.', 'OLLLLLOo', 'oOOOOOOo'],
+              ['.O...O..', '.OLO.LO.', 'oLLLLLLO', 'oOOOOOOo'])[f]
+    rows_at(g, 4, 25, flames)
+    rect(g, 4, 29, 11, 30, 'y')                                       # the logs
+    rect(g, 5, 29, 10, 29, 'o')
+    return ink(g)
+
+
+def side_shelf(side, goods):
+    """A low cabinet along a side wall, seen from above, 16x24: its deep top running along the
+    wall with things on it, its short end turned to us. Drawn for the left wall; the right one is
+    its mirror. goods 'a': a crock, two bottles laid down, a cheese; 'b': folded cloth, a basket
+    of eggs, a candle."""
+    g = grid(16, 24)
+    box(g, 1, 11, 6, 11, 6)
+    for y in range(6, 17):                                            # the wall side of the top in shade
+        put(g, 1, y, 'U')
+    if goods == 'a':
+        rows_at(g, 3, 4, ['.xx.', 'NNNN', 'NqNN', 'MMMM'])            # a crock
+        rows_at(g, 3, 10, ['nGGGG', 'nGGGW'])                         # bottles laid down
+        rows_at(g, 3, 12, ['nrrrr', 'nrrrW'])
+        rows_at(g, 5, 14, ['LLY', 'YYy'])                             # a cheese
+    else:
+        rows_at(g, 2, 5, ['WWWWw', 'wwwwx', 'RRRRr', 'rrrrr'])        # folded linen and a red cloth
+        rows_at(g, 3, 10, ['yYYy', 'WWWy', 'yWWy', '.yy.'])           # eggs in a basket
+        rows_at(g, 8, 2, ['O', 'L', 'W', 'W', 'Y'])                   # a candle
+    g = ink(g)
+    if side == 'r':
+        g = [r[::-1] for r in g]
+    return g
+
+
+def keg_side(side):
+    """A keg lying on its cradle against a side wall, its head turned into the room with the
+    spigot in it. Drawn for the left wall; the right one is its mirror."""
+    g = grid(16, 16)
+    for y in range(3, 12):                                            # the body, bellied
+        for x in range(1, 12):
+            belly = 4.6 - 0.25 * abs(x - 6) ** 1.2
+            if abs(y - 7) <= belly:
+                c = 'n' if y < 6 else 'U' if y < 10 else 'u'
+                if x in (3, 9):
+                    c = '3' if y < 7 else '2'                         # the hoops
+                put(g, x, y, c)
+    for y in range(3, 12):                                            # the head, an oval of end grain
+        for x in range(11, 15):
+            if ((x - 12.5) / 1.8) ** 2 + ((y - 7) / 4.6) ** 2 <= 1:
+                put(g, x, y, 'Z' if x < 13 else 'X')
+    rows_at(g, 14, 7, ['Y', 'y'])                                     # the spigot
+    for x in (3, 9):                                                  # the cradle
+        rect(g, x - 1, 12, x, 15, 'U')
+    rect(g, 1, 13, 11, 13, 'u')
+    return ink(g) if side == 'l' else [r[::-1] for r in ink(g)]
+
+
+def long_chest(part):
+    """Half of a long chest for the low front wall, two tiles wide: an oak lid with iron bands,
+    its front to us, the lock where the halves meet."""
+    g = grid(16, 16)
+    x0, x1 = (1, 15) if part == 'l' else (0, 14)
+    box(g, x0, x1, 4, 5, 6, top='n', front='U', side='U', lip='S')
+    if part == 'r':
+        for y in range(4, 15):
+            put(g, 13, y, 'u'); put(g, 14, y, 'u')
+    for x in ((4, 11) if part == 'l' else (4, 10)):                   # iron bands over the lid and down
+        for y in range(4, 15):
+            put(g, x, y, '3' if y < 9 else '2')
+    if part == 'l':
+        rows_at(g, 14, 9, ['YY', 'Yy'])                               # the lock, half on each piece
+    else:
+        rows_at(g, 0, 9, ['Y', 'y'])
+    for x in ((2, 3) if part == 'l' else (12, 13)):
+        put(g, x, 15, 'u')
+    return ink(g)
+
+
+def sacks():
+    """Two sacks of meal leaning together, their necks tied, a little spilt at the foot."""
+    g = grid(16, 16)
+    for cx, top, w in ((5, 4, 4.2), (10, 6, 3.8)):
+        for y in range(top, 15):
+            for x in range(16):
+                half = w * min(1, (y - top + 2) / 5)
+                if abs(x - cx) <= half:
+                    put(g, x, y, 'Z' if x < cx - 1 else 'X' if x < cx + 2 else 'z')
+        rows_at(g, cx - 1, top - 2, ['ZX', 'yy'])                     # the tied neck
+    rows_at(g, 3, 15, ['ff.ff'])
+    g = ink(g)
+    for x in (3, 4, 6, 7):
+        g[15][x] = 'f'
+    return g
+
+
+def basket():
+    """A wicker basket of apples with a loaf on top."""
+    g = grid(16, 16)
+    for y in range(8, 15):
+        for x in range(2, 14):
+            if abs(x - 7.5) <= 5.5 - (y - 8) * 0.3:
+                put(g, x, y, 'Y' if (x + y) % 3 == 0 else 'y' if y > 11 else 'n')
+    rect(g, 2, 8, 13, 8, 'Y')
+    for x, y in ((4, 6), (7, 6), (10, 7), (5, 7), (9, 6)):
+        rows_at(g, x, y, ['RR', 'Rr'])
+        put(g, x, y, 'o')
+    rows_at(g, 7, 4, ['.ZZZ.', 'ZXXXZ', 'zzzzz'])                     # the loaf
+    return ink(g)
+
+
+def forge_wall(x, y):
+    """The forge's back wall over two rows: rough stones black with soot up high, a plinth of
+    big blocks along the floor."""
+    if y < 2:
+        return 'm' if y == 0 or bayer(x, y) < 0.5 else '1'
+    if y >= 27:
+        if y == 27:
+            return '4'
+        return '1' if (x + (4 if y > 29 else 0)) % 8 == 0 or y == 31 else '2' if y > 29 else '3'
+    v = ROUGH(x, y) + speck(x, y, 6) * 0.2
+    if v < 0.32:
+        return 'm' if y < 12 else '1'
+    soot = y < 10 + int(5 * speck(x, 0, 4))
+    if v > 0.75:
+        return '2' if soot else '4'
+    return '1' if soot and bayer(x, y) < 0.6 else '3' if v > 0.55 else '2'
+
+
+def wall_tongs():
+    """The smith's tools on a rack in the forge's wall, 16x24: tongs, a hammer, a file. An
+    overlay on the low row."""
+    g = grid(16, 24)
+    rect(g, 0, 4, 15, 4, 'n'); rect(g, 0, 5, 15, 5, 'U')              # the rack
+    for y in range(6, 18):                                            # the tongs, their jaws down
+        put(g, 2 + (y > 13), y, '2'); put(g, 5 - (y > 13), y, '3')
+    rows_at(g, 2, 18, ['3.3', '2.2'])
+    for y in range(6, 15):                                            # the hammer's haft
+        put(g, 8, y, 'U')
+    rows_at(g, 6, 15, ['44443', '33332'])                             # its head
+    for y in range(6, 16):                                            # the file
+        put(g, 12, y, '3' if y % 2 else '4')
+    rows_at(g, 12, 16, ['U', 'U', 'u'])
+    return ink(g)
+
+
+def wall_weapons():
+    """A sword and an axe hung on pegs in the forge's wall, new from the anvil, 16x24. An
+    overlay on the low row."""
+    g = grid(16, 24)
+    for i in range(14):                                               # the sword, point down to the right
+        x, y = 2 + i * 0.55, 3 + i
+        put(g, int(x), y, '5' if i < 11 else '4')
+        put(g, int(x) + 1, y, '4' if i < 11 else '3')
+    rows_at(g, 0, 5, ['.YYYy'])                                       # the cross guard
+    rows_at(g, 1, 2, ['U', 'u', 'Y'][:3])
+    for y in range(4, 20):                                            # the axe's haft
+        put(g, 11, y, 'U'); put(g, 12, y, 'u')
+    rows_at(g, 8, 4, ['444.', '5443', '4433', '.33.'])                # its head
+    for x, y in ((3, 3), (11, 3)):
+        put(g, x + 1, y, '2')                                         # the pegs
+    return ink(g)
+
+
 # ---- floors ---------------------------------------------------------------------------------
 
 def floor_tile():
@@ -704,7 +1203,7 @@ def sprites():
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
         (OUT, sprite_text('cubbies', 16, 24, one(cubbies()))),
-        (OUT, sprite_text('forge_hearth', 16, 32, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
+        (OUT, sprite_text('forge_hearth', 16, 48, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
         (OUT, sprite_text('bellows', 24, 16, one(bellows()))),
         (OUT, sprite_text('quench_tub', 16, 16, one(quench_tub()))),
         (OUT, sprite_text('weapon_rack', 16, 24, one(weapon_rack()))),
@@ -723,6 +1222,44 @@ def sprites():
         (OUT, sprite_text('wall_rough', 16, 16, wall_frames(rough_wall))),
         (OUT, sprite_text('window_timber_in', 16, 16, one(window_timber_in()))),
         (OUT, sprite_text('window_ashlar', 16, 16, one(window_ashlar()))),
+        (OUT, sprite_text('wall_inn_top', 16, 16, wall_pair(inn_wall)[0])),
+        (OUT, sprite_text('wall_inn', 16, 16, wall_pair(inn_wall)[1])),
+        (OUT, sprite_text('wall_inn_side_l', 16, 16, wall_side('l'))),
+        (OUT, sprite_text('wall_inn_side_r', 16, 16, wall_side('r'))),
+        (OUT, sprite_text('wall_inn_bottom', 16, 16, wall_bottom())),
+        (OUT, sprite_text('wall_inn_corner_l', 16, 16, wall_corner('l'))),
+        (OUT, sprite_text('wall_inn_corner_r', 16, 16, wall_corner('r'))),
+        (OUT, sprite_text('chair_side_l', 16, 16, one(chair_side('l')))),
+        (OUT, sprite_text('chair_side_r', 16, 16, one(chair_side('r')))),
+        (OUT, sprite_text('bar_stool', 16, 24, one(bar_stool()))),
+        (OUT, sprite_text('stool_low', 16, 16, one(stool_low()))),
+        (OUT, sprite_text('inn_table_l', 16, 16, one(inn_table('l')))),
+        (OUT, sprite_text('inn_table_r', 16, 16, one(inn_table('r')))),
+        (OUT, sprite_text('shelf_pantry', 16, 32, one(shelf_goods('pantry')))),
+        (OUT, sprite_text('shelf_crockery', 16, 32, one(shelf_goods('crockery')))),
+        (OUT, sprite_text('window_inn', 16, 24, one(window_inn()))),
+        (OUT, sprite_text('wall_painting', 16, 24, one(wall_painting()))),
+        (OUT, sprite_text('wall_pans', 16, 24, one(wall_pans()))),
+        (OUT, sprite_text('hearth_inn', 16, 32, [(f'f{f}', hearth_inn(f)) for f in range(2)])),
+        (OUT, sprite_text('side_shelf_l', 16, 24, one(side_shelf('l', 'a')))),
+        (OUT, sprite_text('side_shelf_l_b', 16, 24, one(side_shelf('l', 'b')))),
+        (OUT, sprite_text('side_shelf_r', 16, 24, one(side_shelf('r', 'a')))),
+        (OUT, sprite_text('side_shelf_r_b', 16, 24, one(side_shelf('r', 'b')))),
+        (OUT, sprite_text('keg_side_l', 16, 16, one(keg_side('l')))),
+        (OUT, sprite_text('keg_side_r', 16, 16, one(keg_side('r')))),
+        (OUT, sprite_text('long_chest_l', 16, 16, one(long_chest('l')))),
+        (OUT, sprite_text('long_chest_r', 16, 16, one(long_chest('r')))),
+        (OUT, sprite_text('sacks', 16, 16, one(sacks()))),
+        (OUT, sprite_text('basket', 16, 16, one(basket()))),
+        (OUT, sprite_text('wall_forge_top', 16, 16, wall_pair(forge_wall)[0])),
+        (OUT, sprite_text('wall_forge', 16, 16, wall_pair(forge_wall)[1])),
+        (OUT, sprite_text('wall_forge_side_l', 16, 16, wall_side('l', STONE))),
+        (OUT, sprite_text('wall_forge_side_r', 16, 16, wall_side('r', STONE))),
+        (OUT, sprite_text('wall_forge_bottom', 16, 16, wall_bottom(STONE))),
+        (OUT, sprite_text('wall_forge_corner_l', 16, 16, wall_corner('l', STONE))),
+        (OUT, sprite_text('wall_forge_corner_r', 16, 16, wall_corner('r', STONE))),
+        (OUT, sprite_text('wall_tongs', 16, 24, one(wall_tongs()))),
+        (OUT, sprite_text('wall_weapons', 16, 24, one(wall_weapons()))),
         (OUT, sprite_text('floor_tile', 32, 32, one(floor_tile()))),
         (OUT, sprite_text('floor_earth', 16, 16, one(floor_earth()))),
     ]
