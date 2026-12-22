@@ -666,7 +666,7 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
 }
 
 #[test]
-fn a_boss_drawn_at_128_leaves_its_bestiary_text_room() {
+fn a_bosss_whole_bestiary_entry_shows_at_96_and_128() {
     for side in [96, 128] {
         let mut app = demo::village(Ctx::boot(None).expect("content loads"));
         let palette = app.ctx.art.palette.clone();
@@ -676,20 +676,41 @@ fn a_boss_drawn_at_128_leaves_its_bestiary_text_room() {
             .sprites
             .add_file("test", &sprite(&name, (side, side), BOSS), &palette)
             .unwrap();
-        app.ctx
-            .content
-            .enemies
-            .get_mut("mudscrap_king")
-            .unwrap()
-            .sprite = name;
+        let king = app.ctx.content.enemies.get_mut("mudscrap_king").unwrap();
+        king.sprite = name;
+        king.phases = vec![
+            toml::from_str::<EnemyPhase>("below = 0.5\nsprite = \"x\"\nname = \"Skarrow Unbound\"")
+                .unwrap(),
+        ];
+        let content = app.ctx.content.clone();
         let g = &mut app.session.as_mut().unwrap().g;
         g.bestiary.clear();
         g.saw_enemy("mudscrap_king");
+        g.record_defeat("mudscrap_king", "warren", &content);
+        g.study_enemy("mudscrap_king", &content);
+        g.bestiary.get_mut("mudscrap_king").unwrap().forms = 1;
+        // At 1920x1080: every line of the entry, the last ones too.
         let text = bestiary_text(&mut app, 0);
-        // The name under the picture, and the last line of the entry.
-        assert!(text.contains("Skarrow   Goblin"), "{side}: {text}");
-        if side == 128 {
-            assert!(text.contains("Seen 1"), "{side}: {text}");
+        for line in [
+            "Skarrow   Goblin",
+            "Found in",
+            "it glowed.",
+            "Second form: Skarrow Unbound",
+            "Weak to",
+            "Eats The best of every sack",
+            "Seen 1   Defeated 1",
+        ] {
+            assert!(text.contains(line), "{side}: no {line:?} in\n{text}");
+        }
+        // A small terminal: the description is cut short, the last lines still show.
+        app.press(Act::Bestiary);
+        let small = demo::text(&demo::render(&app, 100, 30));
+        app.press(Act::Cancel);
+        for line in ["Skarrow", "…", "Seen 1", "Defeated 1"] {
+            assert!(
+                small.contains(line),
+                "{side}: no {line:?} at 100x30 in\n{small}"
+            );
         }
     }
 }
