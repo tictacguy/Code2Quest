@@ -319,7 +319,9 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
     """Bare ground where bare(x, y) > 0, drawn as trodden earth with relief: the surface lit from
     the top left, darker in its hollows, a frayed edge where the grass grows in, the turf's dark
     lip along the far side, tufts and a few grass islands inside, pebbles away from the units.
-    grass_at(x, y) gives the meadow's own colour, for the islands and the frayed edge."""
+    grass_at(x, y) gives the meadow's own colour, for the islands and the frayed edge.
+    The worn grass is drawn in '0' and '9' and the tufts' roots in '8': the same colours as J, j
+    and I by day, so that a night can light them on their own (scenes.NIGHT_FIELD)."""
     r = random.Random(seed)
     soil, worn = {}, {}
     for y in range(y0, H):
@@ -336,7 +338,8 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
             spot = PN_FINE(wx * 4 + 151, wz * 4)
             if v < 0.4:                                       # worn grass, yellowing, earth showing in specks
                 if spot < 0.3 + v * 0.9:
-                    worn[(x, y)] = 'Z' if spot < 0.06 + v * 0.7 else 'J' if t < 0.6 else 'j'
+                    pale = spot < 0.12 + v * 1.3                  # nearer the earth: the night shows it paler
+                    worn[(x, y)] = 'Z' if spot < 0.06 + v * 0.7 else ('0' if pale else 'J') if t < 0.6 else ('9' if pale else 'j')
                 continue
             if v < 0.55 and PN_FINE(wx * 2 + 77, wz * 2) > 0.72 and not calm(x, y):
                 continue                                      # an island of grass left standing
@@ -368,7 +371,7 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
             if (x, y + 1) in soil and depth(y) > 0.3:
                 g[y + 1][x] = 'z' if speck(x, y, seed) < 0.5 else g[y + 1][x]
             above = g[y - 1][x]
-            g[y - 1][x] = {'J': 'j', 'j': 'I', 'H': 'j', 'h': 'I'}.get(above, above)
+            g[y - 1][x] = {'J': 'j', 'j': 'I', 'H': 'j', 'h': 'I', '0': '9', '9': '8'}.get(above, above)
         elif (x, y + 1) not in soil and y + 1 < H and speck(x, y, seed + 1) < 0.55:
             hgt = 1 + int(speck(x, y, seed + 2) * (1 + depth(y) * 3))
             for k in range(hgt):                              # blades leaning in over the near edge
@@ -383,7 +386,7 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
         for k in range(-n, n + 1, 2):
             for hgt in range(1 + int(depth(y) * 3 * (1 - abs(k) / (n + 1))) + 1):
                 if (x + k, y - hgt) in soil:
-                    g[y - hgt][x + k] = 'I' if hgt == 0 else 'j' if hgt > 1 else 'h'
+                    g[y - hgt][x + k] = '8' if hgt == 0 else 'j' if hgt > 1 else 'h'   # '8' is I by day
     for _ in range(int(len(pts) / 170)):                      # pebbles, lit on top, a cold shadow
         x, y = r.choice(pts)
         if calm(x, y) or depth(y) < 0.25:

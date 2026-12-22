@@ -35,6 +35,10 @@ NIGHT = {
     'n': 'U', 'U': 'u', 'Y': 'y', 'L': 'Y', 'q': 'M', 'N': 'M', 'v': 'P', 'P': 'p',
     'l': 'm', 'x': '2', 'w': '3', 'V': 'Q', 'T': 'V', 'R': 'r', 'o': 'R', 'O': 'o',
 }
+# the Vale's fields at night: bare earth a step under the grass so it lies in the meadow, the worn
+# grass round it ('0', '9' from bf.earth) a little paler and yellower than the grass, the tufts'
+# roots ('8') dark on the earth
+NIGHT_FIELD = dict(NIGHT, E='z', Z='z', X='U', z='U', **{'0': 'h', '9': 'h', '8': 'g'})
 DUSK = dict(NIGHT, **{'J': 'j', 'j': 'I', 'H': 'j', 'h': 'I', 'I': 'i', 'Z': 'X', 'X': 'z', 'W': '4',
                       '5': '4', '4': '3', 'C': 'P', 'c': 'P'})
 
@@ -574,8 +578,16 @@ def pasture():
     fields(g, 5)
     windmill_big(g, 272, 66)
     things = []
-    things.append((100, lambda g: bf.fence(g, [(150 - i * 20 - i * i * 0.4, 80 + i * 4.6) for i in range(7)], 41, broken=3)))
-    things.append((96, lambda g: bf.fence(g, [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(7)], 42, broken=1)))
+    def old_fences(g):                                  # what is left of two field fences: short runs, gaps, a post down
+        left = [(150 - i * 20 - i * i * 0.4, 80 + i * 4.6) for i in range(7)]
+        right = [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(7)]
+        bf.fence(g, right[5:], 43, broken=0, thick=True, sag=1.4)
+        bf.fallen_post(g, 294, 83, 7)
+        bf.fence(g, right[1:4], 42, thick=True, sag=2.0)
+        bf.fence(g, left[:3], 41, thick=True, sag=1.8)
+        bf.fallen_post(g, 84, 96, 9)
+        bf.fence(g, left[4:6], 44, broken=0, thick=True, sag=1.4)
+    things.append((100, old_fences))
     for (cx, by, s) in ((300, 120, 1.2), (330, 132, 1.4), (60, 112, 1.1), (276, 86, 0.8)):
         things.append((by, lambda g, a=(cx, by, s): hay(g, *a)))
     things.append((84, lambda g: tree(g, 30, 84, 1.0, 1)))
@@ -1135,8 +1147,7 @@ def night_of(day_fn, moon, soft=False):
     def make():
         g = day_fn(sky=False)
         if soft:
-            # bare earth a step under the grass, so it lies in the meadow; far hills slate, not teal
-            relight(g, dict(NIGHT, E='z', Z='z', X='U', z='U', D='2', d='1'))
+            relight(g, dict(NIGHT_FIELD, D='2', d='1'))       # far hills slate, not teal
             bf.sky_night_soft(g, moon, 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
         else:
             relight(g, NIGHT)
@@ -1193,7 +1204,7 @@ SCENES = {
 
 def night_vale():
     g = vale_sky_free()
-    relight(g, dict(NIGHT, E='X', Z='X', X='z', z='z'))       # the earth dimmed under the moon
+    relight(g, NIGHT_FIELD)
     bf.sky_night_soft(g, (300, 12), 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
     bf.fireflies(g, [(34, 96), (62, 104), (88, 90), (318, 98), (344, 106), (366, 94), (300, 150), (70, 150),
                      (24, 132), (356, 140), (236, 80), (150, 84), (112, 166), (284, 172)])
