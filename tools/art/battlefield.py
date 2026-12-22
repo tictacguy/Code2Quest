@@ -72,8 +72,8 @@ def far_planes(g):
     mid = PNoise(W * 2, 48, 6)
     for x in range(W):
         top = int(50 - mid(x, 0) * 10 - max(0, 110 - x) * 0.07)
-        if 215 < x < 300:
-            top = max(top, 52 + int(abs(x - 257) < 30) * 2)      # dips where the sea shows
+        dip = max(0.0, 1 - ((x - 257) / 24) ** 2)               # a saddle in the hills, the sea in it
+        top = int(top + (54 - top) * dip ** 0.6) if dip else top
         for y in range(top, HORIZON + 2):
             if y < top + 1:
                 g[y][x] = 'J'
@@ -86,7 +86,7 @@ def far_planes(g):
     crowns = []
     x = -4
     while x < W + 4:
-        if not 205 < x < 300:
+        if not 232 < x < 282:
             crowns.append((x, 58 + r2.uniform(-1.5, 1.5), r2.uniform(2.2, 3.8)))
         x += r2.uniform(3, 5.5)
     puffs(g, crowns, 9, keys='JdVVV')
@@ -100,29 +100,12 @@ def far_planes(g):
 # ---------- ground: the meadow in perspective ----------
 
 def clearing(x, y):
-    """How bare the ground is at a screen pixel: > 0 inside the trodden clearing or the path."""
+    """How bare the ground is at a screen pixel: > 0 inside the trodden clearing."""
     wx, wz = world(x, y)
     ex, ez = world(W / 2, 112)
     n = PN_EDGE(wx * 0.6, wz * 0.6) - 0.5
     d = math.hypot((wx - ex) / 46, (wz - ez) / 30)
-    v = 1 - d + n * 0.9
-    return max(v, trail(wx, wz, ex, ez, n))
-
-
-TRAIL = ((6, 12, 6.0), (15, 10, 5.0), (25, 8, 4.2))   # (distance out, half width, half depth)
-
-
-def trail(wx, wz, ex, ez, n, shape=0):
-    """Where the trodden ground spills out of the clearing (ground coordinates; the clearing's
-    centre at ex, ez): a few worn patches, each smaller than the last, stepping round a curve
-    towards the near right. Patches with grass between them, not a line, so nothing runs across
-    the picture straight; none on the far side, where perspective would thin them to threads."""
-    best = -1.0
-    for a, rx, rz in TRAIL:
-        px = ex + 30 + a * 0.7 + math.sin(a * 0.16 + shape) * 10
-        d = math.hypot((wx - px) / rx, (wz - (ez - a)) / rz)
-        best = max(best, (1 - d + n * 0.7) * 1.05)
-    return best
+    return 1 - d + n * 0.9                     # no path out of it: on the ground it read as a straight line
 
 
 PN_EDGE = fbm(1024, 51, ((24, .5), (12, .3), (6, .2)))

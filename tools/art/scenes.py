@@ -151,7 +151,7 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
     """Grass in perspective with the trodden arena (and a path) of bare earth, pebbles,
     footprints, tufts and flowers, as in the vale field. The arena is round the screen row
     `middle`, where the enemies stand (BOSS_DROP rows lower for a story boss). With `relief` the
-    bare earth is drawn in relief, the far meadow hazes over and the path wanders (bf.earth)."""
+    bare earth is drawn in relief and the far meadow hazes over (bf.earth), with no path."""
     r = random.Random(seed)
 
     def bare(x, y):
@@ -159,9 +159,7 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
         ex, ez = world(W / 2, middle)
         n = bf.PN_EDGE(wx * 0.6 + shape * 53, wz * 0.6 + shape * 17) - 0.5
         v = 1 - math.hypot((wx - ex) / 46, (wz - ez) / 30) + n * 0.9
-        if path and relief:
-            v = max(v, bf.trail(wx, wz, ex, ez, n, shape))
-        elif path:
+        if path and not relief:                 # the relief fields have no path: it read as a straight line
             px = ex - 70 + (wz - ez) * -1.4 if wz > ez else ex + (ez - wz) * 2.2
             v = max(v, (1 - abs(wx - px) / (6 + n * 4) + n * 0.4) * 0.7)
         return v * arena if v > 0 else v
@@ -456,6 +454,7 @@ def outcrop(g, cx, top, w, h, seed):
             g[top + h - 1][x] = 'I'
 
 
+MID_RISES = ((30, 62, 6), (140, 72, 9), (262, 60, 5), (356, 58, 8))
 FAR_HILLS = ((-10, 70, 14), (70, 52, 20), (150, 60, 11), (232, 74, 22), (318, 50, 15), (392, 60, 18))
 
 
@@ -467,7 +466,7 @@ def hills():
         return 44 - rise + (noise0(x, 0) - 0.5) * 6
     ridge_lit(g, far, HZ + 2, 'DDd', 0)
     noise = PNoise(W * 2, 60, 31)
-    top1 = lambda x: 38 + noise(x, 0) * 10
+    top1 = lambda x: 45 - max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in MID_RISES) + (noise(x, 0) - 0.5) * 5
     ridge_lit(g, top1, HZ + 2, 'JjI', 1)
     for cx in (60, 140, 300):                                                    # rock on the middle hills
         outcrop(g, cx, int(top1(cx)) - 2, 4, 6, cx)
@@ -476,7 +475,7 @@ def hills():
     ridge_lit(g, top2, HZ + 2, 'jIi', 2)
     for cx in (22, 250, 352):
         outcrop(g, cx, int(top2(cx)) - 3, 6, 8, cx + 5)
-    far_wood(g, 61, gaps=((120, 260),), seed=12, size=(1.8, 3.0))
+    far_wood(g, 61, gaps=((168, 214),), seed=12, size=(1.8, 3.0))
     birds(g, ((120, 20), (128, 17), (300, 26)))
     meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), flower_keys='vPvLW', flowers=60, shape=2, relief=True)
     things = []
@@ -558,10 +557,16 @@ def windmill_big(g, cx, by, s=1.7):
     g[hub[1]][hub[0]] = 'm'
 
 
+PASTURE_RISES = ((10, 64, 7), (112, 56, 4), (214, 78, 9), (330, 64, 5), (404, 50, 6))
+
+
 def pasture():
     g = grid(W, H, SKY)
     noise = PNoise(W * 2, 70, 21)
-    ridge_lit(g, lambda x: 46 + noise(x, 0) * 6, HZ + 2, 'JjI', 3)
+    def far(x):                                          # low rounded rises, none the same
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in PASTURE_RISES)
+        return 51 - rise + (noise(x, 0) - 0.5) * 4
+    ridge_lit(g, far, HZ + 2, 'JjI', 3)
     far_wood(g, 57, gaps=((40, 120), (200, 330)), seed=13)
     farmhouse(g, 92, 56)
     birds(g, ((170, 20), (178, 24), (60, 28)))
