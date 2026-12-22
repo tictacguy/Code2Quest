@@ -474,7 +474,7 @@ fn check_refuses_a_prelude_without_lines_or_too_long() {
             .any(|m| m == "scene intro: prelude: give it lines, none empty"),
         "{e:?}"
     );
-    let e = errors("text_ms = 3000", "text_ms = 30000");
+    let e = errors("text_ms = 4500", "text_ms = 30000");
     assert!(
         e.iter()
             .any(|m| m.starts_with("scene intro: prelude:") && m.contains("at most 20000")),
