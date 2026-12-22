@@ -490,7 +490,7 @@ def tavern(night=False):
     # the lower floor, stone, behind the veranda
     lo0, lo1 = 114, 160
     stone(lo, 14, lo0, 129, lo1, seed=4)
-    door(lo, cx, lo1, w=16, h=24)
+    door(lo, cx, lo1, w=16, h=28)
     for wx in (26, 98):
         window(lo, wx, lo0 + 18, 18, 13, night, panes=3)
     # the veranda's posts and its deck of planks
@@ -815,7 +815,7 @@ def elder(night=False):
     window(lo, 16, 94, 12, 9, night, shutters=('V', 'Q'))
     window(lo, 52, 94, 12, 9, night, shutters=('V', 'Q'))
     stone(lo, 6, 110, 78, 136, seed=12)
-    door(lo, cx, 136, w=12, h=22)
+    door(lo, cx, 136, w=12, h=26)
     window(lo, 18, 116, 14, 12, night, panes=2, box=True)
     footing(lo, 4, 110, 137, EH - 1)
     hi = grid(EW, EH)                                             # the round study tower at the east end
@@ -883,7 +883,7 @@ def farm(night=False):
     lo = grid(AW, AH)
     cx = AW // 2
     stone(lo, 6, 64, AW - 7, 104, seed=14)
-    door(lo, cx, 104, w=12, h=22, arch=False)
+    door(lo, cx, 104, w=12, h=26, arch=False)
     for wx in (20, 46):
         window(lo, wx, 78, 12, 11, night, shutters=('h', 'G'), box=True)
     # the stable door, in two halves, the top one open
@@ -937,7 +937,7 @@ def cottage_thatch(night=False):
     lo = grid(CW, CH)
     cx = CW // 2
     plaster(lo, 6, 58, CW - 7, 87, posts=(6, 26, 52, CW - 9), rails=(58, 86))
-    door(lo, cx, 87, w=12, h=20, leaf='G', dark='g')
+    door(lo, cx, 87, w=12, h=26, leaf='G', dark='g')
     for wx in (12, 58):
         window(lo, wx, 68, 10, 9, night, box=True)
     footing(lo, 4, CW - 5, 88, CH - 1)
@@ -956,7 +956,7 @@ def cottage_slate(night=False):
     lo = grid(CW, CH)
     cx = CW // 2
     stone(lo, 6, 58, CW - 7, 88, seed=23)
-    door(lo, cx, 88, w=12, h=20, arch=False, leaf='B', dark='b')
+    door(lo, cx, 88, w=12, h=26, arch=False, leaf='B', dark='b')
     for wx in (16, 54):
         window(lo, wx, 68, 10, 9, night, shutters=('B', 'b'))
     rect(lo, 52, 80, 70, 81, lambda x, y: 'n' if y == 80 else 'U')    # the bench by the door
@@ -983,7 +983,7 @@ def cottage_slate_b(night=False):
     lo = grid(CW, CH)
     cx = CW // 2
     stone(lo, 6, 58, CW - 7, 88, seed=27)
-    door(lo, cx, 88, w=12, h=20, arch=True, leaf='R', dark='r')
+    door(lo, cx, 88, w=12, h=26, arch=True, leaf='R', dark='r')
     window(lo, 13, 68, 15, 9, night, shutters=('R', 'r'), panes=3)
     window(lo, 55, 70, 8, 7, night, box=True, panes=1)
     barrel(lo, CW - 15, 87)                                       # the rain barrel at the east corner
@@ -1003,9 +1003,9 @@ def cottage_tile(night=False):
     cx = CW // 2
     plaster(lo, 18, 56, CW - 7, 72, posts=(18, CW - 9), rails=(56,))
     stone(lo, 18, 73, CW - 7, 88, seed=25)
-    door(lo, cx, 88, w=12, h=20, arch=False)
-    for wx in (26, 54):
-        window(lo, wx, 63, 10, 7, night)
+    door(lo, cx, 88, w=12, h=26, arch=False)
+    window(lo, 21, 63, 9, 7, night)                               # clear of the taller door
+    window(lo, 54, 63, 10, 7, night)
     window(lo, 56, 78, 10, 6, night, panes=2)
     for y in range(62, 89):                                       # the woodshed's open front, stacked with logs
         for x in range(4, 18):
@@ -1035,14 +1035,14 @@ def home_long(night=False):
     """A long low home under thatch, five tiles across, two rows back: two small windows either
     side of the door, a chimney at the end."""
     lo = grid(80, 40)
-    plaster(lo, 6, 12, 73, 33, posts=(6, 24, 54, 71), rails=(12, 32))
-    door(lo, 40, 33, w=12, h=18, arch=False)
+    plaster(lo, 6, 4, 73, 33, posts=(6, 24, 54, 71), rails=(4, 32))   # eaves up, roof shallower:
+    door(lo, 40, 33, w=12, h=24, arch=False)                          # the same height in all
     for wx in (12, 58):
         window(lo, wx, 18, 10, 8, night, box=True)
     footing(lo, 4, 75, 34, 39)
     g, P, dy = shell(lo, 84)
-    ye = 12 + dy + 3
-    yr = ye - 44
+    ye = 4 + dy + 3
+    yr = ye - 36
     underside(g, 6, 73, ye + 1, 5)
     roof3d(g, 1, 78, yr, ye, 'thatch', hip=16, seed=31)
     chimney(g, 60, yr - 8, yr + 12)
@@ -1056,7 +1056,7 @@ def home_tall(night=False):
     plaster(lo, 6, 4, 41, 28, posts=(6, 39), rails=(4, 27))
     window(lo, 18, 10, 12, 10, night, shutters=('V', 'Q'))
     stone(lo, 6, 29, 41, 57, seed=32)
-    door(lo, 24, 57, w=12, h=20)
+    door(lo, 24, 57, w=12, h=26)
     window(lo, 9, 37, 6, 8, night, panes=1)
     footing(lo, 4, 43, 58, 63)
     g, P, dy = shell(lo, 104)
@@ -1073,11 +1073,11 @@ def home_porch(night=False):
     hood over the door on two posts."""
     lo = grid(48, 50)
     plaster(lo, 6, 8, 41, 43, posts=(6, 39), rails=(8, 42))
-    door(lo, 24, 43, w=10, h=18, arch=False, leaf='G', dark='g')
+    door(lo, 24, 43, w=10, h=24, arch=False, leaf='G', dark='g')
     window(lo, 8, 24, 5, 7, night, panes=1, box=True)
     window(lo, 35, 24, 4, 7, night, panes=1)
     for px in (14, 31):                                           # the hood's posts
-        post(lo, px, 24, 43)
+        post(lo, px, 18, 43)
     footing(lo, 4, 43, 44, 49)
     g, P, dy = shell(lo, 90)
     ye = 8 + dy + 3
@@ -1085,7 +1085,7 @@ def home_porch(night=False):
     underside(g, 6, 41, ye + 1, 5)
     roof3d(g, 1, 46, yr, ye, 'tile', hip=10, seed=34)
     chimney(g, 8, yr - 7, yr + 12)
-    hy = 24 + dy                                                  # the hood over the door
+    hy = 18 + dy                                                  # the hood over the door
     gable(g, 24, hy - 8, hy, 12, 'tile', depth=5)
     underside(g, 15, 33, hy + 1, 3)
     return ink(g, 'K')
