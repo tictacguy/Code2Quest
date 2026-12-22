@@ -373,6 +373,10 @@ def reedholm():
         'wind_ribbon': ribbon(),
         'oilskin_hood': art('....yyyy....', '...yLYYYy...', '..yLYYYYYy..', '..LYYYYYYy..', '..LYYkkYYy..',
                             '.LYYksskYYy.', 'LLYYksskYYyy', 'YYYYYkkYYYyy', '.yyyyyyyyyy.'),
+        # the lake's mystery: the spear the king left in the drowned shrine, and his ledger
+        'mirrorwake': mirror_spear(),
+        'sluice_ledger': art('.wWWWW.WWWWw.', 'w4W44WwW44W4w', 'wWWWWWwWWWWWw', 'w44W4WwW4bb4w', 'wWWWWWwWbbbWw',
+                             'w4W44WwW4bWWw', 'wWWWWWwWWWWWw', 'QwwwwwQwwwwwQ', 'QQQQQQQQQQQQQ', '.aaaaaaaaaaa.'),
     }
 
 
@@ -428,6 +432,27 @@ def ribbon():
             top = yy == int(round(y - w / 2))
             c.put(x, yy, 'W' if top else 'w' if yy < y + w / 2 - 1 else 'x')
     c.rows(1, 2, ['uu', 'zu', 'uu'])                               # the knot
+    return done(c)
+
+
+def mirror_spear():
+    """Mirrorwake: a long leaf of a blade that never dries, the sky and the lake running over it,
+    on a haft of pale lake-ash with a teal ring at the collar and a drop falling from the edge."""
+    c = Canvas(N, N)
+    shaft(c, 1, 14, 8, 7, ('w', 'x'))
+
+    def leaf(t, u):
+        if not -3.0 < u < 3.8:
+            return None
+        half = 1.8 * (1 - ((u - 0.2) / 3.7) ** 2) ** 0.8
+        if abs(t) > half:
+            return None
+        if abs(t - 0.35 * u + 0.4) < 0.45:
+            return 'T'                                              # the lake's light running down it
+        return 'W' if t < -0.6 else 'C' if t < 0.5 else 'A'
+    across(c, 11.5, 4.5, leaf)
+    c.rows(7, 7, ['.T', 'Tt'])                                       # the ring at the collar
+    c.put(12, 8, 'C')                                                # a drop off the edge
     return done(c)
 
 
