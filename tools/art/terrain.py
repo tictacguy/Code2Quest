@@ -315,6 +315,77 @@ TERRAIN = 'assets/sprites/tiles/terrain.sprite'
 TOWN = 'assets/sprites/tiles/town.sprite'
 
 
+# ---------- swamp: murky marsh water ----------
+SWAMP_STYLE = 'B'
+
+
+def swamp(style=None):
+    """128x128, f0-f2. Dark pools in the murky water, as the 16x16 tile had them, but of many
+    sizes, set at random with open water between, so a wide marsh shows no tile grid. Some
+    pools carry a tuft of weed at their east end that sways; a few glints come and go.
+    style A: pools everywhere, sizes mixed. B: pools in clumps, open stretches between.
+    C: pools that run into each other, small ones round them."""
+    style = style or SWAMP_STYLE
+    G = 128
+    r = random.Random({'A': 31, 'B': 37, 'C': 41}[style])
+    gate = fbm(G, 53, ((32, .6), (16, .4)))
+    sizes = [(10, 5), (9, 5), (8, 4), (6, 4), (5, 5), (5, 4), (4, 4), (4, 3)]   # the tile's own: 10x5, 5x5, 4x4
+    weights = {'A': [3, 2, 2, 2, 3, 2, 2, 1], 'B': [3, 3, 2, 2, 3, 2, 1, 1], 'C': [3, 3, 2, 2, 3, 2, 2, 2]}[style]
+    gap = {'A': 1, 'B': 1, 'C': -2}[style]
+    want = {'A': 230, 'B': 400, 'C': 215}[style]
+
+    def wrap(d):
+        d = abs(d) % G
+        return min(d, G - d)
+
+    pools = []
+    tries = 0
+    while len(pools) < want and tries < 20000:
+        tries += 1
+        w, h = r.choices(sizes, weights)[0]
+        cx, cy = r.uniform(0, G), r.uniform(0, G)
+        if style == 'B' and gate(cx, cy) < 0.44:
+            continue                                               # open water here
+        g2 = gap if not (style == 'C' and (w < 6 or r.random() < 0.5)) else 1
+        if any(wrap(cx - a) < (w + pw) / 2 + g2 and wrap(cy - b) < (h + ph) / 2 + max(g2, 1)
+               for a, b, pw, ph in pools):
+            continue
+        pools.append((cx, cy, w, h))
+    frames = []
+    for f in range(3):
+        g = grid(G, G, 't')
+        for cx, cy, w, h in pools:
+            x0, y0 = int(cx - w / 2), int(cy - h / 2)
+            for j in range(h):
+                for i in range(w):
+                    u = (i + 0.5 - w / 2) / (w / 2)
+                    v = (j + 0.5 - h / 2) / (h / 2)
+                    if u * u + v * v < 1.0:
+                        g[(y0 + j) % G][(x0 + i) % G] = 'g'
+        rw = random.Random(7)
+        for k, (cx, cy, w, h) in enumerate(pools):
+            if w < 5 or rw.random() > 0.55:
+                continue
+            ph = rw.randrange(3)
+            dx = (0, 1, 0)[(f + ph) % 3]
+            ex, ey = int(cx + w / 2) - 1 + dx, int(cy - h / 2) + h - 1
+            for i, c in ((0, 'h'), (1, 'G')):
+                g[ey % G][(ex + i) % G] = c
+            for i in range(3):
+                g[(ey + 1) % G][(ex + i) % G] = 'G'
+        rg = random.Random(11)
+        for _ in range(64):
+            x, y, ph = rg.randrange(G), rg.randrange(G), rg.randrange(3)
+            k = (f + ph) % 3
+            if k == 2 or g[y][x] != 't':
+                continue
+            g[y][x] = 'T'
+            if k == 1 and g[y][(x + 1) % G] == 't':
+                g[y][(x + 1) % G] = 'T'
+        frames.append((f'f{f}', g))
+    return frames
+
+
 def sprites():
     return [
         (TERRAIN, sprite_text('grass', 128, 128, [('base', grass())],
@@ -326,6 +397,8 @@ def sprites():
                               'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
         (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('swamp', 128, 128, swamp(),
+                              'murky marsh water, f0-f2: dark pools of many sizes at random, 128x128 so no tile grid shows')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
         (TERRAIN, sprite_text('field', P, P, [('base', field())],
                               'Wheat in rows that wave, ears of uneven height, ripe and pale patches, 64x64.')),
