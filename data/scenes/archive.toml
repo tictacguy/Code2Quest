@@ -45,6 +45,15 @@ go = "e"
 
 [scene.nodes.e]
 say = [["Beyond the door, stone stairs lead down into the dark. The air smells of wet paper."]]
+go = "f"
+
+# Fair warning: the Archive is meant to send an unready party back to the Vale.
+[scene.nodes.f]
+speaker = "corvin"
+say = [[
+  "One thing, before we go down. Every book that mentions this place agrees on one point: the deeper you go, the less it forgives.",
+  "If it sends us back up, that's not the end of it. A few days on the ruins' hill, a few more scrapes, and we try again. I've waited a month. I can wait a week.",
+]]
 
 [[scene]]
 id = "warden_battle"

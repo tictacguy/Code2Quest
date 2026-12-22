@@ -76,3 +76,27 @@ section = "Bestiary notes"
 title = "Orrimund, Keeper of the First Leaf"
 text = "A guardian built from the Archive's own tablets. It reads its opponents, and when a party leans on one trick it shifts to meet it: warding against a favoured element, hunting the healer, breaking a guard that is always raised. Change tactics often. It always gives a sign before it adapts."
 certainty = "observation"
+
+[[entry]]
+id = "reedholm"
+section = "Places"
+title = "Reedholm"
+text = "A town of fishers and boat-builders on the lake in the north-east of the Vale, its houses on the shore and out over the water on piers. Its king's keep stands on an islet, reached by a long pier. Three sluices set the lake's level, and an old man there says the lake keeps everything it takes. King Bertil died on the night of the green light, with not a mark on him, and the stone in his crown went dark. His daughter Ysmay rules in mourning."
+
+[[entry]]
+id = "reedholm_keep"
+section = "Places"
+title = "The Keep of Reedholm"
+text = "Grey stone below and dark timber above, on an islet off Reedholm, reached by a long pier with a bend in it and with a landing for boats at the back. Squat, with low square towers: it looks great only because of where it stands. Its hall has windows on the water on every side."
+
+[[entry]]
+id = "king_bertil"
+section = "People"
+title = "King Bertil of Reedholm"
+text = "A big man who filled every room of his keep just by talking in it. In his last weeks he went down to the old quay every evening at dusk, and he kept a ledger of the lake's levels. He used to say the lake keeps everything it takes. He died on the night of the green light without a mark on him, and the stone in his crown went dark."
+
+[[entry]]
+id = "reedholm_shrine"
+section = "Places"
+title = "The Drowned Shrine"
+text = "A ring of old stones on an island far out in Reedholm's lake, older than the town. With the lake at the King's Still, at dusk, stones come up along the keep's reflection and lead out to it. Its altar asks what the lake keeps. The answer was never water: it is the lives of the village the lake took long ago."

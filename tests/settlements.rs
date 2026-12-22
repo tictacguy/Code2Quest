@@ -46,6 +46,48 @@ const HEDGE_BESIDE: &str = "the hedge runs along the escarpment's top, beside th
 
 const EXCUSED: &Excused = &[
     (
+        "reedholm",
+        "lamp",
+        (50, 13),
+        Rule::StandsOnAWay,
+        "the keep's lamps, either side of the way to its gate",
+    ),
+    (
+        "reedholm",
+        "lamp",
+        (56, 13),
+        Rule::StandsOnAWay,
+        "the keep's lamps, either side of the way to its gate",
+    ),
+    (
+        "reedholm",
+        "lamp",
+        (23, 17),
+        Rule::StandsOnAWay,
+        "the square's lamp, at its corner where the path comes in",
+    ),
+    (
+        "reedholm",
+        "lake_king_statue",
+        (18, 19),
+        Rule::StandsOnAWay,
+        SQUARE,
+    ),
+    (
+        "reedholm",
+        "lake_king_statue",
+        (18, 19),
+        Rule::DrawnOverAWay,
+        SQUARE,
+    ),
+    (
+        "reedholm",
+        "lake_shrine",
+        (57, 30),
+        Rule::DoorOffTheWays,
+        "the drowned shrine stands alone in the lake; its way is the stones that come up at dusk",
+    ),
+    (
         "saltmere",
         "scarp_rock_sw_mid",
         (57, 19),
@@ -82,29 +124,50 @@ const EXCUSED: &Excused = &[
     ),
     (
         "saltmere",
+        "scarp_rock_sw_low",
+        (59, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_se_low",
+        (61, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw_low",
+        (65, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_swvvd_mid",
+        (57, 26),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw2hh_mid_a",
+        (52, 30),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw2hh_low_a",
+        (52, 31),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
         "hedge",
         (58, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (59, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (60, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (61, 23),
         Rule::StandsOnAWay,
         HEDGE_BESIDE,
     ),
@@ -145,46 +208,10 @@ const EXCUSED: &Excused = &[
     ),
     ("thornwick", "well", (34, 27), Rule::StandsOnAWay, SQUARE),
     ("thornwick", "lamp", (23, 29), Rule::StandsOnAWay, SQUARE),
-    (
-        "thornwick",
-        "lamp",
-        (28, 41),
-        Rule::StandsOnAWay,
-        "the south gate's lamps, either side of the road",
-    ),
-    (
-        "thornwick",
-        "lamp",
-        (31, 41),
-        Rule::StandsOnAWay,
-        "the south gate's lamps, either side of the road",
-    ),
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
-const UNTIL_FIXED: &Excused = &[
-    (
-        "saltmere",
-        "flowerbed",
-        (31, 33),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-    (
-        "saltmere",
-        "crate",
-        (43, 49),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-    (
-        "saltmere",
-        "flowerbed",
-        (44, 50),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-];
+const UNTIL_FIXED: &Excused = &[];
 
 fn load() -> (Art, Content) {
     let a = Assets::embedded();

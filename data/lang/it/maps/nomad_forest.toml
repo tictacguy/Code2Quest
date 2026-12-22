@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/nomad_forest.toml. Solo id e testi: il resto viene dal file inglese.
+id = "nomad_forest"
+name = "Un campo in una radura"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Il lembo della tenda è legato stretto. Quello che c'è dentro non è in vendita."]

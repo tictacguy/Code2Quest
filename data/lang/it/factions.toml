@@ -33,3 +33,10 @@ name = "I goblin"
 label = "Banda di goblin"
 leader = "Skarrow, Re dei Rottami"
 goal = "Prendere tutto ciò che luccica, che si mangia o che resta fuori la notte."
+
+[[faction]]
+id = "reedholm"
+name = "Reedholm"
+label = "Città"
+leader = "Principessa Ysmay"
+goal = "Piangere il suo re e tenere il lago dentro le sue rive."

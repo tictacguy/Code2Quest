@@ -153,6 +153,7 @@ glyph = "T"
 color = "foliage-2"
 tall = true
 layer = "object"
+leaves = "fx_leaf"
 
 [[tile]]
 id = "forest"
@@ -168,7 +169,7 @@ jitter = true
 
 # A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
 # lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
-
+leaves = "fx_leaf"
 [[tile]]
 id = "canopy"
 sprite = "canopy"
@@ -1340,7 +1341,7 @@ layer = "object"
 
 # Thornwick: the edge of the wood. forest_floor is ground that blends with grass on its own;
 # the trees, ferns and brambles on it make the edge ragged.
-
+leaves = "fx_leaf"
 [[tile]]
 id = "forest_floor"
 sprite = "forest_floor"
@@ -1365,6 +1366,7 @@ color = "canopy-1"
 tall = true
 layer = "object"
 jitter = true
+leaves = "fx_leaf"
 
 [[tile]]
 id = "pine_b"
@@ -8899,3 +8901,96 @@ layer = "ground"
 frames = ["f0", "f1"]
 ticks = [24, 18]
 phase = "together"
+
+# Trees in the wind: each tree starts at its own point of the cycle by where it stands, so
+# neighbours sway out of step; with the wind off the engine draws the first frame, base.
+
+[anim.tree_a]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_b]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_c]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_d]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_e]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_apple]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.pine_a]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.pine_b]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.pine_c]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_hollow]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.tree_hollow_empty]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_a]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_b]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_c]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_d]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
