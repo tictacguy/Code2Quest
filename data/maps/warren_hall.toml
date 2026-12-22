@@ -1,0 +1,98 @@
+# The Goblin Warren, second floor: Skarrow's hall, at the end of a winding passage below the
+# high tunnels. His throne of sacks, his hoard, and in the corner the shaft with the rope ladder
+# he kept rolled up for running away: once he is beaten it hangs down, up to the hatch by the
+# entrance. Hand-made, not generated.
+
+id = "warren_hall"
+name = "Goblin Warren, King's Hall"
+kind = "dungeon"
+region = "Thornwick Vale"
+place = "warren"
+music = "cave"
+encounters = "warren"
+dark = true
+
+grid = '''
+##############==!#===###########
+#############=,,c=ccc====#######
+############!.,,,....c,,.#######
+##########==..,,.....cc..!=#####
+##########.,...............=####
+##########..................=###
+##########;.=..............S.###
+############.%,,,,.,.....#..####
+############..,,...,,..;.#######
+##############=,,#.,,###########
+############==...#.,,###########
+########====...#################
+########......##################
+######==.....###################
+######...#######################
+####==cc########################
+####%...!#######################
+####.....#######################
+#####.,..#######################
+######U#########################
+################################
+################################
+'''
+
+[legend]
+"!" = "torch"
+"#" = "dwall"
+"%" = "rubble"
+"," = "dfloor_moss"
+"." = "dfloor"
+";" = "bones"
+"=" = "dwall_face"
+"S" = "rope_shaft"
+"U" = "stairs_up"
+"c" = "dfloor_cracked"
+
+[[warps]]
+at = [6, 19]
+to = "warren"
+pos = [20, 2]
+
+[[warps]]
+at = [27, 6]
+to = "warren"
+pos = [26, 20]
+when = ["flag:king_down"]
+blocked = "A shaft goes up into the dark. The rope ladder is rolled up at the top, out of reach."
+
+[[chests]]
+id = "warren_stone"
+at = [12, 3]
+item = "lantern_stone"
+
+[[chests]]
+id = "warren_page3"
+at = [24, 3]
+item = "tidewright_page_3"
+
+[[chests]]
+id = "warren_hoard"
+at = [20, 2]
+gold = 120
+
+[[triggers]]
+id = "king"
+at = [[15, 10], [16, 10]]
+when = ["!flag:king_down"]
+scene = "king_battle"
+repeat = true
+
+[[triggers]]
+id = "brooch"
+at = [[18, 3], [19, 3]]
+when = ["flag:king_down", "party:ilka"]
+scene = "ilka_brooch"
+
+# Once Skarrow is beaten the rope ladder hangs down the shaft, up to the hatch by the entrance.
+[[patch_sets]]
+id = "ladder_down"
+when = ["flag:king_down"]
+at = [27, 6]
+legend = { "S" = "rope_shaft_down" }
+grid = "S"
