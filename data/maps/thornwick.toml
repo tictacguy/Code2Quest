@@ -29,11 +29,11 @@ grid = '''
 &&&>>{>&&....XXXXXXX+..=.+.X^X...=..+...R..XXXXXXXXXXX////b/
 &&>>>>>&,..,.XXX(XXX...=....=....=......Λ..XXXXXXXXXXX/../g/
 &&&>{>>>>>====================...=......ΞΠ.XXXXXcXXXXX/..8JF
-&&&&&&&&..=...........g......::===....h.Φrm....,==..,../8JIE
-&&g&&&&&&.=..........8JFFFFFFLMFFFFFFFR.ΣpqFFFFFLMFFFFFFFIHS
-&8J9DDDDDDKDDDDDDDDDDDGEEEEEELMEEEEEEEΨ..noEEEEELMEEEEEEEH./
-DDG&SSSSSS=SSSSSSSSSSS.SSSSSS::SSSSSSSΩβ..SSSS=S==5SSSSSS../
-SS&&&.....=..,........XXXXXXX::XXXXXXXγvs.......=8J......../
+&&&&&&&&..=...........g......::===....h.Φrm....,==..h../8JIE
+&&g&&&&&&.=..........8JFFFFFFLMFFFFFFFR.ΣpqFFFFFLMFFξζ.BδIHS
+&8J9DDDDDDKDDDDDDDDDDDGEEEEEELMEEEEEEEΨ..noEEEEELMEEλμFQPH./
+DDG&SSSSSS=SSSSSSSSSSS.SSSSSS::SSSSSSSΩβ..SSSS=S==5SηθEON../
+SS&&&.....=..,........XXXXXXX::XXXXXXXγvs.......=8J..SSS.../
 &&&&&&,...=...........XXXXXXX::XXXXXXX,tuDDDDDDDLMG......../
 &&&&&&,,..=.....,.....XXXWXXX::XXX?XXX..SS========.....,.../
 &&&&&&....=XXXXXXXXX.....=...::..,=..f...==,.............../
@@ -44,10 +44,10 @@ SS&&&.....=..,........XXXXXXX::XXXXXXXγvs.......=8J......../
 &&&&...====.!.......#::::::::::::::::::...XX|XX..=........./
 &&&&................#.:::::::YZ::::::::.,...======...UUUUUU/
 &&&2.....,......,...,,:::::::::::::::::======.<......V.T..V/
-&&&&...,...h,..XXXXX..::::::::::::e::::..............VT...V/
-DDDDDDDDDDD@xw.XXAXX===:::::::::::::::...g.........h.V..T.V/
-SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
-&&&&.........tuDKDDDDDDDDDDDDLMDDDDDDDDDkjSSSSSSSSSΓΔDDDDDDD
+&&&&h..,.g.h,..XXXXX..::::::::::::e::::..............VT...V/
+DDDDΘ`..ilD@xw.XXAXX===:::::::::::::::...g.........h.V..T.V/
+SSSSΓΔDDkjSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
+&&&&.SSSS....tuDKDDDDDDDDDDDDLMDDDDDDDDDkjSSSSSSSSSΓΔDDDDDDD
 &&&&&.,..4..4~S==SSSSSSSSSSSS::SSSSSSSSSS.XXXXXXXXX.SSSSSSSS
 &&&&&...4~~~~~~~...,.........::......,....XXXXXXXXX......../
 &&&&&..,~~~~~$$$%............::...........XXXX)XXXX......../
@@ -92,6 +92,8 @@ SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 ">" = "forest_floor"
 "?" = "forge"
 "@" = "scarp_earth_sw2hd_s_rim"
+"A" = "cottage_slate_b"
+"B" = "scarp_earth_se2dh_in_rim"
 "C" = "scarp_earth_nw"
 "D" = "scarp_earth_s"
 "E" = "scarp_earth_s_low"
@@ -103,6 +105,10 @@ SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 "K" = "scarp_earth_stairs"
 "L" = "scarp_earth_stairs_l"
 "M" = "scarp_earth_stairs_r"
+"N" = "scarp_earth_se2dh_low_a"
+"O" = "scarp_earth_se2dh_low_b"
+"P" = "scarp_earth_se2dh_mid_a"
+"Q" = "scarp_earth_se2dh_mid_b"
 "R" = "scarp_earth_w"
 "S" = "scarp_shade"
 "T" = "sheep"
@@ -145,7 +151,6 @@ SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 "z" = "scarp_earth_sw2hd_s_low_b"
 "{" = "fern"
 "|" = "cottage_slate"
-"A" = "cottage_slate_b"
 "}" = "field"
 "~" = "pond"
 "Γ" = "scarp_earth_sw2hh_s_low_a"
@@ -160,6 +165,13 @@ SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 "Ω" = "scarp_earth_swvvd_s_b"
 "β" = "scarp_earth_swvvd_s_in_b"
 "γ" = "scarp_earth_swvvd_s_low"
+"δ" = "scarp_earth_se2dh_rim"
+"ζ" = "scarp_earth_sw2hh_in_rim"
+"η" = "scarp_earth_sw2hh_low_a"
+"θ" = "scarp_earth_sw2hh_low_b"
+"λ" = "scarp_earth_sw2hh_mid_a"
+"μ" = "scarp_earth_sw2hh_mid_b"
+"ξ" = "scarp_earth_sw2hh_rim"
 
 [[warps]]
 at = [15, 22]
