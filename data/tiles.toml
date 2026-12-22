@@ -345,7 +345,7 @@ encounter = 1.0
 glyph = "."
 color = "stone-3"
 layer = "ground"
-decals = [["crack_b", 0.08], ["moss", 0.06]]
+decals = [["crack_b", 0.08], ["moss", 0.06], ["crack_a", 0.04]]
 
 [[tile]]
 id = "dfloor_moss"
