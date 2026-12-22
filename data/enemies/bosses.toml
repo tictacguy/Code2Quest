@@ -1,4 +1,5 @@
-# Bosses. You cannot run from them, and below 40% HP they act twice a round.
+# Bosses. You cannot run from them. Below 40% of their health each changes form
+# ([[enemy.phase]]) and from then on acts twice a round.
 # adaptive = true: the boss reads the party's habits and adopts one announced counter at a time
 # (see src/combat/adapt.rs).
 
@@ -28,6 +29,17 @@ species = "Goblin"
 habitat = "The hoard room of the Goblin Warren"
 diet = "The best of every sack"
 description = "Skarrow, King of Scrap: the self-crowned king of the goblins, under a golden stew pot he swears is a crown. Bigger, louder and greedier than the rest. He stole the Lantern Stone because it glowed."
+
+[[enemy.phase]]
+below = 0.4
+sprite = "mudscrap_king_p2"
+name = "Kingless"
+say = "Skarrow's crown clatters to the floor. He does not stop to pick it up."
+attack = 30
+defense = 8
+speed = 11
+actions = [{ skill = "attack", weight = 2 }, { skill = "pot_bash", weight = 2 }, { skill = "pot_hurl", weight = 1 }]
+actions_per_round = 2
 
 [[enemy]]
 id = "archive_warden"
@@ -62,6 +74,23 @@ habitat = "The vault at the bottom of the Sunken Archive"
 diet = "None"
 description = "Orrimund, Keeper of the First Leaf: a tower of stone tablets bound with bronze, built to guard the First Codex Leaf. Its single rune eye reads whoever stands before it. It learns, a little, from every fight."
 
+[[enemy.phase]]
+below = 0.4
+sprite = "archive_warden_p2"
+name = "Open Codex"
+say = "Orrimund's outer tablets fall away. The rune at its heart burns brighter."
+defense = 11
+magic = 24
+speed = 10
+actions = [
+  { skill = "attack", weight = 2 },
+  { skill = "glyph_beam", weight = 2 },
+  { skill = "tablet_slam", weight = 2 },
+  { skill = "codex_storm", weight = 1 },
+  { skill = "seal_of_silence", weight = 1 },
+]
+actions_per_round = 2
+
 [[enemy]]
 id = "rootmother"
 name = "Vaedris"
@@ -94,3 +123,13 @@ species = "Spirit"
 habitat = "The hollow wood, at night"
 diet = "Rain, rot and time"
 description = "Vaedris, Lantern of the Deep Roots, the oldest thing in the Vale: a hollow stump spirit with moss for hair and lanterns for eyes. She is not cruel. She is testing whether you are worth what she knows."
+
+[[enemy.phase]]
+below = 0.4
+sprite = "rootmother_p2"
+name = "Lanterns Lit"
+say = "Vaedris's lantern eyes flare. The roots under your feet start to move."
+magic = 31
+spirit = 24
+actions = [{ skill = "attack", weight = 2 }, { skill = "root_grasp", weight = 2 }, { skill = "spore_bloom", weight = 1 }, { skill = "hollow_wail", weight = 1 }]
+actions_per_round = 2
