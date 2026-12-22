@@ -170,7 +170,8 @@ def slopes(out, under, hh, curves):
                 for (px, py), part in (((x, y), 'rim'), ((x1, y), 'in_rim'), ((x, y + 1), 'mid_a'),
                                        ((x1, y + 1), 'mid_b'), ((x, y + 2), 'low_a'), ((x1, y + 2), 'low_b')):
                     out[(px, py)] = b + part
-                under.discard((x1, y + 3))
+                if end == 'd':
+                    under.discard((x1, y + 3))
                 spill(x2, y, c, d, b + 'in_end')                      # the rim runs on into the next cell
     for d, dx in (('sw', -1), ('se', 1)):                             # steep: two rows, then a step
         side = 'w' if d == 'sw' else 'e'

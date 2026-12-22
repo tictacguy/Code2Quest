@@ -545,6 +545,7 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
     g = grid(16, 16)
     bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
     shift = 16 * WOBBLES.index(wob) if skin == 'rock' and wob in WOBBLES else 0
+    hang_at = lambda bx: round(3.5 * max(0.0, 1 - 2.5 * (Y(min(32, bx + 1)) - Y(max(0, bx - 1))) / 2))
     span_x, span_y = (32, 16) if kind == '2' else (16, 32)
     cells = set()
     for y in range(16):
@@ -552,8 +553,10 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
             xx = x if side == 'w' else 15 - x
             bx, by = cx * 16 + xx + 0.5, cy * 16 + y + 0.5             # in the block
             along = xx if kind == '2' else y                          # along the edge, in this cell
+            if by < span_y and kind == '2' and by < Y(min(bx, 32)) and hang_at(min(bx, 31.5)) >= 1:
+                continue                                              # no rim where the grass hangs over
             if by < span_y:                                           # beside the edge: the rim, across
-                d = bx - X(by) + (wob((along + 0.5) / 16) if (cx, cy) in ((0, 0), (1, 0), (0, 1)) else 0)
+                d = bx - X(by) + (wob((along + 0.5) / 16) if kind == '2' and cx < 2 else 0)
                 d = round(d)
                 if d >= 0:
                     w_ = width_at(along, 2 if side == 'w' else 3, skin)
@@ -575,6 +578,13 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
                 g[y][x] = slope_key(skin, side, max(1, min(round(t), 32)), int(bx + by) % 64,
                                     x, y, 32, bend, shift)
                 cells.add((x, y))
+                if kind == '2':                                       # where it lies down toward level, the
+                    hang = hang_at(bx)                                # grass hangs over its top like a south edge's
+                    if t < hang:
+                        g[y][x] = 'J' if t < 1 and speck(x, y, 50) > 0.3 else 'j'
+                        continue
+                    if t < hang + 1:
+                        g[y][x] = 'I'
                 if t >= foot - 1:
                     g[y][x] = 'K' if speck(x, y, 84) > 0.3 else 'm'   # its foot
             elif side == 'e' and bayer(x, y) < 1.0 - (t - foot) * 0.22:
