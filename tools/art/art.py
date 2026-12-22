@@ -156,6 +156,36 @@ def battle(out):
     print('wrote', out)
 
 
+# Monsters leave their top rows empty, so nothing is cut flat by the top of the sprite.
+# bosses.sprite and the weirmaw are left out until the new bosses come in.
+MARGIN_SKIP_FILES = {'bosses.sprite'}
+MARGIN_SKIP_SPRITES = {'weirmaw'}
+
+
+def monster_margin():
+    """'file sprite frame' for every monster frame with a filled pixel in its top monsters.TOP rows."""
+    bad = []
+    folder = os.path.join(common.ROOT, 'assets', 'sprites', 'monsters')
+    for fname in sorted(os.listdir(folder)):
+        if not fname.endswith('.sprite') or fname in MARGIN_SKIP_FILES:
+            continue
+        sprite = frame = None
+        row = 0
+        for line in open(os.path.join(folder, fname)):
+            line = line.rstrip('\n')
+            if line.startswith('sprite '):
+                sprite, frame = line.split()[1], None
+            elif line.startswith('frame '):
+                frame = None if ' = ' in line else line.split()[1]  # a mirror or copy of a frame already read
+                row = 0
+            elif frame and line and not line.startswith(('#', 'size ')):
+                if row < monsters.TOP and sprite not in MARGIN_SKIP_SPRITES and line.strip('.'):
+                    bad.append(f'{fname} {sprite} {frame}')
+                    frame = None
+                row += 1
+    return bad
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -191,6 +221,12 @@ def main(argv):
         return 1
     if not changed:
         print('assets match the generators')
+    if cmd == 'check':
+        tight = monster_margin()
+        for line in tight:
+            print(f'touches the top {monsters.TOP} rows: {line}')
+        if tight:
+            return 1
     if cmd == 'check' and not rest:
         drift = levels.check_maps(common.ROOT)
         for line in drift:

@@ -7,6 +7,7 @@ makes `art.py check` ask for rare.sprite to be written again (`art.py write rare
 import os
 
 from common import ROOT, sprite_text
+from monsters import fit_top
 from shapes import Canvas
 
 WHOLE_FILES = True
@@ -162,11 +163,11 @@ def gnawer(name, g, base):
         pts = [(cx - 4.5 * side, 6), (cx - 4 * side, 1), (cx - 2 * side, 2), (cx - side, .5),
                (cx + 1.5 * side, 2), (cx + 3.5 * side, 1.5), (cx + 3.5 * side, 4.5), (cx + 5 * side, 6.5),
                (cx + side, 10.5)]
-        stack(g, lambda c, pts=pts: c.poly([(x + dx, y + dy) for x, y in pts], ['y', 'Y', 'L']), behind=True)
+        stack(g, lambda c, pts=pts: c.poly([(x + dx, y + 3 + dy) for x, y in pts], ['y', 'Y', 'L']), behind=True)
     # a crest of golden fur spikes over the head
-    for x, top in ((13.5, 1), (16, -1), (18.5, 1)):
-        stack(g, lambda c, x=x, top=top: taper(c, [(x + dx, 6.5 + dy), (x + (x - 16) * 1.2 + dx, top + dy)],
-                                                 2.6, ['y', 'Y', 'L'], .9), behind=True)
+    for x, top in ((12.5, 4.2), (16, 3.2), (19.5, 4.2)):
+        stack(g, lambda c, x=x, top=top: taper(c, [(x + dx, 7 + dy), (x + (x - 16) * .6 + dx, top + dy)],
+                                                 2.8, ['y', 'Y', 'L'], .9))
     stamp(g, 14 + dx, 6 + dy, ['.KK.', 'KRrK', 'KOrK', '.KK.'])          # the ruby
     # long gold incisors
     stamp(g, 13 + dx, 20 + dy, ['KLYKLYK', 'KLYKLYK', 'KLYKLYK', '.KK.KK.'])
@@ -183,8 +184,8 @@ def copperbeak(name, g, base):
                 'Y': '3', 'y': '2', 'O': '4', 'L': 'T', 'r': 't'})
     for side in (-1, 1):
         cx = 15.5
-        pts = [(cx + side * 2.5 + dx, 4 + dy), (cx + side * 6 + dx, 1.8 + dy), (cx + side * 10 + dx, 1 + dy),
-               (cx + side * 13 + dx, 2 + dy)]
+        pts = [(cx + side * 2.5 + dx, 5.5 + dy), (cx + side * 6 + dx, 4 + dy), (cx + side * 10 + dx, 3.5 + dy),
+               (cx + side * 13 + dx, 4.5 + dy)]
         stack(g, lambda c, pts=pts: taper(c, pts, 3.2, ['r', 'R', 'o', 'O'], 1.2), behind=True)
         # the forked tail, out below the body
         tail = [(cx + side * 3 + dx, 22 + dy), (cx + side * 7 + dx, 26), (cx + side * 11 + dx, 28.5),
@@ -193,8 +194,8 @@ def copperbeak(name, g, base):
         put(g, int(cx + side * 14 + dx), 30, 'R')
     # a tall crest of three crimson feathers
     for x, lean in ((13, -2.5), (15.5, 0), (18, 2.5)):
-        stack(g, lambda c, x=x, lean=lean: taper(c, [(x + dx, 4.5 + dy), (x + lean * .5 + dx, 2 + dy),
-                                                     (x + lean + dx, -.5 + dy)], 2.8, ['r', 'R', 'o', 'O'], 1.0))
+        stack(g, lambda c, x=x, lean=lean: taper(c, [(x + dx, 8 + dy), (x + lean * .5 + dx, 5.5 + dy),
+                                                     (x + lean + dx, 3.2 + dy)], 2.8, ['r', 'R', 'o', 'O'], 1.0))
 
 
 def gloomcap(name, g, base):
@@ -226,11 +227,11 @@ def mire_wisp(name, g, base):
     iron = ['1', '2', '3']
 
     def cage(c):
-        c.line(3.5, 9, 3.5, 25, '2', 2)                       # the left bar, whole
-        c.line(27.5, 9, 27.5, 17, '2', 2)                     # the right bar, snapped
+        c.line(3.5, 10, 3.5, 25, '2', 2)                       # the left bar, whole
+        c.line(27.5, 10, 27.5, 17, '2', 2)                     # the right bar, snapped
         c.line(28, 19, 29.5, 22.5, '2', 2)                    # its broken end, bent out
-        taper(c, [(3.5, 9), (5.5, 4.5), (9.5, 1.5)], 2.2, iron, 1.6)      # the hoop, broken at the top
-        taper(c, [(27.5, 9), (25.5, 4.5), (22.5, 2)], 2.2, iron, 1.6)
+        taper(c, [(3.5, 10), (5.5, 5.5), (9.5, 3.5)], 2.2, iron, 1.6)     # the hoop, broken at the top
+        taper(c, [(27.5, 10), (25.5, 5.5), (22.5, 3.8)], 2.2, iron, 1.6)
         taper(c, [(3, 26), (7, 28), (10.5, 28.5)], 2.4, iron, 2.0)        # the base ring, open
         taper(c, [(19.5, 28.5), (24.5, 28), (27.5, 25.5)], 2.4, iron, 2.0)
     stack(g, cage, behind=True)
@@ -267,8 +268,8 @@ def mudscrap(name, g, base):
     for x, y in ((11, 15), (12, 15), (18, 15), (19, 15)):
         if g[y + dy][x + dx] not in '.K':
             put(g, x + dx, y + dy, 'T')
-    hy = max(dy, -1)                       # the horns sit a little lower when the helm rears up
-    for pts in ([(11, 5), (8.8, 2.5), (8.3, .5)], [(21, 5), (23.2, 2.5), (23.7, .5)]):
+    hy = max(dy, 0)                        # the horns sit a little lower when the helm rears up
+    for pts in ([(11, 6.5), (8, 5), (6.5, 3.2)], [(21, 6.5), (24, 5), (25.5, 3.2)]):
         pts = [(x + dx, y + hy) for x, y in pts]
         stack(g, lambda c, pts=pts: taper(c, pts, 2.6, ['4', '5', 'W'], 1.0))
 
@@ -279,7 +280,7 @@ def rust_sentinel(name, g, base):
     dx, dy = shift(base, g, (10, 0, 21, 8))
     recolor(g, {'5': 'L', '4': 'Y', '3': 'y', '2': 'u', '1': '1', 'W': 'W',
                 'U': 't', 'n': 'T', 'u': 't', 'T': 'o', 'C': 'L', 't': 'O'})
-    pts = [(16 + dx, 1.5 + dy), (19.5 + dx, .8 + dy), (22.5 + dx, 2.5 + dy), (23.5 + dx, 6 + dy)]
+    pts = [(16 + dx, 4.6 + dy), (19.5 + dx, 4.4 + dy), (22.5 + dx, 5.6 + dy), (23.5 + dx, 8.5 + dy)]
     stack(g, lambda c: taper(c, pts, 2.8, ['r', 'R', 'o'], 1.2), behind=True)
 
 
@@ -352,7 +353,7 @@ def burrowtusk(name, g, base):
     lilac and the eyes teal."""
     dx, dy = shift(base, g, (4, 12, 27, 25))
     recolor(g, {'5': 'v', '4': 'P', 'R': 'T', 'W': 'C'}, (0, 0, 31, 25 + dy))
-    for x, h, lean in ((8.5, 3, -2), (12.5, 5, -1), (16.5, 7, 0), (20.5, 5, 1), (24.5, 3, 2)):
+    for x, h, lean in ((8.5, 3, -2), (12.5, 4, -1), (16.5, 5, 0), (20.5, 4, 1), (24.5, 3, 2)):
         stack(g, lambda c, x=x, h=h, lean=lean: crystal(c, x + dx, 11 + dy, h, ['p', 'v', 'W'], lean),
               behind=True)
 
@@ -369,8 +370,8 @@ def stiltwader(name, g, base):
     stamp(g, bx[0] - 1, tip + 1, ['K' + 'L' * len(bx) + 'K', 'K' + 'Y' * len(bx) + 'K', '.K' + 'Y' * (len(bx) - 1) + 'K',
                                    '..KK'], behind=False)
     # a fan crest on the head
-    for ex, ey in ((7.5, 3), (9, .5), (12, -1), (20.5, -1), (23.5, .5), (25, 3)):
-        stack(g, lambda c, ex=ex, ey=ey: taper(c, [(16 + dx, 3.5 + dy), (ex + dx, ey + dy)], 2.6,
+    for ex, ey in ((7.5, 6), (8.5, 4), (11, 3.2), (21, 3.2), (23.5, 4), (24.5, 6)):
+        stack(g, lambda c, ex=ex, ey=ey: taper(c, [(16 + dx, 5 + max(dy, 0)), (ex + dx, ey + max(dy, 0))], 2.6,
                                                ['R', 'o', 'O', 'L'], 1.0), behind=True)
     # a fringe of long feathers under the mantle
     def fringe(c):
@@ -396,7 +397,7 @@ def mossback(name, g, base):
     dx, dy = shift(base, g, (2, 0, 30, 16))
     recolor(g, {'h': 'G', 'G': 'g', 'g': '1', 'H': 'h', '5': 'C', '4': 'T'}, (0, 0, 31, 16 + dy))
     recolor(g, {'L': 'C'}, (0, 17 + dy, 31, 31))
-    for x, y, h, lean in ((8, 6, 3, -1.5), (12.5, 5, 4, -.5), (16.5, 4.5, 5, .5), (21, 5, 3, 1.5), (25, 7, 2, 1.5)):
+    for x, y, h, lean in ((8, 8.5, 3, -1.5), (12.5, 8, 3, -.5), (16.5, 7.5, 2.4, .5), (21, 8, 3, 1.5), (25, 9.5, 2, 1.5)):
         stack(g, lambda c, x=x, y=y, h=h, lean=lean: crystal(c, x + dx, y + dy, h, ['t', 'C', 'W'], lean))
 
 
@@ -462,7 +463,7 @@ def form(rel, name, draw):
         g = [r[:] for r in g]
         draw(fn, g, base)
         out.append((fn, g))
-    return w, h, out
+    return w, h, fit_top(out)
 
 
 def sprites():

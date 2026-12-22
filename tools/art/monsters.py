@@ -12,8 +12,47 @@ RIVER = 'assets/sprites/monsters/river.sprite'
 
 def three(draw):
     """idle_0, idle_1 (1 px breath) and act from draw(dy, act), which returns an inked canvas."""
-    return [(name, draw(dy, act).g) for name, dy, act in
-            (('idle_0', 0, False), ('idle_1', 1, False), ('act', 0, True))]
+    return fit_top([(name, draw(dy, act).g) for name, dy, act in
+                    (('idle_0', 0, False), ('idle_1', 1, False), ('act', 0, True))])
+
+
+TOP = 2                     # a monster leaves its top two rows empty in every frame
+
+
+def fit_top(frames, margin=TOP):
+    """Keep the top `margin` rows of every frame empty without moving the feet: take out of the
+    upper part of the figure the rows that look most like the row below them (a stretch of
+    horn, crest or flame), so tips and outlines stay whole. Every frame loses the same number
+    of rows, and the other frames take the rows idle_0 took where they can, so the breath
+    still reads as a breath."""
+    def top(g):
+        return next(y for y, r in enumerate(g) if any(k != '.' for k in r))
+
+    def bottom(g):
+        return max(y for y, r in enumerate(g) if any(k != '.' for k in r))
+
+    n = max(0, margin - min(top(g) for _, g in frames))
+    if not n:
+        return frames
+    ref_top, ref_rows, out = top(frames[0][1]), [], []
+    for i, (name, g) in enumerate(frames):
+        g = [list(r) for r in g]
+        dy = top(g) - ref_top
+        for k in range(n):
+            t, b = top(g), bottom(g)
+            best = None
+            for r in range(t + 1, t + max(2, int((b - t) * .6))):
+                cost = sum(a != c for a, c in zip(g[r], g[r + 1]))
+                if i and k < len(ref_rows) and r == ref_rows[k] + dy + k:
+                    cost -= 2                     # follow idle_0, so the frames stay alike
+                if best is None or cost < best[0]:
+                    best = (cost, r)
+            r = best[1]
+            if not i:
+                ref_rows.append(r - k)
+            g = [['.'] * len(g[0])] + g[:r] + g[r + 1:]
+        out.append((name, g))
+    return out
 
 
 def inked(draw):
