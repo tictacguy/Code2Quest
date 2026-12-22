@@ -17,8 +17,8 @@ width = 40
 height = 26
 rooms = [5, 8]
 theme = "archive"
-chests = 3
-loot = ["herb", "tonic", "lantern_dew", "bitterroot", "clear_drops", "fire_flask"]
+chests = 5
+loot = ["tonic", "tonic", "herb", "herb", "tonic", "lantern_dew", "bitterroot", "clear_drops", "fire_flask"]
 secret = "kindling_feather"
 lore = "Dust, silence and shelves of swollen books. Something moves between the stacks."
 up = { at = [0, 0], to = "archive_gate", pos = [8, 3] }
