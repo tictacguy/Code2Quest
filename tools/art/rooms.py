@@ -449,17 +449,24 @@ def grindstone():
     for y in range(12, 22):                                           # the frame's legs, splayed
         put(g, 2 - (y - 12) // 6, y, 'U'); put(g, 13 + (y - 12) // 6, y, 'u')
     box(g, 3, 12, 15, 2, 3, top='a', front='U', side='u', lip='A')    # the trough, water in it
-    for y in range(2, 15):                                            # the stone, face on
-        for x in range(2, 14):
-            dx, dy = (x - 7.5) / 5.5, (y - 8) / 6
+    for y in range(2, 15):                                            # the stone's edge, its thickness to the right
+        for x in range(3, 15):
+            dx, dy = (x - 9) / 5.2, (y - 8) / 6
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, '2' if dy > 0.2 else '3')
+    for y in range(2, 15):                                            # the stone's flat face, a disc
+        for x in range(1, 14):
+            dx, dy = (x - 7) / 5.2, (y - 8) / 6
             d = dx * dx + dy * dy
             if d <= 1:
-                c = '5' if dx + dy < -0.6 else '4' if dx + dy < 0.4 else '3'
-                if d > 0.75:
-                    c = '3' if dx + dy < 0.3 else '2'                 # the worn rim
+                c = '4'
+                if d > 0.72:
+                    c = '5' if dx + dy < 0 else '3'                   # its rim, lit at the upper left
+                elif speck(x, y, 41) > 0.85:
+                    c = '3'                                           # grit in the stone
                 put(g, x, y, c)
-    rows_at(g, 6, 7, ['UU', 'UU'])                                    # the hub
-    rect(g, 0, 8, 5, 8, 'u'); rect(g, 10, 8, 15, 8, 'u')              # the axle on its frame
+    rows_at(g, 6, 7, ['22', '2K'])                                    # the hole for the axle
+    rect(g, 0, 8, 1, 8, 'u'); rect(g, 14, 8, 15, 8, 'u')              # the axle on its frame
     rows_at(g, 13, 4, ['n', 'n', 'n', 'U'])                           # the crank
     rect(g, 2, 21, 13, 22, 'U'); rect(g, 2, 21, 9, 21, 'n')           # the treadle
     rows_at(g, 9, 17, ['.U', 'U.'])                                   # its rod

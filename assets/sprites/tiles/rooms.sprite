@@ -811,20 +811,20 @@ sprite grindstone
 size 16 24
 frame base
 ................
-................
-.....mmmmmm.....
-....m335533m.m..
-...m35554443mnm.
-..m3555444442nm.
-..m3555444442nm.
-mmm555UU44433Umm
-uuuuuuUU44uuuuuu
-mmm5444443333mmm
-..m3444433332m..
-..m3444333332m..
-.mUm34433332mum.
-.mUmm223322mmum.
-.mUmmmmmmmmmmum.
+.......m.m......
+.....mm5m3mm....
+....m5545533mm..
+...m544444533nm.
+..m5443444433nm.
+..m4444444443nm.
+mm54342244443U3m
+uu54342K443333uu
+mm5444444444333m
+..m44444444422m.
+..m54444444322m.
+.mUm344444322um.
+.mUmm3343322mum.
+.mUmmmm3m2mmmum.
 .mUaaaaaaaaaaum.
 .mUAAAAAAAAaaum.
 .mUUUUUUUUUuuum.
