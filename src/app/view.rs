@@ -452,6 +452,50 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
+    // A firefly charm: its creature hovers behind the last of the line, from dusk to dawn
+    // under the open sky, and gives a little light.
+    let mut trailer_light = None;
+    if open_sky(f)
+        && matches!(g.time.phase(), DayPhase::Dusk | DayPhase::Night)
+        && let Some(name) = super::follow::trailer(g, content)
+        && let Some(sp) = art.sprite(name)
+    {
+        let k = left as i32 * TILE / frames.max(1) as i32;
+        let ((tx, ty), facing) = super::follow::line(s)
+            .last()
+            .map_or(((px, py), g.facing), |f| {
+                (
+                    (
+                        f.at.0 * TILE + (f.from.0 - f.at.0) * k,
+                        f.at.1 * TILE + (f.from.1 - f.at.1) * k,
+                    ),
+                    f.facing,
+                )
+            });
+        let (dx, dy) = facing.delta();
+        let t = app.frame as f32 / 24.0;
+        let cx = tx + TILE / 2 - dx * 7 + (t.sin() * 4.0).round() as i32;
+        let cy = ty - 2 - dy * 5 + ((t * 1.7).cos() * 2.0).round() as i32;
+        let (w, h) = (sp.width as i32, sp.height as i32);
+        let frame = &sp.frames[(app.frame / 8) as usize % sp.frames.len().max(1)];
+        items.push(Item {
+            feet: ty + TILE + TILE / 2,
+            x: cx - w / 2,
+            y: cy - h / 2,
+            sprite: name.into(),
+            frame: frame.name.clone(),
+            recolor: Vec::new(),
+            shadow: None,
+            scenery: true,
+            lit: true,
+        });
+        trailer_light = Some(Light {
+            x: cx - cam_x,
+            y: cy - cam_y,
+            radius: 14.0,
+            warm: Some(ui::LEMON),
+        });
+    }
     let pals = painter.palettes(&look.people);
     super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
     if night {
@@ -462,7 +506,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // follows the clock, and after dark lamps and windows glow.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);
     let warm = Some(ui::LEMON);
-    let mut lights: Vec<Light> = Vec::new();
+    let mut lights: Vec<Light> = trailer_light.into_iter().collect();
     for ty in (y0 - 2)..=(y1 + 2) {
         for tx in (x0 - 2)..=(x1 + 2) {
             if let Some(r) = f.tile(tx, ty).and_then(|i| content.tile(i).glow) {
