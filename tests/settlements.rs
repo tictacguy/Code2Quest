@@ -184,13 +184,6 @@ const UNTIL_FIXED: &Excused = &[
         Rule::StandsOnAWay,
         "removed when the headland is redrawn",
     ),
-    (
-        "thornwick",
-        "scarp_earth_sw",
-        (46, 17),
-        Rule::StandsOnAWay,
-        "removed when the escarpment is redrawn",
-    ),
 ];
 
 fn load() -> (Art, Content) {
