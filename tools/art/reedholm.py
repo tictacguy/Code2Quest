@@ -875,6 +875,193 @@ def keep_landing():
     return g
 
 
+# ---- the lake: the old pier, the ford, the keep's reflection, the shrine ---------------------
+
+def pier_stones(g, x0, x1, y0, y1, seed, wet=False):
+    """The old pier's deck: big flags of stone, the joints dark, weed in the joints and on the
+    edges; wet, it is all darker and greener, just come out of the lake."""
+    for y in range(y0, y1 + 1):
+        row = (y - y0) // 5
+        for x in range(x0, x1 + 1):
+            off = (row % 2) * 4
+            jx = (x - x0 + off) % 7 == 0
+            jy = (y - y0) % 5 == 4
+            c = '4' if speck((x + off) // 7, row, seed) > 0.4 else '3'
+            if (y - y0) % 5 == 0 and not jx:
+                c = '5' if c == '4' else '4'
+            if jx or jy:
+                c = '2'
+            weed = speck(x, y, seed + 1)
+            if (jx or jy or x in (x0, x1)) and weed > 0.45:
+                c = 'I' if weed > 0.75 else 'i'
+            elif weed > 0.93:
+                c = 'j'
+            if wet:
+                c = DARKER.get(c, c) if c in '345' else c
+            g[y][x] = c
+
+
+def dock_old_moss(end=False, wet=False):
+    """The old pier, north-south: a causeway of stone flags grown over with weed, its east face
+    in shade, the lake lapping at it; end: its last flags squared off with a step down."""
+    g = grid(16, 16)
+    y1 = 11 if end else 15
+    pier_stones(g, 2, 12, 0, y1, seed=21, wet=wet)
+    for y in range(0, y1 + 1):                                       # the east face, in shade
+        g[y][13] = '2'; g[y][14] = '1' if y % 3 else 'i'
+        g[y][1] = 'm'; g[y][15] = 'm'
+    if end:
+        for x in range(1, 15):                                       # the end face and a step
+            g[12][x] = '2'; g[13][x] = '1' if x % 4 else 'i'
+            g[14][x] = 'D' if x % 2 else 'd'
+    for y in range(0, y1 + 1, 4):                                    # the water lapping on the sides
+        put(g, 0, y, 'D'); put(g, 15, y + 2, 'd')
+    return g
+
+
+def dock_old_sunk():
+    """The old pier under the lake while it is high: its flags a darker shape under the ripples,
+    weed swaying from them. Not walked on."""
+    g = grid(16, 16)
+    for y in range(16):
+        for x in range(2, 14):
+            if (x + y) % 2 == 0:
+                g[y][x] = 'a' if (x + (y // 5) * 4) % 7 else 'b'
+        if y % 5 == 2:
+            put(g, 4 + (y * 3) % 7, y, 'i'); put(g, 9 + (y * 5) % 4, y, 'g')
+    return g
+
+
+def pier_plaque(tip=False):
+    """The plaque at the end of the old pier, 16x24: a low wide block of stone, its top sloped
+    toward us, a plate of bronze set in its face with three worn lines on it, weed at its foot.
+    tip: only its top shows above the water, the lake one mark down."""
+    g = grid(16, 24)
+    for y in range(12, 22):                                          # the block
+        for x in range(1, 15):
+            c = '4' if x < 10 else '3'
+            if x >= 13:
+                c = '2'
+            g[y][x] = c
+    for y in range(9, 12):                                           # its sloped top
+        for x in range(1 + (11 - y), 15 - (11 - y) // 2):
+            g[y][x] = '5' if x < 10 else '4'
+    for y in range(14, 19):                                          # the bronze plate, small and bright
+        for x in range(4, 11):
+            g[y][x] = 'y' if x in (4, 10) or y in (14, 18) else 'Y'
+    for ly in (15, 17):                                              # two worn lines on it
+        for x in range(5, 10):
+            if speck(x, ly, 3) > 0.3:
+                put(g, x, ly, 'y')
+    for y in range(19, 22):
+        for x in range(1, 15):
+            if speck(x, y, 9) > 0.5 and not (4 <= x <= 10 and y < 19):
+                g[y][x] = 'i' if speck(x, y, 10) > 0.5 else 'I'
+    g = ink(g, 'm')
+    if tip:
+        for y in range(13, 24):
+            for x in range(16):
+                g[y][x] = '.'
+        for x in range(0, 16):
+            put(g, x, 13, 'D' if x < 5 else 'd' if x % 2 else '.')
+            put(g, x + 1, 14, 'a' if x % 2 else '.')
+    return g
+
+
+def ford_stone(seed=1):
+    """A flat stepping stone in the lake: round, lit on its top, wet and dark at the waterline,
+    a ring of ripples round it. A floor, walked on."""
+    g = grid(16, 16)
+    cx, cy, rx, ry = (8, 7, 6.2, 4.6) if seed == 1 else (7, 8, 5.6, 4.2)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry)
+            if d < 1:
+                c = '4' if (x - cx) + (y - cy) < 0 else '3'
+                if d > 0.75:
+                    c = '2' if y > cy else '3'
+                if speck(x, y, seed) > 0.9:
+                    c = 'i'
+                g[y][x] = c
+            elif d < 1.25 and y > cy - 1:
+                g[y][x] = '1' if d < 1.1 else 'a'                    # the wet foot and its shadow
+            elif d < 1.45 and (x + y) % 3 == 0:
+                g[y][x] = 'D'
+    return g
+
+
+def keep_reflection():
+    """The keep's reflection on the lake at dusk, 32x48 (cut into six tiles 1..6, top left to
+    bottom right): the towers and the gallery upside down, stretched and broken into wavering
+    bands, the slate and stone gone to dusk blues, a gold glint where a window is lit. Every
+    other pixel is left clear so the water shows through."""
+    g = grid(32, 48)
+    for y in range(48):
+        wob = round(1.5 * math.sin(y * 0.9))
+        t = y / 47
+        for x in range(32):
+            xx = x - wob
+            tower = (2 <= xx <= 11) or (20 <= xx <= 29)
+            wall = 6 <= y <= 30 and 8 <= xx <= 23
+            roofs = y > 30 and ((2 + (y - 30) * 0.3 <= xx <= 11 - (y - 30) * 0.3) or
+                                (20 + (y - 30) * 0.3 <= xx <= 29 - (y - 30) * 0.3))
+            if not (tower and y <= 30 or wall or roofs):
+                continue
+            if (x + y) % 2 and t > 0.15:
+                continue                                              # the water between
+            if y % 6 == 5 and speck(x, y, 2) > 0.3:
+                continue                                              # a break in a ripple
+            c = 'p' if roofs else 'b' if t > 0.5 else 'Q'
+            if 10 <= y <= 14 and xx in (6, 7, 24, 25):
+                c = 'Y'                                               # a lit window, broken up
+            g[y][x] = c
+    return g
+
+
+def lake_shrine(night=False):
+    """The drowned shrine on its islet, whole, three tiles across and two rows back: a low round
+    house of stone under a shallow dome, green with weed to the waterline, half in the lake; an
+    arched door at the water with a step before it, where it is entered."""
+    W, H = 48, 72
+    g = grid(W, H)
+    cx = W // 2
+    base_y, top_y = H - 6, 26                                         # the drum
+    for y in range(top_y, base_y + 1):
+        for x in range(4, W - 4):
+            u = (x - 4) / (W - 9)
+            c = '4' if u < 0.35 else '3' if u < 0.75 else '2'
+            if (y - top_y) % 6 == 5 or (x + ((y - top_y) // 6) * 4) % 9 == 0:
+                c = '2' if c != '2' else '1'
+            if y > H - 22 and speck(x, y, 5) > 0.35:
+                c = 'i' if speck(x, y, 6) > 0.5 else 'I'              # weed up to the old waterline
+            g[y][x] = c
+    for y in range(4, top_y + 6):                                     # the dome
+        for x in range(2, W - 2):
+            dy = (top_y + 5 - y) / (top_y + 1)
+            half = (W / 2 - 2) * math.sqrt(max(0, 1 - dy * dy)) if dy <= 1 else 0
+            if abs(x + 0.5 - cx) > half:
+                continue
+            u = (x + 0.5 - (cx - half)) / max(1, 2 * half)
+            c = '5' if u < 0.25 and dy > 0.3 else '4' if u < 0.55 else '3' if u < 0.85 else '2'
+            if (y - 4) % 5 == 4:
+                c = '3' if c in '45' else '1'
+            if speck(x, y, 8) > 0.92:
+                c = 'i'
+            g[y][x] = c
+    for y in range(top_y + 4, top_y + 7):                             # the dome's lip
+        for x in range(3, W - 3):
+            g[y][x] = '5' if y == top_y + 4 and x < cx else '4' if y == top_y + 4 else '2'
+    door(g, cx, base_y - 2, w=12, h=18, arch=True, open_=True)
+    for x in range(cx - 8, cx + 8):                                   # the step at the door
+        put(g, x, base_y - 1, '4'); put(g, x, base_y, '3')
+    g = ink(g, 'K')
+    for y in range(base_y + 1, H):                                    # the lake at its foot
+        for x in range(W):
+            if g[y][x] in ('.', 'K'):
+                g[y][x] = '.' if (x + y) % 3 else 'D'
+    return g
+
+
 # ---- the sluices ------------------------------------------------------------------------------
 
 def lake_sluice(open_, phase=0):
@@ -1055,6 +1242,19 @@ def sprites():
     out.append(one('keep_gate', [('f0', keep_gate(False)), ('n0', keep_gate(True))],
                    "The keep's gate, whole: three tiles across, stood on its passage."))
     out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
+    out.append(one('dock_old_moss', base(dock_old_moss()), 'The old pier of stone, grown over with weed, north-south.'))
+    out.append(one('dock_old_moss_end', base(dock_old_moss(end=True)), "The old pier's end, a step down to the water."))
+    out.append(one('dock_old_sunk', base(dock_old_sunk()), 'The old pier under the lake while it is high.'))
+    out.append(one('pier_plaque', base(pier_plaque()), 'The stone plaque at the end of the old pier.'))
+    out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
+    out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
+    out.append(one('ford_stone_b', base(ford_stone(2)), 'A flat stepping stone in the lake.'))
+    refl = keep_reflection()
+    for k in range(6):
+        cx_, cy_ = (k % 2) * 16, (k // 2) * 16
+        out.append(one(f'keep_reflection_{k + 1}', base([row[cx_:cx_ + 16] for row in refl[cy_:cy_ + 16]]),
+                       f"The keep's reflection on the lake at dusk, part {k + 1} of 6 (two across, three down)."))
+    out.append(one('lake_shrine', base(lake_shrine()), 'The drowned shrine on its islet, whole: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
     out.append(one('keep_wall_v', base(keep_wall_v()), "The keep's curtain wall running north-south, seen from above."))

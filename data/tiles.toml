@@ -4625,6 +4625,149 @@ layer = "floor"
 ground = "water"
 
 [[tile]]
+id = "dock_old_moss"
+sprite = "dock_old_moss"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "dock_old_moss_end"
+sprite = "dock_old_moss_end"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "dock_old_sunk"
+sprite = "dock_old_sunk"
+walk = false
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "pier_plaque"
+sprite = "pier_plaque"
+walk = false
+encounter = 0
+glyph = """
+color = "bronze"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "pier_plaque_tip"
+sprite = "pier_plaque_tip"
+walk = false
+encounter = 0
+glyph = """
+color = "bronze"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "ford_stone"
+sprite = "ford_stone"
+walk = true
+encounter = 0
+glyph = "o"
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "ford_stone_b"
+sprite = "ford_stone_b"
+walk = true
+encounter = 0
+glyph = "o"
+color = "stone-3"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "keep_reflection_1"
+sprite = "keep_reflection_1"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "keep_reflection_2"
+sprite = "keep_reflection_2"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "keep_reflection_3"
+sprite = "keep_reflection_3"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "keep_reflection_4"
+sprite = "keep_reflection_4"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "keep_reflection_5"
+sprite = "keep_reflection_5"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "keep_reflection_6"
+sprite = "keep_reflection_6"
+walk = false
+encounter = 0
+glyph = "~"
+color = "night"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lake_shrine"
+sprite = "lake_shrine"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
 id = "keep_wall_h"
 sprite = "keep_wall_h"
 walk = false
