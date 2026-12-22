@@ -493,6 +493,62 @@ SHEEP_UP_0 = SHEEP_BACK + [".....1m..m1.....", ".....m....m....."]
 SHEEP_UP_1 = SHEEP_BACK + ["......1..m1.....", "......m...m....."]
 SHEEP_BLEAT = [SHEEP_LEFT_0, lift(SHEEP_LEFT_0), SHEEP_LEFT_0]   # a start as it bleats, head up
 
+# ---- the goat: Saffa's brown nanny, horns swept back, green packs over her back ------------------
+
+GOAT_SIDE = [                                   # facing west, head up
+    E,
+    "................",
+    "................",
+    "..3.44..........",
+    "..m3m.........m.",
+    ".mZmXzz......mXm",
+    "mXZXXZmmmmmmmmXm",
+    "XXzXXXXjjnjjjXm.",
+    "mzzmmXXgIyIIgXm.",
+    "....mmzgIyIIgXXm",
+    "....mXmgIyIIgXm.",
+    ".....mXggngggm..",
+]
+GOAT_LEFT_0 = GOAT_SIDE + ["......X.X..X.X..", "......z.z..z.z..", "......1.1..1.1..", E]
+GOAT_LEFT_1 = GOAT_SIDE + ["......X.X..X.X..", ".....z...zz...z.", ".....1...11...1.", E]
+GOAT_FRONT = [
+    "................",
+    "....m......m....",
+    "...m4m....m4m...",
+    "....m3mmmm3m....",
+    "....mZZZZXXm....",
+    "..mzXmZZZXmXzm..",
+    "...mmZZZZXXmm...",
+    "...jjmXzzXmjj...",
+    "..mgImmXzmmIgm..",
+    "..mgIZmzzmXIgm..",
+    "..mgIZZmmXXIgm..",
+    "..mgIXXXXXXIgm..",
+    "..mggXXXXzzggm..",
+    "..m..mmmmmm..m..",
+]
+GOAT_DOWN_0 = GOAT_FRONT + ["......z..z......", "......1..1......"]
+GOAT_DOWN_1 = GOAT_FRONT + ["......z...z.....", "......1...1....."]
+GOAT_BACK = [
+    "................",
+    "....m......m....",
+    "...m4m....m4m...",
+    "....m3mmmm3m....",
+    "....mZZZZXXm....",
+    "..mzXZZZZXXXzm..",
+    "...mmmZZXXmmm...",
+    "...jjnyyyynjj...",
+    "..mgIZZZZXXIgm..",
+    "..mgIZZZXXXIgm..",
+    "..mgIXXXXXXIgm..",
+    "..mgIXXXXXXIgm..",
+    "..mggmXXXzmggm..",
+    "..m...mXzm...m..",
+]
+GOAT_UP_0 = GOAT_BACK + ["......z..z......", "......1..1......"]
+GOAT_UP_1 = GOAT_BACK + [".......z..z.....", ".......1..1....."]
+GOAT_BLEAT = [GOAT_LEFT_0, lift(GOAT_LEFT_0), GOAT_LEFT_0]     # a start as she bleats, head up
+
 def frames(species):
     """The walking and reacting frames of a species, by name, as lists of characters."""
     out = {
@@ -515,6 +571,9 @@ def frames(species):
         'sheep': [('walk_down', (SHEEP_DOWN_0, SHEEP_DOWN_1)), ('walk_up', (SHEEP_UP_0, SHEEP_UP_1)),
                   ('walk_left', (SHEEP_LEFT_0, SHEEP_LEFT_1)), ('walk_right', (mirror(SHEEP_LEFT_0), mirror(SHEEP_LEFT_1))),
                   ('react', SHEEP_BLEAT)],
+        'goat': [('walk_down', (GOAT_DOWN_0, GOAT_DOWN_1)), ('walk_up', (GOAT_UP_0, GOAT_UP_1)),
+                 ('walk_left', (GOAT_LEFT_0, GOAT_LEFT_1)), ('walk_right', (mirror(GOAT_LEFT_0), mirror(GOAT_LEFT_1))),
+                 ('react', GOAT_BLEAT)],
     }[species]
     return [(f'{name}_{i}', [list(r) for r in check(f'{species} {name}_{i}', rows)])
             for name, poses in out for i, rows in enumerate(poses)]

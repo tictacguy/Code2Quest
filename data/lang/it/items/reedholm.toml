@@ -1,0 +1,100 @@
+# Italiano, sopra data/items/reedholm.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "lake_tonic"
+name = "Tonico del lago"
+description = "Acqua fredda presa nel fondo del lago, lasciata in infusione con radice di canna. Ripristina circa 200 PV."
+
+[[item]]
+id = "still_dew"
+name = "Rugiada ferma"
+description = "Rugiada raccolta sul lago nell'unica ora della notte in cui niente si muove. Ripristina 50 PM."
+
+[[item]]
+id = "marsh_salve"
+name = "Unguento di palude"
+description = "Una pasta verde che sa di fango e di menta. Cura veleno, cecità, silenzio, sonno e stordimento."
+
+[[item]]
+id = "tide_flask"
+name = "Fiasca di marea"
+description = "Una zucca sigillata piena d'acqua di lago sotto pressione. Scoppia addosso a un nemico con danni d'acqua."
+
+[[item]]
+id = "reedguard_blade"
+name = "Lama della guardia dei canneti"
+description = "La lama lunga della guardia del lago, brunita contro l'umido. Sembra non perdere mai il filo."
+
+[[item]]
+id = "boatwright_axe"
+name = "Ascia del barcaiolo"
+description = "Fatta per sagomare chiglie e passata ad altri lavori. Pesante in testa, e affamata."
+
+[[item]]
+id = "heron_spear"
+name = "Lancia dell'airone"
+description = "Lunga, leggera e sottile in punta, come l'uccello da cui prende il nome. Colpisce dove la si punta."
+
+[[item]]
+id = "keep_maul"
+name = "Maglio della rocca"
+description = "Un maglio ferrato preso alla porta della rocca. Di solito basta un colpo."
+
+[[item]]
+id = "stillwater_staff"
+name = "Bastone dell'acqua ferma"
+description = "Legno chiaro portato dalla corrente, con in cima una pietra liscia del lago. I pensieri ci si posano attorno come limo."
+
+[[item]]
+id = "gutting_knife"
+name = "Coltello da pesce"
+description = "Il coltello di un pescivendolo, dal filo sottile e cattivo. Trova sempre il punto giusto."
+
+[[item]]
+id = "reed_longbow"
+name = "Arco lungo di canna"
+description = "Canna e corno incollati a strati, con la corda di budello. Si tende liscio e tira lontano."
+
+[[item]]
+id = "tideiron_knuckles"
+name = "Tirapugni di ferro di lago"
+description = "Ferro rimasto un anno sotto il lago e tornato su più duro. La ruggine non lo prende."
+
+[[item]]
+id = "lakeguard_mail"
+name = "Corazza della guardia del lago"
+description = "Piastre sopra la maglia: l'equipaggiamento completo della guardia del lago del re. La senti prima di vederla."
+
+[[item]]
+id = "eelskin_coat"
+name = "Giubba di pelle d'anguilla"
+description = "Morbida, scura e oliata. L'acqua ci scivola via."
+
+[[item]]
+id = "mistweave_robe"
+name = "Veste di bruma"
+description = "Lino grigio tessuto sul lago all'alba. Le parole di un incantesimo non si fermano in gola."
+
+[[item]]
+id = "lakeguard_helm"
+name = "Elmo della guardia del lago"
+description = "Un elmo chiuso con una cresta di canne. La visiera si alza con uno scatto."
+
+[[item]]
+id = "keep_shield"
+name = "Scudo della rocca"
+description = "Uno scudo alto dipinto con l'airone della rocca. Ha fermato di peggio di te."
+
+[[item]]
+id = "boatmans_knot"
+name = "Nodo del barcaiolo"
+description = "Una corda incatramata legata con un nodo che nessun barcaiolo insegna. Il lago lascia in pace chi lo porta."
+
+[[item]]
+id = "wind_ribbon"
+name = "Nastro del vento"
+description = "Una striscia di tela da vela che punta sempre nel vento. Le raffiche scivolano via."
+
+[[item]]
+id = "oilskin_hood"
+name = "Cappuccio incerato"
+description = "Il cappuccio di un barcaiolo, di tela cerata e a tesa larga. Pioggia e spruzzi sono un problema di qualcun altro."
