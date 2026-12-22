@@ -430,17 +430,17 @@ f
 g
 fgf
   g
-  fg
-   f
-   gf
-    g
-    fg
-     f
-     gf
-      g
-  f  gf
-  gf f
-   gfg
+  fgf
+    gfg
+      f
+     fg
+     g
+     fg
+      f
+     fg
+  f  g
+  g gf
+  fgf
 '''
 
 # ...but only with the lake at the King's Still: higher, they stay under (last set wins).
@@ -454,15 +454,15 @@ grid = '''
 ~
 ~~~
   ~
-  ~~
-   ~
-   ~~
-    ~
-    ~~
+  ~~~
+    ~~~
+      ~
+     ~~
      ~
      ~~
       ~
-  ~  ~~
-  ~~ ~
-   ~~~
+     ~~
+  ~  ~
+  ~ ~~
+  ~~~
 '''
