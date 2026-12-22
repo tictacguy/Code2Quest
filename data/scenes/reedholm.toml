@@ -16,7 +16,9 @@ do = [
   "appear:keep_guard_a:14:43",
   "appear:keep_guard_b:14:43",
   "walk:ysmay:front:2",
-  "walk:rennick:front:2:1",
+  # Side is positive to the hero's right. Rennick stands two cells off Ysmay so that his "!"
+  # never covers a face above him, whichever way the party is facing.
+  "walk:rennick:front:2:2",
   "walk:keep_guard_a:front:3:-1",
   "walk:keep_guard_b:front:3:1",
 ]
