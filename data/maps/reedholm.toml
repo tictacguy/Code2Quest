@@ -174,20 +174,16 @@ Y....n...]vvvvv]..n..}......e..}...Y...,...Y.....@...Y..s~~~~~~~
 "@" = "apple_tree"
 "(" = "bush"
 
-# The keep's gate opens on its hall.
+# The keep's gate opens on its great hall.
 [[warps]]
 at = [52, 11]
-to = "reedholm_hall"
-pos = [7, 8]
+to = "reedholm_keep"
+pos = [14, 33]
 
 # Who stands where by day. Their nights indoors come with the interiors. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
-# that they keep to the keep's courtyard.
-[[npcs]]
-npc = "ysmay"
-at = [52, 13]
-when = ["flag:met_ysmay"]
-
+# that the captain and the guards keep to the keep's courtyard, and the princess goes back in
+# to the king's hall (data/maps/reedholm_keep.toml).
 [[npcs]]
 npc = "rennick"
 at = [49, 12]
