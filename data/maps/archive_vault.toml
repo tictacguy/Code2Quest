@@ -46,7 +46,7 @@ pos = [-2, -2]
 [[warps]]
 at = [2, 11]
 to = "archive_gate"
-pos = [5, 4]
+pos = [6, 5]
 when = ["flag:warden_down"]
 blocked = "The rune plate is cold and dark."
 

@@ -1845,9 +1845,9 @@ fn the_archive_shortcut_opens_only_once_orrimund_falls() {
     let gate = Field::enter("archive_gate", &g, &c);
     let vault = Field::enter("archive_vault", &g, &c);
     let tile = |f: &Field, x, y| c.tiles[f.tile(x, y).unwrap()].id.clone();
-    assert_eq!(tile(&gate, 4, 4), "rune_plate_cold");
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_cold");
     assert_eq!(tile(&vault, 2, 11), "rune_plate_cold");
-    (g.x, g.y) = (5, 4);
+    (g.x, g.y) = (6, 5);
     assert!(matches!(gate.step(&g, Dir::Left, &c), Step::WarpRefused(_)));
     (g.x, g.y) = (3, 11);
     assert!(matches!(
@@ -1857,17 +1857,17 @@ fn the_archive_shortcut_opens_only_once_orrimund_falls() {
     g.flags.insert("warden_down".to_string());
     let gate = Field::enter("archive_gate", &g, &c);
     let vault = Field::enter("archive_vault", &g, &c);
-    (g.x, g.y) = (5, 4);
+    (g.x, g.y) = (6, 5);
     match gate.step(&g, Dir::Left, &c) {
         Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_vault", 3, 11)),
         _ => panic!("the courtyard plate leads to the vault"),
     }
     (g.x, g.y) = (3, 11);
     match vault.step(&g, Dir::Left, &c) {
-        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_gate", 5, 4)),
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_gate", 6, 5)),
         _ => panic!("the vault plate leads to the courtyard"),
     }
-    assert_eq!(tile(&gate, 4, 4), "rune_plate_lit");
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_lit");
     assert_eq!(tile(&vault, 2, 11), "rune_plate_lit");
-    assert!(gate.walkable(5, 4, &c, &g) && vault.walkable(3, 11, &c, &g));
+    assert!(gate.walkable(6, 5, &c, &g) && vault.walkable(3, 11, &c, &g));
 }
