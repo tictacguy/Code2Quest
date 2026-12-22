@@ -1424,7 +1424,7 @@ def plant(kind):
                     if x > 10 and y > 9:
                         c = 'g'
                     if (x * 7 + y * 5) % 9 == 0 and r < 0.85:
-                        c = 'v' if (x + y) % 2 else '6'                 # blossoms
+                        c = 'v' if (x + y) % 2 else 'q'                 # blossoms; not '6', kept for cheeks
                     g[y][x] = c
         for y in range(15, 17):
             put(g, 7, y, 'U'); put(g, 8, y, 'u')
