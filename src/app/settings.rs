@@ -18,6 +18,8 @@ pub struct Settings {
     pub language: String,
     /// The first-steps card (which keys walk, talk and open the menu) was read and closed.
     pub guide_seen: bool,
+    /// The panel beside the map is shown; hidden, the map takes the whole screen.
+    pub panel: bool,
     /// The player's own keys for some actions, by action name (see `input::Keymap::with`);
     /// the others keep the default keys. Last, so `settings.toml` writes it as a table.
     pub keys: BTreeMap<String, Vec<String>>,
@@ -34,6 +36,7 @@ impl Default for Settings {
             days_away: 3,
             language: "auto".into(),
             guide_seen: false,
+            panel: true,
             keys: BTreeMap::new(),
         }
     }
