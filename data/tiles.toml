@@ -2722,6 +2722,46 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "palm_a"
+sprite = "palm_a"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_b"
+sprite = "palm_b"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_c"
+sprite = "palm_c"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_d"
+sprite = "palm_d"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
 id = "beach_rock"
 sprite = "beach_rock"
 walk = false

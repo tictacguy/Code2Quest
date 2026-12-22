@@ -351,10 +351,12 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     // party can stand on, and the path leaves the map at its edge, the one way out.
     let c = content();
     let m = &c.maps["coast"];
-    let boat = (17..m.width)
+    let boats: Vec<_> = (0..m.width)
         .flat_map(|x| (0..m.height).map(move |y| (x, y)))
-        .find(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
-        .expect("the hero's boat");
+        .filter(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
+        .collect();
+    assert_eq!(boats.len(), 1, "one boat on the coast");
+    let boat = boats[0];
     let all = on_foot(&c, "coast", (boat.0 + 1, boat.1), true);
     for ch in &m.def.chests {
         let (x, y) = ch.at;
