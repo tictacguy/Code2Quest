@@ -1,0 +1,57 @@
+# The king's hall in Reedholm's keep: a small room of dark oak, its windows on the lake. The
+# throne stands on a low dais in the middle of the back wall, and a carpet runs from the door to
+# the dais. The one council table keeps to the east wall, a chair in profile at each end; the
+# lake banners hang on the west side of the back wall, with the floor clear beneath them. The
+# walls are dark oak panelling. A door in the back wall, east, opens on the keep's store.
+
+id = "reedholm_hall"
+name = "The King's Hall"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
+
+grid = '''
+###############
+#Bobo#####o#o+#
+#....[-T-]....#
+#.....123.....#
+#.....456.....#
+#.....456rlcLR#
+#.....456.....#
+#.....456.....#
+#.....789.....#
+#######_#######
+'''
+
+[legend]
+"#" = "wall_inn"
+"." = "floor_wood"
+"o" = "window_timber_in"
+"B" = "banner_lake"
+"b" = "banner_lake_b"
+"+" = "door"
+"[" = "dais_l"
+"-" = "dais_c"
+"]" = "dais_r"
+"T" = "throne"
+"l" = "council_table_l"
+"c" = "council_table_c"
+"L" = "council_table_r"
+"r" = "chair_side_r"
+"R" = "chair_side_l"
+"_" = "rug"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+
+[[warps]]
+at = [13, 1]
+to = "reedholm_store"
+pos = [5, 6]
