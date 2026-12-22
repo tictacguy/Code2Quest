@@ -465,6 +465,181 @@ def shafted(line, wood, head, hx, hy):
     return c
 
 
+# ---------- the nomad merchants' goods: Saffa's wards and Ilvo's weapons and brews ----------
+GALE = ('W', 'D', 'd')          # wind steel: pale, sea-glass, teal
+
+
+def knot():
+    """Nine loops of cord: eight round a gold one, red and plum by turns, and a short tassel."""
+    import math
+    g = [['.'] * 13 for _ in range(13)]
+
+    def loop(cx, cy, k):
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dx or dy:
+                    g[cy + dy][cx + dx] = k
+    for i in range(8):
+        a = i * math.pi / 4
+        loop(6 + round(4 * math.cos(a)), 5 + round(4 * math.sin(a)), 'R' if i % 2 else 'v')
+    loop(6, 5, 'Y')
+    for y, row in ((10, '....r.r......'), (11, '....r.r......'), (12, '...rr.rr.....')):
+        g[y] = [c if c != '.' else g[y][i] for i, c in enumerate(row)]
+    return art(*[''.join(r) for r in g])
+
+
+def kris():
+    """A short dagger, two thirds of a sword, its blade waving three times in ember and grey, the
+    grip bent like a pistol's."""
+    c = Canvas(N, N)
+    wave = [0, 0, 1, 1, 0, -1, -1, 0, 1, 0]                   # three bends, tip first
+    for i, w in enumerate(wave):
+        x, y = 12 - i + w, 1 + i
+        c.put(x, y, 'O' if i < 2 else 'o')
+        if i:
+            c.put(x + 1, y, '3')
+        if i > 1:
+            c.put(x - 1, y, 'R' if i < 9 else 'o')
+    c.rows(1, 9, ['.....4', '....43', '...43.', '...3..'])  # the guard, wide on one side
+    c.rows(2, 11, ['uU', 'u.'])                              # the grip
+    c.rows(1, 13, ['Un'])                                    # bent like a pistol's
+    return done(c)
+
+
+def hearthstone():
+    """A flat grey stone, a drop, with an ember glowing in its heart, on a leather cord."""
+    return art('u......u', '.u....u.', '..u..u..', '...uu...', '...44...', '..4553..', '.45oO43.', '.4oOLo3.',
+               '.43oo33.', '..4333..', '...33...')
+
+
+def wraps():
+    """A fist bound in old, dirty strips of cloth, the turns running across it on the slant, grey
+    stone knuckles showing through, the loose end of the bandage hanging."""
+    shape = ['.54.54.54.5.',
+             '543543543543',
+             '############',
+             '############',
+             '############',
+             '############',
+             '.##########.',
+             '..#######...',
+             '..#######...',
+             '..#######...',
+             '..#######...',
+             '..#######X..',
+             '.........Xz.',
+             '..........X.']
+    rows = []
+    for y, r in enumerate(shape):
+        out = ''
+        for x, k in enumerate(r):
+            if k == '#':
+                right = r.rstrip('.X').rfind('#')
+                k = 'z' if (x + y) % 5 == 0 else 'X' if x == right or y == 5 else 'Z'
+            out += k
+        rows.append(out)
+    return art(*rows)
+
+
+def recurve():
+    """A recurve bow: one smooth curve from the grip out to the tips, the tips bent back out a
+    pixel, a pale feather at each, the string in pale steel."""
+    xs = [5, 4, 6, 7, 8, 8, 9, 9, 8, 8, 7, 6, 4, 5]          # steep at the tips, round in the middle
+    g = [['.'] * 12 for _ in range(14)]
+    for y, x in enumerate(xs):
+        g[y][x] = 'D'
+        g[y][x + 1] = 'd'
+    for y in range(1, 13):
+        g[y][3] = '5'
+    for (x, y) in ((7, 0), (8, 0), (7, 13), (8, 13)):
+        g[y][x] = 'W'                                          # the feathers at the tips
+    for y in (6, 7):
+        g[y][9] = 'U'
+        g[y][10] = 'n'                                         # the grip
+    return art(*[''.join(r) for r in g])
+
+
+def long_coat():
+    """A long coat to the knee, its collar turned up, buttoned down the front, the hem frayed."""
+    rows = []
+    for y in range(14):
+        r = []
+        for x in range(12):
+            body = 2 + (y > 9) * -1 <= x <= 9 + (y > 9) and y >= 2
+            sleeve = y >= 2 and y <= 8 and (x <= 1 or x >= 10)
+            k = '.'
+            if body or sleeve:
+                k = 'Q' if x >= 8 or (sleeve and x >= 10) else ('d' if x <= 2 else 'V')
+                if body and x == 6 and y >= 3:
+                    k = 'y' if y % 3 == 1 else 'Q'                  # the front, buttoned
+            r.append(k)
+        rows.append(r)
+    rows[0] = list('...dV..VQ...')                              # the collar, turned up
+    rows[1] = list('..dVV..VVQ..')
+    rows[13] = [k if k == '.' or x % 3 else '.' for x, k in enumerate(rows[13])]   # a frayed hem
+    rows[12] = [('Q' if k != '.' and x % 4 == 0 else k) for x, k in enumerate(rows[12])]
+    return art(*[''.join(r) for r in rows])
+
+
+def veil():
+    """A veil of cloth falling in folds, plum at the top shading to night blue, its hem in waves,
+    two pale points like stars."""
+    rows = []
+    for y in range(12):
+        half = 2 + y * .42
+        r = ''
+        for x in range(12):
+            if abs(x + .5 - 6) > half:
+                r += '.'
+                continue
+            fold = x % 3
+            ramp = ('v', 'P', 'p') if y < 4 else ('P', 'p', 'B') if y < 8 else ('B', 'b', 'b')
+            r += ramp[0] if fold == 0 else ramp[1] if fold == 1 else ramp[2]
+        rows.append(r)
+    rows[11] = ''.join(k if x % 3 != 2 else '.' for x, k in enumerate(rows[11]))     # the hem in waves
+    rows = [list(r) for r in rows]
+    rows[0] = list('....vPPp....')
+    for (x, y) in ((4, 6), (8, 9)):
+        rows[y][x] = 'C'                                       # stars
+    return art(*[''.join(r) for r in rows])
+
+
+def nomads():
+    return {
+        # Saffa's wards: charms that turn away an element or a harm, and two odd things
+        'ninefold_knot': knot(),
+        'hearthstone_pendant': hearthstone(),
+        'rootbound_ring': art('...hG.....', '..hGG.....', '...nUUn...', '..nU..Un..', '.nU....Uu.', '.U......u.',
+                              '.n......u.', '.Un....uu.', '..UUnnuu..', '...uuuu...'),
+        'dusk_veil': veil(),
+        'drifters_coat': long_coat(),
+        'crooked_hat': art('......UUu.', '.....Unu.u', '....Unu...', '...UnUu...', '..UnUUu...', '..nUUUu.R.',
+                           '.yyyyyyRo.', 'nUUUUUUUUu', '.uuuuuuuu.'),
+        'whistling_turnip': wisp(art('...hG.Gh...', '....GhG....', '.....G.....', '...WWWW....', '..WWWWvv...',
+                                     '.WWW5WvPv..', '.WWWWvPPv..', '..vvPPPP...', '...PPPp....', '....pp.....',
+                                     '.....p.....'),
+                                 [(12, 6, '5'), (13, 5, '5'), (13, 7, '5'), (14, 4, '4'), (14, 8, '4')]),
+        # Ilvo's weapons, one for each element the shops lack, and his brews
+        'squallbrand': blade(Canvas(N, N), 11, GALE, ('C', 'c'), 'B', 'C', inlay='W'),
+        'cinder_kris': kris(),
+        'galewing_bow': recurve(),
+        'stonefist_wraps': wraps(),
+        'dawnglass_rod': staff(['..W..', '.WLW.', 'WLWCW', '.WLW.', '..W..'], ('Z', 'X')),
+        'squall_jar': art('...uuu...', '..uZZZu..', '...nUn...', '..NNNNN..', '.NqDWDNM.', 'NqDWDDDNM',
+                          'NqDDWWDNM', 'NNDWDDNMM', '.NNNNNMM.', '..MMMMM..'),
+        'campfire_broth': wisp(art('............', '............', '............', '............',
+                                   '.UUUUUUUUUU.', 'UnXZoZXZXXuU', 'UnnnnnnnnnuU', '.UnnnnnnnuU.', '..UUnnnUU...',
+                                   '...uUUUu....'),
+                               [(5, 5, '5'), (6, 4, '4'), (5, 3, '5'), (9, 5, '5'), (8, 4, '4'), (9, 3, '5'),
+                                (7, 6, '4')]),
+        'sneezing_powder': wisp(art('.....uu.....', '....uZZu....', '.....yy.....', '...XZZZX....', '..XZZZZZX...',
+                                    '.XZZZZZZZX..', '.XZZyZZZZX..', '.XZZZZZZzX..', '..XzzzzzX...', '...XXXXX....'),
+                                [(10, 3, 'L'), (12, 2, 'Y'), (11, 5, 'L'), (13, 4, 'Y'), (12, 7, 'L'), (14, 6, 'Y')]),
+        'firefly_charm': art('u......u', '.u....u.', '..u..u..', '...yy...', '..5uu5..', '.5JLLJ5.', '.5LWWL5.',
+                             '.5JLLJ5.', '..5JJ5..', '...yy...'),
+    }
+
+
 def generic():
     return {
         'type_weapon': blade(Canvas(N, N), 9),
@@ -481,7 +656,7 @@ def generic():
 
 def all_icons():
     out = {}
-    for part in (weapons(), armour(), consumables(), keys(), reedholm(), generic()):
+    for part in (weapons(), armour(), consumables(), keys(), reedholm(), nomads(), generic()):
         out.update(part)
     return out
 
