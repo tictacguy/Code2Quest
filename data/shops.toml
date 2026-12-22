@@ -20,3 +20,26 @@ name = "Quill's Travelling Wares"
 keeper = "quill"
 greeting = "Fine goods for brave fools, which I say with love. Everything here came a long way."
 items = ["tonic", "lantern_dew", "warding_oil", "kindling_feather", "smelling_salts", "honey_lozenge", "militia_saber", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "studded_leather", "scale_mail", "lantern_robe", "feathered_cap", "iron_helm", "iron_shield"]
+
+# Reedholm, the king's city. Its keepers come with the city.
+
+[[shop]]
+id = "reedholm_apothecary"
+name = "Wenna's Remedies and Fish"
+keeper = "wenna"
+greeting = "Half the counter's shut while the keep mourns. The half that's open still has what you need."
+items = ["lake_tonic", "still_dew", "marsh_salve", "tide_flask", "kindling_feather"]
+
+[[shop]]
+id = "reedholm_armoury"
+name = "The Keep Armoury"
+keeper = "halvard"
+greeting = "The king's guard is armed from these racks. Choose well, and quietly."
+items = ["reedguard_blade", "boatwright_axe", "heron_spear", "keep_maul", "stillwater_staff", "gutting_knife", "reed_longbow", "tideiron_knuckles", "lakeguard_mail", "eelskin_coat", "mistweave_robe", "lakeguard_helm", "keep_shield"]
+
+[[shop]]
+id = "reedholm_boatwright"
+name = "Corla's Boatyard"
+keeper = "corla"
+greeting = "Nothing sails today, out of respect. Knots, hoods and charms I'll still sell you."
+items = ["boatmans_knot", "wind_ribbon", "oilskin_hood", "lucky_shell"]
