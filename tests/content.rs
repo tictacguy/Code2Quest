@@ -5,6 +5,7 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
+use code2quest::field::Field;
 use code2quest::game::{Character, DayPhase, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
@@ -1832,4 +1833,425 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(said.contains("That's my crate!"), "{said}");
     assert!(holds(&g, "quest:fallen_crate=done"));
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
+}
+
+// --- The dungeon wall ------------------------------------------------------------------------
+
+/// A dungeon run on foot, map by map, from the door to the boss: what the party does on each
+/// map, in order.
+#[derive(Clone, Copy)]
+enum Stop {
+    /// Walk to this cell by the shortest way.
+    Go((i32, i32)),
+    /// Open every chest that can be reached, nearest first.
+    Chests,
+    /// On a generated floor: walk to the stairs down.
+    Down,
+    /// A companion joins here.
+    Join(&'static str),
+}
+
+/// One map of a run. `from` is where the party enters it; None on a generated floor, where
+/// it comes down by the up stairs.
+struct Leg {
+    map: &'static str,
+    from: Option<(i32, i32)>,
+    stops: &'static [Stop],
+}
+
+/// A dungeon as the story brings the party to it.
+struct Dungeon {
+    name: &'static str,
+    /// The level the party is expected to have at its door (docs/CHAPTERS.md, C10).
+    arrival: u32,
+    /// Members at the door, from `zone_party`, before anyone joins inside.
+    size: usize,
+    runes: &'static [&'static str],
+    /// What the party carries in, before any chest.
+    kit: &'static [(&'static str, u32)],
+    legs: &'static [Leg],
+    boss: &'static [&'static str],
+    /// The Vale zone by its door where the party would grow before trying it, and the door.
+    farm_zone: &'static str,
+    door: (i32, i32),
+}
+
+const DUNGEON_WALLS: [Dungeon; 2] = [
+    Dungeon {
+        name: "Goblin Warren",
+        arrival: 5,
+        size: 2,
+        runes: &["ignis", "aqua", "vita", "ventus", "terra"],
+        kit: &[("herb", 6), ("tonic", 2)],
+        legs: &[Leg {
+            map: "warren",
+            from: Some((14, 19)),
+            stops: &[
+                Stop::Go((4, 7)),
+                Stop::Join("ilka"),
+                Stop::Chests,
+                Stop::Go((14, 6)),
+            ],
+        }],
+        boss: &["mudscrap_king", "mudscrap", "mudscrap"],
+        farm_zone: "hills",
+        door: (80, 148),
+    },
+    Dungeon {
+        name: "Sunken Archive",
+        arrival: 9,
+        size: 4,
+        runes: &CHAPTER_RUNES,
+        kit: &[("herb", 5), ("tonic", 5), ("kindling_feather", 1)],
+        legs: &[
+            Leg {
+                map: "archive_1",
+                from: None,
+                stops: &[Stop::Chests, Stop::Down],
+            },
+            Leg {
+                map: "archive_2",
+                from: None,
+                stops: &[Stop::Chests, Stop::Down],
+            },
+            Leg {
+                map: "archive_3",
+                from: None,
+                stops: &[Stop::Chests, Stop::Down],
+            },
+        ],
+        boss: &["archive_warden"],
+        farm_zone: "ruins",
+        door: (72, 26),
+    },
+];
+
+/// Seconds a dungeon step takes (`PLACE_STEP_FRAMES`) and an overworld one
+/// (`OVERWORLD_STEP_FRAMES`), at 30 frames a second.
+const DUNGEON_STEP_S: f64 = 4.0 / 30.0;
+const VALE_STEP_S: f64 = 16.0 / 30.0;
+/// A guess at the time a player spends on a battle: picking the commands and watching a
+/// round, plus the way in and the spoils.
+const ROUND_S: f64 = 6.0;
+const BATTLE_S: f64 = 6.0;
+
+#[derive(Default)]
+struct Run {
+    /// The floor has no way down: a fault of the floor, not of the party.
+    stuck: bool,
+    reached_boss: bool,
+    won: bool,
+    battles: u32,
+    fled: u32,
+    steps: u32,
+    rounds: u32,
+}
+
+impl Run {
+    fn minutes(&self, step_s: f64) -> f64 {
+        (f64::from(self.steps) * step_s
+            + f64::from(self.rounds) * ROUND_S
+            + f64::from(self.battles) * BATTLE_S)
+            / 60.0
+    }
+}
+
+/// The shortest way on foot from `from` to the first cell that is `goal`, without `from`.
+/// A goal cell may be one the party cannot stand on, like the stairs.
+fn route(
+    field: &Field,
+    g: &GameState,
+    c: &Content,
+    from: (i32, i32),
+    goal: impl Fn((i32, i32)) -> bool,
+) -> Option<Vec<(i32, i32)>> {
+    let mut back: BTreeMap<(i32, i32), (i32, i32)> = BTreeMap::new();
+    let mut q = VecDeque::from([from]);
+    let mut seen = BTreeSet::from([from]);
+    while let Some(p) = q.pop_front() {
+        if p != from && goal(p) {
+            let mut path = vec![p];
+            let mut at = p;
+            while let Some(&prev) = back.get(&at) {
+                if prev == from {
+                    break;
+                }
+                path.push(prev);
+                at = prev;
+            }
+            path.reverse();
+            return Some(path);
+        }
+        if p != from && !field.walkable(p.0, p.1, c, g) {
+            continue;
+        }
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let n = (p.0 + dx, p.1 + dy);
+            if seen.contains(&n) || n.0 < 0 || n.1 < 0 || n.0 >= field.width || n.1 >= field.height
+            {
+                continue;
+            }
+            if goal(n) || field.walkable(n.0, n.1, c, g) {
+                seen.insert(n);
+                back.insert(n, p);
+                q.push_back(n);
+            }
+        }
+    }
+    None
+}
+
+/// Fight what the map sends while walking `path`, as `cross` does: run from fights that go
+/// badly, tend the party between them. False when the party falls.
+fn walk_through(
+    field: &Field,
+    g: &mut GameState,
+    c: &Content,
+    d: &Dungeon,
+    path: &[(i32, i32)],
+    run: &mut Run,
+    s: u64,
+) -> bool {
+    for &(x, y) in path {
+        g.x = x;
+        g.y = y;
+        g.steps += 1;
+        run.steps += 1;
+        let Some(foes) = field.roll_encounter(g, c) else {
+            continue;
+        };
+        let foes: Vec<&str> = foes.iter().map(String::as_str).collect();
+        let mut inv = std::mem::take(&mut g.inventory);
+        let mut b = battle_or_flee(
+            c,
+            d.runes,
+            &g.party,
+            &foes,
+            &mut inv,
+            s * 1009 + u64::from(run.battles),
+            true,
+        );
+        g.inventory = inv;
+        run.battles += 1;
+        run.rounds += b.round;
+        match b.outcome {
+            Some(Outcome::Won) => {
+                b.write_back(&mut g.party);
+                let xp = b.spoils().xp;
+                g.award_xp(u64::from(xp), c);
+            }
+            Some(Outcome::Fled) => {
+                b.write_back(&mut g.party);
+                run.fled += 1;
+            }
+            _ => return false,
+        }
+        tend(g, c);
+    }
+    true
+}
+
+/// One try at a dungeon at `level`: walk it from the door with the kit, then fight the boss
+/// with what is left.
+fn run_dungeon(c: &Content, d: &Dungeon, level: u32, s: u64) -> Run {
+    let mut members = zone_party(c, level, d.size, s).into_iter();
+    let mut g = GameState::new(s, members.next().unwrap(), c);
+    for m in members {
+        g.active.push(m.id.clone());
+        g.party.push(m);
+    }
+    g.inventory = d.kit.iter().map(|(i, n)| (i.to_string(), *n)).collect();
+    let mut run = Run::default();
+    for leg in d.legs {
+        let field = Field::enter(leg.map, &g, c);
+        let mut at = leg
+            .from
+            .or_else(|| field.up_stairs())
+            .unwrap_or_else(|| panic!("{}: no way in", leg.map));
+        for stop in leg.stops {
+            let path = match *stop {
+                Stop::Join(id) => {
+                    g.recruit(id, c);
+                    continue;
+                }
+                Stop::Go(to) => route(&field, &g, c, at, |p| p == to)
+                    .unwrap_or_else(|| panic!("{}: no way from {at:?} to {to:?}", leg.map)),
+                Stop::Down => {
+                    let down = field.down_stairs().expect("a generated floor");
+                    let Some(path) = route(&field, &g, c, at, |p| p == down) else {
+                        run.stuck = true;
+                        return run;
+                    };
+                    path
+                }
+                Stop::Chests => {
+                    let mut path = Vec::new();
+                    let mut open: BTreeSet<(i32, i32)> = BTreeSet::new();
+                    let mut here = at;
+                    loop {
+                        let shut: Vec<(i32, i32)> = field
+                            .chests
+                            .iter()
+                            .map(|ch| ch.at)
+                            .filter(|p| !open.contains(p))
+                            .collect();
+                        let next_to = |p: (i32, i32), q: (i32, i32)| {
+                            (p.0 - q.0).abs() + (p.1 - q.1).abs() == 1
+                        };
+                        let Some(leg_path) = route(&field, &g, c, here, |p| {
+                            field.walkable(p.0, p.1, c, &g) && shut.iter().any(|q| next_to(p, *q))
+                        }) else {
+                            break;
+                        };
+                        here = *leg_path.last().unwrap();
+                        for ch in &field.chests {
+                            if next_to(here, ch.at)
+                                && open.insert(ch.at)
+                                && let Some(item) = &ch.item
+                            {
+                                *g.inventory.entry(item.clone()).or_insert(0) += 1;
+                            }
+                        }
+                        path.extend(leg_path);
+                    }
+                    path
+                }
+            };
+            if !walk_through(&field, &mut g, c, d, &path, &mut run, s) {
+                return run;
+            }
+            at = *path.last().unwrap_or(&at);
+        }
+    }
+    run.reached_boss = true;
+    let mut inv = std::mem::take(&mut g.inventory);
+    let b = battle(c, d.runes, &g.party, d.boss, &mut inv, s * 7919);
+    run.battles += 1;
+    run.rounds += b.round;
+    run.won = b.outcome == Some(Outcome::Won);
+    run
+}
+
+/// Experience a member earns a minute in the zone by the dungeon's door, at `level`, with the
+/// party the dungeon starts with: walking about and fighting what comes, and back to town
+/// when it falls. Herbs and tonics are bought as needed.
+fn farm_rate(c: &Content, d: &Dungeon, level: u32, s: u64) -> f64 {
+    let mut members = zone_party(c, level, d.size, s).into_iter();
+    let mut g = GameState::new(s, members.next().unwrap(), c);
+    for m in members {
+        g.active.push(m.id.clone());
+        g.party.push(m);
+    }
+    let vale = Field::enter("vale", &g, c);
+    let zone = vale
+        .zones(c)
+        .iter()
+        .find(|z| z.id == d.farm_zone)
+        .expect("farm zone");
+    // The plain ground of the zone nearest the door.
+    let ground = c.tiles.iter().position(|t| t.id == "grass");
+    let spot = (0..vale.height)
+        .flat_map(|y| (0..vale.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| zone.contains(x, y) && vale.tile(x, y) == ground)
+        .min_by_key(|&(x, y)| (x - d.door.0).abs() + (y - d.door.1).abs())
+        .expect("grass in the farm zone");
+    (g.x, g.y) = spot;
+    let mut run = Run::default();
+    let (mut xp, mut walked) = (0u64, 0u32);
+    while run.battles < 40 {
+        g.inventory = BTreeMap::from([("herb".to_string(), 20), ("tonic".to_string(), 5)]);
+        walked += 1;
+        let Some(foes) = vale.roll_encounter(&mut g, c) else {
+            continue;
+        };
+        let foes: Vec<&str> = foes.iter().map(String::as_str).collect();
+        let mut inv = std::mem::take(&mut g.inventory);
+        let mut b = battle_or_flee(
+            c,
+            d.runes,
+            &g.party,
+            &foes,
+            &mut inv,
+            s * 4099 + u64::from(run.battles),
+            true,
+        );
+        run.battles += 1;
+        run.rounds += b.round;
+        match b.outcome {
+            Some(Outcome::Won) => {
+                b.write_back(&mut g.party);
+                let won = u64::from(b.spoils().xp);
+                xp += won;
+                g.award_xp(won, c);
+            }
+            Some(Outcome::Fled) => b.write_back(&mut g.party),
+            _ => {
+                // Back to the inn: everyone up, and the walk there and back.
+                for m in &mut g.party {
+                    m.restore(c);
+                }
+                walked += 120;
+            }
+        }
+        tend(&mut g, c);
+    }
+    run.steps = walked;
+    xp as f64 / run.minutes(VALE_STEP_S)
+}
+
+#[test]
+#[ignore = "a report for tuning, slow: cargo test --test content dungeon_walls -- --ignored --nocapture"]
+fn dungeon_walls() {
+    // A dungeon wall should send the party back to the Vale: at the level the story brings it
+    // to the door, at most half the runs beat the boss, and 10 to 20 minutes of fighting in the
+    // Vale nearby should be enough to make it a fair run. This prints, for each dungeon and
+    // level, how runs go, and how long it takes to get there from the arrival level.
+    let c = content();
+    let runs: u64 = std::env::var("C2Q_RUNS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(100);
+    for d in &DUNGEON_WALLS {
+        println!(
+            "\n{} (arrives at level {}, {runs} runs a level)",
+            d.name, d.arrival
+        );
+        let mut farm_min = 0.0;
+        for level in d.arrival - 1..=d.arrival + 3 {
+            // Runs stuck on a floor with no way down say nothing about the party: they are
+            // counted apart and left out of the rest.
+            let all: Vec<Run> = (0..runs).map(|s| run_dungeon(&c, d, level, s)).collect();
+            let stuck = all.iter().filter(|r| r.stuck).count();
+            let tries: Vec<&Run> = all.iter().filter(|r| !r.stuck).collect();
+            let n = tries.len() as f64;
+            let won = tries.iter().filter(|r| r.won).count() as f64 / n;
+            let reached = tries.iter().filter(|r| r.reached_boss).count() as f64 / n;
+            let mean = |f: fn(&Run) -> f64| tries.iter().map(|r| f(r)).sum::<f64>() / n;
+            let fights = mean(|r| f64::from(r.battles));
+            let fled = mean(|r| f64::from(r.fled));
+            let steps = mean(|r| f64::from(r.steps));
+            let minutes = mean(|r| r.minutes(DUNGEON_STEP_S));
+            let farm = if level > d.arrival {
+                format!("{farm_min:.0} min in the Vale from level {}", d.arrival)
+            } else {
+                "-".to_string()
+            };
+            println!(
+                "  level {level:>2}: {:>3.0}% beat the boss, {:>3.0}% reach it; \
+                 {fights:.1} fights ({fled:.1} fled), {steps:.0} steps, {minutes:.0} min; {farm}{}",
+                won * 100.0,
+                reached * 100.0,
+                if stuck > 0 {
+                    format!("; {stuck} stuck on a floor with no way down")
+                } else {
+                    String::new()
+                }
+            );
+            if level >= d.arrival {
+                let rate: f64 = (0..10).map(|s| farm_rate(&c, d, level, s)).sum::<f64>() / 10.0;
+                let need = c.formulas.xp_for_level(level + 1) - c.formulas.xp_for_level(level);
+                farm_min += need as f64 / rate;
+            }
+        }
+    }
 }
