@@ -20,7 +20,7 @@ Standard library only."""
 import math
 
 import scenery
-from buildings import DARKER, LIGHTER
+from buildings import DARKER, LIGHTER, glass
 from common import bayer, grid, sprite_text
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
@@ -260,13 +260,14 @@ def arc(cy, r, x, side=1):
     return cy + side * SQUASH * r * math.sqrt(1 - u * u)
 
 
-def lighthouse():
+def lighthouse(night=False):
     """The lighthouse as on the title, at the hero's scale and seen from above at three
     quarters like the houses: a stone tower tapering up, banded red and white, every course a
     curve; the gallery's deck and the footing seen from above; a railed gallery, the lit
     lantern, a red dome. 128x256, stood on its door tile: the footing covers seven tiles across
     and three rows back. Light from the top left: the east side is in shade. The shadow on the
-    ground is the engine's (`wall_shadow`)."""
+    ground is the engine's (`wall_shadow`). At `night` the windows are lit like the houses' and
+    the lantern burns in the light keys only (L Y O), the ones the engine keeps warm after dark."""
     g = grid(LW, LH)
     cx = LCX
     # the body: every pixel finds the level it belongs to on the round tower
@@ -321,7 +322,12 @@ def lighthouse():
                         g[y][x] = '2'                                 # the reveal, in shade
                     continue
                 frame = abs(d) == 3 or y in (top, foot) or (abs(d) == 2 and y == top + 1)
-                g[y][x] = 'K' if frame else ('1' if d >= 0 or y > wy - 3 else '3')
+                if frame:
+                    g[y][x] = 'K'
+                elif night:
+                    g[y][x] = glass(d + 2, y - top - 1, 5, foot - top - 1, True)
+                else:
+                    g[y][x] = '1' if d >= 0 or y > wy - 3 else '3'
         for x in range(cx + int(uc * hw) - 4, cx + int(uc * hw) + 5):    # the sill
             u = (x + 0.5 - cx) / hw
             sy = int(hc + SQUASH * hw * math.sqrt(max(0, 1 - u * u))) + 6
@@ -418,7 +424,10 @@ def lighthouse():
                 along = math.asin(max(-1, min(1, u))) * LHW
                 mull = int(along + 40) % 9 == 0 or y < top + 2 or foot - 10 <= y < foot - 8
                 core = abs(x - cx) < 5 and top + 5 < y < foot - 13
-                c = 'K' if mull else 'W' if core else 'L' if abs(u) < 0.55 else 'Y' if abs(u) < 0.85 else 'y'
+                if night:                                             # only the keys kept warm
+                    c = 'K' if mull else 'L' if abs(u) < 0.85 else 'Y'
+                else:
+                    c = 'K' if mull else 'W' if core else 'L' if abs(u) < 0.55 else 'Y' if abs(u) < 0.85 else 'y'
             g[y][x] = c
     for x in range(cx - LHW - 1, cx + LHW + 2):                     # the drum's outline
         for y in range(LTOP - 10, GY + 10):
@@ -1052,8 +1061,8 @@ def sprites():
         out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 32, [('base', low)],
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
-    out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse())],
-                                 'The lighthouse, whole, stood on its door tile (128x256).')))
+    out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse()), ('n0', lighthouse(night=True))],
+                                 'The lighthouse, whole, stood on its door tile (128x256); n0 lit at night.')))
     out.append((OUT, sprite_text('boathouse', BW, BH, [('base', boathouse())],
                                  "The boathouse, whole, stood on its doors' middle tile (112x144).")))
     out.append((OUT, sprite_text('block', 16, 16, [('base', grid(16, 16))],
