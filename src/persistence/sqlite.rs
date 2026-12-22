@@ -16,6 +16,7 @@ use crate::rng::Rng;
 use crate::world::WorldState;
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub const AUTOSAVE: i64 = 0;
@@ -89,6 +90,8 @@ struct Core {
     followed: Option<String>,
     #[serde(default)]
     repel_steps: u32,
+    #[serde(default)]
+    flag_expiry: BTreeMap<String, u64>,
 }
 
 /// Saves written before chapters were tracked.
@@ -399,6 +402,7 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
         layout: g.layout,
         followed: g.followed.clone(),
         repel_steps: g.repel_steps,
+        flag_expiry: g.flag_expiry.clone(),
     };
     tx.execute(
         "INSERT INTO simulation_state (slot, core) VALUES (?1, ?2)",
@@ -667,6 +671,7 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         layout: core.layout,
         followed: core.followed,
         repel_steps: core.repel_steps,
+        flag_expiry: core.flag_expiry,
         world,
         pending: Vec::new(),
         messages: Vec::new(),
