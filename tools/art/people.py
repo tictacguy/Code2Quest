@@ -797,13 +797,89 @@ CAST['lakefolk_child_b'] = {  # another child: pigtails, a reed-yellow smock, a 
 REEDHOLM = ['ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'hollis', 'lakefolk_fisher', 'lakefolk_vendor',
             'lakefolk_smith', 'lakefolk_boatman', 'lakefolk_elder', 'lakefolk_child', 'lakefolk_child_b']
 
+
+# The household inside Reedholm's keep: the kitchen, the maids, the steward and the ladies of the
+# house. They work indoors, so no teal neck kerchiefs or waders; each has colours of their own.
+# A gown with the sleeves rolled to the elbow, for the cook.
+BODIES['robe_bare'] = {v: [r.replace('D#D', 's#S').replace('cD#', 'sS#').replace('#Cc', '#Ss').replace('C#C', 'C#S')
+                           for r in rows] for v, rows in BODIES['robe'].items()}
+BODIES['robe_bare']['left'] = BODIES['bare']['left'][:4] + BODIES['robe']['left'][4:]
+LEGS['robe_bare'] = LEGS['robe']
+# The maids' linen coif: a cap that hugs the crown, a light frill at the brow, the hair below.
+COIF = {'down': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwxx.',
+                               '.WWWWWWWWWWWWWW.']),
+        'up': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwwx.',
+                             '.wwwwwwwwwwwwwx.', '.wwwwwwwwwwwwwx.', '.xxwwwwwwwwwxxx.']),
+        'left': rows_at(2, 3, ['.....wWWwww.....', '...wWWwwwwwwx...', '..wWwwwwwwwwwx..', '.wWwwwwwwwwwwwx.',
+                               '.WWWWWWwwwwwwwx.', '......Wwwwwwwwx.', '.......xwwwwwwx.',
+                               '........xwwwwx..', '.........xxxx...'])}
+MAID = [(1, v, px) for v, px in COIF.items()] + [
+    (1, 'down', merge(band(16, 6, 13, 'x'), rows_at(6, 17, ['Wwwwwwwx', 'Wwwwwwwx', 'xxxxxxxx']))),
+    (1, 'up', merge(band(16, 6, 13, 'x'), rows_at(9, 16, ['WW', 'wx']))),
+    (1, 'left', rows_at(5, 16, ['..xx', '.Ww.', 'Ww..']))]
+
+
+def sleeves(dark, mid):
+    """The ladies' hanging sleeves, wide at the wrist and falling past the hands."""
+    down = merge(rows_at(3, 15, [mid, mid, dark + mid, dark + dark]),
+                 rows_at(15, 15, ['.' + dark] * 2 + [mid + dark, dark + dark]))
+    return [(-1, 'down', down), (-1, 'up', flip(down)), (1, 'left', rows_at(8, 17, [mid + dark, dark + dark]))]
+
+
+CAST['keep_cook'] = {   # Sigrun the cook: a red headscarf, sleeves rolled up, a long linen apron, a wooden spoon
+    'head': 'kerchief', 'body': 'robe_bare',
+    'keys': {'o': 'r', 'O': 'R', 'x': 'o', 'h': 'u', 'H': 'U', 'I': 'n', 'c': 'y', 'C': 'Y', 'D': 'L',
+             'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge(rows_at(8, 14, ['Wwwx', 'Wwwx']), band(16, 6, 13, 'x'),
+                               rows_at(6, 17, ['Wwwwwwwx', 'Wwwwwwwx', 'xwwwwwwx']))),
+             (1, 'up', rows_at(9, 16, ['wW', 'x.', 'w.'])),
+             (1, 'left', rows_at(5, 16, ['..x', '..w', '.Ww', 'Ww.']))]
+    + held(2, 10, 17, 'nU', top=['.n.', 'nXn', 'nXn', '.n.']),
+}
+CAST['keep_scullion'] = {   # Pell the kitchen boy: ginger and small, a short sacking apron, a bucket in his hand
+    'head': 'spiky', 'small': True,
+    'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': '2', 'C': '3', 'D': '4', 'g': 'U', 'G': 'n', 'p': 'u', 'P': 'U',
+             'f': '1', 'F': '2'},
+    'over': [(1, 'down', merge(rows_at(7, 16, ['ZXXXXz', 'zXXXXz']), rows_at(1, 15, ['.22.', 'nnnU', 'U22u', 'UUuu']))),
+             (1, 'up', rows_at(15, 15, ['.22.', 'nnnU', 'U22u', 'UUuu'])),
+             (-1, 'left', rows_at(10, 15, ['.22.', 'nnnU', 'U22u', 'UUuu']))],
+}
+CAST['keep_maid'] = {   # Inga the maid: a linen coif over a fair braid, a slate-blue dress, a white apron
+    'head': 'braid', 'body': 'robe',
+    'keys': {'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': MAID,
+}
+CAST['keep_maid_b'] = {   # Tova, the other maid: the same coif and apron, a dark braid and a rose-clay dress
+    'head': 'braid', 'body': 'robe',
+    'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'M', 'C': 'N', 'D': 'q', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': MAID,
+}
+CAST['keep_steward'] = {    # Arvo the steward: iron-grey hair and beard, a long dark robe, a ring of keys at his belt
+    'head': 'combed', 'body': 'robe',
+    'keys': {'h': '2', 'H': '3', 'I': '4', 'c': 'K', 'C': 'u', 'D': 'U', 'g': 'r', 'G': 'R', 'f': 'K', 'F': '1'},
+    'over': [(1, 'down', merge(rows_at(7, 12, ['344443', '.3443.']), rows_at(9, 14, ['rR', 'rR']),
+                               rows_at(11, 16, ['.YY', 'Y.y', '.yL', '.L.L']))),
+             (1, 'left', merge(rows_at(3, 12, ['34']), rows_at(9, 16, ['YY', 'yL', 'L.'])))],
+}
+CAST['keep_lady'] = {   # Maren, a lady of the house: long auburn hair, a plain moss gown with hanging sleeves
+    'head': 'long', 'body': 'robe',
+    'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 'g', 'C': 'G', 'D': 'I', 'g': 'y', 'G': 'Y', 'f': 'u', 'F': 'U'},
+    'over': sleeves('g', 'G'),
+}
+CAST['keep_lady_old'] = {   # Helka, the old lady of the house: grey hair drawn back, a wine gown with hanging sleeves
+    'head': 'tied', 'body': 'robe',
+    'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'r', 'C': 'R', 'D': 'N', 'g': 'U', 'G': 'n', 'f': 'u', 'F': 'U'},
+    'over': sleeves('r', 'R'),
+}
+KEEP = ['keep_cook', 'keep_scullion', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady', 'keep_lady_old']
+
 FILES = {
     'assets/sprites/characters/hero.sprite': ['hero'],
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
                                               'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
-    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK + REEDHOLM,
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK + REEDHOLM + KEEP,
 }
 
 

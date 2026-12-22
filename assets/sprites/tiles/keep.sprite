@@ -1,0 +1,3391 @@
+# The keep's back wall, its top row: the ceiling's shadow, an oak beam, rough stone. From tools/art/keep.py.
+sprite wall_keep_top
+size 16 16
+frame l
+mmmmmmmmmmmmmmmm
+mmumumumumumumum
+mnnnnnnnnnnnnnnn
+mUUnUUUUUUUUUUUU
+mUUuUUUUUUUUUuuU
+muuuuuuuuuuuuuuu
+m1K1K1K1K1K1K1K1
+m433111333311133
+m433213333321333
+m433213323321333
+m432111323311133
+m111111111111111
+m432444421244444
+m433333321333233
+m431232311123223
+m111111111111111
+frame c
+mmmmmmmmmmmmmmmm
+umumumumumumumum
+nnnnnnnnnnnnnnnn
+UUUnUUUUUUUUUUUU
+UUUuUUUUUUUUUuuU
+uuuuuuuuuuuuuuuu
+K1K1K1K1K1K1K1K1
+3333111333311133
+2323213333321333
+3333213323321333
+3322111323311133
+1111111111111111
+4312444421244444
+3213333321333233
+3211232311123223
+1111111111111111
+frame r
+mmmmmmmmmmmmmmmm
+umumumumumumumum
+nnnnnnnnnnnnnnum
+UUUnUUUUUUUUUUum
+UUUuUUUUUUUUUuum
+uuuuuuuuuuuuuuum
+K1K1K1K1K1K1K1um
+333311133331111m
+232321333332121m
+333321332332121m
+332211132331111m
+111111111111111m
+431244442124431m
+321333332133311m
+321123231112311m
+111111111111111m
+
+# The keep's back wall, its top row: the ceiling's shadow, an oak beam, rough stone. From tools/art/keep.py.
+sprite wall_keep_top_b
+size 16 16
+frame l
+mmmmmmmmmmmmmmmm
+mmumumumumumumum
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUnUUUU
+mUUUUUUUUUUuUuuU
+muuuuuuuuuuuuuuu
+m1K1K1K1K1K1K1K1
+m433333111333333
+m433333213333333
+m433323213333323
+m432333111222323
+m111111111111111
+m432124444212444
+m432133333213332
+m431112333111323
+m111111111111111
+frame c
+mmmmmmmmmmmmmmmm
+umumumumumumumum
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUnUUUU
+UUUUUUUUUUUuUuuU
+uuuuuuuuuuuuuuuu
+K1K1K1K1K1K1K1K1
+3333333111333333
+3333333213333333
+3333323213333323
+3332333111222323
+1111111111111111
+4442124444212444
+3332133333213332
+3331112333111323
+1111111111111111
+frame r
+mmmmmmmmmmmmmmmm
+umumumumumumumum
+nnnnnnnnnnnnnnum
+UUUUUUUUUUUnUUum
+UUUUUUUUUUUuUuum
+uuuuuuuuuuuuuuum
+K1K1K1K1K1K1K1um
+333333311133321m
+333333321333321m
+333332321333321m
+333233311122221m
+111111111111111m
+444212444421231m
+333213333321321m
+333111233311121m
+111111111111111m
+
+# The keep's wall, its face: dark timber over grey stone. From tools/art/keep.py.
+sprite wall_keep
+size 16 16
+frame l
+mnnnnnnnnnnnnnnn
+mnnUUUUUnUUUUUnU
+mUmumumumumumumu
+mUuumuuuuuuuumuu
+mUuumuuuuuuuumuu
+mUmmmmmmmmmmmmmm
+mUuumuUuUmUUUUUu
+mUuumuuuumuuuuuu
+mUUUUUUUUUUUUUUU
+m444212444421244
+m432213333311323
+m433213333321333
+m111111111111111
+m413555531244444
+m414344431333323
+m41K1K1K1K1K1K1K
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uuuumuuuuuuuumuu
+uuuumuuuuuuuumuu
+mmmmmmmmmmmmmmmm
+UUuumuUuUmUUUUUu
+uuuumuuuumuuuuuu
+UUUUUUUUUUUUUUUU
+4444212444421244
+2332213333311323
+3333213333321333
+1111111111111111
+4313555531244444
+3214344431333323
+1K1K1K1K1K1K1K1K
+frame r
+nnnnnnnnnnnnnnUm
+UUnUUUUUnUUUUUUm
+mumumumumumumuKm
+uuuumuuuuuuuumKm
+uuuumuuuuuuuumKm
+mmmmmmmmmmmmmmKm
+UUuumuUuUmUUUUKm
+uuuumuuuumuuuuKm
+UUUUUUUUUUUUUUKm
+444421244442122m
+233221333331132m
+333321333332132m
+111111111111111m
+431355553124442m
+321434443133332m
+1K1K1K1K1K1K1K1m
+
+# The keep's wall, its face: dark timber over grey stone. From tools/art/keep.py.
+sprite wall_keep_b
+size 16 16
+frame l
+mnnnnnnnnnnnnnnn
+mnnUUUUUnUUUUUnU
+mUmumumumumumumu
+mUmuuuuuuuumuuuu
+mUmuuuuuuuumuuuu
+mUmmmmmmmmmmmmmm
+mUmuUuUmUUUUUUUu
+mUmuuuumuuuuuuuu
+mUUUUUUUUUUUUUUU
+m444444212444444
+m423323213333333
+m433333212333333
+m111111111111111
+m442124444212444
+m422133233213332
+m41K1K1K1K1K1K1K
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uumuuuuuuuumuuuu
+uumuuuuuuuumuuuu
+mmmmmmmmmmmmmmmm
+UUmuUuUmUUUUUUUu
+uumuuuumuuuuuuuu
+UUUUUUUUUUUUUUUU
+4444444212444444
+3223323213333333
+3333333212333333
+1111111111111111
+4442124444212444
+3322133233213332
+1K1K1K1K1K1K1K1K
+frame r
+nnnnnnnnnnnnnnUm
+UUnUUUUUnUUUUUUm
+mumumumumumumuKm
+uumuuuuuuuumuuKm
+uumuuuuuuuumuuKm
+mmmmmmmmmmmmmmKm
+UUmuUuUmUUUUUUKm
+uumuuuumuuuuuuKm
+UUUUUUUUUUUUUUKm
+444444421244442m
+322332321333332m
+333333321233332m
+111111111111111m
+444212444421242m
+332213323321332m
+1K1K1K1K1K1K1K1m
+
+# The keep's wall, its face: dark timber over grey stone. From tools/art/keep.py.
+sprite wall_keep_c
+size 16 16
+frame l
+mnnnnnnnnnnnnnnn
+mnnUUUUUnUUUUUnU
+mUmumumumumumumu
+mUuuumuuuuuuuuuu
+mUuuumuuuuuuuuuu
+mUmmmmmmmmmmmmmm
+mUuuUmUuUUmUUUUu
+mUuuumuuuumuuuuu
+mUUUUUUUUUUUUUUU
+m421133331124444
+m111212221133333
+m421222221133333
+m111111111111111
+m444421244442144
+m423321233332132
+m41K1K1K1K1K1K1K
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uuuuumuuuuuuuuuu
+uuuuumuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+UUuuUmUuUUmUUUUu
+uuuuumuuuumuuuuu
+UUUUUUUUUUUUUUUU
+4421133331124444
+3211212221133333
+3321222221133333
+1111111111111111
+4444421244442144
+3323321233332132
+1K1K1K1K1K1K1K1K
+frame r
+nnnnnnnnnnnnnnUm
+UUnUUUUUnUUUUUUm
+mumumumumumumuKm
+uuuuumuuuuuuuuKm
+uuuuumuuuuuuuuKm
+mmmmmmmmmmmmmmKm
+UUuuUmUuUUmUUUKm
+uuuuumuuuumuuuKm
+UUUUUUUUUUUUUUKm
+442113333112442m
+321121222113332m
+332122222113332m
+111111111111111m
+444442124444212m
+332332123333212m
+1K1K1K1K1K1K1K1m
+
+# The keep's outer west wall, seen from above. From tools/art/keep.py.
+sprite wall_keep_side_l
+size 16 16
+frame l
+KKKKKKKmnuuUUUum
+KKKKKKKmnUuUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUuUUuum
+KKKKKKKmnUUUUuum
+KKKKKKKmnUUuUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+frame c
+KKKKKKKmnuuUUUum
+KKKKKKKmnUuUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUuUUuum
+KKKKKKKmnUUUUuum
+KKKKKKKmnUUuUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+frame r
+KKKKKKKmnuuUUUum
+KKKKKKKmnUuUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUuUUuum
+KKKKKKKmnUUUUuum
+KKKKKKKmnUUuUUum
+KKKKKKKmnuuuuuum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+
+# The keep's outer east wall, seen from above. From tools/art/keep.py.
+sprite wall_keep_side_r
+size 16 16
+frame l
+muUUUuunmKKKKKKK
+muUUUuUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muuUUuUnmKKKKKKK
+muuUUUUnmKKKKKKK
+muUUuUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+frame c
+muUUUuunmKKKKKKK
+muUUUuUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muuUUuUnmKKKKKKK
+muuUUUUnmKKKKKKK
+muUUuUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+frame r
+muUUUuunmKKKKKKK
+muUUUuUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muuUUuUnmKKKKKKK
+muuUUUUnmKKKKKKK
+muUUuUUnmKKKKKKK
+muuuuuunmKKKKKKK
+muUUUUUnmKKKKKKK
+muUuUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+
+# The keep's low south wall. From tools/art/keep.py.
+sprite wall_keep_bottom
+size 16 16
+frame l
+KKKKKKKKKKKKKKKK
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUUuuUUUUUUUUUuU
+muuuuuuuuuuuuuuu
+mumuuuumuuuumuuu
+mUUUUUUUUUUUUUUU
+m444212444421244
+m333113333321333
+m333213333321222
+m223213333321323
+m111111111111111
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+KKKKKKKKKKKKKKKK
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUUuuUUUUUUUUUuU
+uuuuuuuuuuuuuuuu
+uumuuuumuuuumuuu
+UUUUUUUUUUUUUUUU
+4444212444421244
+3333113333321333
+2333213333321222
+3223213333321323
+1111111111111111
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+KKKKKKKKKKKKKKKK
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+UUUuuUUUUUUUUUum
+uuuuuuuuuuuuuuum
+uumuuuumuuuumuum
+UUUUUUUUUUUUUUUm
+444421244442124m
+333311333332133m
+233321333332122m
+322321333332132m
+111111111111111m
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# The outer west wall meeting the low south wall. From tools/art/keep.py.
+sprite wall_keep_corner_l
+size 16 16
+frame l
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUun
+KKKKKKKmUUUUUUUU
+KKKKKKKmUUUUUUuU
+KKKKKKKmuuuuuuuu
+KKKKKKKmuuuumuuu
+KKKKKKKmUUUUUUUU
+KKKKKKKm44421244
+KKKKKKKm33321333
+KKKKKKKm33321222
+KKKKKKKm33321323
+KKKKKKKm11111111
+KKKKKKKmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUun
+KKKKKKKmUUUUUUUU
+KKKKKKKmUUUUUUuU
+KKKKKKKmuuuuuuuu
+KKKKKKKmuuuumuuu
+KKKKKKKmUUUUUUUU
+KKKKKKKm44421244
+KKKKKKKm33321333
+KKKKKKKm33321222
+KKKKKKKm33321323
+KKKKKKKm11111111
+KKKKKKKmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUun
+KKKKKKKmUUUUUUUU
+KKKKKKKmUUUUUUuU
+KKKKKKKmuuuuuuuu
+KKKKKKKmuuuumuuu
+KKKKKKKmUUUUUUUU
+KKKKKKKm44421244
+KKKKKKKm33321333
+KKKKKKKm33321222
+KKKKKKKm33321323
+KKKKKKKm11111111
+KKKKKKKmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# The outer east wall meeting the low south wall. From tools/art/keep.py.
+sprite wall_keep_corner_r
+size 16 16
+frame l
+muUUUUUnmKKKKKKK
+nuUUUUUnmKKKKKKK
+UUUUUUUUmKKKKKKK
+UuUUUUUUmKKKKKKK
+uuuuuuuumKKKKKKK
+uuumuuuumKKKKKKK
+UUUUUUUUmKKKKKKK
+44212444mKKKKKKK
+33312333mKKKKKKK
+22212333mKKKKKKK
+32312333mKKKKKKK
+11111111mKKKKKKK
+mmmmmmmmmKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+muUUUUUnmKKKKKKK
+nuUUUUUnmKKKKKKK
+UUUUUUUUmKKKKKKK
+UuUUUUUUmKKKKKKK
+uuuuuuuumKKKKKKK
+uuumuuuumKKKKKKK
+UUUUUUUUmKKKKKKK
+44212444mKKKKKKK
+33312333mKKKKKKK
+22212333mKKKKKKK
+32312333mKKKKKKK
+11111111mKKKKKKK
+mmmmmmmmmKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+muUUUUUnmKKKKKKK
+nuUUUUUnmKKKKKKK
+UUUUUUUUmKKKKKKK
+UuUUUUUUmKKKKKKK
+uuuuuuuumKKKKKKK
+uuumuuuumKKKKKKK
+UUUUUUUUmKKKKKKK
+44212444mKKKKKKK
+33312333mKKKKKKK
+22212333mKKKKKKK
+32312333mKKKKKKK
+11111111mKKKKKKK
+mmmmmmmmmKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# The keep's great door, its west leaf. From tools/art/keep.py.
+sprite keep_doors_l
+size 16 32
+frame base
+................
+................
+................
+................
+............mmmm
+..........mm3144
+........mm333455
+.......m21444455
+......m223155515
+.....m223315UUUK
+....m31344unUUUK
+...m33414UunUUUK
+...m34453333333K
+..m334524222422K
+..m2115UUUunUUUK
+..m234nUUUunUUUK
+..m234nUUUunU4UK
+..m234nUUUunU3UK
+.m1111nUUUun3U3K
+.m4444nUUUunU3UK
+.m4444333333333K
+.m4444224222422K
+.m1111nUUUunUUUK
+..mmm4nUUUunUUUK
+....m4nUUUunUUUK
+....m4nUUUunUUUK
+..mmm1333333333K
+.m4444224222422K
+.m4444nUUUunUUUK
+.m4444nUUUunUUUK
+.m1111nUUUunUUUK
+..mmm42222222222
+
+# The keep's great door, its east leaf. From tools/art/keep.py.
+sprite keep_doors_r
+size 16 32
+frame base
+................
+................
+................
+................
+mmmm............
+4413mm..........
+554333mm........
+55444412m.......
+514441322m......
+uUuU413322m.....
+uUuUuU33313m....
+uUuUuUU31433m...
+333333334443m...
+2222422244433m..
+uUUUuUUUU4112m..
+uUuUuUUuUu332m..
+uUuU4UUuUu332m..
+uUuU3UUuUu332m..
+uUU3u3UUuu1111m.
+uUUU3UUUuu2222m.
+33333333332222m.
+22224222422222m.
+uUuUuUUuUu1111m.
+uUuUuUUuUu2mmm..
+uUuUuUUuUu2m....
+uUuUuUUuUu2m....
+33333333331mmm..
+22224222422222m.
+uUUUuUUUuu2222m.
+uUUUuUUUuu2222m.
+uUUUuUUuUu1111m.
+22222222222mmm..
+
+# A tall light of the hall's windows on the lake, part l. From tools/art/keep.py.
+sprite keep_window_l
+size 16 32
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmmm
+m444444444444444
+m333333333333333
+m333333333333333
+m111111111111111
+m42444CCCC444143
+m4233CCCCCC33132
+m423WWC2CCCC3132
+m423CWW2CCCC3132
+m12CCCW2CCCCC111
+m42CCCC2WCCCC143
+m422222222222132
+m42cccc2cWWcc132
+m42cccc2ccWWc132
+m12cccc2cccWW111
+m42cccc2ccccW143
+m422222222222132
+m42ddDd2ddDdd132
+m42dDdd2dDddd132
+m12DAAA2DAAAA111
+m42AAAA2AAAAd143
+m422222222222132
+m42AAdA2AAdAA132
+m42AdAA2AdAAA132
+m555555555555544
+m333333333333333
+m111111111111111
+.mmmmmmmmmmmmmmm
+................
+frame n0
+................
+................
+................
+.mmmmmmmmmmmmmmm
+m444444444444444
+m333333333333333
+m333333333333333
+m111111111111111
+m42444bbbb444143
+m4233bbbbbb33132
+m423bbbKbbbb3132
+m423bbbKbbbb3132
+m12bbbbKbbbbb111
+m42bbbbKbbbbb143
+m42KKKKKKKKKK132
+m42bbbbKbbbbb132
+m42bbbbKbbbbb132
+m12bbbbKbbbbb111
+m42bbbbKbbbbb143
+m42KKKKKKKKKK132
+m42BBBBKBBBBB132
+m42BBcbKbcBBB132
+m12BBBBKBBBBB111
+m42BBBBKBBBBB143
+m42KKKKKKKKKK132
+m42BBBBKBBBBB132
+m42BBBBKBBBBB132
+m555555555555544
+m333333333333333
+m111111111111111
+.mmmmmmmmmmmmmmm
+................
+
+# A tall light of the hall's windows on the lake, part c. From tools/art/keep.py.
+sprite keep_window_c
+size 16 32
+frame base
+................
+................
+................
+mmmmmmmmmmmmmmmm
+4444444444444444
+3333333333333333
+3333333333333333
+1111111111111111
+342444CCCC444143
+23233CCCCCC33132
+2323WWC2CCCC3132
+2323CWW2CCCC3132
+112CCCW2CCCCC111
+342CCCC2WCCCC143
+2322222222222132
+232cccc2cWWcc132
+232cccc2ccWWc132
+112cccc2cccWW111
+342cccc2ccccW143
+2322222222222132
+232ddDd2ddDdd132
+232dDdd2dDddd132
+112DAAA2DAAAA111
+342AAAA2AAAAd143
+2322222222222132
+232AAdA2AAdAA132
+232AdAA2AdAAA132
+5555555555555544
+3333333333333333
+1111111111111111
+mmmmmmmmmmmmmmmm
+................
+frame n0
+................
+................
+................
+mmmmmmmmmmmmmmmm
+4444444444444444
+3333333333333333
+3333333333333333
+1111111111111111
+342444bbbb444143
+23233bbbbbb33132
+2323bbbKbbbb3132
+2323bbbKbbbb3132
+112bbbbKbbbbb111
+342bbbbKbbbbb143
+232KKKKKKKKKK132
+232bbbbKbbbbb132
+232bbbbKbbbbb132
+112bbbbKbbbbb111
+342bbbbKbbbbb143
+232KKKKKKKKKK132
+232BBBBKBBBBB132
+232BBcbKbcBBB132
+112BBBBKBBBBB111
+342BBBBKBBBBB143
+232KKKKKKKKKK132
+232BBBBKBBBBB132
+232BBBBKBBBBB132
+5555555555555544
+3333333333333333
+1111111111111111
+mmmmmmmmmmmmmmmm
+................
+
+# A tall light of the hall's windows on the lake, part r. From tools/art/keep.py.
+sprite keep_window_r
+size 16 32
+frame base
+................
+................
+................
+mmmmmmmmmmmmmmm.
+444444444444444m
+333333333333333m
+333333333333333m
+111111111111111m
+342444CCCC44412m
+23233CCCCCC3312m
+2323WWC2CCCC312m
+2323CWW2CCCC312m
+112CCCW2CCCCC11m
+342CCCC2WCCCC12m
+232222222222212m
+232cccc2cWWcc12m
+232cccc2ccWWc12m
+112cccc2cccWW11m
+342cccc2ccccW12m
+232222222222212m
+232ddDd2ddDdd12m
+232dDdd2dDddd12m
+112DAAA2DAAAA11m
+342AAAA2AAAAd12m
+232222222222212m
+232AAdA2AAdAA12m
+232AdAA2AdAAA12m
+555555555555554m
+333333333333333m
+111111111111111m
+mmmmmmmmmmmmmmm.
+................
+frame n0
+................
+................
+................
+mmmmmmmmmmmmmmm.
+444444444444444m
+333333333333333m
+333333333333333m
+111111111111111m
+342444bbbb44412m
+23233bbbbbb3312m
+2323bbbKbbbb312m
+2323bbbKbbbb312m
+112bbbbKbbbbb11m
+342bbbbKbbbbb12m
+232KKKKKKKKKK12m
+232bbbbKbbbbb12m
+232bbbbKbbbbb12m
+112bbbbKbbbbb11m
+342bbbbKbbbbb12m
+232KKKKKKKKKK12m
+232BBBBKBBBBB12m
+232BBcbKbcBBB12m
+112BBBBKBBBBB11m
+342BBBBKBBBBB12m
+232KKKKKKKKKK12m
+232BBBBKBBBBB12m
+232BBBBKBBBBB12m
+555555555555554m
+333333333333333m
+111111111111111m
+mmmmmmmmmmmmmmm.
+................
+
+# The keep's fireplace, its west half. From tools/art/keep.py.
+sprite keep_hearth_l
+size 16 32
+frame f0
+..m3311144444411
+..m2211333333321
+..m2111123223311
+..m1111111111111
+..m4343432123434
+..m3323331133233
+..m3232322132323
+..m3232221112332
+..m1111111111111
+..m3125555552124
+..m2144344442133
+..m2144454443133
+.mm2114333331113
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+.m44433KKKKKKKK2
+.m44433KKKKKKKK2
+.m11111KKKKKKKK2
+.m444331K1K1K1K2
+.m44433K1K1K1K12
+.m444331K1K1K222
+.m44433K1K1K2333
+.m444331K1K12333
+.m11111K1K1K1222
+.m444331K1K1KOK1
+.m44433K1K1KOLOK
+.m444331K1KOLLLO
+.m44433K121oOYLL
+.m444331K2yyyyyy
+.m11111K1Kuuuuuu
+frame f1
+..m3311144444411
+..m2211333333321
+..m2111123223311
+..m1111111111111
+..m4343432123434
+..m3323331133233
+..m3232322132323
+..m3232221112332
+..m1111111111111
+..m3125555552124
+..m2144344442133
+..m2144454443133
+.mm2114333331113
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+.m44433KKKKKKKK2
+.m44433KKKKKKKK2
+.m11111KKKKKKKK2
+.m444331K1K1K1K2
+.m44433K1K1K1K12
+.m444331K1K1K222
+.m44433K1K1K2333
+.m444331K1K12333
+.m11111K1K1K1222
+.m444331K1K1K1O1
+.m44433K1K1K1OLO
+.m444331K1K1OLLL
+.m44433K121oOYLL
+.m444331K2yyyyyy
+.m11111K1Kuuuuuu
+frame f2
+..m3311144444411
+..m2211333333321
+..m2111123223311
+..m1111111111111
+..m4343432123434
+..m3323331133233
+..m3232322132323
+..m3232221112332
+..m1111111111111
+..m3125555552124
+..m2144344442133
+..m2144454443133
+.mm2114333331113
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+.m44433KKKKKKKK2
+.m44433KKKKKKKK2
+.m11111KKKKKKKK2
+.m444331K1K1K1K2
+.m44433K1K1K1K12
+.m444331K1K1K222
+.m44433K1K1K2333
+.m444331K1K12333
+.m11111K1K1K1222
+.m444331K1K1O1K1
+.m44433K1K1KOLOK
+.m444331K1KOLLLL
+.m44433K121oOYLL
+.m444331K2yyyyyy
+.m11111K1Kuuuuuu
+
+# The keep's fireplace, its east half. From tools/art/keep.py.
+sprite keep_hearth_r
+size 16 32
+frame f0
+1444441113333m..
+3332332112222m..
+1323331111222m..
+1111111111111m..
+3411132322143m..
+3221212221133m..
+2311121211132m..
+3311121221132m..
+1111111111111m..
+4444212444444m..
+3333213qq3323m..
+333321qQqq333m..
+223311qqqN333mm.
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuuuuum
+KKKKKKKKK22222m.
+KKKKKKKKK22222m.
+KKKKKKKKK11111m.
+K1K1K1K1K22222m.
+1K1K1K1K122222m.
+21K1K1K1K22222m.
+321K1K1K122222m.
+32K1K1K1K22222m.
+2K1K1K1K111111m.
+K1O1K1K1K22222m.
+1OLO1K1K122222m.
+OLLLO1K1K22222m.
+LLYOoK2K122222m.
+yyyyyy21K22222m.
+uuuuuu1K111111m.
+frame f1
+1444441113333m..
+3332332112222m..
+1323331111222m..
+1111111111111m..
+3411132322143m..
+3221212221133m..
+2311121211132m..
+3311121221132m..
+1111111111111m..
+4444212444444m..
+3333213qq3323m..
+333321qQqq333m..
+223311qqqN333mm.
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuuuuum
+KKKKKKKKK22222m.
+KKKKKKKKK22222m.
+KKKKKKKKK11111m.
+K1K1K1K1K22222m.
+1K1K1K1K122222m.
+21K1K1K1K22222m.
+321K1K1K122222m.
+32K1K1K1K22222m.
+2K1K1K1K111111m.
+KOK1K1K1K22222m.
+OLOK1K1K122222m.
+LLLOK1K1K22222m.
+LLYOoK2K122222m.
+yyyyyy21K22222m.
+uuuuuu1K111111m.
+frame f2
+1444441113333m..
+3332332112222m..
+1323331111222m..
+1111111111111m..
+3411132322143m..
+3221212221133m..
+2311121211132m..
+3311121221132m..
+1111111111111m..
+4444212444444m..
+3333213qq3323m..
+333321qQqq333m..
+223311qqqN333mm.
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuuuuum
+KKKKKKKKK22222m.
+KKKKKKKKK22222m.
+KKKKKKKKK11111m.
+K1K1K1K1K22222m.
+1K1K1K1K122222m.
+21K1K1K1K22222m.
+321K1K1K122222m.
+32K1K1K1K22222m.
+2K1K1K1K111111m.
+K1O1K1K1K22222m.
+1OLO1K1K122222m.
+OLLLO1K1K22222m.
+LLLOoK2K122222m.
+yyyyyy21K22222m.
+uuuuuu1K111111m.
+
+# A banner of the lake, teal with a pale wave and border. From tools/art/keep.py.
+sprite keep_banner
+size 16 16
+frame base
+................
+mmmmmmmmmmmmmmmm
+uUUUUUUUUUUUUUUu
+mmmTtttttttaammm
+..mTttttttttam..
+..mTDDDDDDDaam..
+..mTttttttttam..
+..mTtttttttaam..
+..mTttttttttam..
+..mTtttttttaam..
+..mTttttttttam..
+..mTtttttttaam..
+..mTttttttttam..
+..mTtttttttaam..
+...mtmtmtmtmam..
+....m.m.m.m.m...
+
+# The long trestle table with its benches, part l. From tools/art/keep.py.
+sprite keep_table_l
+size 16 24
+frame base
+..mmmmmmmmmmmmmm
+.mnnnnnnnnnnnnnn
+.mqqqqqqqqqqqqqq
+.mUUUUUUUUUUUUUU
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+mUuuuuuuuUuuUuuu
+mUUUUUUUUUUUUUUU
+muuUuuuuuuuuuUUU
+mUUUUUUUUUUUUUUU
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+muuUuuuuuuuuuuuu
+mKuUuKuKuKuKuKuu
+muKUuuKuKuKuKuKK
+mKuuuuuKuKuKuKuu
+mqqUuqqqqqqqqqqq
+mnnUunnnnnnnnnnn
+mUUUuUUUUUUUUUUU
+muuUuuuuuuuuuuuu
+mumUummmmmmmmmmm
+mumUum..........
+mumUum..........
+mumUum..........
+
+# The long trestle table with its benches, part c. From tools/art/keep.py.
+sprite keep_table_c
+size 16 24
+frame base
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+qqqqqqqqqqqqqqqq
+UUUUUUUUUUUqqUUU
+nnnnnnnnnnqqNnnn
+UUUUyyyUUUqqNUUU
+UUuyYYYyuUuuUuuu
+UUUUyyyUUUUUUUUU
+uuuUuuuuuuuuuUUU
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKuKuKuKuKuKuKuu
+uuKuKuKuKuKuKuKK
+KKuKuKuKuKuKuKuu
+qqqqqqqqqqqqqqqq
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+
+# The long trestle table with its benches, part c_b. From tools/art/keep.py.
+sprite keep_table_c_b
+size 16 24
+frame base
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+qqqqqqqqqqqqqqqq
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UUU444UUUU444UUU
+uu43334UU43334uu
+UUU444UUUU444UUU
+uuuuuuuuuuUuuuuu
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKuKuKuKuKuKuKuu
+uuKuKuKuKuKuKuKK
+KKuKuKuKuKuKuKuu
+qqqqqqqqqqqqqqqq
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+
+# The long trestle table with its benches, part r. From tools/art/keep.py.
+sprite keep_table_r
+size 16 24
+frame base
+mmmmmmmmmmmmmm..
+nnnnnnnnnnnnnnm.
+qqqqqqqqqqqqqqm.
+UUUUUUUUUUUUUUm.
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+UUuuuuuuuUuuUuum
+UUUUUUUUUUUUUUUm
+uuuUuuuuuuuuuUUm
+UUUUUUUUUUUUUUUm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuUuuum
+KKuKuKuKuKuUuKum
+uuKuKuKuKuKUuuKm
+KKuKuKuKuKuuuuum
+qqqqqqqqqqqUuqqm
+nnnnnnnnnnnUunnm
+UUUUUUUUUUUUuUUm
+uuuuuuuuuuuUuuum
+mmmmmmmmmmmUumum
+..........mUumum
+..........mUumum
+..........mUumum
+
+# An iron brazier on three legs: low by day, burning high at night. From tools/art/keep.py.
+sprite keep_brazier
+size 16 24
+frame d0
+................
+................
+................
+................
+................
+................
+................
+.......m..m.....
+......mOmmOm....
+...mmmoOooLOmm..
+..m33333333333m.
+.m3555444444432m
+..m2333333332mm.
+...m222222221m..
+....mm22221mm...
+....m2mm2m1m....
+....m2mm2m1m....
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+..m2m..m1m.m1m..
+..m2mm.m1m.m1m..
+..mKmKmKmKmKmKm.
+frame d1
+................
+................
+................
+................
+................
+................
+................
+......m...m.....
+.....mOmmmOm....
+...mmoOOoLOomm..
+..m33333333333m.
+.m3555444444432m
+..m2333333332mm.
+...m222222221m..
+....mm22221mm...
+....m2mm2m1m....
+....m2mm2m1m....
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+..m2m..m1m.m1m..
+..m2mm.m1m.m1m..
+..mKmKmKmKmKmKm.
+frame n0
+................
+.........m......
+........mOm.....
+.........m......
+................
+......m...m.....
+.....mOm.mOm....
+....mOLOmOLOm...
+...mOLLLOLLOm...
+...moOYLLYOomm..
+..m33333333333m.
+.m3555444444432m
+..m2333333332mm.
+...m222222221m..
+....mm22221mm...
+....m2mm2m1m....
+....m2mm2m1m....
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+..m2m..m1m.m1m..
+..m2mm.m1m.m1m..
+..mKmKmKmKmKmKm.
+frame n1
+................
+......m..m......
+.....mOmmLm.....
+......m..m......
+................
+.......m.m......
+......mOmOm.....
+.....mOLOLOm....
+....mOLLLLLOm...
+...moOYLLYOomm..
+..m33333333333m.
+.m3555444444432m
+..m2333333332mm.
+...m222222221m..
+....mm22221mm...
+....m2mm2m1m....
+....m2mm2m1m....
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+..m2m..m1m.m1m..
+..m2mm.m1m.m1m..
+..mKmKmKmKmKmKm.
+frame n2
+................
+......m...m.....
+.....mLm.mOm....
+......m...m.....
+................
+.....m....m.....
+....mOmm.mOm....
+....mOLOmmLOm...
+...mOLLLLOLOm...
+...moOYLLLOomm..
+..m33333333333m.
+.m3555444444432m
+..m2333333332mm.
+...m222222221m..
+....mm22221mm...
+....m2mm2m1m....
+....m2mm2m1m....
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+...m2m.m2mm1m...
+..m2m..m1m.m1m..
+..m2mm.m1m.m1m..
+..mKmKmKmKmKmKm.
+
+# The king's rustic chair: oak on a block of stone, a pelt over the seat. From tools/art/keep.py.
+sprite keep_throne
+size 16 24
+frame base
+.mnnm......mUUm.
+mnnUUm....mUUuum
+.mnUmmmmmmmmUum.
+.mnUnnnnnnnnUum.
+.mnUUUuUUuUUUum.
+.mnUUUuUUuUUUum.
+.mnUTtTtTtTtUum.
+.mnUaaaaaaaaUum.
+.mnUUUuUUuUUUum.
+.mnUUUuUUuUUUum.
+.mnUUUuUUuUUUum.
+.mffffffffffffm.
+mnnnZZZZXZZZUUUm
+muuuZZZXZZZZuuum
+.mZZZZXZZZZXXXm.
+m5ZZZXZZZZXZXX3m
+m4ZZ3ZZZ3XZZ3X2m
+m4ZXZ3ZZX3ZZX22m
+m22ZZZ2XZZ2ZXX2m
+m44433323333322m
+m44433323333322m
+m44433333333322m
+m44433333333322m
+m11111111111111m
+
+# The low dais of boards, its l part. From tools/art/keep.py.
+sprite keep_dais_l
+size 16 16
+frame base
+Snnnunnnnnnnnnnn
+Snnnunnnnnnnnnnn
+Suuuuuuuuuuuuuuu
+Sqqqqqqqqqquqqqq
+Sqqqqqqqqqquqqqq
+Suuuuuuuuuuuuuuu
+Snnnnunnnnnnnnnn
+Snnnnunnnnnnnnnn
+Suuuuuuuuuuuuuuu
+Sqqqqqqqqqqquqqq
+Sqqqqqqqqqqquqqq
+Suuuuuuuuuuuuuuu
+SSSSSSSSSSSSSSSS
+UUUUUUUUUUUUUUUU
+Uuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# The low dais of boards, its c part. From tools/art/keep.py.
+sprite keep_dais_c
+size 16 16
+frame base
+nnnnunnnnnnnnnnn
+nnnnunnnnnnnnnnn
+uuuuuuuuuuuuuuuu
+qqqqqqqqqqquqqqq
+qqqqqqqqqqquqqqq
+uuuuuuuuuuuuuuuu
+nnnnnunnnnnnnnnn
+nnnnnunnnnnnnnnn
+uuuuuuuuuuuuuuuu
+qqqqqqqqqqqquqqq
+qqqqqqqqqqqquqqq
+uuuuuuuuuuuuuuuu
+SSSSSSSSSSSSSSSS
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# The low dais of boards, its r part. From tools/art/keep.py.
+sprite keep_dais_r
+size 16 16
+frame base
+nunnnnnnnnnnnnuu
+nunnnnnnnnnnnnuu
+uuuuuuuuuuuuuuuu
+qqqqqqqquqqqqqqu
+qqqqqqqquqqqqqqu
+uuuuuuuuuuuuuuuu
+nnunnnnnnnnnnnnu
+nnunnnnnnnnnnnnu
+uuuuuuuuuuuuuuuu
+qqqqqqqqquqqqqqu
+qqqqqqqqquqqqqqu
+uuuuuuuuuuuuuuuu
+SSSSSSSSSSSSSSSu
+UUUUUUUUUUUUUUUK
+uuuuuuuuuuuuuuuK
+KKKKKKKKKKKKKKKK
+
+# The dais's middle under the throne, the chair's soft shadow on it. From tools/art/keep.py.
+sprite keep_dais_throne
+size 16 16
+frame base
+nnnnunnnnnnnnnnn
+nnnnunnnnnnnnUnU
+uuuuuuuuuuuuuuuu
+qqqqqqqqqqquUUUU
+qqqqqqqqqqquUUUU
+uuuuuuuuuuuuuuuu
+nnnnnunnnnnnUUUU
+nnnnnunnnnnUUUUU
+uuuuuuuuuuuuuuuu
+qqqqqqqqqqqUuUUU
+qqqqqqqqqqqquUUU
+uuuuuuuuuuuuuuuu
+SSSSSSSSSSSSUSUS
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# The keep's wall running north-south between rooms, its top. From tools/art/keep.py.
+sprite wall_keep_v
+size 16 16
+frame l
+...mnUUUUUUum...
+...mnUUuUUUum...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+frame c
+...mnUUUUUUum...
+...mnUUuUUUum...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+frame r
+...mnUUUUUUum...
+...mnUUuUUUum...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+
+# The same, its north end standing free. From tools/art/keep.py.
+sprite wall_keep_v_top
+size 16 16
+frame l
+...mmmmmmmmmm...
+...mnnnnnnnnm...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+frame c
+...mmmmmmmmmm...
+...mnnnnnnnnm...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+frame r
+...mmmmmmmmmm...
+...mnnnnnnnnm...
+...mnUUuUUUum...
+...mnUUUUUuum...
+...mnUUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUuum...
+...mnuUUUUUum...
+...mnuuuuuuum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+...mnUUUUUUum...
+
+# The same, its south end: the face of the end. From tools/art/keep.py.
+sprite wall_keep_v_end
+size 16 16
+frame l
+...mnnnnnnnnm...
+...mUUUUnUUUm...
+...mmumumumum...
+...mumuuuuuum...
+...mumuuuuuum...
+...mmmmmmmmmm...
+...mUmUuUUmUm...
+...mumuuuumum...
+...mUUUUUUUUm...
+...m13333112m...
+...m41222112m...
+...m42222112m...
+...m11111111m...
+...m42124442m...
+...m42123332m...
+...m1K1K1K12m...
+frame c
+...mnnnnnnnnm...
+...mUUUUnUUUm...
+...mmumumumum...
+...mumuuuuuum...
+...mumuuuuuum...
+...mmmmmmmmmm...
+...mUmUuUUmUm...
+...mumuuuumum...
+...mUUUUUUUUm...
+...m13333112m...
+...m41222112m...
+...m42222112m...
+...m11111111m...
+...m42124442m...
+...m42123332m...
+...m1K1K1K12m...
+frame r
+...mnnnnnnnnm...
+...mUUUUnUUUm...
+...mmumumumum...
+...mumuuuuuum...
+...mumuuuuuum...
+...mmmmmmmmmm...
+...mUmUuUUmUm...
+...mumuuuumum...
+...mUUUUUUUUm...
+...m13333112m...
+...m41222112m...
+...m42222112m...
+...m11111111m...
+...m42124442m...
+...m42123332m...
+...m1K1K1K12m...
+
+# A face with a north-south wall going on south from it. From tools/art/keep.py.
+sprite wall_keep_tee
+size 16 16
+frame l
+nnnmnUUUUUUumnnn
+UUnmnUUuUUUumUnU
+mummnUUuUUUumumu
+uuumnUUUUUuummuu
+uuumnUUUUUUummuu
+mmmmnuuuuuuummmm
+UUumnUUUUUUumUUu
+uuumnUUUUUUumuuu
+UUUmnUUUUUUumUUU
+444mnUUUUUUum244
+233mnUUUUUuum323
+333mnuUUUUUum333
+111mnuuuuuuum111
+431mnUUUUUUum444
+321mnUUUUUUum323
+1K1mnUUUUUUumK1K
+frame c
+nnnmnUUUUUUumnnn
+UUnmnUUuUUUumUnU
+mummnUUuUUUumumu
+uuumnUUUUUuummuu
+uuumnUUUUUUummuu
+mmmmnuuuuuuummmm
+UUumnUUUUUUumUUu
+uuumnUUUUUUumuuu
+UUUmnUUUUUUumUUU
+444mnUUUUUUum244
+233mnUUUUUuum323
+333mnuUUUUUum333
+111mnuuuuuuum111
+431mnUUUUUUum444
+321mnUUUUUUum323
+1K1mnUUUUUUumK1K
+frame r
+nnnmnUUUUUUumnnn
+UUnmnUUuUUUumUnU
+mummnUUuUUUumumu
+uuumnUUUUUuummuu
+uuumnUUUUUUummuu
+mmmmnuuuuuuummmm
+UUumnUUUUUUumUUu
+uuumnUUUUUUumuuu
+UUUmnUUUUUUumUUU
+444mnUUUUUUum244
+233mnUUUUUuum323
+333mnuUUUUUum333
+111mnuuuuuuum111
+431mnUUUUUUum444
+321mnUUUUUUum323
+1K1mnUUUUUUumK1K
+
+# A north-south wall with a face joining it from the west. From tools/art/keep.py.
+sprite wall_keep_tee_w
+size 16 16
+frame l
+nnnmnUUUUUUum...
+UUnmnUUuUUUum...
+mummnUUuUUUum...
+uuumnUUUUUuum...
+uuumnUUUUUUum...
+mmmmnuuuuuuum...
+UUumnUUUUUUum...
+uuumnUUUUUUum...
+UUUmnUUUUUUum...
+444mnUUUUUUum...
+233mnUUUUUuum...
+333mnuUUUUUum...
+111mnuuuuuuum...
+431mnUUUUUUum...
+321mnUUUUUUum...
+1K1mnUUUUUUum...
+frame c
+nnnmnUUUUUUum...
+UUnmnUUuUUUum...
+mummnUUuUUUum...
+uuumnUUUUUuum...
+uuumnUUUUUUum...
+mmmmnuuuuuuum...
+UUumnUUUUUUum...
+uuumnUUUUUUum...
+UUUmnUUUUUUum...
+444mnUUUUUUum...
+233mnUUUUUuum...
+333mnuUUUUUum...
+111mnuuuuuuum...
+431mnUUUUUUum...
+321mnUUUUUUum...
+1K1mnUUUUUUum...
+frame r
+nnnmnUUUUUUum...
+UUnmnUUuUUUum...
+mummnUUuUUUum...
+uuumnUUUUUuum...
+uuumnUUUUUUum...
+mmmmnuuuuuuum...
+UUumnUUUUUUum...
+uuumnUUUUUUum...
+UUUmnUUUUUUum...
+444mnUUUUUUum...
+233mnUUUUUuum...
+333mnuUUUUUum...
+111mnuuuuuuum...
+431mnUUUUUUum...
+321mnUUUUUUum...
+1K1mnUUUUUUum...
+
+# A north-south wall with a face joining it from the east. From tools/art/keep.py.
+sprite wall_keep_tee_e
+size 16 16
+frame l
+...mnUUUUUUumnnn
+...mnUUuUUUumUnU
+...mnUUuUUUumumu
+...mnUUUUUuummuu
+...mnUUUUUUummuu
+...mnuuuuuuummmm
+...mnUUUUUUumUUu
+...mnUUUUUUumuuu
+...mnUUUUUUumUUU
+...mnUUUUUUum244
+...mnUUUUUuum323
+...mnuUUUUUum333
+...mnuuuuuuum111
+...mnUUUUUUum444
+...mnUUUUUUum323
+...mnUUUUUUumK1K
+frame c
+...mnUUUUUUumnnn
+...mnUUuUUUumUnU
+...mnUUuUUUumumu
+...mnUUUUUuummuu
+...mnUUUUUUummuu
+...mnuuuuuuummmm
+...mnUUUUUUumUUu
+...mnUUUUUUumuuu
+...mnUUUUUUumUUU
+...mnUUUUUUum244
+...mnUUUUUuum323
+...mnuUUUUUum333
+...mnuuuuuuum111
+...mnUUUUUUum444
+...mnUUUUUUum323
+...mnUUUUUUumK1K
+frame r
+...mnUUUUUUumnnn
+...mnUUuUUUumUnU
+...mnUUuUUUumumu
+...mnUUUUUuummuu
+...mnUUUUUUummuu
+...mnuuuuuuummmm
+...mnUUUUUUumUUu
+...mnUUUUUUumuuu
+...mnUUUUUUumUUU
+...mnUUUUUUum244
+...mnUUUUUuum323
+...mnuUUUUUum333
+...mnuuuuuuum111
+...mnUUUUUUum444
+...mnUUUUUUum323
+...mnUUUUUUumK1K
+
+# The outer west wall where a face leaves it. From tools/art/keep.py.
+sprite wall_keep_side_l_tee
+size 16 16
+frame l
+KKKKKKKmnuuUUUun
+KKKKKKKmnUuUUUuU
+KKKKKKKmnUUUUUuu
+KKKKKKKmnuuuuuuu
+KKKKKKKmnUUUUUuu
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUuu
+KKKKKKKmnUuUUuuu
+KKKKKKKmnUUUUuuU
+KKKKKKKmnUUuUUu4
+KKKKKKKmnuuuuuu3
+KKKKKKKmnUUUUUu3
+KKKKKKKmnUUUuUu1
+KKKKKKKmnUUUUUu4
+KKKKKKKmnUUUUUu2
+KKKKKKKmnUUUUUuK
+frame c
+KKKKKKKmnuuUUUun
+KKKKKKKmnUuUUUuU
+KKKKKKKmnUUUUUuu
+KKKKKKKmnuuuuuuu
+KKKKKKKmnUUUUUuu
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUuu
+KKKKKKKmnUuUUuuu
+KKKKKKKmnUUUUuuU
+KKKKKKKmnUUuUUu4
+KKKKKKKmnuuuuuu3
+KKKKKKKmnUUUUUu3
+KKKKKKKmnUUUuUu1
+KKKKKKKmnUUUUUu4
+KKKKKKKmnUUUUUu2
+KKKKKKKmnUUUUUuK
+frame r
+KKKKKKKmnuuUUUun
+KKKKKKKmnUuUUUuU
+KKKKKKKmnUUUUUuu
+KKKKKKKmnuuuuuuu
+KKKKKKKmnUUUUUuu
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUuUuu
+KKKKKKKmnUuUUuuu
+KKKKKKKmnUUUUuuU
+KKKKKKKmnUUuUUu4
+KKKKKKKmnuuuuuu3
+KKKKKKKmnUUUUUu3
+KKKKKKKmnUUUuUu1
+KKKKKKKmnUUUUUu4
+KKKKKKKmnUUUUUu2
+KKKKKKKmnUUUUUuK
+
+# A window in the outer west wall. From tools/art/keep.py.
+sprite keep_window_side_l
+size 16 16
+frame base
+KKKKKKKmnuuUUUum
+KKKKKKKmnUuUUUum
+KKKKKKKmmmmmmmmm
+KKKKKKKm4444444m
+KKKKKKKm3CCccd2m
+KKKKKKKm3CCccW2m
+KKKKKKKm3CCcWd2m
+KKKKKKKm3222222m
+KKKKKKKm3CWccd2m
+KKKKKKKm3WCccd2m
+KKKKKKKm3CCccd2m
+KKKKKKKm3CCccW2m
+KKKKKKKm2222222m
+KKKKKKKmmmmmmmmm
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+frame n0
+KKKKKKKmnuuUUUum
+KKKKKKKmnUuUUUum
+KKKKKKKmmmmmmmmm
+KKKKKKKm4444444m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3KKKKK2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm3bbbBB2m
+KKKKKKKm2222222m
+KKKKKKKmmmmmmmmm
+KKKKKKKmnUUUUUum
+KKKKKKKmnUUUUUum
+
+# The outer east wall where a face leaves it. From tools/art/keep.py.
+sprite wall_keep_side_r_tee
+size 16 16
+frame l
+nuUUUuunmKKKKKKK
+UuUUUuUnmKKKKKKK
+uuUUUUUnmKKKKKKK
+uuuuuuunmKKKKKKK
+uuUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+uuUuUUUnmKKKKKKK
+uuuUUuUnmKKKKKKK
+UuuUUUUnmKKKKKKK
+4uUUuUUnmKKKKKKK
+3uuuuuunmKKKKKKK
+3uUUUUUnmKKKKKKK
+1uUuUUUnmKKKKKKK
+4uUUUUUnmKKKKKKK
+2uUUUUUnmKKKKKKK
+KuUUUUUnmKKKKKKK
+frame c
+nuUUUuunmKKKKKKK
+UuUUUuUnmKKKKKKK
+uuUUUUUnmKKKKKKK
+uuuuuuunmKKKKKKK
+uuUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+uuUuUUUnmKKKKKKK
+uuuUUuUnmKKKKKKK
+UuuUUUUnmKKKKKKK
+4uUUuUUnmKKKKKKK
+3uuuuuunmKKKKKKK
+3uUUUUUnmKKKKKKK
+1uUuUUUnmKKKKKKK
+4uUUUUUnmKKKKKKK
+2uUUUUUnmKKKKKKK
+KuUUUUUnmKKKKKKK
+frame r
+nuUUUuunmKKKKKKK
+UuUUUuUnmKKKKKKK
+uuUUUUUnmKKKKKKK
+uuuuuuunmKKKKKKK
+uuUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+uuUuUUUnmKKKKKKK
+uuuUUuUnmKKKKKKK
+UuuUUUUnmKKKKKKK
+4uUUuUUnmKKKKKKK
+3uuuuuunmKKKKKKK
+3uUUUUUnmKKKKKKK
+1uUuUUUnmKKKKKKK
+4uUUUUUnmKKKKKKK
+2uUUUUUnmKKKKKKK
+KuUUUUUnmKKKKKKK
+
+# A window in the outer east wall. From tools/art/keep.py.
+sprite keep_window_side_r
+size 16 16
+frame base
+muUUUuunmKKKKKKK
+muUUUuUnmKKKKKKK
+mmmmmmmmmKKKKKKK
+m4444444mKKKKKKK
+m2dccCC3mKKKKKKK
+m2WccCC3mKKKKKKK
+m2dWcCC3mKKKKKKK
+m2222223mKKKKKKK
+m2dccWC3mKKKKKKK
+m2dccCW3mKKKKKKK
+m2dccCC3mKKKKKKK
+m2WccCC3mKKKKKKK
+m2222222mKKKKKKK
+mmmmmmmmmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+frame n0
+muUUUuunmKKKKKKK
+muUUUuUnmKKKKKKK
+mmmmmmmmmKKKKKKK
+m4444444mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2KKKKK3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2BBbbb3mKKKKKKK
+m2222222mKKKKKKK
+mmmmmmmmmKKKKKKK
+muUUUUUnmKKKKKKK
+muUUUUUnmKKKKKKK
+
+# The low south wall where a north-south wall meets it. From tools/art/keep.py.
+sprite wall_keep_bottom_tee
+size 16 16
+frame l
+KKKmnUUUUUUumKKK
+nnnmnUUUUUUumnnn
+UUUUUUUUUUUUUUUU
+UUUuuUUUUUUUUUuU
+uuuuuuuuuuuuuuuu
+uumuuuumuuuumuuu
+UUUUUUUUUUUUUUUU
+4444212444421244
+3333113333321333
+2333213333321222
+3223213333321323
+1111111111111111
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+KKKmnUUUUUUumKKK
+nnnmnUUUUUUumnnn
+UUUUUUUUUUUUUUUU
+UUUuuUUUUUUUUUuU
+uuuuuuuuuuuuuuuu
+uumuuuumuuuumuuu
+UUUUUUUUUUUUUUUU
+4444212444421244
+3333113333321333
+2333213333321222
+3223213333321323
+1111111111111111
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+KKKmnUUUUUUumKKK
+nnnmnUUUUUUumnnn
+UUUUUUUUUUUUUUUU
+UUUuuUUUUUUUUUuU
+uuuuuuuuuuuuuuuu
+uumuuuumuuuumuuu
+UUUUUUUUUUUUUUUU
+4444212444421244
+3333113333321333
+2333213333321222
+3223213333321323
+1111111111111111
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# An open door in a face of the keep. From tools/art/keep.py.
+sprite keep_door
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+munnnnnnnnnnnnmu
+uuUUUUUUUUUUUUuu
+uummmmmmmmmmmmuu
+mmmUnuum....ummm
+UUmUnuum....umUu
+uumU422m....umuu
+UUmUnuum....umUU
+44mUnuum....um44
+32mUnuum....um33
+33mUnuum....um33
+11mUnuum....um11
+44mU422m....um44
+33mUnuum....um32
+1KmUnuum....um1K
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+munnnnnnnnnnnnmu
+uuUUUUUUUUUUUUuu
+uummmmmmmmmmmmuu
+mmmUnuum....ummm
+UUmUnuum....umUu
+uumU422m....umuu
+UUmUnuum....umUU
+44mUnuum....um44
+32mUnuum....um33
+33mUnuum....um33
+11mUnuum....um11
+44mU422m....um44
+33mUnuum....um32
+1KmUnuum....um1K
+frame r
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+munnnnnnnnnnnnmu
+uuUUUUUUUUUUUUuu
+uummmmmmmmmmmmuu
+mmmUnuum....ummm
+UUmUnuum....umUu
+uumU422m....umuu
+UUmUnuum....umUU
+44mUnuum....um44
+32mUnuum....um33
+33mUnuum....um33
+11mUnuum....um11
+44mU422m....um44
+33mUnuum....um32
+1KmUnuum....um1K
+
+# An open door in a north-south wall of the keep. From tools/art/keep.py.
+sprite keep_door_side
+size 16 16
+frame l
+....UUUUUUUU....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUUmmmm
+....UUUUUUUUnnnn
+....uuuuuuuuu2uu
+....nnnnnnnnuuuu
+....UUUUUUUUmmmm
+....UUUUUUUU....
+frame c
+....UUUUUUUU....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUUmmmm
+....UUUUUUUUnnnn
+....uuuuuuuuu2uu
+....nnnnnnnnuuuu
+....UUUUUUUUmmmm
+....UUUUUUUU....
+frame r
+....UUUUUUUU....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUU....
+....UUUUUUUU....
+....uuuuuuuu....
+....nnnnnnnn....
+....UUUUUUUUmmmm
+....UUUUUUUUnnnn
+....uuuuuuuuu2uu
+....nnnnnnnnuuuu
+....UUUUUUUUmmmm
+....UUUUUUUU....
+
+# The keep's way out, in the south wall, from inside. From tools/art/keep.py.
+sprite keep_door_in
+size 16 16
+frame l
+KKKKKKKKKKKKKKKK
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUmUUuuUuuUuumuU
+uumUUuuUuuUuumuu
+uumU42242242umuu
+UUmUUuuUuuUuumUU
+44mUUuuUuu3uum44
+33mUUuuUu3U3um33
+23mU42242232um22
+32mUUuuUuuUuum23
+11mUUuuUuuUuum11
+mm444444444444mm
+KK222222222222KK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+KKKKKKKKKKKKKKKK
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUmUUuuUuuUuumuU
+uumUUuuUuuUuumuu
+uumU42242242umuu
+UUmUUuuUuuUuumUU
+44mUUuuUuu3uum44
+33mUUuuUu3U3um33
+23mU42242232um22
+32mUUuuUuuUuum23
+11mUUuuUuuUuum11
+mm444444444444mm
+KK222222222222KK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+KKKKKKKKKKKKKKKK
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUmUUuuUuuUuumuU
+uumUUuuUuuUuumuu
+uumU42242242umuu
+UUmUUuuUuuUuumUU
+44mUUuuUuu3uum44
+33mUUuuUu3U3um33
+23mU42242232um22
+32mUUuuUuuUuum23
+11mUUuuUuuUuum11
+mm444444444444mm
+KK222222222222KK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+# An open arch three cells wide, part l. From tools/art/keep.py.
+sprite keep_arch_l
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uuuumuuuuuumm513
+uuuumuuuumm55413
+mmmmmmmmm154441m
+UUuumum441444U..
+uuuumm43314u....
+UUUUU4333U......
+44442334........
+233223..........
+33332...........
+11112...........
+43132...........
+32142...........
+1K1K2...........
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uuuumuuuuuumm513
+uuuumuuuumm55413
+mmmmmmmmm154441m
+UUuumum441444U..
+uuuumm43314u....
+UUUUU4333U......
+44442334........
+233223..........
+33332...........
+11112...........
+43132...........
+32142...........
+1K1K2...........
+frame r
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uuuumuuuuuumm513
+uuuumuuuumm55413
+mmmmmmmmm154441m
+UUuumum441444U..
+uuuumm43314u....
+UUUUU4333U......
+44442334........
+233223..........
+33332...........
+11112...........
+43132...........
+32142...........
+1K1K2...........
+
+# An open arch three cells wide, part c. From tools/art/keep.py.
+sprite keep_arch_c
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+3331444413333144
+333umuuuuuuuu144
+m..............m
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+3331444413333144
+333umuuuuuuuu144
+m..............m
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+frame r
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+3331444413333144
+333umuuuuuuuu144
+m..............m
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# An open arch three cells wide, part r. From tools/art/keep.py.
+sprite keep_arch_r
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+451mmuuuuuuuumuu
+44144mmuuuuuumuu
+m413344mmmmmmmmm
+..u333315mUUUUUu
+....m33145muuuuu
+......U1445UUUUU
+........44441244
+..........441323
+...........41333
+...........41111
+...........44444
+...........43323
+...........41K1K
+frame c
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+451mmuuuuuuuumuu
+44144mmuuuuuumuu
+m413344mmmmmmmmm
+..u333315mUUUUUu
+....m33145muuuuu
+......U1445UUUUU
+........44441244
+..........441323
+...........41333
+...........41111
+...........44444
+...........43323
+...........41K1K
+frame r
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+451mmuuuuuuuumuu
+44144mmuuuuuumuu
+m413344mmmmmmmmm
+..u333315mUUUUUu
+....m33145muuuuu
+......U1445UUUUU
+........44441244
+..........441323
+...........41333
+...........41111
+...........44444
+...........43323
+...........41K1K
+
+# The king's hall's great door, open, part l. From tools/art/keep.py.
+sprite keep_gate_l
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+UUnnnnnnnnnnnnnn
+mumUUUUU33UUUUUU
+uuuUUUUU22UUUUUU
+uuuuuuuuuuuuuuuu
+mmmmnUUmmmmmmmmm
+UUumnUUnuuUum...
+uuumnUUnuuUum...
+UUUmnUU42242m...
+444mnUUnuuUum...
+233mnUUnu3Uum...
+333mnUUnuuUum...
+111mnUUnuuUum...
+431mnUU42242m...
+321mnUUnuuUum...
+1K1mnUUnuuUum...
+frame c
+nnnnnnnnnnnnnnnn
+UUnnnnnnnnnnnnnn
+mumUUUUU33UUUUUU
+uuuUUUUU22UUUUUU
+uuuuuuuuuuuuuuuu
+mmmmnUUmmmmmmmmm
+UUumnUUnuuUum...
+uuumnUUnuuUum...
+UUUmnUU42242m...
+444mnUUnuuUum...
+233mnUUnu3Uum...
+333mnUUnuuUum...
+111mnUUnuuUum...
+431mnUU42242m...
+321mnUUnuuUum...
+1K1mnUUnuuUum...
+frame r
+nnnnnnnnnnnnnnnn
+UUnnnnnnnnnnnnnn
+mumUUUUU33UUUUUU
+uuuUUUUU22UUUUUU
+uuuuuuuuuuuuuuuu
+mmmmnUUmmmmmmmmm
+UUumnUUnuuUum...
+uuumnUUnuuUum...
+UUUmnUU42242m...
+444mnUUnuuUum...
+233mnUUnu3Uum...
+333mnUUnuuUum...
+111mnUUnuuUum...
+431mnUU42242m...
+321mnUUnuuUum...
+1K1mnUUnuuUum...
+
+# The king's hall's great door, open, part c. From tools/art/keep.py.
+sprite keep_gate_c
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+frame c
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+frame r
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# The king's hall's great door, open, part r. From tools/art/keep.py.
+sprite keep_gate_r
+size 16 16
+frame l
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnUnU
+UUUUUU33UUUUUumu
+UUUUUU22UUUUUmuu
+uuuuuuuuuuuuumuu
+mmmmmmmmmmmmmmmm
+...mUuuUuUUumUUu
+...mUuuUuUUumuuu
+...m42242UUumUUU
+...mUuuUuUUum244
+...mUu3UuUUum323
+...mUuuUuUUum333
+...mUuuUuUUum111
+...m42242UUum444
+...mUuuUuUUum323
+...mUuuUuUUumK1K
+frame c
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnUnU
+UUUUUU33UUUUUumu
+UUUUUU22UUUUUmuu
+uuuuuuuuuuuuumuu
+mmmmmmmmmmmmmmmm
+...mUuuUuUUumUUu
+...mUuuUuUUumuuu
+...m42242UUumUUU
+...mUuuUuUUum244
+...mUu3UuUUum323
+...mUuuUuUUum333
+...mUuuUuUUum111
+...m42242UUum444
+...mUuuUuUUum323
+...mUuuUuUUumK1K
+frame r
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnUnU
+UUUUUU33UUUUUumu
+UUUUUU22UUUUUmuu
+uuuuuuuuuuuuumuu
+mmmmmmmmmmmmmmmm
+...mUuuUuUUumUUu
+...mUuuUuUUumuuu
+...m42242UUumUUU
+...mUuuUuUUum244
+...mUu3UuUUum323
+...mUuuUuUUum333
+...mUuuUuUUum111
+...m42242UUum444
+...mUuuUuUUum323
+...mUuuUuUUumK1K
+
+# A tall light on the lake in a face of the keep. From tools/art/keep.py.
+sprite keep_window
+size 16 16
+frame base
+................
+...mmmmmmmmmm...
+..m4433333322m..
+.m44433CC33222m.
+.m444WCCCCC222m.
+.m44CCW2CCCC22m.
+.m442222222222m.
+.m44ccc2Wccc22m.
+.m44ccc2cWcc22m.
+.m442222222222m.
+.m44dDd2ddDd22m.
+.m44AAA2DAAA22m.
+.m44AAD2AAAD22m.
+m55555555555544m
+m22222222222222m
+.mmmmmmmmmmmmmm.
+frame n0
+................
+...mmmmmmmmmm...
+..m4433333322m..
+.m44433bb33222m.
+.m444bbbbbb222m.
+.m44bbbKbbbb22m.
+.m44KKKKKKKK22m.
+.m44bbbKbbbb22m.
+.m44bbbKbbbb22m.
+.m44KKKKKKKK22m.
+.m44cBcKcBcB22m.
+.m44BBBKBBBB22m.
+.m44BBBKBBBB22m.
+m55555555555544m
+m22222222222222m
+.mmmmmmmmmmmmmm.
+
+# A tall light on the lake in a face of the keep. From tools/art/keep.py.
+sprite keep_window_b
+size 16 16
+frame base
+................
+...mmmmmmmmmm...
+..m4433333322m..
+.m444C3333C222m.
+.m44CWC33CCC22m.
+.m44CCW33CCC22m.
+.m442223322222m.
+.m44ccc33ccc22m.
+.m44ccc33Wcc22m.
+.m442223322222m.
+.m44dDd33dDd22m.
+.m44AAA33AAA22m.
+.m44AAD33AAD22m.
+m55555555555544m
+m22222222222222m
+.mmmmmmmmmmmmmm.
+frame n0
+................
+...mmmmmmmmmm...
+..m4433333322m..
+.m444b3333b222m.
+.m44bbb33bbb22m.
+.m44bbb33bbb22m.
+.m44KKK33KKK22m.
+.m44bbb33bbb22m.
+.m44bbb33bbb22m.
+.m44KKK33KKK22m.
+.m44cBc33BcB22m.
+.m44BBB33BBB22m.
+.m44BBB33BBB22m.
+m55555555555544m
+m22222222222222m
+.mmmmmmmmmmmmmm.
+
+# A great hearth in a face of the keep, its fire burning. From tools/art/keep.py.
+sprite keep_hearth
+size 16 16
+frame f0
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+m21212121212121m
+U44421244212444u
+u333KKKKKKKK333u
+U33KKKKKKKKKK32U
+411K1K1K1K1K1114
+3431K1O1K1O1K443
+332K1OLO1OLO1333
+1321OLLLOLLOK331
+4312oOYLLYOo2234
+3322yyyyyyyy2232
+111K1uuuuuuK111K
+frame f1
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+m21212121212121m
+U44421244212444u
+u333KKKKKKKK333u
+U33KKKKKKKKKK32U
+411K1K1K1K1K1114
+3431K1KOKOK1K443
+332K1KOLOLOK1333
+1321KOLLLLLOK331
+4312oOYLLYOo2234
+3322yyyyyyyy2232
+111K1uuuuuuK111K
+frame f2
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+m21212121212121m
+U44421244212444u
+u333KKKKKKKK333u
+U33KKKKKKKKKK32U
+411K1K1K1K1K1114
+3431KOK1K1O1K443
+332K1OLO1KLO1333
+1321OLLLLOLOK331
+4312oOYLLLOo2234
+3322yyyyyyyy2232
+111K1uuuuuuK111K
+
+# The kitchen's oven in a face, its mouth glowing. From tools/art/keep.py.
+sprite keep_oven
+size 16 16
+frame f0
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uumuuuuuuuumuuuu
+uumuMMMMMMMMuuuu
+mmmMMqqNNNNMMmmm
+UUMMqqqNNNNNMMUu
+uuMqqqqNNNNNNMuu
+UMqqqqKKKKNNNNMU
+4MqqqKKKKKKNNNM4
+3MqqqOooOooNNNM3
+3MqqqooOoYONNNM3
+1MqqqoLooOnnnnn1
+4555555555555554
+3333333333333332
+111111111111111K
+frame f1
+nnnnnnnnnnnnnnnn
+UUnUUUUUnUUUUUnU
+mumumumumumumumu
+uumuuuuuuuumuuuu
+uumuMMMMMMMMuuuu
+mmmMMqqNNNNMMmmm
+UUMMqqqNNNNNMMUu
+uuMqqqqNNNNNNMuu
+UMqqqqKKKKNNNNMU
+4MqqqKKKKKKNNNM4
+3MqqqooOooONNNM3
+3MqqqoOLoOoNNNM3
+1MqqqOooYonnnnn1
+4555555555555554
+3333333333333332
+111111111111111K
+
+# The long table, north-south: its head. From tools/art/keep.py.
+sprite keep_table_head
+size 16 16
+frame base
+................
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUUUUum.
+.mnUUUuUUUUUUum.
+.mnUUUuUUUUUUum.
+.mnUUUuUUUUUUum.
+.mnUUUuUUUUUUum.
+.mnUUUuUUUUUUum.
+
+# The long table, north-south: its mid. From tools/art/keep.py.
+sprite keep_table_mid
+size 16 16
+frame base
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+
+# The long table, north-south: its mid. From tools/art/keep.py.
+sprite keep_table_mid_b
+size 16 16
+frame base
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUU444UUuUUum.
+.mnU43334UuUUum.
+.mnUU444UUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuU444UUum.
+.mnUUUu43334Uum.
+.mnUUUuU444UUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+
+# The long table, north-south: its mid. From tools/art/keep.py.
+sprite keep_table_mid_c
+size 16 16
+frame base
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUyyyUUuUUum.
+.mnUyYYYyUuUUum.
+.mnUyYYYyUuUUum.
+.mnUUyyyUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUU33UUum.
+.mnUUUuUU24UUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+
+# The long table, north-south: its foot. From tools/art/keep.py.
+sprite keep_table_foot
+size 16 16
+frame base
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUuUUum.
+.mnUUUuUUUUUUum.
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuum.
+..mummmmmmmmum..
+..mumm.m.m.mum..
+..mumKmKmKmKuKm.
+
+# The bench on the long table's west side: its head. From tools/art/keep.py.
+sprite keep_bench_w_head
+size 16 16
+frame base
+................
+................
+........mmmmmm..
+.......mnnnnnnm.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+
+# The bench on the long table's west side: its mid. From tools/art/keep.py.
+sprite keep_bench_w_mid
+size 16 16
+frame base
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+
+# The bench on the long table's west side: its foot. From tools/art/keep.py.
+sprite keep_bench_w_foot
+size 16 16
+frame base
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......mnUUuUum.
+.......muuuuuum.
+........mummum..
+........mummum..
+........mummum..
+
+# The bench on the long table's east side: its head. From tools/art/keep.py.
+sprite keep_bench_e_head
+size 16 16
+frame base
+................
+................
+..mmmmmm........
+.mnnnnnnm.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+
+# The bench on the long table's east side: its mid. From tools/art/keep.py.
+sprite keep_bench_e_mid
+size 16 16
+frame base
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+
+# The bench on the long table's east side: its foot. From tools/art/keep.py.
+sprite keep_bench_e_foot
+size 16 16
+frame base
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.mnUUuUum.......
+.muuuuuum.......
+..mummum........
+..mummum........
+..mummum........
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_nw
+size 16 16
+frame base
+EfEfEfEfEfEfEfEf
+yyyyyyyyyyyyyyyy
+yYyYyYyYyYyYyYyY
+eeeeeeeeeeeeeeee
+yyeeefffeEEeffff
+yYeeEEEEfEEeEEEE
+yyeeEEEEfEEeEEEe
+yYeeeeeefEEeeeee
+yyeffEEefffffEEe
+yYeEfEEeEEEEfEEe
+yyeEfeEeEEEEfEEe
+yYeefEEeeeeefEEe
+yyeeefeffEEeffff
+yYeeEEEEfEEeEeEE
+yyeeEEEEfEEeEEEe
+yYeeeeeefEEeeeee
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_n
+size 16 16
+frame base
+EfEfEfEfEfEfEfEf
+yyyyyyyyyyyyyyyy
+yYyYyYyYyYyYyYyY
+eeeeeeeeeeeeeeee
+fEEeefffeEEeffff
+fEEeEEEEfEEeEEEE
+fEEeEEEEfEEeEEEe
+fEEeeeeefEEeeeee
+fffffEEefffffEEe
+EEEEfEEeEEEEfEEe
+EeEEfeEeEEEEfEEe
+eeeefEEeeeeefEEe
+fEEeefeffEEeffff
+fEEeEEEEfEEeEeEE
+eEEeEEEEfEEeEEEe
+feEeeeeefEEeeeee
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_ne
+size 16 16
+frame base
+EfEfEfEfEfEfEfEf
+yyyyyyyyyyyyyyyy
+yYyYyYyYyYyYyYyY
+eeeeeeeeeeeeeeee
+fEEeefffeEEefeYy
+fEEeEEEEfEEeEeyy
+fEEeEEEEfEEeEeYy
+fEEeeeeefEEeeeyy
+fffffEEefffffeYy
+EEEEfEEeEEEEfeyy
+EeEEfeEeEEEEfeYy
+eeeefEEeeeeefeyy
+fEEeefeffEEefeYy
+fEEeEEEEfEEeEeyy
+eEEeEEEEfEEeEeYy
+feEeeeeefEEeeeyy
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_w
+size 16 16
+frame base
+yyeffEEefffffEEe
+yYeEfEEeEeeEfEEe
+yyeEfEEeEEEEfEEe
+yYeefEEeeeeefEEe
+yyeeefffeEEeffff
+yYeeEEEEfEEeEEEE
+yyeeEEEEfEEeEEEe
+yYeeeeeefEEeeeee
+yyeffEEefffffEEe
+yYeEfEEeEEEEfEEe
+yyeEfeEeEEEEfEEe
+yYeefEEeeeeefEEe
+yyeeefeffEEeffff
+yYeeEEEEfEEeEeEE
+yyeeEEEEfEEeEEEe
+yYeeeeeefEEeeeee
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_c
+size 16 16
+frame base
+fefffEEefffffEEe
+EEEEfEEeEeeEfEEe
+EEeEfEEeEEEEfEEe
+eeeefEEeeeeefEEe
+fEEeefffeEEeffff
+fEEeEEEEfEEeEEEE
+fEEeEEEEfEEeEEEe
+fEEeeeeefEEeeeee
+fffffEEefffffEEe
+EEEEfEEeEEEEfEEe
+EeEEfeEeEEEEfEEe
+eeeefEEeeeeefEEe
+fEEeefeffEEeffff
+fEEeEEEEfEEeEeEE
+eEEeEEEEfEEeEEEe
+feEeeeeefEEeeeee
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_e
+size 16 16
+frame base
+fefffEEefffffeYy
+EEEEfEEeEeeEfeyy
+EEeEfEEeEEEEfeYy
+eeeefEEeeeeefeyy
+fEEeefffeEEefeYy
+fEEeEEEEfEEeEeyy
+fEEeEEEEfEEeEeYy
+fEEeeeeefEEeeeyy
+fffffEEefffffeYy
+EEEEfEEeEEEEfeyy
+EeEEfeEeEEEEfeYy
+eeeefEEeeeeefeyy
+fEEeefeffEEefeYy
+fEEeEEEEfEEeEeyy
+eEEeEEEEfEEeEeYy
+feEeeeeefEEeeeyy
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_sw
+size 16 16
+frame base
+yyeffEEefffffEEe
+yYeEfEEeEeeEfEEe
+yyeEfEEeEEEEfEEe
+yYeefEEeeeeefEEe
+yyeeefffeEEeffff
+yYeeEEEEfEEeEEEE
+yyeeEEEEfEEeEEEe
+yYeeeeeefEEeeeee
+yyeffEEefffffEEe
+yYeEfEEeEEEEfEEe
+yyeEfeEeEEEEfEEe
+yYeefEEeeeeefEEe
+eeeeeeeeeeeeeeee
+YyYyYyYyYyYyYyYy
+yyyyyyyyyyyyyyyy
+fEfEfEfEfEfEfEfE
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_s
+size 16 16
+frame base
+fefffEEefffffEEe
+EEEEfEEeEeeEfEEe
+EEeEfEEeEEEEfEEe
+eeeefEEeeeeefEEe
+fEEeefffeEEeffff
+fEEeEEEEfEEeEEEE
+fEEeEEEEfEEeEEEe
+fEEeeeeefEEeeeee
+fffffEEefffffEEe
+EEEEfEEeEEEEfEEe
+EeEEfeEeEEEEfEEe
+eeeefEEeeeeefEEe
+eeeeeeeeeeeeeeee
+YyYyYyYyYyYyYyYy
+yyyyyyyyyyyyyyyy
+fEfEfEfEfEfEfEfE
+
+# The rush mat down the hall. From tools/art/keep.py.
+sprite keep_mat_se
+size 16 16
+frame base
+fefffEEefffffeYy
+EEEEfEEeEeeEfeyy
+EEeEfEEeEEEEfeYy
+eeeefEEeeeeefeyy
+fEEeefffeEEefeYy
+fEEeEEEEfEEeEeyy
+fEEeEEEEfEEeEeYy
+fEEeeeeefEEeeeyy
+fffffEEefffffeYy
+EEEEfEEeEEEEfeyy
+EeEEfeEeEEEEfeYy
+eeeefEEeeeeefeyy
+eeeeeeeeeeeeeeee
+YyYyYyYyYyYyYyYy
+yyyyyyyyyyyyyyyy
+fEfEfEfEfEfEfEfE
+
+# The kitchen's work table, its l part. From tools/art/keep.py.
+sprite keep_worktable_l
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mnnUUUUUUnnWnnnn
+mnnUn444unWWhnnn
+mnSUUUUUUSnwWnnn
+mSnnnnnnSnnnwnnn
+mnnnnnnSnnnnnnSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+.mUummmmmmmmmmmm
+.mUummNNmmmmmmmm
+muuuuuqNuuuuuuuu
+.mUummmmmmmmmmmm
+.mUum...........
+
+# The kitchen's work table, its r part. From tools/art/keep.py.
+sprite keep_worktable_r
+size 16 16
+frame base
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+nnnnSnnnnnyynnnm
+nnn33333nyYynnnm
+nn3444442yyynnnm
+SSn3n3332nnnnnnm
+nnnnnnnSnnnnnnSm
+UUUUUUUUUUUUUUUm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmUum.
+mmmmmmmmmmmmUum.
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmUum.
+...........mUum.
+
+# Pots and ladles on an iron rail, on a face. From tools/art/keep.py.
+sprite keep_pots
+size 16 16
+frame base
+................
+.m............m.
+m2mmmmmmmmmmmm2m
+m22222222222222m
+.mm3mmmm3mmm3mm.
+..mum..m4mm3m3m.
+..mum..m4m22222m
+..mum..m4m23332m
+.mOOYm.m4m23332m
+mOOYYYmm4mm222m.
+mOYYYymm4m.mmm..
+mYYYyym454m.....
+mYYyyym343m.....
+.myyym.mmm......
+..mmm...........
+................
+
+# A guard's cot. From tools/art/keep.py.
+sprite keep_cot
+size 16 16
+frame base
+...mmmmmmmmmm...
+..mUUUUUUUUUUm..
+..mUwwwwwwwwum..
+..mUwwwwwwwwum..
+..mUwWWWxWWwum..
+..mUwWWxWWWwum..
+..mUwWxWWWWwum..
+..mUwxWWWWWwum..
+..mU33333333um..
+..mU22222222um..
+..mU33333333um..
+..mU22222222um..
+..muuuuuuuuuum..
+...mummmmmmum...
+....mum..mum....
+.....mummum.....
+
+# A board of keys on a face. From tools/art/keep.py.
+sprite keep_keys
+size 16 16
+frame base
+................
+................
+................
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+.mnUUUUUUUUUUum.
+.mnU2UU2UU2UUum.
+.mn3U33U33U3Uum.
+.mnU4UU4UU4UUum.
+.mnU43U4UU43Uum.
+.mnUUUU4UUUUUum.
+.mnUUUU43UUUUum.
+.mnuuuuuuuuuuum.
+..mmmmmmmmmmmm..
+................
+................
+
+# The castellan's strongbox. From tools/art/keep.py.
+sprite keep_strongbox
+size 16 16
+frame base
+................
+................
+................
+..mmmmmmmmmmmm..
+.mnn3nnnnn3nuum.
+.mUU2UUUUU2Uuum.
+.mUU2UUUUU2Uuum.
+.muu2u23322uuum.
+.mUU2U24422Uuum.
+.mUU2UU22U2Uuum.
+.mUU2UUUUU2Uuum.
+.mUU2UUUUU2Uuum.
+.mUU2UUUUU2Uuum.
+.mUU2UUUUU2Uuum.
+.mUU2UUUUU2Uuum.
+..mmmmmmmmmmmm..
+
+# A bed of the family with pelts. From tools/art/keep.py.
+sprite keep_bed
+size 16 24
+frame base
+mnnnnnnnnnnnnnnm
+mnUUUUUUUUUUUUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnUUUUUUUUUUUUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnUUUUUUUUUUUUum
+mnWWWWWWWWWWWwum
+.mWWWWWWWWWWWwm.
+.mWWWWWWWWWWWwm.
+.mppPppppPppppm.
+.mpPppppPpppppm.
+.mPppppPppppPpm.
+.mXZZZXZZZXZZZm.
+.mZZZXZZZXZZZXm.
+.mZZXZZZXZZZXZm.
+.mZXZZZXZ43443m.
+.mXZZZXZZ34434m.
+.mZpZXZpZ44P44m.
+.mZZpZZZp434p3m.
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuum.
+.mummmmmmmmmmum.
+
+# A washstand with a basin and a jug. From tools/art/keep.py.
+sprite keep_washstand
+size 16 16
+frame base
+...........mm...
+..........mqqm..
+.........mqqNm..
+....mmmmmmqqNm..
+..mmWWWWWmqqNm..
+.mnW55555wnnnnm.
+.mUUw333wUUUUUm.
+.mUUUUUUUUUUUUm.
+.mUUUUUUUUUUUUm.
+..mumCCCummmum..
+..mumcccummmum..
+.mUUUcccUUUUUUm.
+..mumcccummmum..
+..mumcccum.mum..
+..mummmmum.mum..
+..mum..mum.mum..
+
+# An upright loom, a lake banner half woven on it. From tools/art/keep.py.
+sprite keep_loom
+size 16 32
+frame base
+mnUmmmmmmmmmmUum
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+mnUxmxmxmxmxmUum
+mnUxmxmxmxmxmUum
+mnUxmxmxmxmxmUum
+mnUUUUUUUUUUUUum
+mnUxmxmxmxmxmUum
+mnUwmwmwmwmwmUum
+mnUxmxmxmxmxmUum
+mnUwmwmwmwmwmUum
+mnUxmxmxmxmxmUum
+mnUxmUUUUUUxmUum
+mnUxmuuuuuuxmUum
+mnUwwwwwwwwwwUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTDDDDDDDDaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnUTttttttttaUum
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+mnUmmmmmmmmmmUum
+mnUm........mUum
+
+# A basket of cloth and wool. From tools/art/keep.py.
+sprite keep_basket
+size 16 16
+frame base
+................
+.....mm.........
+....mMMm..mm....
+...mmMqmmmwwm...
+..mtttTTtwWWwm..
+..mttaatawWxwm..
+..mWWWWWwmmmmm..
+.mYYYYYYYYYYYYm.
+.myyYyyYyyYyyYm.
+.myYyyYyyYyyYym.
+.mYyyYyyYyyYyym.
+.myyYyyYyyYyyYm.
+.myYyyYyyYyyYym.
+..myyYyyYyyYym..
+..myYyyYyyYyym..
+...mmmmmmmmmm...
+
+# A long bench against the west wall, its n part. From tools/art/keep.py.
+sprite keep_bench_side_n
+size 16 16
+frame base
+................
+.mmmmmm.........
+nnnnnnnm........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+
+# A dresser against the west wall, its n part. From tools/art/keep.py.
+sprite keep_dresser_side_n
+size 16 16
+frame base
+................
+.mmmmmmmmm......
+SSSSSSSSSSm.....
+Unnnnnnnnum.....
+Unnqqnnnnum.....
+UnqqqNnnnum.....
+UnqqqNnnnum.....
+UnnNNnnnnum.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+Unn444nnnum.....
+Unn323nnnum.....
+Unnnnn44num.....
+Unnnnn33num.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+
+# A long bench against the west wall, its s part. From tools/art/keep.py.
+sprite keep_bench_side_s
+size 16 16
+frame base
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+unUUuUum........
+uuuuuuum........
+.ummmum.........
+.ummmumm........
+.umKmumKm.......
+
+# A dresser against the west wall, its s part. From tools/art/keep.py.
+sprite keep_dresser_side_s
+size 16 16
+frame base
+Unnqqnnnnum.....
+Unnqqnnnnum.....
+UnqqqNn44um.....
+UnnNNnn33um.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+Unnnnnnnnum.....
+SSSSSuSSSSm.....
+UUUUUuUUuum.....
+UUUUUuUUuum.....
+UUUU4u4Uuum.....
+UUUUUuUUuum.....
+UUUUUuUUuum.....
+UUUUUuUUuum.....
