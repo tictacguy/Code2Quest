@@ -925,6 +925,17 @@ impl Content {
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
             }
+            if let Some(l) = &t.leaves {
+                if !sprite(l) {
+                    err(format!("tile {}: no leaf sprite {l}", t.id));
+                }
+                if t.layer != Layer::Object {
+                    err(format!(
+                        "tile {}: leaves are only for objects (layer = \"object\")",
+                        t.id
+                    ));
+                }
+            }
             for (d, chance) in &t.decals {
                 if !sprite(d) {
                     err(format!("tile {}: no decal sprite {d}", t.id));

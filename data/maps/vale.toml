@@ -9,6 +9,7 @@
 id = "vale"
 name = "Thornwick Vale"
 kind = "overworld"
+wind = false
 region = "Thornwick Vale"
 music = "vale"
 encounters = "vale"
