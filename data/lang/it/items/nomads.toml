@@ -17,7 +17,7 @@ description = "Un anello di radice cresciuto intorno a un sassolino. Pesa più d
 [[item]]
 id = "dusk_veil"
 name = "Velo del crepuscolo"
-description = "Un velo grigio che sembra un po' più scuro della luce intorno. Le parole dette da sotto il velo arrivano sempre."
+description = "Un velo grigio che sembra un po' più scuro della luce intorno. Le parole dette da sotto il velo si sentono sempre."
 
 [[item]]
 id = "drifters_coat"

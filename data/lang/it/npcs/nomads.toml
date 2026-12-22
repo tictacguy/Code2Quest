@@ -30,7 +30,7 @@ say = [
 
 [npc.nodes.turnip]
 say = [
-  ["Ah. Ti porti ancora dietro quella rapa? Tre note, sempre le stesse tre. Mia madre le canticchiava. Avanti, falla fischiare."],
+  ["Ah. Ti porti ancora dietro quella rapa? Tre note, sempre le stesse tre. Mia madre le canticchiava. Dai, avanti."],
 ]
 
 [[npc]]

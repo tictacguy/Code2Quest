@@ -810,7 +810,7 @@ say = [
     "Prendi uno sgabello! Stanotte il pubblico è scarso, ma paga in tonico.",
   ],
   [
-    "Buonasera a chi viene dal mare. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
+    "Buonasera, viandante del mare. Hai la faccia di chi ne ha viste tante. Raccontami tutto. O lascia che canti io.",
   ],
 ]
 choices = [
@@ -869,14 +869,14 @@ say = [
 [npc.nodes.bye]
 say = [
   [
-    "Buon vento, e buona strada.",
+    "Buona strada, viandante del mare.",
   ],
 ]
 
 [npc.nodes.rumours_late]
 say = [
   [
-    "Dicono che la pietra muschiosa oltre la torre di guardia sia rotolata via. Per merito tuo, scommetto. Addio alla mia chiacchiera migliore.",
+    "Dicono che la pietra muschiosa oltre la torre di guardia sia rotolata via. Per merito tuo, scommetto. Addio alla mia diceria migliore.",
   ],
   [
     "Il padre del vecchio Hal custodiva le mappe del Leggimaree, e in casa di Hal ci sono più libri che muri. Se cercassi qualcosa di antico, guarderei sui suoi scaffali.",
