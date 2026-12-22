@@ -12234,3 +12234,3909 @@ frame v3
 ....JU2m1UUuuKKK
 .....Ji1mmUuuKKK
 .....Ji211uuumKK
+
+# An in_sw_rim beside a straight edge: the rim ends at that edge's lip, no spike. (tools/art/scarps.py)
+sprite scarp_earth_in_sw_lip
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+....jj..........
+JJJJJJJjj.......
+
+# The same for an in_se_rim. (tools/art/scarps.py)
+sprite scarp_earth_in_se_lip
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+..........j.jj.j
+.......jjjJjjJJJ
+
+# A gentle sw edge coming in along hh: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_rim
+size 16 16
+frame base
+JJJ.uuUzzXXZZJ..
+jjjJIIKuUUUzzXXZ
+jIIIXXIKuUuzzzXX
+IZXZXXZzIKuuUUzU
+uXZZZXZZXzIKKuUu
+XZzzzZZZXXzIKKuU
+XZXZzZZZuZXZXKKu
+XXXXXzXZZZZZZXIK
+XXXXXXZXzZZZZZZI
+zXXXXXZZXzZZZZZZ
+XXXXXXXZXXzXuZZZ
+UzUzzXXXXXXuXZZZ
+XXXXXzzXXXuZZZZz
+XXXXXXXzzXXXXXXu
+XXzXuXXXXzXXXXuX
+zzzzuXXXXXXXzXzX
+
+# A gentle sw edge coming in along hh: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_in_rim
+size 16 16
+frame base
+................
+j...............
+ZJ..............
+XXi.............
+zzXZJ...........
+UzUXIj..........
+UUUXXZJ.........
+KuuUzXXij.......
+KKuUzzXXiJ......
+ZIKuUUzznXIJ....
+ZZIKuUUzUXXI....
+ZZZIKuUuzzXn....
+uZZZZIKuUUUz....
+XZZZZZIKuUUz....
+ZXXuZZZZIKuU....
+uZuXZZZZZZIIK...
+
+# A gentle sw edge coming in along hh: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_mid_a
+size 16 16
+frame base
+uUuUUzzXXXXXzUUz
+UUUzUUUzzzzzzzzu
+UzUzzZzzzUzzzzzz
+UzUzzZzzzzUUzzzz
+zzzzzUzzzzzzUzzz
+uUuUzuUzzzzzzUUz
+zzzzUUzUuzzzzXzU
+uzUUUUzUUuzzzzzu
+UzUzUUUUUUuUzzzz
+UuuuuUUUUUUzUzzz
+UUUUUuuUUUUzzUUz
+uUuuuUUuuUUzzzzu
+uuuuuuUUUuUzzzzU
+uuuuuuUUUUuuzzUU
+uuuuuuUUUUUzuzUU
+uKKuuuuUUUUUUuuU
+
+# A gentle sw edge coming in along hh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_mid_b
+size 16 16
+frame base
+XXXZzzZZZZZZIJjJ
+zXXuZXzZZZZZZjjj
+UXXZXXXzzZXXZIIj
+zzzZZXXXXzzXXuXI
+XXXzXXXXXXXZuUzU
+zXXXzzXXXXuuXXXX
+XXXXXzUzzXuzXXXX
+UzXXXzuUUzzXXXZX
+zUUzzzzzzUUXXXZz
+zzzUzzzuzXXzzXZX
+zzzzuuzzzXXXXXZX
+zUzzzzuzXXZXZXZX
+uUzzzUzUUuXXXXXX
+UuUzzzzzXXXzzzzX
+UUUuzzzzXXXXXXXX
+UUzzUuzzXXzXXXXz
+
+# A gentle sw edge coming in along hh: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_low_a
+size 16 16
+frame base
+...KKKUuuUUUUUUu
+......KKuuUUUUUU
+........KKuuUUUU
+..........uUuUUZ
+...........KuuuU
+.............Kuu
+..............Ku
+...............K
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along hh: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_low_b
+size 16 16
+frame base
+UUUzUUUUUXzzZzzz
+uUzzzUUzzUUuUUUU
+uuuzzuUUzzzzzzzz
+UUzzUuUUzzzzzzzz
+UUUzzUuUuzzzzzZU
+UUUUzUUUUuuzzuzU
+UuuUUUuuuUuuUUUU
+uUUuUuuuuuuuuuuu
+.KuUUUuuUuuuuuuu
+..uuUUuuuuuuUuuu
+...uKuuuUUuuuuuu
+.....KuuuuuuUuZu
+......uKuuuuuuZu
+........uKuuuuuu
+..........KuKuuu
+.............KKK
+
+# A gentle sw edge coming in along hd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_rim
+size 16 16
+frame base
+JJJJJK.....XXXZJ
+jjjjjjJJJK.UUUzz
+jjjjIIjIIIJIKKuU
+IIIIXZIZZXIzzIKK
+uXZZZZZZZXZZXZXI
+XZzzzZZZZuZZZZZZ
+XZXZzXzXZZZZZZZZ
+XXXXXZXZXzXZZZZu
+XXXXXZXZZXZXzXuZ
+zXXXXXXXZXZZXuXz
+XXXXXXXXXXXZuZZX
+UzUzzzzzXXXXXXXX
+XXXXXXXXzzzXXXXz
+XXXXXXXXXXXzXXzU
+XXzXuXXXXXXXXXzz
+zzzzuzzzXXXXzzzu
+
+# A gentle sw edge coming in along hd: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_in_rim
+size 16 16
+frame base
+................
+XXI.............
+uzzXiJ..........
+uUUzXnZj........
+KKuUzzXXZJ......
+XIKuUUzznXZJJ...
+ZZXIKuuuzUXXXZJ.
+ZZZZIKuUUzzXXXIj
+ZZZZZZIKuUUzzznn
+ZXZuZZZIKuuUUzzX
+ZZuXZZZZZKuUUUzz
+XuZZXZuZZZIKKuUU
+uXXuZuXZZZZIKKuU
+zzXXXZZzZZZZIKKu
+UUzzXXuZzZZZZIKK
+zzUUXXZXZzzXZZIK
+
+# A gentle sw edge coming in along hd: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+IJ..............
+XIJ.............
+XXi.............
+zzXIj...........
+UzzXZJ..........
+uUUXnZJ.........
+uUUzXXZj........
+KuuzzXnZj.......
+
+# A gentle sw edge coming in along hd: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_mid_a
+size 16 16
+frame base
+uUuUUUUUzzUzzzzz
+UUUzUzZzzzzUUUzz
+UzUzzuZzzzzzzzUU
+UzUzzuUzzzzzzzzz
+zzzzzzuUzzzzzzzz
+uUuUzzUzUuUzzzzz
+zzzzUzUzUUUUuUzz
+uzUUUUUUUUzzUzUU
+UzUzUUUUUUuzUzzz
+UuuuuuuuUUzzUzzz
+UUUUUUUUuuuzUzzU
+uUuuuuuUUUUuuuzU
+uuuuuuuUUUUzUzuu
+uuuuuuuUUUzUUUUU
+uuuuuuuuUUUUUUUU
+uKKKKuuUuuuUUUUU
+
+# A gentle sw edge coming in along hd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_mid_b
+size 16 16
+frame base
+zzzzzXZZZZXzXXZI
+zzXXXzzXZXXXzXXZ
+zzXzXXXzXXXzXZuX
+UUXXXXXXzXzzuuUX
+zXZUzzXXXZUzuzXU
+zzXzUzzzzzzUzXXX
+zzzzzUUzzzuzUXXX
+zzzzzzzuzzzzXzXX
+UUzzUUzzUzzzXXXz
+zzUuUUzzzUUXZXXX
+zzzUuUzzzzzUXXXX
+UzzUUuuzzzzXXzXX
+UUUUUUzUzXzzXXzX
+uuUUUUzUUzUzzXXX
+UUuuUUzzUzzUzzXX
+UUUuuUzzUUUzUuzz
+
+# A gentle sw edge coming in along hd: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_low_a
+size 16 16
+frame base
+......KKKuUuuuUU
+..........KKuUuu
+.............uKu
+...............K
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along hd: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_low_b
+size 16 16
+frame base
+UUUUUuzUzzUUzzUz
+UuUUUUzzuUUUzzzU
+uuUUUUUzUuUuzzzz
+KUuUuUUUUUuuuzzz
+.KuuUuuUUUuuuuuU
+...uuUUUuUuuuuUU
+....KKuUUuuuuuuU
+......KuUUuuuuuu
+.......uuUuuuuuu
+.........Kuuuuuu
+..........Kuuuuu
+...........Kuuuu
+............Kuuu
+.............Kuu
+..............Ku
+...............K
+
+# A gentle sw edge coming in along dh: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_rim
+size 16 16
+frame base
+KKuuUUXXZJ......
+ZKKuUzUXXIJ.....
+ZXKuUuzUXXZJJ...
+ZXXKuuUzUXnIiJ..
+uXXXKuUUUznXXIJ.
+XZXXXIKuuUzzznnI
+XzZXXzIKuuUzzznn
+XXzZXXZIKuUUUzzX
+XXzZZXZZzIKuuUuU
+zXXzZuZZZXIKKuUU
+XXXXXZZZZZZXIKKu
+UXXXXzXZZZZZXIIK
+XUXXXXZXZZuZZZZI
+XXzXXXZZXuZZZZZZ
+XXXzXXXZuXzZZZZZ
+zzXXzXXXZZXZzuuZ
+
+# A gentle sw edge coming in along dh: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+j...............
+ZJ..............
+XZJ.............
+zXnJ............
+zzXZJ...........
+UUzXX...........
+KuUzz...........
+IKKUU...........
+ZIIKu...........
+ZZZIIJ..........
+ZZZZZIJJJJ......
+
+# A gentle sw edge coming in along dh: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_mid_a
+size 16 16
+frame base
+uzuXXzzXXXXXuZXX
+UuuXXXXzXXzuXXZZ
+UUUzXXXXXzUzXXXX
+UUUUzXXXXzzUzzXX
+zUzZuzUzzzuzuUXX
+uzzZzzzUzzzzzzzz
+zuzUzzzzUzzzzXXX
+uzzuzzzzzUUzzXXX
+UUUUuzzzzzzUzXuX
+UUUUUuUzzzzzUZXz
+UuUUUUUUzzzzuXUU
+uUuUUUzzUzzzzzzz
+uuUuUUuzzUUzzzzz
+uuuUuUzzzzzUzzzU
+uuuuUuuzzzzzuUzU
+uuuuUUUuzzUzUzUu
+
+# A gentle sw edge coming in along dh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_mid_b
+size 16 16
+frame base
+ZuZZZZIIIjJJjJjJ
+uXZZZZZZZIjjjjjj
+ZZzzzZZZZZIIjjjj
+XuZXZzzzZXXXIIII
+XZXXZZXXzzzZuUzU
+XZZXZXXXXXuuXXXX
+zzXXXXXXXuuzXXXX
+XXzzzXzzXuXXXXZX
+XXXzXZUUzzXXXXZz
+zXXzzzzzUUzzzXZX
+zzzzzzuzXXXXXXZX
+UUzzzzzzXXXXZXZX
+zzuuUzzXXZXXXXXX
+UzzzzUUUuXzzzzzX
+UzzUzzzXXXXXXXXX
+UzzzzzzXXXXXXXXz
+
+# A gentle sw edge coming in along dh: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_low_a
+size 16 16
+frame base
+.KuuUUUzuzUUUzzU
+..KuUUzUzuuUUUzU
+...KuUUUUUUuUUUU
+....KuuUUUUUuuUU
+.....uUuUUUUUUZu
+......KUuUUUUUUU
+.......KKuuUZUUU
+.........uuuUUUU
+..........uKuuUu
+............KuUU
+.............KKu
+...............K
+................
+................
+................
+................
+
+# A gentle sw edge coming in along dh: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_low_b
+size 16 16
+frame base
+uuzzzXzXXzXzZzzz
+UzUuUzUUXzXuUUUU
+UzUUUzzzUUzzzzzz
+UzzUUUUzzzzzzzzz
+UzzuzzUzzzzzzzZU
+uzUuuUUuzzzzzuzU
+UzzUUuUUuuuuUUUU
+UUzUUUuuUuUuuuuu
+UUUUUUuuuuuuuuuu
+uuUuuUuUuuuuUuuu
+UUUUUuuuuuuuuuuu
+KuUUUUuUUuUuUuZu
+.uKuuUuuuuuuuuZu
+...KKKuuuuuuuuuu
+......KKuKuuuuuu
+..........uKuKKK
+
+# A gentle sw edge coming in along dd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_rim
+size 16 16
+frame base
+KKuuUUXXZJ......
+ZKKuUzUXXI......
+ZXKuUuzUXX......
+ZXXIKuUUUz......
+uXXZIKuUuz......
+XZXZZzIKuU......
+XzZZZZXzIIK.....
+XXzZZZXXZzIJJJ..
+XXzXZZuZZZZIIIjJ
+zXXZXZZZZZZZZZII
+XXXZZXzZZZZZZZZZ
+UXXXZZXzXZZuZZZZ
+XUXXXZXXZXuXZZXz
+XXzzXXXXZuXZZZZu
+XXXXzXXXXZXXXXuX
+zzXXXzzXXXXXXuXX
+
+# A gentle sw edge coming in along dd: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+......ZJ........
+JK....zXXZJ.....
+IIjJJ.uUuzUXXXZJ
+ZZIIIJIKuUUzzzXX
+ZZZZZIZZIIKuuUUz
+uuZZZZZZZZIKKuUU
+XXXXuZZZZZZZIKKu
+ZZZuXzzZZZZZZIKK
+uXXXZZZzzZZZZZIK
+
+# A gentle sw edge coming in along dd: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+IJ..............
+zXXJ............
+zzXiJ...........
+uUUXnZJ.........
+uUUzXXZj........
+KuuzzXnZj.......
+
+# A gentle sw edge coming in along dd: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_mid_a
+size 16 16
+frame base
+uzuXXXXzzXUzXzzz
+UuuzXXXXXXzzUUUu
+UUUUzXXXXXzzzzzz
+UUUzUzzzzzzzzzzz
+zUzuzzzUUzzzzzzz
+uzzuzzzzzUUUzzzz
+zuzzzzzzzzzzUUUU
+uzzzUzzzzzzzXzXu
+UUUzzUuzzzzzzzzz
+UUUUzUUuUzzzzzzz
+UuUUUUUUzUUUzzzz
+uUuuUUUUzzzzUUUu
+uuUUuUUUzzzzzzzU
+uuuuUuuUzzUzzzzU
+uuuuUUUuuzUzzUzU
+uuuuUUUUzuuuzUUU
+
+# A gentle sw edge coming in along dd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_mid_b
+size 16 16
+frame base
+XXXXuXXZXzzZZXZI
+zXXXZXZZXXXzXXXZ
+UzzzZXXZXXXXzZuX
+zXXXzzzXXXXXuuUX
+XXXXXXXzUzzXuzXU
+zuXXXXXXuUUzXXXX
+XXzXXzzzzzzUXXXX
+UUUUzzzzzuzXzzXX
+zzzzUuuzzzzXXXXz
+zzzzzUzUuzXXXXXX
+zzUzzUzzzUUuXXXX
+zzUzzUzzzzXXzzXX
+uUuUzUzzzzXXXXzX
+UzUUuuUzzzXXXXXX
+UzUzzUUUUUUXXzXX
+UUUUzUzUUzzUXuzz
+
+# A gentle sw edge coming in along dd: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_low_a
+size 16 16
+frame base
+.KuuUUUUUzUUuuuu
+..KUuUUUUUUUUUUU
+...KUuuUUUUUUUUU
+....KKuuuUUUUUUZ
+......KKUuuuUUuU
+........uKKUuuuu
+...........uKKUu
+..............KK
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along dd: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_low_b
+size 16 16
+frame base
+UUUzzUzUUUzzzzUz
+uZuuzzUzUUzzzzzU
+uUUzzUzuuUuzzzzz
+UUUUzUzUUUUuzzzz
+UUUUUUUUuuuUuuuU
+UUuuUUUUuuuuUuUU
+UUUUuuUuuuUuuuuU
+uKuuUuUUuuuuuuuu
+..KKKuuUuuUUuuuu
+.....KuuuuuuUuuu
+........KKuuuuuu
+..........uKuuuu
+............Kuuu
+.............Kuu
+..............Ku
+...............K
+
+# A steep sw edge coming in along vv: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+ZKuUUzzXnZJ.....
+ZKuUUzUnXZJ.....
+ZZKuUUzzXXIJ....
+zZKuUUzzXXZJ....
+ZZZKuUUzUXniJ...
+XZZzKuUUUzXXZj..
+XZZXKuUuzzXnZJ..
+XXZZzKKuUUUzXXZJ
+XZXZZXKKuUUzznnZ
+zZZZZZKKuuUzznXZ
+uXZzZZZKKuuUzzXX
+
+# A steep sw edge coming in along vv: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_b
+size 16 16
+frame base
+.XXXZZZXKKuUUzzn
+.zXXXuZZZKKuUUzz
+.XzXuXZZZKKuUUzz
+.XXXZZZZZZKuUUzU
+.XXzXXXzuZZKuUUU
+.zXXXXXuXZZKuuuz
+.UzXXzXXZZZZKuuu
+.zzzXzUXuXuZZKuU
+.zzUzzzzXuXZZKuu
+.zzzzzzuzXZzZZKu
+.UzzUzzzUXuZZZKu
+.zUzzUzzzXZXzZZK
+.zUzzzUzXzZZXzZK
+.UUuzzXzzXzXXXZK
+.UUUzzzUXXXzXXzK
+.uUUUzzuUXXXXXXK
+
+# A steep sw edge coming in along vv: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+J...............
+J...............
+IJ..............
+
+# A steep sw edge coming in along vv: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_in_b
+size 16 16
+frame base
+XZj.............
+XXIJ............
+nXIJ............
+XXZJ............
+zXXZJ...........
+zXnIJ...........
+zznXZJ..........
+UzUnXZJ.........
+UzUXXZj.........
+UUzUXXZJ........
+UUzzXXIJ........
+uUUzznXIJ.......
+KuUUzzXXIj......
+KuuUUzXnZj......
+KuUUzzXniJ......
+KuuUzznXZj......
+
+# A steep sw edge coming in along vv: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_mid
+size 16 16
+frame base
+uUuUzUzzzXXXUzXX
+uUUUzzUzzUzzuUXu
+KUUuzzzzzzUzzzzX
+.UUUzzzuzzzuzuUX
+.uUUuzzUuzzzzzXX
+.KuUzuzUUzzzuzXX
+..UUUUuUUUzzzUXz
+..KuUUUUUUuzzzuX
+...UUUUuUzzUzzXZ
+...KuUUUuUzUzzXX
+....KuUUuzzzUUXz
+.....UuZUuzzUzXX
+.....KUUUzzUUUUX
+......KuUUzzUUzZ
+.......KUUUzuUzU
+........uuUUUUzz
+
+# A steep sw edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_low
+size 16 16
+frame base
+........KUuUuuuz
+.........uUUuuUz
+..........KUuuuz
+...........uuuuU
+...........Kuuuu
+............KuUu
+.............uuU
+.............Kuu
+..............uU
+..............Ku
+...............u
+...............u
+...............K
+................
+................
+................
+
+# A steep sw edge coming in along vv: its block's in_mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_in_mid
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along vv: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_in_low
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along vd: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+ZKuUUzzXXZJ.....
+KKuuUzzXnZJ.....
+.KuUUzzXnZj.....
+.XKuUuzUXXZJ....
+.XKKuUUzzXnIj...
+.uKKuUUUzXXIJ...
+.ZXKKuUuUUXXIJ..
+.zZKKuuUzznXZJ..
+
+# A steep sw edge coming in along vd: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_b
+size 16 16
+frame base
+.XZZKKuUUzzXXZJ.
+.XZZKKuUUzUXXIj.
+.XzZZKKuUUUzXXZj
+.XXuZKuUuzUnXZJ.
+.zuXZZKuuUUzXXiJ
+.XXZZZZKuUUzznnI
+.XXXZZZKuuUzzXni
+.XXXXuZZKuUUzzXX
+.zXzuZZZZKuUUzUn
+.zzzzXXZZZKuUUzz
+.zzzUXZuZZKuUUzz
+.zUzzzXZZZZKuUUz
+.zzzzUXXzZZZKKuU
+.uzUzzXXZzZZZKKu
+.UzzzXzXXZzZZZKK
+.UzzUXXzZZZXZZZK
+
+# A steep sw edge coming in along vd: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_in_b
+size 16 16
+frame base
+................
+................
+................
+................
+................
+j...............
+J...............
+ZJ..............
+XZJ.............
+XXZJ............
+XXiJ............
+zXXIj...........
+UzzXXIj.........
+uUUznXij........
+uUUzzXXZJ.......
+KuuUzznXZj......
+
+# A steep sw edge coming in along vd: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_mid
+size 16 16
+frame base
+.UuzzXXXXZXzXXZZ
+.UUzzZXXzXXXzXXZ
+.uUUzXzzXzXzXZuX
+.KUzzzUzXXZzuuUX
+..UzUzzUzzzzuzXU
+..uzzzzzzzzUzXXX
+..UzzUUUuzzzUXXX
+..UuUzUUzUzzXzXX
+..UUUzuUzzUzXXXz
+..UUuUUuzzzXZXXX
+..uUUUUUzzzUXXXX
+..uUUuUUUzXXXzXX
+..KuUUUUUUzzXXzX
+...UUUuUzUzzzXXX
+...KuUUuzUUUzzXX
+....uUUUUzzzUuzz
+
+# A steep sw edge coming in along vd: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_low
+size 16 16
+frame base
+....KuUUzuUUzzUz
+.....uuUzUuUzzzU
+.....uUuUUUuzzzz
+......KUUUUuuzzz
+.......uUuUuuuuU
+.......uUUuuuuUU
+........KUUuuuuU
+.........uUuuuuu
+.........Kuuuuuu
+..........Kuuuuu
+...........Kuuuu
+............Kuuu
+.............uuu
+..............Ku
+...............K
+................
+
+# A steep sw edge coming in along dv: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+ZKKuUUUzXXIJ....
+ZXKKuuUUzXniJ...
+ZXXKuuUzUXnIj...
+uXXXKuUUUznXiJ..
+XZXXXKuUuzzXXZJ.
+XzZXXKuuUUzXXZJ.
+XXzZXzKuUUzzXXIj
+XXzZZZzKuUUzzXnZ
+zXXzZZZzKuuUzzXX
+XXXXXZZZKuUUzzXX
+UXXXXZZZXKuuuzzX
+XUXXXXZZZXKKuUUz
+XXzXXZXZZZKKuuuz
+XXXzXZZXuZXKKuUu
+zzXXzXZuZZZKKuUU
+
+# A steep sw edge coming in along dv: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_b
+size 16 16
+frame base
+uzuXXXXZzZZZKKuu
+UuuXXzXXXZZZKKuU
+UUUzXXzXXXuZZKKu
+UUUUzXXXzuZZZKuu
+zUzZuXXXUzXXZKuu
+uzzZzUzzzUXZuZKu
+zuzUzzUzuzzXXZKu
+uzzuzzzUzzUXZZKu
+UUUUuzzzzzzXuzZK
+UUUUUzzzUzXzZXZK
+UuUUUUzzzUXXZXZK
+uUuUUUUzzzXXzXzK
+uuUuUzzUzzZXXXXK
+uuuUuuzzzzXzXzXK
+uuuuUzzzUzzUXzXK
+uuuuUuzzzUzzzzzK
+
+# A steep sw edge coming in along dv: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+j...............
+IJ..............
+ZJ..............
+XIj.............
+zXXZJ...........
+UXnIJ...........
+UzXXIJ..........
+UznXZJ..........
+
+# A steep sw edge coming in along dv: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_in_b
+size 16 16
+frame base
+UzznnZJ.........
+UzznXiJ.........
+uUzzXnZJ........
+UzzXXZJ.........
+UzzXXZj.........
+UUUzXXZJ........
+UUUzXXZJ........
+UUUUXXZJ........
+uUuzzXXZJ.......
+uUUUzXXiJ.......
+uUUzzXXZJ.......
+uUUzznXIJ.......
+KuUUzzXXIj......
+KuuUUzXnZj......
+KuUUzzXniJ......
+KuuUzznXZj......
+
+# A steep sw edge coming in along dv: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_mid
+size 16 16
+frame base
+KuuuUUuzzzzzUzUu
+.KuuUUzuUzUUzzzu
+..uuuzUzUUzUzuuX
+...uUUUUuUzuzzzX
+....KuUUUuUUzUzz
+.....KuUUUUUuzUX
+......KuUUuUzzzX
+.......UUUUUzuzX
+.......uuUUuzUzz
+........uuUUzUUX
+.........uUUzuzX
+.........KuUzuUX
+..........KuUUUX
+...........UUUUz
+...........uuUUz
+............Uuuz
+
+# A steep sw edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_low
+size 16 16
+frame base
+............KUuz
+.............Uuu
+.............uuU
+..............uu
+..............uu
+..............Ku
+...............U
+...............u
+...............u
+...............K
+................
+................
+................
+................
+................
+................
+
+# A steep sw edge coming in along dv: its block's in_mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_in_mid
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along dv: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_in_low
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along dd: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+ZKKuUUUzXXIJ....
+ZXKKuuUUzXniJ...
+ZXKuUuzznXZJ....
+uXXKuUUzUXnZJ...
+XZXZKuUUUzXXZJ..
+XzZZKuuuzUXXZJ..
+XXzZZKuUUzzXXIJ.
+XXzZZKuUUzzXXIj.
+zXXZZXKuuUUzXXiJ
+XXXXZZKuuUzzXXIJ
+UXXZXZKuUUzUnXZj
+XUXZZZZKKuuUzzXX
+XXzXZzZKKuUUzUnX
+XXXXXXZKKuUUzUXn
+zzXzXXZKKuuUzzXX
+
+# A steep sw edge coming in along dd: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_b
+size 16 16
+frame base
+uzuXzXuZKKuUUzzn
+UuuXXXXZKKuUUzzX
+UUUXXzXZKKuUUzzX
+UUUzXXXXKuuuzzXn
+zUzUzXUZZKuUUzzn
+uzzzzzzuuKuUUUUX
+zuzzzUzXXKuUUzUn
+uzzzzzzzZZKuUUzz
+UUUUzzzUXZKuUUUU
+UUUzUzUzXZZKuUUz
+UuUzUzzzXzZKuUUz
+uUuUUuzzzZZZKuUU
+uuUUUUzzXXzZZKKu
+uuuuUUzUXXZZZKKu
+uuuUuUUXuXZZZZKK
+uuuUUUzzXzZzZZZK
+
+# A steep sw edge coming in along dd: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+ZJ..............
+Zj..............
+Zj..............
+IJ..............
+
+# A steep sw edge coming in along dd: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_in_b
+size 16 16
+frame base
+XZj.............
+XIJ.............
+nZJ.............
+Zj..............
+XIJ.............
+XiJ.............
+XIJ.............
+XXiJ............
+XXiJ............
+zXXZJ...........
+zXXIJ...........
+zzXXiJ..........
+UUzzXXIJ........
+uUUznXij........
+uUUzzXXZJ.......
+KuuUzznXZj......
+
+# A steep sw edge coming in along dd: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_mid
+size 16 16
+frame base
+KuuUUuzzUXXXzXZZ
+.KuUUUUKzXzXXXXZ
+..uuUUU.zzXXXZuX
+...uuUu.zzzzXuUX
+....UUU.zuzUzzXU
+....KuU.uUzzUXXX
+.....UU..UUzXXXX
+.....KU..UzzXzXX
+......u..UzXXXXz
+......u..uzUuXXX
+......u..UzXXXXX
+.........UUXXzXX
+.........UUXXXzX
+.........zUUXXXX
+.........UzzUzXX
+.........Uuzzuzz
+
+# A steep sw edge coming in along dd: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_low
+size 16 16
+frame base
+.........UUzzzUz
+.........UUuzzzU
+.........uUUuzzz
+.........uuuUzzz
+.........uUuuuuU
+..........UUuuUU
+..........uuuuuU
+..........KUUuuu
+...........uuuuu
+...........uuuuu
+............uuuu
+............Kuuu
+.............uuu
+..............Ku
+...............K
+................
+
+# A gentle se edge coming in along hh: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_rim
+size 16 16
+frame base
+..jiUUzzUUuu.JjJ
+IzzUUUuuuKIIJjjj
+UzzUUuuuKInXIIIj
+zUUuuKKIzXXnZnZI
+UuuKKIUXXZnZXZnu
+uuKKIUXnZXZUzUZn
+uKKXXXXuXZXzXXXX
+KIXXZXZXZnznXnXn
+IZXZXZXznZnXnXnX
+ZXZXZXznZXXnXnXU
+XZXunznXXXnXnXnX
+ZXZnunXnXnXUzuzu
+UZXZXunXnzUXnXnX
+unXnXnXUznXnXnXn
+nunXnXUXnXnunznX
+XUXUXnXnXnXuzUzU
+
+# A gentle se edge coming in along hh: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_in_rim
+size 16 16
+frame base
+................
+................
+...............j
+.............JIU
+...........JizzU
+..........JXzUUU
+.........JXzzzuu
+.......JIzzzUUuu
+.....jjXzzzUUuuK
+....XzzzUUuuuKIX
+....zzzzuUuuKIXZ
+....zUzuUuuKIXZX
+....UUUuuKIZXZXu
+....uuuuKIZXZXZn
+....uKKIXZXZuXnZ
+...KIIZXZXZXXuZu
+
+# A gentle se edge coming in along hh: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_mid_a
+size 16 16
+frame base
+UUuznXnXnzUUuuuu
+uUzUzUzUzuUuzuUu
+UzUzUzuzUzXzUUUU
+zUzUUuzUzUZUzuzu
+UzUUUzUzUzuzUzUz
+zuUUzUzUzuuUUuUu
+uznzUzUuuzuUUzUz
+uUzUzUuuUUUuUuzu
+UzUzuuuUuUuUUUUU
+zUzuzuUuUuUuuuuu
+UUuzUUuUuuuUuUuU
+uUzUzuUuuuUuuuUu
+uzUzUUuUuUuuuuuu
+UuzUuuUuUuuuuuuu
+uUUuUUuUuUuuuuuu
+UuuuUuUuUuuuuKKK
+
+# A gentle se edge coming in along hh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_mid_b
+size 16 16
+frame base
+JJJIXZXZXZUzXXnX
+jjjXZXZXZUXXunXU
+jIIZnXXzUXnXXXnU
+InunXUznXnXXZUzU
+uzuuXXnXnXnXUXnX
+XnXnuuXnXnzUXnXU
+nXnXUunzUUUXnXnX
+XXXnXUzuUuznXnzu
+UZnXnUuzUzUzUUuz
+XXXUznXUuUzUUUzU
+nZnXnXnzUzuuUzUz
+XXXXXXXnzuzUzUUU
+nXnXnXuUuzuzUzuu
+XUzUznXnzUzUzuuu
+nXnXnXnXUzUzuUuU
+znXnXUXnzUuuzUUu
+
+# A gentle se edge coming in along hh: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_low_a
+size 16 16
+frame base
+uUuUuUuuuUKuKiii
+UuUuUuuuKuiiii.i
+uUuUuuKKiiiii.i.
+ZuUuUKii.i.i....
+uuuuKii.i.I.I...
+uuuiii..........
+uKiii.I.........
+ui.i............
+iii.I...........
+.i..............
+i...............
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along hh: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_low_b
+size 16 16
+frame base
+UzUZUznUuUuUUUuU
+UuUuuuUUzuUUzUUu
+UzUzUzUzuUuzUuuu
+zUzUzUzUUuuuzUUu
+uZUzUzUuuuuzUUuU
+UUuUzuuuUuUUUuUu
+uUuUuuuuuuuUuuuU
+uuuuuuuuuuuuuuUK
+uuuuuuuUuuuUuuui
+uuuuuuuuuuUuuKii
+uuuuuuuUuuuKKii.
+uXuuuuuuuuui.i..
+uZuuuuuuKKiii.I.
+uuuuuuKKii.i....
+uuuKKKiii.i.....
+uKKi.i.i........
+
+# A gentle se edge coming in along hd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_rim
+size 16 16
+frame base
+JXzUU.....KJjJjJ
+zUUuu.KJJJjjjjjj
+uuKKIJIIIjIIjjjj
+KKIUzIXXZIZnIIII
+IXXXXZnZXZXZXZnu
+ZXZXZXuXZXZUzUZn
+XZXZXZXZnznzXXXX
+uXZXZnznZnZnXnXn
+XunznZnZXXXXnXnX
+znunZXXXXnXnXnXU
+nZXuXXnXnXnXnXnX
+XnXnXnXnzUzUzuzu
+UXnXnzUznXnXnXnX
+UUXnznXnXnXnXnXn
+UznXnXnXnXnunznX
+uUzUXnXnzUzuzUzU
+
+# A gentle se edge coming in along hd: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_in_rim
+size 16 16
+frame base
+................
+.............jIz
+..........JizzzU
+........JXUUzUUu
+.....JjiUzUUUuuK
+...JIzzzUUUuuKIn
+.JXzzzUuUuuKIXXZ
+JXUUzUUUuuKIZXZX
+zzUUUuuuKIXZXZXZ
+zzUuuuuKIXZXuXXX
+zUUuuKKZXZXZnuXZ
+UuuKKIZXZuZnZXun
+uuKKIZXZXXuZuXnu
+uKKIZXZXzXZnXnzU
+KKIZXZXzXunXUzuU
+KIZXXUzXXXXnUuzU
+
+# A gentle se edge coming in along hd: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+.............jIz
+...........JXzzz
+..........JIzzzU
+.........jizzUuU
+........JIzzzuUu
+.......jIzUzUUuu
+
+# A gentle se edge coming in along hd: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_mid_a
+size 16 16
+frame base
+UzUzUUUzuUuUuuuu
+zUUuUUzUzXzuzuUu
+uUUzUzUzUZuzUUUU
+zUzUzUzUzuuUzuzu
+UzUzUzUzuuUzUzUz
+zUzUzuuuzuzUUuUu
+UzuuuUuUUUUUUzUz
+UuzuzUUuUuUuUuzu
+UzUUUuuUuUuUUUUU
+zUzuzUUuuuuuuuuu
+uzUUUuuuuUuUuUuU
+UUuuuuUuUuuuuuUu
+uuUUUUuUuuuuuuuu
+UuUuUUUuUuuuuuuu
+uUuUuUuUuuuuuuuu
+UuUuUuuuUuuKuKKK
+
+# A gentle se edge coming in along hd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_mid_b
+size 16 16
+frame base
+IZnXUXXZXZnzUzUz
+ZnXUXnXXXUznXnzU
+nuXXUXnXUXnXUXUz
+XuuuzUXUXnXnXnUu
+uXUuUUXXnXUzuZnz
+XnXUUUzUzUzuznzU
+nXnUUuUzUUuzUzUz
+XnznzUzUuUzUzUzU
+UXnXUzUUUzuUUzuU
+XnXXXuUUzUUuuuzU
+nXnXuzUzUzuuuzUz
+XnznXUzUzuuuUUzu
+nznXUznzuzuUuUuU
+XnXUzuzuUUUuUuuu
+nXUzuzUUUzuUuuuU
+zUuuzuUuzUUuuuUu
+
+# A gentle se edge coming in along hd: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_low_a
+size 16 16
+frame base
+uUuuuUKKKuiiiiii
+uuUKKKiiii.i.i.i
+uKuiiiiii.i.i.i.
+Kiii.i.i........
+iii.i.I.I...I...
+.i..............
+i.I.............
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along hd: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_low_b
+size 16 16
+frame base
+UUUzuUUzuzuUuUuU
+UUzUUuUuzUUuUuuu
+UzUzuUuUUUuUuUuu
+zUzuuuUuUuUuUuUK
+uuuuuuuUuuuUuKKi
+UuuuuuUuUuUuKi.i
+uuuuuuuUuuKuiii.
+uuuuuuUuuuii.i..
+uuuuuuuuuii.i.I.
+uuuuuuuiii......
+uuuuuuiii.I.....
+uuuuui.i........
+uuuuiii.I.......
+uuKi.i..........
+uKiii...........
+ui.i............
+
+# A gentle se edge coming in along dh: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_rim
+size 16 16
+frame base
+.....JJizzzUUuuK
+....JiIzzzuUuuKX
+...JXUzUzUuuuKnZ
+..jXzUzzuUuuKnXX
+.jXzzzzUuuuKnXnu
+izUzUUUuuKInXnZn
+zzUUUuuuKIUXnZUX
+zzuuuuuKIXXnZUXn
+UUuuKKIzXZnZXznX
+UuuKKIXXZXuXznXU
+uKKInZXZXZXXnXnX
+KIInZXZXZnznXnXu
+IZXZXuXZnZnXnXuX
+ZXZXZXunZXXnXUXn
+XZXZXznuXXnXUXnX
+ZuuUZnZXXnXUXnzU
+
+# A gentle se edge coming in along dh: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+............JIUU
+...........Jizzz
+...........zzzUU
+...........UuUuu
+...........UuuKI
+...........uKIIX
+..........JIIZXZ
+......JJJJIXZXZX
+
+# A gentle se edge coming in along dh: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_mid_a
+size 16 16
+frame base
+nXXunXnXnzUXnuUu
+ZXXnuUXnznXnXuuu
+nXnXUUUXnXnXUUuU
+XnzUUUznXnXUUuUu
+nXuuUuUzUUUuXzuz
+zUzUzUzUUUzUZUzu
+nXnzUzUUUzUzuzuz
+XnXUzuUUzUzUuUzu
+nunzuzUzUzUuuUuU
+znZuzUzUzuuuUuUu
+uUnuUzUzuUuUuUuU
+zUzUzUzuzUUuUuUu
+UzUzUUuzUuuUuUuu
+UUzUUUzUzUUuUuuu
+uzuuUzUzUuuUuuuu
+uuzuzuzUuuUuuuuK
+
+# A gentle se edge coming in along dh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_mid_b
+size 16 16
+frame base
+JJJJJJjIIIXZXZuZ
+jjjjjjIXZXZXZXXu
+jjjjIIXZXZXzUzXZ
+IIIIXnXXzUzXXXun
+uzuuXzUznXXZnXXX
+XnXnuuXnXnXXXXZn
+nXnXUuuXnXnXnXUz
+XXXnXnunzUXUzUXn
+UZnXnXUzuUXXUXnX
+XXXUzUUuzUzUznXU
+nZnXnXnXUuUzUzUz
+XXXXXnXnzUzUzUUu
+nXnXnXXXnzUUuuUz
+XUzUzUXuUuUUzUzu
+nXnXnXnXnzUzuzUU
+znXnXnXnXUzUzUzu
+
+# A gentle se edge coming in along dh: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_low_a
+size 16 16
+frame base
+uzUUuUUuUUuUuuKi
+UUUuUuuUUUUuuKii
+uUuUuUuUuUuuKii.
+UuuuUuUuUuuK.i..
+uZuUuUuUuUKiiiI.
+UuUuUuUuUK.i.I..
+uUuZuuuKKii.I...
+UuUuuuKi.i......
+uUuuKKiii.I.....
+UuuKii.i........
+uKKii.i.........
+Ki.i............
+iii.I...........
+.i..............
+i.I.............
+................
+
+# A gentle se edge coming in along dh: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_low_b
+size 16 16
+frame base
+UzUZUXUXnznzUzuu
+UuUuunznUuzuuuzu
+UzUzUzuUUzUUuUUU
+zUzUzUzUzuUuUUzu
+uZUzUzUzUUUzuzUU
+UUuUzUzUuuUuuuzu
+uUuUuuuuuUuUuzUU
+uuuuuuuuuuUuUUUu
+uuuuuuuuuuuUuUuU
+uuuuuuuuUuUuuuuu
+uuuuuuuuuuuUuUuU
+uXuuuuuuUuUuUuuK
+uZuuuuuuuuuuuuKi
+uuuuuuuuuuKKKi.i
+uuuuuuKKuKiii.i.
+uKKKKuii.i.i.i..
+
+# A gentle se edge coming in along dd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_rim
+size 16 16
+frame base
+......JizzzUUuuK
+......IzzzuUuuKX
+......zUzUuuuKnZ
+......zUuuuKInXX
+......UUuuKIXXnu
+......uuKIzXZnZn
+.....KIIUXXZXZUX
+..jJjIzXXnZXZUXn
+JjIIIZXZXuXZnznX
+IIZXZXZXZXZnZnXU
+XZXZXZXZXznZXXnX
+ZXZXuXZnznZXXnXu
+UXXZnunZnXXXnXuX
+uXZXZnuXXnXnzUXn
+nunXnXXXnXnznXnX
+XnunXnXnXUznXnzU
+
+# A gentle se edge coming in along dd: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+........jX......
+....JXXzzz....KJ
+JIzUzUUUuu.jJJII
+zzzUUuuuKIJIIIXZ
+UUuuKKIIZXIXZXZX
+UuuKKIXZXZXZXZuu
+uKKIZXZXZXZuXnXn
+KKIZXZXZXzUXuZXZ
+KIZXZXZUzXZXXnXu
+
+# A gentle se edge coming in along dd: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............J
+............jizz
+...........JXzzz
+.........jizzUuU
+........JIzzzuUu
+.......jIzUzUUuu
+
+# A gentle se edge coming in along dd: its block's mid_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_mid_a
+size 16 16
+frame base
+UzUXUUnzUXnXnuUu
+uuUuzUXnXnXnzuuu
+UzUzUznXnXnzuUuU
+zUzUzUzUzUzuzuUu
+UzUzUzUUuzUzuzuz
+zUzUUuUUzUzUuUzu
+uUuUUzUzUzUzUzuz
+unznzUzUzUzuzUzu
+UzUzUzUzUuuzUUuU
+zUzUzUzuuuUUUuUu
+UzUzuUuzuUuUuUuU
+uuUuzUzUUuUuuuUu
+uzUzUzUzuUuuuUuu
+UUzUzuzUUuuuuuuu
+uzuzUUUuuUuUuuuu
+UuUUuuuUUuUuuuuK
+
+# A gentle se edge coming in along dd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_mid_b
+size 16 16
+frame base
+IZnZXzUXXXnunXnX
+ZnXnznXnZXXXXnXU
+nuXznXnXXXnZUzUU
+XuuuXnXnXUzUXnXU
+uXUunzUUUXnXnXnX
+XnXnzuUuXnXnXnuU
+nXnXuzUzUzUXnznX
+XnzUXUuUzUzUUuUu
+UXnXnzUzUuuUUzUz
+XnXnXnzuUUUUzUzU
+nXnXuUuzUzuzUUUz
+XnzUXnzUzUUUzuzU
+nznXnXUzUzuzuuuu
+XnXnXnzUzuuuUuzu
+nXUXnUuUuUuzUUUU
+zUunUUzuUUUUUuUu
+
+# A gentle se edge coming in along dd: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_low_a
+size 16 16
+frame base
+uuuuuUUUuUuUuuKi
+UuUuUuUuUuUuUKii
+uUuUuUuUuuuUKii.
+ZuUuUuUuuuuK.i..
+uuuUuuuUKuiii.I.
+uuuuUKKuii.i....
+uUuKKiiii.i.I...
+uKii.i.i........
+iiiiiii.I.......
+.i.i.I..........
+i.I.............
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along dd: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_low_b
+size 16 16
+frame base
+UUUzUzuUuzuzUUuU
+UUzUzUUuzuzUuuZu
+UzUzUuuuuzuzUUuu
+zUzUuuUuUUUUUuUu
+uuuuuuuuuUuUuUuU
+UuuuuuuuUuUuuuUu
+uuuuuUuuuUuuuUuU
+uuuuuuuuUuuuuuKK
+uuuuuUuuuuuKKKii
+uuuuuuuuuKKiii.i
+uuuuuuuKiiiii.i.
+uuuuuKii.i.i....
+uuuuiii.i.i.I...
+uuKi.i..........
+uKiii.I.........
+ui.i............
+
+# A steep se edge coming in along vv: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_a
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+.....jXzUzUUuuKX
+.....JXUzUUUuuKZ
+....JXzzzUUuuKZX
+....JXzzzUUuuKXz
+...JXzzzuUuuKXZX
+.JizzzUUuuKKUZXX
+.JIzzUUuuuKKXXZn
+JIzzzUUuuKKzXZnX
+XzUzuUuuKKXXZnZn
+XzzzUUuuKKXZXZXz
+UzUUUuuKKXZXzXXK
+
+# A steep se edge coming in along vv: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_b
+size 16 16
+frame base
+zzzuuuuKnZXZnXni
+zzUuuuKXZXunXnzi
+UzUUuuKZXZnunzn.
+zUUuuKZXZXZXXnX.
+UUuuKZXuUXnXUXn.
+UUuuKXZnunXnXnz.
+UuuKXZXZnXUXnzu.
+uuKXZuXuXuznzUz.
+uuKZXXuXUzUzuzU.
+uKZXzXXUuUzUzUz.
+KKXZXunUUzUUUzu.
+KXZUXXXUzUUUzuz.
+KZUXXZUXUUUzUUU.
+KXXnXUXUznzUuuU.
+KznXUXnXuzUzuUu.
+KnXnXnXuuUzuUuu.
+
+# A steep se edge coming in along vv: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+...............J
+..............JX
+
+# A steep se edge coming in along vv: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_in_b
+size 16 16
+frame base
+..............JX
+.............jIz
+.............Jiz
+............jXzU
+...........JizzU
+...........JXUUz
+..........JXzzUu
+.........jIzzzUU
+.........JXzzzuu
+........JXUzzUUu
+.......JXzzzUUuu
+......jXzzzuuuuK
+......jizzUUUuuK
+......JIzzzUUuuK
+......JXUUzUUuuK
+......JXzzUUUuuK
+
+# A steep se edge coming in along vv: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_mid
+size 16 16
+frame base
+nXUUnXnzUzuzuuuu
+unUuzUUUzuzUUuUu
+nzUzUUUzUzUzuUuu
+XuuUuUzUuUzUUuUi
+nXUzUzUuuzUuuUui
+XnzuzUzuUUuUUuKi
+UXuzUzuUuuuUuUi.
+XuzUzuUuUuUuuK..
+XXUzuzUUuUuUuii.
+XnzUUUUuUuUuKi..
+UXuUUzUuuUuKi...
+XnzuzUuuZuUi....
+nUuUuzUUuUKii...
+ZUUuzUUuuK.i....
+uzuuUUuUuii.....
+zUUuUuuu.i......
+
+# A steep se edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_low
+size 16 16
+frame base
+UuuuuuuKi.......
+zuuuUuKi........
+UuuuuuiiI.......
+Uuuuui.i........
+uuuuKii.........
+uuuuii..........
+uuuii...........
+uuKi............
+uui.I...........
+uK..............
+uii.............
+ui..............
+K...............
+i...............
+i...............
+................
+
+# A steep se edge coming in along vv: its block's in_mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_in_mid
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along vv: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_in_low
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along vd: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_a
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+.....jXzzzUUuuKZ
+.....JXzUzuUuuKK
+....JXzzUUUuuKKi
+...JXUzUUUuuKKXi
+...JXzzzUUuuKKn.
+...JizzUUUuuKKu.
+..JXzzzuuuuKKXX.
+..JXzzUUUuuKKXz.
+
+# A steep se edge coming in along vd: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_b
+size 16 16
+frame base
+..jiUUzUUuuKXZn.
+..JXzzUUUuuKZXX.
+.JXzzUUuuuKZXzn.
+.jXzzUUUuuKXunX.
+JIzzzUUuuKXZnuU.
+izUzUUuuKXZXZnX.
+XzUzUUuuKZXZnXn.
+zzUuUuuKZXunXnX.
+zzuUuuKZXZXuUXU.
+zUUuuKZXZnXUzUz.
+UUuuKKXZuZnUUzU.
+UuuKKXZXZnzUzuz.
+uuKKXZXznXuzUzU.
+uKKXZXzXXnzUUUu.
+KKXZXzXXnznzUzu.
+KXZXXXZXznXuzUU.
+
+# A steep se edge coming in along vd: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_in_b
+size 16 16
+frame base
+................
+................
+................
+................
+................
+...............J
+...............j
+..............JX
+.............JXU
+............Jizz
+...........JXzzz
+..........JiUzzU
+.........jXzzzUU
+........JXzzzuuu
+.......jiUzzUuuu
+......JXzzUUUuuK
+
+# A steep se edge coming in along vd: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_mid
+size 16 16
+frame base
+XZnXUXXXnXnzUuu.
+ZnXUXnXUXnZUzuU.
+nuXXUXUXUznzuUu.
+XuuuzXXnzuzUzuu.
+uXUuUzUzuzUUUUi.
+XnXUUUzUzUzUzu..
+nXnUUzUuuUuzUUi.
+XnznzUUUUuzuuu..
+UXnXUUUzuuUUuU..
+XnXXXUzUuuUuUu..
+nXnXuzUzuUuUuu..
+XnznXnzuUuuuUu..
+nznXUzuUuUuUuu..
+XnXUzUUUUuUuUi..
+nXUzuUuzuUuuK...
+zUuuzUzuUuUu....
+
+# A steep se edge coming in along vd: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_low
+size 16 16
+frame base
+UUUzuUuzuUuui...
+UUzUUuUUUuui....
+UzUzuUuUuUKiI...
+zUzuuuUuUu.i....
+uuuuuUuUuii.....
+UuuuuuUuui......
+uuuuuUuKi.I.....
+uuuuuuui........
+uuuuuuKii.......
+uuuuuK.i........
+uuuuKii.........
+uuuK.i..........
+uuKii...........
+uKii............
+Kii.I...........
+ii..............
+
+# A steep se edge coming in along dv: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_a
+size 16 16
+frame base
+......JizzzUUuuK
+.....JIzzzuUuuKX
+....JIzUzUuuuKnZ
+...JiUzzuUuuKnXX
+..JXzzzUuuuKnXnu
+.jIzzzUUuuKnXnZn
+.JXzzzuuuuKXnZUX
+JXUUzUUuuKznZUXn
+IzUzUUuuKzXZXznX
+zzzuUuuKzXZXznXU
+zzUUuuKKXZXXnXnX
+zUUuuKKnZXZnXnXu
+UUuuKKnZXZnXnXuX
+uUuuKKZXZnZnXUXn
+uuuKKXXunZXXUXnX
+uuuKKXZXuXXUXnzU
+
+# A steep se edge coming in along dv: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_b
+size 16 16
+frame base
+UuuKXZXzXXnXnuUu
+UuuKZXZnXnznXuuu
+uuKZXunXnznXUUuU
+uuKXZXuUXnXUUuUu
+uuKZnXUUnXnuXzuz
+uKZuZnUUzUUUZUzu
+uKXXnzUuUUUzuzuz
+uKZXXuzUUUzUuUzu
+KZUunzUzUzUuuUuU
+KXXXznzuzUzuUuUu
+KZnZnXuzUzuUuUuU
+KUXUXnzUzuUuUuUu
+KXnXnZUzuzUUuUuu
+KnznznzUzUuuUuuu
+KXUXuzUUUzUUuuuu
+KUzUzUUUzUuuuuuu
+
+# A steep se edge coming in along dv: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+.............jXz
+............jizz
+...........JXzzz
+...........jXUUz
+..........JXzUzu
+..........JIzzzU
+
+# A steep se edge coming in along dv: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_in_b
+size 16 16
+frame base
+..........JXzzzu
+..........JIzzzU
+.........JXzzzUU
+.........JXUzzUu
+.........JXzzzUu
+........jXzzzuuu
+........JXzzzUuu
+........jXzzzUUu
+.......JizzzUUuu
+.......JXzUzUUuu
+......JIUzzUUuuK
+......jXzzzuuuuK
+......jizzUUUuuK
+......JIzzzUUuuK
+......JXUUzUUuuK
+......JXzzUUUuuK
+
+# A steep se edge coming in along dv: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_mid
+size 16 16
+frame base
+uUUUUzUzUuuUuuuK
+uUzUUuzuuUUuuuui
+nuuzuzuUUUUuuui.
+XUzUuUUuUuUuKi..
+UzuzuUuUuUuKiii.
+XuzuUuUuUuKi.i..
+nzUzuuuUuKiii...
+XUuUUuUuUi.i....
+UzuzuUuuuii.....
+XuUUUuuuii......
+nzuzuUuii.......
+XuuUUuKi........
+nUuUuKi.I.......
+zuUuUi..........
+UUuuKii.........
+zuuu.i..........
+
+# A steep se edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_low
+size 16 16
+frame base
+UuuKi...........
+uuUi............
+uuuiI...........
+uuii............
+uui.............
+uK..............
+uiI.............
+ui..............
+u...............
+K...............
+i...............
+................
+i...............
+................
+................
+................
+
+# A steep se edge coming in along dv: its block's in_mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_in_mid
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along dv: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_in_low
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along dd: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_a
+size 16 16
+frame base
+......JizzzUUuuK
+.....JIzzzuUuuKX
+....JIzUzUuuuKnZ
+....JXzzUUuuuKXX
+...JizzzuUuuKXnu
+..JIzzzUuuuKZnZn
+..JIzzUuUuuKXZUX
+.JiUzzUUuuKXZUXn
+.JizzzUUuuKZXznX
+JIzUzUUuuKXXZnXU
+IzzzUUuuKKXZnXnX
+IzzzUuuuKKZnZnXu
+zzzUUuuKKZXZXXuX
+UzUUuuuKKXzXXUXn
+UzzUUuuKKZnXnXnX
+UzUUUuuKKXXnznzU
+
+# A steep se edge coming in along dd: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_b
+size 16 16
+frame base
+zzzuuuuKXunznuUu
+zzzuUuuKZnXnXuuu
+UzzUUuuKXXUXnUuU
+zzzUUuuKXnXnzuUu
+zzUUuuKZXUnzuzuz
+zzuUuuKuuUzUzUzu
+zzuUuuKXnzuzUzuz
+zUuuuKZXzUzUzUzu
+zUuuuKXXuzUzuUuU
+UUuuKXZnzuzuzuUu
+UuuKKZUXUzUUUUuU
+uuKKZXZUzUuuUuUu
+uKKZXznXUzuUuUuu
+uKKXZXXnUUUuuuuu
+KKXZXZnunUuuuuuu
+KXZXzXznzUUuUuuu
+
+# A steep se edge coming in along dd: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............J
+...............j
+..............JI
+..............jX
+..............JX
+..............JX
+
+# A steep se edge coming in along dd: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_in_b
+size 16 16
+frame base
+..............JX
+..............jX
+..............JX
+..............JX
+.............JiU
+.............JXz
+.............JXU
+............JIzz
+............JIUU
+...........Jizzz
+..........jXzzzU
+.........JIUUzUU
+........JXUzzUUu
+........JXzzzuuu
+.......jiUzzUuuu
+......JXzzUUUuuK
+
+# A steep se edge coming in along dd: its block's mid cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_mid
+size 16 16
+frame base
+XZnznXnUUzuUuuuK
+ZnXnXUXUKuUuUuui
+nuXXnXUziUuUuui.
+XuunzUzU.uUuKi..
+uXUzuzuziUuUiii.
+XnXuzUUu.uuK.i..
+nXnXUUui.Uuii...
+XnznzUUi.uKi....
+UXnXnzu..ui.I...
+XnXuUUu..u......
+nXnXnzu..Ki.....
+XnznXuU..i......
+nznXnUu..i......
+XnXnUuz..i......
+nXUUUzu.........
+zUuUzuU.........
+
+# A steep se edge coming in along dd: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_low
+size 16 16
+frame base
+UUUzUUu.........
+UUzUuuU.........
+UzUuuUu.........
+zUzuuuu.........
+uuuuuUK.........
+UuuuUui.........
+uuuuuui.........
+uuuuUK..........
+uuuuuiI.........
+uuuuKi..........
+uuuui...........
+uuuK............
+uuKii...........
+uKii............
+Kii.............
+ii..............
+
+# A gentle sw edge coming in along hh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_s_rim
+size 16 16
+frame base
+JJJ.uuUzzXXZZJ..
+jjjJIIKuUUUzzXXZ
+jIIIXXIKuUuzzzXX
+IZXXXXZzIKuuUUzU
+uzXZXXXZXzIKKuUu
+XXzzzXZZXXzIKKuU
+XXXXzXXZuXXZXKKu
+zzzXzzzZXZXZZXIK
+zzzzzXXzzXXZZZZI
+UzzzzzXXXzXXZZZZ
+UzzzzzzXzXzzuZZZ
+uuuUuzzzzzXuzXXZ
+UzUzzuUzzzuXXXXz
+UUUUUzzUuzzzXXzu
+UUUUuUUzzuzzzzuz
+uKKuuUUUUzUzuzUz
+
+# A gentle sw edge coming in along hh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_s_in_rim
+size 16 16
+frame base
+................
+j...............
+ZJ..............
+XXi.............
+zzXZJ...........
+UzUXIj..........
+UUUXXZJ.........
+KuuUzXXij.......
+KKuUzzXXiJ......
+ZIKuUUzznXIJ....
+ZZIKuUUzUXXI....
+ZZZIKuUuzzXn....
+uZZZZIKuUUUz....
+zZZZZZIKuUUz....
+XzzuZZZZIKuU....
+uXuzZXXZZZIIK...
+
+# A gentle sw edge coming in along hh over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_s_low_a
+size 16 16
+frame base
+...KKKUUUUUUUuuU
+......KKuUUUUUUu
+........KKuUuUUU
+..........uuuuuU
+...........KuUuU
+.............KuU
+..............Ku
+...............K
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along hh over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hh_s_low_b
+size 16 16
+frame base
+zzXXzzXXZZZZIJjJ
+UzzuXXUXXZXZZjjj
+uzzXXXXUzXXXXIIj
+UuUXXXzzXUUXXuXI
+UUzUzzzzzzzZuUUU
+UUzzUUzzzzuuzzzz
+UUUzzUuUUzuzzzzz
+uUUUUUuuuUUzzzXX
+.KuUUuUUUuuzzzXU
+..uuuuuuUUUUUzXz
+...uKuuuUzzzzzzz
+.....KuuUUZzzzzz
+......uKuuUUzUzU
+........uKUuuuuU
+..........KuKUUU
+.............KKK
+
+# A gentle sw edge coming in along hd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_s_rim
+size 16 16
+frame base
+JJJJJK.....XXXZJ
+jjjjjjJJJK.UUUzz
+jjjjIIjIIIJIKKuU
+IIIIXXIXZXIzzIKK
+uzXZXZXZZXZZXZXI
+XXzzzXXXZuZZXZZZ
+XXXXzzzzZXZZXZZZ
+zzzXzXXXzzzZXXZu
+zzzzzXzXXXXzzzuX
+UzzzzzzzXzXXXuzz
+UzzzzzzzzzzXuXXz
+uuuUuUuUzzzzzzXz
+UzUzzzzzUuUzzzzU
+UUUUUUUUzzzUUzuu
+UUUUuUUUUUUzUUUU
+uKKKKuuUUUUUUUUu
+
+# A gentle sw edge coming in along hd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_s_in_rim
+size 16 16
+frame base
+................
+XXI.............
+uzzXiJ..........
+uUUzXnZj........
+KKuUzzXXZJ......
+XIKuUUzznXZJJ...
+ZZXIKuuuzUXXXZJ.
+ZZZZIKuUUzzXXXIj
+ZZZZZZIKuUUzzznn
+XzZuZZZIKuuUUzzX
+XXuzZZZZZKuUUUzz
+zuXXzZuZZZIKKuUU
+uzzuXuzZZZZIKKuU
+UUzzzXXzZZXZIKKu
+uuUUzzuXzXXXZIKK
+UUuuzzXXXzUXXZIK
+
+# A gentle sw edge coming in along hd over a face one row high: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_s_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+IJ..............
+XIJ.............
+XXi.............
+zzXIj...........
+UzzXZJ..........
+uUUXnZJ.........
+uUUzXXZj........
+KuuzzXnZj.......
+
+# A gentle sw edge coming in along hd over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_s_low_a
+size 16 16
+frame base
+......KKKuuUuUuu
+..........KKuuuu
+.............uKu
+...............K
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along hd over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2hd_s_low_b
+size 16 16
+frame base
+UUUUuzXXXXzUXXZI
+uUUUUUUzXzzzUXXZ
+uUUUUzzUzzzzzZuX
+KuUUUzzzUzUUuuUX
+.KuuUUUUUZuUuzzU
+...uuUUUUUUuUzzz
+....KKuuuUuUuzzz
+......KuuuuUUUzX
+.......uuUuUzzzU
+.........KuUZzzz
+..........KuUUzz
+...........KUuUz
+............KUuU
+.............KUU
+..............KU
+...............K
+
+# A gentle sw edge coming in along dh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_s_rim
+size 16 16
+frame base
+KKuuUUXXZJ......
+ZKKuUzUXXIJ.....
+XXKuUuzUXXZJJ...
+XXXKuuUzUXnIiJ..
+uXXXKuUUUznXXIJ.
+XXXXXIKuuUzzznnI
+XzXXXzIKuuUzzznn
+zXzXXXZIKuUUUzzX
+zzzXXXZZzIKuuUuU
+UzzzXuZZZXIKKuUU
+UzzXzXZZZZZXIKKu
+uzzzXzzZZZZZXIIK
+UuzzXXXzXZuZZZZI
+UUuzzzXXzuXZZZZZ
+UUzuzzzXuzzXZZZZ
+uUUzuzzzXXzXzuuZ
+
+# A gentle sw edge coming in along dh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_s_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+j...............
+ZJ..............
+XZJ.............
+zXnJ............
+zzXZJ...........
+UUzXX...........
+KuUzz...........
+IKKUU...........
+ZIIKu...........
+ZZZIIJ..........
+ZZZZZIJJJJ......
+
+# A gentle sw edge coming in along dh over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_s_low_a
+size 16 16
+frame base
+.KuUzuUzzXzzuXzz
+..KUUzzUzzUuzzXX
+...KUUUzzuuUzzXz
+....KUUUUUUuUUzz
+.....uuUUUuUuuzz
+......KuUuuUUUUu
+.......KKuuuUUzU
+.........uuuUUzU
+..........uKUUuU
+............KuUU
+.............KKu
+...............K
+................
+................
+................
+................
+
+# A gentle sw edge coming in along dh over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dh_s_low_b
+size 16 16
+frame base
+ZuZZZZIIIjJJjJjJ
+uzZXZZXZZIjjjjjj
+XXzzzXXXZXIIjjjj
+zuXXXzUzXXXXIIII
+zXXXXXzXUUUZuUUU
+zXXXXzzzzzuuzzzz
+UUzzzzzzzuuzzzzz
+zzUUUzUUzuzzzzXX
+zzzUUZuuUUzzzzXU
+UUUUUUUUuuUUUzXz
+UUUuuUuUUUzzzzzz
+KuuuuuuUzzzzzzzz
+.uKuuUuUUZzUzUzU
+...KKKuuuUuuuuuU
+......KKuKUUUUUU
+..........uKuKKK
+
+# A gentle sw edge coming in along dd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_s_rim
+size 16 16
+frame base
+KKuuUUXXZJ......
+ZKKuUzUXXI......
+XXKuUuzUXX......
+XXXIKuUUUz......
+uXXZIKuUuz......
+XXXXZzIKuU......
+XzXZXZXzIIK.....
+zXzXZZXXZzIJJJ..
+zzzzXZuXZZZIIIjJ
+UzzXzZXZZZZZZZII
+UzzXXzzXZZZZZZZZ
+uzzzXXXzzXXuZZZZ
+UuzzzXzXXzuzXXzz
+UUuUzzzzXuXXXXXu
+UUzzUzzzzXzXXzuz
+uUUUzUuzzzzzzuzz
+
+# A gentle sw edge coming in along dd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_s_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+......ZJ........
+JK....zXXZJ.....
+IIjJJ.uUuzUXXXZJ
+ZZIIIJIKuUUzzzXX
+ZZZZZIZZIIKuuUUz
+uuZZZZZZZZIKKuUU
+zzzzuZZZXZZZIKKu
+XXXuzzzZXXZZZIKK
+uXzXXZXzUXXZZZIK
+
+# A gentle sw edge coming in along dd over a face one row high: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_s_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+IJ..............
+zXXJ............
+zzXiJ...........
+uUUXnZJ.........
+uUUzXXZj........
+KuuzzXnZj.......
+
+# A gentle sw edge coming in along dd over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_s_low_a
+size 16 16
+frame base
+.KuUUzzuUzuuzUUU
+..KUUUUzzzUUuuuu
+...KUUUUUUUUUUUU
+....KKuUUUuuUUUU
+......KKuUuuuuUU
+........uKKuUuUU
+...........uKKuu
+..............KK
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle sw edge coming in along dd over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sw2dd_s_low_b
+size 16 16
+frame base
+zzzzuzXXXUzXXXZI
+UzzzXXXXzzXUXXXZ
+uUuUXzzXzzzzUZuX
+UzUzUUUzzzzzuuUX
+UzUzzUzUuUUzuzzU
+UuUUzUUUuuuUzzzz
+UUUUUUUUUUUuzzzz
+uKuuUuuuuuUUUUzX
+..KKKuuuuuUzzzzU
+.....KuuuuUUzzzz
+........KKuuzUzz
+..........uKuuUz
+............KUuU
+.............KUU
+..............KU
+...............K
+
+# A steep sw edge coming in along vv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+ZKuUUzzXnZJ.....
+XKuUUzUnXZJ.....
+ZZKuUUzzXXIJ....
+uZKuUUzzXXZJ....
+.XZKuUUzUXniJ...
+.ZZzKuUUUzXXZj..
+.XZXKuUuzzXnZJ..
+.zZXzKKuUUUzXXZJ
+.XzZZXKKuUUzznnZ
+.XXXZZKKuuUzznXZ
+.zXzZZZKKuuUzzXX
+
+# A steep sw edge coming in along vv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_b
+size 16 16
+frame base
+.zzXXZZXKKuUUzzn
+.UzzzuZZZKKuUUzz
+.zUzuzXZZKKuUUzz
+.UzzXXXZZZKuUUzU
+.UUuzXXzuZZKuUUU
+.KUzzzzuzZZKuuuz
+..UUzuzzXZZZKuuu
+..KUUUuzuzuZZKuU
+...uUUUUzuzZZKuu
+...KUuUuUXXzXZKu
+....KuuUuzuXXXKu
+.....uUUUzXXUXZK
+.....KuUUUXXXUZK
+......KUUzUzzzXK
+.......KUzzUzzUK
+........uUzzzzzK
+
+# A steep sw edge coming in along vv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+J...............
+J...............
+IJ..............
+
+# A steep sw edge coming in along vv over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_in_b
+size 16 16
+frame base
+XZj.............
+XXIJ............
+nXIJ............
+XXZJ............
+zXXZJ...........
+zXnIJ...........
+zznXZJ..........
+UzUnXZJ.........
+UzUXXZj.........
+UUzUXXZJ........
+UUzzXXIJ........
+uUUzznXIJ.......
+KuUUzzXXIj......
+KuuUUzXnZj......
+KuUUzzXniJ......
+KuuUzznXZj......
+
+# A steep sw edge coming in along vv over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_low
+size 16 16
+frame base
+........KUUUuUzX
+.........uUUuuzu
+..........KuUUUz
+...........uuuuz
+...........KuuUz
+............Kuzz
+.............uUU
+.............Kuz
+..............Uz
+..............Kz
+...............u
+...............U
+...............K
+................
+................
+................
+
+# A steep sw edge coming in along vv over a face one row high: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvv_s_in_low
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along vd over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_s_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+.KuUUzzXXZJ.....
+.KuuUzzXnZJ.....
+.KuUUzzXnZj.....
+.XKuUuzUXXZJ....
+.XKKuUUzzXnIj...
+.uKKuUUUzXXIJ...
+.XXKKuUuUUXXIJ..
+.zXKKuuUzznXZJ..
+
+# A steep sw edge coming in along vd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_s_b
+size 16 16
+frame base
+.XXZKKuUUzzXXZJ.
+.zXZKKuUUzUXXIj.
+.zzZZKKuUUUzXXZj
+.zXuZKuUuzUnXZJ.
+.uuzZZKuuUUzXXiJ
+.zzXXZZKuUUzznnI
+.KzXXZZKuuUzzXni
+..UzzuZZKuUUzzXX
+..UuuXZZZKuUUzUn
+..UUUzzZZZKuUUzz
+..uUuzXuZZKuUUzz
+..uuUUzXZZZKuUUz
+..KuUuzzzZZZKKuU
+...uuUzzXzXZZKKu
+...KuUuzXXzXZZKK
+....uUUUXXXXXZZK
+
+# A steep sw edge coming in along vd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_s_in_b
+size 16 16
+frame base
+................
+................
+................
+................
+................
+j...............
+J...............
+ZJ..............
+XZJ.............
+XXZJ............
+XXiJ............
+zXXIj...........
+UzzXXIj.........
+uUUznXij........
+uUUzzXXZJ.......
+KuuUzznXZj......
+
+# A steep sw edge coming in along vd over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvvd_s_low
+size 16 16
+frame base
+....KUUzzXzUXXZZ
+.....uUzUzzzUXXZ
+.....uUUzUzzzZuX
+......KUUUZUuuUX
+.......uUUUUuzzU
+.......uuuUuUzzz
+........KuuUuzzz
+.........uUUUUzX
+.........KuUzzzU
+..........KUZzzz
+...........KUUzz
+............KuUz
+.............uuU
+..............KU
+...............K
+................
+
+# A steep sw edge coming in along dv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+ZKKuUUUzXXIJ....
+XXKKuuUUzXniJ...
+XXXKuuUzUXnIj...
+uXXXKuUUUznXiJ..
+XXXXXKuUuzzXXZJ.
+XzXXXKuuUUzXXZJ.
+zXzXXzKuUUzzXXIj
+zzzXXZzKuUUzzXnZ
+UzzzXZZzKuuUzzXX
+UzzXzZZZKuUUzzXX
+uzzzXZZZXKuuuzzX
+UuzzXzZZZXKKuUUz
+UUuzzXzXZZKKuuuz
+UUzuzXXzuZXKKuUu
+uUUzuzXuXZZKKuUU
+
+# A steep sw edge coming in along dv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_b
+size 16 16
+frame base
+KuuUzzzXzXZZKKuu
+.KuUUUzzzXZZKKuU
+..uuUzUzzzuZZKKu
+...uuUzzUuXZZKuu
+....KUUUuUzzZKuu
+.....KUUUuzXuZKu
+......KUuUUzzZKu
+.......uuUuzXXKu
+.......uuuUzuzZK
+........uuUuXXXK
+.........uUUXXXK
+.........KUUUXUK
+..........KUzzzK
+...........UzUzK
+...........uUUzK
+............UUUK
+
+# A steep sw edge coming in along dv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+j...............
+IJ..............
+ZJ..............
+XIj.............
+zXXZJ...........
+UXnIJ...........
+UzXXIJ..........
+UznXZJ..........
+
+# A steep sw edge coming in along dv over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_in_b
+size 16 16
+frame base
+UzznnZJ.........
+UzznXiJ.........
+uUzzXnZJ........
+UzzXXZJ.........
+UzzXXZj.........
+UUUzXXZJ........
+UUUzXXZJ........
+UUUUXXZJ........
+uUuzzXXZJ.......
+uUUUzXXiJ.......
+uUUzzXXZJ.......
+uUUzznXIJ.......
+KuUUzzXXIj......
+KuuUUzXnZj......
+KuUUzzXniJ......
+KuuUzznXZj......
+
+# A steep sw edge coming in along dv over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_low
+size 16 16
+frame base
+............Kuuu
+.............uUu
+.............uuz
+..............uz
+..............uU
+..............Kz
+...............z
+...............z
+...............u
+...............K
+................
+................
+................
+................
+................
+................
+
+# A steep sw edge coming in along dv over a face one row high: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdv_s_in_low
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+KKuuUzUXXIJ.....
+KKuUUUznXiJ.....
+KuUUzUXXZJ......
+KuUUzzXXZJ......
+KuuUzzXXZJ......
+KuuUzznniJ......
+KuuuzzXXIj......
+KuuUzzXXiJ......
+KuUuzzXXZJ......
+KuUUzzXXZj......
+KuUUzUXniJ......
+KKuUUzzXXZJ.....
+KKuUuzznXZj.....
+KKuUUzznnZJ.....
+KKuUUzUXXZJ.....
+
+# A steep sw edge coming in along dd over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_s_a
+size 16 16
+frame base
+KKuuuUzXXiJ.....
+ZKKuUUUzXXIJ....
+XXKKuuUUzXniJ...
+XXKuUuzznXZJ....
+uXXKuUUzUXnZJ...
+XXXZKuUUUzXXZJ..
+XzXZKuuuzUXXZJ..
+zXzXZKuUUzzXXIJ.
+zzzZZKuUUzzXXIj.
+UzzXZXKuuUUzXXiJ
+UzzzZXKuuUzzXXIJ
+uzzXzZKuUUzUnXZj
+UuzXXXZKKuuUzzXX
+UUuzXzZKKuUUzUnX
+UUzzzXZKKuUUzUXn
+uUUUzzXKKuuUzzXX
+
+# A steep sw edge coming in along dd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_s_b
+size 16 16
+frame base
+KuuzUzuZKKuUUzzn
+.KuUzzXZKKuUUzzX
+..uUUuzZKKuUUzzX
+...uUzzzKuuuzzXn
+....UUuXZKuUUzzn
+....KUUuuKuUUUUX
+.....uUzzKuUUzUn
+.....KuKXZKuUUzz
+......u.XZKuUUUU
+......u.zZZKuUUz
+......u.zzZKuUUz
+........KZZZKuUU
+.........zzZZKKu
+.........XXZZKKu
+.........zXXZZKK
+.........UXzXZZK
+
+# A steep sw edge coming in along dd over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+ZJ..............
+Zj..............
+Zj..............
+IJ..............
+
+# A steep sw edge coming in along dd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_s_in_b
+size 16 16
+frame base
+XZj.............
+XIJ.............
+nZJ.............
+Zj..............
+XIJ.............
+XiJ.............
+XIJ.............
+XXiJ............
+XXiJ............
+zXXZJ...........
+zXXIJ...........
+zzXXiJ..........
+UUzzXXIJ........
+uUUznXij........
+uUUzzXXZJ.......
+KuuUzznXZj......
+
+# A steep sw edge coming in along dd over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_swvdd_s_low
+size 16 16
+frame base
+.........UzXUXZZ
+.........UUzzXXZ
+.........UUzzZuX
+.........uUUzuUX
+.........uuuUzzU
+..........uUuzzz
+..........uUUzzz
+..........KUzUzX
+...........UUzzU
+...........uuzzz
+............UUzz
+............KuUz
+.............uuU
+..............KU
+...............K
+................
+
+# A gentle se edge coming in along hh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_s_rim
+size 16 16
+frame base
+..jiUUzzUUuu.JjJ
+IzzUUUuuuKIIJjjj
+UzzUUuuuKInXIIIj
+zUUuuKKIzXXnXnZI
+UuuKKIUXXXnXXXUu
+uuKKIUXnZXXUzUXn
+uKKXXXnuXXnznXnX
+KIXXZnZnZUzUXUzU
+IZXZXXnzUXnzUzUz
+ZXZXXnznXnzUzUzu
+XZXuUznznzUzUzUU
+ZnXUunzUzUzuUuuu
+UXnXnuUzUUuzUUUU
+uUXnzUzuUUzuUuUu
+UuUzUzuzUUuuuUuU
+zuzuzuzuUuUuuKKK
+
+# A gentle se edge coming in along hh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_s_in_rim
+size 16 16
+frame base
+................
+................
+...............j
+.............JIU
+...........JizzU
+..........JXzUUU
+.........JXzzzuu
+.......JIzzzUUuu
+.....jjXzzzUUuuK
+....XzzzUUuuuKIX
+....zzzzuUuuKIXZ
+....zUzuUuuKIXZX
+....UUUuuKIZXZXu
+....uuuuKIZXZXZU
+....uKKIXZXZuzUX
+...KIIZXZnXXzuXu
+
+# A gentle se edge coming in along hh over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_s_low_a
+size 16 16
+frame base
+uuuUuUuUuUKuKiii
+uuUuUuUuKuiiii.i
+uUuuuuKKiiiii.i.
+UuuuuKii.i.i....
+uuuuKii.i.I.I...
+Uuuiii..........
+uKiii.I.........
+ui.i............
+iii.I...........
+.i..............
+i...............
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along hh over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hh_s_low_b
+size 16 16
+frame base
+JJJIXZXZnXUznXUz
+jjjXZnZnXuXnuUzu
+jIIXnXnzuXnXnzUu
+InunXuUnzUXnXuuu
+uUuuXzUzUzUzuzuU
+zUzUuuzUzUUuzUUu
+UzUzUuUUuuuzUUuU
+XnzUzuUuuuUuUuUK
+uXUzUuuUuUuUuuui
+znzuUuUuuuuuuKii
+UzUzUzUUuuuKKii.
+zUzUzXUuuuui.i..
+uzuzuUuuKKiii.I.
+UuuuuuKKii.i....
+uUuKKKiii.i.....
+uKKi.i.i........
+
+# A gentle se edge coming in along hd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_s_rim
+size 16 16
+frame base
+JXzUU.....KJjJjJ
+zUUuu.KJJJjjjjjj
+uuKKIJIIIjIIjjjj
+KKIUzIXXXIXnIIII
+IXXXXZnZXXXXXXUu
+ZXZnZXuXXnXUzUXn
+XZXXXZnZUzUznXnX
+uXXnZUzUXnXUXUzU
+nuUzUXnXnznzUzUz
+zUunXnznzUzUzUzu
+UXnunzUzUzUzUzUU
+znzUzUzUUuUuUuuu
+uzUzUUuUUzUzUUUU
+uuzuUUzUUuUuUuUu
+uUuUUUuUuUuuuUuU
+uuUuUuUuUuuKuKKK
+
+# A gentle se edge coming in along hd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_s_in_rim
+size 16 16
+frame base
+................
+.............jIz
+..........JizzzU
+........JXUUzUUu
+.....JjiUzUUUuuK
+...JIzzzUUUuuKIn
+.JXzzzUuUuuKIXXZ
+JXUUzUUUuuKIZXZX
+zzUUUuuuKIXZXZXZ
+zzUuuuuKIXZXuXzn
+zUUuuKKZXZXZUunX
+UuuKKIZXZuZUXnuU
+uuKKIZXZXzuXuzUu
+uKKIZnZXznXUzUUu
+KKIZnXnznuUzuUuu
+KIZnXuznXnzUuuUu
+
+# A gentle se edge coming in along hd over a face one row high: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_s_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+.............jIz
+...........JXzzz
+..........JIzzzU
+.........jizzUuU
+........JIzzzuUu
+.......jIzUzUUuu
+
+# A gentle se edge coming in along hd over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_s_low_a
+size 16 16
+frame base
+uuuuuuKKKuiiiiii
+uuuKKKiiii.i.i.i
+uKuiiiiii.i.i.i.
+Kiii.i.i........
+iii.i.I.I...I...
+.i..............
+i.I.............
+................
+................
+................
+................
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along hd over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2hd_s_low_b
+size 16 16
+frame base
+IZnXuznXnXUuuUuU
+ZnXuzUznzuUuUuUu
+nuXzUzUzuzUUuUuu
+XuuuUuzuzUzuUuuK
+uzUuuuXUuUuUuKKi
+zUzuuuUuUuUuKi.i
+UzUuuuuuuuKuiii.
+XUUuUuuuuuii.i..
+uzUzuuuuuii.i.I.
+zUzXUuuiii......
+UzuUuuiii.I.....
+zuuuui.i........
+uuuuiii.I.......
+UuKi.i..........
+uKiii...........
+ui.i............
+
+# A gentle se edge coming in along dh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_s_rim
+size 16 16
+frame base
+.....JJizzzUUuuK
+....JiIzzzuUuuKX
+...JXUzUzUuuuKnX
+..jXzUzzuUuuKnXn
+.jXzzzzUuuuKnXnu
+izUzUUUuuKInXnXn
+zzUUUuuuKIUXnXUX
+zzuuuuuKIXXnXUXU
+UUuuKKIzXZnXnzUz
+UuuKKIXXZXunzUzu
+uKKInZXZXZnznzUU
+KIInZXZXZUznzUzu
+IZXZXuXXUXnXUzuU
+ZXZXZnuUXnzUzuUu
+XZXZnzUunzUzuzuU
+ZuuUXUXnzUzuzuUK
+
+# A gentle se edge coming in along dh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_s_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+............JIUU
+...........Jizzz
+...........zzzUU
+...........UuUuu
+...........UuuKI
+...........uKIIX
+..........JIIZXZ
+......JJJJIXZXZX
+
+# A gentle se edge coming in along dh over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_s_low_a
+size 16 16
+frame base
+UznuUznzUUuzuuKi
+XnzUuuzUUUzuUKii
+UXUzuuuzUUuUKii.
+zUUuuuUuUuUK.i..
+UzuuuuuUuuKiiiI.
+uuUuUuuuuK.i.I..
+uzuUuuuKKii.I...
+UUUuuuKi.i......
+uuuUKKiii.I.....
+UuuKii.i........
+uKKii.i.........
+Ki.i............
+iii.I...........
+.i..............
+i.I.............
+................
+
+# A gentle se edge coming in along dh over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dh_s_low_b
+size 16 16
+frame base
+JJJJJJjIIIXZXZuZ
+jjjjjjIXZnZXXXzu
+jjjjIInZnXnzUznX
+IIIIXnXnzuznXnuU
+uUuuXUuUnznXnXnz
+zUzUuuzUzUznXnXU
+UzUzUuuzUzUzUzuU
+XnzUzUuUUuzuUuzU
+uXUzUzuUuuXUuzUz
+znzuUuuuUuUuUuUu
+UzUzUzuUuuuuuUuU
+zUzUzUzUUuuuuuuK
+uzuzuzXUuuuuuuKi
+UuuuuuUuuuKKKi.i
+uUuUuUKKuKiii.i.
+uKKKKuii.i.i.i..
+
+# A gentle se edge coming in along dd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_s_rim
+size 16 16
+frame base
+......JizzzUUuuK
+......IzzzuUuuKX
+......zUzUuuuKnX
+......zUuuuKInXn
+......UUuuKIXXnu
+......uuKIzXXnXn
+.....KIIUXXXXXUX
+..jJjIzXXnZXXUXU
+JjIIIZXZnuXXUzUz
+IIZXZXZXZnZUXUzu
+XZXZXZXZnzUXnzUU
+ZXZXunXUznXnzUzu
+UznXUuUXnznzUzuU
+unXnXnunzUzUUuUu
+UuUXnznzUzUUUzuU
+zUuUzUzUzuUUUuUK
+
+# A gentle se edge coming in along dd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_s_in_rim
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+........jX......
+....JXXzzz....KJ
+JIzUzUUUuu.jJJII
+zzzUUuuuKIJIIIXZ
+UUuuKKIIZXIXZXZX
+UuuKKIXZXZXZXZuu
+uKKIZXZnZXZuzUzU
+KKIZXZnXXzUzuXnX
+KIZXZnXuznZnXUXu
+
+# A gentle se edge coming in along dd over a face one row high: its block's in_end cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_s_in_end
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............J
+............jizz
+...........JXzzz
+.........jizzUuU
+........JIzzzuUu
+.......jIzUzUUuu
+
+# A gentle se edge coming in along dd over a face one row high: its block's low_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_s_low_a
+size 16 16
+frame base
+uUuzuuUUuzUUuuKi
+uuuuUuzUzuUuUKii
+uUuUuUuUuUuUKii.
+UuUuuuUuUuuK.i..
+uUuuuuuuKuiii.I.
+UuuuuKKuii.i....
+uuuKKiiii.i.I...
+uKii.i.i........
+iiiiiii.I.......
+.i.i.I..........
+i.I.............
+................
+................
+................
+................
+................
+
+# A gentle se edge coming in along dd over a face one row high: its block's low_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_se2dd_s_low_b
+size 16 16
+frame base
+IZnXnzuXnXUuUzUz
+ZnXnUnzUXnXnzUzu
+nuXUUzUznzUXuuuu
+XuuuzUzUzuUuzuzu
+uzUuUUuuuzuzUUUU
+zUzUUuuuUuUUUuuu
+UzUzuUuUuUuUuUuU
+XUUuUuuuuuuuuuKK
+uzUzUUuuuuuKKKii
+zUzUUuuuuKKiii.i
+UzuzuuuKiiiii.i.
+zuuuuKii.i.i....
+uuuuiii.i.i.I...
+UuKi.i..........
+uKiii.I.........
+ui.i............
+
+# A steep se edge coming in along vv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_a
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+.....jXzUzUUuuKX
+.....JXUzUUUuuKX
+....JXzzzUUuuKZX
+....JXzzzUUuuKXK
+...JXzzzuUuuKXXi
+.JizzzUUuuKKUZXi
+.JIzzUUuuuKKXXXi
+JIzzzUUuuKKznZU.
+XzUzuUuuKKXXZUX.
+XzzzUUuuKKXZnXn.
+UzUUUuuKKXZXznz.
+
+# A steep se edge coming in along vv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_b
+size 16 16
+frame base
+zzzuuuuKnZXXnzU.
+zzUuuuKXZXuUzUU.
+UzUUuuKZXXUuUUU.
+zUUuuKZXZnXnzUU.
+UUuuKZXuUXnzuUu.
+UUuuKXZUuUzUzuK.
+UuuKXZXXUzuzuUi.
+uuKXZuzuzuUuUK..
+uuKZXzuzuUuUuii.
+uKZnznXuuuuuKi..
+KKnXnuUuuuuKi...
+KXXuXnzuUuui....
+KZuXnXuUuuKii...
+KnzUzuzuUK.i....
+KUUzuzUUuii.....
+KUzUzUUu.i......
+
+# A steep se edge coming in along vv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+...............J
+..............JX
+
+# A steep se edge coming in along vv over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_in_b
+size 16 16
+frame base
+..............JX
+.............jIz
+.............Jiz
+............jXzU
+...........JizzU
+...........JXUUz
+..........JXzzUu
+.........jIzzzUU
+.........JXzzzuu
+........JXUzzUUu
+.......JXzzzUUuu
+......jXzzzuuuuK
+......jizzUUUuuK
+......JIzzzUUuuK
+......JXUUzUUuuK
+......JXzzUUUuuK
+
+# A steep se edge coming in along vv over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_low
+size 16 16
+frame base
+nzuuuUuKi.......
+uUuuUuKi........
+UUuUuuiiI.......
+zuuuui.i........
+UUuuKii.........
+zUuuii..........
+uUuii...........
+zuKi............
+UUi.I...........
+zK..............
+uii.............
+Ui..............
+K...............
+i...............
+i...............
+................
+
+# A steep se edge coming in along vv over a face one row high: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvv_s_in_low
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along vd over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_s_a
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+.....jXzzzUUuuKi
+.....JXzUzuUuuKi
+....JXzzUUUuuKK.
+...JXUzUUUuuKKX.
+...JXzzzUUuuKKn.
+...JizzUUUuuKKu.
+..JXzzzuuuuKKXn.
+..JXzzUUUuuKKnz.
+
+# A steep se edge coming in along vd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_s_b
+size 16 16
+frame base
+..jiUUzUUuuKXXn.
+..JXzzUUUuuKZnz.
+.JXzzUUuuuKZXzU.
+.jXzzUUUuuKXunz.
+JIzzzUUuuKXZUuu.
+izUzUUuuKXZnXUz.
+XzUzUUuuKZXXnzK.
+zzUuUuuKZXuUzui.
+zzuUuuKZXZnuuUi.
+zUUuuKZXZUzuUu..
+UUuuKKXZuXUuuuI.
+UuuKKXZXXUUuuu..
+uuKKXZXzUzuUuu..
+uKKXZnznzUUuui..
+KKXZnznXUuuuK...
+KXZnXnXnUuUu....
+
+# A steep se edge coming in along vd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_s_in_b
+size 16 16
+frame base
+................
+................
+................
+................
+................
+...............J
+...............j
+..............JX
+.............JXU
+............Jizz
+...........JXzzz
+..........JiUzzU
+.........jXzzzUU
+........JXzzzuuu
+.......jiUzzUuuu
+......JXzzUUUuuK
+
+# A steep se edge coming in along vd over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevvd_s_low
+size 16 16
+frame base
+XZnXuznzUUuui...
+ZnXuzUzuzuui....
+nuXzUzuzuUKiI...
+XuuuUXUuUu.i....
+uzUuuUuUuii.....
+zUzuuuuuui......
+UzUuuuuKi.I.....
+XUUuUuui........
+uzUzuuKii.......
+zUzXUK.i........
+UzuUKii.........
+zuuK.i..........
+uuKii...........
+UKii............
+Kii.I...........
+ii..............
+
+# A steep se edge coming in along dv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_a
+size 16 16
+frame base
+......JizzzUUuuK
+.....JIzzzuUuuKX
+....JIzUzUuuuKnX
+...JiUzzuUuuKnXn
+..JXzzzUuuuKnXnu
+.jIzzzUUuuKnXnXn
+.JXzzzuuuuKXnXUX
+JXUUzUUuuKznXUXU
+IzUzUUuuKzXXnzUz
+zzzuUuuKzXZnzUzu
+zzUUuuKKXZXznzUU
+zUUuuKKnZXZnzUzu
+UUuuKKnZXZUXUzuU
+uUuuKKZXXUXUzuUu
+uuuKKXXuUXnzuzuU
+uuuKKXZnunzuzuUu
+
+# A steep se edge coming in along dv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_b
+size 16 16
+frame base
+UuuKXZnznzUzuuuK
+UuuKZXXUzUUuUuui
+uuKZXuUzUUUUuui.
+uuKXZnuuzUUuKi..
+uuKZUzuuuUuKiii.
+uKZuXUuuUuKi.i..
+uKXzUUuuuKiii...
+uKXnzuUuui.i....
+KZUuUUuuuii.....
+KnXnuuuuii......
+KXnXuUuii.......
+KuXuUuKi........
+KzUzuKi.I.......
+KUUUUi..........
+KzuUKii.........
+KuUu.i..........
+
+# A steep se edge coming in along dv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............j
+..............JX
+.............jXz
+............jizz
+...........JXzzz
+...........jXUUz
+..........JXzUzu
+..........JIzzzU
+
+# A steep se edge coming in along dv over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_in_b
+size 16 16
+frame base
+..........JXzzzu
+..........JIzzzU
+.........JXzzzUU
+.........JXUzzUu
+.........JXzzzUu
+........jXzzzuuu
+........JXzzzUuu
+........jXzzzUUu
+.......JizzzUUuu
+.......JXzUzUUuu
+......JIUzzUUuuK
+......jXzzzuuuuK
+......jizzUUUuuK
+......JIzzzUUuuK
+......JXUUzUUuuK
+......JXzzUUUuuK
+
+# A steep se edge coming in along dv over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_low
+size 16 16
+frame base
+uuuKi...........
+uuui............
+UuuiI...........
+zuii............
+uui.............
+zK..............
+UiI.............
+zi..............
+u...............
+K...............
+i...............
+................
+i...............
+................
+................
+................
+
+# A steep se edge coming in along dv over a face one row high: its block's in_low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdv_s_in_low
+size 16 16
+frame base
+......JizzzUUuuK
+......JXzzUUUuuK
+......JizzUUUuuK
+......JXUzUuUuuK
+......jiUzUUUuuK
+......JXUzzUUuuK
+......JXzUzUUuuK
+......JizzzUUuuK
+......jXzzzUUuuK
+......jiUzUUUuuK
+.....jIzUzUUuuKK
+.....JXUzzUuuuKK
+.....JIzzzuUuuKK
+.....JiUzzUUuuKK
+.....JiUUUUUuuKK
+.....JizzzuUuuKK
+
+# A steep se edge coming in along dd over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_s_a
+size 16 16
+frame base
+......JizzzUUuuK
+.....JIzzzuUuuKX
+....JIzUzUuuuKnX
+....JXzzUUuuuKXn
+...JizzzuUuuKXnu
+..JIzzzUuuuKZnXn
+..JIzzUuUuuKXXUX
+.JiUzzUUuuKXXUXU
+.JizzzUUuuKZXzUz
+JIzUzUUuuKXXXUzu
+IzzzUUuuKKnZUzUU
+IzzzUuuuKKZUXUzu
+zzzUUuuKKZnXnzuU
+UzUUuuuKKXznzuUu
+UzzUUuuKKZnzUzuU
+UzUUUuuKKnzUUuUu
+
+# A steep se edge coming in along dd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_s_b
+size 16 16
+frame base
+zzzuuuuKXuUUUuuK
+zzzuUuuKZnzUUuui
+UzzUUuuKXzuUuui.
+zzzUUuuKzUzuKi..
+zzUUuuKZnuuUiii.
+zzuUuuKuuuUK.i..
+zzuUuuKzUUuii...
+zUuuuKZnKuKi....
+zUuuuKXXiui.I...
+UUuuKXZU.u......
+UuuKKZUziKi.....
+uuKKZXZK.i......
+uKKZXzUi.i......
+uKKXZnXi.i......
+KKXZnXU.........
+KXZnznU.........
+
+# A steep se edge coming in along dd over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_s_in_a
+size 16 16
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+...............J
+...............j
+..............JI
+..............jX
+..............JX
+..............JX
+
+# A steep se edge coming in along dd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_s_in_b
+size 16 16
+frame base
+..............JX
+..............jX
+..............JX
+..............JX
+.............JiU
+.............JXz
+.............JXU
+............JIzz
+............JIUU
+...........Jizzz
+..........jXzzzU
+.........JIUUzUU
+........JXUzzUUu
+........JXzzzuuu
+.......jiUzzUuuu
+......JXzzUUUuuK
+
+# A steep se edge coming in along dd over a face one row high: its block's low cell (see SLOPES). (tools/art/scarps.py)
+sprite scarp_earth_sevdd_s_low
+size 16 16
+frame base
+XZnUnzu.........
+ZnXUzuU.........
+nuXzUUu.........
+XuuUUuu.........
+uzUUuuK.........
+zUzuUui.........
+UzUUuui.........
+XUUUUK..........
+uzUUuiI.........
+zUzuKi..........
+UzuUi...........
+zuuK............
+uuKii...........
+UKii............
+Kii.............
+ii..............
