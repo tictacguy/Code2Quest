@@ -132,3 +132,50 @@ fn a_save_beyond_a_chest_that_cut_the_floor_loads_and_walks_out() {
         "the party walks from where it was saved to the up stairs"
     );
 }
+
+#[test]
+fn the_chest_that_cut_the_floor_moves_and_keeps_its_name() {
+    // Game seed 3, first floor: chest2 stood at (4, 5), where the corridor from the up stairs
+    // meets the room. It moves to the nearest cell of the room that cuts nothing.
+    let content = content();
+    let spec = content.map("archive_1").def.generator.as_ref().unwrap();
+    let f = generate(spec, "archive_1", floor_seed(3, "archive_1"), &content);
+    let ids: Vec<&str> = f.chests.iter().map(|c| c.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        ["archive_1:chest0", "archive_1:chest2", "archive_1:secret"]
+    );
+    let moved = f
+        .chests
+        .iter()
+        .find(|c| c.id == "archive_1:chest2")
+        .unwrap();
+    assert_eq!(moved.at, (4, 4));
+    assert!(f.chests.iter().all(|c| c.at != (4, 5)));
+}
+
+#[test]
+fn a_save_standing_where_a_chest_moved_loads_beside_it() {
+    let content = content();
+    let class = &content.classes[0];
+    let hero = Character::new(
+        "hero",
+        "Wren",
+        class,
+        class.hero_sprite(),
+        class.base,
+        &content,
+    );
+    let mut g = GameState::new(3, hero, &content);
+    g.map = "archive_1".into();
+    (g.x, g.y) = (4, 4);
+    let s = code2quest::app::Session::new(g, &content);
+    let at = (s.g.x, s.g.y);
+    assert_ne!(at, (4, 4), "not inside the chest");
+    assert!(s.field.walkable(at.0, at.1, &content, &s.g), "{at:?}");
+    assert_eq!(
+        (at.0 - 4).abs() + (at.1 - 4).abs(),
+        1,
+        "right beside it: {at:?}"
+    );
+}

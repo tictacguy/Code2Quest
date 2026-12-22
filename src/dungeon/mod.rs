@@ -280,11 +280,13 @@ fn try_generate(
     Some(f)
 }
 
-/// Take away every chest that cuts the floor: with the chests counted as walls (a chest
-/// blocks the way even once opened), all the floor must stay reachable from the up stairs,
-/// through the secret wall at most. Done last and without the dice, so the rooms, the
-/// corridors and every other chest are what the same seed always gave: an old save stands
-/// where it stood, and the chests it opened keep their names.
+/// Move every chest that cuts the floor: with the chests counted as walls (a chest blocks the
+/// way even once opened), all the floor must stay reachable from the up stairs, through the
+/// secret wall at most. A chest that cuts it goes to the nearest cell of its room that cuts
+/// nothing, keeping its name and what is inside; only if no room has such a cell does it go.
+/// Done last and without the dice, so the rooms, the corridors and every other chest are what
+/// the same seed always gave: an old save stands where it stood, and the chests it opened
+/// keep their names.
 fn clear_passages(f: &mut Floor) {
     loop {
         let cut = cut_off(f, &f.chests);
@@ -292,8 +294,8 @@ fn clear_passages(f: &mut Floor) {
             return;
         }
         // The first chest whose going opens floor that was cut off; if only two together
-        // shut the way, the last one in the rooms goes (never the secret room's, which sits
-        // apart) and the next round looks again.
+        // shut the way, the last one in the rooms (never the secret room's, which sits apart)
+        // and the next round looks again.
         let i = (0..f.chests.len())
             .find(|&i| {
                 let mut rest = f.chests.clone();
@@ -302,7 +304,52 @@ fn clear_passages(f: &mut Floor) {
             })
             .or_else(|| f.chests.iter().rposition(|c| !c.id.ends_with(":secret")))
             .unwrap_or(f.chests.len() - 1);
-        f.chests.remove(i);
+        let mut rest = f.chests.clone();
+        let chest = rest.remove(i);
+        let without = cut_off(f, &rest);
+        let from = chest.at;
+        let near = |r: &Room| {
+            let cx = from.0.clamp(r.x, r.x + r.w - 1);
+            let cy = from.1.clamp(r.y, r.y + r.h - 1);
+            (cx - from.0).abs() + (cy - from.1).abs()
+        };
+        // Its own room first (the nearest), then the others but the first, nearest first.
+        let mut rooms: Vec<Room> = f.rooms.iter().skip(1).copied().collect();
+        rooms.sort_by_key(|r| near(r));
+        let spot = rooms.iter().find_map(|r| {
+            let mut cells: Vec<(i32, i32)> = (r.y..r.y + r.h)
+                .flat_map(|y| (r.x..r.x + r.w).map(move |x| (x, y)))
+                .collect();
+            cells.sort_by_key(|&(x, y)| ((x - from.0).abs() + (y - from.1).abs(), y, x));
+            cells.into_iter().find(|&at| {
+                let free = f.cell(at.0, at.1) == Cell::Floor
+                    && at != f.up
+                    && at != f.down
+                    && !rest.iter().any(|c| c.at == at)
+                    && f.secret_wall
+                        .is_none_or(|(sx, sy)| (sx - at.0).abs() + (sy - at.1).abs() > 1);
+                free && {
+                    let mut moved = rest.clone();
+                    moved.push(GenChest {
+                        at,
+                        ..chest.clone()
+                    });
+                    cut_off(f, &moved) <= without
+                }
+            })
+        });
+        // Every round either opens floor or takes a chest away, so it ends.
+        match spot {
+            Some(at) => {
+                f.chests[i].at = at;
+                if cut_off(f, &f.chests) >= cut {
+                    f.chests.remove(i);
+                }
+            }
+            None => {
+                f.chests.remove(i);
+            }
+        }
     }
 }
 
