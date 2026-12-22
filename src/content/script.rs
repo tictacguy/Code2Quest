@@ -103,6 +103,24 @@ pub enum Action {
     /// `create:name`, `create:look`, `create:class`: the player makes that part of the hero
     /// now, over the scene (the class comes with its origin and talents).
     Create(String),
+    /// `appear:ysmay:30:21`: in a scene on the map, someone shows at this cell (a door, the
+    /// edge of the map), or out of it as soon as it is free.
+    Appear(String, i32, i32),
+    /// `walk:ysmay:30:12` or `walk:ysmay:front:2:1`: in a scene on the map, someone walks to
+    /// a cell; the scene goes on once everyone walking has got there.
+    Walk(String, Spot),
+}
+
+/// Where someone in a scene walks to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    At(i32, i32),
+    /// Counted from the hero: `ahead` cells the way they face, `side` cells to their right
+    /// (to their left if negative).
+    Front {
+        ahead: i32,
+        side: i32,
+    },
 }
 
 pub fn parse_cond(text: &str) -> Result<Cond, String> {
@@ -236,6 +254,28 @@ pub fn parse_action(text: &str) -> Result<Action, String> {
             arg(3)?.parse().map_err(|_| bad())?,
         ),
         "scene" => Action::Scene(arg(1)?),
+        "appear" if parts.len() == 4 => Action::Appear(
+            arg(1)?,
+            arg(2)?.parse().map_err(|_| bad())?,
+            arg(3)?.parse().map_err(|_| bad())?,
+        ),
+        "walk" if parts.get(2) == Some(&"front") && (4..=5).contains(&parts.len()) => Action::Walk(
+            arg(1)?,
+            Spot::Front {
+                ahead: arg(3)?.parse().map_err(|_| bad())?,
+                side: match parts.get(4) {
+                    Some(n) => n.trim_start_matches('+').parse().map_err(|_| bad())?,
+                    None => 0,
+                },
+            },
+        ),
+        "walk" if parts.len() == 4 => Action::Walk(
+            arg(1)?,
+            Spot::At(
+                arg(2)?.parse().map_err(|_| bad())?,
+                arg(3)?.parse().map_err(|_| bad())?,
+            ),
+        ),
         "rep" => Action::Reputation(arg(1)?.trim_start_matches('+').parse().map_err(|_| bad())?),
         "trust" => Action::Trust(
             arg(1)?,
