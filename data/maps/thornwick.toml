@@ -29,7 +29,7 @@ grid = '''
 &&&>>{>&&....XXXXXXX+..=.+.X^X...=..+...R..XXXXXXXXXXX////b/
 &&>>>>>&,..,.XXX(XXX...=....=....=......Λ..XXXXXXXXXXX/../g/
 &&&>{>>>>>====================...=......ΞΠ.XXXXXcXXXXX/..8JF
-&&&&&&&&..=...........g......::===....h.Φrm....,==..,...8JIE
+&&&&&&&&..=...........g......::===....h.Φrm....,==..,../8JIE
 &&g&&&&&&.=..........8JFFFFFFLMFFFFFFFR.ΣpqFFFFFLMFFFFFFFIHS
 &8J9DDDDDDKDDDDDDDDDDDGEEEEEELMEEEEEEEΨ..noEEEEELMEEEEEEEH./
 DDG&SSSSSS=SSSSSSSSSSS.SSSSSS::SSSSSSSΩβ..SSSS=S==5SSSSSS../
@@ -45,7 +45,7 @@ SS&&&.....=..,........XXXXXXX::XXXXXXXγvs.......=8J......../
 &&&&................#.:::::::YZ::::::::.,...======...UUUUUU/
 &&&2.....,......,...,,:::::::::::::::::======.<......V.T..V/
 &&&&...,...h,..XXXXX..::::::::::::e::::..............VT...V/
-DDDDDDDDDDD@xw.XX|XX===:::::::::::::::...g.........h.V..T.V/
+DDDDDDDDDDD@xw.XXAXX===:::::::::::::::...g.........h.V..T.V/
 SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 &&&&.........tuDKDDDDDDDDDDDDLMDDDDDDDDDkjSSSSSSSSSΓΔDDDDDDD
 &&&&&.,..4..4~S==SSSSSSSSSSSS::SSSSSSSSSS.XXXXXXXXX.SSSSSSSS
@@ -145,6 +145,7 @@ SSSSSSSSSSSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
 "z" = "scarp_earth_sw2hd_s_low_b"
 "{" = "fern"
 "|" = "cottage_slate"
+"A" = "cottage_slate_b"
 "}" = "field"
 "~" = "pond"
 "Γ" = "scarp_earth_sw2hh_s_low_a"
