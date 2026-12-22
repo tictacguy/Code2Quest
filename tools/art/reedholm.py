@@ -612,7 +612,7 @@ def boat_beached(side):
     for y in range(2, 13):
         for x in range(2, 30):
             u = (x - 2) / 27                                         # bow at u=0
-            half = 5.2 * math.sin(math.pi * min(1, u * 1.15 + 0.08)) ** 0.7
+            half = 5.2 * min(1.0, u / 0.5)                         # pointed bow, flat stern
             cy = 7
             if abs(y + 0.5 - cy) > half:
                 continue
@@ -626,6 +626,9 @@ def boat_beached(side):
                 if y > cy:
                     c = 'u'
             g[y][x] = c
+    for y in range(3, 12):                                           # the transom, square across the stern
+        if g[y][29] != '.':
+            g[y][29] = 'u'; g[y][28] = 'U' if g[y][28] != '.' else '.'
     for tx in (11, 20):                                              # thwarts
         for y in range(4, 11):
             if g[y][tx] in 'Un':
@@ -1337,6 +1340,238 @@ def half(g, side):
     return [row[:16] if side == 'l' else row[16:] for row in g]
 
 
+# ---- inside: the hall, the fishmonger, the shrine ---------------------------------------------
+
+def room_ink(g):
+    from rooms import ink as rink
+    return rink(g)
+
+
+def throne():
+    """The king's chair on its piece of the dais, 16x38: plain dark oak, a tall back with a carved top rail cut in a
+    shallow wave, arms, a teal cushion on the seat; no crown, nothing gilt. It stands on the dais."""
+    from rooms import box, rect
+    g = grid(16, 32)
+    for y in range(4, 22):                                            # the back
+        for x in range(3, 13):
+            c = 'U' if x < 11 else 'u'
+            if x == 3:
+                c = 'n'
+            g[y][x] = c
+    for x in range(3, 13):                                            # its top rail, a shallow wave
+        top = 3 - round(math.sin(math.pi * (x - 3) / 9))
+        for y in range(top, 5):
+            g[y][x] = 'n' if x < 11 else 'U'
+    for y in range(7, 19):                                            # the back's panel, inset
+        for x in range(5, 11):
+            g[y][x] = 'u' if x in (5, 10) or y in (7, 18) else 'U'
+    box(g, 2, 13, 21, 3, 6, top='n', front='U', side='u', lip='q')     # the seat and its front
+    rect(g, 4, 21, 11, 22, 'T'); rect(g, 4, 23, 11, 23, 't')            # the cushion
+    for ax in (1, 13):                                                # the arms
+        rect(g, ax, 17, ax + 1, 20, 'U'); rect(g, ax, 17, ax + 1, 17, 'n')
+    for lx in (2, 12):
+        rect(g, lx, 30, lx + 1, 31, 'u')
+    chair = room_ink(g)
+    # One tile holds one piece, so the throne brings its own piece of dais: it goes in the
+    # middle of dais_l and dais_r, its riser level with theirs, the chair's feet on the boards.
+    out = grid(16, 38)
+    for y, row in enumerate(dais('c')):
+        out[22 + y] = list(row)
+    for y in range(32):
+        for x in range(16):
+            if chair[y][x] != '.':
+                out[y][x] = chair[y][x]
+    return out
+
+
+def dais(part):
+    """A low dais of boards laid across, a floor, one row deep: lighter than the wainscot
+    behind it so the two do not run together, a lit front edge, the riser a step down; part
+    l c r, the ends lit or shaded."""
+    g = grid(16, 16)
+    for y in range(0, 11):
+        band = y // 3
+        for x in range(16):
+            if y % 3 == 2:
+                c = 'U'                                                 # the joint between boards
+            elif (x + band * 6) % 11 == 0:
+                c = 'U'                                                 # the boards' butt ends
+            else:
+                c = 'q' if band % 2 == 0 else 'n'
+            g[y][x] = c
+    for x in range(16):
+        g[11][x] = 'W'                                                  # the lit front edge
+        g[12][x] = 'n'
+        g[13][x] = 'U'
+        g[14][x] = 'u'
+        g[15][x] = 'K'
+    if part == 'l':
+        for y in range(15):
+            g[y][0] = 'W' if y <= 11 else 'n'
+    if part == 'r':
+        for y in range(15):
+            g[y][15] = 'u' if y <= 11 else 'K'
+    return g
+
+
+def council_table(part):
+    """The long council table, one tile per part (l c r), dark oak: its top in long boards
+    seen from above, a lit front edge, an apron under it; legs at the two ends only."""
+    from rooms import box, rect
+    g = grid(16, 16)
+    x0 = 1 if part == 'l' else 0
+    x1 = 14 if part == 'r' else 15
+    box(g, x0, x1, 2, 7, 3, top='U', front='u', side='u', lip='n')
+    for y in range(2, 8):                                              # the long boards' joints
+        if y in (4, 6):
+            for x in range(x0, x1 + 1):
+                if g[y][x] == 'U':
+                    g[y][x] = 'u' if (x + y) % 9 else 'U'
+    for x in range(x0, x1 + 1):
+        g[2][x] = 'n'
+    if part in ('l', 'r'):
+        lx = 2 if part == 'l' else 12
+        rect(g, lx, 12, lx + 1, 15, 'u'); rect(g, lx, 12, lx, 15, 'U')
+    if part == 'c':                                                    # papers and a candle on it
+        rect(g, 4, 4, 8, 6, 'W'); rect(g, 5, 5, 7, 5, 'x')
+        put(g, 11, 3, 'L'); put(g, 11, 4, 'W'); put(g, 11, 5, 'w')
+    from rooms import ink as rink
+    g = rink(g)
+    # Where two parts meet, the outline would cut across the table: carry the column inside
+    # on to the edge instead, so the top's ink line and the boards run on into the next part.
+    joins = {'l': (15,), 'c': (0, 15), 'r': (0,)}[part]
+    for x in joins:
+        inner = 14 if x == 15 else 1
+        for y in range(16):
+            g[y][x] = g[y][inner]
+    return g
+
+
+def banner_lake(b=False):
+    """A plain banner of the lake on the wall, 16x24, an overlay hung across the line between
+    the rows: cloth from a rod, a band of the lake's teal with a pale wave line across it; b
+    has three bands of blue-grey instead. Its foot cut in a shallow point."""
+    g = grid(16, 24)
+    for x in range(2, 14):
+        put(g, x, 3, 'U'); put(g, x, 2, 'n')
+    put(g, 1, 2, 'U'); put(g, 14, 2, 'U')
+    for y in range(4, 20):
+        for x in range(3, 13):
+            if y > 16 and abs(x + 0.5 - 8) < (y - 16) * 1.6 - 0.5:
+                continue                                               # the cut foot
+            c = 't' if not b else ('Q' if (y - 4) // 4 % 2 else 'V')
+            if x == 3:
+                c = 'T' if not b else 'V'
+            if x == 12:
+                c = 'a' if not b else 'Q'
+            g[y][x] = c
+    if not b:
+        for x in range(4, 12):                                         # the wave line
+            put(g, x, 11 + round(math.sin(x * 1.1)), 'D')
+    return room_ink(g)
+
+
+def fish_counter(side):
+    """The fishmonger's counter, one tile per side: a counter of boards like counter_l/r, a slab
+    of pale stone on its top where the fish lie; the r end has a hanging scale."""
+    from rooms import box, rect
+    g = grid(16, 16)
+    x0 = 1 if side == 'l' else 0
+    x1 = 15 if side == 'l' else 14
+    box(g, x0, x1, 4, 5, 7, top='2', front='U', side='u', lip='3')
+    for y in range(9, 16):
+        for x in range(x0, x1 + 1):
+            if (x - x0) % 5 == 4 and g[y][x] == 'U':
+                g[y][x] = 'u'
+    if side == 'l':
+        draw_fish(g, 2, 3)
+    else:
+        for y in range(0, 5):                                          # the scale on its post
+            put(g, 9, y, '2')
+        rect(g, 5, 1, 13, 1, '3')
+        for px in (5, 12):
+            put(g, px, 2, '3'); put(g, px - 1, 3, 'y'); put(g, px, 3, 'Y'); put(g, px + 1, 3, 'y')
+    g = room_ink(g)
+    edge = 15 if side == 'l' else 0
+    for y in range(16):
+        if g[y][edge] == 'm':
+            g[y][edge] = '.'
+    return g
+
+
+def shrine_floor_water(phase=0):
+    """The drowned shrine's floor, 64x64, three frames: worn flags under a hand of still water,
+    their joints dim, a few rings spreading slowly from drips, glints drifting. Walked on."""
+    g = grid(64, 64)
+    for y in range(64):
+        for x in range(64):
+            fx, fy = (x + (8 if (y // 16) % 2 else 0)) // 16, y // 16
+            if y % 16 == 0 or (x + (8 if (y // 16) % 2 else 0)) % 16 == 0:
+                c = 'a'
+            else:
+                v = speck(fx % 4, fy, 51)                              # a flag a shade lighter: dithered
+                c = 'A' if v > 0.55 and (x + y) % 2 == 0 and speck(x, y, 56) > 0.5 else 't'
+                if speck(x, y, 55) > 0.985:
+                    c = 'T'
+            g[y][x] = c
+    for cx, cy, lag in ((19, 21, 0), (46, 45, 1), (50, 12, 2)):      # drips, each in its own beat
+        r = 1.5 + ((phase + lag) % 3) * 2.2
+        for ang in range(0, 360, 12):
+            x = round(cx + r * math.cos(math.radians(ang)) * 1.3)
+            y = round(cy + r * math.sin(math.radians(ang)) * 0.8)
+            put(g, x, y, 'd')
+    for gx, gy in ((7, 38), (31, 7), (38, 57)):                       # glints drifting east
+        put(g, gx + phase, gy, 'D'); put(g, gx + phase + 1, gy, 'd')
+    return g
+
+
+def shrine_wall_waterline():
+    """The shrine's wall where the water stands, a face like dwall_wet_face: courses of dark
+    stone, a pale tide mark at half height, below it the stone darker and green with weed."""
+    g = grid(16, 16)
+    for y in range(16):
+        for x in range(16):
+            off = 4 if (y // 5) % 2 else 0
+            if y % 5 == 4:
+                c = 'K'
+            elif (x + off) % 11 == 10:
+                c = 'K'
+            else:
+                c = '4' if y % 5 == 0 else ('3' if y % 5 < 3 else '2')
+            if y >= 9 and c != 'K':
+                c = '2' if c in '43' else '1'
+                if speck(x, y, 52) > 0.62:
+                    c = 'i'
+            g[y][x] = c
+    for x in range(16):                                                # the tide mark
+        g[8][x] = 'D' if x % 4 else 'd'
+    for y in range(14, 16):                                            # the water at its foot
+        for x in range(16):
+            g[y][x] = 'A' if (x + y) % 4 else 'd'
+    return g
+
+
+def shrine_altar():
+    """The altar in the drowned shrine, 32x24: a low block of pale stone, its top seen from above
+    with three round hollows cut in a row, weed at its foot where the water stands. Two tiles."""
+    from rooms import box
+    g = grid(32, 24)
+    box(g, 2, 29, 6, 8, 8, top='4', front='3', side='2', lip='5')
+    for hx in (8, 16, 24):                                             # the three hollows
+        for y in range(7, 13):
+            for x in range(hx - 3, hx + 3):
+                d = math.hypot((x + 0.5 - hx) / 3, (y + 0.5 - 10) / 2.2)
+                if d < 1:                                              # still water in each
+                    g[y][x] = 'a' if y < 9 else ('t' if y < 11 else 'T')
+                elif d < 1.3:
+                    g[y][x] = '2' if y < 10 else '5'
+    for y in range(18, 22):
+        for x in range(2, 30):
+            if speck(x, y, 53) > 0.55:
+                g[y][x] = 'i' if speck(x, y, 54) > 0.5 else 'I'
+    return room_ink(g)
+
+
 def sprites():
     def one(name, frames, what):
         g = frames[0][1]
@@ -1412,6 +1647,18 @@ def sprites():
     st = fish_stall()
     out.append(one('fish_stall_l', base(half(st, 'l')), 'A fish stall, its west half.'))
     out.append(one('fish_stall_r', base(half(st, 'r')), 'A fish stall, its east half.'))
+    out.append(one('throne', base(throne()), "The king's chair, plain dark oak with a teal cushion."))
+    for pt in 'lcr':
+        out.append(one(f'dais_{pt}', base(dais(pt)), f'A low dais of dark boards, its {pt} part.'))
+        out.append(one(f'council_table_{pt}', base(council_table(pt)), f'The long council table, its {pt} part.'))
+    out.append(one('banner_lake', base(banner_lake()), 'A plain banner of the lake on the wall: teal, a pale wave across it.'))
+    out.append(one('banner_lake_b', base(banner_lake(True)), 'A plain banner on the wall: three bands of blue-grey.'))
+    out.append(one('fish_counter_l', base(fish_counter('l')), "The fishmonger's counter, its west end, fish on the stone."))
+    out.append(one('fish_counter_r', base(fish_counter('r')), "The fishmonger's counter, its east end, a hanging scale."))
+    out.append(one('shrine_floor_water', [(f'f{k}', shrine_floor_water(k)) for k in range(3)],
+                   "The drowned shrine's floor under a hand of water, three frames."))
+    out.append(one('shrine_wall_waterline', base(shrine_wall_waterline()), "The drowned shrine's wall, the water at half height."))
+    out.append(one('shrine_altar', base(shrine_altar()), 'The altar in the drowned shrine, three hollows in its top: two tiles.'))
     return out
 
 

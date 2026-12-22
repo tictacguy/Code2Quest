@@ -4659,7 +4659,7 @@ id = "pier_plaque"
 sprite = "pier_plaque"
 walk = false
 encounter = 0
-glyph = """
+glyph = "!"
 color = "bronze"
 tall = true
 layer = "object"
@@ -4670,7 +4670,7 @@ id = "pier_plaque_tip"
 sprite = "pier_plaque_tip"
 walk = false
 encounter = 0
-glyph = """
+glyph = "!"
 color = "bronze"
 layer = "object"
 shadow = false
@@ -4800,6 +4800,250 @@ color = "rune"
 tall = true
 layer = "object"
 wall_shadow = true
+
+[[tile]]
+id = "reeds_dense_b"
+sprite = "reeds_dense_b"
+walk = false
+encounter = 0
+glyph = ";"
+color = "grass"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "boat_beached_l"
+sprite = "boat_beached_l"
+walk = false
+encounter = 0
+glyph = "b"
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "boat_beached_r"
+sprite = "boat_beached_r"
+walk = false
+encounter = 0
+glyph = "b"
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "net_rack"
+sprite = "net_rack"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "drying_rack"
+sprite = "drying_rack"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "fish_basket"
+sprite = "fish_basket"
+walk = false
+encounter = 0
+glyph = "o"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "lakebed"
+sprite = "lakebed"
+walk = true
+encounter = 0
+glyph = "."
+color = "tan"
+layer = "ground"
+priority = 2
+blend = true
+edge = "z"
+
+[[tile]]
+id = "cobble_flooded"
+sprite = "cobble_flooded"
+walk = true
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "ground"
+priority = 3
+blend = true
+edge = "a"
+
+[[tile]]
+id = "keep_wall_h_b"
+sprite = "keep_wall_h_b"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "keep_wall_v"
+sprite = "keep_wall_v"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "throne"
+sprite = "throne"
+walk = false
+encounter = 0
+glyph = "h"
+color = "oak"
+tall = true
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "dais_l"
+sprite = "dais_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "floor"
+
+[[tile]]
+id = "dais_c"
+sprite = "dais_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "floor"
+
+[[tile]]
+id = "dais_r"
+sprite = "dais_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "floor"
+
+[[tile]]
+id = "council_table_l"
+sprite = "council_table_l"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "council_table_c"
+sprite = "council_table_c"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "council_table_r"
+sprite = "council_table_r"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "banner_lake"
+sprite = "banner_lake"
+walk = false
+encounter = 0
+glyph = "#"
+color = "rune"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "banner_lake_b"
+sprite = "banner_lake_b"
+walk = false
+encounter = 0
+glyph = "#"
+color = "night"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "fish_counter_l"
+sprite = "fish_counter_l"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "fish_counter_r"
+sprite = "fish_counter_r"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+counter = true
+layer = "object"
+
+[[tile]]
+id = "shrine_floor_water"
+sprite = "shrine_floor_water"
+walk = true
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "ground"
+
+[[tile]]
+id = "shrine_wall_waterline"
+sprite = "shrine_wall_waterline"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+tall = true
+layer = "ground"
+
+[[tile]]
+id = "shrine_altar"
+sprite = "shrine_altar"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-4"
+layer = "object"
 
 [anim.rune_stone_a]
 night = ["n0", "n1"]

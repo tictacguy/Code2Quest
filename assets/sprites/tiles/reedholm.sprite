@@ -594,18 +594,18 @@ sprite boat_beached_l
 size 32 16
 frame base
 ................................
-........mmmmmmmmm...............
-.....mmmNNNNNNNNNmmm............
-...mmNNNNNNNNNNNNNNNm...........
-..mNNNNNuUUqnUuUUNNNNmm.........
-.mNNNUUUuUUqnUuUUUUUNNNm........
-.mNUUUXXXXXXXXXUUUUUuNNNm.......
-.mMnnnnnunnqnnuXXXXXZZZZm.......
-.muuunnnunnqnnunnnnnuuum........
-..muuuuuunnqnnunnuuuumm.........
-...mmuuuuuuuuuuuuuuum...........
-.....mmmuuuuuuuuummm............
-........mmmmmmmmm...............
+..............mmmmmmmmmmmmmmmm..
+............mmNNNNNNNNNNNNNNNNm.
+.........mmmNNNNNNNNNNNNNNNNUum.
+......mmmNNNNNuUUUUUuUUUUUuUUum.
+....mmNNNNNNUUuUUUUUuUUUUUuUUum.
+...mNNXXXXXXXXXUUUUUuUUUUUuUUum.
+...mMMMMMnnqnnuXXXXXZZZZnnunUum.
+....mmuuuuuunnunnnnnunnnnnunUum.
+......mmmuuuuuunnnnnunnnnnunUum.
+.........mmmuuuuuuuuuuuuuuuuUum.
+............mmuuuuuuuuuuuuuuUum.
+..............mmmmmmmmmmmmmmmm..
 ................................
 ....e.e.e.e.e.e.e.e.e.e.e.e.e...
 ................................
@@ -615,18 +615,18 @@ sprite boat_beached_r
 size 32 16
 frame base
 ................................
-...............mmmmmmmmm........
-............mmmNNNNNNNNNmmm.....
-...........mNNNNNNNNNNNNNNNmm...
-.........mmNNNNUUuUnqUUuNNNNNm..
-........mNNNUUUUUuUnqUUuUUUNNNm.
-.......mNNNuUUUUUXXXXXXXXXUUUNm.
-.......mZZZZXXXXXunnqnnunnnnnMm.
-........muuunnnnnunnqnnunnnuuum.
-.........mmuuuunnunnqnnuuuuuum..
-...........muuuuuuuuuuuuuuumm...
-............mmmuuuuuuuuummm.....
-...............mmmmmmmmm........
+..mmmmmmmmmmmmmmmm..............
+.mNNNNNNNNNNNNNNNNmm............
+.muUNNNNNNNNNNNNNNNNmmm.........
+.muUUuUUUUUuUUUUUuNNNNNmmm......
+.muUUuUUUUUuUUUUUuUUNNNNNNmm....
+.muUUuUUUUUuUUUUUXXXXXXXXXNNm...
+.muUnunnZZZZXXXXXunnqnnMMMMMm...
+.muUnunnnnnunnnnnunnuuuuuumm....
+.muUnunnnnnunnnnnuuuuuummm......
+.muUuuuuuuuuuuuuuuuummm.........
+.muUuuuuuuuuuuuuuumm............
+..mmmmmmmmmmmmmmmm..............
 ................................
 ...e.e.e.e.e.e.e.e.e.e.e.e.e....
 ................................
@@ -2767,3 +2767,521 @@ UUUUuUUUUuUUUnUm
 UUUUuUUUUuUUUnUm
 mmmmmmmmmmmuunUm
 ..........muumm.
+
+# The king's chair, plain dark oak with a teal cushion. From tools/art/reedholm.py.
+sprite throne
+size 16 38
+frame base
+................
+.....mmmmmm.....
+...mmnnnnnnmm...
+..mnnnnnnnnUUm..
+..mnnnnnnnnUUm..
+..mnUUUUUUUuum..
+..mnUUUUUUUuum..
+..mnUuuuuuuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+..mnUuUUUUuuum..
+.mmnUuUUUUuuumm.
+mnnnUuUUUUuuunnm
+mUUnUuuuuuuuuUUm
+mUUnUUUUUUUuuUUm
+mUUnUUUUUUUuuUUm
+.mnnTTTTTTTTnnm.
+UmnnTTTTTTTTnnmq
+Umqqttttttttnnmq
+UmUUUUUUUUUUuumU
+nmUUUUUUUUUUuumn
+nmUUUUUUUUUUuumn
+UmUUUUUUUUUUuumU
+qmUUUUUUUUUUuumq
+qmUUUUUUUUUUuumq
+UmuummmmmmmmuumU
+nmuumnnnnnnmuumU
+nnnnUnnnnnnnnnnU
+WWWWWWWWWWWWWWWW
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# A low dais of dark boards, its l part. From tools/art/reedholm.py.
+sprite dais_l
+size 16 16
+frame base
+WqqqqqqqqqqUqqqq
+WqqqqqqqqqqUqqqq
+WUUUUUUUUUUUUUUU
+WnnnnUnnnnnnnnnn
+WnnnnUnnnnnnnnnn
+WUUUUUUUUUUUUUUU
+WqqqqqqqqqUqqqqq
+WqqqqqqqqqUqqqqq
+WUUUUUUUUUUUUUUU
+WnnnUnnnnnnnnnnU
+WnnnUnnnnnnnnnnU
+WWWWWWWWWWWWWWWW
+nnnnnnnnnnnnnnnn
+nUUUUUUUUUUUUUUU
+nuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# The long council table, its l part. From tools/art/reedholm.py.
+sprite council_table_l
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+muuuuUuuuuuuuuUU
+mUUUUUUUUUUUUUUU
+muuUuuuuuuuuUuuu
+mUUUUUUUUUUUUUUU
+mnnnnnnnnnnnnnUU
+muuuuuuuuuuuuuuu
+muuuuuuuuuuuuuuu
+muuuuuuuuuuuuuuu
+.mUummmmmmmmmmmm
+.mUum...........
+.mUum...........
+.mUum...........
+
+# A low dais of dark boards, its c part. From tools/art/reedholm.py.
+sprite dais_c
+size 16 16
+frame base
+UqqqqqqqqqqUqqqq
+UqqqqqqqqqqUqqqq
+UUUUUUUUUUUUUUUU
+nnnnnUnnnnnnnnnn
+nnnnnUnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+qqqqqqqqqqUqqqqq
+qqqqqqqqqqUqqqqq
+UUUUUUUUUUUUUUUU
+nnnnUnnnnnnnnnnU
+nnnnUnnnnnnnnnnU
+WWWWWWWWWWWWWWWW
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+KKKKKKKKKKKKKKKK
+
+# The long council table, its c part. From tools/art/reedholm.py.
+sprite council_table_c
+size 16 16
+frame base
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUULUUUU
+uuuuWWWWWuuWuuUU
+UUUUWxxxWUUwUUUU
+uuuUWWWWWuuuUuuu
+UUUUUUUUUUUUUUUU
+nnnnnnnnnnnnnnUU
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+................
+................
+
+# A low dais of dark boards, its r part. From tools/art/reedholm.py.
+sprite dais_r
+size 16 16
+frame base
+UqqqqqqqqqqUqqqu
+UqqqqqqqqqqUqqqu
+UUUUUUUUUUUUUUUu
+nnnnnUnnnnnnnnnu
+nnnnnUnnnnnnnnnu
+UUUUUUUUUUUUUUUu
+qqqqqqqqqqUqqqqu
+qqqqqqqqqqUqqqqu
+UUUUUUUUUUUUUUUu
+nnnnUnnnnnnnnnnu
+nnnnUnnnnnnnnnnu
+WWWWWWWWWWWWWWWu
+nnnnnnnnnnnnnnnK
+UUUUUUUUUUUUUUUK
+uuuuuuuuuuuuuuuK
+KKKKKKKKKKKKKKKK
+
+# The long council table, its r part. From tools/art/reedholm.py.
+sprite council_table_r
+size 16 16
+frame base
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+uuuuuUuuuuuuuuUm
+UUUUUUUUUUUUUUUm
+uuuUuuuuuuuuUuum
+UUUUUUUUUUUUUUUm
+nnnnnnnnnnnnnUUm
+uuuuuuuuuuuuuuum
+uuuuuuuuuuuuuuum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmUum.
+...........mUum.
+...........mUum.
+...........mUum.
+
+# A plain banner of the lake on the wall: teal, a pale wave across it. From tools/art/reedholm.py.
+sprite banner_lake
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmmm.
+mUnnnnnnnnnnnnUm
+.mUUUUUUUUUUUUm.
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTDDttttDtam..
+..mTttDttDtDam..
+..mTtttDDtttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTttttttttam..
+..mTtttmmtttam..
+..mTtmm..mmtam..
+..mTm......mam..
+...m........m...
+................
+................
+................
+
+# A plain banner on the wall: three bands of blue-grey. From tools/art/reedholm.py.
+sprite banner_lake_b
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmmm.
+mUnnnnnnnnnnnnUm
+.mUUUUUUUUUUUUm.
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVQQQQQQQQQm..
+..mVQQQQQQQQQm..
+..mVQQQQQQQQQm..
+..mVQQQQQQQQQm..
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVVVVVVVVVQm..
+..mVQQQQQQQQQm..
+..mVQQQmmQQQQm..
+..mVQmm..mmQQm..
+..mVm......mQm..
+...m........m...
+................
+................
+................
+
+# The fishmonger's counter, its west end, fish on the stone. From tools/art/reedholm.py.
+sprite fish_counter_l
+size 16 16
+frame base
+................
+................
+.....mmmm.......
+.mmmm3444mmmmmm.
+m222345554323222
+m223K5555544D322
+m2223DDDD4323222
+m222233332222222
+m333333333333322
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+mUUUUuUUUUuUUUuu
+
+# The fishmonger's counter, its east end, a hanging scale. From tools/art/reedholm.py.
+sprite fish_counter_r
+size 16 16
+frame base
+.....mmmm2mmmm..
+....m333333333m.
+....m3mmm2mm3m..
+.mmmyYymm2myYym.
+222222222222222m
+222222222222222m
+222222222222222m
+222222222222222m
+333333333333322m
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+UUUUuUUUUuUUUuum
+
+# The drowned shrine's floor under a hand of water, three frames. From tools/art/reedholm.py.
+sprite shrine_floor_water
+size 64 64
+frame f0
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attttAtAtAtAtAtAattTtttTtttttttAatttttttttttttttattttttttttttttt
+atttAtttttttttttatttAtttAtttAtAtatttttttttttttttattttttttttttttt
+attAtAttTttttttAattAtAtttttAtttAatttttttttttttttattttttttttttttt
+atttAtttttttAtttatAtAtAtAtttAtttatTtttttttttttttattttttttttttttt
+aAtAtttttAtAtAtAaAtAtAtAtttAtttAatttttttttttttttattttttttttttttt
+atAtAtttttAtttttatAtttttAtttttAtatttttttttttttttaTttttTttttttttt
+attttAttttttttttaAtAtAtttAtTtAtDdttttttTtttTttttadtdtttttttttttt
+atttAtttAtttttAtatTtttAtttttAtttattttttttttttddtdtttdtddtttttttt
+aAtttAtttAtAtttAattAtAtttAtAtAtAattttTttttttdtttattttttTdttttttt
+atAtttAtttAtAtAtatttAtttttAtttAtattttttttTtdttttattttttttdtttttt
+attAtttttAtAtttAaAtttttttttttAttatttttttttdtTtttatttttttttdttttt
+atttttAtttAtAtAtatttttttAtAtttAtatttttttttdtttttatttttttttdttttt
+attAtAtAtttAttttaAttTAtttAtAtttAatttttttttdtttttatttttttttdttttT
+atAtttAtAtAtttAtatAtttttAtAtAtttattttttttttdttttatTttttttdtttttt
+attttttttAtAtAttaAtAtttttAtAtAtAattTttttttttdtttatttttttdttttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddadaaadaddaaaaaaaa
+ttttttttattAtttAtAtttAtAatTtttttttttttttattttttttdtdttttattttttt
+ttttttttaTAtttAtAtAtttttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtAtAtAtAttttatttttttttttttttattTttttttttttttattttttt
+ttttttttatAtttttAdddddAtatttttttTtttttttattttttttttttttTattttttt
+ttttTtttattAtAtAtdtAtdtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatAttttttdddddttatttttttttttttttatttttTtttttttttattttttt
+ttttttttaAtttttttAtttttAatttttttttttttttattTttttttttttttattttttt
+ttttttttatttAtttttttAtttatttttttttttttttatttTtttttttttttattttttt
+ttttttttattttAtttAtttAtAatttttttttttttttaTttttttttttttttattttttt
+ttttttttatAtttAtAtttAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttAtttttttAatttttttttttttttatttttttttttttttattTtttt
+ttTtttttatAtAtAtttAtttAtattttttttttttTttatttttttttttttttattttttt
+ttttttttattttAtAtAtAtttAatttttttttttttttatttttttttttttttattttttt
+ttTttTttatAtAtAtttAtttAtatttttttttttttttatttttttttttttttattttttt
+ttttttttattttAtAttttttttatttttttttttttttatttttTtttttttttattttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attAtAtAtAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atttAtAtAtAttTAtatttttttttttttttatttttttttttttttattttttttttttttt
+attAtAtttAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atAtAtttAtAtttttatttttttttttttttatttttttttttttttattttttttttttttt
+aTtAttttttttttttatttttttttttttttaTttttttttttttttattttttttttttttt
+atttttADdtttAtttatttttttttttttttatttttttttttttttattttttttttttttt
+aAtttAtAtAtttttAatttttttttttttttatttttttttttttttattttttttttttttt
+atttttttttAtttAtatttttttttttttttatttttttttttttttattttttttttttttt
+attttttAtTttttttatttTtttttttttttatttttttttttttttatttTttTtttttttt
+atttAtAtAtttAtAtatttttttttttttttatttttttttttddtddttttttttttttttt
+attAtttAtttttAttatttttttttttttttatttttttttddttttaddttttttTtttttt
+atATAtAtttttAtttatttttttttttttttattttttttddtttttatddtttttttttttt
+attAtttttAtttAttatttttttttttttttattttttttdtttttTattdtttttttttttt
+atAtttAtAtttttAtatttttttttttttttattttttttddtttttatddtttttttttttt
+aAtttttttAttTAttatttttttttttttttatttttttttddttttaddttttttttttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaddaddaaaaaaaaaaaaaaa
+ttttttttattAtttAtttttttAatttttttttttttttattTttttttttttttattttttt
+ttttttttatTtttAtttttAtAtattttttTttttttttatttttttttttttttattttttt
+ttttttttaATAtAtttttAtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatttttttAtAtAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtttttATAttttttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttTtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtAtttttttAtAttatttttttttttttttatttttttttttTtttattttttt
+ttttttttatttAtttttAtATttatttttttttttttttattttttTttttttttattttttt
+ttttttttaATAtAtttAtAtttAatttttttttttttDdatttttttttttttttattttttt
+ttttttttatAtttAtAtttAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattttttAtttTtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtttAtttttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttttAtttAttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttttTtatttttttttttttttatttttttttttTtttattttttt
+ttttttttattttAtttttAttttatttttttttttttttatttttttttttttttattttttt
+frame f1
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attttAtAtAtAtAtAattTtttTtttttttAatttttttttttttttattttttttttttttt
+atttAtttttttttttatttAtttAtttAtAtatttttttttttttttattttttttttttttt
+attAtAttTttttttAattAtAtttttAtttAatttttttttttttttattttttttttttttt
+atttAtttttttAtttatAtAtAtAtttAtttatTtttttttttttttattttttttttttttt
+aAtAtttttAtAtAtAaAtAtAtAtttAtttAatttttttttttttttattttttttttttttt
+atAtAtttttAtttttatAtttttAtttttAtatttttttttttttttaTttttTttttttttt
+attttAttttttttttaAtAtAtttAtTtAttDdtttttTtttTttttattttttttttttttt
+atttAtttAtttttAtatTtttAtttttAtttatttttttttttttttattttttttttttttt
+aAtttAtttAtAtttAattAtAtttAtAtAtAattttTttttttttttattttttTtttttttt
+atAtttAtttAtAtAtatttAtttttAtttAtattttttttTttttttattttttttttttttt
+attAtttttAtAtttAaAtttttttttttAttatttttttttttTtttdddddttttttttttt
+atttttAtttAtAtAtatttttttAtAtttAtatttttttttttttttdtttdttttttttttt
+attAtAtAtttAttttaAttTAtttAtAtttAatttttttttttttttdddddttttttttttT
+atAtttAtAtAtttAtatAtttttAtAtAtttatttttttttttttttatTttttttttttttt
+attttttttAtAtAttaAtAtttttAtAtAtAattTttttttttttttattttttttttttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ttttttttattAtttAtAtttAtAatTtttttttttttttatttttttttttttttattttttt
+ttttttttaTAtttAtAddtddttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtAtddAtAttddatttttttttttttttattTttttttttttttattttttt
+ttttttttatAtttddAtttttAddtttttttTtttttttattttttttttttttTattttttt
+ttttTtttattAtAdAtAtAtttAdtttttttttttttttatttttttttttttttattttttt
+ttttttttatAtttddtttttttddtttttttttttttttatttttTtttttttttattttttt
+ttttttttaAtttttddAttttddatttttttttttttttattTttttttttttttattttttt
+ttttttttatttAttttddtddttatttttttttttttttatttTtttttttttttattttttt
+ttttttttattttAtttAtttAtAatttttttttttttttaTttttttttttttttattttttt
+ttttttttatAtttAtAtttAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttAtttttttAatttttttttttttttatttttttttttttttattTtttt
+ttTtttttatAtAtAtttAtttAtattttttttttttTttatttttttttttttttattttttt
+ttttttttattttAtAtAtAtttAatttttttttttttttatttttttttttttttattttttt
+ttTttTttatAtAtAtttAtttAtatttttttttttttttatttttttttttttttattttttt
+ttttttttattttAtAttttttttatttttttttttttttatttttTtttttttttattttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attAtAtAtAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atttAtAtAtAttTAtatttttttttttttttatttttttttttttttattttttttttttttt
+attAtAtttAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atAtAtttAtAtttttatttttttttttttttatttttttttttttttattttttttttttttt
+aTtAttttttttttttatttttttttttttttaTttttttttttttttattttttttttttttt
+atttttAtDdttAtttatttttttttttttttatttttttttttttttattttttttttttttt
+aAtttAtAtAtttttAatttttttttttttttatttttttttttttttattttttttttttttt
+atttttttttAtttAtatttttttttttttttattttttttttttdtdattttttttttttttt
+attttttAtTttttttatttTtttttttttttattttttttddtdtttdtddTttTtttttttt
+atttAtAtAtttAtAtatttttttttttttttatttttttdtttTtttatttdttttttttttt
+attAtttAtttttAttatttttttttttttttattttttdttttttttattttdtttTtttttt
+atATAtAtttttAtttatttttttttttttttatttttdtttttttttatttttdttttttttt
+attAtttttAtttAttatttttttttttttttatttttdttTtttttTatttttdttttttttt
+atAtttAtAtttttAtatttttttttttttttatttttdtttttttttatttttdttttttttt
+aAtttttttAttTAttatttttttttttttttattttttdttttttttattttdtttttttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaadaaaaaaaaaaadaaaaaaaaaaa
+ttttttttattAtttAtttttttAatttttttttttttttaddTdtttdtddttttattttttt
+ttttttttatTtttAtttttAtAtattttttTttttttttattttdtdttttttttattttttt
+ttttttttaATAtAtttttAtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatttttttAtAtAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtttttATAttttttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttTtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtAtttttttAtAttatttttttttttttttatttttttttttTtttattttttt
+ttttttttatttAtttttAtATttatttttttttttttttattttttTttttttttattttttt
+ttttttttaATAtAtttAtAtttAattttttttttttttDdtttttttttttttttattttttt
+ttttttttatAtttAtAtttAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattttttAtttTtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtttAtttttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttttAtttAttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttttTtatttttttttttttttatttttttttttTtttattttttt
+ttttttttattttAtttttAttttatttttttttttttttatttttttttttttttattttttt
+frame f2
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attttAtAtAtAtAtAattTtttTtttttttAatttttttttttttttattttttttttttttt
+atttAtttttttttttatttAtttAtttAtAtatttttttttttttttattttttttttttttt
+attAtAttTttttttAattAtAtttttAtttAatttttttttttttttattttttttttttttt
+atttAtttttttAtttatAtAtAtAtttAtttatTtttttttttttttattttttttttttttt
+aAtAtttttAtAtAtAaAtAtAtAtttAtttAatttttttttttttttattttttttttttttt
+atAtAtttttAtttttatAtttttAtttttAtatttttttttttttttaTttttTttttttttt
+attttAttttttttttaAtAtAtttAtTtAttaDdttttTtttTttttattttttttttttttt
+atttAtttAtttttAtatTtttAtttttAtttatttttttttttttttattttttttttttttt
+aAtttAtttAtAtttAattAtAtttAtAtAtAattttTttttttttttddtddttTtttttttt
+atAtttAtttAtAtAtatttAtttttAtttAtattttttttTttttddattttddttttttttt
+attAtttttAtAtttAaAtttttttttttAttatttttttttttTddtatttttddtttttttt
+atttttAtttAtAtAtatttttttAtAtttAtattttttttttttdttattttttdtttttttt
+attAtAtAtttAttttaAttTAtttAtAtttAattttttttttttddtatttttddtttttttT
+atAtttAtAtAtttAtatAtttttAtAtAtttatttttttttttttddatTttddttttttttt
+attttttttAtAtAttaAtAtttttAtAtAtAattTttttttttttttddtddttttttttttt
+aaaaaaaaaaaaaaaaaadadaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ttttttttattAttddtdtttdtddtTtttttttttttttatttttttttttttttattttttt
+ttttttttaTAttdAtAtAtttttadttttttttttttttatttttttttttttttattttttt
+ttttttttattAdAtAtAtAttttatdtttttttttttttattTttttttttttttattttttt
+ttttttttatAdttttAtttttAtattdttttTtttttttattttttttttttttTattttttt
+ttttTtttattdtAtAtAtAtttAattdttttttttttttatttttttttttttttattttttt
+ttttttttatAdttttttttttttattdttttttttttttatttttTtttttttttattttttt
+ttttttttaAttdttttAtttttAatdtttttttttttttattTttttttttttttattttttt
+ttttttttatttAdttttttAtttadttttttttttttttatttTtttttttttttattttttt
+ttttttttattttAddtdtttdtddtttttttttttttttaTttttttttttttttattttttt
+ttttttttatAtttAtAtdtdtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttAtttttttAatttttttttttttttatttttttttttttttattTtttt
+ttTtttttatAtAtAtttAtttAtattttttttttttTttatttttttttttttttattttttt
+ttttttttattttAtAtAtAtttAatttttttttttttttatttttttttttttttattttttt
+ttTttTttatAtAtAtttAtttAtatttttttttttttttatttttttttttttttattttttt
+ttttttttattttAtAttttttttatttttttttttttttatttttTtttttttttattttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+attAtAtAtAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atttAtAtAtAttTAtatttttttttttttttatttttttttttttttattttttttttttttt
+attAtAtttAttttttatttttttttttttttatttttttttttttttattttttttttttttt
+atAtAtttAtAtttttatttttttttttttttatttttttttttttttattttttttttttttt
+aTtAttttttttttttatttttttttttttttaTttttttttttttttattttttttttttttt
+atttttAtADdtAtttatttttttttttttttatttttttttttttttattttttttttttttt
+aAtttAtAtAtttttAatttttttttttttttatttttttttttttttattttttttttttttt
+atttttttttAtttAtatttttttttttttttatttttttttttttttattttttttttttttt
+attttttAtTttttttatttTtttttttttttatttttttttttttttatttTttTtttttttt
+atttAtAtAtttAtAtatttttttttttttttatttttttttttTtttattttttttttttttt
+attAtttAtttttAttatttttttttttttttatttttttttttttttattttttttTtttttt
+atATAtAtttttAtttatttttttttttttttatttttttttttdddddttttttttttttttt
+attAtttttAtttAttatttttttttttttttattttttttTttdttTdttttttttttttttt
+atAtttAtAtttttAtatttttttttttttttatttttttttttdddddttttttttttttttt
+aAtttttttAttTAttatttttttttttttttatttttttttttttttattttttttttttttt
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ttttttttattAtttAtttttttAatttttttttttttttattTttttttttttttattttttt
+ttttttttatTtttAtttttAtAtattttttTttttttttatttttttttttttttattttttt
+ttttttttaATAtAtttttAtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatttttttAtAtAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtttttATAttttttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttTtttatttttttttttttttatttttttttttttttattttttt
+ttttttttaAtAtttttttAtAttatttttttttttttttatttttttttttTtttattttttt
+ttttttttatttAtttttAtATttatttttttttttttttattttttTttttttttattttttt
+ttttttttaATAtAtttAtAtttAatttttttttttttttDdttttttttttttttattttttt
+ttttttttatAtttAtAtttAtttatttttttttttttttatttttttttttttttattttttt
+ttttttttattttttAtttTtAtAatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtttAtttttatttttttttttttttatttttttttttttttattttttt
+ttttttttattAtttttAtttAttatttttttttttttttatttttttttttttttattttttt
+ttttttttatAtAtAtAtttttTtatttttttttttttttatttttttttttTtttattttttt
+ttttttttattttAtttttAttttatttttttttttttttatttttttttttttttattttttt
+
+# The drowned shrine's wall, the water at half height. From tools/art/reedholm.py.
+sprite shrine_wall_waterline
+size 16 16
+frame base
+4444444444K44444
+3333333333K33333
+3333333333K33333
+2222222222K22222
+KKKKKKKKKKKKKKKK
+444444K444444444
+333333K333333333
+333333K333333333
+dDDDdDDDdDDDdDDD
+KKKKKKKKKKKKKKKK
+2i22ii2222K22iii
+iii2i22i2iK2i222
+22iii2i22iKiii22
+i111i1i11iKi1111
+AAdAAAdAAAdAAAdA
+AdAAAdAAAdAAAdAA
+
+# The altar in the drowned shrine, three hollows in its top: two tiles. From tools/art/reedholm.py.
+sprite shrine_altar
+size 32 24
+frame base
+................................
+................................
+................................
+................................
+................................
+..mmmmmmmmmmmmmmmmmmmmmmmmmmmm..
+.m4444444444444444444444444444m.
+.m4444222244442222444422224444m.
+.m4442aaaa2442aaaa2442aaaa2444m.
+.m444tttttt44tttttt44tttttt444m.
+.m444tttttt44tttttt44tttttt444m.
+.m4445TTTT5445TTTT5445TTTT5444m.
+.m4444555544445555444455554444m.
+.m5555555555555555555555555544m.
+.m3333333333333333333333333322m.
+.m3333333333333333333333333322m.
+.m3333333333333333333333333322m.
+.m3333333333333333333333333322m.
+.mi33iIi3i3I3iI3333I333i3333I2m.
+.mii3I333333I33i3iiIiii33I3322m.
+.m33Iii3iIiIiI3iIi3i3iIiII3iiIm.
+.mI33II333I33II3i3IiiI333III2im.
+..mmmmmmmmmmmmmmmmmmmmmmmmmmmm..
+................................
