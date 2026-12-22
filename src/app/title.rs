@@ -8,7 +8,7 @@ use crate::input::Act;
 use crate::key::{KeyCode, KeyEvent};
 use crate::lang::{tr, trf};
 use crate::render::title::STAGE_H;
-use crate::render::{Canvas, DrawOpts};
+use crate::render::{Canvas, DrawOpts, Rgb};
 use crate::ui::{self, INK, PANEL};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -709,6 +709,16 @@ impl Create {
     }
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
+        // In the story: a band low on the scene's frame, the picture still showing above it.
+        if self.in_story()
+            && let Some(talk) = app.stack.iter().rev().find_map(|m| match m {
+                Mode::Talk(t) if t.frame().is_some() => Some(t),
+                _ => None,
+            })
+            && self.draw_band(app, buf, area, talk)
+        {
+            return;
+        }
         let t = &app.ctx.theme;
         let content = &app.ctx.content;
         // In the story the scene's frame stays around the window.
@@ -971,6 +981,445 @@ impl Create {
         Paragraph::new(lines)
             .wrap(Wrap { trim: false })
             .render(right, buf);
+    }
+}
+
+impl Create {
+    /// The making of the hero over a story frame: a band across the bottom of the screen,
+    /// darkened like the band under a scene's words, the picture showing above it. On it,
+    /// the five steps with this one lit, the hero turning on the spot, the choices, what
+    /// they mean, and the keys. False if the screen is too small for it.
+    fn draw_band(&self, app: &App, buf: &mut Buffer, area: Rect, talk: &super::talk::Talk) -> bool {
+        // As tall as the longest step needs, but never much more than a third of the
+        // screen: lists scroll and lines go before the picture is covered.
+        let rows = (BODY + 5).min((area.height * 2 / 5).max(BAND_MIN));
+        if area.height < rows + 4 || area.width < 64 {
+            return false;
+        }
+        let Some(stage) = talk.paint_stage(app, buf, area, rows, BAND_DARK) else {
+            return false;
+        };
+        let band = stage.band();
+        let pad = u16::from(rows > BODY + 4);
+        let rect = Rect::new(band.x + 2, band.y + pad, band.width - 4, band.height - pad);
+        let mut c = stage.under(rect);
+        let content = &app.ctx.content;
+        let cols = i32::from(rect.width);
+        let rows = i32::from(rect.height);
+        // The rows between the steps and the keys, a blank row either side.
+        let body = rows - 4;
+        let put = |c: &mut Canvas, col: i32, row: i32, text: &str, color: Rgb| {
+            kit::big_text(c, col * CW, row * CH + 2, text, color, 1);
+        };
+        let len = |s: &str| s.chars().count() as i32;
+
+        // The steps, this one lit; what is chosen so far on the right.
+        let steps = [
+            (Step::Name, tr("Name")),
+            (Step::Look, tr("Look")),
+            (Step::Class, tr("Class")),
+            (Step::Background, tr("Origin")),
+            (Step::Points, tr("Talents")),
+        ];
+        let now = steps
+            .iter()
+            .position(|(s, _)| *s == self.step)
+            .unwrap_or(steps.len() - 1);
+        let mut x = 0;
+        for (i, (_, name)) in steps.iter().enumerate() {
+            let label = format!("{} {name}", i + 1);
+            let color = match i.cmp(&now) {
+                std::cmp::Ordering::Equal => ui::LEMON,
+                std::cmp::Ordering::Less => ui::TEXT,
+                std::cmp::Ordering::Greater => ui::DIM,
+            };
+            if i == now {
+                // Underlined, so it reads as "you are here" without colour too.
+                c.fill_rect(x * CW, CH + 1, len(&label) * CW, 1, ui::LEMON);
+            }
+            put(&mut c, x, 0, &label, color);
+            x += len(&label);
+            if i + 1 < steps.len() {
+                put(&mut c, x + 1, 0, "·", ui::DIM);
+                x += 3;
+            }
+        }
+        let class = &content.classes[self.class];
+        let background = content.backgrounds.get(self.background);
+        let mut chosen: Vec<&str> = Vec::new();
+        if now > 0 {
+            chosen.push(&self.name);
+        }
+        if now > 2 {
+            chosen.push(&class.name);
+        }
+        if now > 3
+            && let Some(b) = background
+        {
+            chosen.push(&b.name);
+        }
+        let summary = chosen.join(" · ");
+        if !summary.is_empty() && x + 4 + len(&summary) <= cols {
+            put(&mut c, cols - len(&summary), 0, &summary, ui::TEXT);
+        }
+
+        // The hero, turning on the spot, as large as the band allows up to six times the
+        // art, with a light edge so dark hair still shows on the band.
+        let dirs = [Dir::Down, Dir::Left, Dir::Up, Dir::Right];
+        let dir = dirs[((self.age / 45) % 4) as usize];
+        let plain = app
+            .session
+            .as_ref()
+            .is_some_and(|s| !s.g.outfits_on(content));
+        let sprite = if plain {
+            crate::content::HERO_SPRITE
+        } else {
+            class.hero_sprite()
+        };
+        let beat = (self.age / 12) as u32;
+        let motion = view::Motion::Walk {
+            step: beat % 2 == 1,
+            quarter: beat % 4,
+        };
+        let frame = view::person_frame(app.ctx.art.sprite(sprite), dir, motion);
+        const KEY: Rgb = Rgb(255, 0, 255);
+        let mut left = 0;
+        if let Some(fig) = view::sprite_canvas(app, sprite, &frame, &self.recolor(app), KEY) {
+            let (fw, fh) = (fig.width as i32, fig.height as i32);
+            let (x0, y0) = (CW, 2 * CH + 2);
+            let room = (rows - 3) * CH - 4;
+            let k = (1..=3).rev().find(|k| (fh + 2) * k <= room).unwrap_or(1);
+            let solid = |x: i32, y: i32| {
+                x >= 0 && y >= 0 && x < fw && y < fh && fig.get(x as usize, y as usize) != KEY
+            };
+            for y in -1..=fh {
+                for x in -1..=fw {
+                    let colour = if solid(x, y) {
+                        Some(fig.get(x as usize, y as usize))
+                    } else if solid(x - 1, y)
+                        || solid(x + 1, y)
+                        || solid(x, y - 1)
+                        || solid(x, y + 1)
+                    {
+                        Some(EDGE)
+                    } else {
+                        None
+                    };
+                    if let Some(colour) = colour {
+                        c.fill_rect(x0 + (x + 1) * k, y0 + (y + 1) * k, k, k, colour);
+                    }
+                }
+            }
+            left = (x0 + (fw + 2) * k + CW - 1) / CW + 3;
+        }
+
+        // The choices, scrolled to keep the cursor in sight, and what the one under it means.
+        let list = |c: &mut Canvas, top: i32, room: i32, names: &[String], at: usize| {
+            let room = room.max(1) as usize;
+            let first = at
+                .saturating_sub(room / 2)
+                .min(names.len().saturating_sub(room));
+            for (r, (i, name)) in names.iter().enumerate().skip(first).take(room).enumerate() {
+                let row = top + r as i32;
+                let on = i == at;
+                if on {
+                    put(c, left, row, "▸", ui::LEMON);
+                }
+                put(
+                    c,
+                    left + 2,
+                    row,
+                    name,
+                    if on { ui::LEMON } else { ui::TEXT },
+                );
+            }
+            // Small arrows where the list goes on past the band.
+            if first > 0 {
+                arrow(c, left * CW + CW / 2, top * CH + CH / 2, Cap::Up, ui::DIM);
+            }
+            if first + room < names.len() {
+                let y = (top + room as i32 - 1) * CH + CH / 2;
+                arrow(c, left * CW + CW / 2, y, Cap::Down, ui::DIM);
+            }
+            names.iter().map(|n| len(n)).max().unwrap_or(0) + 2
+        };
+        let top = 2;
+        let mut keys: Vec<(&[Cap], String)> = Vec::new();
+        match self.step {
+            Step::Name => {
+                put(
+                    &mut c,
+                    left,
+                    top,
+                    tr("What is your name, traveller?"),
+                    ui::TEXT,
+                );
+                let caret = if (self.age / 15).is_multiple_of(2) {
+                    "_"
+                } else {
+                    ""
+                };
+                let name = format!("{}{caret}", self.name);
+                kit::big_text(&mut c, left * CW, (top + 2) * CH, &name, ui::LEMON, 2);
+                keys.push((&[], tr("Type a name").to_string()));
+                keys.push((&[Cap::Back], tr("delete").to_string()));
+            }
+            Step::Look => {
+                let ask = self.parts.len() as i32 + 2 <= body;
+                if ask {
+                    put(&mut c, left, top, tr("How do you look?"), ui::TEXT);
+                }
+                let first = if ask { top + 2 } else { top };
+                let names: Vec<String> = self.parts.iter().map(|(p, _)| part_name(p)).collect();
+                let w = list(&mut c, first, body - (first - top), &names, self.cursor);
+                for (k, (part, i)) in self.parts.iter().enumerate() {
+                    let row = first + k as i32;
+                    if row >= top + body {
+                        break;
+                    }
+                    let opts = Self::options(app, part);
+                    let name = opts.get(*i).map(|a| a.name.as_str()).unwrap_or_default();
+                    let on = k == self.cursor;
+                    let color = if on { ui::LEMON } else { ui::TEXT };
+                    put(&mut c, left + w + 2, row, &format!("◂ {name} ▸"), color);
+                }
+                keys.push((&[Cap::Up, Cap::Down], tr("part").to_string()));
+                keys.push((&[Cap::Left, Cap::Right], tr("change").to_string()));
+            }
+            Step::Class => {
+                let names: Vec<String> = content.classes.iter().map(|c| c.name.clone()).collect();
+                let w = list(&mut c, top, body, &names, self.class);
+                let info = left + w + 4;
+                let width = (cols - info).max(16) as usize;
+                let stat = |a: &Attr| format!("{} {:>2}", a.short(), class.base.get(*a));
+                // The numbers on one row if they fit, else two.
+                let one = Attr::ALL.iter().map(stat).collect::<Vec<_>>().join("   ");
+                let half = Attr::ALL.len() / 2;
+                let stats = if len(&one) as usize <= width {
+                    vec![one]
+                } else {
+                    vec![
+                        Attr::ALL[..half]
+                            .iter()
+                            .map(stat)
+                            .collect::<Vec<_>>()
+                            .join("   "),
+                        Attr::ALL[half..]
+                            .iter()
+                            .map(stat)
+                            .collect::<Vec<_>>()
+                            .join("   "),
+                    ]
+                };
+                let runes: Vec<&str> = class
+                    .runes
+                    .iter()
+                    .filter_map(|r| content.rune(r))
+                    .map(|r| r.name.as_str())
+                    .collect();
+                let runes = if runes.is_empty() {
+                    Vec::new()
+                } else {
+                    kit::wrap(
+                        &trf("Runes: {runes}", &[("runes", &runes.join(", "))]),
+                        width,
+                    )
+                };
+                // The role, then as much of the description as fits over the numbers, a blank
+                // row between them if there is one to spare.
+                let mut r = top;
+                put(&mut c, info, r, &class.role, ui::LEMON);
+                r += 1;
+                let words = kit::wrap(&class.description, width);
+                let room = body - 1 - (stats.len() + runes.len()) as i32;
+                let gap = (words.len() as i32) < room;
+                let room = (room - i32::from(gap)).max(0) as usize;
+                for l in words.iter().take(room) {
+                    put(&mut c, info, r, l, ui::TEXT);
+                    r += 1;
+                }
+                r += i32::from(gap);
+                for l in &stats {
+                    put(&mut c, info, r, l, ui::TEXT);
+                    r += 1;
+                }
+                for l in runes.iter().take((top + body - r).max(0) as usize) {
+                    put(&mut c, info, r, l, ui::RUNE);
+                    r += 1;
+                }
+                keys.push((&[Cap::Up, Cap::Down], tr("choose").to_string()));
+            }
+            Step::Background => {
+                let n = content.backgrounds.len() as i32;
+                let ask = n + 2 <= body;
+                if ask {
+                    let q = tr("Where did you grow up on Saltmere?");
+                    put(&mut c, left, top, q, ui::TEXT);
+                }
+                let first = if ask { top + 2 } else { top };
+                let names: Vec<String> =
+                    content.backgrounds.iter().map(|b| b.name.clone()).collect();
+                let w = list(&mut c, first, body - (first - top), &names, self.background);
+                if let Some(b) = background {
+                    let info = left + w + 4;
+                    let width = (cols - info).max(16) as usize;
+                    let mut r = first;
+                    let extra = 1 + i32::from(b.item.is_some());
+                    let room = (top + body - r - 1 - extra).max(1) as usize;
+                    for l in kit::wrap(&b.description, width).iter().take(room) {
+                        put(&mut c, info, r, l, ui::TEXT);
+                        r += 1;
+                    }
+                    r += 1;
+                    let bonus: Vec<String> = Attr::ALL
+                        .iter()
+                        .filter(|a| b.bonus.get(**a) != 0)
+                        .map(|a| format!("{} {:+}", a.short(), b.bonus.get(*a)))
+                        .collect();
+                    put(&mut c, info, r, &bonus.join("  "), ui::GREEN);
+                    if let Some(i) = &b.item {
+                        let item = trf("starts with {item}", &[("item", &content.item(i).name)]);
+                        put(&mut c, info, r + 1, &item, ui::GREEN);
+                    }
+                }
+                keys.push((&[Cap::Up, Cap::Down], tr("choose").to_string()));
+            }
+            Step::Points | Step::Confirm => {
+                let points = trf(
+                    "Talent points: {left} of {points} left",
+                    &[
+                        ("left", &(POINTS - self.spent()).to_string()),
+                        ("points", &POINTS.to_string()),
+                    ],
+                );
+                put(&mut c, left, top, &points, ui::TEXT);
+                // The numbers: the class's, the origin's, the player's, and what they make.
+                let mut r = top
+                    + if body >= Attr::ALL.len() as i32 + 3 {
+                        2
+                    } else {
+                        1
+                    };
+                let names: Vec<String> = Attr::ALL.iter().map(|a| a.long().to_string()).collect();
+                let w = names.iter().map(|n| len(n)).max().unwrap_or(0) + 3;
+                let (base, origin, you, sum) =
+                    (left + w, left + w + 6, left + w + 13, left + w + 18);
+                put(&mut c, base, r, tr("base"), ui::DIM);
+                put(&mut c, origin, r, tr("origin"), ui::DIM);
+                put(&mut c, you, r, tr("you"), ui::DIM);
+                r += 1;
+                list(&mut c, r, top + body - r, &names, self.cursor);
+                let bonus = background.map(|b| b.bonus).unwrap_or_default();
+                let total = self.base(app);
+                for a in Attr::ALL.iter().take((top + body - r).max(0) as usize) {
+                    put(
+                        &mut c,
+                        base,
+                        r,
+                        &format!("{:>3}", class.base.get(*a)),
+                        ui::TEXT,
+                    );
+                    let o = bonus.get(*a);
+                    if o != 0 {
+                        put(&mut c, origin + 1, r, &format!("{o:+}"), ui::GREEN);
+                    }
+                    let e = self.extra.get(*a);
+                    if e != 0 {
+                        put(&mut c, you, r, &format!("{e:+}"), ui::LEMON);
+                    }
+                    put(
+                        &mut c,
+                        sum,
+                        r,
+                        &format!("= {:>2}", total.get(*a)),
+                        ui::LEMON,
+                    );
+                    r += 1;
+                }
+                let about = sum + 7;
+                let width = (cols - about).max(16) as usize;
+                let lines = kit::wrap(Attr::ALL[self.cursor].about(), width);
+                for (i, l) in lines.iter().take(body as usize - 2).enumerate() {
+                    put(&mut c, about, top + 2 + i as i32, l, ui::TEXT);
+                }
+                keys.push((&[Cap::Up, Cap::Down], tr("talent").to_string()));
+                keys.push((&[Cap::Right], tr("add a point").to_string()));
+                keys.push((&[Cap::Left], tr("take one back").to_string()));
+            }
+        }
+        keys.push((&[Cap::Enter], tr("confirm").to_string()));
+        // The keys along the bottom, each drawn as a key.
+        let mut x = left * CW;
+        let y = (rows - 1) * CH;
+        for (caps, what) in &keys {
+            for cap in *caps {
+                x += cap.draw(&mut c, x, y) + 2;
+            }
+            if !caps.is_empty() {
+                x += 3;
+            }
+            kit::big_text(&mut c, x, y + 2, what, ui::TEXT, 1);
+            x += len(what) * CW + 3 * CW;
+        }
+        app.surface.paint_fine(buf, rect, &c);
+        true
+    }
+}
+
+/// Rows the longest step needs between the steps and the keys (the talents: the points left,
+/// a blank row, the column names and six talents), and the fewest rows the band shrinks to.
+const BODY: u16 = 9;
+const BAND_MIN: u16 = 10;
+/// How much the band darkens the picture under it.
+const BAND_DARK: f32 = 0.72;
+/// The light edge round the hero on the band.
+const EDGE: Rgb = Rgb(0xe2, 0xdf, 0xe8);
+const CW: i32 = crate::render::png::CW as i32;
+const CH: i32 = crate::render::png::CH as i32;
+
+/// A small triangle centred on (cx, cy), pointing the way of an arrow key.
+fn arrow(c: &mut Canvas, cx: i32, cy: i32, way: Cap, color: Rgb) {
+    for i in 0..4 {
+        match way {
+            Cap::Up => c.fill_rect(cx - i, cy - 2 + i, 2 * i + 1, 1, color),
+            Cap::Down => c.fill_rect(cx - i, cy + 2 - i, 2 * i + 1, 1, color),
+            Cap::Left => c.fill_rect(cx - 2 + i, cy - i, 1, 2 * i + 1, color),
+            _ => c.fill_rect(cx + 2 - i, cy - i, 1, 2 * i + 1, color),
+        }
+    }
+}
+
+/// A key drawn as a key on the band.
+#[derive(Clone, Copy)]
+enum Cap {
+    Up,
+    Down,
+    Left,
+    Right,
+    Enter,
+    Back,
+}
+
+impl Cap {
+    /// Draw it with its top left at (x, y); its width.
+    fn draw(self, c: &mut Canvas, x: i32, y: i32) -> i32 {
+        let label = match self {
+            Cap::Enter => Some(tr("Enter")),
+            Cap::Back => Some(tr("Backspace")),
+            _ => None,
+        };
+        let w = label.map_or(2 * CW, |l| (l.chars().count() as i32 + 1) * CW);
+        let h = CH;
+        // The outline, rounded at the corners.
+        c.fill_rect(x + 1, y, w - 2, 1, ui::DIM);
+        c.fill_rect(x + 1, y + h - 1, w - 2, 1, ui::DIM);
+        c.fill_rect(x, y + 1, 1, h - 2, ui::DIM);
+        c.fill_rect(x + w - 1, y + 1, 1, h - 2, ui::DIM);
+        match label {
+            Some(l) => kit::big_text(c, x + CW / 2, y + 2, l, ui::LEMON, 1),
+            None => arrow(c, x + w / 2, y + h / 2, self, ui::LEMON),
+        }
+        w
     }
 }
 

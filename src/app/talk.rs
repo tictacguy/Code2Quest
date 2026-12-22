@@ -715,11 +715,40 @@ impl Talk {
         }
     }
 
-    /// A scene's node over its frame: the frame full screen (dissolving in from the one
-    /// before), a dark see-through band along the bottom of the stage with the speaker's
-    /// face as in any dialogue, their name and the large words, and the caption in the
-    /// middle.
-    fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
+    /// Paint the frame on screen as the stage of this scene, the bottom `rows` rows of
+    /// `area` darkened by `dark`, for a window drawn over them (the hero's making). None if
+    /// the scene shows no frame now.
+    pub fn paint_stage(
+        &self,
+        app: &App,
+        buf: &mut Buffer,
+        area: Rect,
+        rows: u16,
+        dark: f32,
+    ) -> Option<Backdrop> {
+        let id = self.stage.frame.as_ref()?;
+        let frame = app.ctx.art.story.as_ref()?.frame(id)?;
+        let row = area.height.saturating_sub(rows);
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, |f| f.stage_y(row), dark);
+        app.surface.paint_at(buf, area, zoom, &c);
+        let band = Rect::new(area.x, area.y + row, area.width, area.height - row);
+        Some(Backdrop {
+            canvas: c,
+            fit,
+            band,
+        })
+    }
+
+    /// The frame drawn for `area`, the one before dissolving out of it, and the stage from
+    /// `band_y` down darkened by `dark`.
+    fn stage_canvas(
+        &self,
+        app: &App,
+        area: Rect,
+        frame: &story::Frame,
+        band_y: impl FnOnce(&Fit) -> i32,
+        dark: f32,
+    ) -> (u32, Canvas, Fit) {
         let art = &app.ctx.art;
         let still = !app.ctx.settings.effects;
         let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
@@ -739,12 +768,22 @@ impl Talk {
             }
         }
         let fit = Fit::new(app, area, zoom, &c);
-        let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         // The band, from its top on the stage to the bottom of the screen.
-        let top = (fit.sy + BOX_Y).max(0) as usize;
+        let top = (fit.sy + band_y(&fit)).max(0) as usize;
         for p in c.pixels.iter_mut().skip(top * c.width) {
-            *p = p.lerp(Rgb(0, 0, 0), BOX_DARK);
+            *p = p.lerp(Rgb(0, 0, 0), dark);
         }
+        (zoom, c, fit)
+    }
+
+    /// A scene's node over its frame: the frame full screen (dissolving in from the one
+    /// before), a dark see-through band along the bottom of the stage with the speaker's
+    /// face as in any dialogue, their name and the large words, and the caption in the
+    /// middle.
+    fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
+        let art = &app.ctx.art;
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, |_| BOX_Y, BOX_DARK);
+        let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         app.surface.paint_at(buf, area, zoom, &c);
 
         // The words: on cells over the band, on a copy of the band at the font's resolution,
@@ -811,6 +850,26 @@ impl Talk {
     }
 }
 
+/// A story frame painted on screen as a scene's stage, to write on.
+pub struct Backdrop {
+    canvas: Canvas,
+    fit: Fit,
+    band: Rect,
+}
+
+impl Backdrop {
+    /// The darkened cells along the bottom of the screen.
+    pub fn band(&self) -> Rect {
+        self.band
+    }
+
+    /// What the stage shows under the cells of `rect`, at the font's resolution, to draw
+    /// words on and paint with `paint_fine`.
+    pub fn under(&self, rect: Rect) -> Canvas {
+        self.fit.backdrop(&self.canvas, rect)
+    }
+}
+
 /// Ticks a new frame takes to dissolve in from the one before.
 const DISSOLVE: u64 = 10;
 /// The band under the words: from this row of the stage down, darkened this much.
@@ -871,6 +930,11 @@ impl Fit {
             (c1 - c0) as u16,
             (r1 - r0) as u16,
         )
+    }
+
+    /// The row of the stage at the top of screen row `row` of the area.
+    fn stage_y(&self, row: u16) -> i32 {
+        (i32::from(row) * self.cell.1 - self.oy).div_euclid(self.zoom) - self.sy
     }
 
     /// What the painted canvas shows under the cells of `rect`, at the font's resolution
