@@ -28,7 +28,11 @@ enum Rule {
     /// A door with nothing to stand on before it, or no way a few steps on. Only where the
     /// map has ways at all: a camp in a clearing has none to lead to.
     DoorOffTheWays,
-    /// Someone standing still closes a way one cell wide that goes on past them.
+    /// Someone standing still closes a way one cell wide that goes on past them. Standing
+    /// still is being placed on the map with `wander = 0`, or being at any spot of one's day
+    /// on the map, asleep there too. One cell wide is read at the npc's own cell: a way on two
+    /// opposite sides of it, and ground no one can walk on the other two. Walking is the
+    /// ground's alone, the same at any hour, with no one else about.
     StandsInTheWay,
 }
 
@@ -164,28 +168,28 @@ const UNTIL_FIXED: &Excused = &[
         "flowerbed",
         (31, 33),
         Rule::StandsOnAWay,
-        "fixed by the headland PR (ART-2), remove there",
+        "removed when the headland is redrawn",
     ),
     (
         "saltmere",
         "crate",
         (43, 49),
         Rule::StandsOnAWay,
-        "fixed by the headland PR (ART-2), remove there",
+        "removed when the headland is redrawn",
     ),
     (
         "saltmere",
         "flowerbed",
         (44, 50),
         Rule::StandsOnAWay,
-        "fixed by the headland PR (ART-2), remove there",
+        "removed when the headland is redrawn",
     ),
     (
         "thornwick",
         "scarp_earth_sw",
         (46, 17),
         Rule::StandsOnAWay,
-        "the escarpments are redrawn in c2q-art/thornwick-scarps (ART-2), which removes this",
+        "removed when the escarpment is redrawn",
     ),
 ];
 
@@ -229,7 +233,8 @@ fn in_the_way(art: &Art, c: &Content, map: &str) -> Vec<Found> {
     };
     let way = |t: usize| path(t) || plank(t);
     let way_at = |x: i32, y: i32| field.tile(x, y).is_some_and(way);
-    let walk_at = |x: i32, y: i32| field.walkable(x, y, c, &g);
+    // The ground alone decides where anyone can walk: no npc, chest or hour comes into it.
+    let walk_at = |x: i32, y: i32| c.walk_at(|x, y| field.tile(x, y), x, y);
     let m = c.map(map);
     let cells: Vec<(i32, i32)> = (0..m.height)
         .flat_map(|y| (0..m.width).map(move |x| (x, y)))
