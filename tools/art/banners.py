@@ -394,8 +394,61 @@ def saltmere():
     return c.g
 
 
+def reedholm():
+    """A round keep on its islet in the lake, a pennant on top, its reflection broken by
+    ripples; cattails at either side and a lily in flower in front."""
+    c = Canvas(32, 32)
+    for y in range(21, 32):                                  # the lake, calm and deep
+        half = 15.5 * math.sqrt(max(0, 1 - ((y - 26.5) / 6) ** 2))
+        for x in range(32):
+            if abs(x + .5 - 16) <= half:
+                c.put(x, y, 'A' if y < 23 else 'a')
+    for x0, x1, y in ((4, 9, 24), (22, 28, 25), (7, 12, 29), (19, 24, 30), (13, 17, 27)):
+        c.line(x0, y, x1, y, 'd')                            # ripples
+    for k, y in enumerate(range(25, 31)):                    # the keep in the water, broken up
+        if k % 2 == 0:
+            c.line(13 + k * .3, y, 19 - k * .3, y, '3' if k < 3 else 'Q')
+    c.ellipse(16, 23.5, 8.5, 2.6, 'zXZ')                     # the islet
+    for x in range(9, 24):
+        c.put(x, 22 - (x % 3 == 0), 'I' if x % 2 else 'j')   # turf on it
+    for y in range(9, 23):                                   # the round keep, wider at its foot
+        r = 4.7 + (y - 9) * .07 + (.8 * (y - 19) / 3 if y > 19 else 0)
+        for x in range(32):
+            nx = (x + .5 - 16) / r
+            if abs(nx) <= 1:
+                c.put(x, y, '5' if nx < -.5 else '4' if nx < 0 else '3' if nx < .6 else '2')
+    for y, xs in ((12, (12, 18)), (15, (14, 19)), (18, (12, 17))):   # courses of stone, faint
+        for x in xs:
+            c.line(x, y, x + 1, y, '4' if x < 16 else '2')
+    for y in range(6, 9):                                    # the battlements, standing out
+        for x in range(10, 22):
+            merlon = (x - 10) % 3 != 2
+            if y == 8 or merlon:
+                c.put(x, y, '5' if x < 14 else '4' if x < 18 else '3')
+    c.line(10, 9, 21, 9, '2')                                # their shadow on the wall
+    c.rows(17, 11, ["m", "m"])                               # one slit window
+    c.rows(14, 18, [".44.", "4mm3", "4m13", "4m13"])         # the door, arched in stone
+    c.line(16, 1, 16, 6, 'u')                                # the pennant
+    c.rows(17, 1, ["RRRo.", "RRrRR", "rr..."])
+    for x, top, lean in ((3, 11, -1), (5, 14, 0), (7, 16, 1), (27, 12, 1), (25, 15, 0), (29, 17, 1)):
+        bend = lambda y: lean * ((26 - y) / 15) ** 2 * 2
+        for y in range(top, 27):                             # cattails: a stalk, then a brown head
+            c.put(x + bend(y), y, 'I' if y > top + 4 else 'i')
+        if x in (3, 7, 27):
+            for y in range(top - 3, top + 1):
+                c.put(x + bend(y), y, 'U' if y < top else 'u')
+                c.put(x + bend(y) + (1 if x < 16 else -1), y, 'u' if y > top - 2 else 'n')
+    for x0, y0, x1, y1 in ((4, 26, 1, 17), (28, 26, 31, 19), (6, 26, 9, 19)):
+        c.line(x0, y0, x1, y1, 'j')                          # blades leaning out
+    c.ellipse(8, 28.5, 3.6, 1.4, 'iIj')                      # a lily pad, in flower
+    c.put(9, 28, 'a')
+    c.rows(6, 26, [".v.", "vWv", ".v."])
+    c.outline('m')
+    return c.g
+
+
 EMBLEM_LIST = (('thornwick', thornwick), ('sunken_archive', sunken_archive), ('warren', warren),
-               ('hollow_wood', hollow_wood), ('saltmere', saltmere))
+               ('hollow_wood', hollow_wood), ('saltmere', saltmere), ('reedholm', reedholm))
 
 
 def sprites():
