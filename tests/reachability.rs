@@ -12,6 +12,11 @@
 //! the party must stand on it. Anything else is used from the cell in front of it: a chest, a
 //! sign, a lever, a door that does not open by walking in. Someone to talk to may also stand
 //! across a shop counter.
+//!
+//! An arrival on ground the party cannot walk is a finding of its own. When it is excused (a
+//! scene that lands the party on a jetty walked only at one hour of the story), the walk does
+//! not start from it either: what it would leave out of reach is that hour's business, not the
+//! map's.
 
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, parse_action};
@@ -249,8 +254,9 @@ fn within_reach(
     }
 }
 
-/// Everything out of reach on the drawn maps of `c`.
-fn out_of_reach(c: &Content) -> Vec<Found> {
+/// Everything out of reach on the drawn maps of `c`. An arrival on ground the party cannot walk
+/// that `excused` lists is reported, so its exception stays in use, but no walk starts there.
+fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
     let class = &c.classes[0];
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
     let g = GameState::new(1, hero, c);
@@ -288,15 +294,22 @@ fn out_of_reach(c: &Content) -> Vec<Found> {
                 continue;
             }
             if !c.walk_at(|x, y| field.tile(x, y), at.0, at.1) {
+                let thing = format!("arrival by {}", by[0]);
+                let skip = excused
+                    .iter()
+                    .any(|&(map, t, cell, _)| map == id && t == thing && cell == at);
                 found.push(Found {
                     map: id.clone(),
-                    thing: format!("arrival by {}", by[0]),
+                    thing,
                     at,
                     what: format!(
                         "the party arrives on ground it cannot walk ({})",
                         c.tile(field.tile(at.0, at.1).unwrap()).id
                     ),
                 });
+                if skip {
+                    continue;
+                }
             }
             let seen = reach(c, &field, at);
             for (t, &how) in &targets {
@@ -359,7 +372,7 @@ fn from_every_arrival_the_party_reaches_every_door_warp_chest_sign_lever_plate_a
         drawn >= 20,
         "only {drawn} drawn maps: the check would prove little"
     );
-    let (wrong, stale) = unexcused(out_of_reach(&c), EXCUSED);
+    let (wrong, stale) = unexcused(out_of_reach(&c, EXCUSED), EXCUSED);
     let list = wrong
         .iter()
         .map(|f| format!("{}: {} at {:?}: {}", f.map, f.thing, f.at, f.what))
@@ -427,7 +440,7 @@ at = [6, 2]
         ("data/maps/reach_open.toml", &open),
         ("data/maps/reach_shut.toml", &shut),
     ]);
-    let found = out_of_reach(&c);
+    let found = out_of_reach(&c, &[]);
     let on = |id: &str| {
         found
             .iter()
@@ -444,4 +457,72 @@ at = [6, 2]
             "npc hal".to_string(),
         ]),
     );
+}
+
+/// A map whose two warps land on the floor beside them, and a scene that puts the party on a
+/// cell of water shut off by walls. Unexcused, the
+/// landing on water is found, and from it neither warp can be reached. Excused, it is still
+/// found (so its exception is used) and nothing else is: no walk starts on the water.
+#[test]
+fn an_excused_arrival_on_water_starts_no_walk() {
+    let wet = r##"
+id = "reach_wet"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#######
+#...#~#
+#######
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+"~" = "water"
+
+[[warps]]
+at = [1, 1]
+to = "reach_wet"
+pos = [2, 1]
+
+[[warps]]
+at = [3, 1]
+to = "reach_wet"
+pos = [2, 1]
+"##;
+    // The game will not have a warp land on water, but a scene may put the party anywhere.
+    let dive = r#"
+[[scene]]
+id = "reach_wet_dive"
+start = "a"
+
+[scene.nodes.a]
+say = [["Into the water."]]
+do = ["warp:reach_wet:5:1"]
+"#;
+    let c = load_with(&[
+        ("data/maps/reach_wet.toml", wet),
+        ("data/scenes/reach_wet.toml", dive),
+    ]);
+    let landing = "arrival by the action `warp:reach_wet:5:1`";
+    let on = |found: Vec<Found>| {
+        found
+            .into_iter()
+            .filter(|f| f.map == "reach_wet")
+            .map(|f| (f.thing, f.at))
+            .collect::<BTreeSet<_>>()
+    };
+    assert_eq!(
+        on(out_of_reach(&c, &[])),
+        BTreeSet::from([
+            (landing.to_string(), (5, 1)),
+            ("warp to reach_wet".to_string(), (1, 1)),
+            ("warp to reach_wet".to_string(), (3, 1)),
+        ]),
+    );
+    let excused: &Excused = &[("reach_wet", landing, (5, 1), "a test")];
+    let (wrong, stale) = unexcused(out_of_reach(&c, excused), excused);
+    assert!(on(wrong).is_empty());
+    assert!(stale.is_empty(), "{stale:?}");
 }
