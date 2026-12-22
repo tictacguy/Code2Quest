@@ -21,6 +21,9 @@ use std::collections::BTreeMap;
 /// The widest and tallest a sprite can be: room for a whole battle backdrop (384x216).
 pub const MAX_SIZE: usize = 512;
 
+/// How many rows at the bottom of a sprite are its feet.
+const FEET_ROWS: usize = 4;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Frame {
     pub name: String,
@@ -34,6 +37,10 @@ pub struct Sprite {
     pub width: usize,
     pub height: usize,
     pub frames: Vec<Frame>,
+    /// The first and last opaque columns of the bottom `FEET_ROWS` rows of the frame it
+    /// stands still in (`down_0`, or else the first): a person's feet. None if those rows are
+    /// empty. Worked out once, when the sprite is read.
+    pub feet: Option<(usize, usize)>,
 }
 
 impl Sprite {
@@ -123,6 +130,7 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
                     width: 0,
                     height: 0,
                     frames: Vec::new(),
+                    feet: None,
                 });
             }
             Some("size") => {
@@ -237,10 +245,16 @@ pub fn parse(origin: &str, text: &str, palette: &Palette) -> Result<Vec<Sprite>,
     Ok(sprites)
 }
 
-fn finish(origin: &str, sprite: Sprite) -> Result<Sprite, String> {
+fn finish(origin: &str, mut sprite: Sprite) -> Result<Sprite, String> {
     if sprite.frames.is_empty() {
         return Err(format!("{origin}: sprite {} has no frames", sprite.name));
     }
+    let still = sprite.frame_or_first("down_0");
+    let rows = sprite.height.saturating_sub(FEET_ROWS)..sprite.height;
+    let opaque: Vec<usize> = (0..sprite.width)
+        .filter(|&x| rows.clone().any(|y| sprite.pixel(still, x, y).is_some()))
+        .collect();
+    sprite.feet = opaque.first().zip(opaque.last()).map(|(&a, &b)| (a, b));
     Ok(sprite)
 }
 

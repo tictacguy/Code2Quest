@@ -2372,6 +2372,19 @@ wall_shadow = true
 glow = 16
 
 [[tile]]
+id = "cottage_slate_b"
+sprite = "cottage_slate_b"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 16
+
+[[tile]]
 id = "cottage_tile"
 sprite = "cottage_tile"
 walk = true
@@ -2720,6 +2733,46 @@ glyph = "^"
 color = "red"
 layer = "object"
 shadow = false
+
+[[tile]]
+id = "palm_a"
+sprite = "palm_a"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_b"
+sprite = "palm_b"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_c"
+sprite = "palm_c"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "palm_d"
+sprite = "palm_d"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
 
 [[tile]]
 id = "beach_rock"
@@ -4711,6 +4764,26 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "dock_old_sunk_start"
+sprite = "dock_old_sunk_start"
+walk = false
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "dock_old_sunk_end"
+sprite = "dock_old_sunk_end"
+walk = false
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "pier_plaque"
 sprite = "pier_plaque"
 walk = false
@@ -5101,6 +5174,16 @@ glyph = "="
 color = "stone-4"
 layer = "object"
 
+[[tile]]
+id = "lake_king_statue"
+sprite = "lake_king_statue"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-4"
+tall = true
+layer = "object"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
@@ -5182,7 +5265,8 @@ ticks = [70, 70]
 frames = ["f0", "f1", "f2"]
 ticks = [9, 8, 10]
 
-# The lighthouse from outside: its windows and lantern lit from dusk to dawn, like the houses.
+# The lighthouse from outside: its windows and lantern lit from dusk to dawn, like the houses,
+# a halo round the lantern; by day the lantern is out.
 [anim.lighthouse_door]
 frames = ["base"]
 night = ["n0"]
@@ -5219,6 +5303,10 @@ frames = ["f0"]
 night = ["n0"]
 
 [anim.cottage_slate]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.cottage_slate_b]
 frames = ["f0"]
 night = ["n0"]
 
