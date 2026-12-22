@@ -28,6 +28,7 @@ import levels
 import monsters
 import objects
 import people
+import rare
 import rooms
 import saltmere
 import scarps
@@ -42,7 +43,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
-          'rooms': rooms, 'emotes': emotes, 'hiding': hiding}
+          'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare}
 
 
 def generated(groups):
