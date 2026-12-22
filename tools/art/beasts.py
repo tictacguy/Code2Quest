@@ -277,11 +277,19 @@ CHEST = ['R', 'k', 'k', 's']
 
 
 def cliffkite(dy, act):
-    lift = -3 if act else dy                       # the wings rise high and the talons reach to strike
+    """48x48: one of the strongest of the open world, so drawn a size up. The same bird as at 32,
+    with the primaries split into fingers, more streaks and a bigger head drawn by hand."""
+    S = 48
+    lift = -2 if act else dy                       # the wings rise high and the talons reach to strike
+
+    def p(x, y):                                   # the 32 pixel layout, a size up
+        return 24 + (x - 16) * 1.5, y * 1.5 + 2
 
     def tail(c):
-        c.poly([(13.5, 19 + dy), (18.5, 19 + dy), (23, 29.5), (20, 29), (16, 25 + dy), (12, 29), (9, 29.5)],
+        c.poly([p(13.5, 19 + dy), p(18.5, 19 + dy), p(23, 29.5), p(20, 29), p(16, 25 + dy), p(12, 29), p(9, 29.5)],
                RUST, bias=-.05)
+        for x0, x1 in ((15, 11), (17, 21)):        # the feathers of the fork
+            c.line(*p(x0, 21 + dy), *p(x1, 28.5), 'r')
 
     def wings(c):
         for s in (-1, 1):
@@ -289,55 +297,78 @@ def cliffkite(dy, act):
                    (16 + s * 15.5, 6 + lift), (16 + s * 14, 7.5 + lift), (16 + s * 15, 9.5 + lift),
                    (16 + s * 13, 10.5 + lift), (16 + s * 14, 13 + (lift + dy) / 2), (16 + s * 11.5, 13.5 + dy),
                    (16 + s * 12, 16.5 + dy), (16 + s * 8, 18.5 + dy), (16 + s * 4, 19 + dy)]
-            c.poly(pts, RUST, bias=.1)
-            c.line(16 + s * 4, 15 + dy, 16 + s * 12.5, 12 + (lift + dy) / 2, 'r')     # the edge of the coverts
-            c.line(16 + s * 5, 17.5 + dy, 16 + s * 11.5, 15 + dy, 'r')
+            c.poly([p(x, y) for x, y in pts], RUST, bias=.1)
+            c.line(*p(16 + s * 4, 15 + dy), *p(16 + s * 12.5, 12 + (lift + dy) / 2), 'r')     # the edge of the coverts
+            c.line(*p(16 + s * 5, 17.5 + dy), *p(16 + s * 11.5, 15 + dy), 'r')
+            c.line(*p(16 + s * 5, 13.5 + dy), *p(16 + s * 11, 9 + lift), 'R')                # a lit leading edge
 
     def legs(c):
         for s in (-1, 1):
             reach = 2 if act else 0
-            c.poly([(16 + s * 1.5, 20 + dy), (16 + s * 3.5, 20 + dy), (16 + s * 3.5, 22.5 + dy + reach),
-                    (16 + s * 1.5, 22.5 + dy + reach)], ['y', 'Y', 'Y', 'L'], bias=.1)
+            c.poly([p(16 + s * 1.5, 20 + dy), p(16 + s * 3.5, 20 + dy), p(16 + s * 3.5, 22.5 + dy + reach),
+                    p(16 + s * 1.5, 22.5 + dy + reach)], ['y', 'Y', 'Y', 'L'], bias=.1)
+            c.ellipse(*p(16 + s * 2.5, 19.5 + dy), 2.6, 2, ['r', 'R', 'k'])               # feathered thighs
 
     def body(c):
-        c.ellipse(16, 16 + dy, 4.2, 5.5, CHEST, bias=.05)
+        c.ellipse(*p(16, 16 + dy), 6.3, 8.2, CHEST, bias=.05)
 
-
-    c = layered(W, H, [tail, wings, legs, body])
+    c = layered(S, S, [tail, wings, legs, body])
     g = c.g
-    for s in (-1, 1):                              # dark fingers on the wing tips and a pale bar
-        for x, y in ((15, 4), (15, 5), (14, 7), (14, 8), (13, 10), (13, 11)):
-            xx, yy = 16 + s * x, y + lift
-            if 0 <= yy < H and g[yy][xx] not in '.K':
-                g[yy][xx] = 'u'
-        for x, y in ((11, 6), (12, 6), (11, 7)):  # the pale patch near the wing tip
-            xx, yy = 16 + s * x, y + lift
-            if 0 <= yy < H and g[yy][xx] not in '.K':
-                g[yy][xx] = 'S'
-    for x, y in ((14, 14), (17, 15), (15, 17), (18, 18), (13, 18)):      # streaks on the chest
-        if g[y + dy][x] not in '.K':
-            g[y + dy][x] = 'r'
-    # the head, turned to the party's left: a rust crown, a dark brow over a gold eye, a pale
-    # cheek, and a hooked beak, gold at the base and dark at the tip
-    head = ['....KKKKK...', '...KkRkRkK..', '..KKKKKkskK.', '.KYKLKrsSsK.', 'KYYYYKsSSsK.']
-    head += (['KuYYKsSSSkK.', 'Ku.KKsSSkK..', '.K..KksskK..'] if not act else
-             ['KKKKKsSSSkK.', 'KrrrKsSSkK..', '.KyyKksskK..'])
-    stamp(g, 10, 4 + dy, head)
+
+    def dab(x, y, k, ok='.K'):
+        x, y = round(x), round(y)
+        if 0 <= y < S and 0 <= x < S and g[y][x] not in ok:
+            g[y][x] = k
+
+    for s in (-1, 1):                              # the primaries split into dark fingers
+        for (x0, y0), (x1, y1) in (((15.3, 5.2), (12.6, 6.4)), ((14.7, 7.9), (12.2, 8.6)), ((14.1, 10.4), (11.8, 10.9))):
+            ax, ay = p(16 + s * x0, y0 + lift)
+            bx, by = p(16 + s * x1, y1 + lift)
+            for k in range(7):
+                dab(ax + (bx - ax) * k / 6, ay + (by - ay) * k / 6, 'u')
+    for x, y in ((14, 14), (17, 15), (15, 17), (18, 18), (13, 18), (16, 13), (14.5, 20), (17.5, 20.5)):
+        dab(*p(x, y + dy), 'r')                    # streaks on the chest
+        dab(*p(x, y + dy + .7), 'r')
+    # the head, turned to the party's left: a rust crown, a dark brow over a gold eye with a glint,
+    # a pale cheek, and a hooked beak, gold at the base and dark at the tip
+    head = ['......KKKKKK....',
+            '....KKkRkRkRKK..',
+            '...KkRkkRkkRkkK.',
+            '..KKKKKKKkkkkskK',
+            '.KYYKKWLKKkrsSsK',
+            'KYYYYKLKKkrsSSsK',
+            'KYYYYYKKkrsSSSsK']
+    head += (['KuYYYYYKrsSSSSkK',
+              'Ku.KKYYKsSSSSkK.',
+              '.K..KKKksSSSkK..',
+              '.....KkssSSkK...',
+              '......KKKKKK....'] if not act else
+             ['KKKKKKKKrsSSSSkK',
+              'KrrrrrKksSSSSkK.',
+              '.KyyyKKksSSSkK..',
+              '..KKK.KkssSkK...',
+              '......KKKKKK....'])
+    stamp(g, 15, 7 + dy, head)
+    ty = round(p(0, 23 + dy + (2 if act else 0))[1])
     for s in (-1, 1):                              # talons
-        ty = 23 + dy + (2 if act else 0)
-        stamp(g, 12 if s < 0 else 17, ty, ['4K4'])
+        stamp(g, 17 if s < 0 else 26, ty, ['4K4K4', 'K.K.K'])
     return c
+
 
 FORMS = [
     ('hushmoth', hushmoth, 'hushmoth: a furry lilac moth of the night; two spots on its wings glow like lit windows.'),
     ('peat_hound', peat_hound, 'peat_hound: a low dog of wet peat with roots along its flanks and green eyes.'),
     ('strawjack', strawjack, 'strawjack: a living scarecrow with a sack for a head and a crow on its shoulder.'),
     ('flintback', flintback, 'flintback: a heavy lizard of the hills; the flint plates on its back strike sparks.'),
-    ('cliffkite', cliffkite, 'cliffkite: a rust-red raptor of the cliffs with a deep forked tail.'),
+    ('cliffkite', cliffkite, 'cliffkite: a rust-red raptor of the cliffs with a deep forked tail. 48x48, one of the strongest.'),
 ]
 
 
 def sprites():
-    text = ('# New monsters of the Vale, drawn by tools/art/beasts.py. 32x32, idle_0 idle_1 act.\n\n')
-    blocks = [sprite_text(name, W, H, three(draw), note) for name, draw, note in FORMS]
+    text = ('# New monsters of the Vale, drawn by tools/art/beasts.py. 32x32 (cliffkite 48x48), idle_0 idle_1 act.\n\n')
+    blocks = []
+    for name, draw, note in FORMS:
+        frames = three(draw)
+        h, w = len(frames[0][1]), len(frames[0][1][0])         # 32, or 48 for the strongest
+        blocks.append(sprite_text(name, w, h, frames, note))
     return [(BEASTS, text + '\n'.join(blocks))]
