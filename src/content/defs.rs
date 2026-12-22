@@ -675,8 +675,89 @@ pub struct EnemyDef {
     pub description: String,
     #[serde(default)]
     pub diet: String,
+    /// When it is out: by day, by night, or always (absent).
+    #[serde(default)]
+    pub time: Option<TimeWindow>,
+    /// The older way to write `time = "night"`.
     #[serde(default)]
     pub night_only: bool,
+    /// A rare form of this enemy: it comes in place of it now and then in random battles.
+    #[serde(default)]
+    pub rare_of: Option<String>,
+    /// How often the rare form takes its base's place, from 0 to 0.25.
+    #[serde(default)]
+    pub rare_chance: f64,
+    /// A boss's later forms, in order: each begins when its health falls below `below`.
+    #[serde(default, rename = "phase")]
+    pub phases: Vec<EnemyPhase>,
+}
+
+impl EnemyDef {
+    /// When it is out, from `time` or the older `night_only`.
+    pub fn window(&self) -> Option<TimeWindow> {
+        self.time.or(self.night_only.then_some(TimeWindow::Night))
+    }
+
+    /// Whether it can be met now.
+    pub fn out(&self, night: bool) -> bool {
+        match self.window() {
+            None => true,
+            Some(TimeWindow::Night) => night,
+            Some(TimeWindow::Day) => !night,
+        }
+    }
+}
+
+/// When an enemy is out. Day is every hour but the night's: dawn, day and dusk.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TimeWindow {
+    Day,
+    Night,
+}
+
+/// A boss's later form. What it leaves out stays as it was.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnemyPhase {
+    /// It begins when health falls below this share of the most, from 0 to 1.
+    pub below: f64,
+    pub sprite: String,
+    #[serde(default)]
+    pub name: Option<String>,
+    /// A line said as it changes.
+    #[serde(default)]
+    pub say: Option<String>,
+    /// Its actions in this form (empty: the ones before).
+    #[serde(default)]
+    pub actions: Vec<EnemyAction>,
+    #[serde(default = "one_action")]
+    pub actions_per_round: u32,
+    /// The share of its most health it gets back as it changes.
+    #[serde(default)]
+    pub heal: f64,
+    #[serde(default)]
+    pub attack: Option<i32>,
+    #[serde(default)]
+    pub defense: Option<i32>,
+    #[serde(default)]
+    pub magic: Option<i32>,
+    #[serde(default)]
+    pub spirit: Option<i32>,
+    #[serde(default)]
+    pub speed: Option<i32>,
+    #[serde(default)]
+    pub weak: Option<Vec<Element>>,
+    #[serde(default)]
+    pub resist: Option<Vec<Element>>,
+    #[serde(default)]
+    pub immune: Option<Vec<Element>>,
+    #[serde(default)]
+    pub attack_element: Option<Element>,
+}
+
+fn one_action() -> u32 {
+    1
 }
 
 fn five() -> i32 {
@@ -704,13 +785,13 @@ pub struct EncounterTable {
 
 impl EncounterTable {
     /// The party level its battles are meant for: the strongest enemy of each daytime group,
-    /// averaged over how often the groups come, rounded. Night-only groups are left out, as
-    /// they are a risk taken on purpose.
+    /// averaged over how often the groups come, rounded. Groups that only come at night are
+    /// left out, as they are a risk taken on purpose.
     pub fn level(&self, enemies: &BTreeMap<String, EnemyDef>) -> u32 {
         let (mut sum, mut weight) = (0.0, 0.0);
         for g in &self.groups {
             let defs: Vec<&EnemyDef> = g.enemies.iter().filter_map(|e| enemies.get(e)).collect();
-            if defs.is_empty() || defs.iter().any(|e| e.night_only) {
+            if defs.is_empty() || defs.iter().any(|e| !e.out(false)) {
                 continue;
             }
             let top = defs.iter().map(|e| e.level).max().unwrap_or(1);
