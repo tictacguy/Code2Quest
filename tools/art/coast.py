@@ -163,6 +163,74 @@ def beach_rock(v):
     return g
 
 
+def put(g, x, y, c):
+    """Set a pixel at rounded coordinates, if it is on the canvas."""
+    x, y = int(round(x)), int(round(y))
+    if 0 <= y < len(g) and 0 <= x < len(g[0]):
+        g[y][x] = c
+
+
+def palm(v):
+    """32x48: a coconut palm on the sand. A thin trunk that leans and bends, ringed with the
+    scars of old fronds, grey-brown lit on its west side; at its top a crown of long fronds that
+    spread and droop, each a rib with leaflets along it, the upper ones lit, the lower ones in
+    shade; three coconuts under the crown. `v` 0 leans east, `v` 1 leans west and has its fronds
+    turned another way. Nothing like the round crowns and cones of the other trees."""
+    W, H = 32, 48
+    g = grid(W, H)
+    lean = 1 if v == 0 else -1
+    base_x, top_y = 15.5 - lean * 1.5, 16
+    def trunk_x(y):                                                   # a gentle bend, more near the top
+        t = (H - 2 - y) / (H - 2 - top_y)
+        return base_x + lean * 3.5 * t * t
+    for y in range(top_y, H - 1):
+        x0 = trunk_x(y)
+        half = 1.6 if y > H - 8 else 1.2                              # a little thicker at its foot
+        for x in range(int(x0 - half - 0.5), int(x0 + half + 1.5)):
+            u = (x + 0.5 - (x0 - half)) / (2 * half + 1)
+            c = 'n' if u < 0.34 else 'X' if u < 0.67 else 'z'
+            if (y - top_y) % 3 == 0:
+                c = 'U' if u > 0.3 else 'z'                           # the rings
+            if 0 <= x < W:
+                g[y][x] = c
+    cx, cy = trunk_x(top_y), top_y
+    rnd = random.Random(70 + v)
+    # fronds spread like a star with gaps between them, each a rib with a fringe of leaflets
+    # hanging under it; the back ones first, in shade
+    fronds = [(-140, 10, False), (-40, 10, False), (-128, 13, True), (-52, 13, True),
+              (-172, 14, True), (-8, 14, True), (155, 10, True), (25, 10, True)]
+    for ang, length, front in fronds:
+        ang = ang + rnd.uniform(-6, 6)
+        if v == 1:
+            ang = 180 - ang                                           # the crown turned the other way
+        a_r = math.radians(ang)
+        rib, lit_, dark = ('9', '0', '8') if front else ('8', '8', '7')
+        steps = int(length * 2)
+        for k in range(steps + 1):
+            t = k / steps
+            x = cx + math.cos(a_r) * length * t
+            y = cy + math.sin(a_r) * length * t * 1.05 + length * 0.8 * t * t    # rises, then droops
+            if t > 0.15 and k % 2 == 0:                               # a fringe of leaflets under the rib
+                leaf = 1 + round(2.2 * (1 - t) * (0.6 + 0.4 * rnd.random()))
+                for d in range(1, leaf + 1):
+                    put(g, x + 0.4 * d * (1 if math.cos(a_r) > 0 else -1), y + d, dark if d > 1 else lit_)
+            put(g, x, y, rib)
+    for dx, dy in ((-1.5, 2), (1, 2.5), (0, 3.5)):                    # coconuts under the crown
+        put(g, cx + dx, cy + dy, 'u'); put(g, cx + dx + 1, cy + dy, 'z')
+    put(g, cx, cy - 1, '0'); put(g, cx - 1, cy, '9')                  # the crown's heart, lit
+    for x in range(W):                                                # a little sand drifted at its foot
+        if abs(x + 0.5 - base_x) < 3.5:
+            put(g, x, H - 1, 'e' if x < base_x else 'E')
+    src = [r[:] for r in g]
+    for y in range(H):                                                # outline, read from a copy
+        for x in range(W):
+            if src[y][x] == '.' and y < H - 1 and any(
+                    0 <= x + a < W and 0 <= y + b < H and src[y + b][x + a] not in '.eE'
+                    for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                g[y][x] = 'm'
+    return g
+
+
 def sea_rock(v, f):
     """16x16: a dark wet rock rising out of the sea, lit on its top left, weed at the waterline,
     a ring of foam round its foot that swells and draws back with the frame `f`."""
@@ -392,6 +460,9 @@ def sprites():
         (OUT, sprite_text('surf_b', 16, 16, surf(1))),
         (OUT, sprite_text('surf_c', 16, 16, surf(2))),
         (OUT, sprite_text('surf_d', 16, 16, surf(3))),
+        (OUT, sprite_text('palm', 32, 48, [('v0', palm(0)), ('v1', palm(1))],
+                          'A coconut palm on the sand, leaning east (v0) or west (v1); the engine picks one by place\n'
+                          '(object, blocks, tall). From tools/art/coast.py.')),
         (OUT, sprite_text('beach_rock', 16, 16, [('v0', beach_rock(0)), ('v1', beach_rock(1))],
                           'A boulder half sunk in the sand: weed on one, barnacles on the other.')),
     ]

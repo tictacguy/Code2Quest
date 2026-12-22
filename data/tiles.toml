@@ -2704,6 +2704,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "palm"
+sprite = "palm"
+walk = false
+encounter = 0
+glyph = "T"
+color = "foliage-2"
+tall = true
+layer = "object"
+
+[[tile]]
 id = "beach_rock"
 sprite = "beach_rock"
 walk = false
