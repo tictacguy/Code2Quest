@@ -278,7 +278,7 @@ pos = [49, 2]
 [[warps]]
 at = [219, 67]
 to = "reedholm"
-pos = [2, 42]
+pos = [1, 44]
 
 [[chests]]
 id = "vale_page2"

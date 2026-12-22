@@ -725,6 +725,67 @@ fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
     }
 }
 
+/// Reedholm's pen, south of the street: every animal of the town is drawn inside it, and
+/// however long they graze, with the party far off or standing in the gate, none of them
+/// gets out. The fence and the gate (a path, which neither sheep nor hens walk on) keep them.
+#[test]
+fn reedholm_animals_stay_in_their_pen() {
+    let c = content();
+    let g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let mut field = Field::enter("reedholm", &g, &c);
+    let fence: Vec<(i32, i32)> = (0..field.height)
+        .flat_map(|y| (0..field.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| {
+            field
+                .tile(x, y)
+                .is_some_and(|t| c.tile(t).id.starts_with("sheep_pen"))
+        })
+        .collect();
+    let (x0, x1) = (
+        fence.iter().map(|p| p.0).min().expect("a pen"),
+        fence.iter().map(|p| p.0).max().unwrap(),
+    );
+    let (y0, y1) = (
+        fence.iter().map(|p| p.1).min().unwrap(),
+        fence.iter().map(|p| p.1).max().unwrap(),
+    );
+    let inside = |(x, y): (i32, i32)| x0 < x && x < x1 && y0 < y && y < y1;
+    assert!(
+        (3..=5).contains(&field.animals.len()),
+        "{} animals",
+        field.animals.len()
+    );
+    for a in &field.animals {
+        assert!(inside(a.start), "{} at {:?}", c.tile(a.tile).id, a.start);
+    }
+    // The gate is the one gap in the fence, on the top side.
+    let gate: Vec<(i32, i32)> = (x0..=x1)
+        .map(|x| (x, y0))
+        .filter(|p| !fence.contains(p))
+        .collect();
+    assert_eq!(gate.len(), 1, "{gate:?}");
+    let far = (1, 44);
+    let mut rng = Rng::new(7);
+    let mut moved = 0;
+    for frame in 0..20_000 {
+        let hero = if frame % 4000 < 2000 { far } else { gate[0] };
+        let before: Vec<_> = field.animals.iter().map(|a| (a.x, a.y)).collect();
+        field.tick_animals(&mut rng, &[hero], hero, false, &c);
+        for (a, b) in field.animals.iter().zip(&before) {
+            moved += usize::from((a.x, a.y) != *b);
+            assert!(
+                inside((a.x, a.y)),
+                "{} from {:?} got out to ({},{}) at frame {frame}",
+                c.tile(a.tile).id,
+                a.start,
+                a.x,
+                a.y
+            );
+        }
+    }
+    assert!(moved > 20, "they graze: {moved} steps");
+}
+
 #[test]
 fn reedholm_canals_wind() {
     // The west canal (rows 15-26) and the south canal (columns 19-36): neither bank runs

@@ -458,3 +458,29 @@ say = [
     "Diceva che il lago non li ha mai lasciati andare. Che li tiene ancora, tutti, laggiù nella quiete.",
   ],
 ]
+
+[[npc]]
+id = "rinna"
+name = "Rinna"
+species = "Umana"
+occupation = "Pescatrice"
+knows = ["Ormai i persici abboccano solo in fondo alle passerelle, dove l'acqua è profonda."]
+
+[npc.nodes.first]
+say = [
+  ["Piano, che me li spaventi. Ormai abboccano solo qui in fondo, dove è profondo."],
+  ["Per tre giorni dopo la luce verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
+]
+
+[[npc]]
+id = "halde"
+name = "Halde"
+species = "Umana"
+occupation = "Pescatrice"
+knows = ["Dalla passerella sud la sua lenza toccava il fondo. Quest'anno resta sospesa nell'acqua."]
+
+[npc.nodes.first]
+say = [
+  ["Pesco da questa passerella da trent'anni. Il piombo toccava il fondo. Quest'anno resta lì sospeso."],
+  ["L'acqua non è mai stata così alta. Quando calerà, ne vedremo delle belle."],
+]

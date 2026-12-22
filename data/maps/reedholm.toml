@@ -7,6 +7,17 @@
 #
 # The houses out on the water stand on piles: each stair comes down onto a landing of the
 # boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
+#
+# On land, the way in from the Vale is the south street, at the west edge. It runs east past
+# the forge, a small house, a cottage and Wenna's apothecary to the boathouse and the south
+# walk; halfway along, the main way turns north over the canal to the square. The inn, the
+# Heron's Rest, faces the square from the north; the middle of the square is kept clear for a
+# statue. From the square paths go on north-east to the walks and the keep's pier, east past
+# the fish yard to the fish pier, and west over a bridge to the two houses beyond the canal,
+# and from them up round the north pool to the house by the race and the little jetty. Every
+# house faces south onto a path, its door a step or two from it, behind a hedge, a fence or
+# beds of flowers. South of the street lie a small fenced field and the sheep pen, and trees
+# close the town on the land side.
 # The keep's gate leads into its hall; the shrine's door stands in for its room until the room
 # comes. The grid and the lake's levels at the end come from a generator: edit the shape there,
 # not cell by cell.
@@ -25,50 +36,58 @@ music = "town"
 exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 
 grid = '''
-................s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.................;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....Y............s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9b~~~~~~~~~~~
-...............Y...;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
-.......XXX..........s~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
-.......XpX-......Y..sxmME~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
-......--------.....s~b~~~~~~~%%%%%~~~~~~~~~~~s............;~~~~~
-.......;;..-----.;;oB~~~%%%~~%%J%%~~~~~~~~~~~s.XXXWDWDWXXXs~~~~~
-......ooo.....--=oooB~~~%G%~~~~g~~~~~~~~~~~~~;.X7X:::::X8X.;~~~~
-...;oooooo..;ooo==o..s~~~g~~~~~d~~~%%%~~~~~~~s.N:::::::::N.s~~~~
-....oooooooooooo;--...sxm5m4~~~V~~~%I%~~~~~~~s.XXX:XXX:XXX.s~~~~
-....ooooooooo;.;..---..ss~~1mMmz~~~3i~~~~3mMx;.X8XWXKXWX7X.Ys~~~
-....;oooooo...XXXXXXXL...ss~~~~1m6M2~3mMm2~~~~::::::::::::..s~~~
-.....oooooo...XXXXXXX-...r.s~~~~bU~~~d~~~~~~~~~:::L:::::L:.s~~~~
-.......oooo...XXXPXXX-.....--xmMm4~~~V~~~~~~~~Z:::::::::::s~~~~~
-.Y.....;.oo......-:::-...----~~~~1mMm2~~~~~~~~~~s........s~~~~~~
-........;ooo...::::::::q----k~~~~~~~~~~~~~~~~~~~~s;s;;;s;~~~~~~~
-...n....oooo..::::::::::--...s~~~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
-......Y.ooo...::::::::::-..,..sS~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
-.........oo..:::::::::::.......sxmME~~~~~~~~~~~~~~~~~~~0~~~~~~~~
-..XXXXX..ooo.::::::::::.XXXXXXX.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..XXlXX...oo..:::::::::.XXXXXXX..;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....-....;oooq.::::::::-XXXFXXX...s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..........ooo...::::..------.......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....XXXXX;ooo....--.....----....w..s~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....XXcXX.oo.....--.YY.....--XXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
-.......-....oo....--......Y..-XXCXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....Y....;ooo...--..........----.oo.s~~~~~~~~~~~~~~~~~~~~~~~~~~
-..YY....;oooooo..--..oo;;oo;o---=ooooA~~~~~~~~~~~~~~~~~~~~~~~~~~
-......Y.;ooooooo.--ooooooooooooooooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
-.........oooooooHHHoo.ooooooooooo;;o;.s~b~~~~~~~~~~~~~~~%R%~~~~~
-......Y..ooooo.oHH=.XXXXXoo;;;oo.......;~~~~~~~~~~~~~~~~&&&~~~~~
-...........oo;.-----XXtXX...............s~~~~~~~~~~~~~~~~~~~~~~~
-..XXXXXXXXX;..---.-----.....n.f....b.....s~~~~~~~~~~~~~~~~~~~~~~
-..XXXXXXXXX..---....----..................XXXXXXX~~~~~~~~~~~~~~~
-..XXXXXXXXX.---......-------...........Y..XXXXXXX~~~~~~~~~~~~~~~
-..XXXXTXXXX---..n......------------.......XXXXXXX~%%%~~~~~~~~~~~
-......-.-----.............XXXXX-----------XXXOXXX~%G%~~~~~~~~~~~
-...rk..----f.......nY...Y.XXlXX....-----------..s~~g~~~~~~~~~~~~
-......---..........,........-.............----...xm5mEb~~~~~~~~~
-....----..XXX.................,....Y..n...........s~~~~~~~~~~~~~
-...----...XpX...Y....n.Y......Y...Y........Y.......s~~~~~~~~~~~~
-..---......-......n,..................Y.............;~~~~~~~~~~~
-.---.................................................s~~~~~~~~~~
+...Y........;.YYs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.Y........Y..oooooB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..Y.........ooooooB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9b~~~~~~~~~~~
+............oo;;;..;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
+Y......XXX--==-------~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
+.......XpX-;oo......-xmE~~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
+.......f-f-oo......s~b~~~~~~~%%%%%~~~~~~~~~~~s............;~~~~~
+...--------oo....;;.s~~~%%%~~%%J%%~~~~~~~~~~~s.XXXWDWDWXXXs~~~~~
+...-..ooo..oo.......s~~~%G%~~~~g~~~~~~~~~~~~~;.X7X:::::X8X.;~~~~
+Y..-oooooo.oo........s~~~g~~~~~d~~~%%%~~~~~~~s.N:::::::::N.s~~~~
+...-oooooooooY..;.....sxm5m4~~~V~~~%I%~~~~~~~s.XXX:XXX:XXX.s~~~~
+.Y.-oooooooooY.;.......-s~~1mMmz~~~3i~~~~3mMx;.X8XWXKXWX7X.Ys~~~
+n..-;oooooo.Y.XXXXXXXXX-.ss~~~~1m6M2~3mMm2~~~~::::::::::::..s~~~
+..n--oooooo...XXXXXXXXX-...s~~~~~U~~~d~~~~~~~~~:::L:::::L:.s~~~~
+....---oooo...XXXXXXXXX------xmMm4~~~V~~~~~~~~Z:::::::::::s~~~~~
+Y.....--.oo...XXXXTXXXX-.....~~~~1mMm2~~~~~~~~~~s........s~~~~~~
+.......-;ooo..::::::rk:-.....~~~~~~~~~~~~~~~~~~~~s;s;;;s;~~~~~~~
+Y......-oooo.L:::::::::L.ay..s~~~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+..XXXXX-ooo..:::::::::::...Q..sS~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+..XXlXX-.oo..:::::::::::--------xmME~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+////-----===-::::::::::.........s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......-..oo..:::::::............;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.Y,..,.-.;ooo..::::::......Y......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+......,-..ooo...::::......Y........s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Y..,...-..;ooo...--..XXXXX..XXXXX...s~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......-...oo....--..XXlXX..XXCXX....s~~~~~~~~~~~~~~~~~~~~~~~~~~
+.Y.....-....oo...--...f-f....*-f.....s~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......-..;ooo...--------------...oo.s~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXXXX-;oooooo..--..oo;;oo;o...oooooA~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXcXX-;ooooooo.--ooooooooooooooooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
+////-----ooooooooHHoo.ooooooooooo;;o;.s~b~~~~~~~~~~~~~~~%R%~~~~~
+........-ooooo.ooHH......oo;;;oo.......;~~~~~~~~~~~~~~~~&&&~~~~~
+........-..;;;...--..Y......Y.......Y...s~~~~~~~~~~~~~~~~~~~~~~~
+Y.......-..;.....--.Y.Y....Y.Y.....Y.Y...s~~~~~~~~~~~~~~~~~~~~~~
+Y.......-....Y.Y.--..Y..............Y.....XXXXXXX~~~~~~~~~~~~~~~
+.Y......-.....Y..--.......................XXXXXXX~~~~~~~~~~~~~~~
+........-...,Y...--...................Y...XXXXXXX~%%%~~~~~~~~~~~
+Y.......-........--........Y..,......Y.Y..XXXOXXX~%G%~~~~~~~~~~~
+........-........--.,.................Y......-..s~~g~~~~~~~~~~~~
+.XXXXXXX-........--.......Y.XXXXXXX..Y....-------xm5mEb~~~~~~~~~
+.XXXXXXX-.XXX..Y.--..XXXXX..XXXXXXX......--.......s~~~~~~~~~~~~~
+.XXXFXXX-.XpX....--..XXtXX..XXXPXXX.....--.........s~~~~~~~~~~~~
+]...-.kr-]f-f]...--./..-*./]ff.-.ff]...--...........;~~~~~~~~~~~
+[[[[-[[[-[[-[[...--.///-///[[[[-[[[[..--.............s~~~~~~~~~~
+---------------------------------------..,...........;s~~~~~~~~~
+-------------------.......-...........................s~~~~~~~~~
+............-...........,.-...................Y.Y......s~~~~~~~~
+Y.Y......[[[-[[[...Y.{{{{{-{{{{{..Y.Y...Y.Y....Y....Y.;s~~~~~~~~
+.Y.......]vvvvv].Y...}.e.....j.}...Y.....Y.........Y....s~~~~~~~
+Y........]vvvvv]..Y..}......e..}..Y.....Y.n....Y..Y.....s~~~~~~~
+.Y...Y.n.]vvvvv].Y...}...e.....}.n.Y.....Y....Y.........;s~~~~~~
+..YY..Y..[[[[[[[..n..{{{{{{{{{{{....Y...........Y........s~~~~~~
 '''
 
 [legend]
@@ -137,6 +156,18 @@ grid = '''
 "R" = "lake_shrine"
 "0" = "dock_old_sunk"
 "S" = "notch_post_1"
+"[" = "fence_h"
+"]" = "fence_v"
+"/" = "hedge"
+"{" = "sheep_pen_h"
+"}" = "sheep_pen_v"
+"e" = "sheep"
+"j" = "hen"
+"v" = "field"
+"a" = "drying_rack"
+"y" = "net_rack"
+"Q" = "fish_basket"
+"*" = "flowerpot"
 
 # The keep's gate opens on its hall.
 [[warps]]
@@ -174,11 +205,11 @@ at = [36, 26]
 
 [[npcs]]
 npc = "wenna"
-at = [18, 16]
+at = [32, 42]
 
 [[npcs]]
 npc = "halvard"
-at = [28, 23]
+at = [2, 42]
 
 [[npcs]]
 npc = "corla"
@@ -186,7 +217,7 @@ at = [44, 39]
 
 [[npcs]]
 npc = "hollis"
-at = [5, 37]
+at = [17, 16]
 
 [[npcs]]
 npc = "dagny"
@@ -212,7 +243,18 @@ wander = 2
 
 [[npcs]]
 npc = "aldous"
-at = [12, 7]
+at = [5, 8]
+
+# Two fishers at the ends of the walks, their lines out over the water.
+[[npcs]]
+npc = "rinna"
+at = [33, 13]
+facing = "down"
+
+[[npcs]]
+npc = "halde"
+at = [53, 39]
+facing = "right"
 
 # The three marks on the post by the fish pier.
 [[signs]]
@@ -236,12 +278,12 @@ tile = "lake_sluice_open"
 when = ["flag:sluice_a"]
 
 [[patches]]
-at = [20, 7]
+at = [18, 1]
 tile = "lake_sluice_open"
 when = ["flag:sluice_b"]
 
 [[patches]]
-at = [20, 8]
+at = [18, 2]
 tile = "lake_sluice_open"
 when = ["flag:sluice_b"]
 
@@ -254,7 +296,7 @@ when = ["flag:sluice_c"]
 # where the party arrives crosses this line, seven steps out.
 [[triggers]]
 id = "ysmay_meets"
-at = [[1, 36], [0, 37], [4, 37], [5, 38], [6, 39], [7, 40], [8, 41], [9, 42], [8, 43]]
+at = [[2, 42], [8, 44], [7, 45], [6, 46], [5, 47], [2, 48], [4, 48], [3, 49]]
 when = ["!flag:met_ysmay"]
 scene = "reedholm_arrival"
 
@@ -402,10 +444,10 @@ when = ["flag:reedholm_square_flooded"]
 at = [13, 19]
 legend = { "f" = "ford" }
 grid = '''
-fffffffffff
+fffff fffff
 ffffffffff
- fffffffff
-  ffffffff
+ fffffff
+  ffffff
    ffff
 '''
 

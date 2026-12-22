@@ -624,3 +624,40 @@ say = [[
   "When my grandmother was a girl there was another village, down where the water is now. One spring the lake rose and took it, roofs and all.",
   "She used to say the lake never let them go. That it keeps them still, every one, down there in the quiet.",
 ]]
+
+# The two fishers out at the ends of the walks.
+[[npc]]
+id = "rinna"
+name = "Rinna"
+sprite = "lakefolk_fisher"
+species = "Human"
+age = 34
+occupation = "Fisher"
+faction = "reedholm"
+personality = { courage = 0.5, sociability = 0.3, caution = 0.6 }
+knows = ["The perch only bite out at the ends of the walks now, where the water is deep."]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Quietly, you'll scare them off. They only bite out here now, where it's deep."],
+  ["Three days after the green light I didn't get a single bite. Then they came back, but only to the ends of the walks."],
+]
+
+[[npc]]
+id = "halde"
+name = "Halde"
+sprite = "lakefolk_fisher"
+species = "Human"
+age = 52
+occupation = "Fisher"
+faction = "reedholm"
+personality = { courage = 0.6, sociability = 0.7, honesty = 0.8 }
+knows = ["Her line used to touch the bottom off the south walk. This year it hangs in the water."]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Thirty years I've fished off this walk. My weight used to hit the bottom. This year it just hangs there."],
+  ["The water's never been this high. When it drops, mind, we'll see a thing or two."],
+]
