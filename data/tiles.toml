@@ -4491,3 +4491,64 @@ frames = ["f0", "f1", "f3", "f1", "f0", "f2", "f0", "f3", "f1"]
 ticks = [70, 28, 10, 24, 50, 6, 40, 10, 26]
 night = ["n0", "n1"]
 night_ticks = [75, 75]
+
+# The dungeons' shortcuts (tools/art/shortcuts.py): the warren's hatch and the king's rope shaft,
+# before and after; the archive's twin plates, cold and lit.
+[[tile]]
+id = "hatch_shut"
+sprite = "hatch_shut"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "hatch_open"
+sprite = "hatch_open"
+walk = true
+encounter = 0
+glyph = "v"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "rope_shaft"
+sprite = "rope_shaft"
+walk = true
+encounter = 0
+glyph = "^"
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "rope_shaft_down"
+sprite = "rope_shaft_down"
+walk = true
+encounter = 0
+glyph = "H"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "rune_plate_cold"
+sprite = "rune_plate_cold"
+walk = true
+encounter = 0
+glyph = "*"
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "rune_plate_lit"
+sprite = "rune_plate_lit"
+walk = true
+encounter = 0
+glyph = "*"
+color = "rune"
+layer = "ground"
+
+[anim.rune_plate_lit]
+frames = ["f0", "f1"]
+ticks = [24, 18]
+phase = "together"
