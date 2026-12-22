@@ -716,6 +716,41 @@ fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
 }
 
 #[test]
+fn reedholm_canals_wind() {
+    // The west canal (rows 15-26) and the south canal (columns 19-36): neither bank runs
+    // straight for more than three cells. Bridges count as water.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let wet = |x: i32, y: i32| {
+        let id = c.tile(m.tile_at(x, y).unwrap()).id.as_str();
+        ["pond", "bridge_h", "bridge_v"].contains(&id)
+    };
+    let longest = |s: &[i32]| {
+        let (mut best, mut run) = (1, 1);
+        for w in s.windows(2) {
+            run = if w[0] == w[1] { run + 1 } else { 1 };
+            best = best.max(run);
+        }
+        best
+    };
+    let (mut west, mut east) = (vec![], vec![]);
+    for y in 15..=26 {
+        let xs: Vec<i32> = (6..=14).filter(|&x| wet(x, y)).collect();
+        west.push(xs[0]);
+        east.push(*xs.last().unwrap());
+    }
+    let (mut north, mut south) = (vec![], vec![]);
+    for x in 19..=36 {
+        let ys: Vec<i32> = (27..=31).filter(|&y| wet(x, y)).collect();
+        north.push(ys[0]);
+        south.push(*ys.last().unwrap());
+    }
+    for (bank, s) in [("west", &west), ("east", &east), ("north", &north), ("south", &south)] {
+        assert!(longest(s) <= 3, "the {bank} bank runs straight: {s:?}");
+    }
+}
+
+#[test]
 fn tobbs_levers_follow_the_kings_ledger() {
     // The ledger: A takes the lake a mark down, B sends it a mark up, C takes it a mark down.
     // For each of the eight ways the sluices can stand, exactly one "Let the water go" is
