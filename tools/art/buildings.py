@@ -759,7 +759,7 @@ def shop(night=False):
     yr = ye - 54
     plaster(g, wx0, wt, wx1, wb - 4, posts=(wx0, wx0 + 30, wx1 - 32, wx1 - 2), rails=(wt, wb - 5),
             braces=((wx0 + 3, wb - 7, wx0 + 27, wt + 6), (wx1 - 29, wt + 6, wx1 - 5, wb - 7)))
-    door(g, cx, wb - 4, w=12, h=22, arch=False)
+    door(g, cx, wb - 4, w=12, h=26, arch=False)
     # two wide windows of goods under striped awnings
     wy = wb - 30
     for (wx, ww) in ((wx0 + 6, 22), (wx1 - 27, 22)):
