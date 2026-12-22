@@ -509,6 +509,14 @@ SLOPES = {'2': (0.5, 'hd', {'rim': (0, 0), 'in_rim': (1, 0), 'in_end': (2, 0), '
 SLOPE_ENDS = {'2': ('hh', 'hd', 'dh', 'dd'), 'v': ('vv', 'vd', 'dv', 'dd')}
 
 
+def slope_parts(kind, ends):
+    """The pieces of a slope's block that draw anything: a gentle slope lying down into a level
+    edge spills nothing into the next cell, a steep one rising from a side nothing beside its top
+    (levels.slopes leaves the same ones out)."""
+    return [p for p in SLOPES[kind][2] if not (p == 'in_end' and ends[1] == 'h')
+            and not (p == 'in_a' and ends == 'vd')]
+
+
 def bend_curve(m0, m1, span, rise):
     """The edge of a slope as rise(u) for u in 0..span: a monotone cubic from 0 to `rise`, coming
     in with slope `m0` and out with `m1` (rise per unit of u)."""
@@ -573,7 +581,9 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
             if t < 0:
                 continue
             last = cy == (2 if kind == '2' else 3) or (kind == 'v' and cy == 2 and bx < 8)
-            foot = 32 + (wob((xx + 0.5) / 16) if last else 0)
+            sl = Y(min(span_x, bx + 0.5)) - Y(max(0.0, bx - 0.5))    # where the edge stands upright the face
+            foot = 32 * min(1.0, 3.0 / max(sl, 1e-6))                 # is seen edge on: it narrows to nothing
+            foot += wob((xx + 0.5) / 16) if last and foot > 31 else 0
             if t <= foot:
                 g[y][x] = slope_key(skin, side, max(1, min(round(t), 32)), int(bx + by) % 64,
                                     x, y, 32, bend, shift)
@@ -752,7 +762,7 @@ def pieces(skin):
                     slope_cell(skin, 'w' if d == 'sw' else 'e', kind, ends, c[0], c[1], w)),
            f'A {"gentle" if kind == "2" else "steep"} {d} edge coming in along {ends}: its block\'s {part} cell (see SLOPES).')
           for d in ('sw', 'se') for kind in SLOPES for ends in SLOPE_ENDS[kind]
-          for part, c in SLOPES[kind][2].items()]
+          for part, c in SLOPES[kind][2].items() if part in slope_parts(kind, ends)]
          if skin == 'rock' else [])
 
 

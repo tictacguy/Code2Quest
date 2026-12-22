@@ -172,7 +172,8 @@ def slopes(out, under, hh, curves):
                     out[(px, py)] = b + part
                 if end == 'd':
                     under.discard((x1, y + 3))
-                spill(x2, y, c, d, b + 'in_end')                      # the rim runs on into the next cell
+                if end == 'd':                                        # the rim runs on into the next cell
+                    spill(x2, y, c, d, b + 'in_end')                  # (lying down into a level edge, it has none left)
     for d, dx in (('sw', -1), ('se', 1)):                             # steep: two rows, then a step
         side = 'w' if d == 'sw' else 'e'
         for (x, y), t in list(out.items()):
@@ -183,12 +184,14 @@ def slopes(out, under, hh, curves):
                     and (hh(x + dx, y - 2) == c or is_(x, y - 2, sk + side)) \
                     and is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low') \
                     and {(x, y - 1), (x, y)} & curves:
-                top = 'd' if hh(x + dx, y - 2) == c else 'v'
+                up = out.get((x + dx, y - 2), '')                     # what the edge comes from: a corner or
+                top = 'd' if up == sk + f'{d}_rim' or (up.startswith((sk + d + '2', sk + d + 'v')) and up.endswith(('_a', '_b', 'rim'))) else 'v'   # a slope, else a side
                 end = 'v' if is_(ix, y + 1, sk + side) else 'd'
                 b = sk + f'{d}v{top}{end}_'
                 for py, part in ((y - 1, 'a'), (y, 'b'), (y + 1, 'mid'), (y + 2, 'low')):
                     out[(x, py)] = b + part
-                spill(ix, y - 1, c, d, b + 'in_a')
+                if (top, end) != ('v', 'd'):                          # rising from a side, its rim keeps in its cell
+                    spill(ix, y - 1, c, d, b + 'in_a')
                 spill(ix, y, c, d, b + 'in_b')
 
 

@@ -4467,17 +4467,6 @@ shadow = false
 ground = "grass"
 
 [[tile]]
-id = "scarp_rock_sw2hh_in_end"
-sprite = "scarp_rock_sw2hh_in_end"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
 id = "scarp_rock_sw2hh_mid_a"
 sprite = "scarp_rock_sw2hh_mid_a"
 walk = false
@@ -4604,17 +4593,6 @@ ground = "grass"
 [[tile]]
 id = "scarp_rock_sw2dh_in_rim"
 sprite = "scarp_rock_sw2dh_in_rim"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
-id = "scarp_rock_sw2dh_in_end"
-sprite = "scarp_rock_sw2dh_in_end"
 walk = true
 encounter = 0
 glyph = "."
@@ -4823,17 +4801,6 @@ shadow = false
 ground = "grass"
 
 [[tile]]
-id = "scarp_rock_swvvd_in_a"
-sprite = "scarp_rock_swvvd_in_a"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
 id = "scarp_rock_swvvd_in_b"
 sprite = "scarp_rock_swvvd_in_b"
 walk = true
@@ -5015,17 +4982,6 @@ shadow = false
 ground = "grass"
 
 [[tile]]
-id = "scarp_rock_se2hh_in_end"
-sprite = "scarp_rock_se2hh_in_end"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
 id = "scarp_rock_se2hh_mid_a"
 sprite = "scarp_rock_se2hh_mid_a"
 walk = false
@@ -5152,17 +5108,6 @@ ground = "grass"
 [[tile]]
 id = "scarp_rock_se2dh_in_rim"
 sprite = "scarp_rock_se2dh_in_rim"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
-id = "scarp_rock_se2dh_in_end"
-sprite = "scarp_rock_se2dh_in_end"
 walk = true
 encounter = 0
 glyph = "."
@@ -5365,17 +5310,6 @@ sprite = "scarp_rock_sevvd_b"
 walk = false
 encounter = 0
 glyph = "|"
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
-id = "scarp_rock_sevvd_in_a"
-sprite = "scarp_rock_sevvd_in_a"
-walk = true
-encounter = 0
-glyph = "."
 color = "stone-2"
 layer = "object"
 shadow = false
