@@ -1,0 +1,486 @@
+# Italiano, sopra data/npcs/reedholm.toml. Solo id e testi: il resto viene dal file inglese.
+[[npc]]
+id = "ysmay"
+name = "Principessa Ysmay"
+species = "Umana"
+occupation = "Principessa di Reedholm, in lutto"
+knows = [
+  "Suo padre, il re Bertil, è morto la notte del fascio verde, senza un segno addosso.",
+  "La stessa notte la pietra della corona si è spenta.",
+  "Nelle ultime settimane il re scendeva al lago ogni sera, all'imbrunire.",
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Sono Ysmay. Mio padre era il re, qui, fino alla notte del fascio verde.",
+    "Perdonami se non sorrido. Rennick farà in modo che nessuno ti disturbi finché resti.",
+  ],
+]
+
+[npc.nodes.trust]
+say = [
+  ["La rocca sembra troppo grande senza di lui. Riempiva ogni stanza solo parlandoci dentro."],
+  ["Nelle ultime settimane scendeva al lago ogni sera. Sempre all'imbrunire, mai di giorno. Non gli ho mai chiesto perché. Vorrei averlo fatto."],
+  ["Tu hai perso la tua famiglia per quella luce, e io mio padre. Qualunque cosa cercasse, non ha ancora finito di cercarla."],
+]
+
+[npc.nodes.guarded]
+say = [
+  ["Sei ancora qui. Bene. A Reedholm serve qualcuno che guardi le cose due volte."],
+  ["Mio padre teneva un registro del lago. Diceva che l'acqua si ricorda di tutto. Pensavo fosse uno dei suoi scherzi."],
+]
+
+[npc.nodes.stranger]
+say = [
+  ["Rennick dice che porti guai. Rennick lo dice anche del vento."],
+  ["Se vuoi sapere del lago, chiedi a Tobb. Le chiuse sono affar suo, e se puoi toccarle lo decide lui."],
+]
+
+[npc.nodes.permit]
+say = [
+  [
+    "Hai fatto tutta la strada della riva, e non mi hai chiesto niente nemmeno una volta. Allora te lo offro io.",
+    "Mio padre ha passato le sue ultime settimane con il lago. Di' a Tobb che ti ho dato il permesso di usare le chiuse.",
+    "E prendi questo. Il suo registro del lago, scritto di suo pugno. Io non ci ho mai capito niente.",
+  ],
+]
+
+[npc.nodes.errand]
+say = [
+  [
+    "Vuoi renderti utile? Allora ecco una cosa piccola. La chiatta della rocca è ferma allo scalo di Corla da quella notte, e nessuno ha avuto il cuore di andarla a prendere.",
+    "Chiedile di riportarla all'approdo. Sono piccole cose, ma per ora riesco a occuparmi solo di quelle.",
+  ],
+]
+
+[npc.nodes.permit_guarded]
+say = [
+  [
+    "Corla mi ha mandato a dire che la chiatta torna a casa. Grazie.",
+    "Allora posso affidarti qualcosa di più grande. Mio padre ha passato le sue ultime settimane con il lago. Di' a Tobb che ti ho dato il permesso di usare le chiuse.",
+    "E prendi questo, il suo registro del lago, scritto di suo pugno. Tu guardi le cose due volte. Forse vedrai quello che io non ho visto.",
+  ],
+]
+
+[npc.nodes.dusk]
+say = [
+  [
+    "Tobb ha mandato un ragazzo di corsa: il lago è alla Quiete del Re, e il vecchio molo è fuori dall'acqua.",
+    "Mio padre scendeva all'imbrunire, mai di giorno. Ogni sera, su quel molo. Lo guardavo dalla finestra: stava in fondo, fermo, come se aspettasse qualcosa.",
+    "Diceva che il lago tiene tutto quello che prende. Il molo, il vecchio santuario, il primo villaggio e ogni anima che ci viveva.",
+  ],
+]
+
+[npc.nodes.shrine_trust]
+say = [
+  [
+    "Hai raggiunto l'isola. All'imbrunire, come faceva lui.",
+    "Allora è lì che era finita la sua lancia. L'ha data al lago, e il lago l'ha data a te. Credo che gli sarebbe piaciuto.",
+    "Qualunque cosa ci sia piombata addosso quella notte, tu le stai dando la caccia. Porta con te il grazie di Reedholm, e torna a raccontarmelo quando sarà finita.",
+  ],
+]
+
+[npc.nodes.shrine]
+say = [
+  [
+    "Hai trovato quello che lui andava a cercare laggiù. Meglio a te che al lago per sempre.",
+    "Reedholm ti deve qualcosa. Non lo dimenticherò.",
+  ],
+]
+
+[[npc]]
+id = "rennick"
+name = "Capitano Rennick"
+species = "Umano"
+occupation = "Capitano della guardia della rocca"
+knows = ["La notte in cui il re è morto era alla porta della sala, e ha visto solo la luce."]
+
+[npc.nodes.duty]
+say = [
+  ["La rocca è chiusa ai visitatori finché è in lutto. Se la principessa vorrà vederti, lo dirà lei."],
+  ["Quella notte ero alla porta della sala. La luce è entrata da tutte le finestre insieme. Quando se n'è andata, se n'era andato anche lui."],
+]
+
+[npc.nodes.trust]
+say = [
+  ["La principessa garantisce per te. Per me basta. Più o meno."],
+  ["Se scopri che cosa ci è piombato addosso, voglio essere il primo a saperlo. Dopo di lei."],
+]
+
+[npc.nodes.stranger]
+say = [["Ti tengo d'occhio, viaggiatore. Niente di personale. Da quella notte tengo d'occhio tutti."]]
+
+[[npc]]
+id = "keep_guard_a"
+name = "Guardia della rocca"
+species = "Umano"
+occupation = "Guardia della rocca"
+knows = ["Nessuno ha visto che cosa è sceso sulla rocca: solo la luce."]
+
+[npc.nodes.small]
+say = [
+  ["Nessuno ha visto che cosa è sceso. Solo la luce, da tutte le finestre insieme, verde come le alghe dello stagno."],
+  ["Il capitano ci ha messi di guardia doppia. Come se una lancia potesse fermare una luce."],
+]
+
+[[npc]]
+id = "keep_guard_b"
+name = "Guardia della rocca"
+species = "Umano"
+occupation = "Guardia della rocca"
+knows = ["Da quella notte la corona non è più uscita dalla sala, e la sua pietra è spenta."]
+
+[npc.nodes.small]
+say = [
+  ["Da allora la corona non è più uscita dalla sala. Nessuno vuole toccarla. Quella notte la sua pietra si è spenta."],
+  ["Il vecchio re si fermava sempre a parlare con noi, mentre scendeva all'acqua. Ogni sera. Proprio ogni sera."],
+]
+
+[[npc]]
+id = "tobb"
+name = "Tobb"
+species = "Umano"
+occupation = "Custode delle chiuse"
+knows = [
+  "Aprire una chiusa fa scendere il lago, ma non tutte allo stesso modo.",
+  "Il canale del laghetto nord rimanda l'acqua da dove è venuta.",
+  "Le leve restano chiuse a chiave finché la principessa non dice altrimenti.",
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Tre chiuse, un lago e io. Le custodisco da quando ero ragazzo.",
+    "Ne apri una e il lago scende. Non tutte allo stesso modo, però. Il canale del laghetto nord è un tipo testardo: rimanda l'acqua da dove è venuta.",
+  ],
+  ["Le leve restano chiuse. Adesso è la principessa a decidere chi le tocca, non io."],
+]
+
+[npc.nodes.allowed]
+say = [
+  [
+    "Quindi devo lasciarti le leve. Bada a quali apri, e insieme a quali. Il lago tiene il conto.",
+    "Dimmi quali chiuse vuoi aperte e le sistemo io. Poi lasciamo andare l'acqua e guardiamo il palo.",
+  ],
+]
+
+[npc.nodes.levers]
+say = [["Quale?"], ["Bene. Quale leva?"], ["Dimmi tu."]]
+choices = [
+  { text = "Apri la A, alla foce del canale." },
+  { text = "Chiudi la A." },
+  { text = "Apri la B, sul canale del laghetto nord." },
+  { text = "Chiudi la B." },
+  { text = "Apri la C, all'approdo della rocca." },
+  { text = "Chiudi la C." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Lascia andare l'acqua." },
+  { text = "Per ora lasciale così." },
+]
+
+[npc.nodes.a_open]
+say = [["Tobb tira la prima leva fino in fondo. Giù alla foce del canale, la chiusa A si apre cigolando."]]
+
+[npc.nodes.a_shut]
+say = [["Tobb riporta indietro la prima leva. La chiusa A si chiude."]]
+
+[npc.nodes.b_open]
+say = [["La seconda leva è dura. Tobb ci si appoggia con tutto il peso finché la chiusa B, sul canale del laghetto nord, non si apre."]]
+
+[npc.nodes.b_shut]
+say = [["Tobb riporta indietro la seconda leva. La chiusa B si chiude."]]
+
+[npc.nodes.c_open]
+say = [["Tobb tira la terza leva fino in fondo. Laggiù all'approdo della rocca, la chiusa C si spalanca."]]
+
+[npc.nodes.c_shut]
+say = [["Tobb riporta indietro la terza leva. La chiusa C si chiude."]]
+
+[npc.nodes.bye]
+say = [["Come vuoi. Le leve aspettano."]]
+
+[npc.nodes.run_held]
+say = [
+  ["Tobb lascia andare l'acqua, e state tutti e due a guardare il palo. Niente. Il lago ha tenuto.", "Quello che una chiusa fa uscire, un'altra lo fa rientrare. Conta quale, e insieme a quale."],
+  ["Le chiuse rombano per un po', e l'acqua sul palo non si sposta di un dito.", "Ha tenuto di nuovo. Il lago è paziente. Più di me."],
+]
+
+[npc.nodes.run_one]
+say = [
+  ["L'acqua si ritira dal palo di un palmo. Una tacca sotto.", "Guarda là, sotto il muro sud della rocca. Qualcosa spunta dall'acqua, appena la cima. Non basta."],
+  ["Una tacca sotto, non di più. La cima di quella cosa sotto la rocca spunta di nuovo.", "Ci siamo vicini. Il re lo portava più in basso di così."],
+]
+
+[npc.nodes.run_up]
+say = [
+  [
+    "Il canale nord rimbomba, e l'acqua sale sul palo invece di scendere. Una tacca sopra.",
+    "Quella è la parte bassa della piazza che va sotto. Entro l'alba si svuota. Wenna non ringrazierà nessuno dei due.",
+  ],
+]
+
+[npc.nodes.run_still]
+say = [
+  [
+    "L'acqua si ritira dal palo e continua a scendere. Una tacca. Due. Si ferma a quella d'oro.",
+    "La Quiete del Re. Non pensavo di rivederla.",
+    "E guarda là, sotto il muro sud della rocca. Il vecchio molo, fuori dall'acqua dopo tutti questi anni.",
+  ],
+]
+
+[npc.nodes.still]
+say = [
+  ["Il lago è alla Quiete del Re, e lì resta. Io una leva non la tocco, e nemmeno tu."],
+  ["La sera vai al vecchio molo, eh? Attento alla luce. Laggiù se ne va in fretta."],
+]
+
+[npc.nodes.doubt]
+say = [
+  [
+    "La principessa dice che devo giudicarti io. E va bene. Non ho lasciato queste chiuse dalla notte del fascio verde, e non ho più mangiato un pasto caldo.",
+    "Hollis, al Riposo dell'Airone, fa un pasticcio d'anguilla. Portamene uno, e poi parliamo di leve.",
+  ],
+]
+
+[npc.nodes.waiting]
+say = [["Niente pasticcio, niente leve. Sono un uomo semplice."]]
+
+[npc.nodes.pie]
+say = [
+  [
+    "È il pasticcio di Hollis, non c'è dubbio. Ancora caldo.",
+    "Va bene. Mi fido. Il re me l'ha lasciato la settimana prima di morire, come se sapesse: il suo registro del lago. Leggilo prima di toccare qualsiasi cosa.",
+  ],
+]
+
+[[npc]]
+id = "wenna"
+name = "Wenna"
+species = "Umana"
+occupation = "Speziale e pescivendola"
+knows = ["Il suo banco è mezzo chiuso finché la rocca è in lutto."]
+
+[npc.nodes.first]
+say = [["Anguille, persici e rimedi per qualunque cosa ti dia il lago. Il banco è mezzo chiuso finché la rocca è in lutto, ma chiedi, e vediamo."]]
+choices = [{ text = "Fammi vedere che cosa hai." }, { text = "Arrivederci." }]
+
+[npc.nodes.after]
+say = [
+  ["La principessa è scesa in persona al sentiero della riva per te? Però. Tutto il mercato ne parla."],
+  ["Un unguento per le scottature che ti farai cucinando le anguille. Tutto quello che serve, sotto un solo tetto."],
+]
+choices = [{ text = "Fammi vedere che cosa hai." }, { text = "Arrivederci." }]
+
+[npc.nodes.bye]
+say = [["Attento alle assi bagnate, uscendo."]]
+
+[npc.nodes.flooded]
+say = [["La parte bassa della piazza è sott'acqua, e la mia cantina pure. Il banco resta chiuso finché non si svuota. Chiunque abbia messo le mani sulle leve di Tobb, spero che sappia nuotare."]]
+
+[[npc]]
+id = "halvard"
+name = "Halvard"
+species = "Umano"
+occupation = "Armaiolo della rocca"
+knows = ["Tanto tempo fa il re gli fece forgiare una lancia che da allora nessuno ha più visto."]
+
+[npc.nodes.first]
+say = [
+  ["Acciaio di lago. Lo tempriamo nell'acqua fredda, e tiene il filo come niente altro nella Valle."],
+  ["Anni fa il re mi fece forgiare una lancia che non lasciò mai vedere a nessuno. Diceva che apparteneva al lago, non a lui. Poi la portò giù all'acqua, e non l'ho più vista."],
+]
+choices = [{ text = "Fammi vedere le tue lance." }, { text = "Arrivederci." }]
+
+[npc.nodes.spear]
+say = [
+  [
+    "È lei. È quella lancia. Frassino di lago, il mio acciaio, e la lama ancora bagnata.",
+    "Diceva che apparteneva al lago. A quanto pare il lago ha deciso che appartiene a te.",
+  ],
+]
+choices = [{ text = "Fammi vedere le tue lance." }, { text = "Arrivederci." }]
+
+[npc.nodes.bye]
+say = [["Tieni la lama asciutta. O no, se è quella."]]
+
+[[npc]]
+id = "corla"
+name = "Corla"
+species = "Umana"
+occupation = "Costruttrice di barche"
+knows = ["Finché il lago è alto, il vecchio molo resta sott'acqua."]
+
+[npc.nodes.first]
+say = [
+  ["Ogni barca di Reedholm è uscita dal mio scalo, o da quello di mia madre."],
+  ["Con l'acqua così alta il vecchio molo è finito tutto sotto. Mia nonna diceva che ci si poteva camminare sopra, nell'anno della Quiete del Re."],
+]
+choices = [{ text = "Che cosa vendi?" }, { text = "Arrivederci." }]
+
+[npc.nodes.bye]
+say = [["Buon vento, o almeno bel tempo."]]
+
+[npc.nodes.barge]
+say = [
+  [
+    "La chiatta della rocca? È sul mio scalo da quella notte. Nessuno è venuto a prenderla, e a me non pareva il caso di chiedere.",
+    "Di' alla principessa che entro domattina sarà all'approdo. Calafatata, e con un remo nuovo.",
+  ],
+]
+
+[[npc]]
+id = "hollis"
+name = "Hollis"
+species = "Umano"
+occupation = "Oste del Riposo dell'Airone"
+knows = ["Ormai i viaggiatori arrivano di rado dal sentiero della riva."]
+
+[npc.nodes.first]
+say = [["Benvenuti al Riposo dell'Airone. Siete le prime facce che arrivano dal sentiero della riva da un bel pezzo."]]
+choices = [{ text = "Un letto per la notte." }, { text = "Arrivederci." }]
+
+[npc.nodes.bed]
+say = [["Quindici monete d'oro, una scodella di brodo e la stanza più tranquilla della città. Al resto ci pensa il lago."]]
+
+[npc.nodes.bye]
+say = [["Tornate quando avete fame."]]
+
+[npc.nodes.pie]
+say = [
+  [
+    "Un pasticcio d'anguilla per Tobb? Da quella notte non si è più visto.",
+    "Tenete, portateglielo finché è caldo. Ditegli che offre la casa, e che il prossimo deve venire a mangiarlo seduto a un tavolo.",
+  ],
+]
+
+[npc.nodes.after]
+say = [
+  ["Così la principessa è scesa a incontrarvi di persona. La città ne parlerà fino al ghiaccio."],
+  ["Brodo, letti e la vista sull'acqua da ogni finestra. O almeno ci saranno, quando la rocca smetterà di comprare tutte le candele della città."],
+]
+choices = [{ text = "Un letto per la notte." }, { text = "Arrivederci." }]
+
+[[npc]]
+id = "dagny"
+name = "Dagny"
+species = "Umana"
+occupation = "Pescatrice"
+knows = ["Dalla notte del fascio verde i persici stanno nell'acqua profonda."]
+
+[npc.nodes.first]
+say = [
+  ["Dalla notte del fascio verde i persici stanno giù nel profondo. Come se si nascondessero da qualcosa."],
+  ["Vedi il palo vicino al pontile? Ci sono tre tacche. L'acqua arriva proprio a quella in alto. Mio padre dice che non è mai stata così alta."],
+]
+
+[npc.nodes.flooded]
+say = [["La piazza è allagata! Non succedeva da quando ero piccola. Qualcuno ha messo le mani sulle leve di Tobb, e scommetto la barca che è stato il canale nord."]]
+
+[npc.nodes.still]
+say = [["L'acqua è scesa alla tacca d'oro. Mio padre si è messo a piangere. Dice che l'ultima volta è stato l'anno in cui il vecchio re è stato incoronato."]]
+
+[[npc]]
+id = "odo"
+name = "Odo"
+species = "Umano"
+occupation = "Pescatore"
+knows = ["Nessuno pesca vicino all'isola delle pietre, oltre la rocca."]
+
+[npc.nodes.first]
+say = [
+  ["Oltre la rocca c'è un'isola con un cerchio di pietre. Nessuno ci pesca vicino. Le reti tornano su strappate."],
+  ["Il vecchio re ci andò a remi una volta, quando ero giovane. Tornò bagnato fino alle ginocchia, e sorrideva."],
+]
+
+[[npc]]
+id = "lise"
+name = "Lise"
+species = "Umana"
+occupation = "Barcaiola"
+knows = ["Porta la gente in giro per il lago, ma mai all'isola."]
+
+[npc.nodes.first]
+say = [["Porto la gente in giro per il lago, quando c'è gente. All'isola no, però. All'isola non ci va nessuno."]]
+
+[[npc]]
+id = "nib"
+name = "Nib"
+species = "Umano"
+occupation = "Bambino della città"
+knows = ["Tutti i bambini di Reedholm conoscono la canzone del molo addormentato."]
+
+[npc.nodes.song]
+say = [
+  [
+    "'Il molo dorme, il molo dorme, sotto l'acqua dorme e non si muove.'",
+    "'La foce beve, la rocca beve, il laghetto nord tiene il suo, e il molo si sveglia da solo!'",
+    "La canzone è tutta qui. Ree dice che parla di anatre.",
+  ],
+]
+
+[npc.nodes.flooded]
+say = [["La piazza è diventata un lago! Ree ci è caduta dentro. Apposta."]]
+
+[[npc]]
+id = "ree"
+name = "Ree"
+species = "Umana"
+occupation = "Bambina della città"
+knows = ["Suo nonno dice che il molo sotto il lago si sveglia quando l'acqua scende."]
+
+[npc.nodes.first]
+say = [
+  ["Non parla di anatre. Sotto l'acqua c'è un molo e dorme. Se il lago scende si sveglia. Lo dice il nonno."],
+  ["Nib pensa che la principessa sia triste. Io penso che sia arrabbiata. Si può essere tutte e due le cose."],
+]
+
+[npc.nodes.awake]
+say = [["Il molo si è svegliato! L'avevo detto a Nib. Non c'entravano niente le anatre."]]
+
+[[npc]]
+id = "aldous"
+name = "Vecchio Aldous"
+species = "Umano"
+occupation = "L'uomo più vecchio di Reedholm"
+knows = ["Dove ora c'è il lago sorgeva un villaggio, prima che una piena di primavera se lo portasse via."]
+
+[npc.nodes.first]
+say = [
+  [
+    "Quando mia nonna era bambina c'era un altro villaggio, giù dove adesso c'è l'acqua. Una primavera il lago salì e se lo prese, tetti compresi.",
+    "Diceva che il lago non li ha mai lasciati andare. Che li tiene ancora, tutti, laggiù nella quiete.",
+  ],
+]
+
+[[npc]]
+id = "rinna"
+name = "Rinna"
+species = "Umana"
+occupation = "Pescatrice"
+knows = ["Ormai i persici abboccano solo in fondo alle passerelle, dove l'acqua è profonda."]
+
+[npc.nodes.first]
+say = [
+  ["Piano, che me li spaventi. Ormai abboccano solo qui in fondo, dove è profondo."],
+  ["Per tre giorni dopo la luce verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
+]
+
+[[npc]]
+id = "halde"
+name = "Halde"
+species = "Umana"
+occupation = "Pescatrice"
+knows = ["Dalla passerella sud la sua lenza toccava il fondo. Quest'anno resta sospesa nell'acqua."]
+
+[npc.nodes.first]
+say = [
+  ["Pesco da questa passerella da trent'anni. Il piombo toccava il fondo. Quest'anno resta lì sospeso."],
+  ["L'acqua non è mai stata così alta. Quando calerà, ne vedremo delle belle."],
+]

@@ -1,0 +1,43 @@
+# A nomad camp on the open meadow of the Vale: the big tent, the fire, the goat, a hen that
+# followed someone here once and stayed. One map for every plains tent, with whichever merchant
+# you walked in on (data/nomads.toml). No battles; walk off any edge to go back out.
+
+id = "nomad_plains"
+name = "A camp in the meadows"
+kind = "town"
+region = "Thornwick Vale"
+music = "vale"
+
+grid = '''
+YY,..'b...'..,YY
+Y'..,......'..bY
+b..'..XXX.,....'
+.'...sXTXc..'.,.
+..,.g..r....'...
+'..........,..'.
+.,.....F...h...b
+b....'.....,..'.
+..'......'......
+.,..'.,.....,.'Y
+Y'.b.........'YY
+YY'..,....'.,YYY
+'''
+
+[legend]
+"." = "grass"
+"," = "grass_flowers"
+"'" = "grass_tall"
+"Y" = "tree"
+"b" = "bush"
+"T" = "nomad_tent"
+"X" = "block"
+"r" = "nomad_rug"
+"c" = "nomad_crates"
+"s" = "sacks"
+"F" = "campfire"
+"g" = "goat"
+"h" = "hen"
+
+[[signs]]
+at = [7, 3]
+text = ["The tent flap is tied shut. Whatever is inside is not for sale."]

@@ -1,0 +1,10 @@
+# Italiano, sopra data/items/reedholm_lake.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "sluice_ledger"
+name = "Registro di re Bertil"
+description = "Il registro del lago del re, scritto di suo pugno. Ogni anno comincia con l'acqua alla tacca della piena. 'A aperta: una tacca sotto.' 'A e B aperte: il lago ha tenuto.' 'B e C aperte: il lago ha tenuto.' 'La Quiete del Re: due tacche sotto. Aperte: A, ...' Il resto è sotto una macchia d'inchiostro."
+
+[[item]]
+id = "mirrorwake"
+name = "Scia di specchio"
+description = "Una lancia di frassino chiaro di lago, con una lama che non si asciuga mai. Se la tieni ferma, ci si vede il cielo."

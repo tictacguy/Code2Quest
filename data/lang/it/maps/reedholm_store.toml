@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/reedholm_store.toml. Solo id e testi: il resto viene dal file inglese.
+id = "reedholm_store"
+name = "Il magazzino della rocca"
+region = "Valle di Thornwick"
