@@ -35,6 +35,10 @@ NIGHT = {
     'n': 'U', 'U': 'u', 'Y': 'y', 'L': 'Y', 'q': 'M', 'N': 'M', 'v': 'P', 'P': 'p',
     'l': 'm', 'x': '2', 'w': '3', 'V': 'Q', 'T': 'V', 'R': 'r', 'o': 'R', 'O': 'o',
 }
+# the Vale's fields at night: bare earth a step under the grass so it lies in the meadow, the worn
+# grass round it ('0', '9' from bf.earth) a little paler and yellower than the grass, the tufts'
+# roots ('8') dark on the earth
+NIGHT_FIELD = dict(NIGHT, E='z', Z='z', X='U', z='U', **{'0': 'h', '9': 'h', '8': 'g'})
 DUSK = dict(NIGHT, **{'J': 'j', 'j': 'I', 'H': 'j', 'h': 'I', 'I': 'i', 'Z': 'X', 'X': 'z', 'W': '4',
                       '5': '4', '4': '3', 'C': 'P', 'c': 'P'})
 
@@ -106,23 +110,6 @@ def sky_dusk(g):
 
 # ---------- far planes ----------
 
-def mountains(g, peaks, base=50, snow=True, rough_seed=5):
-    rough = PNoise(W * 2, 8, rough_seed)
-    for x in range(W):
-        best, face = 99, 0
-        for (px, py, hw) in peaks:
-            yt = py + abs(x - px) * (26 / hw) + (rough(x, 0) - 0.5) * 3
-            if yt < best:
-                best, face = yt, (1 if x > px else -1)
-        for y in range(max(0, int(best)), base):
-            if g[y][x] != SKY:
-                continue
-            if face < 0:
-                g[y][x] = '5' if snow and (y < best + 1.5 or (y < best + 5 and speck(x, y, 12) < 0.3)) else 'C'
-            else:
-                g[y][x] = '4' if snow and (y < best + 1 or (y < best + 4 and speck(x, y, 13) < 0.25)) else 'l' if not snow else 'C'
-
-
 def ridge(g, top_at, bottom, keys='Jjj', haze=True, seed=6):
     """A band of land from top_at(x) down to `bottom`: lit edge, hazy top, then grass."""
     for x in range(W):
@@ -136,11 +123,16 @@ def ridge(g, top_at, bottom, keys='Jjj', haze=True, seed=6):
                 g[y][x] = keys[1] if speck(x, y, 15 + seed) > 0.15 else keys[2]
 
 
-def far_wood(g, y0, gaps=(), seed=9, keys='JdVVV', size=(2.2, 3.8)):
+def far_wood(g, y0, gaps=(), seed=9, keys='JdVVV', size=(2.2, 3.8), top=None):
+    """A far row of little round crowns at y0; with top (a meadow's far edge per column, as
+    from bf.planes) it stands in clumps and rises and falls with the meadow under it."""
     r = random.Random(seed)
     crowns = []
+    if top:                                              # in clumps, standing on the meadow
+        for x in bf.clumps(r, gaps):
+            crowns.append((x, y0 + top[max(0, min(W - 1, int(x)))] - HZ + r.uniform(-1.5, 1.5), r.uniform(*size)))
     x = -4
-    while x < W + 4:
+    while x < W + 4 and not top:
         if not any(a < x < b for a, b in gaps):
             crowns.append((x, y0 + r.uniform(-1.5, 1.5), r.uniform(*size)))
         x += r.uniform(3, 5.5)
@@ -164,10 +156,11 @@ def water_band(g, y0, y1, left, right, glint=0.05):
 # ---------- the meadow ----------
 
 def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, flowers=46,
-           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0, middle=112):
+           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0, middle=112, relief=False):
     """Grass in perspective with the trodden arena (and a path) of bare earth, pebbles,
     footprints, tufts and flowers, as in the vale field. The arena is round the screen row
-    `middle`, where the enemies stand (BOSS_DROP rows lower for a story boss)."""
+    `middle`, where the enemies stand (BOSS_DROP rows lower for a story boss). With `relief` the
+    bare earth is drawn in relief and the far meadow hazes over (bf.earth), with no path."""
     r = random.Random(seed)
 
     def bare(x, y):
@@ -175,18 +168,25 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
         ex, ez = world(W / 2, middle)
         n = bf.PN_EDGE(wx * 0.6 + shape * 53, wz * 0.6 + shape * 17) - 0.5
         v = 1 - math.hypot((wx - ex) / 46, (wz - ez) / 30) + n * 0.9
-        if path:
+        if path and not relief:                 # the relief fields have no path: it read as a straight line
             px = ex - 70 + (wz - ez) * -1.4 if wz > ez else ex + (ez - wz) * 2.2
             v = max(v, (1 - abs(wx - px) / (6 + n * 4) + n * 0.4) * 0.7)
         return v * arena if v > 0 else v
+
+    pl = bf.planes(FIELD_PLANES + shape)
 
     def gkey(x, y):
         t = depth(y)
         wx, wz = world(x, y)
         v = bf.PN_LUSH(wx, wz)
-        if t < 0.18:
+        if relief:
+            p, tone = bf.plane_of(pl, x, y)
+            v += tone
+        else:
+            p = (t >= 0.18) + (t >= 0.55)
+        if p == 0:
             return ramp_pick(v, x, y, [0.45], grass[0], 0.06)
-        if t < 0.55:
+        if p == 1:
             return ramp_pick(v, x, y, [0.36, 0.5, 0.62], grass[1], 0.05)
         return ramp_pick(v - (t - 0.55) * 0.25, x, y, [0.3, 0.42, 0.56], grass[2], 0.05)
 
@@ -196,7 +196,11 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
         keys = soil if depth(y) > 0.2 else soil[1] + soil[2] + soil[2]
         return ramp_pick(s - (v > 0.5) * 0.05, x, y, [0.38, 0.62], keys, 0.06)
 
-    for y in range(HZ, H):
+    if relief:
+        bf.paint_meadow(g, pl, gkey)
+        bf.haze(g, top=pl[0])
+        bf.earth(g, bare, gkey, seed)
+    for y in range(HZ, H) if not relief else ():
         for x in range(W):
             v = bare(x, y)
             gr = gkey(x, y)
@@ -206,7 +210,7 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
                 g[y][x] = gr if bayer(x, y) > v / 0.14 else (soil[2] if gr in grass[0] else soil[1])
             else:
                 g[y][x] = gr
-    for _ in range(260):
+    for _ in range(260 if not relief else 0):
         x, y = r.randrange(W), r.randrange(HZ + 10, H)
         v, t = bare(x, y), depth(y)
         if v > 0.25:
@@ -281,31 +285,6 @@ def boulder(g, cx, by, rw, rh, seed):
                 g[y][x] = c
 
 
-def fence_line(g, pts):
-    """Posts and two rails along `pts` (far to near or near to far)."""
-    for i, (fx, fy) in enumerate(pts):
-        t = depth(fy)
-        hgt = int(4 + t * 10)
-        x, y = int(fx), int(fy)
-        shadow(g, x + 3, y + 1, 3 + t * 3, 1.2)
-        for k in range(hgt):
-            if 0 <= x < W:
-                g[y - k][x] = 'U' if k else 'u'
-                if t > 0.3 and x + 1 < W:
-                    g[y - k][x + 1] = 'u'
-        if 0 <= x < W:
-            g[y - hgt][x] = 'n'
-        if i + 1 < len(pts):
-            nx, ny = pts[i + 1]
-            nh = int(4 + depth(ny) * 10)
-            for frac in range(0, 30):
-                rx = int(fx + (nx - fx) * frac / 30)
-                for rail in (0.35, 0.75):
-                    ry = int(fy - hgt * rail + (ny - fy) * frac / 30 + (hgt - nh) * rail * frac / 30)
-                    if 0 <= rx < W and 0 <= ry < H:
-                        g[ry][rx] = 'n' if rail > 0.5 else 'U'
-
-
 def log(g, x0, y0, n=40):
     shadow(g, x0 + n // 2 + 2, y0 + 2, n // 2 + 2, 3)
     for k in range(n):
@@ -336,23 +315,6 @@ def hay(g, cx, by, s):
                 g[y][x] = ('L' if lit > 0.5 else 'Y' if lit > -0.2 else 'y') if ring % 2 == 0 or ring == 3 else 'Y' if lit > 0 else 'y'
                 if u * u + v * v > 0.85:
                     g[y][x] = 'u' if v > 0 else 'y'
-
-
-def windmill(g, cx, by):
-    """A small windmill far off: white tower, dark cap, four sails."""
-    for y in range(by - 16, by):
-        half = 2 + (y - (by - 16)) // 6
-        for x in range(cx - half, cx + half + 1):
-            g[y][x] = '5' if x < cx else '4'
-    for x in range(cx - 3, cx + 4):
-        g[by - 17][x] = 'M'
-    g[by - 18][cx] = 'M'
-    g[by - 8][cx] = g[by - 9][cx] = 'u'
-    for k in range(-9, 10):
-        for (dx, dy) in ((k, k), (k, -k)):
-            x, y = cx + dx, by - 16 + dy
-            if 0 <= x < W and 0 <= y < H:
-                g[y][x] = 'U' if abs(k) < 2 else 'W' if (k > 0) == (dy > 0) else '4'
 
 
 def farmhouse(g, cx, by):
@@ -467,30 +429,85 @@ def draw_sorted(g, things):
 
 # ---------- outdoor scenes ----------
 
+def ridge_lit(g, top_at, bottom, keys, seed):
+    """A band of far land from top_at(x) down to `bottom`, shaded by its own slope: keys are
+    (lit, body, shade); the slopes turned to the top left catch the light, the others fall into
+    shade, the crest a step lighter."""
+    lit, body, shade = keys
+    for x in range(W):
+        top = int(top_at(x))
+        slope = top_at(x + 2) - top_at(x - 2)
+        for y in range(max(0, top), bottom):
+            d = (y - top) / 6
+            c = body
+            if slope > 0.5 and bayer(x, y) < min(0.75, slope * 0.35) * max(0.3, 1 - d * 0.3):
+                c = shade
+            elif slope < -0.5 and bayer(x, y) < min(0.6, -slope * 0.3) * max(0, 1 - d):
+                c = lit
+            if y == top:
+                c = lit if slope <= 0.5 else body
+            g[y][x] = c
+
+
+def outcrop(g, cx, top, w, h, seed):
+    """Grey rock breaking through a far slope: lit on the left, a dark seam, grass at its foot."""
+    for y in range(top, top + h):
+        half = w * (0.55 + 0.45 * (y - top) / h) * (0.85 + 0.3 * speck(cx, y, seed))
+        for x in range(int(cx - half), int(cx + half) + 1):
+            if 0 <= x < W and 0 <= y < H:
+                u = (x - cx) / max(1, half)
+                if (y - top) < 1 and abs(u) > 0.6:
+                    continue                                              # round the shoulders
+                g[y][x] = '4' if u < -0.45 and y < top + h - 2 else '3' if u < 0.3 else '2'
+                if speck(x, y, seed + 2) < 0.18 and y > top + 1:
+                    g[y][x] = 'I' if y > top + h // 2 else '2'           # moss and cracks
+        if 0 <= y < H and 0 <= int(cx) < W and speck(cx, y, seed + 1) < 0.4:
+            g[y][int(cx)] = '2'
+    for x in range(int(cx - w), int(cx + w) + 1):
+        if 0 <= x < W and top + h < H and speck(x, top, seed) < 0.6:
+            g[top + h - 1][x] = 'I'
+
+
+FIELD_PLANES = 70        # + a meadow's shape: the seed of its planes (bf.planes)
+MID_RISES = ((30, 62, 6), (140, 72, 9), (262, 60, 5), (356, 58, 8))
+FAR_HILLS = ((-10, 70, 14), (70, 52, 20), (150, 60, 11), (232, 74, 22), (318, 50, 15), (392, 60, 18))
+
+
 def hills():
     g = grid(W, H, SKY)
     noise0 = PNoise(W * 2, 90, 30)
-    ridge(g, lambda x: 26 + noise0(x, 0) * 14, HZ + 2, keys='DCC', haze=False, seed=7)
+    def far(x):                                         # far: pale and cool, a few rounded hills of their own sizes
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in FAR_HILLS)
+        return 44 - rise + (noise0(x, 0) - 0.5) * 6
+    ridge_lit(g, far, HZ + 2, 'DDd', 0)
     noise = PNoise(W * 2, 60, 31)
-    ridge(g, lambda x: 38 + noise(x, 0) * 10, HZ + 2, keys='JDD', haze=False, seed=1)
+    top1 = lambda x: 45 - max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in MID_RISES) + (noise(x, 0) - 0.5) * 5
+    ridge_lit(g, top1, HZ + 2, 'JjI', 1)
+    for cx in (60, 140, 300):                                                    # rock on the middle hills
+        outcrop(g, cx, int(top1(cx)) - 2, 4, 6, cx)
     noise2 = PNoise(W * 2, 40, 32)
-    ridge(g, lambda x: 50 + noise2(x, 0) * 9 + math.sin(x / 50) * 3, HZ + 2, keys='jIj', haze=False, seed=2)
-    far_wood(g, 61, gaps=((120, 260),), seed=12, size=(1.8, 3.0))
+    top2 = lambda x: 50 + noise2(x, 0) * 9 + math.sin(x / 50) * 3
+    ridge_lit(g, top2, HZ + 2, 'jIi', 2)
+    for cx in (22, 250, 352):
+        outcrop(g, cx, int(top2(cx)) - 3, 6, 8, cx + 5)
+    far_wood(g, 61, gaps=((168, 214),), seed=12, size=(1.8, 3.0), top=bf.planes(FIELD_PLANES + 2)[0])
     birds(g, ((120, 20), (128, 17), (300, 26)))
-    meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), flower_keys='vPvLW', flowers=60, shape=2)
+    meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), flower_keys='vPvLW', flowers=60, shape=2, relief=True)
     things = []
     for (cx, by, rw, rh, seed) in ((40, 96, 16, 20, 41), (78, 84, 8, 9, 42), (330, 100, 20, 24, 43),
-                                   (292, 80, 7, 8, 44), (360, 78, 6, 7, 45)):
+                                   (292, 80, 7, 8, 44), (360, 78, 6, 7, 45), (110, 74, 5, 5, 46), (262, 72, 4, 4, 47)):
         things.append((by, lambda g, a=(cx, by, rw, rh, seed): boulder(g, *a)))
     things.append((86, lambda g: tree(g, 236, 86, 0.75, 6)))
-    things.append((140, lambda g: stones(g, ((262, 132, 0), (300, 140, 1), (88, 150, 1), (160, 76, 0), (110, 120, 0)))))
-    # a standing stone on the far rise
+    things.append((140, lambda g: stones(g, ((262, 132, 0), (300, 140, 1), (88, 150, 1), (160, 76, 0), (110, 120, 0),
+                                              (52, 104, 0), (60, 108, 0), (346, 116, 1)))))
+    # a standing stone on the far rise, worn at the top
     def menhir(g):
         x0, by = 190, 66
         for y in range(by - 12, by):
             for x in range(x0, x0 + 4):
                 g[y][x] = '4' if x == x0 else '3' if x < x0 + 3 else '2'
-        g[by - 12][x0] = g[by - 12][x0 + 3] = SKY if g[by - 13][x0] == SKY else g[by - 13][x0]
+        g[by - 12][x0] = g[by - 12][x0 + 3] = g[by - 13][x0] if by - 13 >= 0 else SKY
+        g[by - 1][x0 - 1] = g[by - 1][x0 + 4] = 'I'
     things.append((66, menhir))
     draw_sorted(g, things)
     f = grid(W, H)
@@ -500,23 +517,93 @@ def hills():
     return overlay(g, f)
 
 
+def fields(g, seed):
+    """Fields on the far rise, a patchwork that follows the ground: ripe barley, green young
+    crops and a ploughed strip, their rows curving with the slope, hedges of dark bushes between
+    them."""
+    tops = bf.profile(seed * 13 + 1, HZ + 5, 6, spacing=(18, 36), width=(12, 24), wobble=0.8)
+    bottoms = bf.profile(seed * 13 + 2, HZ + 17, 6, spacing=(20, 40), width=(14, 28), wobble=0.8)
+    top = lambda x: tops[max(0, min(W - 1, int(x)))]
+    bottom = lambda x: bottoms[max(0, min(W - 1, int(x)))]
+    cuts = [lambda y: 128 + (y - HZ) * 1.6 + 4 * math.sin(y / 3.1),
+            lambda y: 208 - (y - HZ) * 0.8 + 3 * math.sin(y / 2.7 + 1),
+            lambda y: 290 + (y - HZ) * 1.1 + 4 * math.sin(y / 3.5 + 2)]
+    kinds = (('X', 'z'), ('L', 'Y'), ('J', 'j'), ('L', 'Y'))
+    hedge = []
+    for y in range(HZ, HZ + 22):
+        for x in range(96, 360):
+            lo = 96 + 10 * math.sin(y / 4) + 8
+            hi = 352 - 8 * math.sin(y / 5 + 1)
+            if not top(x) <= y <= bottom(x) or not lo <= x <= hi:
+                continue
+            i = sum(1 for c in cuts if x > c(y))
+            a, b = kinds[i]
+            row = int((y - top(x)) / 1.6 + math.sin(x / 23 + i) * 0.6)
+            g[y][x] = a if row % 2 == 0 else b
+            if speck(x, y, seed) < 0.05:
+                g[y][x] = b
+            if any(abs(x - c(y)) < 1 for c in cuts) or abs(y - bottom(x)) < 1:
+                hedge.append((x, y))
+    gaps = ((150, 162), (232, 244), (318, 328))                 # gates and gaps: the hedge is no ruled line
+    hedge = [(x, y) for (x, y) in hedge if not any(a < x < b for a, b in gaps)]
+    big = [(x, bottom(x) - 2.5, 3 + speck(x, 0, seed) * 0.8) for x in (122, 206, 282, 344)]
+    puffs(g, [(x, y - 1, 1.6 + speck(x, y, seed) * 0.8) for (x, y) in hedge[::3]] + big, seed, keys='jIIig')
+
+
+def windmill_big(g, cx, by, s=1.7):
+    """A windmill on the rise, nearer than the far one: a tapering white tower lit on the
+    left, a dark cap, a door, four lattice sails."""
+    h = int(16 * s)
+    for y in range(by - h, by):
+        half = int((2 + (y - (by - h)) / 6) * s * 0.8)
+        for x in range(cx - half, cx + half + 1):
+            g[y][x] = '5' if x < cx - half // 3 else '4' if x < cx + half // 2 else '3'
+    for k in range(int(3 * s)):
+        for x in range(cx - int(3 * s) + k, cx + int(3 * s) - k + 1):
+            g[by - h - 1 - k][x] = 'M' if x < cx else 'r'
+    for y in range(by - 5, by):
+        g[y][cx - 1] = g[y][cx] = 'u'
+    hub = (cx, by - h + 1)
+    for k in range(-int(11 * s), int(11 * s) + 1):
+        for (dx, dy) in ((k, k * 0.9), (k, -k * 0.9)):
+            x, y = int(hub[0] + dx), int(hub[1] + dy)
+            if 0 <= x < W and 0 <= y < H:
+                g[y][x] = 'U'
+                if abs(k) > 2 and (k > 0) == (dy > 0):
+                    for j in (1, 2):
+                        xx = x + (j if dy > 0 else -j)
+                        if 0 <= xx < W and g[y][xx] != 'U':
+                            g[y][xx] = 'W' if (abs(k) + j) % 3 else '4'
+    g[hub[1]][hub[0]] = 'm'
+
+
+PASTURE_RISES = ((0, 46, 9), (64, 40, 6), (130, 50, 12), (198, 42, 7), (264, 56, 13), (332, 40, 8), (394, 48, 10))
+
+
 def pasture():
     g = grid(W, H, SKY)
     noise = PNoise(W * 2, 70, 21)
-    ridge(g, lambda x: 46 + noise(x, 0) * 6, HZ + 2, keys='JjJ', seed=3)
-    far_wood(g, 57, gaps=((40, 120), (200, 330)), seed=13)
-    windmill(g, 262, 52)
+    def far(x):                                          # low rounded rises, none the same
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in PASTURE_RISES)
+        return 53 - rise + (noise(x, 0) - 0.5) * 4
+    ridge_lit(g, far, HZ + 2, 'JjI', 3)
+    far_wood(g, 57, gaps=((40, 120), (200, 330)), seed=13, top=bf.planes(FIELD_PLANES + 3)[0])
     farmhouse(g, 92, 56)
     birds(g, ((170, 20), (178, 24), (60, 28)))
-    meadow(g, grass=('JH', 'jjJH', 'IhjJ'), flower_keys='WLWLq', flowers=70, shape=3)
-    # crop strips on the far rise
-    for y in range(HZ + 1, HZ + 14):
-        for x in range(150, 330):
-            if abs(x - 240) < 80 - (y - HZ) * 1.5:
-                g[y][x] = 'Y' if (y - HZ) % 3 == 2 else 'L' if speck(x, y, 2) < 0.85 else 'Y'
+    meadow(g, grass=('JH', 'jjJH', 'IhjJ'), flower_keys='WLWLq', flowers=70, shape=3, relief=True)
+    fields(g, 5)
+    windmill_big(g, 272, 66)
     things = []
-    things.append((100, lambda g: fence_line(g, [(150 - i * 20 - i * i * 0.4, 80 + i * 4.6) for i in range(7)])))
-    things.append((96, lambda g: fence_line(g, [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(7)])))
+    def old_fences(g):                                  # what is left of two field fences: short runs, gaps, a post down
+        left = [(150 - i * 20 - i * i * 0.4, 80 + i * 4.6) for i in range(7)]
+        right = [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(7)]
+        bf.fence(g, right[5:], 43, broken=0, thick=True, sag=1.4)
+        bf.fallen_post(g, 294, 83, 7)
+        bf.fence(g, right[1:4], 42, thick=True, sag=2.0)
+        bf.fence(g, left[:3], 41, thick=True, sag=1.8)
+        bf.fallen_post(g, 84, 96, 9)
+        bf.fence(g, left[4:6], 44, broken=0, thick=True, sag=1.4)
+    things.append((100, old_fences))
     for (cx, by, s) in ((300, 120, 1.2), (330, 132, 1.4), (60, 112, 1.1), (276, 86, 0.8)):
         things.append((by, lambda g, a=(cx, by, s): hay(g, *a)))
     things.append((84, lambda g: tree(g, 30, 84, 1.0, 1)))
@@ -1070,21 +1157,29 @@ def vale():
     return overlay(bf.ground(), bf.front(0))
 
 
-def night_of(day_fn, moon):
-    """The day scene relit for the night, with a night sky where the day sky was."""
+def night_of(day_fn, moon, soft=False):
+    """The day scene relit for the night, with a night sky where the day sky was (the soft
+    one, bf.sky_night_soft, for the Vale's fields)."""
     def make():
         g = day_fn(sky=False)
-        relight(g, NIGHT)
-        sky_night(g, moon)
+        if soft:
+            relight(g, dict(NIGHT_FIELD, D='2', d='1'))       # far hills slate, not teal
+            bf.sky_night_soft(g, moon, 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
+        else:
+            relight(g, NIGHT)
+            sky_night(g, moon)
         return g
     return make
 
 
-def with_sky(fn):
-    """Call a scene builder that leaves the sky as SKY, then paint a day sky (or not)."""
+def with_sky(fn, soft=False):
+    """Call a scene builder that leaves the sky as SKY, then paint a day sky (or not): the
+    soft one with cumulus (bf.sky_soft) for the Vale's fields, the older one elsewhere."""
     def make(sky=True):
         g = fn()
-        if sky:
+        if sky and soft:
+            bf.sky_soft(g, 4, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
+        elif sky:
             sky_day(g)
         return g
     return make
@@ -1094,18 +1189,7 @@ def vale_sky_free():
     """The vale field with its sky left as SKY, so it can take a night sky: battlefield's own
     ground and front, on a back without the day sky."""
     def back():
-        g = grid(W, H, SKY)
-        mountains(g, [(-10, 26, 50), (40, 32, 40), (96, 22, 60), (170, 30, 46), (236, 20, 70), (318, 28, 52), (380, 24, 44)])
-        water_band(g, 44, 52, lambda y: 214 - (y - 44) * 3, lambda y: 300 + (y - 44) * 3)
-        mid = PNoise(W * 2, 48, 6)
-
-        def top(x):
-            t = int(50 - mid(x, 0) * 10 - max(0, 110 - x) * 0.07)
-            return max(t, 52 + int(abs(x - 257) < 30) * 2) if 215 < x < 300 else t
-        ridge(g, top, HZ + 2, keys='Jjj', seed=0)
-        far_wood(g, 58, gaps=((205, 300),))
-        birds(g, ((150, 22), (158, 19), (164, 24), (262, 30)))
-        return g
+        return bf.far_planes(grid(W, H, SKY))
     day_back = bf.back
     bf.back = back
     try:
@@ -1117,10 +1201,10 @@ def vale_sky_free():
 SCENES = {
     'vale': vale,
     'night': lambda: night_vale(),
-    'hills': with_sky(hills),
-    'hills_night': night_of(with_sky(hills), (80, 16)),
-    'pasture': with_sky(pasture),
-    'pasture_night': night_of(with_sky(pasture), (320, 12)),
+    'hills': with_sky(hills, soft=True),
+    'hills_night': night_of(with_sky(hills, soft=True), (80, 16), soft=True),
+    'pasture': with_sky(pasture, soft=True),
+    'pasture_night': night_of(with_sky(pasture, soft=True), (320, 12), soft=True),
     'marsh': with_sky(marsh),
     'marsh_night': night_of(with_sky(marsh), (200, 14)),
     'forest': forest,
@@ -1136,8 +1220,10 @@ SCENES = {
 
 def night_vale():
     g = vale_sky_free()
-    relight(g, NIGHT)
-    sky_night(g, (300, 12))
+    relight(g, NIGHT_FIELD)
+    bf.sky_night_soft(g, (300, 12), 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
+    bf.fireflies(g, [(34, 96), (62, 104), (88, 90), (318, 98), (344, 106), (366, 94), (300, 150), (70, 150),
+                     (24, 132), (356, 140), (236, 80), (150, 84), (112, 166), (284, 172)])
     return g
 
 
