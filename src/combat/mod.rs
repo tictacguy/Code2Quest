@@ -465,6 +465,7 @@ impl Battle {
         (power + mag * f.magic_mult - spr * f.spirit_mult).max(1.0)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn deal(
         &mut self,
         target: usize,
