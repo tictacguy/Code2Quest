@@ -10,7 +10,7 @@ stone for the forge.
     blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
   the Warmwell     bath_bench, wash_basin, cubbies
-  the forge        forge_hearth (16x32, its hood rising into the wall row above, embers f0 f1 f2),
+  the forge        forge_hearth (16x48, its hood rising through the two wall rows to the ceiling, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
   the big rooms    armchair, tavern_table_l + tavern_table_r (one long table), nightstand,
                    lute_stand (16x24), notice_board (an overlay on wall_timber_in); in the forge
@@ -259,38 +259,40 @@ def cubbies():
 # ---- the forge ------------------------------------------------------------------------------
 
 def forge_hearth(f):
-    """The forge's hearth on its floor tile, its hood rising into the wall row above. 16x32."""
-    g = grid(16, 32)
-    for y in range(0, 17):                                            # the hood, narrowing up into the wall
-        half = 5 + y * 3 // 16
+    """The forge's hearth on its floor tile, its hood rising through the two rows of the back
+    wall to the ceiling. 16x48."""
+    g = grid(16, 48)
+    o = 16                                                            # the hearth sits this much lower than in 16x32
+    for y in range(0, 17 + o):                                        # the hood, narrowing up into the wall
+        half = 5 + y * 3 // (16 + o)
         for x in range(8 - half, 8 + half):
             c = '2' if x < 6 else '1' if x < 11 else 'm'
             if (x + y // 3) % 5 == 0:
                 c = '1'
             put(g, x, y, c)
-        if y > 12:
+        if y > 12 + o:
             put(g, 8 - half, y, '3')
-    for y in range(17, 32):                                           # the brick hearth
+    for y in range(17 + o, 32 + o):                                   # the brick hearth
         for x in range(1, 15):
-            course = (y - 17) // 3
+            course = (y - 17 - o) // 3
             c = 'N' if (x + course * 2) % 6 else 'M'
-            if (y - 17) % 3 == 2:
+            if (y - 17 - o) % 3 == 2:
                 c = 'M'
             if x >= 13:
                 c = 'M'
             put(g, x, y, c)
     for x in range(1, 15):
-        put(g, x, 17, 'q'); put(g, x, 18, 'N')                        # the hearth's lip
-    for y in range(20, 27):                                           # the fire bed: coals, alive
+        put(g, x, 17 + o, 'q'); put(g, x, 18 + o, 'N')                # the hearth's lip
+    for y in range(20 + o, 27 + o):                                   # the fire bed: coals, alive
         for x in range(3, 13):
-            heat = speck(x, y, f + 3)
+            heat = speck(x, y - o, f + 3)
             c = 'K'
-            if y > 22:
+            if y > 22 + o:
                 c = 'L' if heat > 0.8 else 'O' if heat > 0.45 else 'o' if heat > 0.15 else 'r'
-            elif y > 20 and heat > 0.6 - f * 0.1:
+            elif y > 20 + o and heat > 0.6 - f * 0.1:
                 c = 'o' if heat < 0.85 else 'O'
             put(g, x, y, c)
-    rows_at(g, 6, 22 - (f % 2), ['.4', '4.'])                         # tongs in the fire
+    rows_at(g, 6, 22 + o - (f % 2), ['.4', '4.'])                     # tongs in the fire
     return ink(g)
 
 
@@ -1201,7 +1203,7 @@ def sprites():
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
         (OUT, sprite_text('cubbies', 16, 24, one(cubbies()))),
-        (OUT, sprite_text('forge_hearth', 16, 32, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
+        (OUT, sprite_text('forge_hearth', 16, 48, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
         (OUT, sprite_text('bellows', 24, 16, one(bellows()))),
         (OUT, sprite_text('quench_tub', 16, 16, one(quench_tub()))),
         (OUT, sprite_text('weapon_rack', 16, 24, one(weapon_rack()))),
