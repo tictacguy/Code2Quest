@@ -158,10 +158,8 @@ def battle(out):
     print('wrote', out)
 
 
-# Monsters leave their top rows empty, so nothing is cut flat by the top of the sprite.
-# bosses.sprite and the weirmaw are left out until the new bosses come in.
-MARGIN_SKIP_FILES = {'bosses.sprite'}
-MARGIN_SKIP_SPRITES = {'weirmaw'}
+# Monsters, bosses included, leave their top rows empty, so nothing is cut flat by the top of
+# the sprite.
 
 
 def monster_margin():
@@ -169,7 +167,7 @@ def monster_margin():
     bad = []
     folder = os.path.join(common.ROOT, 'assets', 'sprites', 'monsters')
     for fname in sorted(os.listdir(folder)):
-        if not fname.endswith('.sprite') or fname in MARGIN_SKIP_FILES:
+        if not fname.endswith('.sprite'):
             continue
         sprite = frame = None
         row = 0
@@ -181,7 +179,7 @@ def monster_margin():
                 frame = None if ' = ' in line else line.split()[1]  # a mirror or copy of a frame already read
                 row = 0
             elif frame and line and not line.startswith(('#', 'size ')):
-                if row < monsters.TOP and sprite not in MARGIN_SKIP_SPRITES and line.strip('.'):
+                if row < monsters.TOP and line.strip('.'):
                     bad.append(f'{fname} {sprite} {frame}')
                     frame = None
                 row += 1
