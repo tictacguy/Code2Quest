@@ -313,6 +313,12 @@ SHAWL = {'down': rows_at(4, 13, ['zXXy....yXXz', 'zXXX....XXXz', '.zXX....XXz.',
                                '....y..y....']),
          'left': rows_at(7, 13, ['zXXXXz', 'zXZXXz', '.zXXz.', '..yy..'])}
 CROOK = ['.uU.', 'u..U', '...U']
+# In profile the kerchief falls over the nape, so only a lock of grey shows at the temple and the
+# hair behind the face does not read as a beard.
+NAPE = {(2 + j, 3 + i): ('M' if c == 'h' else 'N') for i, row in enumerate(people.HEADS['kerchief']['left'])
+        for j, c in enumerate(row) if c in 'hH' and (i, j) not in ((5, 6), (5, 7))}
+# Her age, from the front: hollow cheeks in place of the blush and a crease under each eye.
+LINES = {(6, 11): 'k', (13, 11): 'k', (7, 11): 's', (12, 11): 's'}
 SOOT = {'down': {(4, 16): '2', (5, 16): '1', (14, 16): '1', (15, 16): '2'},
         'up': {(4, 16): '2', (5, 16): '1', (14, 16): '1', (15, 16): '2'},
         'left': {(8, 16): '1'}}
@@ -325,7 +331,8 @@ CAST = {
     'saffa': {'head': 'kerchief', 'body': 'robe',
               'keys': {'o': 'M', 'O': 'N', 'x': 'q', 'h': '3', 'H': '4', 'I': '5',
                        'c': 'p', 'C': 'P', 'D': 'v', 'g': 'y', 'G': 'Z', 'f': 'u', 'F': 'U'},
-              'over': [(1, v, px) for v, px in SHAWL.items()] + people.held(2, 3, 20, 'uU', top=CROOK)},
+              'over': [(1, v, px) for v, px in SHAWL.items()] + [(0, 'left', NAPE), (0, 'down', LINES)]
+              + people.held(2, 3, 20, 'uU', top=CROOK)},
     'ilvo': {'head': 'bandana',
              'keys': {'o': 'y', 'O': 'Y', 'x': 'Z', 'h': '1', 'H': '2', 'I': '3',
                       'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U', 'p': 'z', 'P': 'X', 'f': 'u', 'F': 'U'},
@@ -336,10 +343,12 @@ CAST = {
 
 
 def firefly(step):
-    """The firefly, 6x6: a dark body, two wings, the tail light pulsing; the engine adds its glow."""
-    tail = ('L', 'Y', 'L', 'W')[step]
-    rows = ['.4..4.', '..44..', '.4mm4.', '..mm..', '..' + tail + tail + '..',
-            '...' + ('L' if step == 3 else '.') + '..']
+    """The firefly, 6x6: a dark brown body, a pale wing a pixel wide on each side, and under it a
+    yellow-green tail light, 2x2 at its core, that pulses: light, lighter, light, half out. The
+    engine adds its glow and drift."""
+    rim, core = (('J', 'L'), ('L', 'W'), ('J', 'L'), ('j', 'J'))[step]
+    rows = ['..uu..', '.4uU4.', '..uu..', '.' + rim + core * 2 + rim + '.', '.' + rim + core * 2 + rim + '.',
+            '..' + rim * 2 + '..']
     return [list(r) for r in rows]
 
 
