@@ -32,3 +32,8 @@ emblem = "hollow_wood"
 name = "Saltmere"
 frame = "village"
 emblem = "saltmere"
+
+[reedholm]
+name = "Reedholm"
+frame = "village"
+emblem = "reedholm"

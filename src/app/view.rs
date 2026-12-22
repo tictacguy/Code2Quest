@@ -215,15 +215,9 @@ fn step_offset(dir: Dir, left: u32, total: u32) -> (i32, i32) {
     (-dx * k, -dy * k)
 }
 
-/// Whether the map is under the open sky: outdoors and not dark. Indoors, underground and
-/// on dark maps it is always day for the colours, since those have their own light.
-fn open_sky(f: &crate::field::Field) -> bool {
-    matches!(f.kind, MapKind::Overworld | MapKind::Town) && !f.dark
-}
-
 /// The sky as the map shows it: outdoors it follows the clock minute by minute.
 pub fn sky(s: &Session) -> Sky {
-    if open_sky(&s.field) {
+    if s.field.open_sky() {
         Sky::at(s.g.time.of_day())
     } else {
         Sky::DAY
@@ -280,7 +274,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let win = (x0, y0, x1, y1);
     let look = art.look(f.biome.as_deref(), sky(s));
     // Moonlight, sparkles and fireflies: the night proper, outdoors.
-    let night = open_sky(f) && g.time.phase() == DayPhase::Night;
+    let night = f.open_sky() && g.time.phase() == DayPhase::Night;
     let view = super::night::View {
         cam_x,
         cam_y,
@@ -459,7 +453,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // A firefly charm: its creature hovers behind the last of the line, from dusk to dawn
     // under the open sky, and gives a little light.
     let mut trailer_light = None;
-    if open_sky(f)
+    if f.open_sky()
         && matches!(g.time.phase(), DayPhase::Dusk | DayPhase::Night)
         && let Some(name) = super::follow::trailer(g, content)
         && let Some(sp) = art.sprite(name)
@@ -500,6 +494,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             warm: Some(LANTERN),
         });
     }
+    // Leaves on the wind, over everything that stands.
+    items.extend(painter.leaves(win).into_iter().map(|l| l.item));
     let pals = painter.palettes(&look.people);
     super::mapdraw::paint_items(&mut c, art, pals, &mut items, cam_x, cam_y);
     if night {

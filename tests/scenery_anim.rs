@@ -173,9 +173,13 @@ impl Yard {
 
 const FOUR: &str = "frames = [\"a0\", \"a1\", \"a2\", \"a3\"]";
 
+/// The beacon's night frames. A table with `frames` must show every frame of its sprite, by
+/// day or by night; the tests that use it look only at the day.
+const NIGHT: &str = "night = [\"n0\", \"n1\"]\nnight_ticks = 1";
+
 #[test]
 fn each_copy_starts_where_it_stands_and_keeps_to_it() {
-    let y = yard(&format!("[anim.test_beacon]\n{FOUR}\nticks = 2\n"));
+    let y = yard(&format!("[anim.test_beacon]\n{FOUR}\n{NIGHT}\nticks = 2\n"));
     let at = |t| y.frames("test_beacon", t, false);
     assert_eq!(at(0).len(), 6);
     assert!(
@@ -197,7 +201,7 @@ const FOUR_FRAMES: [&str; 4] = ["a0", "a1", "a2", "a3"];
 #[test]
 fn together_keeps_every_copy_in_step_and_tick_lists_are_kept() {
     let y = yard(&format!(
-        "[anim.test_beacon]\n{FOUR}\nticks = [3, 1, 2, 2]\nphase = \"together\"\n"
+        "[anim.test_beacon]\n{FOUR}\n{NIGHT}\nticks = [3, 1, 2, 2]\nphase = \"together\"\n"
     ));
     let seq: Vec<String> = (0..9)
         .map(|t| {
@@ -211,7 +215,10 @@ fn together_keeps_every_copy_in_step_and_tick_lists_are_kept() {
 
 #[test]
 fn one_frame_stands_still() {
-    let y = yard("[anim.test_beacon]\nframes = [\"a2\"]\nticks = 4\n");
+    // The frames the day leaves out play at night, so that every frame shows.
+    let y = yard(
+        "[anim.test_beacon]\nframes = [\"a2\"]\nnight = [\"a0\", \"a1\", \"a3\", \"n0\", \"n1\"]\nticks = 4\n",
+    );
     for t in [0, 1, 7, 15, 1000] {
         assert_eq!(y.frames("test_beacon", t, false), vec!["a2"; 6]);
     }
@@ -237,7 +244,7 @@ fn a_sprite_taller_than_a_tile_moves_as_its_anchor_tile_says() {
     // The beacon (two tiles tall) and the lamp (one tile) have the same table and stand on
     // the same columns, two rows apart; moved to the same row, they would be in step. So
     // compare each beacon with the lamp table at the beacon's own tile.
-    let table = format!("{FOUR}\nticks = [1, 2, 3, 4]\n");
+    let table = format!("{FOUR}\n{NIGHT}\nticks = [1, 2, 3, 4]\n");
     let y = yard(&format!(
         "[anim.test_beacon]\n{table}\n[anim.test_lamp]\n{table}"
     ));

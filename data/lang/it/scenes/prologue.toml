@@ -2,6 +2,9 @@
 [[scene]]
 id = "intro"
 
+[scene.prelude]
+lines = ["Il mare tiene ciò che prende.", "Lo dice la nonna, e lo dice la pietra sulla scogliera."]
+
 [scene.nodes.a]
 say = [["Lontano, nel mare d'occidente, c'è un'isola con un solo faro e una sola famiglia."]]
 
