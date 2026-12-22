@@ -1074,48 +1074,47 @@ def dock_old_moss(end=False, wet=False):
 
 # the pier's flags, as on dock_old_moss: two to a row, rows 4 tall, the joints staggered
 SUNK_LAYOUTS = (
-    # (x0, x1, y0, y1) of each flag still lying there; the rest are gone
-    ((2, 6, 0, 3), (8, 12, 0, 3), (4, 9, 5, 8), (2, 5, 10, 13), (8, 12, 10, 12)),
-    ((3, 7, 1, 4), (9, 12, 0, 2), (2, 6, 6, 9), (8, 12, 6, 9), (5, 9, 11, 14)),
-    ((2, 6, 0, 2), (7, 11, 3, 6), (2, 5, 8, 11), (8, 12, 9, 12), (3, 7, 13, 15)),
+    # (cx, cy, rx, ry) of each worn flag still lying there, off the pier's line here and there
+    ((4.8, 2.6, 3.4, 2.4), (11.0, 3.4, 2.6, 2.2), (7.6, 8.2, 3.8, 2.4), (3.8, 13.0, 2.8, 2.2), (11.2, 12.6, 2.8, 2.6)),
+    ((7.2, 2.2, 3.6, 2.2), (3.8, 7.4, 2.8, 2.6), (10.8, 8.0, 3.2, 2.6), (7.0, 13.4, 3.6, 2.2)),
+    ((4.4, 3.4, 2.8, 2.6), (10.6, 2.4, 3.2, 2.0), (8.4, 9.0, 3.4, 2.4), (3.8, 13.6, 2.6, 2.0), (11.6, 14.0, 2.4, 1.8)),
 )
-SUNK_END = ((2, 6, 0, 3), (8, 12, 1, 4), (4, 8, 6, 8), (9, 11, 10, 11))
+SUNK_END = ((6.6, 2.6, 3.6, 2.4), (10.6, 7.0, 2.4, 2.0), (5.2, 8.8, 2.2, 1.8), (9.0, 12.4, 1.6, 1.4))
 
 
 def dock_old_sunk(v=0, end=False):
-    """The old pier under the lake while it is high: its flags seen through the water, lighter
-    than the lakebed, worn round and broken, with open water between them; a rotten plank across
-    some, weed swaying from the stones. v picks one of three layouts, so the cells of a run differ.
-    end: the pier's head, where the last stones thin out into the lake."""
+    """The old pier under the lake while it is high: a few of its flags seen through the water,
+    worn round and broken, lying a little askew with open water between them; lit along their
+    upper edge, dark along the lower, their rims fading into the lake; a rotten plank across
+    some cells and weed swaying from the stones. v picks one of three layouts, so the cells of a
+    run differ. end: the pier's head, where the last stones thin out into the lake."""
     g = grid(16, 16)
     seed = 40 + v * 13 + (7 if end else 0)
     flags = SUNK_END if end else SUNK_LAYOUTS[v % 3]
-    for k, (x0, x1, y0, y1) in enumerate(flags):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                corner = (x in (x0, x1)) and (y in (y0, y1))
-                if corner and speck(x, y, seed + k) > .25:
-                    continue                                          # worn round at the corners
-                if speck(x, y, seed + 20 + k) > .9:
-                    continue                                          # a chip broken out
-                fade = end and y > 7                                  # the head thins out
-                if fade and (x + y) % 2:
-                    g[y][x] = 'a'
+    for k, (cx, cy, rx, ry) in enumerate(flags):
+        for y in range(16):
+            for x in range(16):
+                nx, ny = (x + .5 - cx) / rx, (y + .5 - cy) / ry
+                d = nx * nx + ny * ny + (speck(x, y, seed + k) - .5) * .45   # a ragged rim
+                if d > 1:
                     continue
-                c = 'T' if speck(x, y, seed + 30) > .3 else 'd'       # stone, pale under the water
-                if y == y0 and x < x1:
-                    c = 'D' if speck(x, y, seed) > .5 else 'd'        # the lit upper edge
-                elif y == y1 or x == x1:
-                    c = 'V'                                           # the shaded lower edge
+                if d > .72:                                           # the rim fades into the lake
+                    if (x + y) % 2:
+                        g[y][x] = 'a'
+                    continue
+                c = 'V'                                               # stone, grey-green in the water
+                if ny < -.45 and nx < .55:
+                    c = 'd' if speck(x, y, seed + 30) > .35 else 'V'  # the lit upper edge
+                elif ny > .4 or nx > .6:
+                    c = 'Q'                                           # the shaded lower edge
                 g[y][x] = c
-    if not end and v != 2:                                            # a rotten plank lying across
-        y0 = (9, 5)[v]
+    if not end and v != 1:                                            # a rotten plank across
+        y0 = (6, 11)[v // 2]
         for x in range(1, 15):
-            if speck(x, 3, seed + 9) > .25 and x not in (7,):
-                put(g, x, y0 + (x > 8), 'z' if speck(x, 1, seed) > .5 else 'Q')
-    for k in range(3 if not end else 2):                              # weed from the stones
-        x0, x1, y0, y1 = flags[k]
-        put(g, x1 + 1, y1, 'i'); put(g, x1 + 1, y1 + 1, '7'); put(g, x1 + 2, y1 + 2, 'i')
+            if speck(x, 3, seed + 9) > .3 and x != 7:
+                put(g, x, y0 + (x > 9), 'z' if x % 3 == 0 else 'Q')
+    x0, y0 = int(flags[0][0] + flags[0][2]), int(flags[0][1] + 1)     # weed from a stone
+    put(g, x0, y0, 'i'); put(g, x0 + 1, y0 + 1, '7')
     return g
 
 
