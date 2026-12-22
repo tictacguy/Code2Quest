@@ -342,6 +342,16 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 
 Maps are drawn in four layers: ground, floors, structures, then objects and characters. The engine reads `layer` and the other fields below from `data/tiles.toml`; the art only has to follow the names, sizes, frames and anchors here.
 
+### Legend keys
+
+A legend key is one character, and so is every cell of a grid, the map's own and its patch sets'. Use only characters that look the same in any editor and font and cannot be taken for another key:
+
+- **ASCII:** any printable character, and the space.
+- **Greek letters that look like no Latin one:** `Γ Δ Θ Λ Ξ Π Σ Φ Ψ Ω β γ δ ζ η θ λ μ ξ π σ φ ψ ω`.
+- **Latin-1 symbols:** `§ ¶ ¤ ± ÷ ° ¬ ¢ £ ¥ « »`.
+
+Never use the Greek letters that pass for Latin ones (`ο α ε ι κ ν ρ τ υ χ`), nor `µ` (reads as `μ`), `×` (reads as `x`) or `¦` (reads as `|`), nor accented letters or Cyrillic: in a grid they read as another key, and a wrong tile hides in plain sight. `tests/map_legend.rs` checks every key and every grid character and names the file, line and column of a bad one.
+
 ### Landscape
 
 A few rules keep the islands believable from above:
