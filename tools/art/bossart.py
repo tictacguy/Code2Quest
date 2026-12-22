@@ -186,3 +186,151 @@ def skarrow_p2(pose='idle', t=0):
     if pose == 'hit':
         return [r[2:] + ['.', '.'] for r in g]
     return g
+
+
+# ---------- Orrimund, Keeper of the First Leaf ----------
+
+STONE = ['F', '2', '3', '4', '5']
+STONE_DARK = ['K', 'F', '2', '3', '4']
+BRONZE = ['u', 'y', 'Y', 'L']
+
+
+def glyphs(g, face, keys=('t', 'T'), rowsn=3, seed=0):
+    """Rows of carved letters across a tablet's front face: short strokes, gaps between words."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = face
+    for r in range(rowsn):
+        v = (r + 1) / (rowsn + 1)
+        for i in range(24):
+            u = .12 + i * .032
+            if u > .88:
+                break
+            if (i * 7 + r * 3 + seed) % 5 == 0:
+                continue                                    # a gap between words
+            x = ax + (bx - ax) * u + (dx - ax) * v
+            y = ay + (by - ay) * u + (dy - ay) * v
+            put(g, x, y, keys[(i + r + seed) % 2])
+
+
+def rune_eye(g, cx, cy, r, keys=('t', 'T', 'd', 'D', 'W')):
+    """A round eye of rune-light: a dark socket ring, a glowing iris, a slit pupil, a glint."""
+    for y in range(int(cy - r - 2), int(cy + r + 3)):
+        for x in range(int(cx - r - 2), int(cx + r + 3)):
+            d = math.hypot(x + .5 - cx, y + .5 - cy)
+            if d <= r + 1.5:
+                k = 'K' if d > r else keys[min(4, int((1 - d / r) * 5 + .5))]
+                put(g, x, y, k)
+    for y in range(int(cy - r * .7), int(cy + r * .7) + 1):
+        put(g, cx, y, 'K')
+    put(g, cx - r * .4, cy - r * .45, 'W')
+
+
+def crack(g, pts, k='K'):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) * 2 + 1
+        for i in range(n + 1):
+            x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+            if 0 <= int(y) < len(g) and 0 <= int(x) < len(g[0]) and g[int(y)][int(x)] != '.':
+                put(g, x, y, k)
+
+
+def orrimund(pose='idle', t=0):
+    """Phase 1: a hunched colossus of carved stone tablets, leaning plates bound with straps of
+    green-bronze, shoulders heaped high and uneven, the head's tablet sunk between them with its
+    one round rune eye. Its arms hang to its knees and end in fists of stacked stone. Small
+    tablets hang in the air round it. In act it lifts both fists over its head."""
+    s = Sculpt(N, N)
+    b = t if pose == 'idle' else 0
+    up = pose == 'act'
+    faces = []
+    for x0, tl in ((28, .05), (54, -.05)):                                # short thick legs
+        s.slab(x0 - 1, 86, x0 + 15, 94, STONE_DARK, z=2, depth=3, tilt=tl)
+        faces.append(s.slab(x0, 72, x0 + 14, 86, STONE, z=4, depth=4, tilt=tl, chip=2))
+    faces.append(s.slab(26, 58 + b, 70, 74 + b, STONE, z=6, depth=5, tilt=-.04, chip=3))
+    chest = s.slab(22, 36 + b, 74, 60 + b, STONE, z=10, depth=6, tilt=.05, chip=3)
+    s.slab(30, 44 + b, 66, 47 + b, BRONZE, z=17, depth=2, tilt=.05)
+    s.slab(28, 62 + b, 68, 64 + b, BRONZE, z=12, depth=2, tilt=-.04)
+    head = s.slab(37, 16 + b, 59, 36 + b, STONE, z=14, depth=5, chip=2)
+    s.slab(12, 22 + b, 40, 42 + b, STONE, z=16, depth=6, tilt=.22, chip=3)    # shoulder plates, uneven
+    s.slab(56, 18 + b, 86, 40 + b, STONE, z=16, depth=6, tilt=-.18, chip=3)
+    s.slab(14, 30 + b, 38, 33 + b, BRONZE, z=22, depth=2, tilt=.22)
+    s.slab(58, 26 + b, 84, 29 + b, BRONZE, z=22, depth=2, tilt=-.18)
+    if up:
+        for x0, tl in ((4, -.25), (74, .25)):
+            s.slab(x0 + 3, 16, x0 + 15, 34, STONE, z=12, depth=4, tilt=tl)
+            s.slab(x0, 0 + 3 * t, x0 + 19, 16 + 3 * t, STONE, z=14, depth=5, chip=3, tilt=tl)
+    else:
+        for x0, tl in ((9, .1), (73, -.12)):                              # long arms, fists at the knees
+            s.slab(x0 + 2, 40 + b, x0 + 14, 58 + b, STONE, z=12, depth=4, tilt=tl, chip=1)
+            s.slab(x0 + 1, 58 + b, x0 + 15, 70 + b, STONE, z=13, depth=4, tilt=tl, chip=1)
+            s.slab(x0 - 3, 69 + b, x0 + 18, 86 + b, STONE, z=15, depth=5, chip=3, tilt=tl)
+            s.slab(x0 - 1, 64 + b, x0 + 16, 66 + b, BRONZE, z=18, depth=2, tilt=tl)
+    for (x, y) in ((5, 12), (88, 8), (3, 46), (91, 46)):
+        yy = y + (t if x < 48 else -t)
+        faces.append(s.slab(x - 3, yy - 4, x + 3, yy + 4, STONE, z=24, depth=2, tilt=.3 if x < 48 else -.25))
+    g = s.render()
+    glyphs(g, chest, rowsn=5)
+    for f in faces:
+        glyphs(g, f, rowsn=2, seed=3)
+    rune_eye(g, 48, 25 + b, 5.5)
+    crack(g, [(30, 38 + b), (34, 44 + b), (32, 50 + b), (36, 58 + b)])
+    crack(g, [(64, 40 + b), (61, 48 + b), (64, 54 + b)])
+    crack(g, [(18, 26 + b), (24, 32 + b)])
+    for (x, y) in ((31, 45), (48, 45), (65, 45)):                         # rivets and verdigris
+        put(g, x, y + b, 'L')
+    for (x, y) in ((40, 46), (56, 45), (20, 31), (70, 27)):
+        put(g, x, y + b, 'T')
+    if pose == 'hit':
+        return [r[2:] + ['.', '.'] for r in g]
+    return g
+
+
+def orrimund_p2(pose='idle', t=0):
+    """Phase 2: the tower comes apart. Its tablets float loose round a column of rune-light, each
+    one turned, the bronze bands snapped; the head's tablet has split in two and the eye, grown
+    huge, hangs open between the halves in a ring of letters. No legs now: under it the stones of
+    its legs lie broken and the light pours down to the floor."""
+    s = Sculpt(N, N)
+    b = t if pose == 'idle' else 0
+    up = pose == 'act'
+    faces = []
+    for (x0, y0, w, h, tl) in ((26, 86, 14, 7, .25), (56, 87, 13, 6, -.3), (42, 89, 10, 5, .1)):   # its legs, fallen
+        s.slab(x0, y0, x0 + w, y0 + h, STONE_DARK, z=0, depth=3, tilt=tl, chip=1)
+    spread = 2 * t
+    for (x0, y0, x1, y1, tl, z) in ((20, 54 - spread, 46, 66 - spread, -.18, 10), (52, 52 - spread, 78, 65 - spread, .2, 10),
+                                    (16, 34, 44, 50, .12, 14), (54, 32, 82, 49, -.14, 14), (34, 66 + spread, 62, 76 + spread, .05, 8)):
+        faces.append(s.slab(x0, y0 + b, x1, y1 + b, STONE, z=z, depth=5, tilt=tl, chip=2))
+    s.slab(14, 42 + b, 30, 44 + b, BRONZE, z=18, depth=2, tilt=.12)        # snapped bands
+    s.slab(64, 40 + b, 84, 42 + b, BRONZE, z=18, depth=2, tilt=-.14)
+    lift = -8 if up else 0
+    for (x0, y0, tl) in ((0, 58 + lift, -.3), (78, 56 + lift, .35)):        # fists hanging free
+        s.slab(x0, y0 + b, x0 + 17, y0 + 14 + b, STONE, z=16, depth=5, tilt=tl, chip=2)
+    for (x0, y0, tl) in ((3, 40, -.2), (79, 38, .25)):
+        s.slab(x0, y0 + b, x0 + 14, y0 + 12 + b, STONE, z=12, depth=4, tilt=tl)
+    s.slab(24, 4 + b, 44, 26 + b, STONE, z=16, depth=5, tilt=-.32, chip=2)  # the head, split
+    s.slab(52, 4 + b, 72, 26 + b, STONE, z=16, depth=5, tilt=.32, chip=2)
+    for (x, y) in ((6, 10), (88, 8), (10, 82), (86, 80), (48, 2)):
+        yy = y + (t if x < 48 else -t)
+        faces.append(s.slab(x - 3, yy - 4, x + 3, yy + 4, STONE, z=22, depth=2, tilt=.4 if x < 48 else -.4))
+    g = s.render()
+    # the column of light behind and through the gaps, then the eye in its ring of letters
+    for y in range(0, 92):
+        for x in range(36, 61):
+            if g[y][x] == '.':
+                d = abs(x - 48) / 12
+                k = 'D' if d < .25 else 'd' if d < .55 else 'T' if d < .85 else 't'
+                if d < .95 and (d < .7 or (x + y) % 2):
+                    g[y][x] = k
+    for f in faces:
+        glyphs(g, f, rowsn=2, keys=('d', 'D'), seed=1)
+    ring = 13
+    for a in range(0, 360, 6):
+        if (a // 6) % 3 == 2:
+            continue
+        x = 48 + math.cos(math.radians(a + t * 8)) * ring
+        y = 28 + b + math.sin(math.radians(a + t * 8)) * ring
+        put(g, x, y, 'D' if (a // 6) % 2 else 'W')
+    rune_eye(g, 48, 28 + b, 9)
+    aura(g, ['T', 't'], r=2)
+    if pose == 'hit':
+        return [r[2:] + ['.', '.'] for r in g]
+    return g

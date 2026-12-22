@@ -27,12 +27,15 @@ class Sculpt:
         self.ramp = [[None] * w for _ in range(h)]
         self.part = [[0] * w for _ in range(h)]
         self.lift = [[0.0] * w for _ in range(h)]
+        self.flat = [[False] * w for _ in range(h)]
         self.pid = 0
+        self.flat_now = False
 
     def _set(self, x, y, z, n, ramp, lift=0.0):
         if 0 <= x < self.w and 0 <= y < self.h and z > self.z[y][x]:
             self.z[y][x], self.n[y][x], self.ramp[y][x] = z, n, ramp
             self.part[y][x], self.lift[y][x] = self.pid, lift
+            self.flat[y][x] = self.flat_now
 
     def blob(self, cx, cy, rx, ry, ramp, z=0.0, rz=None, tilt=0.0, lift=0.0, cut=None):
         """An egg seen from the front, tilted by `tilt` radians. `cut(x, y)` False skips a pixel."""
@@ -93,6 +96,45 @@ class Sculpt:
                 k = math.sqrt(nx * nx + ny * ny + nz * nz)
                 self._set(x, y, z + (1 - min(1, u * u)) * bulge * 4, (nx / k, ny / k, nz / k), ramp, lift)
 
+    def slab(self, x0, y0, x1, y1, ramp, z=0.0, depth=4, tilt=0.0, lift=0.0, chip=0):
+        """A block of stone seen from the front and a little above and to the left: its front face
+        (x0, y0)-(x1, y1) turned by `tilt` radians, its top face `depth` deep, lit, and its right
+        side in shade. `chip` knocks pixels off its corners. Returns the front face's corners."""
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        ca, sa = math.cos(tilt), math.sin(tilt)
+
+        def rot(x, y):
+            return (cx + (x - cx) * ca - (y - cy) * sa, cy + (x - cx) * sa + (y - cy) * ca)
+        f = [rot(x0, y0), rot(x1, y0), rot(x1, y1), rot(x0, y1)]
+        ox, oy = depth * .55, -depth * .8
+        top = [f[0], f[1], (f[1][0] + ox, f[1][1] + oy), (f[0][0] + ox, f[0][1] + oy)]
+        side = [f[1], (f[1][0] + ox, f[1][1] + oy), (f[2][0] + ox, f[2][1] + oy), f[2]]
+        self.flat_now = True
+        for pts, n, dz in ((top, (-.15, -.7, .7), -1), (side, (.85, -.1, .5), -1), (f, (-.12 * ca, .1, 1), 0)):
+            self.pid += 1
+            k = math.sqrt(sum(c * c for c in n))
+            n = (n[0] / k, n[1] / k, n[2] / k)
+            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+            for y in range(int(min(ys)), int(max(ys)) + 1):
+                for x in range(int(min(xs)), int(max(xs)) + 1):
+                    if not inside(pts, x + .5, y + .5):
+                        continue
+                    bev = 0.0
+                    if dz == 0:
+                        if chip:
+                            near = min(math.hypot(x + .5 - px, y + .5 - py) for px, py in f)
+                            if near < chip * .8:
+                                continue
+                        rx, ry = x + .5 - cx, y + .5 - cy                   # back into the face's own frame
+                        u, v = rx * ca + ry * sa + cx, -rx * sa + ry * ca + cy
+                        if u - x0 < 1.5 or v - y0 < 1.5:
+                            bev = .22                                       # the chiselled edge, lit
+                        elif x1 - u < 1.5 or y1 - v < 1.5:
+                            bev = -.2
+                    self._set(x, y, z + dz, n, ramp, lift + bev)
+        self.flat_now = False
+        return f
+
     def light(self, x, y):
         n = self.n[y][x]
         if n is None:
@@ -118,7 +160,13 @@ class Sculpt:
                         if dz > crease:
                             shadow = max(shadow, 2 if dz > inner * .6 else 1)
                 n = len(ramp) - 1
-                k = v * n + (BAYER[y % 4][x % 4] / 16 - .5) * .22 - shadow * .9
+                if self.flat[y][x]:
+                    v2 = (x * 374761393 + y * 668265263) & 0xffffffff
+                    v2 = ((v2 ^ (v2 >> 13)) * 1274126177) & 0xffffffff
+                    grain = ((v2 ^ (v2 >> 16)) & 1023) / 1023
+                    k = v * n - shadow * .9 - (.8 if grain > .93 else 0)
+                else:
+                    k = v * n + (BAYER[y % 4][x % 4] / 16 - .5) * .22 - shadow * .9
                 g[y][x] = ramp[max(0, min(n, int(k + .5)))]
         out = [r[:] for r in g]
         for y in range(self.h):
