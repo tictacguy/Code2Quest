@@ -871,9 +871,11 @@ impl Talk {
                 big_text(&mut t, 0, y, &sp.name, ui::LEMON, 1);
                 y += CH + CH / 2;
             }
-            let shown: String = line.chars().take(self.shown).collect();
-            for (k, l) in shown.split('\n').enumerate() {
-                big_text(&mut t, 0, y + k as i32 * 2 * CH, l, ui::TEXT, 2);
+            let cols = (t.width as i32 / CW) as usize;
+            let rows = ((t.height as i32 - y) / CH).max(0) as usize;
+            let (scale, lines) = stage_words(line, self.shown, cols, rows);
+            for (k, l) in lines.iter().enumerate() {
+                big_text(&mut t, 0, y + k as i32 * scale * CH, l, ui::TEXT, scale);
             }
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()
@@ -1016,6 +1018,53 @@ pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
 const CW: i32 = crate::render::png::CW as i32;
 const CH: i32 = crate::render::png::CH as i32;
+
+/// The words of a scene's page, `shown` characters of it so far, in a box `cols` characters
+/// wide and `rows` lines tall at the font's size: the page's own lines at twice the size if
+/// they fit, else the words wrapped again to the width at twice the size, else at the font's
+/// size. A narrow screen (100x30) so never cuts a word at the right edge. The scale, and the
+/// lines with as many letters as are shown.
+pub fn stage_words(page: &str, shown: usize, cols: usize, rows: usize) -> (i32, Vec<String>) {
+    let own: Vec<String> = page.split('\n').map(String::from).collect();
+    let fits = |lines: &[String], k: usize| {
+        lines.len() * k <= rows && lines.iter().all(|l| l.chars().count() * k <= cols)
+    };
+    let words = page.split_whitespace().collect::<Vec<_>>().join(" ");
+    let (scale, lines) = if fits(&own, 2) {
+        (2, own)
+    } else {
+        let again = super::kit::wrap(&words, cols / 2);
+        if fits(&again, 2) {
+            (2, again)
+        } else {
+            (1, super::kit::wrap(&words, cols))
+        }
+    };
+    // As many letters as the typing has reached, whatever the lines' breaks.
+    let mut left = page
+        .chars()
+        .take(shown)
+        .filter(|c| !c.is_whitespace())
+        .count();
+    let mut out = Vec::new();
+    for l in lines {
+        if left == 0 {
+            break;
+        }
+        let mut cut = String::new();
+        for c in l.chars() {
+            if !c.is_whitespace() {
+                if left == 0 {
+                    break;
+                }
+                left -= 1;
+            }
+            cut.push(c);
+        }
+        out.push(cut);
+    }
+    (scale, out)
+}
 
 /// A line of dialogue in steps of at most `PAGE_LINES` lines of `PAGE_CHARS`, broken between
 /// words (a word longer than a line is cut). Lines are joined with `\n`.

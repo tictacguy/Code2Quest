@@ -1286,7 +1286,7 @@ impl Create {
             }
             Step::Points | Step::Confirm => {
                 let points = trf(
-                    "Talent points: {left} of {points} left",
+                    "Spend {points} talent points ({left} left).",
                     &[
                         ("left", &(POINTS - self.spent()).to_string()),
                         ("points", &POINTS.to_string()),
@@ -1302,11 +1302,15 @@ impl Create {
                     };
                 let names: Vec<String> = Attr::ALL.iter().map(|a| a.long().to_string()).collect();
                 let w = names.iter().map(|n| len(n)).max().unwrap_or(0) + 3;
-                let (base, origin, you, sum) =
-                    (left + w, left + w + 6, left + w + 13, left + w + 18);
-                put(&mut c, base, r, tr("base"), ui::DIM);
-                put(&mut c, origin, r, tr("origin"), ui::DIM);
-                put(&mut c, you, r, tr("you"), ui::DIM);
+                // Each column as wide as its name or its numbers, two spaces between.
+                let heads = [tr("base"), tr("origin"), tr("you")];
+                let base = left + w;
+                let origin = base + len(heads[0]).max(3) + 2;
+                let you = origin + len(heads[1]).max(3) + 2;
+                let sum = you + len(heads[2]).max(2) + 2;
+                for (head, col) in heads.iter().zip([base, origin, you]) {
+                    put(&mut c, col, r, head, ui::DIM);
+                }
                 r += 1;
                 list(&mut c, r, top + body - r, &names, self.cursor);
                 let bonus = background.map(|b| b.bonus).unwrap_or_default();
@@ -1401,25 +1405,29 @@ enum Cap {
 }
 
 impl Cap {
-    /// Draw it with its top left at (x, y); its width.
+    /// Draw it with its top left at (x, y), as the menus draw their keys; its width.
     fn draw(self, c: &mut Canvas, x: i32, y: i32) -> i32 {
         let label = match self {
-            Cap::Enter => Some(tr("Enter")),
-            Cap::Back => Some(tr("Backspace")),
-            _ => None,
+            Cap::Enter => tr("Enter"),
+            Cap::Back => tr("Backspace"),
+            _ => " ",
         };
-        let w = label.map_or(2 * CW, |l| (l.chars().count() as i32 + 1) * CW);
-        let h = CH;
-        // The outline, rounded at the corners.
-        c.fill_rect(x + 1, y, w - 2, 1, ui::DIM);
-        c.fill_rect(x + 1, y + h - 1, w - 2, 1, ui::DIM);
-        c.fill_rect(x, y + 1, 1, h - 2, ui::DIM);
-        c.fill_rect(x + w - 1, y + 1, 1, h - 2, ui::DIM);
-        match label {
-            Some(l) => kit::big_text(c, x + CW / 2, y + 2, l, ui::LEMON, 1),
-            None => arrow(c, x + w / 2, y + h / 2, self, ui::LEMON),
+        // Its cut corners are left as they are, so the band shows through them.
+        const CLEAR: Rgb = Rgb(255, 0, 255);
+        let cap = kit::key_cap(label, CLEAR);
+        for cy in 0..cap.height {
+            for cx in 0..cap.width {
+                let p = cap.get(cx, cy);
+                if p != CLEAR {
+                    c.set(x + cx as i32, y + cy as i32, p);
+                }
+            }
         }
-        w
+        if label == " " {
+            // An arrow on the key's face, above its darker side.
+            arrow(c, x + cap.width as i32 / 2, y + (CH - 3) / 2, self, INK);
+        }
+        cap.width as i32
     }
 }
 
