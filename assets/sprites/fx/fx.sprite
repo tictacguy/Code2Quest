@@ -784,22 +784,22 @@ frame f2
 sprite fx_leaf
 size 4 4
 frame f0
-..0.
-.09m
-098m
+..L.
+.L0m
+L09m
 .mm.
 frame f1
-...0
-..9m
-.98m
+...L
+..0m
+.09m
 .m..
 frame f2
 ....
-..09
-.8m.
+..L0
+.9m.
 m...
 frame f3
 ....
-.78.
-m778
+.89.
+m889
 .mm.

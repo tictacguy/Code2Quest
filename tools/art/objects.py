@@ -495,12 +495,13 @@ def fx_leaf():
     """A leaf carried off by the wind, 4x4, for the engine to draw as a particle, turning over
     as it goes: f0 face up and lit on its upper left, f1 turning, f2 edge on, f3 its darker
     underside. Inked on the lower right only, as a whole outline would leave no leaf at this
-    size. On the crown keys, so it takes the colour of the trees in every season and at night."""
+    size. A shade lighter than the crown (0 and 9) with its lit edge in L, so it shows against
+    the grass and the trees it falls past."""
     shapes = [
-        ["..0.", ".09m", "098m", ".mm."],
-        ["...0", "..9m", ".98m", ".m.."],
-        ["....", "..09", ".8m.", "m..."],
-        ["....", ".78.", "m778", ".mm."],
+        ["..L.", ".L0m", "L09m", ".mm."],
+        ["...L", "..0m", ".09m", ".m.."],
+        ["....", "..L0", ".9m.", "m..."],
+        ["....", ".89.", "m889", ".mm."],
     ]
     return [(f'f{i}', [list(r) for r in rows]) for i, rows in enumerate(shapes)]
 
