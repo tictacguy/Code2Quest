@@ -343,8 +343,8 @@ def lily(seed, flower=False):
             put(g, x + 1, int(py + r / 1.25) + 1, 'a')
     if flower:
         fx, fy = pads[0][0], pads[0][1] - 1
-        for dx, dy, c in ((0, 0, 'W'), (-1, 0, 'W'), (1, 0, '6'), (0, -1, 'W'), (-1, 1, '6'), (1, 1, '6'),
-                          (0, 1, 'L'), (-2, 1, 'W'), (2, 1, '6')):
+        for dx, dy, c in ((0, 0, 'W'), (-1, 0, 'W'), (1, 0, 'v'), (0, -1, 'W'), (-1, 1, 'v'), (1, 1, 'v'),
+                          (0, 1, 'L'), (-2, 1, 'W'), (2, 1, 'v')):
             put(g, fx + dx, fy + dy, c)
     return g
 
@@ -1172,47 +1172,109 @@ def keep_reflection():
 
 
 def lake_shrine(night=False):
-    """The drowned shrine on its islet, whole, three tiles across and two rows back: a low round
-    house of stone under a shallow dome, green with weed to the waterline, half in the lake; an
-    arched door at the water with a step before it, where it is entered."""
-    W, H = 48, 72
+    """The lake's shrine on its islet, whole, three tiles across and two rows back: a low open
+    shrine, no walls, a hipped roof of reeds on four stubby pillars, and under it a wide
+    basin of still water sunk in a platform of flags whose outline is rounded and uneven; the
+    islet's rocks round its foot, weed at the waterline, three narrow steps down to the water
+    in the middle of the front, where it is entered. Between the pillars the lake shows."""
+    W, H = 48, 60
     g = grid(W, H)
     cx = W // 2
-    base_y, top_y = H - 6, 26                                         # the drum
-    for y in range(top_y, base_y + 1):
-        for x in range(4, W - 4):
-            u = (x - 4) / (W - 9)
-            c = '4' if u < 0.35 else '3' if u < 0.75 else '2'
-            if (y - top_y) % 6 == 5 or (x + ((y - top_y) // 6) * 4) % 9 == 0:
-                c = '2' if c != '2' else '1'
-            if y > H - 22 and speck(x, y, 5) > 0.35:
-                c = 'i' if speck(x, y, 6) > 0.5 else 'I'              # weed up to the old waterline
-            g[y][x] = c
-    for y in range(4, top_y + 6):                                     # the dome
-        for x in range(2, W - 2):
-            dy = (top_y + 5 - y) / (top_y + 1)
-            half = (W / 2 - 2) * math.sqrt(max(0, 1 - dy * dy)) if dy <= 1 else 0
-            if abs(x + 0.5 - cx) > half:
-                continue
-            u = (x + 0.5 - (cx - half)) / max(1, 2 * half)
-            c = '5' if u < 0.25 and dy > 0.3 else '4' if u < 0.55 else '3' if u < 0.85 else '2'
-            if (y - 4) % 5 == 4:
-                c = '3' if c in '45' else '1'
-            if speck(x, y, 8) > 0.92:
+    pc, ph, pw = 37.5, 9.5, 21.5                                      # the platform: centre row, half height, half width
+    def inside(x, y):
+        dx, dy = (x + 0.5 - cx) / pw, (y + 0.5 - pc) / ph
+        wob = (speck(int(math.atan2(dy, dx) * 6) % 40, 0, 60) - 0.5) * 0.12
+        return abs(dx) ** 3 + abs(dy) ** 3 < 1 + wob
+    # the islet: rocks of different sizes round the platform's foot
+    for i in range(10):
+        rx0 = 2 + i * 4.8 + speck(i, 0, 61) * 2
+        if cx - 7 < rx0 < cx + 7:
+            continue                                                  # the steps go here
+        rw, rh = 3.2 + speck(i, 1, 61) * 2.5, 2.4 + speck(i, 2, 61) * 1.8
+        ry0 = 50 + speck(i, 3, 61) * 4
+        for y in range(int(ry0 - rh), H - 1):
+            for x in range(int(rx0 - rw), int(rx0 + rw) + 1):
+                d = math.hypot((x + 0.5 - rx0) / rw, (y + 0.5 - ry0) / rh)
+                if d < 1 and 0 <= x < W:
+                    u = (x + 0.5 - (rx0 - rw)) / (2 * rw)
+                    c = '4' if u < 0.35 and y < ry0 else '3' if u < 0.7 else '2'
+                    if y > ry0 + rh * 0.3:
+                        c = '2' if c != '2' else '1'
+                    if speck(x, y, 62) > 0.7 and y > ry0 - 1:
+                        c = 'i' if speck(x, y, 63) > 0.5 else 'I'
+                    g[y][x] = c
+    # the platform's face, under its outline, then its top of flags
+    for x in range(W):
+        bottom = max((y for y in range(H) if inside(x, y)), default=None)
+        if bottom is None:
+            continue
+        for y in range(bottom + 1, bottom + 5):
+            c = '3' if y == bottom + 1 else '2'
+            if (x + y * 3) % 9 == 0:
+                c = '1'
+            if speck(x, y, 66) > 0.7:
                 c = 'i'
-            g[y][x] = c
-    for y in range(top_y + 4, top_y + 7):                             # the dome's lip
-        for x in range(3, W - 3):
-            g[y][x] = '5' if y == top_y + 4 and x < cx else '4' if y == top_y + 4 else '2'
-    door(g, cx, base_y - 2, w=12, h=18, arch=True, open_=True)
-    for x in range(cx - 8, cx + 8):                                   # the step at the door
-        put(g, x, base_y - 1, '4'); put(g, x, base_y, '3')
-    g = ink(g, 'K')
-    for y in range(base_y + 1, H):                                    # the lake at its foot
+            put(g, x, y, c)
+    for y in range(H):
         for x in range(W):
-            if g[y][x] in ('.', 'K'):
-                g[y][x] = '.' if (x + y) % 3 else 'D'
-    return g
+            if not inside(x, y):
+                continue
+            row = (y - 28) // 5
+            sx = x + (5 if row % 2 else 0)
+            j = (y - 28) % 5 == 4 or sx % 10 == 0
+            c = '2' if j else ('4' if speck(sx // 10, row, 64) > 0.5 else '3')
+            if x < cx - 15 and not j:
+                c = '4'                                               # lit from the west
+            g[y][x] = c
+    # the basin: one low, wide bowl of water, its rim worn
+    bx, by, brx, bry = cx, 38, 9, 4.8
+    for y in range(by - 6, by + 7):
+        for x in range(bx - 14, bx + 15):
+            d = math.hypot((x + 0.5 - bx) / brx, (y + 0.5 - by) / bry)
+            rim = 1.3 + (speck(x, y, 67) - 0.5) * 0.14
+            if d < 1:
+                g[y][x] = 'a' if y < by - 1 else ('t' if y < by + 2 else 'A')
+            elif d < rim:
+                g[y][x] = '4' if y < by else '2'
+    for x, y in ((bx - 6, by - 2), (bx - 5, by - 2), (bx - 4, by - 2), (bx - 2, by - 1), (bx - 1, by - 1)):
+        put(g, x, y, 'D')                                              # the sky's glint, up by the rim
+    put(g, bx + 4, by + 2, 'd')
+    for y in range(26, 31):                                           # the roof's shade on the back flags
+        for x in range(10, W - 10):
+            if g[y][x] in '345' and (y < 29 or (x + y) % 2):
+                g[y][x] = DARKER.get(g[y][x], g[y][x])
+    # three narrow steps down to the water, lit treads and dark risers, to the foot of the cell
+    for y in range(46, H):
+        k = (y - 46) % 5
+        for x in range(cx - 5, cx + 5):
+            if k == 4:
+                c = '1'
+            elif k == 0:
+                c = '5' if x < cx + 2 else '4'
+            else:
+                c = '4' if x < cx - 2 else '3'
+            if y > H - 4 and speck(x, y, 68) > 0.5:
+                c = 'i'
+            put(g, x, y, c)
+    # the four pillars, stubby, grey stone lit from the west
+    def pillar(x0, y0, y1, w):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x0 + w):
+                u = (x - x0) / (w - 1)
+                c = '4' if u < 0.4 else '3' if u < 0.8 else '2'
+                if y > y1 - 4 and speck(x, y, 69) > 0.55:
+                    c = 'i'
+                g[y][x] = c
+        for x in range(x0 - 1, x0 + w + 1):                            # cap and foot, a step wider
+            put(g, x, y0, '4' if x < x0 + w // 2 else '2'); put(g, x, y0 + 1, '2')
+            put(g, x, y1, '2'); put(g, x, y1 - 1, '4' if x < x0 + 2 else '3')
+    pillar(12, 22, 31, 4)
+    pillar(W - 16, 22, 31, 4)
+    pillar(6, 22, 44, 5)
+    pillar(W - 11, 22, 44, 5)
+    roof3d(g, 0, W - 1, 3, 23, 'thatch', hip=13, seed=71)             # the roof of reeds, overhanging
+    underside(g, 11, W - 12, 24, rows=3)
+    return ink(g, 'K')
 
 
 # ---- the sluices ------------------------------------------------------------------------------
@@ -1560,23 +1622,55 @@ def shrine_wall_waterline():
 
 
 def shrine_altar():
-    """The altar in the drowned shrine, 32x24: a low block of pale stone, its top seen from above
-    with three round hollows cut in a row, weed at its foot where the water stands. Two tiles."""
-    from rooms import box
+    """The altar in the drowned shrine, 32x24, two tiles: one slab of pale stone, its outline
+    worn and uneven with a corner broken off, a carved groove running inside its edge and worn
+    away in places; in its top a single low basin of water with the sky's glint on it; moss on
+    its corners and at its foot where the water stands."""
     g = grid(32, 24)
-    box(g, 2, 29, 6, 8, 8, top='4', front='3', side='2', lip='5')
-    for hx in (8, 16, 24):                                             # the three hollows
-        for y in range(7, 13):
-            for x in range(hx - 3, hx + 3):
-                d = math.hypot((x + 0.5 - hx) / 3, (y + 0.5 - 10) / 2.2)
-                if d < 1:                                              # still water in each
-                    g[y][x] = 'a' if y < 9 else ('t' if y < 11 else 'T')
-                elif d < 1.3:
-                    g[y][x] = '2' if y < 10 else '5'
-    for y in range(18, 22):
-        for x in range(2, 30):
-            if speck(x, y, 53) > 0.55:
-                g[y][x] = 'i' if speck(x, y, 54) > 0.5 else 'I'
+    def edge(x):                                                       # the slab's top edge, worn
+        e = 4 + round(speck(x // 2, 0, 81) * 1.4) + max(0, 3 - x) + max(0, x - 28)
+        return e + (3 if 23 <= x <= 28 else 0) - (1 if x == 23 or x == 28 else 0)  # the broken corner
+    def foot(x):
+        return 21 - round(speck(x // 3, 1, 81) * 1.6) - max(0, 2 - x) - max(0, x - 29)
+    face = 16
+    for x in range(1, 31):
+        for y in range(edge(x), foot(x) + 1):
+            if y < face:
+                u = x / 31
+                c = '5' if u < 0.3 else '4' if u < 0.75 else '3'
+            else:
+                c = '3' if x < 10 else '2'
+                if y == face:
+                    c = '4' if x < 16 else '3'                         # the top's lit lip
+                elif (x + (y - face) * 5) % 11 == 0:
+                    c = '1'                                            # cracks in the face
+            g[y][x] = c
+    for x in range(4, 22):                                             # the carved groove inside the edge
+        if speck(x, 2, 81) > 0.3:                                      # worn away here and there
+            put(g, x, edge(x) + 2, '3')
+    for y in range(7, 15):
+        for x in (3, 28):
+            if speck(x, y, 82) > 0.3:
+                put(g, x, y, '3')
+    bx, by = 15, 11                                                   # the one basin, round-ended
+    for y in range(6, 16):
+        for x in range(6, 26):
+            d = math.hypot((x + 0.5 - bx) / 7, (y + 0.5 - by) / 3.2)
+            if d < 1:
+                g[y][x] = 'a' if y < 10 else ('t' if y < 13 else 'A')
+            elif d < 1.25 and y >= 11:
+                g[y][x] = '5'
+            elif d < 1.25:
+                g[y][x] = '2'
+    for x, y in ((10, 9), (11, 9), (12, 9), (14, 10)):
+        put(g, x, y, 'D')                                              # the sky's glint, up by the rim
+    put(g, 18, 13, 'd')
+    for (mx, my, r) in ((2, 6, 2.5), (29, 7, 2), (27, 18, 3), (5, 19, 3.5), (17, 20, 2.5)):
+        for y in range(int(my - r), int(my + r) + 1):                  # moss on the corners and the foot
+            for x in range(int(mx - r), int(mx + r) + 1):
+                if 0 <= x < 32 and 0 <= y < 24 and g[y][x] != '.' and math.hypot(x - mx, y - my) < r \
+                        and speck(x, y, 83) > 0.35:
+                    g[y][x] = 'i' if speck(x, y, 84) > 0.45 else 'I'
     return room_ink(g)
 
 
@@ -1648,7 +1742,7 @@ def sprites():
         cx_, cy_ = (k % 2) * 16, (k // 2) * 16
         out.append(one(f'keep_reflection_{k + 1}', base([row[cx_:cx_ + 16] for row in refl[cy_:cy_ + 16]]),
                        f"The keep's reflection on the lake at dusk, part {k + 1} of 6 (two across, three down)."))
-    out.append(one('lake_shrine', base(lake_shrine()), 'The drowned shrine on its islet, whole: three tiles across.'))
+    out.append(one('lake_shrine', base(lake_shrine()), 'The lake shrine on its islet, open on four pillars, a basin of water under its roof: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
     out.append(one('keep_wall_v', base(keep_wall_v()), "The keep's curtain wall running north-south, seen from above."))
@@ -1666,6 +1760,6 @@ def sprites():
     out.append(one('shrine_floor_water', [(f'f{k}', shrine_floor_water(k)) for k in range(3)],
                    "The drowned shrine's floor under a hand of water, three frames."))
     out.append(one('shrine_wall_waterline', base(shrine_wall_waterline()), "The drowned shrine's wall, the water at half height."))
-    out.append(one('shrine_altar', base(shrine_altar()), 'The altar in the drowned shrine, three hollows in its top: two tiles.'))
+    out.append(one('shrine_altar', base(shrine_altar()), 'The altar in the drowned shrine, a worn slab with one basin of water in its top: two tiles.'))
     return out
 
