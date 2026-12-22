@@ -11,9 +11,9 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 const KEEP: &str = "reedholm_keep";
 /// Where the keep's gate sets the party down: on the rushes, just inside the door.
-const ENTRY: (i32, i32) = (14, 34);
+const ENTRY: (i32, i32) = (14, 33);
 /// The throne, in the middle of the dais at the north end of the axis.
-const THRONE: (i32, i32) = (14, 3);
+const THRONE: (i32, i32) = (14, 2);
 
 /// The ways between the rooms: in an east-west wall the party passes north and south, in a
 /// north-south wall east and west.
@@ -23,30 +23,30 @@ enum Wall {
     NorthSouth,
 }
 const DOORS: [((i32, i32), Wall); 12] = [
-    ((13, 11), Wall::EastWest), // the king's double door
-    ((14, 11), Wall::EastWest),
-    ((15, 11), Wall::EastWest),
-    ((13, 19), Wall::EastWest), // the arch from the great hall to the gallery
-    ((14, 19), Wall::EastWest),
-    ((15, 19), Wall::EastWest),
-    ((4, 28), Wall::EastWest),    // kitchen to pantry
-    ((8, 15), Wall::NorthSouth),  // gallery to the family's chamber
-    ((20, 15), Wall::NorthSouth), // gallery to the servants' quarters
-    ((8, 22), Wall::NorthSouth),  // great hall to the kitchen
-    ((20, 22), Wall::NorthSouth), // great hall to the guardroom
-    ((20, 31), Wall::NorthSouth), // great hall to the steward's study
+    ((13, 10), Wall::EastWest), // the king's double door
+    ((14, 10), Wall::EastWest),
+    ((15, 10), Wall::EastWest),
+    ((13, 18), Wall::EastWest), // the arch from the great hall to the gallery
+    ((14, 18), Wall::EastWest),
+    ((15, 18), Wall::EastWest),
+    ((4, 27), Wall::EastWest),    // kitchen to pantry
+    ((8, 14), Wall::NorthSouth),  // gallery to the family's chamber
+    ((20, 14), Wall::NorthSouth), // gallery to the servants' quarters
+    ((8, 21), Wall::NorthSouth),  // great hall to the kitchen
+    ((20, 21), Wall::NorthSouth), // great hall to the guardroom
+    ((20, 30), Wall::NorthSouth), // great hall to the steward's study
 ];
 /// One cell of each room, which the party must reach from the door.
 const ROOMS: [(&str, (i32, i32)); 9] = [
-    ("the king's hall", (14, 4)),
-    ("the gallery", (10, 14)),
-    ("the family's chamber", (4, 15)),
-    ("the servants' quarters", (24, 15)),
-    ("the great hall", (14, 25)),
-    ("the kitchen", (4, 24)),
-    ("the pantry", (4, 31)),
-    ("the guardroom", (23, 25)),
-    ("the steward's study", (23, 32)),
+    ("the king's hall", (14, 3)),
+    ("the gallery", (10, 13)),
+    ("the family's chamber", (4, 14)),
+    ("the servants' quarters", (24, 14)),
+    ("the great hall", (14, 24)),
+    ("the kitchen", (4, 23)),
+    ("the pantry", (4, 30)),
+    ("the guardroom", (23, 24)),
+    ("the steward's study", (23, 31)),
 ];
 
 fn content() -> Content {
@@ -155,7 +155,7 @@ fn every_room_and_every_floor_can_be_reached_through_its_doors() {
 fn the_axis_runs_clear_from_the_door_to_the_throne() {
     let c = content();
     let keep = c.map(KEEP);
-    assert_eq!(id(&c, keep, THRONE.0, THRONE.1), "throne");
+    assert_eq!(id(&c, keep, THRONE.0, THRONE.1), "keep_throne");
     assert_eq!(THRONE.0, ENTRY.0, "the throne is straight above the door");
     for y in THRONE.1 + 1..=ENTRY.1 {
         assert!(walk(&c, keep, ENTRY.0, y), "({},{y}) on the axis", ENTRY.0);
@@ -169,7 +169,7 @@ fn the_axis_runs_clear_from_the_door_to_the_throne() {
         id(&c, keep, THRONE.0 - 2, THRONE.1),
         id(&c, keep, THRONE.0 + 2, THRONE.1),
     );
-    assert_eq!(dais, ("dais_l", "dais_r"));
+    assert_eq!(dais, ("keep_dais_l", "keep_dais_r"));
 }
 
 #[test]
@@ -179,22 +179,35 @@ fn nothing_stands_before_a_window_or_a_door_and_every_seat_is_joined() {
     let blocked = |x, y| !walk(&c, keep, x, y);
     for (x, y) in cells(keep) {
         let t = id(&c, keep, x, y);
-        if t.starts_with("window") || t.starts_with("banner") || t == "hearth" {
+        // What hangs on a wall or burns in it looks into the room: on a face the cell below,
+        // on the outer west and east walls the cell beside.
+        let before = match t {
+            "keep_window_side_l" => Some((x + 1, y)),
+            "keep_window_side_r" => Some((x - 1, y)),
+            "keep_window" | "keep_window_b" | "keep_banner" | "keep_hearth" | "keep_oven" => {
+                Some((x, y + 1))
+            }
+            _ => None,
+        };
+        if let Some((bx, by)) = before {
             assert!(
-                walk(&c, keep, x, y + 1),
-                "the cell below ({x},{y}) blocks the {t}"
+                walk(&c, keep, bx, by),
+                "({bx},{by}) blocks the {t} at ({x},{y})"
             );
         }
-        // A seat is joined to a table beside it, or set against a wall: none stands alone.
-        if t == "bench" || t.starts_with("bench_") || t.starts_with("chair") {
-            let table = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().any(|(dx, dy)| {
-                let n = id(&c, keep, x + dx, y + dy);
-                n.contains("table")
-            });
-            let wall = [(1, 0), (-1, 0)]
+        // A seat runs along a table beside it, or, seen from the side, against the west wall:
+        // none stands alone.
+        if t.starts_with("keep_bench_side") {
+            let wall = id(&c, keep, x - 1, y);
+            assert!(
+                wall.starts_with("wall_keep"),
+                "({x},{y}): the {t} is off the wall"
+            );
+        } else if t.contains("bench") || t.starts_with("chair") {
+            let table = [(1, 0), (-1, 0)]
                 .iter()
-                .any(|(dx, dy)| id(&c, keep, x + dx, y + dy).starts_with("wall"));
-            assert!(table || wall, "({x},{y}): the {t} stands alone");
+                .any(|(dx, dy)| id(&c, keep, x + dx, y + dy).starts_with("keep_table"));
+            assert!(table, "({x},{y}): the {t} stands alone");
         }
     }
     for &(x, y) in &doorways_and_fronts() {
@@ -253,7 +266,7 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
     }
     assert_eq!(
         (placed["keep_door_guard_a"], placed["keep_door_guard_b"]),
-        ((12, 12), (16, 12))
+        ((12, 11), (16, 11))
     );
     // Gerd comes by day to wait on the princess, and goes home at night.
     let gerd = keep.def.npcs.iter().find(|p| p.npc == "gerd").unwrap();
@@ -272,7 +285,11 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
         assert_eq!(night.len(), 1, "{npc} has a night");
         let s = night[0];
         assert_eq!((s.map.as_str(), s.pose), (KEEP, Pose::Sleep), "{npc}");
-        assert_eq!(id(&c, keep, s.at.0, s.at.1), "bed", "{npc} sleeps in a bed");
+        let bed = id(&c, keep, s.at.0, s.at.1);
+        assert!(
+            bed == "keep_bed" || bed == "keep_cot",
+            "{npc} sleeps in a bed, not on {bed}"
+        );
         assert!(beds.insert(s.at), "{npc} shares the bed at {:?}", s.at);
     }
     assert_eq!(beds.len(), 9, "nine sleep in the keep");

@@ -30,7 +30,7 @@ knows = [
 # By day she stands beside the empty throne in the king's hall (data/maps/reedholm_keep.toml):
 # she rules in mourning and does not sit in her father's seat. At night she sleeps in the
 # family's chamber.
-schedule = [{ time = "night", map = "reedholm_keep", at = [1, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [1, 11], activity = "asleep", pose = "sleep" }]
 talk = [
   { when = ["flag:mirrorwake_found", "flag:ysmay_trust"], node = "shrine_trust" },
   { when = ["flag:mirrorwake_found"], node = "shrine" },
@@ -703,13 +703,13 @@ say = [["Stand straight, they told us. The king never cared how we stood. He car
 [[npc]]
 id = "inga"
 name = "Inga"
-sprite = "villager_f_b"
+sprite = "keep_maid"
 species = "Human"
 age = 19
 occupation = "Maid of the keep"
 faction = "reedholm"
 personality = { sociability = 0.7, curiosity = 0.6, caution = 0.4 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [25, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [25, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -718,13 +718,13 @@ say = [["Mind the wet floor. The lake gets into everything here, even the stones
 [[npc]]
 id = "maren"
 name = "Maren"
-sprite = "villager_f_c"
+sprite = "keep_lady"
 species = "Human"
 age = 26
 occupation = "Lady-in-waiting and cousin to the princess"
 faction = "reedholm"
 personality = { compassion = 0.8, loyalty = 0.9, honesty = 0.8, sociability = 0.5 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [3, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [3, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -736,13 +736,13 @@ say = [
 [[npc]]
 id = "helka"
 name = "Dame Helka"
-sprite = "lakefolk_elder"
+sprite = "keep_lady_old"
 species = "Human"
 age = 67
 occupation = "Lady of the court, who weaves the keep's banners"
 faction = "reedholm"
 personality = { compassion = 0.6, honesty = 0.9, caution = 0.7 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [5, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [5, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -751,13 +751,13 @@ say = [["I've woven banners for three kings' feasts and one king's burial. The t
 [[npc]]
 id = "tova"
 name = "Tova"
-sprite = "villager_f"
+sprite = "keep_maid_b"
 species = "Human"
 age = 27
 occupation = "Serving woman of the keep"
 faction = "reedholm"
 personality = { sociability = 0.6, honesty = 0.8, ambition = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [27, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -766,13 +766,13 @@ say = [["Plates to the hall, cups to the guards, and nothing to the king's hall.
 [[npc]]
 id = "sigrun"
 name = "Sigrun"
-sprite = "lakefolk_vendor"
+sprite = "keep_cook"
 species = "Human"
 age = 48
 occupation = "Cook of the keep"
 faction = "reedholm"
 personality = { courage = 0.6, honesty = 0.9, sociability = 0.4, aggression = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [21, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [21, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -784,13 +784,13 @@ say = [
 [[npc]]
 id = "edde"
 name = "Edde"
-sprite = "child_c"
+sprite = "keep_scullion"
 species = "Human"
 age = 13
 occupation = "Kitchen boy"
 faction = "reedholm"
 personality = { curiosity = 0.8, sociability = 0.6, caution = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [23, 12], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [23, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -805,7 +805,7 @@ age = 31
 occupation = "Guard of the keep, off watch"
 faction = "reedholm"
 personality = { sociability = 0.7, courage = 0.6, caution = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [27, 27], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 26], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -814,13 +814,13 @@ say = [["Dice? No? Then go and bother the captain. He's outside, glaring at the 
 [[npc]]
 id = "arvo"
 name = "Arvo"
-sprite = "villager_m_c"
+sprite = "keep_steward"
 species = "Human"
 age = 56
 occupation = "Steward of the keep"
 faction = "reedholm"
 personality = { honesty = 0.9, loyalty = 0.9, caution = 0.8, sociability = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [27, 34], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [27, 33], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]

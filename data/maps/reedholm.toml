@@ -178,7 +178,7 @@ Y....n...]vvvvv]..n..}......e..}...Y...,...Y.....@...Y..s~~~~~~~
 [[warps]]
 at = [52, 11]
 to = "reedholm_keep"
-pos = [14, 34]
+pos = [14, 33]
 
 # Who stands where by day. Their nights indoors come with the interiors. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after

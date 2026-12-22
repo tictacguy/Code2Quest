@@ -1,11 +1,11 @@
 # Reedholm's keep, inside: one map from the gate to the king's hall (plan v3, approved).
-# Grey stone below and dark timber above. A long axis runs from the door in the south wall up
-# through the great hall, under an arch into the gallery, and through the king's double door
-# into the king's hall at the north end, whose tall windows look on the lake. Off the great hall
-# open the kitchen (and the pantry behind it), the guardroom and the steward's study; off the
-# gallery, the family's chamber and the servants' quarters. Every seat is a bench joined to its
-# table, nothing stands before a window or a door, and the axis stays clear.
-# Placeholders stand in for the keep's own pieces until they are drawn (c2q-art/keep-hall).
+# Grey stone below and dark timber above, rushes on the floor. A long axis runs from the door in
+# the south wall up through the great hall, under an arch into the gallery, and through the
+# king's double door into the king's hall at the north end, whose tall windows look on the lake.
+# Off the great hall open the kitchen (and the pantry behind it), the guardroom and the steward's
+# study; off the gallery, the family's chamber and the servants' quarters. Every wall is one
+# cell thick. Every seat is a bench along its table, nothing stands before a window or a door,
+# and the axis stays clear.
 
 id = "reedholm_keep"
 name = "Reedholm Keep"
@@ -16,156 +16,190 @@ music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
-#############################
-###o##o##o#B##b##B#o##o##o###
-#k..LM.qQ...................#
-#...........[-T-]...........#
-#..........i.123.i..........#
-#j...........456.......hth..#
-#j...........456.......hth..#
-#............456.......hth..#
-#y...........456.......hth..#
-#y...........456.......hth..#
-#............789............#
-##########B##DDD##B##########
-#z,z,z,a#....123....#z,z,z,z#
-#,,,,,,,#....456....#,,,,,,,#
-#,,,,,,,#....456....#,,,,,,,#
-#,,,,,,,d....456....d,,,,,,,#
-#,,,,,,,#....456....#,,,,,,,#
-#,,,,,,,#....456....#,,,,,,,#
-#c,,,,,,#....789....#,c,,,c,#
-##&#CC####&#B...B#&###AA#####
-#......p#....123....#.....R.#
-#.......#....456....#.......#
-#.......d....456....d.......#
-#..wW...#hth.456.hth#...hh..#
-#.......#hth.456.hth#...lm..#
-#.......#hth.456.hth#...hh..#
-#r......#hth.456.hth#.......#
-#rx.....#hth.456.hth#.....zz#
-#PP#+#PP#hth.456.hth#########
-#.......#hth.456.hth#,SS,,,c#
-#.......#hth.456.hth#,,,,,,,#
-#......K#....456....d,,,,e,,#
-#.......#....456....#,,,,,,,#
-#r.....s#....456....#,,,,,,,#
-#rx...ks#....789....#,,,,,,z#
-##############_##############
+:(+2(+3(+2(i#(i#(i#3+#2+#3+#<
+/j..I..9!...................;
+4...........wv0vx...........5
+/..........t.NLM.t..........;
+/o...........RJK.......rWm..;
+/p...........RJK.......sXn..;
+4............RJK.......sYn..5
+/B...........RJK.......sZn..;
+/C...........RJK.......qVl..;
+/............QOP............;
+:+#(+#(+=(i#(EDF+#i+=(+#(+#(<
+/k.k.k._@....NLM....@k.k.k.k;
+/.......@....RJK....@.......;
+/.......[....RJK....[.......;
+4.......A....RJK....A.......5
+/.......]....RJK....].......;
+/.......@....RJK....@.......;
+/b.....1@....QOP....@.b...b.;
+:(S#T+#(=#G+igfhi+G(=#^^#(+#<
+/......$@....NLM....@.....{.;
+/.......[....RJK....[.......;
+/.......A....RJK....A.......;
+4..67...]rWm.RJK.rWm]...rWm.;
+/a......@sXn.RJK.sXn@...sXn.5
+/ad.....@sYn.RJK.sYn@...qVl.;
+/.......@sZn.RJK.sZn@.......;
+/.......@sXn.RJK.sXn@.....uu;
+:&&#y+&&?sYn.RJK.sYn>#(+#H+#<
+/.......@sZn.RJK.sZn@.cc...U;
+/.......@qVl.RJK.qVl[.......;
+4......8@....RJK....A....e..5
+/.......@....RJK....].......;
+/a.....%@....RJK....@.......;
+/ad...j%@....QOP....@......u;
+,)))))))*)))))z)))))*)))))))-
 '''
 
 [legend]
-"#" = "wall_stone"
-"." = "floor_stone"
-"," = "floor_wood"
-"_" = "rug"
-"o" = "window_timber_in"
-"B" = "banner_lake"
-"b" = "banner_lake_b"
-"D" = "door"
-"d" = "floor_stone"
-"+" = "door"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"4" = "carpet_w"
-"5" = "carpet_c"
-"6" = "carpet_e"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
-"[" = "dais_l"
-"-" = "dais_c"
-"]" = "dais_r"
-"T" = "throne"
-"i" = "torch"
-"h" = "bench"
-"t" = "table"
-"k" = "basket"
-"L" = "workbench_l"
-"M" = "workbench_r"
-"q" = "long_chest_l"
-"Q" = "long_chest_r"
-"j" = "bench_side_r"
-"y" = "side_shelf_l"
-"&" = "hearth"
-"C" = "shelf_crockery"
-"w" = "workbench_l"
-"W" = "workbench_r"
-"p" = "pot_old"
-"r" = "barrel"
-"x" = "crate"
-"P" = "shelf_pantry"
-"s" = "sacks"
-"K" = "keg_rack"
-"A" = "wall_weapons"
-"R" = "weapon_rack"
-"l" = "inn_table_l"
-"m" = "inn_table_r"
-"z" = "bed"
-"S" = "bookshelf"
+"." = "floor_wood"
+"#" = "wall_keep"
+"a" = "barrel"
+"b" = "blanket_chest"
+"c" = "bookshelf"
+"d" = "crate"
 "e" = "desk"
-"c" = "blanket_chest"
-"a" = "wardrobe"
+"f" = "keep_arch_c"
+"g" = "keep_arch_l"
+"h" = "keep_arch_r"
+"i" = "keep_banner"
+"j" = "keep_basket"
+"k" = "keep_bed"
+"l" = "keep_bench_e_foot"
+"m" = "keep_bench_e_head"
+"n" = "keep_bench_e_mid"
+"o" = "keep_bench_side_n"
+"p" = "keep_bench_side_s"
+"q" = "keep_bench_w_foot"
+"r" = "keep_bench_w_head"
+"s" = "keep_bench_w_mid"
+"t" = "keep_brazier"
+"u" = "keep_cot"
+"v" = "keep_dais_c"
+"w" = "keep_dais_l"
+"x" = "keep_dais_r"
+"y" = "keep_door"
+"z" = "keep_door_in"
+"A" = "keep_door_side"
+"B" = "keep_dresser_side_n"
+"C" = "keep_dresser_side_s"
+"D" = "keep_gate_c"
+"E" = "keep_gate_l"
+"F" = "keep_gate_r"
+"G" = "keep_hearth"
+"H" = "keep_keys"
+"I" = "keep_loom"
+"J" = "keep_mat_c"
+"K" = "keep_mat_e"
+"L" = "keep_mat_n"
+"M" = "keep_mat_ne"
+"N" = "keep_mat_nw"
+"O" = "keep_mat_s"
+"P" = "keep_mat_se"
+"Q" = "keep_mat_sw"
+"R" = "keep_mat_w"
+"S" = "keep_oven"
+"T" = "keep_pots"
+"U" = "keep_strongbox"
+"V" = "keep_table_foot"
+"W" = "keep_table_head"
+"X" = "keep_table_mid"
+"Y" = "keep_table_mid_b"
+"Z" = "keep_table_mid_c"
+"0" = "keep_throne"
+"1" = "keep_washstand"
+"2" = "keep_window"
+"3" = "keep_window_b"
+"4" = "keep_window_side_l"
+"5" = "keep_window_side_r"
+"6" = "keep_worktable_l"
+"7" = "keep_worktable_r"
+"8" = "keg_rack"
+"9" = "long_chest_l"
+"!" = "long_chest_r"
+"$" = "pot_old"
+"%" = "sacks"
+"&" = "shelf_pantry"
+"(" = "wall_keep_b"
+")" = "wall_keep_bottom"
+"*" = "wall_keep_bottom_tee"
+"+" = "wall_keep_c"
+"," = "wall_keep_corner_l"
+"-" = "wall_keep_corner_r"
+"/" = "wall_keep_side_l"
+":" = "wall_keep_side_l_tee"
+";" = "wall_keep_side_r"
+"<" = "wall_keep_side_r_tee"
+"=" = "wall_keep_tee"
+">" = "wall_keep_tee_e"
+"?" = "wall_keep_tee_w"
+"@" = "wall_keep_v"
+"[" = "wall_keep_v_end"
+"]" = "wall_keep_v_top"
+"^" = "wall_weapons"
+"_" = "wardrobe"
+"{" = "weapon_rack"
 
 # Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
 # them to bed in this map; the guards at the king's door keep the night watch.
 [[npcs]]
 npc = "ysmay"
-at = [16, 5]
+at = [16, 4]
 
 [[npcs]]
 npc = "keep_door_guard_a"
-at = [12, 12]
+at = [12, 11]
 facing = "down"
 
 [[npcs]]
 npc = "keep_door_guard_b"
-at = [16, 12]
+at = [16, 11]
 facing = "down"
 
 [[npcs]]
 npc = "inga"
-at = [14, 15]
+at = [14, 14]
 wander = 2
 
 [[npcs]]
 npc = "maren"
-at = [4, 16]
+at = [4, 15]
 wander = 1
 
 [[npcs]]
 npc = "helka"
-at = [4, 3]
+at = [4, 2]
 facing = "up"
 
 [[npcs]]
 npc = "tova"
-at = [11, 32]
+at = [11, 31]
 wander = 1
 
 [[npcs]]
 npc = "sigrun"
-at = [3, 22]
+at = [3, 21]
 facing = "down"
 
 [[npcs]]
 npc = "edde"
-at = [6, 25]
+at = [6, 24]
 wander = 1
 
 [[npcs]]
 npc = "ketil"
-at = [23, 24]
+at = [23, 23]
 facing = "right"
 
 [[npcs]]
 npc = "arvo"
-at = [24, 31]
+at = [24, 30]
 facing = "right"
 
 [[npcs]]
 npc = "gerd"
-at = [2, 6]
+at = [2, 5]
 facing = "up"
 when = ["!time:night"]
