@@ -636,7 +636,10 @@ fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
             );
             assert!(seen.contains(&landing) && seen.contains(&from));
             for s in sides {
-                assert!(!open.contains(&s), "{house} at ({x},{y}): {s:?} beside the landing");
+                assert!(
+                    !open.contains(&s),
+                    "{house} at ({x},{y}): {s:?} beside the landing"
+                );
             }
         }
     }
@@ -684,7 +687,11 @@ fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
         }
     }
     assert_eq!(path.len(), stones.len(), "one line of stones");
-    assert_eq!(*path.last().unwrap(), (dx, dy + 2), "the last stone, under the steps");
+    assert_eq!(
+        *path.last().unwrap(),
+        (dx, dy + 2),
+        "the last stone, under the steps"
+    );
     assert!(land.contains(&ledge) && land.contains(&(dx, dy)));
     // Bends and straight runs.
     let (mut run, mut longest, mut bends, mut way) = (2, 2, 0, None);
@@ -710,7 +717,10 @@ fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
                 || (i + 1 == path.len() && n == ledge)
                 || (i > 0 && n == path[i - 1])
                 || path.get(i + 1) == Some(&n);
-            assert!(ok || !(land.contains(&n) || stones.contains(&n)), "{s:?} beside {n:?}");
+            assert!(
+                ok || !(land.contains(&n) || stones.contains(&n)),
+                "{s:?} beside {n:?}"
+            );
         }
     }
 }
@@ -745,7 +755,12 @@ fn reedholm_canals_wind() {
         north.push(ys[0]);
         south.push(*ys.last().unwrap());
     }
-    for (bank, s) in [("west", &west), ("east", &east), ("north", &north), ("south", &south)] {
+    for (bank, s) in [
+        ("west", &west),
+        ("east", &east),
+        ("north", &north),
+        ("south", &south),
+    ] {
         assert!(longest(s) <= 3, "the {bank} bank runs straight: {s:?}");
     }
 }
