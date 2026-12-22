@@ -751,25 +751,25 @@ CAST['corla'] = {   # the boatwoman: auburn hair tied back, sleeves rolled, an o
     + held(2, 7, 20, 'nU', top=['.n.', 'nNn', 'nNn', 'nNn', 'nNn', 'nNn', '.n.']),
 }
 CAST['pim'] = {     # the innkeeper: curly hair and a moustache, a white apron, a mug in his hand
-    'head': 'curly', 'keys': dict(LAKE, c='a', C='A', D='d', p='1', P='2'),
+    'head': 'curly', 'keys': dict(LAKE, c='r', C='R', D='o', p='1', P='2'),
     'over': NECK
     + [(1, 'down', merge(rows_at(7, 15, ['wWWWWw', 'wWWWWw', 'wWWWWw', 'wwwwww']), rows_at(7, 11, ['uUUUUu']),
                          rows_at(15, 15, ['WW', 'YL', 'Yy']))),
        (1, 'left', merge(rows_at(3, 11, ['UUu']), rows_at(8, 15, ['wW', 'wW', 'ww'])))],
 }
-CAST['lakefolk_fisher'] = {   # a fisherwoman in waders, a reed kerchief, a fish on a string
-    'head': 'kerchief', 'keys': dict(LAKE, o='y', O='e', x='E', c='V', C='A', D='d'),
+CAST['lakefolk_fisher'] = {   # a fisherwoman in green waders, a reed kerchief, a fish on a string
+    'head': 'kerchief', 'keys': dict(LAKE, o='y', O='e', x='E', c='g', C='G', D='I'),
     'over': NECK + [(3, 'down', rows_at(15, 16, ['n', 'c', 'C', 'C', 'c'])),
                     (3, 'left', rows_at(10, 16, ['n', 'c', 'C', 'c']))],
 }
-CAST['lakefolk_vendor'] = {   # a stallholder: a teal dress, a reed apron, a basket on her arm
-    'head': 'bun', 'body': 'robe', 'keys': dict(LAKE, c='t', C='T', D='d'),
+CAST['lakefolk_vendor'] = {   # a stallholder: a terracotta dress, a reed apron, a basket on her arm
+    'head': 'bun', 'body': 'robe', 'keys': dict(LAKE, c='k', C='N', D='q'),
     'over': NECK + [(1, 'down', merge(rows_at(7, 15, ['eEEEEe', 'eEEEEe', 'eeeeee']),
                                       rows_at(13, 15, ['y..y', 'yYCY', 'YyyY', '.yy.']))),
                     (1, 'left', rows_at(9, 15, ['y..y', 'yYCY', 'YyyY', '.yy.']))],
 }
-CAST['lakefolk_smith'] = {    # the armourer: a leather apron over a lake-blue shirt, tongs in his fist
-    'head': 'crop', 'keys': dict(LAKE, c='Q', C='V', D='A'),
+CAST['lakefolk_smith'] = {    # the armourer: a leather apron over a grey shirt, tongs in his fist
+    'head': 'crop', 'keys': dict(LAKE, c='2', C='3', D='4'),
     'over': NECK + [(1, 'down', rows_at(6, 14, ['UnnnnnnU', 'UnnnnnnU', 'UnnnnnnU', 'UnnnnnnU', '.UnnnnU.'])),
                     (1, 'left', rows_at(7, 14, ['Unn', 'Unn', 'Unn', 'Unn']))]
     + held(16, 12, 19, '23', top=['2.2', '2.2'], hand='s')[:1],
@@ -787,7 +787,7 @@ CAST['lakefolk_elder'] = {    # an old one of the lake: grey hair, a teal shawl,
     + [(1, 'up', pole(3, 12, 20, 'uU', top=['UU']))],
 }
 CAST['lakefolk_child'] = {    # a child of the lake: a teal kerchief, a little fishing rod
-    'head': 'curly', 'small': True, 'keys': dict(LAKE, c='a', C='A', D='d', p='z', P='X'),
+    'head': 'curly', 'small': True, 'keys': dict(LAKE, c='B', C='c', D='C', p='z', P='X'),
     'over': NECK + held(2, 6, 20, 'nU'),
 }
 CAST['lakefolk_child_b'] = {  # another child: pigtails, a reed-yellow smock, a paper boat
