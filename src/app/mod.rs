@@ -12,6 +12,7 @@ pub mod battle;
 pub mod controls;
 pub mod demo;
 pub mod explore;
+pub mod follow;
 mod kit;
 pub mod mapdraw;
 pub mod menu;
@@ -279,6 +280,8 @@ pub struct Session {
     /// What the player has chosen so far while the story makes the hero, between one
     /// `create:` and the next; not saved.
     pub creator: Option<Box<title::Create>>,
+    /// The party members walking behind the hero; not saved.
+    pub line: Vec<follow::Follower>,
 }
 
 impl Session {
@@ -319,6 +322,7 @@ impl Session {
             clock: 0,
             banner: None,
             creator: None,
+            line: Vec::new(),
         }
     }
 
@@ -487,6 +491,7 @@ impl Card {
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
+                    follow::regroup(s);
                     s.g.say(line);
                 }
                 app.reset_to_explore();
@@ -656,6 +661,8 @@ pub struct App {
     /// walking follows the last one directly instead of waiting for the keyboard's repeat,
     /// which some systems never send (macOS press-and-hold on letter keys).
     pub held: Vec<Act>,
+    /// The hasten key is held down (see `hurry`).
+    pub hasten_held: bool,
     /// Where pixel art goes: images under the text grid.
     pub surface: crate::render::surface::Surface,
     /// What can be clicked on the screen last drawn, and the action a click there presses.
@@ -683,6 +690,7 @@ impl App {
             ai: ai::AiHost::offline(),
             ai_warm: false,
             held: Vec::new(),
+            hasten_held: false,
             surface: crate::render::surface::Surface::default(),
             hits: std::cell::RefCell::default(),
             page_ask: None,
@@ -753,6 +761,9 @@ impl App {
             return;
         }
         let act = self.ctx.keys.action(&key);
+        if act == Some(Act::Hasten) {
+            self.hasten_held = true;
+        }
         if let Some(a) = act
             && key.kind == KeyEventKind::Press
             && explore::dir_of(act).is_some()
@@ -769,6 +780,9 @@ impl App {
         let Some(act) = self.ctx.keys.action(&key) else {
             return;
         };
+        if act == Act::Hasten {
+            self.hasten_held = false;
+        }
         if self.held.contains(&act) {
             self.held.retain(|h| *h != act);
             // With no direction left down, the hero stops on the tile it stands on.
@@ -794,6 +808,7 @@ impl App {
     /// The window lost the focus: a key let go elsewhere never reports its release.
     pub fn keys_lost(&mut self) {
         self.held.clear();
+        self.hasten_held = false;
         if let Some(s) = self.session.as_mut() {
             explore::let_go(s);
         }
@@ -820,15 +835,48 @@ impl App {
         self.with_top(|m, app| m.key(app, Some(act), &key));
     }
 
+    /// How many times faster the game runs: the best hourglass in the bag while the hasten
+    /// key is held, on the map, in a conversation or in a battle; otherwise 1. Menus never
+    /// hurry. Nothing of it is saved.
+    pub fn hurry(&self) -> u32 {
+        let Some(s) = self.session.as_ref().filter(|_| self.hasten_held) else {
+            return 1;
+        };
+        if !matches!(
+            self.stack.last(),
+            Some(Mode::Explore | Mode::Talk(_) | Mode::Battle(_))
+        ) {
+            return 1;
+        }
+        let content = &self.ctx.content;
+        s.g.inventory
+            .iter()
+            .filter(|(_, n)| **n > 0)
+            .filter_map(|(id, _)| content.items.get(id))
+            .map(|i| i.hasten)
+            .max()
+            .unwrap_or(0)
+            .max(1)
+    }
+
+    /// One frame of real time: the time played counts it once, and the game moves on by
+    /// `hurry` steps.
     pub fn tick(&mut self) {
-        self.ctx.enter_lang();
-        self.frame += 1;
         if let Some(s) = self.session.as_mut() {
             s.frames += 1;
             if s.frames % FPS == 0 {
                 s.g.play_seconds += 1;
             }
         }
+        for _ in 0..self.hurry() {
+            self.step();
+        }
+    }
+
+    /// One step of the game: what a frame does at normal speed.
+    fn step(&mut self) {
+        self.ctx.enter_lang();
+        self.frame += 1;
         if self.closing() {
             let f = self.fade.as_ref().expect("a fade is closing");
             if self.frame - f.since < u64::from(f.frames) {
@@ -1013,8 +1061,16 @@ impl App {
         };
         let phase = s.g.time.phase();
         if phase != s.phase {
-            s.phase = phase;
-            s.field.refresh(&s.g, content);
+            let before = std::mem::replace(&mut s.phase, phase);
+            // The game a minute ago, if the clock only ticked over: then people walk to their
+            // new places. After a longer jump (a night at the inn) they are simply there.
+            let mut was = s.g.clone();
+            was.time = crate::game::GameTime(s.g.time.0.saturating_sub(1));
+            if was.time.phase() == before {
+                s.field.change_phase(&was, &s.g, content);
+            } else {
+                s.field.refresh(&s.g, content);
+            }
         }
         s.log.extend(remarks.iter().cloned());
         if let Some(r) = remarks.pop() {
@@ -1352,6 +1408,7 @@ impl App {
         s.g.y = y;
         s.walk = None;
         s.queued = None;
+        follow::regroup(s);
         s.g.encounter_meter = 0.0;
         s.g.note("visit", map, content);
         if changed {

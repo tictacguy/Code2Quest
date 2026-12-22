@@ -272,6 +272,15 @@ color = "gold"
 layer = "object"
 
 [[tile]]
+id = "ow_village_big"
+sprite = "ow_village_big"
+walk = true
+encounter = 0
+glyph = "V"
+color = "gold"
+layer = "object"
+
+[[tile]]
 id = "ow_ruins"
 sprite = "ow_ruins"
 walk = true
@@ -3719,6 +3728,63 @@ encounter = 0
 glyph = "."
 color = "soil-1"
 layer = "ground"
+
+# Hiding places for Thornwick's secrets (tools/art/hiding.py): full, and _empty once taken.
+[[tile]]
+id = "pot_old"
+sprite = "pot_old"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "pot_old_empty"
+sprite = "pot_old_empty"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "tree_hollow"
+sprite = "tree_hollow"
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "tree_hollow_empty"
+sprite = "tree_hollow_empty"
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "log_hollow"
+sprite = "log_hollow"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "log_hollow_empty"
+sprite = "log_hollow_empty"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
 
 [anim.rune_stone_a]
 night = ["n0", "n1"]

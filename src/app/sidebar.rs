@@ -237,6 +237,19 @@ pub fn draw(app: &App, s: &Session, buf: &mut Buffer, area: Rect) {
         usize::from(w) - 2,
         style(DIM),
     );
+    // The hourglass at work: how many times faster, under the gold.
+    let hurry = app.hurry();
+    if hurry > 1 {
+        let text = format!("x{hurry}");
+        let hx = (x0 + w).saturating_sub(2 + text.chars().count() as u16);
+        buf.set_string(hx.saturating_sub(1), y + 1, " ", style(DIM));
+        buf.set_string(hx, y + 1, &text, style(GOLD));
+        surface.paint_fine(
+            buf,
+            Rect::new(hx.saturating_sub(3), y + 1, 2, 1),
+            &Icon::Clock.canvas(CARD),
+        );
+    }
     y += 3;
 
     // The zone: its name, then the level of its monsters and what that means for this party,

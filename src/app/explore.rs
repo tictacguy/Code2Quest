@@ -151,6 +151,7 @@ pub fn help_card(app: &App) -> Card {
             (key(Act::Codex), tr("codex")),
             (key(Act::Bestiary), tr("bestiary")),
             (key(Act::Save), tr("save")),
+            (key(Act::Hasten), tr("hold to hurry, with an hourglass")),
             ("Ctrl+C".into(), tr("save and quit")),
         ]),
     )
@@ -187,6 +188,7 @@ fn try_move(app: &mut App, dir: Dir, fresh: bool) {
 
 fn start_walk(s: &mut super::Session, dir: Dir, then: Option<(String, i32, i32)>, fresh: bool) {
     let (dx, dy) = dir.delta();
+    super::follow::advance(s, (s.g.x, s.g.y));
     s.walk = Some(Walk {
         from: (s.g.x, s.g.y),
         frame: 0,
@@ -224,6 +226,9 @@ pub fn let_go(s: &mut super::Session) {
         w.frame = frames - left;
     }
     w.rush = left.div_ceil(super::PLACE_STEP_FRAMES).max(1);
+    if w.back {
+        super::follow::turn_back(s);
+    }
 }
 
 pub fn tick(app: &mut App) -> Flow {
@@ -244,6 +249,7 @@ pub fn tick(app: &mut App) -> Flow {
     }
     let mut player = vec![(s.g.x, s.g.y)];
     player.extend(s.walk.as_ref().map(|w| w.from));
+    player.extend(super::follow::tiles(s));
     s.field.tick_npcs(&mut s.ui_rng, &player, content);
     let frames = s.step_frames();
     let Some(w) = s.walk.as_mut() else {

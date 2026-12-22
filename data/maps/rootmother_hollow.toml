@@ -7,7 +7,7 @@ region = "Thornwick Vale"
 place = "hollow_wood"
 music = "hollow"
 encounters = "hollow"
-exit = { at = [0, 0], to = "vale", pos = [39, 29] }
+exit = { at = [0, 0], to = "vale", pos = [154, 141] }
 
 grid = '''
 TTTTTTTTTTTTTTTT

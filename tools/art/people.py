@@ -652,17 +652,41 @@ for _base, _heads in VARIANTS.items():
         CAST[f'{_base}_{_suffix}'] = dict(CAST[_base], head=_head, over=CAST[_base].get('over', []) + _extra)
 
 
-# The boy's family on Saltmere, the same people as in the story frames: Gran in a purple shawl
-# with her grey hair in a bun, his mother with an auburn bun and a sea-green dress, his father
-# with cropped brown hair, a beard and a brown jacket.
-CAST['gran'] = {'head': 'bun', 'body': 'robe',
-                'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'w', 'G': 'W'}}
+# The boy's family on Saltmere, the same people as in the story frames: Gran with long grey hair
+# loose on her shoulders, a purple shawl over a dark dress; his mother with an auburn bun and a
+# sea-green dress; his father with dark curly hair, a beard and a dark brown jacket.
+SHAWL = {'down': rows_at(4, 13, ['pPPv....vPPp', 'pPPP....PPPp', '.pPP....PPp.', '..pP....Pp..', '...p....p...']),
+         'up': rows_at(4, 13, ['pPPPPPPPPPPp', 'pPPPPPPPPPPp', '.pPPPvvPPPp.', '..pPPPPPPp..', '...pPPPPp...',
+                               '.....pp.....']),
+         'left': rows_at(7, 13, ['pPPPPp', 'pPvPPp', '.pPPp.', '..pp..'])}
+CAST['gran'] = {'head': 'long', 'body': 'robe',
+                'keys': {'h': '3', 'H': '4', 'I': '5', 'c': '1', 'C': '2', 'D': 'l', 'g': '1', 'G': '2'},
+                'over': [(1, v, px) for v, px in SHAWL.items()]}
+KNOT = {'down': rows_at(8, 0, ['.NNN', 'NqNN', 'MNNM', '.MM.']),            # the bun, a knot on top
+        'up': rows_at(8, 1, ['.NN.', 'NqNN', 'NNNM', 'MNMM', '.MM.']),
+        'left': rows_at(11, 0, ['.NN.', 'NqNN', 'NNNM', '.MM.'])}
 CAST['mother'] = {'head': 'bun', 'body': 'robe',
-                  'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 't', 'C': 'V', 'D': 'A', 'g': 'w', 'G': 'W'}}
-CAST['father'] = {'head': 'crop', 'keys': {'h': 'u', 'H': 'U', 'I': 'n', 'c': 'z', 'C': 'X', 'D': 'Z',
-                                           'p': 'U', 'P': 'n', 'g': 'u', 'G': 'U'},
+                  'keys': {'h': 'M', 'H': 'N', 'I': 'q', 'c': 't', 'C': 'V', 'D': 'A', 'g': 'w', 'G': 'W'},
+                  'over': [(1, v, px) for v, px in KNOT.items()]}
+CAST['father'] = {'head': 'curly', 'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'u', 'C': 'U', 'D': 'k',
+                                            'p': '1', 'P': '2', 'g': 'K', 'G': 'u'},
                   'over': BEARD}
 FAMILY = ['gran', 'mother', 'father']
+
+# Thornwick people with a face of their own. Wynne keeps the night watch at the gate: a dark blue
+# hood and cloak, and a lantern on a pole instead of Rook's spear. Brannock the smith: black hair
+# and beard, bare arms, a leather apron over his shirt, a hammer in his fist.
+CAST['wynne'] = {'head': 'hood_deep',
+                 'keys': {'o': 'Q', 'O': 'V', 'x': 'A', 'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U',
+                          'p': '1', 'P': '2'},
+                 'over': held(2, 7, 20, 'uU', top=['.22.', '2LY2', '2YY2', '2yy2', '.22.'])}
+BEARD_BLACK = [(1, 'down', merge(rows_at(6, 12, ['K1111K', '.K11K.', '..KK..']), rows_at(6, 8, ['KK....KK']))),
+               (1, 'left', merge(rows_at(2, 12, ['K11K', '.K11', '..K.']), rows_at(4, 8, ['KK'])))]
+CAST['brannock'] = {'head': 'crop', 'body': 'bare',
+                    'keys': {'h': 'K', 'H': '1', 'I': '2', 'c': 'u', 'C': 'U', 'D': 'n', 'g': '2', 'G': '3',
+                             'p': '2', 'P': '3', 'f': '1', 'F': '2'},
+                    'over': BEARD_BLACK + held(2, 11, 19, 'uU', top=['434', '323'])}
+THORNWICK = ['wynne', 'brannock']
 
 
 FILES = {
@@ -671,7 +695,7 @@ FILES = {
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
                                               'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
-    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY,
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK,
 }
 
 
