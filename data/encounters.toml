@@ -1,7 +1,7 @@
 # Random encounter tables. `steps` is the average number of steps between battles on a normal
 # tile; tall grass and forest make battles more frequent, paths less. The Vale's tables were
-# made about a third busier in 0.1.2.1; repellents (data/items/consumables.toml) buy quiet. Groups marked with
-# night-only enemies are skipped during the day.
+# made about a third busier in 0.1.2.1; repellents (data/items/consumables.toml) buy quiet. A
+# group comes only when every enemy in it is out at that hour (`time = "day"` or `"night"`).
 
 [[table]]
 id = "vale"
@@ -19,6 +19,10 @@ groups = [
   { enemies = ["thornwolf"], weight = 0.8 },
   { enemies = ["mire_wisp"], weight = 2.5 },
   { enemies = ["mire_wisp", "gnawer"], weight = 1.5 },
+  { enemies = ["strawjack"], weight = 2 },
+  { enemies = ["strawjack", "gnawer"], weight = 1.5 },
+  { enemies = ["hushmoth"], weight = 2 },
+  { enemies = ["hushmoth", "hushmoth"], weight = 1 },
 ]
 
 [[table]]
@@ -57,6 +61,7 @@ groups = [
   { enemies = ["gloomcap", "gloomcap"], weight = 2 },
   { enemies = ["copperbeak", "thornwolf"], weight = 1 },
   { enemies = ["mire_wisp", "mire_wisp"], weight = 1.5 },
+  { enemies = ["hushmoth", "mire_wisp"], weight = 1.5 },
 ]
 
 # --- The open Vale, one table per zone. "vale" above is the village fields around Thornwick.
@@ -72,6 +77,8 @@ groups = [
   { enemies = ["mudscrap", "gnawer", "gnawer"], weight = 1.5 },
   { enemies = ["gloomcap", "bramblehog", "bramblehog"], weight = 1.5 },
   { enemies = ["burrowtusk", "mudscrap", "gnawer"], weight = 1 },
+  { enemies = ["flintback"], weight = 2 },
+  { enemies = ["flintback", "burrowtusk"], weight = 1 },
 ]
 
 [[table]]
@@ -84,6 +91,8 @@ groups = [
   { enemies = ["copperbeak", "copperbeak", "copperbeak"], weight = 1.5 },
   { enemies = ["thornwolf", "copperbeak", "copperbeak"], weight = 1 },
   { enemies = ["mire_wisp", "mire_wisp", "copperbeak"], weight = 2 },
+  { enemies = ["flintback", "thornwolf"], weight = 1 },
+  { enemies = ["hushmoth", "hushmoth", "hushmoth"], weight = 1 },
 ]
 
 [[table]]
@@ -96,6 +105,8 @@ groups = [
   { enemies = ["gloomcap", "gloomcap"], weight = 1.5 },
   { enemies = ["stiltwader", "stiltwader"], weight = 0.5 },
   { enemies = ["mire_wisp", "stiltwader"], weight = 2 },
+  { enemies = ["peat_hound"], weight = 2 },
+  { enemies = ["peat_hound", "mire_wisp"], weight = 1 },
 ]
 
 [[table]]
@@ -121,6 +132,9 @@ groups = [
   { enemies = ["thornwolf", "thornwolf", "thornwolf"], weight = 1.5 },
   { enemies = ["crag_ram", "crag_ram"], weight = 0.75 },
   { enemies = ["greymane"], weight = 0.15 },
+  { enemies = ["cliffkite"], weight = 2 },
+  { enemies = ["cliffkite", "strawjack"], weight = 1 },
+  { enemies = ["strawjack", "strawjack", "strawjack"], weight = 0.5 },
 ]
 
 [[table]]
@@ -133,4 +147,5 @@ groups = [
   { enemies = ["barkstag", "thornwolf"], weight = 2 },
   { enemies = ["mire_wisp", "mire_wisp", "mire_wisp"], weight = 1.5 },
   { enemies = ["barkstag", "mire_wisp"], weight = 1 },
+  { enemies = ["peat_hound", "peat_hound"], weight = 1.5 },
 ]

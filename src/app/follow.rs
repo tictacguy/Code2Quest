@@ -4,6 +4,7 @@
 //! hero's tile.
 
 use super::Session;
+use crate::content::Content;
 use crate::game::{Character, Dir, GameState};
 
 /// One member behind the hero.
@@ -23,6 +24,17 @@ pub fn members(g: &GameState) -> Vec<&Character> {
         .into_iter()
         .filter(|c| &c.id != hero)
         .collect()
+}
+
+/// The sprite of the little creature that trails the line (`follower` on an item), if an
+/// active member wears one: the first in formation order.
+pub fn trailer<'c>(g: &GameState, content: &'c Content) -> Option<&'c str> {
+    g.active_members().into_iter().find_map(|c| {
+        c.equipment
+            .slots
+            .values()
+            .find_map(|i| content.items.get(i)?.follower.as_deref())
+    })
 }
 
 /// Whether the line still hangs together behind `lead`: one follower per member, each on
