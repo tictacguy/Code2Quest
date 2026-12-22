@@ -165,20 +165,31 @@ color = "gold"
 layer = "object"
 "#;
 
+/// The Vale's file with `night_encounters = 1.6`, in place of its own value if it has one.
+fn night_encounters(vale: &str) -> String {
+    let lines: Vec<&str> = vale
+        .lines()
+        .filter(|l| !l.starts_with("night_encounters"))
+        .collect();
+    lines.join("\n").replacen(
+        "encounters = \"vale\"\n",
+        "encounters = \"vale\"\nnight_encounters = 1.6\n",
+        1,
+    ) + "\n"
+}
+
 /// The game's files with the test merchants laid over them; `edit` may change any file.
 fn assets(nomads_toml: &str, edit: impl Fn(&str, String) -> String) -> Assets {
     let mut files: Vec<(String, String)> = Assets::embedded()
         .under("", "")
         .map(|(p, t)| {
             let t = match p {
+                // The game's own tent once the art has it, else a stand-in.
+                "data/tiles.toml" if t.contains("id = \"ow_nomad_tent\"") => t.to_string(),
                 "data/tiles.toml" => format!("{t}{TENT}"),
                 "data/shops.toml" => format!("{t}{SHOPS}"),
-                // The Vale has battles at night 1.6 times as often.
-                "data/maps/vale.toml" => t.replacen(
-                    "encounters = \"vale\"\n",
-                    "encounters = \"vale\"\nnight_encounters = 1.6\n",
-                    1,
-                ),
+                // The Vale has battles at night 1.6 times as often, whatever its file says.
+                "data/maps/vale.toml" => night_encounters(t),
                 _ => t.to_string(),
             };
             (p.to_string(), edit(p, t))
