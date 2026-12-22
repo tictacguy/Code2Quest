@@ -184,7 +184,11 @@ fn map(id: &str, kind: &str, extra: &str, fill: impl Fn(usize, usize) -> char) -
 
 /// Trees on every other cell of every other row.
 fn grove(x: usize, y: usize) -> char {
-    if x % 2 == 0 && y % 2 == 1 { 'T' } else { '.' }
+    if x.is_multiple_of(2) && y % 2 == 1 {
+        'T'
+    } else {
+        '.'
+    }
 }
 
 fn load(tiles: &str, sprites: &str) -> Result<(Art, Content), Vec<String>> {
