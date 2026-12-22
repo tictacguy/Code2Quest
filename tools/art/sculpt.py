@@ -20,8 +20,10 @@ BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
 
 class Sculpt:
-    def __init__(self, w, h):
-        self.w, self.h = w, h
+    def __init__(self, w, h, k=1.0):
+        """A canvas w x h. With `k` every shape's coordinates and sizes are multiplied by k, so a
+        figure laid out for one size can be sculpted again, as finely, at another."""
+        self.w, self.h, self.k = w, h, k
         self.z = [[-1e9] * w for _ in range(h)]
         self.n = [[None] * w for _ in range(h)]
         self.ramp = [[None] * w for _ in range(h)]
@@ -40,7 +42,12 @@ class Sculpt:
     def blob(self, cx, cy, rx, ry, ramp, z=0.0, rz=None, tilt=0.0, lift=0.0, cut=None):
         """An egg seen from the front, tilted by `tilt` radians. `cut(x, y)` False skips a pixel."""
         self.pid += 1
-        rz = rz if rz is not None else min(rx, ry)
+        k = self.k
+        cx, cy, rx, ry, z = cx * k, cy * k, rx * k, ry * k, z * k
+        rz = (rz if rz is not None else min(rx / k, ry / k)) * k
+        if cut and k != 1:
+            c0 = cut
+            cut = lambda x, y: c0(x / k, y / k)
         ca, sa = math.cos(tilt), math.sin(tilt)
         r = max(rx, ry) + 1
         for y in range(int(cy - r), int(cy + r) + 1):
@@ -62,6 +69,8 @@ class Sculpt:
         """A tapered limb, round in section, from (x0, y0) radius r0 to (x1, y1) radius r1."""
         self.pid += 1
         z1 = z0 if z1 is None else z1
+        k = self.k
+        x0, y0, r0, x1, y1, r1, z0, z1 = x0 * k, y0 * k, r0 * k, x1 * k, y1 * k, r1 * k, z0 * k, z1 * k
         vx, vy = x1 - x0, y1 - y0
         ll = vx * vx + vy * vy or 1
         r = max(r0, r1) + 1
@@ -83,6 +92,8 @@ class Sculpt:
         """A flat shape (cloth, a plate, a tablet), rounded toward its middle by `bulge`; `curve`
         turns its face to the right (+) or the left (-), as a cloth falling round a body."""
         self.pid += 1
+        pts = [(p[0] * self.k, p[1] * self.k) for p in pts]
+        z, bulge = z * self.k, bulge
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
         sx, sy = max(1, (max(xs) - min(xs)) / 2), max(1, (max(ys) - min(ys)) / 2)
@@ -100,6 +111,8 @@ class Sculpt:
         """A block of stone seen from the front and a little above and to the left: its front face
         (x0, y0)-(x1, y1) turned by `tilt` radians, its top face `depth` deep, lit, and its right
         side in shade. `chip` knocks pixels off its corners. Returns the front face's corners."""
+        kk = self.k
+        x0, y0, x1, y1, z, depth, chip = x0 * kk, y0 * kk, x1 * kk, y1 * kk, z * kk, depth * kk, chip * kk
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         ca, sa = math.cos(tilt), math.sin(tilt)
 
@@ -145,6 +158,7 @@ class Sculpt:
         return max(0.0, min(1.0, .06 + .94 * v + rim + self.lift[y][x]))
 
     def render(self, ink='K', inner=7.0, crease=1.6):
+        inner, crease = inner * self.k, crease * self.k
         g = [['.'] * self.w for _ in range(self.h)]
         for y in range(self.h):
             for x in range(self.w):
@@ -183,6 +197,61 @@ class Sculpt:
                         out[y][x] = ink
                         break
         return out
+
+
+def rim(g, s, keys=None, d=(1.0, -0.35), cut=.25):
+    """Light round the edge of the figure from one side, direction `d` (x right, y down): on the
+    outermost pixels whose surface faces that way, `keys` (dim, bright) or, with None, the top of
+    each pixel's own ramp. For the glow of fire or magic behind a boss, or the arena's lamps."""
+    ln = math.hypot(*d)
+    dx0, dy0 = d[0] / ln, d[1] / ln
+    h, w = len(g), len(g[0])
+    src = [r[:] for r in g]
+    for y in range(h):
+        for x in range(w):
+            n = s.n[y][x]
+            if n is None or src[y][x] == 'K':
+                continue
+            edge = any(not (0 <= x + ex < w and 0 <= y + ey < h) or s.ramp[y + ey][x + ex] is None
+                       for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, -2)))
+            if not edge:
+                continue
+            f = n[0] * dx0 + n[1] * dy0
+            if f > cut:
+                if keys is None:
+                    g[y][x] = s.ramp[y][x][-1]
+                else:
+                    g[y][x] = keys[1] if f > .6 else keys[0]
+
+
+class Up:
+    """A key grid laid out at one size seen through another: g[y][x] at layout coordinates reads
+    and writes the pixels of a grid k times as big, so details drawn after the sculpting land in
+    the right place when a figure is sculpted again at another size (Sculpt(w, h, k))."""
+
+    def __init__(self, g, k):
+        self.g, self.k = g, k
+        self.n = int(round(len(g) / k))
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, y):
+        up = self
+
+        class Row:
+            def __len__(self):
+                return int(round(len(up.g[0]) / up.k))
+
+            def __getitem__(self, x):
+                return up.g[min(len(up.g) - 1, int(y * up.k))][min(len(up.g[0]) - 1, int(x * up.k))]
+
+            def __setitem__(self, x, v):
+                for yy in range(int(y * up.k), max(int(y * up.k) + 1, int((y + 1) * up.k))):
+                    for xx in range(int(x * up.k), max(int(x * up.k) + 1, int((x + 1) * up.k))):
+                        if 0 <= yy < len(up.g) and 0 <= xx < len(up.g[0]):
+                            up.g[yy][xx] = v
+        return Row()
 
 
 def fist(s, x, y, r, ramp, z=0.0, down=False, side=1):
