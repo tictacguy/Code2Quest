@@ -57,10 +57,21 @@ def face_top(x):
     return CY - IRY * s, FACE * s ** 1.4
 
 
+def window_box(wx):
+    """Top row and height of the window at x, whole inside the face: towards the sides the face
+    starts lower and hangs shorter, so the window starts under the face's lowest top across its
+    width and ends above its shortest bottom, keeping the sill on the face."""
+    span = [face_top(x) for x in range(wx - 5, wx + 6)]
+    y0 = math.ceil(max(t for t, _ in span)) + 1
+    bottom = min(int(t + d) for t, d in span)
+    return y0, min(int(face_top(wx)[1] * 0.62), bottom - y0 - 1)
+
+
 FLOORS = {
-    # wall face: (upper key, lower key, trim), windows at these x, how the windows look
-    'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(36, 108), glass='c'),
-    'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(32, 112), glass='b'),
+    # wall face: (upper key, lower key, trim), windows at these x (over the middle of columns 2 and
+    # 6, or 4), how the windows look
+    'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(40, 103), glass='c'),
+    'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(40, 103), glass='b'),
     'attic': dict(upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(72,), glass='C'),
 }
 
@@ -113,9 +124,7 @@ def ring(floor, door=False):
         if y1 + 2 < RH and g[y1 + 2][x] == '.' and depth > 4:
             put(g, x, y1 + 2, '.')
     for wx in f['windows']:                                           # arched windows
-        top, depth = face_top(wx)
-        y0 = int(top) + 2
-        h = int(depth * 0.62)
+        y0, h = window_box(wx)
         for y in range(y0, y0 + h):
             for x in range(wx - 5, wx + 6):
                 d = abs(x - wx)
@@ -133,9 +142,8 @@ def ring(floor, door=False):
             put(g, x, y0 + h, '5'); put(g, x, y0 + h + 1, '3')
     if floor == 'sleep':
         for wx in f['windows']:                                       # curtains
-            top, depth = face_top(wx)
-            y0 = int(top) + 2
-            for y in range(y0, y0 + int(depth * 0.6)):
+            y0, h = window_box(wx)
+            for y in range(y0, y0 + h):
                 for x in (wx - 7, wx - 6, wx + 6, wx + 7):
                     put(g, x, y, 'R' if x in (wx - 7, wx + 6) else 'r')
     if floor == 'attic':
