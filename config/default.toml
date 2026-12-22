@@ -12,3 +12,5 @@ effects = true
 days_away = 3
 # The language of the game: auto (the system's or the browser's), en or it.
 language = "auto"
+# The panel beside the map (V shows or hides it): hidden, the map takes the whole screen.
+panel = true

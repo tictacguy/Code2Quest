@@ -517,6 +517,9 @@
 "bestiary" = "bestiario"
 "save" = "salva"
 "save and quit" = "salva ed esci"
+"show or hide the panel" = "mostra o nascondi il pannello"
+"Panel" = "Pannello"
+"Shows or hides the panel beside the map. Hidden, the map takes the whole screen." = "Mostra o nasconde il pannello accanto alla mappa. Nascosto, la mappa occupa tutto lo schermo."
 
 # Credits
 "Code2Quest: The Eternal Codex" = "Code2Quest: Il Codice Eterno"
