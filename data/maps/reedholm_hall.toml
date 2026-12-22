@@ -1,7 +1,7 @@
 # The king's hall in Reedholm's keep: a small room of dark timber, its windows on the lake. The
-# throne stands on a low dais against the back wall between the lake banners; the two council
-# tables keep to the side walls, a chair at each end, and the middle of the floor stays clear
-# from the doors to the dais. A door in the back wall, east, opens on the keep's store.
+# throne stands on a low dais against the back wall between the lake banners; the council
+# tables keep to the side walls, two a side, a chair at each end, and a carpet runs clear from
+# the door to the dais. A door in the back wall, east, opens on the keep's store.
 
 id = "reedholm_hall"
 name = "The King's Hall"
