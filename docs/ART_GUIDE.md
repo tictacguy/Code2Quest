@@ -51,11 +51,17 @@ materials, so a hen does not change colour with the roofs. Only their lines (`m 
 the biome.
 
 Animals (`animals.sprite`: `hen`, `cat`, `crab`, `gull`, `dog`, `crow`, `butterflies`, `fish`)
-have several poses by day, `f0` to `f3`, and the hen, the cat, the gull, the dog and the crow two
-frames asleep, `n0 n1`, for the night. `butterflies` is a pair over a flower patch, walkable,
+have several poses by day, `f0` to `f3`, and two frames for the night, `n0 n1`: asleep, or for
+the crab dug into the sand. `butterflies` is a pair over a flower patch, walkable,
 with an empty night frame so they are gone after dusk. `fish` goes on a water tile: `f0` is a
 ripple, `f1` to `f4` the leap and the splash. Their `[anim]` tables in `data/tiles.toml` set the
 order and the pauses; each animal starts at its own point, so no two move in step.
+
+An animal whose tile has `moves` (the hen, the cat, the dog, the gull, the crow, the crab and the
+`sheep` in `wilds.sprite`) also needs `walk_down_0 walk_down_1`, `walk_up_*`, `walk_left_*` and
+`walk_right_*` (the crab, which scuttles, only left and right), `react_0` to `react_2` for when the
+hero comes up, and, if it `flies`, `fly_0 fly_1`. `cargo run -- --check` names any frame that is
+missing. `tools/art/walkers.py` draws them.
 
 To see a biome, add `--biome ID` to any `c2q-art` command.
 
