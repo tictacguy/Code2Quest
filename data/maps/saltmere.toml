@@ -38,23 +38,23 @@ grid = '''
 ~~~/~~~~~~ssss..&&&&&&&&&ss~~~~~~~~~sssAs.::.Y7nnnnw..f.:!rrrrrrT$539~~~~~~~
 ~~~~~~~~~sss..QNY&&&&&&&&Yss~~~~~ssssCss...:.71....wh...:.??????:!2.e~~~~~~~
 ~~~~~~~~ss..YQIFNP&&&&&PY.CsssssAssB....&&.:71.....*m<..:::::::::.h}39~~/~~~
-~~~~~~~~ss&YQI.YFNY&&&P....ssssss&&&&&&&&&.:w......$v*m.:<hhhh.....>l@~~~~~~
-~~~~~~~~As&QI.fGfE(&&&....;.C..&&&&&&&&&&&.:*m.....!r$vvT)4m.....l68v5~~~~~~
-~~~~~~~~ssYi.....FNY&Y...;O.;..Y&&&&&&&&&&.:$w......?!rrTpt)4m.l68yDr`~~~~~~
-~~~~~~~~ssQIb}....E(&..;OOOOO...&&&&&&&&&&.:!*m.......??:JLpt*m@yDS#?39~~~~~
-~~~~~~~sssi.....}KV&&..;OOOOOO;.&&&&&&&&&&.:.$*m.::::::::..JL$v5S#...l@~~~~~
-~~~~~~sss&dM}...KVU&&..;OOOOO...&&&&&&&&&&.:.!$*m:..<........!r2.....%5~~~~~
-~~~~~~ss.YadM..KVU&&&&..;OOO;..&&&&&&&YYPY.:.Y!$vTvv)4m.......?.....l'2~~~~~
-~~~~~~ss..YaRRZRUYPYYP...;;;...YYPYYPY....s:sss!rTrrpt*m............%,~~~~~~
-~~~~~~~ss..&??:?.............f.........:::::::::::::JL$*m..........l'-~/~~~~
-~~~~~~~gss....::::::::::::::::::::::::::sssssssssssjss!$[.........l@,~~~~~~~
-~~~~~~~~ssBY....:..............f:......sss~~~~~~~~~os~~!]m.......l@5-~~~~~~~
-~~~~~~~~~ss.Y...:.&&&&&&&&&&&P..:.&...;;ssAA~~~~~~~o~~~~^*m.....l@52~~~~~~~~
-~~~~~~~~~~qssP&.:.&&&&&&&&&&&...:.P...OOOssss~~~~~~x~~~~\$)4m.l6852~~~~~~~~~
-~~~~~~~~~~~sss&.:.&&&&&&&&&&&..k:....OOOOOssss~~~~~o~~~~~!pt*m@yD2~~/~~~~/~~
-~~~~~~~~~~~ss.&.:.&&&&&&&&&&&...:...;OOOOOO.ssss~~~z~~ssssJL$v5S#~~~~~~~~~~~
-~~~~~~~~~~~ss.&.:.&&&&&YYP&&&&..:....OOOOO;...CsssssAssssss~!r2~~~~~~~~~~~~~
-~~~~~~~~~~ss&&&.:.&&&&&...&&&&&.::....OO;;..&&&ssssssssssss~~{~~~~~~~~~~~~~~
+~~~~~~~~ss&YQI.YFNY&&&P....ssssss&&&&&&&&&.:w......$v*m.:<hhhh......l@~~~~~~
+~~~~~~~~As&QI.fGfE(&&&....;.C..&&&&&&&&&&&.:*m.....!r$vvT>)m......l465~~~~~~
+~~~~~~~~ssYi.....FNY&Y...;O.;..Y&&&&&&&&&&.:$w......?!rrT8p*m.<.l46ty`~~~~~~
+~~~~~~~~ssQIb}....E(&..;OOOOO...&&&&&&&&&&.:!*m.......??:DJ$vv*m@tyLS39~~~~~
+~~~~~~~sssi.....}KV&&..;OOOOOO;.&&&&&&&&&&.:.$*m.::::::::..!rr$v5LS..l@~~~~~
+~~~~~~sss&dM}...KVU&&..;OOOOO...&&&&&&&&&&.:.!$*m:..<.......??!r2...l@5~~~~~
+~~~~~~ss.YadM..KVU&&&&..;OOO;..&&&&&&&YYPY.:.Y!$vTvv>)m........?..l4652~~~~~
+~~~~~~ss..YaRRZRUYPYYP...;;;...YYPYYPY....s:sss!rTrr8p*m........l46ty2~~~~~~
+~~~~~~~ss..&??:?.............f.........:::::::::::::DJ$*m......l@tyLS~~/~~~~
+~~~~~~~gss....::::::::::::::::::::::::::sssssssssssjss!$*m.....e5LS~~~~~~~~~
+~~~~~~~~ssBY....:..............f:......sss~~~~~~~~~os~~!$w.....e2~~~~~~~~~~~
+~~~~~~~~~ss.Y...:.&&&&&&&&&&&P..:.&...;;ssAA~~~~~~~o~~~~!w.....e~~~~~~~~~~~~
+~~~~~~~~~~qssP&.:.&&&&&&&&&&&...:.P...OOOssss~~~~~~x~~~~~*m...l@~~~~~~~~~~~~
+~~~~~~~~~~~sss&.:.&&&&&&&&&&&..k:....OOOOOssss~~~~~o~~~~~$*m.l@5~~~~/~~~~/~~
+~~~~~~~~~~~ss.&.:.&&&&&&&&&&&...:...;OOOOOO.ssss~~~z~~sss!$vvv52~~~~~~~~~~~~
+~~~~~~~~~~~ss.&.:.&&&&&YYP&&&&..:....OOOOO;...CsssssAsssss!rrr2~~~~~~~~~~~~~
+~~~~~~~~~~ss&&&.:.&&&&&...&&&&&.::....OO;;..&&&ssssssssssss{{{~~~~~~~~~~~~~~
 ~~~~~~~~~ss&&&&.:.&&PYY...&&&&&..::...;;....&&&Pss&&&s&s&sss~~~~~~~~~~~~~~~~
 ~~~~~~~sgs&&&&&.:.YP......&&&&&&..:::::::::.YYP.YPY&&&&&&&ssss~~~~~~~~~~~~~~
 ~~~~~~sss&&&&&&.:....&&&&&&&&&&&&.........:........P&&&&&&&ssss~~~~~~~~~~~~~
@@ -78,55 +78,50 @@ grid = '''
 
 [legend]
 "!" = "scarp_rock_sw_low"
-"#" = "scarp_rock_se2_low_a"
 "$" = "scarp_rock_sw_mid"
-"%" = "scarp_rock_sev_a"
 "&" = "canopy"
-"'" = "scarp_rock_sev_b"
 "(" = "scarp_shade_e"
-")" = "scarp_rock_sw2_rim"
+")" = "scarp_rock_sw2_in_rim"
 "*" = "scarp_rock_sw_rim"
 "+" = "lighthouse_door"
-"," = "scarp_rock_sev_mid"
-"-" = "scarp_rock_sev_low"
 "." = "grass"
 "/" = "sea_rock"
 "0" = "barrel"
 "1" = "scarp_rock_in_nw"
 "2" = "scarp_rock_se_low"
 "3" = "scarp_rock_in_ne"
-"4" = "scarp_rock_sw2_in_rim"
+"4" = "scarp_rock_se2_in_rim"
 "5" = "scarp_rock_se_mid"
-"6" = "scarp_rock_se2_in_rim"
+"6" = "scarp_rock_se2_rim"
 "7" = "scarp_rock_nw"
-"8" = "scarp_rock_se2_rim"
+"8" = "scarp_rock_sw2_mid_a"
 "9" = "scarp_rock_ne"
 ":" = "path"
 ";" = "reeds"
 "<" = "scarp_rock_in_sw_lip"
 "=" = "slipway"
-">" = "scarp_rock_in_se_lip"
+">" = "scarp_rock_sw2_rim"
 "?" = "scarp_shade"
 "@" = "scarp_rock_se_rim"
 "A" = "beach_rock"
 "B" = "dune_grass"
 "C" = "marram"
-"D" = "scarp_rock_se2_mid_a"
+"D" = "scarp_rock_sw2_low_a"
 "E" = "scarp_earth_e"
 "F" = "scarp_earth_in_ne"
 "G" = "grave_gramps"
 "H" = "boathouse"
 "I" = "scarp_earth_in_nw"
-"J" = "scarp_rock_sw2_low_a"
+"J" = "scarp_rock_sw2_low_b"
 "K" = "scarp_earth_in_se_rim"
-"L" = "scarp_rock_sw2_low_b"
+"L" = "scarp_rock_se2_low_b"
 "M" = "scarp_earth_in_sw_rim"
 "N" = "scarp_earth_ne"
 "O" = "pond"
 "P" = "pine"
 "Q" = "scarp_earth_nw"
 "R" = "scarp_earth_s"
-"S" = "scarp_rock_se2_low_b"
+"S" = "scarp_rock_se2_low_a"
 "T" = "scarp_rock_stairs"
 "U" = "scarp_earth_se"
 "V" = "scarp_earth_se_rim"
@@ -134,10 +129,6 @@ grid = '''
 "X" = "block"
 "Y" = "tree"
 "Z" = "scarp_earth_stairs"
-"[" = "scarp_rock_swv_a"
-"\\" = "scarp_rock_swv_low"
-"]" = "scarp_rock_swv_b"
-"^" = "scarp_rock_swv_mid"
 "_" = "field"
 "`" = "scarp_rock_se_low_e"
 "a" = "scarp_earth_sw"
@@ -155,16 +146,16 @@ grid = '''
 "m" = "scarp_rock_in_sw_rim"
 "n" = "scarp_rock_n"
 "o" = "dock_old"
-"p" = "scarp_rock_sw2_mid_a"
+"p" = "scarp_rock_sw2_mid_b"
 "q" = "crab"
 "r" = "scarp_rock_s_low"
 "s" = "sand"
-"t" = "scarp_rock_sw2_mid_b"
+"t" = "scarp_rock_se2_mid_b"
 "u" = "washing"
 "v" = "scarp_rock_s_tall"
 "w" = "scarp_rock_w"
 "x" = "dock_old_gap"
-"y" = "scarp_rock_se2_mid_b"
+"y" = "scarp_rock_se2_mid_a"
 "z" = "dock_old_end"
 "{" = "scarp_surf"
 "|" = "slipway_water"
