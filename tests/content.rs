@@ -788,8 +788,8 @@ fn reedholm_animals_stay_in_their_pen() {
 
 #[test]
 fn reedholm_canals_wind() {
-    // The west canal (rows 15-26) and the south canal (columns 19-36): neither bank runs
-    // straight for more than three cells. Bridges count as water.
+    // The west canal (rows 15-26) and the south canal (columns 19-36, rows 27-33): neither bank
+    // runs straight for more than three cells. Bridges count as water.
     let c = content();
     let m = &c.maps["reedholm"];
     let wet = |x: i32, y: i32| {
@@ -812,7 +812,7 @@ fn reedholm_canals_wind() {
     }
     let (mut north, mut south) = (vec![], vec![]);
     for x in 19..=36 {
-        let ys: Vec<i32> = (27..=31).filter(|&y| wet(x, y)).collect();
+        let ys: Vec<i32> = (27..=33).filter(|&y| wet(x, y)).collect();
         north.push(ys[0]);
         south.push(*ys.last().unwrap());
     }
