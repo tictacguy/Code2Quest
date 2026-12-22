@@ -3661,6 +3661,90 @@ glyph = "|"
 color = "stone-3"
 layer = "object"
 
+# Big rooms (tools/art/rooms.py): the tavern's hearth and long tables, the forge's bench, coal
+# and grindstone, a bedside table, a lute, and a notice board for the tavern's wall.
+[[tile]]
+id = "armchair"
+sprite = "armchair"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "flame"
+layer = "object"
+[[tile]]
+id = "workbench_l"
+sprite = "workbench_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+[[tile]]
+id = "workbench_r"
+sprite = "workbench_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "object"
+[[tile]]
+id = "coal_heap"
+sprite = "coal_heap"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "stone-3"
+layer = "object"
+[[tile]]
+id = "grindstone"
+sprite = "grindstone"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-4"
+layer = "object"
+[[tile]]
+id = "nightstand"
+sprite = "nightstand"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "oak"
+layer = "object"
+[[tile]]
+id = "tavern_table_l"
+sprite = "tavern_table_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+[[tile]]
+id = "tavern_table_r"
+sprite = "tavern_table_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+[[tile]]
+id = "lute_stand"
+sprite = "lute_stand"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "tan"
+layer = "object"
+[[tile]]
+id = "notice_board"
+sprite = "notice_board"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
 [[tile]]
 id = "wall_timber_in"
 sprite = "wall_timber_in"

@@ -12,6 +12,9 @@ stone for the forge.
   the Warmwell     bath_bench, wash_basin, cubbies
   the forge        forge_hearth (16x32, its hood rising into the wall row above, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
+  the big rooms    armchair, tavern_table_l + tavern_table_r (one long table), nightstand,
+                   lute_stand (16x24), notice_board (an overlay on wall_timber_in); in the forge
+                   workbench_l + workbench_r (one bench), coal_heap, grindstone (16x24)
   walls            wall_timber_in, wall_ashlar, wall_rough: frames l c r like wall_wood
   windows          window_timber_in, window_ashlar: overlays on those walls, like window
   floors           floor_tile (the Warmwell, 32x32), floor_earth (the forge)
@@ -350,6 +353,207 @@ def weapon_rack():
     return ink(g)
 
 
+# ---- big rooms: pieces for the tavern, the forge and the bedrooms --------------------------
+
+def armchair():
+    """A padded oak armchair facing us, for the tavern's hearth: a tall rounded back, rolled
+    arms, a deep seat, all in faded red cloth on oak."""
+    g = grid(16, 16)
+    for y in range(1, 9):                                             # the back, rounded at the top
+        for x in range(3, 13):
+            if y == 1 and x in (3, 12):
+                continue
+            c = 'N' if x < 6 else 'R' if x < 11 else 'r'
+            if y == 1 or (y == 2 and x in (3, 12)):
+                c = 'U'                                               # the oak rail over it
+            put(g, x, y, c)
+    for x in (5, 10):                                                 # two buttons
+        put(g, x, 4, 'r')
+    put(g, 4, 2, 'q'); put(g, 5, 2, 'q')                              # light on the rail's padding
+    for x0, side in ((1, 'l'), (12, 'r')):                            # the arms, rolled, lit on top
+        for y in range(6, 13):
+            for x in range(x0, x0 + 3):
+                c = 'N' if side == 'l' and x == x0 else 'r' if side == 'r' and x == x0 + 2 else 'R'
+                if y == 6:
+                    c = 'q' if side == 'l' else 'N'
+                if y >= 11:
+                    c = 'U' if x < x0 + 2 else 'u'                    # the oak front of the arm
+                put(g, x, y, c)
+    rect(g, 4, 8, 11, 9, 'N')                                         # the seat cushion, lit
+    rect(g, 4, 8, 6, 8, 'q')
+    rect(g, 4, 10, 11, 11, 'R'); rect(g, 10, 10, 11, 11, 'r')         # its front
+    rect(g, 3, 12, 12, 12, 'U'); rect(g, 11, 12, 12, 12, 'u')         # the oak apron
+    for x in (2, 13):                                                 # short turned legs
+        put(g, x, 13, 'U' if x == 2 else 'u'); put(g, x, 14, 'u')
+    return ink(g)
+
+
+def workbench(side):
+    """Half of the forge's workbench: dark oak gone grey with soot, a drawer, stout legs. The
+    left half has a vice and a hammer, the right a bar of iron and the tongs; side by side they
+    make one bench."""
+    g = grid(16, 16)
+    x0, x1 = (1, 15) if side == 'l' else (0, 14)
+    for y in range(5, 9):                                             # the top, sooty
+        for x in range(x0, x1 + 1):
+            put(g, x, y, '2' if speck(x, y, 21) > 0.82 else 'U')
+    for x in range(x0, x1 + 1):
+        put(g, x, 8, 'n')                                             # its front edge, worn pale
+        for y in range(9, 12):
+            put(g, x, y, 'u')                                         # the apron
+    if side == 'r':
+        for y in range(5, 12):
+            put(g, 13, y, 'K'); put(g, 14, y, 'K')                    # the end in shade
+    rect(g, 4 if side == 'l' else 2, 9, 10 if side == 'l' else 8, 10, 'k')   # a drawer
+    put(g, 7 if side == 'l' else 5, 10, '3')
+    for x in ((2, 3) if side == 'l' else (11, 12)):                   # the legs and a stretcher
+        for y in range(12, 16):
+            put(g, x, y, 'u' if x % 2 else 'U')
+    for x in range(x0, x1 + 1):
+        put(g, x, 14, 'u')
+    if side == 'l':
+        rows_at(g, 1, 1, ['5544', '4..3', '5443', '.33.'])              # an iron vice at the end, jaws open
+        rows_at(g, 7, 4, ['54......', '43nnnnnS', '32......'])        # a hammer lying
+    else:
+        rows_at(g, 1, 5, ['5554443', '4333332'])                        # a bar of iron
+        rows_at(g, 7, 2, ['4...4', '.4.4.', '..5..', '.4.4.', '3...3'])   # tongs, open
+        rows_at(g, 2, 3, ['.o', 'Oo'])                                  # the iron's end still warm
+    return ink(g)
+
+
+def coal_heap():
+    """A heap of coal by the forge, black with glints, a shovel stuck in it."""
+    g = grid(16, 16)
+    for y in range(6, 16):
+        for x in range(0, 16):
+            dx, dy = (x - 7.5) / 7.6, (y - 15.5) / 10
+            if dx * dx + dy * dy <= 1:
+                s = speck(x, y, 31)
+                c = '1' if s > 0.35 else 'K'
+                if s > 0.7 and dx + dy < 0.1:
+                    c = '4' if s > 0.93 else '3' if s > 0.82 else '2'   # glints on the lumps, toward the light
+                elif s > 0.85:
+                    c = '2'
+                put(g, x, y, c)
+    for k in range(8):                                                # the shovel's handle, leaning
+        put(g, 10 + k // 2, 1 + k, 'n' if k % 2 else 'U')
+    rows_at(g, 9, 0, ['UU'])                                          # its grip
+    rows_at(g, 12, 9, ['434', '323', '.2.'])                          # the blade, in the coal
+    return ink(g)
+
+
+def grindstone():
+    """A treadle grindstone: a round stone on an oak frame, its crank, a trough of water under
+    the stone and the treadle at the foot. 16x24."""
+    g = grid(16, 24)
+    for y in range(12, 22):                                           # the frame's legs, splayed
+        put(g, 2 - (y - 12) // 6, y, 'U'); put(g, 13 + (y - 12) // 6, y, 'u')
+    box(g, 3, 12, 15, 2, 3, top='a', front='U', side='u', lip='A')    # the trough, water in it
+    for y in range(2, 15):                                            # the stone's edge, its thickness to the right
+        for x in range(3, 15):
+            dx, dy = (x - 9) / 5.2, (y - 8) / 6
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, '2' if dy > 0.2 else '3')
+    for y in range(2, 15):                                            # the stone's flat face, a disc
+        for x in range(1, 14):
+            dx, dy = (x - 7) / 5.2, (y - 8) / 6
+            d = dx * dx + dy * dy
+            if d <= 1:
+                c = '4'
+                if d > 0.72:
+                    c = '5' if dx + dy < 0 else '3'                   # its rim, lit at the upper left
+                elif speck(x, y, 41) > 0.85:
+                    c = '3'                                           # grit in the stone
+                put(g, x, y, c)
+    rows_at(g, 6, 7, ['22', '2K'])                                    # the hole for the axle
+    rect(g, 0, 8, 1, 8, 'u'); rect(g, 14, 8, 15, 8, 'u')              # the axle on its frame
+    rows_at(g, 13, 4, ['n', 'n', 'n', 'U'])                           # the crank
+    rect(g, 2, 21, 13, 22, 'U'); rect(g, 2, 21, 9, 21, 'n')           # the treadle
+    rows_at(g, 9, 17, ['.U', 'U.'])                                   # its rod
+    return ink(g)
+
+
+def nightstand():
+    """A low bedside table with one drawer and a lit candle in a brass dish."""
+    g = grid(16, 16)
+    box(g, 3, 12, 7, 2, 6)
+    rect(g, 4, 10, 10, 12, 'U'); rect(g, 4, 12, 10, 12, 'u')          # the drawer
+    put(g, 7, 11, 'Y')
+    for x in (3, 11):
+        put(g, x, 15, 'u'); put(g, x + 1, 15, 'u')
+    rows_at(g, 6, 1, ['.O.', '.L.', '.W.', '.W.', 'yYy', '.y.'])      # the candle in its dish
+    put(g, 9, 7, 'w'); put(g, 10, 7, 'w')                             # a folded note
+    return ink(g)
+
+
+def tavern_table(side):
+    """Half of a long tavern table, scrubbed oak: tankards and a plate on the left, a jug and
+    tankards on the right, the legs at the two ends."""
+    g = grid(16, 16)
+    x0, x1 = (1, 15) if side == 'l' else (0, 14)
+    for y in range(5, 10):
+        for x in range(x0, x1 + 1):
+            put(g, x, y, 'n')
+    for x in range(x0, x1 + 1):
+        put(g, x, 5, 'S'); put(g, x, 10, 'U'); put(g, x, 11, 'u')     # the far edge lit, the apron
+    if side == 'r':
+        for y in range(5, 12):
+            put(g, 14, y, 'u')
+    for x in ((2, 3) if side == 'l' else (12, 13)):                   # the legs
+        for y in range(12, 16):
+            put(g, x, y, 'U' if x in (2, 12) else 'u')
+    def tankard(x, y):
+        rows_at(g, x, y, ['WW.', '45y', '45y', '43.'])               # pewter, foam, a handle
+    if side == 'l':
+        tankard(3, 3)
+        rows_at(g, 8, 6, ['5WW5', '4554'])                            # a plate
+        put(g, 9, 6, 'q')
+        tankard(12, 4)
+    else:
+        rows_at(g, 3, 2, ['.qq.', 'qQQq', 'QQQs', '.ss.'])            # a clay jug
+        tankard(9, 4)
+    return ink(g)
+
+
+def notice_board():
+    """A notice board on the tavern's wall: an oak frame round cork, notes pinned on it, one with
+    a red seal. An overlay on wall_timber_in, like the window."""
+    g = grid(16, 16)
+    rect(g, 2, 2, 13, 11, 'U')                                        # the frame
+    rect(g, 2, 2, 13, 2, 'n'); rect(g, 2, 2, 2, 11, 'n')
+    rect(g, 3, 3, 12, 10, 'X')                                        # cork
+    for x, y in ((4, 9), (9, 4), (11, 8), (6, 6)):
+        put(g, x, y, 'e')
+    rows_at(g, 3, 3, ['WWw', 'W4w', 'W4w', 'www'])                    # notes, some written
+    rows_at(g, 8, 4, ['WWWw', 'W44w', 'WWWw', 'W4Ww', 'wwww'])
+    rows_at(g, 4, 7, ['ww', 'wR'])
+    put(g, 4, 3, 'R'); put(g, 9, 4, 'O')                              # pins
+    rows_at(g, 10, 9, ['R'])
+    rect(g, 1, 12, 14, 12, 'u')                                       # its shadow on the wainscot
+    return ink(g)
+
+
+def lute_stand():
+    """A lute resting on a small stand by the tavern's hearth, its neck bent back. 16x24."""
+    g = grid(16, 24)
+    for y in range(9, 21):                                            # the body, a pear of oak ribs
+        for x in range(2, 14):
+            dx, dy = (x - 7.5) / 5.5, (y - 15.5) / 5.5
+            if dx * dx + dy * dy <= 1:
+                put(g, x, y, 'L' if dx + dy < -0.6 else 'Y' if dx + dy < 0.3 else 'y')
+    rows_at(g, 6, 14, ['.uu.', 'uKKu', 'uKKu', '.uu.'])                # the rose
+    rect(g, 5, 18, 10, 18, 'U')                                       # the bridge
+    for y in range(1, 10):                                            # the neck
+        put(g, 7, y, 'U'); put(g, 8, y, 'u')
+    rows_at(g, 7, 0, ['nnU'])                                         # the pegbox, bent back
+    for y in range(2, 12, 3):
+        put(g, 6, y, '5')                                             # frets catching the light
+    for y in range(20, 24):                                           # the stand's legs
+        put(g, 3 - (y - 20) // 2, y, 'U'); put(g, 12 + (y - 20) // 2, y, 'u')
+    rect(g, 3, 21, 12, 21, 'n')
+    return ink(g)
+
+
 # ---- walls ----------------------------------------------------------------------------------
 
 def wall_frames(paint):
@@ -504,6 +708,16 @@ def sprites():
         (OUT, sprite_text('bellows', 24, 16, one(bellows()))),
         (OUT, sprite_text('quench_tub', 16, 16, one(quench_tub()))),
         (OUT, sprite_text('weapon_rack', 16, 24, one(weapon_rack()))),
+        (OUT, sprite_text('armchair', 16, 16, one(armchair()))),
+        (OUT, sprite_text('workbench_l', 16, 16, one(workbench('l')))),
+        (OUT, sprite_text('workbench_r', 16, 16, one(workbench('r')))),
+        (OUT, sprite_text('coal_heap', 16, 16, one(coal_heap()))),
+        (OUT, sprite_text('grindstone', 16, 24, one(grindstone()))),
+        (OUT, sprite_text('nightstand', 16, 16, one(nightstand()))),
+        (OUT, sprite_text('tavern_table_l', 16, 16, one(tavern_table('l')))),
+        (OUT, sprite_text('tavern_table_r', 16, 16, one(tavern_table('r')))),
+        (OUT, sprite_text('notice_board', 16, 16, one(notice_board()))),
+        (OUT, sprite_text('lute_stand', 16, 24, one(lute_stand()))),
         (OUT, sprite_text('wall_timber_in', 16, 16, wall_frames(timber_in))),
         (OUT, sprite_text('wall_ashlar', 16, 16, wall_frames(ashlar_wall))),
         (OUT, sprite_text('wall_rough', 16, 16, wall_frames(rough_wall))),
