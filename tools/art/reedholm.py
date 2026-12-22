@@ -1072,16 +1072,50 @@ def dock_old_moss(end=False, wet=False):
     return g
 
 
-def dock_old_sunk():
-    """The old pier under the lake while it is high: its flags a darker shape under the ripples,
-    weed swaying from them. Not walked on."""
+# the pier's flags, as on dock_old_moss: two to a row, rows 4 tall, the joints staggered
+SUNK_LAYOUTS = (
+    # (x0, x1, y0, y1) of each flag still lying there; the rest are gone
+    ((2, 6, 0, 3), (8, 12, 0, 3), (4, 9, 5, 8), (2, 5, 10, 13), (8, 12, 10, 12)),
+    ((3, 7, 1, 4), (9, 12, 0, 2), (2, 6, 6, 9), (8, 12, 6, 9), (5, 9, 11, 14)),
+    ((2, 6, 0, 2), (7, 11, 3, 6), (2, 5, 8, 11), (8, 12, 9, 12), (3, 7, 13, 15)),
+)
+SUNK_END = ((2, 6, 0, 3), (8, 12, 1, 4), (4, 8, 6, 8), (9, 11, 10, 11))
+
+
+def dock_old_sunk(v=0, end=False):
+    """The old pier under the lake while it is high: its flags seen through the water, lighter
+    than the lakebed, worn round and broken, with open water between them; a rotten plank across
+    some, weed swaying from the stones. v picks one of three layouts, so the cells of a run differ.
+    end: the pier's head, where the last stones thin out into the lake."""
     g = grid(16, 16)
-    for y in range(16):
-        for x in range(2, 14):
-            if (x + y) % 2 == 0:
-                g[y][x] = 'a' if (x + (y // 5) * 4) % 7 else 'b'
-        if y % 5 == 2:
-            put(g, 4 + (y * 3) % 7, y, 'i'); put(g, 9 + (y * 5) % 4, y, 'g')
+    seed = 40 + v * 13 + (7 if end else 0)
+    flags = SUNK_END if end else SUNK_LAYOUTS[v % 3]
+    for k, (x0, x1, y0, y1) in enumerate(flags):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                corner = (x in (x0, x1)) and (y in (y0, y1))
+                if corner and speck(x, y, seed + k) > .25:
+                    continue                                          # worn round at the corners
+                if speck(x, y, seed + 20 + k) > .9:
+                    continue                                          # a chip broken out
+                fade = end and y > 7                                  # the head thins out
+                if fade and (x + y) % 2:
+                    g[y][x] = 'a'
+                    continue
+                c = 'T' if speck(x, y, seed + 30) > .3 else 'd'       # stone, pale under the water
+                if y == y0 and x < x1:
+                    c = 'D' if speck(x, y, seed) > .5 else 'd'        # the lit upper edge
+                elif y == y1 or x == x1:
+                    c = 'V'                                           # the shaded lower edge
+                g[y][x] = c
+    if not end and v != 2:                                            # a rotten plank lying across
+        y0 = (9, 5)[v]
+        for x in range(1, 15):
+            if speck(x, 3, seed + 9) > .25 and x not in (7,):
+                put(g, x, y0 + (x > 8), 'z' if speck(x, 1, seed) > .5 else 'Q')
+    for k in range(3 if not end else 2):                              # weed from the stones
+        x0, x1, y0, y1 = flags[k]
+        put(g, x1 + 1, y1, 'i'); put(g, x1 + 1, y1 + 1, '7'); put(g, x1 + 2, y1 + 2, 'i')
     return g
 
 
@@ -1716,7 +1750,10 @@ def sprites():
     out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
     out.append(one('dock_old_moss', base(dock_old_moss()), 'The old pier of stone, grown over with weed, north-south.'))
     out.append(one('dock_old_moss_end', base(dock_old_moss(end=True)), "The old pier's end, a step down to the water."))
-    out.append(one('dock_old_sunk', base(dock_old_sunk()), 'The old pier under the lake while it is high.'))
+    out.append(one('dock_old_sunk', [(f'v{v}', dock_old_sunk(v)) for v in range(3)],
+                   'The old pier under the lake while it is high: flags and a plank seen through the water;\n'
+                   'three layouts, picked by place.'))
+    out.append(one('dock_old_sunk_end', base(dock_old_sunk(end=True)), "The old pier's head under the high lake, its last stones thinning out."))
     out.append(one('pier_plaque', base(pier_plaque()), 'The stone plaque at the end of the old pier.'))
     out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
