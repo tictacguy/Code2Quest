@@ -1075,16 +1075,57 @@ def dock_old_moss(end=False, wet=False):
     return g
 
 
-def dock_old_sunk():
-    """The old pier under the lake while it is high: its flags a darker shape under the ripples,
-    weed swaying from them. Not walked on."""
+# the wooden pier under the high lake, read from above by its planks: one every four rows, three
+# tall with a crack of water between. Per cell: (the missing plank, a shifted plank and how far,
+# the plank sagging askew); the rows are 0, 4, 8, 12.
+SUNK_PIER = ((8, (4, 2), None), (0, (12, -2), 8), (12, (0, 1), 4))
+
+
+def dock_old_sunk(v=0, end=False, start=False):
+    """The old wooden pier under the lake while it is high, seen from above through the water: its
+    planks across, almost as wide as the pier, close together with a crack of water between, a
+    few missing, shifted or sagging askew; the two beams under them run at the same place
+    through every cell, edge to edge, faint in the cracks. Only the planks differ by cell. A step darker than the lake, and fainter the further it runs from the shore: start is
+    the cell that leaves the sand, the plainest, with a pair of piles standing at its sides;
+    the middle cells (v picks one of three) are a little fainter; end, the pier's head, is
+    faintest, its last planks broken off short at different lengths."""
     g = grid(16, 16)
-    for y in range(16):
-        for x in range(2, 14):
-            if (x + y) % 2 == 0:
-                g[y][x] = 'a' if (x + (y // 5) * 4) % 7 else 'b'
-        if y % 5 == 2:
-            put(g, 4 + (y * 3) % 7, y, 'i'); put(g, 9 + (y * 5) % 4, y, 'g')
+    seed = 40 + v * 13 + (7 if end else 0) + (3 if start else 0)
+    gone, (sy, sdx), askew = ((None, (None, 0), None) if start else
+                              ((None, (8, 1), None) if end else SUNK_PIER[v % 3]))
+    fade = 2 if end else (0 if start else 1)                         # 0 plain .. 2 faintest
+    for py in (0, 4, 8, 12):
+        if py == gone or (end and py == 12):
+            continue
+        dx = sdx if py == sy else 0
+        x0 = 2 + dx + (speck(py, 0, seed) > .6)
+        x1 = 13 + dx - (speck(py, 1, seed) > .6)
+        if end:                                                      # broken off short, unevenly
+            x1 -= (0, 2, 5)[py // 4]
+            x0 += (0, 1, 0)[py // 4]
+        for x in range(x0, x1 + 1):
+            sag = 1 if py == askew and x > 8 else 0
+            for r in range(3):
+                y = py + r + sag
+                if y > 15:
+                    continue
+                c = 'a'                                              # fainter rows: the grey of wood deep down
+                if r > 2 - fade or (fade == 2 and speck(x, y, seed + 5) > .45):
+                    c = 'V'
+                elif r == 0 and fade == 0 and speck(x, py, seed + 3) > .82:
+                    c = 'V'                                          # a worn spot
+                put(g, x, y, c)
+    for bx, last in ((4, 12 if end else 15), (11, 10 if end else 15)):  # the beams, at the same place in
+        for y in range(last + 1):                                    # every cell, faint in the cracks
+            if g[y][bx] == '.':
+                put(g, bx, y, 'V')
+    if start:                                                        # a pair of piles where it leaves the sand
+        for px in (0, 14):
+            put(g, px, 1, 'z'); put(g, px + 1, 1, 'z')
+            put(g, px, 2, 't'); put(g, px + 1, 2, 't')
+            for fx, fy in ((px - 1, 2), (px + 2, 2), (px, 3), (px + 1, 3)):
+                if 0 <= fx < 16 and g[fy][fx] == '.':
+                    put(g, fx, fy, 'd')                              # a thread of foam round each
     return g
 
 
@@ -1873,7 +1914,11 @@ def sprites():
     out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
     out.append(one('dock_old_moss', base(dock_old_moss()), 'The old pier of stone, grown over with weed, north-south.'))
     out.append(one('dock_old_moss_end', base(dock_old_moss(end=True)), "The old pier's end, a step down to the water."))
-    out.append(one('dock_old_sunk', base(dock_old_sunk()), 'The old pier under the lake while it is high.'))
+    out.append(one('dock_old_sunk', [(f'v{v}', dock_old_sunk(v)) for v in range(3)],
+                   'The old pier under the lake while it is high: its planks seen through the water;\n'
+                   'three layouts, picked by place.'))
+    out.append(one('dock_old_sunk_start', base(dock_old_sunk(start=True)), "The old pier where it leaves the sand under the high lake, a pile at each side."))
+    out.append(one('dock_old_sunk_end', base(dock_old_sunk(end=True)), "The old pier's head under the high lake, its last planks broken off short."))
     out.append(one('pier_plaque', base(pier_plaque()), 'The stone plaque at the end of the old pier.'))
     out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
