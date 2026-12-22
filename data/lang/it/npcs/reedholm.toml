@@ -20,9 +20,9 @@ say = [
 
 [npc.nodes.trust]
 say = [
-  ["La rocca sembra troppo grande senza di lui. Riempiva ogni stanza solo parlandoci dentro."],
+  ["La rocca sembra troppo grande senza di lui. Gli bastava parlare per riempire una stanza."],
   ["Nelle ultime settimane scendeva al lago ogni sera. Sempre all'imbrunire, mai di giorno. Non gli ho mai chiesto perché. Vorrei averlo fatto."],
-  ["Tu hai perso la tua famiglia per quella luce, e io mio padre. Qualunque cosa cercasse, non ha ancora finito di cercarla."],
+  ["Tu hai perso la tua famiglia per quella luce, e io mio padre. Qualunque cosa cercasse, non ha ancora smesso di cercarla."],
 ]
 
 [npc.nodes.guarded]
@@ -40,7 +40,7 @@ say = [
 [npc.nodes.permit]
 say = [
   [
-    "Hai fatto tutta la strada della riva, e non mi hai chiesto niente nemmeno una volta. Allora te lo offro io.",
+    "Hai fatto tutta la strada della riva, e non mi hai chiesto niente nemmeno una volta. Allora sono io a offrirti qualcosa.",
     "Mio padre ha passato le sue ultime settimane con il lago. Di' a Tobb che ti ho dato il permesso di usare le chiuse.",
     "E prendi questo. Il suo registro del lago, scritto di suo pugno. Io non ci ho mai capito niente.",
   ],
@@ -77,7 +77,7 @@ say = [
   [
     "Hai raggiunto l'isola. All'imbrunire, come faceva lui.",
     "Allora è lì che era finita la sua lancia. L'ha data al lago, e il lago l'ha data a te. Credo che gli sarebbe piaciuto.",
-    "Qualunque cosa ci sia piombata addosso quella notte, tu le stai dando la caccia. Porta con te il grazie di Reedholm, e torna a raccontarmelo quando sarà finita.",
+    "Qualunque cosa ci sia piombata addosso quella notte, tu le stai dando la caccia. Reedholm ti è grata. Torna a raccontarmelo quando sarà finita.",
   ],
 ]
 
@@ -109,7 +109,7 @@ say = [
 ]
 
 [npc.nodes.stranger]
-say = [["Ti tengo d'occhio, viaggiatore. Niente di personale. Da quella notte tengo d'occhio tutti."]]
+say = [["Ti tengo d'occhio. Niente di personale. Da quella notte tengo d'occhio tutti."]]
 
 [[npc]]
 id = "keep_guard_a"
@@ -134,7 +134,7 @@ knows = ["Da quella notte la corona non è più uscita dalla sala, e la sua piet
 [npc.nodes.small]
 say = [
   ["Da allora la corona non è più uscita dalla sala. Nessuno vuole toccarla. Quella notte la sua pietra si è spenta."],
-  ["Il vecchio re si fermava sempre a parlare con noi, mentre scendeva all'acqua. Ogni sera. Proprio ogni sera."],
+  ["Il vecchio re si fermava sempre a parlare con noi, mentre scendeva all'acqua. Ogni sera, senza saltarne una."],
 ]
 
 [[npc]]
@@ -208,7 +208,7 @@ say = [["Come vuoi. Le leve aspettano."]]
 
 [npc.nodes.run_held]
 say = [
-  ["Tobb lascia andare l'acqua, e state tutti e due a guardare il palo. Niente. Il lago ha tenuto.", "Quello che una chiusa fa uscire, un'altra lo fa rientrare. Conta quale, e insieme a quale."],
+  ["Tobb lascia andare l'acqua, e insieme guardate il palo. Niente. Il lago ha tenuto.", "Quello che una chiusa fa uscire, un'altra lo fa rientrare. Conta quale, e insieme a quale."],
   ["Le chiuse rombano per un po', e l'acqua sul palo non si sposta di un dito.", "Ha tenuto di nuovo. Il lago è paziente. Più di me."],
 ]
 
@@ -222,7 +222,7 @@ say = [
 say = [
   [
     "Il canale nord rimbomba, e l'acqua sale sul palo invece di scendere. Una tacca sopra.",
-    "Quella è la parte bassa della piazza che va sotto. Entro l'alba si svuota. Wenna non ringrazierà nessuno dei due.",
+    "È la parte bassa della piazza che finisce sott'acqua. Per l'alba si svuota. Wenna non ringrazierà nessuno dei due.",
   ],
 ]
 
@@ -238,7 +238,7 @@ say = [
 [npc.nodes.still]
 say = [
   ["Il lago è alla Quiete del Re, e lì resta. Io una leva non la tocco, e nemmeno tu."],
-  ["La sera vai al vecchio molo, eh? Attento alla luce. Laggiù se ne va in fretta."],
+  ["La sera vai al vecchio molo, eh? Occhio alla luce. Laggiù se ne va in fretta."],
 ]
 
 [npc.nodes.doubt]
@@ -279,7 +279,7 @@ say = [
 choices = [{ text = "Fammi vedere che cosa hai." }, { text = "Arrivederci." }]
 
 [npc.nodes.bye]
-say = [["Attento alle assi bagnate, uscendo."]]
+say = [["Occhio alle assi bagnate, quando esci."]]
 
 [npc.nodes.flooded]
 say = [["La parte bassa della piazza è sott'acqua, e la mia cantina pure. Il banco resta chiuso finché non si svuota. Chiunque abbia messo le mani sulle leve di Tobb, spero che sappia nuotare."]]
@@ -293,7 +293,7 @@ knows = ["Tanto tempo fa il re gli fece forgiare una lancia che da allora nessun
 
 [npc.nodes.first]
 say = [
-  ["Acciaio di lago. Lo tempriamo nell'acqua fredda, e tiene il filo come niente altro nella Valle."],
+  ["Acciaio di lago. Lo tempriamo nell'acqua fredda, e tiene il filo come nient'altro nella Valle."],
   ["Anni fa il re mi fece forgiare una lancia che non lasciò mai vedere a nessuno. Diceva che apparteneva al lago, non a lui. Poi la portò giù all'acqua, e non l'ho più vista."],
 ]
 choices = [{ text = "Fammi vedere le tue lance." }, { text = "Arrivederci." }]
@@ -362,7 +362,7 @@ say = [
 
 [npc.nodes.after]
 say = [
-  ["Così la principessa è scesa a incontrarvi di persona. La città ne parlerà fino al ghiaccio."],
+  ["Così la principessa è scesa a incontrarvi di persona. La città ne parlerà finché non gela il lago."],
   ["Brodo, letti e la vista sull'acqua da ogni finestra. O almeno ci saranno, quando la rocca smetterà di comprare tutte le candele della città."],
 ]
 choices = [{ text = "Un letto per la notte." }, { text = "Arrivederci." }]

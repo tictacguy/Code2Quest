@@ -2,7 +2,7 @@
 [[item]]
 id = "lake_tonic"
 name = "Tonico del lago"
-description = "Acqua fredda presa nel fondo del lago, lasciata in infusione con radice di canna. Ripristina circa 200 PV."
+description = "Acqua fredda presa dal fondo del lago, lasciata in infusione con radice di canna. Ripristina circa 200 PV."
 
 [[item]]
 id = "still_dew"
@@ -82,7 +82,7 @@ description = "Un elmo chiuso con una cresta di canne. La visiera si alza con un
 [[item]]
 id = "keep_shield"
 name = "Scudo della rocca"
-description = "Uno scudo alto dipinto con l'airone della rocca. Ha fermato di peggio di te."
+description = "Uno scudo alto dipinto con l'airone della rocca. Ne ha fermati di peggiori di te."
 
 [[item]]
 id = "boatmans_knot"
