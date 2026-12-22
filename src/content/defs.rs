@@ -826,25 +826,47 @@ pub struct Forest {
     /// stray instead of `jitter`'s, lowest first, so the edge does not read as a row.
     #[serde(default)]
     pub north_edge: Option<(i32, i32)>,
-    /// What stands instead of a tree on a cell with something to see one or two rows above
-    /// it, within a column either side (a lamp, a person's daytime place, a sign, a chest), so
-    /// the wood does not hide it: low bushes, one of these sprites in front, placed like the
-    /// trees but never reaching out of the cell's top. Two neighbours, across or down, never
-    /// get the same one. The ground under them is the ground around the wood. Empty: trees.
+    /// Low bushes instead of a tree where a tree would hide something (see `Low`).
     #[serde(default)]
-    pub low: Vec<String>,
+    pub low: Option<Low>,
+}
+
+/// Where a wood grows low bushes instead of trees, and which (`Forest::low`): on a cell with,
+/// within `reach`, something a tree there would hide: a lamp, a person's place, a sign, a
+/// chest, a way (`ways`) or an object in the way (any blocking object but those in `hide`).
+/// Two neighbouring cells, across or down, never get the same bush in front. The ground under
+/// the bushes is the ground around the wood.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Low {
+    /// The bushes, one in front on each cell, placed like the trees but never reaching out of
+    /// the cell's top.
+    pub bushes: Vec<String>,
+    /// How far a tree reaches over its neighbours, in cells: across either way, and up (its
+    /// own row counts).
+    pub reach: (i32, i32),
+    /// Ground tiles that are ways.
+    #[serde(default)]
+    pub ways: Vec<String>,
+    /// Blocking objects a tree may hide: other trees, mountains.
+    #[serde(default)]
+    pub hide: Vec<String>,
+    /// How much lower, in pixels, bushes on odd columns stand, so a long row of them
+    /// zigzags instead of lining up.
+    #[serde(default)]
+    pub stagger: i32,
     /// A second bush behind the one in front, a different one.
     #[serde(default)]
     pub behind: Option<Behind>,
 }
 
-/// The bush behind the one in front on a cell of low bushes (`Forest::low`).
+/// The bush behind the one in front on a cell of low bushes (`Low::behind`).
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Behind {
     /// Where it stands from the one in front, in pixels: left and up are negative.
     pub offset: (i32, i32),
-    /// Bushes of `low` never used behind.
+    /// Bushes never used behind.
     #[serde(default)]
     pub skip: Vec<String>,
 }

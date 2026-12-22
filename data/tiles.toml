@@ -178,7 +178,22 @@ layer = "ground"
 priority = 7
 blend = true
 edge = "m"
-forest = { trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"], shift = 8, jitter = [3, 3], north_edge = [-1, 4], low = ["bush"] }
+
+[tile.forest]
+trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
+shift = 8
+jitter = [3, 3]
+north_edge = [-1, 4]
+
+# Where a tree would hide a lamp, someone, a sign, a chest, a way or a fence, a scarp or a
+# rock (anything in the way but trees and mountains), low bushes grow instead.
+[tile.forest.low]
+bushes = ["bush_a", "bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
+reach = [1, 2]
+ways = ["path", "cobble"]
+hide = ["block", "tree", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
+stagger = 2
+behind = { offset = [-8, -3], skip = ["bush_d"] }
 
 [[tile]]
 id = "pine"

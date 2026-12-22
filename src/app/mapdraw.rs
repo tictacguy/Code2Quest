@@ -863,8 +863,9 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// A wood cell's low bushes (`Forest::low`): the one in front placed like a tree, kept low
-    /// enough not to reach out of the cell's top, and the one behind moved from it.
+    /// A wood cell's low bushes (`Low`): the one in front placed like a tree, on alternate
+    /// columns a little up or down, but never reaching out of the cell's top, and the one
+    /// behind moved from it.
     fn bushes(
         &self,
         f: &'a Forest,
@@ -873,19 +874,35 @@ impl<'a> Painter<'a> {
         front: usize,
         back: Option<usize>,
     ) -> Vec<(&'a str, &'a Sprite, (i32, i32))> {
-        let get = |i: usize| self.art.sprite(&f.low[i]).map(|sp| (f.low[i].as_str(), sp));
+        let Some(low) = &f.low else {
+            return Vec::new();
+        };
+        let get = |i: usize| {
+            self.art
+                .sprite(&low.bushes[i])
+                .map(|sp| (low.bushes[i].as_str(), sp))
+        };
         let Some((name, sp)) = get(front) else {
             return Vec::new();
         };
-        let behind = back.zip(f.behind.as_ref()).and_then(|(i, b)| Some((get(i)?, b.offset)));
-        // The lowest the feet may stand so that neither bush pokes out above the cell.
+        let behind = back
+            .zip(low.behind.as_ref())
+            .and_then(|(i, b)| Some((get(i)?, b.offset)));
+        // The highest the feet may stand so that neither bush pokes out above the cell.
         let top = ty * TILE;
-        let mut lowest = top + sp.height as i32;
+        let mut highest = top + sp.height as i32;
         if let Some(((_, bsp), (_, dy))) = behind {
-            lowest = lowest.max(top + bsp.height as i32 - dy);
+            highest = highest.max(top + bsp.height as i32 - dy);
         }
-        let (mid, feet) = self.stand_in_wood(f, tx, ty);
-        let feet = feet.max(lowest);
+        // As high in the cell as they go, and on odd columns `stagger` lower, so a row of them
+        // zigzags instead of lining up.
+        let (mid, _) = self.stand_in_wood(f, tx, ty);
+        let feet = highest
+            + if tx.rem_euclid(2) == 1 {
+                low.stagger
+            } else {
+                0
+            };
         let mut out = Vec::new();
         if let Some(((bname, bsp), (dx, dy))) = behind {
             out.push((bname, bsp, (mid + dx, feet + dy)));
@@ -1089,25 +1106,25 @@ impl<'a> Painter<'a> {
                 };
                 let def = self.kind(idx).def;
                 for (name, sprite, (mid, feet)) in self.placed(def, tx, ty) {
-                let (x, y) = (mid - sprite.width as i32 / 2, feet - sprite.height as i32);
-                // The sprite, and the shadow at its feet (at most 12 pixels to each side and
-                // 3 above and below `feet - 2`).
-                let (lo_x, hi_x) = (x.min(mid - 12), (x + sprite.width as i32).max(mid + 13));
-                let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
-                if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
-                    continue;
-                }
-                out.push(Standing {
-                    tx,
-                    ty,
-                    def,
-                    name,
-                    sprite,
-                    mid,
-                    feet,
-                    x,
-                    y,
-                });
+                    let (x, y) = (mid - sprite.width as i32 / 2, feet - sprite.height as i32);
+                    // The sprite, and the shadow at its feet (at most 12 pixels to each side and
+                    // 3 above and below `feet - 2`).
+                    let (lo_x, hi_x) = (x.min(mid - 12), (x + sprite.width as i32).max(mid + 13));
+                    let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
+                    if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
+                        continue;
+                    }
+                    out.push(Standing {
+                        tx,
+                        ty,
+                        def,
+                        name,
+                        sprite,
+                        mid,
+                        feet,
+                        x,
+                        y,
+                    });
                 }
             }
         }
@@ -1305,7 +1322,8 @@ pub fn hidden(art: &Art, who: &Item, front: &[Item]) -> f32 {
         .filter_map(|o| {
             let s = art.sprite(&o.sprite)?;
             let (ow, oh) = (s.width as i32, s.height as i32);
-            let apart = o.x >= who.x + w || o.x + ow <= who.x || o.y >= who.y + h || o.y + oh <= who.y;
+            let apart =
+                o.x >= who.x + w || o.x + ow <= who.x || o.y >= who.y + h || o.y + oh <= who.y;
             (!apart).then_some((s, s.frame(&o.frame)?, o.x, o.y))
         })
         .collect();
@@ -1325,13 +1343,24 @@ pub fn hidden(art: &Art, who: &Item, front: &[Item]) -> f32 {
                 && fr.pixels[ly as usize * s.width + lx as usize].is_some()
         }));
     }
-    if all == 0 { 0.0 } else { under as f32 / all as f32 }
+    if all == 0 {
+        0.0
+    } else {
+        under as f32 / all as f32
+    }
 }
 
 /// The party seen through the trees: someone more than half hidden by what stands in front
 /// of them shows again over it as a faint checker of their own colours, so the player never
 /// loses them in a wood. Draw after `paint_items`, with the ones `hidden` picked out.
-pub fn paint_ghosts(c: &mut Canvas, art: &Art, pals: Palettes, ghosts: &[Item], cam_x: i32, cam_y: i32) {
+pub fn paint_ghosts(
+    c: &mut Canvas,
+    art: &Art,
+    pals: Palettes,
+    ghosts: &[Item],
+    cam_x: i32,
+    cam_y: i32,
+) {
     for it in ghosts {
         if let Some(sp) = art.sprite(&it.sprite) {
             let opts = DrawOpts {

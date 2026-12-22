@@ -5,8 +5,8 @@ use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secre
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
-use std::collections::{BTreeMap, BTreeSet};
 use std::cell::Cell;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod tents;
 pub use tents::{SIGHT, Tent};
@@ -192,16 +192,19 @@ impl Field {
         field
     }
 
-    /// Which wood cells grow low bushes, and which ones (see `Forest::low`). One pass in
-    /// reading order: each takes the bush its place picks, or the next one along if that is
-    /// the bush of the cell on its left or the one above, so no two neighbours match.
+    /// Which wood cells grow low bushes, and which ones (see `Low`). One pass in reading
+    /// order: each takes the bush its place picks, or the next one along if that is the bush
+    /// of the cell on its left or the one above, so no two neighbours match.
     fn grow_bushes(&self, content: &Content) -> BTreeMap<(i32, i32), (usize, Option<usize>)> {
         let mut out = BTreeMap::new();
-        if !content.tiles.iter().any(|t| t.forest.as_ref().is_some_and(|f| !f.low.is_empty())) {
+        if !content
+            .tiles
+            .iter()
+            .any(|t| t.forest.as_ref().is_some_and(|f| f.low.is_some()))
+        {
             return out;
         }
-        let m = content.map(&self.map_id);
-        let d = &m.def;
+        let d = &content.map(&self.map_id).def;
         let day = content
             .npcs
             .values()
@@ -216,26 +219,37 @@ impl Field {
             .chain(d.signs.iter().map(|s| s.at))
             .chain(d.chests.iter().map(|c| c.at))
             .collect();
-        let lamp = |x: i32, y: i32| {
-            self.tile(x, y)
-                .is_some_and(|t| content.tile(t).glow.is_some())
+        // Whether a tree must not hide this cell: something to see on it, a way, or an object
+        // in the way that is not one a tree may hide.
+        let keep = |low: &crate::content::Low, x: i32, y: i32| {
+            if seen.contains(&(x, y)) {
+                return true;
+            }
+            let Some(t) = self.tile(x, y).map(|t| content.tile(t)) else {
+                return false;
+            };
+            t.glow.is_some()
+                || low.ways.contains(&t.id)
+                || (t.layer == Layer::Object && !t.walk && !low.hide.contains(&t.id))
         };
         for y in 0..self.height {
             for x in 0..self.width {
-                let Some(f) = self
+                let Some(low) = self
                     .tile(x, y)
                     .and_then(|t| content.tile(t).forest.as_ref())
-                    .filter(|f| !f.low.is_empty())
+                    .and_then(|f| f.low.as_ref())
+                    .filter(|l| !l.bushes.is_empty())
                 else {
                     continue;
                 };
-                let near = (1..=2).any(|dy| {
-                    (-1..=1).any(|dx| seen.contains(&(x + dx, y - dy)) || lamp(x + dx, y - dy))
+                let (across, up) = low.reach;
+                let near = (0..=up).any(|dy| {
+                    (-across..=across).any(|dx| (dx, dy) != (0, 0) && keep(low, x + dx, y - dy))
                 });
                 if !near {
                     continue;
                 }
-                let n = f.low.len();
+                let n = low.bushes.len();
                 let taken = [(x - 1, y), (x, y - 1)].map(|c| out.get(&c).map(|b: &(usize, _)| b.0));
                 let place = crate::rng::hash_str(&format!("{}:{x}:{y}", self.map_id));
                 let mut front = (place % n as u64) as usize;
@@ -245,10 +259,10 @@ impl Field {
                     }
                     front = (front + 1) % n;
                 }
-                let back = f.behind.as_ref().and_then(|b| {
+                let back = low.behind.as_ref().and_then(|b| {
                     (1..n)
                         .map(|k| (front + k) % n)
-                        .find(|&i| !b.skip.contains(&f.low[i]))
+                        .find(|&i| !b.skip.contains(&low.bushes[i]))
                 });
                 out.insert((x, y), (front, back));
             }
@@ -553,7 +567,17 @@ impl Field {
                     if dx.abs().max(dy.abs()) != r {
                         continue;
                     }
-                    if let Some(n) = self.tile(cx + dx, cy + dy)
+                    // A neighbour's ground: the tile itself, or the one an object says it
+                    // stands on; never a wood's.
+                    let ground = self.tile(cx + dx, cy + dy).and_then(|n| {
+                        let t = content.tile(n);
+                        match (&t.ground, t.layer) {
+                            (_, Layer::Ground) => Some(n),
+                            (Some(id), _) => content.tile_index.get(id).copied(),
+                            _ => None,
+                        }
+                    });
+                    if let Some(n) = ground
                         && content.tile(n).layer == Layer::Ground
                         && content.tile(n).forest.is_none()
                     {
@@ -571,7 +595,8 @@ impl Field {
                 return Some(best.0);
             }
         }
-        None
+        // Low bushes deep in a wood, with no other ground near: the wood's own.
+        (d.layer == Layer::Ground).then_some(idx)
     }
 
     pub fn animal_at(&self, x: i32, y: i32) -> Option<usize> {

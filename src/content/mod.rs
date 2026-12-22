@@ -946,18 +946,28 @@ impl Content {
                 if f.trees.is_empty() {
                     err(format!("tile {}: a forest needs trees", t.id));
                 }
-                for tree in f.trees.iter().chain(&f.low).filter(|s| !sprite(s)) {
+                let bushes = f.low.iter().flat_map(|l| &l.bushes);
+                for tree in f.trees.iter().chain(bushes).filter(|s| !sprite(s)) {
                     err(format!("tile {}: no tree sprite {tree}", t.id));
                 }
-                if let Some(b) = &f.behind {
-                    for s in b.skip.iter().filter(|s| !f.low.contains(s)) {
-                        err(format!("tile {}: behind skips {s}, which is not in low", t.id));
+                if let Some(l) = &f.low {
+                    let known = |id: &String| self.tile_index.contains_key(id);
+                    for id in l.ways.iter().chain(&l.hide).filter(|id| !known(id)) {
+                        err(format!("tile {}: low bushes name no tile {id}", t.id));
                     }
-                    if f.low.iter().filter(|s| !b.skip.contains(s)).count() < 2 {
-                        err(format!(
-                            "tile {}: a bush behind needs two bushes in low it may use",
-                            t.id
-                        ));
+                    if let Some(b) = &l.behind {
+                        for s in b.skip.iter().filter(|s| !l.bushes.contains(s)) {
+                            err(format!(
+                                "tile {}: behind skips {s}, not one of the bushes",
+                                t.id
+                            ));
+                        }
+                        if l.bushes.iter().filter(|s| !b.skip.contains(s)).count() < 2 {
+                            err(format!(
+                                "tile {}: a bush behind needs two bushes to pick from",
+                                t.id
+                            ));
+                        }
                     }
                 }
                 if f.north_edge.is_some_and(|(lo, hi)| lo > hi) {
@@ -1594,14 +1604,22 @@ impl Content {
             .map(|sp| (sp.width, sp.height));
         // A wood's trees reach as far as they can stray: twice that across, as a tree can
         // stand off its cell's middle either way.
-        let trees = self.tiles.iter().filter_map(|t| t.forest.as_ref()).flat_map(|f| {
-            let across = 2 * (f.shift.unsigned_abs() + f.jitter.0.unsigned_abs()) as usize;
-            let down = f.jitter.1.max(f.north_edge.map_or(0, |e| e.1)).unsigned_abs() as usize;
-            f.trees
-                .iter()
-                .filter_map(|name| art.sprite(name))
-                .map(move |sp| (sp.width + across, sp.height + down))
-        });
+        let trees = self
+            .tiles
+            .iter()
+            .filter_map(|t| t.forest.as_ref())
+            .flat_map(|f| {
+                let across = 2 * (f.shift.unsigned_abs() + f.jitter.0.unsigned_abs()) as usize;
+                let down = f
+                    .jitter
+                    .1
+                    .max(f.north_edge.map_or(0, |e| e.1))
+                    .unsigned_abs() as usize;
+                f.trees
+                    .iter()
+                    .filter_map(|name| art.sprite(name))
+                    .map(move |sp| (sp.width + across, sp.height + down))
+            });
         objects
             .chain(trees)
             .fold((0, 0), |(w, h), (sw, sh)| (w.max(sw), h.max(sh)))

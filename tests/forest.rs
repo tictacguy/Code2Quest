@@ -4,7 +4,7 @@
 use code2quest::app::mapdraw::{GHOST_FROM, Item, Painter, TILE, hidden};
 use code2quest::app::view::person_item;
 use code2quest::assets::Assets;
-use code2quest::content::Content;
+use code2quest::content::{Content, Layer};
 use code2quest::field::Field;
 use code2quest::game::{Character, GameState};
 use code2quest::render::Art;
@@ -19,7 +19,14 @@ fn load() -> (Art, Content) {
 
 fn game(content: &Content) -> GameState {
     let class = &content.classes[0];
-    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, content);
+    let hero = Character::new(
+        "hero",
+        "Wren",
+        class,
+        class.hero_sprite(),
+        class.base,
+        content,
+    );
     GameState::new(1, hero, content)
 }
 
@@ -70,65 +77,133 @@ fn the_woods_hide_no_one_and_nothing_to_use() {
         let f = Field::enter(id, &g, &content);
         let (woods, _) = Painter::new(&art, &content, &f, 0).woods_and_objects(whole(&f));
         for (at, what) in places(&content, id) {
-            let who = person_item(&art, &sprite, Vec::new(), (at.0 * TILE, at.1 * TILE), "down_0".into());
+            let who = person_item(
+                &art,
+                &sprite,
+                Vec::new(),
+                (at.0 * TILE, at.1 * TILE),
+                "down_0".into(),
+            );
             let h = hidden(&art, &who, &woods);
             if h > 0.5 {
                 bad.push(format!("{id} {at:?} {what}: {:.0}% hidden", h * 100.0));
             }
         }
     }
-    assert!(bad.is_empty(), "{} hidden by the woods:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} hidden by the woods:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
-fn the_woods_hide_no_object() {
+fn the_woods_hide_nothing_in_the_way() {
     let (art, content) = load();
     let g = game(&content);
     let mut bad = Vec::new();
     for id in wooded(&content) {
         let f = Field::enter(&id, &g, &content);
         let (woods, objects) = Painter::new(&art, &content, &f, 0).woods_and_objects(whole(&f));
+        let hide: BTreeSet<&str> = content
+            .tiles
+            .iter()
+            .filter_map(|t| t.forest.as_ref()?.low.as_ref())
+            .flat_map(|l| l.hide.iter().map(String::as_str))
+            .collect();
         for o in &objects {
+            // What stands in the way, and not one a wood may hide (`Low::hide`: trees,
+            // mountains). Its cell is the one under the middle of the sprite's bottom edge.
+            let w = art.sprite(&o.sprite).map_or(TILE, |s| s.width as i32);
+            let cell = (
+                (o.x + w / 2).div_euclid(TILE),
+                (o.feet - 1).div_euclid(TILE),
+            );
+            let Some(t) = f.tile(cell.0, cell.1).map(|t| content.tile(t)) else {
+                continue;
+            };
+            if t.walk || hide.contains(t.id.as_str()) {
+                continue;
+            }
             let h = hidden(&art, o, &woods);
-            if h > 0.5 {
-                let cell = ((o.x + 8).div_euclid(TILE), (o.feet - 1).div_euclid(TILE));
-                bad.push(format!("{id} {cell:?} {}: {:.0}% hidden", o.sprite, h * 100.0));
+            if h > GHOST_FROM {
+                bad.push(format!("{id} {cell:?} {}: {:.0}% hidden", t.id, h * 100.0));
             }
         }
     }
-    assert!(bad.is_empty(), "{} objects hidden by the woods:\n{}", bad.len(), bad.join("\n"));
+    assert!(
+        bad.is_empty(),
+        "{} objects hidden by the woods:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
 }
 
 #[test]
-fn no_more_than_three_bushes_alike_in_a_row() {
+fn no_two_neighbouring_bushes_alike_and_no_long_straight_rows() {
     let (art, content) = load();
     let g = game(&content);
     let low: BTreeSet<&str> = content
         .tiles
         .iter()
         .filter_map(|t| t.forest.as_ref())
-        .flat_map(|f| f.low.iter().map(String::as_str))
+        .flat_map(|f| {
+            f.low
+                .iter()
+                .flat_map(|l| l.bushes.iter().map(String::as_str))
+        })
         .collect();
+    let mut cells = 0;
     for id in wooded(&content) {
         let f = Field::enter(&id, &g, &content);
+        cells += f.bushes.len();
+        // The bush in front never matches the one on its left nor the one above, so there are
+        // never more than three alike in a row, across or down (never even two).
+        for (&(x, y), &(front, _)) in &f.bushes {
+            for n in [(x - 1, y), (x, y - 1)] {
+                assert_ne!(
+                    f.bushes.get(&n).map(|b| b.0),
+                    Some(front),
+                    "{id} ({x},{y}) and {n:?}"
+                );
+            }
+        }
+        // No more than six bushes side by side standing at the same height.
         let (woods, _) = Painter::new(&art, &content, &f, 0).woods_and_objects(whole(&f));
-        let mut bushes: Vec<&Item> = woods.iter().filter(|o| low.contains(o.sprite.as_str())).collect();
+        let mut bushes: Vec<&Item> = woods
+            .iter()
+            .filter(|o| low.contains(o.sprite.as_str()))
+            .collect();
         bushes.sort_by_key(|o| (o.feet, o.x));
         let mut run = 1;
         for w in bushes.windows(2) {
             let (a, b) = (w[0], w[1]);
-            let alike = a.feet == b.feet && a.sprite == b.sprite && a.frame == b.frame;
-            run = if alike && (b.x - a.x - TILE).abs() <= 6 { run + 1 } else { 1 };
-            assert!(run <= 3, "{id}: four bushes alike in a row, ending at x {} y {}", b.x, b.feet);
+            run = if a.feet == b.feet && (b.x - a.x - TILE).abs() <= 6 {
+                run + 1
+            } else {
+                1
+            };
+            assert!(
+                run <= 6,
+                "{id}: a straight row of bushes ending at x {} y {}",
+                b.x,
+                b.feet
+            );
         }
     }
+    assert!(cells > 0, "no bushes anywhere");
 }
 
 #[test]
 fn a_woods_edge_stands_on_the_ground_around_it() {
     let (_, content) = load();
     let g = game(&content);
-    let wood = |f: &Field, x: i32, y: i32| f.tile(x, y).is_none_or(|t| content.tile(t).forest.is_some());
+    let wood = |f: &Field, x: i32, y: i32| {
+        f.tile(x, y)
+            .is_none_or(|t| content.tile(t).forest.is_some())
+    };
+    let mut bad = Vec::new();
     for id in wooded(&content) {
         let f = Field::enter(&id, &g, &content);
         let (mut inner, mut edge) = (0, 0);
@@ -139,17 +214,42 @@ fn a_woods_edge_stands_on_the_ground_around_it() {
                 }
                 let ground = f.ground_under(&content, x, y).expect("ground");
                 let own = content.tile(ground).forest.is_some();
-                if wood(&f, x - 1, y) && wood(&f, x + 1, y) && wood(&f, x, y - 1) && wood(&f, x, y + 1) {
-                    assert!(own, "{id} ({x},{y}): inside the wood, its own ground");
+                // Inside the wood its own ground shows between the trees, at its edge the ground
+                // around it. Under low bushes either: the nearest other ground if there is one.
+                let inside = wood(&f, x - 1, y)
+                    && wood(&f, x + 1, y)
+                    && wood(&f, x, y - 1)
+                    && wood(&f, x, y + 1);
+                if inside && f.bushes.contains_key(&(x, y)) {
+                    continue;
+                }
+                if inside {
+                    if !own {
+                        bad.push(format!(
+                            "{id} ({x},{y}): inside the wood, not its own ground"
+                        ));
+                    }
                     inner += 1;
                 } else {
-                    assert!(!own, "{id} ({x},{y}): at the edge, the ground around it");
+                    // Next to open ground, that ground. Against mountains or the map's border
+                    // with no ground near, the wood's own will do.
+                    let open = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+                        .into_iter()
+                        .filter_map(|(x, y)| f.tile(x, y).map(|t| content.tile(t)))
+                        .any(|t| t.layer == Layer::Ground && t.forest.is_none());
+                    if own && open {
+                        bad.push(format!("{id} ({x},{y}): at the edge, its own ground"));
+                    }
                     edge += 1;
                 }
             }
         }
-        assert!(inner > 0 && edge > 0, "{id}: {inner} inside, {edge} at the edge");
+        assert!(
+            inner > 0 && edge > 0,
+            "{id}: {inner} inside, {edge} at the edge"
+        );
     }
+    assert!(bad.is_empty(), "{}:\n{}", bad.len(), bad.join("\n"));
 }
 
 #[test]
