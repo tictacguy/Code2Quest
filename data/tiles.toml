@@ -2248,6 +2248,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+glow = 28
 
 [[tile]]
 id = "boathouse"
@@ -4406,6 +4407,11 @@ ticks = [70, 70]
 [anim.lh_hearth]
 frames = ["f0", "f1", "f2"]
 ticks = [9, 8, 10]
+
+# The lighthouse from outside: its windows and lantern lit from dusk to dawn, like the houses.
+[anim.lighthouse_door]
+frames = ["base"]
+night = ["n0"]
 
 # Thornwick's buildings: dark windows by day, lit from dusk to dawn. The forge's smoke and the
 # Warmwell's steam rise all day and night; the forge has no windows, its hearth always glows.
