@@ -26,8 +26,43 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct SceneDef {
     pub id: String,
     pub start: String,
+    /// Shown before the first node when a new game opens with this scene.
+    #[serde(default)]
+    pub prelude: Option<Prelude>,
     pub nodes: BTreeMap<String, Node>,
 }
+
+/// What a new game shows before its opening scene, so the player can settle in: the screen
+/// black for `black_ms`, then `lines` near the top, coming up over `text_in_ms`, staying
+/// `text_ms` and going over `text_out_ms`, black again for `after_ms`, and the scene's first
+/// frame coming out of black over `rise_ms`. Its words start once the frame is all there.
+/// Any key or a click goes straight to that point. Loading a game never shows it.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Prelude {
+    pub lines: Vec<String>,
+    pub black_ms: u32,
+    pub text_in_ms: u32,
+    pub text_ms: u32,
+    pub text_out_ms: u32,
+    pub after_ms: u32,
+    pub rise_ms: u32,
+}
+
+impl Prelude {
+    /// How long it lasts in all, in milliseconds.
+    pub fn total_ms(&self) -> u32 {
+        self.black_ms
+            .saturating_add(self.text_in_ms)
+            .saturating_add(self.text_ms)
+            .saturating_add(self.text_out_ms)
+            .saturating_add(self.after_ms)
+            .saturating_add(self.rise_ms)
+    }
+}
+
+/// The longest a prelude may last: it is there to settle in, not to wait through.
+pub const PRELUDE_MAX_MS: u32 = 20_000;
 
 /// A map with its grid resolved to tile indices.
 #[derive(Clone, Debug)]
@@ -1189,6 +1224,21 @@ impl Content {
             }
             for e in self.check_nodes(&s.nodes, art) {
                 err(format!("scene {}: {e}", s.id));
+            }
+            if let Some(p) = &s.prelude {
+                if p.lines.is_empty() || p.lines.iter().any(|l| l.trim().is_empty()) {
+                    err(format!(
+                        "scene {}: prelude: give it lines, none empty",
+                        s.id
+                    ));
+                }
+                if p.total_ms() > PRELUDE_MAX_MS {
+                    err(format!(
+                        "scene {}: prelude: {} ms in all, at most {PRELUDE_MAX_MS}",
+                        s.id,
+                        p.total_ms()
+                    ));
+                }
             }
         }
         for m in self.maps.values() {

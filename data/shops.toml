@@ -21,6 +21,31 @@ keeper = "quill"
 greeting = "Fine goods for brave fools, which I say with love. Everything here came a long way."
 items = ["tonic", "lantern_dew", "warding_oil", "kindling_feather", "smelling_salts", "honey_lozenge", "militia_saber", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "studded_leather", "scale_mail", "lantern_robe", "feathered_cap", "iron_helm", "iron_shield"]
 
+# The two travelling merchants of the Vale (data/nomads.toml). Their tents move every dawn and
+# dusk; by night (dusk and night) everything costs 30% less. The strongest piece of each waits
+# for a party that has been out in the Vale a while.
+[[shop]]
+id = "saffa"
+name = "Saffa's Pack"
+keeper = "saffa"
+night_discount = 0.3
+greeting = "Charms against what's out there. Look, don't hurry. The goat won't."
+items = [
+  { item = "ninefold_knot", when = ["level:9"] },
+  "hearthstone_pendant", "rootbound_ring", "dusk_veil", "drifters_coat", "firefly_charm", "crooked_hat", "whistling_turnip",
+]
+
+[[shop]]
+id = "ilvo"
+name = "Ilvo's Fireside Forge"
+keeper = "ilvo"
+night_discount = 0.3
+greeting = "Pull up a log! Blades with a bit of weather in them, and broth for after."
+items = [
+  { item = "squallbrand", when = ["level:9"] },
+  "cinder_kris", "galewing_bow", "stonefist_wraps", "dawnglass_rod", "squall_jar", "campfire_broth", "sneezing_powder",
+]
+
 # Reedholm, the king's city. Its keepers come with the city.
 
 [[shop]]

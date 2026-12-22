@@ -1,0 +1,48 @@
+# A nomad camp by the water: the big tent on the sand above the tide line, driftwood for the
+# fire, the goat on the grass behind, gulls on the shore. One map for every water tent, with
+# whichever merchant you walked in on (data/nomads.toml). No battles; walk off any edge to go
+# back out.
+
+id = "nomad_water"
+name = "A camp on the shore"
+kind = "town"
+region = "Thornwick Vale"
+music = "vale"
+
+grid = '''
+~~~~~~~~~~~~~~~~
+~~~~~/~~~~~~~~~~
+~~sssss~~~~ss~~~
+~ssssssXXXsssss~
+sssdmssXTXcssss~
+ssdddgssrsssssss
+.dd'd.ss.ssqssss
+..'.d..sFw..dmss
+.,.......'..dd.s
+Y..,.'..,...'.dd
+YY'.......,..'.Y
+YYY.'..,..'..YYY
+'''
+
+[legend]
+"~" = "water"
+"/" = "sea_rock"
+"s" = "sand"
+"d" = "dune_grass"
+"m" = "marram"
+"w" = "driftwood"
+"q" = "gull"
+"." = "grass"
+"," = "grass_flowers"
+"'" = "grass_tall"
+"Y" = "tree"
+"T" = "nomad_tent"
+"X" = "block"
+"r" = "nomad_rug"
+"c" = "nomad_crates"
+"F" = "campfire"
+"g" = "goat"
+
+[[signs]]
+at = [8, 4]
+text = ["The tent flap is tied shut. Whatever is inside is not for sale."]

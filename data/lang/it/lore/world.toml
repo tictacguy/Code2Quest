@@ -70,3 +70,27 @@ id = "warden"
 section = "Note del bestiario"
 title = "Orrimund, Custode del Primo Foglio"
 text = "Un guardiano costruito con le tavolette stesse dell'Archivio. Studia i suoi avversari, e quando un gruppo si affida sempre allo stesso trucco cambia per contrastarlo: si protegge dall'elemento preferito, dà la caccia al guaritore, spezza una difesa sempre alzata. Cambia spesso tattica. Prima di adattarsi dà sempre un segnale."
+
+[[entry]]
+id = "reedholm"
+section = "Luoghi"
+title = "Reedholm"
+text = "Una città di pescatori e costruttori di barche sul lago a nord-est della Valle, con le case sulla riva e sull'acqua, sopra i pontili. La rocca del re sta su un isolotto, in fondo a un lungo pontile. Tre chiuse regolano il livello del lago, e un vecchio del posto dice che il lago tiene tutto quello che prende. Il re Bertil è morto la notte del fascio verde, senza un segno addosso, e la pietra della sua corona si è spenta. Ora regna la figlia Ysmay, in lutto."
+
+[[entry]]
+id = "reedholm_keep"
+section = "Luoghi"
+title = "La Rocca di Reedholm"
+text = "Pietra grigia in basso e legno scuro in alto, su un isolotto davanti a Reedholm, in fondo a un lungo pontile che fa una curva, con un approdo per le barche sul retro. È tozza, con torri basse e quadrate: sembra grande solo per il posto in cui sta. La sua sala ha finestre sull'acqua da tutti i lati."
+
+[[entry]]
+id = "king_bertil"
+section = "Persone"
+title = "Re Bertil di Reedholm"
+text = "Un uomo grande, che riempiva ogni stanza della rocca solo parlandoci dentro. Nelle ultime settimane scendeva al vecchio molo ogni sera, all'imbrunire, e teneva un registro dei livelli del lago. Diceva che il lago tiene tutto quello che prende. È morto la notte del fascio verde senza un segno addosso, e la pietra della sua corona si è spenta."
+
+[[entry]]
+id = "reedholm_shrine"
+section = "Luoghi"
+title = "Il santuario sommerso"
+text = "Un cerchio di pietre antiche su un'isola in mezzo al lago di Reedholm, più vecchio della città. Con il lago alla Quiete del Re, all'imbrunire, affiorano delle pietre lungo il riflesso della rocca, e portano fin lì. Il suo altare chiede che cosa tiene il lago. La risposta non è mai stata l'acqua: sono le vite del villaggio che il lago si è preso tanto tempo fa."

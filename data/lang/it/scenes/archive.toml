@@ -52,6 +52,14 @@ say = [
   ],
 ]
 
+[scene.nodes.f]
+say = [
+  [
+    "Una cosa, prima di scendere. Tutti i libri che parlano di questo posto sono d'accordo almeno su un punto: più si scende, meno perdona.",
+    "Se ci rimanda su, non è finita. Qualche giorno sul colle delle rovine, qualche graffio in più, e ci riproviamo. Ho aspettato un mese. Posso aspettare una settimana.",
+  ],
+]
+
 [[scene]]
 id = "warden_battle"
 
