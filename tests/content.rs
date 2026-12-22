@@ -1870,14 +1870,21 @@ fn the_nomads_sell_what_no_one_else_does() {
         let nomad = s.id == "saffa" || s.id == "ilvo";
         for i in &s.items {
             if nomad {
-                assert!(ours.contains(i), "{} sells {i}, which is not one of theirs", s.id);
+                assert!(
+                    ours.contains(i),
+                    "{} sells {i}, which is not one of theirs",
+                    s.id
+                );
                 sold.insert(i.clone());
             } else {
                 assert!(!ours.contains(i), "{} sells the nomads' {i}", s.id);
             }
         }
     }
-    assert_eq!(sold, ours, "every nomad item is on sale in one of the two packs");
+    assert_eq!(
+        sold, ours,
+        "every nomad item is on sale in one of the two packs"
+    );
 }
 
 #[test]

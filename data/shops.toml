@@ -28,6 +28,7 @@ items = ["tonic", "lantern_dew", "warding_oil", "kindling_feather", "smelling_sa
 id = "saffa"
 name = "Saffa's Pack"
 keeper = "saffa"
+night_discount = 0.3
 greeting = "Charms against what's out there. Look, don't hurry. The goat won't."
 items = [
   { item = "ninefold_knot", when = ["level:9"] },
@@ -38,6 +39,7 @@ items = [
 id = "ilvo"
 name = "Ilvo's Fireside Forge"
 keeper = "ilvo"
+night_discount = 0.3
 greeting = "Pull up a log! Blades with a bit of weather in them, and broth for after."
 items = [
   { item = "squallbrand", when = ["level:9"] },

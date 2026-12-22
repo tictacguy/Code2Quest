@@ -91,6 +91,7 @@ price = 90
 slot = "accessory"
 class = "any"
 bonus = { luk = 1 }
+follower = "firefly"
 
 # --- Ilvo -------------------------------------------------------------------------------------
 
