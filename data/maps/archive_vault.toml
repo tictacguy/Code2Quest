@@ -1,4 +1,6 @@
-# The vault under the Sunken Archive, where Orrimund keeps the First Codex Leaf.
+# The vault under the Sunken Archive, where Orrimund keeps the First Codex Leaf. The rune plate
+# by the stairs is the twin of the one in the courtyard: once Orrimund falls, it leads up there
+# and back.
 
 id = "archive_vault"
 name = "Archive Vault"
@@ -19,7 +21,7 @@ grid = '''
 ##.O.......O.##
 ##...........##
 ##...........##
-##*..........##
+##c..........##
 #######<#######
 ###############
 '''
@@ -28,6 +30,7 @@ grid = '''
 "!" = "torch"
 "#" = "dwall"
 "*" = "rune_plate"
+"c" = "rune_plate_cold"
 "." = "dfloor"
 "<" = "stairs_up"
 "=" = "dwall_face"
@@ -43,7 +46,7 @@ pos = [-2, -2]
 [[warps]]
 at = [2, 11]
 to = "archive_gate"
-pos = [8, 4]
+pos = [6, 5]
 when = ["flag:warden_down"]
 blocked = "The rune plate is cold and dark."
 
@@ -59,3 +62,8 @@ id = "leaf"
 at = [[7, 3]]
 when = ["flag:warden_down"]
 scene = "first_leaf"
+
+[[patches]]
+at = [2, 11]
+tile = "rune_plate_lit"
+when = ["flag:warden_down"]

@@ -3194,8 +3194,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_w_mid"
+sprite = "scarp_rock_w_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_e"
 sprite = "scarp_rock_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_e_mid"
+sprite = "scarp_rock_e_mid"
 walk = false
 encounter = 0
 glyph = "|"
@@ -3284,6 +3306,28 @@ ground = "grass"
 [[tile]]
 id = "scarp_rock_in_se_rim"
 sprite = "scarp_rock_in_se_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_sw_lip"
+sprite = "scarp_rock_in_sw_lip"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_in_se_lip"
+sprite = "scarp_rock_in_se_lip"
 walk = true
 encounter = 0
 glyph = "."
@@ -5335,6 +5379,1374 @@ ticks = [11, 9, 12]
 [anim.hearth_inn]
 frames = ["f0", "f1"]
 ticks = [10, 12]
+
+# Rock edges at gentler and steeper angles, their ends bending to meet what they run into
+# (tools/art/scarps.py, SLOPES; placed by tools/art/levels.py). Each one walks, blocks and sits on its layer like the piece it stands in for.
+[[tile]]
+id = "scarp_rock_sw2hh_rim"
+sprite = "scarp_rock_sw2hh_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hh_in_rim"
+sprite = "scarp_rock_sw2hh_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hh_mid_a"
+sprite = "scarp_rock_sw2hh_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_mid_b"
+sprite = "scarp_rock_sw2hh_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_a"
+sprite = "scarp_rock_sw2hh_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_b"
+sprite = "scarp_rock_sw2hh_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_rim"
+sprite = "scarp_rock_sw2hd_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hd_in_rim"
+sprite = "scarp_rock_sw2hd_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hd_in_end"
+sprite = "scarp_rock_sw2hd_in_end"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hd_mid_a"
+sprite = "scarp_rock_sw2hd_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_mid_b"
+sprite = "scarp_rock_sw2hd_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_a"
+sprite = "scarp_rock_sw2hd_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_b"
+sprite = "scarp_rock_sw2hd_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_rim"
+sprite = "scarp_rock_sw2dh_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2dh_in_rim"
+sprite = "scarp_rock_sw2dh_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2dh_mid_a"
+sprite = "scarp_rock_sw2dh_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_mid_b"
+sprite = "scarp_rock_sw2dh_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_a"
+sprite = "scarp_rock_sw2dh_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_b"
+sprite = "scarp_rock_sw2dh_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_rim"
+sprite = "scarp_rock_sw2dd_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2dd_in_rim"
+sprite = "scarp_rock_sw2dd_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2dd_in_end"
+sprite = "scarp_rock_sw2dd_in_end"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2dd_mid_a"
+sprite = "scarp_rock_sw2dd_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_mid_b"
+sprite = "scarp_rock_sw2dd_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_a"
+sprite = "scarp_rock_sw2dd_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_b"
+sprite = "scarp_rock_sw2dd_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvvv_a"
+sprite = "scarp_rock_swvvv_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_a_face"
+sprite = "scarp_rock_swvvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_b"
+sprite = "scarp_rock_swvvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_b_face"
+sprite = "scarp_rock_swvvv_b_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_in_a"
+sprite = "scarp_rock_swvvv_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_in_b"
+sprite = "scarp_rock_swvvv_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_mid"
+sprite = "scarp_rock_swvvv_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvvv_low"
+sprite = "scarp_rock_swvvv_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvvd_a"
+sprite = "scarp_rock_swvvd_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_a_face"
+sprite = "scarp_rock_swvvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_b"
+sprite = "scarp_rock_swvvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_b_face"
+sprite = "scarp_rock_swvvd_b_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_in_b"
+sprite = "scarp_rock_swvvd_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_mid"
+sprite = "scarp_rock_swvvd_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvvd_low"
+sprite = "scarp_rock_swvvd_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvdv_a"
+sprite = "scarp_rock_swvdv_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_b"
+sprite = "scarp_rock_swvdv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_a"
+sprite = "scarp_rock_swvdv_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_b"
+sprite = "scarp_rock_swvdv_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_mid"
+sprite = "scarp_rock_swvdv_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvdv_low"
+sprite = "scarp_rock_swvdv_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvdd_a"
+sprite = "scarp_rock_swvdd_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdd_b"
+sprite = "scarp_rock_swvdd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdd_in_a"
+sprite = "scarp_rock_swvdd_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdd_in_b"
+sprite = "scarp_rock_swvdd_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdd_mid"
+sprite = "scarp_rock_swvdd_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvdd_low"
+sprite = "scarp_rock_swvdd_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_rim"
+sprite = "scarp_rock_se2hh_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2hh_in_rim"
+sprite = "scarp_rock_se2hh_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2hh_mid_a"
+sprite = "scarp_rock_se2hh_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_mid_b"
+sprite = "scarp_rock_se2hh_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_a"
+sprite = "scarp_rock_se2hh_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_b"
+sprite = "scarp_rock_se2hh_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_rim"
+sprite = "scarp_rock_se2hd_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2hd_in_rim"
+sprite = "scarp_rock_se2hd_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2hd_in_end"
+sprite = "scarp_rock_se2hd_in_end"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2hd_mid_a"
+sprite = "scarp_rock_se2hd_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_mid_b"
+sprite = "scarp_rock_se2hd_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_a"
+sprite = "scarp_rock_se2hd_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_b"
+sprite = "scarp_rock_se2hd_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_rim"
+sprite = "scarp_rock_se2dh_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2dh_in_rim"
+sprite = "scarp_rock_se2dh_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2dh_mid_a"
+sprite = "scarp_rock_se2dh_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_mid_b"
+sprite = "scarp_rock_se2dh_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_a"
+sprite = "scarp_rock_se2dh_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_b"
+sprite = "scarp_rock_se2dh_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_rim"
+sprite = "scarp_rock_se2dd_rim"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2dd_in_rim"
+sprite = "scarp_rock_se2dd_in_rim"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2dd_in_end"
+sprite = "scarp_rock_se2dd_in_end"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_se2dd_mid_a"
+sprite = "scarp_rock_se2dd_mid_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_mid_b"
+sprite = "scarp_rock_se2dd_mid_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_a"
+sprite = "scarp_rock_se2dd_low_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_b"
+sprite = "scarp_rock_se2dd_low_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevvv_a"
+sprite = "scarp_rock_sevvv_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_a_face"
+sprite = "scarp_rock_sevvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_b"
+sprite = "scarp_rock_sevvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_b_face"
+sprite = "scarp_rock_sevvv_b_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_a"
+sprite = "scarp_rock_sevvv_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_b"
+sprite = "scarp_rock_sevvv_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_mid"
+sprite = "scarp_rock_sevvv_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevvv_low"
+sprite = "scarp_rock_sevvv_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevvd_a"
+sprite = "scarp_rock_sevvd_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_a_face"
+sprite = "scarp_rock_sevvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_b"
+sprite = "scarp_rock_sevvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_b_face"
+sprite = "scarp_rock_sevvd_b_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_in_b"
+sprite = "scarp_rock_sevvd_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_mid"
+sprite = "scarp_rock_sevvd_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevvd_low"
+sprite = "scarp_rock_sevvd_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevdv_a"
+sprite = "scarp_rock_sevdv_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_b"
+sprite = "scarp_rock_sevdv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_a"
+sprite = "scarp_rock_sevdv_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_b"
+sprite = "scarp_rock_sevdv_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_mid"
+sprite = "scarp_rock_sevdv_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevdv_low"
+sprite = "scarp_rock_sevdv_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevdd_a"
+sprite = "scarp_rock_sevdd_a"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdd_b"
+sprite = "scarp_rock_sevdd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdd_in_a"
+sprite = "scarp_rock_sevdd_in_a"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdd_in_b"
+sprite = "scarp_rock_sevdd_in_b"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdd_mid"
+sprite = "scarp_rock_sevdd_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sevdd_low"
+sprite = "scarp_rock_sevdd_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_swvvv_in_mid"
+sprite = "scarp_rock_swvvv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_in_low"
+sprite = "scarp_rock_swvvv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_mid"
+sprite = "scarp_rock_swvdv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvdv_in_low"
+sprite = "scarp_rock_swvdv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_mid"
+sprite = "scarp_rock_sevvv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_in_low"
+sprite = "scarp_rock_sevvv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_mid"
+sprite = "scarp_rock_sevdv_in_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevdv_in_low"
+sprite = "scarp_rock_sevdv_in_low"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_a_sea"
+sprite = "scarp_rock_sw2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_b_sea"
+sprite = "scarp_rock_sw2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_a_sea"
+sprite = "scarp_rock_sw2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_b_sea"
+sprite = "scarp_rock_sw2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_a_sea"
+sprite = "scarp_rock_sw2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_b_sea"
+sprite = "scarp_rock_sw2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_a_sea"
+sprite = "scarp_rock_sw2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_b_sea"
+sprite = "scarp_rock_sw2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_a_sea"
+sprite = "scarp_rock_se2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_b_sea"
+sprite = "scarp_rock_se2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_a_sea"
+sprite = "scarp_rock_se2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_b_sea"
+sprite = "scarp_rock_se2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_a_sea"
+sprite = "scarp_rock_se2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_b_sea"
+sprite = "scarp_rock_se2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_a_sea"
+sprite = "scarp_rock_se2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_b_sea"
+sprite = "scarp_rock_se2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
 
 # The nomad merchants (tools/art/nomads.py). `ow_nomad_tent` is not written in any map: the engine
 # stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
