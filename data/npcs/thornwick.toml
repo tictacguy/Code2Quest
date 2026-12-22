@@ -541,8 +541,8 @@ say = [
 [[npc]]
 id = "wynne"
 name = "Wynne"
-sprite = "guard"
-recolor = [["G", "B"], ["g", "b"], ["h", "c"]]
+sprite = "wynne"
+recolor = []
 species = "Human"
 age = 26
 occupation = "Gate guard (night)"
@@ -941,8 +941,8 @@ say = [["Come back soon. Bring money."]]
 [[npc]]
 id = "brannock"
 name = "Brannock"
-sprite = "villager_m_c"
-recolor = [["u", "m"], ["U", "1"], ["n", "2"], ["W", "3"]]
+sprite = "brannock"
+recolor = []
 species = "Human"
 age = 49
 occupation = "Smith"

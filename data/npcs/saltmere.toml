@@ -7,8 +7,8 @@
 [[npc]]
 id = "gran"
 name = "Gran"
-sprite = "villager_f_d"
-recolor = [["u", "3"], ["U", "4"], ["n", "5"], ["P", "B"], ["p", "b"], ["v", "c"]]
+sprite = "gran"
+recolor = []
 species = "Human"
 age = 74
 occupation = "Keeper of the family's stories"
@@ -91,7 +91,7 @@ say = [[
 [[npc]]
 id = "mother"
 name = "Mum"
-sprite = "villager_f_c"
+sprite = "mother"
 recolor = []
 species = "Human"
 age = 46
@@ -138,7 +138,7 @@ say = [[
 [[npc]]
 id = "father"
 name = "Dad"
-sprite = "villager_m_c"
+sprite = "father"
 recolor = []
 species = "Human"
 age = 49
