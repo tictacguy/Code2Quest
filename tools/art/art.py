@@ -27,6 +27,7 @@ import interior
 import items
 import levels
 import monsters
+import nomads
 import objects
 import people
 import rare
@@ -45,7 +46,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
-          'beasts': beasts}
+          'beasts': beasts, 'nomads': nomads}
 
 
 def generated(groups):
