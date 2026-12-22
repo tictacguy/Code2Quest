@@ -5,8 +5,8 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::field::Field;
-use code2quest::game::{Character, DayPhase, GameState, GameTime};
+use code2quest::field::{Field, Step};
+use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -1855,6 +1855,43 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
 }
 
+#[test]
+fn the_archive_shortcut_opens_only_once_orrimund_falls() {
+    // Two rune plates, one in the courtyard and one in the vault by the stairs. Before the
+    // boss both are cold; once he falls, each leads to the other, and the party arrives beside
+    // the plate, not on it.
+    let c = content();
+    let mut g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    let tile = |f: &Field, x, y| c.tiles[f.tile(x, y).unwrap()].id.clone();
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_cold");
+    assert_eq!(tile(&vault, 2, 11), "rune_plate_cold");
+    (g.x, g.y) = (6, 5);
+    assert!(matches!(gate.step(&g, Dir::Left, &c), Step::WarpRefused(_)));
+    (g.x, g.y) = (3, 11);
+    assert!(matches!(
+        vault.step(&g, Dir::Left, &c),
+        Step::WarpRefused(_)
+    ));
+    g.flags.insert("warden_down".to_string());
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    (g.x, g.y) = (6, 5);
+    match gate.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_vault", 3, 11)),
+        _ => panic!("the courtyard plate leads to the vault"),
+    }
+    (g.x, g.y) = (3, 11);
+    match vault.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_gate", 6, 5)),
+        _ => panic!("the vault plate leads to the courtyard"),
+    }
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_lit");
+    assert_eq!(tile(&vault, 2, 11), "rune_plate_lit");
+    assert!(gate.walkable(6, 5, &c, &g) && vault.walkable(3, 11, &c, &g));
+}
+
 // --- The dungeon wall ------------------------------------------------------------------------
 
 /// A dungeon run on foot, map by map, from the door to the boss: what the party does on each
@@ -1903,16 +1940,25 @@ const DUNGEON_WALLS: [Dungeon; 2] = [
         size: 2,
         runes: &["ignis", "aqua", "vita", "ventus", "terra"],
         kit: &[("herb", 6), ("tonic", 2)],
-        legs: &[Leg {
-            map: "warren",
-            from: Some((14, 19)),
-            stops: &[
-                Stop::Go((4, 7)),
-                Stop::Join("ilka"),
-                Stop::Chests,
-                Stop::Go((14, 6)),
-            ],
-        }],
+        // The high tunnels: Ilka's cell, their chests, the stairs down. Then Skarrow's hall,
+        // whose chests all lie past the king, across the passage he holds.
+        legs: &[
+            Leg {
+                map: "warren",
+                from: Some((14, 19)),
+                stops: &[
+                    Stop::Go((6, 12)),
+                    Stop::Join("ilka"),
+                    Stop::Chests,
+                    Stop::Go((20, 1)),
+                ],
+            },
+            Leg {
+                map: "warren_hall",
+                from: Some((6, 18)),
+                stops: &[Stop::Go((15, 10))],
+            },
+        ],
         boss: &["mudscrap_king", "mudscrap", "mudscrap"],
         farm_zone: "hills",
         door: (80, 148),
