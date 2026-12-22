@@ -11005,8 +11005,8 @@ frame right_3 = mirror left_3
 frame right_idle_0 = mirror left_idle_0
 frame right_idle_1 = mirror left_idle_1
 
-# pim: walk in four steps (_2 is _0), idle breathing, asleep on its back (sleep).
-sprite pim
+# hollis: walk in four steps (_2 is _0), idle breathing, asleep on its back (sleep).
+sprite hollis
 size 20 22
 frame down_0
 ....................

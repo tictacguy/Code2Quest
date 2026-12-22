@@ -750,7 +750,7 @@ CAST['corla'] = {   # the boatwoman: auburn hair tied back, sleeves rolled, an o
              (2, 'left', rows_at(7, 13, ['wWWw'])), (2, 'up', rows_at(6, 13, ['wWWWWWWw']))]
     + held(2, 7, 20, 'nU', top=['.n.', 'nNn', 'nNn', 'nNn', 'nNn', 'nNn', '.n.']),
 }
-CAST['pim'] = {     # the innkeeper: curly hair and a moustache, a white apron, a mug in his hand
+CAST['hollis'] = {   # the innkeeper: curly hair and a moustache, a white apron, a mug in his hand
     'head': 'curly', 'keys': dict(LAKE, c='r', C='R', D='o', p='1', P='2'),
     'over': NECK
     + [(1, 'down', merge(rows_at(7, 15, ['wWWWWw', 'wWWWWw', 'wWWWWw', 'wwwwww']), rows_at(7, 11, ['uUUUUu']),
@@ -794,7 +794,7 @@ CAST['lakefolk_child_b'] = {  # another child: pigtails, a reed-yellow smock, a 
     'head': 'pigtails', 'small': True, 'keys': dict(LAKE, c='y', C='e', D='E', p='z', P='X'),
     'over': NECK + [(3, 'down', rows_at(14, 16, ['.W.', 'WWW', '444']))],
 }
-REEDHOLM = ['ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'pim', 'lakefolk_fisher', 'lakefolk_vendor',
+REEDHOLM = ['ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'hollis', 'lakefolk_fisher', 'lakefolk_vendor',
             'lakefolk_smith', 'lakefolk_boatman', 'lakefolk_elder', 'lakefolk_child', 'lakefolk_child_b']
 
 FILES = {
