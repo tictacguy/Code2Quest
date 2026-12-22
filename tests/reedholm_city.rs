@@ -61,9 +61,20 @@ fn the_walks_over_the_water_never_run_straight_for_long() {
     );
 }
 
+/// A house a rule does not hold for, by its tile, and why.
+type Excused = [(&'static str, &'static str)];
+
 /// What is wrong with the houses of a town: a house drawn over a path, or a door with no
-/// path near it.
-fn houses_off_the_paths(art: &Art, c: &Content, map: &str) -> Vec<String> {
+/// path near it. The houses in `over_a_path` may stand over one, and those in `far_door` may
+/// have their door away from any path.
+fn houses_off_the_paths(
+    art: &Art,
+    c: &Content,
+    map: &str,
+    over_a_path: &Excused,
+    far_door: &Excused,
+) -> Vec<String> {
+    let excused = |list: &Excused, tile: &str| list.iter().any(|&(t, _)| t == tile);
     let class = &c.classes[0];
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
     let g = GameState::new(1, hero, c);
@@ -85,7 +96,7 @@ fn houses_off_the_paths(art: &Art, c: &Content, map: &str) -> Vec<String> {
         if !(house.layer == Layer::Object && house.tall && house.walk) {
             continue;
         }
-        let name = &house.id;
+        let name = house.id.as_str();
         // The sprite stands on the door's cell, its feet on the bottom of it, centred. A cell
         // is under the house when the house's drawing covers at least half of it.
         let s = art.sprites.get(&house.sprite).expect("the house's sprite");
@@ -101,7 +112,7 @@ fn houses_off_the_paths(art: &Art, c: &Content, map: &str) -> Vec<String> {
             }
         }
         for (&(cx, cy), &n) in &cover {
-            if n * 2 < TILE * TILE {
+            if n * 2 < TILE * TILE || excused(over_a_path, name) {
                 continue;
             }
             if let Some(under) = field.tile(cx, cy).filter(|&t| path(t)) {
@@ -117,6 +128,9 @@ fn houses_off_the_paths(art: &Art, c: &Content, map: &str) -> Vec<String> {
             wrong.push(format!(
                 "{map}: {name} at ({x},{y}): nothing to stand on at the door"
             ));
+            continue;
+        }
+        if excused(far_door, name) {
             continue;
         }
         let mut seen = BTreeSet::from([front]);
@@ -149,6 +163,15 @@ fn houses_off_the_paths(art: &Art, c: &Content, map: &str) -> Vec<String> {
 #[test]
 fn no_house_stands_on_a_path_and_every_door_has_one_near() {
     let (art, c) = load();
-    let wrong = houses_off_the_paths(&art, &c, "reedholm");
+    let over_a_path: &Excused = &[(
+        "keep_gate",
+        "the keep's gate is drawn over its own courtyard; it is a gate, not a house",
+    )];
+    let far_door: &Excused = &[(
+        "lake_shrine",
+        "reached at dusk over the stepping stones, \
+         see reedholm_dusk_stones_wind_round_to_the_shrine_steps",
+    )];
+    let wrong = houses_off_the_paths(&art, &c, "reedholm", over_a_path, far_door);
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
