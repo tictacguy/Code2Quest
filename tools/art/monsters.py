@@ -465,41 +465,59 @@ def mossback(dy, act):
 
 # ---------- Barkstag: a stag of bark and root, antlers that are living branches ----------
 def barkstag(dy, act):
-    c = Canvas(32, 32)
+    """48x48: one of the strongest of the open world, so drawn a size up. A stag of bark and
+    root: leaf ears, glowing teal eyes, antlers that are living branches in leaf, moss and a
+    teal mushroom on its back, roots spreading from its hooves."""
+    c = Canvas(48, 48)
     BARK = ['u', 'U', 'n']
-    # legs
-    for lx in (11, 14, 18, 21):
-        c.line(lx, 22 + dy, lx, 30, 'u')
-        c.put(lx, 30, 'K')
-    # body
-    c.ellipse(16, 20 + dy, 8.5, 5, BARK, bias=-.05)
-    # bark furrows
-    for x in range(10, 23, 3):
-        c.line(x, 17 + dy, x + 1, 23 + dy, 'u')
-    # neck and head
-    hy = 11 + dy + (3 if act else 0)
-    c.ellipse(16, 15 + dy, 3.2, 4.5, BARK, bias=.05)
-    c.ellipse(16, hy, 3.6, 3.6, BARK, bias=.1)
-    c.ellipse(16, hy + 3, 2, 1.6, ['U', 'n', 'S'], bias=.1)
-    c.put(16, hy + 3, 'K')
+    LEAF = ['G', 'h', 'H']
+    hy = 19 + dy + (4 if act else 0)            # it lowers its head to charge
+    # hind legs, behind the body
+    for lx in (16, 31):
+        c.line(lx, 34 + dy, lx, 45, 'u', 2)
+        c.put(lx, 45, 'K'); c.put(lx + 1, 45, 'K')
+    # body, with bark furrows
+    c.ellipse(24, 32 + dy, 12.5, 7, BARK, bias=-.05)
+    for i, x in enumerate(range(15, 34, 4)):
+        for y in range(27 + dy, 38 + dy):
+            c.put(x + (1 if (y + i) % 5 < 2 else 0), y, 'u')
+    for x, y in ((19, 30), (28, 34), (32, 29)):  # knots
+        c.put(x, y + dy, 'K')
+    # front legs, splayed and planted, roots spreading from the hooves
+    for s, lx in ((-1, 20), (1, 27)):
+        c.line(lx, 36 + dy, lx, 45, 'U', 2)
+        c.line(lx + (1 if s < 0 else 0), 37 + dy, lx + (1 if s < 0 else 0), 44, 'n')
+        for x in (lx, lx + 1):
+            c.put(x, 45, 'K'); c.put(x, 46, 'K')
+        c.line(lx + 2 * s + (1 if s > 0 else 0), 46, lx + 4 * s + (1 if s > 0 else 0), 46, 'u')   # a root along the ground
+    # moss on the back and a teal mushroom
+    c.ellipse(17.5, 26.5 + dy, 4.5, 1.8, LEAF, bias=.2)
+    c.line(32, 25 + dy, 32, 27 + dy, '5')
+    c.rows(30, 23 + dy, ['.CTT.', 'CTTTT'])
+    # neck, head and muzzle
+    c.ellipse(24, 26 + dy, 4.5, 6, BARK, bias=.05)
+    for s in (-1, 1):                           # ears like leaves, behind the head
+        c.ellipse(24 + s * 7, hy - 2, 3.2, 1.5, LEAF, bias=.15)
+    c.ellipse(24, hy, 5.2, 5, BARK, bias=.1)
+    c.ellipse(24, hy + 5, 3, 2.4, ['U', 'n', 'S'], bias=.1)
+    c.put(23, hy + 6, 'K'); c.put(24, hy + 6, 'K')
     # glowing eyes
-    c.put(14, hy, 'T')
-    c.put(18, hy, 'T')
+    for ex in (20, 26):
+        c.rows(ex, hy - 1, ['CT', 'TT'])
     # antlers: branches with leaves
-    for side in (-1, 1):
-        x0, y0 = 16 + side * 2, hy - 3
-        x1, y1 = 16 + side * 8, hy - 9
-        if act:
-            x1, y1 = 16 + side * 10, hy - 6
-        c.line(x0, y0, x1, y1, 'U')
-        c.line((x0 + x1) / 2, (y0 + y1) / 2, (x0 + x1) / 2 - side * 1, y1 - 1, 'U')
-        c.line(x1, y1, x1 + side * 2, y1 - 1, 'U')
-        for (lx, ly) in ((x1, y1 - 1), ((x0 + x1) / 2 - side, y1 - 2), (x1 + side * 2, y1 - 2)):
-            c.ellipse(lx + .5, ly + .5, 1.6, 1.3, ['G', 'h', 'H'], bias=.2)
-    # moss and a teal mushroom on the back
-    c.ellipse(13, 16 + dy, 2.5, 1.2, ['G', 'h'], bias=.2)
-    c.put(21, 15 + dy, 'T')
-    c.put(21, 16 + dy, '5')
+    for s in (-1, 1):
+        x0, y0 = 24 + s * 3, hy - 4
+        if act:                                 # thrust forward and out
+            mid, end, tine, out = (24 + s * 9, hy - 7), (24 + s * 16, hy - 8), (24 + s * 11, hy - 13), (24 + s * 18, hy - 12)
+        else:
+            mid, end, tine, out = (24 + s * 7, hy - 9), (24 + s * 13, hy - 13), (24 + s * 6, hy - 15), (24 + s * 17, hy - 11)
+        c.line(x0, y0, mid[0], mid[1], 'U', 2)
+        c.line(mid[0], mid[1], end[0], end[1], 'U')
+        c.line(mid[0], mid[1], tine[0], tine[1], 'U')
+        c.line(end[0], end[1], out[0], out[1], 'U')
+        c.line(end[0], end[1], end[0] + s, end[1] - 3, 'U')
+        for lx, ly, r in ((tine[0], tine[1] - 1, 2.4), (end[0] + s, end[1] - 4, 2.6), (out[0] + s, out[1] - 1, 2.2)):
+            c.ellipse(lx + .5, ly + .5, r, r * .75, LEAF, bias=.2)
     return c
 
 
@@ -562,7 +580,7 @@ def sprites():
                                 'stiltwader: a marsh heron under a mantle of wings, facing the party; the neck uncoils to strike.')),
         (OPENWORLD, sprite_text('mossback', 32, 32, three(mossback),
                                 'mossback: a great tortoise whose shell is a mossy hillock.')),
-        (OPENWORLD, sprite_text('barkstag', 32, 32, three(inked(barkstag)),
+        (OPENWORLD, sprite_text('barkstag', 48, 48, three(inked(barkstag)),
                                 'barkstag: a stag of bark and root; its antlers are living branches.')),
         (OPENWORLD, sprite_text('stone_scribe', 32, 32, three(stone_scribe),
                                 'stone_scribe: the scribe statue come alive, an empty hood, rune light in its cracks;\n'
