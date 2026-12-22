@@ -6390,6 +6390,166 @@ layer = "object"
 shadow = false
 ground = "grass"
 
+[[tile]]
+id = "scarp_rock_sw2hh_low_a_sea"
+sprite = "scarp_rock_sw2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_b_sea"
+sprite = "scarp_rock_sw2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_a_sea"
+sprite = "scarp_rock_sw2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_b_sea"
+sprite = "scarp_rock_sw2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_a_sea"
+sprite = "scarp_rock_sw2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_b_sea"
+sprite = "scarp_rock_sw2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_a_sea"
+sprite = "scarp_rock_sw2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_b_sea"
+sprite = "scarp_rock_sw2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_a_sea"
+sprite = "scarp_rock_se2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_b_sea"
+sprite = "scarp_rock_se2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_a_sea"
+sprite = "scarp_rock_se2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_b_sea"
+sprite = "scarp_rock_se2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_a_sea"
+sprite = "scarp_rock_se2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_b_sea"
+sprite = "scarp_rock_se2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_a_sea"
+sprite = "scarp_rock_se2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_b_sea"
+sprite = "scarp_rock_se2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
 # The nomad merchants (tools/art/nomads.py). `ow_nomad_tent` is not written in any map: the engine
 # stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
 # `nomad_tent` is drawn whole and stood on its door cell like the boathouse, `block` on the other

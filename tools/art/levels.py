@@ -115,7 +115,7 @@ def place(heights, skin, tall=None, ground=None, stairs=None, curves=None):
                     p = p[:-4] + '_lip'                               # the rim's end turns into that edge's lip
             if p:
                 out[(x, y)] = sk + p
-    slopes(out, under, hh, curves or set())
+    slopes(out, under, hh, curves or set(), lambda x, y: base(x, min(y, H - 1)))
     for (x, y) in under:                                              # the shade a face casts
         if (x, y) in out:
             continue
@@ -131,14 +131,14 @@ def place(heights, skin, tall=None, ground=None, stairs=None, curves=None):
     return out
 
 
-def slopes(out, under, hh, curves):
+def slopes(out, under, hh, curves, base=lambda x, y: 'grass'):
     """On rock, a south edge that runs two cells before it drops a row draws as one gentle slope
     over the two (sw2*/se2*, its face under both), and one that drops straight for two rows
     before a step as one steep slope down the two (swv*/sev*), so a coast turns a little at a
     time. Each end of a slope bends to come in along what it meets (scarps.SLOPES): `h` a
     straight south edge, `v` a straight side, `d` a corner or another slope; the id says which,
     e.g. sw2hd. The level's cells beside the block where its rim spills over take its in_*
-    pieces. Only where the pieces are exactly the plain ones such a run gives: a run next to
+    pieces; a gentle slope's low cells over the sea take their _sea pieces, foam at the foot. Only where the pieces are exactly the plain ones such a run gives: a run next to
     stairs, another level or a lower level's edge keeps them, and only where the map asks for
     them: one of the slope's cells is in `curves` (as with stairs, the map's own pieces say so),
     so the rest of a coast keeps its corners."""
@@ -169,7 +169,8 @@ def slopes(out, under, hh, curves):
                 b = sk + f'{d}2{top}{end}_'
                 for (px, py), part in (((x, y), 'rim'), ((x1, y), 'in_rim'), ((x, y + 1), 'mid_a'),
                                        ((x1, y + 1), 'mid_b'), ((x, y + 2), 'low_a'), ((x1, y + 2), 'low_b')):
-                    out[(px, py)] = b + part
+                    sea = part.startswith('low') and base(px, py + 1) == 'water'
+                    out[(px, py)] = b + part + ('_sea' if sea else '')   # standing in the sea, with its foam
                 if end == 'd':
                     under.discard((x1, y + 3))
                 if end == 'd':                                        # the rim runs on into the next cell
