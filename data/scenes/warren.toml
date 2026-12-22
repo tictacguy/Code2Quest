@@ -48,7 +48,7 @@ speaker = "ilka"
 emote = "!"
 say = [[
   "Ilka. Thanks. I came down here for my mother's brooch. Skarrow had it.",
-  "You flattened Skarrow? Then the brooch is in his sacks, up in that throne room of his. Take me up there.",
+  "You flattened Skarrow? Then the brooch is in his sacks, down in that throne room of his. Take me down there.",
   "There's a crawlway behind this cell that comes out by the entrance. I just kicked the rubble loose. Saves time if we need to run. Which we might.",
 ]]
 choices = [
@@ -63,7 +63,7 @@ do = ["recruit:ilka", "trust:ilka:+0.2"]
 
 [scene.nodes.stubborn]
 speaker = "ilka"
-say = [["Home is where the brooch is. And the brooch is up there. I'm coming whether you like it or not."]]
+say = [["Home is where the brooch is. And the brooch is down there. I'm coming whether you like it or not."]]
 do = ["recruit:ilka"]
 
 [[scene]]
