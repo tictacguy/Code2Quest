@@ -5227,6 +5227,7 @@ glyph = "&"
 color = "stone-4"
 tall = true
 layer = "object"
+shadow = false
 
 [anim.rune_stone_a]
 night = ["n0", "n1"]
@@ -7234,6 +7235,7 @@ glyph = "!"
 color = "flame"
 tall = true
 layer = "object"
+shadow = false
 glow = 30
 
 [[tile]]
@@ -7245,6 +7247,7 @@ glyph = "h"
 color = "oak"
 tall = true
 layer = "object"
+shadow = false
 ground = "keep_dais_throne"
 
 [[tile]]
@@ -7327,6 +7330,7 @@ encounter = 0
 glyph = "="
 color = "oak"
 layer = "object"
+shadow = false
 
 [[tile]]
 id = "keep_bench_w_head"
@@ -7583,6 +7587,7 @@ encounter = 0
 glyph = "n"
 color = "oak"
 layer = "object"
+shadow = false
 
 [[tile]]
 id = "keep_dresser_side_s"
@@ -7644,4 +7649,278 @@ encounter = 0
 glyph = "I"
 color = "oak"
 tall = true
+layer = "object"
+
+# Colour for the keep: rugs, hangings, plants (tools/art/keep.py)
+
+[[tile]]
+id = "keep_runner_nw"
+sprite = "keep_runner_nw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_n"
+sprite = "keep_runner_n"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_ne"
+sprite = "keep_runner_ne"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_w"
+sprite = "keep_runner_w"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_c"
+sprite = "keep_runner_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_e"
+sprite = "keep_runner_e"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_sw"
+sprite = "keep_runner_sw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_s"
+sprite = "keep_runner_s"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_runner_se"
+sprite = "keep_runner_se"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_hearth_l"
+sprite = "keep_rug_hearth_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "gold"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_hearth_r"
+sprite = "keep_rug_hearth_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "gold"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_study_l"
+sprite = "keep_rug_study_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_study_r"
+sprite = "keep_rug_study_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "red"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_teal_nw"
+sprite = "keep_rug_teal_nw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "lagoon"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_teal_ne"
+sprite = "keep_rug_teal_ne"
+walk = true
+encounter = 0
+glyph = "_"
+color = "lagoon"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_teal_sw"
+sprite = "keep_rug_teal_sw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "lagoon"
+layer = "floor"
+
+[[tile]]
+id = "keep_rug_teal_se"
+sprite = "keep_rug_teal_se"
+walk = true
+encounter = 0
+glyph = "_"
+color = "lagoon"
+layer = "floor"
+
+[[tile]]
+id = "keep_standard_a"
+sprite = "keep_standard_a"
+walk = false
+encounter = 0
+glyph = "#"
+color = "red"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_standard_b"
+sprite = "keep_standard_b"
+walk = false
+encounter = 0
+glyph = "#"
+color = "lagoon"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_tapestry_l"
+sprite = "keep_tapestry_l"
+walk = false
+encounter = 0
+glyph = "#"
+color = "red"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_tapestry_c"
+sprite = "keep_tapestry_c"
+walk = false
+encounter = 0
+glyph = "#"
+color = "red"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_tapestry_r"
+sprite = "keep_tapestry_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "red"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_shields"
+sprite = "keep_shields"
+walk = false
+encounter = 0
+glyph = "#"
+color = "red"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_antlers"
+sprite = "keep_antlers"
+walk = false
+encounter = 0
+glyph = "#"
+color = "cream"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_lakemap_l"
+sprite = "keep_lakemap_l"
+walk = false
+encounter = 0
+glyph = "#"
+color = "cream"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_lakemap_r"
+sprite = "keep_lakemap_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "cream"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_plant_a"
+sprite = "keep_plant_a"
+walk = false
+encounter = 0
+glyph = "*"
+color = "leaf"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_plant_b"
+sprite = "keep_plant_b"
+walk = false
+encounter = 0
+glyph = "*"
+color = "leaf"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_table_mid_d"
+sprite = "keep_table_mid_d"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
 layer = "object"

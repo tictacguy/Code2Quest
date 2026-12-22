@@ -732,6 +732,9 @@ def keep_table(part, items=''):
     if items == 'c':
         rows_at(g, 4, 5, ['.yyy.', 'yYYYy', 'yYYYy', '.yyy.'])
         rows_at(g, 9, 11, ['33', '24'])
+    if items == 'd':                                                  # flowers in a clay jug
+        rows_at(g, 5, 3, ['.R.L.', 'RGRGL', '.GvG.', 'v.G.W', '..G..'])
+        rows_at(g, 6, 8, ['qqN', 'qqN', 'qNN'])
     g = ink(g)
     if part != 'head':
         for x in range(16):
@@ -1101,9 +1104,6 @@ def keep_bench_side(part):
         for x in range(0, 10):
             if bayer(x, 15) < 0.5 and g[15][x] == '.':
                 g[15][x] = 'K'
-    for y in range(16):                                                 # its shadow on the wall side, soft
-        if g[y][7] == '.' and y0 <= y <= y1 and bayer(7, y) < 0.5:
-            pass
     g = ink(g)
     g = flush_west(g, range(16))
     if part == 'n':
@@ -1157,6 +1157,282 @@ def keep_dresser_side(part):
 
 # ---- out ------------------------------------------------------------------------------------------
 
+# ---- colour: rugs, hangings, plants (Reedholm's teal, dark red and ochre) --------------------------
+
+def runner(col, row):
+    """The long red rug from the great door to the dais, three cells across, a floor: a dark edge,
+    a teal border with a running wave of pale stitches, an ochre line, then the red field woven
+    with short ochre dashes in a staggered lattice. Its ends are bound in bronze with a cream
+    fringe; the floor shows past the fringe and the edge. col w c e, row n m s; the middle rows
+    repeat every 16 pixels, so as many as needed go between the ends."""
+    g = grid(16, 16)
+    x0 = {'w': 0, 'c': 16, 'e': 32}[col]
+    for y in range(16):
+        for x in range(16):
+            X, Y = x0 + x, y
+            if row == 'n':
+                Y = y - 7                                               # the end band from row 7 up
+            if row == 's':
+                Y = 8 - y
+            d = min(X - 1, 46 - X)                                      # how far in from a side
+            e = 99 if row == 'm' else (y if row == 'n' else 15 - y) - 2  # how far in from the end
+            c = 'R'
+            sh = 4 if (y // 8) % 2 else 0
+            if y % 8 == 3 and (X - 6 + sh) % 8 in (0, 1):
+                c = 'Y'                                                 # the lattice of dashes
+            if y % 8 == 4 and (X - 6 + sh) % 8 in (0, 1):
+                c = 'y'
+            k = min(d, e)
+            if k == 3:
+                c = 'Y'                                                 # the ochre line
+            elif k in (1, 2):
+                c = 't'                                                 # the teal border
+                along = y if d <= e else X
+                if (d if d <= e else e) == 1 and along % 4 == 0 or (d if d <= e else e) == 2 and along % 4 == 2:
+                    c = 'T'                                             # its wave of stitches
+            elif k == 0:
+                c = 'r'                                                 # the edge
+            if d < 0:
+                c = '.'
+            if e < 0:                                                   # the end: binding and fringe
+                c = 'y' if e == -1 else ('w' if (X % 2 == 0 and d >= 0) else '.')
+                if e == -3 and X % 4:
+                    c = '.'
+            g[y][x] = c
+    return g
+
+
+def small_rug(field, fd, band, bd, w, h, fringe, motif=None):
+    """A small rug, a floor w x h pixels: an edge, a band of `band` with stitches of `bd`, the
+    field of `field` with a few `fd` threads, a cream fringe on the `fringe` ends ('we' or 'ns');
+    motif(g, x, y) may set the field's pixels."""
+    g = grid(w, h)
+    for y in range(h):
+        for x in range(w):
+            ex = x - 2 if 'w' in fringe else x - 1
+            ex2 = (w - 3 - x) if 'w' in fringe else (w - 2 - x)
+            ey = y - 2 if 'n' in fringe else y - 1
+            ey2 = (h - 3 - y) if 'n' in fringe else (h - 2 - y)
+            k = min(ex, ex2, ey, ey2)
+            if k < 0:
+                fr = (('w' in fringe and (ex < 0 or ex2 < 0) and 0 <= min(ey, ey2)) or
+                      ('n' in fringe and (ey < 0 or ey2 < 0) and 0 <= min(ex, ex2)))
+                edge_y = 'n' in fringe and (ey < 0 or ey2 < 0)
+                along = x if edge_y else y
+                c = '.'
+                if fr and along % 2 == 0:
+                    c = 'w' if min(ex, ex2, ey, ey2) == -1 else 'W'
+                g[y][x] = c
+                continue
+            c = field if (x * 3 + y * 5) % 9 else fd
+            if k == 0:
+                c = DARK.get(field, 'r')
+            elif k in (1, 2):
+                c = band if (x + y) % 4 else bd
+            elif k == 3:
+                c = bd
+            elif motif:
+                c = motif(x, y, c)
+            g[y][x] = c
+    return g
+
+
+DARK = {'Y': 'y', 't': 'a', 'r': 'u', 'R': 'r'}
+
+
+def rug_hearth():
+    """For a hearth: ochre wool with a dark red border, a cream fringe at the short ends."""
+    return small_rug('Y', 'y', 'r', 'R', 32, 16, 'we',
+                     lambda x, y, c: 'R' if y == 7 and 8 <= x <= 23 and x % 3 else c)
+
+
+def rug_teal():
+    """For the family's room, 32x32: teal wool with short ochre dashes in a staggered lattice, a
+    dark red band edged in ochre, a cream fringe north and south."""
+    def lattice(x, y, c):
+        sh = 4 if (y // 6) % 2 else 0
+        if y % 6 == 2 and (x + sh) % 8 in (0, 1):
+            return 'Y'
+        if y % 6 == 3 and (x + sh) % 8 in (0, 1):
+            return 'y'
+        return c
+    return small_rug('t', 't', 'R', 'Y', 32, 32, 'ns', lattice)
+
+
+def rug_study():
+    """For the study: dark red with a band of ochre and teal in turn, a teal stripe along the
+    middle, a cream fringe at the short ends."""
+    def stripe(x, y, c):
+        return 'T' if y == 8 and 7 <= x <= 24 else 't' if y in (7, 9) and 7 <= x <= 24 else c
+    g = small_rug('r', 'R', 'Y', 't', 32, 16, 'we', stripe)
+    for y in range(16):
+        for x in range(32):
+            if g[y][x] in 'Yt' and 2 < x < 29 and 0 < y < 15:
+                g[y][x] = 'Y' if (x // 2 + y // 2) % 2 else 't'
+    return g
+
+
+def standard(kind):
+    """A standard of Reedholm on a face: a rod with round knobs under the plate, the cloth in two
+    halves of colour with a pale border, its foot rounded, a gold tassel. a: red and ochre;
+    b: teal and red."""
+    left, right = ('R', 'Y') if kind == 'a' else ('t', 'R')
+    dl, dr = ('r', 'y') if kind == 'a' else ('a', 'r')
+    g = grid(16, 16)
+    rect(g, 2, 2, 13, 2, 'U'); put(g, 1, 2, 'n'); put(g, 14, 2, 'u')
+    for y in range(3, 14):
+        for x in range(3, 13):
+            if y >= 12 and (x - 3 < y - 11 or 12 - x < y - 11):
+                continue                                                # the rounded foot
+            c = left if x < 8 else right
+            if x == 12 or (y == 12 and x > 7):
+                c = dr if x >= 8 else dl                                # in shade
+            if x == 3 or y == 3:
+                c = 'f'                                                 # the pale border
+            g[y][x] = c
+    put(g, 7, 14, 'Y'); put(g, 8, 14, 'y'); put(g, 7, 15, 'L')          # the tassel
+    return ink(g)
+
+
+def tapestry():
+    """A hanging three cells wide on a face: a rod, a dark red border edged in ochre, and inside
+    the lake: a pale sky, a far green shore, teal water with pale ripples, a boat with a cream
+    sail in the middle, reeds at both ends; a fringe at its foot."""
+    W = 48
+    g = grid(W, 16)
+    rect(g, 1, 1, W - 2, 1, 'U'); put(g, 0, 1, 'n'); put(g, W - 1, 1, 'u')
+    for y in range(2, 15):
+        for x in range(2, W - 2):
+            b = min(x - 2, W - 3 - x, y - 2, 14 - y)
+            if b == 0:
+                c = 'r'
+            elif b == 1:
+                c = 'Y'
+            elif y <= 6:
+                c = 'C' if y <= 4 else 'c'
+            elif y == 7:
+                c = 'G' if math.sin(x / 5.0) > -0.3 else 'c'            # the far shore
+            else:
+                c = 't' if y > 9 else 'a'
+                if y in (10, 12) and (x + y * 3) % 7 == 0:
+                    c = 'D'
+            g[y][x] = c
+    rows_at(g, 20, 4, ['...W....', '...WW...', '...WWW..', '...W....', 'UUUUUUU.', '.uuuuu..'])   # the boat
+    for x0 in (4, 6, 41, 43):                                           # reeds
+        for y in range(7, 13):
+            put(g, x0, y, 'G' if y > 8 else 'h')
+        put(g, x0, 6, 'U')
+    for x in range(2, W - 2):
+        g[15][x] = 'r' if x % 2 else '.'                                # the fringe
+    return ink(g)
+
+
+def shields():
+    """Three shields on an oak rail on a face, each painted in Reedholm's colours: a heater
+    shape, lit on its west edge, a rim and a band across."""
+    g = grid(16, 16)
+    rect(g, 0, 3, 15, 3, 'U'); rect(g, 0, 4, 15, 4, 'u')
+    for x0, body, band in ((1, 'R', 'Y'), (6, 't', 'f'), (11, 'Y', 'r')):
+        rows = ['44444', '4bbb4', '4ccc4', '4bbb4', '4bbb4', '.4b4.', '..4..']
+        for dy, r in enumerate(rows):
+            for dx, ch in enumerate(r):
+                c = {'4': '3', 'b': body, 'c': band}.get(ch, '.')
+                if ch == '4' and dx == 0:
+                    c = '4'
+                put(g, x0 + dx, 5 + dy, c)
+    return ink(g)
+
+
+def antlers():
+    """A stag's antlers on a round oak plaque on a face: two beams curving up and out, three
+    tines each, in pale bone, lit on the west."""
+    g = grid(16, 16)
+    rows_at(g, 5, 8, ['.UUUU.', 'UnUUUu', 'UUUUUu', '.uuuu.'])           # the plaque
+    rows_at(g, 6, 7, ['ff', ])
+    for side in (-1, 1):
+        cx = 7.5 + side * 1.5
+        pts = [(0, 7), (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (5, 1)]  # the beam, from the skull
+        for dx, y in pts:
+            put(g, int(cx + side * dx), y, 'f' if side < 0 else 'e')
+        for bx, by in ((2, 5), (4, 3)):                                 # tines, up and in
+            put(g, int(cx + side * (bx - 1)), by - 1, 'E')
+            put(g, int(cx + side * (bx - 1)), by - 2, 'f' if side < 0 else 'e')
+    return ink(g)
+
+
+LAKE = ['....aaaa.Aaaa.......',                                     # drawn by hand: bays and
+        '..aaAAAAaAAAAaa.....',                                     # inlets, so it reads as a
+        '.aAAddddAAAddAAa....',                                     # shore and not a shape
+        'aAAdddddddddddAAa...',
+        'aAddddddhhdddddAa...',
+        'aAAddddddddddAAa....',
+        '.aAAdddAAAAAAAa.....',
+        '..aAAAa.aaAAAa......',
+        '...aaa....aaa.......']
+
+
+def lake_map():
+    """The map of the lake for the study, two cells: a parchment between two rods; the lake with
+    its bays and inlets, the shore inked, a river coming down from the north into it, an island,
+    hills to the north-east, Reedholm a small red house mark on the south-west shore."""
+    W = 32
+    g = grid(W, 16)
+    rect(g, 1, 2, W - 2, 2, 'U'); rect(g, 1, 14, W - 2, 14, 'u')        # the rods
+    for y in range(3, 14):
+        for x in range(2, W - 2):
+            g[y][x] = 'f' if (x + y * 2) % 13 else 'E'
+    for dy, row in enumerate(LAKE):
+        for dx, c in enumerate(row):
+            if c != '.':
+                g[4 + dy][5 + dx] = c
+    put(g, 14, 3, 'A')                                                  # the river from the north
+    for x, y in ((24, 5), (27, 5), (25, 8)):                            # hills to the north-east
+        rows_at(g, x, y, ['.h.', 'GGG'])
+    rows_at(g, 4, 11, ['.R.', 'RRr'])                                   # Reedholm, a house mark
+    return ink(g)
+
+
+def plant(kind):
+    """A plant in a pot, 16x24. a: a bay tree clipped round in a stone urn. b: a shrub in
+    flower, violet and pink, in a teal glazed pot."""
+    g = grid(16, 24)
+    if kind == 'a':
+        for y in range(1, 15):                                          # the crown
+            for x in range(1, 15):
+                r = math.hypot((x - 7.5) / 6.5, (y - 7.5) / 6.5) + 0.1 * math.sin(x * 1.7 + y)
+                if r < 1:
+                    lit_ = (x - 7.5) + (y - 7.5) < -3
+                    c = 'h' if lit_ else 'G' if r < 0.8 or (x + y) % 3 else 'g'
+                    if (x * 5 + y * 3) % 7 == 0:
+                        c = 'H' if lit_ else 'h'
+                    if x > 10 and y > 8:
+                        c = 'g'
+                    g[y][x] = c
+        for y in range(14, 17):
+            put(g, 7, y, 'U'); put(g, 8, y, 'u')                        # the stem
+        rows_at(g, 3, 16, ['4444444444', '.43333332.', '.43333332.', '..433332..', '..433332..',
+                           '..433332..', '.44333322.', '.22222222.'])    # the urn
+    else:                                                               # a flowering shrub
+        for y in range(2, 16):
+            for x in range(2, 14):
+                r = math.hypot((x - 7.5) / 5.8, (y - 8.5) / 6.5) + 0.12 * math.sin(x * 2.1 + y * 1.3)
+                if r < 1:
+                    lit_ = (x - 7.5) + (y - 8.5) < -3
+                    c = 'G' if (x + y) % 4 else 'g'
+                    if lit_:
+                        c = 'h'
+                    if x > 10 and y > 9:
+                        c = 'g'
+                    if (x * 7 + y * 5) % 9 == 0 and r < 0.85:
+                        c = 'v' if (x + y) % 2 else '6'                 # blossoms
+                    g[y][x] = c
+        for y in range(15, 17):
+            put(g, 7, y, 'U'); put(g, 8, y, 'u')
+        rows_at(g, 3, 16, ['TTTTTTTTTT', '.tTttttta.', '.tTttttta.', '.tTttttta.', '..tTttta..',
+                           '..tTttta..', '..aaaaaa..'])                  # the glazed pot
+    return ink(g)
+
+
 def sprites():
     def one(name, frames, what, w=16, h=16):
         return (OUT, sprite_text(name, w, h, frames, what + ' From tools/art/keep.py.'))
@@ -1199,7 +1475,7 @@ def sprites():
     for part in 'lcr':
         out.append(one(f'keep_dais_{part}', [('base', keep_dais(part))], f'The low dais of boards, its {part} part.'))
     out.append(one('keep_dais_throne', [('base', keep_dais('c', shade=True))], "The dais's middle under the throne, the chair's soft shadow on it."))
-    for part, items in (('head', ''), ('mid', ''), ('mid', 'b'), ('mid', 'c'), ('foot', '')):
+    for part, items in (('head', ''), ('mid', ''), ('mid', 'b'), ('mid', 'c'), ('mid', 'd'), ('foot', '')):
         nm = f'keep_table_{part}' + (f'_{items}' if items else '')
         out.append(one(nm, [('base', keep_table(part, items))], f'The long table, north-south: its {part}.'))
     for sd in 'we':
@@ -1227,4 +1503,32 @@ def sprites():
     for part in 'ns':
         out.append(one(f'keep_bench_side_{part}', [('base', keep_bench_side(part))], f'A long bench against the west wall, its {part} part.'))
         out.append(one(f'keep_dresser_side_{part}', [('base', keep_dresser_side(part))], f'A dresser against the west wall, its {part} part.'))
+    for row in 'nms':                                                   # the long red rug
+        for col in 'wce':
+            nm = 'keep_runner_' + {'n': 'n', 'm': '', 's': 's'}[row] + {'w': 'w', 'c': '', 'e': 'e'}[col]
+            if nm == 'keep_runner_':
+                nm = 'keep_runner_c'
+            out.append(one(nm, [('base', runner(col, row))], 'The long red rug from the door to the dais.'))
+    for name, fn, w, h, what in (('keep_rug_hearth', rug_hearth, 32, 16, 'An ochre rug for a hearth.'),
+                                 ('keep_rug_study', rug_study, 32, 16, 'A dark red rug for the study.')):
+        g = fn()
+        for i, part in enumerate('lr'):
+            out.append(one(f'{name}_{part}', [('base', [r[i * 16:i * 16 + 16] for r in g])], what))
+    g = rug_teal()
+    for j, rp in enumerate('ns'):
+        for i, cp in enumerate('we'):
+            out.append(one(f'keep_rug_teal_{rp}{cp}', [('base', [r[i * 16:i * 16 + 16] for r in g[j * 16:j * 16 + 16]])],
+                           "A teal rug for the family's room."))
+    for kind in 'ab':
+        out.append(one(f'keep_standard_{kind}', [('base', standard(kind))], "A standard of Reedholm on a face."))
+    g = tapestry()
+    for i, part in enumerate('lcr'):
+        out.append(one(f'keep_tapestry_{part}', [('base', [r[i * 16:i * 16 + 16] for r in g])], 'A hanging of the lake, three cells.'))
+    out.append(one('keep_shields', [('base', shields())], 'Three painted shields on a rail, on a face.'))
+    out.append(one('keep_antlers', [('base', antlers())], "A stag's antlers on an oak plaque, on a face."))
+    g = lake_map()
+    for i, part in enumerate('lr'):
+        out.append(one(f'keep_lakemap_{part}', [('base', [r[i * 16:i * 16 + 16] for r in g])], 'The map of the lake, on a face.'))
+    for kind in 'ab':
+        out.append(one(f'keep_plant_{kind}', [('base', plant(kind))], 'A plant in a pot.', h=24))
     return out
