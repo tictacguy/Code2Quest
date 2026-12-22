@@ -1,0 +1,12 @@
+# Italiano, sopra data/maps/reedholm.toml. Solo id e testi: il resto viene dal file inglese.
+id = "reedholm"
+name = "Reedholm"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = [
+  "Un palo piantato a fondo nella riva, con la vernice consumata da anni d'acqua. Ci sono dipinte tre tacche, una sopra l'altra.",
+  "Quella in alto dice 'Anno della Piena', e oggi l'acqua arriva proprio lì. Quella più in basso dice 'Anno della Lunga Secca'.",
+  "Due tacche sotto la prima, in un oro quasi sparito: 'La Quiete del Re'.",
+]
+

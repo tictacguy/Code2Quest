@@ -1,0 +1,402 @@
+# Reedholm, the town on the lake north-east of the Vale, and its king's keep. A town of fishers
+# and boat-builders: a crooked square with the fish market, two pools inside the town joined by
+# a canal that runs out to the lake, homes on the shore and out over the water on piers, and
+# the keep on its islet to the north-east, reached by a long pier with a bend in it. Three
+# sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C at the
+# keep's landing. Far out stands the islet of the drowned shrine.
+#
+# A stand-in, drawn with the tiles there are today: Thornwick's buildings stand in for the stilt
+# houses, the shops and the keep (the Warmwell's front for the keep's hall), until the town's
+# own tiles come (ART-2); a rune stone stands in for the shrine's altar until the shrine has its
+# room. The grid and the lake's levels at the end come from a generator: edit the shape there,
+# not cell by cell.
+#
+# The lake (see data/npcs/reedholm.toml, Tobb): the lake stands at the flood mark. Opening A
+# or C takes it down a mark, B sends it up a mark. A and C with B shut give the King's Still,
+# two marks down: the old quay comes up under the keep, and at dusk stones come up along the
+# keep's reflection, out to the shrine.
+
+id = "reedholm"
+name = "Reedholm"
+kind = "town"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "vale", pos = [219, 68] }
+
+grid = '''
+................s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...........Y.....;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......XXX..Y.....s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......XhX.........;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
+..-----.-...Y.......s~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
+..---------.........s~===~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
+......--------.....s~b~~~~~~~~~~~~~~~~~~~~~~~s............;~~~~~
+.......;;..-----.;;oB~XXX~~~~~~~~~~~~~~~~~~~~s............s~~~~~
+......ooo.....--=oooB~XhX~~~~~~~~~~~~~~~~~~~~;..XXXXXXXXXXX;~~~~
+...;oooooo..;ooo==o..s~-===~~~~~~~~~~~~~~~~~~s..XXXXXXXXXXXs~~~~
+....oooooooooooo;--...s~XXX~~~~~~~~~~~~~~~~~~s..XXXXXXXXXXXs~~~~
+....ooooooooo;.;..---..sXpX~~~~~~~~~~~~~~~~~~s..XXXXXKXXXXXY;~~~
+..Y..oooooo;..XXXXXXXL...-s~~~~~~~~~~d========.......-......s~~~
+.....oooooo;..XXXXXXX-...r.s~~~~~~~~~H~~~~~~~~~...L.....L..s~~~~
+.......oooo...XXXPXXX-.....--========d~~~~~~~~Zs..........f~~~~~
+.........oo;.....-:::-...----~~~~~~~~~~~~~~~~~~~s........s~~~~~~
+.........oo....::::::::q----k~~~~~~~~~~~~~~~~~~~~sss;s;;;~~~~~~~
+.n.......ooo;.::::::::::--...s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..,....Y..oo..::::::::::-.....;S~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..........oo.:::::::::::.......s~===~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXXXX...oo.::::::::::.XXXXXXX.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXlXX...oo..:::::::::.XXXXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+....-.....oooq.::::::::-XXXFXXX...;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..........;oo;..::::..------.......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....XXXXX.oo.....--.....----....w..s~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....XXcXX;oo.....--........--XXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......-...ooo....--....Y....-XXCXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
+...........ooo...--..........----;...s~~~~~~~~~~~~~~~~~~ss~~~~~~
+......n.;oooooo..--..;;;;;;;;---=ooooA~~~~~~~~~~~~~~~~~;ssQ~~~~~
+........;ooooooo.--.;ooooooooooooooooA~~~~~~~~~~~~~~~~sQsRss~~~~
+...Y,....oooooooHHHooooooooooooo;.....;~b~~~~~~~~~~~~~;ssss~~~~~
+........;ooooo.oHH=oXXXXX;;..;.;....Y..s~~~~~~~~~~~~~~~ssQ~~~~~~
+.........;.oo;.-----XXtXX........Y......s~~~~~~~~~~~~~~~~~~~~~~~
+..XXXXXXXXX...---.-----.......f....b.....s~~~~~~~~~~~~~~~~~~~~~~
+..XXXXXXXXX..---....----.............Y....XXXXXXX~~~~~~~~~~~~~~~
+..XXXXXXXXX.---......-------........Y.YY..XXXXXXX~~~~~~~~~~~~~~~
+..XXXXTXXXX---.........------------.......XXXXXXX~~~~~~~~~~~~~~~
+......-.-----.....Y.......XXXXX-----------XXXOXXX~~~~~~~~~~~~~~~
+...rk..----f.........Y....XXlXX....-----------..s~~~~~~~~~~~~~~~
+......---......n............-.............----...===~~~~~~~~~~~~
+....----..XXX...Y.n...................nY..........s~~~~~~~~~~~~~
+...----...XpX..Y......,.....................,......s~~~~~~~~~~~~
+..---...Y..-....n.....Y....n.Y......Y...Y........Y..s~~~~~~~~~~~
+.---.................................................s~~~~~~~~~~
+'''
+
+[legend]
+"." = "grass"
+"," = "grass_flowers"
+"s" = "sand"
+";" = "reeds"
+"~" = "water"
+"o" = "pond"
+":" = "cobble"
+"-" = "path"
+"=" = "bridge_h"
+"H" = "bridge_v"
+"d" = "dock"
+"X" = "block"
+"T" = "tavern"
+"P" = "shop"
+"F" = "forge"
+"O" = "boathouse"
+"K" = "warmwell"
+"C" = "cottage_slate"
+"c" = "cottage_thatch"
+"t" = "cottage_tile"
+"h" = "home_tall"
+"p" = "home_porch"
+"l" = "home_long"
+"A" = "sluice_closed"
+"B" = "sluice_closed"
+"Z" = "sluice_closed"
+"L" = "lamp"
+"u" = "fountain"
+"q" = "bench"
+"r" = "barrel"
+"k" = "crate"
+"f" = "flowerbed"
+"w" = "washing"
+"b" = "boat"
+"Y" = "tree"
+"n" = "pine"
+"Q" = "beach_rock"
+"R" = "rune_stone_a"
+"S" = "dock_rope"
+
+# Who stands where by day. Their nights indoors come with the interiors. The princess, her
+# captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
+# that they keep to the keep's courtyard.
+[[npcs]]
+npc = "ysmay"
+at = [52, 13]
+when = ["flag:met_ysmay"]
+
+[[npcs]]
+npc = "rennick"
+at = [49, 12]
+when = ["flag:met_ysmay"]
+
+[[npcs]]
+npc = "keep_guard_a"
+at = [47, 13]
+when = ["flag:met_ysmay"]
+facing = "left"
+
+[[npcs]]
+npc = "keep_guard_b"
+at = [55, 13]
+when = ["flag:met_ysmay"]
+
+[[npcs]]
+npc = "tobb"
+at = [36, 26]
+
+[[npcs]]
+npc = "wenna"
+at = [18, 16]
+
+[[npcs]]
+npc = "halvard"
+at = [28, 23]
+
+[[npcs]]
+npc = "corla"
+at = [44, 39]
+
+[[npcs]]
+npc = "pim"
+at = [5, 37]
+
+[[npcs]]
+npc = "dagny"
+at = [34, 19]
+
+[[npcs]]
+npc = "odo"
+at = [23, 5]
+
+[[npcs]]
+npc = "lise"
+at = [40, 34]
+
+[[npcs]]
+npc = "nib"
+at = [20, 19]
+wander = 2
+
+[[npcs]]
+npc = "ree"
+at = [16, 21]
+wander = 2
+
+[[npcs]]
+npc = "aldous"
+at = [12, 7]
+
+# The three marks on the post by the fish pier.
+[[signs]]
+at = [31, 18]
+text = [
+  "A post driven deep into the shore, its paint worn by years of water. Three marks are painted on it, one above the other.",
+  "The top one reads 'Year of the Flood', and today's water laps right at it. The lowest reads 'Year of the Long Dry'.",
+  "Two marks below the top, in gold that has nearly gone: 'The King's Still'.",
+]
+
+# The sluices show open or shut as Tobb sets them (his levers are a talk with him, for now;
+# they move into his house with the interiors).
+[[patches]]
+at = [37, 28]
+tile = "sluice_open"
+when = ["flag:sluice_a"]
+
+[[patches]]
+at = [37, 29]
+tile = "sluice_open"
+when = ["flag:sluice_a"]
+
+[[patches]]
+at = [20, 7]
+tile = "sluice_open"
+when = ["flag:sluice_b"]
+
+[[patches]]
+at = [20, 8]
+tile = "sluice_open"
+when = ["flag:sluice_b"]
+
+[[patches]]
+at = [46, 14]
+tile = "sluice_open"
+when = ["flag:sluice_c"]
+
+# A few steps in from the shore path the princess comes to meet the party: every way on from
+# where the party arrives crosses this line, seven steps out.
+[[triggers]]
+id = "ysmay_meets"
+at = [[1, 36], [0, 37], [4, 37], [5, 38], [6, 39], [7, 40], [8, 41], [9, 42], [8, 43]]
+when = ["!flag:met_ysmay"]
+scene = "reedholm_arrival"
+
+# The end of the old quay, with the lake at the King's Still: the plaque, and a seat to wait
+# for dusk on.
+[[triggers]]
+id = "old_quay"
+at = [[55, 19]]
+when = ["flag:lake_kings_still", "!time:dusk", "!flag:mirrorwake_found"]
+scene = "reedholm_old_quay"
+repeat = true
+
+# The altar on the shrine's islet. A wrong rune keeps it shut until the next dusk.
+[[triggers]]
+id = "altar"
+at = [[58, 29], [56, 29], [57, 30], [57, 28]]
+when = ["!flag:reedholm_altar_wet", "!flag:mirrorwake_found"]
+scene = "reedholm_altar"
+repeat = true
+
+# Out on the islet when dusk is over: the stones are gone. Wait for the next dusk, or swim.
+[[triggers]]
+id = "shrine_stranded"
+at = [[52, 29], [52, 30], [53, 28], [53, 29], [53, 30], [53, 31], [54, 27], [54, 28], [54, 29], [54, 30], [54, 31], [54, 32], [55, 26], [55, 27], [55, 28], [55, 30], [55, 31], [55, 32], [55, 33], [56, 25], [56, 26], [56, 27], [56, 28], [56, 30], [56, 31], [56, 32], [56, 33], [57, 25], [57, 26], [57, 27], [57, 32], [57, 33], [58, 26], [58, 27], [58, 30], [58, 31], [58, 32], [59, 27], [59, 28], [59, 29], [59, 30], [59, 31], [60, 28], [60, 29], [60, 30], [61, 29]]
+when = ["!time:dusk"]
+scene = "reedholm_stranded"
+repeat = true
+
+# --- The lake's levels (patch sets, written by the generator) --------------------------------
+
+# One mark down (A or C alone, or all three): a strip of shore comes out, and under the
+# keep the top of the old quay shows.
+[[patch_sets]]
+id = "lake_one_mark"
+when = ["flag:lake_one_mark"]
+at = [17, 0]
+legend = { "s" = "sand", "g" = "dock_old_gap" }
+grid = '''
+s
+ s
+  s                              sss
+   s                          sss   ss
+    s                       ss        sss
+    s                      s             s
+   s sss                   s              s
+    s   s                  s              s
+    s   s                  s               s
+     s                     s               s
+      s   s                s               s
+          s                s                s
+          s                                 s
+           s                 s             s
+                            s             s
+            s                ss          s
+            s                  s        s
+             ss                 ssssssss
+               s                      g
+               s
+                s
+                 s
+                  s
+                   s
+                    s
+                     s
+                     s                 ss
+                     s                s  s
+                     s               s    s
+                     s              s      s
+                      s             s     s
+                       s             s   s
+                        s             sss
+                         sssssss
+                                s
+                                s
+                                s
+                                s
+                                s
+
+                                  s
+                                   s
+                                    s
+                                     s
+'''
+
+# The King's Still, two marks down (A and C open, B shut): more shore, and the old quay.
+[[patch_sets]]
+id = "lake_kings_still"
+when = ["flag:lake_kings_still"]
+at = [17, 0]
+legend = { "s" = "sand", "q" = "dock_old", "e" = "dock_old_end" }
+grid = '''
+ss
+ ss                              sss
+  ss                          ssssssss
+   ss                       sssss   sssss
+    ss                     sss        ssss
+    s                     ss             ss
+   s ssss                 ss              ss
+    s   ss                ss              ss
+    s   ss                ss               ss
+     s    s               ss               ss
+      s   ss              ss               ss
+          ss              ss                ss
+          ss                                ss
+           ss               ss             ss
+                           ss             ss
+            ss              sss          ss
+            sss              sss        ss
+             sss               sssssssqss
+               ss               ssssssqs
+               s                      e
+                ss
+                 ss
+                  ss
+                   ss
+                    ss
+                     ss                ss
+                     ss               ssss
+                     ss              ss  ss
+                     ss             ss    ss
+                     ss            ss      ss
+                      s            ss     ss
+                       ss           ss   ss
+                        ssssssss     sssss
+                         ssssssss     sss
+                                ss
+                                ss
+                                ss
+                                ss
+                                ss
+
+                                  ss
+                                   ss
+                                    ss
+                                     ss
+'''
+
+# B alone sends the lake up a mark: the low end of the square floods until the next dawn.
+[[patch_sets]]
+id = "square_flooded"
+when = ["flag:reedholm_square_flooded"]
+at = [13, 19]
+legend = { "f" = "ford" }
+grid = '''
+fffffffffff
+ffffffffff
+ fffffffff
+  ffffffff
+   ffff
+'''
+
+# At dusk the keep's reflection lies across the lake, and stones come up along it...
+[[patch_sets]]
+id = "dusk_stones"
+when = ["time:dusk"]
+at = [55, 20]
+legend = { "f" = "ford" }
+grid = '''
+f
+ff
+ f
+ f
+ f
+'''
+
+# ...but only with the lake at the King's Still: higher, they stay under (last set wins).
+[[patch_sets]]
+id = "dusk_stones_sunk"
+when = ["!flag:lake_kings_still"]
+at = [55, 20]
+legend = { "~" = "water" }
+grid = '''
+~
+~~
+ ~
+ ~
+ ~
+'''

@@ -1,0 +1,149 @@
+# Scenes in Reedholm. In scenes a node without `speaker` is narration.
+
+# A few steps in from the shore path (data/maps/reedholm.toml, trigger ysmay_meets) the
+# princess comes up from the lake shore to meet the party, with Captain Rennick and two guards
+# at her back (ENGINE's walking scene). What the party answers sets how she, Rennick and the
+# town treat them from then on. No line here counts the days since the green light: the party
+# may come early or very late.
+[[scene]]
+id = "reedholm_arrival"
+start = "arrive"
+
+[scene.nodes.arrive]
+do = [
+  "appear:ysmay:14:43",
+  "appear:rennick:14:43",
+  "appear:keep_guard_a:14:43",
+  "appear:keep_guard_b:14:43",
+  "walk:ysmay:front:2",
+  "walk:rennick:front:2:1",
+  "walk:keep_guard_a:front:3:-1",
+  "walk:keep_guard_b:front:3:1",
+]
+go = "halt"
+
+[scene.nodes.halt]
+speaker = "rennick"
+emote = "!"
+say = [["Halt. Strangers, with the keep in mourning?"]]
+go = "ysmay"
+
+[scene.nodes.ysmay]
+speaker = "ysmay"
+say = [[
+  "Enough, Rennick. Look at them. They came along the shore path, not by boat. Nobody uses that path any more.",
+  "I am Ysmay. On the night of the green light, it came down on the keep, and in the morning my father was dead. There was not a mark on him.",
+  "You have the look of someone who has seen that light before.",
+]]
+choices = [
+  { text = "I have. It took my whole family.", go = "shared" },
+  { text = "Only from far away.", go = "guarded" },
+  { text = "We're only passing through.", go = "stranger" },
+]
+
+[scene.nodes.shared]
+speaker = "ysmay"
+say = [[
+  "Then we have both lost to it.",
+  "Rennick, these are my guests. Come up to the keep when you can. I would like to hear everything, when you are ready to tell it.",
+]]
+do = ["set:met_ysmay", "set:ysmay_trust", "remember:ysmay:shared_loss", "codex:reedholm"]
+
+[scene.nodes.guarded]
+speaker = "ysmay"
+say = [[
+  "Far away is closer than most of us got.",
+  "Stay a while, then. If you can be of use to Reedholm, I will know you better for it.",
+]]
+do = ["set:met_ysmay", "set:ysmay_guarded", "remember:ysmay:guarded", "codex:reedholm"]
+
+[scene.nodes.stranger]
+speaker = "rennick"
+say = [["Then pass quietly."]]
+go = "stranger_b"
+
+[scene.nodes.stranger_b]
+speaker = "ysmay"
+say = [["Rennick. Reedholm is open to travellers. It always was. Be welcome, and be careful."]]
+do = ["set:met_ysmay", "set:ysmay_stranger", "remember:ysmay:stranger", "codex:reedholm"]
+
+# The end of the old quay, with the lake at the King's Still and the light not yet going. The
+# plaque is the clue; the seat is a way to wait for dusk (the stones are only up at dusk).
+[[scene]]
+id = "reedholm_old_quay"
+start = "plaque"
+
+[scene.nodes.plaque]
+say = [[
+  "At the end of the old quay a bronze plaque is set into the stone, green from the years under water.",
+  "'Walk where the keep walks on the water.'",
+]]
+choices = [
+  { text = "Sit on the quay and wait for dusk.", go = "wait" },
+  { text = "Not now.", go = "leave" },
+]
+
+[scene.nodes.wait]
+say = [["You sit with your boots over the water. The sun goes down behind the town, and the keep's reflection stretches out across the lake, towards the island."]]
+do = ["wait:dusk"]
+
+[scene.nodes.leave]
+say = [["You leave the plaque to the gulls."]]
+
+# The altar on the shrine's island. AQUA is the trap: the lake holds water, but the king's own
+# line under the riddle says the answer is not what the lake is but what it keeps. Old Aldous,
+# Ysmay and the king's book say what that is: the lives of the drowned village (VITA).
+[[scene]]
+id = "reedholm_altar"
+start = "altar"
+
+[scene.nodes.altar]
+say = [[
+  "A ring of old stones, and in the middle a low altar with three hollows cut into it. Words run round its rim: 'Name what the lake keeps.'",
+  "Under them, smaller, in a hurried hand that is not the mason's: 'Not what it is. What it keeps.'",
+]]
+choices = [
+  { text = "Trace AQUA.", go = "wrong" },
+  { text = "Trace TERRA.", go = "wrong" },
+  { text = "Trace VITA.", go = "right" },
+  { text = "Trace UMBRA.", go = "wrong" },
+  { text = "Step back.", go = "leave" },
+]
+
+[scene.nodes.wrong]
+say = [[
+  "The rune glows in the hollows, and then the water comes. It wells up between the stones, cold and fast, over your knees, over your waist...",
+  "...and you are sitting on the old quay, soaked to the skin, with the plaque at your back. The altar will not answer again until another dusk.",
+]]
+do = ["set:reedholm_altar_wet:12h", "warp:reedholm:55:18"]
+
+[scene.nodes.right]
+say = [[
+  "VITA glows in all three hollows at once, and the water round the island goes as still as glass.",
+  "The top of the altar lifts like a lid. Inside, wrapped in oilcloth, lies a spear of pale wood with a blade that is still wet.",
+  "Under it, a note in the same hurried hand: 'For whoever understands what the lake keeps. B.'",
+]]
+do = ["give:mirrorwake", "set:mirrorwake_found", "codex:reedholm_shrine"]
+
+[scene.nodes.leave]
+say = [["You step back from the altar."]]
+
+# Still on the island when dusk is over: the stones have gone under.
+[[scene]]
+id = "reedholm_stranded"
+start = "dark"
+
+[scene.nodes.dark]
+say = [["The light has gone, and the stones with it. Dark water lies between the island and the quay."]]
+choices = [
+  { text = "Wait here for the next dusk.", go = "wait" },
+  { text = "Swim back to the quay.", go = "swim" },
+]
+
+[scene.nodes.wait]
+say = [["You sit with your back to the old stones and wait. The island is very quiet."]]
+do = ["wait:dusk"]
+
+[scene.nodes.swim]
+say = [["You wade in, then swim. The water is colder than it looks, and the keep watches you all the way."]]
+do = ["warp:reedholm:55:18"]

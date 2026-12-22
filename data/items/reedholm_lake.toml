@@ -1,0 +1,22 @@
+# Reedholm's lake mystery (data/npcs/reedholm.toml, data/scenes/reedholm.toml): the king's
+# ledger, which gives the sluices' sums, and the spear the king left in the drowned shrine.
+# The town's shops and their goods are in data/items/reedholm.toml.
+
+[[item]]
+id = "sluice_ledger"
+name = "King Bertil's Ledger"
+kind = "key"
+description = "The king's ledger of the lake, in his own hand. Every year starts with the water at the flood mark. 'A open: one mark down.' 'A and B open: the lake held.' 'B and C open: the lake held.' 'The King's Still: two marks down. Open: A, ...' The rest is under a blot of ink."
+
+[[item]]
+id = "mirrorwake"
+name = "Mirrorwake"
+kind = "weapon"
+description = "A spear of pale lake-ash with a blade that never dries. Hold it still and it shows the sky."
+price = 1000
+slot = "weapon"
+class = "spear"
+attack = 18
+accuracy = 0.05
+element = "water"
+ward = ["blind"]

@@ -1,0 +1,117 @@
+# Italiano, sopra data/scenes/reedholm.toml. Solo id e testi: il resto viene dal file inglese.
+[[scene]]
+id = "reedholm_arrival"
+
+[scene.nodes.halt]
+say = [["Alt. Degli stranieri, con la rocca in lutto?"]]
+
+[scene.nodes.ysmay]
+say = [
+  [
+    "Basta, Rennick. Guardali. Sono venuti dal sentiero della riva, non in barca. Quel sentiero non lo usa più nessuno.",
+    "Sono Ysmay. La notte del fascio verde la luce è scesa sulla rocca, e al mattino mio padre era morto. Non aveva un segno addosso.",
+    "Hai l'aria di chi quella luce l'ha già vista.",
+  ],
+]
+choices = [
+  { text = "L'ho vista. Si è presa tutta la mia famiglia." },
+  { text = "Solo da lontano." },
+  { text = "Siamo solo di passaggio." },
+]
+
+[scene.nodes.shared]
+say = [
+  [
+    "Allora abbiamo perso tutti e due per colpa sua.",
+    "Rennick, sono miei ospiti. Sali alla rocca quando vuoi. Vorrei sentire tutto, quando te la sentirai di raccontarlo.",
+  ],
+]
+
+[scene.nodes.guarded]
+say = [
+  [
+    "Da lontano è già più vicino di quanto ci siamo arrivati quasi tutti noi.",
+    "Allora resta un po'. Se sai renderti utile a Reedholm, imparerò a conoscerti.",
+  ],
+]
+
+[scene.nodes.stranger]
+say = [["Allora passate in silenzio."]]
+
+[scene.nodes.stranger_b]
+say = [["Rennick. Reedholm è aperta ai viaggiatori. Lo è sempre stata. Benvenuti, e state attenti."]]
+
+[[scene]]
+id = "reedholm_old_quay"
+
+[scene.nodes.plaque]
+say = [
+  [
+    "In fondo al vecchio molo c'è una targa di bronzo murata nella pietra, verde per gli anni passati sott'acqua.",
+    "'Cammina dove la rocca cammina sull'acqua.'",
+  ],
+]
+choices = [
+  { text = "Siediti sul molo e aspetta l'imbrunire." },
+  { text = "Non adesso." },
+]
+
+[scene.nodes.wait]
+say = [["Ti siedi con gli stivali sopra l'acqua. Il sole scende dietro la città, e il riflesso della rocca si allunga sul lago, verso l'isola."]]
+
+[scene.nodes.leave]
+say = [["Lasci la targa ai gabbiani."]]
+
+[[scene]]
+id = "reedholm_altar"
+
+[scene.nodes.altar]
+say = [
+  [
+    "Un cerchio di pietre antiche, e in mezzo un altare basso con tre incavi. Sul bordo corre una scritta: 'Nomina ciò che il lago tiene.'",
+    "Sotto, più piccola, in una grafia frettolosa che non è quella dello scalpellino: 'Non ciò che è. Ciò che tiene.'",
+  ],
+]
+choices = [
+  { text = "Traccia AQUA." },
+  { text = "Traccia TERRA." },
+  { text = "Traccia VITA." },
+  { text = "Traccia UMBRA." },
+  { text = "Fai un passo indietro." },
+]
+
+[scene.nodes.wrong]
+say = [
+  [
+    "La runa si accende negli incavi, e poi arriva l'acqua. Sale tra le pietre, fredda e veloce, oltre le ginocchia, oltre la vita...",
+    "...e ti ritrovi sul vecchio molo, con i vestiti zuppi e la targa alle spalle. L'altare non risponderà più fino a un altro imbrunire.",
+  ],
+]
+
+[scene.nodes.right]
+say = [
+  [
+    "VITA si accende in tutti e tre gli incavi insieme, e l'acqua intorno all'isola diventa liscia come vetro.",
+    "Il piano dell'altare si solleva come un coperchio. Dentro, avvolta in una tela cerata, c'è una lancia di legno chiaro con la lama ancora bagnata.",
+    "Sotto c'è un biglietto, nella stessa grafia frettolosa: 'Per chi capisce ciò che il lago tiene. B.'",
+  ],
+]
+
+[scene.nodes.leave]
+say = [["Ti allontani dall'altare."]]
+
+[[scene]]
+id = "reedholm_stranded"
+
+[scene.nodes.dark]
+say = [["La luce se n'è andata, e le pietre con lei. Tra l'isola e il molo c'è solo acqua scura."]]
+choices = [
+  { text = "Aspetta qui il prossimo imbrunire." },
+  { text = "Torna a nuoto al molo." },
+]
+
+[scene.nodes.wait]
+say = [["Ti siedi con la schiena contro le pietre antiche e aspetti. Sull'isola c'è un gran silenzio."]]
+
+[scene.nodes.swim]
+say = [["Entri in acqua, poi nuoti. È più fredda di quanto sembri, e la rocca ti guarda per tutto il tragitto."]]

@@ -1,0 +1,626 @@
+# Reedholm, the town on the lake, and its keep. King Bertil died on the night of the green
+# light with not a mark on him, and the stone in his crown went dark; his daughter Ysmay rules
+# in mourning. Everyone here lives by the water, and the lake's level is set by three sluices
+# (A at the canal's mouth, B on the north pool's race, C at the keep's landing).
+# What the princess made of the party on arrival (data/scenes/reedholm.toml) sets one of
+# ysmay_trust, ysmay_guarded or ysmay_stranger, and some people here talk differently for it.
+# It also sets how the party gets leave to use the sluices (reedholm_sluices) and the king's
+# ledger: at once from Ysmay (trust), after an errand for her to Corla (guarded), or from Tobb
+# himself after an errand to Pim (stranger). Tobb's levers then set the lake: see Tobb below and
+# the patch sets at the end of data/maps/reedholm.toml.
+# Sprites are stand-ins until the town has its own people (ART-2). No line counts the days:
+# the party may come here early or very late.
+
+# --- The keep -------------------------------------------------------------------------------
+
+[[npc]]
+id = "ysmay"
+name = "Princess Ysmay"
+sprite = "villager_f_d"
+species = "Human"
+age = 24
+occupation = "Princess of Reedholm, in mourning"
+faction = "reedholm"
+personality = { courage = 0.7, compassion = 0.8, curiosity = 0.7, honesty = 0.8, caution = 0.6, loyalty = 0.9 }
+knows = [
+  "Her father, King Bertil, died on the night of the green light, with not a mark on him.",
+  "The stone in the crown went dark that same night.",
+  "In his last weeks the king went down to the lake every evening, at dusk.",
+]
+talk = [
+  { when = ["flag:mirrorwake_found", "flag:ysmay_trust"], node = "shrine_trust" },
+  { when = ["flag:mirrorwake_found"], node = "shrine" },
+  { when = ["flag:lake_kings_still"], node = "dusk" },
+  { when = ["flag:ysmay_trust", "!flag:reedholm_sluices"], node = "permit" },
+  { when = ["flag:ysmay_guarded", "flag:corla_boat", "!flag:reedholm_sluices"], node = "permit_guarded" },
+  { when = ["flag:ysmay_guarded", "!flag:ysmay_errand"], node = "errand" },
+  { when = ["flag:ysmay_trust"], node = "trust" },
+  { when = ["flag:ysmay_guarded"], node = "guarded" },
+  { when = ["flag:ysmay_stranger"], node = "stranger" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "I am Ysmay. My father was king here, until the night of the green light.",
+  "Forgive me if I do not smile. Rennick will see you are not troubled while you stay.",
+]]
+do = ["set:met_ysmay", "codex:reedholm"]
+
+[npc.nodes.trust]
+say = [
+  ["The keep feels too big without him. He filled every room just by talking in it."],
+  ["In his last weeks he went down to the lake every evening. Always at dusk, never by day. I never asked him why. I wish I had."],
+  ["You lost your family to that light, and I lost my father. Whatever it wanted, it has not finished wanting it."],
+]
+
+[npc.nodes.guarded]
+say = [
+  ["You are still here. Good. Reedholm could use someone who looks at things twice."],
+  ["My father kept a ledger of the lake. He used to say the water remembers everything. I thought it was one of his jokes."],
+]
+
+[npc.nodes.stranger]
+say = [
+  ["Rennick says you are trouble. Rennick says that about the wind."],
+  ["If you want to know about the lake, ask Tobb. The sluices are his business, and whether you touch them is his to say."],
+]
+
+[npc.nodes.permit]
+say = [[
+  "You came all this way along the shore path, and you have not once asked me for anything. So I will offer.",
+  "My father spent his last weeks with the lake. Tell Tobb I said you may use the sluices.",
+  "And take this. His ledger of the lake, in his own hand. I never could make sense of it.",
+]]
+do = ["set:reedholm_sluices", "give:sluice_ledger"]
+
+[npc.nodes.errand]
+say = [[
+  "You want to be of use? Then here is something small. The keep's barge has sat at Corla's slip since that night, and nobody has had the heart to fetch it.",
+  "Ask her to bring it back to the landing. Little things are all I can manage, for now.",
+]]
+do = ["set:ysmay_errand"]
+
+[npc.nodes.permit_guarded]
+say = [[
+  "Corla sent word: the barge is coming home. Thank you.",
+  "Then I will trust you with something bigger. My father spent his last weeks with the lake. Tell Tobb I said you may use the sluices.",
+  "And take this, his ledger of the lake, in his own hand. You look at things twice. Perhaps you will see what I could not.",
+]]
+do = ["set:reedholm_sluices", "give:sluice_ledger"]
+
+[npc.nodes.dusk]
+say = [[
+  "Tobb sent a boy running: the lake is at the King's Still, and the old quay is out of the water.",
+  "My father came down at dusk, never in daylight. Every evening, to that quay. I used to watch him from my window, standing at the end of it as if he were waiting for something.",
+  "He used to say the lake keeps everything it takes. The quay, the old shrine, the first village and every soul in it.",
+]]
+do = ["codex:king_bertil", "codex:reedholm_keep"]
+
+[npc.nodes.shrine_trust]
+say = [[
+  "You went out to the island. At dusk, the way he did.",
+  "So that is where his spear went. He gave it to the lake, and the lake gave it to you. I think he would have liked that.",
+  "Whatever came down on us that night, you are going after it. Take Reedholm's thanks with you, and come back and tell me when it is done.",
+]]
+
+[npc.nodes.shrine]
+say = [[
+  "You found what he went down there for. Better you than the lake keeping it for ever.",
+  "Reedholm owes you. I will not forget it.",
+]]
+
+[[npc]]
+id = "rennick"
+name = "Captain Rennick"
+sprite = "guard"
+species = "Human"
+age = 46
+occupation = "Captain of the keep's guard"
+faction = "reedholm"
+personality = { courage = 0.8, compassion = 0.4, honesty = 0.9, caution = 0.9, loyalty = 1.0 }
+knows = ["He was at the door of the hall the night the king died, and saw only the light."]
+talk = [
+  { when = ["flag:ysmay_trust"], node = "trust" },
+  { when = ["flag:ysmay_stranger"], node = "stranger" },
+  { node = "duty" },
+]
+
+[npc.nodes.duty]
+say = [
+  ["The keep is closed to visitors while it mourns. If the princess wants to see you, she will say so."],
+  ["I stood at the door of the hall that night. The light came through every window at once. When it went, so had he."],
+]
+
+[npc.nodes.trust]
+say = [
+  ["The princess vouches for you. That is enough for me. Mostly."],
+  ["If you find out what came down on us, I want to be the first to know. After her."],
+]
+
+[npc.nodes.stranger]
+say = [["I'm watching you, traveller. Nothing personal. I've watched everyone since that night."]]
+
+[[npc]]
+id = "keep_guard_a"
+name = "Keep Guard"
+sprite = "guard"
+species = "Human"
+age = 23
+occupation = "Guard of the keep"
+faction = "reedholm"
+personality = { courage = 0.5, compassion = 0.6, sociability = 0.7, caution = 0.5 }
+knows = ["Nobody saw what came down on the keep: only the light."]
+talk = [{ node = "small" }]
+
+[npc.nodes.small]
+say = [
+  ["Nobody saw it come down. Just the light, through every window at once, green as pondweed."],
+  ["The captain has us on double watches. As if a spear could stop a light."],
+]
+
+[[npc]]
+id = "keep_guard_b"
+name = "Keep Guard"
+sprite = "guard"
+species = "Human"
+age = 35
+occupation = "Guard of the keep"
+faction = "reedholm"
+personality = { courage = 0.6, compassion = 0.5, honesty = 0.7, caution = 0.7 }
+knows = ["The crown has not left the hall since that night, and its stone is dark."]
+talk = [{ node = "small" }]
+
+[npc.nodes.small]
+say = [
+  ["The crown hasn't left the hall since. Nobody wants to touch it. The stone in it went dark that night."],
+  ["The old king used to stop and talk to us on his way down to the water. Every evening. Every single one."],
+]
+
+# --- The town -------------------------------------------------------------------------------
+
+[[npc]]
+id = "tobb"
+name = "Tobb"
+sprite = "villager_m_c"
+species = "Human"
+age = 58
+occupation = "Keeper of the sluices"
+faction = "reedholm"
+personality = { courage = 0.4, compassion = 0.6, honesty = 0.9, caution = 0.9, curiosity = 0.3 }
+knows = [
+  "Opening a sluice lowers the lake, but not every sluice the same way.",
+  "The north pool's race sends water back into the canal.",
+  "The levers are locked until the princess says otherwise.",
+]
+talk = [
+  { when = ["flag:lake_kings_still"], node = "still" },
+  { when = ["flag:reedholm_sluices", "flag:tobb_shown"], node = "levers" },
+  { when = ["flag:reedholm_sluices"], node = "allowed" },
+  { when = ["flag:tobb_pie"], node = "pie" },
+  { when = ["flag:ysmay_stranger", "flag:tobb_pie_asked"], node = "waiting" },
+  { when = ["flag:ysmay_stranger"], node = "doubt" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [
+  [
+    "Three sluices, one lake, and me. I've kept them since I was a boy.",
+    "Open one and the lake goes down. Not all the same way, mind. The north pool's race is a contrary thing: it sends water back the way it came.",
+  ],
+  ["The levers stay locked. The princess decides who touches them now, not me."],
+]
+
+[npc.nodes.allowed]
+say = [[
+  "So I'm to let you at the levers. Mind what you open, and in what company. The lake keeps count.",
+  "Tell me which sluices you want open and I'll set them. Then we let the water go and watch the post.",
+]]
+do = ["set:tobb_shown"]
+go = "levers"
+
+# The levers. Open or shut each sluice, then let the water go: which result comes depends on
+# which sluices stand open (A down a mark, B up a mark, C down a mark; see the ledger).
+[npc.nodes.levers]
+say = [["Which one?"], ["Right. Which lever?"], ["Say the word."]]
+choices = [
+  { text = "Open A, at the canal's mouth.", when = ["!flag:sluice_a"], go = "a_open" },
+  { text = "Shut A.", when = ["flag:sluice_a"], go = "a_shut" },
+  { text = "Open B, on the north pool's race.", when = ["!flag:sluice_b"], go = "b_open" },
+  { text = "Shut B.", when = ["flag:sluice_b"], go = "b_shut" },
+  { text = "Open C, at the keep's landing.", when = ["!flag:sluice_c"], go = "c_open" },
+  { text = "Shut C.", when = ["flag:sluice_c"], go = "c_shut" },
+  { text = "Let the water go.", when = ["!flag:sluice_a", "!flag:sluice_b", "!flag:sluice_c"], go = "run_held" },
+  { text = "Let the water go.", when = ["flag:sluice_a", "!flag:sluice_b", "!flag:sluice_c"], go = "run_one" },
+  { text = "Let the water go.", when = ["!flag:sluice_a", "flag:sluice_b", "!flag:sluice_c"], go = "run_up" },
+  { text = "Let the water go.", when = ["!flag:sluice_a", "!flag:sluice_b", "flag:sluice_c"], go = "run_one" },
+  { text = "Let the water go.", when = ["flag:sluice_a", "flag:sluice_b", "!flag:sluice_c"], go = "run_held" },
+  { text = "Let the water go.", when = ["flag:sluice_a", "!flag:sluice_b", "flag:sluice_c"], go = "run_still" },
+  { text = "Let the water go.", when = ["!flag:sluice_a", "flag:sluice_b", "flag:sluice_c"], go = "run_held" },
+  { text = "Let the water go.", when = ["flag:sluice_a", "flag:sluice_b", "flag:sluice_c"], go = "run_one" },
+  { text = "Leave them for now.", go = "bye" },
+]
+
+[npc.nodes.a_open]
+say = [["Tobb hauls the first lever over. Down at the canal's mouth, sluice A grinds open."]]
+do = ["set:sluice_a"]
+go = "levers"
+
+[npc.nodes.a_shut]
+say = [["Tobb pushes the first lever back. Sluice A closes."]]
+do = ["clear:sluice_a"]
+go = "levers"
+
+[npc.nodes.b_open]
+say = [["The second lever is stiff. Tobb leans on it until sluice B, up on the north pool's race, opens."]]
+do = ["set:sluice_b"]
+go = "levers"
+
+[npc.nodes.b_shut]
+say = [["Tobb pushes the second lever back. Sluice B closes."]]
+do = ["clear:sluice_b"]
+go = "levers"
+
+[npc.nodes.c_open]
+say = [["Tobb hauls the third lever over. Out at the keep's landing, sluice C swings open."]]
+do = ["set:sluice_c"]
+go = "levers"
+
+[npc.nodes.c_shut]
+say = [["Tobb pushes the third lever back. Sluice C closes."]]
+do = ["clear:sluice_c"]
+go = "levers"
+
+[npc.nodes.bye]
+say = [["Right you are. They'll keep."]]
+
+[npc.nodes.run_held]
+say = [
+  ["Tobb lets the water go, and you both watch the post. Nothing. The lake held.", "Whatever one sluice lets out, another takes back in. It's which, and with which."],
+  ["The sluices roar for a while, and the water at the post doesn't move a finger's width.", "Held again. The lake's a patient thing. More patient than me."],
+]
+do = ["clear:lake_one_mark", "clear:reedholm_square_flooded"]
+
+[npc.nodes.run_one]
+say = [
+  ["The water slides back from the post, the width of a hand. One mark down.", "Look there, under the keep's south wall. Something's showing above the water, just the top of it. Not far enough."],
+  ["One mark down, no more. The top of whatever's under the keep is showing again.", "Closer. The king got it lower than this."],
+]
+do = ["set:lake_one_mark", "clear:reedholm_square_flooded"]
+
+[npc.nodes.run_up]
+say = [[
+  "The north race roars, and the water climbs the post instead of leaving it. One mark up.",
+  "That's the low end of the square going under. It'll drain by dawn. Wenna won't thank either of us.",
+]]
+do = ["clear:lake_one_mark", "set:reedholm_square_flooded:1d"]
+
+[npc.nodes.run_still]
+say = [[
+  "The water slides back from the post and keeps going. One mark. Two. It stops at the gold one.",
+  "The King's Still. I never thought I'd see it again.",
+  "And look there, under the keep's south wall. The old quay, out of the water after all these years.",
+]]
+do = ["clear:lake_one_mark", "clear:reedholm_square_flooded", "set:lake_kings_still"]
+
+[npc.nodes.still]
+say = [
+  ["The lake's at the King's Still, and there it stays. I'm not touching a lever, and neither are you."],
+  ["Out on the old quay of an evening, are you? Mind the light. It goes quick out there."],
+]
+
+# A stranger has to win Tobb over first.
+[npc.nodes.doubt]
+say = [[
+  "The princess says I'm to judge you myself. Fine. I haven't left these sluices since the night of the green light, and I haven't had a hot meal either.",
+  "Pim at the Heron's Rest does an eel pie. Bring me one, and we'll talk about levers.",
+]]
+do = ["set:tobb_pie_asked"]
+
+[npc.nodes.waiting]
+say = [["No pie, no levers. I'm a simple man."]]
+
+[npc.nodes.pie]
+say = [[
+  "That's Pim's pie, all right. Still warm.",
+  "Right. You'll do. The king left this with me the week before he died, as if he knew: his ledger of the lake. Read it before you touch anything.",
+]]
+do = ["set:reedholm_sluices", "give:sluice_ledger"]
+go = "allowed"
+
+[[npc]]
+id = "wenna"
+name = "Wenna"
+sprite = "villager_f_b"
+species = "Human"
+age = 39
+occupation = "Apothecary and fishmonger"
+faction = "reedholm"
+personality = { greed = 0.5, compassion = 0.6, sociability = 0.9, curiosity = 0.6 }
+knows = ["Her counter is half shut while the keep mourns."]
+talk = [
+  { when = ["flag:reedholm_square_flooded"], node = "flooded" },
+  { when = ["flag:met_ysmay"], node = "after" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [["Eels, perch, and remedies for whatever the lake gives you. The counter's half shut while the keep mourns, but ask, and we'll see."]]
+choices = [
+  { text = "Let me see what you have.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.after]
+say = [
+  ["The princess came down to the shore path for you herself? Well. The whole market's talking."],
+  ["A salve for the burns you'll get cooking eel. Everything a body needs, under one roof."],
+]
+choices = [
+  { text = "Let me see what you have.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.open]
+do = ["shop:reedholm_apothecary"]
+
+[npc.nodes.bye]
+say = [["Mind the wet boards on your way out."]]
+
+[npc.nodes.flooded]
+say = [["The low square's under water and so's my cellar. Counter's shut till it drains. Whoever's been at Tobb's levers, I hope they can swim."]]
+
+[[npc]]
+id = "halvard"
+name = "Halvard"
+sprite = "villager_m_b"
+species = "Human"
+age = 52
+occupation = "Armourer of the keep"
+faction = "reedholm"
+personality = { courage = 0.6, honesty = 0.8, ambition = 0.5, caution = 0.5 }
+knows = ["Long ago the king had him forge a spear that nobody has seen since."]
+talk = [
+  { when = ["flag:mirrorwake_found"], node = "spear" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+choices = [
+  { text = "Show me your spears.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+say = [
+  ["Lake steel. We quench it in cold water, and it holds an edge like nothing in the Vale."],
+  ["Years ago the king had me forge one spear he never let anyone see. He said it belonged to the lake, not to him. Then he took it down to the water, and that was the last I saw of it."],
+]
+
+[npc.nodes.spear]
+say = [[
+  "That's it. That's the spear. Lake-ash, and my own steel, and the blade still wet.",
+  "He said it belonged to the lake. Seems the lake's decided it belongs to you.",
+]]
+choices = [
+  { text = "Show me your spears.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.open]
+do = ["shop:reedholm_armoury"]
+
+[npc.nodes.bye]
+say = [["Keep your edge dry. Or don't, if it's that one."]]
+
+[[npc]]
+id = "corla"
+name = "Corla"
+sprite = "villager_f_c"
+species = "Human"
+age = 33
+occupation = "Boatwright"
+faction = "reedholm"
+personality = { courage = 0.6, honesty = 0.8, curiosity = 0.7, sociability = 0.6 }
+knows = ["The old quay lies under the water while the lake is high."]
+talk = [
+  { when = ["flag:ysmay_errand", "!flag:corla_boat"], node = "barge" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [
+  ["Every boat in Reedholm came off my slip, or my mother's."],
+  ["With the water this high the old quay's gone right under. My gran said you could walk out on it, in the king's still year."],
+]
+choices = [
+  { text = "What do you have for sale?", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.open]
+do = ["shop:reedholm_boatwright"]
+
+[npc.nodes.bye]
+say = [["Fair winds, or at least fair weather."]]
+
+[npc.nodes.barge]
+say = [[
+  "The keep's barge? It's been on my slip since that night. Nobody came for it, and I didn't like to ask.",
+  "Tell the princess it'll be at the landing by morning. Caulked, and with a new oar.",
+]]
+do = ["set:corla_boat"]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+sprite = "innkeeper"
+species = "Human"
+age = 45
+occupation = "Keeper of the Heron's Rest"
+faction = "reedholm"
+personality = { compassion = 0.7, sociability = 1.0, greed = 0.4, curiosity = 0.6 }
+knows = ["Travellers rarely come by the shore path any more."]
+talk = [
+  { when = ["flag:tobb_pie_asked", "!flag:tobb_pie"], node = "pie" },
+  { when = ["flag:met_ysmay"], node = "after" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [["Welcome to the Heron's Rest. You're the first faces off the shore path in a long while."]]
+choices = [
+  { text = "A bed for the night.", go = "bed" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[npc.nodes.bed]
+say = [["Fifteen gold, a bowl of broth, and the quietest room in town. The lake does the rest."]]
+do = ["inn:15"]
+
+[npc.nodes.bye]
+say = [["Come back when you're hungry."]]
+
+[npc.nodes.pie]
+say = [[
+  "An eel pie for Tobb? He hasn't been in since that night.",
+  "Here, take it to him while it's hot. Tell him it's on the house, and that he's to come and eat the next one at a table.",
+]]
+do = ["set:tobb_pie"]
+
+[npc.nodes.after]
+say = [
+  ["So the princess came down to meet you herself. That'll keep the town talking till the ice comes."],
+  ["Broth, beds and a view of the water from every window. Or there will be, once the keep stops buying every candle in town."],
+]
+choices = [
+  { text = "A bed for the night.", go = "bed" },
+  { text = "Goodbye.", go = "bye" },
+]
+
+[[npc]]
+id = "dagny"
+name = "Dagny"
+sprite = "villager_f"
+species = "Human"
+age = 29
+occupation = "Fisher"
+faction = "reedholm"
+personality = { courage = 0.6, sociability = 0.5, curiosity = 0.5 }
+knows = ["Since the night of the green light the perch keep to the deep water."]
+talk = [
+  { when = ["flag:reedholm_square_flooded"], node = "flooded" },
+  { when = ["flag:lake_kings_still"], node = "still" },
+  { node = "first" },
+]
+
+[npc.nodes.flooded]
+say = [["The square's flooded! First time since I was small. Somebody's been at Tobb's levers, and I'd bet my boat it was the north race."]]
+
+[npc.nodes.still]
+say = [["The water's down at the gold mark. My dad cried. He says the last time was the year the old king was crowned."]]
+
+[npc.nodes.first]
+say = [
+  ["The perch run deep since the night of the green light. Like they're hiding from something."],
+  ["See the post by the pier? Three marks on it. The water's right at the top one. My dad says it's never stood this high."],
+]
+
+[[npc]]
+id = "odo"
+name = "Odo"
+sprite = "villager_m_d"
+species = "Human"
+age = 61
+occupation = "Fisher"
+faction = "reedholm"
+personality = { courage = 0.3, caution = 0.8, honesty = 0.7 }
+knows = ["Nobody fishes near the island of stones out past the keep."]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Out past the keep there's an island with a ring of stones on it. Nobody fishes near it. Nets come up torn."],
+  ["The old king rowed out that way once, when I was young. Came back wet to the knees and smiling."],
+]
+
+[[npc]]
+id = "lise"
+name = "Lise"
+sprite = "villager_f"
+species = "Human"
+age = 40
+occupation = "Boatwoman"
+faction = "reedholm"
+personality = { courage = 0.7, sociability = 0.6, honesty = 0.6 }
+knows = ["She takes people round the lake, but never to the island."]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["I row folk round the lake, when there are folk. Not to the island, though. Nobody goes to the island."]]
+
+[[npc]]
+id = "nib"
+name = "Nib"
+sprite = "child"
+species = "Human"
+age = 9
+occupation = "Child of the town"
+faction = "reedholm"
+personality = { courage = 0.8, sociability = 1.0, curiosity = 1.0 }
+knows = ["Every child in Reedholm knows the song of the sleeping quay."]
+talk = [
+  { when = ["flag:reedholm_square_flooded"], node = "flooded" },
+  { node = "song" },
+]
+
+[npc.nodes.flooded]
+say = [["The square's a lake! Ree fell in. On purpose."]]
+
+[npc.nodes.song]
+say = [[
+  "'The quay is asleep, the quay is asleep, under the water it's sleeping deep.'",
+  "'The mouth drinks, the keep drinks, the north pool keeps its own, and the quay wakes up alone!'",
+  "That's the whole song. Ree says it's about ducks.",
+]]
+
+[[npc]]
+id = "ree"
+name = "Ree"
+sprite = "child_b"
+species = "Human"
+age = 8
+occupation = "Child of the town"
+faction = "reedholm"
+personality = { courage = 0.4, sociability = 0.7, curiosity = 0.9 }
+knows = ["Her grandad says the quay under the lake wakes up when the water goes down."]
+talk = [
+  { when = ["flag:lake_kings_still"], node = "awake" },
+  { node = "first" },
+]
+
+[npc.nodes.awake]
+say = [["The quay woke up! I told Nib. It was never about ducks."]]
+
+[npc.nodes.first]
+say = [
+  ["It's not about ducks. There's a quay under the water and it's asleep. If the lake goes down it wakes up. Grandad says so."],
+  ["Nib thinks the princess is sad. I think the princess is cross. You can be both."],
+]
+
+[[npc]]
+id = "aldous"
+name = "Old Aldous"
+sprite = "elder"
+species = "Human"
+age = 82
+occupation = "The oldest man in Reedholm"
+faction = "reedholm"
+personality = { compassion = 0.8, curiosity = 0.5, sociability = 0.6, honesty = 0.9 }
+knows = ["A village stood where the lake is now, before a spring flood took it."]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [[
+  "When my grandmother was a girl there was another village, down where the water is now. One spring the lake rose and took it, roofs and all.",
+  "She used to say the lake never let them go. That it keeps them still, every one, down there in the quiet.",
+]]
