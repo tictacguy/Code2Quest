@@ -82,29 +82,50 @@ const EXCUSED: &Excused = &[
     ),
     (
         "saltmere",
+        "scarp_rock_sw_low",
+        (59, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_se_low",
+        (61, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw_low",
+        (65, 21),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_swvvd_mid",
+        (57, 26),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw2hh_mid_a",
+        (52, 30),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
+        "scarp_rock_sw2hh_low_a",
+        (52, 31),
+        Rule::StandsOnAWay,
+        SCARP_BESIDE,
+    ),
+    (
+        "saltmere",
         "hedge",
         (58, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (59, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (60, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (61, 23),
         Rule::StandsOnAWay,
         HEDGE_BESIDE,
     ),
@@ -148,36 +169,13 @@ const EXCUSED: &Excused = &[
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
-const UNTIL_FIXED: &Excused = &[
-    (
-        "saltmere",
-        "flowerbed",
-        (31, 33),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-    (
-        "saltmere",
-        "crate",
-        (43, 49),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-    (
-        "saltmere",
-        "flowerbed",
-        (44, 50),
-        Rule::StandsOnAWay,
-        "removed when the headland is redrawn",
-    ),
-    (
-        "thornwick",
-        "scarp_earth_sw",
-        (46, 17),
-        Rule::StandsOnAWay,
-        "removed when the escarpment is redrawn",
-    ),
-];
+const UNTIL_FIXED: &Excused = &[(
+    "thornwick",
+    "scarp_earth_sw",
+    (46, 17),
+    Rule::StandsOnAWay,
+    "removed when the escarpment is redrawn",
+)];
 
 fn load() -> (Art, Content) {
     let a = Assets::embedded();
