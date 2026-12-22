@@ -78,6 +78,14 @@ fn reach(c: &Content, m: &MapData, from: (i32, i32)) -> BTreeSet<(i32, i32)> {
     seen
 }
 
+/// A cell one wide: open, with walls or furniture either side of it, east and west or north and
+/// south.
+fn passage(c: &Content, m: &MapData, x: i32, y: i32) -> bool {
+    walk(c, m, x, y)
+        && ((!walk(c, m, x - 1, y) && !walk(c, m, x + 1, y))
+            || (!walk(c, m, x, y - 1) && !walk(c, m, x, y + 1)))
+}
+
 fn cells(m: &MapData) -> impl Iterator<Item = (i32, i32)> + '_ {
     (0..m.height).flat_map(move |y| (0..m.width).map(move |x| (x, y)))
 }
@@ -257,13 +265,64 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
                 );
             }
         }
-        // Nobody standing still closes a passage one cell wide.
+        // Nobody standing still closes a passage one cell wide, and nobody walking about
+        // stops in one.
         if w == 0 {
-            let ns = !walk(&c, keep, x - 1, y) && !walk(&c, keep, x + 1, y);
-            let we = !walk(&c, keep, x, y - 1) && !walk(&c, keep, x, y + 1);
-            assert!(!(ns || we), "{} at ({x},{y}) closes a passage", p.npc);
+            assert!(
+                !passage(&c, keep, x, y),
+                "{} at ({x},{y}) closes a passage",
+                p.npc
+            );
+        }
+        for bx in x - w..=x + w {
+            for by in y - w..=y + w {
+                assert!(
+                    w == 0 || !passage(&c, keep, bx, by),
+                    "{} at ({x},{y}), wander {w}, reaches ({bx},{by}), one cell wide",
+                    p.npc
+                );
+            }
+        }
+        // Where the time of day sends them in the keep, awake, they keep a step from home
+        // (wander 1 at most): out of the doorways and the passages there too.
+        for s in &c.npcs[&p.npc].schedule {
+            if s.map != KEEP || s.pose == Pose::Sleep {
+                continue;
+            }
+            let (sx, sy) = s.at;
+            let sw = w.min(1);
+            assert!(walk(&c, keep, sx, sy), "{} stands on ({sx},{sy})", p.npc);
+            for bx in sx - sw..=sx + sw {
+                for by in sy - sw..=sy + sw {
+                    assert!(
+                        !ways.contains(&(bx, by)) && (sw == 0 || !passage(&c, keep, bx, by)),
+                        "{} at ({sx},{sy}) at {}, reaches ({bx},{by})",
+                        p.npc,
+                        s.time
+                    );
+                }
+            }
         }
         placed.insert(&p.npc, p.at);
+    }
+    // Some walk about by day: a serving man between the long tables, a page by the fire, a
+    // guard on his rounds of the gallery, and a lady in the king's hall.
+    for (npc, room) in [
+        ("brund", ((9, 19), (19, 33))),
+        ("pim", ((9, 19), (19, 33))),
+        ("keep_guard_rounds", ((9, 11), (19, 17))),
+        ("osla", ((1, 1), (27, 9))),
+    ] {
+        let p = keep.def.npcs.iter().find(|p| p.npc == npc).unwrap();
+        let ((x0, y0), (x1, y1)) = room;
+        assert!(p.wander >= 1, "{npc} walks about");
+        assert!(
+            (x0..=x1).contains(&(p.at.0 - p.wander))
+                && (x0..=x1).contains(&(p.at.0 + p.wander))
+                && (y0..=y1).contains(&(p.at.1 - p.wander))
+                && (y0..=y1).contains(&(p.at.1 + p.wander)),
+            "{npc} walks about in the room"
+        );
     }
     // The princess stands beside the empty throne, off the axis, and does not sit in it.
     let ysmay = placed["ysmay"];
@@ -277,6 +336,7 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
         "keep_door_guard_b",
         "keep_throne_guard_a",
         "keep_throne_guard_b",
+        "keep_guard_rounds",
     ] {
         assert!(c.npcs[g].schedule.is_empty(), "{g} keeps the night watch");
     }
@@ -316,5 +376,5 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
         );
         assert!(beds.insert(s.at), "{npc} shares the bed at {:?}", s.at);
     }
-    assert_eq!(beds.len(), 9, "nine sleep in the keep");
+    assert_eq!(beds.len(), 12, "twelve sleep in the keep");
 }

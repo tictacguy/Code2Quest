@@ -874,3 +874,81 @@ say = [
   ["Third morning I've waited. She hears everyone. She just hears them slowly."],
   ["The reed beds by the race are flooded again. Somebody has to tell the princess, and it's always me."],
 ]
+
+# Those who walk about the keep by day. Brund carries the bowls from the kitchen to the long
+# tables: the kitchen at dawn and dusk, the great hall by day. Pim runs the princess's errands
+# and waits by the fire for the next one. A guard walks the gallery day and night. Dame Osla
+# takes her turns about the king's hall.
+[[npc]]
+id = "brund"
+name = "Brund"
+sprite = "villager_m_c"
+species = "Human"
+age = 52
+occupation = "Serving man of the keep"
+faction = "reedholm"
+personality = { sociability = 0.5, honesty = 0.8, caution = 0.5 }
+schedule = [
+  { time = "dawn", map = "reedholm_keep", at = [5, 20], activity = "filling the bowls" },
+  { time = "dusk", map = "reedholm_keep", at = [5, 20], activity = "stacking the bowls" },
+  { time = "night", map = "reedholm_keep", at = [23, 17], activity = "asleep", pose = "sleep" },
+]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["Two tables, forty bowls, and every boatman wants his first."],
+  ["Eel stew again. Nobody has complained. Not where Sigrun can hear, anyway."],
+]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+sprite = "lakefolk_child"
+species = "Human"
+age = 10
+occupation = "Page to the princess"
+faction = "reedholm"
+personality = { curiosity = 0.8, sociability = 0.7, caution = 0.3 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [25, 17], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["I carry the princess's messages. Most of them say the same thing: not today."],
+  ["When I'm grown I'll guard the throne. Then I'll get to stand still all day."],
+]
+
+[[npc]]
+id = "keep_guard_rounds"
+name = "Guard on His Rounds"
+sprite = "guard"
+recolor = [["g", "t"], ["G", "V"], ["h", "T"]]
+species = "Human"
+age = 34
+occupation = "Guard of the keep, walking the gallery"
+faction = "reedholm"
+personality = { courage = 0.6, loyalty = 0.8, caution = 0.6 }
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [["Up the gallery, down the gallery. Somebody has to walk it, or the night gets ideas."]]
+
+[[npc]]
+id = "osla"
+name = "Dame Osla"
+sprite = "villager_f_b"
+recolor = [["p", "t"], ["P", "V"], ["v", "T"]]
+species = "Human"
+age = 58
+occupation = "Lady of the court"
+faction = "reedholm"
+personality = { compassion = 0.7, sociability = 0.6, honesty = 0.7 }
+schedule = [{ time = "night", map = "reedholm_keep", at = [4, 17], activity = "asleep", pose = "sleep" }]
+talk = [{ node = "first" }]
+
+[npc.nodes.first]
+say = [
+  ["The king liked this hall full of noise. We keep it quiet now, and I'm not sure he'd thank us."],
+  ["Walk with me, if you like. My knees prefer company to the bench."],
+]

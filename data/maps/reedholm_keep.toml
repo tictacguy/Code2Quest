@@ -1,5 +1,6 @@
 # Reedholm's keep, inside: one map from the gate to the king's hall (plan v3, approved).
-# Grey stone below and dark timber above, rushes on the floor. A long axis runs from the door in
+# Grey stone below and dark timber above, Reedholm's red and teal on the floors and the walls.
+# A long axis runs from the door in
 # the south wall up through the great hall, under an arch into the gallery, and through the
 # king's double door into the king's hall at the north end, whose tall windows look on the lake.
 # Off the great hall open the kitchen (and the pantry behind it), the guardroom and the steward's
@@ -16,41 +17,41 @@ music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
-<*-4*-5*-4*i#*i#*i#5-#4-#5-#>
-;j..I..$%...................=
-6...........wv2vx...........7
-;.NLM......t.NLM.t....NLLLM.=
-;oRJK........RJK......RrYmK.=
-;pRJK.....U..RJK..T...RsZnK.=
-6.QOP........RJK......Rs0nK.7
-;B...........RJK......Rs1nK.=
-;C...........RJK......RqXlK.=
-;.........T..QOP..U...QOOOP.=
-<-#*-#*-?*i#*EDF-#i-?*-#*-#*>
-;k.k.k.|]....NLM....]k.k.k.k=
-;.......]....RJK....].......=
-;.......^....RJK....^.......=
-6.......A....RJK....A.......7
-;......._....RJK...._.......=
-;.......]....RJK....].......=
-;b.....3]....QOP....].b...b.=
-<*S#V-#*?#G-igfhi-G*?#{{#*-#>
-;......&]....NLM....].....}.=
-;.......^....RJK....^.......=
-;.......A....RJK....A.......=
-6..89..._rYm.RJK.rYm_...rYm.=
-;a......]sZn.RJK.sZn]...sZn.7
-;ad.....]s0n.RJK.s0n]...qXl.=
-;.......]s1n.RJK.s1n].......=
-;.......]sZn.RJK.sZn].....uu=
-<))#y-))[s0n.RJK.s0n@#*-#H-#>
-;.......]s1n.RJK.s1n].cc...W=
-;.......]qXl.RJK.qXl^.......=
-6......!]....RJK....A....e..7
-;.......]....RJK...._.......=
-;a.....(]....RJK....].......=
-;ad...j(]....QOP....]......u=
-/+++++++,+++++z+++++,+++++++:
+Λ£»{£,|£+{£j#[@]£j#|-#{»#|»#Π
+Θk..L..±÷...................Ξ
+}...........xw^wy...........~
+Θ..........u.%!$.u....PNNNO.Ξ
+Θp54.........*89......Ts;nM.Ξ
+Θq76......W..*89..V...Tt<oM.Ξ
+}............*89......Tt?oM.~
+ΘC...........*89......Tt>oM.Ξ
+ΘD...........*89......Tr:mM.Ξ
+Θ.........V..)&(..W...SQQQR.Ξ
+Λ»#£»#£»Σ£j,£FEG»-j»Σ£»#£»#£Π
+Θl.l.l.ζΩX...%!$...YΩl.l.l.lΞ
+Θ.......Ω....*89....Ω.......Ξ
+Θ.......β....*89....β.......Ξ
+}..54...B....*89....B.......~
+Θ..76...γ....*89....γ.......Ξ
+Θ.......Ω....*89....Ω.......Ξ
+Θb..l.._Ω....)&(....Ω.bv.vb.Ξ
+Λ£U#Z»#£Σ#Hfjhgij+H£Σ#δδ#£»#Π
+Θ......°Ω.01.%!$.01.Ω.....η.Ξ
+Θ.......β....*89....β.......Ξ
+Θ.......B....*89....B.......Ξ
+}..§¶...γs;n.*89.s;nγ...s;n.Ξ
+Θa......Ωt<o.*89.t<oΩ...t<o.~
+Θad.....Ωt?o.*89.t=oΩ...r:m.Ξ
+Θ.......Ωt>o.*89.t>oΩ.......Ξ
+Θ.......Ωt<o.*89.t<oΩ.....vvΞ
+Λ¢¢#z»¢¢Ψt=o.*89.t?oΦ#£»#IJKΠ
+Θ.......Ωt>o.*89.t>oΩ.cc.../Ξ
+Θ.......Ωr:m.*89.r:mβ.......Ξ
+}......¤Ω....*89....B....e..~
+Θ.......Ω....*89....γ...23..Ξ
+Θa.....¬Ω....*89....Ω.......Ξ
+Θad...k¬ΩY...)&(...XΩ......vΞ
+Γ¥¥¥¥¥¥¥«¥¥¥¥¥A¥¥¥¥¥«¥¥¥¥¥¥¥Δ
 '''
 
 [legend]
@@ -61,88 +62,116 @@ grid = '''
 "c" = "bookshelf"
 "d" = "crate"
 "e" = "desk"
-"f" = "keep_arch_c"
-"g" = "keep_arch_l"
-"h" = "keep_arch_r"
-"i" = "keep_banner"
-"j" = "keep_basket"
-"k" = "keep_bed"
-"l" = "keep_bench_e_foot"
-"m" = "keep_bench_e_head"
-"n" = "keep_bench_e_mid"
-"o" = "keep_bench_side_n"
-"p" = "keep_bench_side_s"
-"q" = "keep_bench_w_foot"
-"r" = "keep_bench_w_head"
-"s" = "keep_bench_w_mid"
-"t" = "keep_brazier"
-"u" = "keep_cot"
-"v" = "keep_dais_c"
-"w" = "keep_dais_l"
-"x" = "keep_dais_r"
-"y" = "keep_door"
-"z" = "keep_door_in"
-"A" = "keep_door_side"
-"B" = "keep_dresser_side_n"
-"C" = "keep_dresser_side_s"
-"D" = "keep_gate_c"
-"E" = "keep_gate_l"
-"F" = "keep_gate_r"
-"G" = "keep_hearth"
-"H" = "keep_keys"
-"I" = "keep_loom"
-"J" = "keep_mat_c"
-"K" = "keep_mat_e"
-"L" = "keep_mat_n"
-"M" = "keep_mat_ne"
-"N" = "keep_mat_nw"
-"O" = "keep_mat_s"
-"P" = "keep_mat_se"
-"Q" = "keep_mat_sw"
-"R" = "keep_mat_w"
-"S" = "keep_oven"
-"T" = "keep_pillar"
-"U" = "keep_pillar_b"
-"V" = "keep_pots"
-"W" = "keep_strongbox"
-"X" = "keep_table_foot"
-"Y" = "keep_table_head"
-"Z" = "keep_table_mid"
-"0" = "keep_table_mid_b"
-"1" = "keep_table_mid_c"
-"2" = "keep_throne"
-"3" = "keep_washstand"
-"4" = "keep_window"
-"5" = "keep_window_b"
-"6" = "keep_window_side_l"
-"7" = "keep_window_side_r"
-"8" = "keep_worktable_l"
-"9" = "keep_worktable_r"
-"!" = "keg_rack"
-"$" = "long_chest_l"
-"%" = "long_chest_r"
-"&" = "pot_old"
-"(" = "sacks"
-")" = "shelf_pantry"
-"*" = "wall_keep_b"
-"+" = "wall_keep_bottom"
-"," = "wall_keep_bottom_tee"
-"-" = "wall_keep_c"
-"/" = "wall_keep_corner_l"
-":" = "wall_keep_corner_r"
-";" = "wall_keep_side_l"
-"<" = "wall_keep_side_l_tee"
-"=" = "wall_keep_side_r"
-">" = "wall_keep_side_r_tee"
-"?" = "wall_keep_tee"
-"@" = "wall_keep_tee_e"
-"[" = "wall_keep_tee_w"
-"]" = "wall_keep_v"
-"^" = "wall_keep_v_end"
-"_" = "wall_keep_v_top"
-"{" = "wall_weapons"
-"|" = "wardrobe"
-"}" = "weapon_rack"
+"f" = "keep_antlers"
+"g" = "keep_arch_c"
+"h" = "keep_arch_l"
+"i" = "keep_arch_r"
+"j" = "keep_banner"
+"k" = "keep_basket"
+"l" = "keep_bed"
+"m" = "keep_bench_e_foot"
+"n" = "keep_bench_e_head"
+"o" = "keep_bench_e_mid"
+"p" = "keep_bench_side_n"
+"q" = "keep_bench_side_s"
+"r" = "keep_bench_w_foot"
+"s" = "keep_bench_w_head"
+"t" = "keep_bench_w_mid"
+"u" = "keep_brazier"
+"v" = "keep_cot"
+"w" = "keep_dais_c"
+"x" = "keep_dais_l"
+"y" = "keep_dais_r"
+"z" = "keep_door"
+"A" = "keep_door_in"
+"B" = "keep_door_side"
+"C" = "keep_dresser_side_n"
+"D" = "keep_dresser_side_s"
+"E" = "keep_gate_c"
+"F" = "keep_gate_l"
+"G" = "keep_gate_r"
+"H" = "keep_hearth"
+"I" = "keep_keys"
+"J" = "keep_lakemap_l"
+"K" = "keep_lakemap_r"
+"L" = "keep_loom"
+"M" = "keep_mat_e"
+"N" = "keep_mat_n"
+"O" = "keep_mat_ne"
+"P" = "keep_mat_nw"
+"Q" = "keep_mat_s"
+"R" = "keep_mat_se"
+"S" = "keep_mat_sw"
+"T" = "keep_mat_w"
+"U" = "keep_oven"
+"V" = "keep_pillar"
+"W" = "keep_pillar_b"
+"X" = "keep_plant_a"
+"Y" = "keep_plant_b"
+"Z" = "keep_pots"
+"0" = "keep_rug_hearth_l"
+"1" = "keep_rug_hearth_r"
+"2" = "keep_rug_study_l"
+"3" = "keep_rug_study_r"
+"4" = "keep_rug_teal_ne"
+"5" = "keep_rug_teal_nw"
+"6" = "keep_rug_teal_se"
+"7" = "keep_rug_teal_sw"
+"8" = "keep_runner_c"
+"9" = "keep_runner_e"
+"!" = "keep_runner_n"
+"$" = "keep_runner_ne"
+"%" = "keep_runner_nw"
+"&" = "keep_runner_s"
+"(" = "keep_runner_se"
+")" = "keep_runner_sw"
+"*" = "keep_runner_w"
+"+" = "keep_shields"
+"," = "keep_standard_a"
+"-" = "keep_standard_b"
+"/" = "keep_strongbox"
+":" = "keep_table_foot"
+";" = "keep_table_head"
+"<" = "keep_table_mid"
+"=" = "keep_table_mid_b"
+">" = "keep_table_mid_c"
+"?" = "keep_table_mid_d"
+"@" = "keep_tapestry_c"
+"[" = "keep_tapestry_l"
+"]" = "keep_tapestry_r"
+"^" = "keep_throne"
+"_" = "keep_washstand"
+"{" = "keep_window"
+"|" = "keep_window_b"
+"}" = "keep_window_side_l"
+"~" = "keep_window_side_r"
+"§" = "keep_worktable_l"
+"¶" = "keep_worktable_r"
+"¤" = "keg_rack"
+"±" = "long_chest_l"
+"÷" = "long_chest_r"
+"°" = "pot_old"
+"¬" = "sacks"
+"¢" = "shelf_pantry"
+"£" = "wall_keep_b"
+"¥" = "wall_keep_bottom"
+"«" = "wall_keep_bottom_tee"
+"»" = "wall_keep_c"
+"Γ" = "wall_keep_corner_l"
+"Δ" = "wall_keep_corner_r"
+"Θ" = "wall_keep_side_l"
+"Λ" = "wall_keep_side_l_tee"
+"Ξ" = "wall_keep_side_r"
+"Π" = "wall_keep_side_r_tee"
+"Σ" = "wall_keep_tee"
+"Φ" = "wall_keep_tee_e"
+"Ψ" = "wall_keep_tee_w"
+"Ω" = "wall_keep_v"
+"β" = "wall_keep_v_end"
+"γ" = "wall_keep_v_top"
+"δ" = "wall_weapons"
+"ζ" = "wardrobe"
+"η" = "weapon_rack"
 
 # Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
 # them to bed in this map; the guards at the king's door keep the night watch.
@@ -215,3 +244,23 @@ npc = "gerd"
 at = [2, 5]
 facing = "up"
 when = ["!time:night"]
+
+[[npcs]]
+npc = "brund"
+at = [14, 25]
+wander = 2
+
+[[npcs]]
+npc = "pim"
+at = [11, 20]
+wander = 1
+
+[[npcs]]
+npc = "keep_guard_rounds"
+at = [11, 14]
+wander = 1
+
+[[npcs]]
+npc = "osla"
+at = [6, 7]
+wander = 2

@@ -622,3 +622,55 @@ say = [
   ["È la terza mattina che aspetto. Lei ascolta tutti. Solo, li ascolta con calma."],
   ["I canneti vicino alla roggia sono di nuovo sott'acqua. Qualcuno deve dirlo alla principessa, e tocca sempre a me."],
 ]
+
+[[npc]]
+id = "brund"
+name = "Brund"
+species = "Umano"
+occupation = "Servitore della rocca"
+schedule = [
+  { activity = "riempie le scodelle" },
+  { activity = "impila le scodelle" },
+  { activity = "dorme" },
+]
+
+[npc.nodes.first]
+say = [
+  ["Due tavoli, quaranta scodelle, e ogni barcaiolo vuole la sua per primo."],
+  ["Di nuovo stufato d'anguilla. Nessuno si è lamentato. Almeno non dove Sigrun può sentire."],
+]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+species = "Umano"
+occupation = "Paggio della principessa"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Porto i messaggi della principessa. Quasi tutti dicono la stessa cosa: non oggi."],
+  ["Da grande farò la guardia al trono. Così potrò stare fermo tutto il giorno."],
+]
+
+[[npc]]
+id = "keep_guard_rounds"
+name = "Guardia di ronda"
+species = "Umano"
+occupation = "Guardia della rocca, di ronda nella galleria"
+
+[npc.nodes.first]
+say = [["Su per la galleria, giù per la galleria. Qualcuno deve percorrerla, o la notte si fa strane idee."]]
+
+[[npc]]
+id = "osla"
+name = "Dama Osla"
+species = "Umana"
+occupation = "Dama di corte"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Al re piaceva questa sala piena di rumore. Ora la teniamo in silenzio, e non so se ci ringrazierebbe."],
+  ["Cammina con me, se vuoi. Le mie ginocchia preferiscono la compagnia alla panca."],
+]
