@@ -45,7 +45,7 @@ SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
 &&&&................#.:::::::YZ::::::::.,...======...UUUUUU/
 &&&2.....,......,...,,:::::::::::::::::======.<......V.T..V/
 &&&&..A,....,..XXXXX..::::::::::::e::::..............VT...V/
-DDDDD7QA.....A.XX|XX===:::::::::::::::...8.........A.V..T.V/
+DDDDD7QA.....A.XXgXX===:::::::::::::::...8.........A.V..T.V/
 SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 &&&&...SSSSS.NDDKDDD7QA.8J9DDLMDD7QA8J9DDG.SSSSSSS.NDDDDDDDD
 &&&&&.,..4..4~S==SSS.NDDDG.SS::SS.NDDG.SS.XXXXXXXXX.SSSSSSSS
@@ -128,6 +128,7 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 "d" = "washing"
 "e" = "well"
 "f" = "woodpile"
+"g" = "cottage_slate_b"
 "{" = "fern"
 "|" = "cottage_slate"
 "}" = "field"
