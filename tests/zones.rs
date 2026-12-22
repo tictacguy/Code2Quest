@@ -32,6 +32,12 @@ fn files(extra: &[(&str, String)]) -> Assets {
                 .filter(|(e, _)| *e == p)
                 .map(|(_, x)| x.as_str())
                 .collect::<String>();
+            // A test that lays its own zones over the Vale sees only those: the Vale's own
+            // come last in its file and are cut off.
+            let t = match more.is_empty() || !p.ends_with("maps/vale.toml") {
+                true => t,
+                false => t.split("\n[[zones]]").next().unwrap(),
+            };
             (p.to_string(), format!("{t}{more}"))
         })
         .collect::<Vec<(String, String)>>();
@@ -88,7 +94,7 @@ fn zones(quiet: (i32, i32)) -> String {
 id = "hills"
 name = "Test Hills"
 encounters = "test_hills"
-area = [[0, 0, 43, 31]]
+area = [[0, 0, 255, 191]]
 
 [[zones]]
 id = "green"
@@ -120,7 +126,7 @@ fn each_zone_brings_its_own_battles() {
     // The later zone lies over the earlier one.
     assert_eq!(m.zone_at(quiet.0, quiet.1).unwrap().id, "green");
     assert_eq!(m.zone_at(wild.0, wild.1).unwrap().id, "hills");
-    assert_eq!(m.zone_at(44, 0).map(|z| &z.id), None);
+    assert_eq!(m.zone_at(256, 0).map(|z| &z.id), None);
 
     let seen = met(&c, wild, 3000);
     assert!(!seen.is_empty());
@@ -226,7 +232,7 @@ area = [[0, 0, 3, 3]]
 [[zones]]
 id = "a"
 name = " "
-area = [[5, 5, 2, 2], [40, 30, 44, 31]]
+area = [[5, 5, 2, 2], [250, 186, 256, 191]]
 
 [[zones]]
 id = "b"
@@ -240,7 +246,7 @@ area = []
         "zone a appears twice",
         "zone a has no name",
         "zone a: [5, 5, 2, 2] is not a rectangle",
-        "zone a: [40, 30, 44, 31] is not a rectangle",
+        "zone a: [250, 186, 256, 191] is not a rectangle",
         "zone b covers nothing",
     ] {
         assert!(errs.contains(want), "missing {want:?} in:\n{errs}");
@@ -287,7 +293,7 @@ fn the_panel_names_the_zone_and_the_level_of_its_monsters() {
 id = "ruins"
 name = "Ruins over the River"
 encounters = "test_hills"
-area = [[0, 0, 43, 31]]
+area = [[0, 0, 255, 191]]
 "#;
     let a = files(&[
         ("data/maps/vale.toml", zones.to_string()),

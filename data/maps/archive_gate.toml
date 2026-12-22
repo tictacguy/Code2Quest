@@ -6,7 +6,7 @@ kind = "dungeon"
 region = "Thornwick Vale"
 place = "sunken_archive"
 music = "ruins"
-exit = { at = [0, 0], to = "vale", pos = [21, 6] }
+exit = { at = [0, 0], to = "vale", pos = [72, 27] }
 
 grid = '''
 ##################
