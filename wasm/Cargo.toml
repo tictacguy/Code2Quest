@@ -1,6 +1,6 @@
 [package]
 name = "c2q-web"
-version = "0.1.2"
+version = "0.1.2+1"
 edition = "2024"
 license = "MIT"
 description = "Code2Quest compiled to WebAssembly for the online version."

@@ -17,12 +17,13 @@ fn the_title_shows_the_version() {
 #[test]
 fn the_version_has_cargos_three_numbers_and_one_more() {
     assert_eq!(GAME_VERSION, "0.1.2.1");
-    let (cargo, last) = GAME_VERSION.rsplit_once('.').unwrap();
+    // Cargo takes only three numbers, so Cargo.toml writes the fourth after a `+`.
     assert_eq!(
-        cargo,
-        env!("CARGO_PKG_VERSION"),
+        GAME_VERSION,
+        env!("CARGO_PKG_VERSION").replace('+', "."),
         "kept in step with Cargo.toml"
     );
+    let (_, last) = GAME_VERSION.rsplit_once('.').unwrap();
     assert!(last.parse::<u32>().is_ok());
 }
 

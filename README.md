@@ -2,6 +2,8 @@
   <img src="docs/images/logo.png" alt="Code2Quest: The Eternal Codex" width="512">
 </p>
 
+<!-- 0.1.2.1 (1: the opening paragraph) -->
+
 Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played in your browser. Pick a class, gather a party, explore a valley full of people who remember what you did, and fight your way through a sunken library of rune magic.
 
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
@@ -16,6 +18,8 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 
 ## What it looks like
 
+<!-- 0.1.2.1 (2: the alt texts of the images) -->
+
 | | |
 |---|---|
 | ![Arriving in Saltmere, the harbour town, under its sign](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look and hair](docs/images/creator.png) |
@@ -25,6 +29,8 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 
 ## Features
+
+<!-- 0.1.2.1 (3: the features) -->
 
 - **Pixel art in the browser.** The game stays sharp at any size, and the text keeps the same share of the screen on a laptop, a large display or a nearly square window. Maps blend grass, paths, sand and water at the pixel level, houses autotile, evenings and mornings outdoors take warm colours of their own, nights turn to cool night colours lit by lamps and windows, and your lantern lights the dark places.
 - **A classic party RPG.** Eight classes, each with its own look, four companions with their own personalities, gear, levels, shops and inns, and turn-based battles seen from behind the party, with bosses in arenas of their own. The guardian of the old archive notices your habits and adapts, and tells you when it does.
@@ -38,6 +44,8 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 - **Safe saves.** Every slot lives in one SQLite file written in transactions, with automatic backups and versioned migrations.
 
 ## Getting started
+
+<!-- 0.1.2.1 (5: the local version moves to Development) -->
 
 ### Play online
 
@@ -64,6 +72,8 @@ The game opens in your default browser. It still runs in the terminal you starte
 The page is served by the game itself, only to this computer (`127.0.0.1`), and only shows what the game sends. The game, your saves, your settings and any AI provider keys stay in the program; the browser never receives them. Each run creates a new random key that the page needs before it can connect: it is part of the address the game opens and prints, never written to the log, and removed from the address bar once the page has loaded. Other websites open in your browser cannot connect to the game.
 
 ### Controls
+
+<!-- 0.1.2.1 (4: the hurry key and the line under the table) -->
 
 | Key | Action |
 |---|---|
@@ -121,6 +131,8 @@ They are never written to `ai.toml`, saves, the answer cache or logs, and the se
 **Limits.** Answers are capped at 300 tokens for cloud providers, and a run makes at most `max_cloud_calls` cloud calls (200 by default, in `ai.toml`). Rate limits and server errors are retried with a short wait (`max_retries` times, once by default), a refused key turns AI off for the session, and every answer goes through the same checks as a local one. On an OpenAI-compatible server the game asks for JSON mode and turns it off by itself if the server does not support it; streaming can be switched on in the settings.
 
 ## Status
+
+<!-- 0.1.2.1 (6: the counts of chapter 1) -->
 
 Chapter 1 is complete and playable from the prologue to the Sunken Archive: five areas, seven quests plus bounties, three bosses. The living world, the optional model, factions and regional events are in. Faction diplomacy, quests generated from scratch, sentient artifacts and the rest of the world are still to come. See [GAME_DESIGN.md](GAME_DESIGN.md) for the details.
 

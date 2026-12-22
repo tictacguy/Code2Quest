@@ -2,6 +2,10 @@
 
 What changed in each version, as a player sees it.
 
+## 0.1.2.1 (date to be set)
+
+<!-- The 0.1.2.1 section goes here, from the reviewed draft. -->
+
 ## 0.1.2 (2026-12-19)
 
 A bigger world to walk through, battles seen from behind the party, and a village that lives by the clock.
