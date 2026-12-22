@@ -170,6 +170,17 @@ fn the_axis_runs_clear_from_the_door_to_the_throne() {
         id(&c, keep, THRONE.0 + 2, THRONE.1),
     );
     assert_eq!(dais, ("keep_dais_l", "keep_dais_r"));
+    // The pillars that hold the beams stand in pairs, mirrored either side of the axis, with a
+    // free lane between them and the rushes.
+    let pillars: Vec<(i32, i32)> = cells(keep)
+        .filter(|&(x, y)| id(&c, keep, x, y).starts_with("keep_pillar"))
+        .collect();
+    assert!(!pillars.is_empty(), "the king's hall has its pillars");
+    for &(x, y) in &pillars {
+        let twin = (2 * ENTRY.0 - x, y);
+        assert!(pillars.contains(&twin), "({x},{y}) has no twin at {twin:?}");
+        assert!((x - ENTRY.0).abs() >= 3, "({x},{y}) crowds the axis");
+    }
 }
 
 #[test]

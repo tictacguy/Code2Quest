@@ -16,41 +16,41 @@ music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
-:(+2(+3(+2(i#(i#(i#3+#2+#3+#<
-/j..I..9!...................;
-4...........wv0vx...........5
-/.NLM......t.NLM.t....NLLLM.;
-/oRJK........RJK......RrWmK.;
-/pRJK........RJK......RsXnK.;
-4.QOP........RJK......RsYnK.5
-/B...........RJK......RsZnK.;
-/C...........RJK......RqVlK.;
-/............QOP......QOOOP.;
-:+#(+#(+=(i#(EDF+#i+=(+#(+#(<
-/k.k.k._@....NLM....@k.k.k.k;
-/.......@....RJK....@.......;
-/.......[....RJK....[.......;
-4.......A....RJK....A.......5
-/.......]....RJK....].......;
-/.......@....RJK....@.......;
-/b.....1@....QOP....@.b...b.;
-:(S#T+#(=#G+igfhi+G(=#^^#(+#<
-/......$@....NLM....@.....{.;
-/.......[....RJK....[.......;
-/.......A....RJK....A.......;
-4..67...]rWm.RJK.rWm]...rWm.;
-/a......@sXn.RJK.sXn@...sXn.5
-/ad.....@sYn.RJK.sYn@...qVl.;
-/.......@sZn.RJK.sZn@.......;
-/.......@sXn.RJK.sXn@.....uu;
-:&&#y+&&?sYn.RJK.sYn>#(+#H+#<
-/.......@sZn.RJK.sZn@.cc...U;
-/.......@qVl.RJK.qVl[.......;
-4......8@....RJK....A....e..5
-/.......@....RJK....].......;
-/a.....%@....RJK....@.......;
-/ad...j%@....QOP....@......u;
-,)))))))*)))))z)))))*)))))))-
+<*-4*-5*-4*i#*i#*i#5-#4-#5-#>
+;j..I..$%...................=
+6...........wv2vx...........7
+;.NLM......t.NLM.t....NLLLM.=
+;oRJK........RJK......RrYmK.=
+;pRJK.....U..RJK..T...RsZnK.=
+6.QOP........RJK......Rs0nK.7
+;B...........RJK......Rs1nK.=
+;C...........RJK......RqXlK.=
+;.........T..QOP..U...QOOOP.=
+<-#*-#*-?*i#*EDF-#i-?*-#*-#*>
+;k.k.k.|]....NLM....]k.k.k.k=
+;.......]....RJK....].......=
+;.......^....RJK....^.......=
+6.......A....RJK....A.......7
+;......._....RJK...._.......=
+;.......]....RJK....].......=
+;b.....3]....QOP....].b...b.=
+<*S#V-#*?#G-igfhi-G*?#{{#*-#>
+;......&]....NLM....].....}.=
+;.......^....RJK....^.......=
+;.......A....RJK....A.......=
+6..89..._rYm.RJK.rYm_...rYm.=
+;a......]sZn.RJK.sZn]...sZn.7
+;ad.....]s0n.RJK.s0n]...qXl.=
+;.......]s1n.RJK.s1n].......=
+;.......]sZn.RJK.sZn].....uu=
+<))#y-))[s0n.RJK.s0n@#*-#H-#>
+;.......]s1n.RJK.s1n].cc...W=
+;.......]qXl.RJK.qXl^.......=
+6......!]....RJK....A....e..7
+;.......]....RJK...._.......=
+;a.....(]....RJK....].......=
+;ad...j(]....QOP....]......u=
+/+++++++,+++++z+++++,+++++++:
 '''
 
 [legend]
@@ -101,46 +101,48 @@ grid = '''
 "Q" = "keep_mat_sw"
 "R" = "keep_mat_w"
 "S" = "keep_oven"
-"T" = "keep_pots"
-"U" = "keep_strongbox"
-"V" = "keep_table_foot"
-"W" = "keep_table_head"
-"X" = "keep_table_mid"
-"Y" = "keep_table_mid_b"
-"Z" = "keep_table_mid_c"
-"0" = "keep_throne"
-"1" = "keep_washstand"
-"2" = "keep_window"
-"3" = "keep_window_b"
-"4" = "keep_window_side_l"
-"5" = "keep_window_side_r"
-"6" = "keep_worktable_l"
-"7" = "keep_worktable_r"
-"8" = "keg_rack"
-"9" = "long_chest_l"
-"!" = "long_chest_r"
-"$" = "pot_old"
-"%" = "sacks"
-"&" = "shelf_pantry"
-"(" = "wall_keep_b"
-")" = "wall_keep_bottom"
-"*" = "wall_keep_bottom_tee"
-"+" = "wall_keep_c"
-"," = "wall_keep_corner_l"
-"-" = "wall_keep_corner_r"
-"/" = "wall_keep_side_l"
-":" = "wall_keep_side_l_tee"
-";" = "wall_keep_side_r"
-"<" = "wall_keep_side_r_tee"
-"=" = "wall_keep_tee"
-">" = "wall_keep_tee_e"
-"?" = "wall_keep_tee_w"
-"@" = "wall_keep_v"
-"[" = "wall_keep_v_end"
-"]" = "wall_keep_v_top"
-"^" = "wall_weapons"
-"_" = "wardrobe"
-"{" = "weapon_rack"
+"T" = "keep_pillar"
+"U" = "keep_pillar_b"
+"V" = "keep_pots"
+"W" = "keep_strongbox"
+"X" = "keep_table_foot"
+"Y" = "keep_table_head"
+"Z" = "keep_table_mid"
+"0" = "keep_table_mid_b"
+"1" = "keep_table_mid_c"
+"2" = "keep_throne"
+"3" = "keep_washstand"
+"4" = "keep_window"
+"5" = "keep_window_b"
+"6" = "keep_window_side_l"
+"7" = "keep_window_side_r"
+"8" = "keep_worktable_l"
+"9" = "keep_worktable_r"
+"!" = "keg_rack"
+"$" = "long_chest_l"
+"%" = "long_chest_r"
+"&" = "pot_old"
+"(" = "sacks"
+")" = "shelf_pantry"
+"*" = "wall_keep_b"
+"+" = "wall_keep_bottom"
+"," = "wall_keep_bottom_tee"
+"-" = "wall_keep_c"
+"/" = "wall_keep_corner_l"
+":" = "wall_keep_corner_r"
+";" = "wall_keep_side_l"
+"<" = "wall_keep_side_l_tee"
+"=" = "wall_keep_side_r"
+">" = "wall_keep_side_r_tee"
+"?" = "wall_keep_tee"
+"@" = "wall_keep_tee_e"
+"[" = "wall_keep_tee_w"
+"]" = "wall_keep_v"
+"^" = "wall_keep_v_end"
+"_" = "wall_keep_v_top"
+"{" = "wall_weapons"
+"|" = "wardrobe"
+"}" = "weapon_rack"
 
 # Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
 # them to bed in this map; the guards at the king's door keep the night watch.
