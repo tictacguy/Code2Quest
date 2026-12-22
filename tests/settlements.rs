@@ -145,20 +145,6 @@ const EXCUSED: &Excused = &[
     ),
     ("thornwick", "well", (34, 27), Rule::StandsOnAWay, SQUARE),
     ("thornwick", "lamp", (23, 29), Rule::StandsOnAWay, SQUARE),
-    (
-        "thornwick",
-        "lamp",
-        (28, 41),
-        Rule::StandsOnAWay,
-        "the south gate's lamps, either side of the road",
-    ),
-    (
-        "thornwick",
-        "lamp",
-        (31, 41),
-        Rule::StandsOnAWay,
-        "the south gate's lamps, either side of the road",
-    ),
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
