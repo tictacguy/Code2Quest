@@ -17,6 +17,12 @@ text = [
   "Qualcuno ha inciso delle parole sullo stipite: LA PIETRA COL MUSCHIO SI SPOSTA SE GLIELO CHIEDI CON GARBO. Sotto, con un'altra grafia: O SE SEI FORTE.",
 ]
 
+[[signs]]
+text = [
+  "Un'asse inchiodata al palo, le lettere bruciate con un ferro rovente:",
+  "GOBLIN QUI SOTTO. IL LORO RE TIENE LA SALA PROFONDA E COLPISCE DURO. ENTRATE DOPO UN BUON RIPOSO, CON LE ERBE. VI HANNO RESPINTO? LE COLLINE VI DARANNO LA FORZA CHE MANCA.",
+]
+
 [[zones]]
 id = "fields"
 name = "I campi di Thornwick"
