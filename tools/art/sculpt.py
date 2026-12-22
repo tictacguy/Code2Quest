@@ -30,6 +30,10 @@ class Sculpt:
         self.part = [[0] * w for _ in range(h)]
         self.lift = [[0.0] * w for _ in range(h)]
         self.flat = [[False] * w for _ in range(h)]
+        self.shine_at = [[0.0] * w for _ in range(h)]
+        self.grain_at = [[0.0] * w for _ in range(h)]
+        self.shine = 0.0     # how glossy the shapes given from now on are: a spot of light on each
+        self.grain = 0.0     # how rough: flecks a tone up or down
         self.pid = 0
         self.flat_now = False
 
@@ -38,6 +42,7 @@ class Sculpt:
             self.z[y][x], self.n[y][x], self.ramp[y][x] = z, n, ramp
             self.part[y][x], self.lift[y][x] = self.pid, lift
             self.flat[y][x] = self.flat_now
+            self.shine_at[y][x], self.grain_at[y][x] = self.shine, self.grain
 
     def blob(self, cx, cy, rx, ry, ramp, z=0.0, rz=None, tilt=0.0, lift=0.0, cut=None):
         """An egg seen from the front, tilted by `tilt` radians. `cut(x, y)` False skips a pixel."""
@@ -148,14 +153,34 @@ class Sculpt:
         self.flat_now = False
         return f
 
+    def solid(self, x0, y0, x1, y1, fn, ramp, lift=0.0, flat=False):
+        """Any shape: `fn(x, y)` at a point of the layout gives None (outside) or (z, normal, lift),
+        sampled over the box (x0, y0)-(x1, y1). Stones, bark, metal pots are built on this."""
+        self.pid += 1
+        k = self.k
+        self.flat_now = flat
+        for y in range(int(y0 * k) - 1, int(y1 * k) + 2):
+            for x in range(int(x0 * k) - 1, int(x1 * k) + 2):
+                r = fn((x + .5) / k, (y + .5) / k)
+                if r is None:
+                    continue
+                z, n, lf = r
+                m = math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) or 1
+                self._set(x, y, z * k, (n[0] / m, n[1] / m, n[2] / m), ramp, lift + lf)
+        self.flat_now = False
+
     def light(self, x, y):
         n = self.n[y][x]
         if n is None:
             return None
         d = n[0] * LX + n[1] * LY + n[2] * LZ
         rim = max(0.0, n[0] * .7 + n[1] * .1 - .45) * .5          # a little light back from the right
-        v = max(0.0, d) ** 1.15
-        return max(0.0, min(1.0, .06 + .94 * v + rim + self.lift[y][x]))
+        v = max(0.0, d) ** 1.6
+        spec = 0.0
+        if self.shine_at[y][x]:
+            hz = math.sqrt(LX * LX + LY * LY + (LZ + 1) ** 2)
+            spec = max(0.0, (n[0] * LX + n[1] * LY + n[2] * (LZ + 1)) / hz) ** 18 * self.shine_at[y][x]
+        return max(0.0, min(1.0, .06 + .94 * v + rim + spec + self.lift[y][x]))
 
     def render(self, ink='K', inner=7.0, crease=1.6):
         inner, crease = inner * self.k, crease * self.k
@@ -172,8 +197,14 @@ class Sculpt:
                     if 0 <= qx < self.w and 0 <= qy < self.h and self.part[qy][qx] != self.part[y][x]:
                         dz = self.z[qy][qx] - self.z[y][x]
                         if dz > crease:
-                            shadow = max(shadow, 2 if dz > inner * .6 else 1)
+                            shadow = max(shadow, 2 if dz > inner * .6 else 1.5)
                 n = len(ramp) - 1
+                gr = self.grain_at[y][x]
+                if gr:
+                    v2 = (x * 2246822519 + y * 3266489917) & 0xffffffff
+                    v2 = ((v2 ^ (v2 >> 15)) * 668265263) & 0xffffffff
+                    hsh = ((v2 ^ (v2 >> 13)) & 1023) / 1023
+                    v += (1 / n if hsh > 1 - gr * .12 else -1 / n if hsh < gr * .12 else 0)
                 if self.flat[y][x]:
                     v2 = (x * 374761393 + y * 668265263) & 0xffffffff
                     v2 = ((v2 ^ (v2 >> 13)) * 1274126177) & 0xffffffff
@@ -224,36 +255,6 @@ def rim(g, s, keys=None, d=(1.0, -0.35), cut=.25):
                     g[y][x] = keys[1] if f > .6 else keys[0]
 
 
-class Up:
-    """A key grid laid out at one size seen through another: g[y][x] at layout coordinates reads
-    and writes the pixels of a grid k times as big, so details drawn after the sculpting land in
-    the right place when a figure is sculpted again at another size (Sculpt(w, h, k))."""
-
-    def __init__(self, g, k):
-        self.g, self.k = g, k
-        self.n = int(round(len(g) / k))
-
-    def __len__(self):
-        return self.n
-
-    def __getitem__(self, y):
-        up = self
-
-        class Row:
-            def __len__(self):
-                return int(round(len(up.g[0]) / up.k))
-
-            def __getitem__(self, x):
-                return up.g[min(len(up.g) - 1, int(y * up.k))][min(len(up.g[0]) - 1, int(x * up.k))]
-
-            def __setitem__(self, x, v):
-                for yy in range(int(y * up.k), max(int(y * up.k) + 1, int((y + 1) * up.k))):
-                    for xx in range(int(x * up.k), max(int(x * up.k) + 1, int((x + 1) * up.k))):
-                        if 0 <= yy < len(up.g) and 0 <= xx < len(up.g[0]):
-                            up.g[yy][xx] = v
-        return Row()
-
-
 def fist(s, x, y, r, ramp, z=0.0, down=False, side=1):
     """A clenched fist about r across: the back of the hand, four knuckles in a row along its top
     (or its bottom, `down`, when it is planted on the ground) and the thumb across the front."""
@@ -276,6 +277,72 @@ def arm(s, sx, sy, ex, ey, hx, hy, r, ramp, z=0.0, dz=(4, 8)):
     fx, fy = ex + (hx - ex) * .3, ey + (hy - ey) * .3
     s.blob(fx, fy, r * .82, r * .9, ramp, z=z + dz[0] + r * .2, rz=r * .55,
            tilt=math.atan2(hy - ey, hx - ex) + math.pi / 2)
+
+
+def _along(x0, y0, x1, y1, t):
+    return x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+
+
+def _ang(x0, y0, x1, y1):
+    return math.atan2(y1 - y0, x1 - x0) + math.pi / 2
+
+
+def brawn_arm(s, sx, sy, ex, ey, hx, hy, r, ramp, z=0.0, dz=(4, 8), side=1):
+    """A heavy arm in masses, not a tube: the round deltoid over the shoulder, biceps in front and
+    triceps behind on the upper arm, a knob of elbow, the forearm thick by the elbow and narrowing
+    to the wrist. `side` is the side of the body it hangs from (-1 left, 1 right)."""
+    ua, fa = _ang(sx, sy, ex, ey), _ang(ex, ey, hx, hy)
+    ze, zh = z + dz[0], z + dz[1]
+    s.limb(sx, sy, r * .8, ex, ey, r * .62, ramp, z0=z - 2, z1=ze - 2)                 # the core
+    s.limb(ex, ey, r * .66, hx, hy, r * .5, ramp, z0=ze - 2, z1=zh - 2)
+    tx, ty = _along(sx, sy, ex, ey, .55)
+    nx, ny = math.cos(ua), math.sin(ua)
+    s.blob(tx - nx * side * r * .3, ty - ny * side * r * .3, r * .62, r * .95, ramp, z=z + (ze - z) * .55 - 1,
+           rz=r * .55, tilt=ua)                                                          # triceps
+    bx, by = _along(sx, sy, ex, ey, .5)
+    s.blob(bx + nx * side * r * .28, by + ny * side * r * .28, r * .72, r * 1.0, ramp, z=z + (ze - z) * .5 + r * .3,
+           rz=r * .7, tilt=ua)                                                           # biceps
+    s.blob(ex, ey, r * .55, r * .5, ramp, z=ze, rz=r * .45)                              # the elbow
+    fx, fy = _along(ex, ey, hx, hy, .3)
+    s.blob(fx, fy, r * .78, r * .95, ramp, z=ze + r * .25, rz=r * .6, tilt=fa)           # forearm
+    gx, gy = _along(ex, ey, hx, hy, .7)
+    s.blob(gx, gy, r * .55, r * .75, ramp, z=ze + (zh - ze) * .7, rz=r * .45, tilt=fa)
+    s.blob(sx + side * r * .15, sy - r * .1, r * 1.05, r * .95, ramp, z=z + r * .35, rz=r * .8)   # deltoid
+
+
+def brawn_torso(s, cx, cy, w, h, ramp, z=0.0, belly=1.0, rows_=True):
+    """A heavy chest and belly in masses: the trapezius sloping to the neck, two broad pectorals,
+    the belly (with its rows of muscle, `rows_`, or round and soft without), the obliques at the
+    sides, the lats flaring behind."""
+    for side in (-1, 1):
+        s.blob(cx + side * w * .42, cy - h * .05, w * .26, h * .42, ramp, z=z - 3, rz=w * .22, tilt=side * .25)   # lats
+        s.blob(cx + side * w * .28, cy - h * .42, w * .3, h * .14, ramp, z=z - 1, rz=h * .12, tilt=side * .5)    # traps
+    bz = w * (.2 if rows_ else .3)
+    s.blob(cx, cy + h * .25, w * .48 * belly, h * .42, ramp, z=z + 2, rz=bz)              # the belly under it all
+    for side in (-1, 1):
+        s.blob(cx + side * w * .24, cy - h * .16, w * .27, h * .22, ramp, z=z + 4 + bz * .4, rz=w * .14,
+               tilt=-side * .15)                                                          # pectorals
+        s.blob(cx + side * w * .38, cy + h * .22, w * .14, h * .26, ramp, z=z + 2 + bz * .5, rz=w * .1, tilt=side * .2)  # obliques
+        if rows_:
+            for row in range(3):
+                s.blob(cx + side * w * .1, cy + h * (.12 + row * .14), w * .1, h * .075, ramp, z=z + 1 + bz - row * .4,
+                       rz=w * .06)                                                        # the belly rows
+
+
+def brawn_leg(s, hx, hy, kx, ky, ax, ay, r, ramp, z=0.0, foot=None):
+    """A heavy leg: the thigh in two masses, the knee, the calf bulging behind the shin."""
+    s.limb(hx, hy, r * .8, kx, ky, r * .6, ramp, z0=z - 2, z1=z)
+    s.limb(kx, ky, r * .55, ax, ay, r * .45, ramp, z0=z, z1=z + 1)
+    ta = _ang(hx, hy, kx, ky)
+    tx, ty = _along(hx, hy, kx, ky, .45)
+    s.blob(tx, ty, r * .85, r * 1.05, ramp, z=z + r * .2, rz=r * .65, tilt=ta)
+    tx, ty = _along(hx, hy, kx, ky, .78)
+    s.blob(tx - r * .2, ty, r * .5, r * .55, ramp, z=z + r * .45, rz=r * .4)
+    s.blob(kx, ky, r * .5, r * .45, ramp, z=z + r * .5, rz=r * .4)
+    cx, cy = _along(kx, ky, ax, ay, .35)
+    s.blob(cx, cy, r * .62, r * .8, ramp, z=z + r * .2, rz=r * .5, tilt=_ang(kx, ky, ax, ay))
+    if foot:
+        s.blob(ax + foot[0], ay + foot[1], r * .9, r * .42, foot[2], z=z + r * .6, rz=r * .4)
 
 
 def inside(pts, x, y):
@@ -310,7 +377,7 @@ def over(g, k, keep='.'):
 def flame(g, x0, y0, h, w, keys=('R', 'o', 'O', 'L', 'W'), seed=0, behind=True):
     """A licking flame rising from (x0, y0), h tall, w wide at the base, hot at the core."""
     for y in range(int(y0 - h), int(y0) + 1):
-        t = (y0 - y) / h
+        t = max(0.0, min(1.0, (y0 - y) / h))
         half = w / 2 * (1 - t) ** .7 * (1 + .35 * math.sin(t * 9 + seed))
         cx = x0 + math.sin(t * 5 + seed) * w * .25 * t
         for x in range(int(cx - half - 1), int(cx + half) + 2):

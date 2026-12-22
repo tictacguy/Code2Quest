@@ -1,17 +1,23 @@
-"""The three story bosses redrawn, 96x96 like the rest, each in two phases: Skarrow, Orrimund and
-Vaedris. Bodies are sculpted (sculpt.py): rounded solids lit from the top left in several tones,
-shadows where one lies over another, an ink outline; teeth, eyes, glints and effects go on after.
+"""The three story bosses redrawn, each in two phases: Skarrow, Orrimund and Vaedris. Each is laid
+out on a 96 x 96 grid and sculpted at any size k times that (k = 4/3 gives 128 x 128), so the
+figure is as fine at either size. Bodies are sculpted (sculpt.py): rounded masses lit from the top
+left in several tones, a spot of shine on what is glossy, a fleck of grain on what is rough, a
+darker seam where one mass lies over another, an ink outline. Stones and bark are their own solids
+with bevelled, chipped edges. Teeth, eyes, runes, glints and effects go on after, at the pixel
+size of the finished frame.
 
 Phase 1 is the boss as the party meets it; phase 2, below half its life, is the same creature
 changed in shape, pose and parts, not in colour alone. Standard library only."""
 import math
 
-from sculpt import Sculpt, Up, arm, aura, fist, flame, put, rim, rows
+from sculpt import Sculpt, arm, aura, brawn_arm, brawn_leg, brawn_torso, fist, flame, inside, put, rim, rows
 
-N = 96
+N = 96          # the layout grid; a frame is round(N * k) pixels square
+K128 = 128 / 96
 
 SKIN = ['g', 'G', 'I', 'h', 'j', 'H']
 GOLD = ['u', 'y', 'Y', 'L', 'W']
+POT_INSIDE = ['K', 'u', 'y']
 CLOAK = ['K', 'r', 'R', 'o']
 LINING = ['K', 'r', 'r', 'R']
 LEATHER = ['K', 'u', 'U', 'k', 'n']
@@ -19,13 +25,26 @@ IRON = ['1', '2', '3', '4', '5']
 TEAL_FIRE = ('t', 'T', 'd', 'D', 'W')
 
 
-def line(g, x0, y0, x1, y1, k, w=1):
+def _h(seed, i):
+    """A repeatable number in [0, 1) for a seed and an index."""
+    v = math.sin(seed * 12.9898 + i * 78.233) * 43758.5453
+    return v - math.floor(v)
+
+
+def each(g, k, x0, y0, x1, y1):
+    """The pixels of the finished frame over a box of the layout, each with its layout point."""
+    for y in range(max(0, int(y0 * k)), min(len(g), int(y1 * k) + 1)):
+        for x in range(max(0, int(x0 * k)), min(len(g[0]), int(x1 * k) + 1)):
+            yield x, y, (x + .5) / k, (y + .5) / k
+
+
+def line(g, x0, y0, x1, y1, key, w=1):
     n = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
     for i in range(n + 1):
         t = i / n
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         for dx in range(w):
-            put(g, x + dx, y, k)
+            put(g, x + dx, y, key)
 
 
 def gem(g, cx, cy, r):
@@ -37,17 +56,26 @@ def gem(g, cx, cy, r):
                 put(g, x, y, 'W' if d < .12 else 'D' if d < .4 else 'd' if d < .75 else 'T')
 
 
-def warts(g, pts, k='G'):
+def warts(g, pts, key='G'):
     for x, y in pts:
-        if g[y][x] not in '.K':
-            put(g, x, y, k)
+        x, y = int(x), int(y)
+        if 0 <= y < len(g) and 0 <= x < len(g[0]) and g[y][x] not in '.K':
+            put(g, x, y, key)
+
+
+def _end(g, pose, k):
+    """The finished frame; hit is the same figure knocked back two pixels."""
+    if pose == 'hit':
+        d = round(2 * k)
+        return [r[d:] + ['.'] * d for r in g]
+    return g
 
 
 # ---------- Skarrow, King of Scrap ----------
 
 def skarrow_head(s, x, y, z, ears=(29, -7), jaw=0):
-    """The head: a broad skull, a heavy jaw (opened by `jaw` pixels), a long hooked nose, a
-    jutting brow and long ears."""
+    """The head: a broad skull, a heavy jaw (opened by `jaw`), a long hooked nose, a jutting brow
+    and long ears."""
     for side in (-1, 1):
         s.limb(x + side * 10, y - 1, 5, x + side * ears[0], y + ears[1], 1, SKIN, z0=z - 2, z1=z - 6)
         s.limb(x + side * 12, y - 1, 2.4, x + side * (ears[0] - 6), y + ears[1] + 1, .6, ['K', 'g', 'G'], z0=z - 1, z1=z - 5)
@@ -60,163 +88,220 @@ def skarrow_head(s, x, y, z, ears=(29, -7), jaw=0):
     s.blob(x - 1, y + 6, 3, 2.2, SKIN, z=z + 15, rz=2)
 
 
-def skarrow_face(g, x, y, jaw=0, eyes=('L', 'Y'), roar=False):
+def skarrow_face(g, x, y, k, jaw=0, eyes=('L', 'Y'), roar=False):
+    """Eyes under the brow, the mouth with crooked teeth: drawn at the frame's own pixel size, the
+    face at (x, y) of the layout."""
+    cx, cy = x * k, y * k
+    big = k > 1.2
     for side in (-1, 1):
-        ex = x + side * 6
-        rows(g, ex - 2, y - 3, ['KKKK', ('K' + eyes[0] + eyes[1] + 'K') if side < 0 else ('K' + eyes[1] + eyes[0] + 'K'), '.KK.'])
-    m = y + 7
-    w = 22
-    rows(g, x - w // 2, m, ['K' * w])
-    rows(g, x - w // 2, m + 1, ['KWxKWWxKKKKKKKKKWxKWxK'])                         # crooked upper teeth
-    for k in range(jaw + 1):
-        rows(g, x - w // 2 + 1, m + 2 + k, ['K' + ('r' if k < jaw - 1 else 'R') * (w - 4) + 'K'])
-    rows(g, x - w // 2 + 1, m + 3 + jaw, ['KxWKKKxWKKxWKKKWxKKK'])                  # the lower tusks
-    put(g, x - 7, m + 2 + jaw, 'W'); put(g, x + 7, m + 2 + jaw, 'W')
+        ex = int(cx + side * 6 * k)
+        mid = eyes[0] + eyes[1] + (eyes[1] if big else '')
+        rows(g, ex - 2, int(cy - 3 * k), ['K' * (len(mid) + 2), 'K' + (mid if side < 0 else mid[::-1]) + 'K',
+                                          '.' + 'K' * len(mid) + '.'])
+    w = 28 if big else 22
+    m = int(cy + 7 * k)
+    x0 = int(cx) - w // 2
+    up = ['K'] * w
+    for i in range(1, w - 1):
+        f = i / w
+        if f < .34 or f > .66:
+            up[i] = 'KWxKWWx'[i % 7]
+    rows(g, x0, m, ['K' * w])
+    rows(g, x0, m + 1, [''.join(up)])
+    jp = round(jaw * k)
+    for j in range(jp + 1):
+        rows(g, x0 + 1, m + 2 + j, ['K' + ('r' if j < jp - 1 else 'R') * (w - 4) + 'K'])
+    lo = ['K'] * (w - 2)
+    for f in (.05, .3, .52, .76):
+        i = int(f * (w - 2))
+        lo[i + 1], lo[i + 2] = 'x', 'W'
+    rows(g, x0 + 1, m + 3 + jp, [''.join(lo)])
+    put(g, cx - 7 * k, m + 2 + jp, 'W'); put(g, cx + 7 * k, m + 2 + jp, 'W')
     if roar:
-        rows(g, x - 3, m + 2 + jaw // 2, ['RoooR'])                                # the tongue
+        rows(g, int(cx) - 3, m + 2 + jp // 2, ['Ro' + 'o' * (2 if big else 1) + 'oR'])
 
 
-def _canvas(k):
-    """The canvas for a boss: N x N, or the same layout sculpted again k times as big."""
-    return Sculpt(round(N * k), round(N * k), k)
+def pot(s, cx, top, bot, rw, z, tilt=0.0, dents=(), crown=True, crumple=0.0):
+    """The golden stew pot he wears for a crown: a round-bellied metal drum, its top edge cut into
+    points, a rolled rim at the bottom, knocked in where `dents` (dx, dy, r from its top middle)
+    say, tilted by `tilt`. The inside shows dark between the points. `crumple` buckles its side."""
+    my = (top + bot) / 2
+    ca, sa = math.cos(-tilt), math.sin(-tilt)
+
+    def local(X, Y):
+        dx, dy = X - cx, Y - my
+        return cx + dx * ca - dy * sa, my + dx * sa + dy * ca
+
+    def back(n):
+        c, s_ = math.cos(tilt), math.sin(tilt)
+        return (n[0] * c - n[1] * s_, n[0] * s_ + n[1] * c, n[2])
+
+    def inner(X, Y):
+        x, y = local(X, Y)
+        if ((x - cx) / rw) ** 2 + ((y - top - 2) / 2.6) ** 2 <= 1:
+            return z - 2, (0, .3, 1), -.15
+        return None
+
+    def body(X, Y):
+        x, y = local(X, Y)
+        u = (x - cx) / rw
+        if bot - 2.6 <= y <= bot + .6 and abs(x - cx) <= rw + 1.4:
+            ub = (x - cx) / (rw + 1.4)
+            vb = (y - (bot - 1)) / 1.8
+            return z + rw * .6 * math.sqrt(max(0, 1 - ub * ub)) + 1.5, back((ub, vb * .9, math.sqrt(max(.05, 1 - ub * ub)))), 0
+        if abs(u) > 1:
+            return None
+        tri = abs(((x - cx) / (rw / 2.5)) % 1 - .5) * 2 if crown else 0
+        if not (top + 4.5 * tri <= y <= bot - 2.6):
+            return None
+        nx, ny = u * 1.15, -.1 + crumple * math.sin(y * 1.3 + x * .4) * .5
+        lf = 0.0
+        for (dx, dy, r) in dents:
+            dd = math.hypot(x - cx - dx, y - top - dy) / r
+            if dd < 1:
+                nx -= (x - cx - dx) / r * 1.1 * (1 - dd)
+                ny -= (y - top - dy) / r * 1.1 * (1 - dd)
+                lf -= .08 * (1 - dd)
+        return z + math.sqrt(max(0, 1 - u * u)) * rw * .6, back((nx, ny, math.sqrt(max(.05, 1 - u * u)))), lf
+
+    r = rw + 6
+    s.solid(cx - r, top - 6, cx + r, bot + 6, inner, POT_INSIDE)
+    s.solid(cx - r, top - 6, cx + r, bot + 6, body, GOLD)
+    for side in (-1, 1):                                        # the handles
+        s.limb(cx + side * (rw - 1), top + 6, 1.3, cx + side * (rw + 3), top + 8, 1.1, GOLD, z0=z + 2, z1=z + 1)
+        s.limb(cx + side * (rw + 3), top + 8, 1.1, cx + side * (rw - 1), top + 11, 1.3, GOLD, z0=z + 1, z1=z + 2)
 
 
-def _view(g, k):
-    """The grid as the details after the sculpting see it, in layout coordinates."""
-    return g if k == 1 else Up(g, k)
-
-
-def _end(g, pose, k):
-    """The finished frame; hit is the same figure knocked back two pixels."""
-    if pose == 'hit':
-        d = round(2 * k)
-        return [r[d:] + ['.'] * d for r in g]
-    return g
-
-
-def skarrow(pose='idle', t=0, k=1.0):
-    """Phase 1: the self-crowned king in his red curtain of a cloak, the golden stew pot on his
-    head, the stolen Lantern Stone at his chest. His weight is on his front foot; one fist shaken
-    over his head, the other levelling the bent toasting fork at the party. In act both arms go
-    up and the fork is raised high."""
-    s = _canvas(k)
+def skarrow(pose='idle', t=0, k=K128):
+    """Phase 1: the self-crowned king, pot-bellied and broad, in his red curtain of a cloak, the
+    golden stew pot on his head with its points and dents, the stolen Lantern Stone at his chest.
+    His weight is on his front foot; one fist shaken over his head, the other levelling the bent
+    toasting fork at the party. In act both arms go up and the fork is raised high."""
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     up = pose == 'act'
     hx = 48 if up else 45                                              # the head leans to the fist
     hem = [(80, 90), (74, 94), (66, 88), (58, 94), (50, 90), (42, 95), (33, 89), (25, 94), (17, 89)]
     s.sheet([(22, 36), (74, 36), (82, 60)] + hem + [(14, 60)], CLOAK, z=-30, bulge=.45)
     s.sheet([(26, 40), (70, 40), (74, 64), (66, 88), (30, 88), (22, 64)], LINING, z=-28, bulge=.3)
-    for side, kx, fy, fz, fw in ((-1, 18, 91, 8, 10), (1, 13, 89, 2, 8)):   # front foot, back foot
-        s.limb(48 + side * 9, 70, 9, 48 + side * kx, 80, 7.5, SKIN, z0=-2, z1=fz - 4)
-        s.blob(48 + side * kx, 79, 6, 5, SKIN, z=fz, rz=4)
-        s.limb(48 + side * kx, 81, 7, 48 + side * kx, fy - 1, 6.5, SKIN, z0=fz - 4, z1=fz - 3)
-        s.blob(48 + side * (kx + 1), fy, fw, 4, LEATHER, z=fz, rz=4)
-    s.sheet([(34, 68), (62, 68), (60, 84), (53, 80), (48, 87), (42, 80), (36, 84)], LEATHER, z=14, bulge=.6)
-    s.blob(48, 60 + b, 19, 13, SKIN, z=4, rz=15)
-    s.blob(48, 47 + b, 22, 12, SKIN, z=3, rz=13)
-    s.blob(hx, 36 + b, 16, 6, SKIN, z=2, rz=6)                                       # the traps
-    for side in (-1, 1):
-        s.blob(48 + side * 10, 45 + b, 10, 7, SKIN, z=9, rz=8, tilt=side * .2)
-        s.blob(48 + side * 25, 39 + b + (2 if side > 0 and not up else 0), 10, 9, SKIN, z=7, rz=9)
-    s.sheet([(30, 66 + b), (66, 66 + b), (66, 70 + b), (30, 70 + b)], LEATHER, z=20, bulge=.2)
+    s.shine, s.grain = .35, .5
+    brawn_leg(s, 40, 70, 30, 80, 30, 89, 9, SKIN, z=4, foot=(-1, 2, LEATHER))          # the front leg
+    brawn_leg(s, 56, 70, 62, 79, 62, 88, 8, SKIN, z=-1, foot=(1, 1.5, LEATHER))
+    s.shine, s.grain = .1, .3
+    for (x0, x1, y1, cv) in ((34, 44, 84, -.45), (43, 53, 88, .1), (52, 62, 83, .45)):          # the apron, in folds
+        s.sheet([(x0, 68), (x1, 68), (x1 - 1, y1 - 3), ((x0 + x1) / 2, y1), (x0 + 1, y1 - 2)], LEATHER, z=16 + (cv == .1) * 2,
+                bulge=.7, curve=cv)
+    s.shine, s.grain = .35, .5
+    brawn_torso(s, 48, 52 + b, 38, 34, SKIN, z=4, belly=1.15, rows_=False)
+    s.shine, s.grain = .1, .3
+    s.sheet([(30, 67 + b), (66, 67 + b), (66, 71 + b), (30, 71 + b)], LEATHER, z=22, bulge=.2)   # the belt
+    s.shine, s.grain = .35, .5
     if up and t:
-        arm(s, 24, 40, 14, 26, 18, 10, 8.5, SKIN, z=6, dz=(2, 6))
-        fist(s, 19, 8, 7, SKIN, z=10)
+        brawn_arm(s, 26, 40, 14, 26, 18, 12, 8.5, SKIN, z=6, dz=(2, 6), side=-1)
+        fist(s, 19, 9, 7, SKIN, z=10)
     else:
-        arm(s, 24, 40 + b, 11, 28, 12, 13, 8.5, SKIN, z=6, dz=(-2, 2))
-        fist(s, 12, 9, 7, SKIN, z=6, side=-1)
-        s.limb(11.5, 21, 6.4, 12, 17, 6.4, IRON, z0=7, z1=8)
+        brawn_arm(s, 26, 40 + b, 11, 29, 12, 15, 8.5, SKIN, z=6, dz=(-2, 2), side=-1)
+        fist(s, 12, 10, 7, SKIN, z=6, side=-1)
+        s.shine = .6
+        s.limb(11.5, 21, 5.6, 12, 18, 5.6, IRON, z0=7, z1=8)                            # an iron cuff
+        s.shine = .35
     if up:                                                             # the fork raised high
         hx2, hy2 = 80, 18
-        arm(s, 72, 40, 82, 32, hx2, hy2 + 6, 8.5, SKIN, z=6, dz=(2, 6))
-        s.limb(hx2 + 4, hy2 + 28, 1.8, hx2 + 5, hy2 - 40, 1.8, IRON, z0=12)
+        brawn_arm(s, 70, 40, 82, 32, hx2, hy2 + 6, 8.5, SKIN, z=6, dz=(2, 6), side=1)
+        s.shine = .6
+        s.limb(hx2 + 4, hy2 + 28, 1.6, hx2 + 5, hy2 - 40, 1.6, IRON, z0=12)
+        s.shine = .35
         fist(s, hx2, hy2, 7, SKIN, z=15, side=1)
         tip, dirv = (hx2 + 5, hy2 - 40), (0.0, -1.0)
-    else:                                                              # the fork levelled at the party
-        arm(s, 72, 42 + b, 84, 56, 70, 63 + b, 8.5, SKIN, z=6, dz=(8, 16))
-        s.limb(91, 34 + b, 1.8, 54, 86, 2.2, IRON, z0=6, z1=30)
+    else:                                                              # levelled at the party
+        brawn_arm(s, 70, 42 + b, 84, 56, 70, 63 + b, 8.5, SKIN, z=6, dz=(8, 16), side=1)
+        s.shine = .6
+        s.limb(91, 34 + b, 1.6, 54, 86, 2.0, IRON, z0=6, z1=30)
+        s.shine = .35
         fist(s, 70, 63 + b, 7, SKIN, z=24, side=1)
         tip, dirv = (54, 86), (-.57, .82)
     skarrow_head(s, hx, 27 + b, 14, jaw=3 if up else 0)
-    s.sheet([(hx - 13, 4 + b), (hx + 13, 4 + b), (hx + 14, 16 + b), (hx - 14, 16 + b)], GOLD, z=16, bulge=.95)
-    s.blob(hx, 16 + b, 16, 3.5, GOLD, z=20, rz=4)
-    s.blob(hx, 4 + b, 13, 2.5, GOLD, z=18, rz=3)
-    s.limb(hx + 15, 9 + b, 2.2, hx + 21, 8 + b, 1.6, GOLD, z0=16)
-    s.limb(hx - 15, 9 + b, 2.2, hx - 21, 8 + b, 1.6, GOLD, z0=16)
-    G = s.render()
+    s.shine, s.grain = .9, 0
+    pot(s, hx, 2 + b, 17 + b, 13, 16, tilt=-.06, dents=((-6, 7, 3.2), (5, 10, 2.4), (9, 4, 2)))
+    s.shine, s.grain = 0, 0
+    G = s.render(crease=.7)
     rim(G, s, None, d=(1, -.4))
-    g = _view(G, k)
+    q = lambda v: v * k
     px, py = -dirv[1], dirv[0]                                          # the tines, across the shaft
-    tx, ty = tip
-    line(g, tx - px * 5, ty - py * 5, tx + px * 5, ty + py * 5, 'y')
+    tx, ty = q(tip[0]), q(tip[1])
+    line(G, tx - px * q(5), ty - py * q(5), tx + px * q(5), ty + py * q(5), 'y')
     for o in (-5, 0, 5):
-        bx, by = tx + px * o, ty + py * o
-        ln = 6 if up else 8
-        line(g, bx, by, bx + dirv[0] * ln + px * o * .15, by + dirv[1] * ln + py * o * .15, 'Y')
-        put(g, bx + dirv[0] * (ln + 1), by + dirv[1] * (ln + 1), 'L')
-    skarrow_face(g, hx, 27 + b, jaw=3 if up else 0, roar=up)
-    line(g, hx + 6, 4 + b, hx + 16, -6, 'K', 2); line(g, hx + 7, 4 + b, hx + 16, -5, '4')     # the ladle
-    for i in range(-11, 12):
-        put(g, 48 + i, 41 + b + abs(i) * .45, '3' if i % 2 else '2')
-    gem(g, 48, 48 + b, 3.5)
-    warts(g, [(40, 58 + b), (57, 63 + b), (30, 44 + b), (66, 40 + b), (hx - 4, 30 + b)])
+        bx, by = tx + px * q(o), ty + py * q(o)
+        ln = q(6 if up else 8)
+        line(G, bx, by, bx + dirv[0] * ln + px * q(o) * .15, by + dirv[1] * ln + py * q(o) * .15, 'Y')
+        put(G, bx + dirv[0] * (ln + 1), by + dirv[1] * (ln + 1), 'L')
+    skarrow_face(G, hx, 27 + b, k, jaw=3 if up else 0, roar=up)
+    line(G, q(hx + 6), q(4 + b), q(hx + 16), q(-6), 'K', 2); line(G, q(hx + 7), q(4 + b), q(hx + 16), q(-5), '4')   # the ladle
+    for i in range(-11, 12):                                            # the chain
+        put(G, q(48 + i), q(41 + b + abs(i) * .45), '3' if i % 2 else '2')
+    gem(G, q(48), q(48 + b), q(3.5))
+    warts(G, [(q(40), q(60 + b)), (q(57), q(64 + b)), (q(30), q(44 + b)), (q(66), q(41 + b)), (q(hx - 4), q(30 + b))])
     return _end(G, pose, k)
 
 
-def skarrow_p2(pose='idle', t=0, k=1.0):
-    """Phase 2: the Lantern Stone has sunk into his chest and its light runs through him. He
-    drops forward onto one set of knuckles, swollen, scrap stuck in his back like spines, the pot
-    crumpled over one ear, the cloak torn to a rag round his waist, teal fire off his shoulders;
-    his other fist is up, ready to come down. In act it does."""
-    s = _canvas(k)
+def skarrow_p2(pose='idle', t=0, k=K128):
+    """Phase 2: the Lantern Stone has sunk into his chest and its light runs through him in veins.
+    He swells: shoulders like boulders, a chest of slabs of muscle, arms heavier than his legs. He
+    drops forward onto one set of knuckles, scrap stuck in his back like spines, the pot crumpled
+    over one ear, the cloak torn to a rag round his waist, teal fire off his shoulders; his other
+    fist is up, ready to come down. In act it does."""
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     smash = pose == 'act' and t
+    s.shine = .5
     for side in (-1, 1):                                       # spines of scrap behind
         for (dx, h) in ((14, 18), (24, 14), (32, 10)):
             s.limb(48 + side * dx, 36, 2.2, 48 + side * (dx + 6), 36 - h, .8, IRON, z0=-10)
-    for side in (-1, 1):
-        s.limb(48 + side * 10, 72, 10, 48 + side * 20, 82, 8, SKIN, z0=-4, z1=0)
-        s.blob(48 + side * 20, 81, 6, 5, SKIN, z=4, rz=4)
-        s.limb(48 + side * 20, 82, 8, 48 + side * 22, 90, 7, SKIN, z0=0, z1=2)
-        s.blob(48 + side * 23, 91, 9, 4, LEATHER, z=4, rz=4)
-    s.sheet([(30, 70), (66, 70), (70, 80), (60, 78), (54, 88), (46, 80), (38, 88), (28, 80)], CLOAK, z=8, bulge=.6)
-    s.blob(48, 64 + b, 21, 12, SKIN, z=2, rz=14)
-    s.blob(46, 50 + b, 26, 14, SKIN, z=4, rz=15)
-    for side in (-1, 1):
-        s.blob(47 + side * 11, 48 + b, 12, 8, SKIN, z=11, rz=9, tilt=side * .25)
-        s.blob(47 + side * 29, 38 + b - (4 if side > 0 and not smash else 0), 13, 11, SKIN, z=7, rz=12)
-    # the planted arm, out like a gorilla's
-    arm(s, 18, 42 + b, 6, 60, 12, 80, 10, SKIN, z=8, dz=(6, 14))
-    s.limb(7, 66, 9.5, 8, 70, 9.6, IRON, z0=15, z1=16)
-    fist(s, 12, 86, 9, SKIN, z=22, down=True, side=1)
+    s.shine, s.grain = .4, .6
+    brawn_leg(s, 38, 72, 24, 82, 25, 90, 10, SKIN, z=-2, foot=(-1, 2, LEATHER))
+    brawn_leg(s, 58, 72, 72, 82, 71, 90, 10, SKIN, z=-2, foot=(1, 2, LEATHER))
+    s.shine, s.grain = .1, .3
+    s.sheet([(30, 70), (66, 70), (70, 80), (60, 78), (54, 88), (46, 80), (38, 88), (28, 80)], CLOAK, z=10, bulge=.6)
+    s.shine, s.grain = .4, .6
+    brawn_torso(s, 46, 52 + b, 58, 40, SKIN, z=4, belly=1.0)
+    brawn_arm(s, 20, 40 + b, 6, 60, 12, 80, 10.5, SKIN, z=10, dz=(6, 14), side=-1)    # the planted arm
+    fist(s, 12, 86, 9.5, SKIN, z=24, down=True, side=1)
+    s.shine = .6
+    s.limb(9, 70, 7.6, 10, 74, 7.6, IRON, z0=19, z1=20)
+    s.shine = .4
     if smash:                                                  # the other fist down too, nearer
-        arm(s, 78, 40, 90, 58, 82, 80, 10, SKIN, z=10, dz=(8, 18))
-        s.limb(89, 64, 9.5, 88, 68, 9.6, IRON, z0=19, z1=20)
-        fist(s, 82, 86, 10, SKIN, z=28, down=True, side=-1)
+        brawn_arm(s, 74, 40, 90, 58, 82, 80, 10.5, SKIN, z=12, dz=(8, 18), side=1)
+        fist(s, 82, 86, 10, SKIN, z=30, down=True, side=-1)
+        s.shine = .6
+        s.limb(86, 70, 7.6, 85, 74, 7.6, IRON, z0=25, z1=26)
     else:                                                      # the fist up over his head
-        arm(s, 78, 34 + b, 90, 24, 84, 11, 10, SKIN, z=6, dz=(2, 6))
-        s.limb(88, 20, 9.5, 87, 16, 9.6, IRON, z0=9, z1=10)
-        fist(s, 82, 9, 9, SKIN, z=10, side=-1)
-    skarrow_head(s, 44, 40 + b, 22, ears=(27, 4), jaw=4)
-    s.sheet([(24, 24 + b), (46, 16 + b), (54, 28 + b), (48, 32 + b), (36, 29 + b), (26, 35 + b)], GOLD, z=26, bulge=.9)
-    s.blob(36, 32 + b, 13, 3, GOLD, z=30, rz=3, tilt=-.35)
-    G = s.render()
+        brawn_arm(s, 74, 36 + b, 90, 26, 84, 13, 10.5, SKIN, z=6, dz=(2, 6), side=1)
+        fist(s, 82, 9, 9.5, SKIN, z=10, side=-1)
+        s.shine = .6
+        s.limb(87, 20, 7.6, 86, 17, 7.6, IRON, z0=11, z1=12)
+    s.shine = .4
+    skarrow_head(s, 44, 40 + b, 24, ears=(27, 4), jaw=4)
+    s.shine, s.grain = .9, 0
+    pot(s, 37, 18 + b, 30 + b, 11, 30, tilt=-.42, dents=((-4, 4, 3.5), (3, 7, 3), (6, 2, 2.5), (-1, 9, 2.2)),
+        crumple=.8)
+    s.shine, s.grain = 0, 0
+    G = s.render(crease=.7)
     rim(G, s, ('d', 'D'), d=(.2, -1), cut=.3)
-    g = _view(G, k)
+    q = lambda v: v * k
     veins = [((46, 56), (34, 50), (22, 44)), ((46, 56), (58, 50), (72, 40)), ((46, 56), (42, 65), (38, 72)),
              ((46, 56), (52, 65), (56, 72)), ((22, 44), (8, 60), (10, 76)), ((72, 40), (86, 28), (84, 17))]
     for pts in veins:
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            n = int(max(abs(x1 - x0), abs(y1 - y0))) * 2
+            n = int(max(abs(x1 - x0), abs(y1 - y0)) * k) * 2
             for i in range(n + 1):
-                x = x0 + (x1 - x0) * i / n + math.sin(i * .9) * .8
-                y = y0 + (y1 - y0) * i / n + b
-                if 0 <= int(y) < len(g) and g[int(y)][int(x)] not in '.K':
-                    put(g, x, y, 'd' if i % 3 else 'D')
-    gem(g, 46, 56 + b, 5)
-    skarrow_face(g, 44, 40 + b, jaw=4, eyes=('D', 'W'), roar=True)
+                x = q(x0 + (x1 - x0) * i / n) + math.sin(i * .7) * .9
+                y = q(y0 + (y1 - y0) * i / n + b)
+                if 0 <= int(y) < len(G) and 0 <= int(x) < len(G) and G[int(y)][int(x)] not in '.K':
+                    put(G, x, y, 'd' if i % 3 else 'D')
+    gem(G, q(46), q(56 + b), q(5))
+    skarrow_face(G, 44, 40 + b, k, jaw=4, eyes=('D', 'W'), roar=True)
     for x, h, sd in ((14, 16, 0), (22, 21, 1.3), (64, 18, 2.1)):
-        flame(g, x, 30 + b, h + 2 * t, 8, keys=TEAL_FIRE, seed=sd + t)
+        flame(G, q(x), q(30 + b), q(h + 2 * t), q(8), keys=TEAL_FIRE, seed=sd + t)
     aura(G, ['D', 'T', 't'], r=3)
     return _end(G, pose, k)
 
@@ -226,22 +311,79 @@ def skarrow_p2(pose='idle', t=0, k=1.0):
 STONE = ['F', '2', '3', '4', '5']
 STONE_DARK = ['K', 'F', '2', '3', '4']
 BRONZE = ['u', 'y', 'Y', 'L']
+MOSS_TUFT = ['g', 'G', 'I', 'j']
 
 
-def glyphs(g, face, keys=('t', 'T'), rowsn=3, seed=0):
-    """Rows of carved letters across a tablet's front face: short strokes, gaps between words."""
-    (ax, ay), (bx, by), (cx, cy), (dx, dy) = face
+def stone(s, cx, cy, w, h, ramp, z, rot=0.0, seed=0, bevel=2.4, rough=.16, chip=1):
+    """A block of hewn stone, no two alike: an uneven outline about w x h (its corners worn round,
+    `chip` of them knocked off), turned by `rot`; its edges bevelled so that the edges toward the
+    light shine and the others fall into shade, its face not quite flat. Returns its outline and a
+    quad inset on its face for carving, both in layout points."""
+    m = 11
+    pts = []
+    chipped = {int(_h(seed, 99 + c) * m) for c in range(chip)}
+    for i in range(m):
+        a = 2 * math.pi * i / m + (_h(seed, i) - .5) * .4
+        p = 3.2
+        r = 1 / ((abs(math.cos(a)) / (w / 2)) ** p + (abs(math.sin(a)) / (h / 2)) ** p) ** (1 / p)
+        r *= 1 - rough * _h(seed, i + 50)
+        if i in chipped:
+            r *= .8
+        x, y = r * math.cos(a), r * math.sin(a)
+        pts.append((cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot)))
+    edges = []
+    for i in range(m):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % m]
+        ex, ey = by - ay, -(bx - ax)
+        ln = math.hypot(ex, ey) or 1
+        ex, ey = ex / ln, ey / ln
+        if ex * ((ax + bx) / 2 - cx) + ey * ((ay + by) / 2 - cy) < 0:
+            ex, ey = -ex, -ey
+        edges.append((ax, ay, bx, by, ex, ey))
+    fx, fy = (_h(seed, 7) - .5) * .3, (_h(seed, 8) - .5) * .3
+
+    def fn(X, Y):
+        if not inside(pts, X, Y):
+            return None
+        best, en = 1e9, (0, 0)
+        for (ax, ay, bx, by, ex, ey) in edges:
+            vx, vy = bx - ax, by - ay
+            tt = max(0.0, min(1.0, ((X - ax) * vx + (Y - ay) * vy) / (vx * vx + vy * vy or 1)))
+            d = math.hypot(X - ax - vx * tt, Y - ay - vy * tt)
+            if d < best:
+                best, en = d, (ex, ey)
+        if best < bevel:
+            tl = (1 - best / bevel) * 1.5
+            return z + best * .7, (en[0] * tl + fx, en[1] * tl + fy, 1), 0
+        return z + bevel * .7, (fx + math.sin(X * .9 + seed) * .06, fy + math.cos(Y * .8 + seed) * .06, 1), 0
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    s.solid(min(xs), min(ys), max(xs), max(ys), fn, ramp, flat=True)
+    c, sn = math.cos(rot), math.sin(rot)
+    face = [(cx + u * c - v * sn, cy + u * sn + v * c) for u, v in ((-w * .3, -h * .26), (w * .3, -h * .26), (w * .3, h * .26), (-w * .3, h * .26))]
+    return pts, face
+
+
+def carve(g, face, k, keys=('F', '4'), rowsn=2, seed=0):
+    """Runes cut into a stone's face: short strokes in rows, each a dark cut with a lit lip under
+    it; a gap between words."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = [(x * k, y * k) for x, y in face]
+    wpx = math.hypot(bx - ax, by - ay)
+    n = max(2, int(wpx / 4.5))
     for r in range(rowsn):
         v = (r + 1) / (rowsn + 1)
-        for i in range(24):
-            u = .12 + i * .032
-            if u > .88:
-                break
-            if (i * 7 + r * 3 + seed) % 5 == 0:
-                continue                                    # a gap between words
+        for i in range(n):
+            if (i * 7 + r * 3 + seed) % 3 == 0:
+                continue
+            u = (i + .5) / n
             x = ax + (bx - ax) * u + (dx - ax) * v
             y = ay + (by - ay) * u + (dy - ay) * v
-            put(g, x, y, keys[(i + r + seed) % 2])
+            ln = 1 + (i + r + seed) % 2
+            for j in range(ln + 1):
+                yy = int(y) - j
+                if 0 <= yy < len(g) and 0 <= int(x) < len(g[0]) and g[yy][int(x)] not in '.K':
+                    g[yy][int(x)] = keys[0]
+            if 0 <= int(y) + 1 < len(g) and g[int(y) + 1][int(x)] not in '.K':
+                g[int(y) + 1][int(x)] = keys[1]
 
 
 def rune_eye(g, cx, cy, r, keys=('t', 'T', 'd', 'D', 'W')):
@@ -250,137 +392,166 @@ def rune_eye(g, cx, cy, r, keys=('t', 'T', 'd', 'D', 'W')):
         for x in range(int(cx - r - 2), int(cx + r + 3)):
             d = math.hypot(x + .5 - cx, y + .5 - cy)
             if d <= r + 1.5:
-                k = 'K' if d > r else keys[min(4, int((1 - d / r) * 5 + .5))]
-                put(g, x, y, k)
+                put(g, x, y, 'K' if d > r else keys[min(4, int((1 - d / r) * 5 + .5))])
     for y in range(int(cy - r * .7), int(cy + r * .7) + 1):
         put(g, cx, y, 'K')
+        if r > 8:
+            put(g, cx + 1, y, 'K')
     put(g, cx - r * .4, cy - r * .45, 'W')
+    put(g, cx - r * .4 + 1, cy - r * .45, 'W')
 
 
-def crack(g, pts, k='K'):
+def crack(g, pts, key='K'):
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         n = int(max(abs(x1 - x0), abs(y1 - y0))) * 2 + 1
         for i in range(n + 1):
             x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
             if 0 <= int(y) < len(g) and 0 <= int(x) < len(g[0]) and g[int(y)][int(x)] != '.':
-                put(g, x, y, k)
+                put(g, x, y, key)
 
 
-def orrimund(pose='idle', t=0, k=1.0):
-    """Phase 1: a colossus of carved stone tablets bent forward under its own weight, the hump of
-    its back higher than its head, plates bound with straps of green-bronze. The head is a tablet
-    of its own, set low and forward, apart from the body, with one big round rune eye. One arm
-    hangs to the floor and leans on its fist; the other is raised, the fist over its head. Small
-    tablets hang in the air round it. In act both fists are up."""
-    s = _canvas(k)
+def paper(g, x, y, seed=0):
+    """A torn scrap of an archive page caught in a joint, a line of writing on it."""
+    rows(g, int(x), int(y), [['KKKK.', 'KwwK.', 'KlwwK', '.KwlK', '..KK.'], ['.KKK', 'KwwK', 'KwlK', 'KwwK', '.KK.']][seed % 2])
+
+
+def orrimund(pose='idle', t=0, k=K128):
+    """Phase 1: a colossus of hewn archive stones bent forward under its own weight, the hump of
+    its back higher than its head; stones of every size, worn and chipped, cut with runes, bound
+    with straps of green-bronze, moss and torn pages in the joints. The head is a stone of its own,
+    low and forward, apart from the body, with one big round rune eye. One arm hangs to the floor
+    and leans on its fist; the other is raised. Small stones hang in the air round it. In act both
+    fists are up."""
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     up = pose == 'act'
     faces = []
-    for x0, tl in ((30, .06), (54, -.06)):                                # short thick legs
-        s.slab(x0 - 2, 87, x0 + 14, 94, STONE_DARK, z=2, depth=3, tilt=tl)
-        faces.append(s.slab(x0, 72, x0 + 12, 88, STONE, z=4, depth=4, tilt=tl, chip=2))
-    s.slab(32, 60 + b, 66, 76 + b, STONE, z=6, depth=5, tilt=-.05, chip=3)
-    s.slab(26, 12 + b, 70, 30 + b, STONE, z=6, depth=6, tilt=-.04, chip=4)    # the hump of the back
-    back = s.slab(20, 26 + b, 76, 62 + b, STONE, z=9, depth=6, tilt=.06, chip=4)
-    faces.append(back)
-    s.slab(22, 50 + b, 74, 53 + b, BRONZE, z=16, depth=2, tilt=.06)
-    s.slab(28, 18 + b, 68, 21 + b, BRONZE, z=13, depth=2, tilt=-.04)
-    s.slab(6, 22 + b, 34, 42 + b, STONE, z=15, depth=6, tilt=.28, chip=3)     # shoulders, the right one higher
-    s.slab(62, 14 + b, 90, 34 + b, STONE, z=15, depth=6, tilt=-.32, chip=3)
-    s.slab(8, 30 + b, 32, 33 + b, BRONZE, z=21, depth=2, tilt=.28)
-    s.slab(64, 22 + b, 88, 25 + b, BRONZE, z=21, depth=2, tilt=-.32)
-    # the left arm, down to the floor, leaning on its fist (raised too in act)
-    if up:
-        s.slab(10, 14 - t, 24, 34, STONE, z=12, depth=4, tilt=.25, chip=1)
-        s.slab(2, -2 - t, 28, 15 - t, STONE, z=14, depth=5, tilt=.2, chip=3)
-    else:
-        s.slab(10, 40 + b, 24, 60 + b, STONE, z=16, depth=4, tilt=.1, chip=1)
-        s.slab(8, 58 + b, 22, 76, STONE, z=17, depth=4, tilt=.04, chip=1)
-        s.slab(1, 74, 27, 93, STONE, z=19, depth=5, chip=3, tilt=.03)
-        s.slab(6, 68, 24, 70, BRONZE, z=22, depth=2, tilt=.04)
-    # the right arm, raised
-    s.slab(72, 14 - 2 * t * up, 86, 32 + b, STONE, z=13, depth=4, tilt=-.22, chip=1)
-    s.slab(68, 4 - 2 * t * up, 94, 18 - 2 * t * up, STONE, z=15, depth=5, chip=3, tilt=-.15)
-    s.slab(72, 20, 86, 22, BRONZE, z=18, depth=2, tilt=-.22)
-    # the neck in shadow, then the head, low and forward, well apart from the body
-    s.slab(38, 24 + b, 58, 34 + b, STONE_DARK, z=12, depth=3)
-    head = s.slab(35, 28 + b, 61, 50 + b, STONE, z=30, depth=5, chip=3, tilt=-.04)
-    for (x, y) in ((34, 6), (56, 6), (93, 52), (3, 18), (90, 70)):
-        yy = y + (t if x < 48 else -t)
+    s.grain = .5
+
+    def st(cx, cy, w, h, z, rot=0.0, seed=0, ramp=STONE, rn=2, **kw):
+        pts, face = stone(s, cx, cy, w * 1.25, h * 1.25, ramp, z, rot=rot, seed=seed, **kw)
+        if rn:
+            faces.append((face, rn, seed))
+        return pts
+    st(36, 92, 17, 6, 1, .04, 1, STONE_DARK, 0)                     # feet, legs
+    st(61, 92, 17, 6, 1, -.05, 2, STONE_DARK, 0)
+    st(36, 84, 14, 10, 3, -.06, 3, rn=1)
+    st(61, 84, 14, 10, 3, .07, 4, rn=1)
+    st(37, 74, 13, 12, 4, .12, 5, rn=1)
+    st(60, 74, 13, 12, 4, -.1, 6, rn=1)
+    st(48, 66 + b, 30, 11, 6, .03, 7, rn=1)                         # the pelvis
+    st(48, 53 + b, 46, 19, 8, -.04, 8, rn=2)                        # the lower back
+    st(48, 20 + b, 30, 13, 5, .05, 9, rn=1)                         # the hump, in three stones
+    st(36, 34 + b, 26, 20, 7, .15, 10)
+    st(61, 31 + b, 28, 22, 7, -.12, 11)
+    st(21, 34 + b, 22, 18, 13, .35, 12, rn=1)                       # shoulders, the right one higher
+    st(75, 25 + b, 24, 18, 13, -.4, 13, rn=1)
+    st(48, 31 + b, 17, 9, 10, 0, 14, STONE_DARK, 0)                 # the neck, in shadow
+    head = st(48, 42 + b, 24, 20, 28, -.06, 15, rn=0, bevel=3)
+    if up:                                                          # the left arm raised too
+        st(16, 22 - t, 11, 16, 12, .2, 16, rn=1)
+        st(15, 8 - t, 24, 15, 14, .12, 17, rn=1)
+    else:                                                           # the left arm down to the floor
+        st(16, 50 + b, 11, 17, 15, .12, 16, rn=1)
+        st(14, 66 + b, 12, 15, 16, .05, 17, rn=1)
+        st(13, 84, 24, 15, 18, .02, 18, rn=2)
+        for i, x in enumerate((5, 12, 19)):
+            st(x, 77, 7, 6, 21, .1 * i, 30 + i, rn=0)
+    st(80, 18 - 2 * t * up, 11, 16, 12, -.2, 19, rn=1)              # the right arm, raised
+    st(81, 7 - 2 * t * up, 24, 14, 14, -.12, 20, rn=2)
+    for (x, y, sd) in ((34, 5, 21), (58, 4, 22), (93, 52, 23), (3, 20, 24), (90, 70, 25)):   # stones in the air
         if up and x < 30:
             continue
-        faces.append(s.slab(x - 3, yy - 4, x + 3, yy + 4, STONE, z=26, depth=2, tilt=.3 if x < 48 else -.25))
-    G = s.render()
+        st(x, y + (t if x < 48 else -t), 7, 9, 24, .3 if x < 48 else -.25, sd, rn=1)
+    s.shine, s.grain = .6, .2
+    straps = [(28, 46, 68, 48, 26), (68, 26, 84, 20, 24)] + ([] if up else [(6, 76, 21, 76, 26)])
+    for (x0, y0, x1, y1, z) in straps:
+        s.limb(x0, y0 + b, 1.4, x1, y1 + b, 1.4, BRONZE, z0=z, z1=z)  # bronze straps
+    s.shine, s.grain = 0, .8
+    for (x, y) in ((48, 27), (30, 44), (66, 42), (40, 61), (58, 62), (31, 39), (68, 34), (36, 79), (61, 79)):
+        s.blob(x, y + b, 3.2, 2, MOSS_TUFT, z=24, rz=1.6)            # moss in the joints
+    s.grain = 0
+    G = s.render(crease=.7)
     rim(G, s, None, d=(1, -.4))
-    g = _view(G, k)
-    glyphs(g, back, rowsn=6)
-    glyphs(g, head, rowsn=1, seed=5)
-    for f in faces:
-        glyphs(g, f, rowsn=2, seed=3)
-    rune_eye(g, 48, 39 + b, 7.5)
-    crack(g, [(26, 36 + b), (30, 42 + b), (27, 48 + b)])
-    crack(g, [(68, 38 + b), (65, 46 + b), (69, 56 + b)])
-    crack(g, [(12, 26 + b), (20, 32 + b)])
-    crack(g, [(38, 62 + b), (42, 68 + b)])
-    for (x, y) in ((26, 51), (70, 52), (20, 31), (76, 23)):                # rivets and verdigris
-        put(g, x, y + b, 'L')
-    for (x, y) in ((34, 51), (60, 52), (12, 31), (84, 24)):
-        put(g, x, y + b, 'T')
+    q = lambda v: v * k
+    for face, rn, sd in faces:
+        carve(G, face, k, rowsn=rn, seed=sd)
+    rune_eye(G, q(48), q(42 + b), q(7.5))
+    crack(G, [(q(26), q(36 + b)), (q(30), q(42 + b)), (q(27), q(48 + b))])
+    crack(G, [(q(68), q(38 + b)), (q(65), q(46 + b)), (q(69), q(56 + b))])
+    crack(G, [(q(40), q(48 + b)), (q(44), q(54 + b)), (q(42), q(60 + b))])
+    for i, (x, y) in enumerate(((33, 58), (63, 45), (20, 60), (54, 24))):
+        paper(G, q(x), q(y + b), i)
     return _end(G, pose, k)
 
 
-def orrimund_p2(pose='idle', t=0, k=1.0):
-    """Phase 2: the tower comes apart. Its tablets float loose round a column of rune-light, each
-    one turned, the bronze bands snapped; the head's tablet has split in two and the eye, grown
-    huge, hangs open between the halves in a ring of letters on a dark disc. One fist hangs low,
-    the other high; its legs lie broken under it and the light pours down to the floor."""
-    s = _canvas(k)
+def orrimund_p2(pose='idle', t=0, k=K128):
+    """Phase 2: the colossus comes apart. Its stones hang loose in a cloud round a column of
+    rune-light, each one turned, the bronze straps snapped, pages blowing from the gaps; the head
+    has split in two and the eye, grown huge, hangs open between the halves in a ring of letters on
+    a dark disc. One fist hangs low, the other high; its legs lie broken under it."""
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     up = pose == 'act'
     faces = []
-    for (x0, y0, w, h, tl) in ((22, 86, 14, 7, .3), (60, 87, 13, 6, -.35), (42, 89, 10, 5, .1)):   # its legs, fallen
-        s.slab(x0, y0, x0 + w, y0 + h, STONE_DARK, z=0, depth=3, tilt=tl, chip=1)
+    s.grain = .5
+
+    def st(cx, cy, w, h, z, rot=0.0, seed=0, ramp=STONE, rn=2, **kw):
+        pts, face = stone(s, cx, cy, w, h, ramp, z, rot=rot, seed=seed, **kw)
+        if rn:
+            faces.append((face, rn, seed))
+        return pts
+    for (x, y, w, h, r, sd) in ((28, 90, 16, 7, .3, 40), (66, 90, 15, 6, -.35, 41), (47, 92, 11, 5, .1, 42)):
+        st(x, y, w, h, 0, r, sd, STONE_DARK, 0)                     # its legs, fallen
     sp = 2 * t
-    for (x0, y0, x1, y1, tl, z) in ((12, 56 - sp, 36, 68 - sp, -.25, 10), (60, 54 - sp, 84, 67 - sp, .28, 10),
-                                    (8, 34, 32, 50, .18, 14), (64, 30, 90, 47, -.2, 14), (34, 68 + sp, 60, 78 + sp, .08, 8)):
-        faces.append(s.slab(x0, y0 + b, x1, y1 + b, STONE, z=z, depth=5, tilt=tl, chip=2))
-    s.slab(6, 42 + b, 22, 44 + b, BRONZE, z=18, depth=2, tilt=.18)         # snapped bands
-    s.slab(72, 38 + b, 90, 40 + b, BRONZE, z=18, depth=2, tilt=-.2)
+    for (x, y, w, h, r, z, sd) in ((25, 60 - sp, 22, 14, -.3, 10, 43), (71, 58 - sp, 22, 15, .3, 10, 44),
+                                   (19, 41, 22, 17, .2, 14, 45), (77, 37, 24, 17, -.25, 14, 46),
+                                   (48, 75 + sp, 26, 12, .06, 8, 47), (36, 54, 9, 8, .5, 12, 48), (61, 51, 10, 8, -.4, 12, 49)):
+        st(x, y + b, w, h, z, r, sd)
     lift = -10 if up else 0
-    s.slab(0, 64 + lift + b, 16, 78 + lift + b, STONE, z=16, depth=5, tilt=-.3, chip=2)   # the low fist
-    s.slab(78, 5 - lift // 2 + b, 95, 19 - lift // 2 + b, STONE, z=16, depth=5, tilt=.35, chip=2)   # the high one
-    s.slab(80, 18 + b, 92, 28 + b, STONE, z=12, depth=4, tilt=.25)
-    s.slab(2, 52 + b, 14, 62 + b, STONE, z=12, depth=4, tilt=-.2)
-    s.slab(18, 5 + b, 38, 26 + b, STONE, z=16, depth=5, tilt=-.4, chip=2)  # the head, split wide
-    s.slab(58, 6 + b, 78, 27 + b, STONE, z=16, depth=5, tilt=.4, chip=2)
-    for (x, y) in ((6, 12), (48, 5), (10, 84), (88, 80), (92, 50)):
-        yy = y + (t if x < 48 else -t)
-        faces.append(s.slab(x - 3, yy - 4, x + 3, yy + 4, STONE, z=22, depth=2, tilt=.4 if x < 48 else -.4))
-    G = s.render()
+    st(8, 70 + lift + b, 16, 13, 16, -.3, 50)                         # the low fist
+    st(87, 12 - lift // 2 + b, 16, 13, 16, .35, 51)                   # the high one
+    st(86, 25 + b, 11, 9, 12, .25, 52, rn=1)
+    st(8, 57 + b, 11, 9, 12, -.2, 53, rn=1)
+    st(28, 15 + b, 18, 21, 16, -.42, 54, bevel=3)                      # the head, split wide
+    st(68, 16 + b, 18, 21, 16, .42, 55, bevel=3)
+    for (x, y, w, h, sd) in ((6, 12, 7, 9, 56), (48, 5, 9, 6, 57), (10, 86, 8, 6, 58), (88, 82, 8, 6, 59),
+                             (92, 50, 6, 8, 60), (14, 27, 8, 7, 61), (84, 64, 9, 7, 62)):
+        st(x, y + (t if x < 48 else -t), w, h, 22, .4 if x < 48 else -.4, sd, rn=1)
+    s.shine, s.grain = .6, .2
+    for (x0, y0, x1, y1) in ((10, 44, 22, 41), (74, 40, 86, 36), (16, 61, 26, 58)):
+        s.limb(x0, y0 + b, 1.4, x1, y1 + b, 1.4, BRONZE, z0=20, z1=20)  # snapped straps
+    s.shine, s.grain = 0, .8
+    for (x, y) in ((20, 33), (74, 30), (48, 69)):
+        s.blob(x, y + b, 3, 1.8, MOSS_TUFT, z=22, rz=1.5)
+    s.grain = 0
+    G = s.render(crease=.7)
     rim(G, s, ('d', 'D'), d=(1, -.1), cut=.3)
-    g = _view(G, k)
+    q = lambda v: v * k
     cy = 30 + b
-    for y in range(len(g)):                                    # a dark disc behind the eye
-        for x in range(len(g[0])):
-            if g[y][x] == '.' and math.hypot(x + .5 - 48, y + .5 - cy) < 19:
-                g[y][x] = 't' if math.hypot(x + .5 - 48, y + .5 - cy) < 17 or (x + y) % 2 else '.'
-    for y in range(0, 92):                                     # the column of light, bright in the middle
-        for x in range(28, 69):
-            if g[y][x] == '.':
-                d = abs(x + .5 - 48) / 20
-                kk = 'W' if d < .12 else 'D' if d < .3 else 'd' if d < .5 else 'T' if d < .72 else 't'
-                if d < .95 and (d < .8 or (x + y) % 2):
-                    g[y][x] = kk
-    for f in faces:
-        glyphs(g, f, rowsn=2, keys=('d', 'D'), seed=1)
-    ring = 14
-    for a in range(0, 360, 5):
-        if (a // 5) % 4 == 3:
+    for x, y, X, Y in each(G, k, 0, 0, N, N):                         # a dark disc behind the eye
+        if G[y][x] == '.':
+            d = math.hypot(X - 48, Y - cy)
+            if d < 17 or (d < 19 and (x + y) % 2):
+                G[y][x] = 't'
+    for x, y, X, Y in each(G, k, 28, 0, 68, 92):                      # the column of light
+        if G[y][x] == '.':
+            d = abs(X - 48) / 20
+            kk = 'W' if d < .12 else 'D' if d < .3 else 'd' if d < .5 else 'T' if d < .72 else 't'
+            if d < .95 and (d < .8 or (x + y) % 2):
+                G[y][x] = kk
+    for face, rn, sd in faces:
+        carve(G, face, k, keys=('t', 'D'), rowsn=rn, seed=sd)
+    ring = q(14)
+    steps = int(72 * k)
+    for i in range(steps):
+        if (i // 2) % 4 == 3:
             continue
-        x = 48 + math.cos(math.radians(a + t * 8)) * ring
-        y = cy + math.sin(math.radians(a + t * 8)) * ring
-        put(g, x, y, 'W' if (a // 5) % 2 else 'D')
-    rune_eye(g, 48, cy, 10)
+        a = i / steps * 2 * math.pi + t * .14
+        put(G, q(48) + math.cos(a) * ring, q(cy) + math.sin(a) * ring, 'W' if (i // 2) % 2 else 'D')
+    rune_eye(G, q(48), q(cy), q(10))
+    for i, (x, y) in enumerate(((4, 36), (88, 44), (30, 70))):
+        paper(G, q(x), q(y + (t if i % 2 else -t)), i)
     aura(G, ['D', 'T', 't'], r=3)
     return _end(G, pose, k)
 
@@ -429,103 +600,161 @@ def fingers(s, x, y, ang, n, ln, ramp, z=0.0, spread=.35, r=1.6):
 
 ASH = ['1', '2', '3', '4', '5']
 BLEACHED = ['2', '3', '4', '5', 'W']
+EYE_KNOTS = ((38, 40, 6.5), (58, 40, 6.5))
+KNOTS = EYE_KNOTS + ((31, 70, 3.4), (63, 60, 3.8), (51, 27, 3), (70, 78, 2.8))
 
 
-def vaedris(pose='idle', t=0, k=1.0):
-    """Phase 1: an old hollow stump as wide as a cottage, its bark in deep ridges flaring into
-    roots, its top broken into splinters with a few living shoots. Moss lies over it in heaps and
-    hangs down like long hair. Two lanterns burn in knots of wood for eyes; below them the hollow
-    gapes, a tall split ringed with splinters, a glow far inside. On its left the roots crawl out
-    toward the party and the left arm reaches down among them; the right arm holds up a lantern
-    on a crooked branch. In act both arms lift and the crawling roots rear."""
-    s = _canvas(k)
+def trunk(s, b, z=6.0, split=0.0, fall=0.0):
+    """The stump: a broad round trunk flaring at its foot, its top broken off ragged. Its bark runs
+    in ridges that bend round the knots of old branches, with deep cracks between them and breaks
+    across the plates; each knot is ringed. `split` opens it down the middle by that many pixels,
+    and `fall` tips each half outward from its foot by that angle, as a split stump falls open."""
+    def top(X):
+        return 20 + 7 * abs(math.sin(X * .31)) + 4 * abs(math.sin(X * .83 + 1)) + 9 * ((X - 48) / 26) ** 2
+
+    def fn(X, Y):
+        side = 1 if X >= 48 else -1
+        if fall:
+            px, py = 48 + side * split, 88 + b
+            a = side * fall
+            dx, dy = X - px, Y - py
+            X, Y = px + dx * math.cos(a) + dy * math.sin(a), py - dx * math.sin(a) + dy * math.cos(a)
+            if (X - 48) * side < 0:
+                return None
+        X0 = X - side * split
+        if split and abs(X - 48) < split:
+            return None
+        Y0 = Y - b
+        if Y0 > 88 or Y0 < top(X0):
+            return None
+        hw = 25 + 13 * max(0.0, (Y0 - 66) / 20) ** 2
+        c = 48 + math.sin(Y0 * .08) * 1.5
+        u = (X0 - c) / hw
+        if abs(u) > 1:
+            return None
+        nx, ny, nz = u * 1.05, -.1 + .25 * max(0.0, (Y0 - 70) / 18), math.sqrt(1 - u * u)
+        flow = X0
+        lf = 0.0
+        for (kx, ky, kr) in KNOTS:
+            dx, dy = X0 - kx, Y0 - ky
+            r2 = dx * dx + dy * dy
+            flow += 26 * dx / (r2 + 10)
+            d = math.sqrt(r2) / kr
+            if d < 1.25:
+                if .78 < d < 1.0:
+                    lf -= .5                                                  # the ring round a knot
+                elif d <= .78:
+                    nx += dx / kr * .8
+                    ny += dy / kr * .8
+                    lf += .05
+        rid = math.sin((flow - 48) * .95 + math.sin(Y0 * .17) * 1.3)
+        lf += rid * .1
+        if rid < -.8:
+            lf -= .5                                                          # a crack between ridges
+        elif (int(Y0) + int(flow / 6.6) * 5) % 13 == 0 and rid > -.2:
+            lf -= .3                                                          # a break across a plate
+        if Y0 < top(X0) + 1.6:
+            ny -= .8                                                          # the broken top's edge
+        return z + math.sqrt(max(0, 1 - u * u)) * hw * .5, (nx, ny, nz), lf
+    s.solid(0, 0, N, 90 + b, fn, BARK, flat=True)
+
+
+def vaedris(pose='idle', t=0, k=K128, split=0.0):
+    """Phase 1: an old hollow stump as wide as a cottage, real bark in ridges that bend round its
+    knots, flaring at its foot into roots, its top broken off ragged with a few living shoots.
+    Moss lies over it in heaps and hangs down like long hair. Two lanterns burn in knots for eyes;
+    below them the hollow gapes, a tall split ringed with splinters, a glow far inside. On its left
+    the roots crawl out toward the party and the left arm reaches down among them; the right arm
+    holds up a lantern on a crooked branch. In act both arms lift and the crawling roots rear."""
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     up = pose == 'act'
     lift = 2 if up else 0
-    roots(s, 82, ((36, 16, 95, 5), (60, 80, 95, 5), (68, 94, 92, 7), (48, 46, 95, 5)), BARK, z=4, lift=lift)
-    # the roots crawling out on the left, nearer than the rest, tips curling up
+    s.grain = .5
+    roots(s, 84, ((38, 18, 95, 5), (60, 80, 95, 5), (68, 94, 92, 7), (50, 48, 95, 4.5)), BARK, z=6, lift=lift)
     for (x0, mx, my, ex, ey, r) in ((28, 12, 90, 0, 84, 6.5), (32, 20, 95, 6, 95, 5), (24, 10, 80, 2, 72, 4.5)):
-        rise = 6 if up else 0
-        s.limb(x0, 82, r, mx, my - rise, r * .7, BARK, z0=8, z1=14)
-        s.limb(mx, my - rise, r * .7, ex, ey - rise * 1.5, 1, BARK, z0=14, z1=16)
-    tops = {23: 34, 30: 24, 37: 18, 44: 22, 51: 15, 58: 21, 65: 27, 72: 36}
-    for x, top in tops.items():
-        zz = 8 - abs(x - 48) * .18
-        s.limb(x, top + 2 + b, 4.4, x + (x - 48) * .3, 86, 6.6, BARK, z0=zz, z1=zz + 1)
-        s.limb(x, top + b, 2.6, x + (1 if x % 2 else -1) * 2, top - 6 + b, .5, BARK, z0=zz + 1)   # splinters
+        rise = 6 if up else 0                                             # crawling out on the left
+        s.limb(x0, 82, r, mx, my - rise, r * .7, BARK, z0=10, z1=16)
+        s.limb(mx, my - rise, r * .7, ex, ey - rise * 1.5, 1, BARK, z0=16, z1=18)
+    trunk(s, b, split=split)
+    for (x, top, a) in ((30, 22, -.3), (40, 16, .2), (52, 13, -.15), (64, 20, .35), (70, 28, .5)):   # splinters
+        s.limb(x, top + 4 + b, 2.4, x + math.sin(a) * 4, top - 4 + b, .5, BARK, z0=12, z1=10)
+    s.grain = .7
     for (x, y, rx, ry) in ((30, 28, 9, 5), (42, 22, 10, 6), (55, 20, 9, 5), (66, 28, 8, 5), (48, 27, 12, 5)):
-        s.blob(x, y + b, rx, ry, MOSS[:4], z=14 + (ry - 5), rz=ry)
+        s.blob(x + (split if x > 48 else -split if x < 48 else 0), y + b, rx, ry, MOSS[:4], z=20 + (ry - 5), rz=ry)
     for side in (-1, 1):
         for i, (dx, ln, w) in enumerate(((6, 18, 2.6), (12, 30, 3.2), (18, 22, 2.6), (23, 38, 3.4), (28, 26, 2.8), (31, 16, 2.2))):
-            sx, sy = 48 + side * dx, 26 + b
+            sx, sy = 48 + side * (dx + split), 26 + b
             mx = sx + side * (2 + i * .6)
-            s.limb(sx, sy, w, mx, sy + ln * .55, w * .7, MOSS[:4], z0=16 - i * .5, z1=15 - i)
-            s.limb(mx, sy + ln * .55, w * .7, mx - side * 1.5, sy + ln, .6, MOSS[:4], z0=15 - i, z1=13 - i)
+            s.limb(sx, sy, w, mx + math.sin(i * 1.7) * 1.5, sy + ln * .55, w * .7, MOSS[:4], z0=22 - i * .5, z1=21 - i)
+            s.limb(mx + math.sin(i * 1.7) * 1.5, sy + ln * .55, w * .7, mx - side * 1.5, sy + ln, .6, MOSS[:4],
+                   z0=21 - i, z1=19 - i)
+    s.grain = .5
     if up:
-        arm(s, 22, 52 + b, 8, 40, 10, 20, 5.5, BARK, z=14, dz=(2, 4))
-        fingers(s, 10, 18, -1.6, 4, 12, BARK, z=18)
-        arm(s, 74, 52 + b, 88, 40, 86, 20, 5.5, BARK, z=14, dz=(2, 4))
-        fingers(s, 86, 18, -1.55, 4, 12, BARK, z=18)
+        arm(s, 22, 52 + b, 8, 40, 10, 20, 5.5, BARK, z=20, dz=(2, 4))
+        fingers(s, 10, 18, -1.6, 4, 12, BARK, z=24)
+        arm(s, 74, 52 + b, 88, 40, 86, 20, 5.5, BARK, z=20, dz=(2, 4))
+        fingers(s, 86, 18, -1.55, 4, 12, BARK, z=24)
         staff = (88, 16, 82, 2)
     else:
-        arm(s, 22, 52 + b, 6, 62, 14, 78, 5.5, BARK, z=16, dz=(4, 10))      # reaching down among the roots
-        fingers(s, 14, 80, 2.0, 4, 12, BARK, z=26)
-        arm(s, 74, 52 + b, 88, 48, 85, 32, 5.5, BARK, z=14, dz=(2, 4))
-        fingers(s, 85, 32, -1.4, 3, 7, BARK, z=22, spread=.55)
+        arm(s, 22, 52 + b, 6, 62, 14, 78, 5.5, BARK, z=22, dz=(4, 10))
+        fingers(s, 14, 80, 2.0, 4, 12, BARK, z=32)
+        arm(s, 74, 52 + b, 88, 48, 85, 32, 5.5, BARK, z=20, dz=(2, 4))
+        fingers(s, 85, 32, -1.4, 3, 7, BARK, z=28, spread=.55)
         staff = (85, 36, 79, 8)
-    s.limb(staff[0], staff[1] + 14, 1.8, staff[2], staff[3], 1.2, BARK, z0=20, z1=21)
-    for side in (-1, 1):
-        s.blob(48 + side * 10, 40 + b, 6.5, 5.5, BARK, z=19, rz=5)
-    s.limb(48, 36 + b, 3, 48, 46 + b, 2.2, BARK, z0=19, z1=20)
-    for (x, y, a) in ((36, 14, -2.0), (60, 10, -1.2), (52, 12, -1.7)):
-        s.limb(x, y + 6 + b, 1.2, x + math.cos(a) * 8, y + b + math.sin(a) * 8, .6, MOSS, z0=10)
-    G = s.render()
-    rim(G, s, ('n', 'O'), d=(1, -.3), cut=.45)                           # her own lantern's light
-    g = _view(G, k)
+    s.limb(staff[0], staff[1] + 14, 1.8, staff[2], staff[3], 1.2, BARK, z0=26, z1=27)
+    s.grain = 0
+    for (x, y, a) in ((36, 16, -2.0), (60, 12, -1.2), (52, 13, -1.7)):
+        s.limb(x, y + 6 + b, 1.2, x + math.cos(a) * 8, y + b + math.sin(a) * 8, .6, MOSS, z0=16)
+    G = s.render(crease=.9)
+    rim(G, s, ('n', 'O'), d=(1, -.3), cut=.45)
+    q = lambda v: v * k
     cy = 64 + b
-    for y in range(48, 82):
-        for x in range(32, 65):
-            dy = (y + .5 - cy) / 15
-            half = 11 * (1 - max(0, -dy) ** 1.6) * (1 - max(0, dy) ** 3) + math.sin(y * 1.7) * 1.2
-            dx = abs(x + .5 - 48 - math.sin(y * .3) * 1.2)
+    if split:                                                           # the split, glowing
+        for x, y, X, Y in each(G, k, 48 - split - 1, 14 + b, 48 + split + 1, 88 + b):
+            d = abs(X - 48) / (split + 1)
+            if G[y][x] == '.' and d < 1:
+                G[y][x] = 'W' if d < .3 else 'L' if d < .6 else 'O'
+    else:
+        for x, y, X, Y in each(G, k, 32, 48 + b, 65, 80 + b):          # the hollow
+            dy = (Y - cy) / 15
+            half = 11 * (1 - max(0, -dy) ** 1.6) * (1 - max(0, dy) ** 3) + math.sin(Y * 1.7) * 1.2
+            dx = abs(X - 48 - math.sin(Y * .3) * 1.2)
             if abs(dy) <= 1 and dx <= half:
-                edge = half - dx
-                g[y][x] = 'K' if edge > 1.4 else ('n' if dy > .25 else 'U' if x > 48 else 'u')
-    for (x, y) in ((40, 58), (55, 60), (42, 72), (54, 70), (48, 52)):
-        put(g, x, y + b, 'U'); put(g, x + (1 if x < 48 else -1), y + b, 'u')
-    for (x, y, kk) in ((46, 70, 'y'), (49, 71, 'Y'), (48, 72, 'O'), (47, 71, 'Y'), (50, 72, 'y'), (48, 71, 'L')):
-        put(g, x, y + b, kk)
-    eyes = LANTERN if not up else ('Y', 'O', 'L', 'W', 'W')
-    for side in (-1, 1):
-        lantern(g, 48 + side * 10, 40 + b, 3.6 if not up else 4.2, keys=eyes)
-    lx, ly = staff[2] - 3, staff[3] + 6
-    line(g, staff[2], staff[3], lx, ly - 4, 'K')
-    lantern(g, lx, ly, 3.2)
+                edge = (half - dx) * k
+                G[y][x] = 'K' if edge > 1.6 else ('n' if dy > .25 else 'U' if X > 48 else 'u')
+        for (x, y) in ((40, 58), (55, 60), (42, 72), (54, 70), (48, 52)):
+            put(G, q(x), q(y + b), 'U'); put(G, q(x) + (1 if x < 48 else -1), q(y + b), 'u')
+        for (x, y, kk) in ((46, 70, 'y'), (49, 71, 'Y'), (48, 72, 'O'), (47, 71, 'Y'), (50, 72, 'y'), (48, 71, 'L')):
+            put(G, q(x), q(y + b), kk)
+    eyes = LANTERN if not (up or split) else ('Y', 'O', 'L', 'W', 'W')
+    for (x, y, _) in EYE_KNOTS:
+        lantern(G, q(x + (split if x > 48 else -split)), q(y + b), q(3.6 if not up else 4.2), keys=eyes)
+    lx, ly = q(staff[2] - 3), q(staff[3] + 6)
+    line(G, q(staff[2]), q(staff[3]), lx, ly - q(4), 'K')
+    lantern(G, lx, ly, q(3.2))
     for (x, y) in ((6, 30), (92, 54), (18, 8), (72, 4), (94, 80), (30, 6)):
-        yy = y + (t * 2 if x < 48 else -t * 2)
-        if 0 <= yy < N and g[yy][x] == '.':
-            put(g, x, yy, 'L' if (x + t) % 2 else 'J')
+        yy, xx = int(q(y + (t * 2 if x < 48 else -t * 2))), int(q(x))
+        if 0 <= yy < len(G) and G[yy][xx] == '.':
+            put(G, xx, yy, 'L' if (x + t) % 2 else 'J')
     for (x, y) in ((22, 92), (76, 90), (8, 82)):
-        rows(g, x - 2, y - 3, ['.KK.', 'KoOK', 'KKKK', '.WK.'])
+        rows(G, int(q(x)) - 2, int(q(y)) - 3, ['.KKK.', 'KoOoK', 'KKKKK', '.KWK.'] if k > 1.2 else ['.KK.', 'KoOK', 'KKKK', '.WK.'])
     return _end(G, pose, k)
 
 
-def vaedris_p2(pose='idle', t=0, k=1.0):
+def vaedris_p2(pose='idle', t=0, k=K128):
     """Phase 2: the stump splits down its middle and its two halves fall open to the sides like a
     cloak. Out of it stands the spirit: a tall body of roots twisted together, bleached grey as
     ash, opening at the chest into a cage round a heart of amber light; a long carved mask with
     the lanterns burning white in slits; a crown of antlers; moss hair lifted and streaming. Her
     roots carry her and crawl ahead of her on the left. One arm reaches down at the party with
     claws of twig, the other is raised. In act both arms spread wide and the antlers flare."""
-    s = _canvas(k)
+    s = Sculpt(round(N * k), round(N * k), k)
     b = t if pose == 'idle' else 0
     up = pose == 'act'
-    for side in (-1, 1):                                                 # the halves of the stump
-        for i in range(4):
-            x = 48 + side * (17 + i * 6)
-            top = 38 + i * 7
-            s.limb(x, top + b, 4.4, x + side * 7, 86 - i * 2, 5.8, BARK, z0=-10 - i, z1=-8 - i)
-            s.limb(x, top + b, 2.4, x - side * 2, top - 6 + b, .5, BARK, z0=-9 - i)
+    s.grain = .5
+    trunk(s, 6 + b, z=-30, split=4, fall=.42)                                    # the halves of the stump, fallen open
+    s.grain = .7
     for side in (-1, 1):                                                 # moss hair, streaming
         for i, (dx, mx, my, ex, ey) in enumerate(((4, 14, 10, 20, 30), (6, 20, 16, 28, 40), (7, 24, 24, 34, 52),
                                                   (6, 18, 30, 26, 62))):
@@ -533,6 +762,7 @@ def vaedris_p2(pose='idle', t=0, k=1.0):
             x0, y0 = 48 + side * dx, 16 + i * 3 + b
             s.limb(x0, y0, w, 48 + side * mx, my + b, w * .85, MOSS[:4], z0=-1, z1=-3)
             s.limb(48 + side * mx, my + b, w * .85, 48 + side * ex, ey + 2 * t, .8, MOSS[:4], z0=-3, z1=-6)
+    s.grain, s.shine = .4, .2
     for (x0, x1, y1, r) in ((42, 4, 93, 4.4), (44, 18, 95, 4), (47, 34, 95, 3.6), (51, 62, 95, 3.4), (54, 76, 94, 3.6)):
         mx = (x0 + x1) / 2 + (x1 - x0) * .15
         s.limb(x0, 66, r, mx, 82, r * .8, ASH, z0=4, z1=6 if x1 < 30 else 5)
@@ -553,9 +783,9 @@ def vaedris_p2(pose='idle', t=0, k=1.0):
             arm(s, 48 + side * 17, 41 + b, 48 + side * 32, 32, 48 + side * 43, 18, 4.6, ASH, z=10, dz=(2, 4))
             fingers(s, 48 + side * 43, 18, -1.57 + side * .5, 4, 12, ASH, z=14, spread=.4)
     else:
-        arm(s, 31, 41 + b, 16, 54, 14, 72, 4.6, ASH, z=12, dz=(6, 14))     # reaching down at the party
+        arm(s, 31, 41 + b, 16, 54, 14, 72, 4.6, ASH, z=12, dz=(6, 14))
         fingers(s, 14, 73, 2.0, 4, 14, ASH, z=26, spread=.38)
-        arm(s, 65, 41 + b, 82, 34, 88, 18, 4.6, ASH, z=10, dz=(2, 4))      # raised
+        arm(s, 65, 41 + b, 82, 34, 88, 18, 4.6, ASH, z=10, dz=(2, 4))
         fingers(s, 88, 17, -1.3, 4, 11, ASH, z=14, spread=.42)
     s.limb(48, 20 + b, 7.5, 48, 34 + b, 4, BLEACHED, z0=12, z1=13)       # the mask
     s.blob(48, 19 + b, 8.5, 5, BLEACHED, z=16, rz=4)
@@ -568,36 +798,39 @@ def vaedris_p2(pose='idle', t=0, k=1.0):
             s.limb(bx, by, 2.2, mx, my, 1.6, ASH, z0=8, z1=6)
             s.limb(mx, my, 1.6, bx + dx, by + dy, .6, ASH, z0=6, z1=4)
             s.limb(mx, my, 1.2, mx + side * 3, my - 7, .5, ASH, z0=6)
-    G = s.render()
+    s.grain, s.shine = 0, 0
+    G = s.render(crease=.9)
     rim(G, s, ('O', 'L'), d=(1, -.5), cut=.3)
     rim(G, s, ('O', 'L'), d=(-1, -.5), cut=.3)
-    g = _view(G, k)
-    for y in range(40, 72):                                              # the heart of amber light
-        for x in range(36, 61):
-            d = ((x + .5 - 48) / 10) ** 2 + ((y + .5 - 55 - b) / 12) ** 2
-            if d > 1 or g[y][x] == '.':
-                continue
-            if s.z[min(len(G) - 1, int(y * k))][min(len(G) - 1, int(x * k))] < 11 * k or d < .12:
-                g[y][x] = 'W' if d < .06 else 'L' if d < .18 else 'O' if d < .4 else 'Y' if d < .7 else 'y'
-            elif g[y][x] != 'K':
-                g[y][x] = 'L' if d < .4 else 'O'
+    q = lambda v: v * k
+    for x, y, X, Y in each(G, k, 36, 40 + b, 61, 72 + b):                 # the heart of amber light
+        d = ((X - 48) / 10) ** 2 + ((Y - 55 - b) / 12) ** 2
+        if d > 1 or G[y][x] == '.':
+            continue
+        if s.z[y][x] < 11 * k or d < .12:
+            G[y][x] = 'W' if d < .06 else 'L' if d < .18 else 'O' if d < .4 else 'Y' if d < .7 else 'y'
+        elif G[y][x] != 'K':
+            G[y][x] = 'L' if d < .4 else 'O'
     for (x0, y0, x1, y1) in ((48, 64, 44, 76), (48, 64, 52, 78), (48, 46, 46, 36)):
-        for i in range(10):
-            x, y = x0 + (x1 - x0) * i / 9, y0 + b + (y1 - y0) * i / 9 + math.sin(i) * .6
-            if g[int(y)][int(x)] not in '.':
-                put(g, x, y, 'O' if i < 5 else 'Y')
+        n = int(12 * k)
+        for i in range(n):
+            x, y = q(x0 + (x1 - x0) * i / (n - 1)), q(y0 + b + (y1 - y0) * i / (n - 1)) + math.sin(i) * .6
+            if G[int(y)][int(x)] != '.':
+                put(G, x, y, 'O' if i < n / 2 else 'Y')
+    big = k > 1.2
     for side in (-1, 1):                                                 # the eyes: lanterns in slits
-        ex = 48 + side * 4
-        rows(g, ex - 3 if side < 0 else ex - 1, 22 + b, ['KKKKK'])
-        rows(g, ex - 3 if side < 0 else ex - 1, 23 + b, ['KOLWK' if side < 0 else 'KWLOK'])
-        rows(g, ex - 3 if side < 0 else ex - 1, 24 + b, ['.KYOK' if side < 0 else 'KOYK.'])
-    rows(g, 46, 31 + b, ['KKKKK'])
+        ex, ey = int(q(48 + side * 4)), int(q(22 + b))
+        pat = (['KKKKKK', 'KOLWWK', '.KYOOK'] if big else ['KKKKK', 'KOLWK', '.KYOK'])
+        if side > 0:
+            pat = [r[::-1] for r in pat]
+        rows(G, ex - (len(pat[0]) - 2 if side < 0 else 1), ey, pat)
+    rows(G, int(q(48)) - 3, int(q(31 + b)), ['K' * (7 if big else 5)])
     for (x, y) in ((6, 30), (90, 24), (30, 60), (84, 64), (4, 46), (92, 44), (26, 6), (70, 4), (8, 60), (88, 86)):
-        yy = (y + (t * 3 if x % 3 else -t * 2)) % N
-        if g[yy][x] == '.':
-            put(g, x, yy, 'L')
-            if g[yy][min(N - 1, x + 1)] == '.':
-                put(g, x + 1, yy, 'O')
+        yy, xx = int(q((y + (t * 3 if x % 3 else -t * 2)) % N)), int(q(x))
+        if G[yy][xx] == '.':
+            put(G, xx, yy, 'L')
+            if xx + 1 < len(G) and G[yy][xx + 1] == '.':
+                put(G, xx + 1, yy, 'O')
     aura(G, ['L', 'O', 'y'], r=3)
     return _end(G, pose, k)
 
@@ -634,14 +867,15 @@ def _tint(g, keys, pal):
     return [[c if c in '.K' else keys[1 + min(2, int(lum(c) / 256 * 3.6))] for c in r] for r in g]
 
 
-def transform(p1, p2, keys):
+def transform(p1, p2, keys, k=K128):
     """The change, six frames, the shape always readable but in one: phase 1 glows, light breaks
     through it, it is washed in the light, a single bright frame where the two shapes meet, phase
     2 washed in the light, phase 2 with the light still breaking out. `keys` is the boss's light,
     darkest first (five keys). The engine follows the last frame with a white flash."""
     import common
     pal = common.load_palette()
-    a, z = p1('idle', 0), p2('idle', 0)
+    a, z = p1('idle', 0, k), p2('idle', 0, k)
+    n = len(a)
     f0 = [r[:] for r in a]
     aura(f0, [keys[2], keys[1]], r=2)
     f1 = [r[:] for r in a]
@@ -650,9 +884,9 @@ def transform(p1, p2, keys):
     f2 = _tint(a, keys, pal)
     _cracks(f2, keys, 9, .5)
     aura(f2, [keys[3], keys[2], keys[1]], r=3)
-    f3 = [['.'] * N for _ in range(N)]
-    for y in range(N):
-        for x in range(N):
+    f3 = [['.'] * n for _ in range(n)]
+    for y in range(n):
+        for x in range(n):
             in1, in2 = a[y][x] != '.', z[y][x] != '.'
             if in2:
                 f3[y][x] = keys[4] if in1 or (x + y) % 2 else keys[3]
