@@ -59,6 +59,37 @@ struct AiBeat {
     frames: u32,
 }
 
+/// Someone on the map hopping with a "!" above their head, since the given frame.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Emote {
+    pub npc: String,
+    pub since: u64,
+}
+
+/// Frames the "!" shows: half a second.
+pub const EMOTE_FRAMES: u64 = 15;
+/// Frames of the hop at its start, and how high it goes in pixels.
+pub const HOP_FRAMES: u64 = 8;
+pub const HOP_PIXELS: i32 = 4;
+
+impl Emote {
+    /// How high above the ground they are now, and whether the "!" still shows; None once
+    /// it is over.
+    pub fn at(&self, frame: u64) -> Option<i32> {
+        let age = frame.checked_sub(self.since)?;
+        if age >= EMOTE_FRAMES {
+            return None;
+        }
+        let hop = if age < HOP_FRAMES {
+            let (a, h) = (age as i32, HOP_FRAMES as i32);
+            4 * HOP_PIXELS * a * (h - a) / (h * h)
+        } else {
+            0
+        };
+        Some(hop)
+    }
+}
+
 pub struct Talk {
     src: Src,
     beats: VecDeque<Beat>,
@@ -327,6 +358,19 @@ impl Talk {
             return;
         };
         let speaker = self.speaker(app, node.speaker.as_deref());
+        if node.emote.is_some() {
+            let who = match (node.speaker.as_deref(), &self.src) {
+                (Some(id), _) if !id.is_empty() => Some(id.to_string()),
+                (None, Src::Npc(n)) => Some(n.clone()),
+                _ => None,
+            };
+            let since = app.frame;
+            if let (Some(npc), Some(s)) = (who, app.session.as_mut())
+                && s.field.npcs.iter().any(|n| n.npc == npc)
+            {
+                s.emote = Some(Emote { npc, since });
+            }
+        }
         let (hero, gold) = app
             .session
             .as_ref()

@@ -454,7 +454,7 @@ impl Menu {
                     Some(u) if d.kind == ItemKind::Consumable => {
                         if u.battle_only || u.damage > 0 || u.escape {
                             self.note = trf("{item} is for battle.", &[("item", &d.name)]);
-                        } else if u.all || u.warp_home {
+                        } else if u.all || u.no_target() {
                             self.apply_use(app, &Use::Item(id.clone()), 0);
                         } else {
                             self.sub = Sub::Target {
@@ -1041,7 +1041,7 @@ impl Menu {
         };
         let when = if u.battle_only || u.damage > 0 || u.escape {
             tr("Only in battle.")
-        } else if u.field_only || u.warp_home {
+        } else if u.only_exploring() {
             tr("Only while exploring.")
         } else {
             tr("Works in battle and while exploring.")
@@ -1051,7 +1051,15 @@ impl Menu {
         }
         buf.set_stringn(card.x + 2, y, when, width, on(RUNE, CARD));
         y += 1;
-        let on_members = !(u.battle_only || u.damage > 0 || u.escape || u.warp_home);
+        if u.repel() > 0 && y < card.bottom() {
+            let steps = trf(
+                "No battles for {steps} steps.",
+                &[("steps", &u.repel().to_string())],
+            );
+            buf.set_stringn(card.x + 2, y, steps, width, on(RUNE, CARD));
+            y += 1;
+        }
+        let on_members = !(u.battle_only || u.damage > 0 || u.escape || u.no_target());
         if !on_members || y + 1 >= card.bottom() {
             return;
         }
@@ -2687,6 +2695,8 @@ pub(super) fn item_kind_line(d: &crate::content::ItemDef) -> String {
         tr("ends a battle")
     } else if u.warp_home {
         tr("takes the party back to the inn")
+    } else if u.repel() > 0 {
+        tr("keeps battles away")
     } else if u.all {
         tr("helps the whole party")
     } else {

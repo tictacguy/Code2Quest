@@ -267,9 +267,7 @@ impl BattleUi {
             .filter(|i| {
                 let d = content.item(i);
                 d.kind == ItemKind::Consumable
-                    && d.use_effect
-                        .as_ref()
-                        .is_some_and(|u| !u.field_only && !u.warp_home)
+                    && d.use_effect.as_ref().is_some_and(|u| !u.only_exploring())
                     && self.available(app, i) > 0
             })
             .cloned()

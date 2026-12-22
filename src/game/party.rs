@@ -34,6 +34,17 @@ impl GameState {
                 &[("item", &def.name)],
             ));
         }
+        if u.repel() > 0 {
+            self.take_item(item, 1);
+            self.repel_steps = self.repel_steps.max(u.repel());
+            return Ok(trf(
+                "The {item} keeps the monsters away for {steps} steps.",
+                &[
+                    ("item", &def.name),
+                    ("steps", &self.repel_steps.to_string()),
+                ],
+            ));
+        }
         let ids: Vec<String> = if u.all {
             self.active.clone()
         } else {
