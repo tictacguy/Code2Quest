@@ -346,22 +346,38 @@ fn moves_is_checked() {
     );
 }
 
+/// The minimap and the map page colour each cell by the field's tile there, and draw no
+/// animal: where one was placed they show the ground under it, as if it were not there.
 #[test]
-fn no_map_changes_while_no_tile_moves() {
-    let a = Assets::embedded();
-    let art = Art::load(&a).unwrap();
-    let content = Content::load(&a, &art).unwrap();
-    assert!(
-        content.tiles.iter().all(|t| t.moves.is_none()),
-        "no animal moves yet"
-    );
+fn the_maps_show_the_ground_where_an_animal_was_placed() {
     let app = app(false);
-    let g = demo::demo_game(&app.ctx);
-    for (id, m) in &content.maps {
-        if m.def.generator.is_some() {
-            continue;
+    let c = &app.ctx.content;
+    let mut f = pen(&app, 12);
+    let ground = |id: &str| c.tile_index[id];
+    let placed: Vec<(String, (i32, i32))> = f
+        .animals
+        .iter()
+        .map(|a| (c.tile(a.tile).id.clone(), a.start))
+        .collect();
+    assert_eq!(
+        placed,
+        [
+            ("test_hen".to_string(), (4, 1)),
+            ("test_dog".to_string(), (12, 1)),
+            ("test_gull".to_string(), (4, 4)),
+            ("test_crab".to_string(), (6, 7)),
+        ],
+        "every tile with moves is an animal on the field"
+    );
+    run(&mut f, c, (-50, -50), false, 600, |_| {});
+    for (id, (x, y)) in &placed {
+        let want = if id == "test_crab" { "sand" } else { "grass" };
+        assert_eq!(f.tile(*x, *y), Some(ground(want)), "{id} at ({x}, {y})");
+    }
+    for y in 0..f.height {
+        for x in 0..f.width {
+            let t = c.tile(f.tile(x, y).unwrap());
+            assert!(t.moves.is_none(), "{} left on the map at ({x}, {y})", t.id);
         }
-        let f = Field::enter(id, &g, &content);
-        assert!(f.animals.is_empty(), "{id}");
     }
 }
