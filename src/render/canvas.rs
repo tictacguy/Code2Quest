@@ -304,6 +304,45 @@ impl Canvas {
         out
     }
 
+    /// A copy brought down to `height` pixels (and the width in proportion), never larger.
+    /// Like [`Canvas::half`], each block of the original keeps its most common colour, and on
+    /// a tie the darkest one, so outlines survive at any ratio.
+    pub fn shrink(&self, height: usize) -> Canvas {
+        let th = height.clamp(1, self.height.max(1));
+        let tw = (self.width * th / self.height.max(1)).max(1);
+        let mut out = Canvas::new(tw, th, Rgb(0, 0, 0));
+        let mut block = Vec::new();
+        for y in 0..th {
+            let (y0, y1) = (
+                y * self.height / th,
+                ((y + 1) * self.height / th).max(y * self.height / th + 1),
+            );
+            for x in 0..tw {
+                let (x0, x1) = (
+                    x * self.width / tw,
+                    ((x + 1) * self.width / tw).max(x * self.width / tw + 1),
+                );
+                block.clear();
+                for sy in y0..y1.min(self.height) {
+                    for sx in x0..x1.min(self.width) {
+                        block.push(self.get(sx, sy));
+                    }
+                }
+                let mut best = block[0];
+                let mut best_n = 0;
+                for &c in &block {
+                    let n = block.iter().filter(|o| **o == c).count();
+                    if n > best_n || (n == best_n && c.luma() < best.luma()) {
+                        best = c;
+                        best_n = n;
+                    }
+                }
+                out.pixels[y * tw + x] = best;
+            }
+        }
+        out
+    }
+
     /// Integer upscale, used by the PNG exporter.
     pub fn scaled(&self, factor: usize) -> Canvas {
         let f = factor.max(1);
@@ -321,6 +360,22 @@ impl Canvas {
 mod tests {
     use super::*;
     use crate::render::sprite;
+
+    #[test]
+    fn shrinking_by_two_is_halving_and_any_ratio_keeps_the_proportions() {
+        let mut c = Canvas::new(6, 4, Rgb(255, 255, 255));
+        for (i, p) in c.pixels.iter_mut().enumerate() {
+            if i % 3 == 0 {
+                *p = Rgb(0, 0, 0);
+            }
+        }
+        assert_eq!(c.shrink(2), c.half());
+        let s = Canvas::new(96, 96, Rgb(1, 2, 3)).shrink(46);
+        assert_eq!((s.width, s.height), (46, 46));
+        assert!(s.pixels.iter().all(|p| *p == Rgb(1, 2, 3)));
+        // Never larger than it was.
+        assert_eq!(c.shrink(10).height, 4);
+    }
 
     #[test]
     fn draws_with_transparency_flip_and_clip() {
