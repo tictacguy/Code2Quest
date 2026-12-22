@@ -643,7 +643,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     let mut recruitable = BTreeSet::new();
     for a in &actions {
         match a {
-            Action::Set(f) => {
+            Action::Set(f) | Action::SetFor(f, _) => {
                 settable.insert(f.clone());
             }
             Action::Battle {
