@@ -86,7 +86,7 @@ fn layers(app: &mut App, w: u32, h: u32) -> (Rect, (u32, u32), Vec<Layer>) {
 
 fn map_layer(app: &mut App, w: u32, h: u32) -> Layer {
     let (screen, _, ls) = layers(app, w, h);
-    let area = view::layout(screen).0;
+    let area = view::layout(screen, true).0;
     ls.into_iter()
         .find(|l| l.area == area)
         .expect("the map fills its area")

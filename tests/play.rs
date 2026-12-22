@@ -2,10 +2,11 @@
 //! in, frames ticked, no shortcuts into the game state. Then saves, quits and loads again.
 
 use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
-use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, ai::AiHost, demo, title};
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Session, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
+use code2quest::rng::Rng;
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 
@@ -259,6 +260,29 @@ fn leave_by(app: &mut App, edge: (i32, i32), d: Act) {
     settle(app);
 }
 
+/// The seed the played games use instead of the clock's.
+const SEED: u64 = 2026;
+
+/// A new game takes its seed from the clock, so random battles, and how they end, change from
+/// one run to the next. Right after the game begins, the same game again with a fixed seed:
+/// the main random stream and the session's own are drawn from it.
+fn fix_seed(app: &mut App) {
+    let mut g = app.session.take().expect("a game").g;
+    g.seed = SEED;
+    g.rng = Rng::derive(SEED, "main");
+    app.session = Some(Session::new(g, &app.ctx.content));
+}
+
+/// Where the map's top edge can be walked off: the first cell of its top row the party can
+/// stand on.
+fn top_way_out(app: &App) -> (i32, i32) {
+    let s = app.session.as_ref().unwrap();
+    (0..s.field.width)
+        .map(|x| (x, 0))
+        .find(|&(x, y)| s.field.walkable(x, y, &app.ctx.content, &s.g))
+        .unwrap_or_else(|| panic!("no way out at the top of {}", s.g.map))
+}
+
 /// Game minutes since day 1.
 fn minute(app: &App) -> u64 {
     app.session.as_ref().unwrap().g.time.0
@@ -389,6 +413,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     // default the creator offers.
     app.press(Act::Confirm);
     settle(&mut app);
+    fix_seed(&mut app);
     assert_ne!(top(&app), "create", "creation finishes");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
@@ -424,7 +449,8 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
         "the arrival scene played after the warp"
     );
     // Up the Coast's path and out at the top right, into the Vale.
-    leave_by(&mut app, (49, 0), Act::Up);
+    let out = top_way_out(&app);
+    leave_by(&mut app, out, Act::Up);
     assert_eq!(app.session.as_ref().unwrap().g.map, "vale");
 
     // Into the village, through Elder Hal's door, and the main quest begins.
