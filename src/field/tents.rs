@@ -116,7 +116,7 @@ impl Field {
         let tile = content.tile_index.get(TENT).copied();
         for t in self.tents.iter().flatten() {
             if let Some(tile) = tile
-                && let Some(i) = self.index(t.at)
+                && let Some(i) = self.try_index(t.at)
             {
                 self.tiles[i] = tile;
             }
@@ -188,10 +188,5 @@ impl Field {
                 .map(|s| s.at)
         })?;
         Some(Step::Exit(n.map.clone(), at.0, at.1 + 1))
-    }
-
-    fn index(&self, at: (i32, i32)) -> Option<usize> {
-        (at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height)
-            .then(|| (at.1 * self.width + at.0) as usize)
     }
 }

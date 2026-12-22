@@ -673,8 +673,7 @@ impl Field {
     }
 
     pub fn tile(&self, x: i32, y: i32) -> Option<usize> {
-        (x >= 0 && y >= 0 && x < self.width && y < self.height)
-            .then(|| self.tiles[(y * self.width + x) as usize])
+        self.try_index((x, y)).map(|i| self.tiles[i])
     }
 
     pub fn npc_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -769,6 +768,11 @@ impl Field {
     /// Where cell `at`, on the map, lies in the field's rows of cells.
     fn index(&self, at: (i32, i32)) -> usize {
         (at.1 * self.width + at.0) as usize
+    }
+
+    /// Where cell `at` lies in the field's rows of cells, or None off the map.
+    fn try_index(&self, at: (i32, i32)) -> Option<usize> {
+        (at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height).then(|| self.index(at))
     }
 
     /// Nobody and no visible chest stands at (`x`, `y`).
