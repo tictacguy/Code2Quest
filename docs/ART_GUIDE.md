@@ -207,6 +207,7 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
 | `farmhouse` | 144x115 | 9x3 | Dunstan's farmhouse: long and low, field stone, a deep thatch, a stable half-door with hay, bales and a cart wheel |
 | `cottage_thatch` | 80x97 | 5x2 | plaster and timbers under thatch, a round green door, flower boxes |
 | `cottage_slate` | 80x97 | 5x2 | field stone under slates, blue shutters and door, a bench and a rain barrel |
+| `cottage_slate_b` | 80x97 | 5x2 | the same stone and slates told apart from `cottage_slate`: an arched red door, a wide three-pane window with red shutters, a small window with a flower box, the chimney at the east end, the rain barrel at the east corner |
 | `cottage_tile` | 80x97 | 5x2 | plaster over stone under red tiles, a woodshed stacked with logs at the west end |
 | `home_long` | 80x84 | 5x2 | a home: long and low, plaster and timbers under thatch, a small window either side of the door |
 | `home_tall` | 48x104 | 3x2 | a home: narrow, two floors, field stone below and plaster above, a steep slate roof |

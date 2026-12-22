@@ -2372,6 +2372,19 @@ wall_shadow = true
 glow = 16
 
 [[tile]]
+id = "cottage_slate_b"
+sprite = "cottage_slate_b"
+walk = true
+encounter = 0
+glyph = "+"
+color = "stone-2"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+glow = 16
+
+[[tile]]
 id = "cottage_tile"
 sprite = "cottage_tile"
 walk = true
@@ -5290,6 +5303,10 @@ frames = ["f0"]
 night = ["n0"]
 
 [anim.cottage_slate]
+frames = ["f0"]
+night = ["n0"]
+
+[anim.cottage_slate_b]
 frames = ["f0"]
 night = ["n0"]
 
