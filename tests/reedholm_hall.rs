@@ -10,7 +10,7 @@ use std::collections::{BTreeSet, VecDeque};
 const HALL: &str = "reedholm_hall";
 const STORE: &str = "reedholm_store";
 /// Where the keep's gate sets the party down: on the carpet, just inside the hall's door.
-const ENTRY: (i32, i32) = (8, 10);
+const ENTRY: (i32, i32) = (7, 8);
 
 fn content() -> Content {
     let a = Assets::embedded();
@@ -66,11 +66,11 @@ fn the_store_opens_from_the_hall_and_leads_back_to_its_door() {
         .iter()
         .find(|w| w.to == STORE)
         .expect("a door from the hall to the store");
-    assert_eq!((door.at, door.pos), ((15, 1), (5, 6)));
+    assert_eq!((door.at, door.pos), ((13, 1), (5, 6)));
     assert!(door.when.is_empty(), "the store is never locked");
     assert!(walk(&c, store, door.pos.0, door.pos.1));
     let back = store.def.exit.as_ref().expect("the store has a way out");
-    assert_eq!((back.to.as_str(), back.pos), (HALL, (15, 2)));
+    assert_eq!((back.to.as_str(), back.pos), (HALL, (13, 2)));
     // Back in the hall, the party stands just below the store's door.
     assert!(walk(&c, hall, back.pos.0, back.pos.1));
     assert_eq!((back.pos.0, back.pos.1 - 1), door.at);
@@ -93,7 +93,7 @@ fn every_floor_of_both_rooms_can_be_reached() {
     // The throne is approached from the front, and the store's door from the hall.
     let hall = c.map(HALL);
     let seen = reach(&c, hall, ENTRY);
-    assert!(seen.contains(&(8, 3)) && seen.contains(&(15, 2)));
+    assert!(seen.contains(&(7, 3)) && seen.contains(&(13, 2)));
 }
 
 #[test]
@@ -129,11 +129,15 @@ fn nothing_stands_before_a_window_or_a_door_and_the_hall_keeps_no_stores() {
             assert_eq!(id(&c, hall, x + 1, y), "chair_side_l", "({x},{y})");
         }
     }
+    let tables = cells()
+        .filter(|&(x, y)| id(&c, hall, x, y) == "council_table_l")
+        .count();
+    assert_eq!(tables, 1, "one council table");
     // The throne faces the door from the middle of the dais.
-    assert_eq!(id(&c, hall, 8, 2), "throne");
+    assert_eq!(id(&c, hall, 7, 2), "throne");
     assert_eq!(
-        (id(&c, hall, 6, 2), id(&c, hall, 10, 2)),
+        (id(&c, hall, 5, 2), id(&c, hall, 9, 2)),
         ("dais_l", "dais_r")
     );
-    assert_eq!(ENTRY.0, 8, "the door is straight below the throne");
+    assert_eq!(ENTRY.0, 7, "the door is straight below the throne");
 }

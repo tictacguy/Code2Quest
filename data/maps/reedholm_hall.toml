@@ -1,7 +1,8 @@
 # The king's hall in Reedholm's keep: a small room of dark timber, its windows on the lake. The
-# throne stands on a low dais against the back wall between the lake banners; the council
-# tables keep to the side walls, two a side, a chair at each end, and a carpet runs clear from
-# the door to the dais. A door in the back wall, east, opens on the keep's store.
+# throne stands on a low dais in the middle of the back wall, and a carpet runs from the door to
+# the dais. The one council table keeps to the east wall, a chair in profile at each end; the
+# lake banners hang on the west side of the back wall, with no furniture under them. A door in
+# the back wall, east, opens on the keep's store.
 
 id = "reedholm_hall"
 name = "The King's Hall"
@@ -11,18 +12,16 @@ music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
-#################
-###o#o#B#B#o#o#+#
-#.....[-T-].....#
-#......123......#
-#......456......#
-#rlccLR456rlccLR#
-#......456......#
-#......456......#
-#rlccLR456rlccLR#
-#......456......#
-#......789......#
-########_########
+###############
+#Bobo#####o#o+#
+#....[-T-]....#
+#.....123.....#
+#.....456.....#
+#.....456rlcLR#
+#.....456.....#
+#.....456.....#
+#.....789.....#
+#######_#######
 '''
 
 [legend]
@@ -30,6 +29,7 @@ grid = '''
 "." = "floor_wood"
 "o" = "window_timber_in"
 "B" = "banner_lake"
+"b" = "banner_lake_b"
 "+" = "door"
 "[" = "dais_l"
 "-" = "dais_c"
@@ -52,6 +52,6 @@ grid = '''
 "9" = "carpet_se"
 
 [[warps]]
-at = [15, 1]
+at = [13, 1]
 to = "reedholm_store"
 pos = [5, 6]

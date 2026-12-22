@@ -6,7 +6,7 @@ name = "The Keep's Store"
 kind = "interior"
 region = "Thornwick Vale"
 music = "town"
-exit = { at = [0, 0], to = "reedholm_hall", pos = [15, 2] }
+exit = { at = [0, 0], to = "reedholm_hall", pos = [13, 2] }
 
 grid = '''
 ###########
