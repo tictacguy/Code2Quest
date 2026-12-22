@@ -1856,8 +1856,13 @@ impl Menu {
             .iter()
             .map(|id| {
                 let e = &s.g.bestiary[id];
+                let def = content.enemy(id);
                 (
-                    content.enemy(id).name.clone(),
+                    if def.rare_of.is_some() {
+                        format!("* {}", def.name)
+                    } else {
+                        def.name.clone()
+                    },
                     format!("{}", e.defeated),
                     e.defeated > 0,
                 )
@@ -1902,8 +1907,28 @@ impl Menu {
                 Span::styled(format!("   {}", def.species), t.dim()),
             ]),
             Line::styled(trf("Found in {place}", &[("place", &def.habitat)]), t.dim()),
-            Line::styled(def.description.clone(), t.text()),
         ];
+        if let Some(base) = def.rare_of.as_deref().and_then(|b| content.enemies.get(b)) {
+            lines.push(Line::styled(
+                trf("Rare form of {base}", &[("base", &base.name)]),
+                t.good(),
+            ));
+        }
+        lines.push(Line::styled(def.description.clone(), t.text()));
+        for (n, p) in def.phases.iter().enumerate().take(entry.forms as usize) {
+            let name = p.name.as_deref().unwrap_or(&def.name);
+            lines.push(Line::styled(
+                match n {
+                    0 => trf("Second form: {name}", &[("name", name)]),
+                    1 => trf("Third form: {name}", &[("name", name)]),
+                    _ => trf(
+                        "Form {n}: {name}",
+                        &[("n", &(n + 2).to_string()), ("name", name)],
+                    ),
+                },
+                t.dim(),
+            ));
+        }
         if entry.defeated > 0 {
             lines.push(Line::from(vec![
                 Span::styled(format!("{} ", tr("Weak to")), t.dim()),
@@ -2956,15 +2981,21 @@ fn people(app: &App) -> Vec<String> {
     list.into_iter().map(|(id, _)| id.clone()).collect()
 }
 
+/// The creatures met, each rare form right after its base.
 fn bestiary(app: &App) -> Vec<String> {
     let content = &app.ctx.content;
     let s = app.session.as_ref().unwrap();
-    content
-        .enemies
-        .values()
-        .filter(|e| s.g.bestiary.get(&e.id).is_some_and(|b| b.seen > 0))
-        .map(|e| e.id.clone())
-        .collect()
+    let seen = |id: &str| s.g.bestiary.get(id).is_some_and(|b| b.seen > 0);
+    let mut list = Vec::new();
+    for e in content.enemies.values().filter(|e| e.rare_of.is_none()) {
+        if seen(&e.id) {
+            list.push(e.id.clone());
+        }
+        if let Some(r) = content.rare_form(&e.id).filter(|r| seen(&r.id)) {
+            list.push(r.id.clone());
+        }
+    }
+    list
 }
 
 /// A speed setting as the player reads it.

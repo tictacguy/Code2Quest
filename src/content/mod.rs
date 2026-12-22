@@ -329,6 +329,13 @@ impl Content {
         self.chapters.iter().find(|c| c.number == number)
     }
 
+    /// The rare form of an enemy, if it has one.
+    pub fn rare_form(&self, base: &str) -> Option<&EnemyDef> {
+        self.enemies
+            .values()
+            .find(|e| e.rare_of.as_deref() == Some(base))
+    }
+
     pub fn map(&self, id: &str) -> &MapData {
         self.maps
             .get(id)
@@ -555,6 +562,142 @@ impl Content {
         }
     }
 
+    /// A rare form: what it stands in for, how often, and that it looks and fights like a
+    /// better version of it.
+    fn check_rare(&self, e: &EnemyDef, art: &Art, err: &mut impl FnMut(String)) {
+        let Some(base_id) = &e.rare_of else {
+            if e.rare_chance != 0.0 {
+                err(format!("enemy {}: rare_chance without rare_of", e.id));
+            }
+            return;
+        };
+        if !(e.rare_chance > 0.0 && e.rare_chance <= 0.25) {
+            err(format!(
+                "enemy {}: rare_chance is above 0 and at most 0.25",
+                e.id
+            ));
+        }
+        let Some(base) = self.enemies.get(base_id) else {
+            err(format!(
+                "enemy {}: rare_of names unknown enemy {base_id}",
+                e.id
+            ));
+            return;
+        };
+        if e.boss || base.boss {
+            err(format!("enemy {}: bosses have no rare forms", e.id));
+        }
+        if base.rare_of.is_some() {
+            err(format!(
+                "enemy {}: rare_of names {base_id}, itself a rare form",
+                e.id
+            ));
+        }
+        let others = self
+            .enemies
+            .values()
+            .filter(|o| o.rare_of.as_deref() == Some(base_id.as_str()))
+            .count();
+        if others > 1 && self.rare_form(base_id).is_some_and(|r| r.id == e.id) {
+            err(format!("enemy {base_id} has more than one rare form"));
+        }
+        if e.level < base.level || e.hp < base.hp || e.xp < base.xp {
+            err(format!(
+                "enemy {}: a rare form has at least the level, hp and xp of {base_id}",
+                e.id
+            ));
+        }
+        if e.time.is_some() && e.window() != base.window() {
+            err(format!(
+                "enemy {}: a rare form is out when {base_id} is",
+                e.id
+            ));
+        }
+        if let (Some(r), Some(b)) = (art.sprite(&e.sprite), art.sprite(&base.sprite)) {
+            if (r.width, r.height) != (b.width, b.height) {
+                err(format!(
+                    "enemy {}: sprite {} is {}x{}, not {}x{} as {}",
+                    e.id, e.sprite, r.width, r.height, b.width, b.height, base.sprite
+                ));
+            }
+            for f in b.frames.iter().map(|f| f.name.as_str()) {
+                if r.frame(f).is_none() {
+                    err(format!(
+                        "enemy {}: sprite {} has no frame {f}, as {} has",
+                        e.id, e.sprite, base.sprite
+                    ));
+                }
+            }
+        }
+    }
+
+    /// A boss's later forms: in order, each with its art and sensible numbers.
+    fn check_phases(&self, e: &EnemyDef, art: &Art, err: &mut impl FnMut(String)) {
+        if e.phases.is_empty() {
+            return;
+        }
+        if !e.boss {
+            err(format!("enemy {}: only bosses have phases", e.id));
+        }
+        let mut last = 1.0;
+        for (n, p) in e.phases.iter().enumerate() {
+            let at = format!("enemy {}: phase {}", e.id, n + 2);
+            if !(p.below > 0.0 && p.below < last) {
+                err(format!(
+                    "{at}: below is between 0 and 1, lower than the phase before"
+                ));
+            }
+            last = p.below;
+            if !(1..=3).contains(&p.actions_per_round) {
+                err(format!("{at}: actions_per_round is 1, 2 or 3"));
+            }
+            if !(0.0..=1.0).contains(&p.heal) {
+                err(format!("{at}: heal is from 0 to 1"));
+            }
+            for a in &p.actions {
+                if !matches!(a.skill.as_str(), "attack" | "defend" | "flee")
+                    && !self.skills.contains_key(&a.skill)
+                {
+                    err(format!("{at}: unknown action {}", a.skill));
+                }
+            }
+            let Some(sp) = art.sprite(&p.sprite) else {
+                err(format!("{at}: no sprite {}", p.sprite));
+                continue;
+            };
+            if let Some(b) = art.sprite(&e.sprite)
+                && (sp.width, sp.height) != (b.width, b.height)
+            {
+                err(format!(
+                    "{at}: sprite {} is {}x{}, not {}x{} as {}",
+                    p.sprite, sp.width, sp.height, b.width, b.height, e.sprite
+                ));
+            }
+            let has = |f: &str| sp.frame(f).is_some();
+            let mut missing: Vec<String> = ["idle_0", "idle_1", "hit"]
+                .into_iter()
+                .filter(|f| !has(f))
+                .map(String::from)
+                .collect();
+            if !(has("act") || (has("act_0") && has("act_1"))) {
+                missing.push("act (or act_0 and act_1)".into());
+            }
+            let steps = (0..).take_while(|i| has(&format!("transform_{i}"))).count();
+            if steps < 4 {
+                missing.push(format!("transform_{steps}"));
+            }
+            for f in missing {
+                err(format!("{at}: sprite {} has no frame {f}", p.sprite));
+            }
+            if has("transform_8") {
+                err(format!(
+                    "{at}: sprite {} has more than 8 transform frames",
+                    p.sprite
+                ));
+            }
+        }
+    }
+
     fn validate(&self, art: &Art, errors: &mut Vec<String>) {
         let mut err = |e: String| errors.push(e);
         for (id, p) in &self.places {
@@ -708,12 +851,25 @@ impl Content {
             {
                 err(format!("enemy {}: unknown steal item {s}", e.id));
             }
+            if e.time.is_some() && e.night_only {
+                err(format!(
+                    "enemy {}: time and night_only both set; keep time",
+                    e.id
+                ));
+            }
+            self.check_rare(e, art, &mut err);
+            self.check_phases(e, art, &mut err);
         }
         for t in self.encounters.values() {
             for g in &t.groups {
                 for e in &g.enemies {
-                    if !self.enemies.contains_key(e) {
-                        err(format!("encounters {}: unknown enemy {e}", t.id));
+                    match self.enemies.get(e) {
+                        None => err(format!("encounters {}: unknown enemy {e}", t.id)),
+                        Some(d) if d.rare_of.is_some() => err(format!(
+                            "encounters {}: {e} is a rare form; it comes in place of its base",
+                            t.id
+                        )),
+                        Some(_) => {}
                     }
                 }
             }
