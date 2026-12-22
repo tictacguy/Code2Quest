@@ -1,0 +1,31 @@
+# The keep's store, behind a door in the king's hall: shelves on the back wall, barrels, crates
+# and sacks kept in heaps in the corners, the floor clear between them.
+
+id = "reedholm_store"
+name = "The Keep's Store"
+kind = "interior"
+region = "Thornwick Vale"
+music = "town"
+exit = { at = [0, 0], to = "reedholm_hall", pos = [15, 2] }
+
+grid = '''
+###########
+#[[#o#o#[[#
+#00x.....s#
+#0x.....ss#
+#.........#
+#x.......0#
+#xx....b00#
+#####_#####
+'''
+
+[legend]
+"#" = "wall_timber_in"
+"." = "floor_wood"
+"o" = "window_timber_in"
+"[" = "shelf"
+"0" = "barrel"
+"x" = "crate"
+"s" = "sacks"
+"b" = "basket"
+"_" = "rug"
