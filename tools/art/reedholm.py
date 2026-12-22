@@ -26,9 +26,12 @@ buildings.py, so the boards, the stone and the roofs match the rest of the game.
                       poles over a counter of boards with the catch laid on it
 Light from the top left. Standard library only."""
 import math
+import random
 
 from common import grid, sprite_text
 from bridges import board, jag
+from shapes import Canvas
+import fisher
 from buildings import (DARKER, LIGHTER, chimney, ink, lit, paste, post, put, rect, roof3d,
                        shell, speck, stone, underside, window, door, gable)
 
@@ -1658,6 +1661,160 @@ def shrine_altar():
     return room_ink(g)
 
 
+# ---------- the lake king's statue on the square ----------
+
+SW, SH = 32, 48
+SCX = 16                       # the statue's axis, between columns 15 and 16
+SSTONE = '2345'                # dark to light
+
+
+def lake_king_statue():
+    """The lake king on Reedholm's square, 32x48, one frame: a crowned, bearded king in a long cloak
+    standing tall on a moulded pedestal, a spear held upright at his right side (the viewer's left),
+    its butt resting on the pedestal. Pale stone with moss in the hollows, light from the top left.
+    On the front of the pedestal a small gold notch, the mark of the Stillness: a short level bar,
+    like the water mark cut on a post. A soft shadow falls on the ground to the lower right.
+    Bottom-centred on its cell; it rises over the cells above."""
+    rnd = random.Random(1171)
+
+    def worn(x, y):
+        """A small fixed noise in -1..1, so the stone is not flat."""
+        return (math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 * 2 - 1
+
+    def course(s, rows, top=(), under=(), round_=.45):
+        """One course of the pedestal: rows is [(y, half width)]. Shaded across like a worn,
+        slightly rounded block, lit on the left; rows in `top` are the lit upper face, rows in
+        `under` sit in shadow."""
+        for y, hw in rows:
+            for x in range(SCX - hw, SCX + hw):
+                u = (x + .5 - SCX) / hw
+                light = -.75 * u + round_ * math.sqrt(max(0, 1 - u * u)) - .1 + worn(x, y) * .14
+                if y in top:
+                    light += .6 + worn(y, x) * .3                # worn spots on the lit faces
+                if y in under:
+                    light -= .6
+                s.put(x, y, s.shade(light, SSTONE))
+
+    def pedestal(s):
+        # cornice: a thick lip with its top face showing round the feet, rounded at the ends
+        course(s, [(32, 10), (33, 11), (34, 12), (35, 12), (36, 11)], top=(32, 33, 34), under=(36,), round_=.3)
+        # the die, under the lip
+        course(s, [(37, 9), (38, 9), (39, 9), (40, 9), (41, 9)], under=(37,), round_=.3)
+        # the foot: a fillet, a step, then a wide low base
+        course(s, [(42, 10), (43, 12), (44, 13), (45, 13)], top=(42, 43), under=(45,), round_=.2)
+        # chips and wear: bites out of the corners and a crack down the die
+        for x, y in ((SCX - 12, 34), (SCX + 11, 35), (SCX + 12, 45), (SCX - 13, 45), (SCX + 8, 37),
+                     (SCX - 10, 36), (SCX + 12, 44)):
+            s.g[y][x] = '.'
+        s.line(SCX + 5, 38, SCX + 6, 41, '2')
+        s.put(SCX - 6, 40, '3')
+        s.put(SCX - 5, 39, '5')
+
+    def notch(s):
+        # the notch of the Stillness: a short level bar cut into the die, lit on top
+        s.rows(SCX - 3, 39, ['LYYYYy', 'yyyyyy'])
+
+    def spear(s):
+        # shaft on the viewer's left, its butt on the cornice; a leaf-shaped head at the top
+        for y in range(7, 33):
+            s.put(5, y, '4' if y % 6 else '5')
+            s.put(6, y, '3')
+        s.rows(4, 1, ['.5..', '.54.', '.54.', '5543', '.43.'])
+        s.rows(4, 6, ['3542'])                                   # the collar under the head
+
+    def cloak(s):
+        # a long cloak, narrow at the shoulders and swelling like a bell, its hem sweeping
+        # out to the right over the pedestal
+        s.poly([(11, 14), (21, 14), (23, 19), (24.5, 26), (26, 31), (25, 33.5), (8.5, 33.5),
+                (9.2, 27), (10, 20)], SSTONE, bias=.05)
+        for x0, x1 in ((22.5, 25), (21, 22.5)):
+            s.line(x0, 21, x1, 32, '2')                         # folds on the shaded side
+        s.line(10.5, 24, 9.5, 32, '4')                         # the lit edge
+
+    def body(s):
+        # the robe in front, between the cloak's edges, shoes under the hem; a belt only at
+        # the sides, so nothing crosses on the chest
+        s.poly([(13.5, 17), (18.5, 17), (19.8, 32.5), (12.2, 32.5)], SSTONE, bias=.35)
+        s.line(12.8, 23, 13.8, 23, '2')
+        s.line(18.4, 23, 19.2, 23, '2')
+        s.line(14, 26, 13.5, 31, '5')                           # folds of the robe, off the middle
+        s.line(18, 25, 18.8, 31, '3')
+        s.rows(13, 32, ['443.344'])                             # toes of the shoes
+
+    def far_arm(s):
+        # the left arm hangs at his side, the hand gathering the cloak at the hip
+        s.poly([(19.5, 15), (22.5, 16), (23, 23.5), (21, 25), (19.8, 21)], SSTONE, bias=-.15)
+        s.rows(20, 23, ['44', '33'])                             # the hand
+
+    def arm(s):
+        # the right arm, bent at the elbow, the fist closed on the shaft
+        s.poly([(10.5, 14), (13.5, 15.5), (11, 21), (7.5, 20.5), (7, 17)], SSTONE, bias=.1)
+        s.rows(4, 17, ['.45', '544', '433', '.3.'])               # the fist over the shaft
+
+    def mantle(s):
+        # a short cape over the shoulders, its edge dipping at the chest
+        s.poly([(10.5, 13.5), (21.5, 13.5), (23, 16.5), (16, 18.5), (9, 16.5)], SSTONE, bias=.3)
+        s.line(10, 16.5, 15, 18, '5')                           # the lit hem
+        s.line(17, 18, 22.5, 16.5, '3')
+
+    def head(s):
+        # a round face and a pointed beard; only a brow shadow and a nose, no eyes
+        s.rows(12, 7, ['.5555544.',
+                       '453334332',                             # brow shadow; hair at the sides
+                       '455554432',
+                       '455534433',                             # nose shadow
+                       '.4555443.',                             # cheeks into the beard
+                       '..55543..',
+                       '..54433..',                             # the beard, to a point
+                       '..44333..',
+                       '...433...',
+                       '....3....'])
+
+    def crown(s):
+        # three pointed tines, the middle one tallest, on a band over the brow
+        s.rows(12, 2, ['....5....',
+                       '5...5...3',
+                       '45.454.43',
+                       '554544433'])
+
+    def moss(g):
+        # moss gathers in the hollows: under the lip, at the foot, on the cloak's shaded hem
+        stone = set(SSTONE + '1')
+        for (cx, cy, rx, ry) in ((SCX + 8, 36.5, 3.4, 1.4), (SCX - 10, 44.8, 3.0, 1.4),
+                                 (SCX + 9, 44.5, 3.4, 1.4), (SCX - 8, 34.0, 2.6, 1.0),
+                                 (SCX + 7, 41.5, 2.0, 1.2), (SCX + 9, 31.5, 1.8, 1.2),
+                                 (SCX - 3, 44.5, 1.8, 1.0)):
+            for y in range(int(cy - ry - 1), int(cy + ry + 2)):
+                for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+                    d = ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2
+                    if d < 1 and g[y][x] in stone and rnd.random() > d * .6:
+                        lit = 2.2 - (x + .5 - cx) / rx * 1.2 - (y + .5 - cy) / ry * .8 + rnd.random() * .6
+                        g[y][x] = 'iIIj'[max(0, min(3, int(lit)))]
+
+    # each part on its own sheet with its own ink, stacked back to front
+    c = Canvas(SW, SH)
+    for part in (pedestal, spear, cloak, body, far_arm, arm, mantle, head, crown):
+        s = Canvas(SW, SH)
+        part(s)
+        s.outline('m')                                          # reads from a copy, no spreading
+        for y in range(SH):
+            for x in range(SW):
+                if s.g[y][x] != '.':
+                    c.g[y][x] = s.g[y][x]
+    moss(c.g)
+    notch(c)                                                    # painted on, no ink of its own
+
+    # a soft shadow low on the right, on the ground only, dithered at its edge
+    for y in range(44, SH):
+        for x in range(SW):
+            if c.g[y][x] != '.':
+                continue
+            d = ((x + .5 - (SCX + 9)) / 11) ** 2 + ((y + .5 - 47.0) / 2.2) ** 2
+            if d < .45 or (d < 1 and (x + y) % 2 == 0):
+                c.g[y][x] = 'l'
+    return c.g
+
+
 def sprites():
     def one(name, frames, what):
         g = frames[0][1]
@@ -1745,5 +1902,7 @@ def sprites():
                    "The drowned shrine's floor under a hand of water, three frames."))
     out.append(one('shrine_wall_waterline', base(shrine_wall_waterline()), "The drowned shrine's wall, the water at half height."))
     out.append(one('shrine_altar', base(shrine_altar()), 'The altar in the drowned shrine, a low worn slab with a hollow of dark water in its top: two tiles.'))
+    out.append(one('lake_king_statue', base(lake_king_statue()), "The lake king's statue for the square: a crowned king with a spear on a moulded plinth, the gold notch of the Stillness on its front; pale stone, moss, a shadow on the ground."))
+    out.append(fisher.sprite())
     return out
 

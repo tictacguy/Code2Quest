@@ -5141,6 +5141,16 @@ glyph = "="
 color = "stone-4"
 layer = "object"
 
+[[tile]]
+id = "lake_king_statue"
+sprite = "lake_king_statue"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-4"
+tall = true
+layer = "object"
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]
