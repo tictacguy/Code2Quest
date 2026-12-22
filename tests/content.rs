@@ -559,6 +559,162 @@ fn reedholm_keeps_its_people_in_reach_and_the_princess_in_the_way() {
     assert!(!inside.contains(&tobb));
 }
 
+/// The cells a patch set covers.
+fn reedholm_set_cells(c: &Content, id: &str) -> BTreeSet<(i32, i32)> {
+    let set = c.maps["reedholm"]
+        .def
+        .patch_sets
+        .iter()
+        .find(|s| s.id == id)
+        .expect(id);
+    let mut out = BTreeSet::new();
+    for (dy, row) in set.grid.lines().enumerate() {
+        for (dx, ch) in row.chars().enumerate() {
+            if ch != ' ' {
+                out.insert((set.at.0 + dx as i32, set.at.1 + dy as i32));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
+    // Every house on piles stands on its door cell, which the party can walk on; the rest of
+    // its foot is block over the water. Its stair comes down onto a landing right under the
+    // door, one cell wide, and the boardwalk reaches the landing from the side it is drawn
+    // for (from the south, the west or the east), all of it on foot from the way in.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let field = Field::enter("reedholm", &g, &c);
+    let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.as_str();
+    let arrive = c.maps["vale"]
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "reedholm")
+        .unwrap()
+        .pos;
+    let open = reedholm_open(&c, &["dusk_stones_sunk"]);
+    let seen = reach(&open, arrive, &BTreeSet::new());
+    let mut houses = 0;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let house = id(x, y);
+            let Some(kind) = house.strip_prefix("stilt_house_") else {
+                continue;
+            };
+            houses += 1;
+            let w = if kind == "long" { 2 } else { 1 };
+            assert!(open.contains(&(x, y)), "{house} at ({x},{y}): the door");
+            for dy in [-1, 0] {
+                for dx in -w..=w {
+                    if (dx, dy) != (0, 0) {
+                        assert_eq!(id(x + dx, y + dy), "block", "{house} at ({x},{y})");
+                    }
+                }
+            }
+            // The piles stand in the water, not on the boardwalk.
+            for dx in (-w..=w).filter(|&d| d != 0) {
+                let under = field.ground_under(&c, x + dx, y).unwrap();
+                assert_eq!(c.tile(under).id, "water", "{house} at ({x},{y})");
+            }
+            let landing = (x, y + 1);
+            let (from, sides) = match id(x, y + 1) {
+                "stilt_landing_s" => ((x, y + 2), [(x - 1, y + 1), (x + 1, y + 1)]),
+                "stilt_landing_w" => ((x - 1, y + 1), [(x + 1, y + 1), (x, y + 2)]),
+                "stilt_landing_e" => ((x + 1, y + 1), [(x - 1, y + 1), (x, y + 2)]),
+                other => panic!("{house} at ({x},{y}): {other} under the stair"),
+            };
+            let walk = id(from.0, from.1);
+            assert!(
+                ["dock", "boardwalk", "jetty"]
+                    .iter()
+                    .any(|p| walk.starts_with(p)),
+                "{house} at ({x},{y}): the landing is reached from {walk}"
+            );
+            assert!(seen.contains(&landing) && seen.contains(&from));
+            for s in sides {
+                assert!(!open.contains(&s), "{house} at ({x},{y}): {s:?} beside the landing");
+            }
+        }
+    }
+    assert_eq!(houses, 4);
+}
+
+#[test]
+fn reedholm_dusk_stones_wind_round_to_the_shrine_steps() {
+    // One line of stones from the old quay's end to the foot of the shrine's steps: never
+    // more than three in a row, at least two bends, and beside no land on the way, so the
+    // shrine's rock is reached only up its steps. The sunk set hides every one of them.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let stones = reedholm_set_cells(&c, "dusk_stones");
+    assert_eq!(stones, reedholm_set_cells(&c, "dusk_stones_sunk"));
+    let mut door = None;
+    for y in 0..m.height {
+        for x in 0..m.width {
+            if c.tile(m.tile_at(x, y).unwrap()).id == "lake_shrine" {
+                door = Some((x, y));
+            }
+        }
+    }
+    let (dx, dy) = door.expect("the shrine");
+    let ledge = (dx, dy + 1);
+    let quay = *reedholm_trigger(&c, "old_quay").iter().next().unwrap();
+    let land = reedholm_open(&c, &["lake_kings_still"]);
+    let near = |(x, y): (i32, i32)| [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
+    // Walk the line from the quay's end.
+    let first = *stones
+        .iter()
+        .find(|&&s| near(s).contains(&quay))
+        .expect("a stone off the quay's end");
+    let mut path = vec![first];
+    loop {
+        let here = *path.last().unwrap();
+        let next: Vec<_> = near(here)
+            .into_iter()
+            .filter(|n| stones.contains(n) && !path.contains(n))
+            .collect();
+        assert!(next.len() <= 1, "the stones fork at {here:?}");
+        match next.first() {
+            Some(&n) => path.push(n),
+            None => break,
+        }
+    }
+    assert_eq!(path.len(), stones.len(), "one line of stones");
+    assert_eq!(*path.last().unwrap(), (dx, dy + 2), "the last stone, under the steps");
+    assert!(land.contains(&ledge) && land.contains(&(dx, dy)));
+    // Bends and straight runs.
+    let (mut run, mut longest, mut bends, mut way) = (2, 2, 0, None);
+    for w in path.windows(2) {
+        let d = (w[1].0 - w[0].0, w[1].1 - w[0].1);
+        if way == Some(d) {
+            run += 1;
+        } else {
+            if way.is_some() {
+                bends += 1;
+            }
+            run = 2;
+            way = Some(d);
+        }
+        longest = longest.max(run);
+    }
+    assert!(longest <= 3, "{longest} stones in a row");
+    assert!(bends >= 2, "{bends} bends");
+    // Beside no land, no other stone of the line, and the rock only at the end.
+    for (i, &s) in path.iter().enumerate() {
+        for n in near(s) {
+            let ok = (i == 0 && n == quay)
+                || (i + 1 == path.len() && n == ledge)
+                || (i > 0 && n == path[i - 1])
+                || path.get(i + 1) == Some(&n);
+            assert!(ok || !(land.contains(&n) || stones.contains(&n)), "{s:?} beside {n:?}");
+        }
+    }
+}
+
 #[test]
 fn tobbs_levers_follow_the_kings_ledger() {
     // The ledger: A takes the lake a mark down, B sends it a mark up, C takes it a mark down.
