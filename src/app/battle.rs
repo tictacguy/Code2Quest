@@ -1976,12 +1976,10 @@ mod tests {
 
     #[test]
     fn a_boss_stands_in_the_middle_larger_with_its_followers_at_their_size() {
-        // Today's bosses are 96 pixels square; they may come at 128.
+        // Story bosses are 128 pixels square; the others stay 96.
         for side in [96, 128] {
             let (mut app, mut b) = battle(&["mudscrap_king", "mudscrap", "mudscrap"], 12);
-            if side != 96 {
-                boss_art(&mut app, &mut b, side);
-            }
+            boss_art(&mut app, &mut b, side);
             a_boss_in_the_middle(&mut app, &b, side as i32);
         }
     }
