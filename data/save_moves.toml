@@ -4,7 +4,7 @@
 # one keeps its number, so a save already past it is not moved again. New games start on the
 # current layout and never move.
 
-layout = 4
+layout = 5
 
 # Layout 2: Saltmere is no longer a village but the family's island (22x14 before). Whoever was
 # still on the old one wakes in front of the lighthouse door, where the day's visits begin.
@@ -28,3 +28,17 @@ layout = 3
 map = "vale"
 from = [0, 0, 43, 31]
 to = [66, 77]
+layout = 4
+
+# Layout 5: the Goblin Warren is split in two floors, and the king's hall goes down to its own
+# map (30x22 before). Whoever was in the old hall wakes at the top of the stairs down to it;
+# anyone else in the old warren wakes in the chamber by the entrance.
+[[move]]
+map = "warren"
+from = [10, 0, 19, 6]
+to = [20, 2]
+
+[[move]]
+map = "warren"
+from = [0, 0, 29, 21]
+to = [18, 21]
