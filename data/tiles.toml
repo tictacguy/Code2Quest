@@ -5474,3 +5474,742 @@ layer = "ground"
 frames = ["f0", "f1"]
 ticks = [24, 18]
 phase = "together"
+
+# Reedholm's keep, inside (tools/art/keep.py): grey stone below, dark timber above. The walls are
+# one cell thick: wall_keep (with _b, _c to mix) where floor lies south of the wall, wall_keep_v
+# down a north-south wall, the _tee pieces where they meet, _side and _bottom round the outside.
+# The doors, the arch and the great door are walls you can walk through; the windows and the
+# banner sit on a face as overlays.
+
+[[tile]]
+id = "wall_keep"
+sprite = "wall_keep"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_b"
+sprite = "wall_keep_b"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_c"
+sprite = "wall_keep_c"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_v"
+sprite = "wall_keep_v"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_v_top"
+sprite = "wall_keep_v_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_v_end"
+sprite = "wall_keep_v_end"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_tee"
+sprite = "wall_keep_tee"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_tee_w"
+sprite = "wall_keep_tee_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_tee_e"
+sprite = "wall_keep_tee_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_side_l"
+sprite = "wall_keep_side_l"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_side_r"
+sprite = "wall_keep_side_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_side_l_tee"
+sprite = "wall_keep_side_l_tee"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_side_r_tee"
+sprite = "wall_keep_side_r_tee"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_bottom"
+sprite = "wall_keep_bottom"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_corner_l"
+sprite = "wall_keep_corner_l"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_corner_r"
+sprite = "wall_keep_corner_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_keep_bottom_tee"
+sprite = "wall_keep_bottom_tee"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_door"
+sprite = "keep_door"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_door_side"
+sprite = "keep_door_side"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_door_in"
+sprite = "keep_door_in"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_arch_l"
+sprite = "keep_arch_l"
+walk = true
+encounter = 0
+glyph = "n"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_arch_c"
+sprite = "keep_arch_c"
+walk = true
+encounter = 0
+glyph = "n"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_arch_r"
+sprite = "keep_arch_r"
+walk = true
+encounter = 0
+glyph = "n"
+color = "stone-3"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_gate_l"
+sprite = "keep_gate_l"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_gate_c"
+sprite = "keep_gate_c"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_gate_r"
+sprite = "keep_gate_r"
+walk = true
+encounter = 0
+glyph = "+"
+color = "oak"
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "keep_window"
+sprite = "keep_window"
+walk = false
+encounter = 0
+glyph = "o"
+color = "sky"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_window_b"
+sprite = "keep_window_b"
+walk = false
+encounter = 0
+glyph = "o"
+color = "sky"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_window_side_l"
+sprite = "keep_window_side_l"
+walk = false
+encounter = 0
+glyph = "o"
+color = "sky"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_window_side_r"
+sprite = "keep_window_side_r"
+walk = false
+encounter = 0
+glyph = "o"
+color = "sky"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_banner"
+sprite = "keep_banner"
+walk = false
+encounter = 0
+glyph = "#"
+color = "lagoon"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_hearth"
+sprite = "keep_hearth"
+walk = false
+encounter = 0
+glyph = "&"
+color = "flame"
+layer = "structure"
+autotile = "overlay"
+glow = 28
+
+[[tile]]
+id = "keep_oven"
+sprite = "keep_oven"
+walk = false
+encounter = 0
+glyph = "&"
+color = "flame"
+layer = "structure"
+autotile = "overlay"
+glow = 20
+
+[[tile]]
+id = "keep_brazier"
+sprite = "keep_brazier"
+walk = false
+encounter = 0
+glyph = "!"
+color = "flame"
+tall = true
+layer = "object"
+glow = 30
+
+[[tile]]
+id = "keep_throne"
+sprite = "keep_throne"
+walk = false
+encounter = 0
+glyph = "h"
+color = "oak"
+tall = true
+layer = "object"
+ground = "keep_dais_throne"
+
+[[tile]]
+id = "keep_dais_l"
+sprite = "keep_dais_l"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "keep_dais_c"
+sprite = "keep_dais_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "keep_dais_r"
+sprite = "keep_dais_r"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "keep_dais_throne"
+sprite = "keep_dais_throne"
+walk = true
+encounter = 0
+glyph = "_"
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "keep_table_head"
+sprite = "keep_table_head"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_table_mid"
+sprite = "keep_table_mid"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_table_mid_b"
+sprite = "keep_table_mid_b"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_table_mid_c"
+sprite = "keep_table_mid_c"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_table_foot"
+sprite = "keep_table_foot"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_w_head"
+sprite = "keep_bench_w_head"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_w_mid"
+sprite = "keep_bench_w_mid"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_w_foot"
+sprite = "keep_bench_w_foot"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_e_head"
+sprite = "keep_bench_e_head"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_e_mid"
+sprite = "keep_bench_e_mid"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_e_foot"
+sprite = "keep_bench_e_foot"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_mat_nw"
+sprite = "keep_mat_nw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_n"
+sprite = "keep_mat_n"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_ne"
+sprite = "keep_mat_ne"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_w"
+sprite = "keep_mat_w"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_c"
+sprite = "keep_mat_c"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_e"
+sprite = "keep_mat_e"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_sw"
+sprite = "keep_mat_sw"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_s"
+sprite = "keep_mat_s"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_mat_se"
+sprite = "keep_mat_se"
+walk = true
+encounter = 0
+glyph = "_"
+color = "tan"
+layer = "ground"
+
+[[tile]]
+id = "keep_worktable_l"
+sprite = "keep_worktable_l"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_worktable_r"
+sprite = "keep_worktable_r"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_pots"
+sprite = "keep_pots"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_cot"
+sprite = "keep_cot"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "keep_keys"
+sprite = "keep_keys"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "keep_strongbox"
+sprite = "keep_strongbox"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bed"
+sprite = "keep_bed"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_washstand"
+sprite = "keep_washstand"
+walk = false
+encounter = 0
+glyph = "u"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "keep_loom"
+sprite = "keep_loom"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_basket"
+sprite = "keep_basket"
+walk = false
+encounter = 0
+glyph = "u"
+color = "gold"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_side_n"
+sprite = "keep_bench_side_n"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_dresser_side_n"
+sprite = "keep_dresser_side_n"
+walk = false
+encounter = 0
+glyph = "["
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_bench_side_s"
+sprite = "keep_bench_side_s"
+walk = false
+encounter = 0
+glyph = "n"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "keep_dresser_side_s"
+sprite = "keep_dresser_side_s"
+walk = false
+encounter = 0
+glyph = "["
+color = "oak"
+layer = "object"
+
+# The keep's windows on the lake go dark from dusk to dawn.
+[anim.keep_window]
+frames = ["base"]
+night = ["n0"]
+
+[anim.keep_window_b]
+frames = ["base"]
+night = ["n0"]
+
+[anim.keep_window_side_l]
+frames = ["base"]
+night = ["n0"]
+
+[anim.keep_window_side_r]
+frames = ["base"]
+night = ["n0"]
+
+# The keep's fires: the hearth and the oven burn all day; the braziers burn low by day and
+# high from dusk to dawn.
+[anim.keep_hearth]
+frames = ["f0", "f1", "f2"]
+ticks = [9, 8, 10]
+
+[anim.keep_oven]
+frames = ["f0", "f1"]
+ticks = [14, 12]
+
+[anim.keep_brazier]
+frames = ["d0", "d1"]
+ticks = [14, 12]
+night = ["n0", "n1", "n2"]
+night_ticks = [9, 8, 10]
