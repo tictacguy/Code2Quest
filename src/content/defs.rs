@@ -1073,6 +1073,32 @@ pub struct Patch {
     pub when: Vec<String>,
 }
 
+/// Many tiles changed by one condition, such as the water of a lake at another level: a
+/// grid laid over the map with its top left corner at `at`, in characters of its own
+/// `legend`. A space leaves the map's tile as it is. Sets come after the single patches, in
+/// order, so a later one wins where two hold.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PatchSet {
+    pub id: String,
+    pub when: Vec<String>,
+    pub at: (i32, i32),
+    pub legend: BTreeMap<String, String>,
+    pub grid: String,
+}
+
+impl PatchSet {
+    /// The rows of the grid: as written, without the blank lines at the end. A row of spaces
+    /// in the middle stays, so the rows under it keep their place.
+    pub fn rows(&self) -> Vec<&str> {
+        let mut rows: Vec<&str> = self.grid.lines().map(str::trim_end).collect();
+        while rows.last().is_some_and(|r| r.is_empty()) {
+            rows.pop();
+        }
+        rows
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct MapFile {
@@ -1098,6 +1124,9 @@ pub struct MapFile {
     pub triggers: Vec<Trigger>,
     #[serde(default)]
     pub patches: Vec<Patch>,
+    /// Groups of tiles changed by one condition each (see `PatchSet`).
+    #[serde(default)]
+    pub patch_sets: Vec<PatchSet>,
     /// Levers the party can pull, each setting a flag (see `Lever`).
     #[serde(default)]
     pub levers: Vec<Lever>,

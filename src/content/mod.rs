@@ -34,7 +34,12 @@ pub struct MapData {
     pub width: i32,
     pub height: i32,
     pub tiles: Vec<usize>,
+    /// For each of `def.patch_sets`, in order: the cells it changes and the tile each takes.
+    pub sets: Vec<SetCells>,
 }
+
+/// The cells a patch set changes, each with the tile it takes.
+pub type SetCells = Vec<((i32, i32), usize)>;
 
 impl MapData {
     pub fn tile_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -1337,6 +1342,26 @@ impl Content {
                     }
                 }
             }
+            let mut set_ids = BTreeSet::new();
+            for set in &m.def.patch_sets {
+                if !set_ids.insert(&set.id) {
+                    err(format!("map {id}: patch set {} is there twice", set.id));
+                }
+                if set.when.is_empty() {
+                    err(format!("map {id}: patch set {} has no when", set.id));
+                }
+                if m.def.generator.is_some() {
+                    err(format!(
+                        "map {id}: patch set {} needs a drawn map, not a generated one",
+                        set.id
+                    ));
+                }
+                for c in &set.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: patch set {}: {e}", set.id));
+                    }
+                }
+            }
             if let Some(g) = &m.def.generator {
                 for i in g.loot.iter().chain(&g.secret) {
                     if !self.items.contains_key(i) {
@@ -1781,6 +1806,7 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
             width: g.width,
             height: g.height,
             tiles: Vec::new(),
+            sets: Vec::new(),
             def: m,
         });
     }
@@ -1824,10 +1850,62 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
             );
         }
     }
+    let sets = m
+        .patch_sets
+        .iter()
+        .map(|set| resolve_set(c, set, width, height))
+        .collect::<Result<_, _>>()?;
     Ok(MapData {
         def: m,
         width,
         height,
         tiles,
+        sets,
     })
+}
+
+/// The cells a patch set changes, each with the tile it takes.
+fn resolve_set(c: &Content, set: &PatchSet, width: i32, height: i32) -> Result<SetCells, String> {
+    let name = &set.id;
+    let mut legend = BTreeMap::new();
+    for (k, v) in &set.legend {
+        let mut chars = k.chars();
+        let (Some(ch), None) = (chars.next(), chars.next()) else {
+            return Err(format!(
+                "patch set {name}: legend key {k:?} must be one character"
+            ));
+        };
+        if ch == ' ' {
+            return Err(format!(
+                "patch set {name}: a space leaves the map as it is; it has no tile"
+            ));
+        }
+        let idx = *c
+            .tile_index
+            .get(v)
+            .ok_or_else(|| format!("patch set {name}: legend tile {v} unknown"))?;
+        legend.insert(ch, idx);
+    }
+    let mut used = BTreeSet::new();
+    let mut cells = Vec::new();
+    for (dy, row) in set.rows().iter().enumerate() {
+        for (dx, ch) in row.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            let idx = *legend
+                .get(&ch)
+                .ok_or_else(|| format!("patch set {name}: {ch:?} is not in its legend"))?;
+            let at = (set.at.0 + dx as i32, set.at.1 + dy as i32);
+            if at.0 < 0 || at.1 < 0 || at.0 >= width || at.1 >= height {
+                return Err(format!("patch set {name}: the grid goes outside the map"));
+            }
+            used.insert(ch);
+            cells.push((at, idx));
+        }
+    }
+    if let Some(k) = legend.keys().find(|k| !used.contains(*k)) {
+        return Err(format!("patch set {name}: legend key {k:?} unused"));
+    }
+    Ok(cells)
 }

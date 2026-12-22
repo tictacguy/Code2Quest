@@ -293,6 +293,10 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
         app.walk_to(&m, x, y);
         return;
     }
+    // A patch set kept only while the party stood on it goes once they step off.
+    if s.field.sets_held(&s.g, content) {
+        s.field.refresh(&s.g, content);
+    }
     // Map triggers.
     let map = s.field.map_id.clone();
     let here = (s.g.x, s.g.y);
