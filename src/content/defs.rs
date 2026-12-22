@@ -596,6 +596,10 @@ pub struct ItemDef {
     pub hasten: u32,
     #[serde(default, rename = "use")]
     pub use_effect: Option<ItemUse>,
+    /// A little creature that trails the party on the map at dusk and at night while an
+    /// active member wears this: the name of its sprite (a firefly). Only for the eye.
+    #[serde(default)]
+    pub follower: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -1116,6 +1120,9 @@ pub struct MapFile {
     pub grid: String,
     #[serde(default)]
     pub encounters: Option<String>,
+    /// How many times more often battles come at night (20:00 to 04:59). None: 1.3.
+    #[serde(default)]
+    pub night_encounters: Option<f64>,
     #[serde(default)]
     pub warps: Vec<Warp>,
     #[serde(default)]
@@ -1448,6 +1455,9 @@ pub struct ShopDef {
     /// The conditions of the items that wait for them.
     pub when: BTreeMap<String, Vec<String>>,
     pub greeting: String,
+    /// The share taken off what the party buys at dusk and at night (0.3: 70%). Selling is
+    /// not touched.
+    pub night_discount: f64,
 }
 
 impl ShopDef {
@@ -1470,6 +1480,8 @@ struct ShopFile {
     items: Vec<ShopEntry>,
     #[serde(default)]
     greeting: String,
+    #[serde(default)]
+    night_discount: f64,
 }
 
 #[derive(Deserialize)]
@@ -1507,6 +1519,7 @@ impl From<ShopFile> for ShopDef {
             keeper: f.keeper,
             items,
             when,
+            night_discount: f.night_discount,
             greeting: f.greeting,
         }
     }

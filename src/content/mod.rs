@@ -7,6 +7,7 @@
 pub mod anim;
 pub mod defs;
 pub mod formulas;
+pub mod nomads;
 pub mod overlay;
 pub mod script;
 
@@ -16,6 +17,7 @@ use crate::render::Art;
 pub use anim::Anim;
 pub use defs::*;
 pub use formulas::Formulas;
+pub use nomads::NomadsDef;
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -102,6 +104,8 @@ pub struct Content {
     /// The widest and the tallest object sprite in pixels, worked out on loading: how far
     /// an object can reach into view from a tile outside it.
     pub object_size: (usize, usize),
+    /// The travelling merchants, from `data/nomads.toml`, if there is one.
+    pub nomads: Option<NomadsDef>,
 }
 
 /// The maps' layout. When a map is redrawn so that old positions no longer mean the same
@@ -443,6 +447,10 @@ impl Content {
                         c.encounters.insert(t.id.clone(), t);
                     }
                 }
+                (_, "nomads.toml") => match toml::from_str::<NomadsDef>(text) {
+                    Ok(n) => c.nomads = Some(n),
+                    Err(e) => errors.push(format!("{path}: {e}")),
+                },
                 (_, "places.toml") => match toml::from_str::<BTreeMap<String, PlaceDef>>(text) {
                     Ok(p) => c.places = p,
                     Err(e) => errors.push(format!("{path}: {e}")),
@@ -732,6 +740,14 @@ impl Content {
             {
                 err(format!("map {id}: unknown place {p}"));
             }
+            if let Some(n) = m.def.night_encounters
+                && !(0.0..=4.0).contains(&n)
+            {
+                err(format!("map {id}: night_encounters must be from 0 to 4"));
+            }
+        }
+        if let Some(n) = &self.nomads {
+            n.validate(self, &mut err);
         }
         for (id, text) in &self.examine {
             if !self.tiles.iter().any(|t| &t.id == id) {
@@ -802,6 +818,17 @@ impl Content {
             }
         }
         for i in self.items.values() {
+            if let Some(f) = &i.follower {
+                if !sprite(f) {
+                    err(format!("item {}: no sprite {f} for its follower", i.id));
+                }
+                if i.slot.is_none() {
+                    err(format!(
+                        "item {}: a follower needs an item that is worn",
+                        i.id
+                    ));
+                }
+            }
             match i.kind {
                 ItemKind::Weapon | ItemKind::Armor => {
                     if i.slot.is_none() || i.class.is_none() {
@@ -1029,6 +1056,12 @@ impl Content {
                 if !seen.insert(i) {
                     err(format!("shop {}: {i} is listed twice", s.id));
                 }
+            }
+            if !(0.0..=0.9).contains(&s.night_discount) {
+                err(format!(
+                    "shop {}: night_discount must be from 0 to 0.9",
+                    s.id
+                ));
             }
             for (i, conds) in &s.when {
                 if conds.is_empty() {
