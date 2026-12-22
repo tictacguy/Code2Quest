@@ -5,6 +5,7 @@ use crate::content::{Content, EncounterTable, Gait, Layer, Lever, MapKind, Secre
 use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Warp target meaning "the up stairs of that generated floor".
 pub const AT_UP_STAIRS: (i32, i32) = (-1, -1);
@@ -114,6 +115,9 @@ pub struct Field {
     pub wide: bool,
     /// Trees sway and lose leaves (see `MapFile::wind`).
     pub wind: bool,
+    /// The cells of woods that grow low bushes instead of a tree (`Forest::low`): the bush in
+    /// front and the one behind, as places in `low`.
+    pub bushes: BTreeMap<(i32, i32), (usize, Option<usize>)>,
     /// The map's biome, for its scenery here and the battles fought on it.
     pub biome: Option<String>,
     /// The people a scene brought on or sent walking (`appear:`, `walk:`), until it ends:
@@ -167,6 +171,7 @@ impl Field {
             dark: m.def.dark,
             wide: m.def.wide,
             wind: false,
+            bushes: BTreeMap::new(),
             biome: m.def.biome.clone(),
             staged: Vec::new(),
             sets_on: Vec::new(),
@@ -174,6 +179,70 @@ impl Field {
         field.wind = m.def.wind.unwrap_or(field.open_sky());
         field.refresh(g, content);
         field
+    }
+
+    /// Which wood cells grow low bushes, and which ones (see `Forest::low`). One pass in
+    /// reading order: each takes the bush its place picks, or the next one along if that is
+    /// the bush of the cell on its left or the one above, so no two neighbours match.
+    fn grow_bushes(&self, content: &Content) -> BTreeMap<(i32, i32), (usize, Option<usize>)> {
+        let mut out = BTreeMap::new();
+        if !content.tiles.iter().any(|t| t.forest.as_ref().is_some_and(|f| !f.low.is_empty())) {
+            return out;
+        }
+        let m = content.map(&self.map_id);
+        let d = &m.def;
+        let day = content
+            .npcs
+            .values()
+            .flat_map(|n| &n.schedule)
+            .filter(|s| s.map == self.map_id && s.time == "day")
+            .map(|s| s.at);
+        let seen: BTreeSet<(i32, i32)> = d
+            .npcs
+            .iter()
+            .map(|p| p.at)
+            .chain(day)
+            .chain(d.signs.iter().map(|s| s.at))
+            .chain(d.chests.iter().map(|c| c.at))
+            .collect();
+        let lamp = |x: i32, y: i32| {
+            self.tile(x, y)
+                .is_some_and(|t| content.tile(t).glow.is_some())
+        };
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let Some(f) = self
+                    .tile(x, y)
+                    .and_then(|t| content.tile(t).forest.as_ref())
+                    .filter(|f| !f.low.is_empty())
+                else {
+                    continue;
+                };
+                let near = (1..=2).any(|dy| {
+                    (-1..=1).any(|dx| seen.contains(&(x + dx, y - dy)) || lamp(x + dx, y - dy))
+                });
+                if !near {
+                    continue;
+                }
+                let n = f.low.len();
+                let taken = [(x - 1, y), (x, y - 1)].map(|c| out.get(&c).map(|b: &(usize, _)| b.0));
+                let place = crate::rng::hash_str(&format!("{}:{x}:{y}", self.map_id));
+                let mut front = (place % n as u64) as usize;
+                for _ in 0..n {
+                    if !taken.contains(&Some(front)) {
+                        break;
+                    }
+                    front = (front + 1) % n;
+                }
+                let back = f.behind.as_ref().and_then(|b| {
+                    (1..n)
+                        .map(|k| (front + k) % n)
+                        .find(|&i| !b.skip.contains(&f.low[i]))
+                });
+                out.insert((x, y), (front, back));
+            }
+        }
+        out
     }
 
     /// Take the map's name and region again, after the language changed.
@@ -403,6 +472,7 @@ impl Field {
             }));
         }
         self.chests = chests;
+        self.bushes = self.grow_bushes(content);
     }
 
     /// Every animal drawn on the map walks off its cell, which shows the ground under it.
@@ -448,7 +518,16 @@ impl Field {
         let (cx, cy) = (x.clamp(0, self.width - 1), y.clamp(0, self.height - 1));
         let idx = self.tile(cx, cy)?;
         let d = content.tile(idx);
-        if d.layer == Layer::Ground {
+        let wood = |x: i32, y: i32| {
+            self.tile(x, y)
+                .is_none_or(|n| content.tile(n).forest.is_some())
+        };
+        // The ground shows between a wood's trees only at its edge, and there it is the
+        // ground around the wood, not the wood's own.
+        let edge = d.forest.is_some()
+            && (self.bushes.contains_key(&(cx, cy))
+                || !(wood(cx - 1, cy) && wood(cx + 1, cy) && wood(cx, cy - 1) && wood(cx, cy + 1)));
+        if d.layer == Layer::Ground && !edge {
             return Some(idx);
         }
         if let Some(id) = &d.ground {
@@ -463,6 +542,7 @@ impl Field {
                     }
                     if let Some(n) = self.tile(cx + dx, cy + dy)
                         && content.tile(n).layer == Layer::Ground
+                        && content.tile(n).forest.is_none()
                     {
                         match count.iter_mut().find(|c| c.0 == n) {
                             Some(c) => c.1 += 1,

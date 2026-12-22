@@ -805,6 +805,46 @@ impl EncounterTable {
     }
 }
 
+/// The trees of a wood (`TileDef::forest`), all numbers in pixels. Each tree stands on the
+/// middle of its cell's bottom edge, moved by `shift` on every other row and by its stray.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Forest {
+    /// The tree sprites; each cell gets one of them by its place.
+    pub trees: Vec<String>,
+    /// How far right the trees of the odd rows stand, so the rows do not line up.
+    #[serde(default)]
+    pub shift: i32,
+    /// How far a tree may stray from its place, across and down: from -x to x, -y to y.
+    #[serde(default)]
+    pub jitter: (i32, i32),
+    /// On the wood's north edge (the cell above is not wood), the range of the downward
+    /// stray instead of `jitter`'s, lowest first, so the edge does not read as a row.
+    #[serde(default)]
+    pub north_edge: Option<(i32, i32)>,
+    /// What stands instead of a tree on a cell with something to see one or two rows above
+    /// it, within a column either side (a lamp, a person's daytime place, a sign, a chest), so
+    /// the wood does not hide it: low bushes, one of these sprites in front, placed like the
+    /// trees but never reaching out of the cell's top. Two neighbours, across or down, never
+    /// get the same one. The ground under them is the ground around the wood. Empty: trees.
+    #[serde(default)]
+    pub low: Vec<String>,
+    /// A second bush behind the one in front, a different one.
+    #[serde(default)]
+    pub behind: Option<Behind>,
+}
+
+/// The bush behind the one in front on a cell of low bushes (`Forest::low`).
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Behind {
+    /// Where it stands from the one in front, in pixels: left and up are negative.
+    pub offset: (i32, i32),
+    /// Bushes of `low` never used behind.
+    #[serde(default)]
+    pub skip: Vec<String>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TileDef {
@@ -868,6 +908,10 @@ pub struct TileDef {
     /// them, as palms do). Only on maps with wind (`MapFile::wind`).
     #[serde(default)]
     pub leaves: Option<String>,
+    /// Ground: a wood. Every cell of this tile has a tree standing on it, so the trees stand
+    /// close and overlap and the ground shows only between them.
+    #[serde(default)]
+    pub forest: Option<Forest>,
     /// Structures: how pieces join their neighbours.
     #[serde(default)]
     pub autotile: Option<Autotile>,

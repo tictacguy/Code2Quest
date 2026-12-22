@@ -164,8 +164,9 @@ tall = true
 layer = "object"
 jitter = true
 
-# A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
-# lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
+# A dense wood: a tree on every cell, round crowns and pines mixed, standing close so they
+# overlap. It cannot be walked, and paths are cut through it. Its own ground shows only
+# between the trees inside it; at its edge the trees stand on the ground around it.
 [[tile]]
 id = "canopy"
 sprite = "canopy"
@@ -177,6 +178,7 @@ layer = "ground"
 priority = 7
 blend = true
 edge = "m"
+forest = { trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"], shift = 8, jitter = [3, 3], north_edge = [-1, 4], low = ["bush"] }
 
 [[tile]]
 id = "pine"
