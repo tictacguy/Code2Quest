@@ -8,9 +8,8 @@
              the same way seen from the king's hall: an arched mouth in the back wall over a dark
              chute, the ladder rolled up high in it; then let down to the floor.
   rune_plate_cold, rune_plate_lit
-             the twin plates of the archive: today's rune_plate with its runes put out, grey and
-             still; then the whole plate awake in sea-teal light, the runes as pale as the eye on
-             the black door, two frames that pulse.
+             the twin plates of the archive: a ring with the black door's lantern eye inside it,
+             cut in grey stone and still; then awake in sea-teal light, two frames that pulse.
 
 The floor, the wall face and the plate come from dungeon.sprite, so the pieces stay in step
 with the stones round them.
@@ -44,65 +43,72 @@ def put(g, x, y, k):
         g[y][x] = k
 
 
-X0, X1, Y0, Y1 = 2, 13, 5, 14          # the hatch's frame in the floor, the same shut and open
+# The hatch, seen from above: four planks, each a pixel off its neighbours at the ends, so the
+# lid is not a clean box. (first x, last x, top y, bottom y) of each plank.
+PLANKS = [(2, 4, 8, 13), (5, 7, 7, 13), (8, 10, 8, 14), (11, 13, 7, 13)]
+HINGES = (4, 11)                                                  # on the far edge
 
 
-def hatch_frame(g, lip=True):
-    for x in range(X0, X1 + 1):
-        put(g, x, Y0, 'K')
-        put(g, x, Y1, 'K')
-    for y in range(Y0, Y1 + 1):
-        put(g, X0, y, 'K')
-        put(g, X1, y, 'K')
-    if lip:
-        for x in range(X0 + 1, X1):
-            put(g, x, Y0 - 1, '1')                                # the stone lip behind it, in shade
+def lid(g, flip=False):
+    """The cells of the lid (or of the hole it covers), and the slit of shade round them."""
+    cells = set()
+    for x0, x1, y0, y1 in PLANKS:
+        for x in range(x0, x1 + 1):
+            for y in range(y0, y1 + 1):
+                cells.add((x, y))
+    if flip:                                                      # turned over on its hinges, lying behind
+        cells = {(x, 13 - y) for x, y in cells if 13 - y >= 1}
+    for x, y in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in cells:
+                put(g, x + dx, y + dy, 'K')
+    return cells
 
 
 def hatch_shut():
-    """Planks set flush in the floor, dull with dust, two iron bands, a ring pull: flat, so it
-    reads as part of the floor and not as a chest."""
+    """A hatch of old planks flush with the floor: a dark slit all round, worn boards a little out
+    of true, two hinges on the far edge and an iron ring. No sides, no shadow: it lies in the floor."""
     g = dungeon('dfloor', 'v0')
-    hatch_frame(g, lip=False)
-    for y in range(Y0 + 1, Y1):
-        for x in range(X0 + 1, X1):
-            p = (x - X0 - 1) % 3                                   # planks three wide: wood, wood, seam
-            g[y][x] = 'u' if p == 2 else 'z' if y == Y0 + 1 else 'U'
-    for y in (Y0 + 2, Y1 - 2):
-        for x in range(X0 + 1, X1):
-            g[y][x] = '2'
-        g[y][X0 + 2] = g[y][X1 - 2] = '3'                           # rivets
-    for x, y in ((7, 8), (8, 8), (6, 9), (9, 9), (7, 10), (8, 10)):
-        g[y][x] = '2'                                               # the ring, sunk in its groove
+    cells = lid(g)
+    for x, y in cells:
+        col = next(x - x0 for x0, x1, _, _ in PLANKS if x0 <= x <= x1)
+        g[y][x] = 'u' if col == 2 else 'U'
+    for x, y in ((3, 10), (6, 12), (9, 9), (12, 10)):
+        g[y][x] = 'z'                                               # worn spots
+    for hx in HINGES:                                               # strap hinges from the far edge
+        top = min(y for x, y in cells if x == hx)
+        g[top][hx], g[top + 1][hx], g[top][hx + 1] = '3', '2', '2'
+    g[11][7], g[11][8], g[12][7], g[12][8] = '3', '4', '2', '3'     # the ring, in its worn hollow
     return g
 
 
 def hatch_open():
-    """The lid stood up on its hinge, the hole black, the top of a rope ladder coming up out of it."""
+    """The same hatch open: the lid turned over on its hinges and lying behind, its underside up
+    (two battens and a brace); the hole black, the top two rungs of a rope ladder catching the
+    light before the dark takes them."""
     g = dungeon('dfloor', 'v0')
-    hatch_frame(g)
-    for y in range(Y0 + 1, Y1):
-        for x in range(X0 + 1, X1):
-            g[y][x] = 'K' if y > Y0 + 2 else '1'                     # the shaft's far wall, then dark
-    for x in range(X0 + 1, X1):
-        g[Y0 + 1][x] = '2'
-    lid = ['.KKKKKKKKKK.',                                            # the lid's underside, standing up
-           'KunUunUunUuK',
-           'K3333333333K',
-           'KUunUunUunUK',
-           'K3333333333K']
-    for dy, r in enumerate(lid):
-        for dx, k in enumerate(r):
-            if k != '.':
-                put(g, X0 + dx, Y0 - 5 + dy, k)
-    for y in range(Y0 + 1, Y1 + 1):                                  # the rails, hooked on the near rim
-        for x, k in ((5, 'e'), (10, 'z')):
-            g[y][x] = k if y < Y1 else 'E'
-    for y, k in ((Y0 + 3, '2'), (Y0 + 6, 'U'), (Y0 + 8, 'n')):       # rungs, fading into the dark
+    hole = lid(g)
+    for x, y in hole:
+        g[y][x] = 'K'
+    for x, y in hole:                                               # the far wall of the shaft, then black
+        if (x, y - 1) not in hole:
+            g[y][x] = '1'
+    under = lid(g, flip=True)
+    for x, y in under:
+        col = next(x - x0 for x0, x1, _, _ in PLANKS if x0 <= x <= x1)
+        g[y][x] = 'u' if col == 2 else 'U'
+    for x, y in under:
+        if y in (2, 5) or (y in (3, 4) and x in (9 - 2 * (y - 3), 8 - 2 * (y - 3))):
+            g[y][x] = 'z'                                           # battens and the brace
+    for hx in HINGES:
+        g[6][hx] = '3'                                              # hinges at the turn
+    for x, k in ((5, 'e'), (10, 'z')):                              # the ladder's rails, into the dark
+        for y, kk in ((7, k), (8, k), (9, 'z'), (10, 'z'), (11, 'u'), (12, 'u')):
+            if (x, y) in hole:
+                g[y][x] = kk
+    for y, k in ((8, 'n'), (10, 'U'), (12, 'u')):                   # three rungs, each dimmer
         for x in range(6, 10):
             g[y][x] = k
-    for x in (5, 10):
-        put(g, x, Y1 + 1, '4')                                       # iron hooks over the lip
     return g
 
 
@@ -139,40 +145,56 @@ def shaft(down):
     return g
 
 
-def plate_cold():
-    """Today's rune plate with its runes put out: grey stone, still."""
+# The plates' mark, on the 7x7 face inside the plate's rim: a ring, and inside it the lantern
+# eye of the black door, a small ring round a bright pupil. o: ring, e: eye, c: pupil.
+MARK = ['..ooo..',
+        '.o...o.',
+        'o..e..o',
+        'o.ece.o',
+        'o..e..o',
+        '.o...o.',
+        '..ooo..']
+
+
+def plate(keys, face='2', rim=None):
     g = dungeon('rune_plate', 'f0')
-    return [[{'t': '1', 'T': '1'}.get(k, k) for k in r] for r in g]
+    for y in range(4, 12):
+        for x in range(4, 12):
+            g[y][x] = rim if rim and (x == 4 or y == 4) else '3' if (x == 4 or y == 4) else face
+    for dy, r in enumerate(MARK):
+        for dx, k in enumerate(r):
+            if k != '.':
+                g[5 + dy][5 + dx] = keys[k]
+    return g
+
+
+def plate_cold():
+    """A shortcut plate asleep: the ring and the eye cut in grey stone, no light in them."""
+    return plate({'o': '1', 'e': '1', 'c': '3'})
 
 
 def plate_lit(step):
-    """The plate awake: its face in sea-teal light, the runes pale, light on the floor round it."""
-    g = dungeon('rune_plate', 'f1')
-    core = 'W' if step == 0 else 'C'
-    for y in range(4, 12):
-        for x in range(4, 12):
-            g[y][x] = {'2': 't', '3': 'T', 'T': 'C', 'C': core}.get(g[y][x], g[y][x])
-    for x in range(3, 13):
-        for y in (2, 13):
-            if g[y][x] in '23':
-                g[y][x] = '4' if step == 0 else '3'
-    return g
+    """The plate awake, in sea-teal light: f0 the ring and the eye lit, f1 a little brighter."""
+    if step == 0:
+        return plate({'o': 'T', 'e': 'T', 'c': 'C'}, face='t', rim='T')
+    return plate({'o': 'T', 'e': 'C', 'c': 'W'}, face='t', rim='C')
 
 
 def sprites():
     return [
         (OUT, sprite_text('hatch_shut', N, N, [('base', hatch_shut())],
-                          'The goblin king\'s hatch in the warren\'s floor, shut and stuck: planks, iron bands,\n'
-                          'a ring.')),
+                          'The goblin king\'s hatch, flush with the warren\'s floor, shut and stuck: worn planks,\n'
+                          'two hinges, a ring.')),
         (OUT, sprite_text('hatch_open', N, N, [('base', hatch_open())],
-                          'The same hatch open: the lid stood up on its hinge, the top of a rope ladder in the hole.')),
+                          'The same hatch open: the lid turned over behind it, a black hole, two rungs of a ladder.')),
         (OUT, sprite_text('rope_shaft', N, N, [('base', shaft(False))],
                           'The way up from the king\'s hall, on the wall face row: an arched mouth, the ladder rolled\n'
                           'up high in the chute.')),
         (OUT, sprite_text('rope_shaft_down', N, N, [('base', shaft(True))],
                           'The same shaft with the ladder let down to the floor.')),
         (OUT, sprite_text('rune_plate_cold', N, N, [('base', plate_cold())],
-                          'A shortcut plate before it wakes: rune_plate with its runes put out, grey and still.')),
+                          'A shortcut plate before it wakes: a ring and a lantern eye cut in grey stone, still.')),
         (OUT, sprite_text('rune_plate_lit', N, N, [(f'f{i}', plate_lit(i)) for i in range(2)],
-                          'The plate awake: sea-teal light, pale runes, f0 f1 pulse (glow).')),
+                          'The plate awake in sea-teal light; f0 f1 pulse, f1 a little brighter. No glow: the\n'
+                          'engine\'s light is warm.')),
     ]
