@@ -5,8 +5,11 @@
 //!
 //! Only the ground decides where the party can walk: `Content::walk_at`, the game's own rule,
 //! roofs and escarpments with it. No npc, chest or hour comes into it. The map is the one a new
-//! game finds: patches that hang on a flag or an hour are as they are at the start, and what an
-//! hour or a flag changes later is listed below, each with its reason.
+//! game finds. A patch that hangs on a flag (`flag:X` in its `when`) opens its cells in a second
+//! walk with that flag set: a thing reached only then is fine, as long as something in the data
+//! sets the flag (a scene, a dialogue, a reward, a battle, a lever, a trigger, a secret found).
+//! A flag nothing sets is reported. Patches on an hour stay as at the start, and what an hour
+//! changes later is listed below, each with its reason.
 //!
 //! What counts as reached is what the game lets the party do. A warp or a plate is stepped on:
 //! the party must stand on it. Anything else is used from the cell in front of it: a chest, a
@@ -21,7 +24,7 @@
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, parse_action};
 use code2quest::content::{Content, Node};
-use code2quest::field::Field;
+use code2quest::field::{Field, found_flag};
 use code2quest::game::{Character, GameState};
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -30,27 +33,13 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 /// One that no longer excuses anything fails the test, so whoever fixes a map removes it.
 type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 
-const EXCUSED: &Excused = &[
-    (
-        "archive_gate",
-        "warp to archive_1",
-        (8, 2),
-        "the black door stays sealed until the Archive is opened (flag archive_open)",
-    ),
-    (
-        "lighthouse_upstairs",
-        "warp to lighthouse_attic",
-        (5, 2),
-        "Grandpa's door is shut until it is found broken open, the morning after (flag massacre)",
-    ),
-    (
-        "warren",
-        "npc ilka",
-        (4, 4),
-        "Ilka is locked in her cell until she is freed; the party speaks to her through the \
+const EXCUSED: &Excused = &[(
+    "warren",
+    "npc ilka",
+    (4, 4),
+    "Ilka is locked in her cell until she is freed; the party speaks to her through the \
          sealed door, from the trigger at (4, 7)",
-    ),
-];
+)];
 
 /// How the party gets the use of a thing.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -118,6 +107,49 @@ fn all_actions(c: &Content) -> Vec<String> {
     out
 }
 
+/// Every flag something in the data sets: an action (`set:`, a battle won), a lever, a
+/// trigger that has played, a secret found.
+fn flags_set(c: &Content) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for a in all_actions(c) {
+        match parse_action(&a) {
+            Ok(Action::Set(f) | Action::SetFor(f, _)) => {
+                out.insert(f);
+            }
+            Ok(Action::Battle {
+                win_flag: Some(f), ..
+            }) => {
+                out.insert(f);
+            }
+            _ => {}
+        }
+    }
+    for (id, m) in &c.maps {
+        out.extend(m.def.levers.iter().map(|l| l.flag.clone()));
+        out.extend(
+            m.def
+                .triggers
+                .iter()
+                .map(|t| format!("trigger:{id}:{}", t.id)),
+        );
+        out.extend(m.def.secrets.iter().map(|s| found_flag(id, &s.id)));
+    }
+    out
+}
+
+/// The flags the patches of map `id` hang on.
+fn gates(c: &Content, id: &str) -> BTreeSet<String> {
+    let d = &c.map(id).def;
+    d.patches
+        .iter()
+        .map(|p| &p.when)
+        .chain(d.patch_sets.iter().map(|p| &p.when))
+        .flatten()
+        .filter_map(|w| w.strip_prefix("flag:"))
+        .map(str::to_string)
+        .collect()
+}
+
 /// Where the party can arrive on each map.
 fn arrivals(c: &Content) -> BTreeMap<String, Vec<Arrival>> {
     let mut out: BTreeMap<String, Vec<Arrival>> = BTreeMap::new();
@@ -156,24 +188,27 @@ fn arrivals(c: &Content) -> BTreeMap<String, Vec<Arrival>> {
     out
 }
 
-/// Everything on map `id` the party must get to, and how it gets the use of it.
-fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, Use> {
+/// Everything on map `id` the party must get to, how it gets the use of it, and the conditions
+/// it is there under (a warp's, a placed npc's): with a flag set, the thing only counts as
+/// reached if it is still there.
+fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, (Use, Vec<String>)> {
     let d = &c.map(id).def;
     let mut out = BTreeMap::new();
-    let mut add = |thing: String, at: (i32, i32), how: Use| {
-        out.entry(Target { thing, at }).or_insert(how);
+    let mut put = |thing: String, at: (i32, i32), how: Use, when: &[String]| {
+        out.entry(Target { thing, at })
+            .or_insert((how, when.to_vec()));
     };
     for w in &d.warps {
-        add(format!("warp to {}", w.to), w.at, Use::Step);
+        put(format!("warp to {}", w.to), w.at, Use::Step, &w.when);
     }
     for ch in &d.chests {
-        add(format!("chest {}", ch.id), ch.at, Use::Face);
+        put(format!("chest {}", ch.id), ch.at, Use::Face, &[]);
     }
     for s in &d.signs {
-        add("sign".into(), s.at, Use::Face);
+        put("sign".into(), s.at, Use::Face, &[]);
     }
     for l in &d.levers {
-        add(format!("lever {}", l.flag), l.at, Use::Face);
+        put(format!("lever {}", l.flag), l.at, Use::Face, &[]);
     }
     for y in 0..field.height {
         for x in 0..field.width {
@@ -192,13 +227,13 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, Use> {
             } else {
                 continue;
             };
-            add(tid.to_string(), (x, y), how);
+            put(tid.to_string(), (x, y), how, &[]);
         }
     }
     let talks = |npc: &str| c.npcs.get(npc).is_some_and(|n| !n.talk.is_empty());
     for p in &d.npcs {
         if talks(&p.npc) {
-            add(format!("npc {}", p.npc), p.at, Use::Talk);
+            put(format!("npc {}", p.npc), p.at, Use::Talk, &p.when);
         }
     }
     for (npc, n) in &c.npcs {
@@ -206,7 +241,7 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, Use> {
             continue;
         }
         for s in n.schedule.iter().filter(|s| s.map == id) {
-            add(format!("npc {npc} ({})", s.time), s.at, Use::Talk);
+            put(format!("npc {npc} ({})", s.time), s.at, Use::Talk, &[]);
         }
     }
     out
@@ -261,6 +296,7 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
     let g = GameState::new(1, hero, c);
     let arrivals = arrivals(c);
+    let set = flags_set(c);
     let mut found = Vec::new();
     for (id, m) in &c.maps {
         if m.def.generator.is_some() {
@@ -283,6 +319,7 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
         }
         let targets = targets(c, id, &field);
         let mut cut_off: BTreeMap<&Target, Vec<String>> = BTreeMap::new();
+        let mut starts = Vec::new();
         for (&at, by) in &by_cell {
             if field.tile(at.0, at.1).is_none() {
                 found.push(Found {
@@ -311,9 +348,10 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                     continue;
                 }
             }
+            starts.push(at);
             let seen = reach(c, &field, at);
-            for (t, &how) in &targets {
-                if !within_reach(c, &field, &seen, t.at, how) {
+            for (t, (how, _)) in &targets {
+                if !within_reach(c, &field, &seen, t.at, *how) {
                     cut_off
                         .entry(t)
                         .or_default()
@@ -321,12 +359,43 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                 }
             }
         }
+        // Walk again with each flag a patch hangs on: what that opens is reached once the
+        // flag is set, from every arrival, if it is still there then.
+        let mut opened: BTreeMap<&Target, Vec<String>> = BTreeMap::new();
+        for flag in gates(c, id) {
+            let mut gx = g.clone();
+            gx.flags.insert(flag.clone());
+            let fx = Field::enter(id, &gx, c);
+            let walks: Vec<_> = starts.iter().map(|&at| reach(c, &fx, at)).collect();
+            for t in cut_off.keys() {
+                let (how, when) = &targets[*t];
+                if gx.check_all(when, c)
+                    && walks
+                        .iter()
+                        .all(|seen| within_reach(c, &fx, seen, t.at, *how))
+                {
+                    opened.entry(t).or_default().push(flag.clone());
+                }
+            }
+        }
         for (t, from) in cut_off {
+            let flags = opened.get(t).cloned().unwrap_or_default();
+            if flags.iter().any(|f| set.contains(f)) {
+                continue;
+            }
+            let what = if flags.is_empty() {
+                format!("out of reach from {}", from.join("; "))
+            } else {
+                format!(
+                    "within reach only with flag {}, which nothing in the data sets",
+                    flags.join(" or ")
+                )
+            };
             found.push(Found {
                 map: id.clone(),
                 thing: t.thing.clone(),
                 at: t.at,
-                what: format!("out of reach from {}", from.join("; ")),
+                what,
             });
         }
     }
@@ -525,4 +594,84 @@ do = ["warp:reach_wet:5:1"]
     let (wrong, stale) = unexcused(out_of_reach(&c, excused), excused);
     assert!(on(wrong).is_empty());
     assert!(stale.is_empty(), "{stale:?}");
+}
+
+/// Two copies of a map whose east room is shut by a wall that a patch opens with a flag. One
+/// flag is set by a scene, the other by nothing at all. With the first the room counts as
+/// reached; with the second the check says so, and names the flag.
+#[test]
+fn a_flag_that_opens_a_way_counts_only_if_something_sets_it() {
+    let map = |id: &str, flag: &str| {
+        format!(
+            r##"
+id = "{id}"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#########
+#...#...#
+....#...#
+#...#...#
+#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+
+[[warps]]
+at = [0, 2]
+to = "{id}"
+pos = [1, 2]
+
+[[chests]]
+id = "{id}_chest"
+at = [7, 1]
+gold = 1
+
+[[patches]]
+at = [4, 2]
+tile = "floor_wood"
+when = ["flag:{flag}"]
+"##
+        )
+    };
+    let set = map("reach_gate_set", "reach_gate_open");
+    let unset = map("reach_gate_unset", "reach_gate_never");
+    let scene = r#"
+[[scene]]
+id = "reach_gate_scene"
+start = "a"
+
+[scene.nodes.a]
+say = [["The wall swings back."]]
+do = ["set:reach_gate_open"]
+"#;
+    let c = load_with(&[
+        ("data/maps/reach_gate_set.toml", &set),
+        ("data/maps/reach_gate_unset.toml", &unset),
+        ("data/scenes/reach_gate.toml", scene),
+    ]);
+    let found = out_of_reach(&c, &[]);
+    let on = |id: &str| {
+        found
+            .iter()
+            .filter(|f| f.map == id)
+            .map(|f| (f.thing.clone(), f.what.clone()))
+            .collect::<Vec<_>>()
+    };
+    assert!(
+        on("reach_gate_set").is_empty(),
+        "{:?}",
+        on("reach_gate_set")
+    );
+    assert_eq!(
+        on("reach_gate_unset"),
+        vec![(
+            "chest reach_gate_unset_chest".to_string(),
+            "within reach only with flag reach_gate_never, which nothing in the data sets"
+                .to_string(),
+        )],
+    );
 }
