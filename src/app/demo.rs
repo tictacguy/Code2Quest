@@ -53,6 +53,9 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
     g
 }
 
+/// The town the demo's village screens show.
+const VILLAGE: &str = "thornwick";
+
 fn first_map(ctx: &Ctx, kind: crate::content::MapKind) -> Option<String> {
     let mut maps: Vec<_> = ctx
         .content
@@ -60,7 +63,12 @@ fn first_map(ctx: &Ctx, kind: crate::content::MapKind) -> Option<String> {
         .values()
         .filter(|m| m.def.kind == kind)
         .collect();
-    // Generated floors first (dungeons), then, for a town, the one with the most people (the
+    // The village of the demo is Thornwick, while it is there: a bigger town with more people
+    // later in the game does not take its place.
+    if kind == crate::content::MapKind::Town && maps.iter().any(|m| m.def.id == VILLAGE) {
+        return Some(VILLAGE.to_string());
+    }
+    // Otherwise generated floors first (dungeons), then, for a town, the one with the most people (the
     // village is where people are, not the largest island), then the largest map.
     let people = |m: &crate::content::MapData| match kind {
         crate::content::MapKind::Town => m.def.npcs.len(),
