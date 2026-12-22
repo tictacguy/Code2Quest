@@ -16,6 +16,10 @@ import battlefield as bf
 from battlefield import H, W, depth, put, puffs, shadow, speck, tree, world, STONE, STONE_BIG, MUSHROOM, MUSHROOM_S
 from common import PNoise, bayer, fbm, grid, overlay, ramp_pick, sprite_text
 
+# The three story bosses are 128 tall and stand nearer than other enemies, their feet 18 rows
+# lower (156 against 138 on the battle screen): the trodden ground under them moves down with them.
+BOSS_DROP = 18
+
 OUT = 'assets/sprites/ui/scenes.sprite'
 SKY = '~'                      # stands for the sky until the sky is painted
 HZ = bf.HORIZON
@@ -160,14 +164,15 @@ def water_band(g, y0, y1, left, right, glint=0.05):
 # ---------- the meadow ----------
 
 def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, flowers=46,
-           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0):
+           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0, middle=112):
     """Grass in perspective with the trodden arena (and a path) of bare earth, pebbles,
-    footprints, tufts and flowers, as in the vale field."""
+    footprints, tufts and flowers, as in the vale field. The arena is round the screen row
+    `middle`, where the enemies stand (BOSS_DROP rows lower for a story boss)."""
     r = random.Random(seed)
 
     def bare(x, y):
         wx, wz = world(x, y)
-        ex, ez = world(W / 2, 112)
+        ex, ez = world(W / 2, middle)
         n = bf.PN_EDGE(wx * 0.6 + shape * 53, wz * 0.6 + shape * 17) - 0.5
         v = 1 - math.hypot((wx - ex) / 46, (wz - ez) / 30) + n * 0.9
         if path:
@@ -674,7 +679,7 @@ def shafts(g, keys='J', strength=0.22, seed=91, region=(0, HZ + 40)):
                     g[y][x] = keys
 
 
-def forest(night=False):
+def forest(night=False, middle=112):
     g = grid(W, H, 'g')
     # the depth of the wood: hazy trunks, then darker ones, under a canopy
     for y in range(0, HZ + 4):
@@ -687,7 +692,7 @@ def forest(night=False):
         trunk(g, r.randrange(W), 0, HZ + 4, r.randint(6, 9), keys='uUU', outline=None)
     puffs(g, [(x, r.uniform(-4, 10), r.uniform(14, 24)) for x in range(-10, W + 20, 26)], 93, dark=0.1, keys='JjIig', outline='m')
     puffs(g, [(x, r.uniform(16, 26), r.uniform(8, 12)) for x in range(0, W, 34)], 94, dark=0.2, keys='jIiig')
-    meadow(g, grass=('Ij', 'iIIj', 'giIi'), flower_keys='WLW', flowers=20, shape=7, tufts=1400)
+    meadow(g, grass=('Ij', 'iIIj', 'giIi'), flower_keys='WLW', flowers=20, shape=7, tufts=1400, middle=middle)
     # leaf litter on the floor
     for _ in range(900):
         x, y = r.randrange(W), r.randrange(HZ + 4, H)
@@ -722,7 +727,7 @@ def forest(night=False):
 
 def rootmother():
     """The heart of the hollow by night: huge roots arching out of the dark, fireflies, a glow."""
-    g = forest()
+    g = forest(middle=112 + BOSS_DROP)
     relight(g, NIGHT)
     relight(g, {'Q': 'b', 't': 'b', 'V': 'Q', 'J': 'I'})
     # roots: thick curves out of the dark, coming from the sides and the back
@@ -918,7 +923,7 @@ def archive(warden=False):
         arch(g, 192, 18, 44, WALL - 8, fill=glass, frame='4')
     # the floor: flags, worn round the middle
     def worn(wx, wz, x, y):
-        ex, ez = world(W / 2, 114)
+        ex, ez = world(W / 2, 114 + (BOSS_DROP if warden else 0))
         d = math.hypot((wx - ex) / 40, (wz - ez) / 26)
         if warden:
             if abs(d - 0.85) < 0.05 + depth(y) * 0.02:
@@ -1027,7 +1032,7 @@ def warren(king=False):
             put(g, x, y, ['.u.', 'uOu', 'OLO', 'uOu'])
             glow(g, x + 1, y + 2, 30, strength=0.4)
     def trodden(wx, wz, x, y):
-        ex, ez = world(W / 2, 114)
+        ex, ez = world(W / 2, 114 + (BOSS_DROP if king else 0))
         d = math.hypot((wx - ex) / 44, (wz - ez) / 28) + (bf.PN_EDGE(wx, wz) - 0.5) * 0.4
         if d < 0.9:
             return 'u' if speck(x // 2, y // 2, 114) < 0.015 else 'z'
