@@ -13,3 +13,13 @@ greeting = "Acciaio, cuoio e legno, tutto lavoro onesto. Occhio all'incudine."
 id = "quill_wares"
 name = "Merci ambulanti di Quill"
 greeting = "Merce fine per coraggiosi un po' sciocchi, e lo dico con affetto. Qui tutto ha fatto molta strada."
+
+[[shop]]
+id = "saffa"
+name = "La bisaccia di Saffa"
+greeting = "Amuleti contro quello che c'è là fuori. Guarda, senza fretta. La capra non ne ha."
+
+[[shop]]
+id = "ilvo"
+name = "La fucina al fuoco di Ilvo"
+greeting = "Prendi un ceppo! Lame con dentro un po' di tempo, e brodo per dopo."

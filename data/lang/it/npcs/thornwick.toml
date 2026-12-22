@@ -501,6 +501,10 @@ say = [
   ],
 ]
 
+[npc.nodes.turnip]
+say = [["È una rapa? Perché fischia? Falla fischiare ancora! Ancora!"]]
+
+
 [[npc]]
 id = "rook"
 name = "Rook"
@@ -989,6 +993,10 @@ say = [
   ],
 ]
 
+[npc.nodes.turnip]
+say = [["C'è qualcosa nella tua sacca che fischia? Tre note, sempre quelle. Be', può dormire nella stalla. Un letto costa dodici monete d'oro, brodo compreso."]]
+
+
 [[npc]]
 id = "pell"
 name = "Pell"
@@ -1092,6 +1100,14 @@ say = [
     "Dammela, piano, piano, ci sono delle bottiglie dentro.",
   ],
 ]
+
+[npc.nodes.turnip]
+say = [["Un momento. Quella rapa sta fischiando? Dove l'hai trovata? No, non dirmelo. Io vendo verdure che stanno zitte."]]
+choices = [
+  { text = "Fammi vedere la merce." },
+  { text = "Arrivederci." },
+]
+
 
 [[npc]]
 id = "brannock"

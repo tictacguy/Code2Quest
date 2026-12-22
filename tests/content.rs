@@ -1833,3 +1833,54 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(holds(&g, "quest:fallen_crate=done"));
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
 }
+
+// --- The Vale's travelling merchants -----------------------------------------------------------
+
+/// The items in data/items/nomads.toml, read from the file itself.
+fn nomad_items() -> BTreeSet<String> {
+    let f: toml::Value = toml::from_str(include_str!("../data/items/nomads.toml")).unwrap();
+    f["item"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| i["id"].as_str().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn the_nomads_sell_what_no_one_else_does() {
+    let c = content();
+    let ours = nomad_items();
+    assert_eq!(ours.len(), 16, "{ours:?}");
+    let mut sold = BTreeSet::new();
+    for s in c.shops.values() {
+        let nomad = s.id == "saffa" || s.id == "ilvo";
+        for i in &s.items {
+            if nomad {
+                assert!(ours.contains(i), "{} sells {i}, which is not one of theirs", s.id);
+                sold.insert(i.clone());
+            } else {
+                assert!(!ours.contains(i), "{} sells the nomads' {i}", s.id);
+            }
+        }
+    }
+    assert_eq!(sold, ours, "every nomad item is on sale in one of the two packs");
+}
+
+#[test]
+fn the_nomads_strongest_pieces_wait_for_level_nine() {
+    let c = content();
+    for (shop, item) in [("saffa", "ninefold_knot"), ("ilvo", "squallbrand")] {
+        let s = &c.shops[shop];
+        assert_eq!(
+            s.when.get(item).map(Vec::as_slice),
+            Some(&["level:9".to_string()][..]),
+            "{shop}: {item}"
+        );
+        assert!(c.items[item].price >= 1500, "{item} is dear");
+    }
+    // Everything else is on sale from the first visit.
+    for shop in ["saffa", "ilvo"] {
+        assert_eq!(c.shops[shop].when.len(), 1, "{shop}");
+    }
+}
