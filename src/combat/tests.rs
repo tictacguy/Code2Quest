@@ -611,7 +611,7 @@ fn a_killing_blow_leaves_a_boss_with_a_form_to_come_at_1_hp_and_it_changes() {
     b.units[1].statuses.insert(Status::Poison, 3);
     b.units[1].stages.insert(BuffStat::Defense, (-1, 3));
     let mut ev = Vec::new();
-    b.deal(1, 10_000, false, false, false, &mut ev);
+    b.deal(1, 10_000, false, false, false, &mut ev, &content);
     assert_eq!(b.units[1].hp, 1);
     assert!(b.units[1].alive());
     assert!(!ev.iter().any(|e| matches!(e, Ev::Down { .. })), "{ev:?}");
@@ -642,7 +642,7 @@ fn a_killing_blow_leaves_a_boss_with_a_form_to_come_at_1_hp_and_it_changes() {
     assert_eq!(u.actions_this_round(), 2);
     // In its last form a killing blow kills.
     let mut ev = Vec::new();
-    b.deal(1, 10_000, false, false, false, &mut ev);
+    b.deal(1, 10_000, false, false, false, &mut ev, &content);
     assert_eq!(b.units[1].hp, 0);
     assert!(ev.contains(&Ev::Down { target: 1 }));
 }
@@ -670,12 +670,25 @@ fn a_boss_changes_in_the_round_it_falls_below_the_mark() {
 }
 
 #[test]
+fn a_guard_takes_the_share_of_a_blow_the_formulas_say() {
+    let (mut content, _) = fixture();
+    for (mult, lost) in [(0.5, 50), (0.2, 20)] {
+        content.formulas.defend_mult = mult;
+        let mut b = boss_with(&content, Vec::new());
+        b.units[1].defending = true;
+        let hp = b.units[1].hp;
+        b.deal(1, 100, false, false, false, &mut Vec::new(), &content);
+        assert_eq!(hp - b.units[1].hp, lost, "defend_mult {mult}");
+    }
+}
+
+#[test]
 fn a_blow_past_two_marks_brings_one_form_at_a_time() {
     let (content, _) = fixture();
     let mut b = boss_with(&content, vec![form(0.5), form(0.25)]);
     let mut ev = Vec::new();
     // From 400 to 50: below both 200 and 100.
-    b.deal(1, 350, false, false, false, &mut ev);
+    b.deal(1, 350, false, false, false, &mut ev, &content);
     b.change_forms(&mut ev);
     assert_eq!(changes(&ev), vec![(1, 1)]);
     assert_eq!(b.units[1].sprite, "blob_0.5");
