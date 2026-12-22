@@ -9,7 +9,7 @@ stone for the forge.
     sideboard      16x24  a low cupboard with plates on its rack; open, the doors wide, jars and bread
     blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
-  the Warmwell     bath_bench, bath_bench_side_l + bath_bench_side_r (in profile), wash_basin, cubbies
+  the Warmwell     bath_bench, bath_bench_side_l/_r_top over _bottom (in profile, two cells), wash_basin, cubbies
   benches          bench_side_l + bench_side_r: the wooden bench in profile, for the side of a table
   the forge        forge_hearth (16x48, its hood rising through the two wall rows to the ceiling, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
@@ -253,25 +253,32 @@ def bench_side(facing, mat):
     return ink(g)
 
 
-def bath_bench_side(facing):
-    """A marble bench in profile, seen from above, one to a cell: a pale strip of seat with a
-    lit edge, a step of shadow on its right, its near end and a marble foot under each end. No
-    back: `facing` ('r' east, 'l' west) only raises a thin lip along the far edge, so the bath
-    shows which way the sitter looks."""
+def bath_bench_side(facing, part):
+    """A marble bench in profile, two cells long, seen from above: `part` 'top' or 'bottom', one
+    over the other, make one continuous seat. A pale strip with a lit edge down its whole west
+    side and one shaded side, unbroken; feet only at the two ends, the far pair showing past
+    the seat's sides, the near pair under its near end. `facing` ('r' east, 'l' west) raises a
+    thin lip along the far edge, so the bath shows which way the sitter looks."""
     g = grid(16, 16)
     x0, x1 = 4, 11
-    rect(g, x0, 1, x1 - 1, 10, '5')                                   # the seat from above
-    rect(g, x0, 1, x0, 10, 'W')                                       # the lit west edge
-    rect(g, x0, 1, x1 - 1, 1, 'W')                                    # and the north end
-    rect(g, x1, 2, x1, 12, '3')                                       # its east side, in shade
+    y0 = 2 if part == 'top' else 0
+    y1 = 15 if part == 'top' else 10
+    rect(g, x0, y0, x1 - 1, y1, '5')                                  # the seat from above
+    rect(g, x0, y0, x0, y1, 'W')                                      # the lit west edge
+    rect(g, x1, y0 + (1 if part == 'top' else 0), x1, y1 + (0 if part == 'top' else 2), '3')   # the side in shade
     lip = x0 + 1 if facing == 'r' else x1 - 1
-    rect(g, lip, 2, lip, 10, '4')                                     # the raised far edge
-    rect(g, x0, 11, x1 - 1, 12, '4')                                  # the near end, thick
-    for fx in (x0, x1 - 1):                                           # a foot under each end
-        rect(g, fx, 13, fx + 1, 15, '3')
-        put(g, fx + 1, 15, '2')
-    rect(g, x0 + 2, 13, x1 - 2, 13, '2')                              # the shadow under the seat
-    return ink(g)
+    rect(g, lip, y0 + (1 if part == 'top' else 0), lip, y1, '4')      # the raised far edge
+    if part == 'top':
+        rect(g, x0, y0, x1 - 1, y0, 'W')                              # the far end, lit
+        for fx in (x0 - 1, x1 + 1):                                   # the far feet, past the sides
+            rect(g, fx, y0 + 2, fx, y0 + 4, '3' if fx < x0 else '2')
+    else:
+        rect(g, x0, 11, x1 - 1, 12, '4')                              # the near end, thick
+        for fx in (x0, x1 - 1):                                       # the near feet
+            rect(g, fx, 13, fx + 1, 15, '3')
+            put(g, fx + 1, 15, '2')
+        rect(g, x0 + 2, 13, x1 - 2, 13, '2')                          # the shadow under the seat
+    return ink(g)                       # the seat runs off the cell at the join, so no outline crosses it
 
 
 def wash_basin():
@@ -1255,8 +1262,10 @@ def sprites():
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
-        (OUT, sprite_text('bath_bench_side_l', 16, 16, one(bath_bench_side('l')))),
-        (OUT, sprite_text('bath_bench_side_r', 16, 16, one(bath_bench_side('r')))),
+        (OUT, sprite_text('bath_bench_side_l_top', 16, 16, one(bath_bench_side('l', 'top')))),
+        (OUT, sprite_text('bath_bench_side_l_bottom', 16, 16, one(bath_bench_side('l', 'bottom')))),
+        (OUT, sprite_text('bath_bench_side_r_top', 16, 16, one(bath_bench_side('r', 'top')))),
+        (OUT, sprite_text('bath_bench_side_r_bottom', 16, 16, one(bath_bench_side('r', 'bottom')))),
         (OUT, sprite_text('bench_side_l', 16, 16, one(bench_side('l', 'wood')))),
         (OUT, sprite_text('bench_side_r', 16, 16, one(bench_side('r', 'wood')))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),

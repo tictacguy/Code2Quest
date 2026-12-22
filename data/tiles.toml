@@ -3624,8 +3624,8 @@ color = "stone-4"
 layer = "object"
 
 [[tile]]
-id = "bath_bench_side_l"
-sprite = "bath_bench_side_l"
+id = "bath_bench_side_l_top"
+sprite = "bath_bench_side_l_top"
 walk = false
 encounter = 0.0
 glyph = "n"
@@ -3633,8 +3633,26 @@ color = "stone-4"
 layer = "object"
 
 [[tile]]
-id = "bath_bench_side_r"
-sprite = "bath_bench_side_r"
+id = "bath_bench_side_l_bottom"
+sprite = "bath_bench_side_l_bottom"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bath_bench_side_r_top"
+sprite = "bath_bench_side_r_top"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bath_bench_side_r_bottom"
+sprite = "bath_bench_side_r_bottom"
 walk = false
 encounter = 0.0
 glyph = "n"
