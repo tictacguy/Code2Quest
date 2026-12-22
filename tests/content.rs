@@ -1940,16 +1940,25 @@ const DUNGEON_WALLS: [Dungeon; 2] = [
         size: 2,
         runes: &["ignis", "aqua", "vita", "ventus", "terra"],
         kit: &[("herb", 6), ("tonic", 2)],
-        legs: &[Leg {
-            map: "warren",
-            from: Some((14, 19)),
-            stops: &[
-                Stop::Go((4, 7)),
-                Stop::Join("ilka"),
-                Stop::Chests,
-                Stop::Go((14, 6)),
-            ],
-        }],
+        // The high tunnels: Ilka's cell, their chests, the stairs down. Then Skarrow's hall,
+        // whose chests all lie past the king, across the passage he holds.
+        legs: &[
+            Leg {
+                map: "warren",
+                from: Some((14, 19)),
+                stops: &[
+                    Stop::Go((6, 12)),
+                    Stop::Join("ilka"),
+                    Stop::Chests,
+                    Stop::Go((20, 1)),
+                ],
+            },
+            Leg {
+                map: "warren_hall",
+                from: Some((6, 18)),
+                stops: &[Stop::Go((15, 10))],
+            },
+        ],
         boss: &["mudscrap_king", "mudscrap", "mudscrap"],
         farm_zone: "hills",
         door: (80, 148),
