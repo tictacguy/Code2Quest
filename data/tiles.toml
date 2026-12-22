@@ -4086,6 +4086,191 @@ color = "tan"
 layer = "object"
 wall_shadow = true
 
+# More pieces in depth: low cabinets and lying kegs for the side walls, a long chest for the
+# low front wall, sacks and a basket to group in corners; the forge's walls in
+# stone, the same set as the tavern's, and its tools hung on the wall.
+
+[[tile]]
+id = "wall_forge_top"
+sprite = "wall_forge_top"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge"
+sprite = "wall_forge"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_side_l"
+sprite = "wall_forge_side_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_side_r"
+sprite = "wall_forge_side_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_bottom"
+sprite = "wall_forge_bottom"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_corner_l"
+sprite = "wall_forge_corner_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_forge_corner_r"
+sprite = "wall_forge_corner_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "wall_tongs"
+sprite = "wall_tongs"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_weapons"
+sprite = "wall_weapons"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "side_shelf_l"
+sprite = "side_shelf_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+alt = ["side_shelf_l_b"]
+wall_shadow = true
+
+[[tile]]
+id = "side_shelf_r"
+sprite = "side_shelf_r"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+layer = "object"
+alt = ["side_shelf_r_b"]
+wall_shadow = true
+
+[[tile]]
+id = "keg_side_l"
+sprite = "keg_side_l"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "keg_side_r"
+sprite = "keg_side_r"
+walk = false
+encounter = 0.0
+glyph = "0"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_l"
+sprite = "long_chest_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "long_chest_r"
+sprite = "long_chest_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "sacks"
+sprite = "sacks"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "basket"
+sprite = "basket"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
 [anim.rune_stone_a]
 night = ["n0", "n1"]
 night_ticks = [40, 20]

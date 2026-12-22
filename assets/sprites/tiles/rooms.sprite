@@ -1376,18 +1376,18 @@ frame base
 ...mSnnnnnnnm...
 ...mnnnnnnnnm...
 ....mUUUUUUm....
-....mUmmumum....
-....mUmmumum....
-....mUmmumum....
-....mUmmumum....
-....mUmmumum....
-....mUmmumum....
-....mUUUUUUm....
-....mUmmumum....
-...mUm.mummum...
-...mUm.mummum...
-...mUm.mummum...
-...mUm.mummum...
+.....mmmmmm.....
+....U...u..U....
+....U...u..U....
+....U...u..U....
+....U...u..U....
+....U...u..U....
+....UnnnUUUU....
+....U...u..U....
+...U....u...U...
+...U....u...U...
+...U....u...U...
+...u....u...u...
 
 sprite stool_low
 size 16 16
@@ -1673,3 +1673,669 @@ m44KoOOOOOOoK33m
 m22KyooooooyK22m
 m44KyyyyyyyyK33m
 m44KKKKKKKKKK33m
+
+sprite side_shelf_l
+size 16 24
+frame base
+................
+................
+................
+....mm..........
+...mxxm.........
+.mmNNNNmmmmm....
+mUnNqNNnnnnnm...
+mUnMMMMnnnnnm...
+mUnnnnnnnnnnm...
+mUnnnnnnnnnnm...
+mUnnGGGGnnnnm...
+mUnnGGGWnnnnm...
+mUnnrrrrnnnnm...
+mUnnrrrWnnnnm...
+mUnnnLLYnnnnm...
+mUnnnYYynnnnm...
+mUSSSSSSSSnnm...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+.mmmmmmmmmmm....
+
+sprite side_shelf_l_b
+size 16 24
+frame base
+................
+........m.......
+.......mOm......
+.......mLm......
+..mmmmmmWm......
+.mWWWWwmWmmm....
+mUwwwwxnYnnnm...
+mURRRRrnnnnnm...
+mUrrrrrnnnnnm...
+mUnnnnnnnnnnm...
+mUnyYYynnnnnm...
+mUnWWWynnnnnm...
+mUnyWWynnnnnm...
+mUnnyynnnnnnm...
+mUnnnnnnnnnnm...
+mUnnnnnnnnnnm...
+mUSSSSSSSSnnm...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+mUUUUUUUUUuum...
+.mmmmmmmmmmm....
+
+sprite side_shelf_r
+size 16 24
+frame base
+................
+................
+................
+..........mm....
+.........mxxm...
+....mmmmmNNNNmm.
+...mnnnnnNNqNnUm
+...mnnnnnMMMMnUm
+...mnnnnnnnnnnUm
+...mnnnnnnnnnnUm
+...mnnnnGGGGnnUm
+...mnnnnWGGGnnUm
+...mnnnnrrrrnnUm
+...mnnnnWrrrnnUm
+...mnnnnYLLnnnUm
+...mnnnnyYYnnnUm
+...mnnSSSSSSSSUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+....mmmmmmmmmmm.
+
+sprite side_shelf_r_b
+size 16 24
+frame base
+................
+.......m........
+......mOm.......
+......mLm.......
+......mWmmmmmm..
+....mmmWmwWWWWm.
+...mnnnYnxwwwwUm
+...mnnnnnrRRRRUm
+...mnnnnnrrrrrUm
+...mnnnnnnnnnnUm
+...mnnnnnyYYynUm
+...mnnnnnyWWWnUm
+...mnnnnnyWWynUm
+...mnnnnnnyynnUm
+...mnnnnnnnnnnUm
+...mnnnnnnnnnnUm
+...mnnSSSSSSSSUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+...muuUUUUUUUUUm
+....mmmmmmmmmmm.
+
+sprite keg_side_l
+size 16 16
+frame base
+................
+................
+....mmmmm...mm..
+..mmnnnnnmmmZXm.
+.mn3nnnnn3nmZXm.
+mnn3nnnnn3nZZXXm
+mUU3UUUUU3UZZXXm
+mUU2UUUUU2UZZXYm
+mUU2UUUUU2UZZXym
+mUU2UUUUU2UZZXXm
+.mu2uuuuu2umZXm.
+..mmuuuuummmZXm.
+.mUUmmmmUUmmmm..
+muuuuuuuuuuum...
+.mUUmmmmUUmm....
+.mUUm..mUUm.....
+
+sprite keg_side_r
+size 16 16
+frame base
+................
+................
+..mm...mmmmm....
+.mXZmmmnnnnnmm..
+.mXZmn3nnnnn3nm.
+mXXZZn3nnnnn3nnm
+mXXZZU3UUUUU3UUm
+mYXZZU2UUUUU2UUm
+myXZZU2UUUUU2UUm
+mXXZZU2UUUUU2UUm
+.mXZmu2uuuuu2um.
+.mXZmmmuuuuumm..
+..mmmmUUmmmmUUm.
+...muuuuuuuuuuum
+....mmUUmmmmUUm.
+.....mUUm..mUUm.
+
+sprite long_chest_l
+size 16 16
+frame base
+................
+................
+................
+.mmmmmmmmmmmmmmm
+mnnn3nnnnnn3nnnn
+mnnn3nnnnnn3nnnn
+mnnn3nnnnnn3nnnn
+mnnn3nnnnnn3nnnn
+mSSS3SSSSSS3SSnn
+mUUU2UUUUUU2UUYY
+mUUU2UUUUUU2UUYy
+mUUU2UUUUUU2UUUU
+mUUU2UUUUUU2UUUU
+mUUU2UUUUUU2UUUU
+mUUU2UUUUUU2UUUU
+.muummmmmmmmmmmm
+
+sprite long_chest_r
+size 16 16
+frame base
+................
+................
+................
+mmmmmmmmmmmmmmm.
+nnnn3nnnnn3nnuum
+nnnn3nnnnn3nnuum
+nnnn3nnnnn3nnuum
+nnnn3nnnnn3nnuum
+SSSS3SSSSS3SSuum
+YUUU2UUUUU2UUuum
+yUUU2UUUUU2UUuum
+UUUU2UUUUU2UUuum
+UUUU2UUUUU2UUuum
+UUUU2UUUUU2UUuum
+UUUU2UUUUU2UUuum
+mmmmmmmmmmmmuum.
+
+sprite sacks
+size 16 16
+frame base
+................
+....mm..........
+...mZXm.........
+...myym..mm.....
+...mXXXmmZXm....
+..mZXXXzmyym....
+.mZZXXXzzXXXm...
+mZZZXXXzZXXXzm..
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+mZZZXXXZZXXXzzm.
+.mmffmffmmmmmm..
+
+sprite basket
+size 16 16
+frame base
+................
+................
+................
+........mmm.....
+.......mZZZm....
+....mmmZXXXZm...
+...moRmzzzzzm...
+..mmRoRRrRrRmm..
+.mYYYRrYYYRrYYm.
+..mYnnYnnYnnYm..
+..mnnYnnYnnYnm..
+..mnYnnYnnYnnm..
+...myyYyyYyym...
+...myYyyYyyYm...
+...mYyyYyyYym...
+....mmmmmmmm....
+
+sprite wall_forge_top
+size 16 16
+frame l
+mnUmmmmmmmmmmmmm
+mnUm1m1m1m1m1m1m
+mnU1121113111211
+mnU13132223121mm
+mnU31122221mmmmm
+mnU13132213mmmmm
+mnU113111211m211
+mnU1312m2mm12121
+mnU3111mmm121113
+mnU1312mmm212131
+mnU1131112112233
+mnU123313121mm23
+mnU3331321221123
+mnU1233323221223
+mnU3223322223334
+mnU2322222344443
+frame c
+mmmmmmmmmmmmmmmm
+1m1m1m1m1m1m1m1m
+mm11121113111211
+mm213132223121mm
+mm131122221mmmmm
+mm213132213mmmmm
+121113111211m211
+3131312m2mm12121
+1113111mmm121113
+2231312mmm212131
+2311131112112233
+223123313121mm23
+1133331321221123
+3231233323221223
+3333223322223334
+3322322222344443
+frame r
+mmmmmmmmmmmmmUum
+1m1m1m1m1m1m1Uum
+mm11121113111Uum
+mm21313222312Uum
+mm131122221mmUum
+mm213132213mmUum
+121113111211mUum
+3131312m2mm12Uum
+1113111mmm121Uum
+2231312mmm212Uum
+2311131112112Uum
+223123313121mUum
+1133331321221Uum
+3231233323221Uum
+3333223322223Uum
+3322322222344Uum
+
+sprite wall_forge
+size 16 16
+frame l
+mnU2222122344433
+mnU3322212334433
+mnU2233333332222
+mnU2333444212111
+mnU2334444321111
+mnU3333444321111
+mnU2333323212222
+mnU3432212222222
+mnU4332211222233
+mnU3333112222333
+mnU3322222222233
+mnU4444444444444
+mnU3333313333333
+mnU3333313333333
+mnU2122222221222
+mnU1111111111111
+frame c
+3222222122344433
+2223322212334433
+2222233333332222
+1122333444212111
+1122334444321111
+1123333444321111
+2232333323212222
+2233432212222222
+3434332211222233
+3333333112222333
+3343322222222233
+4444444444444444
+1333333313333333
+1333333313333333
+2222122222221222
+1111111111111111
+frame r
+3222222122344Uum
+2223322212334Uum
+2222233333332Uum
+1122333444212Uum
+1122334444321Uum
+1123333444321Uum
+2232333323212Uum
+2233432212222Uum
+3434332211222Uum
+3333333112222Uum
+3343322222222Uum
+4444444444444Uum
+1333333313333Uum
+1333333313333Uum
+2222122222221Uum
+1111111111111Uum
+
+sprite wall_forge_side_l
+size 16 16
+frame l
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm53333m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54343m
+KKKKKKKKKm54433m
+KKKKKKKKKm53333m
+KKKKKKKKKm54343m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+frame c
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm53333m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54343m
+KKKKKKKKKm54433m
+KKKKKKKKKm53333m
+KKKKKKKKKm54343m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+frame r
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm53333m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54443m
+KKKKKKKKKm54343m
+KKKKKKKKKm54433m
+KKKKKKKKKm53333m
+KKKKKKKKKm54343m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+KKKKKKKKKm53443m
+
+sprite wall_forge_side_r
+size 16 16
+frame l
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54543mKKKKKKKKK
+m55443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54543mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+frame c
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54543mKKKKKKKKK
+m55443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54543mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+frame r
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54443mKKKKKKKKK
+m54543mKKKKKKKKK
+m55443mKKKKKKKKK
+m55553mKKKKKKKKK
+m54543mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+m54453mKKKKKKKKK
+
+sprite wall_forge_bottom
+size 16 16
+frame l
+Kmmmmmmmmmmmmmmm
+m555555555555555
+m444444443444433
+m443344444444433
+m343443444444444
+m444444244444444
+m333333233333333
+m333333233333333
+m222222222222222
+m442444444424444
+m332333333323333
+m222222222222222
+Kmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+mmmmmmmmmmmmmmmm
+5555555555555555
+4444444443444433
+4443344444444433
+3343443444444444
+4444444244444444
+3333333233333333
+3333333233333333
+2222222222222222
+4442444444424444
+3332333333323333
+2222222222222222
+mmmmmmmmmmmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+mmmmmmmmmmmmmmmK
+555555555555555m
+444444444344443m
+444334444444443m
+334344344444444m
+444444424444444m
+333333323333333m
+333333323333333m
+222222222222222m
+444244444442444m
+333233333332333m
+222222222222222m
+mmmmmmmmmmmmmmmK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+sprite wall_forge_corner_l
+size 16 16
+frame l
+KKKKKKKKKm54443m
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm444444
+KKKKKKKKKm333333
+KKKKKKKKKm333333
+KKKKKKKKKm222222
+KKKKKKKKKm424444
+KKKKKKKKKm323333
+KKKKKKKKKm222222
+KKKKKKKKKKmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+KKKKKKKKKm54443m
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm444444
+KKKKKKKKKm333333
+KKKKKKKKKm333333
+KKKKKKKKKm222222
+KKKKKKKKKm424444
+KKKKKKKKKm323333
+KKKKKKKKKm222222
+KKKKKKKKKKmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+KKKKKKKKKm54443m
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm544433
+KKKKKKKKKm444444
+KKKKKKKKKm333333
+KKKKKKKKKm333333
+KKKKKKKKKm222222
+KKKKKKKKKm424444
+KKKKKKKKKm323333
+KKKKKKKKKm222222
+KKKKKKKKKKmmmmmm
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+sprite wall_forge_corner_r
+size 16 16
+frame l
+m54443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+444444mKKKKKKKKK
+333333mKKKKKKKKK
+333333mKKKKKKKKK
+222222mKKKKKKKKK
+444424mKKKKKKKKK
+333323mKKKKKKKKK
+222222mKKKKKKKKK
+mmmmmmKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame c
+m54443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+444444mKKKKKKKKK
+333333mKKKKKKKKK
+333333mKKKKKKKKK
+222222mKKKKKKKKK
+444424mKKKKKKKKK
+333323mKKKKKKKKK
+222222mKKKKKKKKK
+mmmmmmKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+frame r
+m54443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+354443mKKKKKKKKK
+444444mKKKKKKKKK
+333333mKKKKKKKKK
+333333mKKKKKKKKK
+222222mKKKKKKKKK
+444424mKKKKKKKKK
+333323mKKKKKKKKK
+222222mKKKKKKKKK
+mmmmmmKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+
+sprite wall_tongs
+size 16 24
+frame base
+................
+................
+................
+mmmmmmmmmmmmmmmm
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+mm2mm3mmUmmm4mmm
+.m2mm3mmUm.m3m..
+.m2mm3mmUm.m4m..
+.m2mm3mmUm.m3m..
+.m2mm3mmUm.m4m..
+.m2mm3mmUm.m3m..
+.m2mm3mmUm.m4m..
+.m2mm3mmUm.m3m..
+..m23mmmUmmm4m..
+..m23m44443m3m..
+..m23m33332mUm..
+..m23mmmmmmmUm..
+.m3m3m.....mum..
+.m2m2m......m...
+..m.m...........
+................
+................
+................
+
+sprite wall_weapons
+size 16 24
+frame base
+................
+.m..............
+mUmmm.......m...
+mu542m..mmmm2m..
+mY54m..m444Uum..
+mYYYym.m5443um..
+.mm54m.m4433um..
+...m54m.m33Uum..
+...m54m..mmUum..
+....m54m..mUum..
+....m54m..mUum..
+.....m54m.mUum..
+.....m54m.mUum..
+......m54mmUum..
+.......m43mUum..
+.......m43mUum..
+........m43Uum..
+.........mmUum..
+..........mUum..
+..........mUum..
+...........mm...
+................
+................
+................
