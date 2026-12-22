@@ -158,7 +158,32 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
 
 `town.sprite`: ground `cobble` (64x64, from `tools/art/terrain.py`), `floor_wood`, `floor_stone` (v0 v1); objects `barrel`, `crate`, `crates`, `pot`, `well`, `lamp` (f0 f1), `statue_l` and `statue_r` (from `tools/art/objects.py`), `fountain` (f0 f1), `flowerbed`, `hedge`, `bench`, `signpost`, `chest_closed`, `chest_open`, `counter`, `shelf`, `bookshelf`, `bed`, `table`, `chair`, `hearth` (f0 f1), `altar`, `pew`, `rug`, `dock`; from `tools/art/thornwick.py`, `woodpile` and Nell's jetty: `dock_h` (a pier running east to west), `dock_h_shore` (its end on a stone abutment), `dock_rail` and `dock_rope` (fence pieces: a hand rail on the water north of the deck, roped piles on the water south of it).
 
-`rooms.sprite` (the insides of Thornwick's buildings, from `tools/art/rooms.py`). Every piece shows its top a step lighter, its front, and a darker side on the right, outlined in line ink (`m`) like the other interiors. Colours follow each building's front: oak and plaster for the tavern, pale stone and green copper for the Warmwell, rough sooty stone for the forge. Furniture that opens, a closed and an `_open` frame for loot: `dresser` (16x24, the top drawer pulled out, a cloth and a purse in it), `sideboard` (16x24, three plates on its rack; open, the doors wide on a jar, bread and folded cloths), `blanket_chest` (16x16, a painted chest; open, the lid up in dark oak over a folded blanket). The tavern: `bar_taps` (a `counter` piece with two brass taps, also `counter = true`), `keg_rack` (16x24), `stool`. The Warmwell: `bath_bench`, `wash_basin` (16x24), `cubbies` (16x24). The forge: `forge_hearth` (16x32, f0 f1 f2), `bellows` (24x16, so leave a free tile beside it), `quench_tub`, `weapon_rack` (16x24). For the big rooms: `armchair` (padded oak, facing down, for the tavern's hearth), `tavern_table_l` and `tavern_table_r` (one long table with tankards, a plate and a jug, the left piece first), `lute_stand` (16x24), `nightstand` (a candle and a note on it), `notice_board` (an overlay on `wall_timber_in`, like the window); in the forge `workbench_l` and `workbench_r` (one sooty bench, a vice and a hammer on the left, a bar of iron and tongs on the right), `coal_heap` (a shovel in it) and `grindstone` (16x24, a treadle and a trough under the stone). Walls and windows, and floors: see the tables below.
+`rooms.sprite` (the insides of Thornwick's buildings, from `tools/art/rooms.py`). Every piece shows its top a step lighter, its front, and a darker side on the right, outlined in line ink (`m`) like the other interiors. Colours follow each building's front: oak and plaster for the tavern, pale stone and green copper for the Warmwell, rough sooty stone for the forge. Furniture that opens, a closed and an `_open` frame for loot: `dresser` (16x24, the top drawer pulled out, a cloth and a purse in it), `sideboard` (16x24, three plates on its rack; open, the doors wide on a jar, bread and folded cloths), `blanket_chest` (16x16, a painted chest; open, the lid up in dark oak over a folded blanket). The tavern: `bar_taps` (a `counter` piece with two brass taps, also `counter = true`), `keg_rack` (16x24), `stool`. The Warmwell: `bath_bench`, `wash_basin` (16x24), `cubbies` (16x24). The forge: `forge_hearth` (16x48, f0 f1 f2), `bellows` (24x16, so leave a free tile beside it), `quench_tub`, `weapon_rack` (16x24). For the big rooms: `armchair` (padded oak, facing down, for the tavern's hearth), `tavern_table_l` and `tavern_table_r` (one long table with tankards, a plate and a jug, the left piece first), `lute_stand` (16x24), `nightstand` (a candle and a note on it), `notice_board` (an overlay on `wall_timber_in`, like the window); in the forge `workbench_l` and `workbench_r` (one sooty bench, a vice and a hammer on the left, a bar of iron and tongs on the right), `coal_heap` (a shovel in it) and `grindstone` (16x24, a treadle and a trough under the stone). Walls and windows, and floors: see the tables below.
+
+**Rooms in depth.** The tavern and the forge also have a set of pieces for rooms seen in three quarters, like the buildings outside. They follow these rules:
+
+- **The walls.**
+  - The back wall is two rows high: `wall_inn_top` (or `wall_forge_top`) on the top row and `wall_inn` (or `wall_forge`) on the row under it. The top row holds the ceiling's shadow and the wall plate or the soot; the low row holds the wainscot or the plinth, down to the floor.
+  - The side walls are seen from above: `wall_inn_side_l` and `wall_inn_side_r`, with the top of the wall along the room's edge and the dark outside beyond it. They run the room's whole height, the two back rows included.
+  - The front wall is low, so the room shows over it: `wall_inn_bottom`, with `wall_inn_corner_l` and `wall_inn_corner_r` at its two ends. The way out is a gap in the middle of it, a floor tile; its ends take their own frames by themselves.
+  - The forge has the same set in stone, `wall_forge_*`.
+- **Against the back wall.**
+  - Anything that hangs on the back wall or stands in it is an overlay on the low row, never an object: an object there would take the wall's place, and the floor would show behind it. Overlays rise into the top row.
+  - The overlays are the shelves `shelf_pantry` and `shelf_crockery` (16x32), `window_inn`, `wall_painting` and `wall_pans` (16x24), `hearth_inn` (16x32, its chimney breast up to the ceiling, f0 f1), and in the forge `wall_tongs` and `wall_weapons` (16x24).
+  - Nothing stands on the floor under a window.
+- **Along the other walls.**
+  - On the side walls go `side_shelf_l` and `side_shelf_r` (16x24, low cabinets seen from above with things on top, each with a second look `_b` that the map picks by itself) and `keg_side_l` and `keg_side_r` (kegs lying with their heads to the room).
+  - On the front wall goes `long_chest_l` with `long_chest_r`.
+- **Seats.**
+  - At the two ends of a table go `chair_side_r` on its left and `chair_side_l` on its right, each facing the table.
+  - Behind the table, on the row above it, go the chairs facing down (`chair`). Never put a chair facing down beside a table.
+  - `inn_table_l` and `inn_table_r` make one table with a deep top.
+  - At the counter, `bar_stool` (16x24) stands on the row in front of it, its seat just under the counter's edge. Leave a tile between two stools.
+- **Shadows.** Furniture sets `wall_shadow = true` in `data/tiles.toml`: its own shape falls on the floor, down and to the right. It never falls on other furniture.
+- **The layout.**
+  - Lay a room out in zones that touch, such as the counter with its shelves, the hearth with its rug, armchair and woodpile, the tables, and the store with its kegs, chests and sacks.
+  - Fill corners with small groups (`sacks`, `basket`, `barrel`, `crate`, `woodpile`) rather than single pieces in open floor. A smaller room is better than empty floor.
+  - No beds in a common room, and no rug running up to a wall.
 
 `river.sprite` (chapter 2): ground `rapids` (f0-f2, white water in a gorge), `waterfall_top` and `waterfall` (f0-f2, a falling curtain that repeats down a column and sideways; the top tile is the lip); floor `plank_float` (planks lashed across two ropes, water shows between them); object `barge` (32x16, a flat river boat seen from above).
 
@@ -385,7 +410,7 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 | interior: `bar_taps` | 16x16 | a counter piece with two brass taps; `counter = true` |
 | interior: `keg_rack`, `wash_basin`, `cubbies`, `weapon_rack`, `grindstone`, `lute_stand` | 16x24 | |
 | interior: `stool`, `bath_bench`, `quench_tub` | 16x16 | |
-| interior: `forge_hearth` | 16x32 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the wall row above it to the ceiling, so put it against the back wall |
+| interior: `forge_hearth` | 16x48 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the two rows of the back wall above it to the ceiling, so put it against the back wall |
 | interior: `bellows` | 24x16 | wider than a tile: leave a free tile on either side |
 
 ### Structures
