@@ -186,6 +186,27 @@ fn arrivals(c: &Content) -> BTreeMap<String, Vec<Arrival>> {
             add(&m, (x, y), format!("the action `{a}`"));
         }
     }
+    // The travelling merchants: a tent leads into the camp of its biome, and any edge of the
+    // camp back out, to the cell below the tent. A tent can stand on any of the spots.
+    if let Some(n) = &c.nomads {
+        for camp in &n.camp {
+            add(
+                &camp.map,
+                camp.entry,
+                format!("a {} tent on {}", camp.biome, n.map),
+            );
+        }
+        for s in n.all_spots() {
+            add(
+                &n.map,
+                (s.at.0, s.at.1 + 1),
+                format!(
+                    "the edge of the {} camp, below the tent at {:?}",
+                    s.biome, s.at
+                ),
+            );
+        }
+    }
     out
 }
 
