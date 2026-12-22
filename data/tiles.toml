@@ -929,7 +929,7 @@ ground = "water"
 
 [[tile]]
 id = "dock_shore"
-sprite = "dock"
+sprite = "dock_shore"
 walk = true
 encounter = 0
 glyph = "="
@@ -2597,7 +2597,7 @@ ground = "water"
 
 [[tile]]
 id = "dock_old_shore"
-sprite = "dock_old"
+sprite = "dock_old_shore"
 walk = true
 encounter = 0
 glyph = "="
@@ -3759,6 +3759,7 @@ encounter = 0.0
 glyph = "n"
 color = "stone-4"
 layer = "object"
+shadow = false
 
 [[tile]]
 id = "bath_bench_side_r_top"
@@ -3777,6 +3778,7 @@ encounter = 0.0
 glyph = "n"
 color = "stone-4"
 layer = "object"
+shadow = false
 
 [[tile]]
 id = "wash_basin"
