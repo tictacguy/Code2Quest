@@ -211,28 +211,27 @@ def stool():
 # ---- the Warmwell ---------------------------------------------------------------------------
 
 def bath_bench():
-    """A marble bench for the baths, whole: a thick slab, lit on top with a bright front edge, its
-    front and its shaded right end, on a plinth set back under it, a folded towel on one end."""
+    """A marble bench for the baths, a bench of stone and nothing else: a thick flat slab, lit on
+    top with a bright front edge, its front and its shaded right end, on two marble feet at the
+    ends with the floor showing between them; a terracotta cloth folded on the left end."""
     g = grid(16, 16)
-    box(g, 1, 14, 5, 3, 3, top='5', front='4', side='3', lip='W')     # the slab
-    rect(g, 3, 11, 12, 14, '3')                                       # the plinth, set back
-    rect(g, 3, 11, 10, 11, '2')                                       # in the slab's shadow
-    rect(g, 3, 12, 3, 14, '4')
-    rect(g, 11, 12, 12, 14, '2')
-    rows_at(g, 9, 3, ['.CCC', 'CCCc'])                                # a folded towel on it
+    box(g, 1, 14, 5, 3, 3, top='5', front='4', side='3', lip='W')     # the slab, thick and flat
+    for x0 in (2, 10):                                                # two feet at the ends
+        rect(g, x0, 11, x0 + 3, 14, '4')
+        rect(g, x0 + 2, 11, x0 + 3, 14, '3')
+        rect(g, x0, 11, x0 + 3, 11, '2')                              # in the slab's shadow
+    rows_at(g, 2, 4, ['NNN', 'MMM'])                                  # a cloth folded on one end
     return ink(g)
 
 
-BENCH = {'wood': dict(top='n', front='U', side='u', lip='S', back='n', back_front='U', leg='U', leg_dark='u'),
-         'marble': dict(top='4', front='3', side='2', lip='5', back='4', back_front='3', leg='3', leg_dark='2')}
+BENCH = {'wood': dict(top='n', front='U', side='u', lip='S', back='n', back_front='U', leg='U', leg_dark='u')}
 
 
 def bench_side(facing, mat):
-    """A bench in profile, running north to south, for the side of a table or a pool: its seat
-    seen from above as a long narrow board, the backrest a rail along the far side on two posts,
-    the near end and its legs (wood) or plinth (marble) at the foot. `facing` is where the
-    sitter looks: 'r' east, the backrest on the west; 'l' west. The light stays from the top
-    left either way. Marble is a tone darker than the bath bench, so it stands off a pale floor."""
+    """A bench in profile, running north to south, for the side of a table: its seat seen from
+    above as a long narrow board, the backrest a rail along the far side on two posts, the near
+    end and its legs at the foot. `facing` is where the sitter looks: 'r' east, the backrest on
+    the west; 'l' west. The light stays from the top left either way."""
     m = BENCH[mat]
     g = grid(16, 16)
     back_x, (s0, s1) = (3, (6, 11)) if facing == 'r' else (11, (4, 9))
@@ -248,13 +247,30 @@ def bench_side(facing, mat):
     rect(g, s1, 2, s1, 11, m['side'])                                 # and the edge in shade
     rect(g, s0, 12, s1, 13, m['front'])                               # the near end
     rect(g, s1, 12, s1, 13, m['side'])
-    if mat == 'wood':
-        for x in (s0, s1 - 1):                                        # two legs under the near end
-            rect(g, x, 14, x + 1, 15, m['leg'])
-            put(g, x + 1, 15, m['leg_dark'])
-    else:
-        rect(g, s0 + 1, 14, s1 - 1, 15, m['leg'])                     # a marble plinth
-        rect(g, s1 - 1, 14, s1 - 1, 15, m['leg_dark'])
+    for x in (s0, s1 - 1):                                            # two legs under the near end
+        rect(g, x, 14, x + 1, 15, m['leg'])
+        put(g, x + 1, 15, m['leg_dark'])
+    return ink(g)
+
+
+def bath_bench_side(facing):
+    """A marble bench in profile, seen from above, one to a cell: a pale strip of seat with a
+    lit edge, a step of shadow on its right, its near end and a marble foot under each end. No
+    back: `facing` ('r' east, 'l' west) only raises a thin lip along the far edge, so the bath
+    shows which way the sitter looks."""
+    g = grid(16, 16)
+    x0, x1 = 4, 11
+    rect(g, x0, 1, x1 - 1, 10, '5')                                   # the seat from above
+    rect(g, x0, 1, x0, 10, 'W')                                       # the lit west edge
+    rect(g, x0, 1, x1 - 1, 1, 'W')                                    # and the north end
+    rect(g, x1, 2, x1, 12, '3')                                       # its east side, in shade
+    lip = x0 + 1 if facing == 'r' else x1 - 1
+    rect(g, lip, 2, lip, 10, '4')                                     # the raised far edge
+    rect(g, x0, 11, x1 - 1, 12, '4')                                  # the near end, thick
+    for fx in (x0, x1 - 1):                                           # a foot under each end
+        rect(g, fx, 13, fx + 1, 15, '3')
+        put(g, fx + 1, 15, '2')
+    rect(g, x0 + 2, 13, x1 - 2, 13, '2')                              # the shadow under the seat
     return ink(g)
 
 
@@ -1239,8 +1255,8 @@ def sprites():
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
-        (OUT, sprite_text('bath_bench_side_l', 16, 16, one(bench_side('l', 'marble')))),
-        (OUT, sprite_text('bath_bench_side_r', 16, 16, one(bench_side('r', 'marble')))),
+        (OUT, sprite_text('bath_bench_side_l', 16, 16, one(bath_bench_side('l')))),
+        (OUT, sprite_text('bath_bench_side_r', 16, 16, one(bath_bench_side('r')))),
         (OUT, sprite_text('bench_side_l', 16, 16, one(bench_side('l', 'wood')))),
         (OUT, sprite_text('bench_side_r', 16, 16, one(bench_side('r', 'wood')))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
