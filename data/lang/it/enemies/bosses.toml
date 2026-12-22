@@ -7,6 +7,10 @@ habitat = "La sala del tesoro dei Cunicoli dei Goblin"
 diet = "Il meglio di ogni sacco"
 description = "Skarrow, Re dei Rottami: il re autoproclamato dei goblin, sotto una pentola dorata da stufato che giura sia una corona. Più grosso, più rumoroso e più avido degli altri. Ha rubato la Pietra della Lanterna perché brillava."
 
+[[enemy.phase]]
+name = "Senza corona"
+say = "La corona di Skarrow cade a terra con un gran fracasso. Lui non si ferma a raccoglierla."
+
 [[enemy]]
 id = "archive_warden"
 name = "Orrimund"
@@ -15,6 +19,10 @@ habitat = "La cripta in fondo all'Archivio Sommerso"
 diet = "Nessuna"
 description = "Orrimund, Custode del Primo Foglio: una torre di tavolette di pietra legate col bronzo, costruita per custodire il Primo Foglio del Codice. Il suo unico occhio runico legge chiunque gli stia davanti. Da ogni scontro impara qualcosa, poco alla volta."
 
+[[enemy.phase]]
+name = "Codice aperto"
+say = "Le tavole esterne di Orrimund cadono. La runa che ha nel cuore brucia più forte."
+
 [[enemy]]
 id = "rootmother"
 name = "Vaedris"
@@ -22,3 +30,7 @@ species = "Spirito"
 habitat = "Il Bosco Cavo, di notte"
 diet = "Pioggia, marciume e tempo"
 description = "Vaedris, Lanterna delle Radici Profonde, la cosa più antica della Valle: lo spirito di un ceppo cavo, con il muschio per capelli e lanterne per occhi. Non è crudele. Vuole capire se meriti ciò che sa."
+
+[[enemy.phase]]
+name = "Lanterne accese"
+say = "Gli occhi-lanterna di Vaedris divampano. Le radici sotto i vostri piedi cominciano a muoversi."

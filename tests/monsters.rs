@@ -390,8 +390,8 @@ fn a_boss_phase_reads_from_the_data() {
     assert_eq!(p.name.as_deref(), Some("Boss Unbound"));
     assert_eq!((p.actions_per_round, p.heal), (2, 0.0));
     assert!(p.actions.is_empty() && p.attack.is_none() && p.weak.is_none());
-    // The real bosses have none yet, and so keep today's rules.
-    assert!(c.enemies["mudscrap_king"].phases.is_empty());
+    // The real bosses have theirs (see tests/monster_data.rs).
+    assert_eq!(c.enemies["mudscrap_king"].phases.len(), 1);
 }
 
 /// What `--check` says of the test bestiary with `extra` added (and the table with
@@ -622,18 +622,8 @@ fn bestiary_text(app: &mut App, down: usize) -> String {
 
 #[test]
 fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
+    // The game's own gnawer_rare (Gilded Gnawer) and Skarrow's second form.
     let mut app = demo::village(Ctx::boot(None).expect("content loads"));
-    let c = &mut app.ctx.content;
-    let mut rare = c.enemies["gnawer"].clone();
-    rare.id = "zz_gnawer_rare".into();
-    rare.name = "Gilded Gnawer".into();
-    rare.rare_of = Some("gnawer".into());
-    rare.rare_chance = 0.04;
-    c.enemies.insert(rare.id.clone(), rare);
-    c.enemies.get_mut("mudscrap_king").unwrap().phases = vec![
-        toml::from_str::<EnemyPhase>("below = 0.5\nsprite = \"x\"\nname = \"Skarrow Unbound\"")
-            .unwrap(),
-    ];
     let g = &mut app.session.as_mut().unwrap().g;
     g.bestiary.clear();
     g.saw_enemy("gnawer");
@@ -645,7 +635,7 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
     assert!(!text.contains("Gilded"), "{text}");
     // Met: right after its base, marked, and saying what it is a form of.
     let g = &mut app.session.as_mut().unwrap().g;
-    g.saw_enemy("zz_gnawer_rare");
+    g.saw_enemy("gnawer_rare");
     let text = bestiary_text(&mut app, 1);
     let (base, star) = (
         text.find("Gnawer").unwrap(),
@@ -662,7 +652,7 @@ fn the_bestiary_shows_a_rare_form_once_met_after_its_base() {
     let g = &mut app.session.as_mut().unwrap().g;
     g.bestiary.get_mut("mudscrap_king").unwrap().forms = 1;
     let text = bestiary_text(&mut app, king);
-    assert!(text.contains("Second form: Skarrow Unbound"), "{text}");
+    assert!(text.contains("Second form: Kingless"), "{text}");
 }
 
 #[test]
