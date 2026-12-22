@@ -276,7 +276,60 @@ fn try_generate(
         });
     }
     paint(&mut f, rng, content);
+    clear_passages(&mut f);
     Some(f)
+}
+
+/// Take away every chest that cuts the floor: with the chests counted as walls (a chest
+/// blocks the way even once opened), all the floor must stay reachable from the up stairs,
+/// through the secret wall at most. Done last and without the dice, so the rooms, the
+/// corridors and every other chest are what the same seed always gave: an old save stands
+/// where it stood, and the chests it opened keep their names.
+fn clear_passages(f: &mut Floor) {
+    loop {
+        let cut = cut_off(f, &f.chests);
+        if cut == 0 || f.chests.is_empty() {
+            return;
+        }
+        // The first chest whose going opens floor that was cut off; if only two together
+        // shut the way, the last one in the rooms goes (never the secret room's, which sits
+        // apart) and the next round looks again.
+        let i = (0..f.chests.len())
+            .find(|&i| {
+                let mut rest = f.chests.clone();
+                rest.remove(i);
+                cut_off(f, &rest) < cut
+            })
+            .or_else(|| f.chests.iter().rposition(|c| !c.id.ends_with(":secret")))
+            .unwrap_or(f.chests.len() - 1);
+        f.chests.remove(i);
+    }
+}
+
+/// Floor cells not reachable from the up stairs with `chests` counted as walls (the secret
+/// wall open), chests' own cells left out.
+fn cut_off(f: &Floor, chests: &[GenChest]) -> usize {
+    let chest = |x: i32, y: i32| chests.iter().any(|c| c.at == (x, y));
+    let open = |x: i32, y: i32| {
+        (f.cell(x, y) == Cell::Floor && !chest(x, y)) || Some((x, y)) == f.secret_wall
+    };
+    let idx = |x: i32, y: i32| (y * f.width + x) as usize;
+    let mut seen = vec![false; f.cells.len()];
+    let mut q = VecDeque::from([f.up]);
+    seen[idx(f.up.0, f.up.1)] = true;
+    while let Some((x, y)) = q.pop_front() {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let (nx, ny) = (x + dx, y + dy);
+            if open(nx, ny) && !seen[idx(nx, ny)] {
+                seen[idx(nx, ny)] = true;
+                q.push_back((nx, ny));
+            }
+        }
+    }
+    (0..f.height)
+        .flat_map(|y| (0..f.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| f.cell(x, y) == Cell::Floor && !chest(x, y) && !seen[idx(x, y)])
+        .count()
 }
 
 fn blocks_passage(f: &Floor, at: (i32, i32)) -> bool {
