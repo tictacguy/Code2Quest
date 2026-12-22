@@ -812,14 +812,20 @@ impl Field {
             return None;
         }
         g.encounter_meter = 0.0;
+        // Only groups whose every enemy is out at this hour.
         let groups: Vec<&crate::content::EncounterGroup> = table
             .groups
             .iter()
-            .filter(|gr| night || gr.enemies.iter().all(|e| !content.enemy(e).night_only))
+            .filter(|gr| gr.enemies.iter().all(|e| content.enemy(e).out(night)))
             .collect();
         let weights: Vec<f64> = groups.iter().map(|gr| gr.weight).collect();
         let pick = g.rng.weighted(&weights)?;
-        Some(groups[pick].enemies.clone())
+        Some(rare_forms(
+            groups[pick].enemies.clone(),
+            g.seed,
+            g.steps,
+            content,
+        ))
     }
 
     /// Bring the people on the map to life, a frame at a time. Those who may wander take a
@@ -1316,4 +1322,25 @@ fn placed_facing(p: &crate::content::Placement) -> Dir {
         Some("right") => Dir::Right,
         _ => Dir::Down,
     }
+}
+
+/// A random battle's enemies, with at most one of them in its rare form. The dice come from
+/// their own stream, picked by the step count, so the main stream (and every battle after this
+/// one in a game saved before rare forms) is the same as without them.
+pub fn rare_forms(
+    mut enemies: Vec<String>,
+    seed: u64,
+    step: u64,
+    content: &Content,
+) -> Vec<String> {
+    let mut rng = Rng::derive(seed, &format!("rare:{step}"));
+    for e in enemies.iter_mut() {
+        if let Some(rare) = content.rare_form(e)
+            && rng.chance(rare.rare_chance)
+        {
+            *e = rare.id.clone();
+            break;
+        }
+    }
+    enemies
 }

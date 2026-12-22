@@ -550,3 +550,166 @@ fn the_forecast_follows_effective_speed() {
     b.units[1].hp = 0;
     assert!(!b.forecast(&c).contains(&1), "the fallen are left out");
 }
+
+/// A later form for the test boss.
+fn form(below: f64) -> EnemyPhase {
+    EnemyPhase {
+        below,
+        sprite: format!("blob_{below}"),
+        name: None,
+        say: None,
+        actions: Vec::new(),
+        actions_per_round: 1,
+        heal: 0.0,
+        attack: None,
+        defense: None,
+        magic: None,
+        spirit: None,
+        speed: None,
+        weak: None,
+        resist: None,
+        immune: None,
+        attack_element: None,
+    }
+}
+
+/// The hero against the test boss with these later forms; it only braces, so rounds stay
+/// predictable. The boss is unit 1.
+fn boss_with(content: &Content, phases: Vec<EnemyPhase>) -> Battle {
+    let mut def = content.enemy("boss").clone();
+    def.adaptive = false;
+    def.actions = vec![EnemyAction {
+        skill: "defend".into(),
+        weight: 1.0,
+    }];
+    def.phases = phases;
+    let h = hero(content);
+    let party = vec![Unit::from_character(&h, content, &BTreeSet::new())];
+    Battle::new(party, &[&def], Rng::new(3))
+}
+
+fn changes(ev: &[Ev]) -> Vec<(usize, u32)> {
+    ev.iter()
+        .filter_map(|e| match e {
+            Ev::Transform { target, form, .. } => Some((*target, *form)),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_killing_blow_leaves_a_boss_with_a_form_to_come_at_1_hp_and_it_changes() {
+    let (content, _) = fixture();
+    let mut p = form(0.5);
+    p.name = Some("Boss Unbound".into());
+    p.say = Some("It rises!".into());
+    p.attack = Some(30);
+    p.weak = Some(Vec::new());
+    p.actions_per_round = 2;
+    p.heal = 0.25;
+    let mut b = boss_with(&content, vec![p]);
+    b.units[1].statuses.insert(Status::Poison, 3);
+    b.units[1].stages.insert(BuffStat::Defense, (-1, 3));
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev);
+    assert_eq!(b.units[1].hp, 1);
+    assert!(b.units[1].alive());
+    assert!(!ev.iter().any(|e| matches!(e, Ev::Down { .. })), "{ev:?}");
+    b.change_forms(&mut ev);
+    assert!(ev.contains(&Ev::Transform {
+        target: 1,
+        form: 1,
+        hp: 1,
+        sprite: "blob_0.5".into(),
+        name: "Boss Unbound".into(),
+        say: Some("It rises!".into()),
+    }));
+    // A quarter of 400 back.
+    assert!(ev.contains(&Ev::Heal {
+        target: 1,
+        amount: 100,
+        mp: false
+    }));
+    let u = &b.units[1];
+    assert_eq!((u.hp, u.form, u.sprite.as_str()), (101, 1, "blob_0.5"));
+    assert_eq!(
+        (u.attack, u.defense),
+        (30, 10),
+        "what the form leaves out stays"
+    );
+    assert!(u.weak.is_empty());
+    assert!(u.statuses.is_empty() && u.stages.is_empty());
+    assert_eq!(u.actions_this_round(), 2);
+    // In its last form a killing blow kills.
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev);
+    assert_eq!(b.units[1].hp, 0);
+    assert!(ev.contains(&Ev::Down { target: 1 }));
+}
+
+#[test]
+fn a_boss_changes_in_the_round_it_falls_below_the_mark() {
+    let (content, _) = fixture();
+    let mut b = boss_with(&content, vec![form(0.5)]);
+    // Just above half: the hero's next hit brings it down past the mark.
+    b.units[1].hp = 201;
+    let mut inv = BTreeMap::new();
+    for _ in 0..20 {
+        let ev = b.resolve_round(&[(0, Command::Attack(1))], &content, &mut inv);
+        if let Some(at) = ev.iter().position(|e| matches!(e, Ev::Transform { .. })) {
+            assert!(
+                matches!(ev[at - 1], Ev::Damage { target: 1, .. }),
+                "right after the blow: {ev:?}"
+            );
+            assert_eq!(changes(&ev), vec![(1, 1)]);
+            assert!(b.units[1].alive() && b.outcome.is_none());
+            return;
+        }
+    }
+    panic!("the boss never changed");
+}
+
+#[test]
+fn a_blow_past_two_marks_brings_one_form_at_a_time() {
+    let (content, _) = fixture();
+    let mut b = boss_with(&content, vec![form(0.5), form(0.25)]);
+    let mut ev = Vec::new();
+    // From 400 to 50: below both 200 and 100.
+    b.deal(1, 350, false, false, false, &mut ev);
+    b.change_forms(&mut ev);
+    assert_eq!(changes(&ev), vec![(1, 1)]);
+    assert_eq!(b.units[1].sprite, "blob_0.5");
+    // The next form comes after the next action.
+    let ev = b.resolve_round(&[(0, Command::Defend)], &content, &mut BTreeMap::new());
+    let at = ev
+        .iter()
+        .position(|e| matches!(e, Ev::Transform { .. }))
+        .unwrap();
+    assert!(matches!(ev[at - 1], Ev::Act { .. }), "{ev:?}");
+    assert_eq!(changes(&ev), vec![(1, 2)]);
+    assert_eq!(
+        (b.units[1].form, b.units[1].sprite.as_str()),
+        (2, "blob_0.25")
+    );
+    assert!(b.units[1].phases.is_empty());
+}
+
+#[test]
+fn how_many_actions_a_boss_takes() {
+    let (content, _) = fixture();
+    // No forms: twice a round below 40%, as before.
+    let mut b = boss_with(&content, Vec::new());
+    b.units[1].hp = 170;
+    assert_eq!(b.units[1].actions_this_round(), 1);
+    b.units[1].hp = 150;
+    assert_eq!(b.units[1].actions_this_round(), 2);
+    // With forms: what the form says, once at first.
+    let mut p = form(0.2);
+    p.actions_per_round = 3;
+    let mut b = boss_with(&content, vec![p]);
+    b.units[1].hp = 100;
+    assert_eq!(b.units[1].actions_this_round(), 1);
+    b.units[1].hp = 70;
+    b.change_forms(&mut Vec::new());
+    assert_eq!(b.units[1].actions_this_round(), 3);
+}
