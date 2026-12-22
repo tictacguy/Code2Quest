@@ -1476,9 +1476,24 @@ impl App {
                 _ => None,
             };
         }
+        // Into a travelling merchant's camp: whose tent it was, and when it was pitched.
+        let camp = content.nomads.as_ref().is_some_and(|n| n.camp_map(map));
+        if changed
+            && camp
+            && let Some(t) = s.field.tent_at(s.g.x, s.g.y)
+        {
+            s.g.nomad_visit = Some(crate::game::NomadVisit {
+                merchant: t.merchant.clone(),
+                k: t.k,
+            });
+        }
         s.g.map = map.to_string();
         if changed || s.field.map_id != map {
             s.field = Field::enter(map, &s.g, content);
+        }
+        // Out of it, once the map outside has kept the tent the party left by.
+        if changed && !camp {
+            s.g.nomad_visit = None;
         }
         let (x, y) = s.field.resolve_pos((x, y));
         s.g.x = x;
