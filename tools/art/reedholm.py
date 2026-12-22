@@ -349,11 +349,11 @@ def lily(seed, flower=False):
     return g
 
 
-def reeds_dense():
+def reeds_dense(seed=0):
     """A thick stand of reeds, 16x24: blades crowded from the water, leaning a little, the ones
-    behind darker, brown heads on a few."""
+    behind darker, brown heads on a few. seed draws another stand."""
     g = grid(16, 24)
-    rows = [(2, 'i', 'g', 6), (5, 'I', 'i', 4), (8, 'j', 'I', 1)]      # back to front: x step, keys, seed
+    rows = [(2 + seed % 2, 'i', 'g', 6 + seed), (5, 'I', 'i', 4 + seed), (8, 'j', 'I', 1 + seed)]
     for layer, (step, lt, dk, seed) in enumerate(rows):
         x = seed % 3
         while x < 16:
@@ -600,6 +600,148 @@ def roof_gable(g, cx, ya, yg, hw, depth, seed=1, kind='thatch'):
             g[y][x] = c
     for y in range(ya - depth, ya + 1):                             # the ridge
         put(g, cx - 1, y, 'Z'); put(g, cx, y, 'X'); put(g, cx + 1, y, 'u')
+
+
+# ---- the shore and the market: boats, nets, the lake bed --------------------------------------
+
+def boat_beached(side):
+    """An open boat pulled up on the shore, 32x16, tilted on its keel: its inside showing, two
+    thwarts, an oar laid in it, its hull dark and wet at the foot, its shadow on the sand. side
+    'l' has its bow to the west, 'r' to the east."""
+    g = grid(32, 16)
+    for y in range(2, 13):
+        for x in range(2, 30):
+            u = (x - 2) / 27                                         # bow at u=0
+            half = 5.2 * math.sin(math.pi * min(1, u * 1.15 + 0.08)) ** 0.7
+            cy = 7
+            if abs(y + 0.5 - cy) > half:
+                continue
+            inner = abs(y + 0.5 - cy) < half - 2
+            if inner:
+                c = 'U' if y < cy else 'n'                            # the planks inside, lit on the far side
+                if (x - 2) % 6 == 0:
+                    c = 'u'
+            else:
+                c = 'N' if y < cy else 'M'                            # the painted gunwale
+                if y > cy:
+                    c = 'u'
+            g[y][x] = c
+    for tx in (11, 20):                                              # thwarts
+        for y in range(4, 11):
+            if g[y][tx] in 'Un':
+                g[y][tx] = 'q'; g[y][tx + 1] = 'n'
+    for k in range(18):                                              # an oar laid in it
+        put(g, 6 + k, 6 + k // 9, 'X' if k < 14 else 'Z')
+    g = ink(g, 'm')
+    for x in range(4, 30):                                           # its shadow on the sand
+        if (x % 2) == 0:
+            put(g, x, 14, 'e')
+    if side == 'r':
+        g = [row[::-1] for row in g]
+    return g
+
+
+def net_rack():
+    """A net hung to dry, 16x32: two poles driven in, a line between, the net sagging from it in
+    a diamond mesh, cork floats along its foot."""
+    g = grid(16, 32)
+    for px in (1, 13):
+        for y in range(4, 31):
+            put(g, px, y, 'n'); put(g, px + 1, y, 'U')
+        put(g, px, 3, 'q'); put(g, px + 1, 3, 'n')
+    for x in range(2, 14):
+        put(g, x, 6, 'X')
+    for y in range(7, 24):
+        sag = round(2 * math.sin(math.pi * (y - 7) / 16))
+        for x in range(3, 13):
+            if (x + y) % 4 == 0 or (x - y) % 4 == 0:
+                put(g, x, y + sag // 2, '4' if y < 18 else '3')
+    for x in range(3, 13, 3):                                         # floats
+        put(g, x, 24, 'N'); put(g, x + 1, 24, 'q')
+    return ink(g, 'm')
+
+
+def drying_rack():
+    """Fish split and hung to dry, 16x32: a frame of two A-shaped legs and a pole across, five
+    fish hanging from it head down, silver and brown."""
+    g = grid(16, 32)
+    for k in range(24):                                               # the legs
+        y = 7 + k
+        for x0 in (7 - k // 4, 8 + k // 4):
+            put(g, x0, y, 'U')
+    for x in range(1, 15):
+        put(g, x, 7, 'n'); put(g, x, 8, 'u')
+    for i, fx in enumerate((2, 5, 8, 11, 13)):
+        for y in range(9, 16):
+            c = '4' if y < 13 else '3'
+            if i % 2:
+                c = 'z' if y < 13 else 'u'
+            put(g, fx, y, c)
+            if y in (10, 11, 12):
+                put(g, fx + 1, y, '3' if not i % 2 else 'u')
+        put(g, fx - 1, 16, '3'); put(g, fx + 1, 16, '3')              # the tails
+    return ink(g, 'm')
+
+
+def fish_basket():
+    """A round basket of the catch, 16x16: woven reed, the fish heaped in it, tails up."""
+    g = grid(16, 16)
+    for y in range(6, 15):
+        for x in range(2, 14):
+            if abs(x + 0.5 - 8) > 6 - (y - 6) * 0.15:
+                continue
+            g[y][x] = 'Y' if (x + y) % 2 else 'y'
+    for x in range(2, 14):
+        put(g, x, 6, 'L' if x < 9 else 'Y')
+    for fx, fy in ((4, 4), (7, 3), (10, 4)):
+        for dx, dy, c in ((0, 0, '4'), (1, 0, '5'), (0, 1, '3'), (1, 1, '4'), (2, 1, 'D'), (0, 2, '3'), (1, 2, '3')):
+            put(g, fx + dx, fy + dy, c)
+        put(g, fx - 1, fy - 1, '3'); put(g, fx + 1, fy - 1, '3')
+    return ink(g, 'm')
+
+
+def lakebed():
+    """The lake's bed where the water has drawn back, 64x64: wet mud, pebbles, a few shells and
+    puddles holding the sky, weed lying where it was left."""
+    g = grid(64, 64)
+    for y in range(64):
+        for x in range(64):
+            v = speck(x // 3, y // 3, 31) * 0.6 + speck(x, y, 32) * 0.4
+            c = 'z' if v < 0.45 else 'X' if v < 0.8 else 'e'
+            g[y][x] = c
+    for i in range(14):                                                # pebbles
+        px, py = int(speck(i, 0, 33) * 62), int(speck(i, 1, 33) * 62)
+        put(g, px, py, '4'); put(g, px + 1, py, '3'); put(g, px, py + 1, '2')
+    for i in range(4):                                                 # puddles
+        px, py = int(speck(i, 2, 34) * 56), int(speck(i, 3, 34) * 58)
+        for y in range(py, py + 3):
+            for x in range(px, px + 6):
+                if not (y == py and x in (px, px + 5)):
+                    put(g, x, y, 'A' if y > py else 'd')
+    for i in range(6):                                                 # weed left lying
+        px, py = int(speck(i, 4, 35) * 58), int(speck(i, 5, 35) * 60)
+        for k in range(5):
+            put(g, px + k, py + (k % 2), 'i' if k % 2 else 'I')
+    return g
+
+
+def cobble_flooded(phase=0):
+    """The low square under a hand of water when the lake rose, 64x64, three frames: the cobbles
+    of `cobble` seen through it, gone teal, ripples of light drifting over."""
+    import re
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'sprites', 'tiles', 'town.sprite')
+    text = open(path).read()
+    block = text[text.index('sprite cobble\n'):]
+    rows = [r for r in block.split('\n')[3:67]]
+    tint = {'4': 'd', '5': 'D', '3': 'A', '2': 'a', '1': 'b', 'x': 'd', 'w': 'D', 'X': 'A', 'z': 'a', 'e': 'A',
+            'E': 'd', 'Z': 'd', 'f': 'D', 'W': 'D', 'u': 'a', 'U': 'A', 'n': 'd', 'm': 'b', 'K': 'b'}
+    g = [[tint.get(c, 'A') for c in r[:64]] for r in rows]
+    for y in range(64):
+        for x in range(64):
+            if (x * 3 + y * 7 + phase * 5) % 23 == 0 or (x * 5 - y * 3 + phase * 7) % 31 == 0:
+                g[y][x] = 'D'
+    return g
 
 
 # ---- the keep ---------------------------------------------------------------------------------
@@ -1227,6 +1369,15 @@ def sprites():
     out.append(one('lily_b', base(lily(3)), 'Lily pads on the water.'))
     out.append(one('lily_flower', base(lily(2, True)), 'Lily pads on the water, one in flower.'))
     out.append(one('reeds_dense_a', base(reeds_dense()), 'A thick stand of reeds in the water.'))
+    out.append(one('reeds_dense_b', base(reeds_dense(seed=4)), 'A thick stand of reeds in the water, thinner.'))
+    out.append(one('boat_beached_l', base(boat_beached('l')), 'An open boat pulled up on the shore, its bow to the west.'))
+    out.append(one('boat_beached_r', base(boat_beached('r')), 'An open boat pulled up on the shore, its bow to the east.'))
+    out.append(one('net_rack', base(net_rack()), 'A net hung to dry between two poles.'))
+    out.append(one('drying_rack', base(drying_rack()), 'Fish hung to dry on a frame.'))
+    out.append(one('fish_basket', base(fish_basket()), 'A basket of the catch.'))
+    out.append(one('lakebed', base(lakebed()), "The lake's bed where the water has drawn back."))
+    out.append(one('cobble_flooded', [(f'f{k}', cobble_flooded(k)) for k in range(3)],
+                   'The low square under a hand of water, three frames.'))
     out.append(one('lake_sluice_closed', base(lake_sluice(False)), 'A sluice on the lake, its gate down.'))
     out.append(one('lake_sluice_open', [(f'f{k}', lake_sluice(True, k)) for k in range(3)],
                    'A sluice on the lake, its gate wound up and the water pouring under it.'))
