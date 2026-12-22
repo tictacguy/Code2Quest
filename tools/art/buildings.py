@@ -18,7 +18,7 @@ other cell of the foot, and anyone north of the door's row is behind the buildin
              tower at the side with a pointed roof, a weathervane and a window full of books.
   farm       Dunstan's farmhouse: long and low, field stone, a deep thatch, a stable door,
              hay and a cart wheel by the wall.
-  cottage_thatch, cottage_slate, cottage_tile
+  cottage_thatch, cottage_slate, cottage_slate_b, cottage_tile
              the village's houses, five tiles across: plaster and timbers under thatch, field
              stone under slates with a bench by the door, plaster under red tiles with a woodshed.
   home_long, home_tall, home_porch
@@ -974,6 +974,29 @@ def cottage_slate(night=False):
     return g
 
 
+
+def cottage_slate_b(night=False):
+    """The same field stone and slates, told apart from cottage_slate from the street: an arched
+    red door, a wide window of three panes with red shutters to the west, a small square one
+    with a flower box to the east, the chimney at the east end and the rain barrel at the east
+    corner."""
+    lo = grid(CW, CH)
+    cx = CW // 2
+    stone(lo, 6, 58, CW - 7, 88, seed=27)
+    door(lo, cx, 88, w=12, h=20, arch=True, leaf='R', dark='r')
+    window(lo, 13, 68, 15, 9, night, shutters=('R', 'r'), panes=3)
+    window(lo, 55, 70, 8, 7, night, box=True, panes=1)
+    barrel(lo, CW - 15, 87)                                       # the rain barrel at the east corner
+    footing(lo, 4, CW - 5, 89, CH - 1)
+    g, P, dy = shell(lo, 97)
+    ye = 58 + dy + 3
+    yr = ye - 46
+    underside(g, P + 6, P + CW - 7, ye + 1, 5)
+    roof3d(g, P + 1, P + CW - 2, yr, ye, 'slate', hip=12, seed=28)
+    chimney(g, P + 58, yr - 8, yr + 14)
+    g = ink(g, 'K')
+    return g
+
 def cottage_tile(night=False):
     """Plaster over a stone ground floor under red tiles, and a woodshed against the west end."""
     lo = grid(CW, CH)
@@ -1095,6 +1118,7 @@ def sprites():
         one('farmhouse', farm, "Dunstan's farmhouse, whole: nine tiles across, three rows back."),
         one('cottage_thatch', cottage_thatch, 'A cottage under thatch, whole: five tiles across, two rows back.'),
         one('cottage_slate', cottage_slate, 'A stone cottage under slates, whole: five tiles across, two rows back.'),
+        one('cottage_slate_b', cottage_slate_b, 'The stone cottage under slates with an arched red door, told apart from cottage_slate.'),
         one('cottage_tile', cottage_tile, 'A cottage under red tiles with a woodshed, whole: five tiles across, two rows back.'),
         one('home_long', home_long, 'A long low home under thatch, whole: five tiles across, two rows back.'),
         one('home_tall', home_tall, 'A narrow home of two floors under slate, whole: three tiles across, two rows back.'),

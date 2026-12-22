@@ -633,7 +633,7 @@ say = [[
 [[npc]]
 id = "rinna"
 name = "Rinna"
-sprite = "lakefolk_fisher"
+sprite = "lakefolk_fisher_rod"
 species = "Human"
 age = 34
 occupation = "Fisher"
@@ -651,7 +651,7 @@ say = [
 [[npc]]
 id = "halde"
 name = "Halde"
-sprite = "lakefolk_fisher"
+sprite = "lakefolk_fisher_rod"
 species = "Human"
 age = 52
 occupation = "Fisher"

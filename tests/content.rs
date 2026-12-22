@@ -104,6 +104,14 @@ fn every_map_is_reachable_from_the_start() {
             e.insert(g.down.to.clone());
         }
     }
+    // The travelling merchants' tents lead from the map they roam into each camp, and every
+    // camp back out to it.
+    if let Some(n) = &c.nomads {
+        for camp in &n.camp {
+            edges.get_mut(&n.map).unwrap().insert(camp.map.clone());
+            edges.get_mut(&camp.map).unwrap().insert(n.map.clone());
+        }
+    }
     // Scripted warps can happen anywhere: treat them as reachable from every map.
     let scripted: Vec<String> = all_actions(&c)
         .iter()
@@ -124,11 +132,16 @@ fn every_map_is_reachable_from_the_start() {
     }
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
     assert!(missing.is_empty(), "unreachable maps: {missing:?}");
-    // Every NPC stands somewhere.
+    // Every NPC stands somewhere: the travelling merchants in their camps.
     let placed: BTreeSet<&String> = c
         .maps
         .values()
         .flat_map(|m| m.def.npcs.iter().map(|p| &p.npc))
+        .chain(
+            c.nomads
+                .iter()
+                .flat_map(|n| n.merchant.iter().map(|m| &m.id)),
+        )
         .collect();
     let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
     assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");
@@ -351,10 +364,12 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     // party can stand on, and the path leaves the map at its edge, the one way out.
     let c = content();
     let m = &c.maps["coast"];
-    let boat = (17..m.width)
+    let boats: Vec<_> = (0..m.width)
         .flat_map(|x| (0..m.height).map(move |y| (x, y)))
-        .find(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
-        .expect("the hero's boat");
+        .filter(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
+        .collect();
+    assert_eq!(boats.len(), 1, "one boat on the coast");
+    let boat = boats[0];
     let all = on_foot(&c, "coast", (boat.0 + 1, boat.1), true);
     for ch in &m.def.chests {
         let (x, y) = ch.at;

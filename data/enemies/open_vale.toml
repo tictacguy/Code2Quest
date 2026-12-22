@@ -146,3 +146,79 @@ species = "Beast"
 habitat = "The road to the Hollow Wood, after dark"
 diet = "Moss, bark, moonlight, they say"
 description = "A stag whose antlers have grown into living branches and whose hide has turned to bark. Barkstags walk out of the Hollow Wood at night and stand very still at its edge, as if guarding the way in."
+
+[[enemy]]
+id = "peat_hound"
+name = "Peat Hound"
+sprite = "peat_hound"
+level = 6
+hp = 48
+attack = 24
+defense = 9
+magic = 0
+spirit = 6
+speed = 13
+luck = 6
+xp = 20
+gold = 14
+weak = ["fire"]
+resist = ["water"]
+behavior = "aggressive"
+time = "night"
+actions = [{ skill = "attack", weight = 3 }, { skill = "bog_bite", weight = 2 }, { skill = "pack_howl", weight = 1 }]
+drops = [{ item = "bitterroot", chance = 0.2 }, { item = "smelling_salts", chance = 0.06 }]
+species = "Beast"
+habitat = "The mill marsh and the hollow road, at night"
+diet = "Whatever falls in the bog"
+description = "A hound of wet peat with roots growing along its flanks and green eyes that shine in the dark. Marsh folk say it is the bog itself, out walking."
+
+[[enemy]]
+id = "flintback"
+name = "Flintback"
+sprite = "flintback"
+level = 5
+hp = 50
+attack = 21
+defense = 12
+magic = 0
+spirit = 5
+speed = 7
+luck = 4
+xp = 17
+gold = 14
+weak = ["water"]
+resist = ["earth", "fire"]
+behavior = "defensive"
+time = "day"
+actions = [{ skill = "attack", weight = 2 }, { skill = "spark_strike", weight = 2 }, { skill = "dig_in", weight = 1 }]
+drops = [{ item = "bitterroot", chance = 0.15 }, { item = "fire_flask", chance = 0.06 }]
+species = "Beast"
+habitat = "The southern hills and the heath, in the sun"
+diet = "Beetles, and the warmth of stones"
+description = "A big lizard armoured in plates of flint that strike sparks when it moves. On a dry day it can set the heath alight by walking through it."
+
+[[enemy]]
+id = "cliffkite"
+name = "Cliffkite"
+sprite = "cliffkite"
+level = 10
+hp = 120
+attack = 38
+defense = 12
+magic = 0
+spirit = 8
+speed = 18
+luck = 8
+xp = 40
+gold = 26
+weak = ["water"]
+resist = ["wind", "earth"]
+behavior = "ambusher"
+time = "day"
+actions = [{ skill = "attack", weight = 2 }, { skill = "stoop_strike", weight = 2 }, { skill = "updraft", weight = 1 }]
+drops = [{ item = "copper_feather", chance = 0.3 }, { item = "tonic", chance = 0.08 }]
+species = "Bird"
+habitat = "The high pasture and the cliffs above it"
+diet = "Hares, lambs, the odd hat"
+description = "A rust-red bird of prey with a forked tail that rides the wind off the cliffs. Shepherds on the high pasture keep one eye on the sky."
+

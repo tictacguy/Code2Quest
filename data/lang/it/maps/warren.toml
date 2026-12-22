@@ -1,4 +1,9 @@
 # Italiano, sopra data/maps/warren.toml. Solo id e testi: il resto viene dal file inglese.
 id = "warren"
-name = "Cunicoli dei Goblin"
+name = "Cunicoli dei Goblin, Gallerie alte"
 region = "Valle di Thornwick"
+
+[[warps]]
+
+[[warps]]
+blocked = "Una botola di vecchie assi, incastrata. Qualcosa la tiene chiusa da sotto."
