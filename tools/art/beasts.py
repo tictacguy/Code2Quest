@@ -194,77 +194,76 @@ def strawjack(dy, act):
 
 
 # ---------- Flintback: a heavy lizard of the hills; the flint plates on its back strike sparks ----------
-# Facing the party, low to the ground: a wide flat head thrust forward and a little turned, the
-# back running away behind it with a ragged crest of knapped flint down the spine (the near
-# plates big, the far ones small and higher up), legs splayed with the elbows out, one foreleg
-# a step ahead, the tail swinging out behind.
+# Facing the party, low to the ground: a long flat head thrust at us, the back running away
+# behind it and curving off into the tail, a row of low knapped flint plates from the nape down
+# the spine (the middle ones the biggest), legs splayed with the elbows out, one foreleg a step
+# ahead.
 HIDE = ['u', 'U', 'y', 'Y']
 FACE = ['y', 'Y', 'Y', 'L']
 FLINT = ['1', '2', '3', '4']
-# (x, top, base, half width), far to near: staggered off the spine like a knapped edge
-PLATES = ((17.5, 4, 8.5, 1.2), (14.5, 5.5, 10.5, 1.5), (18.5, 7, 12.5, 1.8), (14, 9, 15, 2.1),
-          (18.5, 10.5, 17, 2.3))
+# (x, y of the base, height, half width) along the spine, from the tail end to the nape
+PLATES = ((22.5, 6.5, 2.5, 1.4), (20.5, 9.5, 3.5, 2.1), (18.5, 12.5, 4.5, 2.7), (17, 15.5, 4, 2.6), (16, 18, 2.5, 1.8))
 
 
 def flintback(dy, act):
     hy = dy + (1 if act else 0)                    # the head dips and the jaw opens to strike
 
     def tail(c):
-        taper(c, [(20, 11 + dy), (25, 10 + dy), (29, 12 + dy), (30.5, 16 + dy)], 2.4, HIDE, 1.0)
+        taper(c, [(19, 8 + dy), (23.5, 6 + dy), (27.5, 7 + dy), (29.5, 10.5 + dy)], 2.6, HIDE, 1.0)
 
     def hind(c):                                   # the hind legs, splayed out behind
         for s in (-1, 1):
-            c.poly([(16 + s * 4, 12 + dy), (16 + s * 9.5, 13.5 + dy), (16 + s * 10, 17 + dy),
-                    (16 + s * 6, 16 + dy)], ['K', 'u', 'U', 'y'], bias=-.2)
+            c.poly([(16.5 + s * 3, 10 + dy), (16.5 + s * 9, 11 + dy), (16.5 + s * 9.5, 14.5 + dy),
+                    (16.5 + s * 5, 14 + dy)], ['K', 'u', 'U', 'y'], bias=-.2)
 
-    def back(c):                                   # hips narrower than the shoulders
-        c.ellipse(16.5, 12.5 + dy, 6, 4.5, HIDE, bias=.2)
+    def back(c):                                   # the back seen running away, hips narrower
+        c.ellipse(17.5, 10 + dy, 4.5, 3.5, HIDE, bias=.2)
+        c.ellipse(16.5, 14.5 + dy, 7, 4.5, HIDE, bias=.15)
 
     def shoulders(c):
-        c.ellipse(16, 18.5 + dy, 10, 4.5, HIDE, bias=.1)
+        c.ellipse(16, 19.5 + dy, 10.5, 4, HIDE, bias=.1)
 
-    def plate(x, top, base, w):
+    def plate(x, y, h, w):
         def draw(c):
-            c.poly([(x - w, base + dy), (x - w * .8, top + 2 + dy), (x - .2, top + dy), (x + w * .4, top + 1.2 + dy),
-                    (x + w, top + 3 + dy), (x + w * .9, base + dy)], FLINT, bias=.15)
+            c.poly([(x - w, y + dy), (x - w * .6, y - h * .8 + dy), (x, y - h + dy), (x + w * .5, y - h * .6 + dy),
+                    (x + w, y + dy)], FLINT, bias=.15)
         return draw
 
     def legs(c):                                   # elbows out; the left foreleg a step ahead
-        c.poly([(9, 18 + dy), (5, 19 + dy), (2.5, 23 + dy), (4, 29.5), (9, 29.5), (7.5, 24 + dy),
-                (10, 22 + dy)], HIDE, bias=.05)
-        c.poly([(23, 18 + dy), (27, 18.5 + dy), (29.5, 22 + dy), (28.5, 27.5), (24, 27.5), (25, 23 + dy),
-                (22.5, 21.5 + dy)], HIDE, bias=-.15)
+        c.poly([(9, 19 + dy), (4.5, 20 + dy), (2, 24 + dy), (3.5, 29.5), (8.5, 29.5), (7, 24.5 + dy),
+                (10, 22.5 + dy)], HIDE, bias=.05)
+        c.poly([(23, 19 + dy), (27.5, 19.5 + dy), (30, 23 + dy), (29, 28), (24.5, 28), (25.5, 23.5 + dy),
+                (22.5, 22 + dy)], HIDE, bias=-.15)
 
-    def head(c):                                   # wide and flat, turned a little to the left
-        c.poly([(9.5, 20 + hy), (12, 17 + hy), (18.5, 17 + hy), (21, 19.5 + hy), (19.5, 23.5 + hy),
-                (15, 25.5 + hy), (10.5, 24 + hy)], FACE, bias=.2)
+    def head(c):                                   # long and flat, its snout pushed at us
+        c.poly([(10.5, 21 + hy), (12.5, 18.5 + hy), (19.5, 18.5 + hy), (21.5, 21 + hy), (20.5, 25 + hy),
+                (17.5, 28.5 + hy), (14, 28.5 + hy), (11.5, 25.5 + hy)], FACE, bias=.25)
         if act:
-            c.poly([(11, 24 + hy), (19, 23.5 + hy), (17.5, 27 + hy), (13, 27.5 + hy)], HIDE, bias=0)
+            c.poly([(12, 26 + hy), (20, 26 + hy), (18, 30 + hy), (14, 30 + hy)], HIDE, bias=0)
 
-    c = layered(W, H, [tail, hind, back] + [plate(*p) for p in PLATES[:3]] + [shoulders] +
-                [plate(*p) for p in PLATES[3:]] + [legs, head])
+    c = layered(W, H, [tail, hind, back] + [plate(*p) for p in PLATES] + [shoulders, legs, head])
     g = c.g
-    for x, top, base, w in PLATES:                 # a pale facet on each flint plate
-        for j in range(max(1, int(base - top) - 3)):
-            xx, yy = int(x - w * .4), int(top) + 2 + j + dy
+    for x, y, h, w in PLATES:                      # a pale facet on each flint plate
+        for j in range(max(1, int(h) - 1)):
+            xx, yy = int(x - w * .3), int(y - h) + 1 + j + dy
             if g[yy][xx] not in '.K':
                 g[yy][xx] = '5'
-    stamp(g, 10, 18 + hy, ['UUU', 'KKKU', '.KoK'])     # ember eyes deep under heavy brows
-    stamp(g, 16, 18 + hy, ['..UU', '.UKKK', '.KoK.'])
-    stamp(g, 13, 22 + hy, ['K.K'])                     # nostrils
-    if act:
-        stamp(g, 12, 24 + hy, ['WKWKWKW', 'rrrrrrK', '.WKWKW.'])
+    stamp(g, 11, 19 + hy, ['UUU', 'KKKU', '.KoK'])     # ember eyes deep under heavy brows
+    stamp(g, 17, 19 + hy, ['..UU', '.UKKK', '.KoK.'])
+    stamp(g, 14, 26 + hy, ['K..K'])                    # nostrils at the end of the snout
+    if not act:
+        stamp(g, 12, 27 + hy, ['W.....W'])             # fangs over the lip
     else:
-        stamp(g, 11, 24 + hy, ['WKKKKKKW'])
-    for x in (3, 5, 7, 24, 26, 28):                    # claws
+        stamp(g, 13, 27 + hy, ['WKWKWK', 'rrrrrr', '.WKWK.'])
+    for x in (2, 4, 6, 25, 27, 29):                    # claws
         put(g, x, 29 if x < 16 else 27, '4')
-    for x, y in ((5, 21), (27, 20), (13, 13), (19, 12)):    # scales
+    for x, y in ((5, 22), (27, 21), (12, 15), (21, 13)):    # scales
         if g[y + dy][x] not in '.K':
             g[y + dy][x] = 'u'
-    sparks = (((14, 3), 'L'), ((20, 6), 'O'), ((12, 8), 'W')) if not act else \
-        (((13, 3), 'L'), ((19, 2), 'W'), ((21, 5), 'O'), ((11, 6), 'L'), ((22, 9), 'W'), ((10, 10), 'O'),
-         ((15, 2), 'o'), ((23, 7), 'L'))
-    for (x, y), k in sparks:                           # sparks struck off the crest
+    sparks = (((15, 9), 'L'), ((21, 3), 'O'), ((13, 12), 'W')) if not act else \
+        (((14, 8), 'L'), ((16, 6), 'W'), ((20, 4), 'O'), ((12, 11), 'L'), ((23, 3), 'W'), ((11, 14), 'O'),
+         ((18, 5), 'o'), ((22, 8), 'L'))
+    for (x, y), k in sparks:                           # sparks struck off the plates
         yy = y + (dy if not act else 0)
         if 2 <= yy < H and g[yy][x] == '.':
             g[yy][x] = k
