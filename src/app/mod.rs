@@ -25,6 +25,7 @@ pub mod town;
 pub mod view;
 
 use crate::content::Content;
+use crate::content::script::Spot;
 use crate::field::Field;
 use crate::game::{Dir, GameState, Request};
 use crate::input::{Act, Keymap, is_force_quit};
@@ -284,12 +285,24 @@ pub struct Session {
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
+    /// While a scene with people walking plays (`walk:`, `appear:`): the game a step before
+    /// its trigger, which the autosave writes instead, so a game left in the middle plays
+    /// the scene again from the start. Not saved itself.
+    pub scene_save: Option<GameState>,
 }
 
 impl Session {
     /// Frames one step takes on the map the party is on.
     pub fn step_frames(&self) -> u32 {
         step_frames(self.field.kind)
+    }
+
+    /// Every tile the party stands on or is stepping into, the hero's first.
+    pub fn player_tiles(&self) -> Vec<(i32, i32)> {
+        let mut player = vec![(self.g.x, self.g.y)];
+        player.extend(self.walk.as_ref().map(|w| w.from));
+        player.extend(follow::tiles(self));
+        player
     }
 
     /// One frame on the map: the clock runs in real time, a game day in `DAY_SECONDS`.
@@ -331,6 +344,7 @@ impl Session {
             creator: None,
             emote: None,
             line: Vec::new(),
+            scene_save: None,
         }
     }
 
@@ -940,6 +954,11 @@ impl App {
         }
         let reset = std::mem::take(&mut self.reset);
         if reset {
+            // A scene cut short leaves nobody on stage and the game as it is now to save.
+            if let Some(s) = self.session.as_mut() {
+                s.scene_save = None;
+                s.field.staged.clear();
+            }
             self.stack.retain(|m| matches!(m, Mode::Explore));
             if self.stack.is_empty() && self.session.is_some() {
                 self.stack.push(Mode::Explore);
@@ -1290,6 +1309,32 @@ impl App {
                     self.queue.push(Mode::Create(Box::new(c)));
                     blocking = true;
                 }
+                Request::Appear(npc, at) => {
+                    if let Some(s) = self.session.as_mut() {
+                        let player = s.player_tiles();
+                        s.field.appear(&npc, at, &player);
+                    }
+                }
+                Request::Walk(npc, spot) => {
+                    let content = &self.ctx.content;
+                    if let Some(s) = self.session.as_mut() {
+                        let to = match spot {
+                            Spot::At(x, y) => (x, y),
+                            Spot::Front { ahead, side } => {
+                                let (fx, fy) = s.g.facing.delta();
+                                // Their right: a quarter turn clockwise on screen.
+                                (
+                                    s.g.x + fx * ahead - fy * side,
+                                    s.g.y + fy * ahead + fx * side,
+                                )
+                            }
+                        };
+                        let player = s.player_tiles();
+                        if !s.field.walk_to(&npc, to, &player, content) {
+                            tracing::warn!("walk:{npc}: they are not on {}", s.field.map_id);
+                        }
+                    }
+                }
                 Request::EndChapter(n) => {
                     // `--check` makes sure the chapter exists.
                     if let Some(ch) = self.ctx.content.chapter(n) {
@@ -1305,6 +1350,22 @@ impl App {
             }
         }
         blocking
+    }
+
+    /// A scene closed. Whoever it had on stage walks to where they belong now (a story spot,
+    /// or out of the door to another map), as when the time of day turns, from where the
+    /// game was before the scene.
+    pub fn scene_over(&mut self) {
+        let content = &self.ctx.content;
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        let was = s.scene_save.take();
+        if s.field.staged.is_empty() && was.is_none() {
+            return;
+        }
+        let was = was.unwrap_or_else(|| s.g.clone());
+        s.field.end_scene(&was, &s.g, content);
     }
 
     /// Go dark over `frames`, then make the change. Only called with effects on.
@@ -1472,7 +1533,8 @@ impl App {
             return;
         };
         let location = s.field.name.clone();
-        match store.save(0, &s.g, &location) {
+        let g = s.scene_save.as_ref().unwrap_or(&s.g);
+        match store.save(0, g, &location) {
             Ok(()) => {
                 s.last_autosave = now.max(1);
                 if let Err(e) = store.backup(600) {
