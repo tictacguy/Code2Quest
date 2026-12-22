@@ -2273,11 +2273,12 @@ fn dungeon_walls() {
             let all: Vec<Run> = (0..runs)
                 .map(|s| run_dungeon(&c, d, level, d.arrival, s))
                 .collect();
-            let geared = (0..runs)
+            let geared: Vec<Run> = (0..runs)
                 .map(|s| run_dungeon(&c, d, level, level, s))
-                .filter(|r| r.won)
-                .count() as f64
-                / runs as f64;
+                .filter(|r| !r.stuck)
+                .collect();
+            let geared =
+                geared.iter().filter(|r| r.won).count() as f64 / geared.len().max(1) as f64;
             let stuck = all.iter().filter(|r| r.stuck).count();
             let tries: Vec<&Run> = all.iter().filter(|r| !r.stuck).collect();
             let n = tries.len() as f64;
