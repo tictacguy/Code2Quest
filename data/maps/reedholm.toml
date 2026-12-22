@@ -221,7 +221,7 @@ at = [17, 16]
 
 [[npcs]]
 npc = "dagny"
-at = [34, 19]
+at = [30, 18]
 
 [[npcs]]
 npc = "odo"
@@ -248,8 +248,8 @@ at = [5, 8]
 # Two fishers at the ends of the walks, facing the water: the float lands on the cell beyond.
 [[npcs]]
 npc = "rinna"
-at = [33, 13]
-facing = "left"
+at = [35, 19]
+facing = "right"
 
 [[npcs]]
 npc = "halde"
