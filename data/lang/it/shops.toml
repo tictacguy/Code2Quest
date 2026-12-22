@@ -13,3 +13,18 @@ greeting = "Acciaio, cuoio e legno, tutto lavoro onesto. Occhio all'incudine."
 id = "quill_wares"
 name = "Merci ambulanti di Quill"
 greeting = "Merce fine per coraggiosi un po' sciocchi, e lo dico con affetto. Qui tutto ha fatto molta strada."
+
+[[shop]]
+id = "reedholm_apothecary"
+name = "Rimedi e pesce di Wenna"
+greeting = "Il banco è mezzo chiuso, la rocca è in lutto. La metà aperta ha ancora quello che ti serve."
+
+[[shop]]
+id = "reedholm_armoury"
+name = "Armeria della rocca"
+greeting = "Da queste rastrelliere si arma la guardia del re. Scegli bene, e in silenzio."
+
+[[shop]]
+id = "reedholm_boatwright"
+name = "Cantiere di Corla"
+greeting = "Oggi non salpa niente, per rispetto. Nodi, cappucci e amuleti te li vendo lo stesso."
