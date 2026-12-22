@@ -2,14 +2,14 @@
 _empty (only the dark), for a tile to swap when the player takes what was hidden:
 
     pot_old       16x16  an old clay pot at the nook, chipped at the rim, moss on its shoulder
-    tree_hollow   52x64  an old oak at the clearing, a hollow in its thick trunk
+    tree_hollow   about 54x64  an old oak at the clearing, a hollow in its thick trunk
     log_hollow    16x16  a hollow log by the woodpile, lying, its open end turned to the viewer
 
 Outlined in m and lit from the top left like the other objects. Standard library only."""
 import math
 
-from common import outline, sprite_text, sway
-from objects import TREE_S, tall
+from common import outline, sprite_text, stamp, sway
+from objects import TREE_S, leafy, tall
 from shapes import Canvas
 
 OUT = 'assets/sprites/tiles/hiding.sprite'
@@ -40,47 +40,55 @@ def pot_old(full):
     return c
 
 
+# The old oak's crown: tree_c's lobes set five rows higher, so the trunk shows below it.
+HOLLOW = [(16, 13, 11), (6, 17, 6), (26, 17, 6), (9, 10, 6), (23, 10, 6), (16, 7, 6),
+          (8, 21, 6), (24, 21, 6), (16, 20, 6)]
+ROOTS = ((-1, 7, 10, 3), (-1, 3, 5, 2), (1, 6, 8, 3), (1, 3, 4, 2), (1, 1, 2, 1))  # side, rise, reach, girth
+
+
+def oak_foot(g, cx, s):
+    """The old oak's trunk, about half as wide as its crown and lit on its left, and its short
+    roots: straight wedges that taper into the ground, a few to a side and none alike, the
+    ground showing between them."""
+    H = len(g)
+    spot = lambda x, y, n: (x * 73856093 ^ y * 19349663) % n == 0            # scattered, not in rows
+    tw = round(15 * s)
+    x0, x1 = round(cx - tw / 2), round(cx + tw / 2)
+    for y in range(round(H - 20 * s), H):
+        for x in range(x0, x1):
+            t = (x - x0) / (x1 - x0 - 1)
+            g[y][x] = 'n' if t < .25 else 'U' if t < .7 else 'u'
+            if spot(x, y // 2, 7) and .2 < t < .85:
+                g[y][x] = 'u'                                                # furrows in the bark
+    for side, rise, reach, girth in ROOTS:
+        edge = x0 if side < 0 else x1 - 1
+        for i in range(reach + 1):
+            t = i / reach
+            x, foot = edge + side * i, H - 1 - rise * (1 - t)                 # its underside, down to the tip
+            th = max(1, round(girth * (1 - t) + .4))
+            for dy in range(th):
+                y = round(foot) - dy
+                g[y][x] = 'u' if dy == 0 else ('n' if side < 0 else 'U')
+
+
 def tree_hollow(full, s=TREE_S):
-    """The old oak, laid out on the 32x40 grid and drawn s times larger like the other trees;
-    the pouch keeps its size, it is something the hero picks up."""
-    W, H = 2 * round(20 * s) + 2, round(40 * s) + 1                         # a row and the sides to spare
-    c = Canvas(W, H)
-    X = lambda x: W / 2 + (x - 16) * s                                      # the 32x40 grid, drawn larger
-    Y = lambda y: H - (40 - y) * s
-    spot = lambda x, y, n: (x * 73856093 ^ y * 19349663) % n == 0           # scattered, not in rows
-    for y in range(round(Y(17)), H):                                         # the thick old trunk, flaring at the foot
-        d = max(0, (y - Y(32)) / s)
-        x0 = X(10 - d * 1.5 - (1 if y >= Y(37) else 0))                      # roots: one spreads wide on the left,
-        x1 = X(22 + d * 0.6 + (2 if y >= Y(38) else 0))                      # a short one and a knuckle on the right
-        for x in range(int(x0), int(math.ceil(x1))):
-            t = (x - x0) / max(1, x1 - x0)
-            c.put(x, y, 'n' if t < .25 else 'U' if t < .7 else 'u')
-            if spot(x, y, 6) and .2 < t < .8:
-                c.put(x, y, 'u')                                             # furrows in the bark
-    for cx, cy, rx, ry in ((16, 10, 13, 9), (8, 14, 7, 6), (24, 13, 7.5, 6.5)):   # the crown, over the trunk's top
-        c.ellipse(X(cx), Y(cy), rx * s, ry * s, ['7', '8', '9', '0'], bias=.1)
-    for y in range(round(Y(20))):                                            # leaves: tufts a step darker
+    """The old oak at the clearing, drawn like the other trees: tree_c's crown set higher on a
+    thick trunk with a hollow in it, a pouch inside while it is full."""
+    g = leafy(4, puffs=HOLLOW, shade=.2, blossoms=False, s=s, foot=oak_foot, lift=5)
+    H, W = len(g), len(g[0])
+    hx, hy, rx, ry = W / 2 - .5 * s, H - 7.5 * s, 3.6 * s, 4.6 * s
+    for y in range(H):                                                       # the hollow
         for x in range(W):
-            k = c.get(x, y)
-            if k in ('9', '0', '8') and spot(x, y, 9):
-                c.put(x, y, {'0': '9', '9': '8', '8': '7'}[k])
-                c.put(x + 1, y, {'0': '9', '9': '8', '8': '7'}[k])
-    for x in range(W):                                                       # the crown's shadow on the trunk
-        top = next((y for y in range(H - 1, -1, -1) if c.get(x, y) in ('7', '8', '9', '0')), None)
-        for y in range(top + 1, top + 1 + round(1.5 * s)) if top is not None else ():
-            if c.get(x, y) in ('n', 'U'):
-                c.put(x, y, 'u')
-    hx, hy = X(15.5), Y(28)
-    c.ellipse(hx, hy, 3.6 * s, 5 * s, ['K'])                                 # the hollow
-    for y in range(int(hy - 6 * s), int(hy + 6 * s)):                        # its lit rim on the left, dark on the right
-        for x in range(int(hx - 6 * s), int(hx + 6 * s)):
-            if c.get(x, y) == 'K' and c.get(x - 1, y) not in ('K', '.') and x < hx:
-                c.put(x - 1, y, 'Z')
-    if full:
-        pouch(c, round(hx), round(hy + 3 * s))
-    for x, y in ((6, 38), (11, 37), (20, 37), (24, 39), (25, 39)):           # root furrows
-        c.put(round(X(x)), round(Y(y)), 'u')
-    return c
+            if ((x + .5 - hx) / rx) ** 2 + ((y + .5 - hy) / ry) ** 2 <= 1:
+                g[y][x] = 'K'
+    for y in range(H):                                                       # its lit rim on the left
+        for x in range(1, W):
+            if g[y][x] == 'K' and g[y][x - 1] in 'nUu' and x < hx:
+                g[y][x - 1] = 'Z'
+    if full:                                                                 # a pouch tucked in, a glint on it
+        stamp(g, round(hx) - 2, round(hy + 2.5 * s) - 3, ['..Y..', '.nUu.', 'nnUUu', 'nUUUu', '.uuu.'])
+        g[round(hy + 2.5 * s) - 1][round(hx) - 1] = 'W'
+    return g
 
 
 def log_hollow(full):
@@ -107,7 +115,7 @@ def sprites():
         note = __doc__.split('\n\n')[0].replace('"""', '') if i == 0 else None
         for full, name in ((True, fn.__name__), (False, fn.__name__ + '_empty')):
             if fn is tree_hollow:                                            # its crown moves in the wind
-                frames = sway(fn(full).g, round(10 * TREE_S), round(4 * TREE_S), 'm')
+                frames = sway(fn(full), round(10 * TREE_S), round(4 * TREE_S), 'm')
                 out.append((OUT, tall(name, frames, note if full else None)))
                 continue
             frames = [('base', outline(fn(full).g, 'm'))]

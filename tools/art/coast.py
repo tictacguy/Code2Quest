@@ -171,16 +171,16 @@ def put(g, x, y, c):
 
 
 def palm(kind, lean, s=1.5):
-    """A coconut palm laid out on a 40x48 canvas and drawn s times larger (60x72): a coconut palm on the sand. A thin trunk that leans and curves, ringed with the
+    """A coconut palm on the sand, laid out on a 52x48 grid and drawn s times larger. A thin trunk that leans and curves, ringed with the
     scars of old fronds, grey-brown and always lit on its west side; at its top a crown of long
-    fronds that rise, spread and droop, each a rib with a fringe of leaflets hanging under it,
-    the front ones lit, the back ones in shade; coconuts under the crown. `kind` 'bow' bends in
+    broad fronds that rise, spread and droop, each a blade lit along its upper edge with short
+    leaflets hanging under it, the front ones lit, the back ones in shade; coconuts under the crown. `kind` 'bow' bends in
     one long curve, 'swing' first leans the other way and then swings over (an S); `lean` 1
     puts the crown east of the foot, -1 west. Mirrored, only the shape turns: the light stays
     in the west. Nothing like the round crowns and cones of the other trees."""
-    W, H = round(40 * s), round(48 * s)
+    W, H = round(52 * s), round(48 * s)                               # wide enough for the crown
     g = grid(W, H)
-    base_x, top_y = W / 2 - 0.5 - lean * 2.5 * s, round(16 * s)                    # the foot set back so the crown fits
+    base_x, top_y = W / 2 - 0.5 - lean * 2.5 * s, round(19 * s)                    # the foot set back so the crown fits
     def trunk_x(y):
         t = (H - 2 - y) / (H - 2 - top_y)                             # 0 at the foot, 1 at the crown
         off = 4 * t + 1.5 * t * t if kind == 'bow' else 5.5 * t - 2 * math.sin(2 * math.pi * t)
@@ -198,32 +198,32 @@ def palm(kind, lean, s=1.5):
                 g[y][x] = c
     cx, cy = trunk_x(top_y), top_y
     rnd = random.Random(70 + (0 if kind == 'bow' else 7) + (lean > 0))
-    # fronds spread like a star with gaps between them, each a rib with a fringe of leaflets
-    # hanging under it; the back ones first, in shade
-    fronds = [(-140, 10, False), (-40, 10, False), (-128, 12, True), (-52, 12, True),
-              (-172, 13, True), (-8, 13, True), (155, 9, True), (25, 9, True),
-              (-105, 7, True), (-75, 7, True)]
+    # six or seven broad fronds that rise, spread and droop: each a blade two or three pixels
+    # thick, lit along its upper edge, with short leaflets hanging under it; back ones first, in shade
+    fronds = [(-148, 13, False), (-38, 13, False), (-172, 19, True), (-6, 19, True),
+              (-118, 15, True), (-66, 15, True), (-92, 9, True)]
     if kind == 'swing':
-        fronds = [(-150, 10, False), (-60, 9, False), (-115, 12, True), (-35, 12, True),
-                  (-178, 12, True), (5, 12, True), (145, 9, True), (40, 10, True),
-                  (-95, 7, True), (-68, 6, True)]
+        fronds = [(-158, 14, False), (-58, 12, False), (-128, 17, True), (-28, 18, True),
+                  (178, 15, True), (8, 14, True)]
     for ang, length, front in fronds:
         ang = ang + rnd.uniform(-6, 6)
-        length *= s
+        length = length * s * rnd.uniform(.92, 1.06)
         if lean < 0:
             ang = 180 - ang                                           # the crown turned with the trunk
         a_r = math.radians(ang)
-        rib, lit_, dark = ('9', '0', '8') if front else ('8', '8', '7')
-        steps = int(length * 2)
+        edge, body, under = ('0', '9', '8') if front else ('9', '8', '7')
+        out = 1 if math.cos(a_r) > 0 else -1                          # the way the frond reaches
+        steps = int(length * 3)
         for k in range(steps + 1):
             t = k / steps
             x = cx + math.cos(a_r) * length * t
-            y = cy + math.sin(a_r) * length * t * 1.05 + length * 0.8 * t * t    # rises, then droops
-            if t > 0.15 and k % 2 == 0:                               # a fringe of leaflets under the rib
-                leaf = 1 + round(2.2 * s * (1 - t) * (0.6 + 0.4 * rnd.random()))
-                for d in range(1, leaf + 1):
-                    put(g, x + 0.4 * d * (1 if math.cos(a_r) > 0 else -1), y + d, dark if d > 1 else lit_)
-            put(g, x, y, rib)
+            y = cy + math.sin(a_r) * length * t * 1.05 + length * 0.6 * t * t    # rises, then droops
+            th = 1 if t > .92 else 2 + (.2 < t < .7)                             # thickest in its middle
+            for d in range(th):                                       # the blade, its upper edge lit
+                put(g, x, y - d, edge if d == th - 1 and th > 1 else body if d else under)
+            if .15 < t < .9 and k % 6 == 0:                           # leaflets under it, a step darker at the root
+                for d in range(1, 3 + (t < .55)):
+                    put(g, x + 0.6 * d * out, y + d, under if d == 1 else body)
     for dx, dy in ((-1.5, 2), (1, 2.5), (0, 3.5)):                    # coconuts under the crown
         x, y = cx + dx * s, cy + dy * s
         put(g, x, y, 'u'); put(g, x + 1, y, 'z'); put(g, x, y + 1, 'z'); put(g, x + 1, y + 1, 'z')
@@ -252,16 +252,17 @@ def palm_frames(kind, lean):
     """The palm at rest, base, and in the wind, w1 and w2 (common.SWAY): the crown and the top
     of the trunk move, the trunk below and its foot stay put. Outlined afresh on each frame."""
     body = palm(kind, lean)
+    bend = 1 + max(y for y, row in enumerate(body) if any(c in '0987' for c in row))   # under the crown
     frames = []
     for name, k in SWAY:
-        f = palm_ink(lean_rows(body, PALM_BEND, PALM_TIP, k))
+        f = palm_ink(lean_rows(body, bend, PALM_TIP, k))
         if k:
-            close_pinholes(f, PALM_BEND, 'm')
+            close_pinholes(f, bend, 'm')
         frames.append((name, f))
     return frames
 
 
-PALM_BEND, PALM_TIP = 33, 24                                          # the rows that move: crown and its top
+PALM_TIP = 28                                           # the rows that move: crown and its top
 
 
 PALMS = (('palm_a', 'bow', 1), ('palm_b', 'bow', -1), ('palm_c', 'swing', 1), ('palm_d', 'swing', -1))
@@ -510,7 +511,7 @@ def sprites():
         (OUT, sprite_text('surf_c', 16, 16, surf(2))),
         (OUT, sprite_text('surf_d', 16, 16, surf(3))),
     ] + [
-        (OUT, sprite_text(name, 60, 72, palm_frames(kind, lean),
+        (OUT, sprite_text(name, 78, 72, palm_frames(kind, lean),
                           f'A coconut palm on the sand, its trunk in a {"long curve" if kind == "bow" else "swing"}, '
                           f'the crown {"east" if lean > 0 else "west"} of its foot\n'
                           '(object, blocks, tall). From tools/art/coast.py.'))

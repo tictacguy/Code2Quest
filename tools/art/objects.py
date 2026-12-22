@@ -304,11 +304,19 @@ TREE_S = 1.6
 
 
 def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=(15, 6), s=TREE_S):
-    """fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
+    """A tree in the wind (see leafy): wind is the rows (bend, tip) on the 32x40 grid for its
+    frames (common.sway)."""
+    g = leafy(seed, fruit, count, puffs, shade, blossoms, s)
+    return sway(g, round(wind[0] * s), round(wind[1] * s), key='m')
+
+
+def leafy(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, s=TREE_S, foot=None, lift=0):
+    """A leafy tree at rest, before its outline. fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
     (x, y, radius) circles on the 32x40 grid, back to front, drawn s times larger about the foot
     of the trunk, with a few small puffs on the rim so a big crown is not a handful of smooth
-    balls. shade darkens the whole crown a little. wind: the rows (bend, tip) on the 32x40 grid
-    for the frames in the wind (common.sway)."""
+    balls. shade darkens the whole crown a little. foot(g, cx, s) draws the trunk under the crown
+    in place of the plain one; lift says how many rows of the grid the crown sits higher than a
+    plain tree's, so its violet underside and its fruit follow it up."""
     W, H = 2 * round(18 * s) + 2, round(40 * s)    # room for the rim; tall() trims the sides
     r = random.Random(seed)
     g = grid(W, H)
@@ -319,7 +327,10 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=
         a = r.uniform(0, 2 * math.pi)
         P.append((x + math.cos(a) * rad * .8, y + math.sin(a) * rad * .7 - 1, rad * r.uniform(.3, .45)))
     P.sort(key=lambda q: q[1])
-    trunk(g, cx0, H - 10 * s, round(4 * s), s)
+    if foot:
+        foot(g, cx0, s)
+    else:
+        trunk(g, cx0, H - 10 * s, round(4 * s), s)
     owner = {}
     for i, (cx, cy, rad) in enumerate(P):
         for y in range(max(0, int(cy - rad - 1)), min(H, int(cy + rad + 2))):
@@ -345,10 +356,10 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=
     # canopy underside goes violet: shade on the bottom puffs
     wave = r.uniform(0, math.tau)
     for (x, y), (i, nx, ny, d) in owner.items():
-        edge = H - 13 * s + 1.6 * s * math.sin(x * .42 + wave)       # a wavy edge, not a ruled line
+        edge = H - (13 + lift) * s + 1.6 * s * math.sin(x * .42 + wave)       # a wavy edge, not a ruled line
         if y > edge - 2 and ny > .2 and g[y][x] in '78' and (y > edge or bayer(x, y) < (y - edge + 2) / 3):
             g[y][x] = 'l' if bayer(x, y) < .6 else '7'
-    top = H - 11 * s                           # fruit and blossoms hang above the underside
+    top = H - (11 + lift) * s                  # fruit and blossoms hang above the underside
     if fruit:
         for _ in range(round(count * s * s)):
             pts = list(owner.items())
@@ -363,7 +374,7 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=
             (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
             if d < .8 and y < top:
                 g[y][x] = 'W'
-    return sway(g, round(wind[0] * s), round(wind[1] * s), key='m')
+    return g
 
 
 def trunk(g, cx, top, tw, s):
@@ -380,6 +391,11 @@ def trunk(g, cx, top, tw, s):
             if y == H - 1 and w > tw + 3 and abs(u - .5) > .12 and (abs(u - .25) < .07 or abs(u - .75) < .07):
                 continue                      # the ground between the roots
             g[y][x] = 'n' if u < .2 else ('u' if u > .7 else 'U')
+
+
+# tree_b's crown: the same size as ROUND, its lobes heaped to one side and a shoulder on the other.
+LOPSIDED = [(15, 18, 11), (6, 22, 6), (25, 18, 7), (9, 11, 7), (20, 9, 7), (26, 25, 5),
+            (12, 26, 6), (21, 26, 6), (14, 6, 5)]
 
 
 # Two more crowns so a wood is not one tree repeated: a tall narrow one and a broad low one.
@@ -1001,7 +1017,7 @@ def sprites():
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
         (TERRAIN, tall('tree_a', tree(1), 'round summer trees with violet shade')),
-        (TERRAIN, tall('tree_b', tree(2, ('L', 'Y')))),
+        (TERRAIN, tall('tree_b', tree(2, ('L', 'Y'), puffs=LOPSIDED))),
         (TERRAIN, tall('tree_d', tree(5, puffs=TALL, shade=.1, blossoms=False, wind=(16, 6)),
                               'a tall narrow crown, for woods that are not one tree repeated')),
         (TERRAIN, tall('tree_e', tree(6, puffs=BROAD, shade=.15, blossoms=False, wind=(14, 10)),
