@@ -101,26 +101,25 @@ frame base
 f.....
 z.....
 
-# dry earth crack
+# cracked stone
 sprite crack_a
 size 6 6
 frame base
-u.....
-.u....
-.uu...
-...uu.
-...u.u
-..u...
+1.....
+.1....
+.KK3..
+...K3.
+...1K3
+.....1
 
-# dry earth crack
+# cracked stone
 sprite crack_b
-size 6 5
+size 6 4
 frame base
-....u.
-...u..
-uuu...
-...uu.
-.....u
+1K....
+.3KK..
+..33K1
+....3.
 
 # moss patch
 sprite moss
