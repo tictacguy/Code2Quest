@@ -1,9 +1,8 @@
-# The king's hall in Reedholm's keep: a small room of dark timber, its windows on the lake. The
+# The king's hall in Reedholm's keep: a small room of dark oak, its windows on the lake. The
 # throne stands on a low dais in the middle of the back wall, and a carpet runs from the door to
 # the dais. The one council table keeps to the east wall, a chair in profile at each end; the
-# lake banners hang on the west side of the back wall, and against the west wall two benches in
-# profile face the carpet, for those waiting to be heard. A door in the back wall, east, opens
-# on the keep's store.
+# lake banners hang on the west side of the back wall, with the floor clear beneath them. The
+# walls are dark oak panelling. A door in the back wall, east, opens on the keep's store.
 
 id = "reedholm_hall"
 name = "The King's Hall"
@@ -17,16 +16,16 @@ grid = '''
 #Bobo#####o#o+#
 #....[-T-]....#
 #.....123.....#
-#n....456.....#
+#.....456.....#
 #.....456rlcLR#
-#n....456.....#
+#.....456.....#
 #.....456.....#
 #.....789.....#
 #######_#######
 '''
 
 [legend]
-"#" = "wall_timber_in"
+"#" = "wall_inn"
 "." = "floor_wood"
 "o" = "window_timber_in"
 "B" = "banner_lake"
@@ -42,7 +41,6 @@ grid = '''
 "r" = "chair_side_r"
 "R" = "chair_side_l"
 "_" = "rug"
-"n" = "bench_side_r"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"

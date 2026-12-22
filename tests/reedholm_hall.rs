@@ -133,21 +133,13 @@ fn nothing_stands_before_a_window_or_a_door_and_the_hall_keeps_no_stores() {
         .filter(|&(x, y)| id(&c, hall, x, y) == "council_table_l")
         .count();
     assert_eq!(tables, 1, "one council table");
-    // West of the carpet, below the dais, only two benches against the wall, turned to the
-    // carpet and clear of it, for those waiting to be heard.
-    let mut benches = Vec::new();
+    // West of the carpet, below the dais, the floor stays clear: the banners hang there alone.
     for (x, y) in cells().filter(|&(x, y)| x > 0 && x < 6 && y > 2 && y < hall.height - 1) {
-        match id(&c, hall, x, y) {
-            "floor_wood" => {}
-            "bench_side_r" => benches.push((x, y)),
-            t => panic!("({x},{y}): {t} on the benches' side"),
-        }
-    }
-    assert_eq!(benches, [(1, 4), (1, 6)]);
-    for &(x, y) in &benches {
-        for (dx, dy) in [(1, -1), (1, 0), (1, 1)] {
-            assert!(!id(&c, hall, x + dx, y + dy).starts_with("carpet"));
-        }
+        assert_eq!(
+            id(&c, hall, x, y),
+            "floor_wood",
+            "({x},{y}) on the banners' side"
+        );
     }
     // The throne faces the door from the middle of the dais.
     assert_eq!(id(&c, hall, 7, 2), "throne");
