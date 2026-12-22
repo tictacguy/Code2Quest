@@ -72,18 +72,30 @@ impl FactionState {
     }
 }
 
-/// Buy and sell multipliers for a shop, from the keeper's faction.
+/// Buy and sell multipliers for a shop, from the keeper's faction, and the share of the list
+/// price a shop pays (`formulas.sell_ratio`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Prices {
     pub buy: f64,
     pub sell: f64,
+    pub ratio: f64,
 }
 
 impl Prices {
+    /// List prices with the default share for selling.
     pub const LIST: Prices = Prices {
         buy: 1.0,
         sell: 1.0,
+        ratio: 0.5,
     };
+
+    /// List prices, selling at the content's share.
+    pub fn list(content: &Content) -> Prices {
+        Prices {
+            ratio: content.formulas.sell_ratio,
+            ..Prices::LIST
+        }
+    }
 
     /// The price of something listed at `list`, when buying.
     pub fn buy_price(&self, list: u32) -> u32 {
@@ -94,10 +106,11 @@ impl Prices {
         }
     }
 
-    /// What a shop pays for something listed at `list`: half, moved by scarcity. Standing only
-    /// lowers what you pay, so selling never pays more than buying costs.
+    /// What a shop pays for something listed at `list`: its share of the list price (half by
+    /// default), moved by scarcity. Standing only lowers what you pay, so selling never pays
+    /// more than buying costs.
     pub fn sell_price(&self, list: u32) -> u32 {
-        (f64::from(list / 2) * self.sell).floor() as u32
+        ((f64::from(list) * self.ratio).floor() * self.sell).floor() as u32
     }
 }
 
@@ -137,7 +150,7 @@ impl WorldState {
     /// Prices in the shops of `faction` (None for a travelling trader, who keeps list prices).
     pub fn prices(&self, faction: Option<&str>, content: &Content) -> Prices {
         let Some(st) = faction.and_then(|f| self.factions.get(f)) else {
-            return Prices::LIST;
+            return Prices::list(content);
         };
         let f = faction.unwrap_or_default();
         let scarcity = match st.resources {
@@ -163,6 +176,7 @@ impl WorldState {
         Prices {
             buy: market * regard,
             sell: market,
+            ratio: content.formulas.sell_ratio,
         }
     }
 
@@ -427,6 +441,24 @@ mod tests {
             &[],
         );
         assert_eq!(g.world.faction(&faction).unwrap().standing, 0);
+    }
+
+    #[test]
+    fn selling_pays_the_share_the_formulas_say() {
+        let mut content = real();
+        assert_eq!(content.formulas.sell_ratio, 0.5);
+        let g = game(&content, 1);
+        assert_eq!(
+            g.shop_prices("pell_provisions", &content).sell_price(101),
+            50
+        );
+        content.formulas.sell_ratio = 0.25;
+        assert_eq!(
+            g.shop_prices("pell_provisions", &content).sell_price(101),
+            25
+        );
+        // List prices too: a travelling trader, and what the item menu says it is worth.
+        assert_eq!(Prices::list(&content).sell_price(101), 25);
     }
 
     #[test]
