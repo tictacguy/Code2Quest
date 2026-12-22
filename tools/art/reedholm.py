@@ -419,13 +419,18 @@ def keep_wall_h():
     """The keep's curtain wall, east-west, 16x40: stone below, a timber gallery on top under a
     slate cap; it repeats across, the openings one a tile."""
     g = grid(16, 40)
-    for y in range(2, 7):                                           # the cap, slates seen from above
-        for x in range(16):
-            c = 'V' if (x + (y % 2) * 2) % 4 else 'Q'
-            if y == 2:
+    for y in range(1, 7):                                           # a lean-to of boards over the gallery,
+        for x in range(16):                                         # its edge thick at the front
+            k = x % 4
+            c = 'n' if y < 3 else 'U'
+            if k == 3:
+                c = 'u'
+            if y == 1:
                 c = 'm'
-            if y >= 5:
-                c = 'Q' if y == 5 else 'K'
+            if y == 5:
+                c = 'q' if x % 4 else 'n'
+            if y == 6:
+                c = 'u'
             g[y][x] = c
     gallery(g, 0, 7, 15, 18)
     stone_band(g, 0, 19, 15, 39, seed=5)
@@ -500,14 +505,15 @@ def lake_sluice(open_, phase=0):
         for y in range(3, 6):
             put(g, px, y, 'n'); put(g, px + 1, y, 'U'); put(g, px + 2, y, 'U'); put(g, px + 3, y, 'u')
         put(g, px, 3, 'q'); put(g, px + 1, 3, 'n'); put(g, px + 2, 3, 'n')
-    for y in range(0, 7):                                           # the winch: a wheel of oak, spoked
-        for x in range(4, 13):
-            d = math.hypot(x + 0.5 - 8, (y + 0.5 - 3.2) * 1.15)
-            if 2.2 < d < 3.6:
-                put(g, x, y, 'n' if x < 8 else 'U')
-            elif d <= 2.2 and (x == 8 or y == 3):
-                put(g, x, y, 'U')
-    put(g, 8, 3, '3')
+    for y in range(1, 6):                                           # the winch: a drum of oak across the
+        for x in range(3, 13):                                      # posts, rope wound round it
+            c = 'n' if y < 3 else 'U' if y < 5 else 'u'
+            if x % 2 == 0 and 1 < y < 5:
+                c = 'X' if y < 4 else 'z'
+            put(g, x, y, c)
+    for y in range(0, 4):                                           # the crank at its east end
+        put(g, 14, y, '3')
+    put(g, 15, 0, 'n'); put(g, 15, 1, 'U')
     rect(g, 7, 7, 9, 7, '2')                                        # the chain down to the gate
     for y in range(8, gy0):
         put(g, 8, y, '3' if y % 2 else '2')

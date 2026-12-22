@@ -333,12 +333,12 @@ idAgAd.dAiAd.dA.
 sprite lake_sluice_closed
 size 16 32
 frame base
-.....mnnUUm.....
-....mnnmUUUm....
-mmmmnnmmUmUUmmmm
-qnnunnUU3UUUqnnu
-nUUumnmmUmUmnUUu
-nUUummnnUUmmnUUu
+...mmmmmmmmmmm3n
+..mnnnnnnnnnnm3U
+mmmnXnXnXnXnXm3m
+qnnUXUXUXUXUXn3u
+nUUUzUzUzUzUzUUu
+nUUuuuuuuuuuuUUu
 nnnnnnnnnnnnnnnn
 UUUUUUU222UUUUUU
 uuuuuuuu2uuuuuuu
@@ -370,12 +370,12 @@ nUUui2iuiu2unUUu
 sprite lake_sluice_open
 size 16 32
 frame f0
-.....mnnUUm.....
-....mnnmUUUm....
-mmmmnnmmUmUUmmmm
-qnnunnUU3UUUqnnu
-nUUumnmmUmUmnUUu
-nUUummnnUUmmnUUu
+...mmmmmmmmmmm3n
+..mnnnnnnnnnnm3U
+mmmnXnXnXnXnXm3m
+qnnUXUXUXUXUXn3u
+nUUUzUzUzUzUzUUu
+nUUuuuuuuuuuuUUu
 nnnnnnnnnnnnnnnn
 UUUUUUU222UUUUUU
 uuuuuuuu2uuuuuuu
@@ -403,12 +403,12 @@ nUUudDAdDAdDnUUu
 ..D.dWDdDWDD.W..
 ..DWdDDWDWDW....
 frame f1
-.....mnnUUm.....
-....mnnmUUUm....
-mmmmnnmmUmUUmmmm
-qnnunnUU3UUUqnnu
-nUUumnmmUmUmnUUu
-nUUummnnUUmmnUUu
+...mmmmmmmmmmm3n
+..mnnnnnnnnnnm3U
+mmmnXnXnXnXnXm3m
+qnnUXUXUXUXUXn3u
+nUUUzUzUzUzUzUUu
+nUUuuuuuuuuuuUUu
 nnnnnnnnnnnnnnnn
 UUUUUUU222UUUUUU
 uuuuuuuu2uuuuuuu
@@ -436,12 +436,12 @@ nUUudDAdDWdDnUUu
 ...DWDADWAWDW...
 ....WDAdWDdDWD..
 frame f2
-.....mnnUUm.....
-....mnnmUUUm....
-mmmmnnmmUmUUmmmm
-qnnunnUU3UUUqnnu
-nUUumnmmUmUmnUUu
-nUUummnnUUmmnUUu
+...mmmmmmmmmmm3n
+..mnnnnnnnnnnm3U
+mmmnXnXnXnXnXm3m
+qnnUXUXUXUXUXn3u
+nUUUzUzUzUzUzUUu
+nUUuuuuuuuuuuUUu
 nnnnnnnnnnnnnnnn
 UUUUUUU222UUUUUU
 uuuuuuuu2uuuuuuu
@@ -821,12 +821,12 @@ sprite keep_wall_h
 size 16 40
 frame base
 ................
-................
 mmmmmmmmmmmmmmmm
-VVQVVVQVVVQVVVQV
-QVVVQVVVQVVVQVVV
-QQQQQQQQQQQQQQQQ
-KKKKKKKKKKKKKKKK
+nnnunnnunnnunnnu
+UUUuUUUuUUUuUUUu
+UUUuUUUuUUUuUUUu
+nqqqnqqqnqqqnqqq
+uuuuuuuuuuuuuuuu
 nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 nUUunUUunUUunUUu
