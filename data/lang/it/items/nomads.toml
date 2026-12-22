@@ -1,0 +1,80 @@
+# Italiano, sopra data/items/nomads.toml. Solo id e testi: il resto viene dal file inglese.
+[[item]]
+id = "ninefold_knot"
+name = "Nodo dei nove giri"
+description = "Una corda annodata su se stessa nove volte e mai sciolta. Il fuoco ci scivola sopra, il buio non trova presa, e un colpo che dovrebbe stordire fa solo un gran rumore."
+
+[[item]]
+id = "hearthstone_pendant"
+name = "Ciondolo di pietra del focolare"
+description = "Una pietra piatta presa da un vecchio focolare, ancora tiepida di notte. Con lei addosso, quando tutto brucia, si resta freschi."
+
+[[item]]
+id = "rootbound_ring"
+name = "Anello di radice"
+description = "Un anello di radice cresciuto intorno a un sassolino. Pesa più di quanto sembri, e così chi lo porta."
+
+[[item]]
+id = "dusk_veil"
+name = "Velo del crepuscolo"
+description = "Un velo grigio che sembra un po' più scuro della luce intorno. Le parole dette lì sotto escono sempre."
+
+[[item]]
+id = "drifters_coat"
+name = "Cappotto del viandante"
+description = "Un cappotto lungo, rattoppato con altri tre cappotti. Il vento ci gira intorno invece di attraversarlo."
+
+[[item]]
+id = "crooked_hat"
+name = "Cappello storto"
+description = "Ilvo giura che era dritto quando gliel'ha venduto. Scivola su un occhio: male per la mira, e chissà come benissimo per la fortuna."
+
+[[item]]
+id = "whistling_turnip"
+name = "Rapa che fischia"
+description = "Una rapa con un buco che la attraversa da parte a parte. Con il vento giusto fischia, sempre le stesse tre note. La gente se ne accorge."
+
+[[item]]
+id = "firefly_charm"
+name = "Amuleto della lucciola"
+description = "Una gabbietta di salice con dentro niente. Dopo il tramonto una lucciola trova chi la porta e ne segue i passi fino a casa."
+
+[[item]]
+id = "squallbrand"
+name = "Lama di burrasca"
+description = "Una lama larga che Ilvo ha piegato durante una tempesta e non venderà due volte. Taglia con il vento alle spalle."
+
+[[item]]
+id = "cinder_kris"
+name = "Kris di brace"
+description = "Una piccola lama ondulata temprata nella cenere, non nell'acqua. Sa ancora di fuoco."
+
+[[item]]
+id = "galewing_bow"
+name = "Arco ala di raffica"
+description = "Corda di budello e penne di gabbiano. Le frecce trovano il vento e ci salgono sopra."
+
+[[item]]
+id = "stonefist_wraps"
+name = "Fasce pugno di pietra"
+description = "Fasce di cuoio con sassi di fiume cuciti sulle nocche. Colpiscono come una frana, una frana piccola."
+
+[[item]]
+id = "dawnglass_rod"
+name = "Verga di vetro d'alba"
+description = "Una verga con in cima una perla di vetro chiaro che tiene dentro un po' di mattina."
+
+[[item]]
+id = "squall_jar"
+name = "Vaso di burrasca"
+description = "Un vaso sigillato con dentro una tempesta. Aprilo verso il nemico e stai ben indietro."
+
+[[item]]
+id = "campfire_broth"
+name = "Brodo del bivacco"
+description = "Una pentola del brodo di Ilvo, ce n'è per tutti. Nessuno chiede cosa ci sia dentro. Cura 120 PV a tutto il gruppo."
+
+[[item]]
+id = "sneezing_powder"
+name = "Polvere da starnuto"
+description = "Un pizzico, e tutti i nemici della battaglia starnutiscono insieme. Fa pochissimo male, ma a tutti."

@@ -77,3 +77,17 @@ strength = 45
 production = 1
 upkeep = 2
 relations = { thornwick = -70 }
+
+[[faction]]
+id = "reedholm"
+name = "Reedholm"
+kind = "village"
+label = "Town"
+leader = "Princess Ysmay"
+territory = ["reedholm"]
+goal = "Mourn its king and keep the lake in its banks."
+resources = 60
+strength = 30
+production = 3
+upkeep = 3
+relations = { thornwick = 20 }
