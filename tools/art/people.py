@@ -689,13 +689,121 @@ CAST['brannock'] = {'head': 'crop', 'body': 'bare',
 THORNWICK = ['wynne', 'brannock']
 
 
+# Reedholm, the town on the lake. The lakefolk share a look: a teal kerchief knotted at the
+# neck, reed-coloured belts, and dark blue-green waders or canvas trousers rolled for the water.
+# Hair u U n and skin k s S stay free, as on the villagers, so data/appearance.toml can recolour
+# the townsfolk; the named people have colours of their own.
+NECK = [(2, 'down', merge(rows_at(7, 13, ['tTTTTt']), {(9, 14): 'T', (10, 14): 't'})),
+        (2, 'up', rows_at(6, 13, ['tTTTTTTt'])),
+        (2, 'left', rows_at(7, 13, ['tTTt']))]
+LAKE = {'g': 'e', 'G': 'E', 'p': 'Q', 'P': 'V', 'f': '1', 'F': '2'}
+BEARD_GREY = [(1, 'down', merge(rows_at(6, 12, ['3444443', '.3443.', '..33..']), rows_at(6, 8, ['33....33']))),
+              (1, 'left', merge(rows_at(2, 12, ['3443', '.344', '..3.']), rows_at(4, 8, ['33'])))]
+
+
+def cloak(dark, mid, light, clasp):
+    """A cloak from the shoulders: its edges past the arms from the front, the whole back from
+    behind, trailing behind from the side."""
+    down = merge({(3, y): dark for y in range(14, 20)}, {(16, y): dark for y in range(14, 20)},
+                 {(4, y): mid for y in range(14, 20)}, {(15, y): mid for y in range(14, 20)})
+    up = rows_at(3, 13, [dark + mid * 12 + dark] * 2 + [dark + mid * 3 + light + mid * 8 + dark] * 4 +
+                 [dark * 14])
+    side = rows_at(10, 13, [mid * 3 + dark, mid * 4 + dark, mid * 4 + dark, mid * 5 + dark, mid * 5 + dark,
+                            dark * 6])
+    return [(-1, 'down', down), (2, 'down', {(5, 13): clasp, (14, 13): clasp}), (2, 'up', up),
+            (-1, 'left', side)]
+
+
+STEEL_CAP = ['.....2222.....', '...23345532...', '..2345554332..', '.234444433332.', '.233333333332.',
+             '22222222222222']
+CAST['ysmay'] = {   # the princess, in mourning for the king: a dark veil and gown, silver and lake blue
+    'head': 'hood_long', 'body': 'robe',
+    'keys': {'o': '1', 'O': '2', 'x': 'l', 'h': 'e', 'H': 'E', 'I': 'f', 'c': 'K', 'C': '1', 'D': '2',
+             'g': '4', 'G': '5', 'f': '1', 'F': '2'},
+    'over': [(2, 'down', merge(rows_at(7, 8, ['45CC54']), rows_at(9, 14, ['4', 'C']), rows_at(4, 19, ['l' * 12]))),
+             (2, 'up', rows_at(4, 19, ['l' * 12])),
+             (2, 'left', merge(rows_at(2, 8, ['4C5']), rows_at(6, 19, ['l' * 6])))],
+}
+CAST['rennick'] = {  # the captain of the keep's guard: a steel breastplate and a lake-blue cloak
+    'head': 'combed',
+    'keys': dict(STEEL, h='K', H='1', I='2', g='u', G='U', p='1', P='2', f='u', F='U'),
+    'over': cloak('a', 'Q', 'V', 'Y')
+    + [(1, 'down', merge(rows_at(9, 13, ['Yy']), {(14, 17): 'Y', (15, 18): '4', (15, 19): '4'})),
+       (1, 'left', {(9, 17): 'Y', (8, 18): '4', (7, 19): '4'})],
+}
+CAST['reedholm_guard'] = {   # the keep's guard: a steel cap, a lake-blue coat, a spear
+    'keys': {'c': 'Q', 'C': 'V', 'D': 'A', 'g': 'u', 'G': 'U', 'p': '1', 'P': '2'},
+    'over': [(1, v, rows_at(3, 2, STEEL_CAP)) for v in ('down', 'up')]
+    + [(1, 'left', rows_at(3, 2, [r[1:] + '.' for r in STEEL_CAP]))]
+    + held(2, 4, 20, 'uU', top=['4', '5', '4']),
+}
+CAST['tobb'] = {    # the lock-keeper: grey beard, a moss oilskin, the great key at his belt, a boathook
+    'head': 'bald', 'keys': dict(LAKE, h='3', H='4', I='5', c='i', C='I', D='j'),
+    'over': BEARD_GREY + NECK[1:]
+    + [(3, 'down', rows_at(13, 16, ['.33', '3.4', '.34', '..4', '.44'])),
+       (3, 'left', rows_at(8, 16, ['33', '34', '.4']))]
+    + held(2, 3, 20, 'uU', top=['33.', '..3', '.3.', '.3.']),
+}
+CAST['corla'] = {   # the boatwoman: auburn hair tied back, sleeves rolled, an oar on her shoulder
+    'head': 'tied', 'keys': dict(LAKE, h='M', H='N', I='q', c='t', C='T', D='d', p='z', P='X'),
+    'over': [(2, 'down', merge(rows_at(7, 13, ['wWWWWw']), {(9, 14): 'W', (10, 14): 'w'})),
+             (2, 'left', rows_at(7, 13, ['wWWw'])), (2, 'up', rows_at(6, 13, ['wWWWWWWw']))]
+    + held(2, 7, 20, 'nU', top=['.n.', 'nNn', 'nNn', 'nNn', 'nNn', 'nNn', '.n.']),
+}
+CAST['hollis'] = {   # the innkeeper: curly hair and a moustache, a white apron, a mug in his hand
+    'head': 'curly', 'keys': dict(LAKE, c='r', C='R', D='o', p='1', P='2'),
+    'over': NECK
+    + [(1, 'down', merge(rows_at(7, 15, ['wWWWWw', 'wWWWWw', 'wWWWWw', 'wwwwww']), rows_at(7, 11, ['uUUUUu']),
+                         rows_at(15, 15, ['WW', 'YL', 'Yy']))),
+       (1, 'left', merge(rows_at(3, 11, ['UUu']), rows_at(8, 15, ['wW', 'wW', 'ww'])))],
+}
+CAST['lakefolk_fisher'] = {   # a fisherwoman in green waders, a reed kerchief, a fish on a string
+    'head': 'kerchief', 'keys': dict(LAKE, o='y', O='e', x='E', c='g', C='G', D='I'),
+    'over': NECK + [(3, 'down', rows_at(15, 16, ['n', 'c', 'C', 'C', 'c'])),
+                    (3, 'left', rows_at(10, 16, ['n', 'c', 'C', 'c']))],
+}
+CAST['lakefolk_vendor'] = {   # a stallholder: a terracotta dress, a reed apron, a basket on her arm
+    'head': 'bun', 'body': 'robe', 'keys': dict(LAKE, c='k', C='N', D='q'),
+    'over': NECK + [(1, 'down', merge(rows_at(7, 15, ['eEEEEe', 'eEEEEe', 'eeeeee']),
+                                      rows_at(13, 15, ['y..y', 'yYCY', 'YyyY', '.yy.']))),
+                    (1, 'left', rows_at(9, 15, ['y..y', 'yYCY', 'YyyY', '.yy.']))],
+}
+CAST['lakefolk_smith'] = {    # the armourer: a leather apron over a grey shirt, tongs in his fist
+    'head': 'crop', 'keys': dict(LAKE, c='2', C='3', D='4'),
+    'over': NECK + [(1, 'down', rows_at(6, 14, ['UnnnnnnU', 'UnnnnnnU', 'UnnnnnnU', 'UnnnnnnU', '.UnnnnU.'])),
+                    (1, 'left', rows_at(7, 14, ['Unn', 'Unn', 'Unn', 'Unn']))]
+    + held(16, 12, 19, '23', top=['2.2', '2.2'], hand='s')[:1],
+}
+CAST['lakefolk_boatman'] = {  # a boatman: a teal bandana, a striped shirt, a coil of rope
+    'head': 'bandana', 'keys': dict(LAKE, o='t', O='T', x='d', c='w', C='W', D='W', p='z', P='X'),
+    'over': [(1, 'down', merge(band(14, 5, 14, 'a'), band(16, 6, 13, 'a'), rows_at(12, 13, ['nee', 'n.e', 'nee']))),
+             (1, 'up', merge(band(14, 5, 14, 'a'), band(16, 6, 13, 'a'))),
+             (1, 'left', merge(band(14, 7, 12, 'a'), band(16, 7, 12, 'a')))],
+}
+SHAWL_LAKE = {v: {k: {'p': 't', 'P': 'T', 'v': 'd'}[c] for k, c in px.items()} for v, px in SHAWL.items()}
+CAST['lakefolk_elder'] = {    # an old one of the lake: grey hair, a teal shawl, a stick
+    'head': 'bob', 'body': 'robe', 'keys': dict(LAKE, h='3', H='4', I='5', c='1', C='2', D='l'),
+    'over': [(1, v, px) for v, px in SHAWL_LAKE.items()] + held(16, 12, 20, 'uU', top=['UU'], hand='s')[:1]
+    + [(1, 'up', pole(3, 12, 20, 'uU', top=['UU']))],
+}
+CAST['lakefolk_child'] = {    # a child of the lake: a teal kerchief, a little fishing rod
+    'head': 'curly', 'small': True, 'keys': dict(LAKE, c='B', C='c', D='C', p='z', P='X'),
+    'over': NECK + held(2, 6, 20, 'nU'),
+}
+CAST['lakefolk_child_b'] = {  # another child: pigtails, a reed-yellow smock, a paper boat
+    'head': 'pigtails', 'small': True, 'keys': dict(LAKE, c='y', C='e', D='E', p='z', P='X'),
+    'over': NECK + [(3, 'down', rows_at(14, 16, ['.W.', 'WWW', '444']))],
+}
+REEDHOLM = ['ysmay', 'rennick', 'reedholm_guard', 'tobb', 'corla', 'hollis', 'lakefolk_fisher', 'lakefolk_vendor',
+            'lakefolk_smith', 'lakefolk_boatman', 'lakefolk_elder', 'lakefolk_child', 'lakefolk_child_b']
+
 FILES = {
     'assets/sprites/characters/hero.sprite': ['hero'],
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
     'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
                                               'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
-    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK,
+    + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK + REEDHOLM,
 }
 
 
