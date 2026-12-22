@@ -8,13 +8,13 @@ mqnqnnqnqnnqnqm.
 mnnnUnnnnUnnnnmm
 UUUUUUUUUUUUUuUu
 uuuuuuuuuuuuunUu
-nnqnqnnqnqnuqnUu
-nnnnnnnnnnuunnUu
-UUUUUUUUUuUunnUu
+nuuuqnnqnqnuqnUu
+nuZunnnnnnuunnUu
+UuuuUUUUUuUunnUu
 uuuuuuuuunUunnUu
-nnuunqnuqnUunnUu
-nuqnunuunnUuqnUu
-UunUuuUuqnUunnUu
+nnnqnqnuqnUunnUu
+nnnnnnuunnUuqnUu
+UUUUUuUuqnUunnUu
 UuuuunUunnUunnUu
 uUnuqnUunnUunnUU
 .uUuUUUUUUUUUuuu
@@ -29,13 +29,13 @@ frame base
 munnUnnnnUnnnnma
 nnuUUUUUUUUUUUUm
 qnUuuuuuuuuuuuum
-nUUuunnqnqnnqnqm
-nnUununnnnnnnnnm
-qnUunnuUUUUUUUUm
+nUUuunnqnqnuuuqm
+nnUununnnnnuZunm
+qnUunnuUUUUuuuUm
 nnUuqnUuuuuuuuum
-qnUunnUuunquuqnm
-nUUuqnUunuuqnunm
-nnUunnUuqnunUuUm
+qnUunnUuunqnnqnm
+nUUuqnUununnnnnm
+nnUunnUuqnuUUUUm
 qnUunnUunnUuuuUa
 UUUuqnUunnUuuUu.
 uuUuUUUUUUUUuu.a
@@ -47,42 +47,42 @@ sprite boardwalk_se
 size 16 16
 frame base
 .mUunnUunnUunnmm
-muuunnUunnUunnUu
-UuqnunUunnUunnUu
-uunUunUuqnUunnUu
-nnuuunUunnUuqnUu
+muUunnUunnUunnUu
+UUuuqnUunnUunnUu
+uuuunnUuqnUunnUu
+nnqnunUunnUuqnUu
 nnnnnuUuqnUunnUu
-UUUUUUuunnUunnUu
-uuuuuuuunnUunnUu
-nnnqnqnnunUunnUu
+UuuuUUuunnUunnUu
+uuZuuuuunnUunnUu
+nuuunqnnunUunnUu
 nnnnnnnnnuUuqnUu
 UUUUUUUUUUuunnUu
 uuuuuuuuuuuunnUu
 nnnnqnnnnqnnunUU
 nnnnnnnnnnnnnuuu
 UUUUUUUUUUUUUUm.
-uuuuuuuuuuuuuuma
+uDddDuuuuuuuuuma
 
 # A landing where the walkway turns: a dock to the south, a dock_h to the west. From tools/art/reedholm.py.
 sprite boardwalk_sw
 size 16 16
 frame base
 mmUunnUunnUunma.
-qnUunnUunnUuunma
-nnUuqnUunnuqnuUm
-qnUunnUuqnunUuum
-nUUuqnUunnUuunqm
+qnUunnUunnUunnma
+nnUuqnUunnUunuUm
+qnUunnUuqnUuuuum
+nUUuqnUunnUuqnqm
 nnUunnUuqnunnnnm
-qnUunnUunuUUUUUm
-nnUuqnUuuuuuuuum
-qnUunnUuqnqnnqnm
+qnUunnUunuUuuuUm
+nnUuqnUuuuuuZuum
+qnUunnUuqnquuunm
 nUUuqnunnnnnnnnm
 nnUunuUUUUUUUUUm
 qnUuuuuuuuuuuuum
 UUUuqnnnnqnnnnqm
 uuunnnnnnnnnnnnm
 amUUUUUUUUUUUUU.
-.muuuuuuuuuuuuua
+.muuuuuuuuuDddDa
 
 # A landing where a short jetty leaves the walkway to the north. From tools/art/reedholm.py.
 sprite boardwalk_t_n
@@ -172,10 +172,10 @@ amUUUUUUUUUUUUU.
 sprite boardwalk_h_post
 size 16 16
 frame base
-..uu.......uummm
-muqnu...mmuqnuUu
-nunUummmnnunUuUu
-qnuunnUunnUuunUu
+.uuu......uuummm
+muZu....mmuZunUu
+nuuummmmnnuuuUUu
+qnUunnUunnUunnUu
 nnUuqnUunnUunnUu
 qnUunnUuqnUunnUu
 nnUunnUunnUuqnUu
@@ -198,10 +198,10 @@ mnnnnnnnnnUnnnma
 mUUUUUUUUUUUUUm.
 muuuuuuuuuuuuuma
 unnqnqnnqnqnnqmu
-uuunnnnnnnnnuuuu
-uqnuUUUUUUUuqnu.
-unUuuuuuuuuunUua
-muunqnnnnqnnuua.
+uuunnnnnnnnuuuuu
+uZuUUUUUUUUuZuu.
+uuuuuuuuuuuuuuma
+mnnnqnnnnqnnnma.
 mnnnnnnnnnnnnm.a
 mUUUUUUUUUUUUma.
 muuuuuuuuuuuum.a
@@ -214,19 +214,19 @@ muuuuuuuuuuuum.a
 sprite jetty_end_s
 size 16 16
 frame base
-mnnnnqnnnnqnnnm.
-mnnnnnnnnnnnnnma
-UUUUUUUUUUUUUUUm
-uuuuuuuuuuuuuuum
-nqnnnnquqquqnnnm
-nnUnnnnunUuunnnm
-UUUUUUUunUuuUUUm
-uuuuuuuzZXzuuuum
-nnuunnnunUuuunnm
-nuqnuznunUuununm
-UunUXZUunUuuUuUm
-UuuuzXzuuuuuuuUa
-uUnqnnqnqnnqnUu.
+mnnnnqmmmmmmnnm.
+mnnnnnmZZXXmunma
+UUUUUUmnUUumuUUm
+uuuuuumnUUumuuum
+nuuunnmnUUumuunm
+nuZunnmnUUumuunm
+UuuuUUmZXXzmuuUm
+uuuuuumzzzzmuuum
+nnqnnnmnUUumunnm
+nnnUnnmnUUumuUnm
+UUUUzUmnUUumuUUm
+UuuXZumnUUumuuUa
+uUnzXzqnqnnqnUu.
 .uUuUUUUUUUUuu.a
 a.UuuuuuuuuUu.a.
 .DddDa.a.aDddD..
@@ -235,22 +235,22 @@ a.UuuuuuuuuUu.a.
 sprite jetty_end_e
 size 16 16
 frame base
-mmUunnUunnUunma.
-nnUuqnUunnUuunma
-nnUunUUuqnuunuUm
-nnUunnUunuqquuUm
-nnUunnUununUuuUm
-qnUunnUununUuuUm
-nnUuqnUunzZXzuUm
-nnUunUUuqunUuuUm
-nnUunnUznunUuuUm
-nnUunnXZnunUuuUm
-qnUunnzXznunUuUm
-nnUuqnUunnUuunUa
-UUUunnUuqnUunUu.
-uuUuUUUUUUUUuu.a
-a.UuuuuuuuuUu.a.
-.DddDa.a.aDddD..
+mmUunnUummmmmma.
+nnUuqnUumZZXXmua
+nnUunUUumnUUumum
+nnUunnUumnUUumum
+nnUunnUumnUUumum
+qnUunnUumnUUumum
+nnUuqnUumZXXzmum
+nnUunUUumzzzzmum
+nnUunnUumnUUumum
+nnUunnUumnUUumum
+qnUunnzumnUUumum
+nnUuqXZumnUUumua
+UUUunzXzqnUunUu.
+uuUuUUUUUUUUUu.a
+a.UuuuuuuuuuUua.
+.DddDa.a.a.DddD.
 
 # A dock_h that bows south in the middle. From tools/art/reedholm.py.
 sprite boardwalk_jog_s
@@ -1050,14 +1050,14 @@ mnUm.mmmmxxmmttm
 mnUm.....mm..mm.
 mnUm............
 mnUm............
-mnUm............
-mnUmmmmmmmmmmmmm
-mnUqnnnnqnqn3qnq
-mnUnnn4K5433nnnn
-mnUuuuu333u3D45K
-mnUnqnnnnqn3n333
-mnUnnnnn3D45K4nn
-mnUuuuu33u333uuu
+mnUm..mmmm......
+mnUmmm3444mmmmmm
+mnUqn3455543n3nq
+mnUn3K5555544D3n
+mnUuu3DDDD43u3u3
+mnUnqn3333nn3D44
+mnUnnnnnnnnnn3n3
+mnUuuuuuuuuuuuuu
 mnUnnnnnnnnnnnnn
 mnUUUuUUUUuUUUUu
 mnUUUuUUUUuUUUUu
@@ -1084,17 +1084,17 @@ WWWWTTTTWxxxtttm
 xxxxttttxxxxtttm
 xxxxttttxxxmmnUm
 mxxmmttmmmm.mnUm
-.mm..mm.....mnUm
-........mmm.mnUm
-.......m4D4mmnUm
-......mLLLLLmnUm
-mmmmmmmYyYyYmnUm
-nnqnqnnyYyYyqnUm
-n4K54D3YyYyYnnUm
-4u333u3yYyYyunUm
-nnnqn4K54D3nnnUm
-nnnnnn333n33nnUm
-uuuuuuuuuuuuunUm
+.mm..mmm3m3m3nUm
+........m343mnUm
+.......mLLLLLnUm
+.......mYyYyYnUm
+mmmmmmmmyYyYynUm
+nnqnqnnqYyYyYnUm
+n4443nnnyYyYynUm
+455543uuYyYyYnUm
+55555K3nqnqnnnUm
+4DDDD3nnnnnnnnUm
+u3333uuuuuuuunUm
 nnnnnnnnnnnnnnUm
 UUUUuUUUUuUUUnUm
 UUUUuUUUUuUUUnUm

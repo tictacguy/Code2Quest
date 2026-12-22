@@ -90,26 +90,29 @@ def piles_under(g, deck, xs):
 def pile_head(g, x, y):
     """The top of a pile coming up through the deck at its edge: a round of end grain, lit,
     its rim the dark of the wood."""
-    for dy, row in enumerate(('.uu.', 'uqnu', 'unUu', '.uu.')):
+    for dy, row in enumerate(('uuu', 'uZu', 'uuu')):
         for dx, c in enumerate(row):
             if c != '.':
                 put(g, x + dx, y + dy, c)
 
 
 def bollard(g, x, y):
-    """A mooring post standing up from the deck, its foot at (x, y): a round post three wide,
-    its cut top lit, a rope wound round it, its shadow on the boards to the east, a coil of
-    rope beside it."""
-    for yy in range(y - 5, y + 1):                                   # the post
-        put(g, x - 1, yy, 'u'); put(g, x, yy, 'n'); put(g, x + 1, yy, 'U'); put(g, x + 2, yy, 'u')
-        put(g, x + 3, yy, 'u')                                       # its shadow on the deck
-    for dx, c in ((-1, 'u'), (0, 'q'), (1, 'q'), (2, 'u')):         # the cut top
-        put(g, x + dx, y - 6, c)
-    for dx in (0, 1):
-        put(g, x + dx, y - 7, 'u')
-    for dx, c in ((-1, 'z'), (0, 'Z'), (1, 'X'), (2, 'z')):         # the rope round it
-        put(g, x + dx, y - 3, c)
-    for dx, dy, c in ((-4, 0, 'X'), (-3, 0, 'Z'), (-4, 1, 'z'), (-3, 1, 'X'), (-2, 1, 'z'), (-3, -1, 'z')):
+    """A mooring post standing up from the deck, its foot at (x, y): a round post, inked so it
+    stands clear of the boards, its cut top showing the end grain, a rope wound round it, its
+    shadow on the boards to the east, a coil of rope beside it."""
+    top = y - 10
+    for yy in range(top, y + 1):                                     # the post
+        for dx, c in ((-2, 'm'), (-1, 'n'), (0, 'U'), (1, 'U'), (2, 'u'), (3, 'm')):
+            put(g, x + dx, yy, c)
+        put(g, x + 4, yy, 'u')                                       # its shadow on the deck
+    for dx, c in ((-2, 'm'), (-1, 'Z'), (0, 'Z'), (1, 'X'), (2, 'X'), (3, 'm')):
+        put(g, x + dx, top, c)                                       # the cut top, end grain
+    for dx in range(-2, 4):
+        put(g, x + dx, top - 1, 'm')
+    for dx, c in ((-1, 'Z'), (0, 'X'), (1, 'X'), (2, 'z')):          # the rope round it
+        put(g, x + dx, y - 5, c)
+        put(g, x + dx, y - 4, 'z')
+    for dx, dy, c in ((-5, 0, 'X'), (-4, 0, 'Z'), (-5, 1, 'z'), (-4, 1, 'X'), (-3, 1, 'z'), (-4, -1, 'z')):
         put(g, x + dx, y + dy, c)                                     # the coil on the deck
 
 
@@ -189,18 +192,18 @@ def landing(openings, seed=12):
     deck_boards(g, deck, across, seed)
     edge_ink(g, deck)
     water_shadow(g, deck)
-    corners = []
-    if not op & {'n', 'w'}:
-        corners.append((X0 + 1, Y0 + 1))
+    corners = []                                                   # pile heads on the closed edges, clear
+    if not op & {'n', 'w'}:                                        # of the mitre and the cut corner
+        corners.append((X0 + 1, Y0 + 6))
     if not op & {'n', 'e'}:
-        corners.append((X1 - 4, Y0 + 1))
+        corners.append((X1 - 3, Y0 + 6))
     if not op & {'s', 'w'}:
-        corners.append((X0 + 1, Y1 - 4))
+        corners.append((X0 + 1, Y1 - 8))
     if not op & {'s', 'e'}:
-        corners.append((X1 - 4, Y1 - 4))
+        corners.append((X1 - 3, Y1 - 8))
     for (px, py) in corners:
         pile_head(g, px, py)
-    legs = [px + 1 for (px, py) in corners if py > 8]
+    legs = [px + 1 for (px, py) in corners if py > 4]
     if 's' not in op:
         legs += [x for x in (X0 + 2, X1 - 3) if x + 1 not in legs and x - 1 not in legs and x not in legs]
     piles_under(g, deck, sorted(set(legs))[:2])
@@ -229,9 +232,9 @@ def jetty_end(direction, seed=9):
     op = {'s': 'n', 'e': 'w'}[direction]
     g = landing(op, seed)
     if direction == 's':
-        bollard(g, 8, 10)
+        bollard(g, 8, 11)
     else:
-        bollard(g, 10, 9)
+        bollard(g, 10, 11)
     return g
 
 
@@ -655,6 +658,22 @@ def lake_sluice(open_, phase=0):
 
 # ---- the fish market --------------------------------------------------------------------------
 
+FISH = ['...3444.....',
+        '..3455543.3.',
+        '.3K5555544D3',
+        '..3DDDD43.3.',
+        '...3333.....']
+
+
+def draw_fish(g, x, y, flip=False):
+    """A fish lying on its side, 12x5: dark back, silver flank, pale belly, an eye, a forked
+    tail; flip turns it to face east."""
+    for dy, row in enumerate(FISH):
+        for dx, c in enumerate(row[::-1] if flip else row):
+            if c != '.':
+                put(g, x + dx, y + dy, c)
+
+
 def fish_stall(phase=None):
     """A fish stall, 32x32 (drawn whole, cut into _l and _r): an awning of teal and cream
     sagging between two poles, its edge cut in scallops; under it a counter of boards seen from
@@ -687,19 +706,15 @@ def fish_stall(phase=None):
         put(g, x, 25, 'n')
     for x in (4, 27):
         rect(g, x, 30, x + 1, 31, 'u')
-    for (fx, fy, flip) in ((6, 20, 0), (12, 21, 1), (17, 20, 0), (9, 23, 1), (21, 22, 0)):   # the catch
-        body = '4554D' if not flip else 'D4554'
-        for i, c in enumerate(body):
-            put(g, fx + i, fy, c)
-            put(g, fx + i, fy + 1, '3' if 0 < i < 4 else '.')
-        tail = fx + 5 if not flip else fx - 1
-        put(g, tail, fy, '3'); put(g, tail, fy + 1, '3'); put(g, tail + (1 if not flip else -1), fy - 1 + 2 * (fx % 2), '3')
-        put(g, fx + (1 if not flip else 3), fy, 'K')                # the eye
-    for y in range(17, 22):                                         # a basket at the east end
-        for x in range(23, 28):
+    draw_fish(g, 3, 18)                                             # the catch: two big fish on the boards
+    draw_fish(g, 12, 20, flip=True)
+    for y in range(16, 22):                                         # a basket at the east end, tails out of it
+        for x in range(24, 29):
             put(g, x, y, 'Y' if (x + y) % 2 else 'y')
-    rect(g, 23, 17, 27, 17, 'L')
-    put(g, 24, 16, '4'); put(g, 25, 16, 'D'); put(g, 26, 16, '4')
+    rect(g, 24, 16, 28, 16, 'L')
+    for x, c in ((25, '3'), (26, '4'), (27, '3')):
+        put(g, x, 15, c)
+    put(g, 24, 14, '3'); put(g, 26, 14, '3'); put(g, 28, 14, '3')
     return ink(g, 'm')
 
 
