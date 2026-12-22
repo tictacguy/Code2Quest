@@ -1,8 +1,8 @@
 //! Whole buildings with `wall_shadow` cast a shadow on the ground: their sprite's own shape,
 //! moved right and down by `BUILDING_SHADOW`, in the colour of the shadows of walls. Shadows
 //! of walls and buildings make one mask, so a pixel in both is darkened once, and none falls
-//! on a structure. Buildings without the field cast nothing, as before; the `block` cells
-//! around a building only block the way.
+//! on a structure. A building's shadow does not fall on water either. Buildings without the
+//! field cast nothing, as before; the `block` cells around a building only block the way.
 
 use code2quest::app::mapdraw::{BUILDING_SHADOW, Painter, TILE};
 use code2quest::assets::Assets;
@@ -74,9 +74,32 @@ const HALF_GRID: [&str; 12] = [
     "................",
 ];
 
-fn map() -> String {
+/// The same half with water in the house's shadow: right of it, where the wall's cell is not,
+/// and in the row under it.
+const WET_GRID: [&str; 12] = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "....bbb#........",
+    "....bbbw........",
+    "....bHbw..b.....",
+    "....wwww........",
+    "................",
+    "................",
+    "................",
+    "................",
+];
+
+/// Whether a cell of a half is water in `WET_GRID`.
+fn wet(x0: i32, x: i32, y: i32) -> bool {
+    let (tx, ty) = (x.div_euclid(TILE) - x0, y.div_euclid(TILE));
+    WET_GRID[ty as usize].as_bytes()[tx as usize] == b'w'
+}
+
+fn map(half: &[&str; 12]) -> String {
     let mut grid = String::new();
-    for row in HALF_GRID {
+    for row in half {
         grid.push_str(row);
         grid.push_str(&row.replace('H', "P"));
         grid.push('\n');
@@ -84,11 +107,11 @@ fn map() -> String {
     format!(
         "id = \"yard\"\nname = \"Yard\"\nkind = \"town\"\nregion = \"Test\"\n\
          grid = '''\n{grid}'''\n\n[legend]\n\".\" = \"sand\"\n\"b\" = \"block\"\n\
-         \"#\" = \"wall_stone\"\n\"H\" = \"test_house\"\n\"P\" = \"test_house_plain\"\n"
+         \"#\" = \"wall_stone\"\n\"w\" = \"water\"\n\"H\" = \"test_house\"\n\"P\" = \"test_house_plain\"\n"
     )
 }
 
-fn load(extra_tiles: &str) -> Result<(Art, Content), Vec<String>> {
+fn load(extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<String>> {
     let tiles = format!(
         "{}{}{extra_tiles}",
         house_tile("test_house", 'H', "wall_shadow = true\n"),
@@ -109,7 +132,7 @@ fn load(extra_tiles: &str) -> Result<(Art, Content), Vec<String>> {
                 "assets/sprites/tiles/test_house.sprite".to_string(),
                 house_sprite(),
             ),
-            ("data/maps/yard.toml".to_string(), map()),
+            ("data/maps/yard.toml".to_string(), map(half)),
         ])
         .collect::<Vec<(String, String)>>();
     let a = Assets::from_files(files);
@@ -118,9 +141,10 @@ fn load(extra_tiles: &str) -> Result<(Art, Content), Vec<String>> {
     Ok((art, content))
 }
 
-/// The whole map with only its structures and their shadows painted, on plain ground.
-fn painted() -> Canvas {
-    let (art, content) = load("").expect("content loads");
+/// The whole map, each half laid out as `half`, with only its structures and their shadows
+/// painted, on plain ground.
+fn painted(half: &[&str; 12]) -> Canvas {
+    let (art, content) = load("", half).expect("content loads");
     let class = &content.classes[0];
     let hero = Character::new(
         "hero",
@@ -178,7 +202,7 @@ fn check(c: &Canvas, x0: i32, dark: impl Fn(i32, i32) -> bool) -> usize {
 
 #[test]
 fn a_building_with_wall_shadow_casts_its_own_shape_moved() {
-    let c = painted();
+    let c = painted(&HALF_GRID);
     // The house's shape moved right and down, and the wall's wedge and band, darkened once
     // where they meet; nothing on the wall's cell, which the house's shadow crosses.
     let n = check(&c, 0, |x, y| wall_shadow(0, x, y) || house_shadow(0, x, y));
@@ -201,7 +225,7 @@ fn a_building_with_wall_shadow_casts_its_own_shape_moved() {
 
 #[test]
 fn a_building_without_it_casts_nothing() {
-    let c = painted();
+    let c = painted(&HALF_GRID);
     // Only the wall shades: the plain house and its blocks leave the sand as it was.
     check(&c, HALF, |x, y| wall_shadow(HALF, x, y));
 }
@@ -210,7 +234,7 @@ fn a_building_without_it_casts_nothing() {
 fn wall_shadow_is_only_for_objects() {
     let ground = "\n[[tile]]\nid = \"test_shady_sand\"\nsprite = \"sand\"\nwalk = true\n\
                   glyph = \"~\"\ncolor = \"red\"\nwall_shadow = true\n";
-    let Err(errors) = load(ground) else {
+    let Err(errors) = load(ground, &HALF_GRID) else {
         panic!("the content is refused");
     };
     assert!(
@@ -219,5 +243,25 @@ fn wall_shadow_is_only_for_objects() {
             .any(|e| e
                 == "tile test_shady_sand: wall_shadow is only for objects (layer = \"object\")"),
         "{errors:?}"
+    );
+}
+
+#[test]
+fn a_building_casts_no_shadow_on_water() {
+    let c = painted(&WET_GRID);
+    // The house's shadow darkens the sand around the water and stops at its cells; the wall's
+    // shadow is as before, on the water too.
+    let n = check(&c, 0, |x, y| {
+        wall_shadow(0, x, y) || (house_shadow(0, x, y) && !wet(0, x, y))
+    });
+    assert!(n > 1500, "{n} pixels in shadow");
+    // Water the house's shadow would have reached: on the right and under it.
+    let wet_in_shadow = (0..H * TILE)
+        .flat_map(|y| (0..HALF * TILE).map(move |x| (x, y)))
+        .filter(|&(x, y)| house_shadow(0, x, y) && wet(0, x, y) && !wall_shadow(0, x, y))
+        .count();
+    assert!(
+        wet_in_shadow > 300,
+        "{wet_in_shadow} pixels of water kept lit"
     );
 }
