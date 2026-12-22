@@ -6,8 +6,8 @@
 # ysmay_trust, ysmay_guarded or ysmay_stranger, and some people here talk differently for it.
 # It also sets how the party gets leave to use the sluices (reedholm_sluices) and the king's
 # ledger: at once from Ysmay (trust), after an errand for her to Corla (guarded), or from Tobb
-# himself after an errand to Pim (stranger). Tobb's levers then set the lake: see Tobb below and
-# the patch sets at the end of data/maps/reedholm.toml.
+# himself after an errand to Hollis (stranger). Tobb's levers then set the lake: see Tobb below
+# and the patch sets at the end of data/maps/reedholm.toml.
 # Sprites are stand-ins until the town has its own people (ART-2). No line counts the days:
 # the party may come here early or very late.
 
@@ -314,7 +314,7 @@ say = [
 [npc.nodes.doubt]
 say = [[
   "The princess says I'm to judge you myself. Fine. I haven't left these sluices since the night of the green light, and I haven't had a hot meal either.",
-  "Pim at the Heron's Rest does an eel pie. Bring me one, and we'll talk about levers.",
+  "Hollis at the Heron's Rest does an eel pie. Bring me one, and we'll talk about levers.",
 ]]
 do = ["set:tobb_pie_asked"]
 
@@ -323,7 +323,7 @@ say = [["No pie, no levers. I'm a simple man."]]
 
 [npc.nodes.pie]
 say = [[
-  "That's Pim's pie, all right. Still warm.",
+  "That's Hollis's pie, all right. Still warm.",
   "Right. You'll do. The king left this with me the week before he died, as if he knew: his ledger of the lake. Read it before you touch anything.",
 ]]
 do = ["set:reedholm_sluices", "give:sluice_ledger"]
@@ -451,8 +451,8 @@ say = [[
 do = ["set:corla_boat"]
 
 [[npc]]
-id = "pim"
-name = "Pim"
+id = "hollis"
+name = "Hollis"
 sprite = "innkeeper"
 species = "Human"
 age = 45

@@ -245,7 +245,7 @@ say = [
 say = [
   [
     "La principessa dice che devo giudicarti io. E va bene. Non ho lasciato queste chiuse dalla notte del fascio verde, e non ho più mangiato un pasto caldo.",
-    "Pim, al Riposo dell'Airone, fa un pasticcio d'anguilla. Portamene uno, e poi parliamo di leve.",
+    "Hollis, al Riposo dell'Airone, fa un pasticcio d'anguilla. Portamene uno, e poi parliamo di leve.",
   ],
 ]
 
@@ -255,7 +255,7 @@ say = [["Niente pasticcio, niente leve. Sono un uomo semplice."]]
 [npc.nodes.pie]
 say = [
   [
-    "È il pasticcio di Pim, non c'è dubbio. Ancora caldo.",
+    "È il pasticcio di Hollis, non c'è dubbio. Ancora caldo.",
     "Va bene. Mi fido. Il re me l'ha lasciato la settimana prima di morire, come se sapesse: il suo registro del lago. Leggilo prima di toccare qualsiasi cosa.",
   ],
 ]
@@ -336,8 +336,8 @@ say = [
 ]
 
 [[npc]]
-id = "pim"
-name = "Pim"
+id = "hollis"
+name = "Hollis"
 species = "Umano"
 occupation = "Oste del Riposo dell'Airone"
 knows = ["Ormai i viaggiatori arrivano di rado dal sentiero della riva."]
