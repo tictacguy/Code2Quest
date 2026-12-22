@@ -8,6 +8,7 @@ Four planes, in three layers:
   front  transparent, drawn over the units: big dark bushes, a branch and tall grass, cut by
          the edges of the screen. Two frames: the grass and the leaves move in the wind.
 Light is warm from the top left; shadows are cold. Standard library only."""
+import functools
 import math
 import random
 
@@ -69,9 +70,9 @@ def far_planes(g):
             if speck(x, y, 7) < 0.05:
                 g[y][x] = 'W'
     # rolling hills nearer: greener, the top part still veiled
-    mid = PNoise(W * 2, 48, 6)
+    mid = profile(6, 52, 10, spacing=(28, 52), width=(20, 38), wobble=1.5)
     for x in range(W):
-        top = int(50 - mid(x, 0) * 10 - max(0, 110 - x) * 0.07)
+        top = int(mid[x] - max(0, 110 - x) * 0.07)
         dip = max(0.0, 1 - ((x - 257) / 24) ** 2)               # a saddle in the hills, the sea in it
         top = int(top + (54 - top) * dip ** 0.6) if dip else top
         for y in range(top, HORIZON + 2):
@@ -84,11 +85,8 @@ def far_planes(g):
     # a far wood along the foot of the hills: little round crowns, blue-green with haze
     r2 = random.Random(9)
     crowns = []
-    x = -4
-    while x < W + 4:
-        if not 232 < x < 282:
-            crowns.append((x, 58 + r2.uniform(-1.5, 1.5), r2.uniform(2.2, 3.8)))
-        x += r2.uniform(3, 5.5)
+    for x in clumps(r2, ((232, 282),)):                       # the wood stands on the meadow's far edge
+        crowns.append((x, planes(VALE)[0][max(0, min(W - 1, int(x)))] - 4 + r2.uniform(-1.5, 1.5), r2.uniform(2.2, 3.8)))
     puffs(g, crowns, 9, keys='JdVVV')
     # birds far away
     for (bx, by) in ((150, 22), (158, 19), (164, 24), (262, 30)):
@@ -113,14 +111,105 @@ PN_LUSH = fbm(1024, 52, ((40, .45), (20, .3), (10, .15), (5, .1)))
 PN_SOIL = fbm(1024, 53, ((10, .5), (5, .3), (2, .2)))
 
 
+# ---------- the meadow in overlapping planes ----------
+# A field is never flat: it rolls away in swells, each one hiding the foot of the next. The
+# meadow is drawn as three planes whose edges are profiles of bumps of different heights, and
+# the planes blend into each other in patches across each edge, so no edge runs across the
+# picture as a line.
+
+def profile(seed, base, height, spacing=(30, 62), width=(22, 44), wobble=1.2):
+    """A skyline of bumps, one value per screen column: base minus a rise of up to `height`,
+    bell-shaped bumps of their own widths and heights, and a small wobble on top."""
+    r = random.Random(seed)
+    bumps, c = [], -40.0
+    while c < W + 40:
+        bumps.append((c, r.uniform(*width), r.uniform(0.3, 1.0) * height))
+        c += r.uniform(*spacing)
+    nz = PNoise(W * 2, 16, seed)
+    return [base - max(h * max(0.0, 1 - ((x - c) / w) ** 2) ** 2 for c, w, h in bumps)
+            + (nz(x, 0) - 0.5) * 2 * wobble for x in range(W)]
+
+
+@functools.lru_cache(maxsize=None)
+def planes(seed):
+    """The meadow's far edge and the two edges between its planes, per screen column."""
+    return (profile(seed, HORIZON, 9, wobble=0.8),
+            profile(seed + 1, 90, 8),
+            profile(seed + 2, 147, 13, spacing=(36, 70), width=(28, 52)))
+
+
+PN_BLEND = fbm(1024, 58, ((10, .5), (5, .3), (2, .2)))
+
+
+def plane_of(pl, x, y):
+    """(plane, tone): plane 0 is the far one, 1 the middle, 2 the near one; tone is a shift for
+    the grass value. The planes do not meet on a line: round each edge they reach into each
+    other in tongues and patches, different in every column, and across some sixteen rows the
+    top of the nearer plane pales and the foot of the farther one deepens, so one tone gives way
+    to the next the way grass does."""
+    j = (PN_BLEND(x * 0.7, y * 1.3) - 0.5) * 26 + (speck(x, y, 59) - 0.5) * 3
+    p, tone = 0, 0.0
+    for k, f in ((1, 1.0), (2, 1.2)):
+        d = y + j * f - pl[k][x]
+        if d >= 0:
+            p = k
+            if d < BLEND_ROWS:
+                tone = 0.14 * (1 - d / BLEND_ROWS)            # the nearer plane's top, paler
+        elif d > -BLEND_ROWS:
+            tone = -0.1 * (1 + d / BLEND_ROWS)                # the farther plane's foot, deeper
+    return p, tone
+
+
+BLEND_ROWS = 7
+
+
+def clumps(r, gaps=()):
+    """Where the crowns of a far wood stand: in clumps of some 25-70 pixels with open meadow
+    between them, never in one even row; none inside gaps ((x0, x1), ...)."""
+    xs, x = [], r.uniform(-8, 6)
+    while x < W + 4:
+        end = x + r.uniform(25, 70)
+        while x < end:
+            if not any(a < x < b for a, b in gaps):
+                xs.append(x)
+            x += r.uniform(3, 5.5)
+        x += r.uniform(10, 24)
+    return xs
+
+
+def paint_meadow(g, pl, key):
+    """The meadow from its own wavy far edge down, key(x, y) giving each pixel's grass."""
+    for y in range(int(min(pl[0])), H):
+        for x in range(W):
+            if y >= pl[0][x]:
+                g[y][x] = key(x, y)
+
+
+def edge_bushes(g, pl, k, xs, seed, size):
+    """Bushes sitting on the edge k between two planes: they break its line."""
+    r = random.Random(seed)
+    for x in xs:
+        y = pl[k][x] if k else pl[0][x]
+        rad = r.uniform(*size)
+        blobs = [(x + r.uniform(-rad, rad) * 0.9, y - rad * r.uniform(0.3, 0.7), rad * r.uniform(0.6, 0.95))
+                 for _ in range(3)] + [(x, y - rad * 0.55, rad)]
+        shadow(g, x + rad, y + 0.5, rad * 1.3, 1.2 + rad * 0.15)
+        puffs(g, blobs, seed + x, keys='JjIig' if k == 2 else 'jhIil')
+
+
+VALE = 61               # the Vale field's planes
+
+
 def grass_key(x, y):
-    """Meadow colour: near rows dark and saturated, far rows pale and flat."""
+    """Meadow colour: the near plane dark and saturated, the far one pale and flat."""
     t = depth(y)
     wx, wz = world(x, y)
     v = PN_LUSH(wx, wz)
-    if t < 0.18:
+    p, tone = plane_of(planes(VALE), x, y)
+    v += tone
+    if p == 0:
         return ramp_pick(v, x, y, [0.45], 'jJ', 0.06)
-    if t < 0.55:
+    if p == 1:
         return ramp_pick(v, x, y, [0.36, 0.5, 0.62], 'IjjJ', 0.05)
     return ramp_pick(v - (t - 0.55) * 0.25, x, y, [0.3, 0.42, 0.56], 'iIhj', 0.05)
 
@@ -221,10 +310,9 @@ def ground():
     g = back()
     r = random.Random(11)
     # the meadow, then the bare earth in relief over it
-    for y in range(HORIZON, H):
-        for x in range(W):
-            g[y][x] = grass_key(x, y)
-    haze(g)
+    pl = planes(VALE)
+    paint_meadow(g, pl, grass_key)
+    haze(g, top=pl[0])
     earth(g, clearing, grass_key, 11)
     # grass tufts: blades, bigger and darker near the viewer
     for _ in range(1800):
@@ -397,11 +485,15 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
     return soil
 
 
-def haze(g, y0=HORIZON, rows=9, keys='D'):
-    """The far meadow paler and cooler towards the horizon: a thinning dither of haze."""
-    for y in range(y0, min(H, y0 + rows)):
-        a = 1 - (y - y0) / rows
-        for x in range(W):
+def haze(g, top=None, rows=9, keys='D'):
+    """The far meadow paler and cooler towards its far edge (top, per column; the horizon if
+    None): a thinning dither of haze, deeper in some places than others."""
+    nz = PNoise(W * 2, 24, 57)
+    for x in range(W):
+        y0 = int(math.ceil(top[x])) if top else HORIZON
+        n = rows * (0.6 + 0.8 * nz(x, 0))
+        for y in range(y0, min(H, y0 + int(n) + 1)):
+            a = 1 - (y - y0) / n
             c = g[y][x]
             if c in 'JjhIiHg' and bayer(x, y) < a * 0.55:
                 g[y][x] = keys[0] if c in 'JjH' else 'j' if c in 'h' else 'J'

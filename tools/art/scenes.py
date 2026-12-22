@@ -123,11 +123,16 @@ def ridge(g, top_at, bottom, keys='Jjj', haze=True, seed=6):
                 g[y][x] = keys[1] if speck(x, y, 15 + seed) > 0.15 else keys[2]
 
 
-def far_wood(g, y0, gaps=(), seed=9, keys='JdVVV', size=(2.2, 3.8)):
+def far_wood(g, y0, gaps=(), seed=9, keys='JdVVV', size=(2.2, 3.8), top=None):
+    """A far row of little round crowns at y0; with top (a meadow's far edge per column, as
+    from bf.planes) it stands in clumps and rises and falls with the meadow under it."""
     r = random.Random(seed)
     crowns = []
+    if top:                                              # in clumps, standing on the meadow
+        for x in bf.clumps(r, gaps):
+            crowns.append((x, y0 + top[max(0, min(W - 1, int(x)))] - HZ + r.uniform(-1.5, 1.5), r.uniform(*size)))
     x = -4
-    while x < W + 4:
+    while x < W + 4 and not top:
         if not any(a < x < b for a, b in gaps):
             crowns.append((x, y0 + r.uniform(-1.5, 1.5), r.uniform(*size)))
         x += r.uniform(3, 5.5)
@@ -168,13 +173,20 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
             v = max(v, (1 - abs(wx - px) / (6 + n * 4) + n * 0.4) * 0.7)
         return v * arena if v > 0 else v
 
+    pl = bf.planes(FIELD_PLANES + shape)
+
     def gkey(x, y):
         t = depth(y)
         wx, wz = world(x, y)
         v = bf.PN_LUSH(wx, wz)
-        if t < 0.18:
+        if relief:
+            p, tone = bf.plane_of(pl, x, y)
+            v += tone
+        else:
+            p = (t >= 0.18) + (t >= 0.55)
+        if p == 0:
             return ramp_pick(v, x, y, [0.45], grass[0], 0.06)
-        if t < 0.55:
+        if p == 1:
             return ramp_pick(v, x, y, [0.36, 0.5, 0.62], grass[1], 0.05)
         return ramp_pick(v - (t - 0.55) * 0.25, x, y, [0.3, 0.42, 0.56], grass[2], 0.05)
 
@@ -185,10 +197,8 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
         return ramp_pick(s - (v > 0.5) * 0.05, x, y, [0.38, 0.62], keys, 0.06)
 
     if relief:
-        for y in range(HZ, H):
-            for x in range(W):
-                g[y][x] = gkey(x, y)
-        bf.haze(g)
+        bf.paint_meadow(g, pl, gkey)
+        bf.haze(g, top=pl[0])
         bf.earth(g, bare, gkey, seed)
     for y in range(HZ, H) if not relief else ():
         for x in range(W):
@@ -458,6 +468,7 @@ def outcrop(g, cx, top, w, h, seed):
             g[top + h - 1][x] = 'I'
 
 
+FIELD_PLANES = 70        # + a meadow's shape: the seed of its planes (bf.planes)
 MID_RISES = ((30, 62, 6), (140, 72, 9), (262, 60, 5), (356, 58, 8))
 FAR_HILLS = ((-10, 70, 14), (70, 52, 20), (150, 60, 11), (232, 74, 22), (318, 50, 15), (392, 60, 18))
 
@@ -479,7 +490,7 @@ def hills():
     ridge_lit(g, top2, HZ + 2, 'jIi', 2)
     for cx in (22, 250, 352):
         outcrop(g, cx, int(top2(cx)) - 3, 6, 8, cx + 5)
-    far_wood(g, 61, gaps=((168, 214),), seed=12, size=(1.8, 3.0))
+    far_wood(g, 61, gaps=((168, 214),), seed=12, size=(1.8, 3.0), top=bf.planes(FIELD_PLANES + 2)[0])
     birds(g, ((120, 20), (128, 17), (300, 26)))
     meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), flower_keys='vPvLW', flowers=60, shape=2, relief=True)
     things = []
@@ -510,8 +521,10 @@ def fields(g, seed):
     """Fields on the far rise, a patchwork that follows the ground: ripe barley, green young
     crops and a ploughed strip, their rows curving with the slope, hedges of dark bushes between
     them."""
-    top = lambda x: HZ + 2 + 3.5 * math.sin(x / 31 + 1) + 1.5 * math.sin(x / 11)
-    bottom = lambda x: HZ + 14 + 4 * math.sin(x / 43) + 2.5 * math.sin(x / 17 + 2)
+    tops = bf.profile(seed * 13 + 1, HZ + 5, 6, spacing=(18, 36), width=(12, 24), wobble=0.8)
+    bottoms = bf.profile(seed * 13 + 2, HZ + 17, 6, spacing=(20, 40), width=(14, 28), wobble=0.8)
+    top = lambda x: tops[max(0, min(W - 1, int(x)))]
+    bottom = lambda x: bottoms[max(0, min(W - 1, int(x)))]
     cuts = [lambda y: 128 + (y - HZ) * 1.6 + 4 * math.sin(y / 3.1),
             lambda y: 208 - (y - HZ) * 0.8 + 3 * math.sin(y / 2.7 + 1),
             lambda y: 290 + (y - HZ) * 1.1 + 4 * math.sin(y / 3.5 + 2)]
@@ -531,7 +544,10 @@ def fields(g, seed):
                 g[y][x] = b
             if any(abs(x - c(y)) < 1 for c in cuts) or abs(y - bottom(x)) < 1:
                 hedge.append((x, y))
-    puffs(g, [(x, y - 1, 1.6 + speck(x, y, seed) * 0.8) for (x, y) in hedge[::3]], seed, keys='jIIig')
+    gaps = ((150, 162), (232, 244), (318, 328))                 # gates and gaps: the hedge is no ruled line
+    hedge = [(x, y) for (x, y) in hedge if not any(a < x < b for a, b in gaps)]
+    big = [(x, bottom(x) - 2.5, 3 + speck(x, 0, seed) * 0.8) for x in (122, 206, 282, 344)]
+    puffs(g, [(x, y - 1, 1.6 + speck(x, y, seed) * 0.8) for (x, y) in hedge[::3]] + big, seed, keys='jIIig')
 
 
 def windmill_big(g, cx, by, s=1.7):
@@ -561,7 +577,7 @@ def windmill_big(g, cx, by, s=1.7):
     g[hub[1]][hub[0]] = 'm'
 
 
-PASTURE_RISES = ((10, 64, 7), (112, 56, 4), (214, 78, 9), (330, 64, 5), (404, 50, 6))
+PASTURE_RISES = ((0, 46, 9), (64, 40, 6), (130, 50, 12), (198, 42, 7), (264, 56, 13), (332, 40, 8), (394, 48, 10))
 
 
 def pasture():
@@ -569,9 +585,9 @@ def pasture():
     noise = PNoise(W * 2, 70, 21)
     def far(x):                                          # low rounded rises, none the same
         rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in PASTURE_RISES)
-        return 51 - rise + (noise(x, 0) - 0.5) * 4
+        return 53 - rise + (noise(x, 0) - 0.5) * 4
     ridge_lit(g, far, HZ + 2, 'JjI', 3)
-    far_wood(g, 57, gaps=((40, 120), (200, 330)), seed=13)
+    far_wood(g, 57, gaps=((40, 120), (200, 330)), seed=13, top=bf.planes(FIELD_PLANES + 3)[0])
     farmhouse(g, 92, 56)
     birds(g, ((170, 20), (178, 24), (60, 28)))
     meadow(g, grass=('JH', 'jjJH', 'IhjJ'), flower_keys='WLWLq', flowers=70, shape=3, relief=True)
