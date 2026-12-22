@@ -175,6 +175,15 @@ impl Character {
         self.statuses.clear();
     }
 
+    /// HP the gear it wears mends every `REGEN_STEPS` steps on the map.
+    pub fn regen(&self, content: &Content) -> i32 {
+        self.equipment
+            .items()
+            .filter_map(|i| content.items.get(i))
+            .map(|i| i.regen)
+            .sum()
+    }
+
     /// Keep HP/MP within the current maximums (after changing gear).
     pub fn clamp(&mut self, content: &Content) {
         let d = self.derive(content);
