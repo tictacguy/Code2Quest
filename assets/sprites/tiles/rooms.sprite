@@ -726,3 +726,219 @@ frame base
 ..mttttttttttm..
 ...mmmmmmmmmm...
 ................
+
+sprite armchair
+size 16 16
+frame base
+....mmmmmmmm....
+...mUUUUUUUUm...
+..mUqqRRRRRrUm..
+..mNNNRRRRRrrm..
+..mNNrRRRRrrrm..
+.mmNNNRRRRRrrmm.
+mqqqNNRRRRRrNNNm
+mNRRNNRRRRRrRRrm
+mNRRqqqNNNNNRRrm
+mNRRNNNNNNNNRRrm
+mNRRRRRRRRrrRRrm
+mUUuRRRRRRrrUUum
+mUUUUUUUUUUuuUum
+.mUmmmmmmmmmmum.
+.mum........mum.
+..m..........m..
+
+sprite workbench_l
+size 16 16
+frame base
+.mmmm...........
+m5544m..........
+m4mm3m..........
+m5443m.mm.......
+.m33mmm54mmmmmmm
+mUU2UUU43nnnnnS2
+m2UU2UU32UUUUU2U
+mUU22UUUUUUUUUUU
+mnnnnnnnnnnnnnnn
+muuukkkkkkkuuuuu
+muuukkk3kkkuuuuu
+muuuuuuuuuuuuuuu
+.mUummmmmmmmmmmm
+.mUummmmmmmmmmmm
+muuuuuuuuuuuuuuu
+.mUummmmmmmmmmmm
+
+sprite workbench_r
+size 16 16
+frame base
+................
+.......m...m....
+...m..m4m.m4m...
+..mom..m4m4m....
+mmOommmmm5mmmmm.
+U55544434U4UUKKm
+U4333333UUU3UKKm
+UUU22UUUUUUUUKKm
+nnnnnnnnnnnnnKKm
+uukkkkkkkuuuuKKm
+uukkk3kkkuuuuKKm
+uuuuuuuuuuuuuKKm
+mmmmmmmmmmmuUmm.
+mmmmmmmmmmmuUmm.
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmuUmm.
+
+sprite coal_heap
+size 16 16
+frame base
+........mUUm....
+.........mUm....
+.........mnm....
+..........mUm...
+..........mnm...
+......mmmm.mUm..
+....mm2K12mmnm..
+...m3KKK323KmUm.
+..mK13K11131Knm.
+.mK21K141K42434m
+.m1K4342K311323m
+m2K11121KKKK22Km
+mKKK3K11K121121m
+m3KKKK14K31K111m
+K1KKKK4KK1121KKK
+23KKKK4K2KK111K1
+
+sprite grindstone
+size 16 24
+frame base
+................
+................
+.....mmmmmm.....
+....m335533m.m..
+...m35554443mnm.
+..m3555444442nm.
+..m3555444442nm.
+mmm555UU44433Umm
+uuuuuuUU44uuuuuu
+mmm5444443333mmm
+..m3444433332m..
+..m3444333332m..
+.mUm34433332mum.
+.mUmm223322mmum.
+.mUmmmmmmmmmmum.
+.mUaaaaaaaaaaum.
+.mUAAAAAAAAaaum.
+.mUUUUUUUUUuuum.
+mUmUUUUUUUUuumum
+mUmUUUUUUUUuumum
+mUmmmmmmmmmmmmum
+mUnnnnnnnnUUUUum
+.mUUUUUUUUUUUUm.
+..mmmmmmmmmmmm..
+
+sprite nightstand
+size 16 16
+frame base
+.......m........
+......mOm.......
+......mLm.......
+......mWm.......
+......mWm.......
+.....myYym......
+...mmmmymmmmm...
+..mnnnnnnwwnnm..
+..mSSSSSSSSnnm..
+..mUUUUUUUUuum..
+..mUUUUUUUUuum..
+..mUUUUYUUUuum..
+..mUuuuuuuuuum..
+..mUUUUUUUUuum..
+..mUUUUUUUUuum..
+..muummmmmmuum..
+
+sprite tavern_table_l
+size 16 16
+frame base
+................
+................
+...mm...........
+..mWWm......mm..
+.mm45ymmmmmmWWmm
+mSS45ySSSSSS45yS
+mnn43nnn5qW545yn
+mnnnnnnn455443nn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+.mUummmmmmmmmmmm
+.mUum...........
+.mUum...........
+.mUum...........
+
+sprite tavern_table_r
+size 16 16
+frame base
+................
+....mm..........
+...mqqm.........
+..mqQQqm.mm.....
+mmmQQQsmmWWmmmm.
+SSSSssSSS45ySSum
+nnnnnnnnn45ynnum
+nnnnnnnnn43nnnum
+nnnnnnnnnnnnnnum
+nnnnnnnnnnnnnnum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
+mmmmmmmmmmmmUum.
+...........mUum.
+...........mUum.
+...........mUum.
+
+sprite notice_board
+size 16 16
+frame base
+................
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+.mnWRwXXXXXXXUm.
+.mnW4wXXWOWwXUm.
+.mnW4wXXW44wXUm.
+.mnwwweXWWWwXUm.
+.mnXwwXXW4WwXUm.
+.mnXwRXXwwwwXUm.
+.mnXeXXXXXRXXUm.
+.mnXXXXXXXXXXUm.
+.mnUUUUUUUUUUUm.
+muuuuuuuuuuuuuum
+.mmmmmmmmmmmmmm.
+................
+................
+
+sprite lute_stand
+size 16 24
+frame base
+......mnnUm.....
+......mUum......
+.....m5Uum......
+......mUum......
+......mUum......
+.....m5Uum......
+......mUum......
+......mUum......
+.....m5Uum......
+......mUum......
+.....mmmmmm.....
+....mL5LLYYm....
+...mLLLLYYYYm...
+..mLLLLYYYYYym..
+..mLLLYuuYYyym..
+..mLLYuKKuyyym..
+..mLYYuKKuyyym..
+..mYYYYuuyyyym..
+..mYYUUUUUUyym..
+...mYYyyyyyym...
+..mUmyyyyyymum..
+..mnnnnnnnnnnm..
+.mUmmmmmmmmmmum.
+.mUm........mum.
