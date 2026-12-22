@@ -665,24 +665,18 @@ def net_rack():
 
 
 def drying_rack():
-    """Fish split and hung to dry, 16x32: a frame of two A-shaped legs and a pole across, five
-    fish hanging from it head down, silver and brown."""
+    """Fish hung to dry, 16x32: a low rack, two short forked posts and two poles across, a big
+    fish slung under each by its head and tail, the lower one turned the other way."""
     g = grid(16, 32)
-    for k in range(24):                                               # the legs
-        y = 7 + k
-        for x0 in (7 - k // 4, 8 + k // 4):
-            put(g, x0, y, 'U')
-    for x in range(1, 15):
-        put(g, x, 7, 'n'); put(g, x, 8, 'u')
-    for i, fx in enumerate((2, 5, 8, 11, 13)):
-        for y in range(9, 16):
-            c = '4' if y < 13 else '3'
-            if i % 2:
-                c = 'z' if y < 13 else 'u'
-            put(g, fx, y, c)
-            if y in (10, 11, 12):
-                put(g, fx + 1, y, '3' if not i % 2 else 'u')
-        put(g, fx - 1, 16, '3'); put(g, fx + 1, 16, '3')              # the tails
+    for px in (0, 14):                                                # the posts, forked at the top
+        for y in range(13, 31):
+            put(g, px, y, 'U'); put(g, px + 1, y, 'u')
+        put(g, px, 12, 'U'); put(g, px + 1, 11, 'U')
+    for py in (13, 21):                                               # the poles across
+        for x in range(0, 16):
+            put(g, x, py, 'n'); put(g, x, py + 1, 'u')
+    draw_fish(g, 2, 15)
+    draw_fish(g, 2, 23, flip=True)
     return ink(g, 'm')
 
 
@@ -707,20 +701,34 @@ def lakebed():
     """The lake's bed where the water has drawn back, 64x64: wet mud, pebbles, a few shells and
     puddles holding the sky, weed lying where it was left."""
     g = grid(64, 64)
+    def smooth(x, y, n, seed):                                         # value noise that wraps at 64
+        cx, cy = x * n / 64, y * n / 64
+        x0, y0 = int(cx), int(cy)
+        fx, fy = cx - x0, cy - y0
+        fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+        at = lambda i, j: speck(i % n, j % n, seed)
+        top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx
+        bot = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx
+        return top * (1 - fy) + bot * fy
     for y in range(64):
         for x in range(64):
-            v = speck(x // 3, y // 3, 31) * 0.6 + speck(x, y, 32) * 0.4
-            c = 'z' if v < 0.45 else 'X' if v < 0.8 else 'e'
+            v = smooth(x, y, 8, 31) * 0.7 + smooth(x, y, 16, 32) * 0.3
+            dith = ((x + y) % 2) * 0.06                                # a light dither between tones
+            c = 'z' if v + dith < 0.42 else 'X' if v + dith < 0.66 else 'e'
             g[y][x] = c
     for i in range(14):                                                # pebbles
         px, py = int(speck(i, 0, 33) * 62), int(speck(i, 1, 33) * 62)
         put(g, px, py, '4'); put(g, px + 1, py, '3'); put(g, px, py + 1, '2')
-    for i in range(4):                                                 # puddles
-        px, py = int(speck(i, 2, 34) * 56), int(speck(i, 3, 34) * 58)
-        for y in range(py, py + 3):
-            for x in range(px, px + 6):
-                if not (y == py and x in (px, px + 5)):
-                    put(g, x, y, 'A' if y > py else 'd')
+    for i in range(4):                                                 # puddles, round, the sky in them
+        px, py = int(speck(i, 2, 34) * 52) + 5, int(speck(i, 3, 34) * 54) + 4
+        rx, ry = 3.5 + speck(i, 6, 34) * 1.5, 2.2
+        for y in range(py - 3, py + 4):
+            for x in range(px - 5, px + 6):
+                d = math.hypot((x + 0.5 - px) / rx, (y + 0.5 - py) / ry)
+                if d < 1:
+                    put(g, x, y, 'd' if (y < py - 0.5 and x < px) else 'A')
+                elif d < 1.3 and y > py:
+                    put(g, x, y, 'Z')                                  # the wet rim under it
     for i in range(6):                                                 # weed left lying
         px, py = int(speck(i, 4, 35) * 58), int(speck(i, 5, 35) * 60)
         for k in range(5):
@@ -1394,8 +1402,8 @@ def dais(part):
         for x in range(16):
             if y % 3 == 2:
                 c = 'U'                                                 # the joint between boards
-            elif (x + band * 6) % 11 == 0:
-                c = 'U'                                                 # the boards' butt ends
+            elif (x + band * 7) % 16 == 5:
+                c = 'U'                                                 # one butt end a board, so no bricks
             else:
                 c = 'q' if band % 2 == 0 else 'n'
             g[y][x] = c
