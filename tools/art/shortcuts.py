@@ -175,8 +175,8 @@ def plate_cold():
 
 def plate_lit(step):
     """The same plate awake: its ring lit sea-teal and at its heart a round point of light, a soft
-    3x3 with dimmer corners; f1 a little brighter."""
-    corner, side, heart = ('t', 'T', 'D') if step == 0 else ('T', 'D', 'W')
+    3x3, a full point in f0, its corners dimmer in f1, which is a little brighter."""
+    corner, side, heart = ('T', 'T', 'D') if step == 0 else ('T', 'D', 'W')
     g = plate({'o': 'T', 'e': side, 'c': heart})
     for dx in (-1, 1):
         for dy in (-1, 1):
