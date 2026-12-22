@@ -473,6 +473,7 @@ impl Battle {
         weak: bool,
         resisted: bool,
         ev: &mut Vec<Ev>,
+        content: &Content,
     ) {
         let mut target = target;
         if let Some(c) = self.units[target].covered_by
@@ -490,7 +491,7 @@ impl Battle {
         }
         let mut amount = amount.max(0);
         if self.units[target].defending {
-            amount = (f64::from(amount) * 0.5).round() as i32;
+            amount = (f64::from(amount) * content.formulas.defend_mult).round() as i32;
         }
         let t = &mut self.units[target];
         let floor = i32::from(t.changes_later());
@@ -815,7 +816,7 @@ impl Battle {
                     } else {
                         trf("{name} is burning!", &who)
                     }));
-                    self.deal(i, dmg, false, false, false, ev);
+                    self.deal(i, dmg, false, false, false, ev, content);
                 }
             }
             let mut expired = Vec::new();
@@ -1007,7 +1008,7 @@ impl Battle {
                 &[("name", &self.units[target].name)],
             )));
         }
-        self.deal(target, amount, crit, weak, resisted, ev);
+        self.deal(target, amount, crit, weak, resisted, ev, content);
         true
     }
 
@@ -1086,7 +1087,7 @@ impl Battle {
                         ev.push(Ev::Immune { target: t });
                     } else {
                         let amount = (base * var * mult * spread).round().max(1.0) as i32;
-                        self.deal(t, amount, false, weak, resisted, ev);
+                        self.deal(t, amount, false, weak, resisted, ev, content);
                     }
                     if let Some(sc) = &skill.status
                         && self.units[t].alive()
@@ -1203,7 +1204,7 @@ impl Battle {
                     let var = self.roll_variance(content);
                     let luck = f64::from(self.units[actor].luck);
                     let amount = ((skill.power + luck * 1.5) * var).round() as i32;
-                    self.deal(t, amount, false, false, false, ev);
+                    self.deal(t, amount, false, false, false, ev, content);
                 }
                 SkillKind::Cover => {
                     ev.push(Ev::Note(trf(
@@ -1297,6 +1298,7 @@ impl Battle {
                     weak,
                     resisted,
                     ev,
+                    content,
                 );
                 continue;
             }
