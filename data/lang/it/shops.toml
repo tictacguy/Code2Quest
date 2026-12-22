@@ -23,3 +23,18 @@ greeting = "Amuleti contro quello che c'è là fuori. Guarda, senza fretta. La c
 id = "ilvo"
 name = "La fucina al fuoco di Ilvo"
 greeting = "Prendi un ceppo! Lame con dentro un po' di tempo, e brodo per dopo."
+
+[[shop]]
+id = "reedholm_apothecary"
+name = "Rimedi e pesce di Wenna"
+greeting = "Il banco è mezzo chiuso, la rocca è in lutto. La metà aperta ha ancora quello che ti serve."
+
+[[shop]]
+id = "reedholm_armoury"
+name = "Armeria della rocca"
+greeting = "Da queste rastrelliere si arma la guardia del re. Scegli bene, e in silenzio."
+
+[[shop]]
+id = "reedholm_boatwright"
+name = "Cantiere di Corla"
+greeting = "Oggi non salpa niente, per rispetto. Nodi, cappucci e amuleti te li vendo lo stesso."
