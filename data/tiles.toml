@@ -86,6 +86,7 @@ blend = true
 
 # Fresh water for ponds in the woods: still, no foam. It lies above the grass so its own
 # edge draws a muddy bank all round.
+
 [[tile]]
 id = "pond"
 sprite = "pond"
@@ -121,6 +122,7 @@ ground = "water"
 
 # The two ends of a bridge_v, on the bank where the path meets it: the planks reach the land
 # and two posts stand where the bank begins.
+
 [[tile]]
 id = "bridge_v_n"
 sprite = "bridge_v_n"
@@ -166,6 +168,7 @@ jitter = true
 
 # A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
 # lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
+
 [[tile]]
 id = "canopy"
 sprite = "canopy"
@@ -626,6 +629,7 @@ layer = "structure"
 autotile = "overlay"
 
 # A door that is only a door: drawn like `door`, but not an entrance, so no one walks into it.
+
 [[tile]]
 id = "door_shut"
 sprite = "door"
@@ -921,6 +925,7 @@ layer = "floor"
 ground = "water"
 
 # The first plank of a dock, where it leaves the beach: sand under it, not water.
+
 [[tile]]
 id = "dock_shore"
 sprite = "dock"
@@ -932,6 +937,7 @@ layer = "floor"
 ground = "sand"
 
 # Animals and small life: objects with two frames that play in turn.
+
 [[tile]]
 id = "hen"
 sprite = "hen"
@@ -1265,6 +1271,7 @@ tall = true
 layer = "object"
 
 # The marsh mill: an overworld landmark like the tower, its wheel on the east side, in the water.
+
 [[tile]]
 id = "ow_mill"
 sprite = "ow_mill"
@@ -1276,6 +1283,7 @@ tall = true
 layer = "object"
 
 # Dry stone walls: fence pieces of field stone, joined to their neighbours like fences.
+
 [[tile]]
 id = "drystone_h"
 sprite = "drystone"
@@ -1297,6 +1305,7 @@ layer = "structure"
 autotile = "fence"
 
 # Reeds on the banks of the marsh and the river: walkable, a little more wild than tall grass.
+
 [[tile]]
 id = "reeds"
 sprite = "reed_bed"
@@ -1331,6 +1340,7 @@ layer = "object"
 
 # Thornwick: the edge of the wood. forest_floor is ground that blends with grass on its own;
 # the trees, ferns and brambles on it make the edge ragged.
+
 [[tile]]
 id = "forest_floor"
 sprite = "forest_floor"
@@ -1389,6 +1399,7 @@ tall = true
 layer = "object"
 
 # Thornwick's cottages: thatch and grey slate, plaster between timbers.
+
 [[tile]]
 id = "roof_thatch"
 sprite = "roof_thatch"
@@ -1482,6 +1493,7 @@ color = "oak"
 layer = "object"
 
 # The shepherd's pen: woven hurdles that join like fences.
+
 [[tile]]
 id = "sheep_pen_h"
 sprite = "sheep_pen"
@@ -1504,6 +1516,7 @@ autotile = "fence"
 
 # Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
 # bank, a rail on the water north of it and roped piles on the water south of it.
+
 [[tile]]
 id = "dock_h"
 sprite = "dock_h"
@@ -1547,6 +1560,7 @@ autotile = "fence"
 ground = "water"
 
 # Interior furniture (tools/art/interior.py).
+
 [[tile]]
 id = "counter_l"
 sprite = "counter_l"
@@ -2555,6 +2569,7 @@ shadow = false
 
 # Saltmere's disused jetty and the boat shed's slipway (tools/art/bridges.py). The jetty runs
 # north-south like `dock`; a gap is where it fell in and cannot be crossed.
+
 [[tile]]
 id = "dock_old"
 sprite = "dock_old"
@@ -2656,6 +2671,7 @@ shadow = false
 
 # The sea at the foot of a cliff face that stands in the water: on the row under the face,
 # foam and fallen boulders over the water. Blocks.
+
 [[tile]]
 id = "scarp_surf"
 sprite = "surf_a"
@@ -2669,6 +2685,7 @@ shadow = false
 ground = "water"
 
 # A rock standing in the sea, wet and dark, with foam washing round it.
+
 [[tile]]
 id = "sea_rock"
 sprite = "sea_rock"
@@ -3141,8 +3158,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_w_mid"
+sprite = "scarp_rock_w_mid"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_e"
 sprite = "scarp_rock_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_e_mid"
+sprite = "scarp_rock_e_mid"
 walk = false
 encounter = 0
 glyph = "|"
@@ -3556,6 +3595,7 @@ layer = "floor"
 ground = "river"
 
 # Thornwick interiors (tools/art/rooms.py): furniture that opens, the tavern, the Warmwell, the forge.
+
 [[tile]]
 id = "dresser"
 sprite = "dresser"
@@ -3741,6 +3781,7 @@ layer = "object"
 
 # Big rooms (tools/art/rooms.py): the tavern's hearth and long tables, the forge's bench, coal
 # and grindstone, a bedside table, a lute, and a notice board for the tavern's wall.
+
 [[tile]]
 id = "armchair"
 sprite = "armchair"
@@ -3749,6 +3790,7 @@ encounter = 0.0
 glyph = "h"
 color = "flame"
 layer = "object"
+
 [[tile]]
 id = "workbench_l"
 sprite = "workbench_l"
@@ -3757,6 +3799,7 @@ encounter = 0.0
 glyph = "="
 color = "oak"
 layer = "object"
+
 [[tile]]
 id = "workbench_r"
 sprite = "workbench_r"
@@ -3765,6 +3808,7 @@ encounter = 0.0
 glyph = "="
 color = "oak"
 layer = "object"
+
 [[tile]]
 id = "coal_heap"
 sprite = "coal_heap"
@@ -3773,6 +3817,7 @@ encounter = 0.0
 glyph = "*"
 color = "stone-3"
 layer = "object"
+
 [[tile]]
 id = "grindstone"
 sprite = "grindstone"
@@ -3781,6 +3826,7 @@ encounter = 0.0
 glyph = "o"
 color = "stone-4"
 layer = "object"
+
 [[tile]]
 id = "nightstand"
 sprite = "nightstand"
@@ -3789,6 +3835,7 @@ encounter = 0.0
 glyph = "n"
 color = "oak"
 layer = "object"
+
 [[tile]]
 id = "tavern_table_l"
 sprite = "tavern_table_l"
@@ -3797,6 +3844,7 @@ encounter = 0.0
 glyph = "="
 color = "tan"
 layer = "object"
+
 [[tile]]
 id = "tavern_table_r"
 sprite = "tavern_table_r"
@@ -3805,6 +3853,7 @@ encounter = 0.0
 glyph = "="
 color = "tan"
 layer = "object"
+
 [[tile]]
 id = "lute_stand"
 sprite = "lute_stand"
@@ -3813,6 +3862,7 @@ encounter = 0.0
 glyph = "&"
 color = "tan"
 layer = "object"
+
 [[tile]]
 id = "notice_board"
 sprite = "notice_board"
@@ -3823,6 +3873,7 @@ color = "tan"
 tall = true
 layer = "structure"
 autotile = "overlay"
+
 [[tile]]
 id = "wall_timber_in"
 sprite = "wall_timber_in"
@@ -3899,6 +3950,7 @@ color = "soil-1"
 layer = "ground"
 
 # Hiding places for Thornwick's secrets (tools/art/hiding.py): full, and _empty once taken.
+
 [[tile]]
 id = "pot_old"
 sprite = "pot_old"
@@ -4619,6 +4671,7 @@ layer = "object"
 shadow = false
 
 # Drawn whole and stood on its landing, `block` on the rest of its foot, like the buildings.
+
 [[tile]]
 id = "stilt_house_tall"
 sprite = "stilt_house_tall"
@@ -5272,6 +5325,7 @@ ticks = [10, 12]
 
 # Rock edges at gentler and steeper angles, their ends bending to meet what they run into
 # (tools/art/scarps.py, SLOPES; placed by tools/art/levels.py). Each one walks, blocks and sits on its layer like the piece it stands in for.
+
 [[tile]]
 id = "scarp_rock_sw2hh_rim"
 sprite = "scarp_rock_sw2hh_rim"
@@ -5554,8 +5608,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_swvvv_a_face"
+sprite = "scarp_rock_swvvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_swvvv_b"
 sprite = "scarp_rock_swvvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvv_b_face"
+sprite = "scarp_rock_swvvv_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -5618,8 +5694,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_swvvd_a_face"
+sprite = "scarp_rock_swvvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_swvvd_b"
 sprite = "scarp_rock_swvvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_swvvd_b_face"
+sprite = "scarp_rock_swvvd_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -6069,8 +6167,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_sevvv_a_face"
+sprite = "scarp_rock_sevvv_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_sevvv_b"
 sprite = "scarp_rock_sevvv_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvv_b_face"
+sprite = "scarp_rock_sevvv_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -6133,8 +6253,30 @@ shadow = false
 ground = "grass"
 
 [[tile]]
+id = "scarp_rock_sevvd_a_face"
+sprite = "scarp_rock_sevvd_a_face"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
 id = "scarp_rock_sevvd_b"
 sprite = "scarp_rock_sevvd_b"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sevvd_b_face"
+sprite = "scarp_rock_sevvd_b_face"
 walk = false
 encounter = 0
 glyph = "|"
@@ -6389,6 +6531,171 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_a_sea"
+sprite = "scarp_rock_sw2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hh_low_b_sea"
+sprite = "scarp_rock_sw2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_a_sea"
+sprite = "scarp_rock_sw2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2hd_low_b_sea"
+sprite = "scarp_rock_sw2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_a_sea"
+sprite = "scarp_rock_sw2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dh_low_b_sea"
+sprite = "scarp_rock_sw2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_a_sea"
+sprite = "scarp_rock_sw2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_sw2dd_low_b_sea"
+sprite = "scarp_rock_sw2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_a_sea"
+sprite = "scarp_rock_se2hh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hh_low_b_sea"
+sprite = "scarp_rock_se2hh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_a_sea"
+sprite = "scarp_rock_se2hd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2hd_low_b_sea"
+sprite = "scarp_rock_se2hd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_a_sea"
+sprite = "scarp_rock_se2dh_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dh_low_b_sea"
+sprite = "scarp_rock_se2dh_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_a_sea"
+sprite = "scarp_rock_se2dd_low_a_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "scarp_rock_se2dd_low_b_sea"
+sprite = "scarp_rock_se2dd_low_b_sea"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+
+# The nomad merchants (tools/art/nomads.py). `ow_nomad_tent` is not written in any map: the engine
+# stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
+# `nomad_tent` is drawn whole and stood on its door cell like the boathouse, `block` on the other
+# cells of its 3x2 foot; the fire and the tents keep L Y O lit after dark (glow).
 
 [[tile]]
 id = "scarp_earth_in_sw_lip"
@@ -8368,6 +8675,7 @@ shadow = false
 # stands it on the Vale where a merchant is this half of the day. The rest is for the camps:
 # `nomad_tent` is drawn whole and stood on its door cell like the boathouse, `block` on the other
 # cells of its 3x2 foot; the fire and the tents keep L Y O lit after dark (glow).
+
 [[tile]]
 id = "ow_nomad_tent"
 sprite = "ow_nomad_tent"
@@ -8444,6 +8752,7 @@ night_ticks = [75, 75]
 
 # The dungeons' shortcuts (tools/art/shortcuts.py): the warren's hatch and the king's rope shaft,
 # before and after; the archive's twin plates, cold and lit.
+
 [[tile]]
 id = "hatch_shut"
 sprite = "hatch_shut"

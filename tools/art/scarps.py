@@ -22,6 +22,9 @@ On the level's own cells:
                  such a corner: either its only lower neighbour, or the cell on the level's
                  south edge next to the corner. The end of the rim. Walkable, and it holds no
                  object. Without it a sloping edge breaks into steps.
+  w_mid, e_mid   (rock only) a w (e) rim whose west (east) neighbour is the face of a corner
+                 jutting out above it (sw_mid, se_mid): the face fills the rim's bite, where the
+                 plain rim shows the ground. Block.
   in_sw_lip, in_se_lip   an in_sw_rim or in_se_rim whose other neighbour on that side
                  is a straight edge with its face below: the rim ends at that edge's lip instead
                  of rising above it. Walkable, no object.
@@ -340,7 +343,7 @@ def width_at(t, seed, skin='earth'):
     return 9 + (1 if math.sin(t * math.pi / 8 + seed) > 0.3 else 0)
 
 
-def rim(skin, piece, wob=STRAIGHT):
+def rim(skin, piece, wob=STRAIGHT, fill=False):
     """A transparent 16x16 piece of a level's edge, by its distance `d` in from the edge: lower
     ground outside (d < 0, transparent), the rim (0 <= d < width), the level's grass inside, its
     blades lipping over the rim's inner edge.
@@ -349,7 +352,10 @@ def rim(skin, piece, wob=STRAIGHT):
       nw, ne      an outer corner cut on the diagonal, from the middle of one side to the
                   other: a run of corners and inner corners makes one straight diagonal edge;
       in_nw, in_ne   an inner corner: the diagonal's small triangle in the tile's corner,
-                  meeting the rims of both neighbours."""
+                  meeting the rims of both neighbours.
+
+    `fill` (w, e on rock): the bite outside the rim is not ground but the face of the corner
+    beside it (sw_mid, se_mid), carried on from that piece, so no ground shows between them."""
     g = grid(16, 16)
     wn = lambda t: width_at(t, 1, skin) - 5                            # a north edge is seen from above: thin
     ww = lambda t: width_at(t, 2, skin)
@@ -375,10 +381,16 @@ def rim(skin, piece, wob=STRAIGHT):
         s = (x + y) / 30                       # in_ne
         return 15 - x + y, wn(0) + (we(15) - wn(0)) * (y / max(1, 15 - x + y)), 'ne', s
 
+    bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
+    shift = 16 * WOBBLES.index(wob) if skin == 'rock' and wob in WOBBLES else 0
     for y in range(16):
         for x in range(16):
             d, w_, side, s = at(x, y)
             w_ = int(round(w_))
+            if d < 0 and fill:                                        # the neighbour's face, carried on
+                xx = 31 - x if side == 'e' else x + 16
+                g[y][x] = slope_key(skin, side, max(1, 16 + y - xx), (xx + y) % 16, x, y, 32, bend, shift)
+                continue
             if d < 0 or d >= w_:
                 continue
             if side == 'nw':                    # a diagonal takes its two sides' colours, dithered
@@ -509,12 +521,15 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
 # (upright), `d` a 45-degree corner or another slope, so a coast rounds from one angle to the
 # next with no kink. The rim is as wide across as a side's, so it thins where the edge lies
 # down toward level and fades into a south edge's lip. `in_*` cells are the level's own, beside
-# the block, where the rim spills over.
+# the block, where the rim spills over. A steep one's `a_face`, `b_face` are its a and b beside a
+# face on the lower side (stairs, a south edge's face, a corner's): the face runs on to it.
 # (slope in rows a cell, the ends it can take, {piece: (cell across, cell down) in the run's block})
 SLOPES = {'2': (0.5, 'hd', {'rim': (0, 0), 'in_rim': (1, 0), 'in_end': (2, 0), 'mid_a': (0, 1),
-                            'mid_b': (1, 1), 'low_a': (0, 2), 'low_b': (1, 2)}),
+                            'mid_b': (1, 1), 'low_a': (0, 2), 'low_b': (1, 2),
+                            'low_a_sea': (0, 2), 'low_b_sea': (1, 2)}),
           'v': (2.0, 'vd', {'a': (0, 0), 'b': (0, 1), 'in_a': (1, 0), 'in_b': (1, 1), 'mid': (0, 2),
-                            'low': (0, 3), 'in_mid': (1, 2), 'in_low': (1, 3)})}
+                            'low': (0, 3), 'in_mid': (1, 2), 'in_low': (1, 3),
+                            'a_face': (0, 0), 'b_face': (0, 1)})}
 SLOPE_ENDS = {'2': ('hh', 'hd', 'dh', 'dd'), 'v': ('vv', 'vd', 'dv', 'dd')}
 # Earth takes the same slopes, under tall levels (B, C ...) with the same pieces and names, and
 # under short ones (1, 2 ...) with a face one row high: the block loses its `mid` row, `low`
@@ -533,7 +548,8 @@ def slope_parts(kind, ends, rows=2):
     and only a steep one running down into a side has that side's cells beside its face
     (levels.slopes leaves the same ones out)."""
     return [p for p in slope_block(kind, rows) if not (p == 'in_end' and ends[1] == 'h')
-            and not (p == 'in_a' and ends == 'vd') and not (p in ('in_mid', 'in_low') and ends[1] != 'v')]
+            and not (p == 'in_a' and ends == 'vd') and not (p in ('in_mid', 'in_low') and ends[1] != 'v')
+            and not (p in ('a_face', 'b_face') and ends[0] != 'v')]
 
 
 def bend_curve(m0, m1, span, rise):
@@ -555,13 +571,18 @@ def invert(f, v, lo, hi):
     return (lo + hi) / 2
 
 
-def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT, rows=2):
+def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT, rows=2, sea=False, face=False):
     """One cell of a sloping edge's block (see SLOPES), lit on the west side ('w'), in shade
     on the east ('e'): above the edge the rim and the level's grass, under it the face, 16 pixels
     a row of it (`rows`), down to its foot, the lower ground (transparent) below. `ends` says what each end of
     the edge comes in along (top end first). The block is drawn as if on the west side, its
     corner cell at the left; the east side is its mirror. `wob` bends the rim and the foot inside
-    this cell only (nothing at the cell's sides, so any frame of a neighbour meets it)."""
+    this cell only (nothing at the cell's sides, so any frame of a neighbour meets it). With
+    `sea` the face stands in the water: under its foot the foam washes against it, thin where
+    the foot climbs toward the corner and thicker where it comes down to the surf beside. With
+    `face` (a steep one's a and b cells, its top rising from a side) the cell beside it on the
+    lower side is a face (stairs, a south edge's face, a corner's): where the steep face would
+    narrow to nothing it runs on to the cell's side, so no ground shows between the two."""
     tan = {'h': 0.0, 'v': 0.0, 'd': 1.0}
     if kind == '2':                                                   # down the block: y = Y(x)
         Y = bend_curve(tan[ends[0]], tan[ends[1]], 32, 16)
@@ -617,7 +638,8 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT, rows=2):
             if kind == 'v' and ends[1] == 'v' and cy >= 2:            # but not where it hangs against the side
                 foot = float(depth)                                   # it runs into (in_mid, in_low)
             foot += wob((xx + 0.5) / 16) if last and foot > depth - 1 else 0
-            if t <= foot:
+            filled = face and kind == 'v' and cy < 2
+            if t <= foot or filled:
                 g[y][x] = slope_key(skin, side, max(1, min(round(t), depth)), int(bx + by) % 64,
                                     x, y, depth, bend, shift, True)
                 cells.add((x, y))
@@ -628,8 +650,14 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT, rows=2):
                         continue
                     if t < hang + 1:
                         g[y][x] = 'I'
-                if t >= foot - 1:
+                if t >= foot - 1 and not filled:
                     g[y][x] = 'K' if speck(x, y, 84) > 0.3 else 'm' if skin == 'rock' else 'u'   # its foot
+            elif sea:
+                reach = (0.8 + 3.0 * min(1.0, bx / 24)) * (0.6 + 0.4 * math.sin(bx * 0.9 + 1.3 * cx))
+                if t - foot < reach:
+                    g[y][x] = 'W' if t - foot < reach - 1.3 and speck(x, y, 91) > 0.2 else 'C'
+                elif t - foot < reach + 2 and speck(x, y, 92) > 0.8:
+                    g[y][x] = 'C'                                     # spray breaking off it
             elif side == 'e' and bayer(x, y) < 1.0 - (t - foot) * 0.22:
                 g[y][x] = 'i' if t - foot < 3 else 'I'                # its shade on the ground
     if skin == 'rock' and wob is not STRAIGHT and len(cells) > 40:
@@ -771,6 +799,10 @@ def pieces(skin):
         (s + 'se_rim', 16, 16, profiles(skin, lambda w: diagonal(skin, 'e', 'rim', wob=w)), "The level's south-east corner, cut on the diagonal."),
         (s + 'in_sw_rim', 16, 16, diagonal(skin, 'w', 'inner'), "On the level cell east of a south-west corner: the diagonal rim's end."),
         (s + 'in_se_rim', 16, 16, diagonal(skin, 'e', 'inner'), "On the level cell west of a south-east corner."),
+    ] + ([
+        (s + 'w_mid', 16, 16, profiles(skin, lambda w: rim(skin, 'w', w, fill=True)), "A w rim with the face of a south-west corner (sw_mid) to its west: no ground in the bite between."),
+        (s + 'e_mid', 16, 16, profiles(skin, lambda w: rim(skin, 'e', w, fill=True)), "The same for an e rim with a se_mid to its east."),
+    ] if skin == 'rock' else []) + [
         (s + 'in_sw_lip', 16, 16, diagonal(skin, 'w', 'lip'), "An in_sw_rim beside a straight edge: the rim ends at that edge's lip, no spike."),
         (s + 'in_se_lip', 16, 16, diagonal(skin, 'e', 'lip'), "The same for an in_se_rim."),
     ] + [
@@ -790,13 +822,15 @@ def pieces(skin):
         (s + 'stairs_l', 16, 16, stairs(skin, 'l'), 'Steps two tiles wide: the left one.'),
         (s + 'stairs_r', 16, 16, stairs(skin, 'r'), 'Steps two tiles wide: the right one.'),
     ] + [(f'{s}{d}{kind}{ends}_{"s_" if rows < 2 else ""}{part}', 16, 16,
-          profiles(skin, lambda w, d=d, kind=kind, ends=ends, c=c, rows=rows:
-                   slope_cell(skin, 'w' if d == 'sw' else 'e', kind, ends, c[0], c[1], w, rows)),
+          profiles(skin, lambda w, d=d, kind=kind, ends=ends, c=c, rows=rows, part=part:
+                   slope_cell(skin, 'w' if d == 'sw' else 'e', kind, ends, c[0], c[1], w, rows,
+                              part.endswith('_sea'), part.endswith('_face'))),
           f'A {"gentle" if kind == "2" else "steep"} {d} edge coming in along {ends}'
           f'{" over a face one row high" if rows < 2 else ""}: its block\'s {part} cell (see SLOPES).')
          for rows in ((2, 1) if skin == 'earth' else (2,))
          for d in ('sw', 'se') for kind in SLOPES for ends in SLOPE_ENDS[kind]
-         for part, c in slope_block(kind, rows).items() if part in slope_parts(kind, ends, rows)]
+         for part, c in slope_block(kind, rows).items() if part in slope_parts(kind, ends, rows)
+         and not (skin == 'earth' and part.endswith(('_sea', '_face')))]
 
 
 def sprites():

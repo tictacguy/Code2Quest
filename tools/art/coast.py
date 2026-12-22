@@ -214,14 +214,18 @@ def surf(v):
         g = grid(16, 16)
         ph = f * math.tau / 3
         for x in range(16):
-            reach = 2.6 + 0.6 * math.sin(math.tau * x / 8 - ph + v * 2.1)            # the wash, breathing
+            env = math.sin(math.pi * (x + 0.5) / 16)                                  # the same at the cell's sides
+            reach = 2.2 + env * (1.4 * math.sin(math.tau * x / 16 * 1.5 - ph + v * 2.1)  # the wash, breathing,
+                                 + 0.6 * math.sin(math.tau * x / 5 + v))             # never ruled straight
+            if 2 < x < 14 and speck(x // 3 + 5 * v, f, 93) < 0.22:
+                reach = min(reach, 1.0)                                              # where it draws back
             for (bx, half, up) in SWELLS[v]:                                         # where it piles up
                 t = (x + 0.5 - bx - 0.8 * math.sin(ph)) / half
                 if abs(t) < 1:
                     reach += up * (1 - t * t)
             for y in range(16):
                 if y < reach - 1.5:
-                    g[y][x] = 'W' if speck(x, y + f * 5, 74 + v) > 0.12 else 'C'
+                    g[y][x] = 'W' if speck(x, y + f * 5, 74 + v) > 0.3 else 'C'
                 elif y < reach:
                     g[y][x] = 'C'
                 elif y < reach + 2 and speck(x, y + f * 7, 70 + v) > 0.72:
