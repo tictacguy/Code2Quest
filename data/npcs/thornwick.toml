@@ -386,6 +386,7 @@ schedule = [
   { time = "night", map = "ada_house", at = [1, 4], activity = "asleep", pose = "sleep" },
 ]
 talk = [
+  { when = ["flag:hedge_gap", "item:whistling_turnip"], node = "turnip" },
   { when = ["flag:hedge_gap"], node = "after" },
   { when = ["flag:met_kit"], node = "deal" },
   { node = "first" },
@@ -425,6 +426,11 @@ say = [
   ["Did you find it? Don't tell anyone. It's our secret now."],
   ["When I grow up I'm going to row across the sea too."],
 ]
+
+# The whistling turnip from Saffa's pack (data/items/nomads.toml), while it is in the bag.
+[npc.nodes.turnip]
+say = [["Is that a turnip? Why is it whistling? Make it do it again! Again!"]]
+
 
 # --- Rook and Wynne, the gate guards --------------------------------------------------------
 
@@ -831,6 +837,7 @@ faction = "thornwick"
 personality = { compassion = 0.8, sociability = 0.9, greed = 0.4, honesty = 0.8 }
 knows = ["The east road to the coast is closed while the river runs high."]
 talk = [
+  { when = ["item:whistling_turnip"], node = "turnip" },
   { when = ["quest:sunken_archive=done"], node = "inn_hero" },
   { node = "inn" },
 ]
@@ -851,6 +858,12 @@ say = [
 ]
 do = ["inn:12"]
 
+# The whistling turnip from Saffa's pack, while it is in the bag.
+[npc.nodes.turnip]
+say = [["Is something in your bag whistling? Three notes, over and over. Well, it can sleep in the stable. A bed's twelve gold, broth included."]]
+do = ["inn:12"]
+
+
 [[npc]]
 id = "pell"
 name = "Pell"
@@ -865,6 +878,7 @@ talk = [
   { when = ["quest:fallen_crate=available", "item:pells_crate"], node = "crate_found" },
   { when = ["quest:fallen_crate=active", "item:pells_crate", "!flag:crate_to_chapel"], node = "crate_back" },
   { when = ["flag:crate_to_chapel", "quest:fallen_crate=active"], node = "shop_waiting" },
+  { when = ["item:whistling_turnip", "!quest:fallen_crate=active"], node = "turnip" },
   { when = ["flag:crate_to_chapel"], node = "shop_cool" },
   { node = "shop" },
 ]
@@ -942,6 +956,15 @@ do = ["set:crate_to_chapel", "trust:pell:-0.1"]
 
 [npc.nodes.bye]
 say = [["Come back soon. Bring money."]]
+
+# The whistling turnip from Saffa's pack, while it is in the bag.
+[npc.nodes.turnip]
+say = [["Hold on. Is that turnip whistling? Where did that grow? No, don't tell me. I sell vegetables that keep quiet."]]
+choices = [
+  { text = "Let me see your goods.", go = "open" },
+  { text = "Goodbye.", go = "bye" },
+]
+
 
 [[npc]]
 id = "brannock"

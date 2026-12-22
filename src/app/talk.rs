@@ -4,7 +4,7 @@
 
 use super::kit::big_text;
 use super::{App, Flow};
-use crate::content::{Choice, Node};
+use crate::content::{Choice, Node, Prelude};
 use crate::input::Act;
 use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
@@ -90,6 +90,81 @@ impl Emote {
     }
 }
 
+/// A new game's prelude playing before the scene's first words (`content::Prelude`),
+/// counted in ticks so it keeps the same pace wherever the game runs.
+#[derive(Clone, Debug)]
+struct Opening {
+    lines: Vec<String>,
+    /// Ticks played so far.
+    age: u64,
+    /// The ticks at which the lines start coming up, are all there, start going and are
+    /// gone, then at which the scene starts coming out of black and is all there.
+    marks: [u64; 6],
+}
+
+impl Opening {
+    fn new(p: &Prelude) -> Opening {
+        let ticks = |ms: u32| (u64::from(ms) * super::FPS + 500) / 1000;
+        let mut at = 0;
+        let marks = [
+            p.black_ms,
+            p.text_in_ms,
+            p.text_ms,
+            p.text_out_ms,
+            p.after_ms,
+            p.rise_ms,
+        ]
+        .map(|ms| {
+            at += ticks(ms);
+            at
+        });
+        Opening {
+            lines: p.lines.clone(),
+            age: 0,
+            marks,
+        }
+    }
+
+    /// Black, with or without the lines: nothing of the scene shows yet.
+    fn dark(&self) -> bool {
+        self.age < self.marks[4]
+    }
+
+    /// How much the lines show, from 0 to 1. With effects off they are simply there.
+    fn text(&self, smooth: bool) -> f32 {
+        let [from, full, fade, gone, ..] = self.marks;
+        let a = self.age;
+        let part = |a: u64, from: u64, to: u64| (a - from) as f32 / (to - from) as f32;
+        if a < from || a >= gone {
+            0.0
+        } else if !smooth || (full..fade).contains(&a) {
+            1.0
+        } else if a < full {
+            super::ease(part(a, from, full))
+        } else {
+            1.0 - super::ease(part(a, fade, gone))
+        }
+    }
+
+    /// How dark the scene still is as it comes out of black, from 1 to 0.
+    fn darkness(&self) -> f32 {
+        let [.., from, end] = self.marks;
+        if self.age < from {
+            1.0
+        } else if self.age >= end {
+            0.0
+        } else {
+            1.0 - super::ease((self.age - from) as f32 / (end - from) as f32)
+        }
+    }
+
+    /// Played through. With effects off the scene shows at once, with no coming out of black.
+    fn over(&self, smooth: bool) -> bool {
+        let [.., from, end] = self.marks;
+        self.age >= if smooth { end } else { from }
+    }
+}
+
 pub struct Talk {
     src: Src,
     beats: VecDeque<Beat>,
@@ -109,6 +184,8 @@ pub struct Talk {
     /// People in the scene are walking on the map (`walk:`, `appear:`): the box is hidden
     /// and the scene goes on once they have all got there.
     walking: bool,
+    /// A new game's prelude, while it plays: the scene waits under it.
+    opening: Option<Opening>,
 }
 
 impl Talk {
@@ -126,6 +203,7 @@ impl Talk {
             since: 0,
             before: None,
             walking: false,
+            opening: None,
         }
     }
 
@@ -308,6 +386,29 @@ impl Talk {
         }
         t.advance(app);
         t
+    }
+
+    /// Play the scene's prelude first, if it has one: a new game opening with it.
+    pub fn open_with_prelude(&mut self, app: &App) {
+        if let Src::Scene(id) = &self.src {
+            let prelude = app
+                .ctx
+                .content
+                .scenes
+                .get(id)
+                .and_then(|s| s.prelude.as_ref());
+            self.opening = prelude.map(Opening::new);
+        }
+    }
+
+    /// The prelude is playing: the scene waits, and its first words have not started.
+    pub fn in_prelude(&self) -> bool {
+        self.opening.is_some()
+    }
+
+    /// Go straight to the scene, as it would be once the prelude had played through.
+    pub fn skip_prelude(&mut self) {
+        self.opening = None;
     }
 
     fn node<'a>(&self, app: &'a App, id: &str) -> Option<&'a Node> {
@@ -510,9 +611,9 @@ impl Talk {
         self.stage = stage;
     }
 
-    /// Whether a frame fills the screen: nothing of the map shows.
+    /// Whether a frame fills the screen, or the black of a prelude: nothing of the map shows.
     pub fn full_screen(&self) -> bool {
-        self.stage.frame.is_some()
+        self.stage.frame.is_some() || self.opening.as_ref().is_some_and(Opening::dark)
     }
 
     /// The frame on screen, if any.
@@ -629,6 +730,14 @@ impl Talk {
     }
 
     pub fn tick(&mut self, app: &mut App) -> Flow {
+        // Under the prelude nothing moves on; the words start on the tick after it ends.
+        if let Some(o) = self.opening.as_mut() {
+            o.age += 1;
+            if o.over(app.ctx.settings.effects) {
+                self.opening = None;
+            }
+            return Flow::Stay;
+        }
         if self.resume {
             self.resume = false;
             self.advance(app);
@@ -660,6 +769,10 @@ impl Talk {
 
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         if self.walking {
+            return;
+        }
+        if let Some(o) = &self.opening {
+            self.draw_prelude(app, buf, area, o);
             return;
         }
         if let Some(frame) = &self.stage.frame
@@ -738,6 +851,73 @@ impl Talk {
         }
         self.draw_choices(app, buf, area, rect);
         let _ = Span::raw("");
+    }
+
+    /// The prelude: black with its lines near the top, then the scene coming out of black
+    /// without its words. A click anywhere goes straight to the scene, as a key does.
+    fn draw_prelude(&self, app: &App, buf: &mut Buffer, area: Rect, o: &Opening) {
+        app.hits.borrow_mut().push((area, Act::Confirm));
+        let frame = self.stage.frame.as_ref();
+        let def = frame.and_then(|f| app.ctx.art.story.as_ref()?.frame(f));
+        if !o.dark() {
+            match def {
+                Some(def) => {
+                    let (zoom, mut c, _) =
+                        self.stage_canvas(app, area, def, 0, |_| BOX_Y, BOX_DARK);
+                    c.tint(ui::INK, o.darkness());
+                    app.surface.paint_at(buf, area, zoom, &c);
+                }
+                // No frame: the map under the box comes out of black instead.
+                None => {
+                    app.surface.dim(area, o.darkness());
+                    ui::dim_cells(buf, area, o.darkness());
+                }
+            }
+            return;
+        }
+        // Black over the whole screen, past its edges as a frame would be.
+        let (zoom, (w, h)) = app.surface.cover(area, story::STAGE_H as u32);
+        let black = Canvas::new(w.max(1) as usize, h.max(1) as usize, ui::INK);
+        app.surface.paint_at(buf, area, zoom, &black);
+        let k = o.text(app.ctx.settings.effects);
+        if k <= 0.0 {
+            return;
+        }
+        // The lines centred near the top, coming up out of the black and going back into it:
+        // at twice the font's size where they fit, each wrapped on its own if need be.
+        let top = area.height / 6;
+        let width = area.width.saturating_sub(4);
+        let (cols, rows) = (usize::from(width), usize::from(area.height / 3));
+        let wrapped = |k: usize| -> Vec<String> {
+            o.lines
+                .iter()
+                .flat_map(|l| super::kit::wrap(l, cols / k))
+                .collect()
+        };
+        let (scale, lines) = [2, 1]
+            .into_iter()
+            .map(|k| (k, wrapped(k)))
+            .find(|(k, ls)| ls.len() * k * 3 / 2 <= rows)
+            .unwrap_or_else(|| (1, wrapped(1)));
+        let scale = scale as i32;
+        let step = scale * CH * 3 / 2;
+        let height = (lines.len() as i32 * step + CH - 1) / CH;
+        let height = height as u16;
+        let rect = Rect::new(area.x + 2, area.y + top, width, height).intersection(area);
+        if rect.is_empty() {
+            return;
+        }
+        let mut c = Canvas::new(
+            usize::from(rect.width) * CW as usize,
+            usize::from(rect.height) * CH as usize,
+            ui::INK,
+        );
+        let colour = ui::INK.lerp(ui::TEXT, k);
+        for (i, l) in lines.iter().enumerate() {
+            let x = (c.width as i32 - l.chars().count() as i32 * CW * scale) / 2;
+            big_text(&mut c, x, i as i32 * step, l, colour, scale);
+        }
+        app.surface.paint_fine(buf, rect, &c);
     }
 
     /// The open choices, in a box above the right end of `rect`.
