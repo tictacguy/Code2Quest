@@ -147,9 +147,13 @@ pub fn person_item(
 }
 
 /// The map and, on wide screens, the sidebar to its right; narrow screens have a status line
-/// under the map instead. Windows opened over the map stay inside the map, so the sidebar
+/// under the map instead. With the panel hidden (`panel` false) there is neither: the map
+/// takes the whole area. Windows opened over the map stay inside the map, so the sidebar
 /// keeps showing whole.
-pub fn layout(area: Rect) -> (Rect, Option<Rect>) {
+pub fn layout(area: Rect, panel: bool) -> (Rect, Option<Rect>) {
+    if !panel {
+        return (area, None);
+    }
     if area.width >= 100 && area.height >= 20 {
         let sw = 32;
         (
@@ -169,13 +173,15 @@ pub fn draw_explore(app: &App, buf: &mut Buffer, area: Rect) {
         return;
     };
     let t = &app.ctx.theme;
-    let (map_area, side) = layout(area);
+    let panel = app.ctx.settings.panel;
+    let (map_area, side) = layout(area, panel);
     let mut canvas = map_canvas(app, s, map_area);
     super::banner::draw(app, &mut canvas);
     app.fade_scene(&mut canvas);
     app.surface.paint(buf, map_area, aim(&s.field), &canvas);
     match side {
         Some(r) => super::sidebar::draw(app, s, buf, r),
+        None if !panel => {}
         None => {
             let line = Rect::new(area.x, area.bottom().saturating_sub(2), area.width, 2);
             let g = &s.g;
