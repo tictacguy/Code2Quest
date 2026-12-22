@@ -28,9 +28,11 @@ pub enum Act {
     Help,
     /// Held down, with an hourglass in the bag: the game runs faster.
     Hasten,
+    /// Shows or hides the panel beside the map.
+    Panel,
 }
 
-const ORDER: [(Act, &str); 17] = [
+const ORDER: [(Act, &str); 18] = [
     (Act::Up, "up"),
     (Act::Down, "down"),
     (Act::Left, "left"),
@@ -48,6 +50,7 @@ const ORDER: [(Act, &str); 17] = [
     (Act::Save, "save"),
     (Act::Help, "help"),
     (Act::Hasten, "hasten"),
+    (Act::Panel, "panel"),
 ];
 
 /// How many actions there are.
