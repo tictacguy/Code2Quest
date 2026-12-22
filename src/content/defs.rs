@@ -864,6 +864,10 @@ pub struct TileDef {
     /// Objects: an animal that walks about near its cell instead of standing still.
     #[serde(default)]
     pub moves: Option<Moves>,
+    /// Objects: trees that lose leaves to the wind, and the sprite of a leaf (none: they keep
+    /// them, as palms do). Only on maps with wind (`MapFile::wind`).
+    #[serde(default)]
+    pub leaves: Option<String>,
     /// Structures: how pieces join their neighbours.
     #[serde(default)]
     pub autotile: Option<Autotile>,
@@ -1145,6 +1149,11 @@ pub struct MapFile {
     /// twenty by twelve, so everything on it is drawn smaller.
     #[serde(default)]
     pub wide: bool,
+    /// A breeze: trees sway (animations with `wind`) and lose leaves (tiles with `leaves`).
+    /// None: on under the open sky, in towns and the overworld that are not dark; off
+    /// indoors and underground.
+    #[serde(default)]
+    pub wind: Option<bool>,
     /// Where the party wakes after a defeat once it has slept at this inn: a spot here, or
     /// `{ map = "...", at = [x, y] }` in another map (a room upstairs). None: where it slept.
     #[serde(default)]
