@@ -555,6 +555,67 @@ def keep_wall_h():
     return g
 
 
+def keep_wall_h_b():
+    """The curtain wall with a buttress: the same build as keep_wall_h, the gallery closed on
+    this tile, and a stone buttress stepping out from the wall below it, its face lit, its east
+    side in shade, its top sloped to shed the rain; put it between plain stretches."""
+    g = keep_wall_h()
+    for y in range(7 + 4, 18 - 3):                                  # close the gallery's opening
+        for x in range(5, 10):
+            g[y][x] = 'u' if x % 4 == 3 else 'n' if x % 4 == 0 else 'U'
+    x0, x1 = 4, 10                                                  # the buttress
+    for y in range(24, 40):
+        for x in range(x0, x1 + 1):
+            row = (y - 24) // 5
+            c = '4' if x < x0 + 3 else '3'
+            if (y - 24) % 5 == 4 or (x == x0 + 3 + (row % 2) * 2 and (y - 24) % 5):
+                c = '2'
+            if (y - 24) % 5 == 0:
+                c = '5' if x < x0 + 3 else '4'
+            g[y][x] = c
+        g[y][x1 + 1] = '2'; g[y][x1 + 2] = '1'                     # its side in shade
+        if y > 26:
+            g[y][x1 + 3] = '1' if y % 2 else g[y][x1 + 3]           # and its shadow on the wall
+    for k in range(4):                                              # the sloped top
+        for x in range(x0, x1 + 3):
+            g[20 + k][x] = '5' if k < 2 and x < x1 else '4' if k < 3 else '3'
+        g[20 + k][x0 - 1] = 'm'
+    for x in range(x0 - 1, x1 + 4):
+        g[19][x] = 'm'
+    for y in range(20, 40):
+        g[y][x0 - 1] = 'm'
+        g[y][x1 + 3] = 'm' if y < 24 else g[y][x1 + 3]
+    return g
+
+
+def keep_wall_v():
+    """The curtain wall running north-south, 16x16, seen from above: the board lean-to over its
+    walk runs down the middle, lit on its west slope, shaded on its east; the stone shows a
+    little on each side, the west face lit, the east in shade. It repeats down the map."""
+    g = grid(16, 16)
+    for y in range(16):
+        for x in range(2, 14):
+            if x < 4:
+                c = '4' if (y // 4 + x) % 3 else '3'                 # the stone's west face, lit
+                if y % 4 == 3:
+                    c = '2'
+            elif x > 11:
+                c = '2' if (y // 4 + x) % 3 else '1'                 # its east face, in shade
+                if y % 4 == 3:
+                    c = '1'
+            elif x < 8:
+                c = 'n' if y % 4 else 'u'                            # the lean-to's lit slope
+                if x == 4:
+                    c = 'q' if y % 4 else 'U'
+            else:
+                c = 'U' if y % 4 else 'u'                            # its shaded slope
+            if x == 7 or x == 8:
+                c = 'Z' if x == 7 else 'u'                           # the ridge board
+            g[y][x] = c
+        g[y][1] = 'm'; g[y][14] = 'm'
+    return g
+
+
 def keep_tower():
     """A low square tower of the keep, whole, three tiles across and two rows back: stone with
     quoins at the corners, a slit window, a timber gallery jutting out on corbels under a
@@ -758,6 +819,8 @@ def sprites():
                    'stood on its landing.'))
     out.append(one('keep_tower', base(keep_tower()), 'A low square tower of the keep, whole: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
+    out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))
+    out.append(one('keep_wall_v', base(keep_wall_v()), "The keep's curtain wall running north-south, seen from above."))
     st = fish_stall()
     out.append(one('fish_stall_l', base(half(st, 'l')), 'A fish stall, its west half.'))
     out.append(one('fish_stall_r', base(half(st, 'r')), 'A fish stall, its east half.'))

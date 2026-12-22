@@ -1029,6 +1029,72 @@ iii1333332133332
 3321222232132221
 3321222232132221
 
+# The keep's curtain wall with a buttress: alternate it with keep_wall_h. From tools/art/reedholm.py.
+sprite keep_wall_h_b
+size 16 40
+frame base
+................
+mmmmmmmmmmmmmmmm
+nnnunnnunnnunnnu
+UUUuUUUuUUUuUUUu
+UUUuUUUuUUUuUUUu
+nqqqnqqqnqqqnqqq
+uuuuuuuuuuuuuuuu
+nnnnnnnnnnnnnnnn
+UUUUUUUUUUUUUUUU
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+nUUunUUunUUunUUu
+uuuuuuuuuuuuuuuu
+UUUUUUUUUUUUUUUU
+KKKmmmmmmmmmmmKK
+K11m555555444m1K
+112m555555444m2K
+122m444444444m21
+1iim333333333mii
+111m555444421111
+333m444233321444
+221m444233321332
+221m444233321132
+221m222222221332
+iiim555444421132
+111m444332321111
+144m444332321133
+133m444332321221
+133m222222221121
+133m555444421221
+133m4442333211ii
+111m444233321111
+444m444233321133
+332m222222221221
+332m555444421121
+
+# The keep's curtain wall running north-south, seen from above. From tools/art/reedholm.py.
+sprite keep_wall_v
+size 16 16
+frame base
+.m43UuuZuuuu12m.
+.m43qnnZuUUU12m.
+.m43qnnZuUUU12m.
+.m22qnnZuUUU11m.
+.m34UuuZuuuu22m.
+.m34qnnZuUUU22m.
+.m34qnnZuUUU22m.
+.m22qnnZuUUU11m.
+.m44UuuZuuuu21m.
+.m44qnnZuUUU21m.
+.m44qnnZuUUU21m.
+.m22qnnZuUUU11m.
+.m43UuuZuuuu12m.
+.m43qnnZuUUU12m.
+.m43qnnZuUUU12m.
+.m22qnnZuUUU11m.
+
 # A fish stall, its west half. From tools/art/reedholm.py.
 sprite fish_stall_l
 size 16 32
