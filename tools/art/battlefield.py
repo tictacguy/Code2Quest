@@ -106,11 +106,23 @@ def clearing(x, y):
     n = PN_EDGE(wx * 0.6, wz * 0.6) - 0.5
     d = math.hypot((wx - ex) / 46, (wz - ez) / 30)
     v = 1 - d + n * 0.9
-    # a path: from the bottom left, through the clearing, out towards the far right
-    px = ex - 70 + (wz - ez) * -1.4 if wz > ez else ex + (ez - wz) * 2.2
-    px += math.sin(wz * 0.09) * 6 + math.sin(wz * 0.23 + 1) * 2       # the path wanders
-    p = 1 - abs(wx - px) / (6 + n * 4) + n * 0.4
-    return max(v, p * 0.7)
+    return max(v, trail(wx, wz, ex, ez, n))
+
+
+TRAIL = ((6, 12, 6.0), (15, 10, 5.0), (25, 8, 4.2))   # (distance out, half width, half depth)
+
+
+def trail(wx, wz, ex, ez, n, shape=0):
+    """Where the trodden ground spills out of the clearing (ground coordinates; the clearing's
+    centre at ex, ez): a few worn patches, each smaller than the last, stepping round a curve
+    towards the near right. Patches with grass between them, not a line, so nothing runs across
+    the picture straight; none on the far side, where perspective would thin them to threads."""
+    best = -1.0
+    for a, rx, rz in TRAIL:
+        px = ex + 30 + a * 0.7 + math.sin(a * 0.16 + shape) * 10
+        d = math.hypot((wx - px) / rx, (wz - (ez - a)) / rz)
+        best = max(best, (1 - d + n * 0.7) * 1.05)
+    return best
 
 
 PN_EDGE = fbm(1024, 51, ((24, .5), (12, .3), (6, .2)))

@@ -159,10 +159,10 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
         ex, ez = world(W / 2, middle)
         n = bf.PN_EDGE(wx * 0.6 + shape * 53, wz * 0.6 + shape * 17) - 0.5
         v = 1 - math.hypot((wx - ex) / 46, (wz - ez) / 30) + n * 0.9
-        if path:
+        if path and relief:
+            v = max(v, bf.trail(wx, wz, ex, ez, n, shape))
+        elif path:
             px = ex - 70 + (wz - ez) * -1.4 if wz > ez else ex + (ez - wz) * 2.2
-            if relief:
-                px += math.sin(wz * 0.09 + shape) * 6 + math.sin(wz * 0.23 + 1) * 2
             v = max(v, (1 - abs(wx - px) / (6 + n * 4) + n * 0.4) * 0.7)
         return v * arena if v > 0 else v
 
@@ -456,10 +456,16 @@ def outcrop(g, cx, top, w, h, seed):
             g[top + h - 1][x] = 'I'
 
 
+FAR_HILLS = ((-10, 70, 14), (70, 52, 20), (150, 60, 11), (232, 74, 22), (318, 50, 15), (392, 60, 18))
+
+
 def hills():
     g = grid(W, H, SKY)
     noise0 = PNoise(W * 2, 90, 30)
-    ridge_lit(g, lambda x: 26 + noise0(x, 0) * 14, HZ + 2, 'DDd', 0)           # far: pale and cool
+    def far(x):                                         # far: pale and cool, a few rounded hills of their own sizes
+        rise = max(h * max(0.0, 1 - ((x - c) / w) ** 2) for c, w, h in FAR_HILLS)
+        return 44 - rise + (noise0(x, 0) - 0.5) * 6
+    ridge_lit(g, far, HZ + 2, 'DDd', 0)
     noise = PNoise(W * 2, 60, 31)
     top1 = lambda x: 38 + noise(x, 0) * 10
     ridge_lit(g, top1, HZ + 2, 'JjI', 1)
@@ -1124,7 +1130,8 @@ def night_of(day_fn, moon, soft=False):
     def make():
         g = day_fn(sky=False)
         if soft:
-            relight(g, dict(NIGHT, E='X', Z='X', X='z', z='z', D='2', d='1'))   # far hills slate under the moon, not teal
+            # bare earth a step under the grass, so it lies in the meadow; far hills slate, not teal
+            relight(g, dict(NIGHT, E='z', Z='z', X='U', z='U', D='2', d='1'))
             bf.sky_night_soft(g, moon, 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
         else:
             relight(g, NIGHT)
