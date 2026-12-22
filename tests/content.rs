@@ -1085,14 +1085,19 @@ fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
 /// A sensible party for a zone of the open Vale: who has joined by then, at that level, with
 /// the gear the shops sell by then.
 fn zone_party(c: &Content, level: u32, size: usize, s: u64) -> Vec<Character> {
-    let (hero, oswin, ilka, maelis): (&[&str], &[&str], &[&str], &[&str]) = if level < 6 {
+    geared_party(c, level, level, size, s)
+}
+
+/// Like `zone_party`, with the gear a party would wear at level `gear`.
+fn geared_party(c: &Content, level: u32, gear: u32, size: usize, s: u64) -> Vec<Character> {
+    let (hero, oswin, ilka, maelis): (&[&str], &[&str], &[&str], &[&str]) = if gear < 6 {
         (
             &["bronze_sword", "leather_jerkin", "leather_cap"],
             &["militia_blade", "leather_jerkin", "leather_cap"],
             &["copper_dagger", "leather_jerkin", "wool_hood"],
             &["oak_mace", "quilted_robe", "wool_hood"],
         )
-    } else if level < 10 {
+    } else if gear < 10 {
         (
             &["bronze_sword", "chain_shirt", "iron_helm", "wooden_buckler"],
             &[
@@ -1994,7 +1999,8 @@ impl Run {
 }
 
 /// The shortest way on foot from `from` to the first cell that is `goal`, without `from`.
-/// A goal cell may be one the party cannot stand on, like the stairs.
+/// A goal cell may be one the party cannot stand on, like the stairs. Stairs are never walked
+/// over on the way: stepping on them leaves the floor.
 fn route(
     field: &Field,
     g: &GameState,
@@ -2028,7 +2034,8 @@ fn route(
             {
                 continue;
             }
-            if goal(n) || field.walkable(n.0, n.1, c, g) {
+            let stairs = field.up_stairs() == Some(n) || field.down_stairs() == Some(n);
+            if goal(n) || (!stairs && field.walkable(n.0, n.1, c, g)) {
                 seen.insert(n);
                 back.insert(n, p);
                 q.push_back(n);
@@ -2088,10 +2095,10 @@ fn walk_through(
     true
 }
 
-/// One try at a dungeon at `level`: walk it from the door with the kit, then fight the boss
-/// with what is left.
-fn run_dungeon(c: &Content, d: &Dungeon, level: u32, s: u64) -> Run {
-    let mut members = zone_party(c, level, d.size, s).into_iter();
+/// One try at a dungeon at `level`, in the gear of level `gear`: walk it from the door with the
+/// kit, then fight the boss with what is left.
+fn run_dungeon(c: &Content, d: &Dungeon, level: u32, gear: u32, s: u64) -> Run {
+    let mut members = geared_party(c, level, gear, d.size, s).into_iter();
     let mut g = GameState::new(s, members.next().unwrap(), c);
     for m in members {
         g.active.push(m.id.clone());
@@ -2135,8 +2142,12 @@ fn run_dungeon(c: &Content, d: &Dungeon, level: u32, s: u64) -> Run {
                         let next_to = |p: (i32, i32), q: (i32, i32)| {
                             (p.0 - q.0).abs() + (p.1 - q.1).abs() == 1
                         };
+                        let stairs =
+                            |p| field.up_stairs() == Some(p) || field.down_stairs() == Some(p);
                         let Some(leg_path) = route(&field, &g, c, here, |p| {
-                            field.walkable(p.0, p.1, c, &g) && shut.iter().any(|q| next_to(p, *q))
+                            !stairs(p)
+                                && field.walkable(p.0, p.1, c, &g)
+                                && shut.iter().any(|q| next_to(p, *q))
                         }) else {
                             break;
                         };
@@ -2242,7 +2253,9 @@ fn dungeon_walls() {
     // A dungeon wall should send the party back to the Vale: at the level the story brings it
     // to the door, at most half the runs beat the boss, and 10 to 20 minutes of fighting in the
     // Vale nearby should be enough to make it a fair run. This prints, for each dungeon and
-    // level, how runs go, and how long it takes to get there from the arrival level.
+    // level, how runs go, in the gear the party arrives with and in the gear of that level
+    // (what the shops and chests would have given it by then), and how long it takes to get
+    // there from the arrival level.
     let c = content();
     let runs: u64 = std::env::var("C2Q_RUNS")
         .ok()
@@ -2257,7 +2270,14 @@ fn dungeon_walls() {
         for level in d.arrival - 1..=d.arrival + 3 {
             // Runs stuck on a floor with no way down say nothing about the party: they are
             // counted apart and left out of the rest.
-            let all: Vec<Run> = (0..runs).map(|s| run_dungeon(&c, d, level, s)).collect();
+            let all: Vec<Run> = (0..runs)
+                .map(|s| run_dungeon(&c, d, level, d.arrival, s))
+                .collect();
+            let geared = (0..runs)
+                .map(|s| run_dungeon(&c, d, level, level, s))
+                .filter(|r| r.won)
+                .count() as f64
+                / runs as f64;
             let stuck = all.iter().filter(|r| r.stuck).count();
             let tries: Vec<&Run> = all.iter().filter(|r| !r.stuck).collect();
             let n = tries.len() as f64;
@@ -2274,9 +2294,11 @@ fn dungeon_walls() {
                 "-".to_string()
             };
             println!(
-                "  level {level:>2}: {:>3.0}% beat the boss, {:>3.0}% reach it; \
-                 {fights:.1} fights ({fled:.1} fled), {steps:.0} steps, {minutes:.0} min; {farm}{}",
+                "  level {level:>2}: {:>3.0}% beat the boss in the arrival gear, {:>3.0}% in the \
+                 gear of the level, {:>3.0}% reach it; {fights:.1} fights ({fled:.1} fled), \
+                 {steps:.0} steps, {minutes:.0} min; {farm}{}",
                 won * 100.0,
+                geared * 100.0,
                 reached * 100.0,
                 if stuck > 0 {
                     format!("; {stuck} stuck on a floor with no way down")
