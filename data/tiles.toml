@@ -4711,6 +4711,16 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "dock_old_sunk_start"
+sprite = "dock_old_sunk_start"
+walk = false
+encounter = 0
+glyph = "~"
+color = "water-1"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "dock_old_sunk_end"
 sprite = "dock_old_sunk_end"
 walk = false
