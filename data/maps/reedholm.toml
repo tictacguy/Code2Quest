@@ -140,7 +140,7 @@ grid = '''
 [[warps]]
 at = [52, 11]
 to = "reedholm_hall"
-pos = [8, 10]
+pos = [7, 8]
 
 # Who stands where by day. Their nights indoors come with the interiors. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
