@@ -34,7 +34,7 @@ grid = '''
 "=" = "dwall_face"
 "O" = "pillar"
 "P" = "rune_pillar"
-"*" = "rune_plate"
+"*" = "rune_plate_cold"
 
 [[warps]]
 at = [8, 2]
