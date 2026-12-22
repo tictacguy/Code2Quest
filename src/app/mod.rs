@@ -998,7 +998,7 @@ impl App {
             }
             m.draw(self, buf, room);
             if matches!(m, Mode::Explore) {
-                room = view::layout(area).0;
+                room = view::layout(area, self.ctx.settings.panel).0;
             }
         }
         // A note at the top of the scene, clear of the panel beside it.

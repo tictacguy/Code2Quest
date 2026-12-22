@@ -70,6 +70,13 @@ pub fn key(app: &mut App, act: Option<Act>, key: &KeyEvent) -> Flow {
             app.queue.push(Mode::Card(help_card(app)));
             return Flow::Stay;
         }
+        // Kept for the next game too, like any setting.
+        Some(Act::Panel) => {
+            let mut s = app.ctx.settings.clone();
+            s.panel = !s.panel;
+            app.set_settings(s);
+            return Flow::Stay;
+        }
         _ => None,
     };
     if let Some(p) = page {
@@ -122,6 +129,7 @@ pub fn guide_card(app: &App) -> Card {
         (key(Act::Cancel), tr("back")),
         (key(Act::Menu), tr("menu")),
         (key(Act::Help), tr("all the keys")),
+        (key(Act::Panel), tr("show or hide the panel")),
     ]);
     lines.extend([
         String::new(),
@@ -152,6 +160,7 @@ pub fn help_card(app: &App) -> Card {
             (key(Act::Bestiary), tr("bestiary")),
             (key(Act::Save), tr("save")),
             (key(Act::Hasten), tr("hold to hurry, with an hourglass")),
+            (key(Act::Panel), tr("show or hide the panel")),
             ("Ctrl+C".into(), tr("save and quit")),
         ]),
     )
