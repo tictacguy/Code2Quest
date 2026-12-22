@@ -174,7 +174,7 @@ impl Title {
                 t.gold(),
             );
         }
-        let v = format!(" v{} ", env!("CARGO_PKG_VERSION"));
+        let v = format!(" v{} ", crate::GAME_VERSION);
         let tag = Rect::new(
             area.right().saturating_sub(v.len() as u16),
             area.bottom().saturating_sub(1),
