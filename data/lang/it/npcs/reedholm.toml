@@ -636,8 +636,8 @@ schedule = [
 
 [npc.nodes.first]
 say = [
-  ["Due tavoli, quaranta scodelle, e ogni barcaiolo vuole la sua per primo."],
-  ["Di nuovo stufato d'anguilla. Nessuno si è lamentato. Almeno non dove Sigrun può sentire."],
+  ["Due tavoli, quaranta scodelle, e ogni barcaiolo pretende la sua per primo."],
+  ["Ancora stufato d'anguilla. Nessuno si è lamentato, almeno non davanti a Sigrun."],
 ]
 
 [[npc]]
@@ -649,8 +649,8 @@ schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
 say = [
-  ["Porto i messaggi della principessa. Quasi tutti dicono la stessa cosa: non oggi."],
-  ["Da grande farò la guardia al trono. Così potrò stare fermo tutto il giorno."],
+  ["Porto i messaggi della principessa. Dicono quasi tutti la stessa cosa: oggi no."],
+  ["Da grande farò la guardia al trono. Così potrò starmene fermo tutto il giorno."],
 ]
 
 [[npc]]
@@ -660,7 +660,7 @@ species = "Umano"
 occupation = "Guardia della rocca, di ronda nella galleria"
 
 [npc.nodes.first]
-say = [["Su per la galleria, giù per la galleria. Qualcuno deve percorrerla, o la notte si fa strane idee."]]
+say = [["Su e giù per la galleria. Qualcuno deve pur farlo, se no di notte succede di tutto."]]
 
 [[npc]]
 id = "osla"
@@ -671,6 +671,6 @@ schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
 say = [
-  ["Al re piaceva questa sala piena di rumore. Ora la teniamo in silenzio, e non so se ci ringrazierebbe."],
-  ["Cammina con me, se vuoi. Le mie ginocchia preferiscono la compagnia alla panca."],
+  ["Al re piaceva questa sala piena di voci. Adesso ci stiamo in silenzio, e non so se ne sarebbe contento."],
+  ["Fai due passi con me, se ti va. Alle mie ginocchia la compagnia piace più della panca."],
 ]
