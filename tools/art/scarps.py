@@ -388,15 +388,16 @@ def rim(skin, piece, wob=STRAIGHT):
     return g
 
 
-def slope_key(skin, side, t, v, x, y, depth=16, bend=0.0):
+def slope_key(skin, side, t, v, x, y, depth=16, bend=0.0, shift=0):
     """The colour of a face running on the diagonal, `t` pixels down from its top edge (1..16)
     and `v` along it: the same stones (or layers of soil) as the face, lit on the west side,
     in shade on the east, repeating every 16 pixels both ways so the pieces of a run join.
-    `bend` sags the rock's beds inside the cell (none at its edges, so neighbours still meet)."""
+    `bend` sags the rock's beds inside the cell (none at its edges, so neighbours still meet);
+    `shift` reads another stretch of the rock along it, so a run of cells has no beat."""
     lit = side == 'w'
     if skin == 'rock':                                                # the cliff's beds, following its top edge
         t += round(bend * math.sin(math.pi * (x + 0.5) / 16) * math.sin(math.pi * (y + 0.5) / 16))
-        k = strata(t - 1, v, 64)
+        k = strata(t - 1, v + shift, 64)
         if not lit and k not in 'Km':
             k = DARKER.get(k, k) if bayer(x, y) < 0.5 else k          # in shade on the east
         return k
@@ -420,6 +421,7 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
     standing out on a bluff, a hollow in a cove, a crack where it does both."""
     g = grid(16, 16)
     bend = 0.5 * wob(0.5) if skin == 'rock' else 0.0
+    shift = 16 * WOBBLES.index(wob) if skin == 'rock' and wob in WOBBLES else 0
     cells = set()
     for y in range(16):
         for x in range(16):
@@ -445,17 +447,17 @@ def diagonal(skin, side, part, rows=1, wob=STRAIGHT):
                 elif d == w_:
                     g[y][x] = 'J' if speck(x, y, 53) > 0.25 else 'j'
                 elif d < 0:
-                    g[y][x] = slope_key(skin, side, max(1, y - xx), (xx + y) % 16, x, y, bend=bend)
+                    g[y][x] = slope_key(skin, side, max(1, y - xx), (xx + y) % 16, x, y, bend=bend, shift=shift)
                     cells.add((x, y))
             elif part == 'mid':
-                g[y][x] = slope_key(skin, side, 16 + y - xx, (xx + y) % 16, x, y, 32, bend)
+                g[y][x] = slope_key(skin, side, 16 + y - xx, (xx + y) % 16, x, y, 32, bend, shift)
                 cells.add((x, y))
             else:
                 top = 16 * rows
                 t = top + y - xx
                 foot = top + round(wob((xx + y) / 30))                # the foot follows the profile too
                 if t <= foot:
-                    g[y][x] = slope_key(skin, side, min(t, top), (xx + y) % 16, x, y, top, bend)
+                    g[y][x] = slope_key(skin, side, min(t, top), (xx + y) % 16, x, y, top, bend, shift)
                     cells.add((x, y))
                     if t >= foot:
                         g[y][x] = 'K' if speck(x, y, 84) > 0.3 else ('u' if skin == 'earth' else 'm')   # its foot
