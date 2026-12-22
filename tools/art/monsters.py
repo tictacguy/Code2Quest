@@ -496,8 +496,10 @@ def barkstag(dy, act):
     c.rows(30, 23 + dy, ['.CTT.', 'CTTTT'])
     # neck, head and muzzle
     c.ellipse(24, 26 + dy, 4.5, 6, BARK, bias=.05)
-    for s in (-1, 1):                           # ears like leaves, behind the head
-        c.ellipse(24 + s * 7, hy - 2, 3.2, 1.5, LEAF, bias=.15)
+    for s in (-1, 1):                           # ears like leaves, behind the head, pointing up and out
+        c.poly([(24 + s * 3, hy - 2), (24 + s * 6, hy - 5), (24 + s * 10, hy - 6.5),
+                (24 + s * 8.5, hy - 3), (24 + s * 5, hy)], LEAF, bias=.15)
+        c.line(24 + s * 4, hy - 2, 24 + s * 9, hy - 5.5, 'g')    # its midrib
     c.ellipse(24, hy, 5.2, 5, BARK, bias=.1)
     c.ellipse(24, hy + 5, 3, 2.4, ['U', 'n', 'S'], bias=.1)
     c.put(23, hy + 6, 'K'); c.put(24, hy + 6, 'K')
@@ -510,14 +512,15 @@ def barkstag(dy, act):
         if act:                                 # thrust forward and out
             mid, end, tine, out = (24 + s * 9, hy - 7), (24 + s * 16, hy - 8), (24 + s * 11, hy - 13), (24 + s * 18, hy - 12)
         else:
-            mid, end, tine, out = (24 + s * 7, hy - 9), (24 + s * 13, hy - 13), (24 + s * 6, hy - 15), (24 + s * 17, hy - 11)
+            mid, end, tine, out = (24 + s * 7, hy - 9), (24 + s * 13, hy - 12), (24 + s * 6, hy - 14), (24 + s * 17, hy - 10)
         c.line(x0, y0, mid[0], mid[1], 'U', 2)
-        c.line(mid[0], mid[1], end[0], end[1], 'U')
+        c.line(mid[0], mid[1], end[0], end[1], 'U', 2)
         c.line(mid[0], mid[1], tine[0], tine[1], 'U')
         c.line(end[0], end[1], out[0], out[1], 'U')
-        c.line(end[0], end[1], end[0] + s, end[1] - 3, 'U')
-        for lx, ly, r in ((tine[0], tine[1] - 1, 2.4), (end[0] + s, end[1] - 4, 2.6), (out[0] + s, out[1] - 1, 2.2)):
-            c.ellipse(lx + .5, ly + .5, r, r * .75, LEAF, bias=.2)
+        c.line(end[0], end[1], end[0] + s, end[1] - 2, 'U')
+        for lx, ly, r in ((tine[0], tine[1] - 1, 2.6), (end[0] + s, end[1] - 3, 3.0), (out[0] + s, out[1] - 1, 2.4)):
+            c.ellipse(lx + .5, ly + .5, r, r * .7, LEAF, bias=.2)           # a clump of leaves
+            c.ellipse(lx + .5 - s * r * .6, ly + 1.5, r * .6, r * .45, LEAF, bias=-.1)
     return c
 
 
