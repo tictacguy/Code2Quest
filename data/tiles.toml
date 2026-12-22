@@ -1649,6 +1649,24 @@ color = "tan"
 layer = "object"
 
 [[tile]]
+id = "bench_side_l"
+sprite = "bench_side_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bench_side_r"
+sprite = "bench_side_r"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "tan"
+layer = "object"
+
+[[tile]]
 id = "towel_rack"
 sprite = "towel_rack"
 walk = false
@@ -3599,6 +3617,24 @@ layer = "object"
 [[tile]]
 id = "bath_bench"
 sprite = "bath_bench"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bath_bench_side_l"
+sprite = "bath_bench_side_l"
+walk = false
+encounter = 0.0
+glyph = "n"
+color = "stone-4"
+layer = "object"
+
+[[tile]]
+id = "bath_bench_side_r"
+sprite = "bath_bench_side_r"
 walk = false
 encounter = 0.0
 glyph = "n"

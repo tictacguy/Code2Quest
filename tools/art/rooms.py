@@ -9,7 +9,8 @@ stone for the forge.
     sideboard      16x24  a low cupboard with plates on its rack; open, the doors wide, jars and bread
     blanket_chest  16x16  a painted chest for a wall or a bed's foot; open, the lid up, a folded blanket
   the tavern       bar_taps (a counter piece with two brass taps), keg_rack, stool
-  the Warmwell     bath_bench, wash_basin, cubbies
+  the Warmwell     bath_bench, bath_bench_side_l + bath_bench_side_r (in profile), wash_basin, cubbies
+  benches          bench_side_l + bench_side_r: the wooden bench in profile, for the side of a table
   the forge        forge_hearth (16x48, its hood rising through the two wall rows to the ceiling, embers f0 f1 f2),
                    bellows (24x16), quench_tub, weapon_rack
   the big rooms    armchair, tavern_table_l + tavern_table_r (one long table), nightstand,
@@ -210,13 +211,50 @@ def stool():
 # ---- the Warmwell ---------------------------------------------------------------------------
 
 def bath_bench():
+    """A marble bench for the baths, whole: a thick slab, lit on top with a bright front edge, its
+    front and its shaded right end, on a plinth set back under it, a folded towel on one end."""
     g = grid(16, 16)
-    box(g, 0, 15, 6, 3, 3, top='5', front='4', side='3', lip='W')
-    for x0 in (1, 11):                                                # two stone legs
-        rect(g, x0, 12, x0 + 3, 15, '3')
-        rect(g, x0, 12, x0, 15, '4')
-        rect(g, x0 + 3, 12, x0 + 3, 15, '2')
-    rows_at(g, 9, 4, ['CCC', 'ccc'])                                  # a folded towel on it
+    box(g, 1, 14, 5, 3, 3, top='5', front='4', side='3', lip='W')     # the slab
+    rect(g, 3, 11, 12, 14, '3')                                       # the plinth, set back
+    rect(g, 3, 11, 10, 11, '2')                                       # in the slab's shadow
+    rect(g, 3, 12, 3, 14, '4')
+    rect(g, 11, 12, 12, 14, '2')
+    rows_at(g, 9, 3, ['.CCC', 'CCCc'])                                # a folded towel on it
+    return ink(g)
+
+
+BENCH = {'wood': dict(top='n', front='U', side='u', lip='S', back='n', back_front='U', leg='U', leg_dark='u'),
+         'marble': dict(top='4', front='3', side='2', lip='5', back='4', back_front='3', leg='3', leg_dark='2')}
+
+
+def bench_side(facing, mat):
+    """A bench in profile, running north to south, for the side of a table or a pool: its seat
+    seen from above as a long narrow board, the backrest a rail along the far side on two posts,
+    the near end and its legs (wood) or plinth (marble) at the foot. `facing` is where the
+    sitter looks: 'r' east, the backrest on the west; 'l' west. The light stays from the top
+    left either way. Marble is a tone darker than the bath bench, so it stands off a pale floor."""
+    m = BENCH[mat]
+    g = grid(16, 16)
+    back_x, (s0, s1) = (3, (6, 11)) if facing == 'r' else (11, (4, 9))
+    post_x = back_x + 2 if facing == 'r' else back_x - 1
+    rect(g, back_x, 0, back_x + 1, 10, m['back'])                     # the backrest's rail
+    rect(g, back_x + 1, 0, back_x + 1, 10, m['side'] if facing == 'l' else m['back'])
+    for y in (3, 8):                                                  # on two posts
+        rect(g, post_x, y, post_x, y + 1, m['leg_dark'])
+    rect(g, back_x, 11, back_x + 1, 15, m['back_front'])              # its back leg
+    rect(g, back_x + 1, 11, back_x + 1, 15, m['leg_dark'])
+    rect(g, s0, 2, s1, 11, m['top'])                                  # the seat, a long board
+    rect(g, s0, 2, s0, 11, m['lip'])                                  # its lit west edge
+    rect(g, s1, 2, s1, 11, m['side'])                                 # and the edge in shade
+    rect(g, s0, 12, s1, 13, m['front'])                               # the near end
+    rect(g, s1, 12, s1, 13, m['side'])
+    if mat == 'wood':
+        for x in (s0, s1 - 1):                                        # two legs under the near end
+            rect(g, x, 14, x + 1, 15, m['leg'])
+            put(g, x + 1, 15, m['leg_dark'])
+    else:
+        rect(g, s0 + 1, 14, s1 - 1, 15, m['leg'])                     # a marble plinth
+        rect(g, s1 - 1, 14, s1 - 1, 15, m['leg_dark'])
     return ink(g)
 
 
@@ -1201,6 +1239,10 @@ def sprites():
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),
+        (OUT, sprite_text('bath_bench_side_l', 16, 16, one(bench_side('l', 'marble')))),
+        (OUT, sprite_text('bath_bench_side_r', 16, 16, one(bench_side('r', 'marble')))),
+        (OUT, sprite_text('bench_side_l', 16, 16, one(bench_side('l', 'wood')))),
+        (OUT, sprite_text('bench_side_r', 16, 16, one(bench_side('r', 'wood')))),
         (OUT, sprite_text('wash_basin', 16, 24, one(wash_basin()))),
         (OUT, sprite_text('cubbies', 16, 24, one(cubbies()))),
         (OUT, sprite_text('forge_hearth', 16, 48, [(f'f{f}', forge_hearth(f)) for f in range(3)])),
