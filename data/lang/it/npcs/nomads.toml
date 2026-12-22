@@ -12,25 +12,25 @@ knows = [
 [npc.nodes.first]
 say = [[
   "Attenzione alla capra. Morde chi ha fretta.",
-  "Io sono Saffa. Amuleti, più che altro. Cose che ti tengono lontano il fuoco, il buio e di peggio. Guarda pure.",
+  "Io sono Saffa. Amuleti, più che altro. Roba che tiene lontani il fuoco, il buio e anche di peggio. Guarda pure.",
 ]]
 
 [npc.nodes.again]
 say = [
-  ["Ancora tu. Tutto intero, vedo. Bene. Cerchiamo di restare così."],
-  ["La capra si ricorda di te. È un buon segno, oppure uno pessimo."],
-  ["Di ritorno dalla strada? Siediti. Guarda. Fino all'alba non mi muovo."],
+  ["Ancora tu. Ancora in un pezzo, vedo. Bene, che resti così."],
+  ["La capra si ricorda di te. O è un ottimo segno, o è pessimo."],
+  ["Di ritorno dalla strada? Siediti e guarda pure. Fino all'alba resto qui."],
 ]
 
 [npc.nodes.night]
 say = [
-  ["Prezzi di notte. La notte è lunga, e preferisco le tue monete alla merce da portare. Fai con calma."],
+  ["Prezzi da notte. La notte è lunga, e meglio le tue monete in tasca che la merce sulle spalle. Fai con calma."],
   ["Avvicinati al fuoco. A quest'ora costa tutto meno e la capra dorme."],
 ]
 
 [npc.nodes.turnip]
 say = [
-  ["Ah. Ti porti ancora dietro quella rapa? Tre note, sempre le stesse tre. Mia madre le canticchiava. Su, allora."],
+  ["Ah. Ti porti ancora dietro quella rapa? Tre note, sempre le stesse tre. Mia madre le canticchiava. Avanti, falla fischiare."],
 ]
 
 [[npc]]
@@ -45,19 +45,19 @@ knows = [
 
 [npc.nodes.first]
 say = [[
-  "Visite! Sedete, sedete, il ceppo è asciutto. Ilvo, fabbro senza fucina fissa.",
-  "Ogni lama qui l'ho piegata su questo fuoco, con il tempo che tirava quel giorno. Raccontami una bella storia e ti faccio un po' di sconto. Forse.",
+  "Ospiti! Siediti, siediti, il ceppo è asciutto. Ilvo, fabbro senza fucina fissa.",
+  "Ogni lama che vedi l'ho battuta su questo fuoco, con il tempo che faceva quel giorno. Raccontami una bella storia e ti faccio un piccolo sconto. Forse.",
 ]]
 
 [npc.nodes.again]
 say = [
   ["Già di ritorno? Il kris ha tenuto? Tengono sempre. Quasi sempre."],
-  ["Hai la faccia di chi ha una storia. Raccontala mentre guardi."],
-  ["Il brodo è sul fuoco, le lame sono affilate e parlo con il fuoco da stamattina. Mi hai salvato."],
+  ["Hai la faccia di chi ha una storia da raccontare. Raccontala mentre dai un'occhiata."],
+  ["Il brodo bolle, le lame sono affilate e da stamattina parlo da solo col fuoco. Meno male che sei qui."],
 ]
 
 [npc.nodes.night]
 say = [
-  ["Chi arriva tardi paga prezzi da tardi. È una regola. L'ho inventata adesso, ma è una regola."],
+  ["Chi arriva tardi paga prezzi da sera. È la regola. L'ho inventata adesso, ma è la regola."],
   ["Col buio non si vende niente, quindi col buio costa tutto meno. Prendi un po' di brodo. Quello è gratis."],
 ]
