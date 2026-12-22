@@ -6223,7 +6223,7 @@ UUK4KKmuUU11UiJ.
 UUn1XKKmuUuU12nI
 uUUK2XKKmuUUUm12
 3UUUK2KKKuUUUm21
-KuuuKK4KKmuUUU12
+muuuKK4KKmuUUU12
 frame v2
 KKmuuuU12nIj....
 KKmuUUm2nIJ.....
@@ -6240,7 +6240,7 @@ UUuKKKmuUU11UiJ.
 uUUn2KKmuUuU12nI
 uUUUK2KKmuUUUm12
 1UUUX1KKKuUUUm21
-KuUUXK1KKmuUUU12
+muUUXK1KKmuUUU12
 frame v3
 KKmuuuU12nIj....
 KKmuUUm2nIJ.....
@@ -6257,19 +6257,19 @@ UUunKKmuUU11UiJ.
 UUUUKKKmuUuU12nI
 3uUUXKKKmuUUUm12
 KuuUX2KKKuUUUm21
-2uUUXKKKKmuUUU12
+muUUXKKKKmuUUU12
 
 # A steep sw edge coming in along vv: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_swvvv_b
 size 16 16
 frame base
-KKUUUnmXKKmuUUUm
-X22UuUm4mKKmuUU1
-Um2uUUm14KKmuUU1
-UmmuUUmXX3KKmuUu
-UXK4UKXnUnKKKmuu
-UuKK4mXnUunKKKuU
-KUX21m4UuuUnKmuu
+.KUUUnmXKKmuUUUm
+.22UuUm4mKKmuUU1
+.m2uUUm14KKmuUU1
+.mmuUUmXX3KKmuUu
+.XK4UKXnUnKKKmuu
+.uKK4mXnUunKKKuU
+.UX21m4UuuUnKmuu
 .UUKm32uuUUU2Kmu
 .uUUK11KuuuUKKKu
 .uuUmXm21uUUKmKm
@@ -6280,13 +6280,13 @@ KUX21m4UuuUnKmuu
 .nK3UUmXmm1UUuUK
 .UnmUUUXKm2UuuUK
 frame v1
-1uuUXKmXKKmuUUUm
-K3UUUXKnnKKmuUU1
-X4UUUuK2KKKmuUU1
-X1uUUUXKKnKKmuUu
-U13UUuuKK34KKmuu
-UKmUUuKKKK2KKKuU
-KXm2UuKKKKKmKmuu
+.uuUXKmXKKmuUUUm
+.3UUUXKnnKKmuUU1
+.4UUUuK2KKKmuUU1
+.1uUUUXKKnKKmuUu
+.13UUuuKK34KKmuu
+.KmUUuKKKK2KKKuU
+.Xm2UuKKKKKmKmuu
 .XKm1KKKuXmKXKmu
 .UXKKKKKuUXK3KKu
 .UUX1KKKuUUn14Km
@@ -6297,13 +6297,13 @@ KXm2UuKKKKKmKmuu
 .uXKuUUKK14uuUUK
 .UUKuuUUXm13UUUK
 frame v2
-K3UUUnK4KKmuUUUm
-X1uUUUX2KKKmuUU1
-U13uuUUmKKKmuUU1
-Um1uUUuXK1KKmuUu
-UKK4UUnKUK1KKmuu
-UXKmuunKunKKKKuU
-KUXm33nKuUnKKmuu
+.3UUUnK4KKmuUUUm
+.1uUUUX2KKKmuUU1
+.13uuUUmKKKmuUU1
+.m1uUUuXK1KKmuUu
+.KK4UUnKUK1KKmuu
+.XKmuunKunKKKKuU
+.UXm33nKuUnKKmuu
 .UUKm1KuuUnX4Kmu
 .UUUK1KuuUUX1KKu
 .UUUXmK3UUUUK4Km
@@ -6314,13 +6314,13 @@ KUXm33nKuUnKKmuu
 .Un1uUUXK4UUUUnK
 .UUKUUUXKK43UUUK
 frame v3
-K4UUUn2XKKmuUUUm
-nKuUUnm4XKKmuUU1
-U32uUUm1mKKmuUU1
-UmmuUUmXXKKKmuUu
-UKK4UKXnnK2KKmuu
-UKKKUmXnUUKKKKuU
-KXX21mXUUunKKmuu
+.4UUUn2XKKmuUUUm
+.KuUUnm4XKKmuUU1
+.32uUUm1mKKmuUU1
+.mmuUUmXXKKKmuUu
+.KK4UKXnnK2KKmuu
+.KKKUmXnUUKKKKuU
+.XX21mXUUunKKmuu
 .UUXm32uuUUK4Kmu
 .UUUK212uuUXmKKu
 .UuUm11mKuUUKmKm
@@ -6487,14 +6487,14 @@ frame base
 .uuuUmXXKK2uUUmU
 .KuuumXnUKKKUUKu
 ..3umXnUuXK2UUXK
-..K4KXUUuUX1uUU2
-..mKm4UUuUnKUUUm
-...1mm1UUuUX3UUK
-...mmm4UuuUn13uX
-...mKK2UuuUUK1UU
-....1mmnnUuUX13U
-....Kmm1UuuUXn1U
-.....2K4uUUUUUKK
+..K4KXUUuUX1uUUK
+..mKm4UUuUnKUUU.
+...1mm1UUuUX3UU.
+...mmm4UuuUn13u.
+...mKK2UuuUUK1U.
+....1mmnnUuUX13.
+....Kmm1UuuUXn1.
+.....2K4uUUUUUK.
 frame v1
 .UUK3UUUUKmm2uuU
 .UUn13UuunXKmKuU
@@ -6504,14 +6504,14 @@ frame v1
 ..mUUnKKKunUnK3u
 ...KUuKKKuUnUKmu
 ....KKKKmUnuUXmu
-.....KKKK4UUUnK4
-.....KKKu24UUUXK
-......KKKK12UUU2
-.......KuUmKUUUX
-........uUm1UUUU
-........Kunm3KuU
-........uunnXK3U
-........uUUUUX1K
+.....KKKK4UUUnKK
+.....KKKu24UUUX.
+......KKKK12UUU.
+.......KuUmKUUU.
+........uUm1UUU.
+........Kunm3Ku.
+........uunnXK3.
+........uUUUUX1.
 frame v2
 .UUK2UUUX211UuUn
 .uUnmUUnKXK13uUU
@@ -6521,14 +6521,14 @@ frame v2
 .UUUnnXK3UUUn12U
 .uuUUUUKmUUUXKmu
 .KUUUnKXK3UUUXmu
-..2uUnKUX1UUUUK4
-..32UnKUUm3UuUXK
-..K3uUUKuK1KUUU2
-...33unKUnKKUUUK
-...m33nKUUXK2uUU
-....KUuUKUUnK4UU
-.....KuUKUUUKK3U
-......KKuUUUUX1K
+..2uUnKUX1UUUUKK
+..32UnKUUm3UuUX.
+..K3uUUKuK1KUUU.
+...33unKUnKKUUU.
+...m33nKUUXK2uU.
+....KUuUKUUnK4U.
+.....KuUKUUUKK3.
+......KKuUUUUX1.
 frame v3
 .UXmUUUUX211uuUU
 .UUKKUmXnKK122uU
@@ -6538,14 +6538,14 @@ frame v3
 .UuUUmXm12UUnX1U
 .uuUumXnUm3UUU1U
 .K3umXnuun3UUUK3
-..33KnUuunm2UUXm
-..m1mnUuunKmuUUm
-..K11mnnUunK3UUK
-...mmmnUUuUX13UU
-...mmK4UuuUUK2UU
-....11mnnUuUKK3U
-....K4mnnUuUUXmU
-.....m43uuUuUUKK
+..33KnUuunm2UUXK
+..m1mnUuunKmuUU.
+..K11mnnUunK3UU.
+...mmmnUUuUX13U.
+...mmK4UuuUUK2U.
+....11mnnUuUKK3.
+....K4mnnUuUUXm.
+.....m43uuUuUUK.
 
 # A steep sw edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_swvvv_low
@@ -6632,13 +6632,13 @@ KKKuUU12UIJ.....
 KmuUU11UiJ......
 KmuuU12nIj......
 KKKuUU12nJ......
-XKmuUU12nJ......
-UKmuUU12UXj.....
-UXKKmuUu12nij...
-UnKKmuUUU11nXJ..
-UUKKKuUuU122nXj.
-uUKKKmuuuu122UiJ
-3UXKKmuUUUm2nXJ.
+KKmuUU12nJ......
+.KmuUU12UXj.....
+.XKKmuUu12nij...
+.nKKmuUUU11nXJ..
+.UKKKuUuU122nXj.
+.UKKKmuuuu122UiJ
+.UXKKmuUUUm2nXJ.
 frame v1
 KKmuuuU12nIj....
 KKmuUUm2nIJ.....
@@ -6650,12 +6650,12 @@ KmuUU11UiJ......
 KmuuU12nIj......
 2KKuUU12nJ......
 KKmuUU12nJ......
-XKmuUU12UXj.....
-U3KKmuUu12nij...
-UKKKmuUUU11nXJ..
-UnKKKuUuU122nXj.
-UUmKKmuuuu122UiJ
-uUKKKmuUUUm2nXJ.
+.KmuUU12UXj.....
+.3KKmuUu12nij...
+.KKKmuUUU11nXJ..
+.nKKKuUuU122nXj.
+.UmKKmuuuu122UiJ
+.UKKKmuUUUm2nXJ.
 frame v2
 KKmuuuU12nIj....
 KKmuUUm2nIJ.....
@@ -6667,12 +6667,12 @@ KmuUU11UiJ......
 KmuuU12nIj......
 mKKuUU12nJ......
 KKmuUU12nJ......
-XKmuUU12UXj.....
-U1KKmuUu12nij...
-UKKKmuUUU11nXJ..
-UUKKKuUuU122nXj.
-uUKKKmuuuu122UiJ
-KUXKKmuUUUm2nXJ.
+.KmuUU12UXj.....
+.1KKmuUu12nij...
+.KKKmuUUU11nXJ..
+.UKKKuUuU122nXj.
+.UKKKmuuuu122UiJ
+.UXKKmuUUUm2nXJ.
 frame v3
 KKmuuuU12nIj....
 KKmuUUm2nIJ.....
@@ -6683,20 +6683,20 @@ KKKuUU12UIJ.....
 KmuUU11UiJ......
 KmuuU12nIj......
 KKKuUU12nJ......
-nKmuUU12nJ......
-UKmuUU12UXj.....
-uKKKmuUu12nij...
-UUKKmuUUU11nXJ..
-uUKKKuUuU122nXj.
-uuKKKmuuuu122UiJ
-4uXKKmuUUUm2nXJ.
+KKmuUU12nJ......
+.KmuUU12UXj.....
+.KKKmuUu12nij...
+.UKKmuUUU11nXJ..
+.UKKKuUuU122nXj.
+.uKKKmuuuu122UiJ
+.uXKKmuUUUm2nXJ.
 
 # A steep sw edge coming in along vd: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_swvvd_b
 size 16 16
 frame base
-mUUKKKmuUUU12nXJ
-muUKKKKuUUm2nIj.
+.UUKKKmuUUU12nXJ
+.uUKKKKuUUm2nIj.
 .uUUmKKKuUu12nXj
 .UUUKKKmuUum2nXJ
 .muUXKKKKuuU12nX
@@ -6712,8 +6712,8 @@ muUKKKKuUUm2nIj.
 .3UnX1mXnUuK22KK
 .1UUK1uuUUnKK14K
 frame v1
-4un2KKmuUUU12nXJ
-muXKKKKuUUm2nIj.
+.un2KKmuUUU12nXJ
+.uXKKKKuUUm2nIj.
 .UU1XKKKuUu12nXj
 .UUK3KKmuUum2nXJ
 .uUumXKKKuuU12nX
@@ -6729,8 +6729,8 @@ muXKKKKuUUm2nIj.
 .muUn1uuKunK11KK
 .KuUnm3uUUunXK1K
 frame v2
-2UU1KKmuUUU12nXJ
-mUuKKKKuUUm2nIj.
+.UU1KKmuUUU12nXJ
+.UuKKKKuUUm2nIj.
 .uUn1KKKuUu12nXj
 .uuUKKKmuUum2nXJ
 .3uUn2KKKuuU12nX
@@ -6746,8 +6746,8 @@ mUuKKKKuUUm2nIj.
 .1UUn3uUKUu11KKK
 .KuUXm2uUUUXKKKK
 frame v3
-1UU2KKmuUUU12nXJ
-muUKKKKuUUm2nIj.
+.UU2KKmuUUU12nXJ
+.uUKKKKuUUm2nIj.
 .uUn2KKKuUu12nXj
 .uuUKKKmuUum2nXJ
 .2uUu1KKKuuU12nX
@@ -6914,10 +6914,10 @@ frame base
 .KUUX13UUUUUnKK1
 .nUUUXm2nUuUUUnK
 .n2UUUm232uUUUUX
-.UK2UUm11K3uUUUU
-.UXmUKXnXKKKuUUu
-.UUKmmXnUun23UUU
-.KUnKmXUUuUK1uUu
+.KK2UUm11K3uUUUU
+..XmUKXnXKKKuUUu
+..UKmmXnUun23UUU
+..UnKmXUUuUK1uUu
 ..UUm132uuUn13uu
 ..uUKXmmuUUnm1Ku
 ..UUmXXKKuUUKK2u
@@ -6931,10 +6931,10 @@ frame v1
 .X4UUKK4UUUUUUK1
 .U3uUX12uunUuUuK
 .U1UUXmmKuUnUuUX
-.U1UUUKKK1uUUUUU
-.UK3UunKKKmuuUUU
-.UX1UuKKKK3uUUUU
-.KUK3uKKK114UUUu
+.K1UUUKKK1uUUUUU
+..K3UunKKKmuuUUU
+..X1UuKKKK3uUUUU
+..UK3uKKK114UUUu
 ..nXKKKKnK2KuuUU
 ..UUnKKKunm32uuU
 ..UUUKKKuUXmmuuU
@@ -6948,10 +6948,10 @@ frame v2
 .U4UUKKuUUuUXK2K
 .U3UuK1mKUUUunK2
 .UmUUXK3KUUUUUnK
-.UKUUUKmK3uUUUUK
-.UK4UUnK113uuUUX
-.UnmUUUKKm1uUuUU
-.KUKKuUKXKmKUUUU
+.KKUUUKmK3uUUUUK
+..K4UUnK113uuUUX
+..nmUUUKKm1uUuUU
+..UKKuUKXKmKUUUU
 ..UnK4KUUXK4UUuU
 ..UUX2KUUuKm2uuU
 ..UUUmKUUUXmmKuU
@@ -6965,10 +6965,10 @@ frame v3
 .KUUXmKuUUUUXKKm
 .KUUUKm1nUuUUUnK
 .n3UUUm443uUUUUK
-.UKKUUm1111uuuUn
-.UX2UKXnKKmKuuuU
-.UUKKmXnXnK2uuUU
-.KUn2mXnuuX13UUU
+.KKKUUm1111uuuUn
+..X2UKXnKKmKuuuU
+..UKKmXnXnK2uuUU
+..Un2mXnuuX13UUU
 ..UUm243uUX113UU
 ..UUK1m1uUUK11uU
 ..UUmXmKuUUXK12U
@@ -7343,12 +7343,12 @@ KmuUUUm2nXJ.....
 sprite scarp_rock_swvdv_mid
 size 16 16
 frame base
-KuuuUUXK3UUUX23U
-.3uuUUmXm11UUnKU
-.KuUUumXXXKUUU2U
-..34uumXnUKmuuKU
-..m33KnnUuUKKUUu
-...31m4nuuUUKuUK
+KuuuUUXK3UUUX23.
+.3uuUUmXm11UUnK.
+.KuUUumXXXKUUU2.
+..34uumXnUKmuuK.
+..m33KnnUuUKKUU.
+...31m4nuuUUKuU.
 ...KKm14uuUUKuU.
 ....m12m1uUUK3U.
 .....3mKK3Uun1U.
@@ -7358,14 +7358,14 @@ KuuuUUXK3UUUX23U
 .......K..KUUn1.
 ...........uUUn.
 ...........mUUU.
-............uuU.
+............uuK.
 frame v1
-.KKKuUUX13UUUKKU
-....KUunKm4UUX2u
-.....mUuKK3nUu1U
-......KKKKKnUUKU
-.......KKUK4UUnu
-........Kun2uUXK
+.KKKuUUX13UUUKK.
+....KUunKm4UUX2.
+.....mUuKK3nUu1.
+......KKKKKnUUK.
+.......KKUK4UUn.
+........Kun2uUX.
 ........KunK4UU.
 ........unUn3Un.
 ........UuUXmUU.
@@ -7375,14 +7375,14 @@ frame v1
 ..........KUUKK.
 ...........UUUK.
 ...........mUUX.
-............UUU.
+............UUK.
 frame v2
-K3uuUUXK2UUunmuU
-.KuuUUUXKKuuUK2U
-.K3UUUUXKK3UUXmu
-..4UuUUnKX1UUUKU
-..muuUnKUUK2UU1u
-...uUUnKUUXmUUKK
+K3uuUUXK2UUunmu.
+.KuuUUUXKKuuUK2.
+.K3UUUUXKK3UUXm.
+..4UuUUnKX1UUUK.
+..muuUnKUUK2UU1.
+...uUUnKUUXmUUK.
 ...K23nKUUUKUUX.
 ....m3KuuUUK3UU.
 .....mKmuUUn1UU.
@@ -7392,14 +7392,14 @@ K3uuUUXK2UUunmuU
 ..........KuUn4.
 ...........uUUK.
 ...........mUUX.
-............UUU.
+............UUK.
 frame v3
-KuUuUUXK2uUUnm2U
-.UuuUUmXm4uUUXKU
-.KuuUumXXXKUuU1u
-..U3uumnnUK1UUmu
-..m23KnnUuUK3UKU
-...33mXnUuun3UXK
+KuUuUUXK2uUUnm2.
+.UuuUUmXm4uUUXK.
+.KuuUumXXXKUuU1.
+..U3uumnnUK1UUm.
+..m23KnnUuUK3UK.
+...33mXnUuun3UX.
 ...K3m44uuunmUU.
 ....m32m2uuUK2U.
 .....3mKmuuUn1U.
@@ -7409,15 +7409,15 @@ KuUuUUXK2uUUnm2U
 ..........KuuUK.
 ...........uUUX.
 ...........muUU.
-............UUU.
+............UUK.
 
 # A steep sw edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_swvdv_low
 size 16 16
 frame base
-..........Km2UU.
-...........mmUu.
-...........mm3K.
+..........Km2U..
+...........mmU..
+...........mm3..
 ............K1..
 .............K..
 ................
@@ -7432,9 +7432,9 @@ frame base
 ................
 ................
 frame v1
-.............UU.
-.............KU.
-..............K.
+.............U..
+.............K..
+................
 ................
 ................
 ................
@@ -7449,9 +7449,9 @@ frame v1
 ................
 ................
 frame v2
-.............Ku.
-..............u.
-..............K.
+.............K..
+................
+................
 ................
 ................
 ................
@@ -7466,9 +7466,9 @@ frame v2
 ................
 ................
 frame v3
-............KuU.
-............muU.
-.............2K.
+............Ku..
+............mu..
+.............2..
 .............m..
 ................
 ................
@@ -7776,16 +7776,16 @@ sprite scarp_rock_swvdd_mid
 size 16 16
 frame base
 KuuUUX2UKUUUUKK1
-.3uUUUmXnm1uUUnK
-.KuUUUmXnKKuuUUX
-..3uuum4nX13uUUU
-..m3uKXX2uUK4UUu
-...31mXnmuUK1UUU
-...KKmXmXuuXmuUu
-....m1U.uKUUm3uu
-....K31.uKuUK1Ku
-.....11.uKuUXK2u
-.....m1.KK3UUKm2
+.3uUUUm1nm1uUUnK
+.KuUUUm.nKKuuUUX
+..3uuum.nX13uUUU
+..m3uKX.2uUK4UUu
+...31mX.muUK1UUU
+...KKmX..uuXmuUu
+....m1U..KUUm3uu
+....K31..KuUK1Ku
+.....11..KuUXK2u
+.....m1..K3UUKm2
 .....m1..U1UUXKm
 ......2..n1UUUKK
 ......m..UKUuUUn
@@ -7793,16 +7793,16 @@ KuuUUX2UKUUUUKK1
 .........UX33UUU
 frame v1
 .KKuUU1UX2uuUUK1
-...KuUKuKK4UUUuK
-....KuKuKK2UuuUX
-.....UnKKKKUuUUU
-.....KKKKnKUuUUU
-......KKKuK4UUUU
-......KKKuX2KUUu
-........3nnK4uUU
-........1nU2muuU
-........muUKmuuU
-........KUUXK4KU
+...KuUKKKK4UUUuK
+....KuK.KK1UuuUX
+.....Un.KKKuUUUU
+.....KK.KnmuuUUU
+......u.KnK3UUUU
+......K..uX1KUUu
+.........UnK4uUU
+.........UU2muuU
+.........uUKmuuU
+.........UUXK4KU
 .........2UXKK21
 .........mUUX2Km
 .........KUUUUnK
@@ -7810,16 +7810,16 @@ frame v1
 .........UKKuuUU
 frame v2
 K3uUUUKUKUUUnK2K
-.KuuUU1nK1UUUnK2
-.K3UUUKnKm3UUUnK
-..4UUUXmKK1UUUUK
-..UuuUnKuXmuuUUX
-..muUUnKUUK3UuUU
-...K2unK3UXKUUUU
-....33K.1Uu22UuU
-....K4K.KUUmmuuU
-.....4K.XUUKmKuU
-.....m4.KUUXK1KU
+.KuuUU1mK1UUUnK2
+.K3UUUK.Km3UUUnK
+..4UUUX.KK1UUUUK
+..UuuUn.uXmuuUUX
+..muUUn.mUK3UuUU
+...K2un..UXKUUUU
+....33K..Uu22UuU
+....K4K..UUmmuuU
+.....4K..UUKmKuU
+.....m4..UUXK1KU
 ......K..3UUXK23
 .........KUUUK1m
 .........K4UUnnK
@@ -7827,16 +7827,16 @@ K3uUUUKUKUUUnK2K
 .........UKuUUUU
 frame v3
 KuUUUXKUKUUUUKKm
-.UuUUUmXX3uUUUnK
-.KuUUUmnnKmuUUUK
-..UuuUm4UnK2uuUn
-..m2uKXmuuXK4uuU
-...33mXX3uU12uUU
-...33mXmnuUm1UUU
-...Km3U.u3UKm3UU
-....K32.u3UXK1uU
-....m22.u3UUX12U
-.....m2.KKUUUKm2
+.UuUUUm1X3uUUUnK
+.KuUUUm.nKmuUUUK
+..UuuUm.UnK2uuUn
+..m2uKX.uuXK4uuU
+...33mX.muU12uUU
+...33mX..uUm1UUU
+...Km3U..3UKm3UU
+....K32..3UXK1uU
+....m22..3UUX12U
+.....m2..KUUUKm2
 .....m3..K2UUXmm
 ......3..nmUUXXK
 ......K..UKUUUUX
@@ -9950,7 +9950,7 @@ I2111uuuumKKnuUu
 2111UuuumKKKuUuU
 11mUuuuKKKKnUuU3
 U211UuuKKKnUuUum
-11mUuuKKKmKuUuum
+11mUuuKKKmKuUuuK
 frame v1
 .....JI211UuumKK
 .....JU211uuumKK
@@ -10001,22 +10001,22 @@ I2111uuuumKKnuUu
 2111UuuumKKKuUuU
 11mUuuuKKKKnUuu2
 U211UuuKKK1XuuuK
-11mUuuKKKKKnUuu1
+11mUuuKKKKKnUuuK
 
 # A steep se edge coming in along vv: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_sevvv_b
 size 16 16
 frame base
-11UuuKKKnmUUuUKK
-1UuumKKm4XUuU12n
-mUuumKK4mUuUu2mU
-1UuumKmXXuuuummu
-UuumKKKXUUuU3KnU
-UuumKmXUUuU3KKuu
-uuKKUmnUu3m11XuK
-umK1UmXUuK1KKuUi
-mKKKuuKnmmKnuUui
-KKmKUum33KnuUuui
+11UuuKKKnmUUuUKi
+1UuumKKm4XUuU12i
+mUuumKK4mUuUu2m.
+1UuumKmXXuuuumm.
+UuumKKKXUUuU3Kn.
+UuumKmXUUuU3KKu.
+uuKKUmnUu3m11Xu.
+umK1UmXUuK1KKuU.
+mKKKuuKnmmKnuUu.
+KKmKUum33KnuUuu.
 KKKXuUm31Xuuuu1.
 KmXUUuUm1nUuU2m.
 KmUUuuuK2nuuu1m.
@@ -10024,16 +10024,16 @@ KUUuUu3m1UUu3mK.
 KUuUu2m1XUuU2KU.
 KuuuU1mKXuUumUU.
 frame v1
-11UuuKKKnmKXuuu1
-1UuumKKnnKnUUu3K
-mUuumKKnKKunuU3X
-1UuumKXKKUUUUu1n
-UuumK42KKuunu3mU
-UuumKKKKKunuUmKu
-uuKKKKKKKuun1mnK
-umKnKKKKKuu2mKXi
-mKK3KXuKKKuKmXui
-KK4mnuuKKKK1XuUi
+11UuuKKKnmKXuuui
+1UuumKKnnKnUUu3i
+mUuumKKnKKunuU3.
+1UuumKXKKUUUUu1.
+UuumK42KKuunu3m.
+UuumKKKKKunuUmK.
+uuKKKKKKKuun1mn.
+umKnKKKKKuu2mKX.
+mKK3KXuKKKuKmXu.
+KK4mnuuKKKK1XuU.
 KK1KuUuKKKKXuUu.
 K1KnUuUumKUunu2.
 KKUUuuu3KKuUU2m.
@@ -10041,16 +10041,16 @@ KUUuUuumKKuuUKX.
 KUuuu31KKuUuKXu.
 KuUu3mmnUuuuKuU.
 frame v2
-11UuuKKK3KUUuU2K
-1UuumKK32KUuUu1n
-mUuumKK2KUuuu3mU
-1UuumK1XKuUuummu
-UuumK1KnKUuU3KKU
-UuumKKXKUuuumKXu
-uuKKKnUKuU23mXuK
-umK3XUnKu2mmKuUi
-mKK1nUuUKKmKuUui
-KK4KUuUUK1KnUuUi
+11UuuKKK3KUUuU2i
+1UuumKK32KUuUu1i
+mUuumKK2KUuuu3m.
+1UuumK1XKuUuumm.
+UuumK1KnKUuU3KK.
+UuumKKXKUuuumKX.
+uuKKKnUKuU23mXu.
+umK3XUnKu2mmKuU.
+mKK1nUuUKKmKuUu.
+KK4KUuUUK1KnUuU.
 KKmKuUumKKnUuU2.
 K3KnUuu3mKUuUK1.
 KKnUuuum2KuUu2K.
@@ -10058,16 +10058,16 @@ KnUuUuummKUu4KX.
 KnuUuU3mKUuumnu.
 KuUu33KKXuUuKuU.
 frame v3
-11UuuKKKn2UUuU3K
-1UuumKKm4mnuUuKU
-mUuumKK1mUuUu22U
-1UuumKmXnuuuummu
-UuumK2KXUUuU3KKU
-UuumKmXUUuUuKKKu
-uuKKKmnnuu211XnK
-umK3KmXUuK1mXuUi
-mKKmnUKn2mKKuUui
-KKmKUum11mKnUuUi
+11UuuKKKn2UUuU3i
+1UuumKKm4mnuUuKi
+mUuumKK1mUuUu22.
+1UuumKmXnuuuumm.
+UuumK2KXUUuU3KK.
+UuumKmXUUuUuKKK.
+uuKKKmnnuu211Xn.
+umK3KmXUuK1mXuU.
+mKKmnUKn2mKKuUu.
+KKmKUum11mKnUuU.
 KKKnuUmXmKUUuuu.
 KKXuUuUm4nUuU23.
 K3nUuuuK2Xuuu3m.
@@ -10231,14 +10231,14 @@ umnUuuK2mnuUuUu.
 UmUuum2mXuUuuuu.
 uKuUKm1nuuuuuuK.
 KnUu2mXUUuUuu2i.
-1UuumXKXUuuU3Ki.
-muUuKUmnnu13KK..
-KUu3nUmXUKKmmiI.
-Xu3mnuUmn2KKmi..
-uUmKuUuKn1mKK...
-U21nUuUmn1mKi...
-u1UXuUmnmmKmi...
-mKUuUuUu4K2i....
+mUuumXKXUuuU3Ki.
+iuUuKUmnnu13KK..
+iUu3nUmXUKKmmiI.
+.u3mnuUmn2KKmi..
+IUmKuUuKn1mKK...
+.21nUuUmn1mKi...
+.1UXuUmnmmKmi...
+.KUuUuUu4K2i....
 frame v1
 uuu2mmKUuUu3KUu.
 UuKmKnXuuu21nuU.
@@ -10248,14 +10248,14 @@ uKmKuUuuKmKXuUK.
 u2KUUuKKKuXuUK..
 umKUuuKKKnunKii.
 umXuuuKKKuUmii..
-3KUUuu2KKKuii.I.
-KnUuU21KKKKi.I..
-1UuU1mKKKKi.I...
-XuUuKKnuKi......
-uUuUmKuUiii.....
-UuK2KUUu.i......
-u3KXUUuui.......
-mmXuUuUu........
+mKUUuu2KKKuii.I.
+inUuU21KKKKi.I..
+iUuU1mKKKKi.I...
+.uUuKKnuKi......
+IUuUmKuUiii.....
+.uK2KUUu.i......
+.3KXUUuui.......
+.mXuUuUu........
 frame v2
 UUuUm11XuUu2KUu.
 Uuu21KXunKUmnuu.
@@ -10265,14 +10265,14 @@ uUKKuUuUKKKnuUu.
 U11UUunKmnnUUuU.
 umKXuUUKKuuUuuu.
 umXuUu4KXuUuUuK.
-3KuUuUmXKUuUu2i.
-KnUuU2mUKuUu22..
-1UuUK1KUKuuu2Ki.
-KuUuKKnunKu23i..
-uUu2KXuUUK23Ki..
-Uu4KnuUuUKUKii..
-u3KKuUunKuKii...
-mmXuUuUuKKii....
+mKuUuUmXKUuUu2i.
+inUuU2mUKuUu22..
+iUuUK1KUKuuu2Ki.
+.uUuKKnunKu23i..
+IUu2KXuUUK23Ki..
+.u4KnuUuUKUKii..
+.3KKuUunKuKii...
+.mXuUuUuKKii....
 frame v3
 uUuum11XuUuUmXu.
 Uu211KKmXUUKKuU.
@@ -10283,23 +10283,23 @@ UmXUUm41KuUuUuU.
 u1uUum2nuuuuuuu.
 3KUuUmXUuuUuu2K.
 mXuU1mKnUuuU23i.
-muUumKmnUuuu1m..
-KUu3KnmXUu11mKi.
-Uu3mXuUmnU1Kmi..
-uU1KuUuKn4mKKi..
-U2KKUuUmn11Kii..
-umnUuUmXU32mi...
-mKUuuuuu33mi....
+iuUumKmnUuuu1m..
+iUu3KnmXUu11mKi.
+.u3mXuUmnU1Kmi..
+IU1KuUuKn4mKKi..
+.2KKUuUmn11Kii..
+.mnUuUmXU32mi...
+.KUuuuuu33mi....
 
 # A steep se edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_sevvv_low
 size 16 16
 frame base
-iXuUuUu324K.I...
+.XuUuUu324K.I...
 .uUuu13m31......
-iUuU1mm31ii.....
+.UuU1mm31ii.....
 .uuummm21i......
-Iuu3mKKKi.......
+.uu3mKKKi.......
 .uKmKKKi.I......
 .u2KKKiii.......
 .u11mi.i........
@@ -10312,11 +10312,11 @@ Iuu3mKKKi.......
 ................
 ................
 frame v1
-iKuUuii.........
+.KuUuii.........
 .uUuKi..........
-iUuUi.I.........
+.UuUi.I.........
 .uUm............
-IUuii...........
+.Uuii...........
 .umi............
 .ui.............
 .u..............
@@ -10329,11 +10329,11 @@ IUuii...........
 ................
 ................
 frame v2
-inuUuKiiiii.I...
+.nuUuKiiiii.I...
 .UuuKi.i.i......
-iUuKi.i.i.I.....
+.UuKi.i.i.I.....
 .uui............
-IUmii...........
+.Umii...........
 .uii............
 .Ui.............
 .K..............
@@ -10346,11 +10346,11 @@ IUmii...........
 ................
 ................
 frame v3
-iXuUuuu333i.I...
+.XuUuuu333i.I...
 .uUuUuKm41......
-iUuU2Km1mii.....
+.UuU2Km1mii.....
 .uUummKK.i......
-IUuKmmKii.......
+.UuKmmKii.......
 .u21Ki.i........
 .u2Kiii.........
 .uKi.i..........
@@ -10376,13 +10376,13 @@ frame base
 .......J2m1UuuKK
 ......Ji211UuumK
 ....JU211UuumKKK
-...JI211uUuumKKn
-..JI2111uuuumKKU
-.JI21m1uuuuKKKXu
-.JI2111UuuumKKUU
-..jU111uUuumKKUu
-..JU211uuumKKKuu
-..JU21mUuuKKKnU2
+...JI211uUuumKKK
+..JI2111uuuumKKi
+.JI21m1uuuuKKKXi
+.JI2111UuuumKKU.
+..jU111uUuumKKU.
+..JU211uuumKKKu.
+..JU21mUuuKKKnU.
 frame v1
 .....JI211UuumKK
 .....JU211uuumKK
@@ -10394,12 +10394,12 @@ frame v1
 ......Ji211UuumK
 ....JU211UuumKK2
 ...JI211uUuumKKK
-..JI2111uuuumKKX
-.JI21m1uuuuKKK3u
-.JI2111UuuumKKKU
-..jU111uUuumKKnu
-..JU211uuumKKmuU
-..JU21mUuuKKKKUu
+..JI2111uuuumKKi
+.JI21m1uuuuKKK3i
+.JI2111UuuumKKK.
+..jU111uUuumKKn.
+..JU211uuumKKmu.
+..JU21mUuuKKKKU.
 frame v2
 .....JI211UuumKK
 .....JU211uuumKK
@@ -10411,12 +10411,12 @@ frame v2
 ......Ji211UuumK
 ....JU211UuumKKm
 ...JI211uUuumKKK
-..JI2111uuuumKKX
-.JI21m1uuuuKKK1u
-.JI2111UuuumKKKU
-..jU111uUuumKKUu
-..JU211uuumKKKuu
-..JU21mUuuKKKnUK
+..JI2111uuuumKKi
+.JI21m1uuuuKKK1i
+.JI2111UuuumKKK.
+..jU111uUuumKKU.
+..JU211uuumKKKu.
+..JU21mUuuKKKnU.
 frame v3
 .....JI211UuumKK
 .....JU211uuumKK
@@ -10427,22 +10427,22 @@ frame v3
 .......J2m1UuuKK
 ......Ji211UuumK
 ....JU211UuumKKK
-...JI211uUuumKKU
-..JI2111uuuumKKU
-.JI21m1uuuuKKKKu
-.JI2111UuuumKKuU
-..jU111uUuumKKUu
-..JU211uuumKKKuu
-..JU21mUuuKKKnu3
+...JI211uUuumKKK
+..JI2111uuuumKKi
+.JI21m1uuuuKKKKi
+.JI2111UuuumKKu.
+..jU111uUuumKKU.
+..JU211uuumKKKu.
+..JU21mUuuKKKnu.
 
 # A steep se edge coming in along vd: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_sevvd_b
 size 16 16
 frame base
-.Ji1mmUuumKKKUum
-.JI111uuumKKKuum
-JU211uuumKKmuUui
-.jU21mUuumKKUuUi
+.Ji1mmUuumKKKUu.
+.JI111uuumKKKuu.
+JU211uuumKKmuUu.
+.jU21mUuumKKUuU.
 JI211UuuKKKXuum.
 jim1UuumKKXuUuK.
 JIm1UuuKKnuUuUm.
@@ -10456,10 +10456,10 @@ KKK2muUmXU1KUuU.
 KK12KUmXUUKXUU2.
 K31KKUUuuu1KUu1.
 frame v1
-.Ji1mmUuumKK1nu4
-.JI111uuumKKKnum
-JU211uuumKKXmUui
-.jU21mUuumK2KuUi
+.Ji1mmUuumKK1nu.
+.JI111uuumKKKnu.
+JU211uuumKKXmUu.
+.jU21mUuumK2KuU.
 JI211UuuKKnmuUu.
 jim1UuumKn2KUu3.
 JIm1UuuKKXKXuUm.
@@ -10473,10 +10473,10 @@ KKKn4KnuuK2mXu2.
 KKm1KUuuKu1nuum.
 KmKnnuUuu2mUUuK.
 frame v2
-.Ji1mmUuumKKmUu2
-.JI111uuumKKKuUm
-JU211uuumKK1UUui
-.jU21mUuumKKUuui
+.Ji1mmUuumKKmUu.
+.JI111uuumKKKuU.
+JU211uuumKK1UUu.
+.jU21mUuumKKUuu.
 JI211UuuKK1nuu2.
 jim1UuumKmKuUuK.
 JIm1UuuKKKUUuum.
@@ -10490,10 +10490,10 @@ KKKn3KnunKKKUu4.
 KKK1muunKu2nuUm.
 KKKKXuUuu1mnUuK.
 frame v3
-.Ji1mmUuumKK1Uu1
-.JI111uuumKKKuum
-JU211uuumKK2UUui
-.jU21mUuumKKUuui
+.Ji1mmUuumKK1Uu.
+.JI111uuumKKKuu.
+JU211uuumKK2UUu.
+.jU21mUuumKKUuu.
 JI211UuuKKmuuu1.
 jim1UuumKKXuUuK.
 JIm1UuuKKKuuuUm.
@@ -10658,14 +10658,14 @@ frame base
 mKKnuUuUu3mXuUK.
 KUUuUuUm21XuUun.
 nUuUuum41KuUu2U.
-UuUuu3m2mnuu2KU.
-uUuuKKKXUUuUmXu.
-UuU22mXUUuUmKuU.
-uUu1KmnnuumKUUK.
+UuUuu3m2mnuu2Km.
+uUuuKKKXUUuUmXi.
+UuU22mXUUuUmKu..
+uUu1KmnnuumKUUi.
 uu3mnmnU2mKuUu..
-uKmmUUKn1KUUuui.
+uKmmUUKn1KUUuu..
 u1KKUum1mUuuUu..
-1mKXuum4XUuUuUI.
+1mKXuum4XUuUuU..
 mKXuUu3mXUUuu3..
 KKuUuU2KXnuu1m..
 nuUuU21mXUUuKm..
@@ -10675,14 +10675,14 @@ frame v1
 mKuUuUuU3KKUu4n.
 KuUuUuuu2KnUu2U.
 nUuUuUuuKKnnu1u.
-UuUuuu2KKKUUUmU.
-uUuuuKKKKnun2Ku.
-UuUuumKKKunu1nU.
-uUuU3mKKKuu4KUK.
+UuUuuu2KKKUUUmm.
+uUuuuKKKKnun2Ki.
+UuUuumKKKunu1n..
+uUuU3mKKKuu4KUi.
 UuuuKKKKKuUmXU..
-uuu22KuKKKKXUUi.
+uuu22KuKKKKXUU..
 UuummnuKKKKUnu..
-uK3KKUuKKKunuKI.
+uK3KKUuKKKunuK..
 11KmKuUu1Kuuni..
 mK1KnUuUmKuUmi..
 KUUnUuU1KKuKii..
@@ -10692,14 +10692,14 @@ frame v2
 K2KXuuuUuKKUu4u.
 2KnuUuUumKKuU2U.
 KnuUuUu4KKnUumu.
-KuUuUu31KKUuUKU.
-nUuuu3m2KUuU3Ku.
-Uuuuum1KUuUumUU.
-uUuUKmmKuuuKKUK.
+KuUuUu31KKUuUKm.
+nUuuu3m2KUuU3Ki.
+Uuuuum1KUuUumU..
+uUuUKmmKuuuKKUi.
 UuUu4KXKUu3Knu..
-uuu2mKunKUmXuUi.
+uuu2mKunKUmXuU..
 UuKmmnUUK1KuUu..
-uKmKKUunKmnUuUI.
+uKmKKUunKmnUuU..
 31KKuuUu3KUuUu..
 m1KXuUuU1KuUu3..
 KUnuUuUKmKUuu2..
@@ -10709,14 +10709,14 @@ frame v3
 mKKXuUuUuKmXuUK.
 KUUuUuUm11KuUuK.
 KUuUuum42KuUu3U.
-nuuuu1m2mUuuKKU.
-uuuuKmK1UUuU1Xu.
-Uuuu2mXXUuuKKuU.
-uUu3mmnUuu12UUK.
+nuuuu1m2mUuuKKm.
+uuuuKmK1UUuU1Xi.
+Uuuu2mXXUuuKKu..
+uUu3mmnUuu12UUi.
 Uu3m1mXU31mnUu..
-uum1KUKX1KKUuUi.
+uum1KUKX1KKUuU..
 U11KXumnmKuuUu..
-1mKXuUmX1nuUuUI.
+1mKXuUmX1nuUuU..
 mmXuUuUm1nuuu2..
 KXnUuU1KXnuu21..
 XuUuU1mmXUuu3m..
@@ -11087,84 +11087,84 @@ frame v3
 sprite scarp_rock_sevdv_mid
 size 16 16
 frame base
-u31XuUu3KXuUuuuK
-UKnuU11mXUUuuu3i
-u2uUummXUUuUuuKi
-UKuumKmnnuuu42ii
-uUuKKUKXUuu32Ki.
-KuuKUmXUU2Km3i..
-iUuKumnU3K1KK.I.
+i31XuUu3KXuUuuuK
+.KnuU11mXUUuuu3i
+.2uUummXUUuUuuKi
+.KuumKmnnuuu42ii
+.UuKKUKXUuu32Ki.
+.uuKUmXUU2Km3i..
+.UuKumnU3K1KK.I.
 .u3KUmn2mKKK....
-iUmnuUK1mKKii...
+.UmnuUK1mKKii...
 .uKuuum2mKKi....
 .3nUuumimKi.....
 .mUuuKKi1m......
 .1UUuKi.Kii.....
 .UUuui..ii......
 .UuUKii.i.......
-.uuu.i..........
+.Kuu.i..........
 frame v1
-uKKUuU21nUuuKKKi
-u1XuU21mnKumii.i
-u1uUu3KKKuKii.i.
-UKUuUKnKKKii....
-unuU3KuKKii.I...
-KnUu1uKKii......
-iUu4KuKKi.I.....
+iKKUuU21nUuuKKKi
+.1XuU21mnKumii.i
+.1uUu3KKKuKii.i.
+.KUuUKnKKKii....
+.nuU3KuKKii.I...
+.nUu1uKKii......
+.Uu4KuKKi.I.....
 .UU2nuuK........
-iUumnUuuI.......
+.UumnUuuI.......
 .uUKUuum........
 .U3KuUui........
 .umUUuKi........
 .KKUuKi.........
 .KUuUi..........
 .XuUKii.........
-.uUu.i..........
+.KUu.i..........
 frame v2
-uumnuUu2KXuUuu2K
-U1KuuuKmXKUuuuKi
-umnUu3KXKUuUu3Ki
-UKUuUmXUKuUuU3ii
-u1uU1KunKUuuuKi.
-KKUumnnKUuUuui..
-iXuUKUUKuU22KiI.
+iumnuUu2KXuUuu2K
+.1KuuuKmXKUuuuKi
+.mnUu3KXKUuUu3Ki
+.KUuUmXUKuUuU3ii
+.1uU1KunKUuuuKi.
+.KUumnnKUuUuui..
+.XuUKUUKuU22KiI.
 .uU2KunKu22K.i..
-iUu1UUuUKKmii...
+.Uu1UUuUKKmii...
 .uKKUuUmii.i....
 .U1XuUuii.i.....
 .uKuUuKi.i......
 .4UUuKi.I.I.....
 .KUuui..........
 .XuUKii.........
-.uUu.i..........
+.KUu.i..........
 frame v3
-u2mnuUu2KXuUuUuK
-UKXuUu4mXUUuuuUi
-u1uuummXUUuUuuKi
-umUu1KmnUuuu3uii
-uKu3KUKXUuu31Ki.
-KnU2nmXUUuu23i..
-iUumUmnU22m3K.I.
+i2mnuUu2KXuUuUuK
+.KXuUu4mXUUuuuUi
+.1uuummXUUuUuuKi
+.mUu1KmnUuuu3uii
+.Ku3KUKXUuu31Ki.
+.nU2nmXUUuu23i..
+.UumUmnU22m3K.I.
 .u2KUmn3mK1K.i..
-iUmnuuK3mKKii...
+.UmnuuK3mKKii...
 .uKuUum2mmKi....
 .UUUuumi1Ki.....
 .1UuUuKiKi......
 .KuuuKi.iii.....
 .nUuui...i......
 .UuuKii.i.......
-.uUu.i..........
+.KUu.i..........
 
 # A steep se edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_rock_sevdv_low
 size 16 16
 frame base
-.Uu2mKi.I.......
-.uUmmi..........
-.K2mK.i.........
-.i1m.i..........
-.imii...........
-.iii............
+.iu2mKi.I.......
+.iUmmi..........
+..2mK.i.........
+..1m.i..........
+..mii...........
+..ii............
 ..i.............
 ................
 ..I.............
@@ -11176,12 +11176,12 @@ frame base
 ................
 ................
 frame v1
-.Uu.I...........
-.uKi............
-.Ki.............
-.i..............
-.ii.............
-.i..............
+.iu.I...........
+.iKi............
+..i.............
+................
+..i.............
+................
 ................
 ................
 ................
@@ -11193,12 +11193,12 @@ frame v1
 ................
 ................
 frame v2
-.uK.............
-.u..............
-.Ki.............
+.iK.............
 .i..............
-.iI.............
-.i..............
+..i.............
+................
+..I.............
+................
 ................
 ................
 ................
@@ -11210,12 +11210,12 @@ frame v2
 ................
 ................
 frame v3
-.UuKiii.I.......
-.uuK.i..........
-.K1ii...........
-.iKi............
-.ii.I...........
-.i..............
+.iuKiii.I.......
+.iuK.i..........
+..1ii...........
+..Ki............
+..i.I...........
+................
 ..i.............
 ................
 ................
@@ -11520,70 +11520,70 @@ sprite scarp_rock_sevdd_mid
 size 16 16
 frame base
 mKKUuUuKu2nUuuuK
-KUUuu1mmXmUuUu3i
-nUuuuKmXUnuUuuKi
-UuUu31mn4uuuu2ii
-uUu4KUK4XUuu2Ki.
-UuUmKmX1Uuum3i..
-uUumnmnXKu1KK.I.
-uu3mUm1UiuK1....
-uKmKuuKXimKKi...
-u1KnUumn.mKi....
-1mKUu3m1IKKiI...
-mKXuUmni.mmi....
-KKuUu1ni.1i.....
-nuUuUKUi.1......
+KUUuu1mm1mUuUu3i
+nUuuuKmXinuUuuKi
+UuUu31mn.uuuu2ii
+uUu4KUK4iUuu2Ki.
+UuUmKmX1.uum3i..
+uUumnmni.u1KK.I.
+uu3mUm1i.uK1....
+uKmKuuK..mKKi...
+u1KnUum..mKi....
+1mKUu3m..KKiI...
+mKXuUmn..mmi....
+KKuUu1n..1i.....
+nuUuUKU..1......
 uUuU2Xu..Ki.....
 UuU23nU..i......
 frame v1
 mKuUuu1Xu1uUuKKi
-KuUuU2mnuKuUmi.i
-nUuuu2muKKu1i.i.
-UuUuumKKKKui.i..
-uUuuuKUKKKKii...
-UuUu3KKKKu.i....
-uUuKmnKKKKi.....
-Uuu3KuKKii......
-uuum1UumiiI.....
-UuumKuuK.i......
-uK3KnUuKI.......
-11KKXu2i........
-mK1XuUmi........
-KUUuUuKi........
+KuUuU2mnKKuUmi.i
+nUuuu2KKiKu1i.i.
+UuUuumKK.Kui.i..
+uUuuuKUKiKKii...
+UuUu3KuK.U.i....
+uUuKmXui.Ki.....
+Uuu3KUUi.i......
+uuum1Uu..iI.....
+UuumKuu..i......
+uK3KnUu.........
+11KKXu2.........
+mK1XuUm.........
+KUUuUuK.........
 nUuUumU.........
 UuuuKKU.........
 frame v2
 K2KnuUuKuKuUuu2K
-2KnuUu1nnKUuuuKi
-KnuUu3mnKKuUu3Ki
-KuUuUmKUKnUuU3ii
-nUuuumnUKUuuuUi.
-Uuuu3KnKKuUuuK..
-uUuUKXUKKUu2KiI.
-UuU12unKiu22ii..
-uuummUumiU2Ki...
-UuKmKuUX.u3i....
-uKmKnUumI3KiI...
-31KnUu3i.K.i....
-m1KUuUKi.ii.....
-KUnuU3Ki.i......
+2KnuUu1nmKUuuuKi
+KnuUu3mniKuUu3Ki
+KuUuUmKU.nUuU3ii
+nUuuumnUiUuuuUi.
+Uuuu3KnK.uUuuK..
+uUuUKXUi.Uu2KiI.
+UuU12uni.u22ii..
+uuummUu..U2Ki...
+UuKmKuU..u3i....
+uKmKnUu..3KiI...
+31KnUu3..K.i....
+m1KUuUK..ii.....
+KUnuU3K..i......
 nUuUu1U...I.....
 UuUuuKU.........
 frame v3
 mKKUuUuKuKnUuUuK
-KUUuUu3mX2UuUuUi
-KUuUu1mXUnuUuuKi
-nuuu2mmn4uuuuuii
-uuu4KXKnmUuu1Ki.
-Uuu11mn3Xuu23i..
-uUu1mmnXKu232iI.
-Uu3mKm4Uiu1mKi..
-uumKnUKXi1K1i...
-U11nUumn.mKm....
-1mKUuUm1ImKii...
-mmXuU1Ki.1mi....
-KXnUumni.2i.....
-XuUuUKUi.K......
+KUUuUu3m12UuUuUi
+KUuUu1mXinuUuuKi
+nuuu2mmn.uuuuuii
+uuu4KXKniUuu1Ki.
+Uuu11mn1.uu23i..
+uUu1mmni.u232iI.
+Uu3mKm4i.u1mKi..
+uumKnUK..1K1i...
+U11nUum..mKm....
+1mKUuUm..mKii...
+mmXuU1K..1mi....
+KXnUumn..2i.....
+XuUuUKU..K......
 uUuUuKu..ii.....
 UuU21UU..i......
 

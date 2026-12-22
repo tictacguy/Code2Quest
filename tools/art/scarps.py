@@ -582,7 +582,7 @@ def slope_cell(skin, side, kind, ends, cx, cy, wob=STRAIGHT):
                 continue
             last = cy == (2 if kind == '2' else 3) or (kind == 'v' and cy == 2 and bx < 8)
             sl = Y(min(span_x, bx + 0.5)) - Y(max(0.0, bx - 0.5))    # where the edge stands upright the face
-            foot = 32 * min(1.0, 3.0 / max(sl, 1e-6))                 # is seen edge on: it narrows to nothing
+            foot = 32 * min(1.0, 3.0 / max(sl, 1e-6)) ** 2            # is seen edge on: it narrows to nothing
             foot += wob((xx + 0.5) / 16) if last and foot > 31 else 0
             if t <= foot:
                 g[y][x] = slope_key(skin, side, max(1, min(round(t), 32)), int(bx + by) % 64,
