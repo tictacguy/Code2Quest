@@ -5547,3 +5547,27 @@ frames = ["base", "w1", "base", "w2"]
 ticks = [24, 16, 24, 16]
 phase = "place"
 wind = true
+
+[anim.palm_a]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_b]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_c]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
+
+[anim.palm_d]
+frames = ["base", "w1", "base", "w2"]
+ticks = [24, 16, 24, 16]
+phase = "place"
+wind = true
