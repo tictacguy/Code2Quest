@@ -143,7 +143,13 @@ fn the_chest_that_cut_the_floor_moves_and_keeps_its_name() {
     let ids: Vec<&str> = f.chests.iter().map(|c| c.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["archive_1:chest0", "archive_1:chest2", "archive_1:secret"]
+        [
+            "archive_1:chest0",
+            "archive_1:chest2",
+            "archive_1:chest3",
+            "archive_1:chest4",
+            "archive_1:secret"
+        ]
     );
     let moved = f
         .chests

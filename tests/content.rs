@@ -5,8 +5,8 @@ use code2quest::assets::Assets;
 use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
-use code2quest::field::Field;
-use code2quest::game::{Character, DayPhase, GameState, GameTime};
+use code2quest::field::{Field, Step};
+use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -104,6 +104,14 @@ fn every_map_is_reachable_from_the_start() {
             e.insert(g.down.to.clone());
         }
     }
+    // The travelling merchants' tents lead from the map they roam into each camp, and every
+    // camp back out to it.
+    if let Some(n) = &c.nomads {
+        for camp in &n.camp {
+            edges.get_mut(&n.map).unwrap().insert(camp.map.clone());
+            edges.get_mut(&camp.map).unwrap().insert(n.map.clone());
+        }
+    }
     // Scripted warps can happen anywhere: treat them as reachable from every map.
     let scripted: Vec<String> = all_actions(&c)
         .iter()
@@ -124,11 +132,16 @@ fn every_map_is_reachable_from_the_start() {
     }
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
     assert!(missing.is_empty(), "unreachable maps: {missing:?}");
-    // Every NPC stands somewhere.
+    // Every NPC stands somewhere: the travelling merchants in their camps.
     let placed: BTreeSet<&String> = c
         .maps
         .values()
         .flat_map(|m| m.def.npcs.iter().map(|p| &p.npc))
+        .chain(
+            c.nomads
+                .iter()
+                .flat_map(|n| n.merchant.iter().map(|m| &m.id)),
+        )
         .collect();
     let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
     assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");
@@ -351,10 +364,12 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     // party can stand on, and the path leaves the map at its edge, the one way out.
     let c = content();
     let m = &c.maps["coast"];
-    let boat = (17..m.width)
+    let boats: Vec<_> = (0..m.width)
         .flat_map(|x| (0..m.height).map(move |y| (x, y)))
-        .find(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
-        .expect("the hero's boat");
+        .filter(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
+        .collect();
+    assert_eq!(boats.len(), 1, "one boat on the coast");
+    let boat = boats[0];
     let all = on_foot(&c, "coast", (boat.0 + 1, boat.1), true);
     for ch in &m.def.chests {
         let (x, y) = ch.at;
@@ -1840,6 +1855,43 @@ fn pell_knows_his_crate_when_it_comes_before_he_asks() {
     assert!(!holds(&g, "item:pells_crate"), "the crate is handed back");
 }
 
+#[test]
+fn the_archive_shortcut_opens_only_once_orrimund_falls() {
+    // Two rune plates, one in the courtyard and one in the vault by the stairs. Before the
+    // boss both are cold; once he falls, each leads to the other, and the party arrives beside
+    // the plate, not on it.
+    let c = content();
+    let mut g = GameState::new(0, zone_party(&c, 9, 1, 0).remove(0), &c);
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    let tile = |f: &Field, x, y| c.tiles[f.tile(x, y).unwrap()].id.clone();
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_cold");
+    assert_eq!(tile(&vault, 2, 11), "rune_plate_cold");
+    (g.x, g.y) = (6, 5);
+    assert!(matches!(gate.step(&g, Dir::Left, &c), Step::WarpRefused(_)));
+    (g.x, g.y) = (3, 11);
+    assert!(matches!(
+        vault.step(&g, Dir::Left, &c),
+        Step::WarpRefused(_)
+    ));
+    g.flags.insert("warden_down".to_string());
+    let gate = Field::enter("archive_gate", &g, &c);
+    let vault = Field::enter("archive_vault", &g, &c);
+    (g.x, g.y) = (6, 5);
+    match gate.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_vault", 3, 11)),
+        _ => panic!("the courtyard plate leads to the vault"),
+    }
+    (g.x, g.y) = (3, 11);
+    match vault.step(&g, Dir::Left, &c) {
+        Step::Warp(to, x, y) => assert_eq!((to.as_str(), x, y), ("archive_gate", 6, 5)),
+        _ => panic!("the vault plate leads to the courtyard"),
+    }
+    assert_eq!(tile(&gate, 5, 5), "rune_plate_lit");
+    assert_eq!(tile(&vault, 2, 11), "rune_plate_lit");
+    assert!(gate.walkable(6, 5, &c, &g) && vault.walkable(3, 11, &c, &g));
+}
+
 // --- The dungeon wall ------------------------------------------------------------------------
 
 /// A dungeon run on foot, map by map, from the door to the boss: what the party does on each
@@ -1888,16 +1940,25 @@ const DUNGEON_WALLS: [Dungeon; 2] = [
         size: 2,
         runes: &["ignis", "aqua", "vita", "ventus", "terra"],
         kit: &[("herb", 6), ("tonic", 2)],
-        legs: &[Leg {
-            map: "warren",
-            from: Some((14, 19)),
-            stops: &[
-                Stop::Go((4, 7)),
-                Stop::Join("ilka"),
-                Stop::Chests,
-                Stop::Go((14, 6)),
-            ],
-        }],
+        // The high tunnels: Ilka's cell, their chests, the stairs down. Then Skarrow's hall,
+        // whose chests all lie past the king, across the passage he holds.
+        legs: &[
+            Leg {
+                map: "warren",
+                from: Some((14, 19)),
+                stops: &[
+                    Stop::Go((6, 12)),
+                    Stop::Join("ilka"),
+                    Stop::Chests,
+                    Stop::Go((20, 1)),
+                ],
+            },
+            Leg {
+                map: "warren_hall",
+                from: Some((6, 18)),
+                stops: &[Stop::Go((15, 10))],
+            },
+        ],
         boss: &["mudscrap_king", "mudscrap", "mudscrap"],
         farm_zone: "hills",
         door: (80, 148),

@@ -250,7 +250,7 @@ go = "d"
 [scene.nodes.d]
 frame = "st11_depart"
 say = [["Ahead, the sun is coming up. East."]]
-do = ["set:left_saltmere", "respawn:coast:18:33", "warp:coast:18:33", "scene:arrival"]
+do = ["set:left_saltmere", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
 
 # The boat comes ashore on the Coast, by the wreck in the cove.
 [[scene]]

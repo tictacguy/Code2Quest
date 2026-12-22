@@ -4,7 +4,7 @@
 //! [`GameState::apply`] or one of the small methods here. The UI asks; this module decides.
 
 use super::character::Character;
-use super::time::GameTime;
+use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
 use crate::content::{Content, Element, Stats};
 use crate::events::{EventKind, GameEvent};
@@ -83,6 +83,14 @@ pub struct BestiaryEntry {
     pub forms: u32,
 }
 
+/// A visit to a travelling merchant's camp: who, and the half day of the tent the party
+/// went in by, which says where on the map that tent stood.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NomadVisit {
+    pub merchant: String,
+    pub k: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct GameState {
     pub version: u32,
@@ -129,6 +137,10 @@ pub struct GameState {
     /// Flags set for a while (`set:flag:1d`): the game minute each one clears at.
     #[serde(default)]
     pub flag_expiry: BTreeMap<String, u64>,
+    /// The travelling merchant whose camp the party is in, and the half day of the tent it
+    /// came in by (see `content::nomads`). None anywhere else.
+    #[serde(default)]
+    pub nomad_visit: Option<NomadVisit>,
     /// Events produced since the systems last looked; not saved.
     #[serde(skip)]
     pub pending: Vec<GameEvent>,
@@ -190,6 +202,7 @@ impl GameState {
             encounter_meter: 0.0,
             repel_steps: 0,
             flag_expiry: BTreeMap::new(),
+            nomad_visit: None,
             last_inn: (s.map.clone(), s.pos.0, s.pos.1),
             play_seconds: 0,
             chapter: 1,
@@ -402,12 +415,16 @@ impl GameState {
 
     /// Price multipliers in a shop, from its keeper's faction.
     pub fn shop_prices(&self, shop: &str, content: &Content) -> crate::world::Prices {
-        let faction = content
-            .shops
-            .get(shop)
+        let def = content.shops.get(shop);
+        let faction = def
             .and_then(|s| content.npcs.get(&s.keeper))
             .and_then(|n| n.faction.as_deref());
-        self.world.prices(faction, content)
+        let mut prices = self.world.prices(faction, content);
+        // A shop that sells cheaper after dark does so from dusk to dawn, on what it sells.
+        if matches!(self.time.phase(), DayPhase::Dusk | DayPhase::Night) {
+            prices.buy *= 1.0 - def.map_or(0.0, |s| s.night_discount);
+        }
+        prices
     }
 
     fn in_progress(&self, quest: &str) -> bool {
