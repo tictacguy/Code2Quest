@@ -1,4 +1,6 @@
-# The sunken courtyard in front of the Archive door.
+# The sunken courtyard in front of the Archive door. The rune plate at the foot of the west
+# pillar is the twin of the one in the vault: both light up once Orrimund falls, and then each
+# leads to the other.
 
 id = "archive_gate"
 name = "Sunken Archive Gate"
@@ -14,7 +16,7 @@ grid = '''
 ##======+=======##
 ##....P,,.P.....##
 ##.,.....,...,..##
-##..O......,,O..##
+##..O*.....,,O..##
 ##.............,##
 ##.........,..,.##
 ##.,...,.,......##
@@ -33,6 +35,7 @@ grid = '''
 "=" = "dwall_face"
 "O" = "pillar"
 "P" = "rune_pillar"
+"*" = "rune_plate_cold"
 
 [[warps]]
 at = [8, 2]
@@ -40,6 +43,13 @@ to = "archive_1"
 pos = [-1, -1]
 when = ["flag:archive_open"]
 blocked = "The black door does not move."
+
+[[warps]]
+at = [5, 5]
+to = "archive_vault"
+pos = [3, 11]
+when = ["flag:warden_down"]
+blocked = "The rune plate is cold and dark."
 
 [[npcs]]
 npc = "corvin"
@@ -66,3 +76,8 @@ scene = "archive_door"
 at = [8, 2]
 tile = "sealed_door_open"
 when = ["flag:archive_open"]
+
+[[patches]]
+at = [5, 5]
+tile = "rune_plate_lit"
+when = ["flag:warden_down"]

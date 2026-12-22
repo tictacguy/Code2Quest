@@ -6,6 +6,9 @@ region = "Valle di Thornwick"
 [[warps]]
 blocked = "La porta nera non si muove."
 
+[[warps]]
+blocked = "La piastra runica è fredda e spenta."
+
 [[signs]]
 text = [
   "Una porta di pietra nera, alta tre volte te. Al centro è scolpita una lanterna, con la fiamma a forma di occhio.",
