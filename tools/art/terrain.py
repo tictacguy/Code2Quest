@@ -316,24 +316,17 @@ TOWN = 'assets/sprites/tiles/town.sprite'
 
 
 # ---------- swamp: murky marsh water ----------
-SWAMP_STYLE = 'B2'
-GATE = {'B': 0.44, 'B2': 0.48}
-
-
-def swamp(style=None):
+def swamp():
     """128x128, f0-f2. Dark pools in the murky water, as the 16x16 tile had them, but of many
-    sizes, set at random with open water between, so a wide marsh shows no tile grid. Some
-    pools carry a tuft of weed at their east end that sways; a few glints come and go.
-    style A: pools everywhere, sizes mixed. B: pools in clumps, open stretches between.
-    C: pools that run into each other, small ones round them."""
-    style = style or SWAMP_STYLE
+    sizes, set at random, so a wide marsh shows no tile grid. They gather on fine noise, which
+    leaves small stretches of open water between them: wide ones would be the one shape you
+    could pick out where the texture repeats. Some pools carry a tuft of weed at their east
+    end that sways; a few glints come and go."""
     G = 128
-    r = random.Random({'A': 31, 'B': 37, 'B2': 43, 'C': 41}[style])
-    gate = fbm(G, 53, ((32, .6), (16, .4))) if style != 'B2' else fbm(G, 59, ((16, .5), (8, .35), (4, .15)))
+    r = random.Random(43)
+    gate = fbm(G, 59, ((16, .5), (8, .35), (4, .15)))
     sizes = [(10, 5), (9, 5), (8, 4), (6, 4), (5, 5), (5, 4), (4, 4), (4, 3)]   # the tile's own: 10x5, 5x5, 4x4
-    weights = {'A': [3, 2, 2, 2, 3, 2, 2, 1], 'B': [3, 3, 2, 2, 3, 2, 1, 1], 'B2': [3, 3, 2, 2, 3, 2, 1, 1], 'C': [3, 3, 2, 2, 3, 2, 2, 2]}[style]
-    gap = {'A': 1, 'B': 1, 'B2': 1, 'C': -2}[style]
-    want = {'A': 230, 'B': 400, 'B2': 400, 'C': 215}[style]
+    weights = [3, 3, 2, 2, 3, 2, 1, 1]
 
     def wrap(d):
         d = abs(d) % G
@@ -341,14 +334,13 @@ def swamp(style=None):
 
     pools = []
     tries = 0
-    while len(pools) < want and tries < 20000:
+    while len(pools) < 400 and tries < 20000:
         tries += 1
         w, h = r.choices(sizes, weights)[0]
         cx, cy = r.uniform(0, G), r.uniform(0, G)
-        if style in ('B', 'B2') and gate(cx, cy) < GATE.get(style, 0.44):
+        if gate(cx, cy) < 0.48:
             continue                                               # open water here
-        g2 = gap if not (style == 'C' and (w < 6 or r.random() < 0.5)) else 1
-        if any(wrap(cx - a) < (w + pw) / 2 + g2 and wrap(cy - b) < (h + ph) / 2 + max(g2, 1)
+        if any(wrap(cx - a) < (w + pw) / 2 + 1 and wrap(cy - b) < (h + ph) / 2 + 1
                for a, b, pw, ph in pools):
             continue
         pools.append((cx, cy, w, h))
