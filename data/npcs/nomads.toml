@@ -1,0 +1,92 @@
+# The two travelling merchants of the Vale. They are in no map of their own: the engine stands
+# each in the camp of the tent the party walks into (data/nomads.toml). Their tents move every
+# dawn and dusk, and by night everything they sell costs less.
+
+[[npc]]
+id = "saffa"
+name = "Saffa"
+sprite = "saffa"
+species = "Human"
+age = 61
+occupation = "Travelling charm-seller"
+personality = { greed = 0.4, sociability = 0.3, courage = 0.8, honesty = 0.9, curiosity = 0.6 }
+knows = [
+  "She has walked the Vale with the same goat for eleven years and has not slept under a roof in all that time.",
+  "She remembers every customer and what they bought.",
+]
+talk = [
+  { when = ["item:whistling_turnip"], node = "turnip" },
+  { when = ["time:night"], node = "night" },
+  { when = ["time:dusk"], node = "night" },
+  { when = ["flag:met_saffa"], node = "again" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Mind the goat. She bites the ones who hurry.",
+  "I'm Saffa. Charms, mostly. Things that keep fire off you, and the dark, and worse. Look all you like.",
+]]
+do = ["set:met_saffa", "shop:saffa"]
+
+[npc.nodes.again]
+say = [
+  ["You again. Still all in one piece, I see. Good. Let's keep it that way."],
+  ["The goat remembers you. That's either a good sign or a very bad one."],
+  ["Back from the road? Sit. Look. I'm not going anywhere until dawn."],
+]
+do = ["set:met_saffa", "shop:saffa"]
+
+[npc.nodes.night]
+say = [
+  ["Night prices. The dark is long, and I'd rather have your coin than carry the stock. Take your time."],
+  ["Come closer to the fire. At this hour everything's cheaper and the goat is asleep."],
+]
+do = ["set:met_saffa", "shop:saffa"]
+
+[npc.nodes.turnip]
+say = [
+  ["Ha. Still carrying that turnip about? Three notes, always the same three. My mother used to hum them. Go on, then."],
+]
+do = ["set:met_saffa", "shop:saffa"]
+
+[[npc]]
+id = "ilvo"
+name = "Ilvo"
+sprite = "ilvo"
+species = "Human"
+age = 38
+occupation = "Travelling tinker and smith"
+personality = { greed = 0.6, sociability = 1.0, courage = 0.6, honesty = 0.6, curiosity = 0.8 }
+knows = [
+  "He works his metal over the camp fire and says the weather gets into it.",
+  "He offers a discount for a good story, then forgets to give it.",
+]
+talk = [
+  { when = ["time:night"], node = "night" },
+  { when = ["time:dusk"], node = "night" },
+  { when = ["flag:met_ilvo"], node = "again" },
+  { node = "first" },
+]
+
+[npc.nodes.first]
+say = [[
+  "Visitors! Sit, sit, the log's dry. Ilvo, smith of no fixed forge.",
+  "Every blade here was folded over this very fire, with whatever weather was blowing that day. Tell me a good story and I'll knock a little off. Probably.",
+]]
+do = ["set:met_ilvo", "shop:ilvo"]
+
+[npc.nodes.again]
+say = [
+  ["Back already? Did the kris hold up? They always hold up. Mostly."],
+  ["You look like someone with a story. Tell it while you browse."],
+  ["The broth is on, the blades are sharp, and I've been talking to the fire all morning. Saved."],
+]
+do = ["set:met_ilvo", "shop:ilvo"]
+
+[npc.nodes.night]
+say = [
+  ["Late customers get late prices. It's a rule. I made it up just now, but it's a rule."],
+  ["Nothing sells after dark, so after dark it all costs less. Have some broth. That one's free."],
+]
+do = ["set:met_ilvo", "shop:ilvo"]

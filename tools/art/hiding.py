@@ -8,7 +8,7 @@ _empty (only the dark), for a tile to swap when the player takes what was hidden
 Outlined in m and lit from the top left like the other objects. Standard library only."""
 import math
 
-from common import outline, sprite_text
+from common import outline, sprite_text, sway
 from shapes import Canvas
 
 OUT = 'assets/sprites/tiles/hiding.sprite'
@@ -95,6 +95,10 @@ def sprites():
     out = []
     for i, (fn, w, h) in enumerate(((pot_old, 16, 16), (tree_hollow, 32, 40), (log_hollow, 16, 16))):
         note = __doc__.split('\n\n')[0].replace('"""', '') if i == 0 else None
-        out.append((OUT, sprite_text(fn.__name__, w, h, [('base', outline(fn(True).g, 'm'))], note)))
-        out.append((OUT, sprite_text(fn.__name__ + '_empty', w, h, [('base', outline(fn(False).g, 'm'))])))
+        for full, name in ((True, fn.__name__), (False, fn.__name__ + '_empty')):
+            if fn is tree_hollow:                                            # its crown moves in the wind
+                frames = sway(fn(full).g, 10, 4, 'm')
+            else:
+                frames = [('base', outline(fn(full).g, 'm'))]
+            out.append((OUT, sprite_text(name, w, h, frames, note if full else None)))
     return out
