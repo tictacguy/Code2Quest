@@ -3221,28 +3221,6 @@ shadow = false
 ground = "grass"
 
 [[tile]]
-id = "scarp_rock_in_sw_lip"
-sprite = "scarp_rock_in_sw_lip"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
-id = "scarp_rock_in_se_lip"
-sprite = "scarp_rock_in_se_lip"
-walk = true
-encounter = 0
-glyph = "."
-color = "stone-2"
-layer = "object"
-shadow = false
-ground = "grass"
-
-[[tile]]
 id = "scarp_rock_sw_mid"
 sprite = "scarp_rock_sw_mid"
 walk = false
