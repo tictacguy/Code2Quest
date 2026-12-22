@@ -1072,53 +1072,59 @@ def dock_old_moss(end=False, wet=False):
     return g
 
 
-# the pier's flags, as on dock_old_moss: two to a row, rows 4 tall, the joints staggered
-SUNK_LAYOUTS = (
-    # (cx, cy, rx, ry) of each worn flag still lying there, wide and close, a little askew
-    ((7.0, 3.2, 6.2, 3.4), (9.4, 9.6, 5.6, 3.0), (6.4, 14.6, 5.8, 2.6)),
-    ((8.6, 2.4, 5.8, 3.0), (6.2, 8.4, 5.4, 3.2), (9.8, 14.2, 5.4, 2.8)),
-    ((6.8, 3.6, 5.4, 3.2), (10.0, 8.2, 4.6, 2.6), (7.2, 13.6, 6.0, 3.0)),
+# the wooden pier under the high lake: (missing planks, askew plank, beam bulge, beam gaps,
+# a pile stub (x, y) or None, the row the lake washes over)
+SUNK_PIER = (
+    ((9,), None, 0, ((4, 6, 9),), (4, 6), 11),
+    ((1,), 13, 1, ((11, 2, 5),), None, 7),
+    ((5, 13), 9, -1, ((4, 12, 15), (11, 7, 9)), (11, 14), 3),
 )
-SUNK_END = ((7.6, 3.4, 5.8, 3.2), (6.4, 9.4, 3.8, 2.4), (9.2, 13.6, 2.0, 1.4))
+SUNK_BEAMS = (4, 11)                                                 # where the beams meet a cell's edge
 
 
 def dock_old_sunk(v=0, end=False):
-    """The old pier under the lake while it is high: a few of its flags seen deep under the
-    water, worn round and broken, lying a little askew with open water between them, the lake
-    washing over them in places; only faintly lit along their upper edge, dark along the lower,
-    their rims fading into the lake; a rotten plank across some cells and weed swaying from
-    the stones. v picks one of three layouts, so the cells of a
-    run differ. end: the pier's head, where the last stones thin out into the lake."""
+    """The old wooden pier under the lake while it is high, seen deep through the water: two
+    long thin beams, a little bowed and broken in places, with short planks across them every
+    four rows, a few missing or askew; now and then the stub of a pile just breaking the surface
+    with a thread of foam. All in the deep water's own tones, the lake washing over a row.
+    v picks one of three cells, so a run of them differs. end: the pier's head, where the beams
+    stop short at different lengths among a few broken planks."""
     g = grid(16, 16)
     seed = 40 + v * 13 + (7 if end else 0)
-    flags = SUNK_END if end else SUNK_LAYOUTS[v % 3]
-    for k, (cx, cy, rx, ry) in enumerate(flags):
+    gone, askew, bow, gaps, pile, wash = SUNK_PIER[v % 3]
+    if end:
+        gone, askew, bow, gaps, pile, wash = (), None, 0, (), (11, 3), 9
+    stop = {4: 11, 11: 6} if end else {}                             # the head: beams broken short
+    for bx in SUNK_BEAMS:                                            # the beams, bowed a pixel
         for y in range(16):
-            for x in range(16):
-                nx, ny = (x + .5 - cx) / rx, (y + .5 - cy) / ry
-                d = nx * nx + ny * ny + (speck(x, y, seed + k) - .5) * .45   # a ragged rim
-                if d > 1:
-                    continue
-                if d > .72:                                           # the rim fades into the lake
-                    if (x + y) % 2 == 0 and d < .9:
-                        g[y][x] = 'a'
-                    continue
-                if k % 2 == 0 and abs(ny - .05) < .12:
-                    g[y][x] = 'A'                                     # the lake washing over it
-                    continue
-                c = 'a'                                               # stone, deep under the water
-                if ny < -.45 and nx < .55:
-                    c = 'V' if speck(x, y, seed + 30) > .5 else 'a'   # its upper edge, faintly lit
-                elif ny > .4 or nx > .6:
-                    c = 'Q'                                           # the shaded lower edge
-                g[y][x] = c
-    if not end and v != 1:                                            # a rotten plank across
-        y0 = (6, 11)[v // 2]
-        for x in range(1, 15):
-            if speck(x, 3, seed + 9) > .3 and x != 7:
-                put(g, x, y0 + (x > 9), 'Q')
-    x0, y0 = int(flags[0][0] + flags[0][2]), int(flags[0][1] + 1)     # weed from a stone
-    put(g, x0, y0, 'i'); put(g, x0 + 1, y0 + 1, '7')
+            if y > stop.get(bx, 16):
+                continue
+            if any(gx == bx and y0 <= y <= y1 for gx, y0, y1 in gaps):
+                continue
+            x = bx + (bow if 5 <= y <= 10 else 0)
+            put(g, x, y, 'Q'); put(g, x + 1, y, 'a')
+    for py in (1, 5, 9, 13):                                         # the planks across them
+        if py in gone or (end and py > 9):
+            continue
+        x0 = 2 + (speck(py, 0, seed) > .5)
+        x1 = 13 - (speck(py, 1, seed) > .5)
+        if end and py == 9:
+            x1 = 8                                                   # broken off
+        for x in range(x0, x1 + 1):
+            dy = (x > 8) if py == askew else 0                       # one plank sagging askew
+            put(g, x, py + dy, 'V' if speck(x, py, seed + 3) > .8 else 'a')   # faintly lit top
+            put(g, x, py + 1 + dy, 'Q')
+    if end:                                                          # loose broken planks at the head
+        for x in range(5, 9):
+            put(g, x, 13 + (x > 6), 'a'); put(g, x, 14 + (x > 6), 'Q')
+    for x in range(16):                                              # the lake washing over a row
+        if g[wash][x] != '.' and speck(x, wash, seed + 5) > .25:
+            g[wash][x] = 'A'
+    if pile:                                                         # a pile's stub at the surface
+        x, y = pile
+        put(g, x, y, 'z'); put(g, x + 1, y, 'z'); put(g, x, y + 1, 'Q'); put(g, x + 1, y + 1, 'Q')
+        for fx, fy in ((x - 1, y), (x + 2, y), (x - 1, y + 1), (x + 2, y + 1), (x, y + 2), (x + 1, y + 2)):
+            put(g, fx, fy, 'd')                                      # a thread of foam round it
     return g
 
 
