@@ -70,7 +70,7 @@ choices = [
 ]
 
 [npc.nodes.primer_stone]
-# emote = "!"
+emote = "!"
 say = [["Light, in your pack. The Lantern Stone! The goblins didn't keep it long, then. Take it to Maelis at the Warmwell before anything else. And take this primer: every child in the Vale learns VENTUS from it."]]
 do = ["set:met_hal", "rune:ventus", "quest:start:sunken_archive", "codex:thornwick", "codex:sunken_archive", "codex:rune_surge", "remember:hal:came_from_the_sea"]
 choices = [
@@ -117,7 +117,7 @@ say = [
 ]
 
 [npc.nodes.reminder_stone]
-# emote = "!"
+emote = "!"
 say = [["That glow in your pack. Is that the Lantern Stone? Don't stand here talking to me, take it to Maelis at the Warmwell!"]]
 
 [npc.nodes.reminder_hogs]
@@ -503,7 +503,7 @@ say = [[
 go = "caps_seen"
 
 [npc.nodes.caps_seen]
-# emote = "!"
+emote = "!"
 say = [["Wait. Are those gloomcaps in your pack? Three of them! Can I... would you...?"]]
 do = ["quest:start:rook_remedy"]
 go = "done"
@@ -625,7 +625,7 @@ do = ["give:ferry_glass"]
 go = "pages_all"
 
 [npc.nodes.pages_all]
-# emote = "!"
+emote = "!"
 say = [[
   "Those pages in your pack. That's his hand, I'd know it anywhere. All of them, but the one I kept?",
   "Here. That's the first page. I've read it every night for twenty-five years. Now his journal is whole.",
@@ -643,7 +643,7 @@ do = ["give:ferry_glass"]
 go = "pages_some"
 
 [npc.nodes.pages_some]
-# emote = "!"
+emote = "!"
 say = [[
   "Wait. That's his hand, on those pages in your pack. You've found some of his journal already?",
   "Then he did leave a trail. I kept one page myself. Take it. If you find the rest, bring them to me. I'd like to read the end before I get to mine.",
@@ -908,7 +908,7 @@ choices = [
 ]
 
 [npc.nodes.crate_found]
-# emote = "!"
+emote = "!"
 say = [[
   "Is that... That's my crate! It fell off my cart by the bridge, and I was just about to ask someone to look for it.",
   "Hand it here, careful, careful, there are bottles in there.",
@@ -1032,7 +1032,7 @@ say = [["Their warren is under the south hills, past the wayside shrine. I can't
 say = [["You've been down there already? And Skarrow beaten? Then the stone must be in his hoard somewhere. Go back and look, please. Bring it home, and I will open the Archive door with you myself."]]
 
 [npc.nodes.returned_unasked]
-# emote = "!"
+emote = "!"
 say = [["Where did you... That's our Lantern Stone! Goblins took it from its niche over the basin three nights ago, and I thought it was gone for good."]]
 do = ["quest:start:lantern_stone", "codex:mudscraps", "codex:lantern_stone"]
 go = "returned"
@@ -1146,7 +1146,7 @@ do = ["set:met_corvin"]
 go = "carrying"
 
 [npc.nodes.carrying]
-# emote = "!"
+emote = "!"
 say = [[
   "Is that the Lantern Stone? It is! But it's asleep. Look, barely a glimmer.",
   "A LUX stone wakes for its keeper. Take it back to the Warmwell first, and bring the light here after. Please hurry. The beans are running low.",
