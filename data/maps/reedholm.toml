@@ -35,11 +35,11 @@ grid = '''
 ......ooo.....--=oooB~~~%G%~~~~g~~~~~~~~~~~~~;.X7X:::::X8X.;~~~~
 ...;oooooo..;ooo==o..s~~~g~~~~~d~~~%%%~~~~~~~s.N:::::::::N.s~~~~
 ....oooooooooooo;--...sxm5mM4~~V~~~%I%~~~~~~~s.XXX:XXX:XXX.s~~~~
-....ooooooooo;.;..---..ss~~~1mM5M6Mmi~~~~~~~~;.X8XWXKXWX7X.Ys~~~
-....;oooooo...XXXXXXXL...ss~~~~~~Ub~~3mMmMmMmx::::::::::::..s~~~
-.....oooooo...XXXXXXX-...r.s~~~~~~~~~V~~~~~~~~~:::L:::::L:.s~~~~
-.......oooo...XXXPXXX-.....--xmMmMmMm2~~~~~~~~Z:::::::::::f~~~~~
-.Y.....;.oo......-:::-...----~~~~~~~~~~~~~~~~~~~s........s~~~~~~
+....ooooooooo;.;..---..ss~~~1mM5M6Mmi~~~~3mMx;.X8XWXKXWX7X.Ys~~~
+....;oooooo...XXXXXXXL...ss~~~~~~Ub~~3mMm2~~~~::::::::::::..s~~~
+.....oooooo...XXXXXXX-...r.s~~~~~~~~~d~~~~~~~~~:::L:::::L:.s~~~~
+.......oooo...XXXPXXX-.....--xmMm4~~~V~~~~~~~~Z:::::::::::f~~~~~
+.Y.....;.oo......-:::-...----~~~~1mMm2~~~~~~~~~~s........s~~~~~~
 ........;oo....::::::::q----k~~~~~~~~~~~~~~~~~~~~s;s;;;s;~~~~~~~
 ...n....;ooo..::::::::::--...s~~~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
 ......Y..;oo..::::::::::-..,..sS~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
@@ -304,8 +304,8 @@ s
     s                      s               s
      s                     s               s
                            s               s
-        ss                 s                s
-          s                                 s
+        ss                                  s
+          s                 s               s
            s                 s             s
                             s             s
             s                ss          s
@@ -358,8 +358,8 @@ ss
     ss                    ss               ss
      ss                   ss               ss
                           ss               ss
-        sss               ss                ss
-          ss                                ss
+        sss                                 ss
+          ss               ss               ss
            ss               ss             ss
                            ss             ss
             ss              sss          ss
@@ -430,17 +430,17 @@ f
 g
 fgf
   g
-  fg
-   f
-   gf
-    g
-    fg
-     f
-     gf
-      g
-  f  gf
-  gf f
-   gfg
+  fgf
+    gfg
+      f
+     fg
+     g
+     fg
+      f
+     fg
+  f  g
+  g gf
+  fgf
 '''
 
 # ...but only with the lake at the King's Still: higher, they stay under (last set wins).
@@ -454,15 +454,15 @@ grid = '''
 ~
 ~~~
   ~
-  ~~
-   ~
-   ~~
-    ~
-    ~~
+  ~~~
+    ~~~
+      ~
+     ~~
      ~
      ~~
       ~
-  ~  ~~
-  ~~ ~
-   ~~~
+     ~~
+  ~  ~
+  ~ ~~
+  ~~~
 '''
