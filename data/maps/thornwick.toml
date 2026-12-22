@@ -27,7 +27,7 @@ grid = '''
 &&&&&&&&&b&&.....,,....=.......XX;XX..+.R............b&&&&&&
 &&&&&&&&&.b..XXXXXXX...=...XXX...=.....,R..XXXXXXXXXXX.&&&&&
 &&&>>{>&&....XXXXXXX+..=...X^X...=..+...R..XXXXXXXXXXX////b/
-&&>3>>>&,..,.XXX(XXX...=+...=....=......R..XXXXXXXXXXX/.3/8/
+&&>>>>>&,..,.XXX(XXX...=+...=....=......R..XXXXXXXXXXX/../8/
 &&&>{>>>>>=========8==A=======...=......QAAXXXXXcXXXXX/..8JF
 &&&&&&&&..8.......8JFFQA.....::=======A=PFQA...,==..,../8JIE
 &&8&&&&&&8JFFFFFFFFIEEPFFFFFFLMFFFFFFFQAOEPFFFFFLMFFFFFFFIHS
@@ -36,7 +36,7 @@ DDG&SSSSSS=SSSSSSSS....SSSSSS::SSSSSSSOS.N7QA=A===5SSSSSS../
 SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
 &&&&&&,...=...........XXXXXXX::XXXXXXX,.....S.NDLMG......../
 &&&&&&,,..=.....,.....XXXWXXX::XXX?XXX....========.....,.../
-&&&&&&....=XXXXXXXXX.....=...::..,=...f..==,.............../
+&&&&&&....=XXXXXXXXX.....=...::..,=..f...==,.............../
 &&&&&2....=XXXXXXXXX.....:...::...:.....==...............,,/
 &&&&&....,=XXXXXXXXX.....:...::...:....==.,........XXXXX.../
 &&&&&XXXXX=XXXXaXXXX...1:::::::::::::1.=.,.........XX_XX..,/
@@ -80,7 +80,6 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUU./
 "0" = "home_tall"
 "1" = "lamp"
 "2" = "pine"
-"3" = "pot"
 "4" = "reeds"
 "5" = "scarp_earth_e"
 "6" = "scarp_earth_in_nw"
@@ -179,6 +178,16 @@ at = [53, 22]
 to = "hesper_house"
 pos = [4, 5]
 
+[[warps]]
+at = [23, 6]
+to = "wynne_house"
+pos = [3, 5]
+
+[[warps]]
+at = [7, 23]
+to = "brannock_house"
+pos = [5, 5]
+
 [[npcs]]
 npc = "oswin"
 at = [40, 34]
@@ -243,26 +252,33 @@ at = [33, 19]
 when = ["!time:night"]
 facing = "down"
 
-# Secrets: Kit's pot behind the hedge east of the Warmwell, a pot in the clearing in the north-
-# west wood, and something under the forge's woodpile.
+# Secrets: Kit's old pot behind the hedge east of the Warmwell, a hollow tree in the clearing in
+# the north-west wood, and a hollow log beside the forge's woodpile. Each shows what it is and
+# looks empty once taken.
 [[chests]]
 id = "thornwick_nook"
 at = [56, 10]
 item = "fire_flask"
 gold = 40
 hidden = true
+look = "pot_old"
+look_open = "pot_old_empty"
 
 [[chests]]
 id = "thornwick_clearing"
 at = [3, 10]
 gold = 35
 hidden = true
+look = "tree_hollow"
+look_open = "tree_hollow_empty"
 
 [[chests]]
 id = "thornwick_woodpile"
 at = [38, 19]
 item = "smelling_salts"
 hidden = true
+look = "log_hollow"
+look_open = "log_hollow_empty"
 
 [[signs]]
 at = [14, 22]
@@ -286,20 +302,12 @@ text = ["The village well. The rope is new; the bucket is not."]
 
 # The villagers' own houses: shut until their rooms are drawn.
 [[signs]]
-at = [23, 6]
-text = ["Wynne's house. The shutters are closed: the night watch sleeps by day."]
-
-[[signs]]
 at = [28, 9]
 text = ["Bram's house. The door is shut, and something smells of burnt porridge."]
 
 [[signs]]
 at = [33, 7]
 text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
-
-[[signs]]
-at = [7, 23]
-text = ["Brannock's house. The door is shut and bolted, like a smith's should be."]
 
 [[signs]]
 at = [34, 37]

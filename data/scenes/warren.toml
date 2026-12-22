@@ -45,7 +45,7 @@ choices = [
 
 [scene.nodes.d_king]
 speaker = "ilka"
-# emote = "!"
+emote = "!"
 say = [[
   "Ilka. Thanks. I came down here for my mother's brooch. Skarrow had it.",
   "You flattened Skarrow? Then the brooch is in his sacks, up in that throne room of his. Take me up there.",

@@ -87,3 +87,30 @@ kind = "consumable"
 description = "Tie it to your finger and think of a bed. Returns the party to the last inn they rested at."
 price = 15
 use = { warp_home = true, field_only = true }
+
+# Repellents: for their steps nothing comes looking for a fight (battles written into the
+# story still happen). The longer they last, the more they cost.
+
+[[item]]
+id = "bittersmoke"
+name = "Bittersmoke Twig"
+kind = "consumable"
+description = "A twig of bitter wood that smoulders on your belt. Nothing wild comes looking for a fight for 100 steps."
+price = 20
+use = { repel_steps = 100 }
+
+[[item]]
+id = "hearth_ash"
+name = "Hearth Ash"
+kind = "consumable"
+description = "Ash from a hearth where IGNIS was spoken, rubbed on boots and sleeves. Nothing wild comes near for 250 steps."
+price = 45
+use = { repel_steps = 250 }
+
+[[item]]
+id = "warding_oil"
+name = "Warding Oil"
+kind = "consumable"
+description = "A dark oil from the coast that smells of tar and thunder. Wild things keep their distance for 500 steps."
+price = 90
+use = { repel_steps = 500 }

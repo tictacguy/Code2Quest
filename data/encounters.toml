@@ -1,10 +1,11 @@
 # Random encounter tables. `steps` is the average number of steps between battles on a normal
-# tile; tall grass and forest make battles more frequent, paths less. Groups marked with
+# tile; tall grass and forest make battles more frequent, paths less. The Vale's tables were
+# made about a third busier in 0.1.2.1; repellents (data/items/consumables.toml) buy quiet. Groups marked with
 # night-only enemies are skipped during the day.
 
 [[table]]
 id = "vale"
-steps = 18
+steps = 14
 backdrop = "bs_vale"
 groups = [
   { enemies = ["bramblehog"], weight = 4 },
@@ -48,7 +49,7 @@ groups = [
 
 [[table]]
 id = "hollow"
-steps = 16
+steps = 13
 backdrop = "bs_forest"
 groups = [
   { enemies = ["thornwolf"], weight = 3 },
@@ -62,7 +63,7 @@ groups = [
 
 [[table]]
 id = "vale_hills"
-steps = 16
+steps = 12
 backdrop = "bs_hills"
 groups = [
   { enemies = ["burrowtusk", "gnawer", "gnawer"], weight = 3 },
@@ -75,7 +76,7 @@ groups = [
 
 [[table]]
 id = "vale_heath"
-steps = 16
+steps = 12
 backdrop = "bs_vale"
 groups = [
   { enemies = ["thornwolf", "copperbeak"], weight = 3 },
@@ -87,7 +88,7 @@ groups = [
 
 [[table]]
 id = "vale_marsh"
-steps = 14
+steps = 11
 backdrop = "bs_marsh"
 groups = [
   { enemies = ["stiltwader"], weight = 3 },
@@ -99,7 +100,7 @@ groups = [
 
 [[table]]
 id = "vale_ruins"
-steps = 15
+steps = 11
 backdrop = "bs_ruins"
 groups = [
   { enemies = ["mossback", "inkling"], weight = 3 },
@@ -111,7 +112,7 @@ groups = [
 
 [[table]]
 id = "vale_pasture"
-steps = 15
+steps = 11
 backdrop = "bs_pasture"
 groups = [
   { enemies = ["crag_ram"], weight = 3 },
@@ -124,7 +125,7 @@ groups = [
 
 [[table]]
 id = "vale_hollow_road"
-steps = 13
+steps = 10
 backdrop = "bs_forest"
 groups = [
   { enemies = ["barkstag"], weight = 3 },

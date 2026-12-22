@@ -119,10 +119,10 @@ fn everywhere(app: &App, g: &GameState, npc: &str) -> Vec<(String, (i32, i32))> 
 #[test]
 fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
     // The shipped maps place Tamsin, Kit, Rook and Wynne with time conditions that agree
-    // with their schedules. Those placements are story spots now; nobody may move.
+    // with their schedules. Those placements are story spots now; nobody may move. Off the
+    // night watch, Wynne's schedule takes her home.
     let (app, mut g) = game(content(&[]));
     let at = |m: &str, x: i32, y: i32| vec![(m.to_string(), (x, y))];
-    let none = Vec::new;
     // Dawn, day and dusk are "not night".
     for hour in [6, 10, 19] {
         g.time = GameTime(hour * 60);
@@ -141,7 +141,13 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
             at("thornwick", 28, 40),
             "{hour}:00"
         );
-        assert_eq!(everywhere(&app, &g, "wynne"), none(), "{hour}:00");
+        // Wynne sleeps at home after the night watch, and eats there at dusk before it.
+        let home = if hour == 19 { (4, 3) } else { (1, 3) };
+        assert_eq!(
+            everywhere(&app, &g, "wynne"),
+            at("wynne_house", home.0, home.1),
+            "{hour}:00"
+        );
     }
     g.time = GameTime(23 * 60);
     assert_eq!(everywhere(&app, &g, "tamsin"), at("inn", 9, 7));

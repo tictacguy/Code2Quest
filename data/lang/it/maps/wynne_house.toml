@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/wynne_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "wynne_house"
+name = "Casa di Wynne"
+region = "Valle di Thornwick"

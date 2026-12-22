@@ -5,7 +5,7 @@ id = "pell_provisions"
 name = "Pell's Provisions"
 keeper = "pell"
 greeting = "Herbs, tonics, remedies, and a few things I won't explain. What'll it be?"
-items = ["herb", "tonic", "bitterroot", "clear_drops", "smelling_salts", "honey_lozenge", "smoke_pouch", "fire_flask", "homing_thread", "lantern_dew", "copper_charm"]
+items = ["herb", "tonic", "bitterroot", "clear_drops", "smelling_salts", "honey_lozenge", "smoke_pouch", "fire_flask", "homing_thread", "bittersmoke", "hearth_ash", "lantern_dew", "copper_charm"]
 
 [[shop]]
 id = "brannock_forge"
@@ -19,4 +19,4 @@ id = "quill_wares"
 name = "Quill's Travelling Wares"
 keeper = "quill"
 greeting = "Fine goods for brave fools, which I say with love. Everything here came a long way."
-items = ["tonic", "lantern_dew", "kindling_feather", "smelling_salts", "honey_lozenge", "militia_saber", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "studded_leather", "scale_mail", "lantern_robe", "feathered_cap", "iron_helm", "iron_shield"]
+items = ["tonic", "lantern_dew", "warding_oil", "kindling_feather", "smelling_salts", "honey_lozenge", "militia_saber", "thorn_spear", "flanged_mace", "rune_rod", "yew_bow", "iron_knuckles", "studded_leather", "scale_mail", "lantern_robe", "feathered_cap", "iron_helm", "iron_shield"]
