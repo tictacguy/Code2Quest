@@ -4354,7 +4354,8 @@ ticks = [70, 70]
 frames = ["f0", "f1", "f2"]
 ticks = [9, 8, 10]
 
-# The lighthouse from outside: its windows and lantern lit from dusk to dawn, like the houses.
+# The lighthouse from outside: its windows and lantern lit from dusk to dawn, like the houses,
+# a halo round the lantern; by day the lantern is out.
 [anim.lighthouse_door]
 frames = ["base"]
 night = ["n0"]

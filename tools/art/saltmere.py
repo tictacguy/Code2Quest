@@ -13,9 +13,9 @@ up to the wall; outside the circle the pieces cover it with black):
 
   floors: living (ground floor), sleep (the bedrooms), attic (the neglected top)
 
-Outside: the lighthouse as on the title (grey stone banded red, red dome, lit lantern) and the
-boathouse, each drawn whole at the hero's scale and stood on its door tile (`block` under the
-rest of their foot), the grandfather's grave, the boat under its tarp, the shed's doors. Inside: the wardrobe, the grandfather's door whole and broken.
+Outside: the lighthouse as on the title (grey stone banded red, red dome, its lantern dark by
+day and lit at night) and the boathouse, each drawn whole at the hero's scale and stood on its
+door tile (`block` under the rest of their foot), the grandfather's grave, the boat under its tarp, the shed's doors. Inside: the wardrobe, the grandfather's door whole and broken.
 Standard library only."""
 import math
 
@@ -260,14 +260,57 @@ def arc(cy, r, x, side=1):
     return cy + side * SQUASH * r * math.sqrt(1 - u * u)
 
 
+def cold_glass(u, x, y, top, bottom):
+    """A pane of the unlit lantern at (x, y), u across the drum (-1 to 1), between the glass's
+    top and bottom at that column: dark glass like the houses' windows by day, the sky caught
+    on the lit west side and one cold glint down it, the dead lamp a darker shape inside."""
+    t = (y - top) / max(1, bottom - top)                             # 0 at the top, 1 at the foot
+    dx = x + 0.5 - LCX
+    k = (t - 0.4) / 0.32
+    if abs(k) < 1 and abs(dx) < 8.5 * math.sqrt(1 - 0.6 * k * k):    # the lens, a ribbed barrel
+        rib = int(y - top) % 4 == 0
+        if dx < -2:
+            return '1' if rib else '2'
+        return '1'
+    if t >= 0.72 and abs(dx) < 3 + (t - 0.72) * 8:
+        return 'K'                                                   # its stand
+    if -0.56 <= u < -0.42 and 0.06 < t < 0.7:                        # the glint, brightest high up
+        bright = u < -0.49 and (t < 0.16 or t < 0.3 and y % 2 == 0)
+        return 'C' if bright else 'l'
+    if u < -0.3 and t < 0.25 - (u + 0.3) * 0.35 or u < -0.8:
+        return 'l'                                                   # the sky, top left
+    return 'b' if u > 0.5 else 'm'
+
+
+def halo(g):
+    """The lantern's light round it at night: a soft, uneven dither of the warm keys on the
+    empty pixels about the glass, thinning out with distance. It never covers the dome, the
+    rail or the deck, so they stand dark against it."""
+    gy = (LTOP + GY) / 2 - 2                                         # the middle of the glass
+    for y in range(0, GY + 4):
+        for x in range(LCX - LHW - 34, LCX + LHW + 35):
+            if g[y][x] != '.':
+                continue
+            dx = max(0.0, abs(x + 0.5 - LCX) - LHW) / 32           # out from the drum's side
+            dy = abs(y - gy) / 38
+            d = math.hypot(dx, dy) + (speck(x // 3, y // 3, 71) - 0.5) * 0.25
+            if d >= 1:
+                continue
+            p = (1 - d) ** 1.4
+            if bayer(x, y) * 0.8 + speck(x, y, 72) * 0.2 >= p:
+                continue
+            g[y][x] = 'L' if d < 0.28 else 'O' if d < 0.6 else 'Y'
+
+
 def lighthouse(night=False):
     """The lighthouse as on the title, at the hero's scale and seen from above at three
     quarters like the houses: a stone tower tapering up, banded red and white, every course a
-    curve; the gallery's deck and the footing seen from above; a railed gallery, the lit
+    curve; the gallery's deck and the footing seen from above; a railed gallery, the
     lantern, a red dome. 128x256, stood on its door tile: the footing covers seven tiles across
     and three rows back. Light from the top left: the east side is in shade. The shadow on the
-    ground is the engine's (`wall_shadow`). At `night` the windows are lit like the houses' and
-    the lantern burns in the light keys only (L Y O), the ones the engine keeps warm after dark."""
+    ground is the engine's (`wall_shadow`). By day the lantern is out: dark glass catching the
+    sky. At `night` the windows are lit like the houses' and the lantern burns, with a halo
+    round it, in the light keys only (L Y O), the ones the engine keeps warm after dark."""
     g = grid(LW, LH)
     cx = LCX
     # the body: every pixel finds the level it belongs to on the round tower
@@ -411,7 +454,7 @@ def lighthouse(night=False):
                 if int(front) + 3 == y and x % 6 == 0:
                     g[y + 1][x] = '1'                                # corbels
                     g[y + 2][x] = 'K'
-    # the lantern: a glazed drum on the deck, lit; its stone base, then the glass
+    # the lantern: a glazed drum on the deck, out by day and lit at night; its stone base, then the glass
     for y in range(LH):
         for x in range(cx - LHW, cx + LHW + 1):
             top, foot = arc(LTOP, LHW, x), arc(GY, LHW, x)
@@ -423,11 +466,12 @@ def lighthouse(night=False):
             else:
                 along = math.asin(max(-1, min(1, u))) * LHW
                 mull = int(along + 40) % 9 == 0 or y < top + 2 or foot - 10 <= y < foot - 8
-                core = abs(x - cx) < 5 and top + 5 < y < foot - 13
-                if night:                                             # only the keys kept warm
-                    c = 'K' if mull else 'L' if abs(u) < 0.85 else 'Y'
-                else:
-                    c = 'K' if mull else 'W' if core else 'L' if abs(u) < 0.55 else 'Y' if abs(u) < 0.85 else 'y'
+                if mull:
+                    c = 'K'
+                elif night:                                           # only the keys kept warm
+                    c = 'L' if abs(u) < 0.85 else 'Y'
+                else:                                                 # unlit: cold dark glass
+                    c = cold_glass(u, x, y, top, foot - 10)
             g[y][x] = c
     for x in range(cx - LHW - 1, cx + LHW + 2):                     # the drum's outline
         for y in range(LTOP - 10, GY + 10):
@@ -476,6 +520,8 @@ def lighthouse(night=False):
                 if g[ry][x] == '.':
                     g[ry][x] = 'K'
     g = ink(g, 'K')
+    if night:
+        halo(g)
     for x in range(10, LW - 10):                                    # grass at the foot of the footing
         if g[LH - 1][x] == '.' and speck(x, 3, 4) > 0.45:
             g[LH - 1][x] = 'h' if speck(x, 4, 4) > 0.5 else 'G'
@@ -1062,7 +1108,7 @@ def sprites():
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
     out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse()), ('n0', lighthouse(night=True))],
-                                 'The lighthouse, whole, stood on its door tile (128x256); n0 lit at night.')))
+                                 'The lighthouse, whole, stood on its door tile (128x256); the lantern out by day, n0 lit at night with its halo.')))
     out.append((OUT, sprite_text('boathouse', BW, BH, [('base', boathouse())],
                                  "The boathouse, whole, stood on its doors' middle tile (112x144).")))
     out.append((OUT, sprite_text('block', 16, 16, [('base', grid(16, 16))],
