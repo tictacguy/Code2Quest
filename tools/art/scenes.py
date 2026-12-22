@@ -1124,7 +1124,7 @@ def night_of(day_fn, moon, soft=False):
     def make():
         g = day_fn(sky=False)
         if soft:
-            relight(g, dict(NIGHT, E='X', Z='X', X='z', z='z'))
+            relight(g, dict(NIGHT, E='X', Z='X', X='z', z='z', D='2', d='1'))   # far hills slate under the moon, not teal
             bf.sky_night_soft(g, moon, 5, bottom=HZ + 2, where=lambda x, y: g[y][x] == SKY)
         else:
             relight(g, NIGHT)

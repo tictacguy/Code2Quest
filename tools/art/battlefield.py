@@ -270,7 +270,11 @@ def ground():
         things.append((by, lambda g, cx=cx, by=by, sc=sc, seed=seed: (
             shadow(g, cx + 8 * sc, by + 1, 13 * sc, 3.5 * sc), tree(g, cx, by, sc, seed))))
     # a fence going back to the right, smaller as it goes, a rail come loose
-    things.append((96, lambda g: fence(g, [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(6)], 31, broken=2)))
+    def old_fence(g):                                 # what is left of a fence: two short runs and a gap
+        fence(g, [(300, 110), (315, 107), (330, 108)], 31, broken=1, thick=True, sag=1.6)
+        fallen_post(g, 339, 112, 10)
+        fence(g, [(354, 105), (368, 104), (382, 106)], 32, thick=True, sag=2.2)
+    things.append((110, old_fence))
     # a fallen log with mushrooms, on the left, between the planes
     def log(g):
         x0, y0 = 40, 128
@@ -335,11 +339,11 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
             if v <= 0.0:
                 continue
             spot = PN_FINE(wx * 4 + 151, wz * 4)
-            if v < 0.24:                                      # worn grass, yellowing, earth showing in specks
-                if spot < 0.32 + v * 1.4:
-                    worn[(x, y)] = 'Z' if spot < 0.1 + v * 1.2 else 'J' if t < 0.6 else 'j'
+            if v < 0.4:                                       # worn grass, yellowing, earth showing in specks
+                if spot < 0.3 + v * 0.9:
+                    worn[(x, y)] = 'Z' if spot < 0.06 + v * 0.7 else 'J' if t < 0.6 else 'j'
                 continue
-            if v < 0.42 and PN_FINE(wx * 2 + 77, wz * 2) > 0.74 and not calm(x, y):
+            if v < 0.55 and PN_FINE(wx * 2 + 77, wz * 2) > 0.72 and not calm(x, y):
                 continue                                      # an island of grass left standing
             hx = PN_RELIEF(wx + 1, wz) - PN_RELIEF(wx - 1, wz)
             hz = PN_RELIEF(wx, wz + 1) - PN_RELIEF(wx, wz - 1)
@@ -352,8 +356,10 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
     lighter = {'z': 'X', 'X': 'Z', 'Z': 'E', 'E': 'E'}
     for (x, y), c in list(soil.items()):                      # a hollow lit from the top left:
         k = 2 + int(depth(y) * 3)
-        if any((x - i, y - (i + 1) // 2) not in soil for i in range(1, k + 1)):
-            soil[(x, y)] = darker[c]                          # in the shade of its own bank
+        if (x - 1, y) not in soil or (x - 1, y - 1) not in soil:
+            soil[(x, y)] = 'u' if speck(x, y, seed + 4) < 0.55 else 'z'   # the bank's edge, in deep shade
+        elif any((x - i, y - (i + 1) // 2) not in soil for i in range(1, k + 1)):
+            soil[(x, y)] = darker[darker[c]]                  # in the shade of its own bank
         elif any((x + i, y + (i + 1) // 2) not in soil for i in range(1, k)):
             soil[(x, y)] = lighter[c]                         # the far bank, facing the light
     for (x, y), c in worn.items():
@@ -374,16 +380,16 @@ def earth(g, bare, grass_at, seed, y0=HORIZON):
                 if (x, y - k) in soil:
                     g[y - k][x] = grass_at(x, y + 1) if k < hgt - 1 else 'j'
     pts = list(soil)
-    for _ in range(int(len(pts) / 160)):                      # tufts on the earth
+    for _ in range(int(len(pts) / 60)):                       # tufts on the earth
         x, y = r.choice(pts)
-        if calm(x, y) or bare(x, y) > 0.55:
+        if calm(x, y) or bare(x, y) > 0.75:
             continue
         n = 1 + int(depth(y) * 2)
         for k in range(-n, n + 1, 2):
             for hgt in range(1 + int(depth(y) * 3 * (1 - abs(k) / (n + 1))) + 1):
                 if (x + k, y - hgt) in soil:
                     g[y - hgt][x + k] = 'I' if hgt == 0 else 'j' if hgt > 1 else 'h'
-    for _ in range(int(len(pts) / 420)):                      # pebbles, lit on top, a cold shadow
+    for _ in range(int(len(pts) / 170)):                      # pebbles, lit on top, a cold shadow
         x, y = r.choice(pts)
         if calm(x, y) or depth(y) < 0.25:
             continue
@@ -403,10 +409,11 @@ def haze(g, y0=HORIZON, rows=9, keys='D'):
                 g[y][x] = keys[0] if c in 'JjH' else 'j' if c in 'h' else 'J'
 
 
-def fence(g, pts, seed, broken=None):
+def fence(g, pts, seed, broken=None, thick=False, sag=1.0):
     """A field fence along pts, far to near or near to far: posts that lean a little and differ
     in height, rails that sag between them, grass at the foot of each post, and on segment
-    `broken` the upper rail come loose, its far end down in the grass."""
+    `broken` the upper rail come loose, its far end down in the grass. thick: posts two pixels
+    wide at any distance; sag: how far the rails bow."""
     r = random.Random(seed)
     posts = []
     for (fx, fy) in pts:
@@ -419,7 +426,7 @@ def fence(g, pts, seed, broken=None):
             xx = x + round(lean * k / hgt)
             if 0 <= xx < W:
                 g[y - k][xx] = 'U' if k else 'u'
-                if t > 0.3 and xx + 1 < W:
+                if (t > 0.3 or thick) and xx + 1 < W:
                     g[y - k][xx + 1] = 'u'
         if 0 <= x + lean < W:
             g[y - hgt][x + lean] = 'n'
@@ -430,7 +437,7 @@ def fence(g, pts, seed, broken=None):
         posts.append((x, y, hgt, lean))
     for i in range(len(posts) - 1):
         (x0, y0, h0, l0), (x1, y1, h1, l1) = posts[i], posts[i + 1]
-        sag = 0.6 + depth(max(y0, y1)) * 1.6
+        sag_px = (0.6 + depth(max(y0, y1)) * 1.6) * sag
         for rail in (0.35, 0.75):
             a = (x0 + l0 * rail, y0 - h0 * rail)
             b = (x1 + l1 * rail, y1 - h1 * rail)
@@ -441,9 +448,20 @@ def fence(g, pts, seed, broken=None):
             for k in range(n + 1):
                 f = k / n
                 rx = a[0] + (b[0] - a[0]) * f
-                ry = a[1] + (b[1] - a[1]) * f + (0 if loose else sag * math.sin(math.pi * f))
+                ry = a[1] + (b[1] - a[1]) * f + (0 if loose else sag_px * math.sin(math.pi * f))
                 if 0 <= int(rx) < W and 0 <= int(ry) < H:
                     g[int(ry)][int(rx)] = 'n' if rail > 0.5 else 'U'
+
+
+def fallen_post(g, x, y, n=8):
+    """A fence post lying in the grass, lit along its top, a short shadow under it."""
+    shadow(g, x + n / 2 + 1, y + 1, n / 2 + 1, 1.2)
+    for k in range(n):
+        if 0 <= x + k < W:
+            g[y - 1][x + k] = 'n' if k < n - 1 else 'U'
+            g[y][x + k] = 'U' if k else 'u'
+    if 0 <= x + n < W:
+        g[y][x + n] = 'I'
 
 
 def sky_soft(g, seed, bottom=HORIZON, clouds=5, where=None):
