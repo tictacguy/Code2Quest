@@ -71,63 +71,66 @@ def hushmoth(dy, act):
 
 
 # ---------- Peat hound: a low dog of wet peat, roots grown along its flanks, green eyes ----------
+# Seen from the side, facing the party's left: the head hung low under a mossy hump.
 PEAT = ['K', 'u', 'U', 'k']
-ROOT = ['U', 'n']
+FAR = ['K', 'u', 'u', 'U']
+ROOT = ['u', 'U', 'U', 'n']
 
 
 def peat_hound(dy, act):
     hy = dy - (2 if act else 0)                    # the head comes up to bite
 
-    def hind(c):                                   # haunches and hind feet behind the shoulders
-        for s in (-1, 1):
-            c.ellipse(16 + s * 10, 19 + dy, 4, 5, PEAT, bias=-.1)
-            c.poly([(16 + s * 9, 21 + dy), (16 + s * 12.5, 21 + dy), (16 + s * 13, 29), (16 + s * 9.5, 29)],
-                   PEAT, bias=-.2)
+    def far(c):                                    # the far legs, in shade
+        c.poly([(10, 20 + dy), (13, 20 + dy), (12.5, 29), (10, 29)], FAR, bias=-.3)
+        c.poly([(22, 20 + dy), (25, 20 + dy), (25.5, 29), (23, 29)], FAR, bias=-.3)
 
-    def body(c):                                   # a high hump of shoulders, the head hangs below it
-        c.ellipse(16, 17 + dy, 10.5, 5.5, PEAT, bias=.1)
+    def tail(c):
+        taper(c, [(25, 14 + dy), (28.5, 15 + dy), (30.5, 19 + dy)], 2.4, PEAT, 1.0)
 
-    def legs(c):
-        for s in (-1, 1):
-            c.poly([(16 + s * 3.5, 19 + dy), (16 + s * 8, 18 + dy), (16 + s * 7.5, 29), (16 + s * 3.5, 29)],
-                   PEAT, bias=.05)
+    def body(c):
+        c.ellipse(18, 18 + dy, 8.5, 5, PEAT, bias=.05)
+        c.ellipse(14.5, 14 + dy, 6, 4.2, PEAT, bias=.2)          # the hump over the shoulders
 
-    def roots(c):                                  # roots along the flanks, one trailing to the ground
-        for s in (-1, 1):
-            end = [(16 + s * 13.5, 23 + dy), (16 + s * 14.5, 28)] if s < 0 else [(16 + s * 13, 20 + dy)]
-            taper(c, [(16 + s * 6, 13 + dy), (16 + s * 10.5, 14 + dy), (16 + s * 12.5, 17.5 + dy)] + end,
-                  1.4, ROOT, 1.0)
-            taper(c, [(16 + s * 10.5, 14 + dy), (16 + s * 9, 17 + dy), (16 + s * 10, 20 + dy)], 1.0, ROOT, 1.0)
+    def near(c):                                   # the near legs: a planted foreleg, a haunch
+        c.poly([(8, 18 + dy), (12, 18 + dy), (11, 29), (7.5, 29)], PEAT, bias=0)
+        c.ellipse(23, 19 + dy, 4, 4.5, PEAT, bias=.05)
+        c.poly([(21, 21 + dy), (25.5, 21 + dy), (27, 29), (23.5, 29)], PEAT, bias=-.1)
 
-    def ears(c):
-        for s in (-1, 1):
-            c.poly([(16 + s * 2, 12 + hy), (16 + s * 6.5, 6.5 + hy), (16 + s * 6, 13.5 + hy)], PEAT, bias=.1)
+    def ear(c):
+        c.poly([(6, 15 + hy), (7.5, 10 + hy), (10.5, 15 + hy)], ['U', 'k', 'k', 's'], bias=.1)
 
     def head(c):
-        c.ellipse(16, 14.5 + hy, 4.6, 3.8, ['u', 'U', 'U', 'k'], bias=.1)
-        c.ellipse(16, 19 + hy, 2.8, 2.6 + (1 if act else 0), ['u', 'U', 'k', 'k'], bias=.2)
+        c.ellipse(7.5, 17.5 + hy, 3.8, 3.3, ['u', 'U', 'U', 'k'], bias=.15)
+        jaw = 2 if act else 0
+        c.poly([(5, 17 + hy), (1, 18.5 + hy), (1, 20.5 + hy), (5.5, 21.5 + hy)], ['u', 'U', 'k', 'k'], bias=.2)
+        if act:
+            c.poly([(5, 21 + hy), (1.5, 21 + hy + jaw), (2, 22.5 + hy + jaw), (6, 22.5 + hy)], ['u', 'U', 'U', 'k'])
 
-    c = layered(W, H, [hind, body, legs, roots, ears, head])
+    def roots(c):                                  # a few roots, grown into the flank
+        taper(c, [(13, 12 + dy), (15, 15.5 + dy), (14.5, 19 + dy), (16, 22 + dy)], 1.3, ROOT, 1.0)
+        taper(c, [(20, 14 + dy), (21.5, 17 + dy), (20.5, 20 + dy)], 1.1, ROOT, 1.0)
+
+    c = layered(W, H, [far, tail, body, near, roots, head, ear])
     g = c.g
-    for x, y, k in ((9, 12, 'G'), (10, 12, 'h'), (11, 12, 'G'), (21, 12, 'G'), (22, 12, 'h'), (23, 12, 'G')):
+    for x, y, k in ((11, 10, 'G'), (12, 10, 'h'), (13, 9, 'G'), (14, 10, 'h'), (16, 10, 'G'), (17, 10, 'G')):
         if g[y + dy][x] not in '.':                # moss on the hump
             g[y + dy][x] = k
-    stamp(g, 12, 13 + hy, ['KKK', 'hHK'])          # green eyes under a heavy brow
-    stamp(g, 17, 13 + hy, ['KKK', 'KHh'])
-    stamp(g, 15, 18 + hy, ['KK'])                  # the nose
+        elif g[y + dy + 1][x] not in '.':
+            g[y + dy + 1][x] = k
+    stamp(g, 5, 16 + hy, ['KKK', '.Hh'])           # a green eye under a heavy brow
+    stamp(g, 0, 19 + hy, ['KK'])                   # the nose
     if act:
-        stamp(g, 14, 20 + hy, ['WrrrW', 'KrrrK', '.WKW.'])
+        stamp(g, 1, 21 + hy, ['WrrrK', '.WrrK'])
     else:
-        stamp(g, 15, 20 + hy, ['KK'])
-    for x, y in ((16, 22 + hy), (16, 23 + hy), (6, 30), (25, 30), (9, 25 + dy)):    # it drips
+        stamp(g, 1, 21 + hy, ['KKKK'])
+    for x, y in ((2, 22 + hy), (2, 23 + hy), (17, 24 + dy), (17, 26), (25, 30)):    # it drips
         if 0 <= y < H and g[y][x] == '.':
             g[y][x] = 'c' if y % 2 else 'C'
-    for x, y in ((8, 14 + dy), (9, 13 + dy), (24, 14 + dy), (14, 12 + hy)):        # a wet sheen
+    for x, y in ((9, 13 + dy), (11, 12 + dy), (21, 15 + dy)):                       # a wet sheen
         if g[y][x] not in '.K':
             g[y][x] = '3'
-    for s in (-1, 1):                              # claws in the mud
-        for k in range(3):
-            put(g, int(16 + s * (4 + k * 1.5)), 29, '4')
+    for x in (7, 9, 23, 25):                       # claws
+        put(g, x, 29, '4')
     return c
 
 
@@ -194,60 +197,75 @@ def strawjack(dy, act):
 
 
 # ---------- Flintback: a heavy lizard of the hills; the flint plates on its back strike sparks ----------
+# Seen at three quarters, facing the party's left: low and long, legs splayed, a ragged crest
+# of knapped flint along the spine from the neck to the tail.
 HIDE = ['u', 'U', 'y', 'Y']
-FACE = ['y', 'Y', 'Y', 'L']
+FARHIDE = ['K', 'u', 'U', 'y']
 FLINT = ['1', '2', '3', '4']
-# (x offset, top, half width, notch): chunky plates of knapped flint, the middle one the tallest
-PLATES = ((-9.5, 10, 2.3, 1), (9.5, 10.5, 2.3, -1), (-5, 6.5, 2.6, -1), (5, 7, 2.6, 1), (0, 4, 2.8, 1))
+# (x, height, half width): plates along the spine, uneven like a knapped edge
+PLATES = ((9.5, 3, 1.5), (12, 6, 1.8), (14.5, 4, 1.5), (17.5, 7, 2.2), (20.5, 3.5, 1.6), (23, 5, 1.8),
+          (26, 2.5, 1.4))
+
+
+def spine(x):
+    """Where the back is at column x: it rises over the shoulders and drops along the tail."""
+    return 17 - 2.2 * max(0.0, 1 - abs(x - 16) / 10) + max(0.0, x - 24) * .3
 
 
 def flintback(dy, act):
-    hy = dy + (1 if act else 0)                    # the head drops and the jaw opens to strike
+    hy = dy + (1 if act else 0)                    # the head dips and the jaw opens to strike
 
-    def plate(x, top, w, n):
+    def far(c):                                    # the far legs, splayed out behind
+        c.poly([(8, 20 + dy), (11, 20 + dy), (10, 25 + dy), (7, 25.5 + dy)], FARHIDE, bias=-.2)
+        c.poly([(21, 20 + dy), (24, 20 + dy), (26, 24.5 + dy), (23, 25 + dy)], FARHIDE, bias=-.2)
+
+    def plate(x, h, w):
         def draw(c):
-            cx = 16 + x
-            c.poly([(cx - w, 15 + dy), (cx - w * .9, top + 3 + dy), (cx - w * .3, top + dy),
-                    (cx + n * .5, top + 1.5 + dy), (cx + w * .5, top + .5 + dy), (cx + w, top + 4 + dy),
-                    (cx + w, 15 + dy)], FLINT, bias=.1)
+            base = spine(x) + dy + 1
+            c.poly([(x - w, base), (x - w * .7, base - h * .7), (x - .2, base - h), (x + w * .5, base - h * .8),
+                    (x + w, base - h * .3), (x + w, base)], FLINT, bias=.15)
         return draw
 
-    def legs(c):
-        for s in (-1, 1):
-            c.poly([(16 + s * 7, 17 + dy), (16 + s * 13, 16.5 + dy), (16 + s * 14.5, 22 + dy),
-                    (16 + s * 13.5, 28), (16 + s * 10, 28), (16 + s * 10, 22 + dy)], HIDE, bias=-.1)
+    def tail(c):
+        taper(c, [(23, 20 + dy), (27, 21 + dy), (30, 23.5 + dy), (30.5, 27 + dy)], 3.2, HIDE, 1.0)
 
     def body(c):
-        c.ellipse(16, 17.5 + dy, 10, 4.5, HIDE, bias=0)
+        c.ellipse(16.5, 20 + dy, 9, 4, HIDE, bias=.05)
+
+    def near(c):                                   # the near legs, elbows out, claws in the dirt
+        c.poly([(9, 21 + dy), (12.5, 21 + dy), (12, 25 + dy), (13.5, 28), (8.5, 28), (9.5, 25 + dy)],
+               HIDE, bias=0)
+        c.poly([(19.5, 21 + dy), (23.5, 21 + dy), (24, 25 + dy), (25, 28), (20, 28), (20.5, 25 + dy)],
+               HIDE, bias=0)
 
     def head(c):
-        c.poly([(10, 21 + hy), (12, 17.5 + hy), (20, 17.5 + hy), (22, 21 + hy), (20.5, 25.5 + hy),
-                (11.5, 25.5 + hy)], FACE, bias=.15)
+        c.poly([(10, 17.5 + hy), (6, 17 + hy), (2.5, 18.5 + hy), (1, 20.5 + hy), (2.5, 22 + hy),
+                (7, 22.5 + hy), (10.5, 22 + hy)], HIDE, bias=.25)
+        if act:
+            c.poly([(2.5, 22 + hy), (7, 22.5 + hy), (8, 24.5 + hy), (3, 24 + hy)], HIDE, bias=0)
 
-    c = layered(W, H, [plate(*p) for p in PLATES] + [legs, body, head])
+    c = layered(W, H, [far, tail] + [plate(*p) for p in PLATES] + [body, near, head])
     g = c.g
-    for x, top, w, n in PLATES:                    # a pale facet on each flint plate
-        cx, ty = int(16 + x - w * .3), int(top) + 2 + dy
-        for j in range(3):
-            if g[ty + j][cx + j // 2] not in '.K':
-                g[ty + j][cx + j // 2] = '5'
-    stamp(g, 11, 18 + hy, ['UU...', 'KKKU', '.KoK'])     # ember eyes deep under a heavy brow
-    stamp(g, 17, 18 + hy, ['...UU', '.UKKK', '.KoK.'])
-    stamp(g, 14, 22 + hy, ['K..K'])                # nostrils
+    for x, h, w in PLATES:                         # a pale facet on each flint plate
+        top = int(spine(x) + dy + 1 - h) + 1
+        for j in range(max(1, int(h) - 2)):
+            if g[top + j][int(x) - 1] not in '.K':
+                g[top + j][int(x) - 1] = '5'
+    for x in range(8, 24, 3):                      # pale scales along the belly
+        if g[22 + dy][x] not in '.K':
+            g[22 + dy][x] = 'Y'
+    stamp(g, 5, 18 + hy, ['UKK', 'KoK'])           # an ember eye under a heavy brow
+    put(g, 2, 19 + hy, 'K')                        # the nostril
     if act:
-        stamp(g, 12, 24 + hy, ['KKKKKKKK', 'KWrrrrWK', '.KKKKKK.'])
+        stamp(g, 2, 22 + hy, ['WKWKW', 'rrrrK'])
     else:
-        stamp(g, 12, 24 + hy, ['WKKKKKKW'])
-    for x in (8, 11, 21, 24):                      # scales along the flank
-        if g[19 + dy][x] not in '.K':
-            g[19 + dy][x] = 'u'
-    for s in (-1, 1):                              # claws
-        for k in range(3):
-            put(g, int(16 + s * (10.5 + k * 1.3)), 28, '4')
-    sparks = (((11, 6), 'L'), ((21, 6), 'O'), ((16, 2), 'L')) if not act else \
-        (((11, 5), 'L'), ((21, 5), 'O'), ((10, 3), 'o'), ((22, 3), 'L'), ((5, 8), 'O'), ((27, 8), 'L'),
-         ((14, 2), 'O'), ((18, 2), 'L'), ((13, 4), 'W'), ((19, 4), 'W'))
-    for (x, y), k in sparks:                       # sparks struck between the plates
+        stamp(g, 3, 21 + hy, ['KKKKK'])
+    for x in (9, 11, 13, 20, 22, 24):              # claws
+        put(g, x, 28, '4')
+    sparks = (((14, 7), 'L'), ((21, 8), 'O'), ((17, 6), 'W')) if not act else \
+        (((13, 6), 'L'), ((15, 5), 'W'), ((17, 3), 'O'), ((20, 5), 'L'), ((22, 7), 'W'), ((11, 8), 'O'),
+         ((24, 9), 'L'), ((19, 3), 'o'))
+    for (x, y), k in sparks:                       # sparks struck off the crest
         yy = y + (dy if not act else 0)
         if 2 <= yy < H and g[yy][x] == '.':
             g[yy][x] = k
@@ -285,10 +303,8 @@ def cliffkite(dy, act):
     def body(c):
         c.ellipse(16, 16 + dy, 4.2, 5.5, CHEST, bias=.05)
 
-    def head(c):
-        c.ellipse(16, 9 + dy, 3.6, 3.2, ['k', 's', 's', 'S'], bias=.05)
 
-    c = layered(W, H, [tail, wings, legs, body, head])
+    c = layered(W, H, [tail, wings, legs, body])
     g = c.g
     for s in (-1, 1):                              # dark fingers on the wing tips and a pale bar
         for x, y in ((15, 4), (15, 5), (14, 7), (14, 8), (13, 10), (13, 11)):
@@ -302,9 +318,12 @@ def cliffkite(dy, act):
     for x, y in ((14, 14), (17, 15), (15, 17), (18, 18), (13, 18)):      # streaks on the chest
         if g[y + dy][x] not in '.K':
             g[y + dy][x] = 'r'
-    stamp(g, 13, 8 + dy, ['KKK', '.LK'])           # fierce gold eyes under a dark brow
-    stamp(g, 17, 8 + dy, ['KKK', 'KL.'])
-    stamp(g, 15, 10 + dy, ['YY', 'yY', '.y'] if not act else ['YY', 'rr', 'yY', '.y'])   # a hooked beak
+    # the head, turned to the party's left: a rust crown, a dark brow over a gold eye, a pale
+    # cheek, and a hooked beak, gold at the base and dark at the tip
+    head = ['....KKKKK...', '...KkRkRkK..', '..KKKKKkskK.', '.KYKLKrsSsK.', 'KYYYYKsSSsK.']
+    head += (['KuYYKsSSSkK.', 'Ku.KKsSSkK..', '.K..KksskK..'] if not act else
+             ['KKKKKsSSSkK.', 'KrrrKsSSkK..', '.KyyKksskK..'])
+    stamp(g, 10, 4 + dy, head)
     for s in (-1, 1):                              # talons
         ty = 23 + dy + (2 if act else 0)
         stamp(g, 12 if s < 0 else 17, ty, ['4K4'])
