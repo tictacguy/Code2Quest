@@ -42,31 +42,26 @@ def world(x, y):
 
 def back():
     g = grid(W, H)
-    r = random.Random(3)
-    for y in range(HORIZON + 2):
-        for x in range(W):
-            g[y][x] = ramp_pick(1 - y / 40, x, y, [0.25, 0.6], 'CcB', 0.1)
-    # clouds: soft, lit from the top left
-    for (cx, cy, cw) in ((60, 9, 58), (205, 5, 44), (310, 13, 76), (380, 4, 30)):
-        for y in range(cy - 6, cy + 5):
-            for x in range(cx - cw // 2, cx + cw // 2):
-                d = ((x - cx) / (cw / 2)) ** 2 + ((y - cy) / 5) ** 2 + math.sin(x * 0.4 + cy) * 0.15
-                if d < 1 and 0 <= y < H and 0 <= x < W:
-                    g[y][x] = 'W' if y < cy - 1 or (d < 0.3 and y < cy + 1) else '5'
+    sky_soft(g, 3, bottom=HORIZON + 2)
+    return far_planes(g)
+
+
+def far_planes(g):
+    """Everything beyond the meadow but the sky: mountains, the sea, the hills, a far wood."""
     # far mountains, almost lost in the haze: lit faces to the left, shaded to the right
     peaks = [(-10, 26, 50), (40, 32, 40), (96, 22, 60), (170, 30, 46), (236, 20, 70), (318, 28, 52), (380, 24, 44)]
     rough = PNoise(W * 2, 8, 5)
     for x in range(W):
         best, face = 99, 0
         for (px, py, hw) in peaks:
-            yt = py + abs(x - px) * (26 / hw) + (rough(x, 0) - 0.5) * 3
+            yt = py + abs(x - px) * (26 / hw) + (rough(x, 0) - 0.5) * 5 + (rough(x * 3, 7) - 0.5) * 2.5
             if yt < best:
                 best, face = yt, (1 if x > px else -1)
         for y in range(int(best), 50):
             if face < 0:
                 g[y][x] = '5' if y < best + 1.5 or (y < best + 5 and speck(x, y, 12) < 0.3) else 'C'
             else:
-                g[y][x] = '4' if y < best + 1 or (y < best + 4 and speck(x, y, 13) < 0.25) else 'C'
+                g[y][x] = '4' if y < best + 1 or (y < best + 4 and speck(x, y, 13) < 0.25) else '4' if speck(x, y, 16) < 0.22 else 'C'
     # the sea, far off on the right, with glints
     for y in range(44, 52):
         for x in range(214 - (y - 44) * 3, 300 + (y - 44) * 3):
@@ -113,6 +108,7 @@ def clearing(x, y):
     v = 1 - d + n * 0.9
     # a path: from the bottom left, through the clearing, out towards the far right
     px = ex - 70 + (wz - ez) * -1.4 if wz > ez else ex + (ez - wz) * 2.2
+    px += math.sin(wz * 0.09) * 6 + math.sin(wz * 0.23 + 1) * 2       # the path wanders
     p = 1 - abs(wx - px) / (6 + n * 4) + n * 0.4
     return max(v, p * 0.7)
 
@@ -229,33 +225,12 @@ def puffs(g, blobs, seed, dark=0.0, keys='JjIil', outline=None, fruit=0):
 def ground():
     g = back()
     r = random.Random(11)
-    # the meadow and the bare earth
+    # the meadow, then the bare earth in relief over it
     for y in range(HORIZON, H):
         for x in range(W):
-            v = clearing(x, y)
-            grass = grass_key(x, y)
-            if v > 0.14:
-                g[y][x] = soil_key(x, y, v)
-            elif v > 0.0:
-                g[y][x] = grass if bayer(x, y) > v / 0.14 else ('Z' if grass in 'Jj' else 'X')
-            else:
-                g[y][x] = grass
-    # stones, footprints and tufts on the earth
-    for _ in range(260):
-        x, y = r.randrange(W), r.randrange(HORIZON + 10, H)
-        v = clearing(x, y)
-        t = depth(y)
-        if v > 0.25:
-            if r.random() < 0.25 and t > 0.25:
-                put(g, x, y, ['ZXz'] if r.random() < 0.5 else ['XZ', '.z'])   # a little pebble
-            elif r.random() < 0.15 and t > 0.3:                              # a footprint, pointing up
-                for (dx, dy) in ((0, 0), (1, 0), (0, 1), (1, 1), (0, 2)):
-                    if y + dy < H and x + dx < W:
-                        g[y + dy][x + dx] = 'z'
-            elif r.random() < 0.3:                                           # grass coming in
-                for dx in range(-1, 2):
-                    if 0 <= x + dx < W:
-                        g[y][x + dx] = 'I' if dx else 'j'
+            g[y][x] = grass_key(x, y)
+    haze(g)
+    earth(g, clearing, grass_key, 11)
     # grass tufts: blades, bigger and darker near the viewer
     for _ in range(1800):
         x, y = r.randrange(W), r.randrange(HORIZON + 2, H)
@@ -274,8 +249,8 @@ def ground():
                     g[yy][xx] = dark
         if t > 0.5 and r.random() < 0.25:
             g[y - int(t * 3)][x] = 'j' if dark in 'iI' else 'J'   # the sunlit tip
-    # flowers in clusters, away from where the units stand
-    for _ in range(46):
+    # flowers in clusters, away from where the units stand: a meadow in flower
+    for _ in range(110):
         cx, cy = r.randrange(W), r.randrange(HORIZON + 6, H)
         if 150 < cy < 200 and 80 < cx < 280 or clearing(cx, cy) > -0.1:
             continue
@@ -294,28 +269,8 @@ def ground():
     for (cx, by, sc, seed) in ((26, 84, 1.0, 1), (54, 78, 0.8, 2), (334, 82, 1.0, 3), (362, 88, 1.15, 4), (300, 72, 0.7, 5)):
         things.append((by, lambda g, cx=cx, by=by, sc=sc, seed=seed: (
             shadow(g, cx + 8 * sc, by + 1, 13 * sc, 3.5 * sc), tree(g, cx, by, sc, seed))))
-    # a fence going back to the right, smaller as it goes
-    def fence(g):
-        pts = [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(6)]
-        for i, (fx, fy) in enumerate(pts):
-            t = depth(fy)
-            hgt = int(4 + t * 10)
-            x, y = int(fx), int(fy)
-            shadow(g, x + 3, y + 1, 3 + t * 3, 1.2)
-            for k in range(hgt):
-                g[y - k][x] = 'U' if k else 'u'
-                if t > 0.3:
-                    g[y - k][x + 1] = 'u'
-            g[y - hgt][x] = 'n'
-            if i + 1 < len(pts):
-                nx, ny = pts[i + 1]
-                for frac in range(0, 20):
-                    rx = int(fx + (nx - fx) * frac / 20)
-                    for rail in (0.35, 0.75):
-                        ry = int(fy - hgt * rail + (ny - fy) * frac / 20 + (hgt - int(4 + depth(ny) * 10)) * rail * frac / 20)
-                        if 0 <= rx < W:
-                            g[ry][rx] = 'n' if rail > 0.5 else 'U'
-    things.append((96, fence))
+    # a fence going back to the right, smaller as it goes, a rail come loose
+    things.append((96, lambda g: fence(g, [(250 + i * 15 - i * i * 0.6, 96 - i * 4.2) for i in range(6)], 31, broken=2)))
     # a fallen log with mushrooms, on the left, between the planes
     def log(g):
         x0, y0 = 40, 128
@@ -348,6 +303,241 @@ def ground():
     for _, draw in sorted(things, key=lambda t: t[0]):
         draw(g)
     return g
+
+
+# ---------- the Vale's fields in depth: earth with relief, haze, crooked fences, skies ----------
+
+PN_FINE = fbm(1024, 54, ((8, .5), (4, .3), (2, .2)))
+PN_RELIEF = fbm(1024, 55, ((18, .55), (9, .3), (4, .15)))
+UNITS = ((100, 92, 284, 142), (80, 160, 304, 205))   # where enemies and the party stand: kept calm
+
+
+def calm(x, y):
+    return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in UNITS)
+
+
+def earth(g, bare, grass_at, seed, y0=HORIZON):
+    """Bare ground where bare(x, y) > 0, drawn as trodden earth with relief: the surface lit from
+    the top left, darker in its hollows, a frayed edge where the grass grows in, the turf's dark
+    lip along the far side, tufts and a few grass islands inside, pebbles away from the units.
+    grass_at(x, y) gives the meadow's own colour, for the islands and the frayed edge."""
+    r = random.Random(seed)
+    soil, worn = {}, {}
+    for y in range(y0, H):
+        t = depth(y)
+        for x in range(W):
+            v = bare(x, y)
+            if v < -0.2:
+                continue
+            wx, wz = world(x, y)
+            fine = PN_FINE(wx * 3, wz * 3)
+            v += (fine - 0.5) * 0.18 + (PN_FINE(wx * 0.7 + 300, wz * 0.7) - 0.5) * 0.5
+            if v <= 0.0:
+                continue
+            spot = PN_FINE(wx * 4 + 151, wz * 4)
+            if v < 0.24:                                      # worn grass, yellowing, earth showing in specks
+                if spot < 0.32 + v * 1.4:
+                    worn[(x, y)] = 'Z' if spot < 0.1 + v * 1.2 else 'J' if t < 0.6 else 'j'
+                continue
+            if v < 0.42 and PN_FINE(wx * 2 + 77, wz * 2) > 0.74 and not calm(x, y):
+                continue                                      # an island of grass left standing
+            hx = PN_RELIEF(wx + 1, wz) - PN_RELIEF(wx - 1, wz)
+            hz = PN_RELIEF(wx, wz + 1) - PN_RELIEF(wx, wz - 1)
+            bank = bare(x, min(H - 1, y + 3)) - bare(x, max(y0, y - 3))
+            lit = 0.52 + (hx * 0.6 + hz * 0.6) * 3.5 + (PN_SOIL(wx, wz) - 0.5) * 0.3 + (0.1 if t < 0.2 else 0)
+            lit += max(-0.2, min(0.2, bank * 1.6))            # a shallow bowl: the far bank lit, the near one not
+            lit += 0.08 if v < 0.15 else 0                    # the worn rim catches the light
+            soil[(x, y)] = ramp_pick(lit, x, y, [0.3, 0.6, 0.86], 'zXZE', 0.05)
+    darker = {'E': 'Z', 'Z': 'X', 'X': 'z', 'z': 'z'}
+    lighter = {'z': 'X', 'X': 'Z', 'Z': 'E', 'E': 'E'}
+    for (x, y), c in list(soil.items()):                      # a hollow lit from the top left:
+        k = 2 + int(depth(y) * 3)
+        if any((x - i, y - (i + 1) // 2) not in soil for i in range(1, k + 1)):
+            soil[(x, y)] = darker[c]                          # in the shade of its own bank
+        elif any((x + i, y + (i + 1) // 2) not in soil for i in range(1, k)):
+            soil[(x, y)] = lighter[c]                         # the far bank, facing the light
+    for (x, y), c in worn.items():
+        g[y][x] = c
+    for (x, y), c in soil.items():
+        g[y][x] = c
+    for (x, y) in soil:
+        if (x, y - 1) not in soil and y - 1 >= y0:
+            if speck(x, y, seed + 3) < 0.6:
+                g[y][x] = 'z'                                 # the turf's shadow on the far side
+            if (x, y + 1) in soil and depth(y) > 0.3:
+                g[y + 1][x] = 'z' if speck(x, y, seed) < 0.5 else g[y + 1][x]
+            above = g[y - 1][x]
+            g[y - 1][x] = {'J': 'j', 'j': 'I', 'H': 'j', 'h': 'I'}.get(above, above)
+        elif (x, y + 1) not in soil and y + 1 < H and speck(x, y, seed + 1) < 0.55:
+            hgt = 1 + int(speck(x, y, seed + 2) * (1 + depth(y) * 3))
+            for k in range(hgt):                              # blades leaning in over the near edge
+                if (x, y - k) in soil:
+                    g[y - k][x] = grass_at(x, y + 1) if k < hgt - 1 else 'j'
+    pts = list(soil)
+    for _ in range(int(len(pts) / 160)):                      # tufts on the earth
+        x, y = r.choice(pts)
+        if calm(x, y) or bare(x, y) > 0.55:
+            continue
+        n = 1 + int(depth(y) * 2)
+        for k in range(-n, n + 1, 2):
+            for hgt in range(1 + int(depth(y) * 3 * (1 - abs(k) / (n + 1))) + 1):
+                if (x + k, y - hgt) in soil:
+                    g[y - hgt][x + k] = 'I' if hgt == 0 else 'j' if hgt > 1 else 'h'
+    for _ in range(int(len(pts) / 420)):                      # pebbles, lit on top, a cold shadow
+        x, y = r.choice(pts)
+        if calm(x, y) or depth(y) < 0.25:
+            continue
+        rows = ['.4.', '432', '.2m'] if depth(y) < 0.55 else ['.44.', '4532', '3221', '.mm.']
+        shadow(g, x + len(rows[0]), y + 1, len(rows[0]) * 0.8, 1.2)
+        put(g, x, y - len(rows) + 1, rows)
+    return soil
+
+
+def haze(g, y0=HORIZON, rows=9, keys='D'):
+    """The far meadow paler and cooler towards the horizon: a thinning dither of haze."""
+    for y in range(y0, min(H, y0 + rows)):
+        a = 1 - (y - y0) / rows
+        for x in range(W):
+            c = g[y][x]
+            if c in 'JjhIiHg' and bayer(x, y) < a * 0.55:
+                g[y][x] = keys[0] if c in 'JjH' else 'j' if c in 'h' else 'J'
+
+
+def fence(g, pts, seed, broken=None):
+    """A field fence along pts, far to near or near to far: posts that lean a little and differ
+    in height, rails that sag between them, grass at the foot of each post, and on segment
+    `broken` the upper rail come loose, its far end down in the grass."""
+    r = random.Random(seed)
+    posts = []
+    for (fx, fy) in pts:
+        t = depth(fy)
+        hgt = max(3, int(4 + t * 10) + r.randint(-1, 1))
+        lean = r.choice((-1, 0, 0, 1))
+        x, y = int(fx), int(fy)
+        shadow(g, x + 3, y + 1, 3 + t * 3, 1.2)
+        for k in range(hgt):
+            xx = x + round(lean * k / hgt)
+            if 0 <= xx < W:
+                g[y - k][xx] = 'U' if k else 'u'
+                if t > 0.3 and xx + 1 < W:
+                    g[y - k][xx + 1] = 'u'
+        if 0 <= x + lean < W:
+            g[y - hgt][x + lean] = 'n'
+        for dx in (-1, 1, 2):                                 # grass at its foot
+            for k in range(1 + int(t * 2)):
+                if 0 <= x + dx < W and speck(x + dx, y, seed) < 0.8:
+                    g[y - k][x + dx] = 'I' if k == 0 else 'j'
+        posts.append((x, y, hgt, lean))
+    for i in range(len(posts) - 1):
+        (x0, y0, h0, l0), (x1, y1, h1, l1) = posts[i], posts[i + 1]
+        sag = 0.6 + depth(max(y0, y1)) * 1.6
+        for rail in (0.35, 0.75):
+            a = (x0 + l0 * rail, y0 - h0 * rail)
+            b = (x1 + l1 * rail, y1 - h1 * rail)
+            loose = broken == i and rail > 0.5
+            if loose:
+                b = (x0 + (x1 - x0) * 0.85, y0 + (y1 - y0) * 0.85)   # come down to the grass
+            n = max(2, int(abs(b[0] - a[0]) + abs(b[1] - a[1])) * 2)
+            for k in range(n + 1):
+                f = k / n
+                rx = a[0] + (b[0] - a[0]) * f
+                ry = a[1] + (b[1] - a[1]) * f + (0 if loose else sag * math.sin(math.pi * f))
+                if 0 <= int(rx) < W and 0 <= int(ry) < H:
+                    g[int(ry)][int(rx)] = 'n' if rail > 0.5 else 'U'
+
+
+def sky_soft(g, seed, bottom=HORIZON, clouds=5, where=None):
+    """A day sky with no bands: deep blue at the top easing to pale near the land, the
+    steps dithered wide, and cumulus clouds of several puffs, lit from the top left, their
+    undersides flat and cool. Paints the pixels where(x, y) allows (all of them by default)."""
+    mask = {(x, y) for y in range(bottom) for x in range(W) if where is None or where(x, y)}
+    ok = lambda x, y: (x, y) in mask
+    for y in range(bottom):
+        for x in range(W):
+            if ok(x, y):
+                v = y / (bottom * 0.85) + (bayer(x, y) - 0.5) * 0.22 + (speck(x // 6, y // 3, seed) - 0.5) * 0.04
+                g[y][x] = 'B' if v < 0.24 else 'c' if v < 0.84 else 'C'
+    r = random.Random(seed)
+    for i in range(clouds):
+        cx, base, wdt = r.randrange(10, W - 10), r.randrange(10, 30), r.randrange(26, 70)
+        cloud(g, cx, base, wdt, seed * 7 + i, ok)
+
+
+def cloud(g, cx, base, wdt, seed, ok):
+    r = random.Random(seed)
+    n = max(3, wdt // 9)
+    blobs = []
+    for i in range(n):
+        f = (i + 0.5) / n
+        rad = 3 + 6 * math.sin(math.pi * f) * r.uniform(0.7, 1.1)
+        blobs.append((cx - wdt / 2 + wdt * f + r.uniform(-2, 2), base - rad * 0.55, rad))
+    for y in range(int(base - 14), int(base) + 1):
+        for x in range(int(cx - wdt / 2 - 8), int(cx + wdt / 2 + 8)):
+            if not (0 <= x < W and 0 <= y < H) or not ok(x, y):
+                continue
+            best = None
+            for (bx, by, rad) in blobs:
+                d = math.hypot(x - bx, (y - by) * 1.2) / rad
+                if d < 1 and (best is None or d < best[0]):
+                    best = (d, (x - bx) / rad, (y - by) / rad)
+            if not best:
+                continue
+            d, nx, ny = best
+            v = -nx * 0.45 - ny * 0.85 + (bayer(x, y) - 0.5) * 0.3
+            c = 'W' if v > 0.15 else '5' if v > -0.35 else 'C'
+            if y >= base - 1:
+                c = 'C' if bayer(x, y) < 0.6 else '5'
+            g[y][x] = c
+
+
+def sky_night_soft(g, moon, seed, bottom=HORIZON, where=None):
+    """A night sky: black easing to deep blue over the hills, stars of three sizes, thicker up
+    high, a crescent moon with a faint halo."""
+    mask = {(x, y) for y in range(bottom) for x in range(W) if where is None or where(x, y)}
+    ok = lambda x, y: (x, y) in mask
+    for y in range(bottom):
+        for x in range(W):
+            if ok(x, y):
+                v = y / (bottom * 0.9) + (bayer(x, y) - 0.5) * 0.24
+                g[y][x] = 'K' if v < 0.3 else 'b' if v < 0.75 else 'B'
+    r = random.Random(seed)
+    mx, my = moon
+    for _ in range(190):
+        x, y = r.randrange(W), int(r.random() ** 1.6 * (bottom - 8))
+        if not ok(x, y) or g[y][x] not in 'Kb' or math.hypot(x - mx, y - my) < 14:
+            continue
+        k = r.random()
+        g[y][x] = 'W' if k < 0.12 else '4' if k < 0.5 else '3'
+        if k < 0.04:                                          # a bright one, with a small cross
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if 0 <= x + dx < W and 0 <= y + dy < H and g[y + dy][x + dx] in 'Kb':
+                    g[y + dy][x + dx] = '3'
+    for y in range(my - 14, my + 15):
+        for x in range(mx - 14, mx + 15):
+            if not (0 <= x < W and 0 <= y < H) or not ok(x, y):
+                continue
+            d = math.hypot(x - mx, y - my)
+            cut = math.hypot(x - mx - 3, y - my + 2)
+            if d < 6 and cut > 5:
+                g[y][x] = 'W' if d < 4.6 else '5'
+            elif d < 6:
+                g[y][x] = 'b'
+            elif d < 13 and bayer(x, y) < (13 - d) / 16 and g[y][x] in 'Kb':
+                g[y][x] = 'B' if d < 9 else 'b'
+
+
+def fireflies(g, pts):
+    """Fireflies over the grass at night: a lemon point with a soft green glow round it."""
+    for (x, y) in pts:
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                d = abs(dx) + abs(dy)
+                if 0 <= x + dx < W and 0 <= y + dy < H and 0 < d <= 3:
+                    if d == 1:
+                        g[y + dy][x + dx] = 'H'
+                    elif bayer(x + dx, y + dy) < 0.5:
+                        g[y + dy][x + dx] = 'h'
+        g[y][x] = 'L'
 
 
 # ---------- front: dark, big, cut by the edges ----------
