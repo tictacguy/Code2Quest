@@ -5,10 +5,10 @@
 # sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C at the
 # keep's landing. Far out stands the islet of the drowned shrine.
 #
-# A stand-in, drawn with the tiles there are today: Thornwick's buildings stand in for the stilt
-# houses, the shops and the keep (the Warmwell's front for the keep's hall), until the town's
-# own tiles come (ART-2); a rune stone stands in for the shrine's altar until the shrine has its
-# room. The grid and the lake's levels at the end come from a generator: edit the shape there,
+# The houses out on the water stand on piles: each stair comes down onto a landing of the
+# boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
+# The keep's gate leads into its hall; the shrine's door stands in for its room until the room
+# comes. The grid and the lake's levels at the end come from a generator: edit the shape there,
 # not cell by cell.
 #
 # The lake (see data/npcs/reedholm.toml, Tobb): the lake stands at the flood mark. Opening A
@@ -25,48 +25,48 @@ exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 
 grid = '''
 ................s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-...........Y.....;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.......XXX..Y.....s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.......XhX.........;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
-..-----.-...Y.......s~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
-..---------.........s====~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
-......--------.....s~b~~~~~~~~~~~~~~~~~~~~~~~s............;~~~~~
-.......;;..-----.;;oB~XXX~~~~~~~~~~~~~~~~~~~~s............s~~~~~
-......ooo.....--=oooB~XhX~~~~~~~~~~~~~~~~~~~~;..XXXXXXXXXXX;~~~~
-...;oooooo..;ooo==o..s=====~~~~~~~~~~~~~~~~~~s..XXXXXXXXXXXs~~~~
-....oooooooooooo;--...s~XXX~~~~~~~~~~~~~~~~~~s..XXXXXXXXXXXs~~~~
-....ooooooooo;.;..---..sXpX~~~~~~~~~~~~~~~~~~s..XXXXXKXXXXXY;~~~
-..Y..oooooo;..XXXXXXXL...-s~~~~~~~~~~d========.......-......s~~~
-.....oooooo;..XXXXXXX-...r.s~~~~~~~~~H~~~~~~~~~...L.....L..s~~~~
-.......oooo...XXXPXXX-.....--========d~~~~~~~~Zs..........f~~~~~
-.........oo;.....-:::-...----~~~~~~~~~~~~~~~~~~~s........s~~~~~~
-.........oo....::::::::q----k~~~~~~~~~~~~~~~~~~~~sss;s;;;~~~~~~~
-.n.......ooo;.::::::::::--...s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..,....Y..oo..::::::::::-.....;S~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..........oo.:::::::::::.......s====~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..XXXXX...oo.::::::::::.XXXXXXX.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..XXlXX...oo..:::::::::.XXXXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....-.....oooq.::::::::-XXXFXXX...;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..........;oo;..::::..------.......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....XXXXX.oo.....--.....----....w..s~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.....XXcXX;oo.....--........--XXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
-.......-...ooo....--....Y....-XXCXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
-...........ooo...--..........----;...s~~~~~~~~~~~~~~~~~~ss~~~~~~
-......n.;oooooo..--..;;;;;;;;---=ooooA~~~~~~~~~~~~~~~~~;ssQ~~~~~
-........;ooooooo.--.;ooooooooooooooooA~~~~~~~~~~~~~~~~sQsRss~~~~
-...Y,....oooooooHHHooooooooooooo;.....;~b~~~~~~~~~~~~~;ssss~~~~~
-........;ooooo.oHH=oXXXXX;;..;.;....Y..s~~~~~~~~~~~~~~~ssQ~~~~~~
-.........;.oo;.-----XXtXX........Y......s~~~~~~~~~~~~~~~~~~~~~~~
-..XXXXXXXXX...---.-----.......f....b.....s~~~~~~~~~~~~~~~~~~~~~~
-..XXXXXXXXX..---....----.............Y....XXXXXXX~~~~~~~~~~~~~~~
-..XXXXXXXXX.---......-------........Y.YY..XXXXXXX~~~~~~~~~~~~~~~
-..XXXXTXXXX---.........------------.......XXXXXXX~~~~~~~~~~~~~~~
-......-.-----.....Y.......XXXXX-----------XXXOXXX~~~~~~~~~~~~~~~
-...rk..----f.........Y....XXlXX....-----------..s~~~~~~~~~~~~~~~
-......---......n............-.............----...===~~~~~~~~~~~~
-....----..XXX...Y.n...................nY..........s~~~~~~~~~~~~~
-...----...XpX..Y......,.....................,......s~~~~~~~~~~~~
-..---...Y..-....n.....Y....n.Y......Y...Y........Y..s~~~~~~~~~~~
+.................;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....Y.XXX........s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9b~~~~~~~~~~~
+.......XhX.....Y...;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
+..-----.-...........s~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
+..---------......Y..sxmME~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
+......--------.....s~b~~~~~~~%%%%%~~~~~~~~~~~s............;~~~~~
+.......;;..-----.;;oB~~~%%%~~%%J%%~~~~~~~~~~~s.XXXWDWDWXXXs~~~~~
+......ooo.....--=oooB~~~%G%~~~~g~~~~~~~~~~~~~;.X7X:::::X8X.;~~~~
+...;oooooo..;ooo==o..s~~~g~~~~~d~~~%%%~~~~~~~s.N:::::::::N.s~~~~
+....oooooooooooo;--...sxm5mM4~~V~~~%I%~~~~~~~s.XXX:XXX:XXX.s~~~~
+....ooooooooo;.;..---..ss~~~1mM5M6Mmi~~~~~~~~;.X8XWXKXWX7X.Ys~~~
+....;oooooo...XXXXXXXL...ss~~~~~~Ub~~3mMmMmMmx::::::::::::..s~~~
+.....oooooo...XXXXXXX-...r.s~~~~~~~~~V~~~~~~~~~:::L:::::L:.s~~~~
+.......oooo...XXXPXXX-.....--xmMmMmMm2~~~~~~~~Z:::::::::::f~~~~~
+.Y.....;.oo......-:::-...----~~~~~~~~~~~~~~~~~~~s........s~~~~~~
+........;oo....::::::::q----k~~~~~~~~~~~~~~~~~~~~s;s;;;s;~~~~~~~
+...n....;ooo..::::::::::--...s~~~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+......Y..;oo..::::::::::-..,..sS~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+..........oo.:::::::::::.......sxmME~~~~~~~~~~~~~~~~~~~0~~~~~~~~
+..XXXXX..;oo.::::::::::.XXXXXXX.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXlXX...oo..:::::::::.XXXXXXX..;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+....-....;oooq.::::::::-XXXFXXX...s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..........;oo...::::..------.......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....XXXXX;oo;....--.....----....w..s~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....XXcXX.oo.....--.YY.....--XXXXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
+.......-...ooo....--......Y..-XXCXX..s~~~~~~~~~~~~~~~~~~~~~~~~~~
+.....Y....;ooo...--..........----....s~~~~~~~~~~~~~~~~~~~~~~~~~~
+..YY....;oooooo..--..;;;;;;;;---=ooooA~~~~~~~~~~~~~~~~~~~~~~~~~~
+......Y.;ooooooo.--;.ooooooooooooooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
+.........oooooooHHHooooooooooooo;;;.;.s~b~~~~~~~~~~~~~~~%R%~~~~~
+......Y..ooooo.oHH=oXXXXX.;;;;.;.......;~~~~~~~~~~~~~~~~&&&~~~~~
+...........oo;.-----XXtXX...............s~~~~~~~~~~~~~~~~~~~~~~~
+..XXXXXXXXX;..---.-----.....n.f....b.....s~~~~~~~~~~~~~~~~~~~~~~
+..XXXXXXXXX..---....----..................XXXXXXX~~~~~~~~~~~~~~~
+..XXXXXXXXX.---......-------...........Y..XXXXXXX~~~~~~~~~~~~~~~
+..XXXXTXXXX---..n......------------.......XXXXXXX~%%%~~~~~~~~~~~
+......-.-----.............XXXXX-----------XXXOXXX~%G%~~~~~~~~~~~
+...rk..----f.......nY...Y.XXlXX....-----------..s~~g~~~~~~~~~~~~
+......---..........,........-.............----...xm5mME~~~~~~~~~
+....----..XXX.................,....Y..n...........s~~~b~~~~~~~~~
+...----...XpX...Y....n.Y......Y...Y........Y.......s~~~~~~~~~~~~
+..---......-......n,..................Y.............;~~~~~~~~~~~
 .---.................................................s~~~~~~~~~~
 '''
 
@@ -74,6 +74,7 @@ grid = '''
 "." = "grass"
 "," = "grass_flowers"
 "s" = "sand"
+"&" = "sand"
 ";" = "reeds"
 "~" = "water"
 "o" = "pond"
@@ -82,21 +83,45 @@ grid = '''
 "=" = "bridge_h"
 "H" = "bridge_v"
 "d" = "dock"
+"V" = "boardwalk_v_post"
+"m" = "dock_h"
+"M" = "boardwalk_h_post"
+"x" = "dock_h_shore"
+"1" = "boardwalk_ne"
+"2" = "boardwalk_nw"
+"3" = "boardwalk_se"
+"4" = "boardwalk_sw"
+"5" = "boardwalk_t_n"
+"6" = "boardwalk_t_s"
+"E" = "jetty_end_e"
+"U" = "jetty_end_s"
+"g" = "stilt_landing_s"
+"i" = "stilt_landing_w"
+"G" = "stilt_house_tall"
+"I" = "stilt_house_low"
+"J" = "stilt_house_long"
 "X" = "block"
+"%" = "block"
 "T" = "tavern"
 "P" = "shop"
 "F" = "forge"
 "O" = "boathouse"
-"K" = "warmwell"
+"K" = "keep_gate"
+"W" = "keep_wall_h"
+"D" = "keep_wall_h_b"
+"N" = "keep_wall_v"
+"7" = "keep_tower"
+"8" = "keep_tower_b"
+"9" = "keep_landing"
 "C" = "cottage_slate"
 "c" = "cottage_thatch"
 "t" = "cottage_tile"
 "h" = "home_tall"
 "p" = "home_porch"
 "l" = "home_long"
-"A" = "sluice_closed"
-"B" = "sluice_closed"
-"Z" = "sluice_closed"
+"A" = "lake_sluice_closed"
+"B" = "lake_sluice_closed"
+"Z" = "lake_sluice_closed"
 "L" = "lamp"
 "u" = "fountain"
 "q" = "bench"
@@ -107,9 +132,15 @@ grid = '''
 "b" = "boat"
 "Y" = "tree"
 "n" = "pine"
-"Q" = "beach_rock"
-"R" = "rune_stone_a"
-"S" = "dock_rope"
+"R" = "lake_shrine"
+"0" = "dock_old_sunk"
+"S" = "notch_post_1"
+
+# The keep's gate opens on its hall.
+[[warps]]
+at = [52, 11]
+to = "reedholm_hall"
+pos = [8, 10]
 
 # Who stands where by day. Their nights indoors come with the interiors. The princess, her
 # captain and the two guards come down to meet the party (data/scenes/reedholm.toml); after
@@ -194,27 +225,27 @@ text = [
 # they move into his house with the interiors).
 [[patches]]
 at = [37, 28]
-tile = "sluice_open"
+tile = "lake_sluice_open"
 when = ["flag:sluice_a"]
 
 [[patches]]
 at = [37, 29]
-tile = "sluice_open"
+tile = "lake_sluice_open"
 when = ["flag:sluice_a"]
 
 [[patches]]
 at = [20, 7]
-tile = "sluice_open"
+tile = "lake_sluice_open"
 when = ["flag:sluice_b"]
 
 [[patches]]
 at = [20, 8]
-tile = "sluice_open"
+tile = "lake_sluice_open"
 when = ["flag:sluice_b"]
 
 [[patches]]
 at = [46, 14]
-tile = "sluice_open"
+tile = "lake_sluice_open"
 when = ["flag:sluice_c"]
 
 # A few steps in from the shore path the princess comes to meet the party: every way on from
@@ -234,65 +265,67 @@ when = ["flag:lake_kings_still", "!time:dusk", "!flag:mirrorwake_found"]
 scene = "reedholm_old_quay"
 repeat = true
 
-# The altar on the shrine's islet. A wrong rune keeps it shut until the next dusk.
+# The altar, at the shrine's door until the shrine has its room. A wrong rune keeps it shut
+# until the next dusk.
 [[triggers]]
 id = "altar"
-at = [[58, 29], [56, 29], [57, 30], [57, 28]]
+at = [[57, 30]]
 when = ["!flag:reedholm_altar_wet", "!flag:mirrorwake_found"]
 scene = "reedholm_altar"
 repeat = true
 
-# Out on the islet when dusk is over: the stones are gone. Wait for the next dusk, or swim.
+# Out on the shrine's ledge when dusk is over: the stones are gone. Wait for the next dusk,
+# or swim.
 [[triggers]]
 id = "shrine_stranded"
-at = [[52, 29], [52, 30], [53, 28], [53, 29], [53, 30], [53, 31], [54, 27], [54, 28], [54, 29], [54, 30], [54, 31], [54, 32], [55, 26], [55, 27], [55, 28], [55, 30], [55, 31], [55, 32], [55, 33], [56, 25], [56, 26], [56, 27], [56, 28], [56, 30], [56, 31], [56, 32], [56, 33], [57, 25], [57, 26], [57, 27], [57, 32], [57, 33], [58, 26], [58, 27], [58, 30], [58, 31], [58, 32], [59, 27], [59, 28], [59, 29], [59, 30], [59, 31], [60, 28], [60, 29], [60, 30], [61, 29]]
+at = [[56, 31], [57, 31], [58, 31]]
 when = ["!time:dusk"]
 scene = "reedholm_stranded"
 repeat = true
 
 # --- The lake's levels (patch sets, written by the generator) --------------------------------
 
-# One mark down (A or C alone, or all three): a strip of shore comes out, and under the
-# keep the top of the old quay shows.
+# One mark down (A or C alone, or all three): a strip of shore comes out, the tip of the
+# old quay's plaque shows, and the water stands at the second mark on the post.
 [[patch_sets]]
 id = "lake_one_mark"
 when = ["flag:lake_one_mark"]
 at = [17, 0]
-legend = { "s" = "sand", "g" = "dock_old_gap" }
+legend = { "s" = "sand", "p" = "pier_plaque_tip", "2" = "notch_post_2" }
 grid = '''
 s
  s
-  s                              sss
+  s                              s
    s                          sss   ss
     s                       ss        sss
                            s             s
-   s sss                   s              s
-    s   s                  s              s
-    s   s                  s               s
+   s                       s              s
+    s                      s              s
+    s                      s               s
+     s                     s               s
                            s               s
-      s   s                s               s
-          s                s                s
+        ss                 s                s
           s                                 s
            s                 s             s
                             s             s
             s                ss          s
             s                  s        s
-             ss                 ssssssss
-               s                      g
-
+             s                  ssssss s
+              2
+                                       p
                 s
                  s
                   s
                    s
                     s
                      s
-                     s                 ss
-                     s                s  s
-                     s               s    s
-                     s              s      s
-                      s             s     s
-                       s             s   s
-                        s             sss
+                     s
+                     s
+                     s
+                     s
+                      s
+                       s
+                        s
                          sssssss
                                 s
                                 s
@@ -306,51 +339,52 @@ s
                                      s
 '''
 
-# The King's Still, two marks down (A and C open, B shut): more shore, and the old quay.
+# The King's Still, two marks down (A and C open, B shut): more shore, the old quay and its
+# plaque, and the water at the third mark.
 [[patch_sets]]
 id = "lake_kings_still"
 when = ["flag:lake_kings_still"]
 at = [17, 0]
-legend = { "s" = "sand", "q" = "dock_old", "e" = "dock_old_end" }
+legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3" }
 grid = '''
 ss
- ss                              sss
-  ss                          ssssssss
+ ss                              s
+  ss                          ssss  ss
    ss                       sssss   sssss
     ss                     sss        ssss
                           ss             ss
-   s ssss                 ss              ss
-    s   ss                ss              ss
-    s   ss                ss               ss
-          s               ss               ss
-      s   ss              ss               ss
-          ss              ss                ss
+   s                      ss              ss
+    ss                    ss              ss
+    ss                    ss               ss
+     ss                   ss               ss
+                          ss               ss
+        sss               ss                ss
           ss                                ss
            ss               ss             ss
                            ss             ss
             ss              sss          ss
-            sss              sss        ss
-             sss               sssssssqss
-               ss               ssssssqs
-                                      e
+            ss               sss        ss
+             ss                sssssssqss
+              3                 ssssssqs
+                                      ep
                 ss
                  ss
                   ss
                    ss
                     ss
-                     ss                ss
-                     ss               ssss
-                     ss              ss  ss
-                     ss             ss    ss
-                     ss            ss      ss
-                      s            ss     ss
-                       ss           ss   ss
-                        ssssssss     sssss
-                         ssssssss     sss
+                     ss
+                     ss
+                     ss
+                     ss
+                     ss
+                      s
+                       ss
+                        ssssssss
+                         ssssssss
                                 ss
                                 ss
-                                ss
-                                ss
+                                s
+                                s
                                 ss
 
                                   ss
@@ -373,18 +407,40 @@ ffffffffff
    ffff
 '''
 
-# At dusk the keep's reflection lies across the lake, and stones come up along it...
+# At dusk the keep's reflection lies across the lake...
+[[patch_sets]]
+id = "keep_reflection"
+when = ["time:dusk"]
+at = [53, 20]
+legend = { "1" = "keep_reflection_1", "2" = "keep_reflection_2", "3" = "keep_reflection_3", "4" = "keep_reflection_4", "5" = "keep_reflection_5", "6" = "keep_reflection_6" }
+grid = '''
+12
+34
+56
+'''
+
+# ...and stones come up along it, round the shrine's rock to the foot of its steps...
 [[patch_sets]]
 id = "dusk_stones"
 when = ["time:dusk"]
 at = [55, 20]
-legend = { "f" = "ford" }
+legend = { "f" = "ford_stone", "g" = "ford_stone_b" }
 grid = '''
 f
-ff
- f
- f
- f
+g
+fgf
+  g
+  fg
+   f
+   gf
+    g
+    fg
+     f
+     gf
+      g
+  f  gf
+  gf f
+   gfg
 '''
 
 # ...but only with the lake at the King's Still: higher, they stay under (last set wins).
@@ -395,8 +451,18 @@ at = [55, 20]
 legend = { "~" = "water" }
 grid = '''
 ~
-~~
- ~
- ~
- ~
+~
+~~~
+  ~
+  ~~
+   ~
+   ~~
+    ~
+    ~~
+     ~
+     ~~
+      ~
+  ~  ~~
+  ~~ ~
+   ~~~
 '''
