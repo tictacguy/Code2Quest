@@ -1,0 +1,120 @@
+# Italiano, sopra data/enemies/rare.toml. Solo id e testi: il resto viene dal file inglese.
+[[enemy]]
+id = "bramblehog_rare"
+name = "Rovobrace"
+species = "Bestia"
+habitat = "Campi d'orzo e siepi della Valle"
+diet = "Orzo, radici, qualunque cosa resti in un sacco"
+description = "Un rovospino con le spine che covano come brace. Si lascia dietro erba bruciata e il caldo non lo disturba affatto."
+
+[[enemy]]
+id = "gnawer_rare"
+name = "Rosicchione dorato"
+species = "Parassita"
+habitat = "Cantine, granai, tane di goblin"
+diet = "Grano, corde, candele, stivali"
+description = "Un rosicchione dal pelo dorato e con un dente di rubino. Nessuno sa dove trovi l'oro, ma ne lascia parecchio."
+
+[[enemy]]
+id = "copperbeak_rare"
+name = "Crestatempesta"
+species = "Uccello"
+habitat = "Prati aperti, pali dei recinti, la vecchia torre di guardia"
+diet = "Scarabei, cose luccicanti"
+description = "Un beccorame con la cresta grigio tempesta e il becco di ferro. Il vento lo segue di campo in campo."
+
+[[enemy]]
+id = "gloomcap_rare"
+name = "Fungolume"
+species = "Fungo"
+habitat = "Ombra umida, cantine, le sale allagate dell'Archivio"
+diet = "Marciume, e i sogni di chiunque si addormenti lì vicino"
+description = "Un cupofungo con le lamelle che brillano piano al buio. I viandanti smarriti seguono la luce e si svegliano ore dopo."
+
+[[enemy]]
+id = "mire_wisp_rare"
+name = "Fatuo cavo"
+species = "Spirito"
+habitat = "La Valle dopo il tramonto, i margini della palude"
+diet = "Olio da lampada, calore, solitudine"
+description = "Un fuoco fatuo che brucia di una fiamma blu e fredda, vuoto nel mezzo. Esce solo nelle notti più buie."
+
+[[enemy]]
+id = "thornwolf_rare"
+name = "Zannagelo"
+species = "Bestia"
+habitat = "Margini dei boschi, il Bosco Cavo"
+diet = "Pecore, quando il pastore non guarda"
+description = "Un lupo spinoso con le spine gelate in punte di ghiaccio. Morde freddo e ha paura del fuoco."
+
+[[enemy]]
+id = "mudscrap_rare"
+name = "Goblin cinereo"
+species = "Goblin"
+habitat = "I Cunicoli dei Goblin, sotto le colline a sud"
+diet = "Qualunque cosa ci fosse nel sacco"
+description = "Un goblin coperto di cenere e pitture di guerra, stato troppo vicino a troppi fuochi. Ruba fiasche di fuoco."
+
+[[enemy]]
+id = "rust_sentinel_rare"
+name = "Sentinella dorata"
+species = "Costrutto"
+habitat = "L'Archivio Sommerso"
+diet = "Nessuna"
+description = "Una sentinella con le piastre dorate e una runa di brace sul petto. I suoi colpi scottano."
+
+[[enemy]]
+id = "inkling_rare"
+name = "Inchiostrino dorato"
+species = "Spirito"
+habitat = "Le sale di lettura dell'Archivio"
+diet = "Parole mai lette"
+description = "Un inchiostrino macchiato di foglia d'oro, come se fosse uscito da una pagina miniata."
+
+[[enemy]]
+id = "burrowtusk_rare"
+name = "Zannageode"
+species = "Bestia"
+habitat = "Le colline del sud, dovunque la terra sia morbida"
+diet = "Radici, larve, le rape degli altri"
+description = "Uno zannascava incrostato di ametiste, con le zanne diventate cristallo. Scava più a fondo degli altri."
+
+[[enemy]]
+id = "stiltwader_rare"
+name = "Trampoliere cremisi"
+species = "Uccello"
+habitat = "La palude del mulino, su tutte e due le rive"
+diet = "Rane, anguille, qualche dito distratto"
+description = "Un trampoliere rosso cremisi, facile da vedere tra le canne e difficile da prendere."
+
+[[enemy]]
+id = "mossback_rare"
+name = "Dorsovetro"
+species = "Bestia"
+habitat = "Le rovine a nord del fiume"
+diet = "Licheni, con calma"
+description = "Un dorsomuschio con il guscio diventato vetro. La luce lo attraversa, la pietra lo spezza."
+
+[[enemy]]
+id = "crag_ram_rare"
+name = "Vellotempesta"
+species = "Bestia"
+habitat = "Il pascolo alto e le rupi sopra di esso"
+diet = "Cardi, timo, il cappello del pastore"
+description = "Un montone delle rupi con il vello come una nuvola di temporale. Quando carica, tra le corna scoccano scintille."
+
+[[enemy]]
+id = "barkstag_rare"
+name = "Cervo lanterna"
+species = "Bestia"
+habitat = "La strada per il Bosco Cavo, col buio"
+diet = "Muschio, corteccia, chiaro di luna, si dice"
+description = "Un cervo di corteccia carico di frutti-lanterna che brillano tra le corna. Dove passa, la strada del bosco non è mai buia."
+
+[[enemy]]
+id = "greymane_rare"
+name = "Isvarr il Pallido"
+species = "Bestia"
+habitat = "Il pascolo alto, di rado"
+diet = "Quello che il branco gli porta per primo"
+description = "Isvarr il Pallido: un lupo d'argento e di ghiaccio, cieco da un occhio, più vecchio di Ulfrath. I pastori dicono che non ha mai perso uno scontro."
