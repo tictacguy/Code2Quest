@@ -10,7 +10,7 @@
 
 use super::{Recovered, SlotInfo, now};
 use crate::content::script::QuestPhase;
-use crate::game::state::{BestiaryEntry, QuestState, SAVE_VERSION};
+use crate::game::state::{BestiaryEntry, NomadVisit, QuestState, SAVE_VERSION};
 use crate::game::{Character, Dir, GameState, GameTime};
 use crate::rng::Rng;
 use crate::world::WorldState;
@@ -92,6 +92,8 @@ struct Core {
     repel_steps: u32,
     #[serde(default)]
     flag_expiry: BTreeMap<String, u64>,
+    #[serde(default)]
+    nomad_visit: Option<NomadVisit>,
 }
 
 /// Saves written before chapters were tracked.
@@ -403,6 +405,7 @@ fn write_slot(tx: &Transaction, slot: i64, g: &GameState, location: &str) -> Res
         followed: g.followed.clone(),
         repel_steps: g.repel_steps,
         flag_expiry: g.flag_expiry.clone(),
+        nomad_visit: g.nomad_visit.clone(),
     };
     tx.execute(
         "INSERT INTO simulation_state (slot, core) VALUES (?1, ?2)",
@@ -672,6 +675,7 @@ fn read_slot(conn: &Connection, slot: i64) -> Result<Option<GameState>, SaveErro
         followed: core.followed,
         repel_steps: core.repel_steps,
         flag_expiry: core.flag_expiry,
+        nomad_visit: core.nomad_visit,
         world,
         pending: Vec::new(),
         messages: Vec::new(),

@@ -26,9 +26,12 @@ buildings.py, so the boards, the stone and the roofs match the rest of the game.
                       poles over a counter of boards with the catch laid on it
 Light from the top left. Standard library only."""
 import math
+import random
 
 from common import grid, sprite_text
 from bridges import board, jag
+from shapes import Canvas
+import fisher
 from buildings import (DARKER, LIGHTER, chimney, ink, lit, paste, post, put, rect, roof3d,
                        shell, speck, stone, underside, window, door, gable)
 
@@ -1072,16 +1075,57 @@ def dock_old_moss(end=False, wet=False):
     return g
 
 
-def dock_old_sunk():
-    """The old pier under the lake while it is high: its flags a darker shape under the ripples,
-    weed swaying from them. Not walked on."""
+# the wooden pier under the high lake, read from above by its planks: one every four rows, three
+# tall with a crack of water between. Per cell: (the missing plank, a shifted plank and how far,
+# the plank sagging askew); the rows are 0, 4, 8, 12.
+SUNK_PIER = ((8, (4, 2), None), (0, (12, -2), 8), (12, (0, 1), 4))
+
+
+def dock_old_sunk(v=0, end=False, start=False):
+    """The old wooden pier under the lake while it is high, seen from above through the water: its
+    planks across, almost as wide as the pier, close together with a crack of water between, a
+    few missing, shifted or sagging askew; the two beams under them run at the same place
+    through every cell, edge to edge, faint in the cracks. Only the planks differ by cell. A step darker than the lake, and fainter the further it runs from the shore: start is
+    the cell that leaves the sand, the plainest, with a pair of piles standing at its sides;
+    the middle cells (v picks one of three) are a little fainter; end, the pier's head, is
+    faintest, its last planks broken off short at different lengths."""
     g = grid(16, 16)
-    for y in range(16):
-        for x in range(2, 14):
-            if (x + y) % 2 == 0:
-                g[y][x] = 'a' if (x + (y // 5) * 4) % 7 else 'b'
-        if y % 5 == 2:
-            put(g, 4 + (y * 3) % 7, y, 'i'); put(g, 9 + (y * 5) % 4, y, 'g')
+    seed = 40 + v * 13 + (7 if end else 0) + (3 if start else 0)
+    gone, (sy, sdx), askew = ((None, (None, 0), None) if start else
+                              ((None, (8, 1), None) if end else SUNK_PIER[v % 3]))
+    fade = 2 if end else (0 if start else 1)                         # 0 plain .. 2 faintest
+    for py in (0, 4, 8, 12):
+        if py == gone or (end and py == 12):
+            continue
+        dx = sdx if py == sy else 0
+        x0 = 2 + dx + (speck(py, 0, seed) > .6)
+        x1 = 13 + dx - (speck(py, 1, seed) > .6)
+        if end:                                                      # broken off short, unevenly
+            x1 -= (0, 2, 5)[py // 4]
+            x0 += (0, 1, 0)[py // 4]
+        for x in range(x0, x1 + 1):
+            sag = 1 if py == askew and x > 8 else 0
+            for r in range(3):
+                y = py + r + sag
+                if y > 15:
+                    continue
+                c = 'a'                                              # fainter rows: the grey of wood deep down
+                if r > 2 - fade or (fade == 2 and speck(x, y, seed + 5) > .45):
+                    c = 'V'
+                elif r == 0 and fade == 0 and speck(x, py, seed + 3) > .82:
+                    c = 'V'                                          # a worn spot
+                put(g, x, y, c)
+    for bx, last in ((4, 12 if end else 15), (11, 10 if end else 15)):  # the beams, at the same place in
+        for y in range(last + 1):                                    # every cell, faint in the cracks
+            if g[y][bx] == '.':
+                put(g, bx, y, 'V')
+    if start:                                                        # a pair of piles where it leaves the sand
+        for px in (0, 14):
+            put(g, px, 1, 'z'); put(g, px + 1, 1, 'z')
+            put(g, px, 2, 't'); put(g, px + 1, 2, 't')
+            for fx, fy in ((px - 1, 2), (px + 2, 2), (px, 3), (px + 1, 3)):
+                if 0 <= fx < 16 and g[fy][fx] == '.':
+                    put(g, fx, fy, 'd')                              # a thread of foam round each
     return g
 
 
@@ -1658,6 +1702,160 @@ def shrine_altar():
     return room_ink(g)
 
 
+# ---------- the lake king's statue on the square ----------
+
+SW, SH = 32, 48
+SCX = 16                       # the statue's axis, between columns 15 and 16
+SSTONE = '2345'                # dark to light
+
+
+def lake_king_statue():
+    """The lake king on Reedholm's square, 32x48, one frame: a crowned, bearded king in a long cloak
+    standing tall on a moulded pedestal, a spear held upright at his right side (the viewer's left),
+    its butt resting on the pedestal. Pale stone with moss in the hollows, light from the top left.
+    On the front of the pedestal a small gold notch, the mark of the Stillness: a short level bar,
+    like the water mark cut on a post. A soft shadow falls on the ground to the lower right.
+    Bottom-centred on its cell; it rises over the cells above."""
+    rnd = random.Random(1171)
+
+    def worn(x, y):
+        """A small fixed noise in -1..1, so the stone is not flat."""
+        return (math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1 * 2 - 1
+
+    def course(s, rows, top=(), under=(), round_=.45):
+        """One course of the pedestal: rows is [(y, half width)]. Shaded across like a worn,
+        slightly rounded block, lit on the left; rows in `top` are the lit upper face, rows in
+        `under` sit in shadow."""
+        for y, hw in rows:
+            for x in range(SCX - hw, SCX + hw):
+                u = (x + .5 - SCX) / hw
+                light = -.75 * u + round_ * math.sqrt(max(0, 1 - u * u)) - .1 + worn(x, y) * .14
+                if y in top:
+                    light += .6 + worn(y, x) * .3                # worn spots on the lit faces
+                if y in under:
+                    light -= .6
+                s.put(x, y, s.shade(light, SSTONE))
+
+    def pedestal(s):
+        # cornice: a thick lip with its top face showing round the feet, rounded at the ends
+        course(s, [(32, 10), (33, 11), (34, 12), (35, 12), (36, 11)], top=(32, 33, 34), under=(36,), round_=.3)
+        # the die, under the lip
+        course(s, [(37, 9), (38, 9), (39, 9), (40, 9), (41, 9)], under=(37,), round_=.3)
+        # the foot: a fillet, a step, then a wide low base
+        course(s, [(42, 10), (43, 12), (44, 13), (45, 13)], top=(42, 43), under=(45,), round_=.2)
+        # chips and wear: bites out of the corners and a crack down the die
+        for x, y in ((SCX - 12, 34), (SCX + 11, 35), (SCX + 12, 45), (SCX - 13, 45), (SCX + 8, 37),
+                     (SCX - 10, 36), (SCX + 12, 44)):
+            s.g[y][x] = '.'
+        s.line(SCX + 5, 38, SCX + 6, 41, '2')
+        s.put(SCX - 6, 40, '3')
+        s.put(SCX - 5, 39, '5')
+
+    def notch(s):
+        # the notch of the Stillness: a short level bar cut into the die, lit on top
+        s.rows(SCX - 3, 39, ['LYYYYy', 'yyyyyy'])
+
+    def spear(s):
+        # shaft on the viewer's left, its butt on the cornice; a leaf-shaped head at the top
+        for y in range(7, 33):
+            s.put(5, y, '4' if y % 6 else '5')
+            s.put(6, y, '3')
+        s.rows(4, 1, ['.5..', '.54.', '.54.', '5543', '.43.'])
+        s.rows(4, 6, ['3542'])                                   # the collar under the head
+
+    def cloak(s):
+        # a long cloak, narrow at the shoulders and swelling like a bell, its hem sweeping
+        # out to the right over the pedestal
+        s.poly([(11, 14), (21, 14), (23, 19), (24.5, 26), (26, 31), (25, 33.5), (8.5, 33.5),
+                (9.2, 27), (10, 20)], SSTONE, bias=.05)
+        for x0, x1 in ((22.5, 25), (21, 22.5)):
+            s.line(x0, 21, x1, 32, '2')                         # folds on the shaded side
+        s.line(10.5, 24, 9.5, 32, '4')                         # the lit edge
+
+    def body(s):
+        # the robe in front, between the cloak's edges, shoes under the hem; a belt only at
+        # the sides, so nothing crosses on the chest
+        s.poly([(13.5, 17), (18.5, 17), (19.8, 32.5), (12.2, 32.5)], SSTONE, bias=.35)
+        s.line(12.8, 23, 13.8, 23, '2')
+        s.line(18.4, 23, 19.2, 23, '2')
+        s.line(14, 26, 13.5, 31, '5')                           # folds of the robe, off the middle
+        s.line(18, 25, 18.8, 31, '3')
+        s.rows(13, 32, ['443.344'])                             # toes of the shoes
+
+    def far_arm(s):
+        # the left arm hangs at his side, the hand gathering the cloak at the hip
+        s.poly([(19.5, 15), (22.5, 16), (23, 23.5), (21, 25), (19.8, 21)], SSTONE, bias=-.15)
+        s.rows(20, 23, ['44', '33'])                             # the hand
+
+    def arm(s):
+        # the right arm, bent at the elbow, the fist closed on the shaft
+        s.poly([(10.5, 14), (13.5, 15.5), (11, 21), (7.5, 20.5), (7, 17)], SSTONE, bias=.1)
+        s.rows(4, 17, ['.45', '544', '433', '.3.'])               # the fist over the shaft
+
+    def mantle(s):
+        # a short cape over the shoulders, its edge dipping at the chest
+        s.poly([(10.5, 13.5), (21.5, 13.5), (23, 16.5), (16, 18.5), (9, 16.5)], SSTONE, bias=.3)
+        s.line(10, 16.5, 15, 18, '5')                           # the lit hem
+        s.line(17, 18, 22.5, 16.5, '3')
+
+    def head(s):
+        # a round face and a pointed beard; only a brow shadow and a nose, no eyes
+        s.rows(12, 7, ['.5555544.',
+                       '453334332',                             # brow shadow; hair at the sides
+                       '455554432',
+                       '455534433',                             # nose shadow
+                       '.4555443.',                             # cheeks into the beard
+                       '..55543..',
+                       '..54433..',                             # the beard, to a point
+                       '..44333..',
+                       '...433...',
+                       '....3....'])
+
+    def crown(s):
+        # three pointed tines, the middle one tallest, on a band over the brow
+        s.rows(12, 2, ['....5....',
+                       '5...5...3',
+                       '45.454.43',
+                       '554544433'])
+
+    def moss(g):
+        # moss gathers in the hollows: under the lip, at the foot, on the cloak's shaded hem
+        stone = set(SSTONE + '1')
+        for (cx, cy, rx, ry) in ((SCX + 8, 36.5, 3.4, 1.4), (SCX - 10, 44.8, 3.0, 1.4),
+                                 (SCX + 9, 44.5, 3.4, 1.4), (SCX - 8, 34.0, 2.6, 1.0),
+                                 (SCX + 7, 41.5, 2.0, 1.2), (SCX + 9, 31.5, 1.8, 1.2),
+                                 (SCX - 3, 44.5, 1.8, 1.0)):
+            for y in range(int(cy - ry - 1), int(cy + ry + 2)):
+                for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+                    d = ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2
+                    if d < 1 and g[y][x] in stone and rnd.random() > d * .6:
+                        lit = 2.2 - (x + .5 - cx) / rx * 1.2 - (y + .5 - cy) / ry * .8 + rnd.random() * .6
+                        g[y][x] = 'iIIj'[max(0, min(3, int(lit)))]
+
+    # each part on its own sheet with its own ink, stacked back to front
+    c = Canvas(SW, SH)
+    for part in (pedestal, spear, cloak, body, far_arm, arm, mantle, head, crown):
+        s = Canvas(SW, SH)
+        part(s)
+        s.outline('m')                                          # reads from a copy, no spreading
+        for y in range(SH):
+            for x in range(SW):
+                if s.g[y][x] != '.':
+                    c.g[y][x] = s.g[y][x]
+    moss(c.g)
+    notch(c)                                                    # painted on, no ink of its own
+
+    # a soft shadow low on the right, on the ground only, dithered at its edge
+    for y in range(44, SH):
+        for x in range(SW):
+            if c.g[y][x] != '.':
+                continue
+            d = ((x + .5 - (SCX + 9)) / 11) ** 2 + ((y + .5 - 47.0) / 2.2) ** 2
+            if d < .45 or (d < 1 and (x + y) % 2 == 0):
+                c.g[y][x] = 'l'
+    return c.g
+
+
 def sprites():
     def one(name, frames, what):
         g = frames[0][1]
@@ -1716,7 +1914,11 @@ def sprites():
     out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
     out.append(one('dock_old_moss', base(dock_old_moss()), 'The old pier of stone, grown over with weed, north-south.'))
     out.append(one('dock_old_moss_end', base(dock_old_moss(end=True)), "The old pier's end, a step down to the water."))
-    out.append(one('dock_old_sunk', base(dock_old_sunk()), 'The old pier under the lake while it is high.'))
+    out.append(one('dock_old_sunk', [(f'v{v}', dock_old_sunk(v)) for v in range(3)],
+                   'The old pier under the lake while it is high: its planks seen through the water;\n'
+                   'three layouts, picked by place.'))
+    out.append(one('dock_old_sunk_start', base(dock_old_sunk(start=True)), "The old pier where it leaves the sand under the high lake, a pile at each side."))
+    out.append(one('dock_old_sunk_end', base(dock_old_sunk(end=True)), "The old pier's head under the high lake, its last planks broken off short."))
     out.append(one('pier_plaque', base(pier_plaque()), 'The stone plaque at the end of the old pier.'))
     out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
@@ -1745,5 +1947,7 @@ def sprites():
                    "The drowned shrine's floor under a hand of water, three frames."))
     out.append(one('shrine_wall_waterline', base(shrine_wall_waterline()), "The drowned shrine's wall, the water at half height."))
     out.append(one('shrine_altar', base(shrine_altar()), 'The altar in the drowned shrine, a low worn slab with a hollow of dark water in its top: two tiles.'))
+    out.append(one('lake_king_statue', base(lake_king_statue()), "The lake king's statue for the square: a crowned king with a spear on a moulded plinth, the gold notch of the Stillness on its front; pale stone, moss, a shadow on the ground."))
+    out.append(fisher.sprite())
     return out
 
