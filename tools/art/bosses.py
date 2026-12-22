@@ -1,11 +1,16 @@
-"""The five bosses at 96x96, facing the party.
+"""The bosses, facing the party.
 
-Every boss has the frames the battle asks for: idle_0 and idle_1 (a breath), act_0 and act_1
-(the attack, wind-up and strike), hit (the recoil), and final_0 and final_1 for the last phase,
-when its life drops under a third. A last frame, act, repeats act_1 for the battle screen,
-which asks for a single act frame. Each is one draw(pose, t) with pose in idle, act, hit, final
-and t the beat (0 or 1). Their arenas are the
-battle scenes bs_<boss id> (tools/art/scenes.py). Flat shading in bands, ink outlines (K), light from the top left."""
+The three story bosses, Skarrow (mudscrap_king), Orrimund (archive_warden) and Vaedris
+(rootmother), are 128x128 and sculpted in tools/art/bossart.py, each in two phases. Phase 1 is
+`<id>`: idle_0 and idle_1 (a breath), act_0 and act_1 (the attack, wind-up and strike), act (the
+strike again, under the one name the battle screen asks for) and hit (the recoil). Phase 2, below
+half its life, is `<id>_p2`: the same frames without act, plus final_0 and final_1 (the last stand,
+under a third of life) and transform_0..5, the change from phase 1, played once.
+
+Ulfrath (greymane) and Gorvelith (weirmaw) stay at 96x96, drawn here: idle_0 and idle_1, act_0 and
+act_1, hit, final_0 and final_1, and act. Each is one draw(pose, t) with pose in idle, act, hit,
+final and t the beat (0 or 1). Flat shading in bands, ink outlines (K), light from the top left.
+Every boss's arena is the battle scene bs_<boss id> (tools/art/scenes.py)."""
 import math
 
 from common import sprite_text
@@ -45,349 +50,6 @@ def sparks(c, pts, keys='LW', over=False):
 
 def eye(s, x, y, rows):
     s.rows(int(x), int(y), rows)
-
-
-# ---------- Skarrow, King of Scrap: a fat mudscrap under a golden stew pot ----------
-GOB = ['g', 'G', 'h', 'H']
-CLOTH = ['u', 'U', 'n']
-CLOAK = ['r', 'R', 'o']
-POT = ['y', 'Y', 'L']
-IRON = ['1', '2', '3', '4']
-GLOW = ['t', 'T', 'C', 'W']
-
-
-def mudscrap_king(pose, t):
-    """The self-crowned king: a squat, fat mudscrap with long drooping ears and a grin of crooked
-    teeth, a golden stew pot jammed on his head for a crown with the ladle still in it, a ragged red
-    curtain for a cloak and the stolen Lantern Stone on a chain at his chest. He leans on a sceptre
-    made from a bent toasting fork; in act he swings it over his head and bellows."""
-    act, hit, final = pose == 'act', pose == 'hit', pose == 'final'
-    b = t if pose in ('idle', 'final') else 0
-    hd = (2 + 2 * t) if act else 0
-    hy = 34 + b + hd
-
-    def cloak(s):
-        hem = [(86, 92), (80, 88), (74, 93), (66, 89), (58, 94), (50, 90), (42, 94), (34, 89), (26, 93),
-               (18, 88), (10, 92)]
-        s.poly([(22, 46 + b), (74, 46 + b)] + hem, CLOAK, bias=-.15)
-        for x in (24, 40, 56, 72):
-            s.line(x, 52 + b, x - 4 + (x - 48) * .15, 88, 'r')
-        s.rows(16, 72, ['YY', 'yY'])                                             # a gilt patch
-        s.rows(76, 64, ['YYY', 'yYy'])
-
-    def legs(s):
-        for x in (36, 60):
-            s.poly([(x - 7, 76), (x + 7, 76), (x + 6, 88), (x - 6, 88)], GOB, bias=.05)
-            s.ellipse(x + (1 if x > 48 else -1), 90, 10, 5, CLOTH, bias=-.1)       # big flat boots
-
-    def body(s):
-        s.ellipse(48, 66 + b, 25, 21, CLOTH, bias=.05)                           # the belly in a tunic
-        s.ellipse(44, 61 + b, 11, 9, ['U', 'n', 'n'], bias=.4)                    # the light on it
-        for (x, y, w, h) in ((32, 70, 8, 7), (56, 58, 7, 6)):                    # patches, stitched
-            s.poly([(x, y + b), (x + w, y + b), (x + w, y + h + b), (x, y + h + b)], None, flat='X')
-            for k in range(0, w, 2):
-                s.put(x + k, y + b, 'u')
-                s.put(x + k, y + h + b, 'u')
-        s.line(26, 76 + b, 70, 76 + b, 'n', w=2)                                  # a rope belt
-        s.line(26, 77 + b, 70, 77 + b, 'U')
-        s.rows(64, 76 + b, ['nn', 'Un', '.n', '.U'])
-
-    def stone(s):
-        s.line(38, 46 + b, 48, 54 + b, '3')                                       # the chain
-        s.line(58, 46 + b, 48, 54 + b, '3')
-        r = 6 if final else 4
-        s.ellipse(48, 59 + b, r, r + 1, GLOW, bias=.3 if final else 0)
-        s.rows(46, 56 + b, ['WC', 'C.'])
-
-    def arms(s):
-        # the right fist on his hip
-        s.poly([(70, 52 + b), (78, 54 + b), (82, 66 + b), (76, 70 + b)], GOB, bias=-.1)
-        s.ellipse(78, 68 + b, 5.5, 5, GOB, bias=0)
-        # the sceptre arm: planted by his side, or swung over his head
-        if act and t == 0:
-            hx, hyand = 14, 22
-        elif act:
-            hx, hyand = 17, 12
-        else:
-            hx, hyand = 16, 64 + b
-        s.poly([(26, 50 + b), (32, 56 + b), (hx + 4, hyand + 2), (hx - 3, hyand - 1)], GOB, bias=.1)
-        s.ellipse(hx, hyand, 5.5, 5, GOB, bias=.15)
-
-    def sceptre(s):
-        if act and t == 0:
-            x0, y0, x1, y1 = 14, 30, 22, 2
-        elif act:
-            x0, y0, x1, y1 = 15, 22, 34, 3
-        else:
-            x0, y0, x1, y1 = 16, 93, 14, 34 + b
-        s.line(x0, y0, x1, y1, 'U', w=3)
-        s.line(x0 - 1, y0, x1 - 1, y1, 'n')
-        # a fork head, bent: three tines from a crosspiece at the top end
-        dx, dy = x1 - x0, y1 - y0
-        ln = math.hypot(dx, dy)
-        ux, uy = dx / ln, dy / ln
-        px, py = -uy, ux
-        for k in (-1, 0, 1):
-            bx, by = x1 + px * k * 4, y1 + py * k * 4
-            s.line(bx, by, bx + ux * 8 + (k == 1) * 2, by + uy * 8, '4', w=2)
-        s.line(x1 - px * 5, y1 - py * 5, x1 + px * 5, y1 + py * 5, '3', w=2)
-
-    def ears(s):
-        for side in (-1, 1):
-            base = 48 + side * 15
-            tip = 48 + side * 44
-            s.poly([(base, hy - 6), (tip, hy - 2 + (2 if hit else 0)), (base + side * 2, hy + 6)], GOB,
-                   bias=.2 if side < 0 else -.05)
-            s.poly([(base + side * 4, hy - 2), (tip - side * 8, hy - 1), (base + side * 4, hy + 3)], None, flat='g')
-
-    def head(s):
-        s.ellipse(48, hy, 19, 15, GOB, bias=.15)
-        s.ellipse(48, hy + 9, 15, 7, GOB, bias=-.1)                               # the heavy jowls
-        s.ellipse(48, hy + 4, 5, 4, ['G', 'h', 'H'], bias=.35)                    # a fat round nose
-        s.put(46, hy + 6, 'g')
-        s.put(50, hy + 6, 'g')
-
-    def face(s):
-        if hit:
-            eye(s, 34, hy - 5, ['KK....', '..KKK.', 'KK....'])                     # squeezed shut
-            eye(s, 56, hy - 5, ['....KK', '.KKK..', '....KK'])
-        else:
-            iris = 'o' if final else 'L'
-            s.line(32, hy - 12 + (2 if act else 0), 44, hy - 9, 'g', w=2)         # heavy brows
-            s.line(52, hy - 9, 64, hy - 12 + (2 if act else 0), 'g', w=2)
-            i = iris
-            for x in (34, 54):
-                eye(s, x, hy - 7, ['.KKKKKK.', f'K{i}{i}{i}{i}{i}{i}K', f'K{i}{i}{i}KK{i}K', f'K{i}{i}{i}KK{i}K',
-                                   '.KKKKKK.'])
-        my = int(hy + 10)
-        if act or final:
-            s.ellipse(48, my + 3, 11, 5, ['r', 'r', 'R'], bias=-.3)               # bellowing
-            s.rows(38, my, ['KKKKKKKKKKKKKKKKKKKKK', 'KWWK.KWK..KWWK.KWK.K', '.K.K......K...K..K..'])
-            s.rows(39, my + 6, ['K.KWK..KWWK..KWK.K', '.KKKKKKKKKKKKKKKKK'])
-        else:
-            s.rows(36, my, ['KK....................KK', '.KKKKKKKKKKKKKKKKKKKKKK.',
-                            '..KWWKKWKKKKKKWKKWWKWK..', '...KKK.KK.KK.KK.KKK.K...'])
-
-    def crown(s):
-        tilt = 4 if hit else 1
-        top = hy - 12
-        s.poly([(31, top + 1 + tilt), (65, top - 1 - tilt), (61, top - 17 - tilt), (35, top - 15 + tilt)], POT, bias=.2)
-        s.line(31, top + tilt, 65, top - 2 - tilt, 'L')                           # the rim catching light
-        s.line(33, top + 2 + tilt, 64, top - tilt, 'y')
-        s.ellipse(48, top - 16, 13, 3, ['u', 'y', 'y'], bias=-.4)                 # the open top, stew-stained
-        s.line(42, top - 10, 44, top - 4, 'y')                                    # dents
-        s.line(55, top - 12, 56, top - 7, 'y')
-        for side in (-1, 1):                                                      # the pot's handles
-            x = 48 + side * 19
-            s.rows(x - 2, int(top - 9 - side * tilt), ['.YY.', 'Y..Y', '.yy.'])
-        s.line(52, top - 16, 60, top - 30 + tilt, '3', w=2)                       # the ladle still in it
-        s.ellipse(61, top - 31 + tilt, 4, 3, IRON, bias=.2)
-
-    parts = [cloak, legs, body, stone, ears, head, face, crown, arms, sceptre]
-    c = layered(N, N, parts)
-    if final:
-        sparks(c, [(48 + 10 * math.cos(a + t * .4), 59 + 9 * math.sin(a + t * .4)) for a in (0, 1.6, 3.1, 4.7)],
-               'TW', over=True)
-    if act and t == 1:
-        sparks(c, [(50, 8), (40, 2), (54, 12)], 'LW')
-    if hit:
-        c = shifted(c, 3, -2)
-    return c
-
-
-# ---------- Orrimund, Keeper of the First Leaf: a tower of stone tablets bound with bronze ----------
-STONE = ['1', '2', '3', '4', '5']
-BRONZE = ['y', 'Y', 'L']
-RUNE = ['t', 'T', 'C', 'W']
-
-
-def archive_warden(pose, t):
-    """A tower of carved tablets on a plinth, bound with bronze: two pillar legs, a great slab of a
-    chest written edge to edge with a rune seal at its heart, a block head with one rune eye, and two
-    tablets for arms that float free of the body. In act the arm tablets rise and the writing lights;
-    in the final phase the cracks burn with rune light and the pieces drift apart."""
-    act, hit, final = pose == 'act', pose == 'hit', pose == 'final'
-    b = t if pose in ('idle', 'final') else 0
-    lift = (12 + 6 * t) if act else 0
-    spread = 4 if final else 0
-    lit = act or final
-
-    def glyphs(s, x0, y0, x1, y1, key):
-        for y in range(int(y0), int(y1), 4):
-            x = x0
-            k = 0
-            while x < x1 - 2:
-                w = 2 + (x * 3 + y * 5 + k) % 4
-                s.line(x, y, min(x + w, x1 - 1), y, key)
-                x += w + 2
-                k += 1
-
-    def plinth(s):
-        s.poly([(10, 84), (86, 84), (90, 95), (6, 95)], STONE, bias=-.1)
-        s.line(10, 84, 86, 84, '4')
-        s.line(8, 89, 88, 89, '2')
-
-    def legs(s):
-        for x in (28, 58):
-            s.poly([(x, 62), (x + 12, 62), (x + 13, 85), (x - 1, 85)], STONE, bias=0)
-            s.line(x - 1, 72, x + 13, 72, 'Y', w=2)
-            s.line(x - 1, 73, x + 13, 73, 'y')
-
-    def chest(s):
-        s.poly([(20, 32 + b), (76, 32 + b), (78, 66 + b), (18, 66 + b)], STONE, bias=.1)
-        glyphs(s, 24, 38 + b, 72, 64 + b, 'T' if lit else '2')
-        for x in (25, 69):                                                        # bronze straps
-            s.line(x, 32 + b, x + (1 if x > 48 else -1), 66 + b, 'Y', w=3)
-            s.line(x + 1, 32 + b, x + 1 + (1 if x > 48 else -1), 66 + b, 'y')
-        s.line(19, 35 + b, 77, 35 + b, 'Y', w=2)
-        s.ellipse(48, 51 + b, 10, 10, BRONZE, bias=.2)                            # the seal
-        s.ellipse(48, 51 + b, 7, 7, RUNE if lit else ['t', 't', 'T'], bias=.1)
-        s.rows(45, 48 + b, ['.WW.', 'W..W', 'W..W', '.WW.'] if lit else ['.TT.', 'T..T', 'T..T', '.TT.'])
-        if final or hit:
-            key = 'T' if final else '1'
-            s.line(30, 34 + b, 36, 44 + b, key)
-            s.line(36, 44 + b, 33, 52 + b, key)
-            s.line(62, 56 + b, 70, 64 + b, key)
-            s.line(56, 34 + b, 52, 40 + b, key)
-
-    def head(s):
-        y = 8 + b - (2 if act else 0)
-        s.poly([(33, y), (63, y), (65, y + 24), (31, y + 24)], STONE, bias=.15)
-        s.line(32, y + 3, 64, y + 3, 'Y', w=2)
-        s.ellipse(48, y + 14, 9, 8, BRONZE, bias=.25)                              # the eye ring
-        r = 7 if lit else 6
-        s.ellipse(48, y + 14, r, r - 1, RUNE, bias=.35 if lit else .1)
-        s.rows(46, y + 12, ['WWW', 'WCW', 'WWW'] if lit else ['.W.', 'WCW', '.W.'])
-        if hit:
-            s.poly([(38, y + 6), (58, y + 6), (58, y + 14), (38, y + 14)], STONE, bias=.2)   # the stone lid
-            s.line(38, y + 14, 58, y + 14, 'K')
-        if final:
-            s.line(36, y + 2, 42, y + 9, 'T')
-            s.line(60, y + 20, 64, y + 24, 'T')
-
-    def tablet(s, cx, cy, tilt):
-        w, h = 8, 15
-        pts = [(-w, -h), (w, -h), (w, h), (-w, h)]
-        ca, sa = math.cos(tilt), math.sin(tilt)
-        pts = [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in pts]
-        s.poly(pts, STONE, bias=.1)
-        for k in range(-3, 4, 2):
-            x0, y0 = cx + (-w + 3) * ca - k * 3 * sa, cy + (-w + 3) * sa + k * 3 * ca
-            x1, y1 = cx + (w - 3) * ca - k * 3 * sa, cy + (w - 3) * sa + k * 3 * ca
-            s.line(x0, y0, x1, y1, 'T' if lit else '2')
-        s.line(pts[0][0], pts[0][1] + 4, pts[1][0], pts[1][1] + 4, 'Y', w=2)
-
-    def arm_l(s):
-        tablet(s, 9 - spread, 48 - lift + b * 2, -.25 if act else .08)
-
-    def arm_r(s):
-        tablet(s, 87 + spread, 48 - lift + b * 2, .25 if act else -.08)
-
-    def bits(s):
-        bob = 1 - 2 * t
-        for (x, y) in ((9, 76), (88, 74), (86, 16), (12, 16)):
-            s.ellipse(x + (spread if x > 48 else -spread), y + bob * (1 if x < 48 else -1), 3.5, 3, STONE, bias=.2)
-
-    c = layered(N, N, [plinth, legs, chest, head, arm_l, arm_r, bits])
-    for (x, y) in ((16, 30), (80, 30), (14, 64), (82, 64)):                        # rune light between the pieces
-        if c.get(x, y + b) == '.':
-            c.put(x, y + b, 'T' if lit or t else 't')
-    if final:
-        sparks(c, [(20 + 7 * t, 6), (76 - 7 * t, 4), (4, 40 - 4 * t), (92, 42 + 4 * t)], 'TW')
-    if hit:
-        c = shifted(c, 3, -2)
-    return c
-
-
-# ---------- Vaedris, Lantern of the Deep Roots: a hollow stump spirit ----------
-BARK = ['u', 'U', 'n']
-MOSS = ['g', 'G', 'h', 'H']
-LAMP = ['y', 'Y', 'L', 'W']
-
-
-def rootmother(pose, t):
-    """The oldest thing in the Vale: a great hollow stump on spreading roots, moss for hair hanging
-    down both sides, two lanterns burning in the hollows of her eyes, a round hollow of a mouth, and
-    two branch arms with a little lantern hung from each. Not cruel: her brows are kind. In act the
-    branches lift and the lanterns blaze; in the final phase the moss rises and fireflies gather."""
-    act, hit, final = pose == 'act', pose == 'hit', pose == 'final'
-    b = t if pose in ('idle', 'final') else 0
-    up = (1 if act else 0) + (.5 if final else 0)
-    blaze = act or final
-
-    def roots(s):
-        for (x0, x1, y1) in ((34, 2, 94), (40, 18, 95), (56, 78, 95), (62, 94, 93), (48, 48, 95)):
-            s.poly([(x0 - 6, 80), (x0 + 6, 80), (x1 + 3, y1), (x1 - 3, y1)], BARK, bias=-.05)
-
-    def trunk(s):
-        top = [(22, 28), (27, 20), (33, 26), (39, 15), (45, 22), (52, 13), (58, 23), (64, 17), (69, 26), (74, 21),
-               (76, 30)]
-        s.poly([(20, 88), (76, 88), (73, 30)] + [(x, y + b) for x, y in reversed(top)], BARK, bias=.1)
-        for x in range(26, 72, 6):                                                # the grain
-            for y in range(34, 86, 2):
-                s.put(x + math.sin(y / 6 + x) * 1.2, y, 'u')
-        s.ellipse(48, 22 + b, 20, 5, ['u', 'u', 'U'], bias=-.3)                    # the hollow top
-
-    def moss(s):
-        lift = 8 if final else 0
-        s.ellipse(48, 24 + b, 25, 6, MOSS, bias=.2)
-        for side in (-1, 1):
-            for k, ln in enumerate((30, 44, 24, 52, 36)):
-                x0 = 48 + side * (8 + k * 4)
-                x1 = 48 + side * (20 + k * 4 + lift)
-                y1 = 26 + ln - lift + b
-                s.line(x0, 26 + b, x1, y1, 'G', w=2)
-                s.line(x0 - side, 27 + b, x1 - side, y1 - 2, 'h')
-                s.rows(int(x1) - 1, int(y1) + 1, ['GG', '.g'])
-
-    def face(s):
-        for x in (37, 59):
-            s.ellipse(x, 46 + b, 8, 7, ['K', 'u', 'u'], bias=-.6)                  # the hollows
-            if hit:
-                s.ellipse(x, 47 + b, 2.5, 2, ['y', 'Y'], bias=-.2)                  # dimmed
-            else:
-                r = 4.5 if blaze else 3.5
-                s.ellipse(x, 47 + b, r, r + 1, LAMP, bias=.5 if blaze else .2)
-            s.line(x - 8, 37 + b, x + 6, 36 + b + (1 if x > 48 else 0), 'n', w=2)  # soft brows
-        mh = 9 if act else 6 + (2 if final else 0)
-        s.ellipse(48, 68 + b, 6, mh, ['K', 'u', 'u'], bias=-.5)
-        s.line(45, 59 + b, 51, 59 + b, 'n')
-
-    def arms(s):
-        for side in (-1, 1):
-            sx, sy = 48 + side * 24, 56 + b
-            ex, ey = 48 + side * 44, 46 - up * 30 + b
-            s.line(sx, sy, ex, ey, 'U', w=5)
-            s.line(sx, sy - 2, ex, ey - 2, 'n', w=2)
-            mx, my = (sx + ex) / 2, (sy + ey) / 2
-            s.line(mx, my, mx + side * 4, my - 10, 'U', w=2)                      # twigs
-            s.line(ex, ey, ex + side * 2, ey - 8, 'U', w=2)
-            s.line(ex, ey, ex - side * 6, ey - 6, 'u', w=2)
-            for k in range(3):
-                s.put(ex + side * (k - 1) * 2, ey - 9 - k, 'h')
-
-    def lanterns(s):
-        for side in (-1, 1):
-            ex, ey = 48 + side * 40, 49 - up * 30 + b
-            s.line(ex, ey - 4, ex, ey, '3')
-            s.rows(int(ex) - 3, int(ey), ['.yYy.', 'y' + ('WLW' if blaze else 'LYL') + 'y', 'yLWLy' if blaze else 'yYLYy',
-                                          '.yyy.'])
-
-    def caps(s):
-        for (x, y) in ((24, 84), (70, 82), (31, 88)):
-            s.ellipse(x, y, 4, 2.5, ['r', 'R', 'o'], bias=.2)
-            s.put(x - 1, y - 1, 'W')
-            s.line(x, y + 2, x, y + 4, 'W')
-
-    c = layered(N, N, [roots, trunk, moss, face, arms, lanterns, caps])
-    if final:
-        sparks(c, [(10 + 6 * t, 24), (84, 20 + 5 * t), (20, 66 - 4 * t), (78, 62), (50 - 6 * t, 4), (90, 80)], 'YL')
-    if act and t == 1:
-        sparks(c, [(6, 4), (90, 6), (14, 12), (82, 12)], 'YL')
-    if hit:
-        sparks(c, [(18, 40), (80, 44), (24, 60)], 'nU')
-        c = shifted(c, 3, -2)
-    return c
 
 
 # ---------- Ulfrath, the old greymane: a pack leader of bark and grey fur ----------
@@ -568,7 +230,7 @@ def weirmaw(pose, t):
             if (x * 5 + y + t) % 4 == 0 and c.g[y][x] in '1234':
                 c.g[y][x] = FOAM[(x + y) % len(FOAM)]
     if act:
-        for (x, y) in ((18, 14), (76, 12), (12, 26), (82, 24), (26, 4), (68, 3)):
+        for (x, y) in ((18, 14), (76, 12), (12, 26), (82, 24), (26, 6), (68, 5)):   # spray, clear of the top rows
             c.rows(x + t * (1 if x > 48 else -1), y - t * 2, ['CW', 'cC'])
     if final:
         sparks(c, [(30, 8 - 2 * t), (66, 6 + 2 * t), (14, 40), (84, 38)], 'oO')
@@ -578,13 +240,6 @@ def weirmaw(pose, t):
 
 
 CAST = [
-    (BOSSES, 'mudscrap_king', mudscrap_king,
-     'Skarrow, King of Scrap, 96x96: a fat mudscrap under a golden stew pot, a red curtain for a cloak,\n'
-     'the stolen Lantern Stone at his chest and a toasting fork for a sceptre.'),
-    (BOSSES, 'archive_warden', archive_warden,
-     'Orrimund, 96x96: a tower of tablets bound with bronze, one rune eye, two floating tablet arms.'),
-    (BOSSES, 'rootmother', rootmother,
-     'Vaedris, 96x96: a hollow stump spirit with moss for hair, lanterns in her eyes and on her branches.'),
     (BOSSES, 'greymane', greymane,
      'Ulfrath, 96x96: the old pack leader facing the party, a crest of bark-hard spines, the head low,\n'
      'the teeth bared, one blind eye.'),
@@ -592,10 +247,28 @@ CAST = [
      "Gorvelith, 96x96: a giant eel with stone scales bursting out of the weir's broken sluice."),
 ]
 
+STORY = {
+    'mudscrap_king': ('Skarrow, King of Scrap, 128x128: a broad pot-bellied mudscrap under a dented golden stew pot,\n'
+                      'a red curtain for a cloak, the stolen Lantern Stone at his chest, a bent toasting fork.',
+                      'Skarrow, phase 2: the Lantern Stone sunk into his chest, swollen, on his knuckles, teal fire.'),
+    'archive_warden': ('Orrimund, 128x128: a hunched colossus of hewn archive stones bound with bronze, one rune eye.',
+                       'Orrimund, phase 2: its stones in a cloud round a column of rune-light and the great eye.'),
+    'rootmother': ('Vaedris, 128x128: a hollow stump spirit in real bark, moss for hair, lanterns for eyes.',
+                   'Vaedris, phase 2: the stump split open, the spirit of ash-grey roots with a heart of amber light.'),
+}
+
 
 def sprites():
+    import bossart
     out = []
     for path, name, draw, note in CAST:
         out.append((path, sprite_text(name, N, N, frames(draw),
                                       note + '\nFrames: idle_0 idle_1, act_0 act_1, hit, final_0 final_1 (under a third of life).')))
+    n = round(bossart.N * bossart.K128)
+    for sid, fr in bossart.frames().items():
+        base = sid[:-3] if sid.endswith('_p2') else sid
+        note = STORY[base][1 if sid.endswith('_p2') else 0]
+        note += ('\nFrames: idle_0 idle_1, act_0 act_1, hit, final_0 final_1 (under a third of life), transform_0..5.'
+                 if sid.endswith('_p2') else '\nFrames: idle_0 idle_1, act_0 act_1, act, hit.')
+        out.append((BOSSES, sprite_text(sid, n, n, fr, note)))
     return out
