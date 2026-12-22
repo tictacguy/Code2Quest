@@ -204,11 +204,11 @@ def lip(g, x, y_top, seed):
             g[y_top + 2][x] = 'i'
 
 
-def face(skin, rows=1):
+def face(skin, rows=1, boulders=None):
     g = [r[:] for r in FACES[skin](16 * rows)]
     hang = PNoise(64, 8, 52)
     if skin == 'rock':
-        relief(g)
+        relief(g, BOULDERS if boulders is None else boulders)
     for x in range(64):                                               # the level's grass, hanging over in clumps
         if skin == 'earth':
             n = 1 + int(hang(x, 0) * 5)
@@ -225,11 +225,18 @@ def face(skin, rows=1):
 
 # Buttresses down a rock face, (centre, half width): it juts out and draws back, never a wall.
 BUTTRESSES = ((6, 4), (19, 3), (31, 5), (45, 3), (55, 4))
-# Boulders fallen at its foot, (centre, radius across, radius up).
+# Boulders fallen at its foot, (centre, radius across, radius up): the stairs' cheeks keep these.
 BOULDERS = ((3, 3.5, 2.6), (14, 2.5, 2), (24, 4.5, 3.2), (38, 3, 2.3), (49, 4, 2.8), (60, 2.5, 2))
+# Each frame of a face has its own, each kept inside one 16-pixel segment (so a cell showing
+# another frame beside it never cuts one), alone or in a heap, some segments bare: with the
+# frames picked by place, a long face has them at no beat.
+FRAME_BOULDERS = {'base': ((5.5, 3.5, 2.6), (40, 4.5, 3.2)),
+                  'plain': ((26, 2.5, 2), (53, 3, 2.3), (59.5, 2, 1.6)),
+                  'v1': ((10, 4, 2.9), (44.5, 2.2, 1.7)),
+                  'v2': ((20, 2.2, 1.7), (24.5, 3.5, 2.6))}
 
 
-def relief(g):
+def relief(g, boulders):
     """A rock face that juts and recedes: buttresses lit on their west edge with a shadow cast
     east of them, and boulders fallen at its foot. Wraps sideways like the face."""
     h = len(g)
@@ -248,7 +255,7 @@ def relief(g):
                     g[y][x] = k
                 elif 1 < u < 1.6 and src[y][x] != 'K' and bayer(x, y) < 1.6 - u:
                     g[y][x] = DARKER.get(src[y][x], src[y][x])          # its shadow on the face east of it
-    for bx, rx, ry in BOULDERS:
+    for bx, rx, ry in boulders:
         cy = h - 1 - ry * 0.6
         for y in range(int(cy - ry) - 1, h):
             for x in range(int(bx - rx) - 1, int(bx + rx) + 2):
@@ -313,11 +320,10 @@ VARIANTS = {'earth': (('stone', 'roots', None, 'hollow'), (None, 'tuft', 'stone'
 def face_frames(skin, rows=1, part=None):
     """A face's frames: two plain (so most of a long face is plain) and two with a detail in
     some of its four segments; the engine picks one by place for each cell."""
-    full = face(skin, rows)
     y0, y1 = (0, 16) if part is None else (0, 16) if part == 'top' else (16, 32)
     out = []
     for name, plan in (('base', None), ('plain', None), ('v1', VARIANTS[skin][0]), ('v2', VARIANTS[skin][1])):
-        g = [r[:] for r in full]
+        g = face(skin, rows, FRAME_BOULDERS[name])
         for seg, kind in enumerate(plan or ()):
             if kind:
                 feature(g, skin, kind, seg * 16 + 8, max(y0, 5) if y0 == 0 else y0 + 1, y1 - 2)
