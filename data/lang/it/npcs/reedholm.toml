@@ -469,7 +469,7 @@ knows = ["Ormai i persici abboccano solo in fondo alle passerelle, dove l'acqua 
 [npc.nodes.first]
 say = [
   ["Piano, che me li spaventi. Ormai abboccano solo qui in fondo, dove è profondo."],
-  ["Per tre giorni dopo la luce verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
+  ["Per tre giorni dopo la notte del fascio verde non ho preso niente. Poi sono tornati, ma solo in fondo alle passerelle."],
 ]
 
 [[npc]]
