@@ -43,70 +43,70 @@ def put(g, x, y, k):
         g[y][x] = k
 
 
-# The hatch, seen from above: four planks, each a pixel off its neighbours at the ends, so the
-# lid is not a clean box. (first x, last x, top y, bottom y) of each plank.
-PLANKS = [(2, 4, 8, 13), (5, 7, 7, 13), (8, 10, 8, 14), (11, 13, 7, 13)]
-HINGES = (4, 11)                                                  # on the far edge
+# The hatch is a slab of the floor made of wood: as big as the cell nearly, lit a tone along its
+# top and left edges and in a dark slit along its bottom and right, as the stone slabs are. Its
+# planks run across in a grey-brown close to the stone.
+HX0, HX1, HY0, HY1 = 1, 14, 2, 14
+SEAMS = (5, 8, 11)                                                # between the planks
+JOINTS = {4: 9, 7: 4, 10: 11, 13: 6}                              # a butt joint in each plank, staggered
 
 
-def lid(g, flip=False):
-    """The cells of the lid (or of the hole it covers), and the slit of shade round them."""
-    cells = set()
-    for x0, x1, y0, y1 in PLANKS:
-        for x in range(x0, x1 + 1):
-            for y in range(y0, y1 + 1):
-                cells.add((x, y))
-    if flip:                                                      # turned over on its hinges, lying behind
-        cells = {(x, 13 - y) for x, y in cells if 13 - y >= 1}
-    for x, y in cells:
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            if (x + dx, y + dy) not in cells:
-                put(g, x + dx, y + dy, 'K')
-    return cells
+def boards(g, y0, y1, flip=False):
+    """Planks across from y0 to y1, grey-brown on top and in shade below, the seams dark, a
+    butt joint in each."""
+    for y in range(y0, y1 + 1):
+        row = (y1 - (y - y0)) if flip else y
+        lower = (row + 1) in SEAMS or row == HY1 - 1                 # each plank's lower half in shade
+        for x in range(HX0 + 1, HX1):
+            g[y][x] = '2' if lower else 'z'
+        if row in SEAMS:
+            for x in range(HX0 + 1, HX1):
+                g[y][x] = '1'
+        elif row in JOINTS:
+            g[y][JOINTS[row]] = '1'
+    return g
 
 
 def hatch_shut():
-    """A hatch of old planks flush with the floor: a dark slit all round, worn boards a little out
-    of true, two hinges on the far edge and an iron ring. No sides, no shadow: it lies in the floor."""
+    """The goblin king's hatch, shut: a wooden slab in the floor, an iron ring in the middle."""
     g = dungeon('dfloor', 'v0')
-    cells = lid(g)
-    for x, y in cells:
-        col = next(x - x0 for x0, x1, _, _ in PLANKS if x0 <= x <= x1)
-        g[y][x] = 'u' if col == 2 else 'U'
-    for x, y in ((3, 10), (6, 12), (9, 9), (12, 10)):
-        g[y][x] = 'z'                                               # worn spots
-    for hx in HINGES:                                               # strap hinges from the far edge
-        top = min(y for x, y in cells if x == hx)
-        g[top][hx], g[top + 1][hx], g[top][hx + 1] = '3', '2', '2'
-    g[11][7], g[11][8], g[12][7], g[12][8] = '3', '4', '2', '3'     # the ring, in its worn hollow
+    boards(g, HY0 + 1, HY1 - 1)
+    for x in range(HX0, HX1 + 1):
+        g[HY0][x] = '3'                                             # the lit top edge
+        g[HY1][x] = 'K'                                             # the slit below
+    for y in range(HY0, HY1 + 1):
+        g[y][HX0] = '3' if y < HY1 else 'K'                         # the lit left edge
+        g[y][HX1] = 'K'                                             # the slit on the right
+    for x, y in ((4, 6), (11, 9), (6, 12), (10, 3)):
+        g[y][x] = '2'                                               # worn spots in the boards
+    for (x, y), k in zip(((7, 7), (8, 7), (6, 8), (9, 8), (7, 9), (8, 9)), '443322'):
+        g[y][x] = k                                                 # the iron ring
+    g[8][7] = g[8][8] = 'z'
     return g
 
 
 def hatch_open():
-    """The same hatch open: the lid turned over on its hinges and lying behind, its underside up
-    (two battens and a brace); the hole black, the top two rungs of a rope ladder catching the
-    light before the dark takes them."""
+    """The same hatch open: the lid turned up over its far edge, the same boards; below it the
+    hole, black, with the top two rungs of a rope ladder."""
     g = dungeon('dfloor', 'v0')
-    hole = lid(g)
-    for x, y in hole:
-        g[y][x] = 'K'
-    for x, y in hole:                                               # the far wall of the shaft, then black
-        if (x, y - 1) not in hole:
-            g[y][x] = '1'
-    under = lid(g, flip=True)
-    for x, y in under:
-        col = next(x - x0 for x0, x1, _, _ in PLANKS if x0 <= x <= x1)
-        g[y][x] = 'u' if col == 2 else 'U'
-    for x, y in under:
-        if y in (2, 5) or (y in (3, 4) and x in (9 - 2 * (y - 3), 8 - 2 * (y - 3))):
-            g[y][x] = 'z'                                           # battens and the brace
-    for hx in HINGES:
-        g[6][hx] = '3'                                              # hinges at the turn
-    for x, k in ((5, 'e'), (10, 'z')):                              # the ladder's rails, into the dark
-        for y, kk in ((7, k), (8, k), (9, 'z'), (10, 'z'), (11, 'u'), (12, 'u')):
-            if (x, y) in hole:
-                g[y][x] = kk
-    for y, k in ((8, 'n'), (10, 'U'), (12, 'u')):                   # three rungs, each dimmer
+    top = 8                                                         # the far rim of the hole
+    boards(g, HY0 - 1, top - 2, flip=True)                          # the lid's underside, standing up
+    for x in range(HX0, HX1 + 1):
+        g[HY0 - 2][x] = '3'                                         # its edge, lit
+        g[top - 1][x] = '2'                                         # its foot, in shade
+    for y in range(HY0 - 2, top):
+        g[y][HX0] = '3'
+        g[y][HX1] = '2'
+    for x in (3, 12):                                               # the battens under the lid
+        for y in range(HY0 - 1, top - 1):
+            g[y][x] = '2'
+    for y in range(top, HY1 + 1):                                   # the hole, black under its far wall
+        for x in range(HX0, HX1 + 1):
+            g[y][x] = '1' if y == top or x == HX0 else 'K'
+    for x in (5, 10):                                               # the ladder's rails, into the dark
+        for y, k in ((top, 'z'), (top + 1, 'z'), (top + 2, '2'), (top + 3, '2'), (top + 4, '1')):
+            g[y][x] = k
+    for y, k in ((top + 1, 'z'), (top + 3, '2')):                   # two rungs, the second dimmer
         for x in range(6, 10):
             g[y][x] = k
     return g
@@ -156,11 +156,11 @@ MARK = ['..ooo..',
         '..ooo..']
 
 
-def plate(keys, face='2', rim=None):
+def plate(keys):
     g = dungeon('rune_plate', 'f0')
     for y in range(4, 12):
         for x in range(4, 12):
-            g[y][x] = rim if rim and (x == 4 or y == 4) else '3' if (x == 4 or y == 4) else face
+            g[y][x] = '3' if x == 4 or y == 4 else '2'
     for dy, r in enumerate(MARK):
         for dx, k in enumerate(r):
             if k != '.':
@@ -174,10 +174,11 @@ def plate_cold():
 
 
 def plate_lit(step):
-    """The plate awake, in sea-teal light: f0 the ring and the eye lit, f1 a little brighter."""
+    """The same plate awake: its grooves lit sea-teal, a pale point at the heart; f1 a little
+    brighter."""
     if step == 0:
-        return plate({'o': 'T', 'e': 'T', 'c': 'C'}, face='t', rim='T')
-    return plate({'o': 'T', 'e': 'C', 'c': 'W'}, face='t', rim='C')
+        return plate({'o': 'T', 'e': 'T', 'c': 'D'})
+    return plate({'o': 'T', 'e': 'D', 'c': 'W'})
 
 
 def sprites():
