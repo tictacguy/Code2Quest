@@ -5,7 +5,7 @@
 
 use super::character::Character;
 use super::time::GameTime;
-use crate::content::script::{Action, Cond, Lasting, QuestPhase, parse_action, parse_cond};
+use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
 use crate::content::{Content, Element, Stats};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
@@ -158,6 +158,10 @@ pub enum Request {
     EndChapter(u32),
     /// Let the player make this part of the hero: name, look or class.
     Create(String),
+    /// In a scene: someone shows at this cell of the map.
+    Appear(String, (i32, i32)),
+    /// In a scene: someone walks to this spot.
+    Walk(String, Spot),
 }
 
 impl GameState {
@@ -672,6 +676,8 @@ impl GameState {
                 }
             }
             Action::Create(what) => return Some(Request::Create(what.clone())),
+            Action::Appear(npc, x, y) => return Some(Request::Appear(npc.clone(), (*x, *y))),
+            Action::Walk(npc, to) => return Some(Request::Walk(npc.clone(), *to)),
         }
         None
     }

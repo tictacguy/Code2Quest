@@ -247,9 +247,7 @@ pub fn tick(app: &mut App) -> Flow {
             s.banner = None;
         }
     }
-    let mut player = vec![(s.g.x, s.g.y)];
-    player.extend(s.walk.as_ref().map(|w| w.from));
-    player.extend(super::follow::tiles(s));
+    let player = s.player_tiles();
     s.field.tick_npcs(&mut s.ui_rng, &player, content);
     let night = s.g.time.phase() == crate::game::DayPhase::Night;
     s.field
@@ -264,10 +262,11 @@ pub fn tick(app: &mut App) -> Flow {
     }
     let then = w.then.take();
     let back = w.back;
+    let from = w.from;
     s.walk = None;
     // Back on the tile it never left: nothing happens there again.
     if !back {
-        after_step(app, then);
+        after_step(app, then, from);
     }
     // Keep walking while a direction is held: a key pressed during the step, or the key
     // still down.
@@ -286,7 +285,8 @@ pub fn tick(app: &mut App) -> Flow {
     Flow::Stay
 }
 
-fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
+/// The step from `from` ended.
+fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32)) {
     let content = &app.ctx.content;
     let s = app.session.as_mut().unwrap();
     if let Some((m, x, y)) = then {
@@ -312,6 +312,13 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>) {
         })
         .cloned();
     if let Some(t) = trig {
+        if content.scene_walks(&t.scene) {
+            // Left in the middle, the game goes back to the step before.
+            let mut was = s.g.clone();
+            (was.x, was.y) = from;
+            was.steps = was.steps.saturating_sub(1);
+            s.scene_save = Some(was);
+        }
         if !t.repeat {
             s.g.flags.insert(trigger_flag(&map, &t.id));
         }
