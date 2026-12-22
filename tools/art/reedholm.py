@@ -407,6 +407,66 @@ def pile(g, x, y0, y1, wet_from):
         put(g, x + 2, y, 'u')
 
 
+STAIR = (1, 14)    # the steps down from a stilt house's door, across its middle cell: 14 wide, as stilt_landing
+
+
+def stilt_stairs(g, W, H, floor):
+    """The steps from the door down to the walkway: on the middle cell of the bottom row, as wide
+    as stilt_landing, running right down to the cell's foot so they land on its boards with no
+    water between. A post and a hand rail each side."""
+    cell = W // 2 - 8                                              # the middle cell's west edge
+    x0, x1 = cell + STAIR[0], cell + STAIR[1]
+    for y in range(floor + 2, H):
+        i, k = divmod(y - floor - 2, 3)
+        for x in range(x0, x1 + 1):
+            g[y][x] = 'q' if k == 0 and x < x1 - 3 else 'n' if k == 0 else 'U' if k == 1 else 'u'
+    for y in range(floor + 2, H):                                  # the stringers each side
+        put(g, x0 - 1, y, 'U'); put(g, x1 + 1, y, 'u')
+    for x in (x0 - 2, x1 + 1):                                     # posts and rails
+        for y in range(floor - 4, floor + 4):
+            put(g, x, y, 'n'); put(g, x + 1, y, 'U')
+    for y in range(floor - 6, floor - 4):
+        for x in range(x0 - 4, x0):
+            put(g, x, y, 'n')
+        for x in range(x1 + 1, x1 + 5):
+            put(g, x, y, 'U')
+
+
+def stilt_landing(side, seed=14):
+    """The walkway's landing at the foot of a stilt house's steps: as wide as the steps, square
+    under them, the steps' shadow on its first boards, piles under its corners. The walkway
+    comes to it from the south ('s', straight on) or from the west or east ('w', 'e', turning
+    there). The boards run across the way up the steps."""
+    deck = [[False] * 16 for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            inside = STAIR[0] <= x <= STAIR[1] and y <= 12
+            if side == 's' and y > 12 and VX[0] <= x <= VX[1]:
+                inside = True
+            if side == 'w' and x < 1 and HY[0] <= y <= HY[1]:
+                inside = True
+            if side == 'e' and x > 14 and HY[0] <= y <= HY[1]:
+                inside = True
+            if y > 10 and inside and not (side == 's' and y > 12):   # cut the closed corners
+                if (x <= 2 and side != 'w') or (x >= 13 and side != 'e'):
+                    if (x <= 2 and x + (12 - y) < 2) or (x >= 13 and (14 - x) + (12 - y) < 2):
+                        inside = False
+            deck[y][x] = inside
+    g = grid(16, 16)
+    deck_boards(g, deck, lambda x, y: 'h', seed)
+    for y in range(0, 3):                                          # the steps' shadow on the boards
+        for x in range(16):
+            if deck[y][x] and (y < 2 or (x + y) % 2):
+                g[y][x] = DARKER.get(g[y][x], g[y][x])
+    edge_ink(g, deck)
+    water_shadow(g, deck)
+    for px in (1, 12):                                             # pile heads at its corners
+        pile_head(g, px, 8)
+    if side != 's':
+        piles_under(g, deck, (2, 12))
+    return g
+
+
 def stilt_house_tall(night=False):
     """A narrow house of two floors on piles over the water, three tiles across: plank walls,
     a steep reed-thatched roof whose gable faces us, a landing and a ladder at the door on the
@@ -432,18 +492,7 @@ def stilt_house_tall(night=False):
     window(g, 9, 73, 6, 7, night, panes=1, shutters=None)
     window(g, 33, 73, 6, 7, night, panes=1)
     window(g, 19, 55, 10, 8, night, shutters=('t', 'Q'))
-    # the landing at the door, seen from above: boards across, on the bottom row's middle cell
-    for y in range(floor + 2, H - 4):
-        i, k = divmod(y - floor - 2, 3)
-        for x in range(14, 34):
-            g[y][x] = 'u' if k == 2 else board(k, x, 9 + i)
-    for x in range(14, 34):
-        put(g, x, H - 4, 'U'); put(g, x, H - 3, 'u')
-    for y in range(floor + 2, H - 2):                              # its edges, posts at the corners
-        put(g, 13, y, 'm'); put(g, 34, y, 'm')
-    for x in (13, 32):
-        for y in range(floor - 4, floor + 4):
-            put(g, x, y, 'n'); put(g, x + 1, y, 'U')
+    stilt_stairs(g, W, H, floor)
     # the roof: a steep gable facing us, its two slopes of reed thatch running back
     roof_gable(g, W // 2, 34, 50, W // 2 - 1, 26, seed=41)
     underside(g, 6, W - 7, 51, 4)
@@ -800,6 +849,10 @@ def sprites():
                        f'A landing where a short jetty leaves the walkway to the {side[b]}.'))
     out.append(one('boardwalk_h_post', base(straight_post('h')), 'A dock_h with its pile heads showing: one every two tiles.'))
     out.append(one('boardwalk_v_post', base(straight_post('v')), 'A dock with its pile heads showing: one every two tiles.'))
+    for sd, what in (('s', 'from the south, straight on'), ('w', 'from the west, turning there'),
+                     ('e', 'from the east, turning there')):
+        out.append(one(f'stilt_landing_{sd}', base(stilt_landing(sd)),
+                       f"The landing at the foot of a stilt house's steps: the walkway comes {what}."))
     out.append(one('jetty_end_s', base(jetty_end('s')), 'The end of a short jetty going south, a mooring post on it.'))
     out.append(one('jetty_end_e', base(jetty_end('e')), 'The end of a short jetty going east, a mooring post on it.'))
     out.append(one('boardwalk_jog_s', base(boardwalk_jog('h')), 'A dock_h that bows south in the middle.'))

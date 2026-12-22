@@ -210,6 +210,69 @@ unnnnnnnnnnnnm.u
 mUUUUUUUUUUUUma.
 muuuuuuuuuuuum.a
 
+# The landing at the foot of a stilt house's steps: the walkway comes from the south, straight on. From tools/art/reedholm.py.
+sprite stilt_landing_s
+size 16 16
+frame base
+mUUNUNUUNUNUUNUm
+mUUUUUUUUUUUUUUm
+muUuUuUuUuUuUuUm
+muuuuuuuuuuuuuum
+mnnnqnnnnqnnnnqm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+muuuuuuuuuuuuuum
+muuunqnnnnqnuuum
+muZunnnnnnnnuZum
+muuuUUUUUUUUuuum
+muuuuuuuuuuuuuUa
+.UnnnnqnnnnqnUu.
+mnUnnnnUnnnnUnma
+mUUUUUUUUUUUUUm.
+muuuuuuuuuuuuuma
+
+# The landing at the foot of a stilt house's steps: the walkway comes from the west, turning there. From tools/art/reedholm.py.
+sprite stilt_landing_w
+size 16 16
+frame base
+mUUNUNUUNUNUUNUm
+UUUUUUUUUUUUUUUm
+UuUuUuUuUuUuUuUm
+uuuuuuuuuuuuuuum
+nnnnqnnnnqnnnnqm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
+uuuuuuuuuuuuuuum
+quuunqnnnnqnuuum
+nuZunnnnnnnnuZum
+UuuuUUUUUUUUuuum
+uuuuuuuuuuuuuuUa
+UqnnnnqnnnnqnUu.
+uUUuUUUUUUUUUu.a
+auUuuuuuuuuuUua.
+.DddDa.a.a.DddD.
+
+# The landing at the foot of a stilt house's steps: the walkway comes from the east, turning there. From tools/art/reedholm.py.
+sprite stilt_landing_e
+size 16 16
+frame base
+mUUNUNUUNUNUUNUm
+mUUUUUUUUUUUUUUU
+muUuUuUuUuUuUuUu
+muuuuuuuuuuuuuuu
+mnnnqnnnnqnnnnqn
+mnnnnnnnnnnnnnnn
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
+muuunqnnnnqnuuuq
+muZunnnnnnnnuZun
+muuuUUUUUUUUuuuU
+muuuuuuuuuuuuuuu
+.UnnnnqnnnnqnnnU
+.uUuUUUUUUUUUuUu
+..UuuuuuuuuuUuu.
+.DddDa.a.a.DddDa
+
 # The end of a short jetty going south, a mooring post on it. From tools/art/reedholm.py.
 sprite jetty_end_s
 size 16 16
@@ -727,32 +790,32 @@ KKKKKnKKKKKKKrKKKKKKKrKKKKKKKKKKKKKKKKKKKKUuKKKK
 ....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
 ....KnUuunUUuqnnu33nttQttQ4tQ22uuUUUuuuuunUuK...
 ....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
-....KnUuunUUuqnnu33mmmmmmmmmQ22uuUUUuuuuunUuK...
-....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
-....KnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuK...
-...KKnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuK...
-..KnUnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuuK..
-..KnUnUuunUUunUn4444444444444444nUUUuuuuunUuuK..
-..KnUnUuUUUUUnUUUUUUUUUUUUUUUUUUnUUUUUUUUnUuuK..
-..KnUnUuuuuuunUuuuuuuuuuuuuuuuuunUuuuuuuunUuuKK.
-.KanUKKKKKKKKnUqnnnnqnnnnqnnnnqnnUmKKKKKKKKUuKaK
-KaKnUuKaKaKaKnUnnnnnnnnnnnnnnnnnnUmaKaKaKanUuaK.
-.KanUuaKaKaKamuuuuuuuuuuuuuuuuuuuumKaKaKaKnUuKaK
-KaKnUuKaKaKaKmnnqnnnnqnnnnqnnnnqnnmaKaKaKanUuaK.
-.KanUuaKaKaKamnnnnnnnnnnnnnnnnnnnnmKaKaKaKnUuKaK
-KaKnUuKaKaKaKmuuuuuuuuuuuuuuuuuuuumaKaKaKanUuaK.
-.KanUuaKaKaKamnnnqnnnnqnnnnqnnnnqnmKaKaKaKnUuKaK
-KaKnUuKaKaKaKmnnnnUnnnnUnnnnnnnnnnmaKaKaKanUuaK.
-.KanUuaKaKaKamuuuuuuuuuuuuuuuuuuuumKaKaKaKnUuKaK
-KaKiuuKaKaKaKmnnnnqnnnnqnnnnqnnnnqmaKaKaKaiuuaK.
-.KaUuuaKaKaKamUnnnnUnnnnUnnnnUnnnnmKaKaKaKiuuKaK
-KaKiuuKaKaKaKmuuuuuuuuuuuuuuuuuuuumaKaKaKaUuuaK.
-.KKUuuKK.K.KKmqnnqnqnnqnqnnnnqnnnnmK.K.K.KUuuK..
-..KiuuK.....KmnUnnnnUnnnnUnnnnUnnnmK.....KUuuK..
-..KiuuK.....KmUUUUUUUUUUUUUUUUUUUUmK.....KiuuK..
-..KUuuK.....KmuuuuuuuuuuuuuuuuuuuumK.....KUuuK..
-...KKK.......KKKKKKKKKKKKKKKKKKKKKK.......KKK...
-................................................
+....KnUuunUUunnnn33mmmmmmmmmQ22UUUUUuuuuunUuK...
+....KnUuunUUunnnn33nttQttQttQ22UUUUUuuuuunUuK...
+....KnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuK...
+...KKnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuK...
+..KnUnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuuK..
+..KnUnUuunUUuqnnU44444444444444nUUUUuuuuunUuuK..
+..KnUnUuUUUUUUUnUUUUUUUUUUUUUUUnUUUUUUUUUnUuuK..
+..KnUnUuuuuuuuunUuuuuuuuuuuuuuunUuuuuuuuunUuuKK.
+.KanUKKKKKKKKKKnUqqqqqqqqqqnnnnnUKKKKKKKKKKUuKaK
+KaKnUuKaKaKaKnUnUUUUUUUUUUUUUUUnUUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUuuuuuuuuuuuuuuunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUqqqqqqqqqqnnnnunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUUUUUUUUUUUUUUUunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUuuuuuuuuuuuuuuunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUqqqqqqqqqqnnnnunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUUUUUUUUUUUUUUUunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUuuuuuuuuuuuuuuunUuKaKaKaKnUuKaK
+KaKiuuKaKaKaKiuuUqqqqqqqqqqnnnnuUuuaKaKaKaiuuaK.
+.KaUuuaKaKaKaUuuUUUUUUUUUUUUUUUuUuuKaKaKaKiuuKaK
+KaKiuuKaKaKaKUuuUuuuuuuuuuuuuuuuUuuaKaKaKaUuuaK.
+.KKUuuKK.K.KKiuuUqqqqqqqqqqnnnnuUuuK.K.K.KUuuK..
+..KiuuK.....KUuuUUUUUUUUUUUUUUUuUuuK.....KUuuK..
+..KiuuK.....KUuuUuuuuuuuuuuuuuuuiuuK.....KiuuK..
+..KUuuK.....KUuuUqqqqqqqqqqnnnnuUuuK.....KUuuK..
+...KKK.......KKKUUUUUUUUUUUUUUUuKKK.......KKK...
+...............KUuuuuuuuuuuuuuuuK...............
 frame n0
 ................................................
 ................................................
@@ -840,32 +903,32 @@ KKKKKnKKKKKKKrKKKKKKKrKKKKKKKKKKKKKKKKKKKKUuKKKK
 ....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
 ....KnUuunUUuqnnu33nttQttQ4tQ22uuUUUuuuuunUuK...
 ....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
-....KnUuunUUuqnnu33mmmmmmmmmQ22uuUUUuuuuunUuK...
-....KnUuunUUuqnnu33nttQttQttQ22uuUUUuuuuunUuK...
-....KnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuK...
-...KKnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuK...
-..KnUnUuunUUunUnu33nttQttQttQ22unUUUuuuuunUuuK..
-..KnUnUuunUUunUn4444444444444444nUUUuuuuunUuuK..
-..KnUnUuUUUUUnUUUUUUUUUUUUUUUUUUnUUUUUUUUnUuuK..
-..KnUnUuuuuuunUuuuuuuuuuuuuuuuuunUuuuuuuunUuuKK.
-.KanUKKKKKKKKnUqnnnnqnnnnqnnnnqnnUmKKKKKKKKUuKaK
-KaKnUuKaKaKaKnUnnnnnnnnnnnnnnnnnnUmaKaKaKanUuaK.
-.KanUuaKaKaKamuuuuuuuuuuuuuuuuuuuumKaKaKaKnUuKaK
-KaKnUuKaKaKaKmnnqnnnnqnnnnqnnnnqnnmaKaKaKanUuaK.
-.KanUuaKaKaKamnnnnnnnnnnnnnnnnnnnnmKaKaKaKnUuKaK
-KaKnUuKaKaKaKmuuuuuuuuuuuuuuuuuuuumaKaKaKanUuaK.
-.KanUuaKaKaKamnnnqnnnnqnnnnqnnnnqnmKaKaKaKnUuKaK
-KaKnUuKaKaKaKmnnnnUnnnnUnnnnnnnnnnmaKaKaKanUuaK.
-.KanUuaKaKaKamuuuuuuuuuuuuuuuuuuuumKaKaKaKnUuKaK
-KaKiuuKaKaKaKmnnnnqnnnnqnnnnqnnnnqmaKaKaKaiuuaK.
-.KaUuuaKaKaKamUnnnnUnnnnUnnnnUnnnnmKaKaKaKiuuKaK
-KaKiuuKaKaKaKmuuuuuuuuuuuuuuuuuuuumaKaKaKaUuuaK.
-.KKUuuKK.K.KKmqnnqnqnnqnqnnnnqnnnnmK.K.K.KUuuK..
-..KiuuK.....KmnUnnnnUnnnnUnnnnUnnnmK.....KUuuK..
-..KiuuK.....KmUUUUUUUUUUUUUUUUUUUUmK.....KiuuK..
-..KUuuK.....KmuuuuuuuuuuuuuuuuuuuumK.....KUuuK..
-...KKK.......KKKKKKKKKKKKKKKKKKKKKK.......KKK...
-................................................
+....KnUuunUUunnnn33mmmmmmmmmQ22UUUUUuuuuunUuK...
+....KnUuunUUunnnn33nttQttQttQ22UUUUUuuuuunUuK...
+....KnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuK...
+...KKnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuK...
+..KnUnUuunUUuqnnU33nttQttQttQ22nUUUUuuuuunUuuK..
+..KnUnUuunUUuqnnU44444444444444nUUUUuuuuunUuuK..
+..KnUnUuUUUUUUUnUUUUUUUUUUUUUUUnUUUUUUUUUnUuuK..
+..KnUnUuuuuuuuunUuuuuuuuuuuuuuunUuuuuuuuunUuuKK.
+.KanUKKKKKKKKKKnUqqqqqqqqqqnnnnnUKKKKKKKKKKUuKaK
+KaKnUuKaKaKaKnUnUUUUUUUUUUUUUUUnUUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUuuuuuuuuuuuuuuunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUqqqqqqqqqqnnnnunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUUUUUUUUUUUUUUUunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUuuuuuuuuuuuuuuunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUqqqqqqqqqqnnnnunUuKaKaKaKnUuKaK
+KaKnUuKaKaKaKnUuUUUUUUUUUUUUUUUunUuaKaKaKanUuaK.
+.KanUuaKaKaKanUuUuuuuuuuuuuuuuuunUuKaKaKaKnUuKaK
+KaKiuuKaKaKaKiuuUqqqqqqqqqqnnnnuUuuaKaKaKaiuuaK.
+.KaUuuaKaKaKaUuuUUUUUUUUUUUUUUUuUuuKaKaKaKiuuKaK
+KaKiuuKaKaKaKUuuUuuuuuuuuuuuuuuuUuuaKaKaKaUuuaK.
+.KKUuuKK.K.KKiuuUqqqqqqqqqqnnnnuUuuK.K.K.KUuuK..
+..KiuuK.....KUuuUUUUUUUUUUUUUUUuUuuK.....KUuuK..
+..KiuuK.....KUuuUuuuuuuuuuuuuuuuiuuK.....KiuuK..
+..KUuuK.....KUuuUqqqqqqqqqqnnnnuUuuK.....KUuuK..
+...KKK.......KKKUUUUUUUUUUUUUUUuKKK.......KKK...
+...............KUuuuuuuuuuuuuuuuK...............
 
 # A low square tower of the keep, whole: three tiles across. From tools/art/reedholm.py.
 sprite keep_tower

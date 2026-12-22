@@ -4395,6 +4395,36 @@ layer = "floor"
 ground = "water"
 
 [[tile]]
+id = "stilt_landing_s"
+sprite = "stilt_landing_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "stilt_landing_w"
+sprite = "stilt_landing_w"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
+id = "stilt_landing_e"
+sprite = "stilt_landing_e"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "water"
+
+[[tile]]
 id = "boardwalk_jog_s"
 sprite = "boardwalk_jog_s"
 walk = true
