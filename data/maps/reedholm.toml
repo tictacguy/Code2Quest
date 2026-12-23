@@ -277,6 +277,68 @@ text = [
   "The lowest, two marks below the top, in gold that has nearly gone: 'The King's Still'.",
 ]
 
+# The town's doors, shut (no house here has a way in yet): one sign each, read from the
+# cell in front. The shrine at (57,30) stays open for its altar.
+[[signs]]
+at = [8, 5]
+text = ["The door is shut. Someone inside is singing to a baby, not very well."]
+
+[[signs]]
+at = [31, 7]
+text = ["A long house on stilts. The door is latched, and a net hangs drying across it."]
+
+[[signs]]
+at = [25, 8]
+text = ["The door is shut. Somewhere above, a kettle starts to sing."]
+
+[[signs]]
+at = [36, 10]
+text = ["A low house over the water. The door is shut, and an eel trap leans beside it."]
+
+[[signs]]
+at = [18, 15]
+text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
+
+[[signs]]
+at = [4, 19]
+text = ["The door is shut. Reeds are drying in bundles under the eaves."]
+
+[[signs]]
+at = [23, 25]
+text = ["Shut, and nobody answers. The shutters are closed too."]
+
+[[signs]]
+at = [30, 25]
+text = ["The door is shut. A pot of geraniums sits on the sill."]
+
+[[signs]]
+at = [4, 29]
+text = ["Shut. There's a smell of smoked fish and pipe smoke."]
+
+[[signs]]
+at = [45, 37]
+text = ["The boathouse doors are chained. Through the gap: tar, sawdust and a hull upside down on trestles."]
+
+[[signs]]
+at = [51, 37]
+text = ["Shut. The water slaps at the stilts underneath, the only one talking."]
+
+[[signs]]
+at = [4, 41]
+text = ["The forge door is shut to keep the heat in. Halvard works at the anvil outside."]
+
+[[signs]]
+at = [11, 41]
+text = ["Shut. Muddy boots wait on the step, toes to the door."]
+
+[[signs]]
+at = [23, 41]
+text = ["The door is shut. A child's drawing of the statue in the square is pinned to it."]
+
+[[signs]]
+at = [31, 41]
+text = ["The shop door is shut. Wenna sells from the step, where the fish stay cool."]
+
 # The sluices show open or shut as Tobb sets them (his levers are a talk with him, for now;
 # they move into his house with the interiors).
 [[patches]]
@@ -479,19 +541,7 @@ ffffffffff
    ffff
 '''
 
-# At dusk the keep's reflection lies across the lake...
-[[patch_sets]]
-id = "keep_reflection"
-when = ["time:dusk"]
-at = [53, 20]
-legend = { "1" = "keep_reflection_1", "2" = "keep_reflection_2", "3" = "keep_reflection_3", "4" = "keep_reflection_4", "5" = "keep_reflection_5", "6" = "keep_reflection_6" }
-grid = '''
-12
-34
-56
-'''
-
-# ...and stones come up along it, round the shrine's rock to the foot of its steps...
+# At dusk stones come up across the lake, round the shrine's rock to the foot of its steps...
 [[patch_sets]]
 id = "dusk_stones"
 when = ["time:dusk"]
