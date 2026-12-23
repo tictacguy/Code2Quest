@@ -493,7 +493,7 @@ species = "Umano"
 occupation = "Guardia alla porta della sala del re"
 
 [npc.nodes.first]
-say = [["Di giorno la principessa ascolta le suppliche. Là dentro parla piano. Lei lo fa."]]
+say = [["Di giorno la principessa ascolta le suppliche. Là dentro si parla piano. Lei per prima."]]
 
 [[npc]]
 id = "keep_door_guard_b"
@@ -502,7 +502,7 @@ species = "Umano"
 occupation = "Guardia alla porta della sala del re"
 
 [npc.nodes.first]
-say = [["Stai dritto, ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
+say = [["State dritti, ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
 
 [[npc]]
 id = "keep_throne_guard_a"
@@ -563,7 +563,7 @@ occupation = "Serva della rocca"
 schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
-say = [["Piatti al salone, boccali alle guardie, e niente alla sala del re. Lì dentro non mangia più nessuno dalla notte della luce verde."]]
+say = [["Piatti al salone, boccali alle guardie, e niente alla sala del re. Lì dentro non mangia più nessuno dalla notte del fascio verde."]]
 
 [[npc]]
 id = "sigrun"
@@ -574,7 +574,7 @@ schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
 say = [
-  ["Fuori dalla mia cucina, a meno che tu non voglia mescolare. Lo stufato d'anguilla non si guarda da solo."],
+  ["Fuori dalla mia cucina, a meno che tu non sia qui per mescolare. Lo stufato d'anguilla non si gira da solo."],
   ["Il re mangiava al tavolo lungo con i barcaioli. Adesso la principessa mangia da sola. Ogni sera le mando la stessa scodella."],
 ]
 
