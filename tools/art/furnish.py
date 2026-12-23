@@ -151,15 +151,15 @@ def table_wares():
     return ink(g)
 
 def table_long():
-    """A table one cell wide and two long, 16x32, seen from above: a deep plank top, two plates
-    and a cup on it, a short apron at its foot, two legs."""
+    """A table one cell wide and two long, 16x32, seen from above: a deep plank top with its rim
+    lit and the grain running along it, two plates on it, a short apron at its foot, two legs."""
     g = grid(16, 32)
     box(g, 1, 14, 2, 23, 3)
-    for y in (9, 17):                                               # the joints between planks
-        rect(g, 2, y, 12, y, 'U')
+    rect(g, 1, 2, 12, 2, 'S'); rect(g, 1, 3, 1, 24, 'S')            # the top's rim, lit
+    for x, y0, y1 in ((4, 8, 14), (7, 3, 7), (10, 10, 18), (5, 19, 23), (11, 21, 24)):  # grain along the planks
+        rect(g, x, y0, x, y1, 'U')
     rows_at(g, 4, 4, ['.WWW.', 'W555W', '.WWW.'])                   # a plate
     rows_at(g, 6, 19, ['.WWW.', 'W555W', '.WWW.'])                  # another
-    rows_at(g, 9, 11, ['qQ', 'QQ'])                                 # a cup
     for x in (2, 12):
         put(g, x, 28, 'u'); put(g, x + 1, 28, 'u'); put(g, x, 29, 'u')
     return ink(g)
