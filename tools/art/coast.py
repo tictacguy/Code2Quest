@@ -9,8 +9,8 @@ coast. Light from the top left, the palette of the rest of the ground art.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
   sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
                f0..f2 move the foam (object over water, blocks).
-  driftwood    one log the sea brought in, low and flat, bleached silver, a strand of weed on
-               it; long and thin (v0) or short and thick (v1), picked by place (object, walkable).
+  driftwood    a length of branch the sea brought in, bleached brown and round like the logs by the
+               wreck; v0 plain, v1 with a thin twig, picked by place (object, walkable).
   nest_eggs, nest_gull   a gull's nest of dry grass and twigs in a hollow of the sand, with
                three speckled eggs, or with the gull sitting on it (object, blocks).
   kite         the children's kite lying on the sand, red and orange, its tail curling away
@@ -366,43 +366,30 @@ def surf(v):
     return frames
 
 
+DRIFTWOOD = {
+    0: [
+        "................", "................", "................", "................",
+        "................", "................", "................", "..........XXXXn.",
+        ".......XXXnnnUZ.", "..XXXXXUnUUuuun.", ".nnnnnUUuuu.....", ".uuuuuuu........",
+        "................", "................", "................", "................",
+    ],
+    1: [
+        "................", "................", "................", "................",
+        "................", "................", "................", "............n...",
+        "...........U....", ".....XXXXXU.....", ".nXXnnnnnUnXXX..", ".ZnUUUUUUUUUnnu.",
+        ".nuuuuuuuuuuuu..", "................", "................", "................",
+    ],
+}
+
+
 def driftwood(v):
-    """16x16: one log the sea brought in, low and flat on the sand, bleached silver by the salt:
-    lit along its top, a darker underside, the grain in long lines, a strand of weed over it.
-    v 0 long and thin with a broken end, v 1 shorter and thicker with a knot."""
-    g = grid(16, 16)
-    (x0, y0), (x1, y1), r = ((1.5, 11), (14.5, 9), 1.7) if v == 0 else ((3, 11.5), (13, 10.5), 2.1)
-    L = math.hypot(x1 - x0, y1 - y0)
-    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5 - x0, y + 0.5 - y0
-            t = (px * (x1 - x0) + py * (y1 - y0)) / (L * L)
-            rr = r * (0.75 if t > 0.85 else 1)                            # it tapers to one end
-            if not 0 <= t <= 1:
-                continue
-            d = px * nx + py * ny
-            if abs(d) > rr:
-                continue
-            c = '5' if d < -rr * 0.3 else '4' if d < rr * 0.45 else '3'
-            if c == '4' and int(t * 30) % 7 in (2, 3) and abs(d) < rr * 0.2:
-                c = '3'                                               # the grain, in long lines
-            g[y][x] = c
-    if v == 0:
-        for (x, y) in ((1, 10), (1, 12), (2, 12)):                    # the broken end, jagged
-            g[y][x] = '.'
-    else:
-        g[11][7] = '2'; g[11][8] = '3'; g[10][7] = '3'                # a knot
-    weed = [(5, 9), (5, 10), (6, 10), (5, 12), (6, 13)] if v == 0 else [(10, 9), (11, 9), (11, 10), (10, 12), (10, 13), (11, 13)]
-    for (x, y) in weed:
-        g[y][x] = 'G' if y < 11 else 'g'
-    out = [r[:] for r in g]
-    for y in range(16):
-        for x in range(16):
-            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] != '.'
-                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = 'm'
-    return out
+    """16x16, drawn by hand after the logs round the wreck on the same beach: a length of branch
+    the sea brought in, lying across most of the cell, bleached brown, shaded round like a log
+    (pale on top, X n U, down to a dark underside u that runs the whole length of its foot),
+    its top and bottom edges not parallel but gently waving, no ink round it. One end is cut,
+    its rings showing pale (Z), the other broken off in splinters. v 1 keeps a thin side twig,
+    leaning, near one end. The engine's soft shadow lies under it (`shadow` on the tile)."""
+    return [list(r) for r in DRIFTWOOD[v]]
 
 
 def nest(gull):
