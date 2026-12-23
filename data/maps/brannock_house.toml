@@ -1,5 +1,6 @@
-# Brannock's house, the long house on the west side of the village: a bed, a hearth, a table,
-# and a shelf of the tools he brings home to mend.
+# Brannock's house, the long house on the west side of the village: a bed, a hearth, a tall
+# dresser, a table on a rug with a chair at each side, a barrel and a crate, and a shelf of the
+# tools he brings home to mend.
 
 id = "brannock_house"
 name = "Brannock's House"
@@ -12,10 +13,10 @@ exit = { at = [0, 0], to = "thornwick", pos = [7, 24] }
 grid = '''
 ###########
 #o#C#&#o#K#
-#.H.h.....#
-#.b.T.....#
-#.........#
-#P......ux#
+#.H...M.0.#
+#.b.1A3...#
+#...jVk...#
+#P..789.xP#
 #####_#####
 '''
 
@@ -26,11 +27,19 @@ grid = '''
 "C" = "cupboard"
 "K" = "shelf_tools"
 "P" = "plant"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
-"h" = "chair"
 "o" = "window"
-"u" = "barrel"
 "x" = "crate"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"j" = "chair_side_r_rug"
+"9" = "carpet_se"
+"A" = "table_long_n_rug"
+"M" = "dresser_tall"
+"0" = "barrel"
+"1" = "carpet_nw"
+"V" = "table_long_s_rug"
+"8" = "carpet_s"
+"k" = "chair_side_l_rug"
