@@ -12,7 +12,7 @@ use code2quest::render::Art;
 use code2quest::rng::Rng;
 
 /// The real content with each `(file, from, to)` replacement made (an empty `from` appends).
-/// The inn's real stairs lead to `inn_upstairs`: up from (6, 1), down from its (6, 6).
+/// The inn's real stairs lead to `inn_upstairs`: up from (10, 3), down from its (10, 3).
 fn content(edits: &[(&str, &str, &str)]) -> Content {
     let mut files: Vec<(String, String)> = Assets::embedded()
         .under("", "")
@@ -112,7 +112,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
 #[test]
 fn stairs_lead_between_two_interiors() {
     let c = content(&[]);
-    let mut app = play(c, "inn", 6, 2, 10);
+    let mut app = play(c, "inn", 10, 4, 10);
     // A step, then the fade to black before the other floor.
     let walk = |app: &mut App, act| {
         app.press(act);
@@ -125,10 +125,11 @@ fn stairs_lead_between_two_interiors() {
         let g = &app.session.as_ref().unwrap().g;
         (g.map.clone(), g.x, g.y)
     };
-    assert_eq!(at(&app), ("inn_upstairs".into(), 6, 5), "up the stairs");
+    assert_eq!(at(&app), ("inn_upstairs".into(), 10, 4), "up the stairs");
     assert!(app.darkness().is_some(), "coming out of black");
-    walk(&mut app, Act::Down);
-    assert_eq!(at(&app), ("inn".into(), 6, 2), "and back down");
+    // Upstairs the stairs stand in the same corner, so the way down is north again.
+    walk(&mut app, Act::Up);
+    assert_eq!(at(&app), ("inn".into(), 10, 4), "and back down");
 }
 
 #[test]

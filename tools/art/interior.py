@@ -413,4 +413,7 @@ def sprites():
         out.append((TOWN, sprite_text(f'bath_{part}', 16, h, [(f'f{f}', bath(part, f)) for f in range(3)])))
     for part, g in CARPET.items():
         out.append((TOWN, sprite_text(f'carpet_{part}', 16, 16, [('base', g)])))
+    import furnish                                               # it draws with rooms.py, which imports this file
+    for name, w, h, rows in furnish.pieces():                     # at the scale of the people
+        out.append((TOWN, sprite_text(name, w, h, [('base', [''.join(r) for r in rows])])))
     return out
