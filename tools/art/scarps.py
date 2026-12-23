@@ -97,16 +97,29 @@ def earth_face(h=16):
         if speck(x, 0, 45) > 0.9:
             for y in range(3, 3 + int(speck(x, 1, 45) * 6)):
                 g[y][x] = 'u'
-    tuft = PNoise(64, 4, 47)
     for x in range(64):                                               # the foot: no ink crease, dark soil
-        g[h - 1][x] = 'u' if speck(x, 15, 46) > 0.45 else 'U'         # with the meadow's grass growing up
-        if bayer(x, 14) < 0.5:                                        # over it in tufts of uneven height
+        g[h - 1][x] = 'u' if speck(x, 15, 46) > 0.45 else 'U'
+        if bayer(x, 14) < 0.5:
             g[h - 2][x] = 'U' if g[h - 2][x] in 'zXZ' else g[h - 2][x]
-        t = int(tuft(x, 0) * 4 + speck(x, 16, 47) * 2)                # 0..5 pixels of grass
+    tall = [0] * 64                                                   # the meadow's grass grows up over it in
+    x, k = int(speck(0, 20, 47) * 4), 0                               # clumps: each its own width and height,
+    while x < 64:                                                     # highest in the middle, with gaps of bare
+        w = 2 + int(speck(k, 21, 47) * 6)                             # soil between them, so no even comb
+        peak = 2 + speck(k, 22, 47) * 5
+        for i in range(w):
+            side = abs(i - (w - 1) / 2) / (w / 2)
+            t = round(peak * (1 - side * 0.75) + (speck(x + i, 23, 47) - 0.5) * 2.2)
+            tall[(x + i) % 64] = max(tall[(x + i) % 64], t)
+        x += w + int(speck(k, 24, 47) ** 1.6 * 10)
+        k += 1
+    for x in range(64):
+        t = min(tall[x], h - 4)
+        if t == 0 and speck(x, 25, 47) > 0.85:
+            t = 1 + int(speck(x, 26, 47) * 2)                         # a stray blade in a gap
         for y in range(h - t, h):
             g[y][x] = 'I' if speck(x, y, 48) > 0.45 else 'i'
-        if t >= 3 and speck(x, 17, 47) > 0.55:
-            g[h - t - 1][x] = 'I'                                     # a blade a pixel above the tuft
+        if t >= 3 and speck(x, 17, 47) > 0.6:
+            g[h - t - 1][x] = 'I'                                     # a blade a pixel above the clump
     return g
 
 
