@@ -21,8 +21,8 @@ greeting = "Amuleti contro quello che c'è là fuori. Guarda, senza fretta. La c
 
 [[shop]]
 id = "ilvo"
-name = "La fucina al fuoco di Ilvo"
-greeting = "Prendi un ceppo! Lame con dentro un po' di tempo, e brodo per dopo."
+name = "La fucina da campo di Ilvo"
+greeting = "Siediti su un ceppo! Lame con dentro un po' di tempo, e brodo per dopo."
 
 [[shop]]
 id = "reedholm_apothecary"

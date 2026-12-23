@@ -1,4 +1,5 @@
-# Rook's house: a hearth, a cupboard, a table and two beds.
+# Rook's house: a hearth with an armchair beside it, a dresser, a table with a chair behind it,
+# one bed with a nightstand and a blanket chest, a crate and a barrel by the door.
 
 id = "rook_house"
 name = "Rook's House"
@@ -10,11 +11,11 @@ exit = { at = [0, 0], to = "thornwick", pos = [22, 37] }
 
 grid = '''
 #########
-#o#C#&#o#
-#.......#
-#b.123.T#
-#b.789.h#
-#P.....x#
+#o#D#&#o#
+#.....a.#
+#bn123.h#
+#c.789.T#
+#x0.....#
 ####_####
 '''
 
@@ -22,17 +23,20 @@ grid = '''
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
+"0" = "barrel"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"C" = "cupboard"
-"P" = "plant"
+"D" = "dresser"
 "T" = "table_set"
 "_" = "rug"
+"a" = "armchair"
 "b" = "bed"
+"c" = "blanket_chest"
 "h" = "chair"
+"n" = "nightstand"
 "o" = "window"
 "x" = "crate"

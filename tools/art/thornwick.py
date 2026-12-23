@@ -55,7 +55,9 @@ OAK = [(16, 18, 11), (6, 21, 6), (26, 21, 6), (9, 13, 7), (23, 13, 7), (16, 9, 7
 # ---------- fern and thicket: the ragged edge of the wood ----------
 def fern():
     """Six arching fronds from one root, leaflets on both sides that shorten to the tip,
-    lit on top, a darker rib."""
+    lit on top. It lies flat on the ground, so its ink is only on the shaded side, below and to
+    the right, and the ribs and the rest of the edge are a mid green: a dark line all round made
+    each fern a small dark W on the grass."""
     c = Canvas(16, 16)
     fronds = ((-162, 8), (-135, 9), (-104, 10), (-76, 10), (-45, 9), (-18, 8))
     for ang, length in fronds:
@@ -77,8 +79,18 @@ def fern():
             if i % 2 == 0 and leaf == 2:
                 c.put(x + px * 2 - lx / d, y + py * 2 - ly / d, 'J' if py < 0 else 'j')
         for x, y in pts:
-            c.put(x, y, 'i')
-    return [('base', outline(c.g, 'i'))]
+            c.put(x, y, 'I')
+    src = c.g
+    g = [r[:] for r in src]
+    for y in range(16):                                   # the edge: dark only on the shaded side
+        for x in range(16):
+            if src[y][x] != '.':
+                continue
+            n = [(dx, dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                 if 0 <= x + dx < 16 and 0 <= y + dy < 16 and src[y + dy][x + dx] != '.']
+            if n:
+                g[y][x] = 'i' if any(dx < 0 or dy < 0 for dx, dy in n) else 'I'
+    return [('base', g)]
 
 
 def thicket():

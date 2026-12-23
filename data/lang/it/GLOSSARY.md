@@ -361,9 +361,38 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Tally Stone, Glass Scale, Kingfisher Bow, Weirkeeper's Gauntlets, Weirmaw Scale, Tallyman's Charm | Pietra di conto, Scaglia di vetro, Arco del martin pescatore, Guanti del guardiano della chiusa, Scaglia delle Fauci, Amuleto del contatore |
 | Down the River / The Tally Stones / High water in the Narrows | Giù per il fiume / Le pietre di conto / Piena nelle Strette |
 
+## Reedholm e i mercanti ambulanti (0.1.2.1)
+| Inglese | Italiano | Nota |
+|---|---|---|
+| Reedholm (città, fazione, luogo) | Reedholm | nome proprio |
+| Reedholm Keep / the keep | La Rocca di Reedholm / la rocca | maiuscolo solo come nome del luogo |
+| Princess Ysmay, Captain Rennick, King Bertil | Principessa Ysmay, Capitano Rennick, re Bertil | |
+| Dame Helka, Dame Osla | Dama Helka, Dama Osla | |
+| Old Aldous | Vecchio Aldous | |
+| the night of the green light | la notte del fascio verde | l'evento di Reedholm; vedi le scelte fissate, punto 6 |
+| the King's Still | la Quiete del Re | la tacca d'oro sul palo |
+| Year of the Flood | Anno della Piena | |
+| the Heron's Rest | il Riposo dell'Airone | la locanda |
+| the shore path | il sentiero della riva | |
+| sluice A, B, C / the levers | la chiusa A, B, C / le leve | |
+| the north pool's race / the race | il canale del laghetto nord / il canale | |
+| pier, walk, quay, landing, slip | pontile, passerella, molo, approdo, scalo | |
+| the old quay | il vecchio molo | |
+| the Drowned Shrine | il Santuario Sommerso | |
+| King Bertil's Ledger | Registro di re Bertil | |
+| Mirrorwake | Scia di specchio | la lancia del re |
+| lake steel, lake-ash | acciaio di lago, frassino di lago | |
+| Saffa, Ilvo | invariati | i due mercanti ambulanti |
+| Saffa's Pack, Ilvo's Fireside Forge | La bisaccia di Saffa, La fucina al fuoco di Ilvo | |
+| Ninefold Knot, Old Hearth Pendant, Rootbound Ring, Dusk Veil, Drifter's Coat, Crooked Hat, Whistling Turnip, Firefly Charm | Nodo dei nove giri, Ciondolo di pietra del focolare, Anello di radice, Velo del crepuscolo, Cappotto del viandante, Cappello storto, Rapa che fischia, Amuleto della lucciola | |
+| Squallbrand, Squall Jar | Lama di burrasca, Vaso di burrasca | |
+| Cinder Kris, Galewing Bow, Stonefist Wraps, Dawnglass Rod | Kris di brace, Arco ala di raffica, Fasce pugno di pietra, Verga di vetro d'alba | |
+| Campfire Broth, Sneezing Powder | Brodo del bivacco, Polvere da starnuto | |
+
 ## Scelte fissate (2026-12-19)
 1. **Goblins**: "goblin" (un goblin, i goblin; il nemico si chiama "Goblin", il luogo "Cunicoli dei Goblin"), in inglese e in italiano, scelta di Tommaso del 2026-12-21. Il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
 5. **Boss e mostri rari con nome** (Tommaso, 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.
+6. **La luce verde** (2026-12-23): il fenomeno è "luce verde" (Saltmere, il prologo, "quella luce"); l'evento di Reedholm, "the night of the green light", è "la notte del fascio verde".
