@@ -12,7 +12,8 @@ Checked: every object a map places, in its grid and in each of its patches and p
 their own (the cells beside are read with that patch laid on the map), and the objects the
 engine places by itself (ENGINE), which have no foot but their one cell. Not checked: the Vale
 (UNCHECKED_MAPS) until its scenery is drawn on whole cells. EXCUSED holds the pieces that still
-spill on main, each with the branch that fixes it; take an entry out when that branch is in.
+spill on main, each with the branch that fixes it (take the entry out when that branch is in),
+or with the reason it is kept as drawn.
 
 Standard library only."""
 import glob
@@ -27,10 +28,10 @@ FOOT = ('block',              # the tiles that stand for the rest of an object's
 UNCHECKED_MAPS = ('vale',)
 ENGINE = ('ow_nomad_tent',)   # src/content/nomads.rs TENT: stood on the Vale where a merchant camps
 
-# tile id: the branch that brings its base inside its cells
+# tile id: the branch that brings its base inside its cells, or why it stays as it is
 EXCUSED = {
     'boat': 'c2q-art/grid-feet',
-    'lake_king_statue': 'c2q-art3/grid-feet',
+    'lake_king_statue': 'kept: Tommaso prefers the wider statue (2026-12-23)',
     'lh_hearth': 'c2q-art3/grid-feet',
     'ow_nomad_tent': 'c2q-art3/grid-feet',
     'washing': 'c2q-art/grid-feet',
@@ -174,8 +175,8 @@ def check(root):
                 f'{tid} (stood by the engine on one cell): its base spills {px} px onto the cell at {dx:+d}')
 
     faults = [line for (where, tid), lines in sorted(found.items()) if tid not in EXCUSED for line in lines]
-    notes = [f'note: {tid} is excused until {branch}, but its base no longer spills: take it out of EXCUSED'
-             for tid, branch in sorted(EXCUSED.items()) if not any(t == tid for (_, t) in found)]
+    notes = [f'note: {tid} is excused ({why}), but its base no longer spills: take it out of EXCUSED'
+             for tid, why in sorted(EXCUSED.items()) if not any(t == tid for (_, t) in found)]
     return faults, notes
 
 
