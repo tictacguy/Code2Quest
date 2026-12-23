@@ -78,9 +78,10 @@ def deck_h(g, x0, x1, top, bottom, seed=1, beam=True, shadow=True, piles=(2,)):
         g[15][px - 1] = g[15][px + 2] = 'D'
 
 
-def deck_v(g, y0, y1, left, right, seed=2, shadow=True, piles=True, ends=True):
+def deck_v(g, y0, y1, left, right, seed=2, shadow=True, piles=True, ends=True, shade='a'):
     """Boards running east-west, one above the other, along a north-south deck; ends between
-    left..left+1 and right-1..right, a dark edge, the shadow on the water to the right."""
+    left..left+1 and right-1..right, a dark edge, the shadow to the right in `shade` (the
+    water's dark, or the sand's where the deck rests on the shore)."""
     for y in range(y0, y1 + 1):
         i, k = divmod(y, 4)
         lo = left + jag(i, seed, (0, 1, 0, 1, 1)) if ends else left
@@ -94,7 +95,7 @@ def deck_v(g, y0, y1, left, right, seed=2, shadow=True, piles=True, ends=True):
         if shadow:
             for x in range(hi + 2, 16):
                 if (x + y) % 2 == 0:
-                    g[y][x] = 'a'
+                    g[y][x] = shade
     if piles:
         for y in (y0 + 5, y0 + 6):
             if y <= y1:
@@ -148,9 +149,10 @@ def bridge_h():
     return g
 
 
-def dock():
+def dock(shore=False):
+    """shore: the same where it rests on the sand, its shadow the sand's dark, not the water's."""
     g = grid(16, 16)
-    deck_v(g, 0, 15, 1, 13, seed=6)
+    deck_v(g, 0, 15, 1, 13, seed=6, shade='X' if shore else 'a')
     for y in (4, 12):                                               # piles showing at the sides
         g[y][0] = g[y + 1][0] = 'u'
         g[y][15] = g[y + 1][15] = 'u'
@@ -261,9 +263,10 @@ def old_board(k, along, seed):
     return '2'
 
 
-def old_deck(g, gone=(), skew=0, seed=11):
+def old_deck(g, gone=(), skew=0, seed=11, shade='a'):
     """Boards east-west along a north-south deck, as `deck_v`, but grey, loose and with the
-    boards in `gone` (their index down the tile) missing: the water shows through."""
+    boards in `gone` (their index down the tile) missing: the water shows through. The shadow
+    to the right in `shade`."""
     for y in range(16):
         i, k = divmod(y, 4)
         if i in gone:
@@ -277,11 +280,12 @@ def old_deck(g, gone=(), skew=0, seed=11):
             g[y][hi + 1] = 'm'
         for x in range(hi + 2, 16):
             if (x + y) % 2 == 0:
-                g[y][x] = 'a'
+                g[y][x] = shade
 
 
-def old_pile(g, x, top, lean):
-    """A pile out of the water, leaning by `lean` pixels over its height, a ripple at its foot."""
+def old_pile(g, x, top, lean, ripple=True):
+    """A pile out of the water, leaning by `lean` pixels over its height, a ripple at its foot
+    (none on the sand)."""
     for y in range(top, 15):
         dx = round(lean * (15 - y) / max(1, 15 - top))
         for xx, c in ((x + dx, '2'), (x + dx + 1, 'm')):
@@ -290,16 +294,17 @@ def old_pile(g, x, top, lean):
     if 0 <= x + round(lean) < 16:
         g[top][x + round(lean)] = '3'
     for xx in (x - 1, x + 2):
-        if 0 <= xx < 16:
+        if ripple and 0 <= xx < 16:
             g[15][xx] = 'D'
 
 
-def dock_old():
-    """The disused jetty, north-south: grey boards, one gone, the piles out of true."""
+def dock_old(shore=False):
+    """The disused jetty, north-south: grey boards, one gone, the piles out of true. shore: where
+    it rests on the sand, the shadow the sand's dark and no ripples at the piles."""
     g = grid(16, 16)
-    old_deck(g, gone=(2,))
-    old_pile(g, 0, 9, -0.6)
-    old_pile(g, 14, 10, 0.8)
+    old_deck(g, gone=(2,), shade='X' if shore else 'a')
+    old_pile(g, 0, 9, -0.6, ripple=not shore)
+    old_pile(g, 14, 10, 0.8, ripple=not shore)
     return g
 
 
@@ -459,6 +464,7 @@ def sprites():
         (TERRAIN, sprite_text('bridge_long_n', 16, 16, [('base', bridge_long_end_v(True))], 'Its north end on a stone abutment.')),
         (TERRAIN, sprite_text('bridge_long_s', 16, 16, [('base', bridge_long_end_v(False))], 'Its south end on a stone abutment.')),
         (TOWN, sprite_text('dock', 16, 16, [('base', dock())], 'A pier north-south: boards across, staggered ends, shadow on the water to the right.')),
+        (TOWN, sprite_text('dock_shore', 16, 16, [('base', dock(shore=True))], 'The same pier where it rests on the sand: its shadow on the sand.')),
         (TOWN, sprite_text('dock_h', 16, 16, [('base', dock_h())],
                            "Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.")),
         (TOWN, sprite_text('dock_h_shore', 16, 16, [('base', dock_h_shore())],
@@ -469,6 +475,7 @@ def sprites():
                            'Piles in the water south of dock_h, a rope slung between: frames as fence.')),
         (RIVER, sprite_text('plank_float', 16, 16, [('base', plank_float())], 'Loose boards afloat, each with its shadow.')),
         (TOWN, sprite_text('dock_old', 16, 16, [('base', dock_old())], "Saltmere's disused jetty, north-south: grey boards, one missing, piles out of true.")),
+        (TOWN, sprite_text('dock_old_shore', 16, 16, [('base', dock_old(shore=True))], 'Its end on the sand: the shadow on the sand, no ripples.')),
         (TOWN, sprite_text('dock_old_gap', 16, 16, [('base', dock_old_gap())], 'A stretch of it fallen into the water: leaning piles, a board hanging, one afloat.')),
         (TOWN, sprite_text('dock_old_end', 16, 16, [('base', dock_old_end())], 'Its broken end, splintered, a pile alone in front.')),
         (TOWN, sprite_text('slipway', 16, 16, [('base', slipway())], "The boat shed's slipway on the sand: two runners on sleepers.")),

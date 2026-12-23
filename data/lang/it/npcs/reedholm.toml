@@ -3,6 +3,7 @@
 id = "ysmay"
 name = "Principessa Ysmay"
 species = "Umana"
+schedule = [{ activity = "dorme" }]
 occupation = "Principessa di Reedholm, in lutto"
 knows = [
   "Suo padre, il re Bertil, è morto la notte del fascio verde, senza un segno addosso.",
@@ -483,4 +484,193 @@ knows = ["Dalla passerella sud la sua lenza toccava il fondo. Quest'anno resta s
 say = [
   ["Pesco da questa passerella da trent'anni. Il piombo toccava il fondo. Quest'anno resta lì sospeso."],
   ["L'acqua non è mai stata così alta. Quando calerà, ne vedremo delle belle."],
+]
+
+[[npc]]
+id = "keep_door_guard_a"
+name = "Guardia della porta del re"
+species = "Umano"
+occupation = "Guardia alla porta della sala del re"
+
+[npc.nodes.first]
+say = [["Di giorno la principessa ascolta le suppliche. Là dentro parla piano. Lei lo fa."]]
+
+[[npc]]
+id = "keep_door_guard_b"
+name = "Guardia della porta del re"
+species = "Umano"
+occupation = "Guardia alla porta della sala del re"
+
+[npc.nodes.first]
+say = [["Stai dritto, ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
+
+[[npc]]
+id = "keep_throne_guard_a"
+name = "Guardia del trono"
+species = "Umano"
+occupation = "Guardia del trono"
+
+[npc.nodes.first]
+say = [["Nessuno ci si è seduto da quando il re è morto. Lo sorvegliamo lo stesso."]]
+
+[[npc]]
+id = "keep_throne_guard_b"
+name = "Guardia del trono"
+species = "Umano"
+occupation = "Guardia del trono"
+
+[npc.nodes.first]
+say = [["La principessa gli sta accanto, mai seduta. Non chiederle perché."]]
+
+[[npc]]
+id = "inga"
+name = "Inga"
+species = "Umana"
+occupation = "Cameriera della rocca"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [["Occhio al pavimento bagnato. Qui il lago entra dappertutto, perfino nelle pietre."]]
+
+[[npc]]
+id = "maren"
+name = "Maren"
+species = "Umana"
+occupation = "Dama di compagnia e cugina della principessa"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Ysmay ascolta più di quanto lasci vedere. Dille la verità e se ne ricorderà."],
+  ["A cena mette ancora in tavola la coppa di suo padre. Nessuno ha il cuore di toglierla."],
+]
+
+[[npc]]
+id = "helka"
+name = "Dama Helka"
+species = "Umana"
+occupation = "Dama di corte, tesse gli stendardi della rocca"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [["Ho tessuto stendardi per le feste di tre re e per la sepoltura di uno. Il filo è lo stesso. Sono le mani a rallentare."]]
+
+[[npc]]
+id = "tova"
+name = "Tova"
+species = "Umana"
+occupation = "Serva della rocca"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [["Piatti al salone, boccali alle guardie, e niente alla sala del re. Lì dentro non mangia più nessuno dalla notte della luce verde."]]
+
+[[npc]]
+id = "sigrun"
+name = "Sigrun"
+species = "Umana"
+occupation = "Cuoca della rocca"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Fuori dalla mia cucina, a meno che tu non voglia mescolare. Lo stufato d'anguilla non si guarda da solo."],
+  ["Il re mangiava al tavolo lungo con i barcaioli. Adesso la principessa mangia da sola. Ogni sera le mando la stessa scodella."],
+]
+
+[[npc]]
+id = "edde"
+name = "Edde"
+species = "Umano"
+occupation = "Sguattero"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [["Ho strofinato quella pentola quattro volte. Sigrun dice che dentro c'è ancora ieri."]]
+
+[[npc]]
+id = "ketil"
+name = "Ketil"
+species = "Umano"
+occupation = "Guardia della rocca, fuori turno"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [["Dadi? No? Allora va' a disturbare il capitano. È fuori, che guarda storto il molo."]]
+
+[[npc]]
+id = "arvo"
+name = "Arvo"
+species = "Umano"
+occupation = "Castellano della rocca"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Pulisciti gli stivali. La principessa tiene gli orari di suo padre, e io tengo la sua casa."],
+  ["Quarantuno chiavi su quest'anello, e conosco ogni serratura. Quella della cantina si incastra quando il lago è alto."],
+]
+
+[[npc]]
+id = "gerd"
+name = "Gerd"
+species = "Umano"
+occupation = "Tagliatore di canne, in attesa di udienza"
+
+[npc.nodes.first]
+say = [
+  ["È la terza mattina che aspetto. Lei ascolta tutti. Solo, li ascolta con calma."],
+  ["I canneti vicino alla roggia sono di nuovo sott'acqua. Qualcuno deve dirlo alla principessa, e tocca sempre a me."],
+]
+
+[[npc]]
+id = "brund"
+name = "Brund"
+species = "Umano"
+occupation = "Servitore della rocca"
+schedule = [
+  { activity = "riempie le scodelle" },
+  { activity = "impila le scodelle" },
+  { activity = "dorme" },
+]
+
+[npc.nodes.first]
+say = [
+  ["Due tavoli, quaranta scodelle, e ogni barcaiolo pretende la sua per primo."],
+  ["Ancora stufato d'anguilla. Nessuno si è lamentato, almeno non davanti a Sigrun."],
+]
+
+[[npc]]
+id = "pim"
+name = "Pim"
+species = "Umano"
+occupation = "Paggio della principessa"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Porto i messaggi della principessa. Dicono quasi tutti la stessa cosa: oggi no."],
+  ["Da grande farò la guardia al trono. Così potrò starmene fermo tutto il giorno."],
+]
+
+[[npc]]
+id = "keep_guard_rounds"
+name = "Guardia di ronda"
+species = "Umano"
+occupation = "Guardia della rocca, di ronda nella galleria"
+
+[npc.nodes.first]
+say = [["Su e giù per la galleria. Qualcuno deve pur farlo, se no di notte succede di tutto."]]
+
+[[npc]]
+id = "osla"
+name = "Dama Osla"
+species = "Umana"
+occupation = "Dama di corte"
+schedule = [{ activity = "dorme" }]
+
+[npc.nodes.first]
+say = [
+  ["Al re piaceva questa sala piena di voci. Adesso ci stiamo in silenzio, e non so se ne sarebbe contento."],
+  ["Fai due passi con me, se ti va. Alle mie ginocchia la compagnia piace più della panca."],
 ]
