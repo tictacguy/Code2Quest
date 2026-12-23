@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/lighthouse_parents.toml. Solo id e testi: il resto viene dal file inglese.
+id = "lighthouse_parents"
+name = "Il Faro, la stanza di mamma e papà"
+region = "Isola di Saltmere"

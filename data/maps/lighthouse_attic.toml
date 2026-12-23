@@ -38,7 +38,7 @@ K###Z###K
 
 [[warps]]
 at = [7, 3]
-to = "lighthouse_upstairs"
+to = "lighthouse_gran"
 pos = [5, 3]
 
 # His clothes, once taken, leave the wardrobe open.

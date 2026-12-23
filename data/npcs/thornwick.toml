@@ -154,7 +154,7 @@ say = [[
 [npc.nodes.after]
 say = [
   ["The First Leaf. I held a copy of a copy of a sketch of it once, and my hands shook. You carried the real one up out of the dark.", "When you go east, and you will, the Vale will miss you. Until then, this is your home too."],
-  ["They say the ferry will run again when the river calms. The river runs east, all the way to the coast, and the coast has ships. One step at a time, traveller."],
+  ["They say the ferry will run again when the river calms. Across the river, the east road runs all the way to the far coast, and the far coast has ships. One step at a time, traveller."],
 ]
 
 # --- Oswin (companion) ----------------------------------------------------------------------
