@@ -1,5 +1,5 @@
-# A farmhouse: a kitchen with a table set on a rug, a hearth between a tall sideboard and a tall
-# dresser, and the two beds against the side walls.
+# A farmhouse: a kitchen with a big table set for the family on a rug, a hearth between a tall
+# sideboard and a tall dresser, and the two beds against the side walls.
 
 id = "farm"
 name = "Dunstan's Farmhouse"
@@ -13,10 +13,10 @@ grid = '''
 ############
 ###o#&#o####
 #H..B.M...H#
-#b........b#
-#...1A3....#
-#...jVk....#
-#P..789...P#
+#b..1223..b#
+#...jEFk...#
+#...jGJk...#
+#P..7889..P#
 #####_######
 '''
 
@@ -38,5 +38,8 @@ grid = '''
 "B" = "sideboard_tall"
 "k" = "chair_side_l_rug"
 "M" = "dresser_tall"
-"V" = "table_long_s_rug"
-"A" = "table_long_n_rug"
+"2" = "carpet_n"
+"G" = "table_sq_sw"
+"E" = "table_sq_nw"
+"F" = "table_sq_ne"
+"J" = "table_sq_se"
