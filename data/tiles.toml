@@ -2963,6 +2963,31 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_earth_s_w_sand"
+sprite = "scarp_earth_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_earth_s_w_water"
+sprite = "scarp_earth_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_earth_s_e"
@@ -2973,6 +2998,31 @@ glyph = "|"
 color = "soil-1"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_earth_s_e_sand"
+sprite = "scarp_earth_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_earth_s_e_water"
+sprite = "scarp_earth_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_earth_s_in_w"
@@ -3136,6 +3186,31 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_rock_s_w_sand"
+sprite = "scarp_rock_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_rock_s_w_water"
+sprite = "scarp_rock_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_rock_s_e"
@@ -3146,6 +3221,31 @@ glyph = "|"
 color = "stone-2"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_rock_s_e_sand"
+sprite = "scarp_rock_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_rock_s_e_water"
+sprite = "scarp_rock_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_rock_s_in_w"
@@ -3210,6 +3310,31 @@ glyph = "|"
 color = "stone-3"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_stone_s_w_sand"
+sprite = "scarp_stone_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_stone_s_w_water"
+sprite = "scarp_stone_s_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_stone_s_e"
@@ -3220,6 +3345,31 @@ glyph = "|"
 color = "stone-3"
 layer = "object"
 shadow = false
+ground = "grass"
+
+# The same where the ground under the face is sand (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_stone_s_e_sand"
+sprite = "scarp_stone_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "sand"
+
+# The same where the ground under the face is water (levels.place picks it from the cell below).
+[[tile]]
+id = "scarp_stone_s_e_water"
+sprite = "scarp_stone_s_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "water"
 
 [[tile]]
 id = "scarp_stone_s_in_w"

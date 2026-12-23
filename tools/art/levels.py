@@ -20,7 +20,9 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
   a face      a cell whose neighbour above is higher. In order: stairs where the map has them;
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
-              s_in_e and s_e the same to the east; else s.
+              s_in_e and s_e the same to the east; else s. An end (s_w, s_e) shows the ground
+              under its rounded corners: s_w_sand, s_w_water (and _e) where the cell below is sand
+              or water, else the plain piece, on grass.
   a level     a cell higher than 0 that is not a face, unless its skin is stone (a paved level has
               only its wall). With n, w, e for the neighbour that way being lower: nw, ne, n;
               in_sw if w and the cell above to the west is not lower, else w; in_se or e the same
@@ -53,6 +55,9 @@ SKINS = {'.': 'earth', 'r': 'rock', 's': 'stone'}
 LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
 
 
+END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
+
+
 def place(heights, skin, ground=None, stairs=None):
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
@@ -75,6 +80,8 @@ def place(heights, skin, ground=None, stairs=None):
                     continue
                 p = 's_in_w' if h(x - 1, y) >= lv else 's_w' if h(x - 1, y - 1) < lv else \
                     's_in_e' if h(x + 1, y) >= lv else 's_e' if h(x + 1, y - 1) < lv else 's'
+                if p in ('s_w', 's_e'):                               # an end shows the ground under it:
+                    p += END_GROUND.get(base(x, y + 1) if y + 1 < H else 'grass', '')   # the cell below's
                 out[(x, y)] = sk + p
                 faces.append((x, y))
                 continue
@@ -465,6 +472,17 @@ if __name__ == '__main__':
     held = place(isle, skin=earth, ground=held)
     assert (3, 6) not in held and (5, 6) not in held and held[(6, 6)] == 'scarp_shade'   # a house, a wood: no shade
     assert (9, 3) not in held and (9, 2) not in held                        # east of a side, the same
+    assert rock[(2, 5)] == 'scarp_rock_s_w_water' and rock[(7, 5)] == 'scarp_rock_s_e_water'   # ends on the sea
+    assert sand[(2, 5)] == 'scarp_earth_s_w_sand' and sand[(7, 5)] == 'scarp_earth_s_e_sand'
+    assert path[(2, 5)] == 'scarp_earth_s_w' and ids[(7, 5)] == 'scarp_earth_s_e'   # on a way or grass: grass
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
+        defs = {t['id']: t for t in tomllib.load(fh)['tile']}
+    for sk_ in ('earth', 'rock', 'stone'):                                  # every end piece place() names
+        for side in 'we':
+            for g, suf in (('grass', ''), ('sand', '_sand'), ('water', '_water')):
+                t = defs[f'scarp_{sk_}_s_{side}{suf}']
+                assert t.get('ground') == g and t['sprite'] == f'scarp_{sk_}_s_{side}', t['id']
     meet = place(['00000000', '01111110', '01111110', '01111110', '00001110', '00001110', '00000000'], skin=earth)
     assert [meet[(x, 4)] for x in range(1, 5)] == ['scarp_earth_s_w', 'scarp_earth_s', 'scarp_earth_s_in_e',
                                                    'scarp_earth_in_sw']    # a face meets the side of a level
