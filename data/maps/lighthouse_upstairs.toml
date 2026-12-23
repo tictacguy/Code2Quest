@@ -1,7 +1,7 @@
 # The lighthouse, first floor: your room. The family sleeps one floor above another, each in the
 # same round room: yours here, Mum and Dad's above it, Gran's at the top under Grandpa's room.
-# Your bed stands against the front wall beside your sea chest, your desk against the back wall,
-# the hatch of the stairs down clear. Every floor has its stairs in the same places: the hatch
+# Your bed stands against the front wall beside your sea chest; your bookshelf and your desk,
+# with its chair in front, against the back wall; the hatch of the stairs down clear. Every floor has its stairs in the same places: the hatch
 # down on 1,3, where you arrive from below on 2,3, and the way up against the back wall on 5,2,
 # where you arrive from above on 5,3. The cells under the two windows (2,2 and 6,2) stay clear.
 # The round room is `lh_sleep_top` on 4,1 and `lh_sleep_low` on 4,6 over `lh_void`.
@@ -16,8 +16,8 @@ music = "saltmere"
 grid = '''
 K#######K
 ####A####
-##.dl<.##
-#>.....R#
+##.Rd<.##
+#>..h...#
 #..H....#
 ##=b_..##
 K###Z###K
@@ -36,7 +36,7 @@ K###Z###K
 "b" = "bed"
 "H" = "bed_head"
 "d" = "desk"
-"l" = "chair_side_l"
+"h" = "chair"
 "R" = "bookshelf"
 
 [[warps]]
