@@ -32,7 +32,7 @@ fn content(edits: &[(&str, &str, &str)]) -> Content {
     Content::load(&a, &art).expect("content loads")
 }
 
-/// Hal's night at home, asleep in his chair, as the real game has it.
+/// Hal's night at home, asleep in bed, as the real game has it.
 fn hal_in_bed() -> Content {
     content(&[])
 }
@@ -65,7 +65,7 @@ fn asleep_at_night_up_and_about_by_day() {
     let night = play(hal_in_bed(), "hal_house", 5, 5, 23);
     let h = hal(&night).expect("Hal is at home at night");
     assert!(h.asleep);
-    assert_eq!((h.x, h.y), (5, 3));
+    assert_eq!((h.x, h.y), (9, 5));
     assert_eq!(h.wander, 0, "nobody walks in their sleep");
 
     let day = play(hal_in_bed(), "hal_house", 5, 5, 10);
@@ -75,8 +75,8 @@ fn asleep_at_night_up_and_about_by_day() {
     let plain = play(
         content(&[(
             "data/npcs/thornwick.toml",
-            r#"activity = "asleep in his chair", pose = "sleep" }"#,
-            r#"activity = "asleep in his chair" }"#,
+            r#"at = [9, 5], activity = "asleep", pose = "sleep" }"#,
+            r#"at = [9, 5], activity = "asleep" }"#,
         )]),
         "hal_house",
         5,
@@ -88,16 +88,16 @@ fn asleep_at_night_up_and_about_by_day() {
 
 #[test]
 fn a_sleeper_keeps_still_and_does_not_talk() {
-    let mut app = play(hal_in_bed(), "hal_house", 5, 4, 23);
+    let mut app = play(hal_in_bed(), "hal_house", 9, 4, 23);
     let content = app.ctx.content.clone();
     let s = app.session.as_mut().unwrap();
     let mut rng = Rng::new(7);
     for _ in 0..600 {
-        s.field.tick_npcs(&mut rng, &[(5, 4)], &content);
+        s.field.tick_npcs(&mut rng, &[(9, 4)], &content);
     }
     let h = s.field.npcs.iter().find(|n| n.npc == "hal").unwrap();
-    assert_eq!((h.x, h.y), (5, 3), "still in bed");
-    s.g.facing = code2quest::game::Dir::Up;
+    assert_eq!((h.x, h.y), (9, 5), "still in bed");
+    s.g.facing = code2quest::game::Dir::Down;
     app.press(Act::Confirm);
     let q = std::mem::take(&mut app.queue);
     app.stack.extend(q);

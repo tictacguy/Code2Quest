@@ -371,7 +371,7 @@ fn the_household_keeps_out_of_the_doorways_and_sleeps_in_its_beds() {
         assert_eq!((s.map.as_str(), s.pose), (KEEP, Pose::Sleep), "{npc}");
         let bed = id(&c, keep, s.at.0, s.at.1);
         assert!(
-            bed == "keep_bed" || bed == "keep_cot",
+            bed == "keep_bed_head" || bed == "keep_cot_head",
             "{npc} sleeps in a bed, not on {bed}"
         );
         assert!(beds.insert(s.at), "{npc} shares the bed at {:?}", s.at);

@@ -165,7 +165,7 @@ glyph = "&"
 color = "pine"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 
 # A dense wood: a tree on every cell, round crowns and pines mixed, standing close so they
 # overlap. It cannot be walked, and paths are cut through it. Its own ground shows only
@@ -184,9 +184,6 @@ edge = "m"
 
 [tile.forest]
 trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
-shift = 8
-jitter = [3, 3]
-north_edge = [-1, 4]
 
 # Where a tree would hide a lamp, someone, a sign, a chest, a way or a fence, a scarp or a
 # rock (anything in the way but trees and mountains), low bushes grow instead.
@@ -319,6 +316,24 @@ color = "stone-3"
 layer = "object"
 
 [[tile]]
+id = "ow_cave_l"
+sprite = "ow_cave_l"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "ow_cave_r"
+sprite = "ow_cave_r"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
 walk = true
@@ -350,6 +365,26 @@ layer = "object"
 id = "ow_harbor"
 sprite = "ow_harbor"
 walk = true
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_l"
+sprite = "ow_harbor_l"
+walk = true
+ground = "grass"
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_r"
+sprite = "ow_harbor_r"
+walk = true
+ground = "grass"
 encounter = 0
 glyph = "D"
 color = "sky"
@@ -696,6 +731,18 @@ encounter = 0.0
 glyph = "["
 color = "violet"
 layer = "object"
+
+# The bed is two cells long, head to the north: bed_head (headboard, pillow, the sheet turned
+# down) on the north cell, where a sleeper lies, and bed (the quilt, the footboard) south of it.
+[[tile]]
+id = "bed_head"
+sprite = "bed_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "bed"
@@ -1413,7 +1460,7 @@ glyph = "&"
 color = "canopy-1"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 leaves = "fx_leaf"
 
 [[tile]]
@@ -1426,7 +1473,7 @@ glyph = "A"
 color = "pine"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 
 [[tile]]
 id = "fern"
@@ -1693,6 +1740,18 @@ encounter = 0.0
 glyph = "A"
 color = "stone-4"
 layer = "object"
+
+# A bed with someone asleep in it and no person standing there: bed_asleep_head (a head on the
+# pillow) on the north cell, bed_asleep (the quilt breathing over the body) on the south one.
+[[tile]]
+id = "bed_asleep_head"
+sprite = "bed_asleep_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "bed_asleep"
@@ -4852,16 +4911,6 @@ wall_shadow = true
 glow = 14
 
 [[tile]]
-id = "keep_landing"
-sprite = "keep_landing"
-walk = true
-encounter = 0
-glyph = "="
-color = "stone-4"
-layer = "floor"
-ground = "water"
-
-[[tile]]
 id = "dock_old_moss"
 sprite = "dock_old_moss"
 walk = true
@@ -4951,66 +5000,6 @@ glyph = "o"
 color = "stone-3"
 layer = "floor"
 ground = "water"
-
-[[tile]]
-id = "keep_reflection_1"
-sprite = "keep_reflection_1"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_2"
-sprite = "keep_reflection_2"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_3"
-sprite = "keep_reflection_3"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_4"
-sprite = "keep_reflection_4"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_5"
-sprite = "keep_reflection_5"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_6"
-sprite = "keep_reflection_6"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
 
 [[tile]]
 id = "lake_shrine"
@@ -9561,6 +9550,18 @@ color = "stone-3"
 layer = "structure"
 autotile = "overlay"
 
+# The cot and the family bed are two cells long like the town bed: *_head on the north cell,
+# where a sleeper lies, the rest on the south one.
+[[tile]]
+id = "keep_cot_head"
+sprite = "keep_cot_head"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "keep_cot"
 sprite = "keep_cot"
@@ -9590,13 +9591,22 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "keep_bed_head"
+sprite = "keep_bed_head"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "keep_bed"
 sprite = "keep_bed"
 walk = false
 encounter = 0
 glyph = "b"
 color = "cream"
-tall = true
 layer = "object"
 
 [[tile]]
