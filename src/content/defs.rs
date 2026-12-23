@@ -845,6 +845,9 @@ pub struct TileDef {
     /// Ground: palette key of the thin rim where this terrain lies over a lower one.
     #[serde(default)]
     pub edge: Option<char>,
+    /// Ground: a bank built along that rim instead of a line of `edge` (stones round a pond).
+    #[serde(default)]
+    pub bank: Option<Bank>,
     /// Ground: small details scattered on it, with the chance per tile.
     #[serde(default)]
     pub decals: Vec<(String, f32)>,
@@ -896,6 +899,14 @@ pub enum Layer {
     Floor,
     Object,
     Structure,
+}
+
+/// What a ground's bank is built of (`TileDef::bank`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bank {
+    /// Round grey stones set side by side, lit from the top left.
+    Stone,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
