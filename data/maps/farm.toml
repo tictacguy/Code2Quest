@@ -1,4 +1,5 @@
-# A farmhouse: a stone kitchen with a long table, the beds by the far wall.
+# A farmhouse: a kitchen with a big table set for the family on a rug, a tall sideboard, the
+# larder's crate and barrel, and the beds by the far wall.
 
 id = "farm"
 name = "Dunstan's Farmhouse"
@@ -11,18 +12,17 @@ exit = { at = [0, 0], to = "thornwick", pos = [46, 34] }
 grid = '''
 ############
 #o#C#&#C#o##
-#,0,,,,,H.H#
-#,,rTl,,b.b#
-#,,,,,,,123#
-#.......789#
-#x0x......P#
+#...B...H.H#
+#x.1223.b.b#
+#0.jEFk....#
+#..jGJk....#
+#P.7889...P#
 #####_######
 '''
 
 [legend]
 "#" = "wall_wood"
 "&" = "hearth"
-"," = "floor_stone"
 "." = "floor_wood"
 "0" = "barrel"
 "1" = "carpet_nw"
@@ -33,11 +33,15 @@ grid = '''
 "9" = "carpet_se"
 "C" = "cupboard"
 "P" = "plant"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
-"l" = "chair_side_l"
-"r" = "chair_side_r"
 "o" = "window"
 "x" = "crate"
+"j" = "chair_side_r_rug"
+"J" = "table_sq_se"
+"G" = "table_sq_sw"
+"F" = "table_sq_ne"
+"E" = "table_sq_nw"
+"B" = "sideboard_tall"
+"k" = "chair_side_l_rug"
