@@ -90,20 +90,22 @@ PLANT = [
     E,
 ]
 
-TABLE = [
-    E, E, E, E,
+TABLE = [                                                        # seen from above: a deep top, short legs
+    E, E,
     ".mmmmmmmmmmmmmm.",
-    "mSnnnnnnnnnnnnUm",
+    "mSSSSSSSSSSSSSUm",
     "mnnnnnnnnnnnnnUm",
-    "mnnnSnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
     "mnnnnnnnnnnnnnum",
     "mUUUUUUUUUUUUUum",
     "muuuuuuuuuuuuuum",
     "mUummmmmmmmmmUum",
     "mUum........mUum",
-    "mUum........mUum",
     "mUum........muum",
-    "muum........muum",
+    ".mm..........mm.",
 ]
 
 
@@ -117,15 +119,15 @@ def on_table(rows, things):
     return [''.join(r) for r in t]
 
 
-TABLE_SET = on_table(TABLE, [
-    (2, 4, ['.mmm.', 'm5W5m', 'mWqWm', '.mmm.']),           # a plate with a slice of something
-    (8, 3, ['mmmm', 'mWWm', 'mnnmm', 'mnnmm', 'mmmm.']),     # a mug with a head of foam
-    (11, 5, ['YYy', 'yYy']),                                # a heel of bread
+TABLE_SET = on_table(TABLE, [                                    # its things seen from above, no ink round them
+    (2, 4, ['.WWW.', 'W555W', '.WWW.']),                    # a plate
+    (7, 6, ['ZU', 'UZ']),                                   # a heel of bread beside it
+    (10, 4, ['.UU.', 'UYYU', '.UUu']),                      # a mug of ale
 ])
 DESK = on_table(TABLE, [
-    (1, 5, ['mmmmmmm', 'mWWmWWm', 'mW5m5Wm', 'mmmmmmm']),   # an open book
-    (9, 1, ['.O.', '.L.', 'mWm', 'mWm', 'm4m']),            # a candle
-    (11, 5, ['ZZX', 'XZz']),                                # a rolled map
+    (1, 5, ['WWWmWWW', 'W5W4W5W', 'WWWmWWW']),              # an open book
+    (10, 1, ['.O.', '.L.', '.W.', 'W4W']),                  # a candle standing in its dish
+    (10, 7, ['ZZX', 'XZz']),                                # a rolled map
 ])
 
 ANVIL = [
@@ -380,6 +382,8 @@ def sprites():
         (TOWN, sprite_text('plant', 16, 24, [('base', PLANT)])),
         (TOWN, sprite_text('table_set', 16, 16, [('base', TABLE_SET)])),
         (TOWN, sprite_text('desk', 16, 16, [('base', DESK)])),
+        (TOWN, sprite_text('table', 16, 16, [('base', on_table(TABLE, []))])),
+        (TOWN, sprite_text('barrel', 16, 16, [('base', topdown.rows('barrel'))])),
         (TOWN, sprite_text('anvil', 16, 16, [('base', ANVIL)])),
         (TOWN, sprite_text('lectern', 16, 16, [('base', LECTERN)])),
         (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),

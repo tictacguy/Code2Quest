@@ -339,6 +339,26 @@ GRIDS = {
         "u3uuuuuuuuu3uuum",
         "mmmmmmmmmmmmmmm.",
     ],
+    # a barrel standing: its lid of pale planks inside an iron rim seen from above, then its
+    # staves and hoops, shorter
+    'barrel': [
+        "................",
+        "....mmmmmmmm....",
+        "...m44444443m...",
+        "..m4ZZXZZXZZ3m..",
+        "..m4XZZXZZXZ3m..",
+        "..m3ZZXZZXZZ3m..",
+        "...m33333332m...",
+        "..mnSnUnnUnUum..",
+        "..mnSnUnnUnUum..",
+        "..m3444443332m..",
+        "..mnSnUnnUnUum..",
+        "..mnSnUnnUnUum..",
+        "..mnSnUnnUnUum..",
+        "..m3444443332m..",
+        "...mUUUuuuuum...",
+        "....mmmmmmmm....",
+    ],
     # a crate: its lid of planks seen from above, a short front with its diagonal brace
     'crate': [
         "..mmmmmmmmmmmm..",

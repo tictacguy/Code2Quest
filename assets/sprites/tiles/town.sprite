@@ -156,20 +156,20 @@ WWW44555555544WW
 sprite barrel
 size 16 16
 frame base
-.....mmmmmm.....
-....mnnnnnnm....
-...mnUUuUUUnm...
-...mnUuUUuUum...
-...mSnnnnnnUm...
+................
+....mmmmmmmm....
+...m44444443m...
+..m4ZZXZZXZZ3m..
+..m4XZZXZZXZ3m..
+..m3ZZXZZXZZ3m..
+...m33333332m...
+..mnSnUnnUnUum..
+..mnSnUnnUnUum..
 ..m3444443332m..
 ..mnSnUnnUnUum..
 ..mnSnUnnUnUum..
 ..mnSnUnnUnUum..
 ..m3444443332m..
-..mnSnUnnUnUum..
-..mnSnUnnUnUum..
-..mnSnUnnUnUum..
-...m34443332m...
 ...mUUUuuuuum...
 ....mmmmmmmm....
 
@@ -607,20 +607,20 @@ size 16 16
 frame base
 ................
 ................
-................
-................
-.KKKKKKKKKKKKKK.
-KSnnnnnnnnnnnnUK
-KnnnnnnnnnnnnnUK
-KnnnSnnnnnnnnnUK
-KnnnnnnnnnnnnnuK
-KUUUUUUUUUUUUUuK
-KuuuuuuuuuuuuuuK
-KUuKKKKKKKKKKUuK
-KUuK........KUuK
-KUuK........KUuK
-KUuK........KuuK
-KuuK........KuuK
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........muum
+.mm..........mm.
 
 sprite chair
 size 16 16
@@ -1285,40 +1285,40 @@ size 16 16
 frame base
 ................
 ................
-................
-........mmmm....
-.mmmmmmmmWWmmmm.
-mSm5W5mnmnnYYyUm
-mnmWqWmnmnnyYyUm
-mnnmmmnnmmmmnnUm
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSUm
+mnnWWWnnnnnUUnUm
+mnW555WnnnUYYUUm
+mnnWWWnZUnnUUuUm
+mnnnnnnUZnnnnnUm
+mnnnnnnnnnnnnnUm
 mnnnnnnnnnnnnnum
 mUUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
 mUummmmmmmmmmUum
 mUum........mUum
-mUum........mUum
 mUum........muum
-muum........muum
+.mm..........mm.
 
 sprite desk
 size 16 16
 frame base
 ................
-..........O.....
-..........L.....
-.........mWm....
-.mmmmmmmmmWmmmm.
-mmmmmmmmnm4ZZXUm
-mmWWmWWmnnnXZzUm
-mmW5m5WmnnnnnnUm
-mmmmmmmmnnnnnnum
+...........O....
+.mmmmmmmmmmLmmm.
+mSSSSSSSSSSWSSUm
+mnnnnnnnnnW4WnUm
+mWWWmWWWnnnnnnUm
+mW5W4W5WnnnnnnUm
+mWWWmWWWnnZZXnUm
+mnnnnnnnnnXZznUm
+mnnnnnnnnnnnnnum
 mUUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
 mUummmmmmmmmmUum
 mUum........mUum
-mUum........mUum
 mUum........muum
-muum........muum
+.mm..........mm.
 
 sprite anvil
 size 16 16
