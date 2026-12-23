@@ -772,7 +772,7 @@ age = 33
 occupation = "Weaver"
 faction = "thornwick"
 personality = { sociability = 0.8, curiosity = 0.6, compassion = 0.6 }
-schedule = [{ time = "night", map = "ada_house", at = [1, 3], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "ada_house", at = [2, 4], activity = "asleep", pose = "sleep" }]
 knows = ["The statue in the square is a scribe from the Archive."]
 talk = [
   { when = ["flag:lantern_returned"], node = "bell" },
