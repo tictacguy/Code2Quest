@@ -1,5 +1,6 @@
 # Wynne's house, in the tall house north of the square: a bed she sleeps in by day after the
-# night watch with a blanket chest at its foot, a hearth, a cupboard and a table.
+# night watch with a blanket chest at its foot, a hearth, a cupboard, and a long table by the
+# east wall with a chair, where she eats before the watch.
 
 id = "wynne_house"
 name = "Wynne's House"
@@ -13,9 +14,9 @@ grid = '''
 #######
 #o#&#C#
 #.H...#
-#.b..T#
-#.c...#
-#...0x#
+#.b..Y#
+#.c.rZ#
+#.....#
 ###_###
 '''
 
@@ -23,12 +24,12 @@ grid = '''
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"0" = "barrel"
 "C" = "cupboard"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "c" = "blanket_chest"
 "o" = "window"
-"x" = "crate"
+"Z" = "table_long_s"
+"r" = "chair_side_r"
+"Y" = "table_long_n"
