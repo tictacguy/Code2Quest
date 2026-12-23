@@ -165,7 +165,7 @@ glyph = "&"
 color = "pine"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 
 # A dense wood: a tree on every cell, round crowns and pines mixed, standing close so they
 # overlap. It cannot be walked, and paths are cut through it. Its own ground shows only
@@ -184,9 +184,6 @@ edge = "m"
 
 [tile.forest]
 trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
-shift = 8
-jitter = [3, 3]
-north_edge = [-1, 4]
 
 # Where a tree would hide a lamp, someone, a sign, a chest, a way or a fence, a scarp or a
 # rock (anything in the way but trees and mountains), low bushes grow instead.
@@ -319,6 +316,24 @@ color = "stone-3"
 layer = "object"
 
 [[tile]]
+id = "ow_cave_l"
+sprite = "ow_cave_l"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "ow_cave_r"
+sprite = "ow_cave_r"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
 walk = true
@@ -350,6 +365,26 @@ layer = "object"
 id = "ow_harbor"
 sprite = "ow_harbor"
 walk = true
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_l"
+sprite = "ow_harbor_l"
+walk = true
+ground = "grass"
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_r"
+sprite = "ow_harbor_r"
+walk = true
+ground = "grass"
 encounter = 0
 glyph = "D"
 color = "sky"
@@ -1425,7 +1460,7 @@ glyph = "&"
 color = "canopy-1"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 leaves = "fx_leaf"
 
 [[tile]]
@@ -1438,7 +1473,7 @@ glyph = "A"
 color = "pine"
 tall = true
 layer = "object"
-jitter = true
+jitter = false
 
 [[tile]]
 id = "fern"
@@ -4876,16 +4911,6 @@ wall_shadow = true
 glow = 14
 
 [[tile]]
-id = "keep_landing"
-sprite = "keep_landing"
-walk = true
-encounter = 0
-glyph = "="
-color = "stone-4"
-layer = "floor"
-ground = "water"
-
-[[tile]]
 id = "dock_old_moss"
 sprite = "dock_old_moss"
 walk = true
@@ -4975,66 +5000,6 @@ glyph = "o"
 color = "stone-3"
 layer = "floor"
 ground = "water"
-
-[[tile]]
-id = "keep_reflection_1"
-sprite = "keep_reflection_1"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_2"
-sprite = "keep_reflection_2"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_3"
-sprite = "keep_reflection_3"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_4"
-sprite = "keep_reflection_4"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_5"
-sprite = "keep_reflection_5"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_6"
-sprite = "keep_reflection_6"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
 
 [[tile]]
 id = "lake_shrine"

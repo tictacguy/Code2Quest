@@ -14,9 +14,10 @@ top left, outlined in ink:
                    Big masses, several times a tree's height, drawn as the title's cliffs:
                    far ridges pale and bluish with light snow on the highest tops, a near
                    ridge of dark stone split by upright cracks, lit edges, moss near the top.
-                   The foot rises and falls in long swells with no ink along it, and grass
-                   grows up over its last pixels in uneven tufts; the wood and rocks round
-                   them finish the join with the ground. They overlap when set side by side.
+                   The foot stands on the bottom edge of the tile row, across the whole
+                   width, with no ink along it, and grass falls over its last 3 to 8 pixels
+                   in uneven tufts, so the stone stands on its cells rather than above them.
+                   They overlap when set side by side.
                    Each comes in three variants (v0 v1 v2), the same light and different
                    ridges, picked by place.
 
@@ -131,20 +132,19 @@ def ridge_line(w, peaks, base, seed, rough):
     return tops, sides
 
 
-def mountains(w, h, far, near, seed):
+def mountains(w, h, far, near, seed, tall=False):
     """A massif w x h, drawn as the title's cliffs are: dark stone in two or three tones split by
     upright cracks, its upper edges lit, moss in the hollows near the top. Far ridges (peaks as
     (x, top, west half width, east half width)) are pale and bluish behind, with light snow on
     the highest tops only; the near ridge is the dark stone. The light falls on the west side
-    of every slope. The foot (foot_line) rises and falls in long swells, with no ink along it
-    and grass in tufts over its last pixels (grass_foot); the tiles round it (wood, rock, hills)
-    finish the join with the ground."""
+    of every slope. The foot (foot_line) is the bottom row, with no ink along it and grass in
+    tufts over its last pixels (grass_foot)."""
     rock = fbm(128, seed, ((16, .45), (8, .35), (4, .2)))
     g = grid(w, h)
     base = h - 1
     ftop, fside = ridge_line(w, far, base, seed, 1.2)
     ntop, nside = ridge_line(w, near, base, seed + 1, 1.6)
-    floor_ = foot_line(w, base, seed)
+    floor_ = foot_line(w, base)
     snowline = min(ftop) + (base - min(ftop)) * 0.12
     for x in range(w):
         crack_w = speck(x // 2, 4, seed) > 0.95                   # now and then a crack down the far face
@@ -178,7 +178,7 @@ def mountains(w, h, far, near, seed):
             if depth < 6 and speck(x // 2, y, seed + 7) > 0.8 and lit_:
                 c = 'g' if speck(x, y, seed + 8) > 0.5 else 'G'   # moss in a hollow near the top
             g[y][x] = c
-    return grass_foot(ink(g, 'K'), floor_, seed)
+    return grass_foot(ink(g, 'K'), floor_, seed, tall=tall)
 
 
 def wave(x, step, seed, k):
@@ -189,22 +189,19 @@ def wave(x, step, seed, k):
     return a + (b - a) * t
 
 
-def foot_line(w, base, seed):
-    """The bottom of the rock per column: long soft swells and a few one-pixel bites, so the
-    foot never steps in even teeth."""
-    out = []
-    for x in range(w):
-        y = base - 2 - wave(x, 13.3, seed, 9) * 9 - wave(x, 31.7, seed, 8) * 11
-        if speck(x, 11, seed) > 0.86:
-            y -= 1                                                # a bite here and there
-        out.append(int(round(y)))
-    return out
+def foot_line(w, base):
+    """The bottom of the rock per column: the sprite's last row, the bottom edge of the cells it
+    stands on, so no mountain floats over its foot. The grass over it (grass_foot) breaks the
+    line."""
+    return [base] * w
 
 
-def grass_foot(g, floor_, seed):
+def grass_foot(g, floor_, seed, low=3, tall=False):
     """Where the rock meets the ground: no ink along the foot, and grass grows up over its
     last pixels in tufts of uneven height, lit on the left of each blade, so the stone stands in
-    the meadow rather than on a drawn line."""
+    the meadow rather than on a drawn line. The tufts are `low` to `low` + 5 pixels high; with
+    `tall` they grow in clumps up to 13 pixels and part over the meadow on the last three rows,
+    so a small range shows no flat cut along its foot."""
     h, w = len(g), len(g[0])
     top = min(floor_) - 1
     for y in range(max(0, top), h):                               # the ink along the foot goes
@@ -217,12 +214,21 @@ def grass_foot(g, floor_, seed):
     for x in range(w):
         if g[floor_[x]][x] in '.K':
             continue
-        t = int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # 0..5 pixels of grass
+        if tall:
+            t = low + int(wave(x, 4.3, seed, 12) * 7 + speck(x, 13, seed) * 3)   # low..low+9, in clumps
+        else:
+            t = low + int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # low..low+5 pixels of grass
         for y in range(floor_[x] - t + 1, floor_[x] + 1):
             if 0 <= y < h and g[y][x] not in '.K':
                 g[y][x] = 'I' if speck(x, y, seed + 14) > 0.45 else 'i'
         if t >= 3 and speck(x, 15, seed) > 0.6 and floor_[x] + 1 < h:
             g[floor_[x] + 1][x] = 'I'                             # a blade a pixel past the stone
+    if tall:
+        for k, p in ((1, 0.45), (2, 0.3), (3, 0.15)):               # the blades part over the meadow
+            y = h - k
+            for x in range(w):
+                if g[y][x] in 'Ii' and speck(x, y, seed + 20) < p:
+                    g[y][x] = '.'
     return g
 
 
@@ -252,6 +258,7 @@ def sprites():
                                'v1 v2, picked by place.',
              'mountains': 'The same, 9x4 tiles.', 'mountains_small': 'The same, 5x3 tiles.'}
     for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
-        frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i)) for i, (far, near) in enumerate(sets)]
+        frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i, tall=name != 'mountains_wide'))
+                  for i, (far, near) in enumerate(sets)]
         out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
     return out
