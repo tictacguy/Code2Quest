@@ -24,7 +24,7 @@ monsters and `greymane`), `bosses` (the five bosses and their arenas), `wilds` (
 scenery tiles and battle backdrops, by day and by night), `backs` (the party from behind, for
 battles before a boss), `interior` (furniture, stairs, the warm bath and carpets for the
 houses), `thornwick` (the village's wood edge, cottage pieces, pen and jetty), `vale` (the wreck and the mountains), `buildings`
-(Thornwick's buildings drawn whole) and `banners`
+(Thornwick's buildings drawn whole), `bushes` (the low bushes for the edge of a wood) and `banners`
 (place banners and emblems, in `assets/sprites/ui/`). With no
 group, all of them.
 
@@ -75,6 +75,9 @@ small test island.
   are earth, `A`-`I` earth with tall faces, `a`-`i` rock.
 - `coast.py`: the shore: dune grass, marram, sea pinks, rocks on the beach and in the sea,
   driftwood, nests, a kite and the surf under a cliff that stands in the sea.
+- `bushes.py`: the six low bushes `bush_a` ... `bush_f` (20x16) in `bushes.sprite`, round lobes run
+  together and lit from the top left, for the cells at the edge of a wood where a tree would hide a
+  lamp, a person or a chest.
 - `vale.py`: the wide Vale and its coast: the wreck and the mountains (three sizes, three
   variants each), drawn whole; rivers, their mouth and the sand and grass are in `terrain.py`,
   the ford and the long bridge in `bridges.py`.

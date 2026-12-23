@@ -366,9 +366,13 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     let m = &c.maps["coast"];
     let boats: Vec<_> = (0..m.width)
         .flat_map(|x| (0..m.height).map(move |y| (x, y)))
-        .filter(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat")
+        .filter(|&(x, y)| c.tile(m.tile_at(x, y).unwrap()).id == "boat_r")
         .collect();
-    assert_eq!(boats.len(), 1, "one boat on the coast");
+    assert_eq!(
+        boats.len(),
+        1,
+        "one boat on the coast, its east half by the shore"
+    );
     let boat = boats[0];
     let all = on_foot(&c, "coast", (boat.0 + 1, boat.1), true);
     for ch in &m.def.chests {
