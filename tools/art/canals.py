@@ -765,7 +765,7 @@ def tiles_toml():
     for n in sorted(all_codes()):
         out.append(tile(n, n, False, '~', 'stone-3', 'object', shadow=False, ground='canal_water'))
     for n, _, _, _, kind in EXTRA:
-        walk = kind == 'floor' or 'stairs' in n
+        walk = kind == 'floor'
         out.append(tile(n, n, walk, '=' if walk else '~', 'stone-3', 'floor' if walk else 'object',
                         shadow=False, ground='canal_water'))
     out.append(tile('canal_quay', 'canal_quay', True, ':', 'stone-3', 'ground', terrain='stone_quay', blend=False))

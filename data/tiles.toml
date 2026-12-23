@@ -11481,44 +11481,44 @@ ground = "canal_water"
 [[tile]]
 id = "canal_stairs_n_l"
 sprite = "canal_stairs_n_l"
-walk = true
+walk = false
 encounter = 0
-glyph = "="
+glyph = "~"
 color = "stone-3"
-layer = "floor"
+layer = "object"
 shadow = false
 ground = "canal_water"
 
 [[tile]]
 id = "canal_stairs_n_r"
 sprite = "canal_stairs_n_r"
-walk = true
+walk = false
 encounter = 0
-glyph = "="
+glyph = "~"
 color = "stone-3"
-layer = "floor"
+layer = "object"
 shadow = false
 ground = "canal_water"
 
 [[tile]]
 id = "canal_stairs_s_l"
 sprite = "canal_stairs_s_l"
-walk = true
+walk = false
 encounter = 0
-glyph = "="
+glyph = "~"
 color = "stone-3"
-layer = "floor"
+layer = "object"
 shadow = false
 ground = "canal_water"
 
 [[tile]]
 id = "canal_stairs_s_r"
 sprite = "canal_stairs_s_r"
-walk = true
+walk = false
 encounter = 0
-glyph = "="
+glyph = "~"
 color = "stone-3"
-layer = "floor"
+layer = "object"
 shadow = false
 ground = "canal_water"
 
