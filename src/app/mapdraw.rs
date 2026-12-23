@@ -11,16 +11,30 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Anim, Autotile, Content, Layer, TileDef};
+use crate::content::{Anim, Autotile, Content, Forest, Layer, MapKind, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
-pub const TILE: i32 = 16;
+pub const TILE: i32 = crate::field::TILE;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).
 pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
+
+/// How far the shadow of a sprite with `wall_shadow`, as tall as `height`, falls on a map of
+/// `kind`. Outdoors always `BUILDING_SHADOW`. Indoors the furniture is small and close
+/// together: the full shift from four cells up, and less for less, an eighth of the height to
+/// the right and a twelfth down. A chair or a keg one cell tall casts its shadow two pixels
+/// right and one down, close under it, not a block beside it half its width.
+pub fn building_shadow(kind: MapKind, height: usize) -> (i32, i32) {
+    let (sx, sy) = BUILDING_SHADOW;
+    if kind != MapKind::Interior {
+        return (sx, sy);
+    }
+    let h = height as i32;
+    ((h / 8).min(sx), (h / 12).min(sy))
+}
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
@@ -837,6 +851,98 @@ impl<'a> Painter<'a> {
         (below, side)
     }
 
+    /// What stands on a cell: an object, a wood's tree, or a wood's low bushes, each with its
+    /// sprite and where it stands (see `stand`), the one behind first.
+    fn placed(&self, def: &'a TileDef, tx: i32, ty: i32) -> Vec<(&'a str, &'a Sprite, (i32, i32))> {
+        let sprite = |name: &'a str| self.art.sprite(name).map(|sp| (name, sp));
+        match &def.forest {
+            Some(f) => {
+                if let Some(&(front, back)) = self.field.bushes.get(&(tx, ty)) {
+                    return self.bushes(f, tx, ty, front, back);
+                }
+                if f.trees.is_empty() {
+                    return Vec::new();
+                }
+                let name = f.trees[mix(tx as i64, ty as i64, 83) as usize % f.trees.len()].as_str();
+                sprite(name)
+                    .map(|(n, sp)| (n, sp, self.stand_in_wood(f, tx, ty)))
+                    .into_iter()
+                    .collect()
+            }
+            None if def.layer == Layer::Object => sprite(self.sprite_name(def, tx, ty))
+                .map(|(n, sp)| (n, sp, self.stand(def, tx, ty)))
+                .into_iter()
+                .collect(),
+            None => Vec::new(),
+        }
+    }
+
+    /// A wood cell's low bushes (`Low`): the one in front placed like a tree, on alternate
+    /// columns a little up or down, but never reaching out of the cell's top, and the one
+    /// behind moved from it.
+    fn bushes(
+        &self,
+        f: &'a Forest,
+        tx: i32,
+        ty: i32,
+        front: usize,
+        back: Option<usize>,
+    ) -> Vec<(&'a str, &'a Sprite, (i32, i32))> {
+        let Some(low) = &f.low else {
+            return Vec::new();
+        };
+        let get = |i: usize| {
+            self.art
+                .sprite(&low.bushes[i])
+                .map(|sp| (low.bushes[i].as_str(), sp))
+        };
+        let Some((name, sp)) = get(front) else {
+            return Vec::new();
+        };
+        let behind = back
+            .zip(low.behind.as_ref())
+            .and_then(|(i, b)| Some((get(i)?, b.offset)));
+        // The highest the feet may stand so that neither bush pokes out above the cell.
+        let top = ty * TILE;
+        let mut highest = top + sp.height as i32;
+        if let Some(((_, bsp), (_, dy))) = behind {
+            highest = highest.max(top + bsp.height as i32 - dy);
+        }
+        // As high in the cell as they go, and on odd columns `stagger` lower, so a row of them
+        // zigzags instead of lining up.
+        let (mid, _) = self.stand_in_wood(f, tx, ty);
+        let feet = highest
+            + if tx.rem_euclid(2) == 1 {
+                low.stagger
+            } else {
+                0
+            };
+        let mut out = Vec::new();
+        if let Some(((bname, bsp), (dx, dy))) = behind {
+            out.push((bname, bsp, (mid + dx, feet + dy)));
+        }
+        out.push((name, sp, (mid, feet)));
+        out
+    }
+
+    /// Where a wood's tree stands: on the middle of its cell's bottom edge, moved right on
+    /// odd rows and strayed by its place, less upward on the wood's north edge.
+    fn stand_in_wood(&self, f: &Forest, tx: i32, ty: i32) -> (i32, i32) {
+        let h = mix(tx as i64, ty as i64, 89);
+        let pick = |v: u64, lo: i32, hi: i32| lo + (v % (hi - lo + 1).max(1) as u64) as i32;
+        let jx = pick(h >> 8, -f.jitter.0, f.jitter.0);
+        let north = self
+            .tile(tx, ty - 1)
+            .is_some_and(|n| self.kind(n).def.forest.is_none());
+        let (lo, hi) = match f.north_edge {
+            Some(e) if north => e,
+            _ => (-f.jitter.1, f.jitter.1),
+        };
+        let jy = pick(h >> 24, lo, hi);
+        let shift = if ty.rem_euclid(2) == 1 { f.shift } else { 0 };
+        (tx * TILE + TILE / 2 + shift + jx, ty * TILE + TILE + jy)
+    }
+
     /// Where an object's sprite stands, in world pixels: the middle of its bottom edge and
     /// the bottom edge itself, on its tile give or take its jitter.
     fn stand(&self, d: &TileDef, tx: i32, ty: i32) -> (i32, i32) {
@@ -850,7 +956,7 @@ impl<'a> Painter<'a> {
     }
 
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
-    /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. `shade` takes the canvas pixels in
+    /// sprite, as it is drawn, moved by `building_shadow`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
@@ -866,7 +972,6 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
-        let (sx, sy) = BUILDING_SHADOW;
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -881,6 +986,7 @@ impl<'a> Painter<'a> {
                 };
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
+                let (sx, sy) = building_shadow(self.field.kind, sp.height);
                 let left = mid - sp.width as i32 / 2 - cam_x + sx;
                 let top = feet - sp.height as i32 - cam_y + sy;
                 for y in 0..sp.height {
@@ -959,8 +1065,23 @@ impl<'a> Painter<'a> {
         out
     }
 
+    /// What stands in the window: objects, and the trees of woods.
     pub fn objects(&self, win: (i32, i32, i32, i32)) -> Vec<Item> {
-        self.standing(win)
+        self.items(self.standing(win))
+    }
+
+    /// The same, split: the woods' trees (and whatever stands in a wood instead of a tree),
+    /// then everything else. To check what the woods hide.
+    pub fn woods_and_objects(&self, win: (i32, i32, i32, i32)) -> (Vec<Item>, Vec<Item>) {
+        let (woods, rest) = self
+            .standing(win)
+            .into_iter()
+            .partition(|o| o.def.forest.is_some());
+        (self.items(woods), self.items(rest))
+    }
+
+    fn items(&self, standing: Vec<Standing<'a>>) -> Vec<Item> {
+        standing
             .into_iter()
             .map(|o| Item {
                 feet: o.feet,
@@ -998,33 +1119,27 @@ impl<'a> Painter<'a> {
                     continue;
                 };
                 let def = self.kind(idx).def;
-                if def.layer != Layer::Object {
-                    continue;
+                for (name, sprite, (mid, feet)) in self.placed(def, tx, ty) {
+                    let (x, y) = (mid - sprite.width as i32 / 2, feet - sprite.height as i32);
+                    // The sprite, and the shadow at its feet (at most 12 pixels to each side and
+                    // 3 above and below `feet - 2`).
+                    let (lo_x, hi_x) = (x.min(mid - 12), (x + sprite.width as i32).max(mid + 13));
+                    let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
+                    if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
+                        continue;
+                    }
+                    out.push(Standing {
+                        tx,
+                        ty,
+                        def,
+                        name,
+                        sprite,
+                        mid,
+                        feet,
+                        x,
+                        y,
+                    });
                 }
-                let name = self.sprite_name(def, tx, ty);
-                let Some(sprite) = self.art.sprite(name) else {
-                    continue;
-                };
-                let (mid, feet) = self.stand(def, tx, ty);
-                let (x, y) = (mid - sprite.width as i32 / 2, feet - sprite.height as i32);
-                // The sprite, and the shadow at its feet (at most 12 pixels to each side and
-                // 3 above and below `feet - 2`).
-                let (lo_x, hi_x) = (x.min(mid - 12), (x + sprite.width as i32).max(mid + 13));
-                let (lo_y, hi_y) = (y.min(feet - 5), feet + 2);
-                if hi_x <= left || lo_x >= right || hi_y <= top || lo_y >= bottom {
-                    continue;
-                }
-                out.push(Standing {
-                    tx,
-                    ty,
-                    def,
-                    name,
-                    sprite,
-                    mid,
-                    feet,
-                    x,
-                    y,
-                });
             }
         }
         out
@@ -1177,6 +1292,7 @@ const LEAF_REACH: (i32, i32) = (6, 3);
 const LEAF_EVERY: i64 = 1800;
 
 /// Something standing on the map: an object, a chest or a person.
+#[derive(Clone)]
 pub struct Item {
     /// World y of the bottom of the sprite, for sorting.
     pub feet: i32,
@@ -1203,6 +1319,76 @@ pub struct Palettes<'p> {
     /// People and chests.
     pub people: &'p Palette,
 }
+
+/// How much of `who` the items in front of it hide: the share of its opaque pixels under an
+/// opaque pixel of an item in `front` that is drawn after it (its feet lower down).
+pub fn hidden(art: &Art, who: &Item, front: &[Item]) -> f32 {
+    let Some((sp, f)) = art
+        .sprite(&who.sprite)
+        .and_then(|sp| Some((sp, sp.frame(&who.frame)?)))
+    else {
+        return 0.0;
+    };
+    let (w, h) = (sp.width as i32, sp.height as i32);
+    let covers: Vec<_> = front
+        .iter()
+        .filter(|o| o.feet > who.feet)
+        .filter_map(|o| {
+            let s = art.sprite(&o.sprite)?;
+            let (ow, oh) = (s.width as i32, s.height as i32);
+            let apart =
+                o.x >= who.x + w || o.x + ow <= who.x || o.y >= who.y + h || o.y + oh <= who.y;
+            (!apart).then_some((s, s.frame(&o.frame)?, o.x, o.y))
+        })
+        .collect();
+    let (mut all, mut under) = (0, 0);
+    for (i, px) in f.pixels.iter().enumerate() {
+        if px.is_none() {
+            continue;
+        }
+        all += 1;
+        let (wx, wy) = (who.x + i as i32 % w, who.y + i as i32 / w);
+        under += usize::from(covers.iter().any(|(s, fr, x, y)| {
+            let (lx, ly) = (wx - x, wy - y);
+            lx >= 0
+                && ly >= 0
+                && (lx as usize) < s.width
+                && (ly as usize) < s.height
+                && fr.pixels[ly as usize * s.width + lx as usize].is_some()
+        }));
+    }
+    if all == 0 {
+        0.0
+    } else {
+        under as f32 / all as f32
+    }
+}
+
+/// The party seen through the trees: someone more than half hidden by what stands in front
+/// of them shows again over it as a faint checker of their own colours, so the player never
+/// loses them in a wood. Draw after `paint_items`, with the ones `hidden` picked out.
+pub fn paint_ghosts(
+    c: &mut Canvas,
+    art: &Art,
+    pals: Palettes,
+    ghosts: &[Item],
+    cam_x: i32,
+    cam_y: i32,
+) {
+    for it in ghosts {
+        if let Some(sp) = art.sprite(&it.sprite) {
+            let opts = DrawOpts {
+                recolor: (!it.recolor.is_empty()).then_some(&it.recolor[..]),
+                dither: true,
+                ..Default::default()
+            };
+            c.draw(pals.people, sp, &it.frame, it.x - cam_x, it.y - cam_y, opts);
+        }
+    }
+}
+
+/// More than this share of someone hidden by the trees in front, and they show through.
+pub const GHOST_FROM: f32 = 0.5;
 
 /// Draw shadows, then everything sorted so nearer things overlap farther ones. Scenery takes
 /// the map's palettes, people and chests theirs.
