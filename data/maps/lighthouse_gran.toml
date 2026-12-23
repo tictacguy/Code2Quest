@@ -1,0 +1,81 @@
+# The lighthouse, third floor: Gran's room, the last before the lamp. Her bed stands against the
+# back wall beside Grandpa's door, shut since before you were born: behind it the stairs go up
+# to his room under the lamp. Her sea chest is on the other side of the bed, her armchair
+# against the east wall with its side table beside it. Grandpa's door is the way up, on 5,2
+# where the stairs up are on every other floor, and the only way to it is the cell in front,
+# 5,3. The hatch down is on 1,3 (arrive from below on 2,3). The cells under the two windows
+# (2,2 and 6,2) stay clear. The round room is `lh_sleep_top` on 4,1 and `lh_sleep_low` on 4,6
+# over `lh_void`.
+
+id = "lighthouse_gran"
+name = "The Lighthouse, Gran's room"
+kind = "interior"
+region = "Saltmere Isle"
+place = "saltmere"
+music = "saltmere"
+
+grid = '''
+K#######K
+####A####
+##.=bG.##
+#>......#
+#.....nN#
+##.._..##
+K###Z###K
+'''
+
+[legend]
+"K" = "lh_void"
+"#" = "lh_void"
+"." = "floor_wood"
+"A" = "lh_sleep_top"
+"Z" = "lh_sleep_low"
+"G" = "door_gramps"
+">" = "stairs_wood_down"
+"=" = "sea_chest"
+"_" = "rug"
+"b" = "bed"
+"N" = "armchair"
+"n" = "nightstand"
+
+[[warps]]
+at = [1, 3]
+to = "lighthouse_parents"
+pos = [5, 3]
+
+# Through Grandpa's door, once it is broken open, and up the stairs behind it.
+[[warps]]
+at = [5, 2]
+to = "lighthouse_attic"
+pos = [5, 3]
+
+# Bedtime: Gran is asleep.
+[[patches]]
+at = [4, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+# The morning after, Grandpa's door is broken open.
+[[patches]]
+at = [5, 2]
+tile = "door_gramps_broken"
+when = ["flag:massacre"]
+
+# The morning after: Gran against the wall, by her armchair.
+[[npcs]]
+npc = "gran"
+at = [6, 5]
+when = ["flag:massacre"]
+
+[[signs]]
+at = [5, 2]
+text = ["Grandpa's door, split down the middle."]
+scene = "grandpa_door"
+when = ["!flag:massacre"]
+
+# In front of the broken door, the morning after: what the hero sees from the doorway. Once.
+[[triggers]]
+id = "grandpa_room"
+at = [[5, 3]]
+when = ["flag:massacre"]
+scene = "grandpa_room"
