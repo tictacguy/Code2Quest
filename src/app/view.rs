@@ -277,8 +277,13 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         win,
         frame: app.frame,
     };
+    let sun = f
+        .open_sky()
+        .then(|| super::mapdraw::Sun::at(g.time.of_day()))
+        .flatten();
     let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, &look)
-        .at_night(g.time.darkness() > 0.0);
+        .at_night(g.time.darkness() > 0.0)
+        .with_sun(sun);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
     painter.paint_decals(&mut c, cam_x, cam_y, win);
@@ -287,7 +292,6 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         super::night::moonlight(&mut c, cam_x, cam_y);
         super::night::sparkles(&mut c, f, content, view);
     }
-    painter.paint_structures(&mut c, cam_x, cam_y, win);
 
     // Objects, roofs, chests and people, sorted by their feet so nearer ones overlap.
     let mut items = painter.objects(win);
@@ -319,6 +323,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             });
         }
     }
+    // From here on the people: by day each casts a shadow (see `paint_structures_among`).
+    let people_from = items.len();
     for n in f.npcs.iter().filter(|n| !n.behind) {
         let Some(def) = content.npcs.get(&n.npc) else {
             continue;
@@ -446,6 +452,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         (px, py),
         person_frame(art.sprite(&hero.sprite), g.facing, motion),
     ));
+    let people_to = items.len();
     // A firefly charm: its creature hovers behind the last of the line, from dusk to dawn
     // under the open sky, and gives a little light.
     let mut trailer_light = None;
@@ -489,6 +496,19 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             radius: 14.0,
             warm: Some(ui::LEMON),
         });
+    }
+    // Walls and the shadows on the ground under everything that stands. By day the oval
+    // under each person moves away from the sun.
+    painter.paint_structures_among(&mut c, cam_x, cam_y, win, &items[people_from..people_to]);
+    if let Some(sun) = sun {
+        let (dx, dy) = sun.oval_shift();
+        for oval in items[people_from..people_to]
+            .iter_mut()
+            .filter_map(|p| p.shadow.as_mut())
+        {
+            oval.0 += dx;
+            oval.1 += dy;
+        }
     }
     // Leaves on the wind, over everything that stands.
     items.extend(painter.leaves(win).into_iter().map(|l| l.item));

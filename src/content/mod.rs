@@ -1062,6 +1062,20 @@ impl Content {
                     t.id
                 ));
             }
+            if let Some(h) = t.wall_height {
+                if t.layer != Layer::Object {
+                    err(format!(
+                        "tile {}: wall_height is only for objects (layer = \"object\")",
+                        t.id
+                    ));
+                }
+                if !(1..=WALL_HEIGHT_MAX).contains(&h) {
+                    err(format!(
+                        "tile {}: wall_height {h} is not between 1 and {WALL_HEIGHT_MAX}",
+                        t.id
+                    ));
+                }
+            }
             if t.autotile.is_some() != (t.layer == Layer::Structure) {
                 err(format!(
                     "tile {}: structures and only structures autotile",

@@ -809,6 +809,10 @@ impl EncounterTable {
     }
 }
 
+/// The highest a tile's `wall_height` goes, in pixels: three cells. A taller wall, such as the
+/// tavern's two storeys, would cast a band across the ground wider than the street.
+pub const WALL_HEIGHT_MAX: u32 = 48;
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TileDef {
@@ -862,9 +866,17 @@ pub struct TileDef {
     pub shadow: Option<bool>,
     /// Objects (whole buildings): the sprite casts a shadow on the ground, its own shape
     /// moved right and down (see `mapdraw::BUILDING_SHADOW`), in the colour of the shadows of
-    /// walls.
+    /// walls. By day under the open sky the sun casts it instead (see `mapdraw::Sun`).
     #[serde(default)]
     pub wall_shadow: bool,
+    /// Objects that cast a shadow by day: how high the walls stand, in pixels, from the
+    /// sprite's bottom edge (the foot of the building on its tile, where its shadow starts)
+    /// up to the eaves of its tallest wall, at most `WALL_HEIGHT_MAX`. Higher up the roof
+    /// lies back rather than up, so a pixel there casts its shadow as if it stood this high,
+    /// from this many rows below it. Without it the whole sprite stands upright, as a tree, a
+    /// lamp post or a tower like the lighthouse does.
+    #[serde(default)]
+    pub wall_height: Option<u32>,
     /// Objects: an animal that walks about near its cell instead of standing still.
     #[serde(default)]
     pub moves: Option<Moves>,

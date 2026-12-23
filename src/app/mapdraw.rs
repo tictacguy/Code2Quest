@@ -19,8 +19,55 @@ use crate::ui::INK;
 pub const TILE: i32 = 16;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
-/// down, in pixels (the light comes from the top left).
+/// down, in pixels (the light comes from the top left). At night and indoors; by day under
+/// the open sky the `Sun` casts it.
 pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
+
+/// The sun over the open sky, from 05:00 to 19:59: a pixel `z` high casts its shadow `z * kx`
+/// to the right of its foot and `z * ky` up the screen, that is behind it, so a shadow never
+/// covers the face of what casts it. The sun comes up on the left: in the morning the
+/// shadows lie long and low to the right, at noon short, and in the evening long again and
+/// further back. Dawn casts as at 06:00 and dusk as at 18:00.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sun {
+    pub kx: f32,
+    pub ky: f32,
+}
+
+impl Sun {
+    /// How long a shadow is next to the height that casts it: at noon, and at 06:00 and 18:00.
+    pub const SHORTEST: f32 = 0.15;
+    pub const LONGEST: f32 = 0.35;
+
+    /// The sun at a minute of the day, or none at night.
+    pub fn at(minute: u64) -> Option<Sun> {
+        let h = (minute % (24 * 60)) as f32 / 60.0;
+        if !(5.0..20.0).contains(&h) {
+            return None;
+        }
+        let h = h.clamp(6.0, 18.0);
+        let angle = (10.0 + 50.0 * (h - 6.0) / 12.0).to_radians();
+        let len = Self::SHORTEST + (Self::LONGEST - Self::SHORTEST) * (h - 12.0).abs() / 6.0;
+        Some(Sun {
+            kx: len * angle.cos(),
+            ky: len * angle.sin(),
+        })
+    }
+
+    /// Where the shadow of a point `z` high above the ground at (`x`, `foot`) falls.
+    fn cast(self, x: i32, foot: i32, z: f32) -> (i32, i32) {
+        (
+            x + (z * self.kx).round() as i32,
+            foot - (z * self.ky).round() as i32,
+        )
+    }
+
+    /// How far the oval under a person moves away from the sun: as far as the shadow of a
+    /// point 10 pixels up, so the oval peeks out from under the feet.
+    pub fn oval_shift(self) -> (i32, i32) {
+        self.cast(0, 0, 10.0)
+    }
+}
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
@@ -76,6 +123,8 @@ pub struct Painter<'a> {
     frame: u64,
     /// Dusk, night and dawn: animations play their night frames.
     night: bool,
+    /// The sun, by day under the open sky: everything that stands casts its shadow by it.
+    sun: Option<Sun>,
 }
 
 impl<'a> Painter<'a> {
@@ -138,6 +187,7 @@ impl<'a> Painter<'a> {
             grounds: (0, 0, 0, Vec::new()),
             frame,
             night: false,
+            sun: None,
         }
     }
 
@@ -145,6 +195,17 @@ impl<'a> Painter<'a> {
     pub fn at_night(mut self, night: bool) -> Self {
         self.night = night;
         self
+    }
+
+    /// Cast shadows by the sun, by day under the open sky (none: as at night and indoors).
+    pub fn with_sun(mut self, sun: Option<Sun>) -> Self {
+        self.sun = sun;
+        self
+    }
+
+    /// The sun shadows are cast by, if any.
+    pub fn sun(&self) -> Option<Sun> {
+        self.sun
     }
 
     /// The palette scenery is drawn with on this map.
@@ -654,9 +715,23 @@ impl<'a> Painter<'a> {
         cam_y: i32,
         win: (i32, i32, i32, i32),
     ) {
+        self.paint_structures_among(c, cam_x, cam_y, win, &[]);
+    }
+
+    /// The same, with `people` about (items made by `view::person_item`): by day they cast
+    /// their shadows into the same mask as the buildings.
+    pub fn paint_structures_among(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        win: (i32, i32, i32, i32),
+        people: &[Item],
+    ) {
         let (x0, y0, x1, y1) = win;
         // Shadows first, on the ground beside and below buildings (light from the top left):
-        // walls in tiles, and whole buildings that ask for it (`wall_shadow`). They all go in
+        // walls in tiles, and whole buildings that ask for it (`wall_shadow`). By day the sun
+        // casts them instead, and the shadows of objects and people with them. They all go in
         // one mask, so a pixel in two shadows is darkened once.
         let mut mask = vec![false; c.width * c.height];
         let mut shade = |x: i32, y: i32| {
@@ -675,7 +750,8 @@ impl<'a> Painter<'a> {
                     self.structure(tx - 1, ty),
                     Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
                 );
-                let above = self.wallish(tx, ty - 1);
+                // By day the sun is low on the left and in front: no band falls under a wall.
+                let above = self.sun.is_none() && self.wallish(tx, ty - 1);
                 if !left && !above {
                     continue;
                 }
@@ -689,10 +765,20 @@ impl<'a> Painter<'a> {
             }
         }
         self.building_shadows(win, cam_x, cam_y, &mut shade);
+        if let Some(sun) = self.sun {
+            for p in people {
+                self.person_shadow(sun, p, cam_x, cam_y, &mut shade);
+            }
+        }
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
             let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
-            if self.layer(cell.0, cell.1) != Some(Layer::Structure) {
+            let layer = self.layer(cell.0, cell.1);
+            // The sun's shadows keep off floors and water, as the painted ones under docks,
+            // bridges and scarps already lie there.
+            let bare =
+                self.sun.is_some() && (layer == Some(Layer::Floor) || self.water(cell.0, cell.1));
+            if layer != Some(Layer::Structure) && !bare {
                 let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
                 c.set(x, y, col);
             }
@@ -850,8 +936,12 @@ impl<'a> Painter<'a> {
     }
 
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
-    /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. `shade` takes the canvas pixels in
-    /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
+    /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. By day under the open sky the sun
+    /// casts them instead, and the shadows of every object with a shadow at its base too:
+    /// each opaque pixel of the sprite stands as high as it is above the sprite's bottom
+    /// edge, up to the tile's `wall_height`, and its shadow falls where the sun puts it.
+    /// `shade` takes the canvas pixels in shadow, the ones the sprite covers included (the
+    /// sprite is drawn over them later).
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
     fn building_shadows(
@@ -861,19 +951,30 @@ impl<'a> Painter<'a> {
         cam_y: i32,
         shade: &mut impl FnMut(i32, i32),
     ) {
-        if !self.kinds.iter().any(|k| k.def.wall_shadow) {
+        let casts = |d: &TileDef| {
+            d.layer == Layer::Object
+                && (d.wall_shadow || (self.sun.is_some() && d.shadow.unwrap_or(!d.walk)))
+        };
+        if !self.kinds.iter().any(|k| casts(k.def)) {
             return;
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
+        // By day a shadow reaches right of its sprite, by at most the sprite's height times
+        // the longest shadow.
+        let lean = if self.sun.is_some() {
+            (below as f32 * Sun::LONGEST).ceil() as i32
+        } else {
+            0
+        };
         let (sx, sy) = BUILDING_SHADOW;
         for ty in (y0 - 1)..=(y1 + below) {
-            for tx in (x0 - 1 - side)..=(x1 + side) {
+            for tx in (x0 - 1 - side - lean)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
                     continue;
                 };
                 let d = self.kind(idx).def;
-                if !d.wall_shadow || d.layer != Layer::Object {
+                if !casts(d) {
                     continue;
                 }
                 let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) else {
@@ -881,16 +982,61 @@ impl<'a> Painter<'a> {
                 };
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
-                let left = mid - sp.width as i32 / 2 - cam_x + sx;
-                let top = feet - sp.height as i32 - cam_y + sy;
+                let left = mid - sp.width as i32 / 2;
+                let top = feet - sp.height as i32;
+                let bottom = sp.height as i32 - 1;
+                let wall = d.wall_height.map_or(i32::MAX, |h| h as i32);
                 for y in 0..sp.height {
                     for x in 0..sp.width {
-                        let (px, py) = (left + x as i32, top + y as i32);
-                        let cell = ((px + cam_x).div_euclid(TILE), (py + cam_y).div_euclid(TILE));
-                        if sp.pixel(frame, x, y).is_some() && !self.water(cell.0, cell.1) {
-                            shade(px, py);
+                        if sp.pixel(frame, x, y).is_none() {
+                            continue;
+                        }
+                        let (wx, wy) = (left + x as i32, top + y as i32);
+                        let (px, py) = match self.sun {
+                            Some(sun) => {
+                                let z = (bottom - y as i32).min(wall);
+                                sun.cast(wx, wy + z, z as f32)
+                            }
+                            None => (wx + sx, wy + sy),
+                        };
+                        let cell = (px.div_euclid(TILE), py.div_euclid(TILE));
+                        if !self.water(cell.0, cell.1) {
+                            shade(px - cam_x, py - cam_y);
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// A person's shadow by day: a narrow strip of them, two pixels either side of the middle
+    /// of their feet, three quarters as tall as they are, so it peeks out beside them rather
+    /// than spreading round them like a halo. It falls on the ground, not on water.
+    fn person_shadow(
+        &self,
+        sun: Sun,
+        p: &Item,
+        cam_x: i32,
+        cam_y: i32,
+        shade: &mut impl FnMut(i32, i32),
+    ) {
+        let (Some((mid, _, _)), Some(sp)) = (p.shadow, self.art.sprite(&p.sprite)) else {
+            return;
+        };
+        let Some(frame) = sp.frame(&p.frame) else {
+            return;
+        };
+        let foot = p.feet - 1;
+        for y in 0..sp.height {
+            for x in 0..sp.width {
+                let wx = p.x + x as i32;
+                if (wx - mid).abs() > 2 || sp.pixel(frame, x, y).is_none() {
+                    continue;
+                }
+                let z = (foot - (p.y + y as i32)).max(0) as f32 * 0.75;
+                let (px, py) = sun.cast(wx, foot, z);
+                if !self.water(px.div_euclid(TILE), py.div_euclid(TILE)) {
+                    shade(px - cam_x, py - cam_y);
                 }
             }
         }
@@ -975,7 +1121,14 @@ impl<'a> Painter<'a> {
                         .bounds(self.pick(o.sprite, o.tx, o.ty))
                         .map(|b| b.2 as i32)
                         .unwrap_or(12);
-                    (o.mid, o.feet - 2, (w * 2 / 5).clamp(4, 12))
+                    let half = (w * 2 / 5).clamp(4, 12);
+                    // By day the sun casts the object's shadow; the oval only grounds it.
+                    let half = if self.sun.is_some() {
+                        (half * 2 / 3).max(3)
+                    } else {
+                        half
+                    };
+                    (o.mid, o.feet - 2, half)
                 }),
                 scenery: true,
                 lit: o.def.glow.is_some(),
