@@ -8,6 +8,9 @@ use crate::rng::Rng;
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The size of a cell in pixels, for where trees stand.
+const TILE: i32 = crate::app::mapdraw::TILE;
+
 mod tents;
 pub use tents::{SIGHT, Tent};
 
@@ -261,7 +264,9 @@ impl Field {
         }
         // A row of more than `LONGEST_BUSH_ROW` bushes is broken by a tree near its middle, on a
         // cell where the tree hides nothing but ways (a party on them shows through the crown)
-        // and things a column aside and a row or more up, behind the crown's edge.
+        // and things a column aside and a row or more up, behind the crown's edge. A column
+        // aside counts from where the crown stands: on the rows the wood shifts right, a tree
+        // stands between its cell and the next, so the next cell is under the crown.
         let rows: Vec<Vec<(i32, i32)>> = {
             let mut rows: Vec<Vec<(i32, i32)>> = Vec::new();
             let mut along: Vec<(i32, i32)> = cells.keys().copied().collect();
@@ -284,12 +289,18 @@ impl Field {
             order.sort_by_key(|&i| i.abs_diff(mid));
             let safe = order.into_iter().find(|&i| {
                 let ((x, y), (low, near)) = (row[i], &cells[&row[i]]);
+                let shift = self
+                    .tile(x, y)
+                    .and_then(|t| content.tile(t).forest.as_ref())
+                    .filter(|_| y.rem_euclid(2) == 1)
+                    .map_or(0, |f| f.shift);
                 near.iter().all(|&(dx, dy)| {
                     let (nx, ny) = (x + dx, y - dy);
                     let way = self
                         .tile(nx, ny)
                         .is_some_and(|t| low.ways.contains(&content.tile(t).id));
-                    dy > 0 && (dx != 0 || (way && !seen.contains(&(nx, ny))))
+                    let aside = (dx * TILE - shift).abs() >= TILE;
+                    dy > 0 && (aside || (way && !seen.contains(&(nx, ny))))
                 })
             });
             if let Some(i) = safe {
