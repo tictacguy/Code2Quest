@@ -327,7 +327,7 @@ def footprint(g, stone=None, ground=None, pieces=None):
     stone(x, y) says where the skin is stone; ground, rows like place()'s (ground_of()), what
     is under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
     known), not known everywhere if left out. With pieces a list, each piece goes in it too as
-    (x, y, level, part): 'face' for a face, its second row and the shade under it, 'top' for a
+    (x, y, level, part): 'face' for a face and its second row, 'shade' for the shade under it, 'top' for a
     north edge, 'left' and 'right' for the sides and the shade east of a side, 'tl' and 'tr' for
     the inner corners. Rule (ii) of REVIEW-2's gate v7-k."""
     H, W = len(g), len(g[0])
@@ -371,7 +371,7 @@ def footprint(g, stone=None, ground=None, pieces=None):
                 if fy < H and not face(x, fy) and not edge(x, fy):
                     under = ground[fy][x] if ground else None
                     if under in (None, 'grass', 'sand', 'water'):
-                        put(x, fy, a, 'all' if under == 'water' else 'top', 'face')
+                        put(x, fy, a, 'all' if under == 'water' else 'top', 'shade')
                         taken.add((x, fy))
                 continue
             if c == 0 or stone(x, y):                                 # a paved level has no edge
@@ -429,7 +429,7 @@ def shallow_terraces(g, stone=None, ground=None):
     H, W = len(g), len(g[0])
     pieces = []
     footprint(g, stone, ground, pieces)
-    rows = {(x, y) for x, y, _, part in pieces if part in ('face', 'top', 'tl', 'tr')}
+    rows = {(x, y) for x, y, _, part in pieces if part in ('face', 'shade', 'top', 'tl', 'tr')}
     cols = {(x, y) for x, y, _, part in pieces if part in ('left', 'right', 'tl', 'tr')}
     bad = set()
     for vertical in (True, False):
@@ -450,6 +450,44 @@ def shallow_terraces(g, stone=None, ground=None):
     return sorted(bad, key=lambda c: (c[1], c[0]))
 
 
+WATER = ('water', 'pond', 'river', 'river_mouth')    # the sea, lakes, ponds and rivers
+
+
+def wet_tile(tile, info):
+    """Whether a cell holding `tile` is water for level_water(): a ground tile that is, or whose
+    terrain is, one of WATER, or an object or a structure standing on one (its ground). Docks
+    and bridges (layer floor) are not. info is the tile's entry in data/tiles.toml ({} if none)."""
+    layer = info.get('layer', 'ground')
+    if layer == 'ground':
+        return tile in WATER or info.get('terrain') in WATER
+    return layer in ('object', 'structure') and info.get('ground') in WATER
+
+
+def level_water(g, wet, stone=None, ground=None):
+    """Corners of a level that touch water, even only diagonally. The shape of the levels is their
+    cells (height above 0) and the cells of the faces place() draws, the second row of a tall face
+    too (not the shade); a corner is a cell of the shape with its horizontal and its vertical
+    neighbour on one diagonal side both outside it, and it fails where one of the three cells
+    outside around it (those two and the diagonal) is water: wet(x, y), see wet_tile(). A
+    straight side passes. stone and ground as for footprint(). [(x, y)], sorted by row; rule
+    (iv) of REVIEW-2's gate v7-m."""
+    H, W = len(g), len(g[0])
+    pieces = []
+    footprint(g, stone, ground, pieces)
+    shape = {(x, y) for y in range(H) for x in range(W) if g[y][x] > 0}
+    shape |= {(x, y) for x, y, _, part in pieces if part == 'face'}
+    bad = set()
+    for x, y in shape:
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                if (x + dx, y) in shape or (x, y + dy) in shape:
+                    continue
+                if any(0 <= cx < W and 0 <= cy < H and (cx, cy) not in shape and wet(cx, cy)
+                       for cx, cy in ((x + dx, y), (x, y + dy), (x + dx, y + dy))):
+                    bad.add((x, y))
+    return sorted(bad, key=lambda c: (c[1], c[0]))
+
+
 def checkers(g):
     """Checkerboards: a corner where the four cells around it have their two diagonals at one
     height each, and the two heights differ (a 1 and a 0 too). [((x, y), a, b)], with (x, y)
@@ -458,7 +496,7 @@ def checkers(g):
             if g[y][x] == g[y + 1][x + 1] and g[y][x + 1] == g[y + 1][x] and g[y][x] != g[y][x + 1]]
 
 
-def problems(heights, skin=None, stairs=None, built=None, ground=None):
+def problems(heights, skin=None, stairs=None, built=None, ground=None, water=None):
     """The cells that break the rules, as [(x, y, what)]:
       1. a level one cell wide or one row deep;
       2. a stair of steps 1 cell long on a level's edge (see stair_runs());
@@ -471,13 +509,15 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
          wall, on the south;
       7. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
       8. a straight edge longer than 6 cells;
-      9. a terrace with fewer than 2 free cells between two faces (see shallow_terraces()).
+      9. a terrace with fewer than 2 free cells between two faces (see shallow_terraces());
+     10. a corner of a level that touches water, even only diagonally (see level_water()).
     A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
     Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
     and 3 skips a paved cell. 2-5 look at the heights (4 also at the ground under a face's
     shade, rows like place()'s, None where not known; not known everywhere if left out) and
     have no exceptions: they are the rules of REVIEW-2's gate v7, written the same. 9 looks at
-    the heights and at the same pieces as 4 (gate v7-l)."""
+    the heights and at the same pieces as 4 (gate v7-l). 10 looks at the same pieces and at water,
+    rows of True where a cell is water (see wet_tile()); with no water it finds nothing (gate v7-m)."""
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     skin = skin or (lambda x, y: 'earth')
@@ -521,6 +561,9 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
         out.append((x, y, f'a straight edge of {n} cells along a {way}'))
     for x, y in shallow_terraces(hts, lambda x, y: skin(x, y) == 'stone', ground):
         out.append((x, y, f'a terrace with fewer than {TERRACE} free cells between two faces'))
+    if water:
+        for x, y in level_water(hts, lambda x, y: water[y][x], lambda x, y: skin(x, y) == 'stone', ground):
+            out.append((x, y, 'a corner of a level touching water'))
     return out
 
 
@@ -850,4 +893,16 @@ if __name__ == '__main__':
     assert shallow('0000 0110 0110 0000') == []                            # a block is a ridge: no terrace
     assert 'a terrace with fewer than 2 free cells between two faces' in rules(
         ['00000', '22222', '22222', '11111', '11111', '11111', '00000', '00000'])
+    pool = lambda s: (lambda x, y: s.split()[y][x] == '~')                 # corners in water, as in gate v7-m:
+    isle = '00000 01110 01110 00000 00000 00000'
+    wet = lambda s, h=isle: level_water(grid(h), pool(s))
+    assert wet('~.... ..... ..... ..... ..... .....') == [(1, 1)]          # water on the corner's diagonal
+    assert wet('..~.. ..... ..... ..... ..... .....') == []                # beside a straight side: fine
+    assert wet('..... ..... ..... ..... ~.... .....') == [(1, 3)]          # at the corner of the face
+    assert wet('..... ..... ..... ..... ..... ~....') == []                # under the shade: not the shape
+    assert wet('...... ...... ...... ...... ...... ~.....', '000000 022220 022220 000000 000000 000000') == [(1, 4)]
+    assert wet_tile('pond', {}) and wet_tile('reeds', {'layer': 'object', 'ground': 'river'})   # water, under an object too
+    assert not wet_tile('dock', {'layer': 'floor'}) and not wet_tile('grass', {})               # a dock is not water
+    assert 'a corner of a level touching water' in rules(isle.split(), water=[[c == '~' for c in r] for r in
+                                                                             '~.... ..... ..... ..... ..... .....'.split()])
     print('levels: the rules hold on the test islands')
