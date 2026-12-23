@@ -303,6 +303,24 @@ color = "stone-3"
 layer = "object"
 
 [[tile]]
+id = "ow_cave_l"
+sprite = "ow_cave_l"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
+id = "ow_cave_r"
+sprite = "ow_cave_r"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+
+[[tile]]
 id = "ow_shrine"
 sprite = "ow_shrine"
 walk = true
@@ -334,6 +352,25 @@ layer = "object"
 id = "ow_harbor"
 sprite = "ow_harbor"
 walk = true
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_l"
+sprite = "ow_harbor_l"
+walk = true
+encounter = 0
+glyph = "D"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "ow_harbor_r"
+sprite = "ow_harbor_r"
+walk = true
+ground = "river"
 encounter = 0
 glyph = "D"
 color = "sky"

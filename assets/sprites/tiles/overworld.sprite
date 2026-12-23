@@ -202,3 +202,91 @@ KhhGhhGhhKCCWWWWCCWWWWCCWWWWK.
 KGGGGGGGGKcBBCCcBBBCcBBBBcCBK.
 .KKKKKKKKKKBBBBBBcBBBBBBcBBK..
 ...........KKKKKKKKKKKKKKKK...
+
+# the boathouse of the harbor, west half: plank walls, its door on the path
+sprite ow_harbor_l
+size 16 18
+frame base
+......KKKK......
+.....KoRRrK.....
+....KooRRRrK....
+...KooRRRRrrK...
+..KooRRRRRRrrK..
+.KooRRRRRRRRrrK.
+KooRRRRRRRRRRrrK
+KKKKKKKKKKKKKKKK
+.KnUnUnUnUnUnUK.
+.KUuUuUuUuUuUuK.
+.KnUL5nUnUL5nUK.
+.KUuL5UuUuL5UuK.
+.KnUnUKKKKnUnUK.
+.KUuUuKuuKUuUuK.
+.KnUnUKuuKnUnUK.
+.KUuUuKuuKUuUuK.
+.KnUnUKuuKnUnUK.
+KKKKKKKKKKKKKKKK
+
+# the harbor, east half: a cove of water, the pier out from its bank and a boat moored beside it
+sprite ow_harbor_r
+size 16 22
+frame base
+..KKKKK.........
+..KnnnKa........
+..KUUUKa........
+..unnnua........
+..KUUUKa........
+..KnnnKa........
+..KUUUKa........
+..unnnua....K...
+..KUUUKa....KW..
+..KnnnKa....KW5.
+..KUUUKa....KW55
+..unnnua....KW54
+..KUUUKa.KKKKKKK
+..KnnnKa.KnnnnUK
+..KUUUKa..KUUuK.
+..unnnua...KKK..
+..KUUUKa........
+..KnnnKa........
+..KUUUKa........
+..unnnua........
+..KUUUKa........
+..KKKKK.........
+
+# the cave, west half: a heap of rock against the hill
+sprite ow_cave_l
+size 16 14
+frame base
+................
+..........KKKKK.
+........KK55443K
+.......K4555443K
+......K45554432K
+......K45544322K
+.....K445443221K
+.....K444433221K
+..KKKK443332211K
+.K554K433322211K
+K4554K333222111K
+K4543K332221111K
+K4433K322211111K
+KKKKKKKKKKKKKKKK
+
+# the cave, east half: the mouth in its mound of rock
+sprite ow_cave_r
+size 16 14
+frame base
+......KKKK......
+....KK4555KK....
+...K44555544K...
+..K4455554433K..
+..K45554443322K.
+.K455444433222K.
+.K4544KKKK3222K.
+K4454K1111K3222K
+K454K1KKKK1K322K
+K44K1KKKKKK1K32K
+K44K1KKKKKK1K32K
+K43K1KKKKKK1K22K
+K33K1KKKKKK1K21K
+KKKKKKKKKKKKKKKK
