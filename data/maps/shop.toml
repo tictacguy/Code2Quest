@@ -1,6 +1,7 @@
-# Pell's provisions: jars and bottles behind the counter on the left, more bottles and the sacks on
-# the right, a fire, and a table in the far corner, out of the way of the cellar stairs. Brannock
-# works at his own forge on the square.
+# Pell's provisions: jars on the shelves to the west, the counter to the east under the bottles,
+# Pell behind it by the fire, and in the middle his table of wares on a rug. The stairs down to
+# the cellar go along the west wall, their foot the warp; from the cellar you come up on the cell
+# north of it. Brannock works at his own forge on the square.
 
 id = "shop"
 name = "Pell's Provisions"
@@ -13,12 +14,12 @@ exit = { at = [0, 0], to = "thornwick", pos = [25, 19] }
 grid = '''
 ##############
 #[[[[[#oYYYY&#
-#,,,,x..0x...#
-#,{=}........#
-#>...1223...s#
-#....7889....#
-#............#
-#P0x..._..rtl#
+#..0x...,,,,,#
+#.......{==}.#
+#abc.1223....#
+#def.4TU6.s00#
+#....4VW6....#
+#P...7889...P#
 #######_######
 '''
 
@@ -28,26 +29,34 @@ grid = '''
 "," = "floor_stone"
 "." = "floor_wood"
 "0" = "barrel"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
 "=" = "counter"
-">" = "stairs_wood_down"
+"{" = "counter_l"
+"}" = "counter_r"
 "P" = "plant"
 "Y" = "shelf_bottles"
 "[" = "shelf"
 "_" = "rug"
-"l" = "chair_side_l"
-"r" = "chair_side_r"
 "o" = "window"
 "s" = "sacks"
-"t" = "table"
 "x" = "crate"
-"{" = "counter_l"
-"}" = "counter_r"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"a" = "stair_down_w_n"
+"b" = "stair_down_m_n"
+"c" = "stair_down_e_n"
+"d" = "stair_down_w_s"
+"e" = "stair_down_m_s"
+"f" = "stair_down_e_s"
+"T" = "table_wares_nw"
+"U" = "table_wares_ne"
+"V" = "table_wares_sw"
+"W" = "table_wares_se"
 
 [[warps]]
 at = [1, 4]
@@ -56,5 +65,5 @@ pos = [1, 2]
 
 [[npcs]]
 npc = "pell"
-at = [3, 2]
+at = [10, 2]
 facing = "down"

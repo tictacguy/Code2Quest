@@ -1,5 +1,6 @@
-# The cellar under Pell's provisions: barrels, crates and jars kept cool, and against the far wall
-# a chest with a barley tonic Pell put by and forgot.
+# The cellar under Pell's provisions: the stairs up against the back wall, their foot the warp;
+# barrels, crates and jars kept cool, and against the far wall a chest with a barley tonic Pell
+# put by and forgot.
 
 id = "shop_cellar"
 name = "Pell's Cellar"
@@ -10,8 +11,8 @@ music = "town"
 
 grid = '''
 WWWWWWWWWW
-W<0x0,[[0W
-W,,,,,,,,W
+WABC0,[[0W
+WDEF,,,,,W
 W,,,,,,,,W
 W,,,,,,,,W
 W0x0,,,x0W
@@ -19,9 +20,14 @@ WWWWWWWWWW
 '''
 
 [legend]
+"A" = "stair_up_w_n"
+"B" = "stair_up_m_n"
+"C" = "stair_up_e_n"
+"D" = "stair_up_w_s"
+"E" = "stair_up_m_s"
+"F" = "stair_up_e_s"
 "," = "floor_stone"
 "0" = "barrel"
-"<" = "stairs_wood_up"
 "W" = "wall_stone"
 "[" = "shelf"
 "x" = "crate"
@@ -29,7 +35,7 @@ WWWWWWWWWW
 [[warps]]
 at = [1, 1]
 to = "shop"
-pos = [2, 4]
+pos = [1, 3]
 
 [[chests]]
 id = "pell_cellar_tonic"
