@@ -361,24 +361,28 @@ def surf(v):
 
 
 DRIFTWOOD = {
-    0: ["................", "................", "................", "................",
-        "................", "............4...", "...........4z...", "..........4z....",
-        ".........4xz.44.", ".......444x3x4xz", "..444444x3xxzzz.", ".4x3xxGx3zzzu...",
-        "4xzzzzgzzuz.....", ".......g........", "................", "................"],
-    1: ["................", "................", "................", "................",
-        "................", "................", "................", "...4............",
-        "...z4...........", "....z4..........", ".....z44444x4...", "...4444xx3xxx44.",
-        "..4xx3xxuxxGx3xz", "..zzzzzzzzzgzzz.", "...........g....", "................"],
+    0: [
+        "................", "................", "................", "................",
+        "................", "................", "................", ".............4..",
+        "............3...", ".........44444x.", ".......443zzz3z.", "444444433zuzzuz.",
+        "..3zzzx3z.......", ".zzzuzzu........", "................", "................",
+    ],
+    1: [
+        "................", "................", "................", "................",
+        "................", "................", "................", "................",
+        "...4............", "....3...44444444", ".x444444333333..", ".z3333x33zzzx33.",
+        ".zzzzz33zzuzzuz.", ".zzzuzzu........", "................", "................",
+    ],
 }
 
 
 def driftwood(v):
-    """16x16, drawn by hand: a branch the sea brought in, lying flat on the sand, bleached
-    grey-brown by the salt: silver along its top (4), the grain in long lines (x 3), a dark
-    underside (z) with a crack or a knot (u), a strand of weed (G g), and no ink and no shade
-    round it: it lies flush with the ground, sand or grass. v 0 long and crooked, bent
-    where it once forked, a side branch still up; v 1 short and thick, a broken stub of a branch
-    to the west."""
+    """16x16, drawn by hand: a length of branch the sea brought in, lying flat across most of the
+    cell, bleached grey-brown by the salt: silver along its top (4), grey wood with pale flecks
+    of grain (3 x), a long crack along the grain and a brown underside (z), darker where it
+    lies on the ground (u), no ink round it. It keeps its thickness to the ends, which differ:
+    one splintered, the other cut off with a short stub of a branch leaning away. v 0 three
+    rows thick, bent where it once forked; v 1 four rows thick, a step where it bends."""
     return [list(r) for r in DRIFTWOOD[v]]
 
 
