@@ -14,8 +14,8 @@ music = "saltmere"
 grid = '''
 K#######K
 ####A####
-##dC.b.##
-#D.....>#
+##dCH..##
+#D..b..>#
 #..._...#
 ##Dx.=x##
 K###Z###K
@@ -33,6 +33,7 @@ K###Z###K
 "C" = "wardrobe"
 "D" = "dust_sheet"
 "b" = "bed"
+"H" = "bed_head"
 "d" = "desk"
 "x" = "crate"
 

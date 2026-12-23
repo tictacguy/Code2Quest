@@ -10,7 +10,7 @@ and the east side stays empty. right_* are the mirror of left_*.
 Frames: walk down/up/left/right _0 _1 _3 (the rod carried upright in her hand), down_idle and
 up_idle (breathing, rod carried), left_idle_0 and _1 (fishing: in _1 the rod tip is pulled down
 by a tug, the float dips a pixel and rings spread on the water), right_idle as their mirror, and
-sleep (asleep on her back as people.py lays them, the rod on the boards beside her)."""
+sleep (asleep in bed as people.py lays them, without the rod)."""
 from common import sprite_text
 import people as P
 
@@ -162,13 +162,8 @@ def flip_px(px):
 
 
 def sleeping(down):
-    """Asleep on her back as people.py lays everyone down, the rod on the boards in front of her."""
-    g = widen(P.sleep(down))
-    y = H - 1
-    px = rod_px((OX, y), (OX + 10, y), (OX + 20, y))
-    px.update({(OX - 2, y): CORK, (OX - 1, y): CORK, (OX, y): ROD, (OX + 1, y - 1): REEL})
-    put_rod(g, px)
-    return text(g)
+    """Asleep in bed as people.py lays everyone down; the rod stays out of the bed."""
+    return text(widen(P.sleep(down)))
 
 
 def fisher_rod_frames():

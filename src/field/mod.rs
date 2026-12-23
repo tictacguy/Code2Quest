@@ -368,7 +368,8 @@ impl Field {
             |at: (i32, i32)| at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height;
         let mut set = |at: (i32, i32), tile: &str| {
             if inside(at) {
-                self.tiles[(at.1 * self.width + at.0) as usize] = content.tile_index[tile];
+                self.tiles[(at.1 * self.width + at.0) as usize] =
+                    content.lay(&m.def, at, content.tile_index[tile]);
             }
         };
         for p in &m.def.patches {
@@ -1548,13 +1549,15 @@ impl Field {
         let n = &self.npcs[i];
         let (at, next) = ((n.x, n.y), n.route[0]);
         let dir = Dir::toward(at, next).unwrap_or(n.facing);
+        let goal = *n.route.last().unwrap();
         // The way went over ground that has changed since (a lake risen over it): another
-        // way, or straight there if there is none.
-        if !self
-            .tile(next.0, next.1)
-            .is_some_and(|t| content.tile(t).walk)
+        // way, or straight there if there is none. The goal itself is always open, as in
+        // `route`: a bed or a seat is not ground to walk on, but it is where they are going.
+        if next != goal
+            && !self
+                .tile(next.0, next.1)
+                .is_some_and(|t| content.tile(t).walk)
         {
-            let goal = *n.route.last().unwrap();
             let other = self.route(content, at, goal, &[]);
             let n = &mut self.npcs[i];
             match other {
@@ -1579,7 +1582,6 @@ impl Field {
             n.cooldown = 15;
             n.stuck += 15;
             if n.stuck >= STUCK_FRAMES {
-                let goal = *n.route.last().unwrap();
                 let mut avoid: Vec<(i32, i32)> = player.to_vec();
                 avoid.extend(
                     self.npcs
