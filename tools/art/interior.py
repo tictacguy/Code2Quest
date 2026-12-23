@@ -228,7 +228,8 @@ BED_LONG = topdown.rows('bed_long')                            # 1x2: bed_head i
 
 def bed_asleep_head():
     """The bed's north cell with someone asleep on the pillow, for a bed with no person standing
-    on it: the head and the sheet of the sleep frame in tools/art/people.py, without the z."""
+    on it: the head and the sheet of the sleep frame in tools/art/people.py, without the z and
+    without the blush, a key only people use."""
     import people
     g = [list(r) for r in BED_LONG[:16]]
     frame = people.sleep(people.compose(people.CAST['villager_m'], 'down', 0), z=False)
@@ -236,7 +237,7 @@ def bed_asleep_head():
         for x in range(16):
             c = frame[6 + y][2 + x]
             if c != '.':
-                g[y][x] = c
+                g[y][x] = 's' if c == '6' else c                     # blush is for people only
     return [''.join(r) for r in g]
 
 
