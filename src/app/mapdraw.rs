@@ -16,7 +16,7 @@ use crate::content::{Anim, Autotile, Bank, Content, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 
 pub const TILE: i32 = 16;
 
@@ -132,34 +132,77 @@ struct Corner {
     /// the first time a pixel shows them.
     stones: OnceCell<[Rgb; 4]>,
     foam: OnceCell<[Rgb; 2]>,
+    /// The stones of a bank round it, worked out the first time a pixel is near one.
+    lattice: OnceCell<Box<Lattice>>,
 }
 
-/// The stone of a bank nearest the world pixel (`wx`, `wy`): its middle, its radius, a
-/// number for it, the same for every pixel of it, and whether the pixel is on the joint
-/// with the next nearest stone.
-fn stone(wx: i32, wy: i32) -> (f32, f32, f32, u64, bool) {
-    let (px, py) = (wx as f32 + 0.5, wy as f32 + 0.5);
-    let (ix, iy) = (wx.div_euclid(STONE), wy.div_euclid(STONE));
-    let mut best = (f32::MAX, (0.0, 0.0, 0.0, 0));
-    let mut next = f32::MAX;
-    for gy in iy - 1..=iy + 1 {
-        for gx in ix - 1..=ix + 1 {
-            let h = mix(gx as i64, gy as i64, 23);
-            let span = (STONE - 1) as f32;
-            let mx = (gx * STONE) as f32 + 0.5 + unit(h) * span;
-            let my = (gy * STONE) as f32 + 0.5 + unit(h << 24) * span;
-            let d = (px - mx).hypot(py - my);
-            if d < best.0 {
-                let r = STONE_R.0 + (STONE_R.1 - STONE_R.0) * unit(h << 12);
-                next = best.0;
-                best = (d, (mx, my, r, h));
-            } else if d < next {
-                next = d;
-            }
+/// The stone in the block of `STONE` pixels (`gx`, `gy`): its middle, somewhere in the block,
+/// its radius and a number for it.
+fn stone_at(gx: i32, gy: i32) -> (f32, f32, f32, u64) {
+    let h = mix(gx as i64, gy as i64, 23);
+    let span = (STONE - 1) as f32;
+    let mx = (gx * STONE) as f32 + 0.5 + unit(h) * span;
+    let my = (gy * STONE) as f32 + 0.5 + unit(h << 24) * span;
+    let r = STONE_R.0 + (STONE_R.1 - STONE_R.0) * unit(h << 12);
+    (mx, my, r, h)
+}
+
+/// Blocks of stones along a side of the lattice round a corner: those over its 16 by 16
+/// pixels and one more all round, so each pixel there finds the nine nearest its own.
+const LATTICE: i32 = TILE / STONE + 2;
+
+/// The stones round a corner, worked out once for all its pixels near a bank: from block
+/// (`ox`, `oy`), row by row; and for each, once asked, whether it is one of the bank of a
+/// terrain.
+struct Lattice {
+    ox: i32,
+    oy: i32,
+    stones: [(f32, f32, f32, u64); (LATTICE * LATTICE) as usize],
+    banked: [Cell<Option<(usize, bool)>>; (LATTICE * LATTICE) as usize],
+}
+
+impl Lattice {
+    fn new(x: i32, y: i32) -> Self {
+        let (ox, oy) = (
+            (x - TILE / 2).div_euclid(STONE) - 1,
+            (y - TILE / 2).div_euclid(STONE) - 1,
+        );
+        Self {
+            ox,
+            oy,
+            stones: std::array::from_fn(|i| {
+                let i = i as i32;
+                stone_at(ox + i % LATTICE, oy + i / LATTICE)
+            }),
+            banked: std::array::from_fn(|_| Cell::new(None)),
         }
     }
-    let (mx, my, r, h) = best.1;
-    (mx, my, r, h, next - best.0 < 0.7)
+
+    /// The stone nearest the world pixel (`wx`, `wy`): which, its middle, radius and number,
+    /// the same for every pixel of it, and whether the pixel is on the joint with the next
+    /// nearest stone.
+    fn nearest(&self, wx: i32, wy: i32) -> (usize, (f32, f32, f32, u64), bool) {
+        let (px, py) = (wx as f32 + 0.5, wy as f32 + 0.5);
+        let (ix, iy) = (wx.div_euclid(STONE), wy.div_euclid(STONE));
+        let mut best = (f32::MAX, 0);
+        let mut next = f32::MAX;
+        for gy in iy - 1..=iy + 1 {
+            for gx in ix - 1..=ix + 1 {
+                let (x, y) = (gx - self.ox, gy - self.oy);
+                debug_assert!((0..LATTICE).contains(&x) && (0..LATTICE).contains(&y));
+                let i = (y * LATTICE + x) as usize;
+                let (mx, my, _, _) = self.stones[i];
+                let d = (px - mx).hypot(py - my);
+                if d < best.0 {
+                    next = best.0;
+                    best = (d, i);
+                } else if d < next {
+                    next = d;
+                }
+            }
+        }
+        (best.1, self.stones[best.1], next - best.0 < 0.7)
+    }
 }
 
 /// What a pixel near a corner of the cells shows, by the index of a ground in its `Corner`.
@@ -436,6 +479,7 @@ impl<'a> Painter<'a> {
             n,
             stones: OnceCell::new(),
             foam: OnceCell::new(),
+            lattice: OnceCell::new(),
         }
     }
 
@@ -523,9 +567,10 @@ impl<'a> Painter<'a> {
             let kind = self.kind(tile);
             if let Some(bank) = kind.def.bank {
                 if d < BANK.1 + STONE_R.1 && d > BANK.0 - STONE_R.1 {
-                    let (mx, my, r, h, joint) = stone(wx, wy);
+                    let lattice = c.lattice.get_or_init(|| Box::new(Lattice::new(c.x, c.y)));
+                    let (i, (mx, my, r, h), joint) = lattice.nearest(wx, wy);
                     let (vx, vy) = (wx as f32 + 0.5 - mx, wy as f32 + 0.5 - my);
-                    if vx.hypot(vy) < r && self.in_bank(kind.terrain, mx, my) {
+                    if vx.hypot(vy) < r && self.banked(lattice, i, kind.terrain) {
                         return Show::Bank(
                             bank,
                             vx / r,
@@ -572,6 +617,20 @@ impl<'a> Painter<'a> {
             }
         }
         Show::Shore(gap)
+    }
+
+    /// Whether stone `i` of `lattice` is one of the bank of the ground of `terrain`, worked out
+    /// once for each stone.
+    fn banked(&self, lattice: &Lattice, i: usize, terrain: usize) -> bool {
+        match lattice.banked[i].get() {
+            Some((t, b)) if t == terrain => b,
+            _ => {
+                let (mx, my, _, _) = lattice.stones[i];
+                let b = self.in_bank(terrain, mx, my);
+                lattice.banked[i].set(Some((terrain, b)));
+                b
+            }
+        }
     }
 
     /// Whether the stone with its middle at (`mx`, `my`) is one of the bank of the ground of
