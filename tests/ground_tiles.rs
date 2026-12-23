@@ -1,10 +1,13 @@
 //! The ground is painted a quarter of a tile at a time, copying textures where nothing
 //! blends: it must give the very picture that working out every pixel on its own gives.
 
-use code2quest::app::{Ctx, demo, mapdraw};
+use code2quest::app::talk::Talk;
+use code2quest::app::{App, Ctx, Mode, Session, demo, mapdraw, view};
 use code2quest::content::Layer;
 use code2quest::field::Field;
+use code2quest::key::{KeyCode, KeyEvent};
 use code2quest::render::{Canvas, Sky};
+use ratatui::layout::Rect;
 
 #[test]
 fn painting_the_ground_by_quarters_gives_every_pixel_as_worked_out_alone() {
@@ -216,4 +219,112 @@ fn the_ground_kept_is_worked_out_again_when_the_tiles_change() {
         "{other}: only its own quarters kept"
     );
     assert!(fresh.borders() > 0, "{other}: some border in view");
+}
+
+/// A map can change size from one save to the next (Saltmere grows two columns wider,
+/// Thornwick from 60 by 44 to 90 by 60). The same cache, given the map at one size and
+/// then at the other, keeps nothing of the first: even with the generation forced equal,
+/// the second picture is the one worked out afresh.
+#[test]
+fn the_ground_kept_is_worked_out_again_when_the_map_changes_size() {
+    let ctx = Ctx::boot(None).expect("content loads");
+    let (art, content) = (&ctx.art, &ctx.content);
+    let g = demo::demo_game(&ctx);
+    let (w, h) = (203, 117);
+    for (id, dw, dh) in [("saltmere", 2, 0), ("thornwick", 30, 16)] {
+        // The map grown east and south, its last column and row carried on.
+        let mut grown = content.clone();
+        let m = grown.maps.get_mut(id).expect("map");
+        let (ow, oh) = (m.width, m.height);
+        let (nw, nh) = (ow + dw, oh + dh);
+        m.tiles = (0..nh)
+            .flat_map(|y| (0..nw).map(move |x| (x.min(ow - 1), y.min(oh - 1))))
+            .map(|(x, y)| m.tiles[(y * ow + x) as usize])
+            .collect();
+        (m.width, m.height) = (nw, nh);
+        let small = Field::enter(id, &g, content);
+        let mut big = Field::enter(id, &g, &grown);
+        assert_eq!((big.width, big.height), (nw, nh));
+        let cams = [
+            (-21, -13),
+            (ow * 16 / 2 - 101, oh * 16 / 2 - 59),
+            (ow * 16 - 150, oh * 16 - 70),
+            (nw * 16 - 150, nh * 16 - 70),
+        ];
+        // Each size after the other on one cache, both ways round.
+        for first_small in [true, false] {
+            big.generation = small.generation;
+            let mut cache = mapdraw::GroundCache::new();
+            let order = if first_small {
+                [(&small, content), (&big, &grown)]
+            } else {
+                [(&big, &grown), (&small, content)]
+            };
+            for (f, c) in order {
+                let mut p = mapdraw::Painter::new(art, c, f, 0);
+                for cam in cams {
+                    let (kept, plain) = paint_both(&mut p, &mut cache, (w, h), cam);
+                    assert!(
+                        kept.pixels == plain.pixels,
+                        "{id} {}x{} camera {cam:?}",
+                        f.width,
+                        f.height
+                    );
+                }
+            }
+        }
+    }
+}
+
+/// Through the game: the map drawn with the session's cache, then a scene that moves the
+/// Vale's mossy boulder (its patch lays a path), then the map drawn again with the same
+/// cache. The picture is the one a fresh cache gives, and the path shows.
+#[test]
+fn the_ground_kept_by_the_game_follows_a_scene_that_changes_the_tiles() {
+    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let mut g = demo::demo_game(&app.ctx);
+    g.map = "vale".into();
+    (g.x, g.y) = (153, 127);
+    g.flags.insert("knows_terra".into());
+    app.session = Some(Session::new(g, &app.ctx.content));
+    app.stack = vec![Mode::Explore];
+    let draw = |app: &App| {
+        let s = app.session.as_ref().unwrap();
+        view::map_canvas(app, s, Rect::new(0, 0, 80, 30)).pixels
+    };
+    let before = draw(&app);
+    let old = app.session.as_ref().unwrap().field.clone();
+    let t = Talk::scene(&mut app, "mossy_boulder");
+    app.stack.push(Mode::Talk(Box::new(t)));
+    for _ in 0..200 {
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        if !app.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
+            break;
+        }
+        app.key(KeyEvent::from(KeyCode::Enter));
+        for _ in 0..3 {
+            app.tick();
+        }
+    }
+    let s = app.session.as_ref().unwrap();
+    assert!(
+        s.g.flags.contains("boulder_moved"),
+        "the scene moves the boulder"
+    );
+    assert_ne!(s.field.generation, old.generation, "the path is laid");
+    // The patch's own cell, ground alone: the path is not the ground under it before.
+    let cell = |f: &Field| {
+        let mut p = mapdraw::Painter::new(&app.ctx.art, &app.ctx.content, f, 0);
+        let mut cache = mapdraw::GroundCache::new();
+        let (kept, plain) = paint_both(&mut p, &mut cache, (16, 16), (153 * 16, 128 * 16));
+        assert!(kept.pixels == plain.pixels);
+        plain.pixels
+    };
+    assert!(cell(&s.field) != cell(&old), "the path shows at (153, 128)");
+    let kept = draw(&app);
+    *app.session.as_ref().unwrap().ground.borrow_mut() = mapdraw::GroundCache::new();
+    let fresh = draw(&app);
+    assert!(kept == fresh, "the cache follows the new tiles");
+    assert!(kept != before, "the picture changes");
 }

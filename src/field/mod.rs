@@ -125,6 +125,8 @@ pub struct Field {
     pub tiles: Vec<usize>,
     /// Changes whenever `tiles` does, and differs from every other field's: what has been
     /// worked out from the tiles (`mapdraw::GroundCache`) holds while it stays the same.
+    /// A clone keeps it: whoever changes `tiles` by hand, outside `refresh`, must give the
+    /// field a new generation before it is drawn with a cache.
     pub generation: u64,
     pub npcs: Vec<NpcInst>,
     pub animals: Vec<Animal>,

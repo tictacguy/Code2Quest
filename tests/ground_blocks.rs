@@ -25,6 +25,8 @@ fn board(ctx: &Ctx, base: &str, shapes: &[(&str, &[(i32, i32)])]) -> Field {
 fn board_of(ctx: &Ctx, content: &Content, base: &str, shapes: &[(&str, &[(i32, i32)])]) -> Field {
     let mut f = Field::enter("coast", &demo::demo_game(ctx), content);
     let id = |name: &str| content.tile_index[name];
+    // A field built for the test: no cache sees it before its tiles are set. In the game
+    // the tiles change only through `refresh`, which gives them a new generation.
     f.tiles.iter_mut().for_each(|t| *t = id(base));
     for (name, cells) in shapes {
         for &(x, y) in *cells {
@@ -657,5 +659,44 @@ fn time_the_ground() {
         println!(
             "{id}_kept screen {w}x{h}: first {first:.2} ms, median {runs:.2} ms; whole map 0x0: median 0.0 ms"
         );
+        // Frame after frame, without the cache and with it, in turn: the camera still, then
+        // going east a pixel a frame, as on a walk. The cache's first frame is counted.
+        const FRAMES: usize = 240;
+        let stats = |mut v: Vec<f64>| {
+            let mean = v.iter().sum::<f64>() / v.len() as f64;
+            v.sort_by(f64::total_cmp);
+            let p95 = v[(v.len() * 95).div_ceil(100) - 1];
+            format!("mean {mean:.3} median {:.3} p95 {p95:.3}", v[v.len() / 2])
+        };
+        for (how, pace) in [("still", 0), ("walk", 1)] {
+            let mut cache = mapdraw::GroundCache::new();
+            let (mut plain, mut kept) = (Vec::new(), Vec::new());
+            for frame in 0..FRAMES {
+                let cam_x = cam_x + pace * frame as i32;
+                let paint = |cache: Option<&mut mapdraw::GroundCache>| {
+                    let t = Instant::now();
+                    let mut p = mapdraw::Painter::new_at(art, content, &f, frame as u64, &look);
+                    p.prepare(
+                        cam_x.div_euclid(16),
+                        cam_y.div_euclid(16),
+                        (cam_x + w).div_euclid(16),
+                        (cam_y + h).div_euclid(16),
+                    );
+                    let mut c = Canvas::new(w as usize, h as usize, code2quest::ui::INK);
+                    match cache {
+                        Some(cache) => p.paint_ground_with(&mut c, cam_x, cam_y, cache),
+                        None => p.paint_ground(&mut c, cam_x, cam_y),
+                    }
+                    t.elapsed().as_secs_f64() * 1000.0
+                };
+                plain.push(paint(None));
+                kept.push(paint(Some(&mut cache)));
+            }
+            println!(
+                "{id}_frames {how} {FRAMES} frames {w}x{h} ms: without cache {}; with cache {}",
+                stats(plain),
+                stats(kept)
+            );
+        }
     }
 }
