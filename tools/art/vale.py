@@ -5,7 +5,9 @@ top left, outlined in ink:
   wreck            a boat run aground on the beach, heeled over away from us: the hold open
                    with its ribs bare, the near side's planking with the red band of the
                    family's boat and the side stove in, the mast broken off, planks strewn on
-                   the sand. 7x3 tiles; its anchor tile does not walk.
+                   the sand. Its foot is three rows of whole tiles under the hull and the
+                   planks, six on the back row and five on the two in front; its anchor
+                   tile does not walk.
   mountains_wide   a massif for the edge of a map, 13x5 tiles
   mountains        the same, 9x4
   mountains_small  the same, 5x3
@@ -95,7 +97,9 @@ def wreck():
     for i in range(40):                                           # a rope from it to the bow
         f = i / 39
         put(g, (mx - 30 * 0.55) * (1 - f) + (bx - 6) * f, (my - 30 * 0.85) * (1 - f) + (by + 4) * f + math.sin(f * math.pi) * 6, 'u')
-    for (x0, y0, n_, dy) in ((60, 90, 26, 0.1), (84, 84, 14, -0.2), (36, 92, 12, 0.05)):   # wreckage on the sand
+    # wreckage on the sand, kept on the foot's front row of tiles (left of column 80): the
+    # tiles east of it are open sand
+    for (x0, y0, n_, dy) in ((51, 90, 25, 0.1), (64, 85, 13, -0.25), (36, 92, 12, 0.05)):
         for i in range(n_):
             put(g, x0 + i, y0 + i * dy, 'n'); put(g, x0 + i, y0 + i * dy + 1, 'U'); put(g, x0 + i, y0 + i * dy + 2, 'u')
     return ink(g, 'K')
