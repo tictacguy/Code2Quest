@@ -78,7 +78,7 @@ start = "plaque"
 [scene.nodes.plaque]
 say = [[
   "At the end of the old quay a bronze plaque is set into the stone, green from the years under water.",
-  "'Walk where the keep walks on the water.'",
+  "'Wait for dusk. The lake lends its stones.'",
 ]]
 choices = [
   { text = "Sit on the quay and wait for dusk.", go = "wait" },
@@ -86,7 +86,7 @@ choices = [
 ]
 
 [scene.nodes.wait]
-say = [["You sit with your boots over the water. The sun goes down behind the town, and the keep's reflection stretches out across the lake, towards the island."]]
+say = [["You sit with your boots over the water. The sun goes down behind the town, and the lake gives up a line of stones, one after another, from the quay's end out towards the island."]]
 do = ["wait:dusk"]
 
 [scene.nodes.leave]
