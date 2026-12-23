@@ -2240,3 +2240,45 @@ frame base
 ...uuK..........
 ...uuK.....uuK..
 ...........uuK..
+
+# The same pier where it rests on the sand: its shadow on the sand.
+sprite dock_shore
+size 16 16
+frame base
+mnqnqnnqnqnnqnm.
+mnnnnnnnnnUnnnmX
+mUUUUUUUUUUUUUm.
+muuuuuuuuuuuuumX
+unnqnqnnqnqnnqmu
+unnnnnnnnnnnnnuu
+uUUUUUUUUUUUUUu.
+muuuuuuuuuuuuumX
+mnnnqnnnnqnnnmX.
+mnnnnnnnnnnnnm.X
+mUUUUUUUUUUUUmX.
+muuuuuuuuuuuum.X
+unnnnqnnnnqnnmXu
+unnnnnnnnnnnnm.u
+mUUUUUUUUUUUUmX.
+muuuuuuuuuuuum.X
+
+# Its end on the sand: the shadow on the sand, no ripples.
+sprite dock_old_shore
+size 16 16
+frame base
+m34334343343m.X.
+m33z3333z333mX.X
+m22222222222m.X.
+mmmmmmmmmmmmmX.X
+.m343343433434m.
+.m33z3333z3333mX
+.m222222222222m.
+.mmmmmmmmmmmmmmX
+................
+m...............
+2m.............3
+2m.............2
+2m34343343433m2m
+2m33333333333m2m
+2m22222222222m2m
+.mmmmmmmmmmmmm.X
