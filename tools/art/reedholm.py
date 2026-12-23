@@ -477,19 +477,19 @@ def stilt_house_tall(night=False):
     W, H = 48, 112
     g = grid(W, H)
     floor = 92                                                     # the house's floor beam
-    for x in (3, 13, 32, 42):                                      # piles, the back row first
+    for x in (1, 13, 32, 44):                                      # piles, the back row first
         pile(g, x, floor - 2, H - 3, H - 9)
     for x in range(1, W - 1):                                      # the shadow under the house
         for y in range(floor + 2, H - 6):
             if g[y][x] == '.' and (x + y) % 2 == 0:
                 g[y][x] = 'a'
-    for x in range(5, W - 5):
+    for x in range(3, W - 3):
         put(g, x, floor + 2, 'K')
-    boards_v(g, 5, 50, W - 6, floor - 1, seed=4)                   # the walls, two floors
-    for x in range(5, W - 5):                                      # the floor beam and the sill between floors
+    boards_v(g, 3, 50, W - 4, floor - 1, seed=4)                   # the walls, two floors
+    for x in range(3, W - 3):                                      # the floor beam and the sill between floors
         put(g, x, floor, 'U'); put(g, x, floor + 1, 'u')
         put(g, x, 66, 'U'); put(g, x, 67, 'u')
-    for x in (5, W - 7):                                           # corner posts
+    for x in (3, W - 5):                                           # corner posts
         post(g, x, 50, floor + 1)
     door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 9, 73, 6, 7, night, panes=1, shutters=None)
@@ -498,7 +498,7 @@ def stilt_house_tall(night=False):
     stilt_stairs(g, W, H, floor)
     # the roof: a steep gable facing us, its two slopes of reed thatch running back
     roof_gable(g, W // 2, 34, 50, W // 2 - 1, 26, seed=41)
-    underside(g, 6, W - 7, 51, 4)
+    underside(g, 3, W - 4, 51, 4)
     return ink(g, 'K')
 
 
@@ -511,12 +511,12 @@ def stilt_body(g, W, H, floor, wall_top, piles, seed=4):
         for y in range(floor + 2, H - 6):
             if g[y][x] == '.' and (x + y) % 2 == 0:
                 g[y][x] = 'a'
-    for x in range(5, W - 5):
+    for x in range(3, W - 3):
         put(g, x, floor + 2, 'K')
-    boards_v(g, 5, wall_top, W - 6, floor - 1, seed=seed)
-    for x in range(5, W - 5):
+    boards_v(g, 3, wall_top, W - 4, floor - 1, seed=seed)
+    for x in range(3, W - 3):
         put(g, x, floor, 'U'); put(g, x, floor + 1, 'u')
-    for x in (5, W - 7):
+    for x in (3, W - 5):
         post(g, x, wall_top, floor + 1)
     stilt_stairs(g, W, H, floor)
 
@@ -527,11 +527,11 @@ def stilt_house_low(night=False):
     W, H = 48, 96
     g = grid(W, H)
     floor = H - 20
-    stilt_body(g, W, H, floor, 45, (3, 13, 32, 42), seed=6)        # eaves high enough for the door
+    stilt_body(g, W, H, floor, 45, (1, 13, 32, 44), seed=6)        # eaves high enough for the door
     door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 8, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
     window(g, 34, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
-    underside(g, 6, W - 7, 46, 4)
+    underside(g, 3, W - 4, 46, 4)
     roof3d(g, 1, W - 2, 12, 45, 'thatch', hip=12, seed=45)
     for y in range(4, 22):                                          # a pipe chimney, iron
         put(g, 34, y, '3'); put(g, 35, y, '2'); put(g, 36, y, '1')
@@ -547,7 +547,7 @@ def stilt_house_long(night=False):
     W, H = 80, 104
     g = grid(W, H)
     floor = H - 20
-    stilt_body(g, W, H, floor, 52, (3, 16, 29, 50, 63, 76), seed=8)
+    stilt_body(g, W, H, floor, 52, (1, 16, 29, 50, 63, 76), seed=8)
     door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     for wx in (12, 58):
         window(g, wx, 60, 8, 7, night, shutters=('t', 'Q'))
@@ -558,7 +558,7 @@ def stilt_house_long(night=False):
                     put(g, x, y, '3' if y < 70 else '4')
         for x in range(nx - 1, nx + 8):
             put(g, x, 55, 'U')
-    underside(g, 6, W - 7, 53, 4)
+    underside(g, 3, W - 4, 53, 4)
     roof3d(g, 1, W - 2, 14, 52, 'thatch', hip=16, seed=46)
     gable(g, W // 2, 34, 50, 12, 'thatch', depth=6)                  # the little gable over the door
     for y in range(36, 50):                                          # its face of boards
@@ -897,7 +897,7 @@ def keep_tower(b=False):
     g = grid(W, H)
     if b:
         return keep_tower_b()
-    x0, x1 = 6, 41                                                  # the stone body
+    x0, x1 = 3, 44                                                  # the stone body; its plinth, two out, is flush with the cells
     stone_band(g, x0, 60, x1, H - 6, seed=8)
     for y in range(60, H - 6):                                      # the east edge turns away from the light
         for x in range(x1 - 6, x1 + 1):
@@ -928,7 +928,7 @@ def keep_tower(b=False):
 def keep_tower_b():
     W, H = 48, 100
     g = grid(W, H)
-    x0, x1 = 6, 41
+    x0, x1 = 3, 44
     stone_band(g, x0, 54, x1, H - 6, seed=12)
     for y in range(54, H - 6):
         for x in range(x1 - 6, x1 + 1):
@@ -962,7 +962,7 @@ def keep_gate(night=False):
     a lantern either side; stood on the passage, which is walkable."""
     W, H = 48, 96
     g = grid(W, H)
-    x0, x1 = 3, 44
+    x0, x1 = 1, 46                                                  # flush with the three cells
     stone_band(g, x0, 50, x1, H - 1, seed=15)
     for y in range(50, H):
         for x in range(x1 - 5, x1 + 1):
@@ -996,8 +996,8 @@ def keep_gate(night=False):
             put(g, lx + 1, 72, 'L')
     for cxx in range(x0 + 2, x1, 8):
         rect(g, cxx, 48, cxx + 2, 52, 'U'); put(g, cxx, 52, 'n')
-    gallery(g, x0 - 2, 32, x1 + 2, 48, period=14)
-    underside(g, x0 - 2, x1 + 2, 49, 3)
+    gallery(g, 0, 32, W - 1, 48, period=14)                          # the gallery over the walls, to the edge
+    underside(g, 0, W - 1, 49, 3)
     roof3d(g, 1, W - 2, 6, 34, 'slate', hip=10, seed=48)
     return ink(g, 'K')
 
