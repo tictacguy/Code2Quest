@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/reedholm_keep.toml. Solo id e testi: il resto viene dal file inglese.
+id = "reedholm_keep"
+name = "La rocca di Reedholm"
+region = "Valle di Thornwick"
