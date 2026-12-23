@@ -911,21 +911,30 @@ def washing():
 
 # ---------- a small rowboat pulled up on the sand ----------
 def boat():
+    """A rowing boat two cells long, its hull filling both cells end to end so it sits on the grid:
+    drawn whole at 32x12, then cut into the halves boat_l and boat_r."""
     rows = [
         "................................",
         "................................",
         "................................",
-        "..mm.......................mm...",
-        ".mqNmmmmmmmmmmmmmmmmmmmmmmmNqm..",
-        ".mNqqqqqqqqqqqqqqqqqqqqqqqqNNm..",
-        "..mNnnnnnnUnnnnnnnnUnnnnnnNNm...",
-        "..mMNUUUUUUUUUUUUUUUUUUUUUNMm...",
-        "...mMNNNNNNNNNNNNNNNNNNNNNMm....",
-        "....mMMMMMMMMMMMMMMMMMMMMMm.....",
-        ".....mmmmmmmmmmmmmmmmmmmmm......",
+        "mm............................mm",
+        "mqNmmmmmmmmmmmmmmmmmmmmmmmmmmNqm",
+        "mNqqqqqqqqqqqqqqqqqqqqqqqqqqqqNm",
+        "mmNnnnnnnnnUnnnnnnnnnnUnnnnnNNmm",
+        ".mMNUUUUUUUUUUUUUUUUUUUUUUUUNMm.",
+        ".mMNNNNNNNNNNNNNNNNNNNNNNNNNNMm.",
+        "..mMMMMMMMMMMMMMMMMMMMMMMMMMMm..",
+        "..mmmmmmmmmmmmmmmmmmmmmmmmmmmm..",
         "................................",
     ]
-    return [('base', [list(r) for r in rows])]
+    return [list(r) for r in rows]
+
+
+def halves(frames):
+    """Cut 32-wide frames into a west and an east half, one sprite for each cell."""
+    left = [(n, [r[:16] for r in g]) for n, g in frames]
+    right = [(n, [r[16:] for r in g]) for n, g in frames]
+    return left, right
 
 
 STONE = ['1', '2', '3', '4', '5']
@@ -1042,8 +1051,12 @@ def sprites():
         (ANIMALS, sprite_text('crow', 16, 16, anim(CROW0, CROW1, CROW2, CROW3, night=(CROW_SLEEP, breathe(CROW_SLEEP, 12))) + walkers.frames('crow'))),
         (ANIMALS, sprite_text('butterflies', 16, 16, anim(FLY0, FLY1, FLY2, FLY3, night=(NOFLY,)))),
         (ANIMALS, sprite_text('fish', 16, 16, anim(RIPPLE, FISH_UP, FISH_TOP, FISH_DOWN, SPLASH))),
-        (TOWN, sprite_text('washing', 32, 24, washing(), 'washing line between two posts')),
-        (TOWN, sprite_text('boat', 32, 12, boat())),
+        (TOWN, sprite_text('washing_l', 16, 24, halves(washing())[0],
+                           'washing line between two posts, two cells wide: the west half, its post on the outer edge')),
+        (TOWN, sprite_text('washing_r', 16, 24, halves(washing())[1])),
+        (TOWN, sprite_text('boat_l', 16, 12, halves([('base', boat())])[0],
+                           'a rowing boat two cells long, the hull filling both cells: the west half')),
+        (TOWN, sprite_text('boat_r', 16, 12, halves([('base', boat())])[1])),
         (TOWN, sprite_text('flowerpot', 16, 16, flowerpot())),
         (TOWN, sprite_text('statue_l', 16, 48, statue()[0],
                            "The scribe on Thornwick's square, 32x48 over two tiles: statue_l on the left tile, statue_r on the right.")),

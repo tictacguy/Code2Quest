@@ -902,11 +902,24 @@ def farm(night=False):
     for x in range(sx0 + 6, sx1 - 4):                             # hay showing in the dark
         if speck(x, 1, 31) > 0.4:
             put(lo, x, 87, 'Z'); put(lo, x, 86 + (x % 2), 'X')
-    # hay bales against the west wall, a cart wheel leaning on the east
-    for (bx, by) in ((6, 106), (16, 106), (11, 97)):
-        rect(lo, bx, by - 9, bx + 12, by, lambda x, y: 'Z' if y == by - 9 or x == bx else 'X' if (x * 3 + y) % 7 else 'z')
-        for y in range(by - 9, by + 1):
-            put(lo, bx + 4, y, 'z'); put(lo, bx + 9, y, 'z')
+    # hay bales at the west corner, two stacked clear of the window and its shutters, one lying
+    # under the flower box; each lit on top and to the west, shaded to the east and below, tied
+    # twice, and the stack throws its shade on the wall to the east. A cart wheel on the east.
+    for (bx, by) in ((14, 106), (2, 106), (2, 97)):
+        for x in range(bx, bx + 13):
+            for y in range(by - 9, by + 1):
+                c = 'X' if (x * 3 + y) % 7 else 'z'
+                if y == by - 9 or x == bx:
+                    c = 'Z'                                       # lit edges
+                if x == bx + 12 or y == by:
+                    c = 'u'                                       # shaded edges
+                if x in (bx + 4, bx + 9) and by - 9 < y < by:
+                    c = 'z'                                       # the twine
+                put(lo, x, y, c)
+    for y in range(89, 97):                                       # the stack's shade on the wall
+        for x in (15, 16):
+            if lo[y][x] in '12345':
+                put(lo, x, y, '2' if x == 15 else '3')
     wcx, wcy, r = 132, 98, 9
     for y in range(wcy - r, wcy + r + 1):
         for x in range(wcx - r, wcx + r + 1):

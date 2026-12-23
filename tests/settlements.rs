@@ -168,61 +168,7 @@ const EXCUSED: &Excused = &[
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
-const UNTIL_FIXED: &Excused = &[
-    ("coast", "tree", (51, 1), Rule::StandsOnAWay, WOOD_GROUND),
-    ("coast", "tree", (51, 1), Rule::DrawnOverAWay, TALL_TREES),
-    (
-        "reedholm",
-        "tree",
-        (20, 34),
-        Rule::DrawnOverAWay,
-        TALL_TREES,
-    ),
-    ("reedholm", "tree", (0, 47), Rule::DrawnOverAWay, TALL_TREES),
-    (
-        "reedholm",
-        "tree",
-        (35, 47),
-        Rule::DrawnOverAWay,
-        TALL_TREES,
-    ),
-    (
-        "reedholm",
-        "tree",
-        (17, 48),
-        Rule::DrawnOverAWay,
-        TALL_TREES,
-    ),
-    (
-        "saltmere",
-        "pine",
-        (29, 34),
-        Rule::DrawnOverAWay,
-        TALL_TREES,
-    ),
-    (
-        "thornwick",
-        "lamp",
-        (28, 41),
-        Rule::StandsOnAWay,
-        WOOD_GROUND,
-    ),
-    (
-        "thornwick",
-        "lamp",
-        (31, 41),
-        Rule::StandsOnAWay,
-        WOOD_GROUND,
-    ),
-];
-
-/// The trees grew taller (tree 52x64, pine 40x64): their crowns now reach a way two or three
-/// rows up. The fix moves them off it.
-const TALL_TREES: &str = "tall trees: the crown reaches the way; the tree moves";
-
-/// A wood no longer lends its ground to what stands beside it, so this one takes the way's.
-/// The fix gives it the ground around the wood.
-const WOOD_GROUND: &str = "beside a wood: takes the way's ground; it gets grass";
+const UNTIL_FIXED: &Excused = &[];
 
 fn load() -> (Art, Content) {
     let a = Assets::embedded();

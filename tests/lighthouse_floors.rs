@@ -192,7 +192,7 @@ fn the_story_keeps_its_places() {
         up.def
             .signs
             .iter()
-            .any(|s| s.at == (1, 4) && s.scene.as_deref() == Some("sleep")),
+            .any(|s| s.at == (3, 5) && s.scene.as_deref() == Some("sleep")),
         "your bed is where the night begins"
     );
     let chest = up
@@ -230,13 +230,22 @@ fn the_story_keeps_its_places() {
 }
 
 /// Cells nobody can reach on purpose, each with its reason: (map, state, cell, why).
-const CLOSED: &[(&str, &str, (i32, i32), &str)] = &[(
-    "lighthouse",
-    "massacre",
-    (6, 2),
-    "the morning after Dad lies at the foot of the stairs on (6, 3), the only way to the empty \
-     cell under the east window",
-)];
+const CLOSED: &[(&str, &str, (i32, i32), &str)] = &[
+    (
+        "lighthouse",
+        "massacre",
+        (6, 2),
+        "the morning after Dad lies at the foot of the stairs on (6, 3), the only way to the \
+         empty cell under the east window",
+    ),
+    (
+        "lighthouse",
+        "massacre",
+        (7, 3),
+        "the morning after Dad lies at the foot of the stairs on (6, 3), and the table's end \
+         chair shuts the cell beside him against the east wall",
+    ),
+];
 
 /// Whether every condition of `when` holds with `flags` set (only `flag:` conditions here).
 fn holds(when: &[String], flags: &[&str]) -> bool {
