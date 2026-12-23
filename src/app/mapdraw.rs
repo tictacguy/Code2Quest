@@ -71,8 +71,10 @@ const INNER: f32 = 4.5;
 /// about half of the edge, up to twice this wide, never an unbroken line.
 const RIM: f32 = 1.3;
 /// Foam on the water along the shore: `FOAM.0` pixels of solid foam, give or take `FOAM.1`
-/// as it comes and goes, then `FOAM.2` of foam broken up in a dither, 4 to 7 in all.
+/// as it comes and goes, then `FOAM.2` more: foam broken up in a dither, 4 to 7 in all, or
+/// with `FOAM_DITHER` off a band of the palest water instead, half as wide.
 const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
+const FOAM_DITHER: bool = true;
 /// A ground with a bank (`TileDef::bank`) does not spill: it stops `BANK_IN` pixels inside
 /// the edge of its cells, and the stones of the bank have their middles from `BANK.0` to
 /// `BANK.1` pixels from that edge (negative inside): the row of blocks of `STONE` pixels
@@ -124,10 +126,10 @@ struct Corner {
     y: i32,
     grounds: [(usize, u8); 4],
     n: usize,
-    /// The colours of a bank of stones, dark to light, and of foam (cream, ice), looked up
+    /// The colours of a bank of stones, dark to light, and of foam (cream, ice, the palest water), looked up
     /// the first time a pixel shows them.
     stones: OnceCell<[Rgb; 4]>,
-    foam: OnceCell<[Rgb; 2]>,
+    foam: OnceCell<[Rgb; 3]>,
 }
 
 /// The stone of a bank nearest the world pixel (`wx`, `wy`): its middle, its radius, a
@@ -581,13 +583,20 @@ impl<'a> Painter<'a> {
                 // Coming and going.
                 let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
                 let solid = FOAM.0 + FOAM.1 * t.sin();
-                if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
+                let fray = if FOAM_DITHER { FOAM.2 } else { FOAM.2 * 0.5 };
+                if gap >= solid + fray || (FOAM_DITHER && gap >= solid && (wx + wy) % 2 == 0) {
                     return col;
                 }
-                let foam = c
-                    .foam
-                    .get_or_init(|| [self.palette.named("cream"), self.palette.named("ice")]);
-                foam[usize::from(gap >= solid * 0.5)]
+                let foam = c.foam.get_or_init(|| {
+                    ["cream", "ice", "water-4"].map(|name| self.palette.named(name))
+                });
+                foam[if gap < solid * 0.5 {
+                    0
+                } else if gap < solid || FOAM_DITHER {
+                    1
+                } else {
+                    2
+                }]
             }
         }
     }
