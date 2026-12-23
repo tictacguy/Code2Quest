@@ -502,7 +502,7 @@ species = "Umano"
 occupation = "Guardia alla porta della sala del re"
 
 [npc.nodes.first]
-say = [["«Schiena dritta», ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
+say = [["\"Schiena dritta\", ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
 
 [[npc]]
 id = "keep_throne_guard_a"

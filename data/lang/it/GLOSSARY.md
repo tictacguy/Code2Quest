@@ -8,7 +8,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 - **Le rune non si traducono mai**: IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS e ANIMA restano in maiuscolo come sono.
 - **Al giocatore si dà del tu.** I PNG anziani o formali possono dare del voi a più persone, mai del lei.
 - **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Valle di Thornwick").
-- Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ".
+- Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ". Nel gioco le virgolette sono solo dritte (nel TOML \"così\"), perché il font non ha « », “ ” né ‘ ’ e le mostrerebbe come caselle vuote.
 - I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. Nei dialoghi l'eroe non ha genere: si evitano aggettivi e participi riferiti al giocatore ("sei arrivato") e si gira la frase ("ce l'hai fatta", "eccoti qui").
 
 ## Statistiche e interfaccia di base
