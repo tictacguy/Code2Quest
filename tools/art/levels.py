@@ -13,6 +13,10 @@ ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', .
           shades: scarp_shade under a face on grass, scarp_shade_sand on sand, scarp_surf on
           water, nothing on a path or anything else. Grass everywhere if left out.
 stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
+check     refuse (LevelsError) heights that break a rule no piece can draw well: two levels
+          that touch, a checkerboard, a tooth of 1 cell, a stair of steps 1 cell long (rules 2-5
+          of problems(), which have no exceptions). check_map() places with check=False and
+          reports them as problems.
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
@@ -60,10 +64,20 @@ LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
 END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
 
 
-def place(heights, skin, ground=None, stairs=None):
+def place(heights, skin, ground=None, stairs=None, check=True):
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     stairs = stairs or {}
+    if check:
+        paved = lambda x, y: skin(x, y) == 'stone'
+        natural = lambda a, b, c1, c2: not (paved(*c1) or paved(*c2))
+        bad = ([(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
+               + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
+               + [(c, 'two levels touching') for c in contacts(hts)]
+               + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
+        if bad:
+            raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
+                f'({x}, {y}) {what}' for (x, y), what in bad[:8]) + (' ...' if len(bad) > 8 else ''))
 
     def h(x, y):
         return hts[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
@@ -529,7 +543,7 @@ def check_map(map_path, levels_path, layers=None):
     ground = [[ground_of(t, layers) for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
               if t.startswith('scarp_') and '_stairs' in t}
-    want = place(heights, skin, ground=ground, stairs=stairs)
+    want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
     return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x])
@@ -562,41 +576,51 @@ def check_maps(root):
 if __name__ == '__main__':
     import re
     earth = lambda x, y: 'earth'
-    isle = ['0000000000',
-            '0011111100',
-            '0111111110',
-            '0111111110',
-            '0011111100',
-            '0000000000',
-            '0000000000']
-    ids = place(isle, skin=earth, stairs={(4, 5): 'stairs'})
-    assert ids[(2, 1)] == 'scarp_earth_nw' and ids[(7, 1)] == 'scarp_earth_ne' and ids[(3, 1)] == 'scarp_earth_n'
-    assert ids[(1, 2)] == 'scarp_earth_nw' and ids[(2, 2)] == 'scarp_earth_in_nw' and ids[(7, 2)] == 'scarp_earth_in_ne'
-    assert ids[(1, 3)] == 'scarp_earth_w' and ids[(8, 3)] == 'scarp_earth_e'
-    assert ids[(1, 4)] == 'scarp_earth_s_w' and ids[(2, 4)] == 'scarp_earth_in_sw'   # a side beside a face
-    assert ids[(8, 4)] == 'scarp_earth_s_in_w' and ids[(7, 4)] == 'scarp_earth_in_se'   # the face meets it
-    assert ids[(3, 5)] == 'scarp_earth_s' and ids[(4, 5)] == 'scarp_earth_stairs'
-    assert ids[(2, 5)] == 'scarp_earth_s_w' and ids[(7, 5)] == 'scarp_earth_s_e'
-    assert ids[(3, 6)] == 'scarp_shade' and (4, 6) not in ids               # no shade under stairs
-    assert ids[(9, 3)] == 'scarp_shade_e' and ids[(9, 2)] == 'scarp_shade_e'
+    isle = ['000000000000',                                                # corners cut by two cells:
+            '000111111000',                                                # by one they are a stair
+            '000111111000',
+            '011111111110',
+            '011111111110',
+            '011111111110',
+            '000111111000',
+            '000111111000',
+            '000000000000',
+            '000000000000']
+    ids = place(isle, skin=earth, stairs={(5, 8): 'stairs'})
+    assert ids[(3, 1)] == 'scarp_earth_nw' and ids[(8, 1)] == 'scarp_earth_ne' and ids[(4, 1)] == 'scarp_earth_n'
+    assert ids[(1, 3)] == 'scarp_earth_nw' and ids[(3, 3)] == 'scarp_earth_in_nw' and ids[(8, 3)] == 'scarp_earth_in_ne'
+    assert ids[(1, 4)] == 'scarp_earth_w' and ids[(10, 4)] == 'scarp_earth_e'
+    assert ids[(1, 6)] == 'scarp_earth_s_w' and ids[(3, 6)] == 'scarp_earth_in_sw'   # a side beside a face
+    assert ids[(9, 6)] == 'scarp_earth_s_in_w' and ids[(8, 6)] == 'scarp_earth_in_se'   # the face meets it
+    assert ids[(4, 8)] == 'scarp_earth_s' and ids[(5, 8)] == 'scarp_earth_stairs'
+    assert ids[(3, 8)] == 'scarp_earth_s_w' and ids[(8, 8)] == 'scarp_earth_s_e'
+    assert ids[(4, 9)] == 'scarp_shade' and (5, 9) not in ids               # no shade under stairs
+    assert ids[(11, 4)] == 'scarp_shade_e' and ids[(9, 2)] == 'scarp_shade_e'
     assert all(t.startswith('scarp_earth_') or 'shade' in t for t in ids.values())
-    rock = place(isle, skin=lambda x, y: 'rock', ground=[['water'] * 10 for _ in isle])
-    assert rock[(3, 5)] == 'scarp_rock_s' and rock[(3, 6)] == 'scarp_surf' and (9, 3) not in rock
-    sand = place(isle, skin=earth, ground=[['sand'] * 10 for _ in isle])
-    assert sand[(3, 6)] == 'scarp_shade_sand' and sand[(9, 3)] == 'scarp_shade_e_sand'
-    path = place(isle, skin=earth, ground=[['path'] * 10 for _ in isle])
-    assert (3, 6) not in path and (9, 3) not in path
+    rock = place(isle, skin=lambda x, y: 'rock', ground=[['water'] * 12 for _ in isle])
+    assert rock[(4, 8)] == 'scarp_rock_s' and rock[(4, 9)] == 'scarp_surf' and (11, 4) not in rock
+    sand = place(isle, skin=earth, ground=[['sand'] * 12 for _ in isle])
+    assert sand[(4, 9)] == 'scarp_shade_sand' and sand[(11, 4)] == 'scarp_shade_e_sand'
+    path = place(isle, skin=earth, ground=[['path'] * 12 for _ in isle])
+    assert (4, 9) not in path and (11, 4) not in path
     layers = {'house': 'structure', 'hedge': 'object', 'canopy': 'ground', 'field': 'ground'}
     assert [ground_of(t, layers) for t in ('house', 'hedge', 'canopy', 'field', 'sea_rock', 'grass')] == \
         ['object', 'object', 'wood', 'grass', 'water', 'grass']
-    held = [['grass'] * 10 for _ in isle]
-    held[6][3], held[6][5], held[3][9], held[2][9] = 'object', 'wood', 'object', 'wood'
+    held = [['grass'] * 12 for _ in isle]
+    held[9][4], held[9][6], held[4][11], held[2][9] = 'object', 'wood', 'object', 'wood'
     held = place(isle, skin=earth, ground=held)
-    assert (3, 6) not in held and (5, 6) not in held and held[(6, 6)] == 'scarp_shade'   # a house, a wood: no shade
-    assert (9, 3) not in held and (9, 2) not in held                        # east of a side, the same
-    assert rock[(2, 5)] == 'scarp_rock_s_w_water' and rock[(7, 5)] == 'scarp_rock_s_e_water'   # ends on the sea
-    assert sand[(2, 5)] == 'scarp_earth_s_w_sand' and sand[(7, 5)] == 'scarp_earth_s_e_sand'
-    assert path[(2, 5)] == 'scarp_earth_s_w' and ids[(7, 5)] == 'scarp_earth_s_e'   # on a way or grass: grass
+    assert (4, 9) not in held and (6, 9) not in held and held[(7, 9)] == 'scarp_shade'   # a house, a wood: no shade
+    assert (11, 4) not in held and (9, 2) not in held                       # east of a side, the same
+    assert rock[(3, 8)] == 'scarp_rock_s_w_water' and rock[(8, 8)] == 'scarp_rock_s_e_water'   # ends on the sea
+    assert sand[(3, 8)] == 'scarp_earth_s_w_sand' and sand[(8, 8)] == 'scarp_earth_s_e_sand'
+    assert path[(3, 8)] == 'scarp_earth_s_w' and ids[(8, 8)] == 'scarp_earth_s_e'   # on a way or grass: grass
+    cut1 = ['0000000000', '0011111100', '0111111110', '0111111110', '0011111100', '0000000000', '0000000000']
+    try:                                                                    # corners cut by one: refused
+        place(cut1, skin=earth)
+        raise AssertionError('a stair placed')
+    except LevelsError as e:
+        assert 'a stair of steps of 1 cell' in str(e), e
+    assert place(cut1, skin=earth, check=False)[(2, 1)] == 'scarp_earth_nw'   # unless asked not to check
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
         defs = {t['id']: t for t in tomllib.load(fh)['tile']}
@@ -631,8 +655,8 @@ if __name__ == '__main__':
     assert [meet[(x, 4)] for x in range(1, 5)] == ['scarp_earth_s_w', 'scarp_earth_s', 'scarp_earth_s_in_e',
                                                    'scarp_earth_in_sw']    # a face meets the side of a level
     sq = place(isle, skin=lambda x, y: 'stone')                             # a paved level: only its wall
-    assert sq[(3, 5)] == 'scarp_stone_s' and sq[(2, 5)] == 'scarp_stone_s_w' and (3, 1) not in sq
-    assert not [k for k, t in sq.items() if t.startswith('scarp_stone_') and k[1] < 4]
+    assert sq[(4, 8)] == 'scarp_stone_s' and sq[(3, 8)] == 'scarp_stone_s_w' and (4, 1) not in sq
+    assert not [k for k, t in sq.items() if t.startswith('scarp_stone_') and k[1] < 6]
 
     # the .levels file
     hts, skin = parse_levels('# a comment\n0110\n0110\n0000\n\n.rr.\n.rr.\n....\n')
