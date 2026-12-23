@@ -73,7 +73,7 @@ def place(heights, skin, ground=None, stairs=None, check=True):
         natural = lambda a, b, c1, c2: not (paved(*c1) or paved(*c2))
         bad = ([(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
-               + [(c, 'two levels touching') for c in contacts(hts)]
+               + [(c, 'two levels touching') for c in contacts(hts, paved)]
                + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
         if bad:
             raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
