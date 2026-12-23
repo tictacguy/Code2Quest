@@ -1,8 +1,9 @@
 # The Barley & Bell, Thornwick's inn, seen in depth like the buildings outside: a back wall two
 # rows high, side walls seen from above and a low front wall with the door in the middle. The bar
-# keeps to the west, its kegs on the side wall and its shelves on the back wall; the hearth has an
-# armchair on each side and a rug in front; the two tables have their chairs at the ends and
-# behind them. The stairs up are in the back wall, the notice board beside them.
+# keeps to the west, its kegs on the side wall and its shelves on the back wall. The stairs up
+# are set into the back wall, rising east to the hearth; their foot is the warp. A square table
+# laid for four stands on a rug in the middle, a long table on each side, and a plant on each
+# side of the mat by the way out.
 
 id = "inn"
 name = "The Barley & Bell"
@@ -15,14 +16,14 @@ exit = { at = [0, 0], to = "thornwick", pos = [15, 23] }
 
 grid = '''
 L^^^^^^^^^^^^R
-L#pco#<N#H#o#R
-Lk,,,K..a.a.wR
-Lk(=~)..123..R
-L.s.s...789.SR
-L........hh..R
-L.hh....rijl.R
-Lrtul........R
-L0z...._.eEPUR
+L#pco#ABC#H#oR
+Lk,,,KDEF...wR
+Lk(=~).......R
+L.s.s.1223...R
+L.....lTUr...R
+L.Ng..lVWr.NgR
+L.Mg..7889.MgR
+L.....P_P....R
 [------.-----]
 '''
 
@@ -37,9 +38,7 @@ L0z...._.eEPUR
 "p" = "shelf_pantry"
 "c" = "shelf_crockery"
 "o" = "window_inn"
-"N" = "notice_board"
 "H" = "hearth_inn"
-"<" = "stairs_wood_up"
 "," = "floor_stone"
 "." = "floor_wood"
 "k" = "keg_side_l"
@@ -49,28 +48,31 @@ L0z...._.eEPUR
 "~" = "counter"
 ")" = "counter_r"
 "s" = "bar_stool"
-"a" = "armchair"
 "w" = "woodpile"
+"A" = "stair_up_w_n"
+"B" = "stair_up_m_n"
+"C" = "stair_up_e_n"
+"D" = "stair_up_w_s"
+"E" = "stair_up_m_s"
+"F" = "stair_up_e_s"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
+"4" = "carpet_w"
+"6" = "carpet_e"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"S" = "side_shelf_r"
-"h" = "chair"
-"r" = "chair_side_r"
-"l" = "chair_side_l"
-"t" = "tavern_table_l"
-"u" = "tavern_table_r"
-"i" = "inn_table_l"
-"j" = "inn_table_r"
-"U" = "lute_stand"
-"0" = "barrel"
-"z" = "sacks"
+"T" = "table_sq_nw"
+"U" = "table_sq_ne"
+"V" = "table_sq_sw"
+"W" = "table_sq_se"
+"l" = "chair_side_r_rug"
+"r" = "chair_side_l_rug"
+"g" = "chair_side_l"
+"N" = "table_long_n"
+"M" = "table_long_s"
 "_" = "rug"
-"e" = "long_chest_l"
-"E" = "long_chest_r"
 "P" = "plant"
 
 [[warps]]
