@@ -109,7 +109,7 @@ def place(heights, skin, tall=None, ground=None, stairs=None, curves=None):
                 p = 'in_sw_rim'
             elif y + 1 < H and x + 1 < W and hh(x + 1, y + 1) < c and (not s_ or corner(x + 1, y, 1)):
                 p = 'in_se_rim'
-            if p in ('in_sw_rim', 'in_se_rim') and skin(x, y) == 'rock':
+            if p in ('in_sw_rim', 'in_se_rim'):
                 dx = -1 if p == 'in_sw_rim' else 1                    # beside a straight edge with its face below
                 if hh(x + dx, y) == c and hh(x + dx, y + 1) < c and not corner(x + dx, y, dx):
                     p = p[:-4] + '_lip'                               # the rim's end turns into that edge's lip
@@ -136,18 +136,24 @@ def place(heights, skin, tall=None, ground=None, stairs=None, curves=None):
 
 
 def slopes(out, under, hh, curves, base=lambda x, y: 'grass'):
-    """On rock, a south edge that runs two cells before it drops a row draws as one gentle slope
-    over the two (sw2*/se2*, its face under both), and one that drops straight for two rows
-    before a step as one steep slope down the two (swv*/sev*), so a coast turns a little at a
-    time. Each end of a slope bends to come in along what it meets (scarps.SLOPES): `h` a
-    straight south edge, `v` a straight side, `d` a corner or another slope; the id says which,
-    e.g. sw2hd. The level's cells beside the block where its rim spills over take its in_*
-    pieces; a gentle slope's low cells over the sea take their _sea pieces, foam at the foot. Only where the pieces are exactly the plain ones such a run gives: a run next to
-    stairs, another level or a lower level's edge keeps them, and only where the map asks for
-    them: one of the slope's cells is in `curves` (as with stairs, the map's own pieces say so),
-    so the rest of a coast keeps its corners."""
-    sk = 'scarp_rock_'
+    """A south edge that runs two cells before it drops a row draws as one gentle slope over the
+    two (sw2*/se2*, its face under both), and one that drops straight for two rows before a step
+    as one steep slope down the two (swv*/sev*), so a coast or a bank turns a little at a time.
+    Each end of a slope bends to come in along what it meets (scarps.SLOPES): `h` a straight
+    south edge, `v` a straight side, `d` a corner or another slope; the id says which, e.g.
+    sw2hd. The level's cells beside the block where its rim spills over take its in_* pieces; on
+    rock a gentle slope's low cells over the sea take their _sea pieces, foam at the foot, and a
+    steep one rising from a side with a face beside it its _face pieces.
+    Rock and earth alike; under a short earth level (a face one row high) the block has no mid
+    row and its pieces take `s_` before the part (sw2hd_s_rim). Only where the pieces are exactly
+    the plain ones such a run gives: a run next to stairs, another level or a lower level's edge
+    keeps them, and only where the map asks for them: one of the slope's cells is in `curves`
+    (as with stairs, the map's own pieces say so), so the rest of a coast keeps its corners."""
+    for sk in ('scarp_rock_', 'scarp_earth_'):
+        slopes_of(sk, out, under, hh, curves, base)
 
+
+def slopes_of(sk, out, under, hh, curves, base):
     def is_(x, y, *names):
         return out.get((x, y)) in names
 
@@ -156,57 +162,74 @@ def slopes(out, under, hh, curves, base=lambda x, y: 'grass'):
             out[(x, y)] = tid
 
     for d, dx in (('sw', 1), ('se', -1)):                             # gentle: two cells, then a drop
+        crease = sk + ('in_se' if d == 'sw' else 'in_sw')
         for (x, y), t in list(out.items()):
             if t != sk + f'{d}_rim':
                 continue
             c = hh(x, y)
             x1, x2 = x + dx, x + 2 * dx
-            if hh(x1, y) == c and hh(x1, y + 1) < c and hh(x2, y) == c \
-                    and is_(x1, y, sk + f'in_{d}_rim', sk + f'in_{d}_lip') \
-                    and is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low') \
-                    and is_(x1, y + 1, sk + 's_tall') and is_(x1, y + 2, sk + 's_low') \
-                    and {(x, y), (x1, y)} & curves:
-                top = 'h' if hh(x - dx, y - 1) == c and hh(x - 2 * dx, y - 1) == c else 'd'
-                end = 'd' if hh(x2, y + 1) == c else 'h'
-                if end == 'h' and is_(x, y - 1, sk + ('w' if d == 'sw' else 'e')):
-                    continue                                          # a side, a corner, an edge: a steep slope's end
-                b = sk + f'{d}2{top}{end}_'
-                for (px, py), part in (((x, y), 'rim'), ((x1, y), 'in_rim'), ((x, y + 1), 'mid_a'),
-                                       ((x1, y + 1), 'mid_b'), ((x, y + 2), 'low_a'), ((x1, y + 2), 'low_b')):
-                    sea = part.startswith('low') and base(px, py + 1) == 'water'
-                    out[(px, py)] = b + part + ('_sea' if sea else '')   # standing in the sea, with its foam
-                if end == 'd':
-                    under.discard((x1, y + 3))
-                if end == 'd':                                        # the rim runs on into the next cell
-                    spill(x2, y, c, d, b + 'in_end')                  # (lying down into a level edge, it has none left)
+            if not (hh(x1, y) == c and hh(x1, y + 1) < c and hh(x2, y) == c
+                    and is_(x1, y, sk + f'in_{d}_rim', sk + f'in_{d}_lip') and {(x, y), (x1, y)} & curves):
+                continue
+            if is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low') \
+                    and is_(x1, y + 1, sk + 's_tall') and is_(x1, y + 2, sk + 's_low'):
+                s_, cells = '', (((x, y), 'rim'), ((x1, y), 'in_rim'), ((x, y + 1), 'mid_a'),
+                                 ((x1, y + 1), 'mid_b'), ((x, y + 2), 'low_a'), ((x1, y + 2), 'low_b'))
+            elif sk == 'scarp_earth_' and is_(x, y + 1, sk + d) and is_(x1, y + 1, sk + 's', crease):
+                s_, cells = 's_', (((x, y), 'rim'), ((x1, y), 'in_rim'), ((x, y + 1), 'low_a'),
+                                   ((x1, y + 1), 'low_b'))          # a face one row high
+            else:
+                continue
+            top = 'h' if hh(x - dx, y - 1) == c and hh(x - 2 * dx, y - 1) == c else 'd'
+            above = out.get((x - dx, y - 1), '')                      # or another gentle one, ending
+            if top == 'h' and above.startswith(sk + d + '2') and above[len(sk) + 4] == 'd':   # on 45 degrees
+                top = 'd'
+            end = 'd' if hh(x2, y + 1) == c else 'h'
+            if end == 'h' and is_(x, y - 1, sk + ('w' if d == 'sw' else 'e')):
+                continue                                              # a side, a corner, an edge: a steep slope's end
+            b = sk + f'{d}2{top}{end}_{s_}'
+            for (px, py), part in cells:
+                sea = sk == 'scarp_rock_' and not s_ and part.startswith('low') and base(px, py + 1) == 'water'
+                out[(px, py)] = b + part + ('_sea' if sea else '')   # standing in the sea, with its foam
+            if end == 'd':
+                under.discard((x1, y + len(cells) // 2))
+                spill(x2, y, c, d, b + 'in_end')                      # the rim runs on into the next cell
+            if top == 'h' and is_(x - dx, y, crease):                 # (lying down into a level edge, it has none left)
+                out[(x - dx, y)] = sk + 's'                           # the edge it lies down from: no crease
+                under.add((x - dx, y + 1))
     for d, dx in (('sw', -1), ('se', 1)):                             # steep: two rows, then a step
         side = 'w' if d == 'sw' else 'e'
         for (x, y), t in list(out.items()):
             if t != sk + f'{d}_rim':
                 continue
             c, ix = hh(x, y), x - dx
-            if is_(x, y - 1, sk + side) and hh(x, y - 2) == c \
-                    and (hh(x + dx, y - 2) == c or is_(x, y - 2, sk + side)) \
-                    and is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low') \
-                    and {(x, y - 1), (x, y)} & curves:
-                up = out.get((x + dx, y - 2), '')                     # what the edge comes from: a corner or
-                top = 'd' if up == sk + f'{d}_rim' or (up.startswith((sk + d + '2', sk + d + 'v')) and up.endswith(('_a', '_b', '_face', 'rim'))) else 'v'   # a slope, else a side
-                end = 'v' if is_(ix, y + 1, sk + side) else 'd'
-                b = sk + f'{d}v{top}{end}_'
-                for py, part in ((y - 1, 'a'), (y, 'b'), (y + 1, 'mid'), (y + 2, 'low')):
-                    out[(x, py)] = b + part
-                faces = {sk + p for p in ('stairs', 'stairs_l', 'stairs_r', 's_tall', 's_low', f'{d}_mid', f'{d}_low')}
-                for py, part in ((y - 1, 'a'), (y, 'b')):                 # beside a face, not the ground:
-                    if top == 'v' and out.get((x + dx, py)) in faces:     # the face runs on to it
-                        out[(x, py)] = b + part + '_face'
-                if (top, end) != ('v', 'd'):                          # rising from a side, its rim keeps in its cell
-                    spill(ix, y - 1, c, d, b + 'in_a')
-                spill(ix, y, c, d, b + 'in_b')
+            if not (is_(x, y - 1, sk + side) and hh(x, y - 2) == c
+                    and (hh(x + dx, y - 2) == c or is_(x, y - 2, sk + side)) and {(x, y - 1), (x, y)} & curves):
+                continue
+            if is_(x, y + 1, sk + f'{d}_mid') and is_(x, y + 2, sk + f'{d}_low'):
+                s_, face = '', ((y + 1, 'mid'), (y + 2, 'low'))
+            elif sk == 'scarp_earth_' and is_(x, y + 1, sk + d):
+                s_, face = 's_', ((y + 1, 'low'),)                    # a face one row high
+            else:
+                continue
+            up = out.get((x + dx, y - 2), '')                         # what the edge comes from: a corner or
+            top = 'd' if up == sk + f'{d}_rim' or (up.startswith((sk + d + '2', sk + d + 'v')) and up.endswith(('_a', '_b', '_face', 'rim'))) else 'v'   # a slope, else a side
+            end = 'v' if is_(ix, y + 1, sk + side) else 'd'
+            b = sk + f'{d}v{top}{end}_{s_}'
+            for py, part in ((y - 1, 'a'), (y, 'b')) + face:
+                out[(x, py)] = b + part
+            faces = {sk + p for p in ('stairs', 'stairs_l', 'stairs_r', 's_tall', 's_low', f'{d}_mid', f'{d}_low')}
+            for py, part in ((y - 1, 'a'), (y, 'b')):                 # beside a face, not the ground:
+                if sk == 'scarp_rock_' and not s_ and top == 'v' and out.get((x + dx, py)) in faces:
+                    out[(x, py)] = b + part + '_face'                 # the face runs on to it
+            if (top, end) != ('v', 'd'):                              # rising from a side, its rim keeps in its cell
+                spill(ix, y - 1, c, d, b + 'in_a')
+            spill(ix, y, c, d, b + 'in_b')
         for (x, y), t in list(out.items()):                           # a steep one running down into a side:
-            if t.startswith(sk + d + 'v') and t.endswith('v_mid'):    # the side's cells beside its face
-                for py, part in ((y, 'in_mid'), (y + 1, 'in_low')):
+            if t.startswith(sk + d + 'v') and t.endswith(('v_mid', 'v_s_low')):   # the side's cells beside its face
+                for py, part in ((y, 'in_mid'), (y + 1, 'in_low')) if t.endswith('v_mid') else ((y, 's_in_low'),):
                     if is_(x - dx, py, sk + side):
-                        out[(x - dx, py)] = t[:-3] + part
+                        out[(x - dx, py)] = t[:-3] + part if not t.endswith('s_low') else t[:-5] + part
 
 
 def problems(heights):
@@ -239,7 +262,7 @@ GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 
 
 def is_curve(tid):
     """A gentle or steep slope piece: the map asks for one where it has one."""
-    return tid.startswith('scarp_rock_s') and tid.split('_')[2][:3] in ('sw2', 'se2', 'swv', 'sev')
+    return tid.startswith(('scarp_rock_s', 'scarp_earth_s')) and tid.split('_')[2][:3] in ('sw2', 'se2', 'swv', 'sev')
 
 
 def check_map(map_path, levels_path):
@@ -332,4 +355,17 @@ if __name__ == '__main__':
     s2 = place(['00000000', '01111110', '01111110', '00111110', '00000000', '00000000'],
                skin=lambda x, y: 'rock', curves={(2, 3)})
     assert s2[(2, 3)] == 'scarp_rock_sw2dh_rim'                         # into a straight south edge
+    hts, skin, tl = parse_levels('\n'.join(bay).replace('1', 'A'))         # earth, tall: the rock's pieces
+    tall_e = place(hts, skin, tall=tl, curves={(1, 3), (9, 5)})
+    assert tall_e[(1, 3)] == 'scarp_earth_sw2dd_rim' and tall_e[(9, 7)] == 'scarp_earth_sevdd_low'
+    hts, skin, tl = parse_levels('\n'.join(bay))                          # earth, short: no mid row
+    short = place(hts, skin, tall=tl, curves={(1, 3), (9, 5)})
+    assert [short[(x, y)][12:] for x, y in ((1, 3), (2, 3), (1, 4), (2, 4), (3, 3))] \
+        == ['sw2dd_s_rim', 'sw2dd_s_in_rim', 'sw2dd_s_low_a', 'sw2dd_s_low_b', 'sw2dd_s_in_end']
+    assert [short[(9, y)][12:] for y in range(4, 7)] == ['sevdd_s_a', 'sevdd_s_b', 'sevdd_s_low']
+    hts, skin, tl = parse_levels('\n'.join(['000000000', '011111110', '011111110', '000111110', '000000000']))
+    lies = place(hts, skin, tall=tl, curves={(3, 3)})                  # lying down from a straight edge:
+    assert lies[(3, 3)] == 'scarp_earth_sw2hh_s_rim' and lies[(4, 4)] == 'scarp_earth_sw2hh_s_low_b'
+    assert lies[(2, 3)] == 'scarp_earth_s' and lies[(2, 4)] == 'scarp_shade'   # no crease, its shade
+    assert lies[(3, 2)] == 'scarp_earth_in_sw_lip'                      # and the rim ends at its lip
     print('levels: the rules hold on the test island')

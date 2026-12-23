@@ -211,13 +211,7 @@ const EXCUSED: &Excused = &[
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
-const UNTIL_FIXED: &Excused = &[(
-    "thornwick",
-    "scarp_earth_sw",
-    (46, 17),
-    Rule::StandsOnAWay,
-    "removed when the escarpment is redrawn",
-)];
+const UNTIL_FIXED: &Excused = &[];
 
 fn load() -> (Art, Content) {
     let a = Assets::embedded();
