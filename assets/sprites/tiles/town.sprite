@@ -2920,33 +2920,33 @@ size 16 16
 frame base
 ................
 .mmmmmmmmmmmmmm.
-mnnnnnnnnnnnnnnm
-mnnnnnnnnnnnnnnm
-mnnnnWWWnnnnnnnm
-mnnnW555Wnnnnnnm
-mnnnnWWWnnnnnnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnnnnnnnnnm
-mnUUUUUUUUUUUnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnnnqQnnnnm
-mnnnnnnnnQQnnnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mSnnnnnUnnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnW555Wnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnnnnUnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
 
 sprite table_long_s
 size 16 16
 frame base
-mnnnnnnnnnnnnnnm
-mnUUUUUUUUUUUnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnWWWnnnnnm
-mnnnnnW555Wnnnnm
-mnnnnnnWWWnnnnnm
-mnnnnnnnnnnnnnnm
-mnnnnnnnnnnnnnnm
-mSSSSSSSSSSSSnnm
+mSnnnnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
+mSnnnUnWWWnnnnnm
+mSnnnUW555Wnnnnm
+mSnnnUnWWWnUnnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSSSSSSSSSSUSnnm
 mUUUUUUUUUUUUuum
 mUUUUUUUUUUUUuum
 mUUUUUUUUUUUUuum
