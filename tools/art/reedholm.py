@@ -1002,7 +1002,7 @@ def keep_gate(night=False):
     return ink(g, 'K')
 
 
-# ---- the lake: the old pier, the ford, the keep's reflection, the shrine ---------------------
+# ---- the lake: the old pier, the ford, the shrine ---------------------------------------------
 
 def pier_stones(g, x0, x1, y0, y1, seed, wet=False):
     """The old pier's deck: big flags of stone, the joints dark, weed in the joints and on the
