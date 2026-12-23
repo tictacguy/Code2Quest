@@ -358,7 +358,8 @@ impl Field {
             |at: (i32, i32)| at.0 >= 0 && at.1 >= 0 && at.0 < self.width && at.1 < self.height;
         let mut set = |at: (i32, i32), tile: &str| {
             if inside(at) {
-                self.tiles[(at.1 * self.width + at.0) as usize] = content.tile_index[tile];
+                self.tiles[(at.1 * self.width + at.0) as usize] =
+                    content.lay(&m.def, at, content.tile_index[tile]);
             }
         };
         for p in &m.def.patches {
