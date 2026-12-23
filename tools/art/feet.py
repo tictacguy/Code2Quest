@@ -30,12 +30,7 @@ ENGINE = ('ow_nomad_tent',)   # src/content/nomads.rs TENT: stood on the Vale wh
 
 # tile id: the branch that brings its base inside its cells, or why it stays as it is
 EXCUSED = {
-    'boat': 'c2q-art/grid-feet',
     'lake_king_statue': 'kept: Tommaso prefers the wider statue (2026-12-23)',
-    'lh_hearth': 'c2q-art3/grid-feet',
-    'ow_nomad_tent': 'c2q-art3/grid-feet',
-    'washing': 'c2q-art/grid-feet',
-    'well': 'c2q-art/grid-feet',
 }
 
 
