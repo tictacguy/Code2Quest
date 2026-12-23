@@ -89,7 +89,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 |---|---|---|
 | Elder Hal | Anziano Hal | |
 | Fenn | Fenn | |
-| Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | |
+| Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
 | The Lighthouse, The Boathouse | Il Faro, Il Casolare della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
@@ -368,6 +368,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Reedholm Keep / the keep | La Rocca di Reedholm / la rocca | maiuscolo solo come nome del luogo |
 | Princess Ysmay, Captain Rennick, King Bertil | Principessa Ysmay, Capitano Rennick, re Bertil | |
 | Dame Helka, Dame Osla | Dama Helka, Dama Osla | |
+| Steward of the keep (Arvo) | Intendente della rocca | chi tiene la casa e le chiavi; non "castellano", che comanda il castello |
 | Old Aldous | Vecchio Aldous | |
 | the night of the green light | la notte del fascio verde | l'evento di Reedholm; vedi le scelte fissate, punto 6 |
 | the King's Still | la Quiete del Re | la tacca d'oro sul palo |

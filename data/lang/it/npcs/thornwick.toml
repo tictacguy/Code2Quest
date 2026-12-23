@@ -205,7 +205,7 @@ goals = [
 [npc.nodes.first]
 say = [
   [
-    "Occhio alla staccionata. Se sei tu la persona arrivata dal mare, benvenuta nell'orzo di Dunstan, o in quello che ne hanno lasciato i rovospini.",
+    "Occhio alla staccionata. Se sei tu la persona arrivata dal mare, ti do il benvenuto nell'orzo di Dunstan, o in quello che ne hanno lasciato i rovospini.",
     "Oswin. Sergente della milizia di Thornwick, che poi sarei io, una campana e un elenco di nomi molto vecchio.",
     "Quelle bestie devastano i campi più in fretta di quanto riesca a inseguirle, e il mio ginocchio non è più quello di una volta. Sfoltiamole insieme: tre, là fuori nella Valle.",
   ],
@@ -563,7 +563,7 @@ choices = [
 [npc.nodes.accept]
 say = [
   [
-    "Sei una brava persona. I cupofunghi crescono all'ombra, dove c'è umido: nella Valle ce n'è qualcuno, e ho sentito che giù nei cunicoli dei goblin ce ne sono di più.",
+    "Sei una brava persona. I cupofunghi crescono all'ombra, dove c'è umido: nella Valle ce n'è qualcuno, e ho sentito che giù nei Cunicoli dei Goblin ce ne sono di più.",
   ],
 ]
 
@@ -700,7 +700,7 @@ goals = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo guidavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Scriveva tutto. Quando se n'è andato, le pagine sono finite sparse per la Valle. Le ha nascoste, o le ha perse: con Jonas non si capiva mai. Io ne ho tenuta una.",
     "Prendila. Se trovi le altre, portamele. Vorrei leggere la sua fine prima di arrivare alla mia.",
     "E questa. La clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare, e tu mi sembri una persona che ha fretta.",
@@ -710,7 +710,7 @@ say = [
 [npc.nodes.progress]
 say = [
   [
-    "Andava dappertutto. Il bosco a nord, i cunicoli dei goblin, l'Archivio. E le sue mappe le teneva il padre di Hal. Hal non butta mai via niente.",
+    "Andava dappertutto. Il bosco a nord, i Cunicoli dei Goblin, l'Archivio. E le sue mappe le teneva il padre di Hal. Hal non butta mai via niente.",
   ],
   [
     "Parlava di un ceppo nel Bosco Cavo che di notte gli parlava. Pensavo mi prendesse in giro. Jonas prendeva in giro tutti.",
@@ -743,7 +743,7 @@ say = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo guidavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Ho ancora la clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare. Tieni, prendila: mi sembri una persona che ha fretta.",
   ],
 ]
@@ -760,7 +760,7 @@ say = [
 say = [
   [
     "Hai il mare nella voce. Saltmere? Lo immaginavo.",
-    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo portavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
+    "Venticinque anni fa nella Valle è spuntata un'altra persona di Saltmere, senza barca e senza una storia. Jonas. Il Leggimaree, lo chiamavamo. Allora il traghetto lo guidavo io, e ogni mattina lo portavo di là dal fiume a disegnare le sue mappe.",
     "Ho ancora la clessidra con cui misuravo le traversate. Io non ho più fiumi da attraversare. Tieni, prendila: mi sembri una persona che ha fretta.",
   ],
 ]
@@ -859,7 +859,7 @@ say = [
     "L'Archivio? Gli scribi adoravano le stanze segrete. Cerca i muri con una crepa sottile come un capello. Non sono mai solo crepe.",
   ],
   [
-    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
+    "Un goblin mi ha detto, prima di mordermi, che i Cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
   ],
   [
     "Il Bosco Cavo si sveglia solo col buio. Non è una metafora. È proprio questo il problema.",
@@ -885,7 +885,7 @@ say = [
     "L'Archivio? Gli scribi adoravano le stanze segrete. Cerca i muri con una crepa sottile come un capello. Non sono mai solo crepe.",
   ],
   [
-    "Un goblin mi ha detto, prima di mordermi, che i cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
+    "Un goblin mi ha detto, prima di mordermi, che i Cunicoli hanno un passaggio stretto sul retro. Notizie da goblin, pagate con un morso: di queste mi fido.",
   ],
   [
     "Il Bosco Cavo si sveglia solo col buio. Non è una metafora. È proprio questo il problema.",
