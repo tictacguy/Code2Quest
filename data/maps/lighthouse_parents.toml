@@ -2,7 +2,7 @@
 # the back wall, Mum's chest of drawers against the west wall and their sea chest against the
 # east one. The stairs are where they are on every floor: the hatch down on 7,3 (arrive from
 # below on 6,3), the stairs up from their foot on 5,2 to 6,2 (arrive from above on 5,3). The cell under the west
-# window (2,2) stays clear. The round room is `lh_sleep_top` on 4,1 and `lh_sleep_low` on 4,6
+# window (2,2) stays clear. The round room is `lh_stairs_top` on 4,1 and `lh_stairs_low` on 4,6
 # over `lh_void`.
 
 id = "lighthouse_parents"
@@ -26,8 +26,8 @@ K###Z###K
 "K" = "lh_void"
 "#" = "lh_void"
 "." = "floor_wood"
-"A" = "lh_sleep_top"
-"Z" = "lh_sleep_low"
+"A" = "lh_stairs_top"
+"Z" = "lh_stairs_low"
 ">" = "stairs_wood_down"
 "S" = "stair_round_w"
 "E" = "stair_round_e"

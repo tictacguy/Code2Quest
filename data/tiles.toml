@@ -2240,6 +2240,29 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# The bedroom floors with the stairs up the east wall: one window, and no panelling behind the
+# flight.
+
+[[tile]]
+id = "lh_stairs_top"
+sprite = "lh_stairs_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_low"
+sprite = "lh_stairs_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "lh_attic_top"
 sprite = "lh_attic_top"
