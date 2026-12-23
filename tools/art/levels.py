@@ -21,8 +21,8 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
               s_in_e and s_e the same to the east; else s. An end (s_w, s_e) shows the ground
-              under its rounded corners: s_w_sand, s_w_water (and _e) where the cell below is sand
-              or water, else the plain piece, on grass.
+              under its rounded corners: s_w_sand, s_w_water (and _e) where the cell it ends beside
+              (west of s_w, east of s_e) is sand or water, else the plain piece, on grass.
   a level     a cell higher than 0 that is not a face, unless its skin is stone (a paved level has
               only its wall). With n, w, e for the neighbour that way being lower: nw, ne, n;
               in_sw if w and the cell above to the west is not lower, else w; in_se or e the same
@@ -80,8 +80,10 @@ def place(heights, skin, ground=None, stairs=None):
                     continue
                 p = 's_in_w' if h(x - 1, y) >= lv else 's_w' if h(x - 1, y - 1) < lv else \
                     's_in_e' if h(x + 1, y) >= lv else 's_e' if h(x + 1, y - 1) < lv else 's'
-                if p in ('s_w', 's_e'):                               # an end shows the ground under it:
-                    p += END_GROUND.get(base(x, y + 1) if y + 1 < H else 'grass', '')   # the cell below's
+                if p in ('s_w', 's_e'):                               # an end shows the ground beside it,
+                    nx = x - 1 if p == 's_w' else x + 1               # on the side it ends on
+                    near = base(nx, y) if 0 <= nx < W else base(x, y + 1) if y + 1 < H else 'grass'
+                    p += END_GROUND.get(near, '')
                 out[(x, y)] = sk + p
                 faces.append((x, y))
                 continue
