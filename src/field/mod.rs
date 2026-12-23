@@ -6,6 +6,7 @@ use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
 use std::cell::Cell;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 mod tents;
 pub use tents::{SIGHT, Tent};
@@ -107,7 +108,12 @@ pub struct Field {
     pub kind: MapKind,
     pub width: i32,
     pub height: i32,
+    /// Written only by `refresh` (and `enter`, through it): anything that changes a tile
+    /// goes there, so `generation` follows every change.
     pub tiles: Vec<usize>,
+    /// Changes whenever `tiles` does, and differs from every other field's: what has been
+    /// worked out from the tiles (`mapdraw::GroundCache`) holds while it stays the same.
+    pub generation: u64,
     pub npcs: Vec<NpcInst>,
     pub animals: Vec<Animal>,
     pub chests: Vec<FieldChest>,
@@ -168,6 +174,7 @@ impl Field {
             width,
             height,
             tiles,
+            generation: 0,
             npcs: Vec::new(),
             animals: Vec::new(),
             chests: Vec::new(),
@@ -198,6 +205,7 @@ impl Field {
     /// those who stay.
     pub fn refresh(&mut self, g: &GameState, content: &Content) {
         let m = content.map(&self.map_id);
+        let was = std::mem::take(&mut self.tiles);
         if let Some(f) = &self.floor {
             self.tiles = f.tiles.clone();
             if let Some((x, y)) = f.secret_wall
@@ -416,6 +424,11 @@ impl Field {
             }));
         }
         self.chests = chests;
+        // A new number for new tiles, and for the first ones of a field.
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        if self.generation == 0 || self.tiles != was {
+            self.generation = NEXT.fetch_add(1, Ordering::Relaxed);
+        }
     }
 
     /// Every animal drawn on the map walks off its cell, which shows the ground under it.
