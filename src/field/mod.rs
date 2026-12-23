@@ -602,8 +602,18 @@ impl Field {
     }
 
     /// The ground under a cell: its own tile if it is ground, else the object's `ground`,
-    /// else whatever ground surrounds it most (the nearest ring that has any). Off the map,
-    /// the nearest edge.
+    /// else the ground around it, ring by ring (the nearest ring that has any). Off the map,
+    /// the nearest edge. Only a map with no ground at all leaves it `None`.
+    ///
+    /// Around an object the neighbours vote: a ground tile for itself, an object for the
+    /// `ground` it declares. A wood votes apart. An object ringed mostly by wood stands in it
+    /// and takes the wood's ground; otherwise the most votes among the other grounds win,
+    /// except that water, if the ground tiles around are mostly water, beats what the
+    /// neighbouring objects declare (a cliff's foot in the sea stands in the sea). With no
+    /// other ground near, the wood's again.
+    ///
+    /// A wood's own cell shows its ground between the trees only at its edge, and there it
+    /// is the ground around the wood, as for an object.
     pub fn ground_under(&self, content: &Content, x: i32, y: i32) -> Option<usize> {
         let (cx, cy) = (x.clamp(0, self.width - 1), y.clamp(0, self.height - 1));
         let idx = self.tile(cx, cy)?;
@@ -612,8 +622,6 @@ impl Field {
             self.tile(x, y)
                 .is_none_or(|n| content.tile(n).forest.is_some())
         };
-        // The ground shows between a wood's trees only at its edge, and there it is the
-        // ground around the wood, not the wood's own.
         let edge = d.forest.is_some()
             && (self.bushes.contains_key(&(cx, cy))
                 || !(wood(cx - 1, cy) && wood(cx + 1, cy) && wood(cx, cy - 1) && wood(cx, cy + 1)));
@@ -623,43 +631,63 @@ impl Field {
         if let Some(id) = &d.ground {
             return content.tile_index.get(id).copied();
         }
-        for r in 1i32..=3 {
-            let mut count: Vec<(usize, i32)> = Vec::new();
+        let mut woods = None;
+        for r in 1..=self.width.max(self.height) {
+            let (mut tiles, mut said, mut trees) =
+                (Votes::default(), Votes::default(), Votes::default());
             for dy in -r..=r {
                 for dx in -r..=r {
                     if dx.abs().max(dy.abs()) != r {
                         continue;
                     }
-                    // A neighbour's ground: the tile itself, or the one an object says it
-                    // stands on; never a wood's.
-                    let ground = self.tile(cx + dx, cy + dy).and_then(|n| {
-                        let t = content.tile(n);
-                        match (&t.ground, t.layer) {
-                            (_, Layer::Ground) => Some(n),
-                            (Some(id), _) => content.tile_index.get(id).copied(),
-                            _ => None,
-                        }
-                    });
-                    if let Some(n) = ground
-                        && content.tile(n).layer == Layer::Ground
-                        && content.tile(n).forest.is_none()
-                    {
-                        match count.iter_mut().find(|c| c.0 == n) {
-                            Some(c) => c.1 += 1,
-                            None => count.push((n, 1)),
-                        }
+                    let Some(n) = self.tile(cx + dx, cy + dy) else {
+                        continue;
+                    };
+                    let t = content.tile(n);
+                    let ground = match (&t.ground, t.layer) {
+                        (_, Layer::Ground) => Some(n),
+                        (Some(id), _) => content.tile_index.get(id).copied(),
+                        _ => None,
+                    };
+                    let Some(g) = ground.filter(|&g| content.tile(g).layer == Layer::Ground) else {
+                        continue;
+                    };
+                    if content.tile(g).forest.is_some() {
+                        trees.add(g, 1);
+                    } else if t.layer == Layer::Ground {
+                        tiles.add(g, 1);
+                    } else {
+                        said.add(g, 1);
                     }
                 }
             }
-            if let Some(best) = count
-                .into_iter()
-                .max_by_key(|(n, c)| (*c, content.tile(*n).priority, std::cmp::Reverse(*n)))
-            {
-                return Some(best.0);
+            if r == 1 && d.layer != Layer::Ground && trees.total() > tiles.total() + said.total() {
+                return trees.best(content);
+            }
+            woods = woods.or(trees.best(content));
+            let water = tiles.best(content).filter(|&w| content.tile(w).water);
+            if water.is_some() {
+                return water;
+            }
+            for (n, k) in said.0 {
+                tiles.add(n, k);
+            }
+            if let Some(best) = tiles.best(content) {
+                return Some(best);
+            }
+            // Three rings and no other ground: low bushes deep in a wood keep the wood's own,
+            // an object takes the wood around it. Past that, deep in a mountain range, the
+            // nearest ground of any kind.
+            if r >= 3 {
+                if d.layer == Layer::Ground {
+                    return Some(idx);
+                }
+                if woods.is_some() {
+                    return woods;
+                }
             }
         }
-        // Low bushes deep in a wood, with no other ground near: the wood's own.
-        (d.layer == Layer::Ground).then_some(idx)
+        None
     }
 
     pub fn animal_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -1895,4 +1923,29 @@ pub fn rare_forms(
         }
     }
     enemies
+}
+
+/// Votes for grounds around a cell: each ground and how many neighbours give it.
+#[derive(Default)]
+struct Votes(Vec<(usize, i32)>);
+
+impl Votes {
+    fn add(&mut self, ground: usize, k: i32) {
+        match self.0.iter_mut().find(|c| c.0 == ground) {
+            Some(c) => c.1 += k,
+            None => self.0.push((ground, k)),
+        }
+    }
+
+    fn total(&self) -> i32 {
+        self.0.iter().map(|c| c.1).sum()
+    }
+
+    /// The most voted, ties to the higher `priority`, then the lower index.
+    fn best(&self, content: &Content) -> Option<usize> {
+        self.0
+            .iter()
+            .max_by_key(|(n, c)| (*c, content.tile(*n).priority, std::cmp::Reverse(*n)))
+            .map(|c| c.0)
+    }
 }

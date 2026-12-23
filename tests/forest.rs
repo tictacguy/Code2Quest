@@ -4,7 +4,7 @@
 use code2quest::app::mapdraw::{GHOST_FROM, Item, Painter, TILE, hidden};
 use code2quest::app::view::person_item;
 use code2quest::assets::Assets;
-use code2quest::content::{Content, Layer};
+use code2quest::content::{Content, Layer, MapKind};
 use code2quest::field::{Field, LONGEST_BUSH_ROW};
 use code2quest::game::{Character, GameState};
 use code2quest::render::Art;
@@ -316,4 +316,100 @@ fn someone_behind_a_tree_shows_through_and_in_front_does_not() {
     assert_eq!(hidden(&art, &who, &[tree(who.feet - TILE)]), 0.0);
     // Nothing in the way, nothing hidden.
     assert_eq!(hidden(&art, &who, &[]), 0.0);
+}
+
+/// The ground tiles and the declared grounds in the eight cells around (x, y).
+fn ring(f: &Field, content: &Content, x: i32, y: i32) -> Vec<(usize, bool)> {
+    let mut out = Vec::new();
+    for (dx, dy) in (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (dx, dy))) {
+        let Some(n) = f.tile(x + dx, y + dy).filter(|_| (dx, dy) != (0, 0)) else {
+            continue;
+        };
+        let t = content.tile(n);
+        match (&t.ground, t.layer) {
+            (_, Layer::Ground) => out.push((n, true)),
+            (Some(id), _) => out.extend(content.tile_index.get(id).map(|&g| (g, false))),
+            _ => {}
+        }
+    }
+    out
+}
+
+#[test]
+fn every_object_outdoors_stands_on_some_ground() {
+    // Where a sprite is see-through the ground under it shows; with none it would be ink.
+    let (_, content) = load();
+    let g = game(&content);
+    let mut bad = Vec::new();
+    let mut objects = 0;
+    for (id, m) in &content.maps {
+        if !matches!(m.def.kind, MapKind::Town | MapKind::Overworld) {
+            continue;
+        }
+        let f = Field::enter(id, &g, &content);
+        for y in 0..f.height {
+            for x in 0..f.width {
+                let Some(t) = f.tile(x, y) else { continue };
+                if content.tile(t).layer == Layer::Ground {
+                    continue;
+                }
+                objects += 1;
+                if f.ground_under(&content, x, y).is_none() {
+                    bad.push(format!("{id} ({x},{y}) {}", content.tile(t).id));
+                }
+            }
+        }
+    }
+    assert!(objects > 1000, "{objects} objects");
+    assert!(
+        bad.is_empty(),
+        "{} with no ground:\n{}",
+        bad.len(),
+        bad.join("\n")
+    );
+}
+
+#[test]
+fn in_the_sea_or_in_a_wood_an_object_takes_their_ground() {
+    // A cliff's foot among water stays on the water, whatever ground the cliff's other
+    // pieces declare; an object ringed mostly by wood stands in it.
+    let (_, content) = load();
+    let g = game(&content);
+    let (mut sea, mut woods, mut bad) = (0, 0, Vec::new());
+    for id in content.maps.keys() {
+        let f = Field::enter(id, &g, &content);
+        for y in 0..f.height {
+            for x in 0..f.width {
+                let Some(t) = f.tile(x, y) else { continue };
+                let d = content.tile(t);
+                if d.layer == Layer::Ground || d.ground.is_some() {
+                    continue;
+                }
+                let around = ring(&f, &content, x, y);
+                let count = |p: &dyn Fn(usize) -> bool, real: bool| {
+                    around
+                        .iter()
+                        .filter(|&&(g, r)| p(g) && (r || !real))
+                        .count()
+                };
+                let wood = |g: usize| content.tile(g).forest.is_some();
+                let water = |g: usize| content.tile(g).water;
+                let tiles = around.iter().filter(|&&(g, r)| r && !wood(g)).count();
+                let under = f.ground_under(&content, x, y).map(|g| content.tile(g));
+                if 2 * count(&wood, false) > around.len() {
+                    woods += 1;
+                    if under.is_none_or(|u| u.forest.is_none()) {
+                        bad.push(format!("{id} ({x},{y}) {}: in a wood, not on it", d.id));
+                    }
+                } else if 2 * count(&water, true) > tiles && tiles > 0 {
+                    sea += 1;
+                    if under.is_none_or(|u| !u.water) {
+                        bad.push(format!("{id} ({x},{y}) {}: in water, not on it", d.id));
+                    }
+                }
+            }
+        }
+    }
+    assert!(sea > 10 && woods > 100, "{sea} in water, {woods} in woods");
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
