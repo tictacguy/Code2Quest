@@ -1,5 +1,5 @@
-# Pell's provisions. Brannock works at his own forge on the square now; his old corner on the
-# right stays until the interiors are redrawn.
+# Pell's provisions: jars and bottles behind the counter on the left, the larder shelves and the
+# sacks on the right, and a fire in the corner. Brannock works at his own forge on the square.
 
 id = "shop"
 name = "Pell's Provisions"
@@ -11,11 +11,11 @@ exit = { at = [0, 0], to = "thornwick", pos = [25, 19] }
 
 grid = '''
 ##############
-#[[[[[#oKKKK&#
-#0,,,x..0,,,A#
-#x{=}0..x{=}x#
-#>...1223....#
-#rtl.7889...P#
+#[[[[[#oYYYY&#
+#0,,,x..0....#
+#x{=}0..x...x#
+#>...1223...s#
+#rtl.7889....#
 #............#
 #P....._...x0#
 #######_######
@@ -35,14 +35,14 @@ grid = '''
 "9" = "carpet_se"
 "=" = "counter"
 ">" = "stairs_wood_down"
-"A" = "anvil"
-"K" = "shelf_tools"
 "P" = "plant"
+"Y" = "shelf_pantry"
 "[" = "shelf"
 "_" = "rug"
 "l" = "chair_side_l"
 "r" = "chair_side_r"
 "o" = "window"
+"s" = "sacks"
 "t" = "table"
 "x" = "crate"
 "{" = "counter_l"
