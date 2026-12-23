@@ -258,8 +258,8 @@ fn every_cell_is_reached_in_every_state() {
     let mut excused = BTreeSet::new();
     for map in FLOORS {
         let m = c.map(map);
-        // Where the party arrives: every warp into this map, the start, and the scripted way
-        // back into Grandpa's room.
+        // Where the party arrives: every warp into this map, and the start. The scripted way
+        // back into Grandpa's room lands on 5,3, where the door's warp lands too.
         let mut arrivals: Vec<(i32, i32)> = c
             .maps
             .values()
