@@ -811,6 +811,19 @@ tall = true
 layer = "object"
 glow = 40
 
+# The same lamp standing beside a wood: it takes grass under it, not the way's ground.
+[[tile]]
+id = "lamp_grass"
+sprite = "lamp"
+walk = false
+encounter = 0.0
+glyph = "!"
+color = "gold"
+tall = true
+layer = "object"
+glow = 40
+ground = "grass"
+
 [[tile]]
 id = "hearth"
 sprite = "hearth"
