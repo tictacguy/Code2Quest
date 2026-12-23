@@ -114,54 +114,55 @@ def sand():
     return g
 
 
-# ---------- water: teal, deeper patches, little waves that drift ----------
+# ---------- water: teal, broad soft swells, small waves that rise and fall ----------
+W = 128
+
+
 def water():
-    r = random.Random(9)
-    seeds = [(r.uniform(0, P), r.uniform(0, P), r.uniform(0, math.tau)) for _ in range(12)]
-    depth = fbm(P, 41, ((16, .5), (8, .35), (4, .15)))
+    """128x128, the largest ground the engine takes, so a wide sea repeats only every eight
+    cells, and nothing in it stands out enough to show even that. The deeper water is a scatter
+    of short dark strokes, thick where a slow, bent noise runs low and gone where it runs high,
+    never a dither (a dither prints as a grid). On it small waves rise and fall where they are:
+    each is a dash, then a crest, then a dash again, its turn in the loop its own, so the sea
+    shimmers and nothing jumps. A crest now and then carries a glint."""
+    n = fbm(W, 43, ((32, .25), (16, .4), (8, .35)))
+    wx, wy = fbm(W, 77, ((32, .6), (16, .4))), fbm(W, 79, ((32, .6), (16, .4)))
+    depth = lambda x, y: n(x + (wx(x, y) - 0.5) * 24, y + (wy(x, y) - 0.5) * 24)
+
+    def far(pts, x, y, dx, dy):
+        return all(min(abs(x - a), W - abs(x - a)) > dx or min(abs(y - b), W - abs(y - b)) > dy
+                   for a, b, *_ in pts)
+
+    base = grid(W, W, 'A')
+    r = random.Random(13)
+    strokes = []                       # deep water: short dark strokes, two or three pixels
+    for _ in range(9000):
+        x, y = r.randrange(W), r.randrange(W)
+        v = depth(x, y)
+        if r.random() > 0.2 + (0.5 - v) * 1.6 or not far(strokes, x, y, 7, 2):
+            continue
+        strokes.append((x, y))
+        for i in range(r.choice((2, 2, 3))):
+            base[y][(x + i) % W] = 'a'
     rw = random.Random(17)
-    waves = []
-    while len(waves) < 22:
-        x, y = rw.randrange(P), rw.randrange(P)
-        if all(min(abs(x - a), P - abs(x - a)) > 7 or min(abs(y - b), P - abs(y - b)) > 4 for a, b, _ in waves):
-            waves.append((x, y, rw.choice([0, 1])))
-    WAVE = [["..xx..", "xx..xx"], [".xxx.", "x...x"]]
+    waves = []                         # (x, y, phase, glint)
+    while len(waves) < 56:
+        x, y = rw.randrange(W), rw.randrange(W)
+        if far(waves, x, y, 8, 4) and far(strokes, x, y, 3, 2):
+            waves.append((x, y, rw.randrange(3), rw.random() < 0.3))
+    # one wave's three looks, in turn: rising, the crest, falling back
+    LOOK = [["..xx."], [".xxx.", "x...x"], [".xx.."]]
     frames = []
     for f in range(3):
-        g = grid(P, P)
-        ph = f * math.tau / 3
-        pts = [(sx + 1.2 * math.cos(p + ph), sy + 1.2 * math.sin(p + ph)) for sx, sy, p in seeds]
-        for y in range(P):
-            for x in range(P):
-                dv = depth(x, y)
-                # deep patches as a sparse dither of the darker blue, thinning out at their
-                # edges, so they never print as a grid of blots across a wide sea
-                if dv < 0.3:
-                    base = 'a' if bayer(x, y) < 0.2 else 'A'
-                elif dv < 0.37:
-                    base = 'a' if bayer(x, y) < 0.07 else 'A'
-                else:
-                    base = 'A'
-                c = base
-                if base == 'a':
-                    ds = sorted(math.hypot(min(abs(x - px), P - abs(x - px)), min(abs(y - py), P - abs(y - py)) * 1.3)
-                                for px, py in pts)
-                    if ds[1] - ds[0] < 0.7 and bayer(x, y) < 0.7:
-                        c = 'A'          # a faint web of light in the deep parts
-                g[y][x] = c
-        for (wx, wy, k) in waves:
-            sh = WAVE[k]
-            ox = wx + (f if k == 0 else -f)
-            for dy, row in enumerate(sh):
+        g = [row[:] for row in base]
+        for (x, y, ph, glint) in waves:
+            k = (f + ph) % 3
+            for dy, row in enumerate(LOOK[k]):
                 for dx, ch in enumerate(row):
                     if ch == 'x':
-                        xx, yy = (ox + dx) % P, (wy + dy) % P
-                        g[yy][xx] = 'd' if g[yy][xx] == 'A' else 'A'
-        r2 = random.Random(100 + f)
-        for _ in range(6):
-            x, y = r2.randrange(P), r2.randrange(P)
-            if g[y][x] == 'A':
-                g[y][x] = 'D'
+                        g[(y + dy) % W][(x + dx) % W] = 'd'
+            if glint and k == 1:
+                g[y % W][(x + 2) % W] = 'D'
         frames.append((f'f{f}', g))
     return frames
 
@@ -389,7 +390,8 @@ def sprites():
         (TERRAIN, sprite_text('river_mouth', P, P, river_mouth(),
                               'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
         (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
-        (TERRAIN, sprite_text('water', P, P, water(), 'teal sea, a web of light that drifts, 3-frame loop')),
+        (TERRAIN, sprite_text('water', W, W, water(),
+                              'teal sea, 128x128: soft deeper swells and small waves that rise and fall, 3-frame loop')),
         (TERRAIN, sprite_text('swamp', 128, 128, swamp(),
                               'murky marsh water, f0-f2: dark pools of many sizes at random, 128x128 so no tile grid shows')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
