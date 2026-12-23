@@ -436,7 +436,6 @@ impl<'a> Painter<'a> {
         let (dx, dy) = ((wx - c.x) as f32 + 0.5, (wy - c.y) as f32 + 0.5);
         // The ground just above water, when the lowest here is water, has a shore instead.
         let shore = self.kind(c.grounds[c.n - 1].0).def.water;
-        let most = (SPILL + SPILL_CELL + SPILL_FINE).max(SHORE.0 + SHORE.1);
         let mut gap = f32::MAX;
         for (k, &(tile, cells)) in c.grounds[..c.n - 1].iter().enumerate() {
             let d = cover(cells, dx, dy);
@@ -463,16 +462,26 @@ impl<'a> Painter<'a> {
             if d < -2.0 * RIM {
                 return Show::Ground(k);
             }
-            if d >= most + FOAM.0 + FOAM.1 + FOAM.2 {
-                continue; // too far to reach the pixel, or to foam there
+            // Too far to reach the pixel, or to foam there: nothing to work out.
+            let over_water = shore && k == c.n - 2;
+            let far = if over_water {
+                SHORE.0 + SHORE.1 + FOAM.0 + FOAM.1 + FOAM.2
+            } else {
+                SPILL + SPILL_CELL + SPILL_FINE
+            };
+            if d >= far {
+                continue;
             }
             // The spill and the width of the rim vary along the edge, a different run on each
             // line of the grid: the coarse noise has its lattice points on the middle of the
             // cells, so each cell's stretch of an edge spills its own depth, and the fine noise
             // makes the tufts. Never less than nothing: a ground covers its own cells up to
             // their edge.
+            // Pixels go in pairs along the edge, so neither a tuft nor a patch of the rim is
+            // ever a lone pixel.
             let along = |t: i32, line: i32| {
-                let spill = if shore && k == c.n - 2 {
+                let t = t & !1;
+                let spill = if over_water {
                     SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
                 } else {
                     (SPILL
