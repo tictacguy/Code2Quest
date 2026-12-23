@@ -16,7 +16,7 @@ use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 
-pub const TILE: i32 = 16;
+pub const TILE: i32 = crate::field::TILE;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).

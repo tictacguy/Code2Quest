@@ -237,6 +237,8 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let mut c = Canvas::new(cw.max(1) as usize, ch.max(1) as usize, INK);
     let f = &s.field;
     let g = &s.g;
+    // The scene's clock, still while the screen goes dark.
+    let clock = app.scene_frame();
 
     // Player pixel position, including a step in progress.
     let (mut px, mut py) = (g.x * TILE, g.y * TILE);
@@ -275,9 +277,9 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         cam_x,
         cam_y,
         win,
-        frame: app.frame,
+        frame: clock,
     };
-    let mut painter = super::mapdraw::Painter::new_at(art, content, f, app.frame, &look)
+    let mut painter = super::mapdraw::Painter::new_at(art, content, f, clock, &look)
         .at_night(g.time.darkness() > 0.0);
     painter.prepare(x0, y0, x1, y1);
     painter.paint_ground(&mut c, cam_x, cam_y);
@@ -327,7 +329,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             continue;
         };
         let (ox, oy) = step_offset(n.facing, n.step_anim, NPC_STEP_FRAMES);
-        let beat = app.frame / 24 + n.home.0 as u64;
+        let beat = clock / 24 + n.home.0 as u64;
         let motion = if n.step_anim > 0 {
             // The tile's parity changes with every step, so it tells the two steps of a cycle
             // apart; the second half of a step is the step frame.
@@ -367,7 +369,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             .emote
             .as_ref()
             .filter(|e| e.npc == n.npc)
-            .and_then(|e| e.at(app.frame));
+            .and_then(|e| e.at(clock));
         if let Some(hop) = emote {
             person.y -= hop;
         }
@@ -420,7 +422,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         } else {
             Motion::Still {
                 bob: false,
-                beat: app.frame / 24 + i as u64 + 1,
+                beat: clock / 24 + i as u64 + 1,
             }
         };
         items.push(person_item(
@@ -439,7 +441,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         },
         None => Motion::Still {
             bob: false,
-            beat: app.frame / 24,
+            beat: clock / 24,
         },
     };
     // Roofs and treetops in front of the hero hide it, as they would anything else.
@@ -476,11 +478,11 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 )
             });
         let (dx, dy) = facing.delta();
-        let t = app.frame as f32 / 24.0;
+        let t = clock as f32 / 24.0;
         let cx = tx + TILE / 2 - dx * 7 + (t.sin() * 4.0).round() as i32;
         let cy = ty - 2 - dy * 5 + ((t * 1.7).cos() * 2.0).round() as i32;
         let (w, h) = (sp.width as i32, sp.height as i32);
-        let frame = &sp.frames[(app.frame / 8) as usize % sp.frames.len().max(1)];
+        let frame = &sp.frames[(clock / 8) as usize % sp.frames.len().max(1)];
         items.push(Item {
             feet: ty + TILE + TILE / 2,
             x: cx - w / 2,

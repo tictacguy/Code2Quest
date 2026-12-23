@@ -8,8 +8,12 @@ use crate::rng::Rng;
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The size of a cell in pixels, for where trees stand.
-const TILE: i32 = crate::app::mapdraw::TILE;
+/// The size of a cell in pixels: the grid maps are drawn on, and where trees stand on it.
+pub const TILE: i32 = 16;
+
+/// What a tree on a wood cell would hide: the wood's low bushes, and where each thing stands
+/// from the cell, columns across and rows up.
+type Hides<'c> = (&'c crate::content::Low, Vec<(i32, i32)>);
 
 mod tents;
 pub use tents::{SIGHT, Tent};
@@ -240,8 +244,7 @@ impl Field {
                 || (t.layer == Layer::Object && !t.walk && !low.hide.contains(&t.id))
         };
         // The wood cells a tree there would hide something from, with where that something is.
-        let mut cells: BTreeMap<(i32, i32), (&crate::content::Low, Vec<(i32, i32)>)> =
-            BTreeMap::new();
+        let mut cells: BTreeMap<(i32, i32), Hides> = BTreeMap::new();
         for y in 0..self.height {
             for x in 0..self.width {
                 let Some(low) = self
