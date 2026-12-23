@@ -107,7 +107,8 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
         "the kitchen's stairs"
     );
     for here in &FLOORS[0..=2] {
-        assert_eq!(tile(&c, here, (5, 2)), "stairs_wood_up", "{here}");
+        assert_eq!(tile(&c, here, (5, 2)), "stair_round_w", "{here}");
+        assert_eq!(tile(&c, here, (6, 2)), "stair_round_e", "{here}");
     }
     assert_eq!(
         tile(&c, "lighthouse_gran", (5, 2)),
@@ -241,23 +242,10 @@ fn the_story_keeps_its_places() {
     );
 }
 
-/// Cells nobody can reach on purpose, each with its reason: (map, state, cell, why).
-const CLOSED: &[(&str, &str, (i32, i32), &str)] = &[
-    (
-        "lighthouse",
-        "massacre",
-        (6, 2),
-        "the morning after Dad lies at the foot of the stairs on (6, 3), the only way to the \
-         empty cell under the east window",
-    ),
-    (
-        "lighthouse",
-        "massacre",
-        (7, 3),
-        "the morning after Dad lies at the foot of the stairs on (6, 3), and the table's end \
-         chair shuts the cell beside him against the east wall",
-    ),
-];
+/// Cells nobody can reach on purpose, each with its reason: (map, state, cell, why). None
+/// today: the morning after, what stood in the way is no longer floor (see
+/// the_morning_after_keeps_its_scene).
+const CLOSED: &[(&str, &str, (i32, i32), &str)] = &[];
 
 /// Whether every condition of `when` holds with `flags` set (only `flag:` conditions here).
 fn holds(when: &[String], flags: &[&str]) -> bool {
@@ -345,4 +333,35 @@ fn every_cell_is_reached_in_every_state() {
             "{e:?} no longer excuses anything: remove it"
         );
     }
+}
+
+#[test]
+fn the_morning_after_keeps_its_scene() {
+    let c = content();
+    let flags = ["bedtime", "massacre"];
+    // The ramp's top, the chart on the wall and the broken table are no floor.
+    for cell in [(6, 2), (7, 3), (4, 3), (4, 4)] {
+        assert!(
+            !walk(&c, "lighthouse", &flags, cell),
+            "{cell:?} is part of the room"
+        );
+    }
+    // Where the hero comes down the stairs, and where Mum and Dad stand, is floor.
+    for cell in [(5, 3), (3, 3), (6, 3)] {
+        assert!(walk(&c, "lighthouse", &flags, cell), "{cell:?} is floor");
+    }
+    let morning = |npc: &str| {
+        c.map("lighthouse")
+            .def
+            .npcs
+            .iter()
+            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:massacre"))
+            .map(|n| n.at)
+    };
+    assert_eq!(morning("mother"), Some((3, 3)), "Mum by the hearth");
+    assert_eq!(
+        morning("father"),
+        Some((6, 3)),
+        "Dad at the foot of the stairs"
+    );
 }
