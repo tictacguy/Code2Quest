@@ -9,14 +9,18 @@ use crate::game::{DayPhase, Dir};
 use crate::lang::{tr, trf};
 use crate::render::Light;
 use crate::render::{Art, Canvas, DrawOpts, Rgb, Sky, Sprite};
+use crate::ui::INK;
 use crate::ui::icons::Icon;
-use crate::ui::{self, INK};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget};
 
 pub const TILE: i32 = 16;
+
+/// The colour torches, runes and the merchants' cart lamp tint what they light: amber, warmer
+/// than the text's lemon.
+const LANTERN: Rgb = Rgb(0xf7, 0xc0, 0x6a);
 
 /// Palette-key recolour pairs as palette indices for the canvas.
 pub fn recolor_map(art: &Art, pairs: &[(char, char)]) -> Vec<(u8, u8)> {
@@ -498,7 +502,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             x: cx - cam_x,
             y: cy - cam_y,
             radius: 14.0,
-            warm: Some(ui::LEMON),
+            warm: Some(LANTERN),
         });
     }
     // Leaves on the wind, over everything that stands.
@@ -513,7 +517,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);
-    let warm = Some(ui::LEMON);
+    let warm = Some(LANTERN);
     let mut lights: Vec<Light> = trailer_light.into_iter().collect();
     for ty in (y0 - 2)..=(y1 + 2) {
         for tx in (x0 - 2)..=(x1 + 2) {

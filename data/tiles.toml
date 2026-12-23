@@ -2737,7 +2737,7 @@ encounter = 0.6
 glyph = "-"
 color = "stone-4"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "nest_eggs"
@@ -2817,6 +2817,7 @@ encounter = 0
 glyph = "o"
 color = "stone-3"
 layer = "object"
+shadow = false
 
 # ---- Scarps: the edges of raised ground, two skins (assets/sprites/tiles/scarps.sprite,
 # tools/art/scarps.py, where the pieces and how to place them are described) ----
