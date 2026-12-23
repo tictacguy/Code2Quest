@@ -255,25 +255,25 @@ frame base
 .mqqqqqqqqqqqqqqqqqqqqm.
 .mMMMMMMMMMMMMMMMMMMMMm.
 ..muummmmmmmmmmmmmmuum..
-...mnUmmmSnnnnUmmmnUmm..
-...mnUnnnSUnUnUnnnnU32m.
-...mnUuuunUnUnuuuunUm3m.
-...mnUmmmUuuuuUmmmnU42m.
-...mnUm..mmnmmm..mnUmm..
-...mnUm..mmnmm...mnUm...
-...mnUm.m32223m..mnUm...
-...mnUmmmnnnnUmmmmnUmm..
-..mm44555SnnUu55554443m.
-.m45511113332211111543m.
-m4551aAAdnUUuuaaaaa1544m
-m455aaaaaaaaaaaaaaaaa54m
-m4555555555555555544433m
-m5444435444443544443332m
-m4333324333332433332222m
-m2222222222222222222221m
-m4435444443544444354322m
-m2222222222222222222221m
-.mmmmmmmmmmmmmmmmmmmmmm.
+....mnUmmSnnnnUmmnUmm...
+....mnUnnSUnUnUnnnU32m..
+....mnUuunUnUnuuunUm3m..
+....mnUmmUuuuuUmmnU42m..
+....mnUm.mmnmmm.mnUmm...
+....mnUm.mmnmm..mnUm....
+....mnUmm32223m.mnUm....
+....mnUmmnnnnUmmmnUmm...
+.....m4455SnnU5544m.....
+....m45511133321154m....
+....m451aAAdUuaaa14m....
+....m45aaaaaaaaaa54m....
+....m45555555554433m....
+....m54443544435443m....
+....m43332433324332m....
+....m22222222222221m....
+....m44354444354432m....
+....m22222222222221m....
+.....mmmmmmmmmmmmmm.....
 
 # lantern post: a paper lantern on a wooden arm
 sprite lamp
@@ -777,76 +777,6 @@ unnnnqnnnnqnnmau
 unnnnnnnnnnnnm.u
 mUUUUUUUUUUUUma.
 muuuuuuuuuuuum.a
-
-# washing line between two posts
-sprite washing
-size 32 24
-frame f0
-mm............................mm
-Un............................Un
-Unmm.........................mUn
-Un..mmm...................mmm.Un
-Un.....mmmm...........mmmm....Un
-Un...mwwwwmmmmmmmmmmmm........Un
-Un...xwwwwx..mddVm..mqqqNm....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..mmmmm..MqqqNM....Un
-Un...mmmmmm.........MqqqNM....Un
-Un..................MqqqNM....Un
-Un..................mmmmmm....Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-mm............................mm
-frame f1
-mm............................mm
-Un............................Un
-Unmm.........................mUn
-Un..mmm...................mmm.Un
-Un.....mmmm...........mmmm....Un
-Un...mwwwwmmmmmmmmmmmm........Un
-Un...xwwwwx..mddVm..mqqqNm....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un...xwwwwx..QddVQ..MqqqNM....Un
-Un....xwwwwx.QddVQ..MqqqNM....Un
-Un....xwwwwx..QddVQ..MqqqNM...Un
-Un....xwwwwx..QddVQ..MqqqNM...Un
-Un....xwwwwx..mmmmm..MqqqNM...Un
-Un....mmmmmm.........MqqqNM...Un
-Un....................MqqqNM..Un
-Un....................mmmmmm..Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-Un............................Un
-mm............................mm
-
-sprite boat
-size 32 12
-frame base
-................................
-................................
-................................
-..mm.......................mm...
-.mqNmmmmmmmmmmmmmmmmmmmmmmmNqm..
-.mNqqqqqqqqqqqqqqqqqqqqqqqqNNm..
-..mNnnnnnnUnnnnnnnnUnnnnnnNNm...
-..mMNUUUUUUUUUUUUUUUUUUUUUNMm...
-...mMNNNNNNNNNNNNNNNNNNNNNMm....
-....mMMMMMMMMMMMMMMMMMMMMMm.....
-.....mmmmmmmmmmmmmmmmmmmmm......
-................................
 
 sprite flowerpot
 size 16 16
@@ -2306,3 +2236,143 @@ m...............
 2m33333333333m2m
 2m22222222222m2m
 .mmmmmmmmmmmmm.X
+
+# washing line between two posts, two cells wide: the west half, its post on the outer edge
+sprite washing_l
+size 16 24
+frame f0
+mm..............
+Un..............
+Unmm............
+Un..mmm.........
+Un.....mmmm.....
+Un...mwwwwmmmmmm
+Un...xwwwwx..mdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..mmm
+Un...mmmmmm.....
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+mm..............
+frame f1
+mm..............
+Un..............
+Unmm............
+Un..mmm.........
+Un.....mmmm.....
+Un...mwwwwmmmmmm
+Un...xwwwwx..mdd
+Un...xwwwwx..Qdd
+Un...xwwwwx..Qdd
+Un....xwwwwx.Qdd
+Un....xwwwwx..Qd
+Un....xwwwwx..Qd
+Un....xwwwwx..mm
+Un....mmmmmm....
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+Un..............
+mm..............
+
+sprite washing_r
+size 16 24
+frame f0
+..............mm
+..............Un
+.............mUn
+..........mmm.Un
+......mmmm....Un
+mmmmmm........Un
+Vm..mqqqNm....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+mm..MqqqNM....Un
+....MqqqNM....Un
+....MqqqNM....Un
+....mmmmmm....Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............mm
+frame f1
+..............mm
+..............Un
+.............mUn
+..........mmm.Un
+......mmmm....Un
+mmmmmm........Un
+Vm..mqqqNm....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+VQ..MqqqNM....Un
+dVQ..MqqqNM...Un
+dVQ..MqqqNM...Un
+mmm..MqqqNM...Un
+.....MqqqNM...Un
+......MqqqNM..Un
+......mmmmmm..Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............Un
+..............mm
+
+# a rowing boat two cells long, the hull filling both cells: the west half
+sprite boat_l
+size 16 12
+frame base
+................
+................
+................
+mm..............
+mqNmmmmmmmmmmmmm
+mNqqqqqqqqqqqqqq
+mmNnnnnnnnnUnnnn
+.mMNUUUUUUUUUUUU
+.mMNNNNNNNNNNNNN
+..mMMMMMMMMMMMMM
+..mmmmmmmmmmmmmm
+................
+
+sprite boat_r
+size 16 12
+frame base
+................
+................
+................
+..............mm
+mmmmmmmmmmmmmNqm
+qqqqqqqqqqqqqqNm
+nnnnnnUnnnnnNNmm
+UUUUUUUUUUUUNMm.
+NNNNNNNNNNNNNMm.
+MMMMMMMMMMMMMm..
+mmmmmmmmmmmmmm..
+................

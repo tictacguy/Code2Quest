@@ -25,11 +25,12 @@ FOLK = 'assets/sprites/characters/nomads.sprite'
 def ow_tent():
     """The tent seen from afar, 24x24, a little taller than a person so it reads as a place to go
     in: undyed canvas with terracotta bands fanning from the pole, the east half in shade, a dark
-    door with a lamp in it and one flap tied back, a red pennant on the pole, a rope pegged out
-    to each side. It stands on the bottom of its cell and spills four pixels to either side."""
+    door with a lamp in it and one flap tied back, a red pennant on the pole. It stands on the
+    bottom of its cell and, with its ink, is as wide as the cell (columns 4 to 19): nothing of it
+    lies on the cells beside."""
     N = 24
-    apex, left, right = (12, 3), (1.5, 22.5), (22.5, 22.5)
-    BELL = [apex, (15.5, 7), (19.5, 13), (22, 19), right, left, (2, 19), (4.5, 13), (8.5, 7)]   # its sides belly out
+    apex, left, right = (12, 3), (5, 22.5), (19, 22.5)
+    BELL = [apex, (14.3, 7), (17, 13), (18.7, 19), right, left, (5.3, 19), (7, 13), (9.7, 7)]   # its sides belly out
 
     def cloth(s):
         a0 = math.atan2(left[0] - apex[0], left[1] - apex[1])
@@ -47,7 +48,7 @@ def ow_tent():
             if inside(BELL, x + .5, 21.5):
                 s.put(x, 21, 'X' if x + .5 <= apex[0] + 1 else 'z')
         for y in range(14, 23):                                     # the doorway, dark inside
-            half = (y - 14) * .3 + .9
+            half = (y - 14) * .22 + .8
             for x in range(N):
                 if abs(x + .5 - 12.5) < half:
                     s.put(x, y, 'K' if abs(x + .5 - 12.5) < half - 1 else '1')
@@ -57,11 +58,7 @@ def ow_tent():
     def pole(s):
         s.rows(12, 0, ['RRr', 'Ur.', 'U..'])                        # the pennant on the pole
 
-    def ropes(s):
-        s.line(4.5, 14.5, 0.5, 22.5, 'z')
-        s.line(19.5, 14.5, 23.5, 22.5, 'z')
-
-    return layered(N, N, [ropes, pole, cloth], ink='m')
+    return layered(N, N, [pole, cloth], ink='m')
 
 
 # ---- the camp's tent: a round tent in three quarters --------------------------------------------

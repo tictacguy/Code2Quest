@@ -17,6 +17,7 @@ import sys
 import banners
 import beasts
 import bridges
+import bushes
 import buildings
 import coast
 import bosses
@@ -51,7 +52,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
-          'beasts': beasts, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep}
+          'beasts': beasts, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes}
 
 
 def generated(groups):
