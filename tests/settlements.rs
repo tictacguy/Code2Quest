@@ -68,14 +68,14 @@ const EXCUSED: &Excused = &[
     (
         "reedholm",
         "lake_king_statue",
-        (18, 19),
+        (31, 20),
         Rule::StandsOnAWay,
         SQUARE,
     ),
     (
         "reedholm",
         "lake_king_statue",
-        (18, 19),
+        (31, 20),
         Rule::DrawnOverAWay,
         SQUARE,
     ),
