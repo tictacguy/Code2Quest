@@ -6,9 +6,21 @@ use crate::dungeon::{self, Floor};
 use crate::game::{Dir, GameState};
 use crate::rng::Rng;
 use std::cell::Cell;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The size of a cell in pixels: the grid maps are drawn on, and where trees stand on it.
+pub const TILE: i32 = 16;
+
+/// What a tree on a wood cell would hide: the wood's low bushes, and where each thing stands
+/// from the cell, columns across and rows up.
+type Hides<'c> = (&'c crate::content::Low, Vec<(i32, i32)>);
 
 mod tents;
 pub use tents::{SIGHT, Tent};
+
+/// The most low bushes a wood lines up side by side before a tree breaks the row, where a
+/// tree can stand without hiding anything.
+pub const LONGEST_BUSH_ROW: usize = 6;
 
 /// Warp target meaning "the up stairs of that generated floor".
 pub const AT_UP_STAIRS: (i32, i32) = (-1, -1);
@@ -118,6 +130,9 @@ pub struct Field {
     pub wide: bool,
     /// Trees sway and lose leaves (see `MapFile::wind`).
     pub wind: bool,
+    /// The cells of woods that grow low bushes instead of a tree (`Forest::low`): the bush in
+    /// front and the one behind, as places in `low`.
+    pub bushes: BTreeMap<(i32, i32), (usize, Option<usize>)>,
     /// The map's biome, for its scenery here and the battles fought on it.
     pub biome: Option<String>,
     /// The people a scene brought on or sent walking (`appear:`, `walk:`), until it ends:
@@ -176,6 +191,7 @@ impl Field {
             dark: m.def.dark,
             wide: m.def.wide,
             wind: false,
+            bushes: BTreeMap::new(),
             biome: m.def.biome.clone(),
             staged: Vec::new(),
             sets_on: Vec::new(),
@@ -185,6 +201,136 @@ impl Field {
         field.wind = m.def.wind.unwrap_or(field.open_sky());
         field.refresh(g, content);
         field
+    }
+
+    /// Which wood cells grow low bushes, and which ones (see `Low`). One pass in reading
+    /// order: each takes the bush its place picks, or the next one along if that is the bush
+    /// of the cell on its left or the one above, so no two neighbours match.
+    fn grow_bushes(&self, content: &Content) -> BTreeMap<(i32, i32), (usize, Option<usize>)> {
+        let mut out = BTreeMap::new();
+        if !content
+            .tiles
+            .iter()
+            .any(|t| t.forest.as_ref().is_some_and(|f| f.low.is_some()))
+        {
+            return out;
+        }
+        let d = &content.map(&self.map_id).def;
+        let day = content
+            .npcs
+            .values()
+            .flat_map(|n| &n.schedule)
+            .filter(|s| s.map == self.map_id && s.time == "day")
+            .map(|s| s.at);
+        let seen: BTreeSet<(i32, i32)> = d
+            .npcs
+            .iter()
+            .map(|p| p.at)
+            .chain(day)
+            .chain(d.signs.iter().map(|s| s.at))
+            .chain(d.chests.iter().map(|c| c.at))
+            .collect();
+        // Whether a tree must not hide this cell: something to see on it, a way, or an object
+        // in the way that is not one a tree may hide.
+        let keep = |low: &crate::content::Low, x: i32, y: i32| {
+            if seen.contains(&(x, y)) {
+                return true;
+            }
+            let Some(t) = self.tile(x, y).map(|t| content.tile(t)) else {
+                return false;
+            };
+            t.glow.is_some()
+                || low.ways.contains(&t.id)
+                || (t.layer == Layer::Object && !t.walk && !low.hide.contains(&t.id))
+        };
+        // The wood cells a tree there would hide something from, with where that something is.
+        let mut cells: BTreeMap<(i32, i32), Hides> = BTreeMap::new();
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let Some(low) = self
+                    .tile(x, y)
+                    .and_then(|t| content.tile(t).forest.as_ref())
+                    .and_then(|f| f.low.as_ref())
+                    .filter(|l| !l.bushes.is_empty())
+                else {
+                    continue;
+                };
+                let (across, up) = low.reach;
+                let near: Vec<(i32, i32)> = (0..=up)
+                    .flat_map(|dy| (-across..=across).map(move |dx| (dx, dy)))
+                    .filter(|&(dx, dy)| (dx, dy) != (0, 0) && keep(low, x + dx, y - dy))
+                    .collect();
+                if !near.is_empty() {
+                    cells.insert((x, y), (low, near));
+                }
+            }
+        }
+        // A row of more than `LONGEST_BUSH_ROW` bushes is broken by a tree near its middle, on a
+        // cell where the tree hides nothing but ways (a party on them shows through the crown)
+        // and things a column aside and a row or more up, behind the crown's edge. A column
+        // aside counts from where the crown stands: on the rows the wood shifts right, a tree
+        // stands between its cell and the next, so the next cell is under the crown.
+        let rows: Vec<Vec<(i32, i32)>> = {
+            let mut rows: Vec<Vec<(i32, i32)>> = Vec::new();
+            let mut along: Vec<(i32, i32)> = cells.keys().copied().collect();
+            along.sort_by_key(|&(x, y)| (y, x));
+            for (x, y) in along {
+                match rows.last_mut() {
+                    Some(r) if r.last() == Some(&(x - 1, y)) => r.push((x, y)),
+                    _ => rows.push(vec![(x, y)]),
+                }
+            }
+            rows
+        };
+        let mut todo = rows;
+        while let Some(row) = todo.pop() {
+            if row.len() <= LONGEST_BUSH_ROW {
+                continue;
+            }
+            let mid = row.len() / 2;
+            let mut order: Vec<usize> = (1..row.len() - 1).collect();
+            order.sort_by_key(|&i| i.abs_diff(mid));
+            let safe = order.into_iter().find(|&i| {
+                let ((x, y), (low, near)) = (row[i], &cells[&row[i]]);
+                let shift = self
+                    .tile(x, y)
+                    .and_then(|t| content.tile(t).forest.as_ref())
+                    .filter(|_| y.rem_euclid(2) == 1)
+                    .map_or(0, |f| f.shift);
+                near.iter().all(|&(dx, dy)| {
+                    let (nx, ny) = (x + dx, y - dy);
+                    let way = self
+                        .tile(nx, ny)
+                        .is_some_and(|t| low.ways.contains(&content.tile(t).id));
+                    let aside = (dx * TILE - shift).abs() >= TILE;
+                    dy > 0 && (aside || (way && !seen.contains(&(nx, ny))))
+                })
+            });
+            if let Some(i) = safe {
+                cells.remove(&row[i]);
+                todo.push(row[..i].to_vec());
+                todo.push(row[i + 1..].to_vec());
+            }
+        }
+        for (&(x, y), &(low, _)) in &cells {
+            let n = low.bushes.len();
+            let taken = [(x - 1, y), (x, y - 1)].map(|c| out.get(&c).map(|b: &(usize, _)| b.0));
+            let place = crate::rng::hash_str(&format!("{}:{x}:{y}", self.map_id));
+            let mut front = (place % n as u64) as usize;
+            for _ in 0..n {
+                if !taken.contains(&Some(front)) {
+                    break;
+                }
+                front = (front + 1) % n;
+            }
+            let back = low.behind.as_ref().and_then(|b| {
+                (1..n)
+                    .map(|k| (front + k) % n)
+                    .find(|&i| !b.skip.contains(&low.bushes[i]))
+            });
+            out.insert((x, y), (front, back));
+        }
+        out
     }
 
     /// Take the map's name and region again, after the language changed.
@@ -416,6 +562,7 @@ impl Field {
             }));
         }
         self.chests = chests;
+        self.bushes = self.grow_bushes(content);
     }
 
     /// Every animal drawn on the map walks off its cell, which shows the ground under it.
@@ -455,40 +602,89 @@ impl Field {
     }
 
     /// The ground under a cell: its own tile if it is ground, else the object's `ground`,
-    /// else whatever ground surrounds it most (the nearest ring that has any). Off the map,
-    /// the nearest edge.
+    /// else the ground around it, ring by ring (the nearest ring that has any). Off the map,
+    /// the nearest edge. Only a map with no ground at all leaves it `None`.
+    ///
+    /// Around an object the neighbours vote: a ground tile for itself, an object for the
+    /// `ground` it declares. A wood votes apart. An object ringed mostly by wood stands in it
+    /// and takes the wood's ground; otherwise the most votes among the other grounds win,
+    /// except that water, if the ground tiles around are mostly water, beats what the
+    /// neighbouring objects declare (a cliff's foot in the sea stands in the sea). With no
+    /// other ground near, the wood's again.
+    ///
+    /// A wood's own cell shows its ground between the trees only at its edge, and there it
+    /// is the ground around the wood, as for an object.
     pub fn ground_under(&self, content: &Content, x: i32, y: i32) -> Option<usize> {
         let (cx, cy) = (x.clamp(0, self.width - 1), y.clamp(0, self.height - 1));
         let idx = self.tile(cx, cy)?;
         let d = content.tile(idx);
-        if d.layer == Layer::Ground {
+        let wood = |x: i32, y: i32| {
+            self.tile(x, y)
+                .is_none_or(|n| content.tile(n).forest.is_some())
+        };
+        let edge = d.forest.is_some()
+            && (self.bushes.contains_key(&(cx, cy))
+                || !(wood(cx - 1, cy) && wood(cx + 1, cy) && wood(cx, cy - 1) && wood(cx, cy + 1)));
+        if d.layer == Layer::Ground && !edge {
             return Some(idx);
         }
         if let Some(id) = &d.ground {
             return content.tile_index.get(id).copied();
         }
-        for r in 1i32..=3 {
-            let mut count: Vec<(usize, i32)> = Vec::new();
+        let mut woods = None;
+        for r in 1..=self.width.max(self.height) {
+            let (mut tiles, mut said, mut trees) =
+                (Votes::default(), Votes::default(), Votes::default());
             for dy in -r..=r {
                 for dx in -r..=r {
                     if dx.abs().max(dy.abs()) != r {
                         continue;
                     }
-                    if let Some(n) = self.tile(cx + dx, cy + dy)
-                        && content.tile(n).layer == Layer::Ground
-                    {
-                        match count.iter_mut().find(|c| c.0 == n) {
-                            Some(c) => c.1 += 1,
-                            None => count.push((n, 1)),
-                        }
+                    let Some(n) = self.tile(cx + dx, cy + dy) else {
+                        continue;
+                    };
+                    let t = content.tile(n);
+                    let ground = match (&t.ground, t.layer) {
+                        (_, Layer::Ground) => Some(n),
+                        (Some(id), _) => content.tile_index.get(id).copied(),
+                        _ => None,
+                    };
+                    let Some(g) = ground.filter(|&g| content.tile(g).layer == Layer::Ground) else {
+                        continue;
+                    };
+                    if content.tile(g).forest.is_some() {
+                        trees.add(g, 1);
+                    } else if t.layer == Layer::Ground {
+                        tiles.add(g, 1);
+                    } else {
+                        said.add(g, 1);
                     }
                 }
             }
-            if let Some(best) = count
-                .into_iter()
-                .max_by_key(|(n, c)| (*c, content.tile(*n).priority, std::cmp::Reverse(*n)))
-            {
-                return Some(best.0);
+            if r == 1 && d.layer != Layer::Ground && trees.total() > tiles.total() + said.total() {
+                return trees.best(content);
+            }
+            woods = woods.or(trees.best(content));
+            let water = tiles.best(content).filter(|&w| content.tile(w).water);
+            if water.is_some() {
+                return water;
+            }
+            for (n, k) in said.0 {
+                tiles.add(n, k);
+            }
+            if let Some(best) = tiles.best(content) {
+                return Some(best);
+            }
+            // Three rings and no other ground: low bushes deep in a wood keep the wood's own,
+            // an object takes the wood around it. Past that, deep in a mountain range, the
+            // nearest ground of any kind.
+            if r >= 3 {
+                if d.layer == Layer::Ground {
+                    return Some(idx);
+                }
+                if woods.is_some() {
+                    return woods;
+                }
             }
         }
         None
@@ -1727,4 +1923,29 @@ pub fn rare_forms(
         }
     }
     enemies
+}
+
+/// Votes for grounds around a cell: each ground and how many neighbours give it.
+#[derive(Default)]
+struct Votes(Vec<(usize, i32)>);
+
+impl Votes {
+    fn add(&mut self, ground: usize, k: i32) {
+        match self.0.iter_mut().find(|c| c.0 == ground) {
+            Some(c) => c.1 += k,
+            None => self.0.push((ground, k)),
+        }
+    }
+
+    fn total(&self) -> i32 {
+        self.0.iter().map(|c| c.1).sum()
+    }
+
+    /// The most voted, ties to the higher `priority`, then the lower index.
+    fn best(&self, content: &Content) -> Option<usize> {
+        self.0
+            .iter()
+            .max_by_key(|(n, c)| (*c, content.tile(*n).priority, std::cmp::Reverse(*n)))
+            .map(|c| c.0)
+    }
 }
