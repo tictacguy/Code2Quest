@@ -270,6 +270,52 @@ fn a_long_straight_edge_spills_raggedly_and_stays_put() {
     }
 }
 
+/// A cell of sand with grass above it and a path along its side: neither covers three of the
+/// four cells round the corner between them, so the two together round off the sand's corner
+/// there, about as much as one ground all round it would.
+#[test]
+fn a_corner_between_two_higher_grounds_is_rounded_off_too() {
+    let ctx = Ctx::boot(None).expect("content loads");
+    let (art, content) = (&ctx.art, &ctx.content);
+    let spots: Vec<(i32, i32)> = (0..12)
+        .flat_map(|i| [(4 + 5 * i, 6), (4 + 5 * i, 20)])
+        .collect();
+    let side: Vec<(i32, i32)> = spots
+        .iter()
+        .flat_map(|&(x, y)| [(x + 1, y), (x + 1, y + 1)])
+        .collect();
+    let above: Vec<(i32, i32)> = spots.clone();
+    let two = board(&ctx, "sand", &[("grass", &above), ("path", &side)]);
+    let one = board(&ctx, "sand", &[("path", &above), ("path", &side)]);
+    let sand = board(&ctx, "sand", &[]);
+    let (w, h) = (sand.width - 1, sand.height - 1);
+    let mut two = mapdraw::Painter::new(art, content, &two, 0);
+    let mut one = mapdraw::Painter::new(art, content, &one, 0);
+    let mut sand = mapdraw::Painter::new(art, content, &sand, 0);
+    for p in [&mut two, &mut one, &mut sand] {
+        p.prepare(0, 0, w, h);
+    }
+    // The sand left in the four by four pixels of its cell nearest the corner.
+    let left = |p: &mapdraw::Painter| -> usize {
+        spots
+            .iter()
+            .map(|&(x, y)| {
+                let (cx, cy) = ((x + 1) * T, (y + 1) * T);
+                rect(cx - 4, cy, cx - 1, cy + 3)
+                    .into_iter()
+                    .filter(|&(wx, wy)| p.ground_px(wx, wy) == sand.ground_px(wx, wy))
+                    .count()
+            })
+            .sum()
+    };
+    let (two, one) = (left(&two), left(&one));
+    eprintln!(
+        "sand left: between two grounds {two}, round one {one}, of {}",
+        16 * spots.len()
+    );
+    assert!(two <= one + spots.len(), "two {two}, one {one}");
+}
+
 #[test]
 fn a_path_one_cell_wide_reads_one_cell_wide() {
     let ctx = Ctx::boot(None).expect("content loads");

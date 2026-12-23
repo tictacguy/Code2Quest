@@ -438,7 +438,66 @@ impl<'a> Painter<'a> {
         let (dx, dy) = ((wx - c.x) as f32 + 0.5, (wy - c.y) as f32 + 0.5);
         // The ground just above water, when the lowest here is water, has a shore instead.
         let shore = self.kind(c.grounds[c.n - 1].0).def.water;
+        // Too far to reach the pixel, or to foam there: nothing to work out.
+        let far = |over_water: bool| {
+            if over_water {
+                SHORE.0 + SHORE.1 + FOAM.0 + FOAM.1 + FOAM.2
+            } else {
+                SPILL + SPILL_CELL + SPILL_FINE
+            }
+        };
+        // The spill and the width of the rim vary along the edge, a different run on each
+        // line of the grid: the coarse noise has its lattice points on the middle of the
+        // cells, so each cell's stretch of an edge spills its own depth, and the fine noise
+        // makes the tufts. Never less than nothing: a ground covers its own cells up to
+        // their edge.
+        // Pixels go in pairs along the edge, so neither a tuft nor a patch of the rim is
+        // ever a lone pixel.
+        let along = |t: i32, line: i32, over_water: bool| {
+            let t = t & !1;
+            let spill = if over_water {
+                SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
+            } else {
+                (SPILL
+                    + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
+                    + SPILL_FINE * noise(t, 3, line, 8))
+                .max(0.0)
+            };
+            (spill, 2.0 * RIM * noise(t, 3, line, 13))
+        };
+        // How far a ground covering `cells` spills here, and how wide its rim is. Round a
+        // corner both edges count, the one running east to west more on its side of the
+        // slant, with a soft change across it so the tufts do not jump there.
+        let spill_at = |cells: u8, over_water: bool| {
+            let east_west = match cells {
+                0b0011 | 0b1100 => 1.0,
+                0b0101 | 0b1010 => 0.0,
+                _ => ((dx.abs() - dy.abs()) / 4.0 + 0.5).clamp(0.0, 1.0),
+            };
+            if east_west == 1.0 {
+                along(wx, c.y, over_water)
+            } else if east_west == 0.0 {
+                along(wy, c.x, over_water)
+            } else {
+                let ((s1, r1), (s0, r0)) = (along(wx, c.y, over_water), along(wy, c.x, over_water));
+                (
+                    s1 * east_west + s0 * (1.0 - east_west),
+                    r1 * east_west + r0 * (1.0 - east_west),
+                )
+            }
+        };
+        // Ground `k` reaching the pixel `d` from its cells: its rim, if it has one, along the
+        // outside of the spill.
+        let reach = |k: usize, d: f32, spill: f32, rim: f32| {
+            if self.kind(c.grounds[k].0).edge.is_some() && d > spill - rim {
+                Show::Rim(k)
+            } else {
+                Show::Ground(k)
+            }
+        };
         let mut gap = f32::MAX;
+        // The cells of the grounds above, that spill, met so far; how many; the nearest.
+        let (mut union, mut spilling, mut near) = (0u8, 0, (f32::MAX, 0));
         for (k, &(tile, cells)) in c.grounds[..c.n - 1].iter().enumerate() {
             let d = cover(cells, dx, dy);
             let kind = self.kind(tile);
@@ -464,61 +523,32 @@ impl<'a> Painter<'a> {
             if d < -2.0 * RIM {
                 return Show::Ground(k);
             }
-            // Too far to reach the pixel, or to foam there: nothing to work out.
             let over_water = shore && k == c.n - 2;
-            let far = if over_water {
-                SHORE.0 + SHORE.1 + FOAM.0 + FOAM.1 + FOAM.2
-            } else {
-                SPILL + SPILL_CELL + SPILL_FINE
-            };
-            if d >= far {
-                continue;
+            if d < far(over_water) {
+                let (spill, rim) = spill_at(cells, over_water);
+                if d < spill {
+                    return reach(k, d, spill, rim);
+                }
+                gap = gap.min(d - spill);
             }
-            // The spill and the width of the rim vary along the edge, a different run on each
-            // line of the grid: the coarse noise has its lattice points on the middle of the
-            // cells, so each cell's stretch of an edge spills its own depth, and the fine noise
-            // makes the tufts. Never less than nothing: a ground covers its own cells up to
-            // their edge.
-            // Pixels go in pairs along the edge, so neither a tuft nor a patch of the rim is
-            // ever a lone pixel.
-            let along = |t: i32, line: i32| {
-                let t = t & !1;
-                let spill = if over_water {
-                    SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
-                } else {
-                    (SPILL
-                        + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
-                        + SPILL_FINE * noise(t, 3, line, 8))
-                    .max(0.0)
-                };
-                (spill, 2.0 * RIM * noise(t, 3, line, 13))
-            };
-            // Round a corner both edges count, the one running east to west more on its side
-            // of the slant, with a soft change across it so the tufts do not jump there.
-            let east_west = match cells {
-                0b0011 | 0b1100 => 1.0,
-                0b0101 | 0b1010 => 0.0,
-                _ => ((dx.abs() - dy.abs()) / 4.0 + 0.5).clamp(0.0, 1.0),
-            };
-            let (spill, rim) = if east_west == 1.0 {
-                along(wx, c.y)
-            } else if east_west == 0.0 {
-                along(wy, c.x)
-            } else {
-                let ((s1, r1), (s0, r0)) = (along(wx, c.y), along(wy, c.x));
-                (
-                    s1 * east_west + s0 * (1.0 - east_west),
-                    r1 * east_west + r0 * (1.0 - east_west),
-                )
-            };
-            if d < spill {
-                return if kind.edge.is_some() && d > spill - rim {
-                    Show::Rim(k)
-                } else {
-                    Show::Ground(k)
-                };
+            // Two or more higher grounds round a lower one: the corner they make together is
+            // rounded off or filled in as one ground's would be, its pixels going to the
+            // nearest of them, so the lower ground never keeps a sharp corner between them.
+            union |= cells;
+            spilling += 1;
+            if d < near.0 {
+                near = (d, k);
             }
-            gap = gap.min(d - spill);
+            if spilling > 1 {
+                let du = cover(union, dx, dy);
+                if du < near.0 && du < far(over_water) {
+                    let (spill, rim) = spill_at(union, over_water);
+                    if du < spill {
+                        return reach(near.1, du, spill, rim);
+                    }
+                    gap = gap.min(du - spill);
+                }
+            }
         }
         Show::Shore(gap)
     }
