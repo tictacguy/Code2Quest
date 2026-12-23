@@ -70,7 +70,10 @@ LOWER = (10, 14)
 FOOT = 15        # the face's foot, the bottom row of its cell
 ROUND_N = 6      # how far an outer corner on the north is rounded off
 ROUND = 3        # the ends of a face, and the fill of an inner corner
-INSET = 0        # how far a side stands in from its cell's side (the lower ground's, past it)
+INSET = 3        # how far a side (w, e) stands in from its cell's side: the engine draws the
+                 # lower ground there, in shade on the east (tiles.toml `inset`), so the sprite
+                 # leaves those columns empty
+INSET_PIECES = ('w', 'e', 'nw', 'ne', 'in_sw', 'in_se')   # the pieces with a side that stand in
 
 
 def speck(x, y, seed):
@@ -81,7 +84,7 @@ def speck(x, y, seed):
 
 
 
-def band(seed, st=None, quiet=0):
+def band(seed, st=None, quiet=0, rd=3):
     """A band of clumps of grass along an edge that drops: round clumps 5 to 8 long, each 3
     deep, standing 0 or 1 in from the edge, overlapping a little: the band, outline and all, stays
     inside the half of the cell next to the edge (8 px), so a strip of one cell between two levels
@@ -89,14 +92,15 @@ def band(seed, st=None, quiet=0):
     at the foot (its width at each t); for t < `quiet` the outline stays on the edge (where a
     rounded corner meets it). Returns (front, clump): `front[t]` is where the outline stands and
     `clump(d, t)` the clump a pixel falls in, as (nd, nt), its offset from that clump's middle
-    over its radii, or None."""
+    over its radii, or None. A smaller `rd` (a side standing in by INSET) keeps the clumps
+    shallower and on the wall."""
     st = st or [0] * 16
     blobs, t = [], 0
     while t < 16:
         n = 5 + int(speck(t, seed, 91) * 4)
         if 16 - t - n < 5:                                            # the last clump fills the cell
             n = 16 - t if 16 - t <= 9 else 16 - t - 5
-        f, rd = int(speck(t, seed, 93) * 2), 3
+        f = int(speck(t, seed, 93) * 2) if rd >= 3 else 0.4
         blobs.append((f + rd, t + (n - 1) / 2, rd, n / 2 + 0.3))
         t += n
 
@@ -113,6 +117,10 @@ def band(seed, st=None, quiet=0):
     for t in range(16):
         f = next((d for d in range(12) if clump(d, t)), 12)
         front.append(0 if t < quiet else END if t in (0, 15) else max(f, st[t]))
+    if rd < 3:                                                        # shallow: each clump hangs over
+        for t in range(1, 15):                                        # the wall by 1 in its middle
+            if any(abs(t - tc) / rt < 0.5 for _, tc, _, rt in blobs):
+                front[t] = st[t] = min(st[t], 1)
     return front, clump
 
 
@@ -216,26 +224,29 @@ def edge(skin, piece, seed=0, with_pebbles=True):
     level's grass (transparent)."""
     g = grid(16, 16)
     SKIN[0] = skin
+    ins = INSET if piece in INSET_PIECES else 0
     corner = piece in ('nw', 'ne')
     side_ = 'w' if piece in ('w', 'nw', 'in_nw', 'in_sw') else 'e'
     prof = {'n': (*band(seed + 50, quiet=ROUND_N + 3 if corner else 0), [0] * 16)}
     for i, s_ in enumerate('we'):
-        st = wall(seed + 60 + i)
-        if corner and s_ == side_:
+        st = wall(seed + 60 + i) if not ins else [2] * 16             # standing in: 2 px of wall,
+        if corner and s_ == side_:                                    # so it all stays within 8
             st = [0 if t <= ROUND_N + 3 else v for t, v in enumerate(st)]
-        prof[s_] = (*band(seed + 52 + i, st, ROUND_N + 3 if corner and s_ == side_ else 0), st)
+        prof[s_] = (*band(seed + 52 + i, st, ROUND_N + 3 if corner and s_ == side_ else 0, 3 if not ins else 2.2), st)
 
     def at(side, d, t):
         return ('px', clump_px(side, d, t, *prof[side], x, y))
 
     for y in range(16):
         for x in range(16):
-            cx = (x if piece in ('w', 'nw', 'in_nw', 'in_sw') else 15 - x) - INSET   # as if on the west side
+            cx = (x if piece in ('w', 'nw', 'in_nw', 'in_sw') else 15 - x) - ins   # as if on the west side
+            if cx < 0:
+                continue                                              # the lower ground, by the engine
             hit = None
             if piece in ('n', 'nw', 'ne'):
                 hit = at('n', y, x)
             if piece in ('w', 'e', 'nw', 'ne'):
-                if hit is None or cx < y - INSET:
+                if hit is None or cx < y:
                     hit = at(side_, cx, y)
             if piece in ('nw', 'ne') and cx <= ROUND_N and y <= ROUND_N:  # the corner, one big clump
                 c, rr = ROUND_N + 1, ROUND_N + 0.5                    # rounded off by ROUND_N
@@ -281,7 +292,7 @@ def edge(skin, piece, seed=0, with_pebbles=True):
             if k:
                 g[y][x] = k
     if skin == 'rock' and with_pebbles:
-        add_pebbles(g, piece, seed)
+        add_pebbles(g, piece, seed, ins)
     return g
 
 
@@ -290,7 +301,7 @@ PEBBLES = ([(1, 0, '4'), (2, 0, '3'), (0, 1, '3'), (1, 1, '2'), (2, 1, '2'), (3,
            [(0, 0, '4'), (1, 0, '3'), (0, 1, '2'), (1, 1, '1'), (2, 1, 'i')])
 
 
-def add_pebbles(g, piece, seed):
+def add_pebbles(g, piece, seed, ins=0):
     """One or two stones in the grass of a rock edge's cell, 5 to 8 px in from the side that
     drops, where the level's grass shows."""
     sides = ('n',) if piece == 'n' else ('w',) if piece in ('w', 'in_sw') else ('e',) if piece in ('e', 'in_se') else \
@@ -305,7 +316,7 @@ def add_pebbles(g, piece, seed):
         if side == 'n':
             x0, y0 = along, depth
         else:
-            cx = depth + INSET
+            cx = depth + ins
             x0, y0 = (cx if side == 'w' else 15 - cx - 3), along
         shape = PEBBLES[int(speck(seed, i, 63) * 2)]
         if all(0 <= x0 + dx < 16 and 0 <= y0 + dy < 16 and g[y0 + dy][x0 + dx] == '.' for dx, dy, _ in shape):
@@ -554,25 +565,27 @@ def coping(g, x0, x1, seed):
 
 def face_end(skin, side, seed=0, low=False):
     """The face's west (east) end, under a south corner: the side's rim comes down from the
-    level above through the grass hanging over the face, and the stones run on to the cell's
-    side, the outer corners rounded at the top (ROUND + 1) and at the foot (ROUND), so the
-    stones turn the corner."""
-    g = face(skin, seed, low=low)
+    level above through the grass hanging over the face, and the stones run on to the side,
+    the outer corners rounded at the top (ROUND + 1) and at the foot (ROUND), so the stones
+    turn the corner. On grass and rock the end stands in by INSET like the side above it: the
+    columns past it stay empty for the ground of the cell beside it (the tile's `ground`)."""
+    ins = INSET if skin != 'stone' else 0
+    g = face(skin, seed, *((ins, 15) if side == 'w' else (0, 15 - ins)), low=low)
     h = (lambda x: 0) if low else hang(seed)
     for y in range(16):
         for d in range(4):
-            x = d + INSET if side == 'w' else 15 - d - INSET
+            x = d + ins if side == 'w' else 15 - d - ins
             if skin != 'stone' and y < h(x):                          # the side, down to the stone
                 k = edge_px(side, d, 1, x, y)
                 if k:
                     g[y][x] = k
             elif d == 0 and y < FOOT and g[y][x] in 'Kmu1':           # no joint at the end: the stone
                 g[y][x] = g[y][x + 1 if side == 'w' else x - 1]       # runs on to the side
-    top = min(h(0 if side == 'w' else 15), TOP) if skin != 'stone' else TOP
+    top = min(h(ins if side == 'w' else 15 - ins), TOP) if skin != 'stone' else TOP
     for (cy, rr, up) in ((top + ROUND + 1, ROUND + 1, True), (15 - ROUND, ROUND, False))[1 if low else 0:]:
         for y in range(16):
             for d in range(rr):
-                x = d if side == 'w' else 15 - d
+                x = d + ins if side == 'w' else 15 - d - ins
                 if (up and y < top) or (up and y >= cy) or (not up and y <= cy):
                     continue
                 dist = math.hypot(rr - d - 0.5, (cy - y - 0.5) if up else (y - cy - 0.5))
