@@ -116,17 +116,20 @@ def sand():
 
 # ---------- water: teal, broad soft swells, small waves that rise and fall ----------
 W = 128
-DEEP = 0.40                            # below this the noise makes deeper water
+WAVE_DX, WAVE_DY = 10, 5               # how far apart the waves keep
+CALM, SWELL = 20, 13                    # how far apart dark strokes keep: in calm water, in the swells
 
 
 def water():
     """128x128, the largest ground the engine takes, so a wide sea repeats only every eight
-    cells and no grid shows. The deeper water lies in broad patches: there short dark strokes
-    gather, thicker where a slow, bent noise runs lowest, and between them the sea is almost
-    clean. Never a dither: a dither prints as a grid. Over it many small waves rise and fall
-    where they are, each a dash, then a crest, then a dash again, its turn in the loop its own,
-    so the sea shimmers and nothing jumps. A crest now and then carries a glint."""
-    n = fbm(W, 43, ((32, .45), (16, .35), (8, .2)))
+    cells. Nothing in it may bunch, or the bunches come back every eight cells as a grid: the
+    dark strokes of deeper water and the small waves both fill the sea evenly, each keeping
+    its neighbours at a distance (the strokes a little closer where a broad, faint noise runs
+    low). Never a dither: a dither prints as a grid. The waves rise and fall where they are,
+    each a dash, then a crest, then a dash again; their turns in the loop are dealt out so
+    every frame's crests are spread as evenly as the waves, and nothing jumps. A crest now
+    and then carries a glint."""
+    n = fbm(W, 43, ((64, .5), (32, .3), (16, .2)))
     wx, wy = fbm(W, 77, ((32, .6), (16, .4))), fbm(W, 79, ((32, .6), (16, .4)))
     depth = lambda x, y: n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
 
@@ -137,21 +140,39 @@ def water():
     base = grid(W, W, 'A')
     r = random.Random(13)
     strokes = []                       # deep water: short dark strokes, two or three pixels
-    for _ in range(9000):
+    for _ in range(30000):
         x, y = r.randrange(W), r.randrange(W)
-        thick = min(1.0, max(0.0, (DEEP - depth(x, y)) / 0.18))   # soft edges, no outline
-        if r.random() > 0.004 + 0.3 * thick or not far(strokes, x, y, 5, 2):
+        # each stroke keeps its neighbours at a distance, closer in the swells where the noise
+        # runs low: the strokes fill the sea evenly, a little thicker there, broad and faint,
+        # so the texture's period stays below what the eye picks up across a wide sea
+        deep = min(1.0, max(0.0, (0.62 - depth(x, y)) / 0.4))
+        if not far(strokes, x, y, round(CALM - (CALM - SWELL) * deep), 2):
             continue
         strokes.append((x, y))
         for i in range(r.choice((2, 2, 3))):
             base[y][(x + i) % W] = 'a'
     rw = random.Random(17)
     waves = []                         # (x, y, phase, glint)
-    while len(waves) < 140:
+    for _ in range(20000):
+        # the waves fill the sea evenly too: each keeps its neighbours at a distance, so they
+        # never bunch into groups that come back every eight cells
         x, y = rw.randrange(W), rw.randrange(W)
-        if far(waves, x, y, 6, 3) and far(strokes, x, y, 3, 2):
-            # the phases in equal thirds, so the sea is as bright in every frame
-            waves.append((x, y, len(waves) % 3, rw.random() < 0.3))
+        if far(waves, x, y, WAVE_DX, WAVE_DY) and far(strokes, x, y, 3, 2):
+            waves.append((x, y))
+    # the phases: each wave takes the turn whose other waves lie furthest from it, among the
+    # turns not yet full, so every frame's crests are spread as evenly as the waves themselves
+    # and every frame is as bright
+    def gap(a, b):
+        dx = min(abs(a[0] - b[0]), W - abs(a[0] - b[0]))
+        dy = min(abs(a[1] - b[1]), W - abs(a[1] - b[1]))
+        return math.hypot(dx, dy * 2)
+    turns = [[], [], []]
+    full = -(-len(waves) // 3)
+    for wv in waves:
+        open_ = [t for t in range(3) if len(turns[t]) < full]
+        t = max(open_, key=lambda t: (min((gap(wv, o) for o in turns[t]), default=W), -len(turns[t])))
+        turns[t].append(wv)
+    waves = [(x, y, t, rw.random() < 0.3) for t in range(3) for (x, y) in turns[t]]
     # one wave's three looks, in turn: rising, the crest, falling back
     LOOK = [["..xx."], [".xxx.", "x...x"], [".xx.."]]
     frames = []
@@ -393,7 +414,7 @@ def sprites():
                               'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
         (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', W, W, water(),
-                              'teal sea, 128x128: soft deeper patches and many small waves that rise and fall, 3-frame loop')),
+                              'teal sea, 128x128: dark strokes and small waves spread evenly, the waves rise and fall, 3-frame loop')),
         (TERRAIN, sprite_text('swamp', 128, 128, swamp(),
                               'murky marsh water, f0-f2: dark pools of many sizes at random, 128x128 so no tile grid shows')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
