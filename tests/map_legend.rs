@@ -12,7 +12,7 @@ use std::path::Path;
 const GREEK: &str = "ΓΔΘΛΞΠΣΦΨΩβγδζηθλμξπσφψω";
 
 /// The Latin-1 symbols a legend may use. Not µ (reads as μ), × (reads as x) or ¦ (reads as |).
-const LATIN1: &str = "§¶¤±÷°¬¢£¥«»";
+const LATIN1: &str = "§¶¤±÷°¬¢£¥«»©®";
 
 /// Greek letters that pass for Latin ones in most fonts: never a key, never in a grid.
 const LOOK_ALIKES: &str = "οαεικνρτυχ";
@@ -211,7 +211,7 @@ fn look_alikes_and_foreign_letters_are_refused() {
         Some("is not ASCII or an allowed Greek letter")
     );
     assert_eq!(refuse_char('#'), None);
-    assert_eq!(LATIN1.chars().count(), 12);
+    assert_eq!(LATIN1.chars().count(), 14);
     for c in LATIN1.chars() {
         assert_eq!(refuse_char(c), None, "{c:?} should pass");
     }
