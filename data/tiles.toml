@@ -697,6 +697,18 @@ glyph = "["
 color = "violet"
 layer = "object"
 
+# The bed is two cells long, head to the north: bed_head (headboard, pillow, the sheet turned
+# down) on the north cell, where a sleeper lies, and bed (the quilt, the footboard) south of it.
+[[tile]]
+id = "bed_head"
+sprite = "bed_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "bed"
 sprite = "bed"
@@ -1693,6 +1705,18 @@ encounter = 0.0
 glyph = "A"
 color = "stone-4"
 layer = "object"
+
+# A bed with someone asleep in it and no person standing there: bed_asleep_head (a head on the
+# pillow) on the north cell, bed_asleep (the quilt breathing over the body) on the south one.
+[[tile]]
+id = "bed_asleep_head"
+sprite = "bed_asleep_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "red"
+layer = "object"
+shadow = false
 
 [[tile]]
 id = "bed_asleep"
@@ -9561,6 +9585,18 @@ color = "stone-3"
 layer = "structure"
 autotile = "overlay"
 
+# The cot and the family bed are two cells long like the town bed: *_head on the north cell,
+# where a sleeper lies, the rest on the south one.
+[[tile]]
+id = "keep_cot_head"
+sprite = "keep_cot_head"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "keep_cot"
 sprite = "keep_cot"
@@ -9590,13 +9626,22 @@ color = "oak"
 layer = "object"
 
 [[tile]]
+id = "keep_bed_head"
+sprite = "keep_bed_head"
+walk = false
+encounter = 0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "keep_bed"
 sprite = "keep_bed"
 walk = false
 encounter = 0
 glyph = "b"
 color = "cream"
-tall = true
 layer = "object"
 
 [[tile]]
