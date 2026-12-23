@@ -2196,27 +2196,6 @@ K211222221122444uUu1111111111uUu333122222KK1111K
 K211222221122444uUu1111111111uUu333122222KK1111K
 K2112222211224441111111111111111333122222KK1111K
 
-# Stone steps going down into the water behind the keep. From tools/art/reedholm.py.
-sprite keep_landing
-size 16 16
-frame base
-m55555555544444m
-m33333233333233m
-m33333233332223m
-m33333233333233m
-m22222222222222m
-m44iiii444ii444m
-mi31333ii133333m
-mii1333i3133333m
-m221iii221ii222m
-m4g444gg4444g4gm
-mg333g1g33g31ggm
-mg22221gggg21g2m
-.DdDdDdDdDdDdDd.
-.AdAAdAAdAAdAAd.
-.dAAdAAdAAdAAdA.
-.AAdAAdAAdAAdAA.
-
 # The old pier of stone, grown over with weed, north-south. From tools/art/reedholm.py.
 sprite dock_old_moss
 size 16 16

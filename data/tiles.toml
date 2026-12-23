@@ -4852,16 +4852,6 @@ wall_shadow = true
 glow = 14
 
 [[tile]]
-id = "keep_landing"
-sprite = "keep_landing"
-walk = true
-encounter = 0
-glyph = "="
-color = "stone-4"
-layer = "floor"
-ground = "water"
-
-[[tile]]
 id = "dock_old_moss"
 sprite = "dock_old_moss"
 walk = true

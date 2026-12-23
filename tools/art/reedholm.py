@@ -1002,35 +1002,6 @@ def keep_gate(night=False):
     return ink(g, 'K')
 
 
-def keep_landing():
-    """Stone steps going down into the water where boats tie up behind the keep: three steps,
-    the top one dry and lit, the lower ones wet and green, the last under the water; an iron
-    ring in the wall. A floor, walked on to the edge."""
-    g = grid(16, 16)
-    for k, (y0, y1) in enumerate(((0, 4), (5, 8), (9, 11))):
-        for y in range(y0, y1 + 1):
-            for x in range(1, 15):
-                c = '4' if y == y0 else '3' if y < y1 else '2'
-                if k == 0 and y == y0:
-                    c = '5' if x < 10 else '4'
-                if k >= 1 and speck(x, y, 7) > 0.65:
-                    c = 'i' if k == 1 else 'g'
-                if (x + k * 3) % 6 == 0 and y != y0:
-                    c = '2' if k == 0 else '1'                      # joints between the stones
-                g[y][x] = c
-        g[y1][0] = 'm'; g[y1][15] = 'm'
-    for y in range(12, 16):                                          # the last step, under the water
-        for x in range(1, 15):
-            g[y][x] = 'A' if (x + y) % 3 else 'd'
-    for x in range(1, 15):
-        g[12][x] = 'D' if x % 2 else 'd'
-    for y in range(0, 12):
-        g[y][0] = 'm'; g[y][15] = 'm'
-    for dx, dy in ((0, 0), (1, -1), (2, 0), (1, 1)):                 # the ring
-        put(g, 11 + dx, 2 + dy, '2')
-    return g
-
-
 # ---- the lake: the old pier, the ford, the keep's reflection, the shrine ---------------------
 
 def pier_stones(g, x0, x1, y0, y1, seed, wet=False):
@@ -1911,7 +1882,6 @@ def sprites():
     out.append(one('keep_tower_b', base(keep_tower_b()), 'A squatter tower of the keep, whole: three tiles across.'))
     out.append(one('keep_gate', [('f0', keep_gate(False)), ('n0', keep_gate(True))],
                    "The keep's gate, whole: three tiles across, stood on its passage."))
-    out.append(one('keep_landing', base(keep_landing()), 'Stone steps going down into the water behind the keep.'))
     out.append(one('dock_old_moss', base(dock_old_moss()), 'The old pier of stone, grown over with weed, north-south.'))
     out.append(one('dock_old_moss_end', base(dock_old_moss(end=True)), "The old pier's end, a step down to the water."))
     out.append(one('dock_old_sunk', [(f'v{v}', dock_old_sunk(v)) for v in range(3)],
