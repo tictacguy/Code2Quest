@@ -167,9 +167,9 @@ tall = true
 layer = "object"
 jitter = true
 
-# A dense wood: crowns that touch, drawn as ground so a wood of any shape is one piece. It
-# lies over the grass with a dark rim; it cannot be walked, and paths are cut through it.
-leaves = "fx_leaf"
+# A dense wood: a tree on every cell, round crowns and pines mixed, standing close so they
+# overlap. It cannot be walked, and paths are cut through it. Its own ground shows only
+# between the trees inside it; at its edge the trees stand on the ground around it.
 [[tile]]
 id = "canopy"
 sprite = "canopy"
@@ -181,6 +181,22 @@ layer = "ground"
 priority = 7
 blend = true
 edge = "m"
+
+[tile.forest]
+trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
+shift = 8
+jitter = [3, 3]
+north_edge = [-1, 4]
+
+# Where a tree would hide a lamp, someone, a sign, a chest, a way or a fence, a scarp or a
+# rock (anything in the way but trees and mountains), low bushes grow instead.
+[tile.forest.low]
+bushes = ["bush_a", "bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
+reach = [1, 3]
+ways = ["path", "cobble"]
+hide = ["block", "tree", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
+stagger = 2
+behind = { offset = [-8, -3], skip = ["bush_d"] }
 
 [[tile]]
 id = "pine"
@@ -833,6 +849,19 @@ tall = true
 layer = "object"
 glow = 40
 
+# The same lamp standing beside a wood: it takes grass under it, not the way's ground.
+[[tile]]
+id = "lamp_grass"
+sprite = "lamp"
+walk = false
+encounter = 0.0
+glyph = "!"
+color = "gold"
+tall = true
+layer = "object"
+glow = 40
+ground = "grass"
+
 [[tile]]
 id = "hearth"
 sprite = "hearth"
@@ -1056,8 +1085,8 @@ color = "cream"
 layer = "object"
 
 [[tile]]
-id = "washing"
-sprite = "washing"
+id = "washing_l"
+sprite = "washing_l"
 walk = false
 encounter = 0.0
 glyph = "w"
@@ -1066,8 +1095,27 @@ tall = true
 layer = "object"
 
 [[tile]]
-id = "boat"
-sprite = "boat"
+id = "washing_r"
+sprite = "washing_r"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "plaster-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "boat_l"
+sprite = "boat_l"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "boat_r"
+sprite = "boat_r"
 walk = false
 encounter = 0.0
 glyph = "b"
