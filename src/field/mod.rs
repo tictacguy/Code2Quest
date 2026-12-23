@@ -260,9 +260,8 @@ impl Field {
             }
         }
         // A row of more than `LONGEST_BUSH_ROW` bushes is broken by a tree near its middle, on a
-        // cell where the tree hides nothing straight above it nor beside it: what it is kept
-        // for stands a column aside and a row or more up, behind the crown's edge, or is a way
-        // on the farthest row up, which the top of the crown only grazes.
+        // cell where the tree hides nothing but ways (a party on them shows through the crown)
+        // and things a column aside and a row or more up, behind the crown's edge.
         let rows: Vec<Vec<(i32, i32)>> = {
             let mut rows: Vec<Vec<(i32, i32)>> = Vec::new();
             let mut along: Vec<(i32, i32)> = cells.keys().copied().collect();
@@ -290,7 +289,7 @@ impl Field {
                     let way = self
                         .tile(nx, ny)
                         .is_some_and(|t| low.ways.contains(&content.tile(t).id));
-                    (dx != 0 && dy > 0) || (dy == low.reach.1 && way && !seen.contains(&(nx, ny)))
+                    dy > 0 && (dx != 0 || (way && !seen.contains(&(nx, ny))))
                 })
             });
             if let Some(i) = safe {
