@@ -18,8 +18,6 @@ top left, outlined in ink:
                    They overlap when set side by side.
                    Each comes in three variants (v0 v1 v2), the same light and different
                    ridges, picked by place.
-  hill             a grassy rounded hill on one cell, in three variants; only its block of
-                   terrain.sprite is written from here.
 
 Standard library only."""
 import math
@@ -237,41 +235,6 @@ RANGES = {
 }
 
 
-# ---- the hills ----------------------------------------------------------------------------------
-
-TERRAIN = 'assets/sprites/tiles/terrain.sprite'
-HILL_W, HILL_H = 16, 20
-HILLS = [(4, 0.0, 51), (3, -1.5, 52), (6, 1.5, 53)]              # (crest row, lean of the crest, seed)
-
-
-def hill(top, lean, seed):
-    """A grassy rounded hill on one cell: a dome as wide as the cell at its foot, crest near row
-    `top` and leaning by `lean` pixels, lit from the top left, a dark rim on its right and a
-    light one on its left, and grass in tufts over the foot (grass_foot), with no ink there and
-    the meadow showing between the blades on the last two rows. It
-    is taller than the cell, so in a run of hills each one overlaps the foot of the one behind."""
-    w, h = HILL_W, HILL_H
-    g = grid(w, h)
-    mid = w / 2 + lean
-    crest = []
-    for x in range(w):
-        nx = (x + .5 - mid) / (mid if x + .5 < mid else w - mid)          # -1..1, each side its own half
-        y = h - (h - top) * math.sqrt(max(0.0, 1 - min(1.0, nx * nx)))
-        crest.append((nx, int(round(y + (speck(x // 2, 0, seed) - .5) * 1.4))))
-    for x, (nx, y0) in enumerate(crest):
-        for y in range(max(0, y0), h):
-            light = -0.6 * nx + 0.55 * (1 - 2 * (y - top) / (h - top)) + (speck(x, y, seed + 1) - .5) * 0.3
-            g[y][x] = 'H' if light > 0.55 else 'h' if light > 0.05 else 'G' if light > -0.45 else 'g'
-        if 0 < y0 <= h - 1:
-            g[y0 - 1][x] = 'K' if nx > 0.15 else 'g'                       # the rim over the crest
-    g = grass_foot(g, [h - 1] * w, seed, low=1)
-    for y in (h - 2, h - 1):                                       # the blades part over the meadow
-        for x in range(w):
-            if g[y][x] in 'Ii' and speck(x, y, seed + 20) < (0.3 if y == h - 2 else 0.45):
-                g[y][x] = '.'
-    return g
-
-
 def sprites():
     out = [(OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
                              'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
@@ -282,7 +245,4 @@ def sprites():
     for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
         frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i)) for i, (far, near) in enumerate(sets)]
         out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
-    out.append((TERRAIN, sprite_text('hill', HILL_W, HILL_H, [(f'v{i}', hill(*v)) for i, v in enumerate(HILLS)],
-                                     'A grassy rounded hill on one cell, its foot on the bottom edge: variants v0 v1 v2,\n'
-                                     'picked by place (from tools/art/vale.py).')))
     return out
