@@ -1,6 +1,6 @@
-# Brannock's house, the long house on the west side of the village: a bed, a hearth, a tall
-# dresser, a table on a rug with a chair at each side, a barrel and a crate, and a shelf of the
-# tools he brings home to mend.
+# Brannock's house, the long house on the west side of the village: a bed, a hearth between a tall
+# sideboard and a tall dresser, a chest of drawers, a table on a rug with a chair at each side,
+# and two plants.
 
 id = "brannock_house"
 name = "Brannock's House"
@@ -12,11 +12,11 @@ exit = { at = [0, 0], to = "thornwick", pos = [7, 24] }
 
 grid = '''
 ###########
-#o#C#&#o#K#
-#.H...M.0.#
-#.b.1A3...#
+###o#&#o###
+#H..B.M..d#
+#b..1A3...#
 #...jVk...#
-#P..789.xP#
+#P..789..P#
 #####_#####
 '''
 
@@ -24,22 +24,20 @@ grid = '''
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"C" = "cupboard"
-"K" = "shelf_tools"
 "P" = "plant"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "o" = "window"
-"x" = "crate"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "j" = "chair_side_r_rug"
 "9" = "carpet_se"
 "A" = "table_long_n_rug"
 "M" = "dresser_tall"
-"0" = "barrel"
 "1" = "carpet_nw"
 "V" = "table_long_s_rug"
 "8" = "carpet_s"
 "k" = "chair_side_l_rug"
+"d" = "dresser"
+"B" = "sideboard_tall"
