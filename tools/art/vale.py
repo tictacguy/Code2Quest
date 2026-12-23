@@ -12,11 +12,14 @@ top left, outlined in ink:
                    Big masses, several times a tree's height, drawn as the title's cliffs:
                    far ridges pale and bluish with light snow on the highest tops, a near
                    ridge of dark stone split by upright cracks, lit edges, moss near the top.
-                   The foot rises and falls in long swells with no ink along it, and grass
-                   grows up over its last pixels in uneven tufts; the wood and rocks round
-                   them finish the join with the ground. They overlap when set side by side.
+                   The foot stands on the bottom edge of the tile row, across the whole
+                   width, with no ink along it, and grass falls over its last 3 to 8 pixels
+                   in uneven tufts, so the stone stands on its cells rather than above them.
+                   They overlap when set side by side.
                    Each comes in three variants (v0 v1 v2), the same light and different
                    ridges, picked by place.
+  hill             a grassy rounded hill on one cell, in three variants; only its block of
+                   terrain.sprite is written from here.
 
 Standard library only."""
 import math
@@ -132,15 +135,14 @@ def mountains(w, h, far, near, seed):
     upright cracks, its upper edges lit, moss in the hollows near the top. Far ridges (peaks as
     (x, top, west half width, east half width)) are pale and bluish behind, with light snow on
     the highest tops only; the near ridge is the dark stone. The light falls on the west side
-    of every slope. The foot (foot_line) rises and falls in long swells, with no ink along it
-    and grass in tufts over its last pixels (grass_foot); the tiles round it (wood, rock, hills)
-    finish the join with the ground."""
+    of every slope. The foot (foot_line) is the bottom row, with no ink along it and grass in
+    tufts over its last pixels (grass_foot)."""
     rock = fbm(128, seed, ((16, .45), (8, .35), (4, .2)))
     g = grid(w, h)
     base = h - 1
     ftop, fside = ridge_line(w, far, base, seed, 1.2)
     ntop, nside = ridge_line(w, near, base, seed + 1, 1.6)
-    floor_ = foot_line(w, base, seed)
+    floor_ = foot_line(w, base)
     snowline = min(ftop) + (base - min(ftop)) * 0.12
     for x in range(w):
         crack_w = speck(x // 2, 4, seed) > 0.95                   # now and then a crack down the far face
@@ -185,22 +187,17 @@ def wave(x, step, seed, k):
     return a + (b - a) * t
 
 
-def foot_line(w, base, seed):
-    """The bottom of the rock per column: long soft swells and a few one-pixel bites, so the
-    foot never steps in even teeth."""
-    out = []
-    for x in range(w):
-        y = base - 2 - wave(x, 13.3, seed, 9) * 9 - wave(x, 31.7, seed, 8) * 11
-        if speck(x, 11, seed) > 0.86:
-            y -= 1                                                # a bite here and there
-        out.append(int(round(y)))
-    return out
+def foot_line(w, base):
+    """The bottom of the rock per column: the sprite's last row, the bottom edge of the cells it
+    stands on, so no mountain floats over its foot. The grass over it (grass_foot) breaks the
+    line."""
+    return [base] * w
 
 
-def grass_foot(g, floor_, seed):
+def grass_foot(g, floor_, seed, low=3):
     """Where the rock meets the ground: no ink along the foot, and grass grows up over its
     last pixels in tufts of uneven height, lit on the left of each blade, so the stone stands in
-    the meadow rather than on a drawn line."""
+    the meadow rather than on a drawn line. The tufts are `low` to `low` + 5 pixels high."""
     h, w = len(g), len(g[0])
     top = min(floor_) - 1
     for y in range(max(0, top), h):                               # the ink along the foot goes
@@ -213,7 +210,7 @@ def grass_foot(g, floor_, seed):
     for x in range(w):
         if g[floor_[x]][x] in '.K':
             continue
-        t = int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # 0..5 pixels of grass
+        t = low + int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # low..low+5 pixels of grass
         for y in range(floor_[x] - t + 1, floor_[x] + 1):
             if 0 <= y < h and g[y][x] not in '.K':
                 g[y][x] = 'I' if speck(x, y, seed + 14) > 0.45 else 'i'
@@ -240,6 +237,41 @@ RANGES = {
 }
 
 
+# ---- the hills ----------------------------------------------------------------------------------
+
+TERRAIN = 'assets/sprites/tiles/terrain.sprite'
+HILL_W, HILL_H = 16, 20
+HILLS = [(4, 0.0, 51), (3, -1.5, 52), (6, 1.5, 53)]              # (crest row, lean of the crest, seed)
+
+
+def hill(top, lean, seed):
+    """A grassy rounded hill on one cell: a dome as wide as the cell at its foot, crest near row
+    `top` and leaning by `lean` pixels, lit from the top left, a dark rim on its right and a
+    light one on its left, and grass in tufts over the foot (grass_foot), with no ink there and
+    the meadow showing between the blades on the last two rows. It
+    is taller than the cell, so in a run of hills each one overlaps the foot of the one behind."""
+    w, h = HILL_W, HILL_H
+    g = grid(w, h)
+    mid = w / 2 + lean
+    crest = []
+    for x in range(w):
+        nx = (x + .5 - mid) / (mid if x + .5 < mid else w - mid)          # -1..1, each side its own half
+        y = h - (h - top) * math.sqrt(max(0.0, 1 - min(1.0, nx * nx)))
+        crest.append((nx, int(round(y + (speck(x // 2, 0, seed) - .5) * 1.4))))
+    for x, (nx, y0) in enumerate(crest):
+        for y in range(max(0, y0), h):
+            light = -0.6 * nx + 0.55 * (1 - 2 * (y - top) / (h - top)) + (speck(x, y, seed + 1) - .5) * 0.3
+            g[y][x] = 'H' if light > 0.55 else 'h' if light > 0.05 else 'G' if light > -0.45 else 'g'
+        if 0 < y0 <= h - 1:
+            g[y0 - 1][x] = 'K' if nx > 0.15 else 'g'                       # the rim over the crest
+    g = grass_foot(g, [h - 1] * w, seed, low=1)
+    for y in (h - 2, h - 1):                                       # the blades part over the meadow
+        for x in range(w):
+            if g[y][x] in 'Ii' and speck(x, y, seed + 20) < (0.3 if y == h - 2 else 0.45):
+                g[y][x] = '.'
+    return g
+
+
 def sprites():
     out = [(OUT, sprite_text('wreck', WRW, WRH, [('base', wreck())],
                              'A boat run aground, heeled over, ribs bare, mast broken: 7x3 tiles, stood on the\n'
@@ -250,4 +282,7 @@ def sprites():
     for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
         frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i)) for i, (far, near) in enumerate(sets)]
         out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
+    out.append((TERRAIN, sprite_text('hill', HILL_W, HILL_H, [(f'v{i}', hill(*v)) for i, v in enumerate(HILLS)],
+                                     'A grassy rounded hill on one cell, its foot on the bottom edge: variants v0 v1 v2,\n'
+                                     'picked by place (from tools/art/vale.py).')))
     return out
