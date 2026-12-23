@@ -9,7 +9,7 @@ coast. Light from the top left, the palette of the rest of the ground art.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
   sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
                f0..f2 move the foam (object over water, blocks).
-  driftwood    one log the sea brought in, low and flat, bleached silver, a strand of weed on
+  driftwood    a crooked branch the sea brought in, flat on the sand, bleached grey-brown, weed on
                it; long and thin (v0) or short and thick (v1), picked by place (object, walkable).
   nest_eggs, nest_gull   a gull's nest of dry grass and twigs in a hollow of the sand, with
                three speckled eggs, or with the gull sitting on it (object, blocks).
@@ -360,43 +360,26 @@ def surf(v):
     return frames
 
 
+DRIFTWOOD = {
+    0: ["................", "................", "................", "................",
+        "................", "............4...", "...........4z...", "..........4z....",
+        ".........4xz.44.", ".......444x3x4xz", "..444444x3xxzzz.", ".4x3xxGx3zzzu...",
+        "4xzzzzgzzuz.....", ".......g........", "................", "................"],
+    1: ["................", "................", "................", "................",
+        "................", "................", "................", "...4............",
+        "...z4...........", "....z4..........", ".....z44444x4...", "...4444xx3xxx44.",
+        "..4xx3xxuxxGx3xz", "..zzzzzzzzzgzzz.", "...........g....", "................"],
+}
+
+
 def driftwood(v):
-    """16x16: one log the sea brought in, low and flat on the sand, bleached silver by the salt:
-    lit along its top, a darker underside, the grain in long lines, a strand of weed over it.
-    v 0 long and thin with a broken end, v 1 shorter and thicker with a knot."""
-    g = grid(16, 16)
-    (x0, y0), (x1, y1), r = ((1.5, 11), (14.5, 9), 1.7) if v == 0 else ((3, 11.5), (13, 10.5), 2.1)
-    L = math.hypot(x1 - x0, y1 - y0)
-    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5 - x0, y + 0.5 - y0
-            t = (px * (x1 - x0) + py * (y1 - y0)) / (L * L)
-            rr = r * (0.75 if t > 0.85 else 1)                            # it tapers to one end
-            if not 0 <= t <= 1:
-                continue
-            d = px * nx + py * ny
-            if abs(d) > rr:
-                continue
-            c = '5' if d < -rr * 0.3 else '4' if d < rr * 0.45 else '3'
-            if c == '4' and int(t * 30) % 7 in (2, 3) and abs(d) < rr * 0.2:
-                c = '3'                                               # the grain, in long lines
-            g[y][x] = c
-    if v == 0:
-        for (x, y) in ((1, 10), (1, 12), (2, 12)):                    # the broken end, jagged
-            g[y][x] = '.'
-    else:
-        g[11][7] = '2'; g[11][8] = '3'; g[10][7] = '3'                # a knot
-    weed = [(5, 9), (5, 10), (6, 10), (5, 12), (6, 13)] if v == 0 else [(10, 9), (11, 9), (11, 10), (10, 12), (10, 13), (11, 13)]
-    for (x, y) in weed:
-        g[y][x] = 'G' if y < 11 else 'g'
-    out = [r[:] for r in g]
-    for y in range(16):
-        for x in range(16):
-            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] != '.'
-                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = 'm'
-    return out
+    """16x16, drawn by hand: a branch the sea brought in, lying flat on the sand, bleached
+    grey-brown by the salt: silver along its top (4), the grain in long lines (x 3), a dark
+    underside (z) with a crack or a knot (u), a strand of weed (G g), and no ink and no shade
+    round it: it lies flush with the ground, sand or grass. v 0 long and crooked, bent
+    where it once forked, a side branch still up; v 1 short and thick, a broken stub of a branch
+    to the west."""
+    return [list(r) for r in DRIFTWOOD[v]]
 
 
 def nest(gull):
