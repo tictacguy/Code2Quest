@@ -2440,26 +2440,26 @@ mYYyyym343m.....
 ..mmm...........
 ................
 
-# A guard's cot. From tools/art/keep.py.
+# The guard's cot, its south cell. From tools/art/keep.py.
 sprite keep_cot
 size 16 16
 frame base
-..mmmmmmmmmmmm..
-.mnnUUUUUUUUUUm.
-.mnxxWWWWWWxxum.
-.mUxWWWwWWWwxum.
-.mUxxxwwwwxxxum.
-.mUwwwwwwwwwwum.
-.mUrrrrrrrrrrum.
-.mURRRRRRRRRrum.
-.mURRRRRRRRRrum.
-.mURRRRRRRRRrum.
-.mURRRRRRRRRrum.
-.mUNNNNNNNNNrum.
-.mURRRRRRRRRrum.
-.mURRRRRRRRRrum.
-.muRRRRRRRRRrm..
-.muRrmrrrmmrrum.
+mUrrrrrrrrrrrrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mUNNNNNNNNNNNrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+mURRRRRRRRRRRrum
+muRrmrrrmmrrrrum
+mumm.mmm..mmmmum
+.m............m.
 
 # A pillar of the hall, dark timber on a stone foot. From tools/art/keep.py.
 sprite keep_pillar
@@ -2577,34 +2577,26 @@ frame base
 .mUU2UUUUU2Uuum.
 ..mmmmmmmmmmmm..
 
-# A bed of the family with pelts. From tools/art/keep.py.
+# The bed of the family with pelts, its south cell. From tools/art/keep.py.
 sprite keep_bed
-size 16 24
+size 16 16
 frame base
-mnnnnnnnnnnnnnnm
+mnppPppppPppppum
+mnpPppppPpppppum
+mnPppppPppppPpum
+mnppppPppppPppum
+mnpppPppppPpppum
+mnpZXpZXpZXpZXum
+mnXZZXZZXZZXXZum
+mnZXZZZZZZ4ZZZum
+mnZZZZZZ34343Zum
+mnZZZZX4444443um
+mnZZXZ44444443um
+mnXZZZ43434343um
+mnnnnnnnnnnnnnum
 mnUUUUUUUUUUUUum
-mnUuuuuuuuuuuUum
-mnUUUUUUUUUUUUum
-mnUUUUUUUUUUUUum
-mnUuuuuuuuuuuUum
-mnUUUUUUUUUUUUum
-mnUUUUUUUUUUUUum
-mnWWWWWWWWWWWwum
-.mWWWWWWWWWWWwm.
-.mWWWWWWWWWWWwm.
-.mppPppppPppppm.
-.mpPppppPpppppm.
-.mPppppPppppPpm.
-.mXZZZXZZZXZZZm.
-.mZZZXZZZXZZZXm.
-.mZZXZZZXZZZXZm.
-.mZXZZZXZ43443m.
-.mXZZZXZZ34434m.
-.mZpZXZpZ44P44m.
-.mZZpZZZp434p3m.
-.mUUUUUUUUUUUUm.
-.muuuuuuuuuuuum.
-.mummmmmmmmmmum.
+muummmmmmmmmmuum
+.mm..........mm.
 
 # A washstand with a basin and a jug. From tools/art/keep.py.
 sprite keep_washstand
@@ -3372,3 +3364,45 @@ frame base
 ....mtTtttam....
 ....maaaaaam....
 .....mmmmmm.....
+
+# A guard's cot, two cells long: its north cell, where the sleeper lies. From tools/art/keep.py.
+sprite keep_cot_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mnnUUUUUUUUUUUUm
+mnuuuuuuuuuuuuum
+mUxxxxxxxxxxxxum
+mUxxxxxxxxxxxxum
+mUxxWWWWWWWWxxum
+mUxWWWWwWWWWwxum
+mUxWWwWWWWWwxxum
+mUxxxwwwwwwxxxum
+mUxxxxxxxxxxxxum
+mUxxxxxxxxxxxxum
+mUxxxxxxxxxxxxum
+mUXXXXXXXXXXXXum
+mUWWWWWWWWWWWWum
+mUWWWWWWWWWWW5um
+mU555555555555um
+
+# A bed of the family, two cells long: its north cell, where the sleeper lies. From tools/art/keep.py.
+sprite keep_bed_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSSnnnnnnnnnnnum
+mnUuuuuuuuuuuUum
+mnUunnUUUUnnuUum
+mnUuUUuuuuUUuUum
+mnUUUUUUUUUUUUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnW5WWWWWWWW5Wum
+mnWWWWWWWWWW5Wum
+mnWWWWWWWWWW5Wum
+mnW5555555555Wum
+mn5WWWWWWWWWW5um
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
