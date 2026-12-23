@@ -12,8 +12,8 @@ exit = { at = [0, 0], to = "vale", pos = [154, 141] }
 grid = '''
 TTTTTTTTTTTTTTTT
 TAAww,.."".,.AAT
-Twwwww.....""".T
-Twwwww.....""".T
+Twwww......""".T
+Twwww......""".T
 Twwww..T..."""AT
 TAww..,....."""T
 T.....,:...."""T
