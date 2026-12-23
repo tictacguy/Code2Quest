@@ -128,7 +128,7 @@ def ridge_line(w, peaks, base, seed, rough):
     return tops, sides
 
 
-def mountains(w, h, far, near, seed):
+def mountains(w, h, far, near, seed, tall=False):
     """A massif w x h, drawn as the title's cliffs are: dark stone in two or three tones split by
     upright cracks, its upper edges lit, moss in the hollows near the top. Far ridges (peaks as
     (x, top, west half width, east half width)) are pale and bluish behind, with light snow on
@@ -174,7 +174,7 @@ def mountains(w, h, far, near, seed):
             if depth < 6 and speck(x // 2, y, seed + 7) > 0.8 and lit_:
                 c = 'g' if speck(x, y, seed + 8) > 0.5 else 'G'   # moss in a hollow near the top
             g[y][x] = c
-    return grass_foot(ink(g, 'K'), floor_, seed)
+    return grass_foot(ink(g, 'K'), floor_, seed, tall=tall)
 
 
 def wave(x, step, seed, k):
@@ -192,10 +192,12 @@ def foot_line(w, base):
     return [base] * w
 
 
-def grass_foot(g, floor_, seed, low=3):
+def grass_foot(g, floor_, seed, low=3, tall=False):
     """Where the rock meets the ground: no ink along the foot, and grass grows up over its
     last pixels in tufts of uneven height, lit on the left of each blade, so the stone stands in
-    the meadow rather than on a drawn line. The tufts are `low` to `low` + 5 pixels high."""
+    the meadow rather than on a drawn line. The tufts are `low` to `low` + 5 pixels high; with
+    `tall` they grow in clumps up to 13 pixels and part over the meadow on the last three rows,
+    so a small range shows no flat cut along its foot."""
     h, w = len(g), len(g[0])
     top = min(floor_) - 1
     for y in range(max(0, top), h):                               # the ink along the foot goes
@@ -208,12 +210,21 @@ def grass_foot(g, floor_, seed, low=3):
     for x in range(w):
         if g[floor_[x]][x] in '.K':
             continue
-        t = low + int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # low..low+5 pixels of grass
+        if tall:
+            t = low + int(wave(x, 4.3, seed, 12) * 7 + speck(x, 13, seed) * 3)   # low..low+9, in clumps
+        else:
+            t = low + int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # low..low+5 pixels of grass
         for y in range(floor_[x] - t + 1, floor_[x] + 1):
             if 0 <= y < h and g[y][x] not in '.K':
                 g[y][x] = 'I' if speck(x, y, seed + 14) > 0.45 else 'i'
         if t >= 3 and speck(x, 15, seed) > 0.6 and floor_[x] + 1 < h:
             g[floor_[x] + 1][x] = 'I'                             # a blade a pixel past the stone
+    if tall:
+        for k, p in ((1, 0.45), (2, 0.3), (3, 0.15)):               # the blades part over the meadow
+            y = h - k
+            for x in range(w):
+                if g[y][x] in 'Ii' and speck(x, y, seed + 20) < p:
+                    g[y][x] = '.'
     return g
 
 
@@ -243,6 +254,7 @@ def sprites():
                                'v1 v2, picked by place.',
              'mountains': 'The same, 9x4 tiles.', 'mountains_small': 'The same, 5x3 tiles.'}
     for k, (name, (w, h, sets)) in enumerate(RANGES.items()):
-        frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i)) for i, (far, near) in enumerate(sets)]
+        frames = [(f'v{i}', mountains(w, h, far, near, 3 + k * 10 + i, tall=name != 'mountains_wide'))
+                  for i, (far, near) in enumerate(sets)]
         out.append((OUT, sprite_text(name, w, h, frames, notes[name])))
     return out
