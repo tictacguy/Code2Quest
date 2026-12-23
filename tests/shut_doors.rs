@@ -130,22 +130,27 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         assert!(door.walk && c.is_door(door_of[&t]) && !c.is_door(t));
         assert!(map.def.warps.iter().all(|w| w.at != (x, y)));
     }
-    // Every door with a warp stays open.
+    // Every door laid open has a warp or a trigger on it, and can be walked on.
     let mut open = 0;
     for (id, m) in c.maps.iter().filter(|(_, m)| !m.tiles.is_empty()) {
-        for w in &m.def.warps {
-            if let Some(t) = m.tile_at(w.at.0, w.at.1).filter(|&t| c.is_door(t)) {
+        for y in 0..m.height {
+            for x in 0..m.width {
+                let t = m.tile_at(x, y).unwrap();
+                if !c.is_door(t) {
+                    continue;
+                }
                 open += 1;
-                assert!(
-                    c.walk_at(|x, y| m.tile_at(x, y), w.at.0, w.at.1),
-                    "{id} {:?} {}",
-                    w.at,
-                    c.tile(t).id
-                );
+                let used = m.def.warps.iter().any(|w| w.at == (x, y))
+                    || m.def.triggers.iter().any(|g| g.at.contains(&(x, y)));
+                let walk = c.walk_at(|x, y| m.tile_at(x, y), x, y);
+                assert!(used && walk, "{id} ({x},{y}) {}", c.tile(t).id);
             }
         }
     }
-    assert!(open > 10, "{open} doors with a warp");
+    assert_eq!(
+        open, 15,
+        "doors with a warp or a trigger on them, laid open"
+    );
     // A door with a trigger on it plays its scene when stepped on: it stays open too, like
     // Reedholm's shrine, whose altar stands at its door.
     let reedholm = c.map("reedholm");
