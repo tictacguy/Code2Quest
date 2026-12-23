@@ -58,7 +58,8 @@ GRASS_SKINS = ('earth', 'rock')
 # a stone at its foot in stretches; outer corners on the north rounded by 6, the ends of a face by 3, inner
 # corners filled by 3; the shade under a face 2 rows deep and 2 of dither.
 TOP = 5          # where the grass hanging over a face ends, on the cell's sides
-HANG = (3, 8)    # how far it hangs, least and most
+END = 2          # where a band's outline stands at the cell's ends, so any frame meets any other
+HANG = TOP - 1 + END   # the row its outline stands on where a clump hangs lowest
 UPPER = (4, 9)   # the face's two courses of stones, rows (first, last)
 LOWER = (10, 14)
 FOOT = 15        # the face's foot, the bottom row of its cell
@@ -73,23 +74,6 @@ def speck(x, y, seed):
     return (v ^ (v >> 16)) / 0xffffffff
 
 
-def bumps(seed, base, lo, hi, notch=1):
-    """A rim made of humps, like clumps of grass: humps 2 to 4 px wide, each rounded (its ends
-    `notch` shallower), between `lo` and `hi`; `base` at both ends of the cell so any frame
-    meets any other."""
-    out, t = [], 0
-    while len(out) < 16:
-        w = 2 + int(speck(t, seed, 7) * 3)
-        p = lo + int(speck(t, seed, 8) * (hi - lo + 1))
-        out += [max(lo, p - notch) if w >= 3 and i in (0, w - 1) else p for i in range(w)]
-        t += w
-    out = out[:16]
-    out[0] = out[15] = base
-    out[1], out[14] = (out[1] + base) // 2, (out[14] + base) // 2
-    return out
-
-
-END = 2          # where a band's outline stands at the cell's ends, so any frame meets any other
 
 
 def band(seed, st=None, quiet=0):
@@ -169,7 +153,7 @@ def stone_side(side, d, ph):
 def lit(side, nd, nt):
     """How lit a clump is where its surface faces (nd in from the edge, nt along it): the light
     comes from the top left."""
-    nx, ny = {'n': (nt, nd), 'w': (nd, nt), 'e': (-nd, nt)}[side]
+    nx, ny = {'n': (nt, nd), 's': (nt, -nd), 'w': (nd, nt), 'e': (-nd, nt)}[side]
     return -(0.55 * nx + 0.85 * ny) - (0.35 if side == 'e' else 0)
 
 
@@ -319,10 +303,10 @@ def pebbles(g, piece, seed):
 # ---- the face ---------------------------------------------------------------------------
 
 def hang(seed):
-    """The bottom of the grass hanging over a face, as rows from the top at each x: in clumps 2
-    to 4 wide, 3 to 8 rows down, TOP on the cell's sides."""
-    h = bumps(seed + 11, TOP, *HANG, notch=2)
-    return lambda x: h[x]
+    """The first row of stone under the grass hanging over a face, at each x: the grass's
+    clumps (see band()) hang 4 to 7 rows down, TOP on the cell's sides."""
+    front, _ = band(seed + 11)
+    return lambda x: HANG - front[x] + 1
 
 
 def layout(seed):
@@ -331,7 +315,7 @@ def layout(seed):
     of different sizes. Every frame has a joint on the cell's west side and a stone ending on its
     east side in each course, so any frame meets any other."""
     out = []
-    for course, (ya, yb, lo, hi, first) in enumerate(((UPPER[0] - 1, UPPER[1], 4, 6, 2), (UPPER[1] + 1, LOWER[1], 5, 7, 4))):
+    for course, (ya, yb, lo, hi, first) in enumerate(((UPPER[0] - 1, UPPER[1], 6, 8, 3), (UPPER[1] + 1, LOWER[1], 7, 9, 6))):
         x, cuts = 0, []
         x += first + int(speck(course, seed, 21) * 3)
         while x < 12:
@@ -417,19 +401,13 @@ def foot_grass(g, seed, x0, x1):
                 g[FOOT - i][x] = 'i' if i == 0 else 'I' if i == 1 else 'j'
 
 
-def turf(g, bottom, x0=0, x1=15, seed=0):
-    """The level's grass hanging over the top of a face down to bottom(x): its top like the
-    ground's grass, a shaded band and a dark underside, blades hanging past it."""
+def turf(g, x0=0, x1=15, seed=0):
+    """The level's grass hanging over the top of a face: like the ground's grass, down to a band
+    of round clumps with a dark outline, lit on their tops, in shade underneath."""
+    front, clump = band(seed + 11)
     for x in range(x0, x1 + 1):
-        b = bottom(x)
-        for y in range(b):
-            d = b - 1 - y
-            g[y][x] = ('i' if speck(x, y, seed + 61) > 0.25 else 'I') if d == 0 else \
-                ('I' if speck(x, y, seed + 62) > 0.45 else 'j') if d == 1 else grass_px(x, y, seed + 63)
-        if 0 < x < 15 and speck(x, seed, 64) > 0.72 and b + 1 < FOOT:
-            g[b][x] = 'I'                                             # a blade hanging over the stone
-            if speck(x, seed, 65) > 0.5:
-                g[b + 1][x] = 'i'
+        for y in range(HANG - front[x] + 1):
+            g[y][x] = clump_px('s', HANG - y, x, front, clump, [0] * 16, x, y) or grass_px(x, y, seed + 63)
 
 
 def face(skin, seed=0, x0=0, x1=15):
@@ -438,7 +416,7 @@ def face(skin, seed=0, x0=0, x1=15):
     if skin == 'stone':
         coping(g, x0, x1, seed)
     else:
-        turf(g, hang(seed), x0, x1, seed)
+        turf(g, x0, x1, seed)
     stones(g, skin, seed, x0, x1)
     return g
 
