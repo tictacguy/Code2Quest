@@ -14,12 +14,14 @@ grid = '''
 #o#S#&#o#
 #.H.H...#
 #.b.b..h#
-#..123rT#
-#uc789..#
+#..123rN#
+#uc789.M#
 ####_####
 '''
 
 [legend]
+"N" = "table_long_n"
+"M" = "table_long_s"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
@@ -30,7 +32,6 @@ grid = '''
 "8" = "carpet_s"
 "9" = "carpet_se"
 "S" = "sideboard"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
