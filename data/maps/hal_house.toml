@@ -11,21 +11,19 @@ exit = { at = [0, 0], to = "thornwick", pos = [16, 11] }
 grid = '''
 ###########
 #RRRo#RR&C#
-#......,,,#
-#rD.a..,,,#
-#...123Tl.#
-#...789..H#
-#cPu.._..b#
+#.........#
+#rD..1A3a.#
+#....jVk..#
+#....789nH#
+#Pu.P._..b#
 ######_####
 '''
 
 [legend]
 "#" = "wall_wood"
 "&" = "hearth"
-"," = "floor_stone"
 "." = "floor_wood"
 "1" = "carpet_nw"
-"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
@@ -35,15 +33,17 @@ grid = '''
 "P" = "plant"
 "a" = "armchair"
 "R" = "bookshelf"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
-"c" = "blanket_chest"
-"l" = "chair_side_l"
 "o" = "window"
 "r" = "chair_side_r"
 "u" = "pot"
+"j" = "chair_side_r_rug"
+"A" = "table_long_n_rug"
+"V" = "table_long_s_rug"
+"n" = "nightstand"
+"k" = "chair_side_l_rug"
 
 [[npcs]]
 npc = "hal"
