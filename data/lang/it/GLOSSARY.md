@@ -8,7 +8,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 - **Le rune non si traducono mai**: IGNIS, AQUA, VENTUS, TERRA, VITA, MORT, LUX, UMBRA, FORTIS, MUTATIO, TEMPUS e ANIMA restano in maiuscolo come sono.
 - **Al giocatore si dà del tu.** I PNG anziani o formali possono dare del voi a più persone, mai del lei.
 - **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Valle di Thornwick").
-- Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ".
+- Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ". Nel gioco le virgolette sono solo dritte (nel TOML \"così\"), perché il font non ha « », “ ” né ‘ ’ e le mostrerebbe come caselle vuote.
 - I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. Nei dialoghi l'eroe non ha genere: si evitano aggettivi e participi riferiti al giocatore ("sei arrivato") e si gira la frase ("ce l'hai fatta", "eccoti qui").
 
 ## Statistiche e interfaccia di base
@@ -89,7 +89,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 |---|---|---|
 | Elder Hal | Anziano Hal | |
 | Fenn | Fenn | |
-| Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | |
+| Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
 | The Lighthouse, The Boathouse | Il Faro, Il Casolare della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
@@ -368,6 +368,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Reedholm Keep / the keep | La Rocca di Reedholm / la rocca | maiuscolo solo come nome del luogo |
 | Princess Ysmay, Captain Rennick, King Bertil | Principessa Ysmay, Capitano Rennick, re Bertil | |
 | Dame Helka, Dame Osla | Dama Helka, Dama Osla | |
+| Steward of the keep (Arvo) | Intendente della rocca | chi tiene la casa e le chiavi; non "castellano", che comanda il castello |
 | Old Aldous | Vecchio Aldous | |
 | the night of the green light | la notte del fascio verde | l'evento di Reedholm; vedi le scelte fissate, punto 6 |
 | the King's Still | la Quiete del Re | la tacca d'oro sul palo |
