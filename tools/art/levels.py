@@ -20,13 +20,17 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
   a face      a cell whose neighbour above is higher. In order: stairs where the map has them;
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
-              s_in_e and s_e the same to the east; else s.
+              s_in_e and s_e the same to the east; else s. An end (s_w, s_e) shows the ground
+              under its rounded corners: s_w_sand, s_w_water (and _e) where the cell it ends beside
+              (west of s_w, east of s_e) is sand or water, else the plain piece, on grass.
   a level     a cell higher than 0 that is not a face, unless its skin is stone (a paved level has
               only its wall). With n, w, e for the neighbour that way being lower: nw, ne, n;
               in_sw if w and the cell above to the west is not lower, else w; in_se or e the same
               to the east; then in_nw, in_ne if only the cell above to that side is lower.
-  shades      under a face that is not stairs, where the cell is free; east of an e, in_se or ne
-              piece, scarp_shade_e on grass and scarp_shade_e_sand on sand.
+  shades      under a face that is not stairs, where the cell is free: scarp_shade on grass,
+              scarp_shade_sand on sand, scarp_surf on water; east of an e, in_se or ne piece,
+              scarp_shade_e on grass and scarp_shade_e_sand on sand. A cell with an object on it
+              (a house, a hedge, flowers) or in a wood (canopy) is not free: no shade there.
 
 A map built on levels keeps its heights beside it, in data/maps/<id>.levels:
 
@@ -51,6 +55,9 @@ SKINS = {'.': 'earth', 'r': 'rock', 's': 'stone'}
 LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
 
 
+END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
+
+
 def place(heights, skin, ground=None, stairs=None):
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
@@ -73,6 +80,10 @@ def place(heights, skin, ground=None, stairs=None):
                     continue
                 p = 's_in_w' if h(x - 1, y) >= lv else 's_w' if h(x - 1, y - 1) < lv else \
                     's_in_e' if h(x + 1, y) >= lv else 's_e' if h(x + 1, y - 1) < lv else 's'
+                if p in ('s_w', 's_e'):                               # an end shows the ground beside it,
+                    nx = x - 1 if p == 's_w' else x + 1               # on the side it ends on
+                    near = base(nx, y) if 0 <= nx < W else base(x, y + 1) if y + 1 < H else 'grass'
+                    p += END_GROUND.get(near, '')
                 out[(x, y)] = sk + p
                 faces.append((x, y))
                 continue
@@ -368,10 +379,24 @@ def convert(text):
 
 
 GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 'sand',
-          'scarp_shade_sand': 'sand', 'dune_grass': 'sand', 'path': 'path'}
+          'scarp_shade_sand': 'sand', 'dune_grass': 'sand', 'path': 'path', 'canopy': 'wood'}
 
 
-def check_map(map_path, levels_path):
+def ground_of(tile, layers):
+    """What place() sees under a cell holding `tile`: water, sand, path, wood (canopy), object
+    (anything on the object or structure layer: no shade goes there), else grass."""
+    if tile in GROUND:
+        return GROUND[tile]
+    return 'object' if layers.get(tile, 'ground') in ('object', 'structure') else 'grass'
+
+
+def tile_layers(root):
+    """{tile id: layer} from data/tiles.toml under root."""
+    with open(os.path.join(root, 'data', 'tiles.toml'), 'rb') as fh:
+        return {t['id']: t.get('layer', 'ground') for t in tomllib.load(fh)['tile']}
+
+
+def check_map(map_path, levels_path, layers=None):
     """The cells where a map's scarp pieces differ from what its heights give, as
     (x, y, in the map, from the heights), and the cells that break the rules (problems())."""
     m = tomllib.load(open(map_path, 'rb'))
@@ -380,7 +405,8 @@ def check_map(map_path, levels_path):
     heights, skin = read_levels(levels_path)
     if len(heights) != len(ids) or any(len(a) != len(b) for a, b in zip(heights, ids)):
         return [('size', len(ids), len(heights), 'the .levels file is not the size of the map')], []
-    ground = [[GROUND.get(t, 'grass') for t in r] for r in ids]
+    layers = layers if layers is not None else tile_layers(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(map_path)))))
+    ground = [[ground_of(t, layers) for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
               if t.startswith('scarp_') and '_stairs' in t}
     want = place(heights, skin, ground=ground, stairs=stairs)
@@ -393,6 +419,7 @@ def check_maps(root):
     """Check every map that has a .levels file; returns the lines to print, empty if all hold."""
     out = []
     folder = os.path.join(root, 'data', 'maps')
+    layers = tile_layers(root) if os.path.isdir(folder) else {}
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not name.endswith('.levels'):
             continue
@@ -401,7 +428,7 @@ def check_maps(root):
             out.append(f'{name}: no map beside it')
             continue
         try:
-            diff, bad = check_map(map_path, os.path.join(folder, name))
+            diff, bad = check_map(map_path, os.path.join(folder, name), layers)
         except LevelsError as e:
             out.append(f'{name}: {e}')
             continue
@@ -439,6 +466,25 @@ if __name__ == '__main__':
     assert sand[(3, 6)] == 'scarp_shade_sand' and sand[(9, 3)] == 'scarp_shade_e_sand'
     path = place(isle, skin=earth, ground=[['path'] * 10 for _ in isle])
     assert (3, 6) not in path and (9, 3) not in path
+    layers = {'house': 'structure', 'hedge': 'object', 'canopy': 'ground', 'field': 'ground'}
+    assert [ground_of(t, layers) for t in ('house', 'hedge', 'canopy', 'field', 'sea_rock', 'grass')] == \
+        ['object', 'object', 'wood', 'grass', 'water', 'grass']
+    held = [['grass'] * 10 for _ in isle]
+    held[6][3], held[6][5], held[3][9], held[2][9] = 'object', 'wood', 'object', 'wood'
+    held = place(isle, skin=earth, ground=held)
+    assert (3, 6) not in held and (5, 6) not in held and held[(6, 6)] == 'scarp_shade'   # a house, a wood: no shade
+    assert (9, 3) not in held and (9, 2) not in held                        # east of a side, the same
+    assert rock[(2, 5)] == 'scarp_rock_s_w_water' and rock[(7, 5)] == 'scarp_rock_s_e_water'   # ends on the sea
+    assert sand[(2, 5)] == 'scarp_earth_s_w_sand' and sand[(7, 5)] == 'scarp_earth_s_e_sand'
+    assert path[(2, 5)] == 'scarp_earth_s_w' and ids[(7, 5)] == 'scarp_earth_s_e'   # on a way or grass: grass
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
+        defs = {t['id']: t for t in tomllib.load(fh)['tile']}
+    for sk_ in ('earth', 'rock', 'stone'):                                  # every end piece place() names
+        for side in 'we':
+            for g, suf in (('grass', ''), ('sand', '_sand'), ('water', '_water')):
+                t = defs[f'scarp_{sk_}_s_{side}{suf}']
+                assert t.get('ground') == g and t['sprite'] == f'scarp_{sk_}_s_{side}', t['id']
     meet = place(['00000000', '01111110', '01111110', '01111110', '00001110', '00001110', '00000000'], skin=earth)
     assert [meet[(x, 4)] for x in range(1, 5)] == ['scarp_earth_s_w', 'scarp_earth_s', 'scarp_earth_s_in_e',
                                                    'scarp_earth_in_sw']    # a face meets the side of a level
