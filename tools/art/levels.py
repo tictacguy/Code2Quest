@@ -638,7 +638,8 @@ def convert(text):
 
 
 GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 'sand',
-          'scarp_shade_sand': 'sand', 'dune_grass': 'sand', 'path': 'path', 'canopy': 'wood'}
+          'scarp_shade_sand': 'sand', 'scarp_shade_e_sand': 'sand', 'dune_grass': 'sand',
+          'path': 'path', 'canopy': 'wood'}
 
 
 def ground_of(tile, tiles):
@@ -729,6 +730,17 @@ if __name__ == '__main__':
     assert rock[(4, 8)] == 'scarp_rock_s' and rock[(4, 9)] == 'scarp_surf' and (11, 4) not in rock
     sand = place(isle, skin=earth, ground=[['sand'] * 12 for _ in isle])
     assert sand[(4, 9)] == 'scarp_shade_sand' and sand[(11, 4)] == 'scarp_shade_e_sand'
+    import tempfile                                                        # the same isle in a map on sand
+    cells = [[sand.get((x, y), 'sand') for x in range(len(isle[0]))] for y in range(len(isle))]
+    key = {t: chr(ord('A') + i) for i, t in enumerate(sorted({t for r in cells for t in r}))}
+    with tempfile.TemporaryDirectory() as tmp:                             # reads back as placed: every piece,
+        with open(os.path.join(tmp, 'isle.toml'), 'w') as fh:              # its shades on sand included
+            fh.write("grid = '''\n" + '\n'.join(''.join(key[t] for t in r) for r in cells) + "\n'''\n[legend]\n"
+                     + ''.join(f'{c} = "{t}"\n' for t, c in key.items()))
+        with open(os.path.join(tmp, 'isle.levels'), 'w') as fh:
+            fh.write('\n'.join(isle) + '\n')
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        assert check_map(os.path.join(tmp, 'isle.toml'), os.path.join(tmp, 'isle.levels'), tile_entries(root)) == ([], [])
     path = place(isle, skin=earth, ground=[['path'] * 12 for _ in isle])
     assert (4, 9) not in path and (11, 4) not in path
     layers = {'house': {'layer': 'structure'}, 'hedge': {'layer': 'object'}, 'canopy': {}, 'field': {'layer': 'ground'}}
