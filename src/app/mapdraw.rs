@@ -64,9 +64,11 @@ const SPILL_FINE: f32 = 1.0;
 /// 16 pixels, 3 to 6 pixels from crest to trough.
 const SHORE: (f32, f32) = (2.25, 2.25);
 /// The radius an outer corner of a ground is rounded off with, and an inner corner filled
-/// in with, before the spill: with it, about 6 pixels and about 3.
+/// in with, before the spill. The spill widens the one and narrows the other, so both come
+/// out rounded about alike, 6 or 7 pixels: the corner of the lower ground loses 2 or 3
+/// pixels across its slant, never a sharp right angle.
 const OUTER: f32 = 4.5;
-const INNER: f32 = 4.5;
+const INNER: f32 = 8.0;
 /// The rim in a ground's `edge` colour along the outside of where it spills: in patches,
 /// about half of the edge, up to twice this wide, never an unbroken line.
 const RIM: f32 = 1.3;

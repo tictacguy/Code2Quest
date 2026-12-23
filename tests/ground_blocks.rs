@@ -272,7 +272,8 @@ fn a_long_straight_edge_spills_raggedly_and_stays_put() {
 
 /// A cell of sand with grass above it and a path along its side: neither covers three of the
 /// four cells round the corner between them, so the two together round off the sand's corner
-/// there, about as much as one ground all round it would.
+/// there, about as much as one ground all round it would: the three by three pixels at the tip
+/// of the corner never stay sand.
 #[test]
 fn a_corner_between_two_higher_grounds_is_rounded_off_too() {
     let ctx = Ctx::boot(None).expect("content loads");
@@ -295,20 +296,25 @@ fn a_corner_between_two_higher_grounds_is_rounded_off_too() {
     for p in [&mut two, &mut one, &mut sand] {
         p.prepare(0, 0, w, h);
     }
-    // The sand left in the four by four pixels of its cell nearest the corner.
-    let left = |p: &mapdraw::Painter| -> usize {
+    // The sand left in the `n` by `n` pixels of its cell nearest the corner.
+    let left = |p: &mapdraw::Painter, n: i32| -> usize {
         spots
             .iter()
             .map(|&(x, y)| {
                 let (cx, cy) = ((x + 1) * T, (y + 1) * T);
-                rect(cx - 4, cy, cx - 1, cy + 3)
+                rect(cx - n, cy, cx - 1, cy + n - 1)
                     .into_iter()
                     .filter(|&(wx, wy)| p.ground_px(wx, wy) == sand.ground_px(wx, wy))
                     .count()
             })
             .sum()
     };
-    let (two, one) = (left(&two), left(&one));
+    assert_eq!(
+        (left(&two, 3), left(&one, 3)),
+        (0, 0),
+        "the tip of a corner stayed"
+    );
+    let (two, one) = (left(&two, 4), left(&one, 4));
     eprintln!(
         "sand left: between two grounds {two}, round one {one}, of {}",
         16 * spots.len()
