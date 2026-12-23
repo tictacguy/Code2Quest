@@ -77,7 +77,7 @@ def place(heights, skin, ground=None, stairs=None, check=True):
                                       or (low(x - 1, y, hts[y][x]) and low(x + 1, y, hts[y][x])))]
                + [(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
-               + [(c, 'two levels touching') for c in contacts(hts, paved)]
+               + [(c, 'two levels touching') for c in contacts(hts, paved, ground)]
                + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
         if bad:
             raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
@@ -564,7 +564,7 @@ def check_map(map_path, levels_path, layers=None):
     want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
-    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x])
+    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground)
 
 
 def check_maps(root):
