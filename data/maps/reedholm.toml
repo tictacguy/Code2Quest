@@ -340,7 +340,7 @@ when = ["!time:dusk"]
 scene = "reedholm_stranded"
 repeat = true
 
-# --- The lake's levels (patch sets, written by the generator) --------------------------------
+# --- The lake's levels (patch sets, laid out with the grid; edited by hand) ------------------
 
 # One mark down (A or C alone, or all three): a strip of shore comes out, the tip of the
 # old quay's plaque shows, and the water stands at the second mark on the post.
