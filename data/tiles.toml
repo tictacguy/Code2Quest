@@ -2926,6 +2926,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_earth_e"
@@ -2937,6 +2938,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_earth_nw"
@@ -2948,6 +2950,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_earth_ne"
@@ -2959,6 +2962,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_earth_in_nw"
@@ -2992,6 +2996,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_earth_in_se"
@@ -3003,6 +3008,7 @@ color = "soil-1"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_earth_s"
@@ -3101,6 +3107,101 @@ glyph = "#"
 color = "soil-1"
 layer = "ground"
 
+# The second row of a face two rows high, under a drop of two levels or more (earth).
+[[tile]]
+id = "scarp_earth_s_low"
+sprite = "scarp_earth_s_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_low_in_w"
+sprite = "scarp_earth_s_low_in_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_low_in_e"
+sprite = "scarp_earth_s_low_in_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "soil-1"
+layer = "ground"
+
+[[tile]]
+id = "scarp_earth_s_low_w"
+sprite = "scarp_earth_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_s_low_w_sand"
+sprite = "scarp_earth_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "sand"
+
+[[tile]]
+id = "scarp_earth_s_low_w_water"
+sprite = "scarp_earth_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "water"
+
+[[tile]]
+id = "scarp_earth_s_low_e"
+sprite = "scarp_earth_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_earth_s_low_e_sand"
+sprite = "scarp_earth_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "sand"
+
+[[tile]]
+id = "scarp_earth_s_low_e_water"
+sprite = "scarp_earth_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "soil-1"
+layer = "object"
+shadow = false
+ground = "water"
+
+
 [[tile]]
 id = "scarp_earth_stairs"
 sprite = "scarp_earth_stairs"
@@ -3149,6 +3250,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_rock_e"
@@ -3160,6 +3262,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_rock_nw"
@@ -3171,6 +3274,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_rock_ne"
@@ -3182,6 +3286,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_rock_in_nw"
@@ -3215,6 +3320,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "w"
 
 [[tile]]
 id = "scarp_rock_in_se"
@@ -3226,6 +3332,7 @@ color = "stone-2"
 layer = "object"
 shadow = false
 ground = "grass"
+inset = "e"
 
 [[tile]]
 id = "scarp_rock_s"
@@ -3323,6 +3430,101 @@ encounter = 0
 glyph = "#"
 color = "stone-2"
 layer = "ground"
+
+# The second row of a face two rows high, under a drop of two levels or more (rock).
+[[tile]]
+id = "scarp_rock_s_low"
+sprite = "scarp_rock_s_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_low_in_w"
+sprite = "scarp_rock_s_low_in_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_low_in_e"
+sprite = "scarp_rock_s_low_in_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "scarp_rock_s_low_w"
+sprite = "scarp_rock_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_s_low_w_sand"
+sprite = "scarp_rock_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "sand"
+
+[[tile]]
+id = "scarp_rock_s_low_w_water"
+sprite = "scarp_rock_s_low_w"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "water"
+
+[[tile]]
+id = "scarp_rock_s_low_e"
+sprite = "scarp_rock_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "grass"
+
+[[tile]]
+id = "scarp_rock_s_low_e_sand"
+sprite = "scarp_rock_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "sand"
+
+[[tile]]
+id = "scarp_rock_s_low_e_water"
+sprite = "scarp_rock_s_low_e"
+walk = false
+encounter = 0
+glyph = "|"
+color = "stone-2"
+layer = "object"
+shadow = false
+ground = "water"
+
 
 [[tile]]
 id = "scarp_rock_stairs"
