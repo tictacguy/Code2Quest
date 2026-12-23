@@ -14,11 +14,14 @@
 
 use crate::content::{Anim, Autotile, Bank, Content, Inset, Layer, MapKind, TileDef};
 use crate::field::Field;
+use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
 use std::cell::{Cell, OnceCell};
 
 pub const TILE: i32 = 16;
+/// A quarter of a cell: the ground is painted in squares this wide.
+const HALF: i32 = TILE / 2;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).
@@ -235,6 +238,109 @@ enum Show {
     Shore(f32),
 }
 
+/// What a pixel near a corner of the cells shows, as far as it holds whatever the time: the
+/// same at every frame, by day and by night. The colours, the frames of the textures and
+/// the foam coming and going are the moment's (see `Painter::tint`).
+#[derive(Clone, Copy)]
+enum Seen {
+    /// That ground's texture.
+    Ground(u8),
+    /// That ground's rim.
+    Rim(u8),
+    /// A stone of a bank, in one of its four tones, dark to light (0 the joint).
+    Stone(u8),
+    /// The lowest ground, this many pixels from where the others end.
+    Shore(f32),
+}
+
+impl Seen {
+    /// The look as one byte, and the distance of a shore (else 0).
+    fn pack(self) -> (u8, f32) {
+        match self {
+            Seen::Ground(k) => (k, 0.0),
+            Seen::Rim(k) => (4 + k, 0.0),
+            Seen::Stone(t) => (8 + t, 0.0),
+            Seen::Shore(gap) => (12, gap),
+        }
+    }
+
+    fn unpack(code: u8, gap: f32) -> Seen {
+        match code {
+            0..4 => Seen::Ground(code),
+            4..8 => Seen::Rim(code - 4),
+            8..12 => Seen::Stone(code - 8),
+            _ => Seen::Shore(gap),
+        }
+    }
+}
+
+/// The ground of one map worked out once, a quarter of a cell at a time as it comes into
+/// view, for `Painter::paint_ground_with`: which quarters are one texture, and what each
+/// pixel of the others shows (`Seen`). The colours are not kept: they follow the time of day,
+/// the frames of the textures and the foam the clock. It holds while the field's tiles stay
+/// the same (`Field::generation`): a new map, or a patch laid or lifted, starts it afresh.
+#[derive(Default)]
+pub struct GroundCache {
+    generation: u64,
+    /// Quarters across the map, and down.
+    size: (i32, i32),
+    quarters: Vec<Quarter>,
+    /// The quarters at a border, by `Quarter::Mixed`.
+    mixed: Vec<Mixed>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Quarter {
+    /// Not in view since the tiles last changed.
+    Unknown,
+    /// Worked out at every frame: an inset strip runs through it, or its ground does not
+    /// blend and is not a texture (see `Painter::paint_ground`).
+    Live,
+    /// All that ground tile's texture.
+    Plain(usize),
+    /// At a border: the index of its looks.
+    Mixed(usize),
+}
+
+/// A quarter at a border: the grounds round its corner and the look of each of its pixels,
+/// row by row, with the distance for those on a shore.
+struct Mixed {
+    grounds: [(usize, u8); 4],
+    n: usize,
+    looks: [u8; 64],
+    gaps: Option<Box<[f32; 64]>>,
+}
+
+impl GroundCache {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Forget everything when the field's tiles are not those last worked out.
+    fn follow(&mut self, field: &Field) {
+        let size = (field.width * 2, field.height * 2);
+        if self.generation != field.generation || self.size != size || self.quarters.is_empty() {
+            self.generation = field.generation;
+            self.size = size;
+            self.quarters.clear();
+            self.quarters
+                .resize((size.0 * size.1).max(0) as usize, Quarter::Unknown);
+            self.mixed.clear();
+        }
+    }
+
+    /// Where quarter (`qx`, `qy`) is kept, if it lies on the map.
+    fn slot(&self, qx: i32, qy: i32) -> Option<usize> {
+        ((0..self.size.0).contains(&qx) && (0..self.size.1).contains(&qy))
+            .then(|| (qy * self.size.0 + qx) as usize)
+    }
+
+    /// How many quarters at a border it keeps.
+    pub fn borders(&self) -> usize {
+        self.mixed.len()
+    }
+}
+
 /// What the renderer needs to know about each tile kind, looked up once per frame.
 struct Kind<'a> {
     def: &'a TileDef,
@@ -293,7 +399,9 @@ impl<'a> Painter<'a> {
         lit: &'a Palette,
     ) -> Self {
         let mut names: Vec<String> = Vec::new();
-        let ink = palette.by_name("line-ink");
+        // An outline is told by the base colours, the same at any hour.
+        let base = &art.palette;
+        let ink = base.by_name("line-ink");
         let kinds = content
             .tiles
             .iter()
@@ -310,13 +418,17 @@ impl<'a> Painter<'a> {
                     .edge
                     .and_then(|k| palette.index(k))
                     .map(|i| palette.colors[i as usize]);
+                let base_edge = def
+                    .edge
+                    .and_then(|k| base.index(k))
+                    .map(|i| base.colors[i as usize]);
                 Kind {
                     def,
                     sprite: art.sprite(&def.sprite),
                     anim: content.anims.get(&def.sprite),
                     terrain,
                     edge,
-                    outline: edge.is_some() && edge == ink,
+                    outline: base_edge.is_some() && base_edge == ink,
                 }
             })
             .collect();
@@ -765,28 +877,45 @@ impl<'a> Painter<'a> {
     /// The colour of the world pixel (`wx`, `wy`) near corner `c`, with `texel(k)` the colour
     /// of ground `k`'s texture there. Foam laps where water meets other ground.
     fn colour(&self, c: &Corner, wx: i32, wy: i32, texel: impl Fn(usize) -> Rgb) -> Rgb {
+        self.tint(c, self.look(c, wx, wy), wx, wy, texel)
+    }
+
+    /// What the world pixel (`wx`, `wy`) near corner `c` shows, whatever the time.
+    fn look(&self, c: &Corner, wx: i32, wy: i32) -> Seen {
         match self.show(c, wx, wy) {
-            Show::Ground(k) => texel(k),
-            Show::Rim(k) => self.kind(c.grounds[k].0).edge.unwrap_or(INK),
-            Show::Bank(Bank::Stone, vx, vy, h) => {
-                let stones = c.stones.get_or_init(|| {
-                    ["stone-2", "stone-3", "stone-4", "stone-5"].map(|s| self.palette.named(s))
-                });
-                let Some(h) = h else {
-                    return stones[0]; // the joint
-                };
+            Show::Ground(k) => Seen::Ground(k as u8),
+            Show::Rim(k) => Seen::Rim(k as u8),
+            // The joint.
+            Show::Bank(Bank::Stone, _, _, None) => Seen::Stone(0),
+            Show::Bank(Bank::Stone, vx, vy, Some(h)) => {
                 // Lit from the top left: light on that side of each stone, dark on the other.
-                let base = 1 + usize::from(h % 3 == 0);
+                let base = 1 + u8::from(h % 3 == 0);
                 let lit = vx + vy;
-                stones[if lit < -0.7 {
+                Seen::Stone(if lit < -0.7 {
                     base + 1
                 } else if lit > 0.6 {
                     base - 1
                 } else {
                     base
-                }]
+                })
             }
-            Show::Shore(gap) => {
+            Show::Shore(gap) => Seen::Shore(gap),
+        }
+    }
+
+    /// The colour of `look` at the world pixel (`wx`, `wy`) near corner `c` at this moment,
+    /// with `texel(k)` the colour of ground `k`'s texture there.
+    fn tint(&self, c: &Corner, look: Seen, wx: i32, wy: i32, texel: impl Fn(usize) -> Rgb) -> Rgb {
+        match look {
+            Seen::Ground(k) => texel(k as usize),
+            Seen::Rim(k) => self.kind(c.grounds[k as usize].0).edge.unwrap_or(INK),
+            Seen::Stone(t) => {
+                let stones = c.stones.get_or_init(|| {
+                    ["stone-2", "stone-3", "stone-4", "stone-5"].map(|s| self.palette.named(s))
+                });
+                stones[t as usize]
+            }
+            Seen::Shore(gap) => {
                 let low = c.n - 1;
                 let col = texel(low);
                 if !self.kind(c.grounds[low].0).def.water {
@@ -813,63 +942,226 @@ impl<'a> Painter<'a> {
     /// tile's own texture, and its frame is picked once and copied. Only quarters at a border
     /// between terrains go pixel by pixel. The picture is the same as `ground_px` everywhere.
     pub fn paint_ground(&self, c: &mut Canvas, cam_x: i32, cam_y: i32) {
-        const HALF: i32 = TILE / 2;
+        self.paint_quarters(c, (cam_x, cam_y), None);
+    }
+
+    /// The same picture as `paint_ground`, with what does not change from frame to frame
+    /// kept in `cache`, worked out the first time each quarter comes into view.
+    pub fn paint_ground_with(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        cache: &mut GroundCache,
+    ) {
+        cache.follow(self.field);
+        self.paint_quarters(c, (cam_x, cam_y), Some(cache));
+    }
+
+    fn paint_quarters(
+        &self,
+        c: &mut Canvas,
+        (cam_x, cam_y): (i32, i32),
+        mut cache: Option<&mut GroundCache>,
+    ) {
         let (w, h) = (c.width as i32, c.height as i32);
         let (qx0, qy0) = (cam_x.div_euclid(HALF), cam_y.div_euclid(HALF));
         let (qx1, qy1) = (
             (cam_x + w - 1).div_euclid(HALF),
             (cam_y + h - 1).div_euclid(HALF),
         );
+        let cam = (cam_x, cam_y);
         for qy in qy0..=qy1 {
             let y0 = (qy * HALF - cam_y).max(0);
             let y1 = (qy * HALF + HALF - cam_y).min(h);
-            let ty = qy.div_euclid(2);
-            // The row of tile centres above this quarter's pixels.
-            let cy = ty - 1 + qy.rem_euclid(2);
             for qx in qx0..=qx1 {
                 let x0 = (qx * HALF - cam_x).max(0);
                 let x1 = (qx * HALF + HALF - cam_x).min(w);
-                let tx = qx.div_euclid(2);
-                let cx = tx - 1 + qx.rem_euclid(2);
-                let at = (qx * HALF, qy * HALF);
-                match self.plain_quarter(tx, ty, cx, cy, at) {
-                    Some((idx, sp)) => {
-                        let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
-                        let (sw, sh) = (sp.width as i32, sp.height as i32);
-                        for y in y0..y1 {
-                            let row = (y + cam_y).rem_euclid(sh) * sw;
-                            for x in x0..x1 {
-                                let i = (row + (x + cam_x).rem_euclid(sw)) as usize;
-                                let col = f.pixels[i]
-                                    .map(|i| self.palette.colors[i as usize])
-                                    .unwrap_or(INK);
-                                c.set(x, y, col);
-                            }
+                let (q, rows) = ((qx, qy), (x0, x1, y0, y1));
+                let Some((k, i)) = cache
+                    .as_deref_mut()
+                    .and_then(|k| k.slot(qx, qy).map(|i| (k, i)))
+                else {
+                    self.paint_quarter(c, q, rows, cam);
+                    continue;
+                };
+                if k.quarters[i] == Quarter::Unknown {
+                    k.quarters[i] = self.work_out(q, &mut k.mixed);
+                }
+                let t = (qx.div_euclid(2), qy.div_euclid(2));
+                match k.quarters[i] {
+                    Quarter::Plain(idx) => {
+                        if let Some(sp) = self.kind(idx).sprite {
+                            self.paint_plain(c, idx, sp, t, rows, cam);
                         }
                     }
-                    None => {
-                        // A strip of an inset splits the quarter in two.
-                        let split = match self.inset(tx, ty) {
-                            1 => tx * TILE + TILE - INSET - cam_x,
-                            -1 => tx * TILE + INSET - cam_x,
-                            _ => x0,
-                        }
-                        .clamp(x0, x1);
-                        let cam = (cam_x, cam_y);
-                        let (t, cell) = ((tx, ty), (cx, cy));
-                        let painted = [(x0, split), (split, x1)].into_iter().all(|(a, b)| {
-                            a == b || self.paint_mixed_quarter(c, t, cell, (a, b, y0, y1), cam)
-                        });
-                        if !painted {
-                            for y in y0..y1 {
-                                for x in x0..x1 {
-                                    c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
-                                }
-                            }
-                        }
-                    }
+                    Quarter::Mixed(m) => self.paint_kept(c, &k.mixed[m], q, rows, cam),
+                    _ => self.paint_quarter(c, q, rows, cam),
                 }
             }
+        }
+    }
+
+    /// Quarter `q` (in quarters of a cell, across and down the world) worked out pixel by
+    /// pixel, on the canvas pixels `x0..x1` by `y0..y1`.
+    fn paint_quarter(
+        &self,
+        c: &mut Canvas,
+        (qx, qy): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) {
+        let (tx, ty) = (qx.div_euclid(2), qy.div_euclid(2));
+        // The corner of the cells nearest its pixels.
+        let (cx, cy) = (tx - 1 + qx.rem_euclid(2), ty - 1 + qy.rem_euclid(2));
+        let cam = (cam_x, cam_y);
+        if let Some((idx, sp)) = self.plain_quarter(tx, ty, cx, cy, (qx * HALF, qy * HALF)) {
+            self.paint_plain(c, idx, sp, (tx, ty), (x0, x1, y0, y1), cam);
+            return;
+        }
+        // A strip of an inset splits the quarter in two.
+        let split = match self.inset(tx, ty) {
+            1 => tx * TILE + TILE - INSET - cam_x,
+            -1 => tx * TILE + INSET - cam_x,
+            _ => x0,
+        }
+        .clamp(x0, x1);
+        let (t, cell) = ((tx, ty), (cx, cy));
+        let painted = [(x0, split), (split, x1)]
+            .into_iter()
+            .all(|(a, b)| a == b || self.paint_mixed_quarter(c, t, cell, (a, b, y0, y1), cam));
+        if !painted {
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
+                }
+            }
+        }
+    }
+
+    /// Ground tile `idx`'s texture `sp`, as it stands on cell `t`, on the canvas pixels
+    /// `x0..x1` by `y0..y1`.
+    fn paint_plain(
+        &self,
+        c: &mut Canvas,
+        idx: usize,
+        sp: &Sprite,
+        (tx, ty): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) {
+        let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
+        let (sw, sh) = (sp.width as i32, sp.height as i32);
+        for y in y0..y1 {
+            let row = (y + cam_y).rem_euclid(sh) * sw;
+            for x in x0..x1 {
+                let i = (row + (x + cam_x).rem_euclid(sw)) as usize;
+                let col = f.pixels[i]
+                    .map(|i| self.palette.colors[i as usize])
+                    .unwrap_or(INK);
+                c.set(x, y, col);
+            }
+        }
+    }
+
+    /// What quarter `q` is, whatever the time: all one texture, or one to work out at every
+    /// frame (`Quarter::Live`); or, at a border, the look of each of its pixels, added to
+    /// `mixed`.
+    fn work_out(&self, (qx, qy): (i32, i32), mixed: &mut Vec<Mixed>) -> Quarter {
+        let (tx, ty) = (qx.div_euclid(2), qy.div_euclid(2));
+        let (cx, cy) = (tx - 1 + qx.rem_euclid(2), ty - 1 + qy.rem_euclid(2));
+        let at = (qx * HALF, qy * HALF);
+        if let Some((idx, _)) = self.plain_quarter(tx, ty, cx, cy, at) {
+            return Quarter::Plain(idx);
+        }
+        if self.strip(at.0, at.1) != 0 || self.strip(at.0 + HALF - 1, at.1) != 0 {
+            return Quarter::Live;
+        }
+        let Some(own) = self.ground(tx, ty).filter(|&o| self.kind(o).def.blend) else {
+            return Quarter::Live;
+        };
+        let corner = self.corner(own, cx, cy, at);
+        let mut looks = [0u8; 64];
+        let mut gaps: Option<Box<[f32; 64]>> = None;
+        for (i, look) in looks.iter_mut().enumerate() {
+            let (wx, wy) = (at.0 + i as i32 % HALF, at.1 + i as i32 / HALF);
+            let seen = if corner.n == 1 {
+                Seen::Ground(0)
+            } else {
+                self.look(&corner, wx, wy)
+            };
+            let (code, gap) = seen.pack();
+            *look = code;
+            if let Seen::Shore(_) = seen {
+                gaps.get_or_insert_with(|| Box::new([0.0; 64]))[i] = gap;
+            }
+        }
+        mixed.push(Mixed {
+            grounds: corner.grounds,
+            n: corner.n,
+            looks,
+            gaps,
+        });
+        Quarter::Mixed(mixed.len() - 1)
+    }
+
+    /// Quarter `q` at a border from its kept looks, in the colours and frames of the moment,
+    /// on the canvas pixels `x0..x1` by `y0..y1`.
+    fn paint_kept(
+        &self,
+        c: &mut Canvas,
+        m: &Mixed,
+        (qx, qy): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) {
+        let corner = Corner {
+            x: 0,
+            y: 0,
+            grounds: m.grounds,
+            n: m.n,
+            stones: OnceCell::new(),
+            foam: OnceCell::new(),
+            lattice: OnceCell::new(),
+        };
+        let textures = self.textures(&corner, qx.div_euclid(2), qy.div_euclid(2));
+        let (ox, oy) = (qx * HALF, qy * HALF);
+        for y in y0..y1 {
+            let wy = y + cam_y;
+            for x in x0..x1 {
+                let wx = x + cam_x;
+                let i = ((wy - oy) * HALF + wx - ox) as usize;
+                let gap = m.gaps.as_ref().map_or(0.0, |g| g[i]);
+                let seen = Seen::unpack(m.looks[i], gap);
+                let col = self.tint(&corner, seen, wx, wy, |k| self.sample(textures[k], wx, wy));
+                c.set(x, y, col);
+            }
+        }
+    }
+
+    /// The frame of the texture of each ground round corner `c` for cell (`tx`, `ty`), now.
+    fn textures(&self, c: &Corner, tx: i32, ty: i32) -> [Option<(&'a Sprite, &'a Frame)>; 4] {
+        let mut out = [None; 4];
+        for (t, &(idx, _)) in out.iter_mut().zip(&c.grounds[..c.n]) {
+            let kind = self.kind(idx);
+            *t = kind
+                .sprite
+                .map(|sp| (sp, self.frame_of(sp, kind.anim, tx, ty)));
+        }
+        out
+    }
+
+    /// The colour of texture `t` at the world pixel (`wx`, `wy`).
+    fn sample(&self, t: Option<(&Sprite, &Frame)>, wx: i32, wy: i32) -> Rgb {
+        match t {
+            Some((sp, f)) => {
+                let x = wx.rem_euclid(sp.width as i32) as usize;
+                let y = wy.rem_euclid(sp.height as i32) as usize;
+                f.pixels[y * sp.width + x]
+                    .map(|i| self.palette.colors[i as usize])
+                    .unwrap_or(INK)
+            }
+            None => INK,
         }
     }
 
@@ -897,23 +1189,8 @@ impl<'a> Painter<'a> {
         }
         let corner = self.corner(own, cx, cy, at);
         let shade = self.strip(at.0, at.1) == 1;
-        let mut looks = [None; 4];
-        for (look, &(idx, _)) in looks.iter_mut().zip(&corner.grounds[..corner.n]) {
-            let kind = self.kind(idx);
-            *look = kind
-                .sprite
-                .map(|sp| (sp, self.frame_of(sp, kind.anim, tx, ty)));
-        }
-        let texel = |k: usize, wx: i32, wy: i32| match looks[k] {
-            Some((sp, f)) => {
-                let x = wx.rem_euclid(sp.width as i32) as usize;
-                let y = wy.rem_euclid(sp.height as i32) as usize;
-                f.pixels[y * sp.width + x]
-                    .map(|i| self.palette.colors[i as usize])
-                    .unwrap_or(INK)
-            }
-            None => INK,
-        };
+        let textures = self.textures(&corner, tx, ty);
+        let texel = |k: usize, wx: i32, wy: i32| self.sample(textures[k], wx, wy);
         for y in y0..y1 {
             let wy = y + cam_y;
             for x in x0..x1 {

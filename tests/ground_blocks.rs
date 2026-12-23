@@ -636,5 +636,26 @@ fn time_the_ground() {
             f.width * 16,
             f.height * 16
         );
+        // The same screen with the ground kept from frame to frame: the first paint works it
+        // out, the next ones use it.
+        let mut cache = mapdraw::GroundCache::new();
+        let mut kept = |frame: u64| {
+            let t = Instant::now();
+            let mut p = mapdraw::Painter::new_at(art, content, &f, frame, &look);
+            p.prepare(
+                cam_x.div_euclid(16),
+                cam_y.div_euclid(16),
+                (cam_x + w).div_euclid(16),
+                (cam_y + h).div_euclid(16),
+            );
+            let mut c = Canvas::new(w as usize, h as usize, code2quest::ui::INK);
+            p.paint_ground_with(&mut c, cam_x, cam_y, &mut cache);
+            t.elapsed().as_secs_f64() * 1000.0
+        };
+        let first = kept(0);
+        let runs = median((1..=31).map(&mut kept).collect());
+        println!(
+            "{id}_kept screen {w}x{h}: first {first:.2} ms, median {runs:.2} ms; whole map 0x0: median 0.0 ms"
+        );
     }
 }
