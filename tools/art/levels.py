@@ -13,10 +13,10 @@ ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', .
           shades: scarp_shade under a face on grass, scarp_shade_sand on sand, scarp_surf on
           water, nothing on a path or anything else. Grass everywhere if left out.
 stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
-check     refuse (LevelsError) heights that break a rule no piece can draw well: two levels
-          that touch, a checkerboard, a tooth of 1 cell, a stair of steps 1 cell long (rules 2-5
-          of problems(), which have no exceptions). check_map() places with check=False and
-          reports them as problems.
+check     refuse (LevelsError) heights that break a rule no piece can draw well: a level one
+          cell wide or deep (it has a side or a face on one side only), a stair of steps 1 cell
+          long, a tooth of 1 cell, two levels that touch, a checkerboard (rules 1-5 of
+          problems()). check_map() places with check=False and reports them as problems.
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
@@ -71,7 +71,11 @@ def place(heights, skin, ground=None, stairs=None, check=True):
     if check:
         paved = lambda x, y: skin(x, y) == 'stone'
         natural = lambda a, b, c1, c2: not (paved(*c1) or paved(*c2))
-        bad = ([(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
+        low = lambda x, y, c: hts[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)] < c
+        bad = ([((x, y), 'a level one cell wide or deep') for y in range(H) for x in range(W)    # rule 1
+                if hts[y][x] > 0 and ((low(x, y - 1, hts[y][x]) and low(x, y + 1, hts[y][x]))
+                                      or (low(x - 1, y, hts[y][x]) and low(x + 1, y, hts[y][x])))]
+               + [(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
                + [(c, 'two levels touching') for c in contacts(hts, paved)]
                + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
@@ -630,6 +634,11 @@ if __name__ == '__main__':
     except LevelsError as e:
         assert 'a stair of steps of 1 cell' in str(e), e
     assert place(cut1, skin=earth, check=False)[(2, 1)] == 'scarp_earth_nw'   # unless asked not to check
+    try:                                                                    # a level one cell wide: refused,
+        place(['00000', '00100', '00100', '00100', '00000', '00000'], skin=earth)   # it has no east side
+        raise AssertionError('a level one cell wide placed')
+    except LevelsError as e:
+        assert 'a level one cell wide or deep' in str(e), e
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
         defs = {t['id']: t for t in tomllib.load(fh)['tile']}
