@@ -234,10 +234,12 @@ fn in_the_way(art: &Art, c: &Content, map: &str) -> Vec<Found> {
         if d.layer == Layer::Ground {
             continue;
         }
+        // A door that leads nowhere is laid shut: still a door, standing where one stands.
+        let shut = c.shut.values().any(|&s| s == t);
         // Something that stops the party, drawn on the ground of a way, or with a way on two
         // opposite sides of it, cutting it. A cell of a building's foot draws nothing of its
         // own, so only the second can be said of it.
-        if !d.walk {
+        if !d.walk && !shut {
             let seen = art
                 .sprites
                 .get(&d.sprite)
@@ -279,7 +281,7 @@ fn in_the_way(art: &Art, c: &Content, map: &str) -> Vec<Found> {
             }
         }
         // A door: a cell to stand on before it, and a way a few steps on.
-        if !(d.tall && d.walk && has_ways) {
+        if !(d.tall && (d.walk || shut) && has_ways) {
             continue;
         }
         let front = (x, y + 1);
