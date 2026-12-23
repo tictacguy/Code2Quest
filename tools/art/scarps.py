@@ -9,7 +9,7 @@ face is in shade.
 
 The pieces are named scarp_<skin>_<piece>, in three skins: `earth`, a bank of soil under the
 grass, streaked and rooted, a stone bedded in it here and there, for meadows and hills; `rock`,
-a cliff of broad facets split by cracks, for headlands and sea cliffs; `stone`, a dressed wall
+a cliff in broad ledges running from cell to cell, for headlands and sea cliffs; `stone`, a dressed wall
 with no turf, for a paved level (a square). Stone has only the face.
 
 On the level's own cells (objects over the level's grass; the side strips block):
@@ -48,7 +48,7 @@ picked by place and a long edge never repeats. Standard library only."""
 
 import math
 
-from common import bayer, grid, sprite_text
+from common import PNoise, bayer, grid, ramp_pick, sprite_text
 
 OUT = 'assets/sprites/tiles/scarps.sprite'
 WHOLE_FILES = True
@@ -479,53 +479,65 @@ def bank(g, seed, x0, x1, top, low):
                 g[py + dy][px + dx] = k if k != 'i' else 'u'
 
 
-def shards(seed, low):
-    """The rock's facets in a cell: 3 or 4 points, one in each part of the cell's width, at
-    different heights; a pixel belongs to the nearest (the distance stretched across, so the
-    facets lie wide)."""
-    n = 2 + int(speck(seed, 5, 120) > 0.4)
-    return [((i + 0.25 + speck(i, seed, 121) * 0.5) * 16 / n, (4 if low else 7) + speck(i, seed, 122) * 4) for i in range(n)]
+def ledges(seed, low):
+    """The rock's ledges across a cell: each a row it stands at on the cell's sides, the same in
+    every frame so a ledge runs on from cell to cell, wandering up and down 1 to 2 rows between
+    them by its own amount, a different one in each frame."""
+    rows = (5, 11) if not low else (3, 9)
+    return [(r, (speck(i, seed, 140) * 2 - 1) * 2.2, (speck(i, seed, 141) * 2 - 1) * 1.2) for i, r in enumerate(rows)]
 
 
 def cliff(g, seed, x0, x1, top, low):
-    """Rock: a cliff of a few broad facets split by dark cracks, each lit on its top left and in
-    shade toward its foot and its right, the edge under a crack catching the light; a crack on
-    the cell's west side so any frame meets any other. The grass's lip throws a dark line on the
-    rock under it, and the foot is dark."""
-    pts = shards(seed, low)
+    """Rock: a cliff in shade, in broad steps. Ledges run across it from cell to cell, each lit
+    on its lip and darker down to the next, the light falling on them unevenly (the way the
+    title's rocks take it); under a lip, in places, the dark of its overhang. A crack runs down
+    part of the way, its right edge catching the light; a chip stands out of the face here and
+    there with its shadow under it. Under the grass's lip a broken dark line; at the foot, the
+    dark rock."""
+    tex = PNoise(16, 4, 500 + seed)
+    rim = PNoise(16, 4, 499)                                          # the same in every frame
+    ls = ledges(seed, low)
 
-    def near(x, y):
-        d = sorted(((x - px) * 0.8) ** 2 + ((y - py) * 0.5) ** 2 for px, py in pts)
-        i = min(range(len(pts)), key=lambda k: ((x - pts[k][0]) * 0.8) ** 2 + ((y - pts[k][1]) * 0.5) ** 2)
-        return i, d[1] ** 0.5 - d[0] ** 0.5
+    def ledge_y(x, l):
+        r, a1, a2 = l
+        return r + a1 * math.sin(math.pi * x / 15) + a2 * math.sin(2 * math.pi * x / 15)
 
+    cx = 3 + int(speck(seed, 10, 142) * 10) if speck(seed, 11, 142) > 0.35 else None   # a crack
     for x in range(x0, x1 + 1):
         t = top(x)
+        w = math.sin(math.pi * x / 15)
+        n = (tex(x, 0) * w + rim(x, 0) * (1 - w))                     # how far this column stands out
+        ys = [round(ledge_y(x, l)) for l in ls]
         for y in range(t, FOOT):
             if g[y][x] != '.':
                 continue
-            i, gap = near(x, y)
-            if x == 0 or gap < 0.4:
-                g[y][x] = 'K'                                         # a crack between two facets
-                continue
-            px, py = pts[i]
-            v = (x - px) * 0.11 + (y - py) * 0.16
-            up = y > t and (g[y - 1][x] == 'K' or near(x, y - 1)[1] < 0.4)
-            k = '5' if up and v < 0.1 and speck(x, y, seed + 127) > 0.4 else '4' if up or v < -0.45 else \
-                '3' if v < 0.25 else '2'
-            if not low and y - t == 0:
-                k = '1'                                               # under the grass's lip
-            elif not low and y - t == 1 and k in '345':
-                k = DARKER[k]
+            above = [yy for yy in ys if yy <= y]
+            d = y - above[-1] if above else y - t + 3                 # rows under the lip above
+            v = 0.4 - d * 0.1 + (n - 0.5) * 0.55 + ((tex(x, y) * w + rim(x, y) * (1 - w)) - 0.5) * 0.15
+            k = ramp_pick(v, x, y, (-0.3, 0.02, 0.34), '1234', 0.02)
+            if d == 0 and above:
+                k = '4' if speck(x, y, seed + 143) > 0.25 else '3'    # the ledge's lip, lit
+            elif y + 1 in ys and speck(x, y, seed + 144) > 0.45:
+                k = '1' if speck(x, y, seed + 145) > 0.3 else 'K'     # the overhang's dark, in places
+            if cx is not None and ys[0] < y < ys[1]:
+                c = cx + int(speck(y // 2, seed, 146) * 2.4) - 1              # it wanders
+                if x == c:
+                    k = 'K' if y < ys[1] - 1 else '1'
+                elif x == c + 1:
+                    k = LIGHTER.get(k, k)
+            if not low and y == t:
+                k = '1' if speck(x, y, seed + 131) > 0.35 else '2'     # under the grass's lip
             elif y >= FOOT - 2:
-                k = DARKER.get(k, k)
-            if speck(x, y, seed + 124) > 0.95:
-                k = LIGHTER.get(k, k)
-            elif speck(x, y, seed + 125) > 0.92:
-                k = DARKER.get(k, k)
+                k = DARKER.get(k, k) if y == FOOT - 1 or bayer(x, y) < 0.5 else k
             g[y][x] = k
         if g[FOOT][x] == '.':
-            g[FOOT][x] = 'K' if speck(x, FOOT, seed + 126) > 0.4 else '1'
+            g[FOOT][x] = 'K' if speck(x, FOOT, seed + 126) > 0.7 else '1'
+    for j in range(int(speck(seed, 9, 132) > 0.4)):                    # a chip standing out of the face
+        px = x0 + 3 + int(speck(j, seed, 133) * max(1, x1 - x0 - 6))
+        py = top(px) + 3 + int(speck(j, seed, 134) * 7) if not low else 2 + int(speck(j, seed, 134) * 9)
+        if py + 1 < FOOT - 1 and all(g[py][px + e] in '1234' and g[py + 1][px + e] in '1234' for e in (0, 1, 2)):
+            g[py][px], g[py][px + 1] = '5', '4'
+            g[py + 1][px], g[py + 1][px + 1], g[py + 1][px + 2] = '1', '1', '2'
 
 
 def coping(g, x0, x1, seed):
