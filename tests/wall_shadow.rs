@@ -112,11 +112,7 @@ fn map(kind: &str, half: &[&str; 12]) -> String {
     )
 }
 
-fn load(
-    kind: &str,
-    extra_tiles: &str,
-    half: &[&str; 12],
-) -> Result<(Art, Content), Vec<String>> {
+fn load(kind: &str, extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<String>> {
     let tiles = format!(
         "{}{}{extra_tiles}",
         house_tile("test_house", 'H', "wall_shadow = true\n"),
