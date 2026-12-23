@@ -20,7 +20,9 @@ keeps its ground. The edges run on the sides of the cells and turn at right angl
   a face      a cell whose neighbour above is higher. In order: stairs where the map has them;
               s_in_w if the cell to the west is as high as the level above (the face meets that
               level's side), s_w if the cell above to the west is lower (the face's west end),
-              s_in_e and s_e the same to the east; else s. An end (s_w, s_e) shows the ground
+              s_in_e and s_e the same to the east; else s. Where the level above drops two or
+              more (not on stone), the face is two rows high: under it s_low, s_low_w, s_low_e,
+              s_low_in_w or s_low_in_e, as the face's own piece, and the shade under that. An end (s_w, s_e) shows the ground
               under its rounded corners: s_w_sand, s_w_water (and _e) where the cell it ends beside
               (west of s_w, east of s_e) is sand or water, else the plain piece, on grass.
   a level     a cell higher than 0 that is not a face, unless its skin is stone (a paved level has
@@ -96,6 +98,18 @@ def place(heights, skin, ground=None, stairs=None):
                 'in_nw' if h(x - 1, y - 1) < c else 'in_ne' if h(x + 1, y - 1) < c else None
             if p:
                 out[(x, y)] = f'scarp_{skin(x, y)}_{p}'
+    for i, (x, y) in enumerate(faces):                                # a drop of two or more: two rows
+        sk_ = skin(x, y - 1)
+        if sk_ == 'stone' or h(x, y - 1) - h(x, y) < 2 or y + 1 >= H or h(x, y + 1) != h(x, y) \
+                or (x, y + 1) in out:
+            continue
+        p = out[(x, y)].split('_', 2)[2].replace('_sand', '').replace('_water', '')
+        q = 's_low' + p[1:]
+        if q in ('s_low_w', 's_low_e'):
+            nx = x - 1 if q == 's_low_w' else x + 1
+            q += END_GROUND.get(base(nx, y + 1) if 0 <= nx < W else 'grass', '')
+        out[(x, y + 1)] = f'scarp_{sk_}_{q}'
+        faces[i] = (x, y + 1)
     for (x, y) in faces:                                              # the shade a face casts
         if y + 1 < H and (x, y + 1) not in out:
             t = {'grass': 'scarp_shade', 'sand': 'scarp_shade_sand', 'water': 'scarp_surf'}.get(base(x, y + 1))
@@ -485,6 +499,28 @@ if __name__ == '__main__':
             for g, suf in (('grass', ''), ('sand', '_sand'), ('water', '_water')):
                 t = defs[f'scarp_{sk_}_s_{side}{suf}']
                 assert t.get('ground') == g and t['sprite'] == f'scarp_{sk_}_s_{side}', t['id']
+    tall = place(['000000000', '022222220', '022222220', '022222220', '000000000', '000000000', '000000000'],
+                 skin=lambda x, y: 'rock', ground=[['water'] * 9 for _ in range(7)])
+    assert [tall[(x, 4)] for x in (1, 4, 7)] == ['scarp_rock_s_w_water', 'scarp_rock_s', 'scarp_rock_s_e_water']
+    assert [tall[(x, 5)] for x in (1, 4, 7)] == ['scarp_rock_s_low_w_water', 'scarp_rock_s_low', 'scarp_rock_s_low_e_water']
+    assert tall[(4, 6)] == 'scarp_surf' and (0, 5) not in tall            # the shade under the second row
+    one = place(['00000', '01110', '01110', '00000', '00000'], skin=lambda x, y: 'rock')
+    assert one[(2, 3)] == 'scarp_rock_s' and one[(2, 4)] == 'scarp_shade'   # a drop of one: one row, on rock too
+    for t in {v for v in tall.values()} | {'scarp_earth_s_low', 'scarp_earth_s_low_in_w', 'scarp_earth_s_low_e_sand'}:
+        assert t in defs, t
+    import scarps                                                           # a side stays in its half cell
+    for sk_ in ('earth', 'rock'):
+        for piece, side in (('n', 'n'), ('w', 'w'), ('e', 'e'), ('in_sw', 'w'), ('in_se', 'e'), ('nw', 'w'), ('ne', 'e')):
+            for k in range(3):
+                g = scarps.edge(sk_, piece, k, with_pebbles=False)
+                for y in range(16):
+                    for x in range(16):
+                        if g[y][x] == '.':
+                            continue
+                        d = y if side == 'n' else x if side == 'w' else 15 - x
+                        if piece in ('nw', 'ne'):                           # a corner: both its sides
+                            d = min(y, x if side == 'w' else 15 - x)
+                        assert d < 8, (sk_, piece, k, x, y)
     meet = place(['00000000', '01111110', '01111110', '01111110', '00001110', '00001110', '00000000'], skin=earth)
     assert [meet[(x, 4)] for x in range(1, 5)] == ['scarp_earth_s_w', 'scarp_earth_s', 'scarp_earth_s_in_e',
                                                    'scarp_earth_in_sw']    # a face meets the side of a level
