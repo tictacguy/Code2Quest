@@ -20,22 +20,22 @@ grid = '''
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&R&&&&&&&&&&&&&&&
 &&&&&&&&&&&&&&&&2..b.&&&&&&&&&&&&&&&&&2bb..&R....bb&&&&&&&&&
-&&&&&&&&&&&&&&&2......bbbb.,b.&&&&&&b....CBB6.......&&&&&&&&
-&&&&&&&&&&&&&&&...,...........b&&&&......R........,.b&&&&&&&
-&&&&&&&&&&&&&.b.......XXX...+...&&&..+..C6,...,......&&&&&&&
-&&&&&&&&&&&&b.......d.X0X..,...XXXXX.,..R............&&&&&&&
+&&&&&&&&&&&&&&&2......bbbb.,b.&&&&&&b......C6.......&&&&&&&&
+&&&&&&&&&&&&&&&...,...........b&&&&.......C6......,.b&&&&&&&
+&&&&&&&&&&&&&.b.......XXX...+...&&&..+...C6...,......&&&&&&&
+&&&&&&&&&&&&b.......d.X0X..,...XXXXX.,..C6...........&&&&&&&
 &&&&&&&&&b&&.....,,....=.......XX;XX..+.R............b&&&&&&
 &&&&&&&&&.b..XXXXXXX...=...XXX...=.....,R..XXXXXXXXXXX.&&&&&
 &&&>>{>&&....XXXXXXX+..=.+.X^X...=..+...R..XXXXXXXXXXX////b/
-&&>>>>>&,..,.XXX(XXX...=....=....=......R..XXXXXXXXXXX/../8/
-&&&>{>>>>>=========8==A=======...=......QAAXXXXXcXXXXX/..8JF
-&&&&&&&&..8.......8JFFQA.....::===....A.PFQA...,==..,../8JIE
-&&8&&&&&&8JFFFFFFFFIEEPFFFFFFLMFFFFFFFQAOEPFFFFFLMFFFFFFFIHS
-&8J9DDDDDDKEEEEEEEEHSSOEEEEEELMEEEEEEEPD7QOEEEEELMEEEEEEEH./
-DDG&SSSSSS=SSSSSSSS....SSSSSS::SSSSSSSOS.N7QASAS==5SSSSSS../
-SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
-&&&&&&,...=...........XXXXXXX::XXXXXXX,.....S.NDLMG......../
-&&&&&&,,..=.....,.....XXXWXXX::XXX?XXX....========.....,.../
+&&>>>>>&,..,.XXX(XXX...=....=....=......Λ..XXXXXXXXXXX/../g/
+&&&>{>>>>>====================...=......ΞΠ.XXXXXcXXXXX/..8JF
+&&&&&&&&..=...........g......::===....h.Φrm....,==..h../8JIE
+&&g&&&&&&.=..........8JFFFFFFLMFFFFFFFR.ΣpqFFFFFLMFFξζ.BδIHS
+&8J9DDDDDDKDDDDDDDDDDDGEEEEEELMEEEEEEEΨ..noEEEEELMEEλμFQPH./
+DDG&SSSSSS=SSSSSSSSSSS.SSSSSS::SSSSSSSΩβ..SSSS=S==5SηθEON../
+SS&&&.....=..,........XXXXXXX::XXXXXXXγvs.......=8J..SSS.../
+&&&&&&,...=...........XXXXXXX::XXXXXXX,tuDDDDDDDLMG......../
+&&&&&&,,..=.....,.....XXXWXXX::XXX?XXX..SS========.....,.../
 &&&&&&....=XXXXXXXXX.....=...::..,=..f...==,.............../
 &&&&&2....=XXXXXXXXX.....:.<.::.<.:.....==...............,,/
 &&&&&....,=XXXXXXXXX.....:...::...:....==.,........XXXXX.../
@@ -44,12 +44,12 @@ SS&&&.....=..,........XXXXXXX::XXXXXXX.....ND7QA=8J......../
 &&&&...====.!.......#::::::::::::::::::...XX|XX..=........./
 &&&&................#.:::::::YZ::::::::.,...======...UUUUUU/
 &&&2.....,......,...,,:::::::::::::::::======.<......V.T..V/
-&&&&..A,....,..XXXXX..::::::::::::e::::..............VT...V/
-DDDDD7QA.....A.XXgXX===:::::::::::::::...8.........A.V..T.V/
-SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
-&&&&...SSSSS.NDDKDDD7QA.8J9DDLMDD7QA8J9DDG.SSSSSSS.NDDDDDDDD
-&&&&&.,..4..4~S==SSS.NDDDG.SS::SS.NDDG.SS.XXXXXXXXX.SSSSSSSS
-&&&&&...4~~~~~~~...,..SSS....::....SS,....XXXXXXXXX......../
+&&&&h..,.g.h,..XXXXX..::::::::::::e::::..............VT...V/
+DDDDΘ`..ilD@xw.XXAXX===:::::::::::::::...g.........h.V..T.V/
+SSSSΓΔDDkjSyzvs.=====..1::::::::::::::..ilDDDDDDDDDΘ`UUUUUU/
+&&&&.SSSS....tuDKDDDDDDDDDDDDLMDDDDDDDDDkjSSSSSSSSSΓΔDDDDDDD
+&&&&&.,..4..4~S==SSSSSSSSSSSS::SSSSSSSSSS.XXXXXXXXX.SSSSSSSS
+&&&&&...4~~~~~~~...,.........::......,....XXXXXXXXX......../
 &&&&&..,~~~~~$$$%............::...........XXXX)XXXX......../
 &&&&&.4~~~~~~~~~4....,.......::.......=========............/
 &&&&4~~~~~~~~~~~~..,XXXXX....::...,,..=.......=............/
@@ -83,7 +83,6 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 "4" = "reeds"
 "5" = "scarp_earth_e"
 "6" = "scarp_earth_in_nw"
-"7" = "scarp_earth_in_se"
 "8" = "scarp_earth_in_se_rim"
 "9" = "scarp_earth_in_sw"
 ":" = "cobble"
@@ -92,8 +91,9 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 "=" = "path"
 ">" = "forest_floor"
 "?" = "forge"
-"A" = "scarp_earth_in_sw_rim"
-"B" = "scarp_earth_n"
+"@" = "scarp_earth_sw2hd_s_rim"
+"A" = "cottage_slate_b"
+"B" = "scarp_earth_se2dh_in_rim"
 "C" = "scarp_earth_nw"
 "D" = "scarp_earth_s"
 "E" = "scarp_earth_s_low"
@@ -105,10 +105,10 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 "K" = "scarp_earth_stairs"
 "L" = "scarp_earth_stairs_l"
 "M" = "scarp_earth_stairs_r"
-"N" = "scarp_earth_sw"
-"O" = "scarp_earth_sw_low"
-"P" = "scarp_earth_sw_mid"
-"Q" = "scarp_earth_sw_rim"
+"N" = "scarp_earth_se2dh_low_a"
+"O" = "scarp_earth_se2dh_low_b"
+"P" = "scarp_earth_se2dh_mid_a"
+"Q" = "scarp_earth_se2dh_mid_b"
 "R" = "scarp_earth_w"
 "S" = "scarp_shade"
 "T" = "sheep"
@@ -122,17 +122,56 @@ SSSSS.NDDDDD7QA.=====A.1:8::::::::A::8..8J9DDDDDDD7QAUUUUUU/
 "]" = "fence_v"
 "^" = "home_porch"
 "_" = "cottage_thatch"
+"`" = "scarp_earth_sw2hh_s_in_rim"
 "a" = "tavern"
 "b" = "tree"
 "c" = "warmwell"
 "d" = "washing"
 "e" = "well"
 "f" = "woodpile"
-"g" = "cottage_slate_b"
+"g" = "scarp_earth_in_se_lip"
+"h" = "scarp_earth_in_sw_lip"
+"i" = "scarp_earth_se2hh_s_in_rim"
+"j" = "scarp_earth_se2hh_s_low_a"
+"k" = "scarp_earth_se2hh_s_low_b"
+"l" = "scarp_earth_se2hh_s_rim"
+"m" = "scarp_earth_sw2dh_in_rim"
+"n" = "scarp_earth_sw2dh_low_a"
+"o" = "scarp_earth_sw2dh_low_b"
+"p" = "scarp_earth_sw2dh_mid_a"
+"q" = "scarp_earth_sw2dh_mid_b"
+"r" = "scarp_earth_sw2dh_rim"
+"s" = "scarp_earth_sw2dh_s_in_rim"
+"t" = "scarp_earth_sw2dh_s_low_a"
+"u" = "scarp_earth_sw2dh_s_low_b"
+"v" = "scarp_earth_sw2dh_s_rim"
+"w" = "scarp_earth_sw2hd_s_in_end"
+"x" = "scarp_earth_sw2hd_s_in_rim"
+"y" = "scarp_earth_sw2hd_s_low_a"
+"z" = "scarp_earth_sw2hd_s_low_b"
 "{" = "fern"
 "|" = "cottage_slate"
 "}" = "field"
 "~" = "pond"
+"Γ" = "scarp_earth_sw2hh_s_low_a"
+"Δ" = "scarp_earth_sw2hh_s_low_b"
+"Θ" = "scarp_earth_sw2hh_s_rim"
+"Λ" = "scarp_earth_swvvd_a"
+"Ξ" = "scarp_earth_swvvd_b"
+"Π" = "scarp_earth_swvvd_in_b"
+"Σ" = "scarp_earth_swvvd_low"
+"Φ" = "scarp_earth_swvvd_mid"
+"Ψ" = "scarp_earth_swvvd_s_a"
+"Ω" = "scarp_earth_swvvd_s_b"
+"β" = "scarp_earth_swvvd_s_in_b"
+"γ" = "scarp_earth_swvvd_s_low"
+"δ" = "scarp_earth_se2dh_rim"
+"ζ" = "scarp_earth_sw2hh_in_rim"
+"η" = "scarp_earth_sw2hh_low_a"
+"θ" = "scarp_earth_sw2hh_low_b"
+"λ" = "scarp_earth_sw2hh_mid_a"
+"μ" = "scarp_earth_sw2hh_mid_b"
+"ξ" = "scarp_earth_sw2hh_rim"
 
 [[warps]]
 at = [15, 22]
