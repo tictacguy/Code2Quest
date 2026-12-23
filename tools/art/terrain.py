@@ -116,18 +116,19 @@ def sand():
 
 # ---------- water: teal, broad soft swells, small waves that rise and fall ----------
 W = 128
+DEEP = 0.40                            # below this the noise makes deeper water
 
 
 def water():
     """128x128, the largest ground the engine takes, so a wide sea repeats only every eight
-    cells, and nothing in it stands out enough to show even that. The deeper water is a scatter
-    of short dark strokes, thick where a slow, bent noise runs low and gone where it runs high,
-    never a dither (a dither prints as a grid). On it small waves rise and fall where they are:
-    each is a dash, then a crest, then a dash again, its turn in the loop its own, so the sea
-    shimmers and nothing jumps. A crest now and then carries a glint."""
-    n = fbm(W, 43, ((32, .25), (16, .4), (8, .35)))
+    cells and no grid shows. The deeper water lies in broad patches: there short dark strokes
+    gather, thicker where a slow, bent noise runs lowest, and between them the sea is almost
+    clean. Never a dither: a dither prints as a grid. Over it many small waves rise and fall
+    where they are, each a dash, then a crest, then a dash again, its turn in the loop its own,
+    so the sea shimmers and nothing jumps. A crest now and then carries a glint."""
+    n = fbm(W, 43, ((32, .45), (16, .35), (8, .2)))
     wx, wy = fbm(W, 77, ((32, .6), (16, .4))), fbm(W, 79, ((32, .6), (16, .4)))
-    depth = lambda x, y: n(x + (wx(x, y) - 0.5) * 24, y + (wy(x, y) - 0.5) * 24)
+    depth = lambda x, y: n(x + (wx(x, y) - 0.5) * 28, y + (wy(x, y) - 0.5) * 28)
 
     def far(pts, x, y, dx, dy):
         return all(min(abs(x - a), W - abs(x - a)) > dx or min(abs(y - b), W - abs(y - b)) > dy
@@ -138,18 +139,19 @@ def water():
     strokes = []                       # deep water: short dark strokes, two or three pixels
     for _ in range(9000):
         x, y = r.randrange(W), r.randrange(W)
-        v = depth(x, y)
-        if r.random() > 0.2 + (0.5 - v) * 1.6 or not far(strokes, x, y, 7, 2):
+        thick = min(1.0, max(0.0, (DEEP - depth(x, y)) / 0.18))   # soft edges, no outline
+        if r.random() > 0.004 + 0.3 * thick or not far(strokes, x, y, 5, 2):
             continue
         strokes.append((x, y))
         for i in range(r.choice((2, 2, 3))):
             base[y][(x + i) % W] = 'a'
     rw = random.Random(17)
     waves = []                         # (x, y, phase, glint)
-    while len(waves) < 56:
+    while len(waves) < 140:
         x, y = rw.randrange(W), rw.randrange(W)
-        if far(waves, x, y, 8, 4) and far(strokes, x, y, 3, 2):
-            waves.append((x, y, rw.randrange(3), rw.random() < 0.3))
+        if far(waves, x, y, 6, 3) and far(strokes, x, y, 3, 2):
+            # the phases in equal thirds, so the sea is as bright in every frame
+            waves.append((x, y, len(waves) % 3, rw.random() < 0.3))
     # one wave's three looks, in turn: rising, the crest, falling back
     LOOK = [["..xx."], [".xxx.", "x...x"], [".xx.."]]
     frames = []
@@ -391,7 +393,7 @@ def sprites():
                               'where a river meets the sea, f0-f2: fresh and salt water mixed, a little foam')),
         (TERRAIN, sprite_text('sand', 128, 128, [('base', sand())], 'pale beach sand with wind ripples, 128x128, its variation all small')),
         (TERRAIN, sprite_text('water', W, W, water(),
-                              'teal sea, 128x128: soft deeper swells and small waves that rise and fall, 3-frame loop')),
+                              'teal sea, 128x128: soft deeper patches and many small waves that rise and fall, 3-frame loop')),
         (TERRAIN, sprite_text('swamp', 128, 128, swamp(),
                               'murky marsh water, f0-f2: dark pools of many sizes at random, 128x128 so no tile grid shows')),
         (TERRAIN, sprite_text('pond', P, P, pond(), 'still green pond water, mirrored crowns and slow glints, 3-frame loop')),
