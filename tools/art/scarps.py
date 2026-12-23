@@ -62,6 +62,7 @@ FOOT = 15        # the face's foot, the bottom row of its cell
 SIDE = 3         # how wide a side's line of stone shows, at the ends of a cell (2 to 4 inside)
 ROUND_N = 6      # how far an outer corner on the north is rounded off
 ROUND = 3        # the ends of a face, and the fill of an inner corner
+INSET = 0        # how far a side stands in from its cell's side (the lower ground's, past it)
 
 
 def speck(x, y, seed):
@@ -142,22 +143,24 @@ def edge(skin, piece, seed=0):
 
     for y in range(16):
         for x in range(16):
-            cx = x if piece in ('w', 'nw', 'in_nw', 'in_sw') else 15 - x    # as if on the west side
+            cx = (x if piece in ('w', 'nw', 'in_nw', 'in_sw') else 15 - x) - INSET   # as if on the west side
             hit = None
             if piece in ('n', 'nw', 'ne'):
                 hit = at('n', y, x)
             if piece in ('w', 'e', 'nw', 'ne'):
                 side = 'w' if piece in ('w', 'nw') else 'e'
-                if hit is None or cx < y:
+                if hit is None or cx < y - INSET:
                     hit = at(side, cx, y)
             if piece in ('nw', 'ne') and cx < ROUND_N and y < ROUND_N:  # the corner rounded off
                 r = math.hypot(ROUND_N - cx - 0.5, ROUND_N - y - 0.5)
-                if r > ROUND_N:
+                if r > ROUND_N or cx < 0:
                     continue                                          # outside: the lower ground
                 a = math.atan2(ROUND_N - y - 0.5, ROUND_N - cx - 0.5) / (math.pi / 2)   # 0 side .. 1 north
                 side = 'n' if a > 0.5 else ('w' if piece == 'nw' else 'e')
                 hit = (side, round(ROUND_N - r), round(SIDE * (1 - a)), max(0, round(SIDE * (1 - a)) - 1))
             if piece in ('in_nw', 'in_ne'):                           # the side above ends round the corner
+                if cx < 0:
+                    continue
                 r = math.hypot(cx + 0.5, y + 0.5)
                 a = math.atan2(y + 0.5, cx + 0.5) / (math.pi / 2)     # 0 along the north .. 1 down the side
                 if r < ROUND + 1:
@@ -166,7 +169,7 @@ def edge(skin, piece, seed=0):
                     hit = (side, max(0, round(r - (ROUND - w_ - 1))) if a <= 0.5 else round(r) - 1, w_, max(0, w_ - 1))
             if piece in ('in_sw', 'in_se'):                           # the side starts under a face's grass
                 side = 'w' if piece == 'in_sw' else 'e'
-                start = TOP + (0, 0, 1, 2, 3)[min(cx, 4)]
+                start = TOP + (0, 0, 1, 2, 3)[min(max(cx, 0), 4)]
                 if y >= start:
                     hit = at(side, cx, y)
                 elif y == start - 1 and cx < SIDE + 1:
@@ -335,7 +338,7 @@ def face_end(skin, side, seed=0):
     h = hang(seed)
     for y in range(16):
         for d in range(SIDE + 2):
-            x = d if side == 'w' else 15 - d
+            x = d + INSET if side == 'w' else 15 - d - INSET
             if skin != 'stone' and y < h(x):                          # the side, down to the stone
                 k = edge_px(skin, side, d, SIDE, SIDE, x, y)
                 if k:
