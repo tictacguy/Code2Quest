@@ -11,6 +11,30 @@ pub struct Canvas {
     pub pixels: Vec<Rgb>,
 }
 
+/// A 4x4 ordered dither: which pixels of a border take the next step up.
+const BAYER: [[f32; 4]; 4] = [
+    [0.0, 8.0, 2.0, 10.0],
+    [12.0, 4.0, 14.0, 6.0],
+    [3.0, 11.0, 1.0, 9.0],
+    [15.0, 7.0, 13.0, 5.0],
+];
+
+/// How a light in the dark fades: full out to this share of its radius, then down to nothing
+/// `LIGHT_FADE` pixels past the radius, in `LIGHT_STEPS` dithered steps.
+pub const LIGHT_FULL: f32 = 0.7;
+pub const LIGHT_FADE: f32 = 24.0;
+pub const LIGHT_STEPS: f32 = 8.0;
+/// How strongly a warm light tints what it lights, at its brightest.
+pub const WARM_TINT: f32 = 0.28;
+
+/// How bright a light is at distance `d` from it, before dithering: 1 out to `LIGHT_FULL` of
+/// the radius, then a smoothstep down to 0 at `LIGHT_FADE` past the radius.
+pub fn falloff(d: f32, radius: f32) -> f32 {
+    let (from, to) = (radius * LIGHT_FULL, radius + LIGHT_FADE);
+    let t = ((d - from) / (to - from)).clamp(0.0, 1.0);
+    1.0 - t * t * (3.0 - 2.0 * t)
+}
+
 /// A light source for `Canvas::lit`, in canvas pixels.
 #[derive(Clone, Copy, Debug)]
 pub struct Light {
@@ -159,35 +183,37 @@ impl Canvas {
         }
     }
 
-    /// Darken toward a colour everywhere except near lights. Light falls off in four steps
-    /// (no smooth gradients, to keep the pixel-art look); lights with a warm colour also tint
-    /// what they reach a little.
+    /// Darken toward a colour everywhere except near lights. Every light, the party's lantern
+    /// as much as a torch or a rune, fades softly in dithered steps (`falloff`, no smooth
+    /// gradient, to keep the pixel-art look); a warm light (`Light::warm`) also tints what it
+    /// reaches. The dark goes by the brightest light of all; the tint by the brightest warm
+    /// one, so it does not stop short where the lantern takes over.
     pub fn lit(&mut self, toward: Rgb, amount: f32, lights: &[Light]) {
         if amount <= 0.0 {
             return;
         }
         for y in 0..self.height {
             for x in 0..self.width {
+                let dither = (BAYER[y % 4][x % 4] + 0.5) / 16.0;
                 let mut best = 0.0f32;
                 let mut warm: Option<(Rgb, f32)> = None;
                 for l in lights {
                     let dx = x as f32 - l.x as f32;
                     let dy = y as f32 - l.y as f32;
                     let d = (dx * dx + dy * dy).sqrt();
-                    let b = if d <= l.radius {
-                        1.0
-                    } else {
-                        1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0
-                    };
-                    if b > best {
-                        best = b;
-                        warm = l.warm.map(|c| (c, b));
+                    let s = falloff(d, l.radius) * LIGHT_STEPS + dither;
+                    let b = s.floor().min(LIGHT_STEPS) / LIGHT_STEPS;
+                    best = best.max(b);
+                    if let Some(c) = l.warm
+                        && warm.is_none_or(|(_, w)| b > w)
+                    {
+                        warm = Some((c, b));
                     }
                 }
                 let i = y * self.width + x;
                 let mut p = self.pixels[i].lerp(toward, amount * (1.0 - best));
                 if let Some((c, b)) = warm {
-                    p = p.lerp(c, 0.2 * b);
+                    p = p.lerp(c, WARM_TINT * b * b);
                 }
                 self.pixels[i] = p;
             }
@@ -199,13 +225,6 @@ impl Canvas {
     /// `outer` at the rim to `inner` at the heart, with a dithered border between steps so
     /// there is no hard edge. Pools that overlap add up. It only lightens.
     pub fn glow(&mut self, lights: &[Light], inner: Rgb, outer: Rgb, strength: f32) {
-        // A 4x4 ordered dither: which pixels of a border take the next step up.
-        const BAYER: [[f32; 4]; 4] = [
-            [0.0, 8.0, 2.0, 10.0],
-            [12.0, 4.0, 14.0, 6.0],
-            [3.0, 11.0, 1.0, 9.0],
-            [15.0, 7.0, 13.0, 5.0],
-        ];
         let (w, h) = (self.width as i32, self.height as i32);
         // Each pool's square on the canvas; the work stays inside the box around them all, so
         // a screen with no lamp in view costs nothing.
