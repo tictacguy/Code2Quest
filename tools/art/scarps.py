@@ -221,12 +221,12 @@ def edge(skin, piece, seed=0):
     g = grid(16, 16)
     corner = piece in ('nw', 'ne')
     side_ = 'w' if piece in ('w', 'nw', 'in_nw', 'in_sw') else 'e'
-    prof = {'n': (*band(seed + 50, quiet=ROUND_N + 1 if corner else 0), [0] * 16)}
+    prof = {'n': (*band(seed + 50, quiet=ROUND_N + 3 if corner else 0), [0] * 16)}
     for i, s_ in enumerate('we'):
         st = stretches(seed + 60 + i)
         if corner and s_ == side_:
-            st = [0 if t <= ROUND_N + 1 else v for t, v in enumerate(st)]
-        prof[s_] = (*band(seed + 52 + i, st, ROUND_N + 1 if corner and s_ == side_ else 0), st)
+            st = [0 if t <= ROUND_N + 3 else v for t, v in enumerate(st)]
+        prof[s_] = (*band(seed + 52 + i, st, ROUND_N + 3 if corner and s_ == side_ else 0), st)
 
     def at(side, d, t):
         return ('px', clump_px(side, d, t, *prof[side], x, y))
@@ -240,21 +240,24 @@ def edge(skin, piece, seed=0):
             if piece in ('w', 'e', 'nw', 'ne'):
                 if hit is None or cx < y - INSET:
                     hit = at(side_, cx, y)
-            if piece in ('nw', 'ne') and cx < ROUND_N and y < ROUND_N:  # the corner rounded off
-                r = math.hypot(ROUND_N - cx - 0.5, ROUND_N - y - 0.5)
-                a = math.atan2(ROUND_N - y - 0.5, ROUND_N - cx - 0.5) / (math.pi / 2)   # 0 side .. 1 north
-                if r > ROUND_N - 1 or cx < 0:                         # outside: the lower ground,
-                    if cx >= 0 and a > 0.4 and r <= ROUND_N + 0.6:    # in the clumps' shade on the north
+            if piece in ('nw', 'ne') and cx <= ROUND_N and y <= ROUND_N:  # the corner, one big clump
+                c, rr = ROUND_N + 1, ROUND_N + 0.5                    # rounded off by ROUND_N
+                r = math.hypot(c - cx - 0.5, c - y - 0.5)
+                a = math.atan2(c - y - 0.5, c - cx - 0.5) / (math.pi / 2)   # 0 side .. 1 north
+                if r > rr:                                            # outside: the lower ground,
+                    if a > 0.4 and r <= rr + 1:                       # in the clumps' shade on the north
                         g[y][x] = 'I'
                     continue
-                d = round(ROUND_N - 1 - r)                            # the corner is one big clump
+                d = int(rr - r)
                 if d == 0:
                     g[y][x] = 'K'
-                elif d <= 4:
-                    sx = (ROUND_N - cx - 0.5) / (ROUND_N - 1) * (1 if side_ == 'e' else -1)
-                    sy = -(ROUND_N - y - 0.5) / (ROUND_N - 1)
+                elif d < 4:
+                    sx = (c - cx - 0.5) / rr * (1 if side_ == 'e' else -1)
+                    sy = -(c - y - 0.5) / rr
                     v = -(0.55 * sx + 0.85 * sy) - (0.35 if side_ == 'e' else 0)
-                    g[y][x] = 'i' if d == 4 else 'J' if v > 0.5 else 'j' if v > 0.05 else 'I' if v > -0.45 else 'i'
+                    g[y][x] = 'J' if v > 0.5 else 'j' if v > 0.05 else 'I' if v > -0.45 else 'i'
+                elif d == 4:
+                    g[y][x] = 'i' if a < 0.3 or a > 0.7 or speck(x, y, 38) > 0.5 else 'I'   # its back, on the level
                 continue
             if piece in ('in_nw', 'in_ne'):                           # the side above ends round the corner
                 if cx < 0:

@@ -285,14 +285,14 @@ frame v2
 sprite scarp_earth_nw
 size 16 16
 frame base
-..IIIIK.........
-.IIIKKKI.IIIIIII
-.IKJJJIKIKKKKKKK
-..JJJjIIKJJjjjjI
-.KJJjjiiJJjjjIII
-.Kjjjii.jjjjIIII
-K.JJJj..jjIIIIii
-.KJjjjI.iIIIiiii
+...IIIIKK.......
+..IIKKK.KIIIIIII
+.IKKJJJI.KKKKKKK
+..KJJJjIJJJjjjjI
+.KJJJjjiJJjjjIII
+.KJjjii.jjjjIIII
+.Kjjji..jjIIIIii
+KJJjjjI.iIIIiiii
 KjjjIIII.iiiiii.
 .KIIIIii........
 ..Kiiii.........
@@ -302,15 +302,15 @@ KjjjIIII.iiiiii.
 ..KIIIIii.......
 ..KIiiii........
 frame v1
-..IIIIK.I....I..
-.IIIKKKIKI.IIKII
-.IKJJJ.KJKIKKJKK
-..JJJjJJjjKJjjjI
-.KJJjjJjjIIjjIII
-.KjjjijjIIIjIIii
-KKJJJjjIIIiiiiii
-..KjjjiIIii..i..
-.KjjIIIiii......
+...IIIIKK....I..
+..IIKKK.KI.IIKII
+.IKKJJJJJKIKKJKK
+..KJJJjJjjKJjjjI
+.KJJJjjjjIIjjIII
+.KJjjiijIIIjIIii
+.Kjjji.IIIiiiiii
+K.JjjjiIIii..i..
+KKjjIIIiii......
 ..KIIii.........
 ..KIiii.........
 3..KJJjI........
@@ -323,15 +323,15 @@ KKJJJjjIIIiiiiii
 sprite scarp_earth_ne
 size 16 16
 frame base
-KKKKKKK...IIII..
-.JJJJjKI.IKKIII.
-JJjjjjIKIKjjIKI.
-jjjjIIIIKJIIII..
-IIIIIiiiJJIIIiK.
-.iiiiii.jjiIiiK.
-........jjjjjIKK
-........iIjIIKI.
-........IIIIiiKI
+KKKKKKKKKIIII...
+.JJJJjj.KKKKII..
+JJjjjjII.jjIKKI.
+jjjjIIIIJjIIIK..
+IIIIIiiiJIIIIIK.
+.iiiiii.jiIIIiK.
+........j.iiiiK.
+........iIjIII.K
+........IIIIiiKK
 .........iiiiKI.
 .........iiiiKI.
 ........IjjjKI.1
@@ -340,15 +340,15 @@ IIIIIiiiJJIIIiK.
 .......iIiiiiKI.
 ........iiiiiKI.
 frame v1
-KKKKKKK.I.IIII..
-......KIKIKKIII.
-.JJjj..KJKjjIKI.
-JJjjIIJJjjIIII..
-jjjIIIJjjIIIIiK.
-IIIIiijjIIiIiiK.
-.iiii.jIIIiiiKKK
-......iII.IjKI..
-.......i.IjjIKI1
+KKKKKKKKKIIII...
+........KKKKII..
+.JJjj..JJjjIKKI.
+JJjjIIJJjjIIIK..
+jjjIIIJjjIIIIIK.
+IIIIiijjIiIIIiK.
+.iiii.jII.iiiiK.
+......iII.Ijj..K
+.......i.IjjIIKK
 .........IjIIKI.
 .........IIIIKI.
 ........IIIIiiKI
@@ -982,14 +982,14 @@ frame v2
 sprite scarp_rock_nw
 size 16 16
 frame base
-..IIIIK.........
-.IIIKKKI.IIIIIII
-.IKJJJIKIKKKKKKK
-..JJJjIIKJJjjjjI
-.KJJjjiiJJjjjIII
-.Kjjjii.jjjjIIII
-K.JJJj..jjIIIIii
-.KJjjjI.iIIIiiii
+...IIIIKK.......
+..IIKKK.KIIIIIII
+.IKKJJJI.KKKKKKK
+..KJJJjIJJJjjjjI
+.KJJJjjiJJjjjIII
+.KJjjii.jjjjIIII
+.Kjjji..jjIIIIii
+KJJjjjI.iIIIiiii
 KjjjIIII.iiiiii.
 .KIIIIii........
 ..Kiiii.........
@@ -999,15 +999,15 @@ KjjjIIII.iiiiii.
 ..KIIIIii.......
 ..KIiiii........
 frame v1
-..IIIIK.I....I..
-.IIIKKKIKI.IIKII
-.IKJJJ.KJKIKKJKK
-..JJJjJJjjKJjjjI
-.KJJjjJjjIIjjIII
-.KjjjijjIIIjIIii
-KKJJJjjIIIiiiiii
-..KjjjiIIii43i..
-.KjjIIIiii3221..
+...IIIIKK....I..
+..IIKKK.KI.IIKII
+.IKKJJJJJKIKKJKK
+..KJJJjJjjKJjjjI
+.KJJJjjjjIIjjIII
+.KJjjiijIIIjIIii
+.Kjjji.IIIiiiiii
+K.JjjjiIIii43i..
+KKjjIIIiii3221..
 ..KIIii....11i..
 ..KIiii.........
 3..KJJjI........
@@ -1020,15 +1020,15 @@ KKJJJjjIIIiiiiii
 sprite scarp_rock_ne
 size 16 16
 frame base
-KKKKKKK...IIII..
-.JJJJjKI.IKKIII.
-JJjjjjIKIKjjIKI.
-jjjjIIIIKJIIII..
-IIIIIiiiJJIIIiK.
-.iiiiii.jjiIiiK.
-........jjjjjIKK
-....43..iIjIIKI.
-...3221.IIIIiiKI
+KKKKKKKKKIIII...
+.JJJJjj.KKKKII..
+JJjjjjII.jjIKKI.
+jjjjIIIIJjIIIK..
+IIIIIiiiJIIIIIK.
+.iiiiii.jiIIIiK.
+........j.iiiiK.
+....43..iIjIII.K
+...3221.IIIIiiKK
 ....11i..iiiiKI.
 .........iiiiKI.
 ........IjjjKI.1
@@ -1037,15 +1037,15 @@ IIIIIiiiJJIIIiK.
 .......iIiiiiKI.
 ........iiiiiKI.
 frame v1
-KKKKKKK.I.IIII..
-......KIKIKKIII.
-.JJjj..KJKjjIKI.
-JJjjIIJJjjIIII..
-jjjIIIJjjIIIIiK.
-IIIIiijjIIiIiiK.
-.iiii.jIIIiiiKKK
-......iII.IjKI..
-.......i.IjjIKI1
+KKKKKKKKKIIII...
+........KKKKII..
+.JJjj..JJjjIKKI.
+JJjjIIJJjjIIIK..
+jjjIIIJjjIIIIIK.
+IIIIiijjIiIIIiK.
+.iiii.jII.iiiiK.
+......iII.Ijj..K
+.......i.IjjIIKK
 .........IjIIKI.
 .........IIIIKI.
 ........IIIIiiKI
