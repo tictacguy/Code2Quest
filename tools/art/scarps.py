@@ -468,26 +468,34 @@ def strata(g, seed, x0, x1, top, low, skin):
     rim = PNoise(16, 4, 499)                                          # the same in every frame
     ls = ledges(seed, low) if skin == 'rock' else ledges(seed, low)[1:]   # soil: one ledge, low down
     grain = (PNoise(16, 2, 600 + seed), PNoise(16, 2, 599)) if skin == 'earth' else None
-    rows = {}
+    shift, a, b = 0, x0, x1
+    if grain:            # soil: the ledge stands 1-2 rows up or down in each frame and stops short
+        shift = (-2, -1, -1, 1)[int(speck(seed, 5, 146) * 4)]          # of the sides by an amount of
+        a = x0 + 2 + int(speck(seed, 6, 148) * 5)                     # its own at each end, so from
+        b = x1 - 2 - int(speck(seed, 7, 149) * 5)                     # cell to cell it never runs on
+    rows = {}                                                         # at one row
     for x in range(x0, x1 + 1):
         t = top(x)
         w = math.sin(math.pi * x / 15)
         n = (tex(x, 0) * w + rim(x, 0) * (1 - w))                     # how far this column stands out
-        ys = rows[x] = [round(r + a1 * math.sin(math.pi * x / 15) + a2 * math.sin(2 * math.pi * x / 15))
+        ys = rows[x] = [min(FOOT - 3, round(r + shift + a1 * math.sin(math.pi * x / 15) + a2 * math.sin(2 * math.pi * x / 15)))
                         for r, a1, a2 in ls]
+        lit = a <= x <= b
         for y in range(t, FOOT):
             if g[y][x] != '.':
                 continue
             above = [yy for yy in ys if yy <= y]
             d = y - above[-1] if above else y - t + 3                 # rows under the lip above
             v = 0.4 - d * 0.1 + (n - 0.5) * 0.55 + ((tex(x, y) * w + rim(x, y) * (1 - w)) - 0.5) * 0.15
-            if grain:                                                 # soil: clods, not lines
-                v = 0.3 - min(d, 6) * 0.07 + (n - 0.5) * 0.3 + \
+            if grain:                                                 # soil: clods, not lines; toward
+                dd = min(d, 6) * w + 3 * (1 - w)                      # the sides the ledge's shade
+                                                              # fades to one middle tone
+                v = 0.3 - dd * 0.07 + (n - 0.5) * 0.3 + \
                     (grain[0](x, y) * w + grain[1](x, y) * (1 - w) - 0.5) * 0.7
             k = ramp_pick(v, x, y, (-0.3, 0.02, 0.34), ramp, 0.02)
-            if d == 0 and above and (not grain or speck(x, y, seed + 147) > 0.4):
+            if d == 0 and above and lit and (not grain or speck(x, y, seed + 147) > 0.55):
                 k = lip[0] if speck(x, y, seed + 143) > 0.25 else lip[1]   # the ledge's lip, lit
-            elif y + 1 in ys and speck(x, y, seed + 144) > 0.45:
+            elif y + 1 in ys and lit and speck(x, y, seed + 144) > 0.45:
                 k = over[0] if speck(x, y, seed + 145) > 0.3 else over[1]  # the overhang's dark, in places
             if not low and y == t:
                 k = under[0] if speck(x, y, seed + 131) > 0.35 else under[1]   # under the grass's lip

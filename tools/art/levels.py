@@ -317,12 +317,14 @@ def footprint(g, stone=None, ground=None):
     from a paved level, onto a cell as low as the face's own that has no edge piece of its
     own); the shade under every face (straight, an end or an inner one) the top half of the
     cell after the face's last row, or all of it on water (scarp_surf), where that cell is no
-    face, has no edge piece of its own and its ground is grass, sand, water or not known; a
-    north edge the top half of the level's cell, a west or east side the column on that side
-    (an e side also the west column of the cell east of it, its shade); an inner corner one
-    quarter. stone(x, y) says where the skin is stone; ground, rows like place()'s, what is
-    under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
-    known), not known everywhere if left out. Rule (ii) of REVIEW-2's gate v7-i."""
+    face, has no edge piece of its own and its ground is grass, sand, water or not known; the
+    edge piece place() picks for a level's cell (none on a paved one): a north edge the top
+    half of the cell, a west or east side the column on that side, an inner corner one quarter;
+    after an e, ne or in_se piece its shade, the west column of the cell east of it, where that
+    cell is not taken by another piece or shade and its ground is grass, sand or not known.
+    stone(x, y) says where the skin is stone; ground, rows like place()'s (ground_of()), what
+    is under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
+    known), not known everywhere if left out. Rule (ii) of REVIEW-2's gate v7-k."""
     H, W = len(g), len(g[0])
     stone = stone or (lambda x, y: False)
 
@@ -332,7 +334,7 @@ def footprint(g, stone=None, ground=None):
     def face(x, y):
         return y > 0 and h(x, y - 1) > h(x, y)
 
-    F = {}
+    F, taken, east = {}, set(), []              # taken: the cells place() fills; east: sides with a shade
 
     def put(x, y, lv, part):
         if 0 <= x < W and 0 <= y < H:
@@ -345,9 +347,6 @@ def footprint(g, stone=None, ground=None):
             return False
         return h(x, y - 1) < c or h(x - 1, y) < c or h(x + 1, y) < c or h(x - 1, y - 1) < c or h(x + 1, y - 1) < c
 
-    def corner(x, y, dx):                       # the cell beside, a corner of its own level
-        return h(x + dx, y) < h(x, y) and h(x, y + 1) < h(x, y) and not h(x, y - 1) < h(x, y)
-
     for y in range(H):
         for x in range(W):
             c = h(x, y)
@@ -355,36 +354,45 @@ def footprint(g, stone=None, ground=None):
                 a = h(x, y - 1)
                 tall = a - c >= 2
                 put(x, y, a, 'all')
+                taken.add((x, y))
                 two = tall and not stone(x, y - 1) and y + 1 < H and h(x, y + 1) == c and not edge(x, y + 1)
                 foot = y + 1 if two else y
                 if foot != y:
                     put(x, foot, a, 'all')
+                    taken.add((x, foot))
                 fy = foot + 1                                         # the shade, as place() casts it
                 if fy < H and not face(x, fy) and not edge(x, fy):
                     under = ground[fy][x] if ground else None
                     if under in (None, 'grass', 'sand', 'water'):
                         put(x, fy, a, 'all' if under == 'water' else 'top')
+                        taken.add((x, fy))
                 continue
-            if c == 0:
+            if c == 0 or stone(x, y):                                 # a paved level has no edge
                 continue
-            n, w, e = h(x, y - 1) < c, x > 0 and h(x - 1, y) < c, x + 1 < W and h(x + 1, y) < c
-            s = y + 1 < H and h(x, y + 1) < c
+            n, w, e = h(x, y - 1) < c, h(x - 1, y) < c, h(x + 1, y) < c
+            p = 'nw' if n and w else 'ne' if n and e else 'n' if n else \
+                ('in_sw' if h(x - 1, y - 1) >= c else 'w') if w else \
+                ('in_se' if h(x + 1, y - 1) >= c else 'e') if e else \
+                'in_nw' if h(x - 1, y - 1) < c else 'in_ne' if h(x + 1, y - 1) < c else None
+            if p is None:                                             # no piece: the cell stays grass
+                continue
+            taken.add((x, y))
             if n:
                 put(x, y, c, 'top')
             if w:
                 put(x, y, c, 'left')
             if e:
                 put(x, y, c, 'right')
-                put(x + 1, y, c, 'left')
-            if not (n or w or e):
-                if y > 0 and x > 0 and h(x - 1, y - 1) < c:
-                    put(x, y, c, 'tl')
-                elif y > 0 and x + 1 < W and h(x + 1, y - 1) < c:
-                    put(x, y, c, 'tr')
-                if y + 1 < H and x > 0 and h(x - 1, y + 1) < c and (not s or corner(x - 1, y, -1)):
-                    put(x, y, c, 'bl')
-                if y + 1 < H and x + 1 < W and h(x + 1, y + 1) < c and (not s or corner(x + 1, y, 1)):
-                    put(x, y, c, 'br')
+            if p == 'in_nw':
+                put(x, y, c, 'tl')
+            if p == 'in_ne':
+                put(x, y, c, 'tr')
+            if p in ('e', 'in_se', 'ne'):
+                east.append((x, y, c))
+    for x, y, c in east:                                              # the shade east of a side
+        if x + 1 < W and (x + 1, y) not in taken and (ground[y][x + 1] if ground else None) in (None, 'grass', 'sand'):
+            put(x + 1, y, c, 'left')
+            taken.add((x + 1, y))
     return F
 
 
@@ -752,8 +760,8 @@ if __name__ == '__main__':
     assert tooth('000000 001100 011110 011110 000000') == []                # a bump 2 cells wide: fine
     assert tooth('00000 00100 01110 01110 00000', lambda x, y: (x, y) == (2, 1)) == []   # paved: skipped
     terraces = '3332100 3332100 3332100 2222100 1111100 0000000'           # terraces 1 cell wide
-    assert contacts(grid(terraces)) == rows([(x, y) for y in range(3) for x in (3, 4)]
-                                            + [(x, y) for y in range(3, 6) for x in range(5)]), contacts(grid(terraces))
+    assert contacts(grid(terraces)) == rows([(x, y) for y in (3, 4) for x in range(3)] + [(3, 4)]
+                                            + [(x, y) for y in (5,) for x in range(5)]), contacts(grid(terraces))
     assert contacts(grid('3333221100 3333221100 3333221100 3333221100 2222221100 2222221100 '
                          '1111111100 1111111100 0000000000 0000000000')) == []   # 2 cells wide: fine
     drop = grid('00000 02220 00000 00000 00000')                           # a drop of 2: the face's second row
@@ -766,6 +774,13 @@ if __name__ == '__main__':
     assert footprint(block)[(2, 8)] == {1} and (2, 9) not in footprint(block)   # ends too: the top half,
     assert footprint(block, ground=[['water'] * 5 for _ in block])[(2, 9)] == {1}   # all of it on water,
     assert (2, 8) not in footprint(block, ground=[['path'] * 5 for _ in block])     # none on a path
+    side = grid('000 110 110 000')                                         # the shade east of an e side:
+    assert sorted(q for q in footprint(side) if q[0] == 4) == [(4, 2), (4, 3), (4, 4), (4, 5)]   # its west column,
+    held = [['grass'] * 3, ['grass', 'grass', 'object'], ['grass', 'grass', 'object'], ['grass'] * 3]
+    assert not [q for q in footprint(side, ground=held) if q[0] == 4]       # none on an object
+    cells = lambda F: sorted({(qx // 2, qy // 2) for qx, qy in F}, key=lambda c: (c[1], c[0]))
+    assert cells(footprint(grid('000 010 000'), lambda x, y: (x, y) == (1, 1))) == [(1, 2)]   # paved: its face only
+    assert cells(footprint(grid('000 010 000'))) == [(1, 1), (1, 2)]       # a level of one cell: nw and its face
     assert steps(['000000000', '011100000', '011111110', '011111110', '000000000']) == []   # a lone step
     assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
     two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
