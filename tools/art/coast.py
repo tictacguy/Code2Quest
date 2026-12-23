@@ -9,8 +9,8 @@ coast. Light from the top left, the palette of the rest of the ground art.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
   sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
                f0..f2 move the foam (object over water, blocks).
-  driftwood    one log the sea brought in, low and flat, bleached silver, a strand of weed on
-               it; long and thin (v0) or short and thick (v1), picked by place (object, walkable).
+  driftwood    a length of branch the sea brought in, bleached brown and round like the logs by the
+               wreck; v0 plain, v1 with a thin twig, picked by place (object, walkable).
   nest_eggs, nest_gull   a gull's nest of dry grass and twigs in a hollow of the sand, with
                three speckled eggs, or with the gull sitting on it (object, blocks).
   kite         the children's kite lying on the sand, red and orange, its tail curling away
@@ -123,27 +123,30 @@ def sea_pinks():
 
 
 def beach_rock(v):
-    """A boulder worn round by the sea, half sunk in the sand: stone lit on the top left, a
-    wet dark band where it meets the sand, sand drifted against it, barnacles (`v` 1) or a
-    weed-green streak (`v` 0)."""
+    """A boulder worn round by the sea, half sunk in the sand: stone lit on the top left, its
+    lower half spreading wide where the sand holds it, a wet dark band as wide as the stone
+    where it meets the sand, sand drifted against both sides and its own soft shade on the sand
+    to the south-east (the tile draws no engine shadow, which was narrower than the stone and
+    read as a stalk), barnacles (`v` 1) or a weed-green streak on the dome (`v` 0)."""
     g = grid(16, 16)
     cx, cy, rx, ry = (8, 10, 6.5, 5) if v == 0 else (7.5, 11, 6, 4)
     for y in range(16):
         for x in range(16):
-            u, w = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            d = u * u + w * w
-            if d > 1 or y > 13:
+            w = (y + 0.5 - cy) / ry
+            u = (x + 0.5 - cx) / (rx if w < 0 else rx * 1.18)              # wider below, where the sand holds it
+            d = u * u + w * w if w < 0 else abs(u) ** 3.2 + w * w
+            if d > 1 or y > 12:
                 continue
             light = -0.6 * u - 0.8 * w
             c = '5' if light > 0.75 else '4' if light > 0.25 else '3' if light > -0.35 else '2'
             if speck(x, y, 91 + v) > 0.88:
                 c = {'5': '4', '4': '3', '3': '2', '2': '1'}[c]       # pits
-            if d > 0.82:
+            if d > 0.82 and w < 0.4:
                 c = '1' if light < 0 else c                           # its round edge in shade
             if y >= 12:
                 c = '1' if x > cx else '2'                            # wet where the sand meets it
-            if v == 0 and abs(u + 0.2 - w * 0.4) < 0.12 and w > -0.3:
-                c = 'G' if light > 0 else 'g'                         # weed
+            if v == 0 and abs(u + 0.2 - w * 0.4) < 0.12 and -0.3 < w and y <= 10:
+                c = 'G' if light > 0 else 'g'                         # weed, on the dome only
             g[y][x] = c
     if v == 1:
         for x, y in ((9, 9), (11, 10), (10, 11), (5, 11)):
@@ -154,12 +157,15 @@ def beach_rock(v):
         for x in range(16):                                           # for stone and spread on
             if src[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and src[y + b][x + a] not in '.efE'
                                         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                g[y][x] = 'K' if y < 12 else '.'
-    for x in range(1, 15):                                            # sand drifted against its foot
-        if speck(x, 0, 93) > 0.2:
+                g[y][x] = 'K' if y < 11 else '.'                      # no ink where it sits in the sand
+    cols = [x for x in range(16) if g[12][x] not in '.K']
+    lo, hi = min(cols), max(cols)
+    for x in range(max(0, lo - 1), min(16, hi + 2)):                  # sand drifted against its foot
+        if lo <= x <= hi or speck(x, 0, 93) > 0.3:
             g[13][x] = 'E' if x < cx else 'e'
-        if speck(x, 1, 93) > 0.5 and x > cx:                           # its darker sand only on the
-            g[14][x] = 'e'                                            # shaded side, south-east
+    for x in range(int(cx) - 2, min(16, hi + 3)):                      # its shade on the sand, south-east
+        if speck(x, 1, 93) > 0.3:
+            g[14][x] = 'e'
     return g
 
 
@@ -360,43 +366,30 @@ def surf(v):
     return frames
 
 
+DRIFTWOOD = {
+    0: [
+        "................", "................", "................", "................",
+        "................", "................", "................", "..........XXXXn.",
+        ".......XXXnnnUZ.", "..XXXXXUnUUuuun.", ".nnnnnUUuuu.....", ".uuuuuuu........",
+        "................", "................", "................", "................",
+    ],
+    1: [
+        "................", "................", "................", "................",
+        "................", "................", "................", "............n...",
+        "...........U....", ".....XXXXXU.....", ".nXXnnnnnUnXXX..", ".ZnUUUUUUUUUnnu.",
+        ".nuuuuuuuuuuuu..", "................", "................", "................",
+    ],
+}
+
+
 def driftwood(v):
-    """16x16: one log the sea brought in, low and flat on the sand, bleached silver by the salt:
-    lit along its top, a darker underside, the grain in long lines, a strand of weed over it.
-    v 0 long and thin with a broken end, v 1 shorter and thicker with a knot."""
-    g = grid(16, 16)
-    (x0, y0), (x1, y1), r = ((1.5, 11), (14.5, 9), 1.7) if v == 0 else ((3, 11.5), (13, 10.5), 2.1)
-    L = math.hypot(x1 - x0, y1 - y0)
-    nx, ny = -(y1 - y0) / L, (x1 - x0) / L
-    for y in range(16):
-        for x in range(16):
-            px, py = x + 0.5 - x0, y + 0.5 - y0
-            t = (px * (x1 - x0) + py * (y1 - y0)) / (L * L)
-            rr = r * (0.75 if t > 0.85 else 1)                            # it tapers to one end
-            if not 0 <= t <= 1:
-                continue
-            d = px * nx + py * ny
-            if abs(d) > rr:
-                continue
-            c = '5' if d < -rr * 0.3 else '4' if d < rr * 0.45 else '3'
-            if c == '4' and int(t * 30) % 7 in (2, 3) and abs(d) < rr * 0.2:
-                c = '3'                                               # the grain, in long lines
-            g[y][x] = c
-    if v == 0:
-        for (x, y) in ((1, 10), (1, 12), (2, 12)):                    # the broken end, jagged
-            g[y][x] = '.'
-    else:
-        g[11][7] = '2'; g[11][8] = '3'; g[10][7] = '3'                # a knot
-    weed = [(5, 9), (5, 10), (6, 10), (5, 12), (6, 13)] if v == 0 else [(10, 9), (11, 9), (11, 10), (10, 12), (10, 13), (11, 13)]
-    for (x, y) in weed:
-        g[y][x] = 'G' if y < 11 else 'g'
-    out = [r[:] for r in g]
-    for y in range(16):
-        for x in range(16):
-            if g[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and g[y + b][x + a] != '.'
-                                      for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = 'm'
-    return out
+    """16x16, drawn by hand after the logs round the wreck on the same beach: a length of branch
+    the sea brought in, lying across most of the cell, bleached brown, shaded round like a log
+    (pale on top, X n U, down to a dark underside u that runs the whole length of its foot),
+    its top and bottom edges not parallel but gently waving, no ink round it. One end is cut,
+    its rings showing pale (Z), the other broken off in splinters. v 1 keeps a thin side twig,
+    leaning, near one end. The engine's soft shadow lies under it (`shadow` on the tile)."""
+    return [list(r) for r in DRIFTWOOD[v]]
 
 
 def nest(gull):
