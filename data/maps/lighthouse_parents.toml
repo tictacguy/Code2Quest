@@ -14,8 +14,8 @@ music = "saltmere"
 grid = '''
 K#######K
 ####A####
-##.bb<.##
-#>.....D#
+##.HH<.##
+#>.bb..D#
 #......=#
 ##.._..##
 K###Z###K
@@ -32,6 +32,7 @@ K###Z###K
 "=" = "sea_chest"
 "_" = "rug"
 "b" = "bed"
+"H" = "bed_head"
 "D" = "dresser"
 
 [[warps]]
@@ -47,10 +48,20 @@ pos = [2, 3]
 # Bedtime: Mum and Dad are asleep.
 [[patches]]
 at = [3, 2]
+tile = "bed_asleep_head"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [3, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
 at = [4, 2]
+tile = "bed_asleep_head"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]

@@ -206,19 +206,31 @@ fn the_story_keeps_its_places() {
         walk(&c, "lighthouse_upstairs", &[], (2, 4)),
         "reached from beside your bed"
     );
-    let asleep = |map: &str, at: (i32, i32)| {
+    // A bed is two cells: the sleeper's head on the pillow, the body under the blanket below.
+    let patched = |map: &str, at: (i32, i32), tile: &str| {
         c.map(map)
             .def
             .patches
             .iter()
-            .any(|p| p.at == at && p.tile == "bed_asleep")
+            .any(|p| p.at == at && p.tile == tile)
     };
+    let asleep = |map: &str, at: (i32, i32)| patched(map, at, "bed_asleep_head");
     assert!(
         asleep("lighthouse_parents", (3, 2)),
         "Mum and Dad asleep at bedtime"
     );
     assert!(asleep("lighthouse_parents", (4, 2)), "both of them");
     assert!(asleep("lighthouse_gran", (4, 2)), "Gran asleep at bedtime");
+    for (map, at) in [
+        ("lighthouse_parents", (3, 3)),
+        ("lighthouse_parents", (4, 3)),
+        ("lighthouse_gran", (4, 3)),
+    ] {
+        assert!(
+            patched(map, at, "bed_asleep"),
+            "{map} {at:?}: under the blanket"
+        );
+    }
     let gran = c.map("lighthouse_gran");
     assert!(
         gran.def
