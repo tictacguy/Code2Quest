@@ -201,13 +201,12 @@ def turn(d1, d2):
     return d1[0] * d2[1] - d1[1] * d2[0]
 
 
-def ones(r, closed, sign):
-    """For each run, whether it is 1 cell long with its two turns the same way (sign > 0: a
-    tooth or a notch) or opposite ways (sign < 0: a step). A run at an end of an open line has
-    one turn only and is neither."""
+def one_steps(r, closed):
+    """For each run, whether it is a step: 1 cell long, with its two turns opposite ways. A run
+    at an end of an open line has one turn only and is not."""
     n = len(r)
     return [r[i][1] == 1 and (closed or 0 < i < n - 1)
-            and turn(r[i - 1][0], r[i][0]) * turn(r[i][0], r[(i + 1) % n][0]) * sign > 0 for i in range(n)]
+            and turn(r[i - 1][0], r[i][0]) * turn(r[i][0], r[(i + 1) % n][0]) < 0 for i in range(n)]
 
 
 def stair_runs(g, natural):
@@ -218,7 +217,7 @@ def stair_runs(g, natural):
     for p, path, closed in edge_lines(g, natural):
         r = runs(path, closed)
         n = len(r)
-        flags = ones(r, closed, -1)
+        flags = one_steps(r, closed)
         if closed and n and all(flags):
             found.append((r[0][2], n, p))
             continue
@@ -237,13 +236,22 @@ def stair_runs(g, natural):
     return sorted(found, key=lambda f: (f[0][1], f[0][0]))
 
 
-def teeth(g, natural):
-    """Teeth and notches: a run of 1 cell with both turns the same way. [((x, y), pair)]."""
+def teeth(g, paved):
+    """Teeth of 1 cell: a cell with 3 or 4 of its neighbours that are in the map at one height,
+    not its own. That is a bump or a notch on an edge, a level of one cell, a hole of one cell,
+    the tip of a tongue 1 cell wide. Skipped where the cell, or one of those neighbours, is
+    paved(x, y). [((x, y), its height, the neighbours' height)]."""
+    H, W = len(g), len(g[0])
     found = []
-    for p, path, closed in edge_lines(g, natural):
-        r = runs(path, closed)
-        found += [(r[i][2], p) for i, f in enumerate(ones(r, closed, 1)) if f]
-    return sorted(found, key=lambda f: (f[0][1], f[0][0]))
+    for y in range(H):
+        for x in range(W):
+            v = g[y][x]
+            nb = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < W and 0 <= y + dy < H]
+            for w in {g[q][p] for p, q in nb} - {v}:
+                same = [(p, q) for p, q in nb if g[q][p] == w]
+                if len(same) >= 3 and not paved(x, y) and not any(paved(p, q) for p, q in same):
+                    found.append(((x, y), v, w))
+    return found
 
 
 def straights(g, natural):
@@ -280,19 +288,112 @@ def straights(g, natural):
 
 # ---- the rules --------------------------------------------------------------------------------
 
+QUARTERS = {'all': ((0, 0), (1, 0), (0, 1), (1, 1)), 'top': ((0, 0), (1, 0)), 'left': ((0, 0), (0, 1)),
+            'right': ((1, 0), (1, 1)), 'tl': ((0, 0),), 'tr': ((1, 0),), 'bl': ((0, 1),), 'br': ((1, 1),)}
+
+
+def footprint(g):
+    """{(qx, qy): {levels}}: the quarters of cell (2x2 a cell) that the pieces of each level
+    cover. A piece belongs to the level it drops from: a face the whole cell under the drop, and
+    where the drop is two or more the cell under that too (its second row); the shade at the
+    foot of a straight face the top half of the next cell; a north edge the top half of the
+    level's cell, a west or east side the column on that side (an e side also the west column
+    of the cell east of it, its shade); an inner corner one quarter. Rule (ii) of REVIEW-2's
+    gate v7, as it stands there."""
+    H, W = len(g), len(g[0])
+
+    def h(x, y):
+        return g[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
+
+    def face(x, y):
+        return y > 0 and h(x, y - 1) > h(x, y)
+
+    F = {}
+
+    def put(x, y, lv, part):
+        if 0 <= x < W and 0 <= y < H:
+            for i, j in QUARTERS[part]:
+                F.setdefault((2 * x + i, 2 * y + j), set()).add(lv)
+
+    def corner(x, y, dx):                       # the cell beside, a corner of its own level
+        return h(x + dx, y) < h(x, y) and h(x, y + 1) < h(x, y) and not h(x, y - 1) < h(x, y)
+
+    for y in range(H):
+        for x in range(W):
+            c = h(x, y)
+            if face(x, y):
+                a = h(x, y - 1)
+                tall = a - c >= 2
+                put(x, y, a, 'all')
+                foot = y + 1 if tall and y + 1 < H else y
+                if foot != y:
+                    put(x, foot, a, 'all')
+                sw = x > 0 and h(x - 1, y - 1) < a and not face(x - 1, y)
+                se = h(x + 1, y - 1) < a and (x + 1 >= W or not face(x + 1, y))
+                inner = not tall and ((x > 0 and h(x - 1, y) >= a) or (x + 1 < W and h(x + 1, y) >= a))
+                if not (sw or se or inner):
+                    put(x, foot + 1, a, 'top')
+                continue
+            if c == 0:
+                continue
+            n, w, e = h(x, y - 1) < c, x > 0 and h(x - 1, y) < c, x + 1 < W and h(x + 1, y) < c
+            s = y + 1 < H and h(x, y + 1) < c
+            if n:
+                put(x, y, c, 'top')
+            if w:
+                put(x, y, c, 'left')
+            if e:
+                put(x, y, c, 'right')
+                put(x + 1, y, c, 'left')
+            if not (n or w or e):
+                if y > 0 and x > 0 and h(x - 1, y - 1) < c:
+                    put(x, y, c, 'tl')
+                elif y > 0 and x + 1 < W and h(x + 1, y - 1) < c:
+                    put(x, y, c, 'tr')
+                if y + 1 < H and x > 0 and h(x - 1, y + 1) < c and (not s or corner(x - 1, y, -1)):
+                    put(x, y, c, 'bl')
+                if y + 1 < H and x + 1 < W and h(x + 1, y + 1) < c and (not s or corner(x + 1, y, 1)):
+                    put(x, y, c, 'br')
+    return F
+
+
+def contacts(g):
+    """Two levels that touch: the cells with a quarter of footprint() that two levels share, or
+    that has a quarter of another level among its 8 neighbours, even only at a corner. Between
+    the pieces of two levels there must be grass. [(x, y)], sorted by row."""
+    F = footprint(g)
+    bad = set()
+    for (qx, qy), L in F.items():
+        if len(L) > 1 or any(F.get((qx + dx, qy + dy), L) != L for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+            bad.add((qx // 2, qy // 2))
+    return sorted(bad, key=lambda c: (c[1], c[0]))
+
+
+def checkers(g):
+    """Checkerboards: a corner where the four cells around it have their two diagonals at one
+    height each, and the two heights differ (a 1 and a 0 too). [((x, y), a, b)], with (x, y)
+    the cell north-west of the corner, a its height and b the other diagonal's."""
+    return [((x, y), g[y][x], g[y][x + 1]) for y in range(len(g) - 1) for x in range(len(g[0]) - 1)
+            if g[y][x] == g[y + 1][x + 1] and g[y][x + 1] == g[y + 1][x] and g[y][x] != g[y][x + 1]]
+
+
 def problems(heights, skin=None, stairs=None, built=None):
     """The cells that break the rules, as [(x, y, what)]:
       1. a level one cell wide or one row deep;
       2. a stair of steps 1 cell long on a level's edge (see stair_runs());
-      3. a tooth or a notch of 1 cell on a level's edge;
-      4. a face standing on the edge of the level below it (it needs a cell of margin, or the
-         lower edge breaks off);
-      5. a paved (stone) level that drops to the north, the east or the west: it has only its
+      3. a tooth or a notch of 1 cell: a cell with 3 of its 4 neighbours at one other height
+         (see teeth());
+      4. the pieces of two levels that touch, at a side or only at a corner (see contacts()):
+         between two edges there must be grass;
+      5. a checkerboard: two diagonals of a corner at two heights (see checkers());
+      6. a paved (stone) level that drops to the north, the east or the west: it has only its
          wall, on the south;
-      6. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
-      7. a straight edge longer than 6 cells.
-    Edges where either cell is paved, or built(x, y) (a map's tile with stone in its id), are
-    built, not natural: they are not checked for 2, 3 and 7."""
+      7. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
+      8. a straight edge longer than 6 cells.
+    A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
+    Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
+    and 3 skips a paved cell. 2-5 look only at the heights and have no exceptions: they are the
+    rules of REVIEW-2's gate v7, written the same."""
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     skin = skin or (lambda x, y: 'earth')
@@ -302,8 +403,11 @@ def problems(heights, skin=None, stairs=None, built=None):
     def h(x, y):
         return hts[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
 
+    def paved(x, y):
+        return skin(x, y) == 'stone' or built(x, y)
+
     def natural(a, b, c1, c2):
-        return not any(skin(*c) == 'stone' or built(*c) for c in (c1, c2))
+        return not (paved(*c1) or paved(*c2))
 
     out = []
     for y in range(H):
@@ -312,8 +416,6 @@ def problems(heights, skin=None, stairs=None, built=None):
             face = y > 0 and h(x, y - 1) > c
             if c > 0 and ((h(x, y - 1) < c and h(x, y + 1) < c) or (h(x - 1, y) < c and h(x + 1, y) < c)):
                 out.append((x, y, 'a level one cell wide or deep'))
-            if face and c > 0 and (h(x - 1, y) < c or h(x + 1, y) < c or h(x, y + 1) < c):
-                out.append((x, y, 'a face on the edge of the level below'))
             if c > 0 and not face and skin(x, y) == 'stone' and (h(x, y - 1) < c or h(x - 1, y) < c or h(x + 1, y) < c):
                 out.append((x, y, 'a paved level that drops to the north, east or west'))
     for (x, y), t in sorted(stairs.items(), key=lambda s: (s[0][1], s[0][0])):
@@ -325,8 +427,12 @@ def problems(heights, skin=None, stairs=None, built=None):
             out.append((x, y, 'stairs_r with no stairs_l west of it'))
     for (x, y), n, p in stair_runs(hts, natural):
         out.append((x, y, f'a stair of {n} steps of 1 cell between levels {p[0]} and {p[1]}'))
-    for (x, y), p in teeth(hts, natural):
-        out.append((x, y, f'a tooth or a notch of 1 cell between levels {p[0]} and {p[1]}'))
+    for (x, y), v, w in teeth(hts, paved):
+        out.append((x, y, f'a tooth or a notch of 1 cell, level {v} with {w} on three sides'))
+    for x, y in contacts(hts):
+        out.append((x, y, 'a level touching another: no grass between their pieces'))
+    for (x, y), a, b in checkers(hts):
+        out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
     for (x, y), n, way in straights(hts, natural):
         out.append((x, y, f'a straight edge of {n} cells along a {way}'))
     return out
@@ -568,8 +674,9 @@ if __name__ == '__main__':
     assert problems(good) == [], problems(good)
     assert 'a level one cell wide or deep' in rules(['00000', '01110', '00000', '00000'])
     assert 'a tooth or a notch' in rules(['0000000', '0111110', '0111110', '0101110', '0111110', '0000000', '0000000'])
-    assert 'a face on the edge of the level below' in rules(['00000000', '01111110', '01222210', '01222210',
-                                                             '01111110', '00000000', '00000000'])
+    assert 'a level touching another: no grass between their pieces' in rules(['00000000', '01111110', '01222210', '01222210',
+                                                                                '01111110', '00000000', '00000000'])
+    assert 'a checkerboard of levels 1 and 0 at the corner south-east of the cell' in rules(['0000', '0100', '0010', '0000'])
     assert rules(['0000000', '0111110', '0111110', '0111110', '0000000', '0000000'],
                  skin=lambda x, y: 'stone') == ['a paved level that drops to the north, east or west']
     assert rules(good, stairs={(3, 6): 'stairs_l'}) == ['stairs_l with no stairs_r east of it']
@@ -580,4 +687,30 @@ if __name__ == '__main__':
     assert rules(long_, skin=lambda x, y: 'rock') == ['a straight edge']    # and on rock
     paved = problems(long_, skin=lambda x, y: 'stone' if 0 < y < 4 and 0 < x < 9 else 'earth')
     assert not [p for p in paved if 'straight' in p[2] or 'stair' in p[2] or 'tooth' in p[2]]   # built: none
+
+    # the three rules Tommaso voted on 2026-12-23, as in REVIEW-2's gate v7 and its proto.py: each
+    # fails on a case and passes on one like it
+    grid = lambda s: [[int(c) for c in r] for r in s.split()]
+    rows = lambda cells: sorted(cells, key=lambda c: (c[1], c[0]))
+    corners = lambda s: [c for c, *_ in checkers(grid(s))]
+    assert corners('000000 011000 011000 000110 000110 000000') == [(2, 2)]   # a checkerboard of one level
+    assert corners('0000 0100 0010 0000') == [(1, 1)]                       # of a level and the ground
+    assert corners('0000 0110 0110 0000') == []                             # a full block of 2x2: fine
+    unpaved = lambda x, y: False
+    tooth = lambda s, paved=unpaved: rows({c for c, *_ in teeth(grid(s), paved)})
+    assert tooth('00000 00100 01110 01110 00000') == [(2, 1)]               # a bump of 1 cell
+    assert tooth('0000000 0110110 0111110 0111110 0000000') == [(3, 1)]     # a notch of 1 cell
+    assert tooth('00000 01110 01010 01110 00000') == [(2, 2)]               # a hole of 1 cell
+    assert tooth('000 010 000') == [(1, 1)]                                 # a level of one cell
+    assert tooth('000000 001100 011110 011110 000000') == []                # a bump 2 cells wide: fine
+    assert tooth('00000 00100 01110 01110 00000', lambda x, y: (x, y) == (2, 1)) == []   # paved: skipped
+    terraces = '3332100 3332100 3332100 2222100 1111100 0000000'           # terraces 1 cell wide
+    assert contacts(grid(terraces)) == rows([(x, y) for y in range(3) for x in (3, 4)]
+                                            + [(x, y) for y in range(3, 6) for x in range(5)]), contacts(grid(terraces))
+    assert contacts(grid('3333221100 3333221100 3333221100 3333221100 2222221100 2222221100 '
+                         '1111111100 1111111100 0000000000 0000000000')) == []   # 2 cells wide: fine
+    assert steps(['000000000', '011100000', '011111110', '011111110', '000000000']) == []   # a lone step
+    assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
+    two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
+    assert [(c, n) for c, n, _ in stair_runs(grid(' '.join(two)), flat)] == [((3, 1), 5)]   # two cells on a diagonal
     print('levels: the rules hold on the test islands')
