@@ -1,22 +1,28 @@
 //! Ground drawn in blocks: where two kinds of ground meet, the border lies on the edge of the
 //! cells and turns only at right angles. The higher ground spills a few pixels over the lower,
 //! raggedly, never less than up to its own edge; its outer corners are rounded off and its
-//! inner corners filled in a little. A pond is ringed with a bank of stones.
+//! inner corners filled in a little. A pond is ringed with a bank of stones. The side of raised
+//! ground whose tile has an `inset` has the lower ground come a few pixels into its cells.
 //!
 //! The shapes are drawn on the Coast's ground, every cell of it replaced: sand with blocks of
 //! grass, and grass with a path and a pond.
 
 use code2quest::app::{Ctx, demo, mapdraw};
-use code2quest::content::{Bank, Content};
+use code2quest::content::{Bank, Content, Inset};
 use code2quest::field::Field;
 use code2quest::render::{Art, Canvas, Rgb, Sky};
+use code2quest::ui::INK;
 use std::time::Instant;
 
 const T: i32 = 16;
 
 /// The Coast with every cell `base`, then the cells of `shapes` set to their tiles.
 fn board(ctx: &Ctx, base: &str, shapes: &[(&str, &[(i32, i32)])]) -> Field {
-    let content = &ctx.content;
+    board_of(ctx, &ctx.content, base, shapes)
+}
+
+/// The same with tiles from `content`.
+fn board_of(ctx: &Ctx, content: &Content, base: &str, shapes: &[(&str, &[(i32, i32)])]) -> Field {
     let mut f = Field::enter("coast", &demo::demo_game(ctx), content);
     let id = |name: &str| content.tile_index[name];
     f.tiles.iter_mut().for_each(|t| *t = id(base));
@@ -461,6 +467,108 @@ fn a_pond_is_ringed_with_stones() {
         stone * 3 > on_edge,
         "{stone} of {on_edge} pixels by the edge are stone"
     );
+}
+
+/// A block of grass raised on sand, its west and east sides cells of a side piece (an object
+/// on grass): with an `inset` the sand comes `INSET` pixels into them, in shade on the east,
+/// and the grass no longer spills past them; without one the border lies on their edge.
+#[test]
+fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
+    let ctx = Ctx::boot(None).expect("content loads");
+    let art = &ctx.art;
+    let mut content = ctx.content.clone();
+    for (id, inset) in [
+        ("side", Inset::None),
+        ("side_e", Inset::E),
+        ("side_w", Inset::W),
+    ] {
+        let mut d = content.tile(content.tile_index["scarp_earth_e"]).clone();
+        assert_eq!(d.ground.as_deref(), Some("grass"));
+        (d.id, d.inset) = (id.to_string(), inset);
+        content
+            .tile_index
+            .insert(id.to_string(), content.tiles.len());
+        content.tiles.push(d);
+    }
+    let content = &content;
+    let (west, east) = (rect(10, 4, 10, 13), rect(16, 4, 16, 13));
+    let top = rect(11, 4, 15, 13);
+    let boards = [
+        board_of(
+            &ctx,
+            content,
+            "sand",
+            &[("grass", &top), ("side", &west), ("side", &east)],
+        ),
+        board_of(
+            &ctx,
+            content,
+            "sand",
+            &[("grass", &top), ("side_w", &west), ("side_e", &east)],
+        ),
+        board_of(&ctx, content, "sand", &[]),
+        board_of(&ctx, content, "grass", &[]),
+    ];
+    let mut painters: Vec<_> = boards
+        .iter()
+        .map(|f| mapdraw::Painter::new(art, content, f, 0))
+        .collect();
+    for p in painters.iter_mut() {
+        p.prepare(0, 0, boards[0].width - 1, boards[0].height - 1);
+    }
+    let [plain, inset, sand, grass] = &painters[..] else {
+        unreachable!()
+    };
+    let n = mapdraw::INSET;
+    let mut spilt = 0;
+    // Away from the ends of the sides: their cells and the next ones out.
+    for wy in 6 * T..12 * T {
+        for x in 0..2 * T {
+            // East: the side's cell, then the sand beyond.
+            let wx = 16 * T + x;
+            let (a, b) = (plain.ground_px(wx, wy), inset.ground_px(wx, wy));
+            let (s, g) = (sand.ground_px(wx, wy), grass.ground_px(wx, wy));
+            if x < T - n {
+                assert_eq!((a, b), (g, g), "{wx},{wy}: grass on the east side");
+            } else if x < T {
+                assert_eq!(
+                    b,
+                    s.lerp(INK, mapdraw::INSET_SHADE),
+                    "{wx},{wy}: sand in shade"
+                );
+            } else {
+                assert_eq!(b, s, "{wx},{wy}: sand past the east side");
+                spilt += usize::from(a != s);
+            }
+            // West: the sand before the side, then its cell.
+            let wx = 9 * T + x;
+            let (a, b) = (plain.ground_px(wx, wy), inset.ground_px(wx, wy));
+            let (s, g) = (sand.ground_px(wx, wy), grass.ground_px(wx, wy));
+            if x < T + n {
+                assert_eq!(b, s, "{wx},{wy}: sand up to the strip's edge on the west");
+                spilt += usize::from(x < T && a != s);
+            } else {
+                assert_eq!((a, b), (g, g), "{wx},{wy}: grass on the west side");
+            }
+        }
+    }
+    eprintln!("pixels past the sides the grass spills on without an inset: {spilt}");
+    assert!(spilt > 100, "{spilt}");
+    // The fast way paints the same as pixel by pixel, the ends of the sides too.
+    let (w, h) = (203, 197);
+    for (cam_x, cam_y) in [(8 * T - 5, 2 * T + 3), (8 * T + 7, 2 * T - 9)] {
+        let mut c = Canvas::new(w as usize, h as usize, INK);
+        inset.paint_ground(&mut c, cam_x, cam_y);
+        for y in 0..h {
+            for x in 0..w {
+                assert_eq!(
+                    c.get(x as usize, y as usize),
+                    inset.ground_px(x + cam_x, y + cam_y),
+                    "camera {cam_x},{cam_y} at {x},{y}"
+                );
+            }
+        }
+    }
 }
 
 /// How long the ground of a screen takes, and of a whole map, on the outdoor maps. Not a test

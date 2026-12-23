@@ -12,7 +12,7 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Anim, Autotile, Bank, Content, Layer, TileDef};
+use crate::content::{Anim, Autotile, Bank, Content, Inset, Layer, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
@@ -88,6 +88,10 @@ const BANK: (f32, f32) = (-4.0, 0.0);
 /// radius from `STONE_R.0` to `STONE_R.1` pixels, side by side with a darker joint between.
 const STONE: i32 = 4;
 const STONE_R: (f32, f32) = (1.9, 2.7);
+/// The side of a cell with an `inset` shows its neighbour's ground in a strip this many
+/// pixels wide, darkened this much towards the ink on the east side, the shade of the bank.
+pub const INSET: i32 = 4;
+pub const INSET_SHADE: f32 = 0.35;
 
 /// Signed distance in pixels from a point (`dx`, `dy`) away from a corner of the cells to the
 /// ground covering `cells` of the four that meet there (bit 0 the top left, 1 the top right,
@@ -245,6 +249,8 @@ pub struct Painter<'a> {
     frame: u64,
     /// Dusk, night and dawn: animations play their night frames.
     night: bool,
+    /// Some tile has an `inset`: without one, a cell's ground is the same for every pixel.
+    insets: bool,
 }
 
 impl<'a> Painter<'a> {
@@ -300,6 +306,7 @@ impl<'a> Painter<'a> {
                 }
             })
             .collect();
+        let insets = content.tiles.iter().any(|d| d.inset != Inset::None);
         Painter {
             art,
             palette,
@@ -310,6 +317,7 @@ impl<'a> Painter<'a> {
             grounds: (0, 0, 0, Vec::new()),
             frame,
             night: false,
+            insets,
         }
     }
 
@@ -379,6 +387,63 @@ impl<'a> Painter<'a> {
         self.infer_ground(tx, ty)
     }
 
+    /// The side of cell (`tx`, `ty`) its tile's `inset` is on: 1 east, -1 west, 0 none.
+    fn inset(&self, tx: i32, ty: i32) -> i32 {
+        if !self.insets {
+            return 0;
+        }
+        match self.tile(tx, ty).map(|i| self.kind(i).def.inset) {
+            Some(Inset::E) => 1,
+            Some(Inset::W) => -1,
+            _ => 0,
+        }
+    }
+
+    /// The side of its cell whose inset strip the world pixel (`wx`, `wy`) lies in: 1 east,
+    /// -1 west, 0 none.
+    fn strip(&self, wx: i32, wy: i32) -> i32 {
+        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let side = self.inset(tx, ty);
+        let x = wx - tx * TILE;
+        if (side == 1 && x >= TILE - INSET) || (side == -1 && x < INSET) {
+            side
+        } else {
+            0
+        }
+    }
+
+    /// The cell whose ground cell (`tx`, `ty`) has for the world pixel (`wx`, `wy`): its own,
+    /// or, when its tile has an `inset`, its neighbour's on that side for the pixels beyond
+    /// it and those in a strip on the same side of a cell of its column, so a run of them
+    /// down a scarp is one strip of the lower ground, its edge inside the cells.
+    fn source(&self, tx: i32, ty: i32, wx: i32, wy: i32) -> (i32, i32) {
+        let side = self.inset(tx, ty);
+        if side == 0 {
+            return (tx, ty);
+        }
+        let col = wx.div_euclid(TILE);
+        if col == tx + side || (col == tx && self.strip(wx, wy) == side) {
+            (tx + side, ty)
+        } else {
+            (tx, ty)
+        }
+    }
+
+    /// The ground of cell (`tx`, `ty`) for the world pixel (`wx`, `wy`) (see `source`).
+    fn ground_for(&self, tx: i32, ty: i32, wx: i32, wy: i32) -> Option<usize> {
+        let (x, y) = self.source(tx, ty, wx, wy);
+        self.ground(x, y)
+    }
+
+    /// `col` in the shade of the bank when the world pixel lies in an east inset strip.
+    fn shaded(&self, col: Rgb, wx: i32, wy: i32) -> Rgb {
+        if self.strip(wx, wy) == 1 {
+            col.lerp(INK, INSET_SHADE)
+        } else {
+            col
+        }
+    }
+
     /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
     /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
@@ -425,7 +490,13 @@ impl<'a> Painter<'a> {
 
     /// The colour of the ground at a world pixel.
     pub fn ground_px(&self, wx: i32, wy: i32) -> Rgb {
-        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let col = self.ground_of(self.source(x, y, wx, wy), wx, wy);
+        self.shaded(col, wx, wy)
+    }
+
+    /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
+    fn ground_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Rgb {
         let Some(own) = self.ground(tx, ty) else {
             return INK;
         };
@@ -437,7 +508,7 @@ impl<'a> Painter<'a> {
             (wx - TILE / 2).div_euclid(TILE),
             (wy - TILE / 2).div_euclid(TILE),
         );
-        let corner = self.corner(own, cx, cy);
+        let corner = self.corner(own, cx, cy, (wx, wy));
         if corner.n == 1 {
             return self.texel(own, tx, ty, wx, wy);
         }
@@ -447,8 +518,9 @@ impl<'a> Painter<'a> {
     }
 
     /// The grounds round the corner where cells (`cx`, `cy`) to (`cx + 1`, `cy + 1`) meet, for
-    /// a pixel on ground `own`: a cell whose ground does not blend counts as `own`.
-    fn corner(&self, own: usize, cx: i32, cy: i32) -> Corner {
+    /// the world pixel (`wx`, `wy`) on ground `own`: a cell whose ground does not blend counts as
+    /// `own`.
+    fn corner(&self, own: usize, cx: i32, cy: i32, (wx, wy): (i32, i32)) -> Corner {
         let own_t = self.kind(own).terrain;
         let mut grounds = [(0usize, 0u8); 4];
         let mut terrains = [usize::MAX; 4];
@@ -458,7 +530,7 @@ impl<'a> Painter<'a> {
             .enumerate()
         {
             let t = self
-                .ground(x, y)
+                .ground_for(x, y, wx, wy)
                 .filter(|t| self.kind(*t).def.blend)
                 .unwrap_or(own);
             let terr = self.kind(t).terrain;
@@ -745,7 +817,8 @@ impl<'a> Painter<'a> {
                 let x1 = (qx * HALF + HALF - cam_x).min(w);
                 let tx = qx.div_euclid(2);
                 let cx = tx - 1 + qx.rem_euclid(2);
-                match self.plain_quarter(tx, ty, cx, cy) {
+                let at = (qx * HALF, qy * HALF);
+                match self.plain_quarter(tx, ty, cx, cy, at) {
                     Some((idx, sp)) => {
                         let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
                         let (sw, sh) = (sp.width as i32, sp.height as i32);
@@ -761,8 +834,19 @@ impl<'a> Painter<'a> {
                         }
                     }
                     None => {
-                        let rows = (x0, x1, y0, y1);
-                        if !self.paint_mixed_quarter(c, (tx, ty), (cx, cy), rows, (cam_x, cam_y)) {
+                        // A strip of an inset splits the quarter in two.
+                        let split = match self.inset(tx, ty) {
+                            1 => tx * TILE + TILE - INSET - cam_x,
+                            -1 => tx * TILE + INSET - cam_x,
+                            _ => x0,
+                        }
+                        .clamp(x0, x1);
+                        let cam = (cam_x, cam_y);
+                        let (t, cell) = ((tx, ty), (cx, cy));
+                        let painted = [(x0, split), (split, x1)].into_iter().all(|(a, b)| {
+                            a == b || self.paint_mixed_quarter(c, t, cell, (a, b, y0, y1), cam)
+                        });
+                        if !painted {
                             for y in y0..y1 {
                                 for x in x0..x1 {
                                     c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
@@ -778,8 +862,9 @@ impl<'a> Painter<'a> {
     /// A quarter of tile `t` at a border between terrains, whose pixels all lie nearest the
     /// corner where cells `corner` to `corner + (1, 1)` meet: what `ground_px` does for each
     /// pixel, with everything that is the same across the quarter worked out once. The canvas
-    /// pixels `x0..x1` by `y0..y1` are painted; false, painting nothing, when the tile is not
-    /// one this handles (no ground, or ground that does not blend).
+    /// pixels `x0..x1` by `y0..y1` are painted, all on the same side of the edge of an inset
+    /// strip; false, painting nothing, when the tile is not one this handles (no ground, or
+    /// ground that does not blend).
     fn paint_mixed_quarter(
         &self,
         c: &mut Canvas,
@@ -788,13 +873,16 @@ impl<'a> Painter<'a> {
         (x0, x1, y0, y1): (i32, i32, i32, i32),
         (cam_x, cam_y): (i32, i32),
     ) -> bool {
+        let at = (x0 + cam_x, y0 + cam_y);
+        let (tx, ty) = self.source(tx, ty, at.0, at.1);
         let Some(own) = self.ground(tx, ty) else {
             return false;
         };
         if !self.kind(own).def.blend {
             return false;
         }
-        let corner = self.corner(own, cx, cy);
+        let corner = self.corner(own, cx, cy, at);
+        let shade = self.strip(at.0, at.1) == 1;
         let mut looks = [None; 4];
         for (look, &(idx, _)) in looks.iter_mut().zip(&corner.grounds[..corner.n]) {
             let kind = self.kind(idx);
@@ -821,7 +909,15 @@ impl<'a> Painter<'a> {
                 } else {
                     self.colour(&corner, wx, wy, |k| texel(k, wx, wy))
                 };
-                c.set(x, y, col);
+                c.set(
+                    x,
+                    y,
+                    if shade {
+                        col.lerp(INK, INSET_SHADE)
+                    } else {
+                        col
+                    },
+                );
             }
         }
         true
@@ -829,15 +925,26 @@ impl<'a> Painter<'a> {
 
     /// The ground tile at (`tx`, `ty`) and its sprite when a quarter of it whose pixels lie
     /// nearest the corner of cells (`cx`..=`cx + 1`, `cy`..=`cy + 1`) is simply the tile's texture: the
-    /// tile does not blend, or those four blend as its own terrain.
-    fn plain_quarter(&self, tx: i32, ty: i32, cx: i32, cy: i32) -> Option<(usize, &'a Sprite)> {
+    /// tile does not blend, or those four blend as its own terrain, and no inset strip lies in
+    /// it. (`wx`, `wy`): its top left world pixel.
+    fn plain_quarter(
+        &self,
+        tx: i32,
+        ty: i32,
+        cx: i32,
+        cy: i32,
+        (wx, wy): (i32, i32),
+    ) -> Option<(usize, &'a Sprite)> {
+        if self.strip(wx, wy) != 0 || self.strip(wx + TILE / 2 - 1, wy) != 0 {
+            return None;
+        }
         let own = self.ground(tx, ty)?;
         let k = self.kind(own);
         let sp = k.sprite?;
         if k.def.blend {
             for (x, y) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)] {
                 let t = self
-                    .ground(x, y)
+                    .ground_for(x, y, wx, wy)
                     .filter(|t| self.kind(*t).def.blend)
                     .unwrap_or(own);
                 if self.kind(t).terrain != k.terrain {

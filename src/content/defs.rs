@@ -854,6 +854,11 @@ pub struct TileDef {
     /// Objects and structures: the ground drawn underneath (default: from the neighbours).
     #[serde(default)]
     pub ground: Option<String>,
+    /// On the east or west side of raised ground (a scarp's side pieces): the lower ground of
+    /// the neighbour on that side comes a few pixels into the cell (`mapdraw::INSET`), in
+    /// shade on the east, so the edge stands inside the cell, not on its border.
+    #[serde(default)]
+    pub inset: Inset,
     /// Objects: other sprites to pick from, so a forest is not one tree repeated.
     #[serde(default)]
     pub alt: Vec<String>,
@@ -899,6 +904,18 @@ pub enum Layer {
     Floor,
     Object,
     Structure,
+}
+
+/// Which side of a cell the ground of its neighbour comes into (`TileDef::inset`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Inset {
+    #[default]
+    None,
+    /// The east side, in shade.
+    E,
+    /// The west side.
+    W,
 }
 
 /// What a ground's bank is built of (`TileDef::bank`).
