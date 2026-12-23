@@ -12,8 +12,9 @@ top left, outlined in ink:
                    Big masses, several times a tree's height, drawn as the title's cliffs:
                    far ridges pale and bluish with light snow on the highest tops, a near
                    ridge of dark stone split by upright cracks, lit edges, moss near the top.
-                   No foot: the bottom edge is ragged and open, and the wood and rocks round
-                   them make the join with the ground. They overlap when set side by side.
+                   The foot rises and falls in long swells with no ink along it, and grass
+                   grows up over its last pixels in uneven tufts; the wood and rocks round
+                   them finish the join with the ground. They overlap when set side by side.
                    Each comes in three variants (v0 v1 v2), the same light and different
                    ridges, picked by place.
 
@@ -131,14 +132,15 @@ def mountains(w, h, far, near, seed):
     upright cracks, its upper edges lit, moss in the hollows near the top. Far ridges (peaks as
     (x, top, west half width, east half width)) are pale and bluish behind, with light snow on
     the highest tops only; the near ridge is the dark stone. The light falls on the west side
-    of every slope. No foot: the bottom edge is ragged and open, and the tiles round it (wood,
-    rock, hills) make the join with the ground."""
+    of every slope. The foot (foot_line) rises and falls in long swells, with no ink along it
+    and grass in tufts over its last pixels (grass_foot); the tiles round it (wood, rock, hills)
+    finish the join with the ground."""
     rock = fbm(128, seed, ((16, .45), (8, .35), (4, .2)))
     g = grid(w, h)
     base = h - 1
     ftop, fside = ridge_line(w, far, base, seed, 1.2)
     ntop, nside = ridge_line(w, near, base, seed + 1, 1.6)
-    floor_ = [base - 2 - int(speck(x // 3, 9, seed) * 8 + speck(x // 7, 8, seed) * 6) for x in range(w)]
+    floor_ = foot_line(w, base, seed)
     snowline = min(ftop) + (base - min(ftop)) * 0.12
     for x in range(w):
         crack_w = speck(x // 2, 4, seed) > 0.95                   # now and then a crack down the far face
@@ -172,7 +174,52 @@ def mountains(w, h, far, near, seed):
             if depth < 6 and speck(x // 2, y, seed + 7) > 0.8 and lit_:
                 c = 'g' if speck(x, y, seed + 8) > 0.5 else 'G'   # moss in a hollow near the top
             g[y][x] = c
-    return ink(g, 'K')
+    return grass_foot(ink(g, 'K'), floor_, seed)
+
+
+def wave(x, step, seed, k):
+    """Value noise along x: a speck every `step` columns, eased between them."""
+    i, t = divmod(x / step, 1)
+    a, b = speck(int(i), k, seed), speck(int(i) + 1, k, seed)
+    t = t * t * (3 - 2 * t)
+    return a + (b - a) * t
+
+
+def foot_line(w, base, seed):
+    """The bottom of the rock per column: long soft swells and a few one-pixel bites, so the
+    foot never steps in even teeth."""
+    out = []
+    for x in range(w):
+        y = base - 2 - wave(x, 13.3, seed, 9) * 9 - wave(x, 31.7, seed, 8) * 11
+        if speck(x, 11, seed) > 0.86:
+            y -= 1                                                # a bite here and there
+        out.append(int(round(y)))
+    return out
+
+
+def grass_foot(g, floor_, seed):
+    """Where the rock meets the ground: no ink along the foot, and grass grows up over its
+    last pixels in tufts of uneven height, lit on the left of each blade, so the stone stands in
+    the meadow rather than on a drawn line."""
+    h, w = len(g), len(g[0])
+    top = min(floor_) - 1
+    for y in range(max(0, top), h):                               # the ink along the foot goes
+        for x in range(w):
+            if g[y][x] == 'K' and y > floor_[x] - 1 and not (x in (0, w - 1)):
+                below_rock = y > floor_[x]
+                side = any(0 <= x + d < w and y <= floor_[x + d] for d in (-1, 1))
+                if below_rock or not side or y > min(floor_[max(0, x - 1)], floor_[min(w - 1, x + 1)]) - 3:
+                    g[y][x] = '.'
+    for x in range(w):
+        if g[floor_[x]][x] in '.K':
+            continue
+        t = int(wave(x, 2.6, seed, 12) * 4 + speck(x, 13, seed) * 2)   # 0..5 pixels of grass
+        for y in range(floor_[x] - t + 1, floor_[x] + 1):
+            if 0 <= y < h and g[y][x] not in '.K':
+                g[y][x] = 'I' if speck(x, y, seed + 14) > 0.45 else 'i'
+        if t >= 3 and speck(x, 15, seed) > 0.6 and floor_[x] + 1 < h:
+            g[floor_[x] + 1][x] = 'I'                             # a blade a pixel past the stone
+    return g
 
 
 # Three variants of each size, the same light, different ridges: the engine picks one by
