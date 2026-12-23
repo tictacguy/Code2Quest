@@ -1,5 +1,5 @@
-# Hesper's house: a hearth, a cupboard, a table with a chair behind it, one bed with a blanket
-# chest at its foot, and the shepherd's sacks of wool and a basket in the corner.
+# Hesper's house: a hearth, a cupboard, a tall dresser, a table on a rug with a chair at each
+# side, one bed with a blanket chest at its foot, and the shepherd's sacks of wool by the door.
 
 id = "hesper_house"
 name = "Hesper's House"
@@ -12,10 +12,10 @@ exit = { at = [0, 0], to = "thornwick", pos = [53, 23] }
 grid = '''
 #########
 #o#C#&#o#
-#.H...h.#
-#.b123T.#
-#.c789..#
-#....Puz#
+#.H...M.#
+#.b1A3..#
+#.cjVk..#
+#..789.z#
 ####_####
 '''
 
@@ -24,19 +24,19 @@ grid = '''
 "&" = "hearth"
 "." = "floor_wood"
 "1" = "carpet_nw"
-"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
 "C" = "cupboard"
-"P" = "plant"
-"T" = "table_set"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "c" = "blanket_chest"
-"h" = "chair"
 "o" = "window"
-"u" = "basket"
 "z" = "sacks"
+"V" = "table_long_s_rug"
+"M" = "dresser_tall"
+"A" = "table_long_n_rug"
+"j" = "chair_side_r_rug"
+"k" = "chair_side_l_rug"
