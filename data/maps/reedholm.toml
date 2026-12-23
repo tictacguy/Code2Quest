@@ -24,8 +24,8 @@
 #
 # The lake (see data/npcs/reedholm.toml, Tobb): the lake stands at the flood mark. Opening A
 # or C takes it down a mark, B sends it up a mark. A and C with B shut give the King's Still,
-# two marks down: the old quay comes up under the keep, and at dusk stones come up along the
-# keep's reflection, out to the shrine.
+# two marks down: the old quay comes up under the keep, and at dusk stones come up from its
+# end, out to the shrine.
 
 id = "reedholm"
 name = "Reedholm"
