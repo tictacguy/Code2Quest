@@ -7,16 +7,8 @@ use code2quest::content::{Content, Pose};
 use code2quest::input::Keymap;
 use code2quest::render::Art;
 
-/// The tiles someone can sleep on. The keep's beds and cots are still the old ones, a cell
-/// each: they get the two-cell bed when the interiors are redrawn.
-const BEDS: &[&str] = &[
-    "bed",
-    "bed_head",
-    "bed_asleep",
-    "bed_asleep_head",
-    "keep_bed",
-    "keep_cot",
-];
+/// Where someone lies asleep: the head of a bed two cells long, with the pillow.
+const BEDS: &[&str] = &["bed_head", "keep_bed_head", "keep_cot_head"];
 
 fn ctx() -> Ctx {
     let a = Assets::embedded();
