@@ -11,17 +11,17 @@ music = "vale"
 
 grid = '''
 ~~~~~~~~~~~~~~~~
-~~~~s/~~~~~~~~~~
-~~sssss~~~~ss~~~
+~~~~~/~~~~~~~~~~
+~ssssss~~~~ss~~~
 ~ssssssXXXsssss~
-sssdmssXTXcssss~
-ssdddgssrsssssss
-.dd'd.ss.ssqssss
-..'.d..sFw..dmss
-.,.......'..dd.s
-Y..,.'..,...'.dd
-YY'.......,..'.Y
-YYY.'..,..'..YYY
+sdddmssXTXcssss~
+sddddgssrsssssss
+.dddd.ss.ssqssss
+.......sFw..dmss
+.,..........ddds
+Y..,....,...dddd
+YY'.......,....Y
+YYY....,.....YYY
 '''
 
 [legend]
