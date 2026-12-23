@@ -213,7 +213,7 @@ impl Field {
         let mut set = |at: (i32, i32), tile: &str| {
             if inside(at) {
                 self.tiles[(at.1 * self.width + at.0) as usize] =
-                    content.lay(&m.def.warps, at, content.tile_index[tile]);
+                    content.lay(&m.def, at, content.tile_index[tile]);
             }
         };
         for p in &m.def.patches {

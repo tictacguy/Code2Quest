@@ -31,7 +31,6 @@ const SHUT: &[(&str, (i32, i32), &str)] = &[
     ("reedholm", (23, 25), "home_long"),
     ("reedholm", (30, 25), "cottage_slate"),
     ("reedholm", (4, 29), "cottage_thatch"),
-    ("reedholm", (57, 30), "lake_shrine"),
     ("reedholm", (45, 37), "boathouse"),
     ("reedholm", (51, 37), "stilt_house_tall"),
     ("reedholm", (4, 41), "forge"),
@@ -110,7 +109,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         *per_map.entry(m).or_default() += 1;
     }
     assert_eq!(per_map["thornwick"], 4);
-    assert_eq!(per_map["reedholm"], 16);
+    assert_eq!(per_map["reedholm"], 15);
     for m in [
         "nomad_forest",
         "nomad_mountain",
@@ -146,7 +145,20 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
             }
         }
     }
-    assert!(open > 20, "{open} doors with a warp");
+    assert!(open > 10, "{open} doors with a warp");
+    // A door with a trigger on it plays its scene when stepped on: it stays open too, like
+    // Reedholm's shrine, whose altar stands at its door.
+    let reedholm = c.map("reedholm");
+    let t = reedholm.tile_at(57, 30).unwrap();
+    assert_eq!(c.tile(t).id, "lake_shrine");
+    assert!(
+        reedholm
+            .def
+            .triggers
+            .iter()
+            .any(|g| g.at.contains(&(57, 30)))
+    );
+    assert!(c.is_door(t) && c.walk_at(|x, y| reedholm.tile_at(x, y), 57, 30));
 }
 
 /// The cells reached from every way onto the map (its warps' arrivals and the walkable
