@@ -156,20 +156,20 @@ WWW44555555544WW
 sprite barrel
 size 16 16
 frame base
-.....mmmmmm.....
-....mnnnnnnm....
-...mnUUuUUUnm...
-...mnUuUUuUum...
-...mSnnnnnnUm...
+................
+....mmmmmmmm....
+...m44444443m...
+..m4XXzXXzXX3m..
+..m4XXzXXzXX3m..
+..m3XXzXXzXX3m..
+...m33333332m...
+..mnSnUnnUnUum..
+..mnSnUnnUnUum..
 ..m3444443332m..
 ..mnSnUnnUnUum..
 ..mnSnUnnUnUum..
 ..mnSnUnnUnUum..
 ..m3444443332m..
-..mnSnUnnUnUum..
-..mnSnUnnUnUum..
-..mnSnUnnUnUum..
-...m34443332m...
 ...mUUUuuuuum...
 ....mmmmmmmm....
 
@@ -177,20 +177,20 @@ sprite crate
 size 16 16
 frame base
 ..mmmmmmmmmmmm..
+.mSSSSSSSSSSSUm.
 .mnnnnnnnnnnnUm.
-.mnSSnSSSSnSSUm.
+.mnUnnnnUnnnnUm.
 .mnnnnnnnnnnnUm.
+.mnnnUnnnnnUnUm.
+.mUUUUUUUUUUUum.
 .mnnnnnnnnnnnum.
-.mnUuUUUUUUnnum.
 .mnUuUUUUUnnUum.
-.mnUuUUUUnnuUum.
 .mnUuUUUnnUuUum.
-.mnUuUUnnUUuUum.
 .mnUuUnnUUUuUum.
 .mnUunnUUUUuUum.
-.mnUnnUUUUUuUum.
 .mnnnUUUUUUuUum.
 .mUUUUUUUUUUUum.
+.muuuuuuuuuuuum.
 ..mmmmmmmmmmmm..
 
 # Two crates stacked.
@@ -505,26 +505,34 @@ frame base
 .KuuuuuyuuuuuuK.
 ..KKKKKKKKKKKK..
 
-# Interior furniture. counter, shelf and pew join seamlessly in a row.
+# Interior furniture. counter, counter_l and counter_r join seamlessly in a row.
 sprite counter
-size 16 16
+size 16 24
 frame base
 ................
 ................
-KKKKKKKKKKKKKKKK
+................
+mmmmmmmmmmmmmmmm
 SSSSSSSSSSSSSSSS
 nnnnnnnnnnnnnnnn
-nnnSnnnnnnnnSnnn
+nnUUnnnnnnnnUUnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-UnnnnnuUUnnnnnuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UuuuuuuUUuuuuuuU
+UUnnnnnnnnnnuUUU
+UUnUUUUUUUUUuUUU
+UUnUUUUUUUUUuUUU
+UUnUUUUUUUUUuUUU
+UUnUUUUUUUUUuUUU
+UUnUUUUUUUUUuUUU
+UUuuuuuuuuuuuUUU
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-KKKKKKKKKKKKKKKK
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
 
 sprite shelf
 size 16 16
@@ -577,62 +585,62 @@ KuuKKKKKKKKKKuuK
 sprite bed
 size 16 16
 frame base
-..KK........KK..
-.KSnKKKKKKKKSnK.
-.KnUnnnnnnnnnUK.
-.KnUUUUUUUUUUuK.
-.KnuuuuuuuuuuuK.
-.Kn5WWWWWWW54uK.
-.Kn4555555544uK.
-.KnWWWWWWWWW5uK.
-.KnRooRRooRRRuK.
-.KnRooRRooRRruK.
-.KnRRooRRooRruK.
-.KnRRooRRooRruK.
-.KnrrrrrrrrrruK.
-.KnnnnnnnnnnnUK.
-.KUUUUUUUUUUUuK.
-..KKKKKKKKKKKK..
+..mmmmmmmmmmmm..
+.mSnnnnnnnnnnUm.
+.mnUUUUUUUUUUum.
+.mmmmmmmmmmmmmm.
+.mUWWWWWWWWWW5m.
+.mUWWWWWWWWW55m.
+.mU5555555555um.
+.mURRRRRRRRRRrm.
+.mURooRRooRRRrm.
+.mURRooRRooRRrm.
+.mURooRRooRRRrm.
+.mURRooRRooRRrm.
+.mUrrrrrrrrrrrm.
+.mnnnnnnnnnnnUm.
+.mUUUUUUUUUUUum.
+..mmmmmmmmmmmm..
 
 sprite table
 size 16 16
 frame base
 ................
 ................
-................
-................
-.KKKKKKKKKKKKKK.
-KSnnnnnnnnnnnnUK
-KnnnnnnnnnnnnnUK
-KnnnSnnnnnnnnnUK
-KnnnnnnnnnnnnnuK
-KUUUUUUUUUUUUUuK
-KuuuuuuuuuuuuuuK
-KUuKKKKKKKKKKUuK
-KUuK........KUuK
-KUuK........KUuK
-KUuK........KuuK
-KuuK........KuuK
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnum
+mUUUUUUUUUUUUUum
+muuuuuuuuuuuuuum
+mUummmmmmmmmmUum
+mUum........mUum
+mUum........muum
+.mm..........mm.
 
 sprite chair
 size 16 16
 frame base
-................
-................
-................
-.....KKKKKK.....
-....KnnnnnUK....
-....KnUUUUuK....
-....KnUnnUuK....
-....KnUUUUuK....
-....KnUKKUuK....
-...KSnnnnnnUK...
-...KUUUUUUUuK...
-...KuUKKKKuuK...
-...KuUK..KuuK...
-...KuUK..KuuK...
-...KuuK..KuuK...
-....KK....KK....
+....mmmmmmmm....
+...mSSSSSSSUm...
+...mnUUUUUUUm...
+...mn..nU..Um...
+...mn..nU..Um...
+...mn..nU..Um...
+...mnnnnnnnUm...
+..mUnnnnnnnnUm..
+..mnSSSSSSSSUm..
+..mnSSSSSSSnUm..
+..mUUUUUUUUUUm..
+..muuuuuuuuuum..
+..mnummmmmmuUm..
+..mnum....muUm..
+..mUm......mum..
+...m........m...
 
 # Stone hearth with a mantel, the fire flickers.
 sprite hearth
@@ -1051,42 +1059,58 @@ mmmmmm..........
 # a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the
 # Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.
 sprite counter_l
-size 16 16
+size 16 24
 frame base
+................
 ................
 ................
 .mmmmmmmmmmmmmmm
 mSSSSSSSSSSSSSSS
 mSnnnnnnnnnnnnnn
-mSnSnnnnnnnnSnnn
+mSnUUnnnnnnnUUnn
+mSnnnnnnnnnnnnnn
+mSnnnnnnnnnnnnnn
+mSnnnnnnnnnnnnnn
+mSnnnnnnnnnnnnnn
 mUUUUUUUUUUUUUUU
 muuuuuuuuuuuuuuu
-mnnnnnuUUnnnnnuU
-mnUUUUuUUnUUUUuU
-mnUUUUuUUnUUUUuU
-mnUUUUuUUnUUUUuU
-muuuuuuUUuuuuuuU
+mUnnnnuUUnnnnuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUnUUUuUUnUUUuUU
+mUuuuuuUUuuuuuUU
 mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
 muuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 
 sprite counter_r
-size 16 16
+size 16 24
 frame base
+................
 ................
 ................
 mmmmmmmmmmmmmmm.
 SSSSSSSSSSSSSSum
 nnnnnnnnnnnnnnum
-nnnSnnnnnnnnSnum
+nnUUnnnnnnnUUnum
+nnnnnnnnnnnnnnum
+nnnnnnnnnnnnnnum
+nnnnnnnnnnnnnnum
+nnnnnnnnnnnnnnum
 UUUUUUUUUUUUUUum
 uuuuuuuuuuuuuuum
-UnnnnnuUUnnnnnum
-UnUUUUuUUnUUUUum
-UnUUUUuUUnUUUUum
-UnUUUUuUUnUUUUum
-UuuuuuuUUuuuuuum
+UUnnnnuUUnnnuUum
+UUnUUUuUUnUUuUum
+UUnUUUuUUnUUuUum
+UUnUUUuUUnUUuUum
+UUnUUUuUUnUUuUum
+UUnUUUuUUnUUuUum
+UUuuuuuUUuuuuUum
 UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
 uuuuuuuuuuuuuuum
 mmmmmmmmmmmmmmmm
 
@@ -1134,11 +1158,12 @@ sprite cupboard
 size 16 24
 frame base
 .mmmmmmmmmmmmmm.
-mnnnnnnnnnnnnnnm
-mnSSSSSSSSSSSSUm
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
 mUuuuuuuuuuuuuUm
 mUu5W5u5W5u5W5Um
-mUuW4WuW4WuW4WUm
 mUu5W5u5W5u5W5Um
 mnnnnnnnnnnnnnUm
 mUuuuuuuuuuuuuUm
@@ -1149,7 +1174,6 @@ mnnnnnnnnnnnnnUm
 mUnnnnnmmnnnnnUm
 mUnUUUUmmUUUUnUm
 mUnUUYUmmUYUUnUm
-mUnUUUUmmUUUUnUm
 mUnUUUUmmUUUUnUm
 mUnUUUUmmUUUUnUm
 mUuuuuummuuuuuUm
@@ -1191,40 +1215,40 @@ size 16 16
 frame base
 ................
 ................
-................
-........mmmm....
-.mmmmmmmmWWmmmm.
-mSm5W5mnmnnYYyUm
-mnmWqWmnmnnyYyUm
-mnnmmmnnmmmmnnUm
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSSUm
+mnnWWWnnnnnUUnUm
+mnW555WnnnUYYUUm
+mnnWWWnZUnnUUuUm
+mnnnnnnUZnnnnnUm
+mnnnnnnnnnnnnnUm
 mnnnnnnnnnnnnnum
 mUUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
 mUummmmmmmmmmUum
 mUum........mUum
-mUum........mUum
 mUum........muum
-muum........muum
+.mm..........mm.
 
 sprite desk
 size 16 16
 frame base
 ................
-..........O.....
-..........L.....
-.........mWm....
-.mmmmmmmmmWmmmm.
-mmmmmmmmnm4ZZXUm
-mmWWmWWmnnnXZzUm
-mmW5m5WmnnnnnnUm
-mmmmmmmmnnnnnnum
+...........O....
+.mmmmmmmmmmLmmm.
+mSSSSSSSSSSWSSUm
+mnnnnnnnnnW4WnUm
+mWWWmWWWnnnnnnUm
+mW5W4W5WnnnnnnUm
+mWWWmWWWnnZZXnUm
+mnnnnnnnnnXZznUm
+mnnnnnnnnnnnnnum
 mUUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
 mUummmmmmmmmmUum
 mUum........mUum
-mUum........mUum
 mUum........muum
-muum........muum
+.mm..........mm.
 
 sprite anvil
 size 16 16
@@ -1327,36 +1351,36 @@ mmmmmmmmmmmmmmmm
 sprite bed_asleep
 size 16 16
 frame f0
-..mm........mm..
-.mSnmmmmmmmmSnm.
-.mnUnnnnnnnnnUm.
+..mmmmmmmmmmmm..
+.mSnnnnnnnnnnUm.
 .mnUUUUUUUUUUum.
-.mnuuummmmuuuum.
-.mn5WmUUUUm54um.
-.mn45mUkkUm44um.
-.mnWWWmmmmWW5um.
-.mnRmmmmmmmmRum.
-.mnRooRRooRRrum.
-.mnRRooRRooRrum.
-.mnRRooRRooRrum.
-.mnrrrrrrrrrrum.
+.mmmmmmmmmmmmmm.
+.mUWWWmmmmWWW5m.
+.mUWWmUUUUmW55m.
+.mU55mUkkUm55um.
+.mURRRmmmmRRRrm.
+.mURmmmmmmmmRrm.
+.mURRooRRooRRrm.
+.mURooRRooRRRrm.
+.mURRooRRooRRrm.
+.mUrrrrrrrrrrrm.
 .mnnnnnnnnnnnUm.
 .mUUUUUUUUUUUum.
 ..mmmmmmmmmmmm..
 frame f1
-..mm........mm..
-.mSnmmmmmmmmSnW.
-.mnUnnnnnnnnnUm.
+..mmmmmmmmmmmm..
+.mSnnnnnnnnnnUW.
 .mnUUUUUUUUUUum.
-.mnuuummmmuuuum.
-.mn5WmUUUUm54um.
-.mn45mUkkUm44um.
-.mnWmmmmmmmm5um.
-.mnmRoRRoRRomum.
-.mnRooRRooRRrum.
-.mnRRooRRooRrum.
-.mnRRooRRooRrum.
-.mnrrrrrrrrrrum.
+.mmmmmmmmmmmmmm.
+.mUWWWmmmmWWW5m.
+.mUWWmUUUUmW55m.
+.mU55mUkkUm55um.
+.mURmmmmmmmmRrm.
+.mUmRoRRoRRomrm.
+.mURRooRRooRRrm.
+.mURooRRooRRRrm.
+.mURRooRRooRRrm.
+.mUrrrrrrrrrrrm.
 .mnnnnnnnnnnnUm.
 .mUUUUUUUUUUUum.
 ..mmmmmmmmmmmm..
