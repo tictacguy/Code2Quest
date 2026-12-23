@@ -104,7 +104,7 @@ const STONE: i32 = 4;
 const STONE_R: (f32, f32) = (1.9, 2.7);
 /// The side of a cell with an `inset` shows its neighbour's ground in a strip this many
 /// pixels wide, darkened this much towards the ink on the east side, the shade of the bank.
-pub const INSET: i32 = 4;
+pub const INSET: i32 = 3;
 pub const INSET_SHADE: f32 = 0.35;
 
 /// Signed distance in pixels from a point (`dx`, `dy`) away from a corner of the cells to the
