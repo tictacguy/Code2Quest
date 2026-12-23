@@ -410,11 +410,11 @@ ss
 id = "lake_kings_still"
 when = ["flag:lake_kings_still"]
 at = [17, 0]
-legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3" }
+legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3", "b" = "boat_r" }
 grid = '''
 sss
   ss                             s
-  ss                          ssss  ss
+  ss                          ssss  bs
    ss                       sssss   sssss
     ss                     sss        ssss
                           ss             ss
