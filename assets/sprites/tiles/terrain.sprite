@@ -1371,11 +1371,11 @@ ghhhHhHHhhhhhhhhhGGGGGggGgGgGK..
 ghhhhhhhhhhhhhhhGGGGGGggGGgGGgK.
 ghhhhhhhhhhhhhgGgGGGGgggGGGGGgK.
 ghhhhhhhhhhhhhGgGGGGGggggGGGGgK.
-ghhhhhGhGhhhhGGGGGGggggggGgGgggK
-ghhhhhhGhhhhGGGGGGGGgggggGGggggK
-ghhhhhhhhhGGGGGGGGGgggggggGggggK
-gGhhhhhhGGGGGGGGGGgggggggggggggK
-.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.
+ghhhhhGhGhhhhGGGGGGggggggGgGggig
+IihhIhhGhhhhGGGGGGGGgggggGGigG.i
+..IIIhihIhGGGGGGGGGgggiGggGiG...
+.....IIIIIIiiII.GGGGGG.iiGG.....
+................................
 
 # River bridge east-west: boards across, a log rail each side (tools/art/bridges.py).
 sprite bridge_h
