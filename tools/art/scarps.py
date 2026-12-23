@@ -11,7 +11,7 @@ under the grass, for meadows and hills; `rock`, grey stones, for headlands and s
 `stone`, a dressed wall with no turf, for a paved level (a square). Stone has only the face.
 
 On the level's own cells (objects over the level's grass; the side strips block):
-  n            the level's north edge (lower above): a thin dark edge, the grass lit at its lip.
+  n            the level's north edge (lower above): no stone, the clumps' dark rim and shade.
   w, e         its west and east sides (lower to that side): a strip of the side wall, lit on
                the west, in shade on the east, the grass spilling over it. Also the south
                corners of the level, where the side runs down into the face's end.
@@ -108,7 +108,10 @@ def grass_px(x, y, seed):
 def edge_px(skin, side, d, line, cover, x, y):
     """A pixel `d` in from an edge that drops, on the side `side`: the line of stone (`line`
     wide, none on the north), the clumps of grass coming over it to `cover`, their dark rim
-    broken here and there, a lit blade inside it; past that the level's grass (None)."""
+    (broken here and there on the sides, whole on the north, where the clumps stand 0 to 2 px
+    in), a lit blade inside it; past that the level's grass (None)."""
+    if d < cover and side == 'n':
+        return None                                                   # between the clumps: the grass beyond
     if d < cover:
         k = LINE_KEYS[side][min(d, len(LINE_KEYS[side]) - 1)]
         if speck(x, y, 29) > 0.8:
@@ -117,8 +120,12 @@ def edge_px(skin, side, d, line, cover, x, y):
     if d == cover:                                                    # the rim of a clump
         r = speck(x, y, 31)
         if side == 'n':
-            return 'i' if r > 0.7 else 'I' if r > 0.3 else None
+            return 'i' if r > 0.15 else 'I'                           # unbroken, so the drop reads
         return 'i' if r > 0.35 else 'I'
+    if side == 'n' and d == cover + 1:
+        return 'I' if speck(x, y, 33) > 0.2 else None                 # the clump's shade under its rim
+    if side == 'n' and d == cover + 2:
+        return 'J' if speck(x, y, 32) > 0.45 else None
     if d == cover + 1:
         r = speck(x, y, 32)
         if side == 'e':
@@ -139,7 +146,7 @@ def edge(skin, piece, seed=0):
     over = {s_: clumps(seed + 50 + i, 0, 0, 2) for i, s_ in enumerate('nwe')}
 
     def at(side, d, t):
-        cover = max(0, line[side][t] - over[side][t]) if side != 'n' else 0
+        cover = max(0, line[side][t] - over[side][t]) if side != 'n' else over['n'][t]
         return side, d, line[side][t], cover
 
     for y in range(16):
