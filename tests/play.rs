@@ -338,7 +338,7 @@ fn the_island_day(app: &mut App) {
     assert!(clock_runs(app), "the clock runs from bedtime");
 
     enter(app, "lighthouse_upstairs");
-    use_at(app, (1, 4));
+    use_at(app, (3, 5));
     assert!(flag(app, "massacre"));
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_gran");
@@ -458,7 +458,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert!(!clock_runs(&mut app), "the clock waits for bedtime");
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
-    use_at(&mut app, (1, 4));
+    use_at(&mut app, (3, 5));
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
     the_island_day(&mut app);
 
