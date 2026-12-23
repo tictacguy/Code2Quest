@@ -502,7 +502,7 @@ species = "Umano"
 occupation = "Guardia alla porta della sala del re"
 
 [npc.nodes.first]
-say = [["State dritti, ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
+say = [["\"Schiena dritta\", ci hanno detto. Al re non importava come stavamo in piedi. Gli importava se avevamo mangiato."]]
 
 [[npc]]
 id = "keep_throne_guard_a"
@@ -586,7 +586,7 @@ occupation = "Sguattero"
 schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
-say = [["Ho strofinato quella pentola quattro volte. Sigrun dice che dentro c'è ancora ieri."]]
+say = [["Ho strofinato quella pentola quattro volte. Sigrun dice che sa ancora di ieri."]]
 
 [[npc]]
 id = "ketil"
@@ -602,12 +602,12 @@ say = [["Dadi? No? Allora va' a disturbare il capitano. È fuori, che guarda sto
 id = "arvo"
 name = "Arvo"
 species = "Umano"
-occupation = "Castellano della rocca"
+occupation = "Intendente della rocca"
 schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
 say = [
-  ["Pulisciti gli stivali. La principessa tiene gli orari di suo padre, e io tengo la sua casa."],
+  ["Pulisciti gli stivali. La principessa tiene gli orari di suo padre, e io le mando avanti la casa."],
   ["Quarantuno chiavi su quest'anello, e conosco ogni serratura. Quella della cantina si inceppa quando il lago è alto."],
 ]
 
@@ -671,6 +671,6 @@ schedule = [{ activity = "dorme" }]
 
 [npc.nodes.first]
 say = [
-  ["Al re piaceva questa sala piena di voci. Adesso ci stiamo in silenzio, e non so se ne sarebbe contento."],
+  ["Al re piaceva questa sala piena di voci. Adesso la teniamo in silenzio, e non so se ci ringrazierebbe."],
   ["Fai due passi con me, se ti va. Alle mie ginocchia la compagnia piace più della panca."],
 ]

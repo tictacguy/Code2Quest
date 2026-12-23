@@ -24,7 +24,7 @@ say = [
 
 [npc.nodes.night]
 say = [
-  ["Prezzi da notte. La notte è lunga, e meglio le tue monete in tasca che la merce sulle spalle. Fai con calma."],
+  ["Prezzi da notte. Il buio è lungo, e meglio le tue monete in tasca che la merce sulle spalle. Fai con calma."],
   ["Avvicinati al fuoco. A quest'ora costa tutto meno e la capra dorme."],
 ]
 
@@ -52,7 +52,7 @@ say = [[
 [npc.nodes.again]
 say = [
   ["Già di ritorno? Il kris ha tenuto? Tengono sempre. Quasi sempre."],
-  ["Hai la faccia di chi ha una storia da raccontare. Raccontala mentre dai un'occhiata."],
+  ["Hai la faccia di chi ne ha da raccontare. Racconta pure, mentre dai un'occhiata."],
   ["Il brodo bolle, le lame sono affilate e da stamattina parlo da solo col fuoco. Meno male che sei qui."],
 ]
 
