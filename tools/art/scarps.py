@@ -11,7 +11,8 @@ under the grass, for meadows and hills; `rock`, grey stones, for headlands and s
 `stone`, a dressed wall with no turf, for a paved level (a square). Stone has only the face.
 
 On the level's own cells (objects over the level's grass; the side strips block):
-  n            the level's north edge (lower above): no stone, the clumps' dark rim and shade.
+  n            the level's north edge (lower above): no stone; the lower ground darker behind
+               the clumps' unbroken dark rim, their tops lit.
   w, e         its west and east sides (lower to that side): a strip of the side wall, lit on
                the west, in shade on the east, the grass spilling over it. Also the south
                corners of the level, where the side runs down into the face's end.
@@ -106,32 +107,65 @@ def grass_px(x, y, seed):
 
 
 def edge_px(skin, side, d, line, cover, x, y):
-    """A pixel `d` in from an edge that drops, on the side `side`: the line of stone (`line`
-    wide, none on the north), the clumps of grass coming over it to `cover`, their dark rim
-    (broken here and there on the sides, whole on the north, where the clumps stand 0 to 2 px
-    in), a lit blade inside it; past that the level's grass (None)."""
-    if d < cover and side == 'n':
-        return None                                                   # between the clumps: the grass beyond
+    """A pixel `d` in from an edge that drops, on the side `side`. On the north, no stone: the
+    lower ground behind the clumps in their shade (1 or 2 px), their dark rim unbroken, the
+    clump's top lit. On a side, the line of stone (`line` wide, at least 2 px showing past the
+    clumps that come over it to `cover`), then in the light (west) a lit lip of grass, in the
+    shade (east) a dark rim. Past that the level's grass (None)."""
+    if side == 'n':
+        if d < cover:
+            return 'I'
+        if d == cover:
+            return 'i' if speck(x, y, 31) > 0.15 else 'I'
+        if d == cover + 1:
+            return 'J' if speck(x, y, 33) > 0.3 else None
+        if d == cover + 2:
+            return 'J' if speck(x, y, 32) > 0.75 else None
+        return None
     if d < cover:
         k = LINE_KEYS[side][min(d, len(LINE_KEYS[side]) - 1)]
         if speck(x, y, 29) > 0.8:
             k = DARKER[k] if side == 'e' or speck(x, y, 30) > 0.5 else LIGHTER[k]   # a stone in the line
         return k
-    if d == cover:                                                    # the rim of a clump
-        r = speck(x, y, 31)
-        if side == 'n':
-            return 'i' if r > 0.15 else 'I'                           # unbroken, so the drop reads
-        return 'i' if r > 0.35 else 'I'
-    if side == 'n' and d == cover + 1:
-        return 'I' if speck(x, y, 33) > 0.2 else None                 # the clump's shade under its rim
-    if side == 'n' and d == cover + 2:
-        return 'J' if speck(x, y, 32) > 0.45 else None
+    if side == 'w':
+        if d == cover:
+            return 'J' if speck(x, y, 31) > 0.15 else 'j'             # the lip, in the light
+        if d == cover + 1:
+            return 'J' if speck(x, y, 32) > 0.55 else None
+        return None
+    if d == cover:
+        return 'i' if speck(x, y, 31) > 0.25 else 'I'                 # the rim, in shade
     if d == cover + 1:
-        r = speck(x, y, 32)
-        if side == 'e':
-            return 'I' if r > 0.6 else None
-        return 'J' if r > 0.55 else None                              # a blade catching the light
+        return 'I' if speck(x, y, 32) > 0.5 else None
     return None
+
+
+# A stone showing through the grass near a rock edge: (dx, dy, key), lit from the top left.
+PEBBLES = ([(1, 0, '4'), (2, 0, '3'), (0, 1, '3'), (1, 1, '2'), (2, 1, '2'), (3, 1, '1'), (1, 2, '1'), (2, 2, '1'), (3, 2, 'i')],
+           [(0, 0, '4'), (1, 0, '3'), (0, 1, '2'), (1, 1, '1'), (2, 1, 'i')])
+
+
+def pebbles(g, piece, seed):
+    """One or two stones in the grass of a rock edge's cell, 5 to 8 px in from the side that
+    drops, where the level's grass shows."""
+    sides = ('n',) if piece == 'n' else ('w',) if piece in ('w', 'in_sw') else ('e',) if piece in ('e', 'in_se') else \
+        ('n', 'w' if piece == 'nw' else 'e') if piece in ('nw', 'ne') else ()
+    for i in range(2 if speck(seed, len(piece), 60) > 0.55 else 1):
+        side = sides[i % len(sides)] if sides else None
+        if side is None:
+            return
+        depth, along = 5 + int(speck(seed, i, 61) * 3), 2 + int(speck(seed, i, 62) * 10)
+        if i and abs(along - (2 + int(speck(seed, 0, 62) * 10))) < 5:
+            along = (along + 6) % 11 + 2
+        if side == 'n':
+            x0, y0 = along, depth
+        else:
+            cx = depth + INSET
+            x0, y0 = (cx if side == 'w' else 15 - cx - 3), along
+        shape = PEBBLES[int(speck(seed, i, 63) * 2)]
+        if all(0 <= x0 + dx < 16 and 0 <= y0 + dy < 16 and g[y0 + dy][x0 + dx] == '.' for dx, dy, _ in shape):
+            for dx, dy, k in shape:
+                g[y0 + dy][x0 + dx] = k
 
 
 def edge(skin, piece, seed=0):
@@ -143,10 +177,10 @@ def edge(skin, piece, seed=0):
     line = {s_: [min(4, max(2, SIDE + (1 if speck(t // 3, seed, 40 + i) > 0.7 else -1 if speck(t // 3, seed, 42 + i) > 0.75 else 0)))
                  if 0 < t < 15 else SIDE for t in range(16)] for i, s_ in enumerate('we')}
     line['n'] = [0] * 16
-    over = {s_: clumps(seed + 50 + i, 0, 0, 2) for i, s_ in enumerate('nwe')}
+    over = {s_: clumps(seed + 50 + i, 1 if s_ == 'n' else 0, 1 if s_ == 'n' else 0, 2) for i, s_ in enumerate('nwe')}
 
     def at(side, d, t):
-        cover = max(0, line[side][t] - over[side][t]) if side != 'n' else over['n'][t]
+        cover = max(2, line[side][t] - over[side][t]) if side != 'n' else over['n'][t]
         return side, d, line[side][t], cover
 
     for y in range(16):
@@ -161,8 +195,10 @@ def edge(skin, piece, seed=0):
                     hit = at(side, cx, y)
             if piece in ('nw', 'ne') and cx < ROUND_N and y < ROUND_N:  # the corner rounded off
                 r = math.hypot(ROUND_N - cx - 0.5, ROUND_N - y - 0.5)
-                if r > ROUND_N or cx < 0:
-                    continue                                          # outside: the lower ground
+                if r > ROUND_N or cx < 0:                             # outside: the lower ground,
+                    if cx >= 0 and r <= ROUND_N + 1.6 and y < cx + 1:  # in the shade of the round on the north
+                        g[y][x] = 'I'
+                    continue
                 a = math.atan2(ROUND_N - y - 0.5, ROUND_N - cx - 0.5) / (math.pi / 2)   # 0 side .. 1 north
                 side = 'n' if a > 0.5 else ('w' if piece == 'nw' else 'e')
                 hit = (side, round(ROUND_N - r), round(SIDE * (1 - a)), max(0, round(SIDE * (1 - a)) - 1))
@@ -190,6 +226,8 @@ def edge(skin, piece, seed=0):
             k = edge_px(skin, side, d, w_, cover, x, y)
             if k:
                 g[y][x] = k
+    if skin == 'rock':
+        pebbles(g, piece, seed)
     return g
 
 
@@ -401,11 +439,12 @@ def stairs(skin, cheeks):
 
 
 def shade_e(sand=False):
-    """The shade an east side casts on the ground of the cell east of it: two columns against
-    the side, two of dither, a floor, walkable. On grass, or lighter on sand."""
+    """The shade an east side casts on the ground of the cell east of it: against
+    the side, three full and two of dither, as deep as the shadow at a face's foot so it reads
+    from afar; a floor, walkable. On grass, or lighter on sand."""
     g = grid(16, 16)
     for y in range(16):
-        for x, p in enumerate((1.0, 0.9, 0.5, 0.22)):
+        for x, p in enumerate((1.0, 1.0, 1.0, 0.55, 0.25)):
             if bayer(x, y) < p:
                 g[y][x] = ('X' if x < 1 else 'e') if sand else ('i' if x < 2 else 'I')
     return g
@@ -433,7 +472,7 @@ def pieces(skin):
     out = []
     if skin in GRASS_SKINS:
         out += [
-            (s + 'n', frames(lambda k: edge(skin, 'n', k), 3), "The level's north edge, on its edge cells."),
+            (s + 'n', frames(lambda k: edge(skin, 'n', k), 5), "The level's north edge, on its edge cells."),
             (s + 'w', frames(lambda k: edge(skin, 'w', k), 3), 'Its west side, lit; also its south-west corner.'),
             (s + 'e', frames(lambda k: edge(skin, 'e', k), 3), 'Its east side, in shade; also its south-east corner.'),
             (s + 'nw', frames(lambda k: edge(skin, 'nw', k), 2), 'The outer corner, north-west, rounded.'),
