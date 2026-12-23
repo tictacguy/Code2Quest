@@ -11,7 +11,10 @@ text = ["Small, sour apples. The birds get most of them anyway."]
 [tiles.barrel]
 text = ["Rainwater, by the smell. Or something that wants you to think so."]
 
-[tiles.boat]
+[tiles.boat_l]
+text = ["Pulled up on the sand, oars inside, name painted over twice."]
+
+[tiles.boat_r]
 text = ["Pulled up on the sand, oars inside, name painted over twice."]
 
 [tiles.bookshelf]
@@ -137,7 +140,10 @@ text = ["A scribe in old stone, with barley tied at the feet. Nobody remembers s
 [tiles.tree]
 text = ["An old tree, in no hurry to be anything else."]
 
-[tiles.washing]
+[tiles.washing_l]
+text = ["Shirts drying in the salt wind. They will never quite be dry."]
+
+[tiles.washing_r]
 text = ["Shirts drying in the salt wind. They will never quite be dry."]
 
 [tiles.water]
