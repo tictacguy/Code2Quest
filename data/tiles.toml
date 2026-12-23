@@ -5002,66 +5002,6 @@ layer = "floor"
 ground = "water"
 
 [[tile]]
-id = "keep_reflection_1"
-sprite = "keep_reflection_1"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_2"
-sprite = "keep_reflection_2"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_3"
-sprite = "keep_reflection_3"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_4"
-sprite = "keep_reflection_4"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_5"
-sprite = "keep_reflection_5"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_6"
-sprite = "keep_reflection_6"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
 id = "lake_shrine"
 sprite = "lake_shrine"
 walk = true
