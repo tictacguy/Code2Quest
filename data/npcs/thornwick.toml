@@ -21,7 +21,7 @@ knows = [
 schedule = [
   { time = "dawn", map = "hal_house", at = [5, 3], activity = "making tea" },
   { time = "day", map = "hal_house", at = [5, 3], activity = "reading maps" },
-  { time = "night", map = "hal_house", at = [5, 3], activity = "asleep in his chair", pose = "sleep" },
+  { time = "night", map = "hal_house", at = [9, 5], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "archive", description = "See the Archive opened again before he dies", priority = 0.7, done_when = ["flag:archive_open"] }]
 talk = [
@@ -304,7 +304,7 @@ age = 39
 occupation = "Shepherd"
 faction = "thornwick"
 personality = { courage = 0.6, compassion = 0.5, sociability = 0.3, caution = 0.5, aggression = 0.5 }
-schedule = [{ time = "night", map = "hesper_house", at = [1, 3], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "hesper_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 knows = ["Thornwolves keep to the woods' edges and the hollow wood."]
 talk = [
   { when = ["quest:bounty_pack=active", "obj:bounty_pack.pack"], node = "bounty_done" },
@@ -383,7 +383,7 @@ personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9
 knows = ["There is a gap in the hedge behind the Warmwell.", "The stranger came in off the sea, from an island nobody has heard of."]
 schedule = [
   { time = "day", map = "thornwick", at = [33, 27], activity = "playing by the well" },
-  { time = "night", map = "ada_house", at = [1, 4], activity = "asleep", pose = "sleep" },
+  { time = "night", map = "ada_house", at = [1, 2], activity = "asleep", pose = "sleep" },
 ]
 talk = [
   { when = ["flag:hedge_gap", "item:whistling_turnip"], node = "turnip" },
@@ -446,7 +446,7 @@ personality = { courage = 0.6, compassion = 0.7, honesty = 0.8, caution = 0.6, l
 knows = ["His son has the cellar cough.", "Fenn's poultice needs gloomcap caps."]
 schedule = [
   { time = "day", map = "thornwick", at = [28, 40], activity = "guarding the gate" },
-  { time = "night", map = "rook_house", at = [1, 3], activity = "asleep", pose = "sleep" },
+  { time = "night", map = "rook_house", at = [1, 2], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "son", description = "Get medicine for his son", priority = 0.9, done_when = ["quest:rook_remedy=done"] }]
 # His boy's medicine comes before any bounty: the caps are taken whenever the party has them.
@@ -556,8 +556,8 @@ faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [
-  { time = "dawn", map = "wynne_house", at = [1, 3], activity = "asleep after the night watch", pose = "sleep" },
-  { time = "day", map = "wynne_house", at = [1, 3], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "dawn", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "day", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },
   { time = "dusk", map = "wynne_house", at = [4, 3], activity = "eating before the watch" },
   { time = "night", map = "thornwick", at = [31, 40], activity = "night watch" },
 ]
@@ -595,7 +595,7 @@ personality = { courage = 0.5, compassion = 0.8, curiosity = 0.6, sociability = 
 knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning twenty-five years ago.", "His journal pages are scattered over the Vale."]
 schedule = [
   { time = "day", map = "thornwick", at = [14, 31], activity = "sitting by the pond" },
-  { time = "night", map = "thornwick_cottage", at = [1, 3], activity = "asleep", pose = "sleep" },
+  { time = "night", map = "thornwick_cottage", at = [1, 2], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "pages", description = "Read the end of Jonas's journal", priority = 0.6, done_when = ["quest:tidewright_pages=done"] }]
 talk = [
@@ -772,7 +772,7 @@ age = 33
 occupation = "Weaver"
 faction = "thornwick"
 personality = { sociability = 0.8, curiosity = 0.6, compassion = 0.6 }
-schedule = [{ time = "night", map = "ada_house", at = [2, 4], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "ada_house", at = [7, 2], activity = "asleep", pose = "sleep" }]
 knows = ["The statue in the square is a scribe from the Archive."]
 talk = [
   { when = ["flag:lantern_returned"], node = "bell" },
@@ -977,7 +977,7 @@ occupation = "Smith"
 faction = "thornwick"
 personality = { courage = 0.6, greed = 0.5, sociability = 0.4, honesty = 0.9, caution = 0.5 }
 knows = ["Rust sentinels in the Archive are old garrison-style armour driven by runes."]
-schedule = [{ time = "night", map = "brannock_house", at = [1, 3], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "brannock_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "forge" }]
 
 [npc.nodes.forge]
