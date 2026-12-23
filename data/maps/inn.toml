@@ -87,7 +87,7 @@ pos = [10, 4]
 
 [[npcs]]
 npc = "marta"
-at = [3, 2]
+at = [4, 2]
 facing = "down"
 
 [[npcs]]
