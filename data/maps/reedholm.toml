@@ -38,7 +38,7 @@ exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 grid = '''
 ............;..os~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .............oooooB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.Y.(......Y(.oooooB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~9¤§~~~~~~~~~~
+.Y.(......Y(.oooooB~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ..n.......n.oo;oY..;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss;~~~~~~~~~~~
 Y......XXX--==-------~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
 .......XpX-;oo......-xmE~~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
@@ -133,7 +133,6 @@ Y....n...]vvvvv].Yn..}......e..}...Y...,...Y.....@...Y..s~~~~~~~
 "N" = "keep_wall_v"
 "7" = "keep_tower"
 "8" = "keep_tower_b"
-"9" = "keep_landing"
 "C" = "cottage_slate"
 "c" = "cottage_thatch"
 "t" = "cottage_tile"
@@ -410,11 +409,11 @@ ss
 id = "lake_kings_still"
 when = ["flag:lake_kings_still"]
 at = [17, 0]
-legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3", "b" = "boat_r" }
+legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3" }
 grid = '''
 sss
   ss                             s
-  ss                          ssss  bs
+  ss                          ssssssss
    ss                       sssss   sssss
     ss                     sss        ssss
                           ss             ss
