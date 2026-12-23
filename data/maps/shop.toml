@@ -1,5 +1,6 @@
-# Pell's provisions: jars and bottles behind the counter on the left, more bottles, the sacks and
-# the crates on the right, and a fire in the corner. Brannock works at his own forge on the square.
+# Pell's provisions: jars and bottles behind the counter on the left, more bottles and the sacks on
+# the right, a fire, and a table in the far corner, out of the way of the cellar stairs. Brannock
+# works at his own forge on the square.
 
 id = "shop"
 name = "Pell's Provisions"
@@ -15,9 +16,9 @@ grid = '''
 #0,,,x..0....#
 #x{=}0..x...x#
 #>...1223...s#
-#rtl.7889....#
+#....7889....#
 #............#
-#P....._...x0#
+#P....._..rtl#
 #######_######
 '''
 
