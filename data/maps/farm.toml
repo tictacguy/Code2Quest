@@ -1,5 +1,5 @@
-# A farmhouse: a kitchen with a big table set for the family on a rug, a tall sideboard, the
-# larder's crate and barrel, and the beds by the far wall with a blanket chest at each foot.
+# A farmhouse: a kitchen with a table set on a rug, a hearth between a tall sideboard and a tall
+# dresser, and the two beds against the side walls.
 
 id = "farm"
 name = "Dunstan's Farmhouse"
@@ -11,12 +11,12 @@ exit = { at = [0, 0], to = "thornwick", pos = [46, 34] }
 
 grid = '''
 ############
-#o#C#&#C#o##
-#...B...H.H#
-#x.1223.b.b#
-#0.jEFk.c.c#
-#..jGJk....#
-#P.7889...P#
+###o#&#o####
+#H..B.M...H#
+#b........b#
+#...1A3....#
+#...jVk....#
+#P..789...P#
 #####_######
 '''
 
@@ -24,25 +24,19 @@ grid = '''
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"0" = "barrel"
 "1" = "carpet_nw"
-"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"C" = "cupboard"
 "P" = "plant"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "o" = "window"
-"x" = "crate"
 "j" = "chair_side_r_rug"
-"J" = "table_sq_se"
-"G" = "table_sq_sw"
-"F" = "table_sq_ne"
-"E" = "table_sq_nw"
 "B" = "sideboard_tall"
 "k" = "chair_side_l_rug"
-"c" = "blanket_chest"
+"M" = "dresser_tall"
+"V" = "table_long_s_rug"
+"A" = "table_long_n_rug"
