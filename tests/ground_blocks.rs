@@ -322,6 +322,42 @@ fn a_corner_between_two_higher_grounds_is_rounded_off_too() {
     assert!(two <= one + spots.len(), "two {two}, one {one}");
 }
 
+/// A river's mouth on the sea is one water: no foam, shore or rim between them, each pixel
+/// one water or the other. Sand on the same sea still has its foam.
+#[test]
+fn water_meets_water_without_a_shore() {
+    let ctx = Ctx::boot(None).expect("content loads");
+    let (art, content) = (&ctx.art, &ctx.content);
+    let (mouth, sand) = (rect(10, 10, 13, 13), rect(30, 10, 33, 13));
+    let f = board(&ctx, "water", &[("river_mouth", &mouth), ("sand", &sand)]);
+    let (sea, all_mouth) = (board(&ctx, "water", &[]), board(&ctx, "river_mouth", &[]));
+    let (w, h) = (f.width - 1, f.height - 1);
+    let mut p = mapdraw::Painter::new(art, content, &f, 0);
+    let mut q = mapdraw::Painter::new(art, content, &sea, 0);
+    let mut r = mapdraw::Painter::new(art, content, &all_mouth, 0);
+    for x in [&mut p, &mut q, &mut r] {
+        x.prepare(0, 0, w, h);
+    }
+    let foam = art.palette.named("cream");
+    let mut mixed = 0;
+    for (x, y) in rect(9, 9, 14, 14) {
+        for i in 0..T * T {
+            let (wx, wy) = (x * T + i % T, y * T + i / T);
+            let px = p.ground_px(wx, wy);
+            let (a, b) = (q.ground_px(wx, wy), r.ground_px(wx, wy));
+            assert!(px == a || px == b, "{wx},{wy}: neither water");
+            mixed += usize::from(a != b && px == a);
+        }
+    }
+    let foamed = rect(29, 9, 34, 14)
+        .into_iter()
+        .flat_map(|(x, y)| (0..T * T).map(move |i| (x * T + i % T, y * T + i / T)))
+        .filter(|&(wx, wy)| p.ground_px(wx, wy) == foam)
+        .count();
+    eprintln!("sea in the mouth's cells and round them {mixed}, foam round the sand {foamed}");
+    assert!(mixed > 0 && foamed > 100, "mixed {mixed}, foamed {foamed}");
+}
+
 #[test]
 fn a_path_one_cell_wide_reads_one_cell_wide() {
     let ctx = Ctx::boot(None).expect("content loads");

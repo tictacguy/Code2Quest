@@ -588,13 +588,22 @@ impl<'a> Painter<'a> {
             if d < -2.0 * RIM {
                 return Show::Ground(k);
             }
-            let over_water = shore && k == c.n - 2;
+            // Water over water is one water: no shore, foam or rim between them, only the
+            // ragged spill of the one into the other (a river's mouth into the sea).
+            let wet = shore && kind.def.water;
+            let over_water = shore && k == c.n - 2 && !wet;
             if d < far(over_water) {
                 let (spill, rim) = spill_at(cells, over_water, kind.outline);
                 if d < spill {
-                    return reach(k, d, spill, rim);
+                    return if wet {
+                        Show::Ground(k)
+                    } else {
+                        reach(k, d, spill, rim)
+                    };
                 }
-                gap = gap.min(d - spill);
+                if !wet {
+                    gap = gap.min(d - spill);
+                }
             }
             // Two or more higher grounds round a lower one: the corner they make together is
             // rounded off or filled in as one ground's would be, its pixels going to the
@@ -607,12 +616,19 @@ impl<'a> Painter<'a> {
             if spilling > 1 {
                 let du = cover(union, dx, dy);
                 if du < near.0 && du < far(over_water) {
-                    let outline = self.kind(c.grounds[near.1].0).outline;
-                    let (spill, rim) = spill_at(union, over_water, outline);
+                    let nearest = self.kind(c.grounds[near.1].0);
+                    let (spill, rim) = spill_at(union, over_water, nearest.outline);
+                    let wet = shore && nearest.def.water;
                     if du < spill {
-                        return reach(near.1, du, spill, rim);
+                        return if wet {
+                            Show::Ground(near.1)
+                        } else {
+                            reach(near.1, du, spill, rim)
+                        };
                     }
-                    gap = gap.min(du - spill);
+                    if !wet {
+                        gap = gap.min(du - spill);
+                    }
                 }
             }
         }
