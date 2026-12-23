@@ -127,7 +127,7 @@ def band(seed, st=None, quiet=0, rd=3):
 # ---- colours, by skin -------------------------------------------------------------------
 
 # A face's stones: (joint, dark side, body, lit side, highlight).
-STONES = {'earth': 'u2345', 'rock': 'K2345', 'stone': '13455'}
+STONES = {'earth': 'u2345', 'rock': 'K2345', 'stone': '23345'}
 DARKER = {'4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'K', '5': '4', 'X': 'z', 'z': 'U', 'U': 'u',
           'u': 'K', 'Z': 'X', 'J': 'j', 'j': 'I', 'I': 'i', 'i': 'i', 'K': 'K'}
 LIGHTER = {'m': '1', '1': '2', '2': '3', '3': '4', '4': '4', '5': '5', 'u': 'U', 'U': 'z', 'z': 'X',
@@ -549,15 +549,30 @@ def cliff(g, seed, x0, x1, top, low):
 
 
 def coping(g, x0, x1, seed):
-    """The stone skin's top: a course of coping stones over the wall, lit along its edge, the
-    paving of the square behind it; then the wall's joint under it."""
-    for x in range(x0, x1 + 1):
-        for y in range(TOP):
-            g[y][x] = '5' if y == 0 else '4' if y == 1 else '3' if y < TOP - 1 else 'm'
-            if y in (1, 2) and x % 8 == 7:
-                g[y][x] = '2'                                         # the joint between two copings
-            elif y == 2 and speck(x, y, seed + 71) > 0.85:
-                g[y][x] = '2'
+    """The stone skin's top: the edge of the square's paving over the wall, slabs of their own
+    lengths in each frame (the joints never at one step), each lit a little differently along
+    its edge, the light broken; under them the wall's joint, a row lower under some. The slabs
+    at the cell's sides are all as deep, so any frame meets any other."""
+    cuts, x = [], x0 + 3 + int(speck(seed, 1, 72) * 5)
+    while x < x1 - 2:
+        cuts.append(x)
+        x += 4 + int(speck(x, seed, 73) * 6)
+    edges = [x0] + cuts + [x1 + 1]
+    for i, (a, b) in enumerate(zip(edges, edges[1:])):
+        lit = speck(i, seed, 74)
+        deep = TOP + (1 if 0 < i < len(edges) - 2 and speck(i, seed, 75) > 0.5 else 0)
+        for x in range(a, b):
+            for y in range(deep):
+                if y == deep - 1:
+                    k = 'm'                                           # the joint under the coping
+                elif x == a and a != x0:
+                    k = '2'                                           # the joint between two slabs
+                elif y == 0:
+                    r = speck(x, y, seed + 76)
+                    k = '5' if r > 0.88 and lit > 0.4 else '4' if lit > 0.35 or r > 0.7 else '3'
+                else:
+                    k = '2' if speck(x, y, seed + 71) > 0.85 else '3'
+                g[y][x] = k
 
 
 def face_end(skin, side, seed=0, low=False):

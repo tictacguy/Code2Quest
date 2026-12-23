@@ -13,10 +13,14 @@ ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', .
           shades: scarp_shade under a face on grass, scarp_shade_sand on sand, scarp_surf on
           water, nothing on a path or anything else. Grass everywhere if left out.
 stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
+water     optional rows of True where a cell is water (the sea, a lake, a pond, a river, or an
+          object standing in one; a dock or a bridge is not), see wet_tile(). Only for check.
 check     refuse (LevelsError) heights that break a rule no piece can draw well: a level one
           cell wide or deep (it has a side or a face on one side only), a stair of steps 1 cell
-          long, a tooth of 1 cell, two levels that touch, a checkerboard (rules 1-5 of
-          problems()). check_map() places with check=False and reports them as problems.
+          long, a tooth of 1 cell, two levels that touch, a checkerboard, a terrace with fewer
+          than 2 free cells, with water a corner of a level touching water, even diagonally
+          (rules 1-5, 9 and 10 of problems()). check_map() places with check=False
+          and reports them as problems.
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
@@ -64,7 +68,7 @@ LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
 END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
 
 
-def place(heights, skin, ground=None, stairs=None, check=True):
+def place(heights, skin, ground=None, stairs=None, check=True, water=None):
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     stairs = stairs or {}
@@ -78,7 +82,10 @@ def place(heights, skin, ground=None, stairs=None, check=True):
                + [(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
                + [(c, 'two levels touching') for c in contacts(hts, paved, ground)]
-               + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
+               + [(c, 'a checkerboard') for c, *_ in checkers(hts)]
+               + [(c, 'a terrace too shallow') for c in shallow_terraces(hts, paved, ground)]
+               + [(c, 'a corner of a level touching water')
+                  for c in (level_water(hts, lambda x, y: water[y][x], paved, ground) if water else [])])
         if bad:
             raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
                 f'({x}, {y}) {what}' for (x, y), what in bad[:8]) + (' ...' if len(bad) > 8 else ''))
@@ -227,17 +234,22 @@ def one_steps(r, closed):
             and turn(r[i - 1][0], r[i][0]) * turn(r[i][0], r[(i + 1) % n][0]) < 0 for i in range(n)]
 
 
+STAIR = 3        # a stair counts from 3 steps of 1 in a row (gate v7-o, rule (A))
+
+
 def stair_runs(g, natural):
-    """Stairs: two or more steps of 1 cell in a row (a run of 1 between turns opposite ways),
-    which at 90 degrees read as a diagonal; a lone step between longer runs is a shift and is
-    fine. [((x, y) where the stair starts, steps, pair)]."""
+    """Stairs: three or more steps of 1 cell in a row (a run of 1 between turns opposite ways),
+    which at 90 degrees read as a diagonal; a lone step between longer runs is a shift, and two
+    in a row (E>=2 S1 E1 S>=2, the way a turn goes round without a square corner) are a short
+    diagonal: both fine. [((x, y) where the stair starts, steps, pair)]."""
     found = []
     for p, path, closed in edge_lines(g, natural):
         r = runs(path, closed)
         n = len(r)
         flags = one_steps(r, closed)
         if closed and n and all(flags):
-            found.append((r[0][2], n, p))
+            if n >= STAIR:
+                found.append((r[0][2], n, p))
             continue
         i0 = next(i for i in range(n) if not flags[i]) if closed else 0
         k = 0
@@ -246,7 +258,7 @@ def stair_runs(g, natural):
                 j = k
                 while j < n and flags[(i0 + j) % n]:
                     j += 1
-                if j - k >= 2:
+                if j - k >= STAIR:
                     found.append((r[(i0 + k) % n][2], j - k, p))
                 k = j
             else:
@@ -310,7 +322,7 @@ QUARTERS = {'all': ((0, 0), (1, 0), (0, 1), (1, 1)), 'top': ((0, 0), (1, 0)), 'l
             'right': ((1, 0), (1, 1)), 'tl': ((0, 0),), 'tr': ((1, 0),), 'bl': ((0, 1),), 'br': ((1, 1),)}
 
 
-def footprint(g, stone=None, ground=None):
+def footprint(g, stone=None, ground=None, pieces=None):
     """{(qx, qy): {levels}}: the quarters of cell (2x2 a cell) that the pieces of each level
     cover. A piece belongs to the level it drops from: a face the whole cell under the drop, and
     the cell under that too where place() gives it a second row (a drop of two or more, not
@@ -324,7 +336,10 @@ def footprint(g, stone=None, ground=None):
     cell is not taken by another piece or shade and its ground is grass, sand or not known.
     stone(x, y) says where the skin is stone; ground, rows like place()'s (ground_of()), what
     is under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
-    known), not known everywhere if left out. Rule (ii) of REVIEW-2's gate v7-k."""
+    known), not known everywhere if left out. With pieces a list, each piece goes in it too as
+    (x, y, level, part): 'face' for a face and its second row, 'shade' for the shade under it, 'top' for a
+    north edge, 'left' and 'right' for the sides and the shade east of a side, 'tl' and 'tr' for
+    the inner corners. Rule (ii) of REVIEW-2's gate v7-k."""
     H, W = len(g), len(g[0])
     stone = stone or (lambda x, y: False)
 
@@ -336,8 +351,10 @@ def footprint(g, stone=None, ground=None):
 
     F, taken, east = {}, set(), []              # taken: the cells place() fills; east: sides with a shade
 
-    def put(x, y, lv, part):
+    def put(x, y, lv, part, kind=None):
         if 0 <= x < W and 0 <= y < H:
+            if pieces is not None:
+                pieces.append((x, y, lv, kind or part))
             for i, j in QUARTERS[part]:
                 F.setdefault((2 * x + i, 2 * y + j), set()).add(lv)
 
@@ -353,18 +370,18 @@ def footprint(g, stone=None, ground=None):
             if face(x, y):
                 a = h(x, y - 1)
                 tall = a - c >= 2
-                put(x, y, a, 'all')
+                put(x, y, a, 'all', 'face')
                 taken.add((x, y))
                 two = tall and not stone(x, y - 1) and y + 1 < H and h(x, y + 1) == c and not edge(x, y + 1)
                 foot = y + 1 if two else y
                 if foot != y:
-                    put(x, foot, a, 'all')
+                    put(x, foot, a, 'all', 'face')
                     taken.add((x, foot))
                 fy = foot + 1                                         # the shade, as place() casts it
                 if fy < H and not face(x, fy) and not edge(x, fy):
                     under = ground[fy][x] if ground else None
                     if under in (None, 'grass', 'sand', 'water'):
-                        put(x, fy, a, 'all' if under == 'water' else 'top')
+                        put(x, fy, a, 'all' if under == 'water' else 'top', 'shade')
                         taken.add((x, fy))
                 continue
             if c == 0 or stone(x, y):                                 # a paved level has no edge
@@ -408,6 +425,79 @@ def contacts(g, stone=None, ground=None):
     return sorted(bad, key=lambda c: (c[1], c[0]))
 
 
+TERRACE = 2      # a terrace needs 2 free cells between two faces
+
+
+def shallow_terraces(g, stone=None, ground=None):
+    """Terraces too shallow: a run of cells of one level L, in a column or a row, with a higher
+    level at one end and a lower one at the other (not a ridge or a ditch, not a run that
+    reaches the map's edge), with fewer than TERRACE cells free. A cell is free where no piece
+    of footprint() narrows it that way: in a column a face, its second row, the shade under it
+    or a north edge; in a row a west or east side or the shade east of a side; an inner corner
+    both ways. The higher level can be on any side. [(x, y)] of each cell of those runs,
+    sorted by row; rule (iii) of REVIEW-2's gate v7-l."""
+    H, W = len(g), len(g[0])
+    pieces = []
+    footprint(g, stone, ground, pieces)
+    rows = {(x, y) for x, y, _, part in pieces if part in ('face', 'shade', 'top', 'tl', 'tr')}
+    cols = {(x, y) for x, y, _, part in pieces if part in ('left', 'right', 'tl', 'tr')}
+    bad = set()
+    for vertical in (True, False):
+        for a in range(W if vertical else H):
+            line = [(a, b) if vertical else (b, a) for b in range(H if vertical else W)]
+            v = [g[y][x] for x, y in line]
+            b = 0
+            while b < len(line):
+                b0 = b
+                while b < len(line) and v[b] == v[b0]:
+                    b += 1
+                if b0 == 0 or b == len(line) or not (v[b0 - 1] > v[b0] > v[b] or v[b0 - 1] < v[b0] < v[b]):
+                    continue
+                cells = line[b0:b]
+                covered = rows if vertical else cols
+                if sum(1 for p in cells if p not in covered) < TERRACE:
+                    bad.update(cells)
+    return sorted(bad, key=lambda c: (c[1], c[0]))
+
+
+WATER = ('water', 'pond', 'river', 'river_mouth')    # the sea, lakes, ponds and rivers
+
+
+def wet_tile(tile, info):
+    """Whether a cell holding `tile` is water for level_water(): a ground tile that is, or whose
+    terrain is, one of WATER, or an object or a structure standing on one (its ground). Docks
+    and bridges (layer floor) are not. info is the tile's entry in data/tiles.toml ({} if none)."""
+    layer = info.get('layer', 'ground')
+    if layer == 'ground':
+        return tile in WATER or info.get('terrain') in WATER
+    return layer in ('object', 'structure') and info.get('ground') in WATER
+
+
+def level_water(g, wet, stone=None, ground=None):
+    """Corners of a level that touch water, even only diagonally. The shape of the levels is their
+    cells (height above 0) and the cells of the faces place() draws, the second row of a tall face
+    too (not the shade); a corner is a cell of the shape with its horizontal and its vertical
+    neighbour on one diagonal side both outside it, and it fails where one of the three cells
+    outside around it (those two and the diagonal) is water: wet(x, y), see wet_tile(). A
+    straight side passes. stone and ground as for footprint(). [(x, y)], sorted by row; rule
+    (iv) of REVIEW-2's gate v7-m."""
+    H, W = len(g), len(g[0])
+    pieces = []
+    footprint(g, stone, ground, pieces)
+    shape = {(x, y) for y in range(H) for x in range(W) if g[y][x] > 0}
+    shape |= {(x, y) for x, y, _, part in pieces if part == 'face'}
+    bad = set()
+    for x, y in shape:
+        for dx in (-1, 1):
+            for dy in (-1, 1):
+                if (x + dx, y) in shape or (x, y + dy) in shape:
+                    continue
+                if any(0 <= cx < W and 0 <= cy < H and (cx, cy) not in shape and wet(cx, cy)
+                       for cx, cy in ((x + dx, y), (x, y + dy), (x + dx, y + dy))):
+                    bad.add((x, y))
+    return sorted(bad, key=lambda c: (c[1], c[0]))
+
+
 def checkers(g):
     """Checkerboards: a corner where the four cells around it have their two diagonals at one
     height each, and the two heights differ (a 1 and a 0 too). [((x, y), a, b)], with (x, y)
@@ -416,10 +506,10 @@ def checkers(g):
             if g[y][x] == g[y + 1][x + 1] and g[y][x + 1] == g[y + 1][x] and g[y][x] != g[y][x + 1]]
 
 
-def problems(heights, skin=None, stairs=None, built=None, ground=None):
+def problems(heights, skin=None, stairs=None, built=None, ground=None, water=None):
     """The cells that break the rules, as [(x, y, what)]:
       1. a level one cell wide or one row deep;
-      2. a stair of steps 1 cell long on a level's edge (see stair_runs());
+      2. a stair of three or more steps 1 cell long on a level's edge (see stair_runs());
       3. a tooth or a notch of 1 cell: a cell with 3 of its 4 neighbours at one other height
          (see teeth());
       4. the pieces of two levels that touch, at a side or only at a corner (see contacts()):
@@ -428,12 +518,16 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
       6. a paved (stone) level that drops to the north, the east or the west: it has only its
          wall, on the south;
       7. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
-      8. a straight edge longer than 6 cells.
+      8. a straight edge longer than 6 cells;
+      9. a terrace with fewer than 2 free cells between two faces (see shallow_terraces());
+     10. a corner of a level that touches water, even only diagonally (see level_water()).
     A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
     Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
     and 3 skips a paved cell. 2-5 look at the heights (4 also at the ground under a face's
     shade, rows like place()'s, None where not known; not known everywhere if left out) and
-    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same."""
+    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same. 9 looks at
+    the heights and at the same pieces as 4 (gate v7-l). 10 looks at the same pieces and at water,
+    rows of True where a cell is water (see wet_tile()); with no water it finds nothing (gate v7-m)."""
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     skin = skin or (lambda x, y: 'earth')
@@ -475,6 +569,11 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
         out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
     for (x, y), n, way in straights(hts, natural):
         out.append((x, y, f'a straight edge of {n} cells along a {way}'))
+    for x, y in shallow_terraces(hts, lambda x, y: skin(x, y) == 'stone', ground):
+        out.append((x, y, f'a terrace with fewer than {TERRACE} free cells between two faces'))
+    if water:
+        for x, y in level_water(hts, lambda x, y: water[y][x], lambda x, y: skin(x, y) == 'stone', ground):
+            out.append((x, y, 'a corner of a level touching water'))
     return out
 
 
@@ -542,21 +641,22 @@ GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 
           'scarp_shade_sand': 'sand', 'dune_grass': 'sand', 'path': 'path', 'canopy': 'wood'}
 
 
-def ground_of(tile, layers):
+def ground_of(tile, tiles):
     """What place() sees under a cell holding `tile`: water, sand, path, wood (canopy), object
-    (anything on the object or structure layer: no shade goes there), else grass."""
+    (anything on the object or structure layer: no shade goes there), else grass. tiles as
+    tile_entries() gives it."""
     if tile in GROUND:
         return GROUND[tile]
-    return 'object' if layers.get(tile, 'ground') in ('object', 'structure') else 'grass'
+    return 'object' if tiles.get(tile, {}).get('layer', 'ground') in ('object', 'structure') else 'grass'
 
 
-def tile_layers(root):
-    """{tile id: layer} from data/tiles.toml under root."""
+def tile_entries(root):
+    """{tile id: its entry} from data/tiles.toml under root."""
     with open(os.path.join(root, 'data', 'tiles.toml'), 'rb') as fh:
-        return {t['id']: t.get('layer', 'ground') for t in tomllib.load(fh)['tile']}
+        return {t['id']: t for t in tomllib.load(fh)['tile']}
 
 
-def check_map(map_path, levels_path, layers=None):
+def check_map(map_path, levels_path, tiles=None):
     """The cells where a map's scarp pieces differ from what its heights give, as
     (x, y, in the map, from the heights), and the cells that break the rules (problems())."""
     m = tomllib.load(open(map_path, 'rb'))
@@ -565,21 +665,23 @@ def check_map(map_path, levels_path, layers=None):
     heights, skin = read_levels(levels_path)
     if len(heights) != len(ids) or any(len(a) != len(b) for a, b in zip(heights, ids)):
         return [('size', len(ids), len(heights), 'the .levels file is not the size of the map')], []
-    layers = layers if layers is not None else tile_layers(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(map_path)))))
-    ground = [[ground_of(t, layers) for t in r] for r in ids]
+    tiles = tiles if tiles is not None else tile_entries(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(map_path)))))
+    ground = [[ground_of(t, tiles) for t in r] for r in ids]
+    water = [[wet_tile(t, tiles.get(t, {})) for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
               if t.startswith('scarp_') and '_stairs' in t}
     want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
-    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground)
+    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground,
+                          water=water)
 
 
 def check_maps(root):
     """Check every map that has a .levels file; returns the lines to print, empty if all hold."""
     out = []
     folder = os.path.join(root, 'data', 'maps')
-    layers = tile_layers(root) if os.path.isdir(folder) else {}
+    tiles = tile_entries(root) if os.path.isdir(folder) else {}
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not name.endswith('.levels'):
             continue
@@ -588,7 +690,7 @@ def check_maps(root):
             out.append(f'{name}: no map beside it')
             continue
         try:
-            diff, bad = check_map(map_path, os.path.join(folder, name), layers)
+            diff, bad = check_map(map_path, os.path.join(folder, name), tiles)
         except LevelsError as e:
             out.append(f'{name}: {e}')
             continue
@@ -603,7 +705,7 @@ if __name__ == '__main__':
     import re
     earth = lambda x, y: 'earth'
     isle = ['000000000000',                                                # corners cut by two cells:
-            '000111111000',                                                # by one they are a stair
+            '000111111000',                                                # by one, a short diagonal
             '000111111000',
             '011111111110',
             '011111111110',
@@ -629,7 +731,7 @@ if __name__ == '__main__':
     assert sand[(4, 9)] == 'scarp_shade_sand' and sand[(11, 4)] == 'scarp_shade_e_sand'
     path = place(isle, skin=earth, ground=[['path'] * 12 for _ in isle])
     assert (4, 9) not in path and (11, 4) not in path
-    layers = {'house': 'structure', 'hedge': 'object', 'canopy': 'ground', 'field': 'ground'}
+    layers = {'house': {'layer': 'structure'}, 'hedge': {'layer': 'object'}, 'canopy': {}, 'field': {'layer': 'ground'}}
     assert [ground_of(t, layers) for t in ('house', 'hedge', 'canopy', 'field', 'sea_rock', 'grass')] == \
         ['object', 'object', 'wood', 'grass', 'water', 'grass']
     held = [['grass'] * 12 for _ in isle]
@@ -641,17 +743,32 @@ if __name__ == '__main__':
     assert sand[(3, 8)] == 'scarp_earth_s_w_sand' and sand[(8, 8)] == 'scarp_earth_s_e_sand'
     assert path[(3, 8)] == 'scarp_earth_s_w' and ids[(8, 8)] == 'scarp_earth_s_e'   # on a way or grass: grass
     cut1 = ['0000000000', '0011111100', '0111111110', '0111111110', '0011111100', '0000000000', '0000000000']
-    try:                                                                    # corners cut by one: refused
-        place(cut1, skin=earth)
+    assert place(cut1, skin=earth)[(2, 1)] == 'scarp_earth_nw'               # corners cut by one: 2 steps, fine
+    cut3 = ['00000000', '00001110', '00011110', '00111110', '01111110', '01111110', '00000000', '00000000']
+    try:                                                                    # a corner cut in 3 steps or more: refused
+        place(cut3, skin=earth)
         raise AssertionError('a stair placed')
     except LevelsError as e:
         assert 'a stair of steps of 1 cell' in str(e), e
-    assert place(cut1, skin=earth, check=False)[(2, 1)] == 'scarp_earth_nw'   # unless asked not to check
+    assert place(cut3, skin=earth, check=False)[(4, 1)] == 'scarp_earth_nw'   # unless asked not to check
     try:                                                                    # a level one cell wide: refused,
         place(['00000', '00100', '00100', '00100', '00000', '00000'], skin=earth)   # it has no east side
         raise AssertionError('a level one cell wide placed')
     except LevelsError as e:
         assert 'a level one cell wide or deep' in str(e), e
+    try:                                                                    # a terrace 3 rows deep under a face:
+        place('00000 22222 22222 11111 11111 11111 00000 00000'.split(), skin=earth)   # 1 free row, refused
+        raise AssertionError('a shallow terrace placed')
+    except LevelsError as e:
+        assert 'a terrace too shallow' in str(e), e
+    assert place('00000 22222 22222 11111 11111 11111 11111 00000 00000'.split(), skin=earth)   # 4 rows: fine
+    sea = [[(x, y) == (2, 0) for x in range(12)] for y in range(10)]     # water on the diagonal of the
+    try:                                                                    # isle's corner at (3, 1): refused
+        place(isle, skin=earth, water=sea)
+        raise AssertionError('a corner in the water placed')
+    except LevelsError as e:
+        assert 'a corner of a level touching water' in str(e), e
+    assert place(isle, skin=earth, water=[[False] * 12 for _ in isle])    # dry all round: fine
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
         defs = {t['id']: t for t in tomllib.load(fh)['tile']}
@@ -782,7 +899,33 @@ if __name__ == '__main__':
     assert cells(footprint(grid('000 010 000'), lambda x, y: (x, y) == (1, 1))) == [(1, 2)]   # paved: its face only
     assert cells(footprint(grid('000 010 000'))) == [(1, 1), (1, 2)]       # a level of one cell: nw and its face
     assert steps(['000000000', '011100000', '011111110', '011111110', '000000000']) == []   # a lone step
-    assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
+    assert steps(['000000', '011000', '011100', '011100', '000000']) == []    # a corner cut by one cell: 2 steps
+    assert steps(['0000000', '0110000', '0111000', '0111100', '0111100', '0000000']) == [4]   # 3 steps or more: a stair
     two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
     assert [(c, n) for c, n, _ in stair_runs(grid(' '.join(two)), flat)] == [((3, 1), 5)]   # two cells on a diagonal
+    shallow = lambda s: shallow_terraces(grid(s))                          # terraces, as in gate v7-l:
+    assert shallow('00000 22222 22222 11111 11111 11111 00000 00000') == rows(
+        [(x, y) for x in range(5) for y in (3, 4, 5)])                     # 3 rows under a face: face, shade, 1 free
+    assert shallow('00000 22222 22222 11111 11111 11111 11111 00000 00000') == []   # 4 rows: 2 free, fine
+    assert shallow('0000000 0000000 0111110 0111110 0222220 0222220 0222220 0000000') == rows(
+        [(x, y) for x in range(1, 6) for y in (2, 3)])                     # higher to the south: north edge, 1 free
+    assert shallow('000000000 022211100 022211100 022211100 000000000') == [(4, 2), (5, 2), (6, 2), (4, 3), (5, 3), (6, 3)]
+    assert shallow('0000000000 0222111100 0222111100 0222111100 0000000000') == []   # in a row: 4 cells, fine
+    assert shallow('0000000 0122210 0122210 0122210 0000000') == rows(
+        [(x, y) for x in (1, 5) for y in (1, 2, 3)])                       # the 2 is a ridge, its slopes are terraces
+    assert shallow('0000 0110 0110 0000') == []                            # a block is a ridge: no terrace
+    assert 'a terrace with fewer than 2 free cells between two faces' in rules(
+        ['00000', '22222', '22222', '11111', '11111', '11111', '00000', '00000'])
+    pool = lambda s: (lambda x, y: s.split()[y][x] == '~')                 # corners in water, as in gate v7-m:
+    isle = '00000 01110 01110 00000 00000 00000'
+    wet = lambda s, h=isle: level_water(grid(h), pool(s))
+    assert wet('~.... ..... ..... ..... ..... .....') == [(1, 1)]          # water on the corner's diagonal
+    assert wet('..~.. ..... ..... ..... ..... .....') == []                # beside a straight side: fine
+    assert wet('..... ..... ..... ..... ~.... .....') == [(1, 3)]          # at the corner of the face
+    assert wet('..... ..... ..... ..... ..... ~....') == []                # under the shade: not the shape
+    assert wet('...... ...... ...... ...... ...... ~.....', '000000 022220 022220 000000 000000 000000') == [(1, 4)]
+    assert wet_tile('pond', {}) and wet_tile('reeds', {'layer': 'object', 'ground': 'river'})   # water, under an object too
+    assert not wet_tile('dock', {'layer': 'floor'}) and not wet_tile('grass', {})               # a dock is not water
+    assert 'a corner of a level touching water' in rules(isle.split(), water=[[c == '~' for c in r] for r in
+                                                                             '~.... ..... ..... ..... ..... .....'.split()])
     print('levels: the rules hold on the test islands')
