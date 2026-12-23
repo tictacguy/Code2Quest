@@ -1,0 +1,7 @@
+# Italiano, sopra data/maps/lighthouse_gran.toml. Solo id e testi: il resto viene dal file inglese.
+id = "lighthouse_gran"
+name = "Il Faro, stanza della nonna"
+region = "Isola di Saltmere"
+
+[[signs]]
+text = ["La porta del nonno, spaccata a metà."]
