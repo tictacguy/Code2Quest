@@ -9,11 +9,11 @@ music = "town"
 
 grid = '''
 WWWWWWWWWW
-W<0x00[[0W
+W<0x0,[[0W
 W,,,,,,,,W
-W,0x,,x0,W
 W,,,,,,,,W
-Wx0,,,,0xW
+Wx,,,,,,0W
+W0x0,,,x0W
 WWWWWWWWWW
 '''
 
