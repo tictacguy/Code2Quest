@@ -1,5 +1,5 @@
 # A farmhouse: a kitchen with a big table set for the family on a rug, a tall sideboard, the
-# larder's crate and barrel, and the beds by the far wall.
+# larder's crate and barrel, and the beds by the far wall with a blanket chest at each foot.
 
 id = "farm"
 name = "Dunstan's Farmhouse"
@@ -14,7 +14,7 @@ grid = '''
 #o#C#&#C#o##
 #...B...H.H#
 #x.1223.b.b#
-#0.jEFk....#
+#0.jEFk.c.c#
 #..jGJk....#
 #P.7889...P#
 #####_######
@@ -45,3 +45,4 @@ grid = '''
 "E" = "table_sq_nw"
 "B" = "sideboard_tall"
 "k" = "chair_side_l_rug"
+"c" = "blanket_chest"
