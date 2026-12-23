@@ -585,22 +585,22 @@ KuuKKKKKKKKKKuuK
 sprite bed
 size 16 16
 frame base
-..mmmmmmmmmmmm..
-.mSnnnnnnnnnnUm.
-.mnUUUUUUUUUUum.
-.mmmmmmmmmmmmmm.
-.mUWWWWWWWWWW5m.
-.mUWWWWWWWWW55m.
-.mU5555555555um.
-.mURRRRRRRRRRrm.
-.mURooRRooRRRrm.
-.mURRooRRooRRrm.
-.mURooRRooRRRrm.
-.mURRooRRooRRrm.
-.mUrrrrrrrrrrrm.
-.mnnnnnnnnnnnUm.
-.mUUUUUUUUUUUum.
-..mmmmmmmmmmmm..
+mnRRRRRRRRRRRrum
+mnRoRRRRRoRRRrum
+mnRRRRRRRRRRRrum
+mnRRRRoRRRRRorum
+mnRRRRRRRRRRRrum
+mnRRoRRRRoRRRrum
+mnRRRRRRRRRRRrum
+mnRRRRRoRRRRorum
+mnRRRRRRRRRRRrum
+mnrrrrrrrrrrrrum
+mnoooooooooooorm
+mnRRRRRRRRRRRRrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
 
 sprite table
 size 16 16
@@ -1351,39 +1351,39 @@ mmmmmmmmmmmmmmmm
 sprite bed_asleep
 size 16 16
 frame f0
-..mmmmmmmmmmmm..
-.mSnnnnnnnnnnUm.
-.mnUUUUUUUUUUum.
-.mmmmmmmmmmmmmm.
-.mUWWWmmmmWWW5m.
-.mUWWmUUUUmW55m.
-.mU55mUkkUm55um.
-.mURRRmmmmRRRrm.
-.mURmmmmmmmmRrm.
-.mURRooRRooRRrm.
-.mURooRRooRRRrm.
-.mURRooRRooRRrm.
-.mUrrrrrrrrrrrm.
-.mnnnnnnnnnnnUm.
-.mUUUUUUUUUUUum.
-..mmmmmmmmmmmm..
+mnRRoRoRRRRrRrum
+mnRoRoRRRoRrRrum
+mnRRRRRRRRRrRrum
+mnRRRRoRRRRrorum
+mnRRRRRRRRrRRrum
+mnRRoRRRRorRRrum
+mnRRRRRRRRrRRrum
+mnRRRRRoRRrRorum
+mnRRRRRRRRrRRrum
+mnrrrrrrrrrrrrum
+mnooooorrroooorm
+mnRRRRRRRRRRRRrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
 frame f1
-..mmmmmmmmmmmm..
-.mSnnnnnnnnnnUW.
-.mnUUUUUUUUUUum.
-.mmmmmmmmmmmmmm.
-.mUWWWmmmmWWW5m.
-.mUWWmUUUUmW55m.
-.mU55mUkkUm55um.
-.mURmmmmmmmmRrm.
-.mUmRoRRoRRomrm.
-.mURRooRRooRRrm.
-.mURooRRooRRRrm.
-.mURRooRRooRRrm.
-.mUrrrrrrrrrrrm.
-.mnnnnnnnnnnnUm.
-.mUUUUUUUUUUUum.
-..mmmmmmmmmmmm..
+mnRRoRoRRRRRrrum
+mnRoRoRRRoRRrrum
+mnRRoRoRRRRrRrum
+mnRRRRoRRRRrorum
+mnRRRRRRRRrRRrum
+mnRRoRRRRorRRrum
+mnRRRRRRRRrRRrum
+mnRRRRRoRRrRorum
+mnRRRRRRRRrRRrum
+mnrrrrrrrrrrrrum
+mnooooorrroooorm
+mnRRRRRRRRRRRRrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
 
 sprite towel_rack
 size 16 16
@@ -2376,3 +2376,45 @@ NNNNNNNNNNNNNMm.
 MMMMMMMMMMMMMm..
 mmmmmmmmmmmmmm..
 ................
+
+# The bed, two cells long: bed_head (headboard, pillow, the sheet turned down) on the north
+# cell, bed (the quilt and the footboard) on the south one. A sleeper lies on bed_head.
+sprite bed_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+sprite bed_asleep_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnmmmmmmnnUum
+mnUmmuuuuuummUum
+mnmuuUUUUUUuumum
+mmuUUUnnnnUUUumm
+muUUnnUUUUUUUUum
+muUUUUUUUUUUUUum
+muUUSUUSSUUSUUum
+muUsSSSSSSSSsUum
+muusmmSSSSmmsuum
+mmus6SSSSSS6summ
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um

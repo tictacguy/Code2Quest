@@ -343,27 +343,46 @@ SKIN = set('Sskn')
 ZZ = ['WWWW.', '.mWmm', '.W.m.', 'WWWW.', '.mmmm']  # a z with its shadow
 
 
-def sleep(down):
-    """Asleep on the ground: the front view with its eyes shut, laid on its back with the head
-    to the left (a tall hat may push the soles off the right edge), and a z that rises above
-    the face."""
+def sleep(down, z=True):
+    """Asleep in bed, for someone standing on a bed_head cell (the north half of the 1x2 bed in
+    tools/art/topdown.py): the head from the front view on the pillow with its eyes shut, the
+    sheet turned down over the chin as the bed's own, and a z rising above the headboard
+    (unless `z` is False).
+
+    The frame stands on the cell like any person: its columns 2..17 and rows 6..21 are the
+    cell. The head keeps to the bed's inside (cell columns 1..14) so its frame shows on both
+    sides, and the chin row goes to cell row 13, where the sheet starts. The sheet is the
+    bed's rows 13..15 in W and 5 only, keys no one's recolor touches."""
     g = [list(r) for r in down]
     for y in range(H - 1):
         for x in range(1, W - 1):
             if g[y][x] in (LINE, 'F') and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
                 g[y][x] = g[y][x - 1]
-    lying = [''.join(r) for r in zip(*g)][::-1]
-    top = next(y for y, r in enumerate(lying) if r.strip('.'))
-    bottom = max(y for y, r in enumerate(lying) if r.strip('.'))
-    left = min(len(r) - len(r.lstrip('.')) for r in lying[top:bottom + 1])
-    body = [r[left:left + W].ljust(W, '.') for r in lying[top:bottom + 1]]
-    rows = ['.' * W] * (H - 1 - len(body)) + body + ['.' * W]
-    rows = [list(r) for r in rows]
-    y0 = max(0, H - 1 - len(body) - 4)
+    chin = next(y for y in range(8, H) if 'k' in ''.join(g[y]))
+    top = next(y for y, r in enumerate(g) if ''.join(r).strip('.'))
+    for y in range(chin - 3, chin):                         # a shut eye is a short line, not a dot
+        eyes = [x for x in range(1, W - 1)
+                if g[y][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN]
+        for x in eyes:
+            g[y][x + (-1 if x < W // 2 else 1)] = LINE
+    rows = [['.'] * W for _ in range(H)]
+    shift = 6 + 13 - chin                                   # down's chin row onto cell row 13
+    for y in range(top, chin + 1):
+        if 0 <= y + shift < H:
+            for x in range(3, 17):
+                if g[y][x] != '.':
+                    rows[y + shift][x] = g[y][x]
+    sheet = ["WWWWWWWWWWWW", "WWWWWWWWWWW5", "555555555555"]
+    for dy, r in enumerate(sheet):
+        for dx, c in enumerate(r):
+            rows[19 + dy][4 + dx] = c
+    if not z:
+        return [''.join(r) for r in rows]
+    y0 = max(0, top + shift - 6)
     for dy, r in enumerate(ZZ):
         for dx, c in enumerate(r):
-            if c != '.' and y0 + dy >= 0 and rows[y0 + dy][11 + dx] == '.':
-                rows[y0 + dy][11 + dx] = c
+            if c != '.' and y0 + dy < H and rows[y0 + dy][13 + dx] == '.':
+                rows[y0 + dy][13 + dx] = c
     return [''.join(r) for r in rows]
 
 
