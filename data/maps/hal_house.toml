@@ -12,7 +12,7 @@ grid = '''
 ###########
 #RRRo#RR&C#
 #......,,,#
-#rD....,,,#
+#rD.a..,,,#
 #...123Tl.#
 #...789..b#
 #cPu.._...#
@@ -33,6 +33,7 @@ grid = '''
 "C" = "cupboard"
 "D" = "desk"
 "P" = "plant"
+"a" = "armchair"
 "R" = "bookshelf"
 "T" = "table_set"
 "_" = "rug"
