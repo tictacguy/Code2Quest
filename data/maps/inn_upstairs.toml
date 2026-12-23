@@ -10,7 +10,7 @@ music = "town"
 grid = '''
 ##############
 ###o##o#o##oD#
-#bb.bb.#.Zn..#
+#HH.HH.#.Yn..#
 #bb.bb.#.Z.h.#
 #c123c.#.c.t.#
 #.789........#
@@ -31,7 +31,9 @@ grid = '''
 "D" = "dresser"
 "P" = "plant"
 "Z" = "bed_asleep"
+"Y" = "bed_asleep_head"
 "b" = "bed"
+"H" = "bed_head"
 "c" = "blanket_chest"
 "h" = "chair"
 "n" = "nightstand"
