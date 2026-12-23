@@ -507,14 +507,16 @@ frame base
 
 # Interior furniture. counter, counter_l and counter_r join seamlessly in a row.
 sprite counter
-size 16 16
+size 16 24
 frame base
+................
+................
 ................
 mmmmmmmmmmmmmmmm
 SSSSSSSSSSSSSSSS
 nnnnnnnnnnnnnnnn
-nnnnnnnnnnnnnnnn
 nnUUnnnnnnnnUUnn
+nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
@@ -522,7 +524,13 @@ UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
 UnnnnnuUUnnnnnuU
 UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
 UuuuuuuUUuuuuuuU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
 uuuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 
@@ -617,21 +625,21 @@ KuuK........KuuK
 sprite chair
 size 16 16
 frame base
-................
-................
 ....mmmmmmmm....
-...mSnnnnnnUm...
-...mnUUUUUUum...
-...mnUmmmmUum...
-...mnUm..mUum...
-..mmmmmmmmmmmm..
-..mSSSSSSSSSSm..
-..mnnnnnnnnnUm..
-..mnnnnnnnnnUm..
-..mnnnnnnnnnUm..
-..mUUUUUUUUUum..
-..mumuuuuuumum..
-..mUm......mUm..
+...mSSSSSSSUm...
+...mnUUUUUUUm...
+...mn..nU..Um...
+...mn..nU..Um...
+...mn..nU..Um...
+...mnnnnnnnUm...
+..mUnnnnnnnnUm..
+..mnSSSSSSSSUm..
+..mnSSSSSSSnUm..
+..mUUUUUUUUUUm..
+..muuuuuuuuuum..
+..mnummmmmmuUm..
+..mnum....muUm..
+..mUm......mum..
 ...m........m...
 
 # Stone hearth with a mantel, the fire flickers.
@@ -1121,14 +1129,16 @@ mmmmmm..........
 # a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the
 # Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.
 sprite counter_l
-size 16 16
+size 16 24
 frame base
+................
+................
 ................
 .mmmmmmmmmmmmmmm
 mSSSSSSSSSSSSSSS
 mSnnnnnnnnnnnnnn
-mSnnnnnnnnnnnnnn
 mSnUUnnnnnnnUUnn
+mSnnnnnnnnnnnnnn
 mSnnnnnnnnnnnnnn
 mSnnnnnnnnnnnnnn
 mSnnnnnnnnnnnnnn
@@ -1136,19 +1146,27 @@ mUUUUUUUUUUUUUUU
 muuuuuuuuuuuuuuu
 mnnnnnuUUnnnnnuU
 mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
+mnUUUUuUUnUUUUuU
 muuuuuuUUuuuuuuU
+mUUUUUUUUUUUUUUU
+muuuuuuuuuuuuuuu
 muuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 
 sprite counter_r
-size 16 16
+size 16 24
 frame base
+................
+................
 ................
 mmmmmmmmmmmmmmm.
 SSSSSSSSSSSSSSum
 nnnnnnnnnnnnnnum
-nnnnnnnnnnnnnnum
 nnUUnnnnnnnUUnum
+nnnnnnnnnnnnnnum
 nnnnnnnnnnnnnnum
 nnnnnnnnnnnnnnum
 nnnnnnnnnnnnnnum
@@ -1156,7 +1174,13 @@ UUUUUUUUUUUUUUum
 uuuuuuuuuuuuuuum
 UnnnnnuUUnnnnnum
 UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
+UnUUUUuUUnUUUUum
 UuuuuuuUUuuuuuum
+UUUUUUUUUUUUUUum
+uuuuuuuuuuuuuuum
 uuuuuuuuuuuuuuum
 mmmmmmmmmmmmmmmm
 

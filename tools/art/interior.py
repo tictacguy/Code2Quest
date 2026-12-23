@@ -364,12 +364,12 @@ def bath(part, f):
 
 def sprites():
     out = [
-        (TOWN, sprite_text('counter_l', 16, 16, [('base', counter_end('l'))],
+        (TOWN, sprite_text('counter_l', 16, 24, [('base', counter_end('l'))],
                            'Interior furniture from tools/art/interior.py: counter ends, shelves with goods, a cupboard,\n'
                            'a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the\n'
                            "Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.")),
-        (TOWN, sprite_text('counter_r', 16, 16, [('base', counter_end('r'))])),
-        (TOWN, sprite_text('counter', 16, 16, [('base', COUNTER)],
+        (TOWN, sprite_text('counter_r', 16, 24, [('base', counter_end('r'))])),
+        (TOWN, sprite_text('counter', 16, 24, [('base', COUNTER)],
                            'Interior furniture. counter, counter_l and counter_r join seamlessly in a row.')),
         (TOWN, sprite_text('bed', 16, 16, [('base', BED)])),
         (TOWN, sprite_text('chair', 16, 16, [('base', topdown.rows('chair'))])),

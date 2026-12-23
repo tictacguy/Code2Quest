@@ -1134,7 +1134,7 @@ def sprites():
         (OUT, sprite_text('sideboard_open', 16, 24, one(sideboard(True)))),
         (OUT, sprite_text('blanket_chest', 16, 16, one(blanket_chest()))),
         (OUT, sprite_text('blanket_chest_open', 16, 16, one(blanket_chest(True)))),
-        (OUT, sprite_text('bar_taps', 16, 16, one(bar_taps()))),
+        (OUT, sprite_text('bar_taps', 16, 24, one(bar_taps()))),
         (OUT, sprite_text('keg_rack', 16, 24, one(keg_rack()))),
         (OUT, sprite_text('stool', 16, 16, one(stool()))),
         (OUT, sprite_text('bath_bench', 16, 16, one(bath_bench()))),

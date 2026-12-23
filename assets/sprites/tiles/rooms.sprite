@@ -156,22 +156,30 @@ mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
 
 sprite bar_taps
-size 16 16
+size 16 24
 frame base
 ................
+................
+................
 mmmmmmmmmmmmmmmm
-SSSSmYmSSSSmYmSS
-nnnnmLmnnnnmLmnn
-nnnnmymnnnnmymUU
-nnnmyyymnnmyyyUY
-nnnmmmmmnnmmmmUU
+SmYmSSSSSSSSmYmS
+nmLmnnnnnnnnmLmn
+myyymnnnnnnmyyym
+nmmmnnnnnnnnmmmn
+nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
 UnnnnnuUUnnnnnuU
 UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
+UnUUUUuUUnUUUUuU
 UuuuuuuUUuuuuuuU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
 uuuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 
@@ -779,6 +787,7 @@ sprite armchair
 size 16 16
 frame base
 ................
+................
 ...mmmmmmmmmm...
 ..mqqRRRRRRrrm..
 .mqRRRRRRRRRRrm.
@@ -793,7 +802,6 @@ mrrrrrrrrrrrrrrm
 mUUUUUUUUUUUUUUm
 .mum........mum.
 ..m..........m..
-................
 
 sprite workbench_l
 size 16 16
@@ -1373,6 +1381,7 @@ sprite chair_side_l
 size 16 16
 frame base
 ................
+................
 .........mmmm...
 ........mSnnUm..
 ........mnUUum..
@@ -1387,11 +1396,11 @@ frame base
 ..mUm....mUum...
 ..mUm....mUm....
 ...m......m.....
-................
 
 sprite chair_side_r
 size 16 16
 frame base
+................
 ................
 ...mmmm.........
 ..mUnnSm........
@@ -1407,11 +1416,11 @@ frame base
 ...muUm....mUm..
 ....mUm....mUm..
 .....m......m...
-................
 
 sprite bar_stool
 size 16 24
 frame base
+................
 ................
 ................
 ................
@@ -1435,7 +1444,6 @@ frame base
 ....mUm..mUm....
 ...mUm....mUm...
 ...mm......mm...
-................
 
 sprite stool_low
 size 16 16
