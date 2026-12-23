@@ -1,7 +1,7 @@
-//! Light in the dark: the party's lantern keeps its stepped edge, and warm lights (torches,
-//! runes) fade softly and tint what they reach, whichever light is the brightest there.
+//! Light in the dark: every light, the party's lantern as much as a torch or a rune, fades
+//! softly; warm lights also tint what they reach, whichever light is the brightest there.
 
-use code2quest::render::canvas::{WARM_FADE, WARM_FULL, WARM_TINT, warm_falloff};
+use code2quest::render::canvas::{LIGHT_FADE, LIGHT_FULL, LIGHT_STEPS, WARM_TINT, falloff};
 use code2quest::render::{Canvas, Light, Rgb};
 
 const STONE: Rgb = Rgb(120, 110, 100);
@@ -42,9 +42,9 @@ fn a_warm_light_is_full_near_it_and_gone_past_its_fade() {
     for y in 0..SIZE {
         for x in 0..SIZE {
             let d = ((x as f32 - 80.0).powi(2) + (y as f32 - 80.0).powi(2)).sqrt();
-            if d <= r * WARM_FULL {
+            if d <= r * LIGHT_FULL {
                 assert_eq!(c.get(x, y), full, "({x},{y}) at {d:.1} px: full light");
-            } else if d >= r + WARM_FADE {
+            } else if d >= r + LIGHT_FADE {
                 assert_eq!(c.get(x, y), dark, "({x},{y}) at {d:.1} px: dark");
             }
         }
@@ -57,16 +57,16 @@ fn a_warm_light_fades_smoothly_and_never_brightens_outward() {
     let mut last = 1.0;
     for i in 0..=400 {
         let d = i as f32 * 0.25;
-        let b = warm_falloff(d, r);
+        let b = falloff(d, r);
         assert!(b <= last + 1e-6, "brighter at {d} px than nearer");
         assert!((0.0..=1.0).contains(&b));
         last = b;
     }
-    assert_eq!(warm_falloff(r * WARM_FULL, r), 1.0);
-    assert_eq!(warm_falloff(r + WARM_FADE, r), 0.0);
+    assert_eq!(falloff(r * LIGHT_FULL, r), 1.0);
+    assert_eq!(falloff(r + LIGHT_FADE, r), 0.0);
     // Halfway through the fade it is half bright.
-    let mid = (r * WARM_FULL + r + WARM_FADE) / 2.0;
-    assert!((warm_falloff(mid, r) - 0.5).abs() < 1e-5);
+    let mid = (r * LIGHT_FULL + r + LIGHT_FADE) / 2.0;
+    assert!((falloff(mid, r) - 0.5).abs() < 1e-5);
 }
 
 #[test]
@@ -99,15 +99,32 @@ fn the_dithered_fade_has_no_hard_edge() {
 }
 
 #[test]
-fn the_lantern_keeps_its_edge_in_four_steps() {
+fn the_lantern_fades_like_a_torch_and_tints_nothing() {
     let r = 40.0;
     let c = lit(&[lantern(80, 80, r)], 0.9);
-    let at = |d: usize| c.get(80 + d, 80);
-    assert_eq!(at(40), STONE, "full out to its radius");
-    let steps: Vec<Rgb> = [43, 49, 55, 61, 67].iter().map(|&d| at(d)).collect();
-    for (k, want) in [0.25, 0.5, 0.75, 1.0, 1.0].into_iter().enumerate() {
-        assert_eq!(steps[k], STONE.lerp(INK, 0.9 * want), "step {k}");
+    // Every shade it leaves is one of the fade's steps toward the dark, never tinted.
+    let steps: Vec<Rgb> = (0..=LIGHT_STEPS as usize)
+        .map(|k| STONE.lerp(INK, 0.9 * (1.0 - k as f32 / LIGHT_STEPS)))
+        .collect();
+    let mut between = 0;
+    for y in 0..SIZE {
+        for x in 0..SIZE {
+            let d = ((x as f32 - 80.0).powi(2) + (y as f32 - 80.0).powi(2)).sqrt();
+            let p = c.get(x, y);
+            if d <= r * LIGHT_FULL {
+                assert_eq!(p, STONE, "({x},{y}) at {d:.1} px: full light");
+            } else if d >= r + LIGHT_FADE {
+                assert_eq!(p, steps[0], "({x},{y}) at {d:.1} px: dark");
+            } else {
+                assert!(
+                    steps.contains(&p),
+                    "({x},{y}) at {d:.1} px: {p:?} is not a step"
+                );
+                between += usize::from(p != STONE && p != steps[0]);
+            }
+        }
     }
+    assert!(between > 0, "no soft edge at all");
 }
 
 #[test]

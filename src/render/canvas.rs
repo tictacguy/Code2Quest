@@ -19,18 +19,18 @@ const BAYER: [[f32; 4]; 4] = [
     [15.0, 7.0, 13.0, 5.0],
 ];
 
-/// How a warm light (`Light::warm`) fades: full out to this share of its radius, then down to
-/// nothing `WARM_FADE` pixels past the radius, in `WARM_STEPS` dithered steps.
-pub const WARM_FULL: f32 = 0.5;
-pub const WARM_FADE: f32 = 24.0;
-pub const WARM_STEPS: f32 = 8.0;
+/// How a light in the dark fades: full out to this share of its radius, then down to nothing
+/// `LIGHT_FADE` pixels past the radius, in `LIGHT_STEPS` dithered steps.
+pub const LIGHT_FULL: f32 = 0.7;
+pub const LIGHT_FADE: f32 = 24.0;
+pub const LIGHT_STEPS: f32 = 8.0;
 /// How strongly a warm light tints what it lights, at its brightest.
 pub const WARM_TINT: f32 = 0.28;
 
-/// How bright a warm light is at distance `d` from it, before dithering: 1 out to
-/// `WARM_FULL` of the radius, then a smoothstep down to 0 at `WARM_FADE` past the radius.
-pub fn warm_falloff(d: f32, radius: f32) -> f32 {
-    let (from, to) = (radius * WARM_FULL, radius + WARM_FADE);
+/// How bright a light is at distance `d` from it, before dithering: 1 out to `LIGHT_FULL` of
+/// the radius, then a smoothstep down to 0 at `LIGHT_FADE` past the radius.
+pub fn falloff(d: f32, radius: f32) -> f32 {
+    let (from, to) = (radius * LIGHT_FULL, radius + LIGHT_FADE);
     let t = ((d - from) / (to - from)).clamp(0.0, 1.0);
     1.0 - t * t * (3.0 - 2.0 * t)
 }
@@ -183,12 +183,11 @@ impl Canvas {
         }
     }
 
-    /// Darken toward a colour everywhere except near lights. The party's lantern (no warm
-    /// colour) is full out to its radius, then falls off in four steps. A warm light (a torch,
-    /// a rune) fades softly in dithered steps (`warm_falloff`, no smooth gradient, to keep the
-    /// pixel-art look) and tints what it reaches. The dark goes by the brightest light of
-    /// all; the tint by the brightest warm one, so it does not stop short where the lantern
-    /// takes over.
+    /// Darken toward a colour everywhere except near lights. Every light, the party's lantern
+    /// as much as a torch or a rune, fades softly in dithered steps (`falloff`, no smooth
+    /// gradient, to keep the pixel-art look); a warm light (`Light::warm`) also tints what it
+    /// reaches. The dark goes by the brightest light of all; the tint by the brightest warm
+    /// one, so it does not stop short where the lantern takes over.
     pub fn lit(&mut self, toward: Rgb, amount: f32, lights: &[Light]) {
         if amount <= 0.0 {
             return;
@@ -202,14 +201,8 @@ impl Canvas {
                     let dx = x as f32 - l.x as f32;
                     let dy = y as f32 - l.y as f32;
                     let d = (dx * dx + dy * dy).sqrt();
-                    let b = match l.warm {
-                        None if d <= l.radius => 1.0,
-                        None => 1.0 - (((d - l.radius) / 6.0).floor() + 1.0).min(4.0) / 4.0,
-                        Some(_) => {
-                            let s = warm_falloff(d, l.radius) * WARM_STEPS + dither;
-                            s.floor().min(WARM_STEPS) / WARM_STEPS
-                        }
-                    };
+                    let s = falloff(d, l.radius) * LIGHT_STEPS + dither;
+                    let b = s.floor().min(LIGHT_STEPS) / LIGHT_STEPS;
                     best = best.max(b);
                     if let Some(c) = l.warm
                         && warm.is_none_or(|(_, w)| b > w)
