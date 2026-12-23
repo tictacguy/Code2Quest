@@ -595,7 +595,7 @@ fn reedholm_set_cells(c: &Content, id: &str) -> BTreeSet<(i32, i32)> {
 
 #[test]
 fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
-    // Every house on piles stands on its door cell, which the party can walk on; the rest of
+    // Every house on piles stands on its door cell, shut while it has no room; the rest of
     // its foot is block over the water. Its stair comes down onto a landing right under the
     // door, one cell wide, and the boardwalk reaches the landing from the side it is drawn
     // for (from the south, the west or the east), all of it on foot from the way in.
@@ -622,7 +622,13 @@ fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
             };
             houses += 1;
             let w = if kind == "long" { 2 } else { 1 };
-            assert!(open.contains(&(x, y)), "{house} at ({x},{y}): the door");
+            // A door is walked on only when a room lies behind it; otherwise it is shut.
+            let room = m.def.warps.iter().any(|w| w.at == (x, y));
+            assert_eq!(
+                open.contains(&(x, y)),
+                room,
+                "{house} at ({x},{y}): the door"
+            );
             for dy in [-1, 0] {
                 for dx in -w..=w {
                     if (dx, dy) != (0, 0) {
@@ -2177,15 +2183,18 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
         assert!(shut.contains(&w.at), "the door to {} at {:?}", w.to, w.at);
     }
     // Every building drawn whole stands on its door: the villagers' houses too, whose doors
-    // stay shut, are reached.
+    // stay shut, are reached at the cell in front.
     let mut doors = 0;
     for y in 0..m.height {
         for x in 0..m.width {
-            let t = c.tile(m.tile_at(x, y).unwrap());
-            if t.wall_shadow && t.walk {
+            let i = m.tile_at(x, y).unwrap();
+            let t = c.tile(i);
+            let closed = c.shut.values().any(|&s| s == i);
+            if t.wall_shadow && (t.walk || closed) {
                 doors += 1;
+                let stand = if closed { (x, y + 1) } else { (x, y) };
                 assert!(
-                    shut.contains(&(x, y)),
+                    shut.contains(&stand),
                     "the door of the {} at {:?}",
                     t.id,
                     (x, y)
