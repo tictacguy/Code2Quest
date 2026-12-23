@@ -47,13 +47,13 @@ pos = [2, 3]
 
 [[npcs]]
 npc = "mother"
-at = [6, 3]
-facing = "down"
+at = [6, 5]
+facing = "up"
 when = ["!flag:bedtime"]
 
 [[npcs]]
 npc = "gran"
-at = [2, 4]
+at = [3, 4]
 facing = "right"
 when = ["!flag:bedtime"]
 

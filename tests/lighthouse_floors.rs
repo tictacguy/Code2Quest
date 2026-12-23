@@ -214,10 +214,10 @@ fn the_story_keeps_its_places() {
             .any(|p| p.at == at && p.tile == "bed_asleep")
     };
     assert!(
-        asleep("lighthouse_parents", (7, 4)),
+        asleep("lighthouse_parents", (3, 2)),
         "Mum and Dad asleep at bedtime"
     );
-    assert!(asleep("lighthouse_parents", (6, 4)), "both of them");
+    assert!(asleep("lighthouse_parents", (4, 2)), "both of them");
     assert!(asleep("lighthouse_gran", (4, 2)), "Gran asleep at bedtime");
     let gran = c.map("lighthouse_gran");
     assert!(
@@ -227,4 +227,101 @@ fn the_story_keeps_its_places() {
             .any(|t| t.id == "grandpa_room" && t.at == vec![(5, 3)]),
         "the broken door is seen from the cell in front of it"
     );
+}
+
+/// Cells nobody can reach on purpose, each with its reason: (map, state, cell, why).
+const CLOSED: &[(&str, &str, (i32, i32), &str)] = &[(
+    "lighthouse",
+    "massacre",
+    (6, 2),
+    "the morning after Dad lies at the foot of the stairs on (6, 3), the only way to the empty \
+     cell under the east window",
+)];
+
+/// Whether every condition of `when` holds with `flags` set (only `flag:` conditions here).
+fn holds(when: &[String], flags: &[&str]) -> bool {
+    when.iter().all(|w| match w.strip_prefix('!') {
+        Some(f) => !flags.contains(&f.trim_start_matches("flag:")),
+        None => flags.contains(&w.trim_start_matches("flag:")),
+    })
+}
+
+#[test]
+fn every_cell_is_reached_in_every_state() {
+    let c = content();
+    let states: [(&str, &[&str]); 3] = [
+        ("day", &[]),
+        ("bedtime", &["bedtime"]),
+        ("massacre", &["bedtime", "massacre"]),
+    ];
+    let mut problems = Vec::new();
+    let mut excused = BTreeSet::new();
+    for map in FLOORS {
+        let m = c.map(map);
+        // Where the party arrives: every warp into this map, the start, and the scripted way
+        // back into Grandpa's room.
+        let mut arrivals: Vec<(i32, i32)> = c
+            .maps
+            .values()
+            .flat_map(|o| o.def.warps.iter())
+            .filter(|w| w.to == map)
+            .map(|w| w.pos)
+            .collect();
+        if c.start.map == map {
+            arrivals.push(c.start.pos);
+        }
+        let warps: BTreeSet<(i32, i32)> = m.def.warps.iter().map(|w| w.at).collect();
+        for (state, flags) in states {
+            let mut blocked: BTreeSet<(i32, i32)> = m
+                .def
+                .npcs
+                .iter()
+                .filter(|n| holds(&n.when, flags))
+                .map(|n| n.at)
+                .collect();
+            blocked.extend(m.def.chests.iter().filter(|ch| !ch.hidden).map(|ch| ch.at));
+            let open = |p: (i32, i32)| walk(&c, map, flags, p) && !blocked.contains(&p);
+            let mut seen: BTreeSet<(i32, i32)> =
+                arrivals.iter().copied().filter(|&p| open(p)).collect();
+            let mut queue: VecDeque<(i32, i32)> = seen.iter().copied().collect();
+            while let Some((x, y)) = queue.pop_front() {
+                // A warp is stepped on, and the party leaves: nothing is reached through it.
+                if warps.contains(&(x, y)) {
+                    continue;
+                }
+                for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+                    if open(n) && seen.insert(n) {
+                        queue.push_back(n);
+                    }
+                }
+            }
+            for y in 0..m.height {
+                for x in 0..m.width {
+                    if !open((x, y)) || seen.contains(&(x, y)) {
+                        continue;
+                    }
+                    let why = CLOSED
+                        .iter()
+                        .find(|e| e.0 == map && e.1 == state && e.2 == (x, y));
+                    match why {
+                        Some(e) => {
+                            excused.insert(*e);
+                        }
+                        None => problems.push(format!("{map}, {state}: ({x}, {y})")),
+                    }
+                }
+            }
+        }
+    }
+    assert!(
+        problems.is_empty(),
+        "cells nobody can reach:\n{}",
+        problems.join("\n")
+    );
+    for e in CLOSED {
+        assert!(
+            excused.contains(e),
+            "{e:?} no longer excuses anything: remove it"
+        );
+    }
 }
