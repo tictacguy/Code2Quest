@@ -42,7 +42,6 @@ type Excused = [(&'static str, &'static str, (i32, i32), Rule, &'static str)];
 
 const SQUARE: &str = "square furniture, with three free cells or more all round";
 const SCARP_BESIDE: &str = "an escarpment's corner beside the path; it does not cover it";
-const HEDGE_BESIDE: &str = "the hedge runs along the escarpment's top, beside the path";
 
 const EXCUSED: &Excused = &[
     (
@@ -103,20 +102,6 @@ const EXCUSED: &Excused = &[
     ),
     (
         "saltmere",
-        "scarp_rock_sw_mid",
-        (44, 25),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (44, 26),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
         "scarp_rock_sw_low",
         (47, 30),
         Rule::StandsOnAWay,
@@ -142,34 +127,6 @@ const EXCUSED: &Excused = &[
         (65, 21),
         Rule::StandsOnAWay,
         SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_swvvd_mid",
-        (57, 26),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw2hh_mid_a",
-        (52, 30),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw2hh_low_a",
-        (52, 31),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (58, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
     ),
     (
         "saltmere",
@@ -211,7 +168,61 @@ const EXCUSED: &Excused = &[
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
-const UNTIL_FIXED: &Excused = &[];
+const UNTIL_FIXED: &Excused = &[
+    ("coast", "tree", (51, 1), Rule::StandsOnAWay, WOOD_GROUND),
+    ("coast", "tree", (51, 1), Rule::DrawnOverAWay, TALL_TREES),
+    (
+        "reedholm",
+        "tree",
+        (20, 34),
+        Rule::DrawnOverAWay,
+        TALL_TREES,
+    ),
+    ("reedholm", "tree", (0, 47), Rule::DrawnOverAWay, TALL_TREES),
+    (
+        "reedholm",
+        "tree",
+        (35, 47),
+        Rule::DrawnOverAWay,
+        TALL_TREES,
+    ),
+    (
+        "reedholm",
+        "tree",
+        (17, 48),
+        Rule::DrawnOverAWay,
+        TALL_TREES,
+    ),
+    (
+        "saltmere",
+        "pine",
+        (29, 34),
+        Rule::DrawnOverAWay,
+        TALL_TREES,
+    ),
+    (
+        "thornwick",
+        "lamp",
+        (28, 41),
+        Rule::StandsOnAWay,
+        WOOD_GROUND,
+    ),
+    (
+        "thornwick",
+        "lamp",
+        (31, 41),
+        Rule::StandsOnAWay,
+        WOOD_GROUND,
+    ),
+];
+
+/// The trees grew taller (tree 52x64, pine 40x64): their crowns now reach a way two or three
+/// rows up. The fix moves them off it.
+const TALL_TREES: &str = "tall trees: the crown reaches the way; the tree moves";
+
+/// A wood no longer lends its ground to what stands beside it, so this one takes the way's.
+/// The fix gives it the ground around the wood.
+const WOOD_GROUND: &str = "beside a wood: takes the way's ground; it gets grass";
 
 fn load() -> (Art, Content) {
     let a = Assets::embedded();

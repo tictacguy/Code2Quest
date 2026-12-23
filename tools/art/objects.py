@@ -298,30 +298,43 @@ ROUND = [(16, 17, 11), (8, 20, 7), (24, 20, 7), (11, 12, 7), (21, 12, 7), (16, 9
          (10, 25, 6), (22, 25, 6), (16, 25, 7)]
 
 
-def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=(15, 6)):
-    """fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
-    (x, y, radius) circles, back to front. shade darkens the whole crown a little. wind: the
-    rows (bend, tip) for the frames in the wind (common.sway)."""
-    W, H = 32, 40
+# Trees stand about three heads above the hero: the crowns below are laid out on the old 32x40
+# grid and drawn again at TREE_S, every pixel shaded and dithered at its own size.
+TREE_S = 1.6
+
+
+def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=(15, 6), s=TREE_S):
+    """A tree in the wind (see leafy): wind is the rows (bend, tip) on the 32x40 grid for its
+    frames (common.sway)."""
+    g = leafy(seed, fruit, count, puffs, shade, blossoms, s)
+    return sway(g, round(wind[0] * s), round(wind[1] * s), key='m')
+
+
+def leafy(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, s=TREE_S, foot=None, lift=0):
+    """A leafy tree at rest, before its outline. fruit: the two keys of each fruit, lit side first, or None. puffs: the crown as
+    (x, y, radius) circles on the 32x40 grid, back to front, drawn s times larger about the foot
+    of the trunk, with a few small puffs on the rim so a big crown is not a handful of smooth
+    balls. shade darkens the whole crown a little. foot(g, cx, s) draws the trunk under the crown
+    in place of the plain one; lift says how many rows of the grid the crown sits higher than a
+    plain tree's, so its violet underside and its fruit follow it up."""
+    W, H = 2 * round(18 * s) + 2, round(40 * s)    # room for the rim; tall() trims the sides
     r = random.Random(seed)
     g = grid(W, H)
-    # trunk
-    trunk = [
-        "....nUUu....",
-        "....nUUu....",
-        "....nUUu....",
-        "....nUUu....",
-        "....nUUu....",
-        "...nnUUuu...",
-        "..nUUUUUuu..",
-        ".nUu.nUu.uU.",
-    ]
-    stamp(g, 10, H - len(trunk), trunk)
-    # canopy: back to front puffs
+    cx0 = W / 2
+    P = [(cx0 + (x - 16) * s, H - (40 - y) * s, rad * s) for x, y, rad in puffs]
+    for _ in range(int(6 * (s - 1))):                  # small puffs on the rim
+        x, y, rad = r.choice(P)
+        a = r.uniform(0, 2 * math.pi)
+        P.append((x + math.cos(a) * rad * .8, y + math.sin(a) * rad * .7 - 1, rad * r.uniform(.3, .45)))
+    P.sort(key=lambda q: q[1])
+    if foot:
+        foot(g, cx0, s)
+    else:
+        trunk(g, cx0, H - 10 * s, round(4 * s), s)
     owner = {}
-    for i, (cx, cy, rad) in enumerate(puffs):
-        for y in range(H):
-            for x in range(W):
+    for i, (cx, cy, rad) in enumerate(P):
+        for y in range(max(0, int(cy - rad - 1)), min(H, int(cy + rad + 2))):
+            for x in range(max(0, int(cx - rad - 1)), min(W, int(cx + rad + 2))):
                 dx, dy = x - cx + .5, y - cy + .5
                 d = math.hypot(dx, dy)
                 if d <= rad:
@@ -341,24 +354,48 @@ def tree(seed, fruit=None, count=9, puffs=ROUND, shade=0.0, blossoms=True, wind=
             c = '7'
         g[y][x] = c
     # canopy underside goes violet: shade on the bottom puffs
+    wave = r.uniform(0, math.tau)
     for (x, y), (i, nx, ny, d) in owner.items():
-        if y > 27 and ny > .2 and g[y][x] in '78':
+        edge = H - (13 + lift) * s + 1.6 * s * math.sin(x * .42 + wave)       # a wavy edge, not a ruled line
+        if y > edge - 2 and ny > .2 and g[y][x] in '78' and (y > edge or bayer(x, y) < (y - edge + 2) / 3):
             g[y][x] = 'l' if bayer(x, y) < .6 else '7'
+    top = H - (11 + lift) * s                  # fruit and blossoms hang above the underside
     if fruit:
-        for _ in range(count):
+        for _ in range(round(count * s * s)):
             pts = list(owner.items())
             (x, y), (i, nx, ny, d) = r.choice(pts)
-            if d < .8 and 0 < x < W - 1 and y < 29:
+            if d < .8 and 0 < x < W - 2 and y < top:
                 g[y][x] = fruit[0]
                 g[y][x + 1] = fruit[1]
                 if y + 1 < H:
                     g[y + 1][x] = 'Y'
     elif blossoms:
-        for _ in range(6):   # little white blossoms
+        for _ in range(round(6 * s * s)):     # little white blossoms
             (x, y), (i, nx, ny, d) = r.choice(list(owner.items()))
-            if d < .8 and y < 29:
+            if d < .8 and y < top:
                 g[y][x] = 'W'
-    return sway(g, *wind, key='m')
+    return g
+
+
+def trunk(g, cx, top, tw, s):
+    """A trunk tw wide from row `top` to the foot, lit on its left, that flares in its last rows
+    and parts into three roots on the ground."""
+    H = len(g)
+    flare = max(2, round(3 * s))
+    for y in range(int(top), H):
+        k = y - (H - flare)                   # rows into the flare, the last is the roots
+        w = tw + (2 * round(k * 3 * s / flare) if k >= 0 else 0)
+        x0 = round(cx - w / 2)
+        for x in range(x0, x0 + w):
+            u = (x - x0) / max(1, w - 1)
+            if y == H - 1 and w > tw + 3 and abs(u - .5) > .12 and (abs(u - .25) < .07 or abs(u - .75) < .07):
+                continue                      # the ground between the roots
+            g[y][x] = 'n' if u < .2 else ('u' if u > .7 else 'U')
+
+
+# tree_b's crown: the same size as ROUND, its lobes heaped to one side and a shoulder on the other.
+LOPSIDED = [(15, 18, 11), (6, 22, 6), (25, 18, 7), (9, 11, 7), (20, 9, 7), (26, 25, 5),
+            (12, 26, 6), (21, 26, 6), (14, 6, 5)]
 
 
 # Two more crowns so a wood is not one tree repeated: a tall narrow one and a broad low one.
@@ -368,127 +405,60 @@ BROAD = [(16, 21, 10), (5, 23, 6), (27, 23, 6), (9, 17, 7), (23, 17, 7), (16, 15
          (4, 27, 4), (28, 27, 4), (10, 27, 6), (22, 27, 6), (16, 28, 7)]
 
 
-def pine(seed, wind=(18, 9)):
-    """A fir, 24x40: five tiers of boughs that droop at the tips. Each tier is lit on its upper
-    left and darker toward the right; the tier above throws a band of shade on the one below."""
-    W, H = 24, 40
+# Firs, as (top, foot, half width) for each tier on the old 24x40 grid, top tier first.
+FIR = [(2, 10, 4), (9, 17, 6), (16, 24, 8), (23, 31, 10), (30, 36, 11)]       # pine_c: five tiers
+FIR_BROAD = [(2, 13, 5), (11, 20, 9), (19, 27, 10.5), (26, 34, 11.5)]         # pine_a: four broad tiers
+FIR_SLENDER = [(2, 10, 3.5), (8, 15, 5), (13, 20, 6), (18, 25, 7),            # pine_b: six slender tiers
+               (23, 30, 8), (28, 35, 9)]
+
+
+def pine(seed, tiers=FIR, foot=36, wind=(18, 9), s=TREE_S):
+    """A fir, its tiers of boughs (FIR) drawn s times larger: each tier is lit on its upper left
+    and darker toward the right, the tier above throws a band of shade on the one below, the skirt
+    of each is scalloped into bough tips. The trunk shows from row `foot` of the 24x40 grid down."""
+    W, H = 2 * round(14 * s) + 2, round(40 * s)
     g = grid(W, H)
     r = random.Random(seed)
-    tiers = [(2, 10, 4), (9, 17, 6), (16, 24, 8), (23, 31, 10), (30, 36, 11)]   # top, foot, half width
-    for k in range(len(tiers) - 1, -1, -1):           # bottom first: each tier hangs over the next
-        top, foot, hw = tiers[k]
-        for y in range(top, foot + 1):
-            t = (y - top) / (foot - top)
-            half = 0.8 + (hw - 0.8) * t ** 0.9
+    cx = W / 2
+    T = [(top * s, ft * s, hw * s) for top, ft, hw in tiers]
+    trunk(g, cx, foot * s - 2, round(3 * s), s * .6)
+    for k in range(len(T) - 1, -1, -1):              # bottom first: each tier hangs over the next
+        top, ft, hw = T[k]
+        droop = 1.5 * s                               # the boughs hang lower toward their tips
+        for y in range(int(top), int(ft + droop) + 1):
+            t = min(1, (y - top) / (ft - top))
+            half = 0.8 + (hw - 0.8) * max(0, t) ** 0.9
             for x in range(W):
-                u = (x + 0.5 - 12) / half
+                u = (x + 0.5 - cx) / half
                 if abs(u) > 1:
                     continue
-                if y == foot and 0.25 < abs(u) < 0.75 and r.random() < 0.5:
-                    continue                          # ragged skirt
+                tips = 1.2 * s * abs(math.sin(abs(u) * hw * .55 + k))   # the bough tips along the hem
+                if y > ft + droop * u * u - tips:      # the skirt, curved and scalloped
+                    continue
                 v = -u * 0.7 - t * 0.6 + 0.25 + (bayer(x, y) - 0.5) * 0.12
-                c = 'H' if v > 0.45 else 'h' if v > 0.1 else 'G' if v > -0.35 else 'g'
-                g[y][x] = c
+                g[y][x] = 'H' if v > 0.45 else 'h' if v > 0.1 else 'G' if v > -0.35 else 'g'
         if k > 0:                                     # shade cast by the tier above
-            pfoot = tiers[k - 1][1]
-            for y in (pfoot + 1, pfoot + 2):
+            pfoot = int(T[k - 1][1])
+            for y in range(pfoot + 1, min(H, pfoot + 1 + round(2 * s))):
                 for x in range(W):
                     if g[y][x] in 'Hh':
                         g[y][x] = 'G'
                     elif g[y][x] == 'G' and bayer(x, y) < 0.5:
                         g[y][x] = 'g'
-    stamp(g, 9, 36, ["..nUu", "..nUu", ".nUUuu", "nUuUuu"])
-    return sway(g, *wind, key='K')
+    return sway(g, round(wind[0] * s), round(wind[1] * s), key='K')
 
 
-# The two hand-drawn conifers, kept here so their frames in the wind come from the same rows.
-# Their ink is in the rows (dark green on the lit left, K on the right and under each tier), so
-# the rows move whole. pine_a: four broad tiers; pine_b: slender, six tiers.
-PINE_A = [
-    "..........ghgK..........",
-    "..........gGgK..........",
-    ".........gHGggK.........",
-    ".........ghGGgK.........",
-    "........gHhGGggK........",
-    "........ghhGGggK........",
-    "........ghGGGggK........",
-    ".......gHhGGGgggK.......",
-    ".......ghhGGGgggK.......",
-    ".......ghhGgGggggK......",
-    ".......gGGggggggK.......",
-    ".......ghhGGGgggK.......",
-    "......gHhhGGGggggK......",
-    "......ghhhGGGggggK......",
-    ".....gHhhGGGGGggggK.....",
-    "....gHhhhGGGGGgggggK....",
-    "...gHhKKhGggGGggggK.....",
-    "....KK.gGGggggggKK......",
-    "......gHhhGGGggggK......",
-    ".....gHhhGGGGgggggK.....",
-    ".....ghhhGGGGGggggK.....",
-    "....gHhhhGGGGGgggggK....",
-    "...gHhhhGGGGGGggggggK...",
-    "..gHhhhhGGGGGGgggggggK..",
-    ".gHhhKKgGGGggggggKKKggK.",
-    "..KKK.gGGGgggggggK..KK..",
-    ".....gHhhGGGGgggggK.....",
-    ".....ghhhGGGGGggggK.....",
-    "....gHhhhGGGGGgggggK....",
-    "...gHhhhGGGGGGggggggK...",
-    "..gHhhhhGGGGGGgggggggK..",
-    ".gHhhhhGGGGGGGGgggggggK.",
-    ".ghhhKKKGGGuuuGggKKKgggK",
-    "..KKK...KKnUuuKKK...KKK.",
-    ".........gnUuuK.........",
-    ".........gnUuuK.........",
-    ".........gnuuuK.........",
-    "........gnUUUuuK........",
-    ".......gnUUUuUuuK.......",
-    "........KKKKKKKK........",
-]
-
-PINE_B = [
-    "..........ghgK..........",
-    "..........ghgK..........",
-    "..........gGgK..........",
-    ".........gHGggK.........",
-    ".........ghGGgK.........",
-    "........gHhGGggK........",
-    "........ghhGGggK........",
-    ".......gHhGgGgK.........",
-    "........KGGggggK........",
-    "........ghhGGggK........",
-    ".......gHhGGGgggK.......",
-    ".......ghhGGGgggK.......",
-    ".......ghhGgGgKKgK......",
-    "........gGGggggKK.......",
-    ".......gHhGGGgggK.......",
-    ".......ghhGGGgggK.......",
-    "......gHhhGGGggggK......",
-    ".......KhGGgGGggggK.....",
-    ".......gGGggggggKK......",
-    ".......ghhGGGgggK.......",
-    "......gHhhGGGggggK......",
-    ".....gHhhGGGGGggggK.....",
-    "....gHKKhGGgGGggggK.....",
-    ".....K.gGGggggggKK......",
-    "......gHhhGGGggggK......",
-    ".....gHhhGGGGgggggK.....",
-    "....gHhhhGGGGGgggggK....",
-    "...gHhKKGGggGGggggK.....",
-    "....KK.gGGggggggKK......",
-    "......gHhhGGGggggK......",
-    ".....gHhhGGGGgggggK.....",
-    "....gHhhhGGGGGgggggK....",
-    "...gHhhhGGGGGGggggggK...",
-    "...ghhKKGGuuGGKKggKKgK..",
-    "....KK..KKnUuuK.KK..K...",
-    ".........gnUuuK.........",
-    ".........gnUuuK.........",
-    "........gnUuUuuK........",
-    ".......gnUUUuUuuK.......",
-    "........KKKKKKKK........",
-]
+def tall(name, frames, note=None):
+    """sprite_text for a tree, its size read from its frames once the empty columns are trimmed
+    off both sides alike (so the trunk stays in the middle), one left clear for the wind."""
+    W = len(frames[0][1][0])
+    used = [x for _, g in frames for row in g for x, c in enumerate(row) if c != '.']
+    k = min(min(used), W - 1 - max(used)) - 1
+    assert k >= 0, name                                 # nothing may touch a side of the canvas
+    frames = [(f, [row[k:W - k] for row in g]) for f, g in frames]
+    g = frames[0][1]
+    assert all(c == '.' for c in g[0]), name                   # nor its top
+    return sprite_text(name, len(g[0]), len(g), frames, note)
 
 
 def fx_leaf():
@@ -1046,19 +1016,19 @@ def sprites():
         (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
         (TOWN, sprite_text('lamp', 16, 32, lamp(), 'lantern post: a paper lantern on a wooden arm')),
-        (TERRAIN, sprite_text('tree_a', 32, 40, tree(1), 'round summer trees with violet shade')),
-        (TERRAIN, sprite_text('tree_b', 32, 40, tree(2, ('L', 'Y')))),
-        (TERRAIN, sprite_text('tree_d', 32, 40, tree(5, puffs=TALL, shade=.1, blossoms=False, wind=(16, 6)),
+        (TERRAIN, tall('tree_a', tree(1), 'round summer trees with violet shade')),
+        (TERRAIN, tall('tree_b', tree(2, ('L', 'Y'), puffs=LOPSIDED))),
+        (TERRAIN, tall('tree_d', tree(5, puffs=TALL, shade=.1, blossoms=False, wind=(16, 6)),
                               'a tall narrow crown, for woods that are not one tree repeated')),
-        (TERRAIN, sprite_text('tree_e', 32, 40, tree(6, puffs=BROAD, shade=.15, blossoms=False, wind=(14, 10)),
+        (TERRAIN, tall('tree_e', tree(6, puffs=BROAD, shade=.15, blossoms=False, wind=(14, 10)),
                               'a broad low crown')),
-        (TERRAIN, sprite_text('pine_c', 24, 40, pine(7), 'a fir of five tiers, drooping at the tips')),
-        (TERRAIN, sprite_text('pine_a', 24, 40, sway(PINE_A, 18, 10), 'conifer, four broad tiers')),
-        (TERRAIN, sprite_text('pine_b', 24, 40, sway(PINE_B, 19, 8), 'conifer, slender, six tiers')),
+        (TERRAIN, tall('pine_c', pine(7), 'a fir of five tiers, drooping at the tips')),
+        (TERRAIN, tall('pine_a', pine(1, FIR_BROAD, 35, (18, 10)), 'conifer, four broad tiers')),
+        (TERRAIN, tall('pine_b', pine(2, FIR_SLENDER, 36, (19, 8)), 'conifer, slender, six tiers')),
         (TERRAIN, sprite_text('canopy', 128, 128, [('base', canopy())],
                               'a dense wood from above: crowns that touch, one 128x128 texture')),
         (FX, sprite_text('fx_leaf', 4, 4, fx_leaf(), 'A leaf blown off a tree, 4x4, turning over: f0 f1 f2 f3 (tools/art/objects.py).')),
-        (TERRAIN, sprite_text('tree_apple', 32, 40, tree(3, ('o', 'R'), 16),
+        (TERRAIN, tall('tree_apple', tree(3, ('o', 'R'), 16),
                               'an apple tree for the orchards, the same crown hung with red apples')),
         (ANIMALS, sprite_text('hen', 16, 16, anim(HEN0, HEN1, HEN2, HEN3, night=(HEN_SLEEP, breathe(HEN_SLEEP, 12))) + walkers.frames('hen'), 'island animals: day poses f0 f1 ..., asleep at night n0 n1 (their [anim] tables). Those that\n'
                               'move also walk (walk_down_0 .. walk_right_1, the crab only left and right), react (react_0 ..\n'
