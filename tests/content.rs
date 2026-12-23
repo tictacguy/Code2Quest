@@ -626,8 +626,10 @@ fn reedholm_stilt_stairs_come_down_on_the_boardwalk() {
             };
             houses += 1;
             let w = if kind == "long" { 2 } else { 1 };
-            // A door is walked on only when a room lies behind it; otherwise it is shut.
-            let room = m.def.warps.iter().any(|w| w.at == (x, y));
+            // A door is walked on only when a warp or a trigger is on it, as `lay` has it;
+            // otherwise it is shut.
+            let room = m.def.warps.iter().any(|w| w.at == (x, y))
+                || m.def.triggers.iter().any(|g| g.at.contains(&(x, y)));
             assert_eq!(
                 open.contains(&(x, y)),
                 room,
