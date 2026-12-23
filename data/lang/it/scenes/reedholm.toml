@@ -3,7 +3,7 @@
 id = "reedholm_arrival"
 
 [scene.nodes.halt]
-say = [["Alt. Degli stranieri, con la rocca in lutto?"]]
+say = [["Alt. Forestieri, proprio ora che la rocca è in lutto?"]]
 
 [scene.nodes.ysmay]
 say = [
@@ -30,7 +30,7 @@ say = [
 [scene.nodes.guarded]
 say = [
   [
-    "Da lontano è già più vicino di quanto ci siamo arrivati quasi tutti noi.",
+    "Anche da lontano, è più di quanto la maggior parte di noi abbia mai visto.",
     "Allora resta un po'. Se sai renderti utile a Reedholm, imparerò a conoscerti.",
   ],
 ]
