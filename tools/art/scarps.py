@@ -50,7 +50,8 @@ GRASS_SKINS = ('earth', 'rock')
 # The numbers measured on Tommaso's reference (one pixel of its art is one of ours), see the sheet
 # 2026-12-23_c2q-art4-misure-riferimento-morbido: the face is the whole row under the level,
 # the grass hanging 3 to 8 pixels over its top in clumps 2 to 4 wide, about 10 pixels of stone
-# under it; a side is a line of stone 1 to 3 wide with the grass's clumps over it; a north edge
+# under it; a side is a line of stone with the grass's clumps over it (1 to 3 wide there, 2 to 4
+# here, so a side still reads on a meadow); a north edge
 # is the clumps alone; outer corners on the north rounded by 6, the ends of a face by 3, inner
 # corners filled by 3; the shade under a face 2 rows deep and 2 of dither.
 TOP = 5          # where the grass hanging over a face ends, on the cell's sides
@@ -58,7 +59,7 @@ HANG = (3, 8)    # how far it hangs, least and most
 UPPER = (4, 9)   # the face's two courses of stones, rows (first, last)
 LOWER = (10, 14)
 FOOT = 15        # the face's foot, the bottom row of its cell
-SIDE = 2         # how wide a side's line of stone shows, at the ends of a cell (1 to 3 inside)
+SIDE = 3         # how wide a side's line of stone shows, at the ends of a cell (2 to 4 inside)
 ROUND_N = 6      # how far an outer corner on the north is rounded off
 ROUND = 3        # the ends of a face, and the fill of an inner corner
 
@@ -86,7 +87,7 @@ def clumps(seed, base, lo, hi):
 # ---- colours, by skin -------------------------------------------------------------------
 
 # A side's line of stone from its outer edge in: the west in the light, the east in shade.
-LINE_KEYS = {'w': '23', 'e': '12'}
+LINE_KEYS = {'w': '234', 'e': '211'}
 # A face's stones: (joint, dark side, body, lit side, highlight).
 STONES = {'earth': 'u1234', 'rock': 'K1234', 'stone': 'm2345'}
 DARKER = {'4': '3', '3': '2', '2': '1', '1': 'm', 'm': 'K', '5': '4', 'X': 'z', 'z': 'U', 'U': 'u',
@@ -130,7 +131,7 @@ def edge(skin, piece, seed=0):
     the level's grass (transparent) inside. Outer corners on the north are rounded off; the
     lower ground outside the round is the fusion's, as on the sides."""
     g = grid(16, 16)
-    line = {s_: [min(3, max(1, SIDE + (1 if speck(t // 3, seed, 40 + i) > 0.7 else -1 if speck(t // 3, seed, 42 + i) > 0.75 else 0)))
+    line = {s_: [min(4, max(2, SIDE + (1 if speck(t // 3, seed, 40 + i) > 0.7 else -1 if speck(t // 3, seed, 42 + i) > 0.75 else 0)))
                  if 0 < t < 15 else SIDE for t in range(16)] for i, s_ in enumerate('we')}
     line['n'] = [0] * 16
     over = {s_: clumps(seed + 50 + i, 0, 0, 2) for i, s_ in enumerate('nwe')}
