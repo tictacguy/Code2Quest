@@ -9,7 +9,10 @@ text = ["Mele piccole e aspre. Tanto se le prendono quasi tutte gli uccelli."]
 [tiles.barrel]
 text = ["Acqua piovana, a giudicare dall'odore. O qualcosa che vuole fartelo credere."]
 
-[tiles.boat]
+[tiles.boat_l]
+text = ["Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."]
+
+[tiles.boat_r]
 text = ["Tirata a secco sulla sabbia, remi dentro, il nome ridipinto due volte."]
 
 [tiles.bookshelf]
@@ -132,7 +135,10 @@ text = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ric
 [tiles.tree]
 text = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
 
-[tiles.washing]
+[tiles.washing_l]
+text = ["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]
+
+[tiles.washing_r]
 text = ["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]
 
 [tiles.water]

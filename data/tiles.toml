@@ -1018,8 +1018,8 @@ color = "cream"
 layer = "object"
 
 [[tile]]
-id = "washing"
-sprite = "washing"
+id = "washing_l"
+sprite = "washing_l"
 walk = false
 encounter = 0.0
 glyph = "w"
@@ -1028,8 +1028,27 @@ tall = true
 layer = "object"
 
 [[tile]]
-id = "boat"
-sprite = "boat"
+id = "washing_r"
+sprite = "washing_r"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "plaster-2"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "boat_l"
+sprite = "boat_l"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "clay-2"
+layer = "object"
+
+[[tile]]
+id = "boat_r"
+sprite = "boat_r"
 walk = false
 encounter = 0.0
 glyph = "b"

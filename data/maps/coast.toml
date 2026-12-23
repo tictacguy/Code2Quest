@@ -45,7 +45,7 @@ grid = '''
 ~~~~~~~/~~~~~~~ssssssssssssssssdddsdd............&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~~ssssssssssssssssssdmd.Y.........&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~ssssssssssssssssssddd.............&&&&&&&&&&&&&&&&
-~~~~~~~~~~~~~~Bssssssssssssssssddm...........Y&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~¤§ssssssssssssssssddm...........Y&&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~ssssssssssssddddd.m......b.......&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~ssssss~~sssssddm.............P..&&&&&&&&&&&&&&&&&&
 ~~~~~/~~~~~~~~ssssss~sAsssssddm..........&&..&&&&&&&&&&&&&&&&&&&
@@ -62,7 +62,8 @@ grid = '''
 "0" = "barrel"
 ":" = "path"
 "A" = "beach_rock"
-"B" = "boat"
+"¤" = "boat_l"
+"§" = "boat_r"
 "P" = "pine"
 "R" = "wreck"
 "T" = "palm_a"
