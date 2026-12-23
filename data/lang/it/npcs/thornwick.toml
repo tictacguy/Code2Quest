@@ -12,7 +12,7 @@ knows = [
 schedule = [
   { activity = "prepara il tè" },
   { activity = "legge le mappe" },
-  { activity = "dorme sulla poltrona" },
+  { activity = "dorme" },
 ]
 goals = [
   { id = "archive", description = "Vedere l'Archivio di nuovo aperto prima di morire" },

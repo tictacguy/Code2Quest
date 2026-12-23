@@ -48,7 +48,7 @@ id = "reedholm_old_quay"
 say = [
   [
     "In fondo al vecchio molo c'è una targa di bronzo murata nella pietra, verde per gli anni passati sott'acqua.",
-    "'Cammina dove la rocca cammina sull'acqua.'",
+    "'Aspetta l'imbrunire. Il lago presta le sue pietre.'",
   ],
 ]
 choices = [
@@ -57,7 +57,7 @@ choices = [
 ]
 
 [scene.nodes.wait]
-say = [["Ti siedi con gli stivali sopra l'acqua. Il sole scende dietro la città, e il riflesso della rocca si allunga sul lago, verso l'isola."]]
+say = [["Ti siedi con gli stivali sopra l'acqua. Il sole scende dietro la città, e il lago restituisce una fila di pietre, una dopo l'altra, dalla fine del molo fino all'isola."]]
 
 [scene.nodes.leave]
 say = [["Lasci la targa ai gabbiani."]]
