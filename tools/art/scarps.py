@@ -97,10 +97,16 @@ def earth_face(h=16):
         if speck(x, 0, 45) > 0.9:
             for y in range(3, 3 + int(speck(x, 1, 45) * 6)):
                 g[y][x] = 'u'
-    for x in range(64):
-        g[h - 1][x] = 'u' if speck(x, 15, 46) > 0.3 else 'K'          # the crease at its foot
-        if bayer(x, 14) < 0.5:
+    tuft = PNoise(64, 4, 47)
+    for x in range(64):                                               # the foot: no ink crease, dark soil
+        g[h - 1][x] = 'u' if speck(x, 15, 46) > 0.45 else 'U'         # with the meadow's grass growing up
+        if bayer(x, 14) < 0.5:                                        # over it in tufts of uneven height
             g[h - 2][x] = 'U' if g[h - 2][x] in 'zXZ' else g[h - 2][x]
+        t = int(tuft(x, 0) * 4 + speck(x, 16, 47) * 2)                # 0..5 pixels of grass
+        for y in range(h - t, h):
+            g[y][x] = 'I' if speck(x, y, 48) > 0.45 else 'i'
+        if t >= 3 and speck(x, 17, 47) > 0.55:
+            g[h - t - 1][x] = 'I'                                     # a blade a pixel above the tuft
     return g
 
 
@@ -213,11 +219,14 @@ def face(skin, rows=1, boulders=None):
     if skin == 'rock':
         relief(g, BOULDERS if boulders is None else boulders)
     for x in range(64):                                               # the level's grass, hanging over in clumps
-        if skin == 'earth':
-            n = 1 + int(hang(x, 0) * 5)
+        if skin == 'earth':                                           # of uneven depth, its top the meadow's own
+            n = 1 + int(hang(x, 0) * 4 + speck(x, 7, 54) * 2.5)       # speckle, so no lit line runs along it
         else:                                                         # turf, and here and there a tongue of it over the edge
             n = 1 + int(hang(x, 0) * 3.5) + round(max(0.0, math.sin((x + 5) * math.pi / 21) * math.sin(x * math.pi / 32) - 0.35) * 9)
         for y in range(n):
+            if skin == 'earth' and y == 0:
+                g[y][x] = 'J' if speck(x, 0, 50) > 0.88 else 'I' if speck(x, 0, 49) > 0.92 else 'j'
+                continue
             g[y][x] = 'J' if y == 0 and speck(x, 0, 50) > 0.3 else 'j' if y < n - 1 else 'I'
         lip(g, x, n, 51)
         if skin == 'earth' and speck(x, 3, 53) > 0.93:

@@ -2,73 +2,73 @@
 sprite scarp_earth_s
 size 64 16
 frame base
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
-IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
-jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
-IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
-ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzXXXXXXXUzU
-zzzzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJzXjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJUJjjjjj
+jjIIXXXXIizjJIJIjIIjjiIIIIIzIIIjIjIjIJziizIziJJJjjJJJJUzIzIIXIIj
+jIjJXXXXXIXIIzIjIjJIIIzJzzjXJJJIjIJIXIXIXXXzIIIIIIzIIIXzuzXJXjjI
+IJIIzuzzzizXzXiIJIIXiiXIXXIXIIIJIJIJzuziXXzziizzJJziizzXzXzIXXuJ
+JIuizzzzzzzzzzXzIXXzXIXuXziziuzzzIzIzzXXXXXzIzzUIuzzzzXXXXXiXUzU
+IizzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
 zzzzzUzUuuuUzzzzzzzzzIzzzzzuuuuuuuuuUuUUUUUUIuZuuuuuUUUzXzXzzzzz
-zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUziUuUUUUUUzzzzzzzzzzz
-zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzzUUUUUUuUUzzzzzzzzzzzz
-uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUUuUUUUUUuuuuuUUUZzUzUzUuuu
-UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
-UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUIiUuUUUUUUzzzIzzzzzzz
+zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzziUIIUUuUUzzzzIizIzzzz
+uuuIUUuUuUuUUUUUUUUUIUUUUUUIUUuuuuuUUUUuUUUiIiiIIIuiUUIziiIiUiuI
+UUUiIiiuiuIUUIUUIUUuiUUUUUUiIuUuuuUuUUUUUUiIiiIIIIUIiIiIiIiiiiII
+iUIiiiiIIiIIuIuIiiIiIiuUuIuiIIuuuuuIiIuiuIIIIIIIIIIiiiIiIIIiIiIi
+IiIIiiiIIiIiIiIiiIIiIIIuiIIIIiiIIUiIIiIIiiiIiIiIiIiIIIIiiIiiiIiI
 frame plain
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
-IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
-jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
-IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
-ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzXXXXXXXUzU
-zzzzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJzXjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJUJjjjjj
+jjIIXXXXIizjJIJIjIIjjiIIIIIzIIIjIjIjIJziizIziJJJjjJJJJUzIzIIXIIj
+jIjJXXXXXIXIIzIjIjJIIIzJzzjXJJJIjIJIXIXIXXXzIIIIIIzIIIXzuzXJXjjI
+IJIIzuzzzizXzXiIJIIXiiXIXXIXIIIJIJIJzuziXXzziizzJJziizzXzXzIXXuJ
+JIuizzzzzzzzzzXzIXXzXIXuXziziuzzzIzIzzXXXXXzIzzUIuzzzzXXXXXiXUzU
+IizzuuuzUUUzzzzzzzzzzizzzzzzUzUUUUUzzzzXzzzzizUUUUUzzzzXUUUUUzzz
 zzzzzUzUuuuUzzzzzzzzzIzzzzzuuuuuuuuuUuUUUUUUIuZuuuuuUUUzXzXzzzzz
-zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUziUuUUUUUUzzzzzzzzzzz
-zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzzUUUUUUuUUzzzzzzzzzzzz
-uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUUuUUUUUUuuuuuUUUZzUzUzUuuu
-UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
-UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+zzzzUUUUUUUuuuuUuUuUuUuUuUUzUUUUUUUUUzUzzzUIiUuUUUUUUzzzIzzzzzzz
+zzzUzUUUUUUUUUzUzzzzzzzzzzzUUUUuUUUUUUzUzzziUIIUUuUUzzzzIizIzzzz
+uuuIUUuUuUuUUUUUUUUUIUUUUUUIUUuuuuuUUUUuUUUiIiiIIIuiUUIziiIiUiuI
+UUUiIiiuiuIUUIUUIUUuiUUUUUUiIuUuuuUuUUUUUUiIiiIIIIUIiIiIiIiiiiII
+iUIiiiiIIiIIuIuIiiIiIiuUuIuiIIuuuuuIiIuiuIIIIIIIIIIiiiIiIIIiIiIi
+IiIIiiiIIiIiIiIiiIIiIIIuiIIIIiiIIUiIIiIIiiiIiIiIiIiIIIIiiIiiiIiI
 frame v1
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
-IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
-jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
-IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
-ziuzzz33222zzzXzXXXzXIXuXzXzzuzzzzzzzzXXXXXzIzzUzuzzzzKKKKKXXUzU
-zzzzu4333222zzzzzzzzziuzuzuzUzUUUUUzzzzXzzzzizUUUUUzzKKKKKKKUzzz
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJzXjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJUJjjjjj
+jjIIXXXXIizjJIJIjIIjjiIIIIIzIIIjIjIjIJziizIziJJJjjJJJJUzIzIIXIIj
+jIjJXXXXXIXIIzIjIjJIIIzJzzjXJJJIjIJIXIXIXXXzIIIIIIzIIIXzuzXJXjjI
+IJIIzuzzzizXzXiIJIIXiiXIXXIXIIIJIJIJzuziXXzziizzJJziizzXzXzIXXuJ
+JIuizz33222zzzXzIXXzXIXuXziziuzzzIzIzzXXXXXzIzzUIuzzzzKKKKKiXUzU
+Iizzu4333222zzzzzzzzziuzuzuzUzUUUUUzzzzXzzzzizUUUUUzzKKKKKKKUzzz
 zzzzz4433322zzzzzzzzzIzuzuzuuuuuuuuuUuUUUUUUIuZuuuuuUKKKKKKKzzzz
-zzzzU4443332uuuUuUuUuUuUuUuzUUUUUUUUUzUzzzUziUuUUUUUUKKKKKKKzzzz
-zzzUzU44433UUUzUzzzzzzuzuzuUUUUuUUUUUUzUzzzUUUUUUuUUzzKKKKKzzzzz
-uuuUUUKKKKKUUUUUUUUUUUUUUuUuUUuuuuuUUUUuUUUUUUuuuuuUUZZZZZZZUuuu
-UUUUuuuuUuUUUUUUUUUuUUUUuUuUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
-UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+zzzzU4443332uuuUuUuUuUuUuUuzUUUUUUUUUzUzzzUIiUuUUUUUUKKKKKKKzzzz
+zzzUzU44433UUUzUzzzzzzuzuzuUUUUuUUUUUUzUzzziUIIUUuUUzzKKKKKIzzzz
+uuuIUUKKKKKUUUUUUUUUIUUUUuUuUUuuuuuUUUUuUUUiIiiIIIuiUZZZZZZZUiuI
+UUUiIiiuiuIUUIUUIUUuiUUUuUuiIuUuuuUuUUUUUUiIiiIIIIUIiIiIiIiiiiII
+iUIiiiiIIiIIuIuIiiIiIiuUuIuiIIuuuuuIiIuiuIIIIIIIIIIiiiIiIIIiIiIi
+IiIIiiiIIiIiIiIiiIIiIIIuiIIIIiiIIUiIIiIIiiiIiIiIiIiIIIIiiIiiiIiI
 frame v2
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXXIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuzXZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzUIJjIjj
-IIIjXXXXzizXXIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIUUzzzzIXJII
-jjjIXXXXXXXzzzIIIIIIIIzuzziXIIJJjJJIIZXIiXXzIIjJJjJIizXzuzXiXXjJ
-IIIizuzzzzzXzXiXXXXXiiXuXXzXiuIzIIIXzuzXXXzziiIIIuzizzzXzXzXXXuX
-ziuzzzzzzzzzzzXzXXXzXIXuXzXzzuzzzzzzzz33222zIzzUzuzzzzXXXXXXXUzU
-zzzzuuuzUUUzzzzzzzzzzhzzzzzzhzUUUUUzz4333222izUUUUUzzzzXUUUUUzzz
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJzXjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJUJjjjjj
+jjIIXXXXIizjJIJIjIIjjiIIIIIzIIIjIjIjIJziizIziJJJjjJJJJUzIzIIXIIj
+jIjJXXXXXIXIIzIjIjJIIIzJzzjXJJJIjIJIXIXIXXXzIIIIIIzIIIXzuzXJXjjI
+IJIIzuzzzizXzXiIJIIXiiXIXXIXIIIJIJIJzuziXXzziizzJJziizzXzXzIXXuJ
+JIuizzzzzzzzzzXzIXXzXIXuXziziuzzzIzIzz33222zIzzUIuzzzzXXXXXiXUzU
+IizzuuuzUUUzzzzzzzzzzhzzzzzzhzUUUUUzz4333222izUUUUUzzzzXUUUUUzzz
 zzzzzUzUuuuUzzzzzzzzhIhzzzhuhuuuuuuuU4433322IuZuuuuuUUUzXzXzzzzz
-zzzzUUUUUUUuuuuUuUuUGUGUuGUGUUUUUUUUU4443332iUuUUUUUUzzzzzzzzzzz
-zzzUzUUUUUUUUUzUzzzzzGzGzGzGUUUuUUUUUU44433UUUUUUuUUzzzzzzzzzzzz
-uuuUUUuUuUuUUUUUUUUUUUUUUUUUUUuuuuuUUUKKKKKUUUuuuuuUUUZzUzUzUuuu
-UUUUuuuuUuUUUUUUUUUuUUUUUUUUUuUuuuUuUUUUUUUUUuuuuuUuUUuUuuuuuUzU
-UUUUUUuUuuuUuUuuuuuuuUuUuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUU
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+zzzzUUUUUUUuuuuUuUuUGUGUuGUGUUUUUUUUU4443332iUuUUUUUUzzzIzzzzzzz
+zzzUzUUUUUUUUUzUzzzzzGzGzGzGUUUuUUUUUU44433iUIIUUuUUzzzzIizIzzzz
+uuuIUUuUuUuUUUUUUUUUIUUUUUUIUUuuuuuUUUKKKKKiIiiIIIuiUUIziiIiUiuI
+UUUiIiiuiuIUUIUUIUUuiUUUUUUiIuUuuuUuUUUUUUiIiiIIIIUIiIiIiIiiiiII
+iUIiiiiIIiIIuIuIiiIiIiuUuIuiIIuuuuuIiIuiuIIIIIIIIIIiiiIiIIIiIiIi
+IiIIiiiIIiIiIiIiiIIiIIIuiIIIIiiIIUiIIiIIiiiIiIiIiIiIIIIiiIiiiIiI
 
 # The level's north rim, over its edge cells. (tools/art/scarps.py)
 sprite scarp_earth_n
@@ -305,22 +305,22 @@ frame base
 sprite scarp_earth_stairs
 size 16 16
 frame base
-JjKUUUUUUUUUUKJJ
+JjKUUUUUUUUUUKjj
 jjKKuuuuuuKuuKjj
-IIKuuuuuuuuuuKjj
-IJKnnXnXnnnnnKII
-iIKUUUUUUUUUUKJJ
-IzKKuuuuuuKuuKII
-iXKuuuuuuuuuuKXz
-IXKXnnnnnXnXXKzz
+IIKuuuuuuuuuuKjI
+IJKnnXnXnnnnnKjj
+iIKUUUUUUUUUUKjI
+IzKKuuuuuuKuuKIX
+iXKuuuuuuuuuuKJz
+IXKXnnnnnXnXXKIz
 izKUUUUUUUUUUKzz
 IzKKuuuuuuKuuKuU
 UuKuuuuuuuuuuKUU
 zzKnnnXnnnXnnKUU
 UUKUUUUUUUUUUKUU
 UUKKuuuuuuKuuKuU
-UuKuuuuuuuuuuKuu
-KuKnnnnXnnnnnKuu
+iuKuuuuuuuuuuKIi
+IIKnnnnXnnnnnKII
 
 # Steps two tiles wide: the left one. (tools/art/scarps.py)
 sprite scarp_earth_stairs_l
@@ -340,29 +340,29 @@ UuKuuuuuuuuuuuuu
 zzKnnnXnnnXnnXnn
 UUKUUUUUUUUUUUUU
 UUKKuuuuuuKuuuuu
-UuKuuuuuuuuuuuuu
-KuKnnnnXnnnnnnXn
+iuKuuuuuuuuuuuuu
+IIKnnnnXnnnnnnXn
 
 # Steps two tiles wide: the right one. (tools/art/scarps.py)
 sprite scarp_earth_stairs_r
 size 16 16
 frame base
-UUUUUUUUUUUUUKJJ
+UUUUUUUUUUUUUKjj
 uuuKuuuuuuKuuKjj
-uuuuuuuuuuuuuKjj
-XnnnnXnXnnnnnKII
-UUUUUUUUUUUUUKJJ
-uuuKuuuuuuKuuKII
-uuuuuuuuuuuuuKXz
-XnnXnnnnnXnXXKzz
+uuuuuuuuuuuuuKjI
+XnnnnXnXnnnnnKjj
+UUUUUUUUUUUUUKjI
+uuuKuuuuuuKuuKIX
+uuuuuuuuuuuuuKJz
+XnnXnnnnnXnXXKIz
 UUUUUUUUUUUUUKzz
 uuuKuuuuuuKuuKuU
 uuuuuuuuuuuuuKUU
 nnnnnnXnnnXnnKUU
 UUUUUUUUUUUUUKUU
 uuuKuuuuuuKuuKuU
-uuuuuuuuuuuuuKuu
-nnnnnnnXnnnnnKuu
+uuuuuuuuuuuuuKIi
+nnnnnnnXnnnnnKII
 
 # The face under a level, 64 wide, drawn by world pixel (ground); four frames picked by place, two with details. (tools/art/scarps.py)
 sprite scarp_rock_s
@@ -1373,15 +1373,15 @@ iiI.............
 sprite scarp_earth_s_tall
 size 64 16
 frame base
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
-IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
-jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
-IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
-XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXZXZZZXZzzz
-XXXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJXZjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJzJjjjjj
+jjIIXZXZIizjJIJIjIIjjiIIIIIXIIIjIjIjIJziizIziJJJjjJJJJUXIXIIXIIj
+jIjJZXZXZIZIIzIjIjJIIIXJXzjZJJJIjIJIZIZIZXZXIIIIIIXIIIXXuXXJZjjI
+IJIIXuXXXiXXXZiIJIIZiiXIXZIXIIIJIJIJXuXiXZXXiizXJJziiXXXXXXIXZuJ
+JIuiXXXXXXXXXXZXIXZXZIZuZXiXiuXXXIXIXXZXZXZXIXXzIuXXXXZXZZZiZzzz
+IiXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
 XXXXXzXzUUUXXXXXXXXXXIXXXXXUzUUUUuUUzzzzzzzzIUZUUUUUzzzXZXZXZXZX
 XXXXXXzzzzzUUzUzzzzzzzzzzzXXzzzzzzzzzXXXXXXXiXuzzzzXXXXXXZXXXXXX
 XXXXXzzzzzzzXXXXXXXXXXXXXXXXXzzuzzzzXXXXXXXXXzzzzuzzXXXXZXZXZXXX
@@ -1390,15 +1390,15 @@ XXXXUUUzzzzzXzXXXzXuXXXXXXXzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
 XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
 XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
 frame plain
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
-IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
-jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
-IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
-XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXZXZZZXZzzz
-XXXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJXZjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJzJjjjjj
+jjIIXZXZIizjJIJIjIIjjiIIIIIXIIIjIjIjIJziizIziJJJjjJJJJUXIXIIXIIj
+jIjJZXZXZIZIIzIjIjJIIIXJXzjZJJJIjIJIZIZIZXZXIIIIIIXIIIXXuXXJZjjI
+IJIIXuXXXiXXXZiIJIIZiiXIXZIXIIIJIJIJXuXiXZXXiizXJJziiXXXXXXIXZuJ
+JIuiXXXXXXXXXXZXIXZXZIZuZXiXiuXXXIXIXXZXZXZXIXXzIuXXXXZXZZZiZzzz
+IiXXUUUXzzzXXXXXXXXXXiXXXXXXzXzzzzzXXXXZXXXXiXzzzzzXXXXZzzzzzXXX
 XXXXXzXzUUUXXXXXXXXXXIXXXXXUzUUUUuUUzzzzzzzzIUZUUUUUzzzXZXZXZXZX
 XXXXXXzzzzzUUzUzzzzzzzzzzzXXzzzzzzzzzXXXXXXXiXuzzzzXXXXXXZXXXXXX
 XXXXXzzzzzzzXXXXXXXXXXXXXXXXXzzuzzzzXXXXXXXXXzzzzuzzXXXXZXZXZXXX
@@ -1407,15 +1407,15 @@ XXXXUUUzzzzzXzXXXzXuXXXXXXXzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
 XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
 XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
 frame v1
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
-IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
-jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
-IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
-XiuXXX33222XXXZXZXZXZIZuZXXXXuXXXXXXXXZXZXZXIXXzXuXXXXKKKKKXZzzz
-XXXXU4333222XXXXXXXXXiuXuXuXzXzzzzzXXXXZXXXXiXzzzzzXXKKKKKKKzXXX
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJXZjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJzJjjjjj
+jjIIXZXZIizjJIJIjIIjjiIIIIIXIIIjIjIjIJziizIziJJJjjJJJJUXIXIIXIIj
+jIjJZXZXZIZIIzIjIjJIIIXJXzjZJJJIjIJIZIZIZXZXIIIIIIXIIIXXuXXJZjjI
+IJIIXuXXXiXXXZiIJIIZiiXIXZIXIIIJIJIJXuXiXZXXiizXJJziiXXXXXXIXZuJ
+JIuiXX33222XXXZXIXZXZIZuZXiXiuXXXIXIXXZXZXZXIXXzIuXXXXKKKKKiZzzz
+IiXXU4333222XXXXXXXXXiuXuXuXzXzzzzzXXXXZXXXXiXzzzzzXXKKKKKKKzXXX
 XXXXX4433322XXXXXXXXXIXuXuXuzUUUUuUUzzzzzzzzIUZUUUUUzKKKKKKKZXZX
 XXXXX4443332UzUzzzzzzzuzuzuXzzzzzzzzzXXXXXXXiXuzzzzXXKKKKKKKXXXX
 XXXXXz44433zXXXXXXXXXXuXuXuXXzzuzzzzXXXXXXXXXzzzzuzzXXKKKKKXZXXX
@@ -1424,15 +1424,15 @@ XXXXUUUzzzzzXzXXXzXuXXXXuXuzzzzzzzzzzzXXXzXzzzzzzzzzXXuXzzzzzXXX
 XXzXzXzzUUUzuzzzzzzzuzzzzzzUUUUUUUUUUUUZUUUUUUuuuUuUUUUXXXXXXXXX
 XzXzXXXXXXXUUUUuUuUuUUUUUuzzzzzzzzzzXzXuXzzzzzzUzzzzzzXXXXXXXXXz
 frame v2
-JJJJJJJJJIJJjJjJJJjjjJjJJJJJJjjJJJJJJJjJJJJJJJjJJJjJJjJJJIjJJJJj
-jjjjjIjJjIJIIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIJJJIjjjjj
-jjjjIjXZIiXJJIjjjjjjjIIIIIIjjjjjjjjjjIIIIIIIjjjjjjjjIJJXIXJIIjjj
-jjjIJuXZZIZIIJIIIIIIIIJjJjJIIIjjjjjIIjJIJjjjIIjjjjjIJIIXzzIJjIjj
-IIIjXZXZzizZZIJJJJjjjiIIIIIJjJIIIIIJJIziIIIziJIIIIIJIzUXXXXIXJII
-jjjIZXZXZXZzXzIIIIIIIIXuXziZIIJJjJJIIZZIiXZXIIjJJjJIiXXXuXXiZXjJ
-IIIiXuXXXXXXXZiZXZXZiiXuXZXXiuIXIIIXXuXXXZXXiiIIIuziXXXXXXXXXZuZ
-XiuXXXXXXXXXXXZXZXZXZIZuZXXXXuXXXXXXXX33222XIXXzXuXXXXZXZZZXZzzz
-XXXXUUUXzzzXXXXXXXXXXhXXXXXXhXzzzzzXX4333222iXzzzzzXXXXZzzzzzXXX
+jjjJjjjjjjjjjjjjJjjIjJjjjjjJjjjJjjjjjjjjjjjjIJjjjjjjjjjjjjIjjjjj
+jjjjjjIIjjIjjjjjjjjjjjjjjjjjjjjjjjjjjjjjIIjjjjjjjjjjjjIjjIjjjjjj
+jjjjIIJJIIJjjIjjjjjjjIIjIIjIjjjjjjjjIjIjJJIIjjjjjjjjjjJIIJIjIjjj
+jjjjJJXZjIZIIJIjjjjIIIJjJjjjjjjjjjjjjIJIIIjjIIIIjjIIIIIjJzJjjjjj
+jjIIXZXZIizjJIJIjIIjjiIIIIIXIIIjIjIjIJziizIziJJJjjJJJJUXIXIIXIIj
+jIjJZXZXZIZIIzIjIjJIIIXJXzjZJJJIjIJIZIZIZXZXIIIIIIXIIIXXuXXJZjjI
+IJIIXuXXXiXXXZiIJIIZiiXIXZIXIIIJIJIJXuXiXZXXiizXJJziiXXXXXXIXZuJ
+JIuiXXXXXXXXXXZXIXZXZIZuZXiXiuXXXIXIXX33222XIXXzIuXXXXZXZZZiZzzz
+IiXXUUUXzzzXXXXXXXXXXhXXXXXXhXzzzzzXX4333222iXzzzzzXXXXZzzzzzXXX
 XXXXXzXzUUUXXXXXXXXXhIhXXXhUhUUUUuUUz4433322IUZUUUUUzzzXZXZXZXZX
 XXXXXXzzzzzUUzUzzzzzGzGzzGXGzzzzzzzzz4443332iXuzzzzXXXXXXZXXXXXX
 XXXXXzzzzzzzXXXXXXXXXGXGXGXGXzzuzzzzXX44433XXzzzzuzzXXXXZXZXZXXX
@@ -1455,12 +1455,12 @@ uuuUUUUUuUUUUUUUUUUUUzUzuzUUUUUUUUUuUzUzUzUzUzUUUUUUUzUzuzUUUuuu
 UuUuuuuuUUUUUUUUUUUZzUzUzUzUzUUUUUUUzUzUzUzUzUUUUUUUzUzzUuuuuUUu
 uuuuuuuuuuuUuUUUUUUuUUUUZUUuuuuuuuuuuuuuuuuuuuuuuuuZuuuzUzUUUUuu
 uuuuuuUuuuUuuuuuuuuuuuuuuuUUUUUUUUUUUUUUzUzUUUUUUUUuUUzUzUzUUuUu
-uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUUUUUUUUUUuU
-uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
-uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
-UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUIUUUUUUUUUUUUIUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUIUIIUUUUZUUUUIIUiUuuu
+uUuIuuuuuuuZuuuuuuuuIuuuuuuIuuuuuuuuuUUUUUUiiIIIIIUIUUIUIIIiuiUI
+UuUIIIiuIuiuuIuuIuuuiuuuuuuIIuuuuuuuuuuuuuIiIiIiIIuIiiIiiIiIiIiI
+IuiIIIiiIiiiuIuIiiIIiiuuuiuiiiuuuuuiiiuIUIiIIIIiIIIIiIIIiiiIIIIi
+iIiiIIIiiIiIiiIIIiiiIiIuIiIIIIIIIUIiIiIIIiIiIIiIIiiiIIiiIiIIiiiI
 frame plain
 zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
 UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
@@ -1472,12 +1472,12 @@ uuuUUUUUuUUUUUUUUUUUUzUzuzUUUUUUUUUuUzUzUzUzUzUUUUUUUzUzuzUUUuuu
 UuUuuuuuUUUUUUUUUUUZzUzUzUzUzUUUUUUUzUzUzUzUzUUUUUUUzUzzUuuuuUUu
 uuuuuuuuuuuUuUUUUUUuUUUUZUUuuuuuuuuuuuuuuuuuuuuuuuuZuuuzUzUUUUuu
 uuuuuuUuuuUuuuuuuuuuuuuuuuUUUUUUUUUUUUUUzUzUUUUUUUUuUUzUzUzUUuUu
-uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUUUUUUUUUUuU
-uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
-uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
-UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUIUUUUUUUUUUUUIUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUIUIIUUUUZUUUUIIUiUuuu
+uUuIuuuuuuuZuuuuuuuuIuuuuuuIuuuuuuuuuUUUUUUiiIIIIIUIUUIUIIIiuiUI
+UuUIIIiuIuiuuIuuIuuuiuuuuuuIIuuuuuuuuuuuuuIiIiIiIIuIiiIiiIiIiIiI
+IuiIIIiiIiiiuIuIiiIIiiuuuiuiiiuuuuuiiiuIUIiIIIIiIIIIiIIIiiiIIIIi
+iIiiIIIiiIiIiiIIIiiiIiIuIiIIIIIIIUIiIiIIIiIiIIiIIiiiIIiiIiIIiiiI
 frame v1
 zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
 UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
@@ -1489,12 +1489,12 @@ uuuUU4333222UUUUUUUUUzuzuzuUUUUUUUUuUzUzUzUzUzUUUUUUUKKKKKKKUuuu
 UuUuu4433322UUUUUUUZzUuUuUuUzUUUUUUUzUzUzUzUzUUUUUUUzKKKKKKKuUUu
 uuuuu4443332uUUUUUUuUUUUZuUuuuuuuuuuuuuuuuuuuuuuuuuZuKKKKKKKUUuu
 uuuuuu44433uuuuuuuuuuuuuuuuUUUUUUUUUUUUUzUzUUUUUUUUuUUKKKKKUUuUu
-uUuuuuKKKKKuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUUUUUUUUUUUZZZZZZZUUuU
-uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
-uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
-UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+uUuuuuKKKKKuuuuuuUuUuUuUuUuUuUuuuuuUUUUUUUUIUUUUUUUUUZZZZZZZUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUIUIIUUUUZUUUUIIUiUuuu
+uUuIuuuuuuuZuuuuuuuuIuuuuuuIuuuuuuuuuUUUUUUiiIIIIIUIUUIUIIIiuiUI
+UuUIIIiuIuiuuIuuIuuuiuuuuuuIIuuuuuuuuuuuuuIiIiIiIIuIiiIiiIiIiIiI
+IuiIIIiiIiiiuIuIiiIIiiuuuiuiiiuuuuuiiiuIUIiIIIIiIIIIiIIIiiiIIIIi
+iIiiIIIiiIiIiiIIIiiiIiIuIiIIIIIIIUIiIiIIIiIiIIiIIiiiIIiiIiIIiiiI
 frame v2
 zzzXzXXXXXzzzzUUUUUUUzUzZzzzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzZzz
 UUUzXzXzXzXzzUzUUUUUzUzzuZzzzzzzzzzzzzzzzzzzzUzUzUzzzzXzXzXzXuUU
@@ -1506,12 +1506,12 @@ uuuUUUUUuUUUUUUUUUUUUhUzuzUUhUUUUUUuU4333222UzUUUUUUUzUzuzUUUuuu
 UuUuuuuuUUUUUUUUUUUZhUhUzUhUhUUUUUUUz4433322zUUUUUUUzUzzUuuuuUUu
 uuuuuuuuuuuUuUUUUUUuGUGUZGUGuuuuuuuuu4443332uuuuuuuZuuuzUzUUUUuu
 uuuuuuUuuuUuuuuuuuuuuGuGuGUGUUUUUUUUUU44433UUUUUUUUuUUzUzUzUUuUu
-uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUKKKKKUUUUUUUUUUUUUUUUUUUuU
-uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUUUUUUUUUZUUUUUUUUUuuu
-uUuUuuuuuuuZuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUUUUUUUUUuUUUUuuuuuUUU
-UuUuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUUUUUUuUU
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuUuUUUuUUUuUuUuUuUuuuuuuuuuu
-uKKKuuuKuKuuKuuuuuKuuKuuuuKuKuuuuKuuuKuuuKuKuuuKuKuuuuuuuKuuuKKu
+uUuuuuuuuuuuuuuuuUuUuUuUuUuUuUuuuuuUUUKKKKKIUUUUUUUUUUUUIUUUUUuU
+uuuuUuUuUuZuuuuuuuuZuuuuuuuuuuuuuuuuUUUUzUUIUIIUUUUZUUUUIIUiUuuu
+uUuIuuuuuuuZuuuuuuuuIuuuuuuIuuuuuuuuuUUUUUUiiIIIIIUIUUIUIIIiuiUI
+UuUIIIiuIuiuuIuuIuuuiuuuuuuIIuuuuuuuuuuuuuIiIiIiIIuIiiIiiIiIiIiI
+IuiIIIiiIiiiuIuIiiIIiiuuuiuiiiuuuuuiiiuIUIiIIIIiIIIIiIIIiiiIIIIi
+iIiiIIIiiIiIiiIIIiiiIiIuIiIIIIIIIUIiIiIIIiIiIIiIIiiiIIiiIiIIiiiI
 
 # A face two rows high, under a south-west corner: the row between, all face. (tools/art/scarps.py)
 sprite scarp_earth_sw_mid
@@ -14210,7 +14210,7 @@ uUuuuUUuuUUzzzzu
 uuuuuuUUUuUzzzzU
 uuuuuuUUUUuuzzUU
 uuuuuuUUUUUzuzUU
-uKKuuuuUUUUUUuuU
+uKKiiuuUUUUIUuuU
 
 # A gentle sw edge coming in along hh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sw2hh_mid_b
@@ -14237,13 +14237,13 @@ UUzzUuzzXXzXXXXz
 sprite scarp_earth_sw2hh_low_a
 size 16 16
 frame base
-...KKKUuuUUUUUUu
-......KKuuUUUUUU
-........KKuuUUUU
-..........uUuUUZ
-...........KuuuU
-.............Kuu
-..............Ku
+...KKKIuuUIUUUUu
+......KKiiiIIUUU
+........KKiIIUUU
+..........uiIIUZ
+...........KuuIU
+.............Kii
+..............KI
 ...............K
 ................
 ................
@@ -14263,16 +14263,16 @@ uUzzzUUzzUUuUUUU
 uuuzzuUUzzzzzzzz
 UUzzUuUUzzzzzzzz
 UUUzzUuUuzzzzzZU
-UUUUzUUUUuuzzuzU
-UuuUUUuuuUuuUUUU
-uUUuUuuuuuuuuuuu
-.KuUUUuuUuuuuuuu
-..uuUUuuuuuuUuuu
-...uKuuuUUuuuuuu
-.....KuuuuuuUuZu
-......uKuuuuuuZu
-........uKuuuuuu
-..........KuKuuu
+IUIUzUUUUuuzzuzU
+iIIUUUuuuUuuUUUU
+uIiiUuuuuuuuuuuu
+.KIiiUuuUuuuuuuu
+..uIiIuuuuuuUuuu
+...uKIuuIUuuuuuu
+.....KiIIuuuUuZu
+......uKIiuuuuZu
+........uKIuiuuI
+..........KuKuIu
 .............KKK
 
 # A gentle sw edge coming in along hd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -14355,9 +14355,9 @@ UuuuuuuuUUzzUzzz
 UUUUUUUUuuuzUzzU
 uUuuuuuUUUUuuuzU
 uuuuuuuUUUUzUzuu
-uuuuuuuUUUzUUUUU
-uuuuuuuuUUUUUUUU
-uKKKKuuUuuuUUUUU
+uuuuuuuUUUzUUIUU
+uuuuuuuuUUUUIUUU
+uKKKKuuIuuIiiIIU
 
 # A gentle sw edge coming in along hd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sw2hd_mid_b
@@ -14384,9 +14384,9 @@ UUUuuUzzUUUzUuzz
 sprite scarp_earth_sw2hd_low_a
 size 16 16
 frame base
-......KKKuUuuuUU
-..........KKuUuu
-.............uKu
+......KKKuIIiIII
+..........KKuiII
+.............uKI
 ...............K
 ................
 ................
@@ -14406,19 +14406,19 @@ sprite scarp_earth_sw2hd_low_b
 size 16 16
 frame base
 UUUUUuzUzzUUzzUz
-UuUUUUzzuUUUzzzU
-uuUUUUUzUuUuzzzz
-KUuUuUUUUUuuuzzz
-.KuuUuuUUUuuuuuU
-...uuUUUuUuuuuUU
-....KKuUUuuuuuuU
-......KuUUuuuuuu
-.......uuUuuuuuu
-.........Kuuuuuu
-..........Kuuuuu
-...........Kuuuu
-............Kuuu
-.............Kuu
+UIUUUUzzuUUUzzzU
+IiUIUIUzUuUuzzzz
+KIIiIIUUUUuuuzzz
+.KuiIIiUUUuuuuuU
+...uiIiiuUuuuuUU
+....KKIiIuuuuuuU
+......KiUUuuuuuu
+.......uuUIuuuuu
+.........KIIuuuu
+..........Kiuuuu
+...........KIuuu
+............Kiuu
+.............KuI
 ..............Ku
 ...............K
 
@@ -14512,15 +14512,15 @@ size 16 16
 frame base
 .KuuUUUzuzUUUzzU
 ..KuUUzUzuuUUUzU
-...KuUUUUUUuUUUU
-....KuuUUUUUuuUU
-.....uUuUUUUUUZu
-......KUuUUUUUUU
-.......KKuuUZUUU
-.........uuuUUUU
-..........uKuuUu
-............KuUU
-.............KKu
+...KuUUUIUUuUUUU
+....KuIiUUUUuuUU
+.....uIIIIUUUUZu
+......KIIIIUUUUU
+.......KKIIUZUUU
+.........uIIUUUU
+..........uKiIUI
+............KIiI
+.............KKi
 ...............K
 ................
 ................
@@ -14538,14 +14538,14 @@ UzzUUUUzzzzzzzzz
 UzzuzzUzzzzzzzZU
 uzUuuUUuzzzzzuzU
 UzzUUuUUuuuuUUUU
-UUzUUUuuUuUuuuuu
-UUUUUUuuuuuuuuuu
-uuUuuUuUuuuuUuuu
-UUUUUuuuuuuuuuuu
-KuUUUUuUUuUuUuZu
-.uKuuUuuuuuuuuZu
-...KKKuuuuuuuuuu
-......KKuKuuuuuu
+IUzUUUuuUuUuuuuu
+IUUUUUuuuuuuuuuu
+IiUuuUuUuuuuUuuu
+IiiUIuuuuuuuuuuu
+KIiIUUuIUuUuUuZu
+.uKIuUIIuuuuuuZu
+...KKKIIiuIuiuuI
+......KKuKiiiuIu
 ..........uKuKKK
 
 # A gentle sw edge coming in along dd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -14658,12 +14658,12 @@ sprite scarp_earth_sw2dd_low_a
 size 16 16
 frame base
 .KuuUUUUUzUUuuuu
-..KUuUUUUUUUUUUU
-...KUuuUUUUUUUUU
-....KKuuuUUUUUUZ
-......KKUuuuUUuU
-........uKKUuuuu
-...........uKKUu
+..KiuUUUUIUUUUUU
+...KIuuUiUIIUUUU
+....KKiiIIIIUUUZ
+......KKIIiIIUIU
+........uKKIuIii
+...........uKKII
 ..............KK
 ................
 ................
@@ -14682,16 +14682,16 @@ UUUzzUzUUUzzzzUz
 uZuuzzUzUUzzzzzU
 uUUzzUzuuUuzzzzz
 UUUUzUzUUUUuzzzz
-UUUUUUUUuuuUuuuU
-UUuuUUUUuuuuUuUU
-UUUUuuUuuuUuuuuU
-uKuuUuUUuuuuuuuu
-..KKKuuUuuUUuuuu
-.....KuuuuuuUuuu
-........KKuuuuuu
-..........uKuuuu
-............Kuuu
-.............Kuu
+UUUIUUUUuuuUuuuU
+IUIIUiUUuuuuUuUU
+iiIiiuiuuuUuuuuU
+uKiIiIiIuuuuuuuu
+..KKKIiUuuIUuuuu
+.....KuuiIIuUuuu
+........KKIiuuuu
+..........uKIuuu
+............Kiuu
+.............KuI
 ..............Ku
 ...............K
 
@@ -14789,33 +14789,33 @@ KUUuzzzzzzUzzzzX
 .UUUzzzuzzzuzuUX
 .uUUuzzUuzzzzzXX
 .KuUzuzUUzzzuzXX
-..UUUUuUUUzzzUXz
-..KuUUUUUUuzzzuX
-...UUUUuUzzUzzXZ
-...KuUUUuUzUzzXX
-....KuUUuzzzUUXz
-.....UuZUuzzUzXX
-.....KUUUzzUUUUX
-......KuUUzzUUzZ
-.......KUUUzuUzU
-........uuUUUUzz
+..IUIUuUUUzzzUXz
+..KiUUUUUUuzzzuX
+...IIIUuUzzUzzXZ
+...KIIUUuUzUzzXX
+....KIIUuzzzUUXz
+.....IuZUuzzUzXX
+.....KIUUzzUUUUX
+......KiIUzzUUzZ
+.......KiIUzuUzU
+........iIUUUUzz
 
 # A steep sw edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvvv_low
 size 16 16
 frame base
-........KUuUuuuz
-.........uUUuuUz
-..........KUuuuz
-...........uuuuU
+........KiiUuuuz
+.........uiiuuUz
+..........Kiuuuz
+...........iuuuU
 ...........Kuuuu
-............KuUu
-.............uuU
-.............Kuu
-..............uU
+............KIUu
+.............IuU
+.............Kiu
+..............iU
 ..............Ku
-...............u
-...............u
+...............i
+...............i
 ...............K
 ................
 ................
@@ -14938,33 +14938,33 @@ frame base
 ..uzzzzzzzzUzXXX
 ..UzzUUUuzzzUXXX
 ..UuUzUUzUzzXzXX
-..UUUzuUzzUzXXXz
-..UUuUUuzzzXZXXX
-..uUUUUUzzzUXXXX
-..uUUuUUUzXXXzXX
-..KuUUUUUUzzXXzX
-...UUUuUzUzzzXXX
-...KuUUuzUUUzzXX
-....uUUUUzzzUuzz
+..IUUzuUzzUzXXXz
+..iUuUUuzzzXZXXX
+..iIUUUUzzzUXXXX
+..IIUuUUUzXXXzXX
+..KIUUUUUUzzXXzX
+...IUUuUzUzzzXXX
+...KIUUuzUUUzzXX
+....iUUUUzzzUuzz
 
 # A steep sw edge coming in along vd: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvvd_low
 size 16 16
 frame base
-....KuUUzuUUzzUz
-.....uuUzUuUzzzU
-.....uUuUUUuzzzz
-......KUUUUuuzzz
-.......uUuUuuuuU
-.......uUUuuuuUU
+....KIUIzuUUzzUz
+.....IIIzUuUzzzU
+.....uIIUUUuzzzz
+......KIUUUuuzzz
+.......IiuUuuuuU
+.......uiIuuuuUU
 ........KUUuuuuU
 .........uUuuuuu
-.........Kuuuuuu
-..........Kuuuuu
+.........KIuuuuu
+..........KIuuuu
 ...........Kuuuu
 ............Kuuu
 .............uuu
-..............Ku
+..............KI
 ...............K
 ................
 
@@ -15057,35 +15057,35 @@ sprite scarp_earth_swvdv_mid
 size 16 16
 frame base
 KuuuUUuzzzzzUzUu
-.KuuUUzuUzUUzzzu
+.KiuUUzuUzUUzzzu
 ..uuuzUzUUzUzuuX
-...uUUUUuUzuzzzX
-....KuUUUuUUzUzz
-.....KuUUUUUuzUX
-......KuUUuUzzzX
-.......UUUUUzuzX
-.......uuUUuzUzz
-........uuUUzUUX
-.........uUUzuzX
-.........KuUzuUX
-..........KuUUUX
-...........UUUUz
-...........uuUUz
-............Uuuz
+...uUUUIuUzuzzzX
+....KIiUUuUUzUzz
+.....KIIUUUUuzUX
+......KIUUuUzzzX
+.......iIUUUzuzX
+.......uIUUuzUzz
+........uIUUzUUX
+.........iUUzuzX
+.........KIUzuUX
+..........KIUUUX
+...........IUUUz
+...........uiUUz
+............iuuz
 
 # A steep sw edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvdv_low
 size 16 16
 frame base
 ............KUuz
-.............Uuu
+.............Iuu
 .............uuU
 ..............uu
-..............uu
+..............Iu
 ..............Ku
 ...............U
 ...............u
-...............u
+...............I
 ...............K
 ................
 ................
@@ -15225,15 +15225,15 @@ sprite scarp_earth_swvdd_mid
 size 16 16
 frame base
 KuuUUuzzUXXXzXZZ
-.KuUUUUKzXzXXXXZ
+.KiUUUUKzXzXXXXZ
 ..uuUUU.zzXXXZuX
 ...uuUu.zzzzXuUX
-....UUU.zuzUzzXU
-....KuU.uUzzUXXX
-.....UU..UUzXXXX
-.....KU..UzzXzXX
-......u..UzXXXXz
-......u..uzUuXXX
+....IUU.zuzUzzXU
+....KiU.uUzzUXXX
+.....II..UUzXXXX
+.....KI..UzzXzXX
+......i..UzXXXXz
+......I..uzUuXXX
 ......u..UzXXXXX
 .........UUXXzXX
 .........UUXXXzX
@@ -15246,19 +15246,19 @@ sprite scarp_earth_swvdd_low
 size 16 16
 frame base
 .........UUzzzUz
-.........UUuzzzU
+.........iUuzzzU
 .........uUUuzzz
-.........uuuUzzz
-.........uUuuuuU
+.........IuuUzzz
+.........uIuuuuU
 ..........UUuuUU
 ..........uuuuuU
-..........KUUuuu
-...........uuuuu
-...........uuuuu
-............uuuu
+..........KIUuuu
+...........Iuuuu
+...........uiuuu
+............iuuu
 ............Kuuu
 .............uuu
-..............Ku
+..............KI
 ...............K
 ................
 
@@ -15323,7 +15323,7 @@ uUzUzuUuuuUuuuUu
 uzUzUUuUuUuuuuuu
 UuzUuuUuUuuuuuuu
 uUUuUUuUuUuuuuuu
-UuuuUuUuUuuuuKKK
+UuuuIuUuUuuiiKKK
 
 # A gentle se edge coming in along hh: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_se2hh_mid_b
@@ -15350,13 +15350,13 @@ znXnXUXnzUuuzUUu
 sprite scarp_earth_se2hh_low_a
 size 16 16
 frame base
-uUuUuUuuuUKuKiii
-UuUuUuuuKuiiii.i
-uUuUuuKKiiiii.i.
-ZuUuUKii.i.i....
-uuuuKii.i.I.I...
-uuuiii..........
-uKiii.I.........
+uUuUuIuuuIKuKiii
+UuUIIiiiKuiiii.i
+uUuIIiKKiiiii.i.
+ZuIIiKii.i.i....
+uIuuKii.i.I.I...
+iiuiii..........
+IKiii.I.........
 ui.i............
 iii.I...........
 .i..............
@@ -15376,16 +15376,16 @@ UuUuuuUUzuUUzUUu
 UzUzUzUzuUuzUuuu
 zUzUzUzUUuuuzUUu
 uZUzUzUuuuuzUUuU
-UUuUzuuuUuUUUuUu
-uUuUuuuuuuuUuuuU
-uuuuuuuuuuuuuuUK
-uuuuuuuUuuuUuuui
-uuuuuuuuuuUuuKii
-uuuuuuuUuuuKKii.
-uXuuuuuuuuui.i..
-uZuuuuuuKKiii.I.
-uuuuuuKKii.i....
-uuuKKKiii.i.....
+UUuUzuuuUuUUUIUI
+uUuUuuuuuuuUuIIi
+uuuuuuuuuuuuiiIK
+uuuuuuuUuuuiiIui
+uuuuuuuuuuIiIKii
+uuuuuuuIuuIKKii.
+uXuuuuuIIiui.i..
+uZuuuuiIKKiii.I.
+IuuiuIKKii.i....
+uIuKKKiii.i.....
 uKKi.i.i........
 
 # A gentle se edge coming in along hd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -15468,9 +15468,9 @@ zUzuzUUuuuuuuuuu
 uzUUUuuuuUuUuUuU
 UUuuuuUuUuuuuuUu
 uuUUUUuUuuuuuuuu
-UuUuUUUuUuuuuuuu
-uUuUuUuUuuuuuuuu
-UuUuUuuuUuuKuKKK
+UuIuUUUuUuuuuuuu
+uUuIuUuUuuuuuuuu
+UIIiiIuuIuuKuKKK
 
 # A gentle se edge coming in along hd: its block's mid_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_se2hd_mid_b
@@ -15497,9 +15497,9 @@ zUuuzuUuzUUuuuUu
 sprite scarp_earth_se2hd_low_a
 size 16 16
 frame base
-uUuuuUKKKuiiiiii
-uuUKKKiiii.i.i.i
-uKuiiiiii.i.i.i.
+IIIiIIKKKuiiiiii
+IIiKKKiiii.i.i.i
+IKuiiiiii.i.i.i.
 Kiii.i.i........
 iii.i.I.I...I...
 .i..............
@@ -15519,19 +15519,19 @@ sprite scarp_earth_se2hd_low_b
 size 16 16
 frame base
 UUUzuUUzuzuUuUuU
-UUzUUuUuzUUuUuuu
-UzUzuUuUUUuUuUuu
-zUzuuuUuUuUuUuUK
-uuuuuuuUuuuUuKKi
-UuuuuuUuUuUuKi.i
-uuuuuuuUuuKuiii.
-uuuuuuUuuuii.i..
-uuuuuuuuuii.i.I.
-uuuuuuuiii......
-uuuuuuiii.I.....
-uuuuui.i........
-uuuuiii.I.......
-uuKi.i..........
+UUzUUuUuzUUuUuIu
+UzUzuUuUUUIUIUiI
+zUzuuuUuUuIIiIIK
+uuuuuuuUuiIIiKKi
+UuuuuuUuiiIiKi.i
+uuuuuuuIiIKuiii.
+uuuuuuUuiuii.i..
+uuuuuIuuuii.i.I.
+uuuuIIuiii......
+uuuuiuiii.I.....
+uuuIui.i........
+uuiuiii.I.......
+IuKi.i..........
 uKiii...........
 ui.i............
 
@@ -15625,15 +15625,15 @@ size 16 16
 frame base
 uzUUuUUuUUuUuuKi
 UUUuUuuUUUUuuKii
-uUuUuUuUuUuuKii.
-UuuuUuUuUuuK.i..
-uZuUuUuUuUKiiiI.
-UuUuUuUuUK.i.I..
-uUuZuuuKKii.I...
-UuUuuuKi.i......
-uUuuKKiii.I.....
-UuuKii.i........
-uKKii.i.........
+uUuUuUuIuUuuKii.
+UuuuUuUuiIuK.i..
+uZuUuUIIIIKiiiI.
+UuUuUIIIIK.i.I..
+uUuZuIIKKii.I...
+UuUuIIKi.i......
+IUIiKKiii.I.....
+IiIKii.i........
+iKKii.i.........
 Ki.i............
 iii.I...........
 .i..............
@@ -15651,14 +15651,14 @@ zUzUzUzUzuUuUUzu
 uZUzUzUzUUUzuzUU
 UUuUzUzUuuUuuuzu
 uUuUuuuuuUuUuzUU
-uuuuuuuuuuUuUUUu
-uuuuuuuuuuuUuUuU
-uuuuuuuuUuUuuuuu
-uuuuuuuuuuuUuUuU
-uXuuuuuuUuUuUuuK
-uZuuuuuuuuuuuuKi
-uuuuuuuuuuKKKi.i
-uuuuuuKKuKiii.i.
+uuuuuuuuuuUuUUUI
+uuuuuuuuuuuUuUuI
+uuuuuuuuUuUuuuiI
+uuuuuuuuuuuIuiiI
+uXuuuuuuIuUuIiIK
+uZuuuuuuIIuuIuKi
+IuuiuIuiIIKKKi.i
+uIuiiiKKuKiii.i.
 uKKKKuii.i.i.i..
 
 # A gentle se edge coming in along dd: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -15771,12 +15771,12 @@ sprite scarp_earth_se2dd_low_a
 size 16 16
 frame base
 uuuuuUUUuUuUuuKi
-UuUuUuUuUuUuUKii
-uUuUuUuUuuuUKii.
-ZuUuUuUuuuuK.i..
-uuuUuuuUKuiii.I.
-uuuuUKKuii.i....
-uUuKKiiii.i.I...
+UuUuUuIuUuUuiKii
+uUuUIIuiuuuIKii.
+ZuUuIIIIiiuK.i..
+uIuIIiIIKuiii.I.
+iiIuIKKuii.i....
+IIuKKiiii.i.I...
 uKii.i.i........
 iiiiiii.I.......
 .i.i.I..........
@@ -15795,16 +15795,16 @@ UUUzUzuUuzuzUUuU
 UUzUzUUuzuzUuuZu
 UzUzUuuuuzuzUUuu
 zUzUuuUuUUUUUuUu
-uuuuuuuuuUuUuUuU
-UuuuuuuuUuUuuuUu
-uuuuuUuuuUuuuUuU
-uuuuuuuuUuuuuuKK
-uuuuuUuuuuuKKKii
-uuuuuuuuuKKiii.i
-uuuuuuuKiiiii.i.
-uuuuuKii.i.i....
-uuuuiii.i.i.I...
-uuKi.i..........
+uuuuuuuuuUuUIUuU
+UuuuuuuuUuiuIIUI
+uuuuuUuuuiuiiIii
+uuuuuuuuIiIiIiKK
+uuuuuIuuuiIKKKii
+uuuuuIIiuKKiii.i
+uuuuiIuKiiiii.i.
+uuuIuKii.i.i....
+uuiuiii.i.i.I...
+IuKi.i..........
 uKiii.I.........
 ui.i............
 
@@ -15902,33 +15902,33 @@ nzUzUUUzUzUzuUuu
 XuuUuUzUuUzUUuUi
 nXUzUzUuuzUuuUui
 XnzuzUzuUUuUUuKi
-UXuzUzuUuuuUuUi.
-XuzUzuUuUuUuuK..
-XXUzuzUUuUuUuii.
-XnzUUUUuUuUuKi..
-UXuUUzUuuUuKi...
-XnzuzUuuZuUi....
-nUuUuzUUuUKii...
-ZUUuzUUuuK.i....
-uzuuUUuUuii.....
-zUUuUuuu.i......
+UXuzUzuUuuuIuIi.
+XuzUzuUuUuUuiK..
+XXUzuzUUuUIIIii.
+XnzUUUUuUuIIKi..
+UXuUUzUuuIIKi...
+XnzuzUuuZuIi....
+nUuUuzUUuIKii...
+ZUUuzUUIiK.i....
+uzuuUUIiuii.....
+zUUuUuIi.i......
 
 # A steep se edge coming in along vv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevvv_low
 size 16 16
 frame base
-UuuuuuuKi.......
-zuuuUuKi........
-UuuuuuiiI.......
-Uuuuui.i........
+UuuuuiiKi.......
+zuuuiiKi........
+UuuuiuiiI.......
+Uuuuii.i........
 uuuuKii.........
-uuuuii..........
-uuuii...........
-uuKi............
-uui.I...........
+uuIuii..........
+uuIii...........
+uiKi............
+uii.I...........
 uK..............
-uii.............
-ui..............
+iii.............
+ii..............
 K...............
 i...............
 i...............
@@ -16051,33 +16051,33 @@ uXUuUzUzuzUUUUi.
 XnXUUUzUzUzUzu..
 nXnUUzUuuUuzUUi.
 XnznzUUUUuzuuu..
-UXnXUUUzuuUUuU..
-XnXXXUzUuuUuUu..
-nXnXuzUzuUuUuu..
-XnznXnzuUuuuUu..
-nznXUzuUuUuUuu..
-XnXUzUUUUuUuUi..
-nXUzuUuzuUuuK...
-zUuuzUzuUuUu....
+UXnXUUUzuuUUuI..
+XnXXXUzUuuUuUi..
+nXnXuzUzuUuUIi..
+XnznXnzuUuuuII..
+nznXUzuUuUuUIu..
+XnXUzUUUUuUuIi..
+nXUzuUuzuUuIK...
+zUuuzUzuUuUi....
 
 # A steep se edge coming in along vd: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevvd_low
 size 16 16
 frame base
-UUUzuUuzuUuui...
-UUzUUuUUUuui....
-UzUzuUuUuUKiI...
-zUzuuuUuUu.i....
-uuuuuUuUuii.....
-UuuuuuUuui......
+UUUzuUuzIUIui...
+UUzUUuUUIIIi....
+UzUzuUuUIIKiI...
+zUzuuuUuIu.i....
+uuuuuUuiIii.....
+UuuuuuIiui......
 uuuuuUuKi.I.....
 uuuuuuui........
-uuuuuuKii.......
-uuuuuK.i........
+uuuuuIKii.......
+uuuuIK.i........
 uuuuKii.........
 uuuK.i..........
 uuKii...........
-uKii............
+IKii............
 Kii.I...........
 ii..............
 
@@ -16170,35 +16170,35 @@ sprite scarp_earth_sevdv_mid
 size 16 16
 frame base
 uUUUUzUzUuuUuuuK
-uUzUUuzuuUUuuuui
+uUzUUuzuuUUuuiui
 nuuzuzuUUUUuuui.
-XUzUuUUuUuUuKi..
-UzuzuUuUuUuKiii.
-XuzuUuUuUuKi.i..
-nzUzuuuUuKiii...
-XUuUUuUuUi.i....
-UzuzuUuuuii.....
-XuUUUuuuii......
-nzuzuUuii.......
-XuuUUuKi........
-nUuUuKi.I.......
-zuUuUi..........
-UUuuKii.........
-zuuu.i..........
+XUzUuUUuIuUuKi..
+UzuzuUuUuiIKiii.
+XuzuUuUuIIKi.i..
+nzUzuuuUIKiii...
+XUuUUuUIii.i....
+UzuzuUuIuii.....
+XuUUUuIuii......
+nzuzuUiii.......
+XuuUUIKi........
+nUuUIKi.I.......
+zuUuIi..........
+UUuiKii.........
+zuui.i..........
 
 # A steep se edge coming in along dv: its block's low cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevdv_low
 size 16 16
 frame base
 UuuKi...........
-uuUi............
+uuIi............
 uuuiI...........
 uuii............
-uui.............
+uIi.............
 uK..............
 uiI.............
 ui..............
-u...............
+I...............
 K...............
 i...............
 ................
@@ -16338,15 +16338,15 @@ sprite scarp_earth_sevdd_mid
 size 16 16
 frame base
 XZnznXnUUzuUuuuK
-ZnXnXUXUKuUuUuui
+ZnXnXUXUKuUuUiui
 nuXXnXUziUuUuui.
 XuunzUzU.uUuKi..
-uXUzuzuziUuUiii.
-XnXuzUUu.uuK.i..
-nXnXUUui.Uuii...
-XnznzUUi.uKi....
-UXnXnzu..ui.I...
-XnXuUUu..u......
+uXUzuzuziUuIiii.
+XnXuzUUu.uiK.i..
+nXnXUUui.IIii...
+XnznzUUi.IKi....
+UXnXnzu..ii.I...
+XnXuUUu..I......
 nXnXnzu..Ki.....
 XnznXuU..i......
 nznXnUu..i......
@@ -16359,19 +16359,19 @@ sprite scarp_earth_sevdd_low
 size 16 16
 frame base
 UUUzUUu.........
-UUzUuuU.........
+UUzUuui.........
 UzUuuUu.........
-zUzuuuu.........
-uuuuuUK.........
+zUzuuuI.........
+uuuuuIK.........
 UuuuUui.........
 uuuuuui.........
-uuuuUK..........
-uuuuuiI.........
-uuuuKi..........
-uuuui...........
+uuuuIK..........
+uuuuIiI.........
+uuuiKi..........
+uuuii...........
 uuuK............
 uuKii...........
-uKii............
+IKii............
 Kii.............
 ii..............
 
@@ -16393,8 +16393,8 @@ UzzzzzzXzXzzuZZZ
 uuuUuzzzzzXuzXXZ
 UzUzzuUzzzuXXXXz
 UUUUUzzUuzzzXXzu
-UUUUuUUzzuzzzzuz
-uKKuuUUUUzUzuzUz
+UIUUuIUzzuzzzzuz
+uKKiIUUUUzUzuzUz
 
 # A gentle sw edge coming in along hh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sw2hh_s_in_rim
@@ -16422,11 +16422,11 @@ sprite scarp_earth_sw2hh_s_low_a
 size 16 16
 frame base
 ...KKKUUUUUUUuuU
-......KKuUUUUUUu
+......KKuiUUUUUu
 ........KKuUuUUU
 ..........uuuuuU
 ...........KuUuU
-.............KuU
+.............KiU
 ..............Ku
 ...............K
 ................
@@ -16448,15 +16448,15 @@ uzzXXXXUzXXXXIIj
 UuUXXXzzXUUXXuXI
 UUzUzzzzzzzZuUUU
 UUzzUUzzzzuuzzzz
-UUUzzUuUUzuzzzzz
-uUUUUUuuuUUzzzXX
-.KuUUuUUUuuzzzXU
-..uuuuuuUUUUUzXz
-...uKuuuUzzzzzzz
-.....KuuUUZzzzzz
-......uKuuUUzUzU
-........uKUuuuuU
-..........KuKUUU
+UUUzIUuUUzuzzzzz
+uUiiUIuuuUUzzzXX
+.KIiiiUUUuuzzzXU
+..uIIIIuUUUUUzXz
+...uKIIuizzzzIzz
+.....KIIiUIzIizI
+......uKiiIiiIiU
+........uKIIiiii
+..........KuKIiI
 .............KKK
 
 # A gentle sw edge coming in along hd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -16476,9 +16476,9 @@ UzzzzzzzXzXXXuzz
 UzzzzzzzzzzXuXXz
 uuuUuUuUzzzzzzXz
 UzUzzzzzUuUzzzzU
-UUUUUUUUzzzUUzuu
-UUUUuUUUUUUzUUUU
-uKKKKuuUUUUUUUUu
+UUUUUUIUzzzUUzuu
+UIUUuiUUUUUzUUUU
+uKKKKuuUUUUIUUUu
 
 # A gentle sw edge coming in along hd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sw2hd_s_in_rim
@@ -16526,7 +16526,7 @@ KuuzzXnZj.......
 sprite scarp_earth_sw2hd_s_low_a
 size 16 16
 frame base
-......KKKuuUuUuu
+......KKKuiIuUuu
 ..........KKuuuu
 .............uKu
 ...............K
@@ -16550,18 +16550,18 @@ frame base
 UUUUuzXXXXzUXXZI
 uUUUUUUzXzzzUXXZ
 uUUUUzzUzzzzzZuX
-KuUUUzzzUzUUuuUX
-.KuuUUUUUZuUuzzU
-...uuUUUUUUuUzzz
-....KKuuuUuUuzzz
-......KuuuuUUUzX
-.......uuUuUzzzU
-.........KuUZzzz
-..........KuUUzz
-...........KUuUz
-............KUuU
-.............KUU
-..............KU
+KIUUUzzIUzUUuuUX
+.KuuUUiUUZuUuzzU
+...uIIiiIUUuUzzz
+....KKIIIUuUuzzz
+......KIIIuUUUzX
+.......uuUIUzzzU
+.........KiIIzIz
+..........KIIiiz
+...........KIIII
+............KIiU
+.............KIi
+..............KI
 ...............K
 
 # A gentle sw edge coming in along dh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -16610,17 +16610,17 @@ ZZZZZIJJJJ......
 sprite scarp_earth_sw2dh_s_low_a
 size 16 16
 frame base
-.KuUzuUzzXzzuXzz
+.KuIzuUzzXzzuXzz
 ..KUUzzUzzUuzzXX
 ...KUUUzzuuUzzXz
-....KUUUUUUuUUzz
-.....uuUUUuUuuzz
-......KuUuuUUUUu
+....KUUIUUUuUUzz
+.....uiIUUuUuuzz
+......KIUuuUUUUu
 .......KKuuuUUzU
 .........uuuUUzU
 ..........uKUUuU
-............KuUU
-.............KKu
+............KiUU
+.............KKI
 ...............K
 ................
 ................
@@ -16639,13 +16639,13 @@ zXXXXXzXUUUZuUUU
 zXXXXzzzzzuuzzzz
 UUzzzzzzzuuzzzzz
 zzUUUzUUzuzzzzXX
-zzzUUZuuUUzzzzXU
-UUUUUUUUuuUUUzXz
-UUUuuUuUUUzzzzzz
-KuuuuuuUzzzzzzzz
-.uKuuUuUUZzUzUzU
-...KKKuuuUuuuuuU
-......KKuKUUUUUU
+zzIUUZuuUUzzzzXU
+UiUIIUUUuuUUUzXz
+IiiiIUuUUUzzzIzz
+KIIIIIuizzzzIizI
+.uKIIUIiUIziiIiU
+...KKKiiiIiIiiii
+......KKuKIIiIiI
 ..........uKuKKK
 
 # A gentle sw edge coming in along dd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -16715,13 +16715,13 @@ KuuzzXnZj.......
 sprite scarp_earth_sw2dd_s_low_a
 size 16 16
 frame base
-.KuUUzzuUzuuzUUU
-..KUUUUzzzUUuuuu
-...KUUUUUUUUUUUU
-....KKuUUUuuUUUU
-......KKuUuuuuUU
+.KuiUzzuUzuuzUUU
+..KiUUUzzzUUuuuu
+...KUUUUIUUUUUUU
+....KKuiIUuuUUUU
+......KKIUuuuuUU
 ........uKKuUuUU
-...........uKKuu
+...........uKKIu
 ..............KK
 ................
 ................
@@ -16740,17 +16740,17 @@ zzzzuzXXXUzXXXZI
 UzzzXXXXzzXUXXXZ
 uUuUXzzXzzzzUZuX
 UzUzUUUzzzzzuuUX
-UzUzzUzUuUUzuzzU
-UuUUzUUUuuuUzzzz
-UUUUUUUUUUUuzzzz
-uKuuUuuuuuUUUUzX
-..KKKuuuuuUzzzzU
-.....KuuuuUUzzzz
-........KKuuzUzz
-..........uKuuUz
-............KUuU
-.............KUU
-..............KU
+UzUzzUIUuUUzuzzU
+UuUUziUUuuuUzzzz
+UUUiiIiIUUUuzzzz
+uKIIiiIIIuUUUUzX
+..KKKIIIIuizzzzU
+.....KuuIIiUzzIz
+........KKiiziiz
+..........uKiIII
+............KIiU
+.............KIi
+..............KI
 ...............K
 
 # A steep sw edge coming in along vv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
@@ -16784,16 +16784,16 @@ frame base
 .UzzXXXZZZKuUUzU
 .UUuzXXzuZZKuUUU
 .KUzzzzuzZZKuuuz
-..UUzuzzXZZZKuuu
-..KUUUuzuzuZZKuU
-...uUUUUzuzZZKuu
+..IUzuzzXZZZKuuu
+..KiUUuzuzuZZKuU
+...IUUUUzuzZZKuu
 ...KUuUuUXXzXZKu
 ....KuuUuzuXXXKu
 .....uUUUzXXUXZK
-.....KuUUUXXXUZK
+.....KIUUUXXXUZK
 ......KUUzUzzzXK
 .......KUzzUzzUK
-........uUzzzzzK
+........uUzIzzzK
 
 # A steep sw edge coming in along vv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvvv_s_in_a
@@ -16841,18 +16841,18 @@ KuuUzznXZj......
 sprite scarp_earth_swvvv_s_low
 size 16 16
 frame base
-........KUUUuUzX
-.........uUUuuzu
-..........KuUUUz
-...........uuuuz
-...........KuuUz
-............Kuzz
-.............uUU
-.............Kuz
-..............Uz
-..............Kz
-...............u
-...............U
+........KiiUuUzX
+.........uiiuuzu
+..........KIUUUz
+...........IIuuz
+...........KIuUz
+............KIzz
+.............iUU
+.............Kiz
+..............iI
+..............Ki
+...............i
+...............i
 ...............K
 ................
 ................
@@ -16919,7 +16919,7 @@ frame base
 ..KuUuzzzZZZKKuU
 ...uuUzzXzXZZKKu
 ...KuUuzXXzXZZKK
-....uUUUXXXXXZZK
+....iUUUXXXXXZZK
 
 # A steep sw edge coming in along vd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvvd_s_in_b
@@ -16947,19 +16947,19 @@ sprite scarp_earth_swvvd_s_low
 size 16 16
 frame base
 ....KUUzzXzUXXZZ
-.....uUzUzzzUXXZ
-.....uUUzUzzzZuX
-......KUUUZUuuUX
-.......uUUUUuzzU
-.......uuuUuUzzz
-........KuuUuzzz
-.........uUUUUzX
-.........KuUzzzU
-..........KUZzzz
-...........KUUzz
-............KuUz
-.............uuU
-..............KU
+.....iUzUzzzUXXZ
+.....uUUIUzzzZuX
+......KIUUZUuuUX
+.......IiIUUuzzU
+.......uIIUuUzzz
+........KIIUuzzz
+.........IUUUUzX
+.........KiUzzzU
+..........KIIzIz
+...........KIiiz
+............KIII
+.............uiU
+..............Ki
 ...............K
 ................
 
@@ -16982,28 +16982,28 @@ uzzzXZZZXKuuuzzX
 UuzzXzZZZXKKuUUz
 UUuzzXzXZZKKuuuz
 UUzuzXXzuZXKKuUu
-uUUzuzXuXZZKKuUU
+iUUzuzXuXZZKKuUU
 
 # A steep sw edge coming in along dv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvdv_s_b
 size 16 16
 frame base
-KuuUzzzXzXZZKKuu
-.KuUUUzzzXZZKKuU
+KIuIzzzXzXZZKKuu
+.KIUUUzzzXZZKKuU
 ..uuUzUzzzuZZKKu
 ...uuUzzUuXZZKuu
-....KUUUuUzzZKuu
-.....KUUUuzXuZKu
+....KUIUuUzzZKuu
+.....KIUUuzXuZKu
 ......KUuUUzzZKu
 .......uuUuzXXKu
 .......uuuUzuzZK
 ........uuUuXXXK
-.........uUUXXXK
+.........iUUXXXK
 .........KUUUXUK
 ..........KUzzzK
 ...........UzUzK
-...........uUUzK
-............UUUK
+...........uiUzK
+............iIUK
 
 # A steep sw edge coming in along dv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvdv_s_in_a
@@ -17051,15 +17051,15 @@ KuuUzznXZj......
 sprite scarp_earth_swvdv_s_low
 size 16 16
 frame base
-............Kuuu
-.............uUu
+............Kiuu
+.............IUu
 .............uuz
 ..............uz
-..............uU
+..............IU
 ..............Kz
 ...............z
 ...............z
-...............u
+...............i
 ...............K
 ................
 ................
@@ -17108,19 +17108,19 @@ uzzXzZKuUUzUnXZj
 UuzXXXZKKuuUzzXX
 UUuzXzZKKuUUzUnX
 UUzzzXZKKuUUzUXn
-uUUUzzXKKuuUzzXX
+iUUUzzXKKuuUzzXX
 
 # A steep sw edge coming in along dd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_swvdd_s_b
 size 16 16
 frame base
-KuuzUzuZKKuUUzzn
-.KuUzzXZKKuUUzzX
+KIuzUzuZKKuUUzzn
+.KIUzzXZKKuUUzzX
 ..uUUuzZKKuUUzzX
 ...uUzzzKuuuzzXn
-....UUuXZKuUUzzn
-....KUUuuKuUUUUX
-.....uUzzKuUUzUn
+....IUuXZKuUUzzn
+....KiUuuKuUUUUX
+.....IUzzKuUUzUn
 .....KuKXZKuUUzz
 ......u.XZKuUUUU
 ......u.zZZKuUUz
@@ -17178,19 +17178,19 @@ sprite scarp_earth_swvdd_s_low
 size 16 16
 frame base
 .........UzXUXZZ
-.........UUzzXXZ
-.........UUzzZuX
-.........uUUzuUX
-.........uuuUzzU
-..........uUuzzz
-..........uUUzzz
-..........KUzUzX
-...........UUzzU
-...........uuzzz
-............UUzz
-............KuUz
-.............uuU
-..............KU
+.........iUzzXXZ
+.........IUzzZuX
+.........iIUzuUX
+.........uIuUzzU
+..........IUuzzz
+..........IUUzzz
+..........KizUzX
+...........iUzzU
+...........uizIz
+............iiiz
+............KIII
+.............uiU
+..............Ki
 ...............K
 ................
 
@@ -17212,8 +17212,8 @@ XZXuUznznzUzUzUU
 ZnXUunzUzUzuUuuu
 UXnXnuUzUUuzUUUU
 uUXnzUzuUUzuUuUu
-UuUzUzuzUUuuuUuU
-zuzuzuzuUuUuuKKK
+UuUzUzuzUUIuuUIU
+zuzuzuzuUuUIiKKK
 
 # A gentle se edge coming in along hh over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_se2hh_s_in_rim
@@ -17241,11 +17241,11 @@ sprite scarp_earth_se2hh_s_low_a
 size 16 16
 frame base
 uuuUuUuUuUKuKiii
-uuUuUuUuKuiiii.i
+uuUuUuiuKuiiii.i
 uUuuuuKKiiiii.i.
 UuuuuKii.i.i....
 uuuuKii.i.I.I...
-Uuuiii..........
+Uiuiii..........
 uKiii.I.........
 ui.i............
 iii.I...........
@@ -17267,15 +17267,15 @@ jIIXnXnzuXnXnzUu
 InunXuUnzUXnXuuu
 uUuuXzUzUzUzuzuU
 zUzUuuzUzUUuzUUu
-UzUzUuUUuuuzUUuU
-XnzUzuUuuuUuUuUK
-uXUzUuuUuUuUuuui
-znzuUuUuuuuuuKii
-UzUzUzUUuuuKKii.
-zUzUzXUuuuui.i..
-uzuzuUuuKKiii.I.
-UuuuuuKKii.i....
-uUuKKKiii.i.....
+UzUzUuUUuuuIUUuU
+XnzUzuUuuuIuiiUK
+uXUzUuuUuUiiiIui
+znzuUuUuuIIIIKii
+UzIzUzUiuIIKKii.
+IUiIzIUiIIui.i..
+uiIiiIiiKKiii.I.
+iiiiIIKKii.i....
+IiIKKKiii.i.....
 uKKi.i.i........
 
 # A gentle se edge coming in along hd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -17295,9 +17295,9 @@ zUunXnznzUzUzUzu
 UXnunzUzUzUzUzUU
 znzUzUzUUuUuUuuu
 uzUzUUuUUzUzUUUU
-uuzuUUzUUuUuUuUu
-uUuUUUuUuUuuuUuU
-uuUuUuUuUuuKuKKK
+uuzuUUzUUIUuUuUu
+uUuUUUuUuUiuuUIU
+uuUuIuUuUuuKuKKK
 
 # A gentle se edge coming in along hd over a face one row high: its block's in_rim cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_se2hd_s_in_rim
@@ -17345,7 +17345,7 @@ frame base
 sprite scarp_earth_se2hd_s_low_a
 size 16 16
 frame base
-uuuuuuKKKuiiiiii
+uuuuIiKKKuiiiiii
 uuuKKKiiii.i.i.i
 uKuiiiiii.i.i.i.
 Kiii.i.i........
@@ -17369,18 +17369,18 @@ frame base
 IZnXuznXnXUuuUuU
 ZnXuzUznzuUuUuUu
 nuXzUzUzuzUUuUuu
-XuuuUuzuzUzuUuuK
-uzUuuuXUuUuUuKKi
-zUzuuuUuUuUuKi.i
-UzUuuuuuuuKuiii.
-XUUuUuuuuuii.i..
-uzUzuuuuuii.i.I.
-zUzXUuuiii......
-UzuUuuiii.I.....
-zuuuui.i........
-uuuuiii.I.......
-UuKi.i..........
-uKiii...........
+XuuuUuzuIUzuUuIK
+uzUuuuXUuiuUuKKi
+zUzuuuUIiiIIKi.i
+UzUuuuuIIIKuiii.
+XUUuUuIIIuii.i..
+uzUzuIuuuii.i.I.
+zIzIIiuiii......
+UiiIIuiii.I.....
+IIIIui.i........
+uiIuiii.I.......
+iIKi.i..........
+IKiii...........
 ui.i............
 
 # A gentle se edge coming in along dh over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -17429,17 +17429,17 @@ frame base
 sprite scarp_earth_se2dh_s_low_a
 size 16 16
 frame base
-UznuUznzUUuzuuKi
+UznuUznzUUuzIuKi
 XnzUuuzUUUzuUKii
 UXUzuuuzUUuUKii.
-zUUuuuUuUuUK.i..
-UzuuuuuUuuKiiiI.
-uuUuUuuuuK.i.I..
+zUUuuuUuIuUK.i..
+UzuuuuuUIiKiiiI.
+uuUuUuuuIK.i.I..
 uzuUuuuKKii.I...
 UUUuuuKi.i......
 uuuUKKiii.I.....
-UuuKii.i........
-uKKii.i.........
+UuiKii.i........
+IKKii.i.........
 Ki.i............
 iii.I...........
 .i..............
@@ -17458,13 +17458,13 @@ uUuuXUuUnznXnXnz
 zUzUuuzUzUznXnXU
 UzUzUuuzUzUzUzuU
 XnzUzUuUUuzuUuzU
-uXUzUzuUuuXUuzUz
-znzuUuuuUuUuUuUu
-UzUzUzuUuuuuuUuU
-zUzUzUzUUuuuuuuK
-uzuzuzXUuuuuuuKi
-UuuuuuUuuuKKKi.i
-uUuUuUKKuKiii.i.
+uXUzUzuUuuXUuIUz
+znzuUuuuUuUIIuiu
+UzIzUzuUuuuIiiiI
+IUiIzUzUiuIIIIIK
+uiIiizIUiIuIIuKi
+iiiiIiIiiiKKKi.i
+IiIiIIKKuKiii.i.
 uKKKKuii.i.i.i..
 
 # A gentle se edge coming in along dd over a face one row high: its block's rim cell (see SLOPES). (tools/art/scarps.py)
@@ -17534,13 +17534,13 @@ frame base
 sprite scarp_earth_se2dd_s_low_a
 size 16 16
 frame base
-uUuzuuUUuzUUuuKi
-uuuuUuzUzuUuUKii
-uUuUuUuUuUuUKii.
-UuUuuuUuUuuK.i..
-uUuuuuuuKuiii.I.
+uUuzuuUUuzUUiuKi
+uuuuUuzUzuUuiKii
+uUuUuUuIuUuUKii.
+UuUuuuUIiuuK.i..
+uUuuuuuIKuiii.I.
 UuuuuKKuii.i....
-uuuKKiiii.i.I...
+uIuKKiiii.i.I...
 uKii.i.i........
 iiiiiii.I.......
 .i.i.I..........
@@ -17559,17 +17559,17 @@ IZnXnzuXnXUuUzUz
 ZnXnUnzUXnXnzUzu
 nuXUUzUznzUXuuuu
 XuuuzUzUzuUuzuzu
-uzUuUUuuuzuzUUUU
-zUzUUuuuUuUUUuuu
-UzUzuUuUuUuUuUuU
-XUUuUuuuuuuuuuKK
-uzUzUUuuuuuKKKii
-zUzUUuuuuKKiii.i
-UzuzuuuKiiiii.i.
-zuuuuKii.i.i....
-uuuuiii.i.i.I...
-UuKi.i..........
-uKiii.I.........
+uzUuUUuuuIuzUUUU
+zUzUUuuuUuiUUuuu
+UzUzuUuUIiIiiUuU
+XUUuUuuIIIiiIIKK
+uzUzUiuIIIIKKKii
+zIzUUiIIuKKiii.i
+UiiziiuKiiiii.i.
+IIIiuKii.i.i....
+uiIuiii.i.i.I...
+iIKi.i..........
+IKiii.I.........
 ui.i............
 
 # A steep se edge coming in along vv over a face one row high: its block's a cell (see SLOPES). (tools/art/scarps.py)
@@ -17603,16 +17603,16 @@ UzUUuuKZXXUuUUU.
 zUUuuKZXZnXnzUU.
 UUuuKZXuUXnzuUu.
 UUuuKXZUuUzUzuK.
-UuuKXZXXUzuzuUi.
-uuKXZuzuzuUuUK..
-uuKZXzuzuUuUuii.
+UuuKXZXXUzuzuIi.
+uuKXZuzuzuUuiK..
+uuKZXzuzuUuUIii.
 uKZnznXuuuuuKi..
 KKnXnuUuuuuKi...
 KXXuXnzuUuui....
-KZuXnXuUuuKii...
+KZuXnXuUuIKii...
 KnzUzuzuUK.i....
 KUUzuzUUuii.....
-KUzUzUUu.i......
+KUzUIUUu.i......
 
 # A steep se edge coming in along vv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevvv_s_in_a
@@ -17660,18 +17660,18 @@ frame base
 sprite scarp_earth_sevvv_s_low
 size 16 16
 frame base
-nzuuuUuKi.......
-uUuuUuKi........
-UUuUuuiiI.......
-zuuuui.i........
-UUuuKii.........
-zUuuii..........
-uUuii...........
-zuKi............
-UUi.I...........
-zK..............
-uii.............
-Ui..............
+nzuuuiiKi.......
+uUuuiiKi........
+UUuUIuiiI.......
+zuuIIi.i........
+UUuIKii.........
+zUIuii..........
+uUiii...........
+ziKi............
+Iii.I...........
+iK..............
+iii.............
+ii..............
 K...............
 i...............
 i...............
@@ -17738,7 +17738,7 @@ UuuKKXZXXUUuuu..
 uuKKXZXzUzuUuu..
 uKKXZnznzUUuui..
 KKXZnznXUuuuK...
-KXZnXnXnUuUu....
+KXZnXnXnUuUi....
 
 # A steep se edge coming in along vd over a face one row high: its block's in_b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevvd_s_in_b
@@ -17766,19 +17766,19 @@ sprite scarp_earth_sevvd_s_low
 size 16 16
 frame base
 XZnXuznzUUuui...
-ZnXuzUzuzuui....
-nuXzUzuzuUKiI...
-XuuuUXUuUu.i....
-uzUuuUuUuii.....
-zUzuuuuuui......
-UzUuuuuKi.I.....
-XUUuUuui........
-uzUzuuKii.......
-zUzXUK.i........
-UzuUKii.........
-zuuK.i..........
-uuKii...........
-UKii............
+ZnXuzUzuzuii....
+nuXzUzuIuUKiI...
+XuuuUXUuIu.i....
+uzUuuUIiIii.....
+zUzuuuIIui......
+UzUuuIIKi.I.....
+XUUuUuIi........
+uzUzuiKii.......
+zIzIIK.i........
+UiiIKii.........
+IIIK.i..........
+uiKii...........
+iKii............
 Kii.I...........
 ii..............
 
@@ -17801,28 +17801,28 @@ zUUuuKKnZXZnzUzu
 UUuuKKnZXZUXUzuU
 uUuuKKZXXUXUzuUu
 uuuKKXXuUXnzuzuU
-uuuKKXZnunzuzuUu
+uuuKKXZnunzuzuUi
 
 # A steep se edge coming in along dv over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevdv_s_b
 size 16 16
 frame base
-UuuKXZnznzUzuuuK
-UuuKZXXUzUUuUuui
+UuuKXZnznzUzIuIK
+UuuKZXXUzUUuUIui
 uuKZXuUzUUUUuui.
 uuKXZnuuzUUuKi..
-uuKZUzuuuUuKiii.
-uKZuXUuuUuKi.i..
+uuKZUzuuuIuKiii.
+uKZuXUuuUIKi.i..
 uKXzUUuuuKiii...
 uKXnzuUuui.i....
 KZUuUUuuuii.....
 KnXnuuuuii......
-KXnXuUuii.......
+KXnXuUiii.......
 KuXuUuKi........
 KzUzuKi.I.......
 KUUUUi..........
-KzuUKii.........
-KuUu.i..........
+KzuiKii.........
+KuIi.i..........
 
 # A steep se edge coming in along dv over a face one row high: its block's in_a cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevdv_s_in_a
@@ -17870,15 +17870,15 @@ frame base
 sprite scarp_earth_sevdv_s_low
 size 16 16
 frame base
-uuuKi...........
-uuui............
+uuiKi...........
+uuIi............
 UuuiI...........
 zuii............
-uui.............
+uIi.............
 zK..............
 UiI.............
 zi..............
-u...............
+i...............
 K...............
 i...............
 ................
@@ -17927,19 +17927,19 @@ IzzzUuuuKKZUXUzu
 zzzUUuuKKZnXnzuU
 UzUUuuuKKXznzuUu
 UzzUUuuKKZnzUzuU
-UzUUUuuKKnzUUuUu
+UzUUUuuKKnzUUuUi
 
 # A steep se edge coming in along dd over a face one row high: its block's b cell (see SLOPES). (tools/art/scarps.py)
 sprite scarp_earth_sevdd_s_b
 size 16 16
 frame base
-zzzuuuuKXuUUUuuK
-zzzuUuuKZnzUUuui
+zzzuuuuKXuUUUuIK
+zzzuUuuKZnzUUIui
 UzzUUuuKXzuUuui.
 zzzUUuuKzUzuKi..
-zzUUuuKZnuuUiii.
-zzuUuuKuuuUK.i..
-zzuUuuKzUUuii...
+zzUUuuKZnuuIiii.
+zzuUuuKuuuiK.i..
+zzuUuuKzUUIii...
 zUuuuKZnKuKi....
 zUuuuKXXiui.I...
 UUuuKXZU.u......
@@ -17997,18 +17997,18 @@ sprite scarp_earth_sevdd_s_low
 size 16 16
 frame base
 XZnUnzu.........
-ZnXUzuU.........
-nuXzUUu.........
-XuuUUuu.........
-uzUUuuK.........
-zUzuUui.........
-UzUUuui.........
-XUUUUK..........
-uzUUuiI.........
-zUzuKi..........
-UzuUi...........
-zuuK............
-uuKii...........
-UKii............
+ZnXUzui.........
+nuXzUUI.........
+XuuUUIi.........
+uzUUuIK.........
+zUzuUIi.........
+UzUUuIi.........
+XUUUiK..........
+uzUUiiI.........
+zIziKi..........
+Uiiii...........
+IIIK............
+uiKii...........
+iKii............
 Kii.............
 ii..............
