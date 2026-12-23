@@ -53,13 +53,15 @@ fn noise(t: i32, step: i32, line: i32, seed: u64) -> f32 {
 // The sizes below, in pixels, follow what was measured on the reference picture of the
 // terrain (one of its cells to one of ours, 2026-12-23).
 
-/// How far higher ground spills over lower past the edge of its cells: from 0 to 3 pixels,
-/// in tufts 2 to 4 pixels wide. `SPILL` on average, give or take up to `SPILL_CELL` from one
-/// cell to the next, so a long edge reads ragged from afar too, and `SPILL_FINE` from one
-/// tuft to the next.
-const SPILL: f32 = 1.5;
+/// How far higher ground spills over lower past the edge of its cells: from 0 to `SPILL_MAX`
+/// pixels, in tufts 2 to 4 pixels wide. `SPILL` on average, give or take up to `SPILL_CELL`
+/// from one cell to the next, so a long edge reads ragged from afar too, and `SPILL_FINE`
+/// from one tuft to the next: wide enough that a straight edge goes 1, 2 and 3 pixels deep
+/// in about equal stretches, now and then none.
+const SPILL: f32 = 1.75;
 const SPILL_CELL: f32 = 0.5;
-const SPILL_FINE: f32 = 1.0;
+const SPILL_FINE: f32 = 1.5;
+const SPILL_MAX: f32 = 3.0;
 /// Over water the shore waves instead: `SHORE.0` give or take `SHORE.1`, a crest every 8 to
 /// 16 pixels, 3 to 6 pixels from crest to trough.
 const SHORE: (f32, f32) = (2.25, 2.25);
@@ -182,6 +184,9 @@ struct Kind<'a> {
     anim: Option<&'a Anim>,
     terrain: usize,
     edge: Option<Rgb>,
+    /// The rim is in the line ink: an outline (the edge of a wood's roof), drawn whole,
+    /// where any other rim is ground showing through, in patches.
+    outline: bool,
 }
 
 pub struct Painter<'a> {
@@ -227,6 +232,7 @@ impl<'a> Painter<'a> {
         lit: &'a Palette,
     ) -> Self {
         let mut names: Vec<String> = Vec::new();
+        let ink = palette.by_name("line-ink");
         let kinds = content
             .tiles
             .iter()
@@ -239,15 +245,17 @@ impl<'a> Painter<'a> {
                         names.len() - 1
                     }
                 };
+                let edge = def
+                    .edge
+                    .and_then(|k| palette.index(k))
+                    .map(|i| palette.colors[i as usize]);
                 Kind {
                     def,
                     sprite: art.sprite(&def.sprite),
                     anim: content.anims.get(&def.sprite),
                     terrain,
-                    edge: def
-                        .edge
-                        .and_then(|k| palette.index(k))
-                        .map(|i| palette.colors[i as usize]),
+                    edge,
+                    outline: edge.is_some() && edge == ink,
                 }
             })
             .collect();
@@ -445,7 +453,7 @@ impl<'a> Painter<'a> {
             if over_water {
                 SHORE.0 + SHORE.1 + FOAM.0 + FOAM.1 + FOAM.2
             } else {
-                SPILL + SPILL_CELL + SPILL_FINE
+                SPILL_MAX
             }
         };
         // The spill and the width of the rim vary along the edge, a different run on each
@@ -454,34 +462,46 @@ impl<'a> Painter<'a> {
         // makes the tufts. Never less than nothing: a ground covers its own cells up to
         // their edge.
         // Pixels go in pairs along the edge, so neither a tuft nor a patch of the rim is
-        // ever a lone pixel.
-        let along = |t: i32, line: i32, over_water: bool| {
-            let t = t & !1;
-            let spill = if over_water {
-                SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
-            } else {
-                (SPILL
-                    + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
-                    + SPILL_FINE * noise(t, 3, line, 8))
-                .max(0.0)
+        // ever a lone pixel. An outline is one pixel wide along the outside of the spill,
+        // and down the side of each step in it, so it never breaks.
+        let along = |t: i32, line: i32, over_water: bool, outline: bool| {
+            let spill = |t: i32| {
+                if over_water {
+                    SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
+                } else {
+                    (SPILL
+                        + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
+                        + SPILL_FINE * noise(t, 3, line, 8))
+                    .clamp(0.0, SPILL_MAX)
+                }
             };
-            (spill, 2.0 * RIM * noise(t, 3, line, 13))
+            let t = t & !1;
+            let here = spill(t);
+            let rim = if outline {
+                here - spill(t - 2).min(spill(t + 2)).min(here) + 1.0
+            } else {
+                2.0 * RIM * noise(t, 3, line, 13)
+            };
+            (here, rim)
         };
         // How far a ground covering `cells` spills here, and how wide its rim is. Round a
         // corner both edges count, the one running east to west more on its side of the
         // slant, with a soft change across it so the tufts do not jump there.
-        let spill_at = |cells: u8, over_water: bool| {
+        let spill_at = |cells: u8, over_water: bool, outline: bool| {
             let east_west = match cells {
                 0b0011 | 0b1100 => 1.0,
                 0b0101 | 0b1010 => 0.0,
                 _ => ((dx.abs() - dy.abs()) / 4.0 + 0.5).clamp(0.0, 1.0),
             };
             if east_west == 1.0 {
-                along(wx, c.y, over_water)
+                along(wx, c.y, over_water, outline)
             } else if east_west == 0.0 {
-                along(wy, c.x, over_water)
+                along(wy, c.x, over_water, outline)
             } else {
-                let ((s1, r1), (s0, r0)) = (along(wx, c.y, over_water), along(wy, c.x, over_water));
+                let ((s1, r1), (s0, r0)) = (
+                    along(wx, c.y, over_water, outline),
+                    along(wy, c.x, over_water, outline),
+                );
                 (
                     s1 * east_west + s0 * (1.0 - east_west),
                     r1 * east_west + r0 * (1.0 - east_west),
@@ -527,7 +547,7 @@ impl<'a> Painter<'a> {
             }
             let over_water = shore && k == c.n - 2;
             if d < far(over_water) {
-                let (spill, rim) = spill_at(cells, over_water);
+                let (spill, rim) = spill_at(cells, over_water, kind.outline);
                 if d < spill {
                     return reach(k, d, spill, rim);
                 }
@@ -544,7 +564,8 @@ impl<'a> Painter<'a> {
             if spilling > 1 {
                 let du = cover(union, dx, dy);
                 if du < near.0 && du < far(over_water) {
-                    let (spill, rim) = spill_at(union, over_water);
+                    let outline = self.kind(c.grounds[near.1].0).outline;
+                    let (spill, rim) = spill_at(union, over_water, outline);
                     if du < spill {
                         return reach(near.1, du, spill, rim);
                     }
