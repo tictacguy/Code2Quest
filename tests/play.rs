@@ -340,6 +340,8 @@ fn the_island_day(app: &mut App) {
     enter(app, "lighthouse_upstairs");
     use_at(app, (1, 4));
     assert!(flag(app, "massacre"));
+    enter(app, "lighthouse_parents");
+    enter(app, "lighthouse_gran");
     assert!(walk_to(app, &[(5, 3)]));
     settle(app);
     enter(app, "lighthouse_attic");
@@ -352,10 +354,7 @@ fn the_island_day(app: &mut App) {
     settle(app);
     assert!(flag(app, "take_boat"));
     let s = app.session.as_ref().unwrap();
-    assert_eq!(
-        (s.g.map.as_str(), s.g.x, s.g.y),
-        ("lighthouse_upstairs", 5, 3)
-    );
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse_gran", 5, 3));
     assert!(!plain(app), "Grandpa's clothes");
 }
 
@@ -464,6 +463,8 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     the_island_day(&mut app);
 
     // Grandpa's boat takes the hero east, to a new land.
+    enter(&mut app, "lighthouse_parents");
+    enter(&mut app, "lighthouse_upstairs");
     enter(&mut app, "lighthouse");
     leave_by(&mut app, (4, 6), Act::Down);
     enter(&mut app, "boathouse");
