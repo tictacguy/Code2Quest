@@ -177,20 +177,20 @@ sprite crate
 size 16 16
 frame base
 ..mmmmmmmmmmmm..
+.mSSSSSSSSSSSUm.
 .mnnnnnnnnnnnUm.
-.mnSSnSSSSnSSUm.
+.mnUnnnnUnnnnUm.
 .mnnnnnnnnnnnUm.
+.mnnnUnnnnnUnUm.
+.mUUUUUUUUUUUum.
 .mnnnnnnnnnnnum.
-.mnUuUUUUUUnnum.
 .mnUuUUUUUnnUum.
-.mnUuUUUUnnuUum.
 .mnUuUUUnnUuUum.
-.mnUuUUnnUUuUum.
 .mnUuUnnUUUuUum.
 .mnUunnUUUUuUum.
-.mnUnnUUUUUuUum.
 .mnnnUUUUUUuUum.
 .mUUUUUUUUUUUum.
+.muuuuuuuuuuuum.
 ..mmmmmmmmmmmm..
 
 # Two crates stacked.
@@ -1228,11 +1228,12 @@ sprite cupboard
 size 16 24
 frame base
 .mmmmmmmmmmmmmm.
-mnnnnnnnnnnnnnnm
-mnSSSSSSSSSSSSUm
+mSSSSSSSSSSSSSSm
+mnnnnnnnnnnnnnUm
+mnnnnnnnnnnnnnUm
+mUUUUUUUUUUUUUum
 mUuuuuuuuuuuuuUm
 mUu5W5u5W5u5W5Um
-mUuW4WuW4WuW4WUm
 mUu5W5u5W5u5W5Um
 mnnnnnnnnnnnnnUm
 mUuuuuuuuuuuuuUm
@@ -1243,7 +1244,6 @@ mnnnnnnnnnnnnnUm
 mUnnnnnmmnnnnnUm
 mUnUUUUmmUUUUnUm
 mUnUUYUmmUYUUnUm
-mUnUUUUmmUUUUnUm
 mUnUUUUmmUUUUnUm
 mUnUUUUmmUUUUnUm
 mUuuuuummuuuuuUm

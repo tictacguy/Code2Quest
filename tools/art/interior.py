@@ -36,13 +36,14 @@ SHELF_TOOLS = shelf(
     ["u44uu3u3uu45uu", "uunuuu3uuunuuu", "uunuu3u3uunuuu"],
     ["u4u4u3u3u5u5uu", "u4u4u3u3u5u5uu", "uu44uu33uu55uu"])
 
-CUPBOARD = [
+CUPBOARD = [                                                     # its top seen from above, then its front
     ".mmmmmmmmmmmmmm.",
-    "mnnnnnnnnnnnnnnm",
-    "mnSSSSSSSSSSSSUm",
+    "mSSSSSSSSSSSSSSm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mUUUUUUUUUUUUUum",
     "mUuuuuuuuuuuuuUm",
     "mUu5W5u5W5u5W5Um",
-    "mUuW4WuW4WuW4WUm",
     "mUu5W5u5W5u5W5Um",
     "mnnnnnnnnnnnnnUm",
     "mUuuuuuuuuuuuuUm",
@@ -53,7 +54,6 @@ CUPBOARD = [
     "mUnnnnnmmnnnnnUm",
     "mUnUUUUmmUUUUnUm",
     "mUnUUYUmmUYUUnUm",
-    "mUnUUUUmmUUUUnUm",
     "mUnUUUUmmUUUUnUm",
     "mUnUUUUmmUUUUnUm",
     "mUuuuuummuuuuuUm",
@@ -373,6 +373,7 @@ def sprites():
                            'Interior furniture. counter, counter_l and counter_r join seamlessly in a row.')),
         (TOWN, sprite_text('bed', 16, 16, [('base', BED)])),
         (TOWN, sprite_text('chair', 16, 16, [('base', topdown.rows('chair'))])),
+        (TOWN, sprite_text('crate', 16, 16, [('base', topdown.rows('crate'))])),
         (TOWN, sprite_text('shelf_bottles', 16, 16, [('base', SHELF_BOTTLES)])),
         (TOWN, sprite_text('shelf_tools', 16, 16, [('base', SHELF_TOOLS)])),
         (TOWN, sprite_text('cupboard', 16, 24, [('base', CUPBOARD)])),

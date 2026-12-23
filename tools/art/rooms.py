@@ -80,25 +80,27 @@ def box(g, x0, x1, y0, depth, height, top='n', front='U', side='u', lip='S'):
 # ---- furniture that opens -------------------------------------------------------------------
 
 def dresser(open_=False):
+    """Seen from above at three quarters: a deep top with a candle in a dish standing on it, three
+    drawers in a foreshortened front, short feet. Open, the top drawer is pulled out to us."""
     g = grid(16, 24)
-    box(g, 1, 14, 5, 3, 15)
+    box(g, 1, 14, 5, 5, 13)
     for i in range(3):                                                # three drawers
-        y = 9 + i * 5
+        y = 10 + i * 4
         rect(g, 2, y, 11, y + 3, 'U')
         rect(g, 2, y + 3, 11, y + 3, 'u')
         rect(g, 2, y, 11, y, 'n')
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')                  # brass pulls
     for x in (2, 12):                                                 # feet
         put(g, x, 23, 'u'); put(g, x + 1, 23, 'u')
-    rows_at(g, 9, 1, ['.L.', '.W.', 'WWW', 'x3x'])                     # a candle in a dish on top
+    rows_at(g, 9, 3, ['.L.', '.W.', 'WWW', 'x3x'])                     # a candle in a dish on the top
     if open_:
-        rect(g, 1, 9, 13, 15, '.')                                    # the top drawer pulled out to us
-        box(g, 1, 13, 9, 4, 4, top='K', front='U', side='u', lip='n')
-        rect(g, 2, 10, 6, 11, 'w'); rect(g, 2, 11, 6, 11, 'x')        # a folded cloth
-        rows_at(g, 8, 9, ['.y.', 'yYy', 'yYy'])                       # a purse
-        put(g, 9, 10, 'L')
-        put(g, 6, 15, 'Y'); put(g, 7, 15, 'Y')
-        rect(g, 2, 16, 11, 16, 'K')                                   # the dark gap it left
+        rect(g, 1, 10, 13, 16, '.')                                   # the top drawer pulled out to us
+        box(g, 1, 13, 10, 4, 4, top='K', front='U', side='u', lip='n')
+        rect(g, 2, 11, 6, 12, 'w'); rect(g, 2, 12, 6, 12, 'x')        # a folded cloth
+        rows_at(g, 8, 10, ['.y.', 'yYy', 'yYy'])                      # a purse
+        put(g, 9, 11, 'L')
+        put(g, 6, 16, 'Y'); put(g, 7, 16, 'Y')
+        rect(g, 2, 17, 11, 17, 'K')                                   # the dark gap it left
     return ink(g)
 
 
@@ -142,22 +144,23 @@ def sideboard(open_=False):
 
 
 def blanket_chest(open_=False):
+    """A painted chest seen from above at three quarters: its green lid deep, with two iron bands
+    across it, a short front with the lock and a painted flower. Open, we look down into it, at a
+    folded blanket, the lid standing up behind."""
     g = grid(16, 16)
-    box(g, 1, 14, 5, 3, 8, top='h', front='G', side='g', lip='H')
-    for x in range(1, 15):                                            # iron bands
-        put(g, x, 8, 'g')
-    for y in range(5, 15):
-        put(g, 3, y, '2'); put(g, 11, y, '2')
-    rows_at(g, 6, 10, ['.R.', 'RLR', '.R.'])                          # a painted flower
-    put(g, 7, 13, 'h'); put(g, 6, 13, 'G')
-    put(g, 7, 9, 'Y'); put(g, 8, 9, 'Y')                              # the lock
+    box(g, 1, 14, 3, 6, 7, top='h', front='G', side='g', lip='H')
+    for x in range(1, 15):                                            # the iron band at the lid's edge
+        put(g, x, 9, 'g')
+    for y in range(3, 15):
+        put(g, 3, y, '2'); put(g, 11, y, '2')                         # iron bands over lid and front
+    rows_at(g, 6, 11, ['.R.', 'RLR', '.R.'])                          # a painted flower
+    put(g, 7, 10, 'Y'); put(g, 8, 10, 'Y')                            # the lock
     if open_:
-        rect(g, 1, 0, 14, 4, 'u')                                     # the lid raised: dark oak inside
-        rect(g, 2, 1, 13, 3, 'U')
-        rect(g, 2, 1, 13, 1, 'n')
-        rect(g, 1, 5, 14, 7, 'K')                                     # the chest open
-        rect(g, 2, 5, 12, 6, 'C'); rect(g, 2, 7, 12, 7, 'c')          # a folded blanket, cream
-        rect(g, 2, 6, 12, 6, 'c')
+        rect(g, 1, 0, 14, 2, 'u')                                     # the lid raised behind: dark oak inside
+        rect(g, 2, 1, 13, 1, 'U')
+        rect(g, 1, 3, 14, 8, 'K')                                     # the chest open, seen from above
+        rect(g, 2, 4, 13, 7, 'C')                                     # a folded blanket, cream
+        rect(g, 2, 6, 13, 6, 'c'); rect(g, 2, 7, 13, 7, 'c')
     return ink(g)
 
 

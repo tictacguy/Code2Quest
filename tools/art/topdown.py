@@ -339,6 +339,25 @@ GRIDS = {
         "u3uuuuuuuuu3uuum",
         "mmmmmmmmmmmmmmm.",
     ],
+    # a crate: its lid of planks seen from above, a short front with its diagonal brace
+    'crate': [
+        "..mmmmmmmmmmmm..",
+        ".mSSSSSSSSSSSUm.",
+        ".mnnnnnnnnnnnUm.",
+        ".mnUnnnnUnnnnUm.",
+        ".mnnnnnnnnnnnUm.",
+        ".mnnnUnnnnnUnUm.",
+        ".mUUUUUUUUUUUum.",
+        ".mnnnnnnnnnnnum.",
+        ".mnUuUUUUUnnUum.",
+        ".mnUuUUUnnUuUum.",
+        ".mnUuUnnUUUuUum.",
+        ".mnUunnUUUUuUum.",
+        ".mnnnUUUUUUuUum.",
+        ".mUUUUUUUUUUUum.",
+        ".muuuuuuuuuuuum.",
+        "..mmmmmmmmmmmm..",
+    ],
     # seen from above: the headboard at the top, the pillow, the blanket coming down to us
     'bed': [
         "..mmmmmmmmmmmm..",

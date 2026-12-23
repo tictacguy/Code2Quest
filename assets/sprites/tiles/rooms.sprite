@@ -6,43 +6,44 @@
 sprite dresser
 size 16 24
 frame base
+................
+................
 ..........m.....
 .........mLm....
-.........mWm....
-........mWWWm...
-.mmmmmmmmx3xmmm.
+.mmmmmmmmmWmmmm.
+mnnnnnnnnWWWnnnm
+mnnnnnnnnx3xnnnm
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mSSSSSSSSSSSSnnm
+mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
 mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
 mUUUUUYYUUUUUuum
 mUuuuuuuuuuuUuum
 mUUUUUUUUUUUUuum
-mUnnnnnnnnnnUuum
-mUUUUUUUUUUUUuum
-mUUUUUYYUUUUUuum
-mUuuuuuuuuuuUuum
-mUUUUUUUUUUUUuum
-mUnnnnnnnnnnUuum
-mUUUUUUUUUUUUuum
-mUUUUUYYUUUUUuum
-mUuuuuuuuuuuUuum
 .muummmmmmmmuum.
 
 sprite dresser_open
 size 16 24
 frame base
+................
+................
 ..........m.....
 .........mLm....
-.........mWm....
-........mWWWm...
-.mmmmmmmmx3xmmm.
+.mmmmmmmmmWmmmm.
+mnnnnnnnnWWWnnnm
+mnnnnnnnnx3xnnnm
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mSSSSSSSSSSSSnnm
-mUUUUUUUUUUUUuum
 mKKKKKKKKyKKKKum
 mKwwwwwKyLyKKKum
 mKxxxxxKyYyKKKum
@@ -51,12 +52,11 @@ mUUUUUUUUUUUuuum
 mUUUUUUUUUUUuuum
 mUUUUUYYUUUUuuum
 mUKKKKKKKKKKuuum
-mUuuuuuuuuuuUuum
-mUUUUUUUUUUUUuum
 mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
 mUUUUUYYUUUUUuum
 mUuuuuuuuuuuUuum
+mUUUUUUUUUUUUuum
 .muummmmmmmmuum.
 
 sprite sideboard
@@ -120,9 +120,10 @@ size 16 16
 frame base
 ................
 ................
-................
-................
 .mmmmmmmmmmmmmm.
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
 mhh2hhhhhhh2hhhm
 mhh2hhhhhhh2hhhm
 mHH2HHHHHHH2Hhhm
@@ -131,7 +132,6 @@ mGG2GGGYYGG2Gggm
 mGG2GGGRGGG2Gggm
 mGG2GGRLRGG2Gggm
 mGG2GGGRGGG2Gggm
-mGG2GGGhGGG2Gggm
 mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
 
@@ -139,19 +139,19 @@ sprite blanket_chest_open
 size 16 16
 frame base
 muuuuuuuuuuuuuum
-munnnnnnnnnnnnum
-muUUUUUUUUUUUUum
 muUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
-mKCCCCCCCCCCCKKm
-mKcccccccccccKKm
-mKcccccccccccKKm
+mKKKKKKKKKKKKKKm
+mKCCCCCCCCCCCCKm
+mKCCCCCCCCCCCCKm
+mKccccccccccccKm
+mKccccccccccccKm
+mKKKKKKKKKKKKKKm
 mgg2ggggggg2gggm
 mGG2GGGYYGG2Gggm
 mGG2GGGRGGG2Gggm
 mGG2GGRLRGG2Gggm
 mGG2GGGRGGG2Gggm
-mGG2GGGhGGG2Gggm
 mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
 
