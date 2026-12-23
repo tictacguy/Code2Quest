@@ -13,10 +13,14 @@ ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', .
           shades: scarp_shade under a face on grass, scarp_shade_sand on sand, scarp_surf on
           water, nothing on a path or anything else. Grass everywhere if left out.
 stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
+water     optional rows of True where a cell is water (the sea, a lake, a pond, a river, or an
+          object standing in one; a dock or a bridge is not), see wet_tile(). Only for check.
 check     refuse (LevelsError) heights that break a rule no piece can draw well: a level one
           cell wide or deep (it has a side or a face on one side only), a stair of steps 1 cell
-          long, a tooth of 1 cell, two levels that touch, a checkerboard (rules 1-5 of
-          problems()). check_map() places with check=False and reports them as problems.
+          long, a tooth of 1 cell, two levels that touch, a checkerboard, a terrace with fewer
+          than 2 free cells, with water a corner of a level touching water, even diagonally
+          (rules 1-5, 9 and 10 of problems()). check_map() places with check=False
+          and reports them as problems.
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
@@ -64,7 +68,7 @@ LONG = 7          # a straight edge fails from 7 cells on: "longer than 6"
 END_GROUND = {'sand': '_sand', 'water': '_water'}    # s_w, s_e on sand or water: their variants
 
 
-def place(heights, skin, ground=None, stairs=None, check=True):
+def place(heights, skin, ground=None, stairs=None, check=True, water=None):
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     stairs = stairs or {}
@@ -78,7 +82,10 @@ def place(heights, skin, ground=None, stairs=None, check=True):
                + [(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
                + [(c, 'two levels touching') for c in contacts(hts, paved, ground)]
-               + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
+               + [(c, 'a checkerboard') for c, *_ in checkers(hts)]
+               + [(c, 'a terrace too shallow') for c in shallow_terraces(hts, paved, ground)]
+               + [(c, 'a corner of a level touching water')
+                  for c in (level_water(hts, lambda x, y: water[y][x], paved, ground) if water else [])])
         if bad:
             raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
                 f'({x}, {y}) {what}' for (x, y), what in bad[:8]) + (' ...' if len(bad) > 8 else ''))
@@ -634,21 +641,22 @@ GROUND = {'water': 'water', 'scarp_surf': 'water', 'sea_rock': 'water', 'sand': 
           'scarp_shade_sand': 'sand', 'dune_grass': 'sand', 'path': 'path', 'canopy': 'wood'}
 
 
-def ground_of(tile, layers):
+def ground_of(tile, tiles):
     """What place() sees under a cell holding `tile`: water, sand, path, wood (canopy), object
-    (anything on the object or structure layer: no shade goes there), else grass."""
+    (anything on the object or structure layer: no shade goes there), else grass. tiles as
+    tile_entries() gives it."""
     if tile in GROUND:
         return GROUND[tile]
-    return 'object' if layers.get(tile, 'ground') in ('object', 'structure') else 'grass'
+    return 'object' if tiles.get(tile, {}).get('layer', 'ground') in ('object', 'structure') else 'grass'
 
 
-def tile_layers(root):
-    """{tile id: layer} from data/tiles.toml under root."""
+def tile_entries(root):
+    """{tile id: its entry} from data/tiles.toml under root."""
     with open(os.path.join(root, 'data', 'tiles.toml'), 'rb') as fh:
-        return {t['id']: t.get('layer', 'ground') for t in tomllib.load(fh)['tile']}
+        return {t['id']: t for t in tomllib.load(fh)['tile']}
 
 
-def check_map(map_path, levels_path, layers=None):
+def check_map(map_path, levels_path, tiles=None):
     """The cells where a map's scarp pieces differ from what its heights give, as
     (x, y, in the map, from the heights), and the cells that break the rules (problems())."""
     m = tomllib.load(open(map_path, 'rb'))
@@ -657,21 +665,23 @@ def check_map(map_path, levels_path, layers=None):
     heights, skin = read_levels(levels_path)
     if len(heights) != len(ids) or any(len(a) != len(b) for a, b in zip(heights, ids)):
         return [('size', len(ids), len(heights), 'the .levels file is not the size of the map')], []
-    layers = layers if layers is not None else tile_layers(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(map_path)))))
-    ground = [[ground_of(t, layers) for t in r] for r in ids]
+    tiles = tiles if tiles is not None else tile_entries(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(map_path)))))
+    ground = [[ground_of(t, tiles) for t in r] for r in ids]
+    water = [[wet_tile(t, tiles.get(t, {})) for t in r] for r in ids]
     stairs = {(x, y): t.split('_', 2)[2] for y, r in enumerate(ids) for x, t in enumerate(r)
               if t.startswith('scarp_') and '_stairs' in t}
     want = place(heights, skin, ground=ground, stairs=stairs, check=False)
     diff = [(x, y, t, want.get((x, y))) for y, r in enumerate(ids) for x, t in enumerate(r)
             if want.get((x, y)) != (t if t.startswith('scarp_') else None)]
-    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground)
+    return diff, problems(heights, skin, stairs, built=lambda x, y: 'stone' in ids[y][x], ground=ground,
+                          water=water)
 
 
 def check_maps(root):
     """Check every map that has a .levels file; returns the lines to print, empty if all hold."""
     out = []
     folder = os.path.join(root, 'data', 'maps')
-    layers = tile_layers(root) if os.path.isdir(folder) else {}
+    tiles = tile_entries(root) if os.path.isdir(folder) else {}
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not name.endswith('.levels'):
             continue
@@ -680,7 +690,7 @@ def check_maps(root):
             out.append(f'{name}: no map beside it')
             continue
         try:
-            diff, bad = check_map(map_path, os.path.join(folder, name), layers)
+            diff, bad = check_map(map_path, os.path.join(folder, name), tiles)
         except LevelsError as e:
             out.append(f'{name}: {e}')
             continue
@@ -721,7 +731,7 @@ if __name__ == '__main__':
     assert sand[(4, 9)] == 'scarp_shade_sand' and sand[(11, 4)] == 'scarp_shade_e_sand'
     path = place(isle, skin=earth, ground=[['path'] * 12 for _ in isle])
     assert (4, 9) not in path and (11, 4) not in path
-    layers = {'house': 'structure', 'hedge': 'object', 'canopy': 'ground', 'field': 'ground'}
+    layers = {'house': {'layer': 'structure'}, 'hedge': {'layer': 'object'}, 'canopy': {}, 'field': {'layer': 'ground'}}
     assert [ground_of(t, layers) for t in ('house', 'hedge', 'canopy', 'field', 'sea_rock', 'grass')] == \
         ['object', 'object', 'wood', 'grass', 'water', 'grass']
     held = [['grass'] * 12 for _ in isle]
@@ -746,6 +756,19 @@ if __name__ == '__main__':
         raise AssertionError('a level one cell wide placed')
     except LevelsError as e:
         assert 'a level one cell wide or deep' in str(e), e
+    try:                                                                    # a terrace 3 rows deep under a face:
+        place('00000 22222 22222 11111 11111 11111 00000 00000'.split(), skin=earth)   # 1 free row, refused
+        raise AssertionError('a shallow terrace placed')
+    except LevelsError as e:
+        assert 'a terrace too shallow' in str(e), e
+    assert place('00000 22222 22222 11111 11111 11111 11111 00000 00000'.split(), skin=earth)   # 4 rows: fine
+    sea = [[(x, y) == (2, 0) for x in range(12)] for y in range(10)]     # water on the diagonal of the
+    try:                                                                    # isle's corner at (3, 1): refused
+        place(isle, skin=earth, water=sea)
+        raise AssertionError('a corner in the water placed')
+    except LevelsError as e:
+        assert 'a corner of a level touching water' in str(e), e
+    assert place(isle, skin=earth, water=[[False] * 12 for _ in isle])    # dry all round: fine
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
         defs = {t['id']: t for t in tomllib.load(fh)['tile']}
