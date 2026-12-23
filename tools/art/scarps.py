@@ -8,7 +8,7 @@ the face goes on down a second row. The light falls from the top left on the lev
 face is in shade.
 
 The pieces are named scarp_<skin>_<piece>, in three skins: `earth`, a bank of soil under the
-grass, streaked and rooted, a stone bedded in it here and there, for meadows and hills; `rock`,
+grass, in clods with a ledge, rooted, a stone bedded in it here and there, for meadows and hills; `rock`,
 a cliff in broad ledges running from cell to cell, for headlands and sea cliffs; `stone`, a dressed wall
 with no turf, for a paved level (a square). Stone has only the face.
 
@@ -224,15 +224,13 @@ def edge(skin, piece, seed=0, with_pebbles=True):
     level's grass (transparent)."""
     g = grid(16, 16)
     SKIN[0] = skin
-    ins = INSET if piece in INSET_PIECES else 0
+    ins = INSET if piece in INSET_PIECES or piece in ('in_nw', 'in_ne') else 0   # the side stands in
     corner = piece in ('nw', 'ne')
     side_ = 'w' if piece in ('w', 'nw', 'in_nw', 'in_sw') else 'e'
-    prof = {'n': (*band(seed + 50, quiet=ROUND_N + 3 if corner else 0), [0] * 16)}
+    prof = {'n': (*band(seed + 50), [0] * 16)}
     for i, s_ in enumerate('we'):
         st = wall(seed + 60 + i) if not ins else [2] * 16             # standing in: 2 px of wall,
-        if corner and s_ == side_:                                    # so it all stays within 8
-            st = [0 if t <= ROUND_N + 3 else v for t, v in enumerate(st)]
-        prof[s_] = (*band(seed + 52 + i, st, ROUND_N + 3 if corner and s_ == side_ else 0, 3 if not ins else 2.2), st)
+        prof[s_] = (*band(seed + 52 + i, st, 0, 3 if not ins else 2.2), st)   # so it stays within 8
 
     def at(side, d, t):
         return ('px', clump_px(side, d, t, *prof[side], x, y))
@@ -241,6 +239,10 @@ def edge(skin, piece, seed=0, with_pebbles=True):
         for x in range(16):
             cx = (x if piece in ('w', 'nw', 'in_nw', 'in_sw') else 15 - x) - ins   # as if on the west side
             if cx < 0:
+                if piece in ('in_nw', 'in_ne'):                       # the north edge beside it runs on
+                    k = edge_px('n', y, END, x, y)
+                    if k:
+                        g[y][x] = k
                 continue                                              # the lower ground, by the engine
             hit = None
             if piece in ('n', 'nw', 'ne'):
@@ -249,11 +251,13 @@ def edge(skin, piece, seed=0, with_pebbles=True):
                 if hit is None or cx < y:
                     hit = at(side_, cx, y)
             if piece in ('nw', 'ne') and cx <= ROUND_N and y <= ROUND_N:  # the corner, one big clump
-                c, rr = ROUND_N + 1, ROUND_N + 0.5                    # rounded off by ROUND_N
+                c, rr = ROUND_N + 1, ROUND_N                          # rounded off by ROUND_N
                 r = math.hypot(c - cx - 0.5, c - y - 0.5)
                 a = math.atan2(c - y - 0.5, c - cx - 0.5) / (math.pi / 2)   # 0 side .. 1 north
-                if r > rr:                                            # outside: the lower ground,
-                    if a > 0.4 and r <= rr + 1:                       # in the clumps' shade on the north
+                if r > rr:                                            # outside: the side's wall turning
+                    if a < 0.5 and r <= rr + 2:                       # with it, fading out to the north;
+                        g[y][x] = stone_side(side_, 1 if r - rr < 1 else 0, 0, skin, 2)
+                    elif r <= rr + 1:                                 # the lower ground in the clumps' shade
                         g[y][x] = 'I'
                     continue
                 d = int(rr - r)
@@ -274,12 +278,13 @@ def edge(skin, piece, seed=0, with_pebbles=True):
                 a = math.atan2(y + 0.5, cx + 0.5) / (math.pi / 2)     # 0 along the north .. 1 down the side
                 if r < ROUND + 3:
                     hit = ('n' if a < 0.5 else side_, round(r) - 1, ROUND - 1)
+                    if (a >= 0.5 or cx <= 1) and round(r) - 1 < ROUND - 1:   # the side's wall, down to the corner
+                        hit = ('px', stone_side(side_, min(cx, 1), 0, skin, 2))
             if piece in ('in_sw', 'in_se'):                           # the side starts under a face's grass
-                start = TOP + (0, 0, 1, 2, 3)[min(max(cx, 0), 4)]
-                if y >= start:
-                    hit = at(side_, cx, y)
-                elif y == start - 1 and cx < 3:
-                    hit = (side_, 1, 1)
+                if y >= TOP:                                          # its wall from under the face's
+                    hit = at(side_, cx, y)                            # grass, the outline turning with
+                elif y == TOP - 1 and cx <= prof[side_][0][TOP]:      # the grass's line
+                    hit = ('px', 'K')
             if hit is None:
                 continue
             if hit[0] == 'px':
@@ -438,41 +443,66 @@ def bulge(x, seed, amp):
     return amp * (speck(seed, 3, 101) * 2 - 1) * math.sin(math.pi * x / 15)
 
 
-def bank(g, seed, x0, x1, top, low):
-    """Earth: a bank of soil under the level's grass, in shade (the light falls on the level's
-    top, not on the face): a dark line under the grass, then the soil swelling out lit on its
-    upper part, darker down to the foot; streaks washed down it, roots hanging under the grass,
-    a stone or two bedded in it; at the bottom, the foot in the dark."""
-    streaks = [(2 + int(speck(i, seed, 102) * 11), 3 + int(speck(i, seed, 103) * 5), speck(i, seed, 104))
-               for i in range(2 + int(speck(seed, 0, 105) * 2))]
+# How each skin's face takes the light: (its ramp from dark to lit, a ledge's lip, the dark of
+# an overhang, the line under the grass's lip, the foot).
+STRATA = {'rock': ('1234', '43', '1K', '12', 'K1'),
+          'earth': ('uUzX', 'Xz', 'uK', 'uU', 'uU')}
+
+
+def ledges(seed, low):
+    """A face's ledges across a cell: each a row it stands at on the cell's sides, the same in
+    every frame so a ledge runs on from cell to cell, wandering up and down 1 to 2 rows between
+    them by its own amount, a different one in each frame."""
+    rows = (5, 11) if not low else (3, 9)
+    return [(r, (speck(i, seed, 140) * 2 - 1) * 2.2, (speck(i, seed, 141) * 2 - 1) * 1.2) for i, r in enumerate(rows)]
+
+
+def strata(g, seed, x0, x1, top, low, skin):
+    """A face in shade, in broad steps: ledges run across it from cell to cell, each lit on its
+    lip and darker down to the next, the light falling on them unevenly (the way the title's
+    rocks take it); under a lip, in places, the dark of its overhang. Nothing repeats at a fixed
+    step. Under the grass's lip a broken dark line; at the foot, the dark. Returns the ledges'
+    rows at each x."""
+    ramp, lip, over, under, foot = STRATA[skin]
+    tex = PNoise(16, 4, 500 + seed)
+    rim = PNoise(16, 4, 499)                                          # the same in every frame
+    ls = ledges(seed, low) if skin == 'rock' else ledges(seed, low)[1:]   # soil: one ledge, low down
+    grain = (PNoise(16, 2, 600 + seed), PNoise(16, 2, 599)) if skin == 'earth' else None
+    rows = {}
     for x in range(x0, x1 + 1):
         t = top(x)
-        lit_to = t + (0 if low else 3) + round(bulge(x, seed, 1.4))
+        w = math.sin(math.pi * x / 15)
+        n = (tex(x, 0) * w + rim(x, 0) * (1 - w))                     # how far this column stands out
+        ys = rows[x] = [round(r + a1 * math.sin(math.pi * x / 15) + a2 * math.sin(2 * math.pi * x / 15))
+                        for r, a1, a2 in ls]
         for y in range(t, FOOT):
             if g[y][x] != '.':
                 continue
-            r = y - t
-            if not low and r == 0:
-                k = 'u'                                               # under the grass's lip
-            elif y < lit_to:
-                k = 'X' if r == 1 and speck(x, y, seed + 106) > 0.6 else 'z'
+            above = [yy for yy in ys if yy <= y]
+            d = y - above[-1] if above else y - t + 3                 # rows under the lip above
+            v = 0.4 - d * 0.1 + (n - 0.5) * 0.55 + ((tex(x, y) * w + rim(x, y) * (1 - w)) - 0.5) * 0.15
+            if grain:                                                 # soil: clods, not lines
+                v = 0.3 - min(d, 6) * 0.07 + (n - 0.5) * 0.3 + \
+                    (grain[0](x, y) * w + grain[1](x, y) * (1 - w) - 0.5) * 0.7
+            k = ramp_pick(v, x, y, (-0.3, 0.02, 0.34), ramp, 0.02)
+            if d == 0 and above and (not grain or speck(x, y, seed + 147) > 0.4):
+                k = lip[0] if speck(x, y, seed + 143) > 0.25 else lip[1]   # the ledge's lip, lit
+            elif y + 1 in ys and speck(x, y, seed + 144) > 0.45:
+                k = over[0] if speck(x, y, seed + 145) > 0.3 else over[1]  # the overhang's dark, in places
+            if not low and y == t:
+                k = under[0] if speck(x, y, seed + 131) > 0.35 else under[1]   # under the grass's lip
             elif y >= FOOT - 2:
-                k = 'u' if bayer(x, y) < (0.5 if y == FOOT - 2 else 0.85) else 'U'
-            else:
-                k = 'z' if y == lit_to and bayer(x, y) < 0.5 else 'U'
+                k = DARKER.get(k, k) if y == FOOT - 1 or bayer(x, y) < 0.5 else k
             g[y][x] = k
         if g[FOOT][x] == '.':
-            g[FOOT][x] = 'u' if speck(x, FOOT, seed + 107) > 0.3 else 'K'
-    for sx, n, ph in streaks:                                         # washed down: dark, lit on its left
-        if not x0 < sx < x1:
-            continue
-        y = top(sx) + (2 if not low else int(ph * 6))
-        for i in range(n):
-            if y + i >= FOOT - 1 or g[y + i][sx] in 'ijIJK':
-                break
-            g[y + i][sx] = 'u'
-            if g[y + i][sx - 1] in 'U':
-                g[y + i][sx - 1] = 'z'
+            g[FOOT][x] = foot[0] if speck(x, FOOT, seed + 126) > 0.7 else foot[1]
+    return rows
+
+
+def bank(g, seed, x0, x1, top, low):
+    """Earth: a bank of soil in ledges (see strata()), roots hanging under the grass, a stone
+    bedded in it here and there."""
+    strata(g, seed, x0, x1, top, low, 'earth')
     if not low:                                                       # roots under the grass
         for i in range(2):
             rx = x0 + 2 + int(speck(i, seed, 108) * max(1, x1 - x0 - 4))
@@ -480,8 +510,8 @@ def bank(g, seed, x0, x1, top, low):
             for j in range(2 + int(speck(i, seed, 109) * 3)):
                 xx = rx + (j // 2 if speck(i, seed, 110) > 0.5 else -(j // 2))
                 if x0 <= xx <= x1 and y + j < FOOT - 2 and g[y + j][xx] not in 'ijIJK':
-                    g[y + j][xx] = 'X' if j == 0 else 'z'
-    for i in range(1 + int(speck(seed, 1, 111) > 0.5)):               # a stone bedded in the soil
+                    g[y + j][xx] = 'u' if j == 0 else 'U'
+    for i in range(int(speck(seed, 1, 111) > 0.4)):                   # a stone bedded in the soil
         px = x0 + 2 + int(speck(i, seed, 112) * max(1, x1 - x0 - 5))
         py = top(px) + 4 + int(speck(i, seed, 113) * 4) if not low else 3 + int(speck(i, seed, 113) * 8)
         shape = PEBBLES[int(speck(i, seed, 114) * 2)]
@@ -490,59 +520,18 @@ def bank(g, seed, x0, x1, top, low):
                 g[py + dy][px + dx] = k if k != 'i' else 'u'
 
 
-def ledges(seed, low):
-    """The rock's ledges across a cell: each a row it stands at on the cell's sides, the same in
-    every frame so a ledge runs on from cell to cell, wandering up and down 1 to 2 rows between
-    them by its own amount, a different one in each frame."""
-    rows = (5, 11) if not low else (3, 9)
-    return [(r, (speck(i, seed, 140) * 2 - 1) * 2.2, (speck(i, seed, 141) * 2 - 1) * 1.2) for i, r in enumerate(rows)]
-
-
 def cliff(g, seed, x0, x1, top, low):
-    """Rock: a cliff in shade, in broad steps. Ledges run across it from cell to cell, each lit
-    on its lip and darker down to the next, the light falling on them unevenly (the way the
-    title's rocks take it); under a lip, in places, the dark of its overhang. A crack runs down
-    part of the way, its right edge catching the light; a chip stands out of the face here and
-    there with its shadow under it. Under the grass's lip a broken dark line; at the foot, the
-    dark rock."""
-    tex = PNoise(16, 4, 500 + seed)
-    rim = PNoise(16, 4, 499)                                          # the same in every frame
-    ls = ledges(seed, low)
-
-    def ledge_y(x, l):
-        r, a1, a2 = l
-        return r + a1 * math.sin(math.pi * x / 15) + a2 * math.sin(2 * math.pi * x / 15)
-
+    """Rock: a cliff in ledges (see strata()). A crack runs down part of the way, its right edge
+    catching the light; a chip stands out of the face here and there with its shadow under it."""
+    rows = strata(g, seed, x0, x1, top, low, 'rock')
     cx = 3 + int(speck(seed, 10, 142) * 10) if speck(seed, 11, 142) > 0.35 else None   # a crack
-    for x in range(x0, x1 + 1):
-        t = top(x)
-        w = math.sin(math.pi * x / 15)
-        n = (tex(x, 0) * w + rim(x, 0) * (1 - w))                     # how far this column stands out
-        ys = [round(ledge_y(x, l)) for l in ls]
-        for y in range(t, FOOT):
-            if g[y][x] != '.':
-                continue
-            above = [yy for yy in ys if yy <= y]
-            d = y - above[-1] if above else y - t + 3                 # rows under the lip above
-            v = 0.4 - d * 0.1 + (n - 0.5) * 0.55 + ((tex(x, y) * w + rim(x, y) * (1 - w)) - 0.5) * 0.15
-            k = ramp_pick(v, x, y, (-0.3, 0.02, 0.34), '1234', 0.02)
-            if d == 0 and above:
-                k = '4' if speck(x, y, seed + 143) > 0.25 else '3'    # the ledge's lip, lit
-            elif y + 1 in ys and speck(x, y, seed + 144) > 0.45:
-                k = '1' if speck(x, y, seed + 145) > 0.3 else 'K'     # the overhang's dark, in places
-            if cx is not None and ys[0] < y < ys[1]:
-                c = cx + int(speck(y // 2, seed, 146) * 2.4) - 1              # it wanders
-                if x == c:
-                    k = 'K' if y < ys[1] - 1 else '1'
-                elif x == c + 1:
-                    k = LIGHTER.get(k, k)
-            if not low and y == t:
-                k = '1' if speck(x, y, seed + 131) > 0.35 else '2'     # under the grass's lip
-            elif y >= FOOT - 2:
-                k = DARKER.get(k, k) if y == FOOT - 1 or bayer(x, y) < 0.5 else k
-            g[y][x] = k
-        if g[FOOT][x] == '.':
-            g[FOOT][x] = 'K' if speck(x, FOOT, seed + 126) > 0.7 else '1'
+    if cx is not None and x0 <= cx < x1:
+        ys = rows[cx]
+        for y in range(ys[0] + 1, ys[1]):
+            c = cx + int(speck(y // 2, seed, 146) * 2.4) - 1                  # it wanders
+            if x0 <= c < x1 and g[y][c] in '1234':
+                g[y][c] = 'K' if y < ys[1] - 1 else '1'
+                g[y][c + 1] = LIGHTER.get(g[y][c + 1], g[y][c + 1])
     for j in range(int(speck(seed, 9, 132) > 0.4)):                    # a chip standing out of the face
         px = x0 + 3 + int(speck(j, seed, 133) * max(1, x1 - x0 - 6))
         py = top(px) + 3 + int(speck(j, seed, 134) * 7) if not low else 2 + int(speck(j, seed, 134) * 9)
@@ -564,35 +553,47 @@ def coping(g, x0, x1, seed):
 
 
 def face_end(skin, side, seed=0, low=False):
-    """The face's west (east) end, under a south corner: the side's rim comes down from the
-    level above through the grass hanging over the face, and the stones run on to the side,
-    the outer corners rounded at the top (ROUND + 1) and at the foot (ROUND), so the stones
-    turn the corner. On grass and rock the end stands in by INSET like the side above it: the
-    columns past it stay empty for the ground of the cell beside it (the tile's `ground`)."""
-    ins = INSET if skin != 'stone' else 0
+    """The face's west (east) end, under a south corner. On grass and rock the side's wall comes
+    straight down from the level above, through the grass hanging over the face and on down to
+    the foot, the face's stones running into it: the wall and its outline turn the corner
+    without a break. The end stands in by INSET like the side above it, the columns past it
+    left empty for the ground of the cell beside it (the tile's `ground`). Stone: the stones run
+    on to the cell's side, the corners rounded."""
+    if skin == 'stone':
+        return stone_end(side, seed)
+    ins = INSET
     g = face(skin, seed, *((ins, 15) if side == 'w' else (0, 15 - ins)), low=low)
     h = (lambda x: 0) if low else hang(seed)
     for y in range(16):
-        for d in range(4):
+        for d in range(3):
             x = d + ins if side == 'w' else 15 - d - ins
-            if skin != 'stone' and y < h(x):                          # the side, down to the stone
-                k = edge_px(side, d, 1, x, y)
-                if k:
-                    g[y][x] = k
-            elif d == 0 and y < FOOT and g[y][x] in 'Kmu1':           # no joint at the end: the stone
-                g[y][x] = g[y][x + 1 if side == 'w' else x - 1]       # runs on to the side
-    top = min(h(ins if side == 'w' else 15 - ins), TOP) if skin != 'stone' else TOP
-    for (cy, rr, up) in ((top + ROUND + 1, ROUND + 1, True), (15 - ROUND, ROUND, False))[1 if low else 0:]:
+            if d < 2:                                                 # the wall, top to foot
+                k = stone_side(side, d, y / 15, skin, 2)
+                g[y][x] = DARKER.get(k, k) if y >= FOOT - 1 else k
+            elif y < h(x) - 1:                                        # its outline, down to the grass's
+                g[y][x] = 'K'
+    return g
+
+
+def stone_end(side, seed=0):
+    """The stone skin's face end: the dressed stones run on to the side, the corners rounded at
+    the top (ROUND + 1) and at the foot (ROUND), so the stones turn the corner."""
+    g = face('stone', seed)
+    for y in range(FOOT):
+        x = 0 if side == 'w' else 15
+        if g[y][x] in 'Kmu1':                                         # no joint at the end
+            g[y][x] = g[y][x + 1 if side == 'w' else x - 1]
+    for (cy, rr, up) in ((TOP + ROUND + 1, ROUND + 1, True), (15 - ROUND, ROUND, False)):
         for y in range(16):
             for d in range(rr):
-                x = d + ins if side == 'w' else 15 - d - ins
-                if (up and y < top) or (up and y >= cy) or (not up and y <= cy):
+                x = d if side == 'w' else 15 - d
+                if (up and y < TOP) or (up and y >= cy) or (not up and y <= cy):
                     continue
                 dist = math.hypot(rr - d - 0.5, (cy - y - 0.5) if up else (y - cy - 0.5))
                 if dist > rr:
                     g[y][x] = '.'
-                elif dist > rr - 1 and g[y][x] not in '.ijIJ':
-                    g[y][x] = STONES[skin][1] if not up else STONES[skin][3] if side == 'w' else STONES[skin][1]
+                elif dist > rr - 1 and g[y][x] != '.':
+                    g[y][x] = STONES['stone'][1] if not up else STONES['stone'][3] if side == 'w' else STONES['stone'][1]
     return g
 
 
