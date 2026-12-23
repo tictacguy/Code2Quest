@@ -310,7 +310,7 @@ QUARTERS = {'all': ((0, 0), (1, 0), (0, 1), (1, 1)), 'top': ((0, 0), (1, 0)), 'l
             'right': ((1, 0), (1, 1)), 'tl': ((0, 0),), 'tr': ((1, 0),), 'bl': ((0, 1),), 'br': ((1, 1),)}
 
 
-def footprint(g, stone=None, ground=None):
+def footprint(g, stone=None, ground=None, pieces=None):
     """{(qx, qy): {levels}}: the quarters of cell (2x2 a cell) that the pieces of each level
     cover. A piece belongs to the level it drops from: a face the whole cell under the drop, and
     the cell under that too where place() gives it a second row (a drop of two or more, not
@@ -324,7 +324,10 @@ def footprint(g, stone=None, ground=None):
     cell is not taken by another piece or shade and its ground is grass, sand or not known.
     stone(x, y) says where the skin is stone; ground, rows like place()'s (ground_of()), what
     is under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
-    known), not known everywhere if left out. Rule (ii) of REVIEW-2's gate v7-k."""
+    known), not known everywhere if left out. With pieces a list, each piece goes in it too as
+    (x, y, level, part): 'face' for a face, its second row and the shade under it, 'top' for a
+    north edge, 'left' and 'right' for the sides and the shade east of a side, 'tl' and 'tr' for
+    the inner corners. Rule (ii) of REVIEW-2's gate v7-k."""
     H, W = len(g), len(g[0])
     stone = stone or (lambda x, y: False)
 
@@ -336,8 +339,10 @@ def footprint(g, stone=None, ground=None):
 
     F, taken, east = {}, set(), []              # taken: the cells place() fills; east: sides with a shade
 
-    def put(x, y, lv, part):
+    def put(x, y, lv, part, kind=None):
         if 0 <= x < W and 0 <= y < H:
+            if pieces is not None:
+                pieces.append((x, y, lv, kind or part))
             for i, j in QUARTERS[part]:
                 F.setdefault((2 * x + i, 2 * y + j), set()).add(lv)
 
@@ -353,18 +358,18 @@ def footprint(g, stone=None, ground=None):
             if face(x, y):
                 a = h(x, y - 1)
                 tall = a - c >= 2
-                put(x, y, a, 'all')
+                put(x, y, a, 'all', 'face')
                 taken.add((x, y))
                 two = tall and not stone(x, y - 1) and y + 1 < H and h(x, y + 1) == c and not edge(x, y + 1)
                 foot = y + 1 if two else y
                 if foot != y:
-                    put(x, foot, a, 'all')
+                    put(x, foot, a, 'all', 'face')
                     taken.add((x, foot))
                 fy = foot + 1                                         # the shade, as place() casts it
                 if fy < H and not face(x, fy) and not edge(x, fy):
                     under = ground[fy][x] if ground else None
                     if under in (None, 'grass', 'sand', 'water'):
-                        put(x, fy, a, 'all' if under == 'water' else 'top')
+                        put(x, fy, a, 'all' if under == 'water' else 'top', 'face')
                         taken.add((x, fy))
                 continue
             if c == 0 or stone(x, y):                                 # a paved level has no edge
@@ -408,6 +413,41 @@ def contacts(g, stone=None, ground=None):
     return sorted(bad, key=lambda c: (c[1], c[0]))
 
 
+TERRACE = 2      # a terrace needs 2 free cells between two faces
+
+
+def shallow_terraces(g, stone=None, ground=None):
+    """Terraces too shallow: a run of cells of one level L, in a column or a row, with a higher
+    level at one end and a lower one at the other (not a ridge or a ditch, not a run that
+    reaches the map's edge), with fewer than TERRACE cells free. A cell is free where no piece
+    of footprint() narrows it that way: in a column a face, its second row, the shade under it
+    or a north edge; in a row a west or east side or the shade east of a side; an inner corner
+    both ways. The higher level can be on any side. [(x, y)] of each cell of those runs,
+    sorted by row; rule (iii) of REVIEW-2's gate v7-l."""
+    H, W = len(g), len(g[0])
+    pieces = []
+    footprint(g, stone, ground, pieces)
+    rows = {(x, y) for x, y, _, part in pieces if part in ('face', 'top', 'tl', 'tr')}
+    cols = {(x, y) for x, y, _, part in pieces if part in ('left', 'right', 'tl', 'tr')}
+    bad = set()
+    for vertical in (True, False):
+        for a in range(W if vertical else H):
+            line = [(a, b) if vertical else (b, a) for b in range(H if vertical else W)]
+            v = [g[y][x] for x, y in line]
+            b = 0
+            while b < len(line):
+                b0 = b
+                while b < len(line) and v[b] == v[b0]:
+                    b += 1
+                if b0 == 0 or b == len(line) or not (v[b0 - 1] > v[b0] > v[b] or v[b0 - 1] < v[b0] < v[b]):
+                    continue
+                cells = line[b0:b]
+                covered = rows if vertical else cols
+                if sum(1 for p in cells if p not in covered) < TERRACE:
+                    bad.update(cells)
+    return sorted(bad, key=lambda c: (c[1], c[0]))
+
+
 def checkers(g):
     """Checkerboards: a corner where the four cells around it have their two diagonals at one
     height each, and the two heights differ (a 1 and a 0 too). [((x, y), a, b)], with (x, y)
@@ -428,12 +468,14 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
       6. a paved (stone) level that drops to the north, the east or the west: it has only its
          wall, on the south;
       7. stairs_l with no stairs_r east of it (or the other way round), stairs not on a face;
-      8. a straight edge longer than 6 cells.
+      8. a straight edge longer than 6 cells;
+      9. a terrace with fewer than 2 free cells between two faces (see shallow_terraces()).
     A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
     Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
     and 3 skips a paved cell. 2-5 look at the heights (4 also at the ground under a face's
     shade, rows like place()'s, None where not known; not known everywhere if left out) and
-    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same."""
+    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same. 9 looks at
+    the heights and at the same pieces as 4 (gate v7-l)."""
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     skin = skin or (lambda x, y: 'earth')
@@ -475,6 +517,8 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None):
         out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
     for (x, y), n, way in straights(hts, natural):
         out.append((x, y, f'a straight edge of {n} cells along a {way}'))
+    for x, y in shallow_terraces(hts, lambda x, y: skin(x, y) == 'stone', ground):
+        out.append((x, y, f'a terrace with fewer than {TERRACE} free cells between two faces'))
     return out
 
 
@@ -785,4 +829,17 @@ if __name__ == '__main__':
     assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
     two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
     assert [(c, n) for c, n, _ in stair_runs(grid(' '.join(two)), flat)] == [((3, 1), 5)]   # two cells on a diagonal
+    shallow = lambda s: shallow_terraces(grid(s))                          # terraces, as in gate v7-l:
+    assert shallow('00000 22222 22222 11111 11111 11111 00000 00000') == rows(
+        [(x, y) for x in range(5) for y in (3, 4, 5)])                     # 3 rows under a face: face, shade, 1 free
+    assert shallow('00000 22222 22222 11111 11111 11111 11111 00000 00000') == []   # 4 rows: 2 free, fine
+    assert shallow('0000000 0000000 0111110 0111110 0222220 0222220 0222220 0000000') == rows(
+        [(x, y) for x in range(1, 6) for y in (2, 3)])                     # higher to the south: north edge, 1 free
+    assert shallow('000000000 022211100 022211100 022211100 000000000') == [(4, 2), (5, 2), (6, 2), (4, 3), (5, 3), (6, 3)]
+    assert shallow('0000000000 0222111100 0222111100 0222111100 0000000000') == []   # in a row: 4 cells, fine
+    assert shallow('0000000 0122210 0122210 0122210 0000000') == rows(
+        [(x, y) for x in (1, 5) for y in (1, 2, 3)])                       # the 2 is a ridge, its slopes are terraces
+    assert shallow('0000 0110 0110 0000') == []                            # a block is a ridge: no terrace
+    assert 'a terrace with fewer than 2 free cells between two faces' in rules(
+        ['00000', '22222', '22222', '11111', '11111', '11111', '00000', '00000'])
     print('levels: the rules hold on the test islands')
