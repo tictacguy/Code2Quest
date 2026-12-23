@@ -15,7 +15,7 @@ grid = '''
 #bb.bb.#.Zdef#
 #c123c.#.c.rN#
 #.789.......M#
-#P.........QP#
+#P..........P#
 ##############
 '''
 
@@ -26,7 +26,6 @@ grid = '''
 "d" = "stair_down_w_s"
 "e" = "stair_down_m_s"
 "f" = "stair_down_e_s"
-"Q" = "dresser_tall"
 "N" = "table_long_n"
 "M" = "table_long_s"
 "r" = "chair_side_r"
