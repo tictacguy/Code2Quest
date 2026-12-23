@@ -1005,6 +1005,44 @@ impl Content {
                     ));
                 }
             }
+            if let Some(f) = &t.forest {
+                if t.layer != Layer::Ground {
+                    err(format!(
+                        "tile {}: a forest is only for ground (layer = \"ground\")",
+                        t.id
+                    ));
+                }
+                if f.trees.is_empty() {
+                    err(format!("tile {}: a forest needs trees", t.id));
+                }
+                let bushes = f.low.iter().flat_map(|l| &l.bushes);
+                for tree in f.trees.iter().chain(bushes).filter(|s| !sprite(s)) {
+                    err(format!("tile {}: no tree sprite {tree}", t.id));
+                }
+                if let Some(l) = &f.low {
+                    let known = |id: &String| self.tile_index.contains_key(id);
+                    for id in l.ways.iter().chain(&l.hide).filter(|id| !known(id)) {
+                        err(format!("tile {}: low bushes name no tile {id}", t.id));
+                    }
+                    if let Some(b) = &l.behind {
+                        for s in b.skip.iter().filter(|s| !l.bushes.contains(s)) {
+                            err(format!(
+                                "tile {}: behind skips {s}, not one of the bushes",
+                                t.id
+                            ));
+                        }
+                        if l.bushes.iter().filter(|s| !b.skip.contains(s)).count() < 2 {
+                            err(format!(
+                                "tile {}: a bush behind needs two bushes to pick from",
+                                t.id
+                            ));
+                        }
+                    }
+                }
+                if f.north_edge.is_some_and(|(lo, hi)| lo > hi) {
+                    err(format!("tile {}: north_edge goes lowest first", t.id));
+                }
+            }
             for (d, chance) in &t.decals {
                 if !sprite(d) {
                     err(format!("tile {}: no decal sprite {d}", t.id));
@@ -1641,12 +1679,34 @@ impl Content {
 
     /// The widest and the tallest sprite any object tile can show, its alternatives included.
     fn largest_object(&self, art: &Art) -> (usize, usize) {
-        self.tiles
+        let objects = self
+            .tiles
             .iter()
             .filter(|t| t.layer == Layer::Object)
             .flat_map(|t| std::iter::once(&t.sprite).chain(&t.alt))
             .filter_map(|name| art.sprite(name))
-            .fold((0, 0), |(w, h), sp| (w.max(sp.width), h.max(sp.height)))
+            .map(|sp| (sp.width, sp.height));
+        // A wood's trees reach as far as they can stray: twice that across, as a tree can
+        // stand off its cell's middle either way.
+        let trees = self
+            .tiles
+            .iter()
+            .filter_map(|t| t.forest.as_ref())
+            .flat_map(|f| {
+                let across = 2 * (f.shift.unsigned_abs() + f.jitter.0.unsigned_abs()) as usize;
+                let down = f
+                    .jitter
+                    .1
+                    .max(f.north_edge.map_or(0, |e| e.1))
+                    .unsigned_abs() as usize;
+                f.trees
+                    .iter()
+                    .filter_map(|name| art.sprite(name))
+                    .map(move |sp| (sp.width + across, sp.height + down))
+            });
+        objects
+            .chain(trees)
+            .fold((0, 0), |(w, h), (sw, sh)| (w.max(sw), h.max(sh)))
     }
 
     /// Appearance choices that would change nothing on a class's hero sprite: none of the

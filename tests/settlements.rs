@@ -42,7 +42,6 @@ type Excused = [(&'static str, &'static str, (i32, i32), Rule, &'static str)];
 
 const SQUARE: &str = "square furniture, with three free cells or more all round";
 const SCARP_BESIDE: &str = "an escarpment's corner beside the path; it does not cover it";
-const HEDGE_BESIDE: &str = "the hedge runs along the escarpment's top, beside the path";
 
 const EXCUSED: &Excused = &[
     (
@@ -103,20 +102,6 @@ const EXCUSED: &Excused = &[
     ),
     (
         "saltmere",
-        "scarp_rock_sw_mid",
-        (44, 25),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (44, 26),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
         "scarp_rock_sw_low",
         (47, 30),
         Rule::StandsOnAWay,
@@ -142,34 +127,6 @@ const EXCUSED: &Excused = &[
         (65, 21),
         Rule::StandsOnAWay,
         SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_swvvd_mid",
-        (57, 26),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw2hh_mid_a",
-        (52, 30),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw2hh_low_a",
-        (52, 31),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "hedge",
-        (58, 23),
-        Rule::StandsOnAWay,
-        HEDGE_BESIDE,
     ),
     (
         "saltmere",
