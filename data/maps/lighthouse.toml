@@ -15,8 +15,8 @@ K#######K
 ####A####
 ##RR&.C##
 #<......#
-#....hTh#
-##P._.x##
+#....rTl#
+##Px_..##
 K###Z###K
 '''
 
@@ -33,7 +33,8 @@ K###Z###K
 "R" = "bookshelf"
 "T" = "table_set"
 "_" = "rug"
-"h" = "chair"
+"l" = "chair_side_l"
+"r" = "chair_side_r"
 "x" = "barrel"
 
 [[warps]]
