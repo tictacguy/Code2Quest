@@ -2721,7 +2721,7 @@ encounter = 0.6
 glyph = "-"
 color = "stone-4"
 layer = "object"
-shadow = false
+shadow = true
 
 [[tile]]
 id = "nest_eggs"

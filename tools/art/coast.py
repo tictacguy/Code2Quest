@@ -9,8 +9,8 @@ coast. Light from the top left, the palette of the rest of the ground art.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
   sea_rock, sea_rock_b   a rock standing in the sea, foam washing round it, two shapes;
                f0..f2 move the foam (object over water, blocks).
-  driftwood    a crooked branch the sea brought in, flat on the sand, bleached grey-brown, weed on
-               it; long and thin (v0) or short and thick (v1), picked by place (object, walkable).
+  driftwood    a length of branch the sea brought in, bleached brown and round like the logs by the
+               wreck; v0 plain, v1 with a thin twig, picked by place (object, walkable).
   nest_eggs, nest_gull   a gull's nest of dry grass and twigs in a hollow of the sand, with
                three speckled eggs, or with the gull sitting on it (object, blocks).
   kite         the children's kite lying on the sand, red and orange, its tail curling away
@@ -363,26 +363,26 @@ def surf(v):
 DRIFTWOOD = {
     0: [
         "................", "................", "................", "................",
-        "................", "................", "................", ".............4..",
-        "............3...", ".........44444x.", ".......443zzz3z.", "444444433zuzzuz.",
-        "..3zzzx3z.......", ".zzzuzzu........", "................", "................",
+        "................", "................", "................", "..........XXXXn.",
+        ".......XXXnnnUZ.", "..XXXXXUnUUuuun.", ".nnnnnUUuuu.....", ".uuuuuuu........",
+        "................", "................", "................", "................",
     ],
     1: [
         "................", "................", "................", "................",
-        "................", "................", "................", "................",
-        "...4............", "....3...44444444", ".x444444333333..", ".z3333x33zzzx33.",
-        ".zzzzz33zzuzzuz.", ".zzzuzzu........", "................", "................",
+        "................", "................", "................", "............n...",
+        "...........U....", ".....XXXXXU.....", ".nXXnnnnnUnXXX..", ".ZnUUUUUUUUUnnu.",
+        ".nuuuuuuuuuuuu..", "................", "................", "................",
     ],
 }
 
 
 def driftwood(v):
-    """16x16, drawn by hand: a length of branch the sea brought in, lying flat across most of the
-    cell, bleached grey-brown by the salt: silver along its top (4), grey wood with pale flecks
-    of grain (3 x), a long crack along the grain and a brown underside (z), darker where it
-    lies on the ground (u), no ink round it. It keeps its thickness to the ends, which differ:
-    one splintered, the other cut off with a short stub of a branch leaning away. v 0 three
-    rows thick, bent where it once forked; v 1 four rows thick, a step where it bends."""
+    """16x16, drawn by hand after the logs round the wreck on the same beach: a length of branch
+    the sea brought in, lying across most of the cell, bleached brown, shaded round like a log
+    (pale on top, X n U, down to a dark underside u that runs the whole length of its foot),
+    its top and bottom edges not parallel but gently waving, no ink round it. One end is cut,
+    its rings showing pale (Z), the other broken off in splinters. v 1 keeps a thin side twig,
+    leaning, near one end. The engine's soft shadow lies under it (`shadow` on the tile)."""
     return [list(r) for r in DRIFTWOOD[v]]
 
 
