@@ -4822,6 +4822,7 @@ glyph = "+"
 color = "oak"
 tall = true
 layer = "object"
+ground = "water"
 shadow = false
 
 [[tile]]
@@ -4833,6 +4834,7 @@ glyph = "="
 color = "oak"
 tall = true
 layer = "object"
+ground = "water"
 shadow = false
 
 # Drawn whole and stood on its landing, `block` on the rest of its foot, like the buildings.
