@@ -6,39 +6,18 @@ the VITA rune), a towel rack and the Lantern Stone in its niche.
 Base palette, tinted outlines (m), as the rest of the interiors. Standard library only."""
 from common import grid, sprite_text
 from shapes import Canvas
+import topdown
 
 TOWN = 'assets/sprites/tiles/town.sprite'
 E = '................'
 
 # ---------- counter ends: the counter's own rows with a capped side ----------
-COUNTER = [
-    E, E,
-    "mmmmmmmmmmmmmmmm",
-    "SSSSSSSSSSSSSSSS",
-    "nnnnnnnnnnnnnnnn",
-    "nnnSnnnnnnnnSnnn",
-    "UUUUUUUUUUUUUUUU",
-    "uuuuuuuuuuuuuuuu",
-    "UnnnnnuUUnnnnnuU",
-    "UnUUUUuUUnUUUUuU",
-    "UnUUUUuUUnUUUUuU",
-    "UnUUUUuUUnUUUUuU",
-    "UuuuuuuUUuuuuuuU",
-    "UUUUUUUUUUUUUUUU",
-    "uuuuuuuuuuuuuuuu",
-    "mmmmmmmmmmmmmmmm",
-]
+COUNTER = topdown.rows('counter')                              # the bar, seen from above at three quarters
 
 
 def counter_end(side):
-    rows = [list(r) for r in COUNTER]
-    x, inner = (0, 1) if side == 'l' else (15, 14)
-    for y in range(2, 16):
-        rows[y][x] = 'm'
-    rows[2][x] = '.'
-    for y in range(3, 15):
-        rows[y][inner] = 'S' if side == 'l' and y < 6 else ('u' if side == 'r' else rows[y][inner])
-    return [''.join(r) for r in rows]
+    """The bar's end (side l or r): its deep top and short panelled front close off (tools/art/topdown.py)."""
+    return topdown.rows('counter_' + side)
 
 
 # ---------- shelves ----------
@@ -57,13 +36,14 @@ SHELF_TOOLS = shelf(
     ["u44uu3u3uu45uu", "uunuuu3uuunuuu", "uunuu3u3uunuuu"],
     ["u4u4u3u3u5u5uu", "u4u4u3u3u5u5uu", "uu44uu33uu55uu"])
 
-CUPBOARD = [
+CUPBOARD = [                                                     # its top seen from above, then its front
     ".mmmmmmmmmmmmmm.",
-    "mnnnnnnnnnnnnnnm",
-    "mnSSSSSSSSSSSSUm",
+    "mSSSSSSSSSSSSSSm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mUUUUUUUUUUUUUum",
     "mUuuuuuuuuuuuuUm",
     "mUu5W5u5W5u5W5Um",
-    "mUuW4WuW4WuW4WUm",
     "mUu5W5u5W5u5W5Um",
     "mnnnnnnnnnnnnnUm",
     "mUuuuuuuuuuuuuUm",
@@ -74,7 +54,6 @@ CUPBOARD = [
     "mUnnnnnmmnnnnnUm",
     "mUnUUUUmmUUUUnUm",
     "mUnUUYUmmUYUUnUm",
-    "mUnUUUUmmUUUUnUm",
     "mUnUUUUmmUUUUnUm",
     "mUnUUUUmmUUUUnUm",
     "mUuuuuummuuuuuUm",
@@ -111,20 +90,22 @@ PLANT = [
     E,
 ]
 
-TABLE = [
-    E, E, E, E,
+TABLE = [                                                        # seen from above: a deep top, short legs
+    E, E,
     ".mmmmmmmmmmmmmm.",
-    "mSnnnnnnnnnnnnUm",
+    "mSSSSSSSSSSSSSUm",
     "mnnnnnnnnnnnnnUm",
-    "mnnnSnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
+    "mnnnnnnnnnnnnnUm",
     "mnnnnnnnnnnnnnum",
     "mUUUUUUUUUUUUUum",
     "muuuuuuuuuuuuuum",
     "mUummmmmmmmmmUum",
     "mUum........mUum",
-    "mUum........mUum",
     "mUum........muum",
-    "muum........muum",
+    ".mm..........mm.",
 ]
 
 
@@ -138,15 +119,15 @@ def on_table(rows, things):
     return [''.join(r) for r in t]
 
 
-TABLE_SET = on_table(TABLE, [
-    (2, 4, ['.mmm.', 'm5W5m', 'mWqWm', '.mmm.']),           # a plate with a slice of something
-    (8, 3, ['mmmm', 'mWWm', 'mnnmm', 'mnnmm', 'mmmm.']),     # a mug with a head of foam
-    (11, 5, ['YYy', 'yYy']),                                # a heel of bread
+TABLE_SET = on_table(TABLE, [                                    # its things seen from above, no ink round them
+    (2, 4, ['.WWW.', 'W555W', '.WWW.']),                    # a plate
+    (7, 6, ['ZU', 'UZ']),                                   # a heel of bread beside it
+    (10, 4, ['.UU.', 'UYYU', '.UUu']),                      # a mug of ale
 ])
 DESK = on_table(TABLE, [
-    (1, 5, ['mmmmmmm', 'mWWmWWm', 'mW5m5Wm', 'mmmmmmm']),   # an open book
-    (9, 1, ['.O.', '.L.', 'mWm', 'mWm', 'm4m']),            # a candle
-    (11, 5, ['ZZX', 'XZz']),                                # a rolled map
+    (1, 5, ['WWWmWWW', 'W5W4W5W', 'WWWmWWW']),              # an open book
+    (10, 1, ['.O.', '.L.', '.W.', 'W4W']),                  # a candle standing in its dish
+    (10, 7, ['ZZX', 'XZz']),                                # a rolled map
 ])
 
 ANVIL = [
@@ -242,24 +223,7 @@ def stairs_down():
 
 
 
-BED = [
-    "..mm........mm..",
-    ".mSnmmmmmmmmSnm.",
-    ".mnUnnnnnnnnnUm.",
-    ".mnUUUUUUUUUUum.",
-    ".mnuuuuuuuuuuum.",
-    ".mn5WWWWWWW54um.",
-    ".mn4555555544um.",
-    ".mnWWWWWWWWW5um.",
-    ".mnRooRRooRRRum.",
-    ".mnRooRRooRRrum.",
-    ".mnRRooRRooRrum.",
-    ".mnRRooRRooRrum.",
-    ".mnrrrrrrrrrrum.",
-    ".mnnnnnnnnnnnUm.",
-    ".mUUUUUUUUUUUum.",
-    "..mmmmmmmmmmmm..",
-]
+BED = topdown.rows('bed')                                      # seen from above: headboard, pillow, blanket
 
 
 def bed_asleep(breath):
@@ -402,17 +366,24 @@ def bath(part, f):
 
 def sprites():
     out = [
-        (TOWN, sprite_text('counter_l', 16, 16, [('base', counter_end('l'))],
+        (TOWN, sprite_text('counter_l', 16, 24, [('base', counter_end('l'))],
                            'Interior furniture from tools/art/interior.py: counter ends, shelves with goods, a cupboard,\n'
                            'a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the\n'
                            "Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.")),
-        (TOWN, sprite_text('counter_r', 16, 16, [('base', counter_end('r'))])),
+        (TOWN, sprite_text('counter_r', 16, 24, [('base', counter_end('r'))])),
+        (TOWN, sprite_text('counter', 16, 24, [('base', COUNTER)],
+                           'Interior furniture. counter, counter_l and counter_r join seamlessly in a row.')),
+        (TOWN, sprite_text('bed', 16, 16, [('base', BED)])),
+        (TOWN, sprite_text('chair', 16, 16, [('base', topdown.rows('chair'))])),
+        (TOWN, sprite_text('crate', 16, 16, [('base', topdown.rows('crate'))])),
         (TOWN, sprite_text('shelf_bottles', 16, 16, [('base', SHELF_BOTTLES)])),
         (TOWN, sprite_text('shelf_tools', 16, 16, [('base', SHELF_TOOLS)])),
         (TOWN, sprite_text('cupboard', 16, 24, [('base', CUPBOARD)])),
         (TOWN, sprite_text('plant', 16, 24, [('base', PLANT)])),
         (TOWN, sprite_text('table_set', 16, 16, [('base', TABLE_SET)])),
         (TOWN, sprite_text('desk', 16, 16, [('base', DESK)])),
+        (TOWN, sprite_text('table', 16, 16, [('base', on_table(TABLE, []))])),
+        (TOWN, sprite_text('barrel', 16, 16, [('base', topdown.rows('barrel'))])),
         (TOWN, sprite_text('anvil', 16, 16, [('base', ANVIL)])),
         (TOWN, sprite_text('lectern', 16, 16, [('base', LECTERN)])),
         (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),

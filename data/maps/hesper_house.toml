@@ -1,5 +1,5 @@
-# Hesper's house: a hearth, a cupboard, a table with its chairs, one bed with a blanket chest at
-# its foot, and the shepherd's sacks of wool and a basket in the corner.
+# Hesper's house: a hearth, a cupboard, a table with a chair behind it, one bed with a blanket
+# chest at its foot, and the shepherd's sacks of wool and a basket in the corner.
 
 id = "hesper_house"
 name = "Hesper's House"
@@ -13,7 +13,7 @@ grid = '''
 #########
 #o#C#&#o#
 #.....h.#
-#b.123Tl#
+#b.123T.#
 #c.789..#
 #....Puz#
 ####_####
@@ -36,7 +36,6 @@ grid = '''
 "b" = "bed"
 "c" = "blanket_chest"
 "h" = "chair"
-"l" = "chair_side_l"
 "o" = "window"
 "u" = "basket"
 "z" = "sacks"

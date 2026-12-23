@@ -6,43 +6,44 @@
 sprite dresser
 size 16 24
 frame base
+................
+................
 ..........m.....
 .........mLm....
-.........mWm....
-........mWWWm...
-.mmmmmmmmx3xmmm.
+.mmmmmmmmmWmmmm.
+mnnnnnnnnWWWnnnm
+mnnnnnnnnx3xnnnm
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mSSSSSSSSSSSSnnm
+mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
 mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
 mUUUUUYYUUUUUuum
 mUuuuuuuuuuuUuum
 mUUUUUUUUUUUUuum
-mUnnnnnnnnnnUuum
-mUUUUUUUUUUUUuum
-mUUUUUYYUUUUUuum
-mUuuuuuuuuuuUuum
-mUUUUUUUUUUUUuum
-mUnnnnnnnnnnUuum
-mUUUUUUUUUUUUuum
-mUUUUUYYUUUUUuum
-mUuuuuuuuuuuUuum
 .muummmmmmmmuum.
 
 sprite dresser_open
 size 16 24
 frame base
+................
+................
 ..........m.....
 .........mLm....
-.........mWm....
-........mWWWm...
-.mmmmmmmmx3xmmm.
+.mmmmmmmmmWmmmm.
+mnnnnnnnnWWWnnnm
+mnnnnnnnnx3xnnnm
 mnnnnnnnnnnnnnnm
 mnnnnnnnnnnnnnnm
 mSSSSSSSSSSSSnnm
-mUUUUUUUUUUUUuum
 mKKKKKKKKyKKKKum
 mKwwwwwKyLyKKKum
 mKxxxxxKyYyKKKum
@@ -51,12 +52,11 @@ mUUUUUUUUUUUuuum
 mUUUUUUUUUUUuuum
 mUUUUUYYUUUUuuum
 mUKKKKKKKKKKuuum
-mUuuuuuuuuuuUuum
-mUUUUUUUUUUUUuum
 mUnnnnnnnnnnUuum
 mUUUUUUUUUUUUuum
 mUUUUUYYUUUUUuum
 mUuuuuuuuuuuUuum
+mUUUUUUUUUUUUuum
 .muummmmmmmmuum.
 
 sprite sideboard
@@ -120,9 +120,10 @@ size 16 16
 frame base
 ................
 ................
-................
-................
 .mmmmmmmmmmmmmm.
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
+mhh2hhhhhhh2hhhm
 mhh2hhhhhhh2hhhm
 mhh2hhhhhhh2hhhm
 mHH2HHHHHHH2Hhhm
@@ -131,7 +132,6 @@ mGG2GGGYYGG2Gggm
 mGG2GGGRGGG2Gggm
 mGG2GGRLRGG2Gggm
 mGG2GGGRGGG2Gggm
-mGG2GGGhGGG2Gggm
 mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
 
@@ -139,39 +139,47 @@ sprite blanket_chest_open
 size 16 16
 frame base
 muuuuuuuuuuuuuum
-munnnnnnnnnnnnum
-muUUUUUUUUUUUUum
 muUUUUUUUUUUUUum
 muuuuuuuuuuuuuum
-mKCCCCCCCCCCCKKm
-mKcccccccccccKKm
-mKcccccccccccKKm
+mKKKKKKKKKKKKKKm
+mKCCCCCCCCCCCCKm
+mKCCCCCCCCCCCCKm
+mKccccccccccccKm
+mKccccccccccccKm
+mKKKKKKKKKKKKKKm
 mgg2ggggggg2gggm
 mGG2GGGYYGG2Gggm
 mGG2GGGRGGG2Gggm
 mGG2GGRLRGG2Gggm
 mGG2GGGRGGG2Gggm
-mGG2GGGhGGG2Gggm
 mGG2GGGGGGG2Gggm
 mGGGGGGGGGGGGggm
 
 sprite bar_taps
-size 16 16
+size 16 24
 frame base
-.....U....U.....
-.....U....U.....
-mmmmYLYmmYLYWWmm
-SSSSSYSSSSYS5WSS
-nnnnnynnnnynnnnn
-nnnSnynnnnynSnnn
+................
+................
+................
+mmmmmmmmmmmmmmmm
+SmYmSSSSSSSSmYmS
+nmLmnnnnnnnnmLmn
+myyymnnnnnnmyyym
+nmmmnnnnnnnnmmmn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
+nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-UnnnnnuUUnnnnnuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UuuuuuuUUuuuuuuU
+UUnnnnnnnnnnnuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUuuuuuuuuuuuuUU
 UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
 uuuuuuuuuuuuuuuu
 mmmmmmmmmmmmmmmm
 
@@ -778,19 +786,19 @@ frame base
 sprite armchair
 size 16 16
 frame base
+................
 ....mmmmmmmm....
-...mUUUUUUUUm...
-..mUqqRRRRRrUm..
-..mNNNRRRRRrrm..
-..mNNrRRRRrrrm..
-.mmNNNRRRRRrrmm.
-mqqqNNRRRRRrNNNm
-mNRRNNRRRRRrRRrm
-mNRRqqqNNNNNRRrm
-mNRRNNNNNNNNRRrm
-mNRRRRRRRRrrRRrm
+...mUqqqqqqUm...
+..mqRRRRRRRRrm..
+..mNRRRRRRRRrm..
+.mmqNRRRRRRrNmm.
+mqqqNrrrrrrrNNNm
+mNRRqNNNNNNNrRrm
+mNRRqNqqNNNNrRrm
+mNRRqNNNNNNNrRrm
+mNRRrrrrrrrrrRrm
 mUUuRRRRRRrrUUum
-mUUUUUUUUUUuuUum
+mUUUUUUUUUUUuuUm
 .mUmmmmmmmmmmum.
 .mum........mum.
 ..m..........m..
@@ -907,41 +915,41 @@ sprite tavern_table_l
 size 16 16
 frame base
 ................
-................
-...mm...........
-..mWWm......mm..
-.mm45ymmmmmmWWmm
-mSS45ySSSSSS45yS
-mnn43nnn5qW545yn
-mnnnnnnn455443nn
+.mmmmmmmmmmmmmmm
+mSSSSSSSSSSSSSSS
 mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnWWWnnnnnn
+mnnnnnW555WZnnnn
+mnnnnnnWWWnZUnnn
+mnnnnnnnnnnnnnnn
+mnUUUUnnnnnnUUUU
 mnnnnnnnnnnnnnnn
 mUUUUUUUUUUUUUUU
 muuuuuuuuuuuuuuu
-.mUummmmmmmmmmmm
+.mUum..........m
 .mUum...........
-.mUum...........
-.mUum...........
+..mm............
 
 sprite tavern_table_r
 size 16 16
 frame base
 ................
-....mm..........
-...mqqm.........
-..mqQQqm.mm.....
-mmmQQQsmmWWmmmm.
-SSSSssSSS45ySSum
-nnnnnnnnn45ynnum
-nnnnnnnnn43nnnum
-nnnnnnnnnnnnnnum
-nnnnnnnnnnnnnnum
-UUUUUUUUUUUUUUum
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnUUnnnnnnnm
+nnnnnUYYUunnnnnm
+nnnnnnUUnnnnnnnm
+nnnnnnnnnnnnnnnm
+UUUUnnnnnnnUUUnm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUUUm
 uuuuuuuuuuuuuuum
-mmmmmmmmmmmmUum.
+m..........mUum.
 ...........mUum.
-...........mUum.
-...........mUum.
+............mm..
 
 sprite notice_board
 size 16 16
@@ -1372,42 +1380,42 @@ KKKKKKKKKKKKKKKK
 sprite chair_side_l
 size 16 16
 frame base
+................
+................
 .........mmmm...
-........mnnnnm..
-........mUUnUm..
-.........mUnm...
-.........mUnm...
-.........muum...
-.........mUnm...
-...mmmmmmmUnm...
-..mSSSSSSSUnm...
-..mnnnnnnnUnm...
-..mUUUUUUUUUm...
+........mSnnUm..
+........mnUUum..
+........mnUum...
+...mmmmmmnUum...
+..mSSSSSSnUum...
+..mnnnnnnnUum...
+..mnnnnnnnUum...
+..mnnnnnnnUum...
+..mUUUUUUUUum...
 ..muuuuuuuuum...
-..muUmmmmmUnm...
-..muUuuuuuUnm...
-..muUmmmmmUnm...
-..muUm...mUnm...
+..mUm....mUum...
+..mUm....mUm....
+...m......m.....
 
 sprite chair_side_r
 size 16 16
 frame base
+................
+................
 ...mmmm.........
-..mnnnnm........
-..mUnUUm........
-...mnUm.........
-...mnUm.........
-...muum.........
-...mnUm.........
-...mnUmmmmmmm...
-...mnUSSSSSSSm..
-...mnUnnnnnnnm..
-...mUUUUUUUUUm..
+..mUnnSm........
+..muUUnm........
+...muUnm........
+...muUnmmmmmm...
+...muUnSSSSSSm..
+...muUnnnnnnnm..
+...muUnnnnnnnm..
+...muUnnnnnnnm..
+...muUUUUUUUUm..
 ...muuuuuuuuum..
-...mnUmmmmmUum..
-...mnUuuuuuUum..
-...mnUmmmmmUum..
-...mnUm...mUum..
+...muUm....mUm..
+....mUm....mUm..
+.....m......m...
 
 sprite bar_stool
 size 16 24
@@ -1419,23 +1427,23 @@ frame base
 ................
 ................
 ................
+................
 .....mmmmmm.....
-....mSSnnnnm....
-...mSnnnnnnnm...
-...mnnnnnnnnm...
-....mUUUUUUm....
+....mSSSSnnm....
+...mSnnnnnnUm...
+...mnnnnnnnUm...
+...mUnnnnnUum...
+....muUUUuum....
 .....mmmmmm.....
-....U...u..U....
-....U...u..U....
-....U...u..U....
-....U...u..U....
-....U...u..U....
-....UnnnUUUU....
-....U...u..U....
-...U....u...U...
-...U....u...U...
-...U....u...U...
-...u....u...u...
+.....mU.mUm.....
+.....mU.mUm.....
+....mUm..mUm....
+....mUm..mUm....
+....mUmmmmUm....
+....mUuuuuUm....
+....mUm..mUm....
+...mUm....mUm...
+...mm......mm...
 
 sprite stool_low
 size 16 16
@@ -1463,39 +1471,39 @@ frame base
 ................
 .mmmmmmmmmmmmmmm
 mSSSSSSSSSSSSSSS
-mnnWWnnnnnnnnnnn
-mnn45ynnnnnnnnnn
-mnn43ynU444UUUUU
-mnnnnnn45WL4WWnn
-mnnnnnn4ZLY445yn
-mUnnUUnU444U43yU
+mnnnnnnnnnnnnnnn
+mnnnWWWnnnnnnnnn
+mnnW555Wnnnnnnnn
+mnnnWWWZnnnnWWWn
+mnnnnnnZUnnW555W
+mnUUUnnnnnnnWWWn
 mnnnnnnnnnnnnnnn
 mnnnnnnnnnnnnnnn
 mUUUUUUUUUUUUUUU
 muuuuuuuuuuuuuuu
-.mUummmmmmmmmmmm
+.mUum..........m
 .mUum...........
-.mUum...........
+..mm............
 
 sprite inn_table_r
 size 16 16
 frame base
 ...........mOm..
 mmmmmmmmmmmmLmm.
-SSSqqSSSSSSSWSSm
-nnqQqqnnnnnnWnum
-nnqqqNnnnnnyYyum
-UnnNNUnUUUUUUUum
-nnnnnnnnWWnnnnum
-nnnnnnnn45ynnnum
-UUnnUUnU43yUnUum
-nnnnnnnnnnnnnnum
-nnnnnnnnnnnnnnum
-UUUUUUUUUUUUUUum
+SSSSSSSSSSSmYmSm
+nnnnnnnnnnmyyymm
+nnnnnnnnnnnmmmnm
+nnnWWWnnnnnnnnnm
+nnW555WnnnnnnnUm
+nnnWWWnnnnnnnnnm
+UUnnnnnnnNqqNnUm
+nnnnnnnnnNqqNnnm
+nnnnnnnnnnNNnnnm
+UUUUUUUUUUUUUUUm
 uuuuuuuuuuuuuuum
-mmmmmmmmmmmmUum.
+m..........mUum.
 ...........mUum.
-...........mUum.
+............mm..
 
 sprite shelf_pantry
 size 16 32
@@ -1879,40 +1887,40 @@ size 16 16
 frame base
 ................
 ................
-................
 .mmmmmmmmmmmmmmm
-mnnn3nnnnnn3nnnn
-mnnn3nnnnnn3nnnn
-mnnn3nnnnnn3nnnn
-mnnn3nnnnnn3nnnn
-mSSS3SSSSSS3SSnn
-mUUU2UUUUUU2UUYY
-mUUU2UUUUUU2UUYy
-mUUU2UUUUUU2UUUU
-mUUU2UUUUUU2UUUU
-mUUU2UUUUUU2UUUU
-mUUU2UUUUUU2UUUU
-.muummmmmmmmmmmm
+mSSSSSSSSSSSSSSS
+mnnnnnnnnnnnnnnn
+mnnn4nnnnnnnn4nn
+mnnn4nnnnnnnn4nn
+mnnn4nnnnnnnn4nn
+mnnn4nnnnnnnn4nn
+mUUU3UUUUUUUU3UU
+mmmmmmmmmmmmmmmm
+mUUU3UUUUUUUU3UU
+mUuu3uuuuuuuu3uu
+mUuu3uuuuuuuu3uu
+muuu3uuuuuuuu3uu
+.mmmmmmmmmmmmmmm
 
 sprite long_chest_r
 size 16 16
 frame base
 ................
 ................
-................
 mmmmmmmmmmmmmmm.
-nnnn3nnnnn3nnuum
-nnnn3nnnnn3nnuum
-nnnn3nnnnn3nnuum
-nnnn3nnnnn3nnuum
-SSSS3SSSSS3SSuum
-YUUU2UUUUU2UUuum
-yUUU2UUUUU2UUuum
-UUUU2UUUUU2UUuum
-UUUU2UUUUU2UUuum
-UUUU2UUUUU2UUuum
-UUUU2UUUUU2UUuum
-mmmmmmmmmmmmuum.
+SSSSSSSSSSSSSSSm
+nnnnnnnnnnnnnnUm
+n4nnnnnnnnn4nnUm
+n4nnnnnnnnn4nnUm
+n4nnnnnnnnn4nnUm
+n4nnnnnnnnn4nnUm
+U3UUUUUUUUU3UUum
+mmmmmmmmmmmmmmmm
+U3UYYUUUUUU3UUum
+u3uYyuuuuuu3uuum
+u3uuuuuuuuu3uuum
+u3uuuuuuuuu3uuum
+mmmmmmmmmmmmmmm.
 
 sprite sacks
 size 16 16
