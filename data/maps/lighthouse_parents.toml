@@ -15,7 +15,7 @@ grid = '''
 K#######K
 ####A####
 ##.bb<.##
-#>.....D#
+#>.bb..D#
 #......=#
 ##.._..##
 K###Z###K
@@ -51,6 +51,16 @@ tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
+at = [3, 3]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
 at = [4, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]

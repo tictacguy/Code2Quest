@@ -18,7 +18,7 @@ grid = '''
 K#######K
 ####A####
 ##.=bG.##
-#>.....]#
+#>..b..]#
 #.......#
 ##.n_N.##
 K###Z###K
@@ -53,6 +53,11 @@ pos = [5, 3]
 # Bedtime: Gran is asleep.
 [[patches]]
 at = [4, 2]
+tile = "bed_asleep"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
