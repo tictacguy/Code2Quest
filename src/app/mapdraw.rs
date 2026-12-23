@@ -11,7 +11,7 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Anim, Autotile, Content, Layer, TileDef};
+use crate::content::{Anim, Autotile, Content, Layer, MapKind, TileDef};
 use crate::field::Field;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
@@ -21,6 +21,20 @@ pub const TILE: i32 = 16;
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).
 pub const BUILDING_SHADOW: (i32, i32) = (8, 5);
+
+/// How far the shadow of a sprite with `wall_shadow`, as tall as `height`, falls on a map of
+/// `kind`. Outdoors always `BUILDING_SHADOW`. Indoors the furniture is small and close
+/// together: the full shift from four cells up, and less for less, an eighth of the height to
+/// the right and a twelfth down. A chair or a keg one cell tall casts its shadow two pixels
+/// right and one down, close under it, not a block beside it half its width.
+pub fn building_shadow(kind: MapKind, height: usize) -> (i32, i32) {
+    let (sx, sy) = BUILDING_SHADOW;
+    if kind != MapKind::Interior {
+        return (sx, sy);
+    }
+    let h = height as i32;
+    ((h / 8).min(sx), (h / 12).min(sy))
+}
 
 /// A stable pseudo-random number for a place (`a`, `b`) and a purpose (`seed`): the same
 /// inputs always give the same number, so decorations stay put between frames.
@@ -850,7 +864,7 @@ impl<'a> Painter<'a> {
     }
 
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
-    /// sprite, as it is drawn, moved by `BUILDING_SHADOW`. `shade` takes the canvas pixels in
+    /// sprite, as it is drawn, moved by `building_shadow`. `shade` takes the canvas pixels in
     /// shadow, the ones the sprite covers included (the sprite is drawn over them later).
     /// A shadow does not fall on water (tiles with `water`): the sea beside a tall lighthouse
     /// stays its own colour, by day and at night.
@@ -866,7 +880,6 @@ impl<'a> Painter<'a> {
         }
         let (x0, y0, x1, y1) = win;
         let (below, side) = self.reach();
-        let (sx, sy) = BUILDING_SHADOW;
         for ty in (y0 - 1)..=(y1 + below) {
             for tx in (x0 - 1 - side)..=(x1 + side) {
                 let Some(idx) = self.tile(tx, ty) else {
@@ -881,6 +894,7 @@ impl<'a> Painter<'a> {
                 };
                 let frame = self.pick(sp, tx, ty);
                 let (mid, feet) = self.stand(d, tx, ty);
+                let (sx, sy) = building_shadow(self.field.kind, sp.height);
                 let left = mid - sp.width as i32 / 2 - cam_x + sx;
                 let top = feet - sp.height as i32 - cam_y + sy;
                 for y in 0..sp.height {
