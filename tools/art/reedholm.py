@@ -374,9 +374,9 @@ def reeds_dense(seed=0):
                     put(g, hx, foot - hgt - k, 'u' if k else 'U')
                     put(g, hx + 1, foot - hgt - k, 'u')
             x += step - 1 + int(speck(x, layer, seed + 3) * 3)
-    for x in range(1, 16):                                            # the water round the stems
+    for x in range(1, 16):                    # the water round the stems, in the pools' tones
         if x % 3:
-            put(g, x, 23, 'd' if x % 2 else 'A')
+            put(g, x, 23, 'A' if x % 5 == 2 else 'a')
     return g
 
 

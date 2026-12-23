@@ -12,10 +12,10 @@ grid = '''
 ###########
 #RRRo#RR&R#
 #......,,,#
-#.D....,,C#
-#.h.123T,0#
-#P..789h.b#
-#x...._..u#
+#rD....,,C#
+#...123Tl0#
+#P..789..b#
+#c...._..u#
 ######_####
 '''
 
@@ -38,10 +38,11 @@ grid = '''
 "T" = "table_set"
 "_" = "rug"
 "b" = "bed"
-"h" = "chair"
+"c" = "blanket_chest"
+"l" = "chair_side_l"
 "o" = "window"
+"r" = "chair_side_r"
 "u" = "pot"
-"x" = "crate"
 
 [[npcs]]
 npc = "hal"

@@ -9,10 +9,10 @@ music = "town"
 
 grid = '''
 ##############
-#o#o#o##o##o##
-#bb.bb.#bZ.P.#
-#......#.h.t.#
-#.123..#.....#
+###o##o#o##oD#
+#bb.bb.#.Zn..#
+#c...c.#.c.h.#
+#.123..#...t.#
 #.789........#
 #P....>.....P#
 ##############
@@ -28,10 +28,13 @@ grid = '''
 "8" = "carpet_s"
 "9" = "carpet_se"
 ">" = "stairs_wood_down"
+"D" = "dresser"
 "P" = "plant"
 "Z" = "bed_asleep"
 "b" = "bed"
+"c" = "blanket_chest"
 "h" = "chair"
+"n" = "nightstand"
 "o" = "window"
 "t" = "table"
 

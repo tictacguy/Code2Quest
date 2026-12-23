@@ -1,5 +1,6 @@
-# A nomad camp in a clearing of the Vale's woods: the big tent under the trees, ferns and tall
-# grass all round, the fire, the goat. One map for every forest tent, with whichever merchant
+# A nomad camp in a clearing of the Vale's woods: the big tent under the trees, a few ferns at
+# the foot of the trees (never two in a row or a column, so they read as plants, not a pattern),
+# tall grass, the fire, the goat. One map for every forest tent, with whichever merchant
 # you walked in on (data/nomads.toml). No battles; walk off any edge to go back out.
 
 id = "nomad_forest"
@@ -11,15 +12,15 @@ music = "vale"
 grid = '''
 &&&&&YY:Y&&&&&&&
 &&YY;;;:;;Y&&&&&
-&Y;;f;XXX;;f;Y&&
-Y;;;;sXTXc;;;;Y&
-:;f;g;;r;;;;f;;:
-;;;;;;;;;;f;;;;;
+&Y;;;;XXX;;;fY&&
+Yf;;;sXTXc;;;;Y&
+:;;;g;;r;;;;;;;:
+;;;;;;;;;;;;;;;;
 Y;;;;;;F;;;;;;;Y
-&Y;f;;;;;;;f;;Y&
-&&Y;;;;;;;;;;Y&&
-&&;;f;;;;;;;f;&&
-&YY;;;;;;;;;YY&&
+&Y;;;;;;;;;;;fY&
+&&Yf;;;;;;;;;Y&&
+&&;;;;;;;;;;;;&&
+&YY;;;;;;;;fYY&&
 &&&&Y;;;;;;Y&&&&
 '''
 
