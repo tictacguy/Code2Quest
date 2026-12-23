@@ -48,7 +48,7 @@ SS&&&.....=..,....SSSSXXXXXXX::XXXXXXXGE9.......==........./
 DDDE9..8FDE9...XXAXX===:::::::::::::::.....8FDDE9....V..T.V/
 SSSSGDDBSSSGE9..=====..1::::::::::::::...8FBSSSSGDE9.UUUUUU/
 &&&&SSSS...SSGHHIHHHHHHHHHHHHJNHHHHHHHHHHBSS....SSSR..8FDDDD
-&&&&&.,.~~~~~SSS=SSSSSSSSSSSS::SSSSSSSSSSSXXXXXXXXXGDDBSSSSS
+&&&&&.,.~~~~oSSS=SSSSSSSSSSSS::SSSSSSSSSSSXXXXXXXXXGDDBSSSSS
 &&&&&...~~~~~~~~=..,.........::......,....XXXXXXXXXSSSS..../
 &&&&&..,~~~~~$$$%7...........::...........XXXX)XXXX......../
 &&&&&~~~~~~~~~~~77...,.......::.......=========............/
@@ -126,6 +126,7 @@ SSSSGDDBSSSGE9..=====..1::::::::::::::...8FBSSSSGDE9.UUUUUU/
 "c" = "warmwell"
 "e" = "well"
 "f" = "woodpile"
+"o" = "bush"
 "{" = "fern"
 "|" = "cottage_slate"
 "}" = "field"
