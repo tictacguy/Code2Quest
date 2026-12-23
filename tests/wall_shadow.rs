@@ -3,10 +3,11 @@
 //! of walls and buildings make one mask, so a pixel in both is darkened once, and none falls
 //! on a structure. A building's shadow does not fall on water either. Buildings without the
 //! field cast nothing, as before; the `block` cells around a building only block the way.
+//! Indoors the shift is `building_shadow`'s, shorter for shorter furniture.
 
-use code2quest::app::mapdraw::{BUILDING_SHADOW, Painter, TILE};
+use code2quest::app::mapdraw::{BUILDING_SHADOW, Painter, TILE, building_shadow};
 use code2quest::assets::Assets;
-use code2quest::content::Content;
+use code2quest::content::{Content, MapKind};
 use code2quest::field::Field;
 use code2quest::game::{Character, GameState};
 use code2quest::render::{Art, Canvas, Rgb};
@@ -97,7 +98,7 @@ fn wet(x0: i32, x: i32, y: i32) -> bool {
     WET_GRID[ty as usize].as_bytes()[tx as usize] == b'w'
 }
 
-fn map(half: &[&str; 12]) -> String {
+fn map(kind: &str, half: &[&str; 12]) -> String {
     let mut grid = String::new();
     for row in half {
         grid.push_str(row);
@@ -105,13 +106,13 @@ fn map(half: &[&str; 12]) -> String {
         grid.push('\n');
     }
     format!(
-        "id = \"yard\"\nname = \"Yard\"\nkind = \"town\"\nregion = \"Test\"\n\
+        "id = \"yard\"\nname = \"Yard\"\nkind = \"{kind}\"\nregion = \"Test\"\n\
          grid = '''\n{grid}'''\n\n[legend]\n\".\" = \"sand\"\n\"b\" = \"block\"\n\
          \"#\" = \"wall_stone\"\n\"w\" = \"water\"\n\"H\" = \"test_house\"\n\"P\" = \"test_house_plain\"\n"
     )
 }
 
-fn load(extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<String>> {
+fn load(kind: &str, extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<String>> {
     let tiles = format!(
         "{}{}{extra_tiles}",
         house_tile("test_house", 'H', "wall_shadow = true\n"),
@@ -132,7 +133,7 @@ fn load(extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<Stri
                 "assets/sprites/tiles/test_house.sprite".to_string(),
                 house_sprite(),
             ),
-            ("data/maps/yard.toml".to_string(), map(half)),
+            ("data/maps/yard.toml".to_string(), map(kind, half)),
         ])
         .collect::<Vec<(String, String)>>();
     let a = Assets::from_files(files);
@@ -141,10 +142,15 @@ fn load(extra_tiles: &str, half: &[&str; 12]) -> Result<(Art, Content), Vec<Stri
     Ok((art, content))
 }
 
-/// The whole map, each half laid out as `half`, with only its structures and their shadows
-/// painted, on plain ground.
+/// The whole map, a town, each half laid out as `half`, with only its structures and their
+/// shadows painted, on plain ground.
 fn painted(half: &[&str; 12]) -> Canvas {
-    let (art, content) = load("", half).expect("content loads");
+    painted_in("town", half)
+}
+
+/// The same on a map of `kind`.
+fn painted_in(kind: &str, half: &[&str; 12]) -> Canvas {
+    let (art, content) = load(kind, "", half).expect("content loads");
     let class = &content.classes[0];
     let hero = Character::new(
         "hero",
@@ -173,7 +179,12 @@ fn wall_shadow(x0: i32, x: i32, y: i32) -> bool {
 
 /// Whether a pixel of a half lies in the house's shadow: its shape, moved.
 fn house_shadow(x0: i32, x: i32, y: i32) -> bool {
-    let (sx, sy) = BUILDING_SHADOW;
+    house_shadow_by(BUILDING_SHADOW, x0, x, y)
+}
+
+/// The same, the shape moved by `shift`.
+fn house_shadow_by(shift: (i32, i32), x0: i32, x: i32, y: i32) -> bool {
+    let (sx, sy) = shift;
     solid(x - x0 * TILE - SPRITE_AT.0 - sx, y - SPRITE_AT.1 - sy)
 }
 
@@ -234,7 +245,7 @@ fn a_building_without_it_casts_nothing() {
 fn wall_shadow_is_only_for_objects() {
     let ground = "\n[[tile]]\nid = \"test_shady_sand\"\nsprite = \"sand\"\nwalk = true\n\
                   glyph = \"~\"\ncolor = \"red\"\nwall_shadow = true\n";
-    let Err(errors) = load(ground, &HALF_GRID) else {
+    let Err(errors) = load("town", ground, &HALF_GRID) else {
         panic!("the content is refused");
     };
     assert!(
@@ -264,4 +275,36 @@ fn a_building_casts_no_shadow_on_water() {
         wet_in_shadow > 300,
         "{wet_in_shadow} pixels of water kept lit"
     );
+}
+
+#[test]
+fn indoors_a_shadow_falls_as_far_as_the_sprite_is_tall() {
+    // A chair, a keg or a sack one cell tall: close under it, not a block beside it.
+    let indoors = |h| building_shadow(MapKind::Interior, h);
+    assert_eq!(indoors(16), (2, 1));
+    // A bar stool or a side shelf, a cell and a half; the throne; the test house.
+    assert_eq!(indoors(24), (3, 2));
+    assert_eq!(indoors(38), (4, 3));
+    assert_eq!(indoors(HOUSE as usize), (6, 4));
+    // Four cells and up: as far as outdoors.
+    assert_eq!(indoors(64), BUILDING_SHADOW);
+    assert_eq!(indoors(256), BUILDING_SHADOW);
+    // Outdoors every sprite casts the full shift, however short.
+    for kind in [MapKind::Town, MapKind::Overworld, MapKind::Dungeon] {
+        for h in [16, 24, 38, 48, 64, 256] {
+            assert_eq!(building_shadow(kind, h), BUILDING_SHADOW, "{kind:?}, {h}");
+        }
+    }
+}
+
+#[test]
+fn indoors_the_house_casts_its_shape_moved_less() {
+    // The same house on an interior map: its shape moved by (6, 4), not (8, 5).
+    let shift = building_shadow(MapKind::Interior, HOUSE as usize);
+    assert_eq!(shift, (6, 4));
+    let c = painted_in("interior", &HALF_GRID);
+    let n = check(&c, 0, |x, y| {
+        wall_shadow(0, x, y) || house_shadow_by(shift, 0, x, y)
+    });
+    assert!(n > 2000, "{n} pixels in shadow");
 }
