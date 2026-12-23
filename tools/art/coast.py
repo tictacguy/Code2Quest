@@ -123,27 +123,30 @@ def sea_pinks():
 
 
 def beach_rock(v):
-    """A boulder worn round by the sea, half sunk in the sand: stone lit on the top left, a
-    wet dark band where it meets the sand, sand drifted against it, barnacles (`v` 1) or a
-    weed-green streak (`v` 0)."""
+    """A boulder worn round by the sea, half sunk in the sand: stone lit on the top left, its
+    lower half spreading wide where the sand holds it, a wet dark band as wide as the stone
+    where it meets the sand, sand drifted against both sides and its own soft shade on the sand
+    to the south-east (the tile draws no engine shadow, which was narrower than the stone and
+    read as a stalk), barnacles (`v` 1) or a weed-green streak on the dome (`v` 0)."""
     g = grid(16, 16)
     cx, cy, rx, ry = (8, 10, 6.5, 5) if v == 0 else (7.5, 11, 6, 4)
     for y in range(16):
         for x in range(16):
-            u, w = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-            d = u * u + w * w
-            if d > 1 or y > 13:
+            w = (y + 0.5 - cy) / ry
+            u = (x + 0.5 - cx) / (rx if w < 0 else rx * 1.18)              # wider below, where the sand holds it
+            d = u * u + w * w if w < 0 else abs(u) ** 3.2 + w * w
+            if d > 1 or y > 12:
                 continue
             light = -0.6 * u - 0.8 * w
             c = '5' if light > 0.75 else '4' if light > 0.25 else '3' if light > -0.35 else '2'
             if speck(x, y, 91 + v) > 0.88:
                 c = {'5': '4', '4': '3', '3': '2', '2': '1'}[c]       # pits
-            if d > 0.82:
+            if d > 0.82 and w < 0.4:
                 c = '1' if light < 0 else c                           # its round edge in shade
             if y >= 12:
                 c = '1' if x > cx else '2'                            # wet where the sand meets it
-            if v == 0 and abs(u + 0.2 - w * 0.4) < 0.12 and w > -0.3:
-                c = 'G' if light > 0 else 'g'                         # weed
+            if v == 0 and abs(u + 0.2 - w * 0.4) < 0.12 and -0.3 < w and y <= 10:
+                c = 'G' if light > 0 else 'g'                         # weed, on the dome only
             g[y][x] = c
     if v == 1:
         for x, y in ((9, 9), (11, 10), (10, 11), (5, 11)):
@@ -154,12 +157,15 @@ def beach_rock(v):
         for x in range(16):                                           # for stone and spread on
             if src[y][x] == '.' and any(0 <= x + a < 16 and 0 <= y + b < 16 and src[y + b][x + a] not in '.efE'
                                         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                g[y][x] = 'K' if y < 12 else '.'
-    for x in range(1, 15):                                            # sand drifted against its foot
-        if speck(x, 0, 93) > 0.2:
+                g[y][x] = 'K' if y < 11 else '.'                      # no ink where it sits in the sand
+    cols = [x for x in range(16) if g[12][x] not in '.K']
+    lo, hi = min(cols), max(cols)
+    for x in range(max(0, lo - 1), min(16, hi + 2)):                  # sand drifted against its foot
+        if lo <= x <= hi or speck(x, 0, 93) > 0.3:
             g[13][x] = 'E' if x < cx else 'e'
-        if speck(x, 1, 93) > 0.5 and x > cx:                           # its darker sand only on the
-            g[14][x] = 'e'                                            # shaded side, south-east
+    for x in range(int(cx) - 2, min(16, hi + 3)):                      # its shade on the sand, south-east
+        if speck(x, 1, 93) > 0.3:
+            g[14][x] = 'e'
     return g
 
 
