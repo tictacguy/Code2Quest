@@ -1,31 +1,31 @@
 # Reedholm, the town on the lake north-east of the Vale, and its king's keep. A town of fishers
-# and boat-builders: a crooked square with the fish market, two pools inside the town joined by
-# a canal that runs out to the lake, homes on the shore and out over the water on piers, and
-# the keep on its islet to the north-east, reached by a long pier with a bend in it. Three
-# sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C at the
-# keep's landing. Far out stands the islet of the drowned shrine.
+# and boat-builders: a wide square with the fish pier, a pool in the north-west whose canal runs
+# down the west of the town and along its south to the lake, homes on the shore and out over the
+# water on piles, and the keep on its islet to the north-east, reached by a pier with a bend in
+# it. Three sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C
+# at the keep's landing. Far out stands the islet of the drowned shrine.
 #
 # The houses out on the water stand on piles: each stair comes down onto a landing of the
 # boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
 #
-# On land, the way in from the Vale is the south street, at the west edge. It runs east past
-# the forge, a small house, a cottage and Wenna's apothecary to the boathouse and the south
-# walk; halfway along, the main way turns north over the canal to the square. The inn, the
-# Heron's Rest, faces the square from the north; the middle of the square is kept clear for a
-# statue. From the square paths go on north-east to the walks and the keep's pier, east past
-# the fish yard to the fish pier, and west over a bridge to the two houses beyond the canal,
-# and from them up round the north pool to the house by the race and the little jetty. Every
-# house faces south onto a path, its door a step or two from it, behind a hedge, a fence or
-# beds of flowers. South of the street lie a small fenced field and the sheep pen, and trees
-# close the town on the land side.
-# The keep's gate leads into its hall; the shrine's door stands in for its room until the room
-# comes. The grid and the lake's levels at the end were laid out by a generator that is not in
-# the repository: edit them here, by hand.
+# On land, the way in from the Vale is the south street, at the west edge. It runs east past a
+# house with a porch, the forge and the boathouse to the shore; on the way the main path turns
+# north between two houses, over the canal's bridge and into the square. The inn, the Heron's
+# Rest, faces the square from the north, Wenna's shop stands by its south-west corner, and the
+# lake king's statue stands in the middle. From the square the fish pier goes out east past the
+# post with the lake's marks, a path goes north-east to the keep's pier, and a way runs west over
+# a bridge to the two houses beyond the canal. A path north from the slate cottage leads to the
+# house by the race and the walks out to the three houses on the north bay, and the south walk
+# leads out to the low house on piles. Every house faces south, its door on a path or a landing.
+# South of the street lie a small fenced field and the sheep pen, and trees close the town on
+# the land side.
+# The keep's gate leads into the keep (data/maps/reedholm_keep.toml); the shrine's door stands in
+# for its room until the room comes. The canals are still drawn as pools: edit the grid by hand.
 #
 # The lake (see data/npcs/reedholm.toml, Tobb): the lake stands at the flood mark. Opening A
 # or C takes it down a mark, B sends it up a mark. A and C with B shut give the King's Still,
-# two marks down: the old quay comes up under the keep, and at dusk stones come up along the
-# keep's reflection, out to the shrine.
+# two marks down: the old quay comes up under the keep, and at dusk stones come up from its
+# end, out to the shrine.
 
 id = "reedholm"
 name = "Reedholm"
@@ -219,23 +219,23 @@ at = [36, 26]
 
 [[npcs]]
 npc = "wenna"
-at = [32, 42]
+at = [18, 25]
 
 [[npcs]]
 npc = "halvard"
-at = [2, 42]
+at = [39, 41]
 
 [[npcs]]
 npc = "corla"
-at = [44, 39]
+at = [53, 41]
 
 [[npcs]]
 npc = "hollis"
-at = [17, 16]
+at = [30, 13]
 
 [[npcs]]
 npc = "dagny"
-at = [30, 18]
+at = [38, 18]
 
 [[npcs]]
 npc = "odo"
@@ -247,32 +247,32 @@ at = [40, 34]
 
 [[npcs]]
 npc = "nib"
-at = [20, 19]
+at = [27, 19]
 wander = 2
 
 [[npcs]]
 npc = "ree"
-at = [16, 21]
+at = [25, 21]
 wander = 2
 
 [[npcs]]
 npc = "aldous"
-at = [5, 8]
+at = [5, 10]
 
 # Two fishers at the ends of the walks, facing the water: the float lands on the cell beyond.
 [[npcs]]
 npc = "rinna"
-at = [35, 19]
+at = [43, 19]
 facing = "right"
 
 [[npcs]]
 npc = "halde"
-at = [53, 39]
+at = [44, 33]
 facing = "right"
 
 # The three marks on the post by the fish pier.
 [[signs]]
-at = [31, 18]
+at = [39, 18]
 text = [
   "A post driven deep into the shore, its paint worn by years of water. Three marks are painted on it, one above the other.",
   "The top one reads 'Year of the Flood', and today's water laps right at it. The middle one has a year by it, worn past reading.",
@@ -282,64 +282,64 @@ text = [
 # The town's doors, shut (no house here has a way in yet): one sign each, read from the
 # cell in front. The shrine at (57,30) stays open for its altar.
 [[signs]]
-at = [8, 5]
-text = ["The door is shut. Someone inside is singing to a baby, not very well."]
-
-[[signs]]
-at = [31, 7]
-text = ["A long house on stilts. The door is latched, and a net hangs drying across it."]
-
-[[signs]]
-at = [25, 8]
+at = [23, 2]
 text = ["The door is shut. Somewhere above, a kettle starts to sing."]
 
 [[signs]]
-at = [36, 10]
-text = ["A low house over the water. The door is shut, and an eel trap leans beside it."]
+at = [30, 3]
+text = ["A long house on stilts. The door is latched, and a net hangs drying across it."]
 
 [[signs]]
-at = [18, 15]
-text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
-
-[[signs]]
-at = [4, 19]
-text = ["The door is shut. Reeds are drying in bundles under the eaves."]
-
-[[signs]]
-at = [23, 25]
-text = ["Shut, and nobody answers. The shutters are closed too."]
-
-[[signs]]
-at = [30, 25]
-text = ["The door is shut. A pot of geraniums sits on the sill."]
-
-[[signs]]
-at = [4, 29]
-text = ["Shut. There's a smell of smoked fish and pipe smoke."]
-
-[[signs]]
-at = [45, 37]
-text = ["The boathouse doors are chained. Through the gap: tar, sawdust and a hull upside down on trestles."]
-
-[[signs]]
-at = [51, 37]
+at = [38, 4]
 text = ["Shut. The water slaps at the stilts underneath, the only one talking."]
 
 [[signs]]
-at = [4, 41]
+at = [15, 6]
+text = ["The door is shut. Someone inside is singing to a baby, not very well."]
+
+[[signs]]
+at = [3, 9]
+text = ["The door is shut. Reeds are drying in bundles under the eaves."]
+
+[[signs]]
+at = [14, 12]
+text = ["The door is shut. A pot of geraniums sits on the sill."]
+
+[[signs]]
+at = [29, 12]
+text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
+
+[[signs]]
+at = [3, 16]
+text = ["Shut. There's a smell of smoked fish and pipe smoke."]
+
+[[signs]]
+at = [19, 24]
+text = ["The shop door is shut. Wenna sells from the step, where the fish stay cool."]
+
+[[signs]]
+at = [43, 31]
+text = ["A low house over the water. The door is shut, and an eel trap leans beside it."]
+
+[[signs]]
+at = [14, 33]
+text = ["Shut, and nobody answers. The shutters are closed too."]
+
+[[signs]]
+at = [31, 33]
+text = ["The door is shut. A child's drawing of the statue in the square is pinned to it."]
+
+[[signs]]
+at = [38, 40]
 text = ["The forge door is shut to keep the heat in. Halvard works at the anvil outside."]
+
+[[signs]]
+at = [52, 40]
+text = ["The boathouse doors are chained. Through the gap: tar, sawdust and a hull upside down on trestles."]
 
 [[signs]]
 at = [11, 41]
 text = ["Shut. Muddy boots wait on the step, toes to the door."]
-
-[[signs]]
-at = [23, 41]
-text = ["The door is shut. A child's drawing of the statue in the square is pinned to it."]
-
-[[signs]]
-at = [31, 41]
-text = ["The shop door is shut. Wenna sells from the step, where the fish stay cool."]
 
 # The sluices show open or shut as Tobb sets them (his levers are a talk with him, for now;
 # they move into his house with the interiors).
@@ -369,10 +369,14 @@ tile = "lake_sluice_open"
 when = ["flag:sluice_c"]
 
 # A few steps in from the shore path the princess comes to meet the party: every way on from
-# where the party arrives crosses this line, seven steps out.
+# where the party arrives crosses this line, seven steps out along the street and two steps up
+# onto the grass to the north.
 [[triggers]]
 id = "ysmay_meets"
-at = [[0, 38], [7, 43], [8, 44], [7, 45], [6, 46], [5, 47], [4, 48], [1, 49], [3, 49]]
+at = [
+  [0, 42], [1, 42], [2, 42], [3, 42], [4, 42], [5, 42],
+  [7, 43], [8, 44], [7, 45], [6, 46], [5, 47], [4, 48], [1, 49], [3, 49],
+]
 when = ["!flag:met_ysmay"]
 scene = "reedholm_arrival"
 
