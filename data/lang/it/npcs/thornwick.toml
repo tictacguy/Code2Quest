@@ -781,7 +781,7 @@ occupation = "Cantastorie itinerante"
 knows = [
   "La pietra muschiosa a sud della torre di guardia si sposta per chi è forte, o per chi pronuncia TERRA.",
   "L'Archivio nasconde stanze dietro i muri crepati.",
-  "I cunicoli dei goblin hanno un passaggio stretto che sbuca vicino all'ingresso.",
+  "I Cunicoli dei Goblin hanno un passaggio stretto che sbuca vicino all'ingresso.",
 ]
 schedule = [
   { activity = "suona per strada vicino alla statua" },
