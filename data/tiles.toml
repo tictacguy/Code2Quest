@@ -108,7 +108,7 @@ encounter = 0.2
 glyph = "="
 color = "oak"
 layer = "floor"
-ground = "water"
+ground = "pond"
 
 [[tile]]
 id = "bridge_v"
@@ -118,7 +118,7 @@ encounter = 0.2
 glyph = "H"
 color = "oak"
 layer = "floor"
-ground = "water"
+ground = "pond"
 
 # The two ends of a bridge_v, on the bank where the path meets it: the planks reach the land
 # and two posts stand where the bank begins.
@@ -347,7 +347,7 @@ encounter = 1.0
 glyph = "."
 color = "stone-3"
 layer = "ground"
-decals = [["crack_b", 0.08], ["moss", 0.06]]
+decals = [["crack_b", 0.08], ["moss", 0.06], ["crack_a", 0.04]]
 
 [[tile]]
 id = "dfloor_moss"
