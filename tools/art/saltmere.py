@@ -1011,36 +1011,39 @@ def crockery_broken():
 
 def hearth_round():
     """The living floor's hearth, built against the round wall: a stone chimney breast with a
-    fire, 32x40, standing on its tile and rising into the wall above. Frames f0 f1 f2."""
+    fire, 32x40, standing on its tile and rising into the wall above. Frames f0 f1 f2.
+    The breast, the mantel and the firebox stay inside the cell (columns 8 to 23, with the ink),
+    so the hearth stands on one whole cell between the cupboard and the stairs; the chimney above
+    the mantel is narrower still."""
     frames = []
     for f in range(3):
         g = grid(32, 40)
         for y in range(0, 40):
-            for x in range(2, 30):
-                half = 11 if y < 18 else 14
-                if abs(x - 16) > half:
+            for x in range(32):
+                half = 5 if y < 18 else 7                             # chimney 10..21, breast 9..22
+                u = (x + .5 - 16) / half
+                if abs(u) > 1:
                     continue
-                u = (x - 16) / half
                 c = '4' if u < -0.4 else '3' if u < 0.5 else '2'
                 if (x + (y // 4) * 5) % 8 == 0 or y % 4 == 0:
                     c = '1' if u > 0 else '2'
                 g[y][x] = c
-        for x in range(2, 30):                                        # the mantel
+        for x in range(9, 23):                                        # the mantel
             g[18][x] = 'n'; g[19][x] = 'U'; g[20][x] = 'u'
-        for y in range(24, 40):                                       # the firebox
-            for x in range(8, 24):
+        for y in range(24, 40):                                       # the firebox, jambs of two
+            for x in range(11, 21):
                 g[y][x] = 'K' if y < 37 else '1'
-        for i, (x, base) in enumerate(((11, 37), (14, 36), (17, 36), (20, 37))):   # flames
+        for i, (x, base) in enumerate(((12, 37), (14, 36), (16, 36), (18, 37))):   # flames
             hgt = 6 + (i + f) % 3 * 2
             for k in range(hgt):
                 xx = x + (1 if (k + f) % 3 == 0 else 0) - (1 if k > hgt - 3 else 0)
                 g[base - k][xx] = 'L' if k < 2 else 'O' if k < hgt - 2 else 'o'
                 if k < hgt - 3:
                     g[base - k][xx + 1] = 'Y' if k < 3 else 'O'
-        for x in range(9, 23):                                        # logs
+        for x in range(12, 20):                                       # logs
             g[38][x] = 'U' if x % 4 else 'u'
-        rows_to(g, 6, 13, ['..W.', '.WW5'])                           # a pot and a jug on the mantel
-        rows_to(g, 22, 14, ['M', 'N'])
+        rows_to(g, 10, 16, ['..W.', '.WW5'])                          # a pot and a jug on the mantel
+        rows_to(g, 19, 16, ['M', 'N'])
         frames.append((f'f{f}', ink(g, 'm')))
     return frames
 

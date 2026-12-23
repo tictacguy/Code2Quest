@@ -491,7 +491,7 @@ def stilt_house_tall(night=False):
         put(g, x, 66, 'U'); put(g, x, 67, 'u')
     for x in (5, W - 7):                                           # corner posts
         post(g, x, 50, floor + 1)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 9, 73, 6, 7, night, panes=1, shutters=None)
     window(g, 33, 73, 6, 7, night, panes=1)
     window(g, 19, 55, 10, 8, night, shutters=('t', 'Q'))
@@ -527,12 +527,12 @@ def stilt_house_low(night=False):
     W, H = 48, 96
     g = grid(W, H)
     floor = H - 20
-    stilt_body(g, W, H, floor, 50, (3, 13, 32, 42), seed=6)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    stilt_body(g, W, H, floor, 45, (3, 13, 32, 42), seed=6)        # eaves high enough for the door
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     window(g, 8, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
     window(g, 34, 60, 6, 6, night, panes=1, shutters=('t', 'Q'))
-    underside(g, 6, W - 7, 51, 4)
-    roof3d(g, 1, W - 2, 12, 50, 'thatch', hip=12, seed=45)
+    underside(g, 6, W - 7, 46, 4)
+    roof3d(g, 1, W - 2, 12, 45, 'thatch', hip=12, seed=45)
     for y in range(4, 22):                                          # a pipe chimney, iron
         put(g, 34, y, '3'); put(g, 35, y, '2'); put(g, 36, y, '1')
     for x in range(33, 38):
@@ -548,7 +548,7 @@ def stilt_house_long(night=False):
     g = grid(W, H)
     floor = H - 20
     stilt_body(g, W, H, floor, 52, (3, 16, 29, 50, 63, 76), seed=8)
-    door(g, W // 2, floor - 1, w=10, h=18, arch=False, leaf='t', dark='Q')
+    door(g, W // 2, floor - 1, w=10, h=24, arch=False, leaf='t', dark='Q')
     for wx in (12, 58):
         window(g, wx, 60, 8, 7, night, shutters=('t', 'Q'))
     for nx in (24, 49):                                              # nets hung on the wall
@@ -1220,7 +1220,8 @@ def lake_shrine(night=False):
     shows through on every side; on the islet's floor of flags, in the middle, a low stone bowl
     of water; the roof's shade lies over the back of the floor. The islet's rocks round its
     foot, weed at the waterline, three narrow steps down to the water in the middle of the
-    front, where it is entered."""
+    front, where it is entered. The rocks and the steps all come down to the bottom row, so the
+    shrine stands on its three cells across, from edge to edge."""
     W, H = 48, 60
     g = grid(W, H)
     cx = W // 2
@@ -1235,7 +1236,7 @@ def lake_shrine(night=False):
         if cx - 7 < rx0 < cx + 7:
             continue                                                  # the steps go here
         rw, rh = 3.2 + speck(i, 1, 61) * 2.5, 2.4 + speck(i, 2, 61) * 1.8
-        ry0 = 51 + speck(i, 3, 61) * 4
+        ry0 = 58.6 - rh + speck(i, 3, 61) * 0.8                       # every rock sits on the foot of the cells
         for y in range(int(ry0 - rh), H - 1):
             for x in range(int(rx0 - rw), int(rx0 + rw) + 1):
                 d = math.hypot((x + 0.5 - rx0) / rw, (y + 0.5 - ry0) / rh)
