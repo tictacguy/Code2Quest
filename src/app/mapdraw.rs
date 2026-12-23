@@ -90,7 +90,7 @@ const STONE_R: (f32, f32) = (1.9, 2.7);
 /// 2 the bottom left, 3 the bottom right), negative inside. Two cells side by side give a
 /// straight edge on the cells' edge; one cell alone a corner rounded off with `OUTER`; three
 /// a corner filled in with `INNER`; two across the corner, the two corners apart.
-fn reach(cells: u8, dx: f32, dy: f32) -> f32 {
+fn cover(cells: u8, dx: f32, dy: f32) -> f32 {
     match cells {
         0 => f32::MAX,
         0b1111 => f32::MIN,
@@ -118,7 +118,7 @@ fn quadrant(q: u32, dx: f32, dy: f32, r: f32) -> f32 {
 /// The grounds round one corner of the cells, from the four cells that meet there, one for
 /// each terrain, highest priority first (ties in the order met: top left, top right, bottom
 /// left, bottom right): a tile of that terrain and which of the four cells it covers (the bits
-/// of `reach`). `x`, `y`: the corner's world pixel.
+/// of `cover`). `x`, `y`: the corner's world pixel.
 struct Corner {
     x: i32,
     y: i32,
@@ -439,14 +439,13 @@ impl<'a> Painter<'a> {
         let most = (SPILL + SPILL_CELL + SPILL_FINE).max(SHORE.0 + SHORE.1);
         let mut gap = f32::MAX;
         for (k, &(tile, cells)) in c.grounds[..c.n - 1].iter().enumerate() {
-            let d = reach(cells, dx, dy);
+            let d = cover(cells, dx, dy);
             let kind = self.kind(tile);
             if let Some(bank) = kind.def.bank {
                 if d < BANK.1 + STONE_R.1 && d > BANK.0 - STONE_R.1 {
                     let (mx, my, r, h, joint) = stone(wx, wy);
                     let (vx, vy) = (wx as f32 + 0.5 - mx, wy as f32 + 0.5 - my);
-                    let m = reach(cells, mx - c.x as f32, my - c.y as f32);
-                    if vx.hypot(vy) < r && m > BANK.0 && m < BANK.1 {
+                    if vx.hypot(vy) < r && self.in_bank(kind.terrain, mx, my) {
                         return Show::Bank(
                             bank,
                             vx / r,
@@ -467,27 +466,42 @@ impl<'a> Painter<'a> {
             if d >= most + FOAM.0 + FOAM.1 + FOAM.2 {
                 continue; // too far to reach the pixel, or to foam there
             }
-            // The spill and the rim vary along the edge nearest the pixel, a different run on
-            // each line of the grid: the coarse noise has its lattice points on the middle of
-            // the cells, so each cell's stretch of an edge spills its own depth, and the fine
-            // noise makes the tufts.
-            let east_west = match cells {
-                0b0011 | 0b1100 => true,
-                0b0101 | 0b1010 => false,
-                _ => dy.abs() < dx.abs(),
+            // The spill and the width of the rim vary along the edge, a different run on each
+            // line of the grid: the coarse noise has its lattice points on the middle of the
+            // cells, so each cell's stretch of an edge spills its own depth, and the fine noise
+            // makes the tufts. Never less than nothing: a ground covers its own cells up to
+            // their edge.
+            let along = |t: i32, line: i32| {
+                let spill = if shore && k == c.n - 2 {
+                    SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
+                } else {
+                    (SPILL
+                        + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
+                        + SPILL_FINE * noise(t, 3, line, 8))
+                    .max(0.0)
+                };
+                (spill, 2.0 * RIM * noise(t, 3, line, 13))
             };
-            let (t, line) = if east_west { (wx, c.y) } else { (wy, c.x) };
-            let spill = if shore && k == c.n - 2 {
-                SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
+            // Round a corner both edges count, the one running east to west more on its side
+            // of the slant, with a soft change across it so the tufts do not jump there.
+            let east_west = match cells {
+                0b0011 | 0b1100 => 1.0,
+                0b0101 | 0b1010 => 0.0,
+                _ => ((dx.abs() - dy.abs()) / 4.0 + 0.5).clamp(0.0, 1.0),
+            };
+            let (spill, rim) = if east_west == 1.0 {
+                along(wx, c.y)
+            } else if east_west == 0.0 {
+                along(wy, c.x)
             } else {
-                // Never less than nothing: a ground covers its own cells up to their edge.
-                (SPILL
-                    + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
-                    + SPILL_FINE * noise(t, 3, line, 8))
-                .max(0.0)
+                let ((s1, r1), (s0, r0)) = (along(wx, c.y), along(wy, c.x));
+                (
+                    s1 * east_west + s0 * (1.0 - east_west),
+                    r1 * east_west + r0 * (1.0 - east_west),
+                )
             };
             if d < spill {
-                return if kind.edge.is_some() && d > spill - 2.0 * RIM * noise(t, 3, line, 13) {
+                return if kind.edge.is_some() && d > spill - rim {
                     Show::Rim(k)
                 } else {
                     Show::Ground(k)
@@ -496,6 +510,33 @@ impl<'a> Painter<'a> {
             gap = gap.min(d - spill);
         }
         Show::Shore(gap)
+    }
+
+    /// Whether the stone with its middle at (`mx`, `my`) is one of the bank of the ground of
+    /// `terrain`: worked out from the cells round the corner nearest that middle, so every
+    /// pixel of the stone gets the same answer, whichever corner it lies nearest.
+    fn in_bank(&self, terrain: usize, mx: f32, my: f32) -> bool {
+        let half = (TILE / 2) as f32;
+        let cx = ((mx - half) / TILE as f32).floor() as i32;
+        let cy = ((my - half) / TILE as f32).floor() as i32;
+        let mut cells = 0;
+        for (i, (x, y)) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)]
+            .into_iter()
+            .enumerate()
+        {
+            if self
+                .ground(x, y)
+                .is_some_and(|t| self.kind(t).terrain == terrain)
+            {
+                cells |= 1 << i;
+            }
+        }
+        let m = cover(
+            cells,
+            mx - ((cx + 1) * TILE) as f32,
+            my - ((cy + 1) * TILE) as f32,
+        );
+        m > BANK.0 && m < BANK.1
     }
 
     /// The colour of the world pixel (`wx`, `wy`) near corner `c`, with `texel(k)` the colour
