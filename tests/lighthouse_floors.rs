@@ -91,7 +91,7 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
         let i = FLOORS.iter().position(|f| f == here).unwrap();
         assert_eq!(
             ways(&c, here, FLOORS[i - 1])[0].0,
-            (1, 3),
+            (7, 3),
             "{here}: the hatch down"
         );
         assert_eq!(
@@ -99,7 +99,7 @@ fn the_ways_are_in_the_same_places_on_every_floor() {
             (5, 2),
             "{here}: the way up"
         );
-        assert_eq!(tile(&c, here, (1, 3)), "stairs_wood_down", "{here}");
+        assert_eq!(tile(&c, here, (7, 3)), "stairs_wood_down", "{here}");
     }
     assert_eq!(
         ways(&c, "lighthouse", FLOORS[1])[0].0,
