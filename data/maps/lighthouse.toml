@@ -2,7 +2,8 @@
 # room, 9x7, drawn by two big pieces (`lh_living_top` on 4,1 and `lh_living_low` on 4,6);
 # `lh_void` under the wall and outside the circle is what blocks. The way out is 4,6, with the
 # mat on 4,5. The stairs up climb the back wall from their foot on 5,2 to 6,2, in the same place
-# on every floor. The table stands in the middle in line with the door, a chair on each side;
+# on every floor, and come out on the floor above by its hatch on 7,3: one flight over the
+# other along the east wall. The table stands in the middle in line with the door, a chair on each side;
 # the cupboard and the hearth stand against the back wall, Gran's bookshelf and the sea chart
 # against the curved wall, a plant in the low west corner (1,4). From the mat the way goes
 # round the table on both sides, by 2,5 and by 6,5: a plant on either would shut the stairs off
@@ -50,7 +51,7 @@ K###Z###K
 [[warps]]
 at = [5, 2]
 to = "lighthouse_upstairs"
-pos = [2, 3]
+pos = [6, 3]
 
 [[npcs]]
 npc = "mother"
