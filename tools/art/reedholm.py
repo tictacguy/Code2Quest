@@ -1159,9 +1159,8 @@ def pier_plaque(tip=False):
         for y in range(13, 24):
             for x in range(16):
                 g[y][x] = '.'
-        for x in range(0, 16):
-            put(g, x, 13, 'D' if x < 5 else 'd' if x % 2 else '.')
-            put(g, x + 1, 14, 'a' if x % 2 else '.')
+        for x in range(0, 16):                                       # the waterline against the stone:
+            put(g, x, 13, 'D' if x < 5 else 'a')                     # foam in the light, wet dark in its shade
     return g
 
 

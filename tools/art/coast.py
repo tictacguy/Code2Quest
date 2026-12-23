@@ -158,8 +158,8 @@ def beach_rock(v):
     for x in range(1, 15):                                            # sand drifted against its foot
         if speck(x, 0, 93) > 0.2:
             g[13][x] = 'E' if x < cx else 'e'
-        if speck(x, 1, 93) > 0.5:
-            g[14][x] = 'e'
+        if speck(x, 1, 93) > 0.5 and x > cx:                           # its darker sand only on the
+            g[14][x] = 'e'                                            # shaded side, south-east
     return g
 
 
