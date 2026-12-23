@@ -19,7 +19,7 @@ ward = ["stun"]
 
 [[item]]
 id = "hearthstone_pendant"
-name = "Hearthstone Pendant"
+name = "Old Hearth Pendant"
 kind = "armor"
 description = "A flat stone from an old hearth, still warm at night. Whoever wears it keeps cool when things burn."
 price = 380

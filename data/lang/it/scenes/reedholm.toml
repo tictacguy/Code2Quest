@@ -22,7 +22,7 @@ choices = [
 [scene.nodes.shared]
 say = [
   [
-    "Allora abbiamo perso tutti e due per colpa sua.",
+    "Allora quella luce ha tolto qualcuno a me e a te.",
     "Rennick, sono miei ospiti. Sali alla rocca quando vuoi. Vorrei sentire tutto, quando te la sentirai di raccontarlo.",
   ],
 ]
