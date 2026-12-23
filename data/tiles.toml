@@ -2277,6 +2277,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 43
 
 # Thornwick's buildings, each drawn whole and stood on its door tile like the boathouse (see
 # `buildings.sprite` in docs/ART_GUIDE.md): the door tile is walkable, `block` goes on every
@@ -2294,6 +2295,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 28
 
 [[tile]]
@@ -2307,6 +2309,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 28
 
 [[tile]]
@@ -2320,6 +2323,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 24
 
 [[tile]]
@@ -2333,6 +2337,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 44
 glow = 20
 
 [[tile]]
@@ -2346,6 +2351,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 20
 
 [[tile]]
@@ -2359,6 +2365,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 44
 glow = 20
 
 [[tile]]
@@ -2372,6 +2379,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 34
 glow = 16
 
 [[tile]]
@@ -2385,6 +2393,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 34
 glow = 16
 
 [[tile]]
@@ -2398,6 +2407,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 34
 glow = 16
 
 [[tile]]
@@ -2411,6 +2421,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 36
 glow = 16
 
 [[tile]]
@@ -2424,6 +2435,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 24
 glow = 14
 
 [[tile]]
@@ -2437,6 +2449,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 14
 
 [[tile]]
@@ -2450,6 +2463,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 38
 glow = 14
 
 [[tile]]
@@ -4776,6 +4790,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 
 [[tile]]
 id = "keep_tower_b"
@@ -4788,6 +4803,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 
 [[tile]]
 id = "keep_gate"
@@ -4800,6 +4816,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 48
 glow = 14
 
 [[tile]]
@@ -4974,6 +4991,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 38
 
 [[tile]]
 id = "keep_wall_h"
@@ -4986,6 +5004,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 34
 
 [[tile]]
 id = "fish_stall_l"
@@ -5106,6 +5125,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 34
 
 [[tile]]
 id = "keep_wall_v"
@@ -8790,6 +8810,7 @@ tall = true
 layer = "object"
 shadow = false
 wall_shadow = true
+wall_height = 16
 glow = 14
 
 [[tile]]

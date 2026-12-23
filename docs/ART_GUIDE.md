@@ -82,7 +82,7 @@ those colours in every biome.
 
 ## Rules
 
-1. **Light comes from the top left.** Highlights on upper left edges, shadows on lower right.
+1. **Light comes from the top left.** Highlights on upper left edges, shadows on lower right. This is how sprites are painted. Shadows on the ground are cast by the engine (see the buildings' rule 3 below).
 2. **Outlines:** characters, monsters and props get a dark outline (`K`, or the darkest colour of the local ramp for a softer inside line). Use selective outlining: where the outline meets a lit area it can take a dark colour of that ramp. Ground tiles have **no** black outline.
 3. **Cluster shading, no pillow shading.** Shade in clusters that follow the form and the light direction. Never draw a dark rim all round with a bright centre.
 4. **Measured dithering.** Use it only on large smooth surfaces (sky, backdrops, big stone faces) and only as a 50% checker between two adjacent ramp colours. No noise.
@@ -179,7 +179,7 @@ Rivers: `river` is fresh running water in the sea's own blue with a touch of gre
   - Behind the table, on the row above it, go the chairs facing down (`chair`). Never put a chair facing down beside a table.
   - `inn_table_l` and `inn_table_r` make one table with a deep top.
   - At the counter, `bar_stool` (16x24) stands on the row in front of it, its seat just under the counter's edge. Leave a tile between two stools.
-- **Shadows.** Furniture sets `wall_shadow = true` in `data/tiles.toml`: its own shape falls on the floor, down and to the right. It never falls on other furniture.
+- **Shadows.** Furniture sets `wall_shadow = true` in `data/tiles.toml`: its own shape falls on the floor, down and to the right. It never falls on other furniture. Indoors the shadow always falls this way, whatever the hour.
 - **The layout.**
   - Lay a room out in zones that touch, such as the counter with its shelves, the hearth with its rug, armchair and woodpile, the tables, and the store with its kegs, chests and sacks.
   - Fill corners with small groups (`sacks`, `basket`, `barrel`, `crate`, `woodpile`) rather than single pieces in open floor. A smaller room is better than empty floor.
@@ -217,7 +217,7 @@ Volume: every building is seen from above at three quarters, and these rules mak
 
 1. The roof is the biggest thing. Its front slope shows above the wall, from the ridge (capped, lit along its top) down to the eave, and takes half the building's height or more.
 2. Thickness shows. The eave is an edge three or four pixels deep, lit on its top row and inked under it. A hipped roof's ends are sloping faces, the west one in the light and the east one in shade. Without a hip, the ends show a lit board at the west and a shaded edge at the east. A gable that faces us (a dormer, a porch) has its two roof bands running back from its edges. A chimney is a block with its east side in shade and a dark flue in its cap.
-3. Shadows. The eave throws a shadow on the wall right under it, a sharp dark edge and then four rows that fade out. The building's shadow on the ground, to its east and along its foot, is cast by the engine: the tile has `wall_shadow = true`. Do not paint it in the sprite.
+3. Shadows. The eave throws a shadow on the wall right under it, a sharp dark edge and then four rows that fade out. The building's shadow on the ground is cast by the engine: the tile has `wall_shadow = true`. Do not paint it in the sprite. At night it falls a few pixels to the east and along the foot. By day, under the open sky, the sun casts it behind the building and to the right: long and low in the morning and evening, short at noon. For that the engine needs to know how high the walls stand, so a building with `wall_shadow` also sets `wall_height`: the pixels from the bottom of the sprite (the foot of the walls on its tile) up to the eaves of its tallest wall, at most 48. Above the eaves the roof leans back, so its shadow stays close and does not stretch out like a tower's. Measure it on the sprite, up to the eave of the tallest wall. A tile without `wall_height` casts as if the whole sprite stood upright, which is right for trees, lamp posts and the lighthouse.
 4. Outline. Roof, walls and anything that juts out are outlined in ink (`K`).
 
 The same rules apply to Saltmere's `boathouse`. Buildings made of tiles (roof and wall pieces) stay as they are. Thornwick's houses are being redrawn whole, and the wall pieces also make the walls of rooms, where an eave's shadow at the top of every tile would draw stripes.
