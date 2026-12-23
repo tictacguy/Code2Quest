@@ -223,25 +223,37 @@ def stairs_down():
 
 
 
-BED = topdown.rows('bed')                                      # seen from above: headboard, pillow, blanket
+BED_LONG = topdown.rows('bed_long')                            # 1x2: bed_head is its north cell, bed the south one
+
+
+def bed_asleep_head():
+    """The bed's north cell with someone asleep on the pillow, for a bed with no person standing
+    on it: the head and the sheet of the sleep frame in tools/art/people.py, without the z and
+    without the blush, a key only people use."""
+    import people
+    g = [list(r) for r in BED_LONG[:16]]
+    frame = people.sleep(people.compose(people.CAST['villager_m'], 'down', 0), z=False)
+    for y in range(16):
+        for x in range(16):
+            c = frame[6 + y][2 + x]
+            if c != '.':
+                g[y][x] = 's' if c == '6' else c                     # blush is for people only
+    return [''.join(r) for r in g]
 
 
 def bed_asleep(breath):
-    """Someone asleep: a head of hair on the pillow and the quilt over a curled shape."""
-    b = [list(r) for r in BED]
-    for x, y, r in ((5, 4, ['.mmmm.', 'mUUUUm', 'mUkkUm', '.mmmm.']),):
-        for j, row in enumerate(r):
-            for i, c in enumerate(row):
-                if c != '.':
-                    b[y + j][x + i] = c
-    hump = ['..mmmmmmmm..', '.mRoRRoRRom.'] if breath else ['............', '..mmmmmmmm..']
-    for j, row in enumerate(hump):
-        for i, c in enumerate(row):
-            if c != '.':
-                b[7 + j][2 + i] = c
-    if breath:
-        b[1][14], b[0][14] = 'W', '.'
-    return [''.join(r) for r in b]
+    """The bed's south cell over a sleeper: the quilt rounds over the body, its east side in
+    shade down to the feet, the shoulders lit; breathing in, the shoulders rise a pixel wider."""
+    g = [list(r) for r in BED_LONG[16:]]
+    w = 1 if breath else 0
+    for y in range(0, 10):                                      # the shade along the body's east side
+        x = 11 if y < 4 else 10
+        g[y][x + (w if y < 2 else 0)] = 'r'
+    for y in range(0, 2 + w):                                   # the shoulders, lit
+        for x in range(4 - w, 7):
+            g[y][x] = 'o' if (x + y) % 2 == 0 else 'R'
+    g[10][7], g[10][8], g[10][9] = 'r', 'r', 'r'                # the feet
+    return [''.join(r) for r in g]
 
 
 TOWEL_RACK = [
@@ -373,7 +385,10 @@ def sprites():
         (TOWN, sprite_text('counter_r', 16, 24, [('base', counter_end('r'))])),
         (TOWN, sprite_text('counter', 16, 24, [('base', COUNTER)],
                            'Interior furniture. counter, counter_l and counter_r join seamlessly in a row.')),
-        (TOWN, sprite_text('bed', 16, 16, [('base', BED)])),
+        (TOWN, sprite_text('bed_head', 16, 16, [('base', BED_LONG[:16])],
+                           'The bed, two cells long: bed_head (headboard, pillow, the sheet turned down) on the north\n'
+                           'cell, bed (the quilt and the footboard) on the south one. A sleeper lies on bed_head.')),
+        (TOWN, sprite_text('bed', 16, 16, [('base', BED_LONG[16:])])),
         (TOWN, sprite_text('chair', 16, 16, [('base', topdown.rows('chair'))])),
         (TOWN, sprite_text('crate', 16, 16, [('base', topdown.rows('crate'))])),
         (TOWN, sprite_text('shelf_bottles', 16, 16, [('base', SHELF_BOTTLES)])),
@@ -388,6 +403,7 @@ def sprites():
         (TOWN, sprite_text('lectern', 16, 16, [('base', LECTERN)])),
         (TOWN, sprite_text('stairs_wood_up', 16, 32, [('base', stairs_up())], 'Stairs up: on the floor row against the back wall, rising into it.')),
         (TOWN, sprite_text('stairs_wood_down', 16, 16, [('base', stairs_down())], 'A stairwell in the floor with a rail round it.')),
+        (TOWN, sprite_text('bed_asleep_head', 16, 16, [('base', bed_asleep_head())])),
         (TOWN, sprite_text('bed_asleep', 16, 16, [('f0', bed_asleep(False)), ('f1', bed_asleep(True))])),
         (TOWN, sprite_text('towel_rack', 16, 16, [('base', TOWEL_RACK)])),
         (TOWN, sprite_text('niche_lantern', 16, 16, [('base', NICHE)])),

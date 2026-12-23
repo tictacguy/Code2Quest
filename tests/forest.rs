@@ -413,3 +413,23 @@ fn in_the_sea_or_in_a_wood_an_object_takes_their_ground() {
     assert!(sea > 10 && woods > 100, "{sea} in water, {woods} in woods");
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+#[test]
+fn the_trees_of_a_wood_stand_on_the_grid() {
+    // As if everything were on a grid: each tree on the middle of its cell's bottom edge,
+    // the rows not staggered and no tree strayed, at the north edge either.
+    let (_, content) = load();
+    let mut woods = 0;
+    for d in &content.tiles {
+        if let Some(f) = &d.forest {
+            woods += 1;
+            assert_eq!((f.shift, f.jitter), (0, (0, 0)), "{}", d.id);
+            assert_eq!(f.north_edge, None, "{}", d.id);
+        }
+    }
+    assert!(woods > 0);
+    for id in ["forest", "forest_b", "pine_b"] {
+        let d = content.tile(content.tile_index[id]);
+        assert!(!d.jitter, "{id} strays from its cell");
+    }
+}

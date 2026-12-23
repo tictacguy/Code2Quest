@@ -17,8 +17,8 @@ music = "saltmere"
 grid = '''
 K#######K
 ####A####
-##.=bG.##
-#>.....]#
+##.=HG.##
+#>..b..]#
 #.......#
 ##.n_N.##
 K###Z###K
@@ -36,6 +36,7 @@ K###Z###K
 "_" = "rug"
 "]" = "side_shelf_r"
 "b" = "bed"
+"H" = "bed_head"
 "N" = "armchair"
 "n" = "nightstand"
 
@@ -53,6 +54,11 @@ pos = [5, 3]
 # Bedtime: Gran is asleep.
 [[patches]]
 at = [4, 2]
+tile = "bed_asleep_head"
+when = ["flag:bedtime", "!flag:massacre"]
+
+[[patches]]
+at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 

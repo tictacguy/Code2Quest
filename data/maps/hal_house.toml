@@ -14,8 +14,8 @@ grid = '''
 #......,,,#
 #rD.a..,,,#
 #...123Tl.#
-#...789..b#
-#cPu.._...#
+#...789..H#
+#cPu.._..b#
 ######_####
 '''
 
@@ -38,6 +38,7 @@ grid = '''
 "T" = "table_set"
 "_" = "rug"
 "b" = "bed"
+"H" = "bed_head"
 "c" = "blanket_chest"
 "l" = "chair_side_l"
 "o" = "window"

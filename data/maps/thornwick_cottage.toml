@@ -12,9 +12,9 @@ exit = { at = [0, 0], to = "thornwick", pos = [17, 29] }
 grid = '''
 #########
 #o#S#&#o#
-#...a...#
-#b.123rT#
-#c.789..#
+#.H.a...#
+#.b123rT#
+#.c789..#
 #.....P0#
 ####_####
 '''
@@ -36,6 +36,7 @@ grid = '''
 "_" = "rug"
 "a" = "armchair"
 "b" = "bed"
+"H" = "bed_head"
 "c" = "blanket_chest"
 "o" = "window"
 "r" = "chair_side_r"

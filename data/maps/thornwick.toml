@@ -355,6 +355,11 @@ text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
 at = [34, 37]
 text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
 
+# The forge's own door, shut: Brannock works in the open bay in front of it.
+[[signs]]
+at = [34, 18]
+text = ["The door behind the bay is barred. Brannock does his work out here, where the air moves."]
+
 [[patches]]
 at = [55, 12]
 tile = "grass"
