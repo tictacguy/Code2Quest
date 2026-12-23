@@ -1413,6 +1413,15 @@ impl App {
         self.fade.as_ref().is_some_and(|f| f.cut.is_some())
     }
 
+    /// The frame the map is drawn at: it stops when the screen starts to go dark, so nothing
+    /// in the scene moves while it fades out (trees swaying in the wind, people idling).
+    pub fn scene_frame(&self) -> u64 {
+        match &self.fade {
+            Some(f) if f.cut.is_some() => f.since,
+            _ => self.frame,
+        }
+    }
+
     /// The screen is dark: make the change it hid, and bring the new scene out of black.
     fn cut(&mut self) {
         let Some(cut) = self.fade.take().and_then(|f| f.cut) else {
