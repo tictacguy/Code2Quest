@@ -1157,34 +1157,6 @@ def ford_stone(seed=1):
     return g
 
 
-def keep_reflection():
-    """The keep's reflection on the lake at dusk, 32x48 (cut into six tiles 1..6, top left to
-    bottom right): the towers and the gallery upside down, stretched and broken into wavering
-    bands, the slate and stone gone to dusk blues, a gold glint where a window is lit. Every
-    other pixel is left clear so the water shows through."""
-    g = grid(32, 48)
-    for y in range(48):
-        wob = round(1.5 * math.sin(y * 0.9))
-        t = y / 47
-        for x in range(32):
-            xx = x - wob
-            tower = (2 <= xx <= 11) or (20 <= xx <= 29)
-            wall = 6 <= y <= 30 and 8 <= xx <= 23
-            roofs = y > 30 and ((2 + (y - 30) * 0.3 <= xx <= 11 - (y - 30) * 0.3) or
-                                (20 + (y - 30) * 0.3 <= xx <= 29 - (y - 30) * 0.3))
-            if not (tower and y <= 30 or wall or roofs):
-                continue
-            if (x + y) % 2 and t > 0.15:
-                continue                                              # the water between
-            if y % 6 == 5 and speck(x, y, 2) > 0.3:
-                continue                                              # a break in a ripple
-            c = 'p' if roofs else 'b' if t > 0.5 else 'Q'
-            if 10 <= y <= 14 and xx in (6, 7, 24, 25):
-                c = 'Y'                                               # a lit window, broken up
-            g[y][x] = c
-    return g
-
-
 def lake_shrine(night=False):
     """The lake's shrine on its islet, whole, three tiles across and two rows back: a low open
     shrine, a hipped roof of reeds on four thin pillars and nothing between them, so the lake
@@ -1893,11 +1865,6 @@ def sprites():
     out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
     out.append(one('ford_stone_b', base(ford_stone(2)), 'A flat stepping stone in the lake.'))
-    refl = keep_reflection()
-    for k in range(6):
-        cx_, cy_ = (k % 2) * 16, (k // 2) * 16
-        out.append(one(f'keep_reflection_{k + 1}', base([row[cx_:cx_ + 16] for row in refl[cy_:cy_ + 16]]),
-                       f"The keep's reflection on the lake at dusk, part {k + 1} of 6 (two across, three down)."))
     out.append(one('lake_shrine', base(lake_shrine()), 'The lake shrine on its islet, open on four thin pillars, a bowl of water under its roof: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))

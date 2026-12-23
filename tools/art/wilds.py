@@ -277,36 +277,36 @@ def cottage(s, x0, y0, w, roof, wall=('w', 'z'), eave=8):
 
 
 def village():
-    """Thornwick from the Vale: five roofs of its cottages and the forge, trees between them, the
-    road running in to the bottom middle, where the village is entered."""
+    """Thornwick from the Vale: five roofs of its cottages and the forge, the road running in to
+    the bottom middle, where the village is entered. It stands on 3x3 cells and every house on
+    one whole cell: three at the back and two at the front, either side of the road, each with
+    the ink under its wall on the last pixel row of its cell. Small bushes stand at the house
+    corners and beside the road, each inside one whole cell."""
     def back(s):
-        cottage(s, 1, 8, 13, 'thatch')
-        cottage(s, 17, 4, 13, 'red')
+        cottage(s, 1, 18, 14, 'thatch')
+        cottage(s, 17, 16, 14, 'red', eave=10)
 
     def forge(s):
-        cottage(s, 33, 8, 14, 'slate', wall=('3', '1'))
-        s.rows(41, 3, ['432', '432', '432', '432', '432'])                 # the forge's chimney, solid stone
-        s.rows(35, 16, ['oO'])                                             # the hearth's glow in the door
-
-    def trees(s):
-        for cx, cy, r in ((15.5, 25, 3.5), (31.5, 24, 3.2), (4, 38, 3.2), (45, 39, 2.8)):
-            s.ellipse(cx, cy, r, r * 0.9, ['g', 'G', 'h', 'H'], bias=.1)
+        cottage(s, 33, 18, 14, 'slate', wall=('3', '1'))
+        s.rows(41, 13, ['432', '432', '432', '432', '432'])                # the forge's chimney, solid stone
+        s.rows(35, 26, ['oO'])                                             # the hearth's glow in the door
 
     def front(s):
-        cottage(s, 2, 26, 15, 'slate')
-        cottage(s, 31, 27, 14, 'thatch')
+        cottage(s, 1, 34, 14, 'slate')
+        cottage(s, 33, 34, 14, 'thatch')
 
-    def bushes(s):
-        for cx, cy, rx, ry in ((10, 44, 3.4, 2.7), (37.5, 44, 2.6, 2.1), (19, 42, 1.6, 1.4)):
+    def bushes(s):                                                         # at the house corners and the road
+        for cx, cy, rx, ry in ((4.5, 45.5, 3.0, 2.2), (43.5, 45.5, 3.0, 2.2), (18.6, 44.5, 2.4, 2.1),
+                               (29.4, 44.5, 2.2, 1.9), (12.8, 29.8, 2.3, 1.8), (19.2, 29.8, 2.3, 1.8)):
             s.ellipse(cx, cy, rx, ry, ['g', 'G', 'h'], bias=.1)
 
-    c = layered(48, 48, [back, forge, trees, front, bushes], ink='m')
-    for x, y, k in ((42, 2, '4'), (43, 1, '5'), (43, 0, 'W'), (44, 0, '5')):          # a thread of smoke over the chimney
+    c = layered(48, 48, [back, forge, front, bushes], ink='m')
+    for x, y, k in ((42, 11, '4'), (43, 10, '5'), (43, 9, 'W'), (44, 9, '5')):      # a thread of smoke over the chimney
         if c.g[y][x] == '.':
             c.g[y][x] = k
-    for y in range(24, 48):                                                # the road in, under the rest
-        for x in range(20, 28):
-            if abs(x + .5 - 24) <= 2.5 + (y - 24) * 0.06 and c.g[y][x] == '.':
+    for y in range(32, 48):                                                # the road in, in the middle column
+        for x in range(18, 30):
+            if abs(x + .5 - 24) <= 2.5 + (y - 32) * 0.1 and c.g[y][x] == '.':
                 c.g[y][x] = 'e' if (x + 2 * y) % 7 else 'Z'
     return c
 
