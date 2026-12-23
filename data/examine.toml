@@ -53,6 +53,9 @@ text = ["Thick as a wall. Here and there the twigs are snapped, low down, about 
 [tiles.lamp]
 text = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
 
+[tiles.lamp_grass]
+text = ["An iron lamp with IGNIS scratched on the cap. It lights itself at dusk, more or less."]
+
 [tiles.lever_down]
 text = ["An iron lever, down. Something somewhere has changed."]
 

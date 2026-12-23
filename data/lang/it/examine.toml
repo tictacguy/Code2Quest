@@ -51,6 +51,9 @@ text = ["Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'alt
 [tiles.lamp]
 text = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
 
+[tiles.lamp_grass]
+text = ["Un lampione di ferro con IGNIS graffiato sul cappello. Si accende da solo al tramonto, più o meno."]
+
 [tiles.lever_down]
 text = ["Una leva di ferro, abbassata. Da qualche parte qualcosa è cambiato."]
 
