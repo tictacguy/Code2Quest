@@ -4943,8 +4943,8 @@ layer = "floor"
 ground = "water"
 
 [[tile]]
-id = "keep_reflection_1"
-sprite = "keep_reflection_1"
+id = "keep_reflection_high"
+sprite = "keep_reflection_high"
 walk = false
 encounter = 0
 glyph = "~"
@@ -4953,8 +4953,8 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "keep_reflection_2"
-sprite = "keep_reflection_2"
+id = "keep_reflection_one_mark"
+sprite = "keep_reflection_one_mark"
 walk = false
 encounter = 0
 glyph = "~"
@@ -4963,38 +4963,8 @@ layer = "object"
 shadow = false
 
 [[tile]]
-id = "keep_reflection_3"
-sprite = "keep_reflection_3"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_4"
-sprite = "keep_reflection_4"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_5"
-sprite = "keep_reflection_5"
-walk = false
-encounter = 0
-glyph = "~"
-color = "night"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "keep_reflection_6"
-sprite = "keep_reflection_6"
+id = "keep_reflection_kings_still"
+sprite = "keep_reflection_kings_still"
 walk = false
 encounter = 0
 glyph = "~"

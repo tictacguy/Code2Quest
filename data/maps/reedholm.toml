@@ -479,16 +479,33 @@ ffffffffff
    ffff
 '''
 
-# At dusk the keep's reflection lies across the lake...
+# At dusk the keep's reflection lies on the lake, close under the island's shore wherever
+# the lake stands (one sprite as wide as the keep, on the middle cell of its bottom row)...
 [[patch_sets]]
-id = "keep_reflection"
-when = ["time:dusk"]
-at = [53, 20]
-legend = { "1" = "keep_reflection_1", "2" = "keep_reflection_2", "3" = "keep_reflection_3", "4" = "keep_reflection_4", "5" = "keep_reflection_5", "6" = "keep_reflection_6" }
+id = "keep_reflection_high"
+when = ["time:dusk", "!flag:lake_one_mark", "!flag:lake_kings_still"]
+at = [52, 20]
+legend = { "r" = "keep_reflection_high" }
 grid = '''
-12
-34
-56
+r
+'''
+
+[[patch_sets]]
+id = "keep_reflection_one_mark"
+when = ["time:dusk", "flag:lake_one_mark", "!flag:lake_kings_still"]
+at = [52, 21]
+legend = { "r" = "keep_reflection_one_mark" }
+grid = '''
+r
+'''
+
+[[patch_sets]]
+id = "keep_reflection_kings_still"
+when = ["time:dusk", "flag:lake_kings_still"]
+at = [52, 22]
+legend = { "r" = "keep_reflection_kings_still" }
+grid = '''
+r
 '''
 
 # ...and stones come up along it, round the shrine's rock to the foot of its steps...

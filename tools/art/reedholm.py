@@ -1157,33 +1157,114 @@ def ford_stone(seed=1):
     return g
 
 
-def keep_reflection():
-    """The keep's reflection on the lake at dusk, 32x48 (cut into six tiles 1..6, top left to
-    bottom right): the towers and the gallery upside down, stretched and broken into wavering
-    bands, the slate and stone gone to dusk blues, a gold glint where a window is lit. Every
-    other pixel is left clear so the water shows through."""
-    g = grid(32, 48)
-    for y in range(48):
-        wob = round(1.5 * math.sin(y * 0.9))
-        t = y / 47
-        for x in range(32):
-            xx = x - wob
-            tower = (2 <= xx <= 11) or (20 <= xx <= 29)
-            wall = 6 <= y <= 30 and 8 <= xx <= 23
-            roofs = y > 30 and ((2 + (y - 30) * 0.3 <= xx <= 11 - (y - 30) * 0.3) or
-                                (20 + (y - 30) * 0.3 <= xx <= 29 - (y - 30) * 0.3))
-            if not (tower and y <= 30 or wall or roofs):
-                continue
-            if (x + y) % 2 and t > 0.15:
-                continue                                              # the water between
-            if y % 6 == 5 and speck(x, y, 2) > 0.3:
-                continue                                              # a break in a ripple
-            c = 'p' if roofs else 'b' if t > 0.5 else 'Q'
-            if 10 <= y <= 14 and xx in (6, 7, 24, 25):
-                c = 'Y'                                               # a lit window, broken up
-            g[y][x] = c
+# The keep as reedholm.toml stands it, for its reflection: (sprite, cell x, cell y), the cells
+# of the map. The reflection is drawn from these, so it keeps the keep's own outline.
+KEEP_PIECES = (
+    ('keep_wall_h', 50, 7), ('keep_wall_h_b', 51, 7), ('keep_wall_h', 52, 7), ('keep_wall_h_b', 53, 7),
+    ('keep_wall_h', 54, 7), ('keep_tower', 48, 8), ('keep_tower_b', 56, 8), ('keep_wall_v', 47, 9),
+    ('keep_wall_v', 57, 9), ('keep_tower_b', 48, 11), ('keep_wall_h', 50, 11), ('keep_gate', 52, 11),
+    ('keep_wall_h', 54, 11), ('keep_tower', 56, 11),
+)
+REFL_X0, REFL_W, REFL_H = 47, 176, 96     # cells 47..57, as wide as the keep; six rows of lake
+# The lake at its three heights: the patch sets that lower it, and the reflection's top row
+# (the first row of open water under the island) and the cell it stands on at each height.
+LAKES = (
+    ('high', (), 15, (52, 20)),
+    ('one_mark', ('lake_one_mark',), 16, (52, 21)),
+    ('kings_still', ('lake_one_mark', 'lake_kings_still'), 17, (52, 22)),
+)
+
+
+def keep_front():
+    """The keep's front as the game draws it, 176x192, from the island's west edge (cell 47)
+    and the top of the map: every piece stood on its cell, the back ones first."""
+    W, H = REFL_W, 12 * 16
+    pieces = {'keep_wall_h': keep_wall_h(), 'keep_wall_h_b': keep_wall_h_b(),
+              'keep_wall_v': keep_wall_v(), 'keep_tower': keep_tower(),
+              'keep_tower_b': keep_tower_b(), 'keep_gate': keep_gate(True)}
+    g = grid(W, H)
+    for name, cx, cy in sorted(KEEP_PIECES, key=lambda p: (p[2], p[1])):
+        s = pieces[name]
+        x0 = (cx - REFL_X0) * 16 + 8 - len(s[0]) // 2
+        y0 = (cy + 1) * 16 - len(s)
+        for y, row in enumerate(s):
+            for x, c in enumerate(row):
+                if c != '.' and 0 <= x0 + x < W and 0 <= y0 + y < H:
+                    g[y0 + y][x0 + x] = c
     return g
 
+
+def lake_cells(flags):
+    """The map's cells at one height of the lake: the grid, then the patch sets those flags
+    turn on (only the lake's own, the ones the reflection has to keep clear of)."""
+    import tomllib
+    from common import ROOT
+    m = tomllib.load(open(f'{ROOT}/data/maps/reedholm.toml', 'rb'))
+    rows = m['grid'].strip('\n').split('\n')
+    cells = {(x, y): m['legend'].get(ch, '?') for y, r in enumerate(rows) for x, ch in enumerate(r)}
+    sets = [('lake_one_mark', 'flag:lake_one_mark'), ('lake_kings_still', 'flag:lake_kings_still'),
+            ('dusk_stones', 'time:dusk'), ('dusk_stones_sunk', '!flag:lake_kings_still')]
+    for ps in m['patch_sets']:
+        for sid, cond in sets:
+            if ps['id'] != sid:
+                continue
+            on = cond == 'time:dusk' or (cond.startswith('!') and cond[6:] not in flags) or cond[5:] in flags
+            if not on:
+                continue
+            ax, ay = ps['at']
+            for dy, r in enumerate(ps['grid'].split('\n')):
+                for dx, ch in enumerate(r):
+                    if ch != ' ':
+                        cells[(ax + dx, ay + dy)] = ps['legend'][ch]
+    return cells
+
+
+def keep_reflection(lake):
+    """The keep's reflection on the lake at dusk, 176x96, as wide as the keep and lying close
+    under the island's south shore: the keep's own front turned upside down and squashed, every
+    row shifted a little as the water moves, broken by bands of open water and fading out
+    downwards; stone, timber and slate gone to the lake's dark blues, the gate's lantern a few
+    gold dashes. Every other pixel is left clear so the water shows through. Nothing is drawn
+    within two pixels of the shore, or within three of the old pier and the ford's stones, so
+    those stay as they are. lake: 0, 1 or 2, the lake high, one mark down, at the king's mark."""
+    _, flags, top, _ = LAKES[lake]
+    cells = lake_cells(flags)
+    def open_water(px, py, margin):
+        for dy in range(-margin, margin + 1):
+            for dx in range(-margin, margin + 1):
+                if cells.get(((px + dx) // 16, (py + dy) // 16)) != 'water':
+                    return False
+        return True
+    def margin_at(px, py):
+        near = {cells.get(((px + dx) // 16, (py + dy) // 16), '')
+                for dy in (-3, 0, 3) for dx in (-3, 0, 3)}
+        return 3 if any(t.startswith(('dock_old', 'pier_plaque', 'ford_stone')) for t in near) else 2
+    src = keep_front()
+    sh = len(src)
+    tone = {}                                                         # the keep's colours, on the lake at dusk
+    for cs, t in (('1ubpgr', 'b'), ('Km2QlUiyMk', 'Q'), ('3VnqzXN', 'V'), ('45WwxSZ', 'd'), ('YLOo', 'Y')):
+        for c in cs:
+            tone[c] = t
+    g = grid(REFL_W, REFL_H)
+    for r in range(REFL_H):
+        sy = sh - 1 - int(r * 1.25)                                   # a little squashed, from the keep's foot up
+        if sy < 0:
+            break
+        wob = round(1.8 * math.sin(r * 0.9 + 0.5))                    # each row shifted as the water moves
+        fade = r / (REFL_H - 1)
+        keep = (0.9 if r % 2 == 0 else 0.22) * (1 - 0.6 * fade)       # every other row mostly open water
+        for x in range(REFL_W):
+            sx = x - wob
+            if not 0 <= sx < REFL_W or src[sy][sx] == '.':
+                continue
+            edge = min(sx, REFL_W - 1 - sx) + speck(r, 0, 53) * 4      # the sides frayed, not cut straight
+            if speck((x + r * 5) // 3, r, 47) > keep * min(1, edge / 8):
+                continue                                              # broken into short dashes
+            px, py = REFL_X0 * 16 + x, top * 16 + r
+            if not open_water(px, py, margin_at(px, py)):
+                continue
+            g[r][x] = tone.get(src[sy][sx], 'Q')
+    return g
 
 def lake_shrine(night=False):
     """The lake's shrine on its islet, whole, three tiles across and two rows back: a low open
@@ -1893,11 +1974,9 @@ def sprites():
     out.append(one('pier_plaque_tip', base(pier_plaque(tip=True)), "The plaque's top above the water, the lake one mark down."))
     out.append(one('ford_stone', base(ford_stone(1)), 'A flat stepping stone in the lake.'))
     out.append(one('ford_stone_b', base(ford_stone(2)), 'A flat stepping stone in the lake.'))
-    refl = keep_reflection()
-    for k in range(6):
-        cx_, cy_ = (k % 2) * 16, (k // 2) * 16
-        out.append(one(f'keep_reflection_{k + 1}', base([row[cx_:cx_ + 16] for row in refl[cy_:cy_ + 16]]),
-                       f"The keep's reflection on the lake at dusk, part {k + 1} of 6 (two across, three down)."))
+    for k, (lake, _, _, _) in enumerate(LAKES):
+        out.append(one(f'keep_reflection_{lake}', base(keep_reflection(k)),
+                       f"The keep's reflection on the lake at dusk, as wide as the keep, under the island's shore with the lake {lake.replace('_', ' ')}."))
     out.append(one('lake_shrine', base(lake_shrine()), 'The lake shrine on its islet, open on four thin pillars, a bowl of water under its roof: three tiles across.'))
     out.append(one('keep_wall_h', base(keep_wall_h()), "The keep's curtain wall, east-west."))
     out.append(one('keep_wall_h_b', base(keep_wall_h_b()), "The keep's curtain wall with a buttress: alternate it with keep_wall_h."))

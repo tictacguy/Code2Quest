@@ -11,7 +11,8 @@ means the object is drawn half on a cell that is not its own.
 Checked: every object a map places, in its grid and in each of its patches and patch sets on
 their own (the cells beside are read with that patch laid on the map), and the objects the
 engine places by itself (ENGINE), which have no foot but their one cell. Not checked: the Vale
-(UNCHECKED_MAPS) until its scenery is drawn on whole cells. EXCUSED holds the pieces that still
+(UNCHECKED_MAPS) until its scenery is drawn on whole cells, and what lies flat on the water
+(FLAT), which stands on nothing and has no foot. EXCUSED holds the pieces that still
 spill on main, each with the branch that fixes it (take the entry out when that branch is in),
 or with the reason it is kept as drawn.
 
@@ -27,6 +28,8 @@ FOOT = ('block',              # the tiles that stand for the rest of an object's
         'lh_void')            # outside the round lighthouse rooms, under the room's own wall
 UNCHECKED_MAPS = ('vale',)
 ENGINE = ('ow_nomad_tent',)   # src/content/nomads.rs TENT: stood on the Vale where a merchant camps
+FLAT = ('keep_reflection_high', 'keep_reflection_one_mark',   # the keep's reflection on the lake
+        'keep_reflection_kings_still')                        # (reedholm.py), kept off the shore there
 
 # tile id: the branch that brings its base inside its cells, or why it stays as it is
 EXCUSED = {
@@ -108,7 +111,7 @@ def check(root):
     tiles = {t['id']: t for t in tomllib.load(open(os.path.join(root, 'data', 'tiles.toml'), 'rb'))['tile']}
     reach = {}                                                          # tile id: {dx: pixels}
     for tid, t in tiles.items():
-        if t.get('layer') != 'object':
+        if t.get('layer') != 'object' or tid in FLAT:
             continue
         worst = {}
         for name in [t['sprite']] + t.get('alt', []):
