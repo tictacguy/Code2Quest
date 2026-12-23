@@ -383,10 +383,10 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Mirrorwake | Scia di specchio | la lancia del re |
 | lake steel, lake-ash | acciaio di lago, frassino di lago | |
 | Saffa, Ilvo | invariati | i due mercanti ambulanti |
-| Saffa's Pack, Ilvo's Fireside Forge | La bisaccia di Saffa, La fucina al fuoco di Ilvo | |
+| Saffa's Pack, Ilvo's Fireside Forge | La bisaccia di Saffa, La fucina da campo di Ilvo | |
 | Ninefold Knot, Old Hearth Pendant, Rootbound Ring, Dusk Veil, Drifter's Coat, Crooked Hat, Whistling Turnip, Firefly Charm | Nodo dei nove giri, Ciondolo di pietra del focolare, Anello di radice, Velo del crepuscolo, Cappotto del viandante, Cappello storto, Rapa che fischia, Amuleto della lucciola | |
 | Squallbrand, Squall Jar | Lama di burrasca, Vaso di burrasca | |
-| Cinder Kris, Galewing Bow, Stonefist Wraps, Dawnglass Rod | Kris di brace, Arco ala di raffica, Fasce pugno di pietra, Verga di vetro d'alba | |
+| Cinder Kris, Galewing Bow, Stonefist Wraps, Dawnglass Rod | Kris di brace, Arco di raffica, Fasce di sasso, Verga di vetro d'alba | |
 | Campfire Broth, Sneezing Powder | Brodo del bivacco, Polvere da starnuto | |
 
 ## Scelte fissate (2026-12-19)
