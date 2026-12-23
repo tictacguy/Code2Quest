@@ -18,7 +18,7 @@ K#######K
 ####A####
 ##.dl<.##
 #>.....R#
-#.......#
+#..H....#
 ##=b_..##
 K###Z###K
 '''
@@ -34,6 +34,7 @@ K###Z###K
 "=" = "sea_chest"
 "_" = "rug"
 "b" = "bed"
+"H" = "bed_head"
 "d" = "desk"
 "l" = "chair_side_l"
 "R" = "bookshelf"
