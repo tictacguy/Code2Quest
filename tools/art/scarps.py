@@ -2,8 +2,9 @@
 Thornwick's slopes). The map thinks in blocks: a level is a block of cells one height above the
 ground around it, its edges run on the sides of the cells and turn only at right angles. In the
 pixels the edge is soft: corners rounded off by a few pixels, the grass spilling over it
-unevenly, one face of stone half a cell high under its south edge with the grass hanging over
-its top. Light from the top left.
+unevenly. Under its south edge a face fills the row below the ledge: 3 to 8 px of grass
+hanging over about 10 px of stone (0.6 of a cell), its foot at the bottom of the cell. Light
+from the top left.
 
 The pieces are named scarp_<skin>_<piece>, in three skins: `earth`, a bank of soil and stones
 under the grass, for meadows and hills; `rock`, grey stones, for headlands and sea cliffs;
