@@ -16,7 +16,7 @@ grid = '''
 K#######K
 ####A####
 ##.C&<.##
-#R.....x#
+#R......#
 #....rTl#
 ##P._..##
 K###Z###K
@@ -37,7 +37,6 @@ K###Z###K
 "_" = "rug"
 "l" = "chair_side_l"
 "r" = "chair_side_r"
-"x" = "barrel"
 
 # Up to your room, beside its hatch.
 [[warps]]
