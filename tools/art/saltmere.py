@@ -519,26 +519,24 @@ def lighthouse(night=False):
             for ry in range(back - 9, back):
                 if g[ry][x] == '.':
                     g[ry][x] = 'K'
-    # the plinth: a square course of dressed stone under the round footing, as wide as the seven
-    # tiles of the foot, so the tower stands on whole cells; its top seen from above round the
-    # ring, its face in front down to the bottom edge
+    # the plinth: one low step of dressed stone as wide as the seven tiles of the foot, the round
+    # footing standing on it, so the tower stands on whole cells; its top seen at three quarters,
+    # light, its face in front darker, down to the bottom edge
     px0, px1 = (LW - 112) // 2 + 1, (LW + 112) // 2 - 2
-    for y in range(LH - 47, LH - 1):
+    for y in range(LH - 10, LH - 1):
         for x in range(px0, px1 + 1):
             if g[y][x] != '.':
                 continue
-            if y == LH - 9:                                           # the lit edge of its top
-                c = '5' if x < cx else '4'
-            elif y >= LH - 8:                                         # the face, in shade to the east
+            if y < LH - 5:                                            # the top, flags
+                c = '5' if y == LH - 10 and x < cx else '4' if x < cx else '3'
+                if x % 12 == 0:
+                    c = '3' if c in '45' else '2'
+            elif y == LH - 5:                                         # its front edge
                 c = '3' if x < cx else '2'
-                if (y - (LH - 8)) % 4 == 3 or (x + ((y - (LH - 8)) // 4) * 6) % 12 == 0:
+            else:                                                     # the face, in shade to the east
+                c = '2' if x < cx else '1'
+                if (x + (y // 2) * 6) % 12 == 0:
                     c = '1'
-            else:                                                     # the top, flags
-                c = '4' if x < cx else '3'
-                if (x // 12 + (y - (LH - 47)) // 8) % 3 == 0:
-                    c = '3' if c == '4' else '2'
-                if x % 12 == 0 or (y - (LH - 47)) % 8 == 7:
-                    c = '2'
             g[y][x] = c
     g = ink(g, 'K')
     if night:
