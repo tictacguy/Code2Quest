@@ -217,6 +217,7 @@ fn the_story_keeps_its_places() {
         asleep("lighthouse_parents", (7, 4)),
         "Mum and Dad asleep at bedtime"
     );
+    assert!(asleep("lighthouse_parents", (6, 4)), "both of them");
     assert!(asleep("lighthouse_gran", (4, 2)), "Gran asleep at bedtime");
     let gran = c.map("lighthouse_gran");
     assert!(

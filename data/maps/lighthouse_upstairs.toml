@@ -16,8 +16,8 @@ music = "saltmere"
 grid = '''
 K#######K
 ####A####
-##.d.<.##
-#>......#
+##.dl<.##
+#>.....R#
 #b......#
 ##=._..##
 K###Z###K
@@ -35,6 +35,8 @@ K###Z###K
 "_" = "rug"
 "b" = "bed"
 "d" = "desk"
+"l" = "chair_side_l"
+"R" = "bookshelf"
 
 [[warps]]
 at = [1, 3]
