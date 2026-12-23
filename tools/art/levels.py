@@ -15,8 +15,9 @@ ground    optional rows of the ground's ids ('grass', 'sand', 'water', 'path', .
 stairs    {(x, y): 'stairs' | 'stairs_l' | 'stairs_r'} on a face.
 check     refuse (LevelsError) heights that break a rule no piece can draw well: a level one
           cell wide or deep (it has a side or a face on one side only), a stair of steps 1 cell
-          long, a tooth of 1 cell, two levels that touch, a checkerboard (rules 1-5 of
-          problems()). check_map() places with check=False and reports them as problems.
+          long, a tooth of 1 cell, two levels that touch, a checkerboard, a terrace with fewer
+          than 2 free cells (rules 1-5 and 9 of problems()). check_map() places with check=False
+          and reports them as problems.
 
 Returns {(x, y): id} for every cell that takes a scarp piece, a shade or surf; every other cell
 keeps its ground. The edges run on the sides of the cells and turn at right angles:
@@ -78,7 +79,8 @@ def place(heights, skin, ground=None, stairs=None, check=True):
                + [(c, 'a stair of steps of 1 cell') for c, *_ in stair_runs(hts, natural)]
                + [(c, 'a tooth of 1 cell') for c, *_ in teeth(hts, paved)]
                + [(c, 'two levels touching') for c in contacts(hts, paved, ground)]
-               + [(c, 'a checkerboard') for c, *_ in checkers(hts)])
+               + [(c, 'a checkerboard') for c, *_ in checkers(hts)]
+               + [(c, 'a terrace too shallow') for c in shallow_terraces(hts, paved, ground)])
         if bad:
             raise LevelsError('the heights break the rules of the levels: ' + '; '.join(
                 f'({x}, {y}) {what}' for (x, y), what in bad[:8]) + (' ...' if len(bad) > 8 else ''))
@@ -696,6 +698,12 @@ if __name__ == '__main__':
         raise AssertionError('a level one cell wide placed')
     except LevelsError as e:
         assert 'a level one cell wide or deep' in str(e), e
+    try:                                                                    # a terrace 3 rows deep under a face:
+        place('00000 22222 22222 11111 11111 11111 00000 00000'.split(), skin=earth)   # 1 free row, refused
+        raise AssertionError('a shallow terrace placed')
+    except LevelsError as e:
+        assert 'a terrace too shallow' in str(e), e
+    assert place('00000 22222 22222 11111 11111 11111 11111 00000 00000'.split(), skin=earth)   # 4 rows: fine
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', '..', 'data', 'tiles.toml'), 'rb') as fh:
         defs = {t['id']: t for t in tomllib.load(fh)['tile']}
