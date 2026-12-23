@@ -41,7 +41,6 @@ enum Rule {
 type Excused = [(&'static str, &'static str, (i32, i32), Rule, &'static str)];
 
 const SQUARE: &str = "square furniture, with three free cells or more all round";
-const SCARP_BESIDE: &str = "an escarpment's corner beside the path; it does not cover it";
 
 const EXCUSED: &Excused = &[
     (
@@ -85,48 +84,6 @@ const EXCUSED: &Excused = &[
         (57, 30),
         Rule::DoorOffTheWays,
         "the drowned shrine stands alone in the lake; its way is the stones that come up at dusk",
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_mid",
-        (57, 19),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (57, 20),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (47, 30),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (59, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_se_low",
-        (61, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (65, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
     ),
     (
         "saltmere",
