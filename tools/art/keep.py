@@ -863,38 +863,47 @@ def keep_pots():
     return ink(g)
 
 
+# The sheet turned down at the foot of a bed's north cell, rows 13..15 from column 2, as the
+# town bed's (tools/art/topdown.py): the sleeper frame in tools/art/people.py lays the same rows
+# over a sleeper's chin.
+SHEET = ['WWWWWWWWWWWW', 'WWWWWWWWWWW5', '555555555555']
+
+
 def keep_cot():
-    """A guard's cot, head to the north: a dark oak frame on short legs, a cream pillow, a
-    wine-red wool blanket with the sheet turned down over it, a pale band near the foot,
-    its end hanging unevenly over the foot rail."""
-    g = grid(16, 16)
-    for y in range(1, 14):                                              # the side rails
-        put(g, 2, y, 'U'); put(g, 13, y, 'u')
-    for x in range(2, 14):                                              # the head rail
-        put(g, x, 1, 'U')
-    put(g, 2, 1, 'n'); put(g, 3, 1, 'n'); put(g, 2, 2, 'n')
-    for y in range(2, 6):                                               # the canvas, at the head
-        for x in range(3, 13):
+    """A guard's cot, two cells long, head to the north: a plain dark oak frame on short legs,
+    a cream pillow, the sheet turned down over a wine-red wool blanket, a pale band near the
+    foot, its end hanging unevenly over the foot rail. 16x32: keep_cot_head is the north
+    cell, keep_cot the south one."""
+    g = grid(16, 32)
+    for y in range(2, 30):                                              # the side rails
+        put(g, 1, y, 'U'); put(g, 14, y, 'u')
+    for x in range(1, 15):                                              # the head rail, low
+        put(g, x, 1, 'U'); put(g, x, 2, 'u')
+    put(g, 1, 1, 'n'); put(g, 2, 1, 'n'); put(g, 1, 2, 'n')
+    for y in range(3, 13):                                              # the canvas, at the head
+        for x in range(2, 14):
             g[y][x] = 'x'
-    rows_at(g, 4, 2, ['.WWWWWW..', 'WWWwWWWwx', '.xwwwwxx.'])          # the pillow, dented
-    for y in range(5, 15):                                              # the blanket
-        for x in range(3, 13):
+    rows_at(g, 3, 5, ['.WWWWWWWW.', 'WWWWwWWWWw', 'WWwWWWWWwx', '.xwwwwwwx.'])  # the pillow, dented
+    for x in range(2, 14):
+        g[12][x] = 'X'                                                  # the canvas's fold
+    for dy, r in enumerate(SHEET):
+        for dx, c in enumerate(r):
+            g[13 + dy][2 + dx] = c
+    for y in range(16, 29):                                             # the blanket
+        for x in range(2, 14):
             c = 'R'
-            if y == 5:
-                c = 'w'                                                 # the sheet, turned down
-            elif y == 6:
+            if y == 16:
                 c = 'r'
-            elif y == 11:
+            elif y == 24:
                 c = 'N'                                                 # the pale band
-            if x == 12 and y > 5:
+            if x == 13 and y > 16:
                 c = 'r'
             g[y][x] = c
-    for x in range(3, 13):                                              # the end, over the rail
-        g[15][x] = 'r' if x not in (5, 9, 10) else '.'
-    put(g, 3, 15, 'R')
-    put(g, 2, 14, 'u'); put(g, 2, 15, 'u'); put(g, 13, 15, 'u')         # the legs
+    for x in range(2, 14):                                              # the end, over the rail
+        g[29][x] = 'r' if x not in (4, 8, 9) else '.'
+    put(g, 2, 29, 'R')
+    put(g, 1, 29, 'u'); put(g, 1, 30, 'u'); put(g, 14, 30, 'u'); put(g, 14, 29, 'u')  # the legs
     return ink(g)
-
 
 def keep_pillar(kind=''):
     """A pillar of the king's hall, 16x32, standing on its cell and rising one cell above: a shaft
@@ -978,33 +987,48 @@ def keep_strongbox():
 
 
 def keep_bed():
-    """A bed of the family, 16x24: a carved oak headboard against the wall, a pale linen pillow, a
-    dark wool cover with two pelts thrown over its foot, a footboard."""
-    g = grid(16, 24)
-    for y in range(0, 9):
-        for x in range(1, 15):
-            g[y][x] = 'U' if x not in (1, 14) else ('n' if x == 1 else 'u')
-    for x in range(1, 15):
-        g[0][x] = 'n'
-    rows_at(g, 1, 0, ['nn'])
-    rect(g, 3, 2, 12, 2, 'u'); rect(g, 3, 5, 12, 5, 'u')
-    for y in range(8, 22):                                              # the bed
+    """A bed of the family, two cells long, head to the north: a carved oak headboard between
+    two posts against the wall, a pale linen pillow, the sheet turned down over a dark wool
+    cover, two pelts thrown over its foot, a footboard. 16x32: keep_bed_head is the north
+    cell, keep_bed the south one."""
+    g = grid(16, 32)
+    for y in range(1, 31):                                              # the posts and side rails
+        put(g, 1, y, 'n'); put(g, 14, y, 'u')
+    for y in range(1, 8):                                               # the headboard
         for x in range(2, 14):
-            g[y][x] = 'W' if y < 11 else 'p' if (x + y) % 5 else 'P'
-            if x == 13:
-                g[y][x] = 'w' if y < 11 else 'p'
-    for y in range(14, 21):                                             # the pelts
-        for x in range(2, 14):
-            if y > 18 and (x * 3 + y) % 4 == 0:
-                continue
-            g[y][x] = 'Z' if (x + y) % 4 else 'X'
-            if y >= 17 and x > 8:
-                g[y][x] = '4' if (x + y) % 3 else '3'
+            g[y][x] = 'U'
     for x in range(2, 14):
-        g[21][x] = 'U'; g[22][x] = 'u'
-    put(g, 2, 23, 'u'); put(g, 13, 23, 'u')
+        g[1][x] = 'n'
+    rows_at(g, 3, 2, ['uuuuuuuuuu', 'unnUUUUnnu', 'uUUuuuuUUu'])       # its carved panel
+    put(g, 2, 1, 'S'); put(g, 1, 1, 'S')
+    for x in range(2, 14):
+        g[7][x] = 'u'                                                   # its foot, in shadow
+    for y in range(8, 13):                                              # the pillow on the sheet
+        for x in range(2, 14):
+            g[y][x] = 'W'
+    rows_at(g, 3, 8, ['5WWWWWWWW5', 'WWWWWWWWW5', 'WWWWWWWWW5', '5555555555'])
+    put(g, 2, 12, '5'); put(g, 13, 12, '5')
+    for dy, r in enumerate(SHEET):
+        for dx, c in enumerate(r):
+            g[13 + dy][2 + dx] = c
+    for y in range(16, 28):                                             # the dark wool cover
+        for x in range(2, 14):
+            g[y][x] = 'p' if (x + y) % 5 else 'P'
+            if x == 13:
+                g[y][x] = 'p'
+    for x in range(2, 14):                                              # the pelts over its foot
+        top = 21 + (x * 7 + 3) % 3 // 2                                 # a fleece, its edge uneven
+        for y in range(top, 28):
+            g[y][x] = 'X' if (x * 5 + y * 3) % 7 == 0 else 'Z'
+        g[top][x] = 'X' if x % 3 else 'Z'
+    for x in range(6, 14):                                              # a grey wolfskin over it
+        top = {6: 26, 7: 25, 8: 24, 9: 24, 10: 23, 11: 24, 12: 24, 13: 25}[x]
+        for y in range(top, 28):
+            g[y][x] = '3' if (x * 3 + y * 5) % 6 == 0 or x == 13 else '4'
+    for x in range(2, 14):                                              # the footboard
+        g[28][x] = 'n'; g[29][x] = 'U'
+    put(g, 1, 30, 'u'); put(g, 14, 30, 'u'); put(g, 2, 30, 'u'); put(g, 13, 30, 'u')
     return ink(g)
-
 
 def keep_washstand():
     """A washstand: an oak stand on three legs, a white basin in its top, a jug beside it, a cloth
@@ -1491,12 +1515,15 @@ def sprites():
     for part in 'lr':
         out.append(one(f'keep_worktable_{part}', [('base', keep_worktable(part))], f"The kitchen's work table, its {part} part."))
     out.append(one('keep_pots', [('base', keep_pots())], 'Pots and ladles on an iron rail, on a face.'))
-    out.append(one('keep_cot', [('base', keep_cot())], "A guard's cot."))
+    cot, bed = keep_cot(), keep_bed()
+    out.append(one('keep_cot_head', [('base', cot[:16])], "A guard's cot, two cells long: its north cell, where the sleeper lies."))
+    out.append(one('keep_cot', [('base', cot[16:])], "The guard's cot, its south cell."))
     out.append(one('keep_pillar', [('base', keep_pillar())], 'A pillar of the hall, dark timber on a stone foot.', h=32))
     out.append(one('keep_pillar_b', [('base', keep_pillar('b'))], 'The same pillar, another grain.', h=32))
     out.append(one('keep_keys', [('base', keep_keys())], 'A board of keys on a face.'))
     out.append(one('keep_strongbox', [('base', keep_strongbox())], "The castellan's strongbox."))
-    out.append(one('keep_bed', [('base', keep_bed())], 'A bed of the family with pelts.', h=24))
+    out.append(one('keep_bed_head', [('base', bed[:16])], 'A bed of the family, two cells long: its north cell, where the sleeper lies.'))
+    out.append(one('keep_bed', [('base', bed[16:])], 'The bed of the family with pelts, its south cell.'))
     out.append(one('keep_washstand', [('base', keep_washstand())], 'A washstand with a basin and a jug.'))
     out.append(one('keep_loom', [('base', keep_loom())], 'An upright loom, a lake banner half woven on it.', h=32))
     out.append(one('keep_basket', [('base', keep_basket())], 'A basket of cloth and wool.'))
