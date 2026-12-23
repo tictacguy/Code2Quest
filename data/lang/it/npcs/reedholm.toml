@@ -608,7 +608,7 @@ schedule = [{ activity = "dorme" }]
 [npc.nodes.first]
 say = [
   ["Pulisciti gli stivali. La principessa tiene gli orari di suo padre, e io tengo la sua casa."],
-  ["Quarantuno chiavi su quest'anello, e conosco ogni serratura. Quella della cantina si incastra quando il lago è alto."],
+  ["Quarantuno chiavi su quest'anello, e conosco ogni serratura. Quella della cantina si inceppa quando il lago è alto."],
 ]
 
 [[npc]]
@@ -619,7 +619,7 @@ occupation = "Tagliatore di canne, in attesa di udienza"
 
 [npc.nodes.first]
 say = [
-  ["È la terza mattina che aspetto. Lei ascolta tutti. Solo, li ascolta con calma."],
+  ["È la terza mattina che aspetto. Ascolta tutti, questo sì. Ma con tutta la calma del mondo."],
   ["I canneti vicino alla roggia sono di nuovo sott'acqua. Qualcuno deve dirlo alla principessa, e tocca sempre a me."],
 ]
 
