@@ -306,15 +306,17 @@ QUARTERS = {'all': ((0, 0), (1, 0), (0, 1), (1, 1)), 'top': ((0, 0), (1, 0)), 'l
             'right': ((1, 0), (1, 1)), 'tl': ((0, 0),), 'tr': ((1, 0),), 'bl': ((0, 1),), 'br': ((1, 1),)}
 
 
-def footprint(g):
+def footprint(g, stone=None):
     """{(qx, qy): {levels}}: the quarters of cell (2x2 a cell) that the pieces of each level
     cover. A piece belongs to the level it drops from: a face the whole cell under the drop, and
-    where the drop is two or more the cell under that too (its second row); the shade at the
-    foot of a straight face the top half of the next cell; a north edge the top half of the
-    level's cell, a west or east side the column on that side (an e side also the west column
-    of the cell east of it, its shade); an inner corner one quarter. Rule (ii) of REVIEW-2's
-    gate v7, as it stands there."""
+    the cell under that too where place() gives it a second row (a drop of two or more, not
+    from a paved level, onto a cell as low as the face's own that has no edge piece of its
+    own); the shade at the foot of a straight face the top half of the next cell; a north edge
+    the top half of the level's cell, a west or east side the column on that side (an e side
+    also the west column of the cell east of it, its shade); an inner corner one quarter.
+    stone(x, y) says where the skin is stone. Rule (ii) of REVIEW-2's gate v7-h."""
     H, W = len(g), len(g[0])
+    stone = stone or (lambda x, y: False)
 
     def h(x, y):
         return g[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)]
@@ -329,6 +331,12 @@ def footprint(g):
             for i, j in QUARTERS[part]:
                 F.setdefault((2 * x + i, 2 * y + j), set()).add(lv)
 
+    def edge(x, y):                             # the cell has an edge piece of its own, as in place()
+        c = h(x, y)
+        if face(x, y) or c == 0 or stone(x, y):
+            return False
+        return h(x, y - 1) < c or h(x - 1, y) < c or h(x + 1, y) < c or h(x - 1, y - 1) < c or h(x + 1, y - 1) < c
+
     def corner(x, y, dx):                       # the cell beside, a corner of its own level
         return h(x + dx, y) < h(x, y) and h(x, y + 1) < h(x, y) and not h(x, y - 1) < h(x, y)
 
@@ -339,11 +347,12 @@ def footprint(g):
                 a = h(x, y - 1)
                 tall = a - c >= 2
                 put(x, y, a, 'all')
-                foot = y + 1 if tall and y + 1 < H else y
+                two = tall and not stone(x, y - 1) and y + 1 < H and h(x, y + 1) == c and not edge(x, y + 1)
+                foot = y + 1 if two else y
                 if foot != y:
                     put(x, foot, a, 'all')
-                sw = x > 0 and h(x - 1, y - 1) < a and not face(x - 1, y)
-                se = h(x + 1, y - 1) < a and (x + 1 >= W or not face(x + 1, y))
+                sw = h(x - 1, y - 1) < a and not face(x - 1, y)      # on the map's border h repeats
+                se = h(x + 1, y - 1) < a and not face(x + 1, y)      # the cell: neither holds there
                 inner = not tall and ((x > 0 and h(x - 1, y) >= a) or (x + 1 < W and h(x + 1, y) >= a))
                 if not (sw or se or inner):
                     put(x, foot + 1, a, 'top')
@@ -371,11 +380,11 @@ def footprint(g):
     return F
 
 
-def contacts(g):
+def contacts(g, stone=None):
     """Two levels that touch: the cells with a quarter of footprint() that two levels share, or
     that has a quarter of another level among its 8 neighbours, even only at a corner. Between
     the pieces of two levels there must be grass. [(x, y)], sorted by row."""
-    F = footprint(g)
+    F = footprint(g, stone)
     bad = set()
     for (qx, qy), L in F.items():
         if len(L) > 1 or any(F.get((qx + dx, qy + dy), L) != L for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
@@ -443,7 +452,7 @@ def problems(heights, skin=None, stairs=None, built=None):
         out.append((x, y, f'a stair of {n} steps of 1 cell between levels {p[0]} and {p[1]}'))
     for (x, y), v, w in teeth(hts, paved):
         out.append((x, y, f'a tooth or a notch of 1 cell, level {v} with {w} on three sides'))
-    for x, y in contacts(hts):
+    for x, y in contacts(hts, lambda x, y: skin(x, y) == 'stone'):
         out.append((x, y, 'a level touching another: no grass between their pieces'))
     for (x, y), a, b in checkers(hts):
         out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
@@ -733,6 +742,12 @@ if __name__ == '__main__':
                                             + [(x, y) for y in range(3, 6) for x in range(5)]), contacts(grid(terraces))
     assert contacts(grid('3333221100 3333221100 3333221100 3333221100 2222221100 2222221100 '
                          '1111111100 1111111100 0000000000 0000000000')) == []   # 2 cells wide: fine
+    drop = grid('00000 02220 00000 00000 00000')                           # a drop of 2: the face's second row
+    assert footprint(drop)[(4, 7)] == {2} and footprint(drop)[(4, 8)] == {2}   # and its shade under it
+    assert (4, 7) not in footprint(drop, lambda x, y: True)                 # not from a paved level: the shade
+    assert footprint(drop, lambda x, y: True)[(4, 6)] == {2}                # right under the face
+    edged = grid('0000000 0333330 0111110 0110110 0111110 0000000')        # (2, 3) has an edge of its own:
+    assert 3 not in footprint(edged).get((4, 7), set())                     # no second row onto it
     assert steps(['000000000', '011100000', '011111110', '011111110', '000000000']) == []   # a lone step
     assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
     two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
