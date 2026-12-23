@@ -19,8 +19,8 @@
 # beds of flowers. South of the street lie a small fenced field and the sheep pen, and trees
 # close the town on the land side.
 # The keep's gate leads into its hall; the shrine's door stands in for its room until the room
-# comes. The grid and the lake's levels at the end come from a generator: edit the shape there,
-# not cell by cell.
+# comes. The grid and the lake's levels at the end were laid out by a generator that is not in
+# the repository: edit them here, by hand.
 #
 # The lake (see data/npcs/reedholm.toml, Tobb): the lake stands at the flood mark. Opening A
 # or C takes it down a mark, B sends it up a mark. A and C with B shut give the King's Still,
@@ -43,31 +43,31 @@ grid = '''
 Y......XXX--==-------~~~~~~~~~~~~~~~~~~~~~~~~~~;s;...;s~~~~~~~~~
 .......XpX-;oo......-xmE~~~~~~~~~~~~~~~~~~~~~;s........sss~~~~~~
 .......,-,-oo......s~b~~~~~~~%%%%%~~~~~~~~~~~s............;~~~~~
-...--------oo....;;.s~~~%%%~~%%J%%~~~~~~~~~~~s.XXXWDWDWXXXs~~~~~
-...-..ooo;oo........s~~~%G%~~~~g~~~~~~~~~~~~~;.X7XXXXXXX8X.;~~~~
+...--------oo....;;.s~~~%%%~~%%J%%~~~~~~~~?~~s.XXXWDWDWXXXs~~~~~
+...-..ooo;oo........s~~~%G%~~~~g~~~~~~~~~~`~~;.X7XXXXXXX8X.;~~~~
 Y..-ooooooooo........s~~~g~~~~~d~~~%%%~~~~~~~s.NXXXXXXXXXN.s~~~~
-.n.-;oooooooo(..;.....sxm5m4~~~V~~~%I%~~~~~~~s.XXXXXXXXXXX.s~~~~
-Y..-oooooooo.n.;.......--~~1mMmz~~~3i~~~~3mMx;.X8XWXKXWX7X.Ys~~~
-.(.-oooooo.;Y.XXXXXXXXX-.ss~~~~1m6M2~3mMm2~~~~.....:::......s~~~
+.n.-;)ooooooo(..;.....sxm5m4~~~V~~~%I%~~~~~~~s.XXXXXXXXXXX.s~~~~
+Y..-oooooooo.n.;.......--~~1<Mmz~~~3i~~~~3mMx;.X8XWXKXWX7X.Ys~~~
+.(.-oooooo.;Y.XXXXXXXXX-.ss~~~~1m6M2~3<Mm2~~~~.....:::......s~~~
 ..n--;ooooo.@.XXXXXXXXX--..s~~~~~U~~~d~~~~~~~~~:::L:::::L:.s~~~~
-....---oooo..rXXXXXXXXX------xmMm4~~~V~~~~~~~~Z:::::::::::s~~~~~
-......--.oo..kXXXXTXXXX-.--..~~~~1mMm2~~~~~~~~~~ss......ss~~~~~~
-Y......-;ooo..:::::::::-.....~~~~~~~~~~~~~~~~~~~~~;s;;;s~~~~~~~~
-.n.....-oooo.L:::::::::L.ay..s~~~~~~~~~~~~~~~~~~~~~s;~~+~~~~~~~~
+....---oooo..rXXXXXXXXX------xmM<4~~~V~~~~~~~~Z:::::::::::s~~~~~
+......--.oo..kXXXXTXXXX-.--..~~~~1<Mm2~~~~~~~~~~ss......ss~~~~~~
+Y......-;ooo..:::::::::-...#_~~~~~~~~~~~~~~~~~~~~~;s;;;s~~~~~~~~
+.n.....-oooo.L:::::::::L.ay.>'~~~~~~~~~~~~~~~~~~~~~s;~~+~~~~~~~~
 @.XXXXX-ooo..:::::::::::--.Q..sS~~~~~~~~~~~~~~~~~~~~~~~0~~~~~~~~
 ..XXlXX-.oo..:::::!:::::--------xmME~~~~~~~~~~~~~~~~~~~^~~~~~~~~
 .[[f-----===-::::::::::.........s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-...,...--.oo..:::::::............;~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..,..,.--;ooo..::::::.....(n......s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...,...--.oo..:::::::............;~~$`~~~~~~~~~~~~~~~~~~~~~~~~~~
+..,..,.--;ooo..::::::.....(n......s~~?~~~~~~~~~~~~~~~~~~~~~~~~~~
 .......-..ooo...::::......Y......(.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 .......-..;ooo..---..XXXXX..XXXXXY..s~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Y......--..oo....--..XXlXX..XXCXX.n..s~~~~~~~~~~~~~~~~~~~~~~~~~~
 .(.....--...oo...---..,-,.-...-f*....s~~~~~~~~~~~~~~~~~~~~~~~~~~
 n......-..;ooo...--------------..ooo.s~~~~~~~~~~~~~~~~~~~~~~~~~~
-..XXXXX-;oooooo..--.-ooo.--ooo..oooooA~~~~~~~~~~~~~~~~~~~~~~~~~~
-..XXcXX--ooooooo---ooooooooooooooooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
+..XXXXX-;)ooooo..--.-ooo.--ooo..oooooA~~~~~~~~~~~~~~~~~~~~~~~~~~
+..XXcXX--o|ooooo---ooooooooooooooooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
 .*//-----ooooooooHHooooooooooooooooo..s~b~~~~~~~~~~~~~~~%R%~~~~~
-........-ooooo.ooHH.ooooooo.;oooooo;...;~~~~~~~~~~~~~~~~&&&~~~~~
+........-ooooo.ooHH.ooooooo.;ooooo|;...;~~~~~~~~~~~~~~~~&&&~~~~~
 Y.......-..;;;...--.;.ooo.;....ooo;.....s~~~~~~~~~~~~~~~~~~~~~~~
 ........-..;..Y..---.Y...;.........Y.Y...s~~~~~~~~~~~~~~~~~~~~~~
 n.......--...n.(.--.Y.n.............n.....XXXXXXX~~~~~~~~~~~~~~~
@@ -173,6 +173,18 @@ Y....n...]vvvvv]..n..}......e..}...Y...,...Y.....@...Y..s~~~~~~~
 "*" = "flowerpot"
 "@" = "apple_tree"
 "(" = "bush"
+# Dressing laid over the generated grid: bends in the boardwalks, lilies just past the
+# lake's lowest shore, tall reeds in the town's pools, and the fish stall and counter.
+"<" = "boardwalk_jog_s"
+"$" = "lily_a"
+"?" = "lily_b"
+"`" = "lily_flower"
+")" = "reeds_dense_a"
+"|" = "reeds_dense_b"
+"#" = "fish_stall_l"
+"_" = "fish_stall_r"
+">" = "fish_counter_l"
+"'" = "fish_counter_r"
 
 # The keep's gate opens on its great hall.
 [[warps]]
