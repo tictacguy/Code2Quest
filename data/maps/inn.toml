@@ -1,4 +1,8 @@
-# The Barley & Bell, Thornwick's inn.
+# The Barley & Bell, Thornwick's inn, seen in depth like the buildings outside: a back wall two
+# rows high, side walls seen from above and a low front wall with the door in the middle. The bar
+# keeps to the west, its kegs on the side wall and its shelves on the back wall; the hearth has an
+# armchair on each side and a rug in front; the two tables have their chairs at the ends and
+# behind them. The stairs up are in the back wall, the notice board beside them.
 
 id = "inn"
 name = "The Barley & Bell"
@@ -10,42 +14,64 @@ inn_return = [9, 4]
 exit = { at = [0, 0], to = "thornwick", pos = [15, 23] }
 
 grid = '''
-##############
-#BBBB#<o#&##o#
-#0,,,0.h123h.#
-#x{=}x..789.P#
-#.........b.b#
-#............#
-#hThhTh......#
-#.........hTh#
-#0x...._....P#
-#######_######
+L^^^^^^^^^^^^R
+L#pco#<N#H#o#R
+Lk,,,K..a.a.wR
+Lk(=~)..123..R
+L.s.s...789.SR
+L........hh..R
+L.hh....rijl.R
+Lrtul.......UR
+L0z...._.eE.PR
+[------.-----]
 '''
 
 [legend]
-"#" = "wall_wood"
-"&" = "hearth"
+"L" = "wall_inn_side_l"
+"R" = "wall_inn_side_r"
+"^" = "wall_inn_top"
+"#" = "wall_inn"
+"-" = "wall_inn_bottom"
+"[" = "wall_inn_corner_l"
+"]" = "wall_inn_corner_r"
+"p" = "shelf_pantry"
+"c" = "shelf_crockery"
+"o" = "window_inn"
+"N" = "notice_board"
+"H" = "hearth_inn"
+"<" = "stairs_wood_up"
 "," = "floor_stone"
 "." = "floor_wood"
-"0" = "barrel"
+"k" = "keg_side_l"
+"K" = "keg_rack"
+"(" = "counter_l"
+"=" = "bar_taps"
+"~" = "counter"
+")" = "counter_r"
+"s" = "bar_stool"
+"a" = "armchair"
+"w" = "woodpile"
 "1" = "carpet_nw"
 "2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"<" = "stairs_wood_up"
-"=" = "counter"
-"B" = "shelf_bottles"
-"P" = "plant"
-"T" = "table_set"
-"_" = "rug"
-"b" = "bed"
+"S" = "side_shelf_r"
 "h" = "chair"
-"o" = "window"
-"x" = "crate"
-"{" = "counter_l"
-"}" = "counter_r"
+"r" = "chair_side_r"
+"l" = "chair_side_l"
+"t" = "tavern_table_l"
+"u" = "tavern_table_r"
+"i" = "inn_table_l"
+"j" = "inn_table_r"
+"U" = "lute_stand"
+"0" = "barrel"
+"z" = "sacks"
+"_" = "rug"
+"e" = "long_chest_l"
+"E" = "long_chest_r"
+"P" = "plant"
 
 [[warps]]
 at = [6, 1]
@@ -64,5 +90,5 @@ when = ["time:night"]
 
 [[npcs]]
 npc = "villager_bram"
-at = [3, 7]
+at = [3, 8]
 when = ["time:night"]

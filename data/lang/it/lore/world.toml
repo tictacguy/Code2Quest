@@ -87,10 +87,10 @@ text = "Pietra grigia in basso e legno scuro in alto, su un isolotto davanti a R
 id = "king_bertil"
 section = "Persone"
 title = "Re Bertil di Reedholm"
-text = "Un uomo grande, che riempiva ogni stanza della rocca solo parlandoci dentro. Nelle ultime settimane scendeva al vecchio molo ogni sera, all'imbrunire, e teneva un registro dei livelli del lago. Diceva che il lago tiene tutto quello che prende. È morto la notte del fascio verde senza un segno addosso, e la pietra della sua corona si è spenta."
+text = "Un uomo grande, a cui bastava parlare per riempire ogni stanza della rocca. Nelle ultime settimane scendeva al vecchio molo ogni sera, all'imbrunire, e teneva un registro dei livelli del lago. Diceva che il lago tiene tutto quello che prende. È morto la notte del fascio verde senza un segno addosso, e la pietra della sua corona si è spenta."
 
 [[entry]]
 id = "reedholm_shrine"
 section = "Luoghi"
-title = "Il santuario sommerso"
+title = "Il Santuario Sommerso"
 text = "Un cerchio di pietre antiche su un'isola in mezzo al lago di Reedholm, più vecchio della città. Con il lago alla Quiete del Re, all'imbrunire, affiorano delle pietre lungo il riflesso della rocca, e portano fin lì. Il suo altare chiede che cosa tiene il lago. La risposta non è mai stata l'acqua: sono le vite del villaggio che il lago si è preso tanto tempo fa."

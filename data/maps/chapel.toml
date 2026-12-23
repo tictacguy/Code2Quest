@@ -10,7 +10,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [48, 12] }
 
 grid = '''
 WWWWWWWWWWWWW
-WoWWWW*WWWWoW
+WWoWWW*WWWoWW
 W|.........|W
 W.........l.W
 WP...(^)...PW
@@ -19,7 +19,7 @@ W...........W
 W.nn.....nn.W
 WP...123...PW
 W....789....W
-W.....__....W
+Wc....__...wW
 WWWWWW_WWWWWW
 '''
 
@@ -38,10 +38,12 @@ WWWWWW_WWWWWW
 "W" = "wall_stone"
 "^" = "bath_t"
 "_" = "rug"
+"c" = "cubbies"
 "l" = "lectern"
-"n" = "bench"
+"n" = "bath_bench"
 "o" = "window"
 "v" = "bath_b"
+"w" = "wash_basin"
 "{" = "bath_bl"
 "|" = "towel_rack"
 "}" = "bath_br"

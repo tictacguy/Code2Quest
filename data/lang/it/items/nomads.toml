@@ -7,7 +7,7 @@ description = "Una corda annodata su se stessa nove volte e mai sciolta. Il fuoc
 [[item]]
 id = "hearthstone_pendant"
 name = "Ciondolo di pietra del focolare"
-description = "Una pietra piatta presa da un vecchio focolare, ancora tiepida di notte. Con lei addosso, quando tutto brucia, si resta freschi."
+description = "Una pietra piatta presa da un vecchio focolare, ancora tiepida di notte. Chi la porta resta al fresco anche quando tutto brucia."
 
 [[item]]
 id = "rootbound_ring"
@@ -17,7 +17,7 @@ description = "Un anello di radice cresciuto intorno a un sassolino. Pesa più d
 [[item]]
 id = "dusk_veil"
 name = "Velo del crepuscolo"
-description = "Un velo grigio che sembra un po' più scuro della luce intorno. Le parole dette lì sotto escono sempre."
+description = "Un velo grigio che sembra un po' più scuro della luce intorno. Le parole dette da sotto il velo si sentono sempre."
 
 [[item]]
 id = "drifters_coat"
@@ -37,12 +37,12 @@ description = "Una rapa con un buco che la attraversa da parte a parte. Con il v
 [[item]]
 id = "firefly_charm"
 name = "Amuleto della lucciola"
-description = "Una gabbietta di salice con dentro niente. Dopo il tramonto una lucciola trova chi la porta e ne segue i passi fino a casa."
+description = "Una gabbietta di salice, vuota. Dopo il tramonto una lucciola trova chi la porta e ne segue i passi fino a casa."
 
 [[item]]
 id = "squallbrand"
 name = "Lama di burrasca"
-description = "Una lama larga che Ilvo ha piegato durante una tempesta e non venderà due volte. Taglia con il vento alle spalle."
+description = "Una lama larga che Ilvo ha forgiato durante una tempesta e non venderà due volte. Taglia con il vento alle spalle."
 
 [[item]]
 id = "cinder_kris"
@@ -51,13 +51,13 @@ description = "Una piccola lama ondulata temprata nella cenere, non nell'acqua. 
 
 [[item]]
 id = "galewing_bow"
-name = "Arco ala di raffica"
-description = "Corda di budello e penne di gabbiano. Le frecce trovano il vento e ci salgono sopra."
+name = "Arco di raffica"
+description = "Corda di budello e penne di gabbiano. Le frecce trovano il vento e si lasciano portare."
 
 [[item]]
 id = "stonefist_wraps"
-name = "Fasce pugno di pietra"
-description = "Fasce di cuoio con sassi di fiume cuciti sulle nocche. Colpiscono come una frana, una frana piccola."
+name = "Fasce di sasso"
+description = "Fasce di cuoio con sassi di fiume cuciti sulle nocche. Colpiscono come una frana. Piccola, ma una frana."
 
 [[item]]
 id = "dawnglass_rod"
@@ -67,14 +67,14 @@ description = "Una verga con in cima una perla di vetro chiaro che tiene dentro 
 [[item]]
 id = "squall_jar"
 name = "Vaso di burrasca"
-description = "Un vaso sigillato con dentro una tempesta. Aprilo verso il nemico e stai ben indietro."
+description = "Un vaso sigillato con dentro una burrasca. Aprilo verso il nemico e tieniti alla larga."
 
 [[item]]
 id = "campfire_broth"
 name = "Brodo del bivacco"
-description = "Una pentola del brodo di Ilvo, ce n'è per tutti. Nessuno chiede cosa ci sia dentro. Cura 120 PV a tutto il gruppo."
+description = "Una pentola di brodo di Ilvo, ce n'è per tutti. Nessuno chiede cosa ci sia dentro. Ripristina 120 PV a tutto il gruppo."
 
 [[item]]
 id = "sneezing_powder"
 name = "Polvere da starnuto"
-description = "Un pizzico, e tutti i nemici della battaglia starnutiscono insieme. Fa pochissimo male, ma a tutti."
+description = "Un pizzico, e tutti i nemici in campo starnutiscono insieme. Fa pochissimo male, ma a tutti."
