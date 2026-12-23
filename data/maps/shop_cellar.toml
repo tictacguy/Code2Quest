@@ -1,4 +1,5 @@
-# The cellar under Pell's provisions: barrels, crates and jars kept cool.
+# The cellar under Pell's provisions: barrels, crates and jars kept cool, and against the far wall
+# a chest with a barley tonic Pell put by and forgot.
 
 id = "shop_cellar"
 name = "Pell's Cellar"
@@ -29,3 +30,8 @@ WWWWWWWWWW
 at = [1, 1]
 to = "shop"
 pos = [2, 4]
+
+[[chests]]
+id = "pell_cellar_tonic"
+at = [5, 5]
+item = "tonic"

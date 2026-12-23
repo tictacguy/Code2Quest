@@ -403,6 +403,42 @@ fn every_chest_and_cupboard_on_the_island_opens() {
     }
 }
 
+/// Pell's cellar keeps one chest, against the far wall: a barley tonic, reached from the foot
+/// of the stairs.
+#[test]
+fn pells_cellar_chest_gives_its_tonic() {
+    let dir = TempDir::new("cellar");
+    let mut app = boot(&dir);
+    app.press(Act::Confirm);
+    settle(&mut app);
+    app.warp("shop_cellar", 1, 2);
+    settle(&mut app);
+    let chests = app.ctx.content.map("shop_cellar").def.chests.clone();
+    assert_eq!(chests.len(), 1, "one chest in the cellar");
+    let c = &chests[0];
+    assert_eq!(
+        (c.id.as_str(), c.at, c.item.as_deref(), c.gold, c.hidden),
+        ("pell_cellar_tonic", (5, 5), Some("tonic"), 0, false)
+    );
+    let had = {
+        let g = &app.session.as_ref().unwrap().g;
+        g.inventory.get("tonic").copied().unwrap_or(0)
+    };
+    // Entering shows the place's banner, and Enter first takes it away.
+    if app.session.as_ref().unwrap().banner.is_some() {
+        app.press(Act::Confirm);
+        ticks(&mut app, 2);
+    }
+    use_at(&mut app, c.at);
+    let g = &app.session.as_ref().unwrap().g;
+    assert!(g.chests.contains("pell_cellar_tonic"), "the chest opens");
+    assert_eq!(
+        g.inventory.get("tonic").copied(),
+        Some(had + 1),
+        "its tonic"
+    );
+}
+
 #[test]
 fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     let dir = TempDir::new("play");
