@@ -63,15 +63,14 @@ def blades(g, x, y, r, tall, wrap=True, dry=0.3):
 
 
 def dune_grass():
+    """Sand climbing into the meadow: open sand with small tufts of turf scattered on it, none
+    bigger than a few pixels, so no patch reads as a shape where the ground meets a block's side;
+    clumps of beach grass, sparse; seamless at 64."""
     sand = fbm(P, 31, ((32, .5), (16, .3), (8, .2)))
-    turf = fbm(P, 57, ((32, .6), (16, .3), (8, .1)))
     g = grid(P, P)
     for y in range(P):
         for x in range(P):
-            if turf(x, y) > 0.5:                                      # patches of turf, the meadow's greens
-                g[y][x] = ramp_pick(turf(x, y), x, y, [0.55, 0.62, 0.72], 'IjjJ', 0.04)
-            else:
-                g[y][x] = ramp_pick(sand(x, y), x, y, [0.22, 0.55], 'eEf', 0.05)
+            g[y][x] = ramp_pick(sand(x, y), x, y, [0.22, 0.55], 'eEf', 0.05)
     r = random.Random(11)
     for _ in range(24):                                               # wind ripples on the open sand
         x0, y0 = r.randrange(P), r.randrange(P)
@@ -79,19 +78,30 @@ def dune_grass():
             yy, xx = (y0 + round(math.sin(i * 0.8) * 0.8)) % P, (x0 + i) % P
             if g[yy][xx] in 'Ef':
                 g[yy][xx] = 'e'
-    pts = []
-    while len(pts) < 22:                                              # clumps of beach grass
+    near = lambda a, b, pts, d: all(min(abs(a - x), P - abs(a - x)) + min(abs(b - y), P - abs(b - y)) > d for x, y in pts)
+    tufts = []
+    while len(tufts) < 46:                                            # tufts of turf, 2 to 4 px across
         x, y = r.randrange(P), r.randrange(P)
-        if all(min(abs(x - a), P - abs(x - a)) + min(abs(y - b), P - abs(y - b)) > 9 for a, b in pts):
+        if near(x, y, tufts, 5):
+            tufts.append((x, y))
+    for x0, y0 in tufts:
+        rad = 1.0 + r.random() * 1.2
+        for dy in range(-2, 3):
+            for dx in range(-2, 3):
+                d = math.hypot(dx * 0.9, dy * 1.2) + (speck(x0 + dx, y0 + dy, 5) - 0.5) * 0.9
+                if d <= rad:
+                    k = 'J' if dx + dy < -1 else 'I' if dy > 0 and dx + dy > 0 else 'j'
+                    g[(y0 + dy) % P][(x0 + dx) % P] = k
+    pts = []
+    while len(pts) < 12:                                              # clumps of beach grass
+        x, y = r.randrange(P), r.randrange(P)
+        if near(x, y, pts, 13):
             pts.append((x, y))
     for x, y in sorted(pts, key=lambda p: p[1]):
-        blades(g, x, y, r, r.randint(6, 10))
-        blades(g, x + 3, y + 1, r, r.randint(5, 8))
-    for _ in range(10):                                               # a few sea pinks in the turf
-        x, y = r.randrange(P), r.randrange(P)
-        if g[y][x] in 'Ij':
-            g[y][x] = 'P'
-            g[(y - 1) % P][x] = 'v'
+        blades(g, x, y, r, r.randint(5, 8))
+    for x, y in tufts[::9]:                                           # a few sea pinks in the turf
+        g[y % P][x % P] = 'P'
+        g[(y - 1) % P][x % P] = 'v'
     return g
 
 
