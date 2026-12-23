@@ -1715,8 +1715,7 @@ def lake_king_statue():
     its butt resting on the pedestal. Pale stone with moss in the hollows, light from the top left.
     On the front of the pedestal a small gold notch, the mark of the Stillness: a short level bar,
     like the water mark cut on a post. A soft shadow falls on the ground to the lower right.
-    Bottom-centred on its cell, and the pedestal and its shadow stay inside that cell (columns
-    8 to 23), so the statue stands on one whole cell; only the figure rises over the cells above."""
+    Bottom-centred on its cell; it rises over the cells above."""
     rnd = random.Random(1171)
 
     def worn(x, y):
@@ -1739,19 +1738,18 @@ def lake_king_statue():
 
     def pedestal(s):
         # cornice: a thick lip with its top face showing round the feet, rounded at the ends
-        # (half widths up to 7: with its ink the pedestal is 16 pixels, the width of the cell)
-        course(s, [(32, 6), (33, 7), (34, 7), (35, 7), (36, 6)], top=(32, 33, 34), under=(36,), round_=.3)
+        course(s, [(32, 10), (33, 11), (34, 12), (35, 12), (36, 11)], top=(32, 33, 34), under=(36,), round_=.3)
         # the die, under the lip
-        course(s, [(37, 5), (38, 5), (39, 5), (40, 5), (41, 5)], under=(37,), round_=.3)
-        # the foot: a fillet, a step, then a low base as wide as the lip
-        course(s, [(42, 6), (43, 7), (44, 7), (45, 7)], top=(42, 43), under=(45,), round_=.2)
+        course(s, [(37, 9), (38, 9), (39, 9), (40, 9), (41, 9)], under=(37,), round_=.3)
+        # the foot: a fillet, a step, then a wide low base
+        course(s, [(42, 10), (43, 12), (44, 13), (45, 13)], top=(42, 43), under=(45,), round_=.2)
         # chips and wear: bites out of the corners and a crack down the die
-        for x, y in ((SCX - 7, 34), (SCX + 6, 35), (SCX + 6, 45), (SCX - 7, 45), (SCX + 4, 37),
-                     (SCX - 6, 36), (SCX + 6, 44)):
+        for x, y in ((SCX - 12, 34), (SCX + 11, 35), (SCX + 12, 45), (SCX - 13, 45), (SCX + 8, 37),
+                     (SCX - 10, 36), (SCX + 12, 44)):
             s.g[y][x] = '.'
-        s.line(SCX + 3, 38, SCX + 4, 41, '2')
-        s.put(SCX - 4, 41, '3')
-        s.put(SCX - 5, 38, '5')
+        s.line(SCX + 5, 38, SCX + 6, 41, '2')
+        s.put(SCX - 6, 40, '3')
+        s.put(SCX - 5, 39, '5')
 
     def notch(s):
         # the notch of the Stillness: a short level bar cut into the die, lit on top
@@ -1760,45 +1758,45 @@ def lake_king_statue():
     def spear(s):
         # shaft on the viewer's left, its butt on the cornice; a leaf-shaped head at the top
         for y in range(7, 33):
-            s.put(10, y, '4' if y % 6 else '5')
-            s.put(11, y, '3')
-        s.rows(9, 1, ['.5..', '.54.', '.54.', '5543', '.43.'])
-        s.rows(9, 6, ['3542'])                                   # the collar under the head
+            s.put(5, y, '4' if y % 6 else '5')
+            s.put(6, y, '3')
+        s.rows(4, 1, ['.5..', '.54.', '.54.', '5543', '.43.'])
+        s.rows(4, 6, ['3542'])                                   # the collar under the head
 
     def cloak(s):
         # a long cloak, narrow at the shoulders and swelling like a bell, its hem sweeping
         # out to the right over the pedestal
-        s.poly([(12.5, 14), (20.5, 14), (21.6, 19), (22.2, 26), (22.8, 31), (22.4, 33.5), (11.6, 33.5),
-                (12, 27), (12.4, 20)], SSTONE, bias=.05)
-        for x0, x1 in ((20.8, 22), (19.6, 20.6)):
+        s.poly([(11, 14), (21, 14), (23, 19), (24.5, 26), (26, 31), (25, 33.5), (8.5, 33.5),
+                (9.2, 27), (10, 20)], SSTONE, bias=.05)
+        for x0, x1 in ((22.5, 25), (21, 22.5)):
             s.line(x0, 21, x1, 32, '2')                         # folds on the shaded side
-        s.line(12.8, 24, 12.4, 32, '4')                        # the lit edge
+        s.line(10.5, 24, 9.5, 32, '4')                         # the lit edge
 
     def body(s):
         # the robe in front, between the cloak's edges, shoes under the hem; a belt only at
         # the sides, so nothing crosses on the chest
-        s.poly([(14, 17), (18.5, 17), (19.2, 32.5), (13.4, 32.5)], SSTONE, bias=.35)
-        s.line(13.8, 23, 14.4, 23, '2')
-        s.line(18.2, 23, 18.8, 23, '2')
-        s.line(14.8, 26, 14.4, 31, '5')                         # folds of the robe, off the middle
-        s.line(17.8, 25, 18.3, 31, '3')
+        s.poly([(13.5, 17), (18.5, 17), (19.8, 32.5), (12.2, 32.5)], SSTONE, bias=.35)
+        s.line(12.8, 23, 13.8, 23, '2')
+        s.line(18.4, 23, 19.2, 23, '2')
+        s.line(14, 26, 13.5, 31, '5')                           # folds of the robe, off the middle
+        s.line(18, 25, 18.8, 31, '3')
         s.rows(13, 32, ['443.344'])                             # toes of the shoes
 
     def far_arm(s):
         # the left arm hangs at his side, the hand gathering the cloak at the hip
-        s.poly([(19, 15), (21.4, 16), (21.6, 23.5), (20, 25), (19.2, 21)], SSTONE, bias=-.15)
-        s.rows(19, 23, ['44', '33'])                             # the hand
+        s.poly([(19.5, 15), (22.5, 16), (23, 23.5), (21, 25), (19.8, 21)], SSTONE, bias=-.15)
+        s.rows(20, 23, ['44', '33'])                             # the hand
 
     def arm(s):
         # the right arm, bent at the elbow, the fist closed on the shaft
-        s.poly([(12.5, 14), (14.5, 15.5), (13, 21), (11.5, 20.5), (11.5, 17)], SSTONE, bias=.1)
-        s.rows(9, 17, ['.45', '544', '433', '.3.'])               # the fist over the shaft
+        s.poly([(10.5, 14), (13.5, 15.5), (11, 21), (7.5, 20.5), (7, 17)], SSTONE, bias=.1)
+        s.rows(4, 17, ['.45', '544', '433', '.3.'])               # the fist over the shaft
 
     def mantle(s):
         # a short cape over the shoulders, its edge dipping at the chest
-        s.poly([(12, 13.5), (20.5, 13.5), (21.6, 16.5), (16, 18.5), (11.5, 16.5)], SSTONE, bias=.3)
-        s.line(12, 16.5, 15, 18, '5')                           # the lit hem
-        s.line(17, 18, 21.2, 16.5, '3')
+        s.poly([(10.5, 13.5), (21.5, 13.5), (23, 16.5), (16, 18.5), (9, 16.5)], SSTONE, bias=.3)
+        s.line(10, 16.5, 15, 18, '5')                           # the lit hem
+        s.line(17, 18, 22.5, 16.5, '3')
 
     def head(s):
         # a round face and a pointed beard; only a brow shadow and a nose, no eyes
@@ -1823,10 +1821,10 @@ def lake_king_statue():
     def moss(g):
         # moss gathers in the hollows: under the lip, at the foot, on the cloak's shaded hem
         stone = set(SSTONE + '1')
-        for (cx, cy, rx, ry) in ((SCX + 5, 36.5, 2.4, 1.3), (SCX - 6, 44.8, 2.2, 1.3),
-                                 (SCX + 5, 44.5, 2.4, 1.3), (SCX - 5, 34.0, 2.0, 1.0),
-                                 (SCX + 4, 41.5, 1.6, 1.1), (SCX + 5, 31.5, 1.6, 1.1),
-                                 (SCX - 2, 44.5, 1.6, 1.0)):
+        for (cx, cy, rx, ry) in ((SCX + 8, 36.5, 3.4, 1.4), (SCX - 10, 44.8, 3.0, 1.4),
+                                 (SCX + 9, 44.5, 3.4, 1.4), (SCX - 8, 34.0, 2.6, 1.0),
+                                 (SCX + 7, 41.5, 2.0, 1.2), (SCX + 9, 31.5, 1.8, 1.2),
+                                 (SCX - 3, 44.5, 1.8, 1.0)):
             for y in range(int(cy - ry - 1), int(cy + ry + 2)):
                 for x in range(int(cx - rx - 1), int(cx + rx + 2)):
                     d = ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2
@@ -1847,13 +1845,12 @@ def lake_king_statue():
     moss(c.g)
     notch(c)                                                    # painted on, no ink of its own
 
-    # a soft shadow low on the right, on the ground only, dithered at its edge; it stops at
-    # the cell's right edge, so nothing of the statue lies on the next cell
+    # a soft shadow low on the right, on the ground only, dithered at its edge
     for y in range(44, SH):
-        for x in range(SW // 2 - 8, SW // 2 + 8):
+        for x in range(SW):
             if c.g[y][x] != '.':
                 continue
-            d = ((x + .5 - (SCX + 5)) / 6.5) ** 2 + ((y + .5 - 47.0) / 2.2) ** 2
+            d = ((x + .5 - (SCX + 9)) / 11) ** 2 + ((y + .5 - 47.0) / 2.2) ** 2
             if d < .45 or (d < 1 and (x + y) % 2 == 0):
                 c.g[y][x] = 'l'
     return c.g
