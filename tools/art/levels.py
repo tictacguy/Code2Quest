@@ -310,15 +310,19 @@ QUARTERS = {'all': ((0, 0), (1, 0), (0, 1), (1, 1)), 'top': ((0, 0), (1, 0)), 'l
             'right': ((1, 0), (1, 1)), 'tl': ((0, 0),), 'tr': ((1, 0),), 'bl': ((0, 1),), 'br': ((1, 1),)}
 
 
-def footprint(g, stone=None):
+def footprint(g, stone=None, ground=None):
     """{(qx, qy): {levels}}: the quarters of cell (2x2 a cell) that the pieces of each level
     cover. A piece belongs to the level it drops from: a face the whole cell under the drop, and
     the cell under that too where place() gives it a second row (a drop of two or more, not
     from a paved level, onto a cell as low as the face's own that has no edge piece of its
-    own); the shade at the foot of a straight face the top half of the next cell; a north edge
-    the top half of the level's cell, a west or east side the column on that side (an e side
-    also the west column of the cell east of it, its shade); an inner corner one quarter.
-    stone(x, y) says where the skin is stone. Rule (ii) of REVIEW-2's gate v7-h."""
+    own); the shade under every face (straight, an end or an inner one) the top half of the
+    cell after the face's last row, or all of it on water (scarp_surf), where that cell is no
+    face, has no edge piece of its own and its ground is grass, sand, water or not known; a
+    north edge the top half of the level's cell, a west or east side the column on that side
+    (an e side also the west column of the cell east of it, its shade); an inner corner one
+    quarter. stone(x, y) says where the skin is stone; ground, rows like place()'s, what is
+    under each cell ('grass', 'sand', 'water', anything else for no shade, None for not
+    known), not known everywhere if left out. Rule (ii) of REVIEW-2's gate v7-i."""
     H, W = len(g), len(g[0])
     stone = stone or (lambda x, y: False)
 
@@ -355,11 +359,11 @@ def footprint(g, stone=None):
                 foot = y + 1 if two else y
                 if foot != y:
                     put(x, foot, a, 'all')
-                sw = h(x - 1, y - 1) < a and not face(x - 1, y)      # on the map's border h repeats
-                se = h(x + 1, y - 1) < a and not face(x + 1, y)      # the cell: neither holds there
-                inner = not tall and ((x > 0 and h(x - 1, y) >= a) or (x + 1 < W and h(x + 1, y) >= a))
-                if not (sw or se or inner):
-                    put(x, foot + 1, a, 'top')
+                fy = foot + 1                                         # the shade, as place() casts it
+                if fy < H and not face(x, fy) and not edge(x, fy):
+                    under = ground[fy][x] if ground else None
+                    if under in (None, 'grass', 'sand', 'water'):
+                        put(x, fy, a, 'all' if under == 'water' else 'top')
                 continue
             if c == 0:
                 continue
@@ -384,11 +388,11 @@ def footprint(g, stone=None):
     return F
 
 
-def contacts(g, stone=None):
+def contacts(g, stone=None, ground=None):
     """Two levels that touch: the cells with a quarter of footprint() that two levels share, or
     that has a quarter of another level among its 8 neighbours, even only at a corner. Between
     the pieces of two levels there must be grass. [(x, y)], sorted by row."""
-    F = footprint(g, stone)
+    F = footprint(g, stone, ground)
     bad = set()
     for (qx, qy), L in F.items():
         if len(L) > 1 or any(F.get((qx + dx, qy + dy), L) != L for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
@@ -404,7 +408,7 @@ def checkers(g):
             if g[y][x] == g[y + 1][x + 1] and g[y][x + 1] == g[y + 1][x] and g[y][x] != g[y][x + 1]]
 
 
-def problems(heights, skin=None, stairs=None, built=None):
+def problems(heights, skin=None, stairs=None, built=None, ground=None):
     """The cells that break the rules, as [(x, y, what)]:
       1. a level one cell wide or one row deep;
       2. a stair of steps 1 cell long on a level's edge (see stair_runs());
@@ -419,8 +423,9 @@ def problems(heights, skin=None, stairs=None, built=None):
       8. a straight edge longer than 6 cells.
     A cell is paved where its skin is stone or built(x, y) (a map's tile with stone in its id).
     Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
-    and 3 skips a paved cell. 2-5 look only at the heights and have no exceptions: they are the
-    rules of REVIEW-2's gate v7, written the same."""
+    and 3 skips a paved cell. 2-5 look at the heights (4 also at the ground under a face's
+    shade, rows like place()'s, None where not known; not known everywhere if left out) and
+    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same."""
     hts = [[int(c) for c in row] for row in heights]
     H, W = len(hts), len(hts[0])
     skin = skin or (lambda x, y: 'earth')
@@ -456,7 +461,7 @@ def problems(heights, skin=None, stairs=None, built=None):
         out.append((x, y, f'a stair of {n} steps of 1 cell between levels {p[0]} and {p[1]}'))
     for (x, y), v, w in teeth(hts, paved):
         out.append((x, y, f'a tooth or a notch of 1 cell, level {v} with {w} on three sides'))
-    for x, y in contacts(hts, lambda x, y: skin(x, y) == 'stone'):
+    for x, y in contacts(hts, lambda x, y: skin(x, y) == 'stone', ground):
         out.append((x, y, 'a level touching another: no grass between their pieces'))
     for (x, y), a, b in checkers(hts):
         out.append((x, y, f'a checkerboard of levels {a} and {b} at the corner south-east of the cell'))
@@ -757,6 +762,10 @@ if __name__ == '__main__':
     assert footprint(drop, lambda x, y: True)[(4, 6)] == {2}                # right under the face
     edged = grid('0000000 0333330 0111110 0110110 0111110 0000000')        # (2, 3) has an edge of its own:
     assert 3 not in footprint(edged).get((4, 7), set())                     # no second row onto it
+    block = grid('00000 01110 01110 00000 00000')                          # a shade under every face, its
+    assert footprint(block)[(2, 8)] == {1} and (2, 9) not in footprint(block)   # ends too: the top half,
+    assert footprint(block, ground=[['water'] * 5 for _ in block])[(2, 9)] == {1}   # all of it on water,
+    assert (2, 8) not in footprint(block, ground=[['path'] * 5 for _ in block])     # none on a path
     assert steps(['000000000', '011100000', '011111110', '011111110', '000000000']) == []   # a lone step
     assert steps(['000000', '011000', '011100', '011100', '000000']) == [2]   # a corner cut by one cell
     two = ['000000000', '011000000', '011100000', '011110000', '011111100', '011111100', '000000000']
