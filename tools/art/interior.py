@@ -6,39 +6,18 @@ the VITA rune), a towel rack and the Lantern Stone in its niche.
 Base palette, tinted outlines (m), as the rest of the interiors. Standard library only."""
 from common import grid, sprite_text
 from shapes import Canvas
+import topdown
 
 TOWN = 'assets/sprites/tiles/town.sprite'
 E = '................'
 
 # ---------- counter ends: the counter's own rows with a capped side ----------
-COUNTER = [
-    E, E,
-    "mmmmmmmmmmmmmmmm",
-    "SSSSSSSSSSSSSSSS",
-    "nnnnnnnnnnnnnnnn",
-    "nnnSnnnnnnnnSnnn",
-    "UUUUUUUUUUUUUUUU",
-    "uuuuuuuuuuuuuuuu",
-    "UnnnnnuUUnnnnnuU",
-    "UnUUUUuUUnUUUUuU",
-    "UnUUUUuUUnUUUUuU",
-    "UnUUUUuUUnUUUUuU",
-    "UuuuuuuUUuuuuuuU",
-    "UUUUUUUUUUUUUUUU",
-    "uuuuuuuuuuuuuuuu",
-    "mmmmmmmmmmmmmmmm",
-]
+COUNTER = topdown.rows('counter')                              # the bar, seen from above at three quarters
 
 
 def counter_end(side):
-    rows = [list(r) for r in COUNTER]
-    x, inner = (0, 1) if side == 'l' else (15, 14)
-    for y in range(2, 16):
-        rows[y][x] = 'm'
-    rows[2][x] = '.'
-    for y in range(3, 15):
-        rows[y][inner] = 'S' if side == 'l' and y < 6 else ('u' if side == 'r' else rows[y][inner])
-    return [''.join(r) for r in rows]
+    """The bar's end (side l or r): its deep top and short panelled front close off (tools/art/topdown.py)."""
+    return topdown.rows('counter_' + side)
 
 
 # ---------- shelves ----------
@@ -242,24 +221,7 @@ def stairs_down():
 
 
 
-BED = [
-    "..mm........mm..",
-    ".mSnmmmmmmmmSnm.",
-    ".mnUnnnnnnnnnUm.",
-    ".mnUUUUUUUUUUum.",
-    ".mnuuuuuuuuuuum.",
-    ".mn5WWWWWWW54um.",
-    ".mn4555555544um.",
-    ".mnWWWWWWWWW5um.",
-    ".mnRooRRooRRRum.",
-    ".mnRooRRooRRrum.",
-    ".mnRRooRRooRrum.",
-    ".mnRRooRRooRrum.",
-    ".mnrrrrrrrrrrum.",
-    ".mnnnnnnnnnnnUm.",
-    ".mUUUUUUUUUUUum.",
-    "..mmmmmmmmmmmm..",
-]
+BED = topdown.rows('bed')                                      # seen from above: headboard, pillow, blanket
 
 
 def bed_asleep(breath):
@@ -407,6 +369,10 @@ def sprites():
                            'a plant, a laid table, a desk, an anvil, a lectern, stairs, a bed with a sleeper, the\n'
                            "Warmwell's bath, a towel rack, the Lantern Stone's niche, and the zone carpet.")),
         (TOWN, sprite_text('counter_r', 16, 16, [('base', counter_end('r'))])),
+        (TOWN, sprite_text('counter', 16, 16, [('base', COUNTER)],
+                           'Interior furniture. counter, counter_l and counter_r join seamlessly in a row.')),
+        (TOWN, sprite_text('bed', 16, 16, [('base', BED)])),
+        (TOWN, sprite_text('chair', 16, 16, [('base', topdown.rows('chair'))])),
         (TOWN, sprite_text('shelf_bottles', 16, 16, [('base', SHELF_BOTTLES)])),
         (TOWN, sprite_text('shelf_tools', 16, 16, [('base', SHELF_TOOLS)])),
         (TOWN, sprite_text('cupboard', 16, 24, [('base', CUPBOARD)])),
