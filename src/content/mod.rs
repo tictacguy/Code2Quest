@@ -106,6 +106,8 @@ pub struct Content {
     /// How tile sprites move, by sprite name (`[anim.<sprite>]` in tiles.toml).
     pub anims: BTreeMap<String, Anim>,
     pub tile_index: BTreeMap<String, usize>,
+    /// Each door tile and its shut copy (see `lay`), appended to `tiles` after the file's own.
+    pub shut: BTreeMap<usize, usize>,
     pub maps: BTreeMap<String, MapData>,
     pub npcs: BTreeMap<String, NpcDef>,
     pub companions: BTreeMap<String, CompanionDef>,
@@ -310,10 +312,33 @@ impl Content {
         &self.tiles[idx]
     }
 
+    /// A door: the cell a building or a tent is entered by, its anchor. An object, tall, that
+    /// one walks onto, where no fight starts (a wood's trees are walked through, and fought
+    /// in).
+    pub fn is_door(&self, t: usize) -> bool {
+        let d = self.tile(t);
+        d.walk && d.tall && d.layer == Layer::Object && d.encounter <= 0.0
+    }
+
+    /// The tile laid at `at` on `map`. A door with no warp and no trigger on its cell leads
+    /// nowhere: it is laid shut, the same tile and look but not walked on, and a sign on it is
+    /// read from the cell in front. A warp or a trigger counts whatever its conditions, so a
+    /// door that leads somewhere, or plays a scene when stepped on, stays open even while it
+    /// is locked.
+    pub fn lay(&self, map: &MapFile, at: (i32, i32), t: usize) -> usize {
+        let used =
+            map.warps.iter().any(|w| w.at == at) || map.triggers.iter().any(|g| g.at.contains(&at));
+        match self.shut.get(&t) {
+            Some(&shut) if !used => shut,
+            _ => t,
+        }
+    }
+
     /// Whether the party can stand at (`x`, `y`) of a grid whose tiles `tile_at` gives. That is
     /// the tile's `walk`, except under a roof: only its top row (no roof above it) can be
     /// walked, as the way behind the house, and the rows below block, so a house is as deep
-    /// as it looks. The one rule for the game and the reachability tests.
+    /// as it looks. A door with no warp or trigger on its cell is laid shut (`lay`), so its `walk` is
+    /// false. The one rule for the game and the reachability tests.
     pub fn walk_at(&self, tile_at: impl Fn(i32, i32) -> Option<usize>, x: i32, y: i32) -> bool {
         let Some(t) = tile_at(x, y) else {
             return false;
@@ -586,6 +611,15 @@ impl Content {
             if c.tile_index.insert(t.id.clone(), i).is_some() {
                 errors.push(format!("data/tiles.toml: tile {} defined twice", t.id));
             }
+        }
+        let doors: Vec<usize> = (0..c.tiles.len()).filter(|&t| c.is_door(t)).collect();
+        for door in doors {
+            let shut = TileDef {
+                walk: false,
+                ..c.tiles[door].clone()
+            };
+            c.shut.insert(door, c.tiles.len());
+            c.tiles.push(shut);
         }
         for (path, m) in raw_maps {
             match resolve_map(&c, m) {
@@ -2218,17 +2252,16 @@ fn resolve_map(c: &Content, m: MapFile) -> Result<MapData, String> {
             ));
         }
         for (x, ch) in row.chars().enumerate() {
-            tiles.push(
-                *legend
-                    .get(&ch)
-                    .ok_or_else(|| format!("grid ({x},{y}): {ch:?} is not in the legend"))?,
-            );
+            let t = *legend
+                .get(&ch)
+                .ok_or_else(|| format!("grid ({x},{y}): {ch:?} is not in the legend"))?;
+            tiles.push(c.lay(&m, (x as i32, y as i32), t));
         }
     }
     let sets = m
         .patch_sets
         .iter()
-        .map(|set| resolve_set(c, set, width, height))
+        .map(|set| resolve_set(c, set, &m, width, height))
         .collect::<Result<_, _>>()?;
     Ok(MapData {
         def: m,
@@ -2259,7 +2292,13 @@ fn walks(action: &str) -> bool {
 }
 
 /// The cells a patch set changes, each with the tile it takes.
-fn resolve_set(c: &Content, set: &PatchSet, width: i32, height: i32) -> Result<SetCells, String> {
+fn resolve_set(
+    c: &Content,
+    set: &PatchSet,
+    map: &MapFile,
+    width: i32,
+    height: i32,
+) -> Result<SetCells, String> {
     let name = &set.id;
     let mut legend = BTreeMap::new();
     for (k, v) in &set.legend {
@@ -2295,7 +2334,7 @@ fn resolve_set(c: &Content, set: &PatchSet, width: i32, height: i32) -> Result<S
                 return Err(format!("patch set {name}: the grid goes outside the map"));
             }
             used.insert(ch);
-            cells.push((at, idx));
+            cells.push((at, c.lay(map, at, idx)));
         }
     }
     if let Some(k) = legend.keys().find(|k| !used.contains(*k)) {
