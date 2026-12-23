@@ -171,13 +171,13 @@ nnnnnnnnnnnnnnnn
 nnnnnnnnnnnnnnnn
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
-UnnnnnuUUnnnnnuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UnUUUUuUUnUUUUuU
-UuuuuuuUUuuuuuuU
+UUnnnnnnnnnnnuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUnUUUUUUUUUUuUU
+UUuuuuuuuuuuuuUU
 UUUUUUUUUUUUUUUU
 uuuuuuuuuuuuuuuu
 uuuuuuuuuuuuuuuu
@@ -787,19 +787,19 @@ sprite armchair
 size 16 16
 frame base
 ................
-................
-...mmmmmmmmmm...
-..mqqRRRRRRrrm..
-.mqRRRRRRRRRRrm.
-mqNmrrrrrrrrmNrm
-mqNmNRRRRRRrmNrm
-mqNmNRRRRRRrmNrm
-mqNmNRRRRRRrmNrm
-mqNmNRRRRRRrmNrm
-mNNmrrrrrrrrmrrm
-mNNNNNNNNNNNNNrm
-mrrrrrrrrrrrrrrm
-mUUUUUUUUUUUUUUm
+....mmmmmmmm....
+...mUqqqqqqUm...
+..mqRRRRRRRRrm..
+..mNRRRRRRRRrm..
+.mmqNRRRRRRrNmm.
+mqqqNrrrrrrrNNNm
+mNRRqNNNNNNNrRrm
+mNRRqNqqNNNNrRrm
+mNRRqNNNNNNNrRrm
+mNRRrrrrrrrrrRrm
+mUUuRRRRRRrrUUum
+mUUUUUUUUUUUuuUm
+.mUmmmmmmmmmmum.
 .mum........mum.
 ..m..........m..
 
