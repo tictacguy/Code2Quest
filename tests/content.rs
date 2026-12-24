@@ -46,7 +46,8 @@ fn all_actions(c: &Content) -> Vec<String> {
 const PARKED_CONTENT: &[(&str, &str)] = &[
     (
         "thornwick_done",
-        "the end of Thornwick's chapter: until then the Warren's entrance stays caved in",
+        "the end of Thornwick's chapter: until then the Warren's entrance stays caved in and \
+         no merchant pitches a tent",
     ),
     (
         "archive_reopened",
