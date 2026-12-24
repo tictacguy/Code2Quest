@@ -343,11 +343,12 @@ SKIN = set('Sskn')
 ZZ = ['WWWW.', '.mWmm', '.W.m.', 'WWWW.', '.mmmm']  # a z with its shadow
 
 
-def sleep(down, z=True):
+def sleep(down, z=True, chin=None):
     """Asleep in bed, for someone standing on a bed_head cell (the north half of the 1x2 bed in
     tools/art/topdown.py): the head from the front view on the pillow with its eyes shut, the
     sheet turned down over the chin as the bed's own, and a z rising above the headboard
-    (unless `z` is False).
+    (unless `z` is False). The chin is the first row with skin shadow from row 8 down; a head
+    with that shadow at its temples names its own row in `chin`.
 
     The frame stands on the cell like any person: its columns 2..17 and rows 6..21 are the
     cell. The head keeps to the bed's inside (cell columns 1..14) so its frame shows on both
@@ -358,7 +359,8 @@ def sleep(down, z=True):
         for x in range(1, W - 1):
             if g[y][x] in (LINE, 'F') and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
                 g[y][x] = g[y][x - 1]
-    chin = next(y for y in range(8, H) if 'k' in ''.join(g[y]))
+    if chin is None:
+        chin = next(y for y in range(8, H) if 'k' in ''.join(g[y]))
     top = next(y for y, r in enumerate(g) if ''.join(r).strip('.'))
     for y in range(chin - 3, chin):                         # a shut eye is a short line, not a dot
         eyes = [x for x in range(1, W - 1)
@@ -1079,6 +1081,10 @@ FILES = {
 
 FILES['assets/sprites/characters/npcs.sprite'] += FOLK
 
+# Shadow at the temples hides these sleepers' eyes under the sheet unless the chin is given.
+for _name in ('villager_f_c', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady_old'):
+    CAST[_name] = dict(CAST[_name], bed={'chin': 12})
+
 SLEEPERS = FILES['assets/sprites/characters/party.sprite'] + FILES['assets/sprites/characters/npcs.sprite']
 
 
@@ -1089,8 +1095,10 @@ def sprites():
         for name in names:
             fr = frames(CAST[name])
             if name in SLEEPERS:
-                # 'bed' is what changes in someone's look for the night: hats and tools put away
-                fr['sleep'] = sleep(compose(dict(CAST[name], **CAST[name].get('bed', {})), 'down', 0))
+                # 'bed' is what changes in someone's look for the night: hats and tools put away;
+                # its 'chin' is the row the sheet comes up to, for the heads sleep() cannot read
+                bed = CAST[name].get('bed', {})
+                fr['sleep'] = sleep(compose(dict(CAST[name], **bed), 'down', 0), chin=bed.get('chin'))
             if 'skin' in CAST[name]:
                 fr = {f: [''.join(CAST[name]['skin'].get(c, c) for c in r) for r in rows] for f, rows in fr.items()}
             if name in FAMILY:
