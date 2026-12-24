@@ -372,7 +372,7 @@ y = 9
 
 [[frame.layer]]
 sprite = "story_launch_hero"
-x = 64
+x = 52
 y = 75
 frame_ms = 380
 
