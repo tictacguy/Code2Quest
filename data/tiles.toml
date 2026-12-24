@@ -9764,6 +9764,313 @@ tall = true
 layer = "structure"
 autotile = "overlay"
 
+# What people look at in those homes, from tools/art/cottage.py.
+[[tile]]
+id = "shelf_shells_l"
+sprite = "shelf_shells_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shells_r"
+sprite = "shelf_shells_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_dust_l"
+sprite = "shelf_dust_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_dust_r"
+sprite = "shelf_dust_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shell_one_l"
+sprite = "shelf_shell_one_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shelf_shell_one_r"
+sprite = "shelf_shell_one_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_two"
+sprite = "wall_notches_two"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_gone"
+sprite = "wall_notches_gone"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_notches_one"
+sprite = "wall_notches_one"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "bed_nilo_head"
+sprite = "bed_nilo_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo"
+sprite = "bed_nilo"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_nilo_crumbs_head"
+sprite = "bed_nilo_crumbs_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo_crumbs"
+sprite = "bed_nilo_crumbs"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_mira_head"
+sprite = "bed_mira_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_mira"
+sprite = "bed_mira"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "table_family_n"
+sprite = "table_family_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_family_s"
+sprite = "table_family_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_two_plates_n"
+sprite = "table_two_plates_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_two_plates_s"
+sprite = "table_two_plates_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_three_plates_n"
+sprite = "table_three_plates_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_three_plates_s"
+sprite = "table_three_plates_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "chair_side_l_rug_ne"
+sprite = "chair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "carpet_ne"
+wall_shadow = true
+
+[[tile]]
+id = "bucket_sand"
+sprite = "bucket_sand"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "sand_wet_nw"
+sprite = "sand_wet_nw"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_es"
+sprite = "sand_wet_es"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_ew"
+sprite = "sand_wet_ew"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_ew_rug"
+sprite = "sand_wet_ew"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "carpet_se"
+shadow = false
+
+[[tile]]
+id = "sand_wet_es_rug"
+sprite = "sand_wet_es"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "carpet_s"
+shadow = false
+
+[[tile]]
+id = "wardrobe_wall"
+sprite = "wardrobe_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
 # The hall under the grotto (`tools/art/lair.py`), the room of the battle scene
 # bs_archive_warden. The far wall is two rows: lair_wall_top over lair_wall. The niches, the
 # wheel, the door, the heap, the table and the bucket are three cells wide and stand on the middle one, with

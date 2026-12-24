@@ -1,0 +1,596 @@
+# Three shelves, twenty-one shells from the smallest to the largest: the west half.
+sprite shelf_shells_l
+size 16 24
+frame base
+.mmmmmmmmmmmmmmm
+mnSSSSSSSSSSSSSS
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuWuuuOuuu5uuuW
+mnWWOuOOou55vuWW
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuOuuu5uuuWuuuO
+mnOOou55vuWWOuOO
+mnOOou55vuWWOuOO
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnu55uuWWuuOOuu5
+mn55vuWWOuOOou55
+mn55vuWWOuOOou55
+mnuvuuuOuuuouuuv
+mnnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# Three shelves, twenty-one shells from the smallest to the largest: the east half.
+sprite shelf_shells_r
+size 16 24
+frame base
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuOuuu5uuuWuuUm
+OuOOou55vuWWOuUm
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuu5uuuWuuuOuuUm
+ou55vuWWOuOOouUm
+ou55vuWWOuOOouUm
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+5uuWWuuOOuu55uUm
+vuWWOuOOou55vuUm
+vuWWOuOOou55vuUm
+uuuOuuuouuuvuuUm
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
+
+# The shelves, twenty-one rounds in the dust: the west half.
+sprite shelf_dust_l
+size 16 24
+frame base
+.mmmmmmmmmmmmmmm
+mnSSSSSSSSSSSSSS
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mn22222222222222
+mnKK33KK33KK33KK
+mnKK33KK33KK33KK
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mn22222222222222
+mnKKK3KKK3KKK3KK
+mnKKK3KKK3KKK3KK
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mn22222222222222
+mnKKK3KKK3KKK3KK
+mnKKK3KKK3KKK3KK
+mnnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# The shelves, twenty-one rounds in the dust: the east half.
+sprite shelf_dust_r
+size 16 24
+frame base
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+22222222222222Um
+33KK33KK33KK33Um
+33KK33KK33KK33Um
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+22222222222222Um
+K3KKK3KKK3KKK3Um
+K3KKK3KKK3KKK3Um
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+22222222222222Um
+K3KKK3KKK3KKK3Um
+K3KKK3KKK3KKK3Um
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
+
+# The shelves, one shell: the west half.
+sprite shelf_shell_one_l
+size 16 24
+frame base
+.mmmmmmmmmmmmmmm
+mnSSSSSSSSSSSSSS
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuWWuuuuuuuuuuu
+mnWWOuuuuuuuuuuu
+mnWWOuuuuuuuuuuu
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnnnnnnnnnnnnnnn
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnuuuuuuuuuuuuuu
+mnnnnnnnnnnnnnnn
+mnUUUUUUUUUUUUUU
+.mmmmmmmmmmmmmmm
+
+# The shelves, one shell: the east half.
+sprite shelf_shell_one_r
+size 16 24
+frame base
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSSSm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+nnnnnnnnnnnnnnUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+uuuuuuuuuuuuuuUm
+nnnnnnnnnnnnnnUm
+UUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
+
+# Two rows of notches, two children's heights.
+sprite wall_notches_two
+size 16 24
+frame base
+................
+................
+................
+..RRRRR.........
+................
+................
+..uuuuU..BBBBB..
+................
+................
+..uuuuU.........
+................
+................
+..uuuuU.........
+.........uuuuU..
+................
+..uuuuU..uuuuU..
+................
+.........uuuuU..
+..uuuuU.........
+.........uuuuU..
+................
+................
+................
+................
+
+# One row of notches, a paler patch beside it.
+sprite wall_notches_gone
+size 16 24
+frame base
+................
+................
+................
+..RRRRR..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+..uuuuU..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+..uuuuU..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+..uuuuU..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+..uuuuU..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+..uuuuU..WWWWWx.
+.........WWWWWx.
+.........WWWWWx.
+.........xxxxxx.
+................
+................
+
+# One row of notches, the younger child's.
+sprite wall_notches_one
+size 16 24
+frame base
+................
+................
+................
+................
+................
+................
+.........BBBBB..
+................
+................
+................
+................
+................
+................
+.........uuuuU..
+................
+.........uuuuU..
+................
+.........uuuuU..
+................
+.........uuuuU..
+................
+................
+................
+................
+
+# A single bed, the boy's, blue, two shells by the pillow: the head.
+sprite bed_nilo_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5OOWWWvvW5mum
+mnmOoOoWvPvP5mum
+mnmOoOoWvPvP5mum
+mnm5OO555vv555um
+mnW5555555555Wum
+mnWWyWWWWWyWWWum
+mnWWWWWyWWWWW5um
+mn555555555555um
+
+# A single bed, the boy's, blue, two shells by the pillow: the foot.
+sprite bed_nilo
+size 16 16
+frame base
+mncccccccccccBum
+mncBcccccBcccBum
+mncccccccccccBum
+mnccccBcccccBBum
+mncccccccccccBum
+mnccBccccBcccBum
+mncccccccccccBum
+mncccccBccccBBum
+mncccccccccccBum
+mnBBBBBBBBBBBBum
+mnCCCCCCCCCCCBBm
+mnccccccccccccBm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A single bed, the boy's, blue, full of crumbs: the head.
+sprite bed_nilo_crumbs_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWyUWWWWyW5mum
+mnmWWWWyWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWyUWWWWWWWum
+mnWWWWWWWyWWW5um
+mn555555555555um
+
+# A single bed, the boy's, blue, full of crumbs: the foot.
+sprite bed_nilo_crumbs
+size 16 16
+frame base
+mnccccOUcccccBum
+mncOcccccBOccBum
+mncccccccccccBum
+mnccccBcOcccBBum
+mnccOUcccccOcBum
+mnccBccccBcccBum
+mnccccOccccccBum
+mncccccBcOUcBBum
+mncOcccccccccBum
+mnBBBBBOBBBOUBum
+mnCCCCCCCCCCCBBm
+mnccccccccccccBm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A single bed, violet, perfectly made: the head.
+sprite bed_mira_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnW5555555555Wum
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWWW5um
+mn555555555555um
+
+# A single bed, violet, perfectly made: the foot.
+sprite bed_mira
+size 16 16
+frame base
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnPPPPPPPPPPPpum
+mnppppppppppppum
+mnvvvvvvvvvvvPpm
+mnPPPPPPPPPPPPpm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A long table, three plates, one chipped, and three cups: the north half.
+sprite table_family_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnnnnnnnnnm
+mSnWWWnnncCcnnnm
+mSW555WnncBcnnnm
+mSnWWWnnnnBnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnnnnnnnnm
+mSncCcnnWWWnnnnm
+mSncBcnW555Wnnnm
+mSnnBnnnWWWnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+
+# A long table, three plates, one chipped, and three cups: the south half.
+sprite table_family_s
+size 16 16
+frame base
+mSnnnnUnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnWWmnnncCcnnnm
+mSW55mnnncBcnnnm
+mSnWWWnnnnBnnnnm
+mSnnnnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+# A long table, two plates: the north half.
+sprite table_two_plates_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnW555Wnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+
+# A long table, two plates: the south half.
+sprite table_two_plates_s
+size 16 16
+frame base
+mSnnnnUnnnnnnnnm
+mSnnnnnWWWnnnnnm
+mSnnnnW555Wnnnnm
+mSnnnnnWWWnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+# A long table, three plates: the north half.
+sprite table_three_plates_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnnnnnnnnnm
+mSnWWWnnnnnnnnnm
+mSW555Wnnnnnnnnm
+mSnWWWnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnUnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnWWWnnnnm
+mSnnnnnW555Wnnnm
+mSnnnnnnWWWnnnnm
+mSnnnnUnnnnnnnnm
+mSnnnnUnnnnnnnnm
+
+# A long table, three plates: the south half.
+sprite table_three_plates_s
+size 16 16
+frame base
+mSnnnnUnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnWWWnnnnnnnnnm
+mSW555Wnnnnnnnnm
+mSnWWWnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+# A bucket standing in wet sand.
+sprite bucket_sand
+size 16 16
+frame base
+......mmmm......
+.....m3333m.....
+....m3mmmm3m....
+...m3mmmmmm3m...
+...mnuuuuuunm...
+...mnuuuuuuUm...
+...mnnnnnnUUm...
+...m44444433m...
+...mnnnnnnUUm...
+...mnnnnnnUUm...
+...mnnnnnnUUm...
+...m44444433m...
+...mnnnnnnUUm...
+..yymmmmmmmmyy..
+.yyUyyyyyUyUyyy.
+...yyyyUyyyyy...
+
+# A strip of wet sand on the floor, open to: n w.
+sprite sand_wet_nw
+size 16 16
+frame base
+.....yyYyyy.....
+......Uyyyy.....
+.....yyyyy......
+.....yyUYy......
+......Yyyyy.....
+y.yy..yyUy......
+yyYUyyyyyYy.....
+YyyyyyyYyUy.....
+yyyyUYyyyyy.....
+yyyYyyyyyyU.....
+yY..y.yyYy......
+................
+................
+................
+................
+................
+
+# A strip of wet sand on the floor, open to: e s.
+sprite sand_wet_es
+size 16 16
+frame base
+................
+................
+................
+................
+................
+......yyUy.Y..yy
+.....yyyyYyyyyUy
+.....yyYyUyyyyYy
+.....YyyyyyyYyyU
+.....yyyyyUyyyyy
+......yyYy..yy.Y
+.....yYyyy......
+......Uyyyy.....
+......yyyYy.....
+.....yyUyy......
+.....Yyyyyy.....
+
+# A strip of wet sand on the floor, open to: e w.
+sprite sand_wet_ew
+size 16 16
+frame base
+................
+................
+................
+................
+................
+y.yy..y.Uy.Y..yy
+yyYUyyyyyYyyyyUy
+YyyyyyyYyUyyyyYy
+yyyyUYyyyyyyYyyU
+yyyYyyyyyyUyyyyy
+yY..y.yy.y..yy.Y
+................
+................
+................
+................
+................
