@@ -66,7 +66,7 @@ fn settle(app: &mut App) {
 /// `settle`, and with `read` everything said along the way is returned.
 fn settle_reading(app: &mut App, read: bool) -> String {
     let mut seen = String::new();
-    for _ in 0..3000 {
+    for i in 0..3000 {
         let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
         match top(app) {
             "explore" if !walking && !app.closing() => return seen,
@@ -77,6 +77,13 @@ fn settle_reading(app: &mut App, read: bool) -> String {
                 app.press(Act::Confirm);
             }
             // Dialogue moves on, and a random encounter is fought with the first command.
+            // Now and then with Defend instead, three rows down: a boss may have stolen Fight.
+            "battle" if i % 8 == 7 => {
+                for _ in 0..3 {
+                    app.press(Act::Down);
+                }
+                app.press(Act::Confirm);
+            }
             "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
             // The opening asks for the hero inside its frames: every default, and the name
             // field takes typed text, so it needs a real Enter key.
