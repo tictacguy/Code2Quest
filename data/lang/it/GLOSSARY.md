@@ -69,6 +69,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Saltmere / Saltmere Isle | Saltmere / Isola di Saltmere |
 | Seashell Cave | Grotta delle Conchiglie |
 | The Drownway | Drownway |
+| The Ebb (la bassa marea che scopre la grotta) | la Secca |
 | The Offended Clam | La Vongola Offesa |
 | Too Much for Everything | Tutto a Troppo |
 | Sunken Archive | Archivio Sommerso |
@@ -103,6 +104,9 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | the goblins / a goblin | i goblin / un goblin | nome comune, invariabile e maschile |
 | Vaedris, Lantern of the Deep Roots | Vaedris, Lanterna delle Radici Profonde | spirito del bosco; prima "Rootmother" / "Madreradice" |
 | Orrimund, Keeper of the First Leaf | Orrimund, Custode del Primo Foglio | prima "Archive Warden" / "Guardiano dell'Archivio" |
+| Keeper (il mostro della grotta) | Keeper | invariato; è un altro rispetto al "Keeper of the First Leaf" |
+| Bailiff (titolo di Aldren) | Balivo | |
+| Countess Clogs (la mula di Waddlo) | Contessa Zoccola | |
 | Skarrow, King of Scrap | Skarrow, Re dei Rottami | prima "Pot-King Grubb" / "Re Pentolone Grubb" |
 | Village, Order, Academy, Island, Goblin warband (tipo di fazione) | Villaggio, Ordine, Accademia, Isola, Banda di goblin | campo `label` |
 
