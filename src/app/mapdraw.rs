@@ -1504,10 +1504,11 @@ impl<'a> Painter<'a> {
         // Shadows first, on the ground beside and below buildings (light from the top left):
         // walls in tiles, and whole buildings that ask for it (`wall_shadow`). They all go in
         // one mask, so a pixel in two shadows is darkened once.
-        let mut mask = vec![false; c.width * c.height];
+        let (width, height) = (c.width, c.height);
+        let mut mask = vec![false; width * height];
         let mut shade = |x: i32, y: i32| {
-            if x >= 0 && y >= 0 && (x as usize) < c.width && (y as usize) < c.height {
-                mask[y as usize * c.width + x as usize] = true;
+            if x >= 0 && y >= 0 && (x as usize) < width && (y as usize) < height {
+                mask[y as usize * width + x as usize] = true;
             }
         };
         for ty in y0 - 1..=y1 {
