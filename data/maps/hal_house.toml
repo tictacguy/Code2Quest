@@ -43,11 +43,13 @@ grid = '''
 "k" = "chair_side_l_rug"
 "L" = "lectern"
 
+# The page behind the books waits for the end of chapter 1.
 [[chests]]
 id = "hal_bookshelf"
 at = [2, 1]
 item = "tidewright_page_5"
 hidden = true
+when = ["flag:thornwick_done"]
 
 [[signs]]
 at = [1, 1]
