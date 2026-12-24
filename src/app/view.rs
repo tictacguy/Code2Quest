@@ -286,7 +286,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     let mut painter = super::mapdraw::Painter::new_at(art, content, f, clock, &look)
         .at_night(g.time.darkness() > 0.0);
     painter.prepare(x0, y0, x1, y1);
-    painter.paint_ground(&mut c, cam_x, cam_y);
+    painter.paint_ground_with(&mut c, cam_x, cam_y, &mut s.ground.borrow_mut());
     painter.paint_decals(&mut c, cam_x, cam_y, win);
     painter.paint_floor(&mut c, cam_x, cam_y, win);
     if night {
