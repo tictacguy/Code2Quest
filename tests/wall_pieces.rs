@@ -13,10 +13,20 @@ use code2quest::ui::INK;
 const BG: Rgb = Rgb(0x80, 0xa0, 0x60);
 const FRONT: [&str; 3] = ["l", "c", "r"];
 /// How the drawings below write each of `WALL_PIECES`, in the same order.
-const SIGNS: &str = "[]AB-<>LJY|^!TWE";
+const SIGNS: &str = "[]AB-<>LJY|^!TWE(=)twe{_}uxf";
 
 /// The pieces of the thin wall that are as wide as a real divider, columns 4 to 11 of the cell.
-const THIN: [&str; 5] = ["v", "v_top", "v_end", "tee_l", "tee_r"];
+const THIN: [&str; 9] = [
+    "v",
+    "v_top",
+    "v_end",
+    "tee_l",
+    "tee_r",
+    "tee_l_up",
+    "tee_r_up",
+    "tee_l_low",
+    "tee_r_low",
+];
 
 /// A wall with every piece, all in one colour: the `THIN` ones with ground on both sides.
 fn thin_wall() -> String {
@@ -158,8 +168,8 @@ fn a_room_has_a_back_wall_sides_and_a_bottom_with_its_door() {
         "####.####",
     ];
     let want = [
-        "AcccccccB",
-        "AcccccccB",
+        "A=======B",
+        "A_______B",
         "[.......]",
         "[.......]",
         "L-->.<--J",
@@ -180,8 +190,8 @@ fn a_wall_down_the_room_is_seen_from_above_from_end_to_end() {
         "###########",
     ];
     let want = [
-        "AcccTcccccB",
-        "AcccTcccccB",
+        "A===t=====B",
+        "A___u_____B",
         "[...|.....]",
         "[...!..^..]",
         "[......|..]",
@@ -239,8 +249,8 @@ fn a_divider_that_starts_with_a_wall_across_joins_its_front() {
     let want = [
         "AcccccccB",
         "[.......]",
-        "[..EccccB",
-        "[..EccccB",
+        "[..e====B",
+        "[..f____B",
         "[..|....]",
         "[..!....]",
         "[.......]",
@@ -250,10 +260,34 @@ fn a_divider_that_starts_with_a_wall_across_joins_its_front() {
 }
 
 #[test]
+fn a_wall_two_cells_high_has_one_cornice_and_one_skirting() {
+    // The back wall is one cell high, the walls across the room two and one.
+    let grid = [
+        "###########",
+        "#.........#",
+        "#.####....#",
+        "#.#o##....#",
+        "#......##.#",
+        "#.........#",
+        "###########",
+    ];
+    let want = [
+        "AcccccccccB",
+        "[.........]",
+        "[.(==)....]",
+        "[.{__}....]",
+        "[......lr.]",
+        "[.........]",
+        "L---------J",
+    ];
+    assert_eq!(read("interior", &WALL_PIECES, &grid), want);
+}
+
+#[test]
 fn what_hangs_on_the_back_wall_alone_keeps_the_front_under_it() {
     // A bookcase stands in the wall's lower row on both sides of a hearth.
     let grid = ["#######", "#..o..#", "#.....#", "###o###"];
-    let want = ["AcccccB", "[..c..]", "[.....]", "L-----J"];
+    let want = ["Acc=ccB", "[.._..]", "[.....]", "L-----J"];
     assert_eq!(read("interior", &WALL_PIECES, &grid), want);
 }
 
@@ -275,7 +309,7 @@ fn a_sprite_has_every_piece_or_none() {
     assert_eq!(
         errors,
         [
-            "tile test_wall: sprite test_wall has some of the wall pieces seen from above, \
+            "tile test_wall: sprite test_wall has some of the pieces for the walls of a room, \
              not v_top tee_l"
         ]
     );
@@ -314,7 +348,7 @@ fn a_divider_casts_its_shadow_from_its_own_edges() {
         if y < 64 && (52..60).contains(&x) {
             continue;
         }
-        let beside = y < 64 && x >= 60 && x < 64 - (y as usize % 16) / 8;
+        let beside = y < 64 && x >= 60 && x < 64 - (y % 16) / 8;
         let below = (64..67).contains(&y) && (52..60).contains(&x);
         shaded += usize::from(beside || below);
         let want = if beside || below { dark } else { BG };

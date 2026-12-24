@@ -1135,7 +1135,7 @@ impl Content {
                         ));
                     }
                 }
-                // A wall drawn from above at the sides of a room has every such piece, or none.
+                // A wall has every piece for the walls of a room, or none.
                 if t.autotile == Some(Autotile::Wall) {
                     let missing: Vec<&str> = WALL_PIECES
                         .into_iter()
@@ -1143,7 +1143,7 @@ impl Content {
                         .collect();
                     if !missing.is_empty() && missing.len() < WALL_PIECES.len() {
                         err(format!(
-                            "tile {}: sprite {} has some of the wall pieces seen from above, not {}",
+                            "tile {}: sprite {} has some of the pieces for the walls of a room, not {}",
                             t.id,
                             t.sprite,
                             missing.join(" ")

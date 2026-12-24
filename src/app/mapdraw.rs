@@ -1377,7 +1377,7 @@ impl<'a> Painter<'a> {
         self.open(tx, ty + 1) || self.wall_front(tx, ty + 1)
     }
 
-    /// The piece of a wall seen from above at a cell (one of `WALL_PIECES`), indoors: the sides
+    /// The piece of a wall seen from above at a cell (of `WALL_PIECES`), indoors: the sides
     /// of a room, the wall at its bottom, what divides it. None where the wall shows its front,
     /// and inside a wall thicker than one cell.
     fn wall_piece(&self, tx: i32, ty: i32) -> Option<&'static str> {
@@ -1419,12 +1419,45 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// The frame of a wall's sprite at a cell: its piece seen from above, if the sprite has
-    /// those, or `front`.
-    fn wall_frame(&self, sp: &Sprite, tx: i32, ty: i32, front: &'static str) -> &'static str {
-        self.wall_piece(tx, ty)
-            .filter(|f| sp.frame(f).is_some())
-            .unwrap_or(front)
+    /// Which row of a wall two cells high seen from the front a cell is: `up` or `low`. None for
+    /// a wall one cell high, which has its cornice and its skirting in the same cell.
+    fn wall_row(&self, tx: i32, ty: i32) -> Option<&'static str> {
+        if !self.wall_front(tx, ty) {
+            None
+        } else if self.wall_front(tx, ty + 1) {
+            Some("up")
+        } else {
+            self.wall_front(tx, ty - 1).then_some("low")
+        }
+    }
+
+    /// The frame of a wall's sprite at a cell where its front would be `front` (l, c or r): one
+    /// of `WALL_PIECES`, if the sprite has them and the cell is indoors.
+    fn wall_frame(&self, sp: &'a Sprite, tx: i32, ty: i32, front: &str) -> &'a Frame {
+        let plain = sp.frame_or_first(front);
+        if self.field.kind != MapKind::Interior {
+            return plain;
+        }
+        let piece = self.wall_piece(tx, ty);
+        let row = match piece {
+            None => self.wall_row(tx, ty),
+            // It shows a little of the walls it joins.
+            Some("tee" | "tee_l" | "tee_r") => {
+                let rows = [tx - 1, tx + 1].map(|x| (self.wall_front(x, ty), self.wall_row(x, ty)));
+                match rows {
+                    [(true, w), (true, e)] => w.filter(|_| w == e),
+                    [(true, row), _] | [_, (true, row)] => row,
+                    _ => None,
+                }
+            }
+            Some(_) => None,
+        };
+        let name = piece.unwrap_or(front);
+        match row {
+            Some(row) => sp.frame(&format!("{name}_{row}")),
+            None => sp.frame(name),
+        }
+        .unwrap_or(plain)
     }
 
     /// The sprite and frame of the wall at a cell when it is drawn as a piece seen from above.
@@ -1434,7 +1467,8 @@ impl<'a> Painter<'a> {
             return None;
         };
         let sp = self.kind(i).sprite?;
-        Some((sp, sp.frame(self.wall_piece(tx, ty)?)?))
+        sp.frame(self.wall_piece(tx, ty)?)?;
+        Some((sp, self.wall_frame(sp, tx, ty, "c")))
     }
 
     /// The ground beside a wall that divides two rooms: on each half of its cell that of the
@@ -1587,13 +1621,15 @@ impl<'a> Painter<'a> {
                             (true, false) => "r",
                             _ => "c",
                         };
-                        self.draw_named(c, sp, self.wall_frame(sp, tx, ty, front), px, py);
+                        let f = self.wall_frame(sp, tx, ty, front);
+                        c.draw_frame(self.palette, sp, f, px, py, DrawOpts::default());
                     }
                     Autotile::Overlay => {
                         if let Some(w) = self.wall_under(tx, ty)
                             && let Some(ws) = self.kind(w).sprite
                         {
-                            self.draw_named(c, ws, self.wall_frame(ws, tx, ty, "c"), px, py);
+                            let f = self.wall_frame(ws, tx, ty, "c");
+                            c.draw_frame(self.palette, ws, f, px, py, DrawOpts::default());
                         }
                         // Anchored at the bottom: a hearth's chimney breast rises above it.
                         let f = self.pick(sp, tx, ty).name.clone();
