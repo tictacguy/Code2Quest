@@ -7,8 +7,16 @@ use code2quest::content::{Content, Pose};
 use code2quest::input::Keymap;
 use code2quest::render::Art;
 
-/// Where someone lies asleep: the head of a bed two cells long, with the pillow.
-const BEDS: &[&str] = &["bed_head", "keep_bed_head", "keep_cot_head"];
+/// Where someone lies asleep: the head of a bed two cells long, with the pillow, or either
+/// pillow of a double bed.
+const BEDS: &[&str] = &[
+    "bed_head",
+    "keep_bed_head",
+    "keep_cot_head",
+    "bed_double_nw",
+    "bed_double_ne",
+    "bed_double_worn_nw",
+];
 
 fn ctx() -> Ctx {
     let a = Assets::embedded();
