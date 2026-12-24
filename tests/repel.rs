@@ -1,7 +1,7 @@
 //! Repellents: for so many steps no random battles, the longer of two at once, counted in
 //! steps walked and kept in the save.
 
-use code2quest::app::{App, Ctx, Mode, Settings, demo};
+use code2quest::app::{App, Ctx, FIRST_BATTLE_SEEN, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::input::{Act, Keymap};
@@ -27,6 +27,16 @@ price = 30
 use = { repel_steps = 60 }
 "#;
 
+/// The scene before the first battle: a demo game has seen it, so its battles come at once.
+const FIRST_BATTLE: &str = r#"
+[[scene]]
+id = "test_first_battle"
+start = "a"
+
+[scene.nodes.a]
+say = [["Never fought before."]]
+"#;
+
 /// A long row of grass with the Vale's battles.
 const MEADOW: &str = r#"
 id = "meadow"
@@ -48,6 +58,10 @@ fn assets(items: &str) -> Assets {
         .map(|(p, t)| {
             let t = if p == "data/items/consumables.toml" {
                 format!("{t}\n{items}")
+            } else if p == "data/scenes/warren.toml" {
+                format!("{t}\n{FIRST_BATTLE}")
+            } else if p == "data/start.toml" {
+                format!("{t}\nfirst_battle = \"test_first_battle\"\n")
             } else {
                 t.to_string()
             };
@@ -224,4 +238,74 @@ fn repel_steps_are_checked() {
         "{errors:?}"
     );
     assert!(load(ITEMS).is_ok());
+}
+
+fn battle_on(app: &App) -> bool {
+    matches!(app.stack.last(), Some(Mode::Battle(_)))
+        || app.queue.iter().any(|m| matches!(m, Mode::Battle(_)))
+}
+
+/// Without the flag a demo game has, the first random battle waits for the first battle's
+/// scene: the battle rolled starts when it closes, and the scene never comes again.
+#[test]
+fn without_the_flag_the_first_battle_scene_plays_once_before_the_battle() {
+    let mut app = app();
+    let s = app.session.as_mut().unwrap();
+    assert!(
+        s.g.flags.remove(FIRST_BATTLE_SEEN),
+        "a demo game has the flag"
+    );
+    app.held.push(Act::Right);
+    app.key(KeyEvent::new_with_kind(
+        KeyCode::Right,
+        KeyModifiers::NONE,
+        KeyEventKind::Press,
+    ));
+    let mut scene = false;
+    for _ in 0..200_000 {
+        assert!(!battle_on(&app), "no battle before the scene");
+        if matches!(app.stack.last(), Some(Mode::Talk(_))) {
+            scene = true;
+            break;
+        }
+        app.tick();
+    }
+    app.held.clear();
+    app.key(KeyEvent::new_with_kind(
+        KeyCode::Right,
+        KeyModifiers::NONE,
+        KeyEventKind::Release,
+    ));
+    assert!(scene, "a random battle came, and the scene before it");
+    let s = app.session.as_ref().unwrap();
+    assert!(s.g.flags.contains(FIRST_BATTLE_SEEN));
+    let rolled = s
+        .battle_after
+        .as_ref()
+        .expect("the battle waits")
+        .enemies
+        .clone();
+
+    // Through the scene: the battle it stood in front of begins, the same one.
+    for _ in 0..200 {
+        if battle_on(&app) {
+            break;
+        }
+        app.press(Act::Confirm);
+        app.tick();
+    }
+    app.tick();
+    let Some(Mode::Battle(b)) = app.stack.last() else {
+        panic!("the battle starts once the scene closes");
+    };
+    let rolled: Vec<&str> = rolled.iter().map(String::as_str).collect();
+    assert_eq!(b.foes(), (rolled, None));
+    assert!(app.session.as_ref().unwrap().battle_after.is_none());
+
+    // The next battle comes straight away.
+    app.fight(vec!["bramblehog".into()], None, None);
+    assert!(
+        matches!(app.queue.last(), Some(Mode::Battle(_))),
+        "no scene the second time"
+    );
 }

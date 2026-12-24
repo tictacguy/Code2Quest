@@ -343,7 +343,7 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
     let s = app.session.as_mut().unwrap();
     if let Some(enemies) = s.field.roll_encounter(&mut s.g, content) {
         s.queued = None;
-        app.start_battle(enemies, None, None);
+        app.fight(enemies, None, None);
         return;
     }
     app.autosave(false);

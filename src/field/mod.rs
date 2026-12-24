@@ -277,6 +277,7 @@ impl Field {
         let day = content
             .npcs
             .values()
+            .filter(|n| !n.parked)
             .flat_map(|n| &n.schedule)
             .filter(|s| s.map == self.map_id && s.time == "day")
             .map(|s| s.at);
@@ -457,9 +458,10 @@ impl Field {
         let mut npcs = Vec::new();
         let phase = g.time.phase().label();
         // Where a scheduled NPC is right now: (map, spot), or None if they have no plan for
-        // this time of day (then their placement holds).
+        // this time of day (then their placement holds). A parked NPC's schedule counts for
+        // nothing.
         let scheduled = |id: &str| {
-            content.npcs.get(id).and_then(|d| {
+            content.npcs.get(id).filter(|d| !d.parked).and_then(|d| {
                 d.schedule
                     .iter()
                     .find(|s| s.time == phase)
@@ -529,7 +531,8 @@ impl Field {
             }
         }
         for p in &placements {
-            if !g.check_all(&p.when, content) {
+            // A parked NPC appears nowhere, whatever places them.
+            if !g.check_all(&p.when, content) || content.npcs[&p.npc].parked {
                 continue;
             }
             // Companions already in the party don't stand around in town.
@@ -591,12 +594,13 @@ impl Field {
         {
             n.asleep = !story.contains_key(n.npc.as_str())
                 && content.npcs.get(&n.npc).is_some_and(|d| {
-                    d.schedule.iter().any(|s| {
-                        s.time == phase
-                            && s.pose == crate::content::Pose::Sleep
-                            && s.map == self.map_id
-                            && s.at == n.home
-                    })
+                    !d.parked
+                        && d.schedule.iter().any(|s| {
+                            s.time == phase
+                                && s.pose == crate::content::Pose::Sleep
+                                && s.map == self.map_id
+                                && s.at == n.home
+                        })
                 });
             if n.asleep {
                 (n.x, n.y) = n.home;

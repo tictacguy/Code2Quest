@@ -114,6 +114,11 @@ impl Prices {
     }
 }
 
+/// Whether `faction` is set aside: its events never happen.
+fn parked(faction: &str, content: &Content) -> bool {
+    content.factions.get(faction).is_some_and(|f| f.parked)
+}
+
 impl WorldState {
     /// Give every faction in the content a state (new games and saves from before factions).
     pub fn ensure_factions(&mut self, content: &Content) {
@@ -138,12 +143,13 @@ impl WorldState {
         self.events.iter().any(|e| e.id == id)
     }
 
-    /// The regional events going on, with their definitions.
+    /// The regional events going on, with their definitions. Those of a parked faction do
+    /// nothing, even one a save had going.
     pub fn active_events<'a>(&self, content: &'a Content) -> Vec<&'a WorldEventDef> {
         content
             .world_events
             .iter()
-            .filter(|d| self.event_active(&d.id))
+            .filter(|d| self.event_active(&d.id) && !parked(&d.faction, content))
             .collect()
     }
 
@@ -280,6 +286,7 @@ impl WorldState {
         let mut rng = Rng::derive(seed, &format!("events:{day}"));
         let def = content.world_events.iter().find(|d| {
             eligible.contains(&d.id.as_str())
+                && !parked(&d.faction, content)
                 && !self.event_active(&d.id)
                 && !self.factions.get(&d.faction).is_some_and(|f| f.broken)
                 && rng.chance(d.chance)
