@@ -532,7 +532,7 @@ fn minimap(app: &App, s: &Session, rect: Rect) -> Canvas {
                 _ => {}
             }
             if f.chest_at(mx, my)
-                .is_some_and(|ch| !ch.hidden && !g.chests.contains(&ch.id))
+                .is_some_and(|ch| !ch.hidden && ch.breaks.is_none() && !g.chests.contains(&ch.id))
             {
                 col = GOLD;
             }

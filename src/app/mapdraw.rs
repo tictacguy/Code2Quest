@@ -576,6 +576,18 @@ impl<'a> Painter<'a> {
         }
     }
 
+    /// The frame a sprite with an `[anim]` table shows now at this cell; None for one
+    /// without a table.
+    pub fn anim_frame<'s>(
+        &self,
+        sp: &'s Sprite,
+        tx: i32,
+        ty: i32,
+    ) -> Option<&'s crate::render::sprite::Frame> {
+        let a = self.content.anims.get(&sp.name)?;
+        Some(self.frame_of(sp, Some(a), tx, ty))
+    }
+
     /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
     /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
@@ -1736,7 +1748,11 @@ impl<'a> Painter<'a> {
         let (x0, y0, x1, y1) = win;
         let mut out = Vec::new();
         for a in &self.field.animals {
-            if a.x < x0 - 2 || a.x > x1 + 2 || a.y < y0 - 1 || a.y > y1 + 3 {
+            // A bird in the air is kept or left out by where it is drawn, not where it lands.
+            let (fx, fy, lift) = a.flight.map_or((0, 0, 0), |f| f.offset((a.x, a.y)));
+            let (mut px, mut py) = (a.x * TILE + fx, a.y * TILE + fy);
+            let (cx, cy) = (px.div_euclid(TILE), (py - lift).div_euclid(TILE));
+            if cx < x0 - 2 || cx > x1 + 2 || cy < y0 - 1 || cy > y1 + 3 {
                 continue;
             }
             let d = self.kind(a.tile).def;
@@ -1744,16 +1760,9 @@ impl<'a> Painter<'a> {
             let Some(sp) = self.art.sprite(name) else {
                 continue;
             };
-            let (mut px, mut py) = (a.x * TILE, a.y * TILE);
-            let mut lift = 0;
             let idle = || self.pick(sp, a.start.0, a.start.1).name.clone();
             let has = |f: &str| sp.frame(f).is_some();
-            let frame = if let Some((from, left)) = a.flight {
-                let k = left as i32;
-                let total = crate::field::FLIGHT_FRAMES as i32;
-                px += (from.0 - a.x) * TILE * k / total;
-                py += (from.1 - a.y) * TILE * k / total;
-                lift = 4 * 10 * k * (total - k) / (total * total);
+            let frame = if a.flight.is_some() {
                 format!("fly_{}", (self.frame / 4) % 2)
             } else if a.step_anim > 0 {
                 let (dx, dy) = a.facing.delta();

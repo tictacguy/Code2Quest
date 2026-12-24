@@ -435,7 +435,7 @@ impl Menu {
             Page::Codex => codex(app).len(),
             Page::Bestiary => bestiary(app).len(),
             Page::People => people(app).len(),
-            Page::World => app.ctx.content.factions.len(),
+            Page::World => listed_factions(&app.ctx.content).count(),
             Page::Save => 5,
             _ => 0,
         }
@@ -521,21 +521,14 @@ impl Menu {
                         let ia = s.g.active.iter().position(|x| x == a);
                         let ib = s.g.active.iter().position(|x| x == b);
                         self.note = match (ia, ib) {
-                            _ if first == pick => s.g.toggle_active(a).unwrap_or_else(|e| e),
+                            _ if first == pick => {
+                                s.g.toggle_active(a, content).unwrap_or_else(|e| e)
+                            }
                             (Some(x), Some(y)) => s.g.swap_active(x, y).unwrap_or_else(|e| e),
                             (Some(x), None) | (None, Some(x)) => {
-                                let (inside, outside) = if ia.is_some() { (a, b) } else { (b, a) };
-                                if x == 0 {
-                                    trf(
-                                        "{name} always leads the party.",
-                                        &[("name", &s.g.party[0].name)],
-                                    )
-                                } else {
-                                    let outside = outside.clone();
-                                    let _ = inside;
-                                    s.g.active[x] = outside;
-                                    tr("The line-up changes.").into()
-                                }
+                                let outside = if ia.is_some() { b } else { a };
+                                s.g.replace_active(x, &outside.clone(), content)
+                                    .unwrap_or_else(|e| e)
                             }
                             (None, None) => tr("Both are in reserve.").into(),
                         };
@@ -1995,9 +1988,7 @@ impl Menu {
         let w = &app.session.as_ref().unwrap().g.world;
         let (l, r) = Self::split(area, 30);
         let r = card(buf, r);
-        let rows: Vec<(String, String, bool)> = content
-            .factions
-            .values()
+        let rows: Vec<(String, String, bool)> = listed_factions(content)
             .map(|f| {
                 let cond = w.faction(&f.id).map_or("", |s| s.condition());
                 (f.name.clone(), cond.to_string(), true)
@@ -2005,7 +1996,7 @@ impl Menu {
             .collect();
         self.list(app, buf, l, &rows, self.cursor);
         let mut lines = Vec::new();
-        if let Some(f) = content.factions.values().nth(self.cursor) {
+        if let Some(f) = listed_factions(content).nth(self.cursor) {
             let st = w.faction(&f.id).cloned().unwrap_or_default();
             lines.push(Line::from(vec![
                 Span::styled(f.name.clone(), t.title()),
@@ -2911,6 +2902,13 @@ fn formation_order(g: &crate::game::GameState) -> Vec<String> {
         }
     }
     order
+}
+
+/// The factions the World page lists and counts: all but the parked ones.
+fn listed_factions(
+    content: &crate::content::Content,
+) -> impl Iterator<Item = &crate::content::FactionDef> {
+    content.factions.values().filter(|f| !f.parked)
 }
 
 fn quests(app: &App) -> Vec<(String, QuestPhase)> {
