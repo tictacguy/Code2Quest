@@ -8,7 +8,7 @@ scythes, scythes_kept    two scythes against a rail, rusty; and a pair whose rig
 stove                    an iron stove, its pipe going up into the wall
 mannequin, mannequin_small   a stand with a breastplate; a small one with a child's padded jerkin
 wall_medal               a medal cut out by hand, hung on its own ribbon
-hat_stand                a stand with two hats of one kind, the lower one worn through
+hat_rack_l, hat_rack_r   a board with two pegs, two cells wide: two hats of one kind, the right one worn through
 table_cards_l, table_cards_r   a table two cells wide, a hand of cards face down at each end
 
 Standard library only."""
@@ -84,19 +84,24 @@ def wall_medal():
     return ink(g)
 
 
-HAT = ['....hhGG....', '...hGGGGg...', '...hGGGGg...', '...UUUUUu...', '.hGGGGGGGGg.', 'hGGGGGGGGGgg']
-OLD = ['....eeII....', '...eIImIi...', '...IeIIIi...', '...ZUU.Uu...', '.eIIIeIIIIi.', 'e.IIeIII.Ii.']
+HAT = ['...4444333...', '..444433332..', '..433333332..', '..rRRRRRRrr..', '.44333333322.', '4443333333222', '.32222222222.']
+OLD = ['...xxxxe....', '..xxxxxxee..', '..xxxmxxee..', '..NNNNNN.M..', '.xxxxxxxeee.', 'xx.xxxxxee.ee', '....eeee.....']
 
 
-def hat_stand():
-    g = grid(16, 40)
-    rect(g, 7, 9, 8, 28, 'n'); rect(g, 8, 9, 8, 28, 'U')                                 # the pole
-    rows_at(g, 3, 28, ['..nnnnUU..', '.nUUUUUuu.', 'nU......uu'])                         # its foot
-    rows_at(g, 2, 1, HAT); rows_at(g, 2, 12, OLD)                                         # one hat above, its twin below
-    rect(g, 4, 18, 11, 18, 'u')                                                           # the pegs under the brim
+def hat_rack():
+    """An oak board with two pegs, 32x24: a hat on each, the same grey felt and red band."""
+    g = grid(32, 24)
+    rect(g, 1, 4, 30, 8, 'n'); rect(g, 1, 4, 30, 4, 'S'); rect(g, 1, 8, 30, 8, 'U')
     g = ink(g)
-    for y in range(20, 27):                                                               # the pole's shadow on the wall
-        put(g, 10, y, 'x' if y < 24 else '2')
+    for x0, hat in ((2, HAT), (17, OLD)):
+        h = grid(32, 24)
+        rows_at(h, x0, 9, hat)
+        rect(h, x0 + 6, 6, x0 + 7, 8, 'U')                                                # the peg it hangs from
+        h = ink(h)
+        for y in range(24):
+            for x in range(32):
+                if h[y][x] != '.':
+                    g[y][x] = h[y][x]
     return g
 
 
@@ -116,13 +121,14 @@ def table_cards():
 
 def sprites():
     one = lambda n, g, note: (OUT, sprite_text(n, 16, len(g), [('base', g)], note))
-    t = table_cards()
+    t, h = table_cards(), hat_rack()
     return [one('scythes', scythes(), 'Two scythes against a rail, both rusty. Repeat it for a long row.'),
             one('scythes_kept', scythes(True), 'Two scythes on the same rail: the right one is kept bright.'),
             one('stove', stove(), 'An iron stove, lit, its pipe going up into the wall.'),
             one('mannequin', mannequin(), 'A stand with a breastplate and a red skirt.'),
             one('mannequin_small', mannequin_small(), "A small stand with a child's blue jerkin."),
             one('wall_medal', wall_medal(), 'A medal cut out by hand, on a red ribbon.'),
-            one('hat_stand', hat_stand(), 'A stand with two hats of one kind, the lower one worn through.'),
+            one('hat_rack_l', [r[:16] for r in h], 'A board with two pegs, its left half: a grey hat.'),
+            one('hat_rack_r', [r[16:] for r in h], 'Its right half: the same hat, worn through.'),
             one('table_cards_l', [r[:16] for r in t], 'A card table, its left end: a hand face down.'),
             one('table_cards_r', [r[16:] for r in t], 'A card table, its right end: a hand face down.')]

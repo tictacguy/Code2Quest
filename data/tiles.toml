@@ -7204,16 +7204,26 @@ wall_shadow = true
 glow = 28
 
 [[tile]]
-id = "hat_stand"
-sprite = "hat_stand"
+id = "hat_rack_l"
+sprite = "hat_rack_l"
 walk = false
 encounter = 0.0
-glyph = "|"
-color = "leaf"
-layer = "object"
+glyph = "#"
+color = "stone-3"
+layer = "structure"
 tall = true
-shadow = false
-wall_shadow = true
+autotile = "overlay"
+
+[[tile]]
+id = "hat_rack_r"
+sprite = "hat_rack_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-3"
+layer = "structure"
+tall = true
+autotile = "overlay"
 
 [[tile]]
 id = "mannequin"
