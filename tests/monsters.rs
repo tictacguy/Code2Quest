@@ -540,6 +540,24 @@ fn check_finds_each_broken_rule() {
             "enemy zz_boss2: phase 3: below is between 0 and 1, lower than the phase before",
         ),
         (
+            "below and alone",
+            boss_with("\n[[enemy.phase]]\nbelow = 0.5\nalone = true\n"),
+            "",
+            "enemy zz_boss2: phase 2: below and alone both set; keep one",
+        ),
+        (
+            "neither below nor alone",
+            boss_with("\n[[enemy.phase]]\nattack = 9\n"),
+            "",
+            "enemy zz_boss2: phase 2: it needs below or alone",
+        ),
+        (
+            "alone, in new art without its change",
+            boss_with("\n[[enemy.phase]]\nalone = true\nsprite = \"zz_boss_half\"\n"),
+            "",
+            "enemy zz_boss2: phase 2: sprite zz_boss_half has no frame transform_1",
+        ),
+        (
             "four actions a round",
             boss_with(&phase(0.5, "zz_boss_p2", "actions_per_round = 4")),
             "",
@@ -607,6 +625,13 @@ fn the_test_bestiary_is_clean() {
     // Three phases in order are fine.
     let three = boss_with(&(phase(0.5, "zz_boss_p2", "") + &phase(0.2, "zz_boss_p3", "")));
     assert_eq!(errors(&three, ""), Vec::<String>::new());
+    // The same art, named or left out, needs no change to play.
+    for art in ["", "sprite = \"zz_boss\"\n"] {
+        let alone = boss_with(&format!(
+            "\n[[enemy.phase]]\nalone = true\nattack = 9\n{art}"
+        ));
+        assert_eq!(errors(&alone, ""), Vec::<String>::new(), "{art:?}");
+    }
 }
 
 /// The bestiary page as text, with the cursor `down` rows into its list.
