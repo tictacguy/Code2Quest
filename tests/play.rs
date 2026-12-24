@@ -8,6 +8,7 @@ use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Mode, ai::AiHost, demo, title
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
+use code2quest::persistence::cassette::Shelf;
 use player::*;
 use std::path::PathBuf;
 
@@ -565,6 +566,50 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         assert_eq!(app.session.as_ref().unwrap().g.map, map, "{state}");
         finish_the_island(&mut app);
         assert!(flag(&app, "left_saltmere"), "{state}");
+    }
+}
+
+/// Games saved by the version after 0.1.2.1 through the same day and morning, played by its
+/// own program: each stays where it was and reaches the boat, once, with no story begun again.
+#[test]
+fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
+    for (name, text) in [
+        (
+            "start",
+            include_str!("fixtures/saves_after_0.1.2.1/start.json"),
+        ),
+        ("day", include_str!("fixtures/saves_after_0.1.2.1/day.json")),
+        (
+            "bedtime",
+            include_str!("fixtures/saves_after_0.1.2.1/bedtime.json"),
+        ),
+        (
+            "morning",
+            include_str!("fixtures/saves_after_0.1.2.1/morning.json"),
+        ),
+        (
+            "kitchen",
+            include_str!("fixtures/saves_after_0.1.2.1/kitchen.json"),
+        ),
+        (
+            "attic",
+            include_str!("fixtures/saves_after_0.1.2.1/attic.json"),
+        ),
+    ] {
+        let dir = TempDir::new(&format!("later-{name}"));
+        let mut app = boot(&dir);
+        let shelf = Shelf::read(text, &app.ctx.content)
+            .expect("a cassette")
+            .shelf;
+        let was = shelf.load(1).expect("slot 1");
+        app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!((&g.map, g.x, g.y), (&was.map, was.x, was.y), "{name}");
+        finish_the_island(&mut app);
+        let app = reopen(app, &dir, 0);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!((g.map.as_str(), g.x, g.y), ("coast", 15, 33), "{name}");
     }
 }
 

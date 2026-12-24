@@ -9,6 +9,7 @@ use code2quest::app::{App, demo};
 use code2quest::game::Character;
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
+use code2quest::persistence::cassette::Shelf;
 use player::*;
 
 /// Saved, closed and opened again: the same place, the same story, the same party.
@@ -313,16 +314,47 @@ fn every_shell_is_sold_and_the_pay_waits_for_the_morning() {
 #[test]
 fn aldren_is_met_only_after_the_night() {
     let dir = TempDir::new("orders-late");
-    let mut app = landed(&dir);
+    let app = landed(&dir);
+    aldren_late(app, &dir, "Aldren late");
+}
+
+/// A party of five from an old save, four of them active, plays the whole chapter: Mira finds
+/// her place, and none of the others is lost.
+#[test]
+fn an_old_party_of_five_plays_the_chapter() {
+    let dir = TempDir::new("orders-old");
+    let mut app = boot(&dir);
+    let text = include_str!("fixtures/saves_0.1.2.1/reedholm.json");
+    let shelf = Shelf::read(text, &app.ctx.content)
+        .expect("a cassette")
+        .shelf;
+    let was = shelf.load(1).expect("slot 1");
+    assert_eq!((was.party.len(), was.active.len()), (5, 4));
+    app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
+    let mut app = reopen(app, &dir, 1);
+    toughen(&mut app);
+    let app = aldren_late(app, &dir, "an old party");
+    let g = &app.session.as_ref().unwrap().g;
+    let mut ids: Vec<&str> = g.party.iter().map(|c| c.id.as_str()).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, ["corvin", "hero", "ilka", "maelis", "mira", "oswin"]);
+    assert!(g.active.iter().any(|a| a == "mira"), "{:?}", g.active);
+    for (quest, state) in &was.quests {
+        assert_eq!(g.quests[quest].phase, state.phase, "{quest} waits");
+    }
+}
+
+/// Aldren met on the second day, from the landing to the end.
+fn aldren_late(mut app: App, dir: &TempDir, order: &str) -> App {
     to_town(&mut app);
     talk_to(&mut app, "nilo");
     beat_the_wolves(&mut app);
-    let mut app = again(app, &dir);
+    let mut app = again(app, dir);
     enter(&mut app, "thornwick");
     talk_to(&mut app, "nilo");
     assert!(flag(&app, "nilo_promise"));
     sleep_at_the_tavern(&mut app);
-    let mut app = again(app, &dir);
+    let mut app = again(app, dir);
 
     assert!(!flag(&app, "aldren_prima_1"), "not met yet");
     visit(&mut app, "shop", "skrimpa");
@@ -339,15 +371,16 @@ fn aldren_is_met_only_after_the_night() {
     call_mira(&mut app);
     assert!(has(&app, "shell_nilo") && flag(&app, "heard_cave"));
     go_out(&mut app, Dir::Down, "thornwick");
-    let mut app = again(app, &dir);
+    let mut app = again(app, dir);
     ask_grumbolt(&mut app);
-    let mut app = again(app, &dir);
+    let mut app = again(app, dir);
     to_the_coast(&mut app);
     beat_the_keeper(&mut app);
-    let mut app = again(app, &dir);
+    let mut app = again(app, dir);
     meet_nilo_again(&mut app);
-    let mut app = again(app, &dir);
-    cross_the_drownway(&mut app, "Aldren late");
+    let mut app = again(app, dir);
+    cross_the_drownway(&mut app, order);
+    app
 }
 
 /// Lose the fight a scene leads to: a hero as new as the first day, everyone on their last

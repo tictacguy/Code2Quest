@@ -279,6 +279,44 @@ fn a_save_from_the_island_and_a_new_game_do_not_move() {
 }
 
 #[test]
+fn whoever_begins_again_is_told_once_in_their_language() {
+    for (lang, said) in [
+        (
+            "en",
+            "The story has changed: you start again from the Coast, with everything you had.",
+        ),
+        (
+            "it",
+            "La storia è cambiata: riparti dalla Costa, con tutto quello che avevi.",
+        ),
+    ] {
+        let dir = TempDir::new(&format!("old-told-{lang}"));
+        let mut app = boot(&dir);
+        let mut settings = app.ctx.settings.clone();
+        settings.language = lang.into();
+        app.set_settings(settings);
+        let begin = |app: &mut App, g: GameState| {
+            app.stack.clear();
+            app.begin(g, None);
+            let q = std::mem::take(&mut app.queue);
+            app.stack.extend(q);
+            app.tick();
+            settle_reading(app, true)
+        };
+        let g = read(REEDHOLM, &app.ctx.content);
+        let words = begin(&mut app, g)
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert_eq!(words, said, "{lang}");
+        let g = app.session.as_ref().unwrap().g.clone();
+        assert_eq!(begin(&mut app, g), "", "{lang}: not the second time");
+        let g = read(ISLAND, &app.ctx.content);
+        assert_eq!(begin(&mut app, g), "", "{lang}: nor on the island");
+    }
+}
+
+#[test]
 fn a_later_layout_starts_nobody_again_but_who_never_did() {
     let restart = real().layout.restart.expect("the chapter's").layout;
     let c = with_moves(|t| t.replacen(&format!("\nlayout = {restart}\n"), "\nlayout = 8\n", 1));
@@ -500,6 +538,7 @@ fn the_restart_is_checked() {
         ),
         ("hour = 10", "hour = 24", "hour 24 is not between 0 and 23"),
         ("layout = 7", "layout = 1", "layout 1 is not between 2 and"),
+        ("chapter_restart", "nowhere", "unknown scene nowhere"),
     ] {
         let errors = with_moves(|t| {
             let (moves, restart) = t.split_once("[restart]").unwrap();
