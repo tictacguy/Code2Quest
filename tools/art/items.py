@@ -672,7 +672,7 @@ def beach():
                               'DdfuufdA', 'DdffffdA', 'DdEEEEdA', '.AAAAAA.'),
         'grumbolt_rope': rope(),
         # A little fish cut from bone, on a cord with a red bead.
-        'grumbolt_charm': art('u.........u.', '.u.......u..', '..u.....u...', '...u...u....', '....uRu.....', '.....r......',
+        'grumbolt_charm': art('n.........n.', '.n.......n..', '..U.....U...', '...U...U....', '....URU.....', '.....r......',
                               '4...5555....', '54.5WWWW55..', '.545WWWWKW5.', '.4455555555.', '43.4454443..', '3...3333....'),
         'coin_pouch': art('..n....n..', '..Un..nU..', '...UnnU...', '..YyYyYy..', '...nUUu.L.', '..nnUUUu.y', '.nnUUuUUu.',
                           'nnUUUUuUUu', 'nUUUUUUUUu', 'nUUUUUUUuu', '.UUUUUUuu.', '..uuuuuu..'),
