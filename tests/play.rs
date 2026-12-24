@@ -799,18 +799,29 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
 /// Examine a tile without stepping on any of `avoid`, and return what is read. The Keeper
 /// stays asleep.
 fn read_from_outside(app: &mut App, t: (i32, i32), avoid: &[(i32, i32)]) -> String {
-    let sides = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
-        .map(|d| ((t.0 - d.delta().0, t.1 - d.delta().1), d));
-    let goals: Vec<(i32, i32)> = sides
-        .iter()
-        .map(|(at, _)| *at)
-        .filter(|at| !avoid.contains(at))
+    // What can be walked onto is read by arriving with it straight ahead: one step from the
+    // cell behind the one beside it. Anything else is faced by pressing towards it.
+    let open = |app: &App, at: (i32, i32)| {
+        let s = app.session.as_ref().unwrap();
+        !avoid.contains(&at) && s.field.walkable(at.0, at.1, &app.ctx.content, &s.g)
+    };
+    let onto = {
+        let s = app.session.as_ref().unwrap();
+        s.field.walkable(t.0, t.1, &app.ctx.content, &s.g)
+    };
+    let back = if onto { 2 } else { 1 };
+    let from: Vec<((i32, i32), Dir)> = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
+        .into_iter()
+        .filter(|d| open(app, (t.0 - d.delta().0, t.1 - d.delta().1)))
+        .map(|d| ((t.0 - back * d.delta().0, t.1 - back * d.delta().1), d))
+        .filter(|(at, _)| open(app, *at))
         .collect();
+    let goals: Vec<(i32, i32)> = from.iter().map(|(at, _)| *at).collect();
     assert!(walk_around(app, &goals, avoid), "no way to {t:?}");
     let here = pos(app);
-    let (_, d) = *sides.iter().find(|(at, _)| *at == here).unwrap();
+    let (_, d) = *from.iter().find(|(at, _)| *at == here).unwrap();
     app.press(act_for(d));
-    ticks(app, 2);
+    ticks(app, 7);
     app.press(Act::Confirm);
     ticks(app, 2);
     let text = read_through(app, 400);
