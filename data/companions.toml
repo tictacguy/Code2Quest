@@ -60,6 +60,7 @@ dislikes = ["burned books", "being interrupted", "heights", "superstition"]
 id = "mira"
 name = "Mira"
 class = "thief"
+# Stand-in; final: sprite = "mira". Companions take no recolor, so she shows plain ilka here.
 sprite = "ilka"
 level = 4
 stats = { str = 6, dex = 10, con = 5, int = 4, wis = 4, luk = 9 }
