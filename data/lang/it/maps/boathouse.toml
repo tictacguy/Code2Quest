@@ -1,7 +1,14 @@
 # Italiano, sopra data/maps/boathouse.toml. Solo id e testi: il resto viene dal file inglese.
 id = "boathouse"
-name = "Il Casolare della Barca"
+name = "Il Capanno della Barca"
 region = "Isola di Saltmere"
 
 [[signs]]
-text = ["La barca del nonno, addormentata sotto il telo. Ti hanno detto di non toccarla mai."]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]

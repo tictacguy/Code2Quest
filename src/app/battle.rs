@@ -1557,7 +1557,13 @@ impl BattleUi {
             let desc = if *skills {
                 content.skill(id).description.clone()
             } else {
-                content.item(id).description.clone()
+                let d = content.item(id);
+                app.session
+                    .as_ref()
+                    .map_or(d.description.as_str(), |s| {
+                        s.g.text_now(&d.description, &d.description_when, content)
+                    })
+                    .to_string()
             };
             buf.set_string(
                 inner.x,
@@ -1944,7 +1950,7 @@ mod tests {
             .filter(|d| d.boss)
             .map(|d| (d.id.clone(), d.sprite.clone()))
             .collect();
-        assert_eq!(bosses.len(), 3, "{bosses:?}");
+        assert_eq!(bosses.len(), 5, "{bosses:?}");
         for (id, sprite) in bosses {
             let arena = format!("bs_{sprite}");
             assert!(app.ctx.art.sprite(&arena).is_some(), "{id}: no {arena}");
