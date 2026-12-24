@@ -9394,6 +9394,39 @@ layer = "object"
 shadow = false
 
 [[tile]]
+id = "table_great_c"
+sprite = "table_great_c"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "wardrobe_wall"
+sprite = "wardrobe_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "nightstand_wall"
+sprite = "nightstand_wall"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
 id = "table_great_s"
 sprite = "table_great_s"
 walk = false

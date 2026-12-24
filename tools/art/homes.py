@@ -13,8 +13,9 @@ The three wall pieces are 16x24 overlays on the low row, like wall_painting in r
 Standard library only."""
 import topdown
 from common import grid, sprite_text
-from furnish import cells
+from furnish import cells, on_wall
 from rooms import box, ink, put, rect, rows_at
+from saltmere import wardrobe
 
 OUT = 'assets/sprites/tiles/homes.sprite'
 LOG = ['.nn.', 'nSSU', 'uUUu']
@@ -47,6 +48,35 @@ def table_great():
     rows_at(g, 3, 7, ['.WWW.', 'W555W', '.WWW.'])                   # the one plate, by the chair
     for x in (2, 12):
         put(g, x, 60, 'u'); put(g, x + 1, 60, 'u'); put(g, x, 61, 'u')
+    return ink(g)
+
+
+def table_candles():
+    """A middle cell of the long table with a brass candelabrum on it, its three candles out."""
+    g = [r[:] for r in table_great()[16:32]]
+    for y in range(14):
+        for x in range(3, 13):
+            put(g, x, y, 'n')                                       # plain wood round it, so it reads
+    rows_at(g, 3, 0, ['.m..mm..m.', 'mWmmWWmmWm', 'mWmmWWmmWm', 'mxmmxxmmxm', 'mYYmYYmYYm', '.mLYYYYym.', '..mmYymm..',
+                      '...mYym...', '...mYym...', '..mLYYym..', '.mYYYYyym.', '..mmmmmm..'])
+    return g
+
+
+def wardrobe_wall():
+    """The oak wardrobe of saltmere.py standing against the back wall, 16x40."""
+    g = grid(16, 40)
+    for y, r in enumerate(wardrobe()):
+        g[y] = list(r)
+    return on_wall(g)
+
+
+def nightstand_wall():
+    """A bedside table against the back wall, 16x24, its candle out."""
+    g = grid(16, 24)
+    box(g, 2, 12, 5, 3, 7)
+    rect(g, 3, 9, 9, 12, 'U'); rect(g, 3, 12, 9, 12, 'u')
+    put(g, 6, 10, 'Y'); put(g, 7, 10, 'Y')
+    rows_at(g, 6, 2, ['.W.', '.x.', 'YYy'])
     return ink(g)
 
 
@@ -132,6 +162,9 @@ def sprites():
         one(f'table_great_{name}', t[y:y + 16], {'n': 'The north end of a very long table, one plate on it.',
                                                  'm': 'Its middle: repeat it for the length.',
                                                  's': 'Its south end.'}[name])
+    one('table_great_c', table_candles(), 'A middle cell of it with a candelabrum, the candles out.')
+    one('wardrobe_wall', wardrobe_wall(), 'The oak wardrobe, against the back wall.')
+    one('nightstand_wall', nightstand_wall(), 'A bedside table against the back wall, its candle out.')
     for name, rows in cells(bed_double(), [['bed_double_nw', 'bed_double_ne'], ['bed_double_sw', 'bed_double_se']]):
         one(name, rows, 'A double bed, four cells: ' + name[-2:] + '.')
     w = bed_double(True)

@@ -294,3 +294,98 @@ muuuuuuuuuuuuuum
 ................
 ................
 ................
+
+# A middle cell of it with a candelabrum, the candles out.
+sprite table_great_c
+size 16 16
+frame base
+mSnnmnnmmnnmnnnm
+mSnmWmmWWmmWmnnm
+mSnmWmmWWmmWmnnm
+mSnmxmmxxmmxmnnm
+mSnmYYmYYmYYmnnm
+mSnnmLYYYYymnnnm
+mSnnnmmYymmnnnnm
+mSnnnnmYymnnnnnm
+mSnnnnmYymnnnnnm
+mSnnnmLYYymnnnnm
+mSnnmYYYYyymnnnm
+mSnnnmmmmmmnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnUnUnnnnUnnnm
+mSnnUnnnnnnUnnnm
+
+# The oak wardrobe, against the back wall.
+sprite wardrobe_wall
+size 16 40
+frame base
+.mmmmmmmmmmmmmm.
+mmmmmmmmmmmmmmmm
+mnnnnnnnnnnnUUUm
+mnnnnnnnnnnnUUUm
+mnnnUUUUUUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUYUuUYUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUuUUUuuum
+mnnnUUUUUUUUuuum
+mnuuuuuuuuuuuuum
+mmmmmmmmmmmmmmmm
+.mmmmmmmmmmmmmm.
+................
+................
+................
+................
+................
+................
+................
+
+# A bedside table against the back wall, its candle out.
+sprite nightstand_wall
+size 16 24
+frame base
+................
+.......m........
+......mWm.......
+......mxm.......
+..mmmmYYymmmm...
+.mnnnnnnnnnnnm..
+.mnnnnnnnnnnnm..
+.mSSSSSSSSSnnm..
+.mUUUUUUUUUuum..
+.mUUUUUUUUUuum..
+.mUUUUYYUUUuum..
+.mUUUUUUUUUuum..
+.mUuuuuuuuUuum..
+.mUUUUUUUUUuum..
+.mUUUUUUUUUuum..
+..mmmmmmmmmmm...
+................
+................
+................
+................
+................
+................
+................
+................
