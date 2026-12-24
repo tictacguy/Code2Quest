@@ -218,3 +218,13 @@ description = "As hard as the head of whoever made it."
 slot = "accessory"
 class = "any"
 defense = 3
+
+# Grumbolt gives it once all seven shells are home.
+[[item]]
+id = "grumbolt_charm"
+name = "Grumbolt's Charm"
+kind = "armor"
+description = "He doesn't know why he gave it to you. He knows he owed it to you."
+slot = "accessory"
+class = "any"
+bonus = { con = 3 }

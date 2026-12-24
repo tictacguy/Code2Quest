@@ -160,3 +160,29 @@ id = "bottle_message"
 name = "Message in a Bottle"
 kind = "key"
 description = "A bottle with what looks like a message inside. The message is written in a language nobody can make out."
+
+# Thornwick, chapter 1, from the night on. Nilo's shell starts as the small one and becomes his
+# once heard (take + give). The raw whistle is the one Nilo gives Mira at the end.
+[[item]]
+id = "shell_small"
+name = "Small Shell"
+kind = "key"
+description = "It's still warm."
+
+[[item]]
+id = "shell_nilo"
+name = "Nilo's Shell"
+kind = "key"
+description = "It talks nineteen to the dozen."
+
+[[item]]
+id = "grumbolt_rope"
+name = "Grumbolt's Rope"
+kind = "key"
+description = "It smells of fish and good intentions."
+
+[[item]]
+id = "whistle_raw"
+name = "Rough Whistle"
+kind = "key"
+description = "It doesn't play yet. Mira won't let anyone touch it."

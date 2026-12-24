@@ -103,3 +103,8 @@ description = "Intagliato con pazienza. All'interno c'è scritto: \"Per C.\""
 id = "oak_bracelet"
 name = "Bracciale di quercia"
 description = "Duro come la testa di chi l'ha fatto."
+
+[[item]]
+id = "grumbolt_charm"
+name = "Amuleto di Grumbolt"
+description = "Non sa perché te l'ha dato. Sa che te lo doveva."

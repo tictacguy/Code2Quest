@@ -123,3 +123,23 @@ description = "Una conchiglia splendida, potrebbe valere qualcosa."
 id = "bottle_message"
 name = "Bottiglia con messaggio"
 description = "Una bottiglia con dentro quello che sembra essere un messaggio. Il messaggio è scritto in una lingua incomprensibile."
+
+[[item]]
+id = "shell_small"
+name = "Conchiglia piccola"
+description = "È ancora tiepida."
+
+[[item]]
+id = "shell_nilo"
+name = "Conchiglia di Nilo"
+description = "Parla a raffica."
+
+[[item]]
+id = "grumbolt_rope"
+name = "Corda di Grumbolt"
+description = "Odora di pesce e di buone intenzioni."
+
+[[item]]
+id = "whistle_raw"
+name = "Fischietto grezzo"
+description = "Non suona ancora. Mira non lo lascia toccare a nessuno."
