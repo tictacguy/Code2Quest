@@ -83,3 +83,43 @@ description = "Serve a tenere le monete d'oro. Per ora tiene solo aria."
 id = "whistle_nilo"
 name = "Fischietto di legno"
 description = "Intagliato a mano. Sul lato c'è una N storta."
+
+[[item]]
+id = "shell_1"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_2"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_3"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_4"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_5"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_6"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "shell_7"
+name = "Conchiglia"
+description = "Una conchiglia splendida, potrebbe valere qualcosa."
+
+[[item]]
+id = "bottle_message"
+name = "Bottiglia con messaggio"
+description = "Una bottiglia con dentro quello che sembra essere un messaggio. Il messaggio è scritto in una lingua incomprensibile."

@@ -93,3 +93,13 @@ description = "Una bussola marina d'ottone con il vetro incrinato. L'ago non pun
 id = "rootheart"
 name = "Cuor di radice"
 description = "Un nodo di radice viva che batte, molto piano, come un cuore. Cura chi lo porta mentre cammina."
+
+[[item]]
+id = "wooden_ring"
+name = "Anello di legno"
+description = "Intagliato con pazienza. All'interno c'è scritto: \"Per C.\""
+
+[[item]]
+id = "oak_bracelet"
+name = "Bracciale di quercia"
+description = "Duro come la testa di chi l'ha fatto."

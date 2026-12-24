@@ -109,3 +109,54 @@ id = "whistle_nilo"
 name = "Wooden Whistle"
 kind = "key"
 description = "Carved by hand. There's a crooked N on the side."
+
+# Seven shells on the coast and around Thornwick. Skrimpa buys them in dialogue only (price 0:
+# the shop menu never takes them). After heard_nilo the description becomes "Era qualcuno."
+# (chapter order, point 9).
+[[item]]
+id = "shell_1"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_2"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_3"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_4"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_5"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_6"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "shell_7"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+
+[[item]]
+id = "bottle_message"
+name = "Message in a Bottle"
+kind = "key"
+description = "A bottle with what looks like a message inside. The message is written in a language nobody can make out."
