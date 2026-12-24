@@ -726,12 +726,22 @@ pub enum TimeWindow {
     Night,
 }
 
-/// A boss's later form. What it leaves out stays as it was.
+/// A boss's later form. What it leaves out stays as it was. It begins on `below` or on
+/// `alone`, one of the two, and only once.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyPhase {
-    /// It begins when health falls below this share of the most, from 0 to 1.
+    /// It begins when health falls below this share of the most, from 0 to 1 (0: not by its
+    /// health). Until then a blow brings the boss down to 1 HP and no further.
+    #[serde(default)]
     pub below: f64,
+    /// It begins when nobody else on its side is left standing. Until then the boss can fall
+    /// like anyone, and then the form never comes.
+    #[serde(default)]
+    pub alone: bool,
+    /// Its new art, with the frames of the change (empty: the one before). Without new art
+    /// only the numbers and the line said change: statuses and stat changes stay.
+    #[serde(default)]
     pub sprite: String,
     #[serde(default)]
     pub name: Option<String>,

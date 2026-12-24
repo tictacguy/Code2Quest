@@ -555,6 +555,7 @@ fn the_forecast_follows_effective_speed() {
 fn form(below: f64) -> EnemyPhase {
     EnemyPhase {
         below,
+        alone: false,
         sprite: format!("blob_{below}"),
         name: None,
         say: None,
@@ -886,4 +887,136 @@ fn gold_a_thief_runs_off_with_is_lost_and_comes_back_if_it_is_beaten() {
         (took, 0),
         "gone"
     );
+}
+
+/// The hero against the test boss, with a form for when it is alone, and `cubs` blobs at its
+/// side. Everyone only braces. The boss is unit 1, the blobs from 2.
+fn with_cubs(content: &Content, cubs: usize) -> Battle {
+    let mut p = form(0.0);
+    p.alone = true;
+    p.sprite = String::new();
+    p.say = Some("It howls!".into());
+    p.attack = Some(40);
+    p.defense = Some(4);
+    let brace = vec![EnemyAction {
+        skill: "defend".into(),
+        weight: 1.0,
+    }];
+    let mut boss = content.enemy("boss").clone();
+    boss.adaptive = false;
+    boss.actions = brace.clone();
+    boss.phases = vec![p];
+    let mut cub = content.enemy("blob").clone();
+    cub.actions = brace;
+    let mut foes = vec![&boss];
+    foes.extend(std::iter::repeat_n(&cub, cubs));
+    let party = vec![Unit::from_character(
+        &hero(content),
+        content,
+        &BTreeSet::new(),
+    )];
+    Battle::new(party, &foes, Rng::new(3))
+}
+
+fn a_quiet_round(b: &mut Battle, content: &Content) -> Vec<Ev> {
+    b.resolve_round(&[(0, Command::Defend)], content, &mut BTreeMap::new())
+}
+
+#[test]
+fn a_form_for_when_it_is_alone_waits_for_the_last_companion_to_fall() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 2);
+    let sprite = b.units[1].sprite.clone();
+    assert!(changes(&a_quiet_round(&mut b, &c)).is_empty());
+    b.units[2].hp = 0;
+    assert!(
+        changes(&a_quiet_round(&mut b, &c)).is_empty(),
+        "one of the two is still up"
+    );
+    assert_eq!((b.units[1].attack, b.units[1].defense), (14, 10));
+
+    b.units[1].statuses.insert(Status::Poison, 9);
+    b.units[1].stages.insert(BuffStat::Defense, (-1, 9));
+    b.units[3].hp = 0;
+    let ev = a_quiet_round(&mut b, &c);
+    assert_eq!(changes(&ev), vec![(1, 1)]);
+    assert!(
+        ev.iter()
+            .any(|e| matches!(e, Ev::Transform { say: Some(s), .. } if s == "It howls!")),
+        "{ev:?}"
+    );
+    let u = &b.units[1];
+    assert_eq!((u.attack, u.defense), (40, 4));
+    assert_eq!(u.sprite, sprite, "the same art");
+    assert!(
+        u.has(Status::Poison) && u.stage(BuffStat::Defense) == -1,
+        "without new art it keeps what it had on it"
+    );
+    for _ in 0..3 {
+        assert!(changes(&a_quiet_round(&mut b, &c)).is_empty(), "only once");
+    }
+}
+
+#[test]
+fn a_companion_who_ran_off_leaves_it_alone_too_and_alone_from_the_start_it_begins_at_once() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    b.units[2].fled = true;
+    assert_eq!(changes(&a_quiet_round(&mut b, &c)), vec![(1, 1)]);
+
+    let mut b = with_cubs(&c, 0);
+    let ev = a_quiet_round(&mut b, &c);
+    let at = ev.iter().position(|e| matches!(e, Ev::Transform { .. }));
+    let turn = ev.iter().position(|e| matches!(e, Ev::Turn { .. }));
+    assert!(at.is_some() && at < turn, "before anyone moves: {ev:?}");
+}
+
+#[test]
+fn it_dies_without_the_form_if_it_falls_first_or_together_with_the_last() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev, &c);
+    b.change_forms(&mut ev);
+    assert_eq!(b.units[1].hp, 0, "no last stand at 1 HP");
+    assert!(ev.contains(&Ev::Down { target: 1 }));
+    assert!(changes(&ev).is_empty());
+    assert!(b.units[2].alive() && b.outcome.is_none());
+
+    // One blow for everybody, boss and last companion.
+    let mut b = with_cubs(&c, 1);
+    b.units[0].attack = 100_000;
+    b.units[0].mp = 99;
+    let mut ev = Vec::new();
+    for _ in 0..20 {
+        let cmd = Command::Skill("cleave".into(), Aim::AllEnemies);
+        b.units[1].hp = b.units[1].hp.min(1);
+        b.units[2].hp = b.units[2].hp.min(1);
+        ev.clear();
+        let mut both = b.clone();
+        both.perform(0, &cmd, &c, &mut BTreeMap::new(), &mut ev);
+        b.rng = both.rng.clone();
+        // A miss on either: throw again.
+        if both.units[1].hp == 0 && both.units[2].hp == 0 {
+            both.change_forms(&mut ev);
+            both.check_end(&mut ev);
+            assert!(changes(&ev).is_empty(), "{ev:?}");
+            assert_eq!(both.outcome, Some(Outcome::Won));
+            return;
+        }
+    }
+    panic!("the blow never took both");
+}
+
+#[test]
+fn a_form_by_health_and_one_for_when_it_is_alone_do_not_wait_for_each_other() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    b.units[1].phases.push(form(0.5));
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev, &c);
+    b.change_forms(&mut ev);
+    assert_eq!(b.units[1].hp, 1, "a form by its health still holds it up");
+    assert_eq!(b.units[1].sprite, "blob_0.5");
+    assert_eq!(b.units[1].phases.len(), 1, "the other still waits");
 }

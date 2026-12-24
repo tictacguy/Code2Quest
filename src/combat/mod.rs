@@ -87,10 +87,10 @@ impl Unit {
         self.stages.get(&s).map(|v| v.0).unwrap_or(0)
     }
 
-    /// Whether it has a form still to come, so a blow can bring it down to 1 HP but no
-    /// further.
+    /// Whether it has a form still to come by its health, so a blow can bring it down to
+    /// 1 HP but no further.
     pub fn changes_later(&self) -> bool {
-        self.side == Side::Enemy && !self.phases.is_empty()
+        self.side == Side::Enemy && self.phases.iter().any(|p| !p.alone)
     }
 
     /// How many actions it takes this round. A boss with forms takes what its form says; one
@@ -776,6 +776,8 @@ impl Battle {
         ev.extend(adaptation);
 
         let order = self.upcoming(content);
+        // A boss that began the battle on its own is alone from the start.
+        self.change_forms_if(&mut ev, |_, p, alone| p.alone && alone);
         for actor in order {
             if self.outcome.is_some() {
                 break;
@@ -834,23 +836,41 @@ impl Battle {
         ev
     }
 
-    /// Bosses whose health fell below their next form's mark change into it, one form at a
-    /// time: a blow past two marks brings the second at the next look, after the next
-    /// action. Changing sheds statuses and stat changes, and takes the form's numbers.
+    /// Bosses whose health fell below their next form's mark, or who are the last of their
+    /// side when a form waits for that, change into it, one form at a time: a blow past two
+    /// marks brings the second at the next look, after the next action. Changing takes the
+    /// form's numbers, and with new art sheds statuses and stat changes.
     fn change_forms(&mut self, ev: &mut Vec<Ev>) {
+        self.change_forms_if(ev, |u, p, alone| {
+            if p.alone {
+                alone
+            } else {
+                f64::from(u.hp) < p.below * f64::from(u.max_hp) || u.hp <= 1
+            }
+        });
+    }
+
+    fn change_forms_if(
+        &mut self,
+        ev: &mut Vec<Ev>,
+        due: impl Fn(&Unit, &EnemyPhase, bool) -> bool,
+    ) {
         for i in 0..self.units.len() {
             let u = &self.units[i];
-            let due = u.alive()
-                && u.phases
-                    .first()
-                    .is_some_and(|p| f64::from(u.hp) < p.below * f64::from(u.max_hp) || u.hp <= 1);
-            if !due {
+            if !u.alive() || u.phases.is_empty() {
                 continue;
             }
+            let alone = self.living(u.side) == [i];
+            let Some(next) = u.phases.iter().position(|p| due(u, p, alone)) else {
+                continue;
+            };
             let u = &mut self.units[i];
-            let p = u.phases.remove(0);
+            let p = u.phases.remove(next);
             u.form += 1;
-            u.sprite = p.sprite.clone();
+            let new_art = !p.sprite.is_empty() && p.sprite != u.sprite;
+            if new_art {
+                u.sprite = p.sprite.clone();
+            }
             if let Some(n) = &p.name {
                 u.name = n.clone();
             }
@@ -881,8 +901,10 @@ impl Battle {
             if p.attack_element.is_some() {
                 u.attack_element = p.attack_element;
             }
-            u.statuses.clear();
-            u.stages.clear();
+            if new_art {
+                u.statuses.clear();
+                u.stages.clear();
+            }
             ev.push(Ev::Transform {
                 target: i,
                 form: u.form,
