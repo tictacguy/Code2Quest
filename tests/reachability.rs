@@ -431,7 +431,7 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                 let more: Vec<String> = when
                     .iter()
                     .filter_map(|w| w.strip_prefix("flag:"))
-                    .filter(|f| *f != flag && set.contains(*f))
+                    .filter(|f| !flags.contains(*f) && set.contains(*f))
                     .map(str::to_string)
                     .collect();
                 if !more.is_empty() {
@@ -443,7 +443,7 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                             .iter()
                             .all(|&at| within_reach(c, &ft, &reach(c, &ft, at), t.at, *how))
                     {
-                        opened.entry(t).or_default().push(flag.clone());
+                        opened.entry(t).or_default().push(flags.clone());
                     }
                 } else if gx.check_all(when, c)
                     && walks
