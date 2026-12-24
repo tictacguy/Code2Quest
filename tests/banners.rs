@@ -174,7 +174,7 @@ fn enter_takes_it_away_and_walking_goes_on_under_it() {
         (g.x, g.y)
     };
     let before = at(&app);
-    for act in [Act::Down, Act::Up, Act::Left, Act::Right] {
+    for act in [Act::Up, Act::Up, Act::Left, Act::Right] {
         app.press(act);
         for _ in 0..8 {
             app.tick();
