@@ -378,7 +378,7 @@ fn the_island_day(app: &mut App) {
 /// visit is not counted, and a hero who never picks it up just visits.
 #[test]
 fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
-    const SHELL: (i32, i32) = (30, 22);
+    const SHELL: (i32, i32) = (34, 21);
     const GRAVE: (i32, i32) = (15, 24);
     for (case, steps) in [
         ("first visit", &[SHELL, GRAVE][..]),
