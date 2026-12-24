@@ -25,11 +25,31 @@ use std::collections::{BTreeMap, BTreeSet};
 #[serde(deny_unknown_fields)]
 pub struct SceneDef {
     pub id: String,
-    pub start: String,
+    /// The node it opens with; or, in place of it, `talk`.
+    #[serde(default)]
+    pub start: Option<String>,
+    /// The node it opens with as for someone talked to: the first entry whose conditions
+    /// hold. With none holding, the scene shows nothing.
+    #[serde(default)]
+    pub talk: Vec<TalkEntry>,
     /// Shown before the first node when a new game opens with this scene.
     #[serde(default)]
     pub prelude: Option<Prelude>,
     pub nodes: BTreeMap<String, Node>,
+}
+
+impl SceneDef {
+    /// The node it opens with, `holds` telling whether a list of conditions holds now.
+    pub fn opening(&self, holds: impl Fn(&[String]) -> bool) -> Option<&str> {
+        match &self.start {
+            Some(start) => Some(start),
+            None => self
+                .talk
+                .iter()
+                .find(|e| holds(&e.when))
+                .map(|e| e.node.as_str()),
+        }
+    }
 }
 
 /// What a new game shows before its opening scene, so the player can settle in: the screen
@@ -1265,8 +1285,31 @@ impl Content {
             }
         }
         for s in self.scenes.values() {
-            if !s.nodes.contains_key(&s.start) {
-                err(format!("scene {}: start node {} missing", s.id, s.start));
+            match (&s.start, s.talk.is_empty()) {
+                (Some(_), false) => err(format!(
+                    "scene {}: opens with start or with talk, not both",
+                    s.id
+                )),
+                (None, true) => err(format!("scene {}: needs a start or a talk", s.id)),
+                _ => {}
+            }
+            if let Some(start) = &s.start
+                && !s.nodes.contains_key(start)
+            {
+                err(format!("scene {}: start node {start} missing", s.id));
+            }
+            for t in &s.talk {
+                if !s.nodes.contains_key(&t.node) {
+                    err(format!(
+                        "scene {}: talk goes to missing node {}",
+                        s.id, t.node
+                    ));
+                }
+                for w in &t.when {
+                    if let Err(e) = self.check_cond(w) {
+                        err(format!("scene {}: {e}", s.id));
+                    }
+                }
             }
             for e in self.check_nodes(&s.nodes, art) {
                 err(format!("scene {}: {e}", s.id));
@@ -1394,6 +1437,13 @@ impl Content {
                 for w in &m.def.warps {
                     if !in_bounds(w.at) {
                         err(format!("map {id}: warp at {:?} is outside the map", w.at));
+                    }
+                }
+            }
+            for w in &m.def.warps {
+                for c in &w.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: warp at {:?}: {e}", w.at));
                     }
                 }
             }
@@ -1856,6 +1906,11 @@ impl Content {
             {
                 out.push(format!("node {name} goes to missing node {g}"));
             }
+            for w in &node.when {
+                if let Err(e) = self.check_cond(w) {
+                    out.push(format!("node {name}: {e}"));
+                }
+            }
             if let Some(f) = &node.frame
                 && art.story.as_ref().and_then(|s| s.frame(f)).is_none()
             {
@@ -2134,6 +2189,7 @@ impl Content {
         fn check(c: &Content, cond: &Cond) -> Result<(), String> {
             match cond {
                 Cond::Not(inner) => check(c, inner),
+                Cond::Any(_, list) => list.iter().try_for_each(|inner| check(c, inner)),
                 Cond::Quest(q, _) | Cond::Objective(q, _) if !c.quests.contains_key(q) => {
                     Err(format!("unknown quest {q}"))
                 }
