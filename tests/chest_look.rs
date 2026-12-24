@@ -160,3 +160,65 @@ fn an_unknown_look_is_an_error() {
         "{errors:?}"
     );
 }
+
+/// The map as pixels, `ticks` frames after arriving.
+fn pixels(map: &str, ticks: u64) -> Vec<code2quest::render::Rgb> {
+    let mut app = app(map);
+    for _ in 0..ticks {
+        app.tick();
+    }
+    let s = app.session.as_ref().unwrap();
+    view::map_canvas(&app, s, Rect::new(0, 0, 80, 30)).pixels
+}
+
+/// What the chests add to the bare yard, pixel by pixel, `ticks` frames after arriving.
+fn added(chests: &str, ticks: u64) -> Vec<Option<code2quest::render::Rgb>> {
+    let bare = pixels(&yard(""), ticks);
+    pixels(&yard(chests), ticks)
+        .into_iter()
+        .zip(bare)
+        .map(|(p, b)| (p != b).then_some(p))
+        .collect()
+}
+
+#[test]
+fn chests_and_still_looks_stay_as_they_were() {
+    let chest = "[[chests]]\nid = \"test_box\"\nat = [4, 1]\ngold = 5\n";
+    for chests in [chest, POT] {
+        let early = added(chests, 0);
+        assert!(early.iter().any(Option::is_some), "drawn: {chests}");
+        assert_eq!(
+            early,
+            added(chests, 7),
+            "still, frame after frame: {chests}"
+        );
+    }
+}
+
+#[test]
+fn a_look_with_an_animation_moves_and_draws_like_its_tile() {
+    let sparkle =
+        "[[chests]]\nid = \"test_sparkle\"\nat = [6, 1]\ngold = 5\nlook = \"butterflies\"\n";
+    assert_ne!(added(sparkle, 0), added(sparkle, 7), "it moves");
+    // The same tile on the map: the same pixels, so no shadow under it either.
+    let tile = yard("").replace(
+        "..........\n..........\n'''",
+        "......*...\n..........\n'''\n",
+    );
+    let tile = tile.replace(
+        "[legend]\n\".\" = \"grass\"",
+        "[legend]\n\".\" = \"grass\"\n\"*\" = \"butterflies\"",
+    );
+    for ticks in [0, 7] {
+        let drawn = added(sparkle, ticks);
+        assert!(drawn.iter().any(Option::is_some), "drawn");
+        // Only where the look draws: the grass under it keeps its tufts, under a tile it
+        // has none.
+        let unlike = drawn
+            .iter()
+            .zip(pixels(&tile, ticks))
+            .filter(|(d, t)| d.is_some_and(|d| d != *t))
+            .count();
+        assert_eq!(unlike, 0, "pixels unlike the tile's, {ticks} frames in");
+    }
+}

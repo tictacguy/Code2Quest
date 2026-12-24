@@ -290,10 +290,14 @@ pub struct Session {
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
-    /// While a scene with people walking plays (`walk:`, `appear:`): the game a step before
-    /// its trigger, which the autosave writes instead, so a game left in the middle plays
-    /// the scene again from the start. Not saved itself.
+    /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
+    /// the game from before it, which the autosave writes instead, so a game left in the
+    /// middle plays the scene again from the start. Only the end of that same scene, or a
+    /// defeat in it, drops it. Not saved itself.
     pub scene_save: Option<GameState>,
+    /// The battle the story's first battle scene stands in front of: it starts when that
+    /// scene closes. Not saved.
+    pub battle_after: Option<Pending>,
     /// The ground of the map worked out so far, for the frames to come; not saved.
     pub ground: std::cell::RefCell<mapdraw::GroundCache>,
 }
@@ -353,6 +357,7 @@ impl Session {
             emote: None,
             line: Vec::new(),
             scene_save: None,
+            battle_after: None,
             ground: Default::default(),
         }
     }
@@ -372,6 +377,21 @@ impl Session {
     pub fn location(&self) -> String {
         self.field.name.clone()
     }
+}
+
+/// Set once the start's `first_battle` scene has played (or a game has no need of it).
+pub const FIRST_BATTLE_SEEN: &str = "first_battle_seen";
+/// Set once the start's `first_defeat` scene has begun.
+pub const FIRST_DEFEAT_SEEN: &str = "first_defeat_seen";
+/// Only in a game saved before the end of that scene: loading it plays the scene.
+pub const FIRST_DEFEAT_DUE: &str = "first_defeat_due";
+
+/// A battle decided on and waiting for a scene in front of it to close.
+pub struct Pending {
+    pub scene: String,
+    pub enemies: Vec<String>,
+    pub win_flag: Option<String>,
+    pub backdrop: Option<String>,
 }
 
 /// What a mode wants after handling a key or a tick.
@@ -527,15 +547,22 @@ impl Card {
             CardKind::Defeat => {
                 let content = &app.ctx.content;
                 if let Some(s) = app.session.as_mut() {
+                    // The scene the battle was in is over: what is saved is the waking.
+                    s.scene_save = None;
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
                     follow::regroup(s);
                     s.g.say(line);
                 }
+                let first = first_defeat(app);
                 app.reset_to_explore();
                 app.autosave(true);
                 let msgs = app.messages();
+                // The words on waking first, the scene of the first defeat after them.
+                if let Some(t) = first {
+                    app.queue.push(Mode::Talk(Box::new(t)));
+                }
                 app.queue
                     .push(Mode::Talk(Box::new(talk::Talk::lines(msgs))));
                 Flow::Close
@@ -661,6 +688,20 @@ pub fn title_credits() -> Vec<String> {
         "".into(),
         tr("Free software under the MIT licence.").into(),
     ]
+}
+
+/// After waking from the first defeat: the start's `first_defeat` scene, once. A game left
+/// before its end, or during the words on waking, plays it when loaded.
+fn first_defeat(app: &mut App) -> Option<talk::Talk> {
+    let scene = app.ctx.content.start.first_defeat.clone();
+    let g = &mut app.session.as_mut()?.g;
+    let due = g.flags.remove(FIRST_DEFEAT_DUE);
+    if scene.is_empty() || !(g.flags.insert(FIRST_DEFEAT_SEEN.to_string()) || due) {
+        return None;
+    }
+    let mut before = g.clone();
+    before.flags.insert(FIRST_DEFEAT_DUE.to_string());
+    Some(talk::Talk::scene_from(app, &scene, before))
 }
 
 fn credits() -> Vec<String> {
@@ -973,9 +1014,8 @@ impl App {
         }
         let reset = std::mem::take(&mut self.reset);
         if reset {
-            // A scene cut short leaves nobody on stage and the game as it is now to save.
+            // A scene cut short leaves nobody on stage.
             if let Some(s) = self.session.as_mut() {
-                s.scene_save = None;
                 s.field.staged.clear();
             }
             self.stack.retain(|m| matches!(m, Mode::Explore));
@@ -1008,7 +1048,12 @@ impl App {
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.
         let mut room = area;
+        let dark = self.talk_darkness();
         for (k, m) in self.stack[start..].iter().enumerate() {
+            if dark.is_some() && matches!(m, Mode::Card(_)) {
+                // A card waiting under the scene shows once the picture is back.
+                continue;
+            }
             if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_)) {
                 // The world behind the menu and the shop sinks back.
                 self.surface.dim(room, DIM_BEHIND);
@@ -1019,8 +1064,14 @@ impl App {
                 room = view::layout(area, self.ctx.settings.panel).0;
             }
         }
+        // A scene's fade darkens the whole screen, the panel beside the map too.
+        if let Some(d) = dark {
+            self.surface.dim(area, d);
+            crate::ui::dim_cells(buf, area, d);
+        }
         // A note at the top of the scene, clear of the panel beside it.
-        if let Some((text, _)) = self.toast.as_ref().filter(|_| !self.in_frame()) {
+        let hidden = dark.is_some() || self.in_frame();
+        if let Some((text, _)) = self.toast.as_ref().filter(|_| !hidden) {
             let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
                 room.x + (room.width - w) / 2,
@@ -1269,9 +1320,20 @@ impl App {
         self.queue.push(Mode::Explore);
         if let Some(scene) = opening {
             let mut t = talk::Talk::scene(self, &scene);
+            t.open_at_once(self);
             t.open_with_prelude(self);
             self.queue.push(Mode::Talk(Box::new(t)));
+        } else if self.first_defeat_due()
+            && let Some(mut t) = first_defeat(self)
+        {
+            t.open_at_once(self);
+            self.queue.push(Mode::Talk(Box::new(t)));
         }
+    }
+
+    fn first_defeat_due(&self) -> bool {
+        let s = self.session.as_ref();
+        s.is_some_and(|s| s.g.flags.contains(FIRST_DEFEAT_DUE))
     }
 
     /// Back to the title screen (the session is dropped).
@@ -1317,7 +1379,7 @@ impl App {
                     win_flag,
                     backdrop,
                 } => {
-                    self.start_battle(enemies, win_flag, backdrop);
+                    self.fight(enemies, win_flag, backdrop);
                     blocking = true;
                 }
                 Request::Scene(id) => {
@@ -1375,13 +1437,13 @@ impl App {
 
     /// A scene closed. Whoever it had on stage walks to where they belong now (a story spot,
     /// or out of the door to another map), as when the time of day turns, from where the
-    /// game was before the scene.
-    pub fn scene_over(&mut self) {
+    /// game was before the scene. `guarded`: the game kept in `scene_save` is that scene's.
+    pub fn scene_over(&mut self, guarded: bool) {
         let content = &self.ctx.content;
         let Some(s) = self.session.as_mut() else {
             return;
         };
-        let was = s.scene_save.take();
+        let was = if guarded { s.scene_save.take() } else { None };
         if s.field.staged.is_empty() && was.is_none() {
             return;
         }
@@ -1456,6 +1518,19 @@ impl App {
         Some(if f.cut.is_some() { eased } else { 1.0 - eased })
     }
 
+    /// How dark the talk on top has the whole screen, while it fades.
+    pub fn talk_darkness(&self) -> Option<f32> {
+        match self.stack.last() {
+            Some(Mode::Talk(t)) => t.darkness(self),
+            _ => None,
+        }
+    }
+
+    /// The map changed under a frame or in the dark: it needs no coming out of black.
+    fn drop_fade_in(&mut self) {
+        self.fade.take_if(|f| f.cut.is_none());
+    }
+
     /// Draw the scene's part of a transition over its canvas.
     pub fn fade_scene(&self, c: &mut crate::render::Canvas) {
         if let Some(d) = self.darkness() {
@@ -1475,6 +1550,44 @@ impl App {
             } else {
                 self.queue.push(Mode::Battle(Box::new(b)));
             }
+        }
+    }
+
+    /// A battle the game has decided on (a random encounter, a story's `battle:`). Before
+    /// the very first one the start's `first_battle` scene plays, once; the same battle
+    /// starts when it closes. `start_battle` itself never stops for the scene.
+    pub fn fight(
+        &mut self,
+        enemies: Vec<String>,
+        win_flag: Option<String>,
+        backdrop: Option<String>,
+    ) {
+        let scene = self.ctx.content.start.first_battle.clone();
+        if let Some(s) = self.session.as_mut()
+            && !scene.is_empty()
+            && s.g.flags.insert(FIRST_BATTLE_SEEN.to_string())
+        {
+            s.battle_after = Some(Pending {
+                scene: scene.clone(),
+                enemies,
+                win_flag,
+                backdrop,
+            });
+            let t = talk::Talk::scene(self, &scene);
+            self.queue.push(Mode::Talk(Box::new(t)));
+            return;
+        }
+        self.start_battle(enemies, win_flag, backdrop);
+    }
+
+    /// The scene `id` closed: the battle waiting behind it, if any, begins.
+    pub fn battle_after_scene(&mut self, id: &str) {
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        if s.battle_after.as_ref().is_some_and(|p| p.scene == id) {
+            let p = s.battle_after.take().expect("checked above");
+            self.start_battle(p.enemies, p.win_flag, p.backdrop);
         }
     }
 

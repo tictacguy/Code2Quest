@@ -772,3 +772,29 @@ fn the_check_names_every_mistake_in_the_merchants_file() {
         assert!(has(&e, text), "expected {text:?} in {e:#?}");
     }
 }
+
+/// With `when`, the merchants travel only once it holds: before, no tent stands anywhere.
+#[test]
+fn before_their_condition_holds_no_tent_stands() {
+    let toml = format!("when = [\"flag:zz_roads_open\"]\n{}", nomads(&good_spots()));
+    let c = load_with(&toml, |_, t| t).unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    let mut g = game(&c, 7, "zz_wild", out_of_sight(&c), at(2, 10));
+    assert!(
+        shown(&Field::enter("zz_wild", &g, &c)).is_empty(),
+        "nobody yet"
+    );
+    g.flags.insert("zz_roads_open".into());
+    assert_eq!(
+        shown(&Field::enter("zz_wild", &g, &c)).len(),
+        2,
+        "both once it holds"
+    );
+
+    let bad = format!("when = [\"flagg:zz\"]\n{}", nomads(&good_spots()));
+    assert!(
+        errors_with(&bad, |_, t| t)
+            .iter()
+            .any(|e| e.starts_with("nomads: when: ")),
+        "the condition is checked"
+    );
+}
