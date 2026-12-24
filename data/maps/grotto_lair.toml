@@ -146,19 +146,22 @@ text = ["A circle carved into the stone. It gives off light. It's green."]
 at = [9, 7]
 text = ["A circle carved into the stone. It gives off light. It's green."]
 
-# The table: its text, then the fight. TODO: save_before = true, once the engine reads it.
+# The table: its text, then the fight. A save made in the middle keeps the game from before.
 
 [[signs]]
 at = [6, 8]
 scene = "lair_table"
+save_before = true
 
 [[signs]]
 at = [7, 8]
 scene = "lair_table"
+save_before = true
 
 [[signs]]
 at = [8, 8]
 scene = "lair_table"
+save_before = true
 
 # Around the way in, since a trigger never fires on the cell of arrival. Once.
 [[triggers]]
@@ -166,11 +169,11 @@ id = "enter"
 at = [[6, 11], [8, 11], [7, 10]]
 scene = "lair_enter"
 
-# Stepping into the circle, until the Keeper is beaten. TODO: save_before = true, once the
-# engine reads it.
+# Stepping into the circle, until the Keeper is beaten. The same save as the table.
 [[triggers]]
 id = "keeper"
 at = [[5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [5, 5], [9, 5]]
 when = ["!flag:keeper_down"]
 scene = "keeper"
 repeat = true
+save_before = true

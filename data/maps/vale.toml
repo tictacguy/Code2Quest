@@ -456,13 +456,14 @@ encounters = "vale_pasture"
 area = [[170, 90, 212, 99]]
 
 # The story's places. The mill: Howlgrima and her pack, near it, until they are beaten.
-# TODO: save_before = true here and on "leaving", once the engine reads it.
+# A save made in the middle of this scene, or of "leaving", keeps the game from before.
 [[triggers]]
 id = "mill_wolves"
 at = [[77, 58], [78, 58], [77, 59], [78, 59], [79, 59], [80, 59], [81, 59], [77, 60], [78, 60], [79, 60], [80, 60], [81, 60]]
 when = ["!flag:wolves_done"]
 scene = "mill_wolves"
 repeat = true
+save_before = true
 
 # High water: what the hero says on the last dry cells of the road and of the north bridge.
 [[triggers]]
@@ -493,6 +494,7 @@ at = [[184, 96]]
 when = ["flag:nilo_met_after", "!flag:thornwick_done"]
 scene = "leaving"
 repeat = true
+save_before = true
 
 # The Countess, Waddlo's mule, next to him.
 [[signs]]
