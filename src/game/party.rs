@@ -248,17 +248,53 @@ impl GameState {
         })
     }
 
-    /// Move a member between the active line-up and the reserve.
-    pub fn toggle_active(&mut self, member: &str) -> Outcome {
+    /// Whether a companion's `locked_when` holds, so they can't go to the reserve.
+    pub fn locked(&self, member: &str, content: &Content) -> bool {
+        content
+            .companions
+            .get(member)
+            .is_some_and(|d| !d.locked_when.is_empty() && self.check_all(&d.locked_when, content))
+    }
+
+    /// Who makes room in a full line-up for a newcomer whose `locked_when` holds: the last
+    /// companion free to go to the reserve, never the hero. None if the newcomer can wait.
+    pub(super) fn gives_way(&self, newcomer: &str, content: &Content) -> Option<usize> {
+        if !self.locked(newcomer, content) {
+            return None;
+        }
+        let hero = &self.party[0].id;
+        self.active
+            .iter()
+            .rposition(|a| a != hero && !self.locked(a, content))
+    }
+
+    /// Why a member can't leave the active line-up, if they can't.
+    fn stays_active(&self, member: &str, content: &Content) -> Result<(), String> {
         if member == self.party[0].id {
             return Err(trf(
                 "{name} always leads the party.",
                 &[("name", &self.party[0].name)],
             ));
         }
+        if self.locked(member, content) {
+            let name = self.member(member).map_or(member, |c| c.name.as_str());
+            return Err(trf("{name} won't leave your side.", &[("name", name)]));
+        }
+        Ok(())
+    }
+
+    /// Move a member between the active line-up and the reserve.
+    pub fn toggle_active(&mut self, member: &str, content: &Content) -> Outcome {
         if let Some(pos) = self.active.iter().position(|a| a == member) {
+            self.stays_active(member, content)?;
             self.active.remove(pos);
             return Ok(tr("Moved to the reserve.").into());
+        }
+        if member == self.party[0].id {
+            return Err(trf(
+                "{name} always leads the party.",
+                &[("name", &self.party[0].name)],
+            ));
         }
         if self.active.len() >= PARTY_SIZE {
             return Err(trf(
@@ -271,6 +307,17 @@ impl GameState {
         }
         self.active.push(member.to_string());
         Ok(tr("Joined the line-up.").into())
+    }
+
+    /// Put a member of the reserve in place `at` of the active line-up; who stood there goes
+    /// to the reserve.
+    pub fn replace_active(&mut self, at: usize, member: &str, content: &Content) -> Outcome {
+        let Some(inside) = self.active.get(at) else {
+            return Err(tr("Nobody there.").into());
+        };
+        self.stays_active(&inside.clone(), content)?;
+        self.active[at] = member.to_string();
+        Ok(tr("The line-up changes.").into())
     }
 
     /// Swap two places in the active line-up (the leader stays first).

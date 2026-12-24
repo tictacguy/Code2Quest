@@ -555,6 +555,7 @@ fn the_forecast_follows_effective_speed() {
 fn form(below: f64) -> EnemyPhase {
     EnemyPhase {
         below,
+        alone: false,
         sprite: format!("blob_{below}"),
         name: None,
         say: None,
@@ -725,4 +726,298 @@ fn how_many_actions_a_boss_takes() {
     b.units[1].hp = 70;
     b.change_forms(&mut Vec::new());
     assert_eq!(b.units[1].actions_this_round(), 3);
+}
+
+/// The hero and a second member against the test boss, which steals commands. The boss is
+/// unit 2.
+fn thief(content: &Content) -> Battle {
+    let mut def = content.enemy("boss").clone();
+    def.adaptive = false;
+    def.steals_commands = true;
+    let h = hero(content);
+    let mut second = Unit::from_character(&h, content, &BTreeSet::new());
+    second.id = "mira".into();
+    second.name = "Mira".into();
+    let party = vec![Unit::from_character(&h, content, &BTreeSet::new()), second];
+    Battle::new(party, &[&def], Rng::new(5))
+}
+
+#[test]
+fn a_thief_takes_a_command_each_round_the_leader_gets_theirs_back_the_others_never() {
+    let (c, _) = fixture();
+    let mut b = thief(&c);
+    let hero = b.units[0].name.clone();
+    let mut hero_had = None;
+    let mut mira_lost = 0;
+    for round in 0..40 {
+        let said = b.steal_commands();
+        let (last, before) = said.split_last().expect("a command is taken every round");
+        assert!(last.contains("steals the"), "round {round}: {said:?}");
+        // What the hero lost the round before comes back first, said once per command.
+        match hero_had {
+            Some(cmd) => assert_eq!(
+                before,
+                [format!("{hero} remembers the {} command!", Cmd::name(cmd))]
+            ),
+            None => assert!(before.is_empty(), "{said:?}"),
+        }
+        let hero_taken = b.taken.get(&0).cloned().unwrap_or_default();
+        assert!(hero_taken.len() <= 1, "the hero loses one at a time");
+        hero_had = hero_taken.first().copied();
+        let mira = b.taken.get(&1).cloned().unwrap_or_default();
+        assert!(mira.len() >= mira_lost, "Mira gets nothing back");
+        mira_lost = mira.len();
+        for u in [0, 1] {
+            assert!(
+                b.allowed(u, Cmd::Fight) || b.allowed(u, Cmd::Defend),
+                "always a useful move left"
+            );
+        }
+    }
+    assert_eq!(mira_lost, 3, "in the end Mira keeps a single command");
+}
+
+#[test]
+fn a_taken_command_does_nothing_and_without_a_thief_nothing_is_taken() {
+    let (c, _) = fixture();
+    let mut b = thief(&c);
+    b.taken.entry(1).or_default().insert(Cmd::Fight);
+    let mut inv = BTreeMap::new();
+    let ev = b.resolve_round(
+        &[(0, Command::Defend), (1, Command::Attack(2))],
+        &c,
+        &mut inv,
+    );
+    assert!(
+        !ev.iter().any(|e| matches!(e, Ev::Act { actor: 1, .. })),
+        "{ev:?}"
+    );
+
+    // A downed member loses nothing; with the thief down, nobody does.
+    let mut b = thief(&c);
+    b.units[1].hp = 0;
+    for _ in 0..10 {
+        b.steal_commands();
+        assert!(!b.taken.contains_key(&1));
+    }
+    let mut b = thief(&c);
+    b.units[2].hp = 0;
+    assert!(b.steal_commands().is_empty());
+    assert!(b.taken.is_empty());
+    let mut b = boss_with(&c, Vec::new());
+    assert!(b.steal_commands().is_empty());
+}
+
+/// The hero against a blob that snatches gold; the party has `gold`. The blob is unit 1.
+fn snatcher(gold: u32) -> (Content, Battle) {
+    let (mut c, _) = fixture();
+    let mut sk = c.skill("bash").clone();
+    sk.id = "snatch".into();
+    sk.mp = 0;
+    sk.kind = SkillKind::StealGold;
+    c.skills.insert("snatch".into(), sk);
+    let mut b = battle(&c, &["blob"], 4);
+    b.purse = gold;
+    (c, b)
+}
+
+fn snatch(c: &Content, b: &mut Battle) -> Vec<Ev> {
+    let mut ev = Vec::new();
+    let cmd = Command::Skill("snatch".into(), Aim::One(0));
+    b.perform(1, &cmd, c, &mut BTreeMap::new(), &mut ev);
+    ev
+}
+
+#[test]
+fn a_thief_snatches_3_to_8_gold_never_more_than_the_party_has() {
+    // Enough for 200 of the most it takes.
+    let (c, mut b) = snatcher(2000);
+    let mut seen = BTreeSet::new();
+    for _ in 0..200 {
+        let before = b.units[1].pocket;
+        snatch(&c, &mut b);
+        seen.insert(b.units[1].pocket - before);
+    }
+    assert_eq!(seen, (3..=8).collect(), "from 3 to 8 each time");
+    assert_eq!(b.purse + b.units[1].pocket, 2000);
+
+    let (c, mut b) = snatcher(2);
+    let ev = snatch(&c, &mut b);
+    assert_eq!((b.purse, b.units[1].pocket), (0, 2), "all there was");
+    assert!(
+        ev.contains(&Ev::Note("Blob snatches 2 gold!".into())),
+        "{ev:?}"
+    );
+    let ev = snatch(&c, &mut b);
+    assert_eq!(b.units[1].pocket, 2);
+    assert!(
+        ev.contains(&Ev::Note("Blob finds no gold to take.".into())),
+        "{ev:?}"
+    );
+}
+
+#[test]
+fn gold_a_thief_runs_off_with_is_lost_and_comes_back_if_it_is_beaten() {
+    let (c, mut b) = snatcher(50);
+    snatch(&c, &mut b);
+    let took = b.units[1].pocket;
+    assert!(took > 0);
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (took, 0),
+        "still holding it"
+    );
+    b.units[1].hp = 0;
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (0, took),
+        "beaten"
+    );
+
+    let (c, mut b) = snatcher(50);
+    snatch(&c, &mut b);
+    let took = b.units[1].pocket;
+    let mut ev = Vec::new();
+    b.perform(1, &Command::Escape, &c, &mut BTreeMap::new(), &mut ev);
+    assert!(
+        ev.contains(&Ev::Note(format!("Blob got away with {took} gold."))),
+        "{ev:?}"
+    );
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (took, 0),
+        "gone"
+    );
+}
+
+/// The hero against the test boss, with a form for when it is alone, and `cubs` blobs at its
+/// side. Everyone only braces. The boss is unit 1, the blobs from 2.
+fn with_cubs(content: &Content, cubs: usize) -> Battle {
+    let mut p = form(0.0);
+    p.alone = true;
+    p.sprite = String::new();
+    p.say = Some("It howls!".into());
+    p.attack = Some(40);
+    p.defense = Some(4);
+    let brace = vec![EnemyAction {
+        skill: "defend".into(),
+        weight: 1.0,
+    }];
+    let mut boss = content.enemy("boss").clone();
+    boss.adaptive = false;
+    boss.actions = brace.clone();
+    boss.phases = vec![p];
+    let mut cub = content.enemy("blob").clone();
+    cub.actions = brace;
+    let mut foes = vec![&boss];
+    foes.extend(std::iter::repeat_n(&cub, cubs));
+    let party = vec![Unit::from_character(
+        &hero(content),
+        content,
+        &BTreeSet::new(),
+    )];
+    Battle::new(party, &foes, Rng::new(3))
+}
+
+fn a_quiet_round(b: &mut Battle, content: &Content) -> Vec<Ev> {
+    b.resolve_round(&[(0, Command::Defend)], content, &mut BTreeMap::new())
+}
+
+#[test]
+fn a_form_for_when_it_is_alone_waits_for_the_last_companion_to_fall() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 2);
+    let sprite = b.units[1].sprite.clone();
+    assert!(changes(&a_quiet_round(&mut b, &c)).is_empty());
+    b.units[2].hp = 0;
+    assert!(
+        changes(&a_quiet_round(&mut b, &c)).is_empty(),
+        "one of the two is still up"
+    );
+    assert_eq!((b.units[1].attack, b.units[1].defense), (14, 10));
+
+    b.units[1].statuses.insert(Status::Poison, 9);
+    b.units[1].stages.insert(BuffStat::Defense, (-1, 9));
+    b.units[3].hp = 0;
+    let ev = a_quiet_round(&mut b, &c);
+    assert_eq!(changes(&ev), vec![(1, 1)]);
+    assert!(
+        ev.iter()
+            .any(|e| matches!(e, Ev::Transform { say: Some(s), .. } if s == "It howls!")),
+        "{ev:?}"
+    );
+    let u = &b.units[1];
+    assert_eq!((u.attack, u.defense), (40, 4));
+    assert_eq!(u.sprite, sprite, "the same art");
+    assert!(
+        u.has(Status::Poison) && u.stage(BuffStat::Defense) == -1,
+        "without new art it keeps what it had on it"
+    );
+    for _ in 0..3 {
+        assert!(changes(&a_quiet_round(&mut b, &c)).is_empty(), "only once");
+    }
+}
+
+#[test]
+fn a_companion_who_ran_off_leaves_it_alone_too_and_alone_from_the_start_it_begins_at_once() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    b.units[2].fled = true;
+    assert_eq!(changes(&a_quiet_round(&mut b, &c)), vec![(1, 1)]);
+
+    let mut b = with_cubs(&c, 0);
+    let ev = a_quiet_round(&mut b, &c);
+    let at = ev.iter().position(|e| matches!(e, Ev::Transform { .. }));
+    let turn = ev.iter().position(|e| matches!(e, Ev::Turn { .. }));
+    assert!(at.is_some() && at < turn, "before anyone moves: {ev:?}");
+}
+
+#[test]
+fn it_dies_without_the_form_if_it_falls_first_or_together_with_the_last() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev, &c);
+    b.change_forms(&mut ev);
+    assert_eq!(b.units[1].hp, 0, "no last stand at 1 HP");
+    assert!(ev.contains(&Ev::Down { target: 1 }));
+    assert!(changes(&ev).is_empty());
+    assert!(b.units[2].alive() && b.outcome.is_none());
+
+    // One blow for everybody, boss and last companion.
+    let mut b = with_cubs(&c, 1);
+    b.units[0].attack = 100_000;
+    b.units[0].mp = 99;
+    let mut ev = Vec::new();
+    for _ in 0..20 {
+        let cmd = Command::Skill("cleave".into(), Aim::AllEnemies);
+        b.units[1].hp = b.units[1].hp.min(1);
+        b.units[2].hp = b.units[2].hp.min(1);
+        ev.clear();
+        let mut both = b.clone();
+        both.perform(0, &cmd, &c, &mut BTreeMap::new(), &mut ev);
+        b.rng = both.rng.clone();
+        // A miss on either: throw again.
+        if both.units[1].hp == 0 && both.units[2].hp == 0 {
+            both.change_forms(&mut ev);
+            both.check_end(&mut ev);
+            assert!(changes(&ev).is_empty(), "{ev:?}");
+            assert_eq!(both.outcome, Some(Outcome::Won));
+            return;
+        }
+    }
+    panic!("the blow never took both");
+}
+
+#[test]
+fn a_form_by_health_and_one_for_when_it_is_alone_do_not_wait_for_each_other() {
+    let (c, _) = fixture();
+    let mut b = with_cubs(&c, 1);
+    b.units[1].phases.push(form(0.5));
+    let mut ev = Vec::new();
+    b.deal(1, 10_000, false, false, false, &mut ev, &c);
+    b.change_forms(&mut ev);
+    assert_eq!(b.units[1].hp, 1, "a form by its health still holds it up");
+    assert_eq!(b.units[1].sprite, "blob_0.5");
+    assert_eq!(b.units[1].phases.len(), 1, "the other still waits");
 }

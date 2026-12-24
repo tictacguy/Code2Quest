@@ -336,6 +336,9 @@ pub enum SkillKind {
     CoinToss,
     /// Protect an ally: take hits aimed at them this round.
     Cover,
+    /// An enemy's: snatch some of the party's gold. It is lost if the thief gets away, and
+    /// comes back if it is beaten.
+    StealGold,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -694,6 +697,9 @@ pub struct EnemyDef {
     /// A boss's later forms, in order: each begins when its health falls below `below`.
     #[serde(default, rename = "phase")]
     pub phases: Vec<EnemyPhase>,
+    /// It takes a command from the party at the start of every round.
+    #[serde(default)]
+    pub steals_commands: bool,
 }
 
 impl EnemyDef {
@@ -720,12 +726,22 @@ pub enum TimeWindow {
     Night,
 }
 
-/// A boss's later form. What it leaves out stays as it was.
+/// A boss's later form. What it leaves out stays as it was. It begins on `below` or on
+/// `alone`, one of the two, and only once.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyPhase {
-    /// It begins when health falls below this share of the most, from 0 to 1.
+    /// It begins when health falls below this share of the most, from 0 to 1 (0: not by its
+    /// health). Until then a blow brings the boss down to 1 HP and no further.
+    #[serde(default)]
     pub below: f64,
+    /// It begins when nobody else on its side is left standing. Until then the boss can fall
+    /// like anyone, and then the form never comes.
+    #[serde(default)]
+    pub alone: bool,
+    /// Its new art, with the frames of the change (empty: the one before). Without new art
+    /// only the numbers and the line said change: statuses and stat changes stay.
+    #[serde(default)]
     pub sprite: String,
     #[serde(default)]
     pub name: Option<String>,
@@ -958,6 +974,11 @@ pub struct TileDef {
     /// Gives off light after dark and in dungeons: the radius in pixels.
     #[serde(default)]
     pub glow: Option<u8>,
+    /// The colour of that light on dark maps and in dungeons, by palette name as in `color`;
+    /// without it, a lantern's amber. Outdoors it changes nothing: there every light glows
+    /// in the same two warm colours, so on a street lamp it has no effect.
+    #[serde(default)]
+    pub glow_color: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -1056,6 +1077,10 @@ pub struct Placement {
     pub wander: i32,
     #[serde(default)]
     pub facing: Option<String>,
+    /// How they are there: standing (the default) or `fallen`, lying still on the ground in
+    /// their sprite's `fallen` frame, and still answering when spoken to.
+    #[serde(default)]
+    pub pose: Pose,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1077,6 +1102,37 @@ pub struct Chest {
     /// The tile drawn once it is opened; the closed look if there is none.
     #[serde(default)]
     pub look_open: Option<String>,
+    /// A crate or a barrel to break open: once broken it is gone for good and the cell is
+    /// free to walk on. Drawn as the tile of that name unless `look` says otherwise, and
+    /// never shown on the minimap.
+    #[serde(default)]
+    pub breaks: Option<Breaks>,
+    /// While these conditions fail the chest is not there: it is not drawn and does not
+    /// open.
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// For one that breaks: the scene played once it is broken, in place of the words
+    /// that it held nothing.
+    #[serde(default)]
+    pub scene: Option<String>,
+}
+
+/// What a breakable chest is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Breaks {
+    Crate,
+    Barrel,
+}
+
+impl Breaks {
+    /// The tile it is drawn as, unless the chest has a `look`.
+    pub fn tile(self) -> &'static str {
+        match self {
+            Breaks::Crate => "crate",
+            Breaks::Barrel => "barrel",
+        }
+    }
 }
 
 /// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and
@@ -1150,6 +1206,10 @@ pub struct Sign {
     pub scene: Option<String>,
     #[serde(default)]
     pub when: Vec<String>,
+    /// A game left in the middle of the scene goes back to before it, and the scene plays
+    /// again: until it ends, saving writes the game as it was.
+    #[serde(default)]
+    pub save_before: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1164,6 +1224,10 @@ pub struct Trigger {
     /// Plays every time instead of once.
     #[serde(default)]
     pub repeat: bool,
+    /// A game left in the middle of the scene goes back to before it, and the scene plays
+    /// again: until it ends, saving writes the game as it was a step before.
+    #[serde(default)]
+    pub save_before: bool,
 }
 
 /// A tile changed by a flag: secret passages, opened doors.
@@ -1354,7 +1418,7 @@ pub struct Choice {
     pub when: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
     /// Played only while these hold; otherwise the whole node is passed over for its `go`
@@ -1383,6 +1447,26 @@ pub struct Node {
     /// "!". The NPC talked to, or in a scene the `speaker`, if they are on the map.
     #[serde(default)]
     pub emote: Option<String>,
+    /// Its actions show none of the messages they would ("You receive ..."); the log keeps
+    /// them.
+    #[serde(default)]
+    pub quiet: bool,
+    /// With `false`, the speaker's name shows over the words but not their face: the hero
+    /// as a child, say, before they have the face they grow up with.
+    #[serde(default = "yes")]
+    pub portrait: bool,
+    /// A frame with no words, held this long once it is all there; Enter does not cut it
+    /// short.
+    #[serde(default)]
+    pub hold_ms: Option<u32>,
+    /// Once its words are read the box closes, the screen goes dark, its actions happen in
+    /// the dark, and the picture comes back before the next node.
+    #[serde(default)]
+    pub fade: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1414,6 +1498,9 @@ pub enum Pose {
     Stand,
     /// In bed: they keep still, show their `sleep` frame if they have one, and do not talk.
     Sleep,
+    /// On the ground: they keep still in their `fallen` frame and still answer. Only for a
+    /// placement on a map, not a schedule.
+    Fallen,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1465,6 +1552,13 @@ pub struct NpcDef {
     pub parked: bool,
 }
 
+impl NpcDef {
+    /// The schedule they keep: none while parked.
+    pub fn kept_schedule(&self) -> impl Iterator<Item = &ScheduleSlot> {
+        self.schedule.iter().filter(|_| !self.parked)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CompanionDef {
@@ -1485,6 +1579,9 @@ pub struct CompanionDef {
     pub dislikes: Vec<String>,
     #[serde(default)]
     pub quest: Option<String>,
+    /// While all of these hold, they can't be moved to the reserve.
+    #[serde(default)]
+    pub locked_when: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1561,6 +1658,11 @@ pub struct ShopDef {
     /// The share taken off what the party buys at dusk and at night (0.3: 70%). Selling is
     /// not touched.
     pub night_discount: f64,
+    /// The keeper's own words after a purchase, when the party can't pay, and as the party
+    /// leaves. Empty: the usual messages, and nothing on leaving.
+    pub on_buy: String,
+    pub on_poor: String,
+    pub on_leave: String,
 }
 
 impl ShopDef {
@@ -1585,6 +1687,12 @@ struct ShopFile {
     greeting: String,
     #[serde(default)]
     night_discount: f64,
+    #[serde(default)]
+    on_buy: String,
+    #[serde(default)]
+    on_poor: String,
+    #[serde(default)]
+    on_leave: String,
 }
 
 #[derive(Deserialize)]
@@ -1624,6 +1732,9 @@ impl From<ShopFile> for ShopDef {
             when,
             night_discount: f.night_discount,
             greeting: f.greeting,
+            on_buy: f.on_buy,
+            on_poor: f.on_poor,
+            on_leave: f.on_leave,
         }
     }
 }

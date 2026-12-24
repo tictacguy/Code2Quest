@@ -521,21 +521,14 @@ impl Menu {
                         let ia = s.g.active.iter().position(|x| x == a);
                         let ib = s.g.active.iter().position(|x| x == b);
                         self.note = match (ia, ib) {
-                            _ if first == pick => s.g.toggle_active(a).unwrap_or_else(|e| e),
+                            _ if first == pick => {
+                                s.g.toggle_active(a, content).unwrap_or_else(|e| e)
+                            }
                             (Some(x), Some(y)) => s.g.swap_active(x, y).unwrap_or_else(|e| e),
                             (Some(x), None) | (None, Some(x)) => {
-                                let (inside, outside) = if ia.is_some() { (a, b) } else { (b, a) };
-                                if x == 0 {
-                                    trf(
-                                        "{name} always leads the party.",
-                                        &[("name", &s.g.party[0].name)],
-                                    )
-                                } else {
-                                    let outside = outside.clone();
-                                    let _ = inside;
-                                    s.g.active[x] = outside;
-                                    tr("The line-up changes.").into()
-                                }
+                                let outside = if ia.is_some() { b } else { a };
+                                s.g.replace_active(x, &outside.clone(), content)
+                                    .unwrap_or_else(|e| e)
                             }
                             (None, None) => tr("Both are in reserve.").into(),
                         };
@@ -1901,7 +1894,9 @@ impl Menu {
         }
         let desc_at = lines.len();
         lines.push(Line::styled(def.description.clone(), t.text()));
-        for (n, p) in def.phases.iter().enumerate().take(entry.forms as usize) {
+        // A phase with neither new art nor a name is the same creature: no form to list.
+        let forms = def.phases.iter().enumerate().take(entry.forms as usize);
+        for (n, p) in forms.filter(|(_, p)| !p.sprite.is_empty() || p.name.is_some()) {
             let name = p.name.as_deref().unwrap_or(&def.name);
             lines.push(Line::styled(
                 match n {
