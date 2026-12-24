@@ -333,7 +333,7 @@ sprite = "ilka"
 recolor = [["i", "K"], ["I", "1"], ["j", "2"], ["y", "r"], ["Y", "o"], ["L", "O"]]
 species = "Human"
 age = 19
-occupation = "Nilo's big sister"
+occupation = "Good with a knife"
 faction = "thornwick"
 personality = { courage = 0.9, compassion = 0.7, honesty = 0.9, sociability = 0.5, caution = 0.5, curiosity = 0.5 }
 knows = ["Burpina's tavern has beds for travellers.", "Aldren lives in the big house."]

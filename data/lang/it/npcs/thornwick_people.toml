@@ -198,7 +198,7 @@ say = [["Dodici lupi! Lo dico a tutti!"]]
 id = "mira"
 name = "Mira"
 species = "Umana"
-occupation = "Sorella maggiore di Nilo"
+occupation = "Brava con il coltello"
 knows = ["Alla taverna di Burpina ci sono letti per i viaggiatori.", "Aldren abita nella casa grande."]
 
 [npc.nodes.prima_1_filled]
