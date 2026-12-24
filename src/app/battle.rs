@@ -1553,7 +1553,13 @@ impl BattleUi {
             let desc = if *skills {
                 content.skill(id).description.clone()
             } else {
-                content.item(id).description.clone()
+                let d = content.item(id);
+                app.session
+                    .as_ref()
+                    .map_or(d.description.as_str(), |s| {
+                        s.g.text_now(&d.description, &d.description_when, content)
+                    })
+                    .to_string()
             };
             buf.set_string(
                 inner.x,

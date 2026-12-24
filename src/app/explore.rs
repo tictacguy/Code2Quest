@@ -191,7 +191,13 @@ fn try_move(app: &mut App, dir: Dir, fresh: bool) {
         Step::Moved => start_walk(s, dir, None, fresh),
         Step::Warp(m, x, y) => start_walk(s, dir, Some((m, x, y)), fresh),
         Step::Exit(m, x, y) => app.walk_to(&m, x, y),
-        Step::WarpRefused(text) => app.show_lines(vec![text]),
+        Step::WarpRefused(why) => match why.speaker {
+            Some(who) => {
+                let t = Talk::said_by(app, &who, why.text);
+                app.queue.push(Mode::Talk(Box::new(t)));
+            }
+            None => app.show_lines(vec![why.text]),
+        },
     }
 }
 

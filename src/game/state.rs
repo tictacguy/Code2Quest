@@ -6,7 +6,7 @@
 use super::character::Character;
 use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
-use crate::content::{Content, Element, Stats};
+use crate::content::{Content, Element, Stats, TextWhen};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
 use crate::rng::Rng;
@@ -360,6 +360,19 @@ impl GameState {
 
     pub fn check_all(&self, conds: &[String], content: &Content) -> bool {
         conds.iter().all(|c| self.check(c, content))
+    }
+
+    /// The words to show now: the first of `others` whose conditions hold, or `text`.
+    pub fn text_now<'a>(
+        &self,
+        text: &'a str,
+        others: &'a [TextWhen],
+        content: &Content,
+    ) -> &'a str {
+        others
+            .iter()
+            .find(|o| self.check_all(&o.when, content))
+            .map_or(text, |o| &o.text)
     }
 
     /// Conditions that roll dice (`chance:`) use a hash of the time so they stay stable within a

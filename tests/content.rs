@@ -87,6 +87,11 @@ fn all_conditions(c: &Content) -> Vec<String> {
     if let Some(n) = &c.nomads {
         out.extend(n.when.iter().cloned());
     }
+    c.items
+        .values()
+        .flat_map(|i| &i.description_when)
+        .chain(c.companions.values().flat_map(|p| &p.description_when))
+        .for_each(|d| out.extend(d.when.iter().cloned()));
     out
 }
 
