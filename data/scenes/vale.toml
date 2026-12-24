@@ -121,3 +121,12 @@ say = [[
   "\"His last page. He asked me to keep it for the next one. And take ANIMA. You will need it further along the road.\"",
 ]]
 do = ["give:rootheart", "give:tidewright_page_6", "rune:anima", "codex:rootmother"]
+
+# The page alone, for whoever got the gift without it.
+[[scene]]
+id = "rootmother_last_page"
+start = "a"
+
+[scene.nodes.a]
+say = [["\"His last page. He asked me to keep it for the next one.\""]]
+do = ["give:tidewright_page_6"]

@@ -158,3 +158,9 @@ say = [
     "\"La sua ultima pagina. Mi chiese di custodirla per chi sarebbe venuto dopo. E prendi ANIMA. Ti servirà, più avanti lungo la strada.\"",
   ],
 ]
+
+[[scene]]
+id = "rootmother_last_page"
+
+[scene.nodes.a]
+say = [["\"La sua ultima pagina. Mi chiese di custodirla per chi sarebbe venuto dopo.\""]]
