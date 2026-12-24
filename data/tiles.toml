@@ -7155,6 +7155,105 @@ layer = "object"
 shadow = false
 wall_shadow = true
 
+# The tools of a trade and the things people keep (tools/art/trades.py).
+
+[[tile]]
+id = "scythes"
+sprite = "scythes"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "clay-2"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "scythes_kept"
+sprite = "scythes_kept"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-5"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "wall_medal"
+sprite = "wall_medal"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "gold"
+layer = "structure"
+tall = true
+autotile = "overlay"
+
+[[tile]]
+id = "stove"
+sprite = "stove"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "flame"
+layer = "object"
+tall = true
+shadow = false
+wall_shadow = true
+glow = 28
+
+[[tile]]
+id = "hat_stand"
+sprite = "hat_stand"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "leaf"
+layer = "object"
+tall = true
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mannequin"
+sprite = "mannequin"
+walk = false
+encounter = 0.0
+glyph = "M"
+color = "stone-4"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "mannequin_small"
+sprite = "mannequin_small"
+walk = false
+encounter = 0.0
+glyph = "m"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "table_cards_l"
+sprite = "table_cards_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_cards_r"
+sprite = "table_cards_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
 [[tile]]
 id = "dresser_tall"
 sprite = "dresser_tall"
@@ -9404,102 +9503,3 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "overlay"
-
-# The tools of a trade and the things people keep (tools/art/trades.py).
-
-[[tile]]
-id = "scythes"
-sprite = "scythes"
-walk = false
-encounter = 0.0
-glyph = "#"
-color = "clay-2"
-layer = "structure"
-tall = true
-autotile = "overlay"
-
-[[tile]]
-id = "scythes_kept"
-sprite = "scythes_kept"
-walk = false
-encounter = 0.0
-glyph = "#"
-color = "stone-5"
-layer = "structure"
-tall = true
-autotile = "overlay"
-
-[[tile]]
-id = "wall_medal"
-sprite = "wall_medal"
-walk = false
-encounter = 0.0
-glyph = "#"
-color = "gold"
-layer = "structure"
-tall = true
-autotile = "overlay"
-
-[[tile]]
-id = "stove"
-sprite = "stove"
-walk = false
-encounter = 0.0
-glyph = "&"
-color = "flame"
-layer = "object"
-tall = true
-shadow = false
-wall_shadow = true
-glow = 28
-
-[[tile]]
-id = "hat_stand"
-sprite = "hat_stand"
-walk = false
-encounter = 0.0
-glyph = "|"
-color = "leaf"
-layer = "object"
-tall = true
-shadow = false
-wall_shadow = true
-
-[[tile]]
-id = "mannequin"
-sprite = "mannequin"
-walk = false
-encounter = 0.0
-glyph = "M"
-color = "stone-4"
-layer = "object"
-tall = true
-
-[[tile]]
-id = "mannequin_small"
-sprite = "mannequin_small"
-walk = false
-encounter = 0.0
-glyph = "m"
-color = "sky"
-layer = "object"
-
-[[tile]]
-id = "table_cards_l"
-sprite = "table_cards_l"
-walk = false
-encounter = 0.0
-glyph = "="
-color = "tan"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "table_cards_r"
-sprite = "table_cards_r"
-walk = false
-encounter = 0.0
-glyph = "="
-color = "tan"
-layer = "object"
-shadow = false
