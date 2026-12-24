@@ -75,6 +75,10 @@ fn the_books_the_table_and_the_circle_are_seen_before_the_circle_is_entered() {
         faced(&circle),
         "the circle cannot be looked at from outside"
     );
+    assert!(
+        beside(ARRIVAL).contains(&WAY_OUT) && aisles.contains(&WAY_OUT),
+        "the way out is shut before the fight"
+    );
 }
 
 #[test]
