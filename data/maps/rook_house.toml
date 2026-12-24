@@ -1,8 +1,9 @@
-# Rook's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a chair
-# at each side, one bed with a chest of drawers across from it, and a plant in each corner.
+# Grumbolt's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a
+# chair at each side, one bed with a chest of drawers across from it, the oars on their rack by
+# the east wall, and a plant in the west corner.
 
 id = "rook_house"
-name = "Rook's House"
+name = "Grumbolt's House"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -14,8 +15,8 @@ grid = '''
 ##o#&#o##
 #H.B.M.d#
 #b.1A3..#
-#..jVk..#
-#P.789.P#
+#..jVk.n#
+#P.789..#
 ####_####
 '''
 
@@ -40,6 +41,15 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "M" = "dresser_tall"
+"n" = "net_rack"
+
+[[signs]]
+at = [7, 4]
+text = ["Four oars, worn down in just the same way."]
+
+[[signs]]
+at = [1, 3]
+text = ["A blanket patched with fishing line."]
 
 [[npcs]]
 npc = "grumbolt"

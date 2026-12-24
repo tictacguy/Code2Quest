@@ -1,4 +1,10 @@
 # Italiano, sopra data/maps/farm.toml. Solo id e testi: il resto viene dal file inglese.
 id = "farm"
-name = "Fattoria di Dunstan"
+name = "Fattoria di Haybetta"
 region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Dieci falci appese in fila. Nove sono arrugginite."]
+
+[[signs]]
+text = ["Grano pronto per il mulino. I sacchi sono pieni di ragnatele."]

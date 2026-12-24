@@ -1,9 +1,9 @@
-# Ada and Kit's house: the hearth between the two windows, a tall sideboard and a tall dresser
-# on either side of it, the long table on a rug with a chair at each side, Ada's bed against the
-# west wall and Kit's against the east, and a plant in each front corner.
+# Bucklara's armour shop: the hearth between the two windows, a tall sideboard and a tall dresser
+# on either side of it, a bed against each side wall, the counter across the room with an armour
+# stand at its west end, and another stand by the door.
 
 id = "ada_house"
-name = "Ada and Kit's House"
+name = "Bucklara's Armour"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -14,9 +14,9 @@ grid = '''
 #########
 ##o#&#o##
 #b.S.D.b#
-#B.1N3.B#
-#..lMr..#
-#P.789.P#
+#B.....B#
+#w(~~)..#
+#......w#
 ####_####
 '''
 
@@ -25,23 +25,16 @@ grid = '''
 "B" = "bed"
 "S" = "sideboard_tall"
 "D" = "dresser_tall"
-"N" = "table_long_n_rug"
-"M" = "table_long_s_rug"
-"l" = "chair_side_r_rug"
-"r" = "chair_side_l_rug"
-"P" = "plant"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
 "_" = "rug"
 "o" = "window"
 "u" = "basket"
+"w" = "weapon_rack"
+"(" = "counter_l"
+"~" = "counter"
+")" = "counter_r"
 
 [[npcs]]
 npc = "bucklara"

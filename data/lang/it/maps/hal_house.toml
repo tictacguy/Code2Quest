@@ -1,4 +1,10 @@
 # Italiano, sopra data/maps/hal_house.toml. Solo id e testi: il resto viene dal file inglese.
 id = "hal_house"
-name = "Casa dell'anziano Hal"
+name = "Archivio di Scribbolo"
 region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Storia di Thornwick, volume primo. Dal secondo in poi le pagine sono quasi tutte bianche."]
+
+[[signs]]
+text = ["Ci sono più righe vuote che nomi."]

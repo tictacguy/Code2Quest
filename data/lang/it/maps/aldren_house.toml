@@ -1,0 +1,16 @@
+# Italiano, sopra data/maps/aldren_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "aldren_house"
+name = "Casa di Aldren"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Un letto grande e tre piccoli. Quelli piccoli sono rifatti, come se non li avesse mai usati nessuno."]
+
+[[signs]]
+text = ["Lunghissimo. C'è una sola sedia."]
+
+[[signs]]
+text = ["Sul corrimano, in basso, graffi e scarabocchi."]
+
+[[signs]]
+text = ["Aldren in piedi, tutto a sinistra. Il resto della tela è vuoto."]

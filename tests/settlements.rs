@@ -344,16 +344,56 @@ fn nothing_stands_on_or_over_a_way_and_every_door_opens_onto_one() {
 /// The most cells a pen may hold: past this the flood has got out.
 const PEN_AT_MOST: usize = 30;
 
-/// Thornwick's sheep are penned: from each one, the cells anyone could walk to, flooded with
-/// no range to stop them, are a small closed field of grass with no way into it. A gap in the
-/// fence lets the flood out.
-#[test]
-fn thornwicks_sheep_are_penned_in_a_closed_field_of_grass() {
-    let (_, c) = load();
+/// A pen of our own, since Thornwick's stands empty: three sheep in a field of grass fenced
+/// with the pen's pieces, and grass all round it. `west` is the cell of the fence at (1, 4):
+/// a piece of fence, or grass where the fence is broken.
+fn pen_map(id: &str, west: char) -> String {
+    format!(
+        r##"
+id = "{id}"
+name = "Test"
+kind = "town"
+region = "Test"
+grid = '''
+............
+.UUUUUUU....
+.V.....V....
+.V.T...V....
+.{west}...T.V....
+.V..T..V....
+.UUUUUUU....
+............
+............
+............
+'''
+
+[legend]
+"." = "grass"
+"U" = "sheep_pen_h"
+"V" = "sheep_pen_v"
+"T" = "sheep"
+"##
+    )
+}
+
+fn load_with(extra: &[(&str, &str)]) -> Content {
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain(extra.iter().map(|(p, t)| (p.to_string(), t.to_string())))
+        .collect::<Vec<(String, String)>>();
+    let a = Assets::from_files(files);
+    let art = Art::load(&a).expect("art loads");
+    Content::load(&a, &art).unwrap_or_else(|e| panic!("{}", e.join("\n")))
+}
+
+/// The sheep on `map` that are not penned: from each one, the cells anyone could walk to,
+/// flooded with no range to stop them, must be a small closed field of grass.
+fn loose_sheep(c: &Content, map: &str) -> Vec<String> {
     let class = &c.classes[0];
-    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
-    let g = GameState::new(1, hero, &c);
-    let field = Field::enter("thornwick", &g, &c);
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let g = GameState::new(1, hero, c);
+    let field = Field::enter(map, &g, c);
     let walk = |x: i32, y: i32| field.tile(x, y).is_some_and(|t| c.tile(t).walk);
     let sheep: Vec<(i32, i32)> = field
         .animals
@@ -361,8 +401,9 @@ fn thornwicks_sheep_are_penned_in_a_closed_field_of_grass() {
         .filter(|a| c.tile(a.tile).id == "sheep")
         .map(|a| a.start)
         .collect();
-    assert!(sheep.len() >= 3, "sheep in Thornwick: {sheep:?}");
-    for start in sheep {
+    assert_eq!(sheep.len(), 3, "sheep on {map}: {sheep:?}");
+    let mut loose = Vec::new();
+    'sheep: for start in sheep {
         let mut pen = BTreeSet::from([start]);
         let mut queue = VecDeque::from([start]);
         while let Some((x, y)) = queue.pop_front() {
@@ -371,20 +412,35 @@ fn thornwicks_sheep_are_penned_in_a_closed_field_of_grass() {
                     queue.push_back(n);
                 }
             }
-            assert!(
-                pen.len() <= PEN_AT_MOST,
-                "the sheep at {start:?} can walk out of its pen"
-            );
+            if pen.len() > PEN_AT_MOST {
+                loose.push(format!("the sheep at {start:?} can walk out of its pen"));
+                continue 'sheep;
+            }
         }
         let ground: BTreeSet<&str> = pen
             .iter()
             .filter_map(|&(x, y)| field.tile(x, y))
             .map(|t| c.tile(t).id.as_str())
             .collect();
-        assert_eq!(
-            ground,
-            BTreeSet::from(["grass"]),
-            "the pen round the sheep at {start:?} is all grass"
-        );
+        if ground != BTreeSet::from(["grass"]) {
+            loose.push(format!(
+                "the pen round the sheep at {start:?} is {ground:?}"
+            ));
+        }
     }
+    loose
+}
+
+/// Sheep are penned in a closed field of grass: behind a whole fence none of them walks out,
+/// and a gap in the fence lets the flood out round every one.
+#[test]
+fn sheep_are_penned_in_a_closed_field_of_grass() {
+    let whole = pen_map("test_pen", 'V');
+    let broken = pen_map("test_pen_broken", '.');
+    let c = load_with(&[
+        ("data/maps/test_pen.toml", &whole),
+        ("data/maps/test_pen_broken.toml", &broken),
+    ]);
+    assert_eq!(loose_sheep(&c, "test_pen"), Vec::<String>::new());
+    assert_eq!(loose_sheep(&c, "test_pen_broken").len(), 3);
 }
