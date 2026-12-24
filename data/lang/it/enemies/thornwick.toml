@@ -1,7 +1,7 @@
 # Italiano, sopra data/enemies/thornwick.toml. Solo id e testi: il resto viene dal file inglese.
 [[enemy]]
 id = "squawklepto"
-name = "Squawklepto"
+name = "Gullrak"
 species = "Uccello"
 habitat = "I campi di Thornwick e la riva"
 description = "Un gabbiano con le piume scure intorno agli occhi. Ruba monete, se ne hai."

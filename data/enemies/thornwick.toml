@@ -7,7 +7,7 @@
 
 [[enemy]]
 id = "squawklepto"
-name = "Squawklepto"
+name = "Gullrak"
 sprite = "copperbeak"
 recolor = [["c", "3"], ["b", "4"], ["B", "5"], ["C", "W"]]
 level = 1
