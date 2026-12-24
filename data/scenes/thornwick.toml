@@ -1212,6 +1212,7 @@ start = "a"
 [scene.nodes.a]
 speaker = "hero"
 say = [["The water comes up to my chest and the current pushes me back. There's no way through here."]]
+do = ["set:drownway_seen"]
 
 [[scene]]
 id = "north_bridge_flooded"

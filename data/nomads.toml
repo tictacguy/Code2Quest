@@ -8,7 +8,7 @@
 map = "vale"
 apart = 40
 town_apart = 20
-# Nobody has come to the island for two years and a half: they travel once chapter 1 is over.
+# Nobody has come to Thornwick for two years and a half: they travel once chapter 1 is over.
 when = ["flag:thornwick_done"]
 ground = ["grass", "field", "sand", "forest_floor", "hill"]
 
