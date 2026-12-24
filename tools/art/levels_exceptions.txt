@@ -11,4 +11,4 @@
 # List both cells of the drop, the high one and the low one. The reason is required. A cell
 # listed twice, a line with no x,y or no reason, or a map that does not exist is an error, and
 # so is a listed cell that no longer drops more than one: take its line out with the change.
-# `#` starts a comment. tools/art/levels.py reads this file, and so does the review's gate.
+# `#` starts a comment. tools/art/levels.py reads this file, and so does the terrain gate.

@@ -55,8 +55,8 @@ WHOLE_FILES = True
 SKINS = ('earth', 'rock', 'stone')
 GRASS_SKINS = ('earth', 'rock')
 
-# The numbers measured on Tommaso's reference (one pixel of its art is one of ours), see the sheet
-# 2026-12-23_c2q-art4-misure-riferimento-morbido: the face is the whole row under the level,
+# The numbers measured on the reference sheet (one pixel of its art is one of ours): the face is
+# the whole row under the level,
 # the grass hanging 3 to 8 pixels over its top in clumps 2 to 4 wide, about 10 pixels of stone
 # under it; a side and a north edge are a band of the grass's clumps (5 to 8 long, 3 or 4 deep
 # here, so an edge still reads on a meadow, where the reference's stand over water), a side with
