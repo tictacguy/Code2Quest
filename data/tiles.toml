@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
@@ -2307,6 +2317,16 @@ shadow = false
 glow = 28
 
 [[tile]]
+id = "lh_hearth_out"
+sprite = "lh_hearth_out"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "wardrobe"
 sprite = "wardrobe"
 walk = false
@@ -2390,6 +2410,16 @@ encounter = 0
 glyph = "="
 color = "oak"
 layer = "object"
+
+[[tile]]
+id = "covered_body"
+sprite = "covered_body"
+walk = false
+encounter = 0
+glyph = "~"
+color = "slate-2"
+layer = "object"
+shadow = false
 
 # Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
 # the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
@@ -2678,6 +2708,16 @@ shadow = false
 [[tile]]
 id = "grave_gramps"
 sprite = "grave_gramps"
+walk = false
+encounter = 0
+glyph = "+"
+color = "stone-4"
+layer = "object"
+
+# The same grave once the striped shell from the beach has been left there.
+[[tile]]
+id = "grave_gramps_shell"
+sprite = "grave_gramps_shell"
 walk = false
 encounter = 0
 glyph = "+"

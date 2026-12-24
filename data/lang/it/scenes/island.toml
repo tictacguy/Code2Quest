@@ -19,6 +19,12 @@ id = "crockery"
 say = [["Le tazze sono tutte rotte."]]
 
 [[scene]]
+id = "covered_body"
+
+[scene.nodes.a]
+say = [["Non sollevo la coperta."]]
+
+[[scene]]
 id = "hearth"
 
 [scene.nodes.out]

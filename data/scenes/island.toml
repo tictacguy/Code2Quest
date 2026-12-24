@@ -30,6 +30,14 @@ start = "a"
 [scene.nodes.a]
 say = [["The cups are all broken."]]
 
+# The three on the kitchen floor, once the hero has covered them.
+[[scene]]
+id = "covered_body"
+start = "a"
+
+[scene.nodes.a]
+say = [["I won't lift the blanket."]]
+
 # The hearth, behind the table: read from the table's side towards the fire.
 [[scene]]
 id = "hearth"
