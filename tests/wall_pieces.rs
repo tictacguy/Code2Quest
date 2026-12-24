@@ -193,6 +193,15 @@ fn a_wall_down_the_room_is_seen_from_above_from_end_to_end() {
 }
 
 #[test]
+fn a_wall_of_one_cell_on_its_own_is_drawn_as_it_always_was() {
+    let grid = ["#######", "#.....#", "#..#..#", "#.....#", "#######"];
+    let old = read("town", &WALL_PIECES, &grid);
+    let new = read("interior", &WALL_PIECES, &grid);
+    assert_eq!(new[2].chars().nth(3), old[2].chars().nth(3));
+    assert_eq!(new, ["AcccccB", "[.....]", "[..l..]", "[.....]", "L-----J"]);
+}
+
+#[test]
 fn a_wall_across_the_room_shows_its_front_and_joins_the_others() {
     let grid = [
         "###########",

@@ -1378,8 +1378,8 @@ impl<'a> Painter<'a> {
     }
 
     /// The piece of a wall seen from above at a cell (of `WALL_PIECES`), indoors: the sides
-    /// of a room, the wall at its bottom, what divides it. None where the wall shows its front,
-    /// and inside a wall thicker than one cell.
+    /// of a room, the wall at its bottom, what divides it. None where the wall shows its front
+    /// or stands alone in one cell, and inside a wall thicker than one cell.
     fn wall_piece(&self, tx: i32, ty: i32) -> Option<&'static str> {
         if self.field.kind != MapKind::Interior || self.wall_front(tx, ty) {
             return None;
@@ -1387,7 +1387,7 @@ impl<'a> Painter<'a> {
         let (w, e) = (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty));
         let (open_w, open_e) = (self.open(tx - 1, ty), self.open(tx + 1, ty));
         if self.open(tx, ty + 1) {
-            return Some("v_end");
+            return self.wallish(tx, ty - 1).then_some("v_end");
         }
         match (self.wall_front(tx - 1, ty), self.wall_front(tx + 1, ty)) {
             (true, true) => return Some("tee"),
