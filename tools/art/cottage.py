@@ -2,7 +2,7 @@
 (docs/ART_GUIDE.md, homes.py draws their group):
 
   shelf_shells_{l,r}          three shelves on the wall, two cells: twenty-one shells, small to large.
-  shelf_dust_{l,r}            the same shelves, twenty-one bare rounds in the dust.
+  shelf_dust_{l,r}            the same shelves, twenty-one clean rounds in pale dust.
   shelf_shell_one_{l,r}       the same shelves, clean, one shell.
   wall_notches_two            two rows of notches on the plaster, the heights of two children.
   wall_notches_gone           one row, and beside it a paler patch where the other was.
@@ -12,10 +12,12 @@
   bed_mira{_head,}            a violet one, perfectly made.
   table_family_{n,s}          the long table, three plates (one chipped) and three cups;
                               table_two_plates_{n,s}, table_three_plates_{n,s}.
-  bucket_sand                 a bucket standing in wet sand; sand_wet_{nw,es,ew}, its trail over the
-                              boards, sand_wet_ew_rug and sand_wet_es_rug over the carpet, to the door.
+  bucket_sand                 a bucket standing in wet sand; sand_trail_{1..6}, what
+                              spilt from it on the way to the door, the last two over the carpet.
 
 The shelves and notches are 16x24 overlays on the wall's low row. Standard library only."""
+import random
+
 import topdown
 from common import grid, sprite_text
 from furnish import table_long
@@ -40,12 +42,13 @@ def shelf(state):
         rect(g, 2, y + h - 1, 29, y + h - 1, 'n')                   # the plank, lit
         floor = y + h - 2
         if state == 'dust':
-            rect(g, 2, floor - 1, 29, floor, '3')
-            rect(g, 2, floor - 2, 29, floor - 2, '2')
+            rect(g, 2, y - 1, 29, floor, '4')                       # a coat of pale dust, in shade at the back
+            rect(g, 2, y - 1, 29, y - 1, '3')
         for i, x in enumerate(SLOTS):
             if state == 'dust':
-                w = 2 if s == 0 else 3
-                rect(g, x, floor - 1, x + w - 1, floor, 'K')
+                # a clean round of wood in it, one nearer, one farther
+                clean = ['zUz', 'UUU', 'zUz'] if s == 0 else ['.UU.', 'UUUU', 'UUUU', '.UU.']
+                rows_at(g, x, y - 1 + (h - len(clean)) * (i % 2), clean)
             elif state == 'full' or (s, i) == (0, 0):
                 a, b = (('W', 'O'), ('O', 'o'), ('5', 'v'))[(i + s) % 3]
                 shell = (['.a.', 'aab'], ['.a.', 'aab', 'aab'], ['.aa', 'aab', 'aab', '.b.'])[s]
@@ -125,23 +128,43 @@ def bucket_sand():
     for y in (7, 11):
         rect(g, 4, y, 11, y, '4'); rect(g, 10, y, 11, y, '3')
     g = ink(g)
-    rows_at(g, 1, 13, ['.yy........yy.', 'yyyyyyyyyyyyyy', '..yyyyyyyyyy..'])
-    for x, y in ((3, 14), (7, 15), (11, 14), (9, 14)):
-        put(g, x, y, 'U')
+    rows_at(g, 0, 12, ['..X..........X..', '.zzX........Xz..', 'XzzzzXzzzzzzzzX.', '..XzzzzXzzzXz...'])
     return g
 
 
-def sand(sides):
-    """A strip of wet sand on the floor, 16x16, from the cell's middle to each of `sides`."""
-    g = grid(16, 16)
-    rag = (0, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0)
-    for y in range(16):
-        for x in range(16):
-            v, h = 5 + rag[y] <= x <= 10 - rag[15 - y], 5 + rag[x] <= y <= 10 - rag[15 - x]
-            if (v and ('n' in sides and y <= 10 or 's' in sides and y >= 5)
-                    or h and ('w' in sides and x <= 10 or 'e' in sides and x >= 5)):
-                g[y][x] = 'U' if (x * 5 + y * 3) % 11 == 0 else 'y' if (x + 2 * y) % 7 else 'Y'
-    return g
+TRAIL = ((8, 4), (7, 4), (7, 5), (6, 5), (5, 5), (4, 5))            # the cells it crosses, from the bucket to the door
+PATH = ((136, 65), (133, 73), (124, 79), (115, 85), (103, 89), (90, 87), (78, 88), (71, 93))
+
+
+def trail():
+    """Wet sand spilt on the way to the door, one 16x16 grid for each of TRAIL: loose patches,
+    close together by the bucket and sparse by the door, the floor showing between them."""
+    rng = random.Random(9)
+    room = {}
+    ends = list(zip(PATH, PATH[1:]))
+    steps = [(ax + (bx - ax) * k / 8, ay + (by - ay) * k / 8) for (ax, ay), (bx, by) in ends for k in range(8)]
+    inside = lambda x, y: (x // 16, y // 16) in TRAIL
+    for n, (cx, cy) in enumerate(steps):
+        far = n / len(steps)
+        if rng.random() < 0.55 * far:
+            continue
+        spread, r = 2.5 + far, 3.4 - 1.7 * far
+        x0, y0 = cx + rng.uniform(-spread, spread), cy + rng.uniform(-spread, spread)
+        rx, ry = r * rng.uniform(0.7, 1.3), r * rng.uniform(0.5, 0.85)
+        blob = {(x, y): ((x - x0) / rx) ** 2 + ((y - y0) / ry) ** 2
+                for x in range(int(x0 - 6), int(x0 + 7)) for y in range(int(y0 - 6), int(y0 + 7))}
+        blob = {at: d for at, d in blob.items() if d <= 1}
+        if all(inside(*at) for at in blob):
+            for at, d in blob.items():
+                if d < 0.55:
+                    room[at] = 'z'
+                elif rng.random() < 0.8:
+                    room.setdefault(at, 'X')
+        for _ in range(2):                                          # loose grains round it
+            at = (round(x0 + rng.uniform(-6, 6)), round(y0 + rng.uniform(-4, 4)))
+            if inside(*at):
+                room.setdefault(at, rng.choice('zX'))
+    return [[[room.get((cx * 16 + x, cy * 16 + y), '.') for x in range(16)] for y in range(16)] for cx, cy in TRAIL]
 
 
 def sprites():
@@ -170,6 +193,6 @@ def sprites():
         one(name + '_n', g[:16], f'A long table, {what}: the north half.')
         one(name + '_s', g[16:], f'A long table, {what}: the south half.')
     one('bucket_sand', bucket_sand(), 'A bucket standing in wet sand.')
-    for sides in ('nw', 'es', 'ew'):
-        one('sand_wet_' + sides, sand(sides), 'A strip of wet sand on the floor, open to: ' + ' '.join(sides) + '.')
+    for i, g in enumerate(trail(), 1):
+        one(f'sand_trail_{i}', g, f'Wet sand spilt on the floor, {i} of 6 from the bucket to the door.')
     return out

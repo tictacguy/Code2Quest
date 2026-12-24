@@ -10005,8 +10005,8 @@ color = "tan"
 layer = "object"
 
 [[tile]]
-id = "sand_wet_nw"
-sprite = "sand_wet_nw"
+id = "sand_trail_1"
+sprite = "sand_trail_1"
 walk = true
 encounter = 0.0
 glyph = "."
@@ -10016,8 +10016,8 @@ ground = "floor_wood"
 shadow = false
 
 [[tile]]
-id = "sand_wet_es"
-sprite = "sand_wet_es"
+id = "sand_trail_2"
+sprite = "sand_trail_2"
 walk = true
 encounter = 0.0
 glyph = "."
@@ -10027,8 +10027,8 @@ ground = "floor_wood"
 shadow = false
 
 [[tile]]
-id = "sand_wet_ew"
-sprite = "sand_wet_ew"
+id = "sand_trail_3"
+sprite = "sand_trail_3"
 walk = true
 encounter = 0.0
 glyph = "."
@@ -10038,8 +10038,19 @@ ground = "floor_wood"
 shadow = false
 
 [[tile]]
-id = "sand_wet_ew_rug"
-sprite = "sand_wet_ew"
+id = "sand_trail_4"
+sprite = "sand_trail_4"
+walk = true
+encounter = 0.0
+glyph = "."
+color = "bronze"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_trail_5"
+sprite = "sand_trail_5"
 walk = true
 encounter = 0.0
 glyph = "."
@@ -10049,8 +10060,8 @@ ground = "carpet_se"
 shadow = false
 
 [[tile]]
-id = "sand_wet_es_rug"
-sprite = "sand_wet_es"
+id = "sand_trail_6"
+sprite = "sand_trail_6"
 walk = true
 encounter = 0.0
 glyph = "."

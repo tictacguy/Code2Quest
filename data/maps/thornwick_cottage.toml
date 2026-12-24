@@ -98,32 +98,32 @@ when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [8, 4]
-tile = "sand_wet_nw"
+tile = "sand_trail_1"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [7, 4]
-tile = "sand_wet_es"
+tile = "sand_trail_2"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [7, 5]
-tile = "sand_wet_nw"
+tile = "sand_trail_3"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [6, 5]
-tile = "sand_wet_ew"
+tile = "sand_trail_4"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [5, 5]
-tile = "sand_wet_ew_rug"
+tile = "sand_trail_5"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 [[patches]]
 at = [4, 5]
-tile = "sand_wet_es_rug"
+tile = "sand_trail_6"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
 # Day 3: three plates, Nilo's notches, one shell, crumbs in his bed, and Mira's is a wardrobe.
