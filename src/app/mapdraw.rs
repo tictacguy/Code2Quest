@@ -97,9 +97,9 @@ const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
 /// Water a party walks through (a flooded square, `water` and `walk` both) has a lighter
 /// foam: the solid foam alone, no dither past it, and none at all
 /// where the noise along the shore, on a lattice of `WADE.0` pixels and in bands of
-/// `WADE.1`, is below `WADE.2`: about one stretch in four, still from frame to frame, so
+/// `WADE.1`, is below `WADE.2`: about half the shore, still from frame to frame, so
 /// a small pool is not ringed by an unbroken line.
-const WADE: (i32, i32, f32) = (6, 12, -0.4);
+const WADE: (i32, i32, f32) = (6, 12, -0.1);
 /// A ground with a bank (`TileDef::bank`) does not spill: it stops `BANK_IN` pixels inside
 /// the edge of its cells, and the stones of the bank have their middles from `BANK.0` to
 /// `BANK.1` pixels from that edge (negative inside): the row of blocks of `STONE` pixels
