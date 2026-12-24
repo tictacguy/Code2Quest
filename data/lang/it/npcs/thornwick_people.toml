@@ -41,6 +41,24 @@ say = [["Chi abita nella casa stretta, su in alto?"]]
 [npc.nodes.empty_house_b]
 say = [["Lì? Nessuno. È sempre stata vuota."]]
 
+[npc.nodes.sparito_1]
+say = [["Buongiorno! Anche stanotte, niente di niente."]]
+
+[npc.nodes.sparito_2]
+say = [["Hai visto Nilo?"]]
+
+[npc.nodes.sparito_2_goat]
+say = [["È una capra?"]]
+
+[npc.nodes.dopo_1]
+say = [["Benvenuta a Thornwick, forestiera!"]]
+
+[npc.nodes.dopo_1_mira]
+say = [["Dozzo, sei ubriaco?"]]
+
+[npc.nodes.dopo_1_famous]
+say = [["Sa il mio nome! Sono famoso!"]]
+
 [[npc]]
 id = "nilo"
 name = "Nilo"
@@ -121,6 +139,61 @@ say = [["Erano grandi?! No, non dirmelo! Domani! Hai promesso!"]]
 [npc.nodes.sera_2]
 say = [["Allora a domani!"]]
 
+[npc.nodes.nilo_after]
+say = [["Nilo!"]]
+
+[npc.nodes.after_hug]
+say = [["Lo abbraccia. Lui resta fermo, con le braccia lungo i fianchi."]]
+
+[npc.nodes.after_who]
+say = [["E lei chi è?"]]
+
+[npc.nodes.after_hero]
+say = [["Nilo, lei è..."]]
+
+[npc.nodes.after_nobody]
+say = [["Nessuno. Scusa. Ti ho scambiato per un altro."]]
+
+[npc.nodes.after_sad]
+say = [["Fa niente. Sei triste?"]]
+
+[npc.nodes.after_sleepy]
+say = [["Ho sonno."]]
+
+[npc.nodes.after_eat]
+say = [["Io quando sono triste mangio. Ma in casa non cucina bene nessuno."]]
+
+[npc.nodes.after_garlic]
+say = [["Si impara. Il segreto è non bruciare l'aglio."]]
+
+[npc.nodes.after_whistle]
+say = [["Tieni. Ne stavo facendo un altro, non è finito. Se ti perdi, soffia e vengo a prenderti."]]
+
+[npc.nodes.after_friends]
+say = [["Adesso siamo amici. È una regola."]]
+
+[npc.nodes.after_wolves]
+say = [["E i lupi?! Quanti erano?"]]
+choices = [
+  { text = "Dodici." },
+  { text = "Tre." },
+]
+
+[npc.nodes.after_twelve]
+say = [["LO SAPEVO!"]]
+
+[npc.nodes.after_three]
+say = [["...Diciamo dodici."]]
+
+[npc.nodes.after_road]
+say = [["Quello stronzo di pietra si è portato via qualcosa di mio. Tu cerchi una luce verde, io cerco lui. Facciamo la strada insieme."]]
+
+[npc.nodes.after_east]
+say = [["Il mare è tornato al suo posto. Andiamo a vedere la strada a est."]]
+
+[npc.nodes.dopo_2]
+say = [["Dodici lupi! Lo dico a tutti!"]]
+
 [[npc]]
 id = "mira"
 name = "Mira"
@@ -146,6 +219,18 @@ say = [["Non aveva mai regalato un fischietto a nessuno. Trattalo bene."]]
 [npc.nodes.prima_2_fish]
 say = [["Mio fratello dice che le conchiglie parlano. Ho smesso di credergli dopo il pesce con il cappello."]]
 
+[npc.nodes.sparito_1]
+say = [["Tu sei quello dei lupi."]]
+
+[npc.nodes.sparito_1_hero]
+say = [["Dov'è tuo fratello?"]]
+
+[npc.nodes.sparito_1_none]
+say = [["Non ho fratelli. Ho una madre, un coltello e poca pazienza."]]
+
+[npc.nodes.sparito_2]
+say = [["Ho una madre, un coltello e poca pazienza."]]
+
 [[npc]]
 id = "ommelda"
 name = "Ommelda"
@@ -167,6 +252,39 @@ say = [["Se in piazza un bambino ti salta addosso, è mio. Mi scuso in anticipo.
 
 [npc.nodes.prima_2]
 say = [["Nilo parla nel sonno. Dice che il mare lo chiama per nome. I bambini..."]]
+
+[npc.nodes.sparito_1]
+say = [["Un ospite! Siediti, dove mangiano in due mangiano in tre."]]
+
+[npc.nodes.sparito_1_hero]
+say = [["Dov'è Nilo?"]]
+
+[npc.nodes.sparito_1_who]
+say = [["Chi, caro?"]]
+
+[npc.nodes.sparito_2]
+say = [["Sei pallido. Hai dormito da Burpina? Il suo brodo fa vedere cose che non ci sono."]]
+
+[npc.nodes.sparito_mira]
+say = [["Esci, Mira? Copriti.", "Ho cucinato troppo. Non so perché cucino sempre troppo."]]
+
+[npc.nodes.dopo_1]
+say = [["Oh, ospiti! Sedetevi, Nilo arriva subito. Dove mangiano in due..."]]
+
+[npc.nodes.dopo_1_table]
+say = [["Guarda il tavolo. Ha apparecchiato per tre."]]
+
+[npc.nodes.dopo_1_silly]
+say = [["...Che sbadata. Ne metto sempre uno in più."]]
+
+[npc.nodes.dopo_1_mum]
+say = [["Mamma."]]
+
+[npc.nodes.dopo_1_sweet]
+say = [["Che carina. Anche mia figlia mi chiamerebbe così, se ne avessi una."]]
+
+[npc.nodes.dopo_2]
+say = [["Ne metto sempre uno in più."]]
 
 [[npc]]
 id = "grumbolt"
@@ -202,6 +320,55 @@ say = [["Quali barche?"]]
 [npc.nodes.sera_1]
 say = [["Senti? Le onde sono sempre più lontane. È la Secca: una volta al mese il mare si ritira, non si sa perché. Domattina è pieno di vongole. Fosse sempre così."]]
 
+[npc.nodes.grotta]
+say = [["Sto cercando una grotta. Con l'acqua che gocciola."]]
+
+[npc.nodes.grotta_coast]
+say = [["Giù alla costa, in mezzo agli scogli. Si scopre solo con la Secca. Ci crescono cozze grosse così, ma io non ci vado: mi si blocca la schiena."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.sparito_1]
+say = [["Conosci un bambino che si chiama Nilo?"]]
+
+[npc.nodes.sparito_1_face]
+say = [["No. Ma ti credo. Alla mia età si riconosce la faccia di chi ha perso qualcuno."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.sparito_2]
+say = [["Quando mi perdevo in mare, fischiavo come un coglione. Qualcuno rispondeva sempre."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Allora, le cozze?"]]
+
+[npc.nodes.dopo_1_hero]
+say = [["Niente cozze."]]
+
+[npc.nodes.dopo_1_why]
+say = [["E allora che cazzo ci sei andato a fare?"]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.shell_home]
+say = [["Tsk. Una conchiglia."]]
+
+[npc.nodes.shell_home_cup]
+say = [["La posa accanto alla seconda tazza."]]
+
+[npc.nodes.charm]
+say = [["Non so perché te lo do. So che te lo devo."]]
+
 [[npc]]
 id = "twinda"
 name = "Twinda"
@@ -224,6 +391,49 @@ say = [["Ecco. Per l'aria buona."]]
 [npc.nodes.prima_2]
 say = [["Certe notti mi sveglio convinta di aver sentito piangere. È il vento."]]
 
+[npc.nodes.sparito_1]
+say = [["Hai visto un bambino?"]]
+
+[npc.nodes.sparito_1_none]
+say = [["Un bambino? Qui non ci sono bambini."]]
+
+[npc.nodes.sparito_1_basket]
+say = [["Guarda la cesta."]]
+
+[npc.nodes.sparito_1_odd]
+say = [["Che strano. Non ci avevo mai fatto caso."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Stanotte ho dormito. Per la prima volta."]]
+
+[npc.nodes.dopo_1_wind]
+say = [["Stanotte il vento piangeva più forte."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1_soft]
+say = [["Parla piano."]]
+
+[npc.nodes.shell_home]
+say = [["È tiepida."]]
+
+[npc.nodes.shell_home_basket]
+say = [["La mette nella cesta, sopra la legna, e la fa dondolare."]]
+
+[npc.nodes.shell_home_late]
+say = [["È tiepida."]]
+
+[npc.nodes.shell_home_late_basket]
+say = [["La mette nella cesta, sopra la legna, e la fa dondolare."]]
+
 [[npc]]
 id = "twondo"
 name = "Twondo"
@@ -245,6 +455,9 @@ say = [["Ecco. Per l'aria buona."]]
 
 [npc.nodes.prima_2]
 say = [["Twinda dice che di notte sente piangere. È il vento. Oppure sono io, ma non dirlo in giro."]]
+
+[npc.nodes.dopo_1]
+say = [["Se di notte senti piangere, è il vento. Oppure sono io, ma non dirlo in giro."]]
 
 [[npc]]
 id = "burpina"
@@ -280,9 +493,29 @@ say = [["Il letto è pronto, ma c'è un moccioso in piazza che vuole sapere tutt
 
 [npc.nodes.sera_letto_free]
 say = [["Ecco l'uomo dei lupi! Letto pronto, lenzuola pulite, e guai a te se paghi: chi caccia i lupi qui dorme gratis. E domattina zuppa di vongole: stanotte c'è la Secca, il mare si ritira."]]
+choices = [
+  { text = "Vai a dormire" },
+  { text = "Non ancora" },
+]
 
 [npc.nodes.sera_letto_paid]
 say = [["Ecco l'uomo dei lupi! Letto pronto, lenzuola pulite, e guai a te se paghi: ha già pagato Aldren. E domattina zuppa di vongole: stanotte c'è la Secca, il mare si ritira."]]
+choices = [
+  { text = "Vai a dormire" },
+  { text = "Non ancora" },
+]
+
+[npc.nodes.sparito_1]
+say = [["Dormito bene? Mangia, che hai la faccia da funerale."]]
+
+[npc.nodes.sparito_2]
+say = [["Hai visto Nilo?"]]
+
+[npc.nodes.sparito_2_mice]
+say = [["Nilo? Mai sentito. E qui conosco tutti, anche i topi."]]
+
+[npc.nodes.dopo_1]
+say = [["Una stanza anche per la tua amica? Che bel viso. Mi ricorda qualcuno."]]
 
 [[npc]]
 id = "skrimpa"
@@ -372,6 +605,69 @@ choices = [
   { text = "Arrivederci." },
 ]
 
+[npc.nodes.sparito_1]
+say = [["Cerco un bambino. Otto anni, parla sempre."]]
+
+[npc.nodes.sparito_1_broken]
+say = [["Me lo ricorderei. Mi avrebbe rotto qualcosa. Le palle, come minimo."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Cliente nuova? Guarda, tocca, compra."]]
+
+[npc.nodes.dopo_1_mira]
+say = [["In quest'ordine."]]
+
+[npc.nodes.dopo_1_like]
+say = [["...Mi piaci."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.ricompra_one]
+say = [["La conchiglia? È ancora qui. Trenta monete. Gli affari sono affari."]]
+choices = [
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Non ho abbastanza." },
+  { text = "Fammi vedere la merce" },
+]
+
+[npc.nodes.ricompra_many]
+say = [["Le conchiglie? Sono ancora qui. Trenta l'una. Gli affari sono affari."]]
+choices = [
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Ricompra" },
+  { text = "Non ho abbastanza." },
+  { text = "Fammi vedere la merce" },
+]
+
+[npc.nodes.bought_one]
+say = [["Che faccia. Neanche fosse tua parente."]]
+
+[npc.nodes.bought_many]
+say = [["Che faccia. Neanche fossero parenti tuoi."]]
+
+[npc.nodes.poor_one]
+say = [["Nessuno la vuole, comunque. Di notte fa rumore."]]
+
+[npc.nodes.poor_many]
+say = [["Nessuno le vuole, comunque. Di notte fanno rumore."]]
+
 [[npc]]
 id = "grunk"
 name = "Grunk"
@@ -397,6 +693,28 @@ choices = [
 
 [npc.nodes.no_sacchetto]
 say = [["Monete? No? Skrimpa."]]
+
+[npc.nodes.sparito_1]
+say = [["Hai visto Nilo?"]]
+
+[npc.nodes.sparito_1_no]
+say = [["No.", "Mi dispiace."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Guarda il coltello di Mira."]]
+
+[npc.nodes.dopo_1_mine]
+say = [["Quello l'ho fatto io.", "Per chi?"]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
 
 [[npc]]
 id = "bucklara"
@@ -429,6 +747,25 @@ choices = [
 
 [npc.nodes.no_sacchetto]
 say = [["E i soldi dove li tieni, nelle mutande? Vai da Skrimpa e fatti dare un sacchetto."]]
+
+[npc.nodes.sparito_1]
+say = [["Cerco Nilo, un bambino."]]
+
+[npc.nodes.sparito_1_sizes]
+say = [["Non lo conosco. E io le taglie dei bambini le ricordo tutte."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Quella giacca è cucita da me. Non mi ricordo di avertela venduta."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
 
 [[npc]]
 id = "aldren"
@@ -515,6 +852,47 @@ say = [["Ecco la paga... e dove la metti, in mano? Passa da Skrimpa a farti dare
 [npc.nodes.sera_2]
 say = [["È curioso. Quando hai bussato stavo per dire \"è aperto, tesoro\". Poi ho visto la tua faccia, e per fortuna non l'ho detto."]]
 
+[npc.nodes.sparito_1]
+say = [["Hai visto Nilo?"]]
+
+[npc.nodes.sparito_1_nobody]
+say = [["Nilo... No. Nessuno con quel nome."]]
+
+[npc.nodes.sparito_1_chest]
+say = [["Si tocca il petto."]]
+
+[npc.nodes.sparito_1_breath]
+say = [["Scusa. Per un attimo mi è mancato il fiato."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Se un giorno volessi tornare, questa casa è grande."]]
+
+[npc.nodes.dopo_1_look]
+say = [["Guarda Mira."]]
+
+[npc.nodes.dopo_1_both]
+say = [["Tutti e due."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.shells_home]
+say = [["Sento il mare."]]
+
+[npc.nodes.shells_home_tear]
+say = [["Gli scende una lacrima."]]
+
+[npc.nodes.shells_home_one]
+say = [["Che sciocco. Posso tenerla?"]]
+
+[npc.nodes.shells_home_many]
+say = [["Che sciocco. Posso tenerle?"]]
+
 [[npc]]
 id = "scribbolo"
 name = "Scribbolo"
@@ -533,6 +911,33 @@ say = [["Qui tengo il registro di tutti gli abitanti. Guarda quante righe vuote!
 
 [npc.nodes.prima_3]
 say = [["La statua in piazza? Ho cercato in tutti i libri che ho, e non ne parla nessuno. Era qui prima della città, questo è sicuro."]]
+
+[npc.nodes.sparito_1]
+say = [["Cerco Nilo, un bambino."]]
+
+[npc.nodes.sparito_1_check]
+say = [["Nilo, hai detto? Controllo nel registro."]]
+
+[npc.nodes.sparito_1_leaf]
+say = [["Sfoglia."]]
+
+[npc.nodes.sparito_1_damp]
+say = [["No, non c'è nessun Nilo. Però questa riga è ancora umida."]]
+
+[npc.nodes.dopo_1]
+say = [["Benvenuta. Ti segno tra i visitatori."]]
+
+[npc.nodes.dopo_1_write]
+say = [["Scrive."]]
+
+[npc.nodes.dopo_1_done]
+say = [["Ecco fatto: Mira."]]
+
+[npc.nodes.dopo_1_mira]
+say = [["Io non ti ho detto come mi chiamo."]]
+
+[npc.nodes.dopo_1_odd]
+say = [["...No? Che strano."]]
 
 [[npc]]
 id = "choppina"
@@ -596,6 +1001,23 @@ say = [["Fai bene. A me darebbe fastidio mentre lavoro."]]
 [npc.nodes.anello_off]
 say = [["Ci mette un po' a sfilarselo."]]
 
+[npc.nodes.sparito_1]
+say = [["Hai visto un bambino?"]]
+
+[npc.nodes.sparito_1_wood]
+say = [["Un bambino? No, mai visto. Però qualcuno mi frega sempre i pezzetti di legno buoni da intagliare. Se lo becco, gli insegno a farlo come si deve."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.dopo_1]
+say = [["Se ti metti in viaggio, portati un'accetta. Gli uomini vanno e vengono, l'accetta resta."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
 [[npc]]
 id = "haybetta"
 name = "Haybetta"
@@ -611,3 +1033,53 @@ say = [["È un campo da dieci persone e lo mieto tutto da sola. Ogni estate mi c
 
 [npc.nodes.prima_3]
 say = [["Il grano dovrei portarlo al mulino, ma è fermo. Per farlo girare ci vorrebbe un mugnaio, e noi non ne abbiamo mai avuto uno."]]
+
+[npc.nodes.sparito_1]
+say = [["È passato di qui un bambino?"]]
+
+[npc.nodes.sparito_1_hare]
+say = [["Un bambino in mezzo al grano? No. Però stamattina ho trovato un sentierino tra le spighe, largo così. Sarà stata una lepre."]]
+
+[npc.nodes.dopo_1]
+say = [["Tu hai le braccia buone. Se cerchi lavoro, qui il grano non manca."]]
+
+[[npc]]
+id = "waddlo"
+name = "Waddlo Drybottom"
+species = "Umano"
+occupation = "Carrettiere fermo alla Drownway"
+knows = ["La sua mula si chiama Contessa Zoccola.", "Aspetta da due anni e mezzo che la Drownway cali."]
+
+[npc.nodes.waddlo_1]
+say = [["Tranquillo, adesso cala."]]
+
+[npc.nodes.waddlo_1_hero]
+say = [["Da quanto aspetti?"]]
+
+[npc.nodes.waddlo_1_feel]
+say = [["Due anni e mezzo. Ma oggi me lo sento."]]
+
+[npc.nodes.waddlo_secca]
+say = [["Stanotte il mare si è ritirato dappertutto. Qui è salito."]]
+
+[npc.nodes.waddlo_2]
+say = [["Io a nuoto ci andrei. È la Contessa che non vuole bagnarsi il culo."]]
+
+[npc.nodes.see_nilo]
+say = [["Dove vai? Voglio vedere Nilo."]]
+
+[npc.nodes.waddlo_after]
+say = [["Visto? Bastava aspettare."]]
+
+[npc.nodes.after_hero]
+say = [["E perché non parti?"]]
+
+[npc.nodes.after_asleep]
+say = [["Adesso la Contessa dorme.", "E tu di dove sei, ragazza?"]]
+
+[npc.nodes.after_mira]
+say = [["Di nessun posto."]]
+
+[npc.nodes.after_traffic]
+say = [["Bel posto. Poco traffico."]]
+

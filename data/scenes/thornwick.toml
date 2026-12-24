@@ -1,0 +1,1464 @@
+# Chapter 1, from the coast to the Drownway (storia_completa.md, 8.7-8.17). Object texts are the
+# hero's thoughts and have no name over them; the voice in the shells has none either.
+# Phases: day 1 !flag:night_passed; day 2 flag:night_passed, !flag:keeper_down; day 3 flag:keeper_down.
+# A visit to an object sets seen_<scene>_N at its end; the last text repeats.
+
+# --- The coast (8.7) ---------------------------------------------------------------------------
+
+# The boat: the first text only on day 1.
+[[scene]]
+id = "coast_boat"
+talk = [
+  { when = ["!flag:night_passed", "!flag:seen_coast_boat_1"], node = "first" },
+  { when = ["any:flag:night_passed|flag:seen_coast_boat_1"], node = "again" },
+]
+
+[scene.nodes.first]
+say = [["I've only just arrived. I have to stop letting fear get the better of me and stop thinking about going back."]]
+do = ["set:seen_coast_boat_1"]
+
+[scene.nodes.again]
+say = [["If I went back, I'd find nothing but silence."]]
+
+# The big wreck.
+[[scene]]
+id = "coast_wreck"
+talk = [
+  { when = ["!flag:seen_coast_wreck_1"], node = "first" },
+  { when = ["flag:seen_coast_wreck_1"], node = "again" },
+]
+
+[scene.nodes.first]
+say = [["These remains look very old. Who knows how long they've been here."]]
+do = ["set:seen_coast_wreck_1"]
+
+[scene.nodes.again]
+say = [["The wood crumbles as soon as I touch it."]]
+
+# The seven glints on the coast: the first shell picked up, whichever it is, has its own line.
+[[scene]]
+id = "shell_pick_1"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_1:1", "set:shell_1_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_1:1", "set:shell_1_taken"]
+
+[[scene]]
+id = "shell_pick_2"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_2:1", "set:shell_2_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_2:1", "set:shell_2_taken"]
+
+[[scene]]
+id = "shell_pick_3"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_3:1", "set:shell_3_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_3:1", "set:shell_3_taken"]
+
+[[scene]]
+id = "shell_pick_4"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_4:1", "set:shell_4_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_4:1", "set:shell_4_taken"]
+
+[[scene]]
+id = "shell_pick_5"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_5:1", "set:shell_5_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_5:1", "set:shell_5_taken"]
+
+[[scene]]
+id = "shell_pick_6"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_6:1", "set:shell_6_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_6:1", "set:shell_6_taken"]
+
+[[scene]]
+id = "shell_pick_7"
+talk = [
+  { when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "first" },
+  { when = ["any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"], node = "next" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["A shell. It's smooth, cold... But it's not like the ones on the island."]]
+do = ["give:shell_7:1", "set:shell_7_taken"]
+
+[scene.nodes.next]
+speaker = "hero"
+say = [["Another one. No two are alike."]]
+do = ["give:shell_7:1", "set:shell_7_taken"]
+
+# Using a shell (E2): the sea on day 1, from the night on the voice of whoever it was (8.12).
+[[scene]]
+id = "listen_shell_1"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_1_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_1_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_1_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"Aldren, come to the table. It's getting cold.\""]]
+
+[[scene]]
+id = "listen_shell_2"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_2_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_2_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_2_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"Count to a hundred!\""]]
+
+[[scene]]
+id = "listen_shell_3"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_3_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_3_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_3_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"That's not fair, you looked!\""]]
+
+[[scene]]
+id = "listen_shell_4"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_4_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_4_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_4_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"Dad, can you see me?\""]]
+
+[[scene]]
+id = "listen_shell_5"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_5_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_5_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_5_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["A breath. Then a laugh, a tiny one."]]
+
+[[scene]]
+id = "listen_shell_6"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_6_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_6_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_6_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"Row, old man. What, tired already?\""]]
+
+[[scene]]
+id = "listen_shell_7"
+talk = [
+  { when = ["flag:night_passed"], node = "voice" },
+  { when = ["!flag:seen_listen_shell_7_1"], node = "first" },
+  { when = ["flag:seen_listen_shell_7_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["I hold it to my ear. I can hear the sea."]]
+do = ["set:seen_listen_shell_7_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["I can hear the sea. Or maybe... a breath."]]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"Is anyone there? ...Is anyone there?\""]]
+
+# The buried bottle, once.
+[[scene]]
+id = "coast_bottle"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["There's something under the sand."]]
+do = ["give:bottle_message:1", "set:bottle_found"]
+go = "b"
+
+[scene.nodes.b]
+speaker = "hero"
+say = [["I can't make out a single letter. And yet somebody wanted to be read."]]
+
+# Leaving the coast the first time.
+[[scene]]
+id = "coast_leave"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["Grandma used to say nobody survives out there."]]
+
+# --- The mill wolves (8.8) ---------------------------------------------------------------------
+
+# Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done.
+[[scene]]
+id = "mill_wolves"
+start = "fight"
+
+[scene.nodes.fight]
+do = ["battle:howlgrima,wolfetti,wolfetti|wolves_done"]
+go = "after_met"
+
+[scene.nodes.after_met]
+when = ["flag:aldren_prima_1"]
+speaker = "hero"
+say = [["They didn't want to get into the town. They wanted to get away from the sea."]]
+go = "after_new"
+
+[scene.nodes.after_new]
+when = ["!flag:aldren_prima_1"]
+speaker = "hero"
+say = [["They weren't hunting. They wanted to get away from the sea."]]
+go = "dusk"
+
+[scene.nodes.dusk]
+do = ["wait:dusk"]
+
+# --- The night (8.9) ---------------------------------------------------------------------------
+
+# From Burpina's "Go to sleep". The same frame as the night on the island.
+[[scene]]
+id = "thornwick_night"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+frame = "st8_night"
+say = [["The sea stops making any sound."]]
+go = "b"
+
+# E10: quiet = true (no message from heal). The hero wakes beside his bed upstairs.
+[scene.nodes.b]
+do = ["heal", "set:night_passed", "wake:8", "respawn:coast:15:33", "warp:inn_upstairs:3:3"]
+go = "c"
+
+[scene.nodes.c]
+speaker = "hero"
+say = [["That light...!"]]
+go = "d"
+
+[scene.nodes.d]
+speaker = "hero"
+say = [["No. Not again."]]
+go = "e"
+
+[scene.nodes.e]
+speaker = "hero"
+say = [["Burpina's swearing in the kitchen. She's alive."]]
+
+# --- The whistle (8.10) ------------------------------------------------------------------------
+
+# Once, leaving Ommelda's house on day 2 with asked_home and without Mira.
+[[scene]]
+id = "whistle_hint"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["He said to blow it."]]
+do = ["set:whistle_hint_seen"]
+
+# Using Nilo's whistle (E2). TODO: "in Thornwick" has no condition yet; outside the town it is always "nobody answers".
+[[scene]]
+id = "whistle"
+talk = [
+  { when = ["flag:night_passed", "!flag:keeper_down", "party:mira"], node = "nobody" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:asked_home"], node = "nobody_came" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "flag:asked_home", "!party:mira"], node = "mira_a" },
+  { when = ["flag:keeper_down", "!flag:nilo_met_after"], node = "see_nilo" },
+  { when = ["any:!flag:night_passed|flag:nilo_met_after"], node = "wave" },
+]
+
+[scene.nodes.wave]
+speaker = ""
+say = [["A crooked, tuneless whistle. Nilo waves to me from far off."]]
+
+[scene.nodes.see_nilo]
+speaker = "mira"
+say = [["I want to see Nilo."]]
+
+[scene.nodes.nobody]
+speaker = ""
+say = [["A crooked, tuneless whistle. Nobody answers."]]
+
+[scene.nodes.nobody_came]
+speaker = ""
+say = [["I whistle. Nobody comes. Odd, he promised."]]
+
+# whistle_mira: Mira comes running (only in the dialogue: a scene from an item cannot walk anyone).
+[scene.nodes.mira_a]
+speaker = ""
+say = [["A crooked, tuneless whistle. Nobody turns round."]]
+go = "mira_b"
+
+[scene.nodes.mira_b]
+speaker = "mira"
+say = [["Where did you get that?"]]
+go = "mira_c"
+
+[scene.nodes.mira_c]
+speaker = "hero"
+say = [["He gave it to me."]]
+go = "mira_d"
+
+[scene.nodes.mira_d]
+speaker = "mira"
+say = [["That cut on the edge, only one knife makes it. Mine.", "And I don't lend it to anyone."]]
+go = "mira_e"
+
+[scene.nodes.mira_e]
+speaker = "mira"
+say = [["This morning I cut the bread in three. Mum laughed. I didn't."]]
+choices = [
+  { text = "He was your brother.", go = "mira_f1" },
+  { text = "He said you're boring.", go = "mira_f2" },
+]
+
+[scene.nodes.mira_f1]
+speaker = "mira"
+say = [["Stop it. ...What was he like?"]]
+go = "mira_g"
+
+[scene.nodes.mira_f2]
+speaker = "mira"
+say = [["The little shit. ...And then?"]]
+go = "mira_g"
+
+[scene.nodes.mira_g]
+speaker = "hero"
+say = [["He said you cook well."]]
+go = "mira_sand"
+
+[scene.nodes.mira_sand]
+when = ["!item:shell_nilo", "!item:shell_small"]
+speaker = "mira"
+say = [["There's wet sand in the house. It goes towards the beach. Come on."]]
+go = "mira_listen"
+
+[scene.nodes.mira_listen]
+when = ["any:item:shell_nilo|item:shell_small"]
+speaker = "hero"
+say = [["Listen to this."]]
+go = "mira_join"
+
+[scene.nodes.mira_join]
+do = ["recruit:mira"]
+go = "m_small"
+
+[scene.nodes.m_small]
+when = ["item:shell_small"]
+speaker = ""
+say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
+go = "m_swap"
+
+# E10: quiet = true (the shells change hands without a message).
+[scene.nodes.m_swap]
+when = ["item:shell_small"]
+do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
+go = "m_voice"
+
+[scene.nodes.m_voice]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = ""
+say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
+go = "m_grum"
+
+[scene.nodes.m_grum]
+when = ["item:shell_nilo", "!flag:heard_cave", "any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave. Grumbolt's a fisherman. Maybe he knows where it is."]]
+go = "m_cave"
+
+[scene.nodes.m_cave]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave."]]
+go = "m_sea"
+
+[scene.nodes.m_sea]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = "mira"
+say = [["All I can hear is the sea."]]
+go = "m_tip"
+
+[scene.nodes.m_tip]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "mira"
+say = [["If you're looking for a cave, ask Grumbolt. He knows every rock round here. He's down by the way into town."]]
+go = "m_heard"
+
+[scene.nodes.m_heard]
+when = ["item:shell_nilo"]
+do = ["set:heard_cave"]
+go = "mira_end"
+
+[scene.nodes.mira_end]
+speaker = "mira"
+say = [["I'm not coming because I believe you. I'm coming because I cut that bread in three."]]
+
+# --- Nilo's shell (8.11) ------------------------------------------------------------------------
+
+# A new glint on the coast on day 2. Picked up with Mira along, it all plays at once.
+[[scene]]
+id = "shell_small_found"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["It's still warm."]]
+do = ["give:shell_small:1"]
+go = "s_small"
+
+[scene.nodes.s_small]
+when = ["party:mira"]
+speaker = ""
+say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
+go = "s_swap"
+
+# E10: quiet = true.
+[scene.nodes.s_swap]
+when = ["party:mira"]
+do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
+go = "s_voice"
+
+[scene.nodes.s_voice]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = ""
+say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
+go = "s_grum"
+
+[scene.nodes.s_grum]
+when = ["item:shell_nilo", "!flag:heard_cave", "any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave. Grumbolt's a fisherman. Maybe he knows where it is."]]
+go = "s_cave"
+
+[scene.nodes.s_cave]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave."]]
+go = "s_sea"
+
+[scene.nodes.s_sea]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = "mira"
+say = [["All I can hear is the sea."]]
+go = "s_tip"
+
+[scene.nodes.s_tip]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "mira"
+say = [["If you're looking for a cave, ask Grumbolt. He knows every rock round here. He's down by the way into town."]]
+go = "s_heard"
+
+[scene.nodes.s_heard]
+when = ["item:shell_nilo"]
+do = ["set:heard_cave"]
+
+# Using the small shell (E2). With Mira along the voice goes on to the cave and the hero's line is left out.
+[[scene]]
+id = "listen_small"
+talk = [
+  { when = ["party:mira"], node = "w_small" },
+  { when = ["!party:mira"], node = "voice" },
+]
+
+[scene.nodes.voice]
+speaker = ""
+say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
+go = "sister"
+
+[scene.nodes.sister]
+when = ["!flag:asked_home"]
+speaker = "hero"
+say = [["Nilo...? It's his voice. I have to talk to his sister."]]
+go = "whistle"
+
+[scene.nodes.whistle]
+when = ["flag:asked_home"]
+speaker = "hero"
+say = [["Nilo...? It's his voice. Mira has to hear this. And I've still got the whistle."]]
+go = "swap"
+
+# E10: quiet = true.
+[scene.nodes.swap]
+do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
+
+[scene.nodes.w_small]
+when = ["item:shell_small"]
+speaker = ""
+say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
+go = "w_swap"
+
+# E10: quiet = true (the shells change hands without a message).
+[scene.nodes.w_swap]
+when = ["item:shell_small"]
+do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
+go = "w_voice"
+
+[scene.nodes.w_voice]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = ""
+say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
+go = "w_grum"
+
+[scene.nodes.w_grum]
+when = ["item:shell_nilo", "!flag:heard_cave", "any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave. Grumbolt's a fisherman. Maybe he knows where it is."]]
+go = "w_cave"
+
+[scene.nodes.w_cave]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave."]]
+go = "w_sea"
+
+[scene.nodes.w_sea]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = "mira"
+say = [["All I can hear is the sea."]]
+go = "w_tip"
+
+[scene.nodes.w_tip]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "mira"
+say = [["If you're looking for a cave, ask Grumbolt. He knows every rock round here. He's down by the way into town."]]
+go = "w_heard"
+
+[scene.nodes.w_heard]
+when = ["item:shell_nilo"]
+do = ["set:heard_cave"]
+
+# Using Nilo's shell (E2).
+[[scene]]
+id = "listen_nilo"
+talk = [
+  { when = ["party:mira", "!flag:heard_cave"], node = "w_voice" },
+  { when = ["party:mira", "flag:heard_cave"], node = "cave_only" },
+  { when = ["!party:mira"], node = "small_only" },
+]
+
+[scene.nodes.w_voice]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = ""
+say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
+go = "w_grum"
+
+[scene.nodes.w_grum]
+when = ["item:shell_nilo", "!flag:heard_cave", "any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave. Grumbolt's a fisherman. Maybe he knows where it is."]]
+go = "w_cave"
+
+[scene.nodes.w_cave]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "hero"
+say = [["Dripping... A cave."]]
+go = "w_sea"
+
+[scene.nodes.w_sea]
+when = ["item:shell_nilo", "!flag:heard_cave"]
+speaker = "mira"
+say = [["All I can hear is the sea."]]
+go = "w_tip"
+
+[scene.nodes.w_tip]
+when = ["item:shell_nilo", "!flag:heard_cave", "!any:flag:grumbolt_prima_1|flag:grumbolt_sera_1|flag:grumbolt_sparito_1"]
+speaker = "mira"
+say = [["If you're looking for a cave, ask Grumbolt. He knows every rock round here. He's down by the way into town."]]
+go = "w_heard"
+
+[scene.nodes.w_heard]
+when = ["item:shell_nilo"]
+do = ["set:heard_cave"]
+
+[scene.nodes.cave_only]
+speaker = ""
+say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewing, but it sounds like stones...\""]]
+
+[scene.nodes.small_only]
+speaker = ""
+say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
+
+# --- The other seven shells (8.12) -------------------------------------------------------------
+
+# Once, in town on day 2 with heard_cave and Mira along, if any shell was sold.
+[[scene]]
+id = "shells_sold"
+start = "a"
+
+[scene.nodes.a]
+when = ["!any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+speaker = "hero"
+say = [["I sold it."]]
+go = "a_many"
+
+[scene.nodes.a_many]
+when = ["any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+speaker = "hero"
+say = [["I sold them."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "mira"
+say = [["Sold what?"]]
+go = "c"
+
+[scene.nodes.c]
+when = ["!any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+speaker = "hero"
+say = [["Fifteen coins."]]
+go = "c_many"
+
+[scene.nodes.c_many]
+when = ["any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+speaker = "hero"
+say = [["Fifteen coins apiece."]]
+
+# The table in the empty house (11.4); from day 2 the seventh shell can be left there.
+[[scene]]
+id = "empty_house_table"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["Laid for one. The bread is as hard as stone."]]
+choices = [
+  { text = "Leave the shell", when = ["flag:night_passed", "item:shell_7"], go = "shell" },
+  { text = "Leave it", when = ["flag:night_passed", "item:shell_7"] },
+]
+
+[scene.nodes.shell]
+speaker = ""
+say = [["I set it on the table, in front of the plate. Now there's someone here."]]
+do = ["take:shell_7:1", "set:shell_7_home"]
+
+# --- The descent (8.13) ------------------------------------------------------------------------
+
+# Once, the first time past the niche: the trigger spans the passage. Just two lines, no frame.
+[[scene]]
+id = "niche_mira"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["Twenty-three shells in a row, from the smallest to the biggest."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "mira"
+say = [["The fourth one's out of place.", "...How did I know that?"]]
+
+# --- The Keeper's hall (8.14) ------------------------------------------------------------------
+
+# Once, coming in.
+[[scene]]
+id = "lair_enter"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["The cave ends in a hall full of books. On the far wall there's a great stone wheel, still.", "From a hole in the ceiling a bucket hangs over an empty tank."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "mira"
+say = [["That's the bucket from our well.", "Nineteen years I've been drinking this water, and there was a library underneath."]]
+
+# The shelves: two new books, one at each visit.
+[[scene]]
+id = "lair_books"
+talk = [
+  { when = ["!flag:seen_lair_books_1"], node = "first" },
+  { when = ["flag:seen_lair_books_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["Books so old you can't read anything any more. One is new, though, and has no title. \"Snores, but takes offence if you tell him.\" Who knows who it's about."]]
+do = ["set:seen_lair_books_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["Another new book. \"When we saw together, he whistles to keep time for me. He always leaves me the last piece of bread.\" The name is crossed out."]]
+
+# Walking past the table. The trigger repeats while !flag:keeper_down; from the second try only one line before the fight.
+[[scene]]
+id = "keeper"
+talk = [
+  { when = ["!flag:keeper_met"], node = "meet_1" },
+  { when = ["flag:keeper_met"], node = "again" },
+]
+
+[scene.nodes.meet_1]
+speaker = ""
+say = [["Behind the table, the stones move. An eye opens."]]
+go = "meet_2"
+
+[scene.nodes.meet_2]
+speaker = "keeper"
+say = [["You knock."]]
+go = "meet_3"
+
+[scene.nodes.meet_3]
+speaker = ""
+say = [["He takes the napkin from the table and knots it under his eye, carefully."]]
+go = "meet_4"
+
+[scene.nodes.meet_4]
+speaker = "hero"
+say = [["Where's Nilo?"]]
+go = "meet_5"
+
+[scene.nodes.meet_5]
+speaker = "keeper"
+say = [["Here. And he won't keep quiet for a second. \"And why this, and why that.\" I can't digest him."]]
+go = "meet_6"
+
+[scene.nodes.meet_6]
+speaker = ""
+say = [["The eye moves to the hero and narrows."]]
+go = "meet_7"
+
+[scene.nodes.meet_7]
+speaker = "keeper"
+say = [["Ah, that's why. You still remember him. How rude."]]
+go = "meet_8"
+
+[scene.nodes.meet_8]
+speaker = "mira"
+say = [["Give him back."]]
+go = "meet_9"
+
+[scene.nodes.meet_9]
+speaker = "keeper"
+say = [["You don't even know who you want back."]]
+go = "meet_10"
+
+[scene.nodes.meet_10]
+speaker = "mira"
+say = [["No. But I want him back."]]
+go = "meet_11"
+
+[scene.nodes.meet_11]
+speaker = "hero"
+say = [["And the others?"]]
+go = "meet_12"
+
+[scene.nodes.meet_12]
+speaker = "keeper"
+say = [["What others? Give me a name.", "There. Those go down a treat."]]
+go = "meet_13"
+
+[scene.nodes.meet_13]
+speaker = "hero"
+say = [["Was it you, on the island? Did you kill my family?"]]
+go = "meet_14"
+
+[scene.nodes.meet_14]
+speaker = "keeper"
+say = [["What island? I don't go that far. The food's dreadful outside."]]
+go = "meet_15"
+
+[scene.nodes.meet_15]
+speaker = "hero"
+say = [["The green light. It was the same."]]
+go = "meet_16"
+
+[scene.nodes.meet_16]
+speaker = "keeper"
+say = [["The light, maybe. Not the hand. I don't leave bodies: it's a waste."]]
+go = "meet_17"
+
+[scene.nodes.meet_17]
+speaker = "hero"
+say = [["Then who was it?"]]
+go = "meet_18"
+
+[scene.nodes.meet_18]
+speaker = "keeper"
+say = [["I saw a light go over the sea. Heading inland. I put everything out and pretended nobody was home."]]
+go = "meet_19"
+
+[scene.nodes.meet_19]
+speaker = ""
+say = [["He takes off the napkin and folds it in four."]]
+do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
+go = "after_1"
+
+[scene.nodes.again]
+speaker = "keeper"
+say = [["And again without knocking."]]
+do = ["battle:keeper|keeper_beaten"]
+go = "after_1"
+
+[scene.nodes.after_1]
+speaker = ""
+say = [["The stones fall back and fit themselves together as best they can. The Keeper belches.", "A small green light comes out of his eye and goes into the shell in Mira's hand."]]
+go = "after_2"
+
+[scene.nodes.after_2]
+speaker = "mira"
+say = [["...Nilo.", "The fish with the hat. Oh God, the fish with the hat."]]
+go = "after_3"
+
+[scene.nodes.after_3]
+speaker = "keeper"
+say = [["That was mine."]]
+go = "after_4"
+
+[scene.nodes.after_4]
+speaker = ""
+say = [["A stone hand lunges for the shell. Mira turns and shields it with her body."]]
+go = "after_5"
+
+[scene.nodes.after_5]
+speaker = "keeper"
+say = [["Nineteen years. A good vintage.", "And why are you still there?"]]
+go = "after_6"
+
+[scene.nodes.after_6]
+speaker = "keeper"
+say = [["Ah. You again. If you look at her, she doesn't come away."]]
+go = "after_7"
+
+[scene.nodes.after_7]
+speaker = ""
+say = [["The stones drop into the circle, one after another, as if into water.", "The great wheel starts turning again. The green light goes out, and the sea comes back all at once."]]
+go = "after_out"
+
+# E10: quiet = true. The hero and Mira run out; the hall floods. Dawn of day 3 on the coast.
+[scene.nodes.after_out]
+do = ["take:shell_nilo:1", "set:keeper_down", "wake:6", "warp:coast:15:33"]
+go = "after_name"
+
+[scene.nodes.after_name]
+speaker = "hero"
+say = [["What's your name?"]]
+go = "after_mira"
+
+[scene.nodes.after_mira]
+speaker = "mira"
+say = [["Mira. What kind of fucking question is that? Come on, let's go and see Nilo."]]
+
+# Examining the table: its text, then the Keeper wakes (until he is beaten).
+[[scene]]
+id = "lair_table"
+talk = [
+  { when = ["flag:keeper_down"], node = "plain" },
+  { when = ["!flag:keeper_met"], node = "table" },
+  { when = ["flag:keeper_met", "!flag:keeper_down"], node = "table_again" },
+]
+
+[scene.nodes.plain]
+speaker = ""
+say = [["A plate, a spoon, a napkin. It's laid for one."]]
+
+[scene.nodes.table]
+speaker = ""
+say = [["A plate, a spoon, a napkin. It's laid for one."]]
+go = "meet_1"
+
+[scene.nodes.table_again]
+speaker = ""
+say = [["A plate, a spoon, a napkin. It's laid for one."]]
+go = "again"
+
+[scene.nodes.meet_1]
+speaker = ""
+say = [["Behind the table, the stones move. An eye opens."]]
+go = "meet_2"
+
+[scene.nodes.meet_2]
+speaker = "keeper"
+say = [["You knock."]]
+go = "meet_3"
+
+[scene.nodes.meet_3]
+speaker = ""
+say = [["He takes the napkin from the table and knots it under his eye, carefully."]]
+go = "meet_4"
+
+[scene.nodes.meet_4]
+speaker = "hero"
+say = [["Where's Nilo?"]]
+go = "meet_5"
+
+[scene.nodes.meet_5]
+speaker = "keeper"
+say = [["Here. And he won't keep quiet for a second. \"And why this, and why that.\" I can't digest him."]]
+go = "meet_6"
+
+[scene.nodes.meet_6]
+speaker = ""
+say = [["The eye moves to the hero and narrows."]]
+go = "meet_7"
+
+[scene.nodes.meet_7]
+speaker = "keeper"
+say = [["Ah, that's why. You still remember him. How rude."]]
+go = "meet_8"
+
+[scene.nodes.meet_8]
+speaker = "mira"
+say = [["Give him back."]]
+go = "meet_9"
+
+[scene.nodes.meet_9]
+speaker = "keeper"
+say = [["You don't even know who you want back."]]
+go = "meet_10"
+
+[scene.nodes.meet_10]
+speaker = "mira"
+say = [["No. But I want him back."]]
+go = "meet_11"
+
+[scene.nodes.meet_11]
+speaker = "hero"
+say = [["And the others?"]]
+go = "meet_12"
+
+[scene.nodes.meet_12]
+speaker = "keeper"
+say = [["What others? Give me a name.", "There. Those go down a treat."]]
+go = "meet_13"
+
+[scene.nodes.meet_13]
+speaker = "hero"
+say = [["Was it you, on the island? Did you kill my family?"]]
+go = "meet_14"
+
+[scene.nodes.meet_14]
+speaker = "keeper"
+say = [["What island? I don't go that far. The food's dreadful outside."]]
+go = "meet_15"
+
+[scene.nodes.meet_15]
+speaker = "hero"
+say = [["The green light. It was the same."]]
+go = "meet_16"
+
+[scene.nodes.meet_16]
+speaker = "keeper"
+say = [["The light, maybe. Not the hand. I don't leave bodies: it's a waste."]]
+go = "meet_17"
+
+[scene.nodes.meet_17]
+speaker = "hero"
+say = [["Then who was it?"]]
+go = "meet_18"
+
+[scene.nodes.meet_18]
+speaker = "keeper"
+say = [["I saw a light go over the sea. Heading inland. I put everything out and pretended nobody was home."]]
+go = "meet_19"
+
+[scene.nodes.meet_19]
+speaker = ""
+say = [["He takes off the napkin and folds it in four."]]
+do = ["set:keeper_met", "battle:keeper|keeper_beaten"]
+go = "after_1"
+
+[scene.nodes.again]
+speaker = "keeper"
+say = [["And again without knocking."]]
+do = ["battle:keeper|keeper_beaten"]
+go = "after_1"
+
+[scene.nodes.after_1]
+speaker = ""
+say = [["The stones fall back and fit themselves together as best they can. The Keeper belches.", "A small green light comes out of his eye and goes into the shell in Mira's hand."]]
+go = "after_2"
+
+[scene.nodes.after_2]
+speaker = "mira"
+say = [["...Nilo.", "The fish with the hat. Oh God, the fish with the hat."]]
+go = "after_3"
+
+[scene.nodes.after_3]
+speaker = "keeper"
+say = [["That was mine."]]
+go = "after_4"
+
+[scene.nodes.after_4]
+speaker = ""
+say = [["A stone hand lunges for the shell. Mira turns and shields it with her body."]]
+go = "after_5"
+
+[scene.nodes.after_5]
+speaker = "keeper"
+say = [["Nineteen years. A good vintage.", "And why are you still there?"]]
+go = "after_6"
+
+[scene.nodes.after_6]
+speaker = "keeper"
+say = [["Ah. You again. If you look at her, she doesn't come away."]]
+go = "after_7"
+
+[scene.nodes.after_7]
+speaker = ""
+say = [["The stones drop into the circle, one after another, as if into water.", "The great wheel starts turning again. The green light goes out, and the sea comes back all at once."]]
+go = "after_out"
+
+# E10: quiet = true. The hero and Mira run out; the hall floods. Dawn of day 3 on the coast.
+[scene.nodes.after_out]
+do = ["take:shell_nilo:1", "set:keeper_down", "wake:6", "warp:coast:15:33"]
+go = "after_name"
+
+[scene.nodes.after_name]
+speaker = "hero"
+say = [["What's your name?"]]
+go = "after_mira"
+
+[scene.nodes.after_mira]
+speaker = "mira"
+say = [["Mira. What kind of fucking question is that? Come on, let's go and see Nilo."]]
+
+# --- Back to Nilo (8.16) -----------------------------------------------------------------------
+
+# Day 3, leaving before seeing Nilo: at the town gates and on the Drownway bridge. TODO: each trigger steps the party back with its own warp.
+[[scene]]
+id = "mira_wants_nilo"
+start = "a"
+
+[scene.nodes.a]
+speaker = "mira"
+say = [["Where are you going? I want to see Nilo."]]
+
+# --- The Drownway (8.17) -----------------------------------------------------------------------
+
+# Waddlo's mule.
+[[scene]]
+id = "drownway_mule"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["She's looking at me. Between the two of us, she's the one who's understood the situation."]]
+
+# At the end of the bridge. The trigger repeats while flag:nilo_met_after, !flag:thornwick_done.
+[[scene]]
+id = "leaving"
+start = "a"
+
+[scene.nodes.a]
+speaker = "mira"
+say = [["If one morning you wake up and don't know who I am..."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "hero"
+say = [["I don't forget."]]
+go = "c"
+
+[scene.nodes.c]
+speaker = "mira"
+say = [["Why?"]]
+go = "d"
+
+[scene.nodes.d]
+speaker = "hero"
+say = [["I don't know."]]
+go = "e"
+
+[scene.nodes.e]
+speaker = ""
+say = [["From far off, tiny, a crooked, tuneless whistle.", "Mira doesn't turn round. She only slows down."]]
+do = ["set:thornwick_done", "clear:clock_still"]
+
+# --- Places in Thornwick whose text changes (11) ------------------------------------------------
+
+# The statue in the square.
+[[scene]]
+id = "statue"
+talk = [
+  { when = ["!flag:seen_statue_1"], node = "first" },
+  { when = ["flag:seen_statue_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["A majestic statue towers over the square. Its face is hidden by a hood, and it holds a big open book in its hands."]]
+do = ["set:seen_statue_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["The stone is ancient, and yet there isn't a single crack in it. Nothing says who it is, or who carved it."]]
+
+# The well: low water on day 1, gone from the wolves to the Keeper, back on day 3.
+[[scene]]
+id = "well"
+talk = [
+  { when = ["!flag:wolves_done"], node = "low" },
+  { when = ["flag:wolves_done", "!flag:keeper_down"], node = "dry" },
+  { when = ["flag:keeper_down"], node = "back" },
+]
+
+[scene.nodes.low]
+speaker = ""
+say = [["The water is a long way down. I can hear it dripping."]]
+
+[scene.nodes.dry]
+speaker = ""
+say = [["The water's gone. A noise rises from the bottom, as if someone were chewing."]]
+
+[scene.nodes.back]
+speaker = ""
+say = [["The water's back. No strange noises."]]
+
+# The narrow house at the top of town, the first time in (11.4): a trigger inside the door.
+[[scene]]
+id = "empty_house_door"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["It isn't locked."]]
+do = ["set:empty_house_seen"]
+
+# The house of the card game (11.5).
+[[scene]]
+id = "cards_table"
+talk = [
+  { when = ["!flag:seen_cards_table_1"], node = "first" },
+  { when = ["flag:seen_cards_table_1"], node = "again" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["A game left half-way through. Both players' cards are still face down."]]
+do = ["set:seen_cards_table_1"]
+
+[scene.nodes.again]
+speaker = ""
+say = [["I took a peek. The one sitting on the right was about to win."]]
+
+# The school (11.6): one text on day 2, the other on every other day.
+
+[[scene]]
+id = "school_desks"
+talk = [
+  { when = ["any:!flag:night_passed|flag:keeper_down"], node = "other" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+]
+
+[scene.nodes.other]
+speaker = ""
+say = [["Six small desks. Five are covered in dust. A crooked N is carved into the sixth."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["Six small desks, all covered in dust."]]
+
+[[scene]]
+id = "school_board"
+talk = [
+  { when = ["any:!flag:night_passed|flag:keeper_down"], node = "other" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+]
+
+[scene.nodes.other]
+speaker = ""
+say = [["\"2 + 2 = fish.\" The handwriting is a child's."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["\"2 + 2 =\". Nobody has written the answer."]]
+
+[[scene]]
+id = "school_register"
+talk = [
+  { when = ["any:!flag:night_passed|flag:keeper_down"], node = "other" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+]
+
+[scene.nodes.other]
+speaker = ""
+say = [["The class register. The lines for the names are blank, except one."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["The class register. The lines for the names are all blank."]]
+
+# Ommelda, Mira and Nilo's house (11.9): days 1 and the evening, day 2, day 3. The room changes to the eye too (patches).
+
+[[scene]]
+id = "cottage_table"
+talk = [
+  { when = ["!flag:night_passed"], node = "before" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+  { when = ["flag:keeper_down"], node = "after" },
+]
+
+[scene.nodes.before]
+speaker = ""
+say = [["Three plates, three glasses. One is chipped."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["Two plates. The chipped one is at the back of the dresser."]]
+
+[scene.nodes.after]
+speaker = ""
+say = [["Three plates. One too many."]]
+
+[[scene]]
+id = "cottage_wall"
+talk = [
+  { when = ["!flag:night_passed"], node = "before" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+  { when = ["flag:keeper_down"], node = "after" },
+]
+
+[scene.nodes.before]
+speaker = ""
+say = [["Two rows of notches, the children's heights. Nilo's has grown a lot this year."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["A single row. Beside it, the wall is paler."]]
+
+[scene.nodes.after]
+speaker = ""
+say = [["A single row, Nilo's."]]
+
+[[scene]]
+id = "cottage_nilo_bed"
+talk = [
+  { when = ["!flag:night_passed"], node = "before" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+  { when = ["flag:keeper_down"], node = "after" },
+]
+
+[scene.nodes.before]
+speaker = ""
+say = [["Under the pillow, crumbs and two shells."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["A storeroom. Under the bucket there's wet sand. A trail of it goes towards the door."]]
+
+[scene.nodes.after]
+speaker = ""
+say = [["Crumbs. Lots of crumbs."]]
+
+[[scene]]
+id = "cottage_shelf"
+talk = [
+  { when = ["!flag:night_passed"], node = "before" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "gone" },
+  { when = ["flag:keeper_down"], node = "after" },
+]
+
+[scene.nodes.before]
+speaker = ""
+say = [["Twenty-one shells in a row, from the smallest to the biggest."]]
+
+[scene.nodes.gone]
+speaker = ""
+say = [["Twenty-one circles in the dust."]]
+
+[scene.nodes.after]
+speaker = ""
+say = [["A single shell. He's started again."]]
+
+[[scene]]
+id = "cottage_mira_bed"
+talk = [
+  { when = ["!flag:keeper_down"], node = "made" },
+  { when = ["flag:keeper_down"], node = "wardrobe" },
+]
+
+[scene.nodes.made]
+speaker = ""
+say = [["Perfectly made."]]
+
+[scene.nodes.wardrobe]
+speaker = ""
+say = [["A wardrobe."]]
+go = "wardrobe_mira"
+
+[scene.nodes.wardrobe_mira]
+speaker = "mira"
+say = [["At least there's room now."]]
+
+# Twinda and Twondo's house (11.10): the cradle full of firewood.
+[[scene]]
+id = "twinda_cradle"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["A nice basket. It rocks."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "twondo"
+say = [["Comfy, isn't it? It was already in the house. I think."]]
+
+# Grumbolt's house (11.11).
+[[scene]]
+id = "grumbolt_table"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["Two cups, both used."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "grumbolt"
+say = [["I always get two out. Age, I suppose."]]
+
+# --- Nilo's empty spot (10.2) --------------------------------------------------------------------
+
+# Day 2, examining where Nilo stood.
+[[scene]]
+id = "nilo_empty_spot"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["He was here yesterday. The marks of his games are still in the dirt.", "...No. They aren't."]]
+do = ["quest:start:where_is_nilo"]

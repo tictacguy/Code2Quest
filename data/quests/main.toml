@@ -50,3 +50,19 @@ objectives = [
   { id = "wolves", text = "Drive the wolves away from the old mill", done = "flag:wolves_done" },
   { id = "aldren", text = "Go back to Aldren", done = "flag:wolves_paid" },
 ]
+
+# It must not start on waking: the "New quest" line would give Nilo away. It starts whenever the
+# hero asks after Nilo or a child on day 2, or looks at his empty spot, and closes with Nilo (8.16).
+[[quest]]
+id = "where_is_nilo"
+title = "Where's Nilo?"
+kind = "main"
+giver = "nilo"
+description = "Yesterday Nilo was in the square. Today nobody knows who he is."
+objectives = [
+  { id = "home", text = "Ask about Nilo at his house, a little below the tavern", done = "flag:asked_home" },
+  { id = "whistle", text = "Use the whistle in town", done = "recruit:mira" },
+  { id = "where", text = "Find out where he went", done = "flag:grotto_known" },
+  { id = "back", text = "Bring him back", done = "flag:keeper_down" },
+]
+reward = { xp = 60 }

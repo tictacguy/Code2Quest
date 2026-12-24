@@ -36,3 +36,14 @@ objectives = [
   { id = "wolves", text = "Caccia i lupi dal vecchio mulino" },
   { id = "aldren", text = "Torna da Aldren" },
 ]
+
+[[quest]]
+id = "where_is_nilo"
+title = "Dov'è Nilo?"
+description = "Ieri Nilo era in piazza. Oggi nessuno sa chi sia."
+objectives = [
+  { id = "home", text = "Chiedi di Nilo a casa sua, poco più giù della taverna" },
+  { id = "whistle", text = "Usa il fischietto in città" },
+  { id = "where", text = "Scopri dov'è finito" },
+  { id = "back", text = "Riprendilo" },
+]
