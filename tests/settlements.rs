@@ -60,13 +60,6 @@ const EXCUSED: &Excused = &[
     ),
     (
         "reedholm",
-        "lamp",
-        (23, 17),
-        Rule::StandsOnAWay,
-        "the square's lamp, at its corner where the path comes in",
-    ),
-    (
-        "reedholm",
         "lake_king_statue",
         (31, 20),
         Rule::StandsOnAWay,
