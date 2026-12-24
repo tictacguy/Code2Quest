@@ -1153,6 +1153,11 @@ impl Content {
                     err(format!("companion {}: unknown gear {g}", p.id));
                 }
             }
+            for c in &p.locked_when {
+                if let Err(e) = self.check_cond(c) {
+                    err(format!("companion {}: locked_when: {e}", p.id));
+                }
+            }
         }
         for s in self.shops.values() {
             let mut seen = BTreeSet::new();

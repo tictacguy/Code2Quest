@@ -1514,6 +1514,9 @@ pub struct CompanionDef {
     pub dislikes: Vec<String>,
     #[serde(default)]
     pub quest: Option<String>,
+    /// While all of these hold, they can't be moved to the reserve.
+    #[serde(default)]
+    pub locked_when: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
