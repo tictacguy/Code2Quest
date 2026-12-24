@@ -130,13 +130,20 @@ impl Drop for TempDir {
 
 /// Confirm through whatever is on the screen, battles included, until the map has the player.
 fn settle(app: &mut App) {
-    for _ in 0..4000 {
+    for turn in 0..4000 {
         let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
         match app.stack.last() {
             Some(Mode::Explore) if !walking && !app.closing() && app.queue.is_empty() => return,
             Some(Mode::Explore) => {}
             // The opening asks for the hero: every default, with a real Enter for the name.
             Some(Mode::Create(_)) => app.key(KeyEvent::from(KeyCode::Enter)),
+            // The Keeper steals commands, Fight among them: now and then Defend, the fourth.
+            Some(Mode::Battle(_)) if turn % 10 == 9 => {
+                for _ in 0..3 {
+                    app.press(Act::Down);
+                }
+                app.press(Act::Confirm);
+            }
             _ => app.press(Act::Confirm),
         }
         for _ in 0..4 {
