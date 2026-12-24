@@ -726,3 +726,76 @@ do = ["set:reach_gate_open"]
         )],
     );
 }
+
+/// Two copies of a map whose east room opens with one flag and holds a warp that is there only
+/// with a second one. A scene sets the first flag, and the second on one map only. There the
+/// warp counts as reached, with the two flags together; on the other nothing ever brings it
+/// there, and the check still says so.
+#[test]
+fn a_thing_that_asks_for_a_flag_of_its_own_counts_only_if_something_sets_that_too() {
+    let map = |id: &str, own: &str| {
+        format!(
+            r##"
+id = "{id}"
+name = "Test"
+kind = "interior"
+region = "Test"
+grid = '''
+#########
+#...#...#
+....#...#
+#...#...#
+#########
+'''
+
+[legend]
+"#" = "wall_wood"
+"." = "floor_wood"
+
+[[warps]]
+at = [0, 2]
+to = "{id}"
+pos = [1, 2]
+
+[[warps]]
+at = [7, 1]
+to = "{id}"
+pos = [1, 2]
+when = ["flag:{own}"]
+
+[[patches]]
+at = [4, 2]
+tile = "floor_wood"
+when = ["flag:reach_pair_open"]
+"##
+        )
+    };
+    let both = map("reach_pair_both", "reach_pair_own");
+    let one = map("reach_pair_one", "reach_pair_never");
+    let scene = r#"
+[[scene]]
+id = "reach_pair_scene"
+start = "a"
+
+[scene.nodes.a]
+say = [["The wall swings back."]]
+do = ["set:reach_pair_open", "set:reach_pair_own"]
+"#;
+    let c = load_with(&[
+        ("data/maps/reach_pair_both.toml", &both),
+        ("data/maps/reach_pair_one.toml", &one),
+        ("data/scenes/reach_pair.toml", scene),
+    ]);
+    let found = out_of_reach(&c, &[]);
+    let on = |id: &str| found.iter().filter(|f| f.map == id).collect::<Vec<_>>();
+    assert!(
+        on("reach_pair_both").is_empty(),
+        "{:?}",
+        on("reach_pair_both")
+    );
+    let left = on("reach_pair_one");
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert_eq!(left[0].thing, "warp to reach_pair_one");
+    assert_eq!(left[0].at, (7, 1));
+    assert!(left[0].what.starts_with("out of reach from"), "{left:?}");
+}
