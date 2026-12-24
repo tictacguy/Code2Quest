@@ -88,6 +88,28 @@ fn a_locked_companion_stays_in_the_line_up_while_the_condition_holds() {
 }
 
 #[test]
+fn a_locked_newcomer_takes_the_last_companions_place_in_a_full_line_up() {
+    for locked in [true, false] {
+        let mut app = party();
+        let content = app.ctx.content.clone();
+        let g = &mut app.session.as_mut().unwrap().g;
+        let hero = g.party[0].id.clone();
+        // A full line-up without Ilka, who is yet to join.
+        g.party.retain(|c| c.id != "ilka");
+        g.active = [hero.as_str(), "oswin", "maelis", "corvin"]
+            .map(String::from)
+            .into();
+        if locked {
+            g.flags.insert("test_lock".into());
+        }
+        g.recruit("ilka", &content);
+        let last = if locked { "ilka" } else { "corvin" };
+        assert_eq!(g.active, [hero.as_str(), "oswin", "maelis", last]);
+        assert_eq!(g.party.len(), 5, "nobody leaves the party");
+    }
+}
+
+#[test]
 fn check_reads_the_conditions_of_locked_when() {
     assert!(load("\"party:ilka\"").is_ok());
     let errors = load("\"party:nobody\"").unwrap_err();

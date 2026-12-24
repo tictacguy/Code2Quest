@@ -442,6 +442,7 @@
 "{name} learned {skill}." = "{name} impara {skill}."
 "The party gains {xp} experience." = "Il gruppo ottiene {xp} PE."
 "{name} joined the party!" = "{name} si unisce al gruppo!"
+"{name} moves to the reserve." = "{name} passa in riserva."
 "{name} joined you and waits in reserve. Change the formation from the Party menu." = "{name} si unisce a te e resta in riserva. Puoi cambiare la formazione dal menu Formazione."
 "Report back to {giver}." = "Torna da {giver} a riferire."
 "The way is shut." = "Il passaggio è chiuso."
