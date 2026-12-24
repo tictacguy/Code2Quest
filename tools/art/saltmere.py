@@ -1036,14 +1036,26 @@ def crockery_broken():
     return g
 
 
-def hearth_round():
+DEAD_FIRE = [            # charred logs fallen across each other, grey ash under and around them
+    '......32..',
+    '.32..3u1..',
+    '.1u23u1...',
+    '..1uu133..',
+    '.32u1uuu2.',
+    '3u11411u13',
+    '4344354434',
+]
+
+
+def hearth_round(out=False):
     """The living floor's hearth, built against the round wall: a stone chimney breast with a
     fire, 32x40, standing on its tile and rising into the wall above. Frames f0 f1 f2.
     The breast, the mantel and the firebox stay inside the cell (columns 8 to 23, with the ink),
     so the hearth stands on one whole cell between the cupboard and the stairs; the chimney above
-    the mantel is narrower still."""
+    the mantel is narrower still. `out`: the same stones with the fire dead, burnt logs on a bed
+    of ash, one frame."""
     frames = []
-    for f in range(3):
+    for f in range(1 if out else 3):
         g = grid(32, 40)
         for y in range(0, 40):
             for x in range(32):
@@ -1060,7 +1072,8 @@ def hearth_round():
         for y in range(24, 40):                                       # the firebox, jambs of two
             for x in range(11, 21):
                 g[y][x] = 'K' if y < 37 else '1'
-        for i, (x, base) in enumerate(((12, 37), (14, 36), (16, 36), (18, 37))):   # flames
+        flames = () if out else ((12, 37), (14, 36), (16, 36), (18, 37))
+        for i, (x, base) in enumerate(flames):
             hgt = 6 + (i + f) % 3 * 2
             for k in range(hgt):
                 xx = x + (1 if (k + f) % 3 == 0 else 0) - (1 if k > hgt - 3 else 0)
@@ -1069,9 +1082,11 @@ def hearth_round():
                     g[base - k][xx + 1] = 'Y' if k < 3 else 'O'
         for x in range(12, 20):                                       # logs
             g[38][x] = 'U' if x % 4 else 'u'
+        if out:
+            rows_to(g, 11, 33, DEAD_FIRE)
         rows_to(g, 10, 16, ['..W.', '.WW5'])                          # a pot and a jug on the mantel
         rows_to(g, 19, 16, ['M', 'N'])
-        frames.append((f'f{f}', ink(g, 'm')))
+        frames.append(('base' if out else f'f{f}', ink(g, 'm')))
     return frames
 
 
@@ -1131,7 +1146,8 @@ def sea_chest():
 # A blanket off the beds, laid straight over someone on the floor, seen from above: low and flat,
 # its hem and fringe on the boards. Only a hint of a head, a body and feet under it, given by light
 # and by the woven bands. h light, l the raised cloth, b the cloth, d its shade, e the hem, s S the
-# bands (they bow over the legs), f the fringe.
+# bands (they bow over the legs), f the fringe. The two lowest rows are its base (feet.py): they
+# reach two pixels past the cell on each side and no more.
 BLANKET = {'e': 'Q', 'd': 'Q', 'b': 'V', 'l': 'A', 'h': 'd', 's': 'w', 'S': 'x', 'f': 'w'}
 COVERED = [
     '........................',
@@ -1149,8 +1165,8 @@ COVERED = [
     'fbbsdbbbbdddddddddSbbbbf',
     '.bbsbdddddbbbbbbbbbsbbb.',
     'fbbsbbbbbbbbbbbbbbbsbbbf',
-    '.eesbbbeeebbbbbbeebseee.',
-    '...eeee...eeeeee..ee....',
+    '..esbbbeeebbbbbbeebsee..',
+    '....eee...eeeeee..e.....',
     '........................',
 ]
 
@@ -1169,6 +1185,7 @@ def sprites():
         out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 32, [('base', low)],
                                      f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
+    out.append((OUT, sprite_text('lh_hearth_out', 32, 40, hearth_round(out=True), 'The same hearth with the fire dead: burnt logs and ash.')))
     out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse()), ('n0', lighthouse(night=True))],
                                  'The lighthouse, whole, stood on its door tile (128x256); the lantern out by day, n0 lit at night with its halo.')))
     out.append((OUT, sprite_text('boathouse', BW, BH, [('base', boathouse())],

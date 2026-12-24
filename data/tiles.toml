@@ -2307,6 +2307,16 @@ shadow = false
 glow = 28
 
 [[tile]]
+id = "lh_hearth_out"
+sprite = "lh_hearth_out"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "wardrobe"
 sprite = "wardrobe"
 walk = false
