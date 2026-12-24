@@ -1305,6 +1305,9 @@ impl App {
     /// Start a game: the map and its opening scene. Only a new game has one, and it plays
     /// the scene's prelude first.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
+        // A story begun again elsewhere: the scene that says so.
+        let restart = self.ctx.content.layout.restart_for(g.layout, &g.map);
+        let restart = restart.map(|r| r.scene.clone()).filter(|s| !s.is_empty());
         for note in crate::field::settle(&mut g, &self.ctx.content) {
             tracing::warn!("loaded game moved: {note}");
         }
@@ -1323,6 +1326,12 @@ impl App {
                 let mut t = talk::Talk::scene(app, &scene);
                 t.open_at_once(app);
                 t.open_with_prelude(app);
+                Some(t)
+            });
+        } else if let Some(scene) = restart {
+            self.open_talk(|app| {
+                let mut t = talk::Talk::scene(app, &scene);
+                t.open_at_once(app);
                 Some(t)
             });
         } else if self.first_defeat_due() {

@@ -583,3 +583,13 @@ say = [[
   "Better find shelter before night comes.",
   "I don't know if leaving the island was the right choice. But there was nothing left for me there.",
 ]]
+
+# For a game saved past the sea before the first chapter was there: told once, on the beach
+# (data/save_moves.toml).
+[[scene]]
+id = "chapter_restart"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["The story has changed: you start again from the Coast, with everything you had."]]

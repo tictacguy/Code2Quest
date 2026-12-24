@@ -9901,3 +9901,124 @@ ticks = [24, 24, 24, 24]
 [anim.lair_candles]
 frames = ["f0", "f1", "f2"]
 ticks = [9, 7, 11]
+
+# Inside Saltmere's boathouse (tools/art/shed.py).
+
+[[tile]]
+id = "shed_wall_top"
+sprite = "shed_wall_top"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_wall"
+sprite = "shed_wall"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_side_l"
+sprite = "shed_side_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_side_r"
+sprite = "shed_side_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_bottom"
+sprite = "shed_bottom"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_corner_l"
+sprite = "shed_corner_l"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_corner_r"
+sprite = "shed_corner_r"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "structure"
+autotile = "wall"
+
+[[tile]]
+id = "shed_void"
+sprite = "shed_void"
+walk = false
+encounter = 0.0
+glyph = " "
+color = "ink"
+layer = "ground"
+
+[[tile]]
+id = "shed_porthole"
+sprite = "shed_porthole"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "stone-5"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shed_oars_l"
+sprite = "shed_oars_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "shed_oars_r"
+sprite = "shed_oars_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "structure"
+autotile = "overlay"

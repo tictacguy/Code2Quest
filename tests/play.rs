@@ -1,333 +1,16 @@
 //! Plays the opening of the game through the real interface, the way a player would: keys
 //! in, frames ticked, no shortcuts into the game state. Then saves, quits and loads again.
 
+mod player;
+
 use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
-use code2quest::app::talk::Talk;
-use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Ctx, Mode, Session, ai::AiHost, demo, title};
-use code2quest::content::ItemKind;
+use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
 use code2quest::key::{KeyCode, KeyEvent};
-use code2quest::rng::Rng;
-use std::collections::{HashMap, VecDeque};
+use code2quest::persistence::cassette::Shelf;
+use player::*;
 use std::path::PathBuf;
-
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new(tag: &str) -> TempDir {
-        let p = std::env::temp_dir().join(format!("c2q-{tag}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&p);
-        std::fs::create_dir_all(&p).unwrap();
-        TempDir(p)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
-
-fn boot(dir: &TempDir) -> App {
-    App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"))
-}
-
-fn top(app: &App) -> &'static str {
-    match app.stack.last() {
-        Some(Mode::Title(_)) => "title",
-        Some(Mode::Create(_)) => "create",
-        Some(Mode::Slots(_)) => "slots",
-        Some(Mode::Explore) => "explore",
-        Some(Mode::Talk(_)) => "talk",
-        Some(Mode::Menu(_)) => "menu",
-        Some(Mode::Shop(_)) => "shop",
-        Some(Mode::Prompt(_)) => "prompt",
-        Some(Mode::Battle(_)) => "battle",
-        Some(Mode::Card(_)) => "card",
-        Some(Mode::Settings(_)) => "settings",
-        Some(Mode::AiSettings(_)) => "ai settings",
-        Some(Mode::Controls(_)) => "controls",
-        None => "none",
-    }
-}
-
-fn ticks(app: &mut App, n: u32) {
-    for _ in 0..n {
-        app.tick();
-    }
-}
-
-/// Read through whatever is being said until the map has the player again.
-fn settle(app: &mut App) {
-    settle_reading(app, false);
-}
-
-/// `settle`, and with `read` everything said along the way is returned.
-fn settle_reading(app: &mut App, read: bool) -> String {
-    let mut seen = String::new();
-    for i in 0..3000 {
-        let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
-        match top(app) {
-            "explore" if !walking && !app.closing() => return seen,
-            "explore" => {}
-            "talk" if read => {
-                seen.push_str(&demo::said(app));
-                seen.push('\n');
-                app.press(Act::Confirm);
-            }
-            // Dialogue moves on, and a random encounter is fought with the first command.
-            // Now and then with Defend instead, three rows down: a boss may have stolen Fight.
-            "battle" if i % 8 == 7 => {
-                for _ in 0..3 {
-                    app.press(Act::Down);
-                }
-                app.press(Act::Confirm);
-            }
-            "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
-            // The opening asks for the hero inside its frames: every default, and the name
-            // field takes typed text, so it needs a real Enter key.
-            "create" => app.key(KeyEvent::from(KeyCode::Enter)),
-            other => panic!("unexpected screen while settling: {other}"),
-        }
-        ticks(app, 4);
-    }
-    panic!("the game never handed control back");
-}
-
-fn pos(app: &App) -> (i32, i32) {
-    let s = app.session.as_ref().unwrap();
-    (s.g.x, s.g.y)
-}
-
-/// The first step on a shortest walkable path from the player to any goal tile.
-fn first_step(app: &App, goals: &[(i32, i32)]) -> Option<Dir> {
-    first_step_around(app, goals, &[])
-}
-
-/// The same, on a path that keeps off the tiles in `avoid`.
-fn first_step_around(app: &App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) -> Option<Dir> {
-    let s = app.session.as_ref().unwrap();
-    let content = &app.ctx.content;
-    let start = (s.g.x, s.g.y);
-    let mut came: HashMap<(i32, i32), (i32, i32)> = HashMap::new();
-    let mut q = VecDeque::from([start]);
-    came.insert(start, start);
-    while let Some(p) = q.pop_front() {
-        if goals.contains(&p) {
-            let mut cur = p;
-            while came[&cur] != start {
-                cur = came[&cur];
-            }
-            return [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
-                .into_iter()
-                .find(|d| (start.0 + d.delta().0, start.1 + d.delta().1) == cur);
-        }
-        for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-            let n = (p.0 + d.delta().0, p.1 + d.delta().1);
-            if !came.contains_key(&n)
-                && !avoid.contains(&n)
-                && s.field.walkable(n.0, n.1, content, &s.g)
-            {
-                came.insert(n, p);
-                q.push_back(n);
-            }
-        }
-    }
-    None
-}
-
-fn act_for(d: Dir) -> Act {
-    match d {
-        Dir::Up => Act::Up,
-        Dir::Down => Act::Down,
-        Dir::Left => Act::Left,
-        Dir::Right => Act::Right,
-    }
-}
-
-/// Walk to one of the goal tiles with the arrow keys. Returns false if there is no way.
-/// The goals are tiles of the map the walk starts on: when a warp or a scene takes the party
-/// to another map on the way, the walk is over and returns true, and the caller checks where
-/// the party went.
-fn walk_to(app: &mut App, goals: &[(i32, i32)]) -> bool {
-    walk_around(app, goals, &[])
-}
-
-/// The same, keeping off the tiles in `avoid`.
-fn walk_around(app: &mut App, goals: &[(i32, i32)], avoid: &[(i32, i32)]) -> bool {
-    settle(app);
-    let map = app.session.as_ref().unwrap().g.map.clone();
-    for _ in 0..400 {
-        settle(app);
-        if goals.contains(&pos(app)) || app.session.as_ref().unwrap().g.map != map {
-            return true;
-        }
-        let Some(d) = first_step_around(app, goals, avoid) else {
-            return false;
-        };
-        app.press(act_for(d));
-        ticks(app, 7);
-    }
-    false
-}
-
-/// Where the party can stand to talk to someone at `t`, and which way it faces from there:
-/// the tiles beside them, and the ones across a shop counter.
-fn spots_to_talk(app: &App, t: (i32, i32)) -> Vec<((i32, i32), Dir)> {
-    let field = &app.session.as_ref().unwrap().field;
-    let mut spots = Vec::new();
-    for d in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
-        let (dx, dy) = d.delta();
-        let near = (t.0 - dx, t.1 - dy);
-        spots.push((near, d));
-        if field
-            .tile(near.0, near.1)
-            .is_some_and(|i| app.ctx.content.tile(i).counter)
-        {
-            spots.push(((near.0 - dx, near.1 - dy), d));
-        }
-    }
-    spots
-}
-
-/// Walk up to someone, face them and press confirm.
-fn talk_to(app: &mut App, npc: &str) {
-    for _ in 0..20 {
-        settle(app);
-        let s = app.session.as_ref().unwrap();
-        let n = s
-            .field
-            .npcs
-            .iter()
-            .find(|n| n.npc == npc)
-            .unwrap_or_else(|| panic!("{npc} is not here"));
-        let (nx, ny) = (n.x, n.y);
-        let spots = spots_to_talk(app, (nx, ny));
-        let beside: Vec<(i32, i32)> = spots.iter().map(|(at, _)| *at).collect();
-        if walk_to(app, &beside) {
-            let here = pos(app);
-            let d = spots.iter().find(|(at, _)| *at == here).map(|(_, d)| *d);
-            let still_there = app
-                .session
-                .as_ref()
-                .unwrap()
-                .field
-                .npcs
-                .iter()
-                .any(|n| n.npc == npc && (n.x, n.y) == (nx, ny));
-            if let (Some(d), true) = (d, still_there) {
-                app.press(act_for(d));
-                ticks(app, 2);
-                app.press(Act::Confirm);
-                ticks(app, 2);
-                if top(app) == "talk" {
-                    settle(app);
-                    return;
-                }
-            }
-        }
-        // They wandered off; try again.
-        ticks(app, 30);
-    }
-    panic!("could not reach {npc}");
-}
-
-/// Walk onto the warp that leads to another map.
-fn enter(app: &mut App, to: &str) {
-    let warps: Vec<(i32, i32)> = {
-        let s = app.session.as_ref().unwrap();
-        app.ctx
-            .content
-            .map(&s.g.map)
-            .def
-            .warps
-            .iter()
-            .filter(|w| w.to == to)
-            .map(|w| w.at)
-            .collect()
-    };
-    assert!(!warps.is_empty(), "no way to {to} from here");
-    // Warp tiles are often doors, so aim for the tile in front and then step in.
-    for _ in 0..4 {
-        settle(app);
-        if app.session.as_ref().unwrap().g.map == to {
-            return;
-        }
-        let mut goals = warps.clone();
-        for &(x, y) in &warps {
-            goals.extend([(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)]);
-        }
-        if !walk_to(app, &goals) {
-            let s = app.session.as_ref().unwrap();
-            let npcs: Vec<_> = s.field.npcs.iter().map(|n| (&n.npc, n.x, n.y)).collect();
-            panic!(
-                "cannot reach the way to {to} from {:?} on {}; path: {:?}; npcs {npcs:?}; top {}",
-                (s.g.x, s.g.y),
-                s.g.map,
-                first_step(app, &goals).map(|d| format!("{d:?}")),
-                top(app)
-            );
-        }
-        let (x, y) = pos(app);
-        if let Some(d) = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
-            .into_iter()
-            .find(|d| warps.contains(&(x + d.delta().0, y + d.delta().1)))
-        {
-            app.press(act_for(d));
-            ticks(app, 8);
-        }
-    }
-    settle(app);
-    assert_eq!(app.session.as_ref().unwrap().g.map, to);
-}
-
-/// Walk beside a tile, face it and press Confirm, then read through what it says.
-fn use_at(app: &mut App, t: (i32, i32)) {
-    face_and_use(app, t);
-    settle(app);
-}
-
-/// Walk up to a tile, face it and press confirm, leaving whatever starts there running.
-fn face_and_use(app: &mut App, t: (i32, i32)) {
-    let beside = [
-        (t.0, t.1 + 1),
-        (t.0, t.1 - 1),
-        (t.0 - 1, t.1),
-        (t.0 + 1, t.1),
-    ];
-    assert!(walk_to(app, &beside), "no way to {t:?}");
-    let (x, y) = pos(app);
-    let d = [Dir::Up, Dir::Down, Dir::Left, Dir::Right]
-        .into_iter()
-        .find(|d| (x + d.delta().0, y + d.delta().1) == t)
-        .unwrap();
-    app.press(act_for(d));
-    ticks(app, 2);
-    app.press(Act::Confirm);
-    ticks(app, 2);
-}
-
-/// Walk to a tile on the edge of the map and step off it.
-fn leave_by(app: &mut App, edge: (i32, i32), d: Act) {
-    assert!(walk_to(app, &[edge]), "no way to {edge:?}");
-    app.press(d);
-    ticks(app, 8);
-    settle(app);
-}
-
-/// The seed the played games use instead of the clock's.
-const SEED: u64 = 2026;
-
-/// A new game takes its seed from the clock, so random battles, and how they end, change from
-/// one run to the next. Right after the game begins, the same game again with a fixed seed:
-/// the main random stream and the session's own are drawn from it.
-fn fix_seed(app: &mut App) {
-    let mut g = app.session.take().expect("a game").g;
-    g.seed = SEED;
-    g.rng = Rng::derive(SEED, "main");
-    app.session = Some(Session::new(g, &app.ctx.content));
-}
 
 /// Where the map's top edge can be walked off: the first cell of its top row the party can
 /// stand on.
@@ -354,14 +37,6 @@ fn clock_runs(app: &mut App) -> bool {
     let before = minute(app);
     ticks(app, 600);
     minute(app) > before
-}
-
-fn gold(app: &App) -> u32 {
-    app.session.as_ref().unwrap().g.gold
-}
-
-fn flag(app: &App, f: &str) -> bool {
-    app.session.as_ref().unwrap().g.flags.contains(f)
 }
 
 /// The day on Saltmere, from anywhere on the island to the boat: the visits, Gran sending the
@@ -894,15 +569,49 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
     }
 }
 
-/// Quit and start again: the game kept in `slot`, on the map and past its first words.
-fn reopen(app: App, dir: &TempDir, slot: i64) -> App {
-    drop(app);
-    let mut app = boot(dir);
-    title::load(&mut app, slot).expect("the save loads");
-    let q = std::mem::take(&mut app.queue);
-    app.stack.extend(q);
-    settle(&mut app);
-    app
+/// Games saved by the version after 0.1.2.1 through the same day and morning, played by its
+/// own program: each stays where it was and reaches the boat, once, with no story begun again.
+#[test]
+fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
+    for (name, text) in [
+        (
+            "start",
+            include_str!("fixtures/saves_after_0.1.2.1/start.json"),
+        ),
+        ("day", include_str!("fixtures/saves_after_0.1.2.1/day.json")),
+        (
+            "bedtime",
+            include_str!("fixtures/saves_after_0.1.2.1/bedtime.json"),
+        ),
+        (
+            "morning",
+            include_str!("fixtures/saves_after_0.1.2.1/morning.json"),
+        ),
+        (
+            "kitchen",
+            include_str!("fixtures/saves_after_0.1.2.1/kitchen.json"),
+        ),
+        (
+            "attic",
+            include_str!("fixtures/saves_after_0.1.2.1/attic.json"),
+        ),
+    ] {
+        let dir = TempDir::new(&format!("later-{name}"));
+        let mut app = boot(&dir);
+        let shelf = Shelf::read(text, &app.ctx.content)
+            .expect("a cassette")
+            .shelf;
+        let was = shelf.load(1).expect("slot 1");
+        app.ctx.store.as_mut().unwrap().save(1, &was, "").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!((&g.map, g.x, g.y), (&was.map, was.x, was.y), "{name}");
+        finish_the_island(&mut app);
+        app.autosave(true);
+        let app = reopen(app, &dir, 0);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!((g.map.as_str(), g.x, g.y), ("coast", 15, 33), "{name}");
+    }
 }
 
 /// The game closed in the middle of one of the scenes that hold the story together, at any
@@ -1236,134 +945,6 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert_eq!(s.g.flags, saved.flags);
     assert_eq!(s.g.party.len(), saved.party.len());
     assert_eq!(s.g.runes, saved.runes);
-}
-
-fn map_id(app: &App) -> &str {
-    &app.session.as_ref().unwrap().g.map
-}
-
-fn has(app: &App, item: &str) -> bool {
-    app.session.as_ref().unwrap().g.count(item) > 0
-}
-
-fn with_mira(app: &App) -> bool {
-    app.session.as_ref().unwrap().g.member("mira").is_some()
-}
-
-/// Strong enough to win by pressing Confirm, and left alone by random monsters: the chapter's
-/// story is on trial here, not its balance.
-fn toughen(app: &mut App) {
-    let content = &app.ctx.content;
-    let g = &mut app.session.as_mut().unwrap().g;
-    g.award_xp(500_000, content);
-    g.apply_all(&["heal".to_string()], content);
-    g.repel_steps = 100_000;
-}
-
-/// Walk off the map by its top or bottom edge, wherever that can be done.
-fn go_out(app: &mut App, d: Dir, to: &str) {
-    settle(app);
-    let edge: Vec<(i32, i32)> = {
-        let s = app.session.as_ref().unwrap();
-        let y = if d == Dir::Up { 0 } else { s.field.height - 1 };
-        (0..s.field.width)
-            .map(|x| (x, y))
-            .filter(|&(x, y)| s.field.walkable(x, y, &app.ctx.content, &s.g))
-            .collect()
-    };
-    assert!(walk_to(app, &edge), "no way out of {}", map_id(app));
-    app.press(act_for(d));
-    ticks(app, 8);
-    settle(app);
-    assert_eq!(map_id(app), to);
-}
-
-/// The tiles of the map whose trigger plays a scene.
-fn triggers_for(app: &App, scene: &str) -> Vec<(i32, i32)> {
-    let s = app.session.as_ref().unwrap();
-    let triggers = &app.ctx.content.map(&s.g.map).def.triggers;
-    triggers
-        .iter()
-        .filter(|t| t.scene == scene)
-        .flat_map(|t| t.at.clone())
-        .collect()
-}
-
-/// Walk onto the trigger of the map that plays a scene, and read through it.
-fn set_off(app: &mut App, scene: &str) {
-    settle(app);
-    let cells = triggers_for(app, scene);
-    assert!(!cells.is_empty(), "{} never plays {scene}", map_id(app));
-    assert!(walk_to(app, &cells), "no way to {scene}: {cells:?}");
-    settle(app);
-}
-
-/// Where the map has something to examine that plays a scene.
-fn signs_for(app: &App, scene: &str) -> Vec<(i32, i32)> {
-    let s = app.session.as_ref().unwrap();
-    let signs = &app.ctx.content.map(&s.g.map).def.signs;
-    signs
-        .iter()
-        .filter(|x| x.scene.as_deref() == Some(scene))
-        .map(|x| x.at)
-        .collect()
-}
-
-/// Use a key item from the bag, as a player does: the Items page, its last tab, Confirm.
-fn use_key_item(app: &mut App, item: &str) {
-    settle(app);
-    let place = {
-        let content = &app.ctx.content;
-        let mut keys: Vec<(bool, &str, &str)> = app
-            .session
-            .as_ref()
-            .unwrap()
-            .g
-            .inventory
-            .keys()
-            .map(|i| (i, content.item(i)))
-            .filter(|(_, d)| matches!(d.kind, ItemKind::Key | ItemKind::Collectible))
-            .map(|(i, d)| (d.kind == ItemKind::Key, d.name.as_str(), i.as_str()))
-            .collect();
-        keys.sort();
-        keys.iter()
-            .position(|k| k.2 == item)
-            .unwrap_or_else(|| panic!("no {item} in the bag"))
-    };
-    app.press(Act::Inventory);
-    ticks(app, 2);
-    assert_eq!(top(app), "menu");
-    for _ in 0..2 {
-        app.press(Act::Right);
-    }
-    for _ in 0..place {
-        app.press(Act::Down);
-    }
-    app.press(Act::Confirm);
-    ticks(app, 2);
-    for _ in 0..4 {
-        if top(app) == "menu" {
-            app.press(Act::Cancel);
-            ticks(app, 2);
-        }
-    }
-    settle(app);
-}
-
-/// A game that has just landed on the Coast, through the scene of the boat.
-fn landed(dir: &TempDir) -> App {
-    let mut app = new_game(dir);
-    fix_seed(&mut app);
-    for f in ["massacre", "grandpa_clothes", "take_boat"] {
-        app.session.as_mut().unwrap().g.flags.insert(f.into());
-    }
-    let boat = Talk::scene(&mut app, "launch");
-    app.queue.push(Mode::Talk(Box::new(boat)));
-    ticks(&mut app, 2);
-    settle(&mut app);
-    assert_eq!(map_id(&app), "coast");
-    toughen(&mut app);
-    app
 }
 
 /// Chapter 1 from the landing to the far end of the Drownway: the town, the mill wolves, the
@@ -1712,7 +1293,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 6);
+        assert_eq!(s.g.layout, 7);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"
@@ -1722,14 +1303,6 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         assert!(clock_runs(&mut app), "a save's clock runs");
         the_island_day(&mut app);
     }
-}
-
-fn new_game(dir: &TempDir) -> App {
-    let mut app = boot(dir);
-    assert_eq!(top(&app), "title");
-    app.press(Act::Confirm);
-    settle(&mut app);
-    app
 }
 
 #[test]
