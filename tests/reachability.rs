@@ -542,7 +542,7 @@ at = [7, 3]
 text = ["East room."]
 
 [[npcs]]
-npc = "hal"
+npc = "grunk"
 at = [6, 2]
 "##
         )
@@ -567,7 +567,7 @@ at = [6, 2]
         BTreeSet::from([
             "chest reach_shut_chest".to_string(),
             "sign".to_string(),
-            "npc hal".to_string(),
+            "npc grunk".to_string(),
         ]),
     );
 }
