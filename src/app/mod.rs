@@ -294,6 +294,8 @@ pub struct Session {
     /// its trigger, which the autosave writes instead, so a game left in the middle plays
     /// the scene again from the start. Not saved itself.
     pub scene_save: Option<GameState>,
+    /// The ground of the map worked out so far, for the frames to come; not saved.
+    pub ground: std::cell::RefCell<mapdraw::GroundCache>,
 }
 
 impl Session {
@@ -351,6 +353,7 @@ impl Session {
             emote: None,
             line: Vec::new(),
             scene_save: None,
+            ground: Default::default(),
         }
     }
 
