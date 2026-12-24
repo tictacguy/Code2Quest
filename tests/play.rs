@@ -426,7 +426,7 @@ fn the_night_and_the_morning_after(app: &mut App) {
 
 /// The striped shell on the beach goes to Grandpa's grave if the hero takes it: on the first
 /// visit it is left after the usual words, on a later one it takes the visit's place and the
-/// visit is not counted, and a hero who never picks it up just visits.
+/// visit is not counted, and a hero who never picks it up just visits. The grave shows it.
 #[test]
 fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
     const SHELL: (i32, i32) = (34, 21);
@@ -451,6 +451,13 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
             flag(&app, "striped_left"),
             carried,
             "{case}: left at the grave"
+        );
+        // It lies at the foot of the stone from then on, and only then.
+        let left = app.ctx.content.tile_index["grave_gramps_shell"];
+        assert_eq!(
+            app.session.as_ref().unwrap().field.tile(GRAVE.0, GRAVE.1) == Some(left),
+            carried,
+            "{case}: seen on the grave"
         );
         assert_eq!(
             flag(&app, "seen_grave_2"),

@@ -217,6 +217,12 @@ at = [34, 21]
 tile = "glint"
 when = ["!flag:striped_found"]
 
+# Once the hero has left it on Grandpa's grave, it stays there at the foot of the stone.
+[[patches]]
+at = [15, 24]
+tile = "grave_gramps_shell"
+when = ["flag:striped_left"]
+
 # A crate and a barrel by the boathouse that break open once and are gone: grass and sand stay.
 [[chests]]
 id = "saltmere_crate"
