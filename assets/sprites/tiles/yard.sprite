@@ -1,94 +1,82 @@
 sprite flowers_warm_a
-size 16 19
+size 16 16
 frame base
-....jj...jj.....
-..jjLIjjjOOjj...
-.jILYLjIOLoRIj..
-jIIjyIIIooRRIIj.
-IIjIiiIjIRrjIIIj
-jIIIijIIIiiiIoRI
-IIOOIIIIiIIIIIij
-IOLoRIIjLIIjIIIj
-jooRRjILYLjIIiII
-IIRrIIIIyIIIIIIj
-IjiiijIIiiIjOOII
-jIIjIIIIjIIOLoRI
-IIIIIiIIIIiooRRj
-iIjIIIOOIIIIRrIi
-IILIjOLoRjIIiiiI
-.LYLIooRRIIIiIi.
-.iyIIiRriIIoRIi.
-..iiiiiiiiiiii..
-....ii...iii....
+..jjIIjjjIIjj...
+.jIILIjIIOOIIj..
+jIILYLIIOLoRIIj.
+IIjIyIIjooRRIIIj
+jIIIiiIIIRrIIoRI
+IIOOIIIIiiiiIIij
+jOLoRjIILIjIIiII
+IooRRIILYLIIOOIj
+IjRrIjIIyIIOLoRI
+jIiiiIIIiiIooRRI
+IIIIIiOOIIiIRrIj
+iILIIOLoRIIIiiii
+ILYLjooRRjIIIIII
+.iyIIIRrIIIoRIi.
+.iiiIiiiiIIiiIi.
+..iiiiIiiiiiii..
 
 sprite flowers_warm_b
-size 16 19
+size 16 16
 frame base
-...jjj....jj....
-.jjIOOjjjjIIj...
-.IIOLoRIIIILIjj.
-jIIooRRIjILYLIIj
-IIiIRrIIIIjyIIII
-jIIIiiiiIIIiijII
-IIIIIIjIOOIiIIIj
-IoRIIIIOLoRIIIII
-jIiIjIIooRRIIjII
-IIIIIIjIRrIiIIIj
-IiIjIIIIiiiIIILI
-jIIILIiIIIIjILYL
-IIjLYLIIIjIIIIyj
-IIIIyjIIIIIOOIii
-iIOOiiIIiIOLoRIi
-.OLoRIjIIIooRRi.
-.ooRRIIoRiIRrii.
-..Rriiiiiiiii...
-.....iii...i....
+.jjIIIjjjjIIj...
+.IIjOOIIIIIIIjj.
+jIIOLoRIjIILjIIj
+IIiooRRIIILYLIII
+jIIIRrIiIIIyIjII
+IIIIiiiIOOIiiIIj
+joRIjIIOLoRIIjII
+IIiIIIjooRRiIILj
+IiIjLIIIRrIIILYL
+jIILYLiIiiijIIyI
+IIjIyIIIIjIOOIii
+IIOOiiIIIIOLoRIi
+iOLoRIIIiIooRRIi
+.ooRRIjoRIIRrIi.
+.iRriIIIiiIiiii.
+...iiiiiIiiii...
 
 sprite flowers_cool_a
-size 16 19
+size 16 16
 frame base
-....jj...jj.....
-..jjWIjjjvvjj...
-.jIWLWjIvLPPIj..
-jIIjxIIIvPPpIIj.
-IIjIiiIjIPpjIIIj
-jIIIijIIIiiiIvPI
-IIvvIIIIiIIIIIij
-IvLPPIIjWIIjIIIj
-jvPPpjIWLWjIIiII
-IIPpIIIIxIIIIIIj
-IjiiijIIiiIjvvII
-jIIjIIIIjIIvLPPI
-IIIIIiIIIIivPPpj
-iIjIIIvvIIIIPpIi
-IIWIjvLPPjIIiiiI
-.WLWIvPPpIIIiIi.
-.ixIIiPpiIIvPIi.
-..iiiiiiiiiiii..
-....ii...iii....
+..jjIIjjjIIjj...
+.jIIWIjIIvvIIj..
+jIIWLWIIvLPPIIj.
+IIjIxIIjvPPpIIIj
+jIIIiiIIIPpIIvPI
+IIvvIIIIiiiiIIij
+jvLPPjIIWIjIIiII
+IvPPpIIWLWIIvvIj
+IjPpIjIIxIIvLPPI
+jIiiiIIIiiIvPPpI
+IIIIIivvIIiIPpIj
+iIWIIvLPPIIIiiii
+IWLWjvPPpjIIIIII
+.ixIIIPpIIIvPIi.
+.iiiIiiiiIIiiIi.
+..iiiiIiiiiiii..
 
 sprite flowers_cool_b
-size 16 19
+size 16 16
 frame base
-...jjj....jj....
-.jjIvvjjjjIIj...
-.IIvLPPIIIIWIjj.
-jIIvPPpIjIWLWIIj
-IIiIPpIIIIjxIIII
-jIIIiiiiIIIiijII
-IIIIIIjIvvIiIIIj
-IvPIIIIvLPPIIIII
-jIiIjIIvPPpIIjII
-IIIIIIjIPpIiIIIj
-IiIjIIIIiiiIIIWI
-jIIIWIiIIIIjIWLW
-IIjWLWIIIjIIIIxj
-IIIIxjIIIIIvvIii
-iIvviiIIiIvLPPIi
-.vLPPIjIIIvPPpi.
-.vPPpIIvPiIPpii.
-..Ppiiiiiiiii...
-.....iii...i....
+.jjIIIjjjjIIj...
+.IIjvvIIIIIIIjj.
+jIIvLPPIjIIWjIIj
+IIivPPpIIIWLWIII
+jIIIPpIiIIIxIjII
+IIIIiiiIvvIiiIIj
+jvPIjIIvLPPIIjII
+IIiIIIjvPPpiIIWj
+IiIjWIIIPpIIIWLW
+jIIWLWiIiiijIIxI
+IIjIxIIIIjIvvIii
+IIvviiIIIIvLPPIi
+ivLPPIIIiIvPPpIi
+.vPPpIjvPIIPpIi.
+.iPpiIIIiiIiiii.
+...iiiiiIiiii...
 
 sprite stepping_stones_a
 size 16 16
