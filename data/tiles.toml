@@ -7152,6 +7152,8 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "dresser_tall"
@@ -7162,6 +7164,20 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "dresser_low"
+sprite = "dresser_low"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "shelf_pantry_floor"
