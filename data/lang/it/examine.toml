@@ -138,6 +138,12 @@ text = ["Uno scriba di pietra antica, con dell'orzo legato ai piedi. Nessuno ric
 [tiles.tree]
 text = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
 
+[tiles.tree_dark]
+text = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
+
+[tiles.tree_gold]
+text = ["Un albero vecchio, che non ha nessuna fretta di diventare altro."]
+
 [tiles.washing_l]
 text = ["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]
 
