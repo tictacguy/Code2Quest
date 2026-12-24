@@ -549,6 +549,69 @@ fn ways(c: &Content, g: &GameState, id: &str, from: (i32, i32), to: &str) -> BTr
     out
 }
 
+/// Thornwick's side of the Vale is an island until the Keeper is down: from the town's gate the
+/// party gets to the coast, the tower, the shrine, the warren and the hollow wood, not to Reedholm
+/// or the archive. Then the Drownway rises, and it is the only way across: nobody gets to
+/// Reedholm around the cell where Mira turns the hero back.
+#[test]
+fn thornwick_is_cut_off_until_the_keeper_is_down() {
+    let c = load_with(&[]);
+    let gate = (66, 77);
+    let bridge = (181, 96);
+    // Doors by the cell they stand on: whether one opens is another matter.
+    let door = |to: &str| {
+        let warps = &c.map("vale").def.warps;
+        let w = warps.iter().find(|w| w.to == to);
+        w.unwrap_or_else(|| panic!("no way to {to}")).at
+    };
+    let near = [
+        ("the coast", door("coast"), Use::Step),
+        ("the warren", door("warren"), Use::Step),
+        ("the hollow wood", door("rootmother_hollow"), Use::Step),
+        ("the tower", (151, 109), Use::Face),
+        ("the shrine", (73, 118), Use::Face),
+    ];
+    let (reedholm, archive) = (door("reedholm"), door("archive_gate"));
+
+    let before = with_flags(&c, &["night_passed"]);
+    let after = with_flags(&c, &["night_passed", "keeper_down"]);
+    for (g, down) in [(&before, false), (&after, true)] {
+        let field = Field::enter("vale", g, &c);
+        let seen = reach(&c, &field, gate);
+        for (what, at, how) in near {
+            assert!(
+                within_reach(&c, &field, &seen, at, how),
+                "{what} is out of reach from Thornwick"
+            );
+        }
+        for y in 51..=56 {
+            assert!(!seen.contains(&(67, y)), "the north bridge is open at {y}");
+        }
+        assert_eq!(
+            seen.contains(&reedholm),
+            down,
+            "Reedholm, Keeper down: {down}"
+        );
+        assert!(down || !seen.contains(&archive), "the archive is open");
+    }
+
+    let field = Field::enter("vale", &after, &c);
+    let open = |x: i32, y: i32| (x, y) != bridge && c.walk_at(|x, y| field.tile(x, y), x, y);
+    let mut seen = BTreeSet::from([gate]);
+    let mut queue = VecDeque::from([gate]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if open(n.0, n.1) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    assert!(
+        !seen.contains(&reedholm),
+        "Reedholm is reached around {bridge:?}, where Mira turns the hero back"
+    );
+}
+
 /// At the Ebb the party walks from where the boat lands to the circle in the hall under the
 /// grotto, and all the way back. At any other time the sea shuts the grotto's mouth, and at the
 /// Ebb it stays shut to a party that does not know of it.

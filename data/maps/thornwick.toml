@@ -151,6 +151,7 @@ to = "thornwick_cottage"
 pos = [4, 5]
 when = ["any:!flag:keeper_down|flag:nilo_met_after"]
 blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [72, 30]
@@ -158,6 +159,7 @@ to = "shop"
 pos = [7, 7]
 when = ["any:!flag:keeper_down|flag:nilo_met_after"]
 blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [54, 15]
@@ -185,6 +187,7 @@ to = "hal_house"
 pos = [6, 6]
 when = ["any:!flag:keeper_down|flag:nilo_met_after"]
 blocked = "I want to see Nilo."
+blocked_speaker = "mira"
 
 [[warps]]
 at = [71, 11]
@@ -461,7 +464,7 @@ text = ["A long jetty, with eight rings to tie up boats. There is not a single b
 
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
-# warps; TODO: the line there is hers, blocked_speaker = "mira", once the engine reads it).
+# warps, where the line is hers).
 [[triggers]]
 id = "mira_gate"
 at = [[44, 58], [45, 58], [46, 58]]

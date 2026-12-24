@@ -19,6 +19,18 @@ say = [["Questi resti sembrano molto antichi. Chissà da quanto tempo sono qui."
 say = [["Il legno si sbriciola appena lo tocco."]]
 
 [[scene]]
+id = "coast_wreck_nest"
+
+[scene.nodes.a]
+say = [["In cima all'albero c'è un nido."]]
+
+[[scene]]
+id = "coast_wreck_overturned"
+
+[scene.nodes.a]
+say = [["La prua è rivolta verso il mare. Questa nave non stava arrivando. Stava partendo."]]
+
+[[scene]]
 id = "shell_pick_1"
 
 [scene.nodes.first]

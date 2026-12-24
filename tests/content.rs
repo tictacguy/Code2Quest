@@ -146,7 +146,8 @@ fn every_map_is_reachable_from_the_start() {
             }
         }
     }
-    // The spring keeps its map, but no way leads in: its building is Aldren's house now.
+    // "chapel", the old spring, is left out on purpose: its map stays in the data with no way in,
+    // because its building in Thornwick is another house now.
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
     assert_eq!(missing, ["chapel"], "maps with no way in");
     // Every NPC stands somewhere: the travelling merchants in their camps.

@@ -35,6 +35,21 @@ do = ["set:seen_coast_wreck_1"]
 [scene.nodes.again]
 say = [["The wood crumbles as soon as I touch it."]]
 
+# Two more wrecks: one with a broken mast, one upside down.
+[[scene]]
+id = "coast_wreck_nest"
+start = "a"
+
+[scene.nodes.a]
+say = [["There's a nest at the top of the mast."]]
+
+[[scene]]
+id = "coast_wreck_overturned"
+start = "a"
+
+[scene.nodes.a]
+say = [["The bow points out to sea. This ship wasn't arriving. It was leaving."]]
+
 # The seven glints on the coast: the first shell picked up, whichever it is, has its own line.
 [[scene]]
 id = "shell_pick_1"
@@ -325,7 +340,7 @@ start = "a"
 
 [scene.nodes.a]
 speaker = "hero"
-say = [["Grandma used to say nobody survives out there."]]
+say = [["Gran used to say nobody survives out there."]]
 
 # --- The mill wolves (8.8) ---------------------------------------------------------------------
 
@@ -398,10 +413,11 @@ speaker = "hero"
 say = [["He said to blow it."]]
 do = ["set:whistle_hint_seen"]
 
-# Using Nilo's whistle (E2). TODO: "in Thornwick" has no condition yet; outside the town it is always "nobody answers".
+# Using Nilo's whistle. Outside the town, on any day, nobody answers.
 [[scene]]
 id = "whistle"
 talk = [
+  { when = ["!place:thornwick"], node = "nobody" },
   { when = ["flag:night_passed", "!flag:keeper_down", "party:mira"], node = "nobody" },
   { when = ["flag:night_passed", "!flag:keeper_down", "!flag:asked_home"], node = "nobody_came" },
   { when = ["flag:night_passed", "!flag:keeper_down", "flag:asked_home", "!party:mira"], node = "mira_a" },

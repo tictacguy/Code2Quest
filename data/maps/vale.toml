@@ -466,10 +466,11 @@ scene = "mill_wolves"
 repeat = true
 save_before = true
 
-# High water: what the hero says on the last dry cells of the road and of the north bridge.
+# High water: what the hero says on the last dry cells of the road, on the grass beside
+# it and at the north bridge.
 [[triggers]]
 id = "drownway_flooded"
-at = [[175, 95], [207, 97]]
+at = [[175, 95], [175, 96], [176, 97], [207, 97]]
 when = ["!flag:keeper_down"]
 scene = "drownway_flooded"
 repeat = true
