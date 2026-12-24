@@ -131,10 +131,10 @@ def shape(pts, swell=8, flat=1.0):
     return out
 
 
-# The hero's body, joint to joint, in pixels: the child of six or seven (five heads and a half) and
+# The hero's body, joint to joint, in pixels: the child of six or seven (five heads) and
 # the hero grown (six and a half). A frame that needs another size scales the whole set, so the
 # proportions never change; the joints come from `joint`, so a limb never stretches.
-HERO_CHILD = dict(head=17, neck=3, torso=27.5, arm=15, fore=13.5, hand=6, thigh=20, shin=19.5)
+HERO_CHILD = dict(head=18.5, neck=2.5, torso=25.5, arm=14, fore=13, hand=5, thigh=19.2, shin=18.4)
 HERO_GROWN = dict(head=12, neck=4, torso=21, arm=13.5, fore=12.5, hand=6, thigh=17.5, shin=17.5)
 
 
@@ -689,61 +689,55 @@ def gran(light, reach):
 
 
 def boy_at_window(light):
-    """The boy on a stool, both feet on it, leaning on the sill with one straight arm, his face
-    turned up to Gran."""
+    """The boy on a stool, seen from behind and a little aside: up on his toes with both hands on
+    the sill, his back straight, his face turned up to Gran."""
     m = HERO_CHILD
     p = Figure(light, ambient=0.18, soft=0.3)
-    hip, neck = (257, 133), (248.4, 107)                            # the hips, and the base of the neck a torso away
-    far, near_ = (240.4, 109.4), (255.6, 111)                         # the shoulders
-    sole = 176
-    def leg(hx, ankle, bias):
-        a = (hx, hip[1])
-        k = joint(a, ankle, m['thigh'], m['shin'], 1)
-        x, y = ankle
-        p.part(shape([(x + 3.4, y - 2), (x + 4, sole), (x + 4, sole), (x - 7.4, sole), (x - 7.4, sole), (x - 8, sole - 2.4), (x - 5, sole - 4.4), (x - 2.6, y - 2)], 3), HERO_BOOT,
-               [([(x - 8, sole - 1), (x + 4, sole - 1)], 0.6, -1)], bias=bias + 0.06)
-        p.part(jointed(a, k, (x, y - 1), (6.8, 5.8, 4.5, 4.4, 3.2)), HERO_LEGS,
-               [([(k[0] - 5, k[1] - 1), (k[0], k[1] + 1), (k[0] + 5, k[1] - 1)], 1, -1.4), ([(k[0] + 5, k[1] + 3), (k[0] + 1, k[1] + 4)], 0.9, -1),
-                ([(x - 4, y - 6), (x + 1, y - 4.6), (x + 4, y - 6)], 0.9, -1.3), ([(a[0] - 3, a[1] + 6), (a[0] - 2.4, a[1] + 15)], 1.3, 1.2)], bias=bias, line=0.25)
-    leg(hip[0] - 3, (248.6, 171.4), -0.14)
-    # the far arm, straight, his weight on the hand
-    wrist = (233.4, 136)
-    e = joint(far, wrist, m['arm'], m['fore'], -1)
-    for k in range(3):
-        p.part(limb([(wrist[0] - 1.4 + k * 1.3, wrist[1] + 2, 1.2), (wrist[0] - 4.6 + k * 1.7, wrist[1] + 3.6 + k * 0.3, 0.9)]), HERO_SKIN, cast=1)
-    p.part(limb([(*wrist, 2), (wrist[0] - 0.6, wrist[1] + 2, 2.4)]), HERO_SKIN)
-    p.part(jointed(far, e, (wrist[0], wrist[1] - 1.4), (4.8, 4.2, 3.6, 3.5, 2.7)), HERO_TOP_CANDLE,
-           [([(e[0] - 4, e[1] - 1), (e[0], e[1] + 0.4), (e[0] + 4, e[1] - 1)], 1, -1.5), ([(wrist[0] - 3, wrist[1] - 3.4), (wrist[0] + 3, wrist[1] - 3)], 0.7, -1.1)], bias=-0.12)
-    leg(hip[0] + 1.8, (261.4, 171.4), 0)
-    # the jumper, over the seat of his trousers
-    p.part(shape([(243, 105.4), (249, 104.2), (255, 105.4), (260, 109), (262.6, 117), (265, 127), (266.6, 135), (266, 139.4), (257.4, 141), (248.6, 138.6), (247, 131),
-                  (244, 122), (241.4, 115), (240.4, 108.6)], 9), HERO_TOP_CANDLE,
-           [([(247.4, 134), (253, 129), (262, 128)], 1.5, -2), ([(245, 126), (250, 121), (256, 119)], 1.4, -1.8), ([(247.6, 136), (257, 138.4), (266.4, 136.6)], 0.7, -1.4),
-            ([(247, 130), (254, 125.6), (260, 125)], 1.4, 1.4), ([(244, 106), (248.6, 109.4), (254, 106.4)], 0.9, -1.3)], bias=-0.16)
-    # the near arm, easy at his side
-    wrist = (257, 137.6)
-    e = joint(near_, wrist, m['arm'], m['fore'], -1)
-    p.part(limb([(*wrist, 2), (wrist[0] - 0.8, wrist[1] + 3, 2.6), (wrist[0] - 1.6, wrist[1] + 5.4, 1.7)]), HERO_SKIN, line=0.3)
-    p.part(limb([(wrist[0] - 2, wrist[1] + 2, 1), (wrist[0] - 3.4, wrist[1] + 4.4, 0.8)]), HERO_SKIN, cast=1)
-    p.part(jointed(near_, e, (wrist[0], wrist[1] - 1), (5, 4.5, 3.9, 3.7, 2.8)), HERO_TOP_CANDLE,
-           [([(e[0] - 5, e[1] - 1), (e[0] - 1, e[1]), (e[0] + 3, e[1] + 2)], 1, -1.7), ([(e[0] - 4, e[1] + 2.6), (e[0] + 1, e[1] + 3)], 0.9, -1.2),
-            ([(wrist[0] - 3, wrist[1] - 3.4), (wrist[0] + 3, wrist[1] - 3)], 0.7, -1.1)], bias=-0.04, line=0.36)
-    # the head: three quarters to Gran, the chin up
-    x, y = neck[0] - 2.4, neck[1] - 11.4
-    p.part(limb([(neck[0] + 0.4, neck[1], 4), (neck[0] - 0.6, neck[1] - 5, 3.4)]), HERO_SKIN, cast=1)
-    at = lambda dx, dy: (x + dx * 0.95, y + dy * 0.95)
-    p.part(shape([at(-6.6, -6), at(-8.2, -1), at(-8.4, 1.6), at(-9.2, 3), at(-8, 4.2), at(-7.4, 7), at(-4.4, 9.4), at(0, 8.6), at(4, 5), at(5, 0),
-                  at(3, -6)], 6), HERO_SKIN, bias=0.06)
-    p.part(shape([at(-8.6, -0.6), at(-9, -5), at(-7.4, -8), at(-4.6, -8.4), at(-2.4, -10.8), at(1, -9.6), at(4.4, -10), at(6, -7.4), at(9, -5.6), at(8.6, -2),
-                  at(10, 1.4), at(8, 3), at(7.4, 6.6), at(5, 6), at(3.6, 7.6), at(3, 4), at(1, 2.4), at(0.8, -1), at(-1.6, -2.6), at(-3, -1),
-                  at(-5, -3), at(-6.4, -1.4)], 6), HERO_HAIR,
-           [([at(2, -7), at(-3, -6), at(-6, -2.4)], 0.9, -1.5), ([at(2, -7), at(0, -4), at(-2.6, -1.6)], 0.9, -1.4), ([at(3, -7), at(3, -2), at(2, 3)], 0.9, -1.5),
-            ([at(4, -7), at(6, -2), at(5, 5)], 0.9, -1.5), ([at(1, -8), at(-4, -8), at(-7.6, -4)], 0.8, -1.2)])
-    p.part(limb([(x + 2.4, y + 0.8, 1.6), (x + 2, y + 3.6, 1.2)]), HERO_SKIN, cast=1)
-    X, Y = round(x), round(y)
-    for dx, dy, k in ((-3, 0, 'K'), (-3, 1, 'u'), (-4, 0, 'K'), (-4, 1, 'W'), (-7, 0, 'K'), (-7, 1, 'u'), (-3, -2, 'U'), (-4, -2, 'U'), (-2, -1, 'U'),
-                      (-8, 3, 's'), (-7, 3, 'k'), (-5, 6, 'k'), (-6, 6, 'M'), (-6, 5, 'k')):
-        p.dab(X + dx, Y + dy, k)
+    nx, ny = 253.4, 104.6                                             # the base of the neck; the hips are a torso below
+    hx, hy = nx + 1.8, ny + m['torso']
+    floor = 176
+    for side in (-1, 1):                                              # his legs, the heels off the stool
+        a, b = (hx + side * 4.4, hy + 0.6), (hx + side * 5.6 - 0.4, 168)
+        k = joint(a, b, m['thigh'], m['shin'], 1)
+        x, y = b
+        p.part(shape([(x - 3.4, y), (x + 3.4, y), (x + 4, y + 3.6), (x + 3.2, floor), (x + 3.2, floor), (x - 5.6, floor), (x - 5.6, floor), (x - 5.4, floor - 2.6), (x - 4, y + 3.4)], 3.4), HERO_BOOT,
+               [([(x - 4.6, floor - 2.4), (x, floor - 3), (x + 3.6, floor - 2.6)], 0.7, -1.2)], bias=0.08)
+        p.part(jointed(a, k, (x, y - 0.4), (7.2, 6.8, 5.7, 5.6, 4.9)), HERO_LEGS,
+               [([(k[0] - 5, k[1] - 2), (k[0], k[1] + 0.4), (k[0] + 5, k[1] - 1)], 1.1, -1.6), ([(k[0] - 4, k[1] + 2.6), (k[0] + 2, k[1] + 3)], 0.9, -1.2),
+                ([(x - 5, y - 4.4), (x, y - 2.6), (x + 5, y - 4)], 1, -1.6), ([(x - 4, y - 8), (x + 2, y - 6.6)], 0.9, -1.1),
+                ([(a[0] - 2, a[1] + 8), (a[0] - 1.6, a[1] + 16)], 1.4, 1.2)], bias=-0.06 if side < 0 else 0, line=0.22)
+    p.part(shape([(hx - 10.4, hy - 4), (hx + 10.4, hy - 4), (hx + 11.4, hy + 4), (hx + 9.6, hy + 11), (hx + 2, hy + 10), (hx, hy + 12), (hx - 2, hy + 10), (hx - 9.6, hy + 11), (hx - 11, hy + 4)], 7), HERO_LEGS,
+           [([(hx, hy + 1), (hx, hy + 12)], 1, -1.8), ([(hx - 9, hy + 9), (hx - 4, hy + 11)], 1, -1.2), ([(hx + 4, hy + 11), (hx + 9, hy + 9)], 1, -1.2)], bias=-0.04)
+    for side in (-1, 1):                                              # his arms, out to the sill
+        a, b = (nx + side * 8, ny + 5), (nx + side * 16.4, 133.6)
+        e = joint(a, b, m['arm'], m['fore'], -side)
+        x, y = b
+        p.part(limb([(x, y, 2.2), (x + side * 0.4, y + 2, 2.5), (x + side * 0.2, y + 3.6, 1.7)]), HERO_SKIN)
+        p.part(limb([(x - side * 1.6, y + 1.6, 1), (x - side * 2.8, y + 3.4, 0.8)]), HERO_SKIN, cast=0)     # the thumb
+        p.part(jointed(a, e, (x, y - 1.4), (5.2, 4.9, 4.5, 4.5, 3.6)), HERO_TOP_CANDLE,
+               [([(e[0] - 5, e[1] + 1), (e[0], e[1] - 0.4), (e[0] + 5, e[1] + 1)], 1.1, -1.7), ([(e[0] - 4, e[1] + 4), (e[0] + 3, e[1] + 3)], 0.9, -1.2),
+                ([(x - 4, y - 4), (x + 4, y - 4)], 0.8, -1.4)])
+    p.part(shape([(nx - 4, ny - 0.6), (nx + 4, ny - 0.6), (nx + 9, ny + 2), (nx + 10.6, ny + 7), (nx + 10.4, ny + 15), (hx + 11, hy - 3), (hx + 11.6, hy + 3), (hx + 10.4, hy + 5.4), (hx, hy + 6.6),
+                  (hx - 10.4, hy + 5.4), (hx - 11.6, hy + 3), (hx - 11, hy - 3), (nx - 10.2, ny + 15), (nx - 10.6, ny + 7), (nx - 9, ny + 2)], 9), HERO_TOP_CANDLE,
+           [([(nx - 9, ny + 10), (nx - 4, ny + 16), (nx + 3, ny + 17)], 1.4, -1.8), ([(nx + 9, ny + 11), (nx + 5, ny + 18), (nx - 1, ny + 21)], 1.4, -1.9),
+            ([(hx - 10, hy - 3), (hx - 3, hy - 0.6), (hx + 6, hy - 2)], 1.4, -1.8), ([(nx + 0.6, ny + 3), (nx + 0.8, ny + 12)], 1.7, -1.1),
+            ([(hx - 11, hy + 2.6), (hx, hy + 4), (hx + 11, hy + 2.6)], 0.7, -1.4)], bias=-0.1, line=0.2)
+    # the head: three quarters to Gran and tipped up to her
+    p.part(limb([(nx, ny + 0.6, 4.2), (nx - 0.6, ny - 4, 4)]), HERO_SKIN, cast=1)
+    p.part(limb([(nx - 4, ny + 0.6, 1.2), (nx, ny + 2, 1.4), (nx + 4.2, ny + 0.6, 1.2)]), HERO_TOP_CANDLE, cast=1)       # the collar
+    x, y, tip = nx - 1.2, ny - 11.8, 0.16
+    c, s = math.cos(tip) * 1.06, math.sin(tip) * 1.06
+    at = lambda dx, dy: (x + dx * c - dy * s, y + dx * s + dy * c)
+    p.part(shape([at(-6.6, -6), at(-8.2, -1), at(-8.2, 1), at(-9.2, 2.6), at(-8.2, 3.8), at(-8, 6.4), at(-6, 8.8), at(-2, 9), at(2, 7.8), at(5, 4.6), at(5, 0), at(3, -6)], 6), HERO_SKIN, bias=0.02)
+    p.part(shape([at(-8.6, -1.6), at(-9, -5), at(-7.4, -8), at(-4.6, -8.4), at(-2.4, -10.6), at(1, -9.6), at(4.4, -10), at(6, -7.6), at(8.8, -5.6), at(8.6, -2), at(9.6, 1.4), at(8, 3), at(7.4, 6.4), at(5.4, 6.4),
+                  at(4, 8), at(3, 4), at(1.4, 2.4), at(1, -1), at(-1.6, -3), at(-3, -1.8), at(-5, -3.6), at(-6.4, -2.2)], 6), HERO_HAIR,
+           [([at(2, -7), at(-3, -6), at(-6, -2.8)], 0.9, -1.5), ([at(2, -7), at(0, -4), at(-2.6, -2)], 0.9, -1.4), ([at(3, -7), at(3, -2), at(2.4, 3)], 0.9, -1.5),
+            ([at(4, -7), at(6, -2), at(5.4, 5)], 0.9, -1.5), ([at(1, -8), at(-4, -8), at(-7.6, -4)], 0.8, -1.2)])
+    p.part(limb([(*at(2.4, 0.8), 1.6), (*at(2.2, 3.4), 1.2)]), HERO_SKIN, cast=1)
+    ex, ey = map(round, at(-3.4, 0.4))
+    for dx, dy, k in ((0, 0, 'K'), (0, 1, 'K'), (-1, 0, 'K'), (-1, 1, 'W'), (-4, -1, 'K'), (-4, 0, 'u'), (0, -2, 'U'), (-1, -2, 'U'),
+                      (1, 4, 'q'), (0, 4, 'q'), (-5, 2, 's'), (-3, 5, 'k'), (-4, 5, 'M')):
+        p.dab(ex + dx, ey + dy, k)                                    # the eyes, a brow, a warm cheek, the mouth
     return p
 
 
@@ -757,7 +751,7 @@ ARM_STEPS = ['f3', 'f2', 'f1'] + ['f0'] * 15 + ['f1', 'f2', 'f3', 'f4', 'f4', 'f
 def warning():
     """ST1, the warning. Night in the lighthouse, a storm on the sea: Gran, stooped over the hand
     she rests on the sill of the round room's big window, points out at the dark water and tells
-    of the world beyond it; the boy, on a stool, leans on the sill with one hand and looks up at
+    of the world beyond it; the boy, on a stool, up on his toes with both hands on the sill, looks up at
     her. Two lights: the candle on the sill between them warms the sides that face it
     and the stone round the window; the storm behind the glass gives the edges turned away from it
     a cold line, and now and then lightning lights the sea far off. Rain runs down the glass. Her
@@ -907,9 +901,9 @@ def warning():
             film.capsule(people_, (x0_, sy + 3), (x1_, sy + 19), 1.6, 1.8, 'UUu', (-1, 0))
         fill(people_, 236, sy + 11, 268, sy + 13, 'u')
         for x in range(233, 272):
-            under = 244 <= x <= 256
+            under = 244 <= x <= 264
             for y in range(sy, sy + 4):
-                people_[y][x] = 'u' if y == sy + 3 or (under and y == sy) else 'n' if y == sy and x < 262 else 'U'
+                people_[y][x] = 'u' if y == sy + 3 or (under and y == sy) else 'n' if y == sy and x < 244 else 'U'
         gran(candle, f / (REACH - 1)).draw(people_, storm_edge)
         boy.draw(people_, storm_edge)
         people_frames.append((f'f{f}', people_))
