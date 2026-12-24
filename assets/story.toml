@@ -117,7 +117,7 @@ y = 135
 [[frame.layer]]
 sprite = "story_growing_people"
 x = 143
-y = 86
+y = 88
 
 [[frame]]
 id = "st1_beach"
@@ -172,8 +172,8 @@ frame_ms = 260
 
 [[frame.layer]]
 sprite = "story_beach_boy"
-x = 175
-y = 97
+x = 187
+y = 99
 frame_ms = 260
 
 [[frame.layer]]

@@ -529,76 +529,82 @@ def head_aside(p, x, y, k, skin, hair, face=1, tip=0.0, wind=0.0, eye='open'):
         p.dab(round(X), round(Y), c)
 
 
+def warm_edge(light, key='q', at=0.35):
+    """For Figure.draw: the outline burns with `key` where it faces the light, and nowhere else."""
+    def back(x, y, n, c):
+        (lx, ly, _), _ = light(x, y)
+        q = math.hypot(lx, ly) or 1
+        return key if (n[0] * lx + n[1] * ly) / q > at else c
+    return back
+
+
 FATHER_COAT = 'KKuuUUzq'
-FATHER_HAIR = 'KKKKuuUq'
-FATHER_SKIN = 'uukkksq'
-CHILD_TOP_DAWN = 'mmbbbBBcq'
-CHILD_HAIR_DAWN = 'KKuuuUUnq'
-CHILD_SKIN_DAWN = 'uukkkssq'
+JETTY_COAT = 'KKuuuuUU'
+JETTY_HAIR = 'KKKKKuuu'
+JETTY_SKIN = 'uuukkks'
+JETTY_TOP = 'mmbbbbBB'
+JETTY_CHILD_HAIR = 'KuuuuUU'
 
 
 def fishing(light):
-    """Father and boy on the jetty's end, from behind: the father leans to the boy and has an arm
-    round his shoulders, the other hand on his rod; the boy sits up straight with his own, his
-    head turned up to him. Returns the figure and the two hands on the rods."""
-    p = Figure(light, fill=(0, -1, 0.35), ambient=0.12, soft=0.34)
+    """Father and boy on the jetty's end, both from behind: the father, a little turned to the boy,
+    has laid a hand on his shoulder and holds his rod in the other; the boy sits up straight with
+    his own. Returns the figure and the two hands on the rods."""
+    p = Figure(light, fill=(0, -0.7, 0.7), ambient=0.16, soft=0.4)
     seat = 153
-    # the father
-    rod = (146, 115)
-    k = 1.42
-    big = HERO_GROWN
-    draw_arm(p, (164, 119), (147, 121), big, k, -1, FATHER_COAT, FATHER_SKIN, reach=(-0.2, -1), open_=False)
-    p.part(shape([(173, 109), (184, 109), (192, 113), (197, 121), (195, 132), (194, 142), (196, 150), (194, seat), (194, seat), (163, seat), (163, seat), (161, 149), (163, 140), (160, 130),
-                  (158, 121), (164, 113)], 11), FATHER_COAT,
-           [([(178, 114), (177, 126), (178, 138)], 2, -2), ([(163, 121), (168, 130), (176, 134)], 1.7, -2.2), ([(193, 123), (188, 132), (180, 136)], 1.7, -2.4),
-            ([(163, 141), (172, 146), (184, 146), (194, 142)], 1.7, -2.8), ([(163, 146), (171, 150), (182, 150), (195, 147)], 1.4, -2), ([(167, 116), (171, 126)], 2, 2), ([(189, 117), (186, 126)], 2, 1.8)])
-    p.part(limb([(179, 111, 5.6), (180, 105, 5.2)]), FATHER_SKIN)
-    p.part(shape([(170, 111), (174, 107), (180, 108.6), (186, 107), (191, 111), (187, 115), (180, 116), (173, 115)], 4), FATHER_COAT, bias=0.1)       # the collar, turned up
+    big, k = HERO_GROWN, 1.36
+    m, c = HERO_CHILD, 0.9
     # the boy
-    c, m = 0.9, HERO_CHILD
-    draw_arm(p, (224, 131), (238, 127), m, c, 1, CHILD_TOP_DAWN, CHILD_SKIN_DAWN, reach=(0.2, -1), open_=False)
-    p.part(shape([(213, 127), (221, 127), (227, 130), (229, 137), (228, 145), (229, seat), (229, seat), (206, seat), (206, seat), (207, 145), (206, 137), (208, 130)], 9), CHILD_TOP_DAWN,
-           [([(208, 138), (213, 143), (221, 143)], 1.3, -1.9), ([(228, 140), (223, 147), (214, 148)], 1.3, -2), ([(217.4, 130), (217, 138)], 1.5, -1.2)], line=0.2)
-    p.part(limb([(217, 128, 3.8), (216.6, 124, 3.6)]), CHILD_SKIN_DAWN)
-    p.part(limb([(212.6, 127.6, 1.1), (217, 129.2, 1.3), (221.4, 127.6, 1.1)]), CHILD_TOP_DAWN)
-    head_behind(p, 215.6, 116, 0.95, CHILD_SKIN_DAWN, CHILD_HAIR_DAWN, turn=-1, tip=0.16)
-    # the father's arm round him, the hand on his far shoulder
-    draw_arm(p, (191, 119), (217, 134), big, k, 1, FATHER_COAT, FATHER_SKIN, r=(5.4, 4.8, 4, 3.7, 2.7), reach=(1, -0.25), line=0.3, over=True)
-    head_behind(p, 182, 97, 1.02, FATHER_SKIN, FATHER_HAIR, turn=1, tip=0.16, curls=True)
-    for dx, dy in ((190, 102), (190, 103), (189, 104), (189, 105), (188, 105), (187, 106), (188, 104), (186, 106), (189, 103), (187, 105), (185, 106)):
-        p.dab(dx, dy, 'u' if (dx + dy) % 3 else 'U')                  # his beard
-    return p, rod, (239, 122)
+    p.part(shape([(217, 127), (225, 127), (230.4, 129.6), (232, 135), (231, 144), (232, seat), (232, seat), (211, seat), (211, seat), (211.6, 144), (210, 135), (211.8, 129.6)], 8, 0.7), JETTY_TOP,
+           [([(221, 130), (220.6, 141)], 1.4, -0.7), ([(213, 146), (219, 149.4), (228, 148)], 1.3, -1)])
+    p.part(limb([(221, 128, 3.7), (221, 123, 3.5)]), JETTY_SKIN)
+    p.part(limb([(217, 127.6, 1.1), (221, 129, 1.3), (225, 127.6, 1.1)]), JETTY_TOP, bias=0.08)
+    draw_arm(p, (213.4, 132), (208.6, 151), m, c * 0.92, 1, JETTY_TOP, JETTY_SKIN, r=(4, 3.7, 3.2, 3, 2.3), reach=(-0.2, 1), line=0.12)
+    draw_arm(p, (228.8, 132), (240, 131), m, c, 1, JETTY_TOP, JETTY_SKIN, r=(4, 3.7, 3.2, 3, 2.3), reach=(0.3, -1), open_=False, line=0.12)
+    head_behind(p, 221, 115.4, 0.94, JETTY_SKIN, JETTY_CHILD_HAIR, tip=-0.08)
+    # the father
+    p.part(shape([(172, 111), (184, 111), (191, 114.6), (195, 121), (194, 132), (193, 142), (195, 150), (194, seat), (194, seat), (162, seat), (162, seat), (161, 150), (163, 142), (161, 132),
+                  (160.6, 121), (165, 114.6)], 11, 0.6), JETTY_COAT,
+           [([(178, 116), (177.4, 138)], 1.8, -0.9), ([(164, 143), (173, 147), (184, 147), (192, 143)], 1.6, -1.4), ([(190, 124), (186, 134)], 1.6, -0.8)])
+    p.part(limb([(179, 112, 5.2), (179.6, 106, 4.8)]), JETTY_SKIN)
+    p.part(shape([(171, 111.6), (175, 108.4), (180, 109.6), (185, 108.4), (189, 111.6), (185, 114.6), (179, 115.6), (174, 114.6)], 4), JETTY_COAT, bias=0.08)        # the collar
+    draw_arm(p, (165.4, 119.4), (148, 126), big, k, -1, JETTY_COAT, JETTY_SKIN, r=(5, 4.6, 3.9, 3.5, 2.5), reach=(-0.35, -1), open_=False, line=0.14)
+    draw_arm(p, (190.6, 119.4), (209, 131.4), big, k * 0.8, 1, JETTY_COAT, JETTY_SKIN, r=(6.2, 5.6, 4.6, 4.1, 3), reach=(1, -0.12), line=0.2, over=True)     # on the boy's shoulder
+    head_behind(p, 181, 98.4, 0.98, JETTY_SKIN, JETTY_HAIR, turn=1, tip=0.1, curls=True)
+    return p, (147, 120), (241, 126)
 
 
-CHILD_SHORTS = 'uUUzzzXq'
+CHILD_SHORTS = 'uUUzzzXX'
+BEACH_TOP = 'mbbbBBBB'
+BEACH_SKIN = 'ukkkssSS'
+BEACH_HAIR = 'KuuuUUnn'
 
 
 def kite_boy(light, x, sole, hand, f):
-    """The boy flying the kite, from behind: he leans back against its pull on wide-set feet, one
-    arm up the string, the other out for balance, his head back to follow it. `hand` is the fist
-    on the string, `f` the gust in his shirt and hair."""
+    """The boy flying the kite, from behind and a little turned to it: his weight on one straight
+    leg, the other set aside, one arm up the string, the other loose along his side, his head
+    lifted to follow it. `hand` is the fist on the string, `f` the gust in his shirt and hair."""
     k, m = 0.68, HERO_CHILD
-    p = Figure(light, fill=(-0.2, -0.8, 0.6), ambient=0.24, soft=0.3)
-    pull = (hand[0] - x - 16) * 0.35
-    hx, hy = x - 3 + pull * 0.4, sole - 28.6
-    nx, ny = x - 4 + pull, hy - m['torso'] * k
-    for side, foot in ((-1, x - 9.6), (1, x + 5.4)):                    # bare legs, bare feet dug into the sand
-        a, b = (hx + side * 3.2, hy), (foot, sole - 2.6)
-        j = joint(a, b, m['thigh'] * k * 1.06, m['shin'] * k * 1.06, -side)
-        p.part(limb([(b[0] - 0.4, sole - 2, 1.9), (b[0] + side * 1.4, sole - 1, 1.7), (b[0] + side * 3.2, sole - 0.6, 1.1)]), HERO_SKIN)
-        p.part(jointed(a, j, b, (4.4, 3.8, 2.7, 3, 1.7)), HERO_SKIN, [([(j[0] - 2, j[1]), (j[0] + 2, j[1])], 0.7, -0.9)])
-        mid = (a[0] + (j[0] - a[0]) * 0.78, a[1] + (j[1] - a[1]) * 0.78)
-        p.part(limb([(*a, 5.4), (*mid, 4.7)]), CHILD_SHORTS, [([(mid[0] - 4, mid[1] - 1), (mid[0], mid[1] - 3)], 0.8, -1.1)], line=0.2)
-    p.part(shape([(hx - 7.4, hy - 4), (hx + 7.4, hy - 4), (hx + 8, hy + 3), (hx + 4, hy + 5), (hx, hy + 6), (hx - 4, hy + 5), (hx - 8, hy + 3)], 5), CHILD_SHORTS, [([(hx, hy), (hx, hy + 7)], 0.8, -1.4)])
-    # the free arm, out behind for balance
-    draw_arm(p, (nx - 6, ny + 3.4), (nx - 17.4, ny + 12.6), m, k, -1, HERO_TOP, HERO_SKIN, r=(5, 4.8, 4.2, 4, 3), reach=(-0.8, 0.5), bare=True)
-    # the arm up the string
-    draw_arm(p, (nx + 6, ny + 3), (hand[0] - 1.6, hand[1] + 2.6), m, k * 1.04, 1, HERO_TOP, HERO_SKIN, r=(5, 4.8, 4.2, 4, 3), reach=(0.5, -0.9), bare=True, open_=False)
-    p.part(shape([(nx - 3, ny - 0.4), (nx + 3, ny - 0.4), (nx + 7.6, ny + 2), (nx + 8, ny + 7), (hx + 8, hy - 7), (hx + 8.4, hy - 1), (hx + 7, hy + 1), (hx, hy + 1.6), (hx - 7.4, hy + 1), (hx - 11 - f * 2, hy + 1.6 - f),
-                  (hx - 9.6 - f, hy - 5), (nx - 7.6, ny + 9), (nx - 7.8, ny + 3)], 6.5), HERO_TOP,
-           [([(nx + 6, ny + 5), (nx, ny + 9), (hx - 7, hy - 5)], 1.2, -2), ([(nx + 7, ny + 9), (hx, hy - 6), (hx - 9 - f, hy - 1)], 1.2, -2), ([(nx, ny + 2), (nx - 0.4, ny + 7)], 1.2, -1)], line=0.15)
-    p.part(limb([(nx, ny + 0.4, 3), (nx + 0.6, ny - 3, 2.8)]), HERO_SKIN)
-    head_behind(p, nx + 1.4, ny - 8.4, 0.74, HERO_SKIN, HERO_HAIR, turn=1, tip=-0.2, wind=-1.2 - f)
+    p = Figure(light, fill=(-0.1, -0.7, 0.7), ambient=0.24, soft=0.34)
+    pull = (hand[0] - x - 14) * 0.3
+    hx, hy = x, sole - 27.6
+    nx, ny = x - 0.6 + pull, hy - m['torso'] * k
+    for foot, a, bend in ((x + 6.4, (hx + 3, hy), -1), (x - 2.6, (hx - 2.8, hy), 1)):            # the free leg, then the one he stands on
+        b = (foot, sole - 2.6)
+        j = joint(a, b, m['thigh'] * k, m['shin'] * k, bend)
+        p.part(limb([(foot - 0.6, sole - 2, 1.8), (foot + 1.6, sole - 1.2, 1.6), (foot + 3.6, sole - 0.7, 1.1)]), BEACH_SKIN)
+        p.part(jointed(a, j, b, (3.8, 3.4, 2.5, 2.6, 1.6)), BEACH_SKIN, [([(j[0] - 1.6, j[1]), (j[0] + 1.6, j[1])], 0.6, -0.7)])
+        mid = (a[0] + (j[0] - a[0]) * 0.84, a[1] + (j[1] - a[1]) * 0.84)
+        p.part(limb([(*a, 4.6), (*mid, 4.2)]), CHILD_SHORTS, line=0.14)
+    p.part(shape([(hx - 7, hy - 4), (hx + 7, hy - 4), (hx + 7.4, hy + 2), (hx + 4, hy + 4), (hx, hy + 4.6), (hx - 4, hy + 4), (hx - 7.4, hy + 2)], 5, 0.7), CHILD_SHORTS, [([(hx + 0.4, hy), (hx + 0.4, hy + 5)], 0.7, -1)])
+    p.part(shape([(nx - 3, ny - 0.4), (nx + 3, ny - 0.4), (nx + 7.2, ny + 1.8), (nx + 7.6, ny + 6), (hx + 7, hy - 7), (hx + 7.4, hy - 1), (hx + 7, hy + 0.6), (hx, hy + 1.4), (hx - 7.4, hy + 0.8),
+                  (hx - 8.4 - f, hy - 0.6), (hx - 7.4, hy - 6), (nx - 7.4, ny + 7), (nx - 7, ny + 2)], 6.5, 0.7), BEACH_TOP,
+           [([(nx + 0.6, ny + 3), (nx + 0.8, ny + 12)], 1.1, -0.9), ([(nx + 6, ny + 6), (nx + 1, ny + 10)], 1, -0.9), ([(hx + 6, hy - 5), (hx - 1, hy - 2.6), (hx - 7, hy - 3)], 1.1, -1.1)], line=0.12)
+    draw_arm(p, (nx - 6.2, ny + 3.8), (nx - 9.4, ny + 20.4), m, k, 1, BEACH_TOP, BEACH_SKIN, r=(4.4, 4.2, 3.6, 3.4, 2.7), reach=(0.1, 1), bare=True, line=0.14)      # loose along his side
+    draw_arm(p, (nx + 5.8, ny + 3.4), (hand[0] - 1, hand[1] + 2.8), m, k * 1.02, 1, BEACH_TOP, BEACH_SKIN, r=(4.4, 4.2, 3.6, 3.4, 2.7), reach=(0.3, -1), bare=True, open_=False, line=0.14)
+    p.part(limb([(nx, ny + 0.4, 2.8), (nx + 0.6, ny - 3, 2.6)]), BEACH_SKIN)
+    p.part(limb([(nx - 3, ny + 0.4, 0.9), (nx, ny + 1.4, 1), (nx + 3.2, ny + 0.4, 0.9)]), BEACH_TOP, bias=0.08)
+    head_behind(p, nx + 1.2, ny - 8, 0.74, BEACH_SKIN, BEACH_HAIR, turn=1, tip=-0.16, wind=-0.8 - f)
     return p
 
 
@@ -610,25 +616,48 @@ NIGHT_SKIN = 'ukkkssS'
 NIGHT_HAIR = 'KKuuuUn'
 
 
+def head_asleep(p, x, y, k, tip, skin, hair):
+    """A sleeper's face toward us, a cheek on the pillow: drawn upright, then laid over by `tip`."""
+    at = about(x, y, k, tip)
+    p.part(shape([at(-7.6, -2), at(-8.4, -6), at(-5, -9.6), at(0, -10.8), at(5.4, -9.4), at(8.4, -5), at(8.2, 0), at(5, 2), at(-5, 2)], 6 * k), hair)                       # the hair behind
+    p.part(limb([(*at(-7.4, 0.4), 1.5 * k), (*at(-7, 2.8), 1.1 * k)]), skin)                                              # an ear
+    p.part(shape([at(-6.8, -5), at(0, -7), at(6.6, -5), at(7, 0), at(6.4, 3.6), at(3.4, 7.2), at(0.6, 8.2), at(-2.4, 7.2), at(-6, 3.6), at(-7, 0)], 7 * k, 0.8), skin, bias=0.06)
+    p.part(limb([(*at(0.7, 0.4), 0.7 * k), (*at(0.9, 2.6), 1.1 * k)]), skin, cast=1, bias=0.05)                              # the nose
+    p.part(shape([at(-7.6, 0.6), at(-8.8, -4), at(-6.6, -9), at(-1, -11.2), at(5, -10), at(8.6, -5.6), at(8.2, -0.6), at(6.6, -3), at(5.4, -4.6), at(3.8, -2.6), at(2, -5), at(-0.6, -3), at(-2.4, -5.2),
+                  at(-4.4, -2.6), at(-5.6, -3.4)], 5 * k), hair,
+           [([at(0, -10), at(-3, -7), at(-4.4, -3)], 0.8 * k, -1.2 * k), ([at(0, -10), at(1, -7), at(-0.4, -4)], 0.8 * k, -1.2 * k), ([at(1, -10), at(4, -7), at(4, -3.6)], 0.8 * k, -1.2 * k),
+            ([at(-2, -10), at(-6, -7), at(-7.6, -2)], 0.8 * k, -1.2 * k), ([at(3, -9.6), at(7, -6), at(7.6, -2)], 0.8 * k, -1.2 * k)])
+    for cx in (-2.9, 3.9):                                            # the eyes shut, the lashes a soft arc
+        for i in range(9):
+            t = i / 4 - 1
+            X, Y = at(cx + t * 1.7, 1 + 0.75 * (1 - t * t))
+            p.dab(round(X), round(Y), 'u')
+    for i in range(7):                                                # the mouth at rest
+        t = i / 3 - 1
+        X, Y = at(0.8 + t * 1.5, 5 + 0.35 * (1 - t * t))
+        p.dab(round(X), round(Y), 'k')
+
+
 def asleep(light, b):
-    """The hero asleep on his back: his face in profile on the pillow, one arm out of the quilt with
-    the hand on his chest, one knee up under it. `b` is how far his chest has risen."""
-    k, m = 2.0, HERO_GROWN
-    p = Figure(light, fill=(0.2, -0.9, 0.5), ambient=0.12, soft=0.3)
-    p.part(shape([(238, 146), (241, 138), (252, 132), (268, 133), (284, 128), (302, 125), (314, 130), (317, 142), (316, 156), (300, 163), (260, 163), (242, 160)], 12), PILLOW,
-           [([(262, 138), (270, 146), (276, 156)], 3, -3.6), ([(300, 129), (296, 140), (300, 152)], 2, -2.6), ([(310, 134), (306, 146)], 1.6, -2), ([(284, 131), (290, 142)], 2, -2)])
-    p.part(limb([(240, 142 - b, 8.6), (252, 142 - b * 0.6, 7), (262, 140, 6.2)]), NIGHT_SKIN)                            # the neck
-    p.part(shape([(222, 134 - b), (234, 130 - b), (246, 132 - b), (252, 137 - b), (253, 146), (250, 156), (238, 162), (220, 162)], 9), PYJAMA,
-           [([(250, 134 - b), (244, 142), (245, 154)], 1.3, -2.4), ([(238, 132 - b), (232, 142), (232, 152)], 1.6, -2)])          # his chest and shoulder
-    head_aside(p, 271, 136 - b * 0.3, 1.62, NIGHT_SKIN, NIGHT_HAIR, face=-1, tip=1.28, eye='shut')
-    # the quilt over him: the feet, the knee drawn up, the hips, the chest
-    top = [(54, 156), (66, 151), (84, 147), (96, 139), (103, 137), (111, 140), (124, 133), (138, 122), (147, 119.6), (155, 123), (166, 133), (178, 138), (192, 137), (206, 134 - b), (220, 131.4 - b), (231, 133 - b),
-           (235, 139 - b), (236, 148)]
-    q = shape(top + [(237, 163), (237, 163), (54, 163), (54, 163)], 15, 0.9)
+    """The hero asleep on his side, toward us: a cheek on the pillow, a hand by his face, the quilt
+    up over his shoulder, his knees a little bent under it. `b` is how far his side has risen."""
+    p = Figure(light, fill=(0.2, -0.9, 0.5), ambient=0.14, soft=0.34)
+    p.part(shape([(236, 150), (239, 141), (250, 135), (268, 134), (286, 128), (304, 126), (315, 131), (317, 143), (316, 156), (300, 163), (258, 163), (240, 160)], 12, 0.8), PILLOW,
+           [([(262, 156), (276, 158), (288, 154)], 2, -2.4), ([(302, 130), (298, 140), (302, 152)], 2, -2), ([(288, 134), (292, 144)], 2, -1.6)])
+    p.part(limb([(236, 147 - b * 0.5, 7.4), (252, 146, 5.6)]), NIGHT_SKIN)                                                    # the neck
+    p.part(limb([(238, 137 - b, 3), (243, 143 - b, 3.4), (245, 151, 3.2)]), PYJAMA, line=0.2)                                  # the collar of his pyjamas
+    head_asleep(p, 266, 139.6, 1.42, 1.02, NIGHT_SKIN, NIGHT_HAIR)
+    p.part(limb([(228, 160, 4.4), (240, 158, 3.9), (248, 156.6, 3.4)]), PYJAMA, [([(246, 153), (247.4, 160)], 0.8, -1.2)], line=0.3)       # a forearm out of the quilt, the hand on the pillow
+    p.part(limb([(250, 156.2, 2.8), (254, 155.4, 3)]), NIGHT_SKIN, line=0.2)
+    for i in range(4):
+        p.part(limb([(255, 153.6 + i * 1.5, 1.1), (259.4 - abs(i - 1) * 0.6, 153.2 + i * 1.7, 1)]), NIGHT_SKIN, cast=1)
+    # the quilt: feet, knees, the hip, the waist, the shoulder
+    top = [(54, 157), (62, 151), (76, 148), (92, 147), (108, 144), (124, 140), (140, 134), (154, 128.4), (166, 126), (178, 127.6), (190, 130.6 - b * 0.5), (202, 131 - b), (214, 127.6 - b), (224, 125.4 - b), (232, 127.6 - b),
+           (238, 134 - b), (240, 144)]
+    q = shape(top + [(238, 156), (234, 163), (234, 163), (54, 163), (54, 163)], 16, 0.85)
     p.part(q, QUILT_BLUE,
-           [([(147, 121), (142, 138), (128, 162)], 3, 3.4), ([(150, 124), (160, 142), (168, 162)], 3, 3), ([(144, 128), (148, 146), (148, 163)], 2.4, -4),
-            ([(136, 126), (122, 144), (106, 158)], 2.2, -3.4), ([(158, 128), (176, 146), (190, 160)], 2.4, -3.8), ([(104, 139), (100, 150), (90, 162)], 2.2, 2.6),
-            ([(196, 138), (200, 150), (196, 162)], 2.2, -3), ([(222, 134 - b), (214, 148), (212, 162)], 2.2, -2.8), ([(80, 150), (74, 156), (70, 162)], 1.8, -2.2)], cast=3)
+           [([(168, 128), (150, 141), (126, 151), (112, 152)], 4, 2.6), ([(112, 152), (134, 157), (160, 160)], 3, 1.6), ([(170, 134), (156, 148), (140, 155)], 2.4, -2.2),
+            ([(196, 133), (192, 146), (182, 158)], 2.4, -2.2), ([(212, 131 - b), (206, 146), (204, 160)], 2.2, -1.8), ([(226, 130 - b), (222, 144), (224, 158)], 2.6, 1.8), ([(96, 149), (90, 156), (88, 162)], 2, -1.6)], cast=3)
     for (x, y) in q:                                                  # patches that follow what lies under them
         lift = 0
         for (x0, y0), (x1, y1) in zip(top, top[1:]):
@@ -639,12 +668,8 @@ def asleep(light, b):
         if (int(u // 13) + int(v * 2.99)) % 2:
             p.px[x, y][1] = QUILT_PLUM
         if abs(u % 13) < 1 and y % 2 or abs(v * 2.99 % 1) < 0.05 and x % 2:
-            p.px[x, y][0] -= 0.16                                     # the stitches
-    fold = [(231, 132 - b), (236, 133 - b), (239, 139 - b), (240, 150), (240, 163), (240, 163), (231, 163), (231, 163), (232, 150), (230, 139 - b)]
-    p.part(shape(fold, 4), PILLOW, [([(236, 138 - b), (234, 150), (237, 160)], 1, -1.6)], cast=2)            # the sheet, turned down
-    # his near arm on the quilt, the hand on his chest
-    a, wrist = (243, 141 - b), (206, 139 - b)
-    draw_arm(p, a, wrist, m, k * 0.86, -1, PYJAMA, NIGHT_SKIN, r=(5.4, 4.8, 4, 3.8, 2.9), reach=(-1, 0.05), line=0.4)
+            p.px[x, y][0] -= 0.12                                     # the stitches
+    p.part(limb([(225, 126.6 - b, 2), (233, 129 - b, 2.8), (238.4, 136 - b, 3.1), (240, 145, 3.1), (237, 154, 3), (232, 162, 2.6)]), PILLOW, [([(236, 133 - b), (239.6, 144), (235, 157)], 0.8, -1)], cast=2, line=0.1)   # the sheet, turned down
     return p
 
 
@@ -728,25 +753,28 @@ def wreck(light):
     return p
 
 
+HELM_TOP = 'mbbbBBBc'
+HELM_HAIR = 'KuuuUUnn'
+HELM_LEGS = 'KmbQQVV'
+
+
 def helmsman(light, gy, flap, sheet, tiller):
-    """The hero at the helm, in profile, sitting back against the pull of the sail: the near hand on
-    the `tiller` behind him, the far one hauling the `sheet`, the face to the sun, the hair and the
-    jumper blown back. `gy` is the gunwale."""
+    """The hero at the helm, in profile, sitting upright in the stern: the near arm back to the
+    `tiller`, the far one ahead on the `sheet`, the face to the sun, the hair and the jumper blown
+    back. `gy` is the gunwale."""
     k, m = 1.4, HERO_GROWN
-    p = Figure(light, fill=(0.2, -0.9, 0.45), ambient=0.16, soft=0.36)
-    hx, hy = 118, gy + 1
-    nx, ny = hx - 5, hy - m['torso'] * k - 1
-    draw_arm(p, (nx + 5, ny + 7), sheet, m, k, 1, HERO_TOP, HERO_SKIN_DAWN, reach=(1, 0.1), bias=-0.1, open_=False)
-    p.part(limb([(hx + 2, hy - 1, 9), (hx + 14, hy - 5, 8), (hx + 25, hy - 6, 6.4), (hx + 28, hy + 4, 6)]), HERO_LEGS_DAWN,
-           [([(hx + 6, hy - 9), (hx + 18, hy - 7), (hx + 26, hy - 10)], 1.4, 1.4), ([(hx + 20, hy - 1), (hx + 26, hy - 4)], 1.3, -2)])          # a thigh, the knee up
-    p.part(shape([(nx - 2, ny - 1), (nx + 6, ny - 1), (nx + 11, ny + 5), (nx + 13, ny + 14), (hx + 11, hy - 8), (hx + 11, hy + 3), (hx - 10, hy + 3), (hx - 12 - flap * 0.6, hy - 5), (nx - 11 - flap, ny + 17),
-                  (nx - 10, ny + 8), (nx - 7, ny + 1)], 10), HERO_TOP,
-           [([(nx + 9, ny + 8), (nx + 2, ny + 15), (nx - 8 - flap, ny + 18)], 1.7, -2.6), ([(nx + 11, ny + 15), (hx + 2, hy - 10), (hx - 10, hy - 6)], 1.7, -2.8), ([(hx + 10, hy - 5), (hx, hy - 3), (hx - 10, hy)], 1.5, -2.2),
-            ([(nx + 4, ny + 3), (nx - 3, ny + 12)], 1.8, 1.8)])
-    p.part(limb([(nx + 2, ny + 1, 5.2), (nx + 5, ny - 5, 4.8)]), HERO_SKIN_DAWN)
-    p.part(limb([(nx - 3, ny + 1, 1.8), (nx + 2, ny + 2.6, 2.1), (nx + 8, ny + 1, 1.8)]), HERO_TOP)
-    draw_arm(p, (nx - 2.4, ny + 8), tiller, m, k, -1, HERO_TOP, HERO_SKIN_DAWN, r=(5.2, 4.6, 3.8, 3.5, 2.7), reach=(-1, 0.3), line=0.3, open_=False)
-    head_aside(p, nx + 6.4, ny - 12, 1.36, HERO_SKIN_DAWN, HERO_HAIR, tip=-0.08, wind=2 + flap)
+    p = Figure(light, fill=(0.1, -0.8, 0.6), ambient=0.2, soft=0.36)
+    hx, hy = 116, gy + 1
+    nx, ny = hx, hy - m['torso'] * k - 1
+    p.part(limb([(hx + 2, hy - 1, 8.4), (hx + 14, hy - 5, 7.6), (hx + 25, hy - 6, 6.2), (hx + 28, hy + 4, 5.8)]), HELM_LEGS, [([(hx + 19, hy - 1), (hx + 25, hy - 4)], 1.2, -1.4)])          # a thigh, the knee up
+    draw_arm(p, (nx + 4, ny + 7.6), sheet, m, k, 1, HELM_TOP, HERO_SKIN_DAWN, r=(5, 4.5, 3.8, 3.4, 2.6), reach=(1, 0), bias=-0.08, open_=False, line=0.1)
+    p.part(shape([(nx - 4, ny - 1), (nx + 4, ny - 1), (nx + 7.6, ny + 3), (nx + 9.4, ny + 10), (hx + 8.6, hy - 9), (hx + 9, hy + 3), (hx - 8, hy + 3), (hx - 8.4 - flap * 0.4, hy - 4), (nx - 8 - flap * 0.3, ny + 18),
+                  (nx - 8.6, ny + 9), (nx - 7.4, ny + 2)], 9, 0.75), HELM_TOP,
+           [([(hx + 9, hy - 8), (hx, hy - 5), (hx - 9, hy - 5)], 1.5, -1.6), ([(nx + 8, ny + 12), (nx + 3, ny + 17)], 1.4, -1.2)])
+    p.part(limb([(nx, ny + 1, 5), (nx + 2, ny - 5, 4.6)]), HERO_SKIN_DAWN)
+    p.part(limb([(nx - 5, ny + 0.6, 1.8), (nx, ny + 2.4, 2.1), (nx + 6, ny + 0.8, 1.8)]), HELM_TOP, bias=0.06)
+    draw_arm(p, (nx - 4, ny + 7), tiller, m, k, -1, HELM_TOP, HERO_SKIN_DAWN, r=(5.4, 4.7, 3.9, 3.5, 2.6), reach=(-1, 0.3), line=0.3, bias=0.05, open_=False, over=True)
+    head_aside(p, nx + 3.4, ny - 12, 1.36, HERO_SKIN_DAWN, HELM_HAIR, wind=2 + flap)
     return p
 
 
@@ -784,8 +812,8 @@ def ashore(light, x, sole, f):
 
 def growing():
     """ST1, growing up: dawn at the end of the jetty, the father and the boy fishing side by
-    side, seen from behind against the sun coming up out of the sea, his arm round the boy's
-    shoulders, each turned a little to the other. One light, the low sun in front of them: it
+    side, seen from behind against the sun coming up out of the sea, the father's hand on the
+    boy's shoulder. One light, the low sun in front of them: it
     catches the folds, the boards take its sheen, the mist lies on the water."""
     hz = 104
     sun = (206, hz - 1)
@@ -839,7 +867,7 @@ def growing():
         return (dx / d * 0.95, dy / d * 0.95, 0.12), 0.95
     people_ = grid(SW, SH)
     pair, rod_a, rod_b = fishing(low_sun)
-    pair.draw(people_)
+    pair.draw(people_, warm_edge(low_sun))
     rods = []
     for f in range(4):                                                # the rods bob, the lines drift
         g = grid(SW, SH)
@@ -1598,7 +1626,8 @@ def beach():
     boy = []
     for f in range(4):                                                # in step with the kite: the string tugs, the body gives
         b = grid(SW, SH)
-        kite_boy(lambda x, y: ((0.86, -0.3, 0.41), 0.8), bx + 25, feet + 1, (bx + 38 + TUG[f][0], by + 5 + TUG[f][1]), f % 2).draw(b)
+        glow = lambda x, y: ((0.86, -0.3, 0.41), 0.6)
+        kite_boy(glow, bx + 25, feet + 1, (bx + 38 + TUG[f][0], by + 5 + TUG[f][1]), f % 2).draw(b, warm_edge(glow))
         boy.append((f'f{f}', b))
     kite = []
     for f in range(4):
@@ -1809,11 +1838,10 @@ def date():
 
 def bedroom():
     """ST8, the night. The boy's room high in the lighthouse, by moonlight: he sleeps on his
-    back under the patchwork quilt, a knee drawn up, a hand on his chest. Far out on the sea to
+    side under the patchwork quilt, a cheek on the pillow, a hand by his face. Far out on the sea to
     the east a green light rises from the water, swells and fades; its glow comes in over the
-    sill and crosses the quilt, and he sleeps on. His head on the pillow and his arm in
-    pyjamas are out of the quilt, which follows his body down to his feet and rises and falls
-    with his breathing."""
+    sill and crosses the quilt, and he sleeps on. The quilt is up over his shoulder,
+    follows his body down to his feet and rises and falls with his breathing."""
     wx0, wy0, wx1, wy1 = 196, 14, 316, 98                             # the window's glass
     lx, ly = (wx0 + wx1) // 2, 56                                     # where the moonlight comes in
     hz = 64                                                           # the horizon in the glass
@@ -2568,7 +2596,7 @@ def launch():
 
 def depart():
     """ST11, the departure: the boat under a small sail on the open sea, heading east into the
-    sunrise; Saltmere small behind it, the lighthouse dark. The hero sits back at the helm, a hand on the
+    sunrise; Saltmere small behind it, the lighthouse dark. The hero sits upright at the helm, a hand on the
     tiller and one on the sheet, his face to the sun."""
     hz = 104
     g, sea = sky_sea(hz, DAWN, seed=12)
@@ -2609,10 +2637,11 @@ def depart():
         fill(b, 80, gy - 15, mx + 2, gy - 12, 'u')
         line(b, mx + 1, 14 + dy, 334, gy - 6, '1')
         film.rim(b, 1, 0, 'L', only='6')
-        fist = (90, gy - 11)                                          # the hand on the tiller, and the one on the sheet
-        line(b, 146, gy - 24, 172, gy - 13, 'u'); line(b, 146, gy - 24, 134, gy, '4')
+        fist, hand = (80, gy - 7), (151, gy - 22)                                          # the hand on the tiller, and the one on the sheet
+        line(b, hand[0] + 3, hand[1], 172, gy - 13, 'u'); line(b, hand[0] + 3, hand[1], hand[0] - 2, gy, '4')
         line(b, 36, gy - 2, fist[0], fist[1] + 1, 'u'); line(b, 36, gy - 1, fist[0], fist[1] + 2, 'U')
-        helmsman(lambda x, y: ((0.93, -0.12, 0.34), 0.78), gy, flap, (142, gy - 25), fist).draw(b)
+        glow = lambda x, y: ((0.93, -0.12, 0.34), 0.62)
+        helmsman(glow, gy, flap, hand, fist).draw(b, warm_edge(glow))
         big_boat(b, 40, gy - 2, 300, mast=False)
         for x in range(44, 336):                                      # the hull's reflection on the water
             col = [y for y in range(SH) if b[y][x] != '.']
