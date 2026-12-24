@@ -2684,6 +2684,16 @@ glyph = "+"
 color = "stone-4"
 layer = "object"
 
+# The same grave once the striped shell from the beach has been left there.
+[[tile]]
+id = "grave_gramps_shell"
+sprite = "grave_gramps_shell"
+walk = false
+encounter = 0
+glyph = "+"
+color = "stone-4"
+layer = "object"
+
 [[tile]]
 id = "shed_doors"
 sprite = "shed_doors"
