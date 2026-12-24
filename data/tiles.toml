@@ -2318,6 +2318,17 @@ glyph = " "
 color = "stone-1"
 layer = "ground"
 
+# The dark outside a room that is not a rectangle. Only above a wall or beside it: below one, the
+# engine takes it for floor and shows the wall's front.
+[[tile]]
+id = "room_dark"
+sprite = "lh_void"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
 [[tile]]
 id = "lh_living_top"
 sprite = "lh_living_top"
