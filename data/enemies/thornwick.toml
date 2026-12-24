@@ -105,7 +105,7 @@ description = "A shell that walks on its own. Inside, it is empty."
 [[enemy]]
 id = "howlgrima"
 name = "Howlgrima"
-sprite = "greymane"
+sprite = "howlgrima"
 level = 4
 hp = 70
 attack = 9
