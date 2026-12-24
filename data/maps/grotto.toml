@@ -13,7 +13,7 @@ region = "Thornwick Vale"
 place = "grotto"
 music = "cave"
 dark = true
-# encounters = "grotto" goes here once the table is in data/encounters.toml.
+encounters = "grotto"
 
 grid = '''
 ##############################

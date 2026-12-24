@@ -283,8 +283,12 @@ fn parked_people_appear_on_no_map_at_any_hour() {
     assert!(parked.contains(&"hal"), "the old villagers are parked");
     for hour in 0..24 {
         g.time = GameTime(hour * 60);
-        for id in &parked {
-            assert_eq!(everywhere(&app, &g, id), [], "{id} at {hour}:00");
+        for (map, _) in c.maps.iter().filter(|(_, m)| m.def.generator.is_none()) {
+            let field = Field::enter(map, &g, c);
+            let seen: Vec<&str> = field.npcs.iter().map(|n| n.npc.as_str()).collect();
+            for id in &parked {
+                assert!(!seen.contains(id), "{id} on {map} at {hour}:00");
+            }
         }
     }
 }
