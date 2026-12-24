@@ -63,8 +63,8 @@ grid = '''
 ~~~~~~ss&&&&&Y..:..Y&&&&&&&Psss&&&&&&&&&&&:..........&&&&Pss~~~~~~~~~~~~~~~~~~
 ~~~~~~As&&&&&...:...&&&&&&PsssssPY&&&&&&&&:.XXXXXXX..P&&Pss~~~~~~~~~~ss~~~~~~~
 ~~~~~~ssY&&&Y.......Y&&&&&ssssssssP&&&&&..:.XXXXXXXf..YPsss~~~~~~~~Assss~~~~~~
-~~~~~~sssPY&.........&&&&YsssssssssY&&&&..:.XXXXXXXc.Y.Css~~~~~~~~~Assss~~~~~~
-~~~~~~~sss.PY.......&&&&Y.sq~~sssss.Y&&&..:.XXXHXXX0sss~~~~~~~~~~~~ssAs~~~~~~~
+~~~~~~sssPY&.........&&&&YsssssssssY&&&&..:.XXXXXXX..Y.Css~~~~~~~~~Assss~~~~~~
+~~~~~~~sss.PY.......&&&&Y.sq~~sssss.Y&&&..:.XXXHXXXssss~~~~~~~~~~~~ssAs~~~~~~~
 ~~~~~~~~gs~.....ssssYYPY.sss~~~~sssC.P&YPs:::::=ssfssss~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~ssssssssssssssssCss~~~~~~~sss&&sssssss~|~sssss~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~sssssssssssssssssg~~~~~~~~~~ss&Pssgssss~|~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -90,7 +90,6 @@ grid = '''
 "-" = "scarp_rock_in_se"
 "." = "grass"
 "/" = "sea_rock"
-"0" = "barrel"
 "1" = "scarp_rock_in_nw"
 "2" = "scarp_rock_in_sw"
 "3" = "scarp_rock_in_ne"
@@ -127,7 +126,6 @@ grid = '''
 "Y" = "tree"
 "Z" = "scarp_earth_stairs"
 "b" = "bench"
-"c" = "crate"
 "e" = "scarp_rock_e"
 "f" = "flowerbed"
 "g" = "gull"
@@ -168,6 +166,69 @@ when = ["!flag:bedtime"]
 at = [15, 24]
 scene = "grave"
 
+[[signs]]
+at = [53, 16]
+scene = "well"
+
+[[signs]]
+at = [54, 18]
+scene = "washing"
+
+[[signs]]
+at = [55, 18]
+scene = "washing"
+
+[[signs]]
+at = [55, 13]
+scene = "garden"
+
+[[signs]]
+at = [55, 15]
+scene = "garden"
+
+[[signs]]
+at = [12, 26]
+scene = "bench"
+
+[[signs]]
+at = [51, 35]
+scene = "jetty_gap"
+
+[[signs]]
+at = [10, 35]
+scene = "crab_boot"
+
+[[signs]]
+at = [17, 13]
+scene = "crab_sideways"
+
+[[signs]]
+at = [27, 49]
+scene = "crab_barefoot"
+
+[[signs]]
+at = [34, 21]
+scene = "striped_shell"
+when = ["!flag:striped_found"]
+
+# The shell glints on the sand until the hero picks it up.
+[[patches]]
+at = [34, 21]
+tile = "glint"
+when = ["!flag:striped_found"]
+
+# A crate and a barrel by the boathouse that break open once and are gone: grass and sand stay.
+[[chests]]
+id = "saltmere_crate"
+at = [51, 48]
+breaks = "crate"
+
+[[chests]]
+id = "saltmere_barrel"
+at = [51, 49]
+breaks = "barrel"
+item = "herb"
+
 [[chests]]
 id = "saltmere_cairn"
 at = [31, 35]
@@ -181,7 +242,7 @@ item = "tonic"
 [[chests]]
 id = "saltmere_clearing"
 at = [25, 39]
-gold = 25
+item = "herb"
 
 [[chests]]
 id = "saltmere_boathouse"

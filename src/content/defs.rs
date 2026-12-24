@@ -505,7 +505,15 @@ pub enum Gait {
     Hop,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+/// Words that take the place of others while their conditions hold.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TextWhen {
+    pub when: Vec<String>,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemUse {
     #[serde(default)]
@@ -537,6 +545,9 @@ pub struct ItemUse {
     /// longer of the two.
     #[serde(default)]
     pub repel_steps: Option<u32>,
+    /// For key items: using it while exploring plays this scene. The item stays in the bag.
+    #[serde(default)]
+    pub scene: Option<String>,
 }
 
 impl ItemUse {
@@ -547,7 +558,7 @@ impl ItemUse {
 
     /// Used on the whole party while exploring, with no one to pick.
     pub fn no_target(&self) -> bool {
-        self.warp_home || self.repel() > 0
+        self.warp_home || self.repel() > 0 || self.scene.is_some()
     }
 
     /// Only while exploring, never in battle.
@@ -563,6 +574,9 @@ pub struct ItemDef {
     pub name: String,
     pub kind: ItemKind,
     pub description: String,
+    /// Shown in place of `description`: the first whose conditions hold.
+    #[serde(default)]
+    pub description_when: Vec<TextWhen>,
     #[serde(default)]
     pub price: u32,
     #[serde(default)]
@@ -603,6 +617,15 @@ pub struct ItemDef {
     /// active member wears this: the name of its sprite (a firefly). Only for the eye.
     #[serde(default)]
     pub follower: Option<String>,
+}
+
+impl ItemDef {
+    /// What using it from the bag does: for consumables, and key items that play a scene.
+    pub fn bag_use(&self) -> Option<&ItemUse> {
+        self.use_effect
+            .as_ref()
+            .filter(|u| self.kind == ItemKind::Consumable || u.scene.is_some())
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -726,12 +749,22 @@ pub enum TimeWindow {
     Night,
 }
 
-/// A boss's later form. What it leaves out stays as it was.
+/// A boss's later form. What it leaves out stays as it was. It begins on `below` or on
+/// `alone`, one of the two, and only once.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EnemyPhase {
-    /// It begins when health falls below this share of the most, from 0 to 1.
+    /// It begins when health falls below this share of the most, from 0 to 1 (0: not by its
+    /// health). Until then a blow brings the boss down to 1 HP and no further.
+    #[serde(default)]
     pub below: f64,
+    /// It begins when nobody else on its side is left standing. Until then the boss can fall
+    /// like anyone, and then the form never comes.
+    #[serde(default)]
+    pub alone: bool,
+    /// Its new art, with the frames of the change (empty: the one before). Without new art
+    /// only the numbers and the line said change: statuses and stat changes stay.
+    #[serde(default)]
     pub sprite: String,
     #[serde(default)]
     pub name: Option<String>,
@@ -1053,6 +1086,9 @@ pub struct Warp {
     pub when: Vec<String>,
     #[serde(default)]
     pub blocked: Option<String>,
+    /// Who says `blocked`, as the `speaker` of a node. None: it shows with no name.
+    #[serde(default)]
+    pub blocked_speaker: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1560,6 +1596,9 @@ pub struct CompanionDef {
     pub stats: Stats,
     pub gear: Vec<String>,
     pub bio: String,
+    /// Shown in place of `bio`: the first whose conditions hold.
+    #[serde(default)]
+    pub description_when: Vec<TextWhen>,
     #[serde(default)]
     pub personality: Personality,
     /// What they like and dislike, for comments and approval.
@@ -1572,6 +1611,10 @@ pub struct CompanionDef {
     /// While all of these hold, they can't be moved to the reserve.
     #[serde(default)]
     pub locked_when: Vec<String>,
+    /// Nobody makes a memory, a rumour or a remark of their joining, and the model's tales
+    /// leave them out.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1623,6 +1666,10 @@ pub struct QuestDef {
     /// Can be taken again once finished, failed or expired (bounties).
     #[serde(default)]
     pub repeatable: bool,
+    /// Only the journal knows of it: how it ends leaves no memory, rumour, remark or notice
+    /// of gratitude, and the model never hears of it.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 impl QuestDef {

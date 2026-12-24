@@ -463,6 +463,9 @@ fn from_the_landing_on_the_boat_that_left_is_never_seen_again() {
     // The game's own scenes: `launch` ends with `scene:arrival`, which takes its place.
     for effects in [true, false] {
         let mut app = app_with(effects);
+        // The boat leaves only once the hero has it in mind.
+        let s = app.session.as_mut().unwrap();
+        s.g.flags.insert("take_boat".into());
         open(&mut app, "launch");
         let depth = app.stack.len();
         let mut frames: Vec<Option<String>> = Vec::new();

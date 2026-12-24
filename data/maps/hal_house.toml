@@ -53,6 +53,8 @@ id = "hal_bookshelf"
 at = [2, 1]
 item = "tidewright_page_5"
 hidden = true
+# The Tidewright's pages wait until Thornwick's trouble is over.
+when = ["flag:thornwick_done"]
 
 [[signs]]
 at = [1, 1]
