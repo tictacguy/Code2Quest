@@ -624,6 +624,18 @@ id = "mira_wants_nilo"
 say = [["Dove vai? Voglio vedere Nilo."]]
 
 [[scene]]
+id = "mira_wants_pouch"
+
+[scene.nodes.a]
+say = [["E con che soldi parti?"]]
+
+[scene.nodes.b]
+say = [["Soldi?"]]
+
+[scene.nodes.c]
+say = [["...Torniamo indietro. Passiamo da Skrimpa."]]
+
+[[scene]]
 id = "mira_wants_nilo_gate"
 
 [scene.nodes.a]
