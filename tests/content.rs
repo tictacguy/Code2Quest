@@ -150,7 +150,7 @@ fn every_map_is_reachable_from_the_start() {
     // because its building in Thornwick is another house now.
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
     assert_eq!(missing, ["chapel"], "maps with no way in");
-    // Every NPC stands somewhere: the travelling merchants in their camps.
+    // Every NPC stands somewhere, the travelling merchants in their camps; parked ones nowhere.
     let placed: BTreeSet<&String> = c
         .maps
         .values()
@@ -161,7 +161,12 @@ fn every_map_is_reachable_from_the_start() {
                 .flat_map(|n| n.merchant.iter().map(|m| &m.id)),
         )
         .collect();
-    let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
+    let unplaced: Vec<&String> = c
+        .npcs
+        .iter()
+        .filter(|(id, n)| !n.parked && !placed.contains(id))
+        .map(|(id, _)| id)
+        .collect();
     assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");
 }
 
@@ -414,8 +419,8 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     }
     assert_eq!(
         m.def.chests.len(),
-        3,
-        "the wreck's cargo, the spit and the tide pool"
+        6,
+        "the wreck's crate and three barrels, the spit and the tide pool"
     );
     let edge: Vec<_> = all
         .iter()

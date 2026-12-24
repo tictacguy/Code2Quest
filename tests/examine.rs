@@ -231,6 +231,9 @@ fn a_shelf_with_no_sign_says_what_its_kind_says() {
 #[test]
 fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     let mut app = app();
+    // The page is behind the books only once the first chapter is over.
+    let s = app.session.as_mut().unwrap();
+    s.g.flags.insert("thornwick_done".into());
     let want = shelf_line(&app);
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);
