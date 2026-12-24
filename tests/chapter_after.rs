@@ -499,6 +499,59 @@ fn there_are_no_coins_before_the_pouch() {
     assert_eq!(paid.keys().collect::<Vec<_>>(), ["npc grunk"], "{paid:#?}");
 }
 
+/// Whoever has never been to Skrimpa's gets the pouch there on the third day, once Nilo has been
+/// seen and before the road east, at any time of the day or the night: the shop is open, she is
+/// behind her counter, and the pouch comes before anything else. A game that already had coins
+/// keeps them.
+#[test]
+fn skrimpa_gives_the_pouch_at_any_hour_before_the_road_east() {
+    let dir = TempDir::new("after-pouch");
+    let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
+    app.press(Act::Confirm);
+    settle(&mut app);
+    for (hour, coins) in [(6, 0), (12, 0), (18, 0), (23, 0), (23, 40)] {
+        let case = format!("at {hour}, with {coins} coins");
+        let door = {
+            let content = &app.ctx.content;
+            let g = &mut app.session.as_mut().unwrap().g;
+            for f in [
+                "wolves_done",
+                "night_passed",
+                "keeper_down",
+                "nilo_met_after",
+            ] {
+                g.flags.insert(f.into());
+            }
+            g.flags.remove("skrimpa_prima_1");
+            g.take_item("coin_pouch", 1);
+            g.recruit("mira", content);
+            g.gold = coins;
+            g.time.advance_to_hour(hour);
+            assert_eq!(g.time.hour(), hour);
+            let maps = maps_on_foot(content, g, ("vale", TOWN_GATE), &[]);
+            assert!(maps.contains("shop"), "{case}: the shop is shut");
+            let warps = &content.map("thornwick").def.warps;
+            warps.iter().find(|w| w.to == "shop").expect("a door").pos
+        };
+        app.warp("shop", door.0, door.1);
+        settle(&mut app);
+        let here = &app.session.as_ref().unwrap().field.npcs;
+        assert!(
+            here.iter().any(|n| n.npc == "skrimpa"),
+            "{case}: no Skrimpa"
+        );
+        let talk = Talk::npc(&mut app, "skrimpa").expect("she talks");
+        app.queue.push(Mode::Talk(Box::new(talk)));
+        for _ in 0..2 {
+            app.tick();
+        }
+        settle(&mut app);
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!(g.count("coin_pouch"), 1, "{case}: no pouch");
+        assert_eq!(g.gold, coins, "{case}: the coins change");
+    }
+}
+
 /// Everything there is to read on these maps for a party in this state: signs, and the scenes
 /// of signs and triggers, on every path, except the triggers that play `but`.
 fn to_read(c: &Content, g: &GameState, maps: &BTreeSet<String>, but: &str) -> Vec<String> {
