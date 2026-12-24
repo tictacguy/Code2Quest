@@ -740,21 +740,26 @@ def lakebed():
 
 
 def cobble_flooded(phase=0):
-    """The low square under a hand of water when the lake rose, 64x64, three frames: the cobbles
-    of `cobble` seen through it, gone teal, ripples of light drifting over."""
-    import re
+    """The low square under a hand of water when the lake rose, 64x64, three frames: the lake's
+    turquoise over the cobbles of `cobble`, the joints a dull grey half lost in it, short grey
+    streaks of the sky lying on the water, flecks of the lake's light water drifting over.
+    Never brighter nor more vivid than the lake beside it, at any hour."""
     import os
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'sprites', 'tiles', 'town.sprite')
     text = open(path).read()
     block = text[text.index('sprite cobble\n'):]
     rows = [r for r in block.split('\n')[3:67]]
-    tint = {'4': 'd', '5': 'D', '3': 'A', '2': 'a', '1': 'b', 'x': 'd', 'w': 'D', 'X': 'A', 'z': 'a', 'e': 'A',
-            'E': 'd', 'Z': 'd', 'f': 'D', 'W': 'D', 'u': 'a', 'U': 'A', 'n': 'd', 'm': 'b', 'K': 'b'}
-    g = [[tint.get(c, 'A') for c in r[:64]] for r in rows]
+    g = [['A'] * 64 for _ in range(64)]
     for y in range(64):
         for x in range(64):
-            if (x * 3 + y * 7 + phase * 5) % 23 == 0 or (x * 5 - y * 3 + phase * 7) % 31 == 0:
-                g[y][x] = 'D'
+            if rows[y][x] in 'eX':                                    # the joints, half lost in the water
+                g[y][x] = '2' if (x + y) % 2 else 'A'
+            elif y % 3 != 2 and (x + (y * y * 5 + y * 3) % 11) % 11 < 3:   # the sky in it
+                g[y][x] = '3'
+    for y in range(64):
+        for x in range(64):
+            if (x * 3 + y * 7 + phase * 5) % 29 == 0 and g[y][x] == 'A':
+                g[y][x] = 'd'                                         # the lake's light water drifting over
     return g
 
 

@@ -453,58 +453,48 @@ when = ["flag:lake_one_mark"]
 at = [17, 0]
 legend = { "s" = "sand", "p" = "pier_plaque_tip", "2" = "notch_post_2" }
 grid = '''
-ss
-  s
-  s                              s
-   s                          sss   ss
-    s                       ss        sss
-                           s             s
-   s                       s              s
-    s                      s              s
-    s                      s               s
-     s                     s               s
-                           s               s
-        ss                                  s
-          s                 s               s
-           s                 s             s
-                            s             s
-            s                ss          s
-            s                  ss      ss
-             s                   s  ss
-              2                   ss
+    s                           ss
+  sss
+  sss     s                     ssss
+    ss    s                    ss    ss
+                                      sss
+                                         s
+          ss               s
+            sssss          s
+                ss   ss
+                      ss   s               s
+                       s   s               ss
+                       s                    s
+                            s               s
+                             s             ss
+                      s     s              s
+                      s      ss            s
+                             ss           ss
+                     s        ss    ss  sss
+                      2         sssss
                                        p
-                s
-                 s
-                  s
-                   s
-                    s
-                     s
-                     s
-                     s
-                     s
-                     s
-                      s
                        s
+                       ss
                         s
-                         sssssss
-                                s
-                                s
-                                s
-                                s
-                                s
+                        s
 
-                                  s
-                                   s
-                                    s
+                       s
+                       s
+                      ss
+                     ss
+                     ss
+                      ss
+
+
+
+                             s   ss
+                                  s  s
                                      s
-                                      s
-                                      s
                                        s
-                                       s
+                                       ss
                                         s
-                                        s
-                                         s
-                                         s
+
+                                         sssss
 '''
 
 # The King's Still, two marks down (A and C open, B shut): more shore, the old quay and its
@@ -515,72 +505,62 @@ when = ["flag:lake_kings_still"]
 at = [17, 0]
 legend = { "s" = "sand", "q" = "dock_old_moss", "e" = "dock_old_moss_end", "p" = "pier_plaque", "3" = "notch_post_3" }
 grid = '''
-sss
-  ss                             s
-  ss                          ssssssss
-   ss                       sssss   sssss
-    ss                     sss        ssss
-                          ss             ss
-   s                      ss              ss
-    ss                    ss              ss
-    ss                    ss               ss
-     ss                   ss               ss
-                          ss               ss
-        ss                                  ss
-          ss               ss               ss
-           ss               ss             ss
-                           ss             ss
-            ss              sss          ss
-            ss               ssss      sss
-             ss                sss  ssqss
-              3                  sssssq
-                                  ss  ep
-                ss
-                 ss
-                  ss
-                   ss
-                    ss
-                     ss
-                     ss
-                     ss
-                     ss
-                     ss
-                      s
-                       ss
-                        ssssssss
-                         ssssssss
-                                ss
-                                ss
-                                s
-                                s
-                                ss
+    ss                          ss
+  sss                         ssssssss
+  sss     s                  sssssssssss
+    ss ssss                  ssss    ssssss
+          ss                          ssssss
+                      s                  sss
+          ss  ssss    ss   s               ss
+            ssssssss sss   s               ss
+                ss   ssss                  ss
+                      sss  s               sss
+                       ss  s               sss
+                       ss                   ss
+                       s   ss               ss
+                         sssss             sss
+                      ssss  s              sss
+                      s      ss            ss
+                      ss     ss           sss
+                     s       sss    ssqssssss
+                      3      sssssssssq ssss
+                             ssssssss eps
+                       sss    ss
+                       ssss
+                        ss
+                        ss
 
-                                  ss
-                                   ss
-                                    ss
+                       s
+                       sss
+                      sss
+                     sss
+                     ssss
+                      sss
+
+
+                              ssssss
+                             s   sssss
+                                  s  ss
                                      ss
-                                      ss
-                                      ss
-                                       ss
-                                       ss
-                                        ss
-                                        ss
-                                         ss
-                                         ss
+                                       s
+                                       sss
+                                        sss
+                                          sssss
+                                         ssssss
 '''
 
 # B alone sends the lake up a mark: the low end of the square floods until the next dawn.
 [[patch_sets]]
 id = "square_flooded"
 when = ["flag:reedholm_square_flooded"]
-at = [13, 19]
-legend = { "f" = "ford" }
+at = [26, 20]
+legend = { "f" = "cobble_flooded" }
 grid = '''
-fffff fffff
-ffffffffff
- fffffff
-  ffffff
-   ffff
+ fff
+fffff
+ffffff
+ffffff
+ fff
 '''
 
 # At dusk stones come up across the lake, round the shrine's rock to the foot of its steps...

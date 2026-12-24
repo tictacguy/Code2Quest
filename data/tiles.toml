@@ -5302,7 +5302,8 @@ encounter = 0
 glyph = "~"
 color = "water-1"
 layer = "ground"
-priority = 3
+water = true
+priority = 2
 blend = true
 edge = "a"
 
