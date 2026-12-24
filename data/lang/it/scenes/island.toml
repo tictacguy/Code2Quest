@@ -24,6 +24,9 @@ id = "hearth"
 [scene.nodes.out]
 say = [["Il fuoco è spento. Non era mai successo."]]
 
+[scene.nodes.for_whom]
+say = [["Il fuoco è spento. Potrei riaccenderlo, ma per chi?"]]
+
 [scene.nodes.fire]
 say = [["Il fuoco non si spegne mai. È la prima cosa che mi hanno insegnato."]]
 
@@ -38,6 +41,9 @@ say = [["La pianta della mamma. Le parla. Dice che risponde più di papà."]]
 
 [[scene]]
 id = "gran_bed"
+
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
 
 [scene.nodes.morning]
 say = [["Le coperte sono per terra. Si è alzata di corsa."]]
@@ -59,6 +65,9 @@ say = [["Scialli. E sotto gli scialli, altri scialli."]]
 
 [[scene]]
 id = "parents_bed"
+
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
 
 [scene.nodes.morning]
 say = [["Il cuscino della mamma è finito sul pavimento."]]
@@ -158,3 +167,14 @@ id = "boat_window"
 
 [scene.nodes.a]
 say = [["Il vetro è bianco di sale. Non si vede fuori."]]
+
+[[scene]]
+id = "grandpa_desk"
+
+[scene.nodes.a]
+say = [
+  [
+    "La polvere è stata smossa solo qui. Qualcuno ha guardato tra le carte del nonno.",
+    "C'è una mappa del mare, disegnata a mano. A est, in fondo, c'è una costa.",
+  ],
+]

@@ -2,7 +2,7 @@
 # twenty-five years ago today; the island calls it his death, and nobody says otherwise.
 # Talk: the first entry whose conditions pass is played. Every entry has a condition, so no
 # small talk, no remembered lines and no line from the model: they would spoil the story.
-# The morning after comes first, then the evening, then the special lines, then the day's
+# The morning after comes first (the three on the kitchen floor), then the evening, then the special lines, then the day's
 # sequence: each talk sets `<npc>_prima_N`, the next one needs it, and the last one repeats.
 # A node with `when` is skipped when it does not hold, on to its `go`.
 # Sprites are stand-ins until the family has its own: Gran wears Gran Ottilie's old colours.
@@ -19,6 +19,8 @@ faction = "saltmere"
 personality = { courage = 0.4, compassion = 0.9, honesty = 0.5, sociability = 0.5, caution = 1.0, curiosity = 0.2 }
 knows = ["The island is the only safe place in the world.", "Her husband Jonas was lost twenty-five years ago today."]
 talk = [
+  { when = ["flag:farewell"], node = "covered" },
+  { when = ["flag:seen_gran_fallen_1"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "evening" },
   { when = ["!flag:gran_prima_1"], node = "prima_1" },
@@ -130,10 +132,20 @@ fade = true
 do = ["set:talked_gran", "set:bedtime", "warp:lighthouse:4:5", "rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
 
 [npc.nodes.fallen]
+speaker = ""
 say = [[
-  "Gran sits against the wall with her eyes closed, as if she were listening for something.",
-  "She doesn't answer. Her hands are cold.",
+  "Gran is lying by the table. Around her neck is the key to Grandpa's room.",
+  "{hero} tries VITA, the way she taught him. Nothing happens.",
 ]]
+do = ["set:seen_gran_fallen_1"]
+
+[npc.nodes.fallen_again]
+speaker = ""
+say = [["Her hands are cold."]]
+
+[npc.nodes.covered]
+speaker = ""
+say = [["I won't lift the blanket."]]
 
 [[npc]]
 id = "mother"
@@ -147,6 +159,8 @@ faction = "saltmere"
 personality = { courage = 0.6, compassion = 0.8, honesty = 0.7, sociability = 0.7, caution = 0.7 }
 knows = ["Today is twenty-five years since her father was lost."]
 talk = [
+  { when = ["flag:farewell"], node = "covered" },
+  { when = ["flag:seen_mother_fallen_1"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["!flag:mother_prima_1"], node = "prima_1" },
   { when = ["!flag:mother_prima_2"], node = "prima_2" },
@@ -199,10 +213,29 @@ do = ["set:mother_prima_3"]
 say = [["Wipe your feet. Sand gets everywhere, and I mean everywhere."]]
 
 [npc.nodes.fallen]
-say = [[
-  "Mum lies by the hearth. The kettle has boiled dry beside her.",
-  "She doesn't move.",
-]]
+speaker = ""
+say = [["Mum is on the floor by the hearth. She is holding the good ladle in both hands."]]
+do = ["set:seen_mother_fallen_1"]
+go = "fallen_found"
+
+[npc.nodes.fallen_found]
+when = ["!flag:ladle_found"]
+speaker = "hero"
+say = [["You'd found it."]]
+go = "fallen_still"
+
+[npc.nodes.fallen_still]
+when = ["flag:ladle_found"]
+speaker = "hero"
+say = [["You've still got it in your hand, Mum."]]
+
+[npc.nodes.fallen_again]
+speaker = ""
+say = [["Her eyes are closed."]]
+
+[npc.nodes.covered]
+speaker = ""
+say = [["I won't lift the blanket."]]
 
 [[npc]]
 id = "father"
@@ -216,6 +249,8 @@ faction = "saltmere"
 personality = { courage = 0.5, compassion = 0.7, honesty = 0.8, sociability = 0.6, caution = 0.6 }
 knows = ["The lamp needs trimming. It always needs trimming."]
 talk = [
+  { when = ["flag:farewell"], node = "covered" },
+  { when = ["flag:seen_father_fallen_1"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["flag:boot_seen", "flag:talked_father", "!flag:boot_told"], node = "boot" },
   { when = ["!flag:father_prima_1"], node = "prima_1" },
@@ -292,7 +327,20 @@ say = [["Then it's mine, all right."]]
 do = ["set:boot_told"]
 
 [npc.nodes.fallen]
-say = [[
-  "Dad lies at the foot of the stairs, the lamp trimmer still in his hand.",
-  "He doesn't move.",
-]]
+speaker = ""
+say = [["Dad is at the foot of the stairs. He has the poker from the hearth in his hand."]]
+do = ["set:seen_father_fallen_1"]
+go = "fallen_hero"
+
+[npc.nodes.fallen_hero]
+speaker = "hero"
+say = [["He didn't want anyone going up."]]
+
+[npc.nodes.fallen_again]
+speaker = ""
+say = [["He doesn't answer."]]
+
+[npc.nodes.covered]
+speaker = ""
+say = [["I won't lift the blanket."]]
+

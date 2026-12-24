@@ -176,6 +176,9 @@ say = [["Prima passo dalla nonna."]]
 [scene.nodes.slept]
 say = [["Ho dormito quasi tutta la notte."]]
 
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
+
 [scene.nodes.a]
 say = [["{hero} si addormenta al lento girare della lampada."]]
 

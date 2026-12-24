@@ -305,7 +305,8 @@ fn flag(app: &App, f: &str) -> bool {
 }
 
 /// The day on Saltmere, from anywhere on the island to the boat: the visits, Gran sending the
-/// hero to bed, the night, and Grandpa's room, which holds the hero until the wardrobe.
+/// hero to bed, the night, the kitchen the morning after, and Grandpa's room, which holds the
+/// hero until the wardrobe.
 fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "mother");
@@ -335,17 +336,38 @@ fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "gran");
     assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
-    let t = code2quest::game::GameTime(minute(app));
-    assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
-    assert!(!clock_runs(app), "on the island the clock stays still");
+    // A new game's clock stands still all day; a save from before the island runs its own
+    // until the night.
+    if flag(app, "clock_still") {
+        let t = code2quest::game::GameTime(minute(app));
+        assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
+        assert!(!clock_runs(app), "on the island the clock stays still");
+    }
 
     enter(app, "lighthouse_upstairs");
     use_at(app, (3, 5));
     assert!(flag(app, "massacre"));
+    let t = code2quest::game::GameTime(minute(app));
+    assert_eq!((t.hour(), t.minute()), (6, 0), "six in the morning");
+    assert!(!clock_runs(app), "the morning after, the clock stays still");
+
+    // Down to the kitchen first: the frame of the morning, and the hero is back where the
+    // stairs come down.
+    enter(app, "lighthouse");
+    assert!(!flag(app, "saw_family"), "nothing seen from the stairs");
+    assert!(walk_to(app, &[(5, 4)]));
+    settle(app);
+    assert!(flag(app, "saw_family"), "the kitchen");
+    let s = app.session.as_ref().unwrap();
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 5, 3));
+
+    // Then up to Grandpa's door.
+    enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_gran");
     assert!(walk_to(app, &[(5, 3)]));
     settle(app);
+    assert!(flag(app, "door_seen"), "the broken door");
     enter(app, "lighthouse_attic");
     walk_to(app, &[(7, 3)]);
     settle(app);
@@ -493,10 +515,10 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert_ne!(top(&app), "create", "creation finishes");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Gran taught the three runes in the opening frames. On the island the clock waits for
-    // bedtime, and the hero wears plain clothes until Grandpa's wardrobe.
+    // Gran taught the three runes in the opening frames. On the island the clock stands still
+    // until the boat leaves, and the hero wears plain clothes until Grandpa's wardrobe.
     assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
-    assert!(!clock_runs(&mut app), "the clock waits for bedtime");
+    assert!(!clock_runs(&mut app), "the clock stands still on the island");
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (3, 5));
@@ -508,6 +530,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     enter(&mut app, "lighthouse_upstairs");
     enter(&mut app, "lighthouse");
     leave_by(&mut app, (4, 6), Act::Down);
+    assert!(flag(&app, "farewell"), "the three covered on the way out");
     enter(&mut app, "boathouse");
     use_at(&mut app, (5, 3));
     settle(&mut app);

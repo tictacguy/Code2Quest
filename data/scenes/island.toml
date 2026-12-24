@@ -34,12 +34,16 @@ say = [["The cups are all broken."]]
 [[scene]]
 id = "hearth"
 talk = [
+  { when = ["flag:saw_family"], node = "for_whom" },
   { when = ["flag:massacre"], node = "out" },
   { node = "fire" },
 ]
 
 [scene.nodes.out]
 say = [["The fire is out. That has never happened before."]]
+
+[scene.nodes.for_whom]
+say = [["The fire is out. I could light it again, but for whom?"]]
 
 [scene.nodes.fire]
 say = [["The fire never goes out. It's the first thing they ever taught me."]]
@@ -62,10 +66,14 @@ say = [["Mum's plant. She talks to it. She says it answers more than Dad does."]
 [[scene]]
 id = "gran_bed"
 talk = [
+  { when = ["flag:farewell"], node = "empty" },
   { when = ["flag:massacre"], node = "morning" },
   { when = ["flag:bedtime"], node = "evening" },
   { node = "day" },
 ]
+
+[scene.nodes.empty]
+say = [["An empty bed."]]
 
 [scene.nodes.morning]
 say = [["The covers are on the floor. She got up in a hurry."]]
@@ -94,10 +102,14 @@ say = [["Shawls. And under the shawls, more shawls."]]
 [[scene]]
 id = "parents_bed"
 talk = [
+  { when = ["flag:farewell"], node = "empty" },
   { when = ["flag:massacre"], node = "morning" },
   { when = ["flag:bedtime"], node = "evening" },
   { node = "day" },
 ]
+
+[scene.nodes.empty]
+say = [["An empty bed."]]
 
 [scene.nodes.morning]
 say = [["Mum's pillow has ended up on the floor."]]
@@ -247,3 +259,15 @@ start = "a"
 
 [scene.nodes.a]
 say = [["The glass is white with salt. You can't see out."]]
+
+# Grandpa's desk, the morning after.
+[[scene]]
+id = "grandpa_desk"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The dust has only been disturbed here. Someone has been through Grandpa's papers.",
+  "There's a map of the sea, drawn by hand. Far to the east, at the very edge, there's a coast.",
+]]
+do = ["set:map_seen"]

@@ -309,6 +309,7 @@ say = [["The lock is still shut. They split the wood."]]
 [[scene]]
 id = "sleep"
 talk = [
+  { when = ["flag:farewell"], node = "empty" },
   { when = ["flag:massacre"], node = "slept" },
   { when = ["flag:bedtime"], node = "a" },
   { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "gran_first" },
@@ -323,6 +324,9 @@ say = [["I'll go and see Gran first."]]
 
 [scene.nodes.slept]
 say = [["I slept through almost the whole night."]]
+
+[scene.nodes.empty]
+say = [["An empty bed."]]
 
 [scene.nodes.a]
 frame = "st8_night"

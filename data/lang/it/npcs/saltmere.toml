@@ -74,10 +74,16 @@ say = [["Su, fila. Domani mi serve una mano nell'orto."]]
 [npc.nodes.fallen]
 say = [
   [
-    "La nonna è seduta contro il muro, a occhi chiusi, come se stesse ascoltando qualcosa.",
-    "Non risponde. Ha le mani fredde.",
+    "La nonna è stesa vicino al tavolo. Al collo ha la chiave della stanza del nonno.",
+    "{hero} prova con VITA, come gli ha insegnato lei. Non succede niente.",
   ],
 ]
+
+[npc.nodes.fallen_again]
+say = [["Ha le mani fredde."]]
+
+[npc.nodes.covered]
+say = [["Non sollevo la coperta."]]
 
 [[npc]]
 id = "mother"
@@ -125,12 +131,19 @@ say = [["I gabbiani oggi fanno un gran baccano. Ogni anno, in questo giorno, è 
 say = [["Pulisciti i piedi. La sabbia va dappertutto, e dico dappertutto."]]
 
 [npc.nodes.fallen]
-say = [
-  [
-    "La mamma è a terra vicino al focolare. Accanto a lei, il bollitore è rimasto senz'acqua.",
-    "Non si muove.",
-  ],
-]
+say = [["La mamma è a terra accanto al focolare. Stringe il mestolo buono con tutte e due le mani."]]
+
+[npc.nodes.fallen_found]
+say = [["L'avevi trovato."]]
+
+[npc.nodes.fallen_still]
+say = [["Ce l'hai ancora in mano, mamma."]]
+
+[npc.nodes.fallen_again]
+say = [["Ha gli occhi chiusi."]]
+
+[npc.nodes.covered]
+say = [["Non sollevo la coperta."]]
 
 [[npc]]
 id = "father"
@@ -187,9 +200,14 @@ say = [["Largo."]]
 say = [["Allora è proprio il mio."]]
 
 [npc.nodes.fallen]
-say = [
-  [
-    "Il papà è a terra ai piedi delle scale, con le forbici della lampada ancora in mano.",
-    "Non si muove.",
-  ],
-]
+say = [["Papà è ai piedi delle scale. In mano ha l'attizzatoio del focolare."]]
+
+[npc.nodes.fallen_hero]
+say = [["Non voleva far salire nessuno."]]
+
+[npc.nodes.fallen_again]
+say = [["Non risponde."]]
+
+[npc.nodes.covered]
+say = [["Non sollevo la coperta."]]
+
