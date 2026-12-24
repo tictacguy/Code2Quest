@@ -217,6 +217,9 @@ fn the_wolves_come_before_everyone_and_no_shell_is_picked_up() {
     visit(&mut app, "aldren_house", "aldren");
     assert!(flag(&app, "wolves_paid"));
     assert_eq!(gold(&app), 60, "Aldren's pay");
+    assert!(holds(&app, "quest:mill_wolves=done"));
+    visit(&mut app, "aldren_house", "aldren");
+    assert_eq!(gold(&app), 60, "he pays once");
     sleep_at_the_tavern(&mut app);
     let mut app = again(app, &dir);
 

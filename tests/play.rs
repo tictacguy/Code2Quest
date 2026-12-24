@@ -4,7 +4,6 @@
 mod player;
 
 use code2quest::ai::{AiConfig, AiError, Prompt, Provider, provider::Health};
-use code2quest::app::talk::Talk;
 use code2quest::app::{App, BATTLE_FADE_OUT_FRAMES, Mode, ai::AiHost, demo, title};
 use code2quest::game::state::Dir;
 use code2quest::input::Act;
