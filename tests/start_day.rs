@@ -7,8 +7,8 @@ use code2quest::content::Content;
 use code2quest::input::Keymap;
 use code2quest::render::Art;
 
-/// Day 1 of Bloom, the second season, at 05:00.
-const BLOOM_1: u32 = 28 * 1440 + 300;
+/// Day 1 of Bloom, the second season, at 08:00, when a new game starts.
+const BLOOM_1: u32 = 28 * 1440 + 480;
 
 fn app(minute: u32) -> App {
     let a = Assets::embedded();

@@ -279,6 +279,7 @@ fn context_overflow_and_server_errors_fail_cleanly() {
             ),
             &crate::combat::tests::fixture().0,
         ),
+        &crate::combat::tests::fixture().0,
         "brought down the Warden",
         "the Archive",
     );
@@ -687,7 +688,12 @@ fn live_ollama() {
         ),
         &content,
     );
-    let p = tasks::narrate(&g, "drove the bramblehogs out of the barley", "Thornwick");
+    let p = tasks::narrate(
+        &g,
+        &content,
+        "drove the bramblehogs out of the barley",
+        "Thornwick",
+    );
     o.submit("live", PRIORITY_PLAYER, p, tasks::valid_narration)
         .unwrap();
     let t = Instant::now();

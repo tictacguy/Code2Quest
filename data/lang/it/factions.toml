@@ -3,7 +3,7 @@
 id = "thornwick"
 name = "Thornwick"
 label = "Villaggio"
-leader = "Anziano Hal"
+leader = "Aldren"
 goal = "Portare a casa l'orzo e tenere al sicuro le greggi tutto l'anno."
 
 [[faction]]

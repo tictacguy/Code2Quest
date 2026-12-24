@@ -13,27 +13,52 @@ exit = { at = [0, 0], to = "saltmere", pos = [48, 50] }
 grid = '''
 ############
 ##o#####o###
-#N.......T0#
+#N.......T.#
 #...lUr....#
-#.........x#
+#..........#
 #####_######
 '''
 
 [legend]
 "#" = "wall_wood"
 "." = "floor_wood"
-"0" = "barrel"
 "U" = "boat_tarp_c"
 "l" = "boat_tarp_l"
 "r" = "boat_tarp_r"
 "_" = "rug"
 "o" = "window"
-"x" = "crate"
 "N" = "net_rack"
 "T" = "shelf_tools"
 
 [[signs]]
 at = [5, 3]
-text = ["Grandpa's boat, asleep under its tarp. You were told never to touch it."]
 scene = "launch"
-when = ["flag:take_boat"]
+
+[[signs]]
+at = [4, 3]
+scene = "launch"
+
+[[signs]]
+at = [6, 3]
+scene = "launch"
+
+[[signs]]
+at = [2, 1]
+scene = "boat_window"
+
+[[signs]]
+at = [8, 1]
+scene = "boat_window"
+
+
+# A crate and a barrel that break open once and are gone: only the floor stays.
+[[chests]]
+id = "boathouse_crate"
+at = [10, 4]
+breaks = "crate"
+item = "herb"
+
+[[chests]]
+id = "boathouse_barrel"
+at = [10, 2]
+breaks = "barrel"

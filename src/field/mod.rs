@@ -218,7 +218,13 @@ pub enum Step {
     Moved,
     Warp(String, i32, i32),
     Exit(String, i32, i32),
-    WarpRefused(String),
+    WarpRefused(Refusal),
+}
+
+/// Why a warp stays shut: the words shown, and who says them, if anyone.
+pub struct Refusal {
+    pub speaker: Option<String>,
+    pub text: String,
 }
 
 impl Field {
@@ -1138,11 +1144,12 @@ impl Field {
         }
         if let Some(w) = self.warp_at(nx, ny, content) {
             if !g.check_all(&w.when, content) {
-                return Step::WarpRefused(
-                    w.blocked
-                        .clone()
+                return Step::WarpRefused(Refusal {
+                    speaker: w.blocked_speaker,
+                    text: w
+                        .blocked
                         .unwrap_or_else(|| crate::lang::tr("The way is shut.").into()),
-                );
+                });
             }
             return Step::Warp(w.to.clone(), w.pos.0, w.pos.1);
         }
