@@ -170,9 +170,10 @@ impl Opening {
 pub struct Talk {
     src: Src,
     beats: VecDeque<Beat>,
-    /// The line on screen, whole, and which of its steps shows.
+    /// The line on screen, whole, and where in it (a byte offset) the step on screen
+    /// starts: a box that changes width makes its steps again from there.
     line: Option<(Option<Speaker>, String)>,
-    step: usize,
+    from: usize,
     /// Characters on a line of the box, as it was last drawn: the line's steps are made to
     /// fill it.
     cols: Cell<usize>,
@@ -201,7 +202,7 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
-            step: 0,
+            from: 0,
             cols: Cell::new(PAGE_CHARS),
             shown: 0,
             choices: Vec::new(),
@@ -566,33 +567,51 @@ impl Talk {
     /// on Enter.
     fn show(&mut self, speaker: Option<Speaker>, line: &str) {
         self.line = Some((speaker, line.to_string()));
-        self.step = 0;
+        self.from = 0;
         self.shown = 0;
     }
 
-    /// The line's steps, in a box `cols` characters wide.
-    fn steps(&self, cols: usize) -> Vec<String> {
+    /// What is left of the line from the step on screen.
+    fn rest(&self) -> &str {
         self.line
             .as_ref()
-            .map(|(_, l)| pages(l, cols))
-            .unwrap_or_default()
+            .and_then(|(_, l)| l.get(self.from..))
+            .unwrap_or("")
     }
 
     /// The step on screen in a box `cols` characters wide, its lines joined with `\n`.
     fn step_text(&self, cols: usize) -> String {
-        let mut steps = self.steps(cols);
-        let last = steps.len().saturating_sub(1);
-        steps.drain(..).nth(self.step.min(last)).unwrap_or_default()
+        pages(self.rest(), cols)
+            .into_iter()
+            .next()
+            .unwrap_or_default()
     }
 
-    /// Another step of the line on Enter, if it has one.
+    /// Another step of the line on Enter, if it has one: from just after the letters of the
+    /// step on screen, whatever width the box has now.
     fn next_step(&mut self) -> bool {
-        let more = self.step + 1 < self.steps(self.cols.get()).len();
-        if more {
-            self.step += 1;
-            self.shown = 0;
+        let rest = self.rest();
+        let mut letters = self
+            .step_text(self.cols.get())
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .count();
+        let mut at = rest.len();
+        for (i, c) in rest.char_indices() {
+            if letters == 0 && !c.is_whitespace() {
+                at = i;
+                break;
+            }
+            if !c.is_whitespace() {
+                letters -= 1;
+            }
         }
-        more
+        if at >= rest.len() {
+            return false;
+        }
+        self.from += at;
+        self.shown = 0;
+        true
     }
 
     /// Run beats until a line or choice needs the player, or the talk ends.
@@ -813,7 +832,7 @@ impl Talk {
                     // A quiet "thinking" pulse while waiting.
                     if let Some((_, l)) = self.line.as_mut() {
                         *l = ".".repeat(1 + (app.frame / 10 % 3) as usize);
-                        self.step = 0;
+                        self.from = 0;
                         self.shown = l.len();
                     }
                     return Flow::Stay;
