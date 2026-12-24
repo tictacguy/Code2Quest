@@ -181,7 +181,7 @@ item = "tonic"
 [[chests]]
 id = "saltmere_clearing"
 at = [25, 39]
-gold = 25
+item = "herb"
 
 [[chests]]
 id = "saltmere_boathouse"

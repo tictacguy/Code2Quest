@@ -202,7 +202,10 @@ fn the_story_keeps_its_places() {
         .iter()
         .find(|ch| ch.id == "lighthouse_sea_chest")
         .expect("your sea chest");
-    assert_eq!((chest.at, chest.gold, chest.hidden), ((2, 5), 20, true));
+    assert_eq!(
+        (chest.at, chest.item.as_deref(), chest.gold, chest.hidden),
+        ((2, 5), Some("herb"), 0, true)
+    );
     assert!(
         walk(&c, "lighthouse_upstairs", &[], (2, 4)),
         "reached from beside your bed"

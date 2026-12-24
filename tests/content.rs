@@ -6,7 +6,7 @@ use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
-use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
+use code2quest::game::{Character, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -1731,13 +1731,13 @@ fn quests_with_several_endings_close_once() {
 }
 
 #[test]
-fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
+fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
-    // calendar opens in Bloom, not Thaw.
+    // calendar opens in Bloom, not Thaw. The anniversary starts at eight in the morning.
     let t = GameTime(content().start.minute as u64);
     assert_eq!(t.season(), "Bloom");
     assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
-    assert_eq!(t.phase(), DayPhase::Dawn);
+    assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
 }
 
 /// A sensible party for a zone of the open Vale: who has joined by then, at that level, with

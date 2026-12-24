@@ -3,56 +3,92 @@
 id = "intro"
 
 [scene.prelude]
-lines = ["Il mare tiene ciò che prende.", "Lo dice la nonna, e lo dice la pietra sulla scogliera."]
+lines = ["Il mare si tiene quello che prende.", "Lo dice la nonna, e lo dice la tomba sulla scogliera."]
 
 [scene.nodes.a]
 say = [["Lontano, nel mare d'occidente, c'è un'isola con un solo faro e una sola famiglia."]]
 
 [scene.nodes.b]
-say = [["Una notte di tempesta, sotto la lampada che girava, lì nacque una nuova vita."]]
+say = [["Una notte, sotto la lampada che girava, in casa si sentì un pianto nuovo."]]
 
 [scene.nodes.c]
 say = [["Guarda che pugni. Qui ci vuole un nome bello forte."]]
 
 [scene.nodes.d]
-say = [["{hero}. Ecco Saltmere, tesoro mio. Questa è casa."]]
+say = [["{hero}. Ciao, tesoro mio."]]
 
 [scene.nodes.e]
-say = [["{hero} crebbe tra gli scogli e la marea, una spanna in più ogni primavera."]]
+say = [["Dorme?"]]
 
 [scene.nodes.f]
-say = [["Occhio all'olio della lampada, {hero}. E alle dita. Soprattutto alle dita."]]
+say = [["Adesso sì. Non respirare."]]
 
 [scene.nodes.g]
-say = [["Giorni di granchi nel secchio e sale nei capelli. La vita scorreva senza pensieri."]]
+say = [["{hero} crebbe tra gli scogli e la marea, una spanna in più ogni primavera."]]
 
 [scene.nodes.h]
-say = [["Ogni bambino mostra presto la sua indole. Sulla sabbia, la tua venne fuori."]]
+say = [["Attento a quell'asse, {hero}. Un giorno o l'altro lo aggiusto, questo pontile."]]
 
 [scene.nodes.i]
-say = [["Là fuori il mondo è crudele, {hero}. Tempeste, fame, e di peggio."]]
+say = [["Papà, perché non andiamo a pescare con la barca di riserva del nonno?"]]
 
 [scene.nodes.j]
-say = [["La nostra gente è venuta qui tanto tempo fa, ed è rimasta. Quest'isola è l'unico posto sicuro."]]
+say = [["Perché quella non si tocca."]]
 
 [scene.nodes.k]
-say = [["Lontano, a est, c'è altra gente. Non andare mai a cercarla. Promettimelo."]]
+say = [["E perché?"]]
 
 [scene.nodes.l]
-say = [["Adesso i tre incanti che impara ogni bambino di qui. IGNIS per il focolare, AQUA per il mare..."]]
+say = [["Perché l'ha detto la nonna. E adesso zitto, che i pesci ci sentono."]]
 
 [scene.nodes.m]
-say = [["...e VITA, per quando ti sbucci un ginocchio per troppo coraggio. Ripetili con me."]]
+say = [["Giorni di aquiloni, granchi nel secchio e sale nei capelli. La vita scorreva senza pensieri."]]
 
 [scene.nodes.n]
-say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
+say = [["E {hero} aveva già il suo gioco preferito."]]
 
 [scene.nodes.o]
-say = [["{hero} promise, e ci credette. L'isola era il mondo intero, e l'unico posto sicuro."]]
+say = [["Nonna, che cosa c'è laggiù?"]]
+
+[scene.nodes.p]
+say = [["Il mare. E dopo il mare, altro mare."]]
+
+[scene.nodes.q]
+say = [["E dopo ancora?"]]
+
+[scene.nodes.r]
+say = [[
+  "La gente dell'est. Gente affamata, e furba per giunta. Nessuno sopravvive, là fuori.",
+  "Per questo la nostra famiglia è venuta a stare qui, tanto tempo fa. Quest'isola è l'unico posto sicuro.",
+]]
+
+[scene.nodes.s]
+say = [["Però il nonno ci è andato."]]
+
+[scene.nodes.t]
+say = [[
+  "Sì. È partito con la barca buona, e il mare se l'è preso.",
+  "Promettimi che tu non ci andrai mai.",
+]]
+
+[scene.nodes.u]
+say = [["Te lo prometto."]]
+
+[scene.nodes.v]
+say = [[
+  "Bravo. Adesso i tre incantesimi, e poi a letto. IGNIS per il focolare, AQUA per il mare...",
+  "...e VITA, per quando fai il coraggioso e ti sbucci un ginocchio. Ripetili con me.",
+]]
+
+[scene.nodes.runes]
+say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
+
+[scene.nodes.w]
+say = [["{hero} aveva promesso, e ci credeva. Per lui l'isola era il mondo intero."]]
 
 [scene.nodes.date]
-caption = "1 di Fioritura, anno ????"
-say = [["Molti anni dopo. Una mattina come tutte le altre."]]
+caption = "1° di Fioritura, anno ????"
+say = [["Molti anni dopo."]]
 
 [[scene]]
 id = "book"
@@ -73,8 +109,8 @@ id = "grave"
 [scene.nodes.a]
 say = [
   [
-    "Una pietra semplice sull'orlo della scogliera: 'Jonas Merrow. Il mare tiene ciò che prende.'",
-    "Qualcuno ci ha lasciato dei fiori di scogliera freschi. La nonna non sale quassù da anni.",
+    "Una tomba semplice, sull'orlo della scogliera: \"Jonas Merrow. Il mare si tiene quello che prende.\"",
+    "La mamma ci porta sempre dei fiori freschi. La nonna non sale quassù da anni.",
   ],
 ]
 

@@ -15,9 +15,9 @@ start = "a"
 # A new game opens on black, to settle in: two seconds of nothing, then these lines near the
 # top, coming up and going again, then the first frame comes out of black and only then do its
 # words begin. Any key or a click goes straight to the first frame. The first line is the
-# stone on the cliff (scene "grave"), word for word.
+# grave on the cliff (scene "grave"), word for word.
 [scene.prelude]
-lines = ["The sea keeps what it takes.", "So says Gran, and so says the stone on the cliff."]
+lines = ["The sea keeps what it takes.", "So says Gran, and so says the grave on the cliff."]
 black_ms = 2000
 text_in_ms = 1000
 text_ms = 4500
@@ -28,14 +28,15 @@ rise_ms = 1500
 [scene.nodes.a]
 frame = "st1_birth"
 say = [["Far out in the western sea there is an island with one lighthouse, and one family."]]
-# Only a new game: on the island the clock waits for bedtime and the hero wears plain clothes
-# until Grandpa's wardrobe (data/start.toml). A save from before the island has neither flag.
+# Only a new game: on the island the clock waits for the story and the hero wears plain
+# clothes until Grandpa's wardrobe (data/start.toml). A save from before the island has
+# neither flag.
 do = ["set:clock_still", "set:plain_clothes"]
 go = "b"
 
 [scene.nodes.b]
 frame = "st1_birth"
-say = [["One stormy night a baby was born there, under the turning lamp."]]
+say = [["One night, under the turning lamp, a new cry was heard in the house."]]
 go = "c"
 
 [scene.nodes.c]
@@ -48,77 +49,141 @@ go = "d"
 [scene.nodes.d]
 frame = "st1_birth"
 speaker = "mother"
-say = [["{hero}. Welcome to Saltmere, little one."]]
+say = [["{hero}. Hello, my love."]]
 go = "e"
 
 [scene.nodes.e]
-frame = "st1_growing"
-say = [["{hero} grew up between the rocks and the tide, a little taller every spring."]]
-do = ["create:look"]
+frame = "st1_birth"
+speaker = "father"
+say = [["Asleep?"]]
 go = "f"
 
 [scene.nodes.f]
-frame = "st1_growing"
-speaker = "father"
-say = [["Mind the lamp oil, {hero}. And your fingers. Mostly your fingers."]]
+frame = "st1_birth"
+speaker = "mother"
+say = [["Just now. Don't even breathe."]]
 go = "g"
 
 [scene.nodes.g]
-frame = "st1_beach"
-say = [["Days of crabs in buckets and salt in the hair. Life went on without a care."]]
+frame = "st1_growing"
+say = [["{hero} grew up between the rocks and the tide, a little taller every spring."]]
+do = ["create:look"]
 go = "h"
 
 [scene.nodes.h]
-frame = "st1_beach"
-say = [["Every child shows a temper early. Out on the sand, yours showed itself."]]
-do = ["create:class"]
+frame = "st1_growing"
+speaker = "father"
+say = [["Mind that plank, {hero}. One of these days I'll fix this jetty."]]
 go = "i"
 
+# The hero is a child in these frames, and both are seen from behind: nobody turns round.
 [scene.nodes.i]
-frame = "st1_warning"
-speaker = "gran"
-say = [["Out there the world is cruel, {hero}. Storms, hunger, and worse."]]
+frame = "st1_growing"
+speaker = "hero"
+say = [["Dad, why don't we go fishing in Grandpa's spare boat?"]]
 go = "j"
 
 [scene.nodes.j]
-frame = "st1_warning"
-speaker = "gran"
-say = [["Our people came here long ago, and stayed. This island is the only safe place."]]
+frame = "st1_growing"
+speaker = "father"
+say = [["Because that one is not to be touched."]]
 go = "k"
 
 [scene.nodes.k]
-frame = "st1_warning"
-speaker = "gran"
-say = [["Far to the east there are other people. Never go looking for them. Promise me."]]
+frame = "st1_growing"
+speaker = "hero"
+say = [["Why not?"]]
 go = "l"
 
 [scene.nodes.l]
-frame = "st1_warning"
-speaker = "gran"
-say = [["Now the three charms every child here learns. IGNIS for the hearth, AQUA for the sea..."]]
+frame = "st1_growing"
+speaker = "father"
+say = [["Because Gran said so. Now hush, the fish can hear us."]]
 go = "m"
 
 [scene.nodes.m]
-frame = "st1_warning"
-speaker = "gran"
-say = [["...and VITA, for when you scrape a knee being brave. Say them back to me."]]
+frame = "st1_beach"
+say = [["Days of kites, crabs in buckets and salt in the hair. Life went on without a care."]]
 go = "n"
 
 [scene.nodes.n]
-frame = "st1_warning"
-say = [["You learned the runes IGNIS, AQUA and VITA."]]
-do = ["rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+frame = "st1_beach"
+say = [["And {hero} already had a favourite game."]]
+do = ["create:class"]
 go = "o"
 
 [scene.nodes.o]
 frame = "st1_warning"
-say = [["{hero} promised, and believed it. The island was the whole world, and the only safe one."]]
+speaker = "hero"
+say = [["Gran, what's out there?"]]
+go = "p"
+
+[scene.nodes.p]
+frame = "st1_warning"
+speaker = "gran"
+say = [["The sea. And past the sea, more sea."]]
+go = "q"
+
+[scene.nodes.q]
+frame = "st1_warning"
+speaker = "hero"
+say = [["And past that?"]]
+go = "r"
+
+[scene.nodes.r]
+frame = "st1_warning"
+speaker = "gran"
+say = [[
+  "The people of the east. Hungry people, and cunning with it. Nobody survives out there.",
+  "That's why our family came to live here, a long time ago. This island is the only safe place.",
+]]
+go = "s"
+
+[scene.nodes.s]
+frame = "st1_warning"
+speaker = "hero"
+say = [["But Grandpa went."]]
+go = "t"
+
+[scene.nodes.t]
+frame = "st1_warning"
+speaker = "gran"
+say = [[
+  "He did. He left in the good boat, and the sea took him.",
+  "Promise me you'll never go.",
+]]
+go = "u"
+
+[scene.nodes.u]
+frame = "st1_warning"
+speaker = "hero"
+say = [["I promise."]]
+go = "v"
+
+[scene.nodes.v]
+frame = "st1_warning"
+speaker = "gran"
+say = [[
+  "Good boy. Now the three charms, and then bed. IGNIS for the hearth, AQUA for the sea...",
+  "...and VITA, for when you're being brave and scrape a knee. Say them back to me.",
+]]
+go = "runes"
+
+[scene.nodes.runes]
+frame = "st1_warning"
+say = [["You learned the runes IGNIS, AQUA and VITA."]]
+do = ["rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+go = "w"
+
+[scene.nodes.w]
+frame = "st1_warning"
+say = [["{hero} had promised, and believed it. To him the island was the whole world."]]
 go = "date"
 
 [scene.nodes.date]
 frame = "st4_date"
 caption = "1st of Bloom, year ????"
-say = [["Years later. A morning like any other."]]
+say = [["Years later."]]
 
 # --- The anniversary ------------------------------------------------------------------------------
 
@@ -140,8 +205,8 @@ start = "a"
 
 [scene.nodes.a]
 say = [[
-  "A plain stone at the cliff's edge: 'Jonas Merrow. The sea keeps what it takes.'",
-  "Someone has left fresh sea pinks on it. Gran hasn't climbed up here in years.",
+  "A plain grave at the edge of the cliff: \"Jonas Merrow. The sea keeps what it takes.\"",
+  "Mum always brings it fresh flowers. Gran hasn't climbed up here in years.",
 ]]
 do = ["set:visited_grave"]
 
