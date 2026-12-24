@@ -366,8 +366,9 @@ frame = "st8_night"
 say = [["The sea stops making any sound."]]
 go = "b"
 
-# E10: quiet = true (no message from heal). The hero wakes beside his bed upstairs.
+# Quiet: no message from heal. The hero wakes beside his bed upstairs.
 [scene.nodes.b]
+quiet = true
 do = ["heal", "set:night_passed", "wake:8", "respawn:coast:15:33", "warp:inn_upstairs:3:3"]
 go = "c"
 
@@ -490,8 +491,9 @@ speaker = ""
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "m_swap"
 
-# E10: quiet = true (the shells change hands without a message).
+# Quiet: the shells change hands without a message.
 [scene.nodes.m_swap]
+quiet = true
 when = ["item:shell_small"]
 do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
 go = "m_voice"
@@ -554,8 +556,9 @@ speaker = ""
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "s_swap"
 
-# E10: quiet = true.
+# Quiet: the shells change hands without a message.
 [scene.nodes.s_swap]
+quiet = true
 when = ["party:mira"]
 do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
 go = "s_voice"
@@ -619,8 +622,9 @@ speaker = "hero"
 say = [["Nilo...? It's his voice. Mira has to hear this. And I've still got the whistle."]]
 go = "swap"
 
-# E10: quiet = true.
+# Quiet: the shells change hands without a message.
 [scene.nodes.swap]
+quiet = true
 do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
 
 [scene.nodes.w_small]
@@ -629,8 +633,9 @@ speaker = ""
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 go = "w_swap"
 
-# E10: quiet = true (the shells change hands without a message).
+# Quiet: the shells change hands without a message.
 [scene.nodes.w_swap]
+quiet = true
 when = ["item:shell_small"]
 do = ["take:shell_small:1", "give:shell_nilo:1", "set:heard_nilo"]
 go = "w_voice"
@@ -968,8 +973,9 @@ speaker = ""
 say = [["The stones drop into the circle, one after another, as if into water.", "The great wheel starts turning again. The green light goes out, and the sea comes back all at once."]]
 go = "after_out"
 
-# E10: quiet = true. The hero and Mira run out; the hall floods. Dawn of day 3 on the coast.
+# Quiet: the hero and Mira run out and the hall floods. Dawn of day 3 on the coast.
 [scene.nodes.after_out]
+quiet = true
 do = ["take:shell_nilo:1", "set:keeper_down", "wake:6", "warp:coast:15:33"]
 go = "after_name"
 
@@ -1143,8 +1149,9 @@ speaker = ""
 say = [["The stones drop into the circle, one after another, as if into water.", "The great wheel starts turning again. The green light goes out, and the sea comes back all at once."]]
 go = "after_out"
 
-# E10: quiet = true. The hero and Mira run out; the hall floods. Dawn of day 3 on the coast.
+# Quiet: the hero and Mira run out and the hall floods. Dawn of day 3 on the coast.
 [scene.nodes.after_out]
+quiet = true
 do = ["take:shell_nilo:1", "set:keeper_down", "wake:6", "warp:coast:15:33"]
 go = "after_name"
 
@@ -1510,3 +1517,22 @@ start = "a"
 [scene.nodes.a]
 speaker = "hero"
 say = [["What... happened? I remember the blow. Then nothing."]]
+
+# --- The tavern's barrels (6.6) -----------------------------------------------------------------
+
+# Whichever breaks first has the first words.
+[[scene]]
+id = "tavern_barrel"
+talk = [
+  { when = ["!flag:tavern_barrel_broken"], node = "first" },
+  { when = ["flag:tavern_barrel_broken"], node = "second" },
+]
+
+[scene.nodes.first]
+speaker = ""
+say = [["It's empty. Knowing Burpina, it hasn't been for long."]]
+do = ["set:tavern_barrel_broken"]
+
+[scene.nodes.second]
+speaker = ""
+say = [["This one's empty too."]]

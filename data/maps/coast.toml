@@ -30,9 +30,9 @@ grid = '''
 ~~~~~~~~~~~~~~~~sssssssssssmdddmdm......Y......,..Y..&&&&&&&&&&&
 ~~~~~~~~~~~~~~~~~XXXXXXsssmssmmsddsmdm.Y..............YP&.PYP&&&
 ~~~~~~~~~~~~~~~~~XXXXXsssssssddddm..........,...............&&&&
-~~~~~~~~~~~~~~~~~XXXRXssss0smddm..........................&&&&&&
+~~~~~~~~~~~~~~~~~XXXRXssssssmddm..........................&&&&&&
 ~~~~~~~~~~~~~~~~~~~sssssssss..m...........................&&&&&&
-~~~~~~~~~~~~~~~ssss00scssmm...............................&&&&&&
+~~~~~~~~~~~~~~~ssssssssssmm...............................&&&&&&
 ~~~~~~~~~~~~~~ssswsgsssswmd.......,.......................&&&&&&
 ~~~~~~~~~~~~~~sssssssssdm..V......................k.......&&&&&&
 ~~~~~~~~~~~~~~sssssssssd......,...........................P&&&&&
@@ -59,7 +59,6 @@ grid = '''
 "," = "grass_flowers"
 "." = "grass"
 "/" = "sea_rock"
-"0" = "barrel"
 ":" = "path"
 "A" = "beach_rock"
 "¤" = "boat_l"
@@ -71,7 +70,6 @@ grid = '''
 "V" = "palm_c"
 "Y" = "tree"
 "b" = "bush"
-"c" = "crate"
 "d" = "dune_grass"
 "g" = "gull"
 "k" = "rock"
@@ -87,8 +85,24 @@ grid = '''
 [[chests]]
 id = "coast_wreck"
 at = [22, 20]
+breaks = "crate"
 item = "herb"
-hidden = true
+
+[[chests]]
+id = "coast_barrel_herb"
+at = [26, 18]
+breaks = "barrel"
+item = "herb"
+
+[[chests]]
+id = "coast_barrel_1"
+at = [19, 20]
+breaks = "barrel"
+
+[[chests]]
+id = "coast_barrel_2"
+at = [20, 20]
+breaks = "barrel"
 
 [[chests]]
 id = "coast_rocks"

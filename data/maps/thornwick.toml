@@ -45,8 +45,8 @@ grid = '''
 &&&../,........../.].......].......1:::::::::::::::::....]}}....].=.].......]b/.,.....&/&&
 &&&../.........../.].,...}}]....,...:::::::::::::::::...,]}},...].=.]..,....]./,......./&&
 &&&&./XXXXXXXXX....].....}}]........:::::::YZ::::::::....]......].=.]XXXXXXX]b/.XXXXXXX/&&
-&&&&./XXXXXXXXX##/.]XXXXX..]...,....::::::::::::e::::....].XXXXX].=.]XXXXXXX]b/.XXXXXXX/&&
-&&&&./XXXXXXXXX.!/.]XX;XX..].......1:::::::::::::::::....].XX_XX].=.]XXXWXXX]b/.XXX?XXX/&&
+&&&&./XXXXXXXXX../.]XXXXX..]...,....::::::::::::e::::....].XXXXX].=.]XXXXXXX]b/.XXXXXXX/&&
+&&&&./XXXXXXXXX../.]XX;XX..].......1:::::::::::::::::....].XX_XX].=.]XXXWXXX]b/.XXX?XXX/&&
 &&&&./XXXXaXXXX....]..=....]........:::::::::::::::::....]...=..].=.]...=...]./.,..=.../&&
 &&&&./////=///////.[[[=[[[[[........:::::::::::::::::....[[[[=[[[.=.[[[[=[[[[./////=f///&&
 &&&.......=...........=.............:::::::::::::::::...1....=....=.....=..........=..&&&&
@@ -80,8 +80,6 @@ grid = '''
 
 [legend]
 "o" = "bush"
-"!" = "crate"
-"#" = "barrel"
 "$" = "dock_h_pond"
 "%" = "dock_h_shore"
 "&" = "canopy"
@@ -221,6 +219,25 @@ pos = [5, 5]
 # Secrets: Kit's old pot through the gap in the hedge east of the Warmwell, a hollow tree in the
 # clearing in the north-west wood, and a hollow log beside the forge's woodpile. Each shows what
 # it is and looks empty once taken.
+
+# In the yard behind the tavern, to break open.
+[[chests]]
+id = "thornwick_crate"
+at = [16, 30]
+breaks = "crate"
+item = "herb"
+
+[[chests]]
+id = "tavern_barrel_1"
+at = [15, 29]
+breaks = "barrel"
+scene = "tavern_barrel"
+
+[[chests]]
+id = "tavern_barrel_2"
+at = [16, 29]
+breaks = "barrel"
+scene = "tavern_barrel"
 
 [[chests]]
 id = "thornwick_nook"

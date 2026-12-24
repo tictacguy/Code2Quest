@@ -811,3 +811,12 @@ id = "first_defeat"
 
 [scene.nodes.a]
 say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]
+
+[[scene]]
+id = "tavern_barrel"
+
+[scene.nodes.first]
+say = [["È vuota. Conoscendo Burpina, non da molto."]]
+
+[scene.nodes.second]
+say = [["Vuota anche questa."]]
