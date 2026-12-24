@@ -1146,6 +1146,35 @@ frame base
 .G3.4.4..3.53v..
 .............G..
 
+# The grandfather's grave, with the striped shell left at its foot.
+sprite grave_gramps_shell
+size 16 24
+frame base
+................
+................
+...m.mmmmmm.m...
+..m4mG22332m2m..
+..m4G43333322m..
+..m4443333322m..
+..m4443333322m..
+..m4443mm3222m..
+..m44433m3322m..
+..m442mmmm3G2m..
+..m44433m3322m..
+..m444m3mm322m..
+..m4443mm332Gm..
+..m444mmmmm22m..
+..m2mmWWmWWmmm..
+..mmmNWWNWWNmm..
+..mWNNWWNWWNNWm.
+..mWWNWWNWWNWWm.
+..mWWNNWNWNNWWm.
+..mmWWNWNWNWWmv.
+.vm4mWNWNWNWmmP.
+.P.4mmmWNWmmm4G.
+.G3.4mqqqqqm3v..
+.....mmmmmmm.G..
+
 # Cliff face under a ledge, grass lipping over; ground, 64 wide, so it does not repeat by tile.
 sprite cliff_face
 size 64 16

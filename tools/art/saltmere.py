@@ -778,6 +778,31 @@ def grave():
     return g
 
 
+# A striped shell, open like a fan: cream and orange ribs from the hinge to the rim.
+SHELL = ['....mmmmm....',
+         '..mmWWmWWmm..',
+         '.mmNWWNWWNmm.',
+         'mWNNWWNWWNNWm',
+         'mWWNWWNWWNWWm',
+         'mWWNNWNWNNWWm',
+         '.mWWNWNWNWWm.',
+         '..mWNWNWNWm..',
+         '...mmWNWmm...',
+         '...mqqqqqm...',
+         '...mmmmmmm...']
+
+
+def grave_shell():
+    """The grave with the striped shell left on the grass at the foot of the stone, on the left."""
+    g = [list(r) for r in grave()]
+    top = len(g) - len(SHELL)
+    for y, row in enumerate(SHELL):
+        for x, c in enumerate(row):
+            if c != '.':
+                g[top + y][2 + x] = c
+    return g
+
+
 CLIFF_ROCKS = [(4, 1, 12, 21), (17, 7, 9, 23), (29, 2, 11, 20), (42, 9, 10, 22), (55, 3, 11, 21),
                (9, 17, 11, 33), (24, 20, 9, 33), (37, 15, 12, 33), (51, 19, 10, 33), (62, 22, 7, 33)]
 
@@ -1196,6 +1221,7 @@ def sprites():
         out.append((OUT, sprite_text(name, 16, 24, [('base', part)], 'The boat under its tarp, a third of it (48x24).')))
     out += [
         (OUT, sprite_text('grave_gramps', 16, 24, [('base', grave())], "The grandfather's grave.")),
+        (OUT, sprite_text('grave_gramps_shell', 16, 24, [('base', grave_shell())], "The grandfather's grave, with the striped shell left at its foot.")),
         (OUT, sprite_text('cliff_face', 64, 16, [('base', cliff())], 'Cliff face under a ledge, grass lipping over; ground, 64 wide, so it does not repeat by tile.')),
         (OUT, sprite_text('cliff_foot', 64, 16, [('base', cliff(True))], 'Cliff face, the bottom course with rubble at its foot; ground, 64 wide.')),
         (OUT, sprite_text('cliff_end_w', 16, 32, [('base', cliff_end('w'))], "The cliff's west end over the sand, both courses.")),
