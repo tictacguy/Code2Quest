@@ -1,0 +1,77 @@
+# The hall at the end of the grotto. It is not a cave: someone built it, on the plan of the
+# archive's vault, and it is the room of the battle scene bs_archive_warden seen from above.
+#
+# From the far wall to the way in: two arched niches of books, (2,2)-(4,2) and (10,2)-(12,2), pale
+# columns, and between them the great stone wheel, (6,2)-(8,2); the circle in the floor, columns
+# 5-9 and rows 3-7, with the heap of stones in it, (6,5)-(8,5); the stone table in front of the
+# heap, (6,8)-(8,8); then books and candles on the floor, and the well's bucket over its empty
+# basin, (10,10)-(12,10).
+#
+# The aisles on both sides of the circle lead to the niches, so the books can be read, and the
+# circle looked at from outside, before anyone steps into it. Every way to the heap crosses the
+# circle, and nothing beyond the table leads out: tests/grotto_lair.rs holds both.
+#
+# Still to come, each with what it waits for:
+# - place = "grotto", when data/places.toml has it;
+# - the way out at (7,12), to (23,2) of the grotto, and the way in at (7,11), from its door at
+#   (23,1), when that map is here;
+# - the scenes. "keeper" plays on stepping into the circle, on any of its 22 open cells: the whole
+#   of rows 3, 4, 6 and 7 between columns 5 and 9, and (5,5) and (9,5). "lair_table" is the sign
+#   of the table, on each of its three cells. Both take save_before = true once the engine reads it.
+
+id = "grotto_lair"
+name = "The Grotto"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "cave"
+
+grid = '''
+###############
+##ttttttttttt##
+##_n_c_W_c_N_##
+##...ooooo...##
+##...ooooo...##
+##i..o_M_o..i##
+##...ooooo...##
+##...ooooo...##
+##a..._T_...e##
+##...........##
+##.b......_B_##
+##k..i......a##
+######_/_######
+###############
+'''
+
+[legend]
+"#" = "dwall"
+"." = "dfloor"
+"/" = "lair_door"
+"B" = "lair_bucket"
+"M" = "lair_mound"
+"N" = "lair_niche_b"
+"T" = "lair_table"
+"W" = "lair_wheel"
+"_" = "block"
+"a" = "lair_books_a"
+"b" = "lair_books_b"
+"c" = "lair_column"
+"e" = "lair_books_c"
+"i" = "lair_candles"
+"k" = "lair_column_broken"
+"n" = "lair_niche_a"
+"o" = "lair_circle"
+"t" = "lair_wall_top"
+
+# After the Keeper: the light in the circle is out, and the stones are gone, fallen into it.
+[[patch_sets]]
+id = "circle_out"
+when = ["flag:keeper_down"]
+at = [5, 3]
+legend = { "o" = "lair_circle_out" }
+grid = '''
+ooooo
+ooooo
+ooooo
+ooooo
+ooooo
+'''
