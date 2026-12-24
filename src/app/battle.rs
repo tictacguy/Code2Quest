@@ -836,11 +836,15 @@ impl BattleUi {
                     self.say(line);
                 }
                 let old = self.name(target);
-                self.say(if name == old {
-                    trf("{name} changes form!", &[("name", &old)])
-                } else {
-                    trf("{old} becomes {name}!", &[("old", &old), ("name", &name)])
-                });
+                let new_art = sprite != self.shown_sprite[target];
+                if name != old {
+                    self.say(trf(
+                        "{old} becomes {name}!",
+                        &[("old", &old), ("name", &name)],
+                    ));
+                } else if new_art {
+                    self.say(trf("{name} changes form!", &[("name", &old)]));
+                }
                 self.shown_name[target] = name;
                 if let Some(s) = app.session.as_mut() {
                     let e =
@@ -850,7 +854,7 @@ impl BattleUi {
                     e.forms = e.forms.max(form);
                 }
                 let steps = transform_steps(&app.ctx.art, &sprite);
-                if effects && steps > 0 {
+                if new_art && effects && steps > 0 {
                     self.wait = steps * TRANSFORM_TICKS + 12;
                     self.changing = Some((target, 0, sprite));
                 } else {
@@ -938,7 +942,7 @@ impl BattleUi {
         let back = self.b.gold_recovered();
         if back > 0 {
             lines.push(trf(
-                "{gold} stolen gold comes back.",
+                "You get back {gold} stolen gold.",
                 &[("gold", &back.to_string())],
             ));
         }
@@ -2360,7 +2364,7 @@ mod tests {
             b.end_of_events(&mut app);
             if beaten {
                 assert!(gold(&app) >= 40, "nothing lost");
-                assert!(b.result.iter().any(|l| l == "5 stolen gold comes back."));
+                assert!(b.result.iter().any(|l| l == "You get back 5 stolen gold."));
             } else {
                 assert_eq!(gold(&app), 35, "gone with the thief");
             }
@@ -2425,6 +2429,31 @@ mod tests {
             .sprites
             .add_file("test", &text, &palette)
             .unwrap();
+    }
+
+    #[test]
+    fn a_form_in_the_same_art_and_name_only_says_its_line() {
+        let (mut app, mut b) = battle(&["mudscrap_king"], 12);
+        app.ctx.settings.effects = true;
+        let boss = b.b.side(Side::Enemy)[0];
+        let (sprite, name) = (b.shown_sprite[boss].clone(), b.name(boss));
+        b.events = vec![Ev::Transform {
+            target: boss,
+            form: 1,
+            hp: 90,
+            sprite: sprite.clone(),
+            name: name.clone(),
+            say: Some("Enough!".into()),
+        }]
+        .into();
+        b.phase = Phase::Play;
+        b.wait = 0;
+        b.tick(&mut app);
+        assert!(b.log.iter().any(|l| l == "Enough!"));
+        let change = trf("{name} changes form!", &[("name", &name)]);
+        assert!(!b.log.contains(&change), "{:?}", b.log);
+        assert!(b.changing.is_none());
+        assert_eq!(b.shown_sprite[boss], sprite);
     }
 
     #[test]

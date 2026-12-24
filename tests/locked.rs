@@ -88,6 +88,41 @@ fn a_locked_companion_stays_in_the_line_up_while_the_condition_holds() {
 }
 
 #[test]
+fn a_locked_newcomer_takes_the_last_companions_place_in_a_full_line_up() {
+    for locked in [true, false] {
+        let mut app = party();
+        let content = app.ctx.content.clone();
+        let g = &mut app.session.as_mut().unwrap().g;
+        let hero = g.party[0].id.clone();
+        // A full line-up without Ilka, who is yet to join.
+        g.party.retain(|c| c.id != "ilka");
+        g.active = [hero.as_str(), "oswin", "maelis", "corvin"]
+            .map(String::from)
+            .into();
+        if locked {
+            g.flags.insert("test_lock".into());
+        }
+        // Corvin is no longer as he was when he joined.
+        let corvin = g.party.iter_mut().find(|c| c.id == "corvin").unwrap();
+        corvin.level += 3;
+        assert!(!corvin.equipment.slots.is_empty(), "wearing something");
+        let before = corvin.clone();
+        g.messages.clear();
+        g.recruit("ilka", &content);
+        let last = if locked { "ilka" } else { "corvin" };
+        assert_eq!(g.active, [hero.as_str(), "oswin", "maelis", last]);
+        assert_eq!(g.party.len(), 5, "nobody leaves the party");
+        assert_eq!(
+            g.member("corvin"),
+            Some(&before),
+            "the same level and gear, in the line-up or in the reserve"
+        );
+        let moved = "Corvin moves to the reserve.".to_string();
+        assert_eq!(g.messages.contains(&moved), locked, "{:?}", g.messages);
+    }
+}
+
+#[test]
 fn check_reads_the_conditions_of_locked_when() {
     assert!(load("\"party:ilka\"").is_ok());
     let errors = load("\"party:nobody\"").unwrap_err();
