@@ -143,6 +143,32 @@ fn the_words_fill_the_box_from_edge_to_edge() {
     }
 }
 
+#[test]
+fn a_box_that_changes_width_mid_line_loses_and_repeats_no_word() {
+    // A window made narrower and wider again between steps, as a browser or a terminal
+    // may be: the next step starts where the last one stopped, at the new width.
+    let words: Vec<&str> = LONG.split_whitespace().collect();
+    for sizes in [[(227, 64), (80, 24)], [(80, 24), (227, 64)]] {
+        let mut app = talking(LONG);
+        let mut seen: Vec<String> = Vec::new();
+        for n in 0.. {
+            assert!(n < 20, "{sizes:?}: the line never ends");
+            let (w, h) = sizes[n % 2];
+            let _ = demo::render(&app, w, h);
+            for _ in 0..300 {
+                app.tick();
+            }
+            let _ = demo::render(&app, w, h);
+            seen.extend(page(&app).split_whitespace().map(String::from));
+            app.press(Act::Confirm);
+            if !matches!(app.stack.last(), Some(Mode::Talk(_))) {
+                break;
+            }
+        }
+        assert_eq!(seen, words, "{sizes:?}: every word once, in order");
+    }
+}
+
 /// Enter until no dialogue is left on the stack; how many presses it took.
 fn enter_until_closed(app: &mut App, limit: usize) -> Option<usize> {
     for n in 0..limit {

@@ -113,6 +113,13 @@ fn settle(app: &mut App) {
     }
 }
 
+/// Past the black between a frame and the map: 15 frames into it and 18 out.
+fn through_black(app: &mut App) {
+    for _ in 0..40 {
+        app.tick();
+    }
+}
+
 /// Let the line on screen finish, then press Enter on it.
 fn next(app: &mut App) {
     for _ in 0..90 {
@@ -165,15 +172,27 @@ fn check_reports_unknown_frames_lone_captions_and_portraits() {
             .any(|m| m == "scene zz_open: node c: unknown frame t_three in assets/story.toml"),
         "{e:?}"
     );
-    // There is no portrait to name: a node shows its speaker's face, as in any dialogue.
+    // There is no portrait to name: a node shows its speaker's face, as in any dialogue,
+    // or with `portrait = false` only their name.
     let e = errors(scene(
         "speaker = \"hal\"\nsay = [[\"Look",
         "speaker = \"hal\"\nportrait = \"granny\"\nsay = [[\"Look",
     ));
-    assert!(
-        e.iter().any(|m| m.contains("unknown field `portrait`")),
-        "{e:?}"
-    );
+    assert!(e.iter().any(|m| m.contains("expected a boolean")), "{e:?}");
+    for yes_or_no in ["true", "false"] {
+        let e = errors(move |p: &str, t: String| {
+            if p == "data/scenes/zz_story.toml" {
+                t.replacen(
+                    "speaker = \"hal\"\nsay = [[\"Look",
+                    &format!("speaker = \"hal\"\nportrait = {yes_or_no}\nsay = [[\"Look"),
+                    1,
+                )
+            } else {
+                t
+            }
+        });
+        assert!(e.is_empty(), "portrait = {yes_or_no}: {e:?}");
+    }
     let e = errors(scene(
         "say = [[\"Years",
         "caption = \"Later\"\nsay = [[\"Years",
@@ -274,7 +293,9 @@ fn the_opening_makes_the_hero_inside_its_frames() {
     );
     // The hair follows the class unless the player picked one; the rest of the look stays.
     assert_eq!(h.recolor.len(), look.len());
-    // The last node has no frame: the map shows under the box again.
+    // The last node has no frame: through black, the map shows under the box again.
+    assert_eq!(frame(&app).as_deref(), Some("t_two"), "still going dark");
+    through_black(&mut app);
     assert_eq!(frame(&app), None);
     assert!(matches!(top(&app), Mode::Talk(t) if !t.full_screen()));
 }
@@ -304,7 +325,7 @@ fn a_frame_fills_the_screen_with_the_face_and_words_on_a_band_along_its_bottom()
         let mut app = story_app();
         to_hal_over_t_two(&mut app);
         // Past the dissolve.
-        for _ in 0..12 {
+        for _ in 0..18 {
             app.tick();
         }
         let (cols, rows, ls) = layers(&mut app, w, h);
@@ -415,6 +436,28 @@ fn a_caption_sits_in_the_middle_and_narration_has_no_face() {
 }
 
 #[test]
+fn a_node_without_its_portrait_shows_the_words_and_no_face() {
+    // Hal over t_two, with portrait = false: his words, starting where narration does.
+    let mut app = app_with(|p, t| match p {
+        "data/start.toml" => t.replace("scene = \"intro\"", "scene = \"zz_open\""),
+        "data/scenes/zz_story.toml" => t.replacen(
+            "speaker = \"hal\"\nsay = [[\"Look",
+            "speaker = \"hal\"\nportrait = false\nsay = [[\"Look",
+            1,
+        ),
+        _ => t,
+    });
+    to_hal_over_t_two(&mut app);
+    for _ in 0..18 {
+        app.tick();
+    }
+    let (cols, _, ls) = layers(&mut app, 1920, 1080);
+    let rest: Vec<_> = ls[1..].iter().map(|l| l.area).collect();
+    assert_eq!(rest.len(), 1, "the words alone: {rest:?}");
+    assert!(rest[0].x < cols / 4, "no face before them: {rest:?}");
+}
+
+#[test]
 fn a_new_frame_dissolves_in_unless_animations_are_reduced() {
     for effects in [true, false] {
         let mut app = story_app();
@@ -440,7 +483,7 @@ fn a_new_frame_dissolves_in_unless_animations_are_reduced() {
         } else {
             assert_eq!(row(&now[0].canvas), row(&alone), "a hard cut");
         }
-        for _ in 0..12 {
+        for _ in 0..18 {
             app.tick();
         }
         let (_, _, later) = layers(&mut app, 1920, 1080);
@@ -475,8 +518,10 @@ fn a_note_waits_for_the_frames_to_end() {
         app.press(Act::Confirm);
         settle(&mut app);
     }
+    assert!(!shows(&mut app), "nor while the screen goes dark");
+    through_black(&mut app);
     assert_eq!(frame(&app), None);
-    assert!(shows(&mut app), "the note shows once the frames are gone");
+    assert!(shows(&mut app), "the note shows once the map is back");
     // And then goes, as any note does.
     for _ in 0..300 {
         app.tick();

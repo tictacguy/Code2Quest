@@ -587,6 +587,17 @@ CAST = {
                               (12, 9): 'C', (13, 9): 'm'}),
                  (1, 'left', {(4, 9): 'm', (5, 9): 'C', (6, 9): 'm', (7, 9): 'm'})],
     },
+    # Mira, Nilo's sister: black hair in a high tail, a sleeveless oak-leather jerkin over bare
+    # arms, an ember scarf at the neck, and her knife sheathed at the hip with a brass guard.
+    'mira': {
+        'head': 'tail', 'body': 'bare',
+        'keys': {'h': 'K', 'H': '1', 'I': '2', 'c': 'u', 'C': 'U', 'D': 'n', 'g': 'y', 'G': 'Y',
+                 'p': '1', 'P': '2', 'f': 'u', 'F': 'U'},
+        'over': [(2, 'down', merge(rows_at(7, 13, ['oOOOOo']), {(9, 14): 'o', (10, 14): 'o'},
+                                   rows_at(12, 16, ['Y', 'u', 'U', 'u']))),
+                 (2, 'up', merge(rows_at(6, 13, ['oOOOOOOo']), rows_at(7, 16, ['Y', 'u', 'U', 'u']))),
+                 (2, 'left', merge(rows_at(7, 13, ['oOOo']), rows_at(9, 16, ['Y', 'u', 'U'])))],
+    },
     # villagers
     'elder': {
         'body': 'robe', 'keys': {'h': '4', 'H': 's', 'I': 'S', 'c': 'u', 'C': 'U', 'D': 'n'},
@@ -911,7 +922,7 @@ KEEP = ['keep_cook', 'keep_scullion', 'keep_maid', 'keep_maid_b', 'keep_steward'
 FILES = {
     'assets/sprites/characters/hero.sprite': ['hero'],
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
-    'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin'],
+    'assets/sprites/characters/party.sprite': ['oswin', 'ilka', 'maelis', 'corvin', 'mira'],
     'assets/sprites/characters/npcs.sprite': ['elder', 'villager_m', 'villager_f', 'child', 'guard', 'merchant',
                                               'innkeeper', 'farmer', 'bard', 'nell', 'tallyman']
     + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK + REEDHOLM + KEEP,
