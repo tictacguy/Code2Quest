@@ -280,6 +280,8 @@ fn walls_set_by_hand_are_drawn_as_before() {
             walls += 1;
         }
         println!("{map}: {walls} walls");
-        assert!(walls > 0 || map == "lighthouse_gran", "{map} has walls");
+        // The lighthouse's round walls are objects, which no wall rule looks at: no cell of it is
+        // compared, and this says so if that changes.
+        assert_eq!(walls == 0, map == "lighthouse_gran", "{map}: {walls} walls");
     }
 }
