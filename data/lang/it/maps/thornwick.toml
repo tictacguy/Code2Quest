@@ -74,6 +74,9 @@ text = ["L'acqua è scura e ferma. Non si vede il fondo."]
 text = ["Una camicia, un fazzoletto e un paio di calzoni. Sono di tre misure diverse."]
 
 [[signs]]
+text = ["Legna tagliata con cura. Su ogni ceppo c'è incisa una C."]
+
+[[signs]]
 text = ["Il sentiero finisce in mezzo ai rovi. Di qui non si passa."]
 
 [[signs]]

@@ -1,6 +1,6 @@
 # Haybetta's farmhouse: a kitchen with a big table set for the family on a rug, a hearth between a
 # tall sideboard and a tall dresser, the sacks of grain and the rack of scythes by the east bed,
-# and the two beds against the side walls.
+# and the two beds. Along the east side, behind a fence, the empty stable.
 
 id = "farm"
 name = "Haybetta's Farm"
@@ -11,17 +11,21 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [75, 44] }
 
 grid = '''
-############
-###o#&#o####
-#H..B.M.stH#
-#b..1223..b#
-#...jEFk...#
-#...jGJk...#
-#P..7889..P#
-#####_######
+#################
+###o#&#o#########
+#H..B.M.stH.Vhhe#
+#b..1223..b.Vhee#
+#...jEFk....Veee#
+#...jGJk....Veeh#
+#P..7889..P.Vehh#
+#####_###########
 '''
 
 [legend]
+"V" = "fence_v"
+"e" = "floor_earth"
+# Stands in for hay, until that tile is drawn. Nobody walks on it: the fence is whole.
+"h" = "field"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
@@ -54,3 +58,7 @@ text = ["Ten scythes hung in a row. Nine of them are rusty."]
 [[signs]]
 at = [8, 2]
 text = ["Grain ready for the mill. The sacks are full of cobwebs."]
+
+[[signs]]
+at = [12, 4]
+text = ["There would be room for six cows. Only the hay is left."]
