@@ -153,7 +153,7 @@ def edge_lines(g, natural):
     """Every edge between two classes of g (a grid of values) as lines of unit steps along the
     sides of the cells, the first class of the pair on the left: [(pair, [(dir, node)], closed)].
     natural(a, b, c1, c2) says which edges count. Open lines are walked from their ends; where
-    two cells touch only at a corner the line turns left. The same walk as REVIEW-2's gate."""
+    two cells touch only at a corner the line turns left. The same walk as the terrain gate."""
     H, W = len(g), len(g[0])
     segs = {}
 
@@ -339,7 +339,7 @@ def footprint(g, stone=None, ground=None, pieces=None):
     known), not known everywhere if left out. With pieces a list, each piece goes in it too as
     (x, y, level, part): 'face' for a face and its second row, 'shade' for the shade under it, 'top' for a
     north edge, 'left' and 'right' for the sides and the shade east of a side, 'tl' and 'tr' for
-    the inner corners. Rule (ii) of REVIEW-2's gate v7-k."""
+    the inner corners. Rule (ii) of the terrain gate v7-k."""
     H, W = len(g), len(g[0])
     stone = stone or (lambda x, y: False)
 
@@ -435,7 +435,7 @@ def shallow_terraces(g, stone=None, ground=None):
     of footprint() narrows it that way: in a column a face, its second row, the shade under it
     or a north edge; in a row a west or east side or the shade east of a side; an inner corner
     both ways. The higher level can be on any side. [(x, y)] of each cell of those runs,
-    sorted by row; rule (iii) of REVIEW-2's gate v7-l."""
+    sorted by row; rule (iii) of the terrain gate v7-l."""
     H, W = len(g), len(g[0])
     pieces = []
     footprint(g, stone, ground, pieces)
@@ -480,7 +480,7 @@ def level_water(g, wet, stone=None, ground=None):
     neighbour on one diagonal side both outside it, and it fails where one of the three cells
     outside around it (those two and the diagonal) is water: wet(x, y), see wet_tile(). A
     straight side passes. stone and ground as for footprint(). [(x, y)], sorted by row; rule
-    (iv) of REVIEW-2's gate v7-m."""
+    (iv) of the terrain gate v7-m."""
     H, W = len(g), len(g[0])
     pieces = []
     footprint(g, stone, ground, pieces)
@@ -525,7 +525,7 @@ def problems(heights, skin=None, stairs=None, built=None, ground=None, water=Non
     Edges where either cell is paved are built, not natural: they are not checked for 2 and 8,
     and 3 skips a paved cell. 2-5 look at the heights (4 also at the ground under a face's
     shade, rows like place()'s, None where not known; not known everywhere if left out) and
-    have no exceptions: they are the rules of REVIEW-2's gate v7, written the same. 9 looks at
+    have no exceptions: they are the rules of the terrain gate v7, written the same. 9 looks at
     the heights and at the same pieces as 4 (gate v7-l). 10 looks at the same pieces and at water,
     rows of True where a cell is water (see wet_tile()); with no water it finds nothing (gate v7-m)."""
     hts = [[int(c) for c in row] for row in heights]
@@ -872,7 +872,7 @@ if __name__ == '__main__':
     paved = problems(long_, skin=lambda x, y: 'stone' if 0 < y < 4 and 0 < x < 9 else 'earth')
     assert not [p for p in paved if 'straight' in p[2] or 'stair' in p[2] or 'tooth' in p[2]]   # built: none
 
-    # the three rules Tommaso voted on 2026-12-23, as in REVIEW-2's gate v7 and its proto.py: each
+    # the three rules of 2026-12-23, as in the terrain gate v7: each
     # fails on a case and passes on one like it
     grid = lambda s: [[int(c) for c in r] for r in s.split()]
     rows = lambda cells: sorted(cells, key=lambda c: (c[1], c[0]))
