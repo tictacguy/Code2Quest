@@ -340,10 +340,17 @@ fn the_island_day(app: &mut App) {
     // until the night.
     if flag(app, "clock_still") {
         let t = code2quest::game::GameTime(minute(app));
-        assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
+        assert_eq!(
+            (t.hour(), t.minute()),
+            (20, 0),
+            "evening as Gran says the day is done"
+        );
         assert!(!clock_runs(app), "on the island the clock stays still");
     } else {
-        assert!(clock_runs(app), "a save's clock keeps running into the evening");
+        assert!(
+            clock_runs(app),
+            "a save's clock keeps running into the evening"
+        );
     }
 
     enter(app, "lighthouse_upstairs");
@@ -407,7 +414,11 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
         assert!(flag(&app, "visited_grave"), "{case}: the grave is visited");
         let carried = steps.contains(&SHELL);
         assert_eq!(flag(&app, "striped_found"), carried, "{case}: picked up");
-        assert_eq!(flag(&app, "striped_left"), carried, "{case}: left at the grave");
+        assert_eq!(
+            flag(&app, "striped_left"),
+            carried,
+            "{case}: left at the grave"
+        );
         assert_eq!(
             flag(&app, "seen_grave_2"),
             case == "never",
@@ -578,7 +589,10 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
         s.g.flags
     );
     assert!(flag(&app, "left_saltmere"));
-    assert!(clock_runs(&mut app), "the clock runs again once the boat is away");
+    assert!(
+        clock_runs(&mut app),
+        "the clock runs again once the boat is away"
+    );
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
     assert!(
