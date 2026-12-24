@@ -833,6 +833,11 @@ impl GameState {
         if self.active.len() < PARTY_SIZE {
             self.active.push(id.to_string());
             self.say(trf("{name} joined the party!", &[("name", &name)]));
+        } else if let Some(at) = self.gives_way(id, content) {
+            let out = std::mem::replace(&mut self.active[at], id.to_string());
+            self.say(trf("{name} joined the party!", &[("name", &name)]));
+            let out = self.member(&out).map_or(out.clone(), |c| c.name.clone());
+            self.say(trf("{name} moves to the reserve.", &[("name", &out)]));
         } else {
             self.say(trf(
                 "{name} joined you and waits in reserve. Change the formation from the Party menu.",

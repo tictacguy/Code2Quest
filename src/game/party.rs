@@ -256,6 +256,18 @@ impl GameState {
             .is_some_and(|d| !d.locked_when.is_empty() && self.check_all(&d.locked_when, content))
     }
 
+    /// Who makes room in a full line-up for a newcomer whose `locked_when` holds: the last
+    /// companion free to go to the reserve, never the hero. None if the newcomer can wait.
+    pub(super) fn gives_way(&self, newcomer: &str, content: &Content) -> Option<usize> {
+        if !self.locked(newcomer, content) {
+            return None;
+        }
+        let hero = &self.party[0].id;
+        self.active
+            .iter()
+            .rposition(|a| a != hero && !self.locked(a, content))
+    }
+
     /// Why a member can't leave the active line-up, if they can't.
     fn stays_active(&self, member: &str, content: &Content) -> Result<(), String> {
         if member == self.party[0].id {
