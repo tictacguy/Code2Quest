@@ -94,6 +94,12 @@ const RIM: f32 = 1.3;
 /// Foam on the water along the shore: `FOAM.0` pixels of solid foam, give or take `FOAM.1`
 /// as it comes and goes, then `FOAM.2` of foam broken up in a dither, 4 to 7 in all.
 const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
+/// Water a party walks through (a flooded square, `water` and `walk` both) has a lighter
+/// foam: only every other pixel of the solid foam, no dither past it, and none at all
+/// where the noise along the shore, on a lattice of `WADE.0` pixels and in bands of
+/// `WADE.1`, is below `WADE.2`: about two stretches in five, still from frame to frame, so
+/// a small pool is not ringed by an unbroken line.
+const WADE: (i32, i32, f32) = (6, 12, -0.1);
 /// A ground with a bank (`TileDef::bank`) does not spill: it stops `BANK_IN` pixels inside
 /// the edge of its cells, and the stones of the bank have their middles from `BANK.0` to
 /// `BANK.1` pixels from that edge (negative inside): the row of blocks of `STONE` pixels
@@ -918,13 +924,21 @@ impl<'a> Painter<'a> {
             Seen::Shore(gap) => {
                 let low = c.n - 1;
                 let col = texel(low);
-                if !self.kind(c.grounds[low].0).def.water {
+                let def = self.kind(c.grounds[low].0).def;
+                if !def.water {
                     return col;
                 }
                 // Coming and going.
                 let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
                 let solid = FOAM.0 + FOAM.1 * t.sin();
-                if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
+                if def.walk {
+                    if gap >= solid
+                        || (wx + wy) % 2 == 0
+                        || noise(wx + wy, WADE.0, (wx - wy).div_euclid(WADE.1), 21) < WADE.2
+                    {
+                        return col;
+                    }
+                } else if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
                     return col;
                 }
                 let foam = c
