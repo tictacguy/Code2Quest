@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
