@@ -479,6 +479,7 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | interior: `counter`, `shelf`, `table`, `chair`, `bed`, `altar`, `pew`, `rug` | 16x16 | |
 | interior: `bookshelf` | 16x24 | |
 | interior: `hearth` | 16x24 | frames `f0 f1` |
+| interior: `hearth_cold` | 16x24 | the same hearth with logs laid and never lit; one frame, no glow |
 | interior: `counter_l`, `counter_r` | 16x16 | the ends of a counter run, with a stone top; tiles marked `counter = true`, like `counter` and `lectern`, so the player talks across them |
 | interior: `shelf_bottles`, `shelf_tools`, `table_set`, `desk`, `anvil`, `lectern`, `towel_rack` | 16x16 | |
 | interior: `cupboard`, `plant` | 16x24 | |
