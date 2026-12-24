@@ -210,7 +210,7 @@ pos = [4, 5]
 [[warps]]
 at = [11, 14]
 to = "hal_house"
-pos = [6, 6]
+pos = [5, 12]
 
 [[warps]]
 at = [71, 11]

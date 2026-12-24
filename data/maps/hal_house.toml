@@ -1,6 +1,7 @@
-# Scribbolo's archive, with the tower: bookshelves along the back wall, the history of Thornwick
-# on the westmost, the register of the inhabitants on a lectern in the south east corner, a
-# table on a rug and a bed by the hearth.
+# Scribbolo's archive, inside the tower: tall and narrow. By the door a stove, far from the books,
+# with an armchair, and his desk. Beyond, rows of bookshelves on both sides leave a passage up to the
+# register of the inhabitants on its lectern. The history of Thornwick is on the westmost shelf of
+# the back wall, and his bed is in the nook behind the shelves on the east.
 
 id = "hal_house"
 name = "Scribbolo's Archive"
@@ -12,36 +13,37 @@ exit = { at = [0, 0], to = "thornwick", pos = [11, 15] }
 
 grid = '''
 ###########
-#RRRo#RR&C#
-#........H#
-#....1A3.b#
-#....jVk..#
-#....789..#
-#P...._..L#
-######_####
+#RRRRoRRRp#
+#....L...H#
+#l.......b#
+#l........#
+#RRR...RRR#
+#l.......r#
+#l.......r#
+#RRR...RRR#
+#.........#
+#&A.....d.#
+#.......c.#
+#...._....#
+#####_#####
 '''
 
 [legend]
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"1" = "carpet_nw"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
-"C" = "cupboard"
-"P" = "plant"
 "R" = "bookshelf"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
 "o" = "window"
-"j" = "chair_side_r_rug"
-"A" = "table_long_n_rug"
-"V" = "table_long_s_rug"
-"k" = "chair_side_l_rug"
 "L" = "lectern"
+"p" = "wall_painting"
+"l" = "side_shelf_l"
+"r" = "side_shelf_r"
+"d" = "desk"
+"c" = "stool_low"
+"A" = "armchair"
 
 [[npcs]]
 npc = "hal"
@@ -61,5 +63,5 @@ at = [1, 1]
 text = ["History of Thornwick, volume one. From the second volume on, the pages are nearly all blank."]
 
 [[signs]]
-at = [9, 6]
+at = [5, 2]
 text = ["There are more empty lines than names."]
