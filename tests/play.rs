@@ -519,7 +519,7 @@ fn to_the_landing(app: &mut App) {
     );
     assert!(flag(app, "left_saltmere") && flag(app, "woke_in_vale"));
     // The landing on the Coast plays after the warp, to its last screen.
-    assert!(said.contains("smoke"), "the arrival on the beach: {said}");
+    assert!(said.contains("shelter"), "the arrival on the beach: {said}");
 }
 
 /// The day goes in any order: Mum, Dad and the grave, or the grave, Dad and Mum, and Gran
@@ -1175,12 +1175,12 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert!(!flag(&app, "bedtime") && !flag(&app, "massacre"));
     the_island_day(&mut app);
 
-    // Grandpa's boat takes the hero east, to a new land.
+    // Grandpa's boat takes the hero east, to a new land: three days at sea, and the landing at
+    // 10:00 with the clock still, as it stays for the whole of the first chapter.
+    let left = minute(&app);
     to_the_landing(&mut app);
-    assert!(
-        clock_runs(&mut app),
-        "the clock runs again once the boat is away"
-    );
+    assert_eq!(minute(&app), (left / 1440 + 3) * 1440 + 600);
+    assert!(!clock_runs(&mut app), "the clock waits for the story");
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
     assert!(
