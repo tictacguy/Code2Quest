@@ -49,6 +49,13 @@ const EXCUSED: &Excused = &[
         "the altar's flood and the swim back from the shrine's ledge land on the old quay, \
          above water only at the King's Still, the only time anyone reaches the shrine",
     ),
+    (
+        "vale",
+        "arrival by the action `warp:vale:180:96`",
+        (180, 96),
+        "Mira turns the hero back on the bridge of the Drownway, where the trigger waits for \
+         keeper_down: by then the water that covers it has gone down",
+    ),
 ];
 
 /// How the party gets the use of a thing.
@@ -147,7 +154,7 @@ fn flags_set(c: &Content) -> BTreeSet<String> {
     out
 }
 
-/// The flags the patches of map `id` hang on.
+/// The flags the patches of map `id` hang on: set, or not set yet (a flood that goes down).
 fn gates(c: &Content, id: &str) -> BTreeSet<String> {
     let d = &c.map(id).def;
     d.patches
@@ -155,7 +162,7 @@ fn gates(c: &Content, id: &str) -> BTreeSet<String> {
         .map(|p| &p.when)
         .chain(d.patch_sets.iter().map(|p| &p.when))
         .flatten()
-        .filter_map(|w| w.strip_prefix("flag:"))
+        .filter_map(|w| w.strip_prefix('!').unwrap_or(w).strip_prefix("flag:"))
         .map(str::to_string)
         .collect()
 }
@@ -391,12 +398,16 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                 }
             }
         }
-        // Walk again with each flag a patch hangs on: what that opens is reached once the
-        // flag is set, from every arrival, if it is still there then.
-        let mut opened: BTreeMap<&Target, Vec<String>> = BTreeMap::new();
-        for flag in gates(c, id) {
+        // Walk again with each flag a patch hangs on, then with all those the data sets at
+        // once: what that opens is reached by then, from every arrival, if it is still there.
+        let gates = gates(c, id);
+        let mut steps: Vec<BTreeSet<String>> =
+            gates.iter().map(|f| BTreeSet::from([f.clone()])).collect();
+        steps.push(gates.intersection(&set).cloned().collect());
+        let mut opened: BTreeMap<&Target, Vec<BTreeSet<String>>> = BTreeMap::new();
+        for flags in steps {
             let mut gx = g.clone();
-            gx.flags.insert(flag.clone());
+            gx.flags.extend(flags.iter().cloned());
             let fx = Field::enter(id, &gx, c);
             let walks: Vec<_> = starts.iter().map(|&at| reach(c, &fx, at)).collect();
             for t in cut_off.keys() {
@@ -406,15 +417,16 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
                         .iter()
                         .all(|seen| within_reach(c, &fx, seen, t.at, *how))
                 {
-                    opened.entry(t).or_default().push(flag.clone());
+                    opened.entry(t).or_default().push(flags.clone());
                 }
             }
         }
         for (t, from) in cut_off {
             let flags = opened.get(t).cloned().unwrap_or_default();
-            if flags.iter().any(|f| set.contains(f)) {
+            if flags.iter().any(|f| f.is_subset(&set)) {
                 continue;
             }
+            let flags: Vec<String> = flags.into_iter().flatten().collect();
             let what = if flags.is_empty() {
                 format!("out of reach from {}", from.join("; "))
             } else {
@@ -530,7 +542,7 @@ at = [7, 3]
 text = ["East room."]
 
 [[npcs]]
-npc = "hal"
+npc = "grunk"
 at = [6, 2]
 "##
         )
@@ -555,7 +567,7 @@ at = [6, 2]
         BTreeSet::from([
             "chest reach_shut_chest".to_string(),
             "sign".to_string(),
-            "npc hal".to_string(),
+            "npc grunk".to_string(),
         ]),
     );
 }

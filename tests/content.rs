@@ -135,8 +135,9 @@ fn every_map_is_reachable_from_the_start() {
             }
         }
     }
+    // The spring keeps its map, but no way leads in: its building is Aldren's house now.
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
-    assert!(missing.is_empty(), "unreachable maps: {missing:?}");
+    assert_eq!(missing, ["chapel"], "maps with no way in");
     // Every NPC stands somewhere: the travelling merchants in their camps.
     let placed: BTreeSet<&String> = c
         .maps
@@ -2405,28 +2406,31 @@ fn grunk_works_at_his_forge_on_the_square() {
     assert!(spots("shop").is_empty(), "not in the general store");
     assert_eq!(c.shops["grunk_forge"].keeper, "grunk");
     let npc = &c.npcs["grunk"];
-    let first = &npc.nodes[&npc.talk[0].node];
-    let goes_to = |when: &str| -> Vec<&String> {
-        first
-            .choices
-            .iter()
-            .filter(|ch| ch.when.iter().any(|w| w == when))
-            .filter_map(|ch| ch.go.as_ref())
-            .collect()
-    };
-    let opens = goes_to("item:coin_pouch").iter().any(|go| {
-        npc.nodes[*go]
-            .actions
-            .iter()
-            .any(|a| a == "shop:grunk_forge")
-    });
-    assert!(opens, "with the pouch his talk opens the forge's wares");
-    let shut = goes_to("!item:coin_pouch");
-    assert_eq!(
-        shut,
-        ["no_sacchetto"],
-        "without it he sends the hero to Skrimpa"
-    );
+    // Whatever day it is, each time he can be asked for his goods there are two answers.
+    let asked: Vec<&str> = npc
+        .nodes
+        .iter()
+        .filter(|(_, n)| n.choices.iter().any(|ch| ch.go.as_deref() == Some("open")))
+        .map(|(id, _)| id.as_str())
+        .collect();
+    assert!(asked.len() >= 3, "he sells on every visit: {asked:?}");
+    for id in asked {
+        let goes_to = |when: &str| -> Vec<&str> {
+            npc.nodes[id]
+                .choices
+                .iter()
+                .filter(|ch| ch.when.iter().any(|w| w == when))
+                .filter_map(|ch| ch.go.as_deref())
+                .collect()
+        };
+        assert_eq!(goes_to("item:coin_pouch"), ["open"], "{id}, with the pouch");
+        assert_eq!(
+            goes_to("!item:coin_pouch"),
+            ["no_sacchetto"],
+            "{id}, without it he sends the hero to Skrimpa"
+        );
+    }
+    assert_eq!(npc.nodes["open"].actions, ["shop:grunk_forge"]);
     assert!(npc.nodes["no_sacchetto"].actions.is_empty());
 }
 
