@@ -1,0 +1,76 @@
+# The hall at the end of the grotto. It is not a cave: someone built it, on the plan of the
+# archive's vault, and it is the room of the battle scene bs_archive_warden seen from above.
+#
+# From the far wall to the way in: two arched niches of books, (2,2)-(4,2) and (10,2)-(12,2), pale
+# columns, and between them the great stone wheel, (6,2)-(8,2); the circle in the floor, columns
+# 5-9 and rows 3-7, with the heap of stones in it, (6,5)-(8,5); the stone table in front of the
+# heap, (6,8)-(8,8); then books and candles on the floor, and the well's bucket over its empty
+# basin, (10,10)-(12,10).
+#
+# The aisles on both sides of the circle lead to the niches, so the books can be read, and the
+# circle looked at from outside, before anyone steps into it. Every way to the heap crosses the
+# circle, and nothing beyond the table leads out: tests/grotto_lair.rs holds both.
+#
+# Still to come, each with what it waits for:
+# - place = "grotto", when data/places.toml has it;
+# - the way out at (7,12), to (23,2) of the grotto, and the way in at (7,11), from its door at
+#   (23,1), when that map is here;
+# - the scenes. "keeper" plays on stepping into the circle, on any of its 22 open cells: the whole
+#   of rows 3, 4, 6 and 7 between columns 5 and 9, and (5,5) and (9,5). "lair_table" is the sign
+#   of the table, on each of its three cells. Both take save_before = true once the engine reads it.
+#
+# Until its own pieces are drawn the hall is dressed with tiles the game already has.
+
+id = "grotto_lair"
+name = "The Grotto"
+kind = "dungeon"
+region = "Thornwick Vale"
+music = "cave"
+
+grid = '''
+###############
+###############
+##BBBP=W=PBBB##
+##...ooooo...##
+##...oxxxo...##
+##i..oSSSo..i##
+##...oxxxo...##
+##...ooooo...##
+##b...TTT...b##
+##...........##
+##.b......_u_##
+##P..i......b##
+#######<#######
+###############
+'''
+
+[legend]
+"#" = "dwall"
+"." = "dfloor"
+"<" = "stairs_up"
+"=" = "dwall_face"
+"B" = "bookshelf"
+"P" = "pillar"
+"S" = "rubble"
+"T" = "altar"
+"W" = "sealed_door"
+"_" = "block"
+"b" = "lectern"
+"i" = "keep_brazier"
+"o" = "rune_plate"
+"u" = "well"
+"x" = "dfloor_cracked"
+
+# After the Keeper: the light in the circle is out, and the stones are gone, fallen into it.
+[[patch_sets]]
+id = "circle_out"
+when = ["flag:keeper_down"]
+at = [5, 3]
+legend = { "o" = "rune_plate_cold", "x" = "dfloor_cracked" }
+grid = '''
+ooooo
+oxxxo
+oxxxo
+oxxxo
+ooooo
+'''
