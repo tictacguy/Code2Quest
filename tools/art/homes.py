@@ -36,22 +36,6 @@ def cradle_wood():
     return ink(g)
 
 
-def table_great():
-    """16x64: four cells, the two in the middle alike."""
-    g = grid(16, 64)
-    box(g, 1, 14, 2, 55, 3)
-    rect(g, 1, 2, 12, 2, 'S'); rect(g, 1, 3, 1, 56, 'S')
-    for x, y0, y1 in ((8, 3, 6), (11, 5, 15), (4, 12, 15), (9, 11, 15), (6, 49, 53), (11, 48, 51), (4, 48, 50)):
-        rect(g, x, y0, x, y1, 'U')
-    for cell in (16, 32):                                           # the middle cells repeat
-        for x, y0, y1 in ((4, 0, 5), (9, 0, 3), (11, 0, 8), (6, 7, 14), (11, 12, 15), (4, 13, 15)):
-            rect(g, x, cell + y0, x, cell + y1, 'U')
-    rows_at(g, 3, 7, ['.WWW.', 'W555W', '.WWW.'])                   # the one plate, by the chair
-    for x in (2, 12):
-        put(g, x, 60, 'u'); put(g, x + 1, 60, 'u'); put(g, x, 61, 'u')
-    return ink(g)
-
-
 def oars():
     """Four oars in a row against the back wall, 32x40, blades up on a rail: all alike, the paint
     gone from the same edge of each blade and the same stretch of each shaft worn pale."""
@@ -81,6 +65,22 @@ def table_cups():
         rows_at(g, x, y, [r.replace('L', lit).replace('l', lit).replace('d', dark) for r in mug])
     for x in (2, 28):
         rect(g, x, 21, x + 1, 21, 'u')
+    return ink(g)
+
+
+def table_great():
+    """16x64: four cells, the two in the middle alike."""
+    g = grid(16, 64)
+    box(g, 1, 14, 2, 55, 3)
+    rect(g, 1, 2, 12, 2, 'S'); rect(g, 1, 3, 1, 56, 'S')
+    for x, y0, y1 in ((8, 3, 6), (11, 5, 15), (4, 12, 15), (9, 11, 15), (6, 49, 53), (11, 48, 51), (4, 48, 50)):
+        rect(g, x, y0, x, y1, 'U')
+    for cell in (16, 32):                                           # the middle cells repeat
+        for x, y0, y1 in ((4, 0, 5), (9, 0, 3), (11, 0, 8), (6, 7, 14), (11, 12, 15), (4, 13, 15)):
+            rect(g, x, cell + y0, x, cell + y1, 'U')
+    rows_at(g, 3, 7, ['.WWW.', 'W555W', '.WWW.'])                   # the one plate, by the chair
+    for x in (2, 12):
+        put(g, x, 60, 'u'); put(g, x + 1, 60, 'u'); put(g, x, 61, 'u')
     return ink(g)
 
 
@@ -161,11 +161,6 @@ def sprites():
     def one(name, rows, what):
         out.append((OUT, sprite_text(name, len(rows[0]), len(rows), [('base', rows)], what)))
     one('cradle_wood', cradle_wood(), 'A cradle on rockers, full of split logs.')
-    t = table_great()
-    for name, y in (('n', 0), ('m', 16), ('s', 48)):
-        one(f'table_great_{name}', t[y:y + 16], {'n': 'The north end of a very long table, one plate on it.',
-                                                 'm': 'Its middle: repeat it for the length.',
-                                                 's': 'Its south end.'}[name])
     o = oars()
     for side, x in (('l', 0), ('r', 16)):
         one('oars_' + side, [r[x:x + 16] for r in o], 'Four oars on a rail, worn alike: the '
@@ -174,6 +169,11 @@ def sprites():
     for side, x in (('l', 0), ('r', 16)):
         one('table_cups_' + side, [r[x:x + 16] for r in c], 'A low table with two mugs, both used: the '
             + {'l': 'west', 'r': 'east'}[side] + ' half.')
+    t = table_great()
+    for name, y in (('n', 0), ('m', 16), ('s', 48)):
+        one(f'table_great_{name}', t[y:y + 16], {'n': 'The north end of a very long table, one plate on it.',
+                                                 'm': 'Its middle: repeat it for the length.',
+                                                 's': 'Its south end.'}[name])
     for name, rows in cells(bed_double(), [['bed_double_nw', 'bed_double_ne'], ['bed_double_sw', 'bed_double_se']]):
         one(name, rows, 'A double bed, four cells: ' + name[-2:] + '.')
     w = bed_double(True)
