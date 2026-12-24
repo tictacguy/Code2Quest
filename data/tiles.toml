@@ -851,42 +851,38 @@ shadow = false
 [[tile]]
 id = "flowers_warm_a"
 sprite = "flowers_warm_a"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "red"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "flowers_warm_b"
 sprite = "flowers_warm_b"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "red"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "flowers_cool_a"
 sprite = "flowers_cool_a"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "violet"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "flowers_cool_b"
 sprite = "flowers_cool_b"
-walk = false
+walk = true
 encounter = 0.0
 glyph = "*"
 color = "violet"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "stepping_stones_a"
@@ -895,8 +891,7 @@ walk = true
 encounter = 0.0
 glyph = "="
 color = "stone-4"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "stepping_stones_b"
@@ -905,8 +900,7 @@ walk = true
 encounter = 0.0
 glyph = "="
 color = "stone-4"
-layer = "object"
-shadow = false
+layer = "floor"
 
 [[tile]]
 id = "stones_small_a"

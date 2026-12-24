@@ -1,8 +1,8 @@
 """Small things that stand around the houses of a village, each on one cell.
 
-flowers_warm_a/b, flowers_cool_a/b   a bed of flowers straight in the grass, no box and no outline; 16x19,
-                                     so that each cell covers the gap to the one behind it and
-                                     a few of them run together into a patch of any shape
+flowers_warm_a/b, flowers_cool_a/b   a bed of flowers straight in the grass, no box and no outline, walked
+                                     through; a few of them side by side run together into a
+                                     patch of any shape
 stepping_stones_a/b                  flat slabs from a door to the road, walked on; they repeat down a column
 stones_small_a/b                     two or three stones in the grass
 
@@ -24,14 +24,13 @@ LEAVES = {'a': ['....jj...jj.....', '..jjIIjjjIIjj...', '.jIIIIjIIIIIIj..', 'jII
 
 
 def bed(tint, shape):
-    g = grid(16, 19)
+    g = grid(16, 16)
     rows = LEAVES[shape]
-    stamp(g, 0, 0, rows[:7] + rows[4:7] + rows[7:])
+    stamp(g, 0, 0, rows[1:7] + rows[5:7] + rows[7:15])               # full to its edges, so that rows of cells join
     for kind, x, y in BEDS[shape]:
         head = tint[kind]
-        y += 3 if y > 6 else 1 if y > 3 else 0
         for k in range(len(head[0])):                                # the shade a head throws on the leaves
-            if y + len(head) < 18 and g[y + len(head)][min(15, x + k)] != '.' and 0 < k:
+            if y + len(head) < 15 and g[y + len(head)][min(15, x + k)] != '.' and 0 < k:
                 g[y + len(head)][min(15, x + k)] = 'i'
         stamp(g, x, y, head)
     return g
@@ -67,7 +66,7 @@ def sprites():
     out = []
     for name, tint in (('warm', WARM), ('cool', COOL)):
         for v in 'ab':
-            out.append((OUT, sprite_text(f'flowers_{name}_{v}', 16, 19, [('base', bed(tint, v))])))
+            out.append((OUT, sprite_text(f'flowers_{name}_{v}', 16, 16, [('base', bed(tint, v))])))
     for v in 'ab':
         out.append((OUT, sprite_text(f'stepping_stones_{v}', 16, 16, [('base', slabs(v))])))
     for v in 'ab':
