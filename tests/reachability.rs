@@ -49,6 +49,13 @@ const EXCUSED: &Excused = &[
         "the altar's flood and the swim back from the shrine's ledge land on the old quay, \
          above water only at the King's Still, the only time anyone reaches the shrine",
     ),
+    (
+        "vale",
+        "warp to archive_gate",
+        (72, 26),
+        "the high sea cuts the archive off from Thornwick's side, and once the Drownway is dry \
+         its door is still shut until the archive opens again",
+    ),
 ];
 
 /// How the party gets the use of a thing.
