@@ -135,7 +135,7 @@ def shape(pts, swell=8, flat=1.0):
 # the hero grown (six and a half). A frame that needs another size scales the whole set, so the
 # proportions never change; the joints come from `joint`, so a limb never stretches.
 HERO_CHILD = dict(head=18.5, neck=2.5, torso=25.5, arm=14, fore=13, hand=5, thigh=19.2, shin=18.4)
-HERO_GROWN = dict(head=12, neck=4, torso=21, arm=13.5, fore=12.5, hand=6, thigh=17.5, shin=17.5)
+HERO_GROWN = dict(head=12, neck=4, torso=21, arm=13.5, fore=12.5, hand=6, thigh=19.3, shin=19.3)
 
 
 def joint(a, b, first, second, side):
@@ -2134,6 +2134,9 @@ def hull(g, x0, keel, length, depth=30, slope=0.0, sun=1, inside=5):
 SLIP = 0.14                                                           # the slip's fall, per pixel
 
 
+FRONT_FOOT = 105                                                      # where the hero's front ankle stands on the slip
+
+
 def pushing(light, at, stern, drive):
     """The hero putting the whole body into the boat: ankle, hips and shoulders in one line behind
     two almost straight arms, the palms flat on the transom at the height of the chest, the front
@@ -2142,10 +2145,10 @@ def pushing(light, at, stern, drive):
     m = HERO_GROWN
     p = Figure(light, fill=(0.1, -0.9, 0.45), ambient=0.17, soft=0.42)
     bx, top = stern
-    back = (71, at(71) - 4.4)                                         # the ankles stay where they are dug in
-    front = (109, at(109) - 4)
+    back = (70.4, at(70.4) - 4.4)                                         # the ankles stay where they are dug in
+    front = (FRONT_FOOT, at(FRONT_FOOT) - 4)
     sx, sy = 118.2 + drive, 89.6 + drive * 0.2                        # the shoulders lead, the hips stay on the line
-    lx, ly = sx - back[0], sy - back[1]
+    lx, ly = sx - 71, sy - at(71) + 4.4
     n = math.hypot(lx, ly)
     ux, uy = lx / n, ly / n
     hx, hy = sx - ux * m['torso'], sy - uy * m['torso']
@@ -2168,17 +2171,19 @@ def pushing(light, at, stern, drive):
                 ([(wx - 2.6, wy - 3), (wx - 2.6, wy + 3)], 0.7, -1.1), ([(shoulder[0] + ax_ * 6 - 3, shoulder[1] + ay_ * 6 + 1), (shoulder[0] + ax_ * 7 + 3, shoulder[1] + ay_ * 7 - 2)], 0.9, -1.2)], bias=bias, line=0.3)
     arm((sx - 0.4, sy - 3), (bx - 2.6, top + 0.2), -0.03, (4.4, 3.7, 3.1, 2.9, 2.2), over=True)
     # the front leg: the knee under the body, the foot flat
-    k = joint((hx + 1, hy + 1), front, m['thigh'], m['shin'], -1)
+    a = (hx + 2, hy + 1)
+    k = joint(a, front, m['thigh'], m['shin'], -1)
     x, y = front
     p.part(shape([(x - 3.6, y - 1.4), (x + 2.4, y - 1.8), (x + 5, y + 1.4), (x + 8.6, at(x + 8) - 1), (x + 8.6, at(x + 8) + 1.4), (x - 3.6, at(x - 3) + 1.2)], 3), HERO_BOOT, bias=0.1)
-    p.part(jointed((hx + 1, hy + 1), k, (x, y - 0.6), (6.6, 6, 4.7, 4.4, 3)), HERO_LEGS_DAWN,
+    p.part(jointed(a, k, (x, y - 0.6), (6.8, 6.3, 5, 4.7, 3.1)), HERO_LEGS_DAWN,
            [([(k[0] - 6, k[1] + 3), (k[0] - 1, k[1]), (k[0] + 3, k[1] - 3)], 1, -1.4), ([(k[0] - 6, k[1] + 5), (k[0] - 1, k[1] + 4)], 0.9, -1.2), ([(x - 3, y - 4), (x + 4, y - 3.6)], 0.8, -1.1)], bias=-0.03)
     # the back leg, straight behind the push, on its toes
-    k = joint((hx, hy), back, m['thigh'], m['shin'], 1)
+    a = (hx + 1.6, hy - 1.2)
+    k = joint(a, back, m['thigh'], m['shin'], 1)
     x, y = back
     p.part(shape([(x - 4.6, y - 0.6), (x - 1, y - 3), (x + 2.6, y - 0.4), (x + 5, at(x + 5) - 2), (x + 7.6, at(x + 7) + 0.4), (x + 4, at(x + 4) + 1.6), (x, at(x) + 0.4), (x - 4.4, y + 2.4)], 3), HERO_BOOT,
            [([(x - 4, y + 1.6), (x + 1, at(x) - 0.8), (x + 6, at(x + 6) + 0.4)], 0.6, -1)], bias=0.14)
-    p.part(jointed((hx, hy), k, (x, y - 0.6), (7.2, 6.2, 4.7, 4.5, 3)), HERO_LEGS_DAWN,
+    p.part(jointed(a, k, (x, y - 0.6), (7.2, 6.4, 4.8, 4.6, 3)), HERO_LEGS_DAWN,
            [([(k[0] - 3, k[1] - 5), (k[0], k[1]), (k[0] + 2, k[1] + 5)], 1, -1.4), ([(k[0] - 6, k[1] - 2), (k[0] - 4, k[1] + 5)], 0.9, -1), ([(x + 0.4, y - 5), (x + 4, y - 1.4)], 0.8, -1.1),
             ([(hx + 4, hy + 7), (hx - 1, hy + 3), (hx - 6, hy + 1)], 1, -1.3)])
     # the back, one line with the leg, the jumper drawn from shoulder to hip
@@ -2276,7 +2281,7 @@ def launch():
             return (0.93, -0.1, 0.34), 0.72
         st, sb = cols[bx]
         h = film.ink(h, 'K')
-        for foot, w in ((72, 8), (113, 9)):                           # the shadow of each boot on the wet boards
+        for foot, w in ((70, 8), (int(FRONT_FOOT) + 4, 9)):                           # the shadow of each boot on the wet boards
             for x in range(max(64, foot - w - 5), foot + w - 3):
                 for y in range(round(slip(x)), round(slip(x)) + 3):
                     if bayer(x, y) < 1.1 - abs(x - foot + 4) / w * 0.5:
