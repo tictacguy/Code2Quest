@@ -490,16 +490,11 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     leave_by(&mut app, out, Act::Up);
     assert_eq!(app.session.as_ref().unwrap().g.map, "vale");
 
-    // Into the village, through Elder Hal's door, and the main quest begins.
+    // Into the town, through the archivist's door, and his first words.
     enter(&mut app, "thornwick");
     enter(&mut app, "hal_house");
-    talk_to(&mut app, "hal");
-    assert!(flag(&app, "met_hal"));
-    let g = &app.session.as_ref().unwrap().g;
-    assert!(
-        g.quests.contains_key("sunken_archive"),
-        "Hal starts the main quest"
-    );
+    talk_to(&mut app, "scribbolo");
+    assert!(flag(&app, "scribbolo_prima_1"));
 
     // The map change autosaved; a manual save goes to slot 1.
     let store = app.ctx.store.as_ref().unwrap();
@@ -537,6 +532,9 @@ fn a_battle_is_fought_and_won_from_the_menus() {
         ticks(&mut app, 2);
     }
     settle(&mut app);
+    // Monsters leave gold only once Skrimpa has given the pouch (data/start.toml).
+    assert_eq!(app.ctx.content.start.spoils_gold, "item:coin_pouch");
+    app.session.as_mut().unwrap().g.add_item("coin_pouch", 1);
     let (xp0, gold0) = {
         let g = &app.session.as_ref().unwrap().g;
         (g.party[0].xp, g.gold)
@@ -563,9 +561,8 @@ fn a_battle_is_fought_and_won_from_the_menus() {
         "the bestiary remembers the enemy"
     );
 
-    // Once monsters leave gold only with the pouch, a win without it brings experience and
-    // no gold.
-    app.ctx.content.start.spoils_gold = "item:coin_pouch".into();
+    // Without the pouch, a win brings experience and no gold.
+    assert!(app.session.as_mut().unwrap().g.take_item("coin_pouch", 1));
     let (xp1, gold1) = {
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!(g.count("coin_pouch"), 0, "no pouch");

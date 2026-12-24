@@ -267,7 +267,8 @@ fn targets(c: &Content, id: &str, field: &Field) -> BTreeMap<Target, (Use, Vec<S
             put(format!("npc {}", p.npc), p.at, Use::Talk, &p.when);
         }
     }
-    for (npc, n) in &c.npcs {
+    // A parked NPC's schedule is never read.
+    for (npc, n) in c.npcs.iter().filter(|(_, n)| !n.parked) {
         if !talks(npc) {
             continue;
         }

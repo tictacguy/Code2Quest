@@ -2397,12 +2397,19 @@ fn grunk_works_at_his_forge_on_the_square() {
             .filter_map(|ch| ch.go.as_ref())
             .collect()
     };
-    let opens = goes_to("item:coin_pouch")
-        .iter()
-        .any(|go| npc.nodes[*go].actions.iter().any(|a| a == "shop:grunk_forge"));
+    let opens = goes_to("item:coin_pouch").iter().any(|go| {
+        npc.nodes[*go]
+            .actions
+            .iter()
+            .any(|a| a == "shop:grunk_forge")
+    });
     assert!(opens, "with the pouch his talk opens the forge's wares");
     let shut = goes_to("!item:coin_pouch");
-    assert_eq!(shut, ["no_sacchetto"], "without it he sends the hero to Skrimpa");
+    assert_eq!(
+        shut,
+        ["no_sacchetto"],
+        "without it he sends the hero to Skrimpa"
+    );
     assert!(npc.nodes["no_sacchetto"].actions.is_empty());
 }
 

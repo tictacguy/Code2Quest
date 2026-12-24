@@ -271,12 +271,17 @@ fn in_the_way(art: &Art, c: &Content, map: &str) -> Vec<Found> {
         .iter()
         .filter(|p| p.wander == 0)
         .map(|p| (p.npc.as_str(), p.at));
-    let spots = c.npcs.iter().flat_map(|(id, n)| {
-        n.schedule
-            .iter()
-            .filter(|s| s.map == map)
-            .map(move |s| (id.as_str(), s.at))
-    });
+    // A parked NPC's schedule is never read.
+    let spots = c
+        .npcs
+        .iter()
+        .filter(|(_, n)| !n.parked)
+        .flat_map(|(id, n)| {
+            n.schedule
+                .iter()
+                .filter(|s| s.map == map)
+                .map(move |s| (id.as_str(), s.at))
+        });
     let mut stands: Vec<(&str, (i32, i32))> = placed.chain(spots).collect();
     stands.sort();
     stands.dedup();
