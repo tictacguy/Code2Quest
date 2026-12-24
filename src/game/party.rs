@@ -264,7 +264,7 @@ impl GameState {
             ));
         }
         if self.locked(member, content) {
-            let name = self.member(member).map_or(member, |c| &c.name);
+            let name = self.member(member).map_or(member, |c| c.name.as_str());
             return Err(trf("{name} won't leave your side.", &[("name", name)]));
         }
         Ok(())
