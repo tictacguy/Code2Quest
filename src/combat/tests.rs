@@ -830,7 +830,8 @@ fn snatch(c: &Content, b: &mut Battle) -> Vec<Ev> {
 
 #[test]
 fn a_thief_snatches_3_to_8_gold_never_more_than_the_party_has() {
-    let (c, mut b) = snatcher(1000);
+    // Enough for 200 of the most it takes.
+    let (c, mut b) = snatcher(2000);
     let mut seen = BTreeSet::new();
     for _ in 0..200 {
         let before = b.units[1].pocket;
@@ -838,7 +839,7 @@ fn a_thief_snatches_3_to_8_gold_never_more_than_the_party_has() {
         seen.insert(b.units[1].pocket - before);
     }
     assert_eq!(seen, (3..=8).collect(), "from 3 to 8 each time");
-    assert_eq!(b.purse + b.units[1].pocket, 1000);
+    assert_eq!(b.purse + b.units[1].pocket, 2000);
 
     let (c, mut b) = snatcher(2);
     let ev = snatch(&c, &mut b);

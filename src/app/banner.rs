@@ -63,7 +63,7 @@ pub fn draw(app: &App, canvas: &mut Canvas) {
     let Some(b) = &s.banner else {
         return;
     };
-    if app.darkness().is_some() {
+    if app.darkness().is_some() || app.talk_darkness().is_some() {
         return;
     }
     let Some(place) = app.ctx.content.places.get(&b.place) else {

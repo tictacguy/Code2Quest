@@ -158,9 +158,7 @@ fn a_crate_breaks_once_gives_its_herb_and_is_gone_for_good() {
 fn an_empty_barrel_says_so_and_one_with_a_scene_plays_it_instead() {
     let mut app = yard(4);
     let said = confirm(&mut app);
-    assert_eq!(said.len(), 1, "{said:?}");
-    assert!(said[0].contains("The barrel breaks."), "{said:?}");
-    assert!(said[0].contains("There's nothing inside."), "{said:?}");
+    assert_eq!(said, ["The barrel breaks.", "There's nothing inside."]);
 
     let mut app = yard(6);
     let said = confirm(&mut app).join(" | ");

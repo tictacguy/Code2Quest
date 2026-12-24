@@ -210,10 +210,15 @@ fn a_look_with_an_animation_moves_and_draws_like_its_tile() {
         "[legend]\n\".\" = \"grass\"\n\"*\" = \"butterflies\"",
     );
     for ticks in [0, 7] {
-        assert_eq!(
-            pixels(&yard(sparkle), ticks),
-            pixels(&tile, ticks),
-            "like the tile, {ticks} frames in"
-        );
+        let drawn = added(sparkle, ticks);
+        assert!(drawn.iter().any(Option::is_some), "drawn");
+        // Only where the look draws: the grass under it keeps its tufts, under a tile it
+        // has none.
+        let unlike = drawn
+            .iter()
+            .zip(pixels(&tile, ticks))
+            .filter(|(d, t)| d.is_some_and(|d| d != *t))
+            .count();
+        assert_eq!(unlike, 0, "pixels unlike the tile's, {ticks} frames in");
     }
 }

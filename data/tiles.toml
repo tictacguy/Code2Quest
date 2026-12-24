@@ -2895,6 +2895,39 @@ color = "red"
 layer = "object"
 shadow = false
 
+# Something small catching the light on the ground, where a thing can be picked up. It rests
+# for two and a half seconds, then twinkles for a third of one; each glint keeps its own time.
+# glint_faint is the same one step dimmer, for something half buried.
+[[tile]]
+id = "glint"
+sprite = "glint"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "gold"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "glint_faint"
+sprite = "glint_faint"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "bronze"
+layer = "object"
+shadow = false
+
+[anim.glint]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [75, 3, 5, 3]
+phase = "place"
+
+[anim.glint_faint]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [75, 3, 5, 3]
+phase = "place"
+
 [[tile]]
 id = "palm_a"
 sprite = "palm_a"
