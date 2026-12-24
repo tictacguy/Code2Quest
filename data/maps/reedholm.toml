@@ -236,7 +236,7 @@ when = ["!time:night"]
 
 [[npcs]]
 npc = "hollis"
-at = [30, 13]
+at = [30, 17]
 
 [[npcs]]
 npc = "dagny"
@@ -267,7 +267,7 @@ wander = 2
 
 [[npcs]]
 npc = "aldous"
-at = [5, 10]
+at = [5, 11]
 when = ["!time:night"]
 
 # Two fishers at the ends of the walks, facing the water: the float lands on the cell beyond.
@@ -319,12 +319,12 @@ at = [14, 12]
 text = ["The door is shut. A pot of geraniums sits on the sill."]
 
 [[signs]]
-at = [29, 12]
-text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
-
-[[signs]]
 at = [3, 16]
 text = ["Shut. There's a smell of smoked fish and pipe smoke."]
+
+[[signs]]
+at = [29, 16]
+text = ["The Heron's Rest keeps its door shut against the damp. Hollis does the talking out here."]
 
 [[signs]]
 at = [19, 24]
