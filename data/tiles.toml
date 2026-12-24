@@ -9404,3 +9404,49 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "overlay"
+
+[[tile]]
+id = "oars_l"
+sprite = "oars_l"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "oars_r"
+sprite = "oars_r"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "table_cups_l"
+sprite = "table_cups_l"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_cups_r"
+sprite = "table_cups_r"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
