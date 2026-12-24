@@ -2117,7 +2117,7 @@ def morning():
                         wall[y][x] = {'u': 'K', 'U': 'u', 'n': 'U', 'X': 'n', 'Z': 'X'}[wall[y][x]]
                         break
     hero = grid(SW, SH)                                               # the hero in the doorway, from behind
-    in_the_doorway(dawn).draw(hero)
+    in_the_doorway(lambda x, y: ((0.95, 0.02, 0.31), 0.66)).draw(hero)   # the window reaches his right side
     door = grid(SW, SH)                                               # the door posts round us, gouged
     grain = PNoise(SW, 6, 79)
     for y in range(SH):
