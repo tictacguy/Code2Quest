@@ -1,0 +1,273 @@
+# Things to examine on Saltmere, read from the signs of the island's maps. They are the hero's
+# own thoughts, so no name shows above them. The first entry whose conditions pass is played:
+# the morning after first, then the evening, then a later visit, then the first. `seen_<scene>_1`
+# marks the first visit where the text changes after it.
+
+# The kitchen table, from the side towards the door.
+[[scene]]
+id = "table"
+talk = [
+  { when = ["flag:massacre"], node = "broken" },
+  { when = ["flag:seen_table_1"], node = "again" },
+  { node = "first" },
+]
+
+[scene.nodes.broken]
+say = [["The table split as it fell."]]
+
+[scene.nodes.again]
+say = [["Nobody uses it, but Gran washes it all the same, every evening."]]
+
+[scene.nodes.first]
+say = [["Five cups. There are four of us: the fifth is Grandpa's."]]
+do = ["set:seen_table_1"]
+
+# The broken crockery on the floor, the morning after only.
+[[scene]]
+id = "crockery"
+start = "a"
+
+[scene.nodes.a]
+say = [["The cups are all broken."]]
+
+# The hearth, behind the table: read from the table's side towards the fire.
+[[scene]]
+id = "hearth"
+talk = [
+  { when = ["flag:saw_family"], node = "for_whom" },
+  { when = ["flag:massacre"], node = "out" },
+  { node = "fire" },
+]
+
+[scene.nodes.out]
+say = [["The fire is out. That has never happened before."]]
+
+[scene.nodes.for_whom]
+say = [["The fire is out. I could light it again, but for whom?"]]
+
+[scene.nodes.fire]
+say = [["The fire never goes out. It's the first thing they ever taught me."]]
+
+# Mum's plant, in the low west corner.
+[[scene]]
+id = "plant"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["Someone ought to water it."]]
+
+[scene.nodes.day]
+say = [["Mum's plant. She talks to it. She says it answers more than Dad does."]]
+
+# Gran's bed, both cells.
+[[scene]]
+id = "gran_bed"
+talk = [
+  { when = ["flag:farewell"], node = "empty" },
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:bedtime"], node = "evening" },
+  { node = "day" },
+]
+
+[scene.nodes.empty]
+say = [["An empty bed."]]
+
+[scene.nodes.morning]
+say = [["The covers are on the floor. She got up in a hurry."]]
+
+[scene.nodes.evening]
+say = [["Gran is asleep already. Or pretending, to set a good example."]]
+
+[scene.nodes.day]
+say = [["Gran's bed. Made so neatly it's a little frightening."]]
+
+# Gran's chest.
+[[scene]]
+id = "gran_chest"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["Gran's shawls."]]
+
+[scene.nodes.day]
+say = [["Shawls. And under the shawls, more shawls."]]
+
+# Mum and Dad's beds, all four cells.
+[[scene]]
+id = "parents_bed"
+talk = [
+  { when = ["flag:farewell"], node = "empty" },
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:bedtime"], node = "evening" },
+  { node = "day" },
+]
+
+[scene.nodes.empty]
+say = [["An empty bed."]]
+
+[scene.nodes.morning]
+say = [["Mum's pillow has ended up on the floor."]]
+
+[scene.nodes.evening]
+say = [["Dad is snoring. Mum has put her pillow over her head."]]
+
+[scene.nodes.day]
+say = [["Mum and Dad's beds. Dad's creaks even when it's empty."]]
+
+# Mum and Dad's chest.
+[[scene]]
+id = "parents_chest"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["Dad's right boot."]]
+
+[scene.nodes.day]
+say = [["A right boot, all on its own."]]
+
+# The well on the terrace.
+[[scene]]
+id = "well"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:seen_well_1"], node = "again" },
+  { node = "first" },
+]
+
+[scene.nodes.morning]
+say = [["When I was little I used to shout my name down it. I don't feel like it now."]]
+
+[scene.nodes.again]
+say = [["It always answered late."]]
+
+[scene.nodes.first]
+say = [["Cold air comes up from the bottom. When I was little I used to shout my name down it."]]
+do = ["set:seen_well_1"]
+
+# The washing on the line, both cells.
+[[scene]]
+id = "washing"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["The shirts are still on the line. Four of them, in a row."]]
+
+[scene.nodes.day]
+say = [["Shirts drying in the salt wind. They'll never be quite dry."]]
+
+# Gran's garden: the two flowerbeds on the middle terrace, where the vegetable patch was.
+[[scene]]
+id = "garden"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["I was meant to give Gran a hand here today."]]
+
+[scene.nodes.day]
+say = [["Gran's garden. Turnips, onions and a row of something even she doesn't remember planting."]]
+
+# The bench on the cliff.
+[[scene]]
+id = "bench"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["The sea is the same as yesterday."]]
+
+[scene.nodes.day]
+say = [["From here you can see the sea on every side. It's the same on every side."]]
+
+# The gap in the old jetty.
+[[scene]]
+id = "jetty_gap"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["Dad used to say he'd fix it one day."]]
+
+[scene.nodes.day]
+say = [["A piece of the jetty is missing here. On the other side there's only another piece of jetty."]]
+
+# The crab that lives in Dad's left boot.
+[[scene]]
+id = "crab_boot"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["The crab with Dad's boot."]]
+
+[scene.nodes.day]
+say = [["A crab that lives in a boot. A left boot."]]
+do = ["set:boot_seen"]
+
+# The crab by the north rocks.
+[[scene]]
+id = "crab_sideways"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["A crab."]]
+
+[scene.nodes.day]
+say = [["A crab. It looks at me sideways. It does everything sideways."]]
+
+# The crab on the south beach.
+[[scene]]
+id = "crab_barefoot"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { node = "day" },
+]
+
+[scene.nodes.morning]
+say = [["A crab."]]
+
+[scene.nodes.day]
+say = [["A barefoot crab."]]
+
+# The boathouse windows.
+[[scene]]
+id = "boat_window"
+start = "a"
+
+[scene.nodes.a]
+say = [["The glass is white with salt. You can't see out."]]
+
+# Grandpa's desk, the morning after.
+[[scene]]
+id = "grandpa_desk"
+start = "a"
+
+[scene.nodes.a]
+say = [[
+  "The dust has only been disturbed here. Someone has been through Grandpa's papers.",
+  "There's a map of the sea, drawn by hand. Far to the east, at the very edge, there's a coast.",
+]]
+do = ["set:map_seen"]

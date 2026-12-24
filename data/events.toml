@@ -4,12 +4,15 @@
 # the faction's land (`encounters`) and goods dearer or cheaper in its shops (`prices`).
 # Its `news` reaches two of the faction's people, and gossip carries it further. Some events
 # come with a bounty (data/quests/bounties.toml) that the party can take to end them early.
+# No news reaches the island, nor Thornwick for the length of its trouble: every event waits for
+# the hero to have left Saltmere (`woke_in_vale`, set as the boat leaves; a save already in the
+# Vale has it too). Once Thornwick's chapter is in the game this becomes `thornwick_done`.
 
 [[event]]
 id = "mudscrap_raid"
 title = "Goblins raided the barley stores"
 faction = "thornwick"
-when = ["faction:mudscrap.strength>=30"]
+when = ["flag:woke_in_vale", "faction:mudscrap.strength>=30"]
 chance = 0.14
 days = 3
 resources = { thornwick = -10, mudscrap = 6 }
@@ -21,6 +24,7 @@ news = "goblins got into the barley stores last night and carried off half a car
 id = "wolf_pack"
 title = "A thornwolf pack on the high pasture"
 faction = "thornwick"
+when = ["flag:woke_in_vale"]
 chance = 0.08
 days = 3
 resources = { thornwick = -4 }
@@ -31,7 +35,7 @@ news = "a pack of thornwolves has been seen on the high pasture"
 id = "barley_blight"
 title = "Grey blight in the barley"
 faction = "thornwick"
-when = ["faction:thornwick.resources>=40"]
+when = ["flag:woke_in_vale", "faction:thornwick.resources>=40"]
 chance = 0.04
 days = 4
 resources = { thornwick = -12 }
@@ -42,6 +46,7 @@ news = "a grey blight is creeping through the east barley"
 id = "caravan"
 title = "A trader's caravan came up the valley road"
 faction = "thornwick"
+when = ["flag:woke_in_vale"]
 chance = 0.10
 days = 2
 resources = { thornwick = 8 }
@@ -52,6 +57,7 @@ news = "a trader's caravan came up the valley road with salt, cloth and lamp oil
 id = "lantern_vigil"
 title = "Lamps all night at the Warmwell"
 faction = "chapel"
+when = ["flag:woke_in_vale"]
 chance = 0.06
 days = 1
 resources = { chapel = 3 }
@@ -62,7 +68,7 @@ news = "the Warmwell is keeping every lamp lit and the baths open tonight, and e
 id = "archive_tremor"
 title = "A tremor in the Sunken Archive"
 faction = "collegium"
-when = ["flag:archive_open"]
+when = ["flag:woke_in_vale", "flag:archive_open"]
 chance = 0.05
 days = 2
 strength = { collegium = -5 }
@@ -73,7 +79,7 @@ news = "the ground shook near the Archive gate and the water in the wells went c
 id = "warband_gathers"
 title = "The goblins are gathering"
 faction = "mudscrap"
-when = ["faction:mudscrap.resources>=40"]
+when = ["flag:woke_in_vale", "faction:mudscrap.resources>=40"]
 chance = 0.08
 days = 3
 strength = { mudscrap = 8 }

@@ -152,6 +152,7 @@ impl Field {
             pos: camp.entry,
             when: Vec::new(),
             blocked: None,
+            blocked_speaker: None,
         })
     }
 

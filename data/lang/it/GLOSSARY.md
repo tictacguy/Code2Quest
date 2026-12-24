@@ -9,7 +9,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 - **Al giocatore si dà del tu.** I PNG anziani o formali possono dare del voi a più persone, mai del lei.
 - **Maiuscole all'italiana**: solo la prima parola e i nomi propri ("Archivio Sommerso", "Erba buona"). Fanno eccezione i nomi di luogo composti, che restano un nome proprio ("Valle di Thornwick").
 - Niente trattino lungo, niente virgolette tipografiche: si usano solo ' e ". Nel gioco le virgolette sono solo dritte (nel TOML \"così\"), perché il font non ha « », “ ” né ‘ ’ e le mostrerebbe come caselle vuote.
-- I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. Nei dialoghi l'eroe non ha genere: si evitano aggettivi e participi riferiti al giocatore ("sei arrivato") e si gira la frase ("ce l'hai fatta", "eccoti qui").
+- I nomi delle classi e dei background sono etichette, al maschile o in forma neutra. L'eroe è maschio (il gioco non permette una protagonista femmina): nei dialoghi si usa il maschile ("sei arrivato", "bravo"), senza varianti al femminile.
 
 ## Statistiche e interfaccia di base
 | Inglese | Italiano | Nota |
@@ -90,7 +90,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Elder Hal | Anziano Hal | |
 | Fenn | Fenn | |
 | Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
-| The Lighthouse, The Boathouse | Il Faro, Il Casolare della Barca | |
+| The Lighthouse, The Boathouse | Il Faro, Il Capanno della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |

@@ -53,16 +53,40 @@ text = ["Grandpa's wardrobe, empty now."]
 scene = "wardrobe"
 when = ["flag:massacre", "!flag:grandpa_clothes"]
 
-# Not on the stairs: a trigger never fires on a warp cell, so it sits on the one cell before them.
+[[signs]]
+at = [2, 2]
+scene = "grandpa_desk"
+
+[[signs]]
+at = [4, 2]
+text = ["Grandpa's bed. The sheets have gone yellow."]
+
+[[signs]]
+at = [4, 3]
+text = ["Grandpa's bed. The sheets have gone yellow."]
+
+[[signs]]
+at = [5, 5]
+text = ["Ropes, hooks, a lantern with no oil."]
+
+[[signs]]
+at = [2, 5]
+text = ["Under the sheet there are two oars."]
+
+# Not on the stairs: a trigger never fires on a warp cell, so they sit on both cells beside
+# the stairs (7,3) that can be walked on, 6,3 and 7,4. With one cell only, the other one led
+# round them.
 [[triggers]]
 id = "look_again"
-at = [[6, 3]]
-when = ["flag:in_grandpa_room", "!flag:grandpa_clothes"]
+at = [[6, 3], [7, 4]]
+when = ["flag:massacre", "!flag:grandpa_clothes"]
 scene = "look_again"
 repeat = true
 
 [[triggers]]
 id = "alone"
-at = [[6, 3]]
-when = ["flag:grandpa_clothes"]
+at = [[6, 3], [7, 4]]
+when = ["flag:grandpa_clothes", "!flag:take_boat"]
 scene = "alone"
+repeat = true
+save_before = true

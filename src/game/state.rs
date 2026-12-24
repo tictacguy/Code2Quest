@@ -6,7 +6,7 @@
 use super::character::Character;
 use super::time::{DayPhase, GameTime};
 use crate::content::script::{Action, Cond, Lasting, QuestPhase, Spot, parse_action, parse_cond};
-use crate::content::{Content, Element, Stats};
+use crate::content::{Content, Element, Stats, TextWhen};
 use crate::events::{EventKind, GameEvent};
 use crate::lang::{tr, trf};
 use crate::rng::Rng;
@@ -362,6 +362,19 @@ impl GameState {
         conds.iter().all(|c| self.check(c, content))
     }
 
+    /// The words to show now: the first of `others` whose conditions hold, or `text`.
+    pub fn text_now<'a>(
+        &self,
+        text: &'a str,
+        others: &'a [TextWhen],
+        content: &Content,
+    ) -> &'a str {
+        others
+            .iter()
+            .find(|o| self.check_all(&o.when, content))
+            .map_or(text, |o| &o.text)
+    }
+
     /// Conditions that roll dice (`chance:`) use a hash of the time so they stay stable within a
     /// game minute and do not consume the main random stream.
     fn eval(&self, cond: &Cond, content: &Content) -> bool {
@@ -373,6 +386,10 @@ impl GameState {
             Cond::Objective(q, o) => self.objective_done(q, o, content),
             Cond::Item(i, n) => self.count(i) >= *n,
             Cond::Party(p) => self.member(p).is_some(),
+            Cond::Place(p) => content
+                .maps
+                .get(&self.map)
+                .is_some_and(|m| m.def.place.as_ref() == Some(p)),
             Cond::Time(t) => self.time.phase().label() == t,
             Cond::Gold(n) => self.gold >= *n,
             Cond::Level(n) => self.hero().level >= *n,
