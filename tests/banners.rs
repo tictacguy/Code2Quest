@@ -6,6 +6,7 @@
 use code2quest::app::banner::{self, BANNER_FRAMES};
 use code2quest::app::{App, Ctx, Settings, demo};
 use code2quest::assets::Assets;
+use code2quest::content::BannerFrame;
 use code2quest::content::Content;
 use code2quest::input::{Act, Keymap};
 use code2quest::lang::Lang;
@@ -272,4 +273,117 @@ fn check_refuses_places_it_cannot_show() {
     )
     .expect("the Italian name lays over");
     assert_eq!(it.places["thornwick"].name, "Borgo Spino");
+}
+
+/// The columns or rows of the pixels in `on`, from the first to after the last, halved: their
+/// middle, in half pixels so that it is exact.
+fn twice_the_middle(on: impl Iterator<Item = i32> + Clone) -> i32 {
+    on.clone().min().expect("something is drawn") + on.max().unwrap() + 1
+}
+
+/// Every place's emblem, however its drawing sits in its frame, and its name hang together in
+/// the middle of the board, side by side on one line, with names short and long, in both
+/// languages. Here the boards are of one plain colour that no emblem has.
+#[test]
+fn the_emblem_and_the_name_are_in_the_middle_of_the_board() {
+    const BOARD: char = '7';
+    let mut files: Vec<(String, String)> = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .collect();
+    let boards = files
+        .iter_mut()
+        .find(|(p, _)| p == "assets/sprites/ui/banners.sprite")
+        .expect("the boards");
+    boards.1 = "sprite banners\nsize 32 56\n".into();
+    for kind in ["village", "dungeon", "castle", "wild"] {
+        for part in ["l", "m", "r"] {
+            let board = format!("{}{}", grid(32, 16, '.'), grid(32, 40, BOARD));
+            boards.1 += &format!("frame {kind}_{part}\n{board}");
+        }
+    }
+    let assets = Assets::from_files(files);
+    let ground = Rgb(1, 2, 3);
+    for lang in [Lang::En, Lang::It] {
+        let art = Art::load(&assets).expect("art loads");
+        let content = Content::load_lang(&assets, &art, lang).expect("content loads");
+        let keys = Keymap::parse(Keymap::default_text()).unwrap();
+        let settings = Settings {
+            effects: false,
+            language: if lang == Lang::It { "it" } else { "en" }.into(),
+            ..Settings::default()
+        };
+        let mut app = App::new(Ctx::new(art, content, settings, keys));
+        let g = demo::demo_game(&app.ctx);
+        app.begin(g, None);
+        let q = std::mem::take(&mut app.queue);
+        app.stack = q;
+        while app.darkness().is_some() {
+            app.tick();
+        }
+        let places: Vec<(String, String)> = {
+            let places = &app.ctx.content.places;
+            places
+                .iter()
+                .map(|(id, p)| (id.clone(), p.name.clone()))
+                .collect()
+        };
+        assert!(places.len() >= 6, "the real places");
+        for (id, name) in &places {
+            let names = [
+                name.as_str(),
+                "Eb",
+                "Seashell Cave",
+                "Grotta delle Conchiglie",
+                "The Long Way Round the Drowned Moor",
+            ];
+            for name in names {
+                let place = app.ctx.content.places.get_mut(id).unwrap();
+                place.name = name.into();
+                // The castle's cloth hangs from higher up than the boards.
+                let middle = 2 * if place.frame == BannerFrame::Castle {
+                    33
+                } else {
+                    36
+                };
+                app.session.as_mut().unwrap().banner = Some(banner::Banner::new(id));
+                let mut c = Canvas::new(400, 240, ground);
+                banner::draw(&app, &mut c);
+                let at = |x: i32, y: i32| c.pixels[y as usize * 400 + x as usize];
+                let board = at(200, 16);
+                let mut drawn: Vec<(i32, i32)> = Vec::new();
+                for y in 0..240 {
+                    for x in 0..400 {
+                        if ![ground, board].contains(&at(x, y)) {
+                            drawn.push((x, y));
+                        }
+                    }
+                }
+                // The first four empty columns are between the emblem and the name.
+                let mut x = drawn.iter().map(|p| p.0).min().expect("an emblem");
+                while drawn.iter().any(|p| (x..x + 4).contains(&p.0)) {
+                    x += 1;
+                }
+                let gap = x;
+                let which = format!("{lang:?}, {id}, {name:?}");
+                let emblem = drawn.iter().filter(|p| p.0 < gap).map(|p| p.1);
+                let text = drawn.iter().filter(|p| p.0 >= gap).map(|p| p.1);
+                let (emblem, text) = (twice_the_middle(emblem), twice_the_middle(text));
+                assert!((emblem - middle).abs() <= 2, "{which}: emblem {emblem}/2");
+                assert!((text - middle).abs() <= 2, "{which}: name {text}/2");
+                // Both well inside the board, clear of its frame.
+                let row = |x: &i32| at(*x, 36) != ground;
+                let edges = (0..400).filter(row);
+                let (from, to) = (edges.clone().min().unwrap(), edges.max().unwrap());
+                let xs = drawn.iter().map(|p| p.0);
+                let (first, last) = (xs.clone().min().unwrap(), xs.max().unwrap());
+                assert!(
+                    first - from >= 8 && to - last >= 8,
+                    "{which}: off the board"
+                );
+                let across = twice_the_middle(drawn.iter().map(|p| p.0));
+                assert!((across - 400).abs() <= 2, "{which}: across {across}/2");
+            }
+        }
+    }
 }
