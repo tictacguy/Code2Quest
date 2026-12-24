@@ -607,6 +607,7 @@ fn a_save_from_the_island_of_the_version_after_it_reaches_the_boat() {
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!((&g.map, g.x, g.y), (&was.map, was.x, was.y), "{name}");
         finish_the_island(&mut app);
+        app.autosave(true);
         let app = reopen(app, &dir, 0);
         let g = &app.session.as_ref().unwrap().g;
         assert_eq!((g.map.as_str(), g.x, g.y), ("coast", 15, 33), "{name}");

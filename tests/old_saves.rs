@@ -301,13 +301,17 @@ fn whoever_begins_again_is_told_once_in_their_language() {
             let q = std::mem::take(&mut app.queue);
             app.stack.extend(q);
             app.tick();
-            settle_reading(app, true)
+            // Each page is read more than once while its letters come.
+            let mut lines: Vec<String> = Vec::new();
+            for l in settle_reading(app, true).lines() {
+                if lines.last().is_none_or(|was| was != l) {
+                    lines.push(l.to_string());
+                }
+            }
+            lines.join(" ")
         };
         let g = read(REEDHOLM, &app.ctx.content);
-        let words = begin(&mut app, g)
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ");
+        let words = begin(&mut app, g);
         assert_eq!(words, said, "{lang}");
         let g = app.session.as_ref().unwrap().g.clone();
         assert_eq!(begin(&mut app, g), "", "{lang}: not the second time");
