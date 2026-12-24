@@ -46,6 +46,9 @@ pub struct NpcInst {
     pub rest: Dir,
     /// Asleep at their spot (a schedule slot with `pose = "sleep"`).
     pub asleep: bool,
+    /// Lying on the ground where they are placed (`pose = "fallen"`): still, and drawn in
+    /// their `fallen` frame.
+    pub fallen: bool,
     /// The tiles still to walk, the next first, on the way to a new spot or out of a door
     /// when the time of day changed. Empty the rest of the time.
     pub route: Vec<(i32, i32)>,
@@ -78,14 +81,57 @@ pub struct Animal {
     pub cooldown: u32,
     /// Frames left of turning to the party when spoken to.
     pub react: u32,
-    /// In the air: where it took off, and the frames left out of [`FLIGHT_FRAMES`].
-    pub flight: Option<((i32, i32), u32)>,
+    /// In the air, on its way to its cell.
+    pub flight: Option<Flight>,
+}
+
+/// A bird's flight from one cell to the one it now stands on: it climbs, flies on beating
+/// its wings, and comes down. Its shadow stays on the ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flight {
+    /// The cell it took off from.
+    pub from: (i32, i32),
+    /// Frames left, out of `frames`.
+    pub left: u32,
+    pub frames: u32,
+}
+
+/// Frames the shortest flight takes: a second and a half.
+pub const FLIGHT_MIN_FRAMES: u32 = 45;
+/// How high a bird flies once it has climbed, in pixels.
+pub const FLIGHT_HEIGHT: f32 = 16.0;
+
+impl Flight {
+    /// Longer the farther it goes, and never under [`FLIGHT_MIN_FRAMES`].
+    pub fn new(from: (i32, i32), to: (i32, i32)) -> Flight {
+        let tiles = ((to.0 - from.0).abs() + (to.1 - from.1).abs()) as u32;
+        let frames = (30 + 6 * tiles).max(FLIGHT_MIN_FRAMES);
+        Flight {
+            from,
+            left: frames,
+            frames,
+        }
+    }
+
+    /// Where it is drawn, as pixels from its landing cell, and how high it is: the climb
+    /// and the way down take a third of the flight each end, eased, and it goes across
+    /// slowly at the start and the end.
+    pub fn offset(&self, to: (i32, i32)) -> (i32, i32, i32) {
+        let t = 1.0 - self.left as f32 / self.frames.max(1) as f32;
+        let ease = |x: f32| {
+            let x = x.clamp(0.0, 1.0);
+            x * x * (3.0 - 2.0 * x)
+        };
+        let back = 1.0 - ease(t);
+        let dx = (self.from.0 - to.0) as f32 * TILE as f32 * back;
+        let dy = (self.from.1 - to.1) as f32 * TILE as f32 * back;
+        let lift = FLIGHT_HEIGHT * ease(t * 3.0).min(ease((1.0 - t) * 3.0));
+        (dx.round() as i32, dy.round() as i32, lift.round() as i32)
+    }
 }
 
 /// Frames an animal turns to the party when spoken to: half a second.
 pub const REACT_FRAMES: u32 = 15;
-/// Frames a flight from one cell to another takes.
-pub const FLIGHT_FRAMES: u32 = 20;
 
 /// How an animal goes: frames a step takes, and the pause after it, from and up to.
 fn pace(gait: Gait) -> (u32, u32, u32) {
@@ -110,6 +156,9 @@ pub struct FieldChest {
     /// Tiles drawn in place of the chest, closed and opened (see `content::Chest`).
     pub look: Option<String>,
     pub look_open: Option<String>,
+    /// A crate or barrel that breaks (see `content::Chest`), and its scene.
+    pub breaks: Option<crate::content::Breaks>,
+    pub scene: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -477,6 +526,7 @@ impl Field {
                     when: Vec::new(),
                     wander: 1,
                     facing: None,
+                    pose: Default::default(),
                 });
             }
         }
@@ -499,24 +549,32 @@ impl Field {
                 .iter()
                 .find(|n| n.npc == p.npc && n.home == p.at)
                 .cloned();
-            npcs.push(kept.unwrap_or(NpcInst {
+            let fallen = p.pose == crate::content::Pose::Fallen;
+            let mut n = kept.unwrap_or(NpcInst {
                 npc: p.npc.clone(),
                 x: p.at.0,
                 y: p.at.1,
                 home: p.at,
-                wander: p.wander,
+                wander: if fallen { 0 } else { p.wander },
                 facing: placed_facing(p),
                 cooldown: 20,
                 step_anim: 0,
                 goal: None,
                 rest: placed_facing(p),
                 asleep: false,
+                fallen,
                 route: Vec::new(),
                 leaving: false,
                 bed: false,
                 stuck: 0,
                 behind: false,
-            }));
+            });
+            // On the ground they stay where they lie, whatever they were doing before.
+            n.fallen = fallen;
+            if fallen {
+                (n.x, n.y, n.wander, n.step_anim) = (p.at.0, p.at.1, 0, 0);
+            }
+            npcs.push(n);
         }
         // Whoever a scene has on stage stays as they are.
         npcs.extend(self.npcs.iter().filter(|n| staged(&n.npc)).cloned());
@@ -555,14 +613,23 @@ impl Field {
             .def
             .chests
             .iter()
+            // A crate or barrel once broken is gone, and a chest whose conditions fail is
+            // not there.
+            .filter(|c| c.breaks.is_none() || !g.chests.contains(&c.id))
+            .filter(|c| g.check_all(&c.when, content))
             .map(|c| FieldChest {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
                 gold: c.gold,
                 hidden: c.hidden,
-                look: c.look.clone(),
+                look: c
+                    .look
+                    .clone()
+                    .or_else(|| c.breaks.map(|b| b.tile().to_string())),
                 look_open: c.look_open.clone(),
+                breaks: c.breaks,
+                scene: c.scene.clone(),
             })
             .collect();
         if let Some(f) = &self.floor {
@@ -574,6 +641,8 @@ impl Field {
                 hidden: false,
                 look: None,
                 look_open: None,
+                breaks: None,
+                scene: None,
             }));
         }
         self.chests = chests;
@@ -762,8 +831,11 @@ impl Field {
             let Some(m) = content.tile(a.tile).moves.clone() else {
                 continue;
             };
-            if let Some((from, left)) = a.flight {
-                a.flight = (left > 1).then_some((from, left - 1));
+            if let Some(f) = &mut a.flight {
+                f.left -= 1;
+                if f.left == 0 {
+                    a.flight = None;
+                }
                 continue;
             }
             if a.step_anim > 0 {
@@ -885,7 +957,7 @@ impl Field {
                     a.facing = if to.0 > from.0 { Dir::Right } else { Dir::Left };
                 }
                 (a.x, a.y) = to;
-                a.flight = Some((from, FLIGHT_FRAMES));
+                a.flight = Some(Flight::new(from, to));
                 a.cooldown = 60 + rng.below(60);
                 return;
             }
@@ -1204,7 +1276,8 @@ impl Field {
                 }
                 continue;
             }
-            if n.asleep {
+            // In bed or on the ground: they keep still.
+            if n.asleep || n.fallen {
                 continue;
             }
             if n.cooldown > 0 {
@@ -1420,6 +1493,7 @@ impl Field {
                 route,
                 leaving: true,
                 asleep: false,
+                fallen: false,
                 bed: false,
                 goal: None,
                 step_anim: 0,
@@ -1657,6 +1731,7 @@ impl Field {
             goal: None,
             rest: facing,
             asleep: false,
+            fallen: false,
             route: Vec::new(),
             leaving: false,
             bed: false,

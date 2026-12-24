@@ -24,6 +24,9 @@ pub struct NomadsDef {
     pub merchant: Vec<Merchant>,
     pub camp: Vec<Camp>,
     pub spots: Vec<Spots>,
+    /// They travel only while these conditions hold: until then no tent stands anywhere.
+    #[serde(default)]
+    pub when: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -147,6 +150,11 @@ impl NomadsDef {
 
     /// Content errors.
     pub fn validate(&self, c: &Content, err: &mut impl FnMut(String)) {
+        for cond in &self.when {
+            if let Err(e) = c.check_cond(cond) {
+                err(format!("nomads: when: {e}"));
+            }
+        }
         let Some(m) = c.maps.get(&self.map) else {
             err(format!("nomads: map {} unknown", self.map));
             return;
