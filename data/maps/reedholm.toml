@@ -536,14 +536,14 @@ grid = '''
 [[patch_sets]]
 id = "square_flooded"
 when = ["flag:reedholm_square_flooded"]
-at = [13, 19]
-legend = { "f" = "ford" }
+at = [26, 20]
+legend = { "f" = "cobble_flooded" }
 grid = '''
-fffff fffff
-ffffffffff
- fffffff
-  ffffff
-   ffff
+ fff
+fffff
+ffffff
+ffffff
+ fff
 '''
 
 # At dusk stones come up across the lake, round the shrine's rock to the foot of its steps...
