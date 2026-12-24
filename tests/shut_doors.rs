@@ -22,21 +22,21 @@ const SHUT: &[(&str, (i32, i32), &str)] = &[
     ("nomad_mountain", (7, 3), "nomad_tent"),
     ("nomad_plains", (7, 3), "nomad_tent"),
     ("nomad_water", (8, 4), "nomad_tent"),
-    ("reedholm", (8, 5), "home_porch"),
-    ("reedholm", (31, 7), "stilt_house_long"),
-    ("reedholm", (25, 8), "stilt_house_tall"),
-    ("reedholm", (36, 10), "stilt_house_low"),
-    ("reedholm", (18, 15), "tavern"),
-    ("reedholm", (4, 19), "home_long"),
-    ("reedholm", (23, 25), "home_long"),
-    ("reedholm", (30, 25), "cottage_slate"),
-    ("reedholm", (4, 29), "cottage_thatch"),
-    ("reedholm", (45, 37), "boathouse"),
-    ("reedholm", (51, 37), "stilt_house_tall"),
-    ("reedholm", (4, 41), "forge"),
+    ("reedholm", (23, 2), "stilt_house_tall"),
+    ("reedholm", (30, 3), "stilt_house_long"),
+    ("reedholm", (38, 4), "stilt_house_tall"),
+    ("reedholm", (15, 6), "home_porch"),
+    ("reedholm", (3, 9), "home_long"),
+    ("reedholm", (14, 12), "cottage_slate"),
+    ("reedholm", (3, 16), "cottage_thatch"),
+    ("reedholm", (29, 16), "tavern"),
+    ("reedholm", (19, 24), "shop"),
+    ("reedholm", (43, 31), "stilt_house_low"),
+    ("reedholm", (14, 33), "home_long"),
+    ("reedholm", (31, 33), "cottage_tile"),
+    ("reedholm", (38, 40), "forge"),
+    ("reedholm", (52, 40), "boathouse"),
     ("reedholm", (11, 41), "home_porch"),
-    ("reedholm", (23, 41), "cottage_tile"),
-    ("reedholm", (31, 41), "shop"),
     ("thornwick", (80, 11), "home_porch"),
     ("thornwick", (83, 30), "forge"),
     ("thornwick", (54, 46), "home_long"),
@@ -297,8 +297,8 @@ fn a_sign_on_a_shut_door_is_read_from_the_cell_in_front() {
 }
 
 /// Someone of our own in Reedholm, where no house has a way in: by day on the grass by
-/// Tobb, at dusk home to the doorstep of the long house (23,25), at night to the slate
-/// cottage's (30,25).
+/// Tobb, at dusk home to the doorstep of the long house (14,33), at night to the tiled
+/// cottage's (31,33).
 const HOMER: &str = r#"
 [[npc]]
 id = "test_homer"
@@ -309,8 +309,8 @@ age = 40
 occupation = "Boatman"
 personality = { sociability = 0.5, honesty = 0.5, caution = 0.5 }
 schedule = [
-  { time = "dusk", map = "reedholm", at = [23, 26], activity = "home from the lake" },
-  { time = "night", map = "reedholm", at = [30, 26], activity = "at the neighbours'" },
+  { time = "dusk", map = "reedholm", at = [14, 34], activity = "home from the lake" },
+  { time = "night", map = "reedholm", at = [31, 34], activity = "at the neighbours'" },
 ]
 talk = [{ node = "first" }]
 
@@ -336,7 +336,7 @@ fn in_reedholm_people_still_get_home_in_the_evening() {
     let mut g = game(&c, 12);
     let mut f = Field::enter("reedholm", &g, &c);
     let mut rng = Rng::new(7);
-    for (hour, home) in [(18, (23, 26)), (21, (30, 26)), (30, (36, 27))] {
+    for (hour, home) in [(18, (14, 34)), (21, (31, 34)), (30, (36, 27))] {
         let was = g.clone();
         g.time = GameTime(hour * 60);
         f.change_phase(&was, &g, &c);
