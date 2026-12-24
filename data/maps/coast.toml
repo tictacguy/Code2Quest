@@ -21,8 +21,8 @@ grid = '''
 ~~~~~~~~~~~~ssssTsgssssssssssmddmdmd........:..&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~ssssssssssAssssssmdmm............:..&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~sssssssssssssssd...................&&&&&&&&&&&&&&&&&&
-~~~~/~~~~~~ssssssssssssdd..................,..&&&&&&&&&&&&&&&&&&
-~~/~~~~~~~ssssssssssmss......................bY&&&&&&&&&&&&&&&&&
+~~~~/~~~~~~ssssXXXXXsssdd..................,..&&&&&&&&&&&&&&&&&&
+~~/~~~~~~~sssssXXMXXmss......................bY&&&&&&&&&&&&&&&&&
 ~//~~~/Anssssssssssssssssdd..................b.&&&&&&&&&&&&&&&&&
 ~~~~/g/Asgs~~~ssssssAssssdmmd..................Y&&&&&&&&&&&&&&&&
 ~~//~//~~/~~~~~sssssssstmdddd..............,..,..&&&&&&&&&&&&&&&
@@ -47,8 +47,8 @@ grid = '''
 ~~~~~~~~~~~~~~sssssssssssssssssddd.............&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~¤§ssssssssssssssddddm...........Y.&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~ssssss~~ssssssddd.m......b.......&&&&&&&&&&&&&&&&&
-~~~~~~~~~~~~~~sssss~~~~sssssdm.............P&&&&&&&&&&&&&&&&&&&&
-~~~~~/~~~~~~~~sssss~~sAssssdddm..........&&&&&&&&&&&&&&&&&&&&&&&
+~~~~~~~~~~~~~~XXXXs~~~~sssssdm.............P&&&&&&&&&&&&&&&&&&&&
+~~~~~/~~~~~~~~XXOXs~~sAssssdddm..........&&&&&&&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~~ssssAssssTssmddd....&&Y&&&&&&&&&&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~~~~~~~A~ssssb&dm&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 ~~~~~~~~~~~~~~~~~~~~~~~~b&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -64,6 +64,8 @@ grid = '''
 "A" = "beach_rock"
 "¤" = "boat_l"
 "§" = "boat_r"
+"M" = "wreck_mast"
+"O" = "wreck_over"
 "P" = "pine"
 "R" = "wreck"
 "T" = "palm_a"
@@ -109,11 +111,11 @@ hidden = true
 id = "ebb"
 when = ["flag:night_passed", "!flag:keeper_down"]
 at = [3, 7]
-legend = { "z" = "lakebed", "A" = "beach_rock", "C" = "ow_cave" }
+legend = { "z" = "lakebed", "X" = "block", "C" = "grotto_mouth" }
 grid = '''
        z
       zz
-  zACAzz
+  zXCXzz
  zzzzzz
  zz
         zzz

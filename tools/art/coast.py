@@ -18,11 +18,18 @@ coast. Light from the top left, the palette of the rest of the ground art.
   surf_a .. surf_d   the sea at the foot of a cliff face: foam that washes against the
                face and fallen boulders in the cliff's colours (a, b, d) or foam alone (c). An object
                over water, on the row under a face that stands in the sea; f0..f2 move the foam.
+  wreck_mast   an old ship heeled in the sand, its stern broken off and its mast snapped, a
+               gull's nest on the stump; five tiles wide, two deep (object, blocks, tall).
+  wreck_over   a ship bottom up, its bow to the west, a hole in its side and the blue of its
+               band half worn away; drawn on the left four of its five tiles, two deep.
+  grotto_mouth a hump of dark sea rock with a way in at its foot; three tiles wide, the way in
+               on the middle one (object, walkable; `block` on the two beside it).
 
 Standard library only."""
 import math
 import random
 
+from buildings import ink, put as dot, speck as pick
 from common import SWAY, bayer, close_pinholes, fbm, grid, lean as lean_rows, ramp_pick, sprite_text
 
 OUT = 'assets/sprites/tiles/coast.sprite'
@@ -497,6 +504,186 @@ def kite():
     return out
 
 
+# ---- the two old wrecks and the mouth of the grotto --------------------------------------------
+
+MAST_NEST = ('.....55..55.....',
+        '..L.5545554.L...',
+        'n.LnK4K44KKnL.nL',
+        '.nLnLnnLnnLnLnn.',
+        'LnUnLnUnnLnUnnUu',
+        '.UnUnLUnUnLUnUu.',
+        '..uUnUuUnUuUuu..',
+        '....uuuuuuuu....')
+
+
+def wreck_mast():
+    """80x64: an old ship heeled in the sand, bow to the right, its mast snapped, a nest on the stump."""
+    W, H = 80, 64
+    g = grid(W, H)
+    rim = lambda x: 45 - 13 * max(0, (x - 16) / 60) ** 2 + 0.02 * max(0, 16 - x) ** 2
+    far = lambda x: rim(x) - 9 * math.sqrt(max(0, 1 - ((x - 40) / 36) ** 2))
+    foot = lambda x: 62 - (17 * ((x - 56) / 20) ** 2 if x > 56 else 0) - 5 * max(0, 1 - x / 24) - \
+        2.6 * (0.5 + 0.5 * math.sin(x * 0.33 + 1)) * (0.5 + 0.5 * math.sin(x * 0.13))   # sand drifted against it
+    def stern(y):
+        return 4 + int(11 * pick(y // 4, 1, 72))                 # the stern broken off, its planks uneven
+    def bite(x):                                                  # planks gone from the near rim
+        return 7 if 20 < x < 29 else 4 if 29 <= x < 33 else 0
+    for x in range(3, 77):
+        for y in range(H):
+            if x < stern(y):
+                continue
+            r, f, b = rim(x), far(x), foot(x)
+            if r <= y < r + bite(x):                              # the hold seen through the gap
+                g[y][x] = 'n' if x % 7 == 3 else 'K' if (x + y) % 3 else 'u'
+                continue
+            if f <= y < r:                                        # the hold, open to the sky
+                c = 'K' if (x + y) % 3 else 'u'
+                if x % 7 == 3:
+                    c = 'n' if y < f + 4 else 'U'                 # a rib
+                if y < f + 1.5:
+                    c = 'U'
+            elif r <= y < r + 2:
+                c = 'n' if y < r + 1 else 'U'                     # the near gunwale
+            elif r + 2 <= y <= b:
+                k = (y - r - 2) / 4.0                             # the planking, in strakes
+                q = k - int(k)
+                c = 'u' if q >= 0.75 else 'n' if q < 0.25 and k < 2.6 else 'U'
+                if (x + int(k) * 11) % 23 == 0:
+                    c = 'u'                                       # a joint
+                if y > b - 2 and bayer(x, y) < 0.5:
+                    c = 'u'
+                hx, hy = (x - 50) / 9.0, (y - r - 9) / 5.5         # the side stove in
+                if hx * hx + hy * hy < 1 - 0.35 * pick(x // 2, y // 2, 73):
+                    c = 'U' if x % 7 == 3 else 'K'
+            else:
+                continue
+            g[y][x] = c
+    for x, n in ((17, 7), (24, 4), (59, 5), (66, 8)):             # ribs standing where the far planks are gone
+        y1 = int(far(x))
+        for i in range(n):
+            dot(g, x + (i > 4), y1 - i, 'n'); dot(g, x + 1 + (i > 4), y1 - i, 'U')
+    for i in range(27):                                           # the broken length of the mast, fallen forward
+        x, y = 42 + i, 17 + i * 0.86
+        dot(g, x, y, 'n'); dot(g, x, y + 1, 'U'); dot(g, x, y + 2, 'u')
+    for y in range(9, 46):                                        # the stump
+        x = 35 + (46 - y) * 0.13
+        for d, c in enumerate('nnUUu'):
+            dot(g, x + d, y, c)
+        if y in (22, 23, 36):
+            for d in range(5):
+                dot(g, x + d, y, 'u' if d else 'U')               # an iron band
+    for i in range(18):                                           # a rope left hanging from it
+        dot(g, 35 - i * 0.75, 19 + i * 1.15 + math.sin(i / 17 * math.pi) * 3, 'u')
+    for y, row in enumerate(MAST_NEST):
+        for x, c in enumerate(row):
+            if c != '.':
+                g[2 + y][31 + x] = c
+    for x, y in ((20, 57), (21, 57), (22, 58), (11, 52), (12, 52), (33, 59), (34, 59), (70, 45), (71, 45)):
+        if g[y][x] != '.':
+            g[y][x] = 'G'                                         # weed
+    return ink(g, 'K')
+
+
+def wreck_over():
+    """80x48, drawn on its left four tiles: a hull bottom up, bow to the left."""
+    W, H = 80, 48
+    g = grid(W, H)
+    L = 61.0
+    keel = lambda t: 12 + 21 * max(0, 1 - t / 0.36) ** 1.8
+    foot = lambda t: 46 - 11 * max(0, 1 - t / 0.42) ** 2
+    back = lambda t: keel(t) - 4.5 * min(1, t / 0.3) + 1.5 * max(0, t - 0.8) * 5
+    for x in range(2, 63):
+        t = (x - 2) / L
+        a, b, z = keel(t), foot(t), back(t)
+        for y in range(H):
+            side = 62 - 5 * max(0, (15 - y) / 8) ** 2 - 4 * max(0, (y - 38) / 8) ** 2
+            if x > side:
+                continue                                          # the stern, rounded at the keel and the rim
+            if z <= y < a:
+                c = 'U' if y < z + 2 else 'u'                     # the far side, falling away
+            elif a <= y < a + 2:
+                c = 'n' if y < a + 1 else 'u'                     # the keel
+            elif a + 2 <= y <= b:
+                k = (y - a - 2) / max(1, b - a - 2)
+                s = k * 7
+                q = s - int(s)
+                c = 'u' if q > 0.72 else ('n' if s < 4 and (q < 0.4 or s < 1.4) else 'U')
+                if (x + int(s) * 13) % 27 == 0 and s > 0.5:
+                    c = 'u'
+                if 5 <= s < 6:
+                    worn = pick(x // 3, int(q * 2), 84) > 0.68   # the painted band, worn away in places
+                    c = 'U' if worn else 'B' if q < 0.5 else 'b'
+                if s >= 6.3:
+                    c = 'u'
+                hx, hy = (x - 41) / 8.0, (k - 0.42) / 0.24
+                if hx * hx + hy * hy < 1.15 - 0.75 * pick(x // 3, y // 2, 81):
+                    c = 'U' if (x - int(k * 5)) % 7 == 0 and k < 0.5 else 'K'     # stove in, the ribs across
+                if x > side - 3.5:
+                    c = 'u'                                       # the transom, away from the light
+            else:
+                continue
+            g[y][x] = c
+    for (x, y, n) in ((16, 27, 4), (24, 22, 3), (52, 25, 5), (31, 35, 4)):   # weed hanging from the seams
+        for i in range(n):
+            dot(g, x + i, y, 'G')
+            if i % 2:
+                dot(g, x + i, y + 1, 'G')
+    for x, y in ((12, 33), (20, 31), (27, 28), (54, 33), (56, 21), (35, 20)):
+        dot(g, x, y, '4')                                         # barnacles
+    for i in range(8):                                            # the rudder, still on its pins
+        for d in range(4):
+            dot(g, 53 + d + i * 0.25, 3 + i, 'n' if d == 0 else 'U' if d < 3 else 'u')
+    return ink(g, 'K')
+
+
+def grotto_mouth():
+    """48x40: a hump of sea rock, a dark opening in the middle, weed and shells on the stone."""
+    W, H = 48, 40
+    g = grid(W, H)
+    lumps = ((10, 29, 9.5, 11), (37, 26, 10.5, 14), (24, 20, 14.5, 15), (30, 13, 9, 11))
+    for y in range(H):
+        for x in range(W):
+            best = None
+            for i, (cx, cy, rx, ry) in enumerate(lumps):
+                dx, dy = (x + .5 - cx) / (rx - 1.6 * pick(y // 4, i, 98)), (y + .5 - cy) / ry
+                if dy > 0 and i < 3:
+                    dy = 0 if y < 38 else 2                       # each lump goes straight down to its foot
+                d = dx * dx + dy * dy
+                if d < 1 - 0.12 * pick(x // 3, y // 3, 91 + i):
+                    lum = -0.62 * dx - 0.75 * ((y + .5 - cy) / ry) + 0.25 * pick(x // 4, y // 3, 95)
+                    if best is None or i < 2:
+                        best = lum
+            if best is None:
+                continue
+            v = best + (bayer(x, y) - 0.5) * 0.22
+            g[y][x] = '4' if v > 0.78 else '3' if v > 0.22 else '2' if v > -0.55 else '1'
+    for y in range(17, 38):                                       # the opening
+        for x in range(W):
+            hw = 8.6 * math.sqrt(max(0, 1 - max(0, (25 - y) / 8.5) ** 2))
+            d = abs(x + .5 - 23.5 - 1.6 * math.sin(y * 0.28)) + 1.8 * pick(x // 24, y // 3, 97)   # its edge broken
+            if d < hw - 1:
+                g[y][x] = 'K' if y < 34 else ('K' if bayer(x, y) < 0.6 else '1')
+            elif d < hw + 0.6:
+                g[y][x] = '1'
+    for pts in (((14, 6), (15, 9), (14, 12)), ((33, 10), (34, 13), (33, 17)), ((7, 24), (8, 28)), ((40, 25), (41, 30))):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):              # cracks
+            for i in range(y1 - y0 + 1):
+                px, py = round(x0 + (x1 - x0) * i / max(1, y1 - y0)), y0 + i
+                if g[py][px] != '.':
+                    g[py][px] = '1'
+    for x, y, n in ((4, 33, 5), (13, 35, 3), (34, 34, 4), (41, 35, 4), (19, 13, 4), (27, 15, 3)):
+        for i in range(n):                                        # weed
+            for j in range(1 + (i % 2) * 2):
+                if g[y + j][x + i] != '.':
+                    g[y + j][x + i] = 'G' if j == 0 else 'g'
+    for x, y in ((10, 31), (11, 34), (15, 22), (34, 26), (37, 31), (38, 22), (21, 9), (30, 12)):
+        if g[y][x] != '.' and g[y][x + 1] != '.':
+            g[y][x], g[y][x + 1] = '5', '4'                       # shells and barnacles
+    g = ink(g, 'K')
+    g[H - 1] = ['.' if c == 'K' and g[H - 2][x] != 'K' else c for x, c in enumerate(g[H - 1])]
+    return g                                                      # no line where the stone meets the sand
+
+
 def sprites():
     return [
         (OUT, sprite_text('dune_grass', P, P, [('base', dune_grass())],
@@ -526,4 +713,14 @@ def sprites():
     ] + [
         (OUT, sprite_text('beach_rock', 16, 16, [('v0', beach_rock(0)), ('v1', beach_rock(1))],
                           'A boulder half sunk in the sand: weed on one, barnacles on the other.')),
+    ] + [
+        (OUT, sprite_text('wreck_mast', 80, 64, [('base', wreck_mast())],
+                          "An old ship in the sand, its mast snapped, a gull's nest on the stump: 5x2 tiles, stood on\n"
+                          'the middle of its front row. From tools/art/coast.py.')),
+        (OUT, sprite_text('wreck_over', 80, 48, [('base', wreck_over())],
+                          'A ship bottom up, its bow to the west: 4x2 tiles, stood on the third of its front row.\n'
+                          'From tools/art/coast.py.')),
+        (OUT, sprite_text('grotto_mouth', 48, 40, [('base', grotto_mouth())],
+                          'The mouth of the grotto in a hump of sea rock: 3 tiles wide, stood on the middle one.\n'
+                          'From tools/art/coast.py.')),
     ]

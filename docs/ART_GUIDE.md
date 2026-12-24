@@ -456,6 +456,9 @@ Objects stand on the ground and are drawn with transparency (`.` around them). T
 The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/objects.py`: crowns laid out as circles (or tiers) on the old 32x40 grid and drawn again at `TREE_S` (1.6), every pixel shaded and dithered at its own size; nothing is scaled up. `leafy()` draws such a tree at rest, so another generator can give it a different trunk (`tree_hollow`). The canvas is trimmed alike on both sides, so the trunk stays in the middle, and nothing may touch its sides or its top.
 | `marram`, `sea_pinks`, `beach_rock`, `driftwood`, `nest_eggs`, `nest_gull`, `kite` | 16x16 | the shore (see `coast.sprite`) |
 | `sea_rock`, `sea_rock_b`, `surf_a` ... `surf_d` | 16x16 | objects on water: their tiles name `ground = "water"` |
+| `wreck_mast` | 80x64 | an old ship in the sand, its mast snapped and a gull's nest on the stump; 5x2 cells, stood on the middle of its front row, `block` on the rest |
+| `wreck_over` | 80x48 | a ship bottom up, its bow to the west; 4x2 cells, stood on the third of its front row, `block` on the rest |
+| `grotto_mouth` | 48x40 | a hump of sea rock with a way in at its foot; 3 cells wide, walked into on the middle one, `block` on the two beside it |
 | `bush` | 16x16 | |
 | `bush_a` ... `bush_f` | 20x16 | low bushes for the edge of a wood, 18 px wide and 10 to 14 px tall, anchored bottom-centre: round, low and wide, two lobes, two tall dark leaves (`bush_d`), bumpy, a tuft |
 | `rock` | 16x16 | |
