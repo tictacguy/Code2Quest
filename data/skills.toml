@@ -396,6 +396,18 @@ verb = "{user} slams its tablets into the floor! The whole hall shakes!"
 fx = "fx_earth"
 
 [[skill]]
+id = "grotto_quake"
+name = "Grotto Quake"
+kind = "physical"
+target = "all_enemies"
+element = "earth"
+power = 0.8
+accuracy = 0.9
+description = "Every stone comes down at once."
+verb = "{user} slams its stones into the ground! The whole grotto shakes!"
+fx = "fx_earth"
+
+[[skill]]
 id = "tablet_slam"
 name = "Tablet Slam"
 kind = "physical"

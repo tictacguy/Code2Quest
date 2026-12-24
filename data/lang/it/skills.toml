@@ -216,6 +216,12 @@ description = "Tutte le tavolette si abbattono insieme."
 verb = "{user} schianta le tavolette sul pavimento! Tutta la sala trema!"
 
 [[skill]]
+id = "grotto_quake"
+name = "Scossa della grotta"
+description = "Tutte le pietre si abbattono insieme."
+verb = "{user} schianta le sue pietre a terra! Tutta la grotta trema!"
+
+[[skill]]
 id = "tablet_slam"
 name = "Colpo di tavoletta"
 description = "Un pugno di pietra grande come una porta."

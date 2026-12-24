@@ -201,7 +201,7 @@ weak = ["water"]
 status_immune = ["poison", "sleep", "blind", "silence"]
 behavior = "tactical"
 boss = true
-actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "tablet_quake", weight = 1 }]
+actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 drops = [{ item = "tonic", chance = 1.0 }]
 species = "Construct"
 habitat = "The grotto"
@@ -213,5 +213,5 @@ below = 0.4
 sprite = "archive_warden_p2"
 say = "The Keeper's stones come loose and circle around him."
 attack = 18
-actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "tablet_quake", weight = 1 }]
+actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 actions_per_round = 2
