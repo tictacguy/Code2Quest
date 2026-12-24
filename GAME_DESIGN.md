@@ -13,7 +13,7 @@ Chapter 1 begins on the Coast, where the boat lands, and ends on the far side of
 - **Saltmere**, the prologue: the lighthouse, the night, Grandpa's boat.
 - **Thornwick**, the village: Aldren the bailiff, Burpina's inn (The Offended Clam), Skrimpa's shop (Too Much for Everything), Grunk's Forge, Bucklara's Armour, and Nilo, a boy who collects shells.
 - **The old mill**, where Howlgrima and her two pups have come down from the woods.
-- **Seashell Cave**, under the rocks of the Coast. It can be entered only at the Ebb, the night the sea draws back. The Keeper lives in the hall below it.
+- **Seashell Cave**, under the rocks of the Coast. It can be entered only at the Ebb, the night the sea draws back. The Keeper lives in the hall at the far end.
 - **Thornwick Vale**, the overworld, with the Hollow Wood and Vaedris, Lantern of the Deep Roots.
 
 Quests: The Mill Wolves and Where's Nilo? (main story). Seven shells on the Coast can be picked up, sold, bought back or taken home.
