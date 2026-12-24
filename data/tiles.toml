@@ -1635,6 +1635,17 @@ color = "stone-3"
 layer = "floor"
 ground = "sand"
 
+# The same planks over the pond, so the pond's bank does not run round the jetty.
+[[tile]]
+id = "dock_h_pond"
+sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "pond"
+
 [[tile]]
 id = "dock_rail"
 sprite = "dock_rail"
