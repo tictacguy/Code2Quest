@@ -564,7 +564,10 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     // Gran taught the three runes in the opening frames. On the island the clock stands still
     // until the boat leaves, and the hero wears plain clothes until Grandpa's wardrobe.
     assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
-    assert!(!clock_runs(&mut app), "the clock stands still on the island");
+    assert!(
+        !clock_runs(&mut app),
+        "the clock stands still on the island"
+    );
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (3, 5));

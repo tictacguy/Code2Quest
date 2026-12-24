@@ -1766,7 +1766,11 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
     let when = |t: &toml::Table| -> Vec<String> {
         t.get("when")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default()
     };
     let has = |w: &[String], c: &str| w.iter().any(|x| x == c);
@@ -1793,7 +1797,10 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
         for t in list(&f, "triggers") {
             if t.get("scene").and_then(|v| v.as_str()) == Some("discovery") {
                 let w = when(&t);
-                assert!(has(&w, "flag:massacre") && has(&w, "!flag:saw_family"), "{w:?}");
+                assert!(
+                    has(&w, "flag:massacre") && has(&w, "!flag:saw_family"),
+                    "{w:?}"
+                );
                 discovery += 1;
             }
         }
@@ -1833,7 +1840,12 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
                 continue;
             }
             let own = format!("flag:{id}_fallen");
-            for entry in npc.get("talk").and_then(|v| v.as_array()).into_iter().flatten() {
+            for entry in npc
+                .get("talk")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
                 let e = entry.as_table().unwrap();
                 let node = e["node"].as_str().unwrap();
                 if ["fallen", "fallen_again", "covered"].contains(&node) {
