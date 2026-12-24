@@ -67,18 +67,13 @@ def bed_double(worn=False):
             for x, c in enumerate(row):                             # the dent in the pillow
                 if c != '.':
                     out[8 + y][4 + x] = c
-        for x in range(4, 14):                                      # the sheet dips after it
-            out[14][x] = '5'; out[15][x] = '4' if 5 < x < 12 else '5'
-            if 5 < x < 12:
-                out[16][x] = '5'
-        for y in range(16, 26):
-            for x in range(3, 16):
-                d = ((x - 9) / 6) ** 2 + ((y - 20.5) / 5) ** 2
-                lean = (x - 9) / 6 + (y - 20.5) / 5
-                if .62 < d <= 1.05 and out[y][x] in 'Ro':
-                    out[y][x] = 'r' if lean < .2 else 'N' if lean > .5 else 'R'   # its near edge in shade, the far one lit
-                elif d <= .6 and out[y][x] == 'o':
-                    out[y][x] = 'N'                                 # the pattern dimmer inside it
+        flat = [r[:] for r in out]
+        for x in range(3, 15):                                      # sheet and quilt lie two pixels lower there
+            for y in range(14, 26):
+                out[y][x] = flat[y - 2][x]
+            out[26][x], out[27][x] = flat[25][x], flat[26][x]       # and the hem one
+        for y in range(18, 26):                                     # the step up to the flat side: shade, then light
+            out[y][14], out[y][15] = 'r', 'N'
     return out
 
 
