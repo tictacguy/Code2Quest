@@ -6,8 +6,8 @@
 # Off the great hall open the kitchen (and the pantry behind it), the guardroom and the steward's
 # study; off the gallery, the family's chamber and the servants' quarters. Every wall is one
 # cell thick. The rooms on the south are flagged, those on the north boarded; the kitchen's tiles,
-# the pantry's earth and the study's boards lie inside a border of flags. Every seat is a bench along its table, nothing stands before a window or a door,
-# and the axis stays clear.
+# the pantry's earth and the study's boards lie inside a border of flags. Every seat is a bench
+# along its table, nothing stands before a window or a door, and the axis stays clear.
 
 id = "reedholm_keep"
 name = "Reedholm Keep"
