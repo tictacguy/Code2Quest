@@ -347,7 +347,10 @@ mod tests {
             Default::default(),
             content,
         );
-        GameState::new(seed, hero, content)
+        let mut g = GameState::new(seed, hero, content);
+        // Regional events wait until the hero has left Saltmere (data/events.toml).
+        g.flags.insert("woke_in_vale".into());
+        g
     }
 
     fn event(kind: EventKind) -> GameEvent {
@@ -384,6 +387,16 @@ mod tests {
         let mut c = game(&content, 8);
         live(&mut c, &content, 60);
         assert_ne!(a.world, c.world, "another seed, another history");
+    }
+
+    #[test]
+    fn no_event_happens_before_the_hero_leaves_the_island() {
+        let content = real();
+        let mut g = game(&content, 7);
+        g.flags.remove("woke_in_vale");
+        let news = live(&mut g, &content, 60);
+        assert!(news.is_empty(), "news on the island: {news:?}");
+        assert!(g.world.events.is_empty(), "{:?}", g.world.events);
     }
 
     #[test]

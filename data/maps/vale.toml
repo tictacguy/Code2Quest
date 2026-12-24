@@ -296,6 +296,8 @@ pos = [49, 2]
 id = "vale_page2"
 at = [36, 23]
 item = "tidewright_page_2"
+# The Tidewright's pages wait until Thornwick's trouble is over.
+when = ["flag:thornwick_done"]
 
 [[chests]]
 id = "vale_crate"
