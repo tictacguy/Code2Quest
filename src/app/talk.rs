@@ -42,7 +42,8 @@ enum Beat {
     Line(Option<Speaker>, String),
     /// The node whose lines follow is shown this way.
     Stage(Stage),
-    Actions(Vec<String>),
+    /// A node's actions, or a choice's; quiet ones show no messages of their own.
+    Actions(Vec<String>, bool),
     Choices(Vec<Choice>),
     Go(String),
     /// Wait a little for the model; show its answer, or the written fallback instead.
@@ -536,7 +537,7 @@ impl Talk {
                 .map(|l| Beat::Line(speaker.clone(), ui::fill(l, &hero, gold))),
         );
         if !node.actions.is_empty() {
-            beats.push(Beat::Actions(node.actions.clone()));
+            beats.push(Beat::Actions(node.actions.clone(), node.quiet));
         }
         if !node.choices.is_empty() {
             beats.push(Beat::Choices(node.choices.clone()));
@@ -601,7 +602,7 @@ impl Talk {
                     return;
                 }
                 Beat::Stage(stage) => self.set_stage(app, stage),
-                Beat::Actions(actions) => {
+                Beat::Actions(actions, quiet) => {
                     let content = &app.ctx.content;
                     let Some(s) = app.session.as_mut() else {
                         continue;
@@ -609,8 +610,9 @@ impl Talk {
                     let reqs = s.g.apply_all(&actions, content);
                     s.g.update_quests(content);
                     s.field.refresh(&s.g, content);
+                    // Kept in the log either way.
                     let msgs = s.take_messages();
-                    for m in msgs.into_iter().rev() {
+                    for m in msgs.into_iter().rev().filter(|_| !quiet) {
                         self.beats.push_front(Beat::Line(None, m));
                     }
                     if app.run_requests(reqs) {
@@ -761,7 +763,7 @@ impl Talk {
                         self.beats.push_front(Beat::Go(go.clone()));
                     }
                     if !c.actions.is_empty() {
-                        self.beats.push_front(Beat::Actions(c.actions.clone()));
+                        self.beats.push_front(Beat::Actions(c.actions.clone(), false));
                     }
                     self.advance(app);
                 }

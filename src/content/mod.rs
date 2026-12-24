@@ -1895,6 +1895,9 @@ impl Content {
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
             }
+            if node.quiet && node.actions.is_empty() {
+                out.push(format!("node {name}: quiet, with no actions to keep quiet"));
+            }
             if let Some(e) = node.emote.as_deref()
                 && e != "!"
             {

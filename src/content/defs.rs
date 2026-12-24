@@ -1383,6 +1383,10 @@ pub struct Node {
     /// "!". The NPC talked to, or in a scene the `speaker`, if they are on the map.
     #[serde(default)]
     pub emote: Option<String>,
+    /// Its actions show none of the messages they would ("You receive ..."); the log keeps
+    /// them.
+    #[serde(default)]
+    pub quiet: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
