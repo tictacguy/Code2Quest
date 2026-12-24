@@ -15,12 +15,13 @@ grid = '''
 ##o#&#o##
 #H.B.M.d#
 #b.1A3..#
-#..jVk.u#
+#..jVk.Q#
 #P.789..#
 ####_####
 '''
 
 [legend]
+"Q" = "cradle_wood"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
@@ -41,7 +42,6 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "P" = "plant"
-"u" = "basket"
 
 [[signs]]
 at = [2, 1]

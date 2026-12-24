@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
@@ -1612,6 +1622,17 @@ color = "soil-2"
 layer = "structure"
 autotile = "fence"
 
+# The stake by the gap in the pen east of the village, with the marks of two horns.
+[[tile]]
+id = "sheep_pen_gored"
+sprite = "sheep_pen_gored"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
 # Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
 # bank, a rail on the water north of it and roped piles on the water south of it.
 
@@ -1639,6 +1660,17 @@ ground = "sand"
 [[tile]]
 id = "dock_h_pond"
 sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "pond"
+
+# The same planks with two mooring rings.
+[[tile]]
+id = "dock_h_pond_rings"
+sprite = "dock_h_rings"
 walk = true
 encounter = 0
 glyph = "="
@@ -4759,6 +4791,38 @@ glyph = "s"
 color = "tan"
 layer = "object"
 wall_shadow = true
+
+# Hay for a stable: a heap two cells wide, and a little of it strewn on the floor.
+[[tile]]
+id = "hay_l"
+sprite = "hay_l"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_r"
+sprite = "hay_r"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_low"
+sprite = "hay_low"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+shadow = false
 
 [[tile]]
 id = "basket"
@@ -9459,3 +9523,134 @@ color = "stone-4"
 layer = "object"
 ground = "grotto_face"
 shadow = false
+
+# The homes of Thornwick, from tools/art/homes.py.
+
+[[tile]]
+id = "cradle_wood"
+sprite = "cradle_wood"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "table_great_n"
+sprite = "table_great_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_m"
+sprite = "table_great_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_s"
+sprite = "table_great_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bed_double_nw"
+sprite = "bed_double_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_ne"
+sprite = "bed_double_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_worn_nw"
+sprite = "bed_double_worn_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_sw"
+sprite = "bed_double_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_se"
+sprite = "bed_double_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_worn_sw"
+sprite = "bed_double_worn_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "wall_saw"
+sprite = "wall_saw"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "blackboard"
+sprite = "blackboard"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "pine"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_portrait"
+sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"

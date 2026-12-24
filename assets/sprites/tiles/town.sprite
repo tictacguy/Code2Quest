@@ -696,6 +696,35 @@ K44544354443543K
 K33222332223322K
 .KKKKKKKKKKKKKK.
 
+# The same hearth with its fire out: split logs laid ready and never lit, no ash, no glow.
+sprite hearth_cold
+size 16 24
+frame base
+..KKKKKKKKKKKK..
+.K544354443543K.
+.K433243332432K.
+.K222222222222K.
+.K544435443543K.
+.K433324332432K.
+.K222222222222K.
+.K544354443543K.
+KSnnnnnnnnnnnnUK
+KUUUUUUUUUUUUUuK
+KuuuuuuuuuuuuuuK
+K54KKKKKKKKKK43K
+K43K11111111K32K
+K44K11211211K43K
+K54K111nn111K43K
+K43K11nSSU11K32K
+K44K11uUUu11K43K
+K54K1nn11nn1K43K
+K43KnSSUnSSUK32K
+K44KuUUuuUUuK43K
+K54KKKKKKKKKK43K
+K44544354443543K
+K33222332223322K
+.KKKKKKKKKKKKKK.
+
 sprite altar
 size 16 16
 frame base
@@ -3166,3 +3195,24 @@ mnUUUUUUUUUUUUum
 ..mUm......mum..
 ..mUm......mum..
 ...m........m...
+
+# The same boards with two iron mooring rings.
+sprite dock_h_rings
+size 16 16
+frame base
+............mmmm
+mmmm....mmmmqnUu
+nnUummmmnnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUKnnUuqnUKnnUu
+nn454nUunn454nUu
+n4Uun2Uun4Uun2Uu
+q3Uun1Uun3Uun1Uu
+n2Uuq1Uun2Uun1Uu
+qn121nUuqn121nUu
+nnUunnUuUUUUUUUU
+UUUuUUUUUUUuUUUU
+uuUuuuuuuuUuuuuu
+aaUuaaaaaaUuaaaa
+.DUuDa.a.DUuDa.a

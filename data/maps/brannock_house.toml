@@ -12,22 +12,25 @@ exit = { at = [0, 0], to = "thornwick", pos = [22, 31] }
 
 grid = '''
 ###########
-###o#&#ot##
-#HH.B.M..d#
-#bb.1A3...#
+###o#&#oq##
+#QY.B.M..d#
+#XZ.1A3...#
 #...jVk...#
 #P..789..P#
 #####_#####
 '''
 
 [legend]
+"Q" = "bed_double_worn_nw"
+"Y" = "bed_double_ne"
+"X" = "bed_double_worn_sw"
+"Z" = "bed_double_se"
+"q" = "wall_saw"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
 "P" = "plant"
 "_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
 "o" = "window"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
@@ -41,7 +44,6 @@ grid = '''
 "k" = "chair_side_l_rug"
 "d" = "dresser"
 "B" = "sideboard_tall"
-"t" = "wall_tongs"
 
 [[signs]]
 at = [8, 1]

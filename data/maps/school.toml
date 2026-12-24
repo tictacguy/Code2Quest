@@ -11,7 +11,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [54, 47] }
 
 grid = '''
 ###########
-##o##n##o##
+##o##Q##o##
 #......L..#
 #.........#
 #..d.d.d..#
@@ -21,11 +21,11 @@ grid = '''
 '''
 
 [legend]
+"Q" = "blackboard"
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"n" = "notice_board"
 "L" = "lectern"
 "d" = "desk"
 "P" = "plant"
