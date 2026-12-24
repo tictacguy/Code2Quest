@@ -35,6 +35,12 @@ type Excused = [(&'static str, &'static str, (i32, i32), &'static str)];
 
 const EXCUSED: &Excused = &[
     (
+        "chapel",
+        "the map",
+        (0, 0),
+        "the spring keeps its map, but its building is Aldren's house now and no way leads in",
+    ),
+    (
         "warren",
         "npc ilka",
         (6, 15),
