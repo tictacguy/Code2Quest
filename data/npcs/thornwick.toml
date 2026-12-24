@@ -1,4 +1,4 @@
-# Thornwick's old villagers. Parked (storia_completa.md, 3.3): the people of chapter 1 live in
+# Thornwick's old villagers. Parked: the people of chapter 1 live in
 # Thornwick now (data/npcs/thornwick_people.toml). Nothing here is deleted: take `parked` away and
 # put their [[npcs]] back on the maps to bring them back.
 # The people of Thornwick. Talk: the first entry whose conditions pass is played.

@@ -1,4 +1,4 @@
-# Chapter 1, from the coast to the Drownway (storia_completa.md, 8.7-8.17). Object texts are the
+# Chapter 1, from the coast to the Drownway. Object texts are the
 # hero's thoughts and have no name over them; the voice in the shells has none either.
 # Phases: day 1 !flag:night_passed; day 2 flag:night_passed, !flag:keeper_down; day 3 flag:keeper_down.
 # A visit to an object sets seen_<scene>_N at its end; the last text repeats.
