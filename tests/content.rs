@@ -1438,7 +1438,7 @@ fn a_new_hero_of_any_class_beats_each_creature_of_the_fields() {
 }
 
 #[test]
-fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_gull() {
+fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_bird() {
     let c = content();
     let table = |zone: &str| {
         let z = c.map("vale").def.zones.iter().find(|z| z.id == zone);

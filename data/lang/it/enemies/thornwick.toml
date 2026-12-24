@@ -4,7 +4,7 @@ id = "squawklepto"
 name = "Gullrak"
 species = "Uccello"
 habitat = "I campi di Thornwick e la riva"
-description = "Un gabbiano con le piume scure intorno agli occhi. Ruba monete, se ne hai."
+description = "Un uccello blu che va matto per le monete. Te le ruba, se ne hai."
 
 [[enemy]]
 id = "boingoar"

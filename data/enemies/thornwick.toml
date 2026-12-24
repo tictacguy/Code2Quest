@@ -1,7 +1,8 @@
 # The first creatures of the mainland, met by a hero who fights alone: three in Thornwick's
 # fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
-# the same in every language. Their own sprites are still to come: until then each borrows
-# another creature's, with other colours where it is a common one.
+# the same in every language. Gullrak is drawn as the blue bird; the others' own sprites are
+# still to come: until then each borrows another creature's, with other colours where it is a
+# common one.
 
 # --- Thornwick's fields and the shore -------------------------------------------------------------
 
@@ -9,7 +10,6 @@
 id = "squawklepto"
 name = "Gullrak"
 sprite = "copperbeak"
-recolor = [["c", "3"], ["b", "4"], ["B", "5"], ["C", "W"]]
 level = 1
 hp = 13
 attack = 10
@@ -27,7 +27,7 @@ actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1
 drops = [{ item = "herb", chance = 0.1 }]
 species = "Bird"
 habitat = "Thornwick's fields and the shore"
-description = "A gull with dark feathers around its eyes. It steals coins, if you have any."
+description = "A blue bird with a taste for coins. It steals them, if you have any."
 
 [[enemy]]
 id = "boingoar"

@@ -89,7 +89,7 @@ groups = [
   { enemies = ["nessalt", "shellvoid"], weight = 1.5 },
 ]
 
-# The shore meadows are quiet, but for a gull now and then.
+# The shore meadows are quiet, but for a blue bird now and then.
 [[table]]
 id = "thornwick_shore"
 steps = 70
