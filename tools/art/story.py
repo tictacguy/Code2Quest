@@ -2134,7 +2134,10 @@ def hull(g, x0, keel, length, depth=30, slope=0.0, sun=1, inside=5):
 SLIP = 0.14                                                           # the slip's fall, per pixel
 
 
-FRONT_FOOT = 105                                                      # where the hero's front ankle stands on the slip
+# The hero's front leg at the launch: where its ankle stands on the slip, and the length of its two
+# bones; `a` and `b` are the longer legs drawn beside it (a: knee clear of the arm, b: a long stride).
+FRONT_LEGS = {'v3': (109, 17.5), 'a': (105, 19.3), 'b': (119, 19.3)}
+FRONT_LEG = 'v3'
 
 
 def pushing(light, at, stern, drive):
@@ -2146,7 +2149,8 @@ def pushing(light, at, stern, drive):
     p = Figure(light, fill=(0.1, -0.9, 0.45), ambient=0.17, soft=0.42)
     bx, top = stern
     back = (64, at(64) - 3.6)                                         # the ankles stay where they are dug in
-    front = (FRONT_FOOT, at(FRONT_FOOT) - 4)
+    foot, bone = FRONT_LEGS[FRONT_LEG]
+    front = (foot, at(foot) - 4)
     sx, sy = 118.2 + drive, 89.6 + drive * 0.2                        # the shoulders lead, the hips stay on the line
     lx, ly = sx - 71, sy - at(71) + 4.4
     n = math.hypot(lx, ly)
@@ -2171,11 +2175,11 @@ def pushing(light, at, stern, drive):
                 ([(wx - 2.6, wy - 3), (wx - 2.6, wy + 3)], 0.7, -1.1), ([(shoulder[0] + ax_ * 6 - 3, shoulder[1] + ay_ * 6 + 1), (shoulder[0] + ax_ * 7 + 3, shoulder[1] + ay_ * 7 - 2)], 0.9, -1.2)], bias=bias, line=0.3)
     arm((sx - 0.4, sy - 3), (bx - 2.6, top + 0.2), -0.03, (4.4, 3.7, 3.1, 2.9, 2.2), over=True)
     # the front leg: the knee under the body, the foot flat
-    a = (hx + 2, hy + 1)
-    k = joint(a, front, m['thigh'], m['shin'], -1)
+    a = (hx + (1 if FRONT_LEG == 'v3' else 2), hy + 1)
+    k = joint(a, front, bone, bone, -1)
     x, y = front
     p.part(shape([(x - 3.6, y - 1.4), (x + 2.4, y - 1.8), (x + 5, y + 1.4), (x + 8.6, at(x + 8) - 1), (x + 8.6, at(x + 8) + 1.4), (x - 3.6, at(x - 3) + 1.2)], 3), HERO_BOOT, bias=0.1)
-    p.part(jointed(a, k, (x, y - 0.6), (6.8, 6.3, 5, 4.7, 3.1)), HERO_LEGS_DAWN,
+    p.part(jointed(a, k, (x, y - 0.6), (6.6, 6, 4.7, 4.4, 3)), HERO_LEGS_DAWN,
            [([(k[0] - 6, k[1] + 3), (k[0] - 1, k[1]), (k[0] + 3, k[1] - 3)], 1, -1.4), ([(k[0] - 6, k[1] + 5), (k[0] - 1, k[1] + 4)], 0.9, -1.2), ([(x - 3, y - 4), (x + 4, y - 3.6)], 0.8, -1.1)], bias=-0.03)
     # the back leg, straight behind the push, on its toes
     a = (hx + 1.6, hy - 1.2)
@@ -2184,7 +2188,7 @@ def pushing(light, at, stern, drive):
     x, y = back
     p.part(shape([(x - 5, y - 1.6), (x - 1, y - 3.4), (x + 3, y - 1), (x + 5, at(x + 5) - 2), (x + 7.6, at(x + 7) + 0.4), (x + 4, at(x + 4) + 1.6), (x, at(x) + 0.4), (x - 4.4, y + 2.4)], 3), HERO_BOOT,
            [([(x - 4, y + 1.6), (x + 1, at(x) - 0.8), (x + 6, at(x + 6) + 0.4)], 0.6, -1)], bias=0.36)
-    p.part(jointed(a, k, (x, y - 0.6), (7.2, 6.3, 5, 4.9, 3)), HERO_LEGS_DAWN,
+    p.part(jointed(a, k, (x, y - 0.6), (7.8, 6.6, 5, 4.9, 3.2)), HERO_LEGS_DAWN,
            [([(k[0] - 2, k[1] - 5), (k[0] - 1, k[1] - 1), (k[0] + 3, k[1] + 2)], 1.1, -1.9), ([(k[0] - 4, k[1] - 4), (k[0] - 3, k[1])], 0.9, -1.2), ([(k[0] + 1, k[1] + 4), (k[0] - 1, k[1] + 1)], 1.4, 1.6), ([(x + 0.4, y - 5), (x + 4, y - 1.4)], 0.8, -1.1),
             ([(hx + 4, hy + 7), (hx - 1, hy + 3), (hx - 6, hy + 1)], 1, -1.3)])
     # the back, one line with the leg, the jumper drawn from shoulder to hip
@@ -2282,7 +2286,7 @@ def launch():
             return (0.93, -0.1, 0.34), 0.72
         st, sb = cols[bx]
         h = film.ink(h, 'K')
-        for foot, w in ((62, 5), (int(FRONT_FOOT) + 4, 9)):                           # the shadow of each boot on the wet boards
+        for foot, w in ((62, 5), (FRONT_LEGS[FRONT_LEG][0] + 4, 9)):                           # the shadow of each boot on the wet boards
             for x in range(foot - w - 5, foot + w - 3):
                 for y in range(round(slip(x)), round(slip(x)) + 3):
                     if bayer(x, y) < 1.1 - abs(x - foot + 4) / w * 0.5:
