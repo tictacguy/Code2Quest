@@ -250,3 +250,12 @@ when = ["!flag:bottle_found"]
 at = [18, 30]
 tile = "glint"
 when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:heard_nilo"]
+
+# The mouth of the grotto, bare only at the Ebb. Nobody goes in without knowing what it is, or
+# without Mira.
+[[warps]]
+at = [7, 9]
+to = "grotto"
+pos = [5, 22]
+when = ["flag:grotto_known", "party:mira"]
+blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

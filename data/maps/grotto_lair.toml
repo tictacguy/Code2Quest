@@ -12,9 +12,6 @@
 # circle, and nothing beyond the table leads out: tests/grotto_lair.rs holds both.
 #
 # Still to come, each with what it waits for:
-# - place = "grotto", when data/places.toml has it;
-# - the way out at (7,12), to (23,2) of the grotto, and the way in at (7,11), from its door at
-#   (23,1), when that map is here;
 # - the scenes. "keeper" plays on stepping into the circle, on any of its 22 open cells: the whole
 #   of rows 3, 4, 6 and 7 between columns 5 and 9, and (5,5) and (9,5). "lair_table" is the sign
 #   of the table, on each of its three cells. Both have save_before = true.
@@ -25,6 +22,7 @@ id = "grotto_lair"
 name = "The Grotto"
 kind = "dungeon"
 region = "Thornwick Vale"
+place = "grotto"
 music = "cave"
 
 grid = '''
@@ -60,6 +58,11 @@ grid = '''
 "o" = "rune_plate"
 "u" = "well"
 "x" = "dfloor_cracked"
+
+[[warps]]
+at = [7, 12]
+to = "grotto"
+pos = [23, 2]
 
 # After the Keeper: the light in the circle is out, and the stones are gone, fallen into it.
 [[patch_sets]]
