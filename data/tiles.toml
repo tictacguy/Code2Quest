@@ -1590,6 +1590,33 @@ glyph = "w"
 color = "oak"
 layer = "object"
 
+[[tile]]
+id = "woodpile_l"
+sprite = "woodpile_l"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "woodpile_r"
+sprite = "woodpile_r"
+walk = false
+encounter = 0.0
+glyph = "w"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "stump_axe"
+sprite = "stump_axe"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "oak"
+layer = "object"
+
 # The shepherd's pen: woven hurdles that join like fences.
 
 [[tile]]
