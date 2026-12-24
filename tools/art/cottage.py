@@ -2,7 +2,7 @@
 (docs/ART_GUIDE.md, homes.py draws their group):
 
   shelf_shells_{l,r}          three shelves on the wall, two cells: twenty-one shells, small to large.
-  shelf_dust_{l,r}            the same shelves, twenty-one clean rounds in pale dust.
+  shelf_dust_{l,r}            the same shelves, twenty-one small marks in a low band of dust.
   shelf_shell_one_{l,r}       the same shelves, clean, one shell.
   wall_notches_two            two rows of notches on the plaster, the heights of two children.
   wall_notches_gone           one row, and beside it a paler patch where the other was.
@@ -42,13 +42,10 @@ def shelf(state):
         rect(g, 2, y + h - 1, 29, y + h - 1, 'n')                   # the plank, lit
         floor = y + h - 2
         if state == 'dust':
-            rect(g, 2, y - 1, 29, floor, '4')                       # a coat of pale dust, in shade at the back
-            rect(g, 2, y - 1, 29, y - 1, '3')
+            rect(g, 2, floor - 2, 29, floor, 'U')                   # a low band of dust, hardly paler than the wood
         for i, x in enumerate(SLOTS):
             if state == 'dust':
-                # a clean round of wood in it, one nearer, one farther
-                clean = ['zUz', 'UUU', 'zUz'] if s == 0 else ['.UU.', 'UUUU', 'UUUU', '.UU.']
-                rows_at(g, x, y - 1 + (h - len(clean)) * (i % 2), clean)
+                rect(g, x + (s < 2), floor - 1, x + 2, floor - 1, 'u')   # a clean mark in it
             elif state == 'full' or (s, i) == (0, 0):
                 a, b = (('W', 'O'), ('O', 'o'), ('5', 'v'))[(i + s) % 3]
                 shell = (['.a.', 'aab'], ['.a.', 'aab', 'aab'], ['.aa', 'aab', 'aab', '.b.'])[s]
