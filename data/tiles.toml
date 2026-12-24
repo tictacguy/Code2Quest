@@ -2391,6 +2391,16 @@ glyph = "="
 color = "oak"
 layer = "object"
 
+[[tile]]
+id = "covered_body"
+sprite = "covered_body"
+walk = false
+encounter = 0
+glyph = "~"
+color = "slate-2"
+layer = "object"
+shadow = false
+
 # Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
 # the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
 # end on the sand at each side), its steps and its edges, the grave, the shed and the boat.
