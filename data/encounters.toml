@@ -64,7 +64,39 @@ groups = [
   { enemies = ["hushmoth", "mire_wisp"], weight = 1.5 },
 ]
 
-# --- The open Vale, one table per zone. "vale" above is the village fields around Thornwick.
+# --- The open Vale, one table per zone. "vale" above is what lies outside every zone.
+
+# The fields around Thornwick, where a new hero fights alone.
+[[table]]
+id = "thornwick_fields"
+steps = 14
+backdrop = "bs_vale"
+groups = [
+  { enemies = ["boingoar"], weight = 4 },
+  { enemies = ["squawklepto"], weight = 3 },
+  { enemies = ["baambino"], weight = 3 },
+]
+
+# The grotto under the shore, for the hero and one companion.
+[[table]]
+id = "grotto"
+steps = 30
+backdrop = "bs_ruins"
+groups = [
+  { enemies = ["nessalt"], weight = 3 },
+  { enemies = ["shellvoid"], weight = 2 },
+  { enemies = ["nessalt", "nessalt"], weight = 2 },
+  { enemies = ["nessalt", "shellvoid"], weight = 1.5 },
+]
+
+# The shore meadows are quiet, but for a gull now and then.
+[[table]]
+id = "thornwick_shore"
+steps = 70
+backdrop = "bs_vale"
+groups = [
+  { enemies = ["squawklepto"], weight = 1 },
+]
 
 [[table]]
 id = "vale_hills"

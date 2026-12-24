@@ -1406,6 +1406,166 @@ fn a_new_hero_of_any_class_beats_a_bramblehog() {
     }
 }
 
+/// The runes a hero has on landing: the three Gran taught.
+const FIRST_RUNES: [&str; 3] = ["ignis", "aqua", "vita"];
+
+#[test]
+fn a_new_hero_of_any_class_beats_each_creature_of_the_fields() {
+    let c = content();
+    let inv: BTreeMap<String, u32> = c.start.items.iter().fold(BTreeMap::new(), |mut m, i| {
+        *m.entry(i.clone()).or_insert(0) += 1;
+        m
+    });
+    for foe in ["squawklepto", "boingoar", "baambino"] {
+        for class in &c.classes {
+            let rate = win_rate(
+                &c,
+                &FIRST_RUNES,
+                |s| vec![make(&c, "hero", &class.id, None, 1, &[], s)],
+                &[foe],
+                &inv,
+                100,
+            );
+            println!("level 1 {} vs {foe}: {:.0}%", class.id, rate * 100.0);
+            assert!(
+                rate >= 0.9,
+                "{} wins only {:.0}% against {foe}",
+                class.id,
+                rate * 100.0
+            );
+        }
+    }
+}
+
+#[test]
+fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_gull() {
+    let c = content();
+    let table = |zone: &str| {
+        let z = c.map("vale").def.zones.iter().find(|z| z.id == zone);
+        &c.encounters[z.unwrap().encounters.as_ref().unwrap()]
+    };
+    let foes = |zone: &str| -> BTreeSet<&str> {
+        let groups = table(zone).groups.iter();
+        groups
+            .flat_map(|g| g.enemies.iter().map(String::as_str))
+            .collect()
+    };
+    assert_eq!(
+        foes("fields"),
+        BTreeSet::from(["squawklepto", "boingoar", "baambino"])
+    );
+    assert_eq!(foes("shore"), BTreeSet::from(["squawklepto"]));
+    assert!(table("shore").steps >= 4 * table("fields").steps, "rare");
+}
+
+#[test]
+fn the_grottos_creatures_are_fair_for_two_at_level_four() {
+    // The hero and one companion, a thief with the class's own numbers.
+    let c = content();
+    let kit = BTreeMap::from([("herb".to_string(), 5)]);
+    let knife = ["copper_dagger", "leather_jerkin"];
+    for (foes, _) in zone_groups(&c, "grotto") {
+        for class in &c.classes {
+            let party = |s: u64| {
+                vec![
+                    make(&c, "hero", &class.id, None, 4, &[], s),
+                    make(&c, "friend", "thief", None, 4, &knife, s),
+                ]
+            };
+            let rate = win_rate(&c, &FIRST_RUNES, party, &foes, &kit, 100);
+            println!("level 4 {} vs {foes:?}: {:.0}%", class.id, rate * 100.0);
+            assert!(
+                rate >= 0.9,
+                "{} wins only {:.0}% against {foes:?}",
+                class.id,
+                rate * 100.0
+            );
+        }
+    }
+}
+
+#[test]
+fn howlgrima_can_be_beaten_alone_at_level_three_with_herbs() {
+    // She fights the same way to the end for now: to be measured again when she changes on
+    // being left alone.
+    let c = content();
+    let inv = BTreeMap::from([("herb".to_string(), 5)]);
+    let mut sum = 0.0;
+    for class in &c.classes {
+        let rate = win_rate(
+            &c,
+            &FIRST_RUNES,
+            |s| vec![make(&c, "hero", &class.id, None, 3, &[], s)],
+            &["howlgrima", "wolfetti", "wolfetti"],
+            &inv,
+            100,
+        );
+        println!("level 3 {} vs Howlgrima: {:.0}%", class.id, rate * 100.0);
+        assert!(rate >= 0.5, "{} wins only {:.0}%", class.id, rate * 100.0);
+        sum += rate;
+    }
+    let mean = sum / c.classes.len() as f64;
+    assert!(mean <= 0.95, "too easy: {:.0}% on average", mean * 100.0);
+}
+
+#[test]
+fn the_keeper_is_beatable_by_two_and_hard_without_items() {
+    // The hero and one companion, a thief with the class's own numbers. The Keeper does not
+    // steal commands yet: these numbers are to be measured again when it does.
+    let c = content();
+    let kit = BTreeMap::from([("tonic".to_string(), 2), ("herb".to_string(), 5)]);
+    let (mut with, mut without) = (0.0, 0.0);
+    for class in &c.classes {
+        let rate = |inv: &BTreeMap<String, u32>| {
+            let party = |s: u64| {
+                let knife = ["copper_dagger", "leather_jerkin"];
+                vec![
+                    make(&c, "hero", &class.id, None, 5, &[], s),
+                    make(&c, "friend", "thief", None, 5, &knife, s),
+                ]
+            };
+            win_rate(&c, &FIRST_RUNES, party, &["keeper"], inv, 100)
+        };
+        let (a, b) = (rate(&kit), rate(&BTreeMap::new()));
+        println!(
+            "level 5 {} and a thief vs the Keeper: {:.0}%, without items {:.0}%",
+            class.id,
+            a * 100.0,
+            b * 100.0
+        );
+        assert!(a >= 0.5, "{} wins only {:.0}%", class.id, a * 100.0);
+        with += a;
+        without += b;
+    }
+    let n = c.classes.len() as f64;
+    let (with, without) = (with / n, without / n);
+    assert!(with <= 0.95, "too easy: {:.0}% on average", with * 100.0);
+    assert!(
+        without <= 0.5,
+        "too easy without items: {:.0}% on average",
+        without * 100.0
+    );
+}
+
+#[test]
+fn the_keeper_changes_form_and_never_seals_the_runes() {
+    let c = content();
+    let k = c.enemy("keeper");
+    assert!(k.boss);
+    assert_eq!(k.phases.len(), 1);
+    let p = &k.phases[0];
+    assert_eq!((p.below, p.actions_per_round), (0.4, 2));
+    assert!(p.attack.unwrap() < k.attack, "twice a round, but weaker");
+    for a in k.actions.iter().chain(&p.actions) {
+        let sealing = c
+            .skills
+            .get(&a.skill)
+            .and_then(|s| s.status.as_ref())
+            .is_some_and(|s| s.status == code2quest::content::Status::Silence);
+        assert!(!sealing, "{} would leave nothing to do", a.skill);
+    }
+}
+
 #[test]
 fn the_archive_warden_is_a_fair_fight_at_level_nine() {
     let c = content();

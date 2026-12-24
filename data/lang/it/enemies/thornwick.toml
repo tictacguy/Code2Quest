@@ -1,0 +1,60 @@
+# Italiano, sopra data/enemies/thornwick.toml. Solo id e testi: il resto viene dal file inglese.
+[[enemy]]
+id = "squawklepto"
+name = "Squawklepto"
+species = "Uccello"
+habitat = "I campi di Thornwick e la riva"
+description = "Un gabbiano con le piume scure intorno agli occhi. Ruba monete, se ne hai."
+
+[[enemy]]
+id = "boingoar"
+name = "Boingoar"
+species = "Bestia"
+habitat = "I campi di Thornwick"
+description = "Un cinghiale tondo che attacca rimbalzando."
+
+[[enemy]]
+id = "baambino"
+name = "Baambino"
+species = "Bestia"
+habitat = "I campi di Thornwick"
+description = "Un agnellino con una clava più grande di lui."
+
+[[enemy]]
+id = "nessalt"
+name = "Nessalt"
+species = "Spirito"
+habitat = "La grotta"
+description = "Un mucchietto di sale a forma di persona, senza faccia."
+
+[[enemy]]
+id = "shellvoid"
+name = "Shellvoid"
+species = "Costrutto"
+habitat = "La grotta"
+description = "Un guscio che cammina da solo. Dentro è vuoto."
+
+[[enemy]]
+id = "howlgrima"
+name = "Howlgrima"
+species = "Bestia"
+habitat = "Il vecchio mulino, a nord di Thornwick"
+description = "Una lupa enorme che ulula piangendo, con due cuccioli."
+
+[[enemy]]
+id = "wolfetti"
+name = "Wolfetti"
+species = "Bestia"
+habitat = "Il vecchio mulino, a nord di Thornwick"
+description = "Un cucciolo di Howlgrima."
+
+[[enemy]]
+id = "keeper"
+name = "Keeper"
+species = "Costrutto"
+habitat = "La grotta"
+diet = "Ricordi"
+description = "Un colosso di pietre con un occhio solo. Ci tiene molto alle buone maniere."
+
+[[enemy.phase]]
+say = "Le pietre del Keeper si staccano e gli girano intorno."
