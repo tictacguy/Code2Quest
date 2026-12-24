@@ -328,7 +328,8 @@ say = [["Twelve wolves! I'm telling everyone!"]]
 id = "mira"
 name = "Mira"
 sprite = "ilka"
-recolor = [["y", "r"], ["Y", "R"], ["L", "o"]]
+# Stand-in until her own sprite lands: black hair (the hood), ember scarf (the gold), leather.
+recolor = [["i", "K"], ["I", "1"], ["j", "2"], ["y", "r"], ["Y", "o"], ["L", "O"]]
 species = "Human"
 age = 19
 occupation = "Nilo's big sister"
