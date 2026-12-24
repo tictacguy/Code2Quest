@@ -58,3 +58,13 @@ name = "La strada del Bosco Cavo"
 [[zones]]
 id = "east"
 name = "La pianura a est"
+
+[[warps]]
+
+[[warps]]
+
+[[warps]]
+blocked = "L'ingresso è allagato. Di qui non si passa."
+
+[[warps]]
+blocked = "L'ingresso è franato. Di qui non si passa."
