@@ -219,6 +219,9 @@ pub struct Restart {
     pub stay: Vec<String>,
     pub to: (String, i32, i32),
     pub inn: (String, i32, i32),
+    /// The hour it is there, the day after the save's.
+    #[serde(default)]
+    pub hour: Option<u8>,
     /// Flags to set.
     #[serde(default)]
     pub set: Vec<String>,
@@ -1847,6 +1850,9 @@ impl Content {
                     "save_moves: restart: layout {} is not between 2 and the file's {}",
                     r.layout, self.layout.layout
                 ));
+            }
+            if let Some(h) = r.hour.filter(|h| *h > 23) {
+                err(format!("save_moves: restart: hour {h} is not between 0 and 23"));
             }
             for m in &r.stay {
                 if !self.maps.contains_key(m) {

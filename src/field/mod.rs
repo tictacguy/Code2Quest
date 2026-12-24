@@ -1954,6 +1954,9 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
                 (g.map, g.x, g.y) = r.to.clone();
                 g.last_inn = r.inn.clone();
                 g.flags.extend(r.set.iter().cloned());
+                if let Some(h) = r.hour {
+                    g.time.wake(u64::from(h));
+                }
             }
         }
         g.layout = content.layout.layout;

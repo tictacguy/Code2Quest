@@ -1247,7 +1247,7 @@ fn a_save_from_the_old_saltmere_wakes_by_the_lighthouse_and_reaches_the_boat() {
         let s = app.session.as_ref().unwrap();
         assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("saltmere", 62, 18));
         assert_eq!(s.g.last_inn, ("saltmere".to_string(), 62, 18));
-        assert_eq!(s.g.layout, 6);
+        assert_eq!(s.g.layout, 7);
         assert!(
             !s.g.world.npcs.contains_key("gran"),
             "the family is not met yet"
