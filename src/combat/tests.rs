@@ -726,3 +726,79 @@ fn how_many_actions_a_boss_takes() {
     b.change_forms(&mut Vec::new());
     assert_eq!(b.units[1].actions_this_round(), 3);
 }
+
+/// The hero and a second member against the test boss, which steals commands. The boss is
+/// unit 2.
+fn thief(content: &Content) -> Battle {
+    let mut def = content.enemy("boss").clone();
+    def.adaptive = false;
+    def.steals_commands = true;
+    let h = hero(content);
+    let mut second = Unit::from_character(&h, content, &BTreeSet::new());
+    second.id = "mira".into();
+    second.name = "Mira".into();
+    let party = vec![Unit::from_character(&h, content, &BTreeSet::new()), second];
+    Battle::new(party, &[&def], Rng::new(5))
+}
+
+#[test]
+fn a_thief_takes_a_command_each_round_the_leader_gets_theirs_back_the_others_never() {
+    let (c, _) = fixture();
+    let mut b = thief(&c);
+    let hero = b.units[0].name.clone();
+    let mut hero_had = None;
+    let mut mira_lost = 0;
+    for round in 0..40 {
+        let said = b.steal_commands();
+        let (last, before) = said.split_last().expect("a command is taken every round");
+        assert!(last.contains("steals the"), "round {round}: {said:?}");
+        // What the hero lost the round before comes back first, said once per command.
+        match hero_had {
+            Some(cmd) => assert_eq!(
+                before,
+                [format!("{hero} remembers the {} command!", Cmd::name(cmd))]
+            ),
+            None => assert!(before.is_empty(), "{said:?}"),
+        }
+        let hero_taken = b.taken.get(&0).cloned().unwrap_or_default();
+        assert!(hero_taken.len() <= 1, "the hero loses one at a time");
+        hero_had = hero_taken.first().copied();
+        let mira = b.taken.get(&1).cloned().unwrap_or_default();
+        assert!(mira.len() >= mira_lost, "Mira gets nothing back");
+        mira_lost = mira.len();
+        for u in [0, 1] {
+            assert!(
+                b.allowed(u, Cmd::Fight) || b.allowed(u, Cmd::Defend),
+                "always a useful move left"
+            );
+        }
+    }
+    assert_eq!(mira_lost, 3, "in the end Mira keeps a single command");
+}
+
+#[test]
+fn a_taken_command_does_nothing_and_without_a_thief_nothing_is_taken() {
+    let (c, _) = fixture();
+    let mut b = thief(&c);
+    b.taken.entry(1).or_default().insert(Cmd::Fight);
+    let mut inv = BTreeMap::new();
+    let ev = b.resolve_round(&[(0, Command::Defend), (1, Command::Attack(2))], &c, &mut inv);
+    assert!(
+        !ev.iter().any(|e| matches!(e, Ev::Act { actor: 1, .. })),
+        "{ev:?}"
+    );
+
+    // A downed member loses nothing; with the thief down, nobody does.
+    let mut b = thief(&c);
+    b.units[1].hp = 0;
+    for _ in 0..10 {
+        b.steal_commands();
+        assert!(!b.taken.contains_key(&1));
+    }
+    let mut b = thief(&c);
+    b.units[2].hp = 0;
+    assert!(b.steal_commands().is_empty());
+    assert!(b.taken.is_empty());
+    let mut b = boss_with(&c, Vec::new());
+    assert!(b.steal_commands().is_empty());
+}

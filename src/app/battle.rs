@@ -3,7 +3,7 @@
 //! effects. No combat rule lives here.
 
 use super::{App, Card, CardKind, Flow, Mode};
-use crate::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
+use crate::combat::{Aim, Battle, Cmd, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
 use crate::input::Act;
 use crate::lang::{tr, trf};
@@ -258,8 +258,20 @@ impl BattleUi {
         self.menu = Menu::Top(0);
         self.acting = None;
         self.phase = Phase::Command;
+        for line in self.b.steal_commands() {
+            self.say(line);
+        }
         if self.actors.is_empty() {
             self.resolve_pending = true;
+        }
+    }
+
+    /// Whether the command in row `row` of the menu can be chosen by `actor`: Run while
+    /// running away is allowed, the others while no boss has taken them.
+    fn open(&self, actor: usize, row: usize) -> bool {
+        match Cmd::ALL.get(row) {
+            Some(&cmd) => self.b.allowed(actor, cmd),
+            None => self.b.can_escape,
         }
     }
 
@@ -458,6 +470,8 @@ impl BattleUi {
                         self.cmds.retain(|(i, _)| *i != prev);
                     }
                 }
+                // A command a boss took stays in the menu, dimmed, and does nothing.
+                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {}
                 Some(Act::Confirm) => match c {
                     0 => self.choose(app, Pending::Attack, Menu::Top(0)),
                     1 => {
@@ -1450,7 +1464,7 @@ impl BattleUi {
             Menu::Target { .. } => None,
         };
         for (i, c) in commands().iter().enumerate() {
-            let enabled = i != 4 || self.b.can_escape;
+            let enabled = self.open(actor, i);
             let line = t.row(*c, top == Some(i), enabled);
             buf.set_line(inner.x, inner.y + i as u16, &line, inner.width);
         }
@@ -2230,6 +2244,24 @@ mod tests {
             b.banner_text(&app).unwrap(),
             trf("{name}: choose a command", &[("name", &name)])
         );
+    }
+
+    #[test]
+    fn a_command_a_boss_took_stays_in_the_menu_and_does_nothing() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        let gnawer = b.b.side(Side::Enemy)[0];
+        b.b.units[gnawer].steals_commands = true;
+        b.begin_round(&app.ctx.content);
+        let said = b.banner_text(&app).unwrap();
+        assert!(said.contains("steals the"), "{said}");
+        let actor = b.actor().unwrap();
+        // Take the hero's Fight whatever was taken, and try it.
+        b.b.taken.entry(actor).or_default().insert(Cmd::Fight);
+        assert!(!b.open(actor, 0));
+        b.menu = Menu::Top(0);
+        b.command_key(&mut app, Some(Act::Confirm));
+        assert_eq!(b.menu, Menu::Top(0), "nothing opens");
+        assert!(b.cmds.is_empty(), "nothing chosen");
     }
 
     #[test]

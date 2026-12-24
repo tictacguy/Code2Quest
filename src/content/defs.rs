@@ -694,6 +694,9 @@ pub struct EnemyDef {
     /// A boss's later forms, in order: each begins when its health falls below `below`.
     #[serde(default, rename = "phase")]
     pub phases: Vec<EnemyPhase>,
+    /// It takes a command from the party at the start of every round.
+    #[serde(default)]
+    pub steals_commands: bool,
 }
 
 impl EnemyDef {

@@ -288,6 +288,8 @@
 # Battle
 "Fight" = "Attacca"
 "Defend" = "Difendi"
+"{name} steals the {cmd} command!" = "{name} ruba il comando {cmd}!"
+"{name} remembers the {cmd} command!" = "{name} ricorda il comando {cmd}!"
 "Run" = "Fuggi"
 "{name} blocks the way!" = "{name} ti sbarra la strada!"
 "A rare {name} appears!" = "Compare un esemplare raro: {name}!"

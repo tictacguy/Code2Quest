@@ -66,6 +66,9 @@ pub struct Unit {
     pub form: u32,
     /// Actions a round in its current form, once it has changed (see `actions_this_round`).
     pub actions_per_round: u32,
+    /// Takes a command from the party at the start of every round (see
+    /// [`Battle::steal_commands`]).
+    pub steals_commands: bool,
 }
 
 impl Unit {
@@ -155,6 +158,7 @@ impl Unit {
             phases: Vec::new(),
             form: 0,
             actions_per_round: 1,
+            steals_commands: false,
         }
     }
 
@@ -201,6 +205,7 @@ impl Unit {
             phases: e.phases.clone(),
             form: 0,
             actions_per_round: 1,
+            steals_commands: e.steals_commands,
         }
     }
 }
@@ -219,6 +224,40 @@ pub enum Command {
     Item(String, Aim),
     Defend,
     Escape,
+}
+
+/// The commands of the battle menu that can be taken away. Run never is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Cmd {
+    Fight,
+    Skills,
+    Items,
+    Defend,
+}
+
+impl Cmd {
+    pub const ALL: [Cmd; 4] = [Cmd::Fight, Cmd::Skills, Cmd::Items, Cmd::Defend];
+
+    /// The kind of a chosen command; None for Run.
+    pub fn of(c: &Command) -> Option<Cmd> {
+        match c {
+            Command::Attack(_) => Some(Cmd::Fight),
+            Command::Skill(..) => Some(Cmd::Skills),
+            Command::Item(..) => Some(Cmd::Items),
+            Command::Defend => Some(Cmd::Defend),
+            Command::Escape => None,
+        }
+    }
+
+    /// Its name in the battle menu.
+    pub fn name(self) -> &'static str {
+        match self {
+            Cmd::Fight => tr("Fight"),
+            Cmd::Skills => tr("Skills"),
+            Cmd::Items => tr("Items"),
+            Cmd::Defend => tr("Defend"),
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -319,6 +358,8 @@ pub struct Battle {
     pub outcome: Option<Outcome>,
     pub adapt: adapt::Tracker,
     pub stolen: Vec<String>,
+    /// The commands taken from each member of the party by a boss that steals them.
+    pub taken: BTreeMap<usize, BTreeSet<Cmd>>,
     /// The dice of the coming round's turn order: one roll per unit alive when they were
     /// thrown, in index order. They are thrown when the battle starts and right after each
     /// round, the same draws at the same point of the rng sequence as throwing them when the
@@ -363,6 +404,7 @@ impl Battle {
             outcome: None,
             adapt: adapt::Tracker::default(),
             stolen: Vec::new(),
+            taken: BTreeMap::new(),
             rolls: Vec::new(),
         };
         b.roll();
@@ -574,6 +616,70 @@ impl Battle {
         }
     }
 
+    /// Whether `unit` may still use a kind of command.
+    pub fn allowed(&self, unit: usize, cmd: Cmd) -> bool {
+        !self.taken.get(&unit).is_some_and(|t| t.contains(&cmd))
+    }
+
+    /// Whether a command may be taken from `unit`: what is left always has Fight or Defend,
+    /// so nobody is left without a useful move.
+    fn may_take(&self, unit: usize, cmd: Cmd) -> bool {
+        self.allowed(unit, cmd)
+            && Cmd::ALL.iter().any(|&k| {
+                k != cmd && matches!(k, Cmd::Fight | Cmd::Defend) && self.allowed(unit, k)
+            })
+    }
+
+    /// The start of a round with a boss that steals commands still standing: the party's
+    /// leader remembers what was taken from them, then the boss takes one command from
+    /// someone standing, picked at random. The others get theirs back only when the battle
+    /// ends. Returns the lines to show.
+    pub fn steal_commands(&mut self) -> Vec<String> {
+        let mut said = Vec::new();
+        if self.outcome.is_some() {
+            return said;
+        }
+        let Some(thief) = self
+            .units
+            .iter()
+            .position(|u| u.side == Side::Enemy && u.alive() && u.steals_commands)
+        else {
+            return said;
+        };
+        let party = self.side(Side::Party);
+        if let Some(&leader) = party.first()
+            && let Some(back) = self.taken.remove(&leader)
+            && self.units[leader].alive()
+        {
+            for cmd in back {
+                said.push(trf(
+                    "{name} remembers the {cmd} command!",
+                    &[("name", &self.units[leader].name), ("cmd", cmd.name())],
+                ));
+            }
+        }
+        let open: Vec<(usize, Vec<Cmd>)> = party
+            .into_iter()
+            .filter(|&i| self.units[i].alive())
+            .map(|i| {
+                let cmds = Cmd::ALL.into_iter().filter(|&c| self.may_take(i, c));
+                (i, cmds.collect::<Vec<Cmd>>())
+            })
+            .filter(|(_, cmds)| !cmds.is_empty())
+            .collect();
+        if open.is_empty() {
+            return said;
+        }
+        let (unit, cmds) = &open[self.rng.below(open.len() as u32) as usize];
+        let cmd = cmds[self.rng.below(cmds.len() as u32) as usize];
+        self.taken.entry(*unit).or_default().insert(cmd);
+        said.push(trf(
+            "{name} steals the {cmd} command!",
+            &[("name", &self.units[thief].name), ("cmd", cmd.name())],
+        ));
+        said
+    }
+
     fn roll(&mut self) {
         self.rolls.clear();
         for i in 0..self.units.len() {
@@ -690,6 +796,7 @@ impl Battle {
                 commands
                     .iter()
                     .find(|(i, _)| *i == actor)
+                    .filter(|(_, c)| Cmd::of(c).is_none_or(|k| self.allowed(actor, k)))
                     .map(|(_, c)| vec![c.clone()])
                     .unwrap_or_default()
             } else {
