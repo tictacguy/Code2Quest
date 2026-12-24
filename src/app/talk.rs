@@ -909,8 +909,9 @@ impl Talk {
         if !self.finished() {
             return Flow::Stay;
         }
-        if matches!(self.src, Src::Scene(_)) {
+        if let Src::Scene(id) = &self.src {
             app.scene_over(std::mem::take(&mut self.guarded));
+            app.battle_after_scene(id);
         }
         Flow::Close
     }
