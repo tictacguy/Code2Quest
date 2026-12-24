@@ -1,8 +1,8 @@
 # The first creatures of the mainland, met by a hero who fights alone: two in Thornwick's
 # fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
-# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the
-# others' own sprites are still to come: until then each borrows another creature's, with other
-# colours where it is a common one.
+# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the two
+# in the grotto have sprites of their own. The bosses' are still to come: until then each borrows
+# another creature's.
 
 # --- Thornwick's fields and the shore -------------------------------------------------------------
 
@@ -56,8 +56,7 @@ description = "A boar wrapped in brambles. It attacks by bouncing, thorns first.
 [[enemy]]
 id = "nessalt"
 name = "Nessalt"
-sprite = "inkling"
-recolor = [["b", "4"], ["B", "5"], ["P", "3"], ["L", "W"], ["Y", "5"], ["r", "3"]]
+sprite = "nessalt"
 level = 4
 hp = 30
 attack = 15
@@ -79,8 +78,7 @@ description = "A little heap of salt in the shape of a person, with no face."
 [[enemy]]
 id = "shellvoid"
 name = "Shellvoid"
-sprite = "mossback"
-recolor = [["g", "z"], ["G", "e"], ["h", "E"], ["H", "f"], ["L", "W"]]
+sprite = "shellvoid"
 level = 5
 hp = 32
 attack = 16
