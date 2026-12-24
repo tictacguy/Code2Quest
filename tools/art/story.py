@@ -345,18 +345,6 @@ def gull_frames(w=SW, h=40, seed=31, count=5, key='W', wing='4'):
 # the neglected attic, the floor where they sleep and the living room, on the rock in the sea.
 
 
-def rescale(g, ax, ay, s):
-    """A flat drawing scaled by `s` about (ax, ay), nearest pixel."""
-    h, w = len(g), len(g[0])
-    out = grid(w, h)
-    for y in range(h):
-        for x in range(w):
-            sx, sy = round(ax + (x - ax) / s), round(ay + (y - ay) / s)
-            if 0 <= sx < w and 0 <= sy < h:
-                out[y][x] = g[sy][sx]
-    return out
-
-
 def against_sun(g, warm_x, tones, rim='Oq', top=True, cold=None, depth=6):
     """Shade figures drawn in flat keys, one per part, lit by one warm light at column `warm_x`
     (the sun in front of them, or a candle beside them). `tones` maps each key to (inner, deep):
@@ -421,32 +409,384 @@ def folds(g, mask, lines, tones, warm_x, rim='Oq'):
                         g[y][sx] = light
 
 
-def seated_back(g, cx, seat, s, cloth, hair, skin, style='crop', lean=0):
-    """Someone sitting on the jetty's end, seen from behind, holding a rod out in front: hips,
-    back, shoulders, the elbows out at the sides, the head. `s` is the scale (1 for the father)."""
-    film.blob(g, cx, seat - 4 * s, 15 * s, 6 * s, cloth)                              # hips on the boards
-    film.trunk(g, (int(seat - 34 * s), int(cx - 13 * s + lean), int(cx + 13 * s + lean)),
-               (int(seat - 4 * s), int(cx - 15 * s), int(cx + 15 * s)), cloth)          # the back
-    film.blob(g, cx + lean, seat - 33 * s, 15 * s, 6 * s, cloth)                        # the shoulders
-    for side in (-1, 1):                                                              # elbows, the arms forward
-        film.capsule(g, (cx + lean + side * 13 * s, seat - 32 * s), (cx + side * 16 * s, seat - 18 * s),
-                     4.2 * s, 3.6 * s, cloth)
-    film.capsule(g, (cx + lean, seat - 38 * s), (cx + lean, seat - 35 * s), 4.2 * s, 4.6 * s, skin)   # the neck
-    hx, hy = cx + lean * 1.4, seat - 47 * s
-    film.blob(g, hx, hy, 9 * s, 10 * s, hair)
-    film.blob(g, hx - 9 * s, hy + 2 * s, 1.8 * s, 3 * s, skin)                        # ears
-    film.blob(g, hx + 9 * s, hy + 2 * s, 1.8 * s, 3 * s, skin)
-    if style == 'spiky':
-        for dx, dy in ((-7, -6), (-4, -10), (0, -11), (4, -10), (7, -6), (9, -1)):
-            film.poly(g, [(hx + (dx - 2) * s, hy - 4 * s), (hx + (dx + 1) * s, hy + (dy - 1) * s), (hx + (dx + 2) * s, hy - 3 * s)], hair[1])
-    return (hx, hy)
+def about(x, y, k=1.0, tip=0.0, face=1):
+    """Maps points drawn round (0, 0) to a spot: scaled by `k`, turned by `tip` (clockwise), and
+    mirrored when `face` is -1."""
+    c, s = math.cos(tip) * k, math.sin(tip) * k
+    return lambda dx, dy: (x + dx * face * c - dy * s, y + dx * face * s + dy * c)
+
+
+def draw_arm(p, a, wrist, m, k, bend, cloth, skin, r=(5, 4.4, 3.7, 3.5, 2.6), reach=(0, 1), bias=0.0, line=0.0, bare=False,
+             open_=True, over=False):
+    """An arm from the shoulder `a` to `wrist`, the elbow bent toward `bend`, for a body `m` at the
+    scale `k`: a sleeve to the wrist, or a short one with `bare`; then the hand, turned to `reach`,
+    open or closed on something, over or under the cuff."""
+    e = joint(a, wrist, m['arm'] * k, m['fore'] * k, bend)
+    n = math.hypot(*reach)
+    ux, uy = reach[0] / n * k, reach[1] / n * k
+    wx, wy = wrist
+    at = lambda f, s: (wx + ux * f - uy * s, wy + uy * f + ux * s)
+    r = [v * k for v in r]
+    def hand():
+        p.part(limb([(*at(-0.6, 0), 2 * k), (*at(2.2, 0), 2.5 * k), (*at(3.6, 0), 2 * k)]), skin, bias=bias, line=line)
+        for i in range(3):
+            tip = (5.8 - abs(i - 0.7) * 0.7, (i - 1) * 1.7) if open_ else (4.2, (i - 1) * 1.5)
+            p.part(limb([(*at(3, (i - 1) * 1.4), 1 * k), (*at(*tip), 0.8 * k)]), skin, cast=1, bias=bias)
+        p.part(limb([(*at(1, -1.8), 1 * k), (*at(3.4, -3 if open_ else -2), 0.8 * k)]), skin, cast=1, bias=bias)
+    if not over:
+        hand()
+    ex, ey = e
+    nx, ny = (wx - ex) / (m['fore'] * k), (wy - ey) / (m['fore'] * k)      # along the forearm
+    cuff = [((wx - nx * 1.6 * k - ny * r[4] * 1.3, wy - ny * 1.6 * k + nx * r[4] * 1.3),
+             (wx - nx * 1.6 * k + ny * r[4] * 1.3, wy - ny * 1.6 * k - nx * r[4] * 1.3), )]
+    if bare:
+        p.part(jointed(a, e, wrist, [v * 0.72 for v in r]), skin, bias=bias, line=line)
+        mid = (a[0] + (ex - a[0]) * 0.62, a[1] + (ey - a[1]) * 0.62)
+        p.part(limb([(*a, r[0]), (*mid, r[1] * 1.12)]), cloth, bias=bias, line=line)
+    else:
+        ax, ay = (ex - a[0]) / (m['arm'] * k), (ey - a[1]) / (m['arm'] * k)
+        ix, iy = nx - ax, ny - ay                                     # toward the inside of the elbow
+        q = math.hypot(ix, iy) or 1
+        ix, iy = ix / q * r[2], iy / q * r[2]
+        p.part(jointed(a, e, (wx - nx * 0.8 * k, wy - ny * 0.8 * k), r), cloth,
+               [([(ex + ix, ey + iy), (ex - ax * 2 * k - ix * 0.3, ey - ay * 2 * k - iy * 0.3)], 1 * k, -1.8 * k),
+                ([(ex + ix, ey + iy), (ex + nx * 2.6 * k - ix * 0.2, ey + ny * 2.6 * k - iy * 0.2)], 0.9 * k, -1.5 * k),
+                (list(cuff[0]), 0.7 * k, -1.2 * k)], bias=bias, line=line)
+    if over:
+        hand()
+    return e
+
+
+def draw_leg(p, a, ankle, m, k, bend, cloth, r=(7.2, 6.4, 5, 4.7, 3.4), bias=0.0, line=0.0):
+    """A trouser leg from the hip `a` to `ankle`, the knee bent toward `bend`."""
+    j = joint(a, ankle, m['thigh'] * k, m['shin'] * k, bend)
+    r = [v * k for v in r]
+    jx, jy = j
+    x, y = ankle
+    p.part(jointed(a, j, ankle, r), cloth,
+           [([(jx - r[2], jy - 1.5 * k), (jx, jy + 0.6 * k), (jx + r[2], jy - 1.5 * k)], 1 * k, -1.6 * k),
+            ([(jx - r[2] * 0.7, jy + 3 * k), (jx + r[2] * 0.6, jy + 3.4 * k)], 0.9 * k, -1.2 * k),
+            ([(x - r[4], y - 3.4 * k), (x, y - 2 * k), (x + r[4], y - 3 * k)], 0.9 * k, -1.4 * k),
+            ([(a[0] - 1.6 * k, a[1] + 6 * k), (jx - 1.4 * k, jy - 4 * k)], 1.3 * k, 1.2 * k)], bias=bias, line=line)
+    return j
+
+
+def boot_behind(p, x, y, k, out=0.0, ramp=None, bias=0.0):
+    """A boot seen from behind, its sole on row `y`, the toe turned `out` pixels to a side."""
+    p.part(shape([(x - 3.4 * k, y - 7.6 * k), (x + 3.4 * k, y - 7.6 * k), (x + 3.8 * k + max(0, out), y - 2.6 * k), (x + 4 * k + max(0, out), y),
+                  (x + 4 * k + max(0, out), y), (x - 4 * k + min(0, out), y), (x - 4 * k + min(0, out), y), (x - 3.8 * k + min(0, out), y - 2.6 * k)], 3 * k),
+           ramp or HERO_BOOT, [([(x - 4.4 * k, y - 1.8 * k), (x + 4.4 * k, y - 1.8 * k)], 0.7, -1.2)], bias=bias)
+
+
+def head_behind(p, x, y, k, skin, hair, turn=0, tip=0.0, wind=0.0, curls=False):
+    """A head from behind: the hair in locks from the crown, the nape; with `turn` -1 or 1 it looks a
+    little to that side, and a cheek and an ear are seen. `wind` pushes the ends of the hair."""
+    at = about(x, y, k, tip)
+    s = turn or 1
+    if turn:
+        p.part(shape([at(s * 2, -5), at(s * 7.6, -3.4), at(s * 8.6, -0.6), at(s * 10, 1.8), at(s * 8.8, 3), at(s * 9, 5), at(s * 7.4, 7.8), at(s * 3.6, 8.6), at(0, 7)], 5 * k), skin)
+    else:
+        for d in (-1, 1):
+            p.part(limb([(*at(d * 8.4, 0), 1.6 * k), (*at(d * 8, 2.6), 1.2 * k)]), skin)
+    w = wind
+    if curls:
+        pts = [(9 * math.cos(a) * (1 + 0.09 * math.sin(a * 7)), 9.6 * math.sin(a) * (1 + 0.09 * math.sin(a * 7 + 1)) - 0.6) for a in [i * math.pi / 14 for i in range(28)]]
+        if turn:
+            pts = [(px if px * s < 5.4 else s * 5.4, py) for px, py in pts]
+        r = random.Random(7)
+        locks = []
+        for _ in range(16):
+            cx, cy = r.uniform(-7, 7), r.uniform(-7, 7)
+            locks.append(([at(cx - 1.6, cy), at(cx, cy - 1.4), at(cx + 1.6, cy), at(cx, cy + 1.2)], 0.8 * k, -1.5 * k))
+    else:
+        pts = [(-8.6, -1), (-8.4, -5.6), (-5.6 + w, -8), (-4 + w, -10.4), (-1, -9.2), (2 + w, -10.8), (4.4, -8.8), (7.4 + w, -7.6), (7.8, -4.2),
+               (9.2 + w, -1.4), (8, 2.6), (7 + w * 0.6, 6), (4.6, 6), (3.4 + w * 0.6, 8.8), (1, 7), (-1.4 + w * 0.6, 9), (-3.2, 6.6), (-6 + w * 0.6, 6.8), (-8, 2.6)]
+        if turn:                                                      # the hair stops at the temple and behind the ear
+            pts = [(px if px * s < 4.6 or py < -4 else s * (5.4 if py < 0 else 3.4), py) for px, py in pts]
+        locks = [([at(0.6, -5.4), at(d * 0.6, -1), at(d + w * 0.4, 6)], 0.9 * k, -1.6 * k) for d in (-6.4, -3.6, -1, 1.8, 4.4)]
+        locks += [([at(0.6, -5.4), at(-5, -5), at(-8, -1)], 0.8 * k, -1.3 * k), ([at(0.6, -5.4), at(5, -5.4), at(7.6, -2)], 0.8 * k, -1.3 * k)]
+    p.part(shape([at(px, py) for px, py in pts], 6 * k), hair, locks)
+    if turn:
+        p.part(limb([(*at(s * 4.4, 0.6), 1.6 * k), (*at(s * 4.2, 3.2), 1.2 * k)]), skin, cast=1)
+
+
+def head_aside(p, x, y, k, skin, hair, face=1, tip=0.0, wind=0.0, eye='open'):
+    """The hero grown, in profile: `face` 1 looks right; `wind` lifts the hair behind."""
+    at = about(x, y, k, tip, face)
+    p.part(shape([at(1, -5.6), at(5, -4.4), at(6.6, -2), at(6, -0.4), at(8.2, 1.8), at(6.4, 2.8), at(6.6, 4), at(5.2, 6.2), at(2.4, 6.8), at(-1.4, 4.4), at(-3, 1), at(-2, -4)], 5 * k), skin)
+    w = wind
+    p.part(shape([at(6.4, -3.6), at(7.6, -5.4), at(5.6, -5.8), at(5.4 - w * 0.3, -8), at(2, -7.2), at(-0.4 - w * 0.6, -9.2), at(-2.4, -6.8), at(-5.6 - w, -7.4), at(-5.6, -4.4), at(-7.6 - w * 1.2, -3),
+                  at(-6, 0), at(-6.6 - w, 2.4), at(-4, 2.4), at(-3.4 - w * 0.4, 4.6), at(-1.6, 2.6), at(-1.2, 0.6), at(0.6, -0.4), at(1.4, -2.4), at(3.4, -4)], 4.5 * k), hair,
+           [([at(-1, -5), at(-4, -2), at(-5 - w * 0.5, 2)], 0.8 * k, -1.4 * k), ([at(0, -5), at(-1, -2), at(-2, 1)], 0.8 * k, -1.4 * k),
+            ([at(1, -6), at(4, -5.2), at(6, -4)], 0.8 * k, -1.3 * k), ([at(-1, -7), at(-4, -5.4), at(-6 - w, -4)], 0.8 * k, -1.2 * k)])
+    p.part(limb([(*at(-0.6, 0.8), 1.2 * k), (*at(-0.4, 2.6), 0.9 * k)]), skin, cast=1)
+    dark = {'open': 'K', 'shut': 'u'}[eye]
+    spots = [(4, 0, dark), (4.8, 0, dark), (3.6, -1.6, 'U'), (4.6, -1.8, 'U'), (5.6, 4, 'k')]
+    if eye == 'shut':
+        spots = [(3.4, 0.6, dark), (4.2, 0.9, dark), (5, 0.6, dark), (3.6, -1.6, 'U'), (4.6, -1.8, 'U'), (5.6, 4, 'k')]
+    for dx, dy, c in spots:
+        X, Y = at(dx, dy)
+        p.dab(round(X), round(Y), c)
+
+
+FATHER_COAT = 'KKuuUUzq'
+FATHER_HAIR = 'KKKKuuUq'
+FATHER_SKIN = 'uukkksq'
+CHILD_TOP_DAWN = 'mmbbbBBcq'
+CHILD_HAIR_DAWN = 'KKuuuUUnq'
+CHILD_SKIN_DAWN = 'uukkkssq'
+
+
+def fishing(light):
+    """Father and boy on the jetty's end, from behind: the father leans to the boy and has an arm
+    round his shoulders, the other hand on his rod; the boy sits up straight with his own, his
+    head turned up to him. Returns the figure and the two hands on the rods."""
+    p = Figure(light, fill=(0, -1, 0.35), ambient=0.12, soft=0.34)
+    seat = 153
+    # the father
+    rod = (146, 115)
+    k = 1.42
+    big = HERO_GROWN
+    draw_arm(p, (164, 119), (147, 121), big, k, -1, FATHER_COAT, FATHER_SKIN, reach=(-0.2, -1), open_=False)
+    p.part(shape([(173, 109), (184, 109), (192, 113), (197, 121), (195, 132), (194, 142), (196, 150), (194, seat), (194, seat), (163, seat), (163, seat), (161, 149), (163, 140), (160, 130),
+                  (158, 121), (164, 113)], 11), FATHER_COAT,
+           [([(178, 114), (177, 126), (178, 138)], 2, -2), ([(163, 121), (168, 130), (176, 134)], 1.7, -2.2), ([(193, 123), (188, 132), (180, 136)], 1.7, -2.4),
+            ([(163, 141), (172, 146), (184, 146), (194, 142)], 1.7, -2.8), ([(163, 146), (171, 150), (182, 150), (195, 147)], 1.4, -2), ([(167, 116), (171, 126)], 2, 2), ([(189, 117), (186, 126)], 2, 1.8)])
+    p.part(limb([(179, 111, 5.6), (180, 105, 5.2)]), FATHER_SKIN)
+    p.part(shape([(170, 111), (174, 107), (180, 108.6), (186, 107), (191, 111), (187, 115), (180, 116), (173, 115)], 4), FATHER_COAT, bias=0.1)       # the collar, turned up
+    # the boy
+    c, m = 0.9, HERO_CHILD
+    draw_arm(p, (224, 131), (238, 127), m, c, 1, CHILD_TOP_DAWN, CHILD_SKIN_DAWN, reach=(0.2, -1), open_=False)
+    p.part(shape([(213, 127), (221, 127), (227, 130), (229, 137), (228, 145), (229, seat), (229, seat), (206, seat), (206, seat), (207, 145), (206, 137), (208, 130)], 9), CHILD_TOP_DAWN,
+           [([(208, 138), (213, 143), (221, 143)], 1.3, -1.9), ([(228, 140), (223, 147), (214, 148)], 1.3, -2), ([(217.4, 130), (217, 138)], 1.5, -1.2)], line=0.2)
+    p.part(limb([(217, 128, 3.8), (216.6, 124, 3.6)]), CHILD_SKIN_DAWN)
+    p.part(limb([(212.6, 127.6, 1.1), (217, 129.2, 1.3), (221.4, 127.6, 1.1)]), CHILD_TOP_DAWN)
+    head_behind(p, 215.6, 116, 0.95, CHILD_SKIN_DAWN, CHILD_HAIR_DAWN, turn=-1, tip=0.16)
+    # the father's arm round him, the hand on his far shoulder
+    draw_arm(p, (191, 119), (217, 134), big, k, 1, FATHER_COAT, FATHER_SKIN, r=(5.4, 4.8, 4, 3.7, 2.7), reach=(1, -0.25), line=0.3, over=True)
+    head_behind(p, 182, 97, 1.02, FATHER_SKIN, FATHER_HAIR, turn=1, tip=0.16, curls=True)
+    for dx, dy in ((190, 102), (190, 103), (189, 104), (189, 105), (188, 105), (187, 106), (188, 104), (186, 106), (189, 103), (187, 105), (185, 106)):
+        p.dab(dx, dy, 'u' if (dx + dy) % 3 else 'U')                  # his beard
+    return p, rod, (239, 122)
+
+
+CHILD_SHORTS = 'uUUzzzXq'
+
+
+def kite_boy(light, x, sole, hand, f):
+    """The boy flying the kite, from behind: he leans back against its pull on wide-set feet, one
+    arm up the string, the other out for balance, his head back to follow it. `hand` is the fist
+    on the string, `f` the gust in his shirt and hair."""
+    k, m = 0.68, HERO_CHILD
+    p = Figure(light, fill=(-0.2, -0.8, 0.6), ambient=0.24, soft=0.3)
+    pull = (hand[0] - x - 16) * 0.35
+    hx, hy = x - 3 + pull * 0.4, sole - 28.6
+    nx, ny = x - 4 + pull, hy - m['torso'] * k
+    for side, foot in ((-1, x - 9.6), (1, x + 5.4)):                    # bare legs, bare feet dug into the sand
+        a, b = (hx + side * 3.2, hy), (foot, sole - 2.6)
+        j = joint(a, b, m['thigh'] * k * 1.06, m['shin'] * k * 1.06, -side)
+        p.part(limb([(b[0] - 0.4, sole - 2, 1.9), (b[0] + side * 1.4, sole - 1, 1.7), (b[0] + side * 3.2, sole - 0.6, 1.1)]), HERO_SKIN)
+        p.part(jointed(a, j, b, (4.4, 3.8, 2.7, 3, 1.7)), HERO_SKIN, [([(j[0] - 2, j[1]), (j[0] + 2, j[1])], 0.7, -0.9)])
+        mid = (a[0] + (j[0] - a[0]) * 0.78, a[1] + (j[1] - a[1]) * 0.78)
+        p.part(limb([(*a, 5.4), (*mid, 4.7)]), CHILD_SHORTS, [([(mid[0] - 4, mid[1] - 1), (mid[0], mid[1] - 3)], 0.8, -1.1)], line=0.2)
+    p.part(shape([(hx - 7.4, hy - 4), (hx + 7.4, hy - 4), (hx + 8, hy + 3), (hx + 4, hy + 5), (hx, hy + 6), (hx - 4, hy + 5), (hx - 8, hy + 3)], 5), CHILD_SHORTS, [([(hx, hy), (hx, hy + 7)], 0.8, -1.4)])
+    # the free arm, out behind for balance
+    draw_arm(p, (nx - 6, ny + 3.4), (nx - 17.4, ny + 12.6), m, k, -1, HERO_TOP, HERO_SKIN, r=(5, 4.8, 4.2, 4, 3), reach=(-0.8, 0.5), bare=True)
+    # the arm up the string
+    draw_arm(p, (nx + 6, ny + 3), (hand[0] - 1.6, hand[1] + 2.6), m, k * 1.04, 1, HERO_TOP, HERO_SKIN, r=(5, 4.8, 4.2, 4, 3), reach=(0.5, -0.9), bare=True, open_=False)
+    p.part(shape([(nx - 3, ny - 0.4), (nx + 3, ny - 0.4), (nx + 7.6, ny + 2), (nx + 8, ny + 7), (hx + 8, hy - 7), (hx + 8.4, hy - 1), (hx + 7, hy + 1), (hx, hy + 1.6), (hx - 7.4, hy + 1), (hx - 11 - f * 2, hy + 1.6 - f),
+                  (hx - 9.6 - f, hy - 5), (nx - 7.6, ny + 9), (nx - 7.8, ny + 3)], 6.5), HERO_TOP,
+           [([(nx + 6, ny + 5), (nx, ny + 9), (hx - 7, hy - 5)], 1.2, -2), ([(nx + 7, ny + 9), (hx, hy - 6), (hx - 9 - f, hy - 1)], 1.2, -2), ([(nx, ny + 2), (nx - 0.4, ny + 7)], 1.2, -1)], line=0.15)
+    p.part(limb([(nx, ny + 0.4, 3), (nx + 0.6, ny - 3, 2.8)]), HERO_SKIN)
+    head_behind(p, nx + 1.4, ny - 8.4, 0.74, HERO_SKIN, HERO_HAIR, turn=1, tip=-0.2, wind=-1.2 - f)
+    return p
+
+
+PYJAMA = '1l3xxwwW'
+QUILT_BLUE = 'KmmbbbBBl'
+QUILT_PLUM = 'KmppppPPv'
+PILLOW = '1223345'
+NIGHT_SKIN = 'ukkkssS'
+NIGHT_HAIR = 'KKuuuUn'
+
+
+def asleep(light, b):
+    """The hero asleep on his back: his face in profile on the pillow, one arm out of the quilt with
+    the hand on his chest, one knee up under it. `b` is how far his chest has risen."""
+    k, m = 2.0, HERO_GROWN
+    p = Figure(light, fill=(0.2, -0.9, 0.5), ambient=0.12, soft=0.3)
+    p.part(shape([(238, 146), (241, 138), (252, 132), (268, 133), (284, 128), (302, 125), (314, 130), (317, 142), (316, 156), (300, 163), (260, 163), (242, 160)], 12), PILLOW,
+           [([(262, 138), (270, 146), (276, 156)], 3, -3.6), ([(300, 129), (296, 140), (300, 152)], 2, -2.6), ([(310, 134), (306, 146)], 1.6, -2), ([(284, 131), (290, 142)], 2, -2)])
+    p.part(limb([(240, 142 - b, 8.6), (252, 142 - b * 0.6, 7), (262, 140, 6.2)]), NIGHT_SKIN)                            # the neck
+    p.part(shape([(222, 134 - b), (234, 130 - b), (246, 132 - b), (252, 137 - b), (253, 146), (250, 156), (238, 162), (220, 162)], 9), PYJAMA,
+           [([(250, 134 - b), (244, 142), (245, 154)], 1.3, -2.4), ([(238, 132 - b), (232, 142), (232, 152)], 1.6, -2)])          # his chest and shoulder
+    head_aside(p, 271, 136 - b * 0.3, 1.62, NIGHT_SKIN, NIGHT_HAIR, face=-1, tip=1.28, eye='shut')
+    # the quilt over him: the feet, the knee drawn up, the hips, the chest
+    top = [(54, 156), (66, 151), (84, 147), (96, 139), (103, 137), (111, 140), (124, 133), (138, 122), (147, 119.6), (155, 123), (166, 133), (178, 138), (192, 137), (206, 134 - b), (220, 131.4 - b), (231, 133 - b),
+           (235, 139 - b), (236, 148)]
+    q = shape(top + [(237, 163), (237, 163), (54, 163), (54, 163)], 15, 0.9)
+    p.part(q, QUILT_BLUE,
+           [([(147, 121), (142, 138), (128, 162)], 3, 3.4), ([(150, 124), (160, 142), (168, 162)], 3, 3), ([(144, 128), (148, 146), (148, 163)], 2.4, -4),
+            ([(136, 126), (122, 144), (106, 158)], 2.2, -3.4), ([(158, 128), (176, 146), (190, 160)], 2.4, -3.8), ([(104, 139), (100, 150), (90, 162)], 2.2, 2.6),
+            ([(196, 138), (200, 150), (196, 162)], 2.2, -3), ([(222, 134 - b), (214, 148), (212, 162)], 2.2, -2.8), ([(80, 150), (74, 156), (70, 162)], 1.8, -2.2)], cast=3)
+    for (x, y) in q:                                                  # patches that follow what lies under them
+        lift = 0
+        for (x0, y0), (x1, y1) in zip(top, top[1:]):
+            if x0 <= x <= x1 and x1 > x0:
+                lift = 163 - (y0 + (y1 - y0) * (x - x0) / (x1 - x0))
+        v = (163 - y) / max(8, lift)
+        u = x + (v - 0.5) * 5
+        if (int(u // 13) + int(v * 2.99)) % 2:
+            p.px[x, y][1] = QUILT_PLUM
+        if abs(u % 13) < 1 and y % 2 or abs(v * 2.99 % 1) < 0.05 and x % 2:
+            p.px[x, y][0] -= 0.16                                     # the stitches
+    fold = [(231, 132 - b), (236, 133 - b), (239, 139 - b), (240, 150), (240, 163), (240, 163), (231, 163), (231, 163), (232, 150), (230, 139 - b)]
+    p.part(shape(fold, 4), PILLOW, [([(236, 138 - b), (234, 150), (237, 160)], 1, -1.6)], cast=2)            # the sheet, turned down
+    # his near arm on the quilt, the hand on his chest
+    a, wrist = (243, 141 - b), (206, 139 - b)
+    draw_arm(p, a, wrist, m, k * 0.86, -1, PYJAMA, NIGHT_SKIN, r=(5.4, 4.8, 4, 3.8, 2.9), reach=(-1, 0.05), line=0.4)
+    return p
+
+
+HERO_TOP_DIM = 'KKKmmbbBq'
+HERO_LEGS_DIM = 'KKKKmmbQq'
+HERO_HAIR_DIM = 'KKKKuuUnq'
+HERO_SKIN_DIM = 'KuuukkksO'
+
+
+def in_the_doorway(light):
+    """The hero stopped on the threshold, from behind: one foot ahead of the other, the head down
+    toward the floor of the room, a hand up to his mouth, the other arm hanging."""
+    k, m = 1.09, HERO_GROWN
+    p = Figure(light, fill=(0.3, -0.7, 0.5), ambient=0.14, soft=0.24)
+    x, sole = 112, 160
+    hx, hy = x - 1, sole - 49.4
+    nx, ny = x + 3, hy - m['torso'] * k - 3
+    boot_behind(p, x + 7.6, sole - 3, k * 0.95, 3, HERO_LEGS_DIM.replace('Q', 'U').replace('b', 'u').replace('m', 'u'))
+    draw_leg(p, (hx + 4.6, hy + 1), (x + 7.6, sole - 9), m, k * 0.97, -1, HERO_LEGS_DIM, bias=-0.04)
+    boot_behind(p, x - 6.6, sole, k, -2, HERO_LEGS_DIM.replace('Q', 'U').replace('b', 'u').replace('m', 'u'))
+    draw_leg(p, (hx - 4.4, hy + 1), (x - 6.6, sole - 7), m, k, 1, HERO_LEGS_DIM, line=0.2)
+    draw_arm(p, (nx + 11, ny + 7), (nx + 12.6, ny - 2.4), m, k, 1, HERO_TOP_DIM, HERO_SKIN_DIM, reach=(-1, -0.7))                 # the hand at his mouth
+    p.part(shape([(nx - 5, ny - 1), (nx + 5, ny - 1), (nx + 12, ny + 2.4), (nx + 15, ny + 9), (nx + 12.4, ny + 19), (hx + 11, hy - 5), (hx + 11.6, hy + 3), (hx + 10, hy + 6), (hx - 10, hy + 6), (hx - 11.4, hy + 3),
+                  (hx - 11, hy - 6), (nx - 14, ny + 18), (nx - 15.4, ny + 9), (nx - 12, ny + 2.4)], 10), HERO_TOP_DIM,
+           [([(nx + 11, ny + 8), (nx + 4, ny + 15), (nx - 4, ny + 17)], 1.6, -2.4), ([(nx + 11, ny + 16), (nx + 3, ny + 23), (hx - 8, hy - 6)], 1.6, -2.4), ([(nx, ny + 3), (nx - 1, ny + 14)], 1.8, -1.2),
+            ([(hx + 10, hy - 4), (hx, hy), (hx - 10, hy - 2)], 1.5, -2)], line=0.12)
+    draw_arm(p, (nx - 12, ny + 7), (nx - 16, ny + 34), m, k, 1, HERO_TOP_DIM, HERO_SKIN_DIM, reach=(0.1, 1), line=0.3)          # the other, hanging
+    p.part(limb([(nx, ny + 1, 4.8), (nx + 2, ny - 4, 4)]), HERO_SKIN_DIM)
+    p.part(limb([(nx - 5, ny + 0.6, 2.2), (nx + 0.6, ny + 2, 2.6), (nx + 6, ny + 0.4, 2.2)]), HERO_TOP_DIM)
+    head_behind(p, nx + 4, ny - 9, 0.8, HERO_SKIN_DIM, HERO_HAIR_DIM, turn=1, tip=0.26)
+    return p
+
+
+WOOD_DIM = 'KKuuuUUnq'
+GRAN_SHAWL_DIM = 'KKppppPPvq'
+GRAN_DRESS_DIM = 'KKKKuuuUq'
+GRAN_HAIR_DIM = '112233345q'
+CHINA = '2xxxwwW'
+
+
+def wreck(light):
+    """What the hero sees, sober: the table on its side, a chair on its back, broken crockery; Gran
+    lying on her side with her back to us, an arm out in the light; past the chair, a man's
+    boots. No face."""
+    p = Figure(light, fill=(0.2, -0.9, 0.4), ambient=0.13, soft=0.3)
+    beam = lambda a, b, r, bias=0.0, line=0.15: p.part(limb([(*a, r), (*b, r)]), WOOD_DIM, bias=bias, line=line)
+    # the table on its side: the legs behind, then the top on edge, facing us
+    beam((198, 113), (226, 109), 1.9)
+    p.part(shape([(152, 110), (152, 110), (200, 107), (200, 107), (204, 109), (204, 109), (204, 151), (204, 151), (200, 153), (200, 153), (152, 157), (152, 157)], 2.4), WOOD_DIM,
+           [([(153, 121.4), (203, 118.6)], 0.7, -1.5), ([(153, 133), (203, 130.4)], 0.7, -1.5), ([(153, 145), (203, 142)], 0.7, -1.5), ([(199.6, 107), (199.6, 153)], 0.7, -1.1)], bias=-0.02)
+    beam((200, 119), (222, 117), 1.9, 0.05)
+    # the chair on its back by the wall: the back flat on the floor, the seat upright, the legs in the air
+    for dx, dy, dim in ((5, -6, -0.2), (0, 0, -0.06)):
+        beam((290 + dx, 143 + dy), (322 + dx, 144 + dy), 1.6, dim)     # a post of the back
+        beam((290 + dx, 142 + dy), (274 + dx, 141 + dy), 1.5, dim)     # a back leg
+        beam((290 + dx, 125 + dy), (273 + dx, 122 + dy), 1.5, dim)     # a front leg
+    for x in (304, 312, 320):
+        beam((x, 143.6), (x + 5, 138), 1.1, -0.12)
+    p.part(shape([(288, 123), (288, 123), (294, 116.6), (294, 116.6), (295.6, 138), (295.6, 138), (290, 145), (290, 145)], 1.6), WOOD_DIM, bias=-0.08, line=0.2)
+    # past it, a man's boots and shins; the rest of him is behind the jamb
+    for dx, dy, dim in ((4, -5, -0.24), (0, 0, -0.14)):
+        p.part(limb([(322 + dx, 157 + dy, 4.2), (338 + dx, 156 + dy, 5), (366, 155 + dy, 6)]), FATHER_COAT,
+               [([(334 + dx, 151 + dy), (337 + dx, 161 + dy)], 1.2, -1.8), ([(344 + dx, 151 + dy), (346 + dx, 161 + dy)], 1.2, -1.6)], bias=dim, line=0.3)
+        p.part(shape([(327 + dx, 152 + dy), (326 + dx, 161.4 + dy), (317 + dx, 162 + dy), (314.6 + dx, 159 + dy), (314 + dx, 149 + dy), (315 + dx, 146 + dy), (318.4 + dx, 146 + dy), (320 + dx, 151 + dy)], 3), WOOD_DIM,
+               [([(317.6 + dx, 147 + dy), (317.8 + dx, 161 + dy)], 0.7, -1.3)], bias=dim, line=0.3)
+    # Gran
+    p.part(limb([(207, 153, 5.4), (222, 152, 7.4), (236, 151, 9), (246, 152, 7)]), GRAN_DRESS_DIM,
+           [([(210, 148), (222, 150), (234, 146)], 1.4, -2), ([(212, 157), (226, 156), (240, 158)], 1.4, -2), ([(238, 143), (234, 152), (238, 160)], 1.6, -2.4)], bias=0.12)
+    p.part(limb([(262, 151, 3.6), (274, 156, 3.1), (283, 158, 2.5)]), GRAN_DRESS_DIM, [([(273, 152), (274, 160)], 0.9, -1.3)])       # her arm, out in the light
+    p.part(limb([(284, 158, 2.1), (287, 158.4, 2.3)]), HERO_SKIN)
+    for d in (-1.4, 0, 1.3):
+        p.part(limb([(288, 158.6 + d * 0.8, 0.9), (291.4 - abs(d) * 0.6, 159 + d, 0.7)]), HERO_SKIN, cast=0)
+    p.part(shape([(240, 145), (247, 139), (256, 137), (264, 140), (269, 146), (268, 154), (260, 160), (249, 163), (243, 161), (239, 160), (237, 156), (237, 151)], 8), GRAN_SHAWL_DIM,
+           [([(262, 141), (254, 149), (252, 160)], 1.5, -2.4), ([(256, 139), (247, 148), (244, 160)], 1.5, -2.4), ([(266, 146), (260, 153), (258, 160)], 1.4, -2), ([(249, 141), (243, 149)], 1.4, 1.6)], line=0.25)
+    p.part(limb([(267, 149, 3.4), (272, 149, 3.2)]), HERO_SKIN, bias=-0.3)
+    p.part(shape([(271, 147), (271, 141), (276, 137.6), (282, 138.6), (285.4, 143), (285, 149), (281, 153.4), (275, 153.6)], 6), GRAN_HAIR_DIM,
+           [([(272, 144), (278, 141), (283, 142)], 0.9, -1.4), ([(272, 148), (278, 146), (284, 146)], 0.9, -1.4), ([(273, 151.4), (279, 150), (284, 150)], 0.9, -1.3)], line=0.25)
+    p.part(limb([(284.6, 139, 3), (287, 137.6, 3.2)]), GRAN_HAIR_DIM, [([(284, 137), (287, 136), (289, 138)], 0.8, -1.1)], line=0.25)       # the bun
+    for x, y, a in ((134, 157, 0), (145, 158, 1), (176, 158, 2), (294, 157, 1), (306, 154, 0)):                                # crockery in pieces
+        p.part(shape([(x, y), (x, y), (x + 3 + a, y - 3), (x + 3 + a, y - 3), (x + 6 + a, y - 0.6), (x + 6 + a, y - 0.6), (x + 3, y + 1.6)], 2), CHINA)
+    return p
+
+
+def helmsman(light, gy, flap, sheet, tiller):
+    """The hero at the helm, in profile, sitting back against the pull of the sail: the near hand on
+    the `tiller` behind him, the far one hauling the `sheet`, the face to the sun, the hair and the
+    jumper blown back. `gy` is the gunwale."""
+    k, m = 1.4, HERO_GROWN
+    p = Figure(light, fill=(0.2, -0.9, 0.45), ambient=0.16, soft=0.36)
+    hx, hy = 118, gy + 1
+    nx, ny = hx - 5, hy - m['torso'] * k - 1
+    draw_arm(p, (nx + 5, ny + 7), sheet, m, k, 1, HERO_TOP, HERO_SKIN_DAWN, reach=(1, 0.1), bias=-0.1, open_=False)
+    p.part(limb([(hx + 2, hy - 1, 9), (hx + 14, hy - 5, 8), (hx + 25, hy - 6, 6.4), (hx + 28, hy + 4, 6)]), HERO_LEGS_DAWN,
+           [([(hx + 6, hy - 9), (hx + 18, hy - 7), (hx + 26, hy - 10)], 1.4, 1.4), ([(hx + 20, hy - 1), (hx + 26, hy - 4)], 1.3, -2)])          # a thigh, the knee up
+    p.part(shape([(nx - 2, ny - 1), (nx + 6, ny - 1), (nx + 11, ny + 5), (nx + 13, ny + 14), (hx + 11, hy - 8), (hx + 11, hy + 3), (hx - 10, hy + 3), (hx - 12 - flap * 0.6, hy - 5), (nx - 11 - flap, ny + 17),
+                  (nx - 10, ny + 8), (nx - 7, ny + 1)], 10), HERO_TOP,
+           [([(nx + 9, ny + 8), (nx + 2, ny + 15), (nx - 8 - flap, ny + 18)], 1.7, -2.6), ([(nx + 11, ny + 15), (hx + 2, hy - 10), (hx - 10, hy - 6)], 1.7, -2.8), ([(hx + 10, hy - 5), (hx, hy - 3), (hx - 10, hy)], 1.5, -2.2),
+            ([(nx + 4, ny + 3), (nx - 3, ny + 12)], 1.8, 1.8)])
+    p.part(limb([(nx + 2, ny + 1, 5.2), (nx + 5, ny - 5, 4.8)]), HERO_SKIN_DAWN)
+    p.part(limb([(nx - 3, ny + 1, 1.8), (nx + 2, ny + 2.6, 2.1), (nx + 8, ny + 1, 1.8)]), HERO_TOP)
+    draw_arm(p, (nx - 2.4, ny + 8), tiller, m, k, -1, HERO_TOP, HERO_SKIN_DAWN, r=(5.2, 4.6, 3.8, 3.5, 2.7), reach=(-1, 0.3), line=0.3, open_=False)
+    head_aside(p, nx + 6.4, ny - 12, 1.36, HERO_SKIN_DAWN, HERO_HAIR, tip=-0.08, wind=2 + flap)
+    return p
+
+
+HERO_TOP_DAY = 'mbbbBBBccq'
+HERO_LEGS_DAY = 'KmmbQQQVVq'
+BAG = 'KuuUUUnnq'
+
+
+def ashore(light, x, sole, f):
+    """The hero just off the boat, from behind: the feet wide on sand that will not keep still, a
+    knee giving, one arm out for balance and the other hand on the strap of the bag, the head
+    turned up the beach."""
+    k, m = 0.73, HERO_GROWN
+    p = Figure(light, fill=(-0.3, -0.8, 0.5), ambient=0.24, soft=0.3)
+    hx, hy = x - 0.4, sole - 32.4
+    nx, ny = x + 0.6, hy - m['torso'] * k
+    for side, foot, up in ((1, x + 7.4, 2.4), (-1, x - 5.8, 0)):
+        boot_behind(p, foot, sole - up, k, side * 1.6, bias=0.06)
+        draw_leg(p, (hx + side * 3, hy + 0.6), (foot, sole - up - 5), m, k * 0.98, -side, HERO_LEGS_DAY, r=(6.8, 6, 4.9, 4.8, 3.7), line=0.2)
+    p.part(shape([(hx - 7.4, hy - 4), (hx + 7.4, hy - 4), (hx + 7.6, hy + 3), (hx + 3, hy + 5), (hx, hy + 6.6), (hx - 3, hy + 5), (hx - 7.6, hy + 3)], 5), HERO_LEGS_DAY, [([(hx, hy), (hx, hy + 7)], 0.8, -1.5)])
+    draw_arm(p, (nx + 8, ny + 4.4), (nx + 24, ny + 12 - f), m, k, 1, HERO_TOP_DAY, HERO_SKIN, reach=(1, 0.15))                    # out for balance
+    p.part(shape([(nx - 3.4, ny - 0.6), (nx + 3.4, ny - 0.6), (nx + 8.6, ny + 1.6), (nx + 10, ny + 6), (nx + 8.4, ny + 12), (hx + 7.8, hy - 3), (hx + 8.2, hy + 2), (hx, hy + 3.4), (hx - 8.2, hy + 2), (hx - 7.8, hy - 3),
+                  (nx - 8.6, ny + 12), (nx - 10, ny + 6), (nx - 8.6, ny + 1.6)], 7), HERO_TOP_DAY,
+           [([(nx - 8, ny + 7), (nx - 2, ny + 11), (nx + 5, ny + 10)], 1.2, -1.9), ([(nx + 8, ny + 8), (nx + 2, ny + 14), (hx - 6, hy - 3)], 1.2, -1.9), ([(hx - 8, hy + 0.4), (hx, hy + 1.6), (hx + 8, hy + 0.4)], 0.6, -1.2)], line=0.15)
+    p.part(limb([(nx + 7, ny + 0.6, 1), (nx, ny + 9, 1), (hx - 7.4, hy - 1, 1)]), BAG, line=0.3)                                  # the strap
+    p.part(shape([(hx - 14.6, hy - 3), (hx - 5, hy - 2), (hx - 4.6, hy + 8), (hx - 6, hy + 9.4), (hx - 14, hy + 9), (hx - 15.4, hy + 7)], 3.6), BAG,
+           [([(hx - 15, hy + 2), (hx - 10, hy + 3.6), (hx - 5, hy + 2.6)], 0.7, -1.6)], line=0.35)                               # the bag on his hip
+    e = (nx - 14, ny + 13.4)                                          # the near elbow out, the hand gone up to the strap in front
+    p.part(limb([(nx - 8, ny + 4.6, 4), (*e, 3.1)]), HERO_TOP_DAY, [([(e[0] - 3, e[1] - 3), (e[0] + 2, e[1] - 2)], 0.8, -1.3)], line=0.25)
+    p.part(limb([(*e, 3), (nx - 9.4, ny + 9, 2.5)]), HERO_TOP_DAY, line=0.2)
+    p.part(limb([(nx, ny + 0.6, 3), (nx + 0.6, ny - 3, 2.8)]), HERO_SKIN)
+    head_behind(p, nx + 1.2, ny - 7.4, 0.62, HERO_SKIN, HERO_HAIR, turn=1, tip=-0.06, wind=0.6 + f)
+    return p
 
 
 def growing():
     """ST1, growing up: dawn at the end of the jetty, the father and the boy fishing side by
-    side, seen from behind against the sun coming up out of the sea. One light, the low sun in
-    front of them: they are dark shapes with a warm rim, the boards catch its sheen, the mist
-    lies on the water. No face is seen."""
+    side, seen from behind against the sun coming up out of the sea, his arm round the boy's
+    shoulders, each turned a little to the other. One light, the low sun in front of them: it
+    catches the folds, the boards take its sheen, the mist lies on the water."""
     hz = 104
     sun = (206, hz - 1)
     sky_g = scenery.sky(SW, hz + 2, [(10, 'b'), (32, 'l'), (22, '6'), (16, 'q'), (12, 'O'), (12, 'L')])
@@ -493,30 +833,18 @@ def growing():
             for x in range(px - 3, px + 3):
                 deck[y][x] = 'u' if x < px - 1 else 'U' if x < px + 2 else 'n'
         deck[end_y - 15][px - 2] = 'U'; deck[end_y - 15][px - 1] = 'n'
+    def low_sun(x, y):
+        dx, dy = sun[0] - x, sun[1] - 6 - y
+        d = math.hypot(dx, dy) or 1
+        return (dx / d * 0.95, dy / d * 0.95, 0.12), 0.95
     people_ = grid(SW, SH)
-    fh = seated_back(people_, 178, end_y + 2, 1.0, 'zzz', 'UUU', 'kkk', lean=-1)
-    film.blob(people_, 177, end_y - 34, 9, 3.2, 'XXX')                # his collar, turned up
-    bh = seated_back(people_, 216, end_y + 2, 0.7, 'bbb', 'nnn', 'sss', 'spiky', lean=1)
-    mask = [r[:] for r in people_]
-    people_ = against_sun(people_, sun[0], {'z': ('U', 'u'), 'X': ('z', 'U'), 'U': ('u', 'K'), 'k': ('k', 'u'),
-                                            'b': ('B', 'b'), 'n': ('U', 'u'), 's': ('k', 'U')})
-    folds(people_, mask, [('z', [(177, 121), (177, 134), (178, 147)]),                 # the jacket's back seam
-                          ('z', [(168, 123), (165, 131), (167, 141)]),                 # over the shoulder blades
-                          ('z', [(188, 123), (191, 132), (189, 142)]),
-                          ('z', [(165, 147), (171, 144), (178, 147), (184, 144), (191, 147)]),   # bunched at the waist
-                          ('z', [(161, 127), (159, 134)]), ('z', [(195, 127), (197, 134)]),     # the elbows bent
-                          ('U', [(171, 97), (169, 104)]), ('U', [(176, 95), (175, 104)]),       # his hair, combed by the wind
-                          ('U', [(181, 95), (183, 103)]), ('U', [(185, 98), (187, 105)]),
-                          ('b', [(216, 131), (216, 140), (217, 148)]),                 # the boy's shirt
-                          ('b', [(209, 133), (207, 141)]), ('b', [(223, 133), (225, 141)]),
-                          ('n', [(213, 111), (212, 117)]), ('n', [(219, 110), (221, 116)])],
-          {'z': ('K', 'U'), 'U': ('K', 'u'), 'b': ('K', 'B'), 'n': ('u', 'U')}, sun[0])
+    pair, rod_a, rod_b = fishing(low_sun)
+    pair.draw(people_)
     rods = []
     for f in range(4):                                                # the rods bob, the lines drift
         g = grid(SW, SH)
         bob = [0, 1, 2, 1][f]
-        for (hx, hy), tip, water in (((166, end_y - 22), (96, 58 + bob), (84, hz + 34)),
-                                     ((226, end_y - 16), (282, 84 - bob), (296, hz + 28))):
+        for (hx, hy), tip, water in ((rod_a, (96, 58 + bob), (84, hz + 34)), (rod_b, (282, 84 - bob), (296, hz + 28))):
             n = 60
             for i in range(n + 1):
                 t = i / n
@@ -939,47 +1267,6 @@ def seat(rows):
 TUG = [(0, 0), (1, -1), (2, -1), (1, 0)]                               # the hand, pulled by the kite string
 
 
-def boy_back(f, light=(0.7, -0.5), tug=(0, 0)):
-    """The boy from behind at medium size (about 60 rows), his right arm up holding a kite
-    string, his hair and shirt moving in the wind. Lit by a low sun on the right. Keys: hair
-    u U n, skin k s S, shirt b B c (the player's)."""
-    g = grid(48, 66)
-    cx, hy = 22, 14
-    skin, cloth, hair = ('S', 's', 'k'), ('c', 'B', 'b'), ('n', 'U', 'u')
-    shorts = ('X', 'z', 'U')
-    film.capsule(g, (cx - 4, hy + 36), (cx - 5, hy + 49), 3, 2.5, skin, light)   # legs
-    film.capsule(g, (cx + 4, hy + 36), (cx + 6, hy + 49), 3, 2.5, skin, light)
-    for fx_, d in ((cx - 5, -1), (cx + 6, 1)):                        # feet in the sand
-        film.blob(g, fx_ + d, hy + 50, 3, 1.6, skin, light)
-    film.trunk(g, (hy + 28, cx - 9, cx + 9), (hy + 38, cx - 10, cx + 10), shorts, light)
-    for y in range(hy + 33, hy + 39):                                 # the gap between the legs
-        put(g, cx, y, 'u')
-    film.capsule(g, (cx - 8, hy + 12), (cx - 11, hy + 24), 3, 2.5, cloth, light)  # the arm at his side
-    film.capsule(g, (cx - 11, hy + 24), (cx - 11, hy + 31), 2.2, 2, skin, light)
-    film.blob(g, cx - 11, hy + 32, 2.2, 2.2, skin, light)
-    film.trunk(g, (hy + 10, cx - 9, cx + 9), (hy + 30, cx - 9, cx + 9), cloth, light)
-    film.blob(g, cx, hy + 13, 10, 4, cloth, light, clip=lambda x, y: y < hy + 14)
-    for y in range(hy + 16, hy + 29, 4):                              # folds, and the shirt lifting
-        put(g, cx - 3 + (y // 4) % 3, y, 'b'); put(g, cx - 2 + (y // 4) % 3, y + 1, 'b')
-    for y in range(hy + 18, hy + 30):
-        put(g, cx + 9 + f + (1 if y > hy + 24 else 0), y, 'B')
-    ex, ey = cx + 13 + tug[0] / 2, hy + 3 + tug[1] / 2                # the arm up, the elbow following the hand halfway
-    hx, hy_ = cx + 16 + tug[0], hy - 7 + tug[1]
-    film.capsule(g, (cx + 8, hy + 12), (ex, ey), 3, 2.6, cloth, light)
-    film.capsule(g, (ex, ey), (hx, hy_), 2.4, 2.1, skin, light)
-    film.blob(g, hx, hy_ - 2, 2.4, 2.6, skin, light)
-    film.capsule(g, (cx, hy + 7), (cx, hy + 10), 2.6, 2.8, skin, light)          # neck
-    film.blob(g, cx - 7, hy + 1, 1.5, 2.5, skin, light)                # ears
-    film.blob(g, cx + 7, hy + 1, 1.5, 2.5, skin, light)
-    film.blob(g, cx, hy - 1, 7, 7.5, hair, light)                      # the back of his head
-    tips = [(-6, -6), (-3, -9), (0, -10), (3, -9), (6, -7), (8, -3)]
-    for i, (dx, dy) in enumerate(tips):                               # spikes, combed by the wind
-        film.poly(g, [(cx + dx - 2, hy - 4), (cx + dx + 2 + f, hy + dy - 1), (cx + dx + 2, hy - 3)], 'U' if dx < 2 else 'n')
-    for dx in (-5, -2, 1, 4):                                         # down the nape
-        film.poly(g, [(cx + dx - 1, hy + 4), (cx + dx + 1, hy + 8), (cx + dx + 2, hy + 4)], 'u' if dx < 0 else 'U')
-    return backlit(g)
-
-
 FAMILY = [('S', 's', 'k'), ('c', 'B', 'b'), ('n', 'U', 'u'), ('X', 'z', 'U')]
 
 
@@ -1072,6 +1359,27 @@ def tower_night(g, cx, top, base, seed=5):
     return (lx, ly), win
 
 
+TEXT_ROW = 156                                                        # from here down the words are read
+
+
+DUSK_CALM = {'L': 'P', 'O': 'P'}                                       # the sunrise on the water
+
+
+def calm(frames, y, tones):
+    """The water where the dialogue is read, without its lights: the keys of `tones` turn into the
+    sea's own colour, thinning out over the eight rows before TEXT_ROW. `y` is the layer's row."""
+    out = []
+    for name, g in frames:
+        g = [r[:] for r in g]
+        for j, r in enumerate(g):
+            deep = (y + j - TEXT_ROW + 8) / 8
+            for x, c in enumerate(r):
+                if c in tones and (deep >= 1 or bayer(x, j) < deep):
+                    r[x] = tones[c]
+        out.append((name, g))
+    return out
+
+
 def birth():
     """ST1, the birth: a night on Saltmere. The lighthouse, as on the title, stands large on its
     rock, its beam turning; one low window is warm, where the boy is being born. The moon on the
@@ -1103,6 +1411,7 @@ def birth():
                     g[y][x] = '.'
     cloud = scenery.cloud_bank(SW, 16, 47, top='3', mid='l', under='b', cover=0.6, scale=44)
     sea = scenery.sea_dashes(SW, SH - hz, 9, 'b', 'B', 'l', glint=(moon[0], 2, 30), glint_keys='54', far='l')
+    sea = calm(sea, hz, {'5': 'b', '4': 'b', 'l': 'B'})
     cx, base = 250, 112
     land = grid(SW, SH)
     items = [(250, 98, 66, 152), (188, 122, 40, 154), (310, 114, 44, 154), (350, 134, 24, 152), (150, 138, 20, 152)]
@@ -1154,6 +1463,7 @@ def birth():
                 if y < SH and speck(x // 2 + f * 3, y, 77) > 0.45 + k * 0.18:
                     g[y][x] = '4' if k == 0 and speck(x, f, 78) > 0.4 else '3'
         foam.append((f'f{f}', g))
+    foam = calm(foam, 0, {'4': 'l', '3': 'B'})
     beam, beam_front = beam_turn(lantern[0], lantern[1], SW, SH, (cx - 7, lantern[1] - 6, cx + 8, lantern[1] + 6))
     layers = [dict(sprite='story_birth_sky'),
               dict(sprite='story_birth_stars', frame_ms=700),
@@ -1230,7 +1540,7 @@ def beach():
             if land[y][x] == 'X' and speck(x // 2, y, 14) > 0.8 - (1 - abs(x - sun[0]) / 54) * 0.3:
                 land[y][x] = 'L' if speck(x, y, 15) > 0.5 else 'O'
     bx, by = 176, 100                                                 # the boy's sprite, top left
-    feet = by + 64
+    feet = by + 58                                                    # above the words
     for i in range(10):                                               # his footprints, from the bottom left
         t = i / 9
         fx_ = int(bx + 22 - 6 - (1 - t) * 150)
@@ -1286,12 +1596,9 @@ def beach():
             if bayer(x, y) < 0.6 - abs(y - feet) * 0.15 and land[y][x] in 'EefZ':
                 put(shadow, x, y, 'X' if land[y][x] == 'Z' else 'Z')
     boy = []
-    for f in range(4):                                                # in step with the kite: the string tugs, the arm follows
+    for f in range(4):                                                # in step with the kite: the string tugs, the body gives
         b = grid(SW, SH)
-        for y, row in enumerate(boy_back(f % 2, tug=TUG[f])):
-            for x, c in enumerate(row):
-                if c != '.':
-                    put(b, bx + x, by + y, c)
+        kite_boy(lambda x, y: ((0.86, -0.3, 0.41), 0.8), bx + 25, feet + 1, (bx + 38 + TUG[f][0], by + 5 + TUG[f][1]), f % 2).draw(b)
         boy.append((f'f{f}', b))
     kite = []
     for f in range(4):
@@ -1502,11 +1809,11 @@ def date():
 
 def bedroom():
     """ST8, the night. The boy's room high in the lighthouse, by moonlight: he sleeps on his
-    side under the patchwork quilt, his back to us, turned to the window. Far out on the sea to
+    back under the patchwork quilt, a knee drawn up, a hand on his chest. Far out on the sea to
     the east a green light rises from the water, swells and fades; its glow comes in over the
-    sill and crosses the quilt, and he sleeps on. His shoulder and his arm in pyjamas are out
-    of the quilt, which follows his body down to his feet and rises and falls with his
-    breathing. No face is seen."""
+    sill and crosses the quilt, and he sleeps on. His head on the pillow and his arm in
+    pyjamas are out of the quilt, which follows his body down to his feet and rises and falls
+    with his breathing."""
     wx0, wy0, wx1, wy1 = 196, 14, 316, 98                             # the window's glass
     lx, ly = (wx0 + wx1) // 2, 56                                     # where the moonlight comes in
     hz = 64                                                           # the horizon in the glass
@@ -1620,19 +1927,11 @@ def bedroom():
                     c = 'm'                                           # a line of moonlight on the top edges
                 frame_[y][x] = c
 
-    def top_of(x, b):
-        """The quilt's crest over him: one long body on its side, his back to us. Low at the
-        feet, over the calves and the knees drawn up a little, highest at the hip, a dip at the
-        waist, up again over the ribs (they rise as he breathes in) to where it is turned down
-        under his arm."""
-        pts = ((54, 154), (72, 148), (104, 143), (132, 139), (160, 131), (182, 126), (204, 133),
-               (222, 129 - b), (236, 132 - b), (246, 138))
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            if x0 <= x <= x1:
-                t = (1 - math.cos(math.pi * (x - x0) / (x1 - x0))) / 2
-                return int(round(y0 + (y1 - y0) * t))
-        return pts[-1][1]
     fe, hem = 162, 194                                                # the quilt's front edge, its hem
+    def moon(x, y):
+        dx, dy = lx - x, 84 - y
+        d = math.hypot(dx, dy * 1.4) or 1
+        return (dx / d * 0.75, -0.62, 0.42), max(0.3, 0.95 - d / 260)
     beds = []
     for b in (0, 1):                                                  # out and in: he breathes
         g = grid(SW, SH)
@@ -1648,19 +1947,6 @@ def bedroom():
         for y in range(148, fe + 1):                                  # the sheet under the pillow
             for x in range(240, 318):
                 g[y][x] = '4'
-        film.blob(g, 288, 136, 32, 14, '444')                         # the pillow, soft
-        film.blob(g, 248, 142 - b, 12, 7.5, 'www')                    # his shoulder and back, in pyjamas
-        film.capsule(g, (256, 136 - b), (259, 133), 2.8, 2.6, 'kkk')  # a strip of neck above the collar
-        film.capsule(g, (250, 137 - b), (257, 135 - b), 1.2, 1.2, 'WWW')   # the pyjama collar
-        for x in range(54, 246):                                      # the quilt, in squares, up under his arm
-            t = top_of(x, b)
-            for y in range(t, fe + 1):
-                u = (y - t) / max(1, fe - t)
-                g[y][x] = 'B' if (x // 13 + int(u * 3)) % 2 else 'P'
-        for x in range(226, 248):                                     # turned down there: the sheet's fold
-            t = top_of(x, b)
-            for y in range(t, t + 4):
-                g[y][x] = '4' if y < t + 3 else 'm'
         for y in range(fe + 1, hem - 2):                              # its side, hanging down
             for x in range(52, 318):
                 g[y][x] = 'b' if (x // 13 + (y - fe) // 11) % 2 else 'p'
@@ -1668,48 +1954,15 @@ def bedroom():
                     g[y][x] = 'm'                                     # the quilting stitches
         for x in range(52, 318):
             g[hem - 3][x] = 'u'; g[hem - 4][x] = 'u'
-        film.blob(g, 267, 127 + b, 10.5, 9.5, 'nnn')                 # the back of his head, a child's, on the pillow
-        for dx, dy, rx, ry in ((-6, -5, 5, 4), (1, -7, 6, 4), (6, -3, 4, 4)):
-            film.blob(g, 267 + dx, 127 + dy + b, rx, ry, 'nnn')       # his hair, rumpled
         mask = [r[:] for r in g]
         g = against_sun(g, lx, {'B': ('B', 'b'), 'P': ('P', 'p'), 'b': ('b', 'b'), 'p': ('p', 'p'),
                                 '4': ('3', '2'), 'n': ('u', 'u'), 'm': ('m', 'm'), 'U': ('U', 'u'), 'u': ('u', 'K'),
                                 'w': ('w', 'x'), 'k': ('s', 'k')},
                         rim='3l', depth=8)
-        arm = grid(SW, SH)                                            # his arm, bent, resting on the quilt by his chest
-        film.capsule(arm, (244, 140 - b), (230, 146 - b), 4.2, 3.6, 'www')
-        film.capsule(arm, (230, 146 - b), (242, 151 - b), 3.6, 3.2, 'www')
-        film.blob(arm, 245, 151 - b, 3.2, 2.6, 'kkk')                 # his hand, loose
-        amask = [r[:] for r in arm]
-        arm = against_sun(arm, lx, {'w': ('w', 'x'), 'k': ('s', 'k')}, rim='3l', depth=4)
-        for y in range(SH):
-            for x in range(SW):
-                if amask[y][x] == '.':
-                    continue
-                under = g[y][x]
-                edge = any(amask[y + dy][x + dx] == '.' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                g[y][x] = 'X' if edge and under in 'wxWsk' else arm[y][x]   # an edge where it lies on him
-                mask[y][x] = amask[y][x]
-        for y in range(110, 140):                                     # strands catching the moon
-            for x in range(255, 281):
-                if mask[y][x] == 'n' and g[y][x] == 'u' and speck(x, y // 2, 93) > 0.72 and (x - 265) > (y - 127 - b) * -0.5:
-                    g[y][x] = 'U'
-        for y in range(110, fe + 1):                                  # the moonlight fallen through the panes
-            for x in range(120, 318):
-                if mask[y][x] not in 'BP4nw':
-                    continue
-                d = math.hypot((x - 244) / 78, (y - 132) / 24)
-                pane = abs(x - 236 - (y - 120) * 0.6) < 2 or abs(y - 140) < 1
-                if d < 1 and not pane and bayer(x, y) < (1 - d) * 0.75:
-                    g[y][x] = {'b': 'B', 'B': 'l', 'p': 'P', 'P': 'l', '2': '3', '3': '4', 'u': 'U', 'U': 'n', 'K': 'b',
-                               'x': 'w', 'w': 'W'}.get(g[y][x], g[y][x])
-        creases = [('BP', [(96, top_of(96, b) + 3), (92, fe)]), ('BP', [(140, top_of(140, b) + 4), (136, fe)]),
-                   ('BP', [(182, top_of(182, b) + 5), (186, fe)]), ('BP', [(204, top_of(204, b) + 3), (200, fe)])]
-        creases += [('bp', [(x, fe + 2), (x + 2, hem - 5)]) for x in (82, 131, 177, 226, 281)]
-        creases += [('4', [(300, 126), (304, 140)]), ('4', [(310, 130), (312, 142)]),
-                    ('w', [(252, 135 - b), (258, 141 - b)])]
+        creases = [('bp', [(x, fe + 2), (x + 2, hem - 5)]) for x in (82, 131, 177, 226, 281)]
         folds(g, mask, creases, {'B': ('b', 'B'), 'P': ('p', 'P'), 'b': ('K', 'B'), 'p': ('K', 'P'),
                                  'n': ('K', 'U'), '4': ('2', '3'), 'w': ('x', 'W')}, lx, rim='3l')
+        asleep(moon, b).draw(g)
         beds.append((f'f{b}', g))
     for y in range(206, SH):                                          # the floor, boards in the dark
         for x in range(SW):
@@ -1786,7 +2039,7 @@ def morning():
     framed by the door posts, gouged; dawn comes in low through the cracked window across the
     room and lays a long patch of light on the boards. In it: the table on its side, a chair on
     its back, crockery in pieces, Gran on the floor seen from behind, her shawl, her hand out in
-    the light; beyond the chair, the hem of a dress. Nothing graphic, no face. Dust drifts in the
+    the light; beyond the chair, a man's boots. Nothing graphic, no face on the floor. Dust drifts in the
     light, the torn curtain stirs in the draught; he does not move."""
     sx, sy = 292, 88                                                  # the low sun, in the window
     wx0, wy0, wx1, wy1 = 262, 30, 322, 104                            # the window
@@ -1849,36 +2102,13 @@ def morning():
                 wall[y][x] = {'K': 'u', 'u': 'n', 'U': 'X'}.get(wall[y][x], wall[y][x])
                 if k > 0.6 and bayer(x, y) < (k - 0.6) and wall[y][x] == 'X':
                     wall[y][x] = 'Z'
-    things = grid(SW, SH)                                             # the wreck, in flat keys, shaded together
-    film.poly(things, [(160, 108), (204, 112), (204, 154), (160, 152)], 'U')     # the table on its side, its top to us
-    for y0_ in (116, 147):
-        film.capsule(things, (204, y0_), (232, y0_ - 3), 2.2, 2, 'UUU')        # its legs, out to the right
-    film.poly(things, [(280, 138), (310, 136), (314, 143), (284, 146)], 'U')     # a chair on its back
-    film.capsule(things, (283, 140), (279, 121), 1.6, 1.4, 'UUU')
-    film.capsule(things, (306, 138), (304, 122), 1.6, 1.4, 'UUU')
-    film.poly(things, [(310, 140), (334, 146), (334, 151), (311, 145)], 'U')
-    for dy in (0, 5):                                                             # his father's boots, beyond it
-        film.capsule(things, (318, 146 + dy), (338, 148 + dy), 2.8, 2.6, 'zzz')
-        film.poly(things, [(338, 144 + dy), (345, 145 + dy), (346, 151 + dy), (338, 151 + dy)], 'u')
-    film.capsule(things, (208, 150), (246, 146), 7, 8.5, 'uuu')                   # Gran on her side, her back to us
-    film.blob(things, 240, 141, 14, 7, 'PPP')                                     # the shawl over her shoulder
-    film.poly(things, [(226, 137), (254, 137), (248, 153), (230, 154)], 'P')
-    for k in range(9):                                                            # its fringe on the boards
-        x = 229 + k * 2.3
-        film.capsule(things, (x, 153), (x - 1, 157), 0.6, 0.6, 'PPP')
-    film.blob(things, 260, 139, 7, 6.5, '444')                                    # her grey head, the bun
-    film.blob(things, 265, 132, 3.8, 3.2, '444')
-    film.capsule(things, (248, 148), (270, 156), 2.6, 2.2, 'uuu')                 # her arm, out into the light
-    film.blob(things, 273, 157, 2.6, 2, 'kkk')
-    for x, y, a in ((150, 156, 0), (171, 159, 1), (186, 155, 2), (240, 160, 1), (262, 162, 0)):   # crockery in pieces
-        film.poly(things, [(x, y), (x + 4 + a, y - 2), (x + 3, y + 2)], 'x')
-    mask = [r[:] for r in things]
-    things = against_sun(things, sx, {'U': ('U', 'u'), 'z': ('z', 'u'), 'u': ('u', 'K'), 'P': ('P', 'p'),
-                                      '4': ('3', '2'), 'k': ('s', 'k'), 'x': ('w', 'x')}, rim='Oq', top=True, depth=6)
-    folds(things, mask, [('P', [(232, 139), (236, 150)]), ('P', [(242, 139), (244, 150)]),
-                         ('U', [(170, 112), (170, 152)]), ('U', [(182, 111), (182, 153)]), ('U', [(194, 112), (194, 153)]),
-                         ('u', [(222, 142), (224, 152)])],
-          {'P': ('p', 'v'), 'U': ('u', 'n'), 'u': ('K', 'U')}, sx)
+    def dawn(x, y):
+        dx, dy = sx - x, sy - y
+        d = math.hypot(dx, dy) or 1
+        return (dx / d * 0.93, dy / d * 0.93, 0.37), max(0.35, 1.0 - d / 330)
+    things = grid(SW, SH)
+    wreck(dawn).draw(things)
+    mask = things
     for y in range(SH):                                               # their shade on the boards, away from the sun
         for x in range(SW):
             if things[y][x] == '.' and wall[y][x] in 'uUnXZ' and y > fl:
@@ -1887,27 +2117,7 @@ def morning():
                         wall[y][x] = {'u': 'K', 'U': 'u', 'n': 'U', 'X': 'n', 'Z': 'X'}[wall[y][x]]
                         break
     hero = grid(SW, SH)                                               # the hero in the doorway, from behind
-    hx, hy = 112, 70
-    for side in (-1, 1):                                              # legs a little apart, boots
-        film.capsule(hero, (hx + side * 5, hy + 50), (hx + side * 7, hy + 85), 5.4, 3.8, 'mmm')
-        film.blob(hero, hx + side * 7.5, hy + 88, 5, 2.6, 'uuu')
-    film.trunk(hero, (hy + 15, hx - 14, hx + 14), (hy + 52, hx - 10, hx + 10), 'bbb')
-    film.blob(hero, hx, hy + 17, 15, 6, 'bbb')                        # round shoulders
-    for side in (-1, 1):                                              # his arms hang, a little off his sides
-        film.capsule(hero, (hx + side * 14, hy + 18), (hx + side * 17.5, hy + 33), 4.4, 3.7, 'bbb')
-        film.capsule(hero, (hx + side * 17.5, hy + 33), (hx + side * 18.5, hy + 46), 3.7, 3.1, 'bbb')
-        film.blob(hero, hx + side * 18.8, hy + 50.5, 3.1, 4.4, 'kkk')    # the hand, open, hanging
-        film.blob(hero, hx + side * 16.6, hy + 48.5, 1.5, 2.2, 'kkk')    # the thumb, toward the body
-    film.capsule(hero, (hx, hy + 7), (hx, hy + 13), 3.8, 4.2, 'kkk')
-    film.blob(hero, hx, hy, 9, 10, 'nnn')                             # the back of his head
-    for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (7, -4, 4, 4), (-8, -1, 3, 4)):
-        film.blob(hero, hx + dx, hy + dy, rx, ry, 'nnn')              # his hair in soft tufts
-    hmask = [r[:] for r in hero]
-    hero = against_sun(hero, sx, {'b': ('b', 'K'), 'm': ('m', 'K'), 'u': ('u', 'K'), 'k': ('k', 'u'), 'n': ('u', 'K')},
-                       rim='Oq', top=True, depth=3)
-    folds(hero, hmask, [('b', [(hx - 6, hy + 21), (hx - 7, hy + 49)]), ('b', [(hx + 5, hy + 23), (hx + 6, hy + 49)]),
-                        ('b', [(hx + 13, hy + 31), (hx + 16, hy + 34)]), ('m', [(hx - 5, hy + 58), (hx - 6, hy + 80)])],
-          {'b': ('K', 'B'), 'm': ('K', 'l')}, sx)
+    in_the_doorway(dawn).draw(hero)
     door = grid(SW, SH)                                               # the door posts round us, gouged
     grain = PNoise(SW, 6, 79)
     for y in range(SH):
@@ -2219,7 +2429,7 @@ def launch():
     g = grid(SW, SH, 'b')
     vgrad(g, 0, hz, 'pPvq6OL', dither=0.06)
     scenery.sun_glow(g, sun[0], sun[1] - 2, 12, keys='WLO6')
-    sea = sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L')
+    sea = calm(sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L'), hz, DUSK_CALM)
     glit = []
     for f in range(3):                                                # the sun's road on the water
         gl = grid(SW, SH - hz)
@@ -2348,7 +2558,7 @@ def launch():
     sprites = [('story_launch_sky', SW, SH, [('base', g)]),
                ('story_launch_clouds', SW, 60, [('base', cl)]),
                ('story_launch_sea', SW, SEA_H, sea),
-               ('story_launch_glitter', SW, SH - hz, glit),
+               ('story_launch_glitter', SW, SH - hz, calm(glit, hz, DUSK_CALM)),
                ('story_launch_land', SW, SH, [('base', land)]),
                ('story_launch_splash', SW, SH, splash),
                ('story_launch_hero', SW, SH, hero),
@@ -2358,7 +2568,8 @@ def launch():
 
 def depart():
     """ST11, the departure: the boat under a small sail on the open sea, heading east into the
-    sunrise; Saltmere small behind it, the lighthouse dark."""
+    sunrise; Saltmere small behind it, the lighthouse dark. The hero sits back at the helm, a hand on the
+    tiller and one on the sheet, his face to the sun."""
     hz = 104
     g, sea = sky_sea(hz, DAWN, seed=12)
     sun = (300, hz)
@@ -2398,29 +2609,10 @@ def depart():
         fill(b, 80, gy - 15, mx + 2, gy - 12, 'u')
         line(b, mx + 1, 14 + dy, 334, gy - 6, '1')
         film.rim(b, 1, 0, 'L', only='6')
-        h = grid(SW, SH)                                              # the hero at the tiller, toward the sun
-        hx = 120
-        film.trunk(h, (gy - 38, hx - 11, hx + 11), (gy + 2, hx - 13, hx + 11), 'BBB')
-        film.blob(h, hx, gy - 36, 13, 6, 'BBB')                       # round shoulders
-        film.capsule(h, (hx - 2, gy - 46), (hx, gy - 41), 3.5, 4, 'kkk')   # a short neck
-        film.blob(h, hx + 1, gy - 52, 10, 10.5, 'nnn')                # the back of his head, turned to the sun
-        for i in range(4):                                            # hair blown back
-            film.poly(h, [(hx - 4, gy - 61 + i * 5), (hx - 17 - i * 2 - flap, gy - 59 + i * 6), (hx - 5, gy - 56 + i * 5)], 'n')
-        film.capsule(h, (hx - 9, gy - 34), (hx - 18, gy - 22), 4.6, 4, 'BBB')   # arm back to the tiller
-        film.capsule(h, (hx - 18, gy - 22), (hx - 33, gy - 14), 4, 3.4, 'BBB')
-        film.blob(h, hx - 36, gy - 13, 3.6, 3.2, 'kkk')               # the hand on it
-        h = rescale(h, hx, gy, 0.85)                                 # as tall as the other frames' figures
-        Q = lambda x, y: (int(hx + (x - hx) * 0.85), int(gy + (y - gy) * 0.85))
-        mask = [r[:] for r in h]
-        h = against_sun(h, 300, {'B': ('B', 'b'), 'k': ('s', 'k'), 'n': ('U', 'u')}, rim='Oq', top=True, depth=4)
-        folds(h, mask, [('B', [Q(hx + 2, gy - 30), Q(hx - 1, gy - 4)]), ('B', [Q(hx - 14, gy - 26), Q(hx - 20, gy - 20)])],
-              {'B': ('b', 'B')}, 300)
-        tx, ty = Q(hx - 36, gy - 12)
-        line(h, 36, gy - 2, tx, ty, 'u'); line(h, 36, gy - 1, tx, ty + 1, 'U')   # the tiller
-        for y, r in enumerate(h):
-            for x, c in enumerate(r):
-                if c != '.':
-                    b[y][x] = c
+        fist = (90, gy - 11)                                          # the hand on the tiller, and the one on the sheet
+        line(b, 146, gy - 24, 172, gy - 13, 'u'); line(b, 146, gy - 24, 134, gy, '4')
+        line(b, 36, gy - 2, fist[0], fist[1] + 1, 'u'); line(b, 36, gy - 1, fist[0], fist[1] + 2, 'U')
+        helmsman(lambda x, y: ((0.93, -0.12, 0.34), 0.78), gy, flap, (142, gy - 25), fist).draw(b)
         big_boat(b, 40, gy - 2, 300, mast=False)
         for x in range(44, 336):                                      # the hull's reflection on the water
             col = [y for y in range(SH) if b[y][x] != '.']
@@ -2445,8 +2637,8 @@ def depart():
     sprites = [('story_depart_sky', SW, SH, [('base', g)]),
                ('story_depart_sun', SW, SH, [('base', disc)]),
                ('story_depart_clouds', SW, 60, [('base', cl)]),
-               ('story_depart_sea', SW, SEA_H, sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L')),
-               ('story_depart_glitter', SW, SH - hz, glit),
+               ('story_depart_sea', SW, SEA_H, calm(sea_frames(SW, SEA_H, 3, 5, 'b', 'P', 'O', 'L'), hz, DUSK_CALM)),
+               ('story_depart_glitter', SW, SH - hz, calm(glit, hz, DUSK_CALM)),
                ('story_depart_far', SW, SH, [('base', far)]),
                ('story_depart_boat', SW, SH, ride),
                ('story_gulls', SW, 40, gull_frames())]
@@ -2460,8 +2652,9 @@ def arrival():
     """ST12, the arrival on the Coast, early in the morning after a night at sea. The Coast is
     the subject: a shore he has never seen, dunes and grass inland, an old wreck down the beach.
     The sun is low over the sea on the left, a haze on the water, shadows long on the sand. He
-    has walked up from his boat, pulled up with the sand heaped against it; one hand on the
-    strap of his grandfather's bag, a step on, his head turned to the wreck."""
+    has walked up from his boat, pulled up with the sand heaped against it; his
+    grandfather's bag on his hip, his feet wide and an arm out, the ground still rocking under
+    him, his head turned to the wreck."""
     hz, sun = 84, (46, 76)
     g = grid(SW, SH, 'a')
     vgrad(g, 0, hz, MORNING, dither=0.06)
@@ -2598,8 +2791,8 @@ def arrival():
         stamp(land, x, y, ['.mm.', 'mWWm', '.m4m'])
         for k in range(6):
             shadow(x + 4 + k, y + 2)
-    cx, feet = 172, 194                                               # where he stands
-    prints = [(112 + i * 6.2, 163 + i * 3.3 + (2 if i % 2 else -1)) for i in range(9)]
+    cx, feet = 164, 159                                               # where he stands
+    prints = [(108 + i * 5.6, 150 + i * 1 + (2 if i % 2 else -1)) for i in range(9)]
     for px, py in prints:                                             # his steps from the boat
         px, py = int(px), int(py)
         stamp(land, px - 1, py - 1, ['.ff..', 'zzXf.', '.zXXf', '..ff.'])   # a hollow: its wall toward the sun in shade
@@ -2628,46 +2821,8 @@ def arrival():
     hero = []
     for f in range(2):
         h = grid(SW, SH)
-        sc = 0.66
-        hy = feet - 90 * sc
-        P = lambda dx, dy: (cx + dx * sc, hy + dy * sc)
-        R = lambda a, b: (a * sc, b * sc)
-        film.capsule(h, P(5, 50), P(8, 64), *R(5.6, 4.4), 'bbb')       # the leg ahead, stepping away from us
-        film.capsule(h, P(8, 64), P(8, 76), *R(4.4, 3.6), 'bbb')
-        film.blob(h, *P(8.5, 78.5), *R(4.4, 2.2), 'uuu')
-        film.capsule(h, P(-5, 50), P(-8, 70), *R(5.6, 4.4), 'bbb')     # the leg behind, the knee bent, the heel up
-        film.capsule(h, P(-8, 70), P(-5, 86), *R(4.4, 3.6), 'bbb')
-        film.blob(h, *P(-5, 88.5), *R(4.6, 3.2), 'uuu')
-        film.trunk(h, (int(P(0, 15)[1]), int(P(-13, 0)[0]), int(P(15, 0)[0])),
-                   (int(P(0, 53)[1]), int(P(-10, 0)[0]), int(P(10, 0)[0])), 'BBB')
-        film.blob(h, *P(1, 17), *R(15, 6), 'BBB')                     # round shoulders
-        film.capsule(h, P(14, 18), P(18, 33), *R(4.4, 3.7), 'BBB')    # the right arm, swinging a little
-        film.capsule(h, P(18, 33), P(17, 46), *R(3.7, 3.1), 'BBB')
-        film.blob(h, *P(16.5, 50), *R(3, 4.2), 'kkk')
-        film.capsule(h, P(-13, 18), P(-19, 31), *R(4.4, 3.7), 'BBB')  # the left arm bent, the hand on the strap
-        film.capsule(h, P(-19, 31), P(-13, 40), *R(3.7, 3.2), 'BBB')
-        film.blob(h, *P(-12, 41), *R(3.4, 3.4), 'kkk')
-        film.capsule(h, P(0, 8), P(1, 13), *R(3.6, 4), 'kkk')          # a short neck
-        film.blob(h, *P(5.5, 1), *R(4, 6.5), 'kkk')                   # his cheek, the head turned to the wreck
-        film.blob(h, *P(1.5, 0), *R(9.5, 10), 'nnn')                  # the back of his head
-        film.blob(h, *P(-8, 2), *R(2, 3.2), 'kkk')                    # the ear we see
-        for dx, dy, rx, ry in ((-5, -6, 5, 4), (2, -8, 6, 4), (8, -4, 4, 4)):
-            film.blob(h, *P(dx + 1.5 + f, dy), *R(rx, ry), 'nnn')       # his hair, moved by the wind off the sea
-        film.poly(h, [P(-23, 44), P(-11, 44), P(-10, 58), P(-22, 58)], 'U')   # the bag on his hip
-        mask = [r_[:] for r_ in h]
-        h = against_sun(h, sun[0], {'B': ('B', 'b'), 'b': ('b', 'm'), 'k': ('s', 'k'), 'u': ('u', 'K'),
-                                    'n': ('U', 'u'), 'U': ('n', 'U')}, rim='Lq', top=True, depth=4)
-        folds(h, mask, [('B', [P(-6, 22), P(-2, 40)]), ('B', [P(6, 24), P(9, 46)]), ('B', [P(-17, 30), P(-14, 34)]),
-                        ('b', [P(-6, 66), P(-8, 72)]), ('b', [P(6, 62), P(8, 66)])],
-                  {'B': ('b', 'B'), 'b': ('m', 'b')}, sun[0], rim='Lq')
-        for k in range(40):                                           # the strap, right shoulder to left hip
-            x, y = P(11 - k * 0.6, 15 + k * 0.72)
-            if mask[int(y)][int(x)] not in '.k':
-                put(h, int(x), int(y), 'u'); put(h, int(x) - 1, int(y), 'U' if k % 3 else 'n')
-        fill(h, *[int(v) for v in P(-22, 44)], *[int(v) for v in P(-10, 48)], 'u')   # its flap, the buckle
-        put(h, int(P(-16, 47)[0]), int(P(-16, 47)[1]), 'L')
-        fill(h, *[int(v) for v in P(-9, 89)], *[int(v) for v in P(-1, 92)], 'n')    # the sole of the lifted boot
-        hero.append((f'f{f}', film.ink(h, 'K')))
+        ashore(lambda x, y: ((-0.88, -0.32, 0.35), 0.78), cx, feet, f).draw(h)
+        hero.append((f'f{f}', h))
     surf = []
     for f in range(4):                                                # waves along the beach
         sg = grid(SW, SH)
