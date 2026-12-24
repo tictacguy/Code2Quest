@@ -66,7 +66,7 @@ pub fn settle(app: &mut App) {
 /// `settle`, and with `read` everything said along the way is returned.
 pub fn settle_reading(app: &mut App, read: bool) -> String {
     let mut seen = String::new();
-    for _ in 0..3000 {
+    for i in 0..3000 {
         let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
         match top(app) {
             "explore" if !walking && !app.closing() => return seen,
@@ -74,6 +74,13 @@ pub fn settle_reading(app: &mut App, read: bool) -> String {
             "talk" if read => {
                 seen.push_str(&demo::said(app));
                 seen.push('\n');
+                app.press(Act::Confirm);
+            }
+            // A thief may have run off with Attack: now and then, the last command, Defend.
+            "battle" if i % 8 == 7 => {
+                for _ in 0..3 {
+                    app.press(Act::Down);
+                }
                 app.press(Act::Confirm);
             }
             // Dialogue moves on, and a random encounter is fought with the first command.
