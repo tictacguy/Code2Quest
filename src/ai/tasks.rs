@@ -85,9 +85,10 @@ fn active_quest(g: &GameState, content: &Content) -> Option<String> {
     g.quests
         .iter()
         .filter(|(_, q)| q.phase == Some(crate::content::script::QuestPhase::Active))
-        .max_by_key(|(_, q)| q.started)
-        .and_then(|(id, _)| content.quests.get(id))
-        .map(|q| q.title.clone())
+        .filter_map(|(id, q)| Some((q.started, content.quests.get(id)?)))
+        .filter(|(_, d)| !d.untold)
+        .max_by_key(|(started, _)| *started)
+        .map(|(_, d)| d.title.clone())
 }
 
 /// Task A: one more line of small talk after what the NPC just said.
@@ -178,10 +179,17 @@ pub fn consolidate(content: &Content, npc: &str, memories: &[(u64, String)]) -> 
 }
 
 /// Task D: a short tale of an important deed for the chronicle.
-pub fn narrate(g: &GameState, deed: &str, place: &str) -> Prompt {
+pub fn narrate(g: &GameState, content: &Content, deed: &str, place: &str) -> Prompt {
+    let companions: Vec<String> = g
+        .active_members()
+        .iter()
+        .skip(1)
+        .filter(|c| content.companions.get(&c.id).is_none_or(|d| !d.untold))
+        .map(|c| c.name.clone())
+        .collect();
     let data = json!({
         "hero": g.hero().name,
-        "companions": g.active_members().iter().skip(1).map(|c| c.name.clone()).collect::<Vec<_>>(),
+        "companions": companions,
         "deed": deed,
         "place": place,
         "season": g.time.season(),

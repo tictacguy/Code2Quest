@@ -107,7 +107,7 @@ breaks = "barrel"
 [[chests]]
 id = "coast_rocks"
 at = [12, 10]
-gold = 20
+item = "herb"
 hidden = true
 
 [[chests]]

@@ -247,6 +247,21 @@ fn a_hidden_chest_once_emptied_is_a_shelf_again() {
 }
 
 #[test]
+fn a_shelf_hides_nothing_until_its_condition_holds() {
+    let mut app = app();
+    let want = shelf_line(&app);
+    face_shelf(&mut app, 2);
+    app.press(Act::Confirm);
+    let text = screen_text(&mut app);
+    assert!(text.contains(&want), "only what the shelf says: {text}");
+    assert!(!text.contains("tucked away"), "{text}");
+    close_talk(&mut app);
+    let g = &app.session.as_ref().unwrap().g;
+    assert!(!g.chests.contains("hal_bookshelf"), "nothing opened");
+    assert_eq!(g.count("tidewright_page_5"), 0, "no page");
+}
+
+#[test]
 fn check_refuses_texts_for_tiles_that_are_not_there() {
     let cases = [
         (

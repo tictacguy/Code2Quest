@@ -675,7 +675,7 @@ say = [["Una statua maestosa domina la piazza. Ha il volto nascosto da un cappuc
 say = [["La pietra è antica, eppure non ha neanche una crepa. Non c'è scritto chi sia, né chi l'abbia scolpita."]]
 
 [[scene]]
-id = "well"
+id = "town_well"
 
 [scene.nodes.low]
 say = [["L'acqua è molto in basso. Si sente gocciolare."]]

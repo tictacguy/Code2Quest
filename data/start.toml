@@ -3,12 +3,13 @@
 map = "lighthouse_upstairs"
 pos = [2, 4]
 scene = "intro"
-gold = 40
+# No coins: the hero learns what money is from the shopkeeper in Thornwick.
+gold = 0
 items = ["herb", "herb", "herb"]
-# Day 1 of Bloom, 05:00 (dawn): the second season of the calendar, so this is day 29 counted from
-# the start.
-minute = 40620
-# The clock stands still until Gran sends the hero to bed, and the party wears plain clothes
+# Day 1 of Bloom, 08:00: the second season of the calendar, so this is day 29 counted from the
+# start.
+minute = 40800
+# The clock stands still until the boat leaves the island, and the party wears plain clothes
 # until Grandpa's wardrobe is opened. The opening sets both flags and the story clears them,
 # so a save from before the island (0.1.2), which has neither, keeps its clock and clothes.
 clock = "!flag:clock_still"

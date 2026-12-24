@@ -8,6 +8,7 @@
 //! game finds. A patch that hangs on a flag (`flag:X` in its `when`) opens its cells in a second
 //! walk with that flag set: a thing reached only then is fine, as long as something in the data
 //! sets the flag (a scene, a dialogue, a reward, a battle, a lever, a trigger, a secret found).
+//! A thing with conditions of its own is tried with the flags it asks for set as well.
 //! A flag nothing sets is reported. Patches on an hour stay as at the start, and what an hour
 //! changes later is listed below, each with its reason.
 //!
@@ -425,7 +426,26 @@ fn out_of_reach(c: &Content, excused: &Excused) -> Vec<Found> {
             let walks: Vec<_> = starts.iter().map(|&at| reach(c, &fx, at)).collect();
             for t in cut_off.keys() {
                 let (how, when) = &targets[*t];
-                if gx.check_all(when, c)
+                // A thing that needs other flags of the story too (a door broken open one
+                // night, shut to the party until the morning) is tried with those as well.
+                let more: Vec<String> = when
+                    .iter()
+                    .filter_map(|w| w.strip_prefix("flag:"))
+                    .filter(|f| *f != flag && set.contains(*f))
+                    .map(str::to_string)
+                    .collect();
+                if !more.is_empty() {
+                    let mut gt = gx.clone();
+                    gt.flags.extend(more);
+                    let ft = Field::enter(id, &gt, c);
+                    if gt.check_all(when, c)
+                        && starts
+                            .iter()
+                            .all(|&at| within_reach(c, &ft, &reach(c, &ft, at), t.at, *how))
+                    {
+                        opened.entry(t).or_default().push(flag.clone());
+                    }
+                } else if gx.check_all(when, c)
                     && walks
                         .iter()
                         .all(|seen| within_reach(c, &fx, seen, t.at, *how))

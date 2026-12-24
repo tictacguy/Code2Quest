@@ -8,9 +8,10 @@
 map = "vale"
 apart = 40
 town_apart = 20
-# Nobody has come to Thornwick for two years and a half: they travel once chapter 1 is over.
-when = ["flag:thornwick_done"]
 ground = ["grass", "field", "sand", "forest_floor", "hill"]
+# Nobody has come down the roads for two and a half years: no tent goes up until Thornwick's
+# chapter is over.
+when = ["flag:thornwick_done"]
 
 [[merchant]]
 id = "saffa"

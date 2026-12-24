@@ -62,3 +62,13 @@ name = "La pianura a est"
 [[zones]]
 id = "drownway"
 name = "La Drownway"
+
+[[warps]]
+
+[[warps]]
+
+[[warps]]
+blocked = "L'ingresso è allagato. Di qui non si passa."
+
+[[warps]]
+blocked = "L'ingresso è franato. Di qui non si passa."

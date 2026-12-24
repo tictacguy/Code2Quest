@@ -6,7 +6,7 @@ use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
-use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
+use code2quest::game::{Character, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -40,6 +40,13 @@ fn all_actions(c: &Content) -> Vec<String> {
     }
     out
 }
+
+/// Flags that conditions read but nothing sets yet, each with the reason: content that is
+/// parked until the story it belongs to is in the game. When something sets one, it comes off.
+const PARKED_CONTENT: &[(&str, &str)] = &[(
+    "archive_reopened",
+    "nothing reopens the Sunken Archive yet: its entrance stays flooded",
+)];
 
 /// Every condition string in the content.
 fn all_conditions(c: &Content) -> Vec<String> {
@@ -1087,9 +1094,8 @@ fn everything_thornwicks_people_say_has_a_condition() {
     }
 }
 
-/// Flags the story reads before the part of the chapter that sets them is in the game, and
-/// quests set aside with their people, each with the reason. A row goes when its flag gets set.
-const PARKED_CONTENT: &[(&str, &str)] = &[(
+/// Quests set aside with their people, each with the reason.
+const PARKED_QUESTS: &[(&str, &str)] = &[(
     "fallen_crate",
     "a quest of the old villagers: its crate is no longer in the Vale and the chapel has no way in",
 )];
@@ -1183,7 +1189,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
                     .any(|m| m.def.npcs.iter().any(|p| p.npc == id)),
                 _ => false,
             };
-            if !ok && !parked(&q.id) {
+            if !ok && !PARKED_QUESTS.iter().any(|(x, _)| *x == q.id) {
                 problems.push(format!("quest {}: objective {} can't happen", q.id, o.done));
             }
         }
@@ -1201,13 +1207,26 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     for text in all_conditions(&c) {
         flags_in(&parse_cond(&text).unwrap(), &mut read);
     }
-    for f in read {
-        if !settable.contains(&f)
-            && !parked(&f)
+    for f in &read {
+        if !settable.contains(f)
+            && !parked(f)
             && !f.starts_with("secret:")
             && !f.starts_with("trigger:")
         {
             problems.push(format!("flag {f} is checked but never set"));
+        }
+    }
+    // A parked flag comes off the list as soon as something sets it, or nothing reads it.
+    for (f, why) in PARKED_CONTENT {
+        if settable.contains(*f) {
+            problems.push(format!(
+                "flag {f} is set now: take it off PARKED_CONTENT ({why})"
+            ));
+        }
+        if !read.iter().any(|r| r == f) {
+            problems.push(format!(
+                "flag {f} is read by nothing: take it off PARKED_CONTENT"
+            ));
         }
     }
     for p in c.companions.keys() {
@@ -1962,13 +1981,165 @@ fn quests_with_several_endings_close_once() {
 }
 
 #[test]
-fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
+fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
-    // calendar opens in Bloom, not Thaw.
+    // calendar opens in Bloom, not Thaw. The anniversary starts at eight in the morning.
     let t = GameTime(content().start.minute as u64);
     assert_eq!(t.season(), "Bloom");
     assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
-    assert_eq!(t.phase(), DayPhase::Dawn);
+    assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
+}
+
+/// A new game has no coins until the hero meets money in Thornwick: none to start with, none
+/// in the chests of the island, its lighthouse, the boathouse or the beach of the landing, and
+/// nobody on the island hands any over.
+#[test]
+fn there_are_no_coins_until_the_mainland() {
+    let c = content();
+    assert_eq!(c.start.gold, 0, "a new game starts with no coins");
+    for map in [
+        "saltmere",
+        "lighthouse",
+        "lighthouse_upstairs",
+        "lighthouse_parents",
+        "lighthouse_gran",
+        "lighthouse_attic",
+        "boathouse",
+        "coast",
+    ] {
+        for chest in &c.map(map).def.chests {
+            assert_eq!(chest.gold, 0, "{map}: {} has coins", chest.id);
+        }
+    }
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    for file in [
+        "scenes/prologue.toml",
+        "scenes/island.toml",
+        "npcs/saltmere.toml",
+    ] {
+        let text = std::fs::read_to_string(data.join(file)).unwrap();
+        assert!(!text.contains("\"gold:"), "{file} hands over coins");
+    }
+}
+
+/// Before the hero comes down to the kitchen the morning after (`saw_family`), nothing on the
+/// island shows or says that the family is dead. The picture of that morning belongs to the
+/// discovery alone, the three lie on the floor only from then on, and what they "say" lying
+/// there is never reached while they are up and about.
+#[test]
+fn nothing_tells_of_the_family_before_the_kitchen() {
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    let files = |dir: &str| -> Vec<toml::Table> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(data.join(dir)).unwrap() {
+            let p = e.unwrap().path();
+            if p.extension().is_some_and(|x| x == "toml") {
+                out.push(toml::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap());
+            }
+        }
+        out
+    };
+    let list = |t: &toml::Table, key: &str| -> Vec<toml::Table> {
+        t.get(key)
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_table().cloned()).collect())
+            .unwrap_or_default()
+    };
+    let when = |t: &toml::Table| -> Vec<String> {
+        t.get("when")
+            .and_then(|v| v.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let has = |w: &[String], c: &str| w.iter().any(|x| x == c);
+
+    // The morning's picture: only in the discovery.
+    let mut pictured = BTreeSet::new();
+    for (dir, key) in [("scenes", "scene"), ("npcs", "npc")] {
+        for f in files(dir) {
+            for item in list(&f, key) {
+                let id = item["id"].as_str().unwrap().to_string();
+                let nodes = item.get("nodes").and_then(|n| n.as_table());
+                for node in nodes.into_iter().flat_map(|t| t.values()) {
+                    if node.get("frame").and_then(|v| v.as_str()) == Some("st9_morning") {
+                        pictured.insert(id.clone());
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(pictured, BTreeSet::from(["discovery".to_string()]));
+    // The discovery itself plays only the morning after, and only once the hero is downstairs.
+    let mut discovery = 0;
+    for f in files("maps") {
+        for t in list(&f, "triggers") {
+            if t.get("scene").and_then(|v| v.as_str()) == Some("discovery") {
+                let w = when(&t);
+                assert!(
+                    has(&w, "flag:massacre") && has(&w, "!flag:saw_family"),
+                    "{w:?}"
+                );
+                discovery += 1;
+            }
+        }
+    }
+    assert_eq!(discovery, 1, "one way into the discovery");
+
+    // The three on the maps: up and about until bedtime, lying on the floor only once seen.
+    let family = ["gran", "mother", "father"];
+    let mut lying = BTreeSet::new();
+    for f in files("maps") {
+        for n in list(&f, "npcs") {
+            let npc = n.get("npc").and_then(|v| v.as_str()).unwrap_or("");
+            if !family.contains(&npc) {
+                continue;
+            }
+            let w = when(&n);
+            if n.get("pose").and_then(|v| v.as_str()) == Some("fallen") {
+                assert!(has(&w, "flag:saw_family"), "{npc} lies there unseen: {w:?}");
+                lying.insert(npc.to_string());
+            } else {
+                assert!(
+                    has(&w, "!flag:bedtime") || has(&w, "!flag:massacre"),
+                    "{npc} up and about the morning after: {w:?}"
+                );
+            }
+        }
+    }
+    assert_eq!(lying.len(), 3, "{lying:?}");
+
+    // What they "say" lying there is never what they say while up: every way to those nodes
+    // needs the morning after, which the standing three never see.
+    let morning = ["flag:massacre", "flag:farewell"];
+    for f in files("npcs") {
+        for npc in list(&f, "npc") {
+            let id = npc["id"].as_str().unwrap();
+            if !family.contains(&id) {
+                continue;
+            }
+            let own = format!("flag:{id}_fallen");
+            for entry in npc
+                .get("talk")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
+                let e = entry.as_table().unwrap();
+                let node = e["node"].as_str().unwrap();
+                if ["fallen", "fallen_again", "covered"].contains(&node) {
+                    let w = when(e);
+                    assert!(
+                        w.iter().any(|c| morning.contains(&c.as_str()) || *c == own),
+                        "{id}.{node}: {w:?}"
+                    );
+                }
+            }
+        }
+    }
 }
 
 /// A sensible party for a zone of the open Vale: who has joined by then, at that level, with

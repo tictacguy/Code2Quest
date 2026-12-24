@@ -24,7 +24,7 @@ fn sprite(name: &str, w: usize, h: usize, frames: &[(&str, char)]) -> String {
 
 fn tile(id: &str, layer: &str, walk: bool) -> String {
     format!(
-        "\n[[tile]]\nid = \"{id}\"\nsprite = \"{id}\"\nwalk = {walk}\nglyph = \"?\"\ncolor = \"summer-leaf\"\nlayer = \"{layer}\"\n"
+        "\n[[tile]]\nid = \"{id}\"\nsprite = \"{id}\"\nwalk = {walk}\nglyph = \"?\"\ncolor = \"leaf\"\nlayer = \"{layer}\"\n"
     )
 }
 

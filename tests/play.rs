@@ -60,11 +60,22 @@ fn ticks(app: &mut App, n: u32) {
 
 /// Read through whatever is being said until the map has the player again.
 fn settle(app: &mut App) {
+    settle_reading(app, false);
+}
+
+/// `settle`, and with `read` everything said along the way is returned.
+fn settle_reading(app: &mut App, read: bool) -> String {
+    let mut seen = String::new();
     for _ in 0..3000 {
         let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
         match top(app) {
-            "explore" if !walking && !app.closing() => return,
+            "explore" if !walking && !app.closing() => return seen,
             "explore" => {}
+            "talk" if read => {
+                seen.push_str(&demo::said(app));
+                seen.push('\n');
+                app.press(Act::Confirm);
+            }
             // Dialogue moves on, and a random encounter is fought with the first command.
             "talk" | "card" | "prompt" | "battle" => app.press(Act::Confirm),
             // The opening asks for the hero inside its frames: every default, and the name
@@ -266,6 +277,12 @@ fn enter(app: &mut App, to: &str) {
 
 /// Walk beside a tile, face it and press Confirm, then read through what it says.
 fn use_at(app: &mut App, t: (i32, i32)) {
+    face_and_use(app, t);
+    settle(app);
+}
+
+/// Walk up to a tile, face it and press confirm, leaving whatever starts there running.
+fn face_and_use(app: &mut App, t: (i32, i32)) {
     let beside = [
         (t.0, t.1 + 1),
         (t.0, t.1 - 1),
@@ -282,7 +299,6 @@ fn use_at(app: &mut App, t: (i32, i32)) {
     ticks(app, 2);
     app.press(Act::Confirm);
     ticks(app, 2);
-    settle(app);
 }
 
 /// Walk to a tile on the edge of the map and step off it.
@@ -333,12 +349,17 @@ fn clock_runs(app: &mut App) -> bool {
     minute(app) > before
 }
 
+fn gold(app: &App) -> u32 {
+    app.session.as_ref().unwrap().g.gold
+}
+
 fn flag(app: &App, f: &str) -> bool {
     app.session.as_ref().unwrap().g.flags.contains(f)
 }
 
 /// The day on Saltmere, from anywhere on the island to the boat: the visits, Gran sending the
-/// hero to bed, the night, and Grandpa's room, which holds the hero until the wardrobe.
+/// hero to bed, the night, the kitchen the morning after, and Grandpa's room, which holds the
+/// hero until the wardrobe.
 fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "mother");
@@ -368,15 +389,60 @@ fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "gran");
     assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
-    assert!(clock_runs(app), "the clock runs from bedtime");
+    // A new game's clock stands still all day; a save from before the island runs its own
+    // until the night.
+    if flag(app, "clock_still") {
+        let t = code2quest::game::GameTime(minute(app));
+        assert_eq!(
+            (t.hour(), t.minute()),
+            (20, 0),
+            "evening as Gran says the day is done"
+        );
+        assert!(!clock_runs(app), "on the island the clock stays still");
+    } else {
+        assert!(
+            clock_runs(app),
+            "a save's clock keeps running into the evening"
+        );
+    }
+    the_night_and_the_morning_after(app);
+}
 
+/// From the evening to the boat: the night in the hero's bed, the kitchen, Grandpa's room and
+/// his clothes. Ends in Gran's room, in front of Grandpa's door, with the boat in mind.
+fn the_night_and_the_morning_after(app: &mut App) {
     enter(app, "lighthouse_upstairs");
     use_at(app, (3, 5));
     assert!(flag(app, "massacre"));
+    // Nothing from the day's news reaches the island overnight.
+    let s = app.session.as_ref().unwrap();
+    assert!(
+        !s.log.iter().any(|l| l.starts_with("News:")),
+        "no news the morning after: {:?}",
+        s.log
+    );
+    let t = code2quest::game::GameTime(minute(app));
+    assert_eq!((t.hour(), t.minute()), (6, 0), "six in the morning");
+    assert!(!clock_runs(app), "the morning after, the clock stays still");
+
+    // Down to the kitchen first: the frame of the morning, and the hero is back where the
+    // stairs come down.
+    enter(app, "lighthouse");
+    assert!(!flag(app, "saw_family"), "nothing seen from the stairs");
+    app.press(Act::Down);
+    ticks(app, 8);
+    settle(app);
+    assert!(flag(app, "saw_family"), "the kitchen");
+    let s = app.session.as_ref().unwrap();
+    assert_eq!((s.g.map.as_str(), s.g.x, s.g.y), ("lighthouse", 5, 3));
+
+    // Then up to Grandpa's door.
+    enter(app, "lighthouse_upstairs");
     enter(app, "lighthouse_parents");
     enter(app, "lighthouse_gran");
     assert!(walk_to(app, &[(5, 3)]));
     settle(app);
+    assert!(flag(app, "door_seen"), "the broken door");
     enter(app, "lighthouse_attic");
     walk_to(app, &[(7, 3)]);
     settle(app);
@@ -391,8 +457,617 @@ fn the_island_day(app: &mut App) {
     assert!(!plain(app), "Grandpa's clothes");
 }
 
-/// Every chest on the island, the hidden ones in the lighthouse's furniture too, opens from
-/// where the party can stand and gives what the map says.
+/// The striped shell on the beach goes to Grandpa's grave if the hero takes it: on the first
+/// visit it is left after the usual words, on a later one it takes the visit's place and the
+/// visit is not counted, and a hero who never picks it up just visits.
+#[test]
+fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
+    const SHELL: (i32, i32) = (34, 21);
+    const GRAVE: (i32, i32) = (15, 24);
+    for (case, steps) in [
+        ("first visit", &[SHELL, GRAVE][..]),
+        ("a later visit", &[GRAVE, SHELL, GRAVE][..]),
+        ("never", &[GRAVE, GRAVE, GRAVE][..]),
+    ] {
+        let dir = TempDir::new("striped");
+        let mut app = new_game(&dir);
+        enter(&mut app, "lighthouse");
+        leave_by(&mut app, (4, 6), Act::Down);
+        assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere", "{case}");
+        for &at in steps {
+            use_at(&mut app, at);
+        }
+        assert!(flag(&app, "visited_grave"), "{case}: the grave is visited");
+        let carried = steps.contains(&SHELL);
+        assert_eq!(flag(&app, "striped_found"), carried, "{case}: picked up");
+        assert_eq!(
+            flag(&app, "striped_left"),
+            carried,
+            "{case}: left at the grave"
+        );
+        assert_eq!(
+            flag(&app, "seen_grave_2"),
+            case == "never",
+            "{case}: the shell's visit is not counted"
+        );
+        if carried {
+            // The shell is gone from the beach: nothing more to pick up there.
+            use_at(&mut app, SHELL);
+            assert!(flag(&app, "striped_left"), "{case}");
+        }
+    }
+}
+
+/// Out of the lighthouse and onto the boat, from Gran's room with the boat in mind: the three
+/// are covered on the way out, and the boat leaves for the Coast.
+fn to_the_landing(app: &mut App) {
+    enter(app, "lighthouse_parents");
+    enter(app, "lighthouse_upstairs");
+    enter(app, "lighthouse");
+    leave_by(app, (4, 6), Act::Down);
+    assert!(flag(app, "farewell"), "the three covered on the way out");
+    enter(app, "boathouse");
+    face_and_use(app, (5, 3));
+    let said = settle_reading(app, true);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        s.g.map,
+        "coast",
+        "at {:?}, flags {:?}",
+        (s.g.x, s.g.y),
+        s.g.flags
+    );
+    assert!(flag(app, "left_saltmere") && flag(app, "woke_in_vale"));
+    // The landing on the Coast plays after the warp, to its last screen.
+    assert!(said.contains("smoke"), "the arrival on the beach: {said}");
+}
+
+/// The day goes in any order: Mum, Dad and the grave, or the grave, Dad and Mum, and Gran
+/// last. Either way the story plays through to the landing.
+#[test]
+fn the_island_is_played_in_either_order_to_the_landing() {
+    for order in [["mother", "father", "grave"], ["grave", "father", "mother"]] {
+        let dir = TempDir::new("order");
+        let mut app = new_game(&dir);
+        for visit in order {
+            match visit {
+                "mother" => {
+                    enter(&mut app, "lighthouse");
+                    talk_to(&mut app, "mother");
+                    leave_by(&mut app, (4, 6), Act::Down);
+                }
+                "father" => {
+                    if app.session.as_ref().unwrap().g.map != "saltmere" {
+                        enter(&mut app, "lighthouse");
+                        leave_by(&mut app, (4, 6), Act::Down);
+                    }
+                    talk_to(&mut app, "father");
+                }
+                _ => {
+                    if app.session.as_ref().unwrap().g.map != "saltmere" {
+                        enter(&mut app, "lighthouse");
+                        leave_by(&mut app, (4, 6), Act::Down);
+                    }
+                    use_at(&mut app, (15, 24));
+                }
+            }
+            assert!(!flag(&app, "bedtime"), "{order:?}: not before Gran");
+            assert_eq!(gold(&app), 0, "{order:?}: no coins on the island");
+        }
+        enter(&mut app, "lighthouse");
+        talk_to(&mut app, "gran");
+        assert!(
+            flag(&app, "bedtime"),
+            "{order:?}: Gran sends the hero to bed"
+        );
+        the_night_and_the_morning_after(&mut app);
+        assert_eq!(gold(&app), 0, "{order:?}: no coins the morning after");
+        to_the_landing(&mut app);
+        assert_eq!(gold(&app), 0, "{order:?}: still no coins on the beach");
+    }
+}
+
+/// The evening ends in black: the family is still in the kitchen when the screen starts to
+/// darken, and is gone, with the hero sent to bed, only once it is dark.
+#[test]
+fn the_family_is_still_there_when_the_evening_goes_black() {
+    let dir = TempDir::new("evening");
+    let mut app = new_game(&dir);
+    let s = app.session.as_mut().unwrap();
+    for f in ["talked_mother", "talked_father", "visited_grave"] {
+        s.g.flags.insert(f.into());
+    }
+    enter(&mut app, "lighthouse");
+    let family = |app: &App| {
+        let npcs = &app.session.as_ref().unwrap().field.npcs;
+        ["gran", "mother"].map(|id| npcs.iter().any(|n| n.npc == id))
+    };
+    talk_to_open(&mut app, "gran");
+    // Gran's last line, then every frame from its end to the hero being sent to bed.
+    let last_line = |app: &App| demo::text(&demo::render(app, 120, 40)).contains("garden");
+    let (mut said, mut since) = (false, 0);
+    for n in 0..3000 {
+        if flag(&app, "bedtime") {
+            break;
+        }
+        assert_eq!(
+            family(&app),
+            [true, true],
+            "frame {n}: gone before the black"
+        );
+        let on = last_line(&app);
+        said |= on;
+        since = if said && !on { since + 1 } else { 0 };
+        if n % 4 == 0 {
+            app.press(Act::Confirm);
+        }
+        app.tick();
+    }
+    assert!(said, "Gran's last line");
+    assert!(flag(&app, "bedtime"), "Gran sends the hero to bed");
+    assert!(since >= 10, "only {since} frames from the last line to bed");
+    settle(&mut app);
+    assert_eq!(
+        family(&app),
+        [false, false],
+        "the kitchen is empty after the black"
+    );
+}
+
+/// The morning after holds the hero to its order: Grandpa's door stays shut until the hero
+/// has been down to the kitchen, and the way out of the lighthouse sends him back until he
+/// has a reason to go.
+#[test]
+fn the_morning_after_keeps_its_order() {
+    let dir = TempDir::new("morning");
+    let mut app = new_game(&dir);
+    let s = app.session.as_mut().unwrap();
+    for f in [
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+        "bedtime",
+    ] {
+        s.g.flags.insert(f.into());
+    }
+    // The new game starts in the hero's room, beside the bed.
+    use_at(&mut app, (3, 5));
+    assert!(flag(&app, "massacre"));
+
+    // Up first: the smashed door, and no way through it yet.
+    enter(&mut app, "lighthouse_parents");
+    enter(&mut app, "lighthouse_gran");
+    assert!(walk_to(&mut app, &[(6, 2)]));
+    settle(&mut app);
+    assert!(flag(&app, "door_seen"), "the door is seen on the way in");
+    app.press(Act::Left);
+    ticks(&mut app, 8);
+    settle(&mut app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        s.g.map, "lighthouse_gran",
+        "not into Grandpa's room before the kitchen"
+    );
+    assert!(!flag(&app, "saw_family"));
+
+    // Down to the kitchen, then the way out sends the hero back onto the mat.
+    enter(&mut app, "lighthouse_parents");
+    enter(&mut app, "lighthouse_upstairs");
+    enter(&mut app, "lighthouse");
+    assert!(walk_to(&mut app, &[(5, 4)]));
+    settle(&mut app);
+    assert!(flag(&app, "saw_family"));
+    assert!(walk_to(&mut app, &[(4, 5)]));
+    app.press(Act::Down);
+    ticks(&mut app, 8);
+    settle(&mut app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        (s.g.map.as_str(), s.g.x, s.g.y),
+        ("lighthouse", 4, 5),
+        "not out of the lighthouse without Grandpa's clothes"
+    );
+}
+
+/// The island's maps in a row, from the beach to Grandpa's room: each one leads to the next.
+const ISLAND: [&str; 6] = [
+    "saltmere",
+    "lighthouse",
+    "lighthouse_upstairs",
+    "lighthouse_parents",
+    "lighthouse_gran",
+    "lighthouse_attic",
+];
+
+/// Walk along the island's maps to `to`.
+fn go(app: &mut App, to: &str) {
+    let want = ISLAND.iter().position(|m| *m == to).unwrap();
+    for _ in 0..12 {
+        let here = app.session.as_ref().unwrap().g.map.clone();
+        let at = ISLAND.iter().position(|m| *m == here).unwrap();
+        if at == want {
+            return;
+        }
+        if here == "lighthouse" && want == 0 {
+            leave_by(app, (4, 6), Act::Down);
+        } else if want > at {
+            enter(app, ISLAND[at + 1]);
+        } else {
+            enter(app, ISLAND[at - 1]);
+        }
+    }
+    panic!("lost on the way to {to}");
+}
+
+/// Whatever is left of the island, from wherever the party is: the day's visits, the night,
+/// the kitchen, Grandpa's room and the boat to the Coast.
+fn finish_the_island(app: &mut App) {
+    // Grandpa's room holds the hero until the wardrobe is opened.
+    if app.session.as_ref().unwrap().g.map == "lighthouse_attic" && !flag(app, "grandpa_clothes") {
+        use_at(app, (3, 2));
+    }
+    if !flag(app, "bedtime") {
+        if !flag(app, "talked_mother") {
+            go(app, "lighthouse");
+            talk_to(app, "mother");
+        }
+        go(app, "saltmere");
+        if !flag(app, "talked_father") {
+            talk_to(app, "father");
+        }
+        if !flag(app, "visited_grave") {
+            use_at(app, (15, 24));
+        }
+        go(app, "lighthouse");
+        talk_to(app, "gran");
+        assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
+    }
+    if !flag(app, "massacre") {
+        go(app, "lighthouse_upstairs");
+        use_at(app, (3, 5));
+    }
+    if !flag(app, "saw_family") && !flag(app, "take_boat") {
+        go(app, "lighthouse");
+        assert!(walk_to(app, &[(5, 4)]));
+        settle(app);
+    }
+    if !flag(app, "grandpa_clothes") {
+        go(app, "lighthouse_attic");
+        use_at(app, (3, 2));
+    }
+    if !flag(app, "take_boat") {
+        go(app, "lighthouse_attic");
+        walk_to(app, &[(7, 3)]);
+        settle(app);
+    }
+    assert!(flag(app, "take_boat"), "the boat in mind");
+    if app.session.as_ref().unwrap().g.map != "boathouse" {
+        go(app, "lighthouse");
+        leave_by(app, (4, 6), Act::Down);
+        enter(app, "boathouse");
+    }
+    use_at(app, (5, 3));
+    settle(app);
+    assert_eq!(app.session.as_ref().unwrap().g.map, "coast");
+}
+
+/// A save from 0.1.2.1 made on the island, at any moment of the day or of the morning after,
+/// still reaches the boat. Those saves know none of the new flags, and from bedtime on their
+/// clock runs, so one made at bedtime may come back with the night long gone. Each step of
+/// the old story is tried, from the start of the day to the boathouse with the boat in mind.
+#[test]
+fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
+    const DAY: [&str; 2] = ["clock_still", "plain_clothes"];
+    const VISITS: [&str; 4] = [
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+    ];
+    // Day 2 of Bloom at 10:00: the evening and the night after it gone by on a running clock.
+    const NIGHT_GONE: u64 = 28 * 1440 + 1440 + 600;
+    // What it is called, the map, the cell, the flags, and the time if not the new game's.
+    type Old = (
+        &'static str,
+        &'static str,
+        (i32, i32),
+        Vec<&'static str>,
+        Option<u64>,
+    );
+    let states: [Old; 9] = [
+        (
+            "the start of the day",
+            "saltmere",
+            (62, 18),
+            DAY.to_vec(),
+            None,
+        ),
+        (
+            "the day's visits done",
+            "lighthouse",
+            (4, 5),
+            [&DAY[..], &VISITS[..]].concat(),
+            None,
+        ),
+        (
+            "bedtime",
+            "lighthouse_upstairs",
+            (2, 4),
+            [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
+            None,
+        ),
+        (
+            "bedtime, with the night long gone",
+            "lighthouse_upstairs",
+            (2, 4),
+            [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
+            Some(NIGHT_GONE),
+        ),
+        (
+            "the morning after",
+            "lighthouse_upstairs",
+            (2, 4),
+            [&["plain_clothes", "bedtime", "massacre"][..], &VISITS[..]].concat(),
+            None,
+        ),
+        (
+            "in Grandpa's room",
+            "lighthouse_attic",
+            (5, 3),
+            [
+                &["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..],
+                &VISITS[..],
+            ]
+            .concat(),
+            None,
+        ),
+        (
+            "in Grandpa's clothes",
+            "lighthouse_attic",
+            (5, 3),
+            [
+                &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..],
+                &VISITS[..],
+            ]
+            .concat(),
+            None,
+        ),
+        (
+            "with the boat in mind",
+            "lighthouse_gran",
+            (5, 3),
+            [
+                &[
+                    "bedtime",
+                    "massacre",
+                    "in_grandpa_room",
+                    "grandpa_clothes",
+                    "take_boat",
+                ][..],
+                &VISITS[..],
+            ]
+            .concat(),
+            None,
+        ),
+        (
+            "in the boathouse with the boat in mind",
+            "boathouse",
+            (5, 4),
+            [
+                &[
+                    "bedtime",
+                    "massacre",
+                    "in_grandpa_room",
+                    "grandpa_clothes",
+                    "take_boat",
+                ][..],
+                &VISITS[..],
+            ]
+            .concat(),
+            None,
+        ),
+    ];
+    for (state, map, at, flags, time) in states {
+        let dir = TempDir::new("old-island");
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.map = map.into();
+        (g.x, g.y) = at;
+        g.flags = flags.iter().map(|f| f.to_string()).collect();
+        if let Some(t) = time {
+            g.time = code2quest::game::GameTime(t);
+        }
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        assert_eq!(app.session.as_ref().unwrap().g.map, map, "{state}");
+        finish_the_island(&mut app);
+        assert!(flag(&app, "left_saltmere"), "{state}");
+    }
+}
+
+/// Quit and start again: the game kept in `slot`, on the map and past its first words.
+fn reopen(app: App, dir: &TempDir, slot: i64) -> App {
+    drop(app);
+    let mut app = boot(dir);
+    title::load(&mut app, slot).expect("the save loads");
+    let q = std::mem::take(&mut app.queue);
+    app.stack.extend(q);
+    settle(&mut app);
+    app
+}
+
+/// The game closed in the middle of one of the scenes that hold the story together, at any
+/// frame from its first to its last: the autosave always has the step before it, so the scene
+/// plays again from the start and the story still reaches the Coast.
+#[test]
+fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
+    const NIGHT: [&str; 7] = [
+        "clock_still",
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+        "bedtime",
+        "massacre",
+    ];
+    // The scene's map, the cell before its trigger, the step onto it, what the story has done
+    // by then, and the flag the scene leaves.
+    let scenes = [
+        ("lighthouse", (5, 3), Act::Down, vec![], "saw_family"),
+        ("lighthouse_gran", (6, 3), Act::Up, vec![], "door_seen"),
+        (
+            "lighthouse_attic",
+            (5, 3),
+            Act::Right,
+            vec!["saw_family", "door_seen", "grandpa_clothes"],
+            "take_boat",
+        ),
+        (
+            "lighthouse",
+            (5, 5),
+            Act::Left,
+            vec!["saw_family", "door_seen", "grandpa_clothes", "take_boat"],
+            "farewell",
+        ),
+    ];
+    for (map, at, step, done, leaves) in scenes {
+        let dir = TempDir::new("reopen");
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.map = map.into();
+        (g.x, g.y) = at;
+        g.flags = NIGHT.iter().chain(&done).map(|f| f.to_string()).collect();
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        assert_eq!(pos(&app), at, "{leaves}: beside the trigger");
+
+        app.press(step);
+        for _ in 0..30 {
+            if top(&app) == "talk" {
+                break;
+            }
+            app.tick();
+        }
+        assert_eq!(top(&app), "talk", "{leaves}: the scene starts");
+        // The page is closed at every frame of the scene in turn; the last one is kept.
+        for n in 0..3000 {
+            if top(&app) != "talk" {
+                break;
+            }
+            app.autosave(true);
+            let store = app.ctx.store.as_ref().unwrap();
+            let kept = store.load(0).unwrap().expect("an autosave");
+            assert_eq!(
+                (kept.map.as_str(), (kept.x, kept.y)),
+                (map, at),
+                "{leaves}, frame {n}: the step before the scene"
+            );
+            assert!(!kept.flags.contains(leaves), "{leaves}, frame {n}");
+            if n % 4 == 0 {
+                app.press(Act::Confirm);
+            }
+            app.tick();
+        }
+        assert_ne!(top(&app), "talk", "{leaves}: the scene ends");
+
+        let mut app = reopen(app, &dir, 0);
+        assert_eq!(pos(&app), at, "{leaves}: back before the scene");
+        assert!(!flag(&app, leaves), "{leaves}: not seen yet");
+        app.press(step);
+        ticks(&mut app, 8);
+        settle(&mut app);
+        assert!(flag(&app, leaves), "{leaves}: the scene plays again");
+        finish_the_island(&mut app);
+        assert!(flag(&app, "left_saltmere"), "{leaves}: on to the Coast");
+    }
+}
+
+/// The crates and barrels that break say so, then what was inside, or that there was nothing,
+/// and never the words of the ones that stay shut. Their cell is free from then on, also in a
+/// game saved and loaded.
+#[test]
+fn crates_and_barrels_break_once_and_are_gone() {
+    let dir = TempDir::new("breaks");
+    let mut app = new_game(&dir);
+    let mut settings = app.ctx.settings.clone();
+    settings.language = "it".into();
+    app.set_settings(settings);
+    let herb = app.ctx.content.items["herb"].name.clone();
+    let open = |app: &App, (x, y): (i32, i32)| {
+        let s = app.session.as_ref().unwrap();
+        s.field.walkable(x, y, &app.ctx.content, &s.g)
+    };
+    for (map, start, at, breaks, full) in [
+        ("saltmere", (62, 18), (51, 48), "La cassa si rompe.", false),
+        ("saltmere", (62, 18), (51, 49), "La botte si rompe.", true),
+        ("boathouse", (5, 4), (10, 4), "La cassa si rompe.", true),
+        ("boathouse", (5, 4), (10, 2), "La botte si rompe.", false),
+    ] {
+        app.warp(map, start.0, start.1);
+        settle(&mut app);
+        assert!(!open(&app, at), "{map} {at:?} stands in the way");
+        face_and_use(&mut app, at);
+        let said = settle_reading(&mut app, true);
+        assert!(said.contains(breaks), "{map} {at:?}: {said}");
+        assert_eq!(
+            said.contains("Dentro non c'è niente."),
+            !full,
+            "{map} {at:?}: {said}"
+        );
+        assert_eq!(said.contains(&herb), full, "{map} {at:?}: {said}");
+        for shut in ["Inchiodata", "Acqua piovana"] {
+            assert!(!said.contains(shut), "{map} {at:?}: {said}");
+        }
+        assert!(open(&app, at), "{map} {at:?}: nothing is left there");
+
+        let s = app.session.as_ref().unwrap();
+        let g = s.g.clone();
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        app = reopen(app, &dir, 1);
+        assert!(open(&app, at), "{map} {at:?}: still gone after a load");
+    }
+}
+
+/// Talking to Dad again and again through the day: each talk goes one step further through
+/// his lines, and the last one is said over and over.
+#[test]
+fn dads_lines_through_the_day_go_in_order_and_the_last_repeats() {
+    let dir = TempDir::new("father");
+    let mut app = new_game(&dir);
+    enter(&mut app, "lighthouse");
+    leave_by(&mut app, (4, 6), Act::Down);
+    let steps = [
+        ("prima_1", "crab"),
+        ("prima_2", "twenty"),
+        ("prima_3", "ladle"),
+        ("prima_4", "trimming"),
+        ("prima_4 again", "trimming"),
+    ];
+    for (i, (node, line)) in steps.into_iter().enumerate() {
+        talk_to_open(&mut app, "father");
+        let text = read_through(&mut app, 40);
+        assert!(text.contains(line), "{node}: {text}");
+        for (other, l) in steps.iter().filter(|(_, l)| *l != line) {
+            assert!(!text.contains(l), "{node} says {other}'s line: {text}");
+        }
+        for n in 1..=3 {
+            assert_eq!(
+                flag(&app, &format!("father_prima_{n}")),
+                n <= i + 1,
+                "{node}: father_prima_{n}"
+            );
+        }
+    }
+    assert!(flag(&app, "talked_father"));
+}
+
+/// Every chest on the island, the hidden ones in the lighthouse's furniture too, and the
+/// crates and barrels that break, opens from where the party can stand and gives what the
+/// map says.
 #[test]
 fn every_chest_and_cupboard_on_the_island_opens() {
     let dir = TempDir::new("chests");
@@ -403,6 +1078,7 @@ fn every_chest_and_cupboard_on_the_island_opens() {
         ("lighthouse_upstairs", (2, 4)),
         ("lighthouse", (4, 5)),
         ("saltmere", (62, 18)),
+        ("boathouse", (5, 4)),
     ] {
         app.warp(map, start.0, start.1);
         settle(&mut app);
@@ -433,6 +1109,7 @@ fn every_chest_and_cupboard_on_the_island_opens() {
             }
         }
     }
+    assert_eq!(gold(&app), 0, "a new game finds no coins on the island");
 }
 
 /// Pell's cellar keeps one chest, against the far wall: a barley tonic, reached from the foot
@@ -485,10 +1162,13 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     assert_ne!(top(&app), "create", "creation finishes");
     assert_eq!(app.session.as_ref().unwrap().g.map, "lighthouse_upstairs");
 
-    // Gran taught the three runes in the opening frames. On the island the clock waits for
-    // bedtime, and the hero wears plain clothes until Grandpa's wardrobe.
+    // Gran taught the three runes in the opening frames. On the island the clock stands still
+    // until the boat leaves, and the hero wears plain clothes until Grandpa's wardrobe.
     assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
-    assert!(!clock_runs(&mut app), "the clock waits for bedtime");
+    assert!(
+        !clock_runs(&mut app),
+        "the clock stands still on the island"
+    );
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (3, 5));
@@ -496,27 +1176,16 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     the_island_day(&mut app);
 
     // Grandpa's boat takes the hero east, to a new land.
-    enter(&mut app, "lighthouse_parents");
-    enter(&mut app, "lighthouse_upstairs");
-    enter(&mut app, "lighthouse");
-    leave_by(&mut app, (4, 6), Act::Down);
-    enter(&mut app, "boathouse");
-    use_at(&mut app, (5, 3));
-    settle(&mut app);
-    let s = app.session.as_ref().unwrap();
-    assert_eq!(
-        s.g.map,
-        "coast",
-        "at {:?}, flags {:?}",
-        (s.g.x, s.g.y),
-        s.g.flags
+    to_the_landing(&mut app);
+    assert!(
+        clock_runs(&mut app),
+        "the clock runs again once the boat is away"
     );
-    assert!(flag(&app, "left_saltmere"));
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
     assert!(
         flag(&app, "woke_in_vale"),
-        "the arrival scene played after the warp"
+        "the boat leaves the island behind"
     );
     // Up the Coast's path and out at the top right, into the Vale.
     let out = top_way_out(&app);
@@ -1120,12 +1789,13 @@ fn read_through(app: &mut App, max_frames: u32) -> String {
 fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
     let dir = TempDir::new("ai");
     let mut app = new_game(&dir);
-    // Past her news for the day Mum only makes small talk, so the model is asked for one
+    // The family on the island never makes small talk (every line of theirs has a condition),
+    // so out to Rinna on Reedholm's jetty, whose talk has none: the model is asked for one
     // more line.
-    enter(&mut app, "lighthouse");
-    talk_to(&mut app, "mother");
+    app.warp("reedholm", 41, 19);
+    settle(&mut app);
     with_fake(&mut app, "The gulls taught me that one.", 0, 5);
-    talk_to_open(&mut app, "mother");
+    talk_to_open(&mut app, "rinna");
     let seen = read_through(&mut app, 400);
     assert!(
         seen.contains("The gulls taught me"),
@@ -1134,7 +1804,7 @@ fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
 
     // A model slower than the wait: the talk ends on its own with the written lines.
     with_fake(&mut app, "Too late to be heard.", 5_000, 1);
-    talk_to_open(&mut app, "mother");
+    talk_to_open(&mut app, "rinna");
     let start = std::time::Instant::now();
     // Written lines are read with a key; the wait for the model is never touched, so the
     // window has to give up on its own after one second (30 frames).

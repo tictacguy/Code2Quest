@@ -82,9 +82,6 @@ grid = '''
 "q" = "dock_h_pond_rings"
 "Q" = "sheep_pen_gored"
 "o" = "bush"
-"$" = "dock_h_pond"
-"!" = "crate"
-"#" = "barrel"
 "%" = "dock_h_shore"
 "&" = "canopy"
 "(" = "elder_house"
@@ -290,7 +287,7 @@ scene = "statue"
 
 [[signs]]
 at = [48, 29]
-scene = "well"
+scene = "town_well"
 
 # The forge's own door, shut: Grunk works in the open bay in front of it.
 

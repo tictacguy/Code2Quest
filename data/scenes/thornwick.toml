@@ -1282,7 +1282,7 @@ say = [["The stone is ancient, and yet there isn't a single crack in it. Nothing
 
 # The well: low water on day 1, gone from the wolves to the Keeper, back on day 3.
 [[scene]]
-id = "well"
+id = "town_well"
 talk = [
   { when = ["!flag:wolves_done"], node = "low" },
   { when = ["flag:wolves_done", "!flag:keeper_down"], node = "dry" },
