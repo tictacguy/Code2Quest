@@ -5,7 +5,7 @@
 # columns, and between them the great stone wheel, (6,2)-(8,2); the circle in the floor, columns
 # 5-9 and rows 3-7, with the heap of stones in it, (6,5)-(8,5); the stone table in front of the
 # heap, (6,8)-(8,8); then books and candles on the floor, and an empty basin, (10,10)-(12,10),
-# with the well's bucket on the floor beside it.
+# with the well's bucket standing beside it, (9,10).
 #
 # The aisles on both sides of the circle lead to the niches, so the books can be read, and the
 # circle looked at from outside, before anyone steps into it. Every way to the heap crosses the
@@ -33,7 +33,7 @@ grid = '''
 ##...ooooo...##
 ##a..._T_...e##
 ##...........##
-##.b......_B_##
+##.b.....B_Y_##
 ##k..i......a##
 ######_/_######
 ###############
@@ -48,6 +48,7 @@ grid = '''
 "N" = "lair_niche_b"
 "T" = "lair_table"
 "W" = "lair_wheel"
+"Y" = "lair_basin"
 "_" = "block"
 "a" = "lair_books_a"
 "b" = "lair_books_b"

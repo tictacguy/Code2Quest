@@ -11,7 +11,7 @@ wall is two rows high: `lair_wall_top` over `lair_wall`. Standard library only."
 import math
 import random
 
-from common import bayer, sprite_text
+from common import sprite_text
 from shapes import Canvas, inside
 from shortcuts import dungeon
 
@@ -399,51 +399,42 @@ def candles(f):
     return c.g
 
 
-def well_bucket():
-    """The town well's bucket at the end of its rope, over an empty basin of the hall's stone. The
-    rope goes up into the hole in the ceiling: it thins out into the dark at the top."""
-    w, h = 48, 64
+def basin():
+    """An empty basin of the hall's stone, three cells wide, dry inside."""
+    w, h = 48, 24
     c = Canvas(w, h)
     cx = 24
-    for y in range(h):                                              # the basin: an oval wall of stone, dry inside
+    for y in range(h):                                              # an oval wall of stone
         for x in range(w):
-            d = ((x + .5 - cx) / 20) ** 2 + ((y + .5 - 55) / 8) ** 2
-            low = ((x + .5 - cx) / 20) ** 2 + ((y + .5 - 51) / 7) ** 2
-            hole = ((x + .5 - cx) / 16) ** 2 + ((y + .5 - 51) / 4.6) ** 2
-            if d <= 1 and y > 51:
+            d = ((x + .5 - cx) / 20) ** 2 + ((y + .5 - 15) / 8) ** 2
+            low = ((x + .5 - cx) / 20) ** 2 + ((y + .5 - 11) / 7) ** 2
+            hole = ((x + .5 - cx) / 16) ** 2 + ((y + .5 - 11) / 4.6) ** 2
+            if d <= 1 and y > 11:
                 c.put(x, y, '4' if x < 13 else '3' if x < 30 else '2')
             if low <= 1:
-                c.put(x, y, '5' if x + y < 70 else '4' if x + y < 84 else '3')
+                c.put(x, y, '5' if x + y < 30 else '4' if x + y < 44 else '3')
             if hole <= 1:
-                c.put(x, y, '1' if y < 51 else '2')
+                c.put(x, y, '1' if y < 11 else '2')
     for x in (10, 18, 27, 35):                                      # the joints of its blocks
-        for y in range(57, 63):
+        for y in range(17, 23):
             if c.get(x, y) in '234':
                 c.put(x, y, '1' if x > 12 else '2')
-    for x, y in ((14, 53), (15, 53), (16, 53), (30, 53), (31, 54), (22, 54), (23, 54)):
+    for x, y in ((14, 13), (15, 13), (16, 13), (30, 13), (31, 14), (22, 14), (23, 14)):
         c.put(x, y, '3')                                            # a dry rime on the bottom
     c.outline('K')
-    b = Canvas(w, h)
-    for y in range(0, 27):                                          # the rope, two strands twisted
-        for x in (cx - 1, cx):
-            if y < 10 and bayer(x * 3, y) > (y + 1) / 10:
-                continue
-            b.put(x, y, 'Z' if (y + (x == cx)) % 3 else 'U')
-    b.rows(cx - 6, 26, ['.....ZU.....',
-                        '....m..m....',
-                        '...m....m...',
-                        '..m......m..',
-                        '.m........m.'])
-    rows = ['.SSnnnnnnU.', 'SnuuuuuuunU', '45555444332', 'SSnUnnUnnUu', 'SnnUnnUnnUu', 'SnnUnnUnUUu', '44555444332',
-            '.SnUnnUnUu.', '.SnUnnUnUu.', '..nUnUUuu..']
-    body = Canvas(w, h)
-    body.rows(cx - 6, 31, rows)
-    body.outline('m')
-    for y in range(h):
-        for x in range(w):
-            for s in (b, body):
-                if s.g[y][x] != '.':
-                    c.put(x, y, s.g[y][x])
+    return c.g
+
+
+def bucket():
+    """The town well's bucket, standing on the floor, its iron handle up."""
+    c = Canvas(16, 16)
+    c.rows(2, 1, ['...44443...',
+                  '..4.....3..',
+                  '.4.......3.',
+                  '.4.......3.'])
+    c.rows(2, 5, ['.SSnnnnnnU.', 'SnuuuuuuunU', '45555444332', 'SSnUnnUnnUu', 'SnnUnnUnnUu', 'SnnUnnUnUUu', '44555444332',
+                  '.SnUnnUnUu.', '.SnUnnUnUu.', '..nUnUUuu..'])
+    c.outline('m')
     return c.g
 
 
@@ -505,5 +496,6 @@ def sprites():
         one('lair_books_b', [('base', books('b'))], 'Books heaped on the floor, the top one still damp.'),
         one('lair_books_c', [('base', books('c'))], 'Books heaped on the floor.'),
         one('lair_candles', [(f'f{f}', candles(f)) for f in range(3)], 'Three candles in their own wax.'),
-        one('lair_bucket', [('base', well_bucket())], "The town well's bucket on its rope, over an empty basin. Three cells wide."),
+        one('lair_basin', [('base', basin())], 'An empty stone basin. Three cells wide.'),
+        one('lair_bucket', [('base', bucket())], "The town well's bucket, standing on the floor."),
     ]
