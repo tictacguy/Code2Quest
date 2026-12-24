@@ -66,7 +66,10 @@ fn assets(items: &str) -> Assets {
                     .lines()
                     .filter(|l| !l.starts_with("first_battle ="))
                     .collect();
-                format!("{}\nfirst_battle = \"test_first_battle\"\n", kept.join("\n"))
+                format!(
+                    "{}\nfirst_battle = \"test_first_battle\"\n",
+                    kept.join("\n")
+                )
             } else {
                 t.to_string()
             };
