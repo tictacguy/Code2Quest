@@ -343,11 +343,12 @@ SKIN = set('Sskn')
 ZZ = ['WWWW.', '.mWmm', '.W.m.', 'WWWW.', '.mmmm']  # a z with its shadow
 
 
-def sleep(down, z=True):
+def sleep(down, z=True, chin=None):
     """Asleep in bed, for someone standing on a bed_head cell (the north half of the 1x2 bed in
     tools/art/topdown.py): the head from the front view on the pillow with its eyes shut, the
     sheet turned down over the chin as the bed's own, and a z rising above the headboard
-    (unless `z` is False).
+    (unless `z` is False). The chin is the first row with skin shadow from row 8 down; a head
+    with that shadow at its temples names its own row in `chin`.
 
     The frame stands on the cell like any person: its columns 2..17 and rows 6..21 are the
     cell. The head keeps to the bed's inside (cell columns 1..14) so its frame shows on both
@@ -358,7 +359,8 @@ def sleep(down, z=True):
         for x in range(1, W - 1):
             if g[y][x] in (LINE, 'F') and g[y + 1][x] == LINE and g[y][x - 1] in SKIN and g[y][x + 1] in SKIN:
                 g[y][x] = g[y][x - 1]
-    chin = next(y for y in range(8, H) if 'k' in ''.join(g[y]))
+    if chin is None:
+        chin = next(y for y in range(8, H) if 'k' in ''.join(g[y]))
     top = next(y for y, r in enumerate(g) if ''.join(r).strip('.'))
     for y in range(chin - 3, chin):                         # a shut eye is a short line, not a dot
         eyes = [x for x in range(1, W - 1)
@@ -718,31 +720,10 @@ CAST['brannock'] = {'head': 'crop', 'body': 'bare',
                     'over': BEARD_BLACK + held(2, 11, 19, 'uU', top=['434', '323'])}
 THORNWICK = ['wynne', 'brannock']
 
-# More of Thornwick: the armourer, the armour seller, the gate guard, the archivist, the
-# woodcutter, the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
+# More of Thornwick: the armour seller, the gate guard, the archivist, the woodcutter,
+# the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
 # `skin` darkens the skin of the ones who have it, once every frame is drawn.
 OLIVE = {'k': 'U', 's': 'n', 'S': 's'}
-DEEP = {'k': 'u', 's': 'U', 'S': 'z', '6': 'M'}
-CAST['grunk'] = {   # the armourer, a man of few words: clipped iron-grey hair and a broad beard, a long
-    # red-brown apron over bare arms, a finished blade held point down
-    'head': 'buzz', 'body': 'bare', 'skin': DEEP,
-    'keys': {'h': '2', 'H': '3', 'I': '4', 'c': '2', 'C': '3', 'D': '4', 'g': 'u', 'G': 'Y', 'p': '1', 'P': '2',
-             'f': 'u', 'F': 'U'},
-    'bed': {'over': [], 'head': 'short'},
-    'over': [(1, 'down', merge(rows_at(8, 13, ['MNNM']), rows_at(7, 14, ['MNNNNM'] * 2), rows_at(7, 17, ['MNNNNM'] * 2),
-                               band(19, 7, 12, 'r'))),
-             (2, 'down', merge(rows_at(5, 10, ['3........3', '3333333333', '2343333332', '.23343332.', '..233332..', '...2222...']),
-                               {(9, 11): '1', (10, 11): '1'})),
-             (1, 'up', merge(blade([(7, 13), (8, 14), (9, 15)], 'U'), blade([(12, 13), (11, 14), (10, 15)], 'U'))),
-             (2, 'left', rows_at(3, 10, ['....3', '33333', '23433', '.2332', '..22.'])),
-             (1, 'left', rows_at(7, 15, ['MN', 'uu', 'MN', 'MN', 'rr'])),
-             (3, 'left', merge({(9, 14): 'Y', (8, 15): 'y', (9, 15): 'Y', (10, 15): 'y', (9, 16): 's'},
-                               {(9, y): '5' for y in range(17, 21)}, {(10, y): '3' for y in range(17, 20)})),
-             (3, 'down', merge({(3, 14): 'Y', (2, 15): 'y', (3, 15): 'Y', (4, 15): 'y', (3, 16): 's'},
-                               {(3, y): '5' for y in range(17, 21)}, {(4, y): '3' for y in range(17, 20)})),
-             (3, 'up', merge({(16, 14): 'Y', (15, 15): 'y', (16, 15): 'Y', (17, 15): 'y', (16, 16): 's'},
-                             {(16, y): '5' for y in range(17, 21)}, {(15, y): '3' for y in range(17, 20)}))],
-}
 CAST['bucklara'] = {   # the armour seller, blunt: black hair cut at the jaw, a steel collar and shoulder
     # plates over a quilted wine coat, a tape measure hanging from her neck
     'head': 'bob', 'skin': OLIVE,
@@ -830,7 +811,7 @@ CAST['waddlo'] = {   # the carter, hopeful for no reason: a battered felt hat wi
        (1, 'down', merge(rows_at(6, 13, ['RWRRWRRW']), rows_at(6, 14, ['RR', 'WW', 'RR']))),
        (1, 'up', rows_at(6, 13, ['RWRRWRRW'])), (1, 'left', rows_at(7, 13, ['RWRRW']))],
 }
-THORNWICK += ['grunk', 'bucklara', 'dozzo', 'scribbolo', 'choppina', 'haybetta', 'waddlo']
+THORNWICK += ['bucklara', 'dozzo', 'scribbolo', 'choppina', 'haybetta', 'waddlo']
 
 
 # Reedholm, the town on the lake. The lakefolk share a look: a teal kerchief knotted at the
@@ -1033,6 +1014,73 @@ CAST['keep_lady_old'] = {   # Helka, the old lady of the house: grey hair drawn 
 }
 KEEP = ['keep_cook', 'keep_scullion', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady', 'keep_lady_old']
 
+# The townsfolk of the second Thornwick. The family: Mira's black hair and
+# her ember scarf, in the same two colours, knotted in front and showing from every side
+SCARF = {'down': merge(rows_at(7, 13, ['oOOOOo']), {(9, 14): 'o', (10, 14): 'o'}),
+         'up': merge(rows_at(6, 13, ['oOOOOOOo']), {(9, 14): 'o', (10, 14): 'o'}),
+         'left': merge(rows_at(7, 13, ['oOOo']), {(7, 14): 'o'})}
+SHELL = ['.W..', 'W6Wx', 'WW6x', '.xx.']
+CAST['nilo'] = {    # Mira's little brother: her black hair all on end, her scarf, a shell in his hand
+    'head': 'spiky', 'small': True,
+    'keys': {'h': 'K', 'H': '1', 'I': '2', 'c': 'x', 'C': 'w', 'D': 'W', 'g': 'u', 'G': 'U', 'p': 'u', 'P': 'U', 'f': 's', 'F': 'S'},
+    'over': [(2, 'down', merge(SCARF['down'], rows_at(6, 8, ['SSSSSSSS']), rows_at(1, 14, SHELL))),
+             (2, 'up', merge(SCARF['up'], rows_at(15, 14, SHELL))),
+             (2, 'left', merge(SCARF['left'], {(5, 8): 'S'}, rows_at(3, 14, SHELL)))]}
+BOWL = ['UOOU', 'nUUu', '.uu.']
+CAST['ommelda'] = {  # their mother: the same black hair going grey, in a bun; sleeves up, a bowl always in hand
+    'head': 'bun', 'body': 'robe_bare',
+    'keys': {'h': 'K', 'H': '1', 'I': '3', 'c': 'b', 'C': 'B', 'D': 'c', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge({(4, 8): '4', (4, 9): '3', (5, 7): '4', (15, 8): '4', (15, 9): '3'},
+                               rows_at(7, 14, ['wWWWWx', 'wWWWWx']), band(16, 6, 13, 'x'), rows_at(6, 17, ['wWWWWWWx', 'wWWWWWWx', 'xxxxxxxx']),
+                               SCARF['down'], rows_at(15, 14, BOWL))),
+             (1, 'up', merge({(4, 9): '4', (15, 9): '4'}, SCARF['up'], band(16, 6, 13, 'x'), rows_at(9, 17, ['wx', 'wx']))),
+             (1, 'left', merge({(8, 8): '4', (8, 9): '4', (9, 7): '4'}, SCARF['left'], rows_at(7, 16, ['xx', 'Ww', 'Ww', 'Wx']), rows_at(3, 14, BOWL)))]}
+EARS = {(3, 9): 's', (3, 10): 's', (16, 9): 's', (16, 10): 's', (4, 10): 's', (15, 10): 's'}   # not k: sleep() finds the chin by it
+CAST['aldren'] = {  # the bailiff: white hair combed back, a trimmed beard, a long green coat, the chain of office
+    'head': 'combed', 'body': 'robe',
+    'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'g', 'C': 'G', 'D': 'h', 'g': 'y', 'G': 'Y', 'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge(EARS, rows_at(7, 11, ['455554', '.4554.']), rows_at(6, 13, ['Y......Y', '.Y....Y.', '..YLLY..']),
+                               rows_at(9, 16, ['LL', 'yY']), {(9, 17): 'g', (9, 18): 'g', (9, 19): 'g'})),
+             (1, 'up', band(13, 6, 13, 'Y')),
+             (1, 'left', merge(rows_at(3, 11, ['4554', '.455']), {(8, 13): 'Y', (7, 14): 'Y', (7, 15): 'L'}))]}
+KNIT_CAP = ['.....bbbbbb.....', '...bbBBccBBbb...', '..bBBccBBBBBBb..', '..bBBBBBBBBBBb..', '.bcBcBcBcBcBcBb.', '.bBbBbBbBbBbBbb.']
+CAST['grumbolt'] = {    # the old fisherman: a knitted cap, a great salt-white beard, a mustard oilskin
+    'head': 'crop',
+    'keys': {'h': '4', 'H': '5', 'I': 'W', 'c': 'y', 'C': 'Y', 'D': 'L', 'g': 'y', 'G': 'y', 'p': '1', 'P': '2', 'f': 'K', 'F': '1'},
+    'over': [(1, 'down', merge(rows_at(2, 3, KNIT_CAP), EARS, rows_at(4, 10, ['45........54', '4554455445W4', '455W5555W554', '.4555W55554.', '..45555W54..', '...455554...', '....4554....']),
+                               {(9, 11): 'k', (10, 11): 'k'})),
+             (1, 'up', rows_at(2, 3, KNIT_CAP)),
+             (1, 'left', merge(rows_at(2, 3, KNIT_CAP), rows_at(2, 10, ['...4554', '4455W54', '455555.', '45W554.', '.4554..', '..44...'])))]}
+# The couple: one cloth between them, pale blue with little stars
+STAR = 'L'
+CAST['twinda'] = {  # fair hair loose on her shoulders, a starred pale blue dress
+    'head': 'long', 'body': 'robe',
+    'keys': {'h': 'y', 'H': 'Y', 'I': 'L', 'c': 'B', 'C': 'c', 'D': 'C', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge(rows_at(8, 13, ['wWWw', '.ww.']), {(7, 18): STAR, (11, 17): STAR, (13, 19): STAR, (9, 19): STAR},
+                               rows_at(8, 16, ['sSSs']))),
+             (1, 'up', {(7, 18): STAR, (11, 18): STAR, (13, 19): STAR, (9, 19): STAR}),
+             (1, 'left', {(8, 18): STAR, (10, 19): STAR, (7, 13): 'W', (8, 13): 'w'})]}
+CAST['twondo'] = {  # her young husband: sandy hair, a cream shirt and braces, a neckerchief of the same starred cloth
+    'head': 'short',
+    'keys': {'h': 'U', 'H': 'n', 'I': 'Z', 'c': 'x', 'C': 'w', 'D': 'W', 'g': 'u', 'G': 'Y', 'p': 'Q', 'P': 'V', 'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge(rows_at(6, 13, ['BcCCccBB']), {(9, 14): 'c', (10, 14): 'c', (9, 13): STAR, (12, 13): STAR, (10, 15): 'B'},
+                               {(7, 14): 'V', (7, 15): 'V', (12, 14): 'V', (12, 15): 'V'})),
+             (1, 'up', merge(rows_at(6, 13, ['BcccccccB'[:8]]), {(8, 13): STAR, (12, 13): STAR, (8, 14): 'V', (11, 14): 'V', (9, 15): 'V', (10, 15): 'V'})),
+             (1, 'left', merge(rows_at(7, 13, ['cLcB']), {(8, 14): 'V', (8, 15): 'V'}))]}
+MUG = ['WWW.', 'YLYy', 'YLYy', 'yyy.']
+CAST['burpina'] = {  # the innkeeper: a heap of red curls, broad, sleeves up, a foaming mug
+    'head': 'curly', 'body': 'robe_bare',
+    'keys': {'h': 'r', 'H': 'R', 'I': 'o', 'r': 'o', 'c': 'i', 'C': 'I', 'D': 'j', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
+    'over': [(-1, 'down', merge(rows_at(3, 15, ['s', 's']), rows_at(16, 15, ['s', 's']), rows_at(4, 17, ['iIIIIIIIIIIi'] * 2), rows_at(3, 19, ['iIIIIIIIIIIIIi']))),
+             (-1, 'up', merge(rows_at(3, 15, ['s', 's']), rows_at(16, 15, ['s', 's']), rows_at(4, 17, ['iIIIIIIIIIIi'] * 2), rows_at(3, 19, ['iIIIIIIIIIIIIi']))),
+             (-1, 'left', rows_at(5, 17, ['iIIIIIIi', 'iIIIIIIi'])),
+             (1, 'down', merge(rows_at(3, 6, ['xwwWWwwwwwwwwx']), rows_at(12, 4, ['wWx', 'xwW']), rows_at(7, 13, ['sSSSSs', '.sSSs.']), band(16, 6, 13, 'x'), rows_at(6, 17, ['wWWWWWWx', 'wWWWWWWx', 'xxxxxxxx']),
+                               rows_at(15, 13, MUG))),
+             (1, 'up', merge(rows_at(3, 6, ['xwwWWwwwwwwwwx']), band(16, 6, 13, 'x'), rows_at(9, 17, ['wx', 'wx']))),
+             (1, 'left', merge(rows_at(3, 6, ['xwwWWwwwwwwwwx']), rows_at(6, 16, ['xxx', 'WWw', 'WWw', 'Wwx']), rows_at(3, 14, MUG)))]}
+FOLK = ['nilo', 'ommelda', 'aldren', 'grumbolt', 'twinda', 'twondo', 'burpina']
+# The skin stays k s S on all of them (sleep() finds the chin by k): a darker tone goes in the person's recolor.
+
 FILES = {
     'assets/sprites/characters/hero.sprite': ['hero'],
     'assets/sprites/characters/classes.sprite': [n for n in CAST if n.startswith('hero_')],
@@ -1042,6 +1090,11 @@ FILES = {
     + [f'{b}_{v[0]}' for b, vs in VARIANTS.items() for v in vs] + FAMILY + THORNWICK + REEDHOLM + KEEP,
 }
 
+FILES['assets/sprites/characters/npcs.sprite'] += FOLK
+
+# Shadow at the temples hides these sleepers' eyes under the sheet unless the chin is given.
+for _name in ('villager_f_c', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady_old'):
+    CAST[_name] = dict(CAST[_name], bed={'chin': 12})
 
 SLEEPERS = FILES['assets/sprites/characters/party.sprite'] + FILES['assets/sprites/characters/npcs.sprite']
 
@@ -1053,8 +1106,10 @@ def sprites():
         for name in names:
             fr = frames(CAST[name])
             if name in SLEEPERS:
-                # 'bed' is what changes in someone's look for the night: hats and tools put away
-                fr['sleep'] = sleep(compose(dict(CAST[name], **CAST[name].get('bed', {})), 'down', 0))
+                # 'bed' is what changes in someone's look for the night: hats and tools put away;
+                # its 'chin' is the row the sheet comes up to, for the heads sleep() cannot read
+                bed = CAST[name].get('bed', {})
+                fr['sleep'] = sleep(compose(dict(CAST[name], **bed), 'down', 0), chin=bed.get('chin'))
             if 'skin' in CAST[name]:
                 fr = {f: [''.join(CAST[name]['skin'].get(c, c) for c in r) for r in rows] for f, rows in fr.items()}
             if name in FAMILY:
