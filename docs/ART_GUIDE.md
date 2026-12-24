@@ -360,6 +360,11 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 - `barkstag`: a stag of bark and root whose antlers are living branches.
 - `stone_scribe`: the scribe statue (the tile `scribe_statue`) come alive: the same hood and book, the hood empty and dark with teal eyes, rune light in the cracks; in `act` it slams the book open.
 
+The common foes of the shell grotto, in `foes.sprite`, are drawn by `tools/art/foes.py`, 32x32 with `idle_0 idle_1 act`:
+
+- `nessalt`: a little heap of salt in the shape of a person, with no face.
+- `shellvoid`: a shell that walks on the points of its own lip, empty inside.
+
 ### Effects, UI, logo (`assets/sprites/fx/`, `assets/sprites/ui/`)
 
 - `fx.sprite`, 24x24, frames `f0 f1 f2`: `fx_slash`, `fx_fire`, `fx_water`, `fx_wind`, `fx_earth`, `fx_light`, `fx_dark`, `fx_heal`, `fx_buff`, `fx_debuff`.
@@ -371,7 +376,7 @@ The open world's monsters, in `openworld.sprite`, are drawn by `tools/art/monste
 - `emblems.sprite` (from `tools/art/banners.py`): one sprite `emblems`, 32x32, a frame per place id, shown on the place banner: `thornwick` (a candle with a hawthorn sprig for a wick), `sunken_archive` (an open book half under water), `warren` (a crooked tin crown on a heap of mud, a broken spoon stuck in it), `hollow_wood` (a hollow log cradled by its roots), `saltmere` (a cube of salt over a wave, a gull) and `reedholm` (a round keep on its islet in the lake, a pennant on top, cattails on either side and a lily in flower).
 - `logo.sprite`: `logo`, about 160x48: the wordmark "CODE2QUEST" with "THE ETERNAL CODEX" underneath and a small emblem (an open book with a glowing rune). Plus `logo_small`, about 80x24, for narrow screens.
 - `favicon.sprite`: `favicon` (32x32) and `favicon_small` (16x16), the teal 2 of the logo on a plum tile, for the web version. Opaque, no `.`. Render them with `c2q-art sprite favicon --scale 1 --out docs/images/favicon-32.png` and `c2q-art sprite favicon_small --scale 1 --out docs/images/favicon-16.png`.
-- The battle scenes in `scenes.sprite` (`tools/art/scenes.py`) are whole pictures, 384x216, one per place and one per boss: `bs_vale`, `bs_night`, `bs_hills`, `bs_hills_night`, `bs_pasture`, `bs_pasture_night`, `bs_marsh`, `bs_marsh_night`, `bs_forest`, `bs_ruins`, `bs_warren` and the arenas `bs_mudscrap_king`, `bs_archive_warden`, `bs_rootmother`, `bs_greymane`, `bs_weirmaw`. They are drawn like the vale field study: a sky, a far horizon, an open ground in the middle for the fight and a few things in the foreground. A battle plays over its scene, full screen; a boss always over its arena. In the arenas of the three story bosses the open ground and its shadow sit 18 pixels lower (`BOSS_DROP` in `scenes.py`), under the feet of a 128 boss. `backdrops.sprite` holds only `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
+- The battle scenes in `scenes.sprite` (`tools/art/scenes.py`) are whole pictures, 384x216, one per place and one per boss: `bs_vale`, `bs_night`, `bs_hills`, `bs_hills_night`, `bs_pasture`, `bs_pasture_night`, `bs_marsh`, `bs_marsh_night`, `bs_forest`, `bs_ruins`, `bs_warren`, `bs_grotto` (the shell grotto: walls set with shells, a green pool that lights the rock) and the arenas `bs_mudscrap_king`, `bs_archive_warden`, `bs_rootmother`, `bs_greymane`, `bs_weirmaw`. They are drawn like the vale field study: a sky, a far horizon, an open ground in the middle for the fight and a few things in the foreground. A battle plays over its scene, full screen; a boss always over its arena. In the arenas of the three story bosses the open ground and its shadow sit 18 pixels lower (`BOSS_DROP` in `scenes.py`), under the feet of a 128 boss. `backdrops.sprite` holds only `title_scene`, 160x64: night sky, a lone traveller on a cliff looking at a far island where a rune light rises.
 
 ## Maps in layers
 
