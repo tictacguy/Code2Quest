@@ -140,6 +140,12 @@ text = ["A scribe in old stone, with barley tied at the feet. Nobody remembers s
 [tiles.tree]
 text = ["An old tree, in no hurry to be anything else."]
 
+[tiles.tree_dark]
+text = ["An old tree, in no hurry to be anything else."]
+
+[tiles.tree_gold]
+text = ["An old tree, in no hurry to be anything else."]
+
 [tiles.washing_l]
 text = ["Shirts drying in the salt wind. They will never quite be dry."]
 
