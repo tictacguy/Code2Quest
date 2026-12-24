@@ -61,7 +61,7 @@ fn settle(app: &mut App) {
     settle_reading(app, false);
 }
 
-/// `settle`, and with `read` every screen of talk along the way is returned.
+/// `settle`, and with `read` everything said along the way is returned.
 fn settle_reading(app: &mut App, read: bool) -> String {
     let mut seen = String::new();
     for _ in 0..3000 {
@@ -70,7 +70,8 @@ fn settle_reading(app: &mut App, read: bool) -> String {
             "explore" if !walking && !app.closing() => return seen,
             "explore" => {}
             "talk" if read => {
-                seen.push_str(&demo::text(&demo::render(app, 120, 40)));
+                seen.push_str(&demo::said(app));
+                seen.push('\n');
                 app.press(Act::Confirm);
             }
             // Dialogue moves on, and a random encounter is fought with the first command.
@@ -395,7 +396,8 @@ fn the_night_and_the_morning_after(app: &mut App) {
     // stairs come down.
     enter(app, "lighthouse");
     assert!(!flag(app, "saw_family"), "nothing seen from the stairs");
-    assert!(walk_to(app, &[(5, 4)]));
+    app.press(Act::Down);
+    ticks(app, 8);
     settle(app);
     assert!(flag(app, "saw_family"), "the kitchen");
     let s = app.session.as_ref().unwrap();
@@ -732,7 +734,15 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
     ];
     // Day 2 of Bloom at 10:00: the evening and the night after it gone by on a running clock.
     const NIGHT_GONE: u64 = 28 * 1440 + 1440 + 600;
-    let states: [(&str, &str, (i32, i32), Vec<&str>, Option<u64>); 9] = [
+    // What it is called, the map, the cell, the flags, and the time if not the new game's.
+    type Old = (
+        &'static str,
+        &'static str,
+        (i32, i32),
+        Vec<&'static str>,
+        Option<u64>,
+    );
+    let states: [Old; 9] = [
         (
             "the start of the day",
             "saltmere",

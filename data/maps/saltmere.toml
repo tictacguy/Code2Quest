@@ -211,6 +211,12 @@ at = [34, 21]
 scene = "striped_shell"
 when = ["!flag:striped_found"]
 
+# The shell glints on the sand until the hero picks it up.
+[[patches]]
+at = [34, 21]
+tile = "glint"
+when = ["!flag:striped_found"]
+
 # A crate and a barrel by the boathouse that break open once and are gone: grass and sand stay.
 [[chests]]
 id = "saltmere_crate"
