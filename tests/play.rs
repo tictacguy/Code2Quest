@@ -359,10 +359,17 @@ fn the_island_day(app: &mut App) {
     // until the night.
     if flag(app, "clock_still") {
         let t = code2quest::game::GameTime(minute(app));
-        assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
+        assert_eq!(
+            (t.hour(), t.minute()),
+            (20, 0),
+            "evening as Gran says the day is done"
+        );
         assert!(!clock_runs(app), "on the island the clock stays still");
     } else {
-        assert!(clock_runs(app), "a save's clock keeps running into the evening");
+        assert!(
+            clock_runs(app),
+            "a save's clock keeps running into the evening"
+        );
     }
     the_night_and_the_morning_after(app);
 }
@@ -438,7 +445,11 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
         assert!(flag(&app, "visited_grave"), "{case}: the grave is visited");
         let carried = steps.contains(&SHELL);
         assert_eq!(flag(&app, "striped_found"), carried, "{case}: picked up");
-        assert_eq!(flag(&app, "striped_left"), carried, "{case}: left at the grave");
+        assert_eq!(
+            flag(&app, "striped_left"),
+            carried,
+            "{case}: left at the grave"
+        );
         assert_eq!(
             flag(&app, "seen_grave_2"),
             case == "never",
@@ -464,7 +475,13 @@ fn to_the_landing(app: &mut App) {
     face_and_use(app, (5, 3));
     let said = settle_reading(app, true);
     let s = app.session.as_ref().unwrap();
-    assert_eq!(s.g.map, "coast", "at {:?}, flags {:?}", (s.g.x, s.g.y), s.g.flags);
+    assert_eq!(
+        s.g.map,
+        "coast",
+        "at {:?}, flags {:?}",
+        (s.g.x, s.g.y),
+        s.g.flags
+    );
     assert!(flag(app, "left_saltmere") && flag(app, "woke_in_vale"));
     // The landing on the Coast plays after the warp, to its last screen.
     assert!(said.contains("smoke"), "the arrival on the beach: {said}");
@@ -504,7 +521,10 @@ fn the_island_is_played_in_either_order_to_the_landing() {
         }
         enter(&mut app, "lighthouse");
         talk_to(&mut app, "gran");
-        assert!(flag(&app, "bedtime"), "{order:?}: Gran sends the hero to bed");
+        assert!(
+            flag(&app, "bedtime"),
+            "{order:?}: Gran sends the hero to bed"
+        );
         the_night_and_the_morning_after(&mut app);
         assert_eq!(gold(&app), 0, "{order:?}: no coins the morning after");
         to_the_landing(&mut app);
@@ -520,7 +540,13 @@ fn the_morning_after_keeps_its_order() {
     let dir = TempDir::new("morning");
     let mut app = new_game(&dir);
     let s = app.session.as_mut().unwrap();
-    for f in ["talked_mother", "talked_father", "visited_grave", "talked_gran", "bedtime"] {
+    for f in [
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+        "bedtime",
+    ] {
         s.g.flags.insert(f.into());
     }
     // The new game starts in the hero's room, beside the bed.
@@ -537,7 +563,10 @@ fn the_morning_after_keeps_its_order() {
     ticks(&mut app, 8);
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
-    assert_eq!(s.g.map, "lighthouse_gran", "not into Grandpa's room before the kitchen");
+    assert_eq!(
+        s.g.map, "lighthouse_gran",
+        "not into Grandpa's room before the kitchen"
+    );
     assert!(!flag(&app, "saw_family"));
 
     // Down to the kitchen, then the way out sends the hero back onto the mat.
@@ -648,12 +677,29 @@ fn finish_the_island(app: &mut App) {
 #[test]
 fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
     const DAY: [&str; 2] = ["clock_still", "plain_clothes"];
-    const VISITS: [&str; 4] = ["talked_mother", "talked_father", "visited_grave", "talked_gran"];
+    const VISITS: [&str; 4] = [
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+    ];
     // Day 2 of Bloom at 10:00: the evening and the night after it gone by on a running clock.
     const NIGHT_GONE: u64 = 28 * 1440 + 1440 + 600;
     let states: [(&str, &str, (i32, i32), Vec<&str>, Option<u64>); 9] = [
-        ("the start of the day", "saltmere", (62, 18), DAY.to_vec(), None),
-        ("the day's visits done", "lighthouse", (4, 5), [&DAY[..], &VISITS[..]].concat(), None),
+        (
+            "the start of the day",
+            "saltmere",
+            (62, 18),
+            DAY.to_vec(),
+            None,
+        ),
+        (
+            "the day's visits done",
+            "lighthouse",
+            (4, 5),
+            [&DAY[..], &VISITS[..]].concat(),
+            None,
+        ),
         (
             "bedtime",
             "lighthouse_upstairs",
@@ -679,15 +725,22 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
             "in Grandpa's room",
             "lighthouse_attic",
             (5, 3),
-            [&["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..], &VISITS[..]].concat(),
+            [
+                &["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..],
+                &VISITS[..],
+            ]
+            .concat(),
             None,
         ),
         (
             "in Grandpa's clothes",
             "lighthouse_attic",
             (5, 3),
-            [&["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..], &VISITS[..]]
-                .concat(),
+            [
+                &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..],
+                &VISITS[..],
+            ]
+            .concat(),
             None,
         ),
         (
@@ -695,7 +748,13 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
             "lighthouse_gran",
             (5, 3),
             [
-                &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes", "take_boat"][..],
+                &[
+                    "bedtime",
+                    "massacre",
+                    "in_grandpa_room",
+                    "grandpa_clothes",
+                    "take_boat",
+                ][..],
                 &VISITS[..],
             ]
             .concat(),
@@ -706,7 +765,13 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
             "boathouse",
             (5, 4),
             [
-                &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes", "take_boat"][..],
+                &[
+                    "bedtime",
+                    "massacre",
+                    "in_grandpa_room",
+                    "grandpa_clothes",
+                    "take_boat",
+                ][..],
                 &VISITS[..],
             ]
             .concat(),
@@ -871,7 +936,10 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     // Gran taught the three runes in the opening frames. On the island the clock stands still
     // until the boat leaves, and the hero wears plain clothes until Grandpa's wardrobe.
     assert_eq!(app.session.as_ref().unwrap().g.runes.len(), 3);
-    assert!(!clock_runs(&mut app), "the clock stands still on the island");
+    assert!(
+        !clock_runs(&mut app),
+        "the clock stands still on the island"
+    );
     assert!(plain(&app), "plain clothes at first");
     // Bed is refused until Gran sends the hero there.
     use_at(&mut app, (3, 5));
@@ -880,10 +948,16 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
 
     // Grandpa's boat takes the hero east, to a new land.
     to_the_landing(&mut app);
-    assert!(clock_runs(&mut app), "the clock runs again once the boat is away");
+    assert!(
+        clock_runs(&mut app),
+        "the clock runs again once the boat is away"
+    );
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
-    assert!(flag(&app, "woke_in_vale"), "the boat leaves the island behind");
+    assert!(
+        flag(&app, "woke_in_vale"),
+        "the boat leaves the island behind"
+    );
     // Up the Coast's path and out at the top right, into the Vale.
     let out = top_way_out(&app);
     leave_by(&mut app, out, Act::Up);

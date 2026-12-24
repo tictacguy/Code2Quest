@@ -1157,7 +1157,10 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     }
     for f in &read {
         let parked = PARKED_CONTENT.iter().any(|(p, _)| p == f);
-        if !settable.contains(f) && !parked && !f.starts_with("secret:") && !f.starts_with("trigger:")
+        if !settable.contains(f)
+            && !parked
+            && !f.starts_with("secret:")
+            && !f.starts_with("trigger:")
         {
             problems.push(format!("flag {f} is checked but never set"));
         }
@@ -1165,10 +1168,14 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     // A parked flag comes off the list as soon as something sets it, or nothing reads it.
     for (f, why) in PARKED_CONTENT {
         if settable.contains(*f) {
-            problems.push(format!("flag {f} is set now: take it off PARKED_CONTENT ({why})"));
+            problems.push(format!(
+                "flag {f} is set now: take it off PARKED_CONTENT ({why})"
+            ));
         }
         if !read.iter().any(|r| r == f) {
-            problems.push(format!("flag {f} is read by nothing: take it off PARKED_CONTENT"));
+            problems.push(format!(
+                "flag {f} is read by nothing: take it off PARKED_CONTENT"
+            ));
         }
     }
     for p in c.companions.keys() {
@@ -1786,7 +1793,11 @@ fn there_are_no_coins_until_the_mainland() {
         }
     }
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
-    for file in ["scenes/prologue.toml", "scenes/island.toml", "npcs/saltmere.toml"] {
+    for file in [
+        "scenes/prologue.toml",
+        "scenes/island.toml",
+        "npcs/saltmere.toml",
+    ] {
         let text = std::fs::read_to_string(data.join(file)).unwrap();
         assert!(!text.contains("\"gold:"), "{file} hands over coins");
     }
@@ -1818,7 +1829,11 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
     let when = |t: &toml::Table| -> Vec<String> {
         t.get("when")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default()
     };
     let has = |w: &[String], c: &str| w.iter().any(|x| x == c);
@@ -1845,7 +1860,10 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
         for t in list(&f, "triggers") {
             if t.get("scene").and_then(|v| v.as_str()) == Some("discovery") {
                 let w = when(&t);
-                assert!(has(&w, "flag:massacre") && has(&w, "!flag:saw_family"), "{w:?}");
+                assert!(
+                    has(&w, "flag:massacre") && has(&w, "!flag:saw_family"),
+                    "{w:?}"
+                );
                 discovery += 1;
             }
         }
@@ -1885,7 +1903,12 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
                 continue;
             }
             let own = format!("flag:{id}_fallen");
-            for entry in npc.get("talk").and_then(|v| v.as_array()).into_iter().flatten() {
+            for entry in npc
+                .get("talk")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
                 let e = entry.as_table().unwrap();
                 let node = e["node"].as_str().unwrap();
                 if ["fallen", "fallen_again", "covered"].contains(&node) {
