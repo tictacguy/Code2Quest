@@ -629,40 +629,36 @@ impl<'a> Painter<'a> {
 
     /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
     fn ground_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Rgb {
-        let Some(own) = self.ground(tx, ty) else {
-            return INK;
-        };
-        if !self.kind(own).def.blend {
-            return self.texel(own, tx, ty, wx, wy);
+        match self.corner_of((tx, ty), wx, wy) {
+            None => INK,
+            Some((own, None)) => self.texel(own, tx, ty, wx, wy),
+            Some((_, Some(corner))) => self.colour(&corner, wx, wy, |k| {
+                self.texel(corner.grounds[k].0, tx, ty, wx, wy)
+            }),
         }
-        // The corner of the cells nearest this pixel.
+    }
+
+    /// The ground of cell (`tx`, `ty`) at a world pixel and, when it blends with others round
+    /// the corner of the cells nearest the pixel, that corner; none for a cell without ground.
+    fn corner_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Option<(usize, Option<Corner>)> {
+        let own = self.ground(tx, ty)?;
+        if !self.kind(own).def.blend {
+            return Some((own, None));
+        }
         let (cx, cy) = (
             (wx - TILE / 2).div_euclid(TILE),
             (wy - TILE / 2).div_euclid(TILE),
         );
         let corner = self.corner(own, cx, cy, (wx, wy));
-        if corner.n == 1 {
-            return self.texel(own, tx, ty, wx, wy);
-        }
-        self.colour(&corner, wx, wy, |k| {
-            self.texel(corner.grounds[k].0, tx, ty, wx, wy)
-        })
+        Some((own, (corner.n > 1).then_some(corner)))
     }
 
     /// For tests: the ground under a quarter, as the painter picks it.
     #[doc(hidden)]
     pub fn low_ground(&self, wx: i32, wy: i32) -> Option<usize> {
-        let (tx, ty) = self.source(wx.div_euclid(TILE), wy.div_euclid(TILE), wx, wy);
-        let own = self.ground(tx, ty)?;
-        if !self.kind(own).def.blend {
-            return Some(own);
-        }
-        let (cx, cy) = (
-            (wx - TILE / 2).div_euclid(TILE),
-            (wy - TILE / 2).div_euclid(TILE),
-        );
-        let c = self.corner(own, cx, cy, (wx, wy));
-        Some(c.grounds[c.n - 1].0)
+        let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let (own, corner) = self.corner_of(self.source(x, y, wx, wy), wx, wy)?;
+        Some(corner.map_or(own, |c| c.grounds[c.n - 1].0))
     }
 
     /// The grounds round the corner where cells (`cx`, `cy`) to (`cx + 1`, `cy + 1`) meet, for
