@@ -1,4 +1,6 @@
-# Grandpa's boathouse: his boat under a tarp, which nobody is allowed to touch.
+# Grandpa's boathouse: his boat under a tarp, which nobody is allowed to touch, in the middle
+# of the room in line with the door. His nets hang by the west wall; his tools, a barrel and a
+# crate stand by the east one.
 
 id = "boathouse"
 name = "The Boathouse"
@@ -11,9 +13,9 @@ exit = { at = [0, 0], to = "saltmere", pos = [48, 50] }
 grid = '''
 ############
 ##o#####o###
-#x.......x0#
-#..lUr.....#
-#..........#
+#N.......T0#
+#...lUr....#
+#.........x#
 #####_######
 '''
 
@@ -27,9 +29,11 @@ grid = '''
 "_" = "rug"
 "o" = "window"
 "x" = "crate"
+"N" = "net_rack"
+"T" = "shelf_tools"
 
 [[signs]]
-at = [4, 3]
+at = [5, 3]
 text = ["Grandpa's boat, asleep under its tarp. You were told never to touch it."]
 scene = "launch"
 when = ["flag:take_boat"]

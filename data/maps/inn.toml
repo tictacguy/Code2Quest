@@ -1,8 +1,9 @@
 # The Barley & Bell, Thornwick's inn, seen in depth like the buildings outside: a back wall two
 # rows high, side walls seen from above and a low front wall with the door in the middle. The bar
-# keeps to the west, its kegs on the side wall and its shelves on the back wall; the hearth has an
-# armchair on each side and a rug in front; the two tables have their chairs at the ends and
-# behind them. The stairs up are in the back wall, the notice board beside them.
+# keeps to the west, with its stools in front, its barrels at the end and its shelves on the back
+# wall; the hearth is between the windows. The stairs up stand in the north east corner, against
+# the back wall, their foot the warp. A square table laid for four stands on a rug in the middle,
+# a long table on each side, and a plant on each side of the mat by the way out.
 
 id = "inn"
 name = "The Barley & Bell"
@@ -15,18 +16,35 @@ exit = { at = [0, 0], to = "thornwick", pos = [15, 23] }
 
 grid = '''
 L^^^^^^^^^^^^R
-L#pco#<N#H#o#R
-Lk,,,K..a.a.wR
-Lk(=~)..123..R
-L.s.s...789.SR
-L........hh..R
-L.hh....rijl.R
-Lrtul........R
-L0z...._.eEPUR
+Lpc#o##H#o###R
+L....0....ABCR
+L(=~)0....DEFR
+L.ss.1223....R
+L....lTUr....R
+LhNg.lVWr.hNgR
+LhMg.7889.hMgR
+LP....._....PR
 [------.-----]
 '''
 
 [legend]
+"A" = "stair_up_w_n"
+"B" = "stair_up_m_n"
+"C" = "stair_up_e_n"
+"D" = "stair_up_w_s"
+"E" = "stair_up_m_s"
+"F" = "stair_up_e_s"
+"T" = "table_sq_nw"
+"U" = "table_sq_ne"
+"V" = "table_sq_sw"
+"W" = "table_sq_se"
+"l" = "chair_side_r_rug"
+"r" = "chair_side_l_rug"
+"N" = "table_long_n"
+"M" = "table_long_s"
+"h" = "chair_side_r"
+"g" = "chair_side_l"
+"0" = "barrel"
 "L" = "wall_inn_side_l"
 "R" = "wall_inn_side_r"
 "^" = "wall_inn_top"
@@ -37,7 +55,6 @@ L0z...._.eEPUR
 "p" = "shelf_pantry"
 "c" = "shelf_crockery"
 "o" = "window_inn"
-"N" = "notice_board"
 "H" = "hearth_inn"
 "<" = "stairs_wood_up"
 "," = "floor_stone"
@@ -58,29 +75,19 @@ L0z...._.eEPUR
 "8" = "carpet_s"
 "9" = "carpet_se"
 "S" = "side_shelf_r"
-"h" = "chair"
-"r" = "chair_side_r"
-"l" = "chair_side_l"
-"t" = "tavern_table_l"
-"u" = "tavern_table_r"
-"i" = "inn_table_l"
-"j" = "inn_table_r"
-"U" = "lute_stand"
-"0" = "barrel"
 "z" = "sacks"
 "_" = "rug"
 "e" = "long_chest_l"
-"E" = "long_chest_r"
 "P" = "plant"
 
 [[warps]]
-at = [6, 1]
+at = [10, 3]
 to = "inn_upstairs"
-pos = [6, 5]
+pos = [10, 4]
 
 [[npcs]]
 npc = "marta"
-at = [3, 2]
+at = [4, 2]
 facing = "down"
 
 [[npcs]]

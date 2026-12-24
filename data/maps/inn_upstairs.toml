@@ -1,4 +1,5 @@
-# The rooms over the Barley & Bell: the party's room on the left, Tamsin's on the right.
+# The rooms over the Barley & Bell: the party's room on the left, Tamsin's on the right. The
+# stairs down stand in the north east corner, over the inn's, their foot the warp.
 
 id = "inn_upstairs"
 name = "Barley & Bell, upstairs"
@@ -9,16 +10,22 @@ music = "town"
 
 grid = '''
 ##############
-###o##o#o##oD#
-#HH.HH.#.Yn..#
-#bb.bb.#.Z.h.#
-#c123c.#.c.t.#
+###o##o##o####
+#HH.HH.#H.XVW#
+#bb.bb.#b.def#
+#c123c.#c....#
 #.789........#
-#P....>.....P#
+#P..........P#
 ##############
 '''
 
 [legend]
+"X" = "stair_down_w_n"
+"V" = "stair_down_m_n"
+"W" = "stair_down_e_n"
+"d" = "stair_down_w_s"
+"e" = "stair_down_m_s"
+"f" = "stair_down_e_s"
 "#" = "wall_wood"
 "." = "floor_wood"
 "1" = "carpet_nw"
@@ -27,20 +34,13 @@ grid = '''
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-">" = "stairs_wood_down"
-"D" = "dresser"
 "P" = "plant"
-"Z" = "bed_asleep"
-"Y" = "bed_asleep_head"
 "b" = "bed"
 "H" = "bed_head"
 "c" = "blanket_chest"
-"h" = "chair"
-"n" = "nightstand"
 "o" = "window"
-"t" = "table"
 
 [[warps]]
-at = [6, 6]
+at = [10, 3]
 to = "inn"
-pos = [6, 2]
+pos = [10, 4]
