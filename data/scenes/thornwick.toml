@@ -1169,6 +1169,16 @@ start = "a"
 speaker = "mira"
 say = [["Where are you going? I want to see Nilo."]]
 
+# The same at the town gate, one step back inside.
+[[scene]]
+id = "mira_wants_nilo_gate"
+start = "a"
+
+[scene.nodes.a]
+speaker = "mira"
+say = [["Where are you going? I want to see Nilo."]]
+do = ["warp:thornwick:45:57"]
+
 # --- The Drownway (8.17) -----------------------------------------------------------------------
 
 # Waddlo's mule.

@@ -59,3 +59,8 @@ text = ["Low down on the banister, scratches and scribbles."]
 [[signs]]
 at = [5, 1]
 text = ["Aldren standing, far over on the left. The rest of the canvas is empty."]
+
+[[npcs]]
+npc = "aldren"
+at = [10, 6]
+facing = "left"

@@ -54,3 +54,7 @@ at = [2, 3]
 [[npcs]]
 npc = "twondo"
 at = [6, 3]
+
+[[signs]]
+at = [7, 4]
+scene = "twinda_cradle"

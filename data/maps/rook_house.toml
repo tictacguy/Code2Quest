@@ -54,3 +54,11 @@ text = ["A blanket patched with fishing line."]
 [[npcs]]
 npc = "grumbolt"
 at = [6, 3]
+
+[[signs]]
+at = [4, 3]
+scene = "grumbolt_table"
+
+[[signs]]
+at = [4, 4]
+scene = "grumbolt_table"

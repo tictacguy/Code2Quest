@@ -4,7 +4,6 @@ name = "La casa vuota"
 region = "Valle di Thornwick"
 
 [[signs]]
-text = ["Apparecchiata per uno. Il pane è duro come pietra."]
 
 [[signs]]
 text = ["Disfatto da un solo lato."]

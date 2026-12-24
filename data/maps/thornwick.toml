@@ -151,11 +151,15 @@ pos = [7, 8]
 at = [24, 45]
 to = "thornwick_cottage"
 pos = [4, 5]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
 
 [[warps]]
 at = [72, 30]
 to = "shop"
 pos = [7, 7]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
 
 [[warps]]
 at = [54, 15]
@@ -181,6 +185,8 @@ pos = [4, 5]
 at = [11, 14]
 to = "hal_house"
 pos = [6, 6]
+when = ["any:!flag:keeper_down|flag:nilo_met_after"]
+blocked = "I want to see Nilo."
 
 [[warps]]
 at = [71, 11]
@@ -257,11 +263,11 @@ text = ["GRUNK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
 at = [43, 28]
-text = ["A weathered statue of a hooded scribe holding an open book. The plaque is worn smooth.", "Someone has left a sprig of barley at its feet."]
+scene = "statue"
 
 [[signs]]
 at = [48, 29]
-text = ["The village well. The rope is new; the bucket is not."]
+scene = "well"
 
 # The forge's own door, shut: Grunk works in the open bay in front of it.
 
@@ -325,6 +331,41 @@ text = ["The path ends in the brambles. There's no way through here."]
 [[signs]]
 at = [2, 11]
 text = ["The path ends in the brambles. There's no way through here."]
+
+[[signs]]
+at = [44, 28]
+scene = "statue"
+
+# Day 2: the place where Nilo played.
+[[signs]]
+at = [46, 28]
+scene = "nilo_empty_spot"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+# On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
+# her mother, the archivist and the store, whose people no longer know her (the "when" of those
+# warps; TODO: the line there is hers, blocked_speaker = "mira", once the engine reads it).
+[[triggers]]
+id = "mira_gate"
+at = [[44, 58], [45, 58], [46, 58]]
+when = ["flag:keeper_down", "!flag:nilo_met_after"]
+scene = "mira_wants_nilo_gate"
+repeat = true
+
+# Day 2, out of Ommelda's door: he said to blow the whistle.
+[[triggers]]
+id = "whistle_hint"
+at = [[23, 46], [25, 46], [24, 47]]
+when = ["flag:night_passed", "!flag:keeper_down", "flag:asked_home", "!party:mira"]
+scene = "whistle_hint"
+
+# Day 2, back in town once the shells have been heard, if any was sold: by the gate, and by the
+# doors of Ommelda and Grumbolt for whoever hears them inside the walls.
+[[triggers]]
+id = "shells_sold"
+at = [[44, 56], [45, 56], [46, 56], [24, 47], [34, 47]]
+when = ["flag:night_passed", "!flag:keeper_down", "flag:heard_cave", "party:mira", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+scene = "shells_sold"
 
 # The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, Mira is
 # here on day 1 only: on day 2 she is at home, and on day 3 she is with the hero.

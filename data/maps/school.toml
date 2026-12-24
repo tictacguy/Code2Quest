@@ -29,3 +29,35 @@ grid = '''
 "L" = "lectern"
 "d" = "desk"
 "P" = "plant"
+
+[[signs]]
+at = [3, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [7, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [3, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [7, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 1]
+scene = "school_board"
+
+[[signs]]
+at = [7, 2]
+scene = "school_register"

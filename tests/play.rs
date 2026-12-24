@@ -735,6 +735,7 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     talk_to(&mut app, "ommelda");
     assert!(flag(&app, "asked_home"));
     go_out(&mut app, Dir::Down, "thornwick");
+    set_off(&mut app, "whistle_hint");
     assert!(flag(&app, "whistle_hint_seen"), "the hero thinks of it");
     use_key_item(&mut app, "whistle_nilo");
     assert!(with_mira(&app), "Mira joins");

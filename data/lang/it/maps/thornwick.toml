@@ -3,6 +3,25 @@ id = "thornwick"
 name = "Thornwick"
 region = "Valle di Thornwick"
 
+[[warps]]
+
+[[warps]]
+blocked = "Voglio vedere Nilo."
+
+[[warps]]
+blocked = "Voglio vedere Nilo."
+
+[[warps]]
+
+[[warps]]
+
+[[warps]]
+
+[[warps]]
+
+[[warps]]
+blocked = "Voglio vedere Nilo."
+
 [[signs]]
 text = ["LA VONGOLA OFFESA."]
 
@@ -15,13 +34,8 @@ text = [
 ]
 
 [[signs]]
-text = [
-  "Una statua consumata dalle intemperie: una scriba incappucciata con un libro aperto. La targa è liscia, illeggibile.",
-  "Qualcuno ha lasciato una spiga d'orzo ai suoi piedi.",
-]
 
 [[signs]]
-text = ["Il pozzo del villaggio. La corda è nuova; il secchio no."]
 
 [[signs]]
 text = ["La porta dietro il portico è sbarrata. Grunk lavora qui fuori, dove gira l'aria."]
@@ -64,3 +78,7 @@ text = ["Il sentiero finisce in mezzo ai rovi. Di qui non si passa."]
 
 [[signs]]
 text = ["Il sentiero finisce in mezzo ai rovi. Di qui non si passa."]
+
+[[signs]]
+
+[[signs]]

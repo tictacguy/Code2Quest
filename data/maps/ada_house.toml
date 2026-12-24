@@ -38,4 +38,5 @@ grid = '''
 
 [[npcs]]
 npc = "bucklara"
-at = [6, 3]
+at = [3, 3]
+facing = "down"

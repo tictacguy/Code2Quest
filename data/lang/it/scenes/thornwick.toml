@@ -612,6 +612,12 @@ id = "mira_wants_nilo"
 say = [["Dove vai? Voglio vedere Nilo."]]
 
 [[scene]]
+id = "mira_wants_nilo_gate"
+
+[scene.nodes.a]
+say = [["Dove vai? Voglio vedere Nilo."]]
+
+[[scene]]
 id = "drownway_mule"
 
 [scene.nodes.a]

@@ -50,3 +50,58 @@ at = [6, 3]
 npc = "mira"
 at = [2, 3]
 when = ["flag:night_passed", "!flag:keeper_down", "!party:mira"]
+
+# What changes with the story: on day 2 Nilo's bed is a heap of stores, on day 3 Mira's is a
+# wardrobe.
+[[patches]]
+at = [7, 4]
+tile = "sacks"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [7, 5]
+tile = "basket"
+when = ["flag:night_passed", "!flag:keeper_down"]
+
+[[patches]]
+at = [1, 4]
+tile = "wardrobe"
+when = ["flag:keeper_down"]
+
+[[patches]]
+at = [1, 5]
+tile = "floor_wood"
+when = ["flag:keeper_down"]
+
+[[signs]]
+at = [4, 3]
+scene = "cottage_table"
+
+[[signs]]
+at = [4, 4]
+scene = "cottage_table"
+
+[[signs]]
+at = [5, 1]
+scene = "cottage_wall"
+
+[[signs]]
+at = [7, 4]
+scene = "cottage_nilo_bed"
+
+[[signs]]
+at = [7, 5]
+scene = "cottage_nilo_bed"
+
+[[signs]]
+at = [1, 4]
+scene = "cottage_mira_bed"
+
+[[signs]]
+at = [1, 5]
+scene = "cottage_mira_bed"
+when = ["!flag:keeper_down"]
+
+[[signs]]
+at = [3, 2]
+scene = "cottage_shelf"

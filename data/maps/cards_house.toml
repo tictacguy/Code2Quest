@@ -47,3 +47,11 @@ text = ["Two hats of the same kind. One is far more worn than the other."]
 [[signs]]
 at = [4, 1]
 text = ["Cold. Someone had already laid the wood for the evening."]
+
+[[signs]]
+at = [4, 3]
+scene = "cards_table"
+
+[[signs]]
+at = [4, 4]
+scene = "cards_table"
