@@ -9460,6 +9460,17 @@ shadow = false
 glow = 26
 
 [[tile]]
+id = "lair_basin"
+sprite = "lair_basin"
+walk = false
+encounter = 0
+glyph = "u"
+color = "stone-4"
+layer = "object"
+tall = true
+ground = "dfloor"
+
+[[tile]]
 id = "lair_bucket"
 sprite = "lair_bucket"
 walk = false
@@ -9467,7 +9478,6 @@ encounter = 0
 glyph = "u"
 color = "oak"
 layer = "object"
-tall = true
 ground = "dfloor"
 
 [anim.lair_circle]

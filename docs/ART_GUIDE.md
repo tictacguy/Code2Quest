@@ -302,7 +302,7 @@ From `tools/art/lair.py`: the room of the battle scene `bs_archive_warden`, seen
 - **The far wall** is two rows: `lair_wall_top` over `lair_wall`. On its lower row stand `lair_column` (16x34), `lair_niche_a` and `lair_niche_b` (48x32) and `lair_wheel` (48x40), these three on the middle of three cells with `block` on the other two.
 - **The way out.** `lair_door` (48x20) is the grotto's stone door from inside, in the near wall: the slab on the west, the gap on the east, as it stands from the grotto. `block` at the sides; its own cell walks.
 - **The circle.** `lair_circle` (80x80, f0-f3, `glow`) is one ground texture, five cells by five. Ground is laid from the map's corner, so it is turned to start at column 5 and row 3: on another map, or elsewhere on this one, change `CX0` and `CY0`. `lair_circle_out` is the same cut with its light out.
-- **On the floor:** `lair_mound` (48x40) and `lair_table` (48x22), three cells wide with `block` at the sides; `lair_bucket` (48x64), the well's bucket over a dry basin, the same foot; `lair_books_a` to `lair_books_c` (16x16), `lair_books_b` with a damp book on top; `lair_candles` (16x16, f0-f2, `glow`); `lair_column_broken` (16x28).
+- **On the floor:** `lair_mound` (48x40) and `lair_table` (48x22), three cells wide with `block` at the sides; `lair_basin` (48x24), a dry stone basin, the same foot, and `lair_bucket` (16x16), the well's bucket standing beside it; `lair_books_a` to `lair_books_c` (16x16), `lair_books_b` with a damp book on top; `lair_candles` (16x16, f0-f2, `glow`); `lair_column_broken` (16x28).
 
 ### Reedholm's keep, inside (`keep.sprite`)
 
