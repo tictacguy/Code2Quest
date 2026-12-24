@@ -977,7 +977,7 @@ occupation = "Smith"
 faction = "thornwick"
 personality = { courage = 0.6, greed = 0.5, sociability = 0.4, honesty = 0.9, caution = 0.5 }
 knows = ["Rust sentinels in the Archive are old garrison-style armour driven by runes."]
-schedule = [{ time = "night", map = "brannock_house", at = [1, 2], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "brannock_house", at = [2, 2], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "forge" }]
 
 [npc.nodes.forge]
