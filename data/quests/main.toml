@@ -66,3 +66,4 @@ objectives = [
   { id = "back", text = "Bring him back", done = "flag:keeper_down" },
 ]
 reward = { xp = 60 }
+untold = true

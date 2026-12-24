@@ -67,6 +67,8 @@ gear = ["copper_dagger", "leather_jerkin"]
 bio = "Nineteen, a knife and not much patience."
 description_when = [{ when = ["flag:keeper_down"], text = "Nineteen, a knife and not much patience. She's from Thornwick, though nobody in Thornwick remembers her." }]
 locked_when = ["!flag:thornwick_done"]
+# Nobody in town knows her any more, nor whom she lost: no memory, rumour or model line says so.
+untold = true
 personality = { courage = 0.9, loyalty = 0.9, honesty = 0.9, sociability = 0.5, caution = 0.5 }
 likes = ["cooking", "people who keep their promises", "her brother"]
 dislikes = ["show-offs", "wasted food", "being treated like a guest"]
