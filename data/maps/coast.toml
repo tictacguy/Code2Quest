@@ -120,3 +120,12 @@ grid = '''
        zzzzz
           zz
 '''
+
+# The mouth of the grotto, bare only at the Ebb. Nobody goes in without knowing what it is, or
+# without Mira: "party:mira" joins the conditions once she is a companion in the data.
+[[warps]]
+at = [7, 9]
+to = "grotto"
+pos = [5, 22]
+when = ["flag:grotto_known"]
+blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

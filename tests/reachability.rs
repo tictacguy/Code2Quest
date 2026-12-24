@@ -24,8 +24,8 @@
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, parse_action};
 use code2quest::content::{Content, Node};
-use code2quest::field::{Field, found_flag};
-use code2quest::game::{Character, GameState};
+use code2quest::field::{Field, Step, found_flag};
+use code2quest::game::{Character, Dir, GameState};
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -48,6 +48,13 @@ const EXCUSED: &Excused = &[
         (55, 18),
         "the altar's flood and the swim back from the shrine's ledge land on the old quay, \
          above water only at the King's Still, the only time anyone reaches the shrine",
+    ),
+    (
+        "coast",
+        "warp to grotto",
+        (7, 9),
+        "the mouth of the grotto lies under the sea but for the Ebb, and opens only to a party \
+         that knows of it: the_grotto_is_reached_at_the_ebb_and_only_then walks it",
     ),
 ];
 
@@ -488,6 +495,87 @@ fn from_every_arrival_the_party_reaches_every_door_warp_chest_sign_lever_plate_a
         "exceptions with nothing left to excuse:\n{}",
         stale.join("\n")
     );
+}
+
+/// A new game with these flags set.
+fn with_flags(c: &Content, flags: &[&str]) -> GameState {
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let mut g = GameState::new(1, hero, c);
+    g.flags.extend(flags.iter().map(|f| f.to_string()));
+    g
+}
+
+/// The arrivals on `to` that the party `g` gets by walking map `id` from `from`: every step onto
+/// a warp from a cell it reaches, by the game's own rule.
+fn ways(c: &Content, g: &GameState, id: &str, from: (i32, i32), to: &str) -> BTreeSet<(i32, i32)> {
+    let field = Field::enter(id, g, c);
+    let seen = reach(c, &field, from);
+    let mut out = BTreeSet::new();
+    for w in &c.map(id).def.warps {
+        for dir in [Dir::Up, Dir::Down, Dir::Left, Dir::Right] {
+            let (dx, dy) = dir.delta();
+            let mut g = g.clone();
+            (g.x, g.y) = (w.at.0 - dx, w.at.1 - dy);
+            if !seen.contains(&(g.x, g.y)) {
+                continue;
+            }
+            if let Step::Warp(map, x, y) = field.step(&g, dir, c)
+                && map == to
+            {
+                out.insert((x, y));
+            }
+        }
+    }
+    out
+}
+
+/// At the Ebb the party walks from where the boat lands to the circle in the hall under the
+/// grotto, and all the way back. At any other time the sea shuts the grotto's mouth, and at the
+/// Ebb it stays shut to a party that does not know of it.
+#[test]
+fn the_grotto_is_reached_at_the_ebb_and_only_then() {
+    let c = load_with(&[]);
+    let landing = (15, 33);
+    let circle = (7, 7);
+    let ebb = with_flags(&c, &["night_passed", "grotto_known"]);
+
+    let mouth = ways(&c, &ebb, "coast", landing, "grotto");
+    assert_eq!(mouth, BTreeSet::from([(5, 22)]), "the way into the grotto");
+    let door = ways(&c, &ebb, "grotto", (5, 22), "grotto_lair");
+    assert_eq!(door, BTreeSet::from([(7, 11)]), "the way into the hall");
+    let hall = Field::enter("grotto_lair", &ebb, &c);
+    assert!(
+        reach(&c, &hall, (7, 11)).contains(&circle),
+        "the circle is out of reach from the hall's door"
+    );
+
+    assert!(
+        reach(&c, &hall, circle).contains(&(7, 11)),
+        "no way back from the circle to the hall's door"
+    );
+    let out = ways(&c, &ebb, "grotto_lair", (7, 11), "grotto");
+    assert_eq!(out, BTreeSet::from([(23, 2)]), "the way out of the hall");
+    let sand = ways(&c, &ebb, "grotto", (23, 2), "coast");
+    assert_eq!(sand, BTreeSet::from([(9, 11)]), "the way out of the grotto");
+    let coast = Field::enter("coast", &ebb, &c);
+    assert!(
+        reach(&c, &coast, (9, 11)).contains(&landing),
+        "no way back from the grotto to the landing"
+    );
+
+    for (flags, why) in [
+        (&["grotto_known"][..], "before the Ebb"),
+        (
+            &["night_passed", "grotto_known", "keeper_down"][..],
+            "once the sea is back",
+        ),
+        (&["night_passed"][..], "to a party that does not know of it"),
+    ] {
+        let g = with_flags(&c, flags);
+        let mouth = ways(&c, &g, "coast", landing, "grotto");
+        assert!(mouth.is_empty(), "the grotto opens {why}");
+    }
 }
 
 /// Two copies of one small map that the party enters by a warp on its west side: in one the
