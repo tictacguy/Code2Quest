@@ -55,7 +55,7 @@ description = "A gnawer with gilded fur and a ruby tooth. Nobody knows where it 
 [[enemy]]
 id = "copperbeak_rare"
 name = "Stormcrest"
-sprite = "copperbeak_rare"
+sprite = "reedstalker_rare"
 level = 3
 hp = 20
 attack = 14
