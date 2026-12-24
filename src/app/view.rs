@@ -309,7 +309,20 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         };
         if let Some(sp) = art.sprite(name) {
             let feet = chest.at.1 * TILE + TILE;
-            let frame = sp.frame("base").unwrap_or(&sp.frames[0]).name.clone();
+            // A look is drawn like its tile on the map: moving with its `[anim]` table, and
+            // with a shadow only where the tile has one. A chest stays still, shadow and all.
+            let look = chest
+                .look
+                .as_ref()
+                .and_then(|l| content.tile_index.get(l))
+                .map(|&t| content.tile(t));
+            let frame = look
+                .and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1))
+                .or_else(|| sp.frame("base"))
+                .unwrap_or(&sp.frames[0])
+                .name
+                .clone();
+            let shadowed = look.is_none_or(|t| t.shadow.unwrap_or(!t.walk));
             let half = if chest.look.is_some() {
                 (sp.width as i32 * 2 / 5).clamp(4, 12)
             } else {
@@ -322,7 +335,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 sprite: name.into(),
                 frame,
                 recolor: Vec::new(),
-                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
+                shadow: shadowed.then_some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
                 scenery: chest.look.is_some(),
                 lit: false,
             });
