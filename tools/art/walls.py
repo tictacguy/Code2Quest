@@ -11,6 +11,12 @@ room" in docs/ART_GUIDE.md), so a map only says where a wall stands.
   bottom_tee             where a wall between two rooms comes down to it
   v v_top v_end          a wall between two rooms, its free north end, the face of its south end
   tee tee_l tee_r        the same with a face on both sides, only on the left, only on the right
+  l_up c_up r_up         the upper cell of a face two cells high: its cornice and no footing
+  l_low c_low r_low      the lower cell: its footing and no cornice, so the two read as one wall
+  tee_up tee_l_up tee_r_up, tee_low tee_l_low tee_r_low
+                         the tees against such a face
+
+`rooms.sprites()` writes wall_stone; wall_wood is in objects.py and wall_ashlar in rooms.py.
 
 Light from the top left. Standard library only."""
 from common import grid, sprite_text
@@ -19,9 +25,14 @@ OUT = 'assets/sprites/tiles/structures.sprite'
 
 # What a strip is made of: its lit edge, its one colour, its shaded edge; the lit and plain tones
 # of the low wall's outer face and the ink between its pieces; how far apart those pieces are.
-WOOD = {'lit': 's', 'top': 'n', 'dark': 'U', 'face_lit': 'U', 'face': 'u', 'seam': 'm', 'step': 5}
-ASHLAR = {'lit': 'w', 'top': '5', 'dark': '4', 'face_lit': '4', 'face': '3', 'seam': '2', 'step': 8}
-STONE = {'lit': '4', 'top': '3', 'dark': '2', 'face_lit': '2', 'face': '1', 'seam': 'K', 'step': 8}
+# `high` and `under` say which rows of the face c take the place of others where the face is two
+# cells high: in the upper cell the footing goes, in the lower one the cornice.
+WOOD = {'lit': 's', 'top': 'n', 'dark': 'U', 'face_lit': 'U', 'face': 'u', 'seam': 'm', 'step': 5,
+        'high': {12: 10, 13: 11, 14: 8, 15: 3}, 'under': {0: 3, 1: 10, 2: 11}}
+ASHLAR = {'lit': 'w', 'top': '5', 'dark': '4', 'face_lit': '4', 'face': '3', 'seam': '2', 'step': 8,
+          'high': {8: 10, 9: 2, 14: 12, 15: 11}, 'under': {0: 2, 1: 10}}      # one green band, low
+STONE = {'lit': '4', 'top': '3', 'dark': '2', 'face_lit': '2', 'face': '1', 'seam': 'K', 'step': 8,
+         'high': {15: 12}, 'under': {0: 9, 1: 10, 2: 11, 3: 12}}
 
 STONE_FACE = """
 4444311144443111
@@ -136,17 +147,28 @@ def v_end(m, face):
     return g
 
 
+def swap_rows(g, rows):
+    """g with the rows named in `rows` taken from other rows of it."""
+    return [g[rows.get(y, y)][:] for y in range(16)]
+
+
 def room(m, face):
-    """The frames of a wall seen from above, `face` being its frame c."""
-    return [
+    """The frames of a wall in a room beside `face`, its frames l c r."""
+    c = face[1][1]
+    out = [
         ('side_l', side(m, 'l')), ('side_r', side(m, 'r')),
         ('side_l_tee', side(m, 'l')), ('side_r_tee', side(m, 'r')),
         ('bottom', low(m)), ('bottom_l', low(m, end_l=True)), ('bottom_r', low(m, end_r=True)),
         ('corner_l', corner(m, 'l')), ('corner_r', corner(m, 'r')), ('bottom_tee', bottom_tee(m)),
-        ('v', divider(m)), ('v_top', v_top(m)), ('v_end', v_end(m, face)),
-        ('tee', divider(m, face, True, True)), ('tee_l', divider(m, face, left=True)),
-        ('tee_r', divider(m, face, right=True)),
+        ('v', divider(m)), ('v_top', v_top(m)), ('v_end', v_end(m, c)),
     ]
+    for tail, rows in (('', {}), ('_up', m['high']), ('_low', m['under'])):
+        g = swap_rows(c, rows)
+        out += [('tee' + tail, divider(m, g, True, True)), ('tee_l' + tail, divider(m, g, left=True)),
+                ('tee_r' + tail, divider(m, g, right=True))]
+        if rows:
+            out += [(part + tail, swap_rows(f, rows)) for part, f in face]
+    return out
 
 
 def stone():
@@ -159,5 +181,5 @@ def stone():
 
 def sprites():
     face = stone()
-    return [(OUT, sprite_text('wall_stone', 16, 16, face + room(STONE, face[1][1]),
+    return [(OUT, sprite_text('wall_stone', 16, 16, face + room(STONE, face),
                               'Coursed stone wall: the face l c r, then the frames of a room (tools/art/walls.py).'))]
