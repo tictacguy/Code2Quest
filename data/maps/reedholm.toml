@@ -61,15 +61,15 @@ Y...-----==--..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
 ..n.....oo......XXXXXXX.:::::::::::sss>'s~~~~~~~~~~~~~~~~~~~~~~~
 ...Y....oo......XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
 .........oo.....XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
-Y........oo........-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
-.n.......ooo...ooo--...---............::~~~~~~~~~~~~~~~~~~~~~~~~
-..Y......ooooooooooo...oHH..........ss-~~~~~~~~~~~~~~~~~~~~~~~~~
-...Y.....ooooooo..ooooooHHoo......oooA~~~¤§~~~~~~~~~~~~~~~~~~~~~
-..........ooo.Y.....ooooHHoooo..oooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
-n.....................oo--oooooooo...ss~~~%%%~~~~~~~~~~~%R%~~~~~
-.Y.....................--....ooo......ss)~%I%~~~~~~~~~~~&&&~~~~~
-..Y.........XXXXX......--....XXXXX....ss|~~g~~~~~~~~~~~~~~~~~~~~
-...n........XXlXX......--....XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
+Y........oo`.......-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
+.n......ΨΔwh`ΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΩ.......::~~~~~~~~~~~~~~~~~~~~~~~~
+..Y.....ΠbzwqΞΞΞΞΞδζΞΞΞΞM?Ξu`ΠΠΠΠΠΠΠβs:~~~~~~~~~~~~~~~~~~~~~~~~~
+...Y....ΠΠbΛγγγγγΓΘηηηηη<9ηxqΞΞΞΞΞ/6ΞA~~~¤§~~~~~~~~~~~~~~~~~~~~~
+........ΦΠΠΠΠΠΠΠΠbΛγγγγγVUγγγγγγγγ$*γA~~~~~~~~~~~~~~~~~~%%%~~~~~
+n..............ΦΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΣss~~~%%%~~~~~~~~~~~%R%~~~~~
+.Y.....................--....:::....ssss)~%I%~~~~~~~~~~~&&&~~~~~
+..Y.........XXXXX......--....XXXXX...sss|~~g~~~~~~~~~~~~~~~~~~~~
+...n....Y...XXlXX......--....XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
 ..............----....---....---.........sssss~)|)~~~~~~~~~~~~~~
 ................--------------...............ssssss~)|~~~~~~~~~~
 Y.......-...,...--....--............n....n....Y...ssss~~~~~~~~~~
@@ -101,7 +101,6 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 ":" = "cobble"
 "-" = "path"
 "=" = "bridge_h"
-"H" = "bridge_v"
 "d" = "dock"
 "m" = "dock_h"
 "1" = "boardwalk_ne"
@@ -169,6 +168,42 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "_" = "fish_stall_r"
 ">" = "fish_counter_l"
 "'" = "fish_counter_r"
+
+# The canals: open water, the quays and their cut corners, the steps down to the water, the
+# bridge and a moored boat.
+"$" = "boat_moored_ring_bl"
+"*" = "boat_moored_ring_br"
+"/" = "boat_moored_ring_l"
+"6" = "boat_moored_ring_r"
+"9" = "bridge_canal_v_me"
+"<" = "bridge_canal_v_mw"
+"?" = "bridge_canal_v_ne"
+"M" = "bridge_canal_v_nw"
+"U" = "bridge_canal_v_se"
+"V" = "bridge_canal_v_sw"
+"`" = "canal_k_blxlxwwwx"
+"b" = "canal_k_dwwwxlxlx"
+"h" = "canal_k_wblbwwwww"
+"q" = "canal_k_wblwwwwww"
+"u" = "canal_k_wlxbwwwwx"
+"w" = "canal_k_wwbwwwdww"
+"x" = "canal_k_wwbwwwwww"
+"z" = "canal_k_wwwwwdldw"
+"Γ" = "canal_k_wwwwwdlww"
+"Δ" = "canal_k_wwwwwdxlx"
+"Θ" = "canal_k_wwwwwwdww"
+"Λ" = "canal_k_wwwwxlxdw"
+"Ξ" = "canal_n"
+"Π" = "canal_quay"
+"Σ" = "canal_quay_a_sand"
+"Φ" = "canal_quay_b_grass"
+"Ψ" = "canal_quay_c_grass"
+"Ω" = "canal_quay_d_grass"
+"β" = "canal_quay_d_sand"
+"γ" = "canal_s"
+"δ" = "canal_stairs_n_l"
+"ζ" = "canal_stairs_n_r"
+"η" = "canal_water"
 
 # The keep's gate opens on its great hall.
 [[warps]]
