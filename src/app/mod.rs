@@ -378,7 +378,6 @@ impl Session {
     }
 }
 
-/// What a mode wants after handling a key or a tick.
 /// Set once the start's `first_battle` scene has played (or a game has no need of it).
 pub const FIRST_BATTLE_SEEN: &str = "first_battle_seen";
 /// Set once the start's `first_defeat` scene has played.
@@ -392,6 +391,7 @@ pub struct Pending {
     pub backdrop: Option<String>,
 }
 
+/// What a mode wants after handling a key or a tick.
 pub enum Flow {
     Stay,
     Close,

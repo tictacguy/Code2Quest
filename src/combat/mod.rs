@@ -685,7 +685,7 @@ impl Battle {
         let cmd = cmds[self.rng.below(cmds.len() as u32) as usize];
         self.taken.entry(*unit).or_default().insert(cmd);
         said.push(trf(
-            "{name} steals the {cmd} command!",
+            "The {name} steals the {cmd} command!",
             &[("name", &self.units[thief].name), ("cmd", cmd.name())],
         ));
         said

@@ -287,7 +287,7 @@ fn gull_drawn(app: &App, f: &Field, win: (i32, i32, i32, i32)) -> Option<Item> {
 
 #[test]
 fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
-    assert!(FLIGHT_MIN_FRAMES >= 45, "a second and a half at 30 frames");
+    const { assert!(FLIGHT_MIN_FRAMES >= 45, "a second and a half at 30 frames") };
     let short = Flight::new((0, 0), (1, 0));
     assert_eq!(short.frames, FLIGHT_MIN_FRAMES);
     let long = Flight::new((0, 0), (6, 0));

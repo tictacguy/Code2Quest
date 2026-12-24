@@ -1524,6 +1524,13 @@ pub struct NpcDef {
     pub parked: bool,
 }
 
+impl NpcDef {
+    /// The schedule they keep: none while parked.
+    pub fn kept_schedule(&self) -> impl Iterator<Item = &ScheduleSlot> {
+        self.schedule.iter().filter(|_| !self.parked)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CompanionDef {
