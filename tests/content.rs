@@ -1764,6 +1764,34 @@ fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
 }
 
+/// A new game has no coins until the hero meets money in Thornwick: none to start with, none
+/// in the chests of the island, its lighthouse, the boathouse or the beach of the landing, and
+/// nobody on the island hands any over.
+#[test]
+fn there_are_no_coins_until_the_mainland() {
+    let c = content();
+    assert_eq!(c.start.gold, 0, "a new game starts with no coins");
+    for map in [
+        "saltmere",
+        "lighthouse",
+        "lighthouse_upstairs",
+        "lighthouse_parents",
+        "lighthouse_gran",
+        "lighthouse_attic",
+        "boathouse",
+        "coast",
+    ] {
+        for chest in &c.map(map).def.chests {
+            assert_eq!(chest.gold, 0, "{map}: {} has coins", chest.id);
+        }
+    }
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    for file in ["scenes/prologue.toml", "scenes/island.toml", "npcs/saltmere.toml"] {
+        let text = std::fs::read_to_string(data.join(file)).unwrap();
+        assert!(!text.contains("\"gold:"), "{file} hands over coins");
+    }
+}
+
 /// Before the hero comes down to the kitchen the morning after (`saw_family`), nothing on the
 /// island shows or says that the family is dead. The picture of that morning belongs to the
 /// discovery alone, the three lie on the floor only from then on, and what they "say" lying
