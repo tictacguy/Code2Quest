@@ -7,7 +7,7 @@ start = "a"
 [scene.nodes.a]
 say = [[
   "The ferry landing. A flat-bottomed boat is tied to the post, half full of rainwater.",
-  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS. FOR THE EAST ROAD: ASK AT THE INN.",
+  "A board is nailed above it: FERRY CLOSED UNTIL THE RIVER CALMS.",
   "The river runs fast and brown, west to the sea. Whatever lies across it, and down the east road, will have to wait.",
 ]]
 
