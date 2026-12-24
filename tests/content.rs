@@ -1764,6 +1764,114 @@ fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
 }
 
+/// Before the hero comes down to the kitchen the morning after (`saw_family`), nothing on the
+/// island shows or says that the family is dead. The picture of that morning belongs to the
+/// discovery alone, the three lie on the floor only from then on, and what they "say" lying
+/// there is never reached while they are up and about.
+#[test]
+fn nothing_tells_of_the_family_before_the_kitchen() {
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    let files = |dir: &str| -> Vec<toml::Table> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(data.join(dir)).unwrap() {
+            let p = e.unwrap().path();
+            if p.extension().is_some_and(|x| x == "toml") {
+                out.push(toml::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap());
+            }
+        }
+        out
+    };
+    let list = |t: &toml::Table, key: &str| -> Vec<toml::Table> {
+        t.get(key)
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_table().cloned()).collect())
+            .unwrap_or_default()
+    };
+    let when = |t: &toml::Table| -> Vec<String> {
+        t.get("when")
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .unwrap_or_default()
+    };
+    let has = |w: &[String], c: &str| w.iter().any(|x| x == c);
+
+    // The morning's picture: only in the discovery.
+    let mut pictured = BTreeSet::new();
+    for (dir, key) in [("scenes", "scene"), ("npcs", "npc")] {
+        for f in files(dir) {
+            for item in list(&f, key) {
+                let id = item["id"].as_str().unwrap().to_string();
+                let nodes = item.get("nodes").and_then(|n| n.as_table());
+                for node in nodes.into_iter().flat_map(|t| t.values()) {
+                    if node.get("frame").and_then(|v| v.as_str()) == Some("st9_morning") {
+                        pictured.insert(id.clone());
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(pictured, BTreeSet::from(["discovery".to_string()]));
+    // The discovery itself plays only the morning after, and only once the hero is downstairs.
+    let mut discovery = 0;
+    for f in files("maps") {
+        for t in list(&f, "triggers") {
+            if t.get("scene").and_then(|v| v.as_str()) == Some("discovery") {
+                let w = when(&t);
+                assert!(has(&w, "flag:massacre") && has(&w, "!flag:saw_family"), "{w:?}");
+                discovery += 1;
+            }
+        }
+    }
+    assert_eq!(discovery, 1, "one way into the discovery");
+
+    // The three on the maps: up and about until bedtime, lying on the floor only once seen.
+    let family = ["gran", "mother", "father"];
+    let mut lying = BTreeSet::new();
+    for f in files("maps") {
+        for n in list(&f, "npcs") {
+            let npc = n.get("npc").and_then(|v| v.as_str()).unwrap_or("");
+            if !family.contains(&npc) {
+                continue;
+            }
+            let w = when(&n);
+            if n.get("pose").and_then(|v| v.as_str()) == Some("fallen") {
+                assert!(has(&w, "flag:saw_family"), "{npc} lies there unseen: {w:?}");
+                lying.insert(npc.to_string());
+            } else {
+                assert!(
+                    has(&w, "!flag:bedtime") || has(&w, "!flag:massacre"),
+                    "{npc} up and about the morning after: {w:?}"
+                );
+            }
+        }
+    }
+    assert_eq!(lying.len(), 3, "{lying:?}");
+
+    // What they "say" lying there is never what they say while up: every way to those nodes
+    // needs the morning after, which the standing three never see.
+    let morning = ["flag:massacre", "flag:farewell"];
+    for f in files("npcs") {
+        for npc in list(&f, "npc") {
+            let id = npc["id"].as_str().unwrap();
+            if !family.contains(&id) {
+                continue;
+            }
+            let own = format!("flag:{id}_fallen");
+            for entry in npc.get("talk").and_then(|v| v.as_array()).into_iter().flatten() {
+                let e = entry.as_table().unwrap();
+                let node = e["node"].as_str().unwrap();
+                if ["fallen", "fallen_again", "covered"].contains(&node) {
+                    let w = when(e);
+                    assert!(
+                        w.iter().any(|c| morning.contains(&c.as_str()) || *c == own),
+                        "{id}.{node}: {w:?}"
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// A sensible party for a zone of the open Vale: who has joined by then, at that level, with
 /// the gear the shops sell by then.
 fn zone_party(c: &Content, level: u32, size: usize, s: u64) -> Vec<Character> {
