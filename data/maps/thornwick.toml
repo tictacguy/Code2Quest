@@ -207,10 +207,13 @@ hidden = true
 look = "pot_old"
 look_open = "pot_old_empty"
 
+# A glint on the ground where the bramble path ends: the wooden ring, and no coins (the
+# first coins come with Skrimpa's pouch). Stand-in look until the glint tile lands
+# (final: look = "glint", look_open = "forest_floor").
 [[chests]]
 id = "thornwick_clearing"
 at = [3, 10]
-gold = 35
+item = "wooden_ring"
 hidden = true
 look = "tree_hollow"
 look_open = "tree_hollow_empty"
@@ -262,6 +265,12 @@ text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
 [[signs]]
 at = [83, 30]
 text = ["The door behind the bay is barred. Brannock does his work out here, where the air moves."]
+
+# The brambles at the end of the path, next to the glint.
+
+[[signs]]
+at = [2, 9]
+text = ["The path ends in the brambles. There's no way through here."]
 
 [[patches]]
 at = [44, 11]
