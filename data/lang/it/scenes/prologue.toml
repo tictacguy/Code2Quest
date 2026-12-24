@@ -3,69 +3,111 @@
 id = "intro"
 
 [scene.prelude]
-lines = ["Il mare tiene ciò che prende.", "Lo dice la nonna, e lo dice la pietra sulla scogliera."]
+lines = ["Il mare si tiene quello che prende.", "Lo dice la nonna, e lo dice la tomba sulla scogliera."]
 
 [scene.nodes.a]
 say = [["Lontano, nel mare d'occidente, c'è un'isola con un solo faro e una sola famiglia."]]
 
 [scene.nodes.b]
-say = [["Una notte di tempesta, sotto la lampada che girava, lì nacque una nuova vita."]]
+say = [["Una notte, sotto la lampada che girava, in casa si sentì un pianto nuovo."]]
 
 [scene.nodes.c]
 say = [["Guarda che pugni. Qui ci vuole un nome bello forte."]]
 
 [scene.nodes.d]
-say = [["{hero}. Ecco Saltmere, tesoro mio. Questa è casa."]]
+say = [["{hero}. Ciao, tesoro mio."]]
 
 [scene.nodes.e]
-say = [["{hero} crebbe tra gli scogli e la marea, una spanna in più ogni primavera."]]
+say = [["Dorme?"]]
 
 [scene.nodes.f]
-say = [["Occhio all'olio della lampada, {hero}. E alle dita. Soprattutto alle dita."]]
+say = [["Adesso sì. Non respirare."]]
 
 [scene.nodes.g]
-say = [["Giorni di granchi nel secchio e sale nei capelli. La vita scorreva senza pensieri."]]
+say = [["{hero} crebbe tra gli scogli e la marea, una spanna in più ogni primavera."]]
 
 [scene.nodes.h]
-say = [["Ogni bambino mostra presto la sua indole. Sulla sabbia, la tua venne fuori."]]
+say = [["Attento a quell'asse, {hero}. Un giorno o l'altro lo aggiusto, questo pontile."]]
 
 [scene.nodes.i]
-say = [["Là fuori il mondo è crudele, {hero}. Tempeste, fame, e di peggio."]]
+say = [["Papà, perché non andiamo a pescare con la barca di riserva del nonno?"]]
 
 [scene.nodes.j]
-say = [["La nostra gente è venuta qui tanto tempo fa, ed è rimasta. Quest'isola è l'unico posto sicuro."]]
+say = [["Perché quella non si tocca."]]
 
 [scene.nodes.k]
-say = [["Lontano, a est, c'è altra gente. Non andare mai a cercarla. Promettimelo."]]
+say = [["E perché?"]]
 
 [scene.nodes.l]
-say = [["Adesso i tre incanti che impara ogni bambino di qui. IGNIS per il focolare, AQUA per il mare..."]]
+say = [["Perché l'ha detto la nonna. E adesso zitto, che i pesci ci sentono."]]
 
 [scene.nodes.m]
-say = [["...e VITA, per quando ti sbucci un ginocchio per troppo coraggio. Ripetili con me."]]
+say = [["Giorni di aquiloni, granchi nel secchio e sale nei capelli. La vita scorreva senza pensieri."]]
 
 [scene.nodes.n]
-say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
+say = [["E {hero} aveva già il suo gioco preferito."]]
 
 [scene.nodes.o]
-say = [["{hero} promise, e ci credette. L'isola era il mondo intero, e l'unico posto sicuro."]]
+say = [["Nonna, che cosa c'è laggiù?"]]
+
+[scene.nodes.p]
+say = [["Il mare. E dopo il mare, altro mare."]]
+
+[scene.nodes.q]
+say = [["E dopo ancora?"]]
+
+[scene.nodes.r]
+say = [[
+  "La gente dell'est. Gente affamata, e furba per giunta. Nessuno sopravvive, là fuori.",
+  "Per questo la nostra famiglia è venuta a stare qui, tanto tempo fa. Quest'isola è l'unico posto sicuro.",
+]]
+
+[scene.nodes.s]
+say = [["Però il nonno ci è andato."]]
+
+[scene.nodes.t]
+say = [[
+  "Sì. È partito con la barca buona, e il mare se l'è preso.",
+  "Promettimi che tu non ci andrai mai.",
+]]
+
+[scene.nodes.u]
+say = [["Te lo prometto."]]
+
+[scene.nodes.v]
+say = [[
+  "Bravo. Adesso i tre incantesimi, e poi a letto. IGNIS per il focolare, AQUA per il mare...",
+  "...e VITA, per quando fai il coraggioso e ti sbucci un ginocchio. Ripetili con me.",
+]]
+
+[scene.nodes.runes]
+say = [["Hai imparato le rune IGNIS, AQUA e VITA."]]
+
+[scene.nodes.w]
+say = [["{hero} aveva promesso, e ci credeva. Per lui l'isola era il mondo intero."]]
 
 [scene.nodes.date]
-caption = "1 di Fioritura, anno ????"
-say = [["Molti anni dopo. Una mattina come tutte le altre."]]
+caption = "1° di Fioritura, anno ????"
+say = [["Molti anni dopo."]]
 
 [[scene]]
 id = "book"
 
-[scene.nodes.a]
+[scene.nodes.first]
 say = [
   [
-    "Un libro di vecchie storie di mare. Un nastro ne segna una: 'Il guardiano che contò fino a venticinque'.",
-    "'Ogni anno il guardiano accendeva una lampada in più per l'amico perduto, e ogni anno il mare restava buio.'",
-    "'La venticinquesima notte una luce tornò sull'acqua. Era verde, e non bussò.'",
-    "Sotto la storia, a matita, una vecchia calligrafia: 'Anche loro tengono il conto. J.'",
+    "Un libro di vecchie storie di mare. C'è un segnalibro all'inizio di una storia: \"Le venticinque lampade\".",
+    "\"C'era un guardiano che aveva perso un amico in mare. Ogni anno, per lui, accendeva una lampada in più.\"",
+    "\"La gente gli diceva: non torna. Lui rispondeva: lo so. E ne accendeva un'altra.\"",
+    "\"Il venticinquesimo anno le accese tutte. Poi le spense, una per una, e andò a dormire.\"",
   ],
 ]
+
+[scene.nodes.again]
+say = [["Da piccolo me la facevo leggere sempre. La nonna faceva le voci."]]
+
+[scene.nodes.morning]
+say = [["Il segnalibro è al suo posto."]]
 
 [[scene]]
 id = "grave"
@@ -73,62 +115,138 @@ id = "grave"
 [scene.nodes.a]
 say = [
   [
-    "Una pietra semplice sull'orlo della scogliera: 'Jonas Merrow. Il mare tiene ciò che prende.'",
-    "Qualcuno ci ha lasciato dei fiori di scogliera freschi. La nonna non sale quassù da anni.",
+    "Una tomba semplice, sull'orlo della scogliera: \"Jonas Merrow. Il mare si tiene quello che prende.\"",
+    "La mamma ci porta sempre dei fiori freschi. La nonna non sale quassù da anni.",
   ],
 ]
+
+[scene.nodes.second]
+say = [
+  [
+    "Ciao, nonno. La mamma dice che raccontavi delle belle storie.",
+    "Mi sarebbe piaciuto sentirne una.",
+  ],
+]
+
+[scene.nodes.third]
+say = [["Da quassù si sente soltanto il vento."]]
+
+[scene.nodes.shell]
+say = [["{hero} posa la conchiglia a righe accanto ai fiori."]]
+
+[scene.nodes.shell_from_gran]
+say = [["Questa te la manda la nonna."]]
+
+[scene.nodes.shell_for_gran]
+say = [["La nonna voleva che te la portassi."]]
+
+[scene.nodes.shell_own]
+say = [["Questa è per te. So che ti piacevano a righe."]]
+
+[scene.nodes.morning]
+say = [["Nonno, prendo la tua barca."]]
+
+[[scene]]
+id = "striped_shell"
+
+[scene.nodes.a]
+say = [["Una conchiglia a righe. Al nonno piacevano così."]]
 
 [[scene]]
 id = "grandpa_door"
 
-[scene.nodes.a]
-say = [["La stanza del nonno. È chiusa a chiave da che ti ricordi, e la chiave ce l'ha la nonna."]]
+[scene.nodes.first]
+say = [["La stanza del nonno. È chiusa a chiave da che mi ricordo, e la chiave ce l'ha la nonna."]]
+
+[scene.nodes.again]
+say = [["Una volta ho guardato dal buco della serratura. C'era solo buio."]]
+
+[scene.nodes.morning]
+say = [["La serratura è chiusa. Hanno spaccato il legno."]]
 
 [[scene]]
 id = "sleep"
+
+[scene.nodes.day]
+say = [["Il mio letto, rifatto male come sempre. È ancora giorno."]]
+
+[scene.nodes.gran_first]
+say = [["Prima passo dalla nonna."]]
+
+[scene.nodes.slept]
+say = [["Ho dormito quasi tutta la notte."]]
+
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
 
 [scene.nodes.a]
 say = [["{hero} si addormenta al lento girare della lampada."]]
 
 [scene.nodes.b]
-say = [["Dopo mezzanotte una luce verde guizza alla finestra. {hero} non si sveglia."]]
+say = [["Dopo mezzanotte, alla finestra lampeggia una luce verde. {hero} apre gli occhi per un istante, poi si riaddormenta."]]
 
 [scene.nodes.c]
-say = [["Mattina. La casa è silenziosissima."]]
+say = [["Mattina. In casa non si sente niente."]]
 
 [scene.nodes.d]
 say = [["Mamma? Papà? Nonna?"]]
 
 [[scene]]
+id = "door_seen"
+
+[scene.nodes.a]
+say = [["La porta del nonno... è spaccata."]]
+
+[[scene]]
+id = "discovery"
+
+[scene.nodes.b]
+say = [["Papà?"]]
+
+[scene.nodes.c]
+say = [["Nessuno si muove."]]
+
+[[scene]]
+id = "not_yet"
+
+[scene.nodes.a]
+say = [["Non posso andarmene così. Devo capire che cosa è successo."]]
+
+[scene.nodes.upstairs]
+say = [["Devo guardare anche di sopra."]]
+
+[scene.nodes.grandpa]
+say = [["Prima voglio entrare nella stanza del nonno."]]
+
+[[scene]]
 id = "grandpa_room"
 
 [scene.nodes.a]
-say = [
-  [
-    "La porta del nonno è spaccata a metà. Qualcuno l'ha forzata durante la notte.",
-    "Dentro la polvere è stata smossa, ma il vecchio armadio è ancora chiuso.",
-  ],
-]
+say = [["La porta del nonno... è spaccata."]]
+
+[scene.nodes.b]
+say = [["In tutti questi anni non l'avevo mai vista aperta."]]
 
 [[scene]]
 id = "look_again"
 
-[scene.nodes.a]
-say = [
-  ["Aspetta. Non ho ancora guardato bene."],
-  ["Non ancora. Qui dentro c'è qualcosa. Deve esserci."],
-]
+[scene.nodes.first]
+say = [["Aspetta. Devo guardare meglio."]]
+
+[scene.nodes.again]
+say = [["Hanno spaccato la porta per entrare qui. Un motivo ci sarà."]]
 
 [[scene]]
 id = "wardrobe"
 
 [scene.nodes.a]
-say = [
-  [
-    "L'armadio si apre con un gemito. Dentro, piegati con cura, ci sono i vestiti da viaggio del nonno.",
-    "Ti stanno come se ti avessero aspettato.",
-  ],
-]
+say = [["L'armadio si apre cigolando. Dentro, piegati con cura, ci sono dei vecchi vestiti da viaggio del nonno e una borsa."]]
+
+[scene.nodes.b]
+say = [["Qui non ci posso restare."]]
+
+[scene.nodes.c]
+say = [["{hero} si cambia e prende la borsa."]]
 
 [[scene]]
 id = "alone"
@@ -136,32 +254,67 @@ id = "alone"
 [scene.nodes.a]
 say = [
   [
-    "E adesso cosa faccio? Non è rimasto nessuno a cui chiedere.",
+    "E adesso dove vado? Non è rimasto nessuno a cui chiederlo.",
+    "Stanotte ho visto una luce verde alla finestra. E mi sono rimesso a dormire. Non ho sentito niente, nemmeno la porta.",
+    "Chiunque fosse, è passato accanto al mio letto. Perché mi ha lasciato stare? Voglio saperlo.",
     "La nonna diceva che l'isola era l'unico posto sicuro. Non lo era.",
-    "La barca del nonno. Mi hanno sempre detto di non toccarla mai.",
+    "La mia finestra guarda a est. La luce veniva da lì.",
+  ],
+]
+
+[scene.nodes.map]
+say = [["E da quella parte, sulla mappa del nonno, c'è una costa."]]
+
+[scene.nodes.boat]
+say = [["Al capanno c'è la barca di riserva."]]
+
+[[scene]]
+id = "farewell"
+
+[scene.nodes.a]
+say = [["{hero} prende le coperte dai letti e le stende sulla nonna, sulla mamma e su papà, uno per uno."]]
+
+[scene.nodes.b]
+say = [
+  [
+    "Non so che cosa si dice, in questi casi. Lo sapeva la nonna.",
+    "Stavamo bene, qui.",
   ],
 ]
 
 [[scene]]
 id = "launch"
 
+[scene.nodes.first]
+say = [["La barca di riserva del nonno, addormentata sotto il telo. Guai a chi la tocca."]]
+
+[scene.nodes.again]
+say = [["Quella buona è finita in fondo al mare."]]
+
 [scene.nodes.a]
-say = [["{hero} tira via il telo. La barca è vecchia, ma tiene."]]
+say = [["La barca del nonno. Se parto, non so se torno."]]
+choices = [{ text = "Parto." }, { text = "Non ancora." }]
 
 [scene.nodes.b]
-say = [["Scivola giù per lo scalo, nell'acqua grigia."]]
+say = [["Scusa, nonna. Te l'avevo promesso."]]
 
 [scene.nodes.c]
-say = [["{hero} esce a vela oltre il pontile rotto. Alle spalle, la lampada è spenta."]]
+say = [["{hero} tira via il telo. La barca è vecchia, ma sembra ancora buona."]]
 
 [scene.nodes.d]
-say = [["Davanti sta sorgendo il sole. A est."]]
+say = [["La spinge giù per la rampa, fino all'acqua grigia."]]
+
+[scene.nodes.e]
+say = [["La barca prende il vento e supera il pontile rotto. Alle spalle di {hero} il faro è spento. Stanotte non lo accenderà nessuno."]]
+
+[scene.nodes.f]
+say = [["Davanti a lui, a est, il sole è appena spuntato dal mare."]]
 
 [[scene]]
 id = "arrival"
 
 [scene.nodes.a]
-say = [["Giorni dopo la barca si arena sulla terra. {hero} scende su gambe che hanno dimenticato il suolo."]]
+say = [["Qualche giorno dopo, la barca si arena su una spiaggia. {hero} scende, e le gambe non si ricordano più come si sta fermi."]]
 
 [scene.nodes.b]
 say = [["A nord-est, oltre le dune e il prato, sale il fumo dai comignoli di un villaggio."]]

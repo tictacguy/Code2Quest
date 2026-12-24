@@ -706,10 +706,9 @@ impl Shop {
         menu::item_head(app, buf, card, item, Some(&each));
         self.draw_pulses(app, buf, card, item);
         let width = usize::from(card.width.saturating_sub(4));
-        let mut lines: Vec<(String, Rgb)> = wrap(&d.description, width)
-            .into_iter()
-            .map(|l| (l, TEXT))
-            .collect();
+        let words = s.g.text_now(&d.description, &d.description_when, content);
+        let mut lines: Vec<(String, Rgb)> =
+            wrap(words, width).into_iter().map(|l| (l, TEXT)).collect();
         let mut stats = Vec::new();
         for (n, v) in [
             (tr("ATK"), d.attack),

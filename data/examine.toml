@@ -3,7 +3,7 @@
 # spot comes first (see [[signs]] in the maps). Tiles not listed say nothing.
 
 [tiles.anvil]
-text = ["Brannock's anvil, polished bright where the hammer lands and black everywhere else."]
+text = ["An anvil, polished bright where the hammer lands and black everywhere else."]
 
 [tiles.apple_tree]
 text = ["Small, sour apples. The birds get most of them anyway."]
@@ -75,7 +75,7 @@ text = ["The sluice gate stands open. The marsh is lower than it was, and someth
 text = ["Too steep to climb, and the wind up there says so."]
 
 [tiles.ow_mill]
-text = ["The wheel creaks round. Somewhere inside, a sluice holds the marsh back."]
+text = ["The wheel is still. Nobody has turned it in a long while."]
 
 [tiles.ow_ruins]
 text = ["Cut stone, older than the village. The edges were squared by someone patient."]
@@ -126,7 +126,7 @@ text = ["A helmet nailed to a board, dented on purpose to look experienced."]
 text = ["A painted barley sheaf and a bell. The bell is real, and someone has tied its clapper."]
 
 [tiles.sign_items]
-text = ["A herb bundle on a hook, freshly hung. Pell changes it every morning."]
+text = ["A herb bundle on a hook, freshly hung."]
 
 [tiles.sign_weapons]
 text = ["A sword and a hammer, crossed. The sword is wood, the hammer is not."]
