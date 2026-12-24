@@ -1122,6 +1122,21 @@ impl Content {
                         ));
                     }
                 }
+                // A wall drawn from above at the sides of a room has every such piece, or none.
+                if t.autotile == Some(Autotile::Wall) {
+                    let missing: Vec<&str> = WALL_PIECES
+                        .into_iter()
+                        .filter(|f| sp.frame(f).is_none())
+                        .collect();
+                    if !missing.is_empty() && missing.len() < WALL_PIECES.len() {
+                        err(format!(
+                            "tile {}: sprite {} has some of the wall pieces seen from above, not {}",
+                            t.id,
+                            t.sprite,
+                            missing.join(" ")
+                        ));
+                    }
+                }
                 // Ground and floor textures wrap by world pixel, so any multiple of 16 up to 128.
                 let wraps = |n: usize| n.is_multiple_of(16) && (16..=128).contains(&n);
                 for (layer, what) in [(Layer::Ground, "ground"), (Layer::Floor, "floor")] {

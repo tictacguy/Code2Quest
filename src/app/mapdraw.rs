@@ -1360,6 +1360,73 @@ impl<'a> Painter<'a> {
         None
     }
 
+    /// Whether a cell of the map has no wall in it: floor, or something standing on it.
+    fn open(&self, tx: i32, ty: i32) -> bool {
+        self.tile(tx, ty).is_some() && !self.wallish(tx, ty)
+    }
+
+    /// Whether the wall at a cell shows its front: there is floor below it and it runs left or
+    /// right, or something hangs on it, or it is the upper row of such a wall.
+    fn wall_front(&self, tx: i32, ty: i32) -> bool {
+        let runs = self.wallish(tx - 1, ty) || self.wallish(tx + 1, ty);
+        match self.structure(tx, ty) {
+            Some((Autotile::Overlay, _)) => {}
+            Some((Autotile::Wall, _)) if runs => {}
+            _ => return false,
+        }
+        self.open(tx, ty + 1) || self.wall_front(tx, ty + 1)
+    }
+
+    /// The piece of a wall seen from above at a cell (one of `WALL_PIECES`), indoors: the sides
+    /// of a room, the wall at its bottom, what divides it. None where the wall shows its front,
+    /// and inside a wall thicker than one cell.
+    fn wall_piece(&self, tx: i32, ty: i32) -> Option<&'static str> {
+        if self.field.kind != MapKind::Interior || self.wall_front(tx, ty) {
+            return None;
+        }
+        let (w, e) = (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty));
+        let (open_w, open_e) = (self.open(tx - 1, ty), self.open(tx + 1, ty));
+        if self.open(tx, ty + 1) {
+            return Some("v_end");
+        }
+        if self.open(tx, ty - 1) {
+            return Some(match (w, e) {
+                (false, false) => "v_top",
+                (true, _) if open_e => "bottom_r",
+                (_, true) if open_w => "bottom_l",
+                _ => "bottom",
+            });
+        }
+        match (self.wall_front(tx - 1, ty), self.wall_front(tx + 1, ty)) {
+            (true, true) => return Some("tee"),
+            (true, false) if open_e => return Some("tee_l"),
+            (false, true) if open_w => return Some("tee_r"),
+            (true, false) => return Some("side_r_tee"),
+            (false, true) => return Some("side_l_tee"),
+            _ => {}
+        }
+        match (open_w, open_e) {
+            (true, true) => Some("v"),
+            (false, true) => Some("side_l"),
+            (true, false) => Some("side_r"),
+            _ if !self.wallish(tx, ty - 1) => None,
+            _ => match (w, e) {
+                (true, true) => Some("bottom_tee"),
+                (false, true) => Some("corner_l"),
+                (true, false) => Some("corner_r"),
+                _ => None,
+            },
+        }
+    }
+
+    /// The frame of a wall's sprite at a cell: its piece seen from above, if the sprite has
+    /// those, or `front`.
+    fn wall_frame(&self, sp: &Sprite, tx: i32, ty: i32, front: &'static str) -> &'static str {
+        self.wall_piece(tx, ty)
+            .filter(|f| sp.frame(f).is_some())
+            .unwrap_or(front)
+    }
+
     /// The sprite of a tile at a place: its own, or one of its alternatives.
     fn sprite_name<'d>(&self, d: &'d TileDef, tx: i32, ty: i32) -> &'d str {
         if d.alt.is_empty() {
@@ -1461,18 +1528,18 @@ impl<'a> Painter<'a> {
                     // Roofs stand in front of people: see `roofs`.
                     Autotile::Roof => {}
                     Autotile::Wall => {
-                        let frame = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
+                        let front = match (self.wallish(tx - 1, ty), self.wallish(tx + 1, ty)) {
                             (false, _) => "l",
                             (true, false) => "r",
                             _ => "c",
                         };
-                        self.draw_named(c, sp, frame, px, py);
+                        self.draw_named(c, sp, self.wall_frame(sp, tx, ty, front), px, py);
                     }
                     Autotile::Overlay => {
                         if let Some(w) = self.wall_under(tx, ty)
                             && let Some(ws) = self.kind(w).sprite
                         {
-                            self.draw_named(c, ws, "c", px, py);
+                            self.draw_named(c, ws, self.wall_frame(ws, tx, ty, "c"), px, py);
                         }
                         // Anchored at the bottom: a hearth's chimney breast rises above it.
                         let f = self.pick(sp, tx, ty).name.clone();
