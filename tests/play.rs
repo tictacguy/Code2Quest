@@ -529,6 +529,18 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     talk_to(&mut app, "scribbolo");
     assert!(flag(&app, "scribbolo_prima_1"));
 
+    // Aldren gives the first quest of the chapter.
+    let mill = "quest:mill_wolves=active";
+    let active = |app: &App| {
+        let g = &app.session.as_ref().unwrap().g;
+        g.check(mill, &app.ctx.content)
+    };
+    go_out(&mut app, Dir::Down, "thornwick");
+    enter(&mut app, "aldren_house");
+    assert!(!active(&app), "no quest before Aldren");
+    talk_to(&mut app, "aldren");
+    assert!(active(&app), "Aldren's job starts the quest");
+
     // The map change autosaved; a manual save goes to slot 1.
     let store = app.ctx.store.as_ref().unwrap();
     assert!(
