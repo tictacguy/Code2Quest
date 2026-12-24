@@ -271,7 +271,6 @@ say = [["This one's for you. I know you liked the striped ones."]]
 do = ["set:striped_left"]
 
 [scene.nodes.morning]
-speaker = "hero"
 say = [["Grandpa, I'm taking your boat."]]
 
 # The striped shell on the beach between the lighthouse and the grave.
