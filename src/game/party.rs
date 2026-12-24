@@ -356,6 +356,10 @@ impl GameState {
         if self.clock_runs(content) {
             self.time.advance(8 * 60);
         }
+        // The gold lost is told only when there was some to lose.
+        if lost == 0 {
+            return tr("You wake up where you last rested.").into();
+        }
         trf(
             "You wake up where you last rested. {lost} gold is gone.",
             &[("lost", &lost.to_string())],
@@ -530,6 +534,18 @@ mod tests {
         assert_eq!(g.gold, 51);
         assert!(g.party[0].alive());
         assert_eq!(g.map, g.last_inn.0);
+    }
+
+    #[test]
+    fn a_defeat_tells_of_gold_only_when_some_is_lost() {
+        let (mut g, content) = game();
+        g.gold = 1;
+        let said = g.wake_after_defeat(&content);
+        assert_eq!(g.gold, 1, "half of one is nothing");
+        assert_eq!(said, "You wake up where you last rested.");
+        g.gold = 10;
+        let said = g.wake_after_defeat(&content);
+        assert_eq!(said, "You wake up where you last rested. 5 gold is gone.");
     }
 
     #[test]
