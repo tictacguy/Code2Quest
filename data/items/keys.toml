@@ -29,7 +29,7 @@ description = "The sand glass Nell timed her ferry crossings by. Carry it and ho
 id = "gloomcap_cap"
 name = "Gloomcap Cap"
 kind = "collectible"
-description = "A drooping purple mushroom cap. Smells of cellars. Fenn at the Warmwell says it draws out poison."
+description = "A drooping purple mushroom cap. Smells of cellars. They say it draws out poison."
 price = 4
 
 [[item]]
@@ -50,7 +50,7 @@ price = 24
 id = "rusted_cog"
 name = "Rusted Cog"
 kind = "collectible"
-description = "A cog from inside a rust sentinel. Brannock pays for old metal."
+description = "A cog from inside a rust sentinel. Somebody always pays for old metal."
 price = 30
 
 [[item]]

@@ -213,12 +213,12 @@ fn the_first_line_is_the_stone_on_the_cliff_in_every_language() {
             .clone()
             .expect("the opening has a prelude");
         assert_eq!(p.lines.len(), 2, "{lang:?}: two lines");
-        // "A plain stone at the cliff's edge: 'Jonas Merrow. The sea keeps what it takes.'"
+        // "A plain grave at the edge of the cliff: \"Jonas Merrow. The sea keeps what it takes.\""
         let at_grave = &c.scenes["grave"].nodes["a"].say[0][0];
         let open = at_grave
-            .find(": '")
-            .expect("the words on the stone, quoted");
-        let close = at_grave.rfind('\'').unwrap();
+            .find(": \"")
+            .expect("the words on the grave, quoted");
+        let close = at_grave.rfind('"').unwrap();
         let carved = &at_grave[open + 3..close];
         let (name, words) = carved.split_once(". ").expect("a name, then the words");
         assert_eq!(name, "Jonas Merrow", "{lang:?}: {at_grave}");

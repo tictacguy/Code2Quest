@@ -57,7 +57,7 @@ fn the_clock_stands_still_until_its_condition_holds() {
 #[test]
 fn waking_is_the_next_day_at_the_hour_given() {
     let mut app = demo::village(ctx("", ""));
-    // 05:00 on day 29, the story's first morning, and 23:30 the same day.
+    // 05:00 on day 29, the first morning of Bloom, and 23:30 the same day.
     for start in [28 * 1440 + 300, 28 * 1440 + 23 * 60 + 30] {
         app.session.as_mut().unwrap().g.time = GameTime(start);
         act(&mut app, &["wake:6"]);

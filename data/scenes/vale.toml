@@ -95,9 +95,23 @@ do = ["battle:rootmother|rootmother_down"]
 [scene.nodes.leave]
 say = [["\"Then leave.\" The golden eyes close, slowly, like a door you did not knock on."]]
 
+# Grandpa's last page comes with the gift only once Thornwick's trouble is over: until then
+# the Tidewright's pages are not to be found, and Vaedris gives the root and the rune alone.
 [[scene]]
 id = "rootmother_gift"
-start = "a"
+talk = [
+  { when = ["!flag:thornwick_done"], node = "no_page" },
+  { node = "a" },
+]
+
+[scene.nodes.no_page]
+say = [[
+  "Vaedris settles back into the earth with a long, creaking sigh. The gold in her eyes is softer now.",
+  "\"Good. You fight like he did. Badly at first, then all at once.\"",
+  "A knot of root unwinds from her side and drops into your hands, still warm, still beating.",
+  "\"And take ANIMA. You will need it further along the road.\"",
+]]
+do = ["give:rootheart", "rune:anima", "codex:rootmother"]
 
 [scene.nodes.a]
 say = [[
