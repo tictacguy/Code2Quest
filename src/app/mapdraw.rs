@@ -95,7 +95,7 @@ const RIM: f32 = 1.3;
 /// as it comes and goes, then `FOAM.2` of foam broken up in a dither, 4 to 7 in all.
 const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
 /// Water a party walks through (a flooded square, `water` and `walk` both) has a lighter
-/// foam: only every other pixel of the solid foam, no dither past it, and none at all
+/// foam: the solid foam alone, no dither past it, and none at all
 /// where the noise along the shore, on a lattice of `WADE.0` pixels and in bands of
 /// `WADE.1`, is below `WADE.2`: about one stretch in four, still from frame to frame, so
 /// a small pool is not ringed by an unbroken line.
@@ -945,7 +945,6 @@ impl<'a> Painter<'a> {
                 let solid = FOAM.0 + FOAM.1 * t.sin();
                 if def.walk {
                     if gap >= solid
-                        || (wx + wy) % 2 == 0
                         || noise(wx + wy, WADE.0, (wx - wy).div_euclid(WADE.1), 21) < WADE.2
                     {
                         return col;
