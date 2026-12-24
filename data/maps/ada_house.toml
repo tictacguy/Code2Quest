@@ -16,7 +16,7 @@ grid = '''
 #b.S.D.b#
 #B.....B#
 #w(~~)..#
-#P.....w#
+#......w#
 ####_####
 '''
 
@@ -25,7 +25,6 @@ grid = '''
 "B" = "bed"
 "S" = "sideboard_tall"
 "D" = "dresser_tall"
-"P" = "plant"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"

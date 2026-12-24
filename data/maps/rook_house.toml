@@ -1,6 +1,6 @@
 # Grumbolt's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a
 # chair at each side, one bed with a chest of drawers across from it, the oars on their rack by
-# the east wall, and a plant in each corner.
+# the east wall, and a plant in the west corner.
 
 id = "rook_house"
 name = "Grumbolt's House"
@@ -16,7 +16,7 @@ grid = '''
 #H.B.M.d#
 #b.1A3..#
 #..jVk.n#
-#P.789.P#
+#P.789..#
 ####_####
 '''
 

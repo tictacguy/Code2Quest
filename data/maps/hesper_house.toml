@@ -1,6 +1,6 @@
 # The house of Twinda and Twondo: a hearth between a tall sideboard and a tall dresser, a table on
 # a rug with a chair at each side, one bed against the west wall with a chest of drawers across
-# from it, the cradle full of wood by the east wall, and a plant in each corner by the door.
+# from it, the cradle full of wood by the east wall, and a plant in the west corner by the door.
 
 id = "hesper_house"
 name = "Twinda and Twondo's House"
@@ -16,7 +16,7 @@ grid = '''
 #H.B.M.d#
 #b.1A3..#
 #..jVk.u#
-#P.789.P#
+#P.789..#
 ####_####
 '''
 
