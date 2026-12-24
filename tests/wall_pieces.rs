@@ -15,27 +15,16 @@ const FRONT: [&str; 3] = ["l", "c", "r"];
 /// How the drawings below write each of `WALL_PIECES`, in the same order.
 const SIGNS: &str = "[]AB-<>LJY|^!TWE(=)twe{_}uxf";
 
-/// The pieces of the thin wall that are as wide as a real divider, columns 4 to 11 of the cell.
-const THIN: [&str; 9] = [
-    "v",
-    "v_top",
-    "v_end",
-    "tee_l",
-    "tee_r",
-    "tee_l_up",
-    "tee_r_up",
-    "tee_l_low",
-    "tee_r_low",
-];
-
-/// A wall with every piece, all in one colour: the `THIN` ones with ground on both sides.
+/// A wall with every piece, all in one colour. Dividers are as wide as real ones, columns 4 to
+/// 11 of the cell, and reach the side where they join the front of a wall.
 fn thin_wall() -> String {
     let mut s = "\nsprite test_thin\nsize 16 16\n".to_string();
     for frame in FRONT.iter().chain(&WALL_PIECES) {
-        let row = if THIN.contains(frame) {
-            "....wwwwwwww....\n"
-        } else {
-            "wwwwwwwwwwwwwwww\n"
+        let row = match *frame {
+            "v" | "v_top" | "v_end" => "....wwwwwwww....\n",
+            "tee_l" | "tee_l_up" | "tee_l_low" => "wwwwwwwwwwww....\n",
+            "tee_r" | "tee_r_up" | "tee_r_low" => "....wwwwwwwwwwww\n",
+            _ => "wwwwwwwwwwwwwwww\n",
         };
         s += &format!("frame {frame}\n{}", row.repeat(16));
     }
@@ -377,19 +366,38 @@ fn each_side_of_a_divider_has_the_floor_of_its_room() {
     let (boards, slabs) = (c.get(24, 40), c.get(72, 40));
     assert_ne!(boards, slabs);
     painter.paint_structures(&mut c, 0, 0, (0, 0, 7, 5));
-    // The first cell has a wall on its right: boards on both sides of it.
-    for (ty, right) in [(1, boards), (2, slabs), (3, slabs)] {
+    let shadow = |on: bool, floor: Rgb| if on { floor.lerp(INK, 0.35) } else { floor };
+    for ty in 1..=3 {
         for (dy, dx) in (0..16).flat_map(|dy| (0..4).map(move |dx| (dy, dx))) {
             let y = ty * 16 + dy;
-            // (The shadow of the room's own left wall ends in the cell before.)
-            assert_eq!(c.get(32 + dx, y), boards, "left of the wall ({dx}, {y})");
-            let want = if dx < 4 - dy / 8 {
-                right.lerp(INK, 0.35)
-            } else {
-                right
-            };
-            assert_eq!(c.get(44 + dx, y), want, "right of the wall ({dx}, {y})");
+            // The first cell hangs from the back wall, whose shadow does not stop beside it.
+            let want = shadow(ty == 1 && dy < 3, boards);
+            assert_eq!(c.get(32 + dx, y), want, "left of the wall ({dx}, {y})");
+            // Its right side is the wall across; below that, slabs in the divider's shadow.
+            if ty > 1 {
+                let want = shadow(dx < 4 - dy / 8, slabs);
+                assert_eq!(c.get(44 + dx, y), want, "right of the wall ({dx}, {y})");
+            }
         }
+    }
+}
+
+#[test]
+fn the_shadow_of_the_back_wall_does_not_stop_at_a_divider() {
+    let grid = ["!!!!!!!", "!..!..!", "!..!..!", "!.....!", "!!!!!!!"];
+    let (art, content) = load("interior", &WALL_PIECES, &grid).expect("content loads");
+    let (_, c) = painted(&art, &content, "yard");
+    let dark = BG.lerp(INK, 0.35);
+    for x in (32..96).filter(|x| !(52..60).contains(x)) {
+        for y in 16..19 {
+            assert_eq!(c.get(x, y), dark, "under the back wall ({x}, {y})");
+        }
+        let beside = (60..64).contains(&x);
+        assert_eq!(
+            c.get(x, 19),
+            if beside { dark } else { BG },
+            "below it ({x}, 19)"
+        );
     }
 }
 

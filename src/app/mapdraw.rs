@@ -1560,6 +1560,17 @@ impl<'a> Painter<'a> {
                             }
                         }
                     }
+                    // The front of a wall it hangs from shades the ground beside it.
+                    let joined = self.wall_above(tx, ty - 1);
+                    for dx in 0..TILE {
+                        let under = match joined {
+                            Some((s, f)) => s.pixel(f, dx as usize, s.height - 1).is_some(),
+                            None => self.wallish(tx, ty - 1),
+                        };
+                        for dy in (0..3).filter(|_| under) {
+                            shade(px + dx, py + dy);
+                        }
+                    }
                     if self.open(tx, ty + 1) {
                         for dx in 0..TILE {
                             if let Some(edge) = (0..TILE).rev().find(|&y| drawn(dx, y)) {
