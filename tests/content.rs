@@ -75,6 +75,12 @@ fn all_conditions(c: &Content) -> Vec<String> {
         d.patches
             .iter()
             .for_each(|p| out.extend(p.when.iter().cloned()));
+        d.chests
+            .iter()
+            .for_each(|ch| out.extend(ch.when.iter().cloned()));
+    }
+    if let Some(n) = &c.nomads {
+        out.extend(n.when.iter().cloned());
     }
     out
 }
