@@ -2,7 +2,7 @@
 # walk: can the party step on it. encounter: battle rate multiplier on this tile (1.0 = normal).
 # glyph and color are for the ASCII renderer (color is a palette name).
 # tall: drawn as an obstacle that blocks sight. counter: you can talk across it.
-# layer, terrain, priority, blend, edge, decals, ground, alt, jitter, shadow, autotile, eave:
+# layer, terrain, priority, blend, edge, bank, decals, ground, alt, jitter, shadow, autotile, eave:
 # how the tile is drawn; see "Maps in layers" in docs/ART_GUIDE.md.
 
 [[tile]]
@@ -98,6 +98,7 @@ layer = "ground"
 priority = 6
 blend = true
 edge = "U"
+bank = "stone"
 decals = [["lily", 0.22], ["reeds", 0.06]]
 
 [[tile]]
@@ -374,7 +375,7 @@ layer = "object"
 id = "ow_harbor_l"
 sprite = "ow_harbor_l"
 walk = true
-ground = "grass"
+ground = "path"
 encounter = 0
 glyph = "D"
 color = "sky"
