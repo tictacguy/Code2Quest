@@ -1192,7 +1192,28 @@ speaker = "mira"
 say = [["Where are you going? I want to see Nilo."]]
 do = ["warp:vale:180:96"]
 
-# The same at the town gate, one step back inside.
+# Then, without Skrimpa's pouch, on the same cell and one step back too. The hero has never seen
+# money: Skrimpa explains it.
+[[scene]]
+id = "mira_wants_pouch"
+start = "a"
+
+[scene.nodes.a]
+speaker = "mira"
+say = [["And what are you going to use for money?"]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "hero"
+say = [["Money?"]]
+go = "c"
+
+[scene.nodes.c]
+speaker = "mira"
+say = [["...We're going back. To Skrimpa's."]]
+do = ["warp:vale:180:96"]
+
+# The first one again at the town gate, one step back inside.
 [[scene]]
 id = "mira_wants_nilo_gate"
 start = "a"

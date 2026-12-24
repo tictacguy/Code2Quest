@@ -498,6 +498,15 @@ when = ["flag:keeper_down", "!flag:nilo_met_after"]
 scene = "mira_wants_nilo"
 repeat = true
 
+# Then nobody leaves without Skrimpa's pouch: past the bridge there are coins to be had. On the
+# same cell, and never together with the one above: this one waits for Nilo to have been seen.
+[[triggers]]
+id = "mira_pouch"
+at = [[181, 96]]
+when = ["flag:nilo_met_after", "!flag:thornwick_done", "!item:coin_pouch"]
+scene = "mira_wants_pouch"
+repeat = true
+
 [[triggers]]
 id = "leaving"
 at = [[184, 96]]
