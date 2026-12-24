@@ -1389,6 +1389,28 @@ fn battle(
     battle_or_flee(c, runes, party, enemies, inv, seed, false)
 }
 
+/// What the party carries in these battles, for the creatures that steal it. A new game starts
+/// with nothing, and an empty purse is never touched: the thieves would not be tried at all.
+const PURSE: u32 = 40;
+
+/// `choose`, by someone who can't use what a boss took from them.
+fn choose_left(b: &Battle, i: usize, c: &Content, inv: &BTreeMap<String, u32>) -> Command {
+    use code2quest::combat::Cmd;
+    let mut seen = b.clone();
+    if !b.allowed(i, Cmd::Skills) {
+        seen.units[i].skills.clear();
+    }
+    if !b.allowed(i, Cmd::Fight) {
+        seen.units[i].attack = 0; // any spell beats a blow it can't give
+    }
+    let none = BTreeMap::new();
+    let bag = if b.allowed(i, Cmd::Items) { inv } else { &none };
+    match choose(&seen, i, c, bag) {
+        Command::Attack(_) if !b.allowed(i, Cmd::Fight) => Command::Defend,
+        cmd => cmd,
+    }
+}
+
 /// Like `battle`, and with `flee` the party tries to run once things look bad: someone is
 /// down, or the party has less than a third of its HP left.
 fn battle_or_flee(
@@ -1407,11 +1429,13 @@ fn battle_or_flee(
         .collect();
     let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
     let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
+    b.purse = PURSE;
     for _ in 0..80 {
+        b.steal_commands();
         let mut cmds: Vec<(usize, Command)> = b
             .living(Side::Party)
             .into_iter()
-            .map(|i| (i, choose(&b, i, c, inv)))
+            .map(|i| (i, choose_left(&b, i, c, inv)))
             .collect();
         if flee && in_trouble(&b) {
             cmds[0].1 = Command::Escape;
@@ -1568,10 +1592,26 @@ fn the_grottos_creatures_are_fair_for_two_at_level_four() {
     }
 }
 
+/// The blue bird of the fields does take coins: the tests of its balance would pass just as
+/// well if it never did.
+#[test]
+fn the_blue_bird_snatches_coins() {
+    let c = content();
+    let class = &c.classes[0].id;
+    let robbed = (0..100)
+        .filter(|&s| {
+            let party = [make(&c, "hero", class, None, 1, &[], s)];
+            let mut inv = BTreeMap::new();
+            let b = battle(&c, &FIRST_RUNES, &party, &["squawklepto"], &mut inv, s);
+            b.units.iter().any(|u| u.pocket > 0) || b.purse < PURSE
+        })
+        .count();
+    println!("robbed in {robbed} battles of 100");
+    assert!(robbed > 0, "it never steals");
+}
+
 #[test]
 fn howlgrima_can_be_beaten_alone_at_level_three_with_herbs() {
-    // She fights the same way to the end for now: to be measured again when she changes on
-    // being left alone.
     let c = content();
     let inv = BTreeMap::from([("herb".to_string(), 5)]);
     let mut sum = 0.0;
@@ -1594,8 +1634,7 @@ fn howlgrima_can_be_beaten_alone_at_level_three_with_herbs() {
 
 #[test]
 fn the_keeper_is_beatable_by_two_and_hard_without_items() {
-    // The hero and one companion, a thief with the class's own numbers. The Keeper does not
-    // steal commands yet: these numbers are to be measured again when it does.
+    // The hero and one companion, a thief with the class's own numbers.
     let c = content();
     let kit = BTreeMap::from([("tonic".to_string(), 2), ("herb".to_string(), 5)]);
     let (mut with, mut without) = (0.0, 0.0);
@@ -1636,6 +1675,7 @@ fn the_keeper_changes_form_and_never_seals_the_runes() {
     let c = content();
     let k = c.enemy("keeper");
     assert!(k.boss);
+    assert!(k.steals_commands, "it takes a command every round");
     assert_eq!(k.phases.len(), 1);
     let p = &k.phases[0];
     assert_eq!((p.below, p.actions_per_round), (0.4, 2));
