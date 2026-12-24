@@ -2202,7 +2202,7 @@ fn toml_strings(v: &toml::Value, out: &mut Vec<String>) {
 
 #[test]
 fn the_bosses_go_by_their_chosen_names_in_both_languages() {
-    // Tommaso chose new names on 2026-12-19. Ids, flags and sprites keep the old words, so
+    // The new names were chosen on 2026-12-19. Ids, flags and sprites keep the old words, so
     // only what a player reads is checked, in English and in the Italian overlays.
     let old = [
         "Pot-King",

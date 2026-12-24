@@ -2,7 +2,7 @@
 
 # A few steps in from the shore path (data/maps/reedholm.toml, trigger ysmay_meets) the
 # princess comes up from the lake shore to meet the party, with Captain Rennick and two guards
-# at her back (ENGINE's walking scene). What the party answers sets how she, Rennick and the
+# at her back (the walking scene). What the party answers sets how she, Rennick and the
 # town treat them from then on. No line here counts the days since the green light: the party
 # may come early or very late.
 [[scene]]

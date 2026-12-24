@@ -243,7 +243,7 @@ fn the_map_page_covers_its_room_for_a_small_map_too() {
 
 #[test]
 fn a_map_too_large_for_the_page_shrinks_and_still_shows_whole() {
-    // Twice the size CONTENT draws, in a small window.
+    // Twice the Vale's size in tiles, in a small window.
     let (fw, fh) = (512, 384);
     let mut app = on_vale(|t| bigger(&t, fw as usize, fh as usize));
     let (hx, hy) = {
