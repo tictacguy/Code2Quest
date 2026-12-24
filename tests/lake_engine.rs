@@ -516,6 +516,7 @@ fn someone_whose_way_goes_under_water_finds_another_way() {
         goal: None,
         rest: Dir::Down,
         asleep: false,
+        fallen: false,
         route: (3..=8).map(|x| (x, 2)).collect(),
         leaving: false,
         bed: false,

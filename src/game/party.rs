@@ -248,17 +248,41 @@ impl GameState {
         })
     }
 
-    /// Move a member between the active line-up and the reserve.
-    pub fn toggle_active(&mut self, member: &str) -> Outcome {
+    /// Whether a companion's `locked_when` holds, so they can't go to the reserve.
+    pub fn locked(&self, member: &str, content: &Content) -> bool {
+        content
+            .companions
+            .get(member)
+            .is_some_and(|d| !d.locked_when.is_empty() && self.check_all(&d.locked_when, content))
+    }
+
+    /// Why a member can't leave the active line-up, if they can't.
+    fn stays_active(&self, member: &str, content: &Content) -> Result<(), String> {
         if member == self.party[0].id {
             return Err(trf(
                 "{name} always leads the party.",
                 &[("name", &self.party[0].name)],
             ));
         }
+        if self.locked(member, content) {
+            let name = self.member(member).map_or(member, |c| c.name.as_str());
+            return Err(trf("{name} won't leave your side.", &[("name", name)]));
+        }
+        Ok(())
+    }
+
+    /// Move a member between the active line-up and the reserve.
+    pub fn toggle_active(&mut self, member: &str, content: &Content) -> Outcome {
         if let Some(pos) = self.active.iter().position(|a| a == member) {
+            self.stays_active(member, content)?;
             self.active.remove(pos);
             return Ok(tr("Moved to the reserve.").into());
+        }
+        if member == self.party[0].id {
+            return Err(trf(
+                "{name} always leads the party.",
+                &[("name", &self.party[0].name)],
+            ));
         }
         if self.active.len() >= PARTY_SIZE {
             return Err(trf(
@@ -271,6 +295,17 @@ impl GameState {
         }
         self.active.push(member.to_string());
         Ok(tr("Joined the line-up.").into())
+    }
+
+    /// Put a member of the reserve in place `at` of the active line-up; who stood there goes
+    /// to the reserve.
+    pub fn replace_active(&mut self, at: usize, member: &str, content: &Content) -> Outcome {
+        let Some(inside) = self.active.get(at) else {
+            return Err(tr("Nobody there.").into());
+        };
+        self.stays_active(&inside.clone(), content)?;
+        self.active[at] = member.to_string();
+        Ok(tr("The line-up changes.").into())
     }
 
     /// Swap two places in the active line-up (the leader stays first).
@@ -352,7 +387,14 @@ impl GameState {
         self.x = x;
         self.y = y;
         self.encounter_meter = 0.0;
-        self.time.advance(8 * 60);
+        // While the story holds the clock still, the night of the defeat does not pass.
+        if self.clock_runs(content) {
+            self.time.advance(8 * 60);
+        }
+        // The gold lost is told only when there was some to lose.
+        if lost == 0 {
+            return tr("You wake up where you last rested.").into();
+        }
         trf(
             "You wake up where you last rested. {lost} gold is gone.",
             &[("lost", &lost.to_string())],
@@ -527,6 +569,18 @@ mod tests {
         assert_eq!(g.gold, 51);
         assert!(g.party[0].alive());
         assert_eq!(g.map, g.last_inn.0);
+    }
+
+    #[test]
+    fn a_defeat_tells_of_gold_only_when_some_is_lost() {
+        let (mut g, content) = game();
+        g.gold = 1;
+        let said = g.wake_after_defeat(&content);
+        assert_eq!(g.gold, 1, "half of one is nothing");
+        assert_eq!(said, "You wake up where you last rested.");
+        g.gold = 10;
+        let said = g.wake_after_defeat(&content);
+        assert_eq!(said, "You wake up where you last rested. 5 gold is gone.");
     }
 
     #[test]
