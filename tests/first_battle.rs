@@ -4,12 +4,15 @@
 //! After the first defeat the party wakes and then sees the first defeat's scene, once. A
 //! defeat while the clock stands still adds no hours.
 
-use code2quest::app::{App, Card, CardKind, Ctx, FIRST_BATTLE_SEEN, FIRST_DEFEAT_SEEN, Mode};
+use code2quest::app::{
+    App, Card, CardKind, Ctx, FIRST_BATTLE_SEEN, FIRST_DEFEAT_DUE, FIRST_DEFEAT_SEEN, Mode,
+};
 use code2quest::app::{Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
-use code2quest::game::Request;
+use code2quest::game::{GameState, Request};
 use code2quest::input::{Act, Keymap};
+use code2quest::persistence::Store;
 use code2quest::render::Art;
 
 const SCENES: &str = r#"
@@ -33,7 +36,7 @@ first_battle = "test_first_battle"
 first_defeat = "test_first_defeat"
 "#;
 
-fn assets(start: &str) -> Assets {
+fn assets(start: &str, scenes: &str) -> Assets {
     let files = Assets::embedded()
         .under("", "")
         .map(|(p, t)| {
@@ -46,21 +49,25 @@ fn assets(start: &str) -> Assets {
         })
         .chain([(
             "data/scenes/test_first.toml".to_string(),
-            SCENES.to_string(),
+            scenes.to_string(),
         )])
         .collect::<Vec<(String, String)>>();
     Assets::from_files(files)
 }
 
 fn load(start: &str) -> Result<Content, Vec<String>> {
-    let a = assets(start);
+    load_scenes(start, SCENES)
+}
+
+fn load_scenes(start: &str, scenes: &str) -> Result<Content, Vec<String>> {
+    let a = assets(start, scenes);
     let art = Art::load(&a).expect("art loads");
     Content::load(&a, &art)
 }
 
 /// The demo village with the test scenes, effects off, the first battle not seen yet.
 fn village() -> App {
-    let a = assets(START);
+    let a = assets(START, SCENES);
     let art = Art::load(&a).expect("art loads");
     let content = match Content::load(&a, &art) {
         Ok(c) => c,
@@ -174,11 +181,94 @@ fn the_first_defeat_scene_plays_once_after_waking() {
     assert!(flag(&app, FIRST_DEFEAT_SEEN));
     assert_eq!(top(&app), "talk", "the words on waking");
     assert_eq!(talks(&app), 2, "and the first defeat's scene under them");
+    let first = demo::said(&app);
+    assert!(
+        first.contains("You wake up where you last rested."),
+        "{first}"
+    );
+    // On to the last of the two: it is the scene, and nothing follows it.
+    for _ in 0..200 {
+        if talks(&app) == 1 {
+            break;
+        }
+        app.tick();
+        app.press(Act::Confirm);
+    }
+    assert_eq!(talks(&app), 1);
+    assert_eq!(demo::said(&app), "What happened?");
     read_on(&mut app);
     assert_eq!(top(&app), "explore");
 
     fall(&mut app);
     assert_eq!(talks(&app), 1, "only the words on waking the second time");
+}
+
+#[test]
+fn a_game_left_before_the_first_defeat_scene_ends_plays_it_when_loaded() {
+    let dir = std::env::temp_dir().join(format!("c2q-first-defeat-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut app = village();
+    app.ctx.store = Some(Store::open(&dir).unwrap());
+    let slot = |app: &App| app.ctx.store.as_ref().unwrap().load(0).unwrap().unwrap();
+    let load = |app: &mut App, g: GameState| {
+        app.begin(g, None);
+        let opened = std::mem::take(&mut app.queue);
+        app.stack.extend(opened);
+        app.tick();
+    };
+    let page = |app: &App| match app.stack.last() {
+        Some(Mode::Talk(t)) => t.page(),
+        _ => String::new(),
+    };
+
+    // Closed during the words on waking: as the defeat saved it, then as closing does.
+    fall(&mut app);
+    assert_ne!(page(&app), "What happened?", "still the words on waking");
+    let first = slot(&app);
+    app.autosave(true);
+    let closed = slot(&app);
+    for g in [first, closed] {
+        assert!(g.flags.contains(FIRST_DEFEAT_DUE));
+        load(&mut app, g);
+        assert_eq!(page(&app), "What happened?");
+        assert!(!flag(&app, FIRST_DEFEAT_DUE));
+    }
+
+    // Closed again during the scene itself, it is still to come.
+    app.autosave(true);
+    let g = slot(&app);
+    load(&mut app, g);
+    assert_eq!(page(&app), "What happened?");
+
+    // Read to the end it is over for good.
+    read_on(&mut app);
+    app.autosave(true);
+    let g = slot(&app);
+    assert!(g.flags.contains(FIRST_DEFEAT_SEEN) && !g.flags.contains(FIRST_DEFEAT_DUE));
+    load(&mut app, g);
+    assert_eq!(top(&app), "explore");
+    fall(&mut app);
+    assert_eq!(talks(&app), 1, "only the words on waking");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_first_battle_scene_may_not_go_on_to_another() {
+    let with = |node: &str| {
+        let scenes = SCENES.replacen("say = [[\"Never fought before.\"]]", node, 1);
+        load_scenes(START, &scenes).err().unwrap_or_default()
+    };
+    let wrong = "start: first_battle: scene test_first_battle: node a: \
+                 scene:test_first_defeat would lose the battle";
+    assert_eq!(
+        with("say = [[\"A.\"]]\ndo = [\"scene:test_first_defeat\"]"),
+        [wrong]
+    );
+    assert_eq!(
+        with("say = [[\"A.\"]]\nchoices = [{ text = \"Go\", do = [\"scene:test_first_defeat\"] }]"),
+        [wrong]
+    );
 }
 
 #[test]
@@ -215,11 +305,9 @@ fn the_start_scenes_and_the_gold_condition_are_checked() {
     assert!(load("spoils_gold = \"flag:zz_pouch\"\n").is_ok());
 }
 
-/// For E18, not done yet: a scene that opens over another (the first battle's, over the
-/// scene before a story battle) must keep the save the one under it made. Today every
-/// scene that closes clears `scene_save`.
+/// The first battle's scene opens over the one before a story battle and keeps the save
+/// that one made.
 #[test]
-#[ignore = "E18: scene_save is to be cleared only by the scene that made it"]
 fn the_first_battle_scene_keeps_the_save_of_the_scene_under_it() {
     let mut app = village();
     let s = app.session.as_mut().unwrap();
