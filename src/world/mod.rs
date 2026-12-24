@@ -194,7 +194,12 @@ impl WorldState {
         let mut remarks = Vec::new();
         for ev in events {
             let imp = ev.kind.importance();
-            let deed = deed(&ev.kind, content);
+            let untold = untold(&ev.kind, content);
+            let deed = if untold {
+                None
+            } else {
+                deed(&ev.kind, content)
+            };
             self.faction_deeds(&ev.kind, content);
             match &ev.kind {
                 EventKind::QuestCompleted(q) => {
@@ -267,6 +272,9 @@ impl WorldState {
                         self.remember(c, "player", text, "witnessed", 1.0, imp, ev.minute, &ev.map);
                     }
                 }
+            }
+            if untold {
+                continue;
             }
             // Companions react to what they care about.
             let tags = tags(&ev.kind);
@@ -445,6 +453,17 @@ fn personality(content: &Content, npc: &str) -> Personality {
         .map(|n| n.personality.clone())
         .or_else(|| content.companions.get(npc).map(|c| c.personality.clone()))
         .unwrap_or_default()
+}
+
+/// Whether the story keeps this to itself (`untold` on the companion or the quest).
+fn untold(kind: &EventKind, content: &Content) -> bool {
+    match kind {
+        EventKind::QuestCompleted(q) | EventKind::QuestFailed(q) => {
+            content.quests.get(q).is_some_and(|d| d.untold)
+        }
+        EventKind::CompanionJoined(c) => content.companions.get(c).is_some_and(|d| d.untold),
+        _ => false,
+    }
 }
 
 /// A past-tense phrase for a deed people would talk about, as "you {deed}" goes on.

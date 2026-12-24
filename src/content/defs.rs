@@ -1572,6 +1572,10 @@ pub struct CompanionDef {
     /// While all of these hold, they can't be moved to the reserve.
     #[serde(default)]
     pub locked_when: Vec<String>,
+    /// Nobody makes a memory, a rumour or a remark of their joining, and the model's tales
+    /// leave them out.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1623,6 +1627,10 @@ pub struct QuestDef {
     /// Can be taken again once finished, failed or expired (bounties).
     #[serde(default)]
     pub repeatable: bool,
+    /// Only the journal knows of it: how it ends leaves no memory, rumour, remark or notice
+    /// of gratitude, and the model never hears of it.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 impl QuestDef {
