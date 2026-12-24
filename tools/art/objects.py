@@ -183,9 +183,9 @@ def wall():
 
 
 def wall_wood():
-    """The whitewashed wall and, for a room, its timber top seen from above."""
+    """The whitewashed wall and its other frames, for a room."""
     face = wall()
-    return face + walls.room(walls.WOOD, face[1][1])
+    return face + walls.room(walls.WOOD, face)
 
 
 def window():
