@@ -13,6 +13,9 @@ use crate::lang::{tr, trf};
 use crate::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The least and the most gold a thief snatches at a time, never more than the party has.
+pub const GOLD_SNATCH: (u32, u32) = (3, 8);
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
     Party,
@@ -69,6 +72,8 @@ pub struct Unit {
     /// Takes a command from the party at the start of every round (see
     /// [`Battle::steal_commands`]).
     pub steals_commands: bool,
+    /// The party's gold it has snatched.
+    pub pocket: u32,
 }
 
 impl Unit {
@@ -159,6 +164,7 @@ impl Unit {
             form: 0,
             actions_per_round: 1,
             steals_commands: false,
+            pocket: 0,
         }
     }
 
@@ -206,6 +212,7 @@ impl Unit {
             form: 0,
             actions_per_round: 1,
             steals_commands: e.steals_commands,
+            pocket: 0,
         }
     }
 }
@@ -360,6 +367,9 @@ pub struct Battle {
     pub stolen: Vec<String>,
     /// The commands taken from each member of the party by a boss that steals them.
     pub taken: BTreeMap<usize, BTreeSet<Cmd>>,
+    /// The party's gold still within a thief's reach: what it had when the battle began,
+    /// less what was snatched. Set by whoever starts the battle.
+    pub purse: u32,
     /// The dice of the coming round's turn order: one roll per unit alive when they were
     /// thrown, in index order. They are thrown when the battle starts and right after each
     /// round, the same draws at the same point of the rng sequence as throwing them when the
@@ -405,6 +415,7 @@ impl Battle {
             adapt: adapt::Tracker::default(),
             stolen: Vec::new(),
             taken: BTreeMap::new(),
+            purse: 0,
             rolls: Vec::new(),
         };
         b.roll();
@@ -983,6 +994,13 @@ impl Battle {
                 // gives no spoils.
                 self.units[actor].fled = true;
                 ev.push(Ev::RanAway { actor });
+                let n = self.units[actor].pocket;
+                if n > 0 {
+                    ev.push(Ev::Note(trf(
+                        "{name} got away with {n} gold.",
+                        &[("name", &name), ("n", &n.to_string())],
+                    )));
+                }
             }
             Command::Escape => {
                 ev.push(Ev::Act {
@@ -1320,6 +1338,23 @@ impl Battle {
                         &[("name", &name), ("target", &self.units[t].name)],
                     )));
                 }
+                SkillKind::StealGold => {
+                    let n = (GOLD_SNATCH.0 + self.rng.below(GOLD_SNATCH.1 - GOLD_SNATCH.0 + 1))
+                        .min(self.purse);
+                    if n == 0 || self.units[actor].side != Side::Enemy {
+                        ev.push(Ev::Note(trf(
+                            "{name} finds no gold to take.",
+                            &[("name", &name)],
+                        )));
+                    } else {
+                        self.purse -= n;
+                        self.units[actor].pocket += n;
+                        ev.push(Ev::Note(trf(
+                            "{name} snatches {n} gold!",
+                            &[("name", &name), ("n", &n.to_string())],
+                        )));
+                    }
+                }
             }
         }
     }
@@ -1455,6 +1490,27 @@ impl Battle {
                 }
             }
         }
+    }
+
+    /// Gold snatched by thieves who got away or are still standing: lost for good. What
+    /// beaten thieves took comes back.
+    pub fn gold_carried_off(&self) -> u32 {
+        self.side(Side::Enemy)
+            .into_iter()
+            .map(|i| &self.units[i])
+            .filter(|u| u.fled || u.alive())
+            .map(|u| u.pocket)
+            .sum()
+    }
+
+    /// Gold beaten thieves had snatched, back with the party.
+    pub fn gold_recovered(&self) -> u32 {
+        self.side(Side::Enemy)
+            .into_iter()
+            .map(|i| &self.units[i])
+            .filter(|u| !u.fled && !u.alive())
+            .map(|u| u.pocket)
+            .sum()
     }
 
     /// XP, gold and drops for a won battle.

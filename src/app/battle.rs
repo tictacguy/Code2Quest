@@ -148,7 +148,8 @@ impl BattleUi {
             g.saw_enemy(e);
         }
         let seed = g.rng.next_u64();
-        let b = Battle::new(party, &defs, Rng::new(seed));
+        let mut b = Battle::new(party, &defs, Rng::new(seed));
+        b.purse = g.gold;
         let night = g.time.phase() == crate::game::DayPhase::Night;
         let table_bd = s
             .field
@@ -864,6 +865,12 @@ impl BattleUi {
             }
         }
         self.acting = None;
+        // Whatever thieves got away with, or still hold, is gone however the battle ends.
+        if self.b.outcome.is_some()
+            && let Some(s) = app.session.as_mut()
+        {
+            s.g.gold = s.g.gold.saturating_sub(self.b.gold_carried_off());
+        }
         match self.b.outcome {
             None => self.begin_round(&app.ctx.content),
             Some(Outcome::Won) => self.win(app),
@@ -908,6 +915,13 @@ impl BattleUi {
             lines.push(trf(
                 "You pick up {gold} gold.",
                 &[("gold", &spoils.gold.to_string())],
+            ));
+        }
+        let back = self.b.gold_recovered();
+        if back > 0 {
+            lines.push(trf(
+                "{gold} stolen gold comes back.",
+                &[("gold", &back.to_string())],
             ));
         }
         for i in &spoils.items {
@@ -2262,6 +2276,27 @@ mod tests {
         b.command_key(&mut app, Some(Act::Confirm));
         assert_eq!(b.menu, Menu::Top(0), "nothing opens");
         assert!(b.cmds.is_empty(), "nothing chosen");
+    }
+
+    #[test]
+    fn snatched_gold_is_lost_unless_the_thief_is_beaten() {
+        let gold = |app: &App| app.session.as_ref().unwrap().g.gold;
+        for beaten in [false, true] {
+            let (mut app, mut b) = battle(&["gnawer"], 12);
+            app.session.as_mut().unwrap().g.gold = 40;
+            let thief = b.b.side(Side::Enemy)[0];
+            b.b.units[thief].pocket = 5;
+            b.b.units[thief].fled = !beaten;
+            b.b.units[thief].hp = 0;
+            b.b.outcome = Some(if beaten { Outcome::Won } else { Outcome::Fled });
+            b.end_of_events(&mut app);
+            if beaten {
+                assert!(gold(&app) >= 40, "nothing lost");
+                assert!(b.result.iter().any(|l| l == "5 stolen gold comes back."));
+            } else {
+                assert_eq!(gold(&app), 35, "gone with the thief");
+            }
+        }
     }
 
     #[test]

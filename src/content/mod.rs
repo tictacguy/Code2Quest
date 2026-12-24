@@ -848,8 +848,13 @@ impl Content {
                 err(format!("class {} defined twice", cl.id));
             }
             for l in &cl.skills {
-                if !self.skills.contains_key(&l.skill) {
-                    err(format!("class {}: unknown skill {}", cl.id, l.skill));
+                match self.skills.get(&l.skill) {
+                    None => err(format!("class {}: unknown skill {}", cl.id, l.skill)),
+                    Some(sk) if sk.kind == SkillKind::StealGold => err(format!(
+                        "class {}: {} steals gold, which only enemies do",
+                        cl.id, l.skill
+                    )),
+                    Some(_) => {}
                 }
             }
             for r in &cl.runes {

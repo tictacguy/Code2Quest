@@ -336,6 +336,9 @@ pub enum SkillKind {
     CoinToss,
     /// Protect an ally: take hits aimed at them this round.
     Cover,
+    /// An enemy's: snatch some of the party's gold. It is lost if the thief gets away, and
+    /// comes back if it is beaten.
+    StealGold,
 }
 
 #[derive(Clone, Debug, Deserialize)]
