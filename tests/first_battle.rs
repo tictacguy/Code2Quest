@@ -198,6 +198,8 @@ fn a_game_left_before_the_first_defeat_scene_ends_plays_it_when_loaded() {
     let slot = |app: &App| app.ctx.store.as_ref().unwrap().load(0).unwrap().unwrap();
     let load = |app: &mut App, g: GameState| {
         app.begin(g, None);
+        let opened = std::mem::take(&mut app.queue);
+        app.stack.extend(opened);
         app.tick();
     };
     let page = |app: &App| match app.stack.last() {
