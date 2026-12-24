@@ -101,3 +101,31 @@ id = "coast_pool"
 at = [21, 36]
 item = "clear_drops"
 hidden = true
+
+# The Ebb: from the night Nilo goes missing until the Keeper is beaten the sea draws back round
+# the north spit. Wet sand lies bare between the rocks and in the cove below, and the mouth of
+# the grotto shows. No cell of it is needed once the sea is back.
+[[patch_sets]]
+id = "ebb"
+when = ["flag:night_passed", "!flag:keeper_down"]
+at = [3, 7]
+legend = { "z" = "lakebed", "A" = "beach_rock", "C" = "ow_cave" }
+grid = '''
+       z
+      zz
+  zACAzz
+ zzzzzz
+ zz
+        zzz
+       zzzzz
+          zz
+'''
+
+# The mouth of the grotto, bare only at the Ebb. Nobody goes in without knowing what it is, or
+# without Mira: "party:mira" joins the conditions once she is a companion in the data.
+[[warps]]
+at = [7, 9]
+to = "grotto"
+pos = [5, 22]
+when = ["flag:grotto_known"]
+blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

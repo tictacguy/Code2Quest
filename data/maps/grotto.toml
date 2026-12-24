@@ -3,8 +3,8 @@
 # the pool that gives light, to a stone door left ajar. Two side ways end at a chest each.
 # Hand-made, not generated.
 #
-# Still to join: the way out at (5, 23) and (6, 23) to the coast, and the door at (23, 1) to
-# the hall behind it.
+# The way out, (5, 23) and (6, 23), leads to the coast, on the first sand
+# that is dry at any tide, not on the bare sea bed; the door at (23, 1) to the hall behind it.
 
 id = "grotto"
 name = "The Grotto"
@@ -55,6 +55,21 @@ grid = '''
 "x" = "block"
 "{" = "shells_nw"
 "}" = "shells_ne"
+
+[[warps]]
+at = [5, 23]
+to = "coast"
+pos = [9, 11]
+
+[[warps]]
+at = [6, 23]
+to = "coast"
+pos = [9, 11]
+
+[[warps]]
+at = [23, 1]
+to = "grotto_lair"
+pos = [7, 11]
 
 [[chests]]
 id = "grotto_nook"
