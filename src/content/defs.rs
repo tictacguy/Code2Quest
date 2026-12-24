@@ -907,12 +907,20 @@ pub struct TileDef {
     /// Ground: palette key of the thin rim where this terrain lies over a lower one.
     #[serde(default)]
     pub edge: Option<char>,
+    /// Ground: a bank built along that rim instead of a line of `edge` (stones round a pond).
+    #[serde(default)]
+    pub bank: Option<Bank>,
     /// Ground: small details scattered on it, with the chance per tile.
     #[serde(default)]
     pub decals: Vec<(String, f32)>,
     /// Objects and structures: the ground drawn underneath (default: from the neighbours).
     #[serde(default)]
     pub ground: Option<String>,
+    /// On the east or west side of raised ground (a scarp's side pieces): the lower ground of
+    /// the neighbour on that side comes a few pixels into the cell (`mapdraw::INSET`), in
+    /// shade on the east, so the edge stands inside the cell, not on its border.
+    #[serde(default)]
+    pub inset: Inset,
     /// Objects: other sprites to pick from, so a forest is not one tree repeated.
     #[serde(default)]
     pub alt: Vec<String>,
@@ -962,6 +970,26 @@ pub enum Layer {
     Floor,
     Object,
     Structure,
+}
+
+/// Which side of a cell the ground of its neighbour comes into (`TileDef::inset`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Inset {
+    #[default]
+    None,
+    /// The east side, in shade.
+    E,
+    /// The west side.
+    W,
+}
+
+/// What a ground's bank is built of (`TileDef::bank`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Bank {
+    /// Round grey stones set side by side, lit from the top left.
+    Stone,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]

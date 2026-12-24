@@ -1,9 +1,9 @@
 # Reedholm, the town on the lake north-east of the Vale, and its king's keep. A town of fishers
-# and boat-builders: a crooked square with the fish market, two pools inside the town joined by
-# a canal that runs out to the lake, homes on the shore and out over the water on piers, and
-# the keep on its islet to the north-east, reached by a long pier with a bend in it. Three
-# sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C at the
-# keep's landing. Far out stands the islet of the drowned shrine.
+# and boat-builders: a wide square with the fish pier, a pool in the north-west whose canal runs
+# down the west of the town and along its south to the lake, homes on the shore and out over the
+# water on piles, and the keep on its islet to the north-east, reached by a pier with a bend in
+# it. Three sluices set the lake's level: A at the canal's mouth, B on the north pool's race, C
+# at the keep's landing. Far out stands the islet of the drowned shrine.
 #
 # The houses out on the water stand on piles: each stair comes down onto a landing of the
 # boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
@@ -36,39 +36,39 @@ music = "town"
 exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 
 grid = '''
-n....oooooo;;;oo..sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.Y..ooooooooooooooB~~~%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-..Y.ooooooooooooooB~~~%G%~~~%%%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-....oooooooo..;;..---~~g~~~~%%J%%~~~~%%%~~~~~~~~~~ss;~~~~~~~~~~~
-.....oooooo...;;....--m5mm4~~~g~~~~~~%G%~~~~~~~;s;...;s~~~~~~~~~
-Y....oooooo...XXX...----~~1mmm2~~~~~~3i~~~~~~;s........sss~~~~~~
-.Y...;oooo....XpX...-..-sss~~~~~~~~~~d~~~~~~~s............;~~~~~
-......oooo.....------...sssss~~~~~~~~d~~~~~~~s.XXXWDWDWXXXs~~~~~
-.XXXXX.ooo...............ssssssss~~¤§d~~~~~~~;.X7XXXXXXX8X.;~~~~
-.XXlXX.oo..................ssssssssssss~~~~~~s.NXXXXXXXXXN.s~~~~
-...----oo...........n..........sssss..ss~~~~~s.XXXXXXXXXXX.s~~~~
-......--oo..XXXXX....Y.................s~~~3m;.X8XWXKXWX7X.Ys~~~
-......--oo..XXCXX......................s~3m2~~s....:::......s~~~
-......-..oo...-..........XXXXXXXXX..---mm2~~~~~:::L:::::L:ss~~~~
-......-..oo...-..........XXXXXXXXX:--ss~~~~~~~Z:::::::::::ss~~~~
-.XXXXX-..oo...--.......L.XXXXXXXXX::-L)~¤§~~~~~~ssssssssssss~~~~
-.XXcXX--oo.....---------.XXXXTXXXX:::s|~~~~~~~~~sssssssssss~~~~~
-...-----oo.....---------::::::::::::::~~~~~~~~~~~ssss~~+~~~~~~~~
-....-----oo..---........:::::::::::::::S~~~~~~~~~~~~~~~0~~~~~~~~
-....-----==----.........:::::::::::::::mmmmE~~~~~~~~~~~^~~~~~~~~
-Y...-----==--..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
-.Y......oo..............:::::::::::ay#_s~~~~¤§~~~~~~~~~~~~~~~~~~
-..n.....oo......XXXXXXX.:::::::::::sss>'s~~~~~~~~~~~~~~~~~~~~~~~
-...Y....oo......XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
-.........oo.....XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
-Y........oo`.......-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
-.n......ΨΔwh`ΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΩ.......::~~~~~~~~~~~~~~~~~~~~~~~~
-..Y.....ΠbzwqΞΞΞΞΞδζΞΞΞΞM?Ξu`ΠΠΠΠΠΠΠβs:~~~~~~~~~~~~~~~~~~~~~~~~~
-...Y....ΠΠbΛγγγγγΓΘηηηηη<9ηxqΞΞΞΞΞ/6ΞA~~~¤§~~~~~~~~~~~~~~~~~~~~~
-........ΦΠΠΠΠΠΠΠΠbΛγγγγγVUγγγγγγγγ$*γA~~~~~~~~~~~~~~~~~~%%%~~~~~
-n..............ΦΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΠΣss~~~%%%~~~~~~~~~~~%R%~~~~~
-.Y.....................--....:::....ssss)~%I%~~~~~~~~~~~&&&~~~~~
-..Y.........XXXXX......--....XXXXX...sss|~~g~~~~~~~~~~~~~~~~~~~~
+n..δδ<¶ββh?;;;ssssδss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.Y.δ<=Ψσσq`βββββββB~~~%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+..YδVΨσσσσσΔΘξξξξξB~~~%G%~~~%%%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+...δΞΠσσσσΔzMδδδδδη--~~g~~~~%%J%%~~~~%%%~~~~~~~~~~ss;~~~~~~~~~~~
+...δUΛΠσσΔzMδδζ;....--m5mm4~~~g~~~~~~%G%~~~~~~~;s;...;s~~~~~~~~~
+Y..δδUΛΠΔzMδδζXXX...----~~1mmm2~~~~~~3i~~~~~~;s........sss~~~~~~
+.Y.θδδUΣΓMδδζ.XpX...-..-sss~~~~~~~~~~d~~~~~~~s............;~~~~~
+....θδδπ9δδζ...------...sssss~~~~~~~~d~~~~~~~s.XXXWDWDWXXXs~~~~~
+.XXXXXδπ9δδ..............ssssssss~~¤§d~~~~~~~;.X7XXXXXXX8X.;~~~~
+.XXlXXδΞΩδδ................ssssssssssss~~~~~~s.NXXXXXXXXXN.s~~~~
+...---δUw?δ.........n..........sssss..ss~~~~~s.XXXXXXXXXXX.s~~~~
+......δδubδμXXXXX....Y.................s~~~3m;.X8XWXKXWX7X.Ys~~~
+......λδΞΩδδXXCXX......................s~3m2~~s....:::......s~~~
+......-δUw?δ..-..........XXXXXXXXX..---mm2~~~~~:::L:::::L:ss~~~~
+......-δδubδ..-..........XXXXXXXXX:--ss~~~~~~~Z:::::::::::ss~~~~
+.XXXXX-θδπ9δ..--.......L.XXXXXXXXX::-L)~¤§~~~~~~ssssssssssss~~~~
+.XXcXX--δπ9δ...---------.XXXXTXXXX:::s|~~~~~~~~~sssssssssss~~~~~
+...-----δπ9δ...---------::::::::::::::~~~~~~~~~~~ssss~~+~~~~~~~~
+....----δπ9δ.---........:::::::::::::::S~~~~~~~~~~~~~~~0~~~~~~~~
+....----δ*$δ---.........:::::::::::::::mmmmE~~~~~~~~~~~^~~~~~~~~
+Y...----δ6/δ-..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
+.Y......δπ9δ............:::::::::::ay#_s~~~~¤§~~~~~~~~~~~~~~~~~~
+..n.....δπ9δ....XXXXXXX.:::::::::::sss>'s~~~~~~~~~~~~~~~~~~~~~~~
+...Y....δπ9δμ...XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
+........δπ9δδμ..XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
+Y.......δπx?δδ.....-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
+.n......δΞ│─?δδδδδδδδδδδδδδδδδμ.......::~~~~~~~~~~~~~~~~~~~~~~~~
+..Y.....δUΛ│`βββββ├┤ββββ¥£βh?δδδδδδδ┘s:~~~~~~~~~~~~~~~~~~~~~~~~~
+...Y....δδU┐ξξξξξ┌Πσσσσσ¢¬σq`βββββ÷°βA~~~¤§~~~~~~~~~~~~~~~~~~~~~
+........θδδδδδδδδU┐ξξξξξ»«ξξξξξξξξΦ±ξA~~~~~~~~~~~~~~~~~~%%%~~~~~
+n..............θδδδδδδδδδδδδδδδδδδδδ└ss~~~%%%~~~~~~~~~~~%R%~~~~~
+.Y.....................--....:::....ssss)|%I%~~~~~~~~~~~&&&~~~~~
+..Y.........XXXXX......--....XXXXX...sss|)~g~~~~~~~~~~~~~~~~~~~~
 ...n....Y...XXlXX......--....XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
 ..............----....---....---.........sssss~)|)~~~~~~~~~~~~~~
 ................--------------...............ssssss~)|~~~~~~~~~~
@@ -97,10 +97,8 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "&" = "sand"
 ";" = "reeds"
 "~" = "water"
-"o" = "pond"
 ":" = "cobble"
 "-" = "path"
-"=" = "bridge_h"
 "d" = "dock"
 "m" = "dock_h"
 "1" = "boardwalk_ne"
@@ -169,41 +167,65 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 ">" = "fish_counter_l"
 "'" = "fish_counter_r"
 
-# The canals: open water, the quays and their cut corners, the steps down to the water, the
-# bridge and a moored boat.
-"$" = "boat_moored_ring_bl"
-"*" = "boat_moored_ring_br"
-"/" = "boat_moored_ring_l"
-"6" = "boat_moored_ring_r"
-"9" = "bridge_canal_v_me"
-"<" = "bridge_canal_v_mw"
-"?" = "bridge_canal_v_ne"
-"M" = "bridge_canal_v_nw"
-"U" = "bridge_canal_v_se"
-"V" = "bridge_canal_v_sw"
-"`" = "canal_k_blxlxwwwx"
-"b" = "canal_k_dwwwxlxlx"
-"h" = "canal_k_wblbwwwww"
-"q" = "canal_k_wblwwwwww"
-"u" = "canal_k_wlxbwwwwx"
-"w" = "canal_k_wwbwwwdww"
-"x" = "canal_k_wwbwwwwww"
-"z" = "canal_k_wwwwwdldw"
-"Γ" = "canal_k_wwwwwdlww"
-"Δ" = "canal_k_wwwwwdxlx"
-"Θ" = "canal_k_wwwwwwdww"
-"Λ" = "canal_k_wwwwxlxdw"
-"Ξ" = "canal_n"
-"Π" = "canal_quay"
-"Σ" = "canal_quay_a_sand"
-"Φ" = "canal_quay_b_grass"
-"Ψ" = "canal_quay_c_grass"
-"Ω" = "canal_quay_d_grass"
-"β" = "canal_quay_d_sand"
-"γ" = "canal_s"
-"δ" = "canal_stairs_n_l"
-"ζ" = "canal_stairs_n_r"
-"η" = "canal_water"
+# The canals: open water, the quays and their cut corners, the bridges, the steps down to the
+# water and a moored boat.
+"$" = "bridge_canal_h_ne"
+"*" = "bridge_canal_h_nw"
+"/" = "bridge_canal_h_se"
+"6" = "bridge_canal_h_sw"
+"9" = "canal_e"
+"<" = "canal_k_alxwwwxlx"
+"?" = "canal_k_blxlxwwwx"
+"M" = "canal_k_cwxlxlxww"
+"U" = "canal_k_dwwwxlxlx"
+"=" = "canal_k_wawwwwwal"
+"V" = "canal_k_wawwwwxlx"
+"`" = "canal_k_wblwwwwww"
+"b" = "canal_k_wbxlxwwww"
+"h" = "canal_k_wlxbwwwwx"
+"¶" = "canal_k_wlxwwwwax"
+"q" = "canal_k_wwbwwwwww"
+"u" = "canal_k_wwbwwwxlx"
+"w" = "canal_k_wwlbwwldw"
+"x" = "canal_k_wwlbwwwww"
+"z" = "canal_k_wwwclcwww"
+"Γ" = "canal_k_wwwclwwww"
+"Δ" = "canal_k_wwwwcwwww"
+"Θ" = "canal_k_wwwwlcwww"
+"Λ" = "canal_k_wwwwwdldw"
+"Ξ" = "canal_k_wwwwwdxlx"
+"Π" = "canal_k_wwwwwwdww"
+"Σ" = "canal_k_wwwwwwldw"
+"Ψ" = "canal_k_wwwwwwwwa"
+"Ω" = "canal_k_wwxlxwdww"
+"β" = "canal_n"
+"δ" = "canal_quay"
+"ζ" = "canal_quay_a_grass"
+"η" = "canal_quay_a_path"
+"θ" = "canal_quay_b_grass"
+"λ" = "canal_quay_b_path"
+"μ" = "canal_quay_d_grass"
+"ξ" = "canal_s"
+"π" = "canal_w"
+"σ" = "canal_water"
+"Φ" = "boat_moored_ring_bl"
+"±" = "boat_moored_ring_br"
+"÷" = "boat_moored_ring_l"
+"°" = "boat_moored_ring_r"
+"¬" = "bridge_canal_v_me"
+"¢" = "bridge_canal_v_mw"
+"£" = "bridge_canal_v_ne"
+"¥" = "bridge_canal_v_nw"
+"«" = "bridge_canal_v_se"
+"»" = "bridge_canal_v_sw"
+"─" = "canal_k_wblbwwwww"
+"│" = "canal_k_wwbwwwdww"
+"┌" = "canal_k_wwwwwdlww"
+"┐" = "canal_k_wwwwxlxdw"
+"└" = "canal_quay_a_sand"
+"┘" = "canal_quay_d_sand"
+"├" = "canal_stairs_n_l"
+"┤" = "canal_stairs_n_r"
 
 # The keep's gate opens on its great hall.
 [[warps]]
