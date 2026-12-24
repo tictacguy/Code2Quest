@@ -3,6 +3,10 @@ sprite scythes
 size 16 32
 frame base
 ................
+................
+................
+................
+................
 ...mmmm....mmmm.
 .mmqqqnm.mmqqqnm
 mqqNNNnmmqqNNNnm
@@ -12,10 +16,6 @@ Nm...mnmNm...mnm
 Nm...mnmNm...mnm
 Mm...mnmMm...mnm
 m....mnmm....mnm
-.....mnm.....mnm
-.....mnm.....mnm
-.....mnm.....mnm
-.....mnm.....mnm
 .....mnm.....mnm
 .....mnm.....mnm
 .....mnm.....mnm
@@ -40,6 +40,10 @@ sprite scythes_kept
 size 16 32
 frame base
 ................
+................
+................
+................
+................
 ...mmmm....mmmm.
 .mmqqqnm.mmWWWnm
 mqqNNNnmmWW555nm
@@ -49,10 +53,6 @@ Nm...mnm5m...mnm
 Nm...mnm5m...mnm
 Mm...mnm4m...mnm
 m....mnmm....mnm
-.....mnm.....mnm
-.....mnm.....mnm
-.....mnm.....mnm
-.....mnm.....mnm
 .....mnm.....mnm
 .....mnm.....mnm
 .....mnm.....mnm

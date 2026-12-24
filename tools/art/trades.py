@@ -23,8 +23,8 @@ def scythes(kept=False):
     g = grid(16, 32)
     for x0, bright in ((0, False), (8, kept)):
         lit, mid, dark = ('W', '5', '4') if bright else ('q', 'N', 'M')
-        rect(g, x0 + 6, 2, x0 + 6, 28, 'n'); rect(g, x0 + 6, 18, x0 + 6, 28, 'U')      # the long shaft
-        rows_at(g, x0, 2, ['...' + lit * 3, '.' + lit * 2 + mid * 3, lit + mid * 2 + '...',      # the blade, a thin crescent
+        rect(g, x0 + 6, 6, x0 + 6, 28, 'n'); rect(g, x0 + 6, 18, x0 + 6, 28, 'U')      # the long shaft
+        rows_at(g, x0, 6, ['...' + lit * 3, '.' + lit * 2 + mid * 3, lit + mid * 2 + '...',      # the blade, a thin crescent
                            lit + mid + '....', mid + '.....', mid + '.....', dark + '.....'])
     g = ink(g)
     for x in range(16):                                                                # the rail they lean on
