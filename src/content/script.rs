@@ -39,6 +39,8 @@ pub enum Cond {
     Objective(String, String),
     Item(String, u32),
     Party(String),
+    /// `place:thornwick`: the party is on a map of that place (`place` in the map's file).
+    Place(String),
     Time(String),
     Gold(u32),
     Level(u32),
@@ -196,6 +198,7 @@ pub fn parse_cond(text: &str) -> Result<Cond, String> {
             None => return Err(bad()),
         },
         "party" if !rest.is_empty() => Cond::Party(rest.into()),
+        "place" if !rest.is_empty() => Cond::Place(rest.into()),
         "time" if matches!(rest, "dawn" | "day" | "dusk" | "night") => Cond::Time(rest.into()),
         "gold" => Cond::Gold(num(rest.trim_start_matches(">="))?),
         "level" => Cond::Level(num(rest.trim_start_matches(">="))?),

@@ -139,6 +139,16 @@ say = [
 [[scene]]
 id = "rootmother_gift"
 
+[scene.nodes.no_page]
+say = [
+  [
+    "Vaedris torna ad affondare nella terra con un lungo sospiro scricchiolante. L'oro dei suoi occhi ora è più tenue.",
+    "\"Bene. Combatti come lui. Male all'inizio, poi tutto d'un tratto.\"",
+    "Un nodo di radice si srotola dal suo fianco e ti cade tra le mani, ancora caldo, ancora pulsante.",
+    "\"E prendi ANIMA. Ti servirà, più avanti lungo la strada.\"",
+  ],
+]
+
 [scene.nodes.a]
 say = [
   [

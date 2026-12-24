@@ -1,7 +1,7 @@
 # Italiano, sopra data/examine.toml. Solo id e testi: il resto viene dal file inglese.
 
 [tiles.anvil]
-text = ["L'incudine di Brannock, lucida dove batte il martello e nera tutto intorno."]
+text = ["Un'incudine, lucida dove batte il martello e nera tutto intorno."]
 
 [tiles.apple_tree]
 text = ["Mele piccole e aspre. Tanto se le prendono quasi tutte gli uccelli."]
@@ -73,7 +73,7 @@ text = ["La paratia è aperta. La palude è più bassa di prima, e qualcosa lucc
 text = ["Troppo ripida per salirci, e il vento lassù lo fa capire bene."]
 
 [tiles.ow_mill]
-text = ["La ruota cigola e gira. Da qualche parte, lì dentro, una chiusa trattiene la palude."]
+text = ["La ruota è ferma. Nessuno la fa girare da un pezzo."]
 
 [tiles.ow_ruins]
 text = ["Pietra squadrata, più vecchia del villaggio. Gli spigoli li ha tagliati qualcuno con pazienza."]
@@ -124,7 +124,7 @@ text = ["Un elmo inchiodato a un'asse, ammaccato apposta per sembrare vissuto."]
 text = ["Un covone d'orzo dipinto e una campana. La campana è vera, e qualcuno le ha legato il batacchio."]
 
 [tiles.sign_items]
-text = ["Un mazzetto d'erbe appeso a un gancio, fresco. Pell lo cambia ogni mattina."]
+text = ["Un mazzetto d'erbe fresche, appeso a un gancio."]
 
 [tiles.sign_weapons]
 text = ["Una spada e un martello incrociati. La spada è di legno, il martello no."]

@@ -776,14 +776,22 @@ impl Content {
             err(format!("enemy {}: only bosses have phases", e.id));
         }
         let mut last = 1.0;
+        let mut art_before = &e.sprite;
         for (n, p) in e.phases.iter().enumerate() {
             let at = format!("enemy {}: phase {}", e.id, n + 2);
-            if !(p.below > 0.0 && p.below < last) {
-                err(format!(
-                    "{at}: below is between 0 and 1, lower than the phase before"
-                ));
+            match (p.below != 0.0, p.alone) {
+                (true, true) => err(format!("{at}: below and alone both set; keep one")),
+                (false, false) => err(format!("{at}: it needs below or alone")),
+                (false, true) => {}
+                (true, false) => {
+                    if !(p.below > 0.0 && p.below < last) {
+                        err(format!(
+                            "{at}: below is between 0 and 1, lower than the phase before"
+                        ));
+                    }
+                    last = p.below;
+                }
             }
-            last = p.below;
             if !(1..=3).contains(&p.actions_per_round) {
                 err(format!("{at}: actions_per_round is 1, 2 or 3"));
             }
@@ -797,6 +805,11 @@ impl Content {
                     err(format!("{at}: unknown action {}", a.skill));
                 }
             }
+            // The same art as before has no change to play.
+            if p.sprite.is_empty() || p.sprite == *art_before {
+                continue;
+            }
+            art_before = &p.sprite;
             let Some(sp) = art.sprite(&p.sprite) else {
                 err(format!("{at}: no sprite {}", p.sprite));
                 continue;
@@ -981,6 +994,30 @@ impl Content {
                     err(format!("item {}: repel_steps is more than 0", i.id));
                 }
             }
+            if let Some((u, scene)) = i
+                .use_effect
+                .as_ref()
+                .and_then(|u| Some((u, u.scene.as_ref()?)))
+            {
+                if !self.scenes.contains_key(scene) {
+                    err(format!("item {}: unknown scene {scene}", i.id));
+                }
+                if i.kind != ItemKind::Key {
+                    err(format!("item {}: a scene is only for key items", i.id));
+                }
+                let alone = ItemUse {
+                    scene: u.scene.clone(),
+                    ..ItemUse::default()
+                };
+                if *u != alone {
+                    err(format!("item {}: scene goes with no other use", i.id));
+                }
+            }
+            for c in i.description_when.iter().flat_map(|d| &d.when) {
+                if let Err(e) = self.check_cond(c) {
+                    err(format!("item {}: description_when: {e}", i.id));
+                }
+            }
             if i.hasten != 0 {
                 if i.kind != ItemKind::Key {
                     err(format!("item {}: hasten is only for key items", i.id));
@@ -1052,6 +1089,9 @@ impl Content {
                 && !sprite(c)
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
+            }
+            if art.palette.by_name(&t.color).is_none() {
+                err(format!("tile {}: color: no colour {}", t.id, t.color));
             }
             if let Some(c) = &t.glow_color {
                 if art.palette.by_name(c).is_none() {
@@ -1223,6 +1263,11 @@ impl Content {
             for c in &p.locked_when {
                 if let Err(e) = self.check_cond(c) {
                     err(format!("companion {}: locked_when: {e}", p.id));
+                }
+            }
+            for c in p.description_when.iter().flat_map(|d| &d.when) {
+                if let Err(e) = self.check_cond(c) {
+                    err(format!("companion {}: description_when: {e}", p.id));
                 }
             }
         }
@@ -1523,6 +1568,20 @@ impl Content {
                 warps.push(&g.up);
             }
             for w in warps {
+                if let Some(who) = &w.blocked_speaker {
+                    if w.blocked.is_none() {
+                        err(format!(
+                            "map {id}: warp at {:?}: blocked_speaker goes with blocked",
+                            w.at
+                        ));
+                    }
+                    if !self.speaks(who) {
+                        err(format!(
+                            "map {id}: warp at {:?}: unknown blocked_speaker {who}",
+                            w.at
+                        ));
+                    }
+                }
                 match self.maps.get(&w.to) {
                     None => err(format!("map {id}: warp to unknown map {}", w.to)),
                     Some(t) => {
@@ -1838,13 +1897,16 @@ impl Content {
         }
         self.validate_world(&mut err);
         self.check_walking(&mut err);
-        for a in &self.appearances {
-            for (from, to) in &a.recolor {
+        let looks = self
+            .appearances
+            .iter()
+            .map(|a| ("appearance", &a.id, &a.recolor));
+        let people = self.npcs.values().map(|n| ("npc", &n.id, &n.recolor));
+        let foes = self.enemies.values().map(|e| ("enemy", &e.id, &e.recolor));
+        for (what, id, recolor) in looks.chain(people).chain(foes) {
+            for (from, to) in recolor {
                 if art.palette.index(*from).is_none() || art.palette.index(*to).is_none() {
-                    err(format!(
-                        "appearance {}: colour keys must be in the palette",
-                        a.id
-                    ));
+                    err(format!("{what} {id}: colour keys must be in the palette"));
                 }
             }
         }
@@ -2034,6 +2096,14 @@ impl Content {
             .find(|f| f.territory.iter().any(|m| m == map))
     }
 
+    /// Whether a line can be said by `who`: the hero, a person, a companion or an enemy.
+    fn speaks(&self, who: &str) -> bool {
+        who == "hero"
+            || self.npcs.contains_key(who)
+            || self.companions.contains_key(who)
+            || self.enemies.contains_key(who)
+    }
+
     fn check_nodes(&self, nodes: &BTreeMap<String, Node>, art: &Art) -> Vec<String> {
         let mut out = Vec::new();
         for (name, node) in nodes {
@@ -2047,10 +2117,7 @@ impl Content {
             }
             if let Some(who) = node.speaker.as_deref()
                 && !who.is_empty()
-                && who != "hero"
-                && !self.npcs.contains_key(who)
-                && !self.companions.contains_key(who)
-                && !self.enemies.contains_key(who)
+                && !self.speaks(who)
             {
                 out.push(format!("node {name}: unknown speaker {who}"));
             }
@@ -2152,6 +2219,13 @@ impl Content {
             for sc in m.def.signs.iter().filter_map(|s| s.scene.as_deref()) {
                 *elsewhere.entry(sc.to_string()).or_default() += 1;
             }
+        }
+        for sc in self
+            .items
+            .values()
+            .filter_map(|i| i.use_effect.as_ref()?.scene.as_ref())
+        {
+            *elsewhere.entry(sc.clone()).or_default() += 1;
         }
         let openings = self
             .chapters
@@ -2362,6 +2436,7 @@ impl Content {
                 Cond::Party(p) if !c.companions.contains_key(p) => {
                     Err(format!("unknown companion {p}"))
                 }
+                Cond::Place(p) if !c.places.contains_key(p) => Err(format!("unknown place {p}")),
                 Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => {
                     Err(format!("unknown npc {n}"))
                 }
