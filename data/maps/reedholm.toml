@@ -8,17 +8,23 @@
 # The houses out on the water stand on piles: each stair comes down onto a landing of the
 # boardwalk, as wide as the stair, and the walk reaches it from the side or from the south.
 #
-# On land, the way in from the Vale is the south street, at the west edge. It runs east past a
-# house with a porch, the forge and the boathouse to the shore; on the way the main path turns
-# north between two houses, over the canal's bridge and into the square. The inn, the Heron's
+# On land, the way in from the Vale is the south street, at the west edge. It winds east past a
+# house with a porch, the forge and the boathouse to the shore; on the way one path, as wide as
+# the canal's bridge and wider below it, turns north between two houses, over the bridge and
+# into the square, with a branch to each house's door. The inn, the Heron's
 # Rest, faces the square from the north, Wenna's shop stands by its south-west corner, and the
 # lake king's statue stands in the middle. From the square the fish pier goes out east past the
 # post with the lake's marks, a path goes north-east to the keep's pier, and a way runs west over
 # a bridge to the two houses beyond the canal. A path north from the slate cottage leads to the
 # house by the race and the walks out to the three houses on the north bay, and the south walk
-# leads out to the low house on piles. Every house faces south, its door on a path or a landing.
-# South of the street lie a small fenced field and the sheep pen, and trees close the town on
-# the land side.
+# leads out to the low house on piles. Every house faces south, its door on a path or a landing,
+# and what stands round it follows the sign on its door: fish drying, a baby's washing, geraniums,
+# a garden nobody tends, a child's flowers.
+# Two wheat fields, fenced only in part, lie west of the house with the porch and south of the
+# street; next to the second is the sheep pen, closed, with its gate on the street. Trees in
+# clumps, with clearings between them, close the town on the land side.
+# The crate and the barrel at (6, 42) and (6, 43) are part of the line of ysmay_meets: something
+# that cannot be walked over has to stand there, or the party can walk round the princess.
 # The keep's gate leads into the keep (data/maps/reedholm_keep.toml); the shrine's door stands in
 # for its room until the room comes. The canals are still drawn as pools: edit the grid by hand.
 #
