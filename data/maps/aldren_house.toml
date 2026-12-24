@@ -24,7 +24,7 @@ grid = '''
 #..M..#tt456tt#....LQ.#
 #..S..#tt789tt....1223#
 #......ttttttt#...7889#
-#uv..P#PtttttP#P......#
+#uv...#PtttttP#.......#
 ##########_############
 '''
 
@@ -70,10 +70,10 @@ grid = '''
 "c" = "blanket_chest"
 "u" = "long_chest_l"
 "v" = "long_chest_r"
-"y" = "floor_tile"
-"z" = "floor_tile"
-"m" = "floor_tile"
-"T" = "floor_wood"
+"y" = "console_l"
+"z" = "console_r"
+"m" = "mirror_tall"
+"T" = "toy_shelf"
 "A" = "stair_up_w_n"
 "B" = "stair_up_m_n"
 "D" = "stair_up_w_s"
