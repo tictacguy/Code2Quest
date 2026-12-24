@@ -1306,7 +1306,7 @@ impl App {
     /// the scene's prelude first.
     pub fn begin(&mut self, mut g: GameState, opening: Option<String>) {
         // A story begun again elsewhere: the scene that says so.
-        let restart = self.ctx.content.layout.restart_for(g.layout, &g.map);
+        let restart = self.ctx.content.restart_for(g.layout, &g.map, &g.flags);
         let restart = restart.map(|r| r.scene.clone()).filter(|s| !s.is_empty());
         for note in crate::field::settle(&mut g, &self.ctx.content) {
             tracing::warn!("loaded game moved: {note}");

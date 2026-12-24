@@ -279,6 +279,32 @@ fn a_save_from_the_island_and_a_new_game_do_not_move() {
 }
 
 #[test]
+fn on_a_map_that_is_gone_only_who_had_left_the_island_begins_again() {
+    let c = real();
+    let beach = c.layout.restart.as_ref().expect("the chapter's").to.clone();
+    let start = (c.start.map.clone(), c.start.pos.0, c.start.pos.1);
+    for (name, text) in ASHORE.iter().chain(&LATER_ASHORE) {
+        let mut g = read(text, &c);
+        // A house of Reedholm that was a map of its own once.
+        (g.map, g.x, g.y) = ("reedholm_store".into(), 5, 5);
+        assert!(!c.maps.contains_key(&g.map));
+        settle(&mut g, &c);
+        assert_eq!((g.map, g.x, g.y), beach, "{name}");
+        assert_eq!(g.last_inn, beach, "{name}");
+    }
+    for (name, text) in [("island", ISLAND)].iter().chain(&LATER_ON_THE_ISLAND) {
+        let was = read(text, &c);
+        let mut g = was.clone();
+        (g.map, g.x, g.y) = ("gone".into(), 5, 5);
+        g.last_inn = ("gone".into(), 5, 5);
+        settle(&mut g, &c);
+        assert_eq!((g.map, g.x, g.y), start, "{name}");
+        assert_eq!(g.last_inn, start, "{name}");
+        assert_eq!((&g.flags, g.time), (&was.flags, was.time), "{name}");
+    }
+}
+
+#[test]
 fn whoever_begins_again_is_told_once_in_their_language() {
     for (lang, said) in [
         (
