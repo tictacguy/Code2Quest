@@ -5,11 +5,11 @@
 //!
 //! Only the ground decides where the party can walk: `Content::walk_at`, the game's own rule,
 //! roofs and escarpments with it. No npc, chest or hour comes into it. The map is the one a new
-//! game finds. A patch that hangs on a flag (`flag:X` in its `when`) opens its cells in a second
-//! walk with that flag set: a thing reached only then is fine, as long as something in the data
-//! sets the flag (a scene, a dialogue, a reward, a battle, a lever, a trigger, a secret found).
-//! A flag nothing sets is reported. Patches on an hour stay as at the start, and what an hour
-//! changes later is listed below, each with its reason.
+//! game finds. A patch that hangs on a flag (`flag:X` or `!flag:X` in its `when`) opens its cells
+//! in a second walk with that flag set: a thing reached only then is fine, as long as something
+//! in the data sets the flag (a scene, a dialogue, a reward, a battle, a lever, a trigger, a
+//! secret found). A flag nothing sets is reported. Patches on an hour stay as at the start, and
+//! what an hour changes later is listed below, each with its reason.
 //!
 //! What counts as reached is what the game lets the party do. A warp or a plate is stepped on:
 //! the party must stand on it. Anything else is used from the cell in front of it: a chest, a
@@ -147,7 +147,8 @@ fn flags_set(c: &Content) -> BTreeSet<String> {
     out
 }
 
-/// The flags the patches of map `id` hang on.
+/// The flags the patches of map `id` hang on, whether they lay their cells down once the flag is
+/// set or take them away.
 fn gates(c: &Content, id: &str) -> BTreeSet<String> {
     let d = &c.map(id).def;
     d.patches
@@ -155,7 +156,7 @@ fn gates(c: &Content, id: &str) -> BTreeSet<String> {
         .map(|p| &p.when)
         .chain(d.patch_sets.iter().map(|p| &p.when))
         .flatten()
-        .filter_map(|w| w.strip_prefix("flag:"))
+        .filter_map(|w| w.strip_prefix('!').unwrap_or(w).strip_prefix("flag:"))
         .map(str::to_string)
         .collect()
 }
@@ -488,6 +489,72 @@ fn from_every_arrival_the_party_reaches_every_door_warp_chest_sign_lever_plate_a
         "exceptions with nothing left to excuse:\n{}",
         stale.join("\n")
     );
+}
+
+/// The Vale with the flags in `flags` set, and the cells the party gets to out of Thornwick's gate.
+fn vale_from_thornwick(c: &Content, flags: &[&str]) -> (GameState, BTreeSet<(i32, i32)>) {
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, c);
+    let mut g = GameState::new(1, hero, c);
+    g.flags.extend(flags.iter().map(|f| f.to_string()));
+    let field = Field::enter("vale", &g, c);
+    let seen = reach(c, &field, (66, 77));
+    (g, seen)
+}
+
+/// While the sea stands high the party, out of Thornwick's gate, gets to everything on its own
+/// side of the Vale and not to Reedholm. With the Drownway out of the water it gets to Reedholm.
+/// The north bridge and the beach in the south-east stay shut until later.
+#[test]
+fn the_high_sea_shuts_thornwicks_side_of_the_vale() {
+    let c = load_with(&[]);
+    let warp = |to: &str| {
+        let d = &c.map("vale").def;
+        d.warps.iter().find(|w| w.to == to).expect(to).at
+    };
+    let (_, shut) = vale_from_thornwick(&c, &[]);
+    for to in ["thornwick", "coast", "warren", "rootmother_hollow"] {
+        assert!(shut.contains(&warp(to)), "{to} with the sea high");
+    }
+    for (what, (x, y)) in [("the watchtower", (151, 108)), ("the shrine", (73, 119))] {
+        let near = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .iter()
+            .any(|(dx, dy)| shut.contains(&(x + dx, y + dy)));
+        assert!(near, "{what} with the sea high");
+    }
+    assert!(!shut.contains(&warp("reedholm")), "Reedholm, the sea high");
+
+    let (_, drownway) = vale_from_thornwick(&c, &["keeper_down"]);
+    assert!(drownway.contains(&warp("reedholm")), "Reedholm");
+    for at in (51..=56).map(|y| (67, y)).chain([(235, 143)]) {
+        assert!(!drownway.contains(&at), "{at:?} is still under water");
+    }
+    let (_, later) = vale_from_thornwick(&c, &["thornwick_done"]);
+    assert!(!later.contains(&(182, 96)), "the Drownway's bridge");
+    for at in [(67, 53), (235, 143)] {
+        assert!(later.contains(&at), "{at:?} is dry again");
+    }
+}
+
+/// The party never gets into the archive from the Vale, whichever of the ways out is dry: the
+/// Drownway leads on foot to its door, so the door has to be shut by a condition of its own.
+#[test]
+fn the_archive_is_shut_whatever_the_sea_does() {
+    let c = load_with(&[]);
+    for flags in [
+        &[][..],
+        &["keeper_down"],
+        &["thornwick_done"],
+        &["keeper_down", "thornwick_done"],
+    ] {
+        let (g, seen) = vale_from_thornwick(&c, flags);
+        let d = &c.map("vale").def;
+        let open = d
+            .warps
+            .iter()
+            .any(|w| w.to == "archive_gate" && seen.contains(&w.at) && g.check_all(&w.when, &c));
+        assert!(!open, "the archive is open with {flags:?}");
+    }
 }
 
 /// Two copies of one small map that the party enters by a warp on its west side: in one the
