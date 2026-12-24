@@ -1458,6 +1458,11 @@ pub struct NpcDef {
     /// A recruitable companion: which party member they become.
     #[serde(default)]
     pub companion: Option<String>,
+    /// Set aside: they appear nowhere. Their `schedule` stays written but nothing reads it,
+    /// and no map may place them; take the field away and place them again to bring them
+    /// back.
+    #[serde(default)]
+    pub parked: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1693,6 +1698,10 @@ pub struct FactionDef {
     /// Bosses whose defeat it is grateful for.
     #[serde(default)]
     pub foes: Vec<String>,
+    /// Set aside: the menu neither lists nor counts it and its events never happen. Its
+    /// state stays in the saves.
+    #[serde(default)]
+    pub parked: bool,
 }
 
 /// Something that can happen to a faction on a given day.
