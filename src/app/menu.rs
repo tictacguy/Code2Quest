@@ -1896,7 +1896,9 @@ impl Menu {
         }
         let desc_at = lines.len();
         lines.push(Line::styled(def.description.clone(), t.text()));
-        for (n, p) in def.phases.iter().enumerate().take(entry.forms as usize) {
+        // A phase with neither new art nor a name is the same creature: no form to list.
+        let forms = def.phases.iter().enumerate().take(entry.forms as usize);
+        for (n, p) in forms.filter(|(_, p)| !p.sprite.is_empty() || p.name.is_some()) {
             let name = p.name.as_deref().unwrap_or(&def.name);
             lines.push(Line::styled(
                 match n {
