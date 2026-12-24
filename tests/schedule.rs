@@ -14,7 +14,7 @@ use code2quest::render::Art;
 const AT_THE_WELL: &str = r#"
 [[npcs]]
 npc = "hal"
-at = [16, 8]
+at = [49, 30]
 when = ["flag:hal_at_well"]
 "#;
 
@@ -72,7 +72,7 @@ fn the_schedule_holds_until_the_story_spot_does() {
     g.flags.insert("hal_at_well".into());
     assert_eq!(
         hal(&app, &g, "thornwick"),
-        Some((16, 8)),
+        Some((49, 30)),
         "the story moves him"
     );
     assert_eq!(
@@ -83,7 +83,7 @@ fn the_schedule_holds_until_the_story_spot_does() {
 
     // At any time of day.
     g.time = GameTime(23 * 60);
-    assert_eq!(hal(&app, &g, "thornwick"), Some((16, 8)));
+    assert_eq!(hal(&app, &g, "thornwick"), Some((49, 30)));
     assert_eq!(hal(&app, &g, "hal_house"), None);
 }
 
@@ -128,17 +128,17 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
         g.time = GameTime(hour * 60);
         assert_eq!(
             everywhere(&app, &g, "tamsin"),
-            at("thornwick", 27, 25),
+            at("thornwick", 42, 28),
             "{hour}:00"
         );
         assert_eq!(
             everywhere(&app, &g, "kit"),
-            at("thornwick", 33, 27),
+            at("thornwick", 47, 29),
             "{hour}:00"
         );
         assert_eq!(
             everywhere(&app, &g, "rook"),
-            at("thornwick", 28, 40),
+            at("thornwick", 43, 55),
             "{hour}:00"
         );
         // Wynne sleeps at home after the night watch, and eats there at dusk before it.
@@ -154,7 +154,7 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
     // At night Kit and Rook are asleep at home.
     assert_eq!(everywhere(&app, &g, "kit"), at("ada_house", 2, 2));
     assert_eq!(everywhere(&app, &g, "rook"), at("rook_house", 2, 2));
-    assert_eq!(everywhere(&app, &g, "wynne"), at("thornwick", 31, 40));
+    assert_eq!(everywhere(&app, &g, "wynne"), at("thornwick", 47, 54));
     // Hal has no story spot: his schedule keeps him at home.
     assert_eq!(everywhere(&app, &g, "hal"), at("hal_house", 9, 5));
 }

@@ -171,8 +171,8 @@ companion = "oswin"
 personality = { courage = 0.8, greed = 0.2, compassion = 0.7, curiosity = 0.3, honesty = 0.9, ambition = 0.2, loyalty = 0.95, aggression = 0.5, sociability = 0.5, caution = 0.6 }
 knows = ["Bramblehogs are wrecking the barley.", "The moss stone south of the watchtower has not moved in twenty years."]
 schedule = [
-  { time = "day", map = "thornwick", at = [40, 34], activity = "watching the fields" },
-  { time = "night", map = "thornwick", at = [40, 34], activity = "watching the fields, grumpily" },
+  { time = "day", map = "thornwick", at = [67, 49], activity = "watching the fields" },
+  { time = "night", map = "thornwick", at = [67, 49], activity = "watching the fields, grumpily" },
 ]
 goals = [{ id = "barley", description = "Save the barley harvest", priority = 0.8, done_when = ["quest:thorns_barley=done"] }]
 talk = [
@@ -245,8 +245,8 @@ faction = "thornwick"
 personality = { courage = 0.4, compassion = 0.6, sociability = 0.4, caution = 0.6, honesty = 0.8 }
 knows = ["Wisps come up the ditches at night.", "It will rain on Lanternday."]
 schedule = [
-  { time = "day", map = "thornwick", at = [47, 38], activity = "working the field" },
-  { time = "night", map = "thornwick", at = [47, 38], activity = "watching for wisps" },
+  { time = "day", map = "thornwick", at = [75, 51], activity = "working the field" },
+  { time = "night", map = "thornwick", at = [75, 51], activity = "watching for wisps" },
 ]
 talk = [
   { when = ["quest:bounty_blight=active", "item:bitterroot>=2"], node = "blight_done" },
@@ -382,7 +382,7 @@ faction = "thornwick"
 personality = { courage = 0.8, curiosity = 1.0, caution = 0.2, sociability = 0.9, honesty = 0.6 }
 knows = ["There is a gap in the hedge behind the Warmwell.", "The stranger came in off the sea, from an island nobody has heard of."]
 schedule = [
-  { time = "day", map = "thornwick", at = [33, 27], activity = "playing by the well" },
+  { time = "day", map = "thornwick", at = [47, 29], activity = "playing by the well" },
   { time = "night", map = "ada_house", at = [2, 2], activity = "asleep", pose = "sleep" },
 ]
 talk = [
@@ -445,7 +445,7 @@ faction = "thornwick"
 personality = { courage = 0.6, compassion = 0.7, honesty = 0.8, caution = 0.6, loyalty = 0.8 }
 knows = ["His son has the cellar cough.", "Fenn's poultice needs gloomcap caps."]
 schedule = [
-  { time = "day", map = "thornwick", at = [28, 40], activity = "guarding the gate" },
+  { time = "day", map = "thornwick", at = [43, 55], activity = "guarding the gate" },
   { time = "night", map = "rook_house", at = [2, 2], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "son", description = "Get medicine for his son", priority = 0.9, done_when = ["quest:rook_remedy=done"] }]
@@ -559,7 +559,7 @@ schedule = [
   { time = "dawn", map = "wynne_house", at = [2, 2], activity = "asleep after the night watch", pose = "sleep" },
   { time = "day", map = "wynne_house", at = [2, 2], activity = "asleep after the night watch", pose = "sleep" },
   { time = "dusk", map = "wynne_house", at = [4, 3], activity = "eating before the watch" },
-  { time = "night", map = "thornwick", at = [31, 40], activity = "night watch" },
+  { time = "night", map = "thornwick", at = [47, 54], activity = "night watch" },
 ]
 talk = [
   { when = ["flag:boulder_moved"], node = "watch_open" },
@@ -594,7 +594,7 @@ faction = "thornwick"
 personality = { courage = 0.5, compassion = 0.8, curiosity = 0.6, sociability = 0.3, honesty = 0.9, loyalty = 0.9 }
 knows = ["She ferried Jonas Merrow, the Tidewright, across the river every morning twenty-five years ago.", "His journal pages are scattered over the Vale."]
 schedule = [
-  { time = "day", map = "thornwick", at = [14, 31], activity = "sitting by the pond" },
+  { time = "day", map = "thornwick", at = [16, 47], activity = "sitting by the pond" },
   { time = "night", map = "thornwick_cottage", at = [2, 2], activity = "asleep", pose = "sleep" },
 ]
 goals = [{ id = "pages", description = "Read the end of Jonas's journal", priority = 0.6, done_when = ["quest:tidewright_pages=done"] }]
@@ -693,7 +693,7 @@ knows = [
   "The goblin warren has a crawlway that comes out near its entrance.",
 ]
 schedule = [
-  { time = "day", map = "thornwick", at = [27, 25], activity = "busking by the statue" },
+  { time = "day", map = "thornwick", at = [42, 28], activity = "busking by the statue" },
   { time = "night", map = "inn", at = [9, 7], activity = "playing for the room" },
 ]
 talk = [

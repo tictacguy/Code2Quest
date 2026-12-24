@@ -34,12 +34,12 @@ grid = """
 [[warps]]
 at = [5, 5]
 to = "thornwick"
-pos = [29, 42]
+pos = [45, 57]
 
 [[warps]]
 at = [5, 34]
 to = "thornwick"
-pos = [29, 42]
+pos = [45, 57]
 "#,
         grid.join("\n")
     )
@@ -706,7 +706,7 @@ fn the_check_names_every_mistake_in_the_merchants_file() {
         (
             errors_with(&nomads(&good), |p, t| {
                 if p == "data/maps/zz_wild.toml" {
-                    format!("{t}\n[[warps]]\nat = [70, 10]\nto = \"thornwick\"\npos = [29, 42]\n")
+                    format!("{t}\n[[warps]]\nat = [70, 10]\nto = \"thornwick\"\npos = [45, 57]\n")
                 } else {
                     t
                 }

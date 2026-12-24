@@ -95,33 +95,32 @@ const EXCUSED: &Excused = &[
     (
         "thornwick",
         "statue_l",
-        (29, 25),
+        (43, 28),
         Rule::StandsOnAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_r",
-        (30, 25),
+        (44, 28),
         Rule::StandsOnAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_l",
-        (29, 25),
+        (43, 28),
         Rule::DrawnOverAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_r",
-        (30, 25),
+        (44, 28),
         Rule::DrawnOverAWay,
         SQUARE,
     ),
-    ("thornwick", "well", (34, 27), Rule::StandsOnAWay, SQUARE),
-    ("thornwick", "lamp", (23, 29), Rule::StandsOnAWay, SQUARE),
+    ("thornwick", "well", (48, 29), Rule::StandsOnAWay, SQUARE),
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
