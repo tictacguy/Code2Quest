@@ -1,0 +1,49 @@
+# Italiano, sopra data/maps/grotto_lair.toml. Solo id e testi: il resto viene dal file inglese.
+id = "grotto_lair"
+name = "Grotta delle Conchiglie"
+region = "Valle di Thornwick"
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+
+[[signs]]
+text = ["Il primo è ancora umido. C'è scritto solo \"E perché?\", per venti pagine."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]
+
+[[signs]]
+text = ["Un cerchio inciso nella pietra. Fa luce. È verde."]

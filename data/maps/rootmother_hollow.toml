@@ -59,3 +59,12 @@ id = "gift"
 at = [[6, 4], [8, 4], [7, 5], [7, 3]]
 when = ["flag:rootmother_down"]
 scene = "rootmother_gift"
+
+# The last page, for a party that beat Vaedris before Thornwick's trouble was over and got the
+# gift without it. After the gift in this list, so that nobody is given the page
+# twice; nothing takes a page out of the bag, not even handing them all in.
+[[triggers]]
+id = "last_page"
+at = [[6, 4], [8, 4], [7, 5], [7, 3]]
+when = ["flag:rootmother_down", "flag:thornwick_done", "!item:tidewright_page_6"]
+scene = "rootmother_last_page"

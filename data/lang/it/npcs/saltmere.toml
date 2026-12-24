@@ -82,9 +82,6 @@ say = [
 [npc.nodes.fallen_again]
 say = [["Ha le mani fredde."]]
 
-[npc.nodes.covered]
-say = [["Non sollevo la coperta."]]
-
 [[npc]]
 id = "mother"
 name = "Mamma"
@@ -141,9 +138,6 @@ say = [["Ce l'hai ancora in mano, mamma."]]
 
 [npc.nodes.fallen_again]
 say = [["Ha gli occhi chiusi."]]
-
-[npc.nodes.covered]
-say = [["Non sollevo la coperta."]]
 
 [[npc]]
 id = "father"
@@ -207,7 +201,4 @@ say = [["Non voleva far salire nessuno."]]
 
 [npc.nodes.fallen_again]
 say = [["Non risponde."]]
-
-[npc.nodes.covered]
-say = [["Non sollevo la coperta."]]
 

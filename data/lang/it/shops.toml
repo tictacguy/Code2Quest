@@ -38,3 +38,20 @@ greeting = "Da queste rastrelliere si arma la guardia del re. Scegli bene, e in 
 id = "reedholm_boatwright"
 name = "Cantiere di Corla"
 greeting = "Oggi non salpa niente, per rispetto. Nodi, cappucci e amuleti te li vendo lo stesso."
+
+[[shop]]
+id = "skrimpa_goods"
+name = "Tutto a Troppo"
+on_leave = "Torna quando hai fame, sete o ferite."
+
+[[shop]]
+id = "grunk_forge"
+name = "Fucina di Grunk"
+on_buy = "Buona scelta."
+on_poor = "No."
+
+[[shop]]
+id = "bucklara_armour"
+name = "Armature di Bucklara"
+on_buy = "Ti salverà la pelle. Una volta, almeno."
+on_poor = "L'affetto non lo accetto come pagamento."

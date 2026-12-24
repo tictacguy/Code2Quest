@@ -2,7 +2,7 @@
 [[item]]
 id = "herb"
 name = "Erba buona"
-description = "Un mazzetto di erbe medicinali della Valle. Ripristina circa 30 PV."
+description = "Cura qualche ferita. Puzza di piedi."
 
 [[item]]
 id = "tonic"
@@ -22,7 +22,7 @@ description = "La mastichi e fai una smorfia. Cura il veleno."
 [[item]]
 id = "clear_drops"
 name = "Collirio"
-description = "Collirio dell'orto della Fonte. Cura la cecità."
+description = "Collirio di erbe. Cura la cecità."
 
 [[item]]
 id = "smelling_salts"

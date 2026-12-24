@@ -1,4 +1,15 @@
 # Italiano, sopra data/maps/wynne_house.toml. Solo id e testi: il resto viene dal file inglese.
 id = "wynne_house"
-name = "Casa di Wynne"
+name = "La casa vuota"
 region = "Valle di Thornwick"
+
+[[signs]]
+
+[[signs]]
+text = ["Disfatto da un solo lato."]
+
+[[signs]]
+text = ["Coperto di polvere, tranne che all'altezza di un viso."]
+
+[[signs]]
+text = ["Disfatto da un solo lato."]

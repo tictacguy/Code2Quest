@@ -2918,14 +2918,14 @@ fn listed_factions(
 
 fn quests(app: &App) -> Vec<(String, QuestPhase)> {
     let s = app.session.as_ref().unwrap();
+    let content = &app.ctx.content;
     let mut list: Vec<(String, QuestPhase, u64)> =
         s.g.quests
             .iter()
             .filter_map(|(id, q)| q.phase.map(|p| (id.clone(), p, q.started)))
-            .filter(|(_, p, _)| *p != QuestPhase::Available)
+            .filter(|(id, p, _)| *p != QuestPhase::Available && !content.quest_parked(id))
             .collect();
     // In progress first, main quests before side quests, the latest first.
-    let content = &app.ctx.content;
     list.sort_by_key(|(id, p, started)| {
         (
             *p != QuestPhase::Active,

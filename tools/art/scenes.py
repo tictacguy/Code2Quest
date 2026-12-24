@@ -8,6 +8,7 @@ Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
   pasture_night, forest, ruins (the archive), warren, grotto (the shell grotto), and the boss arenas mudscrap_king,
   archive_warden, rootmother, greymane, weirmaw.
+  howlgrima is the old mill on the river, the arena of its boss, by day.
 Light is warm from the top left; shadows are cold. Standard library only."""
 import math
 import random
@@ -156,11 +157,12 @@ def water_band(g, y0, y1, left, right, glint=0.05):
 # ---------- the meadow ----------
 
 def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, flowers=46,
-           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0, middle=112, relief=False):
+           flower_keys='WLqvW', seed=11, soil='zXZ', shape=0, middle=112, relief=False, soft=False):
     """Grass in perspective with the trodden arena (and a path) of bare earth, pebbles,
     footprints, tufts and flowers, as in the vale field. The arena is round the screen row
     `middle`, where the enemies stand (BOSS_DROP rows lower for a story boss). With `relief` the
-    bare earth is drawn in relief and the far meadow hazes over (bf.earth), with no path."""
+    bare earth is drawn in relief and the far meadow hazes over (bf.earth), with no path. With `soft`
+    the near, middle and far greens run into each other in waves, never along a level line."""
     r = random.Random(seed)
 
     def bare(x, y):
@@ -183,12 +185,15 @@ def meadow(g, grass=('jJ', 'IjjJ', 'iIhj'), arena=1.0, path=True, tufts=1800, fl
             p, tone = bf.plane_of(pl, x, y)
             v += tone
         else:
-            p = (t >= 0.18) + (t >= 0.55)
+            e = t
+            if soft:
+                e += (bf.PN_EDGE(x * .045 + 31, y * .09 + 7) - .5) * .42 + .05 * math.sin(x * .023 + 2) + (bayer(x, y) - .5) * .16
+            p = (e >= 0.18) + (e >= 0.55)
         if p == 0:
             return ramp_pick(v, x, y, [0.45], grass[0], 0.06)
         if p == 1:
             return ramp_pick(v, x, y, [0.36, 0.5, 0.62], grass[1], 0.05)
-        return ramp_pick(v - (t - 0.55) * 0.25, x, y, [0.3, 0.42, 0.56], grass[2], 0.05)
+        return ramp_pick(v - (max(0, t - 0.55) if soft else t - 0.55) * 0.25, x, y, [0.3, 0.42, 0.56], grass[2], 0.05)
 
     def skey(x, y, v):
         wx, wz = world(x, y)
@@ -676,6 +681,301 @@ def greymane():
     relight(f, DUSK)
     relight(g, DUSK, keep='')
     sky_dusk(g)
+    return overlay(g, f)
+
+
+def mill_bank(x, noise):
+    """The near edge of the river at column x, never straight for long."""
+    cove = max(0, 1 - ((max(x, 101) - 101) / 26) ** 2) ** .5 * 25 if x > 78 else 0   # the river comes in under the wheel, from the mill's corner
+    return HZ + 17 + (noise(x, 0) - .5) * 9 + 2.5 * math.sin(x * .021 + 1) + cove
+
+
+def mill_river(g, noise):
+    for x in range(W):
+        edge = mill_bank(x, noise)
+        far = HZ - 3 + (noise(x + 200, 0) - .5) * 7
+        for y in range(int(far), int(edge) + 4):
+            if y < far + 1:
+                k = 'i'
+            elif y > edge + 1.5:
+                k = 'z' if y > edge + 2.5 else 'X'              # the cut bank
+            elif y > edge:
+                k = 'W' if speck(x // 3, 0, 81) < .55 else 'D'   # the lap at the edge
+            else:
+                f = (y - far) / max(1, edge - far)
+                run = math.sin(x * .09 + y * 1.7 + 3 * noise(x, 7)) + (speck(x // 5, y, 82) - .5) * 1.6
+                k = 'D' if f < .16 else 'd' if f < .5 else 'A'
+                if run > 1.25:
+                    k = {'D': 'W', 'd': 'D', 'A': 'd'}[k]         # long flat glints, downstream
+                elif run < -1.3:
+                    k = {'D': 'd', 'd': 'A', 'A': 'a'}[k]
+            g[y][x] = k
+
+
+def oldmill(g, x0, by):
+    """The mill, 58 wide and 60 high, its foot at row `by`; the wheel on the east side."""
+    r = random.Random(88)
+    wx1 = x0 + 44
+    top = by - 30
+    m = {}
+
+    def p(x, y, k):
+        m[(int(x), int(y))] = k
+    cx, cy, rad = x0 + 56, by - 11, 17                            # the wheel, behind the corner
+    for y in range(cy - rad - 3, cy + rad + 4):
+        for x in range(cx - rad - 3, cx + rad + 4):
+            dx, dy = x - cx, y - cy
+            d = math.hypot(dx, dy)
+            a = math.degrees(math.atan2(dy, dx)) % 360
+            if rad - 3.2 < d <= rad:
+                p(x, y, 'n' if dx + dy < -12 else 'U' if d > rad - 2 else 'u')
+            elif d <= rad - 3.2:
+                sp = min((a - 12) % 45, 45 - (a - 12) % 45)
+                if d < 3:
+                    p(x, y, '3' if dx + dy < 0 else '2')
+                elif math.radians(sp) * d < 1.1 and not (190 < a < 215):   # one spoke is gone
+                    p(x, y, 'n' if dy < 0 else 'U')
+            elif d <= rad + 2.6 and (a % 24) < 9 and not (290 < a < 312):  # the paddles, one lost
+                p(x, y, 'U' if dy < 0 else 'u')
+    for y in range(top, by):                                      # the plaster front
+        for x in range(x0 + 3, wx1):
+            k = 'w' if x < x0 + 16 else 'x' if speck(x // 3, y // 2, 83) < .82 else 'e'
+            if y > by - 9:                                        # its stone footing
+                row = (y - by + 9) // 3
+                j = (x + row * 4) % 8
+                k = '2' if (y - by + 9) % 3 == 2 or j == 0 else '4' if x < x0 + 18 and j < 5 else '3'
+            p(x, y, k)
+    for (px, py, w, h) in ((x0 + 27, top + 12, 9, 6), (x0 + 7, by - 15, 6, 4)):   # plaster fallen from the laths
+        for y in range(h):
+            for x in range(w):
+                if ((x - w / 2 + .5) / (w / 2)) ** 2 + ((y - h / 2 + .5) / (h / 2)) ** 2 < 1.05:
+                    p(px + x, py + y, 'M' if (y % 2) else 'N')
+    for x in (x0 + 3, x0 + 4, x0 + 21, x0 + 22, wx1 - 2, wx1 - 1):                 # timbers
+        for y in range(top, by - 9):
+            p(x, y, 'U' if x % 2 else 'u')
+    for x in range(x0 + 3, wx1):
+        p(x, top + 9, 'U')
+        p(x, top + 10, 'u')
+    for y in range(top + 13, top + 20):                           # a window, shuttered on one side
+        for x in range(x0 + 9, x0 + 17):
+            p(x, y, 'u' if x in (x0 + 9, x0 + 16) or y in (top + 13, top + 19) else 'U' if x < x0 + 13 else '1')
+    for y in range(by - 15, by):                                  # the door, ajar on the dark
+        for x in range(x0 + 25, x0 + 35):
+            if y > by - 15 or x0 + 26 < x < x0 + 33:
+                p(x, y, 'u' if x in (x0 + 25, x0 + 34) else 'K' if x > x0 + 31 else 'n' if (x - x0) % 3 else 'U')
+    peak = top - 25
+    for y in range(peak, top + 3):                                # the slate roof, hipped, its eave sagging
+        f = (y - peak) / (top + 3 - peak)
+        lo, hi = x0 + 13 - 15 * f, x0 + 33 + 15 * f
+        for x in range(int(lo), int(hi) + 1):
+            sag = 1.6 * math.sin((x - x0) / 47 * math.pi)
+            yy = int(y + sag)
+            c = (y - peak) % 4
+            k = 'A' if x < x0 + 18 and c == 1 else 'V'
+            if c == 0 or (c == 3 and (x + (y // 4) * 3) % 6 == 0):
+                k = 'Q'
+            p(x, yy, k)
+    for (hx, hy, w) in ((x0 + 29, top - 9, 7), (x0 + 11, top - 4, 5)):               # shingles gone, the rafters
+        for y in range(4):
+            for x in range(w - (y % 2)):
+                p(hx + x, hy + y, 'u' if x % 3 else 'U')
+    for x, y in ((x0 + 6, top + 1), (x0 + 7, top + 1), (x0 + 8, top), (x0 + 36, top - 14), (x0 + 37, top - 14), (x0 + 37, top - 13), (x0 + 20, top - 24), (x0 + 21, top - 24)):
+        p(x, y, 'h')                                             # moss
+    for y in range(peak - 7, peak + 5):                           # the chimney
+        for x in range(x0 + 27, x0 + 33):
+            p(x, y, '2' if x == x0 + 32 or (y - peak) % 3 == 0 else '4' if x == x0 + 27 else '3')
+    for (x, y), k in m.items():
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in m and y + dy < by + 1 and 0 <= q[0] < W and 0 <= q[1] < H:
+                g[q[1]][q[0]] = 'm'
+    for (x, y), k in m.items():
+        if 0 <= x < W and 0 <= y < H:
+            g[y][x] = k
+    return cx, cy, rad
+
+
+def mill_path(g, foot):
+    """Trodden earth from the mill's door to the clearing, wider as it comes nearer, its edges worn."""
+    way = ((64, foot + 1, 6), (66, foot + 7, 7), (75, foot + 14, 8), (92, foot + 20, 10), (116, foot + 24, 13))
+    for (x0, y0, w0), (x1, y1, w1) in zip(way, way[1:]):
+        n = 4 * max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            f = i / n
+            cx, cy, w = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, w0 + (w1 - w0) * f
+            for y in range(int(cy - w * .3) - 1, int(cy + w * .3) + 2):
+                for x in range(int(cx - w), int(cx + w) + 1):
+                    d = ((x - cx) / w) ** 2 + ((y - cy) / (w * .32)) ** 2
+                    if not (0 <= x < W and HZ < y < H) or g[y][x] not in 'JHjhIi':
+                        continue
+                    if d < .55 or d < 1 and bayer(x, y) > (d - .55) / .45:
+                        g[y][x] = 'z' if speck(x // 3, y // 2, 95) < .18 else 'Z' if speck(x // 2, y, 96) > .8 else 'X'
+
+
+def mill_line(x, x0, by):
+    """The row where the ground meets the mill's footing at column x: high on the meadow side, over
+    half of the footing, and down to the water at the wheel's corner."""
+    f = max(0, min(1, (x - x0 - 2) / 43))
+    return by - 3 + int(11.5 * f ** 1.35 + .5)
+
+
+def mill_rise(g, noise, x0, by):
+    """The low rise the mill was built on, over the river's floods: its crest hides a little of the water
+    behind, its front rolls down to the clearing."""
+    n = PNoise(400, 14, 131)
+    for x in range(4, x0 + 46):
+        up = 8.5 * math.exp(-((x - x0 - 14) / 21) ** 2)
+        edge = int(mill_bank(x, noise)) + 3
+        crest = int(edge - 2 - up + (n(x, 0) - .5) * 2)
+        for y in range(crest, edge + 1):
+            g[y][x] = 'h' if y == crest and up > 1.5 else 'j' if y < crest + 3 or bayer(x, y) < .5 else 'J'
+    for x in range(6, x0 + 60):                                   # the front of it, turned from the light
+        d = (x - x0 - 16) / 40
+        if abs(d) >= 1:
+            continue
+        low = by + 7 + 9 * math.sqrt(1 - d * d) + (n(x, 40) - .5) * 4
+        for y in range(int(low) - 11, int(low) + 5):              # darkest on the steep part, fading up and down
+            t = 1 - abs(y - low + 2) / (9 if y < low - 2 else 6)
+            if g[y][x] in 'JjH' and bayer(x, y) < t * .8 * (1 - abs(d) ** 3):
+                g[y][x] = 'h'
+
+
+def mill_shore(g, noise, x0):
+    """The bank under the wheel, left as the river made it: earth and grass going down into the water,
+    a few stones, reeds in two clumps."""
+    rim = int(mill_bank(x0 + 96, noise)) + 2
+    at = lambda x: max(rim, int(mill_bank(x, noise)))
+    for x in range(x0 + 45, x0 + 95):
+        e = at(x)
+        steep = max(0, at(x - 1) - e) if x > x0 + 46 else 0
+        deep = 2 + steep + (speck(x // 4, 0, 121) < .4)
+        for k in range(deep):
+            g[e + k][x] = 'z' if k == deep - 1 else 'X'
+        if speck(x // 3, 1, 123) < .5:                            # grass hanging over the earth
+            for k in range(1 + int(speck(x, 1, 123) * 2)):
+                g[e + deep - 1 - k][x] = 'I' if k == 0 else 'h'
+        if steep < 2 and speck(x // 4, 2, 124) < .45:
+            g[e - 1][x] = 'W' if speck(x // 2, 3, 124) < .5 else 'D'
+    for x, w in ((x0 + 58, 5), (x0 + 64, 3), (x0 + 84, 4)):
+        top = at(x + w // 2) - 1
+        for y in range(3):
+            for k in range(y == 0, w - (y == 0)):
+                g[top + y][x + k] = '4' if y == 0 else '1' if y == 2 else '3' if k < w - 2 else '2'
+    for x, h, lean in ((x0 + 70, 7, 0), (x0 + 72, 10, 1), (x0 + 75, 8, 0), (x0 + 88, 9, 0), (x0 + 90, 7, 1)):
+        reeds(g, x, at(x) + 2, h, lean)
+
+
+MILL_SHADE = {'J': 'I', 'H': 'I', 'j': 'I', 'h': 'I', 'I': 'i', 'X': 'z', 'Z': 'z', 'D': 'A', 'd': 'A', 'A': 'a', 'W': 'd'}
+
+
+def mill_ground(g, x0, by):
+    """What seats the mill: a footing of three courses set in the ground, its shade touching it all along
+    like the town houses', the doorstep, and grass grown against the stones."""
+    r = random.Random(103)
+    lo, hi = x0 + 2, x0 + 46                                      # the footing stands out a pixel on each side
+    pier = x0 + 39                                                # the wheel's corner, stone up to the axle
+    line = lambda x: mill_line(max(lo, min(hi - 1, x)), x0, by)
+    for x in range(lo + 3, hi + 8):                               # the shade on the ground
+        y0 = line(x)
+        for y in range(y0, y0 + 6):
+            if y < y0 + 4 or bayer(x, y) < .55:
+                g[y][x] = MILL_SHADE.get(g[y][x], g[y][x])
+    for x in range(lo, hi):
+        foot = line(x)
+        top = by - 17 if x >= pier else by - 8
+        for y in range(top, foot):
+            row, k = divmod(y - by + 88, 4)
+            j = (x + (row % 2) * 4) % 8
+            if x in (lo, hi - 1) or y == foot - 1:
+                c = 'm'
+            elif k == 3 or j == 0:
+                c = '1'
+            elif k == 0:
+                c = '5' if x < x0 + 20 else '4'
+            else:
+                c = '4' if x < x0 + 14 and speck(x // 8, row, 125) < .6 else '3' if x < x0 + 30 or speck(x // 8, row, 126) < .35 else '2'
+            if y >= foot - 4 and c not in 'm1' and speck(x // 3, y // 2, 127) < .22:
+                c = 'I'                                           # moss low on the stones
+            g[y][x] = c
+        g[foot][x] = 'i' if speck(x // 2, 0, 106) < .65 else 'u'  # dark where stone and earth touch
+    for y in range(by - 15, by):                                  # the door stands before the footing
+        for x in range(x0 + 25, x0 + 35):
+            if y > by - 9:
+                g[y][x] = 'u' if x in (x0 + 25, x0 + 34) else 'K' if x > x0 + 31 else 'n' if (x - x0) % 3 else 'U'
+    for x in range(x0 + 23, x0 + 37):                             # the doorstep, and the path worn up to it
+        g[by][x] = '5' if x < x0 + 30 else '4'
+        g[by + 1][x] = '3'
+        g[by + 2][x] = 'm'
+        for y in range(by + 3, max(by + 6, line(x) + 3)):
+            if x0 + 24 < x < x0 + 37 - (y == by + 3):
+                g[y][x] = 'z' if y < by + 5 or speck(x // 2, y, 128) < .4 else 'X'
+
+    def tuft(x, y, h, lean):
+        for k in range(h):
+            g[y - k][x + (lean if k > h // 2 else 0)] = 'i' if k == 0 else 'I' if k < h - 1 else 'h'
+    for x0_, x1_, tall in ((lo - 3, lo + 5, 5), (lo + 9, lo + 13, 3), (lo + 17, lo + 20, 3), (lo + 35, lo + 38, 3)):
+        for x in range(x0_, x1_):                                 # grass against the stones, in clumps
+            for n in range(1 + (speck(x, 1, 129) < .4)):
+                tuft(x, line(x) + 1 + n * 2, r.randint(2, tall), r.choice((-1, 0, 1)))
+
+
+def howlgrima():
+    """The old mill on the south bank of the river, by day, on a low rise of earth: the river runs
+    behind the arena and comes in under the wheel; plaster and shingles are gone, reeds stand along the bank."""
+    g = grid(W, H, SKY)
+    noise = PNoise(W * 2, 60, 85)
+    rise = PNoise(W * 2, 70, 86)
+    ridge_lit(g, lambda x: 42 + (rise(x, 0) - .5) * 14, HZ + 2, 'JjI', 6)
+    far_wood(g, HZ - 3, gaps=((150, 190), (300, 340)), seed=87)
+    birds(g, ((250, 18), (258, 22)))
+    meadow(g, grass=('JH', 'jjJH', 'IhjJ'), flower_keys='WLvW', flowers=50, shape=6, path=False,
+           soft=True)
+    mill_river(g, noise)
+    things = []
+    foot = 95                                                   # the row the mill stands on
+
+    mill_rise(g, noise, 34, foot)
+    mill_path(g, foot)
+
+    def mill(g):
+        land = [row[:] for row in g]
+        cx, cy, rad = oldmill(g, 34, foot)
+        for x in range(78, W):                                    # the wheel dips in the river, a little foam where it goes in
+            for y in range(cy + 11, cy + rad + 5):
+                if g[y][x] != land[y][x]:
+                    g[y][x] = land[y][x]
+                    if y == cy + 11 and y < mill_bank(x, noise):
+                        g[y][x] = 'W' if speck(x // 2, y, 91) < .7 else 'D'
+                    elif y < mill_bank(x, noise) and y < cy + 15 and speck(x // 3, y, 89) < .5:
+                        g[y][x] = 'a'                             # its shade in the water
+        for y in range(foot - 14, foot + 8):                      # the mill's shade on the water beside it
+            for x in range(79, 92 - max(0, foot - 6 - y)):
+                if g[y][x] in 'DdAW' and y < mill_bank(x, noise) and bayer(x, y) < (92 - x) / 9:
+                    g[y][x] = 'A' if g[y][x] in 'DW' else 'a'
+        mill_shore(g, noise, 34)
+        mill_ground(g, 34, foot)
+        for x in range(77, cx + 4):                               # the axle, from its socket in the stone to the hub
+            for k, c in enumerate('mnUm'):
+                g[cy - 2 + k][x] = c
+        for y in range(cy - 3, cy + 3):
+            for x in range(74, 78):
+                g[y][x] = 'm' if x == 74 or y in (cy - 3, cy + 2) else '1'
+    things.append((foot, mill))
+    r = random.Random(91)
+    for _ in range(34):
+        x = r.randrange(W)
+        by = int(mill_bank(x, noise)) + r.randint(1, 5)
+        if 26 < x < 122:
+            continue
+        things.append((by, lambda g, a=(x, by, r.randint(7, 13), r.choice((-1, 0, 1))): reeds(g, *a)))
+    for (cx, by, rw, rh, seed) in ((330, 96, 17, 17, 92), (300, 84, 8, 8, 93), (16, 120, 11, 11, 94)):
+        things.append((by, lambda g, a=(cx, by, rw, rh, seed): boulder(g, *a)))
+    things.append((130, lambda g: log(g, 318, 132, 34)))
+    things.append((140, lambda g: stones(g, ((262, 132, 0), (300, 150, 1), (88, 150, 1), (130, 98, 0)))))
+    draw_sorted(g, things)
+    f = grid(W, H)
+    bushes_front(f, fruit=4)
+    tall_grass_front(f, keys='iIj')
     return overlay(g, f)
 
 
@@ -1395,6 +1695,7 @@ SCENES = {
     'archive_warden': lambda: archive(warden=True),
     'rootmother': rootmother,
     'greymane': greymane,
+    'howlgrima': with_sky(howlgrima, soft=True),
     'weirmaw': weirmaw,
 }
 

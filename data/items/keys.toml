@@ -95,3 +95,111 @@ id = "tidewright_page_6"
 name = "Tidewright's Page VI"
 kind = "collectible"
 description = "'The stump spirit in the hollow wood showed me how the roads of the world are knotted together. If I am not back, give this to whoever comes from the sea next. J. M.'"
+
+# Thornwick, chapter 1. Skrimpa gives the pouch: until the hero has it, beaten monsters leave no
+# gold (spoils_gold in data/start.toml). Nilo carves the whistle and gives it at his first talk.
+[[item]]
+id = "coin_pouch"
+name = "Coin Pouch"
+kind = "key"
+description = "For keeping gold coins in. For now it only keeps air."
+
+[[item]]
+id = "whistle_nilo"
+name = "Wooden Whistle"
+kind = "key"
+description = "Carved by hand. There's a crooked N on the side."
+use = { scene = "whistle" }
+
+# Seven shells on the coast and around Thornwick. Skrimpa buys them in dialogue only (price 0:
+# the shop menu never takes them). Once Nilo has been heard in one,
+# they are described otherwise.
+[[item]]
+id = "shell_1"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_1" }
+
+[[item]]
+id = "shell_2"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_2" }
+
+[[item]]
+id = "shell_3"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_3" }
+
+[[item]]
+id = "shell_4"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_4" }
+
+[[item]]
+id = "shell_5"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_5" }
+
+[[item]]
+id = "shell_6"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_6" }
+
+[[item]]
+id = "shell_7"
+name = "Shell"
+kind = "key"
+description = "A splendid shell. It might be worth something."
+description_when = [{ when = ["flag:heard_nilo"], text = "It was someone." }]
+use = { scene = "listen_shell_7" }
+
+[[item]]
+id = "bottle_message"
+name = "Message in a Bottle"
+kind = "key"
+description = "A bottle with what looks like a message inside. The message is written in a language nobody can make out."
+
+# Thornwick, chapter 1, from the night on. Nilo's shell starts as the small one and becomes his
+# once heard (take + give). The raw whistle is the one Nilo gives Mira at the end.
+[[item]]
+id = "shell_small"
+name = "Small Shell"
+kind = "key"
+description = "It's still warm."
+use = { scene = "listen_small" }
+
+[[item]]
+id = "shell_nilo"
+name = "Nilo's Shell"
+kind = "key"
+description = "It talks nineteen to the dozen."
+use = { scene = "listen_nilo" }
+
+[[item]]
+id = "grumbolt_rope"
+name = "Grumbolt's Rope"
+kind = "key"
+description = "It smells of fish and good intentions."
+
+[[item]]
+id = "whistle_raw"
+name = "Rough Whistle"
+kind = "key"
+description = "It doesn't play yet. Mira won't let anyone touch it."

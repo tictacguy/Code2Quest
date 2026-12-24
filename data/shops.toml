@@ -68,3 +68,27 @@ name = "Corla's Boatyard"
 keeper = "corla"
 greeting = "Nothing sails today, out of respect. Knots, hoods and charms I'll still sell you."
 items = ["boatmans_knot", "wind_ribbon", "oilskin_hood", "lucky_shell"]
+
+# Thornwick, chapter 1 (data/npcs/thornwick_people.toml).
+[[shop]]
+id = "skrimpa_goods"
+name = "Too Much for Everything"
+keeper = "skrimpa"
+on_leave = "Come back when you're hungry, thirsty or hurt."
+items = ["herb", "tonic", "bitterroot", "clear_drops", "smelling_salts", "honey_lozenge", "smoke_pouch", "fire_flask", "bittersmoke", "hearth_ash", "copper_charm"]
+
+[[shop]]
+id = "grunk_forge"
+name = "Grunk's Forge"
+keeper = "grunk"
+on_buy = "Good choice."
+on_poor = "No."
+items = ["copper_dagger", "short_sword", "bronze_sword", "hand_axe", "ash_spear", "oak_mace", "ash_staff", "willow_bow", "wrap_gloves"]
+
+[[shop]]
+id = "bucklara_armour"
+name = "Bucklara's Armour"
+keeper = "bucklara"
+on_buy = "It'll save your skin. Once, at least."
+on_poor = "I don't take fondness as payment."
+items = ["travel_clothes", "quilted_robe", "leather_jerkin", "chain_shirt", "wool_hood", "leather_cap", "wooden_buckler"]

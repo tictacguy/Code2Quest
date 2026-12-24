@@ -13,7 +13,7 @@ use code2quest::render::Art;
 use std::path::PathBuf;
 
 /// Open grass, a pond in the top right corner, and a trigger a step west of where the
-/// hero starts. Pell and Quill have story spots here once they have met the hero.
+/// hero starts. Grunk and Quill have story spots here once they have met the hero.
 const YARD: &str = r##"
 id = "yard"
 name = "Yard"
@@ -41,7 +41,7 @@ when = ["!flag:zz_met"]
 scene = "zz_meet"
 
 [[npcs]]
-npc = "pell"
+npc = "grunk"
 at = [3, 1]
 when = ["flag:zz_met"]
 
@@ -74,7 +74,7 @@ scene = "zz_pass"
 "##;
 
 /// The scenes: two people come on from the west edge and stop in front of the hero, one of
-/// them with a "!"; a choice is remembered. In the lane, Pell has to get past the hero.
+/// them with a "!"; a choice is remembered. In the lane, Grunk has to get past the hero.
 const SCENES: &str = r##"
 [[scene]]
 id = "zz_meet"
@@ -82,19 +82,19 @@ start = "arrive"
 
 [scene.nodes.arrive]
 do = [
-  "appear:pell:0:4",
+  "appear:grunk:0:4",
   "appear:quill:0:4",
-  "walk:pell:front:2",
+  "walk:grunk:front:2",
   "walk:quill:front:2:1",
 ]
 go = "halt"
 
 [scene.nodes.halt]
-speaker = "pell"
+speaker = "grunk"
 emote = "!"
 say = [["Hold there, traveller."]]
 choices = [
-  { text = "Wave", do = ["remember:pell:zz waved back", "set:zz_met"], go = "bye" },
+  { text = "Wave", do = ["remember:grunk:zz waved back", "set:zz_met"], go = "bye" },
   { text = "Walk on", do = ["set:zz_met"] },
 ]
 
@@ -107,11 +107,11 @@ id = "zz_pass"
 start = "go"
 
 [scene.nodes.go]
-do = ["appear:pell:0:1", "walk:pell:8:1"]
+do = ["appear:grunk:0:1", "walk:grunk:8:1"]
 go = "done"
 
 [scene.nodes.done]
-speaker = "pell"
+speaker = "grunk"
 say = [["Pardon me."]]
 "##;
 
@@ -272,33 +272,33 @@ fn to_choice(app: &mut App) {
 #[test]
 fn appear_and_walk_read_cells_and_spots_in_front_of_the_hero() {
     assert_eq!(
-        parse_action("appear:pell:0:4").unwrap(),
-        Action::Appear("pell".into(), 0, 4)
+        parse_action("appear:grunk:0:4").unwrap(),
+        Action::Appear("grunk".into(), 0, 4)
     );
     assert_eq!(
-        parse_action("walk:pell:30:12").unwrap(),
-        Action::Walk("pell".into(), Spot::At(30, 12))
+        parse_action("walk:grunk:30:12").unwrap(),
+        Action::Walk("grunk".into(), Spot::At(30, 12))
     );
     assert_eq!(
-        parse_action("walk:pell:front:2").unwrap(),
-        Action::Walk("pell".into(), Spot::Front { ahead: 2, side: 0 })
+        parse_action("walk:grunk:front:2").unwrap(),
+        Action::Walk("grunk".into(), Spot::Front { ahead: 2, side: 0 })
     );
     assert_eq!(
-        parse_action("walk:pell:front:3:-1").unwrap(),
-        Action::Walk("pell".into(), Spot::Front { ahead: 3, side: -1 })
+        parse_action("walk:grunk:front:3:-1").unwrap(),
+        Action::Walk("grunk".into(), Spot::Front { ahead: 3, side: -1 })
     );
     assert_eq!(
-        parse_action("walk:pell:front:2:+1").unwrap(),
-        Action::Walk("pell".into(), Spot::Front { ahead: 2, side: 1 })
+        parse_action("walk:grunk:front:2:+1").unwrap(),
+        Action::Walk("grunk".into(), Spot::Front { ahead: 2, side: 1 })
     );
     for bad in [
-        "walk:pell:front",
-        "walk:pell:front:x",
-        "walk:pell:front:2:1.5",
-        "walk:pell:3",
-        "walk:pell:3:4:5",
-        "appear:pell:3",
-        "appear:pell:a:4",
+        "walk:grunk:front",
+        "walk:grunk:front:x",
+        "walk:grunk:front:2:1.5",
+        "walk:grunk:3",
+        "walk:grunk:3:4:5",
+        "appear:grunk:3",
+        "appear:grunk:a:4",
     ] {
         let e = parse_action(bad).unwrap_err();
         assert!(e.contains("bad action"), "{bad}: {e}");
@@ -314,33 +314,33 @@ fn the_test_scenes_pass_the_check() {
 fn check_names_each_mistake_in_a_scene_with_people_walking() {
     let cases: Vec<((&str, String), &str)> = vec![
         (
-            scenes_with("walk:pell:front:2\"", "walk:nobody:front:2\""),
+            scenes_with("walk:grunk:front:2\"", "walk:nobody:front:2\""),
             "scene zz_meet: node arrive: unknown npc nobody",
         ),
         (
             yard_with(
-                "[[npcs]]\nnpc = \"pell\"",
-                "[[triggers]]\nid = \"again\"\nat = [[1, 1]]\nscene = \"zz_meet\"\n\n[[npcs]]\nnpc = \"pell\"",
+                "[[npcs]]\nnpc = \"grunk\"",
+                "[[triggers]]\nid = \"again\"\nat = [[1, 1]]\nscene = \"zz_meet\"\n\n[[npcs]]\nnpc = \"grunk\"",
             ),
             "scene zz_meet has walk or appear; it plays only from one map trigger",
         ),
         (
             yard_with(
-                "[[npcs]]\nnpc = \"pell\"",
-                "[[signs]]\nat = [1, 1]\nscene = \"zz_meet\"\n\n[[npcs]]\nnpc = \"pell\"",
+                "[[npcs]]\nnpc = \"grunk\"",
+                "[[signs]]\nat = [1, 1]\nscene = \"zz_meet\"\n\n[[npcs]]\nnpc = \"grunk\"",
             ),
             "scene zz_meet has walk or appear; it plays only from one map trigger",
         ),
         (
-            scenes_with("appear:pell:0:4", "appear:pell:-1:4"),
+            scenes_with("appear:grunk:0:4", "appear:grunk:-1:4"),
             "scene zz_meet: cell (-1, 4) is outside yard",
         ),
         (
-            scenes_with("appear:pell:0:4", "appear:pell:15:0"),
+            scenes_with("appear:grunk:0:4", "appear:grunk:15:0"),
             "scene zz_meet: cell (15, 0) is not walkable on yard",
         ),
         (
-            scenes_with("walk:pell:8:1", "walk:pell:9:1"),
+            scenes_with("walk:grunk:8:1", "walk:grunk:9:1"),
             "scene zz_pass: cell (9, 1) is outside lane",
         ),
         (
@@ -352,8 +352,8 @@ fn check_names_each_mistake_in_a_scene_with_people_walking() {
         ),
         (
             scenes_with(
-                "\"walk:pell:front:2\",",
-                "\"walk:pell:front:2\", \"shop:quill_scrolls\",",
+                "\"walk:grunk:front:2\",",
+                "\"walk:grunk:front:2\", \"shop:quill_scrolls\",",
             ),
             "scene zz_meet: node arrive: shop:quill_scrolls is not allowed while people walk",
         ),
@@ -454,8 +454,8 @@ fn people_come_on_in_single_file_and_stop_in_front_of_the_hero() {
     assert!(t.walking(), "people are walking");
     assert_eq!(t.page(), "", "the box is hidden while they walk");
     assert!(
-        matches!(at(&app, "pell"), Some((0 | 1, 4))),
-        "Pell comes on at the edge"
+        matches!(at(&app, "grunk"), Some((0 | 1, 4))),
+        "Grunk comes on at the edge"
     );
     assert_eq!(
         at(&app, "quill"),
@@ -468,7 +468,7 @@ fn people_come_on_in_single_file_and_stop_in_front_of_the_hero() {
     assert_eq!(hero(&app), (10, 4));
     let mut frames = 0;
     while talk(&app).is_some_and(|t| t.walking()) {
-        let mut seen: Vec<(i32, i32)> = ["pell", "quill"]
+        let mut seen: Vec<(i32, i32)> = ["grunk", "quill"]
             .iter()
             .filter_map(|n| at(&app, n))
             .collect();
@@ -482,13 +482,13 @@ fn people_come_on_in_single_file_and_stop_in_front_of_the_hero() {
         assert!(frames < 400, "still walking after {frames} frames");
     }
     // West is ahead of the hero: two cells ahead, and Quill one more to the hero's right.
-    assert_eq!(at(&app, "pell"), Some((8, 4)));
+    assert_eq!(at(&app, "grunk"), Some((8, 4)));
     assert_eq!(at(&app, "quill"), Some((8, 3)));
-    assert_eq!(facing(&app, "pell"), code2quest::game::Dir::Right);
+    assert_eq!(facing(&app, "grunk"), code2quest::game::Dir::Right);
     assert_eq!(facing(&app, "quill"), code2quest::game::Dir::Right);
     let s = app.session.as_ref().unwrap();
     assert_eq!(s.g.time, time, "the clock stood still");
-    assert_eq!(s.emote.as_ref().map(|e| e.npc.as_str()), Some("pell"));
+    assert_eq!(s.emote.as_ref().map(|e| e.npc.as_str()), Some("grunk"));
     let t = talk(&app).unwrap();
     assert_eq!(t.page(), "Hold there, traveller.");
 }
@@ -508,18 +508,18 @@ fn after_the_choice_they_walk_to_their_story_spots_and_stay() {
     let s = app.session.as_ref().unwrap();
     assert!(s.g.flags.contains("zz_met"));
     assert!(
-        s.g.world.npcs["pell"]
+        s.g.world.npcs["grunk"]
             .memories
             .iter()
             .any(|m| m.text == "zz waved back"),
         "the choice is remembered"
     );
     assert!(s.field.staged.is_empty());
-    let pell = s.field.npcs.iter().find(|n| n.npc == "pell").unwrap();
-    assert!(!pell.route.is_empty(), "Pell walks to her spot");
+    let grunk = s.field.npcs.iter().find(|n| n.npc == "grunk").unwrap();
+    assert!(!grunk.route.is_empty(), "Grunk walks to his spot");
     // Each way goes round the other, so neither waits for the other to move.
     let mut frames = 0;
-    while at(&app, "pell") != Some((3, 1)) || at(&app, "quill") != Some((5, 6)) {
+    while at(&app, "grunk") != Some((3, 1)) || at(&app, "quill") != Some((5, 6)) {
         app.tick();
         frames += 1;
         assert!(frames < 170, "not at their spots after {frames} frames");
@@ -527,7 +527,7 @@ fn after_the_choice_they_walk_to_their_story_spots_and_stay() {
     // Back later: there they are, and the scene does not play again.
     app.warp("lane", 6, 1);
     app.warp("yard", 11, 4);
-    assert_eq!(at(&app, "pell"), Some((3, 1)));
+    assert_eq!(at(&app, "grunk"), Some((3, 1)));
     step(&mut app, Act::Left);
     assert!(talk(&app).is_none());
 }
@@ -539,7 +539,7 @@ fn confirm_has_everyone_there_at_once() {
     assert!(talk(&app).unwrap().walking());
     app.press(Act::Confirm);
     assert!(!talk(&app).unwrap().walking());
-    assert_eq!(at(&app, "pell"), Some((8, 4)));
+    assert_eq!(at(&app, "grunk"), Some((8, 4)));
     assert_eq!(at(&app, "quill"), Some((8, 3)));
     assert_eq!(talk(&app).unwrap().page(), "Hold there, traveller.");
 }
@@ -551,9 +551,9 @@ fn someone_with_the_party_in_the_way_gets_there_all_the_same() {
     assert_eq!(hero(&app), (5, 1));
     assert!(talk(&app).unwrap().walking());
     let frames = until_arrived(&mut app, 700);
-    assert!(frames > 100, "Pell waited for the hero a while ({frames})");
-    assert_eq!(at(&app, "pell"), Some((8, 1)));
-    assert_eq!(facing(&app, "pell"), code2quest::game::Dir::Left);
+    assert!(frames > 100, "Grunk waited for the hero a while ({frames})");
+    assert_eq!(at(&app, "grunk"), Some((8, 1)));
+    assert_eq!(facing(&app, "grunk"), code2quest::game::Dir::Left);
 }
 
 #[test]
@@ -601,7 +601,7 @@ fn a_game_left_during_the_scene_plays_it_again_from_the_step_before() {
     assert!(
         g.world
             .npcs
-            .get("pell")
+            .get("grunk")
             .is_none_or(|p| p.memories.iter().all(|m| m.text != "zz waved back")),
         "the choice not made is not remembered"
     );

@@ -1,0 +1,1733 @@
+# Thornwick, chapter 1: the people who live here now. The old villagers (data/npcs/thornwick.toml)
+# are parked: their files stay, nobody meets them.
+#
+# The story has phases, read from flags (data in chapter order):
+#   PRIMA, day 1      !flag:night_passed
+#   SERA, evening 1   flag:wolves_done, !flag:night_passed (only Nilo, Burpina, Aldren and Grumbolt
+#                     have lines of their own; the rest keep their PRIMA lines)
+#   SPARITO, day 2    flag:night_passed, !flag:keeper_down
+#   DOPO, day 3       flag:keeper_down
+# Talk: the first entry whose conditions pass is played. Later phases come first, then SERA, then
+# PRIMA; inside a phase the variants come before the sequence, except that the first meeting
+# (prima_1) always comes first. Every entry has a condition, so no model line or remark is ever
+# added: one could name someone the town has forgotten.
+# Sequences: prima_1, prima_2, ... are the first, second, ... talk in a phase. Each node sets
+# <npc>_<node>, the next one needs it, and the last one repeats.
+# A node with `when` is skipped when it fails, on to its `go`: that is how a line that only shows
+# under a condition sits in the middle of a talk.
+# The clock stands still for the whole chapter, so nobody here has a schedule.
+# Never write about the cave's keeper, the missing or the two children in `knows`: the model
+# reads it.
+
+# --- Dozzo, at the gate -------------------------------------------------------------------------
+
+[[npc]]
+id = "dozzo"
+name = "Dozzo"
+sprite = "dozzo"
+species = "Human"
+age = 34
+occupation = "Guard at the gate"
+faction = "thornwick"
+personality = { courage = 0.3, compassion = 0.6, honesty = 0.7, sociability = 0.9, caution = 0.5, curiosity = 0.7 }
+knows = ["Nothing ever happens in Thornwick.", "He has kept the gate for twelve years."]
+talk = [
+  { when = ["flag:keeper_down", "!flag:dozzo_dopo_1"], node = "dopo_1" },
+  { when = ["flag:empty_house_seen", "!flag:dozzo_empty_house", "any:flag:dozzo_prima_1|flag:dozzo_sparito_1|flag:dozzo_dopo_1"], node = "empty_house" },
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:dozzo_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_2" },
+  { when = ["!flag:night_passed", "!flag:dozzo_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "flag:dozzo_prima_1", "!flag:dozzo_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "flag:dozzo_prima_2", "!flag:dozzo_prima_3"], node = "prima_3" },
+  { when = ["!flag:night_passed", "flag:dozzo_prima_3"], node = "prima_4" },
+]
+
+[npc.nodes.prima_1]
+say = [["Welcome to Thornwick, stranger! Nothing ever happens here. A new face is a rare thing."]]
+do = ["set:dozzo_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["Who are you... are you one of the people of the east?"]]
+go = "prima_1_east"
+
+[npc.nodes.prima_1_east]
+say = [["East? Depends where you're from."]]
+choices = [
+  { text = "From an island, to the west.", go = "prima_1_west" },
+  { text = "I'd rather not say.", go = "prima_1_secret" },
+]
+
+[npc.nodes.prima_1_west]
+say = [["There's nothing to the west but water, friend. You've had too much sun."]]
+
+[npc.nodes.prima_1_secret]
+say = [["A man of mystery! Finally, something new."]]
+
+[npc.nodes.prima_2]
+say = [["Twelve years on guard. I stopped a goat. Once."]]
+do = ["set:dozzo_prima_2"]
+
+[npc.nodes.prima_3]
+say = [["Why don't you go and have a look around?"]]
+do = ["set:dozzo_prima_3"]
+
+[npc.nodes.prima_4]
+say = [["Still here? You know, the goat was quicker on the uptake."]]
+
+# After the empty house (data/maps/wynne_house.toml), once.
+[npc.nodes.empty_house]
+speaker = "hero"
+say = [["Who lives in the narrow house, up at the top?"]]
+do = ["set:dozzo_empty_house"]
+go = "empty_house_b"
+
+[npc.nodes.empty_house_b]
+say = [["That one? Nobody. It's always been empty."]]
+
+[npc.nodes.sparito_1]
+say = [["Morning! Another night of nothing at all."]]
+do = ["set:dozzo_sparito_1"]
+
+[npc.nodes.sparito_2]
+speaker = "hero"
+say = [["Have you seen Nilo?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_2_goat"
+
+[npc.nodes.sparito_2_goat]
+say = [["Is that a goat?"]]
+
+[npc.nodes.dopo_1]
+say = [["Welcome to Thornwick, stranger!"]]
+do = ["set:dozzo_dopo_1"]
+go = "dopo_1_mira"
+
+[npc.nodes.dopo_1_mira]
+speaker = "mira"
+say = [["Dozzo, are you drunk?"]]
+go = "dopo_1_famous"
+
+[npc.nodes.dopo_1_famous]
+say = [["She knows my name! I'm famous!"]]
+
+# --- Nilo and Mira, in the square ---------------------------------------------------------------
+
+[[npc]]
+id = "nilo"
+name = "Nilo"
+sprite = "nilo"
+species = "Human"
+age = 8
+occupation = "Shell collector"
+faction = "thornwick"
+personality = { courage = 0.8, compassion = 0.8, honesty = 0.9, sociability = 1.0, caution = 0.1, curiosity = 1.0 }
+knows = ["Some shells talk, if you put your ear to them.", "The sea is huge: nobody has ever sailed all the way round it."]
+talk = [
+  { when = ["flag:keeper_down", "!flag:nilo_met_after"], node = "nilo_after" },
+  { when = ["flag:keeper_down"], node = "dopo_2" },
+  { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_prima_1"], node = "prima_1" },
+  { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_promise"], node = "sera_1" },
+  { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_sera_1", "!flag:nilo_sera_primo_incontro", "!flag:nilo_sera_promessa"], node = "sera_promessa" },
+  { when = ["flag:wolves_done", "!flag:night_passed"], node = "sera_2" },
+  { when = ["!flag:night_passed", "!flag:nilo_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "!flag:nilo_prima_lupi", "quest:mill_wolves=active"], node = "prima_lupi" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["You've got sand in your boots! And you smell of seaweed! Did you come from the sea? Did you see a monster? How big was it? Did it poop? I saw a fish with a hat on once!"]]
+do = ["set:nilo_prima_1"]
+go = "prima_1_mira"
+
+[npc.nodes.prima_1_mira]
+speaker = "mira"
+say = [["Nilo, let him breathe."]]
+go = "prima_1_names"
+
+[npc.nodes.prima_1_names]
+say = [["I'm Nilo! That's Mira, my sister. She's boring, but she cooks well."]]
+go = "prima_1_fast"
+
+[npc.nodes.prima_1_fast]
+speaker = "mira"
+say = [["No supper for you tonight."]]
+go = "shells_have"
+
+[npc.nodes.shells_have]
+when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"]
+say = [["You've got one! I collect them. If you put your ear to them, some of them talk."]]
+go = "shells_have_hero"
+
+[npc.nodes.shells_have_hero]
+when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"]
+speaker = "hero"
+say = [["They talk?"]]
+go = "shells_have_quiet"
+
+[npc.nodes.shells_have_quiet]
+when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"]
+say = [["Really quietly. Mira doesn't believe me."]]
+go = "shells_sold"
+
+# Every shell found was sold: none in the bag, at least one sold.
+[npc.nodes.shells_sold]
+when = [
+  "!any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7",
+  "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold",
+]
+say = [["You smell of shells, but you haven't got any shells. Did you sell them?! You don't sell them! You listen to them first!"]]
+go = "shells_none"
+
+[npc.nodes.shells_none]
+when = ["!any:flag:shell_1_taken|flag:shell_2_taken|flag:shell_3_taken|flag:shell_4_taken|flag:shell_5_taken|flag:shell_6_taken|flag:shell_7_taken"]
+say = [["If you find any shells, don't sell them! Listen to them first!"]]
+go = "whistle"
+
+[npc.nodes.whistle]
+say = [["Here. I made it. If you get lost, blow it and I'll come and get you."]]
+do = ["give:whistle_nilo:1"]
+choices = [
+  { text = "Thank you, Nilo.", go = "whistle_thanks" },
+  { text = "And what if you get lost?", go = "whistle_lost" },
+]
+
+[npc.nodes.whistle_thanks]
+say = [["Now we're friends. That's the rule."]]
+go = "sera_primo_incontro"
+
+[npc.nodes.whistle_lost]
+say = [["Then you blow it anyway. That way I know where to come back to."]]
+go = "sera_primo_incontro"
+
+# Once, on day 1, after Aldren has sent the hero to the mill.
+[npc.nodes.prima_lupi]
+say = [["You're going wolf hunting?! Can I come? ...You'll tell me everything tomorrow, though. Promise?"]]
+do = ["set:nilo_prima_lupi"]
+choices = [
+  { text = "I promise.", do = ["set:nilo_promise"], go = "see_you" },
+  { text = "If I come back.", do = ["set:nilo_promise"], go = "see_you" },
+]
+
+[npc.nodes.see_you]
+say = [["See you tomorrow, then!"]]
+
+[npc.nodes.prima_2]
+say = [["When I grow up I'm going to sail all the way round the sea. All of it. The underneath too."]]
+
+# Evening, after the wolves. Met for the first time this late: the whole of prima_1 comes first and
+# ends here; on day 1 this node is skipped.
+[npc.nodes.sera_primo_incontro]
+when = ["flag:wolves_done"]
+say = [["Did you chase off the wolves? You'll tell me everything tomorrow. Promise?"]]
+do = ["set:nilo_sera_primo_incontro"]
+choices = [
+  { text = "I promise.", do = ["set:nilo_promise"], go = "see_you" },
+  { text = "We'll see.", do = ["set:nilo_promise"], go = "see_you" },
+]
+
+[npc.nodes.sera_1]
+say = [["Were they big?! No, don't tell me! Tomorrow! It's bedtime already and I want to hear the whole story! Promise?"]]
+do = ["set:nilo_sera_1"]
+choices = [
+  { text = "I promise.", do = ["set:nilo_promise"], go = "see_you" },
+  { text = "We'll see.", do = ["set:nilo_promise"], go = "see_you" },
+]
+
+# Once, when the promise was made by day.
+[npc.nodes.sera_promessa]
+say = [["Were they big?! No, don't tell me! Tomorrow! You promised!"]]
+do = ["set:nilo_sera_promessa"]
+
+[npc.nodes.sera_2]
+say = [["See you tomorrow, then!"]]
+
+# Day 3, back in the square: the hero brings Mira, and Nilo does not know her (8.16).
+[npc.nodes.nilo_after]
+speaker = "mira"
+say = [["Nilo!"]]
+go = "after_hug"
+
+[npc.nodes.after_hug]
+speaker = ""
+say = [["She hugs him. He stays still, his arms at his sides."]]
+go = "after_who"
+
+[npc.nodes.after_who]
+say = [["And who's she?"]]
+go = "after_hero"
+
+[npc.nodes.after_hero]
+speaker = "hero"
+say = [["Nilo, she's..."]]
+go = "after_nobody"
+
+[npc.nodes.after_nobody]
+speaker = "mira"
+say = [["Nobody. Sorry. I took you for someone else."]]
+go = "after_sad"
+
+[npc.nodes.after_sad]
+say = [["Never mind. Are you sad?"]]
+go = "after_sleepy"
+
+[npc.nodes.after_sleepy]
+speaker = "mira"
+say = [["I'm sleepy."]]
+go = "after_eat"
+
+[npc.nodes.after_eat]
+say = [["When I'm sad I eat. But nobody at home cooks well."]]
+go = "after_garlic"
+
+[npc.nodes.after_garlic]
+speaker = "mira"
+say = [["You can learn. The secret is not to burn the garlic."]]
+go = "after_whistle"
+
+[npc.nodes.after_whistle]
+say = [["Here. I was making another one, it isn't finished. If you get lost, blow it and I'll come and get you."]]
+do = ["give:whistle_raw:1"]
+go = "after_friends"
+
+[npc.nodes.after_friends]
+say = [["Now we're friends. That's the rule."]]
+go = "after_wolves"
+
+[npc.nodes.after_wolves]
+say = [["And the wolves?! How many were there?"]]
+choices = [
+  { text = "Twelve.", go = "after_twelve" },
+  { text = "Three.", go = "after_three" },
+]
+
+[npc.nodes.after_twelve]
+say = [["I KNEW IT!"]]
+go = "after_road"
+
+[npc.nodes.after_three]
+say = [["...Let's say twelve."]]
+go = "after_road"
+
+[npc.nodes.after_road]
+speaker = "mira"
+say = [["That stone bastard took something of mine. You're looking for a green light, I'm looking for him. We'll take the road together."]]
+go = "after_east"
+
+[npc.nodes.after_east]
+speaker = "mira"
+say = [["The sea's back where it belongs. Let's go and look at the road east."]]
+do = ["set:nilo_met_after", "quest:done:where_is_nilo"]
+
+[npc.nodes.dopo_2]
+say = [["Twelve wolves! I'm telling everyone!"]]
+
+[[npc]]
+id = "mira"
+name = "Mira"
+sprite = "mira"
+species = "Human"
+age = 19
+occupation = "Good with a knife"
+faction = "thornwick"
+personality = { courage = 0.9, compassion = 0.7, honesty = 0.9, sociability = 0.5, caution = 0.5, curiosity = 0.5 }
+knows = ["Burpina's tavern has beds for travellers.", "Aldren lives in the big house."]
+talk = [
+  { when = ["flag:night_passed", "!flag:keeper_down", "!party:mira", "!flag:mira_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!party:mira"], node = "sparito_2" },
+  { when = ["!flag:night_passed", "!flag:mira_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+do = ["set:mira_prima_1"]
+go = "prima_1_filled"
+
+[npc.nodes.prima_1_filled]
+when = ["flag:nilo_prima_1"]
+say = [["Did he fill your head? He's been doing that to me for eight years."]]
+go = "prima_1_monsters"
+
+[npc.nodes.prima_1_monsters]
+when = ["!flag:nilo_prima_1"]
+say = [["If that boy asks you about monsters, make something up. If you tell him you didn't see any, he sulks for a week."]]
+go = "prima_1_bed"
+
+[npc.nodes.prima_1_bed]
+say = [["If you want a bed, there's Burpina's tavern."]]
+go = "prima_1_work"
+
+[npc.nodes.prima_1_work]
+when = ["!flag:aldren_prima_1"]
+say = [["If you want work, talk to Aldren. The big house, you can't miss it."]]
+
+[npc.nodes.prima_2]
+go = "prima_2_whistle"
+
+[npc.nodes.prima_2_whistle]
+when = ["item:whistle_nilo"]
+say = [["He'd never given anyone a whistle before. Look after it."]]
+go = "prima_2_fish"
+
+[npc.nodes.prima_2_fish]
+when = ["!item:whistle_nilo"]
+say = [["My brother says shells talk. I stopped believing him after the fish with the hat."]]
+
+[npc.nodes.sparito_1]
+say = [["You're the wolf man."]]
+do = ["set:mira_sparito_1"]
+go = "sparito_1_hero"
+
+[npc.nodes.sparito_1_hero]
+speaker = "hero"
+say = [["Where's your brother?"]]
+go = "sparito_1_none"
+
+[npc.nodes.sparito_1_none]
+say = [["I haven't got any brothers. I've got a mother, a knife and not much patience."]]
+do = ["set:asked_home", "quest:start:where_is_nilo"]
+
+[npc.nodes.sparito_2]
+say = [["I've got a mother, a knife and not much patience."]]
+
+# --- Ommelda, at home ---------------------------------------------------------------------------
+
+[[npc]]
+id = "ommelda"
+name = "Ommelda"
+sprite = "ommelda"
+species = "Human"
+age = 44
+occupation = "Mother, always busy"
+faction = "thornwick"
+personality = { courage = 0.4, compassion = 1.0, honesty = 0.8, sociability = 0.8, caution = 0.6, curiosity = 0.3 }
+knows = ["She always cooks a little too much.", "Her house is just below the tavern."]
+talk = [
+  { when = ["flag:keeper_down", "!flag:ommelda_dopo_1"], node = "dopo_1" },
+  { when = ["flag:keeper_down"], node = "dopo_2" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "party:mira"], node = "sparito_mira" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:ommelda_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_2" },
+  { when = ["!flag:night_passed", "!flag:ommelda_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "!flag:ommelda_prima_nilo", "!flag:nilo_prima_1"], node = "prima_nilo" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["A guest! Sit down, sit down. Where three can eat, four can eat."]]
+do = ["set:ommelda_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["There were four of us at home too."]]
+go = "prima_1_plates"
+
+[npc.nodes.prima_1_plates]
+say = [["Then you already know where the plates are."]]
+
+# Once, if the hero hasn't met Nilo yet.
+[npc.nodes.prima_nilo]
+say = [["If a little boy jumps on you in the square, he's mine. I apologise in advance."]]
+do = ["set:ommelda_prima_nilo"]
+
+[npc.nodes.prima_2]
+say = [["Nilo talks in his sleep. He says the sea calls him by his name. Children..."]]
+
+[npc.nodes.sparito_1]
+say = [["A guest! Sit down, where two can eat, three can eat."]]
+do = ["set:ommelda_sparito_1"]
+go = "sparito_1_hero"
+
+[npc.nodes.sparito_1_hero]
+speaker = "hero"
+say = [["Where's Nilo?"]]
+go = "sparito_1_who"
+
+[npc.nodes.sparito_1_who]
+say = [["Who, dear?"]]
+do = ["set:asked_home", "quest:start:where_is_nilo"]
+
+[npc.nodes.sparito_2]
+say = [["You look pale. Did you sleep at Burpina's? Her broth makes you see things that aren't there."]]
+
+# While Mira is with the hero.
+[npc.nodes.sparito_mira]
+say = [["Going out, Mira? Wrap up warm.", "I've cooked too much. I don't know why I always cook too much."]]
+
+[npc.nodes.dopo_1]
+say = [["Oh, visitors! Sit down, Nilo will be here in a minute. Where two can eat..."]]
+do = ["set:ommelda_dopo_1"]
+go = "dopo_1_table"
+
+[npc.nodes.dopo_1_table]
+speaker = ""
+say = [["Look at the table. She has laid it for three."]]
+go = "dopo_1_silly"
+
+[npc.nodes.dopo_1_silly]
+say = [["...How silly of me. I always put out one too many."]]
+go = "dopo_1_mum"
+
+[npc.nodes.dopo_1_mum]
+speaker = "mira"
+say = [["Mum."]]
+go = "dopo_1_sweet"
+
+[npc.nodes.dopo_1_sweet]
+say = [["That's sweet. My daughter would call me that too, if I had one."]]
+
+[npc.nodes.dopo_2]
+say = [["I always put out one too many."]]
+
+# --- Grumbolt Saltbeard, at home ----------------------------------------------------------------
+
+[[npc]]
+id = "grumbolt"
+name = "Grumbolt Saltbeard"
+sprite = "grumbolt"
+species = "Human"
+age = 71
+occupation = "Old fisherman"
+faction = "thornwick"
+personality = { courage = 0.6, compassion = 0.5, honesty = 0.9, sociability = 0.2, caution = 0.6, curiosity = 0.3 }
+knows = ["He built the jetty on the pond.", "The tide has been going out further than it should."]
+talk = [
+  { when = ["flag:shell_1_home", "flag:shell_2_home", "flag:shell_3_home", "flag:shell_4_home", "flag:shell_5_home", "flag:shell_6_home", "flag:shell_7_home", "!flag:charm_given"], node = "charm" },
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "party:mira", "item:shell_nilo", "flag:heard_cave", "!flag:grotto_known"], node = "grotta" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:grumbolt_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_2" },
+  { when = ["flag:wolves_done", "!flag:night_passed"], node = "sera_1" },
+  { when = ["!flag:night_passed", "!flag:grumbolt_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "flag:grumbolt_prima_1", "!flag:grumbolt_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "flag:grumbolt_prima_2", "!flag:grumbolt_prima_3"], node = "prima_3" },
+  { when = ["!flag:night_passed", "flag:grumbolt_prima_3"], node = "prima_4" },
+]
+
+[npc.nodes.prima_1]
+say = [["If you're selling, I'm not buying. If you're buying fish, there's none left."]]
+do = ["set:grumbolt_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["I only wanted to say hello."]]
+go = "prima_1_bye"
+
+[npc.nodes.prima_1_bye]
+say = [["Ah. Hello, then."]]
+
+[npc.nodes.prima_2]
+say = [["The tide's been strange lately. Goes out further than it should. Like it's taking a run-up."]]
+do = ["set:grumbolt_prima_2"]
+
+[npc.nodes.prima_3]
+say = [["You again? Not even my piles have stuck this close to me."]]
+do = ["set:grumbolt_prima_3"]
+
+[npc.nodes.prima_4]
+say = [["I built the jetty on the pond. We used to tie up all the boats there."]]
+go = "prima_4_hero"
+
+[npc.nodes.prima_4_hero]
+speaker = "hero"
+say = [["So where are they now?"]]
+go = "prima_4_boats"
+
+[npc.nodes.prima_4_boats]
+say = [["What boats?"]]
+
+[npc.nodes.sera_1]
+say = [["Hear that? The waves keep getting further off. It's the Ebb: once a month the sea goes out, and nobody knows why. Come morning, the beach is full of clams. If only it were always like this."]]
+do = ["set:grumbolt_sera_1"]
+
+[npc.nodes.grotta]
+speaker = "hero"
+say = [["I'm looking for a cave. With water dripping."]]
+go = "grotta_coast"
+
+[npc.nodes.grotta_coast]
+say = [["Down on the coast, among the rocks. It only shows at the Ebb. Mussels this big grow in there, but I don't go: my back locks up."]]
+do = ["give:grumbolt_rope:1", "set:grotto_known"]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
+  { text = "Goodbye.", when = ["item:shell_6"] },
+]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Do you know a boy called Nilo?"]]
+do = ["set:grumbolt_sparito_1", "quest:start:where_is_nilo"]
+go = "sparito_1_face"
+
+[npc.nodes.sparito_1_face]
+say = [["No. But I believe you. At my age you know the face of someone who's lost somebody."]]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
+  { text = "Goodbye.", when = ["item:shell_6"] },
+]
+
+[npc.nodes.sparito_2]
+say = [["When I got lost at sea, I'd whistle like a bloody fool. Somebody always answered."]]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
+  { text = "Goodbye.", when = ["item:shell_6"] },
+]
+
+[npc.nodes.dopo_1]
+say = [["So, the mussels?"]]
+go = "dopo_1_hero"
+
+[npc.nodes.dopo_1_hero]
+speaker = "hero"
+say = [["No mussels."]]
+go = "dopo_1_why"
+
+[npc.nodes.dopo_1_why]
+say = [["Then what the fuck did you go down there for?"]]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_6"], go = "shell_home" },
+  { text = "Goodbye.", when = ["item:shell_6"] },
+]
+
+# The shell of the brother he no longer remembers (8.12).
+[npc.nodes.shell_home]
+say = [["Tsk. A shell."]]
+go = "shell_home_cup"
+
+[npc.nodes.shell_home_cup]
+speaker = ""
+say = [["He puts it down next to the second cup."]]
+do = ["take:shell_6:1", "set:shell_6_home"]
+
+# All seven shells are home.
+[npc.nodes.charm]
+say = [["I don't know why I'm giving you this. I know I owe it to you."]]
+do = ["give:grumbolt_charm:1", "set:charm_given"]
+
+# --- Twinda and Twondo, at home -----------------------------------------------------------------
+
+[[npc]]
+id = "twinda"
+name = "Twinda"
+sprite = "twinda"
+species = "Human"
+age = 26
+occupation = "Twondo's young wife"
+faction = "thornwick"
+personality = { courage = 0.4, compassion = 0.9, honesty = 0.7, sociability = 0.6, caution = 0.6, curiosity = 0.4 }
+knows = ["She and Twondo moved to Thornwick for the good air."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:twinda_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+# The first talk is the same with either of them, and counts for both.
+[npc.nodes.prima_1]
+say = [["Excuse the mess. We don't get many visitors."]]
+do = ["set:twinda_prima_1", "set:twondo_prima_1"]
+go = "prima_1_twondo"
+
+[npc.nodes.prima_1_twondo]
+speaker = "twondo"
+say = [["We moved here for... for..."]]
+go = "prima_1_air"
+
+[npc.nodes.prima_1_air]
+speaker = "twinda"
+say = [["For the good air."]]
+go = "prima_1_yes"
+
+[npc.nodes.prima_1_yes]
+speaker = "twondo"
+say = [["That's it. For the good air."]]
+
+[npc.nodes.prima_2]
+say = [["Some nights I wake up sure I've heard crying. It's the wind."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Have you seen a child?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_none"
+
+[npc.nodes.sparito_1_none]
+say = [["A child? There are no children here."]]
+go = "sparito_1_basket"
+
+[npc.nodes.sparito_1_basket]
+speaker = ""
+say = [["Look at the basket."]]
+go = "sparito_1_odd"
+
+[npc.nodes.sparito_1_odd]
+say = [["How odd. I'd never noticed it."]]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_5", "!flag:keeper_down"], go = "shell_home" },
+  { text = "Leave the shell", when = ["item:shell_5", "flag:keeper_down"], go = "shell_home_late" },
+  { text = "Goodbye.", when = ["item:shell_5"] },
+]
+
+# Day 3: one line of the three, by what became of the shell.
+[npc.nodes.dopo_1]
+when = ["flag:shell_5_home", "!flag:shell_5_late"]
+say = [["Last night I slept. For the first time."]]
+go = "dopo_1_wind"
+
+[npc.nodes.dopo_1_wind]
+when = ["!flag:shell_5_home"]
+say = [["Last night the wind cried louder."]]
+choices = [
+  { text = "Leave the shell", when = ["item:shell_5", "!flag:keeper_down"], go = "shell_home" },
+  { text = "Leave the shell", when = ["item:shell_5", "flag:keeper_down"], go = "shell_home_late" },
+  { text = "Goodbye.", when = ["item:shell_5"] },
+]
+go = "dopo_1_soft"
+
+[npc.nodes.dopo_1_soft]
+when = ["flag:shell_5_late"]
+say = [["Speak softly."]]
+
+[npc.nodes.shell_home]
+say = [["It's warm."]]
+go = "shell_home_basket"
+
+[npc.nodes.shell_home_basket]
+speaker = ""
+say = [["She puts it in the basket, on top of the wood, and rocks it."]]
+do = ["take:shell_5:1", "set:shell_5_home"]
+
+# Handed over on day 3: she must not say she slept before a night has passed.
+[npc.nodes.shell_home_late]
+say = [["It's warm."]]
+go = "shell_home_late_basket"
+
+[npc.nodes.shell_home_late_basket]
+speaker = ""
+say = [["She puts it in the basket, on top of the wood, and rocks it."]]
+do = ["take:shell_5:1", "set:shell_5_home", "set:shell_5_late"]
+
+[[npc]]
+id = "twondo"
+name = "Twondo"
+sprite = "twondo"
+species = "Human"
+age = 28
+occupation = "Twinda's young husband"
+faction = "thornwick"
+personality = { courage = 0.4, compassion = 0.9, honesty = 0.6, sociability = 0.6, caution = 0.6, curiosity = 0.4 }
+knows = ["He and Twinda moved to Thornwick for the good air."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "prima_2" },
+  { when = ["!flag:night_passed", "!flag:twondo_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+speaker = "twinda"
+say = [["Excuse the mess. We don't get many visitors."]]
+do = ["set:twinda_prima_1", "set:twondo_prima_1"]
+go = "prima_1_twondo"
+
+[npc.nodes.prima_1_twondo]
+say = [["We moved here for... for..."]]
+go = "prima_1_air"
+
+[npc.nodes.prima_1_air]
+speaker = "twinda"
+say = [["For the good air."]]
+go = "prima_1_yes"
+
+[npc.nodes.prima_1_yes]
+say = [["That's it. For the good air."]]
+
+[npc.nodes.prima_2]
+say = [["Twinda says she hears crying at night. It's the wind. Or it's me, but don't tell anyone."]]
+
+[npc.nodes.dopo_1]
+say = [["If you hear crying at night, it's the wind. Or it's me, but don't tell anyone."]]
+
+# --- Burpina, at the tavern ---------------------------------------------------------------------
+
+# In this chapter the tavern charges nothing and has no `inn:`: the broth sets the party right
+# without the clock moving.
+[[npc]]
+id = "burpina"
+name = "Burpina"
+sprite = "burpina"
+species = "Human"
+age = 52
+occupation = "Innkeeper"
+faction = "thornwick"
+personality = { courage = 0.7, compassion = 0.9, honesty = 0.8, sociability = 1.0, caution = 0.3, curiosity = 0.6 }
+knows = ["Her tavern, The Offended Clam, has twelve rooms and hardly any guests.", "Her broth is on the house."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:burpina_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "quest:where_is_nilo=active"], node = "sparito_2" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["flag:wolves_done", "!flag:night_passed", "!flag:nilo_promise"], node = "sera_no_promessa" },
+  { when = ["flag:wolves_done", "!flag:night_passed"], node = "sera_letto" },
+  { when = ["!flag:night_passed", "!flag:burpina_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "flag:burpina_prima_1", "!flag:burpina_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "flag:burpina_prima_2"], node = "prima_3" },
+]
+
+[npc.nodes.prima_1]
+say = [["Come in, come in! You're skin and bone! Where have you come from, a shipwreck?"]]
+do = ["set:burpina_prima_1"]
+choices = [
+  { text = "I'd like a room.", go = "prima_1_room" },
+  { text = "What is this place?", go = "prima_1_place" },
+]
+
+[npc.nodes.prima_1_room]
+say = [["I'm still changing the sheets, come back tonight. And don't ask me why I'm changing them. Drink this in the meantime."]]
+do = ["heal"]
+
+[npc.nodes.prima_1_place]
+say = [["The quietest place in the world. You sleep so well here, some folk would rather never wake up."]]
+
+[npc.nodes.prima_2]
+say = [["More broth? On the house. Don't ask what's in it: not even the broth knows."]]
+do = ["heal", "set:burpina_prima_2"]
+
+[npc.nodes.prima_3]
+say = [["Nobody ever comes here, and I had twelve rooms built. I must have been drunk."]]
+do = ["heal"]
+
+[npc.nodes.sera_no_promessa]
+go = "sera_no_promessa_met"
+
+[npc.nodes.sera_no_promessa_met]
+when = ["flag:nilo_prima_1"]
+say = [["The bed's ready, but there's a little snot in the square who's been looking for you for hours. Go and give him some attention, or he'll end up sleeping on my doormat."]]
+go = "sera_no_promessa_new"
+
+[npc.nodes.sera_no_promessa_new]
+when = ["!flag:nilo_prima_1"]
+say = [["The bed's ready, but there's a little snot in the square who wants to know everything about the wolves. Go and give him some attention, or he'll end up sleeping on my doormat."]]
+
+[npc.nodes.sera_letto]
+go = "sera_letto_free"
+
+[npc.nodes.sera_letto_free]
+when = ["!flag:aldren_prima_1"]
+say = [["Here's the wolf man! Bed's made, clean sheets, and don't you dare pay: whoever chases off the wolves sleeps here for free. And clam soup in the morning: the Ebb's tonight, the sea's going out."]]
+choices = [
+  { text = "Go to sleep", do = ["scene:thornwick_night"] },
+  { text = "Not yet" },
+]
+go = "sera_letto_paid"
+
+[npc.nodes.sera_letto_paid]
+when = ["flag:aldren_prima_1"]
+say = [["Here's the wolf man! Bed's made, clean sheets, and don't you dare pay: Aldren's already paid. And clam soup in the morning: the Ebb's tonight, the sea's going out."]]
+choices = [
+  { text = "Go to sleep", do = ["scene:thornwick_night"] },
+  { text = "Not yet" },
+]
+
+[npc.nodes.sparito_1]
+say = [["Sleep well? Eat up, you've got a face like a funeral."]]
+do = ["heal", "set:burpina_sparito_1"]
+
+[npc.nodes.sparito_2]
+speaker = "hero"
+say = [["Have you seen Nilo?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_2_mice"
+
+[npc.nodes.sparito_2_mice]
+say = [["Nilo? Never heard of him. And I know everyone here, even the mice."]]
+do = ["heal"]
+
+[npc.nodes.dopo_1]
+say = [["A room for your friend too? What a lovely face. She reminds me of someone."]]
+do = ["heal"]
+
+# --- Skrimpa Pennypinch, at the general store ---------------------------------------------------
+
+[[npc]]
+id = "skrimpa"
+name = "Skrimpa Pennypinch"
+sprite = "skrimpa"
+recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
+species = "Human"
+age = 47
+occupation = "Keeps the general store"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.4, honesty = 0.7, sociability = 0.7, caution = 0.7, curiosity = 0.6, greed = 0.8 }
+knows = ["Her store is called Too Much for Everything.", "Her stock came in two and a half years ago, before the road went under."]
+talk = [
+  { when = ["!flag:skrimpa_prima_1"], node = "prima_1" },
+  { when = ["flag:keeper_down", "!flag:skrimpa_dopo_1"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:skrimpa_sparito_1"], node = "sparito_1" },
+  { when = ["flag:night_passed", "any:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"], node = "ricompra" },
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:skrimpa_vendita", "item:coin_pouch", "any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"], node = "vendita" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+# Before anything else, in any phase: the hero has never seen money.
+[npc.nodes.prima_1]
+say = [["Look, touch, buy. In that order."]]
+do = ["set:skrimpa_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["Buy?"]]
+go = "prima_1_coins"
+
+[npc.nodes.prima_1_coins]
+say = [["With gold coins. The round ones. ...Don't tell me you don't know what they are."]]
+go = "prima_1_dunno"
+
+[npc.nodes.prima_1_dunno]
+speaker = "hero"
+say = [["I don't know what they are."]]
+go = "prima_1_simple"
+
+[npc.nodes.prima_1_simple]
+say = [
+  [
+    "Oh, what a lovely day this is going to be. It's simple: I give you a thing, you give me the coins. The more you have, the more I like you.",
+    "Here, have this one on me. Without it you'll drop your money on the road before you can give it to me.",
+  ],
+]
+do = ["give:coin_pouch:1"]
+go = "prima_1_note"
+
+[npc.nodes.prima_1_note]
+speaker = ""
+say = [["From now on, beaten monsters leave gold coins."]]
+
+# Selling a shell: one at a time, the first one in the bag. The first time it comes by itself;
+# after that it is a choice on the menu. From the night on she buys no more.
+[npc.nodes.vendita]
+do = ["set:skrimpa_vendita"]
+go = "vendita_one"
+
+[npc.nodes.vendita_one]
+when = ["!any2:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"]
+say = [["Hold on. I'll take that one. Fifteen coins."]]
+choices = [
+  { text = "Sell", when = ["item:shell_1"], go = "sell_1" },
+  { text = "Sell", when = ["item:shell_2", "!item:shell_1"], go = "sell_2" },
+  { text = "Sell", when = ["item:shell_3", "!item:shell_1", "!item:shell_2"], go = "sell_3" },
+  { text = "Sell", when = ["item:shell_4", "!item:shell_1", "!item:shell_2", "!item:shell_3"], go = "sell_4" },
+  { text = "Sell", when = ["item:shell_5", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4"], go = "sell_5" },
+  { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
+  { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
+  { text = "I'll keep it.", go = "keep" },
+]
+go = "vendita_many"
+
+[npc.nodes.vendita_many]
+when = ["any2:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"]
+say = [["Hold on. I'll take those. Fifteen coins apiece."]]
+choices = [
+  { text = "Sell", when = ["item:shell_1"], go = "sell_1" },
+  { text = "Sell", when = ["item:shell_2", "!item:shell_1"], go = "sell_2" },
+  { text = "Sell", when = ["item:shell_3", "!item:shell_1", "!item:shell_2"], go = "sell_3" },
+  { text = "Sell", when = ["item:shell_4", "!item:shell_1", "!item:shell_2", "!item:shell_3"], go = "sell_4" },
+  { text = "Sell", when = ["item:shell_5", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4"], go = "sell_5" },
+  { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
+  { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
+  { text = "I'll keep them.", go = "keep" },
+]
+
+[npc.nodes.keep]
+say = [["As you like. The offer stands."]]
+
+[npc.nodes.sell_1]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_1:1", "gold:+15", "set:shell_1_sold"]
+
+[npc.nodes.sell_2]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_2:1", "gold:+15", "set:shell_2_sold"]
+
+[npc.nodes.sell_3]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_3:1", "gold:+15", "set:shell_3_sold"]
+
+[npc.nodes.sell_4]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_4:1", "gold:+15", "set:shell_4_sold"]
+
+[npc.nodes.sell_5]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_5:1", "gold:+15", "set:shell_5_sold"]
+
+[npc.nodes.sell_6]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_6:1", "gold:+15", "set:shell_6_sold"]
+
+[npc.nodes.sell_7]
+say = [["Done deal. Funny, though. It's warm."]]
+do = ["take:shell_7:1", "gold:+15", "set:shell_7_sold"]
+
+[npc.nodes.prima_2]
+say = [["It's all fresh stock. Fresh from two and a half years ago, when the road wasn't under water yet."]]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Sell", when = ["!flag:night_passed", "any:item:shell_1|item:shell_2|item:shell_3|item:shell_4|item:shell_5|item:shell_6|item:shell_7"], go = "vendita" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.open]
+do = ["shop:skrimpa_goods"]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["I'm looking for a boy. Eight years old, never stops talking."]]
+do = ["set:skrimpa_sparito_1", "quest:start:where_is_nilo"]
+go = "sparito_1_broken"
+
+[npc.nodes.sparito_1_broken]
+say = [["I'd remember him. He'd have broken something. My balls, at the very least."]]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.dopo_1]
+say = [["New customer? Look, touch, buy."]]
+do = ["set:skrimpa_dopo_1"]
+go = "dopo_1_mira"
+
+[npc.nodes.dopo_1_mira]
+speaker = "mira"
+say = [["In that order."]]
+go = "dopo_1_like"
+
+[npc.nodes.dopo_1_like]
+say = [["...I like you."]]
+choices = [
+  { text = "Show me your goods.", go = "open" },
+  { text = "Goodbye." },
+]
+
+# Buying a sold shell back, one at a time, from the night on and on day 3 too. "One" means she
+# has a single one before the hero buys.
+[npc.nodes.ricompra]
+go = "ricompra_one"
+
+[npc.nodes.ricompra_one]
+when = ["!any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+say = [["The shell? It's still here. Thirty coins. Business is business."]]
+choices = [
+  { text = "Buy back", when = ["gold:30", "flag:shell_1_sold"], do = ["gold:-30", "give:shell_1:1", "clear:shell_1_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_2_sold", "!flag:shell_1_sold"], do = ["gold:-30", "give:shell_2:1", "clear:shell_2_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_3_sold", "!flag:shell_1_sold", "!flag:shell_2_sold"], do = ["gold:-30", "give:shell_3:1", "clear:shell_3_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_4_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold"], do = ["gold:-30", "give:shell_4:1", "clear:shell_4_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_5_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold"], do = ["gold:-30", "give:shell_5:1", "clear:shell_5_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_6_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold", "!flag:shell_5_sold"], do = ["gold:-30", "give:shell_6:1", "clear:shell_6_sold"], go = "bought_one" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_7_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold", "!flag:shell_5_sold", "!flag:shell_6_sold"], do = ["gold:-30", "give:shell_7:1", "clear:shell_7_sold"], go = "bought_one" },
+  { text = "I haven't got enough.", go = "poor_one" },
+  { text = "Show me your goods.", go = "open" },
+]
+go = "ricompra_many"
+
+[npc.nodes.ricompra_many]
+when = ["any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4_sold|flag:shell_5_sold|flag:shell_6_sold|flag:shell_7_sold"]
+say = [["The shells? They're still here. Thirty apiece. Business is business."]]
+choices = [
+  { text = "Buy back", when = ["gold:30", "flag:shell_1_sold"], do = ["gold:-30", "give:shell_1:1", "clear:shell_1_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_2_sold", "!flag:shell_1_sold"], do = ["gold:-30", "give:shell_2:1", "clear:shell_2_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_3_sold", "!flag:shell_1_sold", "!flag:shell_2_sold"], do = ["gold:-30", "give:shell_3:1", "clear:shell_3_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_4_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold"], do = ["gold:-30", "give:shell_4:1", "clear:shell_4_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_5_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold"], do = ["gold:-30", "give:shell_5:1", "clear:shell_5_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_6_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold", "!flag:shell_5_sold"], do = ["gold:-30", "give:shell_6:1", "clear:shell_6_sold"], go = "bought_many" },
+  { text = "Buy back", when = ["gold:30", "flag:shell_7_sold", "!flag:shell_1_sold", "!flag:shell_2_sold", "!flag:shell_3_sold", "!flag:shell_4_sold", "!flag:shell_5_sold", "!flag:shell_6_sold"], do = ["gold:-30", "give:shell_7:1", "clear:shell_7_sold"], go = "bought_many" },
+  { text = "I haven't got enough.", go = "poor_many" },
+  { text = "Show me your goods.", go = "open" },
+]
+
+[npc.nodes.bought_one]
+say = [["What a face. Anyone would think it was family."]]
+
+[npc.nodes.bought_many]
+say = [["What a face. Anyone would think they were family."]]
+
+[npc.nodes.poor_one]
+say = [["Nobody wants it anyway. It makes a noise at night."]]
+
+[npc.nodes.poor_many]
+say = [["Nobody wants them anyway. They make a noise at night."]]
+
+# --- Grunk, outside his forge -------------------------------------------------------------------
+
+[[npc]]
+id = "grunk"
+name = "Grunk"
+sprite = "brannock"
+species = "Human"
+age = 45
+occupation = "Weaponsmith"
+faction = "thornwick"
+personality = { courage = 0.7, compassion = 0.6, honesty = 0.9, sociability = 0.1, caution = 0.5, curiosity = 0.2 }
+knows = ["He makes blades. Good ones."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:grunk_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["Blades. Good."]]
+do = ["set:grunk_prima_1"]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.prima_2]
+say = [["...Talking too much, today."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+# Without the pouch the shop never opens: selling herbs would bring coins before Skrimpa.
+[npc.nodes.no_sacchetto]
+say = [["Coins? No? Skrimpa."]]
+
+[npc.nodes.open]
+do = ["shop:grunk_forge"]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Have you seen Nilo?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_no"
+
+[npc.nodes.sparito_1_no]
+say = [["No.", "Sorry."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.dopo_1]
+speaker = ""
+say = [["Look at Mira's knife."]]
+go = "dopo_1_mine"
+
+[npc.nodes.dopo_1_mine]
+say = [["I made that one.", "Who for?"]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+# --- Bucklara, armour -----------------------------------------------------------------------------
+
+[[npc]]
+id = "bucklara"
+name = "Bucklara"
+sprite = "bucklara"
+species = "Human"
+age = 50
+occupation = "Sells armour"
+faction = "thornwick"
+personality = { courage = 0.7, compassion = 0.6, honesty = 1.0, sociability = 0.5, caution = 0.6, curiosity = 0.4 }
+knows = ["She sews and sells armour.", "She remembers the size of everyone she ever fitted."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:bucklara_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["Those clothes are old, but whoever stitched them knew their trade. Where did you get them?"]]
+do = ["set:bucklara_prima_1"]
+go = "prima_1_hero"
+
+[npc.nodes.prima_1_hero]
+speaker = "hero"
+say = [["They were my grandfather's."]]
+go = "prima_1_care"
+
+[npc.nodes.prima_1_care]
+say = [["Then look after them."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.prima_2]
+say = [["Tight in the crotch? It's meant to be. If it's loose, you're dead."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.no_sacchetto]
+say = [["And where do you keep your money, in your pants? Go to Skrimpa and get yourself a pouch."]]
+
+[npc.nodes.open]
+do = ["shop:bucklara_armour"]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["I'm looking for Nilo, a boy."]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_sizes"
+
+[npc.nodes.sparito_1_sizes]
+say = [["I don't know him. And I remember every child's size."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+[npc.nodes.dopo_1]
+say = [["I sewed that jacket. I don't remember selling it to you."]]
+choices = [
+  { text = "Show me your goods.", when = ["item:coin_pouch"], go = "open" },
+  { text = "Show me your goods.", when = ["!item:coin_pouch"], go = "no_sacchetto" },
+  { text = "Goodbye." },
+]
+
+# --- Aldren, the Bailiff ------------------------------------------------------------------------
+
+[[npc]]
+id = "aldren"
+name = "Aldren"
+sprite = "aldren"
+species = "Human"
+age = 63
+occupation = "Bailiff of Thornwick"
+faction = "thornwick"
+personality = { courage = 0.5, compassion = 0.9, honesty = 0.9, sociability = 0.6, caution = 0.6, curiosity = 0.5 }
+knows = ["He is the Bailiff: the one people come to with their complaints.", "The road inland is under water.", "Wolves have come down as far as the town's hedges."]
+talk = [
+  { when = ["flag:wolves_done", "!flag:aldren_prima_1"], node = "prima_1" },
+  { when = ["flag:wolves_done", "item:coin_pouch", "!flag:wolves_paid"], node = "paga" },
+  { when = ["flag:wolves_done", "!item:coin_pouch", "!flag:wolves_paid"], node = "paga_no_sacchetto" },
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["flag:wolves_done", "!flag:night_passed"], node = "sera_2" },
+  { when = ["!flag:night_passed", "!flag:aldren_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "flag:aldren_thinking", "!quest:mill_wolves=active"], node = "prima_offerta" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["A new face. I haven't seen one since... forgive me, my memory plays tricks on me. I'm Aldren, the Bailiff. It's a title that means \"the one you complain to\"."]]
+do = ["set:aldren_prima_1"]
+go = "prima_1_flooded"
+
+[npc.nodes.prima_1_flooded]
+when = ["flag:drownway_seen", "!flag:keeper_down"]
+speaker = "hero"
+say = [["The road's under water."]]
+go = "prima_1_letter"
+
+[npc.nodes.prima_1_letter]
+when = ["flag:drownway_seen", "!flag:keeper_down"]
+say = [["I know. I wrote the sea a letter. It hasn't answered."]]
+go = "prima_1_inland"
+
+[npc.nodes.prima_1_inland]
+when = ["!flag:drownway_seen", "!flag:keeper_down"]
+speaker = "hero"
+say = [["I'd like to head inland."]]
+go = "prima_1_sunk"
+
+[npc.nodes.prima_1_sunk]
+when = ["!flag:drownway_seen", "!flag:keeper_down"]
+say = [["The road is flooded. For now, there's nowhere to go from here."]]
+go = "prima_1_ask"
+
+# On day 3 the road and the question are left out (8.16).
+[npc.nodes.prima_1_ask]
+when = ["!flag:keeper_down"]
+say = [["What are you looking for, out there?"]]
+choices = [
+  { text = "Whoever killed my family.", go = "prima_1_family" },
+  { text = "A place to stay.", go = "prima_1_stay" },
+]
+go = "prima_1_house"
+
+[npc.nodes.prima_1_family]
+say = [["...I'm sorry. I can't imagine what it means to lose everyone."]]
+go = "prima_1_house"
+
+[npc.nodes.prima_1_stay]
+say = [["Then you may have found it already."]]
+go = "prima_1_house"
+
+[npc.nodes.prima_1_house]
+speaker = "hero"
+say = [["You live alone in a house this big?"]]
+go = "prima_1_always"
+
+[npc.nodes.prima_1_always]
+say = [["I always have. I wonder about it myself, you know. I can't remember why I built it like this."]]
+go = "prima_1_wolves"
+
+[npc.nodes.prima_1_wolves]
+when = ["!flag:wolves_done"]
+say = [["A pack of wolves has come right down to the hedges. Dozzo faced them by hiding. If you drive them off, I'll pay you, and Burpina's bed is on me."]]
+choices = [
+  { text = "I accept.", go = "offer_yes" },
+  { text = "I need to think about it.", go = "offer_think" },
+]
+go = "primo_incontro_tardi"
+
+[npc.nodes.offer_yes]
+say = [["You'll find them to the north, near the old mill. Be careful."]]
+do = ["quest:start:mill_wolves"]
+
+[npc.nodes.offer_think]
+say = [["Take all the time you need. I'm not going anywhere."]]
+do = ["set:aldren_thinking"]
+
+# The hero said they'd think about it.
+[npc.nodes.prima_offerta]
+say = [["A pack of wolves has come right down to the hedges. If you drive them off, I'll pay you, and Burpina's bed is on me."]]
+choices = [
+  { text = "I accept.", go = "offer_yes" },
+  { text = "I need to think about it.", go = "offer_think" },
+]
+
+[npc.nodes.prima_2]
+say = [["The mill is to the north. And come back in one piece, please."]]
+
+# Met for the first time after the wolves, in any phase: prima_1 up to the silence, then this, then
+# the pay. On day 1 it is skipped.
+[npc.nodes.primo_incontro_tardi]
+when = ["flag:wolves_done"]
+say = [["Those wolves... you've already sent them off? And here I'd prepared a speech."]]
+go = "paga"
+
+# The pay, once the hero has a pouch to put it in. If the wolves came first, the quest never
+# opened: quest:done closes it all the same. A node skipped goes on to the next, so each one asks for
+# the pouch, and without it the chain ends at paga_no_sacchetto.
+[npc.nodes.paga]
+when = ["flag:wolves_done", "item:coin_pouch", "!flag:wolves_paid"]
+go = "paga_back"
+
+[npc.nodes.paga_back]
+when = ["item:coin_pouch", "quest:mill_wolves=active"]
+say = [["You're back in one piece. Here's your pay."]]
+go = "paga_earned"
+
+[npc.nodes.paga_earned]
+when = ["item:coin_pouch", "!quest:mill_wolves=active"]
+say = [["Here, you've earned it."]]
+go = "paga_bed_paid"
+
+[npc.nodes.paga_bed_paid]
+when = ["item:coin_pouch", "!flag:night_passed", "quest:mill_wolves=active"]
+say = [["Burpina's bed is already paid for."]]
+go = "paga_bed_mine"
+
+[npc.nodes.paga_bed_mine]
+when = ["item:coin_pouch", "!flag:night_passed", "!quest:mill_wolves=active"]
+say = [["Burpina's bed is on me."]]
+go = "paga_done"
+
+[npc.nodes.paga_done]
+when = ["item:coin_pouch"]
+do = ["gold:+60", "set:wolves_paid", "quest:done:mill_wolves"]
+go = "paga_no_sacchetto"
+
+[npc.nodes.paga_no_sacchetto]
+when = ["flag:wolves_done", "!item:coin_pouch", "!flag:wolves_paid"]
+say = [["Here's your pay... and where will you put it, in your hand? Go to Skrimpa and get yourself a pouch, then come back. I'm not going anywhere."]]
+
+[npc.nodes.sera_2]
+say = [["It's odd. When you knocked I was about to say \"it's open, dear\". Then I saw your face, and luckily I didn't say it."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Have you seen Nilo?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_nobody"
+
+[npc.nodes.sparito_1_nobody]
+say = [["Nilo... No. Nobody by that name."]]
+go = "sparito_1_chest"
+
+[npc.nodes.sparito_1_chest]
+speaker = ""
+say = [["He touches his chest."]]
+go = "sparito_1_breath"
+
+[npc.nodes.sparito_1_breath]
+say = [["Sorry. For a moment I couldn't breathe."]]
+choices = [
+  { text = "Leave the shell", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"], go = "shells_home" },
+  { text = "Goodbye.", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"] },
+]
+
+[npc.nodes.dopo_1]
+say = [["If one day you'd like to come back, this house is big."]]
+go = "dopo_1_look"
+
+[npc.nodes.dopo_1_look]
+speaker = ""
+say = [["Look at Mira."]]
+go = "dopo_1_both"
+
+[npc.nodes.dopo_1_both]
+say = [["Both of you."]]
+choices = [
+  { text = "Leave the shell", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"], go = "shells_home" },
+  { text = "Goodbye.", when = ["any:item:shell_1|item:shell_2|item:shell_3|item:shell_4"] },
+]
+
+# The shells of his family (8.12): he takes every one the hero has at that moment.
+[npc.nodes.shells_home]
+say = [["I can hear the sea."]]
+go = "shells_home_tear"
+
+[npc.nodes.shells_home_tear]
+speaker = ""
+say = [["A tear runs down his face."]]
+go = "shells_home_one"
+
+[npc.nodes.shells_home_one]
+when = ["!any2:item:shell_1|item:shell_2|item:shell_3|item:shell_4"]
+say = [["How silly of me. May I keep it?"]]
+go = "shells_home_many"
+
+[npc.nodes.shells_home_many]
+when = ["any2:item:shell_1|item:shell_2|item:shell_3|item:shell_4"]
+say = [["How silly of me. May I keep them?"]]
+go = "home_1"
+
+[npc.nodes.home_1]
+when = ["item:shell_1"]
+do = ["take:shell_1:1", "set:shell_1_home"]
+go = "home_2"
+
+[npc.nodes.home_2]
+when = ["item:shell_2"]
+do = ["take:shell_2:1", "set:shell_2_home"]
+go = "home_3"
+
+[npc.nodes.home_3]
+when = ["item:shell_3"]
+do = ["take:shell_3:1", "set:shell_3_home"]
+go = "home_4"
+
+[npc.nodes.home_4]
+when = ["item:shell_4"]
+do = ["take:shell_4:1", "set:shell_4_home"]
+
+# --- Scribbolo, the archivist ---------------------------------------------------------------------
+
+[[npc]]
+id = "scribbolo"
+name = "Scribbolo"
+sprite = "scribbolo"
+species = "Human"
+age = 58
+occupation = "Archivist"
+faction = "thornwick"
+personality = { courage = 0.3, compassion = 0.4, honesty = 0.7, sociability = 0.3, caution = 0.9, curiosity = 0.8 }
+knows = ["He keeps the register of everyone who lives in Thornwick.", "He blames Skrimpa's cheap ink for everything.", "No book he owns mentions the statue in the square."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:scribbolo_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "!flag:scribbolo_prima_bottiglia", "item:bottle_message"], node = "prima_bottiglia" },
+  { when = ["!flag:night_passed", "flag:scribbolo_prima_1", "!flag:scribbolo_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "flag:scribbolo_prima_2"], node = "prima_3" },
+]
+
+[npc.nodes.prima_1]
+say = [["Speak softly, the books are resting. And don't touch anything with those hands, they smell of fish."]]
+do = ["set:scribbolo_prima_1"]
+
+[npc.nodes.prima_bottiglia]
+say = [["Let me see that paper. No, never seen a language like it. And I know six, counting the two I made up."]]
+do = ["set:scribbolo_prima_bottiglia"]
+
+[npc.nodes.prima_2]
+say = [["I keep the register of every soul in town here. Look at all the empty lines! It's Skrimpa's ink: it costs next to nothing and it's shit."]]
+do = ["set:scribbolo_prima_2"]
+
+[npc.nodes.prima_3]
+say = [["The statue in the square? I've looked in every book I own, and not one of them mentions it. It was here before the town, that much is certain."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["I'm looking for Nilo, a boy."]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_check"
+
+[npc.nodes.sparito_1_check]
+say = [["Nilo, did you say? I'll check the register."]]
+go = "sparito_1_leaf"
+
+[npc.nodes.sparito_1_leaf]
+speaker = ""
+say = [["He leafs through it."]]
+go = "sparito_1_damp"
+
+[npc.nodes.sparito_1_damp]
+say = [["No, there's no Nilo. But this line is still damp."]]
+
+[npc.nodes.dopo_1]
+say = [["Welcome. I'll put you down among the visitors."]]
+go = "dopo_1_write"
+
+[npc.nodes.dopo_1_write]
+speaker = ""
+say = [["He writes."]]
+go = "dopo_1_done"
+
+[npc.nodes.dopo_1_done]
+say = [["There we are: Mira."]]
+go = "dopo_1_mira"
+
+[npc.nodes.dopo_1_mira]
+speaker = "mira"
+say = [["I never told you my name."]]
+go = "dopo_1_odd"
+
+[npc.nodes.dopo_1_odd]
+say = [["...No? How odd."]]
+
+# --- Choppina, the woodcutter ---------------------------------------------------------------------
+
+[[npc]]
+id = "choppina"
+name = "Choppina"
+sprite = "choppina"
+species = "Human"
+age = 39
+occupation = "Woodcutter"
+faction = "thornwick"
+personality = { courage = 0.8, compassion = 0.5, honesty = 0.9, sociability = 0.2, caution = 0.5, curiosity = 0.4 }
+knows = ["She cuts and sells firewood.", "She knows the wolves of the woods, and they never come near the town.", "She cleared a path through the brambles, up at the top of the town."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:choppina_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "!flag:choppina_prima_lupi", "quest:mill_wolves=active", "!flag:wolves_done"], node = "prima_lupi" },
+  { when = ["!flag:night_passed"], node = "prima_2" },
+]
+
+[npc.nodes.prima_1]
+say = [["If you want firewood, I've got all you like. If you want company, try the tavern."]]
+do = ["set:choppina_prima_1"]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
+[npc.nodes.prima_lupi]
+say = [["I know those wolves. They never come near the town. If they've come down this far, they're running from something."]]
+do = ["set:choppina_prima_lupi"]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
+[npc.nodes.prima_2]
+say = [["Seen that path through the brambles, up at the top? I cut it myself, one axe stroke at a time. Took me a month, and now I can't remember where I was going."]]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
+# In any phase, while the hero has the ring from the end of the bramble path.
+[npc.nodes.anello]
+say = [["Nice work. Whoever made this knew how to use a knife."]]
+go = "anello_on"
+
+[npc.nodes.anello_on]
+speaker = ""
+say = [["She slips it on."]]
+go = "anello_size"
+
+[npc.nodes.anello_size]
+say = [["It's exactly my size."]]
+go = "anello_hero"
+
+[npc.nodes.anello_hero]
+speaker = "hero"
+say = [["It was on the ground, at the end of a path through the brambles."]]
+go = "anello_ah"
+
+[npc.nodes.anello_ah]
+say = [["Ah."]]
+go = "anello_look"
+
+[npc.nodes.anello_look]
+speaker = ""
+say = [["She stands looking at it."]]
+go = "anello_strange"
+
+[npc.nodes.anello_strange]
+say = [["How strange. I never married."]]
+choices = [
+  { text = "Keep it.", go = "anello_keep" },
+  { text = "I'd rather keep it myself.", go = "anello_back" },
+]
+
+[npc.nodes.anello_keep]
+say = [["Thank you. Take this, I've no more use for it."]]
+do = ["take:wooden_ring:1", "give:oak_bracelet:1"]
+
+[npc.nodes.anello_back]
+say = [["Good thinking. It'd only get in my way at work."]]
+go = "anello_off"
+
+[npc.nodes.anello_off]
+speaker = ""
+say = [["It takes her a while to work it off."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Have you seen a child?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_wood"
+
+[npc.nodes.sparito_1_wood]
+say = [["A child? No, never seen one. But somebody keeps pinching the good bits of carving wood. If I catch them, I'll teach them to do it properly."]]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
+[npc.nodes.dopo_1]
+say = [["If you're setting off, take an axe. Men come and go, the axe stays."]]
+choices = [
+  { text = "Show her the ring", when = ["item:wooden_ring"], go = "anello" },
+  { text = "Goodbye.", when = ["item:wooden_ring"] },
+]
+
+# --- Haybetta, the farmer -------------------------------------------------------------------------
+
+[[npc]]
+id = "haybetta"
+name = "Haybetta"
+sprite = "haybetta"
+species = "Human"
+age = 41
+occupation = "Farmer"
+faction = "thornwick"
+personality = { courage = 0.8, compassion = 0.5, honesty = 1.0, sociability = 0.5, caution = 0.4, curiosity = 0.3 }
+knows = ["She reaps a field meant for ten people all by herself.", "The mill is still: Thornwick never had a miller."]
+talk = [
+  { when = ["flag:keeper_down"], node = "dopo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down"], node = "sparito_1" },
+  { when = ["!flag:night_passed", "!flag:haybetta_prima_1"], node = "prima_1" },
+  { when = ["!flag:night_passed", "flag:haybetta_prima_1", "!flag:haybetta_prima_2"], node = "prima_2" },
+  { when = ["!flag:night_passed", "flag:haybetta_prima_2"], node = "prima_3" },
+]
+
+[npc.nodes.prima_1]
+say = [["Don't trample my wheat, or next year I'll plant you."]]
+do = ["set:haybetta_prima_1"]
+
+[npc.nodes.prima_2]
+say = [["It's a field for ten people and I reap the whole thing on my own. Every summer I ask myself what the fuck I was thinking."]]
+do = ["set:haybetta_prima_2"]
+
+[npc.nodes.prima_3]
+say = [["I ought to take the wheat to the mill, but it's still. You'd need a miller to turn it, and we've never had one."]]
+
+[npc.nodes.sparito_1]
+speaker = "hero"
+say = [["Has a child come by here?"]]
+do = ["quest:start:where_is_nilo"]
+go = "sparito_1_hare"
+
+[npc.nodes.sparito_1_hare]
+say = [["A child in the middle of the wheat? No. But this morning I found a little path through the ears, this wide. Must have been a hare."]]
+
+[npc.nodes.dopo_1]
+say = [["You've got good arms. If you're looking for work, there's no shortage of wheat here."]]
+
+# --- Waddlo, on the west bank of the Drownway ---------------------------------------------------
+
+[[npc]]
+id = "waddlo"
+name = "Waddlo Drybottom"
+sprite = "waddlo"
+species = "Human"
+age = 56
+occupation = "Carter, stuck at the Drownway"
+faction = "thornwick"
+personality = { courage = 0.6, compassion = 0.6, honesty = 0.8, sociability = 0.9, caution = 0.3, curiosity = 0.5 }
+knows = ["His mule is called Countess Clogs.", "He has been waiting for the Drownway to go down for two and a half years."]
+talk = [
+  { when = ["flag:nilo_met_after"], node = "waddlo_after" },
+  { when = ["flag:keeper_down", "!flag:nilo_met_after"], node = "see_nilo" },
+  { when = ["!flag:keeper_down", "!flag:waddlo_waddlo_1"], node = "waddlo_1" },
+  { when = ["flag:night_passed", "!flag:keeper_down", "!flag:waddlo_waddlo_secca"], node = "waddlo_secca" },
+  { when = ["!flag:keeper_down"], node = "waddlo_2" },
+]
+
+[npc.nodes.waddlo_1]
+say = [["Don't worry, it's going down now."]]
+do = ["set:waddlo_waddlo_1", "set:drownway_seen"]
+go = "waddlo_1_hero"
+
+[npc.nodes.waddlo_1_hero]
+speaker = "hero"
+say = [["How long have you been waiting?"]]
+go = "waddlo_1_feel"
+
+[npc.nodes.waddlo_1_feel]
+say = [["Two and a half years. But today I can feel it."]]
+
+# Once, on day 2.
+[npc.nodes.waddlo_secca]
+say = [["Last night the sea went out everywhere. Here it came up."]]
+do = ["set:waddlo_waddlo_secca"]
+
+[npc.nodes.waddlo_2]
+say = [["I'd swim it myself. It's the Countess who won't get her backside wet."]]
+
+# Day 3, before Nilo: only Mira speaks (8.16).
+[npc.nodes.see_nilo]
+speaker = "mira"
+say = [["Where are you going? I want to see Nilo."]]
+
+[npc.nodes.waddlo_after]
+say = [["See? You only had to wait."]]
+go = "after_hero"
+
+[npc.nodes.after_hero]
+speaker = "hero"
+say = [["So why don't you go?"]]
+go = "after_asleep"
+
+[npc.nodes.after_asleep]
+say = [["The Countess is asleep now.", "And where are you from, girl?"]]
+go = "after_mira"
+
+[npc.nodes.after_mira]
+speaker = "mira"
+say = [["Nowhere."]]
+go = "after_traffic"
+
+[npc.nodes.after_traffic]
+say = [["Nice place. Not much traffic."]]

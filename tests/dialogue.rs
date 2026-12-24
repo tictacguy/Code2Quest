@@ -169,13 +169,19 @@ fn a_box_that_changes_width_mid_line_loses_and_repeats_no_word() {
     }
 }
 
-/// Enter until no dialogue is left on the stack; how many presses it took.
+/// Enter until no dialogue is left on the stack; how many presses it took. In a battle, now and
+/// then on Defend, the last command: a boss may have stolen Fight.
 fn enter_until_closed(app: &mut App, limit: usize) -> Option<usize> {
     for n in 0..limit {
         let q = std::mem::take(&mut app.queue);
         app.stack.extend(q);
         if !app.stack.iter().any(|m| matches!(m, Mode::Talk(_))) {
             return Some(n);
+        }
+        if n % 8 == 7 && matches!(app.stack.last(), Some(Mode::Battle(_))) {
+            for _ in 0..3 {
+                app.press(Act::Down);
+            }
         }
         // The key itself: a name asked inside the opening takes typed text, and only Enter
         // closes it.

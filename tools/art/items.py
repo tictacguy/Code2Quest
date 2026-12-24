@@ -2,6 +2,8 @@
 type_body, ...) for an item without its own. The menu's 11x11 icons (sword, herb, flask, thread,
 feather, salts, root, quill) are the starting point for the items they stand for, redrawn at
 this size. Outline m like the interface icons, light from the top left."""
+import math
+
 from common import sprite_text
 from shapes import Canvas
 
@@ -640,6 +642,54 @@ def nomads():
     }
 
 
+# ---------- the first chapter: what Thornwick and its beach put in the hero's hands ----------
+def rope():
+    """A coil of rope seen from above, two turns round a hole, its end hanging out."""
+    c = Canvas(N, N)
+    for y in range(N):
+        for x in range(N):
+            r = math.hypot((x - 6.5) / 6.4, (y - 6.5) / 5.8)
+            if .24 < r <= 1.0:
+                turn = (r - .24) / .76 * 2
+                c.put(x, y, 'U' if turn % 1 < .3 else 'Z' if (x + 2 * y) % 4 < 2 else 'X')
+    c.rows(10, 10, ['ZX..', '.ZX.', '.ZXz', '..Zz'])
+    return done(c)
+
+
+def beach():
+    # The seven shells are one find made seven times: the same picture.
+    shell = ('....WSSqW....', '..WSSWSqWSq..', '.WSqSWSqWSqN.', 'WSSqSWSqWSqqN', 'SWSqSWSqWSqWN', 'SSWqSWSqWqWqN',
+             '.SWSqWSqWqqN.', '..SWqWSqWqN..', '...SWWSWqN...', '....SWqqN....', '...qSSqqNN...', '...NqqNNNM...')
+    out = {f'shell_{n}': art(*shell) for n in range(1, 8)}
+    out.update({
+        'shell_small': art('..OOOO..', '.OLRRRO.', 'OLROOORO', 'OROLLROO', 'OROLRROo', 'ORROOOOo', '.oRRRoo.', '..oooo..'),
+        # The one that never stops talking: a big whorled shell, its mouth open, and its chatter.
+        'shell_nilo': wisp(art('..........ZX..', '.........ZWXz.', '......Z.zzzXz.', '.....ZWZZWZXz.', '....ZWfZzzzz..',
+                               '.Z.ZWffZZXXXz.', 'ZWZWffffZZXXz.', 'ZWfqqqffZZXXz.', '.WqNNNqffZXXz.', '.fqNMMNqfZXz..',
+                               '.fqNMMNqZXz...', '..fqNNqZXz....', '...fqqXz......', '....zz........'),
+                           [(1, 3, 'W'), (3, 2, 'W'), (0, 5, '5'), (5, 1, '5')]),
+        'bottle_message': art('...nn...', '...UU...', '..DddA..', '..Dd.A..', '.DdEEdA.', 'DdEffEdA', 'DdfuufdA', 'DdffffdA',
+                              'DdfuufdA', 'DdffffdA', 'DdEEEEdA', '.AAAAAA.'),
+        'grumbolt_rope': rope(),
+        # A little fish cut from bone, on a cord with a red bead.
+        'grumbolt_charm': art('n.........n.', '.n.......n..', '..U.....U...', '...U...U....', '....URU.....', '.....r......',
+                              '4...5555....', '54.5WWWW55..', '.545WWWWKW5.', '.4455555555.', '43.4454443..', '3...3333....'),
+        'coin_pouch': art('..n....n..', '..Un..nU..', '...UnnU...', '..YyYyYy..', '...nUUu.L.', '..nnUUUu.y', '.nnUUuUUu.',
+                          'nnUUUUuUUu', 'nUUUUUUUUu', 'nUUUUUUUuu', '.UUUUUUuu.', '..uuuuuu..'),
+        # Nilo's, finished: smooth, a slot, a crooked N cut in the side, a red cord.
+        'whistle_nilo': art('..........RR..', '.........R..R.', '.SSSSSSSSSnR..', 'SnKKnnnnnnnU..', 'nnKKnunnunnU..', 'nnnnnuununnU..',
+                            'nnnnnunuunnU..', '.nnnnunnunU...', '..UUUUUUUUU...'),
+        # Mira's, still a stick: bark on one half, the other just cut, a notch, a shaving.
+        'whistle_raw': art('.........SS.', '........SZZn', '.......SZKZn', '......SZKZn.', '.....SZZZn..', '....uyZZn...',
+                           '...uUyunn...', '..uUuUyu....', '.uUyuUu..ZZ.', 'uUuUyu..Z..S', 'yuUuu....SS.', '.uuu........'),
+        'wooden_ring': art('..SSSn..', '.SnnnnU.', 'Sn....UU', 'Sn....nU', 'nn....nU', 'nn....UU', '.nnnnUU.', '..UUUU..'),
+        # Thick dark oak, wide enough for a wrist, studs of brass along the front.
+        'oak_bracelet': art('...nnnnnnn...', '.nnUuuuuuUnn.', 'nnUu.....uUUu', 'nUu.......uUu', 'nnU.......UUu', 'nnnU.....UUUu',
+                            'nSnnnUUUUUUuu', 'UnnYnnYnUYUuu', '.UnnnnUUUuuu.', '...uuuuuuu...'),
+    })
+    return out
+
+
 def generic():
     return {
         'type_weapon': blade(Canvas(N, N), 9),
@@ -656,7 +706,7 @@ def generic():
 
 def all_icons():
     out = {}
-    for part in (weapons(), armour(), consumables(), keys(), reedholm(), nomads(), generic()):
+    for part in (weapons(), armour(), consumables(), keys(), reedholm(), nomads(), beach(), generic()):
         out.update(part)
     return out
 

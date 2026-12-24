@@ -93,7 +93,7 @@ drops = [{ item = "gloomcap_cap", chance = 0.5 }, { item = "herb", chance = 0.15
 species = "Fungus"
 habitat = "Damp shade, cellars, the Archive's flooded halls"
 diet = "Rot, and the dreams of whatever falls asleep nearby"
-description = "A mushroom that got up and walked, and seems tired of it. Its spores send you to sleep. The Warmwell's healers boil the caps into a poultice that draws out poison."
+description = "A mushroom that got up and walked, and seems tired of it. Its spores send you to sleep. Some people boil the caps into a salve that draws out poison."
 
 [[enemy]]
 id = "mire_wisp"

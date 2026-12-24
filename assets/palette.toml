@@ -264,8 +264,8 @@ key = "x"
 name = "plaster-1"
 hex = "#c7b597"
 
-# Tree crowns. The same greens as foliage in the base palette, but a key of their own, so a
-# biome or the night can turn the trees red or dusky without touching the grass.
+# Tree crowns. The same greens as foliage in the base palette, but keys of their own, so a biome
+# can turn the trees red, and the night give them a deeper green, without touching the grass.
 [[color]]
 key = "7"
 name = "canopy-1"

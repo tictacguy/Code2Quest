@@ -50,6 +50,9 @@ text = ["Water from the hill, through a pipe older than anyone's memory of it."]
 [tiles.glowstones]
 text = ["Pale pebbles laid in a line. In daylight they are just pebbles."]
 
+[tiles.grotto_face]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
 [tiles.hedge]
 text = ["Thick as a wall. Here and there the twigs are snapped, low down, about the height of a child."]
 
@@ -118,6 +121,27 @@ text = ["A rune is cut deep into the face. The groove is warm, as if it were wai
 
 [tiles.scribe_statue]
 text = ["A scribe in stone, quill raised. The eyes follow you a little too well."]
+
+[tiles.shells_e]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_n]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_ne]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_nw]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_nwe]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_w]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
+
+[tiles.shells_we]
+text = ["Crusted with shells. All of them face inwards, as if to listen."]
 
 [tiles.sign_armor]
 text = ["A helmet nailed to a board, dented on purpose to look experienced."]
