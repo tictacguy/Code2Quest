@@ -3,7 +3,7 @@
 stands against a back wall: the last 8 rows are empty, so that the feet are by the skirting, and
 furnish.on_wall() lays its shadow on the wall.
 
-console_l, console_r   a hall table on thin legs, two cells wide: a vase with no flowers, an empty tray
+console_l, console_r   a hall table with a low shelf, two cells wide: a vase with no flowers, an empty tray
 mirror_tall            a standing mirror, clean, a thread of gold inside its frame
 toy_shelf              a child's shelf: a boat, a top, a ball and three blocks, in order, never played with
 
@@ -25,6 +25,9 @@ def console():
     rect(g, 10, 12, 10, 13, 'u'); rect(g, 20, 12, 20, 13, 'u')
     put(g, 15, 13, 'Y')
     rect(g, 28, 12, 28, 14, 'u')
+    rect(g, 4, 15, 26, 19, 'u')                                     # the back, in the shade between the legs
+    rect(g, 4, 20, 26, 20, 'n'); rect(g, 4, 21, 26, 21, 'U')        # a low shelf, so that no floor shows behind
+    rect(g, 4, 22, 26, 22, 'u')
     for x, c in ((2, 'n'), (27, 'U')):                              # thin legs
         rect(g, x, 15, x, 22, c); rect(g, x + 1, 15, x + 1, 22, 'u')
     g = ink(g)
