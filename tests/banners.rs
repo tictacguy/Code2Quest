@@ -16,7 +16,7 @@ fn grid(width: usize, rows: usize, c: char) -> String {
     format!("{}\n", c.to_string().repeat(width)).repeat(rows)
 }
 
-/// Boards with the sizes ART draws (32x56, the board on rows 16 to 55, chains above) and one
+/// Boards with the sizes the art uses (32x56, the board on rows 16 to 55, chains above) and one
 /// emblem, in plain colours.
 fn sprites() -> Vec<(String, String)> {
     let frame = |name: &str| format!("frame {name}\n{}{}", grid(32, 16, '.'), grid(32, 40, '2'));

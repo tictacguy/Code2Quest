@@ -11,16 +11,16 @@ It belongs to the classic console RPG family (towns, inns, a world map, menus, t
 </p>
 
 <p align="center">
-  <img src="docs/images/title.png" alt="Title screen: the logo over a night sky with northern lights, a lighthouse island and a column of rune light rising from the sea, and a cloaked traveller watching from a rock" width="720">
+  <img src="docs/images/title.png" alt="Title screen: the logo over a night sky with northern lights, the lighthouse on its island, a column of green light rising from the sea, and a cloaked traveller watching from a rock" width="720">
 </p>
 
 ## What it looks like
 
 | | |
 |---|---|
-| ![Arriving in Saltmere, the harbour town, under its sign](docs/images/saltmere.png) | ![Creating a hero: the eight classes, each with its own look and hair](docs/images/creator.png) |
-| ![Thornwick by day: the square with its statue and well, and the villagers about](docs/images/village.png) | ![Thornwick at night, lit by lamps and windows](docs/images/night.png) |
-| ![A battle against three gnawers, seen from behind the party](docs/images/battle.png) | ![The Sunken Archive by lantern light](docs/images/dungeon.png) |
+| ![Saltmere, the hero's island: the lighthouse on its headland, with flower boxes, the well and the washing line on the step below](docs/images/saltmere.png) | ![Creating a hero: the class step, with the eight classes and the mage's portrait, stats and runes](docs/images/creator.png) |
+| ![Thornwick by day: Pell's Provisions behind its fence, and Brannock the smith outside his forge](docs/images/village.png) | ![Thornwick at night: the same corner in cool night colours, with the shop windows lit and the forge fire still glowing](docs/images/night.png) |
+| ![A battle in the meadows of the Vale against three gnawers, seen from behind the party](docs/images/battle.png) | ![The Sunken Archive by lantern light: dark stone halls, torches on the walls and chests at the edge of the light](docs/images/dungeon.png) |
 
 Every image above is the game itself, drawn by its own art tool exactly as the browser shows it.
 

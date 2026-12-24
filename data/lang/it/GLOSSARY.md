@@ -1,6 +1,6 @@
 # Glossario italiano di Code2Quest
 
-Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sempre uguale.
+Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sempre uguale.
 
 ## Regole generali
 - **I nomi propri restano in inglese**: persone (Hal, Oswin, Ilka, Maelis, Corvin, Pell, Jonas Merrow...) e luoghi che sono già un nome (Thornwick, Saltmere, Tallyweir).
@@ -391,9 +391,9 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | Campfire Broth, Sneezing Powder | Brodo del bivacco, Polvere da starnuto | |
 
 ## Scelte fissate (2026-12-19)
-1. **Goblins**: "goblin" (un goblin, i goblin; il nemico si chiama "Goblin", il luogo "Cunicoli dei Goblin"), in inglese e in italiano, scelta di Tommaso del 2026-12-21. Il boss è "Skarrow, Re dei Rottami" (scelta di Tommaso del 2026-12-19, prima "Re Pentolone Grubb").
+1. **Goblins**: "goblin" (un goblin, i goblin; il nemico si chiama "Goblin", il luogo "Cunicoli dei Goblin"), in inglese e in italiano, scelta del 2026-12-21. Il boss è "Skarrow, Re dei Rottami" (scelta del 2026-12-19, prima "Re Pentolone Grubb").
 2. **Tidewright**: "il Leggimaree".
 3. **HP/MP**: PV e PM.
 4. **Classi**: al maschile come etichetta (Guerriero, Ladro...), senza forme doppie.
-5. **Boss e mostri rari con nome** (Tommaso, 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.
+5. **Boss e mostri rari con nome** (scelta del 2026-12-19): un nome proprio uguale nelle due lingue più un epiteto tradotto. In battaglia compare solo il nome proprio; il titolo intero sta nel bestiario, nel codex, nelle missioni e nei dialoghi.
 6. **La luce verde** (2026-12-23): il fenomeno è "luce verde" (Saltmere, il prologo, "quella luce"); l'evento di Reedholm, "the night of the green light", è "la notte del fascio verde".
