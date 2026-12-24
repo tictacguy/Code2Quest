@@ -115,8 +115,8 @@ at = [3, 7]
 legend = { "z" = "lakebed", "D" = "sand_damp", "X" = "block", "C" = "grotto_mouth" }
 grid = '''
        zDD
-      zzD
-  zXCXzzzDD
+      zDD
+  zXCXzzDDD
  zzzzzzDD
  zz   D  DD
         DzzDD

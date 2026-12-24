@@ -508,14 +508,14 @@ def kite():
 
 
 def sand_damp():
-    wet = fbm(P, 71, ((16, .2), (8, .4), (4, .4)))
+    wet = fbm(P, 67, ((16, .2), (8, .4), (4, .4)))
     g = grid(P, P)
     v = [[wet(x, y) for x in range(P)] for y in range(P)]
     flat = sorted(c for row in v for c in row)
     cut = [flat[int(P * P * q)] for q in (0.58, 0.95)]                # pale, drying, wet
     for y in range(P):
         for x in range(P):
-            g[y][x] = ramp_pick(v[y][x], x, y, cut, 'EeX', 0.09)
+            g[y][x] = ramp_pick(v[y][x], x, y, cut, 'EeX', 0.13)      # a wide dither: no patch ends in a line
     return g
 
 
