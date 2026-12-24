@@ -4,6 +4,7 @@
 //! With effects off it shows still for the same time.
 
 use super::App;
+use crate::content::BannerFrame;
 use crate::render::{Canvas, DrawOpts};
 use crate::ui::{self, INK, LEMON};
 
@@ -75,15 +76,18 @@ pub fn draw(app: &App, canvas: &mut Canvas) {
     };
     let key = place.frame.key();
     let (l, m, r) = (format!("{key}_l"), format!("{key}_m"), format!("{key}_r"));
-    if [&l, &m, &r].iter().any(|f| boards.frame(f).is_none())
-        || emblems.frame(&place.emblem).is_none()
-    {
+    if [&l, &m, &r].iter().any(|f| boards.frame(f).is_none()) {
         return;
     }
+    // The emblem as drawn, whatever room its frame leaves around it.
+    let emblem = emblems.frame(&place.emblem);
+    let Some((ex, ey, ew, eh)) = emblem.and_then(|f| emblems.bounds(f)) else {
+        return;
+    };
     let tw = boards.width;
     // Enough middle pieces for the emblem and the name side by side, and for half the map.
     let text_w = ui::canvas_text_width(&place.name).max(0) as usize;
-    let group = emblems.width + 6 + text_w;
+    let group = ew + 6 + text_w;
     let mut middles = (group + 24).saturating_sub(2 * tw).div_ceil(tw).max(2);
     while (3 + middles) * tw <= canvas.width / 2 {
         middles += 1;
@@ -104,11 +108,20 @@ pub fn draw(app: &App, canvas: &mut Canvas) {
         dy,
         o,
     );
-    // The board is rows 16 to 55 of its frames: the emblem and the name in its middle.
+    // The emblem and the name side by side, in the middle of the board both ways.
     let x0 = x + (w - group) as i32 / 2;
-    let mid = dy + 36;
-    let ey = mid - emblems.height as i32 / 2;
-    canvas.draw(&art.palette, emblems, &place.emblem, x0, ey, o);
-    let tx = x0 + emblems.width as i32 + 6;
+    let mid = dy + middle(place.frame);
+    let (left, top) = (x0 - ex as i32, mid - (eh / 2) as i32 - ey as i32);
+    canvas.draw(&art.palette, emblems, &place.emblem, left, top, o);
+    let tx = x0 + ew as i32 + 6;
     ui::canvas_text(canvas, tx, mid - 4, &place.name, LEMON, INK);
+}
+
+/// The row a board has its middle above, halfway between its mouldings: rows 16 to 55 of the
+/// frame for the boards, and for the castle's cloth 19 to 46, between its two gold bands.
+fn middle(board: BannerFrame) -> i32 {
+    match board {
+        BannerFrame::Village | BannerFrame::Dungeon | BannerFrame::Wild => 36,
+        BannerFrame::Castle => 33,
+    }
 }
