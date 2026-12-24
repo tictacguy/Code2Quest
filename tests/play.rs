@@ -532,6 +532,53 @@ fn the_island_is_played_in_either_order_to_the_landing() {
     }
 }
 
+/// The evening ends in black: the family is still in the kitchen when the screen starts to
+/// darken, and is gone, with the hero sent to bed, only once it is dark.
+#[test]
+fn the_family_is_still_there_when_the_evening_goes_black() {
+    let dir = TempDir::new("evening");
+    let mut app = new_game(&dir);
+    let s = app.session.as_mut().unwrap();
+    for f in ["talked_mother", "talked_father", "visited_grave"] {
+        s.g.flags.insert(f.into());
+    }
+    enter(&mut app, "lighthouse");
+    let family = |app: &App| {
+        let npcs = &app.session.as_ref().unwrap().field.npcs;
+        ["gran", "mother"].map(|id| npcs.iter().any(|n| n.npc == id))
+    };
+    talk_to_open(&mut app, "gran");
+    // Gran's last line, then every frame from its end to the hero being sent to bed.
+    let last_line = |app: &App| demo::text(&demo::render(app, 120, 40)).contains("garden");
+    let (mut said, mut since) = (false, 0);
+    for n in 0..3000 {
+        if flag(&app, "bedtime") {
+            break;
+        }
+        assert_eq!(
+            family(&app),
+            [true, true],
+            "frame {n}: gone before the black"
+        );
+        let on = last_line(&app);
+        said |= on;
+        since = if said && !on { since + 1 } else { 0 };
+        if n % 4 == 0 {
+            app.press(Act::Confirm);
+        }
+        app.tick();
+    }
+    assert!(said, "Gran's last line");
+    assert!(flag(&app, "bedtime"), "Gran sends the hero to bed");
+    assert!(since >= 10, "only {since} frames from the last line to bed");
+    settle(&mut app);
+    assert_eq!(
+        family(&app),
+        [false, false],
+        "the kitchen is empty after the black"
+    );
+}
+
 /// The morning after holds the hero to its order: Grandpa's door stays shut until the hero
 /// has been down to the kitchen, and the way out of the lighthouse sends him back until he
 /// has a reason to go.
