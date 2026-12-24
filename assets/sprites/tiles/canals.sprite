@@ -7321,6 +7321,132 @@ frame base
 ....mUUUUUUma.a.
 ....muuuuuum.a.a
 
+# A jetty two cells wide, east-west: its north cell, leaving a west bank.
+sprite dock_canal_wide_wn
+size 16 16
+frame base
+mmmmqnUummmm....
+nnUunnUuqnUummmm
+nnUunnUunUUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+nnUunnUuqnUunnUu
+nnUunnUunUUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+nnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+
+# A jetty two cells wide, east-west: its south cell, leaving a west bank.
+sprite dock_canal_wide_ws
+size 16 16
+frame base
+qnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+UUUUUUUUnnUuqnUu
+UUUuUUUUUUUUUUUU
+uuUuuuuuuuuuuuuu
+aaUuaaaaaaaaaaaa
+3DUuDa.a.a.a.a.a
+
+# A jetty two cells wide, east-west: its north cell.
+sprite dock_canal_wide_n
+size 16 16
+frame base
+mmmmqnUummmm....
+nnUunnUuqnUummmm
+nnUunnUunUUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+nnUunnUuqnUunnUu
+nnUunnUunUUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+nnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+
+# A jetty two cells wide, east-west: its south cell.
+sprite dock_canal_wide_s
+size 16 16
+frame base
+qnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+nnUunnUunnUuqnUu
+nnUunnUunnUunnUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUunnUuqnUunnUu
+UUUUUUUUnnUuqnUu
+UUUuUUUUUUUUUUUU
+uuUuuuuuuuuuuuuu
+aaUuaaaaaaaaaaaa
+.DUuDa.a.a.a.a.a
+
+# A jetty two cells wide, east-west: its north cell at its free east end.
+sprite dock_canal_wide_en
+size 16 16
+frame base
+mmmmqnUummmm....
+nnUunnUuqnUumm..
+nnUunnUunUUuqm..
+nnUunnUunnUunm..
+qnUunnUunnUunm..
+nnUuqnUunnUunm..
+nnUunnUuqnUunm..
+nnUunnUunUUuqm..
+nnUunnUunnUunm..
+qnUunnUunnUunm..
+nnUuqnUunnUunm..
+nnUunnUuqnUunm..
+nnUunnUunnUuqm..
+nnUunnUunnUunm..
+qnUunnUunnUunm..
+nnUuqnUunnUunm..
+
+# A jetty two cells wide, east-west: its south cell at its free east end.
+sprite dock_canal_wide_es
+size 16 16
+frame base
+qnUunnUuqnUunm..
+nnUunnUunnUuqm..
+nnUunnUunnUunm..
+qnUunnUunnUunm..
+nnUuqnUunnUunm..
+qnUunnUuqnUunm..
+nnUunnUunnUuqm..
+nnUunnUunnUunm..
+qnUunnUunnUunm..
+nnUuqnUunnUunm..
+qnUunnUuqnUunm..
+UUUUUUUUnnUuqm..
+UUUuUUUUUUUuUa..
+uuUuuuuuuuUuua..
+aaUuaaaaaaUua...
+.DUuDa.a.DUuD...
+
 # A rowing boat afloat on a canal: its west half.
 sprite boat_canal_l
 size 16 16

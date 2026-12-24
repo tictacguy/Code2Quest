@@ -27,6 +27,8 @@ Pieces (on water, layer object, ground canal_water, unless said):
                                canal two cells wide; bridge_canal_v_* (rows n, m, s) a north-south way.
   dock_canal_s, _n, _w, _e     the first cell of a jetty (bridges.deck_v, deck_h) leaving a bank;
                                dock_canal_v its far end over open canal water.
+  dock_canal_wide_wn, _ws, _n, a jetty two cells wide running east-west, one deck over both cells:
+  _s, _en, _es                 its first cell on a west bank, its length, its free east end.
   boat_canal_l, _r             objects.boat() afloat; boat_moored_l, _r tied along a south bank to
                                a bollard; boat_moored_ring_l, _r, _bl, _br tied to a ring in a north bank.
   canal_n_ring, canal_s_ring   iron mooring rings in a bank's wall, in its coping.
@@ -603,6 +605,30 @@ def dock_over(kind, sides, seed=0):
     return paste(g, o)
 
 
+def dock_wide(part, end, seed=0):
+    """A jetty two cells wide running east-west, one deck over both cells: part 'n', 's' its
+    north and south cell; end 'w' its first cell, leaving a west bank, 'e' its free east end
+    (the deck stops short, a dark edge), '' between. Boards 2 cells long north-south, one beam
+    and its shadow on the south side only, the piles under the south cell."""
+    import bridges
+    big = grid(16, 32)
+    x1 = 12 if end == 'e' else 15
+    bridges.deck_h(big, 0, x1, 0, 27, seed=1 + seed, shadow=False, piles=())
+    for x in range(0, x1 + 1):
+        for y in (30, 31):
+            if (x + y) % 2 == 0 or y == 30:
+                big[y][x] = 'a'
+    for px in ((2,) if end != 'e' else (2, 10)):
+        for y in range(28, 32):
+            big[y][px], big[y][px + 1] = 'U', 'u'
+        big[31][px - 1] = big[31][px + 2] = 'D'
+    if end == 'e':
+        for y in range(1, 30):
+            big[y][x1 + 1] = 'm' if y < 28 else 'a'
+    half = big[:16] if part == 'n' else big[16:]
+    return paste(bank('w' if end == 'w' else '', seed), half)
+
+
 def boat_over(half_, sides, seed=0):
     """objects.boat()'s halves, afloat: on open canal water or tied along a south bank."""
     import objects
@@ -706,6 +732,12 @@ EXTRA = [   # (id, draw(seed), frames, note, kind: floor = walkable, object = no
     ('dock_canal_w', lambda k: dock_over('h', 'w', k), 1, 'A jetty leaving a west bank, east over the water.', 'floor'),
     ('dock_canal_e', lambda k: dock_over('h', 'e', k), 1, 'A jetty leaving an east bank, west over the water.', 'floor'),
     ('dock_canal_v', lambda k: dock_over('v', '', k), 1, 'The far end of a jetty over open canal water, north of its first cell; it stops short of the far bank.', 'floor'),
+    ('dock_canal_wide_wn', (lambda p, e: lambda k: dock_wide(p, e, k))('n', 'w'), 1, 'A jetty two cells wide, east-west: its north cell, leaving a west bank.', 'floor'),
+    ('dock_canal_wide_ws', (lambda p, e: lambda k: dock_wide(p, e, k))('s', 'w'), 1, 'A jetty two cells wide, east-west: its south cell, leaving a west bank.', 'floor'),
+    ('dock_canal_wide_n', (lambda p, e: lambda k: dock_wide(p, e, k))('n', ''), 1, 'A jetty two cells wide, east-west: its north cell.', 'floor'),
+    ('dock_canal_wide_s', (lambda p, e: lambda k: dock_wide(p, e, k))('s', ''), 1, 'A jetty two cells wide, east-west: its south cell.', 'floor'),
+    ('dock_canal_wide_en', (lambda p, e: lambda k: dock_wide(p, e, k))('n', 'e'), 1, 'A jetty two cells wide, east-west: its north cell at its free east end.', 'floor'),
+    ('dock_canal_wide_es', (lambda p, e: lambda k: dock_wide(p, e, k))('s', 'e'), 1, 'A jetty two cells wide, east-west: its south cell at its free east end.', 'floor'),
     ('boat_canal_l', lambda k: boat_over('l', '', k), 1, 'A rowing boat afloat on a canal: its west half.', 'object'),
     ('boat_canal_r', lambda k: boat_over('r', '', k), 1, 'Its east half.', 'object'),
     ('boat_moored_l', lambda k: boat_over('l', 's', k), 1, 'The boat tied along a south bank: its west half, the line to the bollard.', 'object'),
@@ -760,7 +792,7 @@ def tiles_toml():
            '# canal_quay: the B slabs of the quay along every bank, built ground like cobble (terrain stone_quay).',
            '# canal_quay_<half>_<ground>: the quay on half a cell over that ground, its outer edge cut as the',
            '# bank is; quay_cuts() in canals.py says where. The banks and the pieces over the water lie on',
-           '# canal_water; bridges, jetties and steps are walked on.', '']
+           '# canal_water; bridges and jetties are walked on, the steps down to the water are not.', '']
     out.append(tile('canal_water', 'water', False, '~', 'water-2', 'ground', water=True, terrain='water', priority=0, blend=False))
     for n in sorted(all_codes()):
         out.append(tile(n, n, False, '~', 'stone-3', 'object', shadow=False, ground='canal_water'))

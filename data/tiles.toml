@@ -10099,7 +10099,7 @@ wind = true
 # canal_quay: the B slabs of the quay along every bank, built ground like cobble (terrain stone_quay).
 # canal_quay_<half>_<ground>: the quay on half a cell over that ground, its outer edge cut as the
 # bank is; quay_cuts() in canals.py says where. The banks and the pieces over the water lie on
-# canal_water; bridges, jetties and steps are walked on.
+# canal_water; bridges and jetties are walked on, the steps down to the water are not.
 
 [[tile]]
 id = "canal_water"
@@ -11679,6 +11679,72 @@ ground = "canal_water"
 [[tile]]
 id = "dock_canal_v"
 sprite = "dock_canal_v"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_wn"
+sprite = "dock_canal_wide_wn"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_ws"
+sprite = "dock_canal_wide_ws"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_n"
+sprite = "dock_canal_wide_n"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_s"
+sprite = "dock_canal_wide_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_en"
+sprite = "dock_canal_wide_en"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_es"
+sprite = "dock_canal_wide_es"
 walk = true
 encounter = 0
 glyph = "="
