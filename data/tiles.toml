@@ -9306,7 +9306,6 @@ color = "stone-3"
 layer = "ground"
 tall = true
 
-# Its light has to be the green of `rune`: glow_color = "rune" goes here once the engine reads it.
 [[tile]]
 id = "lair_circle"
 sprite = "lair_circle"
@@ -9316,6 +9315,7 @@ glyph = "*"
 color = "rune"
 layer = "ground"
 glow = 14
+glow_color = "rune"
 
 [[tile]]
 id = "lair_circle_out"
