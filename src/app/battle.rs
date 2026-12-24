@@ -942,7 +942,7 @@ impl BattleUi {
         let back = self.b.gold_recovered();
         if back > 0 {
             lines.push(trf(
-                "{gold} stolen gold comes back.",
+                "You get back {gold} stolen gold.",
                 &[("gold", &back.to_string())],
             ));
         }
@@ -2364,7 +2364,7 @@ mod tests {
             b.end_of_events(&mut app);
             if beaten {
                 assert!(gold(&app) >= 40, "nothing lost");
-                assert!(b.result.iter().any(|l| l == "5 stolen gold comes back."));
+                assert!(b.result.iter().any(|l| l == "You get back 5 stolen gold."));
             } else {
                 assert_eq!(gold(&app), 35, "gone with the thief");
             }

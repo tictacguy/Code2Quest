@@ -294,7 +294,7 @@
 "{name} finds no gold to take." = "{name} non trova monete da prendere."
 "{name} got away with {n} gold." = "{name} è scappato con {n} monete."
 "{name} keeps {n} gold." = "{name} si tiene {n} monete."
-"{gold} stolen gold comes back." = "Hai ripreso {gold} monete rubate."
+"You get back {gold} stolen gold." = "Hai ripreso {gold} monete rubate."
 "Run" = "Fuggi"
 "{name} blocks the way!" = "{name} ti sbarra la strada!"
 "A rare {name} appears!" = "Compare un esemplare raro: {name}!"
