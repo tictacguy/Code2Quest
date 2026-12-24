@@ -1,0 +1,846 @@
+# Italiano, sopra data/scenes/thornwick.toml. Solo id e testi: il resto viene dal file inglese.
+
+[[scene]]
+id = "coast_boat"
+
+[scene.nodes.first]
+say = [["Sono appena arrivato. Devo smetterla di farmi prendere dalla paura e di pensare a tornare indietro."]]
+
+[scene.nodes.again]
+say = [["Se tornassi, troverei soltanto silenzio."]]
+
+[[scene]]
+id = "coast_wreck"
+
+[scene.nodes.first]
+say = [["Questi resti sembrano molto antichi. Chissà da quanto tempo sono qui."]]
+
+[scene.nodes.again]
+say = [["Il legno si sbriciola appena lo tocco."]]
+
+[[scene]]
+id = "coast_wreck_nest"
+
+[scene.nodes.a]
+say = [["In cima all'albero c'è un nido."]]
+
+[[scene]]
+id = "coast_wreck_overturned"
+
+[scene.nodes.a]
+say = [["La prua è rivolta verso il mare. Questa nave non stava arrivando. Stava partendo."]]
+
+[[scene]]
+id = "shell_pick_1"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_2"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_3"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_4"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_5"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_6"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "shell_pick_7"
+
+[scene.nodes.first]
+say = [["Una conchiglia. È liscia, fredda... Ma non è come quelle dell'isola."]]
+
+[scene.nodes.next]
+say = [["Un'altra. Nessuna è uguale all'altra."]]
+
+[[scene]]
+id = "listen_shell_1"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"Aldren, vieni a tavola. Si fredda.\""]]
+
+[[scene]]
+id = "listen_shell_2"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"Conta fino a cento!\""]]
+
+[[scene]]
+id = "listen_shell_3"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"Non vale, hai guardato!\""]]
+
+[[scene]]
+id = "listen_shell_4"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"Papà, mi vedi?\""]]
+
+[[scene]]
+id = "listen_shell_5"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["Un respiro. Poi una risata, piccolissima."]]
+
+[[scene]]
+id = "listen_shell_6"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"Rema, vecchio. Che, sei stanco?\""]]
+
+[[scene]]
+id = "listen_shell_7"
+
+[scene.nodes.first]
+say = [["La avvicino all'orecchio. Si sente il mare."]]
+
+[scene.nodes.again]
+say = [["Si sente il mare. O forse... un respiro."]]
+
+[scene.nodes.voice]
+say = [["\"C'è nessuno? ...C'è nessuno?\""]]
+
+[[scene]]
+id = "coast_bottle"
+
+[scene.nodes.a]
+say = [["C'è qualcosa sotto la sabbia."]]
+
+[scene.nodes.b]
+say = [["Non riconosco nemmeno una lettera. Eppure qualcuno voleva essere letto."]]
+
+[[scene]]
+id = "coast_leave"
+
+[scene.nodes.a]
+say = [["La nonna diceva che nessuno sopravvive, là fuori."]]
+
+[[scene]]
+id = "mill_wolves"
+
+[scene.nodes.after_met]
+say = [["Non volevano entrare in città. Volevano allontanarsi dal mare."]]
+
+[scene.nodes.after_new]
+say = [["Non stavano cacciando. Volevano allontanarsi dal mare."]]
+
+[[scene]]
+id = "thornwick_night"
+
+[scene.nodes.a]
+say = [["Il mare smette di fare rumore."]]
+
+[scene.nodes.c]
+say = [["Quella luce...!"]]
+
+[scene.nodes.d]
+say = [["No. Non di nuovo."]]
+
+[scene.nodes.e]
+say = [["Burpina sta bestemmiando in cucina. È viva."]]
+
+[[scene]]
+id = "whistle_hint"
+
+[scene.nodes.a]
+say = [["Aveva detto di soffiare."]]
+
+[[scene]]
+id = "whistle"
+
+[scene.nodes.wave]
+say = [["Un fischio storto, stonato. Nilo mi saluta da lontano."]]
+
+[scene.nodes.see_nilo]
+say = [["Voglio vedere Nilo."]]
+
+[scene.nodes.nobody]
+say = [["Un fischio storto, stonato. Non risponde nessuno."]]
+
+[scene.nodes.nobody_came]
+say = [["Fischio. Non arriva nessuno. Strano, aveva promesso."]]
+
+[scene.nodes.mira_a]
+say = [["Un fischio storto, stonato. Nessuno si volta."]]
+
+[scene.nodes.mira_b]
+say = [["Dove l'hai preso?"]]
+
+[scene.nodes.mira_c]
+say = [["Me l'ha dato lui."]]
+
+[scene.nodes.mira_d]
+say = [["Quel taglio sul bordo lo fa un coltello solo. Il mio.", "E io non lo presto a nessuno."]]
+
+[scene.nodes.mira_e]
+say = [["Stamattina ho tagliato il pane in tre. Mamma ha riso. Io no."]]
+choices = [
+  { text = "Era tuo fratello." },
+  { text = "Diceva che sei noiosa." },
+]
+
+[scene.nodes.mira_f1]
+say = [["Smettila. ...Com'era?"]]
+
+[scene.nodes.mira_f2]
+say = [["Che stronzetto. ...E poi?"]]
+
+[scene.nodes.mira_g]
+say = [["Diceva che cucini bene."]]
+
+[scene.nodes.mira_sand]
+say = [["In casa c'è della sabbia bagnata. Va verso la spiaggia. Vieni."]]
+
+[scene.nodes.mira_listen]
+say = [["Ascolta questa."]]
+
+[scene.nodes.m_small]
+say = [["\"...e poi domani mi racconta dei lupi, perché ha promesso, e le promesse sono una regola...\""]]
+
+[scene.nodes.m_voice]
+say = [["\"...è buio, qui. Gocciola dappertutto. E c'è uno che mastica, ma sembrano sassi...\""]]
+
+[scene.nodes.m_grum]
+say = [["Gocciola... Una grotta. Grumbolt è un pescatore. Forse sa dov'è."]]
+
+[scene.nodes.m_cave]
+say = [["Gocciola... Una grotta."]]
+
+[scene.nodes.m_sea]
+say = [["Io sento solo il mare."]]
+
+[scene.nodes.m_tip]
+say = [["Se cerchi una grotta, chiedi a Grumbolt. Conosce ogni scoglio, qui intorno. Sta giù, vicino all'ingresso della città."]]
+
+[scene.nodes.mira_end]
+say = [["Non vengo perché ti credo. Vengo perché quel pane l'ho tagliato in tre."]]
+
+[[scene]]
+id = "shell_small_found"
+
+[scene.nodes.a]
+say = [["È ancora tiepida."]]
+
+[scene.nodes.s_small]
+say = [["\"...e poi domani mi racconta dei lupi, perché ha promesso, e le promesse sono una regola...\""]]
+
+[scene.nodes.s_voice]
+say = [["\"...è buio, qui. Gocciola dappertutto. E c'è uno che mastica, ma sembrano sassi...\""]]
+
+[scene.nodes.s_grum]
+say = [["Gocciola... Una grotta. Grumbolt è un pescatore. Forse sa dov'è."]]
+
+[scene.nodes.s_cave]
+say = [["Gocciola... Una grotta."]]
+
+[scene.nodes.s_sea]
+say = [["Io sento solo il mare."]]
+
+[scene.nodes.s_tip]
+say = [["Se cerchi una grotta, chiedi a Grumbolt. Conosce ogni scoglio, qui intorno. Sta giù, vicino all'ingresso della città."]]
+
+[[scene]]
+id = "listen_small"
+
+[scene.nodes.voice]
+say = [["\"...e poi domani mi racconta dei lupi, perché ha promesso, e le promesse sono una regola...\""]]
+
+[scene.nodes.sister]
+say = [["Nilo...? È la sua voce. Devo parlare con sua sorella."]]
+
+[scene.nodes.whistle]
+say = [["Nilo...? È la sua voce. Mira deve sentirla. E io ho ancora il fischietto."]]
+
+[scene.nodes.w_small]
+say = [["\"...e poi domani mi racconta dei lupi, perché ha promesso, e le promesse sono una regola...\""]]
+
+[scene.nodes.w_voice]
+say = [["\"...è buio, qui. Gocciola dappertutto. E c'è uno che mastica, ma sembrano sassi...\""]]
+
+[scene.nodes.w_grum]
+say = [["Gocciola... Una grotta. Grumbolt è un pescatore. Forse sa dov'è."]]
+
+[scene.nodes.w_cave]
+say = [["Gocciola... Una grotta."]]
+
+[scene.nodes.w_sea]
+say = [["Io sento solo il mare."]]
+
+[scene.nodes.w_tip]
+say = [["Se cerchi una grotta, chiedi a Grumbolt. Conosce ogni scoglio, qui intorno. Sta giù, vicino all'ingresso della città."]]
+
+[[scene]]
+id = "listen_nilo"
+
+[scene.nodes.w_voice]
+say = [["\"...è buio, qui. Gocciola dappertutto. E c'è uno che mastica, ma sembrano sassi...\""]]
+
+[scene.nodes.w_grum]
+say = [["Gocciola... Una grotta. Grumbolt è un pescatore. Forse sa dov'è."]]
+
+[scene.nodes.w_cave]
+say = [["Gocciola... Una grotta."]]
+
+[scene.nodes.w_sea]
+say = [["Io sento solo il mare."]]
+
+[scene.nodes.w_tip]
+say = [["Se cerchi una grotta, chiedi a Grumbolt. Conosce ogni scoglio, qui intorno. Sta giù, vicino all'ingresso della città."]]
+
+[scene.nodes.cave_only]
+say = [["\"...è buio, qui. Gocciola dappertutto. E c'è uno che mastica, ma sembrano sassi...\""]]
+
+[scene.nodes.small_only]
+say = [["\"...e poi domani mi racconta dei lupi, perché ha promesso, e le promesse sono una regola...\""]]
+
+[[scene]]
+id = "shells_sold"
+
+[scene.nodes.a]
+say = [["L'ho venduta."]]
+
+[scene.nodes.a_many]
+say = [["Le ho vendute."]]
+
+[scene.nodes.b]
+say = [["Che cosa?"]]
+
+[scene.nodes.c]
+say = [["Quindici monete."]]
+
+[scene.nodes.c_many]
+say = [["Quindici monete l'una."]]
+
+[[scene]]
+id = "empty_house_table"
+
+[scene.nodes.a]
+say = [["Apparecchiata per uno. Il pane è duro come pietra."]]
+choices = [
+  { text = "Lascia la conchiglia" },
+  { text = "Lascia stare" },
+]
+
+[scene.nodes.shell]
+say = [["La appoggio sul tavolo, davanti al piatto. Adesso c'è qualcuno."]]
+
+[[scene]]
+id = "niche_mira"
+
+[scene.nodes.a]
+say = [["Ventitré conchiglie in fila, dalla più piccola alla più grande."]]
+
+[scene.nodes.b]
+say = [["La quarta è fuori posto.", "...Come facevo a saperlo?"]]
+
+[[scene]]
+id = "lair_enter"
+
+[scene.nodes.a]
+say = [["La grotta finisce in una sala piena di libri. Sulla parete in fondo c'è una grande ruota di pietra, ferma.", "Accanto a una vasca vuota c'è un secchio."]]
+
+[scene.nodes.b]
+say = [["Quello è il secchio del nostro pozzo.", "Diciannove anni che bevo quest'acqua, e sotto c'era una biblioteca."]]
+
+[[scene]]
+id = "lair_books"
+
+[scene.nodes.first]
+say = [["Libri così vecchi che non si legge più niente. Uno però è nuovo, e non ha titolo. \"Russa, ma se glielo dici si offende.\" Chissà di chi parla."]]
+
+[scene.nodes.again]
+say = [["Un altro libro nuovo. \"Quando seghiamo insieme, fischia per darmi il tempo. Mi lascia sempre l'ultimo pezzo di pane.\" Il nome è cancellato."]]
+
+[[scene]]
+id = "keeper"
+
+[scene.nodes.meet_1]
+say = [["Dietro il tavolo, le pietre si muovono. Si apre un occhio."]]
+
+[scene.nodes.meet_2]
+say = [["Si bussa."]]
+
+[scene.nodes.meet_3]
+say = [["Prende il tovagliolo dal tavolo e se lo annoda sotto l'occhio, con cura."]]
+
+[scene.nodes.meet_4]
+say = [["Dov'è Nilo?"]]
+
+[scene.nodes.meet_5]
+say = [["Qui. E non sta zitto un attimo. \"E perché questo, e perché quello.\" Non riesco a digerirlo."]]
+
+[scene.nodes.meet_6]
+say = [["L'occhio si sposta sull'eroe e si stringe."]]
+
+[scene.nodes.meet_7]
+say = [["Ah, ecco perché. Tu te lo ricordi ancora. Che maleducazione."]]
+
+[scene.nodes.meet_8]
+say = [["Ridaccelo."]]
+
+[scene.nodes.meet_9]
+say = [["Tu non sai nemmeno chi rivuoi."]]
+
+[scene.nodes.meet_10]
+say = [["No. Ma lo rivoglio."]]
+
+[scene.nodes.meet_11]
+say = [["E gli altri?"]]
+
+[scene.nodes.meet_12]
+say = [["Quali altri? Dimmi un nome.", "Ecco. Quelli vanno giù benissimo."]]
+
+[scene.nodes.meet_13]
+say = [["Eri tu, sull'isola? Hai ucciso la mia famiglia?"]]
+
+[scene.nodes.meet_14]
+say = [["Quale isola? Io non vado così lontano. Fuori si mangia malissimo."]]
+
+[scene.nodes.meet_15]
+say = [["La luce verde. Era la stessa."]]
+
+[scene.nodes.meet_16]
+say = [["La luce, forse. La mano, no. Io non lascio corpi: è uno spreco."]]
+
+[scene.nodes.meet_17]
+say = [["Allora chi era?"]]
+
+[scene.nodes.meet_18]
+say = [["Ho visto una luce passare sopra il mare. Andava verso l'interno. Io ho spento tutto e ho fatto finta di non essere in casa."]]
+
+[scene.nodes.meet_19]
+say = [["Si toglie il tovagliolo e lo piega in quattro."]]
+
+[scene.nodes.again]
+say = [["E di nuovo senza bussare."]]
+
+[scene.nodes.after_1]
+say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
+
+[scene.nodes.after_2]
+say = [["...Nilo.", "Il pesce con il cappello. Oddio, il pesce con il cappello."]]
+
+[scene.nodes.after_3]
+say = [["Quello era mio."]]
+
+[scene.nodes.after_4]
+say = [["Una mano di pietra si lancia sulla conchiglia. Mira si gira e la copre con il corpo."]]
+
+[scene.nodes.after_5]
+say = [["Diciannove anni. Buona annata.", "E tu perché sei ancora lì?"]]
+
+[scene.nodes.after_6]
+say = [["Ah. Sempre tu. Se la guardi, non viene via."]]
+
+[scene.nodes.after_7]
+say = [["Le pietre cadono dentro il cerchio, una dopo l'altra, come nell'acqua.", "La grande ruota ricomincia a girare. La luce verde si spegne, e il mare torna tutto insieme."]]
+
+[scene.nodes.after_name]
+say = [["Come ti chiami?"]]
+
+[scene.nodes.after_mira]
+say = [["Mira. Che domanda del cazzo è? Dai, andiamo da Nilo."]]
+
+[[scene]]
+id = "lair_table"
+
+[scene.nodes.plain]
+say = [["Un piatto, un cucchiaio, un tovagliolo. È apparecchiato per uno."]]
+
+[scene.nodes.table]
+say = [["Un piatto, un cucchiaio, un tovagliolo. È apparecchiato per uno."]]
+
+[scene.nodes.table_again]
+say = [["Un piatto, un cucchiaio, un tovagliolo. È apparecchiato per uno."]]
+
+[scene.nodes.meet_1]
+say = [["Dietro il tavolo, le pietre si muovono. Si apre un occhio."]]
+
+[scene.nodes.meet_2]
+say = [["Si bussa."]]
+
+[scene.nodes.meet_3]
+say = [["Prende il tovagliolo dal tavolo e se lo annoda sotto l'occhio, con cura."]]
+
+[scene.nodes.meet_4]
+say = [["Dov'è Nilo?"]]
+
+[scene.nodes.meet_5]
+say = [["Qui. E non sta zitto un attimo. \"E perché questo, e perché quello.\" Non riesco a digerirlo."]]
+
+[scene.nodes.meet_6]
+say = [["L'occhio si sposta sull'eroe e si stringe."]]
+
+[scene.nodes.meet_7]
+say = [["Ah, ecco perché. Tu te lo ricordi ancora. Che maleducazione."]]
+
+[scene.nodes.meet_8]
+say = [["Ridaccelo."]]
+
+[scene.nodes.meet_9]
+say = [["Tu non sai nemmeno chi rivuoi."]]
+
+[scene.nodes.meet_10]
+say = [["No. Ma lo rivoglio."]]
+
+[scene.nodes.meet_11]
+say = [["E gli altri?"]]
+
+[scene.nodes.meet_12]
+say = [["Quali altri? Dimmi un nome.", "Ecco. Quelli vanno giù benissimo."]]
+
+[scene.nodes.meet_13]
+say = [["Eri tu, sull'isola? Hai ucciso la mia famiglia?"]]
+
+[scene.nodes.meet_14]
+say = [["Quale isola? Io non vado così lontano. Fuori si mangia malissimo."]]
+
+[scene.nodes.meet_15]
+say = [["La luce verde. Era la stessa."]]
+
+[scene.nodes.meet_16]
+say = [["La luce, forse. La mano, no. Io non lascio corpi: è uno spreco."]]
+
+[scene.nodes.meet_17]
+say = [["Allora chi era?"]]
+
+[scene.nodes.meet_18]
+say = [["Ho visto una luce passare sopra il mare. Andava verso l'interno. Io ho spento tutto e ho fatto finta di non essere in casa."]]
+
+[scene.nodes.meet_19]
+say = [["Si toglie il tovagliolo e lo piega in quattro."]]
+
+[scene.nodes.again]
+say = [["E di nuovo senza bussare."]]
+
+[scene.nodes.after_1]
+say = [["Le pietre ricadono e si rimettono insieme alla meglio. Il Keeper rutta.", "Dall'occhio gli esce una piccola luce verde, che entra nella conchiglia in mano a Mira."]]
+
+[scene.nodes.after_2]
+say = [["...Nilo.", "Il pesce con il cappello. Oddio, il pesce con il cappello."]]
+
+[scene.nodes.after_3]
+say = [["Quello era mio."]]
+
+[scene.nodes.after_4]
+say = [["Una mano di pietra si lancia sulla conchiglia. Mira si gira e la copre con il corpo."]]
+
+[scene.nodes.after_5]
+say = [["Diciannove anni. Buona annata.", "E tu perché sei ancora lì?"]]
+
+[scene.nodes.after_6]
+say = [["Ah. Sempre tu. Se la guardi, non viene via."]]
+
+[scene.nodes.after_7]
+say = [["Le pietre cadono dentro il cerchio, una dopo l'altra, come nell'acqua.", "La grande ruota ricomincia a girare. La luce verde si spegne, e il mare torna tutto insieme."]]
+
+[scene.nodes.after_name]
+say = [["Come ti chiami?"]]
+
+[scene.nodes.after_mira]
+say = [["Mira. Che domanda del cazzo è? Dai, andiamo da Nilo."]]
+
+[[scene]]
+id = "mira_wants_nilo"
+
+[scene.nodes.a]
+say = [["Dove vai? Voglio vedere Nilo."]]
+
+[[scene]]
+id = "mira_wants_pouch"
+
+[scene.nodes.a]
+say = [["E con che soldi parti?"]]
+
+[scene.nodes.b]
+say = [["Soldi?"]]
+
+[scene.nodes.c]
+say = [["...Torniamo indietro. Passiamo da Skrimpa."]]
+
+[[scene]]
+id = "mira_wants_nilo_gate"
+
+[scene.nodes.a]
+say = [["Dove vai? Voglio vedere Nilo."]]
+
+[[scene]]
+id = "drownway_flooded"
+
+[scene.nodes.a]
+say = [["L'acqua mi arriva al petto e la corrente mi spinge indietro. Di qui non si passa."]]
+
+[[scene]]
+id = "north_bridge_flooded"
+
+[scene.nodes.a]
+say = [["L'acqua ha coperto il ponte. Spuntano soltanto i pali."]]
+
+[[scene]]
+id = "drownway_mule"
+
+[scene.nodes.a]
+say = [["Mi guarda. Tra i due, è lei quella che ha capito la situazione."]]
+
+[[scene]]
+id = "leaving"
+
+[scene.nodes.a]
+say = [["Se una mattina ti svegli e non sai chi sono..."]]
+
+[scene.nodes.b]
+say = [["Io non dimentico."]]
+
+[scene.nodes.c]
+say = [["Perché?"]]
+
+[scene.nodes.d]
+say = [["Non lo so."]]
+
+[scene.nodes.e]
+say = [["Da lontano, piccolissimo, un fischio storto, stonato.", "Mira non si volta. Rallenta soltanto."]]
+
+[[scene]]
+id = "statue"
+
+[scene.nodes.first]
+say = [["Una statua maestosa domina la piazza. Ha il volto nascosto da un cappuccio e tiene tra le mani un grande libro aperto."]]
+
+[scene.nodes.again]
+say = [["La pietra è antica, eppure non ha neanche una crepa. Non c'è scritto chi sia, né chi l'abbia scolpita."]]
+
+[[scene]]
+id = "town_well"
+
+[scene.nodes.low]
+say = [["L'acqua è molto in basso. Si sente gocciolare."]]
+
+[scene.nodes.dry]
+say = [["L'acqua non c'è più. Dal fondo sale un rumore, come se qualcuno stesse masticando."]]
+
+[scene.nodes.back]
+say = [["L'acqua è tornata. Nessun rumore strano."]]
+
+[[scene]]
+id = "empty_house_door"
+
+[scene.nodes.a]
+say = [["Non è chiusa a chiave."]]
+
+[[scene]]
+id = "cards_table"
+
+[scene.nodes.first]
+say = [["Una partita lasciata a metà. Le carte dei due giocatori sono ancora coperte."]]
+
+[scene.nodes.again]
+say = [["Ho sbirciato. Quello seduto a destra stava per vincere."]]
+
+[[scene]]
+id = "school_desks"
+
+[scene.nodes.other]
+say = [["Sei banchi piccoli. Cinque sono coperti di polvere. Sul sesto è incisa una N storta."]]
+
+[scene.nodes.gone]
+say = [["Sei banchi piccoli, tutti coperti di polvere."]]
+
+[[scene]]
+id = "school_board"
+
+[scene.nodes.other]
+say = [["\"2 + 2 = pesce.\" La calligrafia è quella di un bambino."]]
+
+[scene.nodes.gone]
+say = [["\"2 + 2 =\". Nessuno ha scritto il risultato."]]
+
+[[scene]]
+id = "school_register"
+
+[scene.nodes.other]
+say = [["Il registro di classe. Le righe dei nomi sono bianche, tranne una."]]
+
+[scene.nodes.gone]
+say = [["Il registro di classe. Le righe dei nomi sono tutte bianche."]]
+
+[[scene]]
+id = "cottage_table"
+
+[scene.nodes.before]
+say = [["Tre piatti, tre bicchieri. Uno è scheggiato."]]
+
+[scene.nodes.gone]
+say = [["Due piatti. Quello scheggiato è in fondo alla credenza."]]
+
+[scene.nodes.after]
+say = [["Tre piatti. Uno è di troppo."]]
+
+[[scene]]
+id = "cottage_wall"
+
+[scene.nodes.before]
+say = [["Due file di tacche, l'altezza dei figli. Quella di Nilo è cresciuta molto, quest'anno."]]
+
+[scene.nodes.gone]
+say = [["Una fila sola. Accanto, il muro è più chiaro."]]
+
+[scene.nodes.after]
+say = [["Una fila sola, quella di Nilo."]]
+
+[[scene]]
+id = "cottage_nilo_bed"
+
+[scene.nodes.before]
+say = [["Sotto il cuscino, briciole e due conchiglie."]]
+
+[scene.nodes.gone]
+say = [["Un ripostiglio. Sotto il secchio c'è sabbia bagnata. Una striscia va verso la porta."]]
+
+[scene.nodes.after]
+say = [["Briciole. Molte briciole."]]
+
+[[scene]]
+id = "cottage_shelf"
+
+[scene.nodes.before]
+say = [["Ventuno conchiglie in fila, dalla più piccola alla più grande."]]
+
+[scene.nodes.gone]
+say = [["Ventuno cerchi nella polvere."]]
+
+[scene.nodes.after]
+say = [["Una conchiglia sola. Ha ricominciato."]]
+
+[[scene]]
+id = "cottage_mira_bed"
+
+[scene.nodes.made]
+say = [["Perfettamente rifatto."]]
+
+[scene.nodes.wardrobe]
+say = [["Un armadio."]]
+
+[scene.nodes.wardrobe_mira]
+say = [["Almeno adesso c'è spazio."]]
+
+[[scene]]
+id = "twinda_cradle"
+
+[scene.nodes.a]
+say = [["Una bella cesta. Dondola."]]
+
+[scene.nodes.b]
+say = [["Comoda, vero? Era già in casa. Credo."]]
+
+[[scene]]
+id = "grumbolt_table"
+
+[scene.nodes.a]
+say = [["Due tazze, entrambe usate."]]
+
+[scene.nodes.b]
+say = [["Ne tiro sempre fuori due. L'età, immagino."]]
+
+[[scene]]
+id = "nilo_empty_spot"
+
+[scene.nodes.a]
+say = [["Ieri era qui. Sulla terra ci sono ancora i segni dei suoi giochi.", "...No. Non ci sono."]]
+
+[[scene]]
+id = "first_battle"
+
+[scene.nodes.a]
+say = [["Non ho mai combattuto. Ma questi vestiti... è come se sapessero cosa fare."]]
+
+[[scene]]
+id = "first_defeat"
+
+[scene.nodes.a]
+say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]
+
+[[scene]]
+id = "tavern_barrel"
+
+[scene.nodes.first]
+say = [["È vuota. Conoscendo Burpina, non da molto."]]
+
+[scene.nodes.second]
+say = [["Vuota anche questa."]]

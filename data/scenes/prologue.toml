@@ -560,9 +560,9 @@ go = "f"
 frame = "st11_depart"
 say = [["Ahead of him, to the east, the sun has just come up out of the sea."]]
 # `woke_in_vale` is set here and not on the beach, so it is not lost if the game is closed
-# during the landing. On the island the clock stands still; it runs again once the boat is
-# away, until the chapter on the mainland keeps it still in its turn.
-do = ["set:left_saltmere", "set:woke_in_vale", "clear:clock_still", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
+# during the landing. The clock stands still through the first chapter too, until the road
+# east. Each `wake:10` is a day at sea: the landing is at 10:00, three days later.
+do = ["set:left_saltmere", "set:woke_in_vale", "set:clock_still", "wake:10", "wake:10", "wake:10", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
 
 # The boat comes ashore on the Coast, by the wreck in the cove. Both nodes are read on the frame
 # of the landing; the map comes back once they are done.
@@ -576,5 +576,20 @@ say = [["Some days later, the boat runs aground on a beach. {hero} climbs out, a
 go = "b"
 
 [scene.nodes.b]
+speaker = "hero"
 frame = "st12_arrival"
-say = [["To the north-east, past the dunes and the meadow, smoke rises from the chimneys of a village."]]
+say = [[
+  "So the stories about these lands were true.",
+  "Better find shelter before night comes.",
+  "I don't know if leaving the island was the right choice. But there was nothing left for me there.",
+]]
+
+# For a game saved past the sea before the first chapter was there: told once, on the beach
+# (data/save_moves.toml).
+[[scene]]
+id = "chapter_restart"
+start = "a"
+
+[scene.nodes.a]
+speaker = ""
+say = [["The story has changed: you start again from the Coast, with everything you had."]]

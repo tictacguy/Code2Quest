@@ -1,0 +1,63 @@
+# The school, south of the square: six small desks in two rows, the blackboard on the back
+# wall between the windows and the teacher's desk beside it.
+
+id = "school"
+name = "The School"
+kind = "interior"
+region = "Thornwick Vale"
+place = "thornwick"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [54, 47] }
+
+grid = '''
+###########
+##o##Q##o##
+#......L..#
+#.........#
+#..d.d.d..#
+#..d.d.d..#
+#P.......P#
+#####_#####
+'''
+
+[legend]
+"Q" = "blackboard"
+"#" = "wall_wood"
+"." = "floor_wood"
+"_" = "rug"
+"o" = "window"
+"L" = "lectern"
+"d" = "desk"
+"P" = "plant"
+
+[[signs]]
+at = [3, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [7, 4]
+scene = "school_desks"
+
+[[signs]]
+at = [3, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [7, 5]
+scene = "school_desks"
+
+[[signs]]
+at = [5, 1]
+scene = "school_board"
+
+[[signs]]
+at = [7, 2]
+scene = "school_register"

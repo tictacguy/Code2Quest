@@ -51,7 +51,8 @@ fn the_panel_fits_every_height() {
             .lines()
             .map(|l| l.chars().skip(128).collect::<String>() + "\n")
             .collect();
-        for name in ["Wren", "Corvin", "Ilka", "Maelis"] {
+        // The demo's four in front: Mira, who can't leave during the chapter, takes the last place.
+        for name in ["Wren", "Corvin", "Ilka", "Mira"] {
             assert!(side.contains(name), "{h} rows: {name} is missing\n{side}");
         }
         let buttons = hits(&app, 160, h);

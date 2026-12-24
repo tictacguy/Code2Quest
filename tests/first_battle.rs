@@ -41,7 +41,14 @@ fn assets(start: &str, scenes: &str) -> Assets {
         .under("", "")
         .map(|(p, t)| {
             let t = if p == "data/start.toml" {
-                format!("{t}\n{start}")
+                // In place of the start's own lines with the same keys.
+                let key = |l: &str| l.split_once('=').map(|(k, _)| k.trim().to_string());
+                let given: Vec<String> = start.lines().filter_map(key).collect();
+                let kept: Vec<&str> = t
+                    .lines()
+                    .filter(|l| key(l).is_none_or(|k| !given.contains(&k)))
+                    .collect();
+                format!("{}\n{start}", kept.join("\n"))
             } else {
                 t.to_string()
             };

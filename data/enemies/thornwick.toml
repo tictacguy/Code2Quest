@@ -1,8 +1,8 @@
 # The first creatures of the mainland, met by a hero who fights alone: two in Thornwick's
 # fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
-# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the
-# others' own sprites are still to come: until then each borrows another creature's, with other
-# colours where it is a common one.
+# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the two
+# in the grotto and Howlgrima have sprites of their own, and the Keeper is drawn like
+# Orrimund.
 
 # --- Thornwick's fields and the shore -------------------------------------------------------------
 
@@ -56,8 +56,7 @@ description = "A boar wrapped in brambles. It attacks by bouncing, thorns first.
 [[enemy]]
 id = "nessalt"
 name = "Nessalt"
-sprite = "inkling"
-recolor = [["b", "4"], ["B", "5"], ["P", "3"], ["L", "W"], ["Y", "5"], ["r", "3"]]
+sprite = "nessalt"
 level = 4
 hp = 30
 attack = 15
@@ -73,14 +72,13 @@ behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
 drops = [{ item = "clear_drops", chance = 0.15 }]
 species = "Spirit"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A little heap of salt in the shape of a person, with no face."
 
 [[enemy]]
 id = "shellvoid"
 name = "Shellvoid"
-sprite = "mossback"
-recolor = [["g", "z"], ["G", "e"], ["h", "E"], ["H", "f"], ["L", "W"]]
+sprite = "shellvoid"
 level = 5
 hp = 32
 attack = 16
@@ -97,7 +95,7 @@ behavior = "defensive"
 actions = [{ skill = "attack", weight = 3 }, { skill = "moss_slam", weight = 1 }, { skill = "defend", weight = 1 }]
 drops = [{ item = "herb", chance = 0.2 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A shell that walks on its own. Inside, it is empty."
 
 # --- Howlgrima and her two pups, by the old mill --------------------------------------------------
@@ -105,7 +103,7 @@ description = "A shell that walks on its own. Inside, it is empty."
 [[enemy]]
 id = "howlgrima"
 name = "Howlgrima"
-sprite = "greymane"
+sprite = "howlgrima"
 level = 4
 hp = 70
 attack = 9
@@ -180,7 +178,7 @@ boss = true
 actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 drops = [{ item = "tonic", chance = 1.0 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 diet = "Memories"
 description = "A colossus of stones with a single eye. He cares a great deal about good manners."
 steals_commands = true

@@ -18,3 +18,9 @@ bio = "Custode della Fonte, la casa dei bagni sulla sorgente calda di Thornwick.
 id = "corvin"
 name = "Corvin"
 bio = "Uno studioso di un collegio lontano, venuto nella Valle con una borsa piena di libri e una teoria sulla porta dell'Archivio. È accampato lì davanti da un mese. Parla troppo, ma ascolta meglio di quanto ti aspetteresti."
+
+[[companion]]
+id = "mira"
+name = "Mira"
+bio = "Diciannove anni, un coltello e poca pazienza."
+description_when = [{ text = "Diciannove anni, un coltello e poca pazienza. Viene da Thornwick, anche se a Thornwick nessuno se la ricorda." }]

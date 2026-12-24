@@ -74,7 +74,7 @@ fn big_town() -> String {
          grid = '''\n....\n....\n'''\n\n[legend]\n\".\" = \"grass\"\n",
     );
     for _ in 0..40 {
-        s.push_str("\n[[npcs]]\nnpc = \"pell\"\nat = [1, 1]\nwhen = [\"flag:zz_never\"]\n");
+        s.push_str("\n[[npcs]]\nnpc = \"grunk\"\nat = [1, 1]\nwhen = [\"flag:zz_never\"]\n");
     }
     s
 }

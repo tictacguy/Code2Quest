@@ -198,3 +198,33 @@ class = "any"
 defense = 3
 regen = 2
 bonus = { con = 3, wis = 3 }
+
+# Thornwick, chapter 1. The ring lies at the end of the bramble path (chest thornwick_clearing);
+# Choppina trades it for her bracelet. Neither has a price: there is only one of each.
+[[item]]
+id = "wooden_ring"
+name = "Wooden Ring"
+kind = "armor"
+description = "Carved with patience. Inside it says: \"For C.\""
+slot = "accessory"
+class = "any"
+bonus = { luk = 2 }
+
+[[item]]
+id = "oak_bracelet"
+name = "Oak Bracelet"
+kind = "armor"
+description = "As hard as the head of whoever made it."
+slot = "accessory"
+class = "any"
+defense = 3
+
+# Grumbolt gives it once all seven shells are home.
+[[item]]
+id = "grumbolt_charm"
+name = "Grumbolt's Charm"
+kind = "armor"
+description = "He doesn't know why he gave it to you. He knows he owed it to you."
+slot = "accessory"
+class = "any"
+bonus = { con = 3 }

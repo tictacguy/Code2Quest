@@ -4,7 +4,7 @@
 # one keeps its number, so a save already past it is not moved again. New games start on the
 # current layout and never move.
 
-layout = 6
+layout = 7
 
 # Layout 2: Saltmere is no longer a village but the family's island (22x14 before). Whoever was
 # still on the old one wakes in front of the lighthouse door, where the day's visits begin.
@@ -51,6 +51,7 @@ layout = 5
 map = "thornwick"
 from = [0, 0, 59, 43]
 to = [44, 29]
+layout = 6
 
 # Layout 6, in the same release as Thornwick's move above: Reedholm is laid out anew on the same
 # 64x52 grid. Whoever was in the old town wakes in the square, beside the Lake King's statue.
@@ -58,11 +59,13 @@ to = [44, 29]
 map = "reedholm"
 from = [9, 0, 63, 51]
 to = [33, 19]
+layout = 6
 
 [[move]]
 map = "reedholm"
 from = [0, 0, 8, 35]
 to = [33, 19]
+layout = 6
 
 # The old shore path where the party arrives (x 0-8, y 36-51) reaches further than the cells
 # before the princess's trigger do now: whoever was there goes back to where they arrive from the
@@ -71,3 +74,28 @@ to = [33, 19]
 map = "reedholm"
 from = [0, 36, 8, 51]
 to = [1, 44]
+layout = 6
+
+# Layout 7: the boathouse is laid out like its front outside, and its nets stand where there was
+# floor. Whoever was there wakes just inside the doors.
+[[move]]
+map = "boathouse"
+from = [1, 4, 1, 4]
+to = [5, 8]
+
+# Layout 7: the first chapter has the sea over the roads east and north, so whoever had already
+# left the island begins it from its beginning, once, on the beach where the boat lands. Their
+# last inn goes there with them, or a defeat or a homing thread would leave them beyond the
+# water; the clock stands still at the hour of the landing, as the chapter wants it. All they
+# have and have done is kept, and `scene` tells them so once. A layout after this one starts nobody again.
+# On a map that no longer exists, only the flag `ashore` tells who had left the island.
+[restart]
+layout = 7
+stay = ["saltmere", "boathouse", "lighthouse", "lighthouse_attic", "lighthouse_gran",
+        "lighthouse_parents", "lighthouse_upstairs"]
+ashore = "woke_in_vale"
+to = ["coast", 15, 33]
+inn = ["coast", 15, 33]
+hour = 10
+set = ["clock_still"]
+scene = "chapter_restart"

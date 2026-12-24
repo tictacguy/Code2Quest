@@ -1,13 +1,92 @@
 //! People in town: whoever may wander takes short walks near home at an easy pace and rests
 //! between them; whoever is kept to one spot stays at their work, glancing around now and
-//! then. All of it comes from the random stream, so the same stream gives the same day.
+//! then. All of it comes from the random stream, so the same stream gives the same day. On a
+//! square of the test's own.
 
-use code2quest::app::{App, Ctx, demo};
+use code2quest::app::{App, Ctx, Settings, demo};
+use code2quest::assets::Assets;
+use code2quest::content::Content;
 use code2quest::field::{Field, NPC_STEP_FRAMES};
+use code2quest::input::Keymap;
+use code2quest::render::Art;
 use code2quest::rng::Rng;
 
+/// A square with two people: one who may wander and one kept to a spot. In Thornwick only the
+/// old villagers walked about, and they are parked.
+const SQUARE: &str = r##"
+id = "test_square"
+name = "Test Square"
+kind = "town"
+region = "Test"
+grid = '''
+............
+............
+............
+............
+............
+............
+............
+'''
+
+[legend]
+"." = "grass"
+
+[[npcs]]
+npc = "test_stroller"
+at = [3, 3]
+wander = 3
+
+[[npcs]]
+npc = "test_worker"
+at = [9, 3]
+facing = "down"
+"##;
+
+const PEOPLE: &str = r##"
+[[npc]]
+id = "test_stroller"
+name = "Stroller"
+sprite = "villager_f"
+species = "Human"
+age = 30
+occupation = "Test"
+talk = [{ when = ["flag:never"], node = "a" }]
+
+[npc.nodes.a]
+say = [["Hello."]]
+
+[[npc]]
+id = "test_worker"
+name = "Worker"
+sprite = "brannock"
+species = "Human"
+age = 40
+occupation = "Test"
+talk = [{ when = ["flag:never"], node = "a" }]
+
+[npc.nodes.a]
+say = [["Hello."]]
+"##;
+
 fn village() -> App {
-    demo::village(Ctx::boot(None).expect("content loads"))
+    let files = Assets::embedded()
+        .under("", "")
+        .map(|(p, t)| (p.to_string(), t.to_string()))
+        .chain([
+            ("data/maps/test_square.toml".to_string(), SQUARE.to_string()),
+            ("data/npcs/test_walk.toml".to_string(), PEOPLE.to_string()),
+        ])
+        .collect::<Vec<(String, String)>>();
+    let a = Assets::from_files(files);
+    let art = Art::load(&a).expect("art loads");
+    let content = match Content::load(&a, &art) {
+        Ok(c) => c,
+        Err(errors) => panic!("{}", errors.join("\n")),
+    };
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let mut app = demo::village(Ctx::new(art, content, Settings::default(), keys));
+    app.warp("test_square", 6, 6);
+    app
 }
 
 /// Every NPC's place and facing, frame by frame, for `frames` frames with `player` standing
