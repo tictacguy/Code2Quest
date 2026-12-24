@@ -325,6 +325,81 @@ fn a_save_on_the_old_thornwick_wakes_in_the_square() {
 }
 
 #[test]
+fn a_save_on_the_old_reedholm_wakes_in_the_square() {
+    // Layout 6 laid Reedholm out anew on its 64x52 grid. Anywhere on the old town but the
+    // shore path, its last inn too, goes to the square beside the Lake King's statue; a save on
+    // the new town stays.
+    let c = content(&[]).unwrap();
+    assert_eq!(c.layout.layout, 6);
+    assert!(walkable(&c, "reedholm", 33, 19));
+    for (x, y) in [(0, 0), (31, 25), (63, 51), (9, 40), (8, 35)] {
+        let mut g = game(&c);
+        g.layout = 5;
+        g.map = "reedholm".into();
+        (g.x, g.y) = (x, y);
+        g.last_inn = ("reedholm".into(), x, y);
+        assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
+        assert_eq!(
+            (g.map.as_str(), g.x, g.y, g.layout),
+            ("reedholm", 33, 19, 6)
+        );
+        assert_eq!(g.last_inn, ("reedholm".to_string(), 33, 19));
+    }
+
+    let mut g = game(&c);
+    g.layout = 6;
+    g.map = "reedholm".into();
+    (g.x, g.y) = (26, 22);
+    g.last_inn = ("reedholm".into(), 26, 22);
+    assert!(walkable(&c, "reedholm", 26, 22));
+    assert!(settle(&mut g, &c).is_empty(), "the new town is not moved");
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("reedholm", 26, 22, 6)
+    );
+}
+
+#[test]
+fn a_save_on_the_old_shore_path_of_reedholm_wakes_where_the_party_arrives() {
+    // The old shore path (x 0-8, y 36-51) reaches further than the cells before the princess's
+    // trigger on the new town: a party there, its last inn too, goes back to where it arrives
+    // from the Vale. If it had not met her yet, her scene still waits on the way in; if it
+    // had, it does not start again.
+    let c = content(&[]).unwrap();
+    assert_eq!(c.layout.layout, 6);
+    assert!(walkable(&c, "reedholm", 1, 44));
+    let meets = c.maps["reedholm"]
+        .def
+        .triggers
+        .iter()
+        .find(|t| t.id == "ysmay_meets")
+        .unwrap();
+    assert!(meets.when.iter().any(|w| w == "!flag:met_ysmay"));
+    let armed = |g: &GameState| {
+        g.check_all(&meets.when, &c) && !g.flags.contains("trigger:reedholm:ysmay_meets")
+    };
+    for ((x, y), met) in [((3, 44), false), ((0, 39), false), ((3, 44), true)] {
+        let mut g = game(&c);
+        g.layout = 5;
+        g.map = "reedholm".into();
+        (g.x, g.y) = (x, y);
+        g.last_inn = ("reedholm".into(), x, y);
+        if met {
+            g.flags.insert("met_ysmay".into());
+        }
+        assert_eq!(g.flags.contains("met_ysmay"), met);
+        assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
+        assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("reedholm", 1, 44, 6));
+        assert_eq!(g.last_inn, ("reedholm".to_string(), 1, 44));
+        assert_eq!(
+            armed(&g),
+            !met,
+            "{x},{y}: her scene waits only if she was not met"
+        );
+    }
+}
+
+#[test]
 fn a_save_in_the_old_warren_wakes_on_its_first_floor() {
     // Layout 5 split the Goblin Warren in two floors: the king's hall is now its own map
     // below. A party in the old hall wakes by the stairs down to it, anyone else in the old
