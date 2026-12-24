@@ -382,8 +382,10 @@ impl Session {
 /// What a mode wants after handling a key or a tick.
 /// Set once the start's `first_battle` scene has played (or a game has no need of it).
 pub const FIRST_BATTLE_SEEN: &str = "first_battle_seen";
-/// Set once the start's `first_defeat` scene has played.
+/// Set once the start's `first_defeat` scene has begun.
 pub const FIRST_DEFEAT_SEEN: &str = "first_defeat_seen";
+/// Only in a game saved before the end of that scene: loading it plays the scene.
+pub const FIRST_DEFEAT_DUE: &str = "first_defeat_due";
 
 /// A battle decided on and waiting for a scene in front of it to close.
 pub struct Pending {
@@ -688,12 +690,18 @@ pub fn title_credits() -> Vec<String> {
     ]
 }
 
-/// After waking from the first defeat: the start's `first_defeat` scene, once.
+/// After waking from the first defeat: the start's `first_defeat` scene, once. A game left
+/// before its end, or during the words on waking, plays it when loaded.
 fn first_defeat(app: &mut App) -> Option<talk::Talk> {
     let scene = app.ctx.content.start.first_defeat.clone();
-    let s = app.session.as_mut()?;
-    (!scene.is_empty() && s.g.flags.insert(FIRST_DEFEAT_SEEN.to_string()))
-        .then(|| talk::Talk::scene(app, &scene))
+    let g = &mut app.session.as_mut()?.g;
+    let due = g.flags.remove(FIRST_DEFEAT_DUE);
+    if scene.is_empty() || !(g.flags.insert(FIRST_DEFEAT_SEEN.to_string()) || due) {
+        return None;
+    }
+    let mut before = g.clone();
+    before.flags.insert(FIRST_DEFEAT_DUE.to_string());
+    Some(talk::Talk::scene_from(app, &scene, before))
 }
 
 fn credits() -> Vec<String> {
@@ -1006,9 +1014,8 @@ impl App {
         }
         let reset = std::mem::take(&mut self.reset);
         if reset {
-            // A scene cut short leaves nobody on stage and the game as it is now to save.
+            // A scene cut short leaves nobody on stage.
             if let Some(s) = self.session.as_mut() {
-                s.scene_save = None;
                 s.field.staged.clear();
             }
             self.stack.retain(|m| matches!(m, Mode::Explore));
@@ -1316,7 +1323,17 @@ impl App {
             t.open_at_once(self);
             t.open_with_prelude(self);
             self.queue.push(Mode::Talk(Box::new(t)));
+        } else if self.first_defeat_due()
+            && let Some(mut t) = first_defeat(self)
+        {
+            t.open_at_once(self);
+            self.queue.push(Mode::Talk(Box::new(t)));
         }
+    }
+
+    fn first_defeat_due(&self) -> bool {
+        let s = self.session.as_ref();
+        s.is_some_and(|s| s.g.flags.contains(FIRST_DEFEAT_DUE))
     }
 
     /// Back to the title screen (the session is dropped).

@@ -1631,6 +1631,17 @@ impl Content {
                     err(format!("start: {field}: unknown scene {scene}"));
                 }
             }
+            // The battle waits for this very scene to close.
+            if let Some(sc) = self.scenes.get(&self.start.first_battle) {
+                for (node, a) in node_actions(&sc.nodes) {
+                    if matches!(script::parse_action(a), Ok(script::Action::Scene(_))) {
+                        err(format!(
+                            "start: first_battle: scene {}: node {node}: {a} would lose the battle",
+                            sc.id
+                        ));
+                    }
+                }
+            }
         }
         for i in &self.start.items {
             if !self.items.contains_key(i) {
