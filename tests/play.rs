@@ -696,6 +696,9 @@ fn landed(dir: &TempDir) -> App {
 fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     let dir = TempDir::new("chapter");
     let mut app = landed(&dir);
+    let shell = signs_for(&app, "shell_pick_1");
+    use_at(&mut app, *shell.first().expect("a shell on the Coast"));
+    assert!(has(&app, "shell_1") && flag(&app, "shell_1_taken"));
     go_out(&mut app, Dir::Up, "vale");
 
     // Day 1. Nilo gives his whistle, Skrimpa the pouch, Aldren the job; then the promise.
@@ -756,7 +759,8 @@ fn the_first_chapter_plays_from_the_landing_to_the_drownway() {
     // His shell on the Coast, and Grumbolt knows which cave drips.
     go_out(&mut app, Dir::Down, "vale");
     enter(&mut app, "coast");
-    set_off(&mut app, "shell_small_found");
+    let glint = signs_for(&app, "shell_small_found");
+    use_at(&mut app, *glint.first().expect("a new glint on the Coast"));
     assert!(has(&app, "shell_nilo") && !has(&app, "shell_small"));
     assert!(flag(&app, "heard_cave"));
     go_out(&mut app, Dir::Up, "vale");
