@@ -330,7 +330,14 @@ fn the_emblem_and_the_name_are_in_the_middle_of_the_board() {
         };
         assert!(places.len() >= 6, "the real places");
         for (id, name) in &places {
-            for name in [name.as_str(), "Eb", "The Long Way Round the Drowned Moor"] {
+            let names = [
+                name.as_str(),
+                "Eb",
+                "Seashell Cave",
+                "Grotta delle Conchiglie",
+                "The Long Way Round the Drowned Moor",
+            ];
+            for name in names {
                 let place = app.ctx.content.places.get_mut(id).unwrap();
                 place.name = name.into();
                 // The castle's cloth hangs from higher up than the boards.
@@ -364,6 +371,16 @@ fn the_emblem_and_the_name_are_in_the_middle_of_the_board() {
                 let (emblem, text) = (twice_the_middle(emblem), twice_the_middle(text));
                 assert!((emblem - middle).abs() <= 2, "{which}: emblem {emblem}/2");
                 assert!((text - middle).abs() <= 2, "{which}: name {text}/2");
+                // Both well inside the board, clear of its frame.
+                let row = |x: &i32| at(*x, 36) != ground;
+                let edges = (0..400).filter(row);
+                let (from, to) = (edges.clone().min().unwrap(), edges.max().unwrap());
+                let xs = drawn.iter().map(|p| p.0);
+                let (first, last) = (xs.clone().min().unwrap(), xs.max().unwrap());
+                assert!(
+                    first - from >= 8 && to - last >= 8,
+                    "{which}: off the board"
+                );
                 let across = twice_the_middle(drawn.iter().map(|p| p.0));
                 assert!((across - 400).abs() <= 2, "{which}: across {across}/2");
             }
