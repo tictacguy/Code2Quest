@@ -215,6 +215,15 @@ impl Talk {
         t
     }
 
+    /// One line said by someone, such as a shopkeeper as the party leaves.
+    pub fn said_by(app: &App, who: &str, line: String) -> Talk {
+        let mut t = Talk::empty(Src::Plain);
+        let speaker = t.speaker(app, Some(who));
+        t.beats.push_back(Beat::Line(speaker, line));
+        t.next_line();
+        t
+    }
+
     /// Talk to an NPC: the first entry whose conditions hold.
     pub fn npc(app: &mut App, npc: &str) -> Option<Talk> {
         let content = &app.ctx.content;

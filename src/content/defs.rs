@@ -1593,6 +1593,11 @@ pub struct ShopDef {
     /// The share taken off what the party buys at dusk and at night (0.3: 70%). Selling is
     /// not touched.
     pub night_discount: f64,
+    /// The keeper's own words after a purchase, when the party can't pay, and as the party
+    /// leaves. Empty: the usual messages, and nothing on leaving.
+    pub on_buy: String,
+    pub on_poor: String,
+    pub on_leave: String,
 }
 
 impl ShopDef {
@@ -1617,6 +1622,12 @@ struct ShopFile {
     greeting: String,
     #[serde(default)]
     night_discount: f64,
+    #[serde(default)]
+    on_buy: String,
+    #[serde(default)]
+    on_poor: String,
+    #[serde(default)]
+    on_leave: String,
 }
 
 #[derive(Deserialize)]
@@ -1656,6 +1667,9 @@ impl From<ShopFile> for ShopDef {
             when,
             night_discount: f.night_discount,
             greeting: f.greeting,
+            on_buy: f.on_buy,
+            on_poor: f.on_poor,
+            on_leave: f.on_leave,
         }
     }
 }

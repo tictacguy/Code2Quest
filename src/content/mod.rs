@@ -1169,6 +1169,12 @@ impl Content {
                     err(format!("shop {}: {i} is listed twice", s.id));
                 }
             }
+            if !s.on_leave.is_empty() && !self.npcs.contains_key(&s.keeper) {
+                err(format!(
+                    "shop {}: on_leave is said by its keeper, and {} is no npc",
+                    s.id, s.keeper
+                ));
+            }
             if !(0.0..=0.9).contains(&s.night_discount) {
                 err(format!(
                     "shop {}: night_discount must be from 0 to 0.9",
