@@ -179,10 +179,17 @@ pub fn consolidate(content: &Content, npc: &str, memories: &[(u64, String)]) -> 
 }
 
 /// Task D: a short tale of an important deed for the chronicle.
-pub fn narrate(g: &GameState, deed: &str, place: &str) -> Prompt {
+pub fn narrate(g: &GameState, content: &Content, deed: &str, place: &str) -> Prompt {
+    let companions: Vec<String> = g
+        .active_members()
+        .iter()
+        .skip(1)
+        .filter(|c| content.companions.get(&c.id).is_none_or(|d| !d.untold))
+        .map(|c| c.name.clone())
+        .collect();
     let data = json!({
         "hero": g.hero().name,
-        "companions": g.active_members().iter().skip(1).map(|c| c.name.clone()).collect::<Vec<_>>(),
+        "companions": companions,
         "deed": deed,
         "place": place,
         "season": g.time.season(),

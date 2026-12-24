@@ -1480,7 +1480,8 @@ pub struct CompanionDef {
     pub dislikes: Vec<String>,
     #[serde(default)]
     pub quest: Option<String>,
-    /// Nobody makes a memory, a rumour or a remark of their joining.
+    /// Nobody makes a memory, a rumour or a remark of their joining, and the model's tales
+    /// leave them out.
     #[serde(default)]
     pub untold: bool,
 }

@@ -3,12 +3,14 @@
 //! round, nobody shows a feeling about it, and the model never hears of it. Without the
 //! field people remember and talk as ever.
 
-use code2quest::app::{App, Ctx, Settings, demo};
+use code2quest::ai::tasks;
+use code2quest::app::{App, Ctx, Settings, demo, summary_source};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::game::time::MINUTES_PER_DAY;
 use code2quest::input::Keymap;
 use code2quest::render::Art;
+use code2quest::world::WorldState;
 
 const FRIEND: &str = "Zuzzurla";
 const TASK: &str = "The Lost Zufolo";
@@ -65,8 +67,14 @@ objectives = [{{ id = "a", text = "Find it", done = "flag:zz_found" }}]
     };
     let keys = Keymap::parse(Keymap::default_text()).unwrap();
     let mut app = demo::village(Ctx::new(art, content, settings, keys));
-    let present = &app.session.as_ref().unwrap().field.npcs;
-    assert!(!present.is_empty(), "somebody is there to see it");
+    let s = app.session.as_mut().unwrap();
+    assert!(!s.field.npcs.is_empty(), "somebody is there to see it");
+    // The demo party has every companion: here the hero sets out alone, and nobody
+    // remembers the others joining.
+    s.g.party.truncate(1);
+    s.g.active.truncate(1);
+    s.g.pending.clear();
+    s.g.world = WorldState::new(1, &app.ctx.content);
     app.tick();
     app
 }
@@ -118,11 +126,29 @@ fn giver(app: &App) -> String {
     app.ctx.content.npcs[GIVER].name.clone()
 }
 
-/// What the model would be told when `GIVER` makes small talk.
-fn small_talk(app: &App) -> String {
+/// Everything the model may be told of what goes on: small talk with `GIVER`, two other
+/// companions at the inn, the tale of a deed, and what each person's summary is made from.
+fn prompts(app: &App) -> [String; 4] {
+    let content = &app.ctx.content;
     let g = &app.session.as_ref().unwrap().g;
-    let p = code2quest::ai::tasks::npc_line(g, &app.ctx.content, GIVER, "Thornwick", &[]);
-    format!("{:?}", p.expect("the giver is someone"))
+    let summaries: Vec<_> = g
+        .world
+        .npcs
+        .iter()
+        .filter_map(|(id, st)| tasks::consolidate(content, id, &summary_source(st)))
+        .collect();
+    [
+        format!(
+            "{:?}",
+            tasks::npc_line(g, content, GIVER, "Thornwick", &[]).expect("the giver is someone")
+        ),
+        format!(
+            "{:?}",
+            tasks::banter(g, content, "oswin", "maelis").expect("both are companions")
+        ),
+        format!("{:?}", tasks::narrate(g, content, "a deed", "Thornwick")),
+        format!("{summaries:?}"),
+    ]
 }
 
 #[test]
@@ -157,11 +183,16 @@ fn without_the_field_people_remember_and_talk_as_ever() {
 }
 
 #[test]
-fn the_model_never_hears_of_an_untold_quest_under_way() {
-    for (untold, heard) in [("untold = true", false), ("", true)] {
+fn the_model_never_hears_of_what_is_untold() {
+    let named = |app: &App| prompts(app).map(|p| p.contains(FRIEND) || p.contains(TASK));
+    for (untold, told) in [("untold = true", false), ("", true)] {
         let mut app = village(untold);
+        // Under way, the quest is the goal people hear of; the friend is in the party.
         app.session.as_mut().unwrap().g.time.advance(60);
         act(&mut app, "quest:start:zz_task");
-        assert_eq!(small_talk(&app).contains(TASK), heard, "{untold:?}");
+        assert_eq!(named(&app)[0], told, "small talk, {untold:?}");
+        act(&mut app, "recruit:zz_friend");
+        act(&mut app, "quest:done:zz_task");
+        assert_eq!(named(&app), [told; 4], "all over, {untold:?}");
     }
 }

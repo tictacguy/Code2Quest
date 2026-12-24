@@ -1206,7 +1206,7 @@ impl App {
                 continue;
             }
             let place = self.ctx.content.map(&c.map).def.name.clone();
-            let p = crate::ai::tasks::narrate(&s.g, &c.text, &place);
+            let p = crate::ai::tasks::narrate(&s.g, &self.ctx.content, &c.text, &place);
             self.ai.ask(
                 self.ctx.store.as_ref(),
                 "tale",
