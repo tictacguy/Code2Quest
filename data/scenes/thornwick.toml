@@ -3,7 +3,7 @@
 # Phases: day 1 !flag:night_passed; day 2 flag:night_passed, !flag:keeper_down; day 3 flag:keeper_down.
 # A visit to an object sets seen_<scene>_N at its end; the last text repeats.
 
-# --- The coast (8.7) ---------------------------------------------------------------------------
+# --- The coast ---------------------------------------------------------------------------------
 
 # The boat: the first text only on day 1.
 [[scene]]
@@ -170,7 +170,7 @@ speaker = "hero"
 say = [["Another one. No two are alike."]]
 do = ["give:shell_7:1", "set:shell_7_taken"]
 
-# Using a shell (E2): the sea on day 1, from the night on the voice of whoever it was (8.12).
+# Using a shell: the sea on day 1, from the night on the voice of whoever it was.
 [[scene]]
 id = "listen_shell_1"
 talk = [
@@ -342,7 +342,7 @@ start = "a"
 speaker = "hero"
 say = [["Gran used to say nobody survives out there."]]
 
-# --- The mill wolves (8.8) ---------------------------------------------------------------------
+# --- The mill wolves ---------------------------------------------------------------------------
 
 # Near the old mill, even before Aldren asks. The trigger repeats while !flag:wolves_done.
 [[scene]]
@@ -368,7 +368,7 @@ go = "dusk"
 [scene.nodes.dusk]
 do = ["wait:dusk"]
 
-# --- The night (8.9) ---------------------------------------------------------------------------
+# --- The night ---------------------------------------------------------------------------------
 
 # From Burpina's "Go to sleep". The same frame as the night on the island.
 [[scene]]
@@ -401,7 +401,7 @@ go = "e"
 speaker = "hero"
 say = [["Burpina's swearing in the kitchen. She's alive."]]
 
-# --- The whistle (8.10) ------------------------------------------------------------------------
+# --- The whistle -------------------------------------------------------------------------------
 
 # Once, leaving Ommelda's house on day 2 with asked_home and without Mira.
 [[scene]]
@@ -553,7 +553,7 @@ go = "mira_end"
 speaker = "mira"
 say = [["I'm not coming because I believe you. I'm coming because I cut that bread in three."]]
 
-# --- Nilo's shell (8.11) ------------------------------------------------------------------------
+# --- Nilo's shell -------------------------------------------------------------------------------
 
 # A new glint on the coast on day 2. Picked up with Mira along, it all plays at once.
 [[scene]]
@@ -613,7 +613,7 @@ go = "s_heard"
 when = ["item:shell_nilo"]
 do = ["set:heard_cave"]
 
-# Using the small shell (E2). With Mira along the voice goes on to the cave and the hero's line is left out.
+# Using the small shell. With Mira along the voice goes on to the cave and the hero's line is left out.
 [[scene]]
 id = "listen_small"
 talk = [
@@ -690,7 +690,7 @@ go = "w_heard"
 when = ["item:shell_nilo"]
 do = ["set:heard_cave"]
 
-# Using Nilo's shell (E2).
+# Using Nilo's shell.
 [[scene]]
 id = "listen_nilo"
 talk = [
@@ -741,7 +741,7 @@ say = [["\"...it's dark, in here. It drips everywhere. And there's someone chewi
 speaker = ""
 say = [["\"...and then tomorrow he'll tell me about the wolves, because he promised, and promises are a rule...\""]]
 
-# --- The other seven shells (8.12) -------------------------------------------------------------
+# --- The other seven shells --------------------------------------------------------------------
 
 # Once, in town on day 2 with heard_cave and Mira along, if any shell was sold.
 [[scene]]
@@ -776,7 +776,7 @@ when = ["any2:flag:shell_1_sold|flag:shell_2_sold|flag:shell_3_sold|flag:shell_4
 speaker = "hero"
 say = [["Fifteen coins apiece."]]
 
-# The table in the empty house (11.4); from day 2 the seventh shell can be left there.
+# The table in the empty house; from day 2 the seventh shell can be left there.
 [[scene]]
 id = "empty_house_table"
 start = "a"
@@ -794,7 +794,7 @@ speaker = ""
 say = [["I set it on the table, in front of the plate. Now there's someone here."]]
 do = ["take:shell_7:1", "set:shell_7_home"]
 
-# --- The descent (8.13) ------------------------------------------------------------------------
+# --- The descent -------------------------------------------------------------------------------
 
 # Once, the first time past the niche: the trigger spans the passage. Just two lines, no frame.
 [[scene]]
@@ -810,7 +810,7 @@ go = "b"
 speaker = "mira"
 say = [["The fourth one's out of place.", "...How did I know that?"]]
 
-# --- The Keeper's hall (8.14) ------------------------------------------------------------------
+# --- The Keeper's hall -------------------------------------------------------------------------
 
 # Once, coming in.
 [[scene]]
@@ -1180,7 +1180,7 @@ go = "after_mira"
 speaker = "mira"
 say = [["Mira. What kind of fucking question is that? Come on, let's go and see Nilo."]]
 
-# --- Back to Nilo (8.16) -----------------------------------------------------------------------
+# --- Back to Nilo ------------------------------------------------------------------------------
 
 # Day 3, leaving before seeing Nilo: on the Drownway bridge, one step back west.
 [[scene]]
@@ -1223,7 +1223,7 @@ speaker = "mira"
 say = [["Where are you going? I want to see Nilo."]]
 do = ["warp:thornwick:45:57"]
 
-# --- The Drownway (8.17) -----------------------------------------------------------------------
+# --- The Drownway ------------------------------------------------------------------------------
 
 # While the sea is high: on the last dry cells of the road, and at the north bridge.
 [[scene]]
@@ -1282,7 +1282,7 @@ speaker = ""
 say = [["From far off, tiny, a crooked, tuneless whistle.", "Mira doesn't turn round. She only slows down."]]
 do = ["set:thornwick_done", "clear:clock_still"]
 
-# --- Places in Thornwick whose text changes (11) ------------------------------------------------
+# --- Places in Thornwick whose text changes -----------------------------------------------------
 
 # The statue in the square.
 [[scene]]
@@ -1322,7 +1322,7 @@ say = [["The water's gone. A noise rises from the bottom, as if someone were che
 speaker = ""
 say = [["The water's back. No strange noises."]]
 
-# The narrow house at the top of town, the first time in (11.4): a trigger inside the door.
+# The narrow house at the top of town, the first time in: a trigger inside the door.
 [[scene]]
 id = "empty_house_door"
 start = "a"
@@ -1332,7 +1332,7 @@ speaker = ""
 say = [["It isn't locked."]]
 do = ["set:empty_house_seen"]
 
-# The house of the card game (11.5).
+# The house of the card game.
 [[scene]]
 id = "cards_table"
 talk = [
@@ -1349,7 +1349,7 @@ do = ["set:seen_cards_table_1"]
 speaker = ""
 say = [["I took a peek. The one sitting on the right was about to win."]]
 
-# The school (11.6): one text on day 2, the other on every other day.
+# The school: one text on day 2, the other on every other day.
 
 [[scene]]
 id = "school_desks"
@@ -1396,7 +1396,7 @@ say = [["The class register. The lines for the names are blank, except one."]]
 speaker = ""
 say = [["The class register. The lines for the names are all blank."]]
 
-# Ommelda, Mira and Nilo's house (11.9): days 1 and the evening, day 2, day 3. The room changes to the eye too (patches).
+# Ommelda, Mira and Nilo's house: days 1 and the evening, day 2, day 3. The room changes to the eye too (patches).
 
 [[scene]]
 id = "cottage_table"
@@ -1498,7 +1498,7 @@ go = "wardrobe_mira"
 speaker = "mira"
 say = [["At least there's room now."]]
 
-# Twinda and Twondo's house (11.10): the cradle full of firewood.
+# Twinda and Twondo's house: the cradle full of firewood.
 [[scene]]
 id = "twinda_cradle"
 start = "a"
@@ -1512,7 +1512,7 @@ go = "b"
 speaker = "twondo"
 say = [["Comfy, isn't it? It was already in the house. I think."]]
 
-# Grumbolt's house (11.11).
+# Grumbolt's house.
 [[scene]]
 id = "grumbolt_table"
 start = "a"
@@ -1526,7 +1526,7 @@ go = "b"
 speaker = "grumbolt"
 say = [["I always get two out. Age, I suppose."]]
 
-# --- Nilo's empty spot (10.2) --------------------------------------------------------------------
+# --- Nilo's empty spot ---------------------------------------------------------------------------
 
 # Day 2, examining where Nilo stood.
 [[scene]]
@@ -1538,7 +1538,7 @@ speaker = "hero"
 say = [["He was here yesterday. The marks of his games are still in the dirt.", "...No. They aren't."]]
 do = ["quest:start:where_is_nilo"]
 
-# --- First battle and first defeat (7.2, 7.5): data/start.toml --------------------------------------
+# --- First battle and first defeat: data/start.toml -------------------------------------------------
 
 [[scene]]
 id = "first_battle"
@@ -1556,7 +1556,7 @@ start = "a"
 speaker = "hero"
 say = [["What... happened? I remember the blow. Then nothing."]]
 
-# --- The tavern's barrels (6.6) -----------------------------------------------------------------
+# --- The tavern's barrels -----------------------------------------------------------------------
 
 # Whichever breaks first has the first words.
 [[scene]]

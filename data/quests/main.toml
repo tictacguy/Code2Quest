@@ -1,4 +1,5 @@
-# Main story quests of Chapter 1.
+# Main story quests. The older ones come first; their givers are parked, so they are not offered
+# for now. Chapter 1 is "The Mill Wolves" and "Where's Nilo?", below.
 
 [[quest]]
 id = "sunken_archive"
@@ -52,7 +53,7 @@ objectives = [
 ]
 
 # It must not start on waking: the "New quest" line would give Nilo away. It starts whenever the
-# hero asks after Nilo or a child on day 2, or looks at his empty spot, and closes with Nilo (8.16).
+# hero asks after Nilo or a child on day 2, or looks at his empty spot, and closes with Nilo.
 [[quest]]
 id = "where_is_nilo"
 title = "Where's Nilo?"
