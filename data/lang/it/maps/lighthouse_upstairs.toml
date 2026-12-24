@@ -4,4 +4,5 @@ name = "Il Faro, la tua stanza"
 region = "Isola di Saltmere"
 
 [[signs]]
-text = ["Il tuo letto, rifatto male come sempre. È ancora giorno."]
+
+[[signs]]

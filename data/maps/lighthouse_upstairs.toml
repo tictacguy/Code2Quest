@@ -52,15 +52,18 @@ at = [5, 2]
 to = "lighthouse_parents"
 pos = [6, 3]
 
+# Your bed, both cells: what it says by day, the night by its scene, the morning after.
 [[signs]]
 at = [3, 5]
-text = ["Your bed, made as badly as ever. It's still day."]
 scene = "sleep"
-when = ["flag:bedtime", "!flag:massacre"]
 
-# Your own sea chest, by your bed: the coins you have been saving.
+[[signs]]
+at = [3, 4]
+scene = "sleep"
+
+# Your own sea chest, by your bed: a herb put by.
 [[chests]]
 id = "lighthouse_sea_chest"
 at = [2, 5]
-gold = 20
+item = "herb"
 hidden = true

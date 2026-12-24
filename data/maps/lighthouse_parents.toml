@@ -67,3 +67,23 @@ when = ["flag:bedtime", "!flag:massacre"]
 at = [4, 3]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
+
+[[signs]]
+at = [3, 2]
+scene = "parents_bed"
+
+[[signs]]
+at = [3, 3]
+scene = "parents_bed"
+
+[[signs]]
+at = [4, 2]
+scene = "parents_bed"
+
+[[signs]]
+at = [4, 3]
+scene = "parents_bed"
+
+[[signs]]
+at = [7, 4]
+scene = "parents_chest"

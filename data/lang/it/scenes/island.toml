@@ -1,0 +1,180 @@
+# Italiano, sopra data/scenes/island.toml. Solo id e testi: il resto viene dal file inglese.
+
+[[scene]]
+id = "table"
+
+[scene.nodes.broken]
+say = [["Il tavolo si è spaccato cadendo."]]
+
+[scene.nodes.again]
+say = [["Nessuno la usa, ma la nonna la lava lo stesso, tutte le sere."]]
+
+[scene.nodes.first]
+say = [["Cinque tazze. Noi siamo in quattro: la quinta è quella del nonno."]]
+
+[[scene]]
+id = "crockery"
+
+[scene.nodes.a]
+say = [["Le tazze sono tutte rotte."]]
+
+[[scene]]
+id = "hearth"
+
+[scene.nodes.out]
+say = [["Il fuoco è spento. Non era mai successo."]]
+
+[scene.nodes.for_whom]
+say = [["Il fuoco è spento. Potrei riaccenderlo, ma per chi?"]]
+
+[scene.nodes.fire]
+say = [["Il fuoco non si spegne mai. È la prima cosa che mi hanno insegnato."]]
+
+[[scene]]
+id = "plant"
+
+[scene.nodes.morning]
+say = [["Qualcuno dovrebbe annaffiarla."]]
+
+[scene.nodes.day]
+say = [["La pianta della mamma. Le parla. Dice che risponde più di papà."]]
+
+[[scene]]
+id = "gran_bed"
+
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
+
+[scene.nodes.morning]
+say = [["Le coperte sono per terra. Si è alzata di corsa."]]
+
+[scene.nodes.evening]
+say = [["La nonna dorme già. O fa finta, per dare il buon esempio."]]
+
+[scene.nodes.day]
+say = [["Il letto della nonna. Rifatto così bene che mette soggezione."]]
+
+[[scene]]
+id = "gran_chest"
+
+[scene.nodes.morning]
+say = [["Gli scialli della nonna."]]
+
+[scene.nodes.day]
+say = [["Scialli. E sotto gli scialli, altri scialli."]]
+
+[[scene]]
+id = "parents_bed"
+
+[scene.nodes.empty]
+say = [["Un letto vuoto."]]
+
+[scene.nodes.morning]
+say = [["Il cuscino della mamma è finito sul pavimento."]]
+
+[scene.nodes.evening]
+say = [["Papà russa. La mamma si è messa il cuscino sulla testa."]]
+
+[scene.nodes.day]
+say = [["I letti di mamma e papà. Quello di papà scricchiola anche quando è vuoto."]]
+
+[[scene]]
+id = "parents_chest"
+
+[scene.nodes.morning]
+say = [["Lo stivale destro di papà."]]
+
+[scene.nodes.day]
+say = [["Uno stivale destro, tutto solo."]]
+
+[[scene]]
+id = "well"
+
+[scene.nodes.morning]
+say = [["Da piccolo ci gridavo dentro il mio nome. Adesso non ne ho voglia."]]
+
+[scene.nodes.again]
+say = [["Mi rispondeva sempre in ritardo."]]
+
+[scene.nodes.first]
+say = [["Dal fondo sale aria fredda. Da piccolo ci gridavo dentro il mio nome."]]
+
+[[scene]]
+id = "washing"
+
+[scene.nodes.morning]
+say = [["Le camicie sono rimaste stese. Quattro, in fila."]]
+
+[scene.nodes.day]
+say = [["Camicie stese al vento salato. Non saranno mai asciutte del tutto."]]
+
+[[scene]]
+id = "garden"
+
+[scene.nodes.morning]
+say = [["Oggi dovevo dare una mano alla nonna, qui."]]
+
+[scene.nodes.day]
+say = [["L'orto della nonna. Rape, cipolle e una fila di qualcosa che nemmeno lei si ricorda di aver piantato."]]
+
+[[scene]]
+id = "bench"
+
+[scene.nodes.morning]
+say = [["Il mare è uguale a ieri."]]
+
+[scene.nodes.day]
+say = [["Da qui si vede il mare da tutte le parti. È uguale da tutte le parti."]]
+
+[[scene]]
+id = "jetty_gap"
+
+[scene.nodes.morning]
+say = [["Papà diceva che un giorno l'avrebbe aggiustato."]]
+
+[scene.nodes.day]
+say = [["Qui manca un pezzo di pontile. Di là c'è soltanto un altro pezzo di pontile."]]
+
+[[scene]]
+id = "crab_boot"
+
+[scene.nodes.morning]
+say = [["Il granchio con lo stivale di papà."]]
+
+[scene.nodes.day]
+say = [["Un granchio che abita in uno stivale. Uno stivale sinistro."]]
+
+[[scene]]
+id = "crab_sideways"
+
+[scene.nodes.morning]
+say = [["Un granchio."]]
+
+[scene.nodes.day]
+say = [["Un granchio. Mi guarda di lato. Fa tutto di lato."]]
+
+[[scene]]
+id = "crab_barefoot"
+
+[scene.nodes.morning]
+say = [["Un granchio."]]
+
+[scene.nodes.day]
+say = [["Un granchio scalzo."]]
+
+[[scene]]
+id = "boat_window"
+
+[scene.nodes.a]
+say = [["Il vetro è bianco di sale. Non si vede fuori."]]
+
+[[scene]]
+id = "grandpa_desk"
+
+[scene.nodes.a]
+say = [
+  [
+    "La polvere è stata smossa solo qui. Qualcuno ha guardato tra le carte del nonno.",
+    "C'è una mappa del mare, disegnata a mano. A est, in fondo, c'è una costa.",
+  ],
+]

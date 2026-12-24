@@ -270,11 +270,17 @@ pos = [45, 57]
 at = [72, 26]
 to = "archive_gate"
 pos = [8, 12]
+# Shut for now: nothing in the game sets `archive_reopened` yet, so the Archive stays closed.
+when = ["flag:archive_reopened"]
+blocked = "The entrance is flooded. There's no way through."
 
 [[warps]]
 at = [80, 148]
 to = "warren"
 pos = [14, 19]
+# Shut until Thornwick's trouble is over.
+when = ["flag:thornwick_done"]
+blocked = "The entrance has caved in. There's no way through."
 
 [[warps]]
 at = [154, 140]
@@ -290,6 +296,8 @@ pos = [49, 2]
 id = "vale_page2"
 at = [36, 23]
 item = "tidewright_page_2"
+# The Tidewright's pages wait until Thornwick's trouble is over.
+when = ["flag:thornwick_done"]
 
 [[chests]]
 id = "vale_crate"
@@ -345,12 +353,13 @@ when = ["flag:boulder_moved"]
 [[zones]]
 id = "fields"
 name = "Thornwick's fields"
-encounters = "vale"
+encounters = "thornwick_fields"
 area = [[18, 60, 100, 104]]
 
 [[zones]]
 id = "shore"
 name = "The shore meadows"
+encounters = "thornwick_shore"
 area = [[16, 74, 62, 104]]
 
 [[zones]]

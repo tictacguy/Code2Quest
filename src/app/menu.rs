@@ -6,6 +6,7 @@ use super::kit::{
     style, wrap,
 };
 use super::settings::{self, BATTLE_SPEEDS, TEXT_SPEEDS};
+use super::talk::Talk;
 use super::town::{Prompt, PromptKind};
 use super::{App, Flow, Mode, view};
 use crate::content::script::QuestPhase;
@@ -450,21 +451,24 @@ impl Menu {
                     return Flow::Stay;
                 };
                 let d = content.item(id);
-                match &d.use_effect {
-                    Some(u) if d.kind == ItemKind::Consumable => {
-                        if u.battle_only || u.damage > 0 || u.escape {
-                            self.note = trf("{item} is for battle.", &[("item", &d.name)]);
-                        } else if u.all || u.no_target() {
-                            self.apply_use(app, &Use::Item(id.clone()), 0);
-                        } else {
-                            self.sub = Sub::Target {
-                                what: Use::Item(id.clone()),
-                                cursor: 0,
-                            };
-                        }
+                // Gear, most keys and keepsakes: what they are is on the card beside the list.
+                if let Some(u) = d.bag_use() {
+                    if let Some(scene) = &u.scene {
+                        // Out of the menu and into the scene, the item still in the bag.
+                        let scene = scene.clone();
+                        let t = Talk::scene(app, &scene);
+                        app.queue.push(Mode::Talk(Box::new(t)));
+                        return Flow::Close;
+                    } else if u.battle_only || u.damage > 0 || u.escape {
+                        self.note = trf("{item} is for battle.", &[("item", &d.name)]);
+                    } else if u.all || u.no_target() {
+                        self.apply_use(app, &Use::Item(id.clone()), 0);
+                    } else {
+                        self.sub = Sub::Target {
+                            what: Use::Item(id.clone()),
+                            cursor: 0,
+                        };
                     }
-                    // Gear, keys and keepsakes: what they are is on the card beside the list.
-                    _ => {}
                 }
             }
             Page::Equip => {
@@ -993,7 +997,8 @@ impl Menu {
         item_head(app, buf, card, id, worth.as_deref());
         let width = usize::from(card.width.saturating_sub(4));
         let mut y = card.y + 5;
-        for l in wrap(&d.description, width) {
+        let words = s.g.text_now(&d.description, &d.description_when, content);
+        for l in wrap(words, width) {
             if y >= card.bottom() {
                 return;
             }
@@ -1001,11 +1006,7 @@ impl Menu {
             y += 1;
         }
         y += 1;
-        let Some(u) = d
-            .use_effect
-            .as_ref()
-            .filter(|_| d.kind == ItemKind::Consumable)
-        else {
+        let Some(u) = d.bag_use() else {
             // Gear: what it adds.
             let mut stats = Vec::new();
             for (n, v) in [
@@ -1578,7 +1579,8 @@ impl Menu {
             on(TEXT, CARD),
         );
         if let Some(comp) = content.companions.get(&c.id) {
-            section(buf, &mut y, tr("Their story"), &comp.bio, on(TEXT, CARD));
+            let bio = s.g.text_now(&comp.bio, &comp.description_when, content);
+            section(buf, &mut y, tr("Their story"), bio, on(TEXT, CARD));
         }
         let effects: Vec<&str> = c.statuses.iter().map(|s| s.label()).collect();
         if effects.is_empty() {
@@ -2108,7 +2110,8 @@ impl Menu {
             ]));
         } else if let Some(c) = content.companions.get(id) {
             lines.push(Line::styled(c.name.clone(), t.title()));
-            lines.push(Line::styled(c.bio.clone(), t.dim()));
+            let bio = s.g.text_now(&c.bio, &c.description_when, content);
+            lines.push(Line::styled(bio.to_string(), t.dim()));
         }
         let rel = &st.toward_player;
         // The labels line up after the longest one in the language of the moment.
