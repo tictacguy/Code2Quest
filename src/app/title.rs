@@ -1391,7 +1391,7 @@ const LINE_TICKS: u64 = 2 * super::FPS;
 type Words = Vec<(String, Rgb)>;
 /// The boy with the kite on the beach behind the class, the background and the points
 /// stands down to this row of the stage: the band never covers him.
-const BEACH_STAND: i32 = 166;
+const BEACH_STAND: i32 = 160;
 /// How much the band darkens the picture under it.
 const BAND_DARK: f32 = 0.72;
 /// The light edge round the hero on the band.
