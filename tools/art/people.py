@@ -1078,7 +1078,24 @@ CAST['burpina'] = {  # the innkeeper: a heap of red curls, broad, sleeves up, a 
                                rows_at(15, 13, MUG))),
              (1, 'up', merge(rows_at(3, 6, ['xwwWWwwwwwwwwx']), band(16, 6, 13, 'x'), rows_at(9, 17, ['wx', 'wx']))),
              (1, 'left', merge(rows_at(3, 6, ['xwwWWwwwwwwwwx']), rows_at(6, 16, ['xxx', 'WWw', 'WWw', 'Wwx']), rows_at(3, 14, MUG)))]}
-FOLK = ['nilo', 'ommelda', 'aldren', 'grumbolt', 'twinda', 'twondo', 'burpina']
+LEDGER = ['QVVW', 'QVAw', 'QVVW', 'QQQw']
+KNOT_ROUND = ['.KuuK.', 'KuUnuK', 'KuUUuK', 'KKuuKK']
+
+
+def pencil_knot(x):
+    """Hair up in a round knot on the crown, a pencil stuck through it. It starts on row 2, so that its
+    outline is whole and the idle frame, which repeats row 0, has an empty row to repeat."""
+    return merge(rows_at(x, 2, KNOT_ROUND), {(x+6, 2): 'q', (x+5, 3): 'Y', (x+4, 3): 'Y', (x, 5): 'Y', (x-1, 5): 'Y', (x-2, 6): '1'})
+
+
+CAST['skrimpa'] = { # the shopkeeper: a pencil through her knot, a shop apron with pockets, the ledger, the store's keys
+    'head': 'bun', 'body': 'robe',
+    'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'z', 'G': 'X', 'f': 'K', 'F': '1'},
+    'over': [(1, 'down', merge(pencil_knot(7), rows_at(9, 13, ['WW']), rows_at(7, 14, ['fEEEEe', 'fEEEEe']), band(16, 6, 13, 'X'),
+                               rows_at(6, 17, ['fEEEEEEe', 'fzzEEzze', 'eEEEEEEe']), rows_at(13, 16, ['Y.', '4Y', '4.']), rows_at(2, 14, LEDGER))),
+             (1, 'up', merge(pencil_knot(7), band(16, 6, 13, 'X'), rows_at(9, 16, ['Ef', 'e.', 'E.']), rows_at(14, 14, [r[::-1] for r in LEDGER]))),
+             (1, 'left', merge(pencil_knot(11), {(7, 13): 'W'}, rows_at(6, 14, ['.E', '.E', 'XX', 'EE', 'zE', 'EE']), rows_at(3, 14, LEDGER), {(9, 17): 'Y', (9, 18): '4'}))]}
+FOLK = ['nilo', 'ommelda', 'aldren', 'grumbolt', 'twinda', 'twondo', 'burpina', 'skrimpa']
 # The skin stays k s S on all of them (sleep() finds the chin by k): a darker tone goes in the person's recolor.
 
 FILES = {
