@@ -151,6 +151,8 @@ pub fn choose(b: &mut Battle, actor: usize, content: &Content) -> Command {
                             candidates.push((s, Command::Skill(id.into(), aim)));
                         }
                     }
+                    // Nothing to snatch: it does something else.
+                    SkillKind::StealGold if b.purse == 0 => continue,
                     _ => {
                         let mut s = base;
                         if matches!(behavior, Behavior::Caster) && skill.kind == SkillKind::Magical

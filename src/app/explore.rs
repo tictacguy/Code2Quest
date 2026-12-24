@@ -325,18 +325,21 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         })
         .cloned();
     if let Some(t) = trig {
-        if content.scene_walks(&t.scene) {
-            // Left in the middle, the game goes back to the step before.
+        // Left in the middle, the game goes back to the step before.
+        let before = (t.save_before || content.scene_walks(&t.scene)).then(|| {
             let mut was = s.g.clone();
             (was.x, was.y) = from;
             was.steps = was.steps.saturating_sub(1);
-            s.scene_save = Some(was);
-        }
+            was
+        });
         if !t.repeat {
             s.g.flags.insert(trigger_flag(&map, &t.id));
         }
         s.queued = None;
-        let talk = Talk::scene(app, &t.scene);
+        let talk = match before {
+            Some(was) => Talk::scene_from(app, &t.scene, was),
+            None => Talk::scene(app, &t.scene),
+        };
         app.queue.push(Mode::Talk(Box::new(talk)));
         return;
     }
@@ -347,6 +350,52 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         return;
     }
     app.autosave(false);
+}
+
+/// Read a sign: something to examine plays its scene while its condition holds, and is
+/// otherwise read like any sign (or, with nothing written, gives no answer at all).
+fn read_sign(app: &mut App, sign: &crate::content::Sign) {
+    let content = &app.ctx.content;
+    let s = app.session.as_ref().unwrap();
+    let scene = sign
+        .scene
+        .clone()
+        .filter(|_| s.g.check_all(&sign.when, content));
+    let before = sign.save_before.then(|| s.g.clone());
+    match scene {
+        Some(id) => {
+            let talk = match before {
+                Some(was) => Talk::scene_from(app, &id, was),
+                None => Talk::scene(app, &id),
+            };
+            app.queue.push(Mode::Talk(Box::new(talk)));
+        }
+        None => app.show_lines(sign.text.clone()),
+    }
+}
+
+/// Break a crate or barrel: it says so, gives what it held (or says it held nothing, or
+/// plays its scene instead) and is gone from the map for good.
+fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let mut lines = vec![match chest.breaks {
+        Some(crate::content::Breaks::Barrel) => tr("The barrel breaks.").to_string(),
+        _ => tr("The crate breaks.").to_string(),
+    }];
+    let empty = chest.item.is_none() && chest.gold == 0;
+    if empty && chest.scene.is_none() {
+        lines.push(tr("There's nothing inside.").into());
+    }
+    let mut reqs =
+        s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+            .unwrap_or_default();
+    s.field.chests.retain(|c| c.id != chest.id);
+    s.g.update_quests(content);
+    lines.extend(s.take_messages());
+    reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
+    app.run_requests(reqs);
+    app.show_lines(lines);
 }
 
 pub fn trigger_flag(map: &str, id: &str) -> String {
@@ -396,29 +445,30 @@ fn interact(app: &mut App) {
             a.react = crate::field::REACT_FRAMES;
             a.cooldown = a.cooldown.max(30);
         }
-        let id = &content.tile(a.tile).id;
-        if let Some(lines) = content.examine.get(id) {
+        let (id, start) = (&content.tile(a.tile).id, a.start);
+        // What is written for an animal goes with it: the sign of the cell it started from.
+        let map = content.map(&s.field.map_id);
+        if let Some(sign) = map.def.signs.iter().find(|x| x.at == start).cloned() {
+            read_sign(app, &sign);
+        } else if let Some(lines) = content.examine.get(id) {
             app.show_lines(lines.clone());
         }
         return;
     }
 
-    // Signs.
+    // A crate or barrel to break comes before any sign on its cell.
+    if let Some(chest) = s.field.chest_at(fx, fy).filter(|c| c.breaks.is_some()) {
+        let chest = chest.clone();
+        break_open(app, &chest);
+        return;
+    }
+
+    // Signs. The cell an animal started from says nothing once it has walked off: its sign
+    // went with it.
     let map = content.map(&s.field.map_id);
-    if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)) {
-        // Something to examine plays its scene while its condition holds, and is otherwise
-        // read like any sign (or, with nothing written, gives no answer at all).
-        let scene = sign
-            .scene
-            .clone()
-            .filter(|_| s.g.check_all(&sign.when, content));
-        let lines = sign.text.clone();
-        match scene {
-            Some(id) => {
-                let talk = Talk::scene(app, &id);
-                app.queue.push(Mode::Talk(Box::new(talk)));
-            }
-            None => app.show_lines(lines),
+    if let Some(sign) = map.def.signs.iter().find(|x| x.at == (fx, fy)).cloned() {
+        if !s.field.animals.iter().any(|a| a.start == (fx, fy)) {
+            read_sign(app, &sign);
         }
         return;
     }
