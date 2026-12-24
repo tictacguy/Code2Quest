@@ -1008,7 +1008,12 @@ impl App {
         let start = self.stack.iter().rposition(|m| m.opaque()).unwrap_or(0);
         // Windows over the field open over the map, never over the sidebar.
         let mut room = area;
+        let dark = self.talk_darkness();
         for (k, m) in self.stack[start..].iter().enumerate() {
+            if dark.is_some() && matches!(m, Mode::Card(_)) {
+                // A card waiting under the scene shows once the picture is back.
+                continue;
+            }
             if k > 0 && matches!(m, Mode::Menu(_) | Mode::Shop(_)) {
                 // The world behind the menu and the shop sinks back.
                 self.surface.dim(room, DIM_BEHIND);
@@ -1020,14 +1025,13 @@ impl App {
             }
         }
         // A scene's fade darkens the whole screen, the panel beside the map too.
-        if let Some(Mode::Talk(t)) = self.stack.last()
-            && let Some(d) = t.darkness(self)
-        {
+        if let Some(d) = dark {
             self.surface.dim(area, d);
             crate::ui::dim_cells(buf, area, d);
         }
         // A note at the top of the scene, clear of the panel beside it.
-        if let Some((text, _)) = self.toast.as_ref().filter(|_| !self.in_frame()) {
+        let hidden = dark.is_some() || self.in_frame();
+        if let Some((text, _)) = self.toast.as_ref().filter(|_| !hidden) {
             let w = (text.chars().count() as u16 + 4).min(room.width);
             let rect = Rect::new(
                 room.x + (room.width - w) / 2,
@@ -1276,6 +1280,7 @@ impl App {
         self.queue.push(Mode::Explore);
         if let Some(scene) = opening {
             let mut t = talk::Talk::scene(self, &scene);
+            t.open_at_once(self);
             t.open_with_prelude(self);
             self.queue.push(Mode::Talk(Box::new(t)));
         }
@@ -1461,6 +1466,19 @@ impl App {
         }
         let eased = ease(since as f32 / f.frames as f32);
         Some(if f.cut.is_some() { eased } else { 1.0 - eased })
+    }
+
+    /// How dark the talk on top has the whole screen, while it fades.
+    pub fn talk_darkness(&self) -> Option<f32> {
+        match self.stack.last() {
+            Some(Mode::Talk(t)) => t.darkness(self),
+            _ => None,
+        }
+    }
+
+    /// The map changed under a frame or in the dark: it needs no coming out of black.
+    fn drop_fade_in(&mut self) {
+        self.fade.take_if(|f| f.cut.is_none());
     }
 
     /// Draw the scene's part of a transition over its canvas.

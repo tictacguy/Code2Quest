@@ -4,7 +4,7 @@
 
 use super::kit::big_text;
 use super::{App, Flow};
-use crate::content::{Choice, Node, Prelude};
+use crate::content::{Choice, Node, Prelude, script};
 use crate::input::Act;
 use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
@@ -54,6 +54,8 @@ enum Beat {
     Dark,
     /// The picture comes back out of black.
     Light,
+    /// Another scene takes this one's place, from the frame on screen.
+    Swap(String),
 }
 
 /// What the talk waits on before it goes on; the keys do nothing meanwhile.
@@ -212,6 +214,8 @@ pub struct Talk {
     /// A new game's prelude, while it plays: the scene waits under it.
     opening: Option<Opening>,
     pause: Option<Pause>,
+    /// The screen is black, between going dark and coming back.
+    dark: bool,
 }
 
 impl Talk {
@@ -233,6 +237,7 @@ impl Talk {
             walking: false,
             opening: None,
             pause: None,
+            dark: false,
         }
     }
 
@@ -410,6 +415,14 @@ impl Talk {
     /// A scene, from its `start` or from the first of its `talk` entries that holds.
     pub fn scene(app: &mut App, id: &str) -> Talk {
         let mut t = Talk::empty(Src::Scene(id.to_string()));
+        t.enter_scene(app, id);
+        t.advance(app);
+        t
+    }
+
+    /// Queue the scene's opening node.
+    fn enter_scene(&mut self, app: &mut App, id: &str) {
+        self.src = Src::Scene(id.to_string());
         let content = &app.ctx.content;
         let start = content.scenes.get(id).and_then(|sc| {
             let g = app.session.as_ref().map(|s| &s.g);
@@ -417,10 +430,16 @@ impl Talk {
                 .map(str::to_string)
         });
         if let Some(start) = start {
-            t.enter(app, &start);
+            self.enter(app, &start);
         }
-        t.advance(app);
-        t
+    }
+
+    /// A game that opens with this scene has no map on screen to go dark from: its first
+    /// frame is there at once.
+    pub fn open_at_once(&mut self, app: &mut App) {
+        while matches!(self.pause, Some(Pause::Dark(_) | Pause::Light(_))) {
+            self.go_on(app);
+        }
     }
 
     /// Play the scene's prelude first, if it has one: a new game opening with it.
@@ -653,8 +672,33 @@ impl Talk {
                     self.show(s, &l);
                     return;
                 }
-                Beat::Stage(stage) => self.set_stage(app, stage),
-                Beat::Actions(actions, quiet) => {
+                Beat::Stage(stage) => {
+                    // Between the map and a frame the screen goes through black.
+                    if stage.frame.is_some() != self.stage.frame.is_some()
+                        && app.ctx.settings.effects
+                        && !self.dark
+                    {
+                        self.beats.push_front(Beat::Light);
+                        self.beats.push_front(Beat::Stage(stage));
+                        self.beats.push_front(Beat::Dark);
+                    } else if self.set_stage(app, stage) {
+                        // The words wait for the new frame to be all there.
+                        self.pause = Some(Pause::Hold {
+                            frames: 0,
+                            from: None,
+                        });
+                        return;
+                    }
+                }
+                Beat::Swap(id) => {
+                    app.scene_over();
+                    self.enter_scene(app, &id);
+                }
+                Beat::Actions(mut actions, quiet) => {
+                    let next = self.takes_over(&actions);
+                    if next.is_some() {
+                        actions.pop();
+                    }
                     let content = &app.ctx.content;
                     let Some(s) = app.session.as_mut() else {
                         continue;
@@ -664,10 +708,20 @@ impl Talk {
                     s.field.refresh(&s.g, content);
                     // Kept in the log either way.
                     let msgs = s.take_messages();
+                    // In the dark they wait for the picture to come back.
+                    let at = usize::from(matches!(self.beats.front(), Some(Beat::Light)));
                     for m in msgs.into_iter().rev().filter(|_| !quiet) {
-                        self.beats.push_front(Beat::Line(None, m));
+                        self.beats.insert(at, Beat::Line(None, m));
                     }
-                    if app.run_requests(reqs) {
+                    if let Some(id) = next {
+                        self.beats.push_back(Beat::Swap(id));
+                    }
+                    let blocking = app.run_requests(reqs);
+                    if self.stage.frame.is_some() || self.dark {
+                        // The map changed out of sight: it has no black of its own.
+                        app.drop_fade_in();
+                    }
+                    if blocking {
                         self.resume = true;
                         return;
                     }
@@ -703,6 +757,11 @@ impl Talk {
                     return;
                 }
                 Beat::Light => {
+                    if self.dark && self.change_in_the_dark(app) {
+                        self.beats.push_front(Beat::Light);
+                        continue;
+                    }
+                    self.dark = false;
                     self.pause = Some(Pause::Light(app.frame));
                     return;
                 }
@@ -722,18 +781,68 @@ impl Talk {
         }
     }
 
-    /// Show the next node this way. A new frame dissolves in from the one before.
-    fn set_stage(&mut self, app: &App, stage: Stage) {
+    /// The scene that a scene's last action opens, with nothing left to play after it: it
+    /// takes this one's place rather than opening over it.
+    fn takes_over(&self, actions: &[String]) -> Option<String> {
+        if !matches!(self.src, Src::Scene(_))
+            || !self.beats.iter().all(|b| matches!(b, Beat::Light))
+        {
+            return None;
+        }
+        match script::parse_action(actions.last()?) {
+            Ok(script::Action::Scene(id)) => Some(id),
+            _ => None,
+        }
+    }
+
+    /// With the screen black, go on to what comes next if that is a frame after the map, or
+    /// the map after a frame, so one black does for both. Whether anything changed.
+    fn change_in_the_dark(&mut self, app: &mut App) -> bool {
+        let framed = self.stage.frame.is_some();
+        match self.beats.front().cloned() {
+            Some(Beat::Go(id))
+                if self
+                    .playable(app, &id)
+                    .is_some_and(|n| n.frame.is_some() != framed) =>
+            {
+                self.beats.pop_front();
+                self.enter(app, &id);
+            }
+            Some(Beat::Swap(id)) => {
+                self.beats.pop_front();
+                app.scene_over();
+                self.enter_scene(app, &id);
+            }
+            None if framed => {
+                self.set_stage(app, Stage::default());
+                return true;
+            }
+            _ => return false,
+        }
+        if let Some(Beat::Stage(_)) = self.beats.front()
+            && let Some(Beat::Stage(stage)) = self.beats.pop_front()
+        {
+            self.set_stage(app, stage);
+        }
+        true
+    }
+
+    /// Show the next node this way. A new frame dissolves in from the one before; whether
+    /// one does.
+    fn set_stage(&mut self, app: &App, stage: Stage) -> bool {
+        let mut dissolves = false;
         if stage.frame != self.stage.frame {
             self.before = self
                 .stage
                 .frame
                 .clone()
-                .filter(|_| app.ctx.settings.effects)
+                .filter(|_| app.ctx.settings.effects && !self.dark && stage.frame.is_some())
                 .map(|f| (f, self.since));
             self.since = app.frame;
+            dissolves = self.before.is_some();
         }
         self.stage = stage;
+        dissolves
     }
 
     /// Whether a frame fills the screen, or the black of a prelude: nothing of the map shows.
@@ -772,7 +881,10 @@ impl Talk {
     }
 
     /// Close if there is nothing left; a scene that closes sends its people on their way.
-    fn close_if_done(&self, app: &mut App) -> Flow {
+    fn close_if_done(&mut self, app: &mut App) -> Flow {
+        if self.finished() {
+            self.leave_frame(app);
+        }
         if !self.finished() {
             return Flow::Stay;
         }
@@ -780,6 +892,14 @@ impl Talk {
             app.scene_over();
         }
         Flow::Close
+    }
+
+    /// A talk that ends on a frame goes back to the map through black before it closes.
+    fn leave_frame(&mut self, app: &mut App) {
+        if self.stage.frame.is_some() && app.ctx.settings.effects {
+            self.beats.push_back(Beat::Stage(Stage::default()));
+            self.advance(app);
+        }
     }
 
     /// People walking in the scene: they take a step a frame, the rest of the map with them
@@ -868,8 +988,7 @@ impl Talk {
             if !self.pause_over(app, p) {
                 return Flow::Stay;
             }
-            self.pause = None;
-            self.advance(app);
+            self.go_on(app);
             return self.close_if_done(app);
         }
         if self.resume {
@@ -902,6 +1021,14 @@ impl Talk {
         self.close_if_done(app)
     }
 
+    /// The pause is over: on to what comes after it.
+    fn go_on(&mut self, app: &mut App) {
+        if let Some(Pause::Dark(_)) = self.pause.take() {
+            self.dark = true;
+        }
+        self.advance(app);
+    }
+
     /// Whether the talk can go on from `p`: the frame held long enough once it was all
     /// there, the screen dark, or the picture back.
     fn pause_over(&mut self, app: &App, p: Pause) -> bool {
@@ -922,15 +1049,16 @@ impl Talk {
         self.before.is_none() || app.frame.saturating_sub(self.since) >= DISSOLVE
     }
 
-    /// How dark a fade has the screen, from 0 to 1, while one plays.
+    /// How dark a fade has the screen, from 0 to 1, while one plays: into black and out of it,
+    /// for a node's `fade` and between the map and a frame.
     pub fn darkness(&self, app: &App) -> Option<f32> {
         let k = |since: u64, frames: u32| {
             super::ease((app.frame.saturating_sub(since) as f32 / frames as f32).min(1.0))
         };
-        match self.pause? {
-            Pause::Dark(since) => Some(k(since, super::FADE_OUT_FRAMES)),
-            Pause::Light(since) => Some(1.0 - k(since, super::FADE_IN_FRAMES)),
-            Pause::Hold { .. } => None,
+        match self.pause {
+            Some(Pause::Dark(since)) => Some(k(since, super::FADE_OUT_FRAMES)),
+            Some(Pause::Light(since)) => Some(1.0 - k(since, super::FADE_IN_FRAMES)),
+            _ => self.dark.then_some(1.0),
         }
     }
 
@@ -1206,9 +1334,15 @@ impl Talk {
     /// middle.
     fn draw_stage(&self, app: &App, buf: &mut Buffer, area: Rect, frame: &story::Frame) {
         let art = &app.ctx.art;
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, BOX_DARK);
+        // In a fade the frame is alone: the band, the words and the caption are not there.
+        let fading = self.darkness(app).is_some();
+        let band = if fading { 0.0 } else { BOX_DARK };
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, 0, |_| BOX_Y, band);
         let speaking = self.line.as_ref().and_then(|(s, _)| s.as_ref());
         app.surface.paint_at(buf, area, zoom, &c);
+        if fading {
+            return;
+        }
 
         // The words: on cells over the band, on a copy of the band at the font's resolution,
         // after the speaker's face at the size it has in any dialogue.
@@ -1303,7 +1437,7 @@ impl Backdrop {
 }
 
 /// Ticks a new frame takes to dissolve in from the one before.
-const DISSOLVE: u64 = 10;
+const DISSOLVE: u64 = 15;
 /// The band under the words: from this row of the stage down, darkened this much.
 const BOX_Y: i32 = 160;
 const BOX_DARK: f32 = 0.62;

@@ -1,6 +1,7 @@
 //! What a scene's node can ask of the way it plays: `quiet` actions that show no messages
 //! of their own, a frame held with no words (`hold_ms`), and a `fade` to black with its
-//! actions in the dark.
+//! actions in the dark. And how scenes pass between the map and their frames: through
+//! black, once, with nothing on screen but the picture.
 
 use code2quest::app::talk::Talk;
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
@@ -68,6 +69,25 @@ go = "b"
 
 [scene.nodes.b]
 say = [["The room is empty."]]
+
+[[scene]]
+id = "zz_frames"
+start = "a"
+
+[scene.nodes.a]
+frame = "st1_birth"
+say = [["One."]]
+go = "b"
+
+[scene.nodes.b]
+frame = "st1_birth"
+say = [["Two."]]
+go = "c"
+
+[scene.nodes.c]
+frame = "st1_beach"
+say = [["Three."]]
+do = ["warp:inn:5:5"]
 
 [[scene]]
 id = "zz_loud"
@@ -235,8 +255,8 @@ fn a_held_frame_waits_its_time_whatever_is_pressed() {
 
 #[test]
 fn a_held_frame_counts_from_when_it_is_all_there() {
-    // With effects on, the frame dissolves in from the one before for 10 frames first.
-    for (effects, from) in [(false, 59), (true, 69)] {
+    // With effects on, the frame dissolves in from the one before for 15 frames first.
+    for (effects, from) in [(false, 59), (true, 74)] {
         let mut app = app_with(effects);
         open(&mut app, "zz_hold_after");
         for _ in 0..120 {
@@ -346,5 +366,140 @@ fn check_holds_a_frame_with_no_words_only() {
             got.contains("scene zz_hold: node a: hold_ms holds a frame with no words"),
             "{to}: {got}"
         );
+    }
+}
+
+/// What a scene has on screen: its frame, its words, and how dark it is.
+fn look(app: &App) -> (Option<String>, String, Option<f32>) {
+    let t = talk(app);
+    (
+        t.and_then(|t| t.frame().map(String::from)),
+        page(app),
+        t.and_then(|t| t.darkness(app)),
+    )
+}
+
+/// Tick with Enter pressed on every frame until `done`; how many frames it took.
+fn until(app: &mut App, done: impl Fn(&App) -> bool) -> u32 {
+    for n in 0..200 {
+        if done(app) {
+            return n;
+        }
+        app.press(Act::Confirm);
+        app.tick();
+    }
+    panic!("it never came: {:?}", look(app));
+}
+
+/// Let the line on screen finish, then Enter.
+fn read_on(app: &mut App) {
+    for _ in 0..90 {
+        app.tick();
+    }
+    app.press(Act::Confirm);
+}
+
+#[test]
+fn the_map_and_a_frame_pass_through_black_and_no_key_hurries_it() {
+    let mut app = app_with(true);
+    open(&mut app, "zz_frames");
+    // The map goes dark first, with no box and no frame yet.
+    let (f, words, dark) = look(&app);
+    assert_eq!((f, words.as_str()), (None, ""));
+    assert!(dark.is_some_and(|d| d < 0.1), "{dark:?}");
+    let n = until(&mut app, |a| look(a).0.is_some());
+    assert!((15..=16).contains(&n), "{n} frames to black");
+    assert!(
+        look(&app).2.is_some_and(|d| d > 0.9),
+        "the frame is in black"
+    );
+    let n = until(&mut app, |a| !page(a).is_empty());
+    assert!((18..=19).contains(&n), "{n} frames out of black");
+    assert_eq!(look(&app), (Some("st1_birth".into()), "One.".into(), None));
+    // The same frame again: the words at once.
+    read_on(&mut app);
+    assert_eq!(look(&app), (Some("st1_birth".into()), "Two.".into(), None));
+    // Another frame dissolves in, never dark, and its words wait for it.
+    read_on(&mut app);
+    assert_eq!(look(&app), (Some("st1_beach".into()), String::new(), None));
+    let n = until(&mut app, |a| {
+        assert_eq!(look(a).2, None, "no black between two frames");
+        !page(a).is_empty()
+    });
+    assert!((15..=16).contains(&n), "{n} frames of dissolve");
+    // The end: into black on the frame, out of it on the map, then the scene is over.
+    read_on(&mut app);
+    assert_eq!(look(&app).0.as_deref(), Some("st1_beach"));
+    let n = until(&mut app, |a| look(a).0.is_none());
+    assert!((15..=16).contains(&n), "{n} frames to black");
+    assert!(
+        talk(&app).is_some(),
+        "the scene holds the map until it is back"
+    );
+    let n = until(&mut app, |a| talk(a).is_none());
+    assert!((18..=19).contains(&n), "{n} frames out of black");
+    // It had moved to another map under the frame, with no second black for that.
+    assert_eq!(app.session.as_ref().unwrap().g.map, "inn");
+    assert_eq!(app.darkness(), None, "one black, not two");
+}
+
+#[test]
+fn with_effects_off_frames_and_map_are_plain_cuts() {
+    let mut app = app();
+    open(&mut app, "zz_frames");
+    assert_eq!(look(&app), (Some("st1_birth".into()), "One.".into(), None));
+    read_on(&mut app);
+    read_on(&mut app);
+    assert_eq!(
+        look(&app),
+        (Some("st1_beach".into()), "Three.".into(), None)
+    );
+    read_on(&mut app);
+    assert!(talk(&app).is_none());
+}
+
+#[test]
+fn from_the_landing_on_the_boat_that_left_is_never_seen_again() {
+    // The game's own scenes: `launch` ends with `scene:arrival`, which takes its place.
+    for effects in [true, false] {
+        let mut app = app_with(effects);
+        open(&mut app, "launch");
+        let depth = app.stack.len();
+        let mut frames: Vec<Option<String>> = Vec::new();
+        for n in 0.. {
+            assert!(n < 6000, "the landing never ends: {frames:?}");
+            if talk(&app).is_none() {
+                break;
+            }
+            assert_eq!(app.stack.len(), depth, "one scene at a time");
+            let (f, _, dark) = look(&app);
+            if frames.last() != Some(&f) {
+                // Straight from one picture to the other: no black, no map between them.
+                if f.as_deref() == Some("st12_arrival") {
+                    assert_eq!(
+                        frames.last().cloned().flatten().as_deref(),
+                        Some("st11_depart"),
+                        "effects {effects}"
+                    );
+                    assert_eq!(dark, None, "effects {effects}");
+                }
+                frames.push(f);
+            }
+            if n % 10 == 0 {
+                app.press(Act::Confirm);
+            }
+            app.tick();
+        }
+        let landed = frames
+            .iter()
+            .position(|f| f.as_deref() == Some("st12_arrival"))
+            .expect("the landing");
+        assert!(
+            !frames[landed..]
+                .iter()
+                .any(|f| f.as_deref() == Some("st11_depart")),
+            "effects {effects}: {frames:?}"
+        );
+        assert_eq!(app.session.as_ref().unwrap().g.map, "coast");
     }
 }
