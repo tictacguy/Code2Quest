@@ -74,3 +74,103 @@ oxxxo
 oxxxo
 ooooo
 '''
+
+# What can be read before the fight. The two niches share one sequence: whoever looks at one and
+# then the other reads both texts. The circle is read from the aisles, on its outer columns.
+
+[[signs]]
+at = [2, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [3, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [4, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [10, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [11, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [12, 2]
+scene = "lair_books"
+
+[[signs]]
+at = [3, 10]
+text = ["The top one is still damp. All it says is \"But why?\", for twenty pages."]
+
+[[signs]]
+at = [5, 3]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [5, 4]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [5, 5]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [5, 6]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [5, 7]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [9, 3]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [9, 4]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [9, 5]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [9, 6]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+[[signs]]
+at = [9, 7]
+text = ["A circle carved into the stone. It gives off light. It's green."]
+
+# The table: its text, then the fight. TODO: save_before = true, once the engine reads it.
+
+[[signs]]
+at = [6, 8]
+scene = "lair_table"
+
+[[signs]]
+at = [7, 8]
+scene = "lair_table"
+
+[[signs]]
+at = [8, 8]
+scene = "lair_table"
+
+# Around the way in, since a trigger never fires on the cell of arrival. Once.
+[[triggers]]
+id = "enter"
+at = [[6, 11], [8, 11], [7, 10]]
+scene = "lair_enter"
+
+# Stepping into the circle, until the Keeper is beaten. TODO: save_before = true, once the
+# engine reads it.
+[[triggers]]
+id = "keeper"
+at = [[5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [5, 6], [6, 6], [7, 6], [8, 6], [9, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [5, 5], [9, 5]]
+when = ["!flag:keeper_down"]
+scene = "keeper"
+repeat = true
