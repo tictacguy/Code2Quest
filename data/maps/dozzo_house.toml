@@ -52,3 +52,7 @@ text = ['"For stopping the goat." He made it himself.']
 [[signs]]
 at = [1, 3]
 text = ["It is still warm. And yet Dozzo should have been on watch since this morning."]
+
+[[signs]]
+at = [1, 2]
+text = ["It is still warm. And yet Dozzo should have been on watch since this morning."]

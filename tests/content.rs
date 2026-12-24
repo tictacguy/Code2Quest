@@ -1045,6 +1045,30 @@ fn tobbs_levers_follow_the_kings_ledger() {
     }
 }
 
+/// A talk entry with no condition is small talk: a memory, a rumour or a line from the model may
+/// follow it. In Thornwick, where a boy goes missing and then nobody knows his sister, none of
+/// that may speak out of turn, so everyone there only says what their conditions choose.
+#[test]
+fn everything_thornwicks_people_say_has_a_condition() {
+    let c = content();
+    let mut placed: BTreeSet<&str> = BTreeSet::new();
+    for m in c.maps.values() {
+        if m.def.id == "thornwick" || m.def.place.as_deref() == Some("thornwick") {
+            placed.extend(m.def.npcs.iter().map(|p| p.npc.as_str()));
+        }
+    }
+    for id in ["nilo", "mira", "ommelda", "aldren", "grumbolt", "burpina"] {
+        assert!(placed.contains(id), "{id} lives in Thornwick");
+    }
+    // The carter waits by the Drownway, outside the town, and tells the same story.
+    placed.insert("waddlo");
+    for id in placed {
+        for (i, t) in c.npcs[id].talk.iter().enumerate() {
+            assert!(!t.when.is_empty(), "{id}: talk entry {i} has no condition");
+        }
+    }
+}
+
 /// Flags the story reads before the part of the chapter that sets them is in the game, and
 /// quests set aside with their people, each with the reason. A row goes when its flag gets set.
 const PARKED_CONTENT: &[(&str, &str)] = &[(

@@ -52,8 +52,16 @@ text = ["Unmade on one side only."]
 at = [5, 2]
 text = ["The mirror is covered in dust, except at the height of a face."]
 
+[[signs]]
+at = [1, 2]
+text = ["Unmade on one side only."]
+
 # The first time in. A trigger never fires on the cell of arrival, so it lies around it.
 [[triggers]]
 id = "door"
 at = [[2, 5], [4, 5]]
 scene = "empty_house_door"
+
+[[signs]]
+at = [3, 4]
+scene = "empty_house_table"
