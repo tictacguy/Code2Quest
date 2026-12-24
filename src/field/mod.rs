@@ -1912,7 +1912,7 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     let mut notes = Vec::new();
     if g.layout < content.layout.layout {
         let steps = content.layout.steps();
-        let restart = content.layout.restart_for(g.layout, &g.map);
+        let restart = content.restart_for(g.layout, &g.map, &g.flags);
         let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
         layouts.extend(restart.map(|r| r.layout));
         layouts.sort_unstable();

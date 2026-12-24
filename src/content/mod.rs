@@ -211,12 +211,15 @@ pub struct Move {
 
 /// A party saved on a layout before `layout`, anywhere but on the maps of `stay`, goes to
 /// `to`, on any map, and wakes at `inn` after a defeat. What it has and has done is kept.
+/// On a map that no longer exists, where it stood cannot tell: only its `ashore` flag does.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Restart {
     /// The layout this leads to, as a [`Move`]'s: once a save is on it, it stays put.
     pub layout: u32,
     pub stay: Vec<String>,
+    /// The flag of whoever has left the maps of `stay`.
+    pub ashore: String,
     pub to: (String, i32, i32),
     pub inn: (String, i32, i32),
     /// The scene that tells the player, when the game opens. Empty: none.
@@ -231,13 +234,6 @@ pub struct Restart {
 }
 
 impl Layout {
-    /// The restart due to a party saved on `layout`, standing on `map`.
-    pub fn restart_for(&self, layout: u32, map: &str) -> Option<&Restart> {
-        self.restart
-            .as_ref()
-            .filter(|r| layout < r.layout && !r.stay.iter().any(|m| m == map))
-    }
-
     /// The moves in the order they apply, each with the layout it leads to.
     pub fn steps(&self) -> Vec<(u32, &Move)> {
         let mut steps: Vec<(u32, &Move)> = self
@@ -375,6 +371,23 @@ fn parse_list<T: for<'de> Deserialize<'de>>(
 }
 
 impl Content {
+    /// The restart due to a party saved on `layout`, standing on `map` with these flags.
+    pub fn restart_for(
+        &self,
+        layout: u32,
+        map: &str,
+        flags: &BTreeSet<String>,
+    ) -> Option<&Restart> {
+        self.layout.restart.as_ref().filter(|r| {
+            layout < r.layout
+                && if self.maps.contains_key(map) {
+                    !r.stay.iter().any(|m| m == map)
+                } else {
+                    flags.contains(&r.ashore)
+                }
+        })
+    }
+
     pub fn tile(&self, idx: usize) -> &TileDef {
         &self.tiles[idx]
     }
