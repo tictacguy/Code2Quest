@@ -52,6 +52,38 @@ def table_great():
     return ink(g)
 
 
+def oars():
+    """Four oars in a row against the back wall, 32x40, blades up on a rail: all alike, the paint
+    gone from the same edge of each blade and the same stretch of each shaft worn pale."""
+    g = grid(32, 40)
+    rect(g, 1, 19, 30, 19, 'n'); rect(g, 1, 20, 30, 20, 'U')        # the rail
+    for x in range(1, 32, 8):
+        rows_at(g, x, 2, ['.cB.', 'ccBB', 'ccBB', 'ccBB', 'ccBB', 'ccBn', 'ccnn', 'ccnn', 'WWWx', 'nnUU', '.nU.'])
+        rect(g, x + 1, 13, x + 1, 30, 'n'); rect(g, x + 2, 13, x + 2, 30, 'U')
+        rect(g, x + 1, 24, x + 1, 27, 'w'); rect(g, x + 2, 24, x + 2, 27, 'S')
+    g = ink(g)
+    for y in range(3, 24):                                          # their shadow on the wall
+        for x in range(31, 0, -1):
+            if g[y][x] == '.' and g[y - 1][x - 1] not in '.x2':
+                g[y][x] = 'x' if y < 21 else '2'
+    return g
+
+
+def table_cups():
+    """A low table two cells long, 32x24, two mugs on it, both used: one by each chair, unlike and
+    not in line."""
+    g = grid(32, 24)
+    box(g, 1, 30, 7, 11, 3)
+    for x, y in ((14, 9), (13, 15), (2, 8), (25, 15), (14, 12)):
+        rect(g, x, y, x + 3, y, 'U')
+    mug = ['.mmmmm...', 'mLLLLLm..', 'mLuuuLmm.', 'mLLLLLddm', 'mLLLLdmdm', 'mLLLLdmdm', 'mLLLLddm.', '.mdddm...']
+    for x, y, lit, dark in ((4, 9, 'c', 'B'), (19, 7, 'W', '4')):
+        rows_at(g, x, y, [r.replace('L', lit).replace('l', lit).replace('d', dark) for r in mug])
+    for x in (2, 28):
+        rect(g, x, 21, x + 1, 21, 'u')
+    return ink(g)
+
+
 def bed_double(worn=False):
     """32x32 from the single bed: one headboard, two pillows, one quilt."""
     out = []
@@ -123,38 +155,6 @@ def wall_portrait():
     return ink(g)
 
 
-def oars():
-    """Four oars in a row against the back wall, 32x40, blades up on a rail: all alike, the paint
-    gone from the same edge of each blade and the same stretch of each shaft worn pale."""
-    g = grid(32, 40)
-    rect(g, 1, 19, 30, 19, 'n'); rect(g, 1, 20, 30, 20, 'U')        # the rail
-    for x in range(1, 32, 8):
-        rows_at(g, x, 2, ['.cB.', 'ccBB', 'ccBB', 'ccBB', 'ccBB', 'ccBn', 'ccnn', 'ccnn', 'WWWx', 'nnUU', '.nU.'])
-        rect(g, x + 1, 13, x + 1, 30, 'n'); rect(g, x + 2, 13, x + 2, 30, 'U')
-        rect(g, x + 1, 24, x + 1, 27, 'w'); rect(g, x + 2, 24, x + 2, 27, 'S')
-    g = ink(g)
-    for y in range(3, 24):                                          # their shadow on the wall
-        for x in range(31, 0, -1):
-            if g[y][x] == '.' and g[y - 1][x - 1] not in '.x2':
-                g[y][x] = 'x' if y < 21 else '2'
-    return g
-
-
-def table_cups():
-    """A low table two cells long, 32x24, two mugs on it, both used: one by each chair, unlike and
-    not in line."""
-    g = grid(32, 24)
-    box(g, 1, 30, 7, 11, 3)
-    for x, y in ((14, 9), (13, 15), (2, 8), (25, 15), (14, 12)):
-        rect(g, x, y, x + 3, y, 'U')
-    mug = ['.mmmmm...', 'mLLLLLm..', 'mLuuuLmm.', 'mLLLLLddm', 'mLLLLdmdm', 'mLLLLdmdm', 'mLLLLddm.', '.mdddm...']
-    for x, y, lit, dark in ((4, 9, 'c', 'B'), (19, 7, 'W', '4')):
-        rows_at(g, x, y, [r.replace('L', lit).replace('l', lit).replace('d', dark) for r in mug])
-    for x in (2, 28):
-        rect(g, x, 21, x + 1, 21, 'u')
-    return ink(g)
-
-
 def sprites():
     out = []
 
@@ -166,14 +166,6 @@ def sprites():
         one(f'table_great_{name}', t[y:y + 16], {'n': 'The north end of a very long table, one plate on it.',
                                                  'm': 'Its middle: repeat it for the length.',
                                                  's': 'Its south end.'}[name])
-    for name, rows in cells(bed_double(), [['bed_double_nw', 'bed_double_ne'], ['bed_double_sw', 'bed_double_se']]):
-        one(name, rows, 'A double bed, four cells: ' + name[-2:] + '.')
-    w = bed_double(True)
-    one('bed_double_worn_nw', [r[:16] for r in w[:16]], 'The west half of the double bed, sunk by one sleeper: nw.')
-    one('bed_double_worn_sw', [r[:16] for r in w[16:]], 'The west half of the double bed, sunk by one sleeper: sw.')
-    one('wall_saw', wall_saw(), 'A saw for two, a handle at each end, on two pegs.')
-    one('blackboard', blackboard(), 'A blackboard in an oak frame, chalk on its ledge.')
-    one('wall_portrait', wall_portrait(), 'A portrait: a man far over on the left, the rest of the canvas empty.')
     o = oars()
     for side, x in (('l', 0), ('r', 16)):
         one('oars_' + side, [r[x:x + 16] for r in o], 'Four oars on a rail, worn alike: the '
@@ -182,4 +174,12 @@ def sprites():
     for side, x in (('l', 0), ('r', 16)):
         one('table_cups_' + side, [r[x:x + 16] for r in c], 'A low table with two mugs, both used: the '
             + {'l': 'west', 'r': 'east'}[side] + ' half.')
+    for name, rows in cells(bed_double(), [['bed_double_nw', 'bed_double_ne'], ['bed_double_sw', 'bed_double_se']]):
+        one(name, rows, 'A double bed, four cells: ' + name[-2:] + '.')
+    w = bed_double(True)
+    one('bed_double_worn_nw', [r[:16] for r in w[:16]], 'The west half of the double bed, sunk by one sleeper: nw.')
+    one('bed_double_worn_sw', [r[:16] for r in w[16:]], 'The west half of the double bed, sunk by one sleeper: sw.')
+    one('wall_saw', wall_saw(), 'A saw for two, a handle at each end, on two pegs.')
+    one('blackboard', blackboard(), 'A blackboard in an oak frame, chalk on its ledge.')
+    one('wall_portrait', wall_portrait(), 'A portrait: a man far over on the left, the rest of the canvas empty.')
     return out
