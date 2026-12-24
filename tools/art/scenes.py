@@ -7,7 +7,8 @@ cut by the edges in the bottom corners. The foreground is part of the picture.
 Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
   pasture_night, forest, ruins (the archive), warren, and the boss arenas mudscrap_king,
-  archive_warden, rootmother, greymane, howlgrima, weirmaw.
+  archive_warden, rootmother, greymane, weirmaw.
+  howlgrima is the old mill on the river, the arena of its boss, by day.
 Light is warm from the top left; shadows are cold. Standard library only."""
 import math
 import random
