@@ -5,7 +5,7 @@ edition = "2024"
 default-run = "code2quest"
 license = "MIT"
 description = "A turn-based fantasy RPG with pixel art, played in your browser."
-repository = "https://github.com/tictacguy/Code2Quest"
+repository = "https://github.com/tictacguy/code2quest"
 rust-version = "1.91"
 
 [dependencies]

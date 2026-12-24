@@ -7,7 +7,7 @@ Code2Quest: The Eternal Codex is a turn-based fantasy RPG with pixel art, played
 It belongs to the classic console RPG family (towns, inns, a world map, menus, turn-based battles) but its world, characters, monsters and art are all its own.
 
 <p align="center">
-  <a href="https://tictacguy.github.io/Code2Quest/"><b>Play online</b></a> in a desktop browser, with the keyboard. Nothing to install.
+  <a href="https://tictacguy.github.io/code2quest/"><b>Play online</b></a> in a desktop browser, with the keyboard. Nothing to install.
 </p>
 
 <p align="center">
@@ -41,14 +41,14 @@ Every image above is the game itself, drawn by its own art tool exactly as the b
 
 ### Play online
 
-Open **[tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. Your saves and settings stay in the browser you play in. To keep a copy, or to carry your game to another computer, use Export saves and Import saves in the game's settings. The optional AI is off online.
+Open **[tictacguy.github.io/code2quest](https://tictacguy.github.io/code2quest/)** in a desktop browser and play with the keyboard. Nothing to install. Desktop only, played with a keyboard: on phones and tablets the page explains this instead of starting the game. Your saves and settings stay in the browser you play in. To keep a copy, or to carry your game to another computer, use Export saves and Import saves in the game's settings. The optional AI is off online.
 
 ### Play on your computer
 
 You need [Rust](https://rustup.rs) 1.91 or newer.
 
 ```sh
-git clone https://github.com/tictacguy/Code2Quest.git
+git clone https://github.com/tictacguy/code2quest.git
 cd Code2Quest
 cargo run --release
 ```
@@ -147,7 +147,7 @@ The code and the content are open, and you are welcome to build on them: fork th
 
 Forks may use the code and content under their licenses but must not present themselves as the official game. Change the name, or say clearly that it is an unofficial fork of Code2Quest.
 
-The official game is made by Tommaso G. Bredariol. Bug reports and ideas are welcome through the [issue forms](https://github.com/tictacguy/Code2Quest/issues/new/choose); its story, characters and art are not open to outside changes.
+The official game is made by Tommaso G. Bredariol. Bug reports and ideas are welcome through the [issue forms](https://github.com/tictacguy/code2quest/issues/new/choose); its story, characters and art are not open to outside changes.
 
 ## License
 

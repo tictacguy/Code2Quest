@@ -2,8 +2,8 @@
 
 Thanks for your interest. The official Code2Quest is made by one person, Tommaso G. Bredariol, with a small group of invited collaborators. That shapes how you can take part:
 
-- **Bugs:** please report them with the [bug form](https://github.com/tictacguy/Code2Quest/issues/new?template=bug.yml). Say whether you played online or on your computer, which browser, and the steps that lead to the problem.
-- **Ideas:** welcome, through the [idea form](https://github.com/tictacguy/Code2Quest/issues/new?template=idea.yml). The story, the characters and the art of the official game are decided by its author, so an idea may be taken in another direction, or not at all.
+- **Bugs:** please report them with the [bug form](https://github.com/tictacguy/code2quest/issues/new?template=bug.yml). Say whether you played online or on your computer, which browser, and the steps that lead to the problem.
+- **Ideas:** welcome, through the [idea form](https://github.com/tictacguy/code2quest/issues/new?template=idea.yml). The story, the characters and the art of the official game are decided by its author, so an idea may be taken in another direction, or not at all.
 - **Pull requests:** only from collaborators. Changes to the story, characters or art from outside are not accepted, however good they are.
 - **Your own version:** the code and the content are open. If you want a different story, new characters or your own art, make your own version, as described below.
 
@@ -11,7 +11,7 @@ Thanks for your interest. The official Code2Quest is made by one person, Tommaso
 
 You can fork or clone Code2Quest and make it your own, within the licenses.
 
-1. **Fork or clone.** Fork the repository on GitHub, or `git clone https://github.com/tictacguy/Code2Quest.git`.
+1. **Fork or clone.** Fork the repository on GitHub, or `git clone https://github.com/tictacguy/code2quest.git`.
 2. **Play it on your computer.** You need [Rust](https://rustup.rs) 1.91 or newer. `cargo run --release` opens the game in your browser; your saves stay on your computer.
 3. **Change the content.** The world, maps, characters, dialogue, quests, items and enemies are TOML files under `data/`. After editing, run `cargo run -- --check`: it loads every file and points at the file and the problem. `C2Q_CONTENT_DIR=.` lets the game read your edits without rebuilding.
 4. **Change the art.** Sprites are text files under `assets/sprites/`. Read [docs/ART_GUIDE.md](docs/ART_GUIDE.md) first. `cargo run --bin c2q-art -- sheet` renders contact sheets to PNG, and `cargo run --bin c2q-art -- screen all` renders every screen.

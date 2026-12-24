@@ -73,7 +73,7 @@ A bigger world to walk through, battles seen from behind the party, and a villag
 
 The game moves to the browser, gets a new look, and can be played online.
 
-- **Play online.** Open [tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/) in a desktop browser and play with the keyboard, with nothing to install. Phones and tablets get a short note instead of a game they couldn't control.
+- **Play online.** Open [tictacguy.github.io/code2quest](https://tictacguy.github.io/code2quest/) in a desktop browser and play with the keyboard, with nothing to install. Phones and tablets get a short note instead of a game they couldn't control.
 - **Sharp pixel art.** Maps, people and monsters are drawn at full resolution at any size. You walk behind houses and trees, only the top row of a roof can be walked on, and interiors have a dark border around the room.
 - **A new title screen** that fills the window: a layered scene of the island and the lighthouse, with the menu on it.
 - **Saltmere in summer.** The harbour town has a new, warmer style.

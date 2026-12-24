@@ -2,14 +2,14 @@
 
 ## Reporting a vulnerability
 
-Please report security problems privately, not in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/tictacguy/Code2Quest/security/advisories/new). Include what you found, how to reproduce it and what an attacker could do with it.
+Please report security problems privately, not in a public issue. Use **Report a vulnerability** on the repository's [Security tab](https://github.com/tictacguy/code2quest/security/advisories/new). Include what you found, how to reproduce it and what an attacker could do with it.
 
 You should get a first answer within a week. Once a fix is out, the report is credited in the advisory unless you prefer otherwise.
 
 ## Scope
 
 - The `code2quest` game binary: reading content, saves and settings, and talking to a model server.
-- The online version at tictacguy.github.io/Code2Quest, built from `wasm/` and `src/web/page/`.
+- The online version at tictacguy.github.io/code2quest, built from `wasm/` and `src/web/page/`.
 - The GitHub Actions workflows in this repository.
 
 Issues in third-party dependencies are best reported upstream. Tell us too if they affect Code2Quest.
