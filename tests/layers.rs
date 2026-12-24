@@ -161,8 +161,10 @@ fn lighthouse_pieces_block_on_the_wall() {
     for id in [
         "lh_living_top",
         "lh_sleep_top",
+        "lh_stairs_top",
         "lh_attic_top",
         "lh_sleep_low",
+        "lh_stairs_low",
         "lh_attic_low",
     ] {
         assert!(!walk(id), "{id} sits on a wall cell: it must block");

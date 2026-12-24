@@ -30,6 +30,7 @@ CX, CY = RW // 2, RH // 2 + 4      # centre of the wall's ellipse
 ORX, ORY = RW // 2 - 1, CY - 4     # outside of the wall
 IRX, IRY = ORX - 8, CY - 10        # inside of the wall's top (the cap is between)
 FACE = 20                          # how far the inner face hangs down, at the back
+STAIR_X = 5 * 16                   # the 'stairs' floor: where the flight starts, column 5
 
 
 def speck(x, y, seed):
@@ -69,9 +70,11 @@ def window_box(wx):
 
 FLOORS = {
     # wall face: (upper key, lower key, trim), windows at these x (over the middle of columns 2 and
-    # 6, or 4), how the windows look
+    # 6, or 4), how the windows look; 'stairs' is a bedroom floor whose stairs climb the east wall
+    # from column 5: no window behind them and no panelling, so they rise against the bare wall
     'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(40, 103), glass='c'),
     'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(40, 103), glass='b'),
+    'stairs': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(40,), glass='b', stairs=True),
     'attic': dict(upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(72,), glass='C'),
 }
 
@@ -102,6 +105,7 @@ def ring(floor, door=False):
         y0 = int(math.ceil(top)) + 1
         y1 = int(top + depth)
         u = (x + 0.5 - CX) / IRX
+        plain = f.get('stairs') and x >= STAIR_X
         for y in range(y0, y1 + 1):
             if g[y][x] not in '.':
                 continue
@@ -115,10 +119,14 @@ def ring(floor, door=False):
                 c = f['shade'] if side else f['upper']
                 if speck(x, y, 7) > 0.97:
                     c = f['shade']
+            elif plain:
+                c = f['shade'] if side else f['upper']                # no panelling behind the stairs
             else:
                 c = f['lower_shade'] if side or (x % 5 == 0) else f['lower']
-            if abs(v - 0.55) < 0.05 and floor != 'attic':
+            if abs(v - 0.55) < 0.05 and floor != 'attic' and not plain:
                 c = f['trim']                                         # a rail along the wall
+            if x == STAIR_X - 1 and f.get('stairs') and v > 0.5:
+                c = f['trim']                                         # the panelling ends at the stairs
             g[y][x] = c
         put(g, x, y1 + 1, 'm')                                        # where the face meets the floor
         if y1 + 2 < RH and g[y1 + 2][x] == '.' and depth > 4:
@@ -140,7 +148,7 @@ def ring(floor, door=False):
                 g[y][x] = c
         for x in range(wx - 6, wx + 7):                               # the sill
             put(g, x, y0 + h, '5'); put(g, x, y0 + h + 1, '3')
-    if floor == 'sleep':
+    if floor in ('sleep', 'stairs'):
         for wx in f['windows']:                                       # curtains
             y0, h = window_box(wx)
             for y in range(y0, y0 + h):

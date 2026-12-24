@@ -1,9 +1,10 @@
 //! Maps drawn in layers (the contract is "Maps in layers" in docs/ART_GUIDE.md):
 //!
-//! 1. Ground, pixel by pixel. Where two kinds of ground meet, the border is decided per pixel
-//!    from the four nearest tile centres plus a little noise, so it is organic and stays
-//!    close to the tile edge. Higher terrains lie over lower ones with a thin rim; water gets
-//!    lapping foam. Variants and small decals break up large areas.
+//! 1. Ground, pixel by pixel. Where two kinds of ground meet, the border lies on the edge of
+//!    the cells and turns only at right angles: the higher ground spills a few pixels over the
+//!    lower, raggedly, its outer corners rounded off and its inner corners filled in a little,
+//!    with a broken rim or a bank of stones along it; water gets lapping foam. Variants and
+//!    small decals break up large areas.
 //! 2. Floors walked on (bridges, docks), flat on the ground and under everything else.
 //! 3. Structures (walls, doors, fences), joined to their neighbours, and the shadows
 //!    buildings cast.
@@ -11,12 +12,16 @@
 //!    soft shadow at its base. A roof stands at the foot of its walls, so whoever walks
 //!    behind a house is hidden by it.
 
-use crate::content::{Anim, Autotile, Content, Forest, Layer, MapKind, TileDef};
+use crate::content::{Anim, Autotile, Bank, Content, Forest, Inset, Layer, MapKind, TileDef};
 use crate::field::Field;
+use crate::render::sprite::Frame;
 use crate::render::{Art, Canvas, DrawOpts, Look, Palette, Rgb, Sprite};
 use crate::ui::INK;
+use std::cell::{Cell, OnceCell};
 
 pub const TILE: i32 = crate::field::TILE;
+/// A quarter of a cell: the ground is painted in squares this wide.
+const HALF: i32 = TILE / 2;
 
 /// How far the shadow of a building with `wall_shadow` falls from its sprite, right and
 /// down, in pixels (the light comes from the top left).
@@ -52,17 +57,288 @@ fn unit(h: u64) -> f32 {
     (h >> 40) as f32 / (1u64 << 24) as f32
 }
 
-/// Smooth value noise in -1..1 on a 4-pixel lattice.
-fn noise(x: i32, y: i32) -> f32 {
-    let (ix, iy) = (x.div_euclid(4), y.div_euclid(4));
-    let fx = (x.rem_euclid(4) as f32 + 0.5) / 4.0;
-    let fy = (y.rem_euclid(4) as f32 + 0.5) / 4.0;
-    let s = |t: f32| t * t * (3.0 - 2.0 * t);
-    let (sx, sy) = (s(fx), s(fy));
-    let n = |a: i32, b: i32| unit(mix(a as i64, b as i64, 7));
-    let top = n(ix, iy) * (1.0 - sx) + n(ix + 1, iy) * sx;
-    let bottom = n(ix, iy + 1) * (1.0 - sx) + n(ix + 1, iy + 1) * sx;
-    (top * (1.0 - sy) + bottom * sy) * 2.0 - 1.0
+/// Smooth value noise in -1..1 along a line of the grid, at `t` pixels along it, on a
+/// lattice of `step` pixels: a different run of values for each `line` and `seed`.
+fn noise(t: i32, step: i32, line: i32, seed: u64) -> f32 {
+    let i = t.div_euclid(step);
+    let f = (t.rem_euclid(step) as f32 + 0.5) / step as f32;
+    let f = f * f * (3.0 - 2.0 * f);
+    let n = |a: i32| unit(mix(a as i64, line as i64, seed));
+    (n(i) * (1.0 - f) + n(i + 1) * f) * 2.0 - 1.0
+}
+
+// The sizes below, in pixels, follow what was measured on the reference picture of the
+// terrain (one of its cells to one of ours, 2026-12-23).
+
+/// How far higher ground spills over lower past the edge of its cells: from 0 to `SPILL_MAX`
+/// pixels, in tufts 2 to 4 pixels wide. `SPILL` on average, give or take up to `SPILL_CELL`
+/// from one cell to the next, so a long edge reads ragged from afar too, and `SPILL_FINE`
+/// from one tuft to the next: wide enough that a straight edge goes 1, 2 and 3 pixels deep
+/// in about equal stretches, now and then none.
+const SPILL: f32 = 1.75;
+const SPILL_CELL: f32 = 0.5;
+const SPILL_FINE: f32 = 1.5;
+const SPILL_MAX: f32 = 3.0;
+/// Over water the shore waves instead: `SHORE.0` give or take `SHORE.1`, a crest every 8 to
+/// 16 pixels, 3 to 6 pixels from crest to trough.
+const SHORE: (f32, f32) = (2.25, 2.25);
+/// The radius an outer corner of a ground is rounded off with, and an inner corner filled
+/// in with, before the spill. The spill widens the one and narrows the other, so both come
+/// out rounded about alike, 6 or 7 pixels: the corner of the lower ground loses 2 or 3
+/// pixels across its slant, never a sharp right angle.
+const OUTER: f32 = 4.5;
+const INNER: f32 = 8.0;
+/// The rim in a ground's `edge` colour along the outside of where it spills: in patches,
+/// about half of the edge, up to twice this wide, never an unbroken line.
+const RIM: f32 = 1.3;
+/// Foam on the water along the shore: `FOAM.0` pixels of solid foam, give or take `FOAM.1`
+/// as it comes and goes, then `FOAM.2` of foam broken up in a dither, 4 to 7 in all.
+const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
+/// A ground with a bank (`TileDef::bank`) does not spill: it stops `BANK_IN` pixels inside
+/// the edge of its cells, and the stones of the bank have their middles from `BANK.0` to
+/// `BANK.1` pixels from that edge (negative inside): the row of blocks of `STONE` pixels
+/// along the inside of the edge, so they sit in a line on it, the ground on either side
+/// showing between them.
+const BANK_IN: f32 = -2.0;
+const BANK: (f32, f32) = (-4.0, 0.0);
+/// Stones: one in each `STONE` by `STONE` block of pixels, somewhere in it, round, with a
+/// radius from `STONE_R.0` to `STONE_R.1` pixels, side by side with a darker joint between.
+const STONE: i32 = 4;
+const STONE_R: (f32, f32) = (1.9, 2.7);
+/// The side of a cell with an `inset` shows its neighbour's ground in a strip this many
+/// pixels wide, darkened this much towards the ink on the east side, the shade of the bank.
+pub const INSET: i32 = 3;
+pub const INSET_SHADE: f32 = 0.35;
+
+/// Signed distance in pixels from a point (`dx`, `dy`) away from a corner of the cells to the
+/// ground covering `cells` of the four that meet there (bit 0 the top left, 1 the top right,
+/// 2 the bottom left, 3 the bottom right), negative inside. Two cells side by side give a
+/// straight edge on the cells' edge; one cell alone a corner rounded off with `OUTER`; three
+/// a corner filled in with `INNER`; two across the corner, the two corners apart.
+fn cover(cells: u8, dx: f32, dy: f32) -> f32 {
+    match cells {
+        0 => f32::MAX,
+        0b1111 => f32::MIN,
+        0b0011 => dy,
+        0b1100 => -dy,
+        0b0101 => dx,
+        0b1010 => -dx,
+        0b1001 => quadrant(0, dx, dy, OUTER).min(quadrant(3, dx, dy, OUTER)),
+        0b0110 => quadrant(1, dx, dy, OUTER).min(quadrant(2, dx, dy, OUTER)),
+        c if c.count_ones() == 1 => quadrant(c.trailing_zeros(), dx, dy, OUTER),
+        c => -quadrant((!c & 0b1111).trailing_zeros(), dx, dy, INNER),
+    }
+}
+
+/// Signed distance from (`dx`, `dy`) to one of the four cells round a corner (0 the top left,
+/// 1 the top right, 2 the bottom left, 3 the bottom right), its corner at the meeting point
+/// rounded with radius `r`.
+fn quadrant(q: u32, dx: f32, dy: f32, r: f32) -> f32 {
+    let u = if q & 1 == 1 { dx } else { -dx };
+    let v = if q & 2 == 2 { dy } else { -dy };
+    let (a, b) = (r - u, r - v);
+    a.max(0.0).hypot(b.max(0.0)) + a.max(b).min(0.0) - r
+}
+
+/// The grounds round one corner of the cells, from the four cells that meet there, one for
+/// each terrain, highest priority first (ties in the order met: top left, top right, bottom
+/// left, bottom right): a tile of that terrain and which of the four cells it covers (the bits
+/// of `cover`). `x`, `y`: the corner's world pixel.
+struct Corner {
+    x: i32,
+    y: i32,
+    grounds: [(usize, u8); 4],
+    n: usize,
+    /// The colours of a bank of stones, dark to light, and of foam (cream, ice), looked up
+    /// the first time a pixel shows them.
+    stones: OnceCell<[Rgb; 4]>,
+    foam: OnceCell<[Rgb; 2]>,
+    /// The stones of a bank round it, worked out the first time a pixel is near one.
+    lattice: OnceCell<Box<Lattice>>,
+}
+
+/// The stone in the block of `STONE` pixels (`gx`, `gy`): its middle, somewhere in the block,
+/// its radius and a number for it.
+fn stone_at(gx: i32, gy: i32) -> (f32, f32, f32, u64) {
+    let h = mix(gx as i64, gy as i64, 23);
+    let span = (STONE - 1) as f32;
+    let mx = (gx * STONE) as f32 + 0.5 + unit(h) * span;
+    let my = (gy * STONE) as f32 + 0.5 + unit(h << 24) * span;
+    let r = STONE_R.0 + (STONE_R.1 - STONE_R.0) * unit(h << 12);
+    (mx, my, r, h)
+}
+
+/// Blocks of stones along a side of the lattice round a corner: those over its 16 by 16
+/// pixels and one more all round, so each pixel there finds the nine nearest its own.
+const LATTICE: i32 = TILE / STONE + 2;
+
+/// The stones round a corner, worked out once for all its pixels near a bank: from block
+/// (`ox`, `oy`), row by row; and for each, once asked, whether it is one of the bank of a
+/// terrain.
+struct Lattice {
+    ox: i32,
+    oy: i32,
+    stones: [(f32, f32, f32, u64); (LATTICE * LATTICE) as usize],
+    banked: [Cell<Option<(usize, bool)>>; (LATTICE * LATTICE) as usize],
+}
+
+impl Lattice {
+    fn new(x: i32, y: i32) -> Self {
+        let (ox, oy) = (
+            (x - TILE / 2).div_euclid(STONE) - 1,
+            (y - TILE / 2).div_euclid(STONE) - 1,
+        );
+        Self {
+            ox,
+            oy,
+            stones: std::array::from_fn(|i| {
+                let i = i as i32;
+                stone_at(ox + i % LATTICE, oy + i / LATTICE)
+            }),
+            banked: std::array::from_fn(|_| Cell::new(None)),
+        }
+    }
+
+    /// The stone nearest the world pixel (`wx`, `wy`): which, its middle, radius and number,
+    /// the same for every pixel of it, and whether the pixel is on the joint with the next
+    /// nearest stone.
+    fn nearest(&self, wx: i32, wy: i32) -> (usize, (f32, f32, f32, u64), bool) {
+        let (px, py) = (wx as f32 + 0.5, wy as f32 + 0.5);
+        let (ix, iy) = (wx.div_euclid(STONE), wy.div_euclid(STONE));
+        let mut best = (f32::MAX, 0);
+        let mut next = f32::MAX;
+        for gy in iy - 1..=iy + 1 {
+            for gx in ix - 1..=ix + 1 {
+                let (x, y) = (gx - self.ox, gy - self.oy);
+                debug_assert!((0..LATTICE).contains(&x) && (0..LATTICE).contains(&y));
+                let i = (y * LATTICE + x) as usize;
+                let (mx, my, _, _) = self.stones[i];
+                let d = (px - mx).hypot(py - my);
+                if d < best.0 {
+                    next = best.0;
+                    best = (d, i);
+                } else if d < next {
+                    next = d;
+                }
+            }
+        }
+        (best.1, self.stones[best.1], next - best.0 < 0.7)
+    }
+}
+
+/// What a pixel near a corner of the cells shows, by the index of a ground in its `Corner`.
+enum Show {
+    Ground(usize),
+    /// The rim in that ground's `edge` colour.
+    Rim(usize),
+    /// A stone of that ground's bank, where in the stone the pixel is (from its middle, as a
+    /// share of its radius) and a number for the stone; none on the joint with the next.
+    Bank(Bank, f32, f32, Option<u64>),
+    /// The lowest ground, this many pixels from where the others end (for the foam).
+    Shore(f32),
+}
+
+/// What a pixel near a corner of the cells shows, as far as it holds whatever the time: the
+/// same at every frame, by day and by night. The colours, the frames of the textures and
+/// the foam coming and going are the moment's (see `Painter::tint`).
+#[derive(Clone, Copy)]
+enum Seen {
+    /// That ground's texture.
+    Ground(u8),
+    /// That ground's rim.
+    Rim(u8),
+    /// A stone of a bank, in one of its four tones, dark to light (0 the joint).
+    Stone(u8),
+    /// The lowest ground, this many pixels from where the others end.
+    Shore(f32),
+}
+
+impl Seen {
+    /// The look as one byte, and the distance of a shore (else 0).
+    fn pack(self) -> (u8, f32) {
+        match self {
+            Seen::Ground(k) => (k, 0.0),
+            Seen::Rim(k) => (4 + k, 0.0),
+            Seen::Stone(t) => (8 + t, 0.0),
+            Seen::Shore(gap) => (12, gap),
+        }
+    }
+
+    fn unpack(code: u8, gap: f32) -> Seen {
+        match code {
+            0..4 => Seen::Ground(code),
+            4..8 => Seen::Rim(code - 4),
+            8..12 => Seen::Stone(code - 8),
+            _ => Seen::Shore(gap),
+        }
+    }
+}
+
+/// The ground of one map worked out once, a quarter of a cell at a time as it comes into
+/// view, for `Painter::paint_ground_with`: which quarters are one texture, and what each
+/// pixel of the others shows (`Seen`). The colours are not kept: they follow the time of day,
+/// the frames of the textures and the foam the clock. It holds while the field's tiles stay
+/// the same (`Field::generation`): a new map, or a patch laid or lifted, starts it afresh.
+#[derive(Default)]
+pub struct GroundCache {
+    generation: u64,
+    /// Quarters across the map, and down.
+    size: (i32, i32),
+    quarters: Vec<Quarter>,
+    /// The quarters at a border, by `Quarter::Mixed`.
+    mixed: Vec<Mixed>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Quarter {
+    /// Not in view since the tiles last changed.
+    Unknown,
+    /// Worked out at every frame: an inset strip runs through it, or its ground does not
+    /// blend and is not a texture (see `Painter::paint_ground`).
+    Live,
+    /// All that ground tile's texture.
+    Plain(usize),
+    /// At a border: the index of its looks.
+    Mixed(usize),
+}
+
+/// A quarter at a border: the grounds round its corner and the look of each of its pixels,
+/// row by row, with the distance for those on a shore.
+struct Mixed {
+    grounds: [(usize, u8); 4],
+    n: usize,
+    looks: [u8; 64],
+    gaps: Option<Box<[f32; 64]>>,
+}
+
+impl GroundCache {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Forget everything when the field's tiles are not those last worked out.
+    fn follow(&mut self, field: &Field) {
+        let size = (field.width * 2, field.height * 2);
+        if self.generation != field.generation || self.size != size || self.quarters.is_empty() {
+            self.generation = field.generation;
+            self.size = size;
+            self.quarters.clear();
+            self.quarters
+                .resize((size.0 * size.1).max(0) as usize, Quarter::Unknown);
+            self.mixed.clear();
+        }
+    }
+
+    /// Where quarter (`qx`, `qy`) is kept, if it lies on the map.
+    fn slot(&self, qx: i32, qy: i32) -> Option<usize> {
+        ((0..self.size.0).contains(&qx) && (0..self.size.1).contains(&qy))
+            .then(|| (qy * self.size.0 + qx) as usize)
+    }
+
+    /// How many quarters at a border it keeps.
+    pub fn borders(&self) -> usize {
+        self.mixed.len()
+    }
 }
 
 /// What the renderer needs to know about each tile kind, looked up once per frame.
@@ -73,6 +349,9 @@ struct Kind<'a> {
     anim: Option<&'a Anim>,
     terrain: usize,
     edge: Option<Rgb>,
+    /// The rim is in the line ink: an outline (the edge of a wood's roof), drawn whole,
+    /// where any other rim is ground showing through, in patches.
+    outline: bool,
 }
 
 pub struct Painter<'a> {
@@ -90,6 +369,8 @@ pub struct Painter<'a> {
     frame: u64,
     /// Dusk, night and dawn: animations play their night frames.
     night: bool,
+    /// Some tile has an `inset`: without one, a cell's ground is the same for every pixel.
+    insets: bool,
 }
 
 impl<'a> Painter<'a> {
@@ -118,6 +399,9 @@ impl<'a> Painter<'a> {
         lit: &'a Palette,
     ) -> Self {
         let mut names: Vec<String> = Vec::new();
+        // An outline is told by the base colours, the same at any hour.
+        let base = &art.palette;
+        let ink = base.by_name("line-ink");
         let kinds = content
             .tiles
             .iter()
@@ -130,18 +414,25 @@ impl<'a> Painter<'a> {
                         names.len() - 1
                     }
                 };
+                let edge = def
+                    .edge
+                    .and_then(|k| palette.index(k))
+                    .map(|i| palette.colors[i as usize]);
+                let base_edge = def
+                    .edge
+                    .and_then(|k| base.index(k))
+                    .map(|i| base.colors[i as usize]);
                 Kind {
                     def,
                     sprite: art.sprite(&def.sprite),
                     anim: content.anims.get(&def.sprite),
                     terrain,
-                    edge: def
-                        .edge
-                        .and_then(|k| palette.index(k))
-                        .map(|i| palette.colors[i as usize]),
+                    edge,
+                    outline: base_edge.is_some() && base_edge == ink,
                 }
             })
             .collect();
+        let insets = content.tiles.iter().any(|d| d.inset != Inset::None);
         Painter {
             art,
             palette,
@@ -152,6 +443,7 @@ impl<'a> Painter<'a> {
             grounds: (0, 0, 0, Vec::new()),
             frame,
             night: false,
+            insets,
         }
     }
 
@@ -221,6 +513,63 @@ impl<'a> Painter<'a> {
         self.infer_ground(tx, ty)
     }
 
+    /// The side of cell (`tx`, `ty`) its tile's `inset` is on: 1 east, -1 west, 0 none.
+    fn inset(&self, tx: i32, ty: i32) -> i32 {
+        if !self.insets {
+            return 0;
+        }
+        match self.tile(tx, ty).map(|i| self.kind(i).def.inset) {
+            Some(Inset::E) => 1,
+            Some(Inset::W) => -1,
+            _ => 0,
+        }
+    }
+
+    /// The side of its cell whose inset strip the world pixel (`wx`, `wy`) lies in: 1 east,
+    /// -1 west, 0 none.
+    fn strip(&self, wx: i32, wy: i32) -> i32 {
+        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let side = self.inset(tx, ty);
+        let x = wx - tx * TILE;
+        if (side == 1 && x >= TILE - INSET) || (side == -1 && x < INSET) {
+            side
+        } else {
+            0
+        }
+    }
+
+    /// The cell whose ground cell (`tx`, `ty`) has for the world pixel (`wx`, `wy`): its own,
+    /// or, when its tile has an `inset`, its neighbour's on that side for the pixels beyond
+    /// it and those in a strip on the same side of a cell of its column, so a run of them
+    /// down a scarp is one strip of the lower ground, its edge inside the cells.
+    fn source(&self, tx: i32, ty: i32, wx: i32, wy: i32) -> (i32, i32) {
+        let side = self.inset(tx, ty);
+        if side == 0 {
+            return (tx, ty);
+        }
+        let col = wx.div_euclid(TILE);
+        if col == tx + side || (col == tx && self.strip(wx, wy) == side) {
+            (tx + side, ty)
+        } else {
+            (tx, ty)
+        }
+    }
+
+    /// The ground of cell (`tx`, `ty`) for the world pixel (`wx`, `wy`) (see `source`).
+    fn ground_for(&self, tx: i32, ty: i32, wx: i32, wy: i32) -> Option<usize> {
+        let (x, y) = self.source(tx, ty, wx, wy);
+        self.ground(x, y)
+    }
+
+    /// `col` in the shade of the bank when the world pixel lies in an east inset strip.
+    fn shaded(&self, col: Rgb, wx: i32, wy: i32) -> Rgb {
+        if self.strip(wx, wy) == 1 {
+            col.lerp(INK, INSET_SHADE)
+        } else {
+            col
+        }
+    }
+
     /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
     /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
@@ -267,189 +616,544 @@ impl<'a> Painter<'a> {
 
     /// The colour of the ground at a world pixel.
     pub fn ground_px(&self, wx: i32, wy: i32) -> Rgb {
-        let (tx, ty) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let col = self.ground_of(self.source(x, y, wx, wy), wx, wy);
+        self.shaded(col, wx, wy)
+    }
+
+    /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
+    fn ground_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Rgb {
         let Some(own) = self.ground(tx, ty) else {
             return INK;
         };
         if !self.kind(own).def.blend {
             return self.texel(own, tx, ty, wx, wy);
         }
-        // The four tile centres around this pixel, weighted by closeness.
-        let (gx, gy) = (wx - TILE / 2, wy - TILE / 2);
-        let (cx, cy) = (gx.div_euclid(TILE), gy.div_euclid(TILE));
-        let fx = (gx.rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
-        let fy = (gy.rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
-        let corners = [
-            (cx, cy, (1.0 - fx) * (1.0 - fy)),
-            (cx + 1, cy, fx * (1.0 - fy)),
-            (cx, cy + 1, (1.0 - fx) * fy),
-            (cx + 1, cy + 1, fx * fy),
-        ];
+        // The corner of the cells nearest this pixel.
+        let (cx, cy) = (
+            (wx - TILE / 2).div_euclid(TILE),
+            (wy - TILE / 2).div_euclid(TILE),
+        );
+        let corner = self.corner(own, cx, cy, (wx, wy));
+        if corner.n == 1 {
+            return self.texel(own, tx, ty, wx, wy);
+        }
+        self.colour(&corner, wx, wy, |k| {
+            self.texel(corner.grounds[k].0, tx, ty, wx, wy)
+        })
+    }
+
+    /// The grounds round the corner where cells (`cx`, `cy`) to (`cx + 1`, `cy + 1`) meet, for
+    /// the world pixel (`wx`, `wy`) on ground `own`: a cell whose ground does not blend counts as
+    /// `own`.
+    fn corner(&self, own: usize, cx: i32, cy: i32, (wx, wy): (i32, i32)) -> Corner {
         let own_t = self.kind(own).terrain;
-        // (terrain, weight, a tile of that terrain)
-        let mut groups: [(usize, f32, usize); 4] = [(usize::MAX, 0.0, 0); 4];
+        let mut grounds = [(0usize, 0u8); 4];
+        let mut terrains = [usize::MAX; 4];
         let mut n = 0;
-        for (x, y, w) in corners {
+        for (i, (x, y)) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)]
+            .into_iter()
+            .enumerate()
+        {
             let t = self
-                .ground(x, y)
+                .ground_for(x, y, wx, wy)
                 .filter(|t| self.kind(*t).def.blend)
                 .unwrap_or(own);
             let terr = self.kind(t).terrain;
-            match groups[..n].iter_mut().find(|g| g.0 == terr) {
-                Some(g) => g.1 += w,
+            match terrains[..n].iter().position(|&g| g == terr) {
+                Some(k) => grounds[k].1 |= 1 << i,
                 None => {
-                    groups[n] = (terr, w, if terr == own_t { own } else { t });
+                    terrains[n] = terr;
+                    grounds[n] = (if terr == own_t { own } else { t }, 1 << i);
                     n += 1;
                 }
             }
         }
-        if n == 1 {
-            return self.texel(own, tx, ty, wx, wy);
+        grounds[..n].sort_by_key(|g| std::cmp::Reverse(self.kind(g.0).def.priority));
+        Corner {
+            x: (cx + 1) * TILE,
+            y: (cy + 1) * TILE,
+            grounds,
+            n,
+            stones: OnceCell::new(),
+            foam: OnceCell::new(),
+            lattice: OnceCell::new(),
         }
-        let groups = &mut groups[..n];
-        groups.sort_by_key(|g| std::cmp::Reverse(self.kind(g.2).def.priority));
-        let nz = noise(wx, wy) * 0.2;
-        for g in &groups[..n - 1] {
-            let v = g.1 + nz;
-            if v > 0.5 {
-                if v < 0.58
-                    && let Some(e) = self.kind(g.2).edge
-                {
-                    return e;
+    }
+
+    /// Which ground of `c` the world pixel (`wx`, `wy`) shows. The highest that reaches the
+    /// pixel takes it: each reaches its own cells and spills a few pixels past their edge,
+    /// by the noise of the place; the lowest takes what is left.
+    fn show(&self, c: &Corner, wx: i32, wy: i32) -> Show {
+        let (dx, dy) = ((wx - c.x) as f32 + 0.5, (wy - c.y) as f32 + 0.5);
+        // The ground just above water, when the lowest here is water, has a shore instead.
+        let shore = self.kind(c.grounds[c.n - 1].0).def.water;
+        // Too far to reach the pixel, or to foam there: nothing to work out.
+        let far = |over_water: bool| {
+            if over_water {
+                SHORE.0 + SHORE.1 + FOAM.0 + FOAM.1 + FOAM.2
+            } else {
+                SPILL_MAX
+            }
+        };
+        // The spill and the width of the rim vary along the edge, a different run on each
+        // line of the grid: the coarse noise has its lattice points on the middle of the
+        // cells, so each cell's stretch of an edge spills its own depth, and the fine noise
+        // makes the tufts. Never less than nothing: a ground covers its own cells up to
+        // their edge.
+        // Pixels go in pairs along the edge, so neither a tuft nor a patch of the rim is
+        // ever a lone pixel. An outline is one pixel wide along the outside of the spill,
+        // and down the side of each step in it, so it never breaks.
+        let along = |t: i32, line: i32, over_water: bool, outline: bool| {
+            let spill = |t: i32| {
+                if over_water {
+                    SHORE.0 + SHORE.1 * noise(t, 8, line, 10)
+                } else {
+                    (SPILL
+                        + SPILL_CELL * noise(t + TILE / 2, TILE, line, 9)
+                        + SPILL_FINE * noise(t, 3, line, 8))
+                    .clamp(0.0, SPILL_MAX)
                 }
-                return self.texel(g.2, tx, ty, wx, wy);
+            };
+            let t = t & !1;
+            let here = spill(t);
+            let rim = if outline {
+                here - spill(t - 2).min(spill(t + 2)).min(here) + 1.0
+            } else {
+                2.0 * RIM * noise(t, 3, line, 13)
+            };
+            (here, rim)
+        };
+        // How far a ground covering `cells` spills here, and how wide its rim is. Round a
+        // corner both edges count, the one running east to west more on its side of the
+        // slant, with a soft change across it so the tufts do not jump there.
+        let spill_at = |cells: u8, over_water: bool, outline: bool| {
+            let east_west = match cells {
+                0b0011 | 0b1100 => 1.0,
+                0b0101 | 0b1010 => 0.0,
+                _ => ((dx.abs() - dy.abs()) / 4.0 + 0.5).clamp(0.0, 1.0),
+            };
+            if east_west == 1.0 {
+                along(wx, c.y, over_water, outline)
+            } else if east_west == 0.0 {
+                along(wy, c.x, over_water, outline)
+            } else {
+                let ((s1, r1), (s0, r0)) = (
+                    along(wx, c.y, over_water, outline),
+                    along(wy, c.x, over_water, outline),
+                );
+                (
+                    s1 * east_west + s0 * (1.0 - east_west),
+                    r1 * east_west + r0 * (1.0 - east_west),
+                )
+            }
+        };
+        // Ground `k` reaching the pixel `d` from its cells: its rim, if it has one, along the
+        // outside of the spill.
+        let reach = |k: usize, d: f32, spill: f32, rim: f32| {
+            if self.kind(c.grounds[k].0).edge.is_some() && d > spill - rim {
+                Show::Rim(k)
+            } else {
+                Show::Ground(k)
+            }
+        };
+        let mut gap = f32::MAX;
+        // The cells of the grounds above, that spill, met so far; how many; the nearest.
+        let (mut union, mut spilling, mut near) = (0u8, 0, (f32::MAX, 0));
+        for (k, &(tile, cells)) in c.grounds[..c.n - 1].iter().enumerate() {
+            let d = cover(cells, dx, dy);
+            let kind = self.kind(tile);
+            if let Some(bank) = kind.def.bank {
+                if d < BANK.1 + STONE_R.1 && d > BANK.0 - STONE_R.1 {
+                    let lattice = c.lattice.get_or_init(|| Box::new(Lattice::new(c.x, c.y)));
+                    let (i, (mx, my, r, h), joint) = lattice.nearest(wx, wy);
+                    let (vx, vy) = (wx as f32 + 0.5 - mx, wy as f32 + 0.5 - my);
+                    if vx.hypot(vy) < r && self.banked(lattice, i, kind.terrain) {
+                        return Show::Bank(
+                            bank,
+                            vx / r,
+                            vy / r,
+                            if joint { None } else { Some(h) },
+                        );
+                    }
+                }
+                if d < BANK_IN {
+                    return Show::Ground(k);
+                }
+                gap = gap.min(d - BANK_IN);
+                continue;
+            }
+            if d < -2.0 * RIM {
+                return Show::Ground(k);
+            }
+            // Water over water is one water: no shore, foam or rim between them, only the
+            // ragged spill of the one into the other (a river's mouth into the sea).
+            let wet = shore && kind.def.water;
+            let over_water = shore && k == c.n - 2 && !wet;
+            if d < far(over_water) {
+                let (spill, rim) = spill_at(cells, over_water, kind.outline);
+                if d < spill {
+                    return if wet {
+                        Show::Ground(k)
+                    } else {
+                        reach(k, d, spill, rim)
+                    };
+                }
+                if !wet {
+                    gap = gap.min(d - spill);
+                }
+            }
+            // Two or more higher grounds round a lower one: the corner they make together is
+            // rounded off or filled in as one ground's would be, its pixels going to the
+            // nearest of them, so the lower ground never keeps a sharp corner between them.
+            union |= cells;
+            spilling += 1;
+            if d < near.0 {
+                near = (d, k);
+            }
+            if spilling > 1 {
+                let du = cover(union, dx, dy);
+                if du < near.0 && du < far(over_water) {
+                    let nearest = self.kind(c.grounds[near.1].0);
+                    let (spill, rim) = spill_at(union, over_water, nearest.outline);
+                    let wet = shore && nearest.def.water;
+                    if du < spill {
+                        return if wet {
+                            Show::Ground(near.1)
+                        } else {
+                            reach(near.1, du, spill, rim)
+                        };
+                    }
+                    if !wet {
+                        gap = gap.min(du - spill);
+                    }
+                }
             }
         }
-        let low = groups[n - 1];
-        let mut col = self.texel(low.2, tx, ty, wx, wy);
-        if self.kind(low.2).def.water {
-            // Foam laps at the shore, coming and going.
-            let near = groups[..n - 1]
-                .iter()
-                .map(|g| g.1 + nz)
-                .fold(0.0f32, f32::max);
-            let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
-            let band = 0.11 + 0.04 * t.sin();
-            let pal = self.palette;
-            if near > 0.5 - band * 0.45 {
-                col = pal.named("cream");
-            } else if near > 0.5 - band {
-                col = pal.named("ice");
+        Show::Shore(gap)
+    }
+
+    /// Whether stone `i` of `lattice` is one of the bank of the ground of `terrain`, worked out
+    /// once for each stone.
+    fn banked(&self, lattice: &Lattice, i: usize, terrain: usize) -> bool {
+        match lattice.banked[i].get() {
+            Some((t, b)) if t == terrain => b,
+            _ => {
+                let (mx, my, _, _) = lattice.stones[i];
+                let b = self.in_bank(terrain, mx, my);
+                lattice.banked[i].set(Some((terrain, b)));
+                b
             }
         }
-        col
+    }
+
+    /// Whether the stone with its middle at (`mx`, `my`) is one of the bank of the ground of
+    /// `terrain`: worked out from the cells round the corner nearest that middle, so every
+    /// pixel of the stone gets the same answer, whichever corner it lies nearest.
+    fn in_bank(&self, terrain: usize, mx: f32, my: f32) -> bool {
+        let half = (TILE / 2) as f32;
+        let cx = ((mx - half) / TILE as f32).floor() as i32;
+        let cy = ((my - half) / TILE as f32).floor() as i32;
+        let mut cells = 0;
+        for (i, (x, y)) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)]
+            .into_iter()
+            .enumerate()
+        {
+            if self
+                .ground(x, y)
+                .is_some_and(|t| self.kind(t).terrain == terrain)
+            {
+                cells |= 1 << i;
+            }
+        }
+        let m = cover(
+            cells,
+            mx - ((cx + 1) * TILE) as f32,
+            my - ((cy + 1) * TILE) as f32,
+        );
+        m > BANK.0 && m < BANK.1
+    }
+
+    /// The colour of the world pixel (`wx`, `wy`) near corner `c`, with `texel(k)` the colour
+    /// of ground `k`'s texture there. Foam laps where water meets other ground.
+    fn colour(&self, c: &Corner, wx: i32, wy: i32, texel: impl Fn(usize) -> Rgb) -> Rgb {
+        self.tint(c, self.look(c, wx, wy), wx, wy, texel)
+    }
+
+    /// What the world pixel (`wx`, `wy`) near corner `c` shows, whatever the time.
+    fn look(&self, c: &Corner, wx: i32, wy: i32) -> Seen {
+        match self.show(c, wx, wy) {
+            Show::Ground(k) => Seen::Ground(k as u8),
+            Show::Rim(k) => Seen::Rim(k as u8),
+            // The joint.
+            Show::Bank(Bank::Stone, _, _, None) => Seen::Stone(0),
+            Show::Bank(Bank::Stone, vx, vy, Some(h)) => {
+                // Lit from the top left: light on that side of each stone, dark on the other.
+                let base = 1 + u8::from(h % 3 == 0);
+                let lit = vx + vy;
+                Seen::Stone(if lit < -0.7 {
+                    base + 1
+                } else if lit > 0.6 {
+                    base - 1
+                } else {
+                    base
+                })
+            }
+            Show::Shore(gap) => Seen::Shore(gap),
+        }
+    }
+
+    /// The colour of `look` at the world pixel (`wx`, `wy`) near corner `c` at this moment,
+    /// with `texel(k)` the colour of ground `k`'s texture there.
+    fn tint(&self, c: &Corner, look: Seen, wx: i32, wy: i32, texel: impl Fn(usize) -> Rgb) -> Rgb {
+        match look {
+            Seen::Ground(k) => texel(k as usize),
+            Seen::Rim(k) => self.kind(c.grounds[k as usize].0).edge.unwrap_or(INK),
+            Seen::Stone(t) => {
+                let stones = c.stones.get_or_init(|| {
+                    ["stone-2", "stone-3", "stone-4", "stone-5"].map(|s| self.palette.named(s))
+                });
+                stones[t as usize]
+            }
+            Seen::Shore(gap) => {
+                let low = c.n - 1;
+                let col = texel(low);
+                if !self.kind(c.grounds[low].0).def.water {
+                    return col;
+                }
+                // Coming and going.
+                let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
+                let solid = FOAM.0 + FOAM.1 * t.sin();
+                if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
+                    return col;
+                }
+                let foam = c
+                    .foam
+                    .get_or_init(|| [self.palette.named("cream"), self.palette.named("ice")]);
+                foam[usize::from(gap >= solid * 0.5)]
+            }
+        }
     }
 
     /// Ground for the whole canvas, a quarter of a tile at a time. Each pixel of a quarter
-    /// mixes the same four tile centres (see `ground_px`): when they all blend as the tile's
+    /// lies nearest the same corner of the cells and is decided by the four cells that meet
+    /// there (see `ground_px`): when they all blend as the tile's
     /// own terrain, or the tile does not blend at all, every pixel of the quarter is the
     /// tile's own texture, and its frame is picked once and copied. Only quarters at a border
     /// between terrains go pixel by pixel. The picture is the same as `ground_px` everywhere.
     pub fn paint_ground(&self, c: &mut Canvas, cam_x: i32, cam_y: i32) {
-        const HALF: i32 = TILE / 2;
+        self.paint_quarters(c, (cam_x, cam_y), None);
+    }
+
+    /// The same picture as `paint_ground`, with what does not change from frame to frame
+    /// kept in `cache`, worked out the first time each quarter comes into view.
+    pub fn paint_ground_with(
+        &self,
+        c: &mut Canvas,
+        cam_x: i32,
+        cam_y: i32,
+        cache: &mut GroundCache,
+    ) {
+        cache.follow(self.field);
+        self.paint_quarters(c, (cam_x, cam_y), Some(cache));
+    }
+
+    fn paint_quarters(
+        &self,
+        c: &mut Canvas,
+        (cam_x, cam_y): (i32, i32),
+        mut cache: Option<&mut GroundCache>,
+    ) {
         let (w, h) = (c.width as i32, c.height as i32);
         let (qx0, qy0) = (cam_x.div_euclid(HALF), cam_y.div_euclid(HALF));
         let (qx1, qy1) = (
             (cam_x + w - 1).div_euclid(HALF),
             (cam_y + h - 1).div_euclid(HALF),
         );
+        let cam = (cam_x, cam_y);
         for qy in qy0..=qy1 {
             let y0 = (qy * HALF - cam_y).max(0);
             let y1 = (qy * HALF + HALF - cam_y).min(h);
-            let ty = qy.div_euclid(2);
-            // The row of tile centres above this quarter's pixels.
-            let cy = ty - 1 + qy.rem_euclid(2);
             for qx in qx0..=qx1 {
                 let x0 = (qx * HALF - cam_x).max(0);
                 let x1 = (qx * HALF + HALF - cam_x).min(w);
-                let tx = qx.div_euclid(2);
-                let cx = tx - 1 + qx.rem_euclid(2);
-                match self.plain_quarter(tx, ty, cx, cy) {
-                    Some((idx, sp)) => {
-                        let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
-                        let (sw, sh) = (sp.width as i32, sp.height as i32);
-                        for y in y0..y1 {
-                            let row = (y + cam_y).rem_euclid(sh) * sw;
-                            for x in x0..x1 {
-                                let i = (row + (x + cam_x).rem_euclid(sw)) as usize;
-                                let col = f.pixels[i]
-                                    .map(|i| self.palette.colors[i as usize])
-                                    .unwrap_or(INK);
-                                c.set(x, y, col);
-                            }
+                let (q, rows) = ((qx, qy), (x0, x1, y0, y1));
+                let Some((k, i)) = cache
+                    .as_deref_mut()
+                    .and_then(|k| k.slot(qx, qy).map(|i| (k, i)))
+                else {
+                    self.paint_quarter(c, q, rows, cam);
+                    continue;
+                };
+                if k.quarters[i] == Quarter::Unknown {
+                    k.quarters[i] = self.work_out(q, &mut k.mixed);
+                }
+                let t = (qx.div_euclid(2), qy.div_euclid(2));
+                match k.quarters[i] {
+                    Quarter::Plain(idx) => {
+                        if let Some(sp) = self.kind(idx).sprite {
+                            self.paint_plain(c, idx, sp, t, rows, cam);
                         }
                     }
-                    None => {
-                        let rows = (x0, x1, y0, y1);
-                        if !self.paint_mixed_quarter(c, (tx, ty), (cx, cy), rows, (cam_x, cam_y)) {
-                            for y in y0..y1 {
-                                for x in x0..x1 {
-                                    c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
-                                }
-                            }
-                        }
-                    }
+                    Quarter::Mixed(m) => self.paint_kept(c, &k.mixed[m], q, rows, cam),
+                    _ => self.paint_quarter(c, q, rows, cam),
                 }
             }
         }
     }
 
-    /// A quarter of tile `t` at a border between terrains, whose pixels all mix the tile
-    /// centres from `corner` to `corner + (1, 1)`: what `ground_px` does for each pixel, with
-    /// everything that is the same across the quarter worked out once. The canvas pixels
-    /// `x0..x1` by `y0..y1` are painted; false, painting nothing, when the tile is not one this
-    /// handles (no ground, or ground that does not blend).
-    fn paint_mixed_quarter(
+    /// Quarter `q` (in quarters of a cell, across and down the world) worked out pixel by
+    /// pixel, on the canvas pixels `x0..x1` by `y0..y1`.
+    fn paint_quarter(
         &self,
         c: &mut Canvas,
-        (tx, ty): (i32, i32),
-        (cx, cy): (i32, i32),
+        (qx, qy): (i32, i32),
         (x0, x1, y0, y1): (i32, i32, i32, i32),
         (cam_x, cam_y): (i32, i32),
-    ) -> bool {
-        let Some(own) = self.ground(tx, ty) else {
-            return false;
-        };
-        if !self.kind(own).def.blend {
-            return false;
+    ) {
+        let (tx, ty) = (qx.div_euclid(2), qy.div_euclid(2));
+        // The corner of the cells nearest its pixels.
+        let (cx, cy) = (tx - 1 + qx.rem_euclid(2), ty - 1 + qy.rem_euclid(2));
+        let cam = (cam_x, cam_y);
+        if let Some((idx, sp)) = self.plain_quarter(tx, ty, cx, cy, (qx * HALF, qy * HALF)) {
+            self.paint_plain(c, idx, sp, (tx, ty), (x0, x1, y0, y1), cam);
+            return;
         }
-        let own_t = self.kind(own).terrain;
-        // The groups of terrain among the four corners, in the order `ground_px` makes them,
-        // and which group each corner adds its weight to.
-        let corners = [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)];
-        let mut groups: [(usize, usize); 4] = [(usize::MAX, 0); 4];
-        let mut of = [0usize; 4];
-        let mut n = 0;
-        for (i, (x, y)) in corners.into_iter().enumerate() {
-            let t = self
-                .ground(x, y)
-                .filter(|t| self.kind(*t).def.blend)
-                .unwrap_or(own);
-            let terr = self.kind(t).terrain;
-            match groups[..n].iter().position(|g| g.0 == terr) {
-                Some(k) => of[i] = k,
-                None => {
-                    groups[n] = (terr, if terr == own_t { own } else { t });
-                    of[i] = n;
-                    n += 1;
+        // A strip of an inset splits the quarter in two.
+        let split = match self.inset(tx, ty) {
+            1 => tx * TILE + TILE - INSET - cam_x,
+            -1 => tx * TILE + INSET - cam_x,
+            _ => x0,
+        }
+        .clamp(x0, x1);
+        let (t, cell) = ((tx, ty), (cx, cy));
+        let painted = [(x0, split), (split, x1)]
+            .into_iter()
+            .all(|(a, b)| a == b || self.paint_mixed_quarter(c, t, cell, (a, b, y0, y1), cam));
+        if !painted {
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    c.set(x, y, self.ground_px(x + cam_x, y + cam_y));
                 }
             }
         }
-        // Highest priority first, ties in the order met, as `ground_px` sorts them.
-        let mut order: Vec<usize> = (0..n).collect();
-        order.sort_by_key(|&k| std::cmp::Reverse(self.kind(groups[k].1).def.priority));
-        let looks: Vec<_> = order
-            .iter()
-            .map(|&k| {
-                let idx = groups[k].1;
-                let kind = self.kind(idx);
-                let tex = kind
-                    .sprite
-                    .map(|sp| (sp, self.frame_of(sp, kind.anim, tx, ty)));
-                (tex, kind.edge, kind.def.water)
-            })
-            .collect();
-        let texel = |g: usize, wx: i32, wy: i32| match looks[g].0 {
+    }
+
+    /// Ground tile `idx`'s texture `sp`, as it stands on cell `t`, on the canvas pixels
+    /// `x0..x1` by `y0..y1`.
+    fn paint_plain(
+        &self,
+        c: &mut Canvas,
+        idx: usize,
+        sp: &Sprite,
+        (tx, ty): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) {
+        let f = self.frame_of(sp, self.kind(idx).anim, tx, ty);
+        let (sw, sh) = (sp.width as i32, sp.height as i32);
+        for y in y0..y1 {
+            let row = (y + cam_y).rem_euclid(sh) * sw;
+            for x in x0..x1 {
+                let i = (row + (x + cam_x).rem_euclid(sw)) as usize;
+                let col = f.pixels[i]
+                    .map(|i| self.palette.colors[i as usize])
+                    .unwrap_or(INK);
+                c.set(x, y, col);
+            }
+        }
+    }
+
+    /// What quarter `q` is, whatever the time: all one texture, or one to work out at every
+    /// frame (`Quarter::Live`); or, at a border, the look of each of its pixels, added to
+    /// `mixed`.
+    fn work_out(&self, (qx, qy): (i32, i32), mixed: &mut Vec<Mixed>) -> Quarter {
+        let (tx, ty) = (qx.div_euclid(2), qy.div_euclid(2));
+        let (cx, cy) = (tx - 1 + qx.rem_euclid(2), ty - 1 + qy.rem_euclid(2));
+        let at = (qx * HALF, qy * HALF);
+        if let Some((idx, _)) = self.plain_quarter(tx, ty, cx, cy, at) {
+            return Quarter::Plain(idx);
+        }
+        if self.strip(at.0, at.1) != 0 || self.strip(at.0 + HALF - 1, at.1) != 0 {
+            return Quarter::Live;
+        }
+        let Some(own) = self.ground(tx, ty).filter(|&o| self.kind(o).def.blend) else {
+            return Quarter::Live;
+        };
+        let corner = self.corner(own, cx, cy, at);
+        let mut looks = [0u8; 64];
+        let mut gaps: Option<Box<[f32; 64]>> = None;
+        for (i, look) in looks.iter_mut().enumerate() {
+            let (wx, wy) = (at.0 + i as i32 % HALF, at.1 + i as i32 / HALF);
+            let seen = if corner.n == 1 {
+                Seen::Ground(0)
+            } else {
+                self.look(&corner, wx, wy)
+            };
+            let (code, gap) = seen.pack();
+            *look = code;
+            if let Seen::Shore(_) = seen {
+                gaps.get_or_insert_with(|| Box::new([0.0; 64]))[i] = gap;
+            }
+        }
+        mixed.push(Mixed {
+            grounds: corner.grounds,
+            n: corner.n,
+            looks,
+            gaps,
+        });
+        Quarter::Mixed(mixed.len() - 1)
+    }
+
+    /// Quarter `q` at a border from its kept looks, in the colours and frames of the moment,
+    /// on the canvas pixels `x0..x1` by `y0..y1`.
+    fn paint_kept(
+        &self,
+        c: &mut Canvas,
+        m: &Mixed,
+        (qx, qy): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) {
+        let corner = Corner {
+            x: 0,
+            y: 0,
+            grounds: m.grounds,
+            n: m.n,
+            stones: OnceCell::new(),
+            foam: OnceCell::new(),
+            lattice: OnceCell::new(),
+        };
+        let textures = self.textures(&corner, qx.div_euclid(2), qy.div_euclid(2));
+        let (ox, oy) = (qx * HALF, qy * HALF);
+        for y in y0..y1 {
+            let wy = y + cam_y;
+            for x in x0..x1 {
+                let wx = x + cam_x;
+                let i = ((wy - oy) * HALF + wx - ox) as usize;
+                let gap = m.gaps.as_ref().map_or(0.0, |g| g[i]);
+                let seen = Seen::unpack(m.looks[i], gap);
+                let col = self.tint(&corner, seen, wx, wy, |k| self.sample(textures[k], wx, wy));
+                c.set(x, y, col);
+            }
+        }
+    }
+
+    /// The frame of the texture of each ground round corner `c` for cell (`tx`, `ty`), now.
+    fn textures(&self, c: &Corner, tx: i32, ty: i32) -> [Option<(&'a Sprite, &'a Frame)>; 4] {
+        let mut out = [None; 4];
+        for (t, &(idx, _)) in out.iter_mut().zip(&c.grounds[..c.n]) {
+            let kind = self.kind(idx);
+            *t = kind
+                .sprite
+                .map(|sp| (sp, self.frame_of(sp, kind.anim, tx, ty)));
+        }
+        out
+    }
+
+    /// The colour of texture `t` at the world pixel (`wx`, `wy`).
+    fn sample(&self, t: Option<(&Sprite, &Frame)>, wx: i32, wy: i32) -> Rgb {
+        match t {
             Some((sp, f)) => {
                 let x = wx.rem_euclid(sp.width as i32) as usize;
                 let y = wy.rem_euclid(sp.height as i32) as usize;
@@ -458,85 +1162,80 @@ impl<'a> Painter<'a> {
                     .unwrap_or(INK)
             }
             None => INK,
-        };
-        // Where each corner's weight goes once sorted.
-        let mut slot = [0usize; 4];
-        for (i, s) in slot.iter_mut().enumerate() {
-            *s = order.iter().position(|&k| k == of[i]).unwrap_or(0);
         }
+    }
+
+    /// A quarter of tile `t` at a border between terrains, whose pixels all lie nearest the
+    /// corner where cells `corner` to `corner + (1, 1)` meet: what `ground_px` does for each
+    /// pixel, with everything that is the same across the quarter worked out once. The canvas
+    /// pixels `x0..x1` by `y0..y1` are painted, all on the same side of the edge of an inset
+    /// strip; false, painting nothing, when the tile is not one this handles (no ground, or
+    /// ground that does not blend).
+    fn paint_mixed_quarter(
+        &self,
+        c: &mut Canvas,
+        (tx, ty): (i32, i32),
+        (cx, cy): (i32, i32),
+        (x0, x1, y0, y1): (i32, i32, i32, i32),
+        (cam_x, cam_y): (i32, i32),
+    ) -> bool {
+        let at = (x0 + cam_x, y0 + cam_y);
+        let (tx, ty) = self.source(tx, ty, at.0, at.1);
+        let Some(own) = self.ground(tx, ty) else {
+            return false;
+        };
+        if !self.kind(own).def.blend {
+            return false;
+        }
+        let corner = self.corner(own, cx, cy, at);
+        let shade = self.strip(at.0, at.1) == 1;
+        let textures = self.textures(&corner, tx, ty);
+        let texel = |k: usize, wx: i32, wy: i32| self.sample(textures[k], wx, wy);
         for y in y0..y1 {
             let wy = y + cam_y;
-            let fy = ((wy - TILE / 2).rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
             for x in x0..x1 {
                 let wx = x + cam_x;
-                let fx = ((wx - TILE / 2).rem_euclid(TILE) as f32 + 0.5) / TILE as f32;
-                let ws = [
-                    (1.0 - fx) * (1.0 - fy),
-                    fx * (1.0 - fy),
-                    (1.0 - fx) * fy,
-                    fx * fy,
-                ];
-                // Each group's weight, summed in the corners' order as `ground_px` sums it.
-                let mut wsum = [0.0f32; 4];
-                let mut seen = [false; 4];
-                for i in 0..4 {
-                    let g = slot[i];
-                    if seen[g] {
-                        wsum[g] += ws[i];
-                    } else {
-                        wsum[g] = ws[i];
-                        seen[g] = true;
-                    }
-                }
-                let col = if n == 1 {
+                let col = if corner.n == 1 {
                     texel(0, wx, wy)
                 } else {
-                    let nz = noise(wx, wy) * 0.2;
-                    let mut col = None;
-                    for (g, look) in looks.iter().enumerate().take(n - 1) {
-                        let v = wsum[g] + nz;
-                        if v > 0.5 {
-                            col = Some(match look.1 {
-                                Some(e) if v < 0.58 => e,
-                                _ => texel(g, wx, wy),
-                            });
-                            break;
-                        }
-                    }
-                    col.unwrap_or_else(|| {
-                        let low = n - 1;
-                        let mut col = texel(low, wx, wy);
-                        if looks[low].2 {
-                            let near = (0..low).map(|g| wsum[g] + nz).fold(0.0f32, f32::max);
-                            let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
-                            let band = 0.11 + 0.04 * t.sin();
-                            let pal = self.palette;
-                            if near > 0.5 - band * 0.45 {
-                                col = pal.named("cream");
-                            } else if near > 0.5 - band {
-                                col = pal.named("ice");
-                            }
-                        }
-                        col
-                    })
+                    self.colour(&corner, wx, wy, |k| texel(k, wx, wy))
                 };
-                c.set(x, y, col);
+                c.set(
+                    x,
+                    y,
+                    if shade {
+                        col.lerp(INK, INSET_SHADE)
+                    } else {
+                        col
+                    },
+                );
             }
         }
         true
     }
 
-    /// The ground tile at (`tx`, `ty`) and its sprite when a quarter of it whose pixels mix
-    /// the tile centres (`cx`..=`cx + 1`, `cy`..=`cy + 1`) is simply the tile's texture: the
-    /// tile does not blend, or those four blend as its own terrain.
-    fn plain_quarter(&self, tx: i32, ty: i32, cx: i32, cy: i32) -> Option<(usize, &'a Sprite)> {
+    /// The ground tile at (`tx`, `ty`) and its sprite when a quarter of it whose pixels lie
+    /// nearest the corner of cells (`cx`..=`cx + 1`, `cy`..=`cy + 1`) is simply the tile's texture: the
+    /// tile does not blend, or those four blend as its own terrain, and no inset strip lies in
+    /// it. (`wx`, `wy`): its top left world pixel.
+    fn plain_quarter(
+        &self,
+        tx: i32,
+        ty: i32,
+        cx: i32,
+        cy: i32,
+        (wx, wy): (i32, i32),
+    ) -> Option<(usize, &'a Sprite)> {
+        if self.strip(wx, wy) != 0 || self.strip(wx + TILE / 2 - 1, wy) != 0 {
+            return None;
+        }
         let own = self.ground(tx, ty)?;
         let k = self.kind(own);
         let sp = k.sprite?;
         if k.def.blend {
             for (x, y) in [(cx, cy), (cx + 1, cy), (cx, cy + 1), (cx + 1, cy + 1)] {
                 let t = self
-                    .ground(x, y)
+                    .ground_for(x, y, wx, wy)
                     .filter(|t| self.kind(*t).def.blend)
                     .unwrap_or(own);
                 if self.kind(t).terrain != k.terrain {

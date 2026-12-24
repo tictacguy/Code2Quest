@@ -12,7 +12,7 @@ use code2quest::render::Art;
 use code2quest::rng::Rng;
 
 /// The real content with each `(file, from, to)` replacement made (an empty `from` appends).
-/// The inn's real stairs lead to `inn_upstairs`: up from (6, 1), down from its (6, 6).
+/// The inn's real stairs lead to `inn_upstairs`: up from (10, 3), down from its (10, 3).
 fn content(edits: &[(&str, &str, &str)]) -> Content {
     let mut files: Vec<(String, String)> = Assets::embedded()
         .under("", "")
@@ -65,7 +65,7 @@ fn asleep_at_night_up_and_about_by_day() {
     let night = play(hal_in_bed(), "hal_house", 5, 5, 23);
     let h = hal(&night).expect("Hal is at home at night");
     assert!(h.asleep);
-    assert_eq!((h.x, h.y), (9, 5));
+    assert_eq!((h.x, h.y), (9, 2));
     assert_eq!(h.wander, 0, "nobody walks in their sleep");
 
     let day = play(hal_in_bed(), "hal_house", 5, 5, 10);
@@ -75,8 +75,8 @@ fn asleep_at_night_up_and_about_by_day() {
     let plain = play(
         content(&[(
             "data/npcs/thornwick.toml",
-            r#"at = [9, 5], activity = "asleep", pose = "sleep" }"#,
-            r#"at = [9, 5], activity = "asleep" }"#,
+            r#"at = [9, 2], activity = "asleep", pose = "sleep" }"#,
+            r#"at = [9, 2], activity = "asleep" }"#,
         )]),
         "hal_house",
         5,
@@ -88,16 +88,16 @@ fn asleep_at_night_up_and_about_by_day() {
 
 #[test]
 fn a_sleeper_keeps_still_and_does_not_talk() {
-    let mut app = play(hal_in_bed(), "hal_house", 9, 4, 23);
+    let mut app = play(hal_in_bed(), "hal_house", 8, 2, 23);
     let content = app.ctx.content.clone();
     let s = app.session.as_mut().unwrap();
     let mut rng = Rng::new(7);
     for _ in 0..600 {
-        s.field.tick_npcs(&mut rng, &[(9, 4)], &content);
+        s.field.tick_npcs(&mut rng, &[(8, 2)], &content);
     }
     let h = s.field.npcs.iter().find(|n| n.npc == "hal").unwrap();
-    assert_eq!((h.x, h.y), (9, 5), "still in bed");
-    s.g.facing = code2quest::game::Dir::Down;
+    assert_eq!((h.x, h.y), (9, 2), "still in bed");
+    s.g.facing = code2quest::game::Dir::Right;
     app.press(Act::Confirm);
     let q = std::mem::take(&mut app.queue);
     app.stack.extend(q);
@@ -112,7 +112,7 @@ fn a_sleeper_keeps_still_and_does_not_talk() {
 #[test]
 fn stairs_lead_between_two_interiors() {
     let c = content(&[]);
-    let mut app = play(c, "inn", 6, 2, 10);
+    let mut app = play(c, "inn", 10, 4, 10);
     // A step, then the fade to black before the other floor.
     let walk = |app: &mut App, act| {
         app.press(act);
@@ -125,10 +125,11 @@ fn stairs_lead_between_two_interiors() {
         let g = &app.session.as_ref().unwrap().g;
         (g.map.clone(), g.x, g.y)
     };
-    assert_eq!(at(&app), ("inn_upstairs".into(), 6, 5), "up the stairs");
+    assert_eq!(at(&app), ("inn_upstairs".into(), 10, 4), "up the stairs");
     assert!(app.darkness().is_some(), "coming out of black");
-    walk(&mut app, Act::Down);
-    assert_eq!(at(&app), ("inn".into(), 6, 2), "and back down");
+    // Upstairs the stairs stand in the same corner, so the way down is north again.
+    walk(&mut app, Act::Up);
+    assert_eq!(at(&app), ("inn".into(), 10, 4), "and back down");
 }
 
 #[test]
