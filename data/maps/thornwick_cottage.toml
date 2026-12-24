@@ -50,7 +50,7 @@ grid = '''
 
 [[npcs]]
 npc = "ommelda"
-at = [6, 3]
+at = [7, 3]
 
 # Day 2, until she joins the hero.
 [[npcs]]
