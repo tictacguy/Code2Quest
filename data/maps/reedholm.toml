@@ -61,16 +61,16 @@ Y...----δ6/δ-..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
 ..n.....δπ9δ....XXXXXXX.:::::::::::sss>'s~~~~~~~~~~~~~~~~~~~~~~~
 ...Y....δπ9δμ...XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
 ........δπ9δδμ..XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
-Y.......δπx?δδ.....-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
-.n.......Ξoo...ooo--...---............::~~~~~~~~~~~~~~~~~~~~~~~~
-..Y......ooooooooooo...oHH...........--~~~~~~~~~~~~~~~~~~~~~~~~~
-...Y.....ooooooo..ooooooHHoo......oooA~~~¤§~~~~~~~~~~~~~~~~~~~~~
-..........ooo.Y.....ooooHHoooo..oooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
-n.....................oo--oooooooo...ss~~~%%%~~~~~~~~~~~%R%~~~~~
-.Y.....................--....ooo......ss)|%I%~~~~~~~~~~~&&&~~~~~
-..Y.........XXXXX......--....XXXXX....ss|)~g~~~~~~~~~~~~~~~~~~~~
-...n........XXlXX......--....XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
-Y.............----....---....---.........sssss~)|)~~~~~~~~~~~~~~
+Y.......δπx?δδμ....-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
+.n......δΞ│─?δδδδδδδδδδδδδδδδδμ.......::~~~~~~~~~~~~~~~~~~~~~~~~
+..Y.....δUΛ│`βββββ├┤ββββ¥£βh?δδδδδδδ┘s:~~~~~~~~~~~~~~~~~~~~~~~~~
+...Y....δδU┐ξξξξξ┌Πσσσσσ¢¬σq`βββββ÷°βA~~~¤§~~~~~~~~~~~~~~~~~~~~~
+........θδδδδδδδδU┐ξξξξξ»«ξξξξξξξξΦ±ξA~~~~~~~~~~~~~~~~~~%%%~~~~~
+n..............θδδδδδδδδδδδδδδδδδδδδ└ss~~~%%%~~~~~~~~~~~%R%~~~~~
+.Y......................--..........ssss)|%I%~~~~~~~~~~~&&&~~~~~
+..Y.........XXXXX.......--...XXXXX...sss|)~g~~~~~~~~~~~~~~~~~~~~
+...n....Y...XXlXX.......--...XXtXX.....ssmm5E~~~~~~~~~~~~~~~~~~~
+Y.............----......--...---.........sssss~)|)~~~~~~~~~~~~~~
 ..[[[[[...Y.....--------------...............ssssss~)|~~~~~~~~~~
 Y.].vv].--..,...--....--..........Y.n....n....Y...ssss~~~~~~~~~~
 ..].vv..--.,.@..--....--........n....Y....Y......XXXXXXX~~¤§~~~~
@@ -97,10 +97,8 @@ Y....n...]vvvvv].:::--......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "&" = "sand"
 ";" = "reeds"
 "~" = "water"
-"o" = "pond"
 ":" = "cobble"
 "-" = "path"
-"H" = "bridge_v"
 "d" = "dock"
 "m" = "dock_h"
 "1" = "boardwalk_ne"
@@ -169,7 +167,8 @@ Y....n...]vvvvv].:::--......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 ">" = "fish_counter_l"
 "'" = "fish_counter_r"
 
-# The canals: open water, the quays and their cut corners, and the bridge over the west canal.
+# The canals: open water, the quays and their cut corners, the bridges, the steps down to the
+# water and a moored boat.
 "$" = "bridge_canal_h_ne"
 "*" = "bridge_canal_h_nw"
 "/" = "bridge_canal_h_se"
@@ -209,6 +208,24 @@ Y....n...]vvvvv].:::--......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "ξ" = "canal_s"
 "π" = "canal_w"
 "σ" = "canal_water"
+"Φ" = "boat_moored_ring_bl"
+"±" = "boat_moored_ring_br"
+"÷" = "boat_moored_ring_l"
+"°" = "boat_moored_ring_r"
+"¬" = "bridge_canal_v_me"
+"¢" = "bridge_canal_v_mw"
+"£" = "bridge_canal_v_ne"
+"¥" = "bridge_canal_v_nw"
+"«" = "bridge_canal_v_se"
+"»" = "bridge_canal_v_sw"
+"─" = "canal_k_wblbwwwww"
+"│" = "canal_k_wwbwwwdww"
+"┌" = "canal_k_wwwwwdlww"
+"┐" = "canal_k_wwwwxlxdw"
+"└" = "canal_quay_a_sand"
+"┘" = "canal_quay_d_sand"
+"├" = "canal_stairs_n_l"
+"┤" = "canal_stairs_n_r"
 
 # The keep's gate opens on its great hall.
 [[warps]]
