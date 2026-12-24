@@ -1,8 +1,14 @@
 # The lighthouse, ground floor: the family's kitchen and hearth. Every floor is the same round
 # room, 9x7, drawn by two big pieces (`lh_living_top` on 4,1 and `lh_living_low` on 4,6);
-# `lh_void` under the wall and outside the circle is what blocks. The way out is 4,6. The stairs
-# up stand against the back wall on 5,2, in the same place on every floor, and the cells under
-# the two windows (2,2 and 6,2) stay clear.
+# `lh_void` under the wall and outside the circle is what blocks. The way out is 4,6, with the
+# mat on 4,5. The stairs up climb the back wall from their foot on 5,2 to 6,2, in the same place
+# on every floor, and come out on the floor above by its hatch on 7,3: one flight over the
+# other along the east wall. The table stands in the middle in line with the door, a chair on each side;
+# the cupboard and the hearth stand against the back wall, Gran's bookshelf and the sea chart
+# against the curved wall, a plant in the low west corner (1,4). From the mat the way goes
+# round the table on both sides, by 2,5 and by 6,5: a plant on either would shut the stairs off
+# from the door. By day Gran sits at the table on 3,3 and Mum stands by the chart on 7,4, the
+# one spare corner: Gran's cupboard opens from 2,2.
 
 id = "lighthouse"
 name = "The Lighthouse"
@@ -15,10 +21,10 @@ exit = { at = [0, 0], to = "saltmere", pos = [62, 18] }
 grid = '''
 K#######K
 ####A####
-##.C&<.##
-#R......#
-#....rTl#
-##P._..##
+##.C&SE##
+#R..n..M#
+#P.rsl..#
+##.._..##
 K###Z###K
 '''
 
@@ -29,11 +35,14 @@ K###Z###K
 "A" = "lh_living_top"
 "Z" = "lh_living_low"
 "&" = "lh_hearth"
-"<" = "stairs_wood_up"
+"S" = "stair_round_w"
+"E" = "stair_round_e"
 "C" = "cupboard"
+"M" = "sea_chart"
 "P" = "plant"
 "R" = "bookshelf"
-"T" = "table_set"
+"n" = "table_long_n"
+"s" = "table_long_s"
 "_" = "rug"
 "l" = "chair_side_l"
 "r" = "chair_side_r"
@@ -42,25 +51,26 @@ K###Z###K
 [[warps]]
 at = [5, 2]
 to = "lighthouse_upstairs"
-pos = [2, 3]
+pos = [6, 3]
 
 [[npcs]]
 npc = "mother"
-at = [6, 5]
-facing = "up"
+at = [7, 4]
+facing = "left"
 when = ["!flag:bedtime"]
 
 [[npcs]]
 npc = "gran"
-at = [3, 4]
+at = [3, 3]
 facing = "right"
 when = ["!flag:bedtime"]
 
-# The morning after: Mum by the hearth, Dad at the foot of the stairs, the table broken, a chair
-# knocked over, the crockery on the floor.
+# The morning after: Mum by the hearth, Dad at the foot of the stairs, the table broken in the
+# middle, a chair knocked over, the crockery on the floor. The hero comes down onto 5,3, which
+# stays clear.
 [[npcs]]
 npc = "mother"
-at = [4, 3]
+at = [3, 3]
 when = ["flag:massacre"]
 
 [[npcs]]
@@ -69,8 +79,13 @@ at = [6, 3]
 when = ["flag:massacre"]
 
 [[patches]]
-at = [6, 4]
-tile = "table_broken"
+at = [4, 3]
+tile = "table_long_broken_n"
+when = ["flag:massacre"]
+
+[[patches]]
+at = [4, 4]
+tile = "table_long_broken_s"
 when = ["flag:massacre"]
 
 [[patches]]
@@ -79,7 +94,7 @@ tile = "chair_broken"
 when = ["flag:massacre"]
 
 [[patches]]
-at = [4, 4]
+at = [2, 4]
 tile = "crockery_broken"
 when = ["flag:massacre"]
 

@@ -18,7 +18,7 @@ exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
 Λ£»{£,|£+{£j#[@]£j#|-#{»#|»#Π
-Θk..L..±÷...................Ξ
+Θ...L.......................Ξ
 }...........xw^wy...........~
 Θ..........u.%!$.u....PNNNO.Ξ
 Θp54.........*89......Ts;nM.Ξ
@@ -150,8 +150,6 @@ grid = '''
 "§" = "keep_worktable_l"
 "¶" = "keep_worktable_r"
 "¤" = "keg_rack"
-"±" = "long_chest_l"
-"÷" = "long_chest_r"
 "°" = "pot_old"
 "¬" = "sacks"
 "¢" = "shelf_pantry"

@@ -468,7 +468,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     enter(&mut app, "lighthouse");
     leave_by(&mut app, (4, 6), Act::Down);
     enter(&mut app, "boathouse");
-    use_at(&mut app, (4, 3));
+    use_at(&mut app, (5, 3));
     settle(&mut app);
     let s = app.session.as_ref().unwrap();
     assert_eq!(

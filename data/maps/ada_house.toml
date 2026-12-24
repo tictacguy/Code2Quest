@@ -1,5 +1,6 @@
-# Ada and Kit's house: a hearth, a sideboard with the plates, a table with a chair behind it and
-# one at its end, and two beds with a blanket chest and the weaver's basket at their foot.
+# Ada and Kit's house: the hearth between the two windows, a tall sideboard and a tall dresser
+# on either side of it, the long table on a rug with a chair at each side, Ada's bed against the
+# west wall and Kit's against the east, and a plant in each front corner.
 
 id = "ada_house"
 name = "Ada and Kit's House"
@@ -11,15 +12,24 @@ exit = { at = [0, 0], to = "thornwick", pos = [71, 12] }
 
 grid = '''
 #########
-#o#S#&#o#
-#.H.H...#
-#.b.b..h#
-#..123rT#
-#uc789..#
+##o#&#o##
+#b.S.D.b#
+#B.1N3.B#
+#..lMr..#
+#P.789.P#
 ####_####
 '''
 
 [legend]
+"b" = "bed_head"
+"B" = "bed"
+"S" = "sideboard_tall"
+"D" = "dresser_tall"
+"N" = "table_long_n_rug"
+"M" = "table_long_s_rug"
+"l" = "chair_side_r_rug"
+"r" = "chair_side_l_rug"
+"P" = "plant"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
@@ -29,13 +39,6 @@ grid = '''
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"S" = "sideboard"
-"T" = "table_set"
 "_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
-"c" = "blanket_chest"
-"h" = "chair"
 "o" = "window"
-"r" = "chair_side_r"
 "u" = "basket"

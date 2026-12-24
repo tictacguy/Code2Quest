@@ -142,7 +142,7 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
             "{hour}:00"
         );
         // Wynne sleeps at home after the night watch, and eats there at dusk before it.
-        let home = if hour == 19 { (4, 3) } else { (2, 2) };
+        let home = if hour == 19 { (4, 3) } else { (1, 2) };
         assert_eq!(
             everywhere(&app, &g, "wynne"),
             at("wynne_house", home.0, home.1),
@@ -152,9 +152,9 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
     g.time = GameTime(23 * 60);
     assert_eq!(everywhere(&app, &g, "tamsin"), at("inn", 9, 7));
     // At night Kit and Rook are asleep at home.
-    assert_eq!(everywhere(&app, &g, "kit"), at("ada_house", 2, 2));
-    assert_eq!(everywhere(&app, &g, "rook"), at("rook_house", 2, 2));
+    assert_eq!(everywhere(&app, &g, "kit"), at("ada_house", 7, 2));
+    assert_eq!(everywhere(&app, &g, "rook"), at("rook_house", 1, 2));
     assert_eq!(everywhere(&app, &g, "wynne"), at("thornwick", 47, 54));
     // Hal has no story spot: his schedule keeps him at home.
-    assert_eq!(everywhere(&app, &g, "hal"), at("hal_house", 9, 5));
+    assert_eq!(everywhere(&app, &g, "hal"), at("hal_house", 9, 2));
 }

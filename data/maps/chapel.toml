@@ -13,13 +13,13 @@ WWWWWWWWWWWWW
 WWoWWW*WWWoWW
 W|.........|W
 W.........l.W
-WP...(^)...PW
+W....(^)....W
 W....{v}....W
 W...........W
 W.nn.....nn.W
-WP...123...PW
-W....789....W
-Wc....__...wW
+WP.........PW
+W...........W
+Wc...._....wW
 WWWWWW_WWWWWW
 '''
 
@@ -28,12 +28,6 @@ WWWWWW_WWWWWW
 ")" = "bath_tr"
 "*" = "niche_lantern"
 "." = "floor_stone"
-"1" = "carpet_nw"
-"2" = "carpet_n"
-"3" = "carpet_ne"
-"7" = "carpet_sw"
-"8" = "carpet_s"
-"9" = "carpet_se"
 "P" = "plant"
 "W" = "wall_stone"
 "^" = "bath_t"
