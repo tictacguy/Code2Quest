@@ -3,7 +3,7 @@
 //! before the pouch, and the morning on the island gives nothing away before the kitchen.
 
 use code2quest::app::talk::Talk;
-use code2quest::app::{App, Ctx, Mode};
+use code2quest::app::{App, Ctx, Mode, demo};
 use code2quest::assets::Assets;
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, Node};
@@ -550,6 +550,84 @@ fn skrimpa_gives_the_pouch_at_any_hour_before_the_road_east() {
         assert_eq!(g.count("coin_pouch"), 1, "{case}: no pouch");
         assert_eq!(g.gold, coins, "{case}: the coins change");
     }
+}
+
+/// Press a direction for one step, and return everything said until the map is back.
+fn step_and_read(app: &mut App, act: Act) -> String {
+    let mut said = String::new();
+    app.press(act);
+    for _ in 0..2000 {
+        for _ in 0..8 {
+            app.tick();
+        }
+        let walking = app.session.as_ref().is_some_and(|s| s.walk.is_some());
+        match app.stack.last() {
+            Some(Mode::Explore) if !walking && !app.closing() && app.queue.is_empty() => {
+                return said;
+            }
+            Some(Mode::Explore) => {}
+            _ => {
+                said.push_str(&demo::said(app));
+                said.push('\n');
+                app.press(Act::Confirm);
+            }
+        }
+    }
+    panic!("the game never handed control back");
+}
+
+/// On the bridge of the Drownway Mira first wants to see Nilo. Then she turns back whoever has
+/// no pouch, as often as they try, and the chapter goes on. With the pouch she says nothing
+/// there, and the road leads to the scene that ends the chapter.
+#[test]
+fn mira_turns_back_a_party_without_the_pouch() {
+    const NILO: &str = "I want to see Nilo.";
+    const POUCH: &str = "To Skrimpa's.";
+    let west: Cell = (180, 96);
+    let dir = TempDir::new("after-bridge");
+    let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
+    app.press(Act::Confirm);
+    settle(&mut app);
+    {
+        let content = &app.ctx.content;
+        let g = &mut app.session.as_mut().unwrap().g;
+        for f in ["wolves_done", "night_passed", "keeper_down"] {
+            g.flags.insert(f.into());
+        }
+        g.recruit("mira", content);
+        g.repel_steps = 100_000;
+    }
+    app.warp("vale", west.0, west.1);
+    settle(&mut app);
+    let at = |app: &App| {
+        let g = &app.session.as_ref().unwrap().g;
+        (g.map.clone(), (g.x, g.y))
+    };
+    let back = ("vale".to_string(), west);
+
+    let said = step_and_read(&mut app, Act::Right);
+    assert!(said.contains(NILO) && !said.contains(POUCH), "{said}");
+    assert_eq!(at(&app), back);
+
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.flags.insert("nilo_met_after".into());
+    for _ in 0..2 {
+        let said = step_and_read(&mut app, Act::Right);
+        assert!(said.contains(POUCH) && !said.contains(NILO), "{said}");
+        assert_eq!(at(&app), back);
+    }
+    let g = &mut app.session.as_mut().unwrap().g;
+    assert!(!g.flags.contains("thornwick_done"));
+
+    g.add_item("coin_pouch", 1);
+    for x in west.0 + 1..FAR_BANK.0 {
+        let said = step_and_read(&mut app, Act::Right);
+        assert_eq!(said, "", "nothing to say at {x}");
+        assert_eq!(at(&app), ("vale".to_string(), (x, west.1)));
+    }
+    step_and_read(&mut app, Act::Right);
+    let g = &app.session.as_ref().unwrap().g;
+    assert!(g.flags.contains("thornwick_done"), "the chapter ends");
 }
 
 /// Everything there is to read on these maps for a party in this state: signs, and the scenes
