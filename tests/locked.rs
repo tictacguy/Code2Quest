@@ -102,10 +102,23 @@ fn a_locked_newcomer_takes_the_last_companions_place_in_a_full_line_up() {
         if locked {
             g.flags.insert("test_lock".into());
         }
+        // Corvin is no longer as he was when he joined.
+        let corvin = g.party.iter_mut().find(|c| c.id == "corvin").unwrap();
+        corvin.level += 3;
+        assert!(!corvin.equipment.slots.is_empty(), "wearing something");
+        let before = corvin.clone();
+        g.messages.clear();
         g.recruit("ilka", &content);
         let last = if locked { "ilka" } else { "corvin" };
         assert_eq!(g.active, [hero.as_str(), "oswin", "maelis", last]);
         assert_eq!(g.party.len(), 5, "nobody leaves the party");
+        assert_eq!(
+            g.member("corvin"),
+            Some(&before),
+            "the same level and gear, in the line-up or in the reserve"
+        );
+        let moved = "Corvin moves to the reserve.".to_string();
+        assert_eq!(g.messages.contains(&moved), locked, "{:?}", g.messages);
     }
 }
 
