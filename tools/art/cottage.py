@@ -173,15 +173,14 @@ def sand(sides):
 
 # ---------- the saw ----------
 def saw():
-    """32x24: a straight dark blade, a row of big teeth, an upright handle at each end."""
+    """32x24: a straight steel blade with four big teeth, an upright handle at each end."""
     g = grid(32, 24)
-    rect(g, 4, 8, 27, 11, '3'); rect(g, 4, 8, 27, 8, '5'); rect(g, 4, 11, 27, 11, '2')
-    for x in (2, 28):
-        rect(g, x, 4, x + 1, 13, 'n'); rect(g, x + 1, 5, x + 1, 13, 'U'); put(g, x, 4, 'S')
-    g = ink(g)
-    for x in range(4, 28, 6):                                       # four big teeth, to tell it from afar
-        rows_at(g, x, 12, ['222222', '.2222.', '.2222.', '..22..', '..22..'])
-    return g
+    rect(g, 4, 8, 27, 12, '4'); rect(g, 4, 8, 27, 8, '5'); rect(g, 4, 12, 27, 12, '3')
+    for x in range(4, 23, 6):
+        rows_at(g, x, 13, ['44444', '.444.', '..5..'])
+    for x, bar in ((1, 1), (28, 29)):
+        rect(g, x, 9, x + 2, 11, 'U'); rect(g, bar, 5, bar + 1, 15, 'n')
+    return ink(g)
 
 
 def sprites():
