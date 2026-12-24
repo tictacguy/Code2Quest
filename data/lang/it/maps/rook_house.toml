@@ -1,4 +1,10 @@
 # Italiano, sopra data/maps/rook_house.toml. Solo id e testi: il resto viene dal file inglese.
 id = "rook_house"
-name = "Casa di Rook"
+name = "Casa di Grumbolt"
 region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Quattro remi, consumati allo stesso modo."]
+
+[[signs]]
+text = ["Una coperta rattoppata con filo da pesca."]

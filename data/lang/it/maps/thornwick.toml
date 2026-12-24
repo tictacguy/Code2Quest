@@ -4,16 +4,14 @@ name = "Thornwick"
 region = "Valle di Thornwick"
 
 [[signs]]
-text = [
-  "L'ORZO E LA CAMPANA. Letti, brodo e il miglior tonico della Valle.",
-]
+text = ["LA VONGOLA OFFESA."]
 
 [[signs]]
-text = ["PROVVISTE DI PELL. Erbe, rimedi, cianfrusaglie."]
+text = ["TUTTO A TROPPO."]
 
 [[signs]]
 text = [
-  "FORGIA DI BRANNOCK. Lame riparate mentre aspetti (se aspetti a lungo).",
+  "FORGIA DI GRUNK. Lame riparate mentre aspetti (se aspetti a lungo).",
 ]
 
 [[signs]]
@@ -26,13 +24,37 @@ text = [
 text = ["Il pozzo del villaggio. La corda è nuova; il secchio no."]
 
 [[signs]]
-text = ["La casa di Bram. La porta è chiusa, e c'è odore di porridge bruciato."]
+text = ["La porta dietro il portico è sbarrata. Grunk lavora qui fuori, dove gira l'aria."]
 
 [[signs]]
-text = ["La casa di Fenn. Alla finestra c'è un asciugamano steso. Non risponde nessuno."]
+text = ["È vuoto. Manca un pezzo di staccionata, e sul palo ci sono i segni di due corna."]
 
 [[signs]]
-text = ["La casa di Oswin. Accanto alla porta è appoggiato un forcone. È chiusa."]
+text = ["Un pontile lungo, con otto anelli per legare le barche. Non c'è nemmeno una barca."]
 
 [[signs]]
-text = ["La porta dietro il portico è sbarrata. Brannock lavora qui fuori, dove gira l'aria."]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Sono state annaffiate da poco."]
+
+[[signs]]
+text = ["Il grano mi arriva alla vita. È tantissimo, per così poca gente."]
+
+[[signs]]
+text = ["L'acqua è scura e ferma. Non si vede il fondo."]
+
+[[signs]]
+text = ["Una camicia, un fazzoletto e un paio di calzoni. Sono di tre misure diverse."]

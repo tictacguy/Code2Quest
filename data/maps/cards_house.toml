@@ -1,0 +1,48 @@
+# The house of the card game, north east of the square: nobody lives here. A game left half
+# played on the table, with a chair on each side, a coat rack by the wall, and a cold hearth
+# with the evening's wood stacked beside it.
+
+id = "cards_house"
+name = "The Card Players' House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "thornwick"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [80, 12] }
+
+grid = '''
+#########
+##o#&#o##
+#t.....w#
+#..1A3..#
+#..jVk..#
+#P.789.P#
+####_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"." = "floor_wood"
+"_" = "rug"
+"o" = "window"
+"t" = "towel_rack"
+"w" = "woodpile"
+"1" = "carpet_nw"
+"3" = "carpet_ne"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"A" = "table_long_n_rug"
+"V" = "table_long_s_rug"
+"j" = "chair_side_r_rug"
+"k" = "chair_side_l_rug"
+"P" = "plant"
+
+[[signs]]
+at = [1, 2]
+text = ["Two hats of the same kind. One is far more worn than the other."]
+
+[[signs]]
+at = [4, 1]
+text = ["Cold. Someone had already laid the wood for the evening."]

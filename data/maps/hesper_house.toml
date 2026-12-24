@@ -1,9 +1,9 @@
-# Hesper's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a
-# chair at each side, one bed against the west wall with a chest of drawers across from it, and a
-# plant in each corner by the door.
+# The house of Twinda and Twondo: a hearth between a tall sideboard and a tall dresser, a table on
+# a rug with a chair at each side, one bed against the west wall with a chest of drawers across
+# from it, the cradle full of wood by the east wall, and a plant in each corner by the door.
 
 id = "hesper_house"
-name = "Hesper's House"
+name = "Twinda and Twondo's House"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -15,7 +15,7 @@ grid = '''
 ##o#&#o##
 #H.B.M.d#
 #b.1A3..#
-#..jVk..#
+#..jVk.u#
 #P.789.P#
 ####_####
 '''
@@ -41,3 +41,8 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "P" = "plant"
+"u" = "basket"
+
+[[signs]]
+at = [2, 1]
+text = ["Curtains sewn by hand, with little stars on them."]

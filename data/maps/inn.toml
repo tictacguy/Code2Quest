@@ -1,12 +1,13 @@
-# The Barley & Bell, Thornwick's inn, seen in depth like the buildings outside: a back wall two
+# The Offended Clam, Thornwick's inn, seen in depth like the buildings outside: a back wall two
 # rows high, side walls seen from above and a low front wall with the door in the middle. The bar
 # keeps to the west, with its stools in front, its barrels at the end and its shelves on the back
-# wall; the hearth is between the windows. The stairs up stand in the north east corner, against
-# the back wall, their foot the warp. A square table laid for four stands on a rug in the middle,
-# a long table on each side, and a plant on each side of the mat by the way out.
+# wall, the guest register at its end; the hearth is between the windows. The stairs up stand in
+# the north east corner, against the back wall, their foot the warp. A square table laid for four
+# stands on a rug in the middle, a long table on each side, and a plant on each side of the mat
+# by the way out.
 
 id = "inn"
-name = "The Barley & Bell"
+name = "The Offended Clam"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -99,3 +100,11 @@ when = ["time:night"]
 npc = "villager_bram"
 at = [3, 8]
 when = ["time:night"]
+
+[[signs]]
+at = [1, 3]
+text = ["Many lines are empty, as if the ink had faded away."]
+
+[[signs]]
+at = [7, 1]
+text = ["Seven mugs, each with a name carved on it. The names can no longer be read."]

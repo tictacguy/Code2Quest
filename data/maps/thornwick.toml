@@ -27,7 +27,7 @@ grid = '''
 &&&&&/.+,+.,......./..]....¤§].R,2...b2.,../../.......,..,...54,b.R.]....}}]..[[[[[..,&&&&
 &&&>>/......,..}}}}/bb].,..}}]oR....22.2b.,/../..............5o.,.G9].....,]..]...]....&&&
 &&&>>>.........}}}}/,b]....}}].G9....bb.b../../.,.......,...8F..,.SR]XXXXX.],.]XXX]....&&&
-&&&>>/.........}}}}/.b]....}}]oSR..2.2b.b..////......,......5S.bb..R]XX|XX.]..]X^X].,..&&&
+&&&>>/.........}}}}/.b]....}}]oSR..2.2b.b.././/......,......5S.bb..R]XX|XX.]..]X^X].,..&&&
 &&&&&/..XXXXXXX...,/.2].XXX}}]..R.2...,..........XXXXXXXXXXX54.b2b.R]..=...]..].=.]...&&&&
 &&&&&/..XXXXXXX.+.+/..].X0X..]..R....,...........XXXXXXXXXXX54.2b..R[[[=[[[[..[[=[[..,&&&&
 &&&&&/..XXX(XXX..../..]..=...]..R..,...,......,..XXXXXXXXXXX54..2.C6...=........=.....&&&&
@@ -44,10 +44,10 @@ grid = '''
 &&&&&/,........../.[[[[[[[[[........:::::::::::::::::....]}}....].=.],......]2/......,&/&&
 &&&../,........../.].......].......1:::::::::::::::::....]}}....].=.].......]b/.,.....&/&&
 &&&../.........../.].,...}}]....,...:::::::::::::::::...,]}},...].=.]..,....]./,......./&&
-&&&&./XXXXXXXXX../.].....}}]........:::::::YZ::::::::....]......].=.]XXXXXXX]b/.XXXXXXX/&&
+&&&&./XXXXXXXXX....].....}}]........:::::::YZ::::::::....]......].=.]XXXXXXX]b/.XXXXXXX/&&
 &&&&./XXXXXXXXX##/.]XXXXX..]...,....::::::::::::e::::....].XXXXX].=.]XXXXXXX]b/.XXXXXXX/&&
 &&&&./XXXXXXXXX.!/.]XX;XX..].......1:::::::::::::::::....].XX_XX].=.]XXXWXXX]b/.XXX?XXX/&&
-&&&&./XXXXaXXXX../.]..=....]........:::::::::::::::::....]...=..].=.]...=...]./.,..=..f/&&
+&&&&./XXXXaXXXX....]..=....]........:::::::::::::::::....]...=..].=.]...=...]./.,..=..f/&&
 &&&&./////=///////.[[[=[[[[[........:::::::::::::::::....[[[[=[[[.=.[[[[=[[[[./////=////&&
 &&&.......=...........=.............:::::::::::::::::...1....=....=.....=..........=..&&&&
 &&&,......==========================:::::::::::::::::=================================&&&&
@@ -55,10 +55,10 @@ grid = '''
 &&&..b.b....................................===........................................&&&
 &&&&.bb2............[[[[[[[[[[.............1===.....................///////////////////&&&
 &&&&....~~~~.,......]........][[[[[[[[[[.b..===..2[[[[[[[[[........./...........UUUUUUU&&&
-&&&&...~~~~~~.....,.].....}}}]]........]2...===.b.].......][[[[[[.../.,.........V...T.V&&&
-&&&&...~~~~~~.......].....}}}]].....}}}]...====...].....}}]]....].../.......,...V.T...V&&&
+&&&&...~~~~~~.....,.].....}}}]]........]2...===.b.].......][[[[[[.../.,.........V.....V&&&
+&&&&...~~~~~~.......].....}}}]].....}}}]...====...].....}}]]....].../.......,.........V&&&
 &&&&..~~~~~~~~......].....}}}]].....}}}]bb.===..b.]..,..}}]]....].../..XXXXXXXXXV.....V&&&
-&&&.,.~~~~~~~~......]........]].....}}}]bb.===.1..].....}}]]....].../..XXXXXXXXXV..T..V&&&
+&&&.,.~~~~~~~~......]........]].....}}}]bb.===.1..].....}}]]....].../..XXXXXXXXXV.....V&&&
 &&&...~~~~~~~~~~....]........]]........]b..===....].......]]....].==...XXXX)XXXXUUUUUUU&&&
 &&&...~~~~~~~~~~....].XXXXX..]]........]b..===...b].......]]....].=./=======........../&&&
 &&&&,..~~~~~~~~~....].XXAXX..]].XXXXX..]2..====...].XXXXX.]].XXX].=./...........,,..,./&&&
@@ -121,7 +121,6 @@ grid = '''
 "M" = "scarp_earth_stairs_r"
 "R" = "scarp_earth_w"
 "S" = "scarp_shade"
-"T" = "sheep"
 "U" = "sheep_pen_h"
 "V" = "sheep_pen_v"
 "W" = "shop"
@@ -160,8 +159,23 @@ pos = [7, 7]
 
 [[warps]]
 at = [54, 15]
-to = "chapel"
-pos = [6, 10]
+to = "aldren_house"
+pos = [7, 8]
+
+[[warps]]
+at = [80, 11]
+to = "cards_house"
+pos = [4, 5]
+
+[[warps]]
+at = [54, 46]
+to = "school"
+pos = [5, 6]
+
+[[warps]]
+at = [62, 46]
+to = "dozzo_house"
+pos = [4, 5]
 
 [[warps]]
 at = [11, 14]
@@ -262,15 +276,14 @@ at = [82, 31]
 when = ["!time:night"]
 facing = "down"
 
-# Secrets: Kit's old pot behind the hedge east of the Warmwell, a hollow tree in the clearing in
-# the north-west wood, and a hollow log beside the forge's woodpile. Each shows what it is and
-# looks empty once taken.
+# Secrets: Kit's old pot through the gap in the hedge east of the Warmwell, a hollow tree in the
+# clearing in the north-west wood, and a hollow log beside the forge's woodpile. Each shows what
+# it is and looks empty once taken.
 
 [[chests]]
 id = "thornwick_nook"
 at = [45, 8]
 item = "fire_flask"
-gold = 40
 hidden = true
 look = "pot_old"
 look_open = "pot_old_empty"
@@ -292,16 +305,16 @@ look = "log_hollow"
 look_open = "log_hollow_empty"
 
 [[signs]]
-at = [9, 31]
-text = ["THE BARLEY & BELL. Beds, broth, and the best tonic in the Vale."]
+at = [11, 32]
+text = ["THE OFFENDED CLAM."]
 
 [[signs]]
 at = [71, 30]
-text = ["PELL'S PROVISIONS. Herbs, remedies, oddments."]
+text = ["TOO MUCH FOR EVERYTHING."]
 
 [[signs]]
 at = [82, 30]
-text = ["BRANNOCK'S FORGE. Blades mended while you wait (if you wait long)."]
+text = ["GRUNK'S FORGE. Blades mended while you wait (if you wait long)."]
 
 [[signs]]
 at = [43, 28]
@@ -311,27 +324,56 @@ text = ["A weathered statue of a hooded scribe holding an open book. The plaque 
 at = [48, 29]
 text = ["The village well. The rope is new; the bucket is not."]
 
-# The villagers' own houses: shut until their rooms are drawn.
-
-[[signs]]
-at = [80, 11]
-text = ["Bram's house. The door is shut, and something smells of burnt porridge."]
-
-[[signs]]
-at = [54, 46]
-text = ["Fenn's house. A towel hangs from the window to dry. Nobody answers."]
-
-[[signs]]
-at = [62, 46]
-text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
-
-# The forge's own door, shut: Brannock works in the open bay in front of it.
+# The forge's own door, shut: Grunk works in the open bay in front of it.
 
 [[signs]]
 at = [83, 30]
-text = ["The door behind the bay is barred. Brannock does his work out here, where the air moves."]
+text = ["The door behind the bay is barred. Grunk does his work out here, where the air moves."]
 
-[[patches]]
-at = [44, 11]
-tile = "grass"
-when = ["flag:hedge_gap"]
+# Things to look at about the village: the empty sheep pen with its broken fence, the jetty, the
+# flowerbeds at the Warmwell's steps, the big wheat field, the pond and the washing.
+
+[[signs]]
+at = [80, 39]
+text = ["It is empty. A piece of the fence is missing, and the post bears the marks of two horns."]
+
+[[signs]]
+at = [17, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [51, 17]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [56, 17]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [50, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [51, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [56, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [57, 22]
+text = ["They were watered not long ago."]
+
+[[signs]]
+at = [68, 52]
+text = ["The wheat comes up to my waist. So much of it, for so few people."]
+
+[[signs]]
+at = [15, 44]
+text = ["The water is dark and still. You cannot see the bottom."]
+
+[[signs]]
+at = [27, 8]
+text = ["A shirt, a handkerchief and a pair of breeches. Three different sizes."]
+

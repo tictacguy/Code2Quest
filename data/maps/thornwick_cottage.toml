@@ -1,6 +1,6 @@
-# A cottage in Thornwick: a hearth between a tall sideboard and a tall dresser, a table on a rug
-# with a chair at each side, one bed with a chest of drawers across from it, and a plant on each
-# side of the door.
+# The cottage of Ommelda, Mira and Nilo: a hearth beside a tall sideboard, which is the shelf, a
+# table on a rug with a chair at each side, a chest of drawers, and three beds: Ommelda's and
+# Mira's one after the other against the west wall, Nilo's against the east wall.
 
 id = "thornwick_cottage"
 name = "Cottage"
@@ -13,10 +13,10 @@ exit = { at = [0, 0], to = "thornwick", pos = [24, 46] }
 grid = '''
 #########
 ##o#&#o##
-#H.B.M.d#
+#H.B...d#
 #b.1A3..#
-#..jVk..#
-#P.789.P#
+#H.jVk.H#
+#b.789.b#
 ####_####
 '''
 
@@ -29,7 +29,6 @@ grid = '''
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"P" = "plant"
 "_" = "rug"
 "b" = "bed"
 "H" = "bed_head"
@@ -40,4 +39,3 @@ grid = '''
 "k" = "chair_side_l_rug"
 "d" = "dresser"
 "B" = "sideboard_tall"
-"M" = "dresser_tall"
