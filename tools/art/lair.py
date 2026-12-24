@@ -447,6 +447,42 @@ def well_bucket():
     return c.g
 
 
+def door():
+    """The stone door of the grotto from the hall's side. It stands in the near wall, so it is seen
+    from above and behind: the tops of its two jambs, the thick slab swung in on the west, and on
+    the east the gap it leaves, going down into the dark. The same dressed stone as the grotto's."""
+    w, h = 48, 20
+    dw = dungeon('dwall', 'base')
+    g = [['.'] * w for _ in range(h - 16)] + [r * 3 for r in dw]
+    top = h - 16
+    for y in range(top, h):                                         # the way through, darker as it goes
+        for x in range(15, 33):
+            d = y - top
+            g[y][x] = '2' if d < 3 else '1' if d < 7 else 'K'
+    for x0 in (9, 33):                                              # the jambs, a block each, proud of the wall
+        for y in range(top - 3, h):
+            for x in range(x0, x0 + 6):
+                g[y][x] = '4' if x < x0 + 3 else '3'
+            g[y][x0 + 5] = '2'
+        for x in range(x0, x0 + 6):
+            g[top - 3][x] = '5'
+            g[top + 5][x] = g[top + 12][x] = '1'                    # its courses
+            g[top - 4][x] = 'K'
+        for y in range(top - 3, h):
+            g[y][x0 - 1] = g[y][x0 + 6] = 'K'
+    for y in range(top - 1, h):                                     # the slab, a hand thick, its upper edge lit
+        for x in range(16, 26):
+            d = y - (top - 1)
+            g[y][x] = '5' if d == 0 else '4' if d < 4 else '1' if d == 4 else '3'
+        g[y][25] = '2'
+        g[y][26] = 'K'
+    for x in range(16, 26):
+        g[top - 2][x] = 'K'
+    for x, y in ((18, 9), (19, 10), (19, 11), (20, 12), (22, 15), (23, 16), (21, 6)):
+        g[y][x] = '2'                                               # old cracks
+    return g
+
+
 def sprites():
     def one(name, frames, what):
         g = frames[0][1]
@@ -462,6 +498,7 @@ def sprites():
         one('lair_circle', [(f'f{f}', circle(f)) for f in range(4)],
             'The circle of rune light in the floor, five cells by five, to lay on columns 5-9 and rows 3-7 (see lair.py).'),
         one('lair_circle_out', [('base', circle(0, lit=False))], 'The same circle once its light is out: the cut in the stone.'),
+        one('lair_door', [('base', door())], "The grotto's stone door from the hall's side, ajar. Three cells wide."),
         one('lair_mound', [('base', mound())], 'A heap of hewn stones, moss on it, straps of bronze round a few. Three cells wide.'),
         one('lair_table', [('base', table())], 'The stone table, laid for one. Three cells wide.'),
         one('lair_books_a', [('base', books('a'))], 'Books heaped on the floor.'),

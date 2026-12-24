@@ -9250,7 +9250,7 @@ ground = "canal_quay"
 
 # The hall under the grotto (`tools/art/lair.py`), the room of the battle scene
 # bs_archive_warden. The far wall is two rows: lair_wall_top over lair_wall. The niches, the
-# wheel, the heap, the table and the bucket are three cells wide and stand on the middle one, with
+# wheel, the door, the heap, the table and the bucket are three cells wide and stand on the middle one, with
 # `block` on the other two. The circle is one texture, five
 # cells by five, laid from column 5 and row 3.
 [[tile]]
@@ -9349,6 +9349,17 @@ color = "rune"
 layer = "object"
 tall = true
 ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_door"
+sprite = "lair_door"
+walk = true
+encounter = 0
+glyph = "/"
+color = "stone-5"
+layer = "object"
+ground = "dwall"
 shadow = false
 
 [[tile]]

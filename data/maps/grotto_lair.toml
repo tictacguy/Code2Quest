@@ -38,14 +38,14 @@ grid = '''
 ##...........##
 ##.b......_B_##
 ##k..i......a##
-#######<#######
+######_/_######
 ###############
 '''
 
 [legend]
 "#" = "dwall"
 "." = "dfloor"
-"<" = "stairs_up"
+"/" = "lair_door"
 "B" = "lair_bucket"
 "M" = "lair_mound"
 "N" = "lair_niche_b"
