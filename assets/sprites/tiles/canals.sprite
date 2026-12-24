@@ -7712,7 +7712,7 @@ frame v2
 4443444443444445
 3333333333333333
 
-# The quay on the north-west half of the cell, its outer edge cut at 45 degrees (floor, over grass, path or cobble).
+# The quay on the north-west half of the cell, its outer edge cut at 45 degrees (floor, over grass, path, cobble or sand).
 sprite canal_quay_a
 size 16 16
 frame base
@@ -7767,7 +7767,7 @@ frame v2
 43..............
 3...............
 
-# The quay on the north-east half of the cell, its outer edge cut at 45 degrees (floor, over grass, path or cobble).
+# The quay on the north-east half of the cell, its outer edge cut at 45 degrees (floor, over grass, path, cobble or sand).
 sprite canal_quay_b
 size 16 16
 frame base
@@ -7822,7 +7822,7 @@ frame v2
 ...............3
 ................
 
-# The quay on the south-east half of the cell, its outer edge cut at 45 degrees (floor, over grass, path or cobble).
+# The quay on the south-east half of the cell, its outer edge cut at 45 degrees (floor, over grass, path, cobble or sand).
 sprite canal_quay_c
 size 16 16
 frame base
@@ -7877,7 +7877,7 @@ frame v2
 ..53444443444445
 .533333333333333
 
-# The quay on the south-west half of the cell, its outer edge cut at 45 degrees (floor, over grass, path or cobble).
+# The quay on the south-west half of the cell, its outer edge cut at 45 degrees (floor, over grass, path, cobble or sand).
 sprite canal_quay_d
 size 16 16
 frame base

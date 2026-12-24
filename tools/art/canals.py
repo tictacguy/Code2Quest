@@ -34,7 +34,7 @@ Pieces (on water, layer object, ground canal_water, unless said):
   canal_n_ring, canal_s_ring   iron mooring rings in a bank's wall, in its coping.
 On land: canal_quay, the quay's paving (ground), a strip one cell wide along every bank;
 canal_quay_<a|b|c|d> the quay on half a cell, so its outer edge is cut as the bank is (floor,
-over grass, path or cobble: quay_cuts() says where); canal_bollard, canal_bollard_rope on it.
+over grass, path, cobble or sand: quay_cuts() says where); canal_bollard, canal_bollard_rope on it.
 canal_water is the water sprite with no blend, so no foam laps at a stone bank.
 
   python3 tools/art/art.py write canals    writes assets/sprites/tiles/canals.sprite
@@ -752,7 +752,7 @@ EXTRA = [   # (id, draw(seed), frames, note, kind: floor = walkable, object = no
 LAND_EXTRA = [
     ('canal_quay', lambda k: quay(k), 'The paving of a canal bank, B slabs, a strip one cell wide (ground, walkable).'),
 ] + [(f'canal_quay_{h}', (lambda h: lambda k: quay_half(h, k))(h),
-      f'The quay on the {n} half of the cell, its outer edge cut at 45 degrees (floor, over grass, path or cobble).')
+      f'The quay on the {n} half of the cell, its outer edge cut at 45 degrees (floor, over grass, path, cobble or sand).')
      for h, n in (('a', 'north-west'), ('b', 'north-east'), ('c', 'south-east'), ('d', 'south-west'))] + [
     ('canal_bollard', lambda k: bollard(), 'A stone bollard on a quay.'),
     ('canal_bollard_rope', lambda k: bollard(True), "The bollard with a boat's line tied to it, from the north."),
@@ -774,7 +774,7 @@ def sprites():
     return [(OUT, head + '\n'.join(b.rstrip('\n') + '\n' for b in blocks))]
 
 
-QUAY_GROUNDS = ('grass', 'path', 'cobble')     # what the other half of a canal_quay_<h>_<ground> shows
+QUAY_GROUNDS = ('grass', 'path', 'cobble', 'sand')     # what the other half of a canal_quay_<h>_<ground> shows
 
 
 def tile(id_, sprite, walk, glyph, color, layer, **more):
