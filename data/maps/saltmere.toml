@@ -207,7 +207,7 @@ at = [27, 49]
 scene = "crab_barefoot"
 
 [[signs]]
-at = [30, 22]
+at = [34, 21]
 scene = "striped_shell"
 when = ["!flag:striped_found"]
 
