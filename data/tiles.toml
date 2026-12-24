@@ -9332,7 +9332,7 @@ priority = 3
 blend = true
 edge = "1"
 glow = 20
-# Its light is to be the runes' own teal, once a tile can name the colour of its glow.
+glow_color = "rune"
 
 [[tile]]
 id = "shells_w"

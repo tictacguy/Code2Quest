@@ -71,6 +71,12 @@ at = [23, 1]
 to = "grotto_lair"
 pos = [7, 11]
 
+# The niche of the twenty-three shells: Mira puts the fourth back in its place.
+[[patches]]
+at = [13, 9]
+tile = "shell_niche_set"
+when = ["flag:trigger:grotto:niche_mira"]
+
 [[chests]]
 id = "grotto_nook"
 at = [13, 17]
