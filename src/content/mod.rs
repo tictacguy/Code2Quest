@@ -2127,7 +2127,7 @@ impl Content {
                     .maps
                     .values()
                     .any(|m| m.def.npcs.iter().any(|p| p.npc == *n))
-                    || !self.npcs[*n].schedule.is_empty();
+                    || self.npcs[*n].kept_schedule().next().is_some();
                 if !placed {
                     err(format!(
                         "scene {id}: {n} has no story spot after the scene; they would vanish"
@@ -2184,7 +2184,7 @@ impl Content {
                         .map(|p| p.at)
                         .or_else(|| {
                             let d = self.npcs.get(n)?;
-                            d.schedule.iter().find(|s| s.map == *map).map(|s| s.at)
+                            d.kept_schedule().find(|s| s.map == *map).map(|s| s.at)
                         })
                 });
                 let Some(start) = start else {

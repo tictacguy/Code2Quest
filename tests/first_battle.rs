@@ -174,6 +174,21 @@ fn the_first_defeat_scene_plays_once_after_waking() {
     assert!(flag(&app, FIRST_DEFEAT_SEEN));
     assert_eq!(top(&app), "talk", "the words on waking");
     assert_eq!(talks(&app), 2, "and the first defeat's scene under them");
+    let first = demo::said(&app);
+    assert!(
+        first.contains("You wake up where you last rested."),
+        "{first}"
+    );
+    // On to the last of the two: it is the scene, and nothing follows it.
+    for _ in 0..200 {
+        if talks(&app) == 1 {
+            break;
+        }
+        app.tick();
+        app.press(Act::Confirm);
+    }
+    assert_eq!(talks(&app), 1);
+    assert_eq!(demo::said(&app), "What happened?");
     read_on(&mut app);
     assert_eq!(top(&app), "explore");
 

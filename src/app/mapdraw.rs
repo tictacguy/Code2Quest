@@ -576,8 +576,6 @@ impl<'a> Painter<'a> {
         }
     }
 
-    /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
-    /// animation frames (`f…`) by time and other frames as variants by place.
     /// The frame a sprite with an `[anim]` table shows now at this cell; None for one
     /// without a table.
     pub fn anim_frame<'s>(
@@ -590,6 +588,8 @@ impl<'a> Painter<'a> {
         Some(self.frame_of(sp, Some(a), tx, ty))
     }
 
+    /// The frame of a sprite standing on tile (`tx`, `ty`): by its `[anim]` table, or else
+    /// animation frames (`f…`) by time and other frames as variants by place.
     fn pick<'s>(&self, sp: &'s Sprite, tx: i32, ty: i32) -> &'s crate::render::sprite::Frame {
         self.frame_of(sp, self.content.anims.get(&sp.name), tx, ty)
     }

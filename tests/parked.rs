@@ -182,6 +182,39 @@ fn the_check_refuses_a_parked_npc_placed_on_a_map() {
     );
 }
 
+/// The yard with a scene in which the dweller shows up.
+const VISIT: &str = r#"
+[[scene]]
+id = "test_visit"
+start = "a"
+
+[scene.nodes.a]
+do = ["appear:test_dweller:3:1"]
+say = [["Someone is here."]]
+"#;
+
+#[test]
+fn a_parked_npcs_schedule_is_no_place_to_be_after_a_scene() {
+    let yard = YARD.replace(
+        "[legend]",
+        "[[triggers]]\nid = \"visit\"\nat = [[1, 1]]\nscene = \"test_visit\"\n\n[legend]",
+    );
+    let check = |npcs: &str| {
+        let files = assets(npcs, &yard, false)
+            .under("", "")
+            .map(|(p, t)| (p.to_string(), t.to_string()))
+            .chain([("data/scenes/test_visit.toml".to_string(), VISIT.to_string())])
+            .collect::<Vec<(String, String)>>();
+        let a = Assets::from_files(files);
+        Content::load(&a, &Art::load(&a).expect("art loads"))
+    };
+    assert!(check(NPCS).is_ok(), "the schedule takes them back");
+    assert_eq!(
+        check(&parked(NPCS)).unwrap_err(),
+        ["scene test_visit: test_dweller has no story spot after the scene; they would vanish"]
+    );
+}
+
 /// The menu's World page as text.
 fn world_page(c: Ctx) -> String {
     let mut app = demo::village(c);
