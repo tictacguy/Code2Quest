@@ -2905,6 +2905,39 @@ color = "red"
 layer = "object"
 shadow = false
 
+# Something small catching the light on the ground, where a thing can be picked up. It rests
+# for two and a half seconds, then twinkles for a third of one; each glint keeps its own time.
+# glint_faint is the same one step dimmer, for something half buried.
+[[tile]]
+id = "glint"
+sprite = "glint"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "gold"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "glint_faint"
+sprite = "glint_faint"
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "bronze"
+layer = "object"
+shadow = false
+
+[anim.glint]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [75, 3, 5, 3]
+phase = "place"
+
+[anim.glint_faint]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [75, 3, 5, 3]
+phase = "place"
+
 [[tile]]
 id = "palm_a"
 sprite = "palm_a"
@@ -7143,6 +7176,54 @@ ground = "carpet_e"
 wall_shadow = true
 
 # Tall pieces on the floor against the back wall, one cell of foot, rising over the wall's face.
+[[tile]]
+id = "console_l"
+sprite = "console_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "console_r"
+sprite = "console_r"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mirror_tall"
+sprite = "mirror_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "ice"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "toy_shelf"
+sprite = "toy_shelf"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
 [[tile]]
 id = "sideboard_tall"
 sprite = "sideboard_tall"

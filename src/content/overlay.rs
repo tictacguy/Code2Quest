@@ -40,6 +40,9 @@ pub const TEXT_KEYS: &[&str] = &[
     "meaning",
     "text_off",
     "caption",
+    "on_buy",
+    "on_poor",
+    "on_leave",
 ];
 
 /// A string, or a non-empty list of them (lists nest, as in dialogue pages).

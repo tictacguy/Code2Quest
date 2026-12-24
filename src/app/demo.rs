@@ -49,6 +49,8 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
         g.runes.insert(r.id.clone());
     }
     g.time.advance_to_hour(10);
+    // A test game goes straight into its battles, without the first battle's scene.
+    g.flags.insert(super::FIRST_BATTLE_SEEN.to_string());
     g.messages.clear();
     g
 }

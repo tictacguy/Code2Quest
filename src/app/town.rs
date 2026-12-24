@@ -3,7 +3,7 @@
 use super::kit::{CARD, CARD_HI, EDGE, LINE, SEA, cap, on, style, wrap};
 use super::menu;
 use super::{App, Flow, Mode, talk::Talk};
-use crate::content::ItemKind;
+use crate::content::{ItemKind, ShopDef};
 use crate::game::state::MAX_STACK;
 use crate::input::Act;
 use crate::lang::{tr, trf};
@@ -311,8 +311,21 @@ impl Shop {
             Tab::Buy if s.is_some_and(|s| s.g.count(item) >= MAX_STACK) => {
                 tr("Your bag can't hold any more of those.").into()
             }
-            Tab::Buy => tr("You can't afford that.").into(),
+            Tab::Buy => self.poor(app),
             Tab::Sell => tr("You don't have any.").into(),
+        }
+    }
+
+    /// This shop's keeper, if the shop is known.
+    fn def<'a>(&self, app: &'a App) -> Option<&'a ShopDef> {
+        app.ctx.content.shops.get(&self.id)
+    }
+
+    /// What the keeper says when the party can't pay.
+    fn poor(&self, app: &App) -> String {
+        match self.def(app) {
+            Some(d) if !d.on_poor.is_empty() => d.on_poor.clone(),
+            _ => tr("You can't afford that.").into(),
         }
     }
 
@@ -407,7 +420,14 @@ impl Shop {
             }
         } else {
             match act {
-                Some(Act::Cancel) => return Flow::Close,
+                Some(Act::Cancel) => {
+                    return match self.def(app) {
+                        Some(d) if !d.on_leave.is_empty() => Flow::Swap(Mode::Talk(Box::new(
+                            Talk::said_by(app, &d.keeper, d.on_leave.clone()),
+                        ))),
+                        _ => Flow::Close,
+                    };
+                }
                 Some(Act::Up) if !rows.is_empty() => {
                     self.cursor = (self.cursor + rows.len() - 1) % rows.len();
                 }
@@ -455,7 +475,14 @@ impl Shop {
                 bought,
             });
         }
-        self.note = result.unwrap_or_else(|e| e);
+        let def = content.shops.get(&self.id);
+        self.note = match (result, def) {
+            (Ok(_), Some(d)) if self.tab == Tab::Buy && !d.on_buy.is_empty() => d.on_buy.clone(),
+            (Err(e), Some(d)) if e == tr("You can't afford that.") && !d.on_poor.is_empty() => {
+                d.on_poor.clone()
+            }
+            (r, _) => r.unwrap_or_else(|e| e),
+        };
         s.g.update_quests(content);
     }
 

@@ -3,7 +3,7 @@
 //! effects. No combat rule lives here.
 
 use super::{App, Card, CardKind, Flow, Mode};
-use crate::combat::{Aim, Battle, Command, Ev, Outcome, Side, Unit};
+use crate::combat::{Aim, Battle, Cmd, Command, Ev, Outcome, Side, Unit};
 use crate::content::{ItemKind, SkillKind, Status, Target};
 use crate::input::Act;
 use crate::lang::{tr, trf};
@@ -105,12 +105,24 @@ pub struct BattleUi {
     /// When a line was said while the party chooses (no skills yet, not enough MP): it
     /// shows in the banner for a while before the prompt.
     said_choosing: Option<u64>,
+    /// What was said as the round began (a boss taking a command), shown one line after the
+    /// other from `said_choosing` on.
+    opening: Vec<String>,
 }
 
 impl BattleUi {
     /// The scene behind the battle.
     pub fn backdrop(&self) -> &str {
         &self.scene
+    }
+
+    /// The enemies it began with, by id, and the flag a win sets.
+    pub fn foes(&self) -> (Vec<&str>, Option<&str>) {
+        let ids = self.b.units.iter().filter(|u| u.side == Side::Enemy);
+        (
+            ids.map(|u| u.id.as_str()).collect(),
+            self.win_flag.as_deref(),
+        )
     }
 
     pub fn new(
@@ -139,7 +151,8 @@ impl BattleUi {
             g.saw_enemy(e);
         }
         let seed = g.rng.next_u64();
-        let b = Battle::new(party, &defs, Rng::new(seed));
+        let mut b = Battle::new(party, &defs, Rng::new(seed));
+        b.purse = g.gold;
         let night = g.time.phase() == crate::game::DayPhase::Night;
         let table_bd = s
             .field
@@ -209,6 +222,7 @@ impl BattleUi {
             order: Vec::new(),
             turn: None,
             said_choosing: None,
+            opening: Vec::new(),
         };
         ui.say(intro);
         if let Some(rare) = defs.iter().find(|d| d.rare_of.is_some()) {
@@ -220,6 +234,7 @@ impl BattleUi {
     fn say(&mut self, text: impl Into<String>) {
         if self.phase == Phase::Command {
             self.said_choosing = Some(self.age);
+            self.opening.clear();
         }
         self.log.push_back(text.into());
         while self.log.len() > 30 {
@@ -235,6 +250,7 @@ impl BattleUi {
         self.order = self.b.upcoming(content);
         self.turn = None;
         self.said_choosing = None;
+        self.opening.clear();
         self.actors = self
             .b
             .side(Side::Party)
@@ -249,8 +265,22 @@ impl BattleUi {
         self.menu = Menu::Top(0);
         self.acting = None;
         self.phase = Phase::Command;
+        let opening = self.b.steal_commands();
+        for line in &opening {
+            self.say(line.clone());
+        }
+        self.opening = opening;
         if self.actors.is_empty() {
             self.resolve_pending = true;
+        }
+    }
+
+    /// Whether the command in row `row` of the menu can be chosen by `actor`: Run while
+    /// running away is allowed, the others while no boss has taken them.
+    fn open(&self, actor: usize, row: usize) -> bool {
+        match Cmd::ALL.get(row) {
+            Some(&cmd) => self.b.allowed(actor, cmd),
+            None => self.b.can_escape,
         }
     }
 
@@ -449,6 +479,8 @@ impl BattleUi {
                         self.cmds.retain(|(i, _)| *i != prev);
                     }
                 }
+                // A command a boss took stays in the menu, dimmed, and does nothing.
+                Some(Act::Confirm) if c < Cmd::ALL.len() && !self.open(actor, c) => {}
                 Some(Act::Confirm) => match c {
                     0 => self.choose(app, Pending::Attack, Menu::Top(0)),
                     1 => {
@@ -841,6 +873,12 @@ impl BattleUi {
             }
         }
         self.acting = None;
+        // Whatever thieves got away with, or still hold, is gone however the battle ends.
+        if self.b.outcome.is_some()
+            && let Some(s) = app.session.as_mut()
+        {
+            s.g.gold = s.g.gold.saturating_sub(self.b.gold_carried_off());
+        }
         match self.b.outcome {
             None => self.begin_round(&app.ctx.content),
             Some(Outcome::Won) => self.win(app),
@@ -855,6 +893,16 @@ impl BattleUi {
                 }
                 self.phase = Phase::Won;
                 self.result = vec![tr("You got away safely.").into()];
+                // Thieves who ran off said so themselves; one left behind keeps its take.
+                let foes = self.b.living(Side::Enemy);
+                for u in foes.into_iter().map(|i| &self.b.units[i]) {
+                    if u.pocket > 0 {
+                        self.result.push(trf(
+                            "{name} keeps {n} gold.",
+                            &[("name", &u.name), ("n", &u.pocket.to_string())],
+                        ));
+                    }
+                }
                 self.age = 0;
             }
         }
@@ -879,11 +927,19 @@ impl BattleUi {
                 &[("xp", &spoils.xp.to_string())],
             ));
         }
-        if spoils.gold > 0 {
+        // Before the story's condition holds there is no gold, and no word of it.
+        if spoils.gold > 0 && s.g.spoils_gold(content) {
             s.g.gold = s.g.gold.saturating_add(spoils.gold);
             lines.push(trf(
                 "You pick up {gold} gold.",
                 &[("gold", &spoils.gold.to_string())],
+            ));
+        }
+        let back = self.b.gold_recovered();
+        if back > 0 {
+            lines.push(trf(
+                "{gold} stolen gold comes back.",
+                &[("gold", &back.to_string())],
             ));
         }
         for i in &spoils.items {
@@ -1061,11 +1117,15 @@ impl BattleUi {
             Phase::Intro | Phase::Play | Phase::Lost => last,
             Phase::Won => None,
             Phase::Command => {
-                let fresh = self.said_choosing.is_some_and(|at| {
-                    self.age - at < u64::from(app.ctx.settings.battle_delay()) * 3
-                });
-                if fresh && last.is_some() {
-                    return last;
+                let hold = u64::from(app.ctx.settings.battle_delay()) * 3;
+                if let Some(at) = self.said_choosing {
+                    let k = ((self.age - at) / hold) as usize;
+                    if let Some(line) = self.opening.get(k) {
+                        return Some(line.clone());
+                    }
+                    if k == 0 && last.is_some() {
+                        return last;
+                    }
                 }
                 let name = self.name(self.actor()?);
                 let name = [("name", name.as_str())];
@@ -1440,7 +1500,7 @@ impl BattleUi {
             Menu::Target { .. } => None,
         };
         for (i, c) in commands().iter().enumerate() {
-            let enabled = i != 4 || self.b.can_escape;
+            let enabled = self.open(actor, i);
             let line = t.row(*c, top == Some(i), enabled);
             buf.set_line(inner.x, inner.y + i as u16, &line, inner.width);
         }
@@ -2220,6 +2280,91 @@ mod tests {
             b.banner_text(&app).unwrap(),
             trf("{name}: choose a command", &[("name", &name)])
         );
+    }
+
+    #[test]
+    fn a_command_a_boss_took_stays_in_the_menu_and_does_nothing() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        let gnawer = b.b.side(Side::Enemy)[0];
+        b.b.units[gnawer].steals_commands = true;
+        b.begin_round(&app.ctx.content);
+        let said = b.banner_text(&app).unwrap();
+        assert!(said.contains("steals the"), "{said}");
+        let actor = b.actor().unwrap();
+        // Take the hero's Fight whatever was taken, and try it.
+        b.b.taken.entry(actor).or_default().insert(Cmd::Fight);
+        assert!(!b.open(actor, 0));
+        b.menu = Menu::Top(0);
+        b.command_key(&mut app, Some(Act::Confirm));
+        assert_eq!(b.menu, Menu::Top(0), "nothing opens");
+        assert!(b.cmds.is_empty(), "nothing chosen");
+    }
+
+    #[test]
+    fn what_a_boss_takes_and_what_comes_back_show_one_after_the_other() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        let gnawer = b.b.side(Side::Enemy)[0];
+        b.b.units[gnawer].steals_commands = true;
+        let leader = b.b.side(Side::Party)[0];
+        b.b.taken.entry(leader).or_default().insert(Cmd::Items);
+        b.begin_round(&app.ctx.content);
+        let hold = app.ctx.settings.battle_delay() * 3;
+        let mut seen = Vec::new();
+        for _ in 0..hold * 3 {
+            let said = b.banner_text(&app).unwrap();
+            if seen.last() != Some(&said) {
+                seen.push(said);
+            }
+            b.tick(&mut app);
+        }
+        assert_eq!(seen.len(), 3, "{seen:?}");
+        assert!(seen[0].contains("remembers the Items command"), "{seen:?}");
+        assert!(seen[1].contains("steals the"), "{seen:?}");
+        assert!(seen[2].contains("choose a command"), "{seen:?}");
+    }
+
+    #[test]
+    fn a_thief_left_behind_keeps_the_gold_and_the_party_is_told() {
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        app.session.as_mut().unwrap().g.gold = 40;
+        let thief = b.b.side(Side::Enemy)[0];
+        b.b.units[thief].pocket = 5;
+        b.b.outcome = Some(Outcome::Fled);
+        let keeps = trf(
+            "{name} keeps {n} gold.",
+            &[("name", &b.name(thief)), ("n", "5")],
+        );
+        b.end_of_events(&mut app);
+        assert_eq!(app.session.as_ref().unwrap().g.gold, 35);
+        assert!(b.result.contains(&keeps), "{:?}", b.result);
+
+        // Defeat says no more than it did.
+        let (mut app, mut b) = battle(&["gnawer"], 12);
+        b.b.units[thief].pocket = 5;
+        b.b.outcome = Some(Outcome::Lost);
+        b.end_of_events(&mut app);
+        assert!(b.result.is_empty() && !b.log.contains(&keeps));
+    }
+
+    #[test]
+    fn snatched_gold_is_lost_unless_the_thief_is_beaten() {
+        let gold = |app: &App| app.session.as_ref().unwrap().g.gold;
+        for beaten in [false, true] {
+            let (mut app, mut b) = battle(&["gnawer"], 12);
+            app.session.as_mut().unwrap().g.gold = 40;
+            let thief = b.b.side(Side::Enemy)[0];
+            b.b.units[thief].pocket = 5;
+            b.b.units[thief].fled = !beaten;
+            b.b.units[thief].hp = 0;
+            b.b.outcome = Some(if beaten { Outcome::Won } else { Outcome::Fled });
+            b.end_of_events(&mut app);
+            if beaten {
+                assert!(gold(&app) >= 40, "nothing lost");
+                assert!(b.result.iter().any(|l| l == "5 stolen gold comes back."));
+            } else {
+                assert_eq!(gold(&app), 35, "gone with the thief");
+            }
+        }
     }
 
     #[test]
