@@ -1543,10 +1543,7 @@ impl Content {
                             w.at
                         ));
                     }
-                    if who != "hero"
-                        && !self.npcs.contains_key(who)
-                        && !self.companions.contains_key(who)
-                    {
+                    if !self.speaks(who) {
                         err(format!(
                             "map {id}: warp at {:?}: unknown blocked_speaker {who}",
                             w.at
@@ -2036,6 +2033,14 @@ impl Content {
             .find(|f| f.territory.iter().any(|m| m == map))
     }
 
+    /// Whether a line can be said by `who`: the hero, a person, a companion or an enemy.
+    fn speaks(&self, who: &str) -> bool {
+        who == "hero"
+            || self.npcs.contains_key(who)
+            || self.companions.contains_key(who)
+            || self.enemies.contains_key(who)
+    }
+
     fn check_nodes(&self, nodes: &BTreeMap<String, Node>, art: &Art) -> Vec<String> {
         let mut out = Vec::new();
         for (name, node) in nodes {
@@ -2049,10 +2054,7 @@ impl Content {
             }
             if let Some(who) = node.speaker.as_deref()
                 && !who.is_empty()
-                && who != "hero"
-                && !self.npcs.contains_key(who)
-                && !self.companions.contains_key(who)
-                && !self.enemies.contains_key(who)
+                && !self.speaks(who)
             {
                 out.push(format!("node {name}: unknown speaker {who}"));
             }

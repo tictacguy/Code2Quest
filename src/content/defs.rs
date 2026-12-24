@@ -1076,7 +1076,7 @@ pub struct Warp {
     pub when: Vec<String>,
     #[serde(default)]
     pub blocked: Option<String>,
-    /// Who says `blocked`: a person's id, or `hero`. None: it shows with no name.
+    /// Who says `blocked`, as the `speaker` of a node. None: it shows with no name.
     #[serde(default)]
     pub blocked_speaker: Option<String>,
 }
