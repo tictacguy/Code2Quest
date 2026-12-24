@@ -820,7 +820,7 @@ do = ["set:seen_lair_books_1"]
 
 [scene.nodes.again]
 speaker = ""
-say = [["Another new book. \"When we saw together, he whistles to keep time for me. He always leaves me the last piece of bread.\" The name is crossed out."]]
+say = [["Another new book. \"When we saw logs together, he whistles to keep time for me. He always leaves me the last piece of bread.\" The name is crossed out."]]
 
 # Walking past the table. The trigger repeats while !flag:keeper_down; from the second try only one line before the fight.
 # TODO: its map trigger takes save_before = true once the engine reads it, so that a save made

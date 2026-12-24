@@ -281,7 +281,7 @@ fn parked_people_appear_on_no_map_at_any_hour() {
         .map(|(id, _)| id.as_str())
         .collect();
     assert!(parked.contains(&"hal"), "the old villagers are parked");
-    for hour in [6, 10, 19, 23] {
+    for hour in 0..24 {
         g.time = GameTime(hour * 60);
         for id in &parked {
             assert_eq!(everywhere(&app, &g, id), [], "{id} at {hour}:00");
