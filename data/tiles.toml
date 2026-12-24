@@ -9274,6 +9274,47 @@ color = "stone-2"
 layer = "object"
 ground = "canal_quay"
 
+# The homes of Thornwick, from tools/art/homes.py.
+
+[[tile]]
+id = "cradle_wood"
+sprite = "cradle_wood"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "table_great_n"
+sprite = "table_great_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_m"
+sprite = "table_great_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_s"
+sprite = "table_great_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
 # What people look at in those homes, from tools/art/cottage.py.
 [[tile]]
 id = "shelf_shells_l"
@@ -9599,47 +9640,6 @@ color = "bronze"
 layer = "object"
 ground = "floor_wood"
 shadow = false
-
-# The homes of Thornwick, from tools/art/homes.py.
-
-[[tile]]
-id = "cradle_wood"
-sprite = "cradle_wood"
-walk = false
-encounter = 0.0
-glyph = "u"
-color = "tan"
-layer = "object"
-wall_shadow = true
-
-[[tile]]
-id = "table_great_n"
-sprite = "table_great_n"
-walk = false
-encounter = 0.0
-glyph = "="
-color = "tan"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "table_great_m"
-sprite = "table_great_m"
-walk = false
-encounter = 0.0
-glyph = "="
-color = "tan"
-layer = "object"
-shadow = false
-
-[[tile]]
-id = "table_great_s"
-sprite = "table_great_s"
-walk = false
-encounter = 0.0
-glyph = "="
-color = "tan"
-layer = "object"
 
 [[tile]]
 id = "oars_l"
