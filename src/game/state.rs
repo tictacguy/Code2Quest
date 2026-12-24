@@ -386,6 +386,10 @@ impl GameState {
             Cond::Objective(q, o) => self.objective_done(q, o, content),
             Cond::Item(i, n) => self.count(i) >= *n,
             Cond::Party(p) => self.member(p).is_some(),
+            Cond::Place(p) => content
+                .maps
+                .get(&self.map)
+                .is_some_and(|m| m.def.place.as_ref() == Some(p)),
             Cond::Time(t) => self.time.phase().label() == t,
             Cond::Gold(n) => self.gold >= *n,
             Cond::Level(n) => self.hero().level >= *n,

@@ -2330,6 +2330,7 @@ impl Content {
                 Cond::Party(p) if !c.companions.contains_key(p) => {
                     Err(format!("unknown companion {p}"))
                 }
+                Cond::Place(p) if !c.places.contains_key(p) => Err(format!("unknown place {p}")),
                 Cond::Trust(n, _) if !c.npcs.contains_key(n) && !c.companions.contains_key(n) => {
                     Err(format!("unknown npc {n}"))
                 }
