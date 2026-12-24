@@ -332,8 +332,8 @@ fn the_ground_kept_by_the_game_follows_a_scene_that_changes_the_tiles() {
 /// Water a party walks through (`water` and `walk` both: a flooded square) has a lighter,
 /// broken foam, and that is all that changes: Reedholm's square flooded with such water
 /// is painted with the pool's tile walkable and again with it not, at noon, at dusk and at
-/// night, and the two pictures differ only in the quarters of a tile that touch a cell of
-/// the pool. The lake, its shores and the canals stay as they were, pixel for pixel.
+/// night, and the two pictures differ only in the quarters whose lowest ground is the pool.
+/// The lake, its shores and the canals stay as they were, pixel for pixel.
 #[test]
 fn foam_on_water_a_party_walks_through_changes_only_round_that_water() {
     let ctx = Ctx::boot(None).expect("content loads");
@@ -362,10 +362,7 @@ fn foam_on_water_a_party_walks_through_changes_only_round_that_water() {
         c
     };
     let (wade, swim) = (with(true), with(false));
-    let paint = |c: &code2quest::content::Content, sky: Sky, night: bool, frame: u64| {
-        let look = art.look(f.biome.as_deref(), sky);
-        let mut p = mapdraw::Painter::new_at(art, c, &f, frame, &look).at_night(night);
-        p.prepare(0, 0, f.width - 1, f.height - 1);
+    let paint = |p: &mapdraw::Painter| {
         let mut canvas = Canvas::new(
             (f.width * 16) as usize,
             (f.height * 16) as usize,
@@ -374,27 +371,25 @@ fn foam_on_water_a_party_walks_through_changes_only_round_that_water() {
         p.paint_ground(&mut canvas, 0, 0);
         canvas
     };
-    // A pixel lies in the quarter of the corner nearest it, decided by the four cells
-    // that meet there.
-    let near_pool = |px: i32, py: i32| {
-        let (cx, cy) = ((px + 8).div_euclid(16), (py + 8).div_euclid(16));
-        [(cx - 1, cy - 1), (cx, cy - 1), (cx - 1, cy), (cx, cy)]
-            .iter()
-            .any(|c| cells.contains(c))
-    };
     for hour in [12, 18, 22] {
+        let look = art.look(f.biome.as_deref(), Sky::at(hour * 60));
         for frame in [0u64, 33] {
-            let a = paint(&wade, Sky::at(hour * 60), hour >= 18, frame);
-            let b = paint(&swim, Sky::at(hour * 60), hour >= 18, frame);
+            let night = hour >= 18;
+            let mut pa = mapdraw::Painter::new_at(art, &wade, &f, frame, &look).at_night(night);
+            let mut pb = mapdraw::Painter::new_at(art, &swim, &f, frame, &look).at_night(night);
+            pa.prepare(0, 0, f.width - 1, f.height - 1);
+            pb.prepare(0, 0, f.width - 1, f.height - 1);
+            let (a, b) = (paint(&pa), paint(&pb));
             let (mut inside, mut beside) = (0, 0);
             for py in 0..f.height * 16 {
                 for px in 0..f.width * 16 {
                     if a.get(px as usize, py as usize) == b.get(px as usize, py as usize) {
                         continue;
                     }
-                    assert!(
-                        near_pool(px, py),
-                        "{hour}:00 frame {frame}: pixel {px},{py} (cell {},{}) changed away from the pool",
+                    assert_eq!(
+                        pa.low_ground(px, py),
+                        Some(pool),
+                        "{hour}:00 frame {frame}: {px},{py} (cell {},{}) changed on another ground",
                         px / 16,
                         py / 16
                     );
@@ -406,7 +401,7 @@ fn foam_on_water_a_party_walks_through_changes_only_round_that_water() {
                 }
             }
             println!(
-                "{hour}:00 frame {frame}: {} pixels changed, {inside} on the pool's cells, {beside} beside them",
+                "{hour}:00 frame {frame}: {} changed, {inside} on the pool, {beside} beside",
                 inside + beside
             );
             assert!(

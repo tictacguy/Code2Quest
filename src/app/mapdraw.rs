@@ -649,6 +649,22 @@ impl<'a> Painter<'a> {
         })
     }
 
+    /// For tests: the ground under a quarter, as the painter picks it.
+    #[doc(hidden)]
+    pub fn low_ground(&self, wx: i32, wy: i32) -> Option<usize> {
+        let (tx, ty) = self.source(wx.div_euclid(TILE), wy.div_euclid(TILE), wx, wy);
+        let own = self.ground(tx, ty)?;
+        if !self.kind(own).def.blend {
+            return Some(own);
+        }
+        let (cx, cy) = (
+            (wx - TILE / 2).div_euclid(TILE),
+            (wy - TILE / 2).div_euclid(TILE),
+        );
+        let c = self.corner(own, cx, cy, (wx, wy));
+        Some(c.grounds[c.n - 1].0)
+    }
+
     /// The grounds round the corner where cells (`cx`, `cy`) to (`cx + 1`, `cy + 1`) meet, for
     /// the world pixel (`wx`, `wy`) on ground `own`: a cell whose ground does not blend counts as
     /// `own`.
