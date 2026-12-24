@@ -9247,3 +9247,130 @@ glyph = "i"
 color = "stone-2"
 layer = "object"
 ground = "canal_quay"
+
+# The Drownway and its bank (tools/art/ebb.py): the lamps of the causeway on the dry road and with
+# the sea halfway up them, the north bridge under water, a carter's cart (two cells) and mule.
+[[tile]]
+id = "causeway_lamp_a"
+sprite = "causeway_lamp_a"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "causeway_lamp_b"
+sprite = "causeway_lamp_b"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "causeway_lamp_drowned_a"
+sprite = "causeway_lamp_drowned_a"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+ground = "river"
+tall = true
+shadow = false
+
+[[tile]]
+id = "causeway_lamp_drowned_b"
+sprite = "causeway_lamp_drowned_b"
+walk = false
+encounter = 0
+glyph = "!"
+color = "stone-3"
+layer = "object"
+ground = "river"
+tall = true
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_n"
+sprite = "bridge_drowned_n"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_v"
+sprite = "bridge_drowned_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_pier_v"
+sprite = "bridge_drowned_pier_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "bridge_drowned_s"
+sprite = "bridge_drowned_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+ground = "river"
+shadow = false
+
+[[tile]]
+id = "ow_cart_l"
+sprite = "ow_cart_l"
+walk = false
+encounter = 0
+glyph = "c"
+color = "oak"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "ow_cart_r"
+sprite = "ow_cart_r"
+walk = false
+encounter = 0
+glyph = "c"
+color = "oak"
+layer = "object"
+tall = true
+
+[[tile]]
+id = "mule"
+sprite = "mule"
+walk = false
+encounter = 0
+glyph = "m"
+color = "stone-3"
+layer = "object"
+tall = true
+
+# The mule waits: an ear, her tail, long still. At night she sleeps on her feet.
+[anim.mule]
+frames = ["f0", "f1", "f0", "f2", "f0", "f1"]
+ticks = [90, 10, 60, 14, 75, 8]
+night = ["n0", "n1"]
+night_ticks = [75, 75]
