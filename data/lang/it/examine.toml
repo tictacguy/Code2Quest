@@ -48,6 +48,9 @@ text = ["Acqua dalla collina, da un tubo più vecchio di qualsiasi ricordo."]
 [tiles.glowstones]
 text = ["Sassolini chiari messi in fila. Alla luce del giorno sono solo sassolini."]
 
+[tiles.grotto_face]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
 [tiles.hedge]
 text = ["Fitta come un muro. Qua e là i rametti sono spezzati in basso, all'altezza di un bambino."]
 
@@ -116,6 +119,27 @@ text = ["Nella pietra è incisa a fondo una runa. Il solco è tiepido, come se a
 
 [tiles.scribe_statue]
 text = ["Uno scriba di pietra con la penna alzata. Gli occhi ti seguono un po' troppo bene."]
+
+[tiles.shells_e]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_n]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_ne]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_nw]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_nwe]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_w]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
+
+[tiles.shells_we]
+text = ["Incrostate di conchiglie. Tutte rivolte verso l'interno, come per ascoltare."]
 
 [tiles.sign_armor]
 text = ["Un elmo inchiodato a un'asse, ammaccato apposta per sembrare vissuto."]

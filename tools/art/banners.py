@@ -447,8 +447,33 @@ def reedholm():
     return c.g
 
 
+def grotto():
+    """A scallop standing in a pool that gives light, its ribs lit from below."""
+    c = Canvas(32, 32)
+    for y in range(21, 31):                                  # the pool
+        half = 14.5 * math.sqrt(max(0, 1 - ((y - 25.5) / 5) ** 2))
+        for x in range(32):
+            if abs(x + .5 - 16) <= half:
+                c.put(x, y, 'T' if y < 28 else 't')
+    for y in range(3, 25):                                   # the shell: a fan on a narrow foot
+        for x in range(32):
+            dx, dy = x + .5 - 16, 25 - y
+            a, r = math.atan2(dx, dy), math.hypot(dx, dy)
+            edge = 20 - abs(a) * 3.2 + .9 * math.cos(a * 11)
+            if r <= edge and abs(a) < 1.02:
+                rib = math.cos(a * 11)
+                k = 'M' if rib < -.55 else 'q' if a > .35 or rib < .2 else 'S'
+                c.put(x, y, 'f' if r > edge - 1.6 and k == 'S' else k)
+    c.rows(12, 23, ["qSSqqqqM", ".NqqqqM."])                  # its hinge
+    for x0, x1, y in ((4, 9, 25), (22, 27, 24), (8, 12, 28), (18, 24, 27)):
+        c.line(x0, y, x1, y, 'D')                            # the light on the water
+    c.outline('m')
+    return c.g
+
+
 EMBLEM_LIST = (('thornwick', thornwick), ('sunken_archive', sunken_archive), ('warren', warren),
-               ('hollow_wood', hollow_wood), ('saltmere', saltmere), ('reedholm', reedholm))
+               ('hollow_wood', hollow_wood), ('saltmere', saltmere), ('reedholm', reedholm),
+               ('grotto', grotto))
 
 
 def sprites():

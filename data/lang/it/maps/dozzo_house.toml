@@ -1,0 +1,16 @@
+# Italiano, sopra data/maps/dozzo_house.toml. Solo id e testi: il resto viene dal file inglese.
+id = "dozzo_house"
+name = "Casa di Dozzo"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ['"Oggi niente." "Oggi niente." "Oggi una CAPRA!!!" "Oggi niente."']
+
+[[signs]]
+text = ["\"Per aver fermato la capra.\" Se l'è fatta da solo."]
+
+[[signs]]
+text = ["È ancora caldo. Eppure Dozzo dovrebbe essere di guardia da stamattina."]
+
+[[signs]]
+text = ["È ancora caldo. Eppure Dozzo dovrebbe essere di guardia da stamattina."]

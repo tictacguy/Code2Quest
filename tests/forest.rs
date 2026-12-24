@@ -46,7 +46,8 @@ fn places(content: &Content, id: &str) -> Vec<((i32, i32), String)> {
     let d = &content.maps[id].def;
     let mut out: Vec<((i32, i32), String)> = Vec::new();
     out.extend(d.npcs.iter().map(|p| (p.at, format!("person {}", p.npc))));
-    for (nid, n) in &content.npcs {
+    // A parked NPC's schedule is never read.
+    for (nid, n) in content.npcs.iter().filter(|(_, n)| !n.parked) {
         for s in n.schedule.iter().filter(|s| s.map == id) {
             out.push((s.at, format!("person {nid} ({})", s.activity)));
         }

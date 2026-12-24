@@ -1,0 +1,4 @@
+# Italiano, sopra data/maps/school.toml. Solo id e testi: il resto viene dal file inglese.
+id = "school"
+name = "La scuola"
+region = "Valle di Thornwick"

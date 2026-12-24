@@ -1,0 +1,49 @@
+# Italiano, sopra data/maps/grotto.toml. Solo id e testi: il resto viene dal file inglese.
+id = "grotto"
+name = "Grotta delle Conchiglie"
+region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["Ventitré conchiglie in fila, dalla più piccola alla più grande."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["L'acqua fa luce. È verde."]
+
+[[signs]]
+text = ["Una porta di pietra, in fondo a una grotta. È socchiusa."]

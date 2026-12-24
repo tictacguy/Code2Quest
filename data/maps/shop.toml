@@ -1,10 +1,10 @@
-# Pell's provisions: jars and crockery on the shelves along the back wall, the counter in front
-# of them with Pell behind it, his table of wares on a rug in the middle and two barrels by the
-# east wall. The stairs down to the cellar stand in the north east corner, their foot the warp.
-# Brannock works at his own forge on the square.
+# Too Much for Everything, the village shop: jars and crockery on the shelves along the back wall,
+# the counter in front of them with the shopkeeper behind it, a table of wares on a rug in the
+# middle and two barrels by the east wall. The stairs down to the cellar stand in the north east
+# corner, their foot the warp. The forge is out on the square.
 
 id = "shop"
-name = "Pell's Provisions"
+name = "Too Much for Everything"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -16,7 +16,7 @@ grid = '''
 ###o###o######
 #[].[]....abc#
 #{===}....def#
-#....1223....#
+#....1223._..#
 #....4TU6..00#
 #....4VW6....#
 #P...7889...P#
@@ -63,6 +63,6 @@ to = "shop_cellar"
 pos = [6, 3]
 
 [[npcs]]
-npc = "pell"
+npc = "skrimpa"
 at = [3, 2]
 facing = "down"

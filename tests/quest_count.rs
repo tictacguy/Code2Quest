@@ -6,7 +6,10 @@ use code2quest::app::menu::{Menu, Page};
 use code2quest::app::{App, Ctx, Mode, demo};
 
 fn with_caps(n: u32) -> App {
-    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let mut ctx = Ctx::boot(None).expect("content loads");
+    // The quest shows while whoever gives it is about.
+    ctx.content.npcs.get_mut("rook").unwrap().parked = false;
+    let mut app = demo::village(ctx);
     let content = app.ctx.content.clone();
     let g = &mut app.session.as_mut().unwrap().g;
     g.apply_all(&["quest:start:rook_remedy".to_string()], &content);

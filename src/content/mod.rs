@@ -177,6 +177,9 @@ pub struct Layout {
     pub layout: u32,
     #[serde(default, rename = "move")]
     pub moves: Vec<Move>,
+    /// A story begun again for whoever is past its beginning.
+    #[serde(default)]
+    pub restart: Option<Restart>,
 }
 
 fn first_layout() -> u32 {
@@ -188,6 +191,7 @@ impl Default for Layout {
         Layout {
             layout: first_layout(),
             moves: Vec::new(),
+            restart: None,
         }
     }
 }
@@ -203,6 +207,30 @@ pub struct Move {
     /// The layout this move leads to; the file's own when not set.
     #[serde(default)]
     pub layout: Option<u32>,
+}
+
+/// A party saved on a layout before `layout`, anywhere but on the maps of `stay`, goes to
+/// `to`, on any map, and wakes at `inn` after a defeat. What it has and has done is kept.
+/// On a map that no longer exists, where it stood cannot tell: only its `ashore` flag does.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Restart {
+    /// The layout this leads to, as a [`Move`]'s: once a save is on it, it stays put.
+    pub layout: u32,
+    pub stay: Vec<String>,
+    /// The flag of whoever has left the maps of `stay`.
+    pub ashore: String,
+    pub to: (String, i32, i32),
+    pub inn: (String, i32, i32),
+    /// The scene that tells the player, when the game opens. Empty: none.
+    #[serde(default)]
+    pub scene: String,
+    /// The hour it is there, the day after the save's.
+    #[serde(default)]
+    pub hour: Option<u8>,
+    /// Flags to set.
+    #[serde(default)]
+    pub set: Vec<String>,
 }
 
 impl Layout {
@@ -343,6 +371,23 @@ fn parse_list<T: for<'de> Deserialize<'de>>(
 }
 
 impl Content {
+    /// The restart due to a party saved on `layout`, standing on `map` with these flags.
+    pub fn restart_for(
+        &self,
+        layout: u32,
+        map: &str,
+        flags: &BTreeSet<String>,
+    ) -> Option<&Restart> {
+        self.layout.restart.as_ref().filter(|r| {
+            layout < r.layout
+                && if self.maps.contains_key(map) {
+                    !r.stay.iter().any(|m| m == map)
+                } else {
+                    flags.contains(&r.ashore)
+                }
+        })
+    }
+
     pub fn tile(&self, idx: usize) -> &TileDef {
         &self.tiles[idx]
     }
@@ -1837,6 +1882,36 @@ impl Content {
                 }
             }
         }
+        if let Some(r) = &self.layout.restart {
+            if !(2..=self.layout.layout).contains(&r.layout) {
+                err(format!(
+                    "save_moves: restart: layout {} is not between 2 and the file's {}",
+                    r.layout, self.layout.layout
+                ));
+            }
+            if !r.scene.is_empty() && !self.scenes.contains_key(&r.scene) {
+                err(format!("save_moves: restart: unknown scene {}", r.scene));
+            }
+            if let Some(h) = r.hour.filter(|h| *h > 23) {
+                err(format!(
+                    "save_moves: restart: hour {h} is not between 0 and 23"
+                ));
+            }
+            for m in &r.stay {
+                if !self.maps.contains_key(m) {
+                    err(format!("save_moves: restart: stay: unknown map {m}"));
+                }
+            }
+            for (field, (map, x, y)) in [("to", &r.to), ("inn", &r.inn)] {
+                match self.maps.get(map) {
+                    None => err(format!("save_moves: restart: {field}: unknown map {map}")),
+                    Some(m) if !self.walk_at(|x, y| m.tile_at(x, y), *x, *y) => err(format!(
+                        "save_moves: restart: {field}: {map} ({x}, {y}) is not a walkable tile"
+                    )),
+                    Some(_) => {}
+                }
+            }
+        }
         if let Some(t) = &art.title {
             for e in t.check(art) {
                 err(e);
@@ -2052,6 +2127,15 @@ impl Content {
                 }
             }
         }
+    }
+
+    /// Whether whoever gives the quest is parked: it can be neither taken nor handed in, so
+    /// it is not shown, and waits in the save as it is.
+    pub fn quest_parked(&self, quest: &str) -> bool {
+        self.quests
+            .get(quest)
+            .and_then(|q| self.npcs.get(&q.giver))
+            .is_some_and(|n| n.parked)
     }
 
     /// The faction holding a map, if any.

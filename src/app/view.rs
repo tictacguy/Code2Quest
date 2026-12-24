@@ -600,7 +600,7 @@ pub struct Goal {
 pub fn current_goal(app: &App, s: &Session) -> Option<Goal> {
     let content = &app.ctx.content;
     let g = &s.g;
-    let id = g.followed_quest()?;
+    let id = g.followed_quest(content)?;
     let def = content.quests.get(id)?;
     let obj = def
         .objectives

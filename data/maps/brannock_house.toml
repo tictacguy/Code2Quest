@@ -1,9 +1,9 @@
-# Brannock's house, the long house on the west side of the village: a bed, a hearth between a tall
-# sideboard and a tall dresser, a chest of drawers, a table on a rug with a chair at each side,
-# and two plants.
+# Choppina's house, the long house on the west side of the village: a double bed, the two handed
+# saw on the back wall, a hearth between a tall sideboard and a tall dresser, a chest of
+# drawers, a table on a rug with a chair at each side, and two plants.
 
 id = "brannock_house"
-name = "Brannock's House"
+name = "Choppina's House"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -12,22 +12,25 @@ exit = { at = [0, 0], to = "thornwick", pos = [22, 31] }
 
 grid = '''
 ###########
-###o#&#o###
-#H..B.M..d#
-#b..1A3...#
+###o#&#oq##
+#QY.B.M..d#
+#XZ.1A3...#
 #...jVk...#
 #P..789..P#
 #####_#####
 '''
 
 [legend]
+"Q" = "bed_double_worn_nw"
+"Y" = "bed_double_ne"
+"X" = "bed_double_worn_sw"
+"Z" = "bed_double_se"
+"q" = "wall_saw"
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
 "P" = "plant"
 "_" = "rug"
-"b" = "bed"
-"H" = "bed_head"
 "o" = "window"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
@@ -39,5 +42,25 @@ grid = '''
 "V" = "table_long_s_rug"
 "8" = "carpet_s"
 "k" = "chair_side_l_rug"
-"d" = "dresser"
+"d" = "dresser_low"
 "B" = "sideboard_tall"
+
+[[signs]]
+at = [8, 1]
+text = ["A saw with two handles. It takes two people to use it."]
+
+[[signs]]
+at = [2, 3]
+text = ["A double bed. It sags on one side only."]
+
+[[signs]]
+at = [2, 2]
+text = ["A double bed. It sags on one side only."]
+
+[[signs]]
+at = [1, 3]
+text = ["A double bed. It sags on one side only."]
+
+[[npcs]]
+npc = "choppina"
+at = [7, 3]

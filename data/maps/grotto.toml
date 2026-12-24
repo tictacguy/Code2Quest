@@ -1,0 +1,161 @@
+# The sea cave on the Coast, among the rocks north-west of the landing. The way in from the sand
+# is at the foot of the map; the main way climbs past the niche of the twenty-three shells and
+# the pool that gives light, to a stone door left ajar. Two side ways end at a chest each.
+# Hand-made, not generated.
+#
+# The way out, (5, 23) and (6, 23), leads to the coast, on the first sand
+# that is dry at any tide, not on the bare sea bed; the door at (23, 1) to the hall behind it.
+
+id = "grotto"
+name = "Seashell Cave"
+kind = "dungeon"
+region = "Thornwick Vale"
+place = "grotto"
+music = "cave"
+dark = true
+encounters = "grotto"
+
+grid = '''
+##############################
+#####################=xDx=####
+####################=...*.=###
+#####==############=.......(##
+###==..==#########)..*.....(##
+##=......=########).......{###
+#)........=########}...*.{####
+##}........(####====}...{#####
+##).......{####)....=*..=#####
+###}......xxxNxx.........=####
+####}.....................=###
+####)......................(##
+#####}....{^^}.............(##
+#####=...{####^}....oo.....(##
+####)....(#####)...oooo....(##
+####=...{#####=)....oooo..{###
+###=....=####=.=}....oo...(###
+##)......(##=...=}........(###
+##=......(#=.....(^}...{^^####
+#).......==.....{##=...==#####
+#)............{^##=......=####
+##}........{^^###)........(###
+###}....{^^#######^}...{^^####
+####}..{############^^^#######
+'''
+
+[legend]
+"#" = "grotto_rock"
+"*" = "shell_glint"
+"(" = "shells_w"
+")" = "shells_e"
+"." = "grotto_floor"
+"=" = "grotto_face"
+"D" = "stone_door_ajar"
+"N" = "shell_niche"
+"^" = "shells_n"
+"o" = "grotto_pool"
+"x" = "block"
+"{" = "shells_nw"
+"}" = "shells_ne"
+
+[[warps]]
+at = [5, 23]
+to = "coast"
+pos = [9, 11]
+
+[[warps]]
+at = [6, 23]
+to = "coast"
+pos = [9, 11]
+
+[[warps]]
+at = [23, 1]
+to = "grotto_lair"
+pos = [7, 11]
+
+# The niche of the twenty-three shells: Mira puts the fourth back in its place.
+[[patches]]
+at = [13, 9]
+tile = "shell_niche_set"
+when = ["flag:trigger:grotto:niche_mira"]
+
+[[chests]]
+id = "grotto_nook"
+at = [13, 17]
+item = "tonic"
+
+[[chests]]
+id = "grotto_hollow"
+at = [23, 21]
+item = "clear_drops"
+
+# What can be read on the way down. The niche stands in the wall, over the passage.
+
+[[signs]]
+at = [10, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [11, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [12, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [13, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [14, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [15, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+# The pool, from every cell of its edge.
+
+[[signs]]
+at = [20, 13]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [21, 13]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [19, 14]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [22, 14]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [20, 15]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [23, 15]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [21, 16]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [22, 16]
+text = ["The water gives off light. It's green."]
+
+# The door at the end.
+
+[[signs]]
+at = [23, 1]
+text = ["A stone door, at the bottom of a cave. It's ajar."]
+
+# Past the niche for the first time: the two cells are the whole width of the passage. Once.
+[[triggers]]
+id = "niche_mira"
+at = [[13, 10], [13, 11]]
+scene = "niche_mira"

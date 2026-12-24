@@ -2,3 +2,6 @@
 id = "coast"
 name = "La Costa"
 region = "Valle di Thornwick"
+
+[[warps]]
+blocked = "Un'apertura buia tra gli scogli. Senza sapere che cosa c'è, meglio non entrare."
