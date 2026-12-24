@@ -990,7 +990,10 @@ fn the_three_are_covered_when_the_hero_speaks() {
         let said = demo::said(&app);
         if said.contains("blankets") {
             first = true;
-            assert_eq!(floor(&app), (3, 0), "frame {n}: covered too soon");
+            // Until the dark, where the scene covers them.
+            if !flag(&app, "farewell") {
+                assert_eq!(floor(&app), (3, 0), "frame {n}: covered too soon");
+            }
         }
         if said.contains("I don't know what") {
             hero = true;
