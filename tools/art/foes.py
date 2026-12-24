@@ -19,72 +19,101 @@ def dab(g, x, y, k, ok='.K'):
         g[y][x] = k
 
 
-# ---------- Squawklepto: a gull with a burglar's mask and somebody's coin in its beak ----------
-GULL = ['3', '4', '5', 'W']
-MANTLE = ['1', '2', '3', '4']
-WEB = ['y', 'Y', 'O']
+# ---------- Squawklepto: a wild gull with dark feathers round its eyes, and a coin in its beak ----------
+# Seen from the side, as a gull stands: the body level, the wing folded along it, the black tips
+# crossed over the tail.
+ADULT = {'white': ['3', '4', '5', 'W'], 'back': ['2', '3', '3', '4'], 'tip': 'K', 'mark': '2', 'fleck': None}
+YOUNG = {'white': ['z', 'x', 'w', 'W'], 'back': ['u', 'U', 'z', 'X'], 'tip': 'u', 'mark': 'u', 'fleck': 'z'}
+BILL = ['y', 'Y', 'Y', 'L']
+COIN = ['.KK.', 'KLYK', 'KYyK', '.KK.']
 
 
-def squawklepto(dy, act, red=False):
-    cloth = ['r', 'R', 'R', 'o'] if red else ['K', '1', '1', '2']
+def squawklepto(dy, act, young=False):
+    k = YOUNG if young else ADULT
+    # the head: up and wary, or stretched low and forward over what it has found
+    hx, hy = (8.5, 11) if act else (9.5, 15.5 + dy) if young else (10.5, 8 + dy)
 
-    def feet(c):
-        for s in (-1, 1):
-            x = 16 + s * 3.5
-            c.poly([(x - .8, 25 + dy), (x + .8, 25 + dy), (x + .8, 28), (x - .8, 28)], WEB)
-            c.poly([(x - .8, 27.5), (x + .8, 27.5), (x + 2.8, 30), (x - 2.8, 30)], WEB, bias=.2)
+    def legs(c):
+        for x, y, key in ((19, 28, 'y'), (14, 29, 'Y')):         # thin legs, a webbed foot at the end
+            c.line(x, 23, x, y, key)
+            c.line(x - 2, y, x, y, key)
+            c.put(x - 1, y - 1, key)
 
     def tail(c):
-        c.poly([(20, 21 + dy), (27, 25 + dy), (25, 27 + dy), (18, 25 + dy)], ['K', '1', '2', '3'])
+        c.poly([(23, 17 + dy), (30, 20.5 + dy), (29, 23 + dy), (22, 22 + dy)], k['white'], bias=-.1)
 
-    def wings(c):
-        for s in (-1, 1):
-            if act:                                # flung wide: a grab and a squawk
-                c.poly([(16 + s * 4, 14), (16 + s * 9, 7), (16 + s * 15, 3.5), (16 + s * 15.5, 8),
-                        (16 + s * 14.5, 13), (16 + s * 11, 18), (16 + s * 6, 21)], MANTLE, bias=.2)
-            else:                                  # held off the body, like hands on hips
-                c.poly([(16 + s * 5, 14 + dy), (16 + s * 10, 15 + dy), (16 + s * 13, 20 + dy),
-                        (16 + s * 11, 25 + dy), (16 + s * 8, 23 + dy), (16 + s * 5.5, 23 + dy)], MANTLE, bias=.1)
+    def far_wing(c):
+        if act:
+            c.poly([(14, 14), (12.5, 8), (14, 3), (17.5, 2.5), (20, 9), (19, 15)], k['back'], bias=-.35)
 
     def body(c):
-        c.ellipse(16, 20 + dy, 7, 7, GULL, bias=.2)
+        c.poly([(8.5, 17 + dy), (10.5, 13.5 + dy), (15, 12.5 + dy), (21, 14 + dy), (26, 18 + dy), (24.5, 22 + dy),
+                (19, 24.5 + dy), (13.5, 24.5 + dy), (9.5, 22 + dy)], k['white'], bias=.2)
+
+    def neck(c):
+        c.poly([(hx - 3, hy), (hx + 3, hy - 1.5), (17, 14 + dy), (13, 21 + dy), (8.5, 18 + dy)], k['white'], bias=.25)
+
+    def wing(c):
+        if act:                                    # thrown up and back, the long feathers spread
+            c.poly([(14, 16), (15.5, 10), (20, 5), (26, 2.8), (31, 3), (29.5, 6), (30.5, 8), (27.5, 10), (28, 12.5),
+                    (24.5, 14), (23.5, 17), (18, 19)], k['back'], bias=.15)
+        elif young:                                # half open, hung over its find
+            c.poly([(12.5, 14 + dy), (18, 11.5 + dy), (24, 13.5 + dy), (29.5, 19 + dy), (30, 25 + dy), (26.5, 23.5 + dy),
+                    (25, 26 + dy), (21.5, 23 + dy), (18.5, 23.5 + dy), (14, 19 + dy)], k['back'], bias=.1)
+        else:                                      # folded, the tips past the tail
+            c.poly([(12.5, 15 + dy), (17, 13 + dy), (23, 15 + dy), (30.5, 21 + dy), (25, 21 + dy), (18.5, 21.5 + dy),
+                    (13.5, 19 + dy)], k['back'], bias=.1)
 
     def head(c):
-        c.ellipse(16, 10.5 + dy, 6.3, 5.8, GULL, bias=.3)
+        c.ellipse(hx, hy, 4.4, 3.9, k['white'], bias=.3)
 
-    def knot(c):                                   # the tails of the mask, tied behind
-        c.poly([(21, 8 + dy), (26, 5 + dy), (27, 7.5 + dy), (22, 10 + dy)], cloth)
-        c.poly([(21, 9 + dy), (26.5, 10 + dy), (25, 12.5 + dy), (21, 11 + dy)], cloth, bias=-.3)
+    def bill(c):
+        x, y = hx - 3.5, hy + .8
+        if act:
+            c.poly([(x + .5, y - 1.8), (x - 4, y - 2), (x - 5, y - .2), (x - 3.5, y - .4), (x + .5, y + .2)], BILL, bias=.2)
+            c.poly([(x + .5, y + 1), (x - 3, y + 3.2), (x - 1.5, y + 4), (x + 1.5, y + 2.4)], BILL, bias=-.2)
+        else:
+            c.poly([(x + .8, y - 1.5), (x - 3, y - 1), (x - 4.6, y + .6), (x - 4.2, y + 2), (x - 2.6, y + 1.2),
+                    (x + .8, y + 1.4)], BILL, bias=.1)
 
-    c = layered(W, H, [tail, feet, wings, body] + [knot, head])
+    c = layered(W, H, [far_wing, legs, tail, body, wing, neck, head, bill])
     g = c.g
-    for s in (-1, 1):                              # black wing tips with a white spot
-        for y in range(H):
-            for x in range(W):
-                far = (x + .5 - 16) * s
-                if g[y][x] in '1234' and ((act and far > 11.5) or (not act and far > 8 and y > 21 + dy)):
-                    g[y][x] = '1'
-        put(g, 16 + s * (13 if act else 10) - (s < 0), (8 if act else 23 + dy), 'W')
-    y = 8 + dy                                     # the mask, with two eye holes
-    rows = (('RRRRRRRRRRRR', 'RKKKRRRRKKKR', 'RKWWKRRKWWKR', 'rRWKRrrRKWRr') if red else
-            ('111111111111', '1KKK1111KKK1', 'KWWWK11KWWWK', '1KWKKKKKKWK1'))
-    for j, r in enumerate(rows):
-        for i, k in enumerate(r):
-            dab(g, 10 + i, y + j, k)
-    if not red:                                    # it dips over the cheeks like a domino mask
-        for x in (11, 12, 19, 20):
-            dab(g, x, y + 4, '1')
-    if act:
-        stamp(g, 12, 12, ['..KKKKK.', '.KLYYYYK', 'KLYYYYYK', 'KYYrrrrK', '.KrrorrK', '.KYYYYK.', '..KooK..', '...KK...'])
+    for x in range(8, 19):                         # no ink where the neck runs into the head and the breast
+        for y in range(int(hy), 23):
+            if g[y][x] == 'K' and all(0 <= y + j < H and g[y + j][x + i] not in '.' for i, j in
+                                      ((1, 0), (-1, 0), (0, 1), (0, -1))) and x < 13:
+                g[y][x] = k['white'][2]
+    for y in range(H):                             # dark wing tips
+        for x in range(W):
+            if g[y][x] in k['back'] and ((act and x > 26 - (y > 8) and y < 15) or
+                                         (not act and x > (25 if young else 24) and y > 16 + dy)):
+                g[y][x] = '1' if not young else 'u'
+    if not act:                                    # the long feathers, one over the other
+        for i in range(4):
+            dab(g, 17 + i * 2, 19.5 + i * .3 + dy, k['back'][0])
+            dab(g, 18 + i * 2, 19.5 + i * .3 + dy, k['back'][0])
     else:
-        stamp(g, 12, 12 + dy, ['..KKKKK.', '.KLLYYYK', 'KLYYYYyK', 'KYYYoyK.', '.KyyoK..', '..KKK...'])
-        stamp(g, 10, 17 + dy, ['.KKK.', 'KLLYK', 'KLyYK', 'KYYyK', '.KKK.'])      # the coin
-    for x, yy in ((13, 21), (18, 22), (15, 24), (19, 19)):
-        dab(g, x, yy + dy, '4')
-    stamp(g, 15, 3 + dy, ['K.K', '5KW'])           # a tuft
+        for a, b in (((19, 14), (28, 8)), ((18, 11), (28, 5)), ((20, 16), (25, 12.5))):
+            for t in range(10):
+                dab(g, a[0] + (b[0] - a[0]) * t / 9, a[1] + (b[1] - a[1]) * t / 9, k['back'][0])
+    if k['fleck']:
+        for x, y in ((11, 20), (13, 22), (16, 23), (10, 17), (15, 21), (19, 23), (12, 18)):
+            dab(g, x, y + dy, k['fleck'])
+        for x, y in ((16, 15), (19, 14), (22, 16), (18, 18), (21, 19), (24, 20)):
+            dab(g, x, y + dy, 'Z')
+    ex, ey = int(hx - 1.2), int(hy - .8)           # the dark feathers round the eye, drawn out behind it
+    for x, y in ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (2, 0), (3, 0), (0, 1), (1, 1), (2, 1), (4, 1)):
+        dab(g, ex + x, ey + y, k['mark'])
+    put(g, ex, ey, 'L')
+    put(g, ex - 1, ey, 'K')
     if act:
-        for x, yy in ((4, 22), (26, 21), (8, 27), (24, 27)):       # coins that were yours
-            stamp(g, x, yy, ['.KK.', 'KLYK', 'KYyK', '.KK.'])
+        put(g, int(hx - 5), int(hy + 2), 'R')
+        put(g, int(hx - 4), int(hy + 2), 'R')
+        for x, y in ((1, 19), (5, 23), (0, 26)):   # what it dropped, and is after again
+            stamp(g, x, y, COIN)
+    else:
+        put(g, int(hx - 6), int(hy + 1), 'o')      # the red spot on the bill
+        stamp(g, int(hx - 9.5), int(hy + 1 + young), COIN)
     return c
 
 
@@ -229,18 +258,14 @@ SALT = ['3', '4', '5', 'W']
 CUBE = ['.KKK.', 'KWWWK', 'K554K', 'K554K', '.KKK.']     # salt grows in cubes
 
 
-def nessalt(dy, act, person=False):
+def nessalt(dy, act):
     """One mass, with no ink between the limbs: the shape of a person poured out of salt."""
     def figure(c):
-        c.poly([(2.5, 30), (6, 27.5), (9.5, 25), (12, 20), (20, 20), (22.5, 25), (26.5, 28), (29.5, 30)] if not person else
-               [(10, 22), (22, 22), (23.5, 30), (17, 30), (16, 26.5), (15, 30), (8.5, 30)], SALT, bias=.1)
+        c.poly([(2.5, 30), (6, 27.5), (9.5, 25), (12, 20), (20, 20), (22.5, 25), (26.5, 28), (29.5, 30)], SALT, bias=.1)
         c.poly([(9, 17 + dy), (12, 14 + dy), (20, 14 + dy), (23, 17 + dy), (22, 24), (10, 24)], SALT, bias=.1)
         if act:                                    # both arms thrown up, crumbling at the ends
             taper(c, [(11, 17), (6.5, 15), (4, 9.5)], 4.4, SALT, 3)
             taper(c, [(21, 17), (25.5, 15), (28, 9.5)], 4.4, SALT, 3)
-        elif person:
-            taper(c, [(10.5, 17 + dy), (8, 20.5 + dy), (8, 25 + dy)], 4, SALT, 3)
-            taper(c, [(21.5, 17 + dy), (24, 20.5 + dy), (24, 25 + dy)], 4, SALT, 3)
         else:                                      # hanging, already running into the heap
             taper(c, [(10.5, 17 + dy), (7.5, 21 + dy), (6, 27)], 4, SALT, 4)
             taper(c, [(21.5, 17 + dy), (24.5, 21 + dy), (26, 27)], 4, SALT, 4)
@@ -265,8 +290,7 @@ def nessalt(dy, act, person=False):
         yy = y + (dy if y < 24 else 0)
         dab(g, x, yy, 'W' if n % 3 == 0 else '4')
         dab(g, x + 1, yy + 1, '3' if n % 2 else '4')
-    cubes = ((20, 13), (8, 25), (18, 26)) if not person else ((20, 13), (19, 23))
-    for x, y in cubes:
+    for x, y in ((20, 13), (8, 25), (18, 26)):
         stamp(g, x, y + (dy if y < 24 else 0), CUBE)
     for x, y in ((1, 30), (30, 30), (4, 28 + dy), (28, 27 + dy)):
         if g[y][x] == '.':
@@ -330,7 +354,7 @@ def shellvoid(dy, act):
 
 
 FORMS = [
-    ('squawklepto', squawklepto, "squawklepto: a gull with a burglar's mask and a coin in its beak."),
+    ('squawklepto', squawklepto, "squawklepto: a wild gull, dark feathers round its eyes, a coin in its beak."),
     ('boingoar', boingoar, 'boingoar: a boar as round as a ball, striped like a piglet; it fights by bouncing.'),
     ('baambino', baambino, 'baambino: a lamb with a club bigger than itself.'),
     ('nessalt', nessalt, 'nessalt: a little heap of salt in the shape of a person, with no face.'),
