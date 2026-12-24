@@ -60,7 +60,7 @@ A new beginning on a lighthouse island, a much larger Vale to cross, a town on a
   - The "world while away" setting now says what it does: while the game is closed, a day passes for every 8 hours away, up to the number you choose.
   - The board at the ferry and Elder Hal now say what the map shows: the river runs west to the sea, and across it the road goes east.
   - Cracks in the dungeon floors are drawn in the colours of the stone and no longer look like twigs or keys.
-- **Older saves keep working.** A party saved in the old Saltmere town starts on the new island.
+- **Older saves keep working.** A party saved in the old Saltmere town starts on the new island, and one saved in the old Thornwick or the old Reedholm wakes in its square, or, on Reedholm's old shore path, where the road comes into town.
 
 ## 0.1.2 (2026-12-19)
 
