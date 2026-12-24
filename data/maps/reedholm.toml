@@ -213,6 +213,8 @@ npc = "keep_guard_b"
 at = [55, 13]
 when = ["flag:met_ysmay"]
 
+# The townsfolk are indoors at night (no house has a way in yet, so they are simply not
+# about). Tobb keeps to his sluices and Hollis to the inn, which takes guests at any hour.
 [[npcs]]
 npc = "tobb"
 at = [36, 26]
@@ -220,14 +222,17 @@ at = [36, 26]
 [[npcs]]
 npc = "wenna"
 at = [18, 25]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "halvard"
 at = [39, 41]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "corla"
 at = [53, 41]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "hollis"
@@ -236,38 +241,46 @@ at = [30, 13]
 [[npcs]]
 npc = "dagny"
 at = [38, 18]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "odo"
 at = [23, 5]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "lise"
 at = [40, 34]
+when = ["!time:night"]
 
 [[npcs]]
 npc = "nib"
 at = [27, 19]
+when = ["!time:night"]
 wander = 2
 
 [[npcs]]
 npc = "ree"
 at = [25, 21]
+when = ["!time:night"]
 wander = 2
 
 [[npcs]]
 npc = "aldous"
 at = [5, 10]
+when = ["!time:night"]
 
 # Two fishers at the ends of the walks, facing the water: the float lands on the cell beyond.
 [[npcs]]
 npc = "rinna"
 at = [43, 19]
+when = ["!time:night"]
 facing = "right"
 
 [[npcs]]
 npc = "halde"
 at = [44, 33]
+when = ["!time:night"]
 facing = "right"
 
 # The three marks on the post by the fish pier.
