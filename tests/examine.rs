@@ -232,6 +232,9 @@ fn a_shelf_with_no_sign_says_what_its_kind_says() {
 fn a_hidden_chest_once_emptied_is_a_shelf_again() {
     let mut app = app();
     let want = shelf_line(&app);
+    // What the shelf hides is there only once Thornwick's trouble is over.
+    let s = app.session.as_mut().unwrap();
+    s.g.flags.insert("thornwick_done".into());
     face_shelf(&mut app, 2);
     app.press(Act::Confirm);
     let text = screen_text(&mut app);
