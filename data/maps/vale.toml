@@ -74,7 +74,7 @@ grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssss..............ssss~~~~~~~~~~~sssrr2rrrrrrrrrrrrrrrrrrrrr...........rrrrrrrrrrr..rrrrrrrrrr..........,..........wwwww;;wwwwwwwwwwwwww;;;;"..........................T...............................ssss~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss........sssssssss~~~~~~~~~~~sssss4rrrrr...rrrrrrrrrrrrr.............;rrrrrrrr..rrrrrrrrrr.......rrrrrrr.....";wwwww&&&;;wwwwwwwwwwwwwwww""""........T...........n..................................ssss~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss......ssssssssss~~~~~~~~~~~~sssss:A.......rrrrrrrrrrrr................Dd..........rrrrrrrr....rrrrrrrrrrr...";wwwww&&&;;wwwwwwwwwwwwwwwwwwww..T......nT.......T....................................ssss~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss..ssssssssss~~~~~~~~~~~~~~sssss::............rrrrr...................:..............rrrrrrrrrrrrrrrrrrrrr"";;wwww;;&&rrrrrrwwwwwwwwwwwwwwww""...........T.........n..,..T........................."ssss~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss..ssssssssss~~~~~~~~~~~~~~sssss::...........Errrrr...................:..............rrrrrrrrrrrrrrrrrrrrr"";;wwww;;&&rrrrrrwwwwwwwwwwwwwwww""...........T.........n..,..T........................."ssss~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssss~~~~~~~~~~~~~~~~~ssss...:.....................................:......A........rrrrrrrrrrrrrrrrrrrrrr;;;www;;;rrrrrrrrrwwww;;wwwwwww;;"......nT.&&&......T.....,........................A....ssss~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss~~~~~~~~~~~~~~ss~~sssssss....:..........................T..........:",.............;rrrrrrrrr....""rrrrrrrr;;;rr;;rrrrrrrrrwww;;;wwwwwww;;""....TT&&&&&&.....&A.n..A..............................sss~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssssss....:.....................T...............:n................rrrrrr........rrrrrrrr;;;rrrrrrrrrrrrrrrr;;;wwwwwwww""".....&&&&&&&&&&&&&.n....A.........................."".ssss~~~~~~~~~~~~~~~~~~~~~
@@ -109,10 +109,10 @@ grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~ssss........................:::........::........ff.......................................:::::A.......................:::::::::::::.....................rrrrrrrrr..........................."";wwwwwwwwww"..::~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~ssss........................::...........::......................A.......T..........nn......T..::.....................:::...........::::.................rrrrrrrrrrr..........................;;;www""wwwww..::~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~ssss......................:::.............:.......................................nn.TnATA.T....:::..................::................::::::::::::::::..rrrrrrrrrrr.........................";www"".."";ss..::~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~sssss...................::::...............:......................................T.n.n...&&T......:::.............::::................................:::rrrrr...rrr........................";wwww.....ssss:::ss~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~ssss..................:::..................::.......................................nn..&&&&&........:::..........::.....................................:::rr....rrr.....:::::::::..........";www"....sss:::ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~ssss.................::.....................:................................A......nnT&&&&&&&&&..A....:::.................................................:::...rrrr::::::.......:::::......";ww""".sss:::~~sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~sssss...............:::..............,.......::.......................&&................&&&&&&&&&&&.......::::................................................::::568::................:::....";...sssss::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~sssss...................::::...............:......................................T.n.n...&&T......:::.............::::................................:::rrrrr...rrr.....l...l...l..........";wwww.....ssss:::ss~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~ssss..................:::..................::.......................................nn..&&&&&........:::..........::.....................................:::rr....rrr.l...:::::::::..........";www"....sss:::ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~ssss.................::.....................:................................A......nnT&&&&&&&&&..A....:::.................................................:::l..rrrr::::::.......:::::......";ww""".sss:::~~sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~sssss...............:::..............,.......::.......................&&................&&&&&&&&&&&.......::::................................................::::568::..............l.:::....";...sssss::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~sssss.............:::.....................,...::...................&&&&&&&&..........&T&&&&&&&&&&&&&.........::::::...............................................rrrr...................:::::::...ssss::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~ssss............::....................,.......:.................&&&&&&&&&&........&&&&&&&&&&&&&&&&&TTnTT.........::::............................................rrrr...................ssssss:::::::::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~ssss.........::::.............................::..............&&&&&&&&&&&&&&......&&&&&&&&&&&&&&&&&&..n.n...........:::..........................................rrrrrrrr............sssssssss~~~~~~::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -159,7 +159,7 @@ grid = '''
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss........."nnn".......""""n""""nn:"""."nnnnnnnnnn"....nn...nn".""..................nT....nT...&&&&&&&&&.n______&&&&&&&&&.....TT..T.....n..............n.A.&&&&&&XXXQNXXXXXNXXXXXXXX&&&&&&...sss~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss........""nnnnT.......""nnn"""nn:n""..nnnnnnn""...........nn"......................T.....n.A&&&&&&&&&.nn______&&&&&&&&&......n........................n..&&&&XXXXXQXXXXXXXXXXXXXXX&&&&&&&.nsss~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss......."nnnnn.........."""..nnn:n""""""nnnn""..""........""...........A.........A.T...n..n.n&&&&&&&&.nnn&___&&&&&&&&&...&&.A.n........................An.&&&XXXXXXXXXXXXXXXXQXXXX&&&&&&&.nsss~~~~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss......."nnnnn..............."nn:n"""""""""nn".."n"""..................................nsss.ns&&&&&&....n&&&&&&&&&&&&&...&&.T.....A....................Ann&&&XXXXXXXXXXXMXXXXXXXXXXXXX&&&.Asss~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss......."nnnnn..............."nn:n"""""""""nn".."n"""..................................nsss.ns&&&&&&....n&&&&&&&&&&&&&...&&.T.....A....................Ann&&&XXXXXXXXXXXMXXXXXXXXXXXXX&&&AAsss~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ss......"nnnnnn...............nn::""""""""""""..""n""..................................sssssss&&&&&&.....&&&&&&&&&&&&&&&................................nn&&&XXXXXXXXXXXXXXMXXXXXXXXXX&&&.Assss~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss.""nnnnnnnn............."nnn:..""""n""""..."nnn".................................sssssssss&&ss&&....&&&&&&&&&&&&&&&&...............................nn&&&XXXXXXMXXXXXXXXXXXXXXXQXX&&...ssss~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssss""n""nnnnn............"nnn.:....""nn".....""n...................................sss~~ssssssss.&&&&&&&&&&&&&&&&&&&&&................................n&&&&&&&&&&XXXXXXXXXXXQXXXXXX&&....ssss~~~~~~~~~~~~~~~~~
@@ -232,6 +232,7 @@ grid = '''
 "c" = "ow_cave_l"
 "D" = "ow_harbor_l"
 "d" = "ow_harbor_r"
+"E" = "ow_mill"
 "I" = "ow_tower"
 "M" = "mountains_wide"
 "N" = "mountains"
@@ -247,6 +248,7 @@ grid = '''
 "b" = "rune_stone_a"
 "f" = "field"
 "i" = "ow_signpost"
+"l" = "lamp"
 "m" = "river_mouth"
 "n" = "hill"
 "o" = "rock"
@@ -302,12 +304,12 @@ when = ["flag:thornwick_done"]
 [[chests]]
 id = "vale_crate"
 at = [75, 60]
-item = "pells_crate"
+item = "herb"
 
 [[chests]]
 id = "vale_tower_cache"
 at = [151, 109]
-gold = 45
+item = "tonic"
 
 [[chests]]
 id = "vale_secret_tonic"
@@ -316,7 +318,7 @@ item = "tonic"
 
 [[signs]]
 at = [58, 88]
-text = ["North-east: Thornwick, the river bridge and the old ruins.", "West: the Coast.", "South: the wayside shrine and the south hills. Mind the goblins.", "East: the watchtower. Halfway, the middle road turns north to the ferry landing, closed. Past the tower, only mountains."]
+text = ["North-east: Thornwick and the river bridge.", "West: the Coast.", "South: the wayside shrine and the south hills.", "East: the watchtower and the Drownway. Halfway, the middle road turns north to the ferry landing, closed."]
 
 [[signs]]
 at = [150, 108]
@@ -349,6 +351,57 @@ repeat = true
 at = [153, 128]
 tile = "path"
 when = ["flag:boulder_moved"]
+
+# The sea stands too high: the Drownway is under water until the Keeper is down, the north
+# bridge and the beach under the south-east mountains until Thornwick's story is done. With all
+# three shut, Thornwick's side of the island is cut off from Reedholm and the archive.
+[[patch_sets]]
+id = "drownway_flood"
+when = ["!flag:keeper_down"]
+at = [176, 91]
+legend = { "m" = "river_mouth", "r" = "river" }
+grid = '''
+              rrr   rr
+            rrrrrrrrrrrr
+   rrr   rrrrr rrr rrr rrr
+  rrrr   r rrrrrrrrrrrrrrrrr
+rr rr    rrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrr rrrrrr
+ rrrr    rrrrrr   rrrrrrrrrrrrr
+         rrrr        rrrrrrrrrr
+                            mmm
+'''
+
+[[patch_sets]]
+id = "north_bridge_flood"
+when = ["!flag:thornwick_done"]
+at = [67, 51]
+legend = { "r" = "river" }
+grid = '''
+r
+r
+r
+r
+r
+r
+'''
+
+[[patch_sets]]
+id = "south_beach_flood"
+when = ["!flag:thornwick_done"]
+at = [234, 139]
+legend = { "~" = "water" }
+grid = '''
+  ~
+ ~~
+ ~~
+~~~
+~~~
+ ~~~
+ ~~~
+  ~~~
+    ~
+'''
 
 [[zones]]
 id = "fields"
@@ -403,3 +456,62 @@ id = "east"
 name = "The east plain"
 encounters = "vale_pasture"
 area = [[180, 20, 250, 112]]
+
+# The causeway road east, from the west bank to the bay.
+[[zones]]
+id = "drownway"
+name = "The Drownway"
+encounters = "vale_pasture"
+area = [[170, 90, 212, 99]]
+
+# The story's places. The mill: Howlgrima and her pack, near it, until they are beaten.
+# A save made in the middle of this scene, or of "leaving", keeps the game from before.
+[[triggers]]
+id = "mill_wolves"
+at = [[77, 58], [78, 58], [77, 59], [78, 59], [79, 59], [80, 59], [81, 59], [77, 60], [78, 60], [79, 60], [80, 60], [81, 60]]
+when = ["!flag:wolves_done"]
+scene = "mill_wolves"
+repeat = true
+save_before = true
+
+# High water: what the hero says on the last dry cells of the road, on the grass beside
+# it and at the north bridge.
+[[triggers]]
+id = "drownway_flooded"
+at = [[175, 95], [175, 96], [176, 97], [207, 97]]
+when = ["!flag:keeper_down"]
+scene = "drownway_flooded"
+repeat = true
+
+[[triggers]]
+id = "north_bridge_flooded"
+at = [[67, 50], [67, 57]]
+when = ["!flag:thornwick_done"]
+scene = "north_bridge_flooded"
+repeat = true
+
+# On day 3 nobody crosses before seeing Nilo; then the chapter ends on the far bank.
+[[triggers]]
+id = "mira_bridge"
+at = [[181, 96]]
+when = ["flag:keeper_down", "!flag:nilo_met_after"]
+scene = "mira_wants_nilo"
+repeat = true
+
+[[triggers]]
+id = "leaving"
+at = [[184, 96]]
+when = ["flag:nilo_met_after", "!flag:thornwick_done"]
+scene = "leaving"
+repeat = true
+save_before = true
+
+# The Countess, Waddlo's mule, next to him.
+[[signs]]
+at = [174, 96]
+scene = "drownway_mule"
+
+[[npcs]]
+npc = "waddlo"
+at = [174, 95]
+facing = "right"

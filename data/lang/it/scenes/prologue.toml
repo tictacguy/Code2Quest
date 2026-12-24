@@ -317,4 +317,8 @@ id = "arrival"
 say = [["Qualche giorno dopo, la barca si arena su una spiaggia. {hero} scende, e le gambe non si ricordano più come si sta fermi."]]
 
 [scene.nodes.b]
-say = [["A nord-est, oltre le dune e il prato, sale il fumo dai comignoli di un villaggio."]]
+say = [[
+  "E così i racconti su queste terre erano veri.",
+  "Meglio cercare un riparo prima che arrivi la notte.",
+  "Non so se abbandonare l'isola sia stata la scelta giusta. Ma non c'era più niente per me in quel posto.",
+]]

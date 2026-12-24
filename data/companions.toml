@@ -52,3 +52,23 @@ bio = "A scholar from a far-off college who came to the Vale with a satchel of b
 personality = { courage = 0.4, greed = 0.3, compassion = 0.6, curiosity = 1.0, honesty = 0.7, ambition = 0.8, loyalty = 0.6, aggression = 0.2, sociability = 0.6, caution = 0.5 }
 likes = ["new runes", "being proven right", "tea", "footnotes"]
 dislikes = ["burned books", "being interrupted", "heights", "superstition"]
+
+# Thornwick, chapter 1 (4.9). Joins with Nilo's whistle (scene whistle). Until the end of the
+# chapter she can't be sent to the reserve. The bio is only its first sentence until the
+# Keeper is down.
+[[companion]]
+id = "mira"
+name = "Mira"
+class = "thief"
+sprite = "mira"
+level = 4
+stats = { str = 6, dex = 10, con = 5, int = 4, wis = 4, luk = 9 }
+gear = ["copper_dagger", "leather_jerkin"]
+bio = "Nineteen, a knife and not much patience."
+description_when = [{ when = ["flag:keeper_down"], text = "Nineteen, a knife and not much patience. She's from Thornwick, though nobody in Thornwick remembers her." }]
+locked_when = ["!flag:thornwick_done"]
+# Nobody in town knows her any more, nor whom she lost: no memory, rumour or model line says so.
+untold = true
+personality = { courage = 0.9, loyalty = 0.9, honesty = 0.9, sociability = 0.5, caution = 0.5 }
+likes = ["cooking", "people who keep their promises", "her brother"]
+dislikes = ["show-offs", "wasted food", "being treated like a guest"]

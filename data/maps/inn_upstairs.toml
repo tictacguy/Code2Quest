@@ -1,8 +1,9 @@
-# The rooms over the Barley & Bell: the party's room on the left, Tamsin's on the right. The
-# stairs down stand in the north east corner, over the inn's, their foot the warp.
+# The rooms over the Offended Clam: the party's room on the left, with a window on the sea, and
+# another on the right. The stairs down stand in the north east corner, over the inn's, their
+# foot the warp.
 
 id = "inn_upstairs"
-name = "Barley & Bell, upstairs"
+name = "The Offended Clam, upstairs"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -13,13 +14,14 @@ grid = '''
 ###o##o##o####
 #HH.HH.#H.XVW#
 #bb.bb.#b.def#
-#c123c.#c....#
+#c123c.#c.Q..#
 #.789........#
 #P..........P#
 ##############
 '''
 
 [legend]
+"Q" = "rug"
 "X" = "stair_down_w_n"
 "V" = "stair_down_m_n"
 "W" = "stair_down_e_n"
@@ -44,3 +46,7 @@ grid = '''
 at = [10, 3]
 to = "inn"
 pos = [10, 4]
+
+[[signs]]
+at = [3, 1]
+text = ["Beyond the trees you can just make out the sea."]

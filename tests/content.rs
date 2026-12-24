@@ -43,17 +43,10 @@ fn all_actions(c: &Content) -> Vec<String> {
 
 /// Flags that conditions read but nothing sets yet, each with the reason: content that is
 /// parked until the story it belongs to is in the game. When something sets one, it comes off.
-const PARKED_CONTENT: &[(&str, &str)] = &[
-    (
-        "thornwick_done",
-        "the end of Thornwick's chapter: until then the Warren's entrance stays caved in and \
-         no merchant pitches a tent",
-    ),
-    (
-        "archive_reopened",
-        "nothing reopens the Sunken Archive yet: its entrance stays flooded",
-    ),
-];
+const PARKED_CONTENT: &[(&str, &str)] = &[(
+    "archive_reopened",
+    "nothing reopens the Sunken Archive yet: its entrance stays flooded",
+)];
 
 /// Every condition string in the content.
 fn all_conditions(c: &Content) -> Vec<String> {
@@ -160,9 +153,11 @@ fn every_map_is_reachable_from_the_start() {
             }
         }
     }
+    // "chapel", the old spring, is left out on purpose: its map stays in the data with no way in,
+    // because its building in Thornwick is another house now.
     let missing: Vec<&String> = c.maps.keys().filter(|m| !seen.contains(*m)).collect();
-    assert!(missing.is_empty(), "unreachable maps: {missing:?}");
-    // Every NPC stands somewhere: the travelling merchants in their camps.
+    assert_eq!(missing, ["chapel"], "maps with no way in");
+    // Every NPC stands somewhere, the travelling merchants in their camps; parked ones nowhere.
     let placed: BTreeSet<&String> = c
         .maps
         .values()
@@ -173,7 +168,12 @@ fn every_map_is_reachable_from_the_start() {
                 .flat_map(|n| n.merchant.iter().map(|m| &m.id)),
         )
         .collect();
-    let unplaced: Vec<&String> = c.npcs.keys().filter(|n| !placed.contains(n)).collect();
+    let unplaced: Vec<&String> = c
+        .npcs
+        .iter()
+        .filter(|(id, n)| !n.parked && !placed.contains(id))
+        .map(|(id, _)| id)
+        .collect();
     assert!(unplaced.is_empty(), "npcs on no map: {unplaced:?}");
 }
 
@@ -426,8 +426,8 @@ fn the_coast_leads_from_the_boat_to_its_chests_and_its_way_out() {
     }
     assert_eq!(
         m.def.chests.len(),
-        3,
-        "the wreck's cargo, the spit and the tide pool"
+        6,
+        "the wreck's crate and three barrels, the spit and the tide pool"
     );
     let edge: Vec<_> = all
         .iter()
@@ -1070,6 +1070,40 @@ fn tobbs_levers_follow_the_kings_ledger() {
     }
 }
 
+/// A talk entry with no condition is small talk: a memory, a rumour or a line from the model may
+/// follow it. In Thornwick, where a boy goes missing and then nobody knows his sister, none of
+/// that may speak out of turn, so everyone there only says what their conditions choose.
+#[test]
+fn everything_thornwicks_people_say_has_a_condition() {
+    let c = content();
+    let mut placed: BTreeSet<&str> = BTreeSet::new();
+    for m in c.maps.values() {
+        if m.def.id == "thornwick" || m.def.place.as_deref() == Some("thornwick") {
+            placed.extend(m.def.npcs.iter().map(|p| p.npc.as_str()));
+        }
+    }
+    for id in ["nilo", "mira", "ommelda", "aldren", "grumbolt", "burpina"] {
+        assert!(placed.contains(id), "{id} lives in Thornwick");
+    }
+    // The carter waits by the Drownway, outside the town, and tells the same story.
+    placed.insert("waddlo");
+    for id in placed {
+        for (i, t) in c.npcs[id].talk.iter().enumerate() {
+            assert!(!t.when.is_empty(), "{id}: talk entry {i} has no condition");
+        }
+    }
+}
+
+/// Quests set aside with their people, each with the reason.
+const PARKED_QUESTS: &[(&str, &str)] = &[(
+    "fallen_crate",
+    "a quest of the old villagers: its crate is no longer in the Vale and the chapel has no way in",
+)];
+
+fn parked(id: &str) -> bool {
+    PARKED_CONTENT.iter().any(|(x, _)| *x == id)
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
@@ -1144,7 +1178,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
         for o in &q.objectives {
             let (kind, id) = o.done.split_once(':').unwrap();
             let ok = match kind {
-                "flag" => settable.contains(id),
+                "flag" => settable.contains(id) || parked(id),
                 "defeat" => fightable.contains(id),
                 "item" => obtainable.contains(id),
                 "recruit" => recruitable.contains(id),
@@ -1155,7 +1189,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
                     .any(|m| m.def.npcs.iter().any(|p| p.npc == id)),
                 _ => false,
             };
-            if !ok {
+            if !ok && !PARKED_QUESTS.iter().any(|(x, _)| *x == q.id) {
                 problems.push(format!("quest {}: objective {} can't happen", q.id, o.done));
             }
         }
@@ -1174,9 +1208,8 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
         flags_in(&parse_cond(&text).unwrap(), &mut read);
     }
     for f in &read {
-        let parked = PARKED_CONTENT.iter().any(|(p, _)| p == f);
         if !settable.contains(f)
-            && !parked
+            && !parked(f)
             && !f.starts_with("secret:")
             && !f.starts_with("trigger:")
         {
@@ -2641,8 +2674,8 @@ fn thornwick_goes_up_and_down_only_by_its_steps() {
 #[test]
 fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
     // The village is walked into from the Vale at its south gate. Every building's door, and a
-    // cell beside every chest, is reached from there; Kit's pot behind the hedge only once the
-    // hedge has its gap.
+    // cell beside every chest, is reached from there; Kit's pot too, through the gap that is
+    // always open in the hedge.
     let c = content();
     let m = &c.maps["thornwick"];
     let gate = c.maps["vale"]
@@ -2652,35 +2685,26 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
         .find(|w| w.to == "thornwick")
         .unwrap()
         .pos;
-    let reach = |open_gap: bool| {
-        let gap: Vec<(i32, i32)> = m
-            .def
-            .patches
-            .iter()
-            .filter(|p| open_gap && p.when.iter().any(|w| w == "flag:hedge_gap"))
-            .map(|p| p.at)
-            .collect();
-        let open = |(x, y): (i32, i32)| {
-            gap.contains(&(x, y)) || m.tile_at(x, y).is_some_and(|t| c.tile(t).walk)
-        };
-        let mut seen = BTreeSet::from([gate]);
-        let mut queue = VecDeque::from([gate]);
-        while let Some((x, y)) = queue.pop_front() {
-            for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
-                if open(n) && seen.insert(n) {
-                    queue.push_back(n);
-                }
+    let open = |(x, y): (i32, i32)| m.tile_at(x, y).is_some_and(|t| c.tile(t).walk);
+    let mut reached = BTreeSet::from([gate]);
+    let mut queue = VecDeque::from([gate]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if open(n) && reached.insert(n) {
+                queue.push_back(n);
             }
         }
-        seen
-    };
-    let shut = reach(false);
-    let all = reach(true);
-    for w in &m.def.warps {
-        assert!(shut.contains(&w.at), "the door to {} at {:?}", w.to, w.at);
     }
-    // Every building drawn whole stands on its door: the villagers' houses too, whose doors
-    // stay shut, are reached at the cell in front.
+    for w in &m.def.warps {
+        assert!(
+            reached.contains(&w.at),
+            "the door to {} at {:?}",
+            w.to,
+            w.at
+        );
+    }
+    // Every building drawn whole stands on its door: the forge too, whose door stays shut, is
+    // reached at the cell in front.
     let mut doors = 0;
     for y in 0..m.height {
         for x in 0..m.width {
@@ -2691,7 +2715,7 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
                 doors += 1;
                 let stand = if closed { (x, y + 1) } else { (x, y) };
                 assert!(
-                    shut.contains(&stand),
+                    reached.contains(&stand),
                     "the door of the {} at {:?}",
                     t.id,
                     (x, y)
@@ -2701,7 +2725,7 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
     }
     assert!(
         doors > m.def.warps.len(),
-        "houses without rooms as well: {doors} doors"
+        "the forge, with no room, as well: {doors} doors"
     );
     let beside = |set: &BTreeSet<(i32, i32)>, (x, y): (i32, i32)| {
         [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
@@ -2709,46 +2733,61 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
             .any(|n| set.contains(n))
     };
     for ch in &m.def.chests {
-        assert!(beside(&all, ch.at), "{} at {:?}", ch.id, ch.at);
-        if ch.id == "thornwick_nook" {
-            assert!(!beside(&shut, ch.at), "Kit's pot waits for the gap");
-        } else {
-            assert!(beside(&shut, ch.at), "{} at {:?}", ch.id, ch.at);
-        }
+        assert!(beside(&reached, ch.at), "{} at {:?}", ch.id, ch.at);
     }
+    assert!(
+        m.def.chests.iter().any(|ch| ch.id == "thornwick_nook"),
+        "Kit's pot is among them"
+    );
 }
 
 #[test]
-fn brannock_works_at_his_forge_on_the_square() {
-    // Pell's shop is his own now: by day Brannock stands at his forge on the square, and
-    // talking to him still opens his wares.
+fn grunk_works_at_his_forge_on_the_square() {
+    // Grunk stands outside his forge on the square and sells from it, but only to a hero with
+    // Skrimpa's pouch: without it his wares never open.
     use code2quest::field::Field;
     let c = content();
     let class = &c.classes[0];
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
     let g = GameState::new(7, hero, &c);
-    let here = |map: &str| {
+    let spots = |map: &str| -> Vec<(i32, i32)> {
         Field::enter(map, &g, &c)
             .npcs
             .iter()
-            .any(|n| n.npc == "brannock")
+            .filter(|n| n.npc == "grunk")
+            .map(|n| n.home)
+            .collect()
     };
-    assert!(here("thornwick"), "at the forge by day");
-    assert!(!here("shop"), "not in Pell's shop");
-    assert_eq!(c.shops["brannock_forge"].keeper, "brannock");
-    let npc = &c.npcs["brannock"];
-    let first = &npc.nodes[&npc.talk[0].node];
-    let opens = first
-        .choices
+    assert_eq!(spots("thornwick"), [(82, 31)], "outside the forge");
+    assert!(spots("shop").is_empty(), "not in the general store");
+    assert_eq!(c.shops["grunk_forge"].keeper, "grunk");
+    let npc = &c.npcs["grunk"];
+    // Whatever day it is, each time he can be asked for his goods there are two answers.
+    let asked: Vec<&str> = npc
+        .nodes
         .iter()
-        .filter_map(|ch| ch.go.as_ref())
-        .any(|go| {
-            npc.nodes[go]
-                .actions
+        .filter(|(_, n)| n.choices.iter().any(|ch| ch.go.as_deref() == Some("open")))
+        .map(|(id, _)| id.as_str())
+        .collect();
+    assert!(asked.len() >= 3, "he sells on every visit: {asked:?}");
+    for id in asked {
+        let goes_to = |when: &str| -> Vec<&str> {
+            npc.nodes[id]
+                .choices
                 .iter()
-                .any(|a| a == "shop:brannock_forge")
-        });
-    assert!(opens, "his talk opens the forge's wares");
+                .filter(|ch| ch.when.iter().any(|w| w == when))
+                .filter_map(|ch| ch.go.as_deref())
+                .collect()
+        };
+        assert_eq!(goes_to("item:coin_pouch"), ["open"], "{id}, with the pouch");
+        assert_eq!(
+            goes_to("!item:coin_pouch"),
+            ["no_sacchetto"],
+            "{id}, without it he sends the hero to Skrimpa"
+        );
+    }
+    assert_eq!(npc.nodes["open"].actions, ["shop:grunk_forge"]);
+    assert!(npc.nodes["no_sacchetto"].actions.is_empty());
 }
 
 // --- Things done in another order (PN3) -------------------------------------------------------

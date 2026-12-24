@@ -27,3 +27,23 @@ description = "I rovospini stanno devastando l'orzo intorno a Thornwick. Oswin v
 objectives = [
   { id = "hogs", text = "Sconfiggi i rovospini nella Valle" },
 ]
+
+[[quest]]
+id = "mill_wolves"
+title = "I lupi del mulino"
+description = "Un branco di lupi si è spinto fino alle siepi di Thornwick. Aldren paga chi li allontana."
+objectives = [
+  { id = "wolves", text = "Caccia i lupi dal vecchio mulino" },
+  { id = "aldren", text = "Torna da Aldren" },
+]
+
+[[quest]]
+id = "where_is_nilo"
+title = "Dov'è Nilo?"
+description = "Ieri Nilo era in piazza. Oggi nessuno sa chi sia."
+objectives = [
+  { id = "home", text = "Chiedi di Nilo a casa sua, poco più giù della taverna" },
+  { id = "whistle", text = "Usa il fischietto in città" },
+  { id = "where", text = "Scopri dov'è finito" },
+  { id = "back", text = "Riprendilo" },
+]

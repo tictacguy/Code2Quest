@@ -355,8 +355,8 @@ mod tests {
             content,
         );
         let mut g = GameState::new(seed, hero, content);
-        // Regional events wait until the hero has left Saltmere (data/events.toml).
-        g.flags.insert("woke_in_vale".into());
+        // Regional events wait for the end of Thornwick's chapter (data/events.toml).
+        g.flags.insert("thornwick_done".into());
         g
     }
 
@@ -397,12 +397,12 @@ mod tests {
     }
 
     #[test]
-    fn no_event_happens_before_the_hero_leaves_the_island() {
+    fn no_event_happens_before_the_end_of_thornwicks_chapter() {
         let content = real();
         let mut g = game(&content, 7);
-        g.flags.remove("woke_in_vale");
+        g.flags.remove("thornwick_done");
         let news = live(&mut g, &content, 60);
-        assert!(news.is_empty(), "news on the island: {news:?}");
+        assert!(news.is_empty(), "news during the chapter: {news:?}");
         assert!(g.world.events.is_empty(), "{:?}", g.world.events);
     }
 

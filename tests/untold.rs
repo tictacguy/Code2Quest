@@ -14,7 +14,7 @@ use code2quest::world::WorldState;
 
 const FRIEND: &str = "Zuzzurla";
 const TASK: &str = "The Lost Zufolo";
-const GIVER: &str = "rook";
+const GIVER: &str = "dozzo";
 
 /// The demo village with a companion and a quest of its own; `untold` goes on both.
 fn village(untold: &str) -> App {

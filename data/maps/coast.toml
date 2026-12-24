@@ -30,9 +30,9 @@ grid = '''
 ~~~~~~~~~~~~~~~~sssssssssssmdddmdm......Y......,..Y..&&&&&&&&&&&
 ~~~~~~~~~~~~~~~~~XXXXXXsssmssmmsddsmdm.Y..............YP&.PYP&&&
 ~~~~~~~~~~~~~~~~~XXXXXsssssssddddm..........,...............&&&&
-~~~~~~~~~~~~~~~~~XXXRXssss0smddm..........................&&&&&&
+~~~~~~~~~~~~~~~~~XXXRXssssssmddm..........................&&&&&&
 ~~~~~~~~~~~~~~~~~~~sssssssss..m...........................&&&&&&
-~~~~~~~~~~~~~~~ssss00scssmm...............................&&&&&&
+~~~~~~~~~~~~~~~ssssssssssmm...............................&&&&&&
 ~~~~~~~~~~~~~~ssswsgsssswmd.......,.......................&&&&&&
 ~~~~~~~~~~~~~~sssssssssdm..V......................k.......&&&&&&
 ~~~~~~~~~~~~~~sssssssssd......,...........................P&&&&&
@@ -59,7 +59,6 @@ grid = '''
 "," = "grass_flowers"
 "." = "grass"
 "/" = "sea_rock"
-"0" = "barrel"
 ":" = "path"
 "A" = "beach_rock"
 "¤" = "boat_l"
@@ -71,7 +70,6 @@ grid = '''
 "V" = "palm_c"
 "Y" = "tree"
 "b" = "bush"
-"c" = "crate"
 "d" = "dune_grass"
 "g" = "gull"
 "k" = "rock"
@@ -87,8 +85,24 @@ grid = '''
 [[chests]]
 id = "coast_wreck"
 at = [22, 20]
+breaks = "crate"
 item = "herb"
-hidden = true
+
+[[chests]]
+id = "coast_barrel_herb"
+at = [26, 18]
+breaks = "barrel"
+item = "herb"
+
+[[chests]]
+id = "coast_barrel_1"
+at = [19, 20]
+breaks = "barrel"
+
+[[chests]]
+id = "coast_barrel_2"
+at = [20, 20]
+breaks = "barrel"
 
 [[chests]]
 id = "coast_rocks"
@@ -101,3 +115,147 @@ id = "coast_pool"
 at = [21, 36]
 item = "clear_drops"
 hidden = true
+
+# The Ebb: from the night Nilo goes missing until the Keeper is beaten the sea draws back round
+# the north spit. Wet sand lies bare between the rocks and in the cove below, and the mouth of
+# the grotto shows. No cell of it is needed once the sea is back.
+[[patch_sets]]
+id = "ebb"
+when = ["flag:night_passed", "!flag:keeper_down"]
+at = [3, 7]
+legend = { "z" = "lakebed", "A" = "beach_rock", "C" = "ow_cave" }
+grid = '''
+       z
+      zz
+  zACAzz
+ zzzzzz
+ zz
+        zzz
+       zzzzz
+          zz
+'''
+
+# What the shore has to say: the boat and the wreck, then the glints. Each of the seven shells
+# and the buried bottle can be picked up once; the small shell is there on day 2 only.
+# Each shows as a glint, under the same condition, in the patches below.
+[[signs]]
+at = [14, 33]
+scene = "coast_boat"
+
+[[signs]]
+at = [19, 18]
+scene = "coast_wreck"
+
+[[signs]]
+at = [20, 18]
+scene = "coast_wreck"
+
+[[signs]]
+at = [21, 18]
+scene = "coast_wreck"
+
+[[signs]]
+at = [24, 6]
+scene = "shell_pick_1"
+when = ["!flag:shell_1_taken"]
+
+[[signs]]
+at = [21, 8]
+scene = "shell_pick_2"
+when = ["!flag:shell_2_taken"]
+
+[[signs]]
+at = [27, 19]
+scene = "shell_pick_3"
+when = ["!flag:shell_3_taken"]
+
+[[signs]]
+at = [18, 23]
+scene = "shell_pick_4"
+when = ["!flag:shell_4_taken"]
+
+[[signs]]
+at = [20, 27]
+scene = "shell_pick_5"
+when = ["!flag:shell_5_taken"]
+
+[[signs]]
+at = [24, 31]
+scene = "shell_pick_6"
+when = ["!flag:shell_6_taken"]
+
+[[signs]]
+at = [16, 28]
+scene = "shell_pick_7"
+when = ["!flag:shell_7_taken"]
+
+[[signs]]
+at = [26, 33]
+scene = "coast_bottle"
+when = ["!flag:bottle_found"]
+
+[[signs]]
+at = [18, 30]
+scene = "shell_small_found"
+when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:heard_nilo"]
+
+# The first time off the coast: the bend of the path, which every way out crosses.
+[[triggers]]
+id = "leave"
+at = [[45, 3], [46, 3], [47, 3], [48, 3], [49, 3]]
+scene = "coast_leave"
+
+# The glints: gone once the thing is picked up.
+[[patches]]
+at = [24, 6]
+tile = "glint"
+when = ["!flag:shell_1_taken"]
+
+[[patches]]
+at = [21, 8]
+tile = "glint"
+when = ["!flag:shell_2_taken"]
+
+[[patches]]
+at = [27, 19]
+tile = "glint"
+when = ["!flag:shell_3_taken"]
+
+[[patches]]
+at = [18, 23]
+tile = "glint"
+when = ["!flag:shell_4_taken"]
+
+[[patches]]
+at = [20, 27]
+tile = "glint"
+when = ["!flag:shell_5_taken"]
+
+[[patches]]
+at = [24, 31]
+tile = "glint"
+when = ["!flag:shell_6_taken"]
+
+[[patches]]
+at = [16, 28]
+tile = "glint"
+when = ["!flag:shell_7_taken"]
+
+[[patches]]
+at = [26, 33]
+tile = "glint_faint"
+when = ["!flag:bottle_found"]
+
+[[patches]]
+at = [18, 30]
+tile = "glint"
+when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:heard_nilo"]
+
+# The mouth of the grotto, bare only at the Ebb. Nobody goes in without knowing what it is, or
+# without Mira.
+[[warps]]
+at = [7, 9]
+to = "grotto"
+pos = [5, 22]
+when = ["flag:grotto_known", "party:mira"]
+blocked = "A dark opening among the rocks. Better not go in without knowing what's inside."

@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
@@ -1612,6 +1622,17 @@ color = "soil-2"
 layer = "structure"
 autotile = "fence"
 
+# The stake by the gap in the pen east of the village, with the marks of two horns.
+[[tile]]
+id = "sheep_pen_gored"
+sprite = "sheep_pen_gored"
+walk = false
+encounter = 0.0
+glyph = "|"
+color = "soil-2"
+layer = "structure"
+autotile = "fence"
+
 # Nell's jetty on the pond, running east to west: dock_h over the water, dock_h_shore on the
 # bank, a rail on the water north of it and roped piles on the water south of it.
 
@@ -1639,6 +1660,17 @@ ground = "sand"
 [[tile]]
 id = "dock_h_pond"
 sprite = "dock_h"
+walk = true
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "floor"
+ground = "pond"
+
+# The same planks with two mooring rings.
+[[tile]]
+id = "dock_h_pond_rings"
+sprite = "dock_h_rings"
 walk = true
 encounter = 0
 glyph = "="
@@ -2390,6 +2422,16 @@ encounter = 0
 glyph = "="
 color = "oak"
 layer = "object"
+
+[[tile]]
+id = "covered_body"
+sprite = "covered_body"
+walk = false
+encounter = 0
+glyph = "~"
+color = "slate-2"
+layer = "object"
+shadow = false
 
 # Outside: the lighthouse in three pieces (set them side by side, the door in the middle),
 # the cliff under the ledge (two rows of ground, 64 wide so they never repeat by tile, and an
@@ -4759,6 +4801,38 @@ glyph = "s"
 color = "tan"
 layer = "object"
 wall_shadow = true
+
+# Hay for a stable: a heap two cells wide, and a little of it strewn on the floor.
+[[tile]]
+id = "hay_l"
+sprite = "hay_l"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_r"
+sprite = "hay_r"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+
+[[tile]]
+id = "hay_low"
+sprite = "hay_low"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "gold"
+layer = "object"
+ground = "floor_earth"
+shadow = false
 
 [[tile]]
 id = "basket"
@@ -7175,6 +7249,8 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "dresser_tall"
@@ -7185,6 +7261,20 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "dresser_low"
+sprite = "dresser_low"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
 
 [[tile]]
 id = "shelf_pantry_floor"
@@ -9280,3 +9370,327 @@ glyph = "i"
 color = "stone-2"
 layer = "object"
 ground = "canal_quay"
+
+# The sea cave (tools/art/grotto.py): the shells on its walls all face the room.
+[[tile]]
+id = "grotto_floor"
+sprite = "grotto_floor"
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+blend = true
+decals = [["shell", 0.04], ["pebbles_b", 0.05]]
+
+[[tile]]
+id = "grotto_rock"
+sprite = "grotto_rock"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "ground"
+tall = true
+priority = 5
+blend = true
+edge = "K"
+
+[[tile]]
+id = "grotto_face"
+sprite = "grotto_face"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+priority = 4
+blend = true
+edge = "K"
+
+[[tile]]
+id = "grotto_pool"
+sprite = "grotto_pool"
+walk = false
+encounter = 0
+glyph = "~"
+color = "rune"
+layer = "ground"
+water = true
+priority = 3
+blend = true
+edge = "1"
+glow = 20
+glow_color = "rune"
+
+[[tile]]
+id = "shells_w"
+sprite = "shells_w"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_w_b"]
+
+[[tile]]
+id = "shells_e"
+sprite = "shells_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_e_b"]
+
+[[tile]]
+id = "shells_n"
+sprite = "shells_n"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_n_b"]
+
+[[tile]]
+id = "shells_nw"
+sprite = "shells_nw"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_nw_b"]
+
+[[tile]]
+id = "shells_ne"
+sprite = "shells_ne"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_ne_b"]
+
+[[tile]]
+id = "shells_we"
+sprite = "shells_we"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_we_b"]
+
+[[tile]]
+id = "shells_nwe"
+sprite = "shells_nwe"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-2"
+layer = "object"
+tall = true
+ground = "grotto_rock"
+shadow = false
+alt = ["shells_nwe_b"]
+
+[[tile]]
+id = "shell_niche"
+sprite = "shell_niche"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-5"
+layer = "object"
+tall = true
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "shell_niche_set"
+sprite = "shell_niche_set"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-5"
+layer = "object"
+tall = true
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "stone_door_ajar"
+sprite = "stone_door_ajar"
+walk = true
+encounter = 0
+glyph = "/"
+color = "stone-4"
+layer = "object"
+ground = "grotto_face"
+shadow = false
+
+[[tile]]
+id = "shell_glint"
+sprite = "shell_glint"
+alt = ["shell_glint_b"]
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "object"
+ground = "grotto_floor"
+shadow = false
+glow = 5
+glow_color = "rune"
+
+# The homes of Thornwick, from tools/art/homes.py.
+
+[[tile]]
+id = "cradle_wood"
+sprite = "cradle_wood"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "table_great_n"
+sprite = "table_great_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_m"
+sprite = "table_great_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_s"
+sprite = "table_great_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bed_double_nw"
+sprite = "bed_double_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_ne"
+sprite = "bed_double_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_worn_nw"
+sprite = "bed_double_worn_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_sw"
+sprite = "bed_double_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_se"
+sprite = "bed_double_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_worn_sw"
+sprite = "bed_double_worn_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "wall_saw"
+sprite = "wall_saw"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "blackboard"
+sprite = "blackboard"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "pine"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_portrait"
+sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"

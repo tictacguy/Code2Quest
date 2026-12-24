@@ -73,7 +73,7 @@ behavior = "opportunistic"
 actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
 drops = [{ item = "clear_drops", chance = 0.15 }]
 species = "Spirit"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A little heap of salt in the shape of a person, with no face."
 
 [[enemy]]
@@ -97,7 +97,7 @@ behavior = "defensive"
 actions = [{ skill = "attack", weight = 3 }, { skill = "moss_slam", weight = 1 }, { skill = "defend", weight = 1 }]
 drops = [{ item = "herb", chance = 0.2 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 description = "A shell that walks on its own. Inside, it is empty."
 
 # --- Howlgrima and her two pups, by the old mill --------------------------------------------------
@@ -180,7 +180,7 @@ boss = true
 actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
 drops = [{ item = "tonic", chance = 1.0 }]
 species = "Construct"
-habitat = "The grotto"
+habitat = "Seashell Cave"
 diet = "Memories"
 description = "A colossus of stones with a single eye. He cares a great deal about good manners."
 

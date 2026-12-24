@@ -1,0 +1,58 @@
+# Dozzo's house, south east of the square: nobody is ever in, Dozzo keeps the way into the
+# village. A bed by the west wall, a hearth between a window and the medal on the wall, a desk
+# with his diary, and a table on a rug with one chair.
+
+id = "dozzo_house"
+name = "Dozzo's House"
+kind = "interior"
+region = "Thornwick Vale"
+place = "thornwick"
+music = "town"
+exit = { at = [0, 0], to = "thornwick", pos = [62, 47] }
+
+grid = '''
+#########
+##o#&#p##
+#H.....n#
+#b..1A3.#
+#...4Vk.#
+#P..789P#
+####_####
+'''
+
+[legend]
+"#" = "wall_wood"
+"&" = "hearth"
+"." = "floor_wood"
+"_" = "rug"
+"o" = "window"
+"p" = "wall_painting"
+"n" = "desk"
+"b" = "bed"
+"H" = "bed_head"
+"1" = "carpet_nw"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"A" = "table_long_n_rug"
+"V" = "table_long_s_rug"
+"k" = "chair_side_l_rug"
+"P" = "plant"
+
+[[signs]]
+at = [7, 2]
+text = ['"Nothing today." "Nothing today." "Today a GOAT!!!" "Nothing today."']
+
+[[signs]]
+at = [6, 1]
+text = ['"For stopping the goat." He made it himself.']
+
+[[signs]]
+at = [1, 3]
+text = ["It is still warm. And yet Dozzo should have been on watch since this morning."]
+
+[[signs]]
+at = [1, 2]
+text = ["It is still warm. And yet Dozzo should have been on watch since this morning."]

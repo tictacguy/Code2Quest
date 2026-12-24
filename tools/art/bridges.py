@@ -165,6 +165,21 @@ def dock_h():
     return g
 
 
+
+RING = ['..K..', '.454.', '4...2', '3...1', '2...1', '.121.']
+
+
+def dock_h_rings():
+    """The jetty's boards with two iron rings let into them near the front edge, to tie up boats."""
+    g = dock_h()
+    for x0, y0 in ((1, 5), (9, 5)):
+        for y, r in enumerate(RING):
+            for x, c in enumerate(r):
+                if c != '.':
+                    g[y0 + y][x0 + x] = c
+    return g
+
+
 def stones(g, x0, x1, y0, y1, seed):
     """A face of dressed stones, courses of 3 rows staggered, lit on top."""
     for cy in range(y0, y1 + 1, 3):
@@ -467,6 +482,8 @@ def sprites():
         (TOWN, sprite_text('dock_shore', 16, 16, [('base', dock(shore=True))], 'The same pier where it rests on the sand: its shadow on the sand.')),
         (TOWN, sprite_text('dock_h', 16, 16, [('base', dock_h())],
                            "Nell's jetty, east-west: boards across, a beam face, piles and shadow on the water below.")),
+        (TOWN, sprite_text('dock_h_rings', 16, 16, [('base', dock_h_rings())],
+                           'The same boards with two iron mooring rings.')),
         (TOWN, sprite_text('dock_h_shore', 16, 16, [('base', dock_h_shore())],
                            'its landward end: the boards rest on a stone abutment')),
         (TOWN, sprite_text('dock_rail', 16, 16, dock_rail(),

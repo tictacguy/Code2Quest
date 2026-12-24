@@ -47,7 +47,7 @@ description = "Lo spinolegno è più duro della quercia e si fa crescere le spin
 [[item]]
 id = "oak_mace"
 name = "Mazza di quercia"
-description = "Un pomo di quercia cerchiato di ferro. Le portavano i guardiani della Fonte, quando ai bagni servivano i guardiani."
+description = "Un pomo di quercia cerchiato di ferro. Le portavano i guardiani, quando c'era qualcosa da sorvegliare."
 
 [[item]]
 id = "flanged_mace"
