@@ -668,9 +668,9 @@ say = [
 
 # --- Inside the keep ------------------------------------------------------------------------
 # The household of the keep (data/maps/reedholm_keep.toml): by day where the map puts them, at
-# night in bed in the family's chamber or the servants' quarters. The two guards at the king's
-# door keep the night watch. Gerd only comes by day, to wait on the princess. Sprites are
-# stand-ins until the keep's own people are drawn.
+# night in bed in the family's chamber, the servants' quarters, the guardroom or the study. The
+# two guards at the king's door keep the night watch. Gerd only comes by day, to wait on the
+# princess. Sprites are stand-ins until the keep's own people are drawn.
 
 [[npc]]
 id = "keep_door_guard_a"
@@ -834,7 +834,7 @@ age = 31
 occupation = "Guard of the keep, off watch"
 faction = "reedholm"
 personality = { sociability = 0.7, courage = 0.6, caution = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [27, 25], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [21, 19], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -849,7 +849,7 @@ age = 56
 occupation = "Steward of the keep"
 faction = "reedholm"
 personality = { honesty = 0.9, loyalty = 0.9, caution = 0.8, sociability = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [27, 32], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [21, 28], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -891,7 +891,7 @@ personality = { sociability = 0.5, honesty = 0.8, caution = 0.5 }
 schedule = [
   { time = "dawn", map = "reedholm_keep", at = [5, 20], activity = "filling the bowls" },
   { time = "dusk", map = "reedholm_keep", at = [5, 20], activity = "stacking the bowls" },
-  { time = "night", map = "reedholm_keep", at = [23, 16], activity = "asleep", pose = "sleep" },
+  { time = "night", map = "reedholm_keep", at = [23, 19], activity = "asleep", pose = "sleep" },
 ]
 talk = [{ node = "first" }]
 
@@ -910,7 +910,7 @@ age = 10
 occupation = "Page to the princess"
 faction = "reedholm"
 personality = { curiosity = 0.8, sociability = 0.7, caution = 0.3 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [25, 16], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [25, 19], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]
@@ -944,7 +944,7 @@ age = 58
 occupation = "Lady of the court"
 faction = "reedholm"
 personality = { compassion = 0.7, sociability = 0.6, honesty = 0.7 }
-schedule = [{ time = "night", map = "reedholm_keep", at = [4, 16], activity = "asleep", pose = "sleep" }]
+schedule = [{ time = "night", map = "reedholm_keep", at = [7, 11], activity = "asleep", pose = "sleep" }]
 talk = [{ node = "first" }]
 
 [npc.nodes.first]

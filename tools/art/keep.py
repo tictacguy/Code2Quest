@@ -844,23 +844,13 @@ def keep_worktable(part):
 
 
 def keep_pots():
-    """An iron rail under the plate with pots and ladles hung from it, on a face."""
+    """An iron rail under the plate with a copper pan and an iron pot hung from it, on a face."""
     g = grid(16, 16)
-    rect(g, 1, 3, 14, 3, '2'); put(g, 1, 2, '2'); put(g, 14, 2, '2')
-    for x in (3, 8, 12):
-        put(g, x, 4, '3')
-    for y in range(5, 8):
-        put(g, 3, y, 'u')
-    for y in range(8, 14):
-        for x in range(0, 7):
-            dx, dy = (x - 3) / 3.0, (y - 10.5) / 2.8
-            if dx * dx + dy * dy <= 1:
-                put(g, x, y, 'O' if dx + dy < -0.7 else 'Y' if dx + dy < 0.3 else 'y')
-    for y in range(5, 11):
-        put(g, 8, y, '4')
-    rows_at(g, 7, 11, ['454', '343'])
-    rows_at(g, 10, 5, ['.3.3.', '22222', '23332', '23332', '.222.'])
-    return ink(g)
+    rect(g, 0, 1, 15, 1, '4'); rect(g, 0, 2, 15, 2, '2')
+    g = ink(g)
+    stamp(g, 1, 3, ['..44..', '..44..', '..44..', '.OOOO.', 'OOYYYy', 'OYYYYy', 'OYYYYy', 'YYYYyy', '.yyyy.'])
+    stamp(g, 9, 3, ['..44..', '.4..4.', '4....4', '555544', '433333', '433332', '433332', '433332', '.3322.'])
+    return g
 
 
 # The sheet turned down at the foot of a bed's north cell, rows 13..15 from column 2, as the
@@ -951,39 +941,79 @@ def keep_pillar(kind=''):
     return ink(g)
 
 
+def stamp(g, x0, y0, rows):
+    """A thing drawn over the rest with its own ink round it, so it stands off what is behind."""
+    h, w = len(rows), len(rows[0])
+    t = grid(w + 2, h + 2)
+    rows_at(t, 1, 1, rows)
+    for dy, r in enumerate(ink(t)):
+        for dx, c in enumerate(r):
+            if c != '.' and 0 <= y0 - 1 + dy < len(g) and 0 <= x0 - 1 + dx < len(g[0]):
+                g[y0 - 1 + dy][x0 - 1 + dx] = c
+    return g
+
+
 def keep_keys():
-    """A board of keys on a face: a pale oak board on the wall, three iron keys on pegs, each with
-    a round bow and a toothed bit, of three lengths."""
+    """A board of keys on a face: a pale oak board on the wall and two great brass keys on it,
+    each with a round bow, a shaft and a toothed bit."""
     g = grid(16, 16)
-    rect(g, 1, 3, 14, 14, 'n'); rect(g, 1, 3, 14, 3, 'S'); rect(g, 14, 4, 14, 14, 'U'); rect(g, 2, 14, 14, 14, 'U')
-    for x, n in ((3, 4), (7, 6), (11, 5)):
-        put(g, x + 1, 4, 'u')                                           # the peg
-        rows_at(g, x, 5, ['.2.', '2.2', '.2.'])                         # the bow
-        for y in range(8, 8 + n):
-            put(g, x + 1, y, '2')
-        rows_at(g, x + 2, 8 + n - 2, ['2', '2'])                        # the bit
-    return ink(g)
+    rect(g, 1, 1, 14, 14, 'n'); rect(g, 1, 1, 14, 1, 'S'); rect(g, 14, 2, 14, 14, 'U'); rect(g, 2, 14, 14, 14, 'U')
+    g = ink(g)
+    stamp(g, 3, 3, ['YYY.', 'Y.Y.', 'YYY.', '.Y..', '.Y..', '.YY.', '.Y..', '.YY.'])
+    stamp(g, 9, 3, ['444.', '4.4.', '444.', '.4..', '.4..', '.4..', '.44.', '.4..', '.44.'])
+    return g
+
+
+def keep_arms():
+    """Two swords crossed behind a round shield, on a face."""
+    g = grid(16, 16)
+    a = grid(16, 16)
+    for i in range(14):                                                 # the blades, points up
+        for x, c in ((1 + i, '5'), (2 + i, '4')):
+            put(a, x, 1 + i, c); put(a, 15 - x, 1 + i, c)
+    for x, y in ((10, 13), (11, 12), (12, 11), (13, 10)):               # the hilts, across the blades
+        put(a, x, y, 'Y'); put(a, 15 - x, y, 'Y')
+    for x, y in ((13, 13), (14, 14)):
+        put(a, x, y, 'U'); put(a, 15 - x, y, 'U')
+    g = ink(a)
+    stamp(g, 4, 3, ['..4444..', '.4RRRR3.', '4RRYYRr3', '4RYYYYr3', '4RYYYyr3', '4RRYyrr3', '.3rrrr3.', '..3333..'])
+    return g
+
+
+def keep_rack():
+    """The guards' rack against the back wall, two cells wide, 32x24: an oak frame with a sword, an
+    axe, a spear and a shield standing in it, well apart."""
+    g = grid(32, 24)
+    rect(g, 1, 6, 30, 19, 'u')                                          # the back board
+    rect(g, 1, 6, 30, 7, 'n'); rect(g, 1, 8, 30, 8, 'U')                # the top rail
+    rect(g, 1, 18, 30, 19, 'n'); rect(g, 1, 20, 30, 21, 'U')            # the foot
+    for x in (1, 29):
+        rect(g, x, 6, x + 1, 22, 'n')
+    g = ink(g)
+    stamp(g, 4, 2, ['..5..', '.54..', '.54..', '.54..', '.54..', '.54..', '.54..', '.54..', '.54..', '.54..', 'YYYY.',
+                    '.UU..', '.UU..', '.YY..'])
+    stamp(g, 10, 2, ['...nU.', '.44nU.', '5444U4', '5444U4', '5444U4', '.44nU.', '...nU.', '...nU.', '...nU.', '...nU.',
+                     '...nU.', '...nU.', '...nU.', '...nU.', '...nU.'])
+    stamp(g, 18, 0, ['.5.', '554', '554', '554', '.4.', '.nU', '.nU', '.nU', '.nU', '.nU', '.nU', '.nU', '.nU', '.nU', '.nU',
+                     '.nU', '.nU'])
+    stamp(g, 22, 9, ['.4444.', '4ttttT', '4tYYtT', '4tYYtT', '4ttttT', '4ttttT', '.TTTT.'])
+    return g
 
 
 def keep_strongbox():
-    """The castellan's strongbox: a squat oak chest bound with iron bands, a hasp and a lock."""
+    """The castellan's strongbox: a squat box of iron plates, studs along its bands, a great brass
+    lock on its front."""
     g = grid(16, 16)
-    for y in range(4, 15):
-        for x in range(2, 14):
-            c = 'U'
-            if y <= 6:
-                c = 'n' if y == 4 else 'U'
-            if x >= 12:
-                c = 'u'
-            g[y][x] = c
-    for x in range(2, 14):
-        g[7][x] = 'u'
-    for x in (4, 10):
-        for y in range(4, 15):
-            g[y][x] = '2' if x < 12 else '1'
-        g[4][x] = '3'
-    rows_at(g, 6, 7, ['2332', '2442', '.22.'])
-    return ink(g)
+    rect(g, 1, 3, 14, 14, '3')
+    rect(g, 1, 3, 14, 6, '4'); rect(g, 2, 3, 13, 3, '5')                # its lid, lit
+    rect(g, 1, 7, 14, 7, '1')
+    rect(g, 1, 13, 14, 14, '2'); rect(g, 14, 4, 14, 14, '2')
+    for x in (3, 12):                                                   # the bands and their studs
+        rect(g, x, 3, x, 14, '2')
+        for y in (4, 9, 12):
+            put(g, x, y, '5')
+    g = ink(g)
+    return stamp(g, 5, 6, ['YYYYYY', 'YY11Yy', 'YY11Yy', 'YYy1Yy', 'yyyyyy'])
 
 
 def keep_bed():
@@ -1031,53 +1061,42 @@ def keep_bed():
     return ink(g)
 
 def keep_washstand():
-    """A washstand: an oak stand on three legs, a white basin in its top, a jug beside it, a cloth
-    over the rail."""
+    """A washstand: an oak stand on two legs, a wide white bowl of water on it and a white jug
+    with a blue band beside it."""
     g = grid(16, 16)
-    for y in range(5, 9):
-        for x in range(2, 14):
-            g[y][x] = 'n' if y == 5 else 'U'
-    rows_at(g, 3, 4, ['.WWWWW.', 'W55555w', '.w333w.'])                  # the basin
-    rows_at(g, 10, 1, ['.qq', 'qqN', 'qqN', 'qqN'])                     # the jug
-    for x in (3, 8, 12):
-        for y in range(9, 16):
-            put(g, x, y, 'u')
-    rect(g, 2, 11, 13, 11, 'U')
-    rect(g, 5, 9, 7, 13, 'c'); rect(g, 5, 9, 7, 9, 'C')                 # a cloth
-    return ink(g)
+    rect(g, 1, 8, 14, 9, 'n'); rect(g, 1, 10, 14, 11, 'U')
+    for x in (2, 12):
+        rect(g, x, 12, x + 1, 15, 'u')
+    g = ink(g)
+    stamp(g, 1, 3, ['.WWWWWW.', 'WCCCCCCw', 'WcCCcccw', '.WWWWWw.', '..wwww..'])
+    stamp(g, 10, 0, ['WWW..', '.WWWw', 'WWw.w', 'cccw.', 'WWww.', 'WWww.', '.ww..'])
+    return g
 
 
 def keep_loom():
-    """An upright loom against the wall, 16x32: two posts and two beams, the warp drawn up from
-    the bottom beam, a lake banner half woven at the foot of it, a shuttle on the cloth."""
-    g = grid(16, 32)
-    for y in range(0, 32):
-        put(g, 1, y, 'n'); put(g, 2, y, 'U')
-        put(g, 13, y, 'U'); put(g, 14, y, 'u')
-    for x in range(1, 15):
-        g[1][x] = 'n'; g[2][x] = 'U'; g[3][x] = 'u'                     # the top beam
-        g[27][x] = 'n'; g[28][x] = 'U'; g[29][x] = 'u'                  # the cloth beam
-    for y in range(4, 27):
-        for x in range(3, 13):
-            g[y][x] = 'x' if x % 2 else '.'                             # the warp
-    for y in range(16, 27):                                             # the cloth, woven so far
-        for x in range(3, 13):
-            c = 't'
-            if y == 19 and 4 <= x <= 11:
-                c = 'D'
-            if x == 3:
-                c = 'T'
-            if x == 12:
-                c = 'a'
+    """An upright loom against the back wall, two cells wide, 32x32: two stout posts and two
+    beams, the cream warp stretched between them, and at its foot the banner woven so far, teal
+    with a gold band and a pale wave."""
+    g = grid(32, 32)
+    rect(g, 4, 4, 27, 27, 'x')
+    for x in range(4, 28, 2):                                           # the warp
+        rect(g, x, 4, x, 27, 'W')
+    for y in range(15, 27):                                             # the cloth
+        for x in range(4, 28):
+            c = 't' if x < 26 else 'T'
+            if y in (17, 24):
+                c = 'Y'
+            elif y == 20 + (0, 0, 1, 1, 0, 0, -1, -1)[x % 8]:
+                c = 'W'
             g[y][x] = c
-    rect(g, 3, 15, 12, 15, 'w')                                         # the edge being woven
-    rows_at(g, 5, 13, ['UUUUUU', 'uuuuuu'])                             # a shuttle
-    for y in range(9, 12):
-        for x in range(3, 13):
-            if g[y][x] == 'x' and (x + y) % 2 == 0:
-                g[y][x] = 'w'
-    rect(g, 3, 7, 12, 7, 'U')                                           # the heddle bar
-    return ink(g)
+    rect(g, 4, 14, 27, 14, 'W')
+    for y0 in (1, 26):                                                  # the beams
+        rect(g, 1, y0, 30, y0, 'S'); rect(g, 1, y0 + 1, 30, y0 + 2, 'n'); rect(g, 1, y0 + 3, 30, y0 + 3, 'U')
+    rect(g, 3, 9, 28, 9, 'n'); rect(g, 3, 10, 28, 10, 'U')              # the heddle bar
+    for x in (1, 28):                                                   # the posts
+        rect(g, x, 1, x, 31, 'S'); rect(g, x + 1, 1, x + 1, 31, 'n'); rect(g, x + 2, 1, x + 2, 31, 'U')
+    g = ink(g)
+    return stamp(g, 11, 12, ['.RRRRRR.', 'nRRRRRRn', '.rrrrrr.'])       # the shuttle, wound with red
 
 
 def keep_basket():
@@ -1396,23 +1415,26 @@ LAKE = ['....aaaa.Aaaa.......',                                     # drawn by h
 
 
 def lake_map():
-    """The map of the lake for the study, two cells: a parchment between two rods; the lake with
-    its bays and inlets, the shore inked, a river coming down from the north into it, an island,
-    hills to the north-east, Reedholm a small red house mark on the south-west shore."""
+    """The map of the lake for the study, two cells: a parchment between two rods; the blue lake
+    with its bays and an island, a river coming down into it, brown hills to the east, and a
+    red dotted way from Reedholm, a house, round the shore to a cross."""
     W = 32
     g = grid(W, 16)
-    rect(g, 1, 2, W - 2, 2, 'U'); rect(g, 1, 14, W - 2, 14, 'u')        # the rods
-    for y in range(3, 14):
+    rect(g, 1, 1, W - 2, 1, 'n'); rect(g, 1, 14, W - 2, 14, 'U')        # the rods
+    for y in range(2, 14):
         for x in range(2, W - 2):
             g[y][x] = 'f' if (x + y * 2) % 13 else 'E'
     for dy, row in enumerate(LAKE):
         for dx, c in enumerate(row):
             if c != '.':
-                g[4 + dy][5 + dx] = c
-    put(g, 14, 3, 'A')                                                  # the river from the north
-    for x, y in ((24, 5), (27, 5), (25, 8)):                            # hills to the north-east
-        rows_at(g, x, y, ['.h.', 'GGG'])
-    rows_at(g, 4, 11, ['.R.', 'RRr'])                                   # Reedholm, a house mark
+                g[3 + dy][5 + dx - (dx > 12)] = {'a': 'c', 'A': 'c', 'd': 'C', 'h': 'h'}[c]
+    put(g, 14, 2, 'c')                                                  # the river from the north
+    for x, y in ((23, 3), (26, 5)):                                     # the hills
+        rows_at(g, x, y, ['.u..', 'uUu.', 'UUUu'])
+    rows_at(g, 3, 9, ['.R.', 'RRR', 'nun'])                             # Reedholm
+    for x, y in ((7, 12), (10, 12), (13, 12), (16, 12), (19, 11), (22, 11)):
+        put(g, x, y, 'R')
+    rows_at(g, 24, 10, ['R.R', '.R.', 'R.R'])
     return ink(g)
 
 
@@ -1525,7 +1547,11 @@ def sprites():
     out.append(one('keep_bed_head', [('base', bed[:16])], 'A bed of the family, two cells long: its north cell, where the sleeper lies.'))
     out.append(one('keep_bed', [('base', bed[16:])], 'The bed of the family with pelts, its south cell.'))
     out.append(one('keep_washstand', [('base', keep_washstand())], 'A washstand with a basin and a jug.'))
-    out.append(one('keep_loom', [('base', keep_loom())], 'An upright loom, a lake banner half woven on it.', h=32))
+    for name, g, h, what in (('keep_loom', keep_loom(), 32, 'An upright loom, a lake banner half woven on it.'),
+                             ('keep_rack', keep_rack(), 24, "The guards' rack: a sword, an axe, a spear and a shield.")):
+        for i, part in enumerate('lr'):
+            out.append(one(f'{name}_{part}', [('base', [r[i * 16:i * 16 + 16] for r in g])], what, h=h))
+    out.append(one('keep_arms', [('base', keep_arms())], 'Two swords crossed behind a round shield, on a face.'))
     out.append(one('keep_basket', [('base', keep_basket())], 'A basket of cloth and wool.'))
     for part in 'ns':
         out.append(one(f'keep_bench_side_{part}', [('base', keep_bench_side(part))], f'A long bench against the west wall, its {part} part.'))

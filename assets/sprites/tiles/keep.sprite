@@ -2423,21 +2423,21 @@ mmmmmmmmmmmmUum.
 sprite keep_pots
 size 16 16
 frame base
+mmmmmmmmmmmmmmmm
+4444444444444444
+222mm222222mm222
+mmm44mmmmmm44mmm
+..m44m...m4mm4m.
+..m44m..m4mmmm4m
+.mOOOOm.m555544m
+mOOYYYymm433333m
+mOYYYYymm433332m
+mOYYYYymm433332m
+mYYYYyymm433332m
+.myyyym..m3322m.
+..mmmm....mmmm..
 ................
-.m............m.
-m2mmmmmmmmmmmm2m
-m22222222222222m
-.mm3mmmm3mmm3mm.
-..mum..m4mm3m3m.
-..mum..m4m22222m
-..mum..m4m23332m
-.mOOYm.m4m23332m
-mOOYYYmm4mm222m.
-mOYYYymm4m.mmm..
-mYYYyym454m.....
-mYYyyym343m.....
-.myyym.mmm......
-..mmm...........
+................
 ................
 
 # The guard's cot, its south cell. From tools/art/keep.py.
@@ -2539,20 +2539,20 @@ frame base
 sprite keep_keys
 size 16 16
 frame base
-................
-................
 .mmmmmmmmmmmmmm.
 mSSSSSSSSSSSSSSm
-mnnnunnnunnnunUm
-mnnn2nnn2nnn2nUm
-mnn2n2n2n2n2n2Um
-mnnn2nnn2nnn2nUm
-mnnn2nnn2nnn2nUm
-mnnn2nnn2nnn2nUm
-mnnn22nn2nnn2nUm
-mnnn22nn2nnn22Um
-mnnnnnnn22nn22Um
-mnnnnnnn22nnnnUm
+mnnmmmnnnmmmnnUm
+mnmYYYmnm444mnUm
+mnmYmYmnm4m4mnUm
+mnmYYYmnm444mnUm
+mnnmYmnnnm4mnnUm
+mnnmYmnnnm4mnnUm
+mnnmYYmnnm4mnnUm
+mnnmYmnnnm44mnUm
+mnnmYYmnnm4mnnUm
+mnnnmmnnnm44mnUm
+mnnnnnnnnnmmnnUm
+mnnnnnnnnnnnnnUm
 mnUUUUUUUUUUUUUm
 .mmmmmmmmmmmmmm.
 
@@ -2562,20 +2562,20 @@ size 16 16
 frame base
 ................
 ................
-................
-..mmmmmmmmmmmm..
-.mnn3nnnnn3nuum.
-.mUU2UUUUU2Uuum.
-.mUU2UUUUU2Uuum.
-.muu2u23322uuum.
-.mUU2U24422Uuum.
-.mUU2UU22U2Uuum.
-.mUU2UUUUU2Uuum.
-.mUU2UUUUU2Uuum.
-.mUU2UUUUU2Uuum.
-.mUU2UUUUU2Uuum.
-.mUU2UUUUU2Uuum.
-..mmmmmmmmmmmm..
+.mmmmmmmmmmmmmm.
+m45255555555254m
+m44544444444542m
+m4424mmmmmm4242m
+m442mYYYYYYm242m
+m112mYY11Yym212m
+m332mYY11Yym232m
+m335mYYy1Yym532m
+m332myyyyyym232m
+m3323mmmmmm3232m
+m33533333333532m
+m22222222222222m
+m22222222222222m
+.mmmmmmmmmmmmmm.
 
 # The bed of the family with pelts, its south cell. From tools/art/keep.py.
 sprite keep_bed
@@ -2602,22 +2602,22 @@ muummmmmmmmmmuum
 sprite keep_washstand
 size 16 16
 frame base
-...........mm...
-..........mqqm..
-.........mqqNm..
-....mmmmmmqqNm..
-..mmWWWWWmqqNm..
-.mnW55555wnnnnm.
-.mUUw333wUUUUUm.
-.mUUUUUUUUUUUUm.
-.mUUUUUUUUUUUUm.
-..mumCCCummmum..
-..mumcccummmum..
-.mUUUcccUUUUUUm.
-..mumcccummmum..
-..mumcccum.mum..
-..mummmmum.mum..
-..mum..mum.mum..
+.........mWWWmm.
+..........mWWWwm
+..mmmmmm.mWWwmwm
+.mWWWWWWmmcccwm.
+mWCCCCCCwmWWwwm.
+mWcCCcccwmWWwwm.
+.mWWWWWwm.mwwm..
+.mmwwwwmmmmmmmm.
+mnnmmmmnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mUUUUUUUUUUUUUUm
+mUUUUUUUUUUUUUUm
+.muummmmmmmmuum.
+.muum......muum.
+.muum......muum.
+.muum......muum.
 
 # An upright loom, a lake banner half woven on it. From tools/art/keep.py.
 sprite keep_loom
@@ -3269,42 +3269,42 @@ mfmEmm....mmEmem
 sprite keep_lakemap_l
 size 16 16
 frame base
-................
 .mmmmmmmmmmmmmmm
-mUUUUUUUUUUUUUUU
-.mfffffEffffffAf
-.mfffEfffaaaafAa
-.mfEfffaaAAAAaAA
-.mffffaAAddddAAA
-.mfffaAAdddddddd
-.mfffaAddddddhhd
-.mfffaAAdddddddd
-.mffffaAAdddAAAA
-.mffERfaAAAafaaA
-.mEfRRrfaaaffffa
+mnnnnnnnnnnnnnnn
+.mfffffffEffffcf
+.mfffffEfccccfcc
+.mfffEfccccccccc
+.mfEffcccCCCCccc
+.mfffcccCCCCCCCC
+.mfffccCCCCCChhC
+.mfffcccCCCCCCCC
+.mffRfcccCCCcccc
+.mfRRREcccccfccc
+.mfnunffcccffffc
+.mEffffRffRffRfE
 .mfffffffffffEff
-muuuuuuuuuuuuuuu
+mUUUUUUUUUUUUUUU
 .mmmmmmmmmmmmmmm
 
 # The map of the lake, on a face. From tools/art/keep.py.
 sprite keep_lakemap_r
 size 16 16
 frame base
-................
 mmmmmmmmmmmmmmm.
-UUUUUUUUUUUUUUUm
-ffffEfffffffffm.
-aaEfffffffffffm.
-AAaafffffhffhEm.
-ddAAafffGGGGGGm.
-dddAAafffEffffm.
-ddddAafEffhfffm.
-ddAAaEfffGGGffm.
-AAAaffffffffffm.
-AAafffffffffffm.
-aaffffffffffEfm.
+nnnnnnnnnnnnnnnm
+ffffffEfffffffm.
+ccffEfffufffffm.
+cccffffuUuffffm.
+CcccfffUUUuufEm.
+CCcccfffffuUufm.
+CCCccffffEUUUum.
+CcccfffEffffffm.
+cccffEffffffffm.
+ccfEffffRfRfffm.
+ccfRffRffRffffm.
+RfffffffRfRfEfm.
 ffffffffffEfffm.
-uuuuuuuuuuuuuuum
+UUUUUUUUUUUUUUUm
 mmmmmmmmmmmmmmm.
 
 # A plant in a pot. From tools/art/keep.py.
@@ -3406,3 +3406,156 @@ mn5WWWWWWWWWW5um
 mnWWWWWWWWWWWWum
 mnWWWWWWWWWWW5um
 mn555555555555um
+
+# An upright loom, a lake banner half woven on it. From tools/art/keep.py.
+sprite keep_loom_l
+size 16 32
+frame base
+.mmmmmmmmmmmmmmm
+mSnUSSSSSSSSSSSS
+mSnUnnnnnnnnnnnn
+mSnUnnnnnnnnnnnn
+mSnUUUUUUUUUUUUU
+mSnUWxWxWxWxWxWx
+mSnUWxWxWxWxWxWx
+mSnUWxWxWxWxWxWx
+mSnUWxWxWxWxWxWx
+mSnUnnnnnnnnnnnn
+mSnUUUUUUUUUUUUU
+mSnUWxWxWxWxmmmm
+mSnUWxWxWxWmRRRR
+mSnUWxWxWxmnRRRR
+mSnUWWWWWWWmrrrr
+mSnUttttttttmmmm
+mSnUtttttttttttt
+mSnUYYYYYYYYYYYY
+mSnUtttttttttttt
+mSnUttWWttttttWW
+mSnUWWttWWttWWtt
+mSnUttttttWWtttt
+mSnUtttttttttttt
+mSnUtttttttttttt
+mSnUYYYYYYYYYYYY
+mSnUtttttttttttt
+mSnUSSSSSSSSSSSS
+mSnUnnnnnnnnnnnn
+mSnUnnnnnnnnnnnn
+mSnUUUUUUUUUUUUU
+mSnUmmmmmmmmmmmm
+mSnUm...........
+
+# An upright loom, a lake banner half woven on it. From tools/art/keep.py.
+sprite keep_loom_r
+size 16 32
+frame base
+mmmmmmmmmmmmmmm.
+SSSSSSSSSSSSSnUm
+nnnnnnnnnnnnSnUm
+nnnnnnnnnnnnSnUm
+UUUUUUUUUUUUSnUm
+WxWxWxWxWxWxSnUm
+WxWxWxWxWxWxSnUm
+WxWxWxWxWxWxSnUm
+WxWxWxWxWxWxSnUm
+nnnnnnnnnnnnSnUm
+UUUUUUUUUUUUSnUm
+mmWxWxWxWxWxSnUm
+RRmxWxWxWxWxSnUm
+RRnmWxWxWxWxSnUm
+rrmWWWWWWWWWSnUm
+mmttttttttTTSnUm
+ttttttttttTTSnUm
+YYYYYYYYYYYYSnUm
+ttttttttttTTSnUm
+ttttttWWttTTSnUm
+WWttWWttWWTTSnUm
+ttWWttttttWWSnUm
+ttttttttttTTSnUm
+ttttttttttTTSnUm
+YYYYYYYYYYYYSnUm
+ttttttttttTTSnUm
+SSSSSSSSSSSSSnUm
+nnnnnnnnnnnnSnUm
+nnnnnnnnnnnnSnUm
+UUUUUUUUUUUUSnUm
+mmmmmmmmmmmmSnUm
+...........mSnUm
+
+# The guards' rack: a sword, an axe, a spear and a shield. From tools/art/keep.py.
+sprite keep_rack_l
+size 16 24
+frame base
+................
+......m......mm.
+.....m5m...mmnUm
+....m54m..m44nUm
+....m54m.m5444U4
+.mmmm54mmm5444U4
+mnnnm54mnm5444U4
+mnnnm54mnnm44nUm
+mnnUm54mUUUmmnUm
+mnnum54muuuumnUm
+mnnum54muuuumnUm
+mnnum54muuuumnUm
+mnnmYYYYmuuumnUm
+mnnumUUmuuuumnUm
+mnnumUUmuuuumnUm
+mnnumYYmuuuumnUm
+mnnuummuuuuumnUm
+mnnuuuuuuuuuummu
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnUUUUUUUUUUUUU
+mnnUUUUUUUUUUUUU
+mnnmmmmmmmmmmmmm
+.mm.............
+
+# The guards' rack: a sword, an axe, a spear and a shield. From tools/art/keep.py.
+sprite keep_rack_r
+size 16 24
+frame base
+..m5m...........
+.m554m..........
+.m554m..........
+.m554m..........
+m.m4m...........
+mmmnUmmmmmmmmmm.
+mnmnUmnnnnnnnnnm
+nnmnUmnnnnnnnnnm
+UUmnUmUmmmmUUnnm
+uumnUmm4444munnm
+uumnUm4ttttTmnnm
+uumnUm4tYYtTmnnm
+uumnUm4tYYtTmnnm
+uumnUm4ttttTmnnm
+uumnUm4ttttTmnnm
+uumnUmmTTTTmunnm
+uumnUmummmmuunnm
+uuummuuuuuuuunnm
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+UUUUUUUUUUUUUnnm
+UUUUUUUUUUUUUnnm
+mmmmmmmmmmmmmnnm
+.............mm.
+
+# Two swords crossed behind a round shield, on a face. From tools/art/keep.py.
+sprite keep_arms
+size 16 16
+frame base
+.mm..........mm.
+m54m........m45m
+.m54m.mmmm.m45m.
+..m54m4444m45m..
+...mm4RRRR3mm...
+...m4RRYYRr3m...
+...m4RYYYYr3m...
+...m4RYYYyr3m...
+...m4RRYyrr3m...
+..m.m3rrrr3m.m..
+.mYm4m3333m4mYm.
+..mY5mmmmmm5Ym..
+.m45Ym....mY54m.
+m4UmmYm..mYmmU4m
+4Um..m....m..mU4
+mm............mm

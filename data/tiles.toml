@@ -6488,14 +6488,54 @@ color = "cream"
 layer = "object"
 
 [[tile]]
-id = "keep_loom"
-sprite = "keep_loom"
+id = "keep_loom_l"
+sprite = "keep_loom_l"
 walk = false
 encounter = 0
 glyph = "#"
 color = "oak"
 tall = true
 layer = "object"
+
+[[tile]]
+id = "keep_loom_r"
+sprite = "keep_loom_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_rack_l"
+sprite = "keep_rack_l"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_rack_r"
+sprite = "keep_rack_r"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "keep_arms"
+sprite = "keep_arms"
+walk = false
+encounter = 0
+glyph = "#"
+color = "oak"
+layer = "structure"
+autotile = "overlay"
 
 [[tile]]
 id = "keep_basket"
