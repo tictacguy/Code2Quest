@@ -498,6 +498,12 @@ The broadleaf trees and the firs come from `tree()` and `pine()` in `tools/art/o
 | interior: `forge_hearth` | 16x48 | frames `f0 f1 f2` (`[anim.forge_hearth]`), glows; the hood rises through the two rows of the back wall above it to the ceiling, so put it against the back wall |
 | interior: `bellows` | 24x16 | wider than a tile: leave a free tile on either side |
 
+**Village pieces** (`village.sprite`, from `tools/art/village.py`):
+
+- `tree_dark` and `tree_gold` are the round summer trees in a deep and in a yellowing green, the same four shapes. Plant them among `tree` so a clump is of mixed colours. They keep off the canopy keys, which turn rose at night, so the three stay apart at every hour.
+- `garden_soil` is dug earth in low ridges, ground like `field`. `garden_cabbages`, `garden_turnips` and `garden_onions` grow on it and are walkable; `garden_canes`, beans on crossed canes, is not, and cells side by side join into one row. The plants bring the soil with them.
+- `bush_low` plants by hand the low bushes of the edge of a wood; `stump` is a cut tree stump.
+
 ### Structures
 
 Buildings are made of pieces the engine joins by looking at the neighbours (autotiling).

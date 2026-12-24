@@ -192,7 +192,7 @@ trees = ["tree_c", "tree_d", "tree_e", "pine_a", "pine_b", "pine_c"]
 bushes = ["bush_a", "bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
 reach = [1, 3]
 ways = ["path", "cobble"]
-hide = ["block", "tree", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
+hide = ["block", "tree", "tree_dark", "tree_gold", "pine", "apple_tree", "palm_a", "palm_b", "palm_c", "palm_d", "tree_hollow", "tree_hollow_empty", "mountain", "mountains", "mountains_small", "mountains_wide"]
 stagger = 2
 behind = { offset = [-8, -3], skip = ["bush_d"] }
 
@@ -9491,3 +9491,110 @@ color = "plaster-2"
 tall = true
 layer = "structure"
 autotile = "overlay"
+
+# Pieces for the villages (tools/art/village.py). The two trees are the round summer trees in
+# another green, so a map can plant a clump of mixed colours; which of the four shapes grows on a
+# cell is still the engine's pick.
+[[tile]]
+id = "tree_dark"
+sprite = "tree_dark_a"
+alt = ["tree_dark_b", "tree_dark_d", "tree_dark_e"]
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "pine"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "tree_gold"
+sprite = "tree_gold_a"
+alt = ["tree_gold_b", "tree_gold_d", "tree_gold_e"]
+walk = false
+encounter = 0.0
+glyph = "T"
+color = "gold"
+tall = true
+layer = "object"
+
+# The low bushes of the edge of a wood, to plant by hand.
+[[tile]]
+id = "bush_low"
+sprite = "bush_a"
+alt = ["bush_b", "bush_c", "bush_d", "bush_e", "bush_f"]
+walk = false
+encounter = 0.0
+glyph = "*"
+color = "canopy-2"
+layer = "object"
+
+[[tile]]
+id = "stump"
+sprite = "stump"
+walk = false
+encounter = 0.0
+glyph = "o"
+color = "oak"
+layer = "object"
+
+# A kitchen garden: dug earth, greens to walk between, beans on canes to walk round.
+[[tile]]
+id = "garden_soil"
+sprite = "garden_soil"
+walk = true
+encounter = 0.0
+glyph = "="
+color = "oak"
+layer = "ground"
+priority = 5
+blend = true
+edge = "U"
+
+[[tile]]
+id = "garden_cabbages"
+sprite = "garden_cabbages_a"
+alt = ["garden_cabbages_b"]
+walk = true
+encounter = 0.0
+glyph = "v"
+color = "foliage-3"
+layer = "object"
+shadow = false
+ground = "garden_soil"
+
+[[tile]]
+id = "garden_turnips"
+sprite = "garden_turnips_a"
+alt = ["garden_turnips_b"]
+walk = true
+encounter = 0.0
+glyph = "v"
+color = "foliage-3"
+layer = "object"
+shadow = false
+ground = "garden_soil"
+
+[[tile]]
+id = "garden_onions"
+sprite = "garden_onions_a"
+alt = ["garden_onions_b"]
+walk = true
+encounter = 0.0
+glyph = "v"
+color = "foliage-3"
+layer = "object"
+shadow = false
+ground = "garden_soil"
+
+[[tile]]
+id = "garden_canes"
+sprite = "garden_canes_a"
+alt = ["garden_canes_b"]
+walk = false
+encounter = 0.0
+glyph = "Y"
+color = "foliage-2"
+tall = true
+layer = "object"
+shadow = false
+ground = "garden_soil"
