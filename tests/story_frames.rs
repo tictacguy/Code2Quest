@@ -165,15 +165,30 @@ fn check_reports_unknown_frames_lone_captions_and_portraits() {
             .any(|m| m == "scene zz_open: node c: unknown frame t_three in assets/story.toml"),
         "{e:?}"
     );
-    // There is no portrait to name: a node shows its speaker's face, as in any dialogue.
+    // There is no portrait to name: a node shows its speaker's face, as in any dialogue,
+    // or with `portrait = false` only their name.
     let e = errors(scene(
         "speaker = \"hal\"\nsay = [[\"Look",
         "speaker = \"hal\"\nportrait = \"granny\"\nsay = [[\"Look",
     ));
     assert!(
-        e.iter().any(|m| m.contains("unknown field `portrait`")),
+        e.iter().any(|m| m.contains("expected a boolean")),
         "{e:?}"
     );
+    for yes_or_no in ["true", "false"] {
+        let e = errors(move |p: &str, t: String| {
+            if p == "data/scenes/zz_story.toml" {
+                t.replacen(
+                    "speaker = \"hal\"\nsay = [[\"Look",
+                    &format!("speaker = \"hal\"\nportrait = {yes_or_no}\nsay = [[\"Look"),
+                    1,
+                )
+            } else {
+                t
+            }
+        });
+        assert!(e.is_empty(), "portrait = {yes_or_no}: {e:?}");
+    }
     let e = errors(scene(
         "say = [[\"Years",
         "caption = \"Later\"\nsay = [[\"Years",
@@ -412,6 +427,28 @@ fn a_caption_sits_in_the_middle_and_narration_has_no_face() {
     );
     let words = fine.iter().find(|r| r.y > rows / 2).expect("the words");
     assert!(words.x < cols / 4, "no face: the words start further left");
+}
+
+#[test]
+fn a_node_without_its_portrait_shows_the_words_and_no_face() {
+    // Hal over t_two, with portrait = false: his words, starting where narration does.
+    let mut app = app_with(|p, t| match p {
+        "data/start.toml" => t.replace("scene = \"intro\"", "scene = \"zz_open\""),
+        "data/scenes/zz_story.toml" => t.replacen(
+            "speaker = \"hal\"\nsay = [[\"Look",
+            "speaker = \"hal\"\nportrait = false\nsay = [[\"Look",
+            1,
+        ),
+        _ => t,
+    });
+    to_hal_over_t_two(&mut app);
+    for _ in 0..12 {
+        app.tick();
+    }
+    let (cols, _, ls) = layers(&mut app, 1920, 1080);
+    let rest: Vec<_> = ls[1..].iter().map(|l| l.area).collect();
+    assert_eq!(rest.len(), 1, "the words alone: {rest:?}");
+    assert!(rest[0].x < cols / 4, "no face before them: {rest:?}");
 }
 
 #[test]

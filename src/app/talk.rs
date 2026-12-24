@@ -498,7 +498,10 @@ impl Talk {
         let Some(node) = self.playable(app, id).cloned() else {
             return;
         };
-        let speaker = self.speaker(app, node.speaker.as_deref());
+        let speaker = self.speaker(app, node.speaker.as_deref()).map(|sp| Speaker {
+            sprite: sp.sprite.filter(|_| node.portrait),
+            ..sp
+        });
         if node.emote.is_some() {
             let who = match (node.speaker.as_deref(), &self.src) {
                 (Some(id), _) if !id.is_empty() => Some(id.to_string()),

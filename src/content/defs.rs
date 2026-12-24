@@ -1354,7 +1354,7 @@ pub struct Choice {
     pub when: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
     /// Played only while these hold; otherwise the whole node is passed over for its `go`
@@ -1387,6 +1387,14 @@ pub struct Node {
     /// them.
     #[serde(default)]
     pub quiet: bool,
+    /// With `false`, the speaker's name shows over the words but not their face: the hero
+    /// as a child, say, before they have the face they grow up with.
+    #[serde(default = "yes")]
+    pub portrait: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Deserialize)]
