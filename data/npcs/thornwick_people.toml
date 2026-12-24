@@ -24,7 +24,7 @@
 [[npc]]
 id = "dozzo"
 name = "Dozzo"
-sprite = "guard"
+sprite = "dozzo"
 species = "Human"
 age = 34
 occupation = "Guard at the gate"
@@ -1140,7 +1140,7 @@ choices = [
 [[npc]]
 id = "bucklara"
 name = "Bucklara"
-sprite = "villager_f_d"
+sprite = "bucklara"
 species = "Human"
 age = 50
 occupation = "Sells armour"
@@ -1440,7 +1440,7 @@ do = ["take:shell_4:1", "set:shell_4_home"]
 [[npc]]
 id = "scribbolo"
 name = "Scribbolo"
-sprite = "tallyman"
+sprite = "scribbolo"
 species = "Human"
 age = 58
 occupation = "Archivist"
@@ -1515,7 +1515,7 @@ say = [["...No? How odd."]]
 [[npc]]
 id = "choppina"
 name = "Choppina"
-sprite = "villager_f"
+sprite = "choppina"
 species = "Human"
 age = 39
 occupation = "Woodcutter"
@@ -1625,8 +1625,7 @@ choices = [
 [[npc]]
 id = "haybetta"
 name = "Haybetta"
-sprite = "villager_f_c"
-recolor = [["u", "y"], ["U", "Y"], ["n", "L"]]
+sprite = "haybetta"
 species = "Human"
 age = 41
 occupation = "Farmer"
@@ -1669,7 +1668,7 @@ say = [["You've got good arms. If you're looking for work, there's no shortage o
 [[npc]]
 id = "waddlo"
 name = "Waddlo Drybottom"
-sprite = "villager_m_c"
+sprite = "waddlo"
 species = "Human"
 age = 56
 occupation = "Carter, stuck at the Drownway"
