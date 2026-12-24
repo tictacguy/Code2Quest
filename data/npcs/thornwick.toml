@@ -396,7 +396,7 @@ talk = [
 say = [[
   "Are you the sea person? Did you really row all the way? Can I see your blisters?",
   "I know all the secrets in Thornwick. ALL of them. But secrets cost something.",
-  "A copperbeak feather. They're shiny and Mum won't let me climb the tower to get one.",
+  "A reedjab feather. They're shiny and Mum won't let me climb the tower to get one.",
 ]]
 do = ["set:met_kit"]
 choices = [
@@ -404,9 +404,9 @@ choices = [
 ]
 
 [npc.nodes.deal]
-say = [["Did you bring a copperbeak feather? Secrets aren't free, you know."]]
+say = [["Did you bring a reedjab feather? Secrets aren't free, you know."]]
 choices = [
-  { text = "Here's a copper feather.", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
+  { text = "Here's a brown feather.", when = ["item:copper_feather"], go = "secret", do = ["take:copper_feather:1"] },
   { text = "Not yet.", go = "later" },
 ]
 
@@ -419,7 +419,7 @@ say = [[
 do = ["set:hedge_gap"]
 
 [npc.nodes.later]
-say = [["Copperbeaks sit on fence posts and on the old tower. They peck. A lot."]]
+say = [["Reedjabs hide in the tall grass and nest on the old tower. They peck. A lot."]]
 
 [npc.nodes.after]
 say = [

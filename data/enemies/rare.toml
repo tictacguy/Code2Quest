@@ -75,9 +75,9 @@ drops = [{ item = "copper_feather", chance = 1.0 }, { item = "feathered_cap", ch
 rare_of = "copperbeak"
 rare_chance = 0.04
 species = "Bird"
-habitat = "Open meadow, fence posts, the old watchtower"
+habitat = "Tall grass, the old watchtower"
 diet = "Beetles, shiny things"
-description = "A copperbeak with a storm-grey crest and an iron beak. Wind follows it from field to field."
+description = "A reedjab with a storm-grey crest and an iron beak. Wind follows it from field to field."
 
 [[enemy]]
 id = "gloomcap_rare"

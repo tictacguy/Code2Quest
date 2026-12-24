@@ -216,7 +216,7 @@ kind = "physical"
 target = "enemy"
 power = 0.55
 hits = [2, 3]
-description = "A rattle of copper-beaked pecks."
+description = "A rattle of quick pecks."
 verb = "{user} dives at {target}, beak first!"
 
 [[skill]]

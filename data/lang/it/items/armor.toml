@@ -47,7 +47,7 @@ description = "Un berretto di cuoio indurito."
 [[item]]
 id = "feathered_cap"
 name = "Berretto piumato"
-description = "Un berretto da ramingo con una piuma di beccorame. Aguzza la vista."
+description = "Un berretto da ramingo con una piuma di reedjab. Aguzza la vista."
 
 [[item]]
 id = "iron_helm"

@@ -26,8 +26,8 @@ description = "Un cappello di fungo viola e floscio. Sa di cantina. Si dice che 
 
 [[item]]
 id = "copper_feather"
-name = "Piuma di rame"
-description = "Una piuma di beccorame. I fabbricanti di frecce le pagano bene."
+name = "Piuma bruna"
+description = "Una lunga piuma bruna e lucida. La perdono i reedjab. I fabbricanti di frecce le pagano bene."
 
 [[item]]
 id = "thorn_pelt"

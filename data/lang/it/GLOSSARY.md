@@ -140,7 +140,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Bramblehog / Gilded Bramblehog (in arrivo) | Rovospino / Rovospino dorato |
 | Gnawer | Rosicchione |
-| Copperbeak | Beccorame |
+| Reedjab | Reedjab |
 | Gloomcap | Cupofungo |
 | Mire Wisp | Fuoco fatuo |
 | Thornwolf | Lupo spinoso |
@@ -169,7 +169,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Pell's Crate | Cassa di Pell |
 | Gloomcap Cap | Cappello di Cupofungo |
-| Copper Feather | Piuma di rame |
+| Brown Feather | Piuma bruna |
 | Thorn Pelt | Pelliccia spinosa |
 | Rusted Cog | Ingranaggio arrugginito |
 | Inkling Quill | Penna d'Inchiostrino |

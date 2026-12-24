@@ -17,11 +17,11 @@ description = "Un ratto da cantina grosso come un cane da pastore, con le orecch
 
 [[enemy]]
 id = "copperbeak"
-name = "Beccorame"
+name = "Reedjab"
 species = "Uccello"
-habitat = "Prati aperti, pali dei recinti, la vecchia torre di guardia"
+habitat = "Erba alta, la vecchia torre di guardia"
 diet = "Scarabei, cose luccicanti"
-description = "Un uccellaccio blu e pesante con un becco di rame vero. Con la pioggia diventa verde, e forse è per questo che i beccorame odiano bagnarsi."
+description = "Un airone bruno con il becco come una lancia. Sta fermo come un palo finché qualcosa non si avvicina. Per essere un airone, ci tiene stranamente a restare all'asciutto."
 
 [[enemy]]
 id = "gloomcap"
