@@ -20,7 +20,7 @@ personality = { courage = 0.4, compassion = 0.9, honesty = 0.5, sociability = 0.
 knows = ["The island is the only safe place in the world.", "Her husband Jonas was lost twenty-five years ago today."]
 talk = [
   { when = ["flag:massacre"], node = "fallen" },
-  { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "evening" },
+  { when = ["!flag:massacre", "flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "evening" },
   { when = ["!flag:gran_prima_1"], node = "prima_1" },
   { when = ["!flag:gran_prima_2"], node = "prima_2" },
   { when = ["!flag:gran_prima_3"], node = "prima_3" },
@@ -242,11 +242,11 @@ say = [["It was twenty last year too."]]
 go = "prima_2_end"
 
 [npc.nodes.prima_2_end]
-say = [["See? You can count on me."]]
+say = [["See? I'm nothing if not consistent."]]
 
 [npc.nodes.prima_3]
 when = ["!flag:ladle_found"]
-say = [["Your mother's lost the ladle. She says it's my fault. She'll be right."]]
+say = [["Your mother's lost the ladle. She says it's my fault. She's probably right."]]
 do = ["set:father_prima_3"]
 go = "prima_3_found"
 

@@ -341,6 +341,8 @@ fn the_island_day(app: &mut App) {
         let t = code2quest::game::GameTime(minute(app));
         assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
         assert!(!clock_runs(app), "on the island the clock stays still");
+    } else {
+        assert!(clock_runs(app), "a save's clock keeps running into the evening");
     }
 
     enter(app, "lighthouse_upstairs");
@@ -399,6 +401,39 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
             assert!(flag(&app, "striped_left"), "{case}");
         }
     }
+}
+
+/// Talking to Dad again and again through the day: each talk goes one step further through
+/// his lines, and the last one is said over and over.
+#[test]
+fn dads_lines_through_the_day_go_in_order_and_the_last_repeats() {
+    let dir = TempDir::new("father");
+    let mut app = new_game(&dir);
+    enter(&mut app, "lighthouse");
+    leave_by(&mut app, (4, 6), Act::Down);
+    let steps = [
+        ("prima_1", "crab"),
+        ("prima_2", "twenty"),
+        ("prima_3", "ladle"),
+        ("prima_4", "trimming"),
+        ("prima_4 again", "trimming"),
+    ];
+    for (i, (node, line)) in steps.into_iter().enumerate() {
+        talk_to_open(&mut app, "father");
+        let text = read_through(&mut app, 40);
+        assert!(text.contains(line), "{node}: {text}");
+        for (other, l) in steps.iter().filter(|(_, l)| *l != line) {
+            assert!(!text.contains(l), "{node} says {other}'s line: {text}");
+        }
+        for n in 1..=3 {
+            assert_eq!(
+                flag(&app, &format!("father_prima_{n}")),
+                n <= i + 1,
+                "{node}: father_prima_{n}"
+            );
+        }
+    }
+    assert!(flag(&app, "talked_father"));
 }
 
 /// Every chest on the island, the hidden ones in the lighthouse's furniture too, and the
