@@ -1036,12 +1036,47 @@ pub enum Bank {
     Stone,
 }
 
+/// The pieces of the walls of a room, which a wall's sprite has all or none of. Seen from above:
+/// the left and right sides, the wall at the bottom, and the walls that divide the room top to
+/// bottom; `_tee` and `tee` are where a wall seen from the front joins them. Then those that show
+/// the front of a wall, for one two cells high: `_up` has no skirting, `_low` no cornice.
+pub const WALL_PIECES: [&str; 28] = [
+    "side_l",
+    "side_r",
+    "side_l_tee",
+    "side_r_tee",
+    "bottom",
+    "bottom_l",
+    "bottom_r",
+    "corner_l",
+    "corner_r",
+    "bottom_tee",
+    "v",
+    "v_top",
+    "v_end",
+    "tee",
+    "tee_l",
+    "tee_r",
+    "l_up",
+    "c_up",
+    "r_up",
+    "tee_up",
+    "tee_l_up",
+    "tee_r_up",
+    "l_low",
+    "c_low",
+    "r_low",
+    "tee_low",
+    "tee_l_low",
+    "tee_r_low",
+];
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Autotile {
     /// Frames tl t tr / l c r / bl b br.
     Roof,
-    /// Frames l c r.
+    /// Frames l c r, and for the walls of a room, if it has them, `WALL_PIECES`.
     Wall,
     /// Drawn over the wall piece of its neighbours (doors, windows, signs).
     Overlay,
