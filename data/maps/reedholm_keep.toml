@@ -5,7 +5,8 @@
 # king's double door into the king's hall at the north end, whose tall windows look on the lake.
 # Off the great hall open the kitchen (and the pantry behind it), the guardroom and the steward's
 # study; off the gallery, the family's chamber and the servants' quarters. Every wall is one
-# cell thick. Every seat is a bench along its table, nothing stands before a window or a door,
+# cell thick. The rooms on the south are flagged, those on the north boarded; the kitchen's tiles,
+# the pantry's earth and the study's boards lie inside a border of flags. Every seat is a bench along its table, nothing stands before a window or a door,
 # and the axis stays clear.
 
 id = "reedholm_keep"
@@ -18,39 +19,39 @@ exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
 Λ£»{£,|£+{£j#[@]£j#|-#{»#|»#Π
-Θ...L.......................Ξ
-}...........xw^wy...........~
-Θ..........u.%!$.u....PNNNO.Ξ
+Θcc.L..η.............È.cc...Ξ
+}....k......xw^wy...........~
+Θ.À........u.%!$.u....PNNNO.Ξ
 Θp54.........*89......Ts;nM.Ξ
 Θq76......W..*89..V...Tt<oM.Ξ
 }............*89......Tt?oM.~
 ΘC...........*89......Tt>oM.Ξ
 ΘD...........*89......Tr:mM.Ξ
-Θ.........V..)&(..W...SQQQR.Ξ
+ΘbÒÙ......V..)&(..W...SQQQR.Ξ
 Λ»#£»#£»Σ£j,£FEG»-j»Σ£»#£»#£Π
-Θθ.θ.θ.ζΩX...%!$...YΩθ.θ.θ.θΞ
-Θl.l.l..Ω....*89....Ωl.l.l.lΞ
-Θ.......β....*89....β.......Ξ
-}..54...B....*89....B.......~
+ΘθÖθÖθ.ζΩÈ...%!$...YΩψ.ψ.ψÖψΞ
+Θl.l.l..Ω....*89....Ωv.v.v.vΞ
+Θ.......β....*89....β....Ō..Ξ
+}..54...B....*89....B....ĀĒ.~
 Θ..76...γ....*89....γ.......Ξ
-Θ...θ...Ω....*89....Ω..ψ.ψ..Ξ
-Θb..l.._Ω....)&(....Ω.bv.vb.Ξ
+Θ...θ...Ωp...*89...ÄΩ..ψ.ψ..Ξ
+Θb..l.._Ωq...)&(...ËΩ.bv.vb.Ξ
 Λ£U#Z»#£Σ#Hfjhgij+H£Σ#δδ#£»#Π
-Θ......°Ω....%!$....Ω.....η.Ξ
-Θ.......β.01.*89.01.β.......Ξ
-Θ.......B....*89....B.......Ξ
-}..§¶...γs;n.*89.s;nγ...s;n.Ξ
-Θ.......Ωt<o.*89.t<oΩ...t<o.~
-Θad.....Ωt?o.*89.t=oΩ...r:m.Ξ
-Θ.......Ωt>o.*89.t>oΩ.....ψψΞ
-Θ.......Ωt<o.*89.t<oΩ.....vvΞ
-Λ¢¢#z»¢¢Ψt=o.*89.t?oΦ#£»#IJKΠ
-Θ.......Ωt>o.*89.t>oΩ.cc.../Ξ
-Θ.......Ωr:m.*89.r:mβ.......Ξ
-}......¤Ω....*89....B....e..~
-Θ.......ΩC...*89....γ...23..Ξ
-Θ.......ΩD...*89....Ω......ψΞ
-Θad...k¬ΩY...)&(...XΩ......vΞ
+ΘξξξξξωξΩξξξξ%!$ξξξξΩξξξŪξηξΞ
+Θφλλλλλξβξ01ξ*89ξ01ξβξξξξξξξΞ
+ΘξλλλλλξBξξξξ*89ξξξξBξξξξξξξΞ
+}ξλ§¶λλξγs;nξ*89ξs;nγξξξs;nξΞ
+ΘξλλλλλξΩt<oξ*89ξt<oΩξξξt<oξ~
+ΘadλλλλξΩt?oξ*89ξt=oΩξξξr:mξΞ
+ΘξλλλλλξΩt>oξ*89ξt>oΩξξξξξψψΞ
+Θξξξξξξ°Ωt<oξ*89ξt<oΩdaξξξvvΞ
+Λ£##z»»£Ψt=oξ*89ξt?oΦ#£»#IJKΠ
+ΘσσξξξσσΩt>oξ*89ξt>oΩξccξξξξΞ
+ΘξπππππξΩr:mξ*89ξr:mβξ...../Ξ
+}ξπππππ¤Ωξξξξ*89ξξξξBξ...e.ξ~
+ΘξπππππdΩCξξξ*89ξξξξγξ..23.ξΞ
+ΘξπππππξΩDξξξ*89ξξξξΩξ.....ψΞ
+Θad¬ξξk¬Ωξξξξ)&(ξξξXΩξξξξξξvΞ
 Γ¥¥¥¥¥¥¥«¥¥¥¥¥A¥¥¥¥¥«¥¥¥¥¥¥¥Δ
 '''
 
@@ -152,7 +153,6 @@ grid = '''
 "¤" = "keg_rack"
 "°" = "pot_old"
 "¬" = "sacks"
-"¢" = "shelf_pantry"
 "£" = "wall_keep_b"
 "¥" = "wall_keep_bottom"
 "«" = "wall_keep_bottom_tee"
@@ -172,6 +172,23 @@ grid = '''
 "δ" = "wall_weapons"
 "ζ" = "wardrobe"
 "η" = "weapon_rack"
+"λ" = "floor_tile"
+"ξ" = "floor_stone"
+"π" = "floor_earth"
+"σ" = "shelf_pantry_floor"
+"φ" = "woodpile"
+"ω" = "shelf_crockery_floor"
+"Ā" = "tavern_table_l"
+"Ē" = "tavern_table_r"
+"Ō" = "stool"
+"Ū" = "grindstone"
+"À" = "armchair"
+"È" = "sideboard_tall"
+"Ò" = "long_chest_l"
+"Ù" = "long_chest_r"
+"Ä" = "lute_stand"
+"Ë" = "stool_low"
+"Ö" = "dresser_tall"
 
 # Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
 # them to bed in this map; the guards at the king's door keep the night watch.

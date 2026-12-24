@@ -144,14 +144,14 @@ STRIP = (4, 11)                               # the north-south wall's top, x 4.
 
 
 def strip(g, y0=0, y1=15, top_end=False):
-    """The top of a north-south wall seen from above: the plate's boards running down, its west
-    edge lit, the east edge in shade, ink each side; a joint across here and there."""
+    """The top of a north-south wall seen from above: a pale oak plate, plain, so it never reads as
+    the boards of a wall's face; its west edge lit, the east edge in shade, ink each side."""
     a, b = STRIP
     for y in range(y0, y1 + 1):
         for x in range(a, b + 1):
-            c = 'n' if x == a else 'u' if x == b else 'U'
-            if c == 'U' and (y in (5, 12) or speck(x, y, 9) > 0.9):
-                c = 'u'
+            c = 'S' if x == a else 'U' if x == b else 'n'
+            if c == 'n' and speck(x, y, 9) > 0.93:
+                c = 'U'
             g[y][x] = c
         g[y][a - 1] = 'm'
         g[y][b + 1] = 'm'
@@ -159,7 +159,7 @@ def strip(g, y0=0, y1=15, top_end=False):
         for x in range(a - 1, b + 2):
             g[y0][x] = 'm'
         for x in range(a, b + 1):
-            g[y0 + 1][x] = 'n'
+            g[y0 + 1][x] = 'S'
 
 
 def wall_v(top_end=False):
@@ -211,9 +211,9 @@ def side(sd, tee=False):
         for x in range(16):
             g[y][x] = 'K'
         for x in range(8, 15):
-            c = 'n' if x == 8 else 'u' if x == 14 else 'U'
-            if c == 'U' and (y in (3, 10) or speck(x, y, 19) > 0.9):
-                c = 'u'
+            c = 'S' if x == 8 else 'U' if x == 14 else 'n'
+            if c == 'n' and speck(x, y, 19) > 0.93:
+                c = 'U'
             g[y][x] = c
         g[y][7] = 'm'
         g[y][15] = 'm'
@@ -224,17 +224,17 @@ def side(sd, tee=False):
     if sd == 'r':
         g = [r[::-1] for r in g]
         for y in range(16):
-            g[y][1], g[y][7] = ('u' if g[y][1] == 'n' else g[y][1]), ('n' if g[y][7] == 'u' else g[y][7])
+            g[y][1], g[y][7] = 'S', 'U'                                 # the light stays on the left
     return same(g)
 
 
 def bottom_rows(g, x0, x1):
     """The low south wall: its top seen from above (1-4), its face (5-11): boards over stone."""
     for x in range(x0, x1 + 1):
-        g[1][x] = 'n'
-        g[2][x] = 'U'
-        g[3][x] = 'U' if speck(x, 3, 23) < 0.85 else 'u'
-        g[4][x] = 'u'
+        g[1][x] = 'S'
+        g[2][x] = 'n'
+        g[3][x] = 'n' if speck(x, 3, 23) < 0.85 else 'U'
+        g[4][x] = 'U'
         g[5][x] = 'm' if x % 5 == 2 else 'u'
         g[6][x] = 'U'
     row = grid(16, 16)
@@ -273,7 +273,7 @@ def wall_bottom_tee():
     a, b = STRIP
     strip(g, 0, 1)
     for x in range(a, b + 1):
-        g[1][x] = 'U' if a < x < b else g[1][x]
+        g[1][x] = 'n' if a < x < b else g[1][x]
     return same(g)
 
 
@@ -283,7 +283,7 @@ def wall_corner(sd):
     bottom_rows(g, 8, 15)
     for y in range(0, 2):
         for x in range(8, 15):
-            g[y][x] = 'n' if x == 8 else 'u' if x == 14 else 'U'
+            g[y][x] = 'S' if x == 8 else 'U' if x == 14 else 'n'
     for y in range(13):
         g[y][7] = 'm'
     g[0][15] = 'm'
