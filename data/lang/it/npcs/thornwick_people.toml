@@ -1,0 +1,613 @@
+# Italiano, sopra data/npcs/thornwick_people.toml. Solo id e testi: il resto viene dal file inglese.
+
+[[npc]]
+id = "dozzo"
+name = "Dozzo"
+species = "Umano"
+occupation = "Guardia all'ingresso"
+knows = ["A Thornwick non succede mai niente.", "Fa la guardia all'ingresso da dodici anni."]
+
+[npc.nodes.prima_1]
+say = [["Benvenuto a Thornwick, forestiero! Qui non succede mai niente, è raro vedere dei volti nuovi."]]
+
+[npc.nodes.prima_1_hero]
+say = [["Tu chi sei... fai parte della gente dell'est?"]]
+
+[npc.nodes.prima_1_east]
+say = [["Est? Dipende da dove vieni."]]
+choices = [
+  { text = "Da un'isola, a ovest." },
+  { text = "Preferisco non dirlo." },
+]
+
+[npc.nodes.prima_1_west]
+say = [["A ovest c'è solo acqua, amico. Hai preso troppo sole."]]
+
+[npc.nodes.prima_1_secret]
+say = [["Un uomo misterioso! Finalmente una novità."]]
+
+[npc.nodes.prima_2]
+say = [["Dodici anni di guardia. Ho fermato una capra. Una volta."]]
+
+[npc.nodes.prima_3]
+say = [["Perché non vai a farti un giro?"]]
+
+[npc.nodes.prima_4]
+say = [["Sei ancora qui? Guarda che la capra era più sveglia."]]
+
+[npc.nodes.empty_house]
+say = [["Chi abita nella casa stretta, su in alto?"]]
+
+[npc.nodes.empty_house_b]
+say = [["Lì? Nessuno. È sempre stata vuota."]]
+
+[[npc]]
+id = "nilo"
+name = "Nilo"
+species = "Umano"
+occupation = "Collezionista di conchiglie"
+knows = ["Qualche conchiglia, se ci appoggi l'orecchio, parla.", "Il mare è grandissimo: il giro completo non l'ha mai fatto nessuno."]
+
+[npc.nodes.prima_1]
+say = [["Hai la sabbia negli stivali! E puzzi di alghe! Vieni dal mare? Hai visto un mostro? Quanto era grande? Faceva la cacca? Io una volta ho visto un pesce con il cappello!"]]
+
+[npc.nodes.prima_1_mira]
+say = [["Nilo, lascialo respirare."]]
+
+[npc.nodes.prima_1_names]
+say = [["Io sono Nilo! Lei è Mira, mia sorella. È noiosa, ma cucina bene."]]
+
+[npc.nodes.prima_1_fast]
+say = [["Stasera digiuni."]]
+
+[npc.nodes.shells_have]
+say = [["Ne hai una! Io le colleziono. Se ci appoggi l'orecchio, qualcuna parla."]]
+
+[npc.nodes.shells_have_hero]
+say = [["Parla?"]]
+
+[npc.nodes.shells_have_quiet]
+say = [["Piano piano. Mira non mi crede."]]
+
+[npc.nodes.shells_sold]
+say = [["Hai l'odore delle conchiglie, ma non hai le conchiglie. Le hai vendute?! Non si vendono! Prima si ascoltano!"]]
+
+[npc.nodes.shells_none]
+say = [["Se trovi delle conchiglie, non venderle! Prima ascoltale!"]]
+
+[npc.nodes.whistle]
+say = [["Tieni. L'ho fatto io. Se ti perdi, soffia e vengo a prenderti."]]
+choices = [
+  { text = "Grazie, Nilo." },
+  { text = "E se ti perdi tu?" },
+]
+
+[npc.nodes.whistle_thanks]
+say = [["Adesso siamo amici. È una regola."]]
+
+[npc.nodes.whistle_lost]
+say = [["Allora soffi lo stesso. Così so dove tornare."]]
+
+[npc.nodes.prima_lupi]
+say = [["Vai a caccia di lupi?! Posso venire? ...Domani mi racconti tutto, però. Promesso?"]]
+choices = [
+  { text = "Promesso." },
+  { text = "Se torno." },
+]
+
+[npc.nodes.see_you]
+say = [["Allora a domani!"]]
+
+[npc.nodes.prima_2]
+say = [["Da grande farò il giro del mare. Tutto. Anche il sotto."]]
+
+[npc.nodes.sera_primo_incontro]
+say = [["Hai cacciato i lupi? Domani mi racconti tutto. Promesso?"]]
+choices = [
+  { text = "Promesso." },
+  { text = "Vedremo." },
+]
+
+[npc.nodes.sera_1]
+say = [["Erano grandi?! No, non dirmelo! Domani! È già ora di dormire e voglio sentire tutta la storia! Promesso?"]]
+choices = [
+  { text = "Promesso." },
+  { text = "Vedremo." },
+]
+
+[npc.nodes.sera_promessa]
+say = [["Erano grandi?! No, non dirmelo! Domani! Hai promesso!"]]
+
+[npc.nodes.sera_2]
+say = [["Allora a domani!"]]
+
+[[npc]]
+id = "mira"
+name = "Mira"
+species = "Umana"
+occupation = "Sorella maggiore di Nilo"
+knows = ["Alla taverna di Burpina ci sono letti per i viaggiatori.", "Aldren abita nella casa grande."]
+
+[npc.nodes.prima_1_filled]
+say = [["Ti ha riempito la testa? Con me lo fa da otto anni."]]
+
+[npc.nodes.prima_1_monsters]
+say = [["Se quel bambino ti chiede dei mostri, inventa. Se dici che non ne hai visti, ci resta male per una settimana."]]
+
+[npc.nodes.prima_1_bed]
+say = [["Se cerchi un letto, c'è la taverna di Burpina."]]
+
+[npc.nodes.prima_1_work]
+say = [["Se cerchi lavoro, parla con Aldren. La casa grande, non puoi sbagliare."]]
+
+[npc.nodes.prima_2_whistle]
+say = [["Non aveva mai regalato un fischietto a nessuno. Trattalo bene."]]
+
+[npc.nodes.prima_2_fish]
+say = [["Mio fratello dice che le conchiglie parlano. Ho smesso di credergli dopo il pesce con il cappello."]]
+
+[[npc]]
+id = "ommelda"
+name = "Ommelda"
+species = "Umana"
+occupation = "Madre, sempre indaffarata"
+knows = ["Cucina sempre un po' troppo.", "Casa sua è appena sotto la taverna."]
+
+[npc.nodes.prima_1]
+say = [["Un ospite! Siediti, dove mangiano in tre mangiano in quattro."]]
+
+[npc.nodes.prima_1_hero]
+say = [["Anche da noi eravamo in quattro."]]
+
+[npc.nodes.prima_1_plates]
+say = [["Allora sai già dove sono i piatti."]]
+
+[npc.nodes.prima_nilo]
+say = [["Se in piazza un bambino ti salta addosso, è mio. Mi scuso in anticipo."]]
+
+[npc.nodes.prima_2]
+say = [["Nilo parla nel sonno. Dice che il mare lo chiama per nome. I bambini..."]]
+
+[[npc]]
+id = "grumbolt"
+name = "Grumbolt Saltbeard"
+species = "Umano"
+occupation = "Vecchio pescatore"
+knows = ["Ha costruito lui il pontile sullo stagno.", "La marea si ritira più del dovuto."]
+
+[npc.nodes.prima_1]
+say = [["Se vendi qualcosa, non compro. Se compri pesce, è finito."]]
+
+[npc.nodes.prima_1_hero]
+say = [["Volevo solo salutare."]]
+
+[npc.nodes.prima_1_bye]
+say = [["Ah. Allora ciao."]]
+
+[npc.nodes.prima_2]
+say = [["La marea è strana, ultimamente. Si ritira più del dovuto. Come se prendesse la rincorsa."]]
+
+[npc.nodes.prima_3]
+say = [["Ancora tu? Neanche le emorroidi mi sono state così vicine."]]
+
+[npc.nodes.prima_4]
+say = [["Il pontile sullo stagno l'ho costruito io. Ci legavamo tutte le barche."]]
+
+[npc.nodes.prima_4_hero]
+say = [["E adesso dove sono?"]]
+
+[npc.nodes.prima_4_boats]
+say = [["Quali barche?"]]
+
+[npc.nodes.sera_1]
+say = [["Senti? Le onde sono sempre più lontane. È la Secca: una volta al mese il mare si ritira, non si sa perché. Domattina è pieno di vongole. Fosse sempre così."]]
+
+[[npc]]
+id = "twinda"
+name = "Twinda"
+species = "Umana"
+occupation = "Giovane moglie di Twondo"
+knows = ["Lei e Twondo si sono trasferiti a Thornwick per l'aria buona."]
+
+[npc.nodes.prima_1]
+say = [["Scusa il disordine. Non riceviamo molte visite."]]
+
+[npc.nodes.prima_1_twondo]
+say = [["Ci siamo trasferiti qui per... per..."]]
+
+[npc.nodes.prima_1_air]
+say = [["Per l'aria buona."]]
+
+[npc.nodes.prima_1_yes]
+say = [["Ecco. Per l'aria buona."]]
+
+[npc.nodes.prima_2]
+say = [["Certe notti mi sveglio convinta di aver sentito piangere. È il vento."]]
+
+[[npc]]
+id = "twondo"
+name = "Twondo"
+species = "Umano"
+occupation = "Giovane marito di Twinda"
+knows = ["Lui e Twinda si sono trasferiti a Thornwick per l'aria buona."]
+
+[npc.nodes.prima_1]
+say = [["Scusa il disordine. Non riceviamo molte visite."]]
+
+[npc.nodes.prima_1_twondo]
+say = [["Ci siamo trasferiti qui per... per..."]]
+
+[npc.nodes.prima_1_air]
+say = [["Per l'aria buona."]]
+
+[npc.nodes.prima_1_yes]
+say = [["Ecco. Per l'aria buona."]]
+
+[npc.nodes.prima_2]
+say = [["Twinda dice che di notte sente piangere. È il vento. Oppure sono io, ma non dirlo in giro."]]
+
+[[npc]]
+id = "burpina"
+name = "Burpina"
+species = "Umana"
+occupation = "Ostessa"
+knows = ["La sua taverna, La Vongola Offesa, ha dodici stanze e quasi nessun ospite.", "Il suo brodo lo offre la casa."]
+
+[npc.nodes.prima_1]
+say = [["Entra, entra! Sei pelle e ossa! Da dove arrivi, da un naufragio?"]]
+choices = [
+  { text = "Vorrei una stanza." },
+  { text = "Che posto è questo?" },
+]
+
+[npc.nodes.prima_1_room]
+say = [["Sto ancora cambiando le lenzuola, torna stasera. E non chiedermi perché le cambio. Intanto bevi questo."]]
+
+[npc.nodes.prima_1_place]
+say = [["Il più tranquillo del mondo. Si dorme così bene che qualcuno non vorrebbe più svegliarsi."]]
+
+[npc.nodes.prima_2]
+say = [["Altro brodo? Offre la casa. Non chiedere che cosa c'è dentro: non lo sa neanche il brodo."]]
+
+[npc.nodes.prima_3]
+say = [["Qui non viene mai nessuno, e io ho fatto costruire dodici stanze. Dovevo essere ubriaca."]]
+
+[npc.nodes.sera_no_promessa_met]
+say = [["Il letto è pronto, ma c'è un moccioso in piazza che ti cerca da ore. Vai a dargli retta, o mi dorme sullo zerbino."]]
+
+[npc.nodes.sera_no_promessa_new]
+say = [["Il letto è pronto, ma c'è un moccioso in piazza che vuole sapere tutto dei lupi. Vai a dargli retta, o mi dorme sullo zerbino."]]
+
+[npc.nodes.sera_letto_free]
+say = [["Ecco l'uomo dei lupi! Letto pronto, lenzuola pulite, e guai a te se paghi: chi caccia i lupi qui dorme gratis. E domattina zuppa di vongole: stanotte c'è la Secca, il mare si ritira."]]
+
+[npc.nodes.sera_letto_paid]
+say = [["Ecco l'uomo dei lupi! Letto pronto, lenzuola pulite, e guai a te se paghi: ha già pagato Aldren. E domattina zuppa di vongole: stanotte c'è la Secca, il mare si ritira."]]
+
+[[npc]]
+id = "skrimpa"
+name = "Skrimpa Pennypinch"
+species = "Umana"
+occupation = "Tiene l'emporio"
+knows = ["Il suo emporio si chiama Tutto a Troppo.", "La sua merce è arrivata due anni e mezzo fa, prima che la strada finisse sott'acqua."]
+
+[npc.nodes.prima_1]
+say = [["Guarda, tocca, compra. In quest'ordine."]]
+
+[npc.nodes.prima_1_hero]
+say = [["Compra?"]]
+
+[npc.nodes.prima_1_coins]
+say = [["Con le monete d'oro. Quelle tonde. ...Non mi dire che non sai cosa sono."]]
+
+[npc.nodes.prima_1_dunno]
+say = [["Non so cosa sono."]]
+
+[npc.nodes.prima_1_simple]
+say = [
+  [
+    "Oh, che bella giornata che sarà. È semplice: io ti do una cosa, tu mi dai le monete. Più ne hai, più mi stai simpatico.",
+    "Tieni, questo te lo regalo. Senza, i soldi li perdi per strada, prima di poterli dare a me.",
+  ],
+]
+
+[npc.nodes.prima_1_note]
+say = [["Ora i mostri sconfitti lasciano monete d'oro."]]
+
+[npc.nodes.vendita_one]
+say = [["Un momento. Quella la prendo io. Quindici monete."]]
+choices = [
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "La tengo io." },
+]
+
+[npc.nodes.vendita_many]
+say = [["Un momento. Quelle le prendo io. Quindici monete l'una."]]
+choices = [
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Vendi" },
+  { text = "Le tengo io." },
+]
+
+[npc.nodes.keep]
+say = [["Come vuoi. L'offerta resta."]]
+
+[npc.nodes.sell_1]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_2]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_3]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_4]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_5]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_6]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.sell_7]
+say = [["Affare fatto. Strano, però. È tiepida."]]
+
+[npc.nodes.prima_2]
+say = [["È tutta merce fresca. Fresca di due anni e mezzo fa, quando la strada non era ancora sott'acqua."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Vendi" },
+  { text = "Arrivederci." },
+]
+
+[[npc]]
+id = "grunk"
+name = "Grunk"
+species = "Umano"
+occupation = "Armaiolo"
+knows = ["Fa lame. Buone."]
+
+[npc.nodes.prima_1]
+say = [["Lame. Buone."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.prima_2]
+say = [["...Parlo troppo, oggi."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.no_sacchetto]
+say = [["Monete? No? Skrimpa."]]
+
+[[npc]]
+id = "bucklara"
+name = "Bucklara"
+species = "Umana"
+occupation = "Vende armature"
+knows = ["Cuce e vende armature.", "Ricorda la taglia di chiunque abbia mai vestito."]
+
+[npc.nodes.prima_1]
+say = [["Quei vestiti sono vecchi, ma chi li ha cuciti sapeva il fatto suo. Dove li hai presi?"]]
+
+[npc.nodes.prima_1_hero]
+say = [["Erano di mio nonno."]]
+
+[npc.nodes.prima_1_care]
+say = [["Allora trattali bene."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.prima_2]
+say = [["Stringe sul cavallo? Deve stringere. Se balla, sei morto."]]
+choices = [
+  { text = "Fammi vedere la merce" },
+  { text = "Fammi vedere la merce" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.no_sacchetto]
+say = [["E i soldi dove li tieni, nelle mutande? Vai da Skrimpa e fatti dare un sacchetto."]]
+
+[[npc]]
+id = "aldren"
+name = "Aldren"
+species = "Umano"
+occupation = "Balivo di Thornwick"
+knows = ["È il Balivo: quello da cui si va a lamentarsi.", "La strada verso l'interno è sott'acqua.", "Dei lupi si sono spinti fino alle siepi della città."]
+
+[npc.nodes.prima_1]
+say = [["Un volto nuovo. Non ne vedo da... scusa, la memoria mi gioca brutti scherzi. Io sono Aldren, il Balivo. È un titolo che significa \"quello con cui lamentarsi\"."]]
+
+[npc.nodes.prima_1_flooded]
+say = [["La strada è sott'acqua."]]
+
+[npc.nodes.prima_1_letter]
+say = [["Lo so. Ho scritto una lettera al mare. Non ha risposto."]]
+
+[npc.nodes.prima_1_inland]
+say = [["Vorrei andare verso l'interno."]]
+
+[npc.nodes.prima_1_sunk]
+say = [["La strada è sommersa. Per ora da qui non si va da nessuna parte."]]
+
+[npc.nodes.prima_1_ask]
+say = [["Che cosa cerchi, laggiù?"]]
+choices = [
+  { text = "Chi ha ucciso la mia famiglia." },
+  { text = "Un posto dove stare." },
+]
+
+[npc.nodes.prima_1_family]
+say = [["...Mi dispiace. Non riesco a immaginare che cosa significhi perdere tutti."]]
+
+[npc.nodes.prima_1_stay]
+say = [["Allora potresti averlo già trovato."]]
+
+[npc.nodes.prima_1_house]
+say = [["Vivi da solo in una casa così grande?"]]
+
+[npc.nodes.prima_1_always]
+say = [["Da sempre. Me lo chiedo anch'io, sai? Non ricordo perché l'ho costruita così."]]
+
+[npc.nodes.prima_1_wolves]
+say = [["Un branco di lupi si è spinto fino alle siepi. Dozzo li ha affrontati nascondendosi. Se li allontani, ti pago, e il letto da Burpina lo offro io."]]
+choices = [
+  { text = "Accetto." },
+  { text = "Devo pensarci." },
+]
+
+[npc.nodes.offer_yes]
+say = [["Li troverai a nord, vicino al vecchio mulino. Sii prudente."]]
+
+[npc.nodes.offer_think]
+say = [["Prenditi il tempo che serve. Io non vado da nessuna parte."]]
+
+[npc.nodes.prima_offerta]
+say = [["Un branco di lupi si è spinto fino alle siepi. Se li allontani, ti pago, e il letto da Burpina lo offro io."]]
+choices = [
+  { text = "Accetto." },
+  { text = "Devo pensarci." },
+]
+
+[npc.nodes.prima_2]
+say = [["Il mulino è a nord. E torna intero, per favore."]]
+
+[npc.nodes.primo_incontro_tardi]
+say = [["Quei lupi... li hai già mandati via? E io che avevo preparato il discorso."]]
+
+[npc.nodes.paga_back]
+say = [["Sei tornato intero. Ecco la paga."]]
+
+[npc.nodes.paga_earned]
+say = [["Tieni, te le sei guadagnate."]]
+
+[npc.nodes.paga_bed_paid]
+say = [["Il letto da Burpina è già pagato."]]
+
+[npc.nodes.paga_bed_mine]
+say = [["Il letto da Burpina lo offro io."]]
+
+[npc.nodes.paga_no_sacchetto]
+say = [["Ecco la paga... e dove la metti, in mano? Passa da Skrimpa a farti dare un sacchetto, poi torna. Io non vado da nessuna parte."]]
+
+[npc.nodes.sera_2]
+say = [["È curioso. Quando hai bussato stavo per dire \"è aperto, tesoro\". Poi ho visto la tua faccia, e per fortuna non l'ho detto."]]
+
+[[npc]]
+id = "scribbolo"
+name = "Scribbolo"
+species = "Umano"
+occupation = "Archivista"
+knows = ["Tiene il registro di tutti gli abitanti di Thornwick.", "Dà la colpa di tutto all'inchiostro economico di Skrimpa.", "Nessuno dei suoi libri parla della statua in piazza."]
+
+[npc.nodes.prima_1]
+say = [["Parla piano, che i libri riposano. E non toccare niente con quelle mani, che sanno di pesce."]]
+
+[npc.nodes.prima_bottiglia]
+say = [["Fammi vedere quel foglio. No, mai vista una lingua del genere. E io ne conosco sei, comprese le due che ho inventato."]]
+
+[npc.nodes.prima_2]
+say = [["Qui tengo il registro di tutti gli abitanti. Guarda quante righe vuote! È colpa dell'inchiostro di Skrimpa: costa poco e fa cagare."]]
+
+[npc.nodes.prima_3]
+say = [["La statua in piazza? Ho cercato in tutti i libri che ho, e non ne parla nessuno. Era qui prima della città, questo è sicuro."]]
+
+[[npc]]
+id = "choppina"
+name = "Choppina"
+species = "Umana"
+occupation = "Boscaiola"
+knows = ["Taglia e vende legna.", "Conosce i lupi del bosco, e non si avvicinano mai alla città.", "Ha aperto un sentiero tra i rovi, nella parte alta della città."]
+
+[npc.nodes.prima_1]
+say = [["Se cerchi legna, ne ho quanta ne vuoi. Se cerchi compagnia, prova alla taverna."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.prima_lupi]
+say = [["Conosco quei lupi. Non si avvicinano mai alla città. Se sono scesi fin qui, vuol dire che scappano da qualcosa."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.prima_2]
+say = [["Hai visto quel sentiero tra i rovi, su in alto? L'ho aperto io, a colpi d'accetta. Ci ho messo un mese, e adesso non mi ricordo più dove volevo andare."]]
+choices = [
+  { text = "Mostra l'anello" },
+  { text = "Arrivederci." },
+]
+
+[npc.nodes.anello]
+say = [["Bel lavoro. Chi l'ha fatto sapeva usare il coltello."]]
+
+[npc.nodes.anello_on]
+say = [["Se lo infila."]]
+
+[npc.nodes.anello_size]
+say = [["È proprio della mia misura."]]
+
+[npc.nodes.anello_hero]
+say = [["Era per terra, in fondo a un sentiero tra i rovi."]]
+
+[npc.nodes.anello_ah]
+say = [["Ah."]]
+
+[npc.nodes.anello_look]
+say = [["Resta a guardarlo."]]
+
+[npc.nodes.anello_strange]
+say = [["Che cosa strana. Io non mi sono mai sposata."]]
+choices = [
+  { text = "Tienilo." },
+  { text = "Preferisco tenerlo io." },
+]
+
+[npc.nodes.anello_keep]
+say = [["Grazie. Prendi questo, che a me non serve più."]]
+
+[npc.nodes.anello_back]
+say = [["Fai bene. A me darebbe fastidio mentre lavoro."]]
+
+[npc.nodes.anello_off]
+say = [["Ci mette un po' a sfilarselo."]]
+
+[[npc]]
+id = "haybetta"
+name = "Haybetta"
+species = "Umana"
+occupation = "Contadina"
+knows = ["Miete da sola un campo da dieci persone.", "Il mulino è fermo: a Thornwick non c'è mai stato un mugnaio."]
+
+[npc.nodes.prima_1]
+say = [["Non calpestarmi il grano, o l'anno prossimo semino te."]]
+
+[npc.nodes.prima_2]
+say = [["È un campo da dieci persone e lo mieto tutto da sola. Ogni estate mi chiedo che cazzo mi sia venuto in mente."]]
+
+[npc.nodes.prima_3]
+say = [["Il grano dovrei portarlo al mulino, ma è fermo. Per farlo girare ci vorrebbe un mugnaio, e noi non ne abbiamo mai avuto uno."]]

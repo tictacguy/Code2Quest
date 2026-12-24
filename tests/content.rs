@@ -1045,6 +1045,25 @@ fn tobbs_levers_follow_the_kings_ledger() {
     }
 }
 
+/// Flags the story reads before the part of the chapter that sets them is in the game, each
+/// with the reason. A row goes when its flag gets set; in the end only `archive_reopened` stays.
+const PARKED_CONTENT: &[(&str, &str)] = &[
+    ("night_passed", "set by the night at Burpina's tavern, which comes later in chapter order"),
+    ("wolves_done", "set by the battle at the old mill, which comes later in chapter order"),
+    ("drownway_seen", "set at the Drownway, by the water or by Waddlo, later in chapter order"),
+    ("shell_1_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_2_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_3_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_4_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_5_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_6_taken", "set when the shell is picked up, later in chapter order"),
+    ("shell_7_taken", "set when the shell is picked up, later in chapter order"),
+];
+
+fn parked(flag: &str) -> bool {
+    PARKED_CONTENT.iter().any(|(f, _)| *f == flag)
+}
+
 #[test]
 fn quests_and_flags_refer_to_things_that_can_happen() {
     let c = content();
@@ -1119,7 +1138,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
         for o in &q.objectives {
             let (kind, id) = o.done.split_once(':').unwrap();
             let ok = match kind {
-                "flag" => settable.contains(id),
+                "flag" => settable.contains(id) || parked(id),
                 "defeat" => fightable.contains(id),
                 "item" => obtainable.contains(id),
                 "recruit" => recruitable.contains(id),
@@ -1149,7 +1168,11 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
         flags_in(&parse_cond(&text).unwrap(), &mut read);
     }
     for f in read {
-        if !settable.contains(&f) && !f.starts_with("secret:") && !f.starts_with("trigger:") {
+        if !settable.contains(&f)
+            && !parked(&f)
+            && !f.starts_with("secret:")
+            && !f.starts_with("trigger:")
+        {
             problems.push(format!("flag {f} is checked but never set"));
         }
     }

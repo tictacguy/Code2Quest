@@ -38,3 +38,15 @@ greeting = "Da queste rastrelliere si arma la guardia del re. Scegli bene, e in 
 id = "reedholm_boatwright"
 name = "Cantiere di Corla"
 greeting = "Oggi non salpa niente, per rispetto. Nodi, cappucci e amuleti te li vendo lo stesso."
+
+[[shop]]
+id = "skrimpa_goods"
+name = "Tutto a Troppo"
+
+[[shop]]
+id = "grunk_forge"
+name = "Fucina di Grunk"
+
+[[shop]]
+id = "bucklara_armour"
+name = "Armature di Bucklara"
