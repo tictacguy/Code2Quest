@@ -81,14 +81,57 @@ pub struct Animal {
     pub cooldown: u32,
     /// Frames left of turning to the party when spoken to.
     pub react: u32,
-    /// In the air: where it took off, and the frames left out of [`FLIGHT_FRAMES`].
-    pub flight: Option<((i32, i32), u32)>,
+    /// In the air, on its way to its cell.
+    pub flight: Option<Flight>,
+}
+
+/// A bird's flight from one cell to the one it now stands on: it climbs, flies on beating
+/// its wings, and comes down. Its shadow stays on the ground.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Flight {
+    /// The cell it took off from.
+    pub from: (i32, i32),
+    /// Frames left, out of `frames`.
+    pub left: u32,
+    pub frames: u32,
+}
+
+/// Frames the shortest flight takes: a second and a half.
+pub const FLIGHT_MIN_FRAMES: u32 = 45;
+/// How high a bird flies once it has climbed, in pixels.
+pub const FLIGHT_HEIGHT: f32 = 16.0;
+
+impl Flight {
+    /// Longer the farther it goes, and never under [`FLIGHT_MIN_FRAMES`].
+    pub fn new(from: (i32, i32), to: (i32, i32)) -> Flight {
+        let tiles = ((to.0 - from.0).abs() + (to.1 - from.1).abs()) as u32;
+        let frames = (30 + 6 * tiles).max(FLIGHT_MIN_FRAMES);
+        Flight {
+            from,
+            left: frames,
+            frames,
+        }
+    }
+
+    /// Where it is drawn, as pixels from its landing cell, and how high it is: the climb
+    /// and the way down take a third of the flight each end, eased, and it goes across
+    /// slowly at the start and the end.
+    pub fn offset(&self, to: (i32, i32)) -> (i32, i32, i32) {
+        let t = 1.0 - self.left as f32 / self.frames.max(1) as f32;
+        let ease = |x: f32| {
+            let x = x.clamp(0.0, 1.0);
+            x * x * (3.0 - 2.0 * x)
+        };
+        let back = 1.0 - ease(t);
+        let dx = (self.from.0 - to.0) as f32 * TILE as f32 * back;
+        let dy = (self.from.1 - to.1) as f32 * TILE as f32 * back;
+        let lift = FLIGHT_HEIGHT * ease(t * 3.0).min(ease((1.0 - t) * 3.0));
+        (dx.round() as i32, dy.round() as i32, lift.round() as i32)
+    }
 }
 
 /// Frames an animal turns to the party when spoken to: half a second.
 pub const REACT_FRAMES: u32 = 15;
-/// Frames a flight from one cell to another takes.
-pub const FLIGHT_FRAMES: u32 = 20;
 
 /// How an animal goes: frames a step takes, and the pause after it, from and up to.
 fn pace(gait: Gait) -> (u32, u32, u32) {
@@ -784,8 +827,11 @@ impl Field {
             let Some(m) = content.tile(a.tile).moves.clone() else {
                 continue;
             };
-            if let Some((from, left)) = a.flight {
-                a.flight = (left > 1).then_some((from, left - 1));
+            if let Some(f) = &mut a.flight {
+                f.left -= 1;
+                if f.left == 0 {
+                    a.flight = None;
+                }
                 continue;
             }
             if a.step_anim > 0 {
@@ -907,7 +953,7 @@ impl Field {
                     a.facing = if to.0 > from.0 { Dir::Right } else { Dir::Left };
                 }
                 (a.x, a.y) = to;
-                a.flight = Some((from, FLIGHT_FRAMES));
+                a.flight = Some(Flight::new(from, to));
                 a.cooldown = 60 + rng.below(60);
                 return;
             }

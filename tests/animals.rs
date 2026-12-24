@@ -1,11 +1,12 @@
 //! Animals that walk about: a tile with `moves` leaves its cell and goes about within its
 //! range, on its ground, never in the party's way, asleep at night (all but the crabs), and
-//! turns to the party when spoken to.
+//! turns to the party when spoken to. Birds fly off for real when the party comes near.
 
+use code2quest::app::mapdraw::{Item, Painter};
 use code2quest::app::{App, Ctx, Mode, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
-use code2quest::field::{Field, REACT_FRAMES};
+use code2quest::field::{FLIGHT_HEIGHT, FLIGHT_MIN_FRAMES, Field, Flight, REACT_FRAMES};
 use code2quest::game::{Dir, GameTime};
 use code2quest::input::{Act, Keymap};
 use code2quest::render::Art;
@@ -275,6 +276,82 @@ fn they_never_stand_in_the_partys_way() {
         (x - near.0).abs() + (y - near.1).abs() > 2,
         "lands away from the hero"
     );
+}
+
+/// The gull as drawn in the window `win`, if it shows there.
+fn gull_drawn(app: &App, f: &Field, win: (i32, i32, i32, i32)) -> Option<Item> {
+    let mut p = Painter::new(&app.ctx.art, &app.ctx.content, f, 0);
+    p.prepare(0, 0, 19, 8);
+    p.animals(win).into_iter().find(|i| i.sprite == "test_gull")
+}
+
+#[test]
+fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
+    assert!(FLIGHT_MIN_FRAMES >= 45, "a second and a half at 30 frames");
+    let short = Flight::new((0, 0), (1, 0));
+    assert_eq!(short.frames, FLIGHT_MIN_FRAMES);
+    let long = Flight::new((0, 0), (6, 0));
+    assert!(long.frames > short.frames, "farther takes longer");
+
+    // Up to its height in the first third, level in the middle, down in the last; across
+    // all the way from where it took off to where it lands.
+    let mut f = long;
+    let path: Vec<(i32, i32, i32)> = (1..=long.frames)
+        .rev()
+        .map(|left| {
+            f.left = left;
+            f.offset((6, 0))
+        })
+        .collect();
+    assert_eq!(path[0], (-96, 0, 0), "it starts on the ground where it was");
+    let lifts: Vec<i32> = path.iter().map(|p| p.2).collect();
+    let top = FLIGHT_HEIGHT as i32;
+    let n = lifts.len();
+    assert!(lifts[n / 3 + 1..2 * n / 3].iter().all(|&l| l == top), "{lifts:?}");
+    assert!(lifts[..n / 2].windows(2).all(|w| w[0] <= w[1]), "climbs");
+    assert!(lifts[n / 2..].windows(2).all(|w| w[0] >= w[1]), "comes down");
+    assert!(*lifts.last().unwrap() <= 1, "all but landed");
+    assert!(path.windows(2).all(|w| w[0].0 <= w[1].0), "always on its way");
+
+    // In the pen it is in the air for the whole flight, flapping, its shadow on the ground.
+    let app = app(false);
+    let c = &app.ctx.content;
+    let mut field = pen(&app, 12);
+    let gull = field
+        .animals
+        .iter()
+        .position(|a| c.tile(a.tile).id == "test_gull")
+        .unwrap();
+    let near = (field.animals[gull].x + 1, field.animals[gull].y);
+    let mut rng = Rng::new(5);
+    field.tick_animals(&mut rng, &[near], near, false, c);
+    let flight = field.animals[gull].flight.expect("up in the air");
+    assert_eq!(flight.left, flight.frames);
+    for _ in 0..flight.frames / 2 {
+        field.tick_animals(&mut rng, &[near], near, false, c);
+    }
+    let item = gull_drawn(&app, &field, (0, 0, 19, 8)).expect("drawn");
+    assert!(item.frame.starts_with("fly_"), "{}", item.frame);
+    let (_, shadow_y, _) = item.shadow.unwrap();
+    assert_eq!(shadow_y, item.feet - 2, "the shadow stays on the ground");
+    assert_eq!(item.y, item.feet - 8 - top, "high up at mid flight");
+    let mut ticks = flight.frames / 2;
+    while field.animals[gull].flight.is_some() {
+        field.tick_animals(&mut rng, &[near], near, false, c);
+        ticks += 1;
+    }
+    assert_eq!(ticks, flight.frames, "landed when the flight is over");
+
+    // Flying out of the window, it shows until it has left it.
+    let a = &mut field.animals[gull];
+    (a.x, a.y) = (4, 4);
+    let mut out = Flight::new((16, 4), (4, 4));
+    a.flight = Some(out);
+    let win = (12, 0, 19, 8);
+    assert!(gull_drawn(&app, &field, win).is_some(), "taking off in view");
+    out.left = 1;
+    field.animals[gull].flight = Some(out);
+    assert!(gull_drawn(&app, &field, win).is_none(), "gone once out of it");
 }
 
 #[test]
