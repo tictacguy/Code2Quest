@@ -41,10 +41,10 @@ n....oooooo;;;oo..sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ..Y.ooooooooooooooB~~~%G%~~~%%%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ....oooooooo..;;..---~~g~~~~%%J%%~~~~%%%~~~~~~~~~~ss;~~~~~~~~~~~
 .....oooooo...;;....--m5mm4~~~g~~~~~~%G%~~~~~~~;s;...;s~~~~~~~~~
-Y....oooooo...XXX...----~~1mmm5mmmmmmmi~~~~~~;s........sss~~~~~~
-.Y...;oooo....XpX...-..-sss~~~~~~~~~~~~~~~~~~s............;~~~~~
-......oooo.....------...sssss~~~~~~~~~~~~~~~~s.XXXWDWDWXXXs~~~~~
-.XXXXX.ooo...............ssssssss~~¤§~~~~~~~~;.X7XXXXXXX8X.;~~~~
+Y....oooooo...XXX...----~~1mmm2~~~~~~3i~~~~~~;s........sss~~~~~~
+.Y...;oooo....XpX...-..-sss~~~~~~~~~~d~~~~~~~s............;~~~~~
+......oooo.....------...sssss~~~~~~~~d~~~~~~~s.XXXWDWDWXXXs~~~~~
+.XXXXX.ooo...............ssssssss~~¤§d~~~~~~~;.X7XXXXXXX8X.;~~~~
 .XXlXX.oo..................ssssssssssss~~~~~~s.NXXXXXXXXXN.s~~~~
 ...----oo...........n..........sssss..ss~~~~~s.XXXXXXXXXXX.s~~~~
 ......--oo..XXXXX....Y.................s~~~3m;.X8XWXKXWX7X.Ys~~~
@@ -102,6 +102,7 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "-" = "path"
 "=" = "bridge_h"
 "H" = "bridge_v"
+"d" = "dock"
 "m" = "dock_h"
 "1" = "boardwalk_ne"
 "2" = "boardwalk_nw"
