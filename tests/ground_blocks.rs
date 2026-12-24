@@ -472,8 +472,9 @@ fn a_pond_is_ringed_with_stones() {
 }
 
 /// A block of grass raised on sand, its west and east sides cells of a side piece (an object
-/// on grass): with an `inset` the sand comes `INSET` pixels into them,
-/// in shade on the east once the shadows are drawn, and the grass no longer spills past them; without one the border lies on their edge.
+/// on grass): with an `inset` the sand comes `INSET` pixels into them, in shade on the east
+/// once the shadows are drawn, and the grass no longer spills past them; without one the border
+/// lies on their edge.
 #[test]
 fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
     let ctx = Ctx::boot(None).expect("content loads");
