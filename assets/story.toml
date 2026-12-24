@@ -229,8 +229,8 @@ frame_ms = 180
 
 [[frame.layer]]
 sprite = "story_warning_people"
-x = 117
-y = 33
+x = 111
+y = 55
 frames = ["f3", "f2", "f1", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f0", "f1", "f2", "f3", "f4", "f4", "f4", "f4"]
 frame_ms = 146
 
@@ -372,8 +372,8 @@ y = 9
 
 [[frame.layer]]
 sprite = "story_launch_hero"
-x = 79
-y = 84
+x = 63
+y = 66
 frame_ms = 380
 
 [[frame.layer]]
