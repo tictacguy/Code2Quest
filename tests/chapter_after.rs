@@ -559,6 +559,60 @@ fn skrimpa_gives_the_pouch_at_any_hour_before_the_road_east() {
     }
 }
 
+/// The first time the hero comes back to Skrimpa's with a shell she offers to buy it at once.
+/// Her goods are on that menu too, whether the bag holds one shell or more.
+#[test]
+fn skrimpa_shows_her_goods_when_she_asks_for_the_shells() {
+    let menus = [
+        (Lang::En, "Show me your goods."),
+        (Lang::It, "Fammi vedere la merce"),
+    ];
+    for (lang, goods) in menus {
+        for shells in [&["shell_3"][..], &["shell_3", "shell_5"]] {
+            let case = format!("{lang:?}, {shells:?}");
+            let dir = TempDir::new("after-goods");
+            let mut app = App::new(Ctx::boot(Some(dir.0.clone())).expect("content loads"));
+            if lang == Lang::It {
+                let mut settings = app.ctx.settings.clone();
+                settings.language = "it".into();
+                app.set_settings(settings);
+            }
+            app.press(Act::Confirm);
+            settle(&mut app);
+            let g = &mut app.session.as_mut().unwrap().g;
+            g.flags.insert("skrimpa_prima_1".into());
+            g.add_item("coin_pouch", 1);
+            for shell in shells {
+                g.add_item(shell, 1);
+            }
+            let talk = Talk::npc(&mut app, "skrimpa").expect("she talks");
+            app.queue.push(Mode::Talk(Box::new(talk)));
+            // Read on to the menu: her goods are its last line.
+            for turn in 0.. {
+                assert!(turn < 200, "{case}: her goods are not on the menu");
+                for _ in 0..4 {
+                    app.tick();
+                }
+                if demo::text(&demo::render(&app, 120, 40)).contains(goods) {
+                    break;
+                }
+                app.press(Act::Confirm);
+            }
+            app.press(Act::Up);
+            app.press(Act::Confirm);
+            for _ in 0..20 {
+                app.tick();
+            }
+            assert!(
+                matches!(app.stack.last(), Some(Mode::Shop(_))),
+                "{case}: the shop does not open"
+            );
+            let g = &app.session.as_ref().unwrap().g;
+            assert!(shells.iter().all(|s| g.count(s) == 1), "{case}: sold");
+        }
+    }
+}
+
 /// Press a direction for one step, and return everything said until the map is back.
 fn step_and_read(app: &mut App, act: Act) -> String {
     let mut said = String::new();

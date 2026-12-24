@@ -928,6 +928,7 @@ choices = [
   { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
   { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
   { text = "I'll keep it.", go = "keep" },
+  { text = "Show me your goods.", go = "open" },
 ]
 go = "vendita_many"
 
@@ -943,6 +944,7 @@ choices = [
   { text = "Sell", when = ["item:shell_6", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5"], go = "sell_6" },
   { text = "Sell", when = ["item:shell_7", "!item:shell_1", "!item:shell_2", "!item:shell_3", "!item:shell_4", "!item:shell_5", "!item:shell_6"], go = "sell_7" },
   { text = "I'll keep them.", go = "keep" },
+  { text = "Show me your goods.", go = "open" },
 ]
 
 [npc.nodes.keep]
