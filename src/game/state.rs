@@ -331,6 +331,12 @@ impl GameState {
         c.is_empty() || self.check(c, content)
     }
 
+    /// The start's `spoils_gold` condition: whether monsters leave gold.
+    pub fn spoils_gold(&self, content: &Content) -> bool {
+        let c = &content.start.spoils_gold;
+        c.is_empty() || self.check(c, content)
+    }
+
     /// The start's `outfits` condition: whether the hero wears their class's clothes yet.
     pub fn outfits_on(&self, content: &Content) -> bool {
         let c = &content.start.outfits;

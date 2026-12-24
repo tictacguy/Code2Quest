@@ -352,7 +352,10 @@ impl GameState {
         self.x = x;
         self.y = y;
         self.encounter_meter = 0.0;
-        self.time.advance(8 * 60);
+        // While the story holds the clock still, the night of the defeat does not pass.
+        if self.clock_runs(content) {
+            self.time.advance(8 * 60);
+        }
         trf(
             "You wake up where you last rested. {lost} gold is gone.",
             &[("lost", &lost.to_string())],
