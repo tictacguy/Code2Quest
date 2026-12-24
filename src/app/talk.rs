@@ -5,6 +5,7 @@
 use super::kit::big_text;
 use super::{App, Flow};
 use crate::content::{Choice, Node, Prelude, script};
+use crate::game::GameState;
 use crate::input::Act;
 use crate::render::{Art, Canvas, Rgb, story};
 use crate::ui;
@@ -216,6 +217,9 @@ pub struct Talk {
     pause: Option<Pause>,
     /// The screen is black, between going dark and coming back.
     dark: bool,
+    /// The game from before this scene is kept for the autosave (`Session::scene_save`) until
+    /// it ends. A scene that opens over it leaves that alone.
+    guarded: bool,
 }
 
 impl Talk {
@@ -238,6 +242,7 @@ impl Talk {
             opening: None,
             pause: None,
             dark: false,
+            guarded: false,
         }
     }
 
@@ -423,7 +428,21 @@ impl Talk {
 
     /// A scene, from its `start` or from the first of its `talk` entries that holds.
     pub fn scene(app: &mut App, id: &str) -> Talk {
+        Talk::play_scene(app, id, false)
+    }
+
+    /// A scene that a game left in the middle of plays again from the start: until it ends,
+    /// saving writes `before`.
+    pub fn scene_from(app: &mut App, id: &str, before: GameState) -> Talk {
+        if let Some(s) = app.session.as_mut() {
+            s.scene_save = Some(before);
+        }
+        Talk::play_scene(app, id, true)
+    }
+
+    fn play_scene(app: &mut App, id: &str, guarded: bool) -> Talk {
         let mut t = Talk::empty(Src::Scene(id.to_string()));
+        t.guarded = guarded;
         t.enter_scene(app, id);
         t.advance(app);
         t
@@ -512,8 +531,10 @@ impl Talk {
                 recolor: Vec::new(),
             });
         }
+        // An enemy that speaks has a name and no face.
+        let name = c.enemies.get(id).map_or(id, |e| e.name.as_str());
         Some(Speaker {
-            name: id.to_string(),
+            name: name.to_string(),
             sprite: None,
             recolor: Vec::new(),
         })
@@ -700,7 +721,7 @@ impl Talk {
                     }
                 }
                 Beat::Swap(id) => {
-                    app.scene_over();
+                    app.scene_over(std::mem::take(&mut self.guarded));
                     self.enter_scene(app, &id);
                 }
                 Beat::Actions(mut actions, quiet) => {
@@ -819,7 +840,7 @@ impl Talk {
             }
             Some(Beat::Swap(id)) => {
                 self.beats.pop_front();
-                app.scene_over();
+                app.scene_over(std::mem::take(&mut self.guarded));
                 self.enter_scene(app, &id);
             }
             None if framed => {
@@ -898,7 +919,7 @@ impl Talk {
             return Flow::Stay;
         }
         if let Src::Scene(id) = &self.src {
-            app.scene_over();
+            app.scene_over(std::mem::take(&mut self.guarded));
             app.battle_after_scene(id);
         }
         Flow::Close

@@ -1196,6 +1196,10 @@ pub struct Sign {
     pub scene: Option<String>,
     #[serde(default)]
     pub when: Vec<String>,
+    /// A game left in the middle of the scene goes back to before it, and the scene plays
+    /// again: until it ends, saving writes the game as it was.
+    #[serde(default)]
+    pub save_before: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1210,6 +1214,10 @@ pub struct Trigger {
     /// Plays every time instead of once.
     #[serde(default)]
     pub repeat: bool,
+    /// A game left in the middle of the scene goes back to before it, and the scene plays
+    /// again: until it ends, saving writes the game as it was a step before.
+    #[serde(default)]
+    pub save_before: bool,
 }
 
 /// A tile changed by a flag: secret passages, opened doors.

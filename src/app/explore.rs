@@ -325,18 +325,21 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
         })
         .cloned();
     if let Some(t) = trig {
-        if content.scene_walks(&t.scene) {
-            // Left in the middle, the game goes back to the step before.
+        // Left in the middle, the game goes back to the step before.
+        let before = (t.save_before || content.scene_walks(&t.scene)).then(|| {
             let mut was = s.g.clone();
             (was.x, was.y) = from;
             was.steps = was.steps.saturating_sub(1);
-            s.scene_save = Some(was);
-        }
+            was
+        });
         if !t.repeat {
             s.g.flags.insert(trigger_flag(&map, &t.id));
         }
         s.queued = None;
-        let talk = Talk::scene(app, &t.scene);
+        let talk = match before {
+            Some(was) => Talk::scene_from(app, &t.scene, was),
+            None => Talk::scene(app, &t.scene),
+        };
         app.queue.push(Mode::Talk(Box::new(talk)));
         return;
     }
@@ -358,9 +361,13 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
         .scene
         .clone()
         .filter(|_| s.g.check_all(&sign.when, content));
+    let before = sign.save_before.then(|| s.g.clone());
     match scene {
         Some(id) => {
-            let talk = Talk::scene(app, &id);
+            let talk = match before {
+                Some(was) => Talk::scene_from(app, &id, was),
+                None => Talk::scene(app, &id),
+            };
             app.queue.push(Mode::Talk(Box::new(talk)));
         }
         None => app.show_lines(sign.text.clone()),

@@ -1608,6 +1608,11 @@ impl Content {
             }
             for s in &m.def.signs {
                 let at = s.at;
+                if s.save_before && s.scene.is_none() {
+                    err(format!(
+                        "map {id}: sign at {at:?} has save_before but no scene to play"
+                    ));
+                }
                 if !in_bounds(at) && m.def.generator.is_none() {
                     err(format!("map {id}: sign at {at:?} is outside the map"));
                 }
@@ -1698,6 +1703,17 @@ impl Content {
             ] {
                 if !scene.is_empty() && !self.scenes.contains_key(scene) {
                     err(format!("start: {field}: unknown scene {scene}"));
+                }
+            }
+            // The battle waits for this very scene to close.
+            if let Some(sc) = self.scenes.get(&self.start.first_battle) {
+                for (node, a) in node_actions(&sc.nodes) {
+                    if matches!(script::parse_action(a), Ok(script::Action::Scene(_))) {
+                        err(format!(
+                            "start: first_battle: scene {}: node {node}: {a} would lose the battle",
+                            sc.id
+                        ));
+                    }
                 }
             }
         }
@@ -1978,6 +1994,15 @@ impl Content {
                 && node.hold_ms.is_none()
             {
                 out.push(format!("node {name} is empty"));
+            }
+            if let Some(who) = node.speaker.as_deref()
+                && !who.is_empty()
+                && who != "hero"
+                && !self.npcs.contains_key(who)
+                && !self.companions.contains_key(who)
+                && !self.enemies.contains_key(who)
+            {
+                out.push(format!("node {name}: unknown speaker {who}"));
             }
             if let Some(ms) = node.hold_ms
                 && (node.frame.is_none()
