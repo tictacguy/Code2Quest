@@ -1,0 +1,314 @@
+# A boy's bed, a patchwork quilt with fish, two shells and crumbs by the pillow: the head.
+sprite bed_nilo_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnmWWWWWWWWW5mum
+mnm55555555555um
+mnWoOo5555oOoWum
+mnWOWOWyWWOWOWum
+mnWWoWWWyWWoW5um
+mn5555y5555555um
+
+# A boy's bed, a patchwork quilt with fish, two shells and crumbs by the pillow: the foot.
+sprite bed_nilo
+size 16 16
+frame base
+mnccccBBBBccBrum
+mncYcLYBBBccBrum
+mncYYYFYBBccBrum
+mncYcYYBBBccBrum
+mnBBBBccccBBBrum
+mnBBBBcYcLYBBrum
+mnBBBBcYYYFYBrum
+mnBBBBcYcYYBBrum
+mnccccBBBBccBrum
+mnbbbbbbbbbbbrum
+mnCCCCCCCCCCCCrm
+mnccccccccccccrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# The same bed, crumbs all over it: the head.
+sprite bed_nilo_crumbs_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mnm5WWWyWWWW5mum
+mnmWnYWWWWWW5mum
+mnmWWWWWyYyW5mum
+mnm55n55555555um
+mnW555555y555Wum
+mnWyWWnWWWWyYWum
+mnWWWWWWyWWWnYum
+mn55n5y555y555um
+
+# The same bed, crumbs all over it: the foot.
+sprite bed_nilo_crumbs
+size 16 16
+frame base
+mnccccBBBBccBrum
+mncYcLYBBByYBrum
+mncYYYnYBBccBrum
+mncYcYYBByccBrum
+mnByBBccccBByrum
+mnBBBBcYcLYBBrum
+mnBBBBcYYYFYBrum
+mnBBBncYcYYBBrum
+mnccccBBBBccnrum
+mnbbyYbbbbbbbrum
+mnCCCCCCCCCCCCrm
+mnccccccccccccrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A bed made to perfection, a violet quilt: the head.
+sprite bed_mira_head
+size 16 16
+frame base
+.mmmmmmmmmmmmmm.
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mnUnnnnnnnnnnUum
+mnUuuuuuuuuuuUum
+mnUUUUUUUUUUUUum
+mnuuuuuuuuuuuuum
+mnmmmmmmmmmmmmum
+mn5WWWWWWWWWW5um
+mnWWWWWWWWWWWWum
+mnWWWWWWWWWW55um
+mn555555555555um
+mnWWWWWWWWWWWWum
+mnvvvvvvvvvvvvum
+mnWWWWWWWWWWWWum
+mn444444444444um
+
+# A bed made to perfection, a violet quilt: the foot.
+sprite bed_mira
+size 16 16
+frame base
+mnvvvvvvvvvvvrum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvPPPPvPPPPprum
+mnvvvvvvvvvvvvrm
+mnPPPPPPPPPPPPrm
+mSnnnnnnnnnnnnUm
+mnUUUUUUUUUUUUum
+mumm........mmum
+.mm..........mm.
+
+# A bucket on the floor, wet sand under it.
+sprite pail_wet
+size 16 16
+frame base
+....m44443m.....
+...m4mmmmm3m....
+..m4m.....m3m...
+..m4mmmmmmm3m...
+..mSSnnnnnnUm...
+.mSnuuuuuuunUm..
+.m45555444332m..
+.mSSnUnnUnnUum..
+.mSnnUnnUnnUum..
+.mSnnUnnUnUUum..
+zm44555444332mz.
+zzmSnUnnUnUumXzz
+zemSnUnnUnUumeEz
+zzemnUnUUuumeezz
+.zzemmmmmmmeezz.
+..z.zzzzzzzz.z..
+
+# A trail of wet sand on a floor, from the north to the west.
+sprite sand_wet_a
+size 16 16
+frame base
+...zeeeeeeeez...
+...zzeeeEXezz...
+....zeEeeXez....
+.z..zzeeeEzzz...
+...z.zeeXez.....
+zzzeezXEeezz....
+zEXXeeeeeez.....
+XeeEeeeXeez.....
+eeeeeeXeXez.....
+zeEeeeeXezz.....
+.zzeeXezzz......
+...zzzz.........
+......z.........
+.....z..........
+................
+................
+
+# A trail of wet sand on a floor, from the east to the south.
+sprite sand_wet_b
+size 16 16
+frame base
+................
+................
+..........z.....
+......zzzzz.....
+....zzzeeezz...z
+....zeeeeeXXzz..
+..zzzeEXXeeeeezz
+...zeXeeEeeeXeee
+.z.zzeeeeeeXeXeE
+....zeeEeeeeXezz
+....zEeeeeXezz..
+.....zeeeezz....
+.....zeeXezz....
+.....zXeeez.....
+....zzeXeezz....
+....zeXeeeEz....
+
+# A trail of wet sand on a floor, from the north to the west.
+sprite sand_wet_c
+size 16 16
+frame base
+....zeeeeeXz....
+..z.zeEXXeez.z..
+...zzXeeEeez..z.
+.z..zeeeeeezz...
+zzzz.zeEeez.....
+eeeezzeeeez.....
+eeeeeezeez......
+eeEXeeeeXz.z....
+EeeXeeXeezz.....
+eeeEeXzzz.......
+eeXezz..........
+zzzzzz..........
+..z.............
+...z............
+.z..............
+................
+
+# A trail of wet sand on a floor, its end, from the east.
+sprite sand_wet_d
+size 16 16
+frame base
+................
+................
+................
+......z.........
+.............z..
+......zzzz..z.zz
+.....zzeeezzzzee
+....zzeEXeeeeXee
+....zzeeXeeXeeee
+.....zzeEezzzzee
+......zzzz....zz
+..........z.....
+.......z........
+................
+................
+................
+
+# The long table laid for three, one plate chipped: its north half.
+sprite table_three_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnUnnnnnnnm
+mSnnC5nn55nnnnnm
+mSnncCn5WW3nnnnm
+mSnncCn5W3W4nnnm
+mSnnBBnU444nnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnC5nnnnC5nnnnm
+mSncCnnnncCnnnnm
+mSncCnnnncCnnnnm
+mSnBBnnnnBBnnnnm
+
+# The long table laid for three, one plate chipped: its south half.
+sprite table_three_s
+size 16 16
+frame base
+mSnnnnnnnnUnnnnm
+mSn555nnn555nnnm
+mS5WWW4n5WWW4nnm
+mS5WWW4n5WWW4nnm
+mSn444nnn444nnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+# The long table laid for two: its north half.
+sprite table_two_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnUnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnnnnnnnnnm
+mSnnnnnUnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnC5nnnnC5nnnnm
+mSncCnnnncCnnnnm
+mSncCnnnncCnnnnm
+mSnBBnnnnBBnnnnm
+
+# The long table laid for two: its south half.
+sprite table_two_s
+size 16 16
+frame base
+mSnnnnnnnnUnnnnm
+mSn555nnn555nnnm
+mS5WWW4n5WWW4nnm
+mS5WWW4n5WWW4nnm
+mSn444nnn444nnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................

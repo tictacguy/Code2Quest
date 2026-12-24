@@ -9672,3 +9672,170 @@ tall = true
 layer = "object"
 shadow = false
 ground = "garden_soil"
+
+# The cottage by the grove, whose room changes with the story, from tools/art/cottage.py.
+
+[[tile]]
+id = "bed_nilo_head"
+sprite = "bed_nilo_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "sky"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo"
+sprite = "bed_nilo"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bed_nilo_crumbs_head"
+sprite = "bed_nilo_crumbs_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "sky"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_nilo_crumbs"
+sprite = "bed_nilo_crumbs"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "sky"
+layer = "object"
+
+[[tile]]
+id = "bed_mira_head"
+sprite = "bed_mira_head"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "violet"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_mira"
+sprite = "bed_mira"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "violet"
+layer = "object"
+
+[[tile]]
+id = "pail_wet"
+sprite = "pail_wet"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_a"
+sprite = "sand_wet_a"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "sand-1"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_b"
+sprite = "sand_wet_b"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "sand-1"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_c"
+sprite = "sand_wet_c"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "sand-1"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "sand_wet_d"
+sprite = "sand_wet_d"
+walk = true
+encounter = 0.0
+glyph = ","
+color = "sand-1"
+layer = "object"
+ground = "floor_wood"
+shadow = false
+
+[[tile]]
+id = "table_three_n_rug"
+sprite = "table_three_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_three_s_rug"
+sprite = "table_three_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_two_n_rug"
+sprite = "table_two_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_two_s_rug"
+sprite = "table_two_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "chair_side_l_rug_ne"
+sprite = "chair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "carpet_ne"
+wall_shadow = true
