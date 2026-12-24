@@ -6,7 +6,7 @@ use code2quest::combat::{Aim, Battle, Command, Outcome, Side, Unit};
 use code2quest::content::script::{Action, Cond, parse_action, parse_cond};
 use code2quest::content::{Content, SkillKind, Slot, Target};
 use code2quest::field::{Field, Step};
-use code2quest::game::{Character, DayPhase, Dir, GameState, GameTime};
+use code2quest::game::{Character, Dir, GameState, GameTime};
 use code2quest::render::Art;
 use code2quest::rng::Rng;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -40,6 +40,20 @@ fn all_actions(c: &Content) -> Vec<String> {
     }
     out
 }
+
+/// Flags that conditions read but nothing sets yet, each with the reason: content that is
+/// parked until the story it belongs to is in the game. When something sets one, it comes off.
+const PARKED_CONTENT: &[(&str, &str)] = &[
+    (
+        "thornwick_done",
+        "the end of Thornwick's chapter: until then the Warren's entrance stays caved in and \
+         no merchant pitches a tent",
+    ),
+    (
+        "archive_reopened",
+        "nothing reopens the Sunken Archive yet: its entrance stays flooded",
+    ),
+];
 
 /// Every condition string in the content.
 fn all_conditions(c: &Content) -> Vec<String> {
@@ -87,6 +101,11 @@ fn all_conditions(c: &Content) -> Vec<String> {
     if let Some(n) = &c.nomads {
         out.extend(n.when.iter().cloned());
     }
+    c.items
+        .values()
+        .flat_map(|i| &i.description_when)
+        .chain(c.companions.values().flat_map(|p| &p.description_when))
+        .for_each(|d| out.extend(d.when.iter().cloned()));
     out
 }
 
@@ -1154,9 +1173,27 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     for text in all_conditions(&c) {
         flags_in(&parse_cond(&text).unwrap(), &mut read);
     }
-    for f in read {
-        if !settable.contains(&f) && !f.starts_with("secret:") && !f.starts_with("trigger:") {
+    for f in &read {
+        let parked = PARKED_CONTENT.iter().any(|(p, _)| p == f);
+        if !settable.contains(f)
+            && !parked
+            && !f.starts_with("secret:")
+            && !f.starts_with("trigger:")
+        {
             problems.push(format!("flag {f} is checked but never set"));
+        }
+    }
+    // A parked flag comes off the list as soon as something sets it, or nothing reads it.
+    for (f, why) in PARKED_CONTENT {
+        if settable.contains(*f) {
+            problems.push(format!(
+                "flag {f} is set now: take it off PARKED_CONTENT ({why})"
+            ));
+        }
+        if !read.iter().any(|r| r == f) {
+            problems.push(format!(
+                "flag {f} is read by nothing: take it off PARKED_CONTENT"
+            ));
         }
     }
     for p in c.companions.keys() {
@@ -1319,6 +1356,28 @@ fn battle(
     battle_or_flee(c, runes, party, enemies, inv, seed, false)
 }
 
+/// What the party carries in these battles, for the creatures that steal it. A new game starts
+/// with nothing, and an empty purse is never touched: the thieves would not be tried at all.
+const PURSE: u32 = 40;
+
+/// `choose`, by someone who can't use what a boss took from them.
+fn choose_left(b: &Battle, i: usize, c: &Content, inv: &BTreeMap<String, u32>) -> Command {
+    use code2quest::combat::Cmd;
+    let mut seen = b.clone();
+    if !b.allowed(i, Cmd::Skills) {
+        seen.units[i].skills.clear();
+    }
+    if !b.allowed(i, Cmd::Fight) {
+        seen.units[i].attack = 0; // any spell beats a blow it can't give
+    }
+    let none = BTreeMap::new();
+    let bag = if b.allowed(i, Cmd::Items) { inv } else { &none };
+    match choose(&seen, i, c, bag) {
+        Command::Attack(_) if !b.allowed(i, Cmd::Fight) => Command::Defend,
+        cmd => cmd,
+    }
+}
+
 /// Like `battle`, and with `flee` the party tries to run once things look bad: someone is
 /// down, or the party has less than a third of its HP left.
 fn battle_or_flee(
@@ -1337,11 +1396,13 @@ fn battle_or_flee(
         .collect();
     let defs: Vec<&code2quest::content::EnemyDef> = enemies.iter().map(|e| c.enemy(e)).collect();
     let mut b = Battle::new(units, &defs, Rng::derive(seed, "battle"));
+    b.purse = PURSE;
     for _ in 0..80 {
+        b.steal_commands();
         let mut cmds: Vec<(usize, Command)> = b
             .living(Side::Party)
             .into_iter()
-            .map(|i| (i, choose(&b, i, c, inv)))
+            .map(|i| (i, choose_left(&b, i, c, inv)))
             .collect();
         if flee && in_trouble(&b) {
             cmds[0].1 = Command::Escape;
@@ -1409,6 +1470,190 @@ fn a_new_hero_of_any_class_beats_a_bramblehog() {
         );
         println!("level 1 {} vs bramblehog: {:.0}%", class.id, rate * 100.0);
         assert!(rate >= 0.9, "{} wins only {:.0}%", class.id, rate * 100.0);
+    }
+}
+
+/// The runes a hero has on landing: the three Gran taught.
+const FIRST_RUNES: [&str; 3] = ["ignis", "aqua", "vita"];
+
+#[test]
+fn a_new_hero_of_any_class_beats_each_creature_of_the_fields() {
+    let c = content();
+    let inv: BTreeMap<String, u32> = c.start.items.iter().fold(BTreeMap::new(), |mut m, i| {
+        *m.entry(i.clone()).or_insert(0) += 1;
+        m
+    });
+    for foe in ["squawklepto", "boingoar", "strawjack"] {
+        for class in &c.classes {
+            let rate = win_rate(
+                &c,
+                &FIRST_RUNES,
+                |s| vec![make(&c, "hero", &class.id, None, 1, &[], s)],
+                &[foe],
+                &inv,
+                100,
+            );
+            println!("level 1 {} vs {foe}: {:.0}%", class.id, rate * 100.0);
+            assert!(
+                rate >= 0.9,
+                "{} wins only {:.0}% against {foe}",
+                class.id,
+                rate * 100.0
+            );
+        }
+    }
+}
+
+#[test]
+fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_bird() {
+    let c = content();
+    let table = |zone: &str| {
+        let z = c.map("vale").def.zones.iter().find(|z| z.id == zone);
+        &c.encounters[z.unwrap().encounters.as_ref().unwrap()]
+    };
+    let foes = |zone: &str| -> BTreeSet<&str> {
+        let groups = table(zone).groups.iter();
+        groups
+            .flat_map(|g| g.enemies.iter().map(String::as_str))
+            .collect()
+    };
+    assert_eq!(
+        foes("fields"),
+        BTreeSet::from(["squawklepto", "boingoar", "strawjack"])
+    );
+    // Strawjack goes home at dusk; the other two are out at any hour, one group each.
+    let at_night: Vec<&str> = table("fields")
+        .groups
+        .iter()
+        .filter(|g| g.enemies.iter().all(|e| c.enemy(e).out(true)))
+        .flat_map(|g| g.enemies.iter().map(String::as_str))
+        .collect();
+    assert_eq!(at_night, ["boingoar", "squawklepto"]);
+    assert_eq!(foes("shore"), BTreeSet::from(["squawklepto"]));
+    assert!(table("shore").steps >= 4 * table("fields").steps, "rare");
+}
+
+#[test]
+fn the_grottos_creatures_are_fair_for_two_at_level_four() {
+    // The hero and one companion, a thief with the class's own numbers.
+    let c = content();
+    let kit = BTreeMap::from([("herb".to_string(), 5)]);
+    let knife = ["copper_dagger", "leather_jerkin"];
+    for (foes, _) in zone_groups(&c, "grotto") {
+        for class in &c.classes {
+            let party = |s: u64| {
+                vec![
+                    make(&c, "hero", &class.id, None, 4, &[], s),
+                    make(&c, "friend", "thief", None, 4, &knife, s),
+                ]
+            };
+            let rate = win_rate(&c, &FIRST_RUNES, party, &foes, &kit, 100);
+            println!("level 4 {} vs {foes:?}: {:.0}%", class.id, rate * 100.0);
+            assert!(
+                rate >= 0.9,
+                "{} wins only {:.0}% against {foes:?}",
+                class.id,
+                rate * 100.0
+            );
+        }
+    }
+}
+
+/// The blue bird of the fields does take coins: the tests of its balance would pass just as
+/// well if it never did.
+#[test]
+fn the_blue_bird_snatches_coins() {
+    let c = content();
+    let class = &c.classes[0].id;
+    let robbed = (0..100)
+        .filter(|&s| {
+            let party = [make(&c, "hero", class, None, 1, &[], s)];
+            let mut inv = BTreeMap::new();
+            let b = battle(&c, &FIRST_RUNES, &party, &["squawklepto"], &mut inv, s);
+            b.units.iter().any(|u| u.pocket > 0) || b.purse < PURSE
+        })
+        .count();
+    println!("robbed in {robbed} battles of 100");
+    assert!(robbed > 0, "it never steals");
+}
+
+#[test]
+fn howlgrima_can_be_beaten_alone_at_level_three_with_herbs() {
+    let c = content();
+    let inv = BTreeMap::from([("herb".to_string(), 5)]);
+    let mut sum = 0.0;
+    for class in &c.classes {
+        let rate = win_rate(
+            &c,
+            &FIRST_RUNES,
+            |s| vec![make(&c, "hero", &class.id, None, 3, &[], s)],
+            &["howlgrima", "wolfetti", "wolfetti"],
+            &inv,
+            100,
+        );
+        println!("level 3 {} vs Howlgrima: {:.0}%", class.id, rate * 100.0);
+        assert!(rate >= 0.5, "{} wins only {:.0}%", class.id, rate * 100.0);
+        sum += rate;
+    }
+    let mean = sum / c.classes.len() as f64;
+    assert!(mean <= 0.95, "too easy: {:.0}% on average", mean * 100.0);
+}
+
+#[test]
+fn the_keeper_is_beatable_by_two_and_hard_without_items() {
+    // The hero and one companion, a thief with the class's own numbers.
+    let c = content();
+    let kit = BTreeMap::from([("tonic".to_string(), 2), ("herb".to_string(), 5)]);
+    let (mut with, mut without) = (0.0, 0.0);
+    for class in &c.classes {
+        let rate = |inv: &BTreeMap<String, u32>| {
+            let party = |s: u64| {
+                let knife = ["copper_dagger", "leather_jerkin"];
+                vec![
+                    make(&c, "hero", &class.id, None, 5, &[], s),
+                    make(&c, "friend", "thief", None, 5, &knife, s),
+                ]
+            };
+            win_rate(&c, &FIRST_RUNES, party, &["keeper"], inv, 100)
+        };
+        let (a, b) = (rate(&kit), rate(&BTreeMap::new()));
+        println!(
+            "level 5 {} and a thief vs the Keeper: {:.0}%, without items {:.0}%",
+            class.id,
+            a * 100.0,
+            b * 100.0
+        );
+        assert!(a >= 0.5, "{} wins only {:.0}%", class.id, a * 100.0);
+        with += a;
+        without += b;
+    }
+    let n = c.classes.len() as f64;
+    let (with, without) = (with / n, without / n);
+    assert!(with <= 0.95, "too easy: {:.0}% on average", with * 100.0);
+    assert!(
+        without <= 0.5,
+        "too easy without items: {:.0}% on average",
+        without * 100.0
+    );
+}
+
+#[test]
+fn the_keeper_changes_form_and_never_seals_the_runes() {
+    let c = content();
+    let k = c.enemy("keeper");
+    assert!(k.boss);
+    assert!(k.steals_commands, "it takes a command every round");
+    assert_eq!(k.phases.len(), 1);
+    let p = &k.phases[0];
+    assert_eq!((p.below, p.actions_per_round), (0.4, 2));
+    assert!(p.attack.unwrap() < k.attack, "twice a round, but weaker");
+    for a in k.actions.iter().chain(&p.actions) {
+        let sealing = c
+            .skills
+            .get(&a.skill)
+            .and_then(|s| s.status.as_ref())
+            .is_some_and(|s| s.status == code2quest::content::Status::Silence);
+        assert!(!sealing, "{} would leave nothing to do", a.skill);
     }
 }
 
@@ -1743,13 +1988,165 @@ fn quests_with_several_endings_close_once() {
 }
 
 #[test]
-fn the_story_starts_at_dawn_on_the_first_day_of_bloom() {
+fn the_story_starts_at_eight_on_the_first_day_of_bloom() {
     // The barley is up and the harvest is ahead (Oswin, Dunstan, Tamsin's song), so the
-    // calendar opens in Bloom, not Thaw.
+    // calendar opens in Bloom, not Thaw. The anniversary starts at eight in the morning.
     let t = GameTime(content().start.minute as u64);
     assert_eq!(t.season(), "Bloom");
     assert_eq!((t.day() - 1) % 28 + 1, 1, "first day of the season");
-    assert_eq!(t.phase(), DayPhase::Dawn);
+    assert_eq!((t.hour(), t.minute()), (8, 0), "eight in the morning");
+}
+
+/// A new game has no coins until the hero meets money in Thornwick: none to start with, none
+/// in the chests of the island, its lighthouse, the boathouse or the beach of the landing, and
+/// nobody on the island hands any over.
+#[test]
+fn there_are_no_coins_until_the_mainland() {
+    let c = content();
+    assert_eq!(c.start.gold, 0, "a new game starts with no coins");
+    for map in [
+        "saltmere",
+        "lighthouse",
+        "lighthouse_upstairs",
+        "lighthouse_parents",
+        "lighthouse_gran",
+        "lighthouse_attic",
+        "boathouse",
+        "coast",
+    ] {
+        for chest in &c.map(map).def.chests {
+            assert_eq!(chest.gold, 0, "{map}: {} has coins", chest.id);
+        }
+    }
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    for file in [
+        "scenes/prologue.toml",
+        "scenes/island.toml",
+        "npcs/saltmere.toml",
+    ] {
+        let text = std::fs::read_to_string(data.join(file)).unwrap();
+        assert!(!text.contains("\"gold:"), "{file} hands over coins");
+    }
+}
+
+/// Before the hero comes down to the kitchen the morning after (`saw_family`), nothing on the
+/// island shows or says that the family is dead. The picture of that morning belongs to the
+/// discovery alone, the three lie on the floor only from then on, and what they "say" lying
+/// there is never reached while they are up and about.
+#[test]
+fn nothing_tells_of_the_family_before_the_kitchen() {
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
+    let files = |dir: &str| -> Vec<toml::Table> {
+        let mut out = Vec::new();
+        for e in std::fs::read_dir(data.join(dir)).unwrap() {
+            let p = e.unwrap().path();
+            if p.extension().is_some_and(|x| x == "toml") {
+                out.push(toml::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap());
+            }
+        }
+        out
+    };
+    let list = |t: &toml::Table, key: &str| -> Vec<toml::Table> {
+        t.get(key)
+            .and_then(|v| v.as_array())
+            .map(|a| a.iter().filter_map(|v| v.as_table().cloned()).collect())
+            .unwrap_or_default()
+    };
+    let when = |t: &toml::Table| -> Vec<String> {
+        t.get("when")
+            .and_then(|v| v.as_array())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let has = |w: &[String], c: &str| w.iter().any(|x| x == c);
+
+    // The morning's picture: only in the discovery.
+    let mut pictured = BTreeSet::new();
+    for (dir, key) in [("scenes", "scene"), ("npcs", "npc")] {
+        for f in files(dir) {
+            for item in list(&f, key) {
+                let id = item["id"].as_str().unwrap().to_string();
+                let nodes = item.get("nodes").and_then(|n| n.as_table());
+                for node in nodes.into_iter().flat_map(|t| t.values()) {
+                    if node.get("frame").and_then(|v| v.as_str()) == Some("st9_morning") {
+                        pictured.insert(id.clone());
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(pictured, BTreeSet::from(["discovery".to_string()]));
+    // The discovery itself plays only the morning after, and only once the hero is downstairs.
+    let mut discovery = 0;
+    for f in files("maps") {
+        for t in list(&f, "triggers") {
+            if t.get("scene").and_then(|v| v.as_str()) == Some("discovery") {
+                let w = when(&t);
+                assert!(
+                    has(&w, "flag:massacre") && has(&w, "!flag:saw_family"),
+                    "{w:?}"
+                );
+                discovery += 1;
+            }
+        }
+    }
+    assert_eq!(discovery, 1, "one way into the discovery");
+
+    // The three on the maps: up and about until bedtime, lying on the floor only once seen.
+    let family = ["gran", "mother", "father"];
+    let mut lying = BTreeSet::new();
+    for f in files("maps") {
+        for n in list(&f, "npcs") {
+            let npc = n.get("npc").and_then(|v| v.as_str()).unwrap_or("");
+            if !family.contains(&npc) {
+                continue;
+            }
+            let w = when(&n);
+            if n.get("pose").and_then(|v| v.as_str()) == Some("fallen") {
+                assert!(has(&w, "flag:saw_family"), "{npc} lies there unseen: {w:?}");
+                lying.insert(npc.to_string());
+            } else {
+                assert!(
+                    has(&w, "!flag:bedtime") || has(&w, "!flag:massacre"),
+                    "{npc} up and about the morning after: {w:?}"
+                );
+            }
+        }
+    }
+    assert_eq!(lying.len(), 3, "{lying:?}");
+
+    // What they "say" lying there is never what they say while up: every way to those nodes
+    // needs the morning after, which the standing three never see.
+    let morning = ["flag:massacre", "flag:farewell"];
+    for f in files("npcs") {
+        for npc in list(&f, "npc") {
+            let id = npc["id"].as_str().unwrap();
+            if !family.contains(&id) {
+                continue;
+            }
+            let own = format!("flag:{id}_fallen");
+            for entry in npc
+                .get("talk")
+                .and_then(|v| v.as_array())
+                .into_iter()
+                .flatten()
+            {
+                let e = entry.as_table().unwrap();
+                let node = e["node"].as_str().unwrap();
+                if ["fallen", "fallen_again", "covered"].contains(&node) {
+                    let w = when(e);
+                    assert!(
+                        w.iter().any(|c| morning.contains(&c.as_str()) || *c == own),
+                        "{id}.{node}: {w:?}"
+                    );
+                }
+            }
+        }
+    }
 }
 
 /// A sensible party for a zone of the open Vale: who has joined by then, at that level, with

@@ -46,11 +46,14 @@ at = [7, 3]
 to = "lighthouse_parents"
 pos = [5, 3]
 
-# Through Grandpa's door, once it is broken open, and up the stairs behind it.
+# Through Grandpa's door, once it is broken open, and up the stairs behind it: only once the
+# hero has been down and seen the family.
 [[warps]]
 at = [5, 2]
 to = "lighthouse_attic"
 pos = [5, 3]
+when = ["flag:saw_family"]
+blocked = "I have to find the others first."
 
 # Bedtime: Gran is asleep.
 [[patches]]
@@ -69,21 +72,37 @@ at = [5, 2]
 tile = "door_gramps_broken"
 when = ["flag:massacre"]
 
-# The morning after: Gran against the wall, by her armchair.
-[[npcs]]
-npc = "gran"
-at = [6, 5]
-when = ["flag:massacre"]
-
 [[signs]]
 at = [5, 2]
-text = ["Grandpa's door, split down the middle."]
 scene = "grandpa_door"
-when = ["!flag:massacre"]
 
-# In front of the broken door, the morning after: what the hero sees from the doorway. Once.
+[[signs]]
+at = [4, 2]
+scene = "gran_bed"
+
+[[signs]]
+at = [4, 3]
+scene = "gran_bed"
+
+[[signs]]
+at = [3, 2]
+scene = "gran_chest"
+
+# In front of the broken door, once the hero has seen the family: 5,3 and 6,2 are the two cells
+# the door is entered from. Before "door_seen", since the first trigger that holds wins; if the
+# door was not seen yet, the scene starts with those words.
 [[triggers]]
 id = "grandpa_room"
-at = [[5, 3]]
-when = ["flag:massacre"]
+at = [[5, 3], [6, 2]]
+when = ["flag:massacre", "flag:saw_family", "!flag:grandpa_clothes"]
 scene = "grandpa_room"
+
+# Into Gran's room the morning after, before or after the kitchen. From the stairs (6,3) the
+# only ways on are these three cells.
+[[triggers]]
+id = "door_seen"
+at = [[6, 2], [6, 4], [5, 3]]
+when = ["flag:massacre", "!flag:door_seen"]
+scene = "door_seen"
+repeat = true
+save_before = true

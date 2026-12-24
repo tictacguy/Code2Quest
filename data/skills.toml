@@ -396,6 +396,18 @@ verb = "{user} slams its tablets into the floor! The whole hall shakes!"
 fx = "fx_earth"
 
 [[skill]]
+id = "grotto_quake"
+name = "Grotto Quake"
+kind = "physical"
+target = "all_enemies"
+element = "earth"
+power = 0.8
+accuracy = 0.9
+description = "Every stone comes down at once."
+verb = "{user} slams its stones into the ground! The whole grotto shakes!"
+fx = "fx_earth"
+
+[[skill]]
 id = "tablet_slam"
 name = "Tablet Slam"
 kind = "physical"
@@ -632,3 +644,33 @@ power = 14
 description = "Every written word in the hall lights up and strikes."
 verb = "The words on every tablet blaze up around {user}!"
 fx = "fx_light"
+
+# --- The first creatures of the mainland
+
+[[skill]]
+id = "boing"
+name = "Boing"
+kind = "physical"
+target = "enemy"
+power = 1.3
+accuracy = 0.85
+description = "A bounce that ends on somebody."
+verb = "{user} bounces at {target}!"
+
+[[skill]]
+id = "salt_throw"
+name = "Salt Throw"
+kind = "inflict"
+target = "enemy"
+status = { status = "blind", chance = 0.35, turns = 2 }
+description = "A handful of itself, in the eyes."
+verb = "{user} throws salt in {target}'s eyes!"
+
+[[skill]]
+id = "coin_snatch"
+name = "Coin Snatch"
+kind = "steal_gold"
+target = "enemy"
+mp = 0
+description = "Takes a few coins and keeps them close."
+verb = "{user} goes for {target}'s purse!"

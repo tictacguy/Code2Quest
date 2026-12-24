@@ -1,0 +1,194 @@
+# The first creatures of the mainland, met by a hero who fights alone: two in Thornwick's
+# fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
+# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the
+# others' own sprites are still to come: until then each borrows another creature's, with other
+# colours where it is a common one.
+
+# --- Thornwick's fields and the shore -------------------------------------------------------------
+
+[[enemy]]
+id = "squawklepto"
+name = "Gullrak"
+sprite = "copperbeak"
+level = 1
+hp = 13
+attack = 10
+defense = 3
+magic = 0
+spirit = 2
+speed = 9
+luck = 8
+xp = 6
+gold = 6
+weak = ["wind"]
+# It snatches coins while there are any, and flies off with them when it is alone and hurt.
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 3 }, { skill = "peck_flurry", weight = 1 }, { skill = "coin_snatch", weight = 3 }, { skill = "flee", weight = 2 }]
+drops = [{ item = "herb", chance = 0.1 }]
+species = "Bird"
+habitat = "Thornwick's fields and the shore"
+description = "A blue bird with a taste for coins. It steals them, if you have any."
+
+[[enemy]]
+id = "boingoar"
+name = "Boingoar"
+sprite = "bramblehog"
+level = 1
+hp = 16
+attack = 10
+defense = 4
+magic = 0
+spirit = 2
+speed = 5
+luck = 3
+xp = 5
+gold = 5
+weak = ["fire"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "boing", weight = 1 }]
+drops = [{ item = "herb", chance = 0.15 }]
+species = "Beast"
+habitat = "Thornwick's fields"
+description = "A boar wrapped in brambles. It attacks by bouncing, thorns first."
+
+# --- The grotto -----------------------------------------------------------------------------------
+
+[[enemy]]
+id = "nessalt"
+name = "Nessalt"
+sprite = "inkling"
+recolor = [["b", "4"], ["B", "5"], ["P", "3"], ["L", "W"], ["Y", "5"], ["r", "3"]]
+level = 4
+hp = 30
+attack = 15
+defense = 6
+magic = 6
+spirit = 6
+speed = 7
+luck = 5
+xp = 15
+gold = 9
+weak = ["water"]
+behavior = "opportunistic"
+actions = [{ skill = "attack", weight = 3 }, { skill = "salt_throw", weight = 1 }]
+drops = [{ item = "clear_drops", chance = 0.15 }]
+species = "Spirit"
+habitat = "The grotto"
+description = "A little heap of salt in the shape of a person, with no face."
+
+[[enemy]]
+id = "shellvoid"
+name = "Shellvoid"
+sprite = "mossback"
+recolor = [["g", "z"], ["G", "e"], ["h", "E"], ["H", "f"], ["L", "W"]]
+level = 5
+hp = 32
+attack = 16
+defense = 14
+magic = 0
+spirit = 4
+speed = 3
+luck = 3
+xp = 18
+gold = 11
+weak = ["earth"]
+resist = ["water"]
+behavior = "defensive"
+actions = [{ skill = "attack", weight = 3 }, { skill = "moss_slam", weight = 1 }, { skill = "defend", weight = 1 }]
+drops = [{ item = "herb", chance = 0.2 }]
+species = "Construct"
+habitat = "The grotto"
+description = "A shell that walks on its own. Inside, it is empty."
+
+# --- Howlgrima and her two pups, by the old mill --------------------------------------------------
+
+[[enemy]]
+id = "howlgrima"
+name = "Howlgrima"
+sprite = "greymane"
+level = 4
+hp = 70
+attack = 9
+defense = 5
+magic = 0
+spirit = 5
+speed = 9
+luck = 5
+xp = 45
+gold = 30
+weak = ["fire"]
+status_immune = ["sleep", "stun"]
+behavior = "aggressive"
+boss = true
+actions = [{ skill = "attack", weight = 3 }, { skill = "thorn_bite", weight = 1 }, { skill = "pack_howl", weight = 1 }]
+drops = [{ item = "tonic", chance = 1.0 }]
+species = "Beast"
+habitat = "The old mill, north of Thornwick"
+description = "An enormous she-wolf who weeps as she howls, with two pups."
+
+# Left alone she guards less and acts twice a round.
+[[enemy.phase]]
+alone = true
+attack = 9
+defense = 3
+actions_per_round = 2
+
+[[enemy]]
+id = "wolfetti"
+name = "Wolfetti"
+sprite = "thornwolf"
+level = 1
+hp = 7
+attack = 5
+defense = 3
+magic = 0
+spirit = 2
+speed = 8
+luck = 4
+xp = 6
+gold = 3
+weak = ["fire"]
+behavior = "aggressive"
+actions = [{ skill = "attack", weight = 1 }]
+species = "Beast"
+habitat = "The old mill, north of Thornwick"
+description = "One of Howlgrima's pups."
+
+# --- The Keeper -----------------------------------------------------------------------------------
+# Drawn like Orrimund, the archive_warden, and nothing else of it: its numbers are for a hero and
+# one companion at level 5. No seal_of_silence: it already takes a command at the start
+# of every round, and the two together would leave nothing to do.
+
+[[enemy]]
+id = "keeper"
+name = "Keeper"
+sprite = "archive_warden"
+level = 6
+hp = 130
+attack = 17
+defense = 11
+magic = 8
+spirit = 9
+speed = 7
+luck = 5
+xp = 110
+gold = 80
+weak = ["water"]
+status_immune = ["poison", "sleep", "blind", "silence"]
+behavior = "tactical"
+boss = true
+actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
+drops = [{ item = "tonic", chance = 1.0 }]
+species = "Construct"
+habitat = "The grotto"
+diet = "Memories"
+description = "A colossus of stones with a single eye. He cares a great deal about good manners."
+steals_commands = true
+
+[[enemy.phase]]
+below = 0.4
+sprite = "archive_warden_p2"
+say = "The Keeper's stones come loose and circle around him."
+attack = 13
+actions = [{ skill = "attack", weight = 3 }, { skill = "tablet_slam", weight = 1 }, { skill = "grotto_quake", weight = 1 }]
+actions_per_round = 2

@@ -216,6 +216,12 @@ description = "Tutte le tavolette si abbattono insieme."
 verb = "{user} schianta le tavolette sul pavimento! Tutta la sala trema!"
 
 [[skill]]
+id = "grotto_quake"
+name = "Scossa della grotta"
+description = "Tutte le pietre si abbattono insieme."
+verb = "{user} schianta le sue pietre a terra! Tutta la grotta trema!"
+
+[[skill]]
 id = "tablet_slam"
 name = "Colpo di tavoletta"
 description = "Un pugno di pietra grande come una porta."
@@ -352,3 +358,21 @@ id = "codex_storm"
 name = "Tempesta del codice"
 description = "Ogni parola scritta nella sala si accende e colpisce."
 verb = "Le parole su ogni tavola divampano attorno a {user}!"
+
+[[skill]]
+id = "boing"
+name = "Boing"
+description = "Un rimbalzo che finisce addosso a qualcuno."
+verb = "{user} rimbalza contro {target}!"
+
+[[skill]]
+id = "salt_throw"
+name = "Lancio di sale"
+description = "Una manciata di sé, negli occhi."
+verb = "{user} lancia sale negli occhi di {target}!"
+
+[[skill]]
+id = "coin_snatch"
+name = "Furto di monete"
+description = "Prende qualche moneta e se la tiene stretta."
+verb = "{user} punta alla borsa di {target}!"
