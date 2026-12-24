@@ -558,15 +558,17 @@ say = [["Ahead of him, to the east, the sun has just come up out of the sea."]]
 # away, until the chapter on the mainland keeps it still in its turn.
 do = ["set:left_saltmere", "set:woke_in_vale", "clear:clock_still", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
 
-# The boat comes ashore on the Coast, by the wreck in the cove.
+# The boat comes ashore on the Coast, by the wreck in the cove. Both nodes are read on the frame
+# of the landing; the map comes back once they are done.
 [[scene]]
 id = "arrival"
 start = "a"
 
 [scene.nodes.a]
 frame = "st12_arrival"
-say = [["Days later the boat grinds onto land. {hero} climbs out on legs that have forgotten ground."]]
+say = [["Some days later, the boat runs aground on a beach. {hero} climbs out, and his legs have forgotten how to stand still."]]
 go = "b"
 
 [scene.nodes.b]
+frame = "st12_arrival"
 say = [["To the north-east, past the dunes and the meadow, smoke rises from the chimneys of a village."]]

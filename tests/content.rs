@@ -41,6 +41,19 @@ fn all_actions(c: &Content) -> Vec<String> {
     out
 }
 
+/// Flags that conditions read but nothing sets yet, each with the reason: content that is
+/// parked until the story it belongs to is in the game. When something sets one, it comes off.
+const PARKED_CONTENT: &[(&str, &str)] = &[
+    (
+        "thornwick_done",
+        "the end of Thornwick's chapter: until then the Warren's entrance stays caved in",
+    ),
+    (
+        "archive_reopened",
+        "nothing reopens the Sunken Archive yet: its entrance stays flooded",
+    ),
+];
+
 /// Every condition string in the content.
 fn all_conditions(c: &Content) -> Vec<String> {
     let mut out = Vec::new();
@@ -1142,9 +1155,20 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
     for text in all_conditions(&c) {
         flags_in(&parse_cond(&text).unwrap(), &mut read);
     }
-    for f in read {
-        if !settable.contains(&f) && !f.starts_with("secret:") && !f.starts_with("trigger:") {
+    for f in &read {
+        let parked = PARKED_CONTENT.iter().any(|(p, _)| p == f);
+        if !settable.contains(f) && !parked && !f.starts_with("secret:") && !f.starts_with("trigger:")
+        {
             problems.push(format!("flag {f} is checked but never set"));
+        }
+    }
+    // A parked flag comes off the list as soon as something sets it, or nothing reads it.
+    for (f, why) in PARKED_CONTENT {
+        if settable.contains(*f) {
+            problems.push(format!("flag {f} is set now: take it off PARKED_CONTENT ({why})"));
+        }
+        if !read.iter().any(|r| r == f) {
+            problems.push(format!("flag {f} is read by nothing: take it off PARKED_CONTENT"));
         }
     }
     for p in c.companions.keys() {

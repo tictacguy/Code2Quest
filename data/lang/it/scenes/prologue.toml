@@ -314,7 +314,7 @@ say = [["Davanti a lui, a est, il sole è appena spuntato dal mare."]]
 id = "arrival"
 
 [scene.nodes.a]
-say = [["Giorni dopo la barca si arena sulla terra. {hero} scende su gambe che hanno dimenticato il suolo."]]
+say = [["Qualche giorno dopo, la barca si arena su una spiaggia. {hero} scende, e le gambe non si ricordano più come si sta fermi."]]
 
 [scene.nodes.b]
 say = [["A nord-est, oltre le dune e il prato, sale il fumo dai comignoli di un villaggio."]]
