@@ -8,11 +8,41 @@ use code2quest::content::{Autotile, Content, Layer, WALL_PIECES};
 use code2quest::field::Field;
 use code2quest::game::{Character, GameState};
 use code2quest::render::{Art, Canvas, DrawOpts, Rgb};
+use code2quest::ui::INK;
 
 const BG: Rgb = Rgb(0x80, 0xa0, 0x60);
 const FRONT: [&str; 3] = ["l", "c", "r"];
 /// How the drawings below write each of `WALL_PIECES`, in the same order.
 const SIGNS: &str = "[]AB-<>LJY|^!TWE";
+
+/// The pieces of the thin wall that are as wide as a real divider, columns 4 to 11 of the cell.
+const THIN: [&str; 5] = ["v", "v_top", "v_end", "tee_l", "tee_r"];
+
+/// A wall with every piece, all in one colour: the `THIN` ones with ground on both sides.
+fn thin_wall() -> String {
+    let mut s = "\nsprite test_thin\nsize 16 16\n".to_string();
+    for frame in FRONT.iter().chain(&WALL_PIECES) {
+        let row = if THIN.contains(frame) {
+            "....wwwwwwww....\n"
+        } else {
+            "wwwwwwwwwwwwwwww\n"
+        };
+        s += &format!("frame {frame}\n{}", row.repeat(16));
+    }
+    s
+}
+
+/// A floor in one colour.
+fn floor(id: &str, key: &str) -> (String, String) {
+    let row = key.repeat(16) + "\n";
+    (
+        format!("\nsprite {id}\nsize 16 16\nframe base\n{}", row.repeat(16)),
+        format!(
+            "\n[[tile]]\nid = \"{id}\"\nsprite = \"{id}\"\nwalk = true\nglyph = \".\"\n\
+             color = \"oak\"\nlayer = \"ground\"\n"
+        ),
+    )
+}
 
 /// A wall whose frames say which they are: a pixel in ink at the far corner, and their number
 /// in the first ones of the top row.
@@ -45,12 +75,17 @@ fn load(kind: &str, pieces: &[&str], grid: &[&str]) -> Result<(Art, Content), Ve
         + &"................\n".repeat(8)
         + "........r.......\n"
         + &"................\n".repeat(7);
-    let sprites = wall_sprite("test_wall", pieces) + &hung;
-    let tiles = wall_tile("test_wall", "wall") + &wall_tile("test_hung", "overlay");
+    let (boards, slabs) = (floor("test_boards", "n"), floor("test_slabs", "l"));
+    let sprites = wall_sprite("test_wall", pieces) + &hung + &thin_wall() + &boards.0 + &slabs.0;
+    let tiles = wall_tile("test_wall", "wall")
+        + &wall_tile("test_hung", "overlay")
+        + &wall_tile("test_thin", "wall")
+        + &boards.1
+        + &slabs.1;
     let room = format!(
         "id = \"yard\"\nname = \"Yard\"\nkind = \"{kind}\"\nregion = \"Test\"\n\
-         grid = '''\n{}\n'''\n\n[legend]\n\".\" = \"floor_wood\"\n\"#\" = \"test_wall\"\n\
-         \"o\" = \"test_hung\"\n",
+         grid = '''\n{}\n'''\n\n[legend]\n\".\" = \"test_boards\"\n\",\" = \"test_slabs\"\n\"#\" = \"test_wall\"\n\
+         \"o\" = \"test_hung\"\n\"!\" = \"test_thin\"\n",
         grid.join("\n")
     );
     let files = Assets::embedded()
@@ -262,6 +297,66 @@ fn the_shadows_of_walls_do_not_depend_on_the_pieces() {
     let with = floor(&WALL_PIECES);
     assert_eq!(with, floor(&[]));
     assert!(with.iter().any(|p| *p != BG), "the walls cast shadows");
+}
+
+#[test]
+fn a_divider_casts_its_shadow_from_its_own_edges() {
+    let grid = [
+        "!!!!!!!", "!.....!", "!..!..!", "!..!..!", "!.....!", "!!!!!!!",
+    ];
+    let (art, content) = load("interior", &WALL_PIECES, &grid).expect("content loads");
+    let (_, c) = painted(&art, &content, "yard");
+    let dark = BG.lerp(INK, 0.35);
+    // The divider stands on cells (3, 2) and (3, 3), its wall from x 52 to 59; the cells round
+    // it, away from the shadows of the room's own walls.
+    let mut shaded = 0;
+    for (y, x) in (32..80).flat_map(|y| (32..96).map(move |x| (y, x))) {
+        if y < 64 && (52..60).contains(&x) {
+            continue;
+        }
+        let beside = y < 64 && x >= 60 && x < 64 - (y as usize % 16) / 8;
+        let below = (64..67).contains(&y) && (52..60).contains(&x);
+        shaded += usize::from(beside || below);
+        let want = if beside || below { dark } else { BG };
+        assert_eq!(c.get(x, y), want, "pixel ({x}, {y})");
+    }
+    assert_eq!(shaded, 2 * (8 * 4 + 8 * 3) + 3 * 8);
+}
+
+#[test]
+fn each_side_of_a_divider_has_the_floor_of_its_room() {
+    // Boards on the left, slabs on the right; the divider starts beside a wall across.
+    let grid = [
+        "!!!!!!!!", "!.!!!!!!", "!.!,,,,!", "!.!,,,,!", "!.,,,,,!", "!!!!!!!!",
+    ];
+    let (art, content) = load("interior", &WALL_PIECES, &grid).expect("content loads");
+    let class = &content.classes[0];
+    let look = class.hero_sprite();
+    let hero = Character::new("hero", "Wren", class, look, class.base, &content);
+    let g = GameState::new(1, hero, &content);
+    let field = Field::enter("yard", &g, &content);
+    let mut painter = Painter::new(&art, &content, &field, 0);
+    let mut c = Canvas::new(8 * 16, 6 * 16, BG);
+    painter.prepare(0, 0, 7, 5);
+    painter.paint_ground(&mut c, 0, 0);
+    // The middle of a cell of each floor, and what they are in shadow.
+    let (boards, slabs) = (c.get(24, 40), c.get(72, 40));
+    assert_ne!(boards, slabs);
+    painter.paint_structures(&mut c, 0, 0, (0, 0, 7, 5));
+    // The first cell has a wall on its right: boards on both sides of it.
+    for (ty, right) in [(1, boards), (2, slabs), (3, slabs)] {
+        for (dy, dx) in (0..16).flat_map(|dy| (0..4).map(move |dx| (dy, dx))) {
+            let y = ty * 16 + dy;
+            // (The shadow of the room's own left wall ends in the cell before.)
+            assert_eq!(c.get(32 + dx, y), boards, "left of the wall ({dx}, {y})");
+            let want = if dx < 4 - dy / 8 {
+                right.lerp(INK, 0.35)
+            } else {
+                right
+            };
+            assert_eq!(c.get(44 + dx, y), want, "right of the wall ({dx}, {y})");
+        }
+    }
 }
 
 /// The inn, the keep and the lighthouse have walls of their own, set by hand: each wall and

@@ -1427,6 +1427,35 @@ impl<'a> Painter<'a> {
             .unwrap_or(front)
     }
 
+    /// The sprite and frame of the wall at a cell when it is drawn as a piece seen from above.
+    /// Such a piece may be narrower than its cell, with ground beside it.
+    fn wall_above(&self, tx: i32, ty: i32) -> Option<(&'a Sprite, &'a Frame)> {
+        let (Autotile::Wall, i) = self.structure(tx, ty)? else {
+            return None;
+        };
+        let sp = self.kind(i).sprite?;
+        Some((sp, sp.frame(self.wall_piece(tx, ty)?)?))
+    }
+
+    /// The ground beside a wall that divides two rooms: on each half of its cell that of the
+    /// room on that side, or of the other when there is a wall there.
+    fn ground_beside(&self, c: &mut Canvas, cam_x: i32, cam_y: i32, tx: i32, ty: i32) {
+        let own = self.ground(tx, ty);
+        let side = |x: i32| self.open(x, ty).then_some((x, ty));
+        let (w, e) = (side(tx - 1), side(tx + 1));
+        for (from, cell) in [(0, w.or(e)), (TILE / 2, e.or(w))] {
+            let Some(cell) = cell.filter(|&(x, y)| self.ground(x, y) != own) else {
+                continue;
+            };
+            for dy in 0..TILE {
+                for dx in from..from + TILE / 2 {
+                    let (wx, wy) = (tx * TILE + dx, ty * TILE + dy);
+                    c.set(wx - cam_x, wy - cam_y, self.ground_of(cell, wx, wy));
+                }
+            }
+        }
+    }
+
     /// The sprite of a tile at a place: its own, or one of its alternatives.
     fn sprite_name<'d>(&self, d: &'d TileDef, tx: i32, ty: i32) -> &'d str {
         if d.alt.is_empty() {
@@ -1481,18 +1510,40 @@ impl<'a> Painter<'a> {
                 mask[y as usize * c.width + x as usize] = true;
             }
         };
-        for ty in y0..=y1 {
-            for tx in x0..=x1 {
-                if self.layer(tx, ty) == Some(Layer::Structure) {
-                    continue;
-                }
+        for ty in y0 - 1..=y1 {
+            for tx in x0 - 1..=x1 {
                 let px = tx * TILE - cam_x;
                 let py = ty * TILE - cam_y;
+                if let Some((sp, f)) = self.wall_above(tx, ty) {
+                    self.ground_beside(c, cam_x, cam_y, tx, ty);
+                    // As wide as the wall drawn, from its own edges.
+                    let drawn = |x: i32, y: i32| sp.pixel(f, x as usize, y as usize).is_some();
+                    for dy in 0..TILE {
+                        if let Some(edge) = (0..TILE).rev().find(|&x| drawn(x, dy)) {
+                            for dx in 1..=4 - dy / 8 {
+                                shade(px + edge + dx, py + dy);
+                            }
+                        }
+                    }
+                    if self.open(tx, ty + 1) {
+                        for dx in 0..TILE {
+                            if let Some(edge) = (0..TILE).rev().find(|&y| drawn(dx, y)) {
+                                for dy in 1..=3 {
+                                    shade(px + dx, py + edge + dy);
+                                }
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if tx < x0 || ty < y0 || self.layer(tx, ty) == Some(Layer::Structure) {
+                    continue;
+                }
                 let left = matches!(
                     self.structure(tx - 1, ty),
                     Some((Autotile::Roof | Autotile::Wall | Autotile::Overlay, _))
-                );
-                let above = self.wallish(tx, ty - 1);
+                ) && self.wall_above(tx - 1, ty).is_none();
+                let above = self.wallish(tx, ty - 1) && self.wall_above(tx, ty - 1).is_none();
                 if !left && !above {
                     continue;
                 }
@@ -1509,7 +1560,9 @@ impl<'a> Painter<'a> {
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
             let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
-            if self.layer(cell.0, cell.1) != Some(Layer::Structure) {
+            if self.layer(cell.0, cell.1) != Some(Layer::Structure)
+                || self.wall_above(cell.0, cell.1).is_some()
+            {
                 let col = c.get(x as usize, y as usize).lerp(INK, 0.35);
                 c.set(x, y, col);
             }
