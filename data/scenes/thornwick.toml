@@ -823,6 +823,8 @@ speaker = ""
 say = [["Another new book. \"When we saw together, he whistles to keep time for me. He always leaves me the last piece of bread.\" The name is crossed out."]]
 
 # Walking past the table. The trigger repeats while !flag:keeper_down; from the second try only one line before the fight.
+# TODO: its map trigger takes save_before = true once the engine reads it, so that a save made
+# mid-scene keeps the game as it was before. After a defeat, keeper_met stays and "again" plays.
 [[scene]]
 id = "keeper"
 talk = [
@@ -982,6 +984,7 @@ speaker = "mira"
 say = [["Mira. What kind of fucking question is that? Come on, let's go and see Nilo."]]
 
 # Examining the table: its text, then the Keeper wakes (until he is beaten).
+# TODO: its sign takes save_before = true too, like the trigger of "keeper".
 [[scene]]
 id = "lair_table"
 talk = [
