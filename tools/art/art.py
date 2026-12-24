@@ -9,7 +9,7 @@
 
 Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
-emotes, hiding, homes, keep, grotto, lair, foes. Standard library only.
+emotes, hiding, homes, keep, grotto, lair, foes, ebb. Standard library only.
 """
 import os
 import sys
@@ -21,6 +21,7 @@ import bushes
 import buildings
 import canals
 import coast
+import ebb
 import bosses
 import common
 import emotes
@@ -59,7 +60,7 @@ GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': 
           'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
-          'homes': homes, 'grotto': grotto, 'lair': lair}
+          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb}
 
 
 def generated(groups):
