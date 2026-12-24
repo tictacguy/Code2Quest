@@ -60,7 +60,7 @@ A new beginning on a lighthouse island, a much larger Vale to cross, a town on a
   - The "world while away" setting now says what it does: while the game is closed, a day passes for every 8 hours away, up to the number you choose.
   - The board at the ferry and Elder Hal now say what the map shows: the river runs west to the sea, and across it the road goes east.
   - Cracks in the dungeon floors are drawn in the colours of the stone and no longer look like twigs or keys.
-- **Older saves keep working.** A party saved in the old Saltmere town starts on the new island.
+- **Older saves keep working.** A party saved in the old Saltmere town starts on the new island, and one saved in the old Thornwick or the old Reedholm wakes in its square, or, on Reedholm's old shore path, where the road comes into town.
 
 ## 0.1.2 (2026-12-19)
 
@@ -87,7 +87,7 @@ A bigger world to walk through, battles seen from behind the party, and a villag
 
 The game moves to the browser, gets a new look, and can be played online.
 
-- **Play online.** Open [tictacguy.github.io/Code2Quest](https://tictacguy.github.io/Code2Quest/) in a desktop browser and play with the keyboard, with nothing to install. Phones and tablets get a short note instead of a game they couldn't control.
+- **Play online.** Open [tictacguy.github.io/code2quest](https://tictacguy.github.io/code2quest/) in a desktop browser and play with the keyboard, with nothing to install. Phones and tablets get a short note instead of a game they couldn't control.
 - **Sharp pixel art.** Maps, people and monsters are drawn at full resolution at any size. You walk behind houses and trees, only the top row of a roof can be walked on, and interiors have a dark border around the room.
 - **A new title screen** that fills the window: a layered scene of the island and the lighthouse, with the menu on it.
 - **Saltmere in summer.** The harbour town has a new, warmer style.

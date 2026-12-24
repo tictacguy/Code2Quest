@@ -11,7 +11,7 @@ body:
     attributes:
       label: Where did you play?
       options:
-        - Online (tictacguy.github.io/Code2Quest)
+        - Online (tictacguy.github.io/code2quest)
         - On my computer (cargo run)
     validations:
       required: true
