@@ -209,8 +209,8 @@ pub fn banter(g: &GameState, content: &Content, a: &str, b: &str) -> Option<Prom
         .map(|c| c.text.as_str())
         .collect();
     let data = json!({
-        "first": {"name": ca.name, "about": ca.bio, "character": traits(&ca.personality), "likes": ca.likes},
-        "second": {"name": cb.name, "about": cb.bio, "character": traits(&cb.personality), "likes": cb.likes},
+        "first": {"name": ca.name, "about": g.text_now(&ca.bio, &ca.description_when, content), "character": traits(&ca.personality), "likes": ca.likes},
+        "second": {"name": cb.name, "about": g.text_now(&cb.bio, &cb.description_when, content), "character": traits(&cb.personality), "likes": cb.likes},
         "place": "the inn, after a long day",
         "recent_events": recent,
     });
