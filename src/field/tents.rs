@@ -57,6 +57,10 @@ impl Field {
         let Some(n) = content.nomads.as_ref().filter(|n| n.map == self.map_id) else {
             return Vec::new();
         };
+        // Before their conditions hold, nobody comes.
+        if !g.check_all(&n.when, content) {
+            return Vec::new();
+        }
         let now = pitched(n, g.seed, half_day(g.time.0), &self.tents_known);
         if self.tents.is_empty() {
             let mut out: Vec<Option<Tent>> = now.into_iter().map(Some).collect();
@@ -167,6 +171,7 @@ impl Field {
             when: Vec::new(),
             wander: 0,
             facing: camp.facing.clone(),
+            pose: Default::default(),
         })
     }
 
