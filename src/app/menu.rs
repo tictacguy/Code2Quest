@@ -451,27 +451,24 @@ impl Menu {
                     return Flow::Stay;
                 };
                 let d = content.item(id);
-                match d.bag_use() {
-                    Some(u) => {
-                        if let Some(scene) = &u.scene {
-                            // Out of the menu and into the scene, the item still in the bag.
-                            let scene = scene.clone();
-                            let t = Talk::scene(app, &scene);
-                            app.queue.push(Mode::Talk(Box::new(t)));
-                            return Flow::Close;
-                        } else if u.battle_only || u.damage > 0 || u.escape {
-                            self.note = trf("{item} is for battle.", &[("item", &d.name)]);
-                        } else if u.all || u.no_target() {
-                            self.apply_use(app, &Use::Item(id.clone()), 0);
-                        } else {
-                            self.sub = Sub::Target {
-                                what: Use::Item(id.clone()),
-                                cursor: 0,
-                            };
-                        }
+                // Gear, most keys and keepsakes: what they are is on the card beside the list.
+                if let Some(u) = d.bag_use() {
+                    if let Some(scene) = &u.scene {
+                        // Out of the menu and into the scene, the item still in the bag.
+                        let scene = scene.clone();
+                        let t = Talk::scene(app, &scene);
+                        app.queue.push(Mode::Talk(Box::new(t)));
+                        return Flow::Close;
+                    } else if u.battle_only || u.damage > 0 || u.escape {
+                        self.note = trf("{item} is for battle.", &[("item", &d.name)]);
+                    } else if u.all || u.no_target() {
+                        self.apply_use(app, &Use::Item(id.clone()), 0);
+                    } else {
+                        self.sub = Sub::Target {
+                            what: Use::Item(id.clone()),
+                            cursor: 0,
+                        };
                     }
-                    // Gear, keys and keepsakes: what they are is on the card beside the list.
-                    None => {}
                 }
             }
             Page::Equip => {

@@ -261,10 +261,21 @@ fn the_check_refuses_what_makes_no_sense() {
 
 #[test]
 fn nobody_walks_in_an_items_scene() {
+    // A scene with people walking plays from one trigger on a map, and from nothing else.
     let walks = LISTEN.replace("\"set:test_heard\"", "\"appear:pell:3:1\"");
-    let errors = load(SHELL, &walks, YARD).unwrap_err();
-    assert!(
-        errors.iter().any(|e| e.starts_with("scene test_listen: ")),
-        "{errors:?}"
+    assert_ne!(walks, LISTEN);
+    let yard = YARD.replace(
+        "[legend]",
+        "[[triggers]]\nid = \"listen\"\nat = [[8, 1]]\nscene = \"test_listen\"\n\n[legend]",
+    );
+    let unused = SHELL.replace("[item.use]\nscene = \"test_listen\"\n", "");
+    assert_ne!(unused, SHELL);
+    if let Err(e) = load(&unused, &walks, &yard) {
+        panic!("from the trigger alone: {e:?}");
+    }
+    assert_eq!(
+        load(SHELL, &walks, &yard).unwrap_err(),
+        ["scene test_listen has walk or appear; it plays only from one map trigger"],
+        "from the trigger and the item"
     );
 }
