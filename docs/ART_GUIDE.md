@@ -346,8 +346,9 @@ Every person is drawn at one scale, the world's: a chibi 16 pixels wide and 18 t
 - `mudscrap_king` (Skarrow): the goblins' king, a bucket for a crown, a pitchfork and a red cape, a stolen gem on his chest. In his second phase he drops the fork and the cape, the gem burns in his chest and his fists are stone.
 - `archive_warden` (Orrimund): the region boss. A construct of rough stones and bronze bands with a teal rune eye. In his second phase the stones float apart around a column of light, the eye at the top.
 - `rootmother` (Vaedris): a secret boss, an ancient hollow stump spirit with moss hair, glowing eyes and branch arms. In her second phase a pale figure with antlers and an amber heart stands out of the broken stump.
-- Ulfrath and the weirmaw stay 96x96 with the frames of phase one and `final_0 final_1`, drawn by `tools/art/bosses.py` into `bosses.sprite` and `river.sprite`.
+- Ulfrath, the weirmaw and Howlgrima stay 96x96 with the frames of phase one and `final_0 final_1`, drawn by `tools/art/bosses.py` into `bosses.sprite` and `river.sprite`.
 - `greymane` (Ulfrath): the old pack leader of the downs, a grey wolf about to spring, a crest of bark-hard spines, a pale ruff, scars.
+- `howlgrima`: an enormous she-wolf in tears, the thornwolf grown large: wide ears, pale thorns on the crown and shoulders, moss on the flanks. Her two pups use `thornwolf`.
 - `weirmaw`: a giant stone-scaled eel bursting out of the weir's broken sluice.
 - Each boss fights in its own arena, the battle scene `bs_<id>` in `scenes.sprite` (see below).
 
