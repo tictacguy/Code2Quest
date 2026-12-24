@@ -6,7 +6,7 @@ cut by the edges in the bottom corners. The foreground is part of the picture.
 
 Sprites bs_<name> in assets/sprites/ui/scenes.sprite, frame `base`:
   vale, night (the vale at night), hills, hills_night, marsh, marsh_night, pasture,
-  pasture_night, forest, ruins (the archive), warren, and the boss arenas mudscrap_king,
+  pasture_night, forest, ruins (the archive), warren, grotto (the shell grotto), and the boss arenas mudscrap_king,
   archive_warden, rootmother, greymane, weirmaw.
 Light is warm from the top left; shadows are cold. Standard library only."""
 import math
@@ -1153,6 +1153,186 @@ def warren(king=False):
     return overlay(g, f)
 
 
+# ---------- the shell grotto ----------
+GROTTO_ROCK = 'K1m2'                     # the bare rock, dark to light: the grotto's map uses the same
+SHELL_KEYS = (('k', 's', 'S', 'w'), ('z', 'X', 'Z', 'w'), ('2', '3', '4', '5'), ('l', '3', '4', 'W'),
+              ('k', 'N', 'q', 'S'))        # dark, body, light, rim
+SHELL_DARK = {'W': '4', '5': '3', '4': '3', '3': '2', '2': '1', 'l': 'm', 'w': 'x', 'S': 's', 's': 'k', 'k': 'u',
+              'Z': 'X', 'X': 'z', 'z': 'u', 'q': 'N', 'N': 'M', 'x': 'z', 'm': '1', '1': 'K'}
+GROTTO_POOL = (72, 97, 44, 11)           # centre and radii: left of the enemies, clear of the commands
+
+
+def wall_shell(g, cx, cy, r, keys, kind, to=(W / 2, 104), ink='K'):
+    """A shell stuck to the rock with its mouth turned towards `to`, the middle of the cave: a fan
+    whose ribs open that way, or a whelk with its point behind and its long mouth on that side."""
+    dark, body, light, rim = keys
+    a = math.atan2(to[1] - cy, to[0] - cx)
+    ux, uy = math.cos(a), math.sin(a)
+    for y in range(int(cy - r * 1.6) - 2, int(cy + r * 1.6) + 3):
+        for x in range(int(cx - r * 1.6) - 2, int(cx + r * 1.6) + 3):
+            if not (0 <= x < W and 0 <= y < H):
+                continue
+            dx, dy = x + .5 - cx, y + .5 - cy
+            f, l = (dx * ux + dy * uy) / r, (dy * ux - dx * uy) / r      # towards the mouth, and across
+            lit = -(dx * .55 + dy * .8) / r
+            if kind == 'fan':
+                f += 1                                                   # from the hinge outwards
+                d = math.hypot(f, l) / 1.8
+                ang = math.atan2(l, f)
+                if d > 1.16 or abs(ang) > 1.05:
+                    continue
+                if d > 1 or abs(ang) > .9:
+                    g[y][x] = ink
+                elif d > .86:
+                    g[y][x] = rim
+                else:
+                    g[y][x] = dark if int((ang + 2) * 5.5) % 2 and d > .25 else light if lit > -.1 else body
+            else:
+                # half width along the shell: a point at the back, widest at the mouth, a short lip
+                t = (f + 1.2) / 2.1
+                half = .86 * math.sin(min(1, max(0, t) / .66) * math.pi / 2) if t < .66 else .86 * math.sqrt(max(0, 1 - ((t - .66) / .36) ** 2))
+                edge = half - abs(l)
+                if edge < -1.05 / r or t < -.04 or t > 1.06:
+                    continue
+                m = math.hypot((f - .42 - l * .2) / .27, (l - .1) / .56)
+                if edge < 0:
+                    g[y][x] = ink
+                elif m < .5:
+                    g[y][x] = 'K'
+                elif m < .85:
+                    g[y][x] = dark
+                elif m < 1.25 and f > .3:
+                    g[y][x] = rim
+                else:                                                    # the turns, slanting across
+                    band = (f * 1.0 + l * .45 + 2) * 2.1 % 1
+                    g[y][x] = dark if band < .24 else light if lit > .1 else body
+
+
+def grotto_glow(g):
+    """The light of the pool, the one green T: strong on the rock behind it, fainter on the floor."""
+    px, py, rx, ry = GROTTO_POOL
+    for y in range(H):
+        for x in range(W):
+            if y < WALL + 4:
+                d = math.hypot((x - px) / 92, (y - WALL - 8) / 74)
+            else:
+                d = math.hypot((x - px) / 96, (y - py) / 34)
+            if d < 1:
+                v = (1 - d) * .55 + (math.sin(x / 5 + y / 3) * math.sin(x / 9 - y / 4)) * .08
+                b, c = bayer(x, y), g[y][x]
+                if c in 'K':
+                    if b < v * .35:
+                        g[y][x] = 't'
+                elif c in '1m2ulzk':
+                    if b < v:
+                        g[y][x] = 't'
+                elif b < v * .75:
+                    g[y][x] = 'T' if c in '45WwSZT' else 't'
+
+
+def grotto():
+    rock = GROTTO_ROCK
+    g = grid(W, H, rock[1])
+    n, m = PNoise(512, 24, 131), PNoise(512, 8, 132)
+    for y in range(WALL):
+        for x in range(W):
+            v = n(x, y * 1.6) * .65 + m(x, y * 1.6) * .35
+            roof = 9 + 6 * math.sin(x / 41 + 1) + 4 * math.sin(x / 17) + ((x - W / 2) / W * 2) ** 2 * 12
+            g[y][x] = rock[0] if y < roof - 4 else rock[1] if y < roof else ramp_pick(v, x, y, [.36, .52], rock[1:], .06)
+    px, py, rx, ry = GROTTO_POOL
+    def way(x, y):                                                 # the passage going on, on the right
+        return math.hypot((x - 268) / 25, (y - WALL) / 37) + (m(x, y) - .5) * .22
+    for y in range(WALL):
+        for x in range(236, 300):
+            if way(x, y) < 1:
+                g[y][x] = rock[0]
+            elif way(x, y) < 1.12:
+                g[y][x] = rock[1]
+    r = random.Random(133)
+    # the shells: big ones first, then smaller ones in the gaps, thinning out towards the roof
+    placed = []
+    for lo, hi, tries in ((6.5, 8.5, 260), (4.4, 6, 1400), (2.8, 3.8, 3600)):
+        for _ in range(tries):
+            x, y, rad = r.uniform(-4, W + 4), r.uniform(10, WALL + 4), r.uniform(lo, hi)
+            keep = .1 + 1.0 * (y / WALL) ** 1.3 + (n(x * 1.3, y * 1.3) - .5) * 2.4
+            if y - rad < 10 or r.random() > keep or way(x, y) < 1 + rad / 30:
+                continue
+            if all(math.hypot(x - a, y - b) > (rad + c) * .95 for a, b, c in placed):
+                placed.append((x, y, rad))
+
+    def trodden(wx, wz, x, y):
+        ex, ez = world(W / 2, 114)
+        d = math.hypot((wx - ex) / 44, (wz - ez) / 28) + (bf.PN_EDGE(wx, wz) - .5) * .4
+        if d < .9:
+            return 'z' if speck(x // 2, y // 2, 134) > .02 else 'u'
+        if d < 1:
+            return 'X' if bayer(x, y) < (1 - d) * 8 else None
+        return None
+    floor(g, stone=False, keys='zX', arena=trodden, seed=135)
+    for x in range(W):                                             # the foot of the wall in shadow
+        dp = 2 + int(n(x, 90) * 5)
+        for y in range(WALL, WALL + dp + 3):
+            g[y][x] = 'u' if y < WALL + dp or bayer(x, y) < .5 else g[y][x]
+    for _ in range(420):                                           # crushed shell in the sand
+        x, y = r.randrange(W), r.randrange(WALL + 6, H)
+        if g[y][x] in 'zX' and r.random() < .6:
+            put(g, x, y, r.choice((['Z'], ['Z'], ['u'], ['uZ'], ['w'])) if depth(y) < .5 else
+                r.choice((['uZ'], ['Zu'], ['wZ', '.u'], ['uu'])))
+    for x, y, rad in sorted(placed, key=lambda t: t[1]):           # on the wall, and heaped at its foot
+        keys = SHELL_KEYS[r.choice((0, 1, 1, 2, 2, 2, 3, 4))]
+        lit = 1.15 - math.hypot((x - px) / 150, (y - WALL) / 70) + r.uniform(-.25, .25)
+        for _ in range(0 if lit > .5 else 1 if lit > -.3 else 2):   # the further from the light the darker
+            keys = tuple(SHELL_DARK.get(k, k) for k in keys)
+        wall_shell(g, x, y, rad, keys, 'fan' if r.random() < .45 else 'whelk', ink='K' if rad > 4 else '1')
+    # the pool
+    for y in range(H):
+        for x in range(W):
+            d = math.hypot((x - px) / rx, (y - py) / ry) + (n(x, y * 2) - .5) * .3
+            if d < 1.22 and y > WALL:
+                if d >= 1.1:
+                    if bayer(x, y) < .55:
+                        g[y][x] = 'u'
+                elif d >= 1:
+                    g[y][x] = '3' if y < py else '1'
+                elif d > .86:
+                    g[y][x] = 't'
+                else:
+                    g[y][x] = 'T'
+    for x, y, k in ((52, 93, 5), (80, 91, 8), (64, 98, 9), (90, 99, 6), (74, 103, 5), (46, 99, 4)):
+        for i in range(k):
+            g[y][x + i] = 'W' if i in (1, 2) else 't'
+    for y in range(WALL, H):                                       # the sand darkens away from the middle
+        for x in range(W):
+            d = math.hypot((x - W / 2) / 210, (y - 128) / 92)
+            if g[y][x] in 'Xz' and bayer(x, y) < (d - .5) * 1.5:
+                g[y][x] = 'z' if g[y][x] == 'X' else 'U'
+    grotto_glow(g)
+    things = []
+    for x, by, rad, i in ((24, 104, 4, 0), (116, 92, 3.4, 1), (112, 108, 4.4, 2), (286, 88, 3.6, 3), (318, 104, 5, 0),
+                          (344, 96, 4, 2), (20, 138, 6, 1), (330, 142, 6.5, 4), (250, 80, 3, 1), (296, 152, 5, 2)):
+        things.append((by, lambda g, a=(x, by, rad, i): (
+            shadow(g, a[0] + a[2] * .5, a[1], a[2] * 1.4, 1.8),
+            wall_shell(g, a[0], a[1] - a[2] * .8, a[2], SHELL_KEYS[a[3]], 'whelk' if a[3] % 2 else 'fan'))))
+    things.append((150, lambda g: stones(g, ((60, 150, 1), (330, 128, 1), (270, 100, 0), (140, 84, 0)))))
+    draw_sorted(g, things)
+    f = grid(W, H)                                                 # near rocks, crusted like the walls
+    rock_front(f, 30, 60, 44, keys='21mK')
+    rock_front(f, 362, 56, 40, keys='21mK')
+    near = []
+    for lo, hi, tries in ((8, 10, 300), (5, 6.5, 500), (3, 4, 700)):
+        for _ in range(tries):
+            x, y, rad = r.choice((r.uniform(0, 90), r.uniform(306, W))), r.uniform(172, H + 4), r.uniform(lo, hi)
+            xx, yy = min(W - 1, int(x)), min(H - 1, int(y))
+            if f[yy][xx] != '.' and all(math.hypot(x - a, y - b) > (rad + c) * 1.02 for a, b, c in near):
+                near.append((x, y, rad))
+    for x, y, rad in sorted(near, key=lambda t: t[1]):
+        keys = tuple(SHELL_DARK.get(k, k) for k in r.choice(SHELL_KEYS))
+        if r.random() < .5:
+            keys = tuple(SHELL_DARK.get(k, k) for k in keys)
+        wall_shell(f, x, y, rad, keys, r.choice(('fan', 'whelk')), to=(W / 2, 130))
+    return overlay(g, f)
+
+
 def vale():
     return overlay(bf.ground(), bf.front(0))
 
@@ -1210,6 +1390,7 @@ SCENES = {
     'forest': forest,
     'ruins': archive,
     'warren': warren,
+    'grotto': grotto,
     'mudscrap_king': lambda: warren(king=True),
     'archive_warden': lambda: archive(warden=True),
     'rootmother': rootmother,
