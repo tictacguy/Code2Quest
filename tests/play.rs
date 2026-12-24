@@ -533,6 +533,154 @@ fn the_morning_after_keeps_its_order() {
     );
 }
 
+/// The island's maps in a row, from the beach to Grandpa's room: each one leads to the next.
+const ISLAND: [&str; 6] = [
+    "saltmere",
+    "lighthouse",
+    "lighthouse_upstairs",
+    "lighthouse_parents",
+    "lighthouse_gran",
+    "lighthouse_attic",
+];
+
+/// Walk along the island's maps to `to`.
+fn go(app: &mut App, to: &str) {
+    let want = ISLAND.iter().position(|m| *m == to).unwrap();
+    for _ in 0..12 {
+        let here = app.session.as_ref().unwrap().g.map.clone();
+        let at = ISLAND.iter().position(|m| *m == here).unwrap();
+        if at == want {
+            return;
+        }
+        if here == "lighthouse" && want == 0 {
+            leave_by(app, (4, 6), Act::Down);
+        } else if want > at {
+            enter(app, ISLAND[at + 1]);
+        } else {
+            enter(app, ISLAND[at - 1]);
+        }
+    }
+    panic!("lost on the way to {to}");
+}
+
+/// Whatever is left of the island, from wherever the party is: the day's visits, the night,
+/// the kitchen, Grandpa's room and the boat to the Coast.
+fn finish_the_island(app: &mut App) {
+    // Grandpa's room holds the hero until the wardrobe is opened.
+    if app.session.as_ref().unwrap().g.map == "lighthouse_attic" && !flag(app, "grandpa_clothes") {
+        use_at(app, (3, 2));
+    }
+    if !flag(app, "bedtime") {
+        if !flag(app, "talked_mother") {
+            go(app, "lighthouse");
+            talk_to(app, "mother");
+        }
+        go(app, "saltmere");
+        if !flag(app, "talked_father") {
+            talk_to(app, "father");
+        }
+        if !flag(app, "visited_grave") {
+            use_at(app, (15, 24));
+        }
+        go(app, "lighthouse");
+        talk_to(app, "gran");
+        assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
+    }
+    if !flag(app, "massacre") {
+        go(app, "lighthouse_upstairs");
+        use_at(app, (3, 5));
+    }
+    if !flag(app, "saw_family") && !flag(app, "take_boat") {
+        go(app, "lighthouse");
+        assert!(walk_to(app, &[(5, 4)]));
+        settle(app);
+    }
+    if !flag(app, "grandpa_clothes") {
+        go(app, "lighthouse_attic");
+        use_at(app, (3, 2));
+    }
+    if !flag(app, "take_boat") {
+        go(app, "lighthouse_attic");
+        walk_to(app, &[(7, 3)]);
+        settle(app);
+    }
+    assert!(flag(app, "take_boat"), "the boat in mind");
+    go(app, "lighthouse");
+    leave_by(app, (4, 6), Act::Down);
+    enter(app, "boathouse");
+    use_at(app, (5, 3));
+    settle(app);
+    assert_eq!(app.session.as_ref().unwrap().g.map, "coast");
+}
+
+/// A save from 0.1.2.1 made on the island, at any moment of the day or of the morning after,
+/// still reaches the boat. Those saves know none of the new flags, and from bedtime on their
+/// clock runs.
+#[test]
+fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
+    const DAY: [&str; 2] = ["clock_still", "plain_clothes"];
+    const VISITS: [&str; 4] = ["talked_mother", "talked_father", "visited_grave", "talked_gran"];
+    let states: [(&str, &str, (i32, i32), Vec<&str>); 7] = [
+        ("the start of the day", "saltmere", (62, 18), DAY.to_vec()),
+        ("the day's visits done", "lighthouse", (4, 5), [&DAY[..], &VISITS[..]].concat()),
+        (
+            "bedtime",
+            "lighthouse_upstairs",
+            (2, 4),
+            [&["plain_clothes", "bedtime"][..], &VISITS[..]].concat(),
+        ),
+        (
+            "the morning after",
+            "lighthouse_upstairs",
+            (2, 4),
+            [&["plain_clothes", "bedtime", "massacre"][..], &VISITS[..]].concat(),
+        ),
+        (
+            "in Grandpa's room",
+            "lighthouse_attic",
+            (5, 3),
+            [&["plain_clothes", "bedtime", "massacre", "in_grandpa_room"][..], &VISITS[..]].concat(),
+        ),
+        (
+            "in Grandpa's clothes",
+            "lighthouse_attic",
+            (5, 3),
+            [&["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes"][..], &VISITS[..]]
+                .concat(),
+        ),
+        (
+            "with the boat in mind",
+            "lighthouse_gran",
+            (5, 3),
+            [
+                &["bedtime", "massacre", "in_grandpa_room", "grandpa_clothes", "take_boat"][..],
+                &VISITS[..],
+            ]
+            .concat(),
+        ),
+    ];
+    for (state, map, at, flags) in states {
+        let dir = TempDir::new("old-island");
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.map = map.into();
+        (g.x, g.y) = at;
+        g.flags = flags.iter().map(|f| f.to_string()).collect();
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        drop(app);
+
+        let mut app = boot(&dir);
+        title::load(&mut app, 1).expect("the save loads");
+        let q = std::mem::take(&mut app.queue);
+        app.stack.extend(q);
+        settle(&mut app);
+        assert_eq!(app.session.as_ref().unwrap().g.map, map, "{state}");
+        finish_the_island(&mut app);
+        assert!(flag(&app, "left_saltmere"), "{state}");
+    }
+}
+
 /// Every chest on the island, the hidden ones in the lighthouse's furniture too, and the
 /// crates and barrels that break, opens from where the party can stand and gives what the
 /// map says.
