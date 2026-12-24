@@ -425,6 +425,23 @@ at = [46, 28]
 scene = "nilo_empty_spot"
 when = ["flag:night_passed", "!flag:keeper_down"]
 
+# The rest of the jetty.
+[[signs]]
+at = [13, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [14, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [15, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
+[[signs]]
+at = [16, 47]
+text = ["A long jetty, with eight rings to tie up boats. There is not a single boat."]
+
 # On day 3 Mira goes nowhere before seeing Nilo: not out of the gate, nor through the doors of
 # her mother, the archivist and the store, whose people no longer know her (the "when" of those
 # warps; TODO: the line there is hers, blocked_speaker = "mira", once the engine reads it).
