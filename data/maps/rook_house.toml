@@ -1,5 +1,5 @@
-# Rook's house: a hearth with an armchair beside it, a dresser, a table with a chair behind it,
-# one bed with a nightstand and a blanket chest, a crate and a barrel by the door.
+# Rook's house: a hearth between a tall sideboard and a tall dresser, a table on a rug with a chair
+# at each side, one bed with a chest of drawers across from it, and a plant in each corner.
 
 id = "rook_house"
 name = "Rook's House"
@@ -11,11 +11,11 @@ exit = { at = [0, 0], to = "thornwick", pos = [22, 37] }
 
 grid = '''
 #########
-#o#D#&#o#
-#.Hna...#
-#.b123.h#
-#..789.T#
-#c.0.x..#
+##o#&#o##
+#H.B.M.d#
+#b.1A3..#
+#..jVk..#
+#P.789.P#
 ####_####
 '''
 
@@ -23,21 +23,20 @@ grid = '''
 "#" = "wall_wood"
 "&" = "hearth"
 "." = "floor_wood"
-"0" = "barrel"
 "1" = "carpet_nw"
-"2" = "carpet_n"
 "3" = "carpet_ne"
 "7" = "carpet_sw"
 "8" = "carpet_s"
 "9" = "carpet_se"
-"D" = "dresser"
-"T" = "table_set"
 "_" = "rug"
-"a" = "armchair"
 "b" = "bed"
 "H" = "bed_head"
-"c" = "blanket_chest"
-"h" = "chair"
-"n" = "nightstand"
 "o" = "window"
-"x" = "crate"
+"j" = "chair_side_r_rug"
+"P" = "plant"
+"A" = "table_long_n_rug"
+"V" = "table_long_s_rug"
+"k" = "chair_side_l_rug"
+"d" = "dresser"
+"B" = "sideboard_tall"
+"M" = "dresser_tall"
