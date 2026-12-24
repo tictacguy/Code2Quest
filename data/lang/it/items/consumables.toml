@@ -2,7 +2,7 @@
 [[item]]
 id = "herb"
 name = "Erba buona"
-description = "Un mazzetto di erbe medicinali della Valle. Ripristina circa 30 PV."
+description = "Cura qualche ferita. Puzza di piedi."
 
 [[item]]
 id = "tonic"

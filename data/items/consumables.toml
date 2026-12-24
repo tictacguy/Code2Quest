@@ -4,7 +4,7 @@
 id = "herb"
 name = "Meadow Herb"
 kind = "consumable"
-description = "A bundle of healing herbs from the Vale. Restores about 30 HP."
+description = "Heals a wound or two. Smells of feet."
 price = 10
 use = { heal_hp = 30 }
 
