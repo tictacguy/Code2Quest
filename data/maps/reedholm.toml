@@ -36,8 +36,8 @@ music = "town"
 exit = { at = [0, 0], to = "vale", pos = [219, 68] }
 
 grid = '''
-n..δδγβββh?;;;ssssδss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-.Y.δ<Φσσσq`βββββββB~~~%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+n..δδ<¶ββh?;;;ssssδss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.Y.δ<=Ψσσq`βββββββB~~~%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ..YδVΨσσσσσΔΘξξξξξB~~~%G%~~~%%%%%~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ...δΞΠσσσσΔzMδδδδδη--~~g~~~~%%J%%~~~~%%%~~~~~~~~~~ss;~~~~~~~~~~~
 ...δUΛΠσσΔzMδδζ;....--m5mm4~~~g~~~~~~%G%~~~~~~~;s;...;s~~~~~~~~~
@@ -62,7 +62,7 @@ Y...----δ6/δ-..........L:::::::!:::sssss~~~~~~~~~~~~~~~~~~~~~~~~
 ...Y....δπ9δμ...XXXXXXX..:::::::::::sQsss~~~~~~~~~~~~~~~~~~~~~~~
 ........δπ9δδμ..XXXPXXX.L:::::::::::...ss)|~~~~~~~~~~~~~~~~~~~~~
 Y.......δπx?δδ.....-------:::::::::L...s~|)~~~~~~~~~~~~~~~~~~~~~
-.n.......ooo...ooo--...---............::~~~~~~~~~~~~~~~~~~~~~~~~
+.n.......Ξoo...ooo--...---............::~~~~~~~~~~~~~~~~~~~~~~~~
 ..Y......ooooooooooo...oHH...........--~~~~~~~~~~~~~~~~~~~~~~~~~
 ...Y.....ooooooo..ooooooHHoo......oooA~~~¤§~~~~~~~~~~~~~~~~~~~~~
 ..........ooo.Y.....ooooHHoooo..oooooA~~~~~~~~~~~~~~~~~~%%%~~~~~
@@ -179,10 +179,12 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "?" = "canal_k_blxlxwwwx"
 "M" = "canal_k_cwxlxlxww"
 "U" = "canal_k_dwwwxlxlx"
+"=" = "canal_k_wawwwwwal"
 "V" = "canal_k_wawwwwxlx"
 "`" = "canal_k_wblwwwwww"
 "b" = "canal_k_wbxlxwwww"
 "h" = "canal_k_wlxbwwwwx"
+"¶" = "canal_k_wlxwwwwax"
 "q" = "canal_k_wwbwwwwww"
 "u" = "canal_k_wwbwwwxlx"
 "w" = "canal_k_wwlbwwldw"
@@ -195,11 +197,9 @@ Y....n...]vvvvv].Yn..}......e..}...Y...Y..Y.n..Y.Y..Y.Y....n....
 "Ξ" = "canal_k_wwwwwdxlx"
 "Π" = "canal_k_wwwwwwdww"
 "Σ" = "canal_k_wwwwwwldw"
-"Φ" = "canal_k_wwwwwwwal"
 "Ψ" = "canal_k_wwwwwwwwa"
 "Ω" = "canal_k_wwxlxwdww"
 "β" = "canal_n"
-"γ" = "canal_nw"
 "δ" = "canal_quay"
 "ζ" = "canal_quay_a_grass"
 "η" = "canal_quay_a_path"
