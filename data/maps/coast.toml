@@ -106,19 +106,20 @@ hidden = true
 
 # The Ebb: from the night Nilo goes missing until the Keeper is beaten the sea draws back round
 # the north spit. Wet sand lies bare between the rocks and in the cove below, and the mouth of
-# the grotto shows. No cell of it is needed once the sea is back.
+# the grotto shows; damp sand softens the edge where the bed meets the dry beach. No cell of it
+# is needed once the sea is back.
 [[patch_sets]]
 id = "ebb"
 when = ["flag:night_passed", "!flag:keeper_down"]
 at = [3, 7]
-legend = { "z" = "lakebed", "X" = "block", "C" = "grotto_mouth" }
+legend = { "z" = "lakebed", "D" = "sand_damp", "X" = "block", "C" = "grotto_mouth" }
 grid = '''
-       z
-      zz
-  zXCXzz
- zzzzzz
- zz
-        zzz
-       zzzzz
-          zz
+       zDD
+      zzD
+  zXCXzzzDD
+ zzzzzzDD
+ zz   D  DD
+        DzzDD
+       zzzzzDD
+          zDD
 '''

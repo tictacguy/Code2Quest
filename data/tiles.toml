@@ -2945,6 +2945,19 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# Between dry sand and `lakebed`: it blends over both with no rim, as dune_grass does.
+[[tile]]
+id = "sand_damp"
+sprite = "sand_damp"
+walk = true
+encounter = 0.6
+glyph = "."
+color = "sand-1"
+layer = "ground"
+priority = 3
+blend = true
+decals = [["shell", 0.1], ["pebbles_b", 0.12]]
+
 # The two old wrecks on the Coast and the mouth of the grotto (tools/art/coast.py): `block` on
 # the rest of their foot.
 [[tile]]

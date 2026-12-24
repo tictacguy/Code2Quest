@@ -4,6 +4,9 @@ coast. Light from the top left, the palette of the rest of the ground art.
   dune_grass   ground, 64x64, seamless: sand climbing into the meadow, clumps of beach grass
                and patches of turf on it. It blends over both sand and grass, with no rim, so a
                band of it between the two makes the change soft.
+  sand_damp    ground, 64x64, seamless: sand drying after the sea has left it, pale and brown in
+               small ragged patches. Like dune_grass it blends over what it lies between, dry
+               sand and wet bed, with no rim: a band of it makes that change soft.
   marram       a clump of beach grass, three variants picked by place (object, walkable).
   sea_pinks    a cushion of sea pinks (object, walkable), on the turf at the top of a beach.
   beach_rock   a weathered boulder half sunk in the sand, two variants (object, blocks).
@@ -504,6 +507,18 @@ def kite():
     return out
 
 
+def sand_damp():
+    wet = fbm(P, 71, ((16, .2), (8, .4), (4, .4)))
+    g = grid(P, P)
+    v = [[wet(x, y) for x in range(P)] for y in range(P)]
+    flat = sorted(c for row in v for c in row)
+    cut = [flat[int(P * P * q)] for q in (0.58, 0.95)]                # pale, drying, wet
+    for y in range(P):
+        for x in range(P):
+            g[y][x] = ramp_pick(v[y][x], x, y, cut, 'EeX', 0.09)
+    return g
+
+
 # ---- the two old wrecks and the mouth of the grotto --------------------------------------------
 
 MAST_NEST = ('.....55..55.....',
@@ -688,6 +703,8 @@ def sprites():
     return [
         (OUT, sprite_text('dune_grass', P, P, [('base', dune_grass())],
                           'Sand climbing into the meadow: beach grass and turf on it (ground, tools/art/coast.py).')),
+        (OUT, sprite_text('sand_damp', P, P, [('base', sand_damp())],
+                          'Sand drying where the sea has drawn back (ground, tools/art/coast.py).')),
         (OUT, sprite_text('marram', 16, 16, [(f'v{i}', marram(i)) for i in range(3)],
                           'A clump of beach grass, three variants picked by place.')),
         (OUT, sprite_text('sea_pinks', 16, 16, [('base', sea_pinks())], 'A cushion of sea pinks.')),
