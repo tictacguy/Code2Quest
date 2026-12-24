@@ -113,6 +113,15 @@ impl BattleUi {
         &self.scene
     }
 
+    /// The enemies it began with, by id, and the flag a win sets.
+    pub fn foes(&self) -> (Vec<&str>, Option<&str>) {
+        let ids = self.b.units.iter().filter(|u| u.side == Side::Enemy);
+        (
+            ids.map(|u| u.id.as_str()).collect(),
+            self.win_flag.as_deref(),
+        )
+    }
+
     pub fn new(
         app: &mut App,
         enemies: &[String],
@@ -879,7 +888,8 @@ impl BattleUi {
                 &[("xp", &spoils.xp.to_string())],
             ));
         }
-        if spoils.gold > 0 {
+        // Before the story's condition holds there is no gold, and no word of it.
+        if spoils.gold > 0 && s.g.spoils_gold(content) {
             s.g.gold = s.g.gold.saturating_add(spoils.gold);
             lines.push(trf(
                 "You pick up {gold} gold.",
