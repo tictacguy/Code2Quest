@@ -240,9 +240,43 @@ fn the_story_keeps_its_places() {
         gran.def
             .triggers
             .iter()
-            .any(|t| t.id == "grandpa_room" && t.at == vec![(5, 3)]),
-        "the broken door is seen from the cell in front of it"
+            .any(|t| t.id == "grandpa_room" && t.at == vec![(5, 3), (6, 2)]),
+        "Grandpa's room opens from both cells the door is entered from"
     );
+}
+
+/// Grandpa's room holds the hero until the wardrobe, and sends him on once dressed: both
+/// scenes sit on every cell beside the stairs down that can be walked on, so no way round
+/// them is left.
+#[test]
+fn every_way_to_the_stairs_in_grandpas_room_passes_its_scenes() {
+    let c = content();
+    let m = c.map("lighthouse_attic");
+    let stairs = m
+        .def
+        .warps
+        .iter()
+        .find(|w| w.to == "lighthouse_gran")
+        .expect("the stairs down")
+        .at;
+    let flags = ["bedtime", "massacre", "saw_family", "door_seen"];
+    let (x, y) = stairs;
+    let beside: Vec<(i32, i32)> = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        .into_iter()
+        .filter(|&p| walk(&c, "lighthouse_attic", &flags, p))
+        .collect();
+    assert!(!beside.is_empty(), "the stairs are reached");
+    for id in ["look_again", "alone"] {
+        let t = m
+            .def
+            .triggers
+            .iter()
+            .find(|t| t.id == id)
+            .unwrap_or_else(|| panic!("{id} is in Grandpa's room"));
+        for p in &beside {
+            assert!(t.at.contains(p), "{id} misses {p:?}, beside the stairs");
+        }
+    }
 }
 
 /// Cells nobody can reach on purpose, each with its reason: (map, state, cell, why). None
@@ -261,10 +295,23 @@ fn holds(when: &[String], flags: &[&str]) -> bool {
 #[test]
 fn every_cell_is_reached_in_every_state() {
     let c = content();
-    let states: [(&str, &[&str]); 3] = [
+    let states: [(&str, &[&str]); 5] = [
         ("day", &[]),
         ("bedtime", &["bedtime"]),
         ("massacre", &["bedtime", "massacre"]),
+        ("saw_family", &["bedtime", "massacre", "saw_family"]),
+        (
+            "farewell",
+            &[
+                "bedtime",
+                "massacre",
+                "saw_family",
+                "door_seen",
+                "grandpa_clothes",
+                "take_boat",
+                "farewell",
+            ],
+        ),
     ];
     let mut problems = Vec::new();
     let mut excused = BTreeSet::new();
@@ -353,12 +400,13 @@ fn the_morning_after_keeps_its_scene() {
     for cell in [(5, 3), (3, 3), (6, 3)] {
         assert!(walk(&c, "lighthouse", &flags, cell), "{cell:?} is floor");
     }
+    // The three are on the map only once the hero has seen them (scene "discovery").
     let morning = |npc: &str| {
         c.map("lighthouse")
             .def
             .npcs
             .iter()
-            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:massacre"))
+            .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:saw_family"))
             .map(|n| n.at)
     };
     assert_eq!(morning("mother"), Some((3, 3)), "Mum by the hearth");
@@ -366,5 +414,14 @@ fn the_morning_after_keeps_its_scene() {
         morning("father"),
         Some((6, 3)),
         "Dad at the foot of the stairs"
+    );
+    assert_eq!(morning("gran"), Some((6, 5)), "Gran by the table");
+    assert!(
+        !c.map("lighthouse_gran")
+            .def
+            .npcs
+            .iter()
+            .any(|n| n.npc == "gran" && n.when.iter().any(|w| w.contains("massacre"))),
+        "Gran is no longer in her room the morning after"
     );
 }
