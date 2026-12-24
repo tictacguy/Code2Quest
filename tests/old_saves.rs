@@ -3,21 +3,27 @@
 //! the island's day, the crossing and Elder Hal by the keys, then the later places, quests,
 //! companions and the fight with Vaedris with its own warps, story actions and battles.
 //!
-//! The table of moves can hold one `restart`: whoever is past the beginning of a story begins
-//! it again elsewhere, once, with everything they have. A quest whose giver is parked is not
-//! shown anywhere and waits in the save. And nobody wakes in water that was land.
+//! The first chapter has the sea over the roads, so the table of moves has a `restart`: whoever
+//! is past the beginning of the story begins it again on the beach, once, with everything they
+//! have. A quest whose giver is parked is not shown anywhere and waits in the save. And nobody
+//! wakes in water that was land. The same holds for the games of the version after that one
+//! (`tests/fixtures/saves_after_0.1.2.1/`), played by its own program the same way.
+
+mod player;
 
 use code2quest::app::menu::{Menu, Page};
 use code2quest::app::view::current_goal;
-use code2quest::app::{App, Ctx, Mode, Settings, demo};
+use code2quest::app::{App, Ctx, Mode, Session, Settings, demo};
 use code2quest::assets::Assets;
 use code2quest::content::Content;
 use code2quest::content::script::QuestPhase;
 use code2quest::field::{Field, settle};
 use code2quest::game::GameState;
+use code2quest::game::state::Dir;
 use code2quest::input::Keymap;
 use code2quest::persistence::cassette::Shelf;
 use code2quest::render::Art;
+use player::*;
 
 const ISLAND: &str = include_str!("fixtures/saves_0.1.2.1/island.json");
 const THORNWICK: &str = include_str!("fixtures/saves_0.1.2.1/thornwick.json");
@@ -43,33 +49,60 @@ const ASHORE: [(&str, &str); 9] = [
     ("vaedris", VAEDRIS),
 ];
 
-const TO: (&str, i32, i32) = ("vale", 66, 77);
-const INN: (&str, i32, i32) = ("coast", 15, 33);
+/// The beach where the boat lands, where the chapter begins.
+const BEACH: (&str, i32, i32) = ("coast", 15, 33);
+const TEN: u64 = 10 * 60;
+const DAY: u64 = 24 * 60;
 
-/// A restart for the tests, one layout past the file's own.
-const RESTART: &str = r#"
-[restart]
-layout = LAYOUT
-stay = ["saltmere", "boathouse", "lighthouse", "lighthouse_attic", "lighthouse_gran",
-        "lighthouse_parents", "lighthouse_upstairs"]
-to = ["vale", 66, 77]
-inn = ["coast", 15, 33]
-set = ["clock_still"]
-"#;
+/// The version online after 0.1.2.1, still without the chapter: on the island through the day
+/// and the morning after, and past the sea, the last two in front of the two shut entrances.
+const LATER_ON_THE_ISLAND: [(&str, &str); 6] = [
+    (
+        "start",
+        include_str!("fixtures/saves_after_0.1.2.1/start.json"),
+    ),
+    ("day", include_str!("fixtures/saves_after_0.1.2.1/day.json")),
+    (
+        "bedtime",
+        include_str!("fixtures/saves_after_0.1.2.1/bedtime.json"),
+    ),
+    (
+        "morning",
+        include_str!("fixtures/saves_after_0.1.2.1/morning.json"),
+    ),
+    (
+        "kitchen",
+        include_str!("fixtures/saves_after_0.1.2.1/kitchen.json"),
+    ),
+    (
+        "attic",
+        include_str!("fixtures/saves_after_0.1.2.1/attic.json"),
+    ),
+];
+const LATER_ASHORE: [(&str, &str); 5] = [
+    (
+        "landed",
+        include_str!("fixtures/saves_after_0.1.2.1/landed.json"),
+    ),
+    (
+        "in Thornwick, later",
+        include_str!("fixtures/saves_after_0.1.2.1/thornwick.json"),
+    ),
+    (
+        "at Hal's, later",
+        include_str!("fixtures/saves_after_0.1.2.1/hal.json"),
+    ),
+    (
+        "by the shut Warren",
+        include_str!("fixtures/saves_after_0.1.2.1/warren_shut.json"),
+    ),
+    (
+        "by the shut Archive",
+        include_str!("fixtures/saves_after_0.1.2.1/archive_shut.json"),
+    ),
+];
 
-/// Water where the road over the bay and the north bridge were.
-const FLOOD: &str = r#"
-[[patches]]
-at = [190, 96]
-tile = "river"
-when = ["!flag:zz_ebb"]
-
-[[patches]]
-at = [67, 53]
-tile = "river"
-when = ["!flag:zz_ebb"]
-"#;
-
+/// The real content with a file changed.
 fn load(change: impl Fn(&str, &str) -> String) -> (Art, Result<Content, Vec<String>>) {
     let files = Assets::embedded()
         .under("", "")
@@ -81,58 +114,16 @@ fn load(change: impl Fn(&str, &str) -> String) -> (Art, Result<Content, Vec<Stri
     (art, c)
 }
 
-/// The moves of the game with `restart` added, on the layout after theirs.
-fn with_restart(text: &str, restart: &str) -> String {
-    let (old, new) = layouts(text);
-    let moved = text.replacen(
-        &format!("layout = {old}\n"),
-        &format!("layout = {new}\n"),
-        1,
-    );
-    // The moves that went by the file's own number keep the old one.
-    let moved = moved
-        .split("[[move]]")
-        .enumerate()
-        .map(|(i, m)| match i {
-            0 => m.to_string(),
-            _ if m.contains("layout =") => m.to_string(),
-            _ => format!("\nlayout = {old}{m}"),
-        })
-        .collect::<Vec<_>>()
-        .join("[[move]]");
-    format!("{moved}\n{}", restart.replace("LAYOUT", &new.to_string()))
-}
-
-fn layouts(text: &str) -> (u32, u32) {
-    let old = text
-        .lines()
-        .find_map(|l| l.strip_prefix("layout = "))
-        .and_then(|n| n.trim().parse().ok())
-        .expect("the file's layout");
-    (old, old + 1)
-}
-
-fn restarting(restart: &str) -> (Art, Result<Content, Vec<String>>) {
+fn with_moves(change: impl Fn(&str) -> String) -> Result<Content, Vec<String>> {
     load(|p, t| match p {
-        "data/save_moves.toml" => with_restart(t, restart),
-        "data/maps/vale.toml" => format!("{t}\n{FLOOD}"),
-        _ => t.to_string(),
-    })
-}
-
-fn flooded() -> Content {
-    load(|p, t| match p {
-        "data/maps/vale.toml" => format!("{t}\n{FLOOD}"),
+        "data/save_moves.toml" => change(t),
         _ => t.to_string(),
     })
     .1
-    .unwrap_or_else(|e| panic!("{}", e.join("\n")))
 }
 
-fn restart_content() -> Content {
-    restarting(RESTART)
-        .1
-        .unwrap_or_else(|e| panic!("{}", e.join("\n")))
+fn real() -> Content {
+    with_moves(str::to_string).unwrap_or_else(|e| panic!("{}", e.join("\n")))
 }
 
 fn read(text: &str, c: &Content) -> GameState {
@@ -149,11 +140,11 @@ fn inn(g: &GameState) -> (&str, i32, i32) {
     (&g.last_inn.0, g.last_inn.1, g.last_inn.2)
 }
 
-/// Everything about a game but where it stands, where it wakes and what `settle` may set.
+/// Everything about a game but where it stands, where it wakes and what a restart may set.
 fn rest_of(g: &GameState) -> serde_json::Value {
     let mut v = serde_json::to_value(g).unwrap();
     let m = v.as_object_mut().unwrap();
-    for k in ["map", "x", "y", "last_inn", "layout", "flags"] {
+    for k in ["map", "x", "y", "last_inn", "layout", "flags", "time"] {
         assert!(m.remove(k).is_some(), "{k}");
     }
     v
@@ -165,15 +156,43 @@ fn stands(g: &GameState, c: &Content) -> bool {
     c.walk_at(|x, y| f.tile(x, y), g.x, g.y)
 }
 
+/// Every save from past the sea, and the places the played ones do not have: a last rest
+/// beyond the water with the party on this side of it, the keep of Reedholm, the floors of the
+/// Archive and its vault, and the middle of the night.
+fn past_the_sea(c: &Content) -> Vec<(String, GameState)> {
+    let mut all: Vec<(String, GameState)> = ASHORE
+        .iter()
+        .chain(&LATER_ASHORE)
+        .map(|(name, text)| (name.to_string(), read(text, c)))
+        .collect();
+    let asleep_at_reedholm = read(REEDHOLM, c);
+    assert_eq!(inn(&asleep_at_reedholm), ("reedholm", 33, 19));
+    for (name, map, x, y) in [
+        ("in Thornwick, last rest at Reedholm", "thornwick", 45, 57),
+        ("the keep of Reedholm", "reedholm_keep", 5, 5),
+        ("the Archive, first floor", "archive_1", 5, 5),
+        ("the Archive, second floor", "archive_2", 5, 5),
+        ("the Archive, third floor", "archive_3", 5, 5),
+        ("the vault of the Archive", "archive_vault", 7, 11),
+    ] {
+        let mut g = asleep_at_reedholm.clone();
+        (g.map, g.x, g.y) = (map.into(), x, y);
+        all.push((name.into(), g));
+    }
+    let mut g = asleep_at_reedholm;
+    g.time.0 = g.time.0 / DAY * DAY + 22 * 60;
+    all.push(("ten at night".into(), g));
+    all
+}
+
 #[test]
-fn whoever_left_the_island_begins_again_once_with_all_they_have() {
-    let c = restart_content();
-    for (name, text) in ASHORE {
-        let was = read(text, &c);
+fn whoever_left_the_island_begins_the_chapter_once_with_all_they_have() {
+    let c = real();
+    for (name, was) in past_the_sea(&c) {
         let mut g = was.clone();
         let notes = settle(&mut g, &c);
-        assert_eq!(at(&g), TO, "{name}: {notes:?}");
-        assert_eq!(inn(&g), INN, "{name}");
+        assert_eq!(at(&g), BEACH, "{name}: {notes:?}");
+        assert_eq!(inn(&g), BEACH, "{name}: a defeat wakes them there too");
         assert!(stands(&g, &c), "{name}");
         // Levels, companions, items, gold, runes, quests: all as they were.
         assert_eq!(rest_of(&g), rest_of(&was), "{name}");
@@ -181,43 +200,107 @@ fn whoever_left_the_island_begins_again_once_with_all_they_have() {
         flags.insert("clock_still".into());
         assert_eq!(g.flags, flags, "{name}");
 
-        // The clock stands still, and a defeat wakes the party at the other place.
-        assert!(was.clock_runs(&c) && !g.clock_runs(&c), "{name}");
-        let mut fallen = g.clone();
-        fallen.wake_after_defeat(&c);
-        assert_eq!(at(&fallen), INN, "{name}");
-        assert_eq!(fallen.time, g.time, "{name}");
+        // Ten in the morning of the day after, as at the landing, and there it stays.
+        assert_eq!(g.time.0, (was.time.0 / DAY + 1) * DAY + TEN, "{name}");
+        assert!(!g.clock_runs(&c), "{name}");
 
         // Walked on, saved and loaded again, it stays where it is.
-        (g.map, g.x, g.y) = ("coast".into(), 15, 33);
+        (g.map, g.x, g.y) = ("vale".into(), 66, 77);
         g.last_inn = ("thornwick".into(), 45, 57);
         let mut shelf = Shelf::default();
         shelf.save(1, &g, "");
         let mut again = read(&shelf.write(&serde_json::json!({})), &c);
         again.version = g.version;
         assert_eq!(settle(&mut again, &c), [""; 0], "{name}");
-        assert_eq!(at(&again), ("coast", 15, 33), "{name}");
+        assert_eq!(at(&again), ("vale", 66, 77), "{name}");
         assert_eq!(inn(&again), ("thornwick", 45, 57), "{name}");
+        assert_eq!(again.time, g.time, "{name}");
+    }
+}
+
+/// Loaded from its slot the way the title screen does it.
+fn opened(g: &GameState, dir: &TempDir) -> App {
+    let mut app = boot(dir);
+    let store = app.ctx.store.as_mut().unwrap();
+    store.save(1, g, "").unwrap();
+    let mut app = reopen(app, dir, 1);
+    toughen(&mut app);
+    app
+}
+
+fn to_thornwick(app: &mut App, name: &str) {
+    assert_eq!(at(&app.session.as_ref().unwrap().g), BEACH, "{name}");
+    go_out(app, Dir::Up, "vale");
+    enter(app, "thornwick");
+    assert_eq!(map_id(app), "thornwick", "{name}");
+}
+
+/// The same party, standing where the game now has it.
+fn put(app: &mut App, g: GameState) {
+    app.session = Some(Session::new(g, &app.ctx.content));
+}
+
+#[test]
+fn from_the_beach_thornwick_is_reached_on_foot_after_a_defeat_and_a_homing_thread_too() {
+    let c = real();
+    for (n, (name, was)) in past_the_sea(&c).into_iter().enumerate() {
+        let dir = TempDir::new(&format!("old-walk-{n}"));
+        let mut app = opened(&was, &dir);
+        to_thornwick(&mut app, &name);
+
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.wake_after_defeat(&app.ctx.content);
+        put(&mut app, g);
+        to_thornwick(&mut app, &format!("{name}, after a defeat"));
+
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.add_item("homing_thread", 1);
+        g.use_item("homing_thread", "hero", &app.ctx.content)
+            .expect("the thread glows");
+        put(&mut app, g);
+        to_thornwick(&mut app, &format!("{name}, by the homing thread"));
     }
 }
 
 #[test]
 fn a_save_from_the_island_and_a_new_game_do_not_move() {
-    let c = restart_content();
-    let was = read(ISLAND, &c);
-    let mut g = was.clone();
-    assert_eq!(settle(&mut g, &c), [""; 0]);
-    assert_eq!((at(&g), inn(&g)), (at(&was), inn(&was)));
-    assert_eq!(g.flags, was.flags);
-    assert_eq!(g.layout, c.layout.layout, "nor later, once ashore");
-    (g.map, g.x, g.y) = ("coast".into(), 15, 33);
-    assert_eq!(settle(&mut g, &c), [""; 0]);
-    assert_eq!(at(&g), INN);
+    let c = real();
+    for (name, text) in [("island", ISLAND)].iter().chain(&LATER_ON_THE_ISLAND) {
+        let was = read(text, &c);
+        let mut g = was.clone();
+        assert_eq!(settle(&mut g, &c), [""; 0], "{name}");
+        assert_eq!((at(&g), inn(&g)), (at(&was), inn(&was)), "{name}");
+        assert_eq!((&g.flags, g.time), (&was.flags, was.time), "{name}");
+        assert_eq!(g.layout, c.layout.layout, "{name}: nor later, once ashore");
+        (g.map, g.x, g.y) = ("thornwick".into(), 45, 57);
+        assert_eq!(settle(&mut g, &c), [""; 0], "{name}");
+        assert_eq!(at(&g), ("thornwick", 45, 57), "{name}");
+    }
+}
+
+#[test]
+fn a_later_layout_starts_nobody_again_but_who_never_did() {
+    let restart = real().layout.restart.expect("the chapter's").layout;
+    let c = with_moves(|t| t.replacen(&format!("\nlayout = {restart}\n"), "\nlayout = 8\n", 1));
+    // The boathouse's move went by the file's own number: here it is the later layout's.
+    let c = c.unwrap_or_else(|e| panic!("{}", e.join("\n")));
+    assert_eq!((restart, c.layout.layout), (7, 8));
+    let mut g = read(THORNWICK, &c);
+    g.layout = 7;
+    let (was, slept, time) = (g.clone(), g.last_inn.clone(), g.time);
+    assert_eq!(settle(&mut g, &c), [""; 0], "in the chapter already");
+    assert_eq!((at(&g), &g.last_inn, g.time), (at(&was), &slept, time));
+    assert_eq!((&g.flags, g.layout), (&was.flags, 8));
+
+    let mut g = read(THORNWICK, &c);
+    assert_eq!(g.layout, 6);
+    settle(&mut g, &c);
+    assert_eq!((at(&g), inn(&g), g.layout), (BEACH, BEACH, 8));
 }
 
 #[test]
 fn a_full_party_stays_as_it_is() {
-    let c = restart_content();
+    let c = real();
     let mut g = read(REEDHOLM, &c);
     let ids = |g: &GameState| g.party.iter().map(|m| m.id.clone()).collect::<Vec<_>>();
     let all = ["hero", "oswin", "ilka", "maelis", "corvin"];
@@ -229,7 +312,7 @@ fn a_full_party_stays_as_it_is() {
 
 #[test]
 fn vaedris_stays_beaten() {
-    let c = restart_content();
+    let c = real();
     let mut g = read(VAEDRIS, &c);
     settle(&mut g, &c);
     assert!(g.flags.contains("rootmother_down"));
@@ -239,8 +322,8 @@ fn vaedris_stays_beaten() {
 
 #[test]
 fn nobody_wakes_in_water_that_was_land() {
-    let c = flooded();
-    // Without a restart: off the water, to the last inn. Whoever is on land stays there.
+    let c = with_moves(|t| t.split("[restart]").next().unwrap().to_string()).unwrap();
+    // Without the restart: off the water, to the last inn. Whoever is on land stays there.
     for (name, text, water) in [
         ("drownway", DROWNWAY, true),
         ("north_bridge", NORTH_BRIDGE, true),
@@ -253,6 +336,89 @@ fn nobody_wakes_in_water_that_was_land() {
         assert!(stands(&g, &c), "{name}: {:?}", at(&g));
         assert_eq!(at(&g), if water { inn(&was) } else { at(&was) }, "{name}");
     }
+}
+
+/// The journal's page of quests as it is read on screen, with `quest` alone in progress.
+fn journal_of(c: &Content, art: &Art, quest: &str) -> (String, GameState) {
+    let settings = Settings {
+        effects: false,
+        language: "en".into(),
+        ..Settings::default()
+    };
+    let keys = Keymap::parse(Keymap::default_text()).unwrap();
+    let mut g = read(THORNWICK, c);
+    g.quests.clear();
+    // Taken on while its giver was still about.
+    let mut then = c.clone();
+    for n in then.npcs.values_mut() {
+        n.parked = false;
+    }
+    g.apply_all(&[format!("quest:start:{quest}")], &then);
+    match quest {
+        "tidewright_pages" => {
+            for page in ["tidewright_page_1", "tidewright_page_2"] {
+                g.add_item(page, 1);
+            }
+        }
+        "thorns_barley" => {
+            for _ in 0..3 {
+                g.record_defeat("bramblehog", "vale", &then);
+            }
+        }
+        _ => {}
+    }
+    assert_eq!(g.quest_phase(quest), QuestPhase::Active, "{quest}");
+    let mut app = App::new(Ctx::new(art.clone(), c.clone(), settings, keys));
+    app.begin(g, None);
+    let opened = std::mem::take(&mut app.queue);
+    app.stack.extend(opened);
+    app.tick();
+    let content = app.ctx.content.clone();
+    app.session.as_mut().unwrap().g.update_quests(&content);
+    let m = Menu::open(&app, Page::Quests);
+    app.stack.push(Mode::Menu(Box::new(m)));
+    app.tick();
+    let text = demo::text(&demo::render(&app, 160, 45));
+    (text, app.session.unwrap().g)
+}
+
+#[test]
+fn every_quest_whose_giver_is_away_is_out_of_the_journal_and_in_the_save() {
+    let (art, c) = load(|_, t| t.to_string());
+    let c = c.unwrap();
+    let mut away = Vec::new();
+    for (id, q) in &c.quests {
+        let (text, g) = journal_of(&c, &art, id);
+        let parked = c.npcs[&q.giver].parked;
+        assert_eq!(!text.contains(&q.title), parked, "{id}:\n{text}");
+        assert_eq!(g.quest_phase(id), QuestPhase::Active, "{id} waits");
+        if id == "tidewright_pages" {
+            assert_eq!(g.count("tidewright_page_1"), 1, "Nell's pages are kept");
+            assert_eq!(g.count("tidewright_page_2"), 1, "Nell's pages are kept");
+        }
+        if id == "thorns_barley" {
+            assert_eq!(g.quests[id].progress["hogs"], 3, "Oswin's hogs are kept");
+        }
+        if parked {
+            away.push(id.as_str());
+        }
+    }
+    away.sort_unstable();
+    assert_eq!(
+        away,
+        [
+            "bounty_blight",
+            "bounty_pack",
+            "bounty_raiders",
+            "fallen_crate",
+            "lantern_stone",
+            "rook_remedy",
+            "sunken_archive",
+            "thorns_barley",
+            "tidewright_pages",
+            "wolves_fold",
+        ]
+    );
 }
 
 #[test]
@@ -324,22 +490,24 @@ fn a_quest_whose_giver_is_parked_is_not_shown_but_waits_in_the_save() {
 
 #[test]
 fn the_restart_is_checked() {
-    let errors = |from: &str, to: &str| {
-        let r = RESTART.replacen(from, to, 1);
-        assert_ne!(r, RESTART);
-        restarting(&r).1.err().unwrap_or_default().join("\n")
-    };
     for (from, to, what) in [
         ("\"saltmere\"", "\"nowhere\"", "stay: unknown map nowhere"),
-        ("to = [\"vale\"", "to = [\"gone\"", "to: unknown map gone"),
-        ("15, 33", "0, 0", "inn: coast (0, 0) is not a walkable tile"),
+        ("to = [\"coast\"", "to = [\"gone\"", "to: unknown map gone"),
         (
-            "layout = LAYOUT",
-            "layout = 1",
-            "layout 1 is not between 2 and",
+            "inn = [\"coast\", 15, 33]",
+            "inn = [\"coast\", 0, 0]",
+            "inn: coast (0, 0) is not a walkable tile",
         ),
+        ("hour = 10", "hour = 24", "hour 24 is not between 0 and 23"),
+        ("layout = 7", "layout = 1", "layout 1 is not between 2 and"),
     ] {
-        let got = errors(from, to);
+        let errors = with_moves(|t| {
+            let (moves, restart) = t.split_once("[restart]").unwrap();
+            let changed = restart.replacen(from, to, 1);
+            assert_ne!(changed, restart, "{from}");
+            format!("{moves}[restart]{changed}")
+        });
+        let got = errors.err().unwrap_or_default().join("\n");
         assert!(
             got.contains(&format!("save_moves: restart: {what}")),
             "{what}: {got}"

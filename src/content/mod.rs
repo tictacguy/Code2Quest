@@ -219,6 +219,9 @@ pub struct Restart {
     pub stay: Vec<String>,
     pub to: (String, i32, i32),
     pub inn: (String, i32, i32),
+    /// The scene that tells the player, when the game opens. Empty: none.
+    #[serde(default)]
+    pub scene: String,
     /// The hour it is there, the day after the save's.
     #[serde(default)]
     pub hour: Option<u8>,
@@ -228,6 +231,13 @@ pub struct Restart {
 }
 
 impl Layout {
+    /// The restart due to a party saved on `layout`, standing on `map`.
+    pub fn restart_for(&self, layout: u32, map: &str) -> Option<&Restart> {
+        self.restart
+            .as_ref()
+            .filter(|r| layout < r.layout && !r.stay.iter().any(|m| m == map))
+    }
+
     /// The moves in the order they apply, each with the layout it leads to.
     pub fn steps(&self) -> Vec<(u32, &Move)> {
         let mut steps: Vec<(u32, &Move)> = self
@@ -1851,8 +1861,13 @@ impl Content {
                     r.layout, self.layout.layout
                 ));
             }
+            if !r.scene.is_empty() && !self.scenes.contains_key(&r.scene) {
+                err(format!("save_moves: restart: unknown scene {}", r.scene));
+            }
             if let Some(h) = r.hour.filter(|h| *h > 23) {
-                err(format!("save_moves: restart: hour {h} is not between 0 and 23"));
+                err(format!(
+                    "save_moves: restart: hour {h} is not between 0 and 23"
+                ));
             }
             for m in &r.stay {
                 if !self.maps.contains_key(m) {

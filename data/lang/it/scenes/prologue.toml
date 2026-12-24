@@ -322,3 +322,9 @@ say = [[
   "Meglio cercare un riparo prima che arrivi la notte.",
   "Non so se abbandonare l'isola sia stata la scelta giusta. Ma non c'era più niente per me in quel posto.",
 ]]
+
+[[scene]]
+id = "chapter_restart"
+
+[scene.nodes.a]
+say = [["La storia è cambiata: riparti dalla Costa, con tutto quello che avevi."]]

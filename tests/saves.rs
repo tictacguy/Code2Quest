@@ -223,7 +223,10 @@ fn a_save_on_the_old_saltmere_wakes_by_the_lighthouse_and_the_old_vale_by_thornw
     g.flags.insert("woke_in_vale".into());
     assert!(walkable(&c, "vale", 66, 77));
     assert!(!settle(&mut g, &c).is_empty(), "the old Vale moves");
-    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 66, 77, LAYOUT));
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("vale", 66, 77, LAYOUT)
+    );
     assert_eq!(g.last_inn, ("vale".to_string(), 66, 77));
 }
 
@@ -301,7 +304,10 @@ fn each_move_belongs_to_its_layout() {
     (g.x, g.y) = (40, 30);
     g.last_inn = ("vale".into(), 26, 16);
     assert!(!settle(&mut g, &c).is_empty(), "the old Vale moves");
-    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 66, 77, LAYOUT));
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("vale", 66, 77, LAYOUT)
+    );
     assert_eq!(g.last_inn, ("vale".to_string(), 66, 77));
 
     // Saved on the new Vale: it stays, even inside the old one's rectangle.
@@ -312,7 +318,10 @@ fn each_move_belongs_to_its_layout() {
     g.last_inn = ("vale".into(), 36, 19);
     assert!(walkable(&c, "vale", 36, 19));
     assert!(settle(&mut g, &c).is_empty(), "the new Vale is not moved");
-    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("vale", 36, 19, LAYOUT));
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("vale", 36, 19, LAYOUT)
+    );
 }
 
 #[test]
@@ -402,7 +411,10 @@ fn a_save_on_the_old_shore_path_of_reedholm_wakes_where_the_party_arrives() {
         }
         assert_eq!(g.flags.contains("met_ysmay"), met);
         assert!(!settle(&mut g, &c).is_empty(), "{x},{y} moves");
-        assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("reedholm", 1, 44, LAYOUT));
+        assert_eq!(
+            (g.map.as_str(), g.x, g.y, g.layout),
+            ("reedholm", 1, 44, LAYOUT)
+        );
         assert_eq!(g.last_inn, ("reedholm".to_string(), 1, 44));
         assert_eq!(
             armed(&g),
@@ -448,7 +460,10 @@ fn a_save_in_the_old_warren_wakes_on_its_first_floor() {
     g.last_inn = ("warren".into(), 19, 3);
     assert!(walkable(&c, "warren", 19, 3));
     assert!(settle(&mut g, &c).is_empty(), "the new warren is not moved");
-    assert_eq!((g.map.as_str(), g.x, g.y, g.layout), ("warren", 19, 3, LAYOUT));
+    assert_eq!(
+        (g.map.as_str(), g.x, g.y, g.layout),
+        ("warren", 19, 3, LAYOUT)
+    );
 }
 
 #[test]

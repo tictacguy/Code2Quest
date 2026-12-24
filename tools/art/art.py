@@ -42,6 +42,7 @@ import rare
 import reedholm
 import rooms
 import saltmere
+import shed
 import scarps
 import vale
 import scenes
@@ -54,7 +55,7 @@ import wilds
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
-          'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
+          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
           'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
           'homes': homes, 'grotto': grotto}

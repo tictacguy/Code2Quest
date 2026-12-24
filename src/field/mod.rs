@@ -1912,7 +1912,7 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     let mut notes = Vec::new();
     if g.layout < content.layout.layout {
         let steps = content.layout.steps();
-        let restart = content.layout.restart.as_ref();
+        let restart = content.layout.restart_for(g.layout, &g.map);
         let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
         layouts.extend(restart.map(|r| r.layout));
         layouts.sort_unstable();
@@ -1941,10 +1941,7 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
             if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
                 (g.last_inn.1, g.last_inn.2) = to;
             }
-            if let Some(r) = restart
-                && r.layout == layout
-                && !r.stay.contains(&g.map)
-            {
+            if let Some(r) = restart.filter(|r| r.layout == layout) {
                 notes.push(format!(
                     "{} {:?} -> {:?} (layout {layout}, restart)",
                     g.map,

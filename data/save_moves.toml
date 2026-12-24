@@ -87,7 +87,7 @@ to = [5, 8]
 # left the island begins it from its beginning, once, on the beach where the boat lands. Their
 # last inn goes there with them, or a defeat or a homing thread would leave them beyond the
 # water; the clock stands still at the hour of the landing, as the chapter wants it. All they
-# have and have done is kept. A layout after this one starts nobody again.
+# have and have done is kept, and `scene` tells them so once. A layout after this one starts nobody again.
 [restart]
 layout = 7
 stay = ["saltmere", "boathouse", "lighthouse", "lighthouse_attic", "lighthouse_gran",
@@ -96,3 +96,4 @@ to = ["coast", 15, 33]
 inn = ["coast", 15, 33]
 hour = 10
 set = ["clock_still"]
+scene = "chapter_restart"
