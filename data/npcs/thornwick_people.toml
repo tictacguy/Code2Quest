@@ -1437,9 +1437,6 @@ go = "home_4"
 [npc.nodes.home_4]
 when = ["item:shell_4"]
 do = ["take:shell_4:1", "set:shell_4_home"]
-go = "home_end"
-
-[npc.nodes.home_end]
 
 # --- Scribbolo, the archivist ---------------------------------------------------------------------
 
