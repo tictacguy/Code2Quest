@@ -3195,3 +3195,24 @@ mnUUUUUUUUUUUUum
 ..mUm......mum..
 ..mUm......mum..
 ...m........m...
+
+# The same boards with two iron mooring rings.
+sprite dock_h_rings
+size 16 16
+frame base
+............mmmm
+mmmm....mmmmqnUu
+nnUummmmnnUunUUu
+qnUunnUunnUunnUu
+nnUuqnUunnUunnUu
+qnUKnnUuqnUKnnUu
+nn454nUunn454nUu
+n4Uun2Uun4Uun2Uu
+q3Uun1Uun3Uun1Uu
+n2Uuq1Uun2Uun1Uu
+qn121nUuqn121nUu
+nnUunnUuUUUUUUUU
+UUUuUUUUUUUuUUUU
+uuUuuuuuuuUuuuuu
+aaUuaaaaaaUuaaaa
+.DUuDa.a.DUuDa.a

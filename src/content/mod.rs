@@ -81,6 +81,9 @@ impl Prelude {
     }
 }
 
+/// The longest a node may hold its frame with no words.
+pub const HOLD_MAX_MS: u32 = 10_000;
+
 /// The longest a prelude may last: it is there to settle in, not to wait through.
 pub const PRELUDE_MAX_MS: u32 = 20_000;
 
@@ -237,6 +240,18 @@ pub struct StartDef {
     /// Negative for the same reason as `clock`: older saves keep their class's clothes.
     #[serde(default)]
     pub outfits: String,
+    /// Monsters leave gold only while this condition holds ("item:coin_pouch"); without it
+    /// a won battle brings no gold and says nothing about gold. Empty: always.
+    #[serde(default)]
+    pub spoils_gold: String,
+    /// The scene shown once, just before the first battle (random or the story's), with the
+    /// flag `first_battle_seen`. The battle comes after it, as it was decided. Empty: none.
+    #[serde(default)]
+    pub first_battle: String,
+    /// The scene shown once, after the party wakes from its first defeat, with the flag
+    /// `first_defeat_seen`. Empty: none.
+    #[serde(default)]
+    pub first_defeat: String,
 }
 
 /// `data/tiles.toml`: the tiles, then how their sprites move.
@@ -856,8 +871,13 @@ impl Content {
                 err(format!("class {} defined twice", cl.id));
             }
             for l in &cl.skills {
-                if !self.skills.contains_key(&l.skill) {
-                    err(format!("class {}: unknown skill {}", cl.id, l.skill));
+                match self.skills.get(&l.skill) {
+                    None => err(format!("class {}: unknown skill {}", cl.id, l.skill)),
+                    Some(sk) if sk.kind == SkillKind::StealGold => err(format!(
+                        "class {}: {} steals gold, which only enemies do",
+                        cl.id, l.skill
+                    )),
+                    Some(_) => {}
                 }
             }
             for r in &cl.runes {
@@ -1013,6 +1033,14 @@ impl Content {
                 && !sprite(c)
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
+            }
+            if let Some(c) = &t.glow_color {
+                if art.palette.by_name(c).is_none() {
+                    err(format!("tile {}: glow_color: no colour {c}", t.id));
+                }
+                if t.glow.is_none() {
+                    err(format!("tile {}: glow_color without glow", t.id));
+                }
             }
             if let Some(l) = &t.leaves {
                 if !sprite(l) {
@@ -1173,6 +1201,11 @@ impl Content {
                     err(format!("companion {}: unknown gear {g}", p.id));
                 }
             }
+            for c in &p.locked_when {
+                if let Err(e) = self.check_cond(c) {
+                    err(format!("companion {}: locked_when: {e}", p.id));
+                }
+            }
         }
         for s in self.shops.values() {
             let mut seen = BTreeSet::new();
@@ -1183,6 +1216,12 @@ impl Content {
                 if !seen.insert(i) {
                     err(format!("shop {}: {i} is listed twice", s.id));
                 }
+            }
+            if !s.on_leave.is_empty() && !self.npcs.contains_key(&s.keeper) {
+                err(format!(
+                    "shop {}: on_leave is said by its keeper, and {} is no npc",
+                    s.id, s.keeper
+                ));
             }
             if !(0.0..=0.9).contains(&s.night_discount) {
                 err(format!(
@@ -1268,6 +1307,12 @@ impl Content {
                     err(format!(
                         "npc {}: schedule map {} does not exist",
                         n.id, s.map
+                    ));
+                }
+                if s.pose == Pose::Fallen {
+                    err(format!(
+                        "npc {}: fallen is for a place on a map, not a schedule",
+                        n.id
                     ));
                 }
             }
@@ -1480,8 +1525,13 @@ impl Content {
                 }
             }
             for p in &m.def.npcs {
-                if !self.npcs.contains_key(&p.npc) {
-                    err(format!("map {id}: unknown npc {}", p.npc));
+                match self.npcs.get(&p.npc) {
+                    None => err(format!("map {id}: unknown npc {}", p.npc)),
+                    Some(n) if n.parked => err(format!(
+                        "map {id}: npc {} is parked; a parked npc is placed on no map",
+                        p.npc
+                    )),
+                    Some(_) => {}
                 }
                 if !in_bounds(p.at) && m.def.generator.is_none() {
                     err(format!("map {id}: npc {} outside the map", p.npc));
@@ -1489,6 +1539,26 @@ impl Content {
                 for c in &p.when {
                     if let Err(e) = self.check_cond(c) {
                         err(format!("map {id}: {e}"));
+                    }
+                }
+                match p.pose {
+                    Pose::Stand => {}
+                    Pose::Sleep => err(format!(
+                        "map {id}: npc {}: sleep is for a schedule, not a place on a map",
+                        p.npc
+                    )),
+                    Pose::Fallen => {
+                        if let Some(n) = self.npcs.get(&p.npc)
+                            && art
+                                .sprite(&n.sprite)
+                                .and_then(|sp| sp.first_of(&["fallen"]))
+                                .is_none()
+                        {
+                            err(format!(
+                                "map {id}: npc {}: sprite {} has no fallen frame",
+                                p.npc, n.sprite
+                            ));
+                        }
                     }
                 }
             }
@@ -1511,9 +1581,38 @@ impl Content {
                 if ch.look_open.is_some() && ch.look.is_none() {
                     err(format!("map {id}: chest {}: look_open needs a look", ch.id));
                 }
+                for c in &ch.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: chest {}: {e}", ch.id));
+                    }
+                }
+                if ch.breaks.is_some() {
+                    // Once broken it is gone: nothing to hide it in, nothing left open.
+                    if ch.hidden || ch.look_open.is_some() {
+                        err(format!(
+                            "map {id}: chest {}: one that breaks is neither hidden nor left open",
+                            ch.id
+                        ));
+                    }
+                    if let Some(sc) = &ch.scene
+                        && !self.scenes.contains_key(sc)
+                    {
+                        err(format!("map {id}: chest {}: unknown scene {sc}", ch.id));
+                    }
+                } else if ch.scene.is_some() {
+                    err(format!(
+                        "map {id}: chest {}: a scene is only for one that breaks",
+                        ch.id
+                    ));
+                }
             }
             for s in &m.def.signs {
                 let at = s.at;
+                if s.save_before && s.scene.is_none() {
+                    err(format!(
+                        "map {id}: sign at {at:?} has save_before but no scene to play"
+                    ));
+                }
                 if !in_bounds(at) && m.def.generator.is_none() {
                     err(format!("map {id}: sign at {at:?} is outside the map"));
                 }
@@ -1598,6 +1697,25 @@ impl Content {
             if !self.scenes.contains_key(&self.start.scene) {
                 err(format!("start: unknown scene {}", self.start.scene));
             }
+            for (field, scene) in [
+                ("first_battle", &self.start.first_battle),
+                ("first_defeat", &self.start.first_defeat),
+            ] {
+                if !scene.is_empty() && !self.scenes.contains_key(scene) {
+                    err(format!("start: {field}: unknown scene {scene}"));
+                }
+            }
+            // The battle waits for this very scene to close.
+            if let Some(sc) = self.scenes.get(&self.start.first_battle) {
+                for (node, a) in node_actions(&sc.nodes) {
+                    if matches!(script::parse_action(a), Ok(script::Action::Scene(_))) {
+                        err(format!(
+                            "start: first_battle: scene {}: node {node}: {a} would lose the battle",
+                            sc.id
+                        ));
+                    }
+                }
+            }
         }
         for i in &self.start.items {
             if !self.items.contains_key(i) {
@@ -1607,6 +1725,7 @@ impl Content {
         for (field, cond) in [
             ("clock", &self.start.clock),
             ("outfits", &self.start.outfits),
+            ("spoils_gold", &self.start.spoils_gold),
         ] {
             if !cond.is_empty()
                 && let Err(e) = self.check_cond(cond)
@@ -1872,8 +1991,27 @@ impl Content {
                 && node.choices.is_empty()
                 && node.actions.is_empty()
                 && node.go.is_none()
+                && node.hold_ms.is_none()
             {
                 out.push(format!("node {name} is empty"));
+            }
+            if let Some(who) = node.speaker.as_deref()
+                && !who.is_empty()
+                && who != "hero"
+                && !self.npcs.contains_key(who)
+                && !self.companions.contains_key(who)
+                && !self.enemies.contains_key(who)
+            {
+                out.push(format!("node {name}: unknown speaker {who}"));
+            }
+            if let Some(ms) = node.hold_ms
+                && (node.frame.is_none()
+                    || !node.say.is_empty()
+                    || !(1..=HOLD_MAX_MS).contains(&ms))
+            {
+                out.push(format!(
+                    "node {name}: hold_ms holds a frame with no words, for 1 to {HOLD_MAX_MS} ms"
+                ));
             }
             if let Some(g) = &node.go
                 && !nodes.contains_key(g)
@@ -1894,6 +2032,9 @@ impl Content {
             }
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
+            }
+            if node.quiet && node.actions.is_empty() {
+                out.push(format!("node {name}: quiet, with no actions to keep quiet"));
             }
             if let Some(e) = node.emote.as_deref()
                 && e != "!"
@@ -2027,7 +2168,7 @@ impl Content {
                     .maps
                     .values()
                     .any(|m| m.def.npcs.iter().any(|p| p.npc == *n))
-                    || !self.npcs[*n].schedule.is_empty();
+                    || self.npcs[*n].kept_schedule().next().is_some();
                 if !placed {
                     err(format!(
                         "scene {id}: {n} has no story spot after the scene; they would vanish"
@@ -2084,7 +2225,7 @@ impl Content {
                         .map(|p| p.at)
                         .or_else(|| {
                             let d = self.npcs.get(n)?;
-                            d.schedule.iter().find(|s| s.map == *map).map(|s| s.at)
+                            d.kept_schedule().find(|s| s.map == *map).map(|s| s.at)
                         })
                 });
                 let Some(start) = start else {
