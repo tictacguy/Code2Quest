@@ -562,6 +562,29 @@ fn a_battle_is_fought_and_won_from_the_menus() {
         g.bestiary.contains_key("bramblehog"),
         "the bestiary remembers the enemy"
     );
+
+    // Once monsters leave gold only with the pouch, a win without it brings experience and
+    // no gold.
+    app.ctx.content.start.spoils_gold = "item:coin_pouch".into();
+    let (xp1, gold1) = {
+        let g = &app.session.as_ref().unwrap().g;
+        assert_eq!(g.count("coin_pouch"), 0, "no pouch");
+        (g.party[0].xp, g.gold)
+    };
+    app.start_battle(vec!["bramblehog".into()], None, None);
+    ticks(&mut app, BATTLE_FADE_OUT_FRAMES);
+    assert_eq!(top(&app), "battle");
+    for _ in 0..2000 {
+        if top(&app) != "battle" {
+            break;
+        }
+        app.press(Act::Confirm);
+        ticks(&mut app, 6);
+    }
+    settle(&mut app);
+    let g = &app.session.as_ref().unwrap().g;
+    assert!(g.party[0].xp > xp1, "experience for the win, pouch or not");
+    assert_eq!(g.gold, gold1, "no gold without the pouch");
 }
 
 /// A stand-in model: answers every request with the same line after a delay.

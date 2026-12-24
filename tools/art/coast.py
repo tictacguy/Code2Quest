@@ -456,6 +456,46 @@ def nest(gull):
     return g
 
 
+# Something small catching the light on the ground: a tapered four-point star, the upright arms
+# longer than the side ones, cream at the heart, lemon arms, gold tips and a bronze foot. No
+# outline and no shadow: it lies flush with the ground. f0 is the rest and reads on its own;
+# f1 f2 f3 are the twinkle, the star swelling and putting out four diagonal sparks.
+GLINT = [['..Y..',
+          '..L..',
+          'YLWLY',
+          '..L..',
+          '..y..'],
+         ['...Y...',
+          '...L...',
+          '..LWL..',
+          'YLWWWLY',
+          '..LWL..',
+          '...L...',
+          '...y...'],
+         ['....Y....',
+          '....L....',
+          '.L..L..L.',
+          '...LWL...',
+          'YLLWWWLLY',
+          '...LWL...',
+          '.L..L..L.',
+          '....L....',
+          '....y....']]
+FAINT = {'W': 'L', 'L': 'Y', 'Y': 'y'}   # the buried glint: every colour one step lower
+
+
+def glint(size, faint=False):
+    """16x16: the glint at size 0 (rest), 1 or 2, centred on (8, 11), a little low in the cell."""
+    g = grid(16, 16)
+    rows = GLINT[size]
+    h = len(rows) // 2
+    for y, r in enumerate(rows):
+        for x, k in enumerate(r):
+            if k != '.':
+                g[11 - h + y][8 - h + x] = FAINT.get(k, k) if faint else k
+    return g
+
+
 def kite():
     """16x16: the children's kite lying on the sand, nose up and a little turned: the left half
     red, the right half orange, a gold edge toward the sun, the spars in oak, and its grey tail
@@ -512,6 +552,10 @@ def sprites():
         (OUT, sprite_text('nest_eggs', 16, 16, [('base', nest(False))], "A gull's nest with three eggs.")),
         (OUT, sprite_text('nest_gull', 16, 16, [('base', nest(True))], 'The gull sitting on its nest.')),
         (OUT, sprite_text('kite', 16, 16, [('base', kite())], "The children's kite lying on the sand.")),
+        (OUT, sprite_text('glint', 16, 16, [(f'f{i}', glint(s)) for i, s in enumerate((0, 1, 2, 1))],
+                          'Something small catching the light: f0 at rest, f1 f2 f3 the twinkle.')),
+        (OUT, sprite_text('glint_faint', 16, 16, [(f'f{i}', glint(s, True)) for i, s in enumerate((0, 1, 2, 1))],
+                          'The same glint one step dimmer, for something half buried.')),
         (OUT, sprite_text('surf_a', 16, 16, surf(0),
                           'The sea at the foot of a cliff face: foam and fallen boulders; f0..f2 move the foam.')),
         (OUT, sprite_text('surf_b', 16, 16, surf(1))),
