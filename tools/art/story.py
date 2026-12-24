@@ -1695,7 +1695,7 @@ def beach():
 
 def date():
     """ST4, the date. Close on Gran's logbook, open on the desk before dawn by a candle: the
-    left page full of her small hand, the right page begun with the day's date on its top line,
+    left page in her small hand, a space left between two entries, the right page begun with the day's date on its top line,
     and a water stain swallowed the year. An inkwell, the quill in it. The flame sways, its light
     breathes on the paper, motes drift through it. The writing is strokes, not letters, so the
     frame needs no language; the narration gives the date."""
@@ -1732,7 +1732,9 @@ def date():
                 book[y][x] = 'X' if k % 2 == 0 else 'z'
     r = random.Random(23)
     def scribble(x0, x1, y, key, gaps=True):
-        """A line of small handwriting: strokes, loops, the gaps between words."""
+        """A line of small handwriting: strokes, loops, the gaps between words. Blank where the
+        date is shown over the book, with a margin for the large letters of a small window."""
+        blank = 84 <= y <= 111
         x = x0
         while x < x1:
             word = r.randint(3, 11)
@@ -1741,9 +1743,9 @@ def date():
                     break
                 h_ = r.choice((1, 1, 2, 2, 3))
                 for dy in range(h_):
-                    if book[y - dy][x + k] in 'zXeEf':
+                    if not blank and book[y - dy][x + k] in 'zXeEf':
                         book[y - dy][x + k] = key
-                if r.random() < 0.15 and book[y + 1][x + k] in 'zXeEf':
+                if r.random() < 0.15 and not blank and book[y + 1][x + k] in 'zXeEf':
                     book[y + 1][x + k] = key                          # a tail below the line
             x += word + (r.randint(2, 4) if gaps else 1)
     for y in range(by0 + 14, by1 - 10, 7):                            # the left page, full
