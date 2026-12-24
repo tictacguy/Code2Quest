@@ -1031,6 +1031,14 @@ impl Content {
             {
                 err(format!("tile {}: no chimney sprite {c}", t.id));
             }
+            if let Some(c) = &t.glow_color {
+                if art.palette.by_name(c).is_none() {
+                    err(format!("tile {}: glow_color: no colour {c}", t.id));
+                }
+                if t.glow.is_none() {
+                    err(format!("tile {}: glow_color without glow", t.id));
+                }
+            }
             if let Some(l) = &t.leaves {
                 if !sprite(l) {
                     err(format!("tile {}: no leaf sprite {l}", t.id));

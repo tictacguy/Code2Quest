@@ -536,16 +536,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);
-    let warm = Some(LANTERN);
     let mut lights: Vec<Light> = trailer_light.into_iter().collect();
     for ty in (y0 - 2)..=(y1 + 2) {
         for tx in (x0 - 2)..=(x1 + 2) {
-            if let Some(r) = f.tile(tx, ty).and_then(|i| content.tile(i).glow) {
+            let Some(t) = f.tile(tx, ty).map(|i| content.tile(i)) else {
+                continue;
+            };
+            if let Some(r) = t.glow {
                 lights.push(Light {
                     x: tx * TILE + TILE / 2 - cam_x,
                     y: ty * TILE + TILE / 2 - cam_y,
                     radius: f32::from(r),
-                    warm,
+                    warm: Some(t.glow_color.as_deref().map_or(LANTERN, |c| art.color(c))),
                 });
             }
         }

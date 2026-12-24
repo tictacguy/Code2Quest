@@ -964,6 +964,11 @@ pub struct TileDef {
     /// Gives off light after dark and in dungeons: the radius in pixels.
     #[serde(default)]
     pub glow: Option<u8>,
+    /// The colour of that light on dark maps and in dungeons, by palette name as in `color`;
+    /// without it, a lantern's amber. Outdoors it changes nothing: there every light glows
+    /// in the same two warm colours, so on a street lamp it has no effect.
+    #[serde(default)]
+    pub glow_color: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
