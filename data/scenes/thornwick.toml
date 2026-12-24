@@ -819,7 +819,7 @@ start = "a"
 
 [scene.nodes.a]
 speaker = ""
-say = [["The cave ends in a hall full of books. On the far wall there's a great stone wheel, still.", "From a hole in the ceiling a bucket hangs over an empty tank."]]
+say = [["The cave ends in a hall full of books. On the far wall there's a great stone wheel, still.", "Beside an empty tank stands a bucket."]]
 go = "b"
 
 [scene.nodes.b]

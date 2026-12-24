@@ -414,7 +414,7 @@ say = [["La quarta è fuori posto.", "...Come facevo a saperlo?"]]
 id = "lair_enter"
 
 [scene.nodes.a]
-say = [["La grotta finisce in una sala piena di libri. Sulla parete in fondo c'è una grande ruota di pietra, ferma.", "Da un buco nel soffitto pende un secchio, sopra una vasca vuota."]]
+say = [["La grotta finisce in una sala piena di libri. Sulla parete in fondo c'è una grande ruota di pietra, ferma.", "Accanto a una vasca vuota c'è un secchio."]]
 
 [scene.nodes.b]
 say = [["Quello è il secchio del nostro pozzo.", "Diciannove anni che bevo quest'acqua, e sotto c'era una biblioteca."]]
