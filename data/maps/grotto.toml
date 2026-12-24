@@ -101,10 +101,6 @@ at = [22, 14]
 text = ["The water gives off light. It's green."]
 
 [[signs]]
-at = [19, 15]
-text = ["The water gives off light. It's green."]
-
-[[signs]]
 at = [20, 15]
 text = ["The water gives off light. It's green."]
 
