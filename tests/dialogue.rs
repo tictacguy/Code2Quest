@@ -1,6 +1,6 @@
-//! The dialogue box: words in short steps, broken between words and never full to the edge,
-//! twice the size of the interface text where the box has the room, and each step moves on
-//! only with Enter.
+//! The dialogue box: words in short steps of three lines, broken between words and as wide
+//! as the box, twice the size of the interface text where the box has the room, and each
+//! step moves on only with Enter.
 
 use code2quest::app::talk::{PAGE_CHARS, PAGE_LINES, pages};
 use code2quest::app::{App, Ctx, Mode, demo};
@@ -32,7 +32,7 @@ fn page(app: &App) -> String {
 
 #[test]
 fn a_long_line_comes_in_short_steps_broken_between_words() {
-    let steps = pages(LONG);
+    let steps = pages(LONG, PAGE_CHARS);
     assert!(steps.len() >= 2, "{steps:?}");
     let words: Vec<&str> = LONG.split_whitespace().collect();
     let mut again = Vec::new();
@@ -47,16 +47,16 @@ fn a_long_line_comes_in_short_steps_broken_between_words() {
     assert_eq!(again, words, "every word whole, in order");
     // A word longer than a line is cut, and a short line stays one step.
     assert_eq!(
-        pages(&"x".repeat(PAGE_CHARS + 4)),
+        pages(&"x".repeat(PAGE_CHARS + 4), PAGE_CHARS),
         vec![format!("{}\nxxxx", "x".repeat(PAGE_CHARS))]
     );
-    assert_eq!(pages("Hello."), vec!["Hello.".to_string()]);
+    assert_eq!(pages("Hello.", PAGE_CHARS), vec!["Hello.".to_string()]);
 }
 
 #[test]
 fn each_step_moves_on_only_with_enter() {
     let mut app = talking(LONG);
-    let steps = pages(LONG);
+    let steps = pages(LONG, PAGE_CHARS);
     assert_eq!(page(&app), steps[0].replace('\n', " "));
     // Esc does not skip it.
     app.press(Act::Cancel);
@@ -96,6 +96,51 @@ fn the_words_are_twice_the_size_where_the_box_has_room() {
     // A small terminal keeps them as text.
     let text = demo::text(&demo::render(&app, 80, 24));
     assert!(text.contains("Hello there, traveller."), "{text}");
+}
+
+#[test]
+fn the_words_fill_the_box_from_edge_to_edge() {
+    // 1366x768 and 1920x1080, where the words are twice the size and the box is 94 cells
+    // inside (46 characters a line), and a small terminal, where they are text in a box
+    // 78 cells inside. Each step holds as many words as three lines of the box take, more
+    // than three lines of a fixed 36, and every word comes once, whole and in order.
+    let words: Vec<&str> = LONG.split_whitespace().collect();
+    for (w, h) in [(227, 64), (160, 45), (80, 24)] {
+        let mut app = talking(LONG);
+        let mut seen: Vec<String> = Vec::new();
+        for n in 0.. {
+            assert!(n < 20, "{w}x{h}: the line never ends");
+            // Drawn once to take the box's measure, written out, and drawn again.
+            let _ = demo::render(&app, w, h);
+            for _ in 0..300 {
+                app.tick();
+            }
+            let buf = demo::render(&app, w, h);
+            let step = page(&app);
+            if n == 0 {
+                assert!(
+                    step.chars().count() > PAGE_LINES * (PAGE_CHARS + 1),
+                    "{w}x{h}: the first step stops short of the box's edge: {step:?}"
+                );
+            }
+            if w == 80 {
+                // As text: every word of the step on the screen whole, none cut at the edge.
+                let cells = demo::text(&buf);
+                let on_screen: Vec<&str> = cells
+                    .split(|c: char| c.is_whitespace() || c == '│')
+                    .collect();
+                for word in step.split_whitespace() {
+                    assert!(on_screen.contains(&word), "{w}x{h}: {word:?} cut:\n{cells}");
+                }
+            }
+            seen.extend(step.split_whitespace().map(String::from));
+            app.press(Act::Confirm);
+            if !matches!(app.stack.last(), Some(Mode::Talk(_))) {
+                break;
+            }
+        }
+        assert_eq!(seen, words, "{w}x{h}: every word once, in order");
+    }
 }
 
 /// Enter until no dialogue is left on the stack; how many presses it took.
@@ -157,7 +202,7 @@ fn enter_closes_a_dialogue_opened_over_a_shop_the_inn_or_the_baths() {
     app.show_lines(vec![LONG.to_string()]);
     assert_eq!(
         enter_until_closed(&mut app, 50),
-        Some(2 * pages(LONG).len())
+        Some(2 * pages(LONG, PAGE_CHARS).len())
     );
     assert!(
         matches!(app.stack.last(), Some(Mode::Shop(_))),

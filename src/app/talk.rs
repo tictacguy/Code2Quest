@@ -12,6 +12,7 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Widget, Wrap};
+use std::cell::Cell;
 use std::collections::VecDeque;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -168,7 +169,12 @@ impl Opening {
 pub struct Talk {
     src: Src,
     beats: VecDeque<Beat>,
+    /// The line on screen, whole, and which of its steps shows.
     line: Option<(Option<Speaker>, String)>,
+    step: usize,
+    /// Characters on a line of the box, as it was last drawn: the line's steps are made to
+    /// fill it.
+    cols: Cell<usize>,
     shown: usize,
     choices: Vec<Choice>,
     cursor: usize,
@@ -194,6 +200,8 @@ impl Talk {
             src,
             beats: VecDeque::new(),
             line: None,
+            step: 0,
+            cols: Cell::new(PAGE_CHARS),
             shown: 0,
             choices: Vec::new(),
             cursor: 0,
@@ -387,9 +395,15 @@ impl Talk {
         self.advance(app);
     }
 
+    /// A scene, from its `start` or from the first of its `talk` entries that holds.
     pub fn scene(app: &mut App, id: &str) -> Talk {
         let mut t = Talk::empty(Src::Scene(id.to_string()));
-        let start = app.ctx.content.scenes.get(id).map(|s| s.start.clone());
+        let content = &app.ctx.content;
+        let start = content.scenes.get(id).and_then(|sc| {
+            let g = app.session.as_ref().map(|s| &s.g);
+            sc.opening(|when| g.is_none_or(|g| g.check_all(when, content)))
+                .map(str::to_string)
+        });
         if let Some(start) = start {
             t.enter(app, &start);
         }
@@ -465,10 +479,31 @@ impl Talk {
         })
     }
 
-    /// Queue a node's beats in front of what is left.
+    /// The node to play on reaching `id`: past every node whose `when` does not hold, along
+    /// their `go`. None once one with no `go` is passed over, or the way comes round again.
+    fn playable<'a>(&self, app: &'a App, id: &str) -> Option<&'a Node> {
+        let content = &app.ctx.content;
+        let g = app.session.as_ref().map(|s| &s.g);
+        let mut id = id.to_string();
+        let mut passed = std::collections::BTreeSet::new();
+        loop {
+            let Some(node) = self.node(app, &id) else {
+                tracing::error!("dialogue node {id} not found");
+                return None;
+            };
+            if g.is_none_or(|g| g.check_all(&node.when, content)) {
+                return Some(node);
+            }
+            if !passed.insert(id) {
+                return None;
+            }
+            id = node.go.clone()?;
+        }
+    }
+
+    /// Queue a node's beats in front of what is left: the first one that plays from `id`.
     fn enter(&mut self, app: &mut App, id: &str) {
-        let Some(node) = self.node(app, id).cloned() else {
-            tracing::error!("dialogue node {id} not found");
+        let Some(node) = self.playable(app, id).cloned() else {
             return;
         };
         let speaker = self.speaker(app, node.speaker.as_deref());
@@ -532,15 +567,37 @@ impl Talk {
         false
     }
 
-    /// Show a line in short steps: its first page now, the others next, each on Enter.
+    /// Show a line in short steps, as wide as the box: its first one now, the others each
+    /// on Enter.
     fn show(&mut self, speaker: Option<Speaker>, line: &str) {
-        let mut pages = pages(line).into_iter();
-        let first = pages.next().unwrap_or_default();
-        for p in pages.rev() {
-            self.beats.push_front(Beat::Line(speaker.clone(), p));
-        }
-        self.line = Some((speaker, first));
+        self.line = Some((speaker, line.to_string()));
+        self.step = 0;
         self.shown = 0;
+    }
+
+    /// The line's steps, in a box `cols` characters wide.
+    fn steps(&self, cols: usize) -> Vec<String> {
+        self.line
+            .as_ref()
+            .map(|(_, l)| pages(l, cols))
+            .unwrap_or_default()
+    }
+
+    /// The step on screen in a box `cols` characters wide, its lines joined with `\n`.
+    fn step_text(&self, cols: usize) -> String {
+        let mut steps = self.steps(cols);
+        let last = steps.len().saturating_sub(1);
+        steps.drain(..).nth(self.step.min(last)).unwrap_or_default()
+    }
+
+    /// Another step of the line on Enter, if it has one.
+    fn next_step(&mut self) -> bool {
+        let more = self.step + 1 < self.steps(self.cols.get()).len();
+        if more {
+            self.step += 1;
+            self.shown = 0;
+        }
+        more
     }
 
     /// Run beats until a line or choice needs the player, or the talk ends.
@@ -597,7 +654,7 @@ impl Talk {
                         self.resolve_wait(app, r.ok());
                         return;
                     }
-                    self.line = Some((w.speaker.clone(), "...".into()));
+                    self.show(w.speaker.clone(), "...");
                     self.shown = 3;
                     self.waiting = Some(w);
                     return;
@@ -632,10 +689,7 @@ impl Talk {
 
     /// The step on screen, its lines joined with spaces.
     pub fn page(&self) -> String {
-        self.line
-            .as_ref()
-            .map(|(_, l)| l.replace('\n', " "))
-            .unwrap_or_default()
+        self.step_text(self.cols.get()).replace('\n', " ")
     }
 
     /// People in the scene are walking, with the box hidden.
@@ -694,10 +748,7 @@ impl Talk {
     }
 
     fn line_len(&self) -> usize {
-        self.line
-            .as_ref()
-            .map(|(_, l)| l.chars().count())
-            .unwrap_or(0)
+        self.step_text(self.cols.get()).chars().count()
     }
 
     pub fn key(&mut self, app: &mut App, act: Option<Act>) -> Flow {
@@ -732,7 +783,7 @@ impl Talk {
                 self.resolve_wait(app, None);
             } else if self.shown < self.line_len() {
                 self.shown = self.line_len();
-            } else if self.choices.is_empty() {
+            } else if self.choices.is_empty() && !self.next_step() {
                 self.advance(app);
             }
         }
@@ -767,6 +818,7 @@ impl Talk {
                     // A quiet "thinking" pulse while waiting.
                     if let Some((_, l)) = self.line.as_mut() {
                         *l = ".".repeat(1 + (app.frame / 10 % 3) as usize);
+                        self.step = 0;
                         self.shown = l.len();
                     }
                     return Flow::Stay;
@@ -822,13 +874,22 @@ impl Talk {
                 );
             }
         }
-        if let Some((_, line)) = &self.line {
-            let shown: String = line.chars().take(self.shown).collect();
+        if self.line.is_some() {
+            // Twice the size where three lines of it fit and a line holds enough words, a
+            // cell in from either edge (the mark sits below the third line); else as text.
+            let wide = usize::from(text_area.width.saturating_sub(2)) / 2;
+            let big = wide >= PAGE_CHARS && text_area.height > 2 * PAGE_LINES as u16;
+            let cols = if big {
+                wide
+            } else {
+                usize::from(text_area.width.saturating_sub(1))
+            };
+            self.cols.set(cols);
+            let shown: String = self.step_text(cols).chars().take(self.shown).collect();
             let more = self.shown >= self.line_len()
                 && self.choices.is_empty()
                 && (app.frame / 12).is_multiple_of(2);
-            let big = (2 * PAGE_CHARS + 2) as u16;
-            if text_area.width >= big && text_area.height > 2 * PAGE_LINES as u16 {
+            if big {
                 // Twice the size of the interface text, in the box's own colours, a cell in from its edge.
                 let (cw, ch) = (
                     i32::from(text_area.width) * CW,
@@ -1062,9 +1123,7 @@ impl Talk {
                 rect = Rect::new(rect.x + pw + 3, rect.y, rect.width - pw - 3, rect.height);
             }
         }
-        if let Some((_, line)) = &self.line
-            && !rect.is_empty()
-        {
+        if self.line.is_some() && !rect.is_empty() {
             let mut t = fit.backdrop(&c, rect);
             let mut y = 1;
             if let Some(sp) = speaking {
@@ -1073,7 +1132,15 @@ impl Talk {
             }
             let cols = (t.width as i32 / CW) as usize;
             let rows = ((t.height as i32 - y) / CH).max(0) as usize;
-            let (scale, lines) = stage_words(line, self.shown, cols, rows);
+            // Steps as wide as the band, at the size their lines will have, clear of the mark.
+            let fill = if rows >= 2 * PAGE_LINES {
+                cols.saturating_sub(2) / 2
+            } else {
+                cols.saturating_sub(2)
+            };
+            self.cols.set(fill);
+            let line = self.step_text(fill);
+            let (scale, lines) = stage_words(&line, self.shown, cols, rows);
             for (k, l) in lines.iter().enumerate() {
                 big_text(&mut t, 0, y + k as i32 * scale * CH, l, ui::TEXT, scale);
             }
@@ -1252,7 +1319,9 @@ impl Fit {
     }
 }
 
-/// Characters on a line of dialogue, and lines in one step: short enough to read at a glance.
+/// The fewest characters a line of the box holds at twice the size (with fewer the words are
+/// plain text), and a line until the box is drawn and its lines fill it; lines in one step,
+/// few enough to read at a glance.
 pub const PAGE_CHARS: usize = 36;
 pub const PAGE_LINES: usize = 3;
 const CW: i32 = crate::render::png::CW as i32;
@@ -1305,24 +1374,25 @@ pub fn stage_words(page: &str, shown: usize, cols: usize, rows: usize) -> (i32, 
     (scale, out)
 }
 
-/// A line of dialogue in steps of at most `PAGE_LINES` lines of `PAGE_CHARS`, broken between
-/// words (a word longer than a line is cut). Lines are joined with `\n`.
-pub fn pages(text: &str) -> Vec<String> {
+/// A line of dialogue in steps of at most `PAGE_LINES` lines of `cols` characters, broken
+/// between words (a word longer than a line is cut). Lines are joined with `\n`.
+pub fn pages(text: &str, cols: usize) -> Vec<String> {
+    let cols = cols.max(1);
     let mut lines: Vec<String> = Vec::new();
     for para in text.split('\n') {
         let mut cur = String::new();
         for word in para.split_whitespace() {
             let mut word = word.to_string();
-            while word.chars().count() > PAGE_CHARS {
+            while word.chars().count() > cols {
                 if !cur.is_empty() {
                     lines.push(std::mem::take(&mut cur));
                 }
-                let head: String = word.chars().take(PAGE_CHARS).collect();
-                word = word.chars().skip(PAGE_CHARS).collect();
+                let head: String = word.chars().take(cols).collect();
+                word = word.chars().skip(cols).collect();
                 lines.push(head);
             }
             let len = cur.chars().count();
-            if len > 0 && len + 1 + word.chars().count() > PAGE_CHARS {
+            if len > 0 && len + 1 + word.chars().count() > cols {
                 lines.push(std::mem::take(&mut cur));
             }
             if !cur.is_empty() {

@@ -1398,6 +1398,10 @@ pub struct Choice {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
+    /// Played only while these hold; otherwise the whole node is passed over for its `go`
+    /// (the talk ends there if it has none). Read on reaching the node.
+    #[serde(default)]
+    pub when: Vec<String>,
     /// One of these is picked each time (variation); each is a list of lines.
     #[serde(default)]
     pub say: Vec<Vec<String>>,

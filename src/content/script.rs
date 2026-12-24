@@ -52,6 +52,9 @@ pub enum Cond {
     Event(String),
     Chance(f64),
     Not(Box<Cond>),
+    /// `any:flag:a|flag:b` holds when at least one of the listed conditions does, and
+    /// `any2:item:a|item:b|item:c` when at least two do: this many, of these.
+    Any(usize, Vec<Cond>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,6 +160,25 @@ pub fn parse_cond(text: &str) -> Result<Cond, String> {
     }
     let (head, rest) = t.split_once(':').unwrap_or((t, ""));
     let bad = || format!("bad condition {text:?}");
+    if let Some(need) = match head {
+        "any" => Some(1),
+        "any2" => Some(2),
+        _ => None,
+    } {
+        // Split on every |, so an any: inside another is one condition alone, and fails.
+        let list = rest
+            .split('|')
+            .map(parse_cond)
+            .collect::<Result<Vec<_>, _>>()?;
+        // With only as many as it needs, every one must hold: separate conditions say that.
+        if list.len() <= need {
+            return Err(format!(
+                "{text:?}: {head}: lists at least {} conditions, split by |",
+                need + 1
+            ));
+        }
+        return Ok(Cond::Any(need, list));
+    }
     let num = |s: &str| s.trim().parse::<u32>().map_err(|_| bad());
     Ok(match head {
         "flag" if !rest.is_empty() => Cond::Flag(rest.into()),
@@ -396,6 +418,35 @@ mod tests {
         assert!(parse_cond("time:noon").is_err());
         assert!(parse_cond("flagg:a").is_err());
         assert!(parse_cond("quest:q=maybe").is_err());
+    }
+
+    #[test]
+    fn parses_any_of_a_list() {
+        let flag = |f: &str| Cond::Flag(f.into());
+        assert_eq!(
+            parse_cond("any:flag:a|!flag:b").unwrap(),
+            Cond::Any(1, vec![flag("a"), Cond::Not(Box::new(flag("b")))])
+        );
+        assert_eq!(
+            parse_cond("any2:item:x|item:y|item:z>=2").unwrap(),
+            Cond::Any(
+                2,
+                vec![
+                    Cond::Item("x".into(), 1),
+                    Cond::Item("y".into(), 1),
+                    Cond::Item("z".into(), 2)
+                ]
+            )
+        );
+        assert_eq!(
+            parse_cond("!any:flag:a|flag:b").unwrap(),
+            Cond::Not(Box::new(Cond::Any(1, vec![flag("a"), flag("b")])))
+        );
+        for bad in ["any:flag:a", "any2:flag:a|flag:b", "any:", "any:flag:a|"] {
+            assert!(parse_cond(bad).is_err(), "{bad}");
+        }
+        assert!(parse_cond("any:flag:a|flag:b|flagg:c").is_err());
+        assert!(parse_cond("any:flag:a|any:flag:b|flag:c").is_err());
     }
 
     #[test]

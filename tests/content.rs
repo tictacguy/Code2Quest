@@ -49,13 +49,18 @@ fn all_conditions(c: &Content) -> Vec<String> {
             out.extend(t.when.iter().cloned());
         }
         for n in npc.nodes.values() {
+            out.extend(n.when.iter().cloned());
             for ch in &n.choices {
                 out.extend(ch.when.iter().cloned());
             }
         }
     }
     for s in c.scenes.values() {
+        for t in &s.talk {
+            out.extend(t.when.iter().cloned());
+        }
         for n in s.nodes.values() {
+            out.extend(n.when.iter().cloned());
             for ch in &n.choices {
                 out.extend(ch.when.iter().cloned());
             }
@@ -1141,6 +1146,7 @@ fn quests_and_flags_refer_to_things_that_can_happen() {
         match cond {
             Cond::Flag(f) => out.push(f.clone()),
             Cond::Not(inner) => flags_in(inner, out),
+            Cond::Any(_, list) => list.iter().for_each(|c| flags_in(c, out)),
             _ => {}
         }
     }
