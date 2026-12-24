@@ -59,3 +59,75 @@ item = "tonic"
 id = "grotto_hollow"
 at = [23, 21]
 item = "clear_drops"
+
+# What can be read on the way down. The niche stands in the wall, over the passage.
+
+[[signs]]
+at = [11, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [12, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [13, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [14, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+[[signs]]
+at = [15, 9]
+text = ["Twenty-three shells in a row, from the smallest to the biggest."]
+
+# The pool, from every cell of its edge.
+
+[[signs]]
+at = [20, 13]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [21, 13]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [19, 14]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [22, 14]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [19, 15]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [20, 15]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [23, 15]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [21, 16]
+text = ["The water gives off light. It's green."]
+
+[[signs]]
+at = [22, 16]
+text = ["The water gives off light. It's green."]
+
+# The door at the end.
+
+[[signs]]
+at = [23, 1]
+text = ["A stone door, at the bottom of a cave. It's ajar."]
+
+# Past the niche for the first time: the two cells are the whole width of the passage. Once.
+[[triggers]]
+id = "niche_mira"
+at = [[13, 10], [13, 11]]
+scene = "niche_mira"
