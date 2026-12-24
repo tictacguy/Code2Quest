@@ -1,9 +1,9 @@
 //! Every legend key in the maps (the map's own legend and those of its patch sets) is one character
 //! that any editor and font shows the same way: ASCII, one of the Greek letters that look like no
-//! Latin letter, one of a few Latin-1 symbols, or one of fifteen box-drawing corners and joins,
+//! Latin letter, one of a few Latin-1 symbols, or one of fourteen box-drawing corners and joins,
 //! each one column wide. Greek letters that pass for Latin ones (ο α ε ι κ ν ρ τ υ χ), symbols that
 //! pass for a letter or another key (µ, × and ¦), the box-drawing lines that pass for an ASCII key
-//! (─ for -, │ for |, ═ for =, ┼ for +, ╬ for #), the other box-drawing characters (rounded,
+//! (─ for -, │ and ║ for |, ═ for =, ┼ for +, ╬ for #), the other box-drawing characters (rounded,
 //! dashed, heavy or mixed lines), accented letters and Cyrillic are refused, so a grid cannot hold
 //! a key that reads as another one. The same goes for every character of the grids themselves, the
 //! map's and its patch sets', so a stray look-alike typed straight into a grid is caught too.
@@ -17,8 +17,9 @@ const GREEK: &str = "ΓΔΘΛΞΠΣΦΨΩβγδζηθλμξπσφψω";
 const LATIN1: &str = "§¶¤±÷°¬¢£¥«»";
 
 /// The box-drawing lines a legend may use: thin and double corners and joins, one column wide,
-/// none combining. Not ─, │, ═, ┼ or ╬, which read as -, |, =, + and #.
-const BOX: &str = "┌┐└┘├┤┬┴║╔╗╚╝╠╣";
+/// none combining. Not ─, │, ║, ═, ┼ or ╬, which read as -, |, |, =, + and #.
+// ┬ └ ┐ ┌ stay: in a monospace font their strokes touch the cell's edge, T, L, 7 and r don't.
+const BOX: &str = "┌┐└┘├┤┬┴╔╗╚╝╠╣";
 
 /// The box-drawing block (U+2500 to U+257F): outside `BOX`, never a key, never in a grid.
 const BOX_BLOCK: std::ops::RangeInclusive<char> = '\u{2500}'..='\u{257f}';
@@ -238,18 +239,18 @@ fn look_alikes_and_foreign_letters_are_refused() {
 }
 
 #[test]
-fn only_the_fifteen_box_drawing_lines_pass() {
-    assert_eq!(BOX.chars().count(), 15);
+fn only_the_fourteen_box_drawing_lines_pass() {
+    assert_eq!(BOX.chars().count(), 14);
     let mut seen: Vec<char> = BOX.chars().collect();
     seen.sort();
     seen.dedup();
-    assert_eq!(seen.len(), 15, "no line twice");
+    assert_eq!(seen.len(), 14, "no line twice");
     for c in BOX.chars() {
         assert!(BOX_BLOCK.contains(&c), "{c:?} is in the box-drawing block");
         assert_eq!(refuse(&c.to_string()), None, "{c:?} should pass");
     }
     let refused: Vec<char> = BOX_BLOCK.filter(|c| !BOX.contains(*c)).collect();
-    assert_eq!(refused.len(), 128 - 15);
+    assert_eq!(refused.len(), 128 - 14);
     for c in refused {
         assert_eq!(
             refuse_char(c),
@@ -259,7 +260,14 @@ fn only_the_fifteen_box_drawing_lines_pass() {
         );
     }
     // The lines that read as an ASCII key are refused like the rest of the block.
-    for (line, key) in [('─', '-'), ('│', '|'), ('═', '='), ('┼', '+'), ('╬', '#')] {
+    for (line, key) in [
+        ('─', '-'),
+        ('│', '|'),
+        ('║', '|'),
+        ('═', '='),
+        ('┼', '+'),
+        ('╬', '#'),
+    ] {
         assert!(!BOX.contains(line), "{line:?} reads as {key:?}");
         assert_eq!(
             refuse_char(line),
