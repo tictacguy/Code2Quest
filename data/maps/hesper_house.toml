@@ -41,3 +41,11 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "P" = "plant"
+
+[[npcs]]
+npc = "twinda"
+at = [2, 3]
+
+[[npcs]]
+npc = "twondo"
+at = [6, 3]

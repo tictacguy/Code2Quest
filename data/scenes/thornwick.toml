@@ -1462,3 +1462,21 @@ start = "a"
 speaker = "hero"
 say = [["He was here yesterday. The marks of his games are still in the dirt.", "...No. They aren't."]]
 do = ["quest:start:where_is_nilo"]
+
+# --- First battle and first defeat (7.2, 7.5): data/start.toml --------------------------------------
+
+[[scene]]
+id = "first_battle"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["I've never fought. But these clothes... it's as if they know what to do."]]
+
+[[scene]]
+id = "first_defeat"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["What... happened? I remember the blow. Then nothing."]]

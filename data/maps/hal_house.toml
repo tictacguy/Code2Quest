@@ -41,13 +41,13 @@ grid = '''
 "k" = "chair_side_l_rug"
 "d" = "dresser"
 
-[[npcs]]
-npc = "hal"
-at = [5, 3]
-facing = "down"
-
 [[chests]]
 id = "hal_bookshelf"
 at = [2, 1]
 item = "tidewright_page_5"
 hidden = true
+
+[[npcs]]
+npc = "scribbolo"
+at = [5, 3]
+facing = "down"

@@ -42,3 +42,7 @@ grid = '''
 "_" = "rug"
 "o" = "window"
 "u" = "basket"
+
+[[npcs]]
+npc = "bucklara"
+at = [6, 3]

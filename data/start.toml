@@ -13,3 +13,8 @@ minute = 40620
 # so a save from before the island (0.1.2), which has neither, keeps its clock and clothes.
 clock = "!flag:clock_still"
 outfits = "!flag:plain_clothes"
+# Chapter 1: monsters leave gold only once Skrimpa has given the hero a pouch to keep it in.
+spoils_gold = "item:coin_pouch"
+# Shown once: before the first battle of the game, and on waking from the first defeat.
+first_battle = "first_battle"
+first_defeat = "first_defeat"

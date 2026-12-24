@@ -198,74 +198,6 @@ at = [22, 30]
 to = "brannock_house"
 pos = [5, 5]
 
-[[npcs]]
-npc = "oswin"
-at = [67, 49]
-facing = "right"
-
-[[npcs]]
-npc = "dunstan"
-at = [75, 51]
-wander = 2
-
-[[npcs]]
-npc = "hesper"
-at = [55, 30]
-when = ["!time:night"]
-wander = 1
-
-[[npcs]]
-npc = "kit"
-at = [47, 29]
-when = ["!time:night"]
-wander = 2
-
-[[npcs]]
-npc = "rook"
-at = [43, 55]
-when = ["!time:night"]
-facing = "right"
-
-[[npcs]]
-npc = "wynne"
-at = [47, 54]
-when = ["time:night"]
-facing = "left"
-
-[[npcs]]
-npc = "nell"
-at = [16, 47]
-when = ["!time:night"]
-facing = "left"
-
-[[npcs]]
-npc = "tamsin"
-at = [42, 28]
-when = ["!time:night"]
-wander = 1
-
-[[npcs]]
-npc = "villager_ada"
-at = [40, 31]
-when = ["!time:night"]
-wander = 3
-
-[[npcs]]
-npc = "villager_bram"
-at = [31, 28]
-when = ["!time:night"]
-wander = 2
-
-[[npcs]]
-npc = "brannock"
-at = [82, 31]
-when = ["!time:night"]
-facing = "down"
-
-# Secrets: Kit's old pot behind the hedge east of the Warmwell, a hollow tree in the clearing in
-# the north-west wood, and a hollow log beside the forge's woodpile. Each shows what it is and
-# looks empty once taken.
-
 [[chests]]
 id = "thornwick_nook"
 at = [45, 8]
@@ -335,3 +267,32 @@ text = ["The door behind the bay is barred. Brannock does his work out here, whe
 at = [44, 11]
 tile = "grass"
 when = ["flag:hedge_gap"]
+
+# The people of chapter 1 (data/npcs/thornwick_people.toml). Nilo is away on day 2, Mira is
+# here on day 1 only: on day 2 she is at home, and on day 3 she is with the hero.
+[[npcs]]
+npc = "nilo"
+at = [46, 28]
+when = ["any:!flag:night_passed|flag:keeper_down"]
+wander = 1
+
+[[npcs]]
+npc = "mira"
+at = [47, 27]
+when = ["!flag:night_passed"]
+facing = "left"
+
+[[npcs]]
+npc = "dozzo"
+at = [43, 55]
+facing = "right"
+
+[[npcs]]
+npc = "haybetta"
+at = [75, 51]
+wander = 2
+
+[[npcs]]
+npc = "grunk"
+at = [82, 31]
+facing = "down"

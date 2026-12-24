@@ -2368,36 +2368,42 @@ fn thornwick_every_door_and_secret_is_reached_from_the_gate() {
 }
 
 #[test]
-fn brannock_works_at_his_forge_on_the_square() {
-    // Pell's shop is his own now: by day Brannock stands at his forge on the square, and
-    // talking to him still opens his wares.
+fn grunk_works_at_his_forge_on_the_square() {
+    // Grunk stands outside his forge on the square and sells from it, but only to a hero with
+    // Skrimpa's pouch: without it his wares never open.
     use code2quest::field::Field;
     let c = content();
     let class = &c.classes[0];
     let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
     let g = GameState::new(7, hero, &c);
-    let here = |map: &str| {
+    let spots = |map: &str| -> Vec<(i32, i32)> {
         Field::enter(map, &g, &c)
             .npcs
             .iter()
-            .any(|n| n.npc == "brannock")
+            .filter(|n| n.npc == "grunk")
+            .map(|n| n.home)
+            .collect()
     };
-    assert!(here("thornwick"), "at the forge by day");
-    assert!(!here("shop"), "not in Pell's shop");
-    assert_eq!(c.shops["brannock_forge"].keeper, "brannock");
-    let npc = &c.npcs["brannock"];
+    assert_eq!(spots("thornwick"), [(82, 31)], "outside the forge");
+    assert!(spots("shop").is_empty(), "not in the general store");
+    assert_eq!(c.shops["grunk_forge"].keeper, "grunk");
+    let npc = &c.npcs["grunk"];
     let first = &npc.nodes[&npc.talk[0].node];
-    let opens = first
-        .choices
+    let goes_to = |when: &str| -> Vec<&String> {
+        first
+            .choices
+            .iter()
+            .filter(|ch| ch.when.iter().any(|w| w == when))
+            .filter_map(|ch| ch.go.as_ref())
+            .collect()
+    };
+    let opens = goes_to("item:coin_pouch")
         .iter()
-        .filter_map(|ch| ch.go.as_ref())
-        .any(|go| {
-            npc.nodes[go]
-                .actions
-                .iter()
-                .any(|a| a == "shop:brannock_forge")
-        });
-    assert!(opens, "his talk opens the forge's wares");
+        .any(|go| npc.nodes[*go].actions.iter().any(|a| a == "shop:grunk_forge"));
+    assert!(opens, "with the pouch his talk opens the forge's wares");
+    let shut = goes_to("!item:coin_pouch");
+    assert_eq!(shut, ["no_sacchetto"], "without it he sends the hero to Skrimpa");
+    assert!(npc.nodes["no_sacchetto"].actions.is_empty());
 }
 
 // --- Things done in another order (PN3) -------------------------------------------------------

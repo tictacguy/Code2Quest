@@ -40,3 +40,7 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "M" = "dresser_tall"
+
+[[npcs]]
+npc = "grumbolt"
+at = [6, 3]

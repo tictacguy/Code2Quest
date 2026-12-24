@@ -41,3 +41,13 @@ grid = '''
 "d" = "dresser"
 "B" = "sideboard_tall"
 "M" = "dresser_tall"
+
+[[npcs]]
+npc = "ommelda"
+at = [6, 3]
+
+# Day 2, until she joins the hero.
+[[npcs]]
+npc = "mira"
+at = [2, 3]
+when = ["flag:night_passed", "!flag:keeper_down", "!party:mira"]

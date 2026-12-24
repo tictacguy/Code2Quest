@@ -19,8 +19,10 @@ upkeep = 3
 relations = { chapel = 70, collegium = 20, saltmere = 10, mudscrap = -70 }
 foes = ["mudscrap_king", "rootmother"]
 
+# Parked with its people (3.3): the chapel is Aldren's house now.
 [[faction]]
 id = "chapel"
+parked = true
 name = "The Warmwell"
 kind = "order"
 label = "Order"

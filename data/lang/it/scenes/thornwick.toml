@@ -781,3 +781,15 @@ id = "nilo_empty_spot"
 
 [scene.nodes.a]
 say = [["Ieri era qui. Sulla terra ci sono ancora i segni dei suoi giochi.", "...No. Non ci sono."]]
+
+[[scene]]
+id = "first_battle"
+
+[scene.nodes.a]
+say = [["Non ho mai combattuto. Ma questi vestiti... è come se sapessero cosa fare."]]
+
+[[scene]]
+id = "first_defeat"
+
+[scene.nodes.a]
+say = [["Cosa... è successo? Ricordo il colpo. Poi più niente."]]

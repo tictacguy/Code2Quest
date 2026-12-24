@@ -41,3 +41,7 @@ grid = '''
 "k" = "chair_side_l_rug"
 "d" = "dresser"
 "B" = "sideboard_tall"
+
+[[npcs]]
+npc = "choppina"
+at = [7, 3]

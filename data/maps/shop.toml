@@ -63,6 +63,6 @@ to = "shop_cellar"
 pos = [6, 3]
 
 [[npcs]]
-npc = "pell"
+npc = "skrimpa"
 at = [3, 2]
 facing = "down"
