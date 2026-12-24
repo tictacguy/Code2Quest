@@ -587,8 +587,7 @@ impl Card {
                     ch.opening.as_ref()?.scene.clone()
                 });
                 if let Some(id) = scene {
-                    let t = talk::Talk::scene(app, &id);
-                    app.queue.push(Mode::Talk(Box::new(t)));
+                    app.open_talk(|app| Some(talk::Talk::scene(app, &id)));
                 }
                 Flow::Close
             }
@@ -1320,15 +1319,18 @@ impl App {
         self.reset = false;
         self.queue.push(Mode::Explore);
         if let Some(scene) = opening {
-            let mut t = talk::Talk::scene(self, &scene);
-            t.open_at_once(self);
-            t.open_with_prelude(self);
-            self.queue.push(Mode::Talk(Box::new(t)));
-        } else if self.first_defeat_due()
-            && let Some(mut t) = first_defeat(self)
-        {
-            t.open_at_once(self);
-            self.queue.push(Mode::Talk(Box::new(t)));
+            self.open_talk(|app| {
+                let mut t = talk::Talk::scene(app, &scene);
+                t.open_at_once(app);
+                t.open_with_prelude(app);
+                Some(t)
+            });
+        } else if self.first_defeat_due() {
+            self.open_talk(|app| {
+                let mut t = first_defeat(app)?;
+                t.open_at_once(app);
+                Some(t)
+            });
         }
     }
 
@@ -1384,8 +1386,7 @@ impl App {
                     blocking = true;
                 }
                 Request::Scene(id) => {
-                    let t = talk::Talk::scene(self, &id);
-                    self.queue.push(Mode::Talk(Box::new(t)));
+                    self.open_talk(|app| Some(talk::Talk::scene(app, &id)));
                     blocking = true;
                 }
                 Request::Create(what) => {
@@ -1551,6 +1552,16 @@ impl App {
             } else {
                 self.queue.push(Mode::Battle(Box::new(b)));
             }
+        }
+    }
+
+    /// Open a talk under whatever it opens itself. One that begins with a battle, a shop or
+    /// another scene asks for it while it is being made: that goes on top, and the talk goes
+    /// on only once it is over.
+    pub fn open_talk(&mut self, make: impl FnOnce(&mut App) -> Option<talk::Talk>) {
+        let at = self.queue.len();
+        if let Some(t) = make(self) {
+            self.queue.insert(at, Mode::Talk(Box::new(t)));
         }
     }
 
