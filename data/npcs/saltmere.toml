@@ -20,7 +20,7 @@ personality = { courage = 0.4, compassion = 0.9, honesty = 0.5, sociability = 0.
 knows = ["The island is the only safe place in the world.", "Her husband Jonas was lost twenty-five years ago today."]
 talk = [
   { when = ["flag:farewell"], node = "covered" },
-  { when = ["flag:seen_gran_fallen_1"], node = "fallen_again" },
+  { when = ["flag:gran_fallen"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["!flag:massacre", "flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "evening" },
   { when = ["!flag:gran_prima_1"], node = "prima_1" },
@@ -137,7 +137,7 @@ say = [[
   "Gran is lying by the table. Around her neck is the key to Grandpa's room.",
   "{hero} tries VITA, the way she taught him. Nothing happens.",
 ]]
-do = ["set:seen_gran_fallen_1"]
+do = ["set:gran_fallen"]
 
 [npc.nodes.fallen_again]
 speaker = ""
@@ -160,7 +160,7 @@ personality = { courage = 0.6, compassion = 0.8, honesty = 0.7, sociability = 0.
 knows = ["Today is twenty-five years since her father was lost."]
 talk = [
   { when = ["flag:farewell"], node = "covered" },
-  { when = ["flag:seen_mother_fallen_1"], node = "fallen_again" },
+  { when = ["flag:mother_fallen"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["!flag:mother_prima_1"], node = "prima_1" },
   { when = ["!flag:mother_prima_2"], node = "prima_2" },
@@ -215,7 +215,7 @@ say = [["Wipe your feet. Sand gets everywhere, and I mean everywhere."]]
 [npc.nodes.fallen]
 speaker = ""
 say = [["Mum is on the floor by the hearth. She is holding the good ladle in both hands."]]
-do = ["set:seen_mother_fallen_1"]
+do = ["set:mother_fallen"]
 go = "fallen_found"
 
 [npc.nodes.fallen_found]
@@ -250,7 +250,7 @@ personality = { courage = 0.5, compassion = 0.7, honesty = 0.8, sociability = 0.
 knows = ["The lamp needs trimming. It always needs trimming."]
 talk = [
   { when = ["flag:farewell"], node = "covered" },
-  { when = ["flag:seen_father_fallen_1"], node = "fallen_again" },
+  { when = ["flag:father_fallen"], node = "fallen_again" },
   { when = ["flag:massacre"], node = "fallen" },
   { when = ["flag:boot_seen", "flag:talked_father", "!flag:boot_told"], node = "boot" },
   { when = ["!flag:father_prima_1"], node = "prima_1" },
@@ -329,7 +329,7 @@ do = ["set:boot_told"]
 [npc.nodes.fallen]
 speaker = ""
 say = [["Dad is at the foot of the stairs. He has the poker from the hearth in his hand."]]
-do = ["set:seen_father_fallen_1"]
+do = ["set:father_fallen"]
 go = "fallen_hero"
 
 [npc.nodes.fallen_hero]
