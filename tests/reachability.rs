@@ -64,6 +64,13 @@ const EXCUSED: &Excused = &[
          keeper_down: by then the water that covers it has gone down",
     ),
     (
+        "vale",
+        "warp to archive_gate",
+        (72, 26),
+        "the Sunken Archive is shut: its entrance waits for archive_reopened, which nothing sets \
+         yet, and the bridge on the way there is under water until the chapter is over",
+    ),
+    (
         "coast",
         "warp to grotto",
         (7, 9),

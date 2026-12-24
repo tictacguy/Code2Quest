@@ -39,7 +39,9 @@ fn talk_of_the_town(app: &mut App, when: &str) -> String {
     }
     let content = &app.ctx.content;
     let g = &app.session.as_ref().unwrap().g;
-    for (id, st) in &g.world.npcs {
+    // The two themselves know their own names; it is everybody else who must not.
+    let lost = |id: &str| ["nilo", "mira"].contains(&id);
+    for (id, st) in g.world.npcs.iter().filter(|(id, _)| !lost(id)) {
         for m in &st.memories {
             told += &format!("\n{id} remembers: {}", m.text);
         }
@@ -50,10 +52,9 @@ fn talk_of_the_town(app: &mut App, when: &str) -> String {
     for c in &g.world.chronicle {
         told += &format!("\nchronicle: {}", c.text);
     }
-    // The two themselves know their own names; everybody else is asked.
     let mut asked = 0;
     for (id, n) in &content.npcs {
-        if n.parked || n.faction.as_deref() != Some(TOWN) || ["nilo", "mira"].contains(&&**id) {
+        if n.parked || n.faction.as_deref() != Some(TOWN) || lost(id) {
             continue;
         }
         let p = tasks::npc_line(g, content, id, "Thornwick", &[]).expect("someone");
