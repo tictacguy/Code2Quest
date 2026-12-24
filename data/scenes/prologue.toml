@@ -80,6 +80,7 @@ go = "i"
 [scene.nodes.i]
 frame = "st1_growing"
 speaker = "hero"
+portrait = false
 say = [["Dad, why don't we go fishing in Grandpa's spare boat?"]]
 go = "j"
 
@@ -92,6 +93,7 @@ go = "k"
 [scene.nodes.k]
 frame = "st1_growing"
 speaker = "hero"
+portrait = false
 say = [["Why not?"]]
 go = "l"
 
@@ -115,6 +117,7 @@ go = "o"
 [scene.nodes.o]
 frame = "st1_warning"
 speaker = "hero"
+portrait = false
 say = [["Gran, what's out there?"]]
 go = "p"
 
@@ -127,6 +130,7 @@ go = "q"
 [scene.nodes.q]
 frame = "st1_warning"
 speaker = "hero"
+portrait = false
 say = [["And past that?"]]
 go = "r"
 
@@ -142,6 +146,7 @@ go = "s"
 [scene.nodes.s]
 frame = "st1_warning"
 speaker = "hero"
+portrait = false
 say = [["But Grandpa went."]]
 go = "t"
 
@@ -157,6 +162,7 @@ go = "u"
 [scene.nodes.u]
 frame = "st1_warning"
 speaker = "hero"
+portrait = false
 say = [["I promise."]]
 go = "v"
 
@@ -173,6 +179,7 @@ go = "runes"
 frame = "st1_warning"
 say = [["You learned the runes IGNIS, AQUA and VITA."]]
 do = ["rune:ignis", "rune:aqua", "rune:vita", "codex:first_runes", "codex:saltmere"]
+quiet = true
 go = "w"
 
 [scene.nodes.w]
