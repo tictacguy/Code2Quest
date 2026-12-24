@@ -1400,7 +1400,7 @@ pub struct Choice {
     pub when: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Node {
     /// Played only while these hold; otherwise the whole node is passed over for its `go`
@@ -1429,6 +1429,26 @@ pub struct Node {
     /// "!". The NPC talked to, or in a scene the `speaker`, if they are on the map.
     #[serde(default)]
     pub emote: Option<String>,
+    /// Its actions show none of the messages they would ("You receive ..."); the log keeps
+    /// them.
+    #[serde(default)]
+    pub quiet: bool,
+    /// With `false`, the speaker's name shows over the words but not their face: the hero
+    /// as a child, say, before they have the face they grow up with.
+    #[serde(default = "yes")]
+    pub portrait: bool,
+    /// A frame with no words, held this long once it is all there; Enter does not cut it
+    /// short.
+    #[serde(default)]
+    pub hold_ms: Option<u32>,
+    /// Once its words are read the box closes, the screen goes dark, its actions happen in
+    /// the dark, and the picture comes back before the next node.
+    #[serde(default)]
+    pub fade: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Deserialize)]

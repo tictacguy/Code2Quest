@@ -81,6 +81,9 @@ impl Prelude {
     }
 }
 
+/// The longest a node may hold its frame with no words.
+pub const HOLD_MAX_MS: u32 = 10_000;
+
 /// The longest a prelude may last: it is there to settle in, not to wait through.
 pub const PRELUDE_MAX_MS: u32 = 20_000;
 
@@ -1972,8 +1975,18 @@ impl Content {
                 && node.choices.is_empty()
                 && node.actions.is_empty()
                 && node.go.is_none()
+                && node.hold_ms.is_none()
             {
                 out.push(format!("node {name} is empty"));
+            }
+            if let Some(ms) = node.hold_ms
+                && (node.frame.is_none()
+                    || !node.say.is_empty()
+                    || !(1..=HOLD_MAX_MS).contains(&ms))
+            {
+                out.push(format!(
+                    "node {name}: hold_ms holds a frame with no words, for 1 to {HOLD_MAX_MS} ms"
+                ));
             }
             if let Some(g) = &node.go
                 && !nodes.contains_key(g)
@@ -1994,6 +2007,9 @@ impl Content {
             }
             if node.caption.is_some() && node.frame.is_none() {
                 out.push(format!("node {name}: a caption needs a frame to sit on"));
+            }
+            if node.quiet && node.actions.is_empty() {
+                out.push(format!("node {name}: quiet, with no actions to keep quiet"));
             }
             if let Some(e) = node.emote.as_deref()
                 && e != "!"
