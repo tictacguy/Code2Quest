@@ -2339,6 +2339,16 @@ shadow = false
 glow = 28
 
 [[tile]]
+id = "lh_hearth_out"
+sprite = "lh_hearth_out"
+walk = false
+encounter = 0
+glyph = "&"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
 id = "wardrobe"
 sprite = "wardrobe"
 walk = false
@@ -2720,6 +2730,16 @@ shadow = false
 [[tile]]
 id = "grave_gramps"
 sprite = "grave_gramps"
+walk = false
+encounter = 0
+glyph = "+"
+color = "stone-4"
+layer = "object"
+
+# The same grave once the striped shell from the beach has been left there.
+[[tile]]
+id = "grave_gramps_shell"
+sprite = "grave_gramps_shell"
 walk = false
 encounter = 0
 glyph = "+"

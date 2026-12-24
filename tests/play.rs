@@ -141,7 +141,7 @@ fn the_night_and_the_morning_after(app: &mut App) {
 
 /// The striped shell on the beach goes to Grandpa's grave if the hero takes it: on the first
 /// visit it is left after the usual words, on a later one it takes the visit's place and the
-/// visit is not counted, and a hero who never picks it up just visits.
+/// visit is not counted, and a hero who never picks it up just visits. The grave shows it.
 #[test]
 fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
     const SHELL: (i32, i32) = (34, 21);
@@ -166,6 +166,13 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
             flag(&app, "striped_left"),
             carried,
             "{case}: left at the grave"
+        );
+        // It lies at the foot of the stone from then on, and only then.
+        let left = app.ctx.content.tile_index["grave_gramps_shell"];
+        assert_eq!(
+            app.session.as_ref().unwrap().field.tile(GRAVE.0, GRAVE.1) == Some(left),
+            carried,
+            "{case}: seen on the grave"
         );
         assert_eq!(
             flag(&app, "seen_grave_2"),
@@ -699,6 +706,65 @@ fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
         finish_the_island(&mut app);
         assert!(flag(&app, "left_saltmere"), "{leaves}: on to the Coast");
     }
+}
+
+/// On the way out the hero covers the three in the dark: they lie there uncovered while the
+/// first line is read, and by the time the hero speaks a blanket is on each.
+#[test]
+fn the_three_are_covered_when_the_hero_speaks() {
+    let dir = TempDir::new("blankets");
+    let mut app = new_game(&dir);
+    let mut g = app.session.as_ref().unwrap().g.clone();
+    g.map = "lighthouse".into();
+    (g.x, g.y) = (5, 5);
+    g.flags = [
+        "clock_still",
+        "bedtime",
+        "massacre",
+        "saw_family",
+        "door_seen",
+        "grandpa_clothes",
+        "take_boat",
+    ]
+    .map(String::from)
+    .into();
+    let store = app.ctx.store.as_mut().unwrap();
+    store.save(1, &g, "Saltmere").unwrap();
+    let mut app = reopen(app, &dir, 1);
+    // How many lie there, and how many blankets.
+    let floor = |app: &App| {
+        let f = &app.session.as_ref().unwrap().field;
+        let blanket = app.ctx.content.tile_index["covered_body"];
+        let places = [(3, 3), (6, 3), (6, 5)];
+        let covered = places.iter().filter(|p| f.tile(p.0, p.1) == Some(blanket));
+        (f.npcs.len(), covered.count())
+    };
+    assert_eq!(floor(&app), (3, 0), "before the scene");
+    app.press(Act::Left);
+    let (mut first, mut hero) = (false, false);
+    for n in 0..3000 {
+        let said = demo::said(&app);
+        if said.contains("blankets") {
+            first = true;
+            // Until the dark, where the scene covers them.
+            if !flag(&app, "farewell") {
+                assert_eq!(floor(&app), (3, 0), "frame {n}: covered too soon");
+            }
+        }
+        if said.contains("I don't know what") {
+            hero = true;
+            assert_eq!(floor(&app), (0, 3), "frame {n}: not covered yet");
+        }
+        if first && top(&app) == "explore" {
+            break;
+        }
+        if n % 4 == 0 && top(&app) == "talk" {
+            app.press(Act::Confirm);
+        }
+        app.tick();
+    }
+    assert!(first && hero, "both lines are said");
+    assert_eq!(floor(&app), (0, 3), "after the scene");
 }
 
 /// The crates and barrels that break say so, then what was inside, or that there was nothing,

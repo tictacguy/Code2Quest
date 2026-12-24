@@ -2154,7 +2154,6 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
 
     // What they "say" lying there is never what they say while up: every way to those nodes
     // needs the morning after, which the standing three never see.
-    let morning = ["flag:massacre", "flag:farewell"];
     for f in files("npcs") {
         for npc in list(&f, "npc") {
             let id = npc["id"].as_str().unwrap();
@@ -2170,10 +2169,10 @@ fn nothing_tells_of_the_family_before_the_kitchen() {
             {
                 let e = entry.as_table().unwrap();
                 let node = e["node"].as_str().unwrap();
-                if ["fallen", "fallen_again", "covered"].contains(&node) {
+                if ["fallen", "fallen_again"].contains(&node) {
                     let w = when(e);
                     assert!(
-                        w.iter().any(|c| morning.contains(&c.as_str()) || *c == own),
+                        w.iter().any(|c| c == "flag:massacre" || *c == own),
                         "{id}.{node}: {w:?}"
                     );
                 }
