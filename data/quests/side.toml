@@ -1,4 +1,4 @@
-# Side quests of Chapter 1.
+# Side quests. Their givers are parked (data/npcs/thornwick.toml), so none is offered for now.
 
 [[quest]]
 id = "tidewright_pages"

@@ -53,7 +53,7 @@ personality = { courage = 0.4, greed = 0.3, compassion = 0.6, curiosity = 1.0, h
 likes = ["new runes", "being proven right", "tea", "footnotes"]
 dislikes = ["burned books", "being interrupted", "heights", "superstition"]
 
-# Thornwick, chapter 1 (4.9). Joins with Nilo's whistle (scene whistle). Until the end of the
+# Thornwick, chapter 1. Joins with Nilo's whistle (scene whistle). Until the end of the
 # chapter she can't be sent to the reserve. The bio is only its first sentence until the
 # Keeper is down.
 [[companion]]

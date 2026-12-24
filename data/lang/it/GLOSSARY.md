@@ -98,6 +98,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
 | The Lighthouse, The Boathouse | Il Faro, Il Capanno della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
+| Aldren, Bucklara, Burpina, Choppina, Dozzo, Grumbolt Saltbeard, Grunk, Haybetta, Mira, Nilo, Ommelda, Scribbolo, Skrimpa Pennypinch, Twinda, Twondo, Waddlo Drybottom (Thornwick, capitolo 1) | invariati | |
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |
 | The Collegium | il Collegium | latino, come le rune |
@@ -149,13 +150,14 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Bramblehog / Gilded Bramblehog (in arrivo) | Rovospino / Rovospino dorato |
 | Gnawer | Rosicchione |
-| Copperbeak | Beccorame |
+| Reedjab | Reedjab |
 | Gloomcap | Cupofungo |
 | Mire Wisp | Fuoco fatuo |
 | Thornwolf | Lupo spinoso |
 | Goblin | Goblin |
 | Rust Sentinel | Sentinella arrugginita |
 | Inkling | Inchiostrino |
+| Boingoar, Gullrak, Howlgrima, Nessalt, Shellvoid, Wolfetti | invariati |
 
 ## Oggetti
 ### Consumabili
@@ -178,7 +180,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 |---|---|
 | Pell's Crate | Cassa di Pell |
 | Gloomcap Cap | Cappello di Cupofungo |
-| Copper Feather | Piuma di rame |
+| Brown Feather | Piuma bruna |
 | Thorn Pelt | Pelliccia spinosa |
 | Rusted Cog | Ingranaggio arrugginito |
 | Inkling Quill | Penna d'Inchiostrino |
