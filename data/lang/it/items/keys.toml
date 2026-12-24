@@ -73,3 +73,13 @@ description = "'Il padre di Hal mi ha lasciato copiare le sue mappe. La strada a
 id = "tidewright_page_6"
 name = "Pagina del Leggimaree VI"
 description = "'Lo spirito del ceppo nel Bosco Cavo mi ha mostrato come le strade del mondo sono annodate tra loro. Se non torno, date questa pagina a chi arriverà dal mare dopo di me. J. M.'"
+
+[[item]]
+id = "coin_pouch"
+name = "Sacchetto per le monete"
+description = "Serve a tenere le monete d'oro. Per ora tiene solo aria."
+
+[[item]]
+id = "whistle_nilo"
+name = "Fischietto di legno"
+description = "Intagliato a mano. Sul lato c'è una N storta."

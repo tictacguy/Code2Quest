@@ -95,3 +95,17 @@ id = "tidewright_page_6"
 name = "Tidewright's Page VI"
 kind = "collectible"
 description = "'The stump spirit in the hollow wood showed me how the roads of the world are knotted together. If I am not back, give this to whoever comes from the sea next. J. M.'"
+
+# Thornwick, chapter 1. Skrimpa gives the pouch: until the hero has it, beaten monsters leave no
+# gold (spoils_gold in data/start.toml). Nilo carves the whistle and gives it at his first talk.
+[[item]]
+id = "coin_pouch"
+name = "Coin Pouch"
+kind = "key"
+description = "For keeping gold coins in. For now it only keeps air."
+
+[[item]]
+id = "whistle_nilo"
+name = "Wooden Whistle"
+kind = "key"
+description = "Carved by hand. There's a crooked N on the side."
