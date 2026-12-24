@@ -1128,6 +1128,38 @@ def sea_chest():
     return ink(g, 'm')
 
 
+# A blanket off the beds, laid straight over someone on the floor, seen from above: low and flat,
+# its hem and fringe on the boards. Only a hint of a head, a body and feet under it, given by light
+# and by the woven bands. h light, l the raised cloth, b the cloth, d its shade, e the hem, s S the
+# bands (they bow over the legs), f the fringe.
+BLANKET = {'e': 'Q', 'd': 'Q', 'b': 'V', 'l': 'A', 'h': 'd', 's': 'w', 'S': 'x', 'f': 'w'}
+COVERED = [
+    '........................',
+    '........................',
+    '..bsbbbbbbbbbbbbbbbsbb..',
+    '.bbsbbbbbbbbbbbbbbbsbbb.',
+    'fbbsbbhhhhbbbbbbbbbsbbbf',
+    '.bbsbhllllhbbbbbbbbsbbb.',
+    'fbbshlllllllhhhhhhsbbbbf',
+    '.bbshlllllllllllllslbbb.',
+    'fbbshllllllbllllllslbbbf',
+    '.bbshlllllbblllllbsbdbb.',
+    'fbbsbllllbbdbbbbbbsbdbbf',
+    '.bbsbbbbbbddbbbbbbsddbb.',
+    'fbbsdbbbbdddddddddSbbbbf',
+    '.bbsbdddddbbbbbbbbbsbbb.',
+    'fbbsbbbbbbbbbbbbbbbsbbbf',
+    '.eesbbbeeebbbbbbeebseee.',
+    '...eeee...eeeeee..ee....',
+    '........................',
+]
+
+
+def covered_body():
+    """Someone under a blanket, 24x18: nothing else shows."""
+    return [[BLANKET.get(c, '.') for c in r] for r in COVERED]
+
+
 def sprites():
     out = []
     for floor in FLOORS:
@@ -1164,5 +1196,6 @@ def sprites():
         (OUT, sprite_text('crockery_broken', 16, 16, [('base', crockery_broken())], 'Broken plates on the floor.')),
         (OUT, sprite_text('dust_sheet', 16, 24, [('base', dust_sheet())], 'Furniture under a dust sheet.')),
         (OUT, sprite_text('sea_chest', 16, 16, [('base', sea_chest())], "The grandfather's sea chest.")),
+        (OUT, sprite_text('covered_body', 24, 18, [('base', covered_body())], 'A blanket laid over someone on the floor.')),
     ]
     return out
