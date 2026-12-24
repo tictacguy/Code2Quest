@@ -189,39 +189,140 @@ say = [["Years later."]]
 
 [[scene]]
 id = "book"
-start = "a"
+# Gran's bookshelf: the tale the first time, a memory after, the bookmark the morning after.
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:seen_book_1"], node = "again" },
+  { node = "first" },
+]
 
-[scene.nodes.a]
+[scene.nodes.first]
 say = [[
-  "A book of old sea tales. A ribbon marks one: 'The Keeper Who Counted to Twenty-Five'.",
-  "'Each year the keeper lit one more lamp for his lost friend, and each year the sea stayed dark.'",
-  "'On the twenty-fifth night a light came back over the water. It was green, and it did not knock.'",
-  "Under the tale, in pencil, in an old hand: 'They keep count too. J.'",
+  "A book of old sea tales. There's a bookmark at the start of one: \"The Twenty-Five Lamps\".",
+  "\"There was a lightkeeper who had lost a friend at sea. Every year, for him, he lit one more lamp.\"",
+  "\"People told him: he won't come back. He answered: I know. And he lit another.\"",
+  "\"In the twenty-fifth year he lit them all. Then he put them out, one by one, and went to sleep.\"",
 ]]
+do = ["set:seen_book_1"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["When I was little I always wanted this one read to me. Gran did the voices."]]
+
+[scene.nodes.morning]
+say = [["The bookmark is where it was."]]
 
 [[scene]]
 id = "grave"
-start = "a"
+# Grandpa's grave: three visits, the striped shell if the hero brings it, and the morning
+# after. The first visit is `visited_grave`, so a save from before keeps its count.
+# Bringing the shell takes the place of a later visit and is not counted.
+talk = [
+  { when = ["!flag:visited_grave"], node = "a" },
+  { when = ["flag:striped_found", "!flag:striped_left"], node = "shell" },
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:seen_grave_2"], node = "third" },
+  { node = "second" },
+]
 
 [scene.nodes.a]
 say = [[
   "A plain grave at the edge of the cliff: \"Jonas Merrow. The sea keeps what it takes.\"",
   "Mum always brings it fresh flowers. Gran hasn't climbed up here in years.",
 ]]
-do = ["set:visited_grave"]
+do = ["set:visited_grave", "set:seen_grave_1"]
+go = "shell"
 
+[scene.nodes.second]
+speaker = "hero"
+say = [[
+  "Hello, Grandpa. Mum says you used to tell good stories.",
+  "I'd have liked to hear one.",
+]]
+do = ["set:seen_grave_2"]
+
+[scene.nodes.third]
+speaker = "hero"
+say = [["Up here all you can hear is the wind."]]
+
+[scene.nodes.shell]
+when = ["flag:striped_found", "!flag:striped_left"]
+say = [["{hero} sets the striped shell down beside the flowers."]]
+go = "shell_from_gran"
+
+[scene.nodes.shell_from_gran]
+when = ["flag:striped_found", "!flag:striped_left", "flag:shell_asked", "!flag:massacre"]
+speaker = "hero"
+say = [["Gran sends you this one."]]
+do = ["set:striped_left"]
+go = "shell_for_gran"
+
+[scene.nodes.shell_for_gran]
+when = ["flag:striped_found", "!flag:striped_left", "flag:shell_asked", "flag:massacre"]
+speaker = "hero"
+say = [["Gran wanted me to bring you this."]]
+do = ["set:striped_left"]
+go = "shell_own"
+
+[scene.nodes.shell_own]
+when = ["flag:striped_found", "!flag:striped_left", "!flag:shell_asked"]
+speaker = "hero"
+say = [["This one's for you. I know you liked the striped ones."]]
+do = ["set:striped_left"]
+
+[scene.nodes.morning]
+speaker = "hero"
+say = [["Grandpa, I'm taking your boat."]]
+
+# The striped shell on the beach between the lighthouse and the grave.
 [[scene]]
-id = "grandpa_door"
+id = "striped_shell"
 start = "a"
 
 [scene.nodes.a]
-say = [["Grandpa's room. It has been locked for as long as you can remember, and Gran keeps the key."]]
+speaker = "hero"
+say = [["A striped shell. Grandpa liked them like this."]]
+do = ["set:striped_found"]
+
+# Grandpa's door, in Gran's room.
+[[scene]]
+id = "grandpa_door"
+talk = [
+  { when = ["flag:massacre"], node = "morning" },
+  { when = ["flag:seen_grandpa_door_1"], node = "again" },
+  { node = "first" },
+]
+
+[scene.nodes.first]
+say = [["Grandpa's room. It's been locked for as long as I can remember, and Gran has the key."]]
+do = ["set:seen_grandpa_door_1"]
+
+[scene.nodes.again]
+say = [["Once I looked through the keyhole. There was only darkness."]]
+
+[scene.nodes.morning]
+say = [["The lock is still shut. They split the wood."]]
 
 # --- The night and the morning after --------------------------------------------------------------
 
+# Your bed: by day it is too early, the evening is the night, the morning after it has been slept in.
 [[scene]]
 id = "sleep"
-start = "a"
+talk = [
+  { when = ["flag:massacre"], node = "slept" },
+  { when = ["flag:bedtime"], node = "a" },
+  { when = ["flag:talked_mother", "flag:talked_father", "flag:visited_grave"], node = "gran_first" },
+  { node = "day" },
+]
+
+[scene.nodes.day]
+say = [["My bed, made as badly as ever. It's still day."]]
+
+[scene.nodes.gran_first]
+say = [["I'll go and see Gran first."]]
+
+[scene.nodes.slept]
+say = [["I slept through almost the whole night."]]
 
 [scene.nodes.a]
 frame = "st8_night"
@@ -293,9 +394,21 @@ do = ["set:take_boat"]
 
 # --- The boat ---------------------------------------------------------------------------------------
 
+# Grandpa's spare boat, in the boathouse: asleep under its tarp until the hero takes it.
 [[scene]]
 id = "launch"
-start = "a"
+talk = [
+  { when = ["flag:take_boat"], node = "a" },
+  { when = ["flag:seen_launch_1"], node = "again" },
+  { node = "first" },
+]
+
+[scene.nodes.first]
+say = [["Grandpa's spare boat, asleep under its tarp. Heaven help anyone who touches it."]]
+do = ["set:seen_launch_1"]
+
+[scene.nodes.again]
+say = [["The good one ended up at the bottom of the sea."]]
 
 [scene.nodes.a]
 frame = "st11_launch"
@@ -315,7 +428,9 @@ go = "d"
 [scene.nodes.d]
 frame = "st11_depart"
 say = [["Ahead, the sun is coming up. East."]]
-do = ["set:left_saltmere", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
+# On the island the clock stands still; it runs again once the boat is away (until the
+# chapter on the mainland keeps it still in its turn).
+do = ["set:left_saltmere", "clear:clock_still", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
 
 # The boat comes ashore on the Coast, by the wreck in the cove.
 [[scene]]

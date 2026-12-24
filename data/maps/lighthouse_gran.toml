@@ -77,9 +77,19 @@ when = ["flag:massacre"]
 
 [[signs]]
 at = [5, 2]
-text = ["Grandpa's door, split down the middle."]
 scene = "grandpa_door"
-when = ["!flag:massacre"]
+
+[[signs]]
+at = [4, 2]
+scene = "gran_bed"
+
+[[signs]]
+at = [4, 3]
+scene = "gran_bed"
+
+[[signs]]
+at = [3, 2]
+scene = "gran_chest"
 
 # In front of the broken door, the morning after: what the hero sees from the doorway. Once.
 [[triggers]]

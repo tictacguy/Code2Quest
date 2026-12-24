@@ -9,67 +9,73 @@ knows = [
   "Suo marito Jonas è stato perduto venticinque anni fa, oggi.",
 ]
 
-[npc.nodes.first]
+[npc.nodes.prima_1]
+say = [["Eccoti. Guarda come ti sei fatto alto, {hero}. Non mi ci abituerò mai."]]
+
+[npc.nodes.prima_1_shell]
+say = [["Se vai a trovare il nonno, portagli una conchiglia. Gli piacevano quelle a righe."]]
+
+[npc.nodes.prima_1_grave]
+say = [["E così sei già stato dal nonno. Gli avrebbe fatto piacere."]]
+
+[npc.nodes.prima_2]
+say = [["Gli preparo ancora la tazza, sai. Dopo tutto questo tempo. Che vecchia sciocca."]]
+
+[npc.nodes.prima_2_hero]
+say = [["Non sei sciocca."]]
+
+[npc.nodes.prima_2_end]
+say = [["Un po' sì. Però mi fa compagnia."]]
+
+[npc.nodes.prima_3]
+say = [["Non metterti a fantasticare su quello che c'è a est. Oggi no."]]
+
+[npc.nodes.prima_3_hero]
+say = [["Non ci stavo pensando."]]
+
+[npc.nodes.prima_3_end]
+say = [["Stavi guardando fuori dalla finestra."]]
+
+[npc.nodes.prima_4]
+say = [["Hai già salutato tua madre? Non farla aspettare."]]
+
+[npc.nodes.prima_4_father]
+say = [["Tuo padre è giù al capanno. Va' a vedere che cosa combina."]]
+
+[npc.nodes.prima_4_grave]
+say = [["Adesso sali a trovare il nonno, prima che faccia buio."]]
+
+[npc.nodes.evening_late]
+say = [["Eccoti, finalmente. In giro per tutta l'isola, e solo adesso vieni a trovare la tua vecchia nonna."]]
+
+[npc.nodes.evening_shell]
+say = [["Ho portato al nonno una conchiglia a righe."]]
+
+[npc.nodes.evening_shell_gran]
+say = [["Allora stasera è contento."]]
+
+[npc.nodes.evening_bed]
+say = [["La lampada è accesa e la giornata è finita. A letto, {hero}."]]
+
+[npc.nodes.evening_ask]
+say = [["Lo aspetti ancora, il nonno?"]]
+
+[npc.nodes.evening_answer]
 say = [
   [
-    "Eccoti. Guarda che altezza, {hero}. Anche lui era alto.",
-    "Sali alla sua pietra oggi, va bene? Portagli una conchiglia. Gli piacevano quelle a righe.",
+    "L'ho aspettato per anni, tutte le mattine, davanti al mare.",
+    "Poi ho smesso. Avevo te da guardare.",
   ],
 ]
 
-[npc.nodes.east]
-say = [
-  [
-    "A est c'è gente. Gente affamata, e furba per giunta.",
-    "La nostra famiglia è venuta qui per stare lontana da loro. Non metterti a fantasticarci sopra, oggi.",
-  ],
-  [
-    "Venticinque anni. Gli metto ancora fuori la tazza, sai. Che vecchia sciocca.",
-    "Hai già fatto visita alla sua pietra?",
-  ],
-]
-
-[npc.nodes.bedtime]
-say = [
-  [
-    "La lampada è accesa e la giornata è finita. A letto, {hero}.",
-    "Domani sarà un giorno normale. Qui lo sono sempre. È questo il bello di qui.",
-  ],
-]
+[npc.nodes.evening_night]
+say = [["Su, fila. Domani mi serve una mano nell'orto."]]
 
 [npc.nodes.fallen]
 say = [
   [
     "La nonna è seduta contro il muro, a occhi chiusi, come se stesse ascoltando qualcosa.",
     "Non risponde. Ha le mani fredde.",
-  ],
-]
-
-[npc.nodes.first_grave]
-say = [
-  [
-    "Eccoti. Guarda che altezza, {hero}. Anche lui era alto.",
-    "Hai già fatto visita alla sua pietra? Bene. Gli avrebbe fatto piacere. Diceva sempre che avevi i suoi piedi: mai fermi.",
-  ],
-]
-
-[npc.nodes.east_grave]
-say = [
-  [
-    "A est c'è gente. Gente affamata, e furba per giunta.",
-    "La nostra famiglia è venuta qui per stare lontana da loro. Non metterti a fantasticarci sopra, oggi.",
-  ],
-  [
-    "Venticinque anni. Gli metto ancora fuori la tazza, sai. Che vecchia sciocca.",
-    "Grazie per avergli fatto visita, oggi.",
-  ],
-]
-
-[npc.nodes.bedtime_first]
-say = [
-  [
-    "Eccoti, finalmente. Su alla sua pietra, in giro per tutta l'isola, e solo adesso vieni a trovare la tua vecchia nonna.",
-    "La lampada è accesa e la giornata è finita. A letto, {hero}. Domani sarà un giorno normale. Qui lo sono sempre.",
   ],
 ]
 
@@ -80,36 +86,49 @@ species = "Umana"
 occupation = "Manda avanti il faro"
 knows = ["Oggi sono venticinque anni da quando suo padre è stato perduto."]
 
-[npc.nodes.anniversary]
+[npc.nodes.prima_1]
 say = [
   [
-    "Buongiorno, tesoro. Lo sai che giorno è oggi?",
-    "Sono venticinque anni, oggi, da quando abbiamo perso il nonno.",
-    "La nonna sarà silenziosa. Sii gentile con lei, e se puoi sali alla sua pietra.",
+    "Buongiorno, tesoro. Lo sai che giorno è?",
+    "Oggi sono venticinque anni che abbiamo perso il nonno.",
+    "Per la nonna è una giornata difficile. Sii gentile con lei.",
   ],
 ]
 
-[npc.nodes.chores]
-say = [
-  ["Hai visto il mestolo buono? Era qui un minuto fa."],
-  ["I gabbiani oggi fanno un baccano. Lo fanno sempre, in questo giorno."],
-  ["Pulisciti i piedi. La sabbia va dappertutto, e dico dappertutto."],
+[npc.nodes.prima_1_go]
+say = [["E se puoi, sali alla tomba del nonno."]]
+
+[npc.nodes.prima_1_been]
+say = [["Sei già salito alla tomba del nonno, vero? Grazie."]]
+
+[npc.nodes.prima_1_ladle]
+say = [["Ah, e se trovi il mestolo buono, dimmelo. È da quando mi sono alzata che lo cerco."]]
+
+[npc.nodes.prima_2]
+say = [["Il mestolo buono non si trova. Ho guardato perfino sotto i letti."]]
+
+choices = [
+  { text = "Ce l'hai in mano." },
+  { text = "L'avrà preso papà." },
 ]
+
+[npc.nodes.prima_2_hand]
+say = [["...Non una parola con tuo padre."]]
+
+[npc.nodes.prima_2_dad]
+say = [["Lo sapevo. Lo dico sempre, io."]]
+
+[npc.nodes.prima_3]
+say = [["I gabbiani oggi fanno un gran baccano. Ogni anno, in questo giorno, è la stessa storia."]]
+
+[npc.nodes.prima_4]
+say = [["Pulisciti i piedi. La sabbia va dappertutto, e dico dappertutto."]]
 
 [npc.nodes.fallen]
 say = [
   [
     "La mamma è a terra vicino al focolare. Accanto a lei, il bollitore è rimasto senz'acqua.",
     "Non si muove.",
-  ],
-]
-
-[npc.nodes.anniversary_grave]
-say = [
-  [
-    "Buongiorno, tesoro. Lo sai che giorno è oggi?",
-    "Sono venticinque anni, oggi, da quando abbiamo perso il nonno.",
-    "Hai già fatto visita alla sua pietra? Grazie. La nonna oggi sarà silenziosa. Sii gentile con lei.",
   ],
 ]
 
@@ -120,7 +139,7 @@ species = "Umano"
 occupation = "Guardiano della lampada, aggiusta tutto"
 knows = ["La lampada va regolata. Va sempre regolata."]
 
-[npc.nodes.first]
+[npc.nodes.prima_1]
 say = [
   [
     "Ah, {hero}. Se vedi un granchio con il mio stivale sinistro, digli che lo rivoglio.",
@@ -128,12 +147,44 @@ say = [
   ],
 ]
 
-[npc.nodes.chatter]
-say = [
-  ["La lampada va regolata di nuovo. Va sempre regolata."],
-  ["Volevo aggiustarlo, quel pontile. Sono vent'anni che voglio aggiustarlo."],
-  ["Tua madre ha perso il mestolo. Mi hanno detto che è colpa mia. Ci credo."],
-]
+[npc.nodes.prima_2]
+say = [["Quel pontile lo aggiusto io, vedrai. Sono vent'anni che lo dico."]]
+
+[npc.nodes.prima_2_hero]
+say = [["Anche l'anno scorso erano venti."]]
+
+[npc.nodes.prima_2_end]
+say = [["Vedi? Sono un tipo costante."]]
+
+[npc.nodes.prima_3]
+say = [["Tua madre ha perso il mestolo. Dice che è colpa mia. Avrà ragione lei."]]
+
+[npc.nodes.prima_3_found]
+say = [["Tua madre ha ritrovato il mestolo. Non vuole dirmi dov'era."]]
+
+[npc.nodes.prima_3_hero]
+say = [["Meglio non chiedere."]]
+
+[npc.nodes.prima_4]
+say = [["La lampada va regolata di nuovo. Va sempre regolata."]]
+
+[npc.nodes.boot]
+say = [["Ho trovato il granchio con il tuo stivale."]]
+
+[npc.nodes.boot_2]
+say = [["E lo stivale?"]]
+
+[npc.nodes.boot_3]
+say = [["Ci abita dentro."]]
+
+[npc.nodes.boot_4]
+say = [["...Come gli sta?"]]
+
+[npc.nodes.boot_5]
+say = [["Largo."]]
+
+[npc.nodes.boot_6]
+say = [["Allora è proprio il mio."]]
 
 [npc.nodes.fallen]
 say = [

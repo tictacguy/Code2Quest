@@ -90,7 +90,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Elder Hal | Anziano Hal | |
 | Fenn | Fenn | |
 | Gran, Mum, Dad (la famiglia dell'eroe) | Nonna, Mamma, Papà | maiuscolo solo quando li si chiama ("Mamma? Papà? Nonna?"); nel racconto e nei nomi dei luoghi minuscolo: "la nonna", "il nonno", "la stanza di mamma e papà" |
-| The Lighthouse, The Boathouse | Il Faro, Il Casolare della Barca | |
+| The Lighthouse, The Boathouse | Il Faro, Il Capanno della Barca | |
 | tutti gli altri nomi (Oswin, Dunstan, Hesper, Kit, Rook, Wynne, Nell, Tamsin, Ada, Bram, Marta, Pell, Brannock, Maelis, Corvin, Quill, Ilka, Jonas Merrow, Sabra) | invariati | |
 | Thornwick (fazione) | Thornwick | |
 | The Warmwell (fazione) | La Fonte | |

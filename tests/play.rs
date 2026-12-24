@@ -335,7 +335,9 @@ fn the_island_day(app: &mut App) {
     enter(app, "lighthouse");
     talk_to(app, "gran");
     assert!(flag(app, "bedtime"), "Gran sends the hero to bed");
-    assert!(clock_runs(app), "the clock runs from bedtime");
+    let t = code2quest::game::GameTime(minute(app));
+    assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
+    assert!(!clock_runs(app), "on the island the clock stays still");
 
     enter(app, "lighthouse_upstairs");
     use_at(app, (3, 5));
@@ -358,8 +360,46 @@ fn the_island_day(app: &mut App) {
     assert!(!plain(app), "Grandpa's clothes");
 }
 
-/// Every chest on the island, the hidden ones in the lighthouse's furniture too, opens from
-/// where the party can stand and gives what the map says.
+/// The striped shell on the beach goes to Grandpa's grave if the hero takes it: on the first
+/// visit it is left after the usual words, on a later one it takes the visit's place and the
+/// visit is not counted, and a hero who never picks it up just visits.
+#[test]
+fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
+    const SHELL: (i32, i32) = (30, 22);
+    const GRAVE: (i32, i32) = (15, 24);
+    for (case, steps) in [
+        ("first visit", &[SHELL, GRAVE][..]),
+        ("a later visit", &[GRAVE, SHELL, GRAVE][..]),
+        ("never", &[GRAVE, GRAVE, GRAVE][..]),
+    ] {
+        let dir = TempDir::new("striped");
+        let mut app = new_game(&dir);
+        enter(&mut app, "lighthouse");
+        leave_by(&mut app, (4, 6), Act::Down);
+        assert_eq!(app.session.as_ref().unwrap().g.map, "saltmere", "{case}");
+        for &at in steps {
+            use_at(&mut app, at);
+        }
+        assert!(flag(&app, "visited_grave"), "{case}: the grave is visited");
+        let carried = steps.contains(&SHELL);
+        assert_eq!(flag(&app, "striped_found"), carried, "{case}: picked up");
+        assert_eq!(flag(&app, "striped_left"), carried, "{case}: left at the grave");
+        assert_eq!(
+            flag(&app, "seen_grave_2"),
+            case == "never",
+            "{case}: the shell's visit is not counted"
+        );
+        if carried {
+            // The shell is gone from the beach: nothing more to pick up there.
+            use_at(&mut app, SHELL);
+            assert!(flag(&app, "striped_left"), "{case}");
+        }
+    }
+}
+
+/// Every chest on the island, the hidden ones in the lighthouse's furniture too, and the
+/// crates and barrels that break, opens from where the party can stand and gives what the
+/// map says.
 #[test]
 fn every_chest_and_cupboard_on_the_island_opens() {
     let dir = TempDir::new("chests");
@@ -370,6 +410,7 @@ fn every_chest_and_cupboard_on_the_island_opens() {
         ("lighthouse_upstairs", (2, 4)),
         ("lighthouse", (4, 5)),
         ("saltmere", (62, 18)),
+        ("boathouse", (5, 4)),
     ] {
         app.warp(map, start.0, start.1);
         settle(&mut app);
@@ -479,6 +520,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
         s.g.flags
     );
     assert!(flag(&app, "left_saltmere"));
+    assert!(clock_runs(&mut app), "the clock runs again once the boat is away");
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
     assert!(
@@ -711,12 +753,13 @@ fn read_through(app: &mut App, max_frames: u32) -> String {
 fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
     let dir = TempDir::new("ai");
     let mut app = new_game(&dir);
-    // Past her news for the day Mum only makes small talk, so the model is asked for one
+    // The family on the island never makes small talk (every line of theirs has a condition),
+    // so out to Rinna on Reedholm's jetty, whose talk has none: the model is asked for one
     // more line.
-    enter(&mut app, "lighthouse");
-    talk_to(&mut app, "mother");
+    app.warp("reedholm", 41, 19);
+    settle(&mut app);
     with_fake(&mut app, "The gulls taught me that one.", 0, 5);
-    talk_to_open(&mut app, "mother");
+    talk_to_open(&mut app, "rinna");
     let seen = read_through(&mut app, 400);
     assert!(
         seen.contains("The gulls taught me"),
@@ -725,7 +768,7 @@ fn small_talk_gains_a_line_from_the_model_and_never_waits_long() {
 
     // A model slower than the wait: the talk ends on its own with the written lines.
     with_fake(&mut app, "Too late to be heard.", 5_000, 1);
-    talk_to_open(&mut app, "mother");
+    talk_to_open(&mut app, "rinna");
     let start = std::time::Instant::now();
     // Written lines are read with a key; the wait for the model is never touched, so the
     // window has to give up on its own after one second (30 frames).

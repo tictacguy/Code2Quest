@@ -93,15 +93,21 @@ say = [["Molti anni dopo."]]
 [[scene]]
 id = "book"
 
-[scene.nodes.a]
+[scene.nodes.first]
 say = [
   [
-    "Un libro di vecchie storie di mare. Un nastro ne segna una: 'Il guardiano che contò fino a venticinque'.",
-    "'Ogni anno il guardiano accendeva una lampada in più per l'amico perduto, e ogni anno il mare restava buio.'",
-    "'La venticinquesima notte una luce tornò sull'acqua. Era verde, e non bussò.'",
-    "Sotto la storia, a matita, una vecchia calligrafia: 'Anche loro tengono il conto. J.'",
+    "Un libro di vecchie storie di mare. C'è un segnalibro all'inizio di una storia: \"Le venticinque lampade\".",
+    "\"C'era un guardiano che aveva perso un amico in mare. Ogni anno, per lui, accendeva una lampada in più.\"",
+    "\"La gente gli diceva: non torna. Lui rispondeva: lo so. E ne accendeva un'altra.\"",
+    "\"Il venticinquesimo anno le accese tutte. Poi le spense, una per una, e andò a dormire.\"",
   ],
 ]
+
+[scene.nodes.again]
+say = [["Da piccolo me la facevo leggere sempre. La nonna faceva le voci."]]
+
+[scene.nodes.morning]
+say = [["Il segnalibro è al suo posto."]]
 
 [[scene]]
 id = "grave"
@@ -114,14 +120,61 @@ say = [
   ],
 ]
 
+[scene.nodes.second]
+say = [
+  [
+    "Ciao, nonno. La mamma dice che raccontavi delle belle storie.",
+    "Mi sarebbe piaciuto sentirne una.",
+  ],
+]
+
+[scene.nodes.third]
+say = [["Da quassù si sente soltanto il vento."]]
+
+[scene.nodes.shell]
+say = [["{hero} posa la conchiglia a righe accanto ai fiori."]]
+
+[scene.nodes.shell_from_gran]
+say = [["Questa te la manda la nonna."]]
+
+[scene.nodes.shell_for_gran]
+say = [["La nonna voleva che te la portassi."]]
+
+[scene.nodes.shell_own]
+say = [["Questa è per te. So che ti piacevano a righe."]]
+
+[scene.nodes.morning]
+say = [["Nonno, prendo la tua barca."]]
+
+[[scene]]
+id = "striped_shell"
+
+[scene.nodes.a]
+say = [["Una conchiglia a righe. Al nonno piacevano così."]]
+
 [[scene]]
 id = "grandpa_door"
 
-[scene.nodes.a]
-say = [["La stanza del nonno. È chiusa a chiave da che ti ricordi, e la chiave ce l'ha la nonna."]]
+[scene.nodes.first]
+say = [["La stanza del nonno. È chiusa a chiave da che mi ricordo, e la chiave ce l'ha la nonna."]]
+
+[scene.nodes.again]
+say = [["Una volta ho guardato dal buco della serratura. C'era solo buio."]]
+
+[scene.nodes.morning]
+say = [["La serratura è chiusa. Hanno spaccato il legno."]]
 
 [[scene]]
 id = "sleep"
+
+[scene.nodes.day]
+say = [["Il mio letto, rifatto male come sempre. È ancora giorno."]]
+
+[scene.nodes.gran_first]
+say = [["Prima passo dalla nonna."]]
+
+[scene.nodes.slept]
+say = [["Ho dormito quasi tutta la notte."]]
 
 [scene.nodes.a]
 say = [["{hero} si addormenta al lento girare della lampada."]]
@@ -180,6 +233,12 @@ say = [
 
 [[scene]]
 id = "launch"
+
+[scene.nodes.first]
+say = [["La barca di riserva del nonno, addormentata sotto il telo. Guai a chi la tocca."]]
+
+[scene.nodes.again]
+say = [["Quella buona è finita in fondo al mare."]]
 
 [scene.nodes.a]
 say = [["{hero} tira via il telo. La barca è vecchia, ma tiene."]]

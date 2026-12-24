@@ -102,6 +102,27 @@ when = ["flag:massacre"]
 at = [1, 3]
 scene = "book"
 
+[[signs]]
+at = [4, 4]
+scene = "table"
+
+[[signs]]
+at = [2, 4]
+scene = "crockery"
+when = ["flag:massacre"]
+
+[[signs]]
+at = [4, 3]
+scene = "hearth"
+
+[[signs]]
+at = [1, 4]
+scene = "plant"
+
+[[signs]]
+at = [7, 3]
+text = ["A chart of the sea around the island. Past the rocks it's all blank."]
+
 # Gran's cupboard: a few of her herbs at the back. Nothing the morning after touches it.
 [[chests]]
 id = "lighthouse_cupboard"
