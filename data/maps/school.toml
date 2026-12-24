@@ -1,5 +1,6 @@
-# The school, south of the square: six small desks in two rows, the blackboard on the back
-# wall between the windows and the teacher's desk beside it.
+# The school, south of the square: one wide room. The blackboard hangs over the teacher's platform,
+# with the lectern and the class register to one side of it; six small desks stand in two rows before it, each
+# with its stool, and the books are on the back wall, across from the stove and its firewood.
 
 id = "school"
 name = "The School"
@@ -10,22 +11,32 @@ music = "town"
 exit = { at = [0, 0], to = "thornwick", pos = [54, 47] }
 
 grid = '''
-###########
-##o##Q##o##
-#......L..#
-#.........#
-#..d.d.d..#
-#..d.d.d..#
-#P.......P#
-#####_#####
+###############
+####o##Q##o####
+#&w.(===L=).BC#
+#.............#
+#..d...d...d..#
+#..s...s...s..#
+#..d...d...d.r#
+#..s...s...s..#
+#.............#
+###_###########
 '''
 
 [legend]
-"Q" = "blackboard"
 "#" = "wall_wood"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
-"L" = "lectern"
+"Q" = "blackboard"
+"&" = "hearth_cold"
+"(" = "keep_dais_l"
+"=" = "keep_dais_c"
+")" = "keep_dais_r"
+"L" = "lectern_dais"
+"w" = "woodpile"
+"r" = "side_shelf_r"
+"B" = "bookshelf"
+"C" = "cupboard"
 "d" = "desk"
-"P" = "plant"
+"s" = "stool_low"

@@ -556,9 +556,9 @@ faction = "thornwick"
 personality = { courage = 0.7, curiosity = 0.7, sociability = 0.6, caution = 0.4 }
 knows = ["Vaedris of the hollow wood only wakes after dark.", "Wisps do not come past the lamps."]
 schedule = [
-  { time = "dawn", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },
-  { time = "day", map = "wynne_house", at = [1, 2], activity = "asleep after the night watch", pose = "sleep" },
-  { time = "dusk", map = "wynne_house", at = [4, 3], activity = "eating before the watch" },
+  { time = "dawn", map = "wynne_house", at = [4, 7], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "day", map = "wynne_house", at = [4, 7], activity = "asleep after the night watch", pose = "sleep" },
+  { time = "dusk", map = "wynne_house", at = [5, 4], activity = "eating before the watch" },
   { time = "night", map = "thornwick", at = [47, 54], activity = "night watch" },
 ]
 talk = [

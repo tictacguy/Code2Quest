@@ -1927,6 +1927,17 @@ counter = true
 layer = "object"
 
 [[tile]]
+id = "lectern_dais"
+sprite = "lectern"
+walk = false
+encounter = 0.0
+glyph = "l"
+color = "tan"
+counter = true
+layer = "object"
+ground = "keep_dais_c"
+
+[[tile]]
 id = "stairs_wood_up"
 sprite = "stairs_wood_up"
 walk = true
