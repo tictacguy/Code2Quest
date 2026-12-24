@@ -345,12 +345,13 @@ when = ["flag:boulder_moved"]
 [[zones]]
 id = "fields"
 name = "Thornwick's fields"
-encounters = "vale"
+encounters = "thornwick_fields"
 area = [[18, 60, 100, 104]]
 
 [[zones]]
 id = "shore"
 name = "The shore meadows"
+encounters = "thornwick_shore"
 area = [[16, 74, 62, 104]]
 
 [[zones]]
