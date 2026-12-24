@@ -1,10 +1,12 @@
-//! Every legend key in the maps (the map's own legend and those of its patch sets) is one
-//! character that any editor and font shows the same way: ASCII, one of the Greek letters that
-//! look like no Latin letter, or one of a few Latin-1 symbols. Greek letters that pass for Latin
-//! ones (ο α ε ι κ ν ρ τ υ χ), symbols that pass for a letter or another key (µ, × and ¦),
-//! accented letters and Cyrillic are refused, so a grid cannot hold a key that reads as
-//! another one. The same goes for every character of the grids themselves, the map's and its
-//! patch sets', so a stray look-alike typed straight into a grid is caught too.
+//! Every legend key in the maps (the map's own legend and those of its patch sets) is one character
+//! that any editor and font shows the same way: ASCII, one of the Greek letters that look like no
+//! Latin letter, one of a few Latin-1 symbols, or one of fourteen box-drawing corners and joins,
+//! each one column wide. Greek letters that pass for Latin ones (ο α ε ι κ ν ρ τ υ χ), symbols that
+//! pass for a letter or another key (µ, × and ¦), the box-drawing lines that pass for an ASCII key
+//! (─ for -, │ and ║ for |, ═ for =, ┼ for +, ╬ for #), the other box-drawing characters (rounded,
+//! dashed, heavy or mixed lines), accented letters and Cyrillic are refused, so a grid cannot hold
+//! a key that reads as another one. The same goes for every character of the grids themselves, the
+//! map's and its patch sets', so a stray look-alike typed straight into a grid is caught too.
 
 use std::path::Path;
 
@@ -14,13 +16,28 @@ const GREEK: &str = "ΓΔΘΛΞΠΣΦΨΩβγδζηθλμξπσφψω";
 /// The Latin-1 symbols a legend may use. Not µ (reads as μ), × (reads as x) or ¦ (reads as |).
 const LATIN1: &str = "§¶¤±÷°¬¢£¥«»";
 
+/// The box-drawing lines a legend may use: thin and double corners and joins, one column wide,
+/// none combining. Not ─, │, ║, ═, ┼ or ╬, which read as -, |, |, =, + and #.
+// ┬ └ ┐ ┌ stay: in a monospace font their strokes touch the cell's edge, T, L, 7 and r don't.
+const BOX: &str = "┌┐└┘├┤┬┴╔╗╚╝╠╣";
+
+/// The box-drawing block (U+2500 to U+257F): outside `BOX`, never a key, never in a grid.
+const BOX_BLOCK: std::ops::RangeInclusive<char> = '\u{2500}'..='\u{257f}';
+
 /// Greek letters that pass for Latin ones in most fonts: never a key, never in a grid.
 const LOOK_ALIKES: &str = "οαεικνρτυχ";
 
 /// Why `c` cannot stand in a legend or a grid, if it cannot.
 fn refuse_char(c: char) -> Option<&'static str> {
-    if c.is_ascii_graphic() || c == ' ' || GREEK.contains(c) || LATIN1.contains(c) {
+    if c.is_ascii_graphic()
+        || c == ' '
+        || GREEK.contains(c)
+        || LATIN1.contains(c)
+        || BOX.contains(c)
+    {
         None
+    } else if BOX_BLOCK.contains(&c) {
+        Some("is a box-drawing character outside the allowed lines")
     } else if LOOK_ALIKES.contains(c) {
         Some("is a Greek letter that looks like a Latin one")
     } else if "µ×¦".contains(c) {
@@ -219,4 +236,56 @@ fn look_alikes_and_foreign_letters_are_refused() {
         refuse_char('µ'),
         Some("is a symbol that looks like a letter or another key")
     );
+}
+
+#[test]
+fn only_the_fourteen_box_drawing_lines_pass() {
+    assert_eq!(BOX.chars().count(), 14);
+    let mut seen: Vec<char> = BOX.chars().collect();
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), 14, "no line twice");
+    for c in BOX.chars() {
+        assert!(BOX_BLOCK.contains(&c), "{c:?} is in the box-drawing block");
+        assert_eq!(refuse(&c.to_string()), None, "{c:?} should pass");
+    }
+    let refused: Vec<char> = BOX_BLOCK.filter(|c| !BOX.contains(*c)).collect();
+    assert_eq!(refused.len(), 128 - 14);
+    for c in refused {
+        assert_eq!(
+            refuse_char(c),
+            Some("is a box-drawing character outside the allowed lines"),
+            "{c:?} (U+{:04X})",
+            c as u32
+        );
+    }
+    // The lines that read as an ASCII key are refused like the rest of the block.
+    for (line, key) in [
+        ('─', '-'),
+        ('│', '|'),
+        ('║', '|'),
+        ('═', '='),
+        ('┼', '+'),
+        ('╬', '#'),
+    ] {
+        assert!(!BOX.contains(line), "{line:?} reads as {key:?}");
+        assert_eq!(
+            refuse_char(line),
+            Some("is a box-drawing character outside the allowed lines"),
+            "{line:?}"
+        );
+    }
+    // A map whose legend and grid use a line from the list and one from outside it: only the
+    // second is caught.
+    let dir = std::env::temp_dir().join(format!("c2q-legend-box-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let map = "grid = \"\"\"\n╔╭\n\"\"\"\n[legend]\n\"╔\" = \"path\"\n\"╭\" = \"grass\"\n";
+    std::fs::write(dir.join("boxes.toml"), map).unwrap();
+    let keys = check(&dir);
+    let cells = check_grids(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(keys.len(), 1, "{keys:?}");
+    assert!(keys[0].contains("U+256D"), "{keys:?}");
+    assert_eq!(cells.len(), 1, "{cells:?}");
+    assert!(cells[0].contains("U+256D"), "{cells:?}");
 }

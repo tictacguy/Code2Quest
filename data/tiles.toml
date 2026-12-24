@@ -4993,6 +4993,7 @@ glyph = "+"
 color = "oak"
 tall = true
 layer = "object"
+ground = "water"
 shadow = false
 
 [[tile]]
@@ -5004,6 +5005,7 @@ glyph = "="
 color = "oak"
 tall = true
 layer = "object"
+ground = "water"
 shadow = false
 
 # Drawn whole and stood on its landing, `block` on the rest of its foot, like the buildings.
@@ -5300,7 +5302,8 @@ encounter = 0
 glyph = "~"
 color = "water-1"
 layer = "ground"
-priority = 3
+water = true
+priority = 2
 blend = true
 edge = "a"
 
@@ -7289,3 +7292,1963 @@ encounter = 0.0
 glyph = "="
 color = "tan"
 layer = "object"
+
+# The canals of Reedholm (tools/art/canals.py, python3 tools/art/canals.py tiles prints this block).
+# canal_water: the canal, one water with the lake (terrain) but no blend, so no foam at the stone.
+# canal_quay: the B slabs of the quay along every bank, built ground like cobble (terrain stone_quay).
+# canal_quay_<half>_<ground>: the quay on half a cell over that ground, its outer edge cut as the
+# bank is; quay_cuts() in canals.py says where. The banks and the pieces over the water lie on
+# canal_water; bridges and jetties are walked on, the steps down to the water are not.
+
+[[tile]]
+id = "canal_water"
+sprite = "water"
+walk = false
+encounter = 0
+glyph = "~"
+color = "water-2"
+layer = "ground"
+water = true
+terrain = "water"
+priority = 0
+blend = false
+
+[[tile]]
+id = "canal_e"
+sprite = "canal_e"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_e_xnw"
+sprite = "canal_e_xnw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_e_xsw"
+sprite = "canal_e_xsw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_e_xsw_nw"
+sprite = "canal_e_xsw_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_es"
+sprite = "canal_es"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_es_xnw"
+sprite = "canal_es_xnw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_esw"
+sprite = "canal_esw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_ew"
+sprite = "canal_ew"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_adwwwwxlx"
+sprite = "canal_k_adwwwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_alxbwwxlx"
+sprite = "canal_k_alxbwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_alxwwdxlx"
+sprite = "canal_k_alxwwdxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_alxwwwxlx"
+sprite = "canal_k_alxwwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_bcxlxwwww"
+sprite = "canal_k_bcxlxwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_blxlxcwwx"
+sprite = "canal_k_blxlxcwwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_blxlxwwax"
+sprite = "canal_k_blxlxwwax"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_blxlxwwwx"
+sprite = "canal_k_blxlxwwwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_cbxlxlxww"
+sprite = "canal_k_cbxlxlxww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_cwxlxbwww"
+sprite = "canal_k_cwxlxbwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_cwxlxlxdw"
+sprite = "canal_k_cwxlxlxdw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_cwxlxlxww"
+sprite = "canal_k_cwxlxlxww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_dawwxlxlx"
+sprite = "canal_k_dawwxlxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_dwwcxlxlx"
+sprite = "canal_k_dwwcxlxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_dwwwwaxlx"
+sprite = "canal_k_dwwwwaxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_dwwwxlxlx"
+sprite = "canal_k_dwwwxlxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wabwwwxlx"
+sprite = "canal_k_wabwwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wawwlcwwl"
+sprite = "canal_k_wawwlcwwl"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wawwwdxlx"
+sprite = "canal_k_wawwwdxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wawwwwwal"
+sprite = "canal_k_wawwwwwal"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wawwwwwwl"
+sprite = "canal_k_wawwwwwwl"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wawwwwxlx"
+sprite = "canal_k_wawwwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wblbwwwww"
+sprite = "canal_k_wblbwwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wblwwdlww"
+sprite = "canal_k_wblwwdlww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wblwwwwww"
+sprite = "canal_k_wblwwwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wbxlxcwww"
+sprite = "canal_k_wbxlxcwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wbxlxwwwa"
+sprite = "canal_k_wbxlxwwwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wbxlxwwww"
+sprite = "canal_k_wbxlxwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxbcwwwx"
+sprite = "canal_k_wlxbcwwwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxbwwwax"
+sprite = "canal_k_wlxbwwwax"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxbwwwwx"
+sprite = "canal_k_wlxbwwwwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxwcwwwx"
+sprite = "canal_k_wlxwcwwwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxwwwdax"
+sprite = "canal_k_wlxwwwdax"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxwwwdwx"
+sprite = "canal_k_wlxwwwdwx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wlxwwwwax"
+sprite = "canal_k_wlxwwwwax"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbcxlxww"
+sprite = "canal_k_wwbcxlxww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwcwwww"
+sprite = "canal_k_wwbwcwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwwwdww"
+sprite = "canal_k_wwbwwwdww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwwwwwa"
+sprite = "canal_k_wwbwwwwwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwwwwww"
+sprite = "canal_k_wwbwwwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwwwxlx"
+sprite = "canal_k_wwbwwwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwbwxlxww"
+sprite = "canal_k_wwbwxlxww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwcbwwwww"
+sprite = "canal_k_wwcbwwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwlbwwldw"
+sprite = "canal_k_wwlbwwldw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwlbwwwww"
+sprite = "canal_k_wwlbwwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwcbwwww"
+sprite = "canal_k_wwwcbwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwclcwww"
+sprite = "canal_k_wwwclcwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwclwwal"
+sprite = "canal_k_wwwclwwal"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwclwwww"
+sprite = "canal_k_wwwclwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwcxlxdw"
+sprite = "canal_k_wwwcxlxdw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwcxlxww"
+sprite = "canal_k_wwwcxlxww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwcdxlx"
+sprite = "canal_k_wwwwcdxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwcwdww"
+sprite = "canal_k_wwwwcwdww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwcwwwa"
+sprite = "canal_k_wwwwcwwwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwcwwww"
+sprite = "canal_k_wwwwcwwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwcwxlx"
+sprite = "canal_k_wwwwcwxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwlcwww"
+sprite = "canal_k_wwwwlcwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwdldw"
+sprite = "canal_k_wwwwwdldw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwdlww"
+sprite = "canal_k_wwwwwdlww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwdxlx"
+sprite = "canal_k_wwwwwdxlx"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwadw"
+sprite = "canal_k_wwwwwwadw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwdwa"
+sprite = "canal_k_wwwwwwdwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwdww"
+sprite = "canal_k_wwwwwwdww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwldw"
+sprite = "canal_k_wwwwwwldw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwwad"
+sprite = "canal_k_wwwwwwwad"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwwal"
+sprite = "canal_k_wwwwwwwal"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwwwwwa"
+sprite = "canal_k_wwwwwwwwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwxlxda"
+sprite = "canal_k_wwwwxlxda"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwxlxdw"
+sprite = "canal_k_wwwwxlxdw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwwwxlxwa"
+sprite = "canal_k_wwwwxlxwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwxlxcdww"
+sprite = "canal_k_wwxlxcdww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwxlxcwww"
+sprite = "canal_k_wwxlxcwww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwxlxwdww"
+sprite = "canal_k_wwxlxwdww"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_k_wwxlxwwwa"
+sprite = "canal_k_wwxlxwwwa"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n"
+sprite = "canal_n"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_xse"
+sprite = "canal_n_xse"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_xse_sw"
+sprite = "canal_n_xse_sw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_xsw"
+sprite = "canal_n_xsw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_ne"
+sprite = "canal_ne"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_ne_xsw"
+sprite = "canal_ne_xsw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_nes"
+sprite = "canal_nes"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_nesw"
+sprite = "canal_nesw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_new"
+sprite = "canal_new"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_ns"
+sprite = "canal_ns"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_nsw"
+sprite = "canal_nsw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_nw"
+sprite = "canal_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_nw_xse"
+sprite = "canal_nw_xse"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne"
+sprite = "canal_o_xne"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_nw"
+sprite = "canal_o_xne_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_se"
+sprite = "canal_o_xne_se"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_se_nw"
+sprite = "canal_o_xne_se_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_se_sw"
+sprite = "canal_o_xne_se_sw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_se_sw_nw"
+sprite = "canal_o_xne_se_sw_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_sw"
+sprite = "canal_o_xne_sw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xne_sw_nw"
+sprite = "canal_o_xne_sw_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xnw"
+sprite = "canal_o_xnw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xse"
+sprite = "canal_o_xse"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xse_nw"
+sprite = "canal_o_xse_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xse_sw"
+sprite = "canal_o_xse_sw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xse_sw_nw"
+sprite = "canal_o_xse_sw_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xsw"
+sprite = "canal_o_xsw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_o_xsw_nw"
+sprite = "canal_o_xsw_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s"
+sprite = "canal_s"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_xne"
+sprite = "canal_s_xne"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_xne_nw"
+sprite = "canal_s_xne_nw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_xnw"
+sprite = "canal_s_xnw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_sw"
+sprite = "canal_sw"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_sw_xne"
+sprite = "canal_sw_xne"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_w"
+sprite = "canal_w"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_w_xne"
+sprite = "canal_w_xne"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_w_xne_se"
+sprite = "canal_w_xne_se"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_w_xse"
+sprite = "canal_w_xse"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_end_e"
+sprite = "canal_n_end_e"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_end_w"
+sprite = "canal_n_end_w"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_end_e"
+sprite = "canal_s_end_e"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_end_w"
+sprite = "canal_s_end_w"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_stairs_n_l"
+sprite = "canal_stairs_n_l"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_stairs_n_r"
+sprite = "canal_stairs_n_r"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_stairs_s_l"
+sprite = "canal_stairs_s_l"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_stairs_s_r"
+sprite = "canal_stairs_s_r"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_h_nw"
+sprite = "bridge_canal_h_nw"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_h_ne"
+sprite = "bridge_canal_h_ne"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_h_sw"
+sprite = "bridge_canal_h_sw"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_h_se"
+sprite = "bridge_canal_h_se"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_nw"
+sprite = "bridge_canal_v_nw"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_ne"
+sprite = "bridge_canal_v_ne"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_mw"
+sprite = "bridge_canal_v_mw"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_me"
+sprite = "bridge_canal_v_me"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_sw"
+sprite = "bridge_canal_v_sw"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "bridge_canal_v_se"
+sprite = "bridge_canal_v_se"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_s"
+sprite = "dock_canal_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_n"
+sprite = "dock_canal_n"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_w"
+sprite = "dock_canal_w"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_e"
+sprite = "dock_canal_e"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_v"
+sprite = "dock_canal_v"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_wn"
+sprite = "dock_canal_wide_wn"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_ws"
+sprite = "dock_canal_wide_ws"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_n"
+sprite = "dock_canal_wide_n"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_s"
+sprite = "dock_canal_wide_s"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_en"
+sprite = "dock_canal_wide_en"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "dock_canal_wide_es"
+sprite = "dock_canal_wide_es"
+walk = true
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "floor"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_canal_l"
+sprite = "boat_canal_l"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_canal_r"
+sprite = "boat_canal_r"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_l"
+sprite = "boat_moored_l"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_r"
+sprite = "boat_moored_r"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_n_ring"
+sprite = "canal_n_ring"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_s_ring"
+sprite = "canal_s_ring"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_ring_l"
+sprite = "boat_moored_ring_l"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_ring_r"
+sprite = "boat_moored_ring_r"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_ring_bl"
+sprite = "boat_moored_ring_bl"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "boat_moored_ring_br"
+sprite = "boat_moored_ring_br"
+walk = false
+encounter = 0
+glyph = "~"
+color = "stone-3"
+layer = "object"
+shadow = false
+ground = "canal_water"
+
+[[tile]]
+id = "canal_quay"
+sprite = "canal_quay"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "ground"
+terrain = "stone_quay"
+blend = false
+
+[[tile]]
+id = "canal_quay_a_grass"
+sprite = "canal_quay_a"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "canal_quay_a_path"
+sprite = "canal_quay_a"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "path"
+
+[[tile]]
+id = "canal_quay_a_cobble"
+sprite = "canal_quay_a"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "cobble"
+
+[[tile]]
+id = "canal_quay_a_sand"
+sprite = "canal_quay_a"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "canal_quay_b_grass"
+sprite = "canal_quay_b"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "canal_quay_b_path"
+sprite = "canal_quay_b"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "path"
+
+[[tile]]
+id = "canal_quay_b_cobble"
+sprite = "canal_quay_b"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "cobble"
+
+[[tile]]
+id = "canal_quay_b_sand"
+sprite = "canal_quay_b"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "canal_quay_c_grass"
+sprite = "canal_quay_c"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "canal_quay_c_path"
+sprite = "canal_quay_c"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "path"
+
+[[tile]]
+id = "canal_quay_c_cobble"
+sprite = "canal_quay_c"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "cobble"
+
+[[tile]]
+id = "canal_quay_c_sand"
+sprite = "canal_quay_c"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "canal_quay_d_grass"
+sprite = "canal_quay_d"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "grass"
+
+[[tile]]
+id = "canal_quay_d_path"
+sprite = "canal_quay_d"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "path"
+
+[[tile]]
+id = "canal_quay_d_cobble"
+sprite = "canal_quay_d"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "cobble"
+
+[[tile]]
+id = "canal_quay_d_sand"
+sprite = "canal_quay_d"
+walk = true
+encounter = 0
+glyph = ":"
+color = "stone-3"
+layer = "floor"
+ground = "sand"
+
+[[tile]]
+id = "canal_bollard"
+sprite = "canal_bollard"
+walk = false
+encounter = 0
+glyph = "i"
+color = "stone-2"
+layer = "object"
+ground = "canal_quay"
+
+[[tile]]
+id = "canal_bollard_rope"
+sprite = "canal_bollard_rope"
+walk = false
+encounter = 0
+glyph = "i"
+color = "stone-2"
+layer = "object"
+ground = "canal_quay"
