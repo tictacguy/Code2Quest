@@ -116,7 +116,7 @@ def wall_portrait():
         put(g, x, y, 'L')
     rect(g, 2, 3, 13, 15, 'x'); rect(g, 3, 4, 13, 14, 'w')          # bare canvas, its edge in shade
     rect(g, 2, 14, 13, 15, 'x')
-    rows_at(g, 2, 5, ['.44.', '4SS4', '4SS.', '.44.', 'PPPv', 'PPPv', 'PPP.', 'PPP.', 'pPp.', 'p.p.'])
+    rows_at(g, 2, 5, ['.44.', '4SS4', '4SS.', '.44.', 'GGGh', 'GGGh', 'GGG.', 'GGG.', 'gGg.', 'g.g.'])
     rect(g, 1, 17, 14, 17, 'u')
     return ink(g)
 
