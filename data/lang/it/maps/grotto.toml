@@ -1,6 +1,6 @@
 # Italiano, sopra data/maps/grotto.toml. Solo id e testi: il resto viene dal file inglese.
 id = "grotto"
-name = "La grotta"
+name = "Grotta delle Conchiglie"
 region = "Valle di Thornwick"
 
 [[signs]]

@@ -7,7 +7,7 @@
 # that is dry at any tide, not on the bare sea bed; the door at (23, 1) to the hall behind it.
 
 id = "grotto"
-name = "The Grotto"
+name = "Seashell Cave"
 kind = "dungeon"
 region = "Thornwick Vale"
 place = "grotto"

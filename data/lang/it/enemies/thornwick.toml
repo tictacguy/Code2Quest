@@ -17,14 +17,14 @@ description = "Un cinghiale coperto di rovi. Attacca rimbalzando, con le spine i
 id = "nessalt"
 name = "Nessalt"
 species = "Spirito"
-habitat = "La grotta"
+habitat = "Grotta delle Conchiglie"
 description = "Un mucchietto di sale a forma di persona, senza faccia."
 
 [[enemy]]
 id = "shellvoid"
 name = "Shellvoid"
 species = "Costrutto"
-habitat = "La grotta"
+habitat = "Grotta delle Conchiglie"
 description = "Un guscio che cammina da solo. Dentro è vuoto."
 
 [[enemy]]
@@ -45,7 +45,7 @@ description = "Un cucciolo di Howlgrima."
 id = "keeper"
 name = "Keeper"
 species = "Costrutto"
-habitat = "La grotta"
+habitat = "Grotta delle Conchiglie"
 diet = "Ricordi"
 description = "Un colosso di pietre con un occhio solo. Ci tiene molto alle buone maniere."
 

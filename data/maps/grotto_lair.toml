@@ -19,7 +19,7 @@
 # Until its own pieces are drawn the hall is dressed with tiles the game already has.
 
 id = "grotto_lair"
-name = "The Grotto"
+name = "Seashell Cave"
 kind = "dungeon"
 region = "Thornwick Vale"
 place = "grotto"

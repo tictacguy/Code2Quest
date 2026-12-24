@@ -67,6 +67,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Thornwick | Thornwick |
 | Thornwick Vale (regione e mappa) | Valle di Thornwick (nei dialoghi anche "la Valle") |
 | Saltmere / Saltmere Isle | Saltmere / Isola di Saltmere |
+| Seashell Cave | Grotta delle Conchiglie |
 | Sunken Archive | Archivio Sommerso |
 | Sunken Archive Gate | Porta dell'Archivio Sommerso |
 | Sunken Archive, Reading Rooms | Archivio Sommerso, Sale di lettura |
