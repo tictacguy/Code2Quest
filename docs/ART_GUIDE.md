@@ -35,7 +35,7 @@ are the summer look of the islands.
 |---|---|---|
 | line | `m l` (`line-ink`, `line-shade`) | outlines and shade of scenery, tinted, never black |
 | foliage | `i I j J` (`foliage-1..4`) | grass, leaves, hedges |
-| canopy | `7 8 9 0` (`canopy-1..4`) | tree crowns and bushes (`tree_a`, `tree_b`, `bush`, `bush_a` ... `bush_f`); the same greens as foliage in summer, apart so autumn and the night can turn trees red or dusky while the grass stays |
+| canopy | `7 8 9 0` (`canopy-1..4`) | tree crowns and bushes (`tree_a`, `tree_b`, `bush`, `bush_a` ... `bush_f`); the same greens as foliage in summer, apart so autumn can turn trees red while the grass stays, and so at night they keep a deep green of their own, darker than the grass in their shadows |
 | water | `a A d D` (`water-1..4`) | sea and lakes, deep to spray |
 | sand | `e E f` (`sand-1..3`) | beaches, dunes |
 | soil | `z X Z` (`soil-1..3`) | paths, bare earth |
