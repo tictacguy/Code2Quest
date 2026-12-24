@@ -1389,14 +1389,6 @@ impl<'a> Painter<'a> {
         if self.open(tx, ty + 1) {
             return Some("v_end");
         }
-        if self.open(tx, ty - 1) {
-            return Some(match (w, e) {
-                (false, false) => "v_top",
-                (true, _) if open_e => "bottom_r",
-                (_, true) if open_w => "bottom_l",
-                _ => "bottom",
-            });
-        }
         match (self.wall_front(tx - 1, ty), self.wall_front(tx + 1, ty)) {
             (true, true) => return Some("tee"),
             (true, false) if open_e => return Some("tee_l"),
@@ -1404,6 +1396,14 @@ impl<'a> Painter<'a> {
             (true, false) => return Some("side_r_tee"),
             (false, true) => return Some("side_l_tee"),
             _ => {}
+        }
+        if self.open(tx, ty - 1) {
+            return Some(match (w, e) {
+                (false, false) => "v_top",
+                (true, _) if open_e => "bottom_r",
+                (_, true) if open_w => "bottom_l",
+                _ => "bottom",
+            });
         }
         match (open_w, open_e) {
             (true, true) => Some("v"),

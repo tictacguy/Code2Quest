@@ -189,6 +189,32 @@ fn a_wall_across_the_room_shows_its_front_and_joins_the_others() {
 }
 
 #[test]
+fn a_divider_that_starts_with_a_wall_across_joins_its_front() {
+    // Two rooms in a corner of the first: the wall across is two rows high.
+    let grid = [
+        "#########",
+        "#.......#",
+        "#..######",
+        "#..######",
+        "#..#....#",
+        "#..#....#",
+        "#.......#",
+        "#########",
+    ];
+    let want = [
+        "AcccccccB",
+        "[.......]",
+        "[..EccccB",
+        "[..EccccB",
+        "[..|....]",
+        "[..!....]",
+        "[.......]",
+        "L-------J",
+    ];
+    assert_eq!(read("interior", &WALL_PIECES, &grid), want);
+}
+
+#[test]
 fn what_hangs_on_the_back_wall_alone_keeps_the_front_under_it() {
     // A bookcase stands in the wall's lower row on both sides of a hearth.
     let grid = ["#######", "#..o..#", "#.....#", "###o###"];
