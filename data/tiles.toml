@@ -3020,6 +3020,55 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# Between dry sand and `lakebed`: it blends over both with no rim, as dune_grass does.
+[[tile]]
+id = "sand_damp"
+sprite = "sand_damp"
+walk = true
+encounter = 0.6
+glyph = "."
+color = "sand-1"
+layer = "ground"
+priority = 3
+blend = true
+decals = [["shell", 0.1], ["pebbles_b", 0.12]]
+
+# The two old wrecks on the Coast and the mouth of the grotto (tools/art/coast.py): `block` on
+# the rest of their foot.
+[[tile]]
+id = "wreck_mast"
+sprite = "wreck_mast"
+walk = false
+encounter = 0
+glyph = "%"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "wreck_over"
+sprite = "wreck_over"
+walk = false
+encounter = 0
+glyph = "%"
+color = "oak"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "grotto_mouth"
+sprite = "grotto_mouth"
+walk = true
+encounter = 0
+glyph = "C"
+color = "stone-3"
+layer = "object"
+shadow = false
+
 # ---- Scarps: the edges of raised ground, three skins (assets/sprites/tiles/scarps.sprite,
 # tools/art/scarps.py, where the pieces and how to place them are described) ----
 
