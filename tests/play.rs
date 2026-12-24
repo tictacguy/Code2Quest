@@ -1096,6 +1096,8 @@ fn read_through(app: &mut App, max_frames: u32) -> String {
             break;
         }
         seen.push_str(&demo::text(&demo::render(app, 120, 40)));
+        seen.push_str(&demo::said(app));
+        seen.push('\n');
         app.press(Act::Confirm);
         ticks(app, 3);
         std::thread::sleep(std::time::Duration::from_millis(2));
