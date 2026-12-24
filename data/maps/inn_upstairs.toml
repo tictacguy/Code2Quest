@@ -14,13 +14,14 @@ grid = '''
 ###o##o##o####
 #HH.HH.#H.XVW#
 #bb.bb.#b.def#
-#c123c.#c....#
+#c123c.#c.Q..#
 #.789........#
 #P..........P#
 ##############
 '''
 
 [legend]
+"Q" = "rug"
 "X" = "stair_down_w_n"
 "V" = "stair_down_m_n"
 "W" = "stair_down_e_n"

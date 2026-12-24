@@ -13,13 +13,14 @@ grid = '''
 WWWWWWWWWW
 W[[0x,ABCW
 W,,,,,DEFW
-W,,,,,,,,W
+W,,,,,Q,,W
 W,,,,,,,,W
 W0x0,,,x0W
 WWWWWWWWWW
 '''
 
 [legend]
+"Q" = "rug"
 "A" = "stair_up_w_n"
 "B" = "stair_up_m_n"
 "C" = "stair_up_e_n"

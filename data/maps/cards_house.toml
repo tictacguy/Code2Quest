@@ -12,7 +12,7 @@ exit = { at = [0, 0], to = "thornwick", pos = [80, 12] }
 
 grid = '''
 #########
-##o#&#o##
+##o#Q#o##
 #t.....w#
 #..1A3..#
 #..jVk..#
@@ -21,9 +21,8 @@ grid = '''
 '''
 
 [legend]
+"Q" = "hearth_cold"
 "#" = "wall_wood"
-# Stands in for hearth_cold, the unlit hearth, until that tile is drawn.
-"&" = "hearth"
 "." = "floor_wood"
 "_" = "rug"
 "o" = "window"
