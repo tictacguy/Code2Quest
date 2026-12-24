@@ -12,6 +12,7 @@ from shapes import Canvas
 
 WHOLE_FILES = True
 RARE = 'assets/sprites/monsters/rare.sprite'
+RIVER = 'assets/sprites/monsters/river.sprite'
 VALE = 'assets/sprites/monsters/vale.sprite'
 OPENWORLD = 'assets/sprites/monsters/openworld.sprite'
 BOSSES = 'assets/sprites/monsters/bosses.sprite'
@@ -196,6 +197,21 @@ def copperbeak(name, g, base):
     for x, lean in ((13, -2.5), (15.5, 0), (18, 2.5)):
         stack(g, lambda c, x=x, lean=lean: taper(c, [(x + dx, 8 + dy), (x + lean * .5 + dx, 5.5 + dy),
                                                      (x + lean + dx, 3.2 + dy)], 2.8, ['r', 'R', 'o', 'O'], 1.0))
+
+
+def reedstalker(name, g, base):
+    """Stormcrest: violet plumage and a silver breast, a gold bill, red legs, and three long
+    crimson plumes streaming back from the crown. The cattails around it stay as they are."""
+    m = {'u': 'p', 'U': 'P', 'n': 'v', 'L': '5', '2': 'y', '3': 'Y', '4': 'L', 'g': 'r', 'G': 'R', 'y': 'r'}
+    for box in ((0, 0, 24, 18), (8, 19, 23, 31)):
+        recolor(g, m, box)
+    if name == 'act':
+        recolor(g, m, (0, 19, 5, 19))                      # the tip of the bill
+    # the crown: just behind the dark cap, wherever the head is in this frame
+    cy, cx = next((y, max(x for x in range(32) if g[y][x] == '1')) for y in range(16) if g[y].count('1') >= 2)
+    for rise, reach, drop in ((-3, 11, -4), (-2, 12, 0), (-1, 11, 4)):
+        pts = [(cx + 1, cy - 1), (cx + reach * .5, cy + rise + drop * .2 - 1), (cx + reach, cy + rise + drop)]
+        stack(g, lambda c, pts=pts: taper(c, pts, 2.4, ['r', 'R', 'o', 'O'], .8), behind=True)
 
 
 def gloomcap(name, g, base):
@@ -441,6 +457,7 @@ FORMS = [
     (VALE, 'bramblehog', bramblehog, 'Emberbriar: a bramblehog whose bramble burns autumn red, with gilded tusks.'),
     (VALE, 'gnawer', gnawer, 'Gilded gnawer: gold fur, a golden crest, long gold teeth and a coin on its tail.'),
     (VALE, 'copperbeak', copperbeak, 'Stormcrest: violet plumage, an iron beak, a tall crimson crest and a forked tail.'),
+    (RIVER, 'reedstalker', reedstalker, 'Stormcrest: violet plumage, a gold bill and three long crimson plumes.'),
     (VALE, 'gloomcap', gloomcap, 'Glowcap: a night blue cap that glows teal and drips light.'),
     (VALE, 'mire_wisp', mire_wisp, 'Hollow wisp: a cold blue flame in the broken cage of an old lantern.'),
     (VALE, 'thornwolf', thornwolf, 'Frostfang: a dark blue thornwolf whose thorns have turned to ice.'),
