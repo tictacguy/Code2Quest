@@ -106,7 +106,7 @@ fn banner(app: &App) -> Option<String> {
 fn arrive(app: &mut App) {
     app.warp("vale", 10, 10);
     assert_eq!(banner(app), None, "the Vale has no banner");
-    app.warp("thornwick", 29, 41);
+    app.warp("thornwick", 45, 56);
 }
 
 #[test]
@@ -140,7 +140,7 @@ fn a_game_begun_in_a_place_shows_no_banner() {
     assert!(banner(&app).is_some());
     let mut g = demo::demo_game(&app.ctx);
     // Where the road from the Vale comes in.
-    (g.map, g.x, g.y) = ("thornwick".into(), 29, 42);
+    (g.map, g.x, g.y) = ("thornwick".into(), 45, 57);
     app.begin(g, None);
     let q = std::mem::take(&mut app.queue);
     app.stack = q;
@@ -154,11 +154,11 @@ fn a_game_begun_in_a_place_shows_no_banner() {
 #[test]
 fn the_rooms_of_one_place_share_its_banner() {
     let mut app = app(true);
-    app.warp("thornwick", 29, 41);
+    app.warp("thornwick", 45, 56);
     assert_eq!(banner(&app).as_deref(), Some("thornwick"), "from Saltmere");
     app.warp("inn", 5, 5);
     assert_eq!(banner(&app), None, "from Thornwick into its inn");
-    app.warp("thornwick", 29, 41);
+    app.warp("thornwick", 45, 56);
     assert_eq!(banner(&app), None, "and back out");
 }
 
@@ -174,7 +174,7 @@ fn enter_takes_it_away_and_walking_goes_on_under_it() {
         (g.x, g.y)
     };
     let before = at(&app);
-    for act in [Act::Down, Act::Up, Act::Left, Act::Right] {
+    for act in [Act::Up, Act::Up, Act::Left, Act::Right] {
         app.press(act);
         for _ in 0..8 {
             app.tick();

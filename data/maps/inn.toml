@@ -12,7 +12,7 @@ region = "Thornwick Vale"
 place = "thornwick"
 music = "town"
 inn_return = [9, 4]
-exit = { at = [0, 0], to = "thornwick", pos = [15, 23] }
+exit = { at = [0, 0], to = "thornwick", pos = [10, 32] }
 
 grid = '''
 L^^^^^^^^^^^^R

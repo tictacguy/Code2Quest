@@ -249,10 +249,15 @@ fn on_foot(c: &Content, map: &str, from: (i32, i32), steps: bool) -> BTreeSet<(i
 /// and without the steps whatever the party can walk over is on one level.
 fn steps_only(c: &Content, map: &str, levels: &str) -> Vec<Vec<char>> {
     let m = &c.maps[map];
-    // A digit is a level of earth, a-i one of rock and A-I one of tall earth: the same height
-    // whatever its look, so each is read as its digit.
+    // The heights are the first grid of the file, as tools/art/levels.py reads it: lines that
+    // start with # are notes, and a blank line ends the grid (the skin, if any, comes after).
+    // In the old format a digit is a level of earth, a-i one of rock and A-I one of tall earth:
+    // the same height whatever its look, so each is read as its digit.
     let levels: Vec<Vec<char>> = levels
         .lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip_while(|l| l.trim().is_empty())
+        .take_while(|l| !l.trim().is_empty())
         .map(|l| {
             l.chars()
                 .map(|ch| match ch {
@@ -263,6 +268,10 @@ fn steps_only(c: &Content, map: &str, levels: &str) -> Vec<Vec<char>> {
                 .collect()
         })
         .collect();
+    assert!(
+        levels.len() == m.height as usize && levels.iter().all(|r| r.len() == m.width as usize),
+        "{map}: the heights in its .levels are not the size of the map"
+    );
     let level = |(x, y): (i32, i32)| levels[y as usize][x as usize];
     let tile = |(x, y): (i32, i32)| c.tile(m.tile_at(x, y).unwrap());
     let cells: Vec<(i32, i32)> = (0..m.height)
@@ -2120,9 +2129,9 @@ fn the_bosses_go_by_their_chosen_names_in_both_languages() {
 
 #[test]
 fn thornwick_goes_up_and_down_only_by_its_steps() {
-    // The village stands on four levels (data/maps/thornwick.levels): the low land by the pond
-    // and the gate, the square, the north terrace and the Warmwell's rise. Steps join them
-    // where the paths go, and from the gate every level is reached.
+    // The village stands on two levels (data/maps/thornwick.levels): the ground with the gate,
+    // the square and the pond, and two terraces to the north, the Warmwell's and Ada's. Wide
+    // steps join them, and from the gate both are reached.
     let c = content();
     let levels = steps_only(
         &c,
@@ -2142,7 +2151,7 @@ fn thornwick_goes_up_and_down_only_by_its_steps() {
         .collect();
     assert_eq!(
         on,
-        BTreeSet::from(['0', '1', '2', '3']),
+        BTreeSet::from(['0', '1']),
         "the levels reached from the gate"
     );
 }

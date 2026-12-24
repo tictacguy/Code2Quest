@@ -41,7 +41,6 @@ enum Rule {
 type Excused = [(&'static str, &'static str, (i32, i32), Rule, &'static str)];
 
 const SQUARE: &str = "square furniture, with three free cells or more all round";
-const SCARP_BESIDE: &str = "an escarpment's corner beside the path; it does not cover it";
 
 const EXCUSED: &Excused = &[
     (
@@ -88,48 +87,6 @@ const EXCUSED: &Excused = &[
     ),
     (
         "saltmere",
-        "scarp_rock_sw_mid",
-        (57, 19),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (57, 20),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (47, 30),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (59, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_se_low",
-        (61, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
-        "scarp_rock_sw_low",
-        (65, 21),
-        Rule::StandsOnAWay,
-        SCARP_BESIDE,
-    ),
-    (
-        "saltmere",
         "dock_old_gap",
         (51, 35),
         Rule::StandsOnAWay,
@@ -138,33 +95,32 @@ const EXCUSED: &Excused = &[
     (
         "thornwick",
         "statue_l",
-        (29, 25),
+        (43, 28),
         Rule::StandsOnAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_r",
-        (30, 25),
+        (44, 28),
         Rule::StandsOnAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_l",
-        (29, 25),
+        (43, 28),
         Rule::DrawnOverAWay,
         SQUARE,
     ),
     (
         "thornwick",
         "statue_r",
-        (30, 25),
+        (44, 28),
         Rule::DrawnOverAWay,
         SQUARE,
     ),
-    ("thornwick", "well", (34, 27), Rule::StandsOnAWay, SQUARE),
-    ("thornwick", "lamp", (23, 29), Rule::StandsOnAWay, SQUARE),
+    ("thornwick", "well", (48, 29), Rule::StandsOnAWay, SQUARE),
 ];
 
 /// Exceptions a change on its way takes back: each says which, and that change removes it.
