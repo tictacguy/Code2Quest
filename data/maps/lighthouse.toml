@@ -88,6 +88,12 @@ at = [6, 5]
 when = ["flag:saw_family", "!flag:farewell"]
 pose = "fallen"
 
+# Nobody kept the fire in.
+[[patches]]
+at = [4, 2]
+tile = "lh_hearth_out"
+when = ["flag:massacre"]
+
 [[patches]]
 at = [4, 3]
 tile = "table_long_broken_n"

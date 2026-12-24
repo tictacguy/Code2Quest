@@ -409,6 +409,18 @@ fn the_morning_after_keeps_its_scene() {
             .find(|n| n.npc == npc && n.when.iter().any(|w| w == "flag:saw_family"))
             .map(|n| n.at)
     };
+    // The hearth is out from the night on, as its words say, and burns before.
+    let hearth = |flags: &[&str]| {
+        let m = c.map("lighthouse");
+        let out = m
+            .def
+            .patches
+            .iter()
+            .any(|p| p.at == (4, 2) && p.tile == "lh_hearth_out" && holds(&p.when, flags));
+        if out { "out" } else { "burning" }
+    };
+    assert_eq!(hearth(&["bedtime"]), "burning");
+    assert_eq!(hearth(&flags), "out");
     assert_eq!(morning("mother"), Some((3, 3)), "Mum by the hearth");
     assert_eq!(
         morning("father"),
