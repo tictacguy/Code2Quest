@@ -110,17 +110,18 @@ fn only_a_quest_in_progress_can_be_followed() {
 #[test]
 fn a_quest_followed_that_ends_hands_the_panel_back() {
     let mut app = village();
+    let c = &app.ctx.content;
     let g = &mut app.session.as_mut().unwrap().g;
     assert!(g.toggle_follow(MAIN));
-    assert_eq!(g.followed_quest(), Some(MAIN));
+    assert_eq!(g.followed_quest(c), Some(MAIN));
     g.quests.get_mut(MAIN).unwrap().phase = Some(QuestPhase::Done);
-    assert_eq!(g.followed_quest(), Some(SIDE), "the latest in progress");
+    assert_eq!(g.followed_quest(c), Some(SIDE), "the latest in progress");
     assert!(!g.follows(MAIN));
     assert!(
         !g.toggle_follow(OVER),
         "one that is over cannot be followed"
     );
-    assert_eq!(g.followed_quest(), Some(SIDE));
+    assert_eq!(g.followed_quest(c), Some(SIDE));
 }
 
 #[test]
@@ -140,4 +141,47 @@ fn the_journal_marks_main_and_side_quests() {
     );
     assert!(app.ctx.content.quests[MAIN].is_main());
     assert!(!app.ctx.content.quests[SIDE].is_main());
+}
+
+#[test]
+fn a_quest_whose_giver_is_parked_is_set_aside_but_kept() {
+    let mut app = village();
+    let content = &mut app.ctx.content;
+    assert!(
+        content.quests[OVER].deadline_days > 0,
+        "one that can expire"
+    );
+    for q in [MAIN, OVER] {
+        let giver = content.quests[q].giver.clone();
+        content.npcs.get_mut(&giver).unwrap().parked = true;
+    }
+    let c = &app.ctx.content;
+    assert!(!c.quest_parked(SIDE), "its giver is still about");
+    let g = &mut app.session.as_mut().unwrap().g;
+    g.quests.get_mut(OVER).unwrap().phase = Some(QuestPhase::Active);
+    assert!(g.toggle_follow(MAIN));
+    let before = g.quests.clone();
+    assert_eq!(g.followed_quest(c), Some(SIDE), "the panel leaves it out");
+    // Long past the deadline: it does not expire.
+    g.time.advance(400 * 24 * 60);
+    g.update_quests(c);
+    assert_eq!(g.quests, before, "as they were in the save");
+
+    // As the list shows them: a long title is cut short.
+    let names = [MAIN, OVER].map(|q| title(&app, q).chars().take(24).collect::<String>());
+    app.press(Act::Journal);
+    let shown = screen(&app);
+    assert!(shown.contains(&title(&app, SIDE)), "{shown}");
+    for name in &names {
+        assert!(!shown.contains(name), "{name}: {shown}");
+    }
+
+    // The givers are back, and so are their quests.
+    for n in app.ctx.content.npcs.values_mut() {
+        n.parked = false;
+    }
+    let shown = screen(&app);
+    for name in &names {
+        assert!(shown.contains(name), "{name}: {shown}");
+    }
 }

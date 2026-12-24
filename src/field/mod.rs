@@ -1819,7 +1819,8 @@ impl Field {
 /// Make a loaded game stand somewhere real before it is played.
 ///
 /// - A save made on an older layout of the maps moves with `data/save_moves.toml`, its
-///   position and its last inn alike.
+///   position and its last inn alike. The table's `restart`, if it has one, then takes
+///   whoever is not on the maps it leaves alone to where a story begins again.
 /// - A position on a map that no longer exists, or on a tile that cannot be walked, goes to
 ///   the last inn; if the inn is no good either, to the start of the game. The last inn falls
 ///   back to the start the same way, so the homing thread and a defeat never lead nowhere.
@@ -1829,7 +1830,10 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
     let mut notes = Vec::new();
     if g.layout < content.layout.layout {
         let steps = content.layout.steps();
+        let restart = content.layout.restart.as_ref();
         let mut layouts: Vec<u32> = steps.iter().map(|(l, _)| *l).collect();
+        layouts.extend(restart.map(|r| r.layout));
+        layouts.sort_unstable();
         layouts.dedup();
         for layout in layouts.into_iter().filter(|l| *l > g.layout) {
             // Where a place on the layout before moves to, if anywhere: at most one move per
@@ -1854,6 +1858,20 @@ pub fn settle(g: &mut GameState, content: &Content) -> Vec<String> {
             }
             if let Some(to) = moved(&g.last_inn.0, g.last_inn.1, g.last_inn.2) {
                 (g.last_inn.1, g.last_inn.2) = to;
+            }
+            if let Some(r) = restart
+                && r.layout == layout
+                && !r.stay.contains(&g.map)
+            {
+                notes.push(format!(
+                    "{} {:?} -> {:?} (layout {layout}, restart)",
+                    g.map,
+                    (g.x, g.y),
+                    r.to
+                ));
+                (g.map, g.x, g.y) = r.to.clone();
+                g.last_inn = r.inn.clone();
+                g.flags.extend(r.set.iter().cloned());
             }
         }
         g.layout = content.layout.layout;

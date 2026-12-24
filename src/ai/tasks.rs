@@ -85,6 +85,7 @@ fn active_quest(g: &GameState, content: &Content) -> Option<String> {
     g.quests
         .iter()
         .filter(|(_, q)| q.phase == Some(crate::content::script::QuestPhase::Active))
+        .filter(|(id, _)| !content.quest_parked(id))
         .filter_map(|(id, q)| Some((q.started, content.quests.get(id)?)))
         .filter(|(_, d)| !d.untold)
         .max_by_key(|(started, _)| *started)

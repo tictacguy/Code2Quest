@@ -442,14 +442,16 @@ impl GameState {
 
     /// The quest the panel beside the map shows: the one the player chose to follow while it
     /// is in progress, or else the one in progress taken on last.
-    pub fn followed_quest(&self) -> Option<&str> {
+    /// Never one whose giver is parked.
+    pub fn followed_quest(&self, content: &Content) -> Option<&str> {
         self.followed
             .as_deref()
-            .filter(|id| self.in_progress(id))
+            .filter(|id| self.in_progress(id) && !content.quest_parked(id))
             .or_else(|| {
                 self.quests
                     .iter()
                     .filter(|(_, q)| q.phase == Some(QuestPhase::Active))
+                    .filter(|(id, _)| !content.quest_parked(id))
                     .max_by_key(|(_, q)| q.started)
                     .map(|(id, _)| id.as_str())
             })
@@ -843,7 +845,7 @@ impl GameState {
         let active: Vec<String> = self
             .quests
             .iter()
-            .filter(|(_, s)| s.phase == Some(QuestPhase::Active))
+            .filter(|(k, s)| s.phase == Some(QuestPhase::Active) && !content.quest_parked(k))
             .map(|(k, _)| k.clone())
             .collect();
         for q in active {
@@ -875,7 +877,7 @@ impl GameState {
         let active: Vec<String> = self
             .quests
             .iter()
-            .filter(|(_, s)| s.phase == Some(QuestPhase::Active))
+            .filter(|(k, s)| s.phase == Some(QuestPhase::Active) && !content.quest_parked(k))
             .map(|(k, _)| k.clone())
             .collect();
         for q in active {
@@ -905,7 +907,8 @@ impl GameState {
     pub fn update_quests(&mut self, content: &Content) {
         let ids: Vec<String> = self.quests.keys().cloned().collect();
         for q in ids {
-            if self.quest_phase(&q) != QuestPhase::Active {
+            // One whose giver is parked waits as it is, out of sight.
+            if self.quest_phase(&q) != QuestPhase::Active || content.quest_parked(&q) {
                 continue;
             }
             let def = &content.quests[&q];
