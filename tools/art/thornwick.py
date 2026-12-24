@@ -1,14 +1,15 @@
 """Thornwick's edge of the wood, its cottages and the shepherd's pen.
 
-Ground: forest_floor (64x64). Objects: tree_c, fern, thicket, woodpile. Structures:
-roof_thatch, roof_slate, wall_plaster, window_flowers, door_round, sheep_pen. Nell's jetty is
-in bridges.py.
+Ground: forest_floor (64x64). Objects: tree_c, fern, thicket, woodpile, woodpile_l and woodpile_r
+(one under a roof, two cells), stump_axe. Structures: roof_thatch, roof_slate, wall_plaster,
+window_flowers, door_round, sheep_pen. Nell's jetty is in bridges.py.
 """
 import math
 import random
 
 from common import fbm, grid, outline, ramp_pick, sprite_text, stamp
 from objects import roof, tall, tree, wall, window
+from rooms import ink, put, rect, rows_at
 from shapes import Canvas
 
 P = 64
@@ -111,17 +112,78 @@ def thicket():
     return [('base', outline(c.g, 'm'))]
 
 
-# ---------- woodpile: split logs stacked end on ----------
+# ---------- woodpiles: logs seen end on in straight rows, and a chopping stump ----------
+# A log's end: its growth ring is left open on the right, the C cut in every log.
+LOG = {5: ['.EEE.', 'EXXXE', 'EXEEZ', 'EXXXZ', '.ZZZ.'], 4: ['.EE.', 'EXXE', 'EXEZ', 'EXXZ', '.ZZ.']}
+
+
+def log_ends(g, x0, y0, rows):
+    """Logs seen end on in straight rows, each a pale round, bark-dark between."""
+    for r, widths in enumerate(rows):
+        x = x0
+        for w in widths:
+            rows_at(g, x, y0 + r * 6, LOG[w])
+            x += w + 1
+
+
 def woodpile():
-    c = Canvas(16, 16)
-    for cx, cy in ((3, 12.5), (8, 12.5), (13, 12.5), (5.5, 8.5), (10.5, 8.5), (8, 4.5)):
-        for y in range(16):
-            for x in range(16):
-                d = math.hypot(x - cx + .5, y - cy + .5)
-                if d <= 2.6:
-                    lit = (x - cx) + (y - cy) < -1
-                    c.put(x, y, 'U' if d > 1.9 else ('z' if d < .8 else ('Z' if lit else 'X')))
-    return [('base', outline(c.g, 'm'))]
+    """Two rows of logs seen end on, between two stakes. One cell."""
+    g = grid(20, 19)
+    rect(g, 2, 3, 17, 17, 'u')
+    x = 2
+    for w in (5, 4, 5):                             # the logs' bark, seen from above
+        rect(g, x, 3, x + w - 1, 4, 'U'); rect(g, x + 1, 3, x + w - 2, 3, 'n'); x += w + 1
+    log_ends(g, 2, 6, ((5, 4, 5), (5, 5, 4)))
+    rect(g, 1, 1, 1, 17, 'n'); rect(g, 18, 1, 18, 17, 'U')      # two stakes
+    put(g, 1, 1, 'S'); put(g, 18, 1, 'n')
+    return ink(g)
+
+
+def woodpile_roofed():
+    """Three rows of logs under a little board roof. Two cells: left and right halves."""
+    g = grid(32, 30)
+    rect(g, 2, 8, 29, 28, 'u'); rect(g, 2, 9, 29, 10, 'K')      # the dark under the roof
+    log_ends(g, 2, 11, ((5, 5, 4, 5, 5), (5, 4, 5, 5, 5), (5, 5, 5, 4, 5)))
+    rect(g, 1, 8, 1, 28, 'n'); rect(g, 30, 8, 30, 28, 'U')
+    for y in range(1, 8):                            # the roof: boards sloping to the front
+        for x in range(1, 31):
+            k = (x - 1) % 5
+            g[y][x] = 'u' if k == 4 else 'S' if y == 1 and k < 3 else 'n' if y < 5 else 'U'
+    rect(g, 1, 7, 30, 7, 'S'); rect(g, 1, 8, 30, 8, 'u')
+    return ink(g)
+
+
+STUMP = """................
+................
+................
+................
+................
+....KKKKKKKK....
+...KUnnnnnnUK...
+..KUSSnnnnnnUK..
+..KUSnUUUUnnuK..
+..KUnnnnnnnnuK..
+..KuUUUUUUUuuKH.
+..KnUUuUUUuUuhK.
+..KnUuUUUuUuuK..
+.KnnUuUUUuUuuuK.
+KnUuKKnUUuKKuuuK
+.KKK..KKKK..KKK.""".split("\n")
+
+
+def stump_axe():
+    """The stump of the clearings with an axe left in it, its handle up to the right."""
+    g = grid(16, 20)
+    rows_at(g, 0, 4, STUMP)
+    a = grid(16, 20)
+    for k in range(7):                               # the handle
+        put(a, 8 + k, 8 - k, 'n'); put(a, 9 + k, 8 - k, 'U')
+    rows_at(a, 4, 6, ['.455.', '4553.', '4532.', '.432.', '..3..'])      # the head, its edge in the wood
+    a = ink(a)
+    for y in range(20):
+        for x in range(16):
+            if a[y][x] != '.' and not (y > 10): g[y][x] = a[y][x]
+    return g
 
 
 # ---------- roofs, wall, window, door for the cottages ----------
@@ -245,7 +307,10 @@ def sprites():
                               'a dark, wide oak for the edge of the wood')),
         (TERRAIN, sprite_text('fern', 16, 16, fern(), 'a fern at the foot of the trees')),
         (TERRAIN, sprite_text('thicket', 16, 24, thicket(), 'brambles too thick to walk through')),
-        (TOWN, sprite_text('woodpile', 16, 16, woodpile(), 'split logs stacked end on')),
+        (TOWN, sprite_text('woodpile', 20, 19, [('base', woodpile())], 'logs seen end on, stacked in rows between two stakes')),
+        (TOWN, sprite_text('woodpile_l', 16, 30, [('base', [r[:16] for r in woodpile_roofed()])], 'a woodpile under a board roof, its left half')),
+        (TOWN, sprite_text('woodpile_r', 16, 30, [('base', [r[16:] for r in woodpile_roofed()])], 'a woodpile under a board roof, its right half')),
+        (TOWN, sprite_text('stump_axe', 16, 20, [('base', stump_axe())], 'a chopping stump with an axe left in it')),
         (STRUCTURES, sprite_text('roof_thatch', 16, 16, roof('thatch'),
                                  'Thatch: bundled straw in courses, a bound ridge, a thick eave. Frames as roof_red.')),
         (STRUCTURES, sprite_text('roof_slate', 16, 16, roof('grey'),
