@@ -21,6 +21,8 @@ stone for the forge.
   floors           floor_tile (the Warmwell, 32x32), floor_earth (the forge)
 
 Standard library only."""
+import math
+
 from common import PNoise, bayer, grid, sprite_text
 from interior import COUNTER
 import topdown
@@ -1128,6 +1130,42 @@ def floor_earth():
     return g
 
 
+
+def hay():
+    """Loose hay for a stable, two cells wide, 32x24: one round heap, lit from the upper left, drawn as
+    short stalks falling along its curve, with an outline all round and three stalks sticking out."""
+    g = grid(32, 24)
+    top = [22 - round(17 * max(0, 1 - (abs(x - 15) / 15) ** 2.1) ** .8) for x in range(32)]
+    shade = lambda x, y: (x - 8) / 40 + (y - 5) / 22                 # 0 where the light falls, 1 at the foot
+    for x in range(1, 30):
+        for y in range(top[x], 23 if 2 < x < 28 else 22):
+            d = shade(x, y)
+            g[y][x] = 'E' if d < .25 else 'Y' if d < .95 else 'n'
+    for i in range(80):                                             # the stalks, falling away from the top
+        x, y = i * 11 % 29 + 1, 5 + i * 17 // 80
+        d, lean = shade(x, y), (x - 15) / 11
+        key = ('LEf' if d < .3 else 'EYL' if d < .6 else 'nEY' if d < .9 else 'nXY')[int(speck(i, 3, 21) * 3)]
+        for k in range(3 + i % 2):
+            px, py = x + (k if lean > 0 else -k), y + round(abs(lean) * k)
+            if 0 < px < 30 and top[px] <= py < 22:
+                g[py][px] = key
+    for stalk, key in ((((11, 5), (10, 4), (9, 4)), 'E'), (((25, 11), (26, 10), (27, 10)), 'Y'), (((29, 21), (30, 21)), 'E')):
+        for x, y in stalk:
+            g[y][x] = key
+    return ink(g)
+
+
+def hay_low():
+    """The same hay strewn thin on the floor, 16x16, with no outline since it lies flush."""
+    g = grid(16, 16)
+    for i in range(30):
+        a, r = speck(i, 1, 33) * 6.28, speck(i, 2, 33) ** .7
+        x, y, d = round(7 + 6 * r * math.cos(a)), round(8 + 5.5 * r * math.sin(a)), 1 if speck(i, 3, 33) < .5 else -1
+        for k in range(3):
+            put(g, x + k, y + d * (k // 2), 'YEnYfy'[i % 6])
+    return g
+
+
 def sprites():
     one = lambda g: [('base', g)]
     out = [
@@ -1197,6 +1235,9 @@ def sprites():
         (OUT, sprite_text('long_chest_r', 16, 16, one(long_chest('r')))),
         (OUT, sprite_text('sacks', 16, 16, one(sacks()))),
         (OUT, sprite_text('basket', 16, 16, one(basket()))),
+        (OUT, sprite_text('hay_l', 16, 24, one([r[:16] for r in hay()]))),
+        (OUT, sprite_text('hay_r', 16, 24, one([r[16:] for r in hay()]))),
+        (OUT, sprite_text('hay_low', 16, 16, one(hay_low()))),
         (OUT, sprite_text('wall_forge_top', 16, 16, wall_pair(forge_wall)[0])),
         (OUT, sprite_text('wall_forge', 16, 16, wall_pair(forge_wall)[1])),
         (OUT, sprite_text('wall_forge_side_l', 16, 16, wall_side('l', STONE))),
