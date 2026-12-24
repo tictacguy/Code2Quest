@@ -309,7 +309,20 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
         };
         if let Some(sp) = art.sprite(name) {
             let feet = chest.at.1 * TILE + TILE;
-            let frame = sp.frame("base").unwrap_or(&sp.frames[0]).name.clone();
+            // A look is drawn like its tile on the map: moving with its `[anim]` table, and
+            // with a shadow only where the tile has one. A chest stays still, shadow and all.
+            let look = chest
+                .look
+                .as_ref()
+                .and_then(|l| content.tile_index.get(l))
+                .map(|&t| content.tile(t));
+            let frame = look
+                .and_then(|_| painter.anim_frame(sp, chest.at.0, chest.at.1))
+                .or_else(|| sp.frame("base"))
+                .unwrap_or(&sp.frames[0])
+                .name
+                .clone();
+            let shadowed = look.is_none_or(|t| t.shadow.unwrap_or(!t.walk));
             let half = if chest.look.is_some() {
                 (sp.width as i32 * 2 / 5).clamp(4, 12)
             } else {
@@ -322,7 +335,7 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
                 sprite: name.into(),
                 frame,
                 recolor: Vec::new(),
-                shadow: Some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
+                shadow: shadowed.then_some((chest.at.0 * TILE + TILE / 2, feet - 2, half)),
                 scenery: chest.look.is_some(),
                 lit: false,
             });
@@ -349,8 +362,14 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             }
         };
         let sprite = art.sprite(&def.sprite);
-        let frame = match sprite.and_then(|sp| sp.first_of(&["sleep"])) {
-            Some(f) if n.asleep => f.to_string(),
+        // On the ground in the `fallen` frame, in bed in the `sleep` one (or standing still).
+        let fallen = sprite
+            .and_then(|sp| sp.first_of(&["fallen"]))
+            .filter(|_| n.fallen);
+        let sleep = sprite.and_then(|sp| sp.first_of(&["sleep"]));
+        let frame = match (fallen, sleep) {
+            (Some(f), _) => f.to_string(),
+            (_, Some(f)) if n.asleep => f.to_string(),
             _ if n.asleep => person_frame(
                 sprite,
                 n.facing,
@@ -517,16 +536,18 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
     // Light: dark maps get a lantern circle around the party, lit by torches too; outdoors
     // follows the clock, and after dark lamps and windows glow.
     let (lx, ly) = (px - cam_x + TILE / 2, py - cam_y + TILE / 2);
-    let warm = Some(LANTERN);
     let mut lights: Vec<Light> = trailer_light.into_iter().collect();
     for ty in (y0 - 2)..=(y1 + 2) {
         for tx in (x0 - 2)..=(x1 + 2) {
-            if let Some(r) = f.tile(tx, ty).and_then(|i| content.tile(i).glow) {
+            let Some(t) = f.tile(tx, ty).map(|i| content.tile(i)) else {
+                continue;
+            };
+            if let Some(r) = t.glow {
                 lights.push(Light {
                     x: tx * TILE + TILE / 2 - cam_x,
                     y: ty * TILE + TILE / 2 - cam_y,
                     radius: f32::from(r),
-                    warm,
+                    warm: Some(t.glow_color.as_deref().map_or(LANTERN, |c| art.color(c))),
                 });
             }
         }
