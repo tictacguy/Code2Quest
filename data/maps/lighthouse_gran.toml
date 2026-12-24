@@ -1,12 +1,5 @@
-# The lighthouse, third floor: Gran's room, the last before the lamp. Her bed stands against the
-# back wall beside Grandpa's door, shut since before you were born: behind it the stairs go up
-# to his room under the lamp. Her sea chest is on the other side of the bed, a shelf on the west
-# wall, her armchair and its side table against the front wall on either side of the rug.
-# Grandpa's door is the way up, on 5,2 where the stairs up are on every other floor, and the
-# only way to it is the cell in front, 5,3. The hatch down is on 7,3 (arrive from below on 6,3),
-# over the top of the stairs from the floor below.
-# The cells under the two windows (2,2 and 6,2) stay clear. The round room is `lh_sleep_top` on
-# 4,1 and `lh_sleep_low` on 4,6 over `lh_void`.
+# The lighthouse, third floor: Gran's room. Her bed stands in an alcove behind a wall, her
+# books and armchair by Grandpa's door, the lectern where she teaches the runes on the carpet.
 
 id = "lighthouse_gran"
 name = "The Lighthouse, Gran's room"
@@ -16,67 +9,80 @@ place = "saltmere"
 music = "saltmere"
 
 grid = '''
-K#######K
-####A####
-##.=HG.##
-#[..b..>#
-#.......#
-##.n_N.##
-K###Z###K
+#############
+#############
+###ARNRGsY###
+##D...._._>##
+#||!......rP#
+#H.=..123...#
+#b....456L..#
+##....789.B##
+###.......###
+######Z######
 '''
 
 [legend]
-"K" = "lh_void"
-"#" = "lh_void"
-"." = "floor_wood"
-"A" = "lh_sleep_top"
-"Z" = "lh_sleep_low"
-"G" = "door_gramps"
+"#" = "lh_void_pale"
+"." = "lh_floor_pale"
 ">" = "stairs_wood_down"
 "=" = "sea_chest"
 "_" = "rug"
-"[" = "side_shelf_l"
+"r" = "lh_rail"
 "b" = "bed"
 "H" = "bed_head"
+"A" = "lh_sleep_top"
+"Y" = "lh_sleep_top_e"
+"Z" = "lh_sleep_low"
+"1" = "carpet_nw"
+"2" = "carpet_n"
+"3" = "carpet_ne"
+"4" = "carpet_w"
+"5" = "carpet_c"
+"6" = "carpet_e"
+"7" = "carpet_sw"
+"8" = "carpet_s"
+"9" = "carpet_se"
+"G" = "door_gramps"
+"|" = "lh_wall_sleep"
+"!" = "lh_wall_sleep_e"
+"R" = "bookshelf"
 "N" = "armchair"
-"n" = "nightstand"
+"D" = "dresser_tall"
+"s" = "shelf_pantry_floor"
+"P" = "plant"
+"L" = "lectern"
+"B" = "basket"
 
 [[warps]]
-at = [7, 3]
+at = [10, 3]
 to = "lighthouse_parents"
-pos = [5, 3]
+pos = [7, 3]
 
 # Through Grandpa's door, once it is broken open, and up the stairs behind it.
 [[warps]]
-at = [5, 2]
+at = [7, 2]
 to = "lighthouse_attic"
-pos = [5, 3]
+pos = [8, 3]
 
 # Bedtime: Gran is asleep.
 [[patches]]
-at = [4, 2]
+at = [1, 5]
 tile = "bed_asleep_head"
 when = ["flag:bedtime", "!flag:massacre"]
 
 [[patches]]
-at = [4, 3]
+at = [1, 6]
 tile = "bed_asleep"
 when = ["flag:bedtime", "!flag:massacre"]
 
 # The morning after, Grandpa's door is broken open.
 [[patches]]
-at = [5, 2]
+at = [7, 2]
 tile = "door_gramps_broken"
 when = ["flag:massacre"]
 
-# The morning after: Gran against the wall, by her armchair.
-[[npcs]]
-npc = "gran"
-at = [6, 5]
-when = ["flag:massacre"]
-
 [[signs]]
-at = [5, 2]
+at = [7, 2]
 text = ["Grandpa's door, split down the middle."]
 scene = "grandpa_door"
 when = ["!flag:massacre"]
@@ -84,6 +90,6 @@ when = ["!flag:massacre"]
 # In front of the broken door, the morning after: what the hero sees from the doorway. Once.
 [[triggers]]
 id = "grandpa_room"
-at = [[5, 3]]
+at = [[7, 3], [8, 3]]
 when = ["flag:massacre"]
 scene = "grandpa_room"

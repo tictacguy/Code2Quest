@@ -2295,6 +2295,238 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# The lighthouse floors, each with its twin that blocks under the wall; its low partitions and rail.
+
+[[tile]]
+id = "lh_floor_flag"
+sprite = "lh_floor_flag"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_flag"
+sprite = "lh_floor_flag"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_flag_e"
+sprite = "lh_floor_flag_e"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-3"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_flag_e"
+sprite = "lh_floor_flag_e"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_oak"
+sprite = "lh_floor_oak"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_oak"
+sprite = "lh_floor_oak"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_pale"
+sprite = "lh_floor_pale"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_pale"
+sprite = "lh_floor_pale"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_floor_dust"
+sprite = "lh_floor_dust"
+walk = true
+encounter = 0
+glyph = "."
+color = "oak"
+layer = "ground"
+
+[[tile]]
+id = "lh_void_dust"
+sprite = "lh_floor_dust"
+walk = false
+encounter = 0
+glyph = " "
+color = "stone-1"
+layer = "ground"
+
+[[tile]]
+id = "lh_wall_sleep"
+sprite = "lh_wall_sleep"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_wall_sleep_e"
+sprite = "lh_wall_sleep_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_rail"
+sprite = "lh_rail"
+walk = false
+encounter = 0
+glyph = "="
+color = "oak"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_desk"
+sprite = "lh_desk"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "lh_desk_dusty"
+sprite = "lh_desk_dusty"
+walk = false
+encounter = 0
+glyph = "d"
+color = "oak"
+layer = "object"
+
+[[tile]]
+id = "lh_parents_top"
+sprite = "lh_parents_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_parents_low"
+sprite = "lh_parents_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_living_top_e"
+sprite = "lh_living_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_sleep_top_e"
+sprite = "lh_sleep_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_top_e"
+sprite = "lh_stairs_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_parents_top_e"
+sprite = "lh_parents_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_attic_top_e"
+sprite = "lh_attic_top_e"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_part_v"
+sprite = "lh_part_v"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
+[[tile]]
+id = "lh_part_v_s"
+sprite = "lh_part_v_s"
+walk = false
+encounter = 0
+glyph = "|"
+color = "oak"
+layer = "object"
+shadow = false
+ground = "lh_floor_oak"
+
 [[tile]]
 id = "lh_hearth"
 sprite = "lh_hearth"
@@ -2366,7 +2598,7 @@ shadow = false
 [[tile]]
 id = "crockery_broken"
 sprite = "crockery_broken"
-walk = true
+walk = false
 encounter = 0
 glyph = ","
 color = "cream"
@@ -7185,6 +7417,7 @@ glyph = "["
 color = "tan"
 tall = true
 layer = "object"
+shadow = false
 
 [[tile]]
 id = "shelf_pantry_floor"

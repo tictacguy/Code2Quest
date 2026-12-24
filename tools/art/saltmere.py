@@ -18,19 +18,20 @@ day and lit at night) and the boathouse, each drawn whole at the hero's scale an
 door tile (`block` under the rest of their foot), the grandfather's grave, the boat under its tarp, the shed's doors. Inside: the wardrobe, the grandfather's door whole and broken.
 Standard library only."""
 import math
+import os
 
 import scenery
 from buildings import DARKER, LIGHTER, glass
-from common import bayer, grid, sprite_text
+from common import ROOT, bayer, grid, sprite_text
 
 OUT = 'assets/sprites/tiles/saltmere.sprite'
-TW, TH = 9, 7                      # the round room in tiles
+TW, TH = 13, 10                    # the round room in tiles
 RW, RH = TW * 16, TH * 16
-CX, CY = RW // 2, RH // 2 + 4      # centre of the wall's ellipse
-ORX, ORY = RW // 2 - 1, CY - 4     # outside of the wall
-IRX, IRY = ORX - 8, CY - 10        # inside of the wall's top (the cap is between)
+CX, CY = RW // 2, 81               # centre of the wall's ellipse
+ORX, ORY = RW // 2 - 1, 77         # outside of the wall; the near side stands NEAR rows deeper
+IRX, IRY = ORX - 8, 71             # inside of the wall's top (the cap is between)
+NEAR = 2
 FACE = 20                          # how far the inner face hangs down, at the back
-STAIR_X = 5 * 16                   # the 'stairs' floor: where the flight starts, column 5
 
 
 def speck(x, y, seed):
@@ -58,24 +59,21 @@ def face_top(x):
     return CY - IRY * s, FACE * s ** 1.4
 
 
-def window_box(wx):
-    """Top row and height of the window at x, whole inside the face: towards the sides the face
-    starts lower and hangs shorter, so the window starts under the face's lowest top across its
-    width and ends above its shortest bottom, keeping the sill on the face."""
-    span = [face_top(x) for x in range(wx - 5, wx + 6)]
-    y0 = math.ceil(max(t for t, _ in span)) + 1
-    bottom = min(int(t + d) for t, d in span)
-    return y0, min(int(face_top(wx)[1] * 0.62), bottom - y0 - 1)
+def window_box(wx, x):
+    """Top row and height of the window at wx, in its column x: every column starts under the face's
+    top there, so on the sides of the room the window leans with the wall and keeps its height."""
+    top, depth = face_top(wx)
+    return int(face_top(x)[0]) + 3, max(8, int(depth * 0.7))
 
 
 FLOORS = {
     # wall face: (upper key, lower key, trim), windows at these x (over the middle of columns 2 and
-    # 6, or 4), how the windows look; 'stairs' is a bedroom floor whose stairs climb the east wall
-    # from column 5: no window behind them and no panelling, so they rise against the bare wall
-    'living': dict(upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(40, 103), glass='c'),
-    'sleep': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(40, 103), glass='b'),
-    'stairs': dict(upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(40,), glass='b', stairs=True),
-    'attic': dict(upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(72,), glass='C'),
+    # 6, or 4), how the windows look
+    'living': dict(floor='2', upper='w', shade='x', lower='U', lower_shade='u', trim='n', windows=(56, 151), glass='c'),
+    'sleep': dict(floor='x', upper='f', shade='E', lower='l', lower_shade='m', trim='4', windows=(56, 151), glass='b'),
+    'stairs': dict(floor='X', upper='w', shade='x', lower='V', lower_shade='Q', trim='4', windows=(56, 155), glass='b'),
+    'parents': dict(floor='U', upper='w', shade='x', lower='M', lower_shade='k', trim='n', windows=(56,), glass='b'),
+    'attic': dict(floor='z', upper='U', shade='u', lower='U', lower_shade='u', trim='u', windows=(125,), glass='C'),
 }
 
 
@@ -85,7 +83,7 @@ def ring(floor, door=False):
     g = grid(RW, RH)
     for y in range(RH):
         for x in range(RW):
-            o = ell(x, y, ORX, ORY)
+            o = ell(x, y, ORX, ORY + (NEAR if y > CY else 0))
             i = ell(x, y, IRX, IRY)
             if o > 1:
                 g[y][x] = 'K'                                         # outside the tower
@@ -97,7 +95,22 @@ def ring(floor, door=False):
                     c = 'm' if y > CY else '5'
                 if (x * 7 + y * 3) % 23 == 0:
                     c = '3'                                           # joints between the stones
+                if y > CY + 6:                                        # the near wall: a smooth cap, then its outer side falling away
+                    a, b = math.sqrt(i) - 1, 1 - math.sqrt(o)
+                    q = a / (a + b)
+                    c = 'm' if q < .14 else '5' if q < .3 else '4' if q < .52 else 'm' if q < .62 else '2' if (x + y) % 9 else '1'
                 g[y][x] = c
+    shade = f['floor']
+    for y in range(int(CY - IRY * .55), RH):                          # the left wall's shade on the floor
+        if floor == 'sleep' and 64 <= y < 112:                        # none over Gran's bed and the wall of its alcove
+            continue
+        for x in range(CX):
+            if g[y][x] == '.':
+                w = 5 if y < CY + 30 else 3
+                for k in range(w):
+                    if x + k < CX and (k < w - 2 or bayer(x + k, y) < .5):
+                        g[y][x + k] = shade
+                break
     for x in range(RW):                                               # the inner face, at the back
         top, depth = face_top(x)
         if top is None or depth < 1:
@@ -105,7 +118,6 @@ def ring(floor, door=False):
         y0 = int(math.ceil(top)) + 1
         y1 = int(top + depth)
         u = (x + 0.5 - CX) / IRX
-        plain = f.get('stairs') and x >= STAIR_X
         for y in range(y0, y1 + 1):
             if g[y][x] not in '.':
                 continue
@@ -119,26 +131,20 @@ def ring(floor, door=False):
                 c = f['shade'] if side else f['upper']
                 if speck(x, y, 7) > 0.97:
                     c = f['shade']
-            elif plain:
-                c = f['shade'] if side else f['upper']                # no panelling behind the stairs
             else:
                 c = f['lower_shade'] if side or (x % 5 == 0) else f['lower']
-            if abs(v - 0.55) < 0.05 and floor != 'attic' and not plain:
+            if abs(v - 0.55) < 0.05 and floor != 'attic':
                 c = f['trim']                                         # a rail along the wall
-            if x == STAIR_X - 1 and f.get('stairs') and v > 0.5:
-                c = f['trim']                                         # the panelling ends at the stairs
             g[y][x] = c
         put(g, x, y1 + 1, 'm')                                        # where the face meets the floor
         if y1 + 2 < RH and g[y1 + 2][x] == '.' and depth > 4:
             put(g, x, y1 + 2, '.')
     for wx in f['windows']:                                           # arched windows
-        y0, h = window_box(wx)
-        for y in range(y0, y0 + h):
-            for x in range(wx - 5, wx + 6):
-                d = abs(x - wx)
-                arch = y0 + 3 - int(math.sqrt(max(0, 25 - d * d)) * 0.6)
-                if y < arch:
-                    continue
+        for x in range(wx - 5, wx + 6):
+            y0, h = window_box(wx, x)
+            d = abs(x - wx)
+            arch = y0 + 3 - int(math.sqrt(max(0, 25 - d * d)) * 0.6)
+            for y in range(arch, y0 + h):
                 edge = d == 5 or y == y0 + h - 1 or y == arch
                 c = 'm' if edge else f['glass']
                 if not edge and (x == wx or y == y0 + h // 2):
@@ -147,22 +153,22 @@ def ring(floor, door=False):
                     c = 'C' if f['glass'] != 'C' else 'W'
                 g[y][x] = c
         for x in range(wx - 6, wx + 7):                               # the sill
+            y0, h = window_box(wx, x)
             put(g, x, y0 + h, '5'); put(g, x, y0 + h + 1, '3')
-    if floor in ('sleep', 'stairs'):
-        for wx in f['windows']:                                       # curtains
-            y0, h = window_box(wx)
-            for y in range(y0, y0 + h):
-                for x in (wx - 7, wx - 6, wx + 6, wx + 7):
+        if floor in ('sleep', 'stairs', 'parents'):                   # curtains
+            for x in (wx - 7, wx - 6, wx + 6, wx + 7):
+                y0, h = window_box(wx, x)
+                for y in range(y0, y0 + h):
                     put(g, x, y, 'R' if x in (wx - 7, wx + 6) else 'r')
     if floor == 'attic':
-        for k in range(-3, 4):                                        # rafters from the middle
+        for k in range(-5, 6):                                        # rafters from the middle
             x = CX + k * 14
             top, depth = face_top(x)
             if top is None:
                 continue
             for y in range(int(top) - 2, int(top + depth) + 1):
                 put(g, x, y, 'n'); put(g, x + 1, y, 'U'); put(g, x + 2, y, 'u')
-        for cx_, cy_ in ((26, 34), (118, 32)):                        # cobwebs in the corners
+        for cx_, cy_ in ((58, 35), (152, 35)):                        # cobwebs in the corners
             for a in range(5):
                 ang = math.pi * (0.15 + a * 0.17)
                 for r in range(2, 12):
@@ -174,10 +180,15 @@ def ring(floor, door=False):
     if door:                                                          # the way out, at the bottom middle
         dx0 = (TW // 2) * 16
         for y in range(RH - 18, RH):
-            for x in range(dx0, dx0 + 16):
-                g[y][x] = 'm' if x in (dx0, dx0 + 15) else '.'
-        for x in range(dx0 + 1, dx0 + 15):                            # a worn stone sill
-            put(g, x, RH - 3, '4'); put(g, x, RH - 2, '3'); put(g, x, RH - 1, '2')
+            for x in range(dx0, dx0 + 16):                            # the boards, a sill, a stone step in the daylight
+                k = y - (RH - 9)
+                g[y][x] = '.' if k < 0 else 'mnUm5444m'[k]
+        for x0 in (dx0 - 4, dx0 + 15):                                # an oak jamb on each side, no higher than the wall
+            for x in range(x0, x0 + 5):
+                y0 = min(y for y in range(RH - 20, RH) if g[y][dx0 - 5 if x0 < CX else dx0 + 20] != '.')
+                for y in range(y0, RH):
+                    d = x - x0
+                    g[y][x] = 'm' if d in (0, 4) or y in (y0, RH - 1) else 'XnU'[d - 1]
     return g
 
 
@@ -1128,14 +1139,151 @@ def sea_chest():
     return ink(g, 'm')
 
 
+# ---- the floors, one kind for each storey, and the low partition -----------------------------
+
+FLOOR_KEYS = {
+    'flag': ('floor_stone', dict(zip('W54', '443'))),     # the kitchen: dark flagstones
+    'oak': ('floor_wood', dict(zip('ZXeE', 'nUnn'))),     # Mum and Dad's: dark boards laid the other way
+    'pale': ('floor_wood', dict(zip('ZXeE', 'wxxW'))),    # Gran's: scrubbed white boards
+    'dust': ('floor_wood', dict(zip('ZXeE', 'XzzZ'))),    # Grandpa's: grey with twenty-five years of dust
+}
+
+
+def town_frames(name):
+    """The frames of a floor in town.sprite: [(frame name, rows)]."""
+    with open(os.path.join(ROOT, 'assets', 'sprites', 'tiles', 'town.sprite')) as fh:
+        body = fh.read().split(f'sprite {name}\n')[1].split('\nsprite ')[0]
+    out = []
+    for line in body.split('\n')[1:]:
+        if line.startswith('frame '):
+            out.append((line[6:], []))
+        elif len(line) == 16 and not line.startswith('#'):
+            out[-1][1].append(line)
+    return out
+
+
+def floors():
+    """[(kind, frames)]: the town's boards and flagstones in the lighthouse's own colours."""
+    out = []
+    for kind, (src, keys) in FLOOR_KEYS.items():
+        frames = []
+        for fn, g in town_frames(src):
+            if kind == 'oak':
+                g = [list(r) for r in zip(*g)]
+            frames.append((fn, [[keys.get(c, c) for c in r] for r in g]))
+        out.append((kind, frames))
+        if kind == 'flag':                                            # a wooden sill where the flags meet the boards
+            boards = [list(r) for r in town_frames('floor_wood')[0][1]]
+            out.append(('flag_e', [(fn, [r[:6] + list('UnnU') + b[10:] for r, b in zip(g, boards)]) for fn, g in frames]))
+    return out
+
+
+def partition(kind):
+    """A partition as high as a person's waist, 16x24, standing on its cell: `h` runs across the
+    room; `v` runs away from the viewer and shows only its cap; `v_s` is the near end of a `v`."""
+    g = grid(16, 24)
+    if kind == 'h':
+        for y in range(7, 24):
+            for x in range(16):
+                g[y][x] = ('m' if y in (7, 11, 23) else 'X' if y == 8 else 'n' if y < 11 else 'u' if y == 22 or x % 5 == 0
+                           else 'n' if x % 5 == 1 else 'U')
+        return g
+    for y in range(24):
+        for x in range(3, 14):                                        # the cap, then its side falling to the floor
+            front = kind == 'v_s' and y > 11
+            edge = x in (3, 13) or (kind == 'v_s' and (y == 23 or (y == 11 and x < 10)))
+            if front:
+                c = 'u' if y == 22 or x > 9 else 'n' if x == 4 else 'U'
+            else:
+                c = 'X' if x < 6 else 'n' if x < 9 else 'm' if x == 9 else 'u' if (y % 6) == 5 else 'U'
+            g[y][x] = 'm' if edge else c
+    return g
+
+
+def wall_across(floor, end=False):
+    """A wall across a room, 16x24: the smooth top seen from above, then its face like the room's
+    back wall, with the rail and the skirting. `end`: it stops on the right."""
+    f = FLOORS[floor]
+    g = grid(16, 24)
+    for x in range(16):
+        for y in range(24):
+            if y in (0, 6, 23):
+                c = 'm'
+            elif y < 6:
+                c = '5' if y == 1 else '3' if y == 5 else '4'
+            elif y < 14:
+                c = f['shade'] if speck(x, y, 7) > .95 or y == 7 else f['upper']
+            else:
+                c = f['trim'] if y == 14 else f['lower_shade'] if x % 5 == 0 or y > 20 else f['lower']
+            g[y][x] = c
+    if end:
+        for y in range(24):
+            g[y][15] = 'm'
+    return g
+
+
+def rail():
+    """The railing on the near side of a hatch, 16x16: a handrail over thin balusters, a post at each end."""
+    g = grid(16, 16)
+    for x in range(16):
+        for y, c in ((2, 'm'), (3, 'X'), (4, 'n'), (5, 'm'), (12, 'm'), (13, 'U'), (14, 'm')):
+            g[y][x] = c
+    for x in (4, 7, 8, 11):
+        for y in range(6, 12):
+            g[y][x] = 'U' if x != 8 else 'u'
+    for x0 in (0, 13):
+        for y in range(16):
+            for x in range(x0, x0 + 3):
+                g[y][x] = 'm' if y in (0, 15) or x != x0 + 1 else 'X' if y == 1 else 'n'
+    return g
+
+
+def desk_hutch(dusty=False):
+    """A writing desk against the wall, 16x24: the town's desk with a row of pigeonholes on its back."""
+    g = grid(16, 24)
+    with open(os.path.join(ROOT, 'assets', 'sprites', 'tiles', 'town.sprite')) as fh:
+        rows = fh.read().split('sprite desk\n')[1].split('frame base\n')[1].split('\n')[:16]
+    for y in range(1, 11):
+        for x in range(1, 15):
+            c = 'n' if y == 1 else 'U' if y in (2, 6) or x in (1, 5, 10, 14) else 'u'
+            if c == 'u' and (x * 3 + y // 5 * 5) % 7 < 3 and y % 5 in (0, 4):
+                c = 'w' if x % 2 else 'x'                             # rolled papers
+            g[y][x] = c
+    if dusty:
+        for x in (2, 3, 7, 8, 12):
+            g[1][x] = '4'
+    g = ink(g, 'm')
+    rows_to(g, 0, 8, rows)
+    return g
+
+
 def sprites():
     out = []
+    out.append((OUT, sprite_text('lh_desk', 16, 24, [('base', desk_hutch())], 'A writing desk with pigeonholes, for the curved wall of the lighthouse.')))
+    out.append((OUT, sprite_text('lh_desk_dusty', 16, 24, [('base', desk_hutch(True))], "The grandfather's desk, dust on its shelf.")))
+    for kind, frames in floors():
+        out.append((OUT, sprite_text(f'lh_floor_{kind}', 16, 16, frames, 'A floor of the lighthouse (tools/art/saltmere.py).')))
+    for kind in ('v', 'v_s'):
+        out.append((OUT, sprite_text(f'lh_part_{kind}', 16, 24, [('base', partition(kind))], 'The low partition inside the lighthouse.')))
+    for floor, end in (('sleep', ''), ('sleep', 'e')):
+        out.append((OUT, sprite_text(f'lh_wall_{floor}' + (end and '_' + end), 16, 24, [('base', wall_across(floor, end))], 'A wall across the room, in the lighthouse.')))
+    out.append((OUT, sprite_text('lh_rail', 16, 16, [('base', rail())], 'The parapet before a hatch in the lighthouse.')))
     for floor in FLOORS:
-        top, low = ring_pieces(floor, door=floor == 'living')
-        out.append((OUT, sprite_text(f'lh_{floor}_top', RW, 32, [('base', top)],
-                                     f'The lighthouse, {floor} floor: the back of the round wall, rows 0-1 (tools/art/saltmere.py).')))
-        out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 32, [('base', low)],
-                                     f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 2-10.')))
+        whole = [a[:] for g in ring_pieces(floor, door=floor == 'living') for a in g]
+        # The back wall stands on row 2, on the blocking cells 3 and 9, so the furniture of that row
+        # is drawn over it; what falls below row 2 stays with the near band.
+        if floor == 'sleep':                                          # the door is a structure, drawn before the wall: leave its place open
+            for y in range(24, 48):
+                for x in range(112 if y < 26 else 113, 128 if y < 26 else 127):
+                    whole[y][x] = '.'
+        left = [['.'] * 32 + r[:144] for r in whole[:48]]
+        right = [['.'] * 48 + r[144:] for r in whole[:48]]
+        out.append((OUT, sprite_text(f'lh_{floor}_top', 176, 48, [('base', left)],
+                                     f'The lighthouse, {floor} floor: the back of the round wall, rows 0-2, up to column 8 (tools/art/saltmere.py).')))
+        out.append((OUT, sprite_text(f'lh_{floor}_top_e', 112, 48, [('base', right)],
+                                     f'The lighthouse, {floor} floor: the back of the round wall, rows 0-2, from column 9.')))
+        out.append((OUT, sprite_text(f'lh_{floor}_low', RW, RH - 48, [('base', whole[48:])],
+                                     f'The lighthouse, {floor} floor: the sides and the near band of the round wall, rows 3-9.')))
     out.append((OUT, sprite_text('lh_hearth', 32, 40, hearth_round(), 'The living floor hearth against the round wall, fire f0 f1 f2.')))
     out.append((OUT, sprite_text('lighthouse_door', LW, LH, [('base', lighthouse()), ('n0', lighthouse(night=True))],
                                  'The lighthouse, whole, stood on its door tile (128x256); the lantern out by day, n0 lit at night with its halo.')))
