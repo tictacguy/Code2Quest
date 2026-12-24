@@ -781,7 +781,7 @@ CAST['choppina'] = {   # the woodcutter, brisk and solitary: a dark braid under 
     'head': 'braid', 'skin': OLIVE,
     'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'r', 'C': 'R', 'D': 'o', 'g': 'u', 'G': 'Y', 'p': 'z', 'P': 'X',
              'f': 'u', 'F': 'U'},
-    'bed': {'over': []},
+    'bed': {'over': [], 'head': 'bun'},
     'over': [(1, v, rows_at(3, 2, ['.....iiii.....', '...iiIjjIii...', '..iIIjjIIIIi..', '.iIIIIIIIIIIi.', '.iijiijiijiii.']))
              for v in ('down', 'up')]
     + [(1, 'left', rows_at(3, 2, ['.....iiii.....', '...iiIjjIii...', '..iIjjIIIIIi..', '.iIIIIIIIIIIi.', '.iijiijiijiii.'])),
