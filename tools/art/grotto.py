@@ -8,6 +8,7 @@
   shell_niche    112x24, a shelf cut in the face with twenty-three shells in a row, from the
                  smallest to the largest; the fourth has been set down out of its place.
   shell_niche_set  the same row with the fourth put back.
+  shell_glint    16x16, a shell fallen on the floor with the water's light caught in its mouth.
   stone_door_ajar  48x32, a door of dressed stone in the raw rock, open by a hand, with the wall
                  on both sides of it.
 
@@ -307,6 +308,24 @@ def door():
     return g
 
 
+GLINTS = [(['.fef.', 'fezee', 'fezez', '.TDT.'], 5, 6), (['..ff.', 'Tefze', 'Dezze', 'Tefze', '..zz.'], 8, 7)]
+
+
+def glint(v):
+    """One shell alone on the floor, lying as it fell, a little of the water's teal inside it."""
+    g = grid(16, 16)
+    rows, x, y = GLINTS[v]
+    for j, r in enumerate(rows):
+        for i, k in enumerate(r):
+            if k != '.':
+                g[y + j + 1][x + i + 1] = 'K'
+    for j, r in enumerate(rows):
+        for i, k in enumerate(r):
+            if k != '.':
+                g[y + j][x + i] = k
+    return g
+
+
 def door_in_wall():
     """The door with the face of the wall on both sides of it, three cells: they are its foot."""
     wall, d = face(), door()
@@ -331,6 +350,9 @@ def sprites():
         sprite_text('shell_niche_set', 112, 24, [('base', niche(True))], 'The same, the fourth put back.'),
         sprite_text('stone_door_ajar', 48, 32, [('base', door_in_wall())], 'A door of dressed stone, ajar.'),
     ]
+    for v in range(2):
+        blocks.append(sprite_text('shell_glint' + ('_b' if v else ''), 16, 16, [('base', glint(v))],
+                                  "A fallen shell with the water's light in it."))
     for n, s in enumerate(RIMS):
         for v in range(2):
             name = f'shells_{s}' + ('_b' if v else '')
