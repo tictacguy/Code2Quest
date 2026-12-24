@@ -51,3 +51,7 @@ text = ["Unmade on one side only."]
 [[signs]]
 at = [5, 2]
 text = ["The mirror is covered in dust, except at the height of a face."]
+
+[[signs]]
+at = [1, 2]
+text = ["Unmade on one side only."]

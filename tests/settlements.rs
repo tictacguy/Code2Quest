@@ -11,7 +11,7 @@ use code2quest::app::mapdraw::TILE;
 use code2quest::assets::Assets;
 use code2quest::content::{Content, Layer, MapKind};
 use code2quest::field::Field;
-use code2quest::game::{Character, GameState};
+use code2quest::game::{Character, GameState, GameTime};
 use code2quest::render::Art;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -424,6 +424,26 @@ fn loose_sheep(c: &Content, map: &str) -> Vec<String> {
         }
     }
     loose
+}
+
+/// Thornwick's pen stands empty: no sheep is laid on its map, by day or by night.
+#[test]
+fn no_sheep_are_left_in_thornwick() {
+    let (_, c) = load();
+    let class = &c.classes[0];
+    let hero = Character::new("hero", "Wren", class, class.hero_sprite(), class.base, &c);
+    let mut g = GameState::new(1, hero, &c);
+    for hour in [12, 23] {
+        g.time = GameTime(hour * 60);
+        let field = Field::enter("thornwick", &g, &c);
+        let sheep: Vec<(i32, i32)> = field
+            .animals
+            .iter()
+            .filter(|a| c.tile(a.tile).id == "sheep")
+            .map(|a| a.start)
+            .collect();
+        assert_eq!(sheep, Vec::<(i32, i32)>::new(), "at {hour}:00");
+    }
 }
 
 /// Sheep are penned in a closed field of grass: behind a whole fence none of them walks out,

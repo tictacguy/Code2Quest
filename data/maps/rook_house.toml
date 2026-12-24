@@ -50,3 +50,7 @@ text = ["Four oars, worn down in just the same way."]
 [[signs]]
 at = [1, 3]
 text = ["A blanket patched with fishing line."]
+
+[[signs]]
+at = [1, 2]
+text = ["A blanket patched with fishing line."]
