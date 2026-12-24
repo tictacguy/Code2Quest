@@ -473,6 +473,6 @@ y = 123
 
 [[frame.layer]]
 sprite = "story_arrival_hero"
-x = 148
-y = 98
+x = 147
+y = 80
 frame_ms = 380

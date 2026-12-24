@@ -778,35 +778,47 @@ def helmsman(light, gy, flap, sheet, tiller):
     return p
 
 
-HERO_TOP_DAY = 'mbbbBBBccq'
-HERO_LEGS_DAY = 'KmmbQQQVVq'
-BAG = 'KuuUUUnnq'
+HERO_LEGS_DAY = 'KmmbQQQV'
+BAG = 'KuuUUUnn'
 
 
 def ashore(light, x, sole, f):
-    """The hero just off the boat, from behind: the feet wide on sand that will not keep still, a
-    knee giving, one arm out for balance and the other hand on the strap of the bag, the head
-    turned up the beach."""
-    k, m = 0.73, HERO_GROWN
-    p = Figure(light, fill=(-0.3, -0.8, 0.5), ambient=0.24, soft=0.3)
-    hx, hy = x - 0.4, sole - 32.4
-    nx, ny = x + 0.6, hy - m['torso'] * k
-    for side, foot, up in ((1, x + 7.4, 2.4), (-1, x - 5.8, 0)):
-        boot_behind(p, foot, sole - up, k, side * 1.6, bias=0.06)
-        draw_leg(p, (hx + side * 3, hy + 0.6), (foot, sole - up - 5), m, k * 0.98, -side, HERO_LEGS_DAY, r=(6.8, 6, 4.9, 4.8, 3.7), line=0.2)
-    p.part(shape([(hx - 7.4, hy - 4), (hx + 7.4, hy - 4), (hx + 7.6, hy + 3), (hx + 3, hy + 5), (hx, hy + 6.6), (hx - 3, hy + 5), (hx - 7.6, hy + 3)], 5), HERO_LEGS_DAY, [([(hx, hy), (hx, hy + 7)], 0.8, -1.5)])
-    draw_arm(p, (nx + 8, ny + 4.4), (nx + 24, ny + 12 - f), m, k, 1, HERO_TOP_DAY, HERO_SKIN, reach=(1, 0.15))                    # out for balance
-    p.part(shape([(nx - 3.4, ny - 0.6), (nx + 3.4, ny - 0.6), (nx + 8.6, ny + 1.6), (nx + 10, ny + 6), (nx + 8.4, ny + 12), (hx + 7.8, hy - 3), (hx + 8.2, hy + 2), (hx, hy + 3.4), (hx - 8.2, hy + 2), (hx - 7.8, hy - 3),
-                  (nx - 8.6, ny + 12), (nx - 10, ny + 6), (nx - 8.6, ny + 1.6)], 7), HERO_TOP_DAY,
-           [([(nx - 8, ny + 7), (nx - 2, ny + 11), (nx + 5, ny + 10)], 1.2, -1.9), ([(nx + 8, ny + 8), (nx + 2, ny + 14), (hx - 6, hy - 3)], 1.2, -1.9), ([(hx - 8, hy + 0.4), (hx, hy + 1.6), (hx + 8, hy + 0.4)], 0.6, -1.2)], line=0.15)
-    p.part(limb([(nx + 7, ny + 0.6, 1), (nx, ny + 9, 1), (hx - 7.4, hy - 1, 1)]), BAG, line=0.3)                                  # the strap
-    p.part(shape([(hx - 14.6, hy - 3), (hx - 5, hy - 2), (hx - 4.6, hy + 8), (hx - 6, hy + 9.4), (hx - 14, hy + 9), (hx - 15.4, hy + 7)], 3.6), BAG,
-           [([(hx - 15, hy + 2), (hx - 10, hy + 3.6), (hx - 5, hy + 2.6)], 0.7, -1.6)], line=0.35)                               # the bag on his hip
-    e = (nx - 14, ny + 13.4)                                          # the near elbow out, the hand gone up to the strap in front
-    p.part(limb([(nx - 8, ny + 4.6, 4), (*e, 3.1)]), HERO_TOP_DAY, [([(e[0] - 3, e[1] - 3), (e[0] + 2, e[1] - 2)], 0.8, -1.3)], line=0.25)
-    p.part(limb([(*e, 3), (nx - 9.4, ny + 9, 2.5)]), HERO_TOP_DAY, line=0.2)
-    p.part(limb([(nx, ny + 0.6, 3), (nx + 0.6, ny - 3, 2.8)]), HERO_SKIN)
-    head_behind(p, nx + 1.2, ny - 7.4, 0.62, HERO_SKIN, HERO_HAIR, turn=1, tip=-0.06, wind=0.6 + f)
+    """The hero just off the boat, walking up the sand: the near leg ahead and bent on the slope,
+    the far one behind on its toes, the back a little bowed by the days at sea, the far hand on
+    the strap of the bag, the near arm loose, the head lifted to the dune. `f` is the breeze."""
+    m, legs = HERO_GROWN, HERO_LEGS_DAY
+    p = Figure(light, fill=(0.1, -0.8, 0.6), ambient=0.22, soft=0.36)
+    hx, hy = x, sole - 41.4
+    nx, ny = hx + 4.6, hy - 20.5
+    # the leg behind, the heel up
+    bx, by = x - 12, sole - 6.4
+    p.part(shape([(bx - 4.4, by - 1), (bx - 0.6, by - 3), (bx + 3.2, by - 1.4), (bx + 5, sole - 3.4), (bx + 8, sole - 1.4), (bx + 7, sole + 0.4), (bx + 3, sole), (bx - 3.6, by + 3)], 3), HERO_BOOT, bias=0.04)
+    draw_leg(p, (hx - 0.6, hy + 1), (bx + 0.4, by - 1), m, 1, -1, legs, r=(6.6, 5.8, 4.4, 4.2, 3), bias=-0.09)
+    # the far arm, up to the strap: its elbow shows ahead of the chest
+    s, w = (nx + 3, ny + 7), (nx + 8.4, ny + 10.4)
+    e = (nx + 11, ny + 18.6)
+    p.part(jointed(s, e, w, (4.4, 4, 3.5, 3.2, 2.4)), HELM_TOP, bias=-0.08)
+    # the leg ahead, the foot flat on higher sand
+    fx, fy = x + 9.4, sole - 7
+    p.part(shape([(fx - 3.8, fy - 1.6), (fx + 2.6, fy - 2), (fx + 5, fy + 1.4), (fx + 9.4, sole - 4.6), (fx + 9.6, sole - 2.2), (fx + 9.6, sole - 2.2), (fx - 4, sole - 1.6), (fx - 4, sole - 1.6)], 3), HERO_BOOT,
+           [([(fx - 4, sole - 3.4), (fx + 9, sole - 3.6)], 0.6, -1)], bias=0.08)
+    draw_leg(p, (hx + 0.6, hy + 1), (fx, fy - 1), m, 1, -1, legs, r=(7.2, 6.4, 4.9, 4.5, 3.2), line=0.2)
+    # the body
+    p.part(shape([(nx - 3.6, ny - 0.8), (nx + 3, ny - 0.6), (nx + 7, ny + 3), (nx + 8, ny + 9), (hx + 7.6, hy - 6), (hx + 7.4, hy + 2.4), (hx, hy + 3.6), (hx - 7.4, hy + 2.4), (hx - 8 - f * 0.8, hy - 3), (nx - 9.4, ny + 14),
+                  (nx - 9.6, ny + 7), (nx - 7.4, ny + 1.4)], 8, 0.75), HELM_TOP,
+           [([(hx + 6, hy - 5), (hx - 1, hy - 2.6), (hx - 7, hy - 2)], 1.2, -1.4), ([(nx + 6, ny + 10), (nx + 1, ny + 14)], 1.2, -1)], line=0.15)
+    p.part(limb([(nx + 4.6, ny + 2, 1.1), (nx + 3, ny + 9, 1.1), (hx - 1, hy - 7, 1.1), (hx - 7.4, hy - 1, 1.1)]), BAG, line=0.25)     # the strap across him
+    p.part(shape([(hx - 14, hy - 4), (hx - 4.4, hy - 3.4), (hx - 3.6, hy + 7), (hx - 5.4, hy + 9), (hx - 13.4, hy + 8.4), (hx - 15, hy + 6)], 4), BAG,
+           [([(hx - 14.4, hy + 1), (hx - 9, hy + 3), (hx - 4, hy + 1.8)], 0.7, -1.6)], line=0.3)                                    # the bag, behind the hip
+    p.part(limb([(nx + 7.6, ny + 11, 2.3), (nx + 5.4, ny + 9, 2.4)]), BEACH_SKIN, line=0.2)                                        # the far hand on the strap
+    for i in range(3):
+        p.part(limb([(nx + 5.4, ny + 7.6 + i * 1.5, 0.9), (nx + 3, ny + 8.2 + i * 1.5, 0.8)]), BEACH_SKIN, cast=1)
+    # the near arm, loose
+    draw_arm(p, (nx - 2.6, ny + 7), (nx - 6.8, ny + 31.4), m, 1, 1, HELM_TOP, BEACH_SKIN, r=(5, 4.4, 3.7, 3.4, 2.5), reach=(0.12, 1), line=0.3)
+    # neck and head, lifted
+    p.part(limb([(nx, ny + 1, 3.9), (nx + 2.4, ny - 4, 3.5)]), BEACH_SKIN)
+    p.part(limb([(nx - 4, ny + 0.6, 1.4), (nx, ny + 1.8, 1.6), (nx + 4.4, ny + 0.4, 1.3)]), HELM_TOP, bias=0.06)
+    head_aside(p, nx + 3, ny - 9, 1, BEACH_SKIN, BEACH_HAIR, tip=-0.2, wind=0.6 + f * 0.8)
     return p
 
 
@@ -2372,12 +2384,6 @@ def hull(g, x0, keel, length, depth=30, slope=0.0, sun=1, inside=5):
 SLIP = 0.14                                                           # the slip's fall, per pixel
 
 
-# The hero's front leg at the launch: where its ankle stands on the slip, and the length of its two
-# bones; `a` and `b` are the longer legs drawn beside it (a: knee clear of the arm, b: a long stride).
-FRONT_LEGS = {'v3': (109, 17.5), 'a': (105, 19.3), 'b': (119, 19.3)}
-FRONT_LEG = 'v3'
-
-
 def pushing(light, at, stern, drive):
     """The hero putting the whole body into the boat: ankle, hips and shoulders in one line behind
     two almost straight arms, the palms flat on the transom at the height of the chest, the front
@@ -2387,7 +2393,7 @@ def pushing(light, at, stern, drive):
     p = Figure(light, fill=(0.1, -0.9, 0.45), ambient=0.17, soft=0.42)
     bx, top = stern
     back = (64, at(64) - 3.6)                                         # the ankles stay where they are dug in
-    foot, bone = FRONT_LEGS[FRONT_LEG]
+    foot, bone = 109, 17.5
     front = (foot, at(foot) - 4)
     sx, sy = 118.2 + drive, 89.6 + drive * 0.2                        # the shoulders lead, the hips stay on the line
     lx, ly = sx - 71, sy - at(71) + 4.4
@@ -2413,7 +2419,7 @@ def pushing(light, at, stern, drive):
                 ([(wx - 2.6, wy - 3), (wx - 2.6, wy + 3)], 0.7, -1.1), ([(shoulder[0] + ax_ * 6 - 3, shoulder[1] + ay_ * 6 + 1), (shoulder[0] + ax_ * 7 + 3, shoulder[1] + ay_ * 7 - 2)], 0.9, -1.2)], bias=bias, line=0.3)
     arm((sx - 0.4, sy - 3), (bx - 2.6, top + 0.2), -0.03, (4.4, 3.7, 3.1, 2.9, 2.2), over=True)
     # the front leg: the knee under the body, the foot flat
-    a = (hx + (1 if FRONT_LEG == 'v3' else 2), hy + 1)
+    a = (hx + 1, hy + 1)
     k = joint(a, front, bone, bone, -1)
     x, y = front
     p.part(shape([(x - 3.6, y - 1.4), (x + 2.4, y - 1.8), (x + 5, y + 1.4), (x + 8.6, at(x + 8) - 1), (x + 8.6, at(x + 8) + 1.4), (x - 3.6, at(x - 3) + 1.2)], 3), HERO_BOOT, bias=0.1)
@@ -2524,7 +2530,7 @@ def launch():
             return (0.93, -0.1, 0.34), 0.72
         st, sb = cols[bx]
         h = film.ink(h, 'K')
-        for foot, w in ((62, 5), (FRONT_LEGS[FRONT_LEG][0] + 4, 9)):                           # the shadow of each boot on the wet boards
+        for foot, w in ((62, 5), (113, 9)):                           # the shadow of each boot on the wet boards
             for x in range(foot - w - 5, foot + w - 3):
                 for y in range(round(slip(x)), round(slip(x)) + 3):
                     if bayer(x, y) < 1.1 - abs(x - foot + 4) / w * 0.5:
@@ -2681,9 +2687,8 @@ def arrival():
     """ST12, the arrival on the Coast, early in the morning after a night at sea. The Coast is
     the subject: a shore he has never seen, dunes and grass inland, an old wreck down the beach.
     The sun is low over the sea on the left, a haze on the water, shadows long on the sand. He
-    has walked up from his boat, pulled up with the sand heaped against it; his
-    grandfather's bag on his hip, his feet wide and an arm out, the ground still rocking under
-    him, his head turned to the wreck."""
+    walks up from his boat, pulled up with the sand heaped against it, a little bowed after days
+    at sea, a hand on the strap of his grandfather's bag, his head lifted to the dune."""
     hz, sun = 84, (46, 76)
     g = grid(SW, SH, 'a')
     vgrad(g, 0, hz, MORNING, dither=0.06)
@@ -2827,10 +2832,14 @@ def arrival():
         stamp(land, px - 1, py - 1, ['.ff..', 'zzXf.', '.zXXf', '..ff.'])   # a hollow: its wall toward the sun in shade
     for k in range(240):                                              # his shadow, long, to the right
         t = k / 240
-        sxp = cx + 4 + t * 78
+        sxp = cx - 7 + t * 88
         half = 4 * (1 - t * 0.5) + (3 if 0.82 < t < 0.95 else 0)
         for dx in range(-int(half), int(half) + 1):
-            shadow(int(sxp), int(feet + t * 9 + dx * 0.5), 2 if abs(dx) < half - 1 else 1)
+            shadow(int(sxp), int(feet + t * 9 + dx * 0.4), 2 if abs(dx) < half - 1 else 1)
+
+    for x in range(cx + 6, cx + 26):                                  # and under the boot ahead, on higher sand
+        for y in range(feet - 2, feet + 1):
+            shadow(x, y, 2 if x < cx + 21 else 1)
 
     boat = grid(SW, SH)                                               # his boat, pulled up, the sand heaped on it
     cols = hull(boat, -40, 178, 156, depth=30, slope=-0.1, sun=-1, inside=9)
@@ -2850,7 +2859,8 @@ def arrival():
     hero = []
     for f in range(2):
         h = grid(SW, SH)
-        ashore(lambda x, y: ((-0.88, -0.32, 0.35), 0.78), cx, feet, f).draw(h)
+        glow = lambda x, y: ((-0.88, -0.32, 0.35), 0.6)
+        ashore(glow, cx, feet, f).draw(h, warm_edge(glow))
         hero.append((f'f{f}', h))
     surf = []
     for f in range(4):                                                # waves along the beach
