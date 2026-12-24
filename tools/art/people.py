@@ -707,31 +707,10 @@ CAST['brannock'] = {'head': 'crop', 'body': 'bare',
                     'over': BEARD_BLACK + held(2, 11, 19, 'uU', top=['434', '323'])}
 THORNWICK = ['wynne', 'brannock']
 
-# More of Thornwick: the armourer, the armour seller, the gate guard, the archivist, the
-# woodcutter, the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
+# More of Thornwick: the armour seller, the gate guard, the archivist, the woodcutter,
+# the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
 # `skin` darkens the skin of the ones who have it, once every frame is drawn.
 OLIVE = {'k': 'U', 's': 'n', 'S': 's'}
-DEEP = {'k': 'u', 's': 'U', 'S': 'z', '6': 'M'}
-CAST['grunk'] = {   # the armourer, a man of few words: clipped iron-grey hair and a broad beard, a long
-    # red-brown apron over bare arms, a finished blade held point down
-    'head': 'buzz', 'body': 'bare', 'skin': DEEP,
-    'keys': {'h': '2', 'H': '3', 'I': '4', 'c': '2', 'C': '3', 'D': '4', 'g': 'u', 'G': 'Y', 'p': '1', 'P': '2',
-             'f': 'u', 'F': 'U'},
-    'bed': {'over': [], 'head': 'short'},
-    'over': [(1, 'down', merge(rows_at(8, 13, ['MNNM']), rows_at(7, 14, ['MNNNNM'] * 2), rows_at(7, 17, ['MNNNNM'] * 2),
-                               band(19, 7, 12, 'r'))),
-             (2, 'down', merge(rows_at(5, 10, ['3........3', '3333333333', '2343333332', '.23343332.', '..233332..', '...2222...']),
-                               {(9, 11): '1', (10, 11): '1'})),
-             (1, 'up', merge(blade([(7, 13), (8, 14), (9, 15)], 'U'), blade([(12, 13), (11, 14), (10, 15)], 'U'))),
-             (2, 'left', rows_at(3, 10, ['....3', '33333', '23433', '.2332', '..22.'])),
-             (1, 'left', rows_at(7, 15, ['MN', 'uu', 'MN', 'MN', 'rr'])),
-             (3, 'left', merge({(9, 14): 'Y', (8, 15): 'y', (9, 15): 'Y', (10, 15): 'y', (9, 16): 's'},
-                               {(9, y): '5' for y in range(17, 21)}, {(10, y): '3' for y in range(17, 20)})),
-             (3, 'down', merge({(3, 14): 'Y', (2, 15): 'y', (3, 15): 'Y', (4, 15): 'y', (3, 16): 's'},
-                               {(3, y): '5' for y in range(17, 21)}, {(4, y): '3' for y in range(17, 20)})),
-             (3, 'up', merge({(16, 14): 'Y', (15, 15): 'y', (16, 15): 'Y', (17, 15): 'y', (16, 16): 's'},
-                             {(16, y): '5' for y in range(17, 21)}, {(15, y): '3' for y in range(17, 20)}))],
-}
 CAST['bucklara'] = {   # the armour seller, blunt: black hair cut at the jaw, a steel collar and shoulder
     # plates over a quilted wine coat, a tape measure hanging from her neck
     'head': 'bob', 'skin': OLIVE,
@@ -819,7 +798,7 @@ CAST['waddlo'] = {   # the carter, hopeful for no reason: a battered felt hat wi
        (1, 'down', merge(rows_at(6, 13, ['RWRRWRRW']), rows_at(6, 14, ['RR', 'WW', 'RR']))),
        (1, 'up', rows_at(6, 13, ['RWRRWRRW'])), (1, 'left', rows_at(7, 13, ['RWRRW']))],
 }
-THORNWICK += ['grunk', 'bucklara', 'dozzo', 'scribbolo', 'choppina', 'haybetta', 'waddlo']
+THORNWICK += ['bucklara', 'dozzo', 'scribbolo', 'choppina', 'haybetta', 'waddlo']
 
 
 # Reedholm, the town on the lake. The lakefolk share a look: a teal kerchief knotted at the
