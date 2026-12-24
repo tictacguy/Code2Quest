@@ -1160,7 +1160,7 @@ say = [["Mira. What kind of fucking question is that? Come on, let's go and see 
 
 # --- Back to Nilo (8.16) -----------------------------------------------------------------------
 
-# Day 3, leaving before seeing Nilo: at the town gates and on the Drownway bridge. TODO: each trigger steps the party back with its own warp.
+# Day 3, leaving before seeing Nilo: on the Drownway bridge, one step back west.
 [[scene]]
 id = "mira_wants_nilo"
 start = "a"
@@ -1168,6 +1168,7 @@ start = "a"
 [scene.nodes.a]
 speaker = "mira"
 say = [["Where are you going? I want to see Nilo."]]
+do = ["warp:vale:180:96"]
 
 # The same at the town gate, one step back inside.
 [[scene]]
@@ -1180,6 +1181,23 @@ say = [["Where are you going? I want to see Nilo."]]
 do = ["warp:thornwick:45:57"]
 
 # --- The Drownway (8.17) -----------------------------------------------------------------------
+
+# While the sea is high: on the last dry cells of the road, and at the north bridge.
+[[scene]]
+id = "drownway_flooded"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["The water comes up to my chest and the current pushes me back. There's no way through here."]]
+
+[[scene]]
+id = "north_bridge_flooded"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["The water has covered the bridge. Only the posts stick out."]]
 
 # Waddlo's mule.
 [[scene]]

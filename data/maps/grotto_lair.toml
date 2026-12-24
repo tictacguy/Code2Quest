@@ -104,7 +104,7 @@ scene = "lair_books"
 
 [[signs]]
 at = [3, 10]
-text = ["The top one is still damp. All it says is \"But why?\", for twenty pages."]
+text = ["The top one is still damp. All it says is \"And why?\", for twenty pages."]
 
 [[signs]]
 at = [5, 3]

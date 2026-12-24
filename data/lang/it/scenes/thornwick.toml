@@ -618,6 +618,18 @@ id = "mira_wants_nilo_gate"
 say = [["Dove vai? Voglio vedere Nilo."]]
 
 [[scene]]
+id = "drownway_flooded"
+
+[scene.nodes.a]
+say = [["L'acqua mi arriva al petto e la corrente mi spinge indietro. Di qui non si passa."]]
+
+[[scene]]
+id = "north_bridge_flooded"
+
+[scene.nodes.a]
+say = [["L'acqua ha coperto il ponte. Spuntano soltanto i pali."]]
+
+[[scene]]
 id = "drownway_mule"
 
 [scene.nodes.a]
