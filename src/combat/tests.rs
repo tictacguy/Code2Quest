@@ -782,7 +782,11 @@ fn a_taken_command_does_nothing_and_without_a_thief_nothing_is_taken() {
     let mut b = thief(&c);
     b.taken.entry(1).or_default().insert(Cmd::Fight);
     let mut inv = BTreeMap::new();
-    let ev = b.resolve_round(&[(0, Command::Defend), (1, Command::Attack(2))], &c, &mut inv);
+    let ev = b.resolve_round(
+        &[(0, Command::Defend), (1, Command::Attack(2))],
+        &c,
+        &mut inv,
+    );
     assert!(
         !ev.iter().any(|e| matches!(e, Ev::Act { actor: 1, .. })),
         "{ev:?}"
@@ -838,10 +842,16 @@ fn a_thief_snatches_3_to_8_gold_never_more_than_the_party_has() {
     let (c, mut b) = snatcher(2);
     let ev = snatch(&c, &mut b);
     assert_eq!((b.purse, b.units[1].pocket), (0, 2), "all there was");
-    assert!(ev.contains(&Ev::Note("Blob snatches 2 gold!".into())), "{ev:?}");
+    assert!(
+        ev.contains(&Ev::Note("Blob snatches 2 gold!".into())),
+        "{ev:?}"
+    );
     let ev = snatch(&c, &mut b);
     assert_eq!(b.units[1].pocket, 2);
-    assert!(ev.contains(&Ev::Note("Blob finds no gold to take.".into())), "{ev:?}");
+    assert!(
+        ev.contains(&Ev::Note("Blob finds no gold to take.".into())),
+        "{ev:?}"
+    );
 }
 
 #[test]
@@ -850,9 +860,17 @@ fn gold_a_thief_runs_off_with_is_lost_and_comes_back_if_it_is_beaten() {
     snatch(&c, &mut b);
     let took = b.units[1].pocket;
     assert!(took > 0);
-    assert_eq!((b.gold_carried_off(), b.gold_recovered()), (took, 0), "still holding it");
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (took, 0),
+        "still holding it"
+    );
     b.units[1].hp = 0;
-    assert_eq!((b.gold_carried_off(), b.gold_recovered()), (0, took), "beaten");
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (0, took),
+        "beaten"
+    );
 
     let (c, mut b) = snatcher(50);
     snatch(&c, &mut b);
@@ -863,5 +881,9 @@ fn gold_a_thief_runs_off_with_is_lost_and_comes_back_if_it_is_beaten() {
         ev.contains(&Ev::Note(format!("Blob got away with {took} gold."))),
         "{ev:?}"
     );
-    assert_eq!((b.gold_carried_off(), b.gold_recovered()), (took, 0), "gone");
+    assert_eq!(
+        (b.gold_carried_off(), b.gold_recovered()),
+        (took, 0),
+        "gone"
+    );
 }

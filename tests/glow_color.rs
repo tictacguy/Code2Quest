@@ -95,7 +95,11 @@ fn a_light_tints_in_its_own_colour_and_amber_without_one() {
     let both = draw("test_tinted", "test_tinted");
     let (l, r) = (changed(&amber, &left), changed(&amber, &right));
     assert!(l > 0 && r > 0, "each light shows its colour: {l}, {r}");
-    assert_eq!(changed(&amber, &both), l + r, "and tints only its own ground");
+    assert_eq!(
+        changed(&amber, &both),
+        l + r,
+        "and tints only its own ground"
+    );
 
     // Where the light is full, the two pictures are apart by the tint alone, so by that share
     // of the way from amber to the rune's colour.

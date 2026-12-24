@@ -250,9 +250,10 @@ impl GameState {
 
     /// Whether a companion's `locked_when` holds, so they can't go to the reserve.
     pub fn locked(&self, member: &str, content: &Content) -> bool {
-        content.companions.get(member).is_some_and(|d| {
-            !d.locked_when.is_empty() && self.check_all(&d.locked_when, content)
-        })
+        content
+            .companions
+            .get(member)
+            .is_some_and(|d| !d.locked_when.is_empty() && self.check_all(&d.locked_when, content))
     }
 
     /// Why a member can't leave the active line-up, if they can't.

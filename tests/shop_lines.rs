@@ -61,7 +61,10 @@ fn without_them_the_usual_messages_stay() {
     assert!(screen(&app).contains("Thank you kindly"));
     app.press(Act::Cancel);
     app.press(Act::Cancel);
-    assert!(!matches!(app.stack.last(), Some(Mode::Shop(_) | Mode::Talk(_))));
+    assert!(!matches!(
+        app.stack.last(),
+        Some(Mode::Shop(_) | Mode::Talk(_))
+    ));
 }
 
 fn load(keeper: &str) -> Result<Content, Vec<String>> {

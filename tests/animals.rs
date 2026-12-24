@@ -307,11 +307,20 @@ fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
     let lifts: Vec<i32> = path.iter().map(|p| p.2).collect();
     let top = FLIGHT_HEIGHT as i32;
     let n = lifts.len();
-    assert!(lifts[n / 3 + 1..2 * n / 3].iter().all(|&l| l == top), "{lifts:?}");
+    assert!(
+        lifts[n / 3 + 1..2 * n / 3].iter().all(|&l| l == top),
+        "{lifts:?}"
+    );
     assert!(lifts[..n / 2].windows(2).all(|w| w[0] <= w[1]), "climbs");
-    assert!(lifts[n / 2..].windows(2).all(|w| w[0] >= w[1]), "comes down");
+    assert!(
+        lifts[n / 2..].windows(2).all(|w| w[0] >= w[1]),
+        "comes down"
+    );
     assert!(*lifts.last().unwrap() <= 1, "all but landed");
-    assert!(path.windows(2).all(|w| w[0].0 <= w[1].0), "always on its way");
+    assert!(
+        path.windows(2).all(|w| w[0].0 <= w[1].0),
+        "always on its way"
+    );
 
     // In the pen it is in the air for the whole flight, flapping, its shadow on the ground.
     let app = app(false);
@@ -348,10 +357,16 @@ fn a_gull_climbs_flies_on_and_comes_down_in_a_second_and_a_half_or_more() {
     let mut out = Flight::new((16, 4), (4, 4));
     a.flight = Some(out);
     let win = (12, 0, 19, 8);
-    assert!(gull_drawn(&app, &field, win).is_some(), "taking off in view");
+    assert!(
+        gull_drawn(&app, &field, win).is_some(),
+        "taking off in view"
+    );
     out.left = 1;
     field.animals[gull].flight = Some(out);
-    assert!(gull_drawn(&app, &field, win).is_none(), "gone once out of it");
+    assert!(
+        gull_drawn(&app, &field, win).is_none(),
+        "gone once out of it"
+    );
 }
 
 #[test]
