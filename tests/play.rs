@@ -343,10 +343,22 @@ fn the_island_day(app: &mut App) {
         assert_eq!((t.hour(), t.minute()), (20, 0), "evening as Gran says the day is done");
         assert!(!clock_runs(app), "on the island the clock stays still");
     }
+    the_night_and_the_morning_after(app);
+}
 
+/// From the evening to the boat: the night in the hero's bed, the kitchen, Grandpa's room and
+/// his clothes. Ends in Gran's room, in front of Grandpa's door, with the boat in mind.
+fn the_night_and_the_morning_after(app: &mut App) {
     enter(app, "lighthouse_upstairs");
     use_at(app, (3, 5));
     assert!(flag(app, "massacre"));
+    // Nothing from the day's news reaches the island overnight.
+    let s = app.session.as_ref().unwrap();
+    assert!(
+        !s.log.iter().any(|l| l.starts_with("News:")),
+        "no news the morning after: {:?}",
+        s.log
+    );
     let t = code2quest::game::GameTime(minute(app));
     assert_eq!((t.hour(), t.minute()), (6, 0), "six in the morning");
     assert!(!clock_runs(app), "the morning after, the clock stays still");
@@ -417,6 +429,108 @@ fn the_striped_shell_is_left_on_the_first_visit_a_later_one_or_never() {
             assert!(flag(&app, "striped_left"), "{case}");
         }
     }
+}
+
+/// Out of the lighthouse and onto the boat, from Gran's room with the boat in mind: the three
+/// are covered on the way out, and the boat leaves for the Coast.
+fn to_the_landing(app: &mut App) {
+    enter(app, "lighthouse_parents");
+    enter(app, "lighthouse_upstairs");
+    enter(app, "lighthouse");
+    leave_by(app, (4, 6), Act::Down);
+    assert!(flag(app, "farewell"), "the three covered on the way out");
+    enter(app, "boathouse");
+    use_at(app, (5, 3));
+    settle(app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(s.g.map, "coast", "at {:?}, flags {:?}", (s.g.x, s.g.y), s.g.flags);
+    assert!(flag(app, "left_saltmere") && flag(app, "woke_in_vale"));
+}
+
+/// The day goes in any order: Mum, Dad and the grave, or the grave, Dad and Mum, and Gran
+/// last. Either way the story plays through to the landing.
+#[test]
+fn the_island_is_played_in_either_order_to_the_landing() {
+    for order in [["mother", "father", "grave"], ["grave", "father", "mother"]] {
+        let dir = TempDir::new("order");
+        let mut app = new_game(&dir);
+        for visit in order {
+            match visit {
+                "mother" => {
+                    enter(&mut app, "lighthouse");
+                    talk_to(&mut app, "mother");
+                    leave_by(&mut app, (4, 6), Act::Down);
+                }
+                "father" => {
+                    if app.session.as_ref().unwrap().g.map != "saltmere" {
+                        enter(&mut app, "lighthouse");
+                        leave_by(&mut app, (4, 6), Act::Down);
+                    }
+                    talk_to(&mut app, "father");
+                }
+                _ => {
+                    if app.session.as_ref().unwrap().g.map != "saltmere" {
+                        enter(&mut app, "lighthouse");
+                        leave_by(&mut app, (4, 6), Act::Down);
+                    }
+                    use_at(&mut app, (15, 24));
+                }
+            }
+            assert!(!flag(&app, "bedtime"), "{order:?}: not before Gran");
+        }
+        enter(&mut app, "lighthouse");
+        talk_to(&mut app, "gran");
+        assert!(flag(&app, "bedtime"), "{order:?}: Gran sends the hero to bed");
+        the_night_and_the_morning_after(&mut app);
+        to_the_landing(&mut app);
+    }
+}
+
+/// The morning after holds the hero to its order: Grandpa's door stays shut until the hero
+/// has been down to the kitchen, and the way out of the lighthouse sends him back until he
+/// has a reason to go.
+#[test]
+fn the_morning_after_keeps_its_order() {
+    let dir = TempDir::new("morning");
+    let mut app = new_game(&dir);
+    let s = app.session.as_mut().unwrap();
+    for f in ["talked_mother", "talked_father", "visited_grave", "talked_gran", "bedtime"] {
+        s.g.flags.insert(f.into());
+    }
+    // The new game starts in the hero's room, beside the bed.
+    use_at(&mut app, (3, 5));
+    assert!(flag(&app, "massacre"));
+
+    // Up first: the smashed door, and no way through it yet.
+    enter(&mut app, "lighthouse_parents");
+    enter(&mut app, "lighthouse_gran");
+    assert!(walk_to(&mut app, &[(6, 2)]));
+    settle(&mut app);
+    assert!(flag(&app, "door_seen"), "the door is seen on the way in");
+    app.press(Act::Left);
+    ticks(&mut app, 8);
+    settle(&mut app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(s.g.map, "lighthouse_gran", "not into Grandpa's room before the kitchen");
+    assert!(!flag(&app, "saw_family"));
+
+    // Down to the kitchen, then the way out sends the hero back onto the mat.
+    enter(&mut app, "lighthouse_parents");
+    enter(&mut app, "lighthouse_upstairs");
+    enter(&mut app, "lighthouse");
+    assert!(walk_to(&mut app, &[(5, 4)]));
+    settle(&mut app);
+    assert!(flag(&app, "saw_family"));
+    assert!(walk_to(&mut app, &[(4, 5)]));
+    app.press(Act::Down);
+    ticks(&mut app, 8);
+    settle(&mut app);
+    let s = app.session.as_ref().unwrap();
+    assert_eq!(
+        (s.g.map.as_str(), s.g.x, s.g.y),
+        ("lighthouse", 4, 5),
+        "not out of the lighthouse without Grandpa's clothes"
+    );
 }
 
 /// Every chest on the island, the hidden ones in the lighthouse's furniture too, and the
@@ -526,23 +640,7 @@ fn the_prologue_plays_through_and_the_game_saves_and_loads() {
     the_island_day(&mut app);
 
     // Grandpa's boat takes the hero east, to a new land.
-    enter(&mut app, "lighthouse_parents");
-    enter(&mut app, "lighthouse_upstairs");
-    enter(&mut app, "lighthouse");
-    leave_by(&mut app, (4, 6), Act::Down);
-    assert!(flag(&app, "farewell"), "the three covered on the way out");
-    enter(&mut app, "boathouse");
-    use_at(&mut app, (5, 3));
-    settle(&mut app);
-    let s = app.session.as_ref().unwrap();
-    assert_eq!(
-        s.g.map,
-        "coast",
-        "at {:?}, flags {:?}",
-        (s.g.x, s.g.y),
-        s.g.flags
-    );
-    assert!(flag(&app, "left_saltmere"));
+    to_the_landing(&mut app);
     assert!(clock_runs(&mut app), "the clock runs again once the boat is away");
     // Saltmere is out of reach from here on, so a defeat must not wake the party there.
     assert_eq!(app.session.as_ref().unwrap().g.last_inn.0, "coast");
