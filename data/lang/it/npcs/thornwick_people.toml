@@ -558,6 +558,7 @@ choices = [
   { text = "Vendi" },
   { text = "Vendi" },
   { text = "La tengo io." },
+  { text = "Fammi vedere la merce" },
 ]
 
 [npc.nodes.vendita_many]
@@ -571,6 +572,7 @@ choices = [
   { text = "Vendi" },
   { text = "Vendi" },
   { text = "Le tengo io." },
+  { text = "Fammi vedere la merce" },
 ]
 
 [npc.nodes.keep]

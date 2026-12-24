@@ -7,6 +7,9 @@
 # first time the save is played after it is added. Chapter 1 has no opening: start.toml
 # opens the game.
 #
+# For now only the Sunken Archive ends chapter 1 this way, and it is shut. Thornwick's story ends
+# without a card (`thornwick_done`): the road east opens and the game goes on.
+#
 # `done_when` lists conditions that mean the chapter is already over. It is only for saves
 # made before chapters were tracked, which load as chapter 1.
 

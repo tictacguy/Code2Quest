@@ -110,7 +110,7 @@ verb = "{user} affonda i denti gialli in {target}!"
 [[skill]]
 id = "peck_flurry"
 name = "Raffica di beccate"
-description = "Un crepitio di beccate dal becco di rame."
+description = "Un crepitio di beccate veloci."
 verb = "{user} si getta in picchiata su {target}, becco in avanti!"
 
 [[skill]]

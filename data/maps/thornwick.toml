@@ -1,8 +1,8 @@
 # Thornwick, the village at the heart of the Vale, at 90x60. Its buildings are drawn whole at the
 # hero's scale and stand on their door tiles, `block` on the rest of each foot (docs/ART_GUIDE.md).
 # Each house has its plot: a yard, a fence or a hedge, a garden. Earth paths curve between the plots
-# to the cobbled square with the statue and the well. Two terraces stand on level 1, the Warmwell's
-# to the north and Ada's to the north-east, up wide steps; the pond with its jetty lies south-west,
+# to the cobbled square with the statue and the well. Two terraces stand on level 1, Aldren's
+# to the north and Bucklara's to the north-east, up wide steps; the pond with its jetty lies south-west,
 # the farm and its fields south-east, and the gate south, where the road leaves for the Vale. The
 # heights are in thornwick.levels and the scarp pieces are the ones tools/art/levels.py places.
 
@@ -220,7 +220,7 @@ at = [22, 30]
 to = "brannock_house"
 pos = [5, 5]
 
-# Secrets: Kit's old pot through the gap in the hedge east of the Warmwell, a hollow tree in the
+# Secrets: an old pot through the gap in the hedge east of Aldren's house, a hollow tree in the
 # clearing in the north-west wood, and a hollow log beside the forge's woodpile. Each shows what
 # it is and looks empty once taken.
 
@@ -296,7 +296,7 @@ at = [83, 30]
 text = ["The door behind the bay is barred. Grunk does his work out here, where the air moves."]
 
 # Things to look at about the village: the empty sheep pen with its broken fence, the jetty, the
-# flowerbeds at the Warmwell's steps, the big wheat field, the pond and the washing.
+# flowerbeds at Aldren's steps, the big wheat field, the pond and the washing.
 
 [[signs]]
 at = [80, 39]
