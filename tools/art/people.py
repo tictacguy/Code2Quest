@@ -711,7 +711,7 @@ THORNWICK = ['wynne', 'brannock']
 # woodcutter, the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
 # `skin` darkens the skin of the ones who have it, once every frame is drawn.
 OLIVE = {'k': 'U', 's': 'n', 'S': 's'}
-DEEP = {'k': 'u', 's': 'k', 'S': 'U', '6': 'M', 'F': 'W'}
+DEEP = {'k': 'u', 's': 'U', 'S': 'z', '6': 'M'}
 CAST['grunk'] = {   # the armourer, a man of few words: clipped iron-grey hair and a broad beard, a long
     # red-brown apron over bare arms, a finished blade held point down
     'head': 'buzz', 'body': 'bare', 'skin': DEEP,
