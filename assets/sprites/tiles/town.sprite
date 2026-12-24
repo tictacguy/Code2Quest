@@ -2418,3 +2418,751 @@ mmussSSSSSSssumm
 mnWWWWWWWWWWWWum
 mnWWWWWWWWWWW5um
 mn555555555555um
+
+sprite stair_up_w_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............m
+...............m
+........mmmmmmmm
+.......mUnnnnnnU
+mmmmmmmmUnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSUUUUUUU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SUUUUUUUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSUUUUUUU
+SnnnnnnUSnnnnnnS
+SnnnnnnUSnnnnSSU
+SnnnnnnUSnSSSUUu
+SSnnnnnSSSUUUnnu
+
+sprite stair_up_m_n
+size 16 32
+frame base
+................
+................
+................
+...............m
+...............m
+........mmmmmmmm
+.......mUUUUUUUU
+mmmmmmmmUnnnnnnU
+UnnnnnnUSnnnnnnU
+UnnnnnnUSnnnnnnU
+UnnnnnnUSnnnnnnU
+SUUUUUUUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSUUUUUUU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SUUUUUUUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnS
+SnnnnnnUSnnnSSSU
+SnnnnnnUSnSSUUUU
+SnnnnnSSSSUUUUUU
+SnnSSSUUUUnunnnU
+SSSUUUnUSnnunnnU
+UUUnnunUSnnunnnU
+SnnnnunUSnnunnnU
+SUUUUuUUSnnunnnU
+
+sprite stair_up_e_n
+size 16 32
+frame base
+........mmmmmmmm
+.......mUnnnnnnU
+mmmmmmmmUnnnnnnU
+UnnnnnnUSnnnnnnU
+UnnnnnnUSnnnnnnU
+UnnnnnnUSUUUUUUU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SUUUUUUUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSUUUUUUU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SnnnnnnUSnnnnnnU
+SUUUUUUUSnnnnnnU
+SnnnnnnSSSSSSSSS
+SnSSSSSUUUUUUUUU
+SSUUUUUuSnnnnunU
+UUnnnnnuSnnnnunU
+SunnnnnuSUUUUuUU
+SunnnnnuSnnnnunU
+SunnnnnuSnnnnunU
+SunnnnnuSnnnnunU
+SunnnnnuSnnnnunU
+SuUUUUUuSnnnnunU
+Sunnnnnuuuuuuuuu
+
+sprite stair_up_w_s
+size 16 16
+frame base
+nUSSSSSUUUnnnnnu
+nUUUUUUUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSuUUUUUu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUuuuuuuuu
+nUUuUUUUUUUUUUUU
+nUuuuuuuUUUUUUUU
+nUUUUUUUUUUUUUUU
+nUuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+
+sprite stair_up_m_s
+size 16 16
+frame base
+SnnnnunUSnnunnnU
+SnnnnunUSnnunnnU
+SnnnnunUSnnunnnU
+SnnnnunUSnnunnnU
+SnnnnunUuuuuuuuu
+SnnnnunUUUUUUUUU
+uuuuuuuuUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+
+sprite stair_up_e_s
+size 16 16
+frame base
+SunnnnnuUUUUUUUU
+uuuuuuuuUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+
+sprite stair_down_w_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+.m..............
+mUmmmmmmmmmmmmmm
+mU44444444444444
+mU33313333333313
+mU22212222222212
+mU22212222222212
+mU11111111111111
+mUKKKKKKKKKKKKKK
+mUSSSSSSSKKKKKKK
+mUnnnnnnUSSSSSSS
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+mUnnnnnnUnnnnnnU
+nUnnnnnnUnnnnnnU
+
+sprite stair_down_m_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmmm
+4444444444444444
+3333333133333333
+2222222122222222
+2222222122222222
+1111111111111111
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+KKKKKKKKKKKKKKKK
+nnnnnnnKKKKKKKKK
+UUUUUUunnnnnnnKK
+UUUUUUuUUUUUUuKK
+UUUUUUuUUUUUUuUU
+UUUUUUuUUUUUUuuu
+UUUUUUuUUUUUUuuu
+UUUUUUuUUUUUUuuu
+
+sprite stair_down_e_n
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+................
+mmmmmmmmmmmmmmm.
+444444444444444m
+133333333133333m
+122222222122222m
+122222222122222m
+111111111111111m
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+KKKKKKKKKKKKKKKm
+UUUUUKKKKKKKKKKm
+uuuuKuuuuuuuKKKm
+uuuuKKKKKKKKKKKm
+uuuuKKKKKKKKKKKm
+
+sprite stair_down_w_s
+size 16 16
+frame base
+nUnnnnnnUnnnnnnU
+nUnnnnnnUnnnnnnU
+nUnnnnnnUnnnnnnU
+nUSSSSSSSSSSSSSS
+nUUUUUUUUUUUUUUU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUnnunnnUnunnnnU
+nUSSSSSSSSSSSSSS
+nUUUUUUUUUUUUUUU
+mmmmmmmmmmmmmmmm
+
+sprite stair_down_m_s
+size 16 16
+frame base
+UUUUUUuUUUUUUuuu
+UUUUUUuUUUUUUuuu
+UUUUUUuUUUUUUuuu
+SSSSSSSSSSSSSSSS
+UUUUUUUUUUUUUUUU
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+uUUUUUuUUUUUuuuu
+SSSSSSSSSSSSSSSS
+UUUUUUUUUUUUUUUU
+mmmmmmmmmmmmmmmm
+
+sprite stair_down_e_s
+size 16 16
+frame base
+uuuuKKKKKKKKKKKm
+uuuuKKKKKKKKKKKm
+uuuuKKKKKKKKKKKm
+SSSSSSSSSSSSSSSm
+UUUUUUUUUUUUUUUm
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+uuuuKKKKuKKKKKum
+SSSSSSSSSSSSSSSm
+UUUUUUUUUUUUUUUm
+mmmmmmmmmmmmmmm.
+
+sprite table_sq_nw
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnWWWWn44nnnn
+mnnnW5555W33nnnn
+mnnnnWWWWnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnm
+mnnnnnUUUnnnnnmB
+mnnnnnnnnnnnnnmc
+mnnnnnnnnnnnUUUm
+mnnnnnnnnnnnnnnn
+mnnnnWWWWn44nnnn
+
+sprite table_sq_ne
+size 16 16
+frame base
+................
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnWWWWnnnnnm
+UUUnnW5555Wnnnnm
+nnnnnnWWWWUUUnnm
+nnn44nnnnnnnnnnm
+nnn33nnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+Bmnnnnnnnnnnnnnm
+BmnnnnnnUUUnnnnm
+mnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnWWWWnnnnnm
+
+sprite table_sq_sw
+size 16 16
+frame base
+mnnnW5555W33nnyy
+mnnnnWWWWnnnnyYY
+mnnnnnnnnnnnnnyy
+mnnnnnnnnnnnnnnn
+mnnnnnnnnUUUnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.muummmmmmmmmmmm
+.muum...........
+..mm............
+................
+
+sprite table_sq_se
+size 16 16
+frame base
+nnnnnW5555Wnnnnm
+ynnnnnWWWWnnnnnm
+nnn44nnnnnnnnnnm
+nnn33nnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnUUUnnnnnnnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmuumm.
+..........muum..
+...........mm...
+................
+
+sprite table_wares_nw
+size 16 16
+frame base
+................
+................
+.mmmmmmmmmmmmmmm
+mnnnnnnnnnnnnnnn
+mnnnGnGnnGnGnnnn
+mnnGgGgGGgGgGnnn
+mnngGgGggGgGgnnT
+mnnngGgnngGgnnnT
+mnnnnynnnnynnnnt
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnmmmmnnnnuunn
+mnnmYLYLmnnXZZXn
+mnnmLYLYmnnZZZZn
+mnnmYLYLmnnXXXXn
+
+sprite table_wares_ne
+size 16 16
+frame base
+................
+................
+mmmmmmmmmmmmmmm.
+nnnnnnnnnnnnnnnm
+UnnnUnnnUnnnUnnm
+tnnn4nnntnnnRnnm
+Ttn554nTTtnooRnm
+Ttn554nTTtnooRnm
+ttn444ntttnRRRnm
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnUUUUUUnnnm
+nuunnUnUnnUnUnnm
+XZZXnUyUnyUnUnnm
+ZZZZnnUUUUUUnnnm
+XXXXnnnnnnnnnnnm
+
+sprite table_wares_sw
+size 16 16
+frame base
+mnnnmmmmnnnnnnnn
+mnnnnnnnnnnnnnnn
+mnnnnnnnnnMnnnnn
+mnnnnnnnnMNMnnnn
+mnnnnnnnnnMnnnnn
+mnnnnnnnnnnnnnnn
+mSSSSSSSSSSSSSSS
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+mUUUUUUUUUUUUUUU
+.muummmmmmmmmmmm
+.muum...........
+..mm............
+................
+
+sprite table_wares_se
+size 16 16
+frame base
+nnnnnnnnnnnnnnnm
+nnnnxxxxxnnnnnnm
+nnnnXxXxXnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+nnnnnnnnnnnnnnnm
+SSSSSSSSSSSSSnnm
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+UUUUUUUUUUUUUuum
+mmmmmmmmmmmuumm.
+..........muum..
+...........mm...
+................
+
+sprite table_long_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mSSSSSSSSSSSSnnm
+mSnnnnnUnnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnW555Wnnnnnnm
+mSnnnWWWnnnnnnnm
+mSnnnnnUnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnnnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnUnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
+
+sprite table_long_s
+size 16 16
+frame base
+mSnnnnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
+mSnnnnnnnnUnnnnm
+mSnnnUnWWWnnnnnm
+mSnnnUW555Wnnnnm
+mSnnnUnWWWnUnnnm
+mSnnnUnnnnnUnnnm
+mSnnnUnnnnnUnnnm
+mSSSSSSSSSSUSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+.mum.......mum..
+..m.........m...
+................
+
+sprite sideboard_tall
+size 16 32
+frame base
+..mmmmmmmmmmmm..
+.mnnnnnnnnnnnnm.
+.mu444uuu444uum.
+.m4WW5444WW54um.
+.m4WW4WW4WW54um.
+.m4554WW45554um.
+.mu444555444uum.
+.mnnnnnnnnnnnnm.
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuum.
+.muqquqqunnnnum.
+.muQQuQQuyUUyum.
+.muQQuQQuuyyuum.
+.mnnnnnnnnnnnnm.
+.mUUUUUUUUUUUUm.
+.muuuuuuuuuuuum.
+mnnnnnnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUYuuYUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUuuUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+
+sprite dresser_tall
+size 16 32
+frame base
+................
+..........m.....
+.........mLm....
+.mmmmmmmmmWmmmm.
+mnnnnnnnnWWWnnnm
+mnnnnnnnnx3xnnnm
+mnnnnnnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUnnnnnnnnnnUuum
+mUUUUUUUUUUUUuum
+mUUUUUYYUUUUUuum
+mUuuuuuuuuuuUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.muummmmmmmmuum.
+
+sprite table_long_broken_n
+size 16 16
+frame base
+................
+.mmmmmmmmmmmmmm.
+mnnnnnnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mnnnnWWWnnnnnnnm
+mnnnW555Wnnnnnnm
+mnnUUWWWnnnnnnnm
+mnnnnnnnnnnnnnnm
+mnnnnnnnnnnnnnnm
+mnUUUUUUUUUUUnnm
+mnnnnnnnnUUUnnnm
+mnnnnnnnnnnnnnnm
+mnnnnnUUUnnnnnnm
+mSSnnSSnnnnnnnnm
+.mmSSmmSnnnSnnnm
+.mmmSmmmSnSmSnSm
+
+sprite table_long_broken_s
+size 16 16
+frame base
+muummuW55WmmmSm.
+muuuuuu55mSumSm.
+mUUuuUUuumuQqmum
+mUUUUUUUuuuQQuum
+mUUUUUUUUuUUUuUm
+mUuuuuuuuuuuuUUm
+mnnnnnnnnnnnnnnm
+mSSSSSSSSSSSSnnm
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+mUUUUUUUUUUUUuum
+.mummmmmmmmmmum.
+.mum........mum.
+mum..mmmmmm..mum
+.m..mSnnnnUmm.m.
+.....mmmmmmmSm..
+
+sprite stair_round_w
+size 16 32
+frame base
+................
+................
+................
+................
+................
+................
+................
+................
+...............m
+............mmmS
+........mmmmSSSU
+.......mUnSSUUUu
+......mSSSUUnnnu
+...mmmSUUUnnnnnu
+mmmSSSUmUunnnnnu
+SSSUUUnUSunnnnnu
+nUUunnnUSunnnnnu
+nUnunnnUSuUUUUUu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUSunnnnnu
+nUnunnnUuuuuuuuu
+nUnunnnUUUUUUUUU
+nUUuUUUUUUUUUUUU
+nUnunnnUUUUUUUUU
+nUuuuuuuUUUUUUUU
+nUUUUUUUUUUUUUUU
+nUUUUUUUUUUUUUUU
+nUuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+
+sprite stair_round_e
+size 16 32
+frame base
+................
+................
+................
+........mmmmmmmm
+.......mUUUUUUUU
+.....mmmSSSSSSSS
+....mSSSUUUUUUUU
+mmmmSUUUUnnunnnU
+USSSUunUSnnunnnU
+SUUUnunUSnnunnnU
+UnnnnunUSnnunnnU
+SUUUUuUUSnnunnnU
+SnnnnunUSnnunnnU
+SnnnnunUSnnunnnU
+SnnnnunUSUUuUUUU
+SnnnnunUuuuuuuuu
+SnnnnunUUUUUUUUU
+SnnnnunUUUUUUUUU
+SnnnnunUUUUUUUUU
+uuuuuuuuUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+UUUUUUUUUUUUUUUU
+uuuuuuuuuuuuuuuu
+mmmmmmmmmmmmmmmm
+................
+
+sprite sea_chart
+size 16 24
+frame base
+................
+.mmmmmmmmmmmmm..
+mnnnnnnnnnnnnnm.
+mnUUUUUUUUUUUUum
+mnUYDDDDDDDYUUum
+mnUDDZZDDDRDUUum
+mnUDZZZZDlWlUUum
+mnUDZXZZDDlDUUum
+mnUDDZZXDDDDUUum
+mnUDDDZZDDDDUUum
+mnUDDDDDRDDDUUum
+mnUDDDDDDDRDUUum
+mnUDDRDDDDDDUUum
+mnUDDDDDDZZDUUum
+mnUDDDDDZZXDUUum
+mnUEEEEEEEEEUUum
+mnUUUUUUUUUUUUum
+mnUUUUUUUUUUUUum
+.mmUmmmmmmmmumm.
+..mUm......mum..
+..mUm......mum..
+..mUm......mum..
+..mUm......mum..
+...m........m...

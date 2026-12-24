@@ -376,7 +376,7 @@ Bozza di C2Q-CONTENT, 2026-12-19. Ogni nome si traduce una volta sola, qui, e po
 | the Heron's Rest | il Riposo dell'Airone | la locanda |
 | the shore path | il sentiero della riva | |
 | sluice A, B, C / the levers | la chiusa A, B, C / le leve | |
-| the north pool's race / the race | il canale del laghetto nord / il canale | |
+| the north pool's race / the north race, the race | il canale del laghetto nord / il canale nord | mai solo "il canale": è quello della foce, con la chiusa A |
 | pier, walk, quay, landing, slip | pontile, passerella, molo, approdo, scalo | |
 | the old quay | il vecchio molo | |
 | the Drowned Shrine | il Santuario Sommerso | |

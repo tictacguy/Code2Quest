@@ -620,7 +620,7 @@ occupation = "Tagliatore di canne, in attesa di udienza"
 [npc.nodes.first]
 say = [
   ["È la terza mattina che aspetto. Ascolta tutti, questo sì. Ma con tutta la calma del mondo."],
-  ["I canneti vicino al canale sono di nuovo sott'acqua. Qualcuno deve dirlo alla principessa, e tocca sempre a me."],
+  ["I canneti vicino al canale nord sono di nuovo sott'acqua. Qualcuno deve dirlo alla principessa, e tocca sempre a me."],
 ]
 
 [[npc]]
