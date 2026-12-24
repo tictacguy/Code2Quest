@@ -10,27 +10,20 @@ text = [
   "La più bassa, due tacche sotto la prima, in un oro quasi sparito: 'La Quiete del Re'.",
 ]
 
-
 [[signs]]
-text = ["La porta è chiusa. Dentro qualcuno canta a un bambino piccolo, non troppo bene."]
+text = ["La porta è chiusa. Da qualche parte, al piano di sopra, un bollitore comincia a fischiare."]
 
 [[signs]]
 text = ["Una casa lunga sulle palafitte. La porta è chiusa col chiavistello, e una rete è stesa ad asciugare davanti."]
 
 [[signs]]
-text = ["La porta è chiusa. Da qualche parte, al piano di sopra, un bollitore comincia a fischiare."]
+text = ["Chiusa. Sotto, l'acqua sbatte contro i pali, ed è l'unica a parlare."]
 
 [[signs]]
-text = ["Una casa bassa sull'acqua. La porta è chiusa, e accanto è appoggiata una nassa per le anguille."]
-
-[[signs]]
-text = ["Il Riposo dell'Airone tiene la porta chiusa contro l'umido. Le chiacchiere, Hollis le fa qui fuori."]
+text = ["La porta è chiusa. Dentro qualcuno canta a un bambino piccolo, non troppo bene."]
 
 [[signs]]
 text = ["La porta è chiusa. Sotto la gronda seccano dei fasci di canne."]
-
-[[signs]]
-text = ["Chiusa, e non risponde nessuno. Anche le imposte sono chiuse."]
 
 [[signs]]
 text = ["La porta è chiusa. Sul davanzale c'è un vaso di gerani."]
@@ -39,19 +32,25 @@ text = ["La porta è chiusa. Sul davanzale c'è un vaso di gerani."]
 text = ["Chiusa. C'è odore di pesce affumicato e di pipa."]
 
 [[signs]]
-text = ["Le porte della rimessa sono chiuse con la catena. Dalla fessura: catrame, segatura e uno scafo capovolto sui cavalletti."]
+text = ["Il Riposo dell'Airone tiene la porta chiusa contro l'umido. Le chiacchiere, Hollis le fa qui fuori."]
 
 [[signs]]
-text = ["Chiusa. Sotto, l'acqua sbatte contro i pali, ed è l'unica a parlare."]
+text = ["La porta della bottega è chiusa. Wenna vende dal gradino, dove il pesce resta al fresco."]
 
 [[signs]]
-text = ["La porta della fucina è chiusa, per tenere dentro il calore. Halvard lavora all'incudine qui fuori."]
+text = ["Una casa bassa sull'acqua. La porta è chiusa, e accanto è appoggiata una nassa per le anguille."]
 
 [[signs]]
-text = ["Chiusa. Sul gradino aspettano degli stivali infangati, con le punte verso la porta."]
+text = ["Chiusa, e non risponde nessuno. Anche le imposte sono chiuse."]
 
 [[signs]]
 text = ["La porta è chiusa. Ci è appuntato il disegno di un bambino: la statua della piazza."]
 
 [[signs]]
-text = ["La porta della bottega è chiusa. Wenna vende dal gradino, dove il pesce resta al fresco."]
+text = ["La porta della fucina è chiusa, per tenere dentro il calore. Halvard lavora all'incudine qui fuori."]
+
+[[signs]]
+text = ["Le porte della rimessa sono chiuse con la catena. Dalla fessura: catrame, segatura e uno scafo capovolto sui cavalletti."]
+
+[[signs]]
+text = ["Chiusa. Sul gradino aspettano degli stivali infangati, con le punte verso la porta."]

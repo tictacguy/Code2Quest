@@ -824,33 +824,70 @@ fn reedholm_animals_stay_in_their_pen() {
 
 #[test]
 fn reedholm_canals_wind() {
-    // The west canal (rows 15-26) and the south canal (columns 19-36, rows 27-33): neither bank
-    // runs straight for more than three cells. Bridges count as water.
+    // The west canal (rows 15-26) and the south canal (columns 19-36, rows 27-33). The canal kit
+    // chosen for Reedholm has straight canals with a quay, so a bank with a quay may run straight
+    // for up to eight cells between bridges, steps down to the water, jetties or moored boats.
+    // The old three cells were for round ponds and still hold for any run on a pond's shore.
+    // Bridges, jetties, boats and the steps down to the water count as water. The steps count as
+    // water here because they end in the canal and break the bank; the bends test below counts
+    // them as land, because there only the shape of the canal's sides matters.
     let c = content();
     let m = &c.maps["reedholm"];
+    let id = |x: i32, y: i32| c.tile(m.tile_at(x, y).unwrap()).id.as_str();
     let wet = |x: i32, y: i32| {
-        let id = c.tile(m.tile_at(x, y).unwrap()).id.as_str();
+        let id = id(x, y);
         ["pond", "bridge_h", "bridge_v"].contains(&id)
+            || (id.starts_with("canal_")
+                && !id.starts_with("canal_quay")
+                && !id.starts_with("canal_bollard"))
+            || ["bridge_canal_", "dock_canal_", "boat_"]
+                .iter()
+                .any(|p| id.starts_with(p))
     };
-    let longest = |s: &[i32]| {
-        let (mut best, mut run) = (1, 1);
-        for w in s.windows(2) {
-            run = if w[0] == w[1] { run + 1 } else { 1 };
-            best = best.max(run);
+    // A bridge, steps, a jetty or a moored boat on the bank's cell.
+    let brk = |x: i32, y: i32| {
+        let id = id(x, y);
+        ["bridge", "dock", "boat_"]
+            .iter()
+            .any(|p| id.starts_with(p))
+            || id.contains("stairs")
+    };
+    // Each bank cell: (where the bank is, broken there, on a pond). The runs too long for their
+    // shore: three cells on a pond, eight on a quay.
+    let too_long = |s: &[(i32, bool, bool)]| {
+        let mut out = vec![];
+        let (mut run, mut pond) = (0, false);
+        for (i, &(v, cut, p)) in s.iter().enumerate() {
+            if cut {
+                (run, pond) = (0, false);
+                continue;
+            }
+            if run > 0 && s[i - 1].0 == v {
+                run += 1;
+                pond |= p;
+            } else {
+                (run, pond) = (1, p);
+            }
+            let limit = if pond { 3 } else { 8 };
+            if run > limit {
+                out.push((i, run));
+            }
         }
-        best
+        out
     };
     let (mut west, mut east) = (vec![], vec![]);
     for y in 15..=26 {
         let xs: Vec<i32> = (6..=14).filter(|&x| wet(x, y)).collect();
-        west.push(xs[0]);
-        east.push(*xs.last().unwrap());
+        let (a, b) = (xs[0], *xs.last().unwrap());
+        west.push((a, brk(a, y), id(a, y) == "pond"));
+        east.push((b, brk(b, y), id(b, y) == "pond"));
     }
     let (mut north, mut south) = (vec![], vec![]);
     for x in 19..=36 {
         let ys: Vec<i32> = (27..=33).filter(|&y| wet(x, y)).collect();
-        north.push(ys[0]);
-        south.push(*ys.last().unwrap());
+        let (a, b) = (ys[0], *ys.last().unwrap());
+        north.push((a, brk(x, a), id(x, a) == "pond"));
+        south.push((b, brk(x, b), id(x, b) == "pond"));
     }
     for (bank, s) in [
         ("west", &west),
@@ -858,8 +895,84 @@ fn reedholm_canals_wind() {
         ("north", &north),
         ("south", &south),
     ] {
-        assert!(longest(s) <= 3, "the {bank} bank runs straight: {s:?}");
+        let long = too_long(s);
+        assert!(
+            long.is_empty(),
+            "the {bank} bank runs straight: {long:?} in {s:?}"
+        );
     }
+}
+
+#[test]
+fn reedholm_canal_bends_are_wide() {
+    // The rule for the canals: a bend turns with an inner radius of two cells or more.
+    // Every cut corner of the canal kit (canal_k_<a-d>...) lies in a diagonal run of two or more
+    // cuts the same way, unless it is a step in width, where the banks at its two ends run the
+    // same way; and no piece has land on two sides at a right angle or on a corner only.
+    let c = content();
+    let m = &c.maps["reedholm"];
+    let id = |x: i32, y: i32| m.tile_at(x, y).map_or("", |t| c.tile(t).id.as_str());
+    // The steps down to the water count as land here, as part of the canal's side; the wind test
+    // above counts them as water, because there they break a straight bank.
+    let wet = |x: i32, y: i32| {
+        let id = id(x, y);
+        (id.starts_with("canal_")
+            && !id.starts_with("canal_quay")
+            && !id.starts_with("canal_bollard")
+            && !id.starts_with("canal_stairs"))
+            || ["bridge_canal_", "dock_canal_", "boat_", "lake_sluice"]
+                .iter()
+                .any(|p| id.starts_with(p))
+            || ["pond", "water"].contains(&id)
+    };
+    let cut = |x: i32, y: i32| {
+        id(x, y)
+            .strip_prefix("canal_k_")
+            .and_then(|k| k.chars().next())
+            .filter(|h| "abcd".contains(*h))
+    };
+    let mut bad = vec![];
+    for y in 0..m.height {
+        for x in 0..m.width {
+            let i = id(x, y);
+            if let Some(rest) = i.strip_prefix("canal_") {
+                let (sides, corners) = rest.split_once("_x").unwrap_or((rest, ""));
+                let shape = (sides == "o"
+                    || (!sides.is_empty() && sides.chars().all(|ch| "nesw".contains(ch))))
+                    && corners.chars().all(|ch| "nesw_".contains(ch));
+                let right = ["ne", "es", "sw", "nw"]
+                    .iter()
+                    .any(|p| p.chars().all(|ch| sides.contains(ch)));
+                if shape && right {
+                    bad.push(format!("({x},{y}) {i}: land on two sides at a right angle"));
+                } else if shape && !corners.is_empty() {
+                    bad.push(format!("({x},{y}) {i}: land on a corner only"));
+                }
+            }
+            let Some(h) = cut(x, y) else { continue };
+            let ends = if "bd".contains(h) {
+                [(-1, -1), (1, 1)]
+            } else {
+                [(1, -1), (-1, 1)]
+            };
+            let run: usize = 1 + ends
+                .iter()
+                .map(|&(dx, dy)| {
+                    (1..)
+                        .take_while(|&k| cut(x + k * dx, y + k * dy) == Some(h))
+                        .count()
+                })
+                .sum::<usize>();
+            if run >= 2 {
+                continue;
+            }
+            let way = ends.map(|(dx, dy)| wet(x + dx, y + dy) != wet(x + dx, y));
+            if way[0] != way[1] {
+                bad.push(format!("({x},{y}) {i}: a single cut where the canal turns"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "the canal bends too tight: {bad:?}");
 }
 
 #[test]

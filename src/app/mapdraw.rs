@@ -94,6 +94,12 @@ const RIM: f32 = 1.3;
 /// Foam on the water along the shore: `FOAM.0` pixels of solid foam, give or take `FOAM.1`
 /// as it comes and goes, then `FOAM.2` of foam broken up in a dither, 4 to 7 in all.
 const FOAM: (f32, f32, f32) = (2.5, 0.5, 3.0);
+/// Water a party walks through (a flooded square, `water` and `walk` both) has a lighter
+/// foam: the solid foam alone, no dither past it, and none at all
+/// where the noise along the shore, on a lattice of `WADE.0` pixels and in bands of
+/// `WADE.1`, is below `WADE.2`: about half the shore, still from frame to frame, so
+/// a small pool is not ringed by an unbroken line.
+const WADE: (i32, i32, f32) = (6, 12, -0.1);
 /// A ground with a bank (`TileDef::bank`) does not spill: it stops `BANK_IN` pixels inside
 /// the edge of its cells, and the stones of the bank have their middles from `BANK.0` to
 /// `BANK.1` pixels from that edge (negative inside): the row of blocks of `STONE` pixels
@@ -623,24 +629,36 @@ impl<'a> Painter<'a> {
 
     /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
     fn ground_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Rgb {
-        let Some(own) = self.ground(tx, ty) else {
-            return INK;
-        };
-        if !self.kind(own).def.blend {
-            return self.texel(own, tx, ty, wx, wy);
+        match self.corner_of((tx, ty), wx, wy) {
+            None => INK,
+            Some((own, None)) => self.texel(own, tx, ty, wx, wy),
+            Some((_, Some(corner))) => self.colour(&corner, wx, wy, |k| {
+                self.texel(corner.grounds[k].0, tx, ty, wx, wy)
+            }),
         }
-        // The corner of the cells nearest this pixel.
+    }
+
+    /// The ground of cell (`tx`, `ty`) at a world pixel and, when it blends with others round
+    /// the corner of the cells nearest the pixel, that corner; none for a cell without ground.
+    fn corner_of(&self, (tx, ty): (i32, i32), wx: i32, wy: i32) -> Option<(usize, Option<Corner>)> {
+        let own = self.ground(tx, ty)?;
+        if !self.kind(own).def.blend {
+            return Some((own, None));
+        }
         let (cx, cy) = (
             (wx - TILE / 2).div_euclid(TILE),
             (wy - TILE / 2).div_euclid(TILE),
         );
         let corner = self.corner(own, cx, cy, (wx, wy));
-        if corner.n == 1 {
-            return self.texel(own, tx, ty, wx, wy);
-        }
-        self.colour(&corner, wx, wy, |k| {
-            self.texel(corner.grounds[k].0, tx, ty, wx, wy)
-        })
+        Some((own, (corner.n > 1).then_some(corner)))
+    }
+
+    /// For tests: the ground under a quarter, as the painter picks it.
+    #[doc(hidden)]
+    pub fn low_ground(&self, wx: i32, wy: i32) -> Option<usize> {
+        let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
+        let (own, corner) = self.corner_of(self.source(x, y, wx, wy), wx, wy)?;
+        Some(corner.map_or(own, |c| c.grounds[c.n - 1].0))
     }
 
     /// The grounds round the corner where cells (`cx`, `cy`) to (`cx + 1`, `cy + 1`) meet, for
@@ -918,13 +936,20 @@ impl<'a> Painter<'a> {
             Seen::Shore(gap) => {
                 let low = c.n - 1;
                 let col = texel(low);
-                if !self.kind(c.grounds[low].0).def.water {
+                let def = self.kind(c.grounds[low].0).def;
+                if !def.water {
                     return col;
                 }
                 // Coming and going.
                 let t = self.frame as f32 * 0.08 + wx as f32 * 0.3 + wy as f32 * 0.17;
                 let solid = FOAM.0 + FOAM.1 * t.sin();
-                if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
+                if def.walk {
+                    if gap >= solid
+                        || noise(wx + wy, WADE.0, (wx - wy).div_euclid(WADE.1), 21) < WADE.2
+                    {
+                        return col;
+                    }
+                } else if gap >= solid + FOAM.2 || (gap >= solid && (wx + wy) % 2 == 0) {
                     return col;
                 }
                 let foam = c

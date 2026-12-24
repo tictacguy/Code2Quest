@@ -328,3 +328,86 @@ fn the_ground_kept_by_the_game_follows_a_scene_that_changes_the_tiles() {
     assert!(kept == fresh, "the cache follows the new tiles");
     assert!(kept != before, "the picture changes");
 }
+
+/// Water a party walks through (`water` and `walk` both: a flooded square) has a lighter,
+/// broken foam, and that is all that changes: Reedholm's square flooded with such water
+/// is painted with the pool's tile walkable and again with it not, at noon, at dusk and at
+/// night, and the two pictures differ only in the quarters whose lowest ground is the pool.
+/// The lake, its shores and the canals stay as they were, pixel for pixel.
+#[test]
+fn foam_on_water_a_party_walks_through_changes_only_round_that_water() {
+    let ctx = Ctx::boot(None).expect("content loads");
+    let (art, content) = (&ctx.art, &ctx.content);
+    let mut g = demo::demo_game(&ctx);
+    let dry = Field::enter("reedholm", &g, content);
+    g.flags.insert("reedholm_square_flooded".into());
+    let mut f = Field::enter("reedholm", &g, content);
+    // The cells the flood covers, laid with the square's flooded cobbles.
+    let pool = content.tile_index["cobble_flooded"];
+    let cells: Vec<(i32, i32)> = (0..f.height)
+        .flat_map(|y| (0..f.width).map(move |x| (x, y)))
+        .filter(|&(x, y)| {
+            let i = (y * f.width + x) as usize;
+            f.tiles[i] != dry.tiles[i]
+        })
+        .collect();
+    assert!(cells.len() > 10, "{cells:?}");
+    for &(x, y) in &cells {
+        f.tiles[(y * f.width + x) as usize] = pool;
+    }
+    let with = |walk: bool| {
+        let mut c = content.clone();
+        c.tiles[pool].water = true;
+        c.tiles[pool].walk = walk;
+        c
+    };
+    let (wade, swim) = (with(true), with(false));
+    let paint = |p: &mapdraw::Painter| {
+        let mut canvas = Canvas::new(
+            (f.width * 16) as usize,
+            (f.height * 16) as usize,
+            code2quest::ui::INK,
+        );
+        p.paint_ground(&mut canvas, 0, 0);
+        canvas
+    };
+    for hour in [12, 18, 22] {
+        let look = art.look(f.biome.as_deref(), Sky::at(hour * 60));
+        for frame in [0u64, 33] {
+            let night = hour >= 18;
+            let mut pa = mapdraw::Painter::new_at(art, &wade, &f, frame, &look).at_night(night);
+            let mut pb = mapdraw::Painter::new_at(art, &swim, &f, frame, &look).at_night(night);
+            pa.prepare(0, 0, f.width - 1, f.height - 1);
+            pb.prepare(0, 0, f.width - 1, f.height - 1);
+            let (a, b) = (paint(&pa), paint(&pb));
+            let (mut inside, mut beside) = (0, 0);
+            for py in 0..f.height * 16 {
+                for px in 0..f.width * 16 {
+                    if a.get(px as usize, py as usize) == b.get(px as usize, py as usize) {
+                        continue;
+                    }
+                    assert_eq!(
+                        pa.low_ground(px, py),
+                        Some(pool),
+                        "{hour}:00 frame {frame}: {px},{py} (cell {},{}) changed on another ground",
+                        px / 16,
+                        py / 16
+                    );
+                    if cells.contains(&(px / 16, py / 16)) {
+                        inside += 1;
+                    } else {
+                        beside += 1;
+                    }
+                }
+            }
+            println!(
+                "{hour}:00 frame {frame}: {} changed, {inside} on the pool, {beside} beside",
+                inside + beside
+            );
+            assert!(
+                inside + beside > 0,
+                "{hour}:00 frame {frame}: the foam is the same"
+            );
+        }
+    }
+}
