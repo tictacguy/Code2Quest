@@ -9247,3 +9247,189 @@ glyph = "i"
 color = "stone-2"
 layer = "object"
 ground = "canal_quay"
+
+# The hall under the grotto (`tools/art/lair.py`), the room of the battle scene
+# bs_archive_warden. The far wall is two rows: lair_wall_top over lair_wall. The niches, the
+# wheel, the heap, the table and the bucket are three cells wide and stand on the middle one, with
+# `block` on the other two. The circle is one texture, five
+# cells by five, laid from column 5 and row 3.
+[[tile]]
+id = "lair_wall_top"
+sprite = "lair_wall_top"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+
+[[tile]]
+id = "lair_wall"
+sprite = "lair_wall"
+walk = false
+encounter = 0
+glyph = "="
+color = "stone-3"
+layer = "ground"
+tall = true
+
+# Its light has to be the green of `rune`: glow_color = "rune" goes here once the engine reads it.
+[[tile]]
+id = "lair_circle"
+sprite = "lair_circle"
+walk = true
+encounter = 0
+glyph = "*"
+color = "rune"
+layer = "ground"
+glow = 14
+
+[[tile]]
+id = "lair_circle_out"
+sprite = "lair_circle_out"
+walk = true
+encounter = 0
+glyph = "."
+color = "stone-2"
+layer = "ground"
+
+[[tile]]
+id = "lair_column"
+sprite = "lair_column"
+walk = false
+encounter = 0
+glyph = "O"
+color = "stone-4"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_column_broken"
+sprite = "lair_column_broken"
+walk = false
+encounter = 0
+glyph = "O"
+color = "stone-4"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_niche_a"
+sprite = "lair_niche_a"
+walk = false
+encounter = 0
+glyph = "["
+color = "violet"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_niche_b"
+sprite = "lair_niche_b"
+walk = false
+encounter = 0
+glyph = "["
+color = "violet"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_wheel"
+sprite = "lair_wheel"
+walk = false
+encounter = 0
+glyph = "O"
+color = "rune"
+layer = "object"
+tall = true
+ground = "lair_wall"
+shadow = false
+
+[[tile]]
+id = "lair_mound"
+sprite = "lair_mound"
+walk = false
+encounter = 0
+glyph = "%"
+color = "stone-4"
+layer = "object"
+ground = "lair_circle"
+wall_shadow = true
+
+[[tile]]
+id = "lair_table"
+sprite = "lair_table"
+walk = false
+encounter = 0
+glyph = "T"
+color = "stone-5"
+layer = "object"
+ground = "dfloor"
+wall_shadow = true
+
+[[tile]]
+id = "lair_books_a"
+sprite = "lair_books_a"
+walk = false
+encounter = 0
+glyph = "="
+color = "red"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_books_b"
+sprite = "lair_books_b"
+walk = false
+encounter = 0
+glyph = "="
+color = "sky"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_books_c"
+sprite = "lair_books_c"
+walk = false
+encounter = 0
+glyph = "="
+color = "gold"
+layer = "object"
+ground = "dfloor"
+
+[[tile]]
+id = "lair_candles"
+sprite = "lair_candles"
+walk = false
+encounter = 0
+glyph = "i"
+color = "flame"
+layer = "object"
+ground = "dfloor"
+shadow = false
+glow = 26
+
+[[tile]]
+id = "lair_bucket"
+sprite = "lair_bucket"
+walk = false
+encounter = 0
+glyph = "u"
+color = "oak"
+layer = "object"
+tall = true
+ground = "dfloor"
+
+[anim.lair_circle]
+frames = ["f0", "f1", "f2", "f3"]
+ticks = [24, 24, 24, 24]
+
+[anim.lair_candles]
+frames = ["f0", "f1", "f2"]
+ticks = [9, 7, 11]

@@ -18,8 +18,6 @@
 # - the scenes. "keeper" plays on stepping into the circle, on any of its 22 open cells: the whole
 #   of rows 3, 4, 6 and 7 between columns 5 and 9, and (5,5) and (9,5). "lair_table" is the sign
 #   of the table, on each of its three cells. Both take save_before = true once the engine reads it.
-#
-# Until its own pieces are drawn the hall is dressed with tiles the game already has.
 
 id = "grotto_lair"
 name = "The Grotto"
@@ -29,17 +27,17 @@ music = "cave"
 
 grid = '''
 ###############
-###############
-##BBBP=W=PBBB##
+##ttttttttttt##
+##_n_c_W_c_N_##
 ##...ooooo...##
-##...oxxxo...##
-##i..oSSSo..i##
-##...oxxxo...##
 ##...ooooo...##
-##b...TTT...b##
+##i..o_M_o..i##
+##...ooooo...##
+##...ooooo...##
+##a..._T_...e##
 ##...........##
-##.b......_u_##
-##P..i......b##
+##.b......_B_##
+##k..i......a##
 #######<#######
 ###############
 '''
@@ -48,29 +46,32 @@ grid = '''
 "#" = "dwall"
 "." = "dfloor"
 "<" = "stairs_up"
-"=" = "dwall_face"
-"B" = "bookshelf"
-"P" = "pillar"
-"S" = "rubble"
-"T" = "altar"
-"W" = "sealed_door"
+"B" = "lair_bucket"
+"M" = "lair_mound"
+"N" = "lair_niche_b"
+"T" = "lair_table"
+"W" = "lair_wheel"
 "_" = "block"
-"b" = "lectern"
-"i" = "keep_brazier"
-"o" = "rune_plate"
-"u" = "well"
-"x" = "dfloor_cracked"
+"a" = "lair_books_a"
+"b" = "lair_books_b"
+"c" = "lair_column"
+"e" = "lair_books_c"
+"i" = "lair_candles"
+"k" = "lair_column_broken"
+"n" = "lair_niche_a"
+"o" = "lair_circle"
+"t" = "lair_wall_top"
 
 # After the Keeper: the light in the circle is out, and the stones are gone, fallen into it.
 [[patch_sets]]
 id = "circle_out"
 when = ["flag:keeper_down"]
 at = [5, 3]
-legend = { "o" = "rune_plate_cold", "x" = "dfloor_cracked" }
+legend = { "o" = "lair_circle_out" }
 grid = '''
 ooooo
-oxxxo
-oxxxo
-oxxxo
+ooooo
+ooooo
+ooooo
 ooooo
 '''
