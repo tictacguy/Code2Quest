@@ -23,6 +23,7 @@ stone for the forge.
 Standard library only."""
 import math
 
+import walls
 from common import PNoise, bayer, grid, sprite_text
 from interior import COUNTER
 import topdown
@@ -592,6 +593,11 @@ def wall_frames(paint):
                 g[y][15] = 'm'; g[y][14] = 'u'; g[y][13] = 'U'
         out.append((part, g))
     return out
+
+
+def with_room(face, m):
+    """The face l c r and, after it, the frames of the same wall seen from above."""
+    return face + walls.room(m, face[1][1])
 
 
 def timber_in(x, y):
@@ -1202,7 +1208,7 @@ def sprites():
         (OUT, sprite_text('notice_board', 16, 16, one(notice_board()))),
         (OUT, sprite_text('lute_stand', 16, 24, one(lute_stand()))),
         (OUT, sprite_text('wall_timber_in', 16, 16, wall_frames(timber_in))),
-        (OUT, sprite_text('wall_ashlar', 16, 16, wall_frames(ashlar_wall))),
+        (OUT, sprite_text('wall_ashlar', 16, 16, with_room(wall_frames(ashlar_wall), walls.ASHLAR))),
         (OUT, sprite_text('wall_rough', 16, 16, wall_frames(rough_wall))),
         (OUT, sprite_text('window_timber_in', 16, 16, one(window_timber_in()))),
         (OUT, sprite_text('window_ashlar', 16, 16, one(window_ashlar()))),

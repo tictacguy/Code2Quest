@@ -3,6 +3,7 @@ import math
 import random
 
 import walkers
+import walls
 from common import bayer, grid, sprite_text, stamp, sway
 
 
@@ -179,6 +180,12 @@ def wall():
                     g[y][12] = 'x' if y % 2 else 'w'
         out.append((part, g))
     return out
+
+
+def wall_wood():
+    """The whitewashed wall and, for a room, its timber top seen from above."""
+    face = wall()
+    return face + walls.room(walls.WOOD, face[1][1])
 
 
 def window():
@@ -1020,7 +1027,7 @@ def sprites():
     return [
         (STRUCTURES, sprite_text('roof_red', 16, 16, roof('clay'), 'Clay roof: frames tl t tr / l c r / bl b br. Ridge on top, eave at the bottom.')),
         (STRUCTURES, sprite_text('roof_blue', 16, 16, roof('slate'), 'Slate roof, fish scales: frames tl t tr / l c r / bl b br.')),
-        (STRUCTURES, sprite_text('wall_wood', 16, 16, wall(), 'Whitewashed wall under the eave on a stone footing: frames l c r.')),
+        (STRUCTURES, sprite_text('wall_wood', 16, 16, wall_wood(), 'Whitewashed wall under the eave on a stone footing: the face l c r, then the frames of a room (tools/art/walls.py).')),
         (STRUCTURES, sprite_text('window', 16, 16, window())),
         (STRUCTURES, sprite_text('door', 16, 24, door(), 'Door: 12x20 with its frame, a little taller than a person; it rises into the wall row above.')),
         (STRUCTURES, sprite_text('chimney', 16, 24, chimney())),
