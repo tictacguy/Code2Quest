@@ -1890,7 +1890,7 @@ mod tests {
             .filter(|d| d.boss)
             .map(|d| (d.id.clone(), d.sprite.clone()))
             .collect();
-        assert_eq!(bosses.len(), 3, "{bosses:?}");
+        assert_eq!(bosses.len(), 5, "{bosses:?}");
         for (id, sprite) in bosses {
             let arena = format!("bs_{sprite}");
             assert!(app.ctx.art.sprite(&arena).is_some(), "{id}: no {arena}");
