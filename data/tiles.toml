@@ -884,6 +884,16 @@ autotile = "overlay"
 glow = 28
 
 [[tile]]
+id = "hearth_cold"
+sprite = "hearth_cold"
+walk = false
+encounter = 0.0
+glyph = "&"
+color = "stone-3"
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
 id = "fountain"
 sprite = "fountain"
 walk = false
@@ -9280,3 +9290,134 @@ glyph = "i"
 color = "stone-2"
 layer = "object"
 ground = "canal_quay"
+
+# The homes of Thornwick, from tools/art/homes.py.
+
+[[tile]]
+id = "cradle_wood"
+sprite = "cradle_wood"
+walk = false
+encounter = 0.0
+glyph = "u"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "table_great_n"
+sprite = "table_great_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_m"
+sprite = "table_great_m"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_great_s"
+sprite = "table_great_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "bed_double_nw"
+sprite = "bed_double_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_ne"
+sprite = "bed_double_ne"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_worn_nw"
+sprite = "bed_double_worn_nw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "bed_double_sw"
+sprite = "bed_double_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_se"
+sprite = "bed_double_se"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "bed_double_worn_sw"
+sprite = "bed_double_worn_sw"
+walk = false
+encounter = 0.0
+glyph = "b"
+color = "cream"
+layer = "object"
+
+[[tile]]
+id = "wall_saw"
+sprite = "wall_saw"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "stone-4"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "blackboard"
+sprite = "blackboard"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "pine"
+tall = true
+layer = "structure"
+autotile = "overlay"
+
+[[tile]]
+id = "wall_portrait"
+sprite = "wall_portrait"
+walk = false
+encounter = 0.0
+glyph = "#"
+color = "plaster-2"
+tall = true
+layer = "structure"
+autotile = "overlay"
