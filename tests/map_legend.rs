@@ -4,8 +4,9 @@
 //! each one column wide. Greek letters that pass for Latin ones (ο α ε ι κ ν ρ τ υ χ), symbols
 //! that pass for a letter or another key (µ, × and ¦), the other box-drawing characters (rounded,
 //! dashed, heavy or mixed lines), accented letters and Cyrillic are refused, so a grid cannot
-//! hold a key that reads as another one. The same goes for every character of the grids themselves, the map's and its
-//! patch sets', so a stray look-alike typed straight into a grid is caught too.
+//! hold a key that reads as another one. The same goes for every character of the grids
+//! themselves, the map's and its patch sets', so a stray look-alike typed straight into a grid is
+//! caught too.
 
 use std::path::Path;
 
