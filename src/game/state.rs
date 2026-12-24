@@ -361,6 +361,7 @@ impl GameState {
     fn eval(&self, cond: &Cond, content: &Content) -> bool {
         match cond {
             Cond::Not(c) => !self.eval(c, content),
+            Cond::Any(need, list) => list.iter().filter(|c| self.eval(c, content)).count() >= *need,
             Cond::Flag(f) => self.flags.contains(f),
             Cond::Quest(q, p) => self.quest_phase(q) == *p,
             Cond::Objective(q, o) => self.objective_done(q, o, content),

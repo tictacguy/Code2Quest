@@ -355,6 +355,45 @@ fn a_frame_fills_the_screen_with_the_face_and_words_on_a_band_along_its_bottom()
 }
 
 #[test]
+fn a_long_line_over_a_frame_fills_the_band() {
+    // The band runs the width of the screen: a step takes as many words as three lines of
+    // it hold, more than three lines of a fixed 36, every word whole and in order.
+    const LONG: &str = "The river was higher than anyone could remember, and the miller \
+        swore that the old stones under the bridge had begun to hum at night, low and \
+        steady, like someone counting in a language nobody in the valley had ever learned.";
+    let scene = format!(
+        "\n[[scene]]\nid = \"zz_long\"\nstart = \"a\"\n\n[scene.nodes.a]\nframe = \"t_one\"\nsay = [[\"{LONG}\"]]\n"
+    );
+    let words: Vec<&str> = LONG.split_whitespace().collect();
+    for (w, h) in [(1920, 1080), (1366, 768)] {
+        let mut app = app_with(|p, t| {
+            if p == "data/scenes/zz_story.toml" {
+                t + &scene
+            } else {
+                t
+            }
+        });
+        let talk = code2quest::app::talk::Talk::scene(&mut app, "zz_long");
+        app.stack.push(Mode::Talk(Box::new(talk)));
+        let _ = layers(&mut app, w, h);
+        for _ in 0..300 {
+            app.tick();
+        }
+        let _ = layers(&mut app, w, h);
+        let step = match top(&app) {
+            Mode::Talk(t) => t.page(),
+            _ => panic!("{w}: the scene is not on screen"),
+        };
+        let got: Vec<&str> = step.split_whitespace().collect();
+        assert!(
+            step.chars().count() > 3 * 37,
+            "{w}: the step stops short of the band's edge: {step:?}"
+        );
+        assert_eq!(got, words[..got.len()], "{w}: whole words, in order");
+    }
+}
+
+#[test]
 fn a_caption_sits_in_the_middle_and_narration_has_no_face() {
     let mut app = story_app();
     to_hal_over_t_two(&mut app);
