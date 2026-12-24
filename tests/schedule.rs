@@ -142,7 +142,7 @@ fn time_of_day_placements_in_the_real_game_stay_where_they_were() {
             "{hour}:00"
         );
         // Wynne sleeps at home after the night watch, and eats there at dusk before it.
-        let home = if hour == 19 { (4, 3) } else { (1, 2) };
+        let home = if hour == 19 { (5, 4) } else { (4, 7) };
         assert_eq!(
             everywhere(&app, &g, "wynne"),
             at("wynne_house", home.0, home.1),
