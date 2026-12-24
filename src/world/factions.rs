@@ -568,6 +568,8 @@ mod tests {
     #[test]
     fn a_bounty_ends_its_event_and_can_be_taken_again() {
         let mut content = real();
+        // A bounty counts only while whoever gives it is about.
+        content.npcs.get_mut("rook").unwrap().parked = false;
         for e in &mut content.world_events {
             e.chance = if e.id == "mudscrap_raid" { 1.0 } else { 0.0 };
         }
