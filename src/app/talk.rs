@@ -1288,31 +1288,33 @@ impl Talk {
         }
     }
 
-    /// Paint the frame on screen as the stage of this scene, the bottom `rows` rows of
-    /// `area` darkened by `dark`, for a window drawn over them (the hero's making), lifted
-    /// if need be so that what stands down to row `stand` of the stage shows above them.
-    /// None if the scene shows no frame now.
+    /// Paint the frame on screen as the stage of this scene, with the band of the scene's
+    /// words, darkened by `dark`, for a window drawn over it (the hero's making). The stage is
+    /// lifted if need be so that what stands down to its row `stand` shows above the band,
+    /// which never moves. None if the scene shows no frame now.
     pub fn paint_stage(
         &self,
         app: &App,
         buf: &mut Buffer,
         area: Rect,
-        rows: u16,
         stand: Option<i32>,
         dark: f32,
     ) -> Option<Backdrop> {
         let id = self.stage.frame.as_ref()?;
         let frame = app.ctx.art.story.as_ref()?.frame(id)?;
-        let row = area.height.saturating_sub(rows);
         // A band over figures standing down to row `stand` of the stage lifts it, the sky cut
         // at the top, so they stay clear of the band with a row of air.
         let (zoom, size) = app.surface.cover(area, story::STAGE_H as u32);
-        let fit = Fit::new(app, area, zoom, size);
-        let air = (fit.cell.1 + fit.zoom - 1) / fit.zoom;
-        let lift = stand.map_or(0, |y| (y + air - fit.stage_y(row)).max(0));
-        let (zoom, c, fit) = self.stage_canvas(app, area, frame, lift, |f| f.stage_y(row), dark);
+        let still = Fit::new(app, area, zoom, size);
+        let air = (still.cell.1 + still.zoom - 1) / still.zoom;
+        let lift = stand.map_or(0, |y| (y + air - BOX_Y).max(0));
+        let (zoom, c, fit) = self.stage_canvas(app, area, frame, lift, |_| BOX_Y + lift, dark);
         app.surface.paint_at(buf, area, zoom, &c);
-        let band = Rect::new(area.x, area.y + row, area.width, area.height - row);
+        // The whole rows from the band's top to the bottom of the screen.
+        let top = still
+            .cells(0, BOX_Y, story::STAGE_W, story::STAGE_H - BOX_Y)
+            .y;
+        let band = Rect::new(area.x, top, area.width, area.bottom() - top);
         Some(Backdrop {
             canvas: c,
             fit,
@@ -1455,7 +1457,7 @@ pub struct Backdrop {
 }
 
 impl Backdrop {
-    /// The darkened cells along the bottom of the screen.
+    /// The whole rows of cells of the band along the bottom of the screen.
     pub fn band(&self) -> Rect {
         self.band
     }
@@ -1566,11 +1568,6 @@ impl Fit {
             (c1 - c0) as u16,
             (r1 - r0) as u16,
         )
-    }
-
-    /// The row of the stage at the top of screen row `row` of the area.
-    fn stage_y(&self, row: u16) -> i32 {
-        (i32::from(row) * self.cell.1 - self.oy).div_euclid(self.zoom) - self.sy
     }
 
     /// What the painted canvas shows under the cells of `rect`, at the font's resolution
