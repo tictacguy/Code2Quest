@@ -11,14 +11,7 @@ id = "boingoar"
 name = "Boingoar"
 species = "Bestia"
 habitat = "I campi di Thornwick"
-description = "Un cinghiale tondo che attacca rimbalzando."
-
-[[enemy]]
-id = "baambino"
-name = "Baambino"
-species = "Bestia"
-habitat = "I campi di Thornwick"
-description = "Un agnellino con una clava più grande di lui."
+description = "Un cinghiale coperto di rovi. Attacca rimbalzando, con le spine in avanti."
 
 [[enemy]]
 id = "nessalt"

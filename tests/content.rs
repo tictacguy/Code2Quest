@@ -1416,7 +1416,7 @@ fn a_new_hero_of_any_class_beats_each_creature_of_the_fields() {
         *m.entry(i.clone()).or_insert(0) += 1;
         m
     });
-    for foe in ["squawklepto", "boingoar", "baambino"] {
+    for foe in ["squawklepto", "boingoar", "strawjack"] {
         for class in &c.classes {
             let rate = win_rate(
                 &c,
@@ -1452,8 +1452,16 @@ fn thornwicks_fields_have_their_own_creatures_and_the_shore_a_rare_bird() {
     };
     assert_eq!(
         foes("fields"),
-        BTreeSet::from(["squawklepto", "boingoar", "baambino"])
+        BTreeSet::from(["squawklepto", "boingoar", "strawjack"])
     );
+    // Strawjack goes home at dusk; the other two are out at any hour, one group each.
+    let at_night: Vec<&str> = table("fields")
+        .groups
+        .iter()
+        .filter(|g| g.enemies.iter().all(|e| c.enemy(e).out(true)))
+        .flat_map(|g| g.enemies.iter().map(String::as_str))
+        .collect();
+    assert_eq!(at_night, ["boingoar", "squawklepto"]);
     assert_eq!(foes("shore"), BTreeSet::from(["squawklepto"]));
     assert!(table("shore").steps >= 4 * table("fields").steps, "rare");
 }

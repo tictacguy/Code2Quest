@@ -658,16 +658,6 @@ description = "A bounce that ends on somebody."
 verb = "{user} bounces at {target}!"
 
 [[skill]]
-id = "big_club"
-name = "Big Club"
-kind = "physical"
-target = "enemy"
-power = 1.4
-accuracy = 0.75
-description = "A club too big to aim."
-verb = "{user} swings its enormous club at {target}!"
-
-[[skill]]
 id = "salt_throw"
 name = "Salt Throw"
 kind = "inflict"

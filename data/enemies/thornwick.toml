@@ -1,8 +1,8 @@
-# The first creatures of the mainland, met by a hero who fights alone: three in Thornwick's
+# The first creatures of the mainland, met by a hero who fights alone: two in Thornwick's
 # fields, two in the grotto under the shore, and the two bosses of the chapter. Their names are
-# the same in every language. Gullrak is drawn as the blue bird; the others' own sprites are
-# still to come: until then each borrows another creature's, with other colours where it is a
-# common one.
+# the same in every language. Gullrak is drawn as the blue bird and Boingoar as the hog; the
+# others' own sprites are still to come: until then each borrows another creature's, with other
+# colours where it is a common one.
 
 # --- Thornwick's fields and the shore -------------------------------------------------------------
 
@@ -33,7 +33,6 @@ description = "A blue bird with a taste for coins. It steals them, if you have a
 id = "boingoar"
 name = "Boingoar"
 sprite = "bramblehog"
-recolor = [["g", "u"], ["G", "U"], ["h", "n"]]
 level = 1
 hp = 16
 attack = 10
@@ -50,30 +49,7 @@ actions = [{ skill = "attack", weight = 3 }, { skill = "boing", weight = 1 }]
 drops = [{ item = "herb", chance = 0.15 }]
 species = "Beast"
 habitat = "Thornwick's fields"
-description = "A boar as round as a ball. It attacks by bouncing."
-
-[[enemy]]
-id = "baambino"
-name = "Baambino"
-sprite = "strawjack"
-recolor = [["g", "3"], ["G", "5"], ["h", "W"], ["n", "4"]]
-level = 2
-hp = 18
-attack = 11
-defense = 4
-magic = 0
-spirit = 3
-speed = 4
-luck = 4
-xp = 7
-gold = 7
-weak = ["fire"]
-behavior = "aggressive"
-actions = [{ skill = "attack", weight = 3 }, { skill = "big_club", weight = 1 }]
-drops = [{ item = "herb", chance = 0.15 }]
-species = "Beast"
-habitat = "Thornwick's fields"
-description = "A little lamb with a club bigger than itself."
+description = "A boar wrapped in brambles. It attacks by bouncing, thorns first."
 
 # --- The grotto -----------------------------------------------------------------------------------
 

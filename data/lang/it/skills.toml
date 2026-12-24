@@ -366,12 +366,6 @@ description = "Un rimbalzo che finisce addosso a qualcuno."
 verb = "{user} rimbalza contro {target}!"
 
 [[skill]]
-id = "big_club"
-name = "Clava enorme"
-description = "Una clava troppo grande per prendere la mira."
-verb = "{user} cala la sua clava enorme su {target}!"
-
-[[skill]]
 id = "salt_throw"
 name = "Lancio di sale"
 description = "Una manciata di sé, negli occhi."
