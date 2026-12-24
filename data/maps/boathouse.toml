@@ -1,6 +1,8 @@
-# Grandpa's boathouse: his boat under a tarp, which nobody is allowed to touch, in the middle
-# of the room in line with the door. His nets hang by the west wall; his tools, a barrel and a
-# crate stand by the east one.
+# Grandpa's boathouse, shaped like its front outside: a wide shed under the roof and, down to the
+# doors, a short nave of beaten earth where the slipway comes in from the shore. His old boat
+# lies under a tarp at the head of the slip, and nobody is allowed to touch it. Nets and the
+# fish basket keep to the west wall; Father's bench, his tools and the grindstone fill the
+# boarded end on the east.
 
 id = "boathouse"
 name = "The Boathouse"
@@ -11,24 +13,49 @@ music = "saltmere"
 exit = { at = [0, 0], to = "saltmere", pos = [48, 50] }
 
 grid = '''
-############
-##o#####o###
-#N.......T.#
-#...lUr....#
-#..........#
-#####_######
+##############
+A1o1Qq11o1111B
+F:=====::T:WXG
+F:==lUr::::s:G
+FN===~=::::::G
+Ff===~=:::::gG
+CEa==~==bEEEEH
+VVF==~==GVVVVV
+VVFd=~=wGVVVVV
+VVCEE~EEHVVVVV
 '''
 
 [legend]
-"#" = "wall_wood"
-"." = "floor_wood"
-"U" = "boat_tarp_c"
-"l" = "boat_tarp_l"
-"r" = "boat_tarp_r"
-"_" = "rug"
-"o" = "window"
-"N" = "net_rack"
+"#" = "shed_wall_top"
+"A" = "shed_wall"
+"1" = "shed_wall"
+"B" = "shed_wall"
+"o" = "shed_porthole"
+"Q" = "shed_oars_l"
+"q" = "shed_oars_r"
+"F" = "shed_side_l"
+"G" = "shed_side_r"
+"C" = "shed_corner_l"
+"H" = "shed_corner_r"
+"E" = "shed_bottom"
+"a" = "shed_side_l"
+"b" = "shed_side_r"
+"V" = "shed_void"
+":" = "floor_wood"
+"=" = "floor_earth"
+"~" = "slipway"
 "T" = "shelf_tools"
+"W" = "workbench_l"
+"X" = "workbench_r"
+"s" = "stool_low"
+"g" = "grindstone"
+"N" = "net_rack"
+"f" = "fish_basket"
+"w" = "woodpile"
+"l" = "boat_tarp_l"
+"U" = "boat_tarp_c"
+"r" = "boat_tarp_r"
+"d" = "driftwood"
 
 [[signs]]
 at = [5, 3]

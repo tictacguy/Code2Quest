@@ -154,7 +154,7 @@ pos = [4, 5]
 [[warps]]
 at = [47, 49]
 to = "boathouse"
-pos = [5, 4]
+pos = [5, 8]
 
 [[npcs]]
 npc = "father"
