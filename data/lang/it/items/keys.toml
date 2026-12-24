@@ -22,7 +22,7 @@ description = "La clessidra con cui Nell misurava le traversate del traghetto. S
 [[item]]
 id = "gloomcap_cap"
 name = "Cappello di Cupofungo"
-description = "Un cappello di fungo viola e floscio. Sa di cantina. Fenn, alla Fonte, dice che estrae il veleno."
+description = "Un cappello di fungo viola e floscio. Sa di cantina. Si dice che estragga il veleno."
 
 [[item]]
 id = "copper_feather"
@@ -37,7 +37,7 @@ description = "La pelle di un lupo spinoso, dura come corteccia. I conciatori de
 [[item]]
 id = "rusted_cog"
 name = "Ingranaggio arrugginito"
-description = "Un ingranaggio preso dalle viscere di una sentinella arrugginita. Brannock paga per il ferro vecchio."
+description = "Un ingranaggio preso dalle viscere di una sentinella arrugginita. C'è sempre chi paga per il ferro vecchio."
 
 [[item]]
 id = "ink_quill"

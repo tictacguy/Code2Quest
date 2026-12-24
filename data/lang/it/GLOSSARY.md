@@ -79,6 +79,7 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Pell's Provisions & Brannock's Forge | Provviste di Pell e Forgia di Brannock |
 | Pell's Provisions | Provviste di Pell |
 | Brannock's Forge | Forgia di Brannock |
+| Grunk's Forge | Fucina di Grunk |
 | Quill's Travelling Wares | Merci ambulanti di Quill |
 | The Hollow Wood | Il Bosco Cavo |
 | Goblin Warren | Cunicoli dei Goblin |
