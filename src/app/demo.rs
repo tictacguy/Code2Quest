@@ -37,11 +37,12 @@ pub fn demo_game(ctx: &Ctx) -> GameState {
         g.add_item(&item.id, 3);
     }
     g.gold = 340;
-    if let Some(q) = c
-        .quests
-        .keys()
+    // One the journal and the panel show.
+    let mut shown = c.quests.keys().filter(|q| !c.quest_parked(q));
+    if let Some(q) = shown
+        .clone()
         .find(|q| *q == "fallen_crate")
-        .or(c.quests.keys().next())
+        .or_else(|| shown.next())
     {
         g.start_quest(q, c);
     }

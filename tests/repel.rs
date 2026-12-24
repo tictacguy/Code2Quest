@@ -61,7 +61,15 @@ fn assets(items: &str) -> Assets {
             } else if p == "data/scenes/warren.toml" {
                 format!("{t}\n{FIRST_BATTLE}")
             } else if p == "data/start.toml" {
-                format!("{t}\nfirst_battle = \"test_first_battle\"\n")
+                // In place of the start's own first battle.
+                let kept: Vec<&str> = t
+                    .lines()
+                    .filter(|l| !l.starts_with("first_battle ="))
+                    .collect();
+                format!(
+                    "{}\nfirst_battle = \"test_first_battle\"\n",
+                    kept.join("\n")
+                )
             } else {
                 t.to_string()
             };

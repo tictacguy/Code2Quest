@@ -262,7 +262,7 @@ fn the_check_refuses_what_makes_no_sense() {
 #[test]
 fn nobody_walks_in_an_items_scene() {
     // A scene with people walking plays from one trigger on a map, and from nothing else.
-    let walks = LISTEN.replace("\"set:test_heard\"", "\"appear:pell:3:1\"");
+    let walks = LISTEN.replace("\"set:test_heard\"", "\"appear:grunk:3:1\"");
     assert_ne!(walks, LISTEN);
     let yard = YARD.replace(
         "[legend]",

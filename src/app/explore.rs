@@ -342,11 +342,12 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
             s.g.flags.insert(trigger_flag(&map, &t.id));
         }
         s.queued = None;
-        let talk = match before {
-            Some(was) => Talk::scene_from(app, &t.scene, was),
-            None => Talk::scene(app, &t.scene),
-        };
-        app.queue.push(Mode::Talk(Box::new(talk)));
+        app.open_talk(|app| {
+            Some(match before {
+                Some(was) => Talk::scene_from(app, &t.scene, was),
+                None => Talk::scene(app, &t.scene),
+            })
+        });
         return;
     }
     let s = app.session.as_mut().unwrap();
@@ -370,11 +371,12 @@ fn read_sign(app: &mut App, sign: &crate::content::Sign) {
     let before = sign.save_before.then(|| s.g.clone());
     match scene {
         Some(id) => {
-            let talk = match before {
-                Some(was) => Talk::scene_from(app, &id, was),
-                None => Talk::scene(app, &id),
-            };
-            app.queue.push(Mode::Talk(Box::new(talk)));
+            app.open_talk(|app| {
+                Some(match before {
+                    Some(was) => Talk::scene_from(app, &id, was),
+                    None => Talk::scene(app, &id),
+                })
+            });
         }
         None => app.show_lines(sign.text.clone()),
     }
@@ -437,9 +439,7 @@ fn interact(app: &mut App) {
         s.field.npcs[i].facing = facing;
         s.field.npcs[i].cooldown = 90;
         let id = s.field.npcs[i].npc.clone();
-        if let Some(t) = Talk::npc(app, &id) {
-            app.queue.push(Mode::Talk(Box::new(t)));
-        }
+        app.open_talk(|app| Talk::npc(app, &id));
         return;
     }
 

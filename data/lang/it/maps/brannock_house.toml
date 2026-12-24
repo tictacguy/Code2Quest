@@ -1,4 +1,16 @@
 # Italiano, sopra data/maps/brannock_house.toml. Solo id e testi: il resto viene dal file inglese.
 id = "brannock_house"
-name = "Casa di Brannock"
+name = "Casa di Choppina"
 region = "Valle di Thornwick"
+
+[[signs]]
+text = ["Una sega con due manici. Bisogna essere in due per usarla."]
+
+[[signs]]
+text = ["Un letto a due piazze. È sfondato solo da una parte."]
+
+[[signs]]
+text = ["Un letto a due piazze. È sfondato solo da una parte."]
+
+[[signs]]
+text = ["Un letto a due piazze. È sfondato solo da una parte."]

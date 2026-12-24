@@ -1,7 +1,9 @@
-# Elder Hal's house, full of maps and books.
+# Scribbolo's archive, with the tower: bookshelves along the back wall, the history of Thornwick
+# on the westmost, the register of the inhabitants on a lectern in the south east corner, a
+# table on a rug and a bed by the hearth.
 
 id = "hal_house"
-name = "Elder Hal's House"
+name = "Scribbolo's Archive"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -11,11 +13,11 @@ exit = { at = [0, 0], to = "thornwick", pos = [11, 15] }
 grid = '''
 ###########
 #RRRo#RR&C#
-#d.......H#
+#........H#
 #....1A3.b#
 #....jVk..#
 #....789..#
-#P...._..P#
+#P...._..L#
 ######_####
 '''
 
@@ -39,17 +41,25 @@ grid = '''
 "A" = "table_long_n_rug"
 "V" = "table_long_s_rug"
 "k" = "chair_side_l_rug"
-"d" = "dresser"
+"L" = "lectern"
 
-[[npcs]]
-npc = "hal"
-at = [5, 3]
-facing = "down"
-
+# The page behind the books waits for the end of chapter 1.
 [[chests]]
 id = "hal_bookshelf"
 at = [2, 1]
 item = "tidewright_page_5"
 hidden = true
-# The Tidewright's pages wait until Thornwick's trouble is over.
 when = ["flag:thornwick_done"]
+
+[[signs]]
+at = [1, 1]
+text = ["History of Thornwick, volume one. From the second volume on, the pages are nearly all blank."]
+
+[[signs]]
+at = [9, 6]
+text = ["There are more empty lines than names."]
+
+[[npcs]]
+npc = "scribbolo"
+at = [5, 3]
+facing = "down"

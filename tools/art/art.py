@@ -9,7 +9,7 @@
 
 Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
-emotes, hiding, keep, foes. Standard library only.
+emotes, hiding, homes, keep, grotto, lair, foes, ebb. Standard library only.
 """
 import os
 import sys
@@ -21,16 +21,20 @@ import bushes
 import buildings
 import canals
 import coast
+import ebb
 import bosses
 import common
 import emotes
 import feet
 import foes
+import grotto
 import hiding
+import homes
 import houses
 import interior
 import items
 import keep
+import lair
 import levels
 import monsters
 import nomads
@@ -40,6 +44,7 @@ import rare
 import reedholm
 import rooms
 import saltmere
+import shed
 import scarps
 import vale
 import scenes
@@ -52,9 +57,10 @@ import wilds
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
           'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
-          'saltmere': saltmere, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
+          'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
-          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals}
+          'beasts': beasts, 'foes': foes, 'nomads': nomads, 'reedholm': reedholm, 'keep': keep, 'bushes': bushes, 'canals': canals,
+          'homes': homes, 'grotto': grotto, 'lair': lair, 'ebb': ebb}
 
 
 def generated(groups):

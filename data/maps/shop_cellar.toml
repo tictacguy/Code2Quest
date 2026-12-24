@@ -1,9 +1,9 @@
-# The cellar under Pell's provisions: the stairs up in the north east corner, under the shop's,
-# their foot the warp; barrels, crates and jars kept cool, and against the far wall a chest with a
-# barley tonic Pell put by and forgot.
+# The cellar under the shop: the stairs up in the north east corner, under the shop's, their foot
+# the warp; barrels, crates and jars kept cool, and against the far wall a chest with a barley
+# tonic put by and forgotten.
 
 id = "shop_cellar"
-name = "Pell's Cellar"
+name = "Too Much for Everything, cellar"
 kind = "interior"
 region = "Thornwick Vale"
 place = "thornwick"
@@ -13,13 +13,14 @@ grid = '''
 WWWWWWWWWW
 W[[0x,ABCW
 W,,,,,DEFW
-W,,,,,,,,W
+W,,,,,Q,,W
 W,,,,,,,,W
 W0x0,,,x0W
 WWWWWWWWWW
 '''
 
 [legend]
+"Q" = "rug"
 "A" = "stair_up_w_n"
 "B" = "stair_up_m_n"
 "C" = "stair_up_e_n"

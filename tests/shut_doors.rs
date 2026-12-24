@@ -37,10 +37,7 @@ const SHUT: &[(&str, (i32, i32), &str)] = &[
     ("reedholm", (38, 40), "forge"),
     ("reedholm", (52, 40), "boathouse"),
     ("reedholm", (11, 41), "home_porch"),
-    ("thornwick", (80, 11), "home_porch"),
     ("thornwick", (83, 30), "forge"),
-    ("thornwick", (54, 46), "home_long"),
-    ("thornwick", (62, 46), "home_porch"),
 ];
 
 /// The real content, with `extra` appended to the files it names.
@@ -108,7 +105,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
     for (m, _, _) in SHUT {
         *per_map.entry(m).or_default() += 1;
     }
-    assert_eq!(per_map["thornwick"], 4);
+    assert_eq!(per_map["thornwick"], 1);
     assert_eq!(per_map["reedholm"], 15);
     for m in [
         "nomad_forest",
@@ -148,7 +145,7 @@ fn the_doors_with_no_way_in_are_shut_and_look_the_same() {
         }
     }
     assert_eq!(
-        open, 15,
+        open, 18,
         "doors with a warp or a trigger on them, laid open"
     );
     // A door with a trigger on it plays its scene when stepped on: it stays open too, like
