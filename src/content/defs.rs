@@ -1480,6 +1480,9 @@ pub struct CompanionDef {
     pub dislikes: Vec<String>,
     #[serde(default)]
     pub quest: Option<String>,
+    /// Nobody makes a memory, a rumour or a remark of their joining.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1531,6 +1534,10 @@ pub struct QuestDef {
     /// Can be taken again once finished, failed or expired (bounties).
     #[serde(default)]
     pub repeatable: bool,
+    /// Only the journal knows of it: how it ends leaves no memory, rumour, remark or notice
+    /// of gratitude, and the model never hears of it.
+    #[serde(default)]
+    pub untold: bool,
 }
 
 impl QuestDef {

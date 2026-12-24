@@ -85,9 +85,10 @@ fn active_quest(g: &GameState, content: &Content) -> Option<String> {
     g.quests
         .iter()
         .filter(|(_, q)| q.phase == Some(crate::content::script::QuestPhase::Active))
-        .max_by_key(|(_, q)| q.started)
-        .and_then(|(id, _)| content.quests.get(id))
-        .map(|q| q.title.clone())
+        .filter_map(|(id, q)| Some((q.started, content.quests.get(id)?)))
+        .filter(|(_, d)| !d.untold)
+        .max_by_key(|(started, _)| *started)
+        .map(|(_, d)| d.title.clone())
 }
 
 /// Task A: one more line of small talk after what the NPC just said.

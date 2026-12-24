@@ -1087,6 +1087,7 @@ impl App {
                 crate::events::EventKind::QuestCompleted(q) => content.quests.get(q),
                 _ => None,
             })
+            .filter(|q| !q.untold)
             .map(|q| q.giver.clone())
             .filter(|g| content.npcs.contains_key(g))
             .collect();
