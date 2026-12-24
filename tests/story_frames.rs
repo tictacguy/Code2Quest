@@ -171,10 +171,7 @@ fn check_reports_unknown_frames_lone_captions_and_portraits() {
         "speaker = \"hal\"\nsay = [[\"Look",
         "speaker = \"hal\"\nportrait = \"granny\"\nsay = [[\"Look",
     ));
-    assert!(
-        e.iter().any(|m| m.contains("expected a boolean")),
-        "{e:?}"
-    );
+    assert!(e.iter().any(|m| m.contains("expected a boolean")), "{e:?}");
     for yes_or_no in ["true", "false"] {
         let e = errors(move |p: &str, t: String| {
             if p == "data/scenes/zz_story.toml" {

@@ -1019,6 +1019,13 @@ impl App {
                 room = view::layout(area, self.ctx.settings.panel).0;
             }
         }
+        // A scene's fade darkens the whole screen, the panel beside the map too.
+        if let Some(Mode::Talk(t)) = self.stack.last()
+            && let Some(d) = t.darkness(self)
+        {
+            self.surface.dim(area, d);
+            crate::ui::dim_cells(buf, area, d);
+        }
         // A note at the top of the scene, clear of the panel beside it.
         if let Some((text, _)) = self.toast.as_ref().filter(|_| !self.in_frame()) {
             let w = (text.chars().count() as u16 + 4).min(room.width);

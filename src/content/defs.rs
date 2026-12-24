@@ -1391,6 +1391,14 @@ pub struct Node {
     /// as a child, say, before they have the face they grow up with.
     #[serde(default = "yes")]
     pub portrait: bool,
+    /// A frame with no words, held this long once it is all there; Enter does not cut it
+    /// short.
+    #[serde(default)]
+    pub hold_ms: Option<u32>,
+    /// Once its words are read the box closes, the screen goes dark, its actions happen in
+    /// the dark, and the picture comes back before the next node.
+    #[serde(default)]
+    pub fade: bool,
 }
 
 fn yes() -> bool {

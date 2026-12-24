@@ -48,6 +48,23 @@ enum Beat {
     Go(String),
     /// Wait a little for the model; show its answer, or the written fallback instead.
     Ai(AiBeat),
+    /// Hold the frame, with no words, this many frames once it is all there (`hold_ms`).
+    Hold(u64),
+    /// The box closes and the screen goes dark (`fade`); the actions after run in the dark.
+    Dark,
+    /// The picture comes back out of black.
+    Light,
+}
+
+/// What the talk waits on before it goes on; the keys do nothing meanwhile.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Pause {
+    /// The frame alone for this many frames, counted from when it is all there.
+    Hold { frames: u64, from: Option<u64> },
+    /// Going dark since this frame, then dark.
+    Dark(u64),
+    /// Coming out of black since this frame.
+    Light(u64),
 }
 
 #[derive(Clone, Debug)]
@@ -194,6 +211,7 @@ pub struct Talk {
     walking: bool,
     /// A new game's prelude, while it plays: the scene waits under it.
     opening: Option<Opening>,
+    pause: Option<Pause>,
 }
 
 impl Talk {
@@ -214,6 +232,7 @@ impl Talk {
             before: None,
             walking: false,
             opening: None,
+            pause: None,
         }
     }
 
@@ -499,10 +518,12 @@ impl Talk {
         let Some(node) = self.playable(app, id).cloned() else {
             return;
         };
-        let speaker = self.speaker(app, node.speaker.as_deref()).map(|sp| Speaker {
-            sprite: sp.sprite.filter(|_| node.portrait),
-            ..sp
-        });
+        let speaker = self
+            .speaker(app, node.speaker.as_deref())
+            .map(|sp| Speaker {
+                sprite: sp.sprite.filter(|_| node.portrait),
+                ..sp
+            });
         if node.emote.is_some() {
             let who = match (node.speaker.as_deref(), &self.src) {
                 (Some(id), _) if !id.is_empty() => Some(id.to_string()),
@@ -535,13 +556,22 @@ impl Talk {
             frame: node.frame.clone(),
             caption: node.caption.as_ref().map(|c| ui::fill(c, &hero, gold)),
         })];
+        if let Some(ms) = node.hold_ms {
+            beats.push(Beat::Hold(u64::from(ms) * super::FPS / 1000));
+        }
         beats.extend(
             variant
                 .iter()
                 .map(|l| Beat::Line(speaker.clone(), ui::fill(l, &hero, gold))),
         );
+        if node.fade {
+            beats.push(Beat::Dark);
+        }
         if !node.actions.is_empty() {
             beats.push(Beat::Actions(node.actions.clone(), node.quiet));
+        }
+        if node.fade {
+            beats.push(Beat::Light);
         }
         if !node.choices.is_empty() {
             beats.push(Beat::Choices(node.choices.clone()));
@@ -662,6 +692,20 @@ impl Talk {
                     }
                 }
                 Beat::Go(id) => self.enter(app, &id),
+                Beat::Hold(frames) => {
+                    self.pause = Some(Pause::Hold { frames, from: None });
+                    return;
+                }
+                // With effects off the change is a plain cut.
+                Beat::Dark | Beat::Light if !app.ctx.settings.effects => {}
+                Beat::Dark => {
+                    self.pause = Some(Pause::Dark(app.frame));
+                    return;
+                }
+                Beat::Light => {
+                    self.pause = Some(Pause::Light(app.frame));
+                    return;
+                }
                 Beat::Ai(w) => {
                     if let Some(r) = app.ai.take(w.ticket) {
                         // Already there (a cached answer): no waiting at all.
@@ -718,7 +762,8 @@ impl Talk {
     }
 
     fn finished(&self) -> bool {
-        self.line.is_none()
+        self.pause.is_none()
+            && self.line.is_none()
             && self.choices.is_empty()
             && self.beats.is_empty()
             && !self.resume
@@ -772,6 +817,11 @@ impl Talk {
             }
             return self.close_if_done(app);
         }
+        // A held frame and a fade play out whatever is pressed, and nothing pressed meanwhile
+        // counts for the next line.
+        if self.pause.is_some() {
+            return Flow::Stay;
+        }
         if !self.choices.is_empty() && self.shown >= self.line_len() {
             match act {
                 Some(Act::Up) => {
@@ -785,7 +835,8 @@ impl Talk {
                         self.beats.push_front(Beat::Go(go.clone()));
                     }
                     if !c.actions.is_empty() {
-                        self.beats.push_front(Beat::Actions(c.actions.clone(), false));
+                        self.beats
+                            .push_front(Beat::Actions(c.actions.clone(), false));
                     }
                     self.advance(app);
                 }
@@ -812,6 +863,14 @@ impl Talk {
                 self.opening = None;
             }
             return Flow::Stay;
+        }
+        if let Some(p) = self.pause {
+            if !self.pause_over(app, p) {
+                return Flow::Stay;
+            }
+            self.pause = None;
+            self.advance(app);
+            return self.close_if_done(app);
         }
         if self.resume {
             self.resume = false;
@@ -843,6 +902,38 @@ impl Talk {
         self.close_if_done(app)
     }
 
+    /// Whether the talk can go on from `p`: the frame held long enough once it was all
+    /// there, the screen dark, or the picture back.
+    fn pause_over(&mut self, app: &App, p: Pause) -> bool {
+        let gone = |since: u64| app.frame.saturating_sub(since);
+        match p {
+            Pause::Hold { frames, from } => {
+                let from = from.or_else(|| self.frame_all_there(app).then_some(app.frame));
+                self.pause = Some(Pause::Hold { frames, from });
+                from.is_some_and(|f| gone(f) >= frames)
+            }
+            Pause::Dark(since) => gone(since) >= u64::from(super::FADE_OUT_FRAMES),
+            Pause::Light(since) => gone(since) >= u64::from(super::FADE_IN_FRAMES),
+        }
+    }
+
+    /// The frame on screen is all there: no longer dissolving in from the one before.
+    fn frame_all_there(&self, app: &App) -> bool {
+        self.before.is_none() || app.frame.saturating_sub(self.since) >= DISSOLVE
+    }
+
+    /// How dark a fade has the screen, from 0 to 1, while one plays.
+    pub fn darkness(&self, app: &App) -> Option<f32> {
+        let k = |since: u64, frames: u32| {
+            super::ease((app.frame.saturating_sub(since) as f32 / frames as f32).min(1.0))
+        };
+        match self.pause? {
+            Pause::Dark(since) => Some(k(since, super::FADE_OUT_FRAMES)),
+            Pause::Light(since) => Some(1.0 - k(since, super::FADE_IN_FRAMES)),
+            Pause::Hold { .. } => None,
+        }
+    }
+
     pub fn draw(&self, app: &App, buf: &mut Buffer, area: Rect) {
         if self.walking {
             return;
@@ -855,6 +946,10 @@ impl Talk {
             && let Some(def) = app.ctx.art.story.as_ref().and_then(|s| s.frame(frame))
         {
             self.draw_stage(app, buf, area, def);
+            return;
+        }
+        // The box is closed while the screen goes dark and comes back.
+        if self.darkness(app).is_some() {
             return;
         }
         let t = &app.ctx.theme;
