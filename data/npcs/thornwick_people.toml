@@ -118,7 +118,7 @@ say = [["She knows my name! I'm famous!"]]
 [[npc]]
 id = "nilo"
 name = "Nilo"
-sprite = "child_b"
+sprite = "nilo"
 species = "Human"
 age = 8
 occupation = "Shell collector"
@@ -397,7 +397,7 @@ say = [["I've got a mother, a knife and not much patience."]]
 [[npc]]
 id = "ommelda"
 name = "Ommelda"
-sprite = "villager_f_b"
+sprite = "ommelda"
 species = "Human"
 age = 44
 occupation = "Mother, always busy"
@@ -487,7 +487,7 @@ say = [["I always put out one too many."]]
 [[npc]]
 id = "grumbolt"
 name = "Grumbolt Saltbeard"
-sprite = "lakefolk_fisher"
+sprite = "grumbolt"
 species = "Human"
 age = 71
 occupation = "Old fisherman"
@@ -613,7 +613,7 @@ do = ["give:grumbolt_charm:1", "set:charm_given"]
 [[npc]]
 id = "twinda"
 name = "Twinda"
-sprite = "villager_f_c"
+sprite = "twinda"
 species = "Human"
 age = 26
 occupation = "Twondo's young wife"
@@ -715,7 +715,7 @@ do = ["take:shell_5:1", "set:shell_5_home", "set:shell_5_late"]
 [[npc]]
 id = "twondo"
 name = "Twondo"
-sprite = "villager_m_b"
+sprite = "twondo"
 species = "Human"
 age = 28
 occupation = "Twinda's young husband"
@@ -760,7 +760,7 @@ say = [["If you hear crying at night, it's the wind. Or it's me, but don't tell 
 [[npc]]
 id = "burpina"
 name = "Burpina"
-sprite = "innkeeper"
+sprite = "burpina"
 species = "Human"
 age = 52
 occupation = "Innkeeper"
@@ -857,8 +857,8 @@ do = ["heal"]
 [[npc]]
 id = "skrimpa"
 name = "Skrimpa Pennypinch"
-sprite = "merchant"
-recolor = [["B", "V"], ["C", "t"], ["c", "T"]]
+sprite = "skrimpa"
+recolor = [["k", "U"], ["s", "n"], ["S", "s"]]
 species = "Human"
 age = 47
 occupation = "Keeps the general store"
@@ -1213,7 +1213,7 @@ choices = [
 [[npc]]
 id = "aldren"
 name = "Aldren"
-sprite = "elder"
+sprite = "aldren"
 species = "Human"
 age = 63
 occupation = "Bailiff of Thornwick"
