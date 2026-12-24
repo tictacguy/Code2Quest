@@ -1077,6 +1077,37 @@ pub struct Chest {
     /// The tile drawn once it is opened; the closed look if there is none.
     #[serde(default)]
     pub look_open: Option<String>,
+    /// A crate or a barrel to break open: once broken it is gone for good and the cell is
+    /// free to walk on. Drawn as the tile of that name unless `look` says otherwise, and
+    /// never shown on the minimap.
+    #[serde(default)]
+    pub breaks: Option<Breaks>,
+    /// While these conditions fail the chest is not there: it is not drawn and does not
+    /// open.
+    #[serde(default)]
+    pub when: Vec<String>,
+    /// For one that breaks: the scene played once it is broken, in place of the words
+    /// that it held nothing.
+    #[serde(default)]
+    pub scene: Option<String>,
+}
+
+/// What a breakable chest is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Breaks {
+    Crate,
+    Barrel,
+}
+
+impl Breaks {
+    /// The tile it is drawn as, unless the chest has a `look`.
+    pub fn tile(self) -> &'static str {
+        match self {
+            Breaks::Crate => "crate",
+            Breaks::Barrel => "barrel",
+        }
+    }
 }
 
 /// A lever on a drawn map. Pulling it sets `flag`, pushing it back clears it; patches and

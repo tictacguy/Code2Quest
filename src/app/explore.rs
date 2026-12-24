@@ -349,6 +349,30 @@ fn after_step(app: &mut App, then: Option<(String, i32, i32)>, from: (i32, i32))
     app.autosave(false);
 }
 
+/// Break a crate or barrel: it says so, gives what it held (or says it held nothing, or
+/// plays its scene instead) and is gone from the map for good.
+fn break_open(app: &mut App, chest: &crate::field::FieldChest) {
+    let content = &app.ctx.content;
+    let s = app.session.as_mut().unwrap();
+    let mut lines = vec![match chest.breaks {
+        Some(crate::content::Breaks::Barrel) => tr("The barrel breaks.").to_string(),
+        _ => tr("The crate breaks.").to_string(),
+    }];
+    let empty = chest.item.is_none() && chest.gold == 0;
+    if empty && chest.scene.is_none() {
+        lines.push(tr("There's nothing inside.").into());
+    }
+    let mut reqs =
+        s.g.open_chest(&chest.id, chest.item.as_deref(), chest.gold, content)
+            .unwrap_or_default();
+    s.field.chests.retain(|c| c.id != chest.id);
+    s.g.update_quests(content);
+    lines.extend(s.take_messages());
+    reqs.extend(chest.scene.clone().map(crate::game::Request::Scene));
+    app.run_requests(reqs);
+    app.show_lines(lines);
+}
+
 pub fn trigger_flag(map: &str, id: &str) -> String {
     format!("trigger:{map}:{id}")
 }
@@ -400,6 +424,13 @@ fn interact(app: &mut App) {
         if let Some(lines) = content.examine.get(id) {
             app.show_lines(lines.clone());
         }
+        return;
+    }
+
+    // A crate or barrel to break comes before any sign on its cell.
+    if let Some(chest) = s.field.chest_at(fx, fy).filter(|c| c.breaks.is_some()) {
+        let chest = chest.clone();
+        break_open(app, &chest);
         return;
     }
 

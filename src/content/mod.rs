@@ -1461,6 +1461,30 @@ impl Content {
                 if ch.look_open.is_some() && ch.look.is_none() {
                     err(format!("map {id}: chest {}: look_open needs a look", ch.id));
                 }
+                for c in &ch.when {
+                    if let Err(e) = self.check_cond(c) {
+                        err(format!("map {id}: chest {}: {e}", ch.id));
+                    }
+                }
+                if ch.breaks.is_some() {
+                    // Once broken it is gone: nothing to hide it in, nothing left open.
+                    if ch.hidden || ch.look_open.is_some() {
+                        err(format!(
+                            "map {id}: chest {}: one that breaks is neither hidden nor left open",
+                            ch.id
+                        ));
+                    }
+                    if let Some(sc) = &ch.scene
+                        && !self.scenes.contains_key(sc)
+                    {
+                        err(format!("map {id}: chest {}: unknown scene {sc}", ch.id));
+                    }
+                } else if ch.scene.is_some() {
+                    err(format!(
+                        "map {id}: chest {}: a scene is only for one that breaks",
+                        ch.id
+                    ));
+                }
             }
             for s in &m.def.signs {
                 let at = s.at;

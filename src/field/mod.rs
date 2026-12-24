@@ -110,6 +110,9 @@ pub struct FieldChest {
     /// Tiles drawn in place of the chest, closed and opened (see `content::Chest`).
     pub look: Option<String>,
     pub look_open: Option<String>,
+    /// A crate or barrel that breaks (see `content::Chest`), and its scene.
+    pub breaks: Option<crate::content::Breaks>,
+    pub scene: Option<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -551,14 +554,23 @@ impl Field {
             .def
             .chests
             .iter()
+            // A crate or barrel once broken is gone, and a chest whose conditions fail is
+            // not there.
+            .filter(|c| c.breaks.is_none() || !g.chests.contains(&c.id))
+            .filter(|c| g.check_all(&c.when, content))
             .map(|c| FieldChest {
                 id: c.id.clone(),
                 at: c.at,
                 item: c.item.clone(),
                 gold: c.gold,
                 hidden: c.hidden,
-                look: c.look.clone(),
+                look: c
+                    .look
+                    .clone()
+                    .or_else(|| c.breaks.map(|b| b.tile().to_string())),
                 look_open: c.look_open.clone(),
+                breaks: c.breaks,
+                scene: c.scene.clone(),
             })
             .collect();
         if let Some(f) = &self.floor {
@@ -570,6 +582,8 @@ impl Field {
                 hidden: false,
                 look: None,
                 look_open: None,
+                breaks: None,
+                scene: None,
             }));
         }
         self.chests = chests;
