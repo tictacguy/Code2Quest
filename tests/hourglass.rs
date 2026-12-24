@@ -39,8 +39,11 @@ fn assets(items: &str, meadow: bool) -> Assets {
     let files = Assets::embedded()
         .under("", "")
         .map(|(p, t)| {
+            // A first battle scene, which a demo game has seen: its battles come at once.
             let t = if p == "data/items/keys.toml" {
                 format!("{t}\n{items}")
+            } else if p == "data/start.toml" {
+                format!("{t}\nfirst_battle = \"ilka_cell\"\n")
             } else {
                 t.to_string()
             };
