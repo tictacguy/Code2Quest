@@ -134,6 +134,8 @@ fn a_save_in_a_pocket_shut_off_from_the_stairs_loads_on_the_nearest_cell_walked_
         })
         .expect("a room cell");
     // Walls all round it: still ground, but shut off from the stairs.
+    // A field built for the test: no cache sees it before its tiles are set. In the game
+    // the tiles change only through `refresh`, which gives them a new generation.
     let wall = f.tiles[0];
     assert!(!c.walk_at(|x, y| f.tile(x, y), 0, 0), "the corner is wall");
     for (x, y) in near(pocket) {

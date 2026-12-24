@@ -2,7 +2,7 @@
 # walk: can the party step on it. encounter: battle rate multiplier on this tile (1.0 = normal).
 # glyph and color are for the ASCII renderer (color is a palette name).
 # tall: drawn as an obstacle that blocks sight. counter: you can talk across it.
-# layer, terrain, priority, blend, edge, decals, ground, alt, jitter, shadow, autotile, eave:
+# layer, terrain, priority, blend, edge, bank, decals, ground, alt, jitter, shadow, autotile, eave:
 # how the tile is drawn; see "Maps in layers" in docs/ART_GUIDE.md.
 
 [[tile]]
@@ -98,6 +98,7 @@ layer = "ground"
 priority = 6
 blend = true
 edge = "U"
+bank = "stone"
 decals = [["lily", 0.22], ["reeds", 0.06]]
 
 [[tile]]
@@ -374,7 +375,7 @@ layer = "object"
 id = "ow_harbor_l"
 sprite = "ow_harbor_l"
 walk = true
-ground = "grass"
+ground = "path"
 encounter = 0
 glyph = "D"
 color = "sky"
@@ -2233,6 +2234,29 @@ shadow = false
 [[tile]]
 id = "lh_sleep_low"
 sprite = "lh_sleep_low"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+# The bedroom floors with the stairs up the east wall: one window, and no panelling behind the
+# flight.
+
+[[tile]]
+id = "lh_stairs_top"
+sprite = "lh_stairs_top"
+walk = false
+encounter = 0
+glyph = "#"
+color = "stone-3"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "lh_stairs_low"
+sprite = "lh_stairs_low"
 walk = false
 encounter = 0
 glyph = "#"
@@ -6886,3 +6910,371 @@ frames = ["base", "w1", "base", "w2"]
 ticks = [24, 16, 24, 16]
 phase = "place"
 wind = true
+
+# ---- interiors at the scale of the people (tools/art/furnish.py) ----
+# The stairs up: three cells along the back wall and two deep, rising east into the corner. The
+# west column is the foot, walked on, where the warp goes; the rest is the flight itself.
+[[tile]]
+id = "stair_up_w_n"
+sprite = "stair_up_w_n"
+walk = true
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_up_m_n"
+sprite = "stair_up_m_n"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_up_e_n"
+sprite = "stair_up_e_n"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_up_w_s"
+sprite = "stair_up_w_s"
+walk = true
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_up_m_s"
+sprite = "stair_up_m_s"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_up_e_s"
+sprite = "stair_up_e_s"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+# The stairs down, the same three cells by two: an opening in the floor, its foot the west column.
+[[tile]]
+id = "stair_down_w_n"
+sprite = "stair_down_w_n"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_m_n"
+sprite = "stair_down_m_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_e_n"
+sprite = "stair_down_e_n"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_w_s"
+sprite = "stair_down_w_s"
+walk = true
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_m_s"
+sprite = "stair_down_m_s"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_down_e_s"
+sprite = "stair_down_e_s"
+walk = false
+encounter = 0.0
+glyph = ">"
+color = "tan"
+layer = "object"
+shadow = false
+
+# The tables stand in the middle of a rug, so the rug is the ground under them: the square table
+# on the rug's middle, the long one on its north edge and middle.
+[[tile]]
+id = "table_sq_nw"
+sprite = "table_sq_nw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_sq_ne"
+sprite = "table_sq_ne"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_sq_sw"
+sprite = "table_sq_sw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_sq_se"
+sprite = "table_sq_se"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_long_n_rug"
+sprite = "table_long_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_n"
+shadow = false
+
+[[tile]]
+id = "table_long_s_rug"
+sprite = "table_long_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+# The chairs at a table on a rug, on its west and east edges.
+[[tile]]
+id = "chair_side_r_rug"
+sprite = "chair_side_r"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "carpet_w"
+wall_shadow = true
+
+[[tile]]
+id = "chair_side_l_rug"
+sprite = "chair_side_l"
+walk = false
+encounter = 0.0
+glyph = "h"
+color = "tan"
+layer = "object"
+ground = "carpet_e"
+wall_shadow = true
+
+# Tall pieces on the floor against the back wall, one cell of foot, rising over the wall's face.
+[[tile]]
+id = "sideboard_tall"
+sprite = "sideboard_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "dresser_tall"
+sprite = "dresser_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "shelf_pantry_floor"
+sprite = "shelf_pantry"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+[[tile]]
+id = "shelf_crockery_floor"
+sprite = "shelf_crockery"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+
+# The long table on the bare floor, its ground the floor round it.
+[[tile]]
+id = "table_long_n"
+sprite = "table_long_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_long_s"
+sprite = "table_long_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+
+[[tile]]
+id = "table_wares_nw"
+sprite = "table_wares_nw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_wares_ne"
+sprite = "table_wares_ne"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+shadow = false
+
+[[tile]]
+id = "table_wares_sw"
+sprite = "table_wares_sw"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+[[tile]]
+id = "table_wares_se"
+sprite = "table_wares_se"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+ground = "carpet_c"
+
+# The lighthouse's round rooms (tools/art/furnish.py). The stairs up: a flight of four steps,
+# two cells along the back wall, rising east into the curve of the wall. The foot, west, is
+# walked on and holds the warp.
+[[tile]]
+id = "stair_round_w"
+sprite = "stair_round_w"
+walk = true
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "stair_round_e"
+sprite = "stair_round_e"
+walk = false
+encounter = 0.0
+glyph = "<"
+color = "tan"
+layer = "object"
+shadow = false
+
+# A sea chart on a board, leaning on the curved wall.
+[[tile]]
+id = "sea_chart"
+sprite = "sea_chart"
+walk = false
+encounter = 0.0
+glyph = "%"
+color = "tan"
+layer = "object"
+
+# The table_long after it gave way: the same two cells, split and fallen in.
+[[tile]]
+id = "table_long_broken_n"
+sprite = "table_long_broken_n"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"
+shadow = false
+
+[[tile]]
+id = "table_long_broken_s"
+sprite = "table_long_broken_s"
+walk = false
+encounter = 0.0
+glyph = "="
+color = "tan"
+layer = "object"

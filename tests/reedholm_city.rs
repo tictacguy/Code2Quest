@@ -93,7 +93,9 @@ fn houses_off_the_paths(
     for (x, y) in doors {
         let Some(t) = field.tile(x, y) else { continue };
         let house = c.tile(t);
-        if !(house.layer == Layer::Object && house.tall && house.walk) {
+        // A door that leads nowhere is laid shut: still a door, as in settlements.rs.
+        let shut = c.shut.values().any(|&s| s == t);
+        if !(house.layer == Layer::Object && house.tall && (house.walk || shut)) {
             continue;
         }
         let name = house.id.as_str();
