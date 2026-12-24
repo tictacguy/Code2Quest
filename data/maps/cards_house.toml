@@ -22,6 +22,7 @@ grid = '''
 
 [legend]
 "#" = "wall_wood"
+# Stands in for hearth_cold, the unlit hearth, until that tile is drawn.
 "&" = "hearth"
 "." = "floor_wood"
 "_" = "rug"
