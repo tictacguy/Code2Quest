@@ -294,6 +294,9 @@ pub struct Session {
     /// its trigger, which the autosave writes instead, so a game left in the middle plays
     /// the scene again from the start. Not saved itself.
     pub scene_save: Option<GameState>,
+    /// The battle the story's first battle scene stands in front of: it starts when that
+    /// scene closes. Not saved.
+    pub battle_after: Option<Pending>,
     /// The ground of the map worked out so far, for the frames to come; not saved.
     pub ground: std::cell::RefCell<mapdraw::GroundCache>,
 }
@@ -353,6 +356,7 @@ impl Session {
             emote: None,
             line: Vec::new(),
             scene_save: None,
+            battle_after: None,
             ground: Default::default(),
         }
     }
@@ -375,6 +379,19 @@ impl Session {
 }
 
 /// What a mode wants after handling a key or a tick.
+/// Set once the start's `first_battle` scene has played (or a game has no need of it).
+pub const FIRST_BATTLE_SEEN: &str = "first_battle_seen";
+/// Set once the start's `first_defeat` scene has played.
+pub const FIRST_DEFEAT_SEEN: &str = "first_defeat_seen";
+
+/// A battle decided on and waiting for a scene in front of it to close.
+pub struct Pending {
+    pub scene: String,
+    pub enemies: Vec<String>,
+    pub win_flag: Option<String>,
+    pub backdrop: Option<String>,
+}
+
 pub enum Flow {
     Stay,
     Close,
@@ -533,9 +550,14 @@ impl Card {
                     follow::regroup(s);
                     s.g.say(line);
                 }
+                let first = first_defeat(app);
                 app.reset_to_explore();
                 app.autosave(true);
                 let msgs = app.messages();
+                // The words on waking first, the scene of the first defeat after them.
+                if let Some(t) = first {
+                    app.queue.push(Mode::Talk(Box::new(t)));
+                }
                 app.queue
                     .push(Mode::Talk(Box::new(talk::Talk::lines(msgs))));
                 Flow::Close
@@ -661,6 +683,14 @@ pub fn title_credits() -> Vec<String> {
         "".into(),
         tr("Free software under the MIT licence.").into(),
     ]
+}
+
+/// After waking from the first defeat: the start's `first_defeat` scene, once.
+fn first_defeat(app: &mut App) -> Option<talk::Talk> {
+    let scene = app.ctx.content.start.first_defeat.clone();
+    let s = app.session.as_mut()?;
+    (!scene.is_empty() && s.g.flags.insert(FIRST_DEFEAT_SEEN.to_string()))
+        .then(|| talk::Talk::scene(app, &scene))
 }
 
 fn credits() -> Vec<String> {
@@ -1317,7 +1347,7 @@ impl App {
                     win_flag,
                     backdrop,
                 } => {
-                    self.start_battle(enemies, win_flag, backdrop);
+                    self.fight(enemies, win_flag, backdrop);
                     blocking = true;
                 }
                 Request::Scene(id) => {
@@ -1475,6 +1505,44 @@ impl App {
             } else {
                 self.queue.push(Mode::Battle(Box::new(b)));
             }
+        }
+    }
+
+    /// A battle the game has decided on (a random encounter, a story's `battle:`). Before
+    /// the very first one the start's `first_battle` scene plays, once; the same battle
+    /// starts when it closes. `start_battle` itself never stops for the scene.
+    pub fn fight(
+        &mut self,
+        enemies: Vec<String>,
+        win_flag: Option<String>,
+        backdrop: Option<String>,
+    ) {
+        let scene = self.ctx.content.start.first_battle.clone();
+        if let Some(s) = self.session.as_mut()
+            && !scene.is_empty()
+            && s.g.flags.insert(FIRST_BATTLE_SEEN.to_string())
+        {
+            s.battle_after = Some(Pending {
+                scene: scene.clone(),
+                enemies,
+                win_flag,
+                backdrop,
+            });
+            let t = talk::Talk::scene(self, &scene);
+            self.queue.push(Mode::Talk(Box::new(t)));
+            return;
+        }
+        self.start_battle(enemies, win_flag, backdrop);
+    }
+
+    /// The scene `id` closed: the battle waiting behind it, if any, begins.
+    pub fn battle_after_scene(&mut self, id: &str) {
+        let Some(s) = self.session.as_mut() else {
+            return;
+        };
+        if s.battle_after.as_ref().is_some_and(|p| p.scene == id) {
+            let p = s.battle_after.take().expect("checked above");
+            self.start_battle(p.enemies, p.win_flag, p.backdrop);
         }
     }
 

@@ -707,8 +707,9 @@ impl Talk {
         if !self.finished() {
             return Flow::Stay;
         }
-        if matches!(self.src, Src::Scene(_)) {
+        if let Src::Scene(id) = &self.src {
             app.scene_over();
+            app.battle_after_scene(id);
         }
         Flow::Close
     }

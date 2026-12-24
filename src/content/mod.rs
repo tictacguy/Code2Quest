@@ -237,6 +237,18 @@ pub struct StartDef {
     /// Negative for the same reason as `clock`: older saves keep their class's clothes.
     #[serde(default)]
     pub outfits: String,
+    /// Monsters leave gold only while this condition holds ("item:coin_pouch"); without it
+    /// a won battle brings no gold and says nothing about gold. Empty: always.
+    #[serde(default)]
+    pub spoils_gold: String,
+    /// The scene shown once, just before the first battle (random or the story's), with the
+    /// flag `first_battle_seen`. The battle comes after it, as it was decided. Empty: none.
+    #[serde(default)]
+    pub first_battle: String,
+    /// The scene shown once, after the party wakes from its first defeat, with the flag
+    /// `first_defeat_seen`. Empty: none.
+    #[serde(default)]
+    pub first_defeat: String,
 }
 
 /// `data/tiles.toml`: the tiles, then how their sprites move.
@@ -1480,8 +1492,13 @@ impl Content {
                 }
             }
             for p in &m.def.npcs {
-                if !self.npcs.contains_key(&p.npc) {
-                    err(format!("map {id}: unknown npc {}", p.npc));
+                match self.npcs.get(&p.npc) {
+                    None => err(format!("map {id}: unknown npc {}", p.npc)),
+                    Some(n) if n.parked => err(format!(
+                        "map {id}: npc {} is parked; a parked npc is placed on no map",
+                        p.npc
+                    )),
+                    Some(_) => {}
                 }
                 if !in_bounds(p.at) && m.def.generator.is_none() {
                     err(format!("map {id}: npc {} outside the map", p.npc));
@@ -1598,6 +1615,14 @@ impl Content {
             if !self.scenes.contains_key(&self.start.scene) {
                 err(format!("start: unknown scene {}", self.start.scene));
             }
+            for (field, scene) in [
+                ("first_battle", &self.start.first_battle),
+                ("first_defeat", &self.start.first_defeat),
+            ] {
+                if !scene.is_empty() && !self.scenes.contains_key(scene) {
+                    err(format!("start: {field}: unknown scene {scene}"));
+                }
+            }
         }
         for i in &self.start.items {
             if !self.items.contains_key(i) {
@@ -1607,6 +1632,7 @@ impl Content {
         for (field, cond) in [
             ("clock", &self.start.clock),
             ("outfits", &self.start.outfits),
+            ("spoils_gold", &self.start.spoils_gold),
         ] {
             if !cond.is_empty()
                 && let Err(e) = self.check_cond(cond)
