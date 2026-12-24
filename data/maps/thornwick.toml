@@ -266,10 +266,14 @@ text = ["Oswin's house. A pitchfork leans by the door. It is shut."]
 at = [83, 30]
 text = ["The door behind the bay is barred. Brannock does his work out here, where the air moves."]
 
-# The brambles at the end of the path, next to the glint.
+# The brambles at the end of the path, on both sides of the glint.
 
 [[signs]]
 at = [2, 9]
+text = ["The path ends in the brambles. There's no way through here."]
+
+[[signs]]
+at = [2, 11]
 text = ["The path ends in the brambles. There's no way through here."]
 
 [[patches]]
