@@ -707,6 +707,120 @@ CAST['brannock'] = {'head': 'crop', 'body': 'bare',
                     'over': BEARD_BLACK + held(2, 11, 19, 'uU', top=['434', '323'])}
 THORNWICK = ['wynne', 'brannock']
 
+# More of Thornwick: the armourer, the armour seller, the gate guard, the archivist, the
+# woodcutter, the farmer, and the carter who waits by the Drownway. Colours of their own, no recolor;
+# `skin` darkens the skin of the ones who have it, once every frame is drawn.
+OLIVE = {'k': 'U', 's': 'n', 'S': 's'}
+DEEP = {'k': 'u', 's': 'U', 'S': 'z', '6': 'M'}
+CAST['grunk'] = {   # the armourer, a man of few words: clipped iron-grey hair and a broad beard, a long
+    # red-brown apron over bare arms, a finished blade held point down
+    'head': 'buzz', 'body': 'bare', 'skin': DEEP,
+    'keys': {'h': '2', 'H': '3', 'I': '4', 'c': '2', 'C': '3', 'D': '4', 'g': 'u', 'G': 'Y', 'p': '1', 'P': '2',
+             'f': 'u', 'F': 'U'},
+    'bed': {'over': [], 'head': 'short'},
+    'over': [(1, 'down', merge(rows_at(8, 13, ['MNNM']), rows_at(7, 14, ['MNNNNM'] * 2), rows_at(7, 17, ['MNNNNM'] * 2),
+                               band(19, 7, 12, 'r'))),
+             (2, 'down', merge(rows_at(5, 10, ['3........3', '3333333333', '2343333332', '.23343332.', '..233332..', '...2222...']),
+                               {(9, 11): '1', (10, 11): '1'})),
+             (1, 'up', merge(blade([(7, 13), (8, 14), (9, 15)], 'U'), blade([(12, 13), (11, 14), (10, 15)], 'U'))),
+             (2, 'left', rows_at(3, 10, ['....3', '33333', '23433', '.2332', '..22.'])),
+             (1, 'left', rows_at(7, 15, ['MN', 'uu', 'MN', 'MN', 'rr'])),
+             (3, 'left', merge({(9, 14): 'Y', (8, 15): 'y', (9, 15): 'Y', (10, 15): 'y', (9, 16): 's'},
+                               {(9, y): '5' for y in range(17, 21)}, {(10, y): '3' for y in range(17, 20)})),
+             (3, 'down', merge({(3, 14): 'Y', (2, 15): 'y', (3, 15): 'Y', (4, 15): 'y', (3, 16): 's'},
+                               {(3, y): '5' for y in range(17, 21)}, {(4, y): '3' for y in range(17, 20)})),
+             (3, 'up', merge({(16, 14): 'Y', (15, 15): 'y', (16, 15): 'Y', (17, 15): 'y', (16, 16): 's'},
+                             {(16, y): '5' for y in range(17, 21)}, {(15, y): '3' for y in range(17, 20)}))],
+}
+CAST['bucklara'] = {   # the armour seller, blunt: black hair cut at the jaw, a steel collar and shoulder
+    # plates over a quilted wine coat, a tape measure hanging from her neck
+    'head': 'bob', 'skin': OLIVE,
+    'keys': {'h': 'K', 'H': '1', 'I': '2', 'c': 'r', 'C': 'R', 'D': 'R', 'g': 'u', 'G': 'U', 'p': '1', 'P': '2',
+             'f': 'u', 'F': 'U'},
+    'over': [(1, 'down', merge(rows_at(4, 13, ['.45544445543', '4543....3543', '33........32']),
+                               {(8, 14): 'L', (8, 15): 'L', (8, 16): 'm', (8, 17): 'L', (8, 18): 'L',
+                                (11, 14): 'L', (11, 15): 'L', (11, 16): 'L', (11, 17): 'm'})),
+             (1, 'up', rows_at(4, 13, ['.45544445543', '4543....3543', '33........32'])),
+             (1, 'left', merge(rows_at(7, 13, ['45543', '.4543', '..33.']), {(7, 14): 'L', (7, 15): 'L', (7, 16): 'm', (7, 17): 'L'}))],
+}
+CAST['dozzo'] = {   # the guard at the gate, cheerful and bored: a round steel cap pushed back on sandy
+    # curls, a moustache, a tabard halved green and cream, a spear with a pennant
+    'head': 'curly',
+    'keys': {'h': 'z', 'H': 'X', 'I': 'Z', 'c': 'g', 'C': 'G', 'D': 'h', 'g': 'u', 'G': 'Y', 'p': 'u', 'P': 'U'},
+    'bed': {'over': []},
+    'over': [(1, 'down', merge(rows_at(3, 1, ['.....2222.....', '...23455432...', '..2345544332..', '.234544433332.',
+                                              '.222222222222.']),
+                               rows_at(10, 13, ['wwwW', 'www', 'www']), rows_at(10, 17, ['wwx']),
+                               rows_at(7, 11, ['zXSSXz']), {(9, 11): 'X', (10, 11): 'X'})),
+             (1, 'up', merge(rows_at(3, 1, ['.....2222.....', '...23455432...', '..2345544332..', '.234544433332.',
+                                            '.234444433332.', '.222222222222.']),
+                             rows_at(6, 13, ['wwww', '.www', '.www']), rows_at(7, 17, ['www']))),
+             (1, 'left', merge(rows_at(4, 1, ['.....2222.....', '...23455432...', '..2345544332..', '..23454433332.',
+                                              '...2222222222.']), rows_at(3, 11, ['zXX'])))]
+    + held(2, 4, 20, 'uU', top=['.4.', '.5.', '.4.'])
+    + [(2, 'down', rows_at(3, 3, ['ooR', 'oR', 'R'])), (2, 'up', rows_at(14, 3, ['Roo', '.Ro', '..R'])),
+       (-1, 'left', rows_at(14, 3, ['ooR', 'oR', 'R']))],
+}
+CAST['scribbolo'] = {   # the archivist, fussy: bald with white tufts, gold spectacles, a quill behind his
+    # ear, an ink-blue gown with a white collar, a red book held to his chest
+    'head': 'bald', 'body': 'robe',
+    'keys': {'h': '4', 'H': '5', 'I': 'W', 'c': 'b', 'C': 'B', 'D': 'B', 'g': 'b', 'G': 'b', 'f': '1', 'F': '2'},
+    'bed': {'over': []},
+    'over': [(1, 'down', merge(rows_at(6, 8, ['YYY..YYY', 'YmYYYYmY', 'YmY..YmY']),
+                               rows_at(7, 13, ['WWWWWW', '.5..5.']),
+                               rows_at(11, 14, ['rRRR', 'rRYR', 'rRRR', 'xWWW']), {(15, 16): 's'})),
+             (1, 'left', merge(rows_at(4, 8, ['YYY', 'YmYYY', 'YmY']), rows_at(7, 13, ['WWWW']),
+                               rows_at(5, 14, ['rRR', 'rRY', 'rRR', 'xWW']))),
+             (1, 'up', rows_at(6, 13, ['WWWWWWWW'])),
+             (2, 'down', blade([(16, 8), (17, 7), (17, 6), (18, 5), (18, 4), (18, 3)], '5WWWW5')),
+             (2, 'up', blade([(3, 8), (2, 7), (2, 6), (1, 5), (1, 4), (1, 3)], '5WWWW5')),
+             (2, 'left', blade([(14, 6), (15, 5), (16, 4), (17, 3), (17, 2)], '5WWW5'))],
+}
+CAST['choppina'] = {   # the woodcutter, brisk and solitary: a dark braid under a moss wool cap, a
+    # checked red shirt with braces, canvas trousers, a felling axe
+    'head': 'braid', 'skin': OLIVE,
+    'keys': {'h': 'K', 'H': 'u', 'I': 'U', 'c': 'r', 'C': 'R', 'D': 'o', 'g': 'u', 'G': 'Y', 'p': 'z', 'P': 'X',
+             'f': 'u', 'F': 'U'},
+    'bed': {'over': [], 'head': 'bun'},
+    'over': [(1, v, rows_at(3, 2, ['.....iiii.....', '...iiIjjIii...', '..iIIjjIIIIi..', '.iIIIIIIIIIIi.', '.iijiijiijiii.']))
+             for v in ('down', 'up')]
+    + [(1, 'left', rows_at(3, 2, ['.....iiii.....', '...iiIjjIii...', '..iIjjIIIIIi..', '.iIIIIIIIIIIi.', '.iijiijiijiii.'])),
+       (1, 'down', merge({(x, y): 'r' for x, y in ((9, 13), (11, 14), (9, 15), (10, 17), (8, 17))},
+                         {(x, y): 'u' for x in (7, 12) for y in (13, 14, 15)})),
+       (1, 'up', {(x, y): 'u' for x in (7, 12) for y in (13, 14, 15)})]
+    + held(3, 2, 20, 'Un')
+    + [(2, 'down', rows_at(1, 2, ['5...', '54.3', '54.3', '5...'])), (2, 'up', rows_at(15, 2, ['...5', '3.45', '3.45', '...5'])),
+       (-1, 'left', rows_at(14, 2, ['..5', '.45', '.45', '..5'])), (-1, 'left', {(12, 3): '3', (12, 4): '3', (14, 3): '3', (14, 4): '3'})],
+}
+CAST['haybetta'] = {   # the farmer, sturdy, does the work of ten: a linen headcloth over chestnut hair,
+    # sleeves rolled up, a sea-green dress and a sacking apron, a scythe
+    'head': 'kerchief', 'body': 'robe_bare',
+    'keys': {'o': 'x', 'O': 'w', 'x': 'W', 'h': 'u', 'H': 'U', 'I': 'n', 'c': 'Q', 'C': 'V', 'D': 'A',
+             'g': 'z', 'G': 'X', 'f': 'u', 'F': 'U'},
+    'bed': {'over': []},
+    'over': [(1, 'down', rows_at(7, 16, ['XZZZZX', 'XZZZZX', 'XZZZZX', 'zXXXXz'])),
+             (1, 'left', rows_at(5, 16, ['.XZ', '.XZ', 'XZZ', 'zXX']))]
+    + [(1, v, {(x, y): 's' for x in (3, 16) for y in (14, 15, 16)}) for v in ('down', 'up')]   # strong arms
+    + held(2, 3, 20, 'Un')
+    + [(2, 'down', rows_at(2, 0, ['.4554..', '3455554', '33..355', '......3'])),
+       (2, 'up', rows_at(11, 0, ['..4554.', '4555543', '553..33', '3......'])),
+       (-1, 'left', rows_at(7, 0, ['..4554.', '4555543', '553..33', '3......']))],
+}
+FELT = ['.....UUUUUU.....', '....UnnnnnUU....', '....UnnUUUUU....', '....RRRRRRRR....', 'uUUUUUUUUUUUUUUu', '.uuuuuuuuuuuuuu.']
+CAST['waddlo'] = {   # the carter, hopeful for no reason: a battered felt hat with a daisy in the band, a
+    # white moustache, a plum coat, a striped scarf
+    'keys': {'h': '3', 'H': '4', 'I': '5', 'c': 'p', 'C': 'P', 'D': 'v', 'g': 'y', 'G': 'Y', 'p': 'z', 'P': 'X',
+             'f': 'u', 'F': 'U'},
+    'bed': {'over': []},
+    'over': [(1, v, rows_at(2, 1, FELT)) for v in VIEWS]
+    + [(2, 'down', merge({(13, 3): 'W', (12, 4): 'W', (14, 4): 'W', (13, 5): 'W', (13, 4): 'Y'},
+                         rows_at(6, 11, ['445..544']), {(9, 11): '5', (10, 11): '5'})),
+       (2, 'left', merge({(8, 3): 'W', (7, 4): 'W', (9, 4): 'W', (8, 5): 'W', (8, 4): 'Y'}, rows_at(2, 11, ['4554']))),
+       (1, 'down', merge(rows_at(6, 13, ['RWRRWRRW']), rows_at(6, 14, ['RR', 'WW', 'RR']))),
+       (1, 'up', rows_at(6, 13, ['RWRRWRRW'])), (1, 'left', rows_at(7, 13, ['RWRRW']))],
+}
+THORNWICK += ['grunk', 'bucklara', 'dozzo', 'scribbolo', 'choppina', 'haybetta', 'waddlo']
+
 
 # Reedholm, the town on the lake. The lakefolk share a look: a teal kerchief knotted at the
 # neck, reed-coloured belts, and dark blue-green waders or canvas trousers rolled for the water.
@@ -928,7 +1042,10 @@ def sprites():
         for name in names:
             fr = frames(CAST[name])
             if name in SLEEPERS:
-                fr['sleep'] = sleep(fr['down_0'])
+                # 'bed' is what changes in someone's look for the night: hats and tools put away
+                fr['sleep'] = sleep(compose(dict(CAST[name], **CAST[name].get('bed', {})), 'down', 0))
+            if 'skin' in CAST[name]:
+                fr = {f: [''.join(CAST[name]['skin'].get(c, c) for c in r) for r in rows] for f, rows in fr.items()}
             if name in FAMILY:
                 fr['fallen'] = fallen(fr['up_0'])
             text = sprite_text(name, W, H, list(fr.items()),
