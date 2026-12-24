@@ -35,7 +35,7 @@ mSSSSSSSSSSSSSSS
 ................
 ................
 
-# A hall table, its right half: an empty tray.
+# A hall table, its right half: a bare top.
 sprite console_r
 size 16 32
 frame base
@@ -46,9 +46,9 @@ frame base
 ................
 ................
 mmmmmmmmmmmmmm..
-nnnnyYYYYynnUUm.
-nnnyLnnnnYynUUm.
-nnnnyyyyyynnUUmx
+nnnnnnnnnnnnUUm.
+nnnnnnnnnnnnUUm.
+nnnnnnnnnnnnUUmx
 nnnnnnnnnnnnUUmx
 SSSSSSSSSSSSUUmx
 UUUUuUUUUUUUum.x
@@ -128,20 +128,20 @@ mUuurRRRruuuUumx
 mUuuuuuuuuuuUumx
 mnnnnnnnnnnnnumx
 mUUUUUUUUUUUUumx
-mUuuuuuuuuuuUumx
-mUuuYuuuuuuuUumx
-mUcCCcBuuoouUumx
-mUuYYyuuoOoRUumx
-mUucBuuuoooRUumx
-mUuuyuuuuRRuUumx
+mUuuuoWWouuuUumx
+mUuuoOWWoouuUumx
+mUuuoOWWoRuuUumx
+mUuuooWWoRuuUumx
+mUuuooW4RRuuUumx
+mUuuuRW4RuuuUumx
 mnnnnnnnnnnnnum2
 mUUUUUUUUUUUUum2
-mUuuuLYyuuuuUum2
-mUuuuYYyuuuuUum.
-mUuuuYyyuuuuUum.
-mUuJjIuCcBuuUum.
-mUujjIuccBuuUum.
-mUujIIucBBuuUum.
+mUuuuuuuuuuuUum2
+mUuuuuuuuuuuUum.
+mULLLyuuCCCBUum.
+mULYYyuuCccBUum.
+mULYYyuuCccBUum.
+mUyyyyuuBBBBUum.
 mnnnnnnnnnnnnum.
 mUUUUUUUUUUUUum.
 .mmmmmmmmmmmmm..
