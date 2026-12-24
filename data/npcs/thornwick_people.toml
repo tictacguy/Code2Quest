@@ -1322,32 +1322,34 @@ say = [["Those wolves... you've already sent them off? And here I'd prepared a s
 go = "paga"
 
 # The pay, once the hero has a pouch to put it in. If the wolves came first, the quest never
-# opened: quest:done closes it all the same.
+# opened: quest:done closes it all the same. A node skipped goes on to the next, so each one asks for
+# the pouch, and without it the chain ends at paga_no_sacchetto.
 [npc.nodes.paga]
 when = ["flag:wolves_done", "item:coin_pouch", "!flag:wolves_paid"]
 go = "paga_back"
 
 [npc.nodes.paga_back]
-when = ["quest:mill_wolves=active"]
+when = ["item:coin_pouch", "quest:mill_wolves=active"]
 say = [["You're back in one piece. Here's your pay."]]
 go = "paga_earned"
 
 [npc.nodes.paga_earned]
-when = ["!quest:mill_wolves=active"]
+when = ["item:coin_pouch", "!quest:mill_wolves=active"]
 say = [["Here, you've earned it."]]
 go = "paga_bed_paid"
 
 [npc.nodes.paga_bed_paid]
-when = ["!flag:night_passed", "quest:mill_wolves=active"]
+when = ["item:coin_pouch", "!flag:night_passed", "quest:mill_wolves=active"]
 say = [["Burpina's bed is already paid for."]]
 go = "paga_bed_mine"
 
 [npc.nodes.paga_bed_mine]
-when = ["!flag:night_passed", "!quest:mill_wolves=active"]
+when = ["item:coin_pouch", "!flag:night_passed", "!quest:mill_wolves=active"]
 say = [["Burpina's bed is on me."]]
 go = "paga_done"
 
 [npc.nodes.paga_done]
+when = ["item:coin_pouch"]
 do = ["gold:+60", "set:wolves_paid", "quest:done:mill_wolves"]
 go = "paga_no_sacchetto"
 

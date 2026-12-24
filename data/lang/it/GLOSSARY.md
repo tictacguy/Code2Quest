@@ -68,6 +68,9 @@ Bozza del 2026-12-19. Ogni nome si traduce una volta sola, qui, e poi si usa sem
 | Thornwick Vale (regione e mappa) | Valle di Thornwick (nei dialoghi anche "la Valle") |
 | Saltmere / Saltmere Isle | Saltmere / Isola di Saltmere |
 | Seashell Cave | Grotta delle Conchiglie |
+| The Drownway | Drownway |
+| The Offended Clam | La Vongola Offesa |
+| Too Much for Everything | Tutto a Troppo |
 | Sunken Archive | Archivio Sommerso |
 | Sunken Archive Gate | Porta dell'Archivio Sommerso |
 | Sunken Archive, Reading Rooms | Archivio Sommerso, Sale di lettura |
