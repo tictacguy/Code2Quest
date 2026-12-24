@@ -837,16 +837,155 @@ fn a_save_from_the_island_of_0_1_2_1_reaches_the_boat() {
         }
         let store = app.ctx.store.as_mut().unwrap();
         store.save(1, &g, "Saltmere").unwrap();
-        drop(app);
-
-        let mut app = boot(&dir);
-        title::load(&mut app, 1).expect("the save loads");
-        let q = std::mem::take(&mut app.queue);
-        app.stack.extend(q);
-        settle(&mut app);
+        let mut app = reopen(app, &dir, 1);
         assert_eq!(app.session.as_ref().unwrap().g.map, map, "{state}");
         finish_the_island(&mut app);
         assert!(flag(&app, "left_saltmere"), "{state}");
+    }
+}
+
+/// Quit and start again: the game kept in `slot`, on the map and past its first words.
+fn reopen(app: App, dir: &TempDir, slot: i64) -> App {
+    drop(app);
+    let mut app = boot(dir);
+    title::load(&mut app, slot).expect("the save loads");
+    let q = std::mem::take(&mut app.queue);
+    app.stack.extend(q);
+    settle(&mut app);
+    app
+}
+
+/// The game closed in the middle of one of the scenes that hold the story together, at any
+/// frame from its first to its last: the autosave always has the step before it, so the scene
+/// plays again from the start and the story still reaches the Coast.
+#[test]
+fn a_scene_closed_in_the_middle_plays_again_and_the_story_goes_on() {
+    const NIGHT: [&str; 7] = [
+        "clock_still",
+        "talked_mother",
+        "talked_father",
+        "visited_grave",
+        "talked_gran",
+        "bedtime",
+        "massacre",
+    ];
+    // The scene's map, the cell before its trigger, the step onto it, what the story has done
+    // by then, and the flag the scene leaves.
+    let scenes = [
+        ("lighthouse", (5, 3), Act::Down, vec![], "saw_family"),
+        ("lighthouse_gran", (6, 3), Act::Up, vec![], "door_seen"),
+        (
+            "lighthouse_attic",
+            (5, 3),
+            Act::Right,
+            vec!["saw_family", "door_seen", "grandpa_clothes"],
+            "take_boat",
+        ),
+        (
+            "lighthouse",
+            (5, 5),
+            Act::Left,
+            vec!["saw_family", "door_seen", "grandpa_clothes", "take_boat"],
+            "farewell",
+        ),
+    ];
+    for (map, at, step, done, leaves) in scenes {
+        let dir = TempDir::new("reopen");
+        let mut app = new_game(&dir);
+        let mut g = app.session.as_ref().unwrap().g.clone();
+        g.map = map.into();
+        (g.x, g.y) = at;
+        g.flags = NIGHT.iter().chain(&done).map(|f| f.to_string()).collect();
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        let mut app = reopen(app, &dir, 1);
+        assert_eq!(pos(&app), at, "{leaves}: beside the trigger");
+
+        app.press(step);
+        for _ in 0..30 {
+            if top(&app) == "talk" {
+                break;
+            }
+            app.tick();
+        }
+        assert_eq!(top(&app), "talk", "{leaves}: the scene starts");
+        // The page is closed at every frame of the scene in turn; the last one is kept.
+        for n in 0..3000 {
+            if top(&app) != "talk" {
+                break;
+            }
+            app.autosave(true);
+            let store = app.ctx.store.as_ref().unwrap();
+            let kept = store.load(0).unwrap().expect("an autosave");
+            assert_eq!(
+                (kept.map.as_str(), (kept.x, kept.y)),
+                (map, at),
+                "{leaves}, frame {n}: the step before the scene"
+            );
+            assert!(!kept.flags.contains(leaves), "{leaves}, frame {n}");
+            if n % 4 == 0 {
+                app.press(Act::Confirm);
+            }
+            app.tick();
+        }
+        assert_ne!(top(&app), "talk", "{leaves}: the scene ends");
+
+        let mut app = reopen(app, &dir, 0);
+        assert_eq!(pos(&app), at, "{leaves}: back before the scene");
+        assert!(!flag(&app, leaves), "{leaves}: not seen yet");
+        app.press(step);
+        ticks(&mut app, 8);
+        settle(&mut app);
+        assert!(flag(&app, leaves), "{leaves}: the scene plays again");
+        finish_the_island(&mut app);
+        assert!(flag(&app, "left_saltmere"), "{leaves}: on to the Coast");
+    }
+}
+
+/// The crates and barrels that break say so, then what was inside, or that there was nothing,
+/// and never the words of the ones that stay shut. Their cell is free from then on, also in a
+/// game saved and loaded.
+#[test]
+fn crates_and_barrels_break_once_and_are_gone() {
+    let dir = TempDir::new("breaks");
+    let mut app = new_game(&dir);
+    let mut settings = app.ctx.settings.clone();
+    settings.language = "it".into();
+    app.set_settings(settings);
+    let herb = app.ctx.content.items["herb"].name.clone();
+    let open = |app: &App, (x, y): (i32, i32)| {
+        let s = app.session.as_ref().unwrap();
+        s.field.walkable(x, y, &app.ctx.content, &s.g)
+    };
+    for (map, start, at, breaks, full) in [
+        ("saltmere", (62, 18), (51, 48), "La cassa si rompe.", false),
+        ("saltmere", (62, 18), (51, 49), "La botte si rompe.", true),
+        ("boathouse", (5, 4), (10, 4), "La cassa si rompe.", true),
+        ("boathouse", (5, 4), (10, 2), "La botte si rompe.", false),
+    ] {
+        app.warp(map, start.0, start.1);
+        settle(&mut app);
+        assert!(!open(&app, at), "{map} {at:?} stands in the way");
+        face_and_use(&mut app, at);
+        let said = settle_reading(&mut app, true);
+        assert!(said.contains(breaks), "{map} {at:?}: {said}");
+        assert_eq!(
+            said.contains("Dentro non c'è niente."),
+            !full,
+            "{map} {at:?}: {said}"
+        );
+        assert_eq!(said.contains(&herb), full, "{map} {at:?}: {said}");
+        for shut in ["Inchiodata", "Acqua piovana"] {
+            assert!(!said.contains(shut), "{map} {at:?}: {said}");
+        }
+        assert!(open(&app, at), "{map} {at:?}: nothing is left there");
+
+        let s = app.session.as_ref().unwrap();
+        let g = s.g.clone();
+        let store = app.ctx.store.as_mut().unwrap();
+        store.save(1, &g, "Saltmere").unwrap();
+        app = reopen(app, &dir, 1);
+        assert!(open(&app, at), "{map} {at:?}: still gone after a load");
     }
 }
 
