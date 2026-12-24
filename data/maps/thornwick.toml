@@ -231,15 +231,14 @@ look = "pot_old"
 look_open = "pot_old_empty"
 
 # A glint on the ground where the bramble path ends: the wooden ring, and no coins (the
-# first coins come with Skrimpa's pouch). Stand-in look until the glint tile lands
-# (final: look = "glint", look_open = "forest_floor").
+# first coins come with Skrimpa's pouch).
 [[chests]]
 id = "thornwick_clearing"
 at = [3, 10]
 item = "wooden_ring"
 hidden = true
-look = "tree_hollow"
-look_open = "tree_hollow_empty"
+look = "glint"
+look_open = "forest_floor"
 
 [[chests]]
 id = "thornwick_woodpile"

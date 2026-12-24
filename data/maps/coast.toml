@@ -123,8 +123,7 @@ grid = '''
 
 # What the shore has to say: the boat and the wreck, then the glints. Each of the seven shells
 # and the buried bottle can be picked up once; the small shell is there on day 2 only.
-# TODO: patches with the tiles "glint" (shells) and "glint_faint" (bottle), under the same
-# conditions, once those tiles land.
+# Each shows as a glint, under the same condition, in the patches below.
 [[signs]]
 at = [14, 33]
 scene = "coast_boat"
@@ -191,3 +190,49 @@ when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:he
 id = "leave"
 at = [[45, 1], [46, 1], [47, 1], [48, 1], [49, 1], [50, 1], [51, 1]]
 scene = "coast_leave"
+
+# The glints: gone once the thing is picked up.
+[[patches]]
+at = [24, 6]
+tile = "glint"
+when = ["!flag:shell_1_taken"]
+
+[[patches]]
+at = [21, 8]
+tile = "glint"
+when = ["!flag:shell_2_taken"]
+
+[[patches]]
+at = [27, 19]
+tile = "glint"
+when = ["!flag:shell_3_taken"]
+
+[[patches]]
+at = [18, 23]
+tile = "glint"
+when = ["!flag:shell_4_taken"]
+
+[[patches]]
+at = [20, 27]
+tile = "glint"
+when = ["!flag:shell_5_taken"]
+
+[[patches]]
+at = [24, 31]
+tile = "glint"
+when = ["!flag:shell_6_taken"]
+
+[[patches]]
+at = [16, 28]
+tile = "glint"
+when = ["!flag:shell_7_taken"]
+
+[[patches]]
+at = [26, 33]
+tile = "glint_faint"
+when = ["!flag:bottle_found"]
+
+[[patches]]
+at = [18, 30]
+tile = "glint"
+when = ["flag:night_passed", "!flag:keeper_down", "!item:shell_small", "!flag:heard_nilo"]
