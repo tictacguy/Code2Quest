@@ -79,12 +79,14 @@ fn load(kind: &str, pieces: &[&str], grid: &[&str]) -> Result<(Art, Content), Ve
     let tiles = wall_tile("test_wall", "wall")
         + &wall_tile("test_hung", "overlay")
         + &wall_tile("test_thin", "wall")
+        + "\n[[tile]]\nid = \"test_chest\"\nsprite = \"test_hung\"\nwalk = false\nglyph = \"x\"\n\
+           color = \"oak\"\nlayer = \"object\"\n"
         + &boards.1
         + &slabs.1;
     let room = format!(
         "id = \"yard\"\nname = \"Yard\"\nkind = \"{kind}\"\nregion = \"Test\"\n\
          grid = '''\n{}\n'''\n\n[legend]\n\".\" = \"test_boards\"\n\",\" = \"test_slabs\"\n\"#\" = \"test_wall\"\n\
-         \"o\" = \"test_hung\"\n\"!\" = \"test_thin\"\n",
+         \"o\" = \"test_hung\"\n\"!\" = \"test_thin\"\n\"x\" = \"test_chest\"\n",
         grid.join("\n")
     );
     let files = Assets::embedded()
@@ -346,26 +348,56 @@ fn a_divider_casts_its_shadow_from_its_own_edges() {
     assert_eq!(shaded, 2 * (8 * 4 + 8 * 3) + 3 * 8);
 }
 
+/// A room with its ground, and the same with its structures and their shadows on it.
+fn with_ground(grid: &[&str]) -> (Canvas, Canvas) {
+    let (art, content) = load("interior", &WALL_PIECES, grid).expect("content loads");
+    let class = &content.classes[0];
+    let look = class.hero_sprite();
+    let hero = Character::new("hero", "Wren", class, look, class.base, &content);
+    let g = GameState::new(1, hero, &content);
+    let field = Field::enter("yard", &g, &content);
+    let (w, h) = (field.width, field.height);
+    let mut painter = Painter::new(&art, &content, &field, 0);
+    let mut ground = Canvas::new((w * TILE) as usize, (h * TILE) as usize, BG);
+    painter.prepare(0, 0, w - 1, h - 1);
+    painter.paint_ground(&mut ground, 0, 0);
+    let mut c = Canvas::new(ground.width, ground.height, BG);
+    painter.paint_ground(&mut c, 0, 0);
+    painter.paint_structures(&mut c, 0, 0, (0, 0, w - 1, h - 1));
+    (ground, c)
+}
+
+#[test]
+fn furniture_along_a_divider_stands_on_the_floor_of_its_own_room() {
+    // Slabs on the left, under the chests too, though the boards across the wall are nearer.
+    let grid = [
+        "!!!!!!!!!!",
+        "!,xxx!...!",
+        "!,xxx!...!",
+        "!,xxx!...!",
+        "!,,,,....!",
+        "!!!!!!!!!!",
+    ];
+    let (before, c) = with_ground(&grid);
+    let (slabs, boards) = (before.get(24, 72), before.get(104, 72));
+    assert_ne!(boards, slabs);
+    for (y, dx) in (20..64).flat_map(|y| (0..4).map(move |dx| (y, dx))) {
+        assert_eq!(c.get(80 + dx, y), slabs, "left of the wall ({dx}, {y})");
+    }
+    // On the other side, below the divider's shadow and the back wall's, boards.
+    assert_eq!(c.get(95, 60), boards, "right of the wall");
+}
+
 #[test]
 fn each_side_of_a_divider_has_the_floor_of_its_room() {
     // Boards on the left, slabs on the right; the divider starts beside a wall across.
     let grid = [
         "!!!!!!!!", "!.!!!!!!", "!.!,,,,!", "!.!,,,,!", "!.,,,,,!", "!!!!!!!!",
     ];
-    let (art, content) = load("interior", &WALL_PIECES, &grid).expect("content loads");
-    let class = &content.classes[0];
-    let look = class.hero_sprite();
-    let hero = Character::new("hero", "Wren", class, look, class.base, &content);
-    let g = GameState::new(1, hero, &content);
-    let field = Field::enter("yard", &g, &content);
-    let mut painter = Painter::new(&art, &content, &field, 0);
-    let mut c = Canvas::new(8 * 16, 6 * 16, BG);
-    painter.prepare(0, 0, 7, 5);
-    painter.paint_ground(&mut c, 0, 0);
-    // The middle of a cell of each floor, and what they are in shadow.
-    let (boards, slabs) = (c.get(24, 40), c.get(72, 40));
+    let (before, c) = with_ground(&grid);
+    // The middle of a cell of each floor.
+    let (boards, slabs) = (before.get(24, 40), before.get(72, 40));
     assert_ne!(boards, slabs);
-    painter.paint_structures(&mut c, 0, 0, (0, 0, 7, 5));
     let shadow = |on: bool, floor: Rgb| if on { floor.lerp(INK, 0.35) } else { floor };
     for ty in 1..=3 {
         for (dy, dx) in (0..16).flat_map(|dy| (0..4).map(move |dx| (dy, dx))) {

@@ -1471,11 +1471,34 @@ impl<'a> Painter<'a> {
         Some((sp, self.wall_frame(sp, tx, ty, "c")))
     }
 
+    /// The cell nearest to an open one, itself first, whose tile says what its ground is, without
+    /// going through a wall: under a run of furniture lies the floor of its own room.
+    fn floor_near(&self, from: (i32, i32)) -> (i32, i32) {
+        let mut cells = vec![from];
+        let mut next = 0;
+        while let Some(&(x, y)) = cells.get(next) {
+            next += 1;
+            let says = |i: usize| {
+                let d = self.kind(i).def;
+                d.layer == Layer::Ground || d.ground.is_some()
+            };
+            if self.tile(x, y).is_some_and(says) {
+                return (x, y);
+            }
+            for cell in [(x, y + 1), (x - 1, y), (x + 1, y), (x, y - 1)] {
+                if self.open(cell.0, cell.1) && !cells.contains(&cell) {
+                    cells.push(cell);
+                }
+            }
+        }
+        from
+    }
+
     /// The ground beside a wall that divides two rooms: on each half of its cell that of the
     /// room on that side, or of the other when there is a wall there.
     fn ground_beside(&self, c: &mut Canvas, cam_x: i32, cam_y: i32, tx: i32, ty: i32) {
         let own = self.ground(tx, ty);
-        let side = |x: i32| self.open(x, ty).then_some((x, ty));
+        let side = |x: i32| self.open(x, ty).then(|| self.floor_near((x, ty)));
         let (w, e) = (side(tx - 1), side(tx + 1));
         for (from, cell) in [(0, w.or(e)), (TILE / 2, e.or(w))] {
             let Some(cell) = cell.filter(|&(x, y)| self.ground(x, y) != own) else {
