@@ -290,9 +290,10 @@ pub struct Session {
     pub emote: Option<talk::Emote>,
     /// The party members walking behind the hero; not saved.
     pub line: Vec<follow::Follower>,
-    /// While a scene with people walking plays (`walk:`, `appear:`): the game a step before
-    /// its trigger, which the autosave writes instead, so a game left in the middle plays
-    /// the scene again from the start. Not saved itself.
+    /// While a scene with people walking (`walk:`, `appear:`) or with `save_before` plays:
+    /// the game from before it, which the autosave writes instead, so a game left in the
+    /// middle plays the scene again from the start. Only the end of that same scene, or a
+    /// defeat in it, drops it. Not saved itself.
     pub scene_save: Option<GameState>,
     /// The ground of the map worked out so far, for the frames to come; not saved.
     pub ground: std::cell::RefCell<mapdraw::GroundCache>,
@@ -527,6 +528,8 @@ impl Card {
             CardKind::Defeat => {
                 let content = &app.ctx.content;
                 if let Some(s) = app.session.as_mut() {
+                    // The scene the battle was in is over: what is saved is the waking.
+                    s.scene_save = None;
                     let line = s.g.wake_after_defeat(content);
                     s.field = Field::enter(&s.g.map, &s.g, content);
                     s.walk = None;
@@ -1387,13 +1390,13 @@ impl App {
 
     /// A scene closed. Whoever it had on stage walks to where they belong now (a story spot,
     /// or out of the door to another map), as when the time of day turns, from where the
-    /// game was before the scene.
-    pub fn scene_over(&mut self) {
+    /// game was before the scene. `guarded`: the game kept in `scene_save` is that scene's.
+    pub fn scene_over(&mut self, guarded: bool) {
         let content = &self.ctx.content;
         let Some(s) = self.session.as_mut() else {
             return;
         };
-        let was = s.scene_save.take();
+        let was = if guarded { s.scene_save.take() } else { None };
         if s.field.staged.is_empty() && was.is_none() {
             return;
         }
