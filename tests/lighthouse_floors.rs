@@ -425,3 +425,57 @@ fn the_morning_after_keeps_its_scene() {
         "Gran is no longer in her room the morning after"
     );
 }
+
+/// Once the hero has covered the three, a blanket lies where each of them was, in the way as
+/// they were, and everything in the kitchen, the stairs and the way out are still reached.
+#[test]
+fn the_blankets_take_the_place_of_the_three() {
+    let c = content();
+    let m = c.map("lighthouse");
+    let before = ["bedtime", "massacre", "saw_family", "take_boat"];
+    let after = ["bedtime", "massacre", "saw_family", "take_boat", "farewell"];
+    let three = |flags: &[&str]| -> BTreeSet<(i32, i32)> {
+        let here = m.def.npcs.iter().filter(|n| holds(&n.when, flags));
+        here.map(|n| n.at).collect()
+    };
+    let blankets = |flags: &[&str]| -> BTreeSet<(i32, i32)> {
+        let here = m.def.patches.iter().filter(|p| holds(&p.when, flags));
+        here.filter(|p| p.tile == "covered_body")
+            .map(|p| p.at)
+            .collect()
+    };
+    let places = BTreeSet::from([(3, 3), (6, 3), (6, 5)]);
+    assert_eq!(three(&before), places, "the three on the floor");
+    assert_eq!(blankets(&before), BTreeSet::new(), "no blanket yet");
+    assert_eq!(three(&after), BTreeSet::new(), "nobody uncovered");
+    assert_eq!(blankets(&after), places, "a blanket on each");
+    for &p in &places {
+        assert!(!walk(&c, "lighthouse", &after, p), "{p:?} is not floor");
+        let reads = m.def.signs.iter().any(|s| {
+            s.at == p && s.scene.as_deref() == Some("covered_body") && holds(&s.when, &after)
+        });
+        assert!(reads, "the blanket at {p:?} says something");
+    }
+
+    // From the mat, where the scene leaves the hero.
+    let mut seen = BTreeSet::from([(4, 5)]);
+    let mut queue = VecDeque::from([(4, 5)]);
+    while let Some((x, y)) = queue.pop_front() {
+        for n in [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)] {
+            if walk(&c, "lighthouse", &after, n) && seen.insert(n) {
+                queue.push_back(n);
+            }
+        }
+    }
+    assert!(seen.contains(&(4, 6)), "the way out");
+    assert!(seen.contains(&(5, 2)), "the stairs");
+    let signs = m.def.signs.iter().filter(|s| holds(&s.when, &after));
+    let chests = m.def.chests.iter().map(|ch| ch.at);
+    for (x, y) in signs.map(|s| s.at).chain(chests) {
+        let beside = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)];
+        assert!(
+            beside.iter().any(|p| seen.contains(p)),
+            "nothing reads ({x}, {y})"
+        );
+    }
+}
