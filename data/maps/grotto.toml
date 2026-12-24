@@ -1,0 +1,61 @@
+# The sea cave on the Coast, among the rocks north-west of the landing. The way in from the sand
+# is at the foot of the map; the main way climbs past the niche of the twenty-three shells and
+# the pool that gives light, to a stone door left ajar. Two side ways end at a chest each.
+# Hand-made, not generated.
+#
+# Still to join: the way out at (5, 23) and (6, 23) to the coast, and the door at (23, 1) to
+# the hall behind it.
+
+id = "grotto"
+name = "The Grotto"
+kind = "dungeon"
+region = "Thornwick Vale"
+place = "grotto"
+music = "cave"
+dark = true
+# encounters = "grotto" goes here once the table is in data/encounters.toml.
+
+grid = '''
+##############################
+#####################==D==####
+####################=.....=###
+###################=.......###
+####=====##########........###
+###=.....=#########.......####
+###.......=#########.....#####
+###........#####====#...######
+###.......######....=...=#####
+####......===N==.........=####
+#####.....................=###
+#####......................###
+######....####.............###
+#####=...#######....oo.....###
+#####....#######...oooo....###
+####=...########...ooooo..####
+###=....=####===#....oo...####
+###......###=...##........####
+##=......###....####...#######
+##.......===....##==...==#####
+##...........#####.......=####
+###.........######........####
+####....##########.......#####
+#####..#######################
+'''
+
+[legend]
+"#" = "dwall"
+"." = "dfloor"
+"=" = "dwall_face"
+"D" = "sealed_door_open"
+"N" = "dwall_cracked"
+"o" = "dwater"
+
+[[chests]]
+id = "grotto_nook"
+at = [13, 17]
+item = "tonic"
+
+[[chests]]
+id = "grotto_hollow"
+at = [23, 21]
+item = "clear_drops"

@@ -37,3 +37,8 @@ emblem = "saltmere"
 name = "Reedholm"
 frame = "village"
 emblem = "reedholm"
+
+[grotto]
+name = "The Grotto"
+frame = "dungeon"
+emblem = "saltmere"
