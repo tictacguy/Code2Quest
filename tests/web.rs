@@ -66,6 +66,8 @@ fn at_a_corner() -> App {
         })
         .expect("open ground in a corner of the village");
     (s.g.x, s.g.y) = spot;
+    // The trees hold still, so a frame's diff is the step and nothing else.
+    s.field.wind = false;
     app
 }
 

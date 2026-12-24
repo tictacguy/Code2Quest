@@ -37,10 +37,10 @@ const SHUT: &[(&str, (i32, i32), &str)] = &[
     ("reedholm", (11, 41), "home_porch"),
     ("reedholm", (23, 41), "cottage_tile"),
     ("reedholm", (31, 41), "shop"),
-    ("thornwick", (33, 7), "home_long"),
-    ("thornwick", (28, 9), "home_porch"),
-    ("thornwick", (34, 18), "forge"),
-    ("thornwick", (34, 37), "home_porch"),
+    ("thornwick", (80, 11), "home_porch"),
+    ("thornwick", (83, 30), "forge"),
+    ("thornwick", (54, 46), "home_long"),
+    ("thornwick", (62, 46), "home_porch"),
 ];
 
 /// The real content, with `extra` appended to the files it names.
@@ -218,9 +218,9 @@ fn shutting_them_cuts_nothing_off() {
 #[test]
 fn a_door_with_a_warp_stays_open_whatever_its_condition() {
     // The forge in Thornwick, given a way in that opens only with a flag.
-    let warp = "\n[[warps]]\nat = [34, 18]\nto = \"inn\"\npos = [7, 8]\nwhen = [\"flag:test_forge_open\"]\n";
+    let warp = "\n[[warps]]\nat = [83, 30]\nto = \"inn\"\npos = [7, 8]\nwhen = [\"flag:test_forge_open\"]\n";
     let c = load(&[("data/maps/thornwick.toml", warp)]);
-    assert!(shut_cells(&c).iter().all(|s| s.1 != (34, 18)));
+    assert!(shut_cells(&c).iter().all(|s| s.1 != (83, 30)));
     for open in [false, true] {
         let mut g = game(&c, 12);
         if open {
@@ -228,11 +228,11 @@ fn a_door_with_a_warp_stays_open_whatever_its_condition() {
         }
         let f = Field::enter("thornwick", &g, &c);
         assert!(
-            c.walk_at(|x, y| f.tile(x, y), 34, 18),
+            c.walk_at(|x, y| f.tile(x, y), 83, 30),
             "flag {}: the forge's door can be stood on",
             if open { "set" } else { "not set" }
         );
-        assert_eq!(c.tile(f.tile(34, 18).unwrap()).id, "forge");
+        assert_eq!(c.tile(f.tile(83, 30).unwrap()).id, "forge");
     }
 }
 

@@ -7,7 +7,7 @@ and stood a head above everyone else; the villagers were 16x16 and looked like a
 
 - Thornwick and Saltmere, today on the left, at the new scale on the right:
   `world-scale/thornwick-compare.png`, `world-scale/saltmere-compare.png`
-  (`c2q-art walk --map thornwick --at 17,13` and `--map saltmere --at 10,6`, 1920x1080).
+  (`c2q-art walk --map thornwick --at 44,29` and `--map saltmere --at 10,6`, 1920x1080).
 - The eight classes in every frame, with the default look: `world-scale/classes-small.png`
 - Everyone, front, step, back, side and breath: `world-scale/people.png`
   (`python3 tools/art/art.py preview people OUT.png`).

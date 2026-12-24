@@ -2129,9 +2129,9 @@ fn the_bosses_go_by_their_chosen_names_in_both_languages() {
 
 #[test]
 fn thornwick_goes_up_and_down_only_by_its_steps() {
-    // The village stands on four levels (data/maps/thornwick.levels): the low land by the pond
-    // and the gate, the square, the north terrace and the Warmwell's rise. Steps join them
-    // where the paths go, and from the gate every level is reached.
+    // The village stands on two levels (data/maps/thornwick.levels): the ground with the gate,
+    // the square and the pond, and two terraces to the north, the Warmwell's and Ada's. Wide
+    // steps join them, and from the gate both are reached.
     let c = content();
     let levels = steps_only(
         &c,
@@ -2151,7 +2151,7 @@ fn thornwick_goes_up_and_down_only_by_its_steps() {
         .collect();
     assert_eq!(
         on,
-        BTreeSet::from(['0', '1', '2', '3']),
+        BTreeSet::from(['0', '1']),
         "the levels reached from the gate"
     );
 }
