@@ -959,15 +959,15 @@ CAST['dozzo'] = {   # the guard at the gate, cheerful and bored: a round steel c
     + [(2, 'down', rows_at(3, 3, ['ooR', 'oR', 'R'])), (2, 'up', rows_at(14, 3, ['Roo', '.Ro', '..R'])),
        (-1, 'left', rows_at(14, 3, ['ooR', 'oR', 'R']))],
 }
-CAST['scribbolo'] = {   # the archivist, fussy: bald with white tufts, spectacles, a quill behind his
+CAST['scribbolo'] = {   # the archivist, fussy: bald with white tufts, gold spectacles, a quill behind his
     # ear, an ink-blue gown with a white collar, a red book held to his chest
     'head': 'bald', 'body': 'robe',
     'keys': {'h': '4', 'H': '5', 'I': 'W', 'c': 'b', 'C': 'B', 'D': 'B', 'g': 'b', 'G': 'b', 'f': '1', 'F': '2'},
     'bed': {'over': []},
-    'over': [(1, 'down', merge(rows_at(6, 9, ['mWm..mWm']), {(9, 9): 'm', (10, 9): 'm'},
+    'over': [(1, 'down', merge(rows_at(6, 8, ['YYY..YYY', 'YmYYYYmY', 'YmY..YmY']),
                                rows_at(7, 13, ['WWWWWW', '.5..5.']),
                                rows_at(11, 14, ['rRRR', 'rRYR', 'rRRR', 'xWWW']), {(15, 16): 's'})),
-             (1, 'left', merge(rows_at(3, 9, ['mWm']), {(6, 9): 'm', (7, 9): 'm'}, rows_at(7, 13, ['WWWW']),
+             (1, 'left', merge(rows_at(4, 8, ['YYY', 'YmYYY', 'YmY']), rows_at(7, 13, ['WWWW']),
                                rows_at(5, 14, ['rRR', 'rRY', 'rRR', 'xWW']))),
              (1, 'up', rows_at(6, 13, ['WWWWWWWW'])),
              (2, 'down', blade([(16, 8), (17, 7), (17, 6), (18, 5), (18, 4), (18, 3)], '5WWWW5')),
