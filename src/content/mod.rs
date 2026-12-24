@@ -757,14 +757,22 @@ impl Content {
             err(format!("enemy {}: only bosses have phases", e.id));
         }
         let mut last = 1.0;
+        let mut art_before = &e.sprite;
         for (n, p) in e.phases.iter().enumerate() {
             let at = format!("enemy {}: phase {}", e.id, n + 2);
-            if !(p.below > 0.0 && p.below < last) {
-                err(format!(
-                    "{at}: below is between 0 and 1, lower than the phase before"
-                ));
+            match (p.below != 0.0, p.alone) {
+                (true, true) => err(format!("{at}: below and alone both set; keep one")),
+                (false, false) => err(format!("{at}: it needs below or alone")),
+                (false, true) => {}
+                (true, false) => {
+                    if !(p.below > 0.0 && p.below < last) {
+                        err(format!(
+                            "{at}: below is between 0 and 1, lower than the phase before"
+                        ));
+                    }
+                    last = p.below;
+                }
             }
-            last = p.below;
             if !(1..=3).contains(&p.actions_per_round) {
                 err(format!("{at}: actions_per_round is 1, 2 or 3"));
             }
@@ -778,6 +786,11 @@ impl Content {
                     err(format!("{at}: unknown action {}", a.skill));
                 }
             }
+            // The same art as before has no change to play.
+            if p.sprite.is_empty() || p.sprite == *art_before {
+                continue;
+            }
+            art_before = &p.sprite;
             let Some(sp) = art.sprite(&p.sprite) else {
                 err(format!("{at}: no sprite {}", p.sprite));
                 continue;
