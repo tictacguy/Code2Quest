@@ -349,8 +349,14 @@ pub fn map_canvas(app: &App, s: &Session, area: Rect) -> Canvas {
             }
         };
         let sprite = art.sprite(&def.sprite);
-        let frame = match sprite.and_then(|sp| sp.first_of(&["sleep"])) {
-            Some(f) if n.asleep => f.to_string(),
+        // On the ground in the `fallen` frame, in bed in the `sleep` one (or standing still).
+        let fallen = sprite
+            .and_then(|sp| sp.first_of(&["fallen"]))
+            .filter(|_| n.fallen);
+        let sleep = sprite.and_then(|sp| sp.first_of(&["sleep"]));
+        let frame = match (fallen, sleep) {
+            (Some(f), _) => f.to_string(),
+            (_, Some(f)) if n.asleep => f.to_string(),
             _ if n.asleep => person_frame(
                 sprite,
                 n.facing,

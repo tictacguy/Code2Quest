@@ -1250,6 +1250,12 @@ impl Content {
                         n.id, s.map
                     ));
                 }
+                if s.pose == Pose::Fallen {
+                    err(format!(
+                        "npc {}: fallen is for a place on a map, not a schedule",
+                        n.id
+                    ));
+                }
             }
         }
         for s in self.scenes.values() {
@@ -1439,6 +1445,26 @@ impl Content {
                 for c in &p.when {
                     if let Err(e) = self.check_cond(c) {
                         err(format!("map {id}: {e}"));
+                    }
+                }
+                match p.pose {
+                    Pose::Stand => {}
+                    Pose::Sleep => err(format!(
+                        "map {id}: npc {}: sleep is for a schedule, not a place on a map",
+                        p.npc
+                    )),
+                    Pose::Fallen => {
+                        if let Some(n) = self.npcs.get(&p.npc)
+                            && art
+                                .sprite(&n.sprite)
+                                .and_then(|sp| sp.first_of(&["fallen"]))
+                                .is_none()
+                        {
+                            err(format!(
+                                "map {id}: npc {}: sprite {} has no fallen frame",
+                                p.npc, n.sprite
+                            ));
+                        }
                     }
                 }
             }

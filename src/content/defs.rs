@@ -1056,6 +1056,10 @@ pub struct Placement {
     pub wander: i32,
     #[serde(default)]
     pub facing: Option<String>,
+    /// How they are there: standing (the default) or `fallen`, lying still on the ground in
+    /// their sprite's `fallen` frame, and still answering when spoken to.
+    #[serde(default)]
+    pub pose: Pose,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -1441,6 +1445,9 @@ pub enum Pose {
     Stand,
     /// In bed: they keep still, show their `sleep` frame if they have one, and do not talk.
     Sleep,
+    /// On the ground: they keep still in their `fallen` frame and still answer. Only for a
+    /// placement on a map, not a schedule.
+    Fallen,
 }
 
 #[derive(Clone, Debug, Deserialize)]

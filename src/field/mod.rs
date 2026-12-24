@@ -46,6 +46,9 @@ pub struct NpcInst {
     pub rest: Dir,
     /// Asleep at their spot (a schedule slot with `pose = "sleep"`).
     pub asleep: bool,
+    /// Lying on the ground where they are placed (`pose = "fallen"`): still, and drawn in
+    /// their `fallen` frame.
+    pub fallen: bool,
     /// The tiles still to walk, the next first, on the way to a new spot or out of a door
     /// when the time of day changed. Empty the rest of the time.
     pub route: Vec<(i32, i32)>,
@@ -478,6 +481,7 @@ impl Field {
                     when: Vec::new(),
                     wander: 1,
                     facing: None,
+                    pose: Default::default(),
                 });
             }
         }
@@ -499,24 +503,32 @@ impl Field {
                 .iter()
                 .find(|n| n.npc == p.npc && n.home == p.at)
                 .cloned();
-            npcs.push(kept.unwrap_or(NpcInst {
+            let fallen = p.pose == crate::content::Pose::Fallen;
+            let mut n = kept.unwrap_or(NpcInst {
                 npc: p.npc.clone(),
                 x: p.at.0,
                 y: p.at.1,
                 home: p.at,
-                wander: p.wander,
+                wander: if fallen { 0 } else { p.wander },
                 facing: placed_facing(p),
                 cooldown: 20,
                 step_anim: 0,
                 goal: None,
                 rest: placed_facing(p),
                 asleep: false,
+                fallen,
                 route: Vec::new(),
                 leaving: false,
                 bed: false,
                 stuck: 0,
                 behind: false,
-            }));
+            });
+            // On the ground they stay where they lie, whatever they were doing before.
+            n.fallen = fallen;
+            if fallen {
+                (n.x, n.y, n.wander, n.step_anim) = (p.at.0, p.at.1, 0, 0);
+            }
+            npcs.push(n);
         }
         // Whoever a scene has on stage stays as they are.
         npcs.extend(self.npcs.iter().filter(|n| staged(&n.npc)).cloned());
@@ -1214,7 +1226,8 @@ impl Field {
                 }
                 continue;
             }
-            if n.asleep {
+            // In bed or on the ground: they keep still.
+            if n.asleep || n.fallen {
                 continue;
             }
             if n.cooldown > 0 {
@@ -1430,6 +1443,7 @@ impl Field {
                 route,
                 leaving: true,
                 asleep: false,
+                fallen: false,
                 bed: false,
                 goal: None,
                 step_anim: 0,
@@ -1667,6 +1681,7 @@ impl Field {
             goal: None,
             rest: facing,
             asleep: false,
+            fallen: false,
             route: Vec::new(),
             leaving: false,
             bed: false,

@@ -167,6 +167,7 @@ impl Field {
             when: Vec::new(),
             wander: 0,
             facing: camp.facing.clone(),
+            pose: Default::default(),
         })
     }
 
