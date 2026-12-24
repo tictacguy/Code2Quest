@@ -472,8 +472,9 @@ fn a_pond_is_ringed_with_stones() {
 }
 
 /// A block of grass raised on sand, its west and east sides cells of a side piece (an object
-/// on grass): with an `inset` the sand comes `INSET` pixels into them, in shade on the east,
-/// and the grass no longer spills past them; without one the border lies on their edge.
+/// on grass): with an `inset` the sand comes `INSET` pixels into them, in shade on the east
+/// once the shadows are drawn, and the grass no longer spills past them; without one the border
+/// lies on their edge.
 #[test]
 fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
     let ctx = Ctx::boot(None).expect("content loads");
@@ -522,6 +523,13 @@ fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
         unreachable!()
     };
     let n = mapdraw::INSET;
+    // The ground with its shadows, before the sides are drawn over it.
+    let (w, h) = (boards[1].width, boards[1].height);
+    let win = (0, 0, w - 1, h - 1);
+    let mut shadows = Canvas::new((w * T) as usize, (h * T) as usize, INK);
+    inset.paint_ground(&mut shadows, 0, 0);
+    inset.paint_floor(&mut shadows, 0, 0, win);
+    inset.paint_structures(&mut shadows, 0, 0, win);
     let mut spilt = 0;
     // Away from the ends of the sides: their cells and the next ones out.
     for wy in 6 * T..12 * T {
@@ -533,9 +541,10 @@ fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
             if x < T - n {
                 assert_eq!((a, b), (g, g), "{wx},{wy}: grass on the east side");
             } else if x < T {
+                assert_eq!(b, s, "{wx},{wy}: sand in the strip");
                 assert_eq!(
-                    b,
-                    s.lerp(INK, mapdraw::INSET_SHADE),
+                    shadows.get(wx as usize, wy as usize),
+                    s.lerp(INK, 0.35),
                     "{wx},{wy}: sand in shade"
                 );
             } else {

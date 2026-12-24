@@ -112,9 +112,22 @@ const BANK: (f32, f32) = (-4.0, 0.0);
 const STONE: i32 = 4;
 const STONE_R: (f32, f32) = (1.9, 2.7);
 /// The side of a cell with an `inset` shows its neighbour's ground in a strip this many
-/// pixels wide, darkened this much towards the ink on the east side, the shade of the bank.
+/// pixels wide.
 pub const INSET: i32 = 3;
-pub const INSET_SHADE: f32 = 0.35;
+/// The shade east of a scarp, from its wall on: how many in sixteen pixels of each column are
+/// in it, the strip of the `inset` and one more whole, then thinning out.
+pub const SCARP_SHADE: [i32; 7] = [16, 16, 16, 16, 12, 8, 4];
+/// Beside the face at a scarp's south end the shade thins out down to nothing at this row of
+/// the face's last cell.
+const SCARP_SHADE_END: i32 = 13;
+/// Under the scarp's north corner the shade opens aslant: its first column starts at this row
+/// of the cell, each of the others one lower.
+const SCARP_SHADE_START: i32 = 3;
+/// The rows under a face that its own shade (`scarp_shade`) darkens.
+const FACE_SHADE: i32 = 4;
+/// The order in which four pixels one under the other fill, each column a row further on than
+/// the one before, so every column has its own share.
+const DITHER: [i32; 4] = [0, 8, 4, 12];
 
 /// Signed distance in pixels from a point (`dx`, `dy`) away from a corner of the cells to the
 /// ground covering `cells` of the four that meet there (bit 0 the top left, 1 the top right,
@@ -567,15 +580,6 @@ impl<'a> Painter<'a> {
         self.ground(x, y)
     }
 
-    /// `col` in the shade of the bank when the world pixel lies in an east inset strip.
-    fn shaded(&self, col: Rgb, wx: i32, wy: i32) -> Rgb {
-        if self.strip(wx, wy) == 1 {
-            col.lerp(INK, INSET_SHADE)
-        } else {
-            col
-        }
-    }
-
     /// The frame a sprite with an `[anim]` table shows now at this cell; None for one
     /// without a table.
     pub fn anim_frame<'s>(
@@ -635,8 +639,7 @@ impl<'a> Painter<'a> {
     /// The colour of the ground at a world pixel.
     pub fn ground_px(&self, wx: i32, wy: i32) -> Rgb {
         let (x, y) = (wx.div_euclid(TILE), wy.div_euclid(TILE));
-        let col = self.ground_of(self.source(x, y, wx, wy), wx, wy);
-        self.shaded(col, wx, wy)
+        self.ground_of(self.source(x, y, wx, wy), wx, wy)
     }
 
     /// The colour of the ground at a world pixel, the ground of cell (`tx`, `ty`) its own.
@@ -1225,7 +1228,6 @@ impl<'a> Painter<'a> {
             return false;
         }
         let corner = self.corner(own, cx, cy, at);
-        let shade = self.strip(at.0, at.1) == 1;
         let textures = self.textures(&corner, tx, ty);
         let texel = |k: usize, wx: i32, wy: i32| self.sample(textures[k], wx, wy);
         for y in y0..y1 {
@@ -1237,15 +1239,7 @@ impl<'a> Painter<'a> {
                 } else {
                     self.colour(&corner, wx, wy, |k| texel(k, wx, wy))
                 };
-                c.set(
-                    x,
-                    y,
-                    if shade {
-                        col.lerp(INK, INSET_SHADE)
-                    } else {
-                        col
-                    },
-                );
+                c.set(x, y, col);
             }
         }
         true
@@ -1534,7 +1528,8 @@ impl<'a> Painter<'a> {
                     continue;
                 };
                 let d = self.kind(idx).def;
-                if d.layer != Layer::Floor {
+                // The shade east of a scarp is drawn with the others (`scarp_shades`).
+                if d.layer != Layer::Floor || d.id.starts_with("scarp_shade_e") {
                     continue;
                 }
                 if let Some(sp) = self.art.sprite(self.sprite_name(d, tx, ty)) {
@@ -1626,6 +1621,7 @@ impl<'a> Painter<'a> {
             }
         }
         self.building_shadows(win, cam_x, cam_y, &mut shade);
+        self.scarp_shades(win, cam_x, cam_y, &mut shade);
         for (i, _) in mask.iter().enumerate().filter(|(_, m)| **m) {
             let (x, y) = ((i % c.width) as i32, (i / c.width) as i32);
             let cell = ((x + cam_x).div_euclid(TILE), (y + cam_y).div_euclid(TILE));
@@ -1880,6 +1876,85 @@ impl<'a> Painter<'a> {
             (0, 0)
         };
         (tx * TILE + TILE / 2 + jx, ty * TILE + TILE + jy)
+    }
+
+    /// The id of the scarp piece at a cell, without its skin: "e", "ne", "s_in_w"...
+    fn scarp(&self, tx: i32, ty: i32) -> Option<&'a str> {
+        let id = self
+            .kind(self.tile(tx, ty)?)
+            .def
+            .id
+            .strip_prefix("scarp_")?;
+        ["earth_", "rock_", "stone_"]
+            .iter()
+            .find_map(|skin| id.strip_prefix(skin))
+    }
+
+    /// Whether the scarp piece at a cell is a face, seen from the south.
+    fn scarp_face(&self, tx: i32, ty: i32) -> bool {
+        self.scarp(tx, ty)
+            .is_some_and(|p| p == "s" || p.starts_with("s_"))
+    }
+
+    /// The shade that scarps cast on the lower ground east of them, one band all the way down
+    /// a side whatever stands or lies on that ground: it opens under the north corner, and
+    /// thins out beside the face at the south end. It comes from the scarp's own cells, not from
+    /// the cells it falls on. None on water, in a wood, or where a face has its shade already.
+    fn scarp_shades(
+        &self,
+        win: (i32, i32, i32, i32),
+        cam_x: i32,
+        cam_y: i32,
+        shade: &mut impl FnMut(i32, i32),
+    ) {
+        if !self.insets {
+            return;
+        }
+        let (x0, y0, x1, y1) = win;
+        for ty in y0..=y1 {
+            for tx in (x0 - 1)..=x1 {
+                // Rows of face from the south end of a side to here, this one included.
+                let mut faces = 0;
+                while self.scarp_face(tx, ty - faces) {
+                    faces += 1;
+                }
+                if self.inset(tx, ty - faces) != 1 {
+                    continue;
+                }
+                let east = self.tile(tx + 1, ty).map(|i| self.kind(i).def);
+                if self.water(tx + 1, ty) || east.is_some_and(|d| d.forest.is_some()) {
+                    continue;
+                }
+                let corner = self.scarp(tx, ty) == Some("ne");
+                let shaded = east.is_some_and(|d| {
+                    d.id.starts_with("scarp_shade") && !d.id.starts_with("scarp_shade_e")
+                });
+                let mut left = 0;
+                while faces > 0 && self.scarp_face(tx, ty + left + 1) {
+                    left += 1;
+                }
+                let end = (faces + left - 1) * TILE + SCARP_SHADE_END;
+                for y in 0..TILE {
+                    for (d, &full) in (0..).zip(&SCARP_SHADE) {
+                        if corner && y < SCARP_SHADE_START + d
+                            || shaded && y < FACE_SHADE && d >= INSET
+                        {
+                            continue;
+                        }
+                        // In sixteenths, times `end` beside a face.
+                        let (full, of) = match faces {
+                            0 => (full, 1),
+                            n => (full * (end - (n - 1) * TILE - y).max(0), end),
+                        };
+                        let (wx, wy) = (tx * TILE + TILE - INSET + d, ty * TILE + y);
+                        let order = DITHER[((wx + wy) & 3) as usize] + (wx & 3);
+                        if order * of < full {
+                            shade(wx - cam_x, wy - cam_y);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// The shadows of the buildings with `wall_shadow` that can reach the window: each one's
