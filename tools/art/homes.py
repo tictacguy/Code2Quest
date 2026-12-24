@@ -13,6 +13,7 @@
 
 The three wall pieces are 16x24 overlays on the low row, like wall_painting in rooms.py.
 Standard library only."""
+import cottage
 import topdown
 from common import grid, sprite_text
 from furnish import cells
@@ -160,6 +161,7 @@ def sprites():
 
     def one(name, rows, what):
         out.append((OUT, sprite_text(name, len(rows[0]), len(rows), [('base', rows)], what)))
+    out += cottage.sprites()
     one('cradle_wood', cradle_wood(), 'A cradle on rockers, full of split logs.')
     o = oars()
     for side, x in (('l', 0), ('r', 16)):
