@@ -3,8 +3,8 @@ scene `bs_archive_warden` (scenes.py), seen from above on the map. The same grey
 columns, the arched niches full of coloured books, the great round wheel in the middle of the far
 wall, the circle of rune light cut into the floor, books in heaps and candles.
 
-One green only: everything that shines here is `T` (rune), as in the scene, with `V` for the
-marks inside the circle and `t` for the cut's edge.
+One green only: everything that shines here is `T` (rune), and nothing else is green or teal but
+the moss and the books.
 
 The walls and the floor come from dungeon.sprite, so the pieces stay in step with them. The far
 wall is two rows high: `lair_wall_top` over `lair_wall`. Standard library only."""
@@ -176,7 +176,7 @@ def wheel(eight=False):
                 d = math.hypot(x + .5 - cx, y + .5 - cy)
                 a = (math.atan2(y + .5 - cy, x + .5 - cx) / (2 * math.pi) * n + rad) % 1
                 if abs(d - rad) < .56 and gap < a:
-                    c.put(x, y, 'T' if a < .8 else 't')
+                    c.put(x, y, 'T')
     for t in range(-15, 16):                                        # the spokes, two pixels, lit on the left and on top
         c.put(cx - 1, cy + t, '4')
         c.put(cx, cy + t, '3')
@@ -223,21 +223,16 @@ def circle(f, lit=True):
             d = math.hypot(x - c, y - c)
             if 32 <= d <= 36:
                 g[y][x] = 'T'
-            elif 31 <= d < 32 or 36 < d <= 37:
-                g[y][x] = 't'
-            elif 25 <= d <= 28:                                     # the marks inside
-                a = (math.atan2(y - c, x - c) / (2 * math.pi) * 24) % 1
-                i = int((math.atan2(y - c, x - c) / (2 * math.pi) * 24) % 24)
-                if .22 < a < .78:
-                    g[y][x] = 'T' if (i + f) % 4 == 0 else 'V'
-            elif 37 < d < 41 and bayer(x, y) < (41 - d) / 8 and g[y][x] in '12':
-                g[y][x] = 't'                                       # its light on the flags outside
-            elif 28 < d < 31 and bayer(x, y) < .3 and g[y][x] in '12':
-                g[y][x] = 't'
+            elif 31 <= d < 32 or 36 < d <= 37:                      # the cut's edge, plain dark stone
+                g[y][x] = '1'
+            elif 25 <= d <= 28:                                     # the marks inside, one in four resting
+                turn = math.atan2(y - c, x - c) / (2 * math.pi) * 24
+                if .22 < turn % 1 < .78:
+                    g[y][x] = '1' if (int(turn % 24) + f) % 4 == 0 else 'T'
     if not lit:
         for row in g:
             for x, k in enumerate(row):
-                row[x] = {'T': '1', 'V': '1', 't': '2'}.get(k, k)
+                row[x] = {'T': '1'}.get(k, k)
     ox, oy = CX0 * 16 % n, CY0 * 16 % n
     return [[g[(y - oy) % n][(x - ox) % n] for x in range(n)] for y in range(n)]
 
