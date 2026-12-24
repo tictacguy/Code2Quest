@@ -7305,6 +7305,54 @@ wall_shadow = true
 
 # Tall pieces on the floor against the back wall, one cell of foot, rising over the wall's face.
 [[tile]]
+id = "console_l"
+sprite = "console_l"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "console_r"
+sprite = "console_r"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "mirror_tall"
+sprite = "mirror_tall"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "ice"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
+id = "toy_shelf"
+sprite = "toy_shelf"
+walk = false
+encounter = 0.0
+glyph = "["
+color = "tan"
+tall = true
+layer = "object"
+shadow = false
+wall_shadow = true
+
+[[tile]]
 id = "sideboard_tall"
 sprite = "sideboard_tall"
 walk = false
