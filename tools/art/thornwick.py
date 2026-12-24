@@ -228,17 +228,12 @@ def sheep_pen():
 
 
 def sheep_pen_gored():
-    """The pen's stake where a hurdle has been torn away: two pale gouges slanting the same way, as a pair
-    of horns leaves them, and the splintered end of the hurdle below it."""
+    """The pen's stake by the gap with the marks of two horns: two short, deep notches side by side at
+    one height, pale torn wood on the lit edge and the dark of the hole beside it."""
     frames = dict(sheep_pen())
     g = frames['post']
-    for y0 in (3, 7):                                                # the gouges, one above the other
-        for k in range(4):
-            g[y0 + k][6 + k] = 'S'
-            g[y0 + k + 1][6 + k] = 'K' if k < 2 else 'u'
-    g[13][5:11] = list('mmZXmm')
-    g[14][6:10] = list('mzXm')
-    g[15][6:10] = list('.mm.')
+    for y, row in enumerate(('SUSu', 'SKSK', 'SKSK', 'nKUK'), 5):
+        g[y][6:10] = list(row)
     return list(frames.items())
 
 

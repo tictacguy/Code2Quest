@@ -908,24 +908,27 @@ CAST['keep_lady_old'] = {   # Helka, the old lady of the house: grey hair drawn 
 }
 KEEP = ['keep_cook', 'keep_scullion', 'keep_maid', 'keep_maid_b', 'keep_steward', 'keep_lady', 'keep_lady_old']
 
-# The townsfolk of the second Thornwick. The family: Mira's black hair, oak brown and an ember neckerchief
+# The townsfolk of the second Thornwick. The family: Mira's black hair and
+# her ember scarf, in the same two colours, knotted in front and showing from every side
+SCARF = {'down': merge(rows_at(7, 13, ['oOOOOo']), {(9, 14): 'o', (10, 14): 'o'}),
+         'up': merge(rows_at(6, 13, ['oOOOOOOo']), {(9, 14): 'o', (10, 14): 'o'}),
+         'left': merge(rows_at(7, 13, ['oOOo']), {(7, 14): 'o'})}
 SHELL = ['.W..', 'W6Wx', 'WW6x', '.xx.']
-CAST['nilo'] = {    # Mira's little brother: her black hair all on end, her ember scarf, a shell in his hand
+CAST['nilo'] = {    # Mira's little brother: her black hair all on end, her scarf, a shell in his hand
     'head': 'spiky', 'small': True,
     'keys': {'h': 'K', 'H': '1', 'I': '2', 'c': 'x', 'C': 'w', 'D': 'W', 'g': 'u', 'G': 'U', 'p': 'u', 'P': 'U', 'f': 's', 'F': 'S'},
-    'over': [(2, 'down', merge(rows_at(7, 13, ['oOOOOo']), {(12, 14): 'o', (12, 15): 'O'},
-                               rows_at(6, 8, ['SSSSSSSS']), rows_at(1, 14, SHELL))),
-             (2, 'up', merge(rows_at(6, 13, ['oOOOOOOo']), rows_at(15, 14, SHELL))),
-             (2, 'left', merge(rows_at(7, 13, ['oOOo']), {(5, 8): 'S'}, rows_at(3, 14, SHELL)))]}
+    'over': [(2, 'down', merge(SCARF['down'], rows_at(6, 8, ['SSSSSSSS']), rows_at(1, 14, SHELL))),
+             (2, 'up', merge(SCARF['up'], rows_at(15, 14, SHELL))),
+             (2, 'left', merge(SCARF['left'], {(5, 8): 'S'}, rows_at(3, 14, SHELL)))]}
 BOWL = ['UOOU', 'nUUu', '.uu.']
 CAST['ommelda'] = {  # their mother: the same black hair going grey, in a bun; sleeves up, a bowl always in hand
     'head': 'bun', 'body': 'robe_bare',
     'keys': {'h': 'K', 'H': '1', 'I': '3', 'c': 'b', 'C': 'B', 'D': 'c', 'g': 'x', 'G': 'w', 'f': 'u', 'F': 'U'},
-    'over': [(1, 'down', merge({(4, 8): '4', (4, 9): '3', (5, 7): '4', (15, 8): '4', (15, 9): '3'}, rows_at(7, 13, ['oOOOOo']),
+    'over': [(1, 'down', merge({(4, 8): '4', (4, 9): '3', (5, 7): '4', (15, 8): '4', (15, 9): '3'},
                                rows_at(7, 14, ['wWWWWx', 'wWWWWx']), band(16, 6, 13, 'x'), rows_at(6, 17, ['wWWWWWWx', 'wWWWWWWx', 'xxxxxxxx']),
-                               rows_at(15, 14, BOWL))),
-             (1, 'up', merge({(4, 9): '4', (15, 9): '4'}, rows_at(6, 13, ['oOOOOOOo']), band(16, 6, 13, 'x'), rows_at(9, 17, ['wx', 'wx']))),
-             (1, 'left', merge({(8, 8): '4', (8, 9): '4', (9, 7): '4'}, rows_at(7, 13, ['oOOo']), rows_at(7, 16, ['xx', 'Ww', 'Ww', 'Wx']), rows_at(3, 14, BOWL)))]}
+                               SCARF['down'], rows_at(15, 14, BOWL))),
+             (1, 'up', merge({(4, 9): '4', (15, 9): '4'}, SCARF['up'], band(16, 6, 13, 'x'), rows_at(9, 17, ['wx', 'wx']))),
+             (1, 'left', merge({(8, 8): '4', (8, 9): '4', (9, 7): '4'}, SCARF['left'], rows_at(7, 16, ['xx', 'Ww', 'Ww', 'Wx']), rows_at(3, 14, BOWL)))]}
 EARS = {(3, 9): 's', (3, 10): 's', (16, 9): 's', (16, 10): 's', (4, 10): 's', (15, 10): 's'}   # not k: sleep() finds the chin by it
 CAST['aldren'] = {  # the bailiff: white hair combed back, a trimmed beard, a long green coat, the chain of office
     'head': 'combed', 'body': 'robe',
@@ -974,8 +977,9 @@ KNOT_ROUND = ['.KuuK.', 'KuUnuK', 'KuUUuK', 'KKuuKK']
 
 
 def pencil_knot(x):
-    """Hair up in a round knot on the crown, a pencil stuck through it."""
-    return merge(rows_at(x, 0, KNOT_ROUND), {(x+6, 0): 'q', (x+5, 1): 'Y', (x+4, 1): 'Y', (x, 3): 'Y', (x-1, 3): 'Y', (x-2, 4): '1'})
+    """Hair up in a round knot on the crown, a pencil stuck through it. It starts on row 2, so that its
+    outline is whole and the idle frame, which repeats row 0, has an empty row to repeat."""
+    return merge(rows_at(x, 2, KNOT_ROUND), {(x+6, 2): 'q', (x+5, 3): 'Y', (x+4, 3): 'Y', (x, 5): 'Y', (x-1, 5): 'Y', (x-2, 6): '1'})
 
 
 CAST['skrimpa'] = { # the shopkeeper: a pencil through her knot, a shop apron with pockets, the ledger, the store's keys

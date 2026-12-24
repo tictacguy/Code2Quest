@@ -1132,33 +1132,27 @@ def floor_earth():
 
 
 def hay():
-    """Loose hay for a stable, two cells wide, 32x24: a heap with two humps and a ragged back, drawn
-    as stalks laid over each other from the back to the front, darker toward the foot, some of
-    them sticking out all round."""
+    """Loose hay for a stable, two cells wide, 32x24: one round heap, lit from the upper left, drawn as
+    short stalks falling along its curve, with an outline all round and three stalks sticking out."""
     g = grid(32, 24)
-    hump = lambda x, c, h, w: h * max(0, 1 - ((x - c) / w) ** 2) ** .75
-    top = [22 - round(max(hump(x, 11, 14, 11), hump(x, 21, 10, 10)) - 2.4 * speck(x, 4, 5)) for x in range(32)]
-    for x in range(1, 31):
-        for y in range(max(3, top[x]), 23):
-            g[y][x] = 'n' if y > 20 else 'Y'
-    for i in range(150):                                            # the stalks, row after row
-        y, x = 7 + i // 10, int(speck(i, 1, 21) * 31)
-        slope = (-1, -1, 0, 1, 1)[int(speck(i, 3, 21) * 5)]
-        deep = (y - top[x]) / 15 + (x - 15) / 70
-        key = ('LfEY' if deep < .3 else 'EYYn' if deep < .7 else 'YnyX')[int(speck(i, 2, 21) * 4)]
-        for k in range(4):
-            px, py = x + k, y + slope * (k // 2)
-            if px < 32 and py < 23 and g[py][px] != '.':
+    top = [22 - round(17 * max(0, 1 - (abs(x - 15) / 15) ** 2.1) ** .8) for x in range(32)]
+    shade = lambda x, y: (x - 8) / 40 + (y - 5) / 22                 # 0 where the light falls, 1 at the foot
+    for x in range(1, 30):
+        for y in range(top[x], 23 if 2 < x < 28 else 22):
+            d = shade(x, y)
+            g[y][x] = 'E' if d < .25 else 'Y' if d < .95 else 'n'
+    for i in range(80):                                             # the stalks, falling away from the top
+        x, y = i * 11 % 29 + 1, 5 + i * 17 // 80
+        d, lean = shade(x, y), (x - 15) / 11
+        key = ('LEf' if d < .3 else 'EYL' if d < .6 else 'nEY' if d < .9 else 'nXY')[int(speck(i, 3, 21) * 3)]
+        for k in range(3 + i % 2):
+            px, py = x + (k if lean > 0 else -k), y + round(abs(lean) * k)
+            if 0 < px < 30 and top[px] <= py < 22:
                 g[py][px] = key
-    for x, d in ((5, -1), (9, 1), (14, -1), (17, 1), (24, 1), (28, 1), (2, -1)):  # stalks sticking out
-        y = max(3, top[x])
-        for k in range(1, 3):
-            if 0 <= x + d * k < 32 and y - k >= 0:
-                g[y - k][x + d * k] = 'E' if d < 0 else 'Y'
-    g = ink(g)
-    for x, y, c in ((0, 21, 'Y'), (1, 23, 'E'), (2, 23, 'Y'), (13, 23, 'E'), (14, 23, 'Y'), (15, 23, 'Y'), (25, 23, 'Y'), (30, 22, 'Y'), (31, 23, 'E')):
-        g[y][x] = c
-    return g
+    for stalk, key in ((((11, 5), (10, 4), (9, 4)), 'E'), (((25, 11), (26, 10), (27, 10)), 'Y'), (((29, 21), (30, 21)), 'E')):
+        for x, y in stalk:
+            g[y][x] = key
+    return ink(g)
 
 
 def hay_low():
