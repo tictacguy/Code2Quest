@@ -185,8 +185,9 @@ def wheel(eight=False):
     if eight:
         for t in range(-11, 12):
             for s in (1, -1):
-                c.put(cx - .5 + t, cy - .5 + s * t, '4')
-                c.put(cx + .5 + t, cy - .5 + s * t, '3')
+                y = cy + t if s > 0 else cy - 1 - t
+                c.put(cx + t - 1, y, '4')
+                c.put(cx + t, y, '3')
     c.ellipse(cx, cy, 3.6, 3.6, '2345')
     for x, y in ((cx - 1, cy - 1), (cx, cy - 1), (cx - 1, cy), (cx, cy)):
         c.put(x, y, 'K')
