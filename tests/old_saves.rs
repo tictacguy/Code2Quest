@@ -259,6 +259,9 @@ fn nobody_wakes_in_water_that_was_land() {
 fn a_quest_whose_giver_is_parked_is_not_shown_but_waits_in_the_save() {
     let (art, c) = load(|_, t| t.to_string());
     let mut c = c.unwrap();
+    for n in c.npcs.values_mut() {
+        n.parked = false;
+    }
     let g = read(THORNWICK, &c);
     let title = |q: &str| c.quests[q].title.clone();
     let (main, side) = (title("sunken_archive"), title("rook_remedy"));

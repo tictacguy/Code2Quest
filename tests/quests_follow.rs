@@ -16,7 +16,12 @@ const OVER: &str = "bounty_pack";
 /// The village with the main quest taken on first, the side quest after it, and a bounty
 /// already done.
 fn village() -> App {
-    let mut app = demo::village(Ctx::boot(None).expect("content loads"));
+    let mut ctx = Ctx::boot(None).expect("content loads");
+    // Whoever the story has set aside is about here, and so are their quests.
+    for n in ctx.content.npcs.values_mut() {
+        n.parked = false;
+    }
+    let mut app = demo::village(ctx);
     let s = app.session.as_mut().unwrap();
     s.g.quests.clear();
     s.g.apply_all(&[format!("quest:start:{MAIN}")], &app.ctx.content);
