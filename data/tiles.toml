@@ -9550,6 +9550,20 @@ layer = "object"
 ground = "grotto_face"
 shadow = false
 
+[[tile]]
+id = "shell_glint"
+sprite = "shell_glint"
+alt = ["shell_glint_b"]
+walk = true
+encounter = 1.0
+glyph = "."
+color = "stone-3"
+layer = "object"
+ground = "grotto_floor"
+shadow = false
+glow = 5
+glow_color = "rune"
+
 # The homes of Thornwick, from tools/art/homes.py.
 
 [[tile]]

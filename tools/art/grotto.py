@@ -5,9 +5,10 @@
   grotto_face    64x16, the front of its walls: raw rock crusted with shells.
   shells_w ...   the crust along the walls seen from above, on the side that meets the floor.
   grotto_pool    128x64, three frames, the water that gives light: the sea-teal of the runes.
-  shell_niche    80x16, a shelf cut in the face with twenty-three shells in a row, from the
+  shell_niche    112x24, a shelf cut in the face with twenty-three shells in a row, from the
                  smallest to the largest; the fourth has been set down out of its place.
   shell_niche_set  the same row with the fourth put back.
+  shell_glint    16x16, a shell fallen on the floor with the water's light caught in its mouth.
   stone_door_ajar  48x32, a door of dressed stone in the raw rock, open by a hand, with the wall
                  on both sides of it.
 
@@ -214,38 +215,55 @@ def pool(f):
 
 
 # ---------- the niche ----------
-WIDTHS = [1] * 6 + [2] * 8 + [3] * 6 + [4] * 3
-LITTLE = {1: [['a'], ['a', 'c']], 2: [['ab', 'bc'], ['ab', 'ab', 'bc']], 3: [['.b.', 'abc', 'abc'], ['.b.', 'abc', 'abc', 'abc']],
-          4: [['.ab.', 'abcb', 'abcb', '.bc.'], ['.ab.', 'abcb', 'abcb', 'abcb', '.bc.']]}
+# Twenty-three widths, never going down. The one Mira moves is the twentieth in size: in its
+# orange, and three times as wide as its neighbours, it is plainly wrong as the fourth.
+WIDTHS = [2] * 8 + [3] * 5 + [4] * 4 + [5] * 2 + [6] * 2 + [7] * 2
+MOVED = 19
+PALE = [('W', 'f', 'e'), ('f', 'e', 'z'), ('5', 'S', 'q')]
+ORANGE = ('O', 'o', 'o')
+assert len(WIDTHS) == 23 and WIDTHS == sorted(WIDTHS)
+LEDGE = 96                                                          # six cells of wall
 
 
-assert len(WIDTHS) == 23
+# The shells of the row, by width: they lie on their mouth like those on the walls, the hinge up,
+# ribs that spread down to a scalloped rim.
+FAN = {2: ['a.', 'bc'], 3: ['.a.', 'aac', 'b.c'], 4: ['.a..', 'aab.', 'acb.', 'a.b.'],
+       5: ['.aab.', '.acb.', 'acacb', 'acacb', 'a.a.b'],
+       6: ['..ab..', '.aabb.', '.acab.', 'acacab', 'acacab', 'a.a.bb'],
+       7: ['..aab..', '..acb..', '.aacbb.', 'acacacb', 'acacacb', 'acacacb', 'a.a.b.b']}
 
 
 def niche(tidy):
-    """A shelf cut in the face, five cells long. The row stands on it, one size after the other."""
+    """A shelf cut in the face, six cells long and a cell and a half high: the row stands on it,
+    one size after the other. Its door cell is the fourth of the six, so the sprite is seven wide
+    with the last one empty."""
     base = face_rock()
-    g = [[base[y][x % 64] for x in range(80)] for y in range(16)]
-    for y in range(4, 13):
-        for x in range(80):
-            cut = 1 if y in (5, 12) else 3 if y == 4 else 0
-            if cut <= x < 80 - cut:
-                g[y][x] = 'K' if y < 6 else '1'
-    for x in range(80):
-        g[12][x] = '4' if 1 <= x < 79 else g[12][x]                 # the ledge, lit
-        g[13][x] = '3' if 1 <= x < 79 else g[13][x]
-    x = 3
-    for n, w in enumerate(WIDTHS):
-        shape = LITTLE[w][0 if n < {1: 3, 2: 10, 3: 17, 4: 22}[w] else 1]
-        up = 0
-        if n == 3 and not tidy:                                     # one of the large ones, by mistake
-            shape = ['a', 'a', 'b', 'b', 'c']
-        tint = TINTS[n % len(TINTS)]
-        for j, r in enumerate(shape):
-            for i, k in enumerate(r):
-                if k != '.':
-                    g[12 - len(shape) + j - up][x + i] = tint['abc'.index(k)]
-        x += w + 1
+    g = grid(112, 24)
+    for y in range(24):
+        for x in range(LEDGE):
+            g[y][x] = base[(y - 8) % 16][x % 64]
+    for y in range(5, 22):
+        cut = 4 if y == 5 else 2 if y == 6 else 1
+        for x in range(cut, LEDGE - cut):
+            g[y][x] = 'K'
+    for x in range(1, LEDGE - 1):
+        g[20][x], g[21][x], g[22][x] = '4', '3', '1'                # the ledge, lit
+    row = [(w + (n >= MOVED), n) for n, w in enumerate(WIDTHS)]     # a little air round the largest
+    gap = WIDTHS[MOVED] + 1
+    if not tidy:
+        big = row.pop(MOVED)
+        row.insert(MOVED, (gap, None))                              # the place it left
+        row.insert(3, big)
+    x = (LEDGE - sum(w for w, _ in row)) // 2
+    for w, n in row:
+        if n is not None:
+            tint = ORANGE if n == MOVED else PALE[n % len(PALE)]
+            shape = FAN[WIDTHS[n]]
+            for j, r in enumerate(shape):
+                for i, k in enumerate(r):
+                    if k != '.':
+                        g[20 - len(shape) + j][x + i] = tint['abc'.index(k)]
+        x += w
     return g
 
 
@@ -290,6 +308,24 @@ def door():
     return g
 
 
+GLINTS = [(['.fef.', 'fezee', 'fezez', '.TDT.'], 5, 6), (['..ff.', 'Tefze', 'Dezze', 'Tefze', '..zz.'], 8, 7)]
+
+
+def glint(v):
+    """One shell alone on the floor, lying as it fell, a little of the water's teal inside it."""
+    g = grid(16, 16)
+    rows, x, y = GLINTS[v]
+    for j, r in enumerate(rows):
+        for i, k in enumerate(r):
+            if k != '.':
+                g[y + j + 1][x + i + 1] = 'K'
+    for j, r in enumerate(rows):
+        for i, k in enumerate(r):
+            if k != '.':
+                g[y + j][x + i] = k
+    return g
+
+
 def door_in_wall():
     """The door with the face of the wall on both sides of it, three cells: they are its foot."""
     wall, d = face(), door()
@@ -310,10 +346,13 @@ def sprites():
         sprite_text('grotto_rock', 64, 64, [('base', rock())], 'The top of its walls.'),
         sprite_text('grotto_face', 64, 16, [('base', face())], 'The front of its walls, crusted with shells, every mouth towards the room.'),
         sprite_text('grotto_pool', 128, 64, [(f'f{i}', pool(i)) for i in range(3)], 'The water that gives light.'),
-        sprite_text('shell_niche', 80, 16, [('base', niche(False))], 'Twenty-three shells in a row, the fourth out of its place.'),
-        sprite_text('shell_niche_set', 80, 16, [('base', niche(True))], 'The same, the fourth put back.'),
+        sprite_text('shell_niche', 112, 24, [('base', niche(False))], 'Twenty-three shells in a row, the fourth out of its place.'),
+        sprite_text('shell_niche_set', 112, 24, [('base', niche(True))], 'The same, the fourth put back.'),
         sprite_text('stone_door_ajar', 48, 32, [('base', door_in_wall())], 'A door of dressed stone, ajar.'),
     ]
+    for v in range(2):
+        blocks.append(sprite_text('shell_glint' + ('_b' if v else ''), 16, 16, [('base', glint(v))],
+                                  "A fallen shell with the water's light in it."))
     for n, s in enumerate(RIMS):
         for v in range(2):
             name = f'shells_{s}' + ('_b' if v else '')
