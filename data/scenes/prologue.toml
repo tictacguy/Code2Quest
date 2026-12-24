@@ -331,41 +331,109 @@ go = "b"
 
 [scene.nodes.b]
 frame = "st8_night"
-say = [["Past midnight, a green light flickers at the window. {hero} does not wake."]]
+say = [["Past midnight, a green light flickers at the window. {hero} opens his eyes for a moment, then falls asleep again."]]
+# `clock_still` is for a save from 0.1.2.1, whose clock is running.
+do = ["set:massacre", "set:clock_still", "wake:6"]
+go = "c"
+
+# Back on the map, beside the bed. Nothing has been seen yet: the frame of the morning waits
+# for the kitchen (scene "discovery").
+[scene.nodes.c]
+say = [["Morning. There isn't a sound in the house."]]
+go = "d"
+
+[scene.nodes.d]
+speaker = "hero"
+say = [["Mum? Dad? Gran?"]]
+
+# Gran's room, the morning after, on the way in from the stairs, before or after the kitchen.
+[[scene]]
+id = "door_seen"
+start = "a"
+
+[scene.nodes.a]
+speaker = "hero"
+say = [["Grandpa's door... it's been smashed."]]
+do = ["set:door_seen"]
+
+# Coming down into the kitchen the morning after: the frame alone for two seconds, then the
+# hero. The warp happens under the frame, and the three appear on the map as it ends.
+[[scene]]
+id = "discovery"
+start = "a"
+
+[scene.nodes.a]
+frame = "st9_morning"
+hold_ms = 2000
+go = "b"
+
+[scene.nodes.b]
+frame = "st9_morning"
+speaker = "hero"
+say = [["Dad?"]]
 go = "c"
 
 [scene.nodes.c]
 frame = "st9_morning"
-say = [["Morning. The house is very quiet."]]
-go = "d"
+say = [["Nobody moves."]]
+# `clock_still` is for a save from 0.1.2.1, whose clock is running.
+do = ["set:saw_family", "set:clock_still", "warp:lighthouse:5:3"]
 
-[scene.nodes.d]
-frame = "st9_morning"
+# The way out of the lighthouse, the morning after, until the hero has a reason to go.
+[[scene]]
+id = "not_yet"
+start = "a"
+
+[scene.nodes.a]
 speaker = "hero"
-say = [["Mum? Dad? Gran?"]]
-do = ["set:massacre", "wake:6"]
+say = [["I can't leave like this. I have to understand what happened."]]
+do = ["warp:lighthouse:4:5"]
+go = "upstairs"
 
+[scene.nodes.upstairs]
+when = ["flag:saw_family", "!flag:door_seen"]
+speaker = "hero"
+say = [["I need to look upstairs too."]]
+go = "grandpa"
+
+[scene.nodes.grandpa]
+when = ["flag:saw_family", "flag:door_seen"]
+speaker = "hero"
+say = [["First I want to go into Grandpa's room."]]
+
+# In front of Grandpa's door, once the hero has seen the family. If the door has not been
+# seen yet, the scene starts with the words of "door_seen".
 [[scene]]
 id = "grandpa_room"
 start = "a"
 
 [scene.nodes.a]
-say = [[
-  "Grandpa's door hangs split down the middle. Someone forced it in the night.",
-  "Inside, the dust has been disturbed, but the old wardrobe is still shut.",
-]]
-do = ["set:in_grandpa_room"]
+when = ["!flag:door_seen"]
+speaker = "hero"
+say = [["Grandpa's door... it's been smashed."]]
+go = "b"
 
+[scene.nodes.b]
+speaker = "hero"
+say = [["In all these years I'd never seen it open."]]
+do = ["set:door_seen"]
+
+# Heading back to the stairs before the wardrobe is opened.
 [[scene]]
 id = "look_again"
-start = "a"
-
-[scene.nodes.a]
-speaker = "hero"
-say = [
-  ["Wait. I haven't looked properly yet."],
-  ["Not yet. There's something in here. There has to be."],
+talk = [
+  { when = ["flag:seen_look_again_1"], node = "again" },
+  { node = "first" },
 ]
+
+[scene.nodes.first]
+speaker = "hero"
+say = [["Wait. I need to look more carefully."]]
+do = ["set:seen_look_again_1", "warp:lighthouse_attic:5:3"]
+
+[scene.nodes.again]
+speaker = "hero"
+say = [["They smashed the door to get in here. There must be a reason."]]
 do = ["warp:lighthouse_attic:5:3"]
 
 [[scene]]
@@ -373,12 +441,19 @@ id = "wardrobe"
 start = "a"
 
 [scene.nodes.a]
-say = [[
-  "The wardrobe opens with a groan. Inside, folded with care, are Grandpa's travelling clothes.",
-  "They fit you as if they had been waiting.",
-]]
+say = [["The wardrobe creaks open. Inside, folded with care, are some of Grandpa's old travelling clothes and a bag."]]
+go = "b"
+
+[scene.nodes.b]
+speaker = "hero"
+say = [["I can't stay here."]]
+go = "c"
+
+[scene.nodes.c]
+say = [["{hero} changes and takes the bag."]]
 do = ["set:grandpa_clothes", "clear:plain_clothes"]
 
+# Back towards the stairs, dressed for the road.
 [[scene]]
 id = "alone"
 start = "a"
@@ -386,15 +461,48 @@ start = "a"
 [scene.nodes.a]
 speaker = "hero"
 say = [[
-  "What do I do now? There's no one left to ask.",
-  "Gran said the island was the only safe place. It wasn't.",
-  "Grandpa's boat. They always told me never to touch it.",
+  "And now where do I go? There's nobody left to ask.",
+  "Last night I saw a green light at the window. And I went back to sleep. I didn't hear a thing, not even the door.",
+  "Whoever it was walked right past my bed. Why did they leave me alone? I want to know.",
+  "Gran used to say the island was the only safe place. It wasn't.",
+  "My window looks east. The light came from there.",
 ]]
+go = "map"
+
+[scene.nodes.map]
+when = ["flag:map_seen"]
+speaker = "hero"
+say = [["And that way, on Grandpa's map, there's a coast."]]
+go = "boat"
+
+[scene.nodes.boat]
+speaker = "hero"
+say = [["There's the spare boat in the boathouse."]]
 do = ["set:take_boat"]
+
+# On the mat before the door, with the boat in mind: the hero covers the three. The screen
+# goes black as the first line ends; when it comes back they are covered.
+[[scene]]
+id = "farewell"
+start = "a"
+
+[scene.nodes.a]
+say = [["{hero} takes the blankets from the beds and lays them over Gran, over Mum and over Dad, one by one."]]
+fade = true
+do = ["set:farewell"]
+go = "b"
+
+[scene.nodes.b]
+speaker = "hero"
+say = [[
+  "I don't know what you're supposed to say, at a time like this. Gran would have known.",
+  "We were happy here.",
+]]
 
 # --- The boat ---------------------------------------------------------------------------------------
 
-# Grandpa's spare boat, in the boathouse: asleep under its tarp until the hero takes it.
+# Grandpa's spare boat, in the boathouse: asleep under its tarp until the hero takes it. The
+# choice is there because there is no coming back.
 [[scene]]
 id = "launch"
 talk = [
@@ -411,26 +519,40 @@ do = ["set:seen_launch_1"]
 say = [["The good one ended up at the bottom of the sea."]]
 
 [scene.nodes.a]
-frame = "st11_launch"
-say = [["{hero} drags the tarp off. The boat is old, and sound."]]
-go = "b"
+speaker = "hero"
+say = [["Grandpa's boat. If I go, I don't know if I'll come back."]]
+choices = [
+  { text = "I'm going.", go = "b" },
+  { text = "Not yet." },
+]
 
 [scene.nodes.b]
-frame = "st11_launch"
-say = [["It slides down the slip into the grey water."]]
+speaker = "hero"
+say = [["I'm sorry, Gran. I promised you."]]
 go = "c"
 
 [scene.nodes.c]
-frame = "st11_depart"
-say = [["{hero} sails out past the broken jetty. Behind, the lamp is dark."]]
+frame = "st11_launch"
+say = [["{hero} pulls the tarp away. The boat is old, but it still looks sound."]]
 go = "d"
 
 [scene.nodes.d]
+frame = "st11_launch"
+say = [["He pushes it down the slipway, into the grey water."]]
+go = "e"
+
+[scene.nodes.e]
 frame = "st11_depart"
-say = [["Ahead, the sun is coming up. East."]]
-# On the island the clock stands still; it runs again once the boat is away (until the
-# chapter on the mainland keeps it still in its turn).
-do = ["set:left_saltmere", "clear:clock_still", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
+say = [["The boat catches the wind and clears the broken jetty. Behind {hero} the lighthouse is dark. Nobody will light it tonight."]]
+go = "f"
+
+[scene.nodes.f]
+frame = "st11_depart"
+say = [["Ahead of him, to the east, the sun has just come up out of the sea."]]
+# `woke_in_vale` is set here and not on the beach, so it is not lost if the game is closed
+# during the landing. On the island the clock stands still; it runs again once the boat is
+# away, until the chapter on the mainland keeps it still in its turn.
+do = ["set:left_saltmere", "set:woke_in_vale", "clear:clock_still", "respawn:coast:15:33", "warp:coast:15:33", "scene:arrival"]
 
 # The boat comes ashore on the Coast, by the wreck in the cove.
 [[scene]]
@@ -444,4 +566,3 @@ go = "b"
 
 [scene.nodes.b]
 say = [["To the north-east, past the dunes and the meadow, smoke rises from the chimneys of a village."]]
-do = ["set:woke_in_vale"]

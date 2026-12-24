@@ -65,18 +65,28 @@ at = [3, 3]
 facing = "right"
 when = ["!flag:bedtime"]
 
-# The morning after: Mum by the hearth, Dad at the foot of the stairs, the table broken in the
-# middle, a chair knocked over, the crockery on the floor. The hero comes down onto 5,3, which
-# stays clear.
+# The morning after: the table broken in the middle, a chair knocked over, the crockery on the
+# floor. The hero comes down onto 5,3, which stays clear. The three lie on the floor, never
+# standing, and only once the hero has seen them (scene "discovery"): Mum by the hearth, Dad at
+# the foot of the stairs, Gran by the table. Once they are covered (scene "farewell") a
+# covered body takes their place; until it is drawn they stay as they are.
 [[npcs]]
 npc = "mother"
 at = [3, 3]
-when = ["flag:massacre"]
+when = ["flag:saw_family"]
+pose = "fallen"
 
 [[npcs]]
 npc = "father"
 at = [6, 3]
-when = ["flag:massacre"]
+when = ["flag:saw_family"]
+pose = "fallen"
+
+[[npcs]]
+npc = "gran"
+at = [6, 5]
+when = ["flag:saw_family"]
+pose = "fallen"
 
 [[patches]]
 at = [4, 3]
@@ -129,3 +139,32 @@ id = "lighthouse_cupboard"
 at = [3, 2]
 item = "herb"
 hidden = true
+
+# Coming down the stairs the morning after: from 5,3 the only ways on are 5,4 and 6,3. The
+# scene brings the hero back to 5,3, since Dad lies on 6,3 once it is over. It repeats until
+# it has ended, and the game saves the step before it, so closing the game during it loses
+# nothing.
+[[triggers]]
+id = "discovery"
+at = [[5, 4], [6, 3]]
+when = ["flag:massacre", "!flag:saw_family"]
+scene = "discovery"
+repeat = true
+save_before = true
+
+# The way out, the morning after, until the hero has a reason to go.
+[[triggers]]
+id = "not_yet"
+at = [[4, 6]]
+when = ["flag:massacre", "!flag:take_boat"]
+scene = "not_yet"
+repeat = true
+
+# On the mat before the door, with the boat in mind: the hero covers the three.
+[[triggers]]
+id = "farewell"
+at = [[4, 5]]
+when = ["flag:take_boat", "flag:saw_family", "!flag:farewell"]
+scene = "farewell"
+repeat = true
+save_before = true
