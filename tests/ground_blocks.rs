@@ -472,7 +472,7 @@ fn a_pond_is_ringed_with_stones() {
 }
 
 /// A block of grass raised on sand, its west and east sides cells of a side piece (an object
-/// on grass): with an `inset` the sand comes `INSET` pixels into them, in shade on the east,
+/// on grass): with an `inset` the sand comes `INSET` pixels into them
 /// and the grass no longer spills past them; without one the border lies on their edge.
 #[test]
 fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
@@ -533,11 +533,7 @@ fn a_side_with_an_inset_has_the_lower_ground_come_into_it() {
             if x < T - n {
                 assert_eq!((a, b), (g, g), "{wx},{wy}: grass on the east side");
             } else if x < T {
-                assert_eq!(
-                    b,
-                    s.lerp(INK, mapdraw::INSET_SHADE),
-                    "{wx},{wy}: sand in shade"
-                );
+                assert_eq!(b, s, "{wx},{wy}: sand in the strip");
             } else {
                 assert_eq!(b, s, "{wx},{wy}: sand past the east side");
                 spilt += usize::from(a != s);
