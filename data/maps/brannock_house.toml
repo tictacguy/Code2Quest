@@ -42,7 +42,7 @@ grid = '''
 "V" = "table_long_s_rug"
 "8" = "carpet_s"
 "k" = "chair_side_l_rug"
-"d" = "dresser"
+"d" = "dresser_low"
 "B" = "sideboard_tall"
 
 [[signs]]

@@ -39,7 +39,7 @@ grid = '''
 "A" = "table_long_n_rug"
 "j" = "chair_side_r_rug"
 "k" = "chair_side_l_rug"
-"d" = "dresser"
+"d" = "dresser_low"
 "B" = "sideboard_tall"
 "P" = "plant"
 

@@ -14,7 +14,8 @@ the back wall and rise a cell over its face.
   table_long_{n,s}           a table one cell wide and two long, two plates on it.
   sideboard_tall             a dresser for the plates, 16x32: a rack of two shelves over a
                              cupboard with two doors.
-  dresser_tall               a chest of five drawers, 16x32, a candle on its top.
+  dresser_tall, dresser_low  a chest of three drawers against the back wall, 16x32, a candle
+                             on its top or folded linen.
 
 Every piece covers whole cells and stands on its cell's bottom row but one, as the rest of the
 furniture. Keys as in tools/art/rooms.py. Standard library only."""
@@ -167,9 +168,9 @@ def table_long():
 
 # ---------- tall pieces ----------
 def sideboard_tall():
-    """The dresser for the plates, 16x32: two shelves of plates and cups on a dark back board, a
-    cupboard under them with two doors and brass knobs, short feet."""
-    g = grid(16, 32)
+    """The dresser for the plates, 16x40, against the back wall: two shelves of plates and cups on a dark back board, a
+    cupboard under them with two doors and brass knobs."""
+    g = grid(16, 40)
     rect(g, 2, 1, 13, 16, 'u')                                      # the back board
     rect(g, 2, 1, 13, 1, 'n')
     for cx in (4, 7, 10):
@@ -182,25 +183,37 @@ def sideboard_tall():
     rect(g, 2, 21, 6, 28, 'U'); rect(g, 7, 21, 11, 28, 'U')         # its doors
     rect(g, 6, 20, 7, 29, 'u')
     put(g, 5, 24, 'Y'); put(g, 8, 24, 'Y')
-    for x in (2, 12):
-        put(g, x, 31, 'u'); put(g, x + 1, 31, 'u')
-    return ink(g)
+    return on_wall(g)
 
 
-def dresser_tall():
-    """A tall chest of five drawers, 16x32, a candle in a dish on its deep top, short feet."""
+def on_wall(g):
+    """The shadow a piece standing against the back wall throws on it, one column on its right,
+    down to the floor. Its last 8 rows stay empty: the feet stand by the skirting, not out in
+    the room."""
+    g = ink(g)
+    floor = len(g) - 16
+    for y in range(2, floor):
+        if g[y][15] == '.' and g[y - 1][14] != '.':
+            g[y][15] = 'x' if y < floor - 3 else '2'
+    return g
+
+
+def dresser_tall(candle=True):
+    """A chest of three drawers against the back wall, 16x32, a candle in a dish on its top, or
+    folded linen."""
     g = grid(16, 32)
-    box(g, 1, 14, 4, 5, 22)
-    for i in range(5):
+    box(g, 1, 13, 4, 5, 14)
+    for i in range(3):
         y = 9 + i * 4
-        rect(g, 2, y, 11, y + 3, 'U')
-        rect(g, 2, y + 3, 11, y + 3, 'u')
-        rect(g, 2, y, 11, y, 'n')
+        rect(g, 2, y, 10, y + 3, 'U')
+        rect(g, 2, y + 3, 10, y + 3, 'u')
+        rect(g, 2, y, 10, y, 'n')
         put(g, 6, y + 2, 'Y'); put(g, 7, y + 2, 'Y')
-    rows_at(g, 9, 2, ['.L.', '.W.', 'WWW', 'x3x'])
-    for x in (2, 12):
-        put(g, x, 31, 'u'); put(g, x + 1, 31, 'u')
-    return ink(g)
+    if candle:
+        rows_at(g, 8, 2, ['.L.', '.W.', 'WWW', 'x3x'])
+    else:
+        rows_at(g, 3, 3, ['WWWWW', 'x555x', 'WWWWW', 'xxxxx'])
+    return on_wall(g)
 
 
 def table_long_broken():
@@ -278,6 +291,7 @@ def pieces():
     for name, rows in cells(round_, [['stair_round_w', 'stair_round_e']]):
         out.append((name, 16, len(rows), rows))
     out.append(('sea_chart', 16, 24, sea_chart()))
-    out.append(('sideboard_tall', 16, 32, sideboard_tall()))
+    out.append(('sideboard_tall', 16, 40, sideboard_tall()))
     out.append(('dresser_tall', 16, 32, dresser_tall()))
+    out.append(('dresser_low', 16, 32, dresser_tall(candle=False)))
     return out
