@@ -69,7 +69,7 @@ grid = '''
 [[warps]]
 at = [10, 3]
 to = "inn"
-pos = [10, 4]
+pos = [9, 3]
 
 [[signs]]
 at = [3, 1]

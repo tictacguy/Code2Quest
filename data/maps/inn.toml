@@ -75,7 +75,7 @@ grid = '''
 [[warps]]
 at = [10, 3]
 to = "inn_upstairs"
-pos = [10, 4]
+pos = [9, 3]
 
 [[npcs]]
 npc = "burpina"
