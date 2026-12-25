@@ -202,7 +202,7 @@ pos = [10, 12]
 [[warps]]
 at = [80, 11]
 to = "cards_house"
-pos = [4, 5]
+pos = [2, 7]
 
 [[warps]]
 at = [54, 46]
@@ -212,12 +212,12 @@ pos = [3, 9]
 [[warps]]
 at = [62, 46]
 to = "dozzo_house"
-pos = [4, 5]
+pos = [3, 8]
 
 [[warps]]
 at = [11, 14]
 to = "hal_house"
-pos = [5, 12]
+pos = [5, 13]
 when = ["any:!flag:keeper_down|flag:nilo_met_after"]
 blocked = "I want to see Nilo."
 blocked_speaker = "mira"
@@ -225,7 +225,7 @@ blocked_speaker = "mira"
 [[warps]]
 at = [71, 11]
 to = "ada_house"
-pos = [4, 5]
+pos = [5, 11]
 
 [[warps]]
 at = [34, 46]
