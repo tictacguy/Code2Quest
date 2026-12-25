@@ -37,7 +37,7 @@ WWWWWWWWWWWWWW
 [[warps]]
 at = [6, 2]
 to = "shop"
-pos = [10, 4]
+pos = [9, 3]
 
 [[chests]]
 id = "pell_cellar_tonic"

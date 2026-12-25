@@ -15,8 +15,8 @@ exit = { at = [0, 0], to = "thornwick", pos = [72, 31] }
 grid = '''
 ##################
 ###o#####o#####o##
-#[].[][kk.aBc#]..#
-#{===}s0x.def#..k#
+#[].[][kk.aBc#].x#
+#{===}s0..def#..k#
 #x..............s#
 #0ttbxu..0bbtbx0x#
 #...............u#
@@ -51,7 +51,7 @@ grid = '''
 [[warps]]
 at = [10, 3]
 to = "shop_cellar"
-pos = [6, 3]
+pos = [5, 2]
 
 [[npcs]]
 npc = "skrimpa"

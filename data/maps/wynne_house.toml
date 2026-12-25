@@ -1,6 +1,6 @@
 # The empty house, the narrow one north of the square: a long room, mostly bare floor. By the cold
-# hearth at the far end a table is laid for one, with a single chair; half-way down, against a
-# short wall, stand a dusty mirror and a double bed slept in on one side only.
+# hearth at the far end, across from a dusty mirror, a table is laid for one, with a single chair; half-way down, against a
+# short wall, stands a double bed slept in on one side only.
 
 id = "wynne_house"
 name = "The Empty House"
@@ -13,12 +13,12 @@ exit = { at = [0, 0], to = "thornwick", pos = [25, 14] }
 grid = '''
 #######
 ##&#o##
-#.....#
+#....m#
 #.....#
 #..tk.#
 #.....#
-#..####
-#..mHh#
+#...###
+#...Hh#
 #...bB#
 #.....#
 #.....#
@@ -49,7 +49,7 @@ at = [4, 8]
 text = ["Unmade on one side only."]
 
 [[signs]]
-at = [3, 7]
+at = [5, 2]
 text = ["The mirror is covered in dust, except at the height of a face."]
 
 [[signs]]
