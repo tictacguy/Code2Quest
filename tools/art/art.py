@@ -7,7 +7,7 @@
     python3 tools/art/art.py preview people OUT.png [--scale N]   every person: front, back, side, step
     python3 tools/art/art.py battle OUTDIR       the vale battle field, its foreground and the party's back views, as PNG
 
-Groups: terrain, objects, people, monsters, bosses, items, wilds, interior, rooms, thornwick, banners,
+Groups: terrain, village, objects, people, monsters, bosses, items, wilds, interior, rooms, thornwick, banners,
 scenes, bridges, buildings, houses, saltmere, scarps, coast, story (assets/story.toml and the story frames), vale,
 emotes, hiding, homes, keep, grotto, lair, foes, ebb. Standard library only.
 """
@@ -47,6 +47,7 @@ import saltmere
 import shed
 import scarps
 import vale
+import village
 import scenes
 import shortcuts
 import story
@@ -55,7 +56,7 @@ import thornwick
 import wilds
 
 GROUPS = {'terrain': terrain, 'objects': objects, 'people': people, 'monsters': monsters, 'bosses': bosses,
-          'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
+          'village': village, 'items': items, 'wilds': wilds, 'interior': interior, 'thornwick': thornwick, 'shortcuts': shortcuts,
           'banners': banners, 'scenes': scenes, 'bridges': bridges, 'buildings': buildings, 'houses': houses,
           'saltmere': saltmere, 'shed': shed, 'scarps': scarps, 'vale': vale, 'coast': coast, 'story': story,
           'rooms': rooms, 'emotes': emotes, 'hiding': hiding, 'rare': rare,
