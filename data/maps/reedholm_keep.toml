@@ -17,40 +17,40 @@ music = "town"
 exit = { at = [0, 0], to = "reedholm", pos = [52, 12] }
 
 grid = '''
-Λ£»{£,|£+{£j#[@]£j#|-#{»#|»#Π
-Θ...L.......................Ξ
-}...........xw^wy...........~
-Θ..........u.%!$.u....PNNNO.Ξ
-Θp54.........*89......Ts;nM.Ξ
-Θq76......W..*89..V...Tt<oM.Ξ
+Λ£»{£#|£+{£j#[@]£j#|-#{»#|»#Π
+Θcc.┘├...............ω.cc...Ξ
+}.....k.....xw^wy...........~
+Θ.┤┬.......u.%!$.u....PNNNO.Ξ
+Θ.54.........*89......Ts;nM.Ξ
+Θ.76......W..*89..V...Tt<oM.Ξ
 }............*89......Tt?oM.~
-ΘC...........*89......Tt>oM.Ξ
-ΘD...........*89......Tr:mM.Ξ
-Θ.........V..)&(..W...SQQQR.Ξ
+Θ............*89......Tt>oM.Ξ
+Θ............*89......Tr:mM.Ξ
+Θb........V..)&(..W...SQQQR.Ξ
 Λ»#£»#£»Σ£j,£FEG»-j»Σ£»#£»#£Π
-Θθ.θ.θ.ζΩX...%!$...YΩθ.θ.θ.θΞ
-Θl.l.l..Ω....*89....Ωl.l.l.lΞ
+Θθ.θζθ.θΩω...%!$...YΩψ.ψ┴ψ.ψΞ
+Θl.l.l.lΩ....*89....Ωv.v.v.vΞ
 Θ.......β....*89....β.......Ξ
-}..54...B....*89....B.......~
-Θ..76...γ....*89....γ.......Ξ
-Θ...θ...Ω....*89....Ω..ψ.ψ..Ξ
-Θb..l.._Ω....)&(....Ω.bv.vb.Ξ
-Λ£U#Z»#£Σ#Hfjhgij+H£Σ#δδ#£»#Π
-Θ......°Ω....%!$....Ω.....η.Ξ
-Θ.......β.01.*89.01.β.......Ξ
-Θ.......B....*89....B.......Ξ
-}..§¶...γs;n.*89.s;nγ...s;n.Ξ
-Θ.......Ωt<o.*89.t<oΩ...t<o.~
-Θad.....Ωt?o.*89.t=oΩ...r:m.Ξ
-Θ.......Ωt>o.*89.t>oΩ.....ψψΞ
-Θ.......Ωt<o.*89.t<oΩ.....vvΞ
-Λ¢¢#z»¢¢Ψt=o.*89.t?oΦ#£»#IJKΠ
-Θ.......Ωt>o.*89.t>oΩ.cc.../Ξ
-Θ.......Ωr:m.*89.r:mβ.......Ξ
-}......¤Ω....*89....B....e..~
-Θ.......ΩC...*89....γ...23..Ξ
-Θ.......ΩD...*89....Ω......ψΞ
-Θad...k¬ΩY...)&(...XΩ......vΞ
+}..54...B....*89....B...÷÷..~
+Θ..76...γ....*89....γ...μ±..Ξ
+Θ.......Ω....*89....Ω.......Ξ
+Θb....._Ω....)&(....Ω.b...b.Ξ
+Λ£U#Z»#£Σ#Hfjhgij+H£Σ#┌#┌£»#Π
+ΘξξξξξωξΩξξξξ%!$ξξξξΩψξψξψ┐└Ξ
+Θφλλλλλξβξ01ξ*89ξ01ξβvξvξvξξΞ
+ΘξλλλλλξBξξξξ*89ξξξξBξξξξξξξΞ
+}ξλ§¶λλξγs;nξ*89ξs;nγξξξs;nξΞ
+ΘξλλλλλξΩt<oξ*89ξt<oΩξξξt<oξ~
+ΘadλλλλξΩt?oξ*89ξt=oΩξξξr:mξΞ
+ΘξλλλλλξΩt>oξ*89ξt>oΩξξξξξξξΞ
+Θξξξξξξ°Ωt<oξ*89ξt<oΩdaξξξξξΞ
+Λ£##z»»£Ψt=oξ*89ξt?oΦ#£»#IJKΠ
+ΘσσξξξσσΩt>oξ*89ξt>oΩψξccξξξΞ
+ΘξπππππξΩr:mξ*89ξr:mβv...../Ξ
+}ξπππππaΩξξξξ*89ξξξξBξ...e.ξ~
+ΘξπππππdΩξξξξ*89ξξξξγξ..23.ξΞ
+ΘξπππππξΩaξξξ*89ξξξξΩξ.....ξΞ
+Θad¬ξξξ¬Ωaξξξ)&(ξξξXΩξξξξξξξΞ
 Γ¥¥¥¥¥¥¥«¥¥¥¥¥A¥¥¥¥¥«¥¥¥¥¥¥¥Δ
 '''
 
@@ -73,8 +73,6 @@ grid = '''
 "m" = "keep_bench_e_foot"
 "n" = "keep_bench_e_head"
 "o" = "keep_bench_e_mid"
-"p" = "keep_bench_side_n"
-"q" = "keep_bench_side_s"
 "r" = "keep_bench_w_foot"
 "s" = "keep_bench_w_head"
 "t" = "keep_bench_w_mid"
@@ -87,8 +85,6 @@ grid = '''
 "z" = "keep_door"
 "A" = "keep_door_in"
 "B" = "keep_door_side"
-"C" = "keep_dresser_side_n"
-"D" = "keep_dresser_side_s"
 "E" = "keep_gate_c"
 "F" = "keep_gate_l"
 "G" = "keep_gate_r"
@@ -96,7 +92,6 @@ grid = '''
 "I" = "keep_keys"
 "J" = "keep_lakemap_l"
 "K" = "keep_lakemap_r"
-"L" = "keep_loom"
 "M" = "keep_mat_e"
 "N" = "keep_mat_n"
 "O" = "keep_mat_ne"
@@ -149,10 +144,8 @@ grid = '''
 "~" = "keep_window_side_r"
 "§" = "keep_worktable_l"
 "¶" = "keep_worktable_r"
-"¤" = "keg_rack"
 "°" = "pot_old"
 "¬" = "sacks"
-"¢" = "shelf_pantry"
 "£" = "wall_keep_b"
 "¥" = "wall_keep_bottom"
 "«" = "wall_keep_bottom_tee"
@@ -169,9 +162,24 @@ grid = '''
 "Ω" = "wall_keep_v"
 "β" = "wall_keep_v_end"
 "γ" = "wall_keep_v_top"
-"δ" = "wall_weapons"
 "ζ" = "wardrobe"
-"η" = "weapon_rack"
+"λ" = "floor_tile"
+"ξ" = "floor_stone"
+"π" = "floor_earth"
+"σ" = "shelf_pantry_floor"
+"φ" = "woodpile"
+"ω" = "shelf_crockery_floor"
+"μ" = "tavern_table_l"
+"±" = "tavern_table_r"
+"÷" = "stool"
+"┌" = "keep_arms"
+"┐" = "keep_rack_l"
+"└" = "keep_rack_r"
+"┘" = "keep_loom_l"
+"├" = "keep_loom_r"
+"┤" = "armchair"
+"┬" = "lute_stand"
+"┴" = "dresser_low"
 
 # Who lives in the keep, by day. At night the schedules in data/npcs/reedholm.toml put
 # them to bed in this map; the guards at the king's door keep the night watch.

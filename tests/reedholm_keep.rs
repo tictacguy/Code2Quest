@@ -41,7 +41,7 @@ const ROOMS: [(&str, (i32, i32)); 9] = [
     ("the king's hall", (14, 3)),
     ("the gallery", (10, 13)),
     ("the family's chamber", (4, 14)),
-    ("the servants' quarters", (24, 14)),
+    ("the servants' quarters", (23, 14)),
     ("the great hall", (14, 24)),
     ("the kitchen", (4, 23)),
     ("the pantry", (4, 30)),
