@@ -10945,6 +10945,27 @@ color = "stone-3"
 layer = "object"
 shadow = false
 
+# Sacks nobody has moved for a long time, a cobweb strung across the two cells (tools/art/barn.py).
+[[tile]]
+id = "sacks_web_l"
+sprite = "sacks_web_l"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
+[[tile]]
+id = "sacks_web_r"
+sprite = "sacks_web_r"
+walk = false
+encounter = 0.0
+glyph = "s"
+color = "tan"
+layer = "object"
+wall_shadow = true
+
 # The dark outside a room that is not a rectangle. Only above a wall or beside it: below one, the
 # engine takes it for floor and shows the wall's front.
 [[tile]]
